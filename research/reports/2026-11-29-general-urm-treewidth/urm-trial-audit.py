@@ -1,8 +1,9 @@
-"""Exercise the combined trial circuits, including unused scans and row routing.
+"""Exercise the trial circuits, including log replay and row routing.
 
 Compare each ordered group after canonicalization. The Python reference
 ranks just the live tokens. The reindexing circuit counts every bag slot.
-Compression, the join code generator, canonicalization and linking are shared.
+Compression commands are supplied separately. The join code generator,
+canonicalization and linking are shared.
 """
 from collections import Counter
 from importlib.util import module_from_spec, spec_from_file_location
@@ -15,7 +16,7 @@ producer = module_from_spec(spec)
 spec.loader.exec_module(producer)
 slots, load = producer.slots, producer.link.load
 forest, projection, reindex, matching = map(load, ("forest", "projection", "reindex", "matching"))
-gather = load("gather")
+gather, compression = map(load, ("gather", "compression"))
 wires, value = matching.wires, matching.value
 
 
@@ -25,7 +26,8 @@ def indices(v, m, d):
 
 def costs(b, v, m, d):
     sign = (7*b+2)*(2*((v+m)*(2*d+3)+1)+3)
-    return forest.price(m, d) + sign + indices(v, m, d) + gather.price(v, m, d)
+    return (forest.price(m, d) + compression.price(v, m, d)
+            + sign + indices(v, m, d) + gather.price(v, m, d))
 
 
 def edge_extra(b, m, d):
@@ -57,30 +59,24 @@ def finish(b, private, old, new, ranks, covered, pairs, words, stats):
     edges = [(*e, labels[i], words[i][0]) for i, e in enumerate(ends)]
     expected, ok = forest.reference(edges)
     assert passed == ok and keep == [i in expected for i in range(m)]
-    vertices = set(range(v))
     terminals = {i for i, on in enumerate(new) if on}
-    tree = {i: e for i, e in enumerate(edges) if passed and keep[i]}
-    if passed:
-        slots.mirror.contract(vertices, terminals, tree, Counter())
+    remaining, active, compressed, log_cost = compression.check(
+        d, v, edges, keep, passed, terminals, stats)
     stats["failed scans"] += not passed
-    active = [i in tree for i in range(m)]
     disabled = [0]*private
     base = ranks+disabled
     assert max(base+labels, default=0) <= top
     sign, sign_cost = projection.project(top, base, labels, old+disabled, new+disabled, active)
     before = {r for r, live in zip(ranks, old) if live} | set(labels)
-    after = {ranks[i] for i in terminals} | {labels[i] for i in tree}
+    after = {ranks[i] for i in terminals} | {labels[i] for i in range(m) if active[i]}
     assert sign == (-1)**len(before-after)
     bag_mask = [1]*b+disabled
     numbers, index_cost = rank_fields(d, base+labels, bag_mask+active)
-    # Route the two compressed endpoints independently. Missing occurrences
-    # have dummy ports, and a failed scan uses an empty surviving tree.
-    remaining = [int(passed and x in vertices) for x in range(v)]
-    ports = [tree[i][:2] if active[i] else (0, 0) for i in range(m)]
+    # Feed every updated port to the gather circuit, even for deleted edges.
     fields, routed, gather_cost = gather.check(
-        d, bag_mask, remaining, active, ports, new+disabled, covered+disabled,
+        d, bag_mask, remaining, active, compressed, new+disabled, covered+disabled,
         [word[0] for word in words], numbers, stats)
-    charge = mask_cost + sign_cost + index_cost + gather_cost
+    charge = mask_cost + log_cost + sign_cost + index_cost + gather_cost
     assert charge == costs(b, v, m, d)
     if not passed:
         return None, charge
@@ -214,6 +210,8 @@ def main():
     assert stats["emissions"] == 2042 and stats["different raw rows"] == 520
     assert all(stats[k] for k in ("raw ranks", "raw order", "raw both"))
     assert sum(stats[k] for k in ("edge", "drop", "join")) == stats["gather rows"]
+    assert stats["compression runs"] == stats["gather rows"]
+    assert stats["rejected runs"] == stats["failed scans"]
     assert stats["gather rows"] - stats["unused scans"] == 1140
     print("Combined trial gates", stats)
 
