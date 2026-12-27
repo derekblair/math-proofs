@@ -6055,4 +6055,198 @@ allocation, temporary and query storage, the remaining
 screen and program control, role profiles and end-to-end
 bit time remain open.
 \endgroup
+
+\page{A shift register with no reverse cursor}
+\begingroup\small
+The variable shifts of Section 109 move the two CRT fields on
+every call. We can keep both fields at fixed addresses by giving
+the primes a separate shift register. The extra storage stays
+within the same $3K$ allowance. As before, $k$ is the number
+of requests, $b$ the prime width and $K$ the wide register width.
+
+\head{One code per prime.}
+Allocate $L=bk$ bits. The screen supplies exactly $k$ primes
+$q_0,\ldots,q_{k-1}$ with $2\le q_i\le 2^b$. Subtract one in
+$b+1$ columns and keep the low $b$ bits. Every code $q_i-1$
+lies in $[1,2^b-1]$, leaving zero as an end marker. In
+particular, $b=1$ works for the prime two. The sharp upper
+bound comes from the prime search for the actual exclusion
+product (\code{prepared\_width}).
+
+\head{Starting with arbitrary contents.}
+On delivery of $q_i$ replace the bank $U$ by
+$(q_i-1+2^bU)\bmod 2^L$. Put $U_0=0$ and
+$U_{i+1}=q_i-1+2^bU_i$. Induction gives $U_i<2^{bi}$
+and, from any initial $H<2^L$, the contents after $i$ pushes are
+\[
+                   (U_i+2^{bi}H)\bmod 2^L .
+\]
+At the end tag $bi=L$, so every initial bit has left the
+register (\code{fill\_take}, \code{fill\_full}). This uses the
+exact request count. A prematurely terminated stream could
+leave spurious codes above the valid ones.
+
+\head{Reading in reverse.}
+For the low cell $d$ test the carry of $d+2^b-1$. No carry
+means stop. Otherwise deliver $d+1$, keeping the carry of this
+second addition as bit $b$, and shift the bank right by $b$.
+At $U_{i+1}$ this recovers $q_i$ and leaves $U_i<U_{i+1}$
+(\code{read\_succ}). A bank of length zero supplies zeros.
+The proof of termination uses the bank value itself.
+
+For $b=3$ and the list $2,3,5$ of Section 108 the successive
+reverse states are $84,10,1,0$. From each state the next
+query sees exactly the workspace and prime of the array loop.
+Induction on the number of remaining cells gives the same
+terminal modulus, value and workspace, without requiring
+commuting updates (\code{resume\_prefix}, \code{sweepBank\_spec}).
+\endgroup
+
+\page{The two shift directions and their cost}
+\begingroup\small
+\head{Wiring a bank.}
+Index bits from zero. At output $j<L$ use one selector.
+The push input is bit $j$ of the incoming code when $j<b$
+and old bit $j-b$ otherwise. The pop input is old bit $j+b$,
+zero beyond the bank. These are the bits of the two operations
+in Section 113 (\code{routeBit\_eq}). The indices and the
+comparison with $b$ are fixed by the layout.
+
+Charge one unit for a binary copy. A chain of $L$ copies
+distributes the phase bit to all selectors, charging the last
+spare output too. Three copies per old bit give four taps,
+one for each direction and two for testing and recovering
+the low cell. Charge unused taps as well. The two latter taps
+agree with the bits of the low cell (\code{fan\_spec},
+\code{low\_taps}). One shift thus costs $7L$ units for $2L$
+register transfers, $L$ selectors and $4L$ copies.
+
+\head{Both phases.}
+Reserve one phase bit. Reset it on entry, read it at each
+tag or carry test and set it at the end tag. Charge each
+test once. On a successful pop the full bank read supplies
+the low cell. On exit charge a separate read and three
+copies for each of $b$ input bits, even at $L=0$.
+The two $K$-bit registers start at $1,0$. On each update
+charge one read and one write of each. On exit read only
+the value. The arithmetic of the CRT step keeps its own fee.
+\begin{center}
+\begin{tabular}{lrl}
+Operation & Times & Units per occurrence\\ \hline
+Reset phase & 1 & $1$\\
+Delivery, subtraction and push & $k$ & $7L+2b+4$\\
+End tag, phase change and seeds & 1 & $2K+3$\\
+Test, recovery, shift and update ports & $k$ & $7L+4K+2b+2$\\
+Final test and output & 1 & $K+5b+2$
+\end{tabular}
+\end{center}
+
+A restart at $U_i$ pays just $i$ successful pops and the
+exit. The total for the original run is
+\[
+          T=k(14L+4K+4b+6)+3K+5b+6
+\]
+(\code{trace\_prefix}, \code{account}). For the example of
+Section 113 with $K=10$ it is $603$ units, compared with
+$2\,350$ for the full ports. Storage rises from $24$ to
+$30$ bits between calls.
+\endgroup
+
+\page{A smaller transport charge for signed recovery}
+\begingroup\small
+\head{Comparison at solver widths.}
+Write $m_*$ for the round bound of Section 99. We have
+$m_*\ge 2$, $k\le m_*$ and $K=bm_*+1$. The search limit
+is at least $8(2+1)(\lceil\log_2 3\rceil+1)=72$, so
+$b\ge7$ (\code{parameters}). Hence $L\le K-1$ and
+$2b+1\le K$. Including the phase bit the stored controller
+has $L+2K+1\le3K$ bits. In Section 114 the coefficient of
+$k$ is at most $20K$ and the constant term at most $6K$.
+Thus $T\le(20k+6)K<\mathcal R$ with $\mathcal R$ from
+Section 111 (\code{below\_ports}).
+
+The step fee satisfies $F\ge 16bK+15K\ge127K$. For $k=0$
+or $k\ge2$ we have $5(20k+6)\le127\max(1,k)$. At $k=1$
+use $L=b$ directly to get $T=23b+7K+12\le19K$.
+Consequently $5T\le\max(1,k)F$ (\code{fifth}).
+
+\head{The signed solver.}
+Under the query and host hypotheses of Section 95, decoding
+the final value gives $z$ for every initial bank. The common
+work $C$ of Section 112 is unchanged. Substituting for the
+array transport gives
+\[
+   C+T \le \mathcal B-J_b(k)+
+             \left\lfloor\frac{\max(1,k)F}{5}\right\rfloor
+\]
+(\code{shift\_transport}, \code{solveShift\_spec}).
+
+\head{Finite checks.}
+All cuts were replayed. The last four rows sum the original
+runs, counting one reservation per run for storage.
+\begin{center}
+\begin{tabular}{lrr}
+ & Synthetic & Graph runs\\ \hline
+Runs & 262 & 27\\
+Restarts & $1\,049$ & 394\\
+Controller bits & $8\,514$ & $15\,294$\\
+Bit selectors & $20\,932$ & $155\,210$\\
+Binary copies & $86\,122$ & $621\,779$\\
+Transport units & $220\,638$ & $1\,472\,858$
+\end{tabular}
+\end{center}
+The schedule charges signal copies inside the bank. It
+leaves wire lengths, timing, physical allocation, other
+control logic and arithmetic scratch open.
+\endgroup
+
+\page{Signed injection profiles by pinning}
+\begingroup\small
+Consider the labeled injections of Section 15 on a loopless
+host. Give the two endpoints and the $p$ middle roles
+separate rows of signed weights $w_s$, bounded in magnitude
+by $M\ge1$. A middle image must lie on a directed two-step
+path from the first endpoint to the second. All $p+2$ images
+must be different.
+
+\head{One coordinate.}
+For role $s$ and vertex $a$ replace only row $s$ by
+\[
+                 w'_s(x)={\bf1}_{x=a}w_s(x).
+\]
+For each injection the new product equals the old one if
+$s$ maps to $a$, and vanishes otherwise. For a middle role
+this follows by isolating the factor indexed by $s$.
+The radius and the host rank bound still apply. Hence the
+blocked injection query of Section 60 in the solver of
+Section 115 returns the entry $P_{sa}$ of Section 9
+(\code{pin\_monomial}, \code{profileAt\_eq}). Summing
+over $a$ recovers the signed total for every $s$, even
+when that total is zero (\code{profileAt\_sum}).
+
+For example, take $p=0$, two vertices and endpoint rows
+$(1,-1)$ and $(1,1)$. The two off-diagonal assignments
+cancel. The endpoint profiles are $(1,-1)$ and $(-1,1)$.
+
+\head{Skipping zeros.}
+Let $J$ be the Section 115 bound for one blocked injection
+query, $h=p+2$ and $s_0$ the number of nonzero input
+weights. The sum of the solve charges is at most $hnJ$.
+Alternatively, read each sign and $\ell=\lceil\log_2(M+1)\rceil$
+magnitude bits. Test the magnitude by the carry of Section 113.
+At zero return zero immediately. With address width $\alpha$
+the resulting charge for probes, branches and solves is at most
+\[
+             hn\big((\ell+1+\alpha+1)+\ell+1\big)+s_0J
+\]
+(\code{supportedAt\_eq}, \code{supportCharge\_le}).
+Every executed solve pays for preparation and screening.
+
+On six finite examples all $57$ entries agreed with literal
+assignments. Seven weights vanished. Sixteen further entries
+were zero. Sections 113--116 are \textbf{PARTIAL} and the
+Lean sources are \textbf{UNVERIFIED}. Materializing the masks,
+enumerating the coordinates, writing the outputs, a fast
+joint profile algorithm and end-to-end bit time remain open.
+\endgroup
 \end{document}
