@@ -211,6 +211,7 @@ import HasseFlowSupport
 import HasseGridClock
 import HasseIndependentRoots
 import HasseCensusClock
+import HasseGridDrains
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -311,7 +312,8 @@ open Lean
     `HasseResumeHalt, `HasseLagrangeFormula, `HasseLagrangeSigns, `HasseReconstructionTime,
     `HasseRecordClock, `HasseRecordResume, `HasseSweepTime, `HasseSweepGrowth,
     `HassePointClock, `HasseProductionTime, `HasseRootSetup, `HasseRootClock, `HasseProductionGrowth,
-    `HasseFlowSupport, `HasseGridClock, `HasseIndependentRoots, `HasseCensusClock]
+    `HasseFlowSupport, `HasseGridClock, `HasseIndependentRoots, `HasseCensusClock,
+    `HasseGridDrains]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1086,6 +1088,13 @@ open Lean
 #print axioms HasseCounting.Stack.Minor.flag_runs
 #print axioms HasseCounting.Stack.Minor.length_flatten_records
 #print axioms HasseCounting.Stack.Minor.checkTicks_le
+#print axioms HasseCounting.Stack.Minor.checkTicks_inspection
+#print axioms HasseCounting.Stack.Minor.enc_widen
+#print axioms HasseCounting.Stack.Minor.inspection_widen
+#print axioms HasseCounting.Stack.Minor.visitsSum_bad
+#print axioms HasseCounting.Stack.Minor.roundValues_range
+#print axioms HasseCounting.Stack.Minor.visitsSum_widen
+#print axioms HasseCounting.Stack.Layout.gridInspections_succ
 #print axioms HasseCounting.Stack.Minor.check_exact
 #print axioms HasseCounting.Stack.Minor.check_runs
 #print axioms HasseCounting.Stack.Minor.emptyCode_ne
