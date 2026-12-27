@@ -7,7 +7,8 @@ The source and the writer each keep their own counter. -/
 noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Packed
 open Template
-open Tape.Ram (Writer File Work playLoaded sealProgram)
+open Tape.Formula (File)
+open Tape.Ram (Writer Work playLoaded sealProgram)
 open Arena (Word narrow)
 open Cache.Slots.Deferred (Segment)
 variable {n p b k : ℕ} {S : Type}
