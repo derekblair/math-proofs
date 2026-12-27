@@ -1,8 +1,8 @@
 """Simultaneous signed profiles. Run with python3 -B and assertions enabled.
 
-Compare every cut of a shared CRT with integer assignment sums. The charges
-cover the shift controller, CRT registers and arithmetic. They exclude the
-support index, broadcasts inside a round, pin construction and output writes.
+Compare every cut of a shared CRT with integer assignment sums. Check the
+support probes and the cursor copy of staged output words separately. The
+charges exclude indexing, staging, broadcasts and pin construction.
 """
 from collections import Counter
 from itertools import permutations, product
@@ -10,7 +10,7 @@ from math import prod
 
 from check_archive import bank, c, search
 from check_controller import digit, finish, wide
-from check_direct import adc, write
+from check_direct import adc, before, write
 from check_inverse import current_edges
 from check_measured import contract, sieve
 from check_ram import Engine, Ram
@@ -72,11 +72,33 @@ def account(b, k, t, s, bill, stats):
     assert columns == t*(shared + s*(fee-shared)) + k*s
     repeated = s*transport(b, k, t)
     scalar = s*(t*fee + k)
-    # With empty support a uniform run still delivers the primes.
+    assert s > 0
     assert repeated - traffic == (s-1)*(base + k*(2*t+1))
     assert scalar - columns == (s-1)*t*shared
     stats.update(transport=traffic, repeated_transport=repeated,
                  columns=columns, repeated_columns=scalar)
+
+
+def check_output(answer, radius, stats):
+    """Use one fixed order and its inverse for the shape equivalence."""
+    keys = sorted(answer)
+    m, bits = len(keys), c(radius+1)+1
+    offset = 1 << (bits-1)
+    src = [answer[j]+offset for j in keys]
+    assert all(0 <= x < 1 << bits for x in src)
+    dest, i, j, units, width = [], 0, 0, 0, c(m+1)
+    while True:
+        units += width+1
+        if not before(width, i, m):
+            break
+        assert i == j == len(dest) < m
+        dest.append(src[i])
+        i, j = adc(width, i, 1), adc(width, j, 1)
+        units += 2*width + 2*(bits+width+1)
+    assert i == j == len(dest) == m
+    assert units == m*(2*(bits+width+1)+3*width+1)+width+1
+    assert {key: x-offset for key, x in zip(keys, dest, strict=True)} == answer
+    stats.update(output_words=m, output_bits=m*bits, copy_units=units, final_tests=1)
 
 
 def check_joint(graph, order, rows, tensor, stats):
@@ -86,7 +108,7 @@ def check_joint(graph, order, rows, tensor, stats):
     total, exact = literal(graph, order, rows)
     bound = max(1, max((abs(x) for row in rows for x in row), default=0))
     ell = c(bound+1)
-    values, answer = {}, {}
+    values, answer, probes = {}, {}, 1
     for pin in product(range(roles), order):
         role, vertex = pin
         weight = rows[role][vertex]
@@ -97,7 +119,18 @@ def check_joint(graph, order, rows, tensor, stats):
         else:
             answer[pin] = 0
         stats.update(probes=1, skipped=1-carry)
+        probes += (ell+1+16+1)+ell+1
     s = len(values)
+    radius = (n*bound)**roles
+    assert probes == n*roles*(2*ell+19)+1
+    stats.update(probe_units=probes, cases=1, entries=n*roles, row_sums=roles, active=s,
+                 empty=not n, no_active=bool(n and not s), single=s == 1)
+    if not values:
+        assert len(answer) == n*roles and total == 0
+        assert all(x == exact[j] == 0 for j, x in answer.items())
+        assert all(sum(answer[i, j] for j in order) == total for i in range(roles))
+        check_output(answer, radius, stats)
+        return
 
     counts = Counter()
     archive, old = write(graph, order, 16, counts, reserve=True)
@@ -107,7 +140,6 @@ def check_joint(graph, order, rows, tensor, stats):
     adjacency = [[int(j in row) for j in range(n)] for row in graph]
     ram = Ram(c(2+256*n*n), len(tape), size-len(tape))
     addr = max(16, c(c(n)*n*n+2+256*n*n))
-    radius = (n*bound)**roles
     rounds, t = 2+(c(n)+c(bound))*roles, c(2*radius+1)
     b = c(search(rounds+2*c(n)**2*n))
     k, width = b*rounds+1, b*t
@@ -156,6 +188,7 @@ def check_joint(graph, order, rows, tensor, stats):
         answer[pin] = finish(k, radius, x)
         bill.update(registers=k, decode=k)
     assert answer == {pin: exact[pin] for pin in product(range(roles), order)}
+    check_output(answer, radius, stats)
     for role in range(roles):
         assert sum(answer[role, j] for j in order) == total
     assert counts['writes'] == counts['reservations'] == 1
@@ -163,10 +196,9 @@ def check_joint(graph, order, rows, tensor, stats):
     assert reg.bill['registers'] == 0 and reg.bill['tests'] == 2*t+2
     bill.update(bank=sum(reg.bill.values()))
     account(b, k, t, s, bill, stats)
-    stats.update(cases=1, entries=len(answer), row_sums=roles, active=s, openings=t,
+    stats.update(streams=1, openings=t,
                  products=t, repeated_openings=s*t, residues=counts['residues'],
-                 at_two=counts['at_two'], empty=not n, no_active=bool(n and not s),
-                 single=s == 1, cancellation=not total and any(answer.values()),
+                 at_two=counts['at_two'], cancellation=not total and any(answer.values()),
                  negative=sum(x < 0 for x in answer.values()),
                  positive=sum(x > 0 for x in answer.values()))
     stats['peak_bits'] = max(stats['peak_bits'], storage)
@@ -177,7 +209,9 @@ def main():
     for graph, order, rows in cases():
         check_joint(graph, order, rows, tensor, stats)
     assert stats['entries'] == stats['probes'] == stats['active'] + stats['skipped']
-    assert stats['cuts'] == stats['cases'] + stats['openings']
+    assert stats['output_words'] == stats['entries']
+    assert stats['final_tests'] == stats['cases']
+    assert stats['cuts'] == stats['streams'] + stats['openings']
     assert stats['partial_values'] == stats['active'] + stats['residues']
     assert all(stats[k] for k in ('empty', 'no_active', 'single', 'cancellation',
                                   'negative', 'positive', 'at_two'))

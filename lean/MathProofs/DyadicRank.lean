@@ -179,6 +179,7 @@ import MathProofs.DyadicRank.JointOpening
 import MathProofs.DyadicRank.JointSolver
 import MathProofs.DyadicRank.JointProfiles
 import MathProofs.DyadicRank.JointSupport
+import MathProofs.DyadicRank.ProfileOutput
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
