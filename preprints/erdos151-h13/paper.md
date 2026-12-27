@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–297 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–305 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -3301,9 +3301,103 @@ For (n,q) equal to (4,0), (5,0) or (5,1), the bounds for E in §295 give 2, 2 an
 
 This proves p ≤ 18 at six blanks and 39 incidences.
 
-### 297   Remaining tests
+### 297   Count after excluding nineteen
 
-At 126 edges §273 already requires forty incidences. At each of 127 through 130 edges the new bound removes one combination. The long test retains 449, 429, 325, 209 and 98 combinations in source, totaling 1,510. The external exclusions in §§260–264 leave 1,491. These are necessary conditions. The endpoint lists are unchanged. Both searches in §255 remain external. All four formal tests and the general problem remain open. Lean is UNVERIFIED and both PDFs await coordinator builds.
+At 126 edges §273 already requires forty incidences. At each of 127 through 130 edges the new bound removes one combination. This leaves 449, 429, 325, 209 and 98 combinations in source, totaling 1,510 or 1,491 with §§260–264. We now exclude the last two private counts at six blanks and 39 incidences.
+
+---
+
+# The last two private counts
+
+## Six blanks force forty incidences
+
+### 298   Eleven doubles or just one triple
+
+Keep six blanks and suppose s = 39. We have 17 ≤ p ≤ 18 by s + 2t + p ≥ 68 and §296. The positive vertices U have total weight eleven, with a vertex of label size j contributing j − 1. Their number u is 28 − p. Thus at p = 17 all eleven are doubles. At p = 18 there are nine doubles and one triple.
+
+Write D for the doubles, M for twice the edges on U and m for twice the edges on D. If there is a triple x, let a count its neighbors in D and write its degree in Q as 5 + i, where i is zero or one. Otherwise set a = i = 0. Counting ordered products of positive weights gives
+
+> w = M + 2a = m + 4a.
+
+### 299   What the labels must supply
+
+By §290 the mark contacts P from the blanks and their positive load R give w ≥ 8 + P + R + 4i. Every blank sees all six marks, so P ≥ 36 and w ≥ 44.
+
+If a double label repeats, let g count the private vertices on its two marks. By §291, R ≥ g − 2. The two rows cost at least twelve in total and the other rows at least twice their private count. Hence P ≥ 12 + 2(p − g). Average this with P ≥ 36 and add R. This gives
+
+> P + R ≥ p + 22,     w ≥ p + 30 + 4i.
+
+Thus repetition requires w ≥ 47 at p = 17 and w ≥ 48 + 4i at p = 18. First we treat distinct labels using only the lower bound 44.
+
+---
+
+# Walks between disjoint pairs
+
+## A bound for any number of distinct doubles
+
+### 300   Count disjoint labels
+
+Suppose the d double labels are distinct. Let N count ordered pairs of disjoint labels on D. For a mark used f times among them, exactly f² ordered pairs have it in common. Two different labels meet in at most one mark and each meets itself in two. Thus
+
+> N + Σ f² = d² + d,     Σ f = 2d.
+
+The sums run over the six marks. For integer f, (f − 3)(f − 4) ≥ 0. It follows that N ≤ d² − 13d + 72.
+
+### 301   A common neighbor uses the remaining pair
+
+For each z in D let n count its neighbors in D. Their n labels are distinct pairs on the four marks outside the label of z. Take their complements within those four marks. The two families each have size n, so their intersection has size at least 2n − 6. Each member of the intersection gives an ordered walk through z with disjoint endpoint labels, starting at that member and ending at its complement.
+
+Two disjoint pairs determine the only possible label of a common double neighbor. Thus any ordered pair counted in N supports at most one such walk. If adjacent it supports none, by triangle freedom. The m ordered edges themselves use disjoint pairs. Summing the walk bound gives
+
+> m + 2m − 6d ≤ N,     3m + 7d ≤ d² + 72.
+
+With d = 11 this gives w = m ≤ 38. With d = 9 it gives m ≤ 30. The triple sees at most three doubles, since their distinct pairs use the three opposite marks. Hence w ≤ 30 + 12 = 42. Both bounds contradict §299.
+
+---
+
+# Counting outside contacts again
+
+## The actual degree at the end of each edge
+
+### 302   Retain two terms in the neighborhood sum
+
+We can now assume a double label repeats. On U write n(v) for internal degree and b(v) for degree in Q, at most seven. Put H(v) equal to the neighbors of v in U. With n = n(v), let r be the cutoff of §158 for independence cap 8 − n. Fewer than r vertices outside U miss all of H(v), since H(v) is independent. Thus
+
+> 35 − u ≤ r + Σ over y in H(v) of (b(y) − n(y)).
+
+For n from zero to seven the values of 54 + n² − 14n − r are 17, 11, 6, 3, 0, 0, 0 and 2. Each is at least 3 max(4 − n,0). Substitute the resulting upper bound on r and write b(y) as seven minus its deficit. On summing over v, the terms n(v)² cancel against the sums of n(y). This gives
+
+> 7M + Σ n(v)(7 − b(v)) + 3 Σ max(4 − n(v),0) ≤ u(u + 19).
+
+At p = 17 we have u = 11. Now 7M ≤ 330 and M is even, so w = M ≤ 46, one short of §299.
+
+### 303   At the neighbors of the triple
+
+At p = 18 keep the term a(2 − i) at x in the first sum. Its a neighbors form an independent set. Each other double has at most 2 + i common neighbors with x by §189. Thus the sum of the internal degrees over the a neighbors is at most a + (9 − a)(2 + i). Writing B for the second sum before its factor of three, we have
+
+> B ≥ 3a − (9 − a)(2 + i),     7M + a(2 − i) + 3B ≤ 290.
+
+---
+
+# Forty incidences from six blanks
+
+## Completing the comparison
+
+### 304   The two degrees of the triple
+
+Substitute M ≥ 48 + 4i − 2a and the larger of zero and the lower bound on B from §303. For a from zero through 5 + i the left side exceeds 290 by at least the following amounts, in order.
+
+> i = 0      46, 34, 22, 10, 4, 7
+
+> i = 1      74, 61, 48, 35, 22, 18, 23
+
+The closest case has a = 4 and i = 0. Here M ≥ 40, the triple costs eight and B ≥ 2, giving 280 + 8 + 6 = 294. This finishes the repeated case. Together with §§166 and 216–223 we have proved that every passing long layer with at least six blanks needs at least forty incidences.
+
+### 305   Remaining tests
+
+At each of 127 through 130 edges this removes (t,p,s) = (6,17,39) and (6,18,39). Section 273 already covers 126 edges. The long test retains 449, 427, 323, 207 and 96 combinations in source, totaling 1,502. The external exclusions of §§260–264 leave 1,483. These conditions are necessary only. The lists at 131 and 132 edges still have 31 and three combinations, or 28 and three with external exclusions.
+
+Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED and both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
