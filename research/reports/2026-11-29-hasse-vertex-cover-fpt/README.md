@@ -1187,19 +1187,44 @@ tuples. Direct expansion of $T$ visits $168^{168}$ tuples.
 The [Python calculation](check_edge_parts.py) uses a counting formula
 for $T$ and compares levels 0 through 2 at six widths.
 
-The [four statements](HasseEdgePredictions.lean) give both thresholds
-at each size. The adaptive time adds eleven transitions. At $n=3$
+### System signs in machine order
+
+**Tranche 55 is PARTIAL, UNVERIFIED.** The [two-column test](HasseEdgeNonsingular.lean)
+gives nonsingularity at every integer $t\ge2$ in source. To recover
+the sign as well, write the [machine equations](HasseEdgeEquations.lean)
+as sparse rows in powers of $z=t-5$. The 126 convolution rows each
+have three entries. The 42 population rows each have six. The
+[reorderings](HasseEdgePivotData.lean) of these rows and the 168
+columns both have even sign.
+
+Let $A$ be this reordered matrix. The [stored combinations](HasseEdgeWeights.lean)
+form a lower triangular matrix $L$. The [checker](HasseEdgeSparse.lean)
+multiplies the sparse rows to obtain an upper triangular $U=LA$.
+Consequently
+
+$$\prod_i L_{ii}U_{ii}=\det(L)^2D(t).$$
+
+Check each factor at $z=-3,-2,-1$. For $z\ge0$ check the constant
+term is strictly signed and every coefficient has the same weak
+sign. There are [42, 41, 42 and 43 negative pairs](HasseEdgePivots.lean)
+respectively. Thus $D(t)>0$ exactly at 2 and 4 among the retained
+points. The predicted sign surcharge per order is
+$384m(W+1)(G-3)$.
+
+A second [polynomial comparison](HasseEdgeFactors.lean) gives $D(t)$
+as minus the product of 77 factors. Its unsigned product has nonnegative
+coefficients in $z$, giving the original [forward-difference row](HasseEdgeDifferenceRow.lean)
+at 5 as well. The [generator](check_edge_pivots.py) reproduces both
+data modules and checks every row and the polynomial identity.
+The [elimination comparison](check_sign_clock.py) uses the machine
+matrix directly at 169 consecutive points.
+
+The [symbolic thresholds](HasseEdgePredictions.lean) cover all $m\ge0$.
+Four numerical specializations give both thresholds at each size.
+The adaptive time adds eleven transitions. At $n=3$
 only the absolute grid total remains. At $n=4,5,6$ each result also needs
-$B(W-1)$ at its own width and the same [finite system signs](HasseEdgeSystem.lean).
-The [two-column test](HasseEdgeNonsingular.lean) gives $D(t)\ne0$
-for every integer $t\ge2$ in source. Thus $D(5)<0$ follows from
-the order-zero inequality of the proposed nonpositive difference
-row through order 168 at 5. The row itself and the signs at 2, 3
-and 4 remain open in Lean. In Python the [system check](check_sign_clock.py)
-matches the determinant to the negative product of 77 factors at
-169 points. Only three augmented triples change sign from 2 onward.
-The [verification record](../../../VERIFY-187.md#tranche-54-grid-retention)
-gives the identity and the scope of the computation.
+$B(W-1)$ at its own width. The [verification record](../../../VERIFY-187.md#tranche-55-system-signs)
+lists the pending checks, including a literal interpolation through halt.
 
 ## Near-optimal jump score histograms
 
