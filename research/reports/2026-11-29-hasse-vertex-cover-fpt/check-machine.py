@@ -85,6 +85,7 @@ COST_PROOFS = {
                "HasseCounting.Stack.edge_reject_one",
                "HasseCounting.Stack.Reader.edge_one_not_mem",
                "HasseCounting.Stack.Minor.visitsSum_transfer",
+               "HasseCounting.Stack.Minor.largeDet_eq",
                "HasseCounting.Stack.EdgePass.zeros",
                "HasseCounting.Stack.EdgeSigns.negatives",
                "HasseCounting.Stack.Minor.SignRow.tail",
