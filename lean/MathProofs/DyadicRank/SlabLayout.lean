@@ -33,11 +33,12 @@ def page (n k : ℕ) (a : Bank) (i : Fin m) :=
 
 def top (n m k : ℕ) (a : Bank) := (load (cursorWidth m) (topAt n m k) a).val
 
-def peek (n m k : ℕ) (a : Bank) : Option (Fin m) :=
-  let j := top n m k a
+def nextId (m base j : ℕ) (a : Bank) : Option (Fin m) :=
   if j < m then
-    (indexCode m).read (load (cursorWidth m) (idsAt n m k+j*cursorWidth m) a)
+    (indexCode m).read (load (cursorWidth m) (base+j*cursorWidth m) a)
   else none
+
+def peek (n m k : ℕ) (a : Bank) := nextId m (idsAt n m k) (top n m k a) a
 
 theorem Mirror.page_eq (h : Mirror k orig a r) (i : Fin m) :
     page n k a i = r.read i := by
@@ -50,7 +51,7 @@ theorem Mirror.top_eq (h : Mirror k orig a r) : top n m k a = r.cursor.val :=
 
 theorem Mirror.peek_eq (h : Mirror k orig a r) : peek n m k a = r.stack.peek := by
   change peek n m k a = r.ids[r.cursor.val]?
-  simp only [peek,h.top_eq]
+  simp only [peek,nextId,h.top_eq]
   split
   next hj =>
     have hi := hj.trans_eq h.count.symm
