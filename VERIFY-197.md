@@ -35,6 +35,123 @@ the comparator used the same query list at every probe. Its gates
 were priced, but the reads and storage of that query were missing.
 This increment targets the query buffer and its comparison loop.
 
+### Insertion query storage
+
+**PARTIAL. Lean UNVERIFIED.** The producer's table collector now
+uses the restored query on every subsequent probe. The query input
+comes from the renderer. The fetched table body remains local.
+The linker has its own lists and comparison path.
+
+* [Staging and termination](research/reports/2026-11-29-general-urm-treewidth/URMTableBuffer.lean)
+  use bit shifts. For a query of $q$ unmarked bits, staging takes
+  $3q$ transfers. A hit discards the query. A miss shifts it twice
+  onto the fresh stop and adds a marker. The second shift writes
+  the new body. Counting setup, the last table scratch test and
+  any stop work, a hit takes $4q$ transfers and $3(q+1)+1$ tests,
+  a miss $7q+3$ transfers and $4(q+1)+2$ tests, beyond the probes.
+* [Comparison](research/reports/2026-11-29-general-urm-treewidth/URMTableQuery.lean)
+  pairs $m=\min(q,j-1)$ bits with a marked record of length $j$.
+  The loop accumulates differences and observes both ends. Popping
+  the paired query prefix back above the untouched suffix restores
+  the query. This costs $4m$ transfers and $3(m+1)$ decisions,
+  with the original $2m+1$ gates. The [space bound](research/reports/2026-11-29-general-urm-treewidth/URMTableLive.lean)
+  allows the saved prefix and the unread query to share the
+  original reserve at every split.
+* [Search](research/reports/2026-11-29-general-urm-treewidth/URMTableSearch.lean)
+  charges the marked record and the paired query separately.
+  [Insertion](research/reports/2026-11-29-general-urm-treewidth/URMTableInsert.lean)
+  preserves the ordered table over any suffix and the same gate
+  count. The [balance proof](research/reports/2026-11-29-general-urm-treewidth/URMTableBalance.lean)
+  now includes all query reads. The allowance per table position
+  is $8(K_b+1)$ transfers and $6b+5+5(K_b+1)$ decisions.
+  The [uniform estimate](research/reports/2026-11-29-general-urm-treewidth/URMForestUniform.lean)
+  uses the new coefficients for both walks.
+* [Single insertion](research/reports/2026-11-29-general-urm-treewidth/URMTableProbePrice.lean)
+  and [whole collection](research/reports/2026-11-29-general-urm-treewidth/URMTableTotals.lean)
+  have additional exact identities. They recover transfers and
+  tests from lengths, framing, probed records and the reference
+  comparison counts. The key equalities are $G=2\sum m+p$ for
+  $p$ probes and $G$ gates, and preservation of both dimensions
+  under canonicalization.
+
+| Pushed checkpoints | Work |
+|---|---|
+| `96807ba2e` | Initial inspection |
+| `37fd9477c`, `6c15b72ae` | Query loops, exact prices and Python replays |
+| `9ae0a5f38`, `498b98abe` | Producer integration, walk bounds and aggregate checks |
+| `d047bdbc3`, `c301025ed` | [TeX](preprints/general-urm-treewidth/paper.tex), [forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) and [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md) |
+| `ee162e260`, `70b377cc0` | Query prefix space and explicit suffix in the collection induction |
+
+### Evidence on xanthe
+
+All 41 Python programs listed in [the driver](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+exited zero in separate Python 3.14.4 processes with `-B`.
+Only `bash -n` was used on the driver itself. No Lean invocation,
+build, installation or PDF rendering ran on xanthe.
+
+[Table replay](research/reports/2026-11-29-general-urm-treewidth/urm-table-scan-audit.py)
+checked all 16,129 ordered pairs of bit strings of lengths zero
+through six. Every query returned intact, with 71,508 paired
+positions, 143,016 reads, as many writes and 262,911 end tests.
+All 23,058 insertions over suffixes passed, including 17,136 hits.
+The 370 stack examples covered 2,026 boundaries, 748 strict
+decreases and 35,036 paired positions.
+
+[Integrated replay](research/reports/2026-11-29-general-urm-treewidth/urm-trial-audit.py)
+ran 13 trees in each order. Each run made 2,042 queries with
+79,328 bits. The 1,983 new keys accounted for 77,662 of those
+bits. Each order had 35,857 unequal-length comparisons. The
+81,978 array probes paired 3,627,963 bits. The 81,990 gap probes
+paired 3,628,527. The formulas for the two collection totals
+agreed at every node. All 2,535,957 linked bits per order matched
+the corresponding reference.
+
+| Model component per order | Reads | Writes | Control tests |
+|---|---:|---:|---:|
+| Codes, child records and counter bank | 2,341,912 | 2,341,912 | 117,149 |
+| Child scans | 170,732 | 170,732 | 16,658 |
+| Raw stacks | 81,499 | 81,499 | 7,894 |
+| Insertion, array | 15,829,681 | 15,909,455 | 20,304,991 |
+| Insertion, gap | 15,833,741 | 15,913,515 | 20,309,733 |
+| Description | 152,043 | 152,043 | 18,735 |
+| Total, array | 18,575,867 | 18,655,641 | 20,465,427 |
+| Total, gap | 18,579,927 | 18,659,701 | 20,470,169 |
+
+Each total uses its own insertion row. The 79,774 extra writes
+match the length of the 129 stored tables. Python buffers rows
+and trial outputs for comparison and may move suffix bytes.
+These numbers count only the modeled operations.
+
+Static inspection found 462 Lean modules, 590 local imports and
+2,212 distinct axiom queries. The driver lists each module once
+in dependency order. All previous queries remain, with 16 new
+queries. All 57 named proofs across the four new and seven changed
+Lean modules have queries. The source scan above remains clear.
+Other checks covered delimiters, Python syntax, local links, TeX
+braces and environments, replay totals and `git diff --check`.
+
+### Coordinator handoff
+
+**PARTIAL. Lean UNVERIFIED.** Log the exact head on bakkie and run
+one fresh build per worktree at trust zero with `-M 49152`.
+Check the exit status and the absence of placeholders and
+`sorryAx`. Require only subsets of `propext`, `Classical.choice`
+and `Quot.sound` in the axiom output. Include `indexed_count`,
+`row_count`, `entry_loss`, `combine_loss`, `projected_mass`, all
+new queries, `place_row`, `place_bound`, `gather_balance`,
+`collection_bound_raw`, `prepare_bounds`, `scan_solver`,
+`uniform_scans` and `uniform_metered`. Kernel replay and the
+coordinator [PDF rebuild](preprints/general-urm-treewidth/paper.pdf)
+are pending. The inherited PDF SHA-256 remains
+`115f02a1ea3886c59dac1066a8755fede05f6426615d5b23ad0c65c1859dec37`.
+
+Full bit complexity remains open. The estimate still charges a
+unit per visit. Outstanding costs include representing the raw
+and description writers and captured bits, linker lists, fetched
+record buffers, physical stacks and call frames, circuit construction
+for decoded dimensions, wiring, fan-out, routing, remaining constant
+banks, storage and control.
+
 ## Successor from bf0510e68e06 (math-formalize41-197)
 
 **PARTIAL. Lean UNVERIFIED.** The worktree was clean. Fetch and
