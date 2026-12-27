@@ -4139,7 +4139,10 @@ No later times are needed. The $2(4q+1)+4$ keys are distinct among
 simultaneously active vertices, so the maximum bag size minus one
 is at most $8q+5$ (\lean{Intervals.path\_of\_bags},
 \lean{PathBags.Valid.path}, \lean{Grid.bags\_valid},
-\lean{Grid.bags\_width}). There are at most $(m+1)(a+1)$ times.
+\lean{Grid.bags\_width}). Every source start is at most $m$,
+and an arc index is less than $a$. Hence the last start is at most
+$m(a+1)+a$, giving at most $(m+1)(a+1)$ rows
+(\lean{Instance.window\_start\_le}, \lean{Grid.bags\_length}).
 The code contains the order and the rows alone. The machine charges
 the endpoint calculations, all scans and the full code size
 (\lean{PathBags.pts\_emit}, \lean{Grid.pts\_withPath},

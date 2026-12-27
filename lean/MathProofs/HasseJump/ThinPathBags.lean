@@ -50,6 +50,25 @@ theorem bags_width : PathBags.width x.bags ≤ 8*x.q+5 := by
   rw [card_keys,card_names]
   omega
 
+theorem bags_length : x.bags.length ≤ (x.m+1)*(x.build.edges.length+1) := by
+  have early (v : Fin x.build.n) : x.intervals.lo v ≤ x.m := by
+    obtain ⟨a,rfl⟩ := x.labels.surjective v
+    change (source x.q x.m).lo (x.labels.symm (x.labels a)) ≤ _
+    rw [Equiv.symm_apply_apply]
+    rcases a with a | ⟨c,r,b⟩
+    · exact Nat.zero_le _
+    · exact c.isLt.le
+  have bound : maxList x.times ≤ x.m*(x.build.edges.length+1) + x.build.edges.length := by
+    apply maxList_le
+    intro i hi
+    rw [times] at hi
+    obtain ⟨j,hj,rfl⟩ := List.mem_map.mp hi
+    let v : Fin x.build.target.N := ⟨j,List.mem_range.mp hj⟩
+    exact (x.build.startCode_eq x.intervals _ x.begins_eq v).le.trans
+      (x.build.window_start_le x.intervals early v)
+  rw [bags,PathBags.emit,List.length_map,List.length_range,Nat.succ_mul]
+  omega
+
 theorem target_pathwidth : pathwidth (HasseAdj x.build.target.rel) ≤ 8*x.q+5 :=
   (Nat.sInf_le (s := {k | PathwidthLE (HasseAdj x.build.target.rel) k})
     x.bags_valid.path).trans x.bags_width

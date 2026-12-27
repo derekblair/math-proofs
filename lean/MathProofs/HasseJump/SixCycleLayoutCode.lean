@@ -98,6 +98,17 @@ theorem windows_support (h : A.Supports x.graph.underlying.Adj) :
     (x.windows A).Supports x.target.rel :=
   fun i j e => layout_rel x.graph A x.arcIndex h _ _ ((x.rel_target i j).mp e)
 
+/-- A path need only be written through the block of the last source start. -/
+theorem window_start_le {m : ℕ} (early : ∀ u, A.lo u ≤ m) (v : Fin x.target.N) :
+    (x.windows A).lo v ≤ m*(x.edges.length+1) + x.edges.length := by
+  obtain ⟨⟨i,b⟩,rfl⟩ := x.numbering.surjective v
+  change beginTime x.graph A x.arcIndex (x.numbering.symm (x.numbering (i,b))).1 ≤ _
+  rw [Equiv.symm_apply_apply]
+  rcases i with u | ⟨e,c⟩
+  · exact (Nat.mul_le_mul_right (x.edges.length+1) (early u)).trans (Nat.le_add_right _ _)
+  · exact Nat.add_le_add (Nat.mul_le_mul_right (x.edges.length+1)
+      (max_le (early e.val.1) (early e.val.2))) (x.position_lt e).le
+
 theorem target_cover (i j : Fin x.target.N) : x.target.rel i j ↔ Covers x.target.rel i j :=
   (x.rel_target i j).trans ((covers_lift (cross x.graph)).symm.trans
     (covers_comap x.numbering.symm x.rel_target).symm)

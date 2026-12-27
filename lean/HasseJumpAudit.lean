@@ -3749,6 +3749,7 @@ section BagOutputAudit
 #check Thin.Grid.stops_eq
 #check Thin.Grid.bags_valid
 #check Thin.Grid.bags_width
+#check Thin.Grid.bags_length
 #check Thin.Grid.target_pathwidth
 #check Thin.Grid.pts_stops
 #check Thin.Grid.pts_bags
@@ -3769,6 +3770,7 @@ section BagOutputAudit
 #check Intervals.path_of_bags
 #check Intervals.path
 #check SixCycle.Instance.stopCode_eq
+#check SixCycle.Instance.window_start_le
 #check Thin.Grid.pts_start
 #check Thin.Grid.cap
 #check Thin.fast_of_call
@@ -3832,6 +3834,7 @@ section BagOutputAudit
 #print axioms Thin.Grid.stops_eq
 #print axioms Thin.Grid.bags_valid
 #print axioms Thin.Grid.bags_width
+#print axioms Thin.Grid.bags_length
 #print axioms Thin.Grid.target_pathwidth
 #print axioms Thin.Grid.pts_stops
 #print axioms Thin.Grid.pts_bags
@@ -3848,6 +3851,7 @@ section BagOutputAudit
 #print axioms Intervals.bagAt_card
 #print axioms Intervals.path_of_bags
 #print axioms SixCycle.Instance.stopCode_eq
+#print axioms SixCycle.Instance.window_start_le
 #print axioms Thin.Grid.pts_start
 #print axioms Thin.Grid.cap
 #print axioms Thin.fast_of_call
