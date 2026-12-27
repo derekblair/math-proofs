@@ -3,7 +3,7 @@
 The trial audit builds each representative tape from the raw stack. The
 separate fixed-width staging of an insertion or join still runs afterwards.
 """
-from collections import Counter
+from collections import Counter, deque
 from importlib.util import module_from_spec, spec_from_file_location
 from itertools import product
 from pathlib import Path
@@ -91,27 +91,55 @@ def scan(b, side, rows, totals, suffix=admission.SUFFIX):
 
 
 def place(b, key, tape, counts):
-    """Rebuild skipped frames. The model shares the suffix at a hit or stop."""
-    data = memoryview(tape)
-    prefix = bytearray()
-    for start, _, end, *_ in records(b, data, counts):
-        hit, cost = keys.compare(key, data[start:end])
+    """Move the entire examined prefix, including a hit, through a bit stack."""
+    held = bytearray()
+    rebuilt = deque()
+    for start, _, end, *_ in records(b, tape, counts):
+        hit, cost = keys.compare(key, tape[start:end])
         counts["probes"] += 1
         counts["controls"] += 1
         counts["comparison gates"] += cost
+        marked = tape[start-1:end]
+        held.extend(marked)
+        counts["writes"] += len(marked)
+        counts["controls"] += len(marked)+1
         if hit:
             counts["hits"] += 1
+            consumed = end
             break
-        prefix.extend(data[start-1:end])
     else:
         counts["misses"] += 1
-        start = len(prefix)+1
-        prefix.append(1)
-        prefix.extend(key)
-    counts["writes"] += len(prefix)
-    # Python materializes this concatenation. Charge only the new prefix
-    # as in the persistent-list model of the Lean draft.
-    return prefix + data[start-1:]
+        consumed = len(held)+1
+        rebuilt.extend((1, *key, 0))
+    counts["held bits"] += len(held)
+    counts["reads"] += len(held)
+    counts["controls"] += len(held)+1
+    while held:
+        rebuilt.appendleft(held.pop())
+    counts["writes"] += len(rebuilt)
+    # The stack model leaves the unexamined suffix in place. Python's
+    # bytearray may move it internally when the new prefix is longer.
+    tape[:consumed] = rebuilt
+    return tape
+
+
+def check_budget(b, positions, counts):
+    width = keys.key_limit(b)+1
+    assert counts["reads"]+counts["writes"] <= positions*4*width
+    assert counts["controls"] <= positions*(6*b+4+2*width+1)
+
+
+def turn(b, tape, counts, rows=None):
+    """Push whole marked records onto a new stack, preserving bit order inside each."""
+    target = deque([0])
+    for start, pos, end, n, m, d in records(b, tape, counts):
+        target.extendleft(reversed(tape[start-1:end]))
+        if rows is not None:
+            _, row = admission.parse_child(b, m, d, tape[pos:end])
+            assert keys.radix.slots.ghosts(row[1]) == set(range(-n, 0))
+            rows.appendleft(row)
+    counts["writes"] += len(target)
+    return bytearray(target)
 
 
 class TapeTables:
@@ -152,25 +180,38 @@ class TapeTables:
         assert inserts["probes"] == tests and inserts["comparison gates"] == gates
         assert inserts["markers"] == tests+len(rows)
         assert table == write(b, rows)
-        work = 1+2*count+tests
-        assert sum(c["reads"]+c["writes"] for c in (raw, inserts)) <= work*2*(keys.key_limit(b)+1)
-        assert raw["controls"] + inserts["controls"] <= work*(6*b+4)
+        held = inserts["held bits"]
+        assert inserts["reads"] == 2*held+len(rows)
+        assert inserts["writes"] == 2*held+len(rows)+len(table)
+        assert inserts["controls"] == inserts["markers"]+inserts["tags"]+2*tests+2*held+count
+        check_budget(b, 1+2*count+tests, raw+inserts)
         for kind, counts in (("stack", raw), ("insert", inserts)):
             for name, amount in counts.items():
                 self.totals[kind+" "+name] += amount
         self.totals["stores"] += 1
+        self.totals["stored bits"] += len(table)
         return table
 
     def scan(self, b, side, tape):
-        counts = Counter(scans=1)
-        for row in read(b, memoryview(tape), counts):
-            counts["rows"] += 1
-            yield row
-        assert counts["reads"] == len(tape)
+        # Python buffers the rows from the second pass to present the
+        # right fold in the forward order required by the trial generator.
+        first, second = Counter(), Counter()
+        scratch = turn(b, tape, first)
+        rows = deque()
+        restored = turn(b, scratch, second, rows)
+        assert first == second and first["reads"] == first["writes"] == len(restored)
+        assert restored == tape[:len(restored)]
+        # Retain any suffix. Each subsequent right scan receives this
+        # rebuilt prefix through the same mutable object.
+        tape[:len(restored)] = restored
+        counts = first+second
+        counts.update(scans=1, rows=len(rows))
+        check_budget(b, len(rows)+1, counts)
         for name, count in counts.items():
             self.totals["table "+name] += count
         self.totals[side+" scans"] += 1
         self.totals[side+" rows"] += counts["rows"]
+        return iter(rows)
 
 
 def check_stack(b, rows, storage):
@@ -196,16 +237,35 @@ def check_place(b, rows, candidate, tail, stats):
     seen = skipped + ([candidate] if hit else [])
     assert actual == write(b, rows if hit else rows+[candidate])+tail
     assert counts["probes"] == len(seen)
-    assert counts["reads"] == sum(1+len(reference(v)) for v in seen)+(not hit)
-    assert counts["writes"] == sum(1+len(reference(v)) for v in skipped)+(not hit)*(1+len(key))
-    assert counts["controls"] == sum(4+len(keys.radix.slots.ghosts(es))+len(es)
-                                     for _, es in seen)+(not hit)
+    held = sum(1+len(reference(v)) for v in seen)
+    assert counts["held bits"] == held
+    assert counts["reads"] == 2*held+(not hit)
+    assert counts["writes"] == 2*held+(not hit)*(2+len(key))
+    probes = sum(4+len(keys.radix.slots.ghosts(es))+len(es) for _, es in seen)
+    assert counts["controls"] == probes+(not hit)+2*held+len(seen)+1
     assert counts["comparison gates"] == sum(1+2*min(len(reference(v)), len(key)) for v in seen)
+    check_budget(b, len(seen)+1, counts)
     stats["placements"] += 1
     stats["hits"] += hit
 
 
-def check_pair(left, right, tail, stats):
+def check_restore(b, side, tape, rows, storage):
+    original = bytes(tape)
+    expected = write(b, rows)
+    assert original.startswith(expected)
+    assert turn(b, tape, Counter()) == write(b, reversed(rows))
+    before = storage.totals.copy()
+    result = list(storage.scan(b, side, tape))
+    delta = storage.totals-before
+    assert tape == original and result == rows
+    assert delta["table reads"] == delta["table writes"] == 2*len(expected)
+    assert delta["table markers"] == 2*(len(rows)+1)
+    assert delta["table tags"] == 2*sum(len(keys.radix.slots.ghosts(es))+len(es)+2 for _, es in rows)
+    assert delta["table controls"] == delta["table markers"]+delta["table tags"]
+    return result
+
+
+def check_pair(left, right, tail, stats, storage):
     # Concatenation has no separator other than the table's own stop.
     data = memoryview(write(1, left)+write(1, right)+tail)
     counts = Counter()
@@ -228,6 +288,13 @@ def check_pair(left, right, tail, stats):
     assert delta["table reads"] == delta["table writes"] == bits(left)+len(left)*bits(right)
     assert delta["table controls"] == decisions(left)+len(left)*decisions(right)
     assert delta["table markers"] == len(left)+1+len(left)*(len(right)+1)
+    # The same right store is used repeatedly, including a stop-only
+    # store. In each direction leave the other table and the suffix intact.
+    lstore = write(1, left)+write(1, right)+tail
+    rstore = write(1, right)+write(1, left)+tail
+    restored = [(x, check_restore(1, "right", rstore, right, storage))
+                for x in check_restore(1, "left", lstore, left, storage)]
+    assert restored == groups
     stats["pair checks"] += 1
 
 
@@ -244,15 +311,19 @@ def main():
         for rows in product((off, short, full), repeat=length):
             check_stack(1, rows, storage)
     assert stack_stats["stores"] == 370
-    print("Raw stacks and persistent tables", stack_stats)
+    print("Raw stacks and restored tables", stack_stats)
     stats = Counter()
+    restored = Counter()
+    storage = TapeTables(restored)
     for k in range(6):
         for suffix in product((0, 1), repeat=k):
             tail = bytes(suffix)
             for rows in ([], [empty], [empty, empty]):
                 assert list(scan(0, "zero", rows, stats, tail)) == rows
+                check_restore(0, "zero", write(0, rows)+tail, rows, storage)
             for rows in fixtures:
                 assert list(scan(1, "unary", rows, stats, tail)) == rows
+                check_restore(1, "unary", write(1, rows)+tail, rows, storage)
             for length in range(5):
                 for rows in product((off, short, full), repeat=length):
                     for candidate in (off, short, full):
@@ -260,7 +331,7 @@ def main():
             for rows in ([], [empty], [empty, empty]):
                 check_place(0, rows, empty, tail, stats)
             for left, right in product(fixtures, repeat=2):
-                check_pair(left, right, tail, stats)
+                check_pair(left, right, tail, stats, storage)
     assert stats["placements"] == 23058 and stats["hits"] == 17136
     assert stats["pair checks"] == 1008
     assert stats["right scans"] == stats["left rows"]
@@ -268,7 +339,11 @@ def main():
     assert stats["table scans"] == 3213 and stats["table rows"] == 5481
     assert stats["table reads"] == stats["table writes"] == 176148
     assert stats["table controls"] == 36288
-    print("Child table scans with suffixes", stats)
+    per_pass = {"table reads", "table writes", "table controls", "table markers", "table tags"}
+    for name, count in restored.items():
+        assert count == (2 if name in per_pass else 1)*stats[name]
+    print("Staged scans with suffixes", stats)
+    print("Restored scans with suffixes", restored)
 
 
 if __name__ == "__main__":

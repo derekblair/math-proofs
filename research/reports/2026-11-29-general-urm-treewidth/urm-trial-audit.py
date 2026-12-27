@@ -287,27 +287,31 @@ def replay(lex):
     assert stats["add rows"] == stats["insert sweeps"]
     assert 2*stats["edge rows"] == stats["edge"] and stats["drop rows"] == stats["drop"]
     assert stats["table rows"]-stats["left rows"] == stats["groups"]-stats["leaf groups"]
-    assert stats["table markers"] == stats["table scans"]+stats["table rows"]
+    assert stats["table markers"] == 2*(stats["table scans"]+stats["table rows"])
     assert stats["table scans"] == 133 and stats["table rows"] == 2164
-    assert stats["stores"] == 129
+    assert stats["stores"] == 129 and stats["stored bits"] == 79774
     assert stats["boundaries"] == 2171 and stats["strict decreases"] == 59
-    assert stats["table reads"] == 85366 and not stats["table writes"]
+    assert stats["table reads"] == stats["table writes"] == 2*85366
     assert stats["stack reads"] == stats["stack writes"] == 81499
     assert stats["insert hits"]+stats["insert misses"] == stats["emissions"]
     assert stats["insert hits"] == 59 and stats["insert misses"] == 1983
     assert stats["insert probes"] == (81978 if lex else 81990)
     assert stats["insert comparison gates"] == (7337904 if lex else 7339044)
-    assert stats["table controls"] == 8329
+    assert stats["insert held bits"] == (4167727 if lex else 4169193)
+    assert stats["insert reads"] == 2*stats["insert held bits"]+stats["insert misses"]
+    assert stats["insert writes"] == stats["insert reads"]+stats["stored bits"]
+    assert stats["insert controls"] == (8851413 if lex else 8854427)
+    assert stats["table controls"] == 2*8329
     assert stats["script reads"] == stats["script writes"] == 152043
     assert stats["script dimensions"] == stats["stack tags"] == 5723
     assert stats["script controls"] == 18735
     for name in ("reads", "writes", "controls"):
         stats["total "+name] = sum(stats[prefix+name] for prefix in ("", "table ", "stack ", "insert ", "script "))
-    assert stats["reads"]+stats["table reads"] == 1074904
-    assert stats["controls"]+stats["table controls"] == 125478
-    assert stats["total reads"] == (5478156 if lex else 5479622)
-    assert stats["total writes"] == (5468856 if lex else 5470322)
-    assert stats["total controls"] == (584046 if lex else 584116)
+    assert stats["reads"]+stats["table reads"] == 1160270
+    assert stats["controls"]+stats["table controls"] == 133807
+    assert stats["total reads"] == (9731249 if lex else 9734181)
+    assert stats["total writes"] == (9811023 if lex else 9813955)
+    assert stats["total controls"] == (9011849 if lex else 9014863)
     assert all(stats[k] for k in ("edge", "drop", "join", "add", "unused scans", "failed scans"))
     assert stats["emissions"] == 2042 and stats["different raw rows"] == 520
     assert all(stats[k] for k in ("raw ranks", "raw order", "raw both"))
@@ -357,7 +361,7 @@ def main():
     # Only the order of insertion probes affects the collection charge.
     changed = {name for name in set(lex) | set(legacy) if lex[name] != legacy[name]}
     assert changed == {"insert "+k for k in ("probes", "comparison gates", "markers", "tags",
-                                            "reads", "writes", "controls")} | {
+                                            "reads", "writes", "controls", "held bits")} | {
         "total reads", "total writes", "total controls"}
 
 
