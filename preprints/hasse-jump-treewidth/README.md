@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 50 is PARTIAL and UNVERIFIED.** The [draft](#tranche-50-drafts) returns a tree decomposition with a measured width and gives conditional lower bounds even for solvers supplied with all path bags. The [handoff](../../VERIFY-196.md#tranche-50) records the earlier repairs and pending bakkie checks. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 50. A new render is pending. The [PDF](paper.pdf) is the coordinator's 56-page tranche 42 render at `498db6e48144`.
+**Tranche 51 is PARTIAL and UNVERIFIED.** The [draft](#tranche-51-drafts) constructs a counting query from unary interval-star data and bounds the feedback vertex number in both directions. The [handoff](../../VERIFY-196.md#tranche-51) records the outstanding checks on bakkie. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 51. The [PDF](paper.pdf) remains the coordinator's 56-page tranche 42 render at `498db6e48144`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 47 draft) | `45bf62d62f01e7b12cedacf3e607b66addcccbf1d17d123bd473225c0ea33870` |
+| [paper.tex](paper.tex) (tranche 51 draft) | `0a4625476a8c31346dc592eec390766d63d4b6b0f164a55e9296d09a0db7bbe6` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -334,3 +334,13 @@ The [decomposition procedure](../../lean/MathProofs/HasseJump/BagOutput.lean) re
 The [joint lower bound](../../lean/MathProofs/HasseJump/ThinWidthTime.lean) assumes hardness of thin Hitting Set in the same cost model. This one assumption gives the [feedback number premise](../../lean/MathProofs/HasseJump/ThinFeedback.lean) and exclusions for both jump outputs under treewidth, pathwidth and the supplied linear expression bounds. The jump solver may even receive a [list of path bags](../../lean/MathProofs/HasseJump/ThinPathBags.lean). Its parameter can be the width measured on the list, with a polynomial factor in the entire input code. The passage from ETH to the common premise remains open.
 
 These are unverified drafts. See the [proof map](../../lean/docs/hasse-jump.md#tranche-50-drafts), [finite replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-50-replays) and [audit handoff](../../VERIFY-196.md#tranche-50-checks).
+
+## Tranche 51 drafts
+
+A diamond and its lift each need one vertex deleted to break every cycle. Identify the top of one diamond with the bottom of another. The shared vertex breaks both cycles, but its two copies lie on different cycles in the lift. This example needs two deletions there. The [general bound](../../lean/MathProofs/HasseJump/PairFeedback.lean) puts the minimum for the lift between the original minimum and twice that minimum.
+
+For a supplied deletion set of size $K$ leaving stars, the lift has treedepth at most $2K+4$ and treewidth and pathwidth at most $2K+3$. When the spokes at each centre all point the same way, [one centre copy](../../lean/MathProofs/HasseJump/StarRadius.lean) lies within two steps of every surviving copy in that component. Its diameter is at most four.
+
+The [query builder](../../lean/MathProofs/HasseJump/AnchorCost.lean) takes the anchor count $K$, padding parameter $p$, shift $T$ and a list of triples $(s,t,d)$ in unary. It creates the dummy and private predecessors, computes reachability and covers and returns a height-two order, the doubled anchor list and the exact jump number. Its [count](../../lean/MathProofs/HasseJump/AnchorCount.lean) is the number of order-preserving bijections for the original generators. The separate graph reduction, identification with the labels of [PR #194](https://github.com/derekblair/math-proofs/pull/194) and arithmetic costs remain open here.
+
+See the [proof map](../../lean/docs/hasse-jump.md#tranche-51-drafts), [finite replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-51-replays) and [verification record](../../VERIFY-196.md#tranche-51).

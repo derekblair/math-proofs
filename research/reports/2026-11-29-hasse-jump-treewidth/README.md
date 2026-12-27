@@ -309,3 +309,18 @@ python3 -B jump_thin_path_replay.py
 [Path output](jump_thin_path_replay.py) uses the same 193 input tables as the [linear tape replay](jump_thin_tape_replay.py). It reconstructs the intervals from the numbered graph, emits the rows and checks each occurrence against the semantic interval clipped at the last start. It checks all edges, key separation, the measured widths and the final time bound. Cycle branching and subset enumeration must give the same feedback number. The additive quota test is compared with direct hitting-word search, including the impossible quotas for zero rows and positive set counts.
 
 See the [observations](../../../VERIFY-196.md#tranche-50-checks) and [proof map](../../../lean/docs/hasse-jump.md#tranche-50-drafts). The Lean drafts are PARTIAL and UNVERIFIED. These checks are finite and do not establish the running times or the hardness premise.
+
+## Tranche 51 replays
+
+Run both scripts from this directory using Python 3.10 or later with assertions enabled.
+
+```sh
+python3 -B jump_feedback_replay.py
+python3 -B jump_anchor_replay.py
+```
+
+[Feedback deletion](jump_feedback_replay.py) exhausts labelled posets through five vertices and adds a diamond and two diamonds sharing their top and bottom. It strips leaves on every induced subgraph of both graphs and checks paired deletion against a component edge count. For arbitrary deletion from the lift, a vertex survives projection exactly when both copies survive. The script checks the projection and minimizes over all deletion sets. For residual stars it also compares the orientations with the measured diameter.
+
+[Anchor queries](jump_anchor_replay.py) uses up to three anchors and up to two items with forward windows and sizes one through three. It tests four choices of padding and shift. The labelled graph creates one predecessor at a time, subtracting the total mass arriving at each anchor. The numerical construction uses differences of prefix sums and the opposite ordering of the two kinds of leaves. After relabelling, generator edges and both reachability computations must agree. The script checks the residual covers, tree and interval witnesses, the padded size and a malformed reference case. On at most seven original labels it enumerates the order-preserving bijections and compares their count with direct optimization over subsets and last vertices in the lift.
+
+The [observations](../../../VERIFY-196.md#tranche-51-checks) are finite checks. The [Lean drafts](../../../lean/docs/hasse-jump.md#tranche-51-drafts) remain PARTIAL and UNVERIFIED.

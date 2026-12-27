@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 50.** [Tranche 50](#tranche-50-drafts) drafts a tree decomposition output from the order matrix and conditional lower bounds on plain orders and on orders with supplied path bags. The [handoff](../../VERIFY-196.md#tranche-50) records the four prior repairs and pending bakkie verification. The last completed library audit covers tranche 21. The TeX includes tranche 50. The PDF still covers tranche 42.
+**PARTIAL and UNVERIFIED, tranche 51.** [Tranche 51](#tranche-51-drafts) treats arbitrary feedback vertex sets under the lift and builds the query for a numbered list of interval items. The [handoff](../../VERIFY-196.md#tranche-51) records the outstanding bakkie checks. The last completed library audit covers tranche 21. The TeX includes tranche 51. The PDF still covers tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -804,3 +804,20 @@ Both lower bounds assume `¬ SixCycle.BinaryTime M Grid.answer Grid.size Grid.q`
 | [ThinWidthTime](../MathProofs/HasseJump/ThinWidthTime.lean) | `plain_lower` covers the order alone at actual treewidth and pathwidth. `supplied_lower` covers the full path input at either actual width or the measured width of this path. Each excludes fast value computation and fast optimal list recovery. `common_lower` combines the feedback, order, supplied path and linear expression consequences. |
 
 Both drafts await the [audit](../../VERIFY-196.md#tranche-50-checks) on bakkie. Deriving the common premise from ETH remains open. The [finite replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-50-replays) exercise the two bag formats and the zero-row cases.
+
+## Tranche 51 drafts
+
+**G2.** The parameter in the first two rows is the minimum undirected feedback vertex number. The remaining rows use the size $K$ of the supplied anchor set.
+
+| Files in HasseJump | Proposed results |
+|---|---|
+| [ForestLift](../MathProofs/HasseJump/ForestLift.lean), [StarLift](../MathProofs/HasseJump/StarLift.lean) | `forest_pairs_iff` handles arbitrary residual forests. The forward direction projects to a leaf. The reverse direction keeps the copies used by surviving lifted edges. `ForestAfter.project_pairs` allows a deletion set hitting just one copy. The old star argument now uses `StarDeletion.forest` and the general lift. |
+| [Modulator](../MathProofs/HasseJump/Modulator.lean), [PairFeedback](../MathProofs/HasseJump/PairFeedback.lean) | `coded_forest_iff` works for any index list, with repetitions ignored as in `deletionSet`. `feedback_liftCode` bounds the new minimum between the old minimum and twice that minimum. |
+| [StarRadius](../MathProofs/HasseJump/StarRadius.lean), [StarWidth](../MathProofs/HasseJump/StarWidth.lean), [StarPath](../MathProofs/HasseJump/StarPath.lean) | `coded_four` uses one orientation per star. `StarDeletion.depth` orders anchors above centres and leaves. `StarDeletion.path` reserves one block per centre. `lifted_widths` gives treedepth $2K+4$ and both widths $2K+3$ as upper bounds, regardless of orientation. |
+| [StrictPath](../MathProofs/HasseJump/StrictPath.lean), [DagReach](../MathProofs/HasseJump/DagReach.lean), [DagOrder](../MathProofs/HasseJump/DagOrder.lean) | `StrictPath.matrix_rel` and `pts_matrix` give strict reachability from a numbered edge test. The DAG expression decoder and the anchor query share this scan and its cost. |
+| [AnchorOrder](../MathProofs/HasseJump/AnchorOrder.lean), [AnchorStars](../MathProofs/HasseJump/AnchorStars.lean) | `reach` identifies the order matrix. `residual` characterizes every nonanchor cover by the private predecessor's owner. `valid` and `uniform` certify the prefix and the orientation. |
+| [AnchorQuery](../MathProofs/HasseJump/AnchorQuery.lean), [AnchorCount](../MathProofs/HasseJump/AnchorCount.lean) | `query_spec` gathers the structural bounds, optimum and forced pairs. `numberings_count` identifies the list count with the cardinality of the bijections monotone on the reflexive transitive closure of an acyclic generator. |
+| [AnchorPadding](../MathProofs/HasseJump/AnchorPadding.lean), [AnchorCost](../MathProofs/HasseJump/AnchorCost.lean) | `padding_eq`, `dummy_count` and `private_count` give the multiplicities. `pts_build`, `build_count` and `build_param` start from the item list and three unary numbers. The parameter is $2K$. |
+| [AnchorSize](../MathProofs/HasseJump/AnchorSize.lean) | `raw_size` counts every label. `prefix_size` telescopes the dummy counts. For $K>0$, positive sizes and $p\ge T+1+\sum_e d_e$, `build_size` gives $N+2T=2(Kp+S)$, where $S$ is the total size of items with destination at least $K$. |
+
+The cost proof starts from one numbered item list. The [separate branch](https://github.com/derekblair/math-proofs/pull/194) uses a dependent label type for roots, predecessors, dummies and anchors. An explicit equivalence with that type, graph-to-item generation and the other arithmetic and time bounds remain outside the draft. See the [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-51-replays) and [handoff](../../VERIFY-196.md#tranche-51).
