@@ -15,7 +15,9 @@ theorem ScanBudget.add {i j n m g h t u c d : ℕ}
     (left : ScanBudget b i n g t c) (right : ScanBudget b j m h u d) :
     ScanBudget b (i+j) (n+m) (g+h) (t+u) (c+d) := by
   simp only [ScanBudget,add_mul] at left right ⊢
-  omega
+  obtain ⟨lg,lt,lc⟩ := left
+  obtain ⟨rg,rt,rc⟩ := right
+  exact ⟨Nat.add_le_add lg rg,by omega,by omega⟩
 
 theorem ScanBudget.mono {i j n g t c : ℕ} (le : i ≤ j)
     (h : ScanBudget b i n g t c) : ScanBudget b j n g t c :=

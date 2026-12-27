@@ -80,7 +80,8 @@ theorem scanBatches_bound (xs : List (State b)) (step : State b → Tally (Branc
   unfold Scanned at data ⊢
   apply ScanBudget.mono cap
   simp only [scanBatches_eq,TableTape.stage_eq,ScanBudget,add_mul] at data bits tests ⊢
-  omega
+  obtain ⟨gates,traffic,control⟩ := data
+  exact ⟨gates,by omega,by omega⟩
 
 theorem single_bound (xs : List (State b)) (step : State b → Tally (BranchGroup b α))
     (good : ∀ x ∈ xs, Good x) (len : xs.length ≤ states b)

@@ -51,6 +51,9 @@ updates, projection signs and rank indices for the emitted rows.
 The circuit uses the retained mask and loss test to initialize
 compression. It chooses each removal, updates masks and endpoints,
 renumbers the surviving names and gathers the row fields.
+The producer scans child tables from bit strings. A marker locates
+each key and two unary fields give its dimensions. A join scans
+the right table once for each row of the left table.
 At insertions and joins the producer writes and reads one temporary
 record of child fields per group. Its activity bits enable a counter
 that generates proposals in array order. For fixed dimensions the
@@ -2741,8 +2744,54 @@ The meaning of a valid prefix is specified by its type. This
 charge covers the switches and counters, leaving sequential
 dispatch on the lengths outside the circuit count.
 
-\paragraph{Reading the children (unverified Lean draft).}
-Fix the dimensions of a group. At insertion write the child row
+\paragraph{Scanning child tables (unverified Lean draft).}
+Each child has an ordered table of representative keys. To scan
+a table, write a one followed by the tagged key for each row in
+order, then a single zero. The empty table costs one bit. After
+a one, read the private count $u$ and occurrence count $v$ in
+unary, including both terminating zeroes. These tags determine
+the field widths and offsets. Read the fixed fields of this key
+and continue at the next marker. Each step consumes at least
+the marker, even for $b=u=v=0$.
+
+The writer supplies a proof that each fetched payload encodes a
+row. Interpret the unsigned endpoint words in the block of $b+u$
+names, with the bag first. The proof gives the bounds on both
+endpoints and all rank words. This works even when the vertex
+type is empty, since in that case the row has no occurrences.
+Both masks, each endpoint pair in its stored orientation,
+the selection flags and all ranks, including inactive fields,
+are recovered exactly. No search for a representative is needed.
+
+Induct on the encoded list, allowing any following suffix.
+At a stop the reader returns the initial value and leaves the
+suffix untouched. Otherwise the first key is recovered as above
+and the induction hypothesis applies to the remaining string.
+Thus the reader computes a right fold with any supplied row
+operation. For the producer the operation prepends the row's
+emissions and retains its action group even when it is empty.
+The fold gives the same states, nested groups, visits and local
+costs as mapping the operation over the ordered table. It needs
+neither an input row count nor a separate list of decoded rows.
+
+For $a$ rows of key lengths $k_i$ and dimensions $(u_i,v_i)$ the
+scan costs
+\[
+ 1+\sum_{i=1}^a(1+k_i)\quad\text{bits each way},\qquad
+ 1+\sum_{i=1}^a(3+u_i+v_i)\quad\text{control tests}.
+\]
+The tests inspect the markers and the two unary fields.
+For a reached table the two quantities are bounded respectively
+by $1+a(K_b+1)$ and $1+a(6b+3)$. A unary node scans its child
+once. A join builds the two children once, scans the left table
+once, and writes and scans the right table afresh for each left
+row. For table lengths $a,c$ this uses $(a+1)+a(c+1)$ marker
+positions, even when $c=0$. Including stops, at most
+$(S+1)^2\le 4S^2\le4\cdot 2^A$ positions suffice per node.
+This estimate is independent of the number of proposals.
+
+\paragraph{Reading a group (unverified Lean draft).}
+Use the dimensions recovered by the scan. At insertion write the child row
 without its dimension tags. At a join concatenate both such rows,
 left first. Read the resulting record once. For a child with $m$
 occurrences the fields are $b$ activity bits, $b$ coverage bits,
@@ -2757,8 +2806,8 @@ children. The writer and reader each transfer $U$ bits. Induction
 on the width gives the original payload and leaves any following
 bits untouched. The split at a join and the projections of the
 fields use fixed wires. The same fetched bits feed generation and
-every admission test in the group. This charge starts with the
-row fields available and excludes locating the rows in storage.
+every admission test in the group. This temporary record is
+charged in addition to the tagged table scans.
 
 \paragraph{Generating the rank codes (unverified Lean draft).}
 Use the activity mask of the first child. List the $b$ bag slots,
@@ -2971,13 +3020,16 @@ $M\le N_p$, each stream in each direction uses at most
 $N_p(V_*d+2)$ bits. The child record adds $2U\le4W_*$ transfers
 in total. Sum over the ordered child rows and, at a join, over
 all ordered pairs of child rows. Leaves, forgets and edge groups
-add no transfers or decisions for these loops. The resulting
-allowances for one preparation are
+add no transfers or decisions for the code loops. The tagged scans
+also cover forget and edge nodes. On valid input the decoded
+outline has exactly $D$ nodes, by the slot assignment and the
+preorder reader. Including both directions of table traffic,
+the resulting allowances for one preparation are
 \[
 \begin{aligned}
  \text{gates}     &\quad D2^A(\Gamma_b+\Xi_b),\\
- \text{transfers} &\quad D2^A\bigl(4W_*+4(V_*d+2)\bigr),\\
- \text{decisions} &\quad 7D2^A .
+ \text{transfers} &\quad D2^A\bigl(4W_*+4(V_*d+2)+8(K_b+1)\bigr),\\
+ \text{decisions} &\quad D2^A\bigl(7+4(6b+3)\bigr).
 \end{aligned}
 \]
 Either walk can reuse the program.
@@ -2986,8 +3038,8 @@ Either walk can reuse the program.
 Let $L$ be the length of this unslotted string including dense
 records, $R=L+B+2$, and $\ell=\lfloor\log_2(b+1)\rfloor$.
 For an initial solve and either full walk, sum the measured gates
-(including the local trial gates), transfers, probes and code
-loop decisions. Also charge one unit per candidate visit.
+(including the local trial gates), transfers, probes and the
+table and code loop decisions. Also charge one unit per candidate visit.
 There is a single natural number $k$, independent of all five
 dimensions and of the graph, for which this sum is at most
 \[
@@ -2999,10 +3051,13 @@ at most one more than the larger degree, and taking a binary
 logarithm with value zero at zero never increases a bound.
 Use the quadratic formulas for the interpreter at $3D$ instructions
 after extracting $2^{2A}$. The key and selector bounds have the
-same factor. Description transfers, linking, visits, child and proposal
-transfers, code loop decisions and trial and admission gates need
-only $2^A$, since $\Gamma_b+\Xi_b+4W_*+4(V_*d+2)+7$ is polynomially
-bounded in $b$.
+same factor. Description transfers, linking, visits, table scans,
+group and proposal transfers, code loop decisions and trial and
+admission gates need only $2^A$. The extra factor
+\[
+ \Gamma_b+\Xi_b+4W_*+4(V_*d+2)+7+4\bigl(2(K_b+1)+6b+3\bigr)
+\]
+is polynomially bounded in $b$.
 The slot computation needs neither factor. Applying the
 degree rules to the sum of the two directional bounds and the extra
 trial allowance gives $S_0^k2^{2A}$ for each direction.
@@ -3016,8 +3071,10 @@ $D+q+m\le L$. Thus $S_0\le R2^b$. Finally
 for $b\ge1$, giving the claim. The unit per visit leaves work
 unmeasured. The circuits assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
-the lists and call stacks, other loop bounds, locating child rows,
-dispatching on dimensions, routing other inputs, constructing local values and the remaining constant banks,
+the lists and call stacks, other loop bounds, accessing stored
+tables to write the scan strings, constructing the circuits for
+the decoded dimensions, routing other inputs, constructing local
+values and the remaining constant banks,
 and implementing other variable-length transfers, storage and wire
 access remain open in Lean.
 
@@ -3393,10 +3450,18 @@ and 215 joins tested 38,541 proposals. They admitted 424 insertion
 and 37 join codes. The two streams used 964,659 and 10,453 bits
 respectively in each direction, including 178 terminators for
 empty admission lists. Reading 570 rows in 355 groups added
-14,426 bits each way, bringing each direction to 989,538 bits.
+14,426 bits each way, giving a subtotal of 989,538 bits each way.
 In each order, the 355 sweeps used
 38,896 phase tests, 38,896 raw marker tests, 38,541 admission
 decisions and 816 compact marker tests, totaling 117,149.
+The tagged table reader preserved every suffix of length at most
+five on fixtures with empty, repeated and mixed-size rows.
+The 3,213 scans recovered 5,481 rows. On the producer fixtures,
+each order used 133 scans of 2,164 rows. Four left scans read
+21 rows, triggering 21 right scans of 215 rows in total.
+The table scans added 85,366 bits each way and inspected 2,297
+markers and 6,032 tag bits. Together the table and code loops
+used 1,074,904 bits each way and 125,478 control tests.
 In 96 insertion groups
 the lexicographic order differed from the older gap order.
 We replayed both orders through the linker, sorting only the

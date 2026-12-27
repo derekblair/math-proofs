@@ -25,7 +25,7 @@ theorem lengths (us : List (State b)) (good : ∀ u ∈ us, Good u) :
       change u.1+1+(u.2.1+1)+1 ≤ 6*b+3
       omega
     simp only [pack,checks,List.length_cons,List.length_append,Nat.succ_mul]
-    omega
+    constructor <;> omega
 
 theorem stage_cost {α : Type} (step : State b → α → α) (init : α)
     (us : List (State b)) (good : ∀ u ∈ us, Good u) :
@@ -34,8 +34,9 @@ theorem stage_cost {α : Type} (step : State b → α → α) (init : α)
   obtain ⟨bits,tests⟩ := lengths us good
   have pos : 1 ≤ decisions b := by unfold decisions; omega
   rw [transfers,mul_left_comm (us.length+1) 2]
-  simp only [stage_eq,two_mul,Nat.succ_mul]
-  omega
+  rw [two_mul]
+  simp only [stage_eq,Nat.succ_mul]
+  constructor <;> omega
 
 /-- A unary node stages one child. At a join the entire right table,
 including its stop, is staged afresh for each left row. -/
