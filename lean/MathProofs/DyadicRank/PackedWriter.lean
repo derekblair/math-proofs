@@ -24,13 +24,16 @@ def jobRate (n L : ℕ) :=
 
 def packCost (n L e u : ℕ) := 1+u*imageRate n L+e*jobRate n L
 
-def appendJob (fixed stride : ℕ) (a : Builder n L) (j : Job n) : Builder n L :=
-  let z := loadRow L fixed stride a.table.images a.used j.2
+/-- Commit a completed row from either a list or a linked chain. -/
+def finishRow (a : Builder n L) (key : Key n) (z : Row n L) : Builder n L :=
   let t := BufferStack.observe L a.peak.val z.need.val
   let i := advance (headWidth n) a.count.val 1
-  let dir := a.table.headers.push (packHead (n := n) (j.1,z.pos))
+  let dir := a.table.headers.push (packHead (n := n) (key,z.pos))
   let bill := 2*cursorWidth n+1+transfer (headWidth n) (headBits n)+i.2+1+t.2+1
   ⟨⟨dir,z.data⟩,i.1,z.pos,narrow L t.1,a.fee+z.fee+bill⟩
+
+def appendJob (fixed stride : ℕ) (a : Builder n L) (j : Job n) : Builder n L :=
+  finishRow a j.1 (loadRow L fixed stride a.table.images a.used j.2)
 
 theorem appendJob_spec (p : ℕ) (a : Builder n L) (j : Job n)
     (hh : a.count.val+1 < 2^headWidth n) (hd : a.used.val+j.2.length < 2^dataWidth n)
@@ -47,10 +50,10 @@ theorem appendJob_spec (p : ℕ) (a : Builder n L) (j : Job n)
   have hm : a.peak.val < 2^L := a.peak.isLt
   have ho := BufferStack.observe_spec hm ht
   refine ⟨?_,hi,ha.2,hu,?_,?_⟩
-  · simp [appendJob,he]
-  · simp only [appendJob,hs,ho]
+  · simp [appendJob,finishRow,he]
+  · simp only [appendJob,finishRow,hs,ho]
     exact narrow_ok _ _ (by omega)
-  · simp only [appendJob,hs,ho,hc,ha.1,jobRate]
+  · simp only [appendJob,finishRow,hs,ho,hc,ha.1,jobRate]
 
 def write (fixed stride : ℕ) : List (Job n) → Builder n L → Builder n L
   | [], a => {a with fee := a.fee+1}
