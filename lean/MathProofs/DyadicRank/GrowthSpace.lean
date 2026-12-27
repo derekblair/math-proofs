@@ -38,6 +38,17 @@ theorem build_space (hp : 0 < p) {x : Fin n} {xs : List (Fin n)} {w : Writer n}
   exact le_trans (Nat.add_le_add_right
     (Nat.add_le_add_left (Nat.mul_le_mul_right _ hl) _) _) (le_max_left (buildLimit N) _)
 
+theorem stored_le (N : Input n) (hp : 0 < p) :
+    storedBits (view (source N p)) ≤ indexBits n (2*arcs N) := by
+  have h := (Forward.source_spec N hp.ne').1
+  have hd : (view (source N p)).dir.size = n := by
+    change (source N p).dir.size = n
+    rw [(source_spec N p).dir,h.dir]
+  have hc := (totals N p).2.2.1
+  rw [length,if_neg hp.ne'] at hc
+  rw [storedBits,hd]
+  exact Nat.add_le_add_left (Nat.mul_le_mul_right _ hc) _
+
 theorem sweep_space (N : Input n) (hp : 0 < p) (x : Fin n)
     {heads : Linked.Heads n} (hh : Linked.Blank n heads) :
     let a := view (source N p)
@@ -45,14 +56,7 @@ theorem sweep_space (N : Input n) (hp : 0 < p) (x : Fin n)
     storedBits a + (scratchBits n r.nodes.size r.live.size + Forward.destination N p) ≤
       allowance N p := by
   have h := (Forward.source_spec N hp.ne').1
-  have hd : (view (source N p)).dir.size = n := by
-    change (source N p).dir.size = n
-    rw [(source_spec N p).dir,h.dir]
-  have hc := (totals N p).2.2.1
-  rw [length,if_neg hp.ne'] at hc
-  have hi : storedBits (view (source N p)) ≤ indexBits n (2*arcs N) := by
-    rw [storedBits,hd]
-    exact Nat.add_le_add_left (Nat.mul_le_mul_right _ hc) _
+  have hi := stored_le N hp
   obtain ⟨hf,hm,_⟩ := Neighbor.collect_space h x hh
   rw [Forward.arcs_eq,Forward.walks_eq] at hm
   simp only [allowance,if_neg hp.ne',collect_eq N hp.ne',Forward.destination_eq]

@@ -67,12 +67,16 @@ private theorem accept_all (x : Fin n) (ts : List (Key n))
     have he : a ≠ x ∧ a ≠ y := h (a,y) (by simp)
     rw [accepted,if_pos he,List.length_cons,ih (fun t ht => h t (List.mem_cons_of_mem _ ht))]
 
-theorem loopless_nodes (N : Input n) (hn : ∀ x, x ∉ N x) :
-    nodeCount (prepare N).1 = walks N := by
-  rw [nodeCount,← events_total]
-  refine sum_congr rfl fun x _ => accept_all x _ ?_
+theorem loopless_row (N : Input n) (hn : ∀ x, x ∉ N x) (x : Fin n) :
+    accepted x (events (prepare N).1 x) = (events (prepare N).1 x).length := by
+  apply accept_all
   rintro ⟨a,y⟩ ht
   obtain ⟨ha,hy⟩ := ((events_spec N x).2 a y).mp ht
   exact ⟨fun e => hn x ((show a = x from e) ▸ ha),fun e => hn a ((show a = y from e).symm ▸ hy)⟩
+
+theorem loopless_nodes (N : Input n) (hn : ∀ x, x ∉ N x) :
+    nodeCount (prepare N).1 = walks N := by
+  rw [nodeCount,← events_total]
+  exact sum_congr rfl fun x _ => loopless_row N hn x
 
 end DyadicRank.Sieve.Pinned.Discovery.Linked
