@@ -2,10 +2,12 @@ import HasseEdgeUnit
 import HasseEdgeLevels
 import HasseEdgeAdvance
 import HasseEdgePivots
+import HasseEdgeGridTotals
 
-/-! The numbers in clock-predictions.json, conditional on the absolute
-grid totals. The second threshold is the first plus eleven. Reproduce the
-decimal blocks and the parameters with check_successor_clock.py --absolute. -/
+/-! The published clocks have one common uncertainty. Replace the
+predicted sum on the retained points by its actual value in every
+threshold. Reproduce the decimal blocks with check_successor_clock.py
+--absolute and the grid components with check_edge_inspections.py. -/
 namespace HasseCounting.Stack.SampleSweep.Segment
 set_option maxHeartbeats 1600000
 set_option maxRecDepth 5000
@@ -30,9 +32,20 @@ theorem edge_family_budgets (m : ℕ) :
         (Minor.compactInspection (Layout.width 2 (m+3)))) (edgeUnsigned m)) :=
   edge_budgets rfl (edge_prices (m := m) rfl rfl)
 
+/-- Remove the Python prediction for the short common sum, then
+add the actual inspection sum. The saved value is not a proof input. -/
+def edgeAdjusted (p : ℕ) := p - 189863551316776 + edgeTail
+
 private theorem of_prices {m o g b p : ℕ} (controller : outsideTicks (oneEdge m) = o)
-    (prices : EdgePrices m g b) (eq : edgeTime m o g b = p) : EdgeBudgets m p := by
-  rw [← eq]
+    (grid : gridTicks 2 (m+3) = g + edgeTail) (base : edgeUnsigned m = b)
+    (eq : edgeTime m o g b = p - 189863551316776) :
+    EdgeBudgets m (edgeAdjusted p) := by
+  have prices := edge_prices (m := m) ((gridTicks_compact 2 (m+3)).symm.trans grid) base
+  have amount : edgeTime m o (g + edgeTail) b = edgeAdjusted p := by
+    rw [edgeAdjusted, ← eq]
+    unfold edgeTime
+    ac_rfl
+  rw [← amount]
   exact edge_budgets controller prices
 
 /-- Compare the independently derived first advance with the charge
@@ -67,17 +80,13 @@ def edgePaired3 :=
   951994803726008951907670338929870568125056568452680707893889460245146737*10^72 +
   200642335135064761446058838015301917580054499983876832002917839846716792
 
-theorem edge_prediction_3
-    (grid : gridFixed 2 3 + Layout.gridVisits 2 3 (Minor.compactInspection (Layout.width 2 3)) =
-      710165170465262000532056530098754) :
-    EdgeBudgets 0 edgePaired3 := by
-  have price : edgeUnitPrice (Reader.pairWidth 2 3) = edgeBase3 := by decide
-  have prices : EdgePrices 0 710165170465262000532056530098754 edgeBase3 := by
-    refine ⟨grid, ?_⟩
-    intro t _ _
-    rw [edge_root_three, price]
-    simp [rootPattern, edgeExtra]
-  exact of_prices (o := 4810) edge_outside_prices.1 prices (by decide)
+theorem edge_unsigned_3 : edgeUnsigned 0 = edgeBase3 := by
+  have work (w : ℕ) : edgeWork w 0 = 0 := by simp [edgeWork, levelTicks]
+  rw [edgeUnsigned, work, Nat.add_zero]
+  exact edge_unit_price.trans (by decide)
+
+theorem edge_prediction_3 : EdgeBudgets 0 (edgeAdjusted edgePaired3) := by
+  exact of_prices (o := 4810) edge_outside_prices.1 edge_grid_3 edge_unsigned_3 (by decide)
 
 def edgeBase4 :=
   8455017623498703589666795456*10^1008 +
@@ -123,12 +132,8 @@ theorem edge_unsigned_4 : edgeUnsigned 1 = edgeBase4 := by
   rw [edgeUnsigned, edge_unit_price_4, edge_work_total, edge_first_4]
   decide
 
-theorem edge_prediction_4
-    (grid : gridFixed 2 4 + Layout.gridVisits 2 4 (Minor.compactInspection (Layout.width 2 4)) =
-      710165205647893852300841982062874) :
-    EdgeBudgets 1 edgePaired4 := by
-  exact of_prices (o := 9323) edge_outside_prices.2.1
-    (edge_prices (m := 1) grid edge_unsigned_4) (by decide)
+theorem edge_prediction_4 : EdgeBudgets 1 (edgeAdjusted edgePaired4) := by
+  exact of_prices (o := 9323) edge_outside_prices.2.1 edge_grid_4 edge_unsigned_4 (by decide)
 
 def edgeBase5 :=
   50493094686970305878975233126*10^1008 +
@@ -174,12 +179,8 @@ theorem edge_unsigned_5 : edgeUnsigned 2 = edgeBase5 := by
   rw [edgeUnsigned, edge_unit_price_5, edge_work_total, edge_first_5]
   decide
 
-theorem edge_prediction_5
-    (grid : gridFixed 2 5 + Layout.gridVisits 2 5 (Minor.compactInspection (Layout.width 2 5)) =
-      710165240830526866069319012620044) :
-    EdgeBudgets 2 edgePaired5 := by
-  exact of_prices (o := 18074) edge_outside_prices.2.2.1
-    (edge_prices (m := 2) grid edge_unsigned_5) (by decide)
+theorem edge_prediction_5 : EdgeBudgets 2 (edgeAdjusted edgePaired5) := by
+  exact of_prices (o := 18074) edge_outside_prices.2.2.1 edge_grid_5 edge_unsigned_5 (by decide)
 
 def edgeBase6 :=
   190987078730303803895176093173*10^1008 +
@@ -225,11 +226,7 @@ theorem edge_unsigned_6 : edgeUnsigned 3 = edgeBase6 := by
   rw [edgeUnsigned, edge_unit_price_6, edge_work_total, edge_first_6]
   decide
 
-theorem edge_prediction_6
-    (grid : gridFixed 2 6 + Layout.gridVisits 2 6 (Minor.compactInspection (Layout.width 2 6)) =
-      710165276013161041837506810872637) :
-    EdgeBudgets 3 edgePaired6 := by
-  exact of_prices (o := 34024) edge_outside_prices.2.2.2
-    (edge_prices (m := 3) grid edge_unsigned_6) (by decide)
+theorem edge_prediction_6 : EdgeBudgets 3 (edgeAdjusted edgePaired6) := by
+  exact of_prices (o := 34024) edge_outside_prices.2.2.2 edge_grid_6 edge_unsigned_6 (by decide)
 
 end HasseCounting.Stack.SampleSweep.Segment

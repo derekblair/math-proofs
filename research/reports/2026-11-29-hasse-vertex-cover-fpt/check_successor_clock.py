@@ -346,20 +346,14 @@ def edgePaired{n} :=
   {decimal_terms(paired)}"""
     if n == 3:
         assert base == 5688*W**2 + 206049*W + 839536 and extra == 0
-        return numbers + f"""
+        prices = """
 
-theorem edge_prediction_3
-    (grid : gridFixed 2 3 + Layout.gridVisits 2 3 (Minor.compactInspection (Layout.width 2 3)) =
-      {grid_ticks}) :
-    EdgeBudgets 0 edgePaired3 := by
-  have price : edgeUnitPrice (Reader.pairWidth 2 3) = edgeBase3 := by decide
-  have prices : EdgePrices 0 {grid_ticks} edgeBase3 := by
-    refine ⟨grid, ?_⟩
-    intro t _ _
-    rw [edge_root_three, price]
-    simp [rootPattern, edgeExtra]
-  exact of_prices (o := {controller}) edge_outside_prices.{projection} prices (by decide)"""
-    return numbers + f"""
+theorem edge_unsigned_3 : edgeUnsigned 0 = edgeBase3 := by
+  have work (w : ℕ) : edgeWork w 0 = 0 := by simp [edgeWork, levelTicks]
+  rw [edgeUnsigned, work, Nat.add_zero]
+  exact edge_unit_price.trans (by decide)"""
+    else:
+        prices = f"""
 
 theorem edge_first_{n} :
     edgeAdvance (Reader.pairWidth 2 {n} - 1) =
@@ -369,14 +363,12 @@ theorem edge_first_{n} :
 
 theorem edge_unsigned_{n} : edgeUnsigned {n-3} = edgeBase{n} := by
   rw [edgeUnsigned, edge_unit_price_{n}, edge_work_total, edge_first_{n}]
-  decide
+  decide"""
+    return numbers + prices + f"""
 
-theorem edge_prediction_{n}
-    (grid : gridFixed 2 {n} + Layout.gridVisits 2 {n} (Minor.compactInspection (Layout.width 2 {n})) =
-      {grid_ticks}) :
-    EdgeBudgets {n-3} edgePaired{n} := by
-  exact of_prices (o := {controller}) edge_outside_prices.{projection}
-    (edge_prices (m := {n-3}) grid edge_unsigned_{n}) (by decide)"""
+theorem edge_prediction_{n} : EdgeBudgets {n-3} (edgeAdjusted edgePaired{n}) := by
+  exact of_prices (o := {controller}) edge_outside_prices.{projection} edge_grid_{n} edge_unsigned_{n} (by decide)"""
+
 
 
 def absolute_predictions(correction, *, statements=None):
@@ -419,7 +411,7 @@ if __name__ == "__main__":
         assert results == expected["one_edge"]
         source = Path(__file__).with_name("HasseEdgePredictions.lean").read_text()
         assert "\n\n".join(statements) in source
-        print("Matched the four conditional Lean statements and their component prices.")
+        print("Matched the four adjusted Lean statements and their component prices.")
         print("Matched all four grid predictions and all eight predicted halt times.")
     else:
         # Retain the independent interval and consecutive-difference checks.
