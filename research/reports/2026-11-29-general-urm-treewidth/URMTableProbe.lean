@@ -61,8 +61,9 @@ theorem probe_under (b : ℕ) (key xs : List Bool) (older a : Tally (List Bool))
       let z := probeRecord b key xs a
       {z with held := under older z.held} := by
   obtain ⟨body,tail,_,run⟩ := probeFrame_split b xs
-  simp only [probeRecord_eq b key xs body tail (under older a) run,
-    probeRecord_eq b key xs body tail a run,probeSpec,under,List.append_assoc,Nat.add_assoc]
+  rw [probeRecord_eq b key xs body tail (under older a) run,
+    probeRecord_eq b key xs body tail a run]
+  simp only [probeSpec,under,List.append_assoc,Nat.add_assoc]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.probeRecord_eq
