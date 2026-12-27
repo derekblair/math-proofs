@@ -9,10 +9,10 @@ abbrev Pairs := List (ℕ × ℕ)
 abbrev Tables := ℕ × ℕ × Pairs × Pairs
 
 def pairs (k : ℕ) : Pairs :=
-  ((List.range k).product (List.range k)).filter fun ij => decide (ij.1 < ij.2)
+  (List.range k ×ˢ List.range k).filter fun ij => decide (ij.1 < ij.2)
 
 def arcs (n : ℕ) (a : List (List Bool)) : Pairs :=
-  ((List.range n).product (List.range n)).filter fun xy =>
+  (List.range n ×ˢ List.range n).filter fun xy =>
     !decide (xy.1 = xy.2) &&
       ((a.getD xy.1 []).getD xy.2 false || (a.getD xy.2 []).getD xy.1 false)
 

@@ -9,7 +9,8 @@ open HasseJump.AnchorOrder (Batch PrimeQuery divFour emptyTest emptyTest_no empt
 
 noncomputable def tests (x : GraphCode × ℕ) : List PrimeQuery :=
   if hk : 2 ≤ x.2 then
-    Batch.primeList (packetFor (net x.1 hk) (numbering x.1 hk)) (primeBound_pos _)
+    Batch.primeList (packetFor (net x.1 hk) (numbering x.1 hk))
+      (primeBound_pos (net x.1 hk))
   else if 0 < small (x.2,x.1) then [emptyTest] else []
 
 theorem tests_correct (x : GraphCode × ℕ) :

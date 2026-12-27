@@ -80,7 +80,7 @@ def exact(K, p, shift, rows):
 
 
 def direct(stats):
-    for K, p in [(1, 2), (1, 3), (1, 5), (1, 7), (2, 5)]:
+    for K, p in [(1, 2), (1, 3), (1, 5), (1, 7), (2, 3), (2, 5)]:
         choices = [(s, t, d) for s in range(K) for t in range(s+1, K+1) for d in (1, 2)]
         for rows in [(), *[(e,) for e in choices], *product(choices, repeat=2)]:
             sink = sum(d for _, t, d in rows if t == K)

@@ -59,11 +59,11 @@ def key : Names g hk → Key
 
 def keys (k n m u : ℕ) (es : Pairs) : List Key :=
   (List.range 1).map (fun _ => (0,0,0,0)) ++
-  ((((List.range m).product es).map fun x => (1,x.1,x.2.1,x.2.2)) ++
-  ((((List.range m).product (List.range (u+1))).map fun x => (2,x.1,x.2,0)) ++
-  ((((List.range m).product (List.range n)).map fun x => (3,x.1,x.2,0)) ++
-  ((((List.range m).product (List.range n)).map fun x => (4,x.1,x.2,0)) ++
-  (((List.range k).product (List.range n)).map fun x => (5,x.1,x.2,0))))))
+  (((List.range m ×ˢ es).map fun x => (1,x.1,x.2.1,x.2.2)) ++
+  (((List.range m ×ˢ List.range (u+1)).map fun x => (2,x.1,x.2,0)) ++
+  (((List.range m ×ˢ List.range n).map fun x => (3,x.1,x.2,0)) ++
+  (((List.range m ×ˢ List.range n).map fun x => (4,x.1,x.2,0)) ++
+  ((List.range k ×ˢ List.range n).map fun x => (5,x.1,x.2,0))))))
 
 theorem all_keys :
     (FinEnum.toList (Names g hk)).map (key g hk) =

@@ -1510,6 +1510,7 @@ end AnchorArithmeticChecks
 section AnchorWindowChecks
 open HasseJump.AnchorOrder
 
+#check HasseTreedepth.exists_prime_not_dvd
 #check ceiling
 #check ceiling_pow
 #check ceiling_length
@@ -1520,6 +1521,7 @@ open HasseJump.AnchorOrder
 #check Batch.pts_limit
 #check Batch.pts_calls
 #check Batch.pts_requests
+#print axioms HasseTreedepth.exists_prime_not_dvd
 #print axioms ceiling
 #print axioms ceiling_pow
 #print axioms ceiling_length
