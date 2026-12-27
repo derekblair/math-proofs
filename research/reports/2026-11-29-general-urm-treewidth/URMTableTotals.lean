@@ -38,15 +38,13 @@ theorem gather_prices (xs : Rows (State b) R) :
     constructor <;> omega
   | cons y xs ih =>
     obtain ⟨u,x⟩ := y
-    let ys := mapKeys labelOf xs
-    have cons : mapKeys labelOf ((u,x)::xs) = (labelOf u,x)::ys := rfl
+    have cons : mapKeys labelOf ((u,x)::xs) = (labelOf u,x)::mapKeys labelOf xs := rfl
     have same : (encodeKey (labelOf u)).length = (encodeKey u).length := by
       simp only [encodeKey,tag_length,List.length_ofFn] <;> rfl
     obtain ⟨beforeBits,beforeTests⟩ := ih
-    obtain ⟨bits,tests⟩ := place_prices (labelOf u) x (collect ys)
+    obtain ⟨bits,tests⟩ := place_prices (labelOf u) x (collect (mapKeys labelOf xs))
     simp only [cons,List.map_cons,gather_cons,gathered_rows,pack,checks,comparisons,
       collectGates,collectionSum,collect,List.length_cons,List.length_append]
-    simp only [ys] at bits tests ⊢
     constructor <;> omega
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
