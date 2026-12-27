@@ -36,6 +36,92 @@ The local closure has 39 files and 220 axiom queries through
 source defect. The four earlier axiom reports remain pending a
 fresh build and inspection of the actual axiom sets on bakkie.
 
+### Scanning the child tables
+
+**PARTIAL. Lean UNVERIFIED.** Source and paper checkpoints through
+`e3fd00447a8dc53b5b0b2f8cb2d97ec9686725a9` are on
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+
+* [Table fields](research/reports/2026-11-29-general-urm-treewidth/URMTableFields.lean)
+  recover typed endpoints, masks, flags and every rank from the
+  parsed row bits. The proof of origin supplies bounds even for
+  zero slots. Re-encoding the recovered state gives the payload.
+* [The reader](research/reports/2026-11-29-general-urm-treewidth/URMTableTape.lean)
+  folds directly over a marked string of tagged keys. It needs
+  neither a row count nor a second list of decoded rows. The proof
+  gives the original suffix and a unique split. Dimension tests
+  equal the reads in the two unary tag loops.
+* [The producer](research/reports/2026-11-29-general-urm-treewidth/URMForestProducer.lean)
+  scans each unary child once. A join builds both subtrees once
+  and writes and reads the right table anew for each left row.
+  [The group fold](research/reports/2026-11-29-general-urm-treewidth/URMForestAcross.lean)
+  preserves the nested actions including empty groups. For either
+  transfers or decisions the [join charge](research/reports/2026-11-29-general-urm-treewidth/URMTablePairs.lean)
+  over tables $X,Y$ is exactly $F(X)+|X|F(Y)$ in addition to the
+  previous group costs. The untagged group records remain charged.
+* [Counting stops](research/reports/2026-11-29-general-urm-treewidth/URMTableCost.lean)
+  gives at most $(S+1)^2\le4\cdot2^A$ positions per node even
+  when a child is empty. The [budget](research/reports/2026-11-29-general-urm-treewidth/URMTableBudget.lean)
+  adds $2(K_b+1)$ transfers and $6b+3$ decisions per allowed
+  position. The gate and visit bounds are unchanged.
+  [The input proof](research/reports/2026-11-29-general-urm-treewidth/URMForestInput.lean)
+  uses the decoded outline size on general input. On valid named
+  input it recovers the supplied node count. The additional
+  charges fit the same [uniform bound for both walks](research/reports/2026-11-29-general-urm-treewidth/URMForestUniform.lean).
+
+| Pushed checkpoints | Work |
+|---|---|
+| `caf9f4e84` | First inspection of the four declarations |
+| `dbfbc3e8b`, `ec4a482bb` | Field recovery, table reader, scan costs and finite replay |
+| `70e96c507`, `abcb8991c` | Producer, input and walk bounds, direct fold and streamed Python replay |
+| `02a436dc7`, `bc945896b` | Separate inequalities, [paper source](preprints/general-urm-treewidth/paper.tex), [forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) and [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md) |
+| `d2c1fc9b2`, `e3fd00447` | Unique boundary, exact nested costs, adjacent tables and corresponding text |
+
+### Evidence on xanthe
+
+All 40 Python programs listed in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+passed under Python 3.14.4 with `-B`. I ran the Python entries
+directly and repeated the affected programs after changing the
+producer callback and the pair checks. The shell driver itself
+received a syntax check only.
+
+| Replay | Observations |
+|---|---|
+| [Child tables](research/reports/2026-11-29-general-urm-treewidth/urm-table-scan-audit.py) | All 63 suffixes through length five. The 3,213 scans recovered 5,481 rows, including duplicate, mixed-size and zero-slot cases. There were 176,148 bits each way, 8,694 markers and 27,594 tag tests. |
+| Pairs | All 1,008 pairs with suffixes passed two back-to-back reads without a separator. Separate nested scans matched the predicted traffic, decisions and marker counts, including empty sides. |
+| [Combined replay](research/reports/2026-11-29-general-urm-treewidth/urm-trial-audit.py) per order | 13 trees, 129 nodes, 2,160 groups including 669 empty groups. 133 table scans recovered 2,164 rows. The 21 rows in four left scans caused 21 right scans covering 215 rows. |
+| Per-order totals for the table and code loops | 85,366 tagged table bits plus 989,538 untagged group and stream bits give 1,074,904 reads and as many writes. 2,297 markers and 6,032 tag tests plus 117,149 earlier observations give 125,478 control tests. |
+| Gates and outputs per order | 183,277,032 generation, admission and trial gates. All 66,436 trial price comparisons passed. All 2,535,957 linked bits matched the respective reference. The two orders used 81,978 and 81,990 key comparisons. The checks share canonicalization and linking. |
+
+The driver covers 430 local Lean modules once each in dependency
+order. The 2,065 distinct axiom queries retain all 2,028 previous
+names. Five new modules contribute 27 and four existing modules
+add ten. The whole-word scan above was clear across all 430.
+Static checks covered theorem queries and delimiters in the nine
+changed Lean sources, Python syntax, relative links, whitespace,
+TeX braces and environment nesting.
+
+### Coordinator handoff
+
+**PARTIAL. Lean UNVERIFIED.** No Lean, builds, installs or PDF
+rendering ran on xanthe. On bakkie record the exact head and use
+one fresh build per worktree with trust zero and `-M 49152`.
+Check successful exit, zero `sorryAx` and axiom sets contained in
+`propext`, `Classical.choice` and `Quot.sound`. Include the four
+rank-loss results and `projected_mass`, all new queries, `scan_eq`,
+`prefix_unique`, `pair_scan`, `build_eq`, `build_bound`,
+`prepare_bounds`, `scan_solver` and both uniform estimates.
+Kernel replay and the coordinator [PDF rebuild](preprints/general-urm-treewidth/paper.pdf)
+are pending. The inherited PDF SHA-256 is
+`115f02a1ea3886c59dac1066a8755fede05f6426615d5b23ad0c65c1859dec37`.
+
+The full bit-time theorem remains written only. The measured
+reader locates rows within the written table. Source-list access
+when writing it, implementing the fold and stack in storage,
+circuit construction for decoded dimensions, other control,
+constant banks, input routing, wiring and fan-out still need a
+bit implementation and bound. A unit per visit remains.
+
 ## Successor from ad2a924b35a9 (math-formalize36-197)
 
 **PARTIAL. Lean UNVERIFIED.** The initial clean checkout and the
