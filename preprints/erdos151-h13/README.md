@@ -1,14 +1,22 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 192 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 53](paper.pdf) · [Supplement PDF through tranche 53](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 196 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 53](paper.pdf) · [Supplement PDF through tranche 53](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 66 · PARTIAL · Lean UNVERIFIED.** The four-cycle argument excludes two more long-row combinations at 127 edges. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-66) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §387.
+**Tranche 67 · PARTIAL · Lean UNVERIFIED.** Three further exclusions leave **1,415** long-row combinations in source, or **1,408** with §§263–264. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-67) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §395.
+
+## Isolated edges and repeated contacts
+
+[Sections 388–389](paper.md) show that each isolated edge on the triples accounts for all the spare degrees. If there is a double, some mark on the leaves has at most three private vertices. This excludes (t,p,s) = (2,24,47) at 128 edges.
+
+At (5,22,39) the positive vertices are three triples and four doubles. Sections 390–394 show that the triples must span one edge. A double shared with the third triple would then force a degree above the available bound. This excludes the combination at both 129 and 130 edges.
+
+The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyRepeatTests.lean) retains all earlier long-row restrictions. The counts give necessary conditions only. See the [supplement](active-transfers.tex), [independent replay](checks/README.md#isolated-edges-and-repeated-contacts) and [verification record](../../VERIFY-179.md#tranche-67-2026-12-27).
 
 ## A repeated pair and a four-cycle
 
 [Sections 380–387](paper.md) treat seven excess marks and four doubles at 127 edges. Three doubles have the same pair of marks. The union of their two rows contains a four-cycle. Each vertex outside the cycle sees at most one vertex on it. The [restoration bound](active-transfers.tex) now forces nine edges on eleven vertices. Only (t,p,s) = (6,17,46) survives in this branch.
 
-The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyMissedTests.lean) retains **1,418** long-row combinations in source, or **1,411** with the separate external exclusions at eight blanks. The conditions are necessary only. The private group sizes in §386 are a further written consequence. See the [independent replay](checks/README.md#a-repeated-pair-and-a-four-cycle) and [verification record](../../VERIFY-179.md#tranche-66-2026-12-27).
+At tranche 66 the [conditional theorem](../../lean/MathProofs/Erdos151/RamseyMissedTests.lean) retained **1,418** long-row combinations in source, or **1,411** with the separate external exclusions at eight blanks. The conditions are necessary only. The private group sizes in §386 are a further written consequence. See the [independent replay](checks/README.md#a-repeated-pair-and-a-four-cycle) and [verification record](../../VERIFY-179.md#tranche-66-2026-12-27).
 
 ## Seven triples and four restored marks
 

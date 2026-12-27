@@ -2,6 +2,28 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 53](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 67 · PARTIAL · Lean UNVERIFIED
+
+[Sections 388–395](../../preprints/erdos151-h13/paper.md) exclude (t,p,s) = (2,24,47) at 128 edges and (5,22,39) at 129 and 130. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §395. See the [verification record](../../VERIFY-179.md#tranche-67-2026-12-27) for the pending bakkie audit.
+
+### Four Lean hypotheses after tranche 67
+
+[RamseyRepeatTests](../MathProofs/Erdos151/RamseyRepeatTests.lean) gives `Erdos151.bound_from_repeat` for K₄-free hosts of order at least 63 satisfying H13. Its long test uses `repeatPass`, which retains [the tranche 66 conditions](../MathProofs/Erdos151/RamseyMissedTests.lean) through `leafPass`. All four hypotheses and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches in §255 with the three-pocket inequality supplied. |
+| 126–130, long | `MarkSums.SparseAfterRepeat` | 1,415 combinations in source, 1,408 with the external exclusions of §§263–264. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### Isolated edges and repeated contacts
+
+1. [RamseyForkEnds](../MathProofs/Erdos151/RamseyForkEnds.lean) proves that every vertex paying positive spare sees one end of each isolated edge. [RamseyForkSlots](../MathProofs/Erdos151/RamseyForkSlots.lean) uses a double to find a mark with at most three private entries on the leaves. [RamseyLeafTests](../MathProofs/Erdos151/RamseyLeafTests.lean) requires this for every fork and imposes p ≤ 23 when e ≥ 128, s + 2t + p = 75 and t + p ≤ 26.
+2. [RamseyThreeCharges](../MathProofs/Erdos151/RamseyThreeCharges.lean) derives the three triples and four doubles at (5,22,39). One or two triples have degree six. [RamseyThreeWalks](../MathProofs/Erdos151/RamseyThreeWalks.lean) counts ordered pairs through the doubles to force an edge on the triples.
+3. [RamseyRepeatPath](../MathProofs/Erdos151/RamseyRepeatPath.lean) rules out a path since only two doubles can fit with it at 39 incidences. [RamseyRepeatEdge](../MathProofs/Erdos151/RamseyRepeatEdge.lean) shows that a repeated contact at one end of the only edge forces the other end to pay a charge the weight bound cannot afford. [RamseyThreeObstruction](../MathProofs/Erdos151/RamseyThreeObstruction.lean) orients the edge and concludes the contradiction.
+4. `SparseAfterRepeat.reduce` requires p ≤ 21 at five blanks and 39 incidences. Composing with `SparseAfterLeaf.reduce` gives the earlier hypotheses for `bound_from_missed`. The [replay](../../preprints/erdos151-h13/checks/README.md#isolated-edges-and-repeated-contacts) counts thirteen remaining combinations with the path and two isolated edges at 128 edges and four at 129. All inventory counts give necessary conditions only.
+
 ## Tranche 66 · PARTIAL · Lean UNVERIFIED
 
 [Sections 380–387](../../preprints/erdos151-h13/paper.md) exclude (t,p,s) = (7,16,45) and (8,15,44) at 127 edges. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §387. See the [verification record](../../VERIFY-179.md#tranche-66-2026-12-27) for the pending bakkie audit.
