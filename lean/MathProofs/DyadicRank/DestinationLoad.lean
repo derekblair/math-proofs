@@ -10,7 +10,7 @@ open Scratch (padded)
 open Forward (width)
 variable {n : ℕ}
 
-def price (p : ℕ) (a : Growth.Source n) (s : State n) :=
+def price (p : ℕ) (a : Growth.Source n) (s : State n (Writer n)) :=
   if p = 0 then Neighbor.emptyFee n else
     Forward.cost n p a.raw a.used.val s.visits s.pushes s.touches
       s.sink.out.data.pos.val s.sink.out.heads.pos.val
