@@ -40,23 +40,25 @@ theorem retreat_lt {d v : Word L} (h : (retreat d).1 = some v) : v.val < d.val :
     rw [← Option.some.inj h]
     exact (narrow_ok L i hi).trans_lt (Nat.lt_succ_self _)
 
-def follow (stride : ℕ) (a : Nodes n) (d : Word (cursorWidth n)) (i : ℕ) (w : Row n L) :
-    Row n L :=
+/-- The borrow and link logic is independent of the image destination. -/
+def foldChain {S : Type} (step : S → Fin n → S) (a : Nodes n)
+    (d : Word (cursorWidth n)) (i : ℕ) (w : S) : S :=
   match h : (retreat d).1 with
   | none => w
   | some v =>
     match nodeAt a i with
     | none => w
-    | some (x,j) => follow stride a v j (appendImage stride w x)
+    | some (x,j) => foldChain step a v j (step w x)
 termination_by d.val
 decreasing_by exact retreat_lt h
 
-theorem follow_spec (stride : ℕ) {a : Nodes n} {xs : List (Fin n)} {i : ℕ}
-    (hc : Chain a i xs) (d : Word (cursorWidth n)) (hd : d.val = xs.length) (w : Row n L) :
-    follow stride a d i w = appendImages stride xs w := by
+theorem foldChain_spec {S : Type} (step : S → Fin n → S)
+    {a : Nodes n} {xs : List (Fin n)} {i : ℕ}
+    (hc : Chain a i xs) (d : Word (cursorWidth n)) (hd : d.val = xs.length) (w : S) :
+    foldChain step a d i w = xs.foldl step w := by
   induction xs generalizing i d w with
   | nil =>
-    rw [follow]
+    rw [foldChain]
     split
     · rfl
     · rename_i v hv
@@ -69,7 +71,7 @@ theorem follow_spec (stride : ℕ) {a : Nodes n} {xs : List (Fin n)} {i : ℕ}
     have he := retreat_succ _ xs.length hd
     have hl : xs.length < 2^cursorWidth n :=
       (Nat.lt_succ_self _).trans (hd.symm.trans_lt d.isLt)
-    rw [follow]
+    rw [foldChain]
     split
     · rename_i hv
       rw [he] at hv
@@ -78,5 +80,17 @@ theorem follow_spec (stride : ℕ) {a : Nodes n} {xs : List (Fin n)} {i : ℕ}
       rw [he] at hv
       rw [← Option.some.inj hv,hj]
       exact ih ht _ (narrow_ok _ _ hl) _
+
+def follow (stride : ℕ) (a : Nodes n) (d : Word (cursorWidth n)) (i : ℕ) (w : Row n L) :=
+  foldChain (appendImage stride) a d i w
+
+theorem follow_spec (stride : ℕ) {a : Nodes n} {xs : List (Fin n)} {i : ℕ}
+    (hc : Chain a i xs) (d : Word (cursorWidth n)) (hd : d.val = xs.length) (w : Row n L) :
+    follow stride a d i w = appendImages stride xs w := by
+  rw [follow,foldChain_spec _ hc d hd]
+  clear hc hd
+  induction xs generalizing w with
+  | nil => rfl
+  | cons x xs ih => rw [List.foldl_cons,appendImages,ih]
 
 end DyadicRank.Sieve.Pinned.Discovery.Linked

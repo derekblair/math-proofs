@@ -22,6 +22,15 @@ theorem chain_prefix {w : Buffer (Node n) (headWidth n)} (h : Tracks w a c)
     rw [Linked.nodeAt,h.read i hi]
     exact hj
 
+theorem Models.pending {r : Row n} {u : Linked.Bin n} {v : Buckets n}
+    (h : Models r u c) (hr : Linked.Represents u v) (hi : Indexed v) :
+    Pending r.nodes.data (images v) v.touched u.heads := by
+  have hp := hr.pending hi
+  refine ⟨hp.width,?_,hp.clear⟩
+  intro y hy
+  obtain ⟨hv,hc⟩ := hp.ready y hy
+  exact ⟨hv,chain_prefix h.nodes hc⟩
+
 private theorem flush_eq {f : Fin n → List (Fin n)} {ys : List (Fin n)} {a' : Nodes n}
     (p fixed stride : ℕ) (x : Fin n) (s : Sink n L) (ha : Pending a f ys s.heads)
     (hb : Pending a' f ys s.heads) (hn : ys.Nodup) :
@@ -52,11 +61,7 @@ theorem release_eq {r : Row n} {u : Linked.Bin n} {v : Buckets n}
   have hd : (narrow (cursorWidth n) u.live.size).val = v.touched.length := by
     rw [hr.live_size,narrow_ok _ _ hl]
   have hp := hr.pending hi
-  have hq : Pending r.nodes.data (images v) v.touched u.heads := by
-    refine ⟨hp.width,?_,hp.clear⟩
-    intro y hy
-    obtain ⟨hv,hc⟩ := hp.ready y hy
-    exact ⟨hv,chain_prefix h.nodes hc⟩
+  have hq := h.pending hr hi
   rw [release,h.heads,Neighbor.release,
     Neighbor.descend_spec _ _ _ _ v.touched hs he,
     Neighbor.descend_spec _ _ _ _ v.touched (hr.segment hi) hd]
