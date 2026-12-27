@@ -10,6 +10,135 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from ec7390fee372 (math-formalize47-197)
+
+**PARTIAL. Lean UNVERIFIED.** Fetch and fast-forward confirmed the
+clean starting head `ec7390fee3726a1bd5ff77b3e72ebd02deb45bf4`.
+The named cost addressed here is generation of unary dimensions
+on output rows. The [rank-loss source](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+still has the direct image proof from `4f1c64c3f`. Its four checks
+and `projected_mass` await the coordinator's bakkie run.
+
+### Output dimensions
+
+* The [writer](research/reports/2026-11-29-general-urm-treewidth/URMTableTagWriter.lean)
+  prepends the two tags to arbitrary bits. Each addition of the
+  all-ones word emits the carry, including a final zero. A word
+  of value $x$ uses $x+1$ calls, at most $2^d$. For $s=u+v+2$
+  the two tags take $s$ tests and $5ds$ gates. The
+  [field implementation](research/reports/2026-11-29-general-urm-treewidth/URMTableTagFields.lean)
+  keeps the normalization charge separate. The
+  [column identity](research/reports/2026-11-29-general-urm-treewidth/URMTableTagColumns.lean)
+  takes the low $d$ wires of each gathered size word. This
+  identifies the inputs locally. Physical routing is still open.
+* [Emission](research/reports/2026-11-29-general-urm-treewidth/URMStreamBlock.lean)
+  shares one result between stack and description. The
+  [insertion renderer](research/reports/2026-11-29-general-urm-treewidth/URMTableWordStack.lean)
+  and [linker](research/reports/2026-11-29-general-urm-treewidth/URMStreamTagLink.lean) each use
+  the same dimensions on normalized bits. The latter pairs
+  payloads with tasks. Charging all payloads suffices even if
+  the task list ends early. The [description sum](research/reports/2026-11-29-general-urm-treewidth/URMStreamTagReserve.lean)
+  agrees with a single traversal of the emitted rows, including
+  duplicates. The outer meter reserves three generations per row.
+  The root lookup uses constant zero tags.
+* The [reader](research/reports/2026-11-29-general-urm-treewidth/URMTableRelay.lean)
+  saves each one in the same transition that increments the
+  dimension word. On complete bounded records the copied tags
+  and fixed buffer reproduce the consumed bits. Both
+  [child passes](research/reports/2026-11-29-general-urm-treewidth/URMTableChildTurn.lean)
+  use these bits. Repeated right scans at joins need no new tag
+  generation. The old scan identities and charges are unchanged.
+* The [collection bound](research/reports/2026-11-29-general-urm-treewidth/URMTableCollection.lean)
+  covers $j+1+3s=4s+k+2\le4K_b+2$ tests per raw position for
+  $j=1+s+k$. The [gate bound](research/reports/2026-11-29-general-urm-treewidth/URMTableTagPrice.lean)
+  uses emissions before deduplication. With $\theta_b=15d(6b+2)$
+  the [traversal](research/reports/2026-11-29-general-urm-treewidth/URMStreamWordTree.lean)
+  and [preparation](research/reports/2026-11-29-general-urm-treewidth/URMForestWordInput.lean)
+  now charge at most
+  $J_{\rm vis}(\Gamma_b+\Xi_b+5\sigma_b+\theta_b)+D2^{2A}\rho_b$
+  additional gates. The [uniform estimate](research/reports/2026-11-29-general-urm-treewidth/URMForestUniform.lean)
+  includes this term in both walks without changing the exponent,
+  transfer allowance or decision allowance.
+
+| Pushed checkpoints | Work |
+|---|---|
+| `6719bd0e5`, `91bb005bd`, `aefd12270` | Carry writer, normalized queries and shared raw output |
+| `2d3744062`, `da859b027`, `134d5edab` | Linker fold, raw control reserve and visit bound |
+| `0c3f64edc` | Traversal, preparation and both walk estimates |
+| `a8c175779`, `47914c4b1` | Save tags during both child passes |
+| `558dace21`, `3a8a146fe`, `0e934d55f` | Bounded frames, all subtrees and two trial orders |
+| `0d5288cbd`, `ec5b864b1` | Linker reserve over the description and proof inspection |
+| `ec72cd39d`, `6c6e96446` | Paper TeX and both reports |
+| `5a63ef90d`, `80e2cac72`, `d17145e5a` | Length wires, replay and documentation |
+
+### Evidence on xanthe
+
+All 41 Python programs named in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+exited zero in separate Python 3.14.4 processes with `-B`. The
+gather, compression and trial audits passed again after adding
+the low-wire check. These are finite checks of the Python model.
+No Lean command, build, installation or PDF render ran on xanthe.
+
+* The [table audit](research/reports/2026-11-29-general-urm-treewidth/urm-table-scan-audit.py)
+  checked 2,061 bounded tag pairs. One generation per pair
+  took 1,264,720 gates and 42,894 tests. A further 1,022 cases
+  used the general field width with first counts from 0 through
+  510 and two suffixes. Across 370 stacks the 1,656 collection
+  keys took 153,310 gates and 7,688 tag tests. All 3,213 child
+  scans restored the input and suffix.
+* The [gather audit](research/reports/2026-11-29-general-urm-treewidth/urm-gather-audit.py)
+  checked both tags from the low wires on 1,110 small mask
+  triples and 36 boundary cases. The independent test meter
+  also runs on discarded trials. The producer charges emitted
+  rows only.
+* In each [trial order](research/reports/2026-11-29-general-urm-treewidth/urm-trial-audit.py)
+  the [producer](research/reports/2026-11-29-general-urm-treewidth/urm-producer-audit.py) checked
+  129 subtrees on 13 trees. The three uses each covered 2,042
+  rows and took 141,865 gates and 5,723 tests. Together they
+  added 425,595 gates and 17,169 tests. Each order reproduced
+  its 152,043 description bits and 2,535,957 linked bits.
+  The table below includes the description transfers. The
+  normalization and comparison gates are separate.
+
+| Order | Probes | Probe width gates | Outer gates | Reads | Writes | Tests |
+|---|---:|---:|---:|---:|---:|---:|
+| Array | 81,978 | 160,079,575 | 353,440,867 | 18,575,867 | 18,655,641 | 17,116,512 |
+| Gap | 81,990 | 160,139,055 | 353,500,347 | 18,579,927 | 18,659,701 | 17,121,510 |
+
+Static checks found 501 Lean modules, 661 local imports in driver
+order and 2,376 distinct axiom queries. All 2,347 predecessor
+queries remain. All 99 named proofs in seven new and fourteen
+modified modules have queries. Whole-word scans found no `sorry`,
+`sorryAx`, `admit`, `native_decide` or `axiom`. Python syntax,
+`bash -n`, edited Lean delimiters, TeX braces and environments,
+local Markdown links, replay totals and `git diff --check` passed.
+
+### Coordinator handoff
+
+**PARTIAL. Lean UNVERIFIED.** Record the exact head on bakkie.
+Use one fresh trust-zero build per worktree with `-M 49152`.
+Check exit statuses, inspect the actual axiom reports for only
+subsets of `propext`, `Classical.choice` and `Quot.sound`, rule
+out placeholders and `sorryAx`, then perform kernel replay.
+Include `indexed_count`, `row_count`, `entry_loss`, `combine_loss`,
+`projected_mass`, the 29 new queries, `fold_spec`, `send_eq`,
+`move_eq`, `wordBoth_balance`, `collection_bound_raw`,
+`build_all_carries`, `readerGates_total`, `wordProduce_bound`,
+`wordRead_bound`, `wordPrepare_bounds`, `scan_solver`,
+`uniform_scans` and `uniform_metered`.
+
+The [paper TeX](preprints/general-urm-treewidth/paper.tex),
+[forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) and
+[counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md) are updated.
+The coordinator's PDF rebuild is pending. The inherited PDF
+has SHA-256 `115f02a1ea3886c59dac1066a8755fede05f6426615d5b23ad0c65c1859dec37`.
+
+Full bit complexity remains open. Outstanding costs include
+arithmetic in the description reader, dimension dispatch and
+routing, storage of writer contents, list and stack operations,
+indexed buffers, circuit construction, wire access, fan-out and
+other control. The bound retains one unit per visit.
+
 ## Successor from 4cbcae4fa3ab (math-formalize46-197)
 
 **PARTIAL. Lean UNVERIFIED.** Fetch and fast-forward confirmed the
@@ -4765,10 +4894,10 @@ and updates, projection signs, row ranks, endpoint renumbering,
 gathering, masked rank-code generation, admission on fixed padded
 positions, transfers of the child record and both framed streams,
 the control bits of the code loops, the two child passes, raw
-collection, single-pass insertion probes, dimension counters and
-fixed-field countdowns for raw pops and both child passes.
-Regenerating output tags, pricing description reader arithmetic,
-dispatching on decoded
+collection, single-pass insertion probes, dimension counters,
+fixed-field countdowns for raw pops and both child passes,
+and generation of unary output tags. Pricing description reader
+arithmetic, routing dimension words, dispatching on decoded
 dimensions, implementing lists and stacks, other loops
 and branches, routing other input fields, forming local values,
 generating the remaining constant banks and implementing wire access,
