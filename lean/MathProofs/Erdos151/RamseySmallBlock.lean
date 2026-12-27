@@ -1,8 +1,8 @@
 import MathProofs.Erdos151.RamseyTripleClasses
 import MathProofs.Erdos151.RamseyFiveTriples
 
-/-! A complementary block on at most five triples has at most as many
-edges as vertices. A nonempty block of order at most three saves an edge. -/
+/-! A set of at most five triples has at most as many
+edges as vertices. A nonempty set of order at most three saves an edge. -/
 noncomputable section
 open Finset
 open scoped Classical
@@ -17,7 +17,7 @@ theorem small_block (h : Rows A L) (sub : U ⊆ triples L)
     (U.card ≤ 3 → mass A U + 2 ≤ 2 * U.card ∨
       U.card = 0) := by
   by_cases five : U.card = 5
-  · have low (x) (i : x ∈ block L K) : (neighborsIn A univ x).card ≤ 6 := by
+  · have low (x) (i : x ∈ U) : (neighborsIn A univ x).card ≤ 6 := by
       have := h.degree x
       rw [mem_triple.mp (sub i)] at this
       omega
