@@ -40,7 +40,9 @@ def raw (x : Grid) : RawGrid :=
 private theorem read_digit {A : Type} {n : ℕ} (f : Fin n → A) (i : Fin n) (d : A) :
     ((List.finRange n).map f).getD i.val d = f i := by
   have hi : i.val < (List.finRange n).length := by simp
-  rw [getD_map _ _ hi,List.getElem_finRange]
+  refine (getD_map f d hi).trans (congrArg f ?_)
+  apply Fin.ext
+  simp [List.getElem_finRange]
 
 theorem read_cell (x : Grid) (c : Fin x.m) (r : Fin x.q) :
     (x.raw.2.2.getD c.val []).getD r.val 0 = (x.cells c r).elim 0 (fun j => j.val + 1) := by

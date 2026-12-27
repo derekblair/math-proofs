@@ -19,15 +19,17 @@ theorem power_within {M : CostModel} {A : Type} [Code A] (m : ℕ) :
     intro q
     have h := csize_fst_le q
     rw [csize_nat] at h
-    unfold charge
-    omega
+    have first : q.1 ≤ csize q := (Nat.le_succ _).trans h
+    calc
+      m^q.1 + m + q.1 = q.1 + m^q.1 + m := by ac_rfl
+      _ ≤ csize q + m^q.1 + m :=
+        Nat.add_le_add_right (Nat.add_le_add_right first _) _
   have exp : PolyIn (fun q : ℕ × A => u (m,q.1)) (charge (A := A) (fun k => m^k)) := by
     have p : PolyIn (fun q : ℕ × A => u (m,q.1)) (fun q => m^q.1 + m + q.1) :=
       PolyIn.of_poly poly (fun q => cost (m,q.1))
     exact PolyIn.comp (f := id) p size
   refine ⟨⟨_,M.of_eq (M.comp run calcPow) (fun q => (powF_eq m q.1).symm),bound.add exp⟩,?_⟩
   refine (base.add (PolyIn.const 1)).mono fun q => ?_
-  rw [csize_nat,charge]
-  omega
+  exact Nat.succ_le_succ (Nat.le_add_left (m^q.1) (csize q))
 
 end HasseJump

@@ -75,8 +75,10 @@ theorem emit_eq : emit n lo hi = (List.range (maxList lo + 1)).map (row A) := by
   rw [row,← List.map_coe_finRange_eq_range,List.filter_map,Frontier.listing]
   have eq : active lo hi i ∘ Fin.val = fun v : Fin n => decide (v ∈ A.bagAt i) := by
     funext v
+    change active lo hi i v.val = decide (v ∈ A.bagAt i)
+    rw [active,low v,high v]
     apply Bool.eq_iff_iff.mpr
-    simp [active,low,high,Intervals.bagAt]
+    simp [Intervals.bagAt]
   rw [eq]
 
 include low high in

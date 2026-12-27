@@ -70,11 +70,17 @@ theorem decompose_size (P : Poset) :
     exact fun p => (valid.row_bound p).trans (Nat.le_succ _)
   have len : a.2.2.length ≤ 2*n+1 := (decompose_bounds P).2.2.2
   rw [tape] at len
-  have cost := valid.tape_bound len
+  have cost : csize a.2.2 ≤ (2*n+1)*(n*n+n+4) + (2*n+1) + 1 := by
+    rw [tape]
+    exact valid.tape_bound len
   have lo : a.1 ≤ a.2.1 := (decompose_bounds P).1.trans (decompose_bounds P).2.1
   change csize (a.1,a.2.1,a.2.2) ≤ (2*n+1)*(n*n+n+4) + 4*n + 6
-  rw [csize_prod,csize_prod,csize_nat,csize_nat,tape]
-  omega
+  calc
+    csize (a.1,a.2.1,a.2.2) = (a.1+1) + ((a.2.1+1) + csize a.2.2 + 1) + 1 := rfl
+    _ ≤ (n+1) + ((n+1) + ((2*n+1)*(n*n+n+4) + (2*n+1) + 1) + 1) + 1 :=
+      Nat.succ_le_succ (Nat.add_le_add (Nat.succ_le_succ (lo.trans peak))
+        (Nat.succ_le_succ (Nat.add_le_add (Nat.succ_le_succ peak) cost)))
+    _ = _ := by ring
 
 /-- The specification of the code uses no internal schedule. -/
 theorem decompose_spec (P : Poset) :
