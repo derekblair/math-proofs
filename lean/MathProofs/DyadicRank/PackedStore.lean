@@ -17,27 +17,37 @@ def emptyBuilder (n L : ℕ) : Builder n L :=
 def packJobs (code : List (Template.Block p)) (js : List (Job n)) :=
   write code.length (slope code) js (emptyBuilder n (stackWidth n p))
 
+theorem write_empty (h : Covers N p js) (fixed stride L : ℕ)
+    (ht : high fixed stride js < 2^L) :
+    let z := write fixed stride js (emptyBuilder n L)
+    Holds z.table js ∧ z.count.val = z.table.headers.size ∧ z.used.val = z.table.images.size ∧
+    z.peak.val = high fixed stride js ∧
+    z.fee = packCost n L (eligible N p).card (imageCount N p) := by
+  let a := emptyBuilder n L
+  have hi : a.count.val = 0 := narrow_ok _ _ (by positivity)
+  have hd : a.used.val = 0 := narrow_ok _ _ (by positivity)
+  have hm : a.peak.val = 0 := narrow_ok _ _ (by positivity)
+  obtain ⟨he,hu⟩ := lengths_fit N p
+  obtain ⟨hh,hx,hr,hs,hp,hc⟩ := write_at fixed stride js a
+    (by rw [hi,zero_add,h.count]; exact he) (by rw [hd,zero_add,contents_eq h]; exact hu) ht
+  rw [hd] at hh
+  have ha : Holds (write fixed stride js (emptyBuilder n L)).table js :=
+    holds_of_lists h hh hx
+  rw [hi,zero_add] at hr
+  rw [hd,zero_add] at hs
+  rw [hm,max_eq_right (Nat.zero_le _)] at hp
+  rw [h.count,contents_eq h] at hc
+  exact ⟨ha,hr.trans ha.jobs.symm,hs.trans ha.used.symm,hp,hc.trans (Nat.zero_add _)⟩
+
 theorem packJobs_spec (h : Covers N p js) :
     let z := packJobs (program p) js
     Holds z.table js ∧ z.count.val = z.table.headers.size ∧ z.used.val = z.table.images.size ∧
     z.peak.val = programDepth N p ∧
     z.fee = packCost n (stackWidth n p) (eligible N p).card (imageCount N p) := by
-  let a := emptyBuilder n (stackWidth n p)
-  have hi : a.count.val = 0 := narrow_ok _ _ (by positivity)
-  have hd : a.used.val = 0 := narrow_ok _ _ (by positivity)
-  have hm : a.peak.val = 0 := narrow_ok _ _ (by positivity)
-  obtain ⟨he,hu⟩ := lengths_fit N p
-  have ht := h.depth.trans_lt ((programDepth_le N p).trans_lt (addresses n p).2)
-  obtain ⟨hh,hx,hr,hs,hp,hc⟩ := write_spec p js a
-    (by rw [hi,zero_add,h.count]; exact he) (by rw [hd,zero_add,contents_eq h]; exact hu) ht
-  rw [hd] at hh
-  have ha : Holds (packJobs (program p) js).table js :=
-    holds_of_lists h hh hx
-  rw [hi,zero_add] at hr
-  rw [hd,zero_add] at hs
-  rw [hm,max_eq_right (Nat.zero_le _),h.depth] at hp
-  rw [h.count,contents_eq h] at hc
-  exact ⟨ha,hr.trans ha.jobs.symm,hs.trans ha.used.symm,hp,hc.trans (Nat.zero_add _)⟩
+  have he := (high_program p js).trans h.depth
+  have ht := he.trans_lt ((programDepth_le N p).trans_lt (addresses n p).2)
+  simpa only [packJobs,he] using
+    write_empty h (program p).length (slope (program p)) (stackWidth n p) ht
 
 def initialCost (n p b d : ℕ) :=
   d*initRate b (regWidth n p) (stackWidth n p) + (stackWidth n p+1)

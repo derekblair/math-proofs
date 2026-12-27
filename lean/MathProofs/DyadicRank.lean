@@ -276,6 +276,8 @@ import MathProofs.DyadicRank.NeighborRecovery
 import MathProofs.DyadicRank.ForwardInput
 import MathProofs.DyadicRank.ForwardCounts
 import MathProofs.DyadicRank.ForwardRates
+import MathProofs.DyadicRank.ForwardPeak
+import MathProofs.DyadicRank.ForwardLoad
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
