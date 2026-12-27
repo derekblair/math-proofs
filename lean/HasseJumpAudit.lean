@@ -2285,6 +2285,117 @@ private def twoChainWindow : Poset :=
       (indexed t 2 true [true,false]).1 == bits do
     throw (IO.userError "exact-score binary indices")
 
+/-! ### Binary generation of the cover window and the full row lists -/
+
+#check CountProgram.Window.Scores.generate_eq
+#check CountProgram.Window.Scores.generate_length
+#check CountProgram.Window.Scores.partial_size
+#check CountProgram.Window.Scores.generate_time
+#check CountProgram.Window.mem_onArcs
+#check CountProgram.Window.onArcs_le
+#check CountProgram.Window.trimmed_counts
+#check CountProgram.Window.trimmed_index
+#check CountProgram.Window.Scores.measure_eq
+#check CountProgram.Window.Scores.ordered_cost
+#check CountProgram.Window.Catalog.generate_eq
+#check CountProgram.Window.Catalog.outputs_eq
+#check CountProgram.Window.Catalog.complete_eq
+#check CountProgram.Window.Catalog.prepare_time
+#check CountProgram.Window.Catalog.query_time
+#print axioms Refinement.pts_refine
+#print axioms CountProgram.Targets.scan_iff
+#print axioms CountProgram.Targets.padded_size
+#print axioms CountProgram.Distinct.subset
+#print axioms CountProgram.Distinct.decode
+#print axioms CountProgram.Distinct.pts_keep
+#print axioms CountProgram.Window.Scores.decode_plus
+#print axioms CountProgram.Window.Scores.equal_iff
+#print axioms CountProgram.Window.Scores.decode_read
+#print axioms CountProgram.Window.Scores.short_read
+#print axioms CountProgram.Window.Scores.short_plus
+#print axioms CountProgram.Window.Scores.short_size
+#print axioms CountProgram.Window.Scores.pts_plus
+#print axioms CountProgram.Window.Scores.pts_equal
+#print axioms CountProgram.Window.Scores.pts_read
+#print axioms CountProgram.Window.Scores.mem_support
+#print axioms CountProgram.Window.Scores.scan_nodup
+#print axioms CountProgram.Window.Scores.mem_advance
+#print axioms CountProgram.Window.Scores.advance_extends
+#print axioms CountProgram.Window.Scores.options_eq
+#print axioms CountProgram.Window.Scores.scan_eq
+#print axioms CountProgram.Window.Scores.generate_eq
+#print axioms CountProgram.Window.Scores.generate_length
+#print axioms CountProgram.Window.Scores.partial_length
+#print axioms CountProgram.Window.Scores.partial_size
+#print axioms CountProgram.Window.Scores.generate_size
+#print axioms CountProgram.Window.Scores.pts_options
+#print axioms CountProgram.Window.Scores.pts_advance
+#print axioms CountProgram.Window.Scores.size_poly
+#print axioms CountProgram.Window.Scores.generate_time
+#print axioms CountProgram.Window.score_inside
+#print axioms CountProgram.Window.mem_onArcs
+#print axioms CountProgram.Window.onArcs_le
+#print axioms CountProgram.Window.onArcs_subset
+#print axioms CountProgram.Window.family_effective
+#print axioms CountProgram.Window.trimmed_counts
+#print axioms CountProgram.Window.trimmed_index
+#print axioms CountProgram.Window.Scores.erase_eq
+#print axioms CountProgram.Window.Scores.covered_eq
+#print axioms CountProgram.Window.Scores.pts_input
+#print axioms CountProgram.Window.Scores.measure_eq
+#print axioms CountProgram.Window.Scores.input_poly
+#print axioms CountProgram.Window.Scores.covered_cost
+#print axioms CountProgram.Window.Scores.below_iff
+#print axioms CountProgram.Window.Scores.arrange_eq
+#print axioms CountProgram.Window.Scores.pts_arrange
+#print axioms CountProgram.Window.Scores.ordered_eq
+#print axioms CountProgram.Window.Scores.ordered_cost
+#print axioms CountProgram.Window.Catalog.same_iff
+#print axioms CountProgram.Window.Catalog.keys_eq
+#print axioms CountProgram.Window.Catalog.generate_eq
+#print axioms CountProgram.Window.Catalog.generate_length
+#print axioms CountProgram.Window.Catalog.root_eq
+#print axioms CountProgram.Window.Catalog.outputs_eq
+#print axioms CountProgram.Window.Catalog.complete_eq
+#print axioms CountProgram.Window.Catalog.pts_keys
+#print axioms CountProgram.Window.Catalog.pts_expand
+#print axioms CountProgram.Window.Catalog.generate_cost
+#print axioms CountProgram.Window.Catalog.pts_test
+#print axioms CountProgram.Window.Catalog.pts_finish
+#print axioms CountProgram.Window.Catalog.request_size
+#print axioms CountProgram.Window.Catalog.prepare_time
+#print axioms CountProgram.Window.Catalog.query_time
+
+example (s : CountProgram.Targets.Source) :
+    (Scores.ordered s).map Scores.decode = (Catalog.windowOf s).sort (· ≤ ·) :=
+  Scores.ordered_eq s
+
+example (P : Poset) (v : Sheets.Weight (Fin P.code.N)) (zs : List ℤ) :
+    (histogram (trimmed P v zs) []).map Binary.value =
+      zs.map fun z => (family P v z).card := by
+  rw [trimmed_counts]
+  simp [decisions,PrefixRank.fiber_nil]
+
+#eval show IO Unit from do
+  unless (Scores.generate (0,[],[])).map Scores.decode == [0] do
+    throw (IO.userError "empty signed window")
+  unless Scores.equal ([true],[true,false]) ([],[]) do
+    throw (IO.userError "padded cancellation")
+  let w : CountProgram.Targets.Weights :=
+    ([[false,true]],[[[true],[false,true,false]],[[],[false,true,true]]])
+  let s : CountProgram.Targets.Source := (twoChainWindow,w)
+  let zs : List Scores.Pair := [([],[false,true]),([],[]),([true],[true,true]),([true],[])]
+  unless (Scores.ordered s).map Scores.decode == [(-2 : ℤ),0] do
+    throw (IO.userError "noncover entries in the signed window")
+  let d := Catalog.prepare (s,zs)
+  unless d.2.2.length == 1 && (Catalog.root d.2.2).length == 96 do
+    throw (IO.userError "two scores per state on the two-chain")
+  unless (d.2.1.map fun f => (f.filter Prod.snd).length) == [48,48,48,0] do
+    throw (IO.userError "repeated and absent binary scores")
+  let p := trimmed twoChainWindow (CountProgram.Targets.signed 2 w) (zs.map Scores.decode)
+  unless (histogram p []).map Binary.value == [1,1,1,0] do
+    throw (IO.userError "two-chain cover histogram")
+
 end WindowAudit
 
 private def chainOrderIn : OrderIn :=
