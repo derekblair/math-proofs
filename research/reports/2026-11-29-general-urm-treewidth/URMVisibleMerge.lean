@@ -26,6 +26,20 @@ theorem shapes (w : List Move) :
   | nil => simp [lefts,rights]
   | cons m w ih => cases m <;> simp [lefts,rights,ih.1,ih.2]
 
+/-- Test the first visible step before expanding any further paths. -/
+theorem advance_hit (x y : Move) (l r : List Bool) (w : List Move) (z : ℤ) :
+    advance (some x) (mass l r) (hit (y::w) z) =
+      if x = y then mass l r (hit w z) else 0 := by
+  change mass l r (fun p => hit (y::w) z (x::p)) = _
+  by_cases h : x = y
+  · rw [if_pos h]
+    exact congrArg (mass l r) (by funext p; simp [hit,h])
+  · rw [if_neg h]
+    have miss : (fun p => hit (y::w) z (x::p)) = (fun _ => 0) := by
+      funext p
+      simp [hit,h]
+    rw [miss,mass_zero]
+
 /-- On all-visible inputs a fixed path contributes exactly once. -/
 theorem visible_hit (w : List Move) (z : ℤ) : mass (lefts w) (rights w) (hit w z) = z := by
   induction w with
@@ -34,15 +48,26 @@ theorem visible_hit (w : List Move) (z : ℤ) : mass (lefts w) (rights w) (hit w
     cases m with
     | left =>
       simp only [lefts,rights]
-      rcases (shapes w).2 with h|⟨v,h⟩ <;> rw [h] at ih ⊢ <;>
-        simpa [left_mass,split_mass,advance,single,both,hit,mass_zero] using ih
+      rcases (shapes w).2 with h|⟨v,h⟩
+      · rw [h] at ih ⊢
+        rw [left_mass]
+        simp [single,advance_hit,ih]
+      · rw [h] at ih ⊢
+        rw [split_mass]
+        simp [single,both,advance_hit,ih]
     | right =>
       simp only [lefts,rights]
-      rcases (shapes w).1 with h|⟨u,h⟩ <;> rw [h] at ih ⊢ <;>
-        simpa [right_mass,split_mass,advance,single,both,hit,mass_zero] using ih
+      rcases (shapes w).1 with h|⟨u,h⟩
+      · rw [h] at ih ⊢
+        rw [right_mass]
+        simp [single,advance_hit,ih]
+      · rw [h] at ih ⊢
+        rw [split_mass]
+        simp [single,both,advance_hit,ih]
     | tie =>
       simp only [lefts,rights]
-      simpa [split_mass,advance,single,both,hit,mass_zero] using ih
+      rw [split_mass]
+      simp [single,both,advance_hit,ih]
 
 theorem fiber_hit (l r : List Bool) (w : List Move) (z : ℤ)
     (hl : pins l = lefts w) (hr : pins r = rights w) :
@@ -122,6 +147,7 @@ theorem join_fiber (l r : List Bool)
 end URMForestLift.Reduction.Summary.Bits.RowJoin
 #print axioms URMSignedRank.Fiber.mass_zero
 #print axioms URMSignedRank.Fiber.shapes
+#print axioms URMSignedRank.Fiber.advance_hit
 #print axioms URMSignedRank.Fiber.visible_hit
 #print axioms URMSignedRank.Fiber.fiber_hit
 #print axioms URMSignedRank.Fiber.pattern_length
