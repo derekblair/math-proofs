@@ -295,6 +295,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMCodeClock \
         URMCodeTape \
         URMCodeStream \
+        URMCodeWriter \
+        URMCodeRaw \
         URMCodeCompact \
         URMCodeSweep \
         URMCodeDensity \

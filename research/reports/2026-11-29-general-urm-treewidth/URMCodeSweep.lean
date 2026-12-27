@@ -1,4 +1,5 @@
 import URMCodeCompact
+import URMCodeRaw
 import URMProducerTags
 import URMForestGather
 
@@ -86,17 +87,6 @@ variable {E : Type} [Fintype E] [DecidableEq E] {b q : ℕ}
     (gate : Code (Pins a E) → Output Bool)
     (spec : ∀ c, (gate c).value = true ↔ c ∈ A)
 
-/-- The generator takes only activity wires followed by constant enables.
-The equivalence is needed for readback, not for running the counter. -/
-theorem layout_mask :
-    (positions b q).map (live a) = (layout a f).map Option.isSome := by
-  have eq : Option.isSome ∘ coordinate a f = live a := by
-    funext x
-    cases x with
-    | inl i => cases h : a i <;> simp [coordinate,live,h]
-    | inr e => rfl
-  rw [layout,List.map_map,eq]
-
 def proposals (d : ℕ) : Output (List (Code (Pins a E)) × ℕ) :=
   let z := generate d ((positions b q).map (live a))
   ⟨ship a f z.value,z.gates⟩
@@ -158,7 +148,6 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.collect_values
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.collect_gates
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.collect_order
-#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.layout_mask
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.product_length
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.proposals_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.sweep_eq
