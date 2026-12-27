@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–273 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–281 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -3029,7 +3029,91 @@ Equivalently 2M + 45u ≤ 18 + 8S. At k = 8 the integer lower bounds of §270 pa
 
 The long counts at 126 through 130 edges are now 457, 430, 326, 210 and 99 in source, totaling 1,522. With §§260–264 they total 1,502. These are necessary conditions. The endpoint lists are unchanged.
 
-Lean is UNVERIFIED. The short test now asks only for the two cut exclusions in §255. The direct gap proof is written only. The four tests and general problem remain open. Both PDFs await the coordinator.
+The short test asks for the two cut exclusions in §255. We next give a proof of the gap inequality that uses only degrees and independent sets, followed by a further restriction on long rows.
+
+---
+
+# Removing two sets of contacts
+
+## A degree proof of the three-pocket gap
+
+### 274   Marked and unmarked vertices
+
+Return to §254. Let D be the twelve pocket vertices and Z the three pair vertices. Write x for the number of edges on D and y for the contacts between Z and D. Each vertex of D meets both other pockets by the joint cap four. Thus x ≥ 12 and it suffices to consider y ≤ 5. Each member of Z meets only the opposite pocket. Its neighbors there are marked. The unmarked set T has cap three by adjoining Z, so 7 ≤ |T| ≤ 8.
+
+Suppose two members of Z together have at most two contacts. Let R be their neighbors in D and U the remaining marked vertices. Put r = |R|, u = |U| and h = |T|. We have r ≤ 2, r + u + h = 12 and r + u ≤ y.
+
+### 275   Three contributions to x
+
+On T there are at least six edges if h = 7 and ten if h = 8. On adjoining the two chosen members of Z, the cap on T and U together is four. The set U is independent, so u ≤ 4. The vertices in T missing U have cap 4 − u. For u = 2,3,4 at most five, two or zero vertices miss U. This gives a lower bound on edges between T and U.
+
+Finally the edges touching R number at least 2r − r(r − 1)/2 by the degree bound. For h = 8 the lower bounds on x at r = 0,1,2 are 18,18,16. For h = 7 we have y = 5 and r = 1 or 2, giving 15 or 14. In each case x + 2y ≥ 24.
+
+---
+
+# Two adjacent leaves
+
+## Five contacts split as two, two and one
+
+### 276   Seven vertices and six edges
+
+Otherwise each two members of Z have at least three contacts together. Since y ≤ 5, the counts must be 2,2,1. Suppose x ≤ 13. The five marked vertices form a set M and h = 7. Write U,V for the two marked pairs. The vertices of T missing U have cap two by adjoining U and the other two members of Z. Thus U sends at least two edges to T, and so does V.
+
+Add twice the number of edges on T, the degree sum of M within D and the number of edges joining T to M. This gives 2x, with lower bounds 12,10,4 on the three terms. All are equalities. In particular U and V each reach exactly two vertices of T and the five missed by either pair have cap two.
+
+### 277   A contradiction in the third pocket
+
+A triangle-free graph of order five with cap two has minimum degree two by deleting a closed neighborhood. In T, cap three gives minimum degree one by the same argument. The degree sum twelve forces at least two leaves. Deleting a leaf and its neighbor leaves five vertices of cap two, hence no other leaf among the five. Thus the two leaves are adjacent.
+
+Both leaves must meet U and V, since neither can lie in a missed five. They must therefore be in the third pocket, which is independent. This proves the gap inequality. The argument gives it in Lean source for every choice of three centers, before the two searches in §255.
+
+---
+
+# Forty incidences and five extra units
+
+## Retaining the contacts of full private groups
+
+### 278   At most one lost edge
+
+For long rows through 41 incidences at most two rows have length eight. The deletion order of §164 works unless both omitted rows have length eight. Then only order 26 can cost an edge, with floor 73 in place of 74. Thus 1861 suffices in §165.
+
+Set e = 126 and s = 40. We claim 2t + p ≤ 32. Otherwise the private bounds for zero through eight blanks give
+
+> (t,p) = (5,23), (6,21) or (7,19).
+
+Let P count all marks seen from the blanks, with multiplicity. A row with j private vertices gives at least t contacts, and at least 2t − 4 for j = 4. In either case this is at least (t − 4)j + 12 − 2t. Sum over rows and keep the allowance 8t − P of §127. With A and w as in §238 this gives
+
+> P ≥ (t − 4)p + 72 − 12t,     w ≥ 10t + P + 2A − 82.
+
+### 279   The gain on the positive support
+
+Let U consist of the vertices with at least two marks. Then u = |U| = t + 1 and the total weight is W = u + 5. Let Q sum d − 5 over U, f count all degree-five vertices and z count four-mark labels. Write v,F,Z for the respective indicators of U, degree five and four marks. With q = v(d − 5), b = max(i − 1,0) and a,c from §238, the fourteen vertex cases give
+
+> v ≤ q + F,     4v + 3F ≤ c + 2q,
+
+> 24 + 3q + 2b + 4Z ≤ a + 3d + 11v + 2F.
+
+---
+
+# Five triples cannot carry the weight
+
+## A second walk count on the triples alone
+
+### 280   Compare the two degree sums
+
+Summing §279 gives u ≤ Q + f and 4u + 3f ≤ 18 + 2Q. Also
+
+> 70 + 3Q + 4z ≤ A + 9u + 2f.
+
+Taking f = 0, f = 1 or f ≥ 2 gives A − 4z at least 29,26,22 for increasing t. Thus w ≥ 61,72,77 respectively, plus 8z. The integer upper bounds from W²/2 are 60,72,84. This excludes t = 5 and forces z = 0. At t = 7 we have A ≤ 25, so 5Q ≤ 53 and Q ≤ 10.
+
+There are now five triples T. Write M and k for the internal degree sums of U and T. Within T the degrees n satisfy Σ n² + 10 + 2k ≤ k + 50 by §240 with q uniformly one, since ambient degrees are at most six. Sum 5n ≤ n² + 6 to get 6k ≤ 70. Hence k ≤ 10 by parity.
+
+Expanding the weights gives w ≤ 2M + 2k, with slack the internal degree sum of the doubles. For u = 7 triangle freedom gives M ≤ 24. For u = 8 the walk bound of §270 gives 8M ≤ 160 + 7Q ≤ 230, so M ≤ 28. Thus w ≤ 68 or 76, both impossible.
+
+### 281   Remaining tests
+
+The long counts in source are 454, 430, 326, 210 and 99, totaling 1,519 or 1,499 with §§260–264. The endpoint lists are unchanged. Lean is UNVERIFIED. Both short searches remain external. The four formal tests and general problem remain open. Both PDFs await the coordinator.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
