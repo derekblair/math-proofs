@@ -34,34 +34,36 @@ theorem near_center (h : Rows A L) (no : NoPair A L) (i : x ∈ triples L)
   exact ⟨z,⟨j,by omega⟩,mem_union_right _
     (opposite_class h (mem_triple.mp j) (x := z) (mem_cls.mpr rfl) v)⟩
 
-theorem FourDoubles.center_cover (p : FourDoubles A L) (no : NoPair A L)
-    (floor : 40 ≤ ∑ z, (L z).card) (big : 2 ≤ (L x).card)
-    (miss : ¬ (neighborsIn A (triples L) x).Nonempty) :
+theorem centers_of_miss (h : Rows A L) (size : (triples L).card = 7)
+    (small : ∀ z, (L z).card ≤ 3) (many : 3 ≤ (twice L).card) (no : NoPair A L)
+    (floor : 40 ≤ ∑ z, (L z).card)
+    (another : ∀ z, 2 ≤ (L z).card → x ≠ z → ∃ w ∈ neighborsIn A (triples L) z, w ≠ x) :
     ∃ a b, Center A L a ∧ Center A L b ∧ b ∉ block L (L a) ∧
       ∀ z ≠ x, OnSide (L z) (L a) ∨ OnSide (L z) (L b) := by
   have near (z) (hi : 2 ≤ (L z).card) (ne : z ≠ x) :
       ∃ a, Center A L a ∧ OnSide (L z) (L a) := by
-    obtain ⟨w,u,v⟩ := p.another big miss hi ne.symm
+    obtain ⟨w,u,v⟩ := another z hi ne.symm
     obtain ⟨t,e⟩ := mem_neighbors.mp u
     have hit : (neighborsIn A (triples L) w).Nonempty := by
       by_contra bad
-      exact v.symm (p.unique (y := w) big miss (by have := mem_triple.mp t; omega) bad)
-    obtain ⟨a,c,m⟩ := near_center p.rows no t hit
-    exact ⟨a,c,side_opposite p.rows e m⟩
+      obtain ⟨_,j,_⟩ := another w (by have := mem_triple.mp t; omega) v.symm
+      exact bad ⟨_,j⟩
+    obtain ⟨a,c,m⟩ := near_center h no t hit
+    exact ⟨a,c,side_opposite h e m⟩
   have outside : ¬ twice L ⊆ {x} := by
     intro sub
     have := card_le_card sub
-    rw [p.four,card_singleton] at this
+    rw [card_singleton] at this
     omega
   obtain ⟨d,j,diff⟩ := not_subset.mp outside
   have two : (L d).card = 2 := (mem_filter.mp j).2
   obtain ⟨a,c,_⟩ := near d two.ge (fun e => diff (mem_singleton.mpr e))
   have outside : ∃ z, z ≠ x ∧ ¬ OnSide (L z) (L a) := by
     by_contra! all
-    have := one_partition p.rows (mem_triple.mp c.mem) {x}
+    have := one_partition h (mem_triple.mp c.mem) {x}
       (fun z u => all z (fun e => u (mem_singleton.mpr e)))
     rw [sum_singleton] at this
-    have := p.small x
+    have := small x
     omega
   obtain ⟨z,ne,out⟩ := outside
   obtain ⟨b,f,s⟩ := near z (by by_contra! one; exact out (side_small _ (by omega))) ne
@@ -86,18 +88,26 @@ theorem FourDoubles.center_cover (p : FourDoubles A L) (no : NoPair A L)
   by_cases right : u ∈ block L (L b)
   · exact .inr (lift b right)
   have three (r) (t : Center A L r) : 3 ≤ (block L (L r)).card := by
-    have := block_degree p.rows t.mem
+    have := block_degree h t.mem
     have := t.deg
     omega
   have sub := union_subset (block_sub (L := L) (mem_triple.mp c.mem))
     (block_sub (mem_triple.mp f.mem))
   have sep := disjoint_union_left.mpr ⟨block_disjoint left,block_disjoint right⟩
   have all := card_le_card (union_subset sub (block_sub (mem_triple.mp g.mem)))
-  rw [card_union_of_disjoint sep,card_union_of_disjoint (block_disjoint diff),p.size] at all
+  rw [card_union_of_disjoint sep,card_union_of_disjoint (block_disjoint diff),size] at all
   have := three a c
   have := three b f
   have := three u g
   omega
+
+theorem FourDoubles.center_cover (p : FourDoubles A L) (no : NoPair A L)
+    (floor : 40 ≤ ∑ z, (L z).card) (big : 2 ≤ (L x).card)
+    (miss : ¬ (neighborsIn A (triples L) x).Nonempty) :
+    ∃ a b, Center A L a ∧ Center A L b ∧ b ∉ block L (L a) ∧
+      ∀ z ≠ x, OnSide (L z) (L a) ∨ OnSide (L z) (L b) := by
+  exact centers_of_miss p.rows p.size p.small (by rw [p.four]; omega) no floor
+    (fun _ hi ne => p.another big miss hi ne)
 
 theorem FourDoubles.ceiling (p : FourDoubles A L) (no : NoPair A L)
     (big : 2 ≤ (L x).card) (miss : ¬ (neighborsIn A (triples L) x).Nonempty) :
