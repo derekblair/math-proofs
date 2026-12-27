@@ -1,6 +1,6 @@
 """Reproduce or screen the Lean inputs for the positive one-edge sum.
 
-Default: check every input and subtotal encoding, test the initializer,
+By default check every input and subtotal encoding, test the initializer,
 and compare selected slices with independent counts. --full recomputes
 each slice before comparing the complete sources. --emit NEW_DIRECTORY
 writes the recomputed files there instead. No Lean invocation.
@@ -11,8 +11,10 @@ from multiprocessing import Pool
 from pathlib import Path
 import re
 
-from check_edge_tails import BASE, END, at, collect, decode, normalized, positive_sum, visits
-from check_edge_tails import parallel_count
+from check_edge_inspections import BASE, visits
+from check_edge_tails import END, collect, decode, normalized, parallel_count
+from check_grid_absolute import positive_sum
+from check_interpolation import at
 
 HERE = Path(__file__).resolve().parent
 STEP = 231 * 16384

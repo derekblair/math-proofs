@@ -533,6 +533,27 @@ class ReceiptTests(TestCase):
         with self.assertRaises(AssertionError):
             model["unpack"](word | (1 << (29*16)))
 
+    def test_positive_certificate_sources(self):
+        model = run_path(str(Path(__file__).with_name("check_edge_certificates.py")))
+        rows = model["ordered"]()
+        amounts = model["read"](rows)
+        with redirect_stdout(StringIO()):
+            model["compare"](rows, amounts)
+            order, graph, _ = driver["plan"]()
+        self.assertEqual(len(amounts), 9970)
+        self.assertEqual(sum(map(len, rows)), 10107)
+        self.assertEqual(order[-66].stem, "HasseEdgeProof63")
+        self.assertEqual(order[-1].stem, "HasseEdgeExact")
+        self.assertIn("HasseEdgePositiveTotal", graph["HasseEdgeExact"])
+        # Keep the row total unchanged but move a bit between two slices.
+        # Exact source comparison must still reject the altered certificate.
+        job, = rows[252]
+        parts = amounts[job].copy()
+        parts[0] += 1
+        parts[1] -= 1
+        with redirect_stdout(StringIO()), self.assertRaisesRegex(AssertionError, "HasseEdgeProof"):
+            model["compare"](rows, {**amounts, job: parts})
+
     def test_signed_clipped_valuations(self):
         model = run_path(str(Path(__file__).with_name("check_edge_tails.py")))
         # Count divisible powers directly, including all k powers for a zero.
