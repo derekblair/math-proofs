@@ -895,6 +895,16 @@ No further repair was indicated at these sites. A fresh build on bakkie is pendi
 
 **Paper.** Commit `23dd9ad2f` extends the [TeX](preprints/dyadic-rank/paper.tex) through Section 140, SHA-256 `833c79ef193eac3162fdc77a14a417a7025fd9d8d36c8052d4b24deaf44d29a0`. Static checks found balanced braces, math delimiters and environments. The coordinator’s 132-page [PDF](preprints/dyadic-rank/paper.pdf) still covers Section 128, SHA-256 `c523c8b7732dde7f9f0cebe5b2465a9386316d8e07abe857080b35f70115e528`. PDF regeneration and comparison are pending.
 
+## Tranche 60 · One instruction template per arity
+
+**PARTIAL · UNVERIFIED.** The clean worktree and fetched PR head both started at `8c682202fb915a57b6ae47df0b811f56597dea86`. Before extending the solver I checked all six sites of the eight bakkie diagnostics at `7c8c9018eada`. The three files have no diff against the repair `0e2100341`.
+
+* [TapeWords](lean/MathProofs/DyadicRank/TapeWords.lean) 28 uses `trivial` on the simplified value goals for the three gates. The two nonzero prices in `Bits.plus_spec` and `Bits.times_spec` are the two summands of `price`. Lines 95 and 98 simplify to the same updates as `restore` with both increments after clearing the destination. At old line 117 the successor rewrite now expands only the length times the full pop allowance, matching `Nat.add_le_add h.2 hc`.
+* [PairFormula](lean/MathProofs/DyadicRank/PairFormula.lean) 19 supplies `mem_univ` to `simp only` to discharge the membership conjunct of `mem_filter`.
+* [InverseRam](lean/MathProofs/DyadicRank/InverseRam.lean) 58 supplies the unchanged scalar matrix to `store_spec`. Both branches at depth zero charge $(2B+1)(\mathrm{price}(B)+6t)$, so the simplified charge goal is true.
+
+No further change at these sites was indicated by inspection. Bakkie verification is pending.
+
 ## Remaining proof obligations
 
 The front claim in [parallel paths](research/rational-parallel-path-homs/PROOF.md) is deterministic $\widetilde O(mr+nr^E)$ bit time for fixed $p\ge3$, including true $K_{2,p}$ injections, signed/list weights and role profiles. For theta this is $\widetilde O(mr+nr^w)$. Here $w\in[2,3]$ must be a realizable uniform exact square multiplication exponent for the required fields, allowing any stipulated exponent slack. To obtain this conclusion all of the following are still needed.
