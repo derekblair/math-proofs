@@ -1,5 +1,5 @@
 import URMStreamTree
-import URMTableWordPrice
+import URMTableRawPrice
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream
 open Linker.Producer
@@ -11,41 +11,48 @@ def forgetPrefix (a : Tally (TableTape.Store b)) : Tally (List Bool) :=
   ⟨a.value.val,a.gates,a.traffic,a.control⟩
 
 theorem rawStack_eq (m : ℕ) (t : Tree b) (x : Stack b) (h : x = stacked (rawStates m t)) :
-    TableTape.wordStack b (x.val [false]) =
-      ⟨forgetPrefix (drainStack x),TableTape.nodeWidth m t⟩ := by
+    TableTape.Raw.stack b (x.val [false]) =
+      ⟨⟨forgetPrefix (drainStack x),TableTape.nodeWidth m t⟩,
+        TableTape.Raw.nodeCost m t,TableTape.Raw.nodeTests m t⟩ := by
   subst x
-  exact TableTape.wordStack_raw m t
+  exact TableTape.Raw.stack_raw m t
+
+def readerGates (m : ℕ) (t : Tree b) :=
+  TableTape.Raw.nodeCost m t + TableTape.nodeWidth m t
 
 /-- Reattach the prefix proof without running the reference reader. -/
-def asStore (z : TableTape.WordRun) (h : TableTape.Prefix b z.value.value) :
-    Output (Tally (TableTape.Store b)) :=
-  ⟨⟨⟨z.value.value,h⟩,z.value.gates,z.value.traffic,z.value.control⟩,z.gates⟩
+def asStore (z : TableTape.Raw.Meter TableTape.WordRun)
+    (h : TableTape.Prefix b z.value.value.value) : TableTape.Raw.Meter (Tally (TableTape.Store b)) :=
+  let a := z.value.value
+  ⟨⟨⟨a.value,h⟩,a.gates,a.traffic,a.control⟩,z.gates+z.value.gates,z.tests⟩
 
-theorem asStore_eq (a : Tally (TableTape.Store b)) (g : ℕ)
-    (z : TableTape.WordRun) (h : TableTape.Prefix b z.value.value)
-    (eq : z = ⟨forgetPrefix a,g⟩) : asStore z h = ⟨a,g⟩ := by
+theorem asStore_eq (a : Tally (TableTape.Store b)) (g r c : ℕ)
+    (z : TableTape.Raw.Meter TableTape.WordRun) (h : TableTape.Prefix b z.value.value.value)
+    (eq : z = ⟨⟨forgetPrefix a,g⟩,r,c⟩) : asStore z h = ⟨a,r+g,c⟩ := by
   subst z
   rfl
 
-/-- The two indices are specifications. The data are the result
-of one pass with the width meter outside the previous counters. -/
-abbrev Priced {α : Type} (a : α) (g : ℕ) := {z : Output α // z = ⟨a,g⟩}
+/-- Keep the extra gates and decisions separate from the old tally. -/
+abbrev Priced {α : Type} (a : α) (g c : ℕ) :=
+  {z : TableTape.Raw.Meter α // z = ⟨a,g,c⟩}
 
 def wordDrainStack (m : ℕ) (t : Tree b) (x : Stack b) (h : x = stacked (rawStates m t)) :
-    Priced (drainStack x) (TableTape.nodeWidth m t) :=
-  let z := TableTape.wordStack b (x.val [false])
+    Priced (drainStack x) (readerGates m t) (TableTape.Raw.nodeTests m t) :=
+  let z := TableTape.Raw.stack b (x.val [false])
   let eq := rawStack_eq m t x h
-  let ok : TableTape.Prefix b z.value.value := by
-    change TableTape.Prefix b (TableTape.wordStack b (x.val [false])).value.value
+  let ok : TableTape.Prefix b z.value.value.value := by
+    change TableTape.Prefix b (TableTape.Raw.stack b (x.val [false])).value.value.value
     rw [eq]
     exact (drainStack x).value.property
-  ⟨asStore z ok,asStore_eq _ _ z ok eq⟩
+  ⟨asStore z ok,asStore_eq _ _ _ _ z ok eq⟩
 
-def wordNode (m : ℕ) (t : Tree b) (prev gates visits extra bits control : ℕ)
+def wordNode (m : ℕ) (t : Tree b) (prev tests gates visits extra bits control : ℕ)
     (gs : Tally (Batch b)) (head : Writer) (raw : gs.value.out.stack = stacked (rawStates m t)) :
-    Priced (node gates visits extra bits control gs head) (prev+TableTape.nodeWidth m t) :=
+    Priced (node gates visits extra bits control gs head) (prev+readerGates m t)
+      (tests+TableTape.Raw.nodeTests m t) :=
   let a := wordDrainStack m t gs.value.out.stack raw
-  ⟨⟨finishNode gates visits extra bits control gs head a.val.value,prev+a.val.gates⟩,
+  ⟨⟨finishNode gates visits extra bits control gs head a.val.value,prev+a.val.gates,
+      tests+a.val.tests⟩,
     by rw [a.property] <;> rfl⟩
 
 theorem produce_rows (n m : ℕ) (o : Outline b k) :

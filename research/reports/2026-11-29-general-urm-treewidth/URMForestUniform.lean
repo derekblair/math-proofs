@@ -120,7 +120,8 @@ theorem traffic_poly : PolyCost (fun p => CodeGen.trafficLimit p.b) := by
 
 def tablePrice (b : ℕ) := 4 * (TableTape.transfers b + TableTape.insertTests b)
 
-def scanPrice (b : ℕ) := visitLimit b + CodeGen.trafficLimit b + 7 + tablePrice b
+def scanPrice (b : ℕ) :=
+  visitLimit b + CodeGen.trafficLimit b + 7 + tablePrice b + TableTape.Raw.gateLimit b
 
 theorem tablePrice_poly : PolyCost (fun p => tablePrice p.b) := by
   have marked := keyPoly.add (fixed 1)
@@ -128,11 +129,8 @@ theorem tablePrice_poly : PolyCost (fun p => tablePrice p.b) := by
   have tests := ((fixed 4).times marked).add (fixed 2)
   exact (fixed 4).times (bits.add tests)
 
-theorem scanPrice_poly : PolyCost (fun p => scanPrice p.b) :=
-  ((visit_poly.add traffic_poly).add (fixed 7)).add tablePrice_poly
-
-/-- The word gates occur only in the quadratic term, and only
-at the records actually probed during collection. -/
+/-- The width charge applies to a probe and to the length part of
+a raw pop. Only the probe cost enters the quadratic term. -/
 theorem widthLimit_poly : PolyCost (fun p => TableTape.widthLimit p.b) := by
   have all := ((fixed 5).times (keyPoly.log.add (fixed 1))).times keyPoly
   obtain ⟨k,h⟩ := all
@@ -140,9 +138,17 @@ theorem widthLimit_poly : PolyCost (fun p => TableTape.widthLimit p.b) := by
   exact (Nat.mul_le_mul_left (5*TableTape.probeWidth p.b)
     (Nat.sub_le (KeyBits.keyWidth p.b) (3*p.b+1))).trans (h p)
 
+theorem rawLimit_poly : PolyCost (fun p => TableTape.Raw.gateLimit p.b) := by
+  have d := (((fixed 7).times slotsPoly).add (fixed 1)).log.add (fixed 1)
+  exact (((fixed 5).times d).times ((fixed 6).times slotsPoly)).add widthLimit_poly
+
+theorem scanPrice_poly : PolyCost (fun p => scanPrice p.b) :=
+  (((visit_poly.add traffic_poly).add (fixed 7)).add tablePrice_poly).add rawLimit_poly
+
 theorem scanPrice_bound {b N visits gates : ℕ}
     (cost : gates ≤ visits * visitLimit b +
-      TableTape.widthLimit b * (N * 2^(attemptBits b + attemptBits b)))
+      (TableTape.Raw.gateLimit b * (N * 2^attemptBits b) +
+        TableTape.widthLimit b * (N * 2^(attemptBits b + attemptBits b))))
     (cap : visits ≤ N * 2^attemptBits b) :
     gates + (visits * CodeGen.trafficLimit b + N * TableTape.layerLimit b * TableTape.transfers b) +
       (visits * 7 + N * TableTape.layerLimit b * TableTape.insertTests b) ≤
@@ -244,8 +250,9 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.visit_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.traffic_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.tablePrice_poly
-#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scanPrice_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.widthLimit_poly
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.rawLimit_poly
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scanPrice_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scanPrice_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.transfer_reserve
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.share_reserve
