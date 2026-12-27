@@ -344,6 +344,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStreamFields \
         URMStreamLink \
         URMForestInput \
+        URMStreamPrice \
         URMForestUniform \
         URMForestSolver \
         URMBestOracle; do
