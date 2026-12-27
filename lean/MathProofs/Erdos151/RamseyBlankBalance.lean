@@ -34,9 +34,11 @@ private theorem contact_sum (A : SimpleGraph Point) (L : Point → Label) :
 
 set_option maxHeartbeats 800000 in
 /-- The weighted sum and the blank mass count both directions. -/
-theorem balanced_ledger (h : Rows A L) (c : CoversBlanks A L) :
-    edgeTotal A L + 2 * fees A L + mass A (blank L) ≤
-      14 * mass A univ + weighted A (fun x => extra (L x).card) + 4 * (blank L).card := by
+theorem exact_ledger (h : Rows A L) :
+    edgeTotal A L + 2 * fees A L + mass A (blank L) +
+        2 * (∑ x ∈ blank L, ∑ y ∈ neighborsIn A univ x, (L y).card) =
+      14 * mass A univ + weighted A (fun x => extra (L x).card) +
+        2 * links A (blank L) univ := by
   have each (x : Point) (_ : x ∈ (univ : Finset Point)) (y) (u : y ∈ neighborsIn A univ x) :
       copies (L x ∪ L y).card + charge (L x).card + charge (L y).card +
         zeroWt (L x).card * (L y).card + zeroWt (L y).card * (L x).card +
@@ -51,15 +53,25 @@ theorem balanced_ledger (h : Rows A L) (c : CoversBlanks A L) :
     reverse_cost A (fun x _ => zeroWt (L x).card),contact_sum] at eq
   simp only [sum_const,smul_eq_mul] at eq
   rw [charge_flip,fourteen_mass] at eq
-  have contacts := sum_le_sum (s := blank L) fun _ m => six_contacts c m
-  rw [sum_const,smul_eq_mul] at contacts
-  have deg := sum_le_sum (s := univ) fun x m =>
-    Nat.mul_le_mul_right (zeroWt (L x).card) (h.thin.deg m)
-  rw [← mul_sum,empty_weight] at deg
+  have deg : (∑ x, (neighborsIn A univ x).card * zeroWt (L x).card) =
+      links A (blank L) univ := by
+    simp only [links,blank,sum_filter,zeroWt,mul_ite,mul_one,mul_zero]
+  rw [deg] at eq
   have blanks := blank_mass A L
   unfold weighted at blanks
   unfold fees at eq ⊢
   unfold edgeTotal weighted
+  omega
+
+theorem balanced_ledger (h : Rows A L) (c : CoversBlanks A L) :
+    edgeTotal A L + 2 * fees A L + mass A (blank L) ≤
+      14 * mass A univ + weighted A (fun x => extra (L x).card) + 4 * (blank L).card := by
+  have contacts := sum_le_sum (s := blank L) fun _ m => six_contacts c m
+  rw [sum_const,smul_eq_mul] at contacts
+  have deg := sum_le_sum (s := blank L) fun x _ => h.thin.deg (mem_univ x)
+  rw [sum_const,smul_eq_mul] at deg
+  change links A (blank L) univ ≤ _ at deg
+  have := exact_ledger h
   omega
 
 theorem eight_charge (h : Rows A L) (c : CoversBlanks A L) (t : (blank L).card = 8) :

@@ -11,11 +11,12 @@ open Frozen
 variable {A : SimpleGraph (Fin 34)} {L : Fin 34 → Finset (Fin 6)}
   {a b w : Fin 6} {z : Fin 34}
 
-variable {v : Fin 6} (h : TwoSmall A L w v)
-include h
-
-theorem Frozen.TwoSmall.repeated {x y} (diff : x ≠ y) (ex : L x = {w,v}) (ey : L y = {w,v}) :
-    3 ≤ (neighborsIn A (blank L) x).card + (neighborsIn A (blank L) y).card := by
+/-- Adjoining two copies leaves cap three on the two private groups
+and all blanks missed by both. Keep the actual sizes of the groups. -/
+theorem Frozen.Rows.repeated_pair (h : Rows A L) {v : Fin 6} (ne : w ≠ v)
+    {x y} (diff : x ≠ y) (ex : L x = {w,v}) (ey : L y = {w,v}) :
+    (blank L).card + (group L w).card + (group L v).card ≤
+      8 + (neighborsIn A (blank L) x).card + (neighborsIn A (blank L) y).card := by
   let H := neighborsIn A (blank L) x ∪ neighborsIn A (blank L) y
   let D := blank L \ H
   have s : D ⊆ blank L := sdiff_subset
@@ -40,7 +41,7 @@ theorem Frozen.TwoSmall.repeated {x y} (diff : x ≠ y) (ex : L x = {w,v}) (ey :
     have no (z) (ez : L z = {w,v}) : z ∉ I := by
       intro m
       have t := (info z m).2.1
-      rw [ez,card_pair_eq_two_iff.mpr h.ne] at t
+      rw [ez,card_pair_eq_two_iff.mpr ne] at t
       omega
     have j : Independent A (insert x (insert y I)) := by
       apply (i.insert_with (fun z m => (info z m).2.2.2)).insert_with
@@ -62,13 +63,20 @@ theorem Frozen.TwoSmall.repeated {x y} (diff : x ≠ y) (ex : L x = {w,v}) (ey :
   have n := thin.excludes (ramsey_four _)
   have d := disjoint_union_right.mpr
     ⟨(blank_disjoint L w).mono_left s,(blank_disjoint L v).mono_left s⟩
-  rw [card_union_of_disjoint d,card_union_of_disjoint (groups_disjoint h.ne),
-    h.first,h.second] at n
+  rw [card_union_of_disjoint d,card_union_of_disjoint (groups_disjoint ne)] at n
   have r := card_sdiff_of_subset (show H ⊆ blank L from union_subset (filter_subset _ _)
     (filter_subset _ _))
-  rw [h.blanks5] at r
   have le := card_union_le (neighborsIn A (blank L) x) (neighborsIn A (blank L) y)
   unfold D H at *
+  omega
+
+variable {v : Fin 6} (h : TwoSmall A L w v)
+include h
+
+theorem Frozen.TwoSmall.repeated {x y} (diff : x ≠ y) (ex : L x = {w,v}) (ey : L y = {w,v}) :
+    3 ≤ (neighborsIn A (blank L) x).card + (neighborsIn A (blank L) y).card := by
+  have := h.toRows.repeated_pair h.ne diff ex ey
+  rw [h.blanks5,h.first,h.second] at this
   omega
 
 theorem Frozen.TwoSmall.private_hit (few : links A (blank L) (group L w) ≤ 3)
