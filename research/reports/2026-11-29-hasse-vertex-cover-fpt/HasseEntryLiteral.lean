@@ -9,7 +9,7 @@ open HasseVertexCoverFPT
 set_option maxRecDepth 6000
 set_option maxHeartbeats 2000000
 
-private theorem drop_prefix {L : Type} {P : Program Bus L} {i j : Option L}
+theorem entry_drop_prefix {L : Type} {P : Program Bus L} {i j : Option L}
     {s t u : Store Bus} {a b : ℕ}
     (first : Trace P i s j t a) (all : Trace P i s none u b) :
     a ≤ b ∧ Trace P j t none u (b-a) := by
@@ -30,7 +30,7 @@ theorem literal_entry_trace (I : Input) (h : (Exec.core I).length = 0) :
       (slots [] [] [] (encodeCount I.n.factorial)) (entryToHalt I.n) := by
   have tr := paired_exact I
   rw [(zero_clocks I h).1, emptyCore_count I h] at tr
-  exact (drop_prefix (first_entry I h) tr).2
+  exact (entry_drop_prefix (first_entry I h) tr).2
 
 /-- Exactly one iterate of Mathlib's compiled transition from the
 internal label reaches a halted configuration. Even the proposed
