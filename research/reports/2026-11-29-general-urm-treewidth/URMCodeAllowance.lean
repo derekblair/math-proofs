@@ -8,8 +8,8 @@ variable {b n k m j : ℕ}
 def testLimit (b : ℕ) :=
   let p := 7*b+1
   let d := depth b
-  let side := restrictionCost p d d
-  b*5 + densityCost p d + side + side + 3
+  let side := sideCost p d d
+  b*5 + paddedCost p d + side + side + 3
 
 def codeLimit (b : ℕ) :=
   let h := 7*b+1
@@ -29,34 +29,28 @@ theorem field_eq (hn : n ≤ 3*b) (hm : m ≤ 3*b) : fieldWidth b n m = depth b 
   rw [fieldWidth,max_eq_left (by omega : b+n+m+1 ≤ 7*b+1),depth]
 
 theorem density_le {p : ℕ} (hp : p ≤ 7*b+1) :
-    densityCost p (depth b) ≤ densityCost (7*b+1) (depth b) := by
-  unfold densityCost
+    paddedCost p (depth b) ≤ paddedCost (7*b+1) (depth b) := by
+  unfold paddedCost
   gcongr
 
-theorem side_le (a : Fin b → Bool) (hn : n ≤ 3*b) (hm : m ≤ 3*b) :
-    restrictionCost (Fintype.card (Pins a (Fin m))) (fieldWidth b n m) (depth b) ≤
-      restrictionCost (7*b+1) (depth b) (depth b) := by
-  have cap : Fintype.card (Pins a (Fin m)) ≤ 7*b+1 := by
-    rw [Pins,Fintype.card_sum,Fintype.card_fin]
-    have := pins_bound a
-    omega
+theorem side_le (hn : n ≤ 3*b) (hm : m ≤ 3*b) :
+    sideCost (b+m) (fieldWidth b n m) (depth b) ≤
+      sideCost (7*b+1) (depth b) (depth b) := by
+  have cap : b+m ≤ 7*b+1 := by omega
   rw [field_eq hn hm]
-  unfold restrictionCost
+  unfold sideCost
   gcongr
 
 theorem insert_bound (s : Row b n m) (hn : n ≤ 3*b) (hm : m ≤ 3*b) :
     insertCharge s ≤ introVisits s * codeLimit b := by
-  have hp : Fintype.card (Introduce.Domain s) ≤ 7*b+1 := by
-    rw [Introduce.Domain,Pins,Fintype.card_sum,Fintype.card_option,Fintype.card_fin]
-    have := pins_bound s.1
-    omega
+  have hp : b+(m+1) ≤ 7*b+1 := by omega
   have width : slotDepth b b (m+1) = depth b := by
     rw [slotDepth,scale_eq (by omega : b ≤ 7*b+1) (by omega : m+1 ≤ 6*b+1)]
   rw [insertCharge,width,introVisits]
-  refine sweep_bound (by omega : b+(m+1) ≤ 7*b+1) ?_ (Nat.le_succ _) ?_
+  refine sweep_bound hp ?_ (Nat.le_succ _) ?_
   · omega
   have left := density_le hp
-  have right := side_le s.1 hn hm
+  have right := side_le hn hm
   simp only [insertPrice,width,testLimit]
   omega
 
@@ -68,18 +62,15 @@ theorem join_pos (s : Row b n m) (t : Row b k j) : 1 ≤ joinVisits s t := by
 theorem join_bound (s : Row b n m) (t : Row b k j)
     (hn : n ≤ 3*b) (hm : m ≤ 3*b) (hk : k ≤ 3*b) (hj : j ≤ 3*b) :
     joinCharge s t ≤ joinVisits s t * codeLimit b := by
-  have hp : Fintype.card (Joint s.1 m j) ≤ 7*b+1 := by
-    rw [Joint,Pins,Fintype.card_sum,Fintype.card_sum,Fintype.card_fin,Fintype.card_fin]
-    have := pins_bound s.1
-    omega
+  have hp : b+(m+j) ≤ 7*b+1 := by omega
   have width : slotDepth b b (m+j) = depth b := by
     rw [slotDepth,scale_eq (by omega : b ≤ 7*b+1) (by omega : m+j ≤ 6*b+1)]
   have pos := join_pos s t
   rw [joinCharge,width]
-  apply sweep_bound (by omega : b+(m+j) ≤ 7*b+1) pos le_rfl
+  apply sweep_bound hp pos le_rfl
   have ranks := density_le hp
-  have left := side_le s.1 hn hm
-  have right := side_le s.1 hk hj
+  have left := side_le hn hm
+  have right := side_le hk hj
   simp only [joinPrice,width,testLimit]
   omega
 

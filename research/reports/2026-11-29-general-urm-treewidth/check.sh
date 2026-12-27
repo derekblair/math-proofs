@@ -309,6 +309,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMCodeMasked \
         URMCodePadded \
         URMCodeSides \
+        URMCodeGates \
         URMCodeAdmission \
         URMCodeAllowance \
         URMForestTrialCost \

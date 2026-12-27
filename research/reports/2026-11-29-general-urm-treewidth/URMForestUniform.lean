@@ -100,10 +100,11 @@ theorem code_poly : PolyCost (fun p => CodeGen.codeLimit p.b) := by
   have pulse := p.times (((fixed 10).times d).add (fixed 6))
   have cell := (((fixed 6).times d).add (fixed 1)).add ((fixed 5).times wide)
   have eq := ((fixed 2).times wide).add (fixed 1)
-  have ranks := p.times (((p.times cell).add eq).add (fixed 1))
+  have ranks := p.times ((((p.times cell).add eq).add (fixed 2)).add (fixed 1))
   have old := ((fixed 6).times d).add (fixed 2)
-  have pair := ((((fixed 6).times wide).add old).add (fixed 2)).add (fixed 1)
-  have side := p.times ((p.times pair).add (fixed 1))
+  have same := (((fixed 6).times wide).add old).add (fixed 2)
+  have pair := (same.add (fixed 2)).add (fixed 1)
+  have side := p.times (((p.times pair).add (fixed 2)).add (fixed 1))
   exact (mask.add pulse).add (((((slotsPoly.times (fixed 5)).add ranks).add side).add side).add (fixed 3))
 
 theorem visit_poly : PolyCost (fun p => visitLimit p.b) := code_poly.add trial_poly

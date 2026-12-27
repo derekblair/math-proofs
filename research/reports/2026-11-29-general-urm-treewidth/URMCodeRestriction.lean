@@ -60,8 +60,10 @@ variable (t : Row b k j)
 
 /-- The left activity mask is the reference. Each slot needs an XOR,
 a coverage AND, an OR and a complement before the conjunction. -/
-def compatibleAt (i : Fin b) : Output Bool :=
-  ⟨Bool.xor (Bool.xor (s.1 i) (t.1 i) || (s.2.1 i && t.2.1 i)) true,4⟩
+def compatibleBits (p : Canon.Pins b n m) (r : Canon.Pins b k j) (i : Fin b) : Output Bool :=
+  ⟨Bool.xor (Bool.xor (p.1 i 0) (r.1 i 0) || (p.2.1 i 0 && r.2.1 i 0)) true,4⟩
+
+def compatibleAt := compatibleBits (Canon.pins s) (Canon.pins t)
 
 theorem compatible_iff :
     (checkAll (compatibleAt s t) (indices b)).value = true ↔

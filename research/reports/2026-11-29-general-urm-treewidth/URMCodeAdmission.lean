@@ -1,38 +1,35 @@
-import URMCodeRestriction
-import URMForestSlots
+import URMCodeGates
 import URMVisits
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
 open Finset KeyBits
 variable {b n k m j : ℕ} (s : Row b n m) (t : Row b k j)
 
-/-- The fixed point and child tests share a single set of pin wires. -/
-def insertTest (z : Fin (b+(m+1)) → Bus (slotDepth b b (m+1))) : Output Bool :=
-  let d := slotDepth b b (m+1)
-  let bus := pinBus s.1 (insertion m) z
-  let r := density s.1 (insertion m) d bus
-  let l := restriction s.1 s some d bus
-  ⟨r.value && l.value,r.gates+l.gates+1⟩
+def insertTest := insertGate b n m ((rowField b n m).bits s)
 
-def insertPrice :=
-  let d := slotDepth b b (m+1)
-  densityCost (Fintype.card (Introduce.Domain s)) d +
-    restrictionCost (Fintype.card (Pins s.1 (Fin m))) (fieldWidth b n m) d + 1
+theorem insert_room : Fintype.card (Introduce.Domain s) < 2^slotDepth b b (m+1) :=
+  pin_capacity s.1 (insertion m) (fits_word b b (m+1))
 
-theorem insert_room : Fintype.card (Introduce.Domain s) < 2^slotDepth b b (m+1) := by
-  apply lt_of_le_of_lt _ (fits_word b b (m+1))
-  rw [Introduce.Domain,Pins,Fintype.card_sum,Fintype.card_option,Fintype.card_fin]
-  exact Nat.add_le_add_right (pins_bound s.1) _
+theorem insertTest_code (z : Fin (b+(m+1)) → Bus (slotDepth b b (m+1)))
+    (c : Code (Introduce.Domain s))
+    (hz : pinBus s.1 (insertion m) z = pinDigits (slotDepth b b (m+1)) c) :
+    (insertTest s z).value = true ↔ c ∈ Introduce.cells s := by
+  have size := fits_word b b (m+1)
+  simp only [insertTest,insertGate,Canon.parse_row,Bool.and_eq_true]
+  change (paddedDensity s.1 z).value = true ∧
+    (paddedSide s.1 (Canon.pins s) ((insertion m).symm ∘ some) z).value = true ↔ _
+  rw [paddedDensity_code s.1 (insertion m) size z c hz,
+    paddedSide_iff s.1 (insertion m) some s size z c hz]
+  simp only [Introduce.cells,mem_filter,mem_univ,true_and]
 
 theorem insertTest_iff (c : Code (Introduce.Domain s)) :
     (insertTest s (fields s.1 (insertion m) (slotDepth b b (m+1)) c)).value = true ↔
-      c ∈ Introduce.cells s := by
-  simp only [insertTest,pinBus_fields,Bool.and_eq_true,density_iff s.1 (insertion m) (insert_room s),
-    restriction_iff s.1 s some (insert_room s),Introduce.cells,mem_filter,mem_univ,true_and]
+      c ∈ Introduce.cells s :=
+  insertTest_code s _ c (pinBus_fields s.1 (insertion m) _ c)
 
 theorem insertTest_gates (z : Fin (b+(m+1)) → Bus (slotDepth b b (m+1))) :
-    (insertTest s z).gates = insertPrice s := by
-  simp only [insertTest,density_price,restriction_gates,insertPrice]
+    (insertTest s z).gates = insertPrice b n m :=
+  insertGate_gates b n m ((rowField b n m).bits s) z
 
 def insertList :=
   sweep s.1 (insertion m) (Introduce.cells s) (insertTest s) (insertTest_iff s)
@@ -40,7 +37,7 @@ def insertList :=
 
 def insertCharge :=
   clockCost (b+(m+1)) (slotDepth b b (m+1)) (Fintype.card (Code (Introduce.Domain s))) +
-    Fintype.card (Code (Introduce.Domain s)) * insertPrice s
+    Fintype.card (Code (Introduce.Domain s)) * insertPrice b n m
 
 def insertTraffic :=
   streamTraffic (b+(m+1)) (slotDepth b b (m+1))
@@ -52,44 +49,39 @@ def insertControl :=
 theorem insertList_eq :
     insertList s = ⟨insertCodes s,insertCharge s,insertTraffic s,insertControl s⟩ :=
   sweep_eq s.1 (insertion m) (Introduce.cells s) (insertTest s) (insertTest_iff s)
-    (insert_room s) (insertPrice s) (insertTest_gates s)
+    (insert_room s) (insertPrice b n m) (insertTest_gates s)
 
 abbrev Joint (a : Fin b → Bool) (m j : ℕ) := Pins a (Fin m ⊕ Fin j)
 
-/-- All four tests run even if the first slot exposes a conflict.
-The right child's restrictions use the left activity mask. -/
-def joinTest (z : Fin (b+(m+j)) → Bus (slotDepth b b (m+j))) : Output Bool :=
-  let d := slotDepth b b (m+j)
-  let a := checkAll (compatibleAt s t) (indices b)
-  let bus := pinBus s.1 (finSumFinEquiv.symm : Fin (m+j) ≃ (Fin m ⊕ Fin j)) z
-  let r := density s.1 finSumFinEquiv.symm d bus
-  let l := restriction s.1 s Sum.inl d bus
-  let u := restriction s.1 t Sum.inr d bus
-  ⟨a.value && (r.value && (l.value && u.value)),a.gates+r.gates+l.gates+u.gates+3⟩
-
-def joinPrice (k j : ℕ) :=
-  let d := slotDepth b b (m+j)
-  b*5 + densityCost (Fintype.card (Joint s.1 m j)) d +
-    restrictionCost (Fintype.card (Pins s.1 (Fin m))) (fieldWidth b n m) d +
-    restrictionCost (Fintype.card (Pins s.1 (Fin j))) (fieldWidth b k j) d + 3
+def joinTest := joinGate b n k m j ((rowField b n m).bits s) ((rowField b k j).bits t)
 
 theorem join_room (j : ℕ) :
-    Fintype.card (Joint s.1 m j) < 2^slotDepth b b (m+j) := by
-  apply lt_of_le_of_lt _ (fits_word b b (m+j))
-  rw [Joint,Pins,Fintype.card_sum,Fintype.card_sum,Fintype.card_fin,Fintype.card_fin]
-  exact Nat.add_le_add_right (pins_bound s.1) _
+    Fintype.card (Joint s.1 m j) < 2^slotDepth b b (m+j) :=
+  pin_capacity s.1 (finSumFinEquiv.symm : Fin (m+j) ≃ (Fin m ⊕ Fin j)) (fits_word b b (m+j))
+
+theorem joinTest_code (z : Fin (b+(m+j)) → Bus (slotDepth b b (m+j)))
+    (c : Code (Joint s.1 m j))
+    (hz : pinBus s.1 finSumFinEquiv.symm z = pinDigits (slotDepth b b (m+j)) c) :
+    (joinTest s t z).value = true ↔ c ∈ RowJoin.orders s t := by
+  let f : Fin (m+j) ≃ (Fin m ⊕ Fin j) := finSumFinEquiv.symm
+  have size := fits_word b b (m+j)
+  simp only [joinTest,joinGate,Canon.parse_row,Bool.and_eq_true]
+  change (checkAll (compatibleAt s t) (indices b)).value = true ∧
+    (paddedDensity s.1 z).value = true ∧
+    (paddedSide s.1 (Canon.pins s) (f.symm ∘ Sum.inl) z).value = true ∧
+    (paddedSide s.1 (Canon.pins t) (f.symm ∘ Sum.inr) z).value = true ↔ _
+  rw [compatible_iff,paddedDensity_code s.1 f size z c hz,
+    paddedSide_iff s.1 f Sum.inl s size z c hz,paddedSide_iff s.1 f Sum.inr t size z c hz]
+  simp only [RowJoin.orders,joinCells,mem_filter,mem_univ,true_and]
 
 theorem joinTest_iff (c : Code (Joint s.1 m j)) :
     (joinTest s t (fields s.1 finSumFinEquiv.symm (slotDepth b b (m+j)) c)).value = true ↔
-      c ∈ RowJoin.orders s t := by
-  simp only [joinTest,pinBus_fields,Bool.and_eq_true,compatible_iff,
-    density_iff s.1 finSumFinEquiv.symm (join_room s j),
-    restriction_iff s.1 s Sum.inl (join_room s j),restriction_iff s.1 t Sum.inr (join_room s j),
-    RowJoin.orders,joinCells,mem_filter,mem_univ,true_and]
+      c ∈ RowJoin.orders s t :=
+  joinTest_code s t _ c (pinBus_fields s.1 finSumFinEquiv.symm _ c)
 
 theorem joinTest_gates (z : Fin (b+(m+j)) → Bus (slotDepth b b (m+j))) :
-    (joinTest s t z).gates = joinPrice s k j := by
-  simp only [joinTest,compatible_gates,density_price,restriction_gates,joinPrice]
+    (joinTest s t z).gates = joinPrice b n k m j :=
+  joinGate_gates b n k m j ((rowField b n m).bits s) ((rowField b k j).bits t) z
 
 def joinList :=
   sweep s.1 finSumFinEquiv.symm (RowJoin.orders s t) (joinTest s t) (joinTest_iff s t)
@@ -97,7 +89,7 @@ def joinList :=
 
 def joinCharge :=
   clockCost (b+(m+j)) (slotDepth b b (m+j)) (joinVisits s t) +
-    joinVisits s t * joinPrice s k j
+    joinVisits s t * joinPrice b n k m j
 
 def joinTraffic :=
   streamTraffic (b+(m+j)) (slotDepth b b (m+j)) (joinVisits s t) (RowJoin.orders s t).card
@@ -107,14 +99,16 @@ def joinControl := controlCost (joinVisits s t) (RowJoin.orders s t).card
 theorem joinList_eq :
     joinList s t = ⟨joinCodes s t,joinCharge s t,joinTraffic s t,joinControl s t⟩ :=
   sweep_eq s.1 finSumFinEquiv.symm (RowJoin.orders s t) (joinTest s t) (joinTest_iff s t)
-    (join_room s j) (joinPrice s k j) (joinTest_gates s t)
+    (join_room s j) (joinPrice b n k m j) (joinTest_gates s t)
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.insert_room
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.insertTest_code
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.insertTest_iff
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.insertTest_gates
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.insertList_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.join_room
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.joinTest_code
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.joinTest_iff
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.joinTest_gates
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.joinList_eq
