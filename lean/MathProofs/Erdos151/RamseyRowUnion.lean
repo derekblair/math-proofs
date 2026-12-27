@@ -24,15 +24,11 @@ theorem common_isolated (h : Rows A L) {x : Point} (i : x ∈ row L a ∩ row L 
   · exact h.row_ind a l m e
   exact h.row_ind b r m e
 
-private theorem union_mass (h : Rows A L)
-    (ten : (row L a ∪ row L b).card = 10) (four : (row L a ∩ row L b).card = 4) :
-    mass A (row L a ∪ row L b) ≤ 18 := by
+theorem exclusive_mass (h : Rows A L) (a b : Fin 6) :
+    mass A (row L a ∪ row L b) = mass A ((row L a ∪ row L b) \ (row L a ∩ row L b)) := by
   let U := row L a ∪ row L b
   let C := row L a ∩ row L b
   have sub : C ⊆ U := fun _ i => mem_union_left _ (mem_inter.mp i).1
-  have six : (U \ C).card = 6 := by
-    rw [card_sdiff_of_subset sub,show U.card = 10 from ten,show C.card = 4 from four]
-  have few := Thin.six_mass (h.thin.restrict (subset_univ (U \ C))).tf six
   have none : links A C U = 0 := by
     apply sum_eq_zero
     intro x i
@@ -48,8 +44,20 @@ private theorem union_mass (h : Rows A L)
   rw [sdiff_union_of_subset sub,links_self,links_flip A _ C] at rest
   have edge := links_mono (G := A) (U := C) (show U \ C ⊆ U from sdiff_subset)
   rw [links_flip A _ C,links_flip A U C,none] at edge
-  change mass A U ≤ 18
+  change mass A U = mass A (U \ C)
   omega
+
+private theorem union_mass (h : Rows A L)
+    (ten : (row L a ∪ row L b).card = 10) (four : (row L a ∩ row L b).card = 4) :
+    mass A (row L a ∪ row L b) ≤ 18 := by
+  let U := row L a ∪ row L b
+  let C := row L a ∩ row L b
+  have sub : C ⊆ U := fun _ i => mem_union_left _ (mem_inter.mp i).1
+  have six : (U \ C).card = 6 := by
+    rw [card_sdiff_of_subset sub,show U.card = 10 from ten,show C.card = 4 from four]
+  have few := Thin.six_mass (h.thin.restrict (subset_univ (U \ C))).tf six
+  rw [exclusive_mass h]
+  exact few
 
 theorem row_complement (L : Point → Label) (a b : Fin 6) :
     Frozen.inside L (univ \ {a,b}) = univ \ (row L a ∪ row L b) := by
