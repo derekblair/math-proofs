@@ -24,7 +24,7 @@ private theorem square_row (site : Site P squareLoop)
   have go : execute (timesCode b save) s = (some true, t) := by
     simp only [timesCode, execute, left, List.head?_cons, List.tail_cons,
       Function.update_of_ne (by decide : save ≠ b), show s save = unary i from rfl,
-      ← unary_succ, t]
+      show true :: unary i = unary (i+1) from (unary_succ i).symm, t]
   have body := copyU_exact (X := c) (Y := d) (T := tmp) (s := t) (by decide)
     (x := x) (y := x*i) (v := x*(i+1)) rfl rfl rfl (by ring)
   have done : Function.update t d (unary (x*(i+1))) = squareState u G test m (i+1) := by
