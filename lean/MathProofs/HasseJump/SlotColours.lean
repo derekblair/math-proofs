@@ -3,19 +3,23 @@ import MathProofs.HasseJump.SlotPrune
 
 /-! # Changing the palette without naming the anonymous leaves
 
-We use the old vertex type only in the proof. Numerical colours allow
-one fixed type of extrema keys for every input alphabet.
+The same substitution gives natural numbers for the extrema keys
+and bounded indices for the named expression given to the index walk.
 -/
 namespace HasseJump.Clique.Slots.Syntax.Compiler
 
-variable {V K : Type} {c : K → ℕ}
+variable {V K J : Type} {c : K → J}
 
-def number (c : K → ℕ) : Term V K → Term V ℕ
+def number (c : K → J) : Term V K → Term V J
   | .empty i => .empty (c i)
   | .leaf x i => .leaf x (c i)
   | .fork l r => .fork (number c l) (number c r)
   | .paint i j t => .paint (c i) (c j) (number c t)
   | .link i j t => .link (c i) (c j) (number c t)
+
+theorem encode_number (name : V → ℕ) (code : J → ℕ) (c : K → J) (t : Term V K) :
+    encode name code (number c t) = encode name (code ∘ c) t := by
+  induction t <;> simp_all only [number,encode,Function.comp_apply]
 
 theorem number_code (c : K → ℕ) (t : Term V K) :
     anonymous id (number c t) = anonymous c t := by
@@ -24,10 +28,10 @@ theorem number_code (c : K → ℕ) (t : Term V K) :
 
 variable [DecidableEq V]
 
-theorem number_verts (c : K → ℕ) (t : Term V K) : (number c t).verts = t.verts := by
+theorem number_verts (c : K → J) (t : Term V K) : (number c t).verts = t.verts := by
   induction t <;> simp_all only [number,Term.verts]
 
-variable [DecidableEq K]
+variable [DecidableEq K] [DecidableEq J]
 
 theorem number_color (inj : Function.Injective c) (t : Term V K) (x : V) :
     (number c t).color x = c (t.color x) := by
@@ -49,7 +53,7 @@ theorem number_edge (inj : Function.Injective c) (t : Term V K) (x y : V) :
 
 variable {t : Term V K}
 
-omit [DecidableEq K] in
+omit [DecidableEq K] [DecidableEq J] in
 theorem number_valid (inj : Function.Injective c) (h : t.Valid) : (number c t).Valid := by
   induction t with
   | empty i => trivial
