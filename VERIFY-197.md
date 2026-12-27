@@ -47,6 +47,126 @@ A source scan across the dossier found no whole-word `sorry`,
 I found no further source defect to repair. The four earlier
 `sorryAx` findings remain pending a fresh bakkie axiom log.
 
+### Writing the description and reading it into the register buffer
+
+**PARTIAL. Lean UNVERIFIED.** The earlier producer and the separate
+parser remain specifications. The new preparation path uses a fold
+on compact code records, a pair of output destinations and a linker
+that consumes the result directly.
+
+* [The admitted-code fold](research/reports/2026-11-29-general-urm-treewidth/URMCodePassing.lean)
+  recovers the list reader when its step is cons. The
+  [trial reader](research/reports/2026-11-29-general-urm-treewidth/URMStreamCodes.lean)
+  uses the same reads and control tests without constructing that
+  list. Filtering a failed join or suppressing an occupied insertion
+  retains the trial gates. Edge actions distinguish skip and take.
+* [Writer composition](research/reports/2026-11-29-general-urm-treewidth/URMStreamWriter.lean)
+  prepends bits without charging a suffix. [The group fold](research/reports/2026-11-29-general-urm-treewidth/URMStreamBlock.lean)
+  reverses stack pushes while keeping the raw and nested action
+  fields in order. Each empty group still contributes its delimiter.
+  [Each node](research/reports/2026-11-29-general-urm-treewidth/URMStreamNode.lean)
+  drains its stack into the representative tape for the parent.
+  [The tree writer](research/reports/2026-11-29-general-urm-treewidth/URMStreamTree.lean)
+  preserves the producer counters and writes the description once.
+* [The linker](research/reports/2026-11-29-general-urm-treewidth/URMStreamLink.lean)
+  passes the left buffer into the right child before reading the
+  local fields. Its comparison with separate parsing and assembly
+  includes arbitrary strings and the fallback at depth zero.
+  [The round trip](research/reports/2026-11-29-general-urm-treewidth/URMStreamPrice.lean)
+  specifies the assembled output, preserved suffix, transfers and
+  exact tests on an encoding. On valid named inputs `prepare_tests`
+  identifies the visits, both transfers and the extra decisions.
+  `prepare_total` bounds the sum of the measured control counter
+  and these two transfers by
+  $7J_{\rm vis}+P_{\rm tab}(6b+4)+3T$.
+* [The input budget](research/reports/2026-11-29-general-urm-treewidth/URMForestInput.lean)
+  covers the tests on general strings by the actual transfers.
+  [Both uniform estimates](research/reports/2026-11-29-general-urm-treewidth/URMForestUniform.lean)
+  use the other direction's transfer allowance in the sum of the
+  two bounds. Each estimate still concerns a single walk.
+
+| Pushed checkpoints | Work |
+|---|---|
+| `b7c1a2d5c` | First inspection of rank loss and dependencies |
+| `9f7430ea5`, `c0dfd035b`, `1c27222a2` | Writers, trials, edge actions, nodes and tree |
+| `c2f8bb255` | Compact reader folded into the trials |
+| `fb5ade683`, `4bbae3018` | Field and linker readers, preparation and both walk estimates |
+| `62eefe11e` | Writer, trial, stack and register replays |
+| `62fd89d23`, `41d06ba52`, `b34609dc8` | Framing formula, round trip, named-input counters and combined estimate |
+| `e70d71004`, `5fc86ad5a`, `b34609dc8` | [TeX](preprints/general-urm-treewidth/paper.tex), [forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) and [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md) |
+
+### Evidence on xanthe
+
+All 41 programs listed by [the driver](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+passed in separate Python 3.14.4 processes with `-B`. The shell
+driver itself had a syntax check only. The
+[writer cases](research/reports/2026-11-29-general-urm-treewidth/urm-stream-audit.py)
+cover all 64 triples of group lengths from zero to three and all
+63 suffixes through length five, for 4,032 comparisons.
+
+The [integrated replay](research/reports/2026-11-29-general-urm-treewidth/urm-trial-audit.py)
+checked 13 trees in each order. Each order had 38,541 proposed
+codes and 461 admissions. The 129 tables received 2,042 raw rows,
+with 1,983 new keys and 59 hits. All 152,043 description bits
+matched the list writer in each order. The direct linker and the
+separate parser and assembler agreed on register operations, clock,
+gate counts and all 2,535,957 linked bits. An initial discrepancy
+in the Python statistics for child groups was corrected before
+the final runs. The two paths now also agree on 669 empty groups.
+
+| Description decisions per order | Count |
+|---|---:|
+| Arity | 258 |
+| Raw list lengths | 2,171 |
+| Dimensions | 5,723 |
+| Nested action lengths | 6,499 |
+| Action flags | 4,084 |
+| Total | 18,735 |
+
+| Measured component | Reads | Writes | Control tests |
+|---|---:|---:|---:|
+| Array before description | 5,326,113 | 5,316,813 | 565,311 |
+| Gap before description | 5,327,579 | 5,318,279 | 565,381 |
+| Description in either order | 152,043 | 152,043 | 18,735 |
+| Total, array | 5,478,156 | 5,468,856 | 584,046 |
+| Total, gap | 5,479,622 | 5,470,322 | 584,116 |
+
+These totals include code loops, child scans, raw stacks, insertion
+and the description. They exclude the rest of a walk. Python
+materializes shared tails and reuses canonicalization and register
+operations. These checks provide no kernel evidence.
+
+The driver lists all 445 local Lean files once, respecting 567
+local imports. There are 2,143 distinct axiom queries, retaining
+all 2,095 previous names. The ten new modules contribute 45 and
+the three modified modules add three. All 71 named theorems and
+lemmas in these 13 files have queries. The whole-word source
+scan above remained clear. Static checks also covered Lean
+delimiters, Python syntax, local links, TeX braces and environment
+nesting, shell syntax and `git diff --check`.
+
+### Coordinator handoff
+
+**PARTIAL. Lean UNVERIFIED.** No Lean, build, installation or
+PDF rendering ran on xanthe. On bakkie record the exact head
+and use a single fresh build per worktree with trust zero and
+`-M 49152`. Check successful exit, zero placeholders, zero
+`sorryAx` dependencies and axiom sets contained in `propext`,
+`Classical.choice` and `Quot.sound`. Include the four rank-loss
+results and `projected_mass`, the new modules, `foldPassing_eq`,
+`slotted_eq`, `prepare_bounds`, `scan_solver`, `uniform_scans` and
+`uniform_metered`. Kernel replay and the coordinator
+[PDF rebuild](preprints/general-urm-treewidth/paper.pdf) remain pending.
+The inherited PDF SHA-256 is unchanged at
+`115f02a1ea3886c59dac1066a8755fede05f6426615d5b23ad0c65c1859dec37`.
+
+Full bit complexity remains open. Costs still needed include
+representing the pending writers and their captured bits,
+shared tails, restarts, local payload, action and job lists,
+call stacks and other storage, generating circuits for decoded
+dimensions, wiring, fan-out, constants, input routing and
+remaining control. A unit per candidate visit remains.
+
 ## Successor from d2ef77e01c8f (math-formalize38-197)
 
 **PARTIAL. Lean UNVERIFIED.** The initial clean HEAD and the fetched
