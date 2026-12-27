@@ -15,7 +15,7 @@ theorem rest_eq (valid : td.RootValid G t) (B : ℕ)
   exact Allocation.rest_eq valid B a Q D tail
 
 /-- Apply the solver and index laws with the Boolean forest circuit
-in each trial and word readers for both raw pops and insertion probes. -/
+in each trial and word readers for child scans, raw pops and insertion probes. -/
 theorem scan_solver (valid : td.RootValid G t) (B : ℕ)
     (a : Input V) (hw : ∀ e ∈ td.introEdges, (a.weight e).natAbs ≤ 2^B)
     (Q D : Finset (Sym2 V)) :

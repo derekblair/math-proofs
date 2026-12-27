@@ -1745,6 +1745,11 @@ For each full cost $F$ the exact total on tables $X,Y$ with
 $a,c$ rows is $F(X)+aF(Y)$. There are $2((a+1)+a(c+1))$ marker
 tests, including two stops per empty right scan. An empty left
 table triggers no right scans.
+The [join identity](URMStreamChildPairs.lean) cancels the inner
+batch costs. For the scan transfers $F_s$ and decisions $J_s$,
+it gives $2J_s=F_s+4(a+ac)$. Indeed twice the decisions exceed
+the transfers by four per scanned row. This check needs neither
+the dimensions nor the lengths of the two tables.
 The [position bound](URMTableCost.lean) per node is
 $(S+1)^2\le4S^2\le4\cdot2^A$, since $S\ge1$ and $S^2C\le2^A$.
 The [two counts](URMTableBudget.lean) are independent of the visits
@@ -2038,7 +2043,8 @@ A unit per visit remains. The counts assume free constants and
 wiring. Open costs include representing the composed writers and
 their captured bits, local lists of payloads, actions and jobs,
 buffers in the raw and child readers, physical stack operations,
-dimension arithmetic in the description reader, dispatch
+dimension arithmetic in the description reader, regenerating
+unary tags on output, dispatch
 and circuit construction for decoded dimensions,
 implementing lists and call stacks, other branches and recursion bounds,
 routing other inputs, local values, the remaining constant banks,
@@ -2198,7 +2204,7 @@ tested 4,594 markers, 12,064 dimension bits and 158,402 carries.
 This gives $2(85{,}366+2{,}164)=175{,}060$ decisions.
 The passes used 85,000 tag gates and 6,451,530 length gates.
 The [producer replay](urm-producer-audit.py) checked the row
-identity and gate bounds at each of the 129 subtrees. Over all
+identity, decision count and gate bounds at each of the 129 subtrees. Over all
 13 trees it found $2{,}164+13+21=1{,}983+215$, including
 13 root rows and 21 rows stored by right children. The raw stack
 uses the older Python score-bit convention, converted before

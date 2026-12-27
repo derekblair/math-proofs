@@ -9,7 +9,7 @@ variable {b : ℕ} {xs : List (State b)}
 by the preceding call, are the only source for the next scan. -/
 abbrev Source (xs : List (State b)) := {s : Store b // s = packed xs}
 
-theorem source_eq (s : Source xs) : s.val.val = pack xs ++ [] := by
+theorem source_eq (s : Source xs) : s.val.val = TableTape.pack xs ++ [] := by
   rw [s.property,List.append_nil] <;> rfl
 
 theorem source_valid (s : Source xs) (good : ∀ x ∈ xs, Good x) : Child.Valid b s.val.val :=
@@ -18,7 +18,7 @@ theorem source_valid (s : Source xs) (good : ∀ x ∈ xs, Good x) : Child.Valid
 theorem restored (s : Source xs) (good : ∀ x ∈ xs, Good x) {α : Type}
     (step : State b → α → α) (a : α) :
     (Child.scan step a s.val.val (source_valid s good)).value.value.2 = (packed xs).val := by
-  rw [Child.scan_eq step a xs [] _ _ (source_eq s) good]
+  rw [Child.scan_eq step a xs [] s.val.val (source_valid s good) (source_eq s) good]
   exact congrArg Subtype.val s.property
 
 def keepSource (ys : List Bool) (h : ys = (packed xs).val) : Source xs :=

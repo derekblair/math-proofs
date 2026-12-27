@@ -23,20 +23,20 @@ theorem node_rows (m : ℕ) (t : Tree b) :
   | empty => simp only [nodeGates,scans,zero_mul,le_refl]
   | add _ t | drop _ t | edge _ _ _ _ _ t => exact table_gates m t
   | join l r =>
-    rw [nodeGates,scans,scans,add_mul,mul_assoc]
+    simp only [nodeGates,scans,add_mul,mul_assoc]
     exact Nat.add_le_add (table_gates m l) (Nat.mul_le_mul_left _ (table_gates m r))
 
 theorem node_bound (m : ℕ) (t : Tree b) :
     nodeGates m t ≤ 4*Raw.gateLimit b * 2^attemptBits b := by
   have cap (c : Tree b) : (keys m c).length ≤ 2^attemptBits b :=
-    (stored_visits m c).trans ((localVisits_le _ c).trans (attempts_power b))
+    (stored_visits m c).trans ((localVisits_le (base m : Word m) c).trans (attempts_power b))
   have count : scans m List.length t ≤ 2^attemptBits b + 2^attemptBits b := by
     cases t with
     | empty => exact Nat.zero_le _
     | add _ t | drop _ t | edge _ _ _ _ _ t => exact (cap t).trans (Nat.le_add_right _ _)
     | join l r =>
       have pairs := (pairs_visits m (.join l r)).trans
-        ((localVisits_le _ _).trans (attempts_power b))
+        ((localVisits_le (base m : Word m) (.join l r)).trans (attempts_power b))
       exact Nat.add_le_add (cap l) pairs
   exact (node_rows m t).trans ((Nat.mul_le_mul_right _ count).trans (le_of_eq (by ring)))
 

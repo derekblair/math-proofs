@@ -220,6 +220,8 @@ def produce(tree, b, v, s, m, stats, storage=None):
         delta = storage.totals-before
         visits = stats["candidate allowance"]-initial_visits
         occurrences = delta["table rows"]
+        transfers = delta["table reads"]+delta["table writes"]
+        assert 2*delta["table controls"] == transfers+4*occurrences
         assert occurrences+len(table)+delta["right stored"] == delta["insert misses"]+delta["right rows"]
         assert delta["right rows"] <= visits and delta["insert misses"] <= visits
         assert occurrences+len(table) <= 2*visits

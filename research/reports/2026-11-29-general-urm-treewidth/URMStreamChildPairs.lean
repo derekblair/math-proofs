@@ -2,7 +2,7 @@ import URMStreamPairs
 import URMStreamChildGroups
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream
-open TableTape
+open TableTape Linker.Template Linker.Producer
 variable {b : ℕ} {xs ys : List (State b)}
 
 abbrev PairRun (ys : List (State b)) := Raw.Meter (Tally (Batch b)) × Source ys
@@ -44,6 +44,26 @@ theorem wordBoth_eq (l : Source xs) (r : Source ys) (gx : ∀ x ∈ xs, Good x)
   have ref := rewind_eq (pairStep f) (start b,r.val) xs [] l.val.val l.val.property (source_eq l)
   simp only [wordBoth,word,wordPairFold,scanBoth,ref,pairStep_fold]
 
+/-- Cancel out the inner batch traffic and decisions. The remaining
+scan decisions can be checked from transfers and row counts alone,
+even when one table has no rows and the other has a nonempty tape. -/
+theorem wordBoth_balance {α : Type} (p : Codec α) (l : Source xs) (r : Source ys)
+    (gx : ∀ x ∈ xs, Good x) (gy : ∀ y ∈ ys, Good y)
+    (f : State b → State b → Tally (BranchGroup b (List α))) :
+    let z := wordBoth l r gx gy (fun x y => view p (f x y))
+    let a := batches xs fun x => batches ys (f x)
+    2*(z.value.control+z.tests) + a.traffic =
+      z.value.traffic + 4*(xs.length+xs.length*ys.length) + 2*a.control := by
+  simp only [wordBoth_eq,l.property,r.property,scanBoth_price]
+  simp only [view,extra,Child.twice]
+  calc
+    _ = 4*(checks xs + (xs.map Raw.carries).sum +
+        xs.length*(checks ys + (ys.map Raw.carries).sum)) +
+        2*(batches xs fun x => batches ys (f x)).control +
+        (batches xs fun x => batches ys (f x)).traffic := by ring
+    _ = _ := by rw [Raw.controls xs,Raw.controls ys]; ring
+
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.wordPairFold
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.wordBoth_eq
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.wordBoth_balance

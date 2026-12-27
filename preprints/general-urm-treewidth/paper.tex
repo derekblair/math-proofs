@@ -3121,6 +3121,16 @@ passes at each position gives at most
 $(S+1)^2\le4S^2\le4\cdot2^A$ positions per node, independently
 of the number of proposals.
 
+There is a check on the scan counters that uses no row dimensions.
+Exclude the work inside each group. If $F_s$ counts the transfers
+and $J_s$ the decisions at the join, then
+\[
+ 2J_s=F_s+4(a+ac).
+\]
+Indeed, twice the decisions on one table exceed its transfers
+by four per row. The same identity adds over a subtree with
+the actual number of scanned rows in place of $a+ac$.
+
 \paragraph{Charging repeated scans (unverified Lean draft).}
 If the right table is empty, a join can read a nonempty left
 table with no candidate visits at that node. Count rows over a
@@ -3486,7 +3496,8 @@ The control charge covers only the indicated branches. Implementing
 the raw and description writers and their captured bits, local linker lists,
 call stacks, buffers in the raw and child readers, physical stack
 operations, dimension arithmetic in the description reader,
-dispatch on decoded counts, indexed buffer access,
+regenerating unary tags when writing a row, dispatch on
+decoded counts, indexed buffer access,
 other loop bounds, constructing the circuits for the decoded
 dimensions, routing other inputs, constructing local
 values and the remaining constant banks,
@@ -3884,7 +3895,8 @@ bits in every case. Intermediate tables agreed with the reversal
 of the row lists. The scans used 352,296 reads and as many
 writes. The 72,576 marker and tag tests and 290,682 carry
 tests gave 363,258 decisions. The two passes used 665,280
-tag gates and 9,211,860 length gates. All 1,008 pairs of tables
+tag gates and 9,211,860 length gates, totaling 9,877,140.
+All 1,008 pairs of tables
 and suffixes passed a test of two consecutive reads without a
 separator and the exact charge for a nested join scan. The 252
 empty left tables triggered no right scan. There were 441 scans
@@ -3932,7 +3944,7 @@ At the 2,171 boundaries per order the combined lengths
 never increased, with a strict decrease on each hit.
 Each order used 133 child scans of 2,164 rows. Four left
 scans read 21 rows, triggering 21 right scans of 215 rows in total.
-The row identity and gate bounds held at all 129 subtrees.
+The row identity, decision check and gate bounds held at all 129 subtrees.
 Summing over the thirteen trees gave
 $2{,}164+13+21=1{,}983+215$ in each order.
 The two passes used 170,732 reads and 170,732 writes. They

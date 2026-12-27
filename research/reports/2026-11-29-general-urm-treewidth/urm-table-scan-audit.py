@@ -738,6 +738,8 @@ def check_pair(left, right, tail, stats, storage):
     x, y = scan_price(1, left), scan_price(1, right)
     for name in x.keys() | y.keys():
         assert paid["table "+name] == x[name]+len(left)*y[name]
+    transfers = paid["table reads"]+paid["table writes"]
+    assert 2*paid["table controls"] == transfers+4*len(left)*(1+len(right))
     stats["no right scan"] += not left
     stats["empty right scans"] += len(left) if not right else 0
     stats["pair checks"] += 1

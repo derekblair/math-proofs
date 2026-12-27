@@ -25,7 +25,9 @@ theorem charge_lower (xs : Rows (State b) R) (cost : State b → ℕ) (n : ℕ)
     (h : ∀ u, n ≤ cost u) : xs.length*n ≤ charge xs cost := by
   calc
     xs.length*n = (xs.map fun _ => n).sum := by simp
-    _ ≤ charge xs cost := List.sum_le_sum fun x _ => h x.1
+    _ ≤ charge xs cost := by
+      unfold charge
+      exact List.sum_le_sum fun x _ => h x.1
 
 /-- A zero assignment is among the candidate codes even if all
 assignments are rejected. No lower bound on the table sizes is used. -/
@@ -33,7 +35,7 @@ theorem pairs_visits (m : ℕ) (t : Tree b) :
     pairRows m t ≤ localVisits (base m : Word m) t := by
   cases t with
   | join l r =>
-    rw [pairRows,keys,keys,List.length_map,List.length_map,localVisits]
+    simp only [pairRows,keys,List.length_map,localVisits]
     apply charge_lower
     intro u
     simpa only [mul_one] using

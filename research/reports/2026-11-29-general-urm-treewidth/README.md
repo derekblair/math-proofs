@@ -1153,6 +1153,9 @@ the right table in the accumulator during the left return pass.
 Each subsequent right scan uses the restored bits. For each
 of the three charges $F$, the total for tables $X,Y$ is
 $F(X)+|X|F(Y)$ where $|X|$ counts rows.
+Excluding the inner groups, twice the decisions exceed the
+transfers by $4|X|(1+|Y|)$. This checks the decision count
+without inspecting any dimensions.
 
 When the right table is empty the left scan may have no local
 visits to pay for it. The [subtree count](URMTableChildVisits.lean)
@@ -1379,7 +1382,8 @@ gives the formulas.
 The full bit-time proof remains written only. Open costs include
 representing the raw and description writers and their captured bits, local
 linker lists, physical stacks, buffers in the raw and child readers,
-dispatch on decoded counts, indexed buffer access, dimension
+regenerating unary tags on output, dispatch on decoded counts,
+indexed buffer access, dimension
 arithmetic in the description reader, other list and call
 stack operations, constructing circuits for decoded dimensions,
 wiring and fan-out. Other loops, routing inputs, local values,
@@ -1477,7 +1481,7 @@ including 21 right scans for the 21 left rows at joins, covered
 writes and 175,060 decisions on 4,594 markers, 12,064 unary
 bits and 158,402 carries. Their arithmetic used 85,000 tag gates
 and 6,451,530 length gates. The [producer](urm-producer-audit.py)
-checked the row identity and visit bound at all 129 subtrees.
+checked the row identity, decision count and visit bound at all 129 subtrees.
 Across the 13 trees, the 2,164 scanned rows plus 13 root rows
 and 21 stored right rows equaled the 1,983 stored rows plus
 215 join pairs. In 96 insertion groups array order differed from gap order.
