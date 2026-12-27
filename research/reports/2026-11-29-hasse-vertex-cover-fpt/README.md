@@ -459,7 +459,7 @@ and [full audit procedure](check-machine.py).
 
 ### When the core determines the coefficient
 
-**Tranche 48 is PARTIAL, UNVERIFIED.** The original grid controller
+**Tranche 49 is PARTIAL, UNVERIFIED.** The original grid controller
 would allocate $8\cdot 66283^3$ unary width cells even for the one-bit
 input encoding the empty poset. The proposed [adaptiveMachine](HasseCoreDispatch.lean)
 uses the core length $h$ from the greedy scan and the label count $n$
@@ -944,7 +944,7 @@ number of negative visits at the old points, and the inspections at
 the new point. No grid flow needs to run to evaluate the formula.
 
 The [closing dot product](HasseDotLoop.lean) now has a slot sum.
-At a successor cell only the producer of the two tables is observed.
+The tranche 48 clock observes only the producer of the two tables at a successor cell.
 The [table clock](HasseTableClock.lean) recovers the operand signs from
 the actual records. Re-encoding their unsigned readings preserves all
 bits, even for a wrapped entry. The [unit census recurrence](HasseUnitClock.lean)
@@ -959,11 +959,48 @@ halt times for one edge with one through four isolated labels. The
 adaptive controller adds 11 steps in each case. See the
 [reproduction instructions](../../../VERIFY-187.md#tranche-48-arithmetic-grid-and-root-clocks).
 
-The Python calculations still need a formal link to the Lean sums.
-Analytic timing of the general system table writer and a literal
-interpolation run through halt remain open. The coordinator's
-**VERIFIED PARTIAL** tranche 47 receipt covers the default 40 modules.
-The full 367-module check awaits bakkie. The PDF needs a rebuild.
+### Arithmetic timing for repeated types
+
+**Tranche 49 is PARTIAL, UNVERIFIED.** For a fixed core size, label
+count, ordered census and retained point, [`Segment.arithmeticRoot`](HasseArithmeticClock.lean)
+gives a proposed duration for the complete recursive call. It takes no
+machine store, trial budget or solved coefficient. [`Segment.arithmetic_times`](HasseArithmeticClock.lean)
+sums the calls and the shared charges on any nonempty proper core.
+The [outer schedule](HasseAutomaticReplay.lean) still supplies the cuts
+and the transitions between interpolation calls.
+
+* [`SystemTables.writer_exact`](HasseWriterClock.lean) accounts for
+  measuring the matrix order and traversing a square of records in
+  descending column and row order. Each record writes an ordinary entry.
+  The selected column also computes the scaled right side. Other columns
+  copy their ordinary words. Earlier records remain on the stacks.
+  The timing uses the indices, dimensions, width, level and multiplicities.
+  Changing the sample or coefficient values leaves it unchanged.
+* At a retained point every letter has positive weight at every slot.
+  The [convolution proof](HasseCellSupport.lean) consumes one letter in
+  a distinguished replica. Induction gives strict positivity whenever
+  every inactive offset fits its target. An overshoot gives zero.
+  This applies to shifted calls with negative targets as well.
+* The [successor time](HasseArithmeticCell.lean) needs only the ordinary
+  determinant sign. At word width $W$ a negative sign costs an extra
+  $2(W+1)(u+s)$ transitions for $u$ cells of which $s$ are nonzero.
+  [Forward differences](HasseSignClock.lean) give a finite sufficient
+  condition for using one sign at every point from a threshold onward.
+  The previous [unit census shortcut](HasseUnitClock.lean) and the
+  general case now use the same [descent and return recurrence](HassePriceRecurrence.lean).
+* For a grid word of width $b+1$ the [combined inspection](HasseGridPairs.lean)
+  of $x$ and $-x$ costs $b+2-v_2(x)$ for $0<x\le 2^b$.
+  [`Packing.inspections_eq`](HasseGridPacking.lean) counts the remaining
+  positive copies by packing polynomial values in disjoint fields and
+  advancing the packed integer by forward differences. Its assumptions
+  include the sign and width bounds for every counted value.
+
+The [verification record](../../../VERIFY-187.md#tranche-49-arithmetic-timing-for-repeated-types)
+lists the Python comparisons, the remaining checks for the concrete
+grid jobs and the bakkie procedure. A literal interpolation run through
+halt remains open. Only the default 40 modules at tranche 47 have the
+coordinator's latest reported **VERIFIED PARTIAL** receipt. The
+tranche 48 check, full 376-module audit and PDF rebuild are pending.
 
 ## Near-optimal jump score histograms
 
