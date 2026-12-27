@@ -8,13 +8,13 @@ open HasseVertexCoverFPT
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 5000
 
-private theorem one_bit : ones 1 = 1 := by
+theorem one_bit : ones 1 = 1 := by
   have digits : Nat.digits 2 1 = [1] := by
     exact Nat.digits_add 2 (by decide) _ _ (by decide : 1 < 2)
       (by decide : 1 ≠ 0 ∨ (0 : ℕ) ≠ 0)
   rw [ones, encodeCount, digits] <;> rfl
 
-private theorem split_bits (x w : ℕ) :
+theorem split_bits (x w : ℕ) :
     ones x = ones (x % 2^w) + ones (x / 2^w) := by
   have h := ones_join (w := w) (x := x % 2^w) (Nat.mod_lt _ (by positivity)) (x / 2^w)
   rwa [Nat.mod_add_div] at h
@@ -67,7 +67,7 @@ private theorem countBytes_eq (n x : ℕ) : countBytes n x = ones x := by
     rw [countBytes, ite_eq_right h, byteCount_eq _ (Nat.mod_lt _ (by decide)), ih]
     exact (split_bits x 8).symm
 
-private theorem predecessor_bits (x : ℕ) :
+theorem predecessor_bits (x : ℕ) :
     0 < x → ones x + valuation x = ones (x-1) + 1 := by
   have even (k : ℕ) : ones (2*k) = ones k := by
     simpa only [pow_one] using ones_scale 1 k
