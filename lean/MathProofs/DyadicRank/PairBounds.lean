@@ -34,6 +34,38 @@ theorem volume_le (N : Fin n → List (Fin n)) (p : ℕ) :
       rw [sum_const,Nat.nsmul_eq_mul]
       exact Nat.mul_le_mul_right _ he
 
+def sources (N : Fin n → List (Fin n)) (a : Fin n) :=
+  univ.filter fun x => a ∈ N x
+
+def walks (N : Fin n → List (Fin n)) :=
+  ∑ a, (sources N a).card * (N a).toFinset.card
+
+/-- Charge a retained middle image to its two incident arcs. This
+counts distinct neighbors, even on lists containing repetitions. -/
+theorem images_le_walks (N : Fin n → List (Fin n)) (p : ℕ) :
+    (∑ t ∈ eligible N p, (allowed N t.1 t.2).card) ≤ walks N := by
+  unfold walks
+  simp only [allowed,card_filter]
+  rw [sum_comm]
+  refine sum_le_sum fun a _ => ?_
+  rw [← card_filter,← card_product]
+  apply card_le_card
+  intro t ht
+  obtain ⟨_,_,_,hx,hy⟩ := mem_filter.mp ht
+  exact mem_product.mpr ⟨mem_filter.mpr ⟨mem_univ _,hx⟩,List.mem_toFinset.mpr hy⟩
+
+theorem volume_degree (N : Fin n → List (Fin n)) {p : ℕ} (hp : 0 < p) :
+    volume N p ≤ 2*walks N := by
+  refine le_trans ?_ (Nat.mul_le_mul_left 2 (images_le_walks N p))
+  rw [volume,mul_sum]
+  refine sum_le_sum fun t ht => ?_
+  have h : 1 ≤ (allowed N t.1 t.2).card := hp.trans_le (mem_filter.mp ht).2.2
+  omega
+
+theorem circuit_degree (N : Fin n → List (Fin n)) {p : ℕ} (hp : 0 < p) :
+    (circuit N p).size ≤ 1+2*walks N*coefficient p :=
+  (circuit_size N p).trans (Nat.add_le_add_left (Nat.mul_le_mul_right _ (volume_degree N hp)) _)
+
 theorem circuit_peak (N : Fin n → List (Fin n)) (p : ℕ) :
     (circuit N p).peak ≤ 3*p+2 := by
   unfold circuit

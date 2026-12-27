@@ -10,6 +10,7 @@ from random import Random
 
 from check_archive import bank, c, search
 from check_compact import more_cases, solve
+from check_controller import field_words
 from check_joint import cases, check_output, literal
 from check_shift import ShiftBank, transport
 
@@ -81,20 +82,38 @@ def compile_host(graph, p):
         binary('mul', base+1)
         binary('add', base)
     assert volume <= n*n*(n+1)
+    walks = sum(sum(a in row for row in graph)*len(set(graph[a])) for a in range(n))
+    assert volume-pairs <= walks and (not p or volume <= 2*walks)
     assert len(program) <= 1 + volume*(factor(p, 2)+7)
     top = max(j for _, j, _, _ in program)
     assert top-base <= 3*p+2
     return program, dict(instructions=len(program), scratch=top-base+1,
-                         volume=volume, pairs=pairs)
+                         volume=volume, pairs=pairs, walks=walks)
 
 
-def sweep(program, rows, q, stats):
+def sweep(program, rows, q, stats, *, ripple=False, bits=None):
     """Run the emitted instructions. Reverse using local frames only."""
     def reduce(x):
         return x if q is None else x % q
 
     n = len(rows[0])
-    inputs = [reduce(x) for row in rows for x in row]
+    width = bits if bits is not None else (c(q) if q else 0)
+    ell = c(1+max([1]+[abs(x) for row in rows for x in row]))
+    if ripple:
+        plus, times = field_words(width, q)
+        inputs = [times(q-1 if x < 0 else 1, ell, abs(x)) for row in rows for x in row]
+        assert inputs == [x % q for row in rows for x in row]
+
+        def multiply(x, y):
+            return times(x, width, y)
+    else:
+        inputs = [reduce(x) for row in rows for x in row]
+
+        def plus(x, y):
+            return reduce(x+y)
+
+        def multiply(x, y):
+            return reduce(x*y)
     base = len(inputs)
     # Uninitialized scratch detects any read before the first write.
     registers = inputs + [None]*(3*(len(rows)-2)+3)
@@ -106,13 +125,13 @@ def sweep(program, rows, q, stats):
             registers[j] = reduce(a)
         elif op == 'add':
             stack.append((op, j, a, b, None, None))
-            registers[j] = reduce(registers[a]+registers[b])
+            registers[j] = plus(registers[a], registers[b])
             operations += 1
         else:
             u, v = registers[a], registers[b]
             stack.append((op, j, a, b, u, v))
             payload += 2
-            registers[j] = reduce(u*v)
+            registers[j] = multiply(u, v)
             operations += 1
     assert registers[:base] == inputs
     assert len(stack) == len(program) and payload <= 2*len(stack)
@@ -126,14 +145,19 @@ def sweep(program, rows, q, stats):
         if op == 'const':
             continue
         # j aliases a. Clear it before applying either contribution.
-        adj[a] = reduce(adj[a] + (g if op == 'add' else v*g))
-        adj[b] = reduce(adj[b] + (g if op == 'add' else u*g))
+        adj[a] = plus(adj[a], g if op == 'add' else multiply(v, g))
+        adj[b] = plus(adj[b], g if op == 'add' else multiply(u, g))
         operations += 2 if op == 'add' else 4
     assert operations <= 5*len(program)
     assert all(g == 0 for g in adj[base:])
-    values = {divmod(i, n): reduce(x*adj[i]) for i, x in enumerate(inputs)}
+    values = {divmod(i, n): multiply(x, adj[i]) for i, x in enumerate(inputs)}
     if q is not None:
+        products = 3*(payload//2)
+        add, mul = 2*(width+1), 4*(width+1)*width
+        common = (operations-products)*add+products*mul
+        assert common <= len(program)*3*(add+mul)
         stats.update(sweeps=1, multiplications_at_exit=base, operations=operations,
+                     sweep_columns=common, point_columns=base*(4*(width+1)*ell+mul),
                      frames=len(program), saved=payload, binary=q == 2)
     return total, values
 
@@ -166,7 +190,7 @@ def check(graph, order, rows, stats):
         restored = {}
     else:
         def read_at(q):
-            z, table = sweep(program, rows, q, stats)
+            z, table = sweep(program, rows, q, stats, bits=b)
             assert z == total % q and all(table[j] == exact[j] % q for j in table)
             return table.__getitem__
 
@@ -216,7 +240,20 @@ def stress():
     yield [[y for y in range(6) if x != y] for x in range(6)], range(6), [[1]*6]*6
 
 
+def ripple_checks():
+    stats = Counter()
+    for graph, order, rows in chain(cases(), more_cases()):
+        program, _ = compile_host(graph, len(rows)-2)
+        total, exact = literal(graph, order, rows)
+        for q in (2, 3, 7, 17):
+            z, table = sweep(program, rows, q, stats, ripple=True)
+            assert z == total % q and all(table[j] == exact[j] % q for j in table)
+    assert stats['sweeps'] == 56 and stats['multiplications_at_exit'] == 656
+    print('ripple words', stats)
+
+
 def main():
+    ripple_checks()
     for name, inputs in [('previous', chain(cases(), more_cases())), ('stress', stress())]:
         stats = Counter()
         for case in inputs:

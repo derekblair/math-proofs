@@ -25,6 +25,9 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.value_circuit
 #print axioms DyadicRank.Sieve.Pinned.circuit_size
 #print axioms DyadicRank.Sieve.Pinned.volume_le
+#print axioms DyadicRank.Sieve.Pinned.images_le_walks
+#print axioms DyadicRank.Sieve.Pinned.volume_degree
+#print axioms DyadicRank.Sieve.Pinned.circuit_degree
 #print axioms DyadicRank.Sieve.Pinned.circuit_peak
 #print axioms DyadicRank.Sieve.Pinned.circuit_cost
 #print axioms DyadicRank.Sieve.Pinned.labels_product
