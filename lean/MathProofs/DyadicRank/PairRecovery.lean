@@ -29,26 +29,29 @@ theorem tape_entry_bound (o : Order (Fin n)) (N : Fin n → List (Fin n)) (hn : 
   rw [← pin_eq o N hn w hm hw j.1 j.2]
   exact hb
 
-def tapeProfile (σ : PrimeTable.Screening) (N : Fin n → List (Fin n))
-    (M : ℕ) (w : Rows n p) (old : InitialBank (WordSieve.bound n M p)) :=
+/-- Shared signed reconstruction for any division-free profile feed.
+The workspace invariant follows the feed through the prime bank. -/
+def recoverFeed {W : Type} (σ : PrimeTable.Screening) (M : ℕ)
+    (f : Joint.Feed (Role p × Fin n) W) (u : W) (old : InitialBank (WordSieve.bound n M p)) :=
   let B := WordSieve.bound n M p
   let ps := σ.run 1 (requests B)
-  let f := tapeFeed (primeWidth B) M (circuit N p) w
-  let y := Joint.run (wideWidth B) B f () (certified σ 1 B Nat.one_pos)
+  let y := Joint.run (wideWidth B) B f u (certified σ 1 B Nat.one_pos)
     (primes_fit σ B) (PrimeTape.Shift.supplied σ 1 B Nat.one_pos) old
   (y.1,ps.2+y.2)
 
-def tapeLimit (σ : PrimeTable.Screening) (N : Fin n → List (Fin n)) (M p : ℕ) :=
+def feedLimit (σ : PrimeTable.Screening) (n M p H C : ℕ) :=
   let B := WordSieve.bound n M p
-  (σ.run 1 (requests B)).2 + Joint.limit (primeWidth B) (wideWidth B) (requests B)
-    (sweepLimit (primeWidth B) N p) (pointLimit (primeWidth B) M) ((2+p)*n)
+  (σ.run 1 (requests B)).2 + Joint.limit (primeWidth B) (wideWidth B) (requests B) H C ((2+p)*n)
 
 set_option maxHeartbeats 800000 in
-theorem tapeProfile_spec (σ : PrimeTable.Screening) (o : Order (Fin n))
+theorem recoverFeed_spec {W : Type} (σ : PrimeTable.Screening) (o : Order (Fin n))
     (N : Fin n → List (Fin n)) (hn : ∀ x, x ∉ N x) (M : ℕ) (w : Rows n p)
-    (hm : 1 ≤ M) (hw : ∀ j, small M (w j)) (old : InitialBank (WordSieve.bound n M p)) :
-    let y := tapeProfile σ N M w old
-    y.1 = (fun j => entry N w j.1 j.2) ∧ y.2 ≤ tapeLimit σ N M p := by
+    (hm : 1 ≤ M) (hw : ∀ j, small M (w j)) (old : InitialBank (WordSieve.bound n M p))
+    {ok : W → Prop} {u : W} (hu : ok u) {f : Joint.Feed (Role p × Fin n) W} {H C : ℕ}
+    (hf : ∀ q : PrimeTape.Entry, q.val ≤ 2^primeWidth (WordSieve.bound n M p) →
+      Joint.Good ok f (fun j => entry N w j.1 j.2) H C q) :
+    let y := recoverFeed σ M f u old
+    y.1 = (fun j => entry N w j.1 j.2) ∧ y.2 ≤ feedLimit σ n M p H C := by
   let B := WordSieve.bound n M p
   let qs := (σ.run 1 (requests B)).1
   have he : qs = moduli 1 B := (σ.spec 1 (requests B)).1
@@ -58,16 +61,31 @@ theorem tapeProfile_spec (σ : PrimeTable.Screening) (o : Order (Fin n))
   rw [hl] at hk
   have hc : qs.Pairwise Nat.Coprime := by rw [he]; exact (moduli_spec 1 B Nat.one_pos).2.1
   have hs : 2*B < qs.prod := by rw [he]; exact (moduli_spec 1 B Nat.one_pos).2.2.2
-  have h := Joint.run_spec (ok := fun _ : Unit => True) (w := ())
-    (f := tapeFeed (primeWidth B) M (circuit N p) w)
-    (H := sweepLimit (primeWidth B) N p) (C := pointLimit (primeWidth B) M)
+  have h := Joint.run_spec (ok := ok) (w := u) (f := f) (H := H) (C := C)
     (b := primeWidth B) (k := wideWidth B) (B := B) (z := fun j => entry N w j.1 j.2)
-    trivial (tape_entry_bound o N hn w hm hw) hc hs hk (certified σ 1 B Nat.one_pos)
-    (primes_fit σ B) ht (fun q h hq => tapeFeed_good N w hw ⟨q,hq⟩ (primes_fit σ B q h)) old
+    hu (tape_entry_bound o N hn w hm hw) hc hs hk (certified σ 1 B Nat.one_pos)
+    (primes_fit σ B) ht (fun q h hq => hf ⟨q,hq⟩ (primes_fit σ B q h)) old
   have hcard : Fintype.card (Role p × Fin n) = (2+p)*n := by
     simp only [Role,Fintype.card_prod,Fintype.card_sum,Fintype.card_bool,Fintype.card_fin]
   rw [hcard] at h
   exact ⟨h.1,Nat.add_le_add_left h.2 _⟩
+
+def tapeProfile (σ : PrimeTable.Screening) (N : Fin n → List (Fin n))
+    (M : ℕ) (w : Rows n p) (old : InitialBank (WordSieve.bound n M p)) :=
+  recoverFeed σ M (tapeFeed (primeWidth (WordSieve.bound n M p)) M (circuit N p) w) () old
+
+def tapeLimit (σ : PrimeTable.Screening) (N : Fin n → List (Fin n)) (M p : ℕ) :=
+  let b := primeWidth (WordSieve.bound n M p)
+  feedLimit σ n M p (sweepLimit b N p) (pointLimit b M)
+
+set_option maxHeartbeats 800000 in
+theorem tapeProfile_spec (σ : PrimeTable.Screening) (o : Order (Fin n))
+    (N : Fin n → List (Fin n)) (hn : ∀ x, x ∉ N x) (M : ℕ) (w : Rows n p)
+    (hm : 1 ≤ M) (hw : ∀ j, small M (w j)) (old : InitialBank (WordSieve.bound n M p)) :
+    let y := tapeProfile σ N M w old
+    y.1 = (fun j => entry N w j.1 j.2) ∧ y.2 ≤ tapeLimit σ N M p := by
+  exact recoverFeed_spec σ o N hn M w hm hw old (ok := fun _ : Unit => True)
+    (u := ()) trivial (tapeFeed_good (b := primeWidth (WordSieve.bound n M p)) N w hw)
 
 theorem tapeProfile_sum (σ : PrimeTable.Screening) (o : Order (Fin n))
     (N : Fin n → List (Fin n)) (hn : ∀ x, x ∉ N x) (M : ℕ) (w : Rows n p)

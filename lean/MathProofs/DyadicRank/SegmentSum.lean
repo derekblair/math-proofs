@@ -25,8 +25,7 @@ theorem Ready.scale_eq [NeZero q] {s : Work I k b} {x v : I → ZMod q}
     scale q s i = ((v i).val,Bits.productCost b) := by
   obtain ⟨_,y,u,hp,rfl,ha,hv⟩ := hs
   dsimp only [scale]
-  rw [hp.read_val,ha.read_val,Bits.times_spec b hq,← hv i]
-  rfl
+  rw [hp.read_val,ha.read_val,Bits.times_spec b hq,← hv i,initial,Bits.productCost]
 
 theorem Ready.sizes {s : Work I k b} {x v : I → ZMod q} (hs : Ready d x v s) :
     s.primal.size = Fintype.card I + (k+1) ∧ s.adj.size = s.primal.size ∧ s.mem.size = d := by

@@ -100,6 +100,6 @@ theorem one_spec (hq : q ≤ 2^b) (a L : ℕ) (hd : d < 2^L)
     rw [he] at hup
     unfold partFee stepRate
     rw [Nat.mul_add]
-    exact (Nat.add_le_add_right (Nat.add_le_add hup hdown) _).trans_eq (by omega)
+    exact (Nat.add_le_add_right (Nat.add_le_add hup hdown) (transfer a b)).trans_eq (by omega)
 
 end DyadicRank.Tape.Ram
