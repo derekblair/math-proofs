@@ -4,7 +4,24 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
 
-**PARTIAL · Tranches 37–52 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. Commit `80bbe8d73` addresses all seven bakkie diagnostics at `8df0daf23dc7` by inspection. A fresh build, axiom audit and kernel replay are pending. [Sections 49–112](../../preprints/dyadic-rank/paper.tex) await verification. The PDF covers Section 108.
+**PARTIAL · Tranches 37–53 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. Commits `814a9cc30` and `2180da0c2` address the two reported proof failures at `736469644fa4` by inspection. A fresh build, axiom audit and kernel replay are pending on bakkie. [Sections 49–116](../../preprints/dyadic-rank/paper.tex) await verification. The PDF covers Section 112.
+
+Sections 113–115 replace the shared word by a fixed shift register and two CRT words. In Lean `t` counts requests and `k` is the CRT width, written $k$ and $K$ in the paper. Section 116 runs the signed injection solver on one restricted weight row per coordinate.
+
+| Step | Main statements | What to check |
+|---|---|---|
+| [PrimeShift](../MathProofs/DyadicRank/PrimeShift.lean) | `code_spec`, `packed_lt`, `read_succ`, `empty` | Subtract one to reserve zero for exit. Recovery keeps the high carry when $q=2^b$. |
+| [ShiftWires](../MathProofs/DyadicRank/ShiftWires.lean) | `routeBit_eq`, `fan_spec`, `low_taps`, `shiftUnits_eq` | Both fixed directions agree with the word operations. Four data taps and the phase distribution cost $4L$ binary copies per shift. |
+| [ShiftWriter](../MathProofs/DyadicRank/ShiftWriter.lean) | `fill_take`, `fill_full`, `writeUnits_eq` | After $i$ pushes the initial contents contribute a multiple of $2^{bi}$. The last push clears that contribution modulo $2^L$. |
+| [ShiftDrain](../MathProofs/DyadicRank/ShiftDrain.lean) | `nextCell`, `drain_more`, `trace_prefix` | The bank value decreases at every successful pop. Each remaining prefix pays for its pops and the final test. |
+| [ShiftCuts](../MathProofs/DyadicRank/ShiftCuts.lean) | `resume_prefix`, `sweepBank_spec` | Starting at any cut preserves query order, workspace and both CRT fields through termination. |
+| [ShiftRate](../MathProofs/DyadicRank/ShiftRate.lean) and [OverlayRate](../MathProofs/DyadicRank/OverlayRate.lean) | `account`, `storage_le`, `parameters`, `below_ports`, `fee_lower`, `fifth` | At solver widths the stored controller fits in $3K$ bits. The transport charge beats full ports and satisfies $5T\le\max(1,k)F$. |
+| [ShiftSolver](../MathProofs/DyadicRank/ShiftSolver.lean) | `generateBank_eq`, `prepared_width`, `shiftCharge_lt`, `solveShift_spec` | The screen supplies the right count and width. Replace the prime-array fee in the signed solve for any initial bank. |
+| [PinnedRoles](../MathProofs/DyadicRank/PinnedRoles.lean) | `pin_monomial`, `entry_zero`, `pin_eq`, `sum_entry` | Retain the selected weight exactly at the chosen image. Each injection contributes to one coordinate per role. |
+| [ShiftProfiles](../MathProofs/DyadicRank/ShiftProfiles.lean) | `rowQuery_spec`, `profileAt_eq`, `profileAt_sum`, `profileCharge_le` | The scalar solve returns the signed profile entry. Each row sums to the total. Charge a full solve per coordinate. |
+| [ProfileSupport](../MathProofs/DyadicRank/ProfileSupport.lean) | `probeWeight_eq`, `supportedAt_eq`, `supportCharge_le` | Read the sign and magnitude, test the magnitude by carry and skip exactly the zero input weights. Charge every probe and branch. |
+
+The [tranche 53 checks](../../VERIFY-182.md#tranche-53-checks) show the extra storage and reduced transport on the same runs. The schedule assumes a fixed layout. Wire lengths, temporary storage, other program control, mask construction, coordinate enumeration and output writes still need accounting. The profile bound charges repeated solves and leaves a fast joint evaluation open.
 
 Sections 109–112 use full-width ports for the packed controller. The paper’s $k$ requests and CRT width $K$ are `t` and `k` in Lean. Instead of keeping the prime index, the controller stores the field width in $a=\lceil\log_2(K+1)\rceil$ bits. This directly controls each shift network and the exit test.
 
