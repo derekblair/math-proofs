@@ -42,6 +42,10 @@ theorem same_charge (u : State b) :
 
 def count (us : List (State b)) := (us.map (fun u => tagChecks (payload u))).sum
 
+theorem count_cons (u : State b) (us : List (State b)) :
+    count (u::us) = tagChecks (payload u) + count us := by
+  simp only [count,List.map_cons,List.sum_cons]
+
 theorem count_append (us vs : List (State b)) :
     count (us ++ vs) = count us + count vs := by
   simp only [count,List.map_append,List.sum_append]
@@ -51,4 +55,5 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Tab
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Tags.raw_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Tags.normalized_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Tags.same_charge
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Tags.count_cons
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Tags.count_append
