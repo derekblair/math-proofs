@@ -238,6 +238,7 @@ import HasseAntichainClock
 import HasseAntichainNumbers
 import HasseAntichainPolynomial
 import HasseMinorSigns
+import HasseDetPositions
 import HasseEdgeLaplace
 import HasseEdgeCurves
 import HasseEdgeMasks
@@ -409,6 +410,7 @@ open Lean
     `HasseAntichainNumbers,
     `HasseAntichainPolynomial,
     `HasseMinorSigns,
+    `HasseDetPositions,
     `HasseEdgeLaplace,
     `HasseEdgeCurves,
     `HasseEdgeMasks,
@@ -3547,6 +3549,8 @@ example : HasseCounting.Stack.SampleSweep.Segment.EdgeSystemSigns :=
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_system_signs
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_det_negative
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_prices
+#print axioms HasseCounting.Stack.Det.sum_indices
+#print axioms HasseCounting.Stack.Det.doubles_const
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_writer_succ
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_advance_price
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_work_total
