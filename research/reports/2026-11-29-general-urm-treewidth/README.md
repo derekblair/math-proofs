@@ -918,7 +918,18 @@ The coordinator's bakkie run at `f101dedcedc2` no longer reported
 Reading the heads indicated by successive directions recovers
 the chain. Under the two pin hypotheses this identifies the guards
 at each position of the merge sum. The statements and queries
-remain in the driver. This repair by inspection awaits bakkie.
+remain in the driver. The coordinator reported that these findings
+cleared at `0ef35cf60596`. That run exited 1 with four new
+`sorryAx` lines in [URMRankLoss](URMRankLoss.lean) for
+`indexed_count`, `row_count`, `entry_loss` and `combine_loss`.
+
+The first push after `e4c75fa0895d` replaces the first proof by a
+bijection on reached values. Count strictly smaller tokens in the
+whole domain, including padding. Every indexed value has a preimage,
+and order reflection on witnesses makes the map injective. The
+remaining proofs specialize this result to live pins, compression
+and a resized join. All four statements and queries remain. The
+effect on the dependency report awaits a fresh bakkie run.
 
 [Producer.readProgram](URMProducerInput.lean) takes the width,
 weight bound exponent, node, vertex and edge counts and one bit list.
@@ -988,7 +999,7 @@ $$
 $$
 measured gates, transfers, probes and candidate visits combined.
 This bound charges a unit for each visit. The next step measures
-the forest computation inside those visits separately.
+the trial gates inside those visits separately.
 
 ### Forest masks inside the producer (PARTIAL, Lean UNVERIFIED)
 
@@ -1005,33 +1016,69 @@ occurrence before compression.
 
 [Numbered inputs](URMForestNumbered.lean) need $d=1+\lfloor
 \log_2(7b+1)\rfloor$ bits per endpoint and rank on reached trials.
-The [continuation](URMForestEmit.lean) passes the retained identifiers
-to compression and uses the original exposed ranks for the sign.
-The [slot interface](URMForestSlots.lean) also handles oversized rows
-by increasing the width. Both [unary trials](URMForestUnary.lean)
-and [joins](URMForestJoin.lean) preserve the original signed outputs.
-The [groups](URMForestGroups.lean) and [table traversal](URMForestAcross.lean)
-count both edge choices, every forget trial and each admissible join
-code, including scans that reject. [Forest.build_eq](URMForestProducer.lean)
-preserves the ordered script and old counters.
+The [slot interface](URMForestSlots.lean)
+widens the words on oversized states.
 
-[Forest.read_eq](URMForestInput.lean) identifies the complete result
-of the new reader with `Allocation.run` on any input string.
-[Forest.scan_solver](URMForestSolver.lean) transfers the optimum,
-histogram and indexing results on valid encodings under the same
-weight and mask hypotheses. [Forest.uniform_scans](URMForestUniform.lean)
-includes the additional gate counter in the displayed bound, with
-a possibly larger $k$. See the [signed report](SIGNED-COUNTING.md)
-for the exact count.
+### Projection, rank indices and local guards (PARTIAL, Lean UNVERIFIED)
+
+[Two membership tests](URMForestPresence.lean) per possible value
+use the old terminals and all occurrences, then the new terminals
+and the occurrence names left by compression. [XOR](URMForestParity.lean)
+accumulates the values lost between these sets. The [sign bit](URMForestProjection.lean)
+therefore flips once for a lost class regardless of its multiplicity.
+
+The row index has a different domain. [Masked counters](URMForestRankCount.lean)
+count strictly smaller tokens with repetitions, including every
+inactive bag slot. A [bijection](URMForestRankArray.lean) identifies
+the enabled positions with the tokens of the output row.
+[Reading those counters](URMForestRankRow.lean) in the prescribed
+order supplies the indices. Thus [emission](URMForestEmit.lean)
+uses the computed sign and rank fields together. The two circuits
+use the original rank words and the original occurrence names.
+An [active introduction](URMForestActivate.lean) runs the rank
+array with all output tokens enabled.
+
+The [matching tests](URMForestMatching.lean) check coverage at a
+forget, and activity, coverage and rank equality at an edge.
+The [minimum circuit](URMForestMinimum.lean) forms the new edge
+rank. [Score buses](URMForestFeed.lean) supply the actual inputs
+of the [unary trials](URMForestUnary.lean) and [joins](URMForestJoin.lean).
+The [insertion groups](URMForestInsertBatch.lean) count every
+admissible code. The [other groups](URMForestGroups.lean) charge
+both edge decisions, every forget and every admissible join code.
+A failed guard still incurs the full charge.
+
+The [table traversal](URMForestAcross.lean) preserves multiplicity.
+[Forest.build_eq](URMForestProducer.lean) preserves the ordered
+script and old counters. [Forest.read_eq](URMForestInput.lean)
+identifies the complete result with `Allocation.run` on any input
+string. [Forest.scan_solver](URMForestSolver.lean) transfers the
+optimum, histogram and indexing results on valid encodings under
+the same weight and mask hypotheses. [Forest.uniform_scans](URMForestUniform.lean)
+includes the [trial allowance](URMForestTrialCost.lean) in the
+displayed bound, with a possibly larger $k$. See the
+[signed report](SIGNED-COUNTING.md) for the formulas.
 
 The full bit-time proof remains written only. Open costs include
-trial generation and ordering, the remaining guards, construction of
-the input words for the scan, compression, row renumbering, signs,
-local values, constant banks, control, storage and wire access.
-The [TeX](../../../preprints/general-urm-treewidth/paper.tex) is updated.
-The inherited 43-page PDF at `68b99c662162` awaits a coordinator rebuild.
+generating, testing and ordering the codes, routing words and
+masks, compression, renumbering endpoints and occurrence names,
+gathering the fields, local values, constant banks, control, storage
+and wire access. The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
+is updated. The 44-page PDF at `e4c75fa0895d` awaits a coordinator rebuild.
 
 ### Finite checks
+
+The [projection](urm-projection-audit.py), [guard and score](urm-matching-audit.py)
+and [rank](urm-reindex-audit.py) tests include tied values, repeated
+pins, disabled positions and counter boundaries. The [combined
+replay](urm-trial-audit.py) runs the local circuits on 13 trees
+through the linked program. The 2,160 groups incurred 17,539,930
+trial gates, including work on 1,673 scans discarded by matching
+guards. The Python reference omits inactive slots from the count
+and orders occurrences by score. Of 2,042 raw rows, 520 differed.
+The ordered canonical rows, decisions, signs, normalized scripts
+and 2,535,957 linked bits all agreed. The checks share the join
+generator, contraction, canonicalization and linking routines.
 
 [Numeric pin tests](urm-class-audit.py) reconstructed 60,640 chains
 and compared 888,608 guards on matching restrictions. The [forest

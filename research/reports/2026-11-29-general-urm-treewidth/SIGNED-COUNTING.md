@@ -1062,7 +1062,7 @@ and one complete walk share the resulting program.
 
 The allowance of $D2^A$ candidate visits includes the full
 pre-filter code spaces. The slotted bound counts each visit as
-a unit. The forest gate count below measures part of its bit cost.
+a unit. The trial gate counts below measure part of its bit cost.
 
 ### From a named tree to the measured bound (PARTIAL, Lean UNVERIFIED)
 
@@ -1186,28 +1186,130 @@ Each [forget and edge trial](URMForestUnary.lean) and each [join
 code](URMForestJoin.lean) therefore has the same rejection or signed
 result, including when several results coincide.
 
-[Groups](URMForestGroups.lean) charge both edge choices and each
-forget even on a failing matching guard, plus every admissible
-join code including those rejected by the scan. The [sum over
-tables](URMForestAcross.lean) preserves multiplicity. Leaf and
-vertex introduction have no scan. [Forest.build_bound](URMForestProducer.lean)
-bounds the extra gates by visits times $P(6b+1,d)$. The join
-allowance counts all codes before filtering. The [reader](URMForestInput.lean)
-preserves the earlier result and [solver laws](URMForestSolver.lean)
-and records this cost separately. Preparation incurs at most
-$D2^A P(6b+1,d)$ extra gates once for an initial solve and either
-walk. The price is polynomially bounded in $b$, so
-[Forest.uniform_scans](URMForestUniform.lean) gives the same
-$(L+B+2)^k2^{(k+270)b(\ell+1)}$ form for the enlarged sum with a
-possibly larger common $k$.
+### From the rank words to the signed row (PARTIAL, Lean UNVERIFIED)
 
-A unit per visit remains in the sum. Generating and ordering
-trials, checking other guards, forming the endpoint and score words,
-compression and row renumbering, signs, local values, constant banks,
-control, storage and wire access still need bit-time bounds.
-The full bit-time proof remains written only.
+Set $V_*=7b+1$ and $R_*=6b+1$. Use $v$ vertex positions, including
+private ones, and $r$ occurrences, including an appended edge.
+The rank inputs are $d$-bit words in $[0,V_*]$. The following
+circuits use different masks even though they have the same inputs.
+
+| Purpose | Vertex sources | Occurrence sources | Repetitions |
+|---|---|---|---|
+| Exposed values | Old active terminals | All | One hit per value |
+| Surviving values | New active terminals | Compressed names | One hit per value |
+| Row index | Every bag slot | Compressed names | One hit per strictly smaller token |
+
+For each $k=0,\ldots,V_*$ test [membership](URMForestPresence.lean)
+twice. Equality takes $2d+1$ gates. AND with the enable bit, then
+OR into the appropriate chain. Join the vertex and occurrence
+chains by one OR. Complement the surviving bit and AND with the
+exposed bit. [XOR](URMForestParity.lean) this loss into a running
+parity initially zero. After $j$ steps it represents the sign of
+the losses in $[0,j)$. The [final parity](URMForestProjection.lean)
+therefore represents the actual integer projection factor at cost
+$$
+Q_b(v,r)=(V_*+1)\bigl(2((v+r)(2d+3)+1)+3\bigr).
+$$
+Even the loss of several copies of a value has no effect if some
+pin still carries it. This includes a segment carrying the rank
+of a forgotten terminal.
+
+For each target of rank $y$, the [counter](URMForestRankCount.lean)
+tests every source rank $x$ by adding $y$ to the complement of
+$x$ without an incoming carry. The carry out tests $x<y$.
+AND it with the enable bit and feed the result into an addition
+of zero to the count. No prefix can overflow since
+$v+r\le 2V_*<2^{d+1}$. The [parallel array](URMForestRankArray.lean)
+has cost
+$$
+J_d(v,r)=(v+r)^2\bigl(6d+1+5(d+1)\bigr).
+$$
+The output token map is injective and has the enabled positions as
+its image. Restricting to the smaller sources proves that
+[reading the counters](URMForestRankRow.lean) gives the exact
+rank field. This includes the numerical effect of inactive slots.
+For example, ranks $0,2,2$ with the first slot inactive have live
+indices $1,1$. The [image bijection](URMRankLoss.lean) identifies
+the distinct count even after restriction to an arbitrary list of
+pins. Equal indices reflect equal original ranks by order reflection
+in both directions. The projection theorem for a successful join
+then counts the surviving live classes after resizing.
+
+Let $S_b(v,r)=P(r,d)+Q_b(v,r)+J_d(v,r)$. On rejection the two
+additional circuits use an empty surviving occurrence mask. Their
+outputs are ignored. On acceptance [signedFinish](URMForestEmit.lean)
+uses both the sign and the rank field. In all cases the original
+occurrence names supply the ranks.
+
+| Trial | Gates in the additional counter |
+|---|---|
+| [Active insertion](URMForestActivate.lean), per admissible code | $J_d(b,r)$ for $r$ old occurrences |
+| [Forget](URMForestUnary.lean) | $S_b(v,r)+r+2$ |
+| [Join](URMForestJoin.lean), per admissible code | $S_b(v,r)+r+b$ |
+| [Edge](URMForestUnary.lean), per decision | $S_b(v,r)+6(d+1)+3d+r+(2d+1)+6+2b$ |
+
+At an introduction all $b+r$ output tokens are enabled. The rank
+of the new pin is at most $b+r+1$. There are at most $3b$ old
+occurrences. The unchanged branch copies its row. Forget tests
+inactivity or coverage, and join ORs the two coverage arrays.
+For a new edge the [minimum](URMForestMinimum.lean) uses a comparison
+with a common low zero bit and $d$ switches. Each [score word](URMForestFeed.lean)
+costs one complement for its low bit. The [edge guard](URMForestMatching.lean)
+tests equality, activity and permission to take. Its six gates
+besides equality compute one activity AND, a two-gate NOR of
+the coverage bits, an AND with equality, a complement of the
+decision and an OR. There are two further gates per updated slot.
+An inactive skip copies the input with sign one. A failed matching
+guard still incurs the full charge.
+
+The [common bound](URMForestTrialCost.lean) per visit is
+$$
+\Gamma_b=S_b(V_*,R_*)+6(d+1)+3d+R_*+(2d+1)+6+2b .
+$$
+The [insertion groups](URMForestInsertBatch.lean) include all
+admissible codes even at an occupied slot. The [other groups](URMForestGroups.lean)
+charge every forget, both edge decisions and all admissible joins.
+The visit estimates allow the full unfiltered code spaces.
+[Summing over tables](URMForestAcross.lean) preserves order and
+multiplicity. [Forest.build_bound](URMForestProducer.lean) bounds
+the extra gates by visits times $\Gamma_b$. The [reader](URMForestInput.lean)
+preserves the earlier result and [solver laws](URMForestSolver.lean).
+An initial solve and either walk pay at most $D2^A\Gamma_b$ extra
+gates once. Since $\Gamma_b$ is polynomially bounded in $b$,
+[Forest.uniform_scans](URMForestUniform.lean) retains the
+$(L+B+2)^k2^{(k+270)b(\ell+1)}$ form with a possibly larger $k$.
+
+A unit per visit remains. The counts assume fixed slot positions,
+supplied rank buses and enable bits, and free constants and wiring.
+Open bit costs include generating, testing and ordering codes,
+routing the inputs, compression, endpoint and occurrence
+renumbering, gathering the output fields, local values, constant
+banks, control, storage and wire access. The full bit-time proof
+remains written only.
 
 ## 6. Checks and limits
+
+The [projection tests](urm-projection-audit.py) compared both
+images on 31,183 restrictions and the sign on 3,511 small and 180
+boundary cases. Substituting only the sign on 1,140 reached scans
+preserved 152,043 description bits. There were 38 negative emissions.
+[Matching and score checks](urm-matching-audit.py) covered four
+forget guards, 77,920 edge guards and 46,526 score preparations.
+The [counter replay](urm-reindex-audit.py) tested 9,096 targets.
+Four counts required the extra bit. In 226 forget cases the
+inactive slot changed live indices while preserving their distinct
+count.
+
+The [combined replay](urm-trial-audit.py) exercised 424 insertions,
+800 forgets, 1,976 edge decisions and 37 join codes. All 2,160
+groups met their visit bounds. It counted 17,539,930 trial gates
+including work on 1,673 scans discarded by matching guards. Of
+2,813 scans, 26 failed the selected-loss test. The Python reference
+counts only live tokens and keeps occurrences in score order.
+Consequently 520 of 2,042 raw rows differed. Ordered canonical rows,
+decisions, signs, normalized scripts and 2,535,957 linked bits
+agreed across the 13 trees. The replay shares the join generator,
+compression, canonicalization and linking routines.
 
 The [numeric test](urm-class-audit.py) enumerated pairs of strings
 of length at most three over free, zero and one. Across 1,600 pairs
