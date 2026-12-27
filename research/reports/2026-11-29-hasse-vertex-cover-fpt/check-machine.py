@@ -508,9 +508,14 @@ def sweep_theorems(code):
 
 
 def compile_order(graph):
-    """Put the closed set of headline imports first, preserving dependency order."""
+    """Check the headlines first, then all work independent of the long bit counts."""
     priority = dependency_closure(graph, HEADLINES)
-    return sorted(TopologicalSorter(graph).static_order(), key=lambda name: name not in priority)
+    order = list(TopologicalSorter(graph).static_order())
+    expensive = set()
+    for name in order:
+        if name.startswith("HasseEdgeProof") or not expensive.isdisjoint(graph[name]):
+            expensive.add(name)
+    return sorted(order, key=lambda name: (name not in priority, name in expensive))
 
 
 def plan():

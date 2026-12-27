@@ -246,6 +246,13 @@ class PhaseTests(TestCase):
 
 
 class InputTests(TestCase):
+    def test_bit_comparisons_follow_independent_proofs(self):
+        graph = {"HasseEdgeProof63": ["seed"], "later": ["HasseEdgeProof63"],
+                 "top": ["seed"], "seed": [], "clock": ["top"], "end": ["later", "clock"]}
+        with patch.dict(build.__globals__, HEADLINES={"top": {}}):
+            self.assertEqual(driver["compile_order"](graph),
+                             ["seed", "top", "clock", "HasseEdgeProof63", "later", "end"])
+
     def test_closed_priority_group_preserves_order_with_shared_dependencies(self):
         graph = {"other": [], "shared": [], "top": ["left", "right"],
                  "left": ["shared"], "right": ["shared"], "later": ["other", "left"]}
@@ -490,6 +497,41 @@ class ReceiptTests(TestCase):
                 self.assertEqual(count(n, x), x.bit_count())
         self.assertEqual(count(2**27, 0xFAB), 9)
         self.check_formula_rows("EdgePacked", list(model["packed_predictions"]()), count=5)
+
+    def test_geometric_initializer_and_clipping(self):
+        model = run_path(str(Path(__file__).with_name("check_edge_certificates.py")))
+        for p in ((1,), (0, -5, 3), (4, -8, -19, 5), (2, 0, 7, -3, 0, -6, 9)):
+            for s in (0, 4, 41):
+                for w in (1, 7, 100):
+                    for n in (0, 1, 7, 16, 19):
+                        packed = sum(model["at"](p, s+i) << (w*i) for i in range(n))
+                        self.assertEqual(model["geometric"](p, s, n, w), packed)
+        for size in (0, 1, 41, model["STEP"], 16*model["STEP"]-127, 16*model["STEP"]+3):
+            job = ((3, 0, 1), 4, 3+size)
+            cursor = 4
+            for i in range(16):
+                a, b = model["bounds"](job, i)
+                self.assertEqual(cursor, a)
+                self.assertLessEqual(a, b)
+                cursor = b
+            self.assertEqual(cursor, size+4)
+        p = (0, -5, 3)
+        for n in (0, 1, 16, 128, 131):
+            for block in (1, 16, 19, 16384):
+                self.assertEqual(model["interval"]((p, 2, 200), 3, 3+n, block),
+                                 sum(model["at"](p, t).bit_count() for t in range(3, 3+n)))
+
+    def test_slice_encoding(self):
+        model = run_path(str(Path(__file__).with_name("check_edge_certificates.py")))
+        parts = [0, (1 << 29)-1, *range(14)]
+        word = model["encode"](parts)
+        self.assertEqual(model["unpack"](word), parts)
+        with self.assertRaises(AssertionError):
+            model["encode"](parts[:-1])
+        with self.assertRaises(AssertionError):
+            model["encode"]([1 << 29] + parts[1:])
+        with self.assertRaises(AssertionError):
+            model["unpack"](word | (1 << (29*16)))
 
     def test_signed_clipped_valuations(self):
         model = run_path(str(Path(__file__).with_name("check_edge_tails.py")))
