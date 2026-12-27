@@ -16,8 +16,8 @@ def IsSign (d : ℤ) : Prop := d = 0 ∨ |d| = 1
 
 theorem IsSign.scale {d e : ℤ} (h : IsSign d) (u : |e| = 1) : IsSign (e*d) := by
   rcases h with rfl|h
-  · exact .inl (mul_zero _)
-  · exact .inr (by rw [abs_mul,u,h,one_mul])
+  · exact Or.inl (mul_zero _)
+  · exact Or.inr (by rw [abs_mul,u,h,one_mul])
 
 def signedPair (a b : Names) (d : ℤ) : Line :=
   if d = 0 then [] else term a b d
@@ -55,8 +55,8 @@ theorem test_unit (u : Key K) : UnitTest (test u) := by
   intro s n
   unfold test
   split
-  · exact .inr abs_one
-  · exact .inl rfl
+  · exact Or.inr abs_one
+  · exact Or.inl rfl
 
 theorem constant (h : Keeps [] p) : Signed p (1,0) 1 := by
   have unit : Signed [] (1,0) 1 := ⟨⟨by decide,rfl⟩,⟨by decide,rfl⟩⟩
@@ -89,9 +89,9 @@ theorem connect_unit (X : Finset (Pin K)) (i j : K) {k : Test K} (h : UnitTest k
     · exact h _ _
     · split
       · rcases h (close i j s) (n+1) with e|e
-        · exact .inl (by rw [e,neg_zero])
-        · exact .inr (by rw [abs_neg,e])
-      · exact .inl rfl
+        · exact Or.inl (by rw [e,neg_zero])
+        · exact Or.inr (by rw [abs_neg,e])
+      · exact Or.inl rfl
   · exact h _ _
 
 /-- The two child level signs are constant for the pair. The joint
@@ -108,7 +108,7 @@ theorem joint_sign (X Y : Finset (Pin K)) {k : Test K} (h : UnitTest k)
   split
   · apply IsSign.scale (h _ _)
     simp only [abs_mul,polarity,abs_pow,abs_neg,abs_one,one_pow,one_mul]
-  · exact .inl rfl
+  · exact Or.inl rfl
 
 def jointLine (X Y : Finset (Pin K)) (xs ys : List (Key K)) (i j : Key K → Names)
     (k : Test K) : Line :=

@@ -52,8 +52,8 @@ theorem top_ranked {E : Sheets.Arcs V} (pres : t.Presents true (fun x y => E x y
     have atIndex : ws.getD j [] = bin (prepare t) j := by
       have bound : j < ((List.range ((prepare t).1+1)).map (bin (prepare t))).length := by
         simpa only [ws,bins_eq] using hj
-      rw [show ws = _ from bins_eq (prepare t),getD_of_lt [] bound,
-        List.getElem_map,List.getElem_range]
+      unfold ws
+      rw [bins_eq,getD_of_lt [] bound,List.getElem_map,List.getElem_range]
     rw [atIndex,positiveWord_iff,bin_ranked pres d hd,histogram_ranked pres d hd]
     omega
   have mem (j : ℕ) :

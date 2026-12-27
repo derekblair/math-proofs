@@ -34,7 +34,7 @@ private theorem probe_scale {V K : Type} [DecidableEq V] [Fintype V] [Fintype K]
   rw [length_toList,card_univ] at bound
   have w := card_leafCopies_le dis ha hb
   simp only [Paint,Fintype.card_sum,Fintype.card_bool,extent]
-  refine le_trans (scale_le (Nat.add_le_add_left w _) ?_) (Nat.le_add_left _ _)
+  refine le_trans (scale_le (Nat.add_le_add_left w (Fintype.card V)) ?_) (Nat.le_add_left _ _)
   exact bound.trans (Nat.mul_le_mul_left _
     (Nat.add_le_add_left (Nat.mul_le_mul_left 4 w) 1))
 

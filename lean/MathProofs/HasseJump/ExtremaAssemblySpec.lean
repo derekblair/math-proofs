@@ -36,7 +36,7 @@ theorem initial_spec {p : Plan} (base : Keeps [] p) (t : Term V K) (F : Later K)
     split
     · apply IsSign.scale (test_unit u _ _)
       simp only [Sheets.polarity,abs_pow,abs_neg,abs_one,one_pow]
-    · exact .inl rfl
+    · exact Or.inl rfl
   have h := orderLine_spec (constant base) (constant base) t.verts f ok
   rw [one_mul,one_mul] at h
   exact h

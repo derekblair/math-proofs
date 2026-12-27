@@ -27,7 +27,10 @@ theorem bins_eq (q : Packet) : bins q = (List.range (q.1+1)).map (bin q) := by
     | cons e f ih =>
       rw [Guarded.screen,List.map_cons]
       exact congrArg₂ List.cons (Prod.ext rfl (Bool.and_true e.2)) ih
-  simp only [bins,Window.outputs,List.map_map,Function.comp_def,pass,bin,finish,CountProgram.run]
+  simp only [bins,Window.outputs,List.map_map,Function.comp_def]
+  apply congrArg (fun g : ℕ → Word => (List.range (q.1+1)).map g)
+  funext j
+  exact congrArg (finish q.1 q.2.1) (pass (flags q.2.2 j))
 
 theorem bins_shape (q : Packet) :
     (bins q).length = q.1+1 ∧ ∀ w ∈ bins q, w.length = 2*q.1+1 := by
