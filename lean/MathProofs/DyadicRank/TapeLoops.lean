@@ -8,7 +8,7 @@ namespace DyadicRank.Tape.Ram
 open Arena Cache.Slots Cache.Slots.Deferred Radix.PrimeTape
 variable {I : Type} [Fintype I] {b q L : ℕ}
 
-structure Top (I : Type) (b L : ℕ) where
+structure Top (I : Type) [Fintype I] (b L : ℕ) where
   file : Array (Word b)
   frames : Store I b
   pos : Word L
@@ -19,7 +19,7 @@ def fill (q a : ℕ) : Code I → Array (Word b) → Store I b → Word L → To
   | (j,g)::ps, r, m, i =>
     let y := execute q r j g
     let d := advance L i.val 1
-    let z := fill q a ps (set r j y.1.1) (m.setIfInBounds i.val y.2) d.1
+    let z := fill q a ps (set r j y.1.1) (m.setIfInBounds i.val (encodeFrame y.2)) d.1
     {z with fee := z.fee + (y.1.2 + (3*transfer a b + framePort b a L + d.2 + 1))}
 
 def drain (q a : ℕ) (m : Store I b) : ℕ → Word L → Array (Word b) → Array (Word b) × ℕ
@@ -29,7 +29,7 @@ def drain (q a : ℕ) (m : Store I b) : ℕ → Word L → Array (Word b) → Ar
     match d.1 with
     | none => (r,d.2+1)
     | some j =>
-      match m[j.val]? with
+      match fetchFrame m j.val with
       | none => (r,d.2+1)
       | some e =>
         let y := pop q r (expand e)
@@ -93,7 +93,7 @@ theorem drain_spec (hq : q ≤ 2^b) (a : ℕ) {m : Store I b}
       obtain ⟨hv,hc⟩ := pop_spec hr hq e
       obtain ⟨hx,hy⟩ := ih hm.2 fuel (by omega) (narrow L t.length)
         (narrow_ok _ _ hl) hv (c+(restore u e).2)
-      simp only [drain,retreat_succ i t.length hi,narrow_ok L _ hl,hm.1,
+      simp only [drain,retreat_succ i t.length hi,narrow_ok L _ hl,fetchFrame_eq hm.1,
         expand_trim hq,backward,List.length_cons]
       refine ⟨hx,?_⟩
       rw [Nat.succ_mul t.length (downRate b a L),Nat.add_right_comm _ (downRate b a L)]

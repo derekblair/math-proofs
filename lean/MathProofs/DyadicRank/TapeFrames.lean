@@ -1,4 +1,4 @@
-import MathProofs.DyadicRank.TapeRegisters
+import MathProofs.DyadicRank.FrameLayout
 import MathProofs.DyadicRank.PrimeTape
 
 /-! Finite frame storage. A valid prefix of the array represents a
@@ -7,8 +7,6 @@ noncomputable section
 namespace DyadicRank.Tape.Ram
 open Arena Cache.Slots
 variable {I : Type} {b q : ℕ}
-
-abbrev Store (I : Type) (b : ℕ) := Array (Frame I (Word b))
 
 def trim (b : ℕ) : Frame I ℕ → Frame I (Word b)
   | .clear j => .clear j
@@ -28,14 +26,16 @@ theorem expand_trim [NeZero q] (hq : q ≤ 2^b) (e : Frame I (ZMod q)) :
     simp only [Words.frame,trim,expand,narrow_ok b _ (x.val_lt.trans_le hq),
       narrow_ok b _ (y.val_lt.trans_le hq)]
 
+variable [Fintype I]
+
 def Covers (m : Store I b) : List (Frame I (ZMod q)) → Prop
   | [] => True
-  | e::t => m[t.length]? = some (trim b (Words.frame e)) ∧ Covers m t
+  | e::t => m[t.length]? = some (encodeFrame (trim b (Words.frame e))) ∧ Covers m t
 
 variable {m : Store I b} {t : List (Frame I (ZMod q))}
 
 theorem Covers.keep (h : Covers m t) (i : ℕ) (hi : t.length ≤ i)
-    (v : Frame I (Word b)) : Covers (m.setIfInBounds i v) t := by
+    (v : Record I b) : Covers (m.setIfInBounds i v) t := by
   induction t with
   | nil => trivial
   | cons e t ih =>
@@ -46,7 +46,7 @@ theorem Covers.keep (h : Covers m t) (i : ℕ) (hi : t.length ≤ i)
     split_ifs <;> first | exact h.1 | omega
 
 theorem Covers.push (h : Covers m t) (hi : t.length < m.size) (e : Frame I (ZMod q)) :
-    Covers (m.setIfInBounds t.length (trim b (Words.frame e))) (e::t) := by
+    Covers (m.setIfInBounds t.length (encodeFrame (trim b (Words.frame e)))) (e::t) := by
   rw [Covers]
   exact ⟨by simp [Array.getElem?_setIfInBounds,hi],h.keep _ le_rfl _⟩
 
@@ -55,8 +55,6 @@ def frameBits (b a : ℕ) := 2+3*a+2*b
 def framePort (b a L : ℕ) := transfer L (frameBits b a)
 def upRate (b a L : ℕ) := Words.price b + (3*transfer a b + framePort b a L + L + 1)
 def downRate (b a L : ℕ) := 2*Words.price b + (6*transfer a b + framePort b a L + L + 1)
-
-variable [Fintype I]
 
 /-- One pair of register reads serves both the product and its frame. -/
 def execute (q : ℕ) (r : Array (Word b)) (j : I) : Gate I → (ℕ × ℕ) × Frame I (Word b)

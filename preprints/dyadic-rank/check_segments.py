@@ -123,7 +123,8 @@ class Schedule:
                 assert 0 <= pos < len(self.frames)
                 if op == 'const':
                     regs[j] = reduce(a)
-                    a = b = u = v = 0
+                    a = b = j
+                    u = v = 0
                 elif op == 'add':
                     adds += 1
                     regs[j] = plus(regs[a], regs[b])
@@ -168,10 +169,15 @@ class Schedule:
             add, mul = 2*(bits+1), 4*(bits+1)*bits
             columns = 3*adds*add + products*(3*mul+2*add)
             assert columns <= pushes*3*(add+mul)
+            setup, loads = 2*len(regs)*reg, 2*base*reg
+            body = pushes*(3*(add+mul)+9*reg+2*frame+2*(width+1))
+            limit = body+len(self.segments)*(reg+width+3)+1
+            assert columns+fee <= limit
             stats.update(sweeps=1, segments=len(self.segments), pushes=pushes,
+                         init_writes=setup, scale_reads=loads, body_limit=limit,
                          pops=pops, scalings=base, access_units=fee,
                          sweep_columns=columns, saved_columns=len(self.segments)*3*add)
-        return total, {divmod(i, n): multiply(x, adj[i]) for i, x in enumerate(values)}
+        return total, {divmod(i, n): multiply(regs[i], adj[i]) for i in range(base)}
 
 
 def check(graph, order, rows, stats, ripple):

@@ -21,6 +21,9 @@ theorem cells_eq (n p : ℕ) : Fintype.card (PairFile n p) = cells n p := by
   simp only [PairFile,File,Role,Fintype.card_sum,Fintype.card_prod,Fintype.card_bool,
     Fintype.card_fin,cells]
 
+theorem addrBits_eq (n p : ℕ) : addrBits (PairFile n p) = regWidth n p := by
+  rw [addrBits,cells_eq,regWidth]
+
 theorem addresses (n p : ℕ) :
     (∀ i : PairFile n p, (Fintype.equivFin (PairFile n p) i).val < 2^regWidth n p) ∧
       depthLimit n p < 2^stackWidth n p := by

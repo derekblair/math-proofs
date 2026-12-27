@@ -9,7 +9,7 @@ namespace DyadicRank.Tape.Ram
 open Arena Cache.Slots Cache.Slots.Deferred Formula
 variable {I : Type} {b q k d : ℕ}
 
-structure Work (I : Type) (k b : ℕ) where
+structure Work (I : Type) [Fintype I] (k b : ℕ) where
   primal : Array (Word b)
   adj : Array (Word b)
   mem : Store (File I k) b

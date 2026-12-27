@@ -25,12 +25,12 @@ theorem runSegments_spec {q : ℕ} [Fact q.Prime] (hq : q ≤ 2^b)
 
 theorem segment_space {q : ℕ} {x v : Role p × Fin n → ZMod q}
     {s : Work (Role p × Fin n) (3*p+1) b} (hs : Ready (depthLimit n p) x v s) :
-    (s.primal.size+s.adj.size)*b + s.mem.size*frameBits b (regWidth n p) +
+    (s.primal.size+s.adj.size)*b + s.mem.size*frameBits b (addrBits (PairFile n p)) +
       stackWidth n p = segmentBits n p b := by
   obtain ⟨hp,ha,hm⟩ := hs.sizes
   have hc : s.primal.size = cells n p := hp.trans (by
     simp only [cells,Role,Fintype.card_prod,Fintype.card_sum,Fintype.card_bool,Fintype.card_fin])
-  rw [ha,hc,hm,segmentBits,two_mul]
+  rw [ha,hc,hm,addrBits_eq,segmentBits,two_mul]
 
 def initFee (n p b : ℕ) := 2*cells n p*transfer (regWidth n p) b
 def segmentOpening (b : ℕ) (N : Fin n → List (Fin n)) (p : ℕ) :=
