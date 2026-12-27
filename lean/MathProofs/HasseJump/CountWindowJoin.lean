@@ -10,7 +10,7 @@ The existing transfer handles the states, signs and names unchanged.
 -/
 
 namespace HasseJump.CountProgram.Window.Catalog
-open Sheets Builder SignedBags
+open Sheets Builder SignedBags Frontier
 
 abbrev Named := Postorder.Named Key
 abbrev decodeNamed := Postorder.decodeNamed decode
@@ -37,12 +37,13 @@ private theorem distribute (s t : Row) (d : ℤ) (ys : List Row) (k : Row → Si
     induction ys with
     | nil => rfl
     | cons _ _ ih => rw [List.flatMap_cons,List.nil_append,← ih]
-  simp only [via]
-  split
-  · split
-    · rfl
-    · exact nil
-  · exact nil
+  by_cases h : (project b (overlap b c) s.1).g = (project c (overlap b c) t.1).g
+  · by_cases m : compat s.1 (Frontier.expand (overlap b c) b (project c (overlap b c) t.1) s.1.g) = true
+    · simp only [via,if_pos h,if_pos m]
+    · simp only [via,if_pos h,if_neg m]
+      exact nil
+  · simp only [via,if_neg h]
+    exact nil
 
 private theorem visit_one (x : Row) (k : Row → Sink) :
     visit b c [x] k = fun s d => via b c s x d (k x) := by
