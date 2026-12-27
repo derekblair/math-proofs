@@ -81,7 +81,7 @@ theorem boundary_space (m : ℕ) (t : Tree b) (xs ys : List (State b))
     (pile xs [false]).1.length + (ys.foldr popRow ⟨[false],0,2,0⟩).value.length ≤
       2 + attempts b * (1 + keyWidth b) := by
   have made := (gather_eq ys).1
-  simp only [gatherTape,drain_pile,drain] at made
+  simp only [gatherTape,drain_pile,drain_stop,stopDrain] at made
   rw [made]
   have pending := pile_length xs [false]
   have splitLen := pack_split xs ys

@@ -49,7 +49,7 @@ theorem active_space (m : ℕ) (t : Tree b) (xs ys : List (State b)) (u : State 
       2 + attempts b * (1 + keyWidth b) := by
   have bound := boundary_space m t (xs ++ [u]) ys eq
   have made := (gather_eq ys).1
-  simp only [gatherTape,drain_pile,drain] at made
+  simp only [gatherTape,drain_pile,drain_stop,stopDrain] at made
   rw [made] at bound
   have splitLen := saved_space (labelOf u) vs ws ⟨[],0,0,0⟩
   rw [rows] at splitLen
