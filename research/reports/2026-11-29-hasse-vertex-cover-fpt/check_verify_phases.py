@@ -284,7 +284,7 @@ class InputTests(TestCase):
         self.assertEqual(state["HEAD"], "commit")
         sources = state["sources"]
         for path in [driver["AUDIT"], driver["CHECKS"], driver["REPORT"] / "check-machine.py",
-                     driver["LEAN"] / "lake-manifest.json",
+                     driver["LEAN"] / "lake-manifest.json", driver["REPORT"] / "check_empty_clock.py",
                      *driver["REPORT"].glob("check_grid*.py"),
                      *(p for tree in driver["TREES"] for p in tree.glob("*.lean"))]:
             key = str(path.relative_to(driver["LEAN"].parent))
@@ -424,6 +424,14 @@ class ReceiptTests(TestCase):
         self.assertEqual(rows[7], "Sizes h 2 n 3 points 60555268 bits 666108796 "
                                   "ticks 1652296408 next 1652296435.")
         self.check_formula_rows("Sizes", rows)
+
+    def test_antichain_clocks(self):
+        model = run_path(str(Path(__file__).with_name("check_empty_clock.py")))
+        model["check_price"]()
+        model["check_numerals"]()
+        rows = list(model["predictions"]())
+        self.assertEqual(rows[0], "Antichain n 0 paired 54806021878359603266699481585837885 adaptive 168.")
+        self.check_formula_rows("Antichain", rows)
 
     def test_grid_increments(self):
         model = run_path(str(Path(__file__).with_name("check_grid_growth.py")))

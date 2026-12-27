@@ -34,6 +34,7 @@ import HasseGridDrains
 import HasseRecursiveTrial
 import HasseArithmeticClock
 import HasseEdgeClock
+import HasseAntichainNumbers
 import HasseGridPacking
 import HasseSignClock
 
@@ -1177,6 +1178,17 @@ def checkHalt (name : String) (I : Input) (answer fuel : ℕ) : IO Unit := do
   checkLevel name report.level used
   IO.println s!"Full {name} returned {answer} in {used} of {fuel} transitions."
 
+/-- Compare the scalar clocks with the original arithmetic sums. The
+adaptive halt checks below separately execute that program. -/
+def antichainClocks : IO Unit := do
+  for n in List.range 10 do
+    let I := antichainInput n
+    let p := Segment.antichainPaired n
+    let a := Segment.antichainAdaptive n
+    unless Segment.pairedTicks I == p && Segment.adaptiveTicks I == a do
+      throw <| IO.userError s!"antichain clock mismatch on {n} labels"
+    IO.println s!"Antichain n {n} paired {p} adaptive {a}."
+
 def fullAntichain (n : ℕ) : IO Unit := do
   let input := encodeInput (antichainInput n)
   unless input == antichain n do
@@ -1835,6 +1847,7 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   Positive.convolution "twins" Positive.twins 12
   Positive.compareSegments
   Positive.reconstructionClocks
+  Positive.antichainClocks
   Positive.gridClocks
 
 -- Keep the long simulation separate so earlier check output survives a failure here.

@@ -586,6 +586,9 @@ def check_replays(output):
     check_formulas(output, "Grid", grid["predictions"]())
     growth = run_path(str(REPORT / "check_grid_growth.py"))
     check_formulas(output, "Sizes", growth["predictions"]())
+    empty = run_path(str(REPORT / "check_empty_clock.py"))
+    empty["check_numerals"]()
+    check_formulas(output, "Antichain", empty["predictions"]())
     check_short_solves(output, prefix, production["cost"])
     if (ticks != lag["positive"](4, 40, 11) or suffix != 2656
             or prefix + ticks + suffix != used):
@@ -697,7 +700,7 @@ def source_state():
         "check_successor_clock.py", "check_successor_replay.py", "check_outside_clock.py",
         "check_recursive_clock.py", "check_grid_absolute.py", "check_dot_clock.py",
         "check_grid_pairs.py", "check_row_clock.py", "check_writer_clock.py", "check_sign_clock.py",
-        "clock-predictions.json",
+        "clock-predictions.json", "check_empty_clock.py",
         "le-vertex-cover-fpt.py"))
     root = LEAN.parent
     return {"HEAD": git_head(root),
