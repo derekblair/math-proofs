@@ -265,6 +265,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMForestRankCount \
         URMForestRankArray \
         URMForestRankRow \
+        URMForestAddress \
+        URMForestGather \
         URMForestEmit \
         URMForestSlots \
         URMForestFeed \
