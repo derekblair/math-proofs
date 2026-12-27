@@ -16,7 +16,7 @@ def allowed (N : Fin n → List (Fin n)) (x y : Fin n) :=
 
 theorem mem_allowed (N : Fin n → List (Fin n)) (x y a : Fin n) :
     a ∈ allowed N x y ↔ a ≠ x ∧ a ≠ y ∧ a ∈ N x ∧ y ∈ N a := by
-  rw [allowed,mem_filter,mem_univ,true_and]
+  simp only [allowed,mem_filter,mem_univ,true_and]
 
 def eligible (N : Fin n → List (Fin n)) (p : ℕ) :=
   univ.filter fun t : Fin n × Fin n => t.1 ≠ t.2 ∧ p ≤ (allowed N t.1 t.2).card

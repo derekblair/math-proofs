@@ -55,7 +55,7 @@ theorem invertOn_spec (S B q t m : ℕ) :
     obtain ⟨e,r⟩ := store_spec (a := a) (z := out) (fun _ => M) M
       (ho.trans ((Nat.le_add_right _ _).trans hs)) (fun _ _ => rfl)
     simp only [invertOn,inverse,hold_eq]
-    exact ⟨⟨⟨a,Change.refl _ _ _,e⟩,r⟩,rfl⟩
+    exact ⟨⟨⟨a,Change.refl _ _ _,e⟩,r⟩,trivial⟩
   | succ m ih =>
     rw [invertOn]
     exact (Pivot.frameLine_sound ih).deliver
