@@ -97,10 +97,9 @@ theorem entry_trial (I : Input) (h : (Exec.core I).length = 0) (fuel : ℕ) :
     rw [← entry_continue pairedSite I h d valid, ← antichain_entry_header I h,
       Nat.add_assoc, Nat.sub_add_cancel enough, read_header]
   · rename_i short
-    have price := (entry_jump pairedSite I h d valid).2.2
+    have price := (entry_jump pairedSite I h ⟨0,0,0⟩ valid).2.2
     rw [literalCost_eq (empty_clock I h) valid, zero_interpolation I h, antichain_interpolation]
       at price
-    dsimp only [d] at price
     rw [literal_cutoff (paired_exact I), (zero_clocks I h).1, antichainPaired]
     exact (ite_eq_right (by omega : ¬ zeroOutside I.n + antichainInterpolation I.n ≤ fuel)).symm
 

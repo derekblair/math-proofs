@@ -75,7 +75,8 @@ theorem antichain_visit (I : Input) (h : (Exec.core I).length = 0) :
   have price : w.last + steps = zeroOutside I.n := Nat.add_right_cancel time
   have run := ok
   rw [check, replay] at run
-  obtain ⟨hit, rest⟩ := Bool.and_eq_true.mp run
+  simp only [Bool.and_eq_true] at run
+  obtain ⟨hit, rest⟩ := run
   obtain ⟨⟨_, valid⟩, store⟩ := (atCall_iff _ _ _ _).mp hit
   have tail := replay_trace pairedSite I (encodeCount I.n.factorial) 0 w.last [] _ _
     (empty_clock I h) rest
