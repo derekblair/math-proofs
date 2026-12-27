@@ -284,3 +284,5 @@ import MathProofs.HasseJump.StarWidth
 import MathProofs.HasseJump.StarPath
 import MathProofs.HasseJump.StrictPath
 import MathProofs.HasseJump.AnchorOrder
+import MathProofs.HasseJump.AnchorStars
+import MathProofs.HasseJump.AnchorQuery

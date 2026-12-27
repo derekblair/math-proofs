@@ -1065,6 +1065,30 @@ example {V : Type} {r : V → V → Prop} (b : Finset (Node V))
 #print axioms HasseJump.AnchorOrder.leaf_cover
 #print axioms HasseJump.AnchorOrder.residual
 
+#check HasseJump.AnchorOrder.mem_anchors
+#check HasseJump.AnchorOrder.anchors_card
+#check HasseJump.AnchorOrder.valid
+#check HasseJump.AnchorOrder.uniform
+#check HasseJump.AnchorOrder.pts_size
+#check HasseJump.AnchorOrder.pts_arc
+#check HasseJump.AnchorOrder.pts_code
+#check HasseJump.AnchorOrder.pts_source
+#check HasseJump.AnchorOrder.pts_query
+#check HasseJump.AnchorOrder.query_count
+#check HasseJump.AnchorOrder.query_spec
+
+#print axioms HasseJump.AnchorOrder.mem_anchors
+#print axioms HasseJump.AnchorOrder.anchors_card
+#print axioms HasseJump.AnchorOrder.valid
+#print axioms HasseJump.AnchorOrder.uniform
+#print axioms HasseJump.AnchorOrder.pts_size
+#print axioms HasseJump.AnchorOrder.pts_arc
+#print axioms HasseJump.AnchorOrder.pts_code
+#print axioms HasseJump.AnchorOrder.pts_source
+#print axioms HasseJump.AnchorOrder.pts_query
+#print axioms HasseJump.AnchorOrder.query_count
+#print axioms HasseJump.AnchorOrder.query_spec
+
 end PairForestChecks
 
 section ModulatorChecks
@@ -4175,5 +4199,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 411 || decls == 0 then throwError "Expected 411 project modules, found {mods}"
+  if mods != 413 || decls == 0 then throwError "Expected 413 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
