@@ -33,7 +33,7 @@ def leafLine (n : ℕ) (w : Weights) (bits : Word) (b : List ℕ) (x : Key) : Ro
 section
 variable {n : ℕ} (w : Weights) (E : Arcs (Fin n)) (b : List (Fin n))
 
-private theorem probes_eq :
+theorem probes_eq :
     probes n ((pairs n).map fun e => E e.1 e.2) =
       (pairs n).map fun e => (indices e,E e.1 e.2) := by
   have d : decisions n = (pairs n).map indices := by

@@ -12,7 +12,7 @@ theorem pts_mark {A : Type} [Code A] {m : A → Mask} {l : A → Line}
     (mask : PTS M m) (line : PTS M l) : PTS M fun x => mark (m x) (l x) :=
   PTS.map₂ (F := fun x e => (m x,e)) line ((pts_up mask).pair PTS.snd)
 
-private theorem pts_probes : PTS M fun q : ℕ × Word => probes q.1 q.2 := by
+theorem pts_probes : PTS M fun q : ℕ × Word => probes q.1 q.2 := by
   have es : PTS M fun q : ℕ × Word => Binary.decisions q.1 := PTS.fst.comp Binary.pts_decisions
   exact PTS.map₂ (PTS.range' (PTS.length' PTS.snd))
     ((PTS.getD' (pts_up es) PTS.snd (0,0)).pair (PTS.getD' PTS.fst.snd' PTS.snd false))
