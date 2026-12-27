@@ -302,6 +302,9 @@ import HasseEdgeOutputs
 import HasseGridGeometric
 import HasseEdgeSlices
 import HasseFinalDrain
+import HasseDrainReplay
+import HasseDrainHalt
+import HasseEdgeDrain
 import HasseEdgeLiteral
 import HasseEdgeExact
 import HasseEdgePacked
@@ -521,7 +524,7 @@ open Lean
     `HasseEdgeOutputs,
     `HasseGridGeometric,
     `HasseEdgeSlices,
-    `HasseEdgeLiteral,
+    `HasseDrainReplay, `HasseDrainHalt, `HasseEdgeDrain, `HasseEdgeLiteral,
     `HasseEdgeExact, `HasseEdgePositiveTotal, `HasseEdgeCertificates,
     `HasseEdgeProof00, `HasseEdgeProof01, `HasseEdgeProof02, `HasseEdgeProof03,
     `HasseEdgeProof04, `HasseEdgeProof05, `HasseEdgeProof06, `HasseEdgeProof07,
@@ -3818,6 +3821,8 @@ example : EdgeBudgets 0 edgePaired3 ∧ EdgeBudgets 1 edgePaired4 ∧
 example : EdgeLiteral 0 edgePaired3 4810 3 3 ∧ EdgeLiteral 1 edgePaired4 9323 6 12 ∧
     EdgeLiteral 2 edgePaired5 18074 10 60 ∧ EdgeLiteral 3 edgePaired6 34024 15 360 :=
   edge_literal_exact
+example : EdgeDrain 0 edgePaired3 4810 ∧ EdgeDrain 1 edgePaired4 9323 ∧
+    EdgeDrain 2 edgePaired5 18074 ∧ EdgeDrain 3 edgePaired6 34024 := edge_drain_exact
 example : edgeBitTest 4096 = true ↔ edgeRemainder = 186901709434827 := edge_bit_test_iff _
 example : 152584961755931 ≤ edgeTail ∧ edgeTail ≤ 230547687755321 := edge_tail_tight
 example : Leading 0 edgePaired3 15 := edge_leading_3
@@ -3918,6 +3923,18 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_grids_exact
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_budgets_exact
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_literal_exact
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_trial
+#print axioms HasseCounting.Stack.SampleSweep.Segment.interpolation_drain
+#print axioms HasseCounting.Stack.SampleSweep.Segment.drainCells_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.drain_view
+#print axioms HasseCounting.Stack.SampleSweep.Segment.drain_trial
+#print axioms HasseCounting.Stack.SampleSweep.Segment.private_boundary
+#print axioms HasseCounting.Stack.SampleSweep.Segment.drain_header
+#print axioms HasseCounting.Stack.SampleSweep.Segment.read_header
+#print axioms HasseCounting.Stack.SampleSweep.Segment.drain_literal
+#print axioms HasseCounting.Stack.SampleSweep.Segment.drain_both
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_drain_of_budgets
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_drain_exact
 #print axioms HasseCounting.Stack.edge_bit_test_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_packed_predictions
 #print axioms HasseCounting.Stack.Minor.Dyadic.eval_height

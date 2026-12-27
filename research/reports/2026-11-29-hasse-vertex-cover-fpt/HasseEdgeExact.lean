@@ -1,6 +1,6 @@
 import HasseEdgePositiveTotal
 import HasseEdgePacked
-import HasseEdgeLiteral
+import HasseEdgeDrain
 
 /-! Specialize the clock and observer results without a numerical
 hypothesis. The kernel comparisons belong to the imported batches.
@@ -36,6 +36,14 @@ theorem edge_literal_exact :
     EdgeLiteral 0 edgePaired3 4810 3 3 ∧ EdgeLiteral 1 edgePaired4 9323 6 12 ∧
     EdgeLiteral 2 edgePaired5 18074 10 60 ∧ EdgeLiteral 3 edgePaired6 34024 15 360 :=
   edge_literal_predictions edge_remainder_exact
+
+theorem edge_drain_exact :
+    EdgeDrain 0 edgePaired3 4810 ∧ EdgeDrain 1 edgePaired4 9323 ∧
+    EdgeDrain 2 edgePaired5 18074 ∧ EdgeDrain 3 edgePaired6 34024 := by
+  obtain ⟨a, b, c, d⟩ := edge_budgets_exact
+  obtain ⟨oa, ob, oc, od⟩ := edge_outside_prices
+  exact ⟨edge_drain_of_budgets a oa, edge_drain_of_budgets b ob,
+    edge_drain_of_budgets c oc, edge_drain_of_budgets d od⟩
 
 end SampleSweep.Segment
 end HasseCounting.Stack

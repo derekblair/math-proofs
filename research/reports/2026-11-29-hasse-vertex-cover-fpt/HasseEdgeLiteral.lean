@@ -10,7 +10,7 @@ open HasseVertexCoverFPT
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 6000
 
-private theorem edge_trial (m : ℕ) :
+theorem edge_trial (m : ℕ) :
     1 < Loop.rounds (oneEdge m) ∧ Loop.valid (oneEdge m) 1 = true := by
   have h : 1 ∈ Loop.indices (oneEdge m) := by simp [edge_indices]
   rw [Loop.indices, List.mem_filter, List.mem_range] at h
