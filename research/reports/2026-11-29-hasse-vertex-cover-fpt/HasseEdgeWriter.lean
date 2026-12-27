@@ -25,7 +25,7 @@ private theorem backward_sum {n : ℕ} (g : ℕ → ℕ) (f : Fin n → ℕ)
     omega
   · exact fun a ha => eq a (Finset.mem_range.mp ha)
 
-private theorem populate_sum {n : ℕ} (f : Fin n → Fin n → ℕ) :
+theorem populate_sum {n : ℕ} (f : Fin n → Fin n → ℕ) :
     populateTicks n (reverseVisits f) =
       2*n+2 + (((∑ p, ((∑ q, (f p q + 1)) + n + 2 + 1)) + n + 2) + (n+1)) := by
   have cols : (∑ a ∈ Finset.range n, (Layout.columnTicks n (reverseVisits f) a + 1)) =
