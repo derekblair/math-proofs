@@ -1129,22 +1129,40 @@ bits, and recovers ranks even in inactive fields. A proof that the
 prefix came from the writer supplies the ranges. It requires no
 default vertex when the vertex type is empty.
 
-A [pass](URMTableTurn.lean) moves whole records to another stack.
-The [return pass](URMTableRewind.lean) restores the original
-table over its suffix and applies the group operation from last
-row to first. This gives a right fold and retains empty action
-groups. For a table of $L_X$ bits with $C_X$ markers and unary
-bits, the [two passes](URMTableStore.lean) together take $4L_X$
-transfers and $2C_X$ tests. Each pass reads and writes one stop
-even if there are no keys.
+The [reference pass](URMTableTurn.lean) moves whole records to
+another stack. The [return pass](URMTableRewind.lean) restores
+the original table over its suffix and applies the group operation
+from last row to first. This gives a right fold and retains empty
+action groups. A table prefix alone gives no bound on the tags.
+Every row stored by the producer satisfies $u,v\le3b$. This
+guarantee holds for every remaining suffix of rows and survives
+reversal. The [word pass](URMTableChildTurn.lean) can therefore
+use the raw reader on each marked row in both directions.
 
-The [join](URMStreamPairs.lean) carries the right table in the
-accumulator during the left table's return pass. After the first
-right scan, each subsequent scan uses the restored bits. For either
-full charge $F$, the exact sum for tables $X,Y$ is
-$F(X)+|X|F(Y)$ where $|X|$ counts rows. The
-[combined bound](URMTableBudget.lean) counts these positions
-separately from candidate visits.
+For a table of $L_X$ bits including the stop and $a$ rows, the
+[two passes](URMTableChildRewind.lean) use $4L_X$ transfers,
+$2(L_X+a)$ decisions and twice the sum of the raw arithmetic
+prices on its rows. Each pass reads and writes one stop and
+tests it once. The decision count includes $k+1$ carries per
+row per pass and [fits](URMTableChildCost.lean) the original
+$a+1$ positions. An empty table needs no adders.
+
+The [group reader](URMStreamChildGroups.lean) returns the
+restored bits. The [join](URMStreamChildPairs.lean) carries
+the right table in the accumulator during the left return pass.
+Each subsequent right scan uses the restored bits. For each
+of the three charges $F$, the total for tables $X,Y$ is
+$F(X)+|X|F(Y)$ where $|X|$ counts rows.
+
+When the right table is empty the left scan may have no local
+visits to pay for it. The [subtree count](URMTableChildVisits.lean)
+charges each unary or left scan to its child's stored rows.
+Repeated right scans contribute one row per ordered pair at a
+join. There are at most $J_{\rm vis}$ stored rows, by the
+emission bound, and at most $J_{\rm vis}$ pairs, since each
+pair has a candidate code. Thus the [two-pass gate bound](URMTableChildPrice.lean)
+is $4J_{\rm vis}\sigma_b$. Including raw pops gives
+$5J_{\rm vis}\sigma_b$ in addition to the probe charges.
 
 ### Generating rank codes in order (PARTIAL, Lean UNVERIFIED)
 
@@ -1248,7 +1266,7 @@ unary marks alongside the bodies. Closing a group inserts one
 delimiter. Empty groups retain their position. The [node](URMStreamNode.lean)
 runs the stack writer on a stop, drains it for the parent and
 passes up a writer for the description. The [word implementation](URMStreamWordTree.lean)
-feeds the child tapes into these same group scans. For [each node
+feeds the child tapes into the two-pass word reader. For [each node
 type](URMStreamWordBatch.lean), the stack writer emits the raw rows
 of the reference transition. The [drain](URMStreamWordNode.lean)
 returns the same parent tape and charges raw and probe arithmetic
@@ -1344,11 +1362,11 @@ projection sign. A failed scan runs idle rounds with empty masks
 and discards the entry.
 
 The [table traversal](URMForestAcross.lean) preserves multiplicity.
-[Forest.build_with_carries](URMForestProducer.lean) covers the new
-tests in the original allowance. [Forest.wordRead_eq](URMForestWordInput.lean)
+[Forest.build_all_carries](URMForestProducer.lean) covers the raw
+and child carry tests in the original allowance. [Forest.wordRead_eq](URMForestWordInput.lean)
 identifies the complete value and transfer count with the
 [earlier reader](URMForestInput.lean) on any string. It adds the
-raw and probe gates and the raw carry tests of the decoded tree.
+raw, probe and child gates and the raw and child carry tests of the decoded tree.
 [Forest.scan_solver](URMForestSolver.lean) transfers the
 optimum, histogram and indexing results on valid encodings under
 the same weight and mask hypotheses. [Forest.wordPrepare_bounds](URMForestWordInput.lean)
@@ -1362,13 +1380,13 @@ The full bit-time proof remains written only. Open costs include
 representing the raw and description writers and their captured bits, local
 linker lists, physical stacks, buffers in the raw and child readers,
 dispatch on decoded counts, indexed buffer access, dimension
-arithmetic in child and description readers, other list and call
+arithmetic in the description reader, other list and call
 stack operations, constructing circuits for decoded dimensions,
 wiring and fan-out. Other loops, routing inputs, local values,
 remaining constant banks, variable-length transfers and storage
 also need bit implementations and bounds.
 The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
-includes both word readers and the revised walk bounds. The 44-page PDF at
+includes the child word passes and revised walk bounds. The 44-page PDF at
 `e4c75fa0895d` awaits a coordinator rebuild.
 
 ### Finite checks
@@ -1415,7 +1433,9 @@ The [table scan audit](urm-table-scan-audit.py) recovered 5,481
 rows in 3,213 scans across all 63 suffixes through length five.
 Cases include zero slots, empty tables, repeated rows and mixed
 dimensions. All 1,008 tests of adjacent tables and the corresponding
-nested scan charges passed. The separate query loop restored the query for
+nested scan charges passed. The 252 empty left tables triggered
+no right scans. There were 441 scans of empty right tables.
+The separate query loop restored the query for
 all 16,129 ordered pairs of bit strings up to length six. The
 71,508 paired positions took 143,016 reads, the same number of
 writes and 262,911 end tests. The single-pass reader agreed with
@@ -1432,9 +1452,12 @@ small frames. The fixed loop consumed 30,686 bits with 38,560
 carry tests on 7,874 cases, including 4,817 truncated sources.
 The audit checked exact charges
 and suffix preservation in 23,058 insertions with 17,136 hits,
-and 370 stack and table round trips. All 3,213 scans matched
-the predicted intermediate reversal and restored the input,
-with 352,296 reads, 352,296 writes and 72,576 tests in total.
+and 370 stack and table round trips. Reading the 908 stored rows
+on those round trips used 1,487,040 gates and 43,956 carry tests.
+All 3,213 suffix scans matched the predicted intermediate
+reversal and restored the input, with 352,296 reads, 352,296
+writes and 9,877,140 arithmetic gates. The 72,576 marker and
+tag tests and 290,682 carries gave 363,258 decisions.
 
 Each [combined replay](urm-trial-audit.py) produced 129 stored
 tables with 1,983 new keys and 59 hits. The combined length at
@@ -1451,8 +1474,13 @@ tests plus 7,894 marker and tag tests gave 83,541 decisions.
 The 133 child scans,
 including 21 right scans for the 21 left rows at joins, covered
 2,164 rows. The two passes together took 170,732 reads, 170,732
-writes and 16,658 decisions on 4,594 markers and 12,064 unary
-bits. In 96 insertion groups array order differed from gap order.
+writes and 175,060 decisions on 4,594 markers, 12,064 unary
+bits and 158,402 carries. Their arithmetic used 85,000 tag gates
+and 6,451,530 length gates. The [producer](urm-producer-audit.py)
+checked the row identity and visit bound at all 129 subtrees.
+Across the 13 trees, the 2,164 scanned rows plus 13 root rows
+and 21 stored right rows equaled the 1,983 stored rows plus
+215 join pairs. In 96 insertion groups array order differed from gap order.
 
 The [paired writer replay](urm-stream-audit.py) checked all 63
 suffixes through length five on 64 patterns of group sizes.
@@ -1467,14 +1495,15 @@ bit operations.
 
 | Order | Key comparisons | Probe width gates | Reads | Writes | Control tests |
 |---|---:|---:|---:|---:|---:|
-| Array | 81,978 | 160,079,575 | 18,575,867 | 18,655,641 | 16,940,941 |
-| Gap | 81,990 | 160,139,055 | 18,579,927 | 18,659,701 | 16,945,939 |
+| Array | 81,978 | 160,079,575 | 18,575,867 | 18,655,641 | 17,099,343 |
+| Gap | 81,990 | 160,139,055 | 18,579,927 | 18,659,701 | 17,104,341 |
 
 Each run of 2,160 groups used 183,277,032 gates. Counting the
 enables took 33,935, advancing the counter 10,368,854, admission
 131,967,490 and trials 40,906,753. The trials included 11,989,791
-compression gates. Adding the probe width gates and 3,122,135 raw
-gates gives 346,478,742 outer gates in array order and 346,538,222 in gap
+compression gates. Adding the probe width gates, 3,122,135 raw
+gates and 6,536,530 child scan gates gives 353,015,272 outer
+gates in array order and 353,074,752 in gap
 order. The separate comparison meter recorded 7,337,904 and
 7,339,044 gates respectively.
 All 26 failed forest tests cleared nonempty retained masks.

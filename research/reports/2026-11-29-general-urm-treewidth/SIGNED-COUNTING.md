@@ -1660,8 +1660,8 @@ passes on the original description writer. The [traversal](URMStreamWordTree.lea
 constructs both children once. Only the child scans repeat.
 The [input reader](URMForestWordInput.lean) uses this traversal
 between slot assignment and linking. On arbitrary input it adds
-the raw and probe gates and the raw carry tests of the decoded
-tree. The program, unread suffix and transfers are unchanged.
+the raw, probe and child gates and the raw and child carry tests
+of the decoded tree. The program, unread suffix and transfers are unchanged.
 
 #### Reading stored tables (PARTIAL, Lean UNVERIFIED)
 
@@ -1691,7 +1691,7 @@ prepends the head emissions and keeps its action group even on
 failure. This preserves the nested actions, order, multiplicities,
 visits and group costs without an intermediate decoded table.
 
-The producer realizes this fold in [two passes](URMTableRewind.lean).
+The [reference fold](URMTableRewind.lean) uses two passes.
 Start each [pass](URMTableTurn.lean) above a fresh stop and move
 whole records in their original bit order. The first pass reverses
 the row sequence and consumes the source stop. Start the second
@@ -1710,15 +1710,38 @@ $$
 \end{aligned}
 $$
 
-Each pass reads and writes $L_X$ bits, including the stops, and
-tests $C_X$ markers and unary bits. The full scan costs $4L_X$
-transfers and $2C_X$ tests. Since $2(6b+3)\le C_{\rm tab}$,
-the same position allowances cover a scan with $a+1$ positions.
+The producer has a stronger invariant than a prefix of encoded
+rows. The stored keys are canonical and their dimensions are
+bounded by $3b$. This holds after consuming each row and after
+reversal. The [word pass](URMTableChildTurn.lean) uses this
+proof to feed the same dimension counters and fixed countdown
+as for a raw pop. It moves the record reconstructed from their
+output. Both passes preserve the fixed bits, including inactive
+fields, and the second restores the table above the exact suffix.
 
-At a [join](URMStreamPairs.lean) the left return pass carries the
+Put $w_i=k_i-u_i-v_i-2$. Each pass reads and writes $L_X$ bits,
+including the stops, tests $C_X$ markers and unary bits, and
+makes $w_i+1$ carry tests for row $i$. Reversal preserves all
+three sums. The [two passes](URMTableChildRewind.lean) cost
+
+$$
+\begin{aligned}
+ \text{transfers}&\quad 4L_X,\\
+ \text{decisions}&\quad 2\Bigl(C_X+\sum_i(w_i+1)\Bigr)=2(L_X+a),\\
+ \text{gates}&\quad 2\sum_i\bigl(5d(u_i+v_i)+5h(v_i+w_i+1)\bigr)
+       \le 2a\sigma_b .
+\end{aligned}
+$$
+
+Since $2(K_b+2)\le C_{\rm tab}$, the [original positions](URMTableChildCost.lean)
+cover the new control count. The empty table uses four transfers,
+two decisions and no gates.
+
+The [group reader](URMStreamChildGroups.lean) returns the rebuilt
+table as well as the batch. At a [join](URMStreamChildPairs.lean) the left return pass carries the
 current right table in its accumulator. Each left row scans the
 right table and passes its restored bits to the next iteration.
-For either full cost $F$ the exact total on tables $X,Y$ with
+For each full cost $F$ the exact total on tables $X,Y$ with
 $a,c$ rows is $F(X)+aF(Y)$. There are $2((a+1)+a(c+1))$ marker
 tests, including two stops per empty right scan. An empty left
 table triggers no right scans.
@@ -1726,6 +1749,31 @@ The [position bound](URMTableCost.lean) per node is
 $(S+1)^2\le4S^2\le4\cdot2^A$, since $S\ge1$ and $S^2C\le2^A$.
 The [two counts](URMTableBudget.lean) are independent of the visits
 to proposals, so an empty table still pays for its stop.
+
+#### Charging repeated scans (PARTIAL, Lean UNVERIFIED)
+
+When $c=0$, a join can have $a$ left rows and no local visits.
+Count rows on a whole subtree. Write $U_s$ for scanned rows,
+counting the two passes together as one occurrence and including
+every repeated right scan. Let $Z$ be the sum of all stored
+table sizes in rows, $z$ the root size and $Z_R$ the sum of the
+sizes of right children of joins. Let $P$ sum $ac$ over joins.
+Every non-root table other than a right child is scanned once.
+Each right table contributes $ac$ scanned rows in place of its
+$c$ stored rows. The [row identity](URMTableChildVisits.lean) is
+
+$$
+ U_s+z+Z_R=Z+P .
+$$
+
+Collection gives at most one stored row per emission, so
+$Z\le J_{\rm vis}$. Each pair has at least the zero candidate
+code, even if none passes admission. Thus $P\le J_{\rm vis}$
+and $U_s+z\le 2J_{\rm vis}$. Multiplying by $2\sigma_b$ per
+scanned row gives [at most](URMTableChildPrice.lean)
+$4J_{\rm vis}\sigma_b$ gates for child scans. The raw pops add
+at most $J_{\rm vis}\sigma_b$. No assumption on the sizes of
+the two tables relative to each other is needed.
 
 ### Generating and testing rank codes (PARTIAL, Lean UNVERIFIED)
 
@@ -1944,9 +1992,10 @@ Writing and reading the child record adds $2U\le 4W_*$ transfers
 once per group. Thus the transfer allowance per visit is
 $T_b=4W_*+4B_d(V_*)+4(V_*d+2)$.
 
-[Forest.build_with_carries](URMForestProducer.lean) reserves
-room for the raw tests during collection. [Stream.wordProduce_bound](URMStreamWordTree.lean)
-accounts for the gates and tests of both readers. The
+[Forest.build_all_carries](URMForestProducer.lean) reserves
+room for the raw tests during collection and for both passes
+over each child table. [Stream.wordProduce_bound](URMStreamWordTree.lean)
+accounts for the arithmetic and control of all three readers. The
 [input reader](URMForestWordInput.lean) adds the description
 tests. With $J_{\rm vis}$ visits and
 $P_{\rm tab}=4D(2^A+2^{2A})$ positions for scanning and collection,
@@ -1954,7 +2003,7 @@ the three additional bounds are
 
 $$
 \begin{aligned}
- \text{gates} &\quad J_{\rm vis}(\Gamma_b+\Xi_b+\sigma_b)+D2^{2A}\rho_b,\\
+ \text{gates} &\quad J_{\rm vis}(\Gamma_b+\Xi_b+5\sigma_b)+D2^{2A}\rho_b,\\
  \text{transfers} &\quad J_{\rm vis}T_b+8P_{\rm tab}(K_b+1),\\
  \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+F_{\rm desc}.
 \end{aligned}
@@ -1976,7 +2025,7 @@ An initial solve and either walk pay once, with $J_{\rm vis}\le D2^A$.
 The probe allowance uses $D2^{2A}$. Raw arithmetic, child scans
 and code loops use $D2^A$. With $H_b=4(8(K_b+1)+C_{\rm tab})$, the
 coefficient of $D2^{2A}$ is $H_b+\rho_b$ and that of $D2^A$
-is $\Gamma_b+\Xi_b+T_b+7+H_b+\sigma_b$. Both are polynomial in $b$,
+is $\Gamma_b+\Xi_b+T_b+7+H_b+5\sigma_b$. Both are polynomial in $b$,
 using $\rho_b\le 5hK_b$.
 Each directional bound includes both description transfers.
 In the sum of these bounds the other direction's reservation covers
@@ -1989,14 +2038,14 @@ A unit per visit remains. The counts assume free constants and
 wiring. Open costs include representing the composed writers and
 their captured bits, local lists of payloads, actions and jobs,
 buffers in the raw and child readers, physical stack operations,
-dimension arithmetic in child and description readers, dispatch
+dimension arithmetic in the description reader, dispatch
 and circuit construction for decoded dimensions,
 implementing lists and call stacks, other branches and recursion bounds,
 routing other inputs, local values, the remaining constant banks,
 other variable-length transfers, storage and wire access. The
 full bit-time proof remains written only. The
 [paper source](../../../preprints/general-urm-treewidth/paper.tex)
-includes both word readers and both child table passes.
+includes the child word passes and revised indexing bounds.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
@@ -2073,10 +2122,15 @@ including the case $b=0$. All 3,213 scans recovered the expected
 5,481 rows and suffixes. Every intermediate reversal and restored
 table matched. The two passes moved 352,296 bits each way and
 tested 17,388 markers and 55,188 tag bits. The staged reference
-used half these counts. For each of 1,008 pairs
+used half these counts. The word loops added 290,682 carry
+tests for a total of 363,258 decisions. Their 665,280 tag gates
+and 9,211,860 length gates give 9,877,140 gates.
+For each of 1,008 pairs
 with suffixes, two consecutive reads found the correct boundary.
 The nested join traversal also matched the predicted totals for
-markers, transfers and decisions in each case. The 23,058
+markers, transfers, decisions and gates. The 252 empty left
+tables triggered no right scan. There were 441 scans of empty
+right tables. The 23,058
 individual insertions had 17,136 hits. Reads, prefix writes,
 decisions, comparison gates and preservation of the suffix agreed
 with the costs up to the first hit or stop. The 370 stack examples
@@ -2111,7 +2165,8 @@ giving 23,799,370 gates and 467,165 carry tests. Exactly nine
 pairs reached $\sigma_b$. On the 370 complete stacks it read
 48,004 bits and made $48{,}004+1{,}656=49{,}660$ decisions,
 including 39,946 carry tests. The tag and length gates numbered
-87,520 and 1,263,720 respectively.
+87,520 and 1,263,720 respectively. The scans of the resulting
+908 stored rows used 1,487,040 gates and 43,956 carry tests.
 The fixed loop also ran on every one- through five-bit initial
 word and every tape through six bits. The 3,057 complete and
 4,817 truncated cases used 30,686 reads, 38,560 carry tests
@@ -2139,7 +2194,13 @@ check eliminating $H$ matched each collection, including the
 370 stack examples. In both runs
 writes exceeded reads by 79,774 bits, exactly the total stored
 length. The bit tables supplied the group inputs. The two passes
-tested 4,594 markers and 12,064 dimension bits. The raw stack
+tested 4,594 markers, 12,064 dimension bits and 158,402 carries.
+This gives $2(85{,}366+2{,}164)=175{,}060$ decisions.
+The passes used 85,000 tag gates and 6,451,530 length gates.
+The [producer replay](urm-producer-audit.py) checked the row
+identity and gate bounds at each of the 129 subtrees. Over all
+13 trees it found $2{,}164+13+21=1{,}983+215$, including
+13 root rows and 21 rows stored by right children. The raw stack
 uses the older Python score-bit convention, converted before
 storing the selection field. Python buffers decoded rows to
 present them in forward order and may move suffix bytes internally.
@@ -2157,13 +2218,13 @@ nested length bits and 4,084 action flags.
 |---|---:|---:|---:|
 | Raw and admitted codes and child records | 989,538 | 989,538 | 78,253 |
 | Counter bank and phase tests | 1,352,374 | 1,352,374 | 38,896 |
-| Child scans | 170,732 | 170,732 | 16,658 |
+| Child scans | 170,732 | 170,732 | 175,060 |
 | Raw stacks | 81,499 | 81,499 | 83,541 |
 | Table insertion, array | 15,829,681 | 15,909,455 | 16,704,858 |
 | Table insertion, gap | 15,833,741 | 15,913,515 | 16,709,856 |
 | Branch description | 152,043 | 152,043 | 18,735 |
-| Total, array | 18,575,867 | 18,655,641 | 16,940,941 |
-| Total, gap | 18,579,927 | 18,659,701 | 16,945,939 |
+| Total, array | 18,575,867 | 18,655,641 | 17,099,343 |
+| Total, gap | 18,579,927 | 18,659,701 | 17,104,341 |
 
 The two insertion lines give alternatives. Only the table insertion
 costs changed between orders. In 96 insertion groups the array
@@ -2177,13 +2238,14 @@ one row per visit. The 2,042 pops used 7,894 marker and tag
 tests and 75,647 carry tests. Their 40,875 tag gates and
 3,081,260 length gates give 3,122,135 raw gates in either order.
 The outer preparation meter adds the raw and probe arithmetic
-to the group subtotal. Comparison and rendering are already
+and 6,536,530 child scan gates to the group subtotal.
+Comparison and rendering are already
 charged inside the producer.
 
 | Order | Probes | Comparison gates | Probe width gates | Outer preparation gates |
 |---|---:|---:|---:|---:|
-| Array | 81,978 | 7,337,904 | 160,079,575 | 346,478,742 |
-| Gap | 81,990 | 7,339,044 | 160,139,055 | 346,538,222 |
+| Array | 81,978 | 7,337,904 | 160,079,575 | 353,015,272 |
+| Gap | 81,990 | 7,339,044 | 160,139,055 | 353,074,752 |
 
 Each replay exercised 424 admitted insertions, 800 forgets, 1,976
 edge decisions and 37 admitted join codes. All 2,160 groups met
