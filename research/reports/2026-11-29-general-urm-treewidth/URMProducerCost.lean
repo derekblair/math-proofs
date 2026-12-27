@@ -31,7 +31,7 @@ theorem producer_bounds (n m : ℕ) (td : NiceTD V) (f : V → Fin (t+1)) :
     let z := produceGroups n m (outline td f)
     z.gates ≤ producerLimit t td ∧ z.visits ≤ td.nodeCount * 2^attemptBits (t+1) := by
   let c := schedule (unrestricted V) td f
-  have nodes : total (fun _ => 1) c = td.nodeCount := schedule_nodes _ _ _
+  have nodes : total (fun _ => 1) c = td.nodeCount := schedule_nodes (unrestricted V) td f
   have cost := total_bound (localCost m) (perLayer (t+1)) (layer_cost m) c
   have visits := visits_bound (base m : Word m) c
   rw [nodes] at cost visits

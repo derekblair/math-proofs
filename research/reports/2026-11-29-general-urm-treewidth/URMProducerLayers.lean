@@ -20,8 +20,6 @@ theorem edge_group (n m : ℕ) (e : Bus w) (x y : Fin b) (u : State b) :
   simp only [edgeGroup,rawEdge,Bool.false_eq_true,if_false,if_true,edgeSeeds,
     List.map_map,Function.comp_def,rawFinish]
 
-def keys (m : ℕ) (c : Tree b) := (table (compile (base m : Word m) c)).map Prod.fst
-
 def layer {α : Type} (m : ℕ) (c : Tree b) (a : α) : BranchGroup b α :=
   ⟨rawStates m c,a,localVisits (base m : Word m) c⟩
 

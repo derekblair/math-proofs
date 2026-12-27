@@ -56,10 +56,12 @@ theorem raw_payloads (m : ℕ) (tree : Tree b) :
     (rawStates m tree).map payload = rawInput m tree := by
   simp only [rawStates,rawInput,List.map_map,Function.comp_def]
 
+def keys (m : ℕ) (c : Tree b) := (table (compile (base m : Word m) c)).map Prod.fst
+
 theorem distinct_raw (m : ℕ) (tree : Tree b) :
     distinctRows (rawStates m tree) =
-      ⟨(table (compile (base m : Word m) tree)).map Prod.fst,localCost m tree⟩ := by
-  simp only [rawStates,distinct_spec,incoming_labels,table_incoming,localCost,
+      ⟨keys m tree,localCost m tree⟩ := by
+  simp only [keys,rawStates,distinct_spec,incoming_labels,table_incoming,localCost,
     nodeCost,incoming_gates,nodeGates]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Producer

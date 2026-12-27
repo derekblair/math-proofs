@@ -9,7 +9,7 @@ theorem prepare_spec (t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sy
     let m := td.introEdges.card
     let n := Nat.log 2 m + 1 + B
     let p := produceGroups n m (root t td)
-    let s := (tape (source t B td)).length
+    let s := (Template.tape (source t B td)).length
     prepareInput t B td a Q D =
       ⟨⟨linked t B td a Q D,(outside td.introEdges).card,
         p.gates+Fintype.card V * (5*(vertexLog V+1)),s+s,p.visits⟩,

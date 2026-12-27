@@ -68,8 +68,16 @@ theorem representative_spec (u : State b) :
     representative u = ⟨labelOf u,costOf (labelOf u)⟩ := by
   simp only [representative,select_spec,labelOf,key,costOf]
 
+/-- Encoding the control key reproduces both the bits and the price
+of the assembler's circuit on this payload. -/
+theorem representative_bits (u : State b) :
+    let z := representative u
+    Output.mk (encodeKey z.value) z.gates = render (payload u) := by
+  simp only [representative_spec,render_spec]
+
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Producer
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Producer.pick_price
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Producer.pick_first
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Producer.select_spec
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Producer.representative_spec
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Producer.representative_bits

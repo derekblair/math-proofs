@@ -8,7 +8,7 @@ variable {t k : ℕ}
 def fitSlot (t i : ℕ) : Fin (t+1) := if h : i < t+1 then ⟨i,h⟩ else 0
 
 theorem fit_slot (x : Fin (t+1)) : fitSlot t x.val = x := by
-  simp only [fitSlot,dif_pos x.isLt,Fin.eta]
+  rw [fitSlot,dif_pos x.isLt] <;> rfl
 
 def outlineBits : Outline (t+1) k → List Bool
   | .leaf => [false,false]

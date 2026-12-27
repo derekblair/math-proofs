@@ -10,12 +10,10 @@ structure Prepared (m : ℕ) where
   transfers : ℕ
   visits : ℕ
 
-/-- The only non-dimension input is a list of bits. The temporary
-description is written once and read once. The two visits to endpoint
-words (action creation and layout) pay separately for orientation. -/
-def readProgram (t B N q m : ℕ) (xs : List Bool) : Readout (Prepared m) :=
+/-- Write and read the temporary description once each. Pay for
+orientation both in action creation and in the input layout. -/
+def readAt (t B N q m k : ℕ) (xs : List Bool) : Readout (Prepared m) :=
   let n := Nat.log 2 m + 1 + B
-  let k := Nat.log 2 q
   let c := readOutline t k N xs
   let d := readDense (k+1) q n c.rest
   let g := d.value.value.length - m
@@ -23,6 +21,10 @@ def readProgram (t B N q m : ℕ) (xs : List Bool) : Readout (Prepared m) :=
   let w := emit [] (tape a.data)
   let z := consume t N g m (pairs c.value) d.value.value w.1
   ⟨⟨z.value,g,a.gates+d.value.gates,w.2+z.reads,a.visits⟩,d.rest,c.reads+d.reads⟩
+
+/-- The only non-dimension input is a list of bits. -/
+def readProgram (t B N q m : ℕ) (xs : List Bool) : Readout (Prepared m) :=
+  readAt t B N q m (Nat.log 2 q) xs
 
 variable {V : Type} [LinearOrder V] [Fintype V]
 
@@ -37,7 +39,7 @@ def prepareInput (t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 V
   readProgram t B td.nodeCount (Fintype.card V) td.introEdges.card (input t B td a Q D)
 
 theorem read_root (t : ℕ) (td : NiceTD V) (tail : List Bool) :
-    readOutline t (Nat.log 2 (Fintype.card V)) td.nodeCount (outlineBits (root t td) ++ tail) =
+    readOutline t (vertexLog V) td.nodeCount (outlineBits (root t td) ++ tail) =
       ⟨root t td,tail,(outlineBits (root t td)).length⟩ :=
   read_outline _ _ (height_bound td (fun _ => (0 : Fin (t+1)))) tail
 
@@ -64,10 +66,10 @@ theorem run_spec (t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 V
         tail,(input t B td a Q D).length⟩ := by
   have prev := replay_spec t B td a Q D
   unfold replay at prev
-  have dense := read_dense (Nat.log 2 td.introEdges.card + 1 + B) a Q D tail
-  unfold vertexLog at dense
-  simp only [readProgram,input,List.append_assoc,read_root,root_pairs,root_script,emit_spec,
-    List.append_nil,dense,guard_length,prev,List.length_append] <;> rfl
+  change readAt t B td.nodeCount (Fintype.card V) td.introEdges.card (vertexLog V)
+    (input t B td a Q D ++ tail) = _
+  simp only [readAt,input,List.append_assoc,read_root,root_pairs,root_script,emit_spec,
+    List.append_nil,read_dense,guard_length,prev,List.length_append] <;> rfl
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Producer
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Producer.read_root
