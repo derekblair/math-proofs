@@ -14,7 +14,7 @@ variable {M : CostModel} {A : Type} [Code A]
 private theorem pts_one {T : Type} [Code T] {F : A → T} (h : PTS M F) :
     PTS M fun a => [F a] := PTS.cons' h (PTS.const [])
 
-private theorem pts_recode (i : PTS M I) (j : PTS M J) (x : PTS M X) :
+theorem pts_recode (i : PTS M I) (j : PTS M J) (x : PTS M X) :
     PTS M fun a => Term.recode (I a) (J a) (X a) :=
   PTS.ite (c := fun a => X a = I a) (x.beq i) j x
 
