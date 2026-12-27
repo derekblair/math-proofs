@@ -387,8 +387,12 @@ def testDetFlow (W : ℕ) (A : List (List ℤ)) : Bool :=
   let r : Det.Reg → ℕ := Det.Reg.ctorIdx
   let e : ℕ → ℕ → ℤ := fun i j => (A.getD i []).getD j 0
   let s := storeOf [(r .size,unary m),(r .wid,unary (W+1)),(r .tab,(Det.records m W e).flatten)]
-  match runFlowA (Det.detFlow r) 34 100000 s with
-  | some t => t (r .acc) == enc (W+1) (laplace m A) &&
+  let F := Det.detFlow r
+  let ks := List.range 34
+  match simulateC ks 64 (flowProg F) (Det.detTicks m W / 64 + 2) 0
+      (some (F.entry some none),(ks.map s).toArray) with
+  | some (t,n) => n == Det.detTicks m W && n ≤ Det.detCost m W &&
+      t (r .acc) == enc (W+1) (laplace m A) &&
       (List.range 34).all (fun k => k == r .acc || t k == s k)
   | none => false
 

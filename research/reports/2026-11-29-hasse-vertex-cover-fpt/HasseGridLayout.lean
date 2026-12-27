@@ -637,23 +637,6 @@ def outChecks (Y A G X H S1 S2 R Bad T : K) : Flow K :=
 /-- A bound on the condition checks. -/
 def checksCost (a g h : ℕ) : ℕ := 2 + (3*a+3) + 2 + (2*g+2) + (3*h+3) + 2
 
-private theorem countBit_exact {R Bad : K} (hRB : R ≠ Bad) (b : Bool) {s : Store K}
-    {r : List Bool} (hR : s R = b :: r) :
-    Runs (countBit R Bad) s (s[R ↦ r][Bad ↦ unary (if b then 1 else 0) ++ s Bad])
-      ((if b then 1 else 0) + 1) := by
-  cases b with
-  | true =>
-    have e : execute (popCode R) s = (some true,s[R ↦ r]) := by simp [popCode,execute,hR]
-    refine (Runs.yes e (put_runs Bad true _)).congr ?_ rfl
-    simp [hRB.symm,unary_succ]
-  | false =>
-    have e : execute (popCode R) s = (some false,s[R ↦ r]) := by simp [popCode,execute,hR]
-    refine (Runs.no e Runs.nop).congr ?_ rfl
-    change s[R ↦ r] = s[R ↦ r][Bad ↦ s Bad]
-    symm
-    apply Function.update_eq_self_iff.mpr
-    rw [Function.update_of_ne hRB.symm]
-
 /-- Three tests, one push for each failure, two comparisons and a copy. -/
 def checksTicks (y a g b h : ℕ) :=
   3 + failures y a g b h + (3*min a g+3) + (2*g+2) + (3*min (g+b) h+3)

@@ -179,6 +179,80 @@ the relation computed by the oracle `Q`. -/
 def orderSweep (D E B T F P P' X Y X' Y' R Bad : K) (Q p : Flow K) : Flow K :=
   sweep D E B T F (ordered D P P' X Y T X' Y' R Bad Q p)
 
+/-- Count the tests and borrow chain on every tuple. Only a tuple without
+violations incurs its payload cost. -/
+def orderSweepTicks (b m : ℕ) (rel : ℕ → ℕ → Bool) (cq : ℕ → ℕ → ℕ) (cp : List ℕ → ℕ) :=
+  (∑ j ∈ Finset.range (b^m),
+    let w := unrank b m (b^m-1-j)
+    orderedTicks rel cq w (cp w) + decrementTicks b w + 1) + 1
+
+theorem orderSweepTicks_le {b m cqMax cpMax : ℕ} {rel : ℕ → ℕ → Bool}
+    {cq : ℕ → ℕ → ℕ} {cp : List ℕ → ℕ} (hb : 0 < b^m)
+    (leQ : ∀ x y, x < b → y < b → cq x y ≤ cqMax)
+    (leP : ∀ w : List ℕ, w.length = m → (∀ d ∈ w, d < b) → cp w ≤ cpMax) :
+    orderSweepTicks b m rel cq cp ≤
+      b^m*((m*(5*b+12+m*(10*b+cqMax+19))+1+(m*(2*b+4)+1)+(cpMax+2+2*m*m))+
+        m*(2*b+6)+5)+1 := by
+  let cap := (m*(5*b+12+m*(10*b+cqMax+19))+1+(m*(2*b+4)+1)+(cpMax+2+2*m*m))+
+    m*(2*b+6)+5
+  have bound : (∑ j ∈ Finset.range (b^m),
+      let w := unrank b m (b^m-1-j)
+      orderedTicks rel cq w (cp w) + decrementTicks b w + 1) ≤
+      ∑ _j ∈ Finset.range (b^m), cap := by
+    refine Finset.sum_le_sum fun j _ => ?_
+    let w := unrank b m (b^m-1-j)
+    have hw : ∀ d ∈ w, d < b := unrank_lt_of_pow hb _
+    have len : w.length = m := length_unrank _ _ _
+    have price := (orderedTicks_mono (rel := rel) (cq := cq) (w := w)
+      (leP w len hw)).trans (orderedTicks_le hw leQ)
+    have dec := decrementTicks_le b w
+    rw [len] at price dec
+    change orderedTicks rel cq w (cp w) + decrementTicks b w + 1 ≤ cap
+    unfold cap
+    omega
+  rw [Finset.sum_const,Finset.card_range,smul_eq_mul] at bound
+  exact Nat.add_le_add_right bound 1
+
+theorem orderSweep_exact {D E B T F P P' X Y X' Y' R Bad : K}
+    (h : [D,E,B,T,F,P,P',X,Y,X',Y',R,Bad].Nodup) {Q p : Flow K} {rel : ℕ → ℕ → Bool}
+    {Ok : Store K → Prop} {cq : ℕ → ℕ → ℕ} {cp : List ℕ → ℕ} {b m : ℕ} (hb : 0 < b^m)
+    (hQ : ExactOracle Q X Y R rel Ok b cq) (hS : Steady [D,P,P',X,Y,T,X',Y',R,Bad] Ok)
+    (G : ℕ → Store K)
+    (hD : ∀ j < b^m, G j D = ulist (unrank b m (b^m-1-j)))
+    (hDN : G (b^m) D = ulist (unrank b m (b^m-1)))
+    (hE : ∀ j ≤ b^m, G j E = []) (hB : ∀ j ≤ b^m, G j B = unary (b-1))
+    (hT : ∀ j ≤ b^m, G j T = []) (hF : ∀ j ≤ b^m, G j F = [])
+    (hP : ∀ j ≤ b^m, G j P = []) (hP' : ∀ j ≤ b^m, G j P' = [])
+    (hX : ∀ j ≤ b^m, G j X = []) (hY : ∀ j ≤ b^m, G j Y = [])
+    (hX' : ∀ j ≤ b^m, G j X' = []) (hY' : ∀ j ≤ b^m, G j Y' = [])
+    (hBad : ∀ j ≤ b^m, G j Bad = []) (hOk : ∀ j < b^m, Ok (G j))
+    (body : ∀ j < b^m, violations rel ([] : List ℕ) (unrank b m (b^m-1-j)) = 0 →
+      Runs p (G j) ((G (j+1))[D ↦ G j D]) (cp (unrank b m (b^m-1-j))))
+    (skip : ∀ j < b^m, violations rel ([] : List ℕ) (unrank b m (b^m-1-j)) ≠ 0 →
+      (G (j+1))[D ↦ G j D] = G j) :
+    Runs (orderSweep D E B T F P P' X Y X' Y' R Bad Q p) (G 0) (G (b^m))
+      (orderSweepTicks b m rel cq cp) := by
+  have h' := h
+  nodup_ne h'
+  obtain ⟨states, init, go, decStep, stop⟩ := sweep_control_exact
+    (D := D) (E := E) (B := B) (T := T) (F := F)
+    ⟨by assumption,by assumption,by assumption,by assumption,by assumption,
+      by assumption,by assumption,by assumption,by assumption,by assumption⟩ hb G hD hDN hE hB hT hF
+  rw [← init]
+  refine Runs.loop_of (c := running F)
+    (p := .seq (ordered D P P' X Y T X' Y' R Bad Q p) (decrement D E B T F))
+    (b^m) states G (fun j =>
+      let w := unrank b m (b^m-1-j)
+      orderedTicks rel cq w (cp w) + decrementTicks b w) go ?_ stop
+  intro j hj
+  have hl : [D,P,P',X,Y,T,X',Y',R,Bad].Nodup := by nodup_intro
+  have r := ordered_exact hl hQ hS (unrank b m (b^m-1-j))
+    (unrank_lt_of_pow hb _) (s := G j) (t := (G (j+1))[D ↦ G j D])
+    (hD j hj) (hP j hj.le) (hP' j hj.le) (hX j hj.le) (hY j hj.le)
+    (hT j hj.le) (hX' j hj.le) (hY' j hj.le) (hBad j hj.le) (hOk j hj) (body j hj) (skip j hj)
+    (by simp [*, hBad (j+1) hj])
+  exact r.seq (decStep j hj)
+
 theorem orderSweep_runs {D E B T F P P' X Y X' Y' R Bad : K}
     (h : [D,E,B,T,F,P,P',X,Y,X',Y',R,Bad].Nodup) {Q p : Flow K} {rel : ℕ → ℕ → Bool}
     {Ok : Store K → Prop} {cq cp b m : ℕ} (hb : 0 < b^m)

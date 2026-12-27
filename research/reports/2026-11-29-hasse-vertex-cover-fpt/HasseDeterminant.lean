@@ -173,9 +173,13 @@ variable {K : Type} [DecidableEq K]
 local notation:max s "[" k " ↦ " v "]" => Function.update s k v
 
 /-- Pushing false answers `never`. -/
+theorem neverOracle_exact (X Y R : K) (dm : ℕ) :
+    ExactOracle (put R false) X Y R never (fun _ => True) dm (fun _ _ => 1) :=
+  fun s _ _ _ _ _ _ _ => put_runs R false s
+
 theorem neverOracle (X Y R : K) (dm : ℕ) :
     Oracle (put R false) X Y R never (fun _ => True) dm 1 :=
-  fun s _ _ _ _ _ _ _ => (put_runs R false s).le le_rfl
+  fun s x y hx hy ok hX hY => (neverOracle_exact X Y R dm s x y hx hy ok hX hY).le le_rfl
 
 theorem compare_lt (a b : ℕ) : (compare a b == .lt) = decide (a < b) := by
   rcases lt_trichotomy a b with h | h | h
@@ -184,17 +188,21 @@ theorem compare_lt (a b : ℕ) : (compare a b == .lt) = decide (a < b) := by
   · simp [Nat.compare_eq_gt.mpr h,Nat.lt_asymm h]
 
 /-- The comparison of two unary numbers answers `below`. -/
-theorem belowOracle {X Y X' Y' R : K} (h : [X,Y,X',Y',R].Nodup) (dm : ℕ) :
-    Oracle (cmpFlow X Y X' Y' R (· == .lt)) X Y R below
-      (Holds [(X',[]),(Y',[])]) dm (3*dm+3) := by
-  intro s x y hx _ hOk hX hY
+theorem belowOracle_exact {X Y X' Y' R : K} (h : [X,Y,X',Y',R].Nodup) (dm : ℕ) :
+    ExactOracle (cmpFlow X Y X' Y' R (· == .lt)) X Y R below
+      (Holds [(X',[]),(Y',[])]) dm (fun x y => 3*min x y+3) := by
+  intro s x y _ _ hOk hX hY
   have h' := h
   nodup_ne h'
   have g : CmpRegs X Y X' Y' R := by constructor <;> assumption
-  refine ((cmpFlow_runs g _ hX hY (hOk (X',[]) (by simp)) (hOk (Y',[]) (by simp))).le le_rfl).congr
-    rfl (by simp only [compare_lt,below]) ?_
-  have := min_le_left x y
-  omega
+  exact (cmpFlow_runs g (· == .lt) hX hY (hOk (X',[]) (by simp)) (hOk (Y',[]) (by simp))).congr
+    (by simp only [compare_lt,below]) rfl
+
+theorem belowOracle {X Y X' Y' R : K} (h : [X,Y,X',Y',R].Nodup) (dm : ℕ) :
+    Oracle (cmpFlow X Y X' Y' R (· == .lt)) X Y R below
+      (Holds [(X',[]),(Y',[])]) dm (3*dm+3) := by
+  intro s x y hx hy hOk hX hY
+  exact (belowOracle_exact h dm s x y hx hy hOk hX hY).le (by omega)
 
 /-! ### The register file -/
 
@@ -320,6 +328,64 @@ theorem readCost_mono {a b : ℕ} (h : a ≤ b) (W : ℕ) : readCost a W ≤ rea
   have h2 := Nat.mul_le_mul_right W (show a+1 ≤ b+1 by omega)
   omega
 
+/-! ### Exact durations
+
+Neither the signs of the matrix entries nor reduction modulo the word
+width affect these charges. The digit, position and inversion count
+belong to the tuple being visited. -/
+
+/-- Read row `d` of column `i` and advance to the next column. -/
+def factorTicks (m W i d : ℕ) :=
+  2*d+3 + (2*(i*m)+2) + (2*(W+1)+2) + readCost (i*m+d) (W+1) + mulCost (W+1) +
+    (2*(W+1)+2) + (2*m+2) + (2*d+3)
+
+theorem factorTicks_le {m i d : ℕ} (W : ℕ) (hi : i < m) (hd : d < m) :
+    factorTicks m W i d ≤ stepCost m W := by
+  have h1 := readCost_mono (index_lt hi hd).le (W+1)
+  have h2 := Nat.mul_le_mul_right m hi.le
+  unfold factorTicks stepCost
+  omega
+
+/-- Include the final test, restoration of the tuple and clearing the column base. -/
+def productTicks (m W : ℕ) (w : List ℕ) :=
+  ((∑ i ∈ Finset.range m, (factorTicks m W i (w.getD i 0) + 1)) + 1) +
+    (((w.reverse.map fun a => 2*a+4).sum + 1) + (m*m+1))
+
+theorem productTicks_le {m : ℕ} (W : ℕ) {w : List ℕ}
+    (hl : w.length = m) (hw : ∀ d ∈ w, d < m) :
+    productTicks m W w ≤ productCost m W := by
+  have steps : (∑ i ∈ Finset.range m, (factorTicks m W i (w.getD i 0) + 1)) ≤
+      ∑ _i ∈ Finset.range m, (stepCost m W + 1) := by
+    refine Finset.sum_le_sum fun i hi => ?_
+    have h := Finset.mem_range.mp hi
+    have hw' : i < w.length := by omega
+    rw [List.getD_eq_getElem _ _ hw']
+    exact Nat.add_le_add_right (factorTicks_le W h (hw _ (List.getElem_mem hw'))) 1
+  rw [Finset.sum_const,Finset.card_range,smul_eq_mul] at steps
+  have back := List.sum_le_length_nsmul (w.reverse.map fun a => 2*a+4) (2*m+4) fun y hy => by
+    obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hy
+    have := hw a (List.mem_reverse.mp ha)
+    omega
+  simp only [List.length_map,List.length_reverse,hl,smul_eq_mul] at back
+  unfold productTicks productCost
+  omega
+
+/-- The sign phase visits every pair, negates once per inversion and
+drains the restored inversion counter. -/
+def signTicks (W : ℕ) (w : List ℕ) :=
+  let v := violations below [] w
+  pairsTicks below (fun x y => 3*min x y+3) w + ((v*(6*W+13)+v+2) + (v+1))
+
+def termTicks (m W : ℕ) (w : List ℕ) :=
+  3*W+7 + (productTicks m W w + (signTicks W w + (8*W+16)))
+
+/-- All tuples pay for filtering and decrement. Only those with
+distinct digits pay for the signed product. The final wrap restores
+the maximal tuple, with `m*m` unary cells including its separators. -/
+def detTicks (m W : ℕ) :=
+  (3*(W+1)+2) + (2*m+2) + 1 + (2*m+2+(m*(2*(m-1)+4)+1)) +
+    orderSweepTicks m m never (fun _ _ => 1) (termTicks m W) + (m*m+1) + m
+
 /-! ### Arithmetic of the expansion -/
 
 theorem diag_concat (A : ℕ → ℕ → ℤ) (k : ℕ) (l : List ℕ) (d : ℕ) :
@@ -346,6 +412,35 @@ theorem violations_le (rel : ℕ → ℕ → Bool) (acc rest : List ℕ) :
     rw [violations]
     simp only [List.length_cons] at h1 ⊢
     nlinarith
+
+theorem signTicks_le {m : ℕ} (W : ℕ) {w : List ℕ}
+    (hl : w.length = m) (hw : ∀ d ∈ w, d < m) :
+    signTicks W w ≤ signCost m W := by
+  have cmp : ∀ x y : ℕ, x < m → y < m → 3*min x y+3 ≤ 3*m+3 := by
+    intro x y hx _
+    omega
+  have scan := pairsTicks_le below (cq := fun x y => 3*min x y+3) (b := 3*m+3) cmp w hw
+  rw [hl] at scan
+  have inv : violations below [] w ≤ 2*m*m := by
+    simpa [hl] using violations_le below [] w
+  have neg := Nat.mul_le_mul_right (6*W+13) inv
+  simp only [signTicks,signCost]
+  omega
+
+theorem termTicks_le {m : ℕ} (W : ℕ) {w : List ℕ}
+    (hl : w.length = m) (hw : ∀ d ∈ w, d < m) :
+    termTicks m W w ≤ termCost m W := by
+  have prod := productTicks_le W hl hw
+  have sign := signTicks_le W hl hw
+  unfold termTicks termCost
+  omega
+
+theorem detTicks_le (W : ℕ) {m : ℕ} (hm : 0 < m) : detTicks m W ≤ detCost m W := by
+  have sweep := orderSweepTicks_le (rel := never) (cq := fun _ _ => 1) (cp := termTicks m W)
+    (cqMax := 1) (cpMax := termCost m W) (pow_pos hm m) (fun _ _ _ _ => le_rfl)
+    (fun _ hl hw => termTicks_le W hl hw)
+  unfold detTicks detCost
+  omega
 
 /-- The partial sums of the Leibniz expansion over the first `j` rounds. -/
 def psum (m : ℕ) (A : ℕ → ℕ → ℤ) (j : ℕ) : ℤ :=
@@ -430,8 +525,7 @@ theorem factorStep_runs (hr : Function.Injective r) {m W : ℕ} {A : ℕ → ℕ
     Runs (factorStep r) s
       (s[r .D ↦ ulist rest][r .P ↦ unary d ++ false :: s (r .P)][r .base ↦ unary ((i+1)*m)]
         [r .prod ↦ enc (W+1) (x * A d i)])
-      (2*d+3 + (2*(i*m)+2) + (2*(W+1)+2) + readCost (i*m+d) (W+1) + mulCost (W+1) +
-        (2*(W+1)+2) + (2*m+2) + (2*d+3)) := by
+      (factorTicks m W i d) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have ne : ∀ {a b : Reg}, a ≠ b → r a ≠ r b := fun h e => h (hr e)
   have z := hs.empty
@@ -498,15 +592,16 @@ theorem factorStep_runs (hr : Function.Injective r) {m W : ℕ} {A : ℕ → ℕ
     refine (transferRun_runs (ne (by decide)) (ne (by decide)) (ne (by decide)) (r := ulist rest)
       (by simpa [hr'] using hD) (by simp [hr',z .T (by decide)])).congr ?_ rfl
     simp [hr']
-  refine (c1.seq (c2.seq (c3.seq (c4.seq (c5.seq (c6.seq (c7.seq c8))))))).congr ?_ (by omega)
+  refine (c1.seq (c2.seq (c3.seq (c4.seq (c5.seq (c6.seq (c7.seq c8))))))).congr ?_
+    (by simp only [factorTicks,Nat.add_assoc])
   funext k
   chain_at k [r .D,r .P,r .base,r .prod]
 
-theorem productFlow_runs (hr : Function.Injective r) {m W : ℕ} {A : ℕ → ℕ → ℤ} {s : Store K}
+theorem productFlow_exact (hr : Function.Injective r) {m W : ℕ} {A : ℕ → ℕ → ℤ} {s : Store K}
     (hs : Frame r m W A s) {w : List ℕ} (hl : w.length = m) (hw : ∀ d ∈ w, d < m)
     (hD : s (r .D) = ulist w) (hP : s (r .P) = []) (hb : s (r .base) = [])
     (hp : s (r .prod) = enc (W+1) 1) :
-    RunsLE (productFlow r) s (s[r .prod ↦ enc (W+1) (diag A 0 w)]) (productCost m W) := by
+    Runs (productFlow r) s (s[r .prod ↦ enc (W+1) (diag A 0 w)]) (productTicks m W w) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have ne : ∀ {a b : Reg}, a ≠ b → r a ≠ r b := fun h e => h (hr e)
   have hS : ∀ i, Frame r m W A (prodStage r s m W A w i) := fun i =>
@@ -521,14 +616,14 @@ theorem productFlow_runs (hr : Function.Injective r) {m W : ℕ} {A : ℕ → �
     funext k
     simp only [prodStage,List.drop_zero,List.take_zero,List.reverse_nil,Nat.zero_mul,e]
     chain_at k [r .D,r .P,r .base,r .prod]
-  have loop := RunsLE.loop_of (c := peekCode (r .D)) (p := factorStep r) m
-    (prodStage r s m W A w) (prodStage r s m W A w) (stepCost m W)
+  have loop := Runs.loop_of (c := peekCode (r .D)) (p := factorStep r) m
+    (prodStage r s m W A w) (prodStage r s m W A w) (fun i => factorTicks m W i (w.getD i 0))
     (fun i hi => peekCode_cons (hDi i hi))
     (fun i hi => by
       have hd := hw _ (List.getElem_mem (show i < w.length by omega))
       have f := factorStep_runs hr (hS i) (x := diag A 0 (w.take i)) hd hi (hDi i hi)
         (by simp [prodStage,hr']) (by simp [prodStage])
-      refine RunsLE.congr (f.le le_rfl) rfl ?_ ?_
+      refine f.congr ?_ ?_
       · have e1 : ulist (w.take (i+1)).reverse =
             unary (w[i]'(by omega)) ++ false :: ulist (w.take i).reverse := by
           have := List.take_succ_eq_append_getElem (l := w) (i := i) (by omega)
@@ -542,10 +637,7 @@ theorem productFlow_runs (hr : Function.Injective r) {m W : ℕ} {A : ℕ → �
         funext k
         simp only [prodStage,e1,e2]
         chain_at k [r .D,r .P,r .base,r .prod]
-      · have h1 := readCost_mono (index_lt hi hd).le (W+1)
-        have h2 := Nat.mul_le_mul_right m hi.le
-        unfold stepCost
-        omega)
+      · rw [List.getD_eq_getElem _ _ (by omega : i < w.length)])
     (peekCode_nil (by simp [prodStage,hr',← hl]))
   rw [h0] at loop
   have ht : w.take m = w := by rw [← hl]; exact List.take_length
@@ -556,18 +648,18 @@ theorem productFlow_runs (hr : Function.Injective r) {m W : ℕ} {A : ℕ → �
   have c3 := dropAll_eq (A := r .base) (unary (m*m))
     (s := (prodStage r s m W A w m)[r .P ↦ []][r .D ↦ ulist w.reverse.reverse ++
       prodStage r s m W A w m (r .D)]) (by simp [prodStage,hr'])
-  refine (loop.seq ((c2.le le_rfl).seq (c3.le le_rfl))).congr rfl ?_ ?_
+  refine (loop.seq (c2.seq c3)).congr ?_ ?_
   · funext k
     simp only [prodStage,ht,hdr,List.reverse_reverse]
     chain_at k [r .D,r .P,r .base,r .prod]
-  · have h1 := List.sum_le_length_nsmul (w.reverse.map fun a => 2*a+4) (2*m+4) fun y hy => by
-      obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hy
-      have := hw a (List.mem_reverse.mp ha)
-      omega
-    simp only [List.length_map,List.length_reverse,hl,smul_eq_mul] at h1
-    simp only [length_unary]
-    unfold productCost
-    omega
+  · rw [length_unary,productTicks]
+
+theorem productFlow_runs (hr : Function.Injective r) {m W : ℕ} {A : ℕ → ℕ → ℤ} {s : Store K}
+    (hs : Frame r m W A s) {w : List ℕ} (hl : w.length = m) (hw : ∀ d ∈ w, d < m)
+    (hD : s (r .D) = ulist w) (hP : s (r .P) = []) (hb : s (r .base) = [])
+    (hp : s (r .prod) = enc (W+1) 1) :
+    RunsLE (productFlow r) s (s[r .prod ↦ enc (W+1) (diag A 0 w)]) (productCost m W) :=
+  (productFlow_exact hr hs hl hw hD hP hb hp).le (productTicks_le W hl hw)
 
 theorem negStep_runs (hr : Function.Injective r) {m W : ℕ} {A : ℕ → ℕ → ℤ} {s : Store K}
     (hs : Frame r m W A s) {y : ℤ} (hp : s (r .prod) = enc (W+1) y) :
@@ -609,25 +701,25 @@ theorem negStep_avoids (hr : Function.Injective r) {x : Reg}
   exact ⟨(ne (by simp)).symm,(ne (by simp)).symm,(ne (by simp)).symm,(ne (by simp)).symm,
     (ne (by simp)).symm,(ne (by simp)).symm,(ne (by simp)).symm⟩
 
-theorem signFlow_runs (hr : Function.Injective r) {m W : ℕ} {A : ℕ → ℕ → ℤ} {s : Store K}
-    (hs : Frame r m W A s) {w : List ℕ} (hl : w.length = m) (hw : ∀ d ∈ w, d < m)
+theorem signFlow_exact (hr : Function.Injective r) {m W : ℕ} {A : ℕ → ℕ → ℤ} {s : Store K}
+    (hs : Frame r m W A s) {w : List ℕ} (hw : ∀ d ∈ w, d < m)
     (hD : s (r .D) = ulist w) (hP : s (r .P) = []) (hB : s (r .Bad) = []) {y : ℤ}
     (hp : s (r .prod) = enc (W+1) y) :
-    RunsLE (signFlow r) s
-      (s[r .prod ↦ enc (W+1) ((-1) ^ violations below ([] : List ℕ) w * y)]) (signCost m W) := by
+    Runs (signFlow r) s
+      (s[r .prod ↦ enc (W+1) ((-1) ^ violations below ([] : List ℕ) w * y)]) (signTicks W w) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have ne : ∀ {a b : Reg}, a ≠ b → r a ≠ r b := fun h e => h (hr e)
   have z := hs.empty
   obtain ⟨v,hv⟩ : ∃ v, violations below ([] : List ℕ) w = v := ⟨_,rfl⟩
-  rw [hv]
-  have hQ := belowOracle (X := r .X) (Y := r .Y) (X' := r .X'') (Y' := r .Y'') (R := r .R)
+  simp only [signTicks,hv]
+  have hQ := belowOracle_exact (X := r .X) (Y := r .Y) (X' := r .X'') (Y' := r .Y'') (R := r .R)
     (nodup_regs hr (l := [.X,.Y,.X'',.Y'',.R]) (by decide)) m
   have hS : Steady [r .D,r .P,r .P',r .X,r .Y,r .T,r .X',r .Y',r .R,r .Bad]
       (Holds [(r .X'',[]),(r .Y'',[])]) :=
     steady_holds fun e he => by
       simp only [List.mem_cons,List.not_mem_nil,or_false] at he
       rcases he with rfl | rfl <;> simp [hr']
-  have c1 := pairs_runs (nodup_regs hr (l := [.D,.P,.P',.X,.Y,.T,.X',.Y',.R,.Bad]) (by decide))
+  have c1 := pairs_exact (nodup_regs hr (l := [.D,.P,.P',.X,.Y,.T,.X',.Y',.R,.Bad]) (by decide))
     hQ hS w hw hD hP (z .P' (by decide)) (z .X (by decide)) (z .Y (by decide)) (z .T (by decide))
     (z .X' (by decide)) (z .Y' (by decide)) (by
       intro e he
@@ -637,11 +729,11 @@ theorem signFlow_runs (hr : Function.Injective r) {m W : ℕ} {A : ℕ → ℕ �
       · exact z .Y'' (by decide))
   rw [hB,List.append_nil,hv] at c1
   let S : ℕ → Store K := fun j => s[r .prod ↦ enc (W+1) ((-1) ^ j * y)]
-  have c2 := times_runsLE (I := r .Bad) (I' := r .Bad') (ne (by decide))
-    (negStep_avoids hr (by decide)) (negStep_avoids hr (by decide)) v S (6*W+12)
+  have c2 := times_runs (I := r .Bad) (I' := r .Bad') (ne (by decide))
+    (negStep_avoids hr (by decide)) (negStep_avoids hr (by decide)) v S (fun _ => 6*W+12)
     fun j _ => by
-      refine ((negStep_runs hr (hs.update hr (by decide) _) (y := (-1) ^ j * y)
-        (by simp)).congr ?_ rfl).le le_rfl
+      refine (negStep_runs hr (hs.update hr (by decide) _) (y := (-1) ^ j * y)
+        (by simp)).congr ?_ rfl
       simp only [S,Function.update_idem,pow_succ]
       congr 2
       ring
@@ -650,23 +742,25 @@ theorem signFlow_runs (hr : Function.Injective r) {m W : ℕ} {A : ℕ → ℕ �
     funext k
     simp only [S,pow_zero,one_mul]
     chain_at k [r .prod,r .Bad,r .Bad']
-  rw [e0] at c2
+  rw [e0,Finset.sum_const,Finset.card_range,smul_eq_mul] at c2
   have c3 := dropAll_eq (A := r .Bad) (unary v)
     (s := (S v)[r .Bad ↦ unary v][r .Bad' ↦ []]) (by simp [hr'])
-  refine (c1.seq (c2.seq (c3.le le_rfl))).congr rfl ?_ ?_
+  refine (c1.seq (c2.seq c3)).congr ?_ ?_
   · have zb := z .Bad' (by decide)
     funext k
     simp only [S]
     chain_at k [r .prod,r .Bad,r .Bad']
-  · have hv2 : v ≤ 2*m*m := by
-      have := violations_le below ([] : List ℕ) w
-      rw [hv] at this
-      simpa [hl] using this
-    have h3 := Nat.mul_le_mul_right (6*W+13) hv2
-    have h4 : v*(6*W+12+1) = v*(6*W+13) := by ring
-    simp only [length_unary,hl]
-    unfold signCost
+  · have iter : v*(6*W+12+1) = v*(6*W+13) := by ring
+    rw [length_unary,iter]
     omega
+
+theorem signFlow_runs (hr : Function.Injective r) {m W : ℕ} {A : ℕ → ℕ → ℤ} {s : Store K}
+    (hs : Frame r m W A s) {w : List ℕ} (hl : w.length = m) (hw : ∀ d ∈ w, d < m)
+    (hD : s (r .D) = ulist w) (hP : s (r .P) = []) (hB : s (r .Bad) = []) {y : ℤ}
+    (hp : s (r .prod) = enc (W+1) y) :
+    RunsLE (signFlow r) s
+      (s[r .prod ↦ enc (W+1) ((-1) ^ violations below ([] : List ℕ) w * y)]) (signCost m W) :=
+  (signFlow_exact hr hs hw hD hP hB hp).le (signTicks_le W hl hw)
 
 theorem addIn_runs (hr : Function.Injective r) {m W : ℕ} {A : ℕ → ℕ → ℤ} {s : Store K}
     (hs : Frame r m W A s) {a b : ℤ} (ha : s (r .acc) = enc (W+1) a)
@@ -706,39 +800,44 @@ theorem addIn_runs (hr : Function.Injective r) {m W : ℕ} {A : ℕ → ℕ → 
     chain_at k [r .acc,r .prod,r .out]
   exact (c1.seq (c2.seq (c3.seq c4))).congr rfl (by omega)
 
-theorem termFlow_runs (hr : Function.Injective r) {m W : ℕ} {A : ℕ → ℕ → ℤ} {s : Store K}
+theorem termFlow_exact (hr : Function.Injective r) {m W : ℕ} {A : ℕ → ℕ → ℤ} {s : Store K}
     (hs : Frame r m W A s) {w : List ℕ} (hl : w.length = m) (hw : ∀ d ∈ w, d < m)
     (hD : s (r .D) = ulist w) (hP : s (r .P) = []) (hb : s (r .base) = [])
     (hB : s (r .Bad) = []) (hp : s (r .prod) = []) {a : ℤ} (ha : s (r .acc) = enc (W+1) a) :
-    RunsLE (termFlow r) s (s[r .acc ↦ enc (W+1) (a + term A w)]) (termCost m W) := by
+    Runs (termFlow r) s (s[r .acc ↦ enc (W+1) (a + term A w)]) (termTicks m W w) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have c1 := oneWord_runs (W := r .wid) (W' := r .W') (A := r .prod)
     (nodup_regs hr (l := [.wid,.W',.prod]) (by decide)) W hs.wid (hs.empty .W' (by decide)) hp
   have h1 := hs.update hr (x := .prod) (by decide) (enc (W+1) 1)
-  have c2 := productFlow_runs hr h1 hl hw (by simp [hr',hD]) (by simp [hr',hP]) (by simp [hr',hb])
+  have c2 := productFlow_exact hr h1 hl hw (by simp [hr',hD]) (by simp [hr',hP]) (by simp [hr',hb])
     (by simp)
   rw [Function.update_idem] at c2
   have h2 := hs.update hr (x := .prod) (by decide) (enc (W+1) (diag A 0 w))
-  have c3 := signFlow_runs hr h2 hl hw (by simp [hr',hD]) (by simp [hr',hP]) (by simp [hr',hB])
+  have c3 := signFlow_exact hr h2 hw (by simp [hr',hD]) (by simp [hr',hP]) (by simp [hr',hB])
     (y := diag A 0 w) (by simp)
   rw [Function.update_idem] at c3
   have h3 := hs.update hr (x := .prod) (by decide)
     (enc (W+1) ((-1) ^ violations below ([] : List ℕ) w * diag A 0 w))
   have c4 := addIn_runs hr h3 (a := a) (b := (-1) ^ violations below ([] : List ℕ) w * diag A 0 w)
     (by simp [hr',ha]) (by simp)
-  refine ((c1.le le_rfl).seq (c2.seq (c3.seq (c4.le le_rfl)))).congr rfl ?_ ?_
-  · have e : term A w = (-1) ^ violations below ([] : List ℕ) w * diag A 0 w := rfl
-    rw [e]
-    funext k
-    chain_at k [r .acc,r .prod]
-  · unfold termCost
-    omega
+  refine (c1.seq (c2.seq (c3.seq c4))).congr ?_ rfl
+  have e : term A w = (-1) ^ violations below ([] : List ℕ) w * diag A 0 w := rfl
+  rw [e]
+  funext k
+  chain_at k [r .acc,r .prod]
 
-theorem detFlow_runs (hr : Function.Injective r) {m W : ℕ} (hm : 0 < m) {A : ℕ → ℕ → ℤ}
+theorem termFlow_runs (hr : Function.Injective r) {m W : ℕ} {A : ℕ → ℕ → ℤ} {s : Store K}
+    (hs : Frame r m W A s) {w : List ℕ} (hl : w.length = m) (hw : ∀ d ∈ w, d < m)
+    (hD : s (r .D) = ulist w) (hP : s (r .P) = []) (hb : s (r .base) = [])
+    (hB : s (r .Bad) = []) (hp : s (r .prod) = []) {a : ℤ} (ha : s (r .acc) = enc (W+1) a) :
+    RunsLE (termFlow r) s (s[r .acc ↦ enc (W+1) (a + term A w)]) (termCost m W) :=
+  (termFlow_exact hr hs hl hw hD hP hb hB hp ha).le (termTicks_le W hl hw)
+
+theorem detFlow_exact (hr : Function.Injective r) {m W : ℕ} (hm : 0 < m) {A : ℕ → ℕ → ℤ}
     {s : Store K} (hs : Frame r m W A s)
     (h0 : ∀ x ∈ [Reg.D,.B,.acc,.prod,.P,.base,.Bad], s (r x) = []) :
-    RunsLE (detFlow r) s (s[r .acc ↦ enc (W+1) (Matrix.of fun i j : Fin m => A i j).det])
-      (detCost m W) := by
+    Runs (detFlow r) s (s[r .acc ↦ enc (W+1) (Matrix.of fun i j : Fin m => A i j).det])
+      (detTicks m W) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have ne : ∀ {a b : Reg}, a ≠ b → r a ≠ r b := fun h e => h (hr e)
   have z := hs.empty
@@ -782,20 +881,20 @@ theorem detFlow_runs (hr : Function.Injective r) {m W : ℕ} (hm : 0 < m) {A : �
     simp [detStage,hr',hx'.1,hx'.2.1,hx'.2.2,h0 x (by simp at hx ⊢; tauto)]
   have ezG : ∀ j, ∀ x, x ∉ [Reg.size,.wid,.tab,.D,.B,.acc,.prod,.P,.base,.Bad] →
       detStage r s m W A j (r x) = [] := fun j x hx => (hG j).empty x hx
-  have c5 := orderSweep_runs (nodup_regs hr (l := [.D,.E,.B,.T,.F,.P,.P',.X,.Y,.X',.Y',.R,.Bad])
-      (by decide)) hpow (neverOracle (r .X) (r .Y) (r .R) m) (fun _ _ _ _ _ => trivial)
+  have c5 := orderSweep_exact (nodup_regs hr (l := [.D,.E,.B,.T,.F,.P,.P',.X,.Y,.X',.Y',.R,.Bad])
+      (by decide)) hpow (neverOracle_exact (r .X) (r .Y) (r .R) m) (fun _ _ _ _ _ => trivial)
     (detStage r s m W A) hGD (by simp [detStage]) (fun j _ => ezG j .E (by decide))
     (fun j _ => by simp [detStage,hr']) (fun j _ => ezG j .T (by decide))
     (fun j _ => ezG j .F (by decide)) (fun j _ => zG j .P (by simp))
     (fun j _ => ezG j .P' (by decide)) (fun j _ => ezG j .X (by decide))
     (fun j _ => ezG j .Y (by decide)) (fun j _ => ezG j .X' (by decide))
     (fun j _ => ezG j .Y' (by decide)) (fun j _ => zG j .Bad (by simp)) (fun _ _ => trivial)
-    (cp := termCost m W)
+    (cp := termTicks m W)
     (fun j hj hv => by
-      have t := termFlow_runs hr (hG j) (w := unrank m m (m^m-1-j)) (length_unrank _ _ _)
+      have t := termFlow_exact hr (hG j) (w := unrank m m (m^m-1-j)) (length_unrank _ _ _)
         (unrank_lt_of_pow hpow _) (hGD j hj) (zG j .P (by simp)) (zG j .base (by simp))
         (zG j .Bad (by simp)) (zG j .prod (by simp)) (a := psum m A j) (by simp [detStage,hr'])
-      refine RunsLE.congr t rfl ?_ le_rfl
+      refine t.congr ?_ rfl
       have e : psum m A (j+1) = psum m A j + term A (unrank m m (m^m-1-j)) := by
         rw [psum,Finset.sum_range_succ,ite_eq_left hv]
         rfl
@@ -814,15 +913,22 @@ theorem detFlow_runs (hr : Function.Injective r) {m W : ℕ} (hm : 0 < m) {A : �
   have c6 := dropAll_eq (A := r .D) (ulist (unrank m m (m^m-1))) hN
   have c7 := dropAll_eq (A := r .B) (unary (m-1))
     (s := (detStage r s m W A (m^m))[r .D ↦ []]) (by simp [detStage,hr'])
-  refine ((c1.le le_rfl).seq ((c2.le le_rfl).seq ((c3.le le_rfl).seq ((c4.le le_rfl).seq
-    (c5.seq ((c6.le le_rfl).seq (c7.le le_rfl))))))).congr rfl ?_ ?_
+  refine (c1.seq (c2.seq (c3.seq (c4.seq (c5.seq (c6.seq c7)))))).congr ?_ ?_
   · rw [← psum_det]
     funext k
     simp only [detStage]
     chain_at k [r .acc,r .B,r .D]
-  · have h1 := length_ulist_unrank hm (m^m-1)
-    simp only [length_unary]
-    unfold detCost
+  · have drain : (ulist (unrank m m (m^m-1))).length = m*m := by
+      rw [unrank_last hm,length_ulist,List.sum_replicate,List.length_replicate,smul_eq_mul,
+        ← Nat.mul_succ,Nat.sub_add_cancel hm]
+    rw [drain,length_unary,detTicks]
     omega
+
+theorem detFlow_runs (hr : Function.Injective r) {m W : ℕ} (hm : 0 < m) {A : ℕ → ℕ → ℤ}
+    {s : Store K} (hs : Frame r m W A s)
+    (h0 : ∀ x ∈ [Reg.D,.B,.acc,.prod,.P,.base,.Bad], s (r x) = []) :
+    RunsLE (detFlow r) s (s[r .acc ↦ enc (W+1) (Matrix.of fun i j : Fin m => A i j).det])
+      (detCost m W) :=
+  (detFlow_exact hr hm hs h0).le (detTicks_le W hm)
 
 end HasseCounting.Stack.Det

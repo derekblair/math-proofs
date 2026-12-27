@@ -88,14 +88,24 @@ def finish : Flow Reg := .seq both (.seq clearTables (.seq levelWord position))
 def finishCost (n w l : ℕ) :=
   Det.detCost n w + Det.detCost n w + (clearCost n w + (levelWordCost w l + positionCost w))
 
+def finishTicks (n w l : ℕ) :=
+  Det.detTicks n w + Det.detTicks n w + (clearCost n w + (levelWordCost w l + positionCost w))
+
+theorem finish_exact (h : Scratch s w l) (hn : 0 < n) (A B : Entries) :
+    Runs finish (prepared s n w A B)
+      (s[a ↦ enc (w+1) (determinant n B)][b ↦ enc (w+1) ((l+1 : ℤ)*determinant n A)])
+      (finishTicks n w l) := by
+  let x := determinant n A
+  let y := determinant n B
+  have r1 := both_exact A B hn h.width h.divisor h.saved h.high
+  have r2 := clearTables_runs A B n w x y h.high
+  exact r1.seq (r2.seq ((levelWord_runs h x y).seq (position_runs h x y)))
+
 theorem finish_runs (h : Scratch s w l) (hn : 0 < n) (A B : Entries) :
     RunsLE finish (prepared s n w A B)
       (s[a ↦ enc (w+1) (determinant n B)][b ↦ enc (w+1) ((l+1 : ℤ)*determinant n A)])
-      (finishCost n w l) := by
-  let x := determinant n A
-  let y := determinant n B
-  have r1 := both_runs A B hn h.width h.divisor h.saved h.high
-  have r2 := clearTables_runs A B n w x y h.high
-  exact r1.seq ((r2.seq ((levelWord_runs h x y).seq (position_runs h x y))).le le_rfl)
+      (finishCost n w l) :=
+  (finish_exact h hn A B).le (Nat.add_le_add
+    (Nat.add_le_add (Det.detTicks_le w hn) (Det.detTicks_le w hn)) le_rfl)
 
 end HasseCounting.Stack.SampleSweep.SystemTables

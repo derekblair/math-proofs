@@ -92,19 +92,19 @@ def High (s : Store Reg) (k : ℕ) : Prop :=
 
 variable {n w : ℕ} {s : Store Reg}
 
-theorem single_runs (side : Bool) (A : Entries) (hn : 0 < n)
+theorem single_exact (side : Bool) (A : Entries) (hn : 0 < n)
     (order : s (work 40) = unary n) (width : s pw = unary (w+1))
     (table : s (wire side .tab) = (Det.records n w A).flatten)
     (acc : s (wire side .acc) = []) (high : High s 43) :
-    RunsLE (Det.detFlow (wire side)) s
-      (s[wire side .acc ↦ enc (w+1) (determinant n A)]) (Det.detCost n w) := by
+    Runs (Det.detFlow (wire side)) s
+      (s[wire side .acc ↦ enc (w+1) (determinant n A)]) (Det.detTicks n w) := by
   have clean : ∀ i, i ∉ [Det.Reg.size,.wid,.tab] → s (wire side i) = [] := by
     intro i hi
     cases i <;> first
       | exact acc
       | exact False.elim (hi (by decide))
       | exact high _ (by decide)
-  apply Det.detFlow_runs (wire_injective side) hn (A := A)
+  apply Det.detFlow_exact (wire_injective side) hn (A := A)
   · exact ⟨order,width,table,fun i hi => clean i (by
       intro bad
       apply hi
@@ -115,13 +115,22 @@ theorem single_runs (side : Bool) (A : Entries) (hn : 0 < n)
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hi
     rcases hi with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide
 
+theorem single_runs (side : Bool) (A : Entries) (hn : 0 < n)
+    (order : s (work 40) = unary n) (width : s pw = unary (w+1))
+    (table : s (wire side .tab) = (Det.records n w A).flatten)
+    (acc : s (wire side .acc) = []) (high : High s 43) :
+    RunsLE (Det.detFlow (wire side)) s
+      (s[wire side .acc ↦ enc (w+1) (determinant n A)]) (Det.detCost n w) :=
+  (single_exact side A hn order width table acc high).le
+    (Det.detTicks_le w hn)
+
 def both : Flow Reg := .seq (Det.detFlow (wire false)) (Det.detFlow (wire true))
 
-theorem both_runs (A B : Entries) (hn : 0 < n) (width : s pw = unary (w+1))
+theorem both_exact (A B : Entries) (hn : 0 < n) (width : s pw = unary (w+1))
     (hden : s den = []) (hsave : s save = []) (high : High s 40) :
-    RunsLE both (prepared s n w A B)
+    Runs both (prepared s n w A B)
       ((prepared s n w A B)[den ↦ enc (w+1) (determinant n A)][save ↦ enc (w+1) (determinant n B)])
-      (Det.detCost n w + Det.detCost n w) := by
+      (Det.detTicks n w + Det.detTicks n w) := by
   let v := prepared s n w A B
   have hi : High v 43 := by
     intro i lo
@@ -129,10 +138,18 @@ theorem both_runs (A B : Entries) (hn : 0 < n) (width : s pw = unary (w+1))
     have b : i ≠ 41 := by omega
     have c : i ≠ 42 := by omega
     simp [v,prepared,a,b,c,high i (by omega)]
-  have h1 := single_runs (s := v) false A hn rfl width rfl hden hi
+  have h1 := single_exact (s := v) false A hn rfl width rfl hden hi
   let u := v[den ↦ enc (w+1) (determinant n A)]
-  have h2 := single_runs (s := u) true B hn rfl width rfl hsave (fun i lo => hi i lo)
+  have h2 := single_exact (s := u) true B hn rfl width rfl hsave (fun i lo => hi i lo)
   exact h1.seq h2
+
+theorem both_runs (A B : Entries) (hn : 0 < n) (width : s pw = unary (w+1))
+    (hden : s den = []) (hsave : s save = []) (high : High s 40) :
+    RunsLE both (prepared s n w A B)
+      ((prepared s n w A B)[den ↦ enc (w+1) (determinant n A)][save ↦ enc (w+1) (determinant n B)])
+      (Det.detCost n w + Det.detCost n w) :=
+  (both_exact A B hn width hden hsave high).le
+    (Nat.add_le_add (Det.detTicks_le w hn) (Det.detTicks_le w hn))
 
 def clearTables : Flow Reg :=
   .seq (dropAll (work 42)) (.seq (dropAll (work 41)) (dropAll (work 40)))
