@@ -3573,6 +3573,10 @@ Inclusion and equal cardinality identify the two sets. Ranking
 the actual bumps recovers the numerical index, proving the other
 direction (\lean{Orientation.exact\_bumps},
 \lean{Orientation.vertices\_correct}, \lean{Orientation.same\_list}).
+In particular, one may feed the incoming and outgoing flags of
+these bumps to the binary ranking walk for a different presentation
+of the same numbered order. Its answer has the original numerical
+value (\lean{Orientation.rank\_actual}, \lean{Orientation.rerank}).
 \end{proof}
 
 For example, the five-element antichain has $120$ optimal extensions.

@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 47 draft) | `a1c008bc6de72255ebc866bc87222c81471bc0d5e74ebb90bef13f845f56b526` |
+| [paper.tex](paper.tex) (tranche 47 draft) | `5434029ab79ecffc609e98cf0f8850edd0f5edd429189753dfb3fcba8b38036e` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation

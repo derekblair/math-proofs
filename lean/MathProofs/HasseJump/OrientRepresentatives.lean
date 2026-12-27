@@ -86,6 +86,28 @@ theorem vertices_correct (h : t.Presents false (und (Covers P.code.rel))) (i : W
   · rw [bumpRank,exactSet,← same]
     exact rank
 
+def bumpFlags (P : Poset) (w : List (Fin P.code.N)) :=
+  (questions (List.finRange P.code.N)).map fun q => bit q (selOf P.code.rel (posUnder w))
+
+theorem rank_actual (h : t.Presents false (und (Covers P.code.rel))) (w : List (Fin P.code.N)) :
+    Binary.value (indexWalk (input P t,(true,0),false,bumpFlags P w)).2 = bumpRank P w := by
+  have pres := (translated (P := P) h).2
+  rw [walk_correct (P := P) h (true,0) (Nat.zero_le _) false]
+  dsimp only [degree,Bool.cond_true,bumpFlags]
+  rw [Machine.rank_word (p := P) pres,optimal_counts (P := P) h]
+  rfl
+
+/-- Unrank with one presentation and rank the output's actual bump
+flags with another. The numerical index survives a change of palette. -/
+theorem rerank {l : ℕ} {v : Term (Fin P.code.N) (Fin l)}
+    (h : t.Presents false (und (Covers P.code.rel)))
+    (g : v.Presents false (und (Covers P.code.rel)))
+    (i : Word) (hi : Binary.value i < (optima P).card) :
+    ∃ w ∈ minJumpExts (R := P.code.rel) univ, vertices (input P t,i) = w.map Fin.val ∧
+      Binary.value (indexWalk (input P v,(true,0),false,bumpFlags P w)).2 = Binary.value i := by
+  obtain ⟨w,hw,out,r⟩ := vertices_correct (P := P) h i hi
+  exact ⟨w,hw,out,(rank_actual (P := P) g w).trans r⟩
+
 theorem same_list {l : ℕ} {v : Term (Fin P.code.N) (Fin l)}
     (h : t.Presents false (und (Covers P.code.rel)))
     (g : v.Presents false (und (Covers P.code.rel)))

@@ -3242,6 +3242,8 @@ open HasseJump.Clique.Slots.Syntax
 #check Orientation.vertices_eq
 #check Orientation.exact_bumps
 #check Orientation.vertices_correct
+#check Orientation.rank_actual
+#check Orientation.rerank
 #check Orientation.same_list
 #check Orientation.undirected_fpt
 
@@ -3314,6 +3316,8 @@ open HasseJump.Clique.Slots.Syntax
 #print axioms Orientation.vertices_eq
 #print axioms Orientation.exact_bumps
 #print axioms Orientation.vertices_correct
+#print axioms Orientation.rank_actual
+#print axioms Orientation.rerank
 #print axioms Orientation.same_list
 
 example (M : CostModel) : PTS M Orientation.translate := Orientation.pts_translate
