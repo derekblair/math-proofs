@@ -10,6 +10,28 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from a96bb3fd3e29 (math-formalize45-197)
+
+**PARTIAL. Lean UNVERIFIED.** The initial worktree was clean. Fetch
+and fast-forward confirmed `a96bb3fd3e2975a1432b47b7bfa92c0c0bf19c07`.
+The initial scan found 479 Lean modules, 618 local imports in driver
+order and 2,282 distinct axiom queries. It found no whole-word
+matches for `sorry`, `sorryAx`, `admit`, `native_decide` or `axiom`.
+
+### Inspection before the increment
+
+The [insertion reader](research/reports/2026-11-29-general-urm-treewidth/URMTableWordLoops.lean)
+already uses a word for the fixed length. The [raw stack](research/reports/2026-11-29-general-urm-treewidth/URMTableStack.lean)
+still uses [payloadField](research/reports/2026-11-29-general-urm-treewidth/URMLinkFields.lean)
+to count both dimensions and choose the fixed read length in naturals.
+Rendering needs both dimensions, even though only the second affects
+the length on bounded records. The target is the arithmetic and loop
+tests for these raw pops, before duplicate elimination.
+
+The rank-loss, class projection and pin transport files are unchanged
+from repair `4f1c64c3f`. The four rank-loss checks and `projected_mass`
+still require fresh verification on bakkie. No builds on xanthe.
+
 ## Successor from e51da7ae3e3a (math-formalize44-197)
 
 **PARTIAL. Lean UNVERIFIED.** The initial worktree was clean. Fetch
