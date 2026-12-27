@@ -10,6 +10,43 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 211587cf8486 (math-formalize39-197)
+
+**PARTIAL. Lean UNVERIFIED.** The clean worktree and fetched draft
+PR branch agreed at `211587cf84866518bb53e7f5168c9d2780f63df4`.
+The fast-forward made no change.
+
+### Rank-loss inspection before the increment
+
+I compared the four [rank-loss proofs](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+and their imports with the repair in `4f1c64c3f`. The local closure
+through this module has 39 files and 220 axiom queries. Including
+[projection](research/reports/2026-11-29-general-urm-treewidth/URMClassProjection.lean)
+and [pin transport](research/reports/2026-11-29-general-urm-treewidth/URMPinTransport.lean)
+gives 48 and 286. No files in this union changed since the repair.
+A source scan across the dossier found no whole-word `sorry`,
+`sorryAx`, `admit`, `native_decide` or `axiom`.
+
+* `indexed_count` uses witnesses in the restricted image for both
+  directions of the bijection. The count below each witness ranges
+  over the original token type. Applying `indexRank_le` twice rules
+  out collisions between distinct reached values. The identity
+  restriction in `image_count` also uses this argument.
+* In `row_count`, the explicitly typed map includes the active mask
+  subtype and all retained edge indices. The fifth row field applies
+  the full index to exactly the ranks used by `pin_values`.
+* In `entry_loss`, the two terminal images agree. The occurrence
+  image inclusion gives both cardinal monotonicity and the
+  subtraction formula for the exponent of the charge.
+* For `combine_loss`, the map over `branch` transports the entry
+  along `bag_card`. The map in `emit` supplies the compression with
+  both terminal arguments equal. Sorting and mapping the union in
+  `numeric` gives its cardinality, identified by `exposed_values`.
+  The bound and sign then justify `cell_payment` in `projected_mass`.
+
+I found no further source defect to repair. The four earlier
+`sorryAx` findings remain pending a fresh bakkie axiom log.
+
 ## Successor from d2ef77e01c8f (math-formalize38-197)
 
 **PARTIAL. Lean UNVERIFIED.** The initial clean HEAD and the fetched
