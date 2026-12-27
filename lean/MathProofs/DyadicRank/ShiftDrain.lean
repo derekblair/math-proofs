@@ -10,12 +10,12 @@ variable {W : Type} {L b k B : ℕ} {u : Word L}
 
 /-- The last probe charges b zero-extended inputs even for a bank
 of length zero. Read the result but leave the modulus in place. -/
-def stopUnits (b k : ℕ) (u : Word L) := 2 + b + (sense b u).2 + k
+def stopUnits (b k : ℕ) (u : Word L) := 2 + b + b*(taps false).2 + (sense b u).2 + k
 
-/-- Phase read, branch, carry test, recovery, bank read/select/write
+/-- Phase read, branch, carry test, recovery, distributed bank shift
 and a read and a write of each CRT register. -/
 def popUnits (b k : ℕ) (u : Word L) :=
-  2 + (sense b u).2 + (recover b u).2 + 3*L + 4*k
+  2 + (sense b u).2 + (recover b u).2 + shiftUnits L + 4*k
 
 inductive Trace (b k : ℕ) : Word L → ℕ → Prop
   | stop {x : Word L} (ht : (sense b x).1 = false) :
@@ -62,7 +62,7 @@ theorem drain_more (B : ℕ) (ask : Query W) (v : Live W 0 k)
   have he : (⟨(recover b u).1,(nextCell g ht).1⟩ : Entry) = q := Subtype.ext hq
   rw [drainBank,dif_pos ht,he]
 
-def leftUnits (b L k i : ℕ) := i*(3*L+4*k+2*b+2) + k+2*b+2
+def leftUnits (b L k i : ℕ) := i*(7*L+4*k+2*b+2) + k+5*b+2
 
 theorem trace_prefix {qs : List ℕ} (h : ∀ q ∈ qs, q.Prime) (hb : ∀ q ∈ qs, q ≤ 2^b)
     (k i : ℕ) (hi : i ≤ qs.length) (hl : b*i ≤ L) :
@@ -71,7 +71,7 @@ theorem trace_prefix {qs : List ℕ} (h : ∀ q ∈ qs, q.Prime) (hb : ∀ q ∈
   | zero =>
     have he := empty b L qs
     have hc : leftUnits b L k 0 = stopUnits b k (atPrefix b L qs 0) := by
-      simp only [leftUnits,stopUnits,he]
+      simp only [leftUnits,stopUnits,taps_spec,he]
       ring
     rw [hc]
     exact Trace.stop (congrArg Prod.fst he)
@@ -82,7 +82,7 @@ theorem trace_prefix {qs : List ℕ} (h : ∀ q ∈ qs, q.Prime) (hb : ∀ q ∈
       exact h _ (List.getElem_mem (show i < qs.length from hi))
     have hc : leftUnits b L k (i+1) =
         popUnits b k (atPrefix b L qs (i+1)) + leftUnits b L k i := by
-      simp only [leftUnits,popUnits,hs,hr]
+      simp only [leftUnits,popUnits,shiftUnits_eq,hs,hr]
       ring
     rw [hc]
     refine Trace.more (congrArg Prod.fst hs) hp hd ?_

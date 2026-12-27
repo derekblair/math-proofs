@@ -1,4 +1,4 @@
-import MathProofs.DyadicRank.PrimeShift
+import MathProofs.DyadicRank.ShiftWires
 
 /-! The shift register can be dirty on entry. Exactly one shift
 per supplied prime ejects every old bit by the end tag. -/
@@ -40,21 +40,21 @@ theorem fill_full (h : ∀ q ∈ qs, q.Prime) (hb : ∀ q ∈ qs, q ≤ 2^b)
   exact Fin.ext (Nat.add_mul_mod_self_left _ _ _)
 
 /-- The phase bit is reset once. Its read and the tag test cost
-one each. Each push reads, selects and writes L bits. At the end
+one each. Each push also distributes phase and data. At the end
 tag set the phase bit and seed both CRT words. -/
 def writeUnits (b L k : ℕ) : List ℕ → ℕ
   | [] => 2 + 1 + 2*k
-  | q::qs => 2 + (b+1) + (code b q).2 + 3*L + writeUnits b L k qs
+  | q::qs => 2 + (b+1) + (code b q).2 + shiftUnits L + writeUnits b L k qs
 
 theorem writeUnits_eq (h : ∀ q ∈ qs, q.Prime) (hb : ∀ q ∈ qs, q ≤ 2^b) (L k : ℕ) :
-    1 + writeUnits b L k qs = qs.length*(3*L+2*b+4) + 2*k+4 := by
+    1 + writeUnits b L k qs = qs.length*(7*L+2*b+4) + 2*k+4 := by
   induction qs with
   | nil => simp only [writeUnits,List.length_nil]; ring
   | cons q qs ih =>
     have he := ih (fun x hx => h x (List.mem_cons_of_mem _ hx))
       (fun x hx => hb x (List.mem_cons_of_mem _ hx))
     rw [writeUnits,(code_spec (h q List.mem_cons_self) (hb q List.mem_cons_self)).2.1,
-      List.length_cons,Nat.succ_mul]
+      shiftUnits_eq,List.length_cons,Nat.succ_mul]
     omega
 
 end DyadicRank.Radix.PrimeTape.Shift
