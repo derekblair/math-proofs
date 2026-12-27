@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 46.** [Tranche 46](#tranche-46-drafts) supplies the local generation bound and derives four time bounds parameterized by the palette of a supplied directed expression. The [handoff](../../VERIFY-196.md#tranche-46) records the inspection of the four earlier repairs and checks pending on bakkie. The last completed library audit covers tranche 21. The TeX includes tranche 46. The coordinator's PDF covers tranche 42.
+**PARTIAL and UNVERIFIED, tranche 47.** [Tranche 47](#tranche-47-drafts) gives the cost of orienting a supplied undirected Hasse expression and connects it to the histogram, indexing and optimal list algorithms. The [handoff](../../VERIFY-196.md#tranche-47) records the four earlier repairs and the pending bakkie checks. The last completed library audit covers tranche 21. The TeX includes tranche 47. The coordinator's PDF covers tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -730,3 +730,19 @@ All names below are in `HasseJump.Clique.Slots.Syntax.Compiler`. For a request w
 | [SlotExpressionTime](../MathProofs/HasseJump/SlotExpressionTime.lean) | `evaluate_covers` gives the binary histogram and jump number after normalization of one tape. `evaluate_time` uses $g(k)$. `expression_fpt` uses the supplied palette $k$ as the parameter, charging $g(k+2)$ for conditioned counts, both directions of the index walk and optimal vertex recovery. |
 
 The cost statements apply to all coded inputs. The interpretation requires a presentation of the directed covers, plus the relevant query data. The formal specification retains classical choices. These drafts do not extract an executable compiler or charge for finding an expression. Counts and indices refer to distinct feasible required subsets. See the [independent replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_slot_digits_replay.py) and [checks](../../VERIFY-196.md#tranche-46-checks).
+
+## Tranche 47 drafts
+
+**UNVERIFIED.** The new namespace is `HasseJump.Clique.Slots.Syntax.Orientation`. Input `Data` supplies a `PosetCode`, the palette bound and the named postorder tape. A correctness hypothesis connects that tape to an undirected term presenting the cover graph. The time bounds hold on all coded requests.
+
+| Source | Role |
+|---|---|
+| [SlotColours](../MathProofs/HasseJump/SlotColours.lean) and [OrientPalette](../MathProofs/HasseJump/OrientPalette.lean) | `Compiler.number` now accepts a general target palette. `Compiler.encode_number` specializes it to named tapes. `index_injective` packs a base label and two bits into a bounded index. `links_code` and `paints_code` reverse each semantic pass for postorder. |
+| [OrientFrames](../MathProofs/HasseJump/OrientFrames.lean) and [OrientJoin](../MathProofs/HasseJump/OrientJoin.lean) | `Displays` relates rows to vertices in both directions. `outside_eq` tests absence from a child or union, and `faces_eq` recovers the child's oriented colours. `pairs_eq` and `live_eq` match the two witness scans, yielding `passes_eq`. |
+| [OrientTape](../MathProofs/HasseJump/OrientTape.lean) and [OrientCorrect](../MathProofs/HasseJump/OrientCorrect.lean) | `annotate_named` keeps leaf names in the bank scan. `scan_term` appends the directed code in any stack and output context. `translate_eq`, `directed_covers` and `translate_length` give a named presentation on $4k$ colours with at most $L(4k+1)^2$ instructions. |
+| [OrientTests](../MathProofs/HasseJump/OrientTests.lean) and [OrientBlocks](../MathProofs/HasseJump/OrientBlocks.lean) | `pts_crosses` scans decorated pairs against the cover matrix. `pts_live` reads the old colours at the whole cut. `pts_emit` excludes prior output from the request. `pts_step` also accounts for the stack update and append. |
+| [OrientSpace](../MathProofs/HasseJump/OrientSpace.lean) and [OrientTime](../MathProofs/HasseJump/OrientTime.lean) | `repaint_size` charges at most $rj$ extra units to repaint $r$ rows with colour $j$. `advance_size` bounds the total row count and size growth. `scan_size` controls every prefix, including missing children. `pts_translate` combines bank marking and emission. |
+| [OrientQueries](../MathProofs/HasseJump/OrientQueries.lean) and [OrientQueryTime](../MathProofs/HasseJump/OrientQueryTime.lean) | `report_eq` uses zero copies to erase names. `conditioned_eq` gives every size under a prefix. `rank_seek` and `seek_rank` give the two inverse laws. `first_correct` takes the empty binary word for zero. `undirected_fpt` uses the original $k$ as parameter with allowances $g(4k)$ and $g(4k+2)$. |
+| [OrientRepresentatives](../MathProofs/HasseJump/OrientRepresentatives.lean) | `vertices_eq` factors through the order and the binary value. `exact_bumps` upgrades containment to equality at the maximum. `vertices_correct` recovers the index by ranking the actual bumps. `same_list` allows different expressions with different palette bounds for the same numbered order. |
+
+The index counts maximum bump sets when the optimal column is selected. It yields one representative of each set. See the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-47-replays) and [pending audit](../../VERIFY-196.md#tranche-47-checks).

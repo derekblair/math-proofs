@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 46 is PARTIAL and UNVERIFIED.** The [draft](#tranche-46-drafts) gives a machine time bound for generating each instruction block and derives four bounds for supplied directed expressions. [Inspection and finite checks](../../VERIFY-196.md#tranche-46) cover the earlier repairs and the numerical algorithm. Lean verification awaits bakkie. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 46. The [PDF](paper.pdf) remains the coordinator's 56-page tranche 42 render at `498db6e48144`. A fresh render is pending.
+**Tranche 47 is PARTIAL and UNVERIFIED.** The [draft](#tranche-47-drafts) charges orientation from the order matrix and a supplied undirected expression. It also recovers one optimal list per maximum bump set. The [verification record](../../VERIFY-196.md#tranche-47) distinguishes the finite checks from the Lean audit pending on bakkie. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 47. The [PDF](paper.pdf) is the coordinator's 56-page tranche 42 render at `498db6e48144`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 46 draft) | `28283ff5167f8041bd710d4a975394ac7325397bc101d6669eda58171e4e7ab9` |
+| [paper.tex](paper.tex) (tranche 47 draft) | `a1c008bc6de72255ebc866bc87222c81471bc0d5e74ebb90bef13f845f56b526` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 27 December 2026, tranche 46 draft, math-proofs PR \#196},
+  note = {Preprint, 27 December 2026, tranche 47 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -298,3 +298,11 @@ On two tokens there are three possible rank vectors, $(0,0)$, $(0,1)$ and $(1,0)
 For $g(r)=(2r+1)^{2r}2^{2r}+(4r+1)^{4r}$, the [local bound](../../lean/MathProofs/HasseJump/SlotRulesTime.lean) charges time and output size polynomial in the request size plus $g(r)$. The draft constructs the padding it uses. On a supplied directed $k$-expression for the covers, the [anonymous calculation](../../lean/MathProofs/HasseJump/SlotExpressionTime.lean) produces the histogram and jump number using $g(k)$. Conditioned counts, ranking or unranking, and optimal vertex recovery use $g(k+2)$ for the private leaves. Recovery also requires the order matrix and a valid optimal index.
 
 The machine statements use the existing cost model. The semantic specification retains classical choices. The input includes the expression, and the indices distinguish feasible required subsets even when one subset has several realizing extensions. Expression finding and the costs of converting other input formats remain open. See the [proof map](../../lean/docs/hasse-jump.md#tranche-46-drafts), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-46-replay) and [verification record](../../VERIFY-196.md#tranche-46).
+
+## Tranche 47 drafts
+
+For the four-element diamond, the bottom and top can share a colour in the undirected expression. They have exactly the same neighbours. The [orientation pass](../../lean/MathProofs/HasseJump/OrientTape.lean) checks which vertex sends a cover outside its child. This separates the bottom from the top before the directed joins. The order matrix supplies the directions, and a stack stores only the vertex names and current base colours.
+
+With a supplied undirected $k$-expression for the cover graph, the [cost draft](../../lean/MathProofs/HasseJump/OrientQueryTime.lean) charges $g(4k)$ for the jump number and size histogram, and $g(4k+2)$ for a conditioned histogram, ranking, unranking or an optimal list. Time and output size are polynomial in the coded input size plus that allowance. The two temporary colours enter after orientation. Finding an expression and charging conversion from a general DAG remain open.
+
+The [list at index zero](../../lean/MathProofs/HasseJump/OrientQueries.lean) is always optimal. At any valid index the [actual bumps determine the index](../../lean/MathProofs/HasseJump/OrientRepresentatives.lean). Changing the expression or adding high zero bits preserves the returned list for the same numbered order. A five-element antichain has just one indexed bump set and 120 optimal extensions. See the [proof map](../../lean/docs/hasse-jump.md#tranche-47-drafts), [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-47-replays) and [verification record](../../VERIFY-196.md#tranche-47).
