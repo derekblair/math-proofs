@@ -10,6 +10,28 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from e51da7ae3e3a (math-formalize44-197)
+
+**PARTIAL. Lean UNVERIFIED.** The initial worktree was clean. Fetch
+and fast-forward confirmed `e51da7ae3e3a9a6ff76f6dcb85cc322f5d5348c6`.
+The source scan found 468 Lean modules, 597 local imports in driver
+order and 2,235 distinct axiom queries. There were no whole-word
+matches for `sorry`, `sorryAx`, `admit`, `native_decide` or `axiom`.
+
+### Inspection before the increment
+
+The previous [probe bound](research/reports/2026-11-29-general-urm-treewidth/URMTableProbeCounts.lean)
+gives word capacity. Its reader still counts both tags in naturals,
+computes a maximum and logarithm and counts down in naturals.
+On stored keys the dimension bounds force the maximum to be
+$7b+1$. This makes the fixed width affine in the second tag
+alone. The target here is the bit cost of that reader's loop
+arithmetic, including the terminating width test.
+
+The four earlier [rank-loss findings](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+remain pending bakkie verification along with `projected_mass`.
+No Lean or PDF build runs on xanthe.
+
 ## Successor from 5355c1beb152 (math-formalize43-197)
 
 **PARTIAL. Lean UNVERIFIED.** The worktree was clean. Fetch and
