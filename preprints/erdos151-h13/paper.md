@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–387 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–395 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -4178,6 +4178,88 @@ Write K as P together with a, and let X = {a,b}. Now reverse the orientation and
 ### 387   Two fewer combinations
 
 At 127 edges §385 excludes (7,16,45) and (8,15,44). Only (6,17,46) remains in §380. The long counts are 410, 395, 313, 204 and 96 at 126 through 130 edges, totaling 1,418 or 1,411 with §§263–264. These are necessary conditions only. Both searches of §255 remain external and the endpoint counts are unchanged. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# A double and the two leaves
+
+## Each isolated edge accounts for all the spare degrees
+
+### 388   Exactly one end
+
+In the long test assume e ≥ 128, s + 2t + p = 75 and t + p ≤ 26. By §§370–371 the seven triples induce a path on three vertices and two isolated edges. There are 34 − t − p ≥ 8 positive vertices, so at least one is a double.
+
+Take either isolated edge. Each end has one triple neighbor, so §368 requires at least 129 − e spare units on its neighbors. The two neighborhoods are disjoint by triangle freedom. Together they use the full 258 − 2e units. Every vertex with positive spare must therefore see exactly one end of each isolated edge.
+
+### 389   A smaller private group
+
+A double d has positive spare. Write P for its pair of marks, K for the center label of the path and J for the complementary label on both leaves. On each isolated edge the end seen by d avoids P, so the other end contains P.
+
+If P meets J, a mark in their intersection occurs at d, both leaves and both ends missed by d. Its row has length at most eight, leaving at most three private places.
+
+Otherwise J and the two labels at the ends seen by d are triples in the four marks outside P. They share a mark since each omits just one. It occurs at both leaves and both of these ends. Restricted to the four marks its row has length at most seven by §35, again leaving at most three private places. Thus p ≤ 23, excluding (2,24,47) at 128 edges.
+
+---
+
+# Three triples and four doubles
+
+## At least one triple has degree six
+
+### 390   The charge at five blanks
+
+Suppose (t,p,s) = (5,22,39) in the long test. The seven positive vertices have total weight ten, counting a label of size i with weight i − 1. Let b be the total charge of §220. As in §§188 and 232, the contacts from blanks cost at least p + 12 = 34. Hence 2J* ≤ 40 − 34 = 6, while H + J* ≥ 520 + 45 − 14 · 39 + 2b. Thus
+
+> 32 + 4b ≤ 2H ≤ 42.
+
+The upper bound follows from §§189–191, which use only the label and common neighbor bounds for this weight profile. Thus b ≤ 2. A four-mark label would cost three. There are exactly three triples T and four doubles D.
+
+### 391   How many contacts are needed
+
+Each triple x has degree five or six and contributes q(x) = d(x) − 5 to b. If b = 0 the degree sum is at most 27 · 8 + 4 · 7 + 3 · 5 = 259, giving e ≤ 129. But §306 then permits at most two vertices of degree five. Thus 1 ≤ b ≤ 2.
+
+Write h for the number of edges between T and D, and m and M for twice the edge counts inside T and D respectively. Then M ≤ 8 by triangle freedom, so
+
+> 2H = 4(h + m) + M     and     h + m ≥ 6 + b.
+
+For distinct vertices u and v the argument of §189 bounds their common neighbors by d(u) + d(v) − 10. For two triples this is q(u) + q(v).
+
+---
+
+# The contacts of three triples
+
+## The triples must span exactly one edge
+
+### 392   Independent triples
+
+Suppose m = 0. For each double let n count its triple neighbors. Then Σ n = h, and Σ n(n − 1) counts ordered pairs of distinct triples with a common double. Summing §391 over the six ordered pairs gives Σ n² ≤ h + 4b. Since 3n ≤ n² + 2 for integers n,
+
+> 6 + b ≤ h ≤ 4 + 2b.
+
+This forces b = 2, h = 8 and M = 8 by §§390–391. Yet each triple seeing j doubles satisfies 4j + M ≤ 18 by §190. With M = 8 this gives j ≤ 2 and h ≤ 6.
+
+### 393   A path
+
+Suppose the triples induce the path a,c,y. Their labels and those of every double they meet fit the partition given by the label at c and its complement. The blanks and private vertices also fit. If r doubles miss all the triples, §317 gives 39 ≤ 36 + 2r. Hence at most two doubles meet the path.
+
+Only the ends can share a double, and they already share c. Thus h ≤ 2 + q(a) + q(y) − 1 ≤ 1 + b. Since m = 4 this contradicts §391. Triangle freedom now leaves only one edge on the triples.
+
+---
+
+# The last edge
+
+## A shared double would force another charge
+
+### 394   Only one end can share
+
+Let ac be the edge and y the third triple. Let X,Y,Z be the doubles seen by a,y,c respectively. Triangle freedom makes X and Z disjoint. A double in X and one in Z have disjoint labels since they lie on opposite sides of the partition. They cannot both meet y, since four marks cannot fit outside its three. Orient ac so that Y and Z are disjoint. Then
+
+> 4 + b ≤ h = |X ∪ Y ∪ Z| + |X ∩ Y| ≤ 4 + q(a) + q(y) ≤ 4 + b.
+
+Equality forces all four doubles to be covered, q(c) = 0 and M = 8 by §§390–391. Since b > 0 choose d in X intersect Y. Removing d leaves at most two edges on three doubles, so d sees at least two doubles. Each avoids X and Y by triangle freedom and thus belongs to Z. Now d and c share these neighbors and a. Their degrees are at most seven and five, allowing only two common neighbors by §391.
+
+### 395   Three further exclusions
+
+Section 389 removes one combination at 128 edges. Sections 390–394 remove (5,22,39) at 129 and 130 edges. The counts from 126 through 130 edges are 410, 395, 312, 203 and 95, totaling 1,415 or 1,408 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
