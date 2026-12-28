@@ -26,7 +26,7 @@ theorem best_eq (N : Input n) (M : ℕ) (w : Rows n p) :
   let z := walks (MomentPrune.prune (MomentPrune.selected N M w) N)
   have he : prefer N = true ↔ a ≤ b := by
     change decide (a ≤ b) = true ↔ a ≤ b
-    exact decide_eq_true_eq
+    exact decide_eq_true_iff
   cases h : prefer N with
   | false =>
     have hb : b ≤ a := le_of_not_ge (fun hu => Bool.false_ne_true (h.symm.trans (he.mpr hu)))
