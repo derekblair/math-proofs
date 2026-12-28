@@ -2121,6 +2121,72 @@ with this sum. At a join the left return costs zero for jobs.
 The right return uses the operands recovered from the waiting
 tape. The root stop and further observations add zero.
 
+### Access to the linker's table (PARTIAL, Lean UNVERIFIED)
+
+The [loop](URMIndexLoop.lean) retains the table as bits across
+all jobs at a node. Its [format](URMIndexFormat.lean) has no
+dimension dispatch. Every row starts with one and encodes each
+key bit $y$ as $1y$. A zero ends the key, then the operand
+occupies $W=W_{\rm op}$ bits. A zero instead of another row
+ends the table.
+
+Let $q$ be the incoming key length, $u$ the stored length,
+$p=\min(q,u)$ and $j=2u+2$. The [probe](URMIndexProbe.lean)
+moves the marked key to scratch and saves and restores the
+paired query prefix. It always tests for unmatched bits. The
+[search](URMIndexSearch.lean) continues past unequal keys,
+moving their operands to scratch. On equality [write](URMIndexWrite.lean)
+the competition result in place of the first equal operand,
+leaving that key unchanged. At the stop push the new marked key
+and operand onto scratch and replace the stop. Rewind scratch
+onto the remaining table. This restores even a prefix containing
+many copies of the same key.
+
+Write $V=9j+9p+2u+5$. Each transfer between two stacks costs
+four, including both moves. Rewinding adds a test per marked
+bit. Each paired query bit incurs a restore test. The remaining
+tests are the row marker, $u+1$ key delimiters, $u+1$ query
+tests, end of query scratch and the hit flag.
+
+| Branch | Additional work including the row probe |
+|---|---:|
+| Unequal, continue | $V+9W$ |
+| Equal, stop | $V+4W+3q+2$ |
+| Table stop after all unequal rows | $21+17q+7W$ |
+
+A hit discards the query for $3q+1$ and the rewind ends with
+one test. A miss pays five for the old stop, $7q+5$ to put the
+marked new key on scratch, $2W$ to write the operand and
+$5(2q+2+W)+1$ to rewind the new row and finish. The final
+[drain](URMIndexDrain.lean) charges $12u+7+2W$ per row and three
+at the stop. It releases the keys in plain order, with the
+operands on fixed ports. The initial stop costs two.
+
+Let $E$ be the [number of bits](URMIndexExtent.lean) above
+the stop. One insertion costs at most $15E+21+17q+7W$ and
+increases $E$ by at most $2q+2+W$. Since every task supplies
+at least one word, $E$ is bounded by the price $a$ of the
+processed pairs. A new pair of price $d$ therefore adds at most
+$15(a+d)$. Use $a^2+a+d\le(a+d)^2$ for $d\ge1$ and the drain
+bound $6E+3$. Including the seven units of job overhead in
+$J$, the [local bound](URMIndexBound.lean) is $15J^2$.
+
+The [gather invariant](URMIndexGather.lean) permits arbitrary
+bits below the table. It preserves the right fold on paired
+inputs even if their lengths differ. Each [transition](URMIndexStep.lean)
+returns the same state and job count together with its table
+charge. [Summing](URMIndexRun.lean) over the observed steps
+bounds the charge by $15S_{\rm job}^2$.
+
+On the final plain rows [stage the root query](URMIndexLookup.lean)
+and [compare](URMIndexQuery.lean) up to the first hit. Pay
+$8q+2$ to stage, $4u+9p+5$ per row, one final input test on a
+miss and $3q+1$ to discard. This is at most $11q+4+7E$.
+The [catalog](URMIndexRoot.lean) has the original terminal
+operand and clock. The root extent is bounded by $S_{\rm job}$.
+The [execution](URMIndexExecute.lean) and [link](URMIndexLink.lean)
+give both prices on the same run as the program and guard.
+
 ### Generating and testing rank codes (PARTIAL, Lean UNVERIFIED)
 
 Let $p$ count the pins of a proposal, $h$ its padded length and
@@ -2403,19 +2469,31 @@ is polynomial in the five dimensions. Take the larger degree
 of the two bounds and add five to cover the sum in
 [uniform_jobs](URMJobUniform.lean).
 
+For the linker table and root use $F=(80+11K_b+12W_{\rm op})D$.
+The [new allowance](URMIndexBudget.lean) is
+$$
+ 15F^2 2^{2A} + 11K_b+4 + 7F 2^A.
+$$
+Its three coefficients are polynomial in the five dimensions.
+Apply the degree argument again for [both walks](URMIndexUniform.lean).
+The [reader](URMIndexInput.lean) supplies the same program,
+guard, suffix and previous charges. The [solver](URMIndexSolver.lean)
+retains the optimum, size histogram and inverse maps under the
+same input assumptions.
+
 A unit per visit remains. The counts assume free constants and
 wiring. Open costs include field delivery and its control,
 materializing local payload and action lists, attaching tasks
-to the child rows, buffers in all three readers, physical access
-to the linker's insertion table and the remaining stacks,
+to the child rows, storage of released entries, buffers in
+all three readers, physical access to the remaining stacks,
 routing dimension words to writers, dispatch and circuit construction for decoded dimensions,
 implementing the remaining lists and call stacks, other branches and recursion bounds,
 routing other inputs, local values, the remaining constant banks,
 other variable-length transfers, storage and wire access. The
 full bit-time proof remains written only. The
 [paper source](../../../preprints/general-urm-treewidth/paper.tex)
-includes the stack writer, return loop, waiting tape, local job stacks
-and revised indexing bounds.
+includes the stack writer, return loop, waiting tape, local job stacks,
+insertion tape, terminal scan and revised indexing bounds.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
@@ -2673,7 +2751,30 @@ Using actual key lengths and three words per pair gives a job
 allowance of 18,399,837. Replace the previous 23,720 in the
 writer totals by 47,190 and add the job charge. The resulting
 pre-gate sums are 72,410,097 in array order and 72,423,215 in
-gap order. These replays share the producer and register routines.
+gap order before linker table access.
+
+The [insertion replay](urm-index-tape-audit.py) passed 2,793
+independent insertion cases and 2,800 root queries. They include
+strict prefixes, empty keys, repetitions and older tables below
+the stop. On the 13 trees the replay processed the paired jobs
+in reverse order and compared each probe count, operand and gate
+count with a list scan. It checked the extent after every
+insertion and the quadratic allowance at every node. All 59
+competitions used the operand from the tape. The drains returned
+1,983 rows. The separate table and scratch peaks were 204,493
+and 204,492 bits.
+
+| New work | Reads | Writes | Moves | Tests | Sum |
+|---|---:|---:|---:|---:|---:|
+| Table, array | 159,328,675 | 159,327,009 | 318,655,684 | 88,392,883 | 725,704,251 |
+| Table, gap | 159,355,731 | 159,354,065 | 318,709,796 | 88,409,379 | 725,828,971 |
+| Terminal scan, either | 1,365 | 1,092 | 2,457 | 1,742 | 6,656 |
+
+The table totals include 258 for initialization and 3,762,068
+for drains. Each root query hit the first row. The 559 terminal
+comparison gates are already in the circuit charge. Adding each
+order's table and terminal work gives 798,121,004 and 798,258,842
+before gates. These replays share the producer and register routines.
 
 Only the table insertion costs changed between orders. In 96 insertion groups the array
 and gap orders differed. The array replay sorted only the reference

@@ -1311,6 +1311,38 @@ retain the suffix, optimum, size counts and inverse maps. The
 $(80+11K_b+12W_{\rm op})D2^A$ for these job stacks. This charge
 starts with the two streams supplied to the local assembler.
 
+### Linker table and terminal lookup (PARTIAL, Lean UNVERIFIED)
+
+At each insertion the [job loop](URMIndexLoop.lean) now holds a
+[bit stack](URMIndexFormat.lean) between jobs. A one starts a
+row. A one followed by a bit stores that bit of its key. A zero
+ends the key, followed by the fixed operand. A zero in place of
+the next row ends the table. The [probe](URMIndexProbe.lean)
+compares the whole key, restoring the query after every row.
+[Search](URMIndexSearch.lean) moves skipped rows to scratch.
+At the first hit [replace](URMIndexWrite.lean) the old operand
+with the reference returned by the competition. On a miss put
+a new row above the stop. Rewind the saved prefix in either case.
+The invariant includes arbitrary bits below the table and permits
+repeated keys.
+
+Only the node stop [drains](URMIndexDrain.lean) the whole table.
+[Local assembly](URMIndexGather.lean) returns the original result
+and job price, the untouched suffix and the additional cost.
+The [extent](URMIndexExtent.lean) above the stop is bounded by
+the work of the pairs already processed. For node job cost $J$ the
+[additional price](URMIndexBound.lean) is at most $15J^2$.
+The [three calls](URMIndexStep.lean) preserve each transition and
+the [run](URMIndexRun.lean) adds at most $15S_{\rm job}^2$.
+
+The [root scan](URMIndexLookup.lean) takes the first matching
+operand on the delivered plain rows. Its [catalog](URMIndexRoot.lean)
+uses the same final clock. It adds at most $11K_b+4+7S_{\rm job}$.
+The [measured input reader](URMIndexInput.lean) supplies the
+[solver](URMIndexSolver.lean) and [both walks](URMIndexUniform.lean).
+The [counting report](SIGNED-COUNTING.md) gives the access prices.
+Comparison gates remain in the earlier charge.
+
 ### Generating rank codes in order (PARTIAL, Lean UNVERIFIED)
 
 At an insertion or join the [layout](URMCodeLayout.lean) keeps
@@ -1590,8 +1622,8 @@ gives the formulas.
 
 The full bit-time proof remains written only. Open costs include
 routing and controlling the delivery of fields to the stacks, building
-payload and action lists, attaching tasks to child rows, physical
-access to the linker's insertion table and other stacks, buffers in all three readers,
+payload and action lists, attaching tasks to child rows, storing the
+delivered entries, physical access to other stacks, buffers in all three readers,
 routing dimension words, dispatch on decoded counts,
 indexed buffer access, other list and call stack operations, constructing circuits for decoded dimensions,
 wiring and fan-out. Other loops, routing inputs, local values,
@@ -1599,7 +1631,7 @@ remaining constant banks, variable-length transfers and storage
 also need bit implementations and bounds.
 The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
 includes the stack writer, scratch tapes, waiting tape, local job
-stacks and revised walk bounds. The
+stacks, insertion tape, terminal scan and revised walk bounds. The
 coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending.
 
@@ -1761,7 +1793,18 @@ matched all keys, instructions, operands, clocks and 2,535,957
 program bits. Its two stacks reached 381,733 cells together.
 Adding the writer, replacing the old operand price and including
 12,606,929 operations for local jobs gives 72,410,097 operations
-in array order and 72,423,215 in gap order before gates.
+in array order and 72,423,215 in gap order before gates and
+linker table access.
+
+The [linker tape replay](urm-index-tape-audit.py) passed 2,793
+small insertions and 2,800 root queries. In each order 2,042
+insertions produced 59 competitions, and the 129 drains returned
+1,983 rows. The node totals were 725,704,251 operations in array
+order and 725,828,971 in gap order. All 13 root queries hit on
+the first probe for a further 6,656 in either order. The revised
+pre-gate sums are 798,121,004 and 798,258,842. The replay shares
+the producer and register routines and compares each insertion
+with a list scan.
 
 Each run of 2,160 groups used 183,277,032 gates. Counting the
 enables took 33,935, advancing the counter 10,368,854, admission

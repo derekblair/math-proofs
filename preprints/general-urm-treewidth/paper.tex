@@ -87,6 +87,8 @@ A second tape holds a two-bit return code per active node. During
 a join the linker saves just the left operands on a tape, with
 one stop per table and a marker after each word. Two further
 stacks hold canonical keys and local jobs for reverse execution.
+A marked table stack supports insertion and competition. Its
+final scan delivers plain keys for the root lookup.
 The counts include scratch transfers, head movements, operand
 and job transfers, opcode tests, carries, framing and action flags.
 The measured costs, including one further unit per visit, are bounded by a
@@ -3538,6 +3540,78 @@ its own gather once. The root stop and all later observations add
 zero. This identifies the sum on the released description without
 an additional pass.
 
+\paragraph{Sequential access to the linker table (unverified Lean draft).}
+The insertion instruction now keeps the table on a bit stack
+between jobs. In pop order a row starts with one, stores each
+key bit $y$ as $1y$, ends the key with zero, and carries an
+unmarked $W=W_{\rm op}$ bit operand. A zero in place of the
+next row ends the table. This format permits even an empty key.
+The control reads neither a table length nor a dimension field.
+
+Start with the query on the plain stack produced by the job loop.
+Move a marked key to scratch, comparing each data bit with the
+next available query bit. Save and restore the paired query
+prefix. Test for excess bits on either side even after a mismatch.
+On inequality move the fixed operand to scratch and continue.
+On equality read the operand, issue the competition with the
+new operand on the left and write the new reference in its place.
+Discard the query. At the table stop instead replace the stop and
+transfer a new marked row to scratch. In all cases move the saved
+prefix back onto the remaining table. Induction on the rows with
+arbitrary older bits under the stop gives the same first hit or
+append, comparison gates, clock and buffer as the list insertion.
+The induction allows repeated stored keys and arbitrary key bits.
+It applies at each insertion in reverse job order.
+
+Charge a move per bit read or written. For query length $q$,
+stored length $u$, $j=2u+2$ and $p=\min(q,u)$ put
+\[
+ V(q,u)=9j+9p+2u+5.
+\]
+The two transfers of the marked key cost $8j$ and the rewind
+tests cost $j$. The paired query bits cost $8p$ with $p+1$
+restore tests. The row marker, $u+1$ key delimiters, $u+1$
+query tests and the hit test account for the remaining decisions.
+A skipped row costs $V+9W$. A hit ends the scan for
+$V+4W+3q+2$, including the discard and last rewind test.
+A miss after all skipped rows adds $21+17q+7W$. Indeed the
+old stop costs five to read, test and replace. Building the new
+marked key on scratch costs $7q+5$, writing the word costs $2W$,
+and the last rewind costs $5(2q+2+W)+1$ for the new row.
+
+Initialize the table for two units. At the node stop read it
+once in order, reversing each key twice and delivering operands
+to fixed ports. This costs $12u+7+2W$ per row and three at the
+stop. Write $E$ for the number of bits above the stop. An
+insertion costs at most $15E+21+17q+7W$ and increases $E$ by at
+most $2q+2+W$. Every job has at least one operand word, so the
+job price of a processed suffix bounds its current $E$. If that
+price is $a$ and the next pair costs $d$, the new scan costs at most
+$15(a+d)$. Since $d\ge1$, $a^2+a+d\le(a+d)^2$. The drain costs
+at most $6E+3$. Including the seven units in the node job price
+$J$, setup, insertions and drain thus cost at most $15J^2$.
+The transition returns the same state and job price together with
+this additional work. Summing the squares gives at most
+$15S_{\rm job}^2$ even without a uniform bound on row sizes.
+
+\paragraph{Terminal probe (unverified Lean draft).}
+Scan the delivered plain keys in order for the empty state.
+Staging the query and discarding it cost $8q+2$ and $3q+1$.
+Each requested row costs $4u+9p+5$, including the input test,
+both end tests, restoring the paired prefix and testing the result.
+A miss adds a final input test. Taking the first hit or the
+inactive operand therefore costs at most $11q+4+7E$, with the
+comparison gates already charged. The returned catalog uses the
+same clock and terminal operand. Since $q\le K_b$ and the root
+extent is at most $S_{\rm job}$, the two additional charges satisfy
+\[
+ S_{\rm table}+S_{\rm root}
+ \le 15S_{\rm job}^2+11K_b+4+7S_{\rm job}.
+\]
+These prices start at delivered keys and fixed operand ports.
+They exclude constructing or storing the lists used at the
+interface between nodes.
+
 \paragraph{Reading a group (unverified Lean draft).}
 Use the dimensions recovered by the scan. At insertion write the child row
 without its dimension tags. At a join concatenate both such rows,
@@ -3889,10 +3963,18 @@ $R\ge2$, five extra powers absorb this sum. The coefficient of
 $D2^A$ in $S_{\rm job}$ is polynomial in $S_0$. Bound that term
 separately by the same displayed form, take the larger of the two
 degrees and add five to cover the sum for both walks.
+For the new accesses put $F=(80+11K_b+12W_{\rm op})D$.
+The added allowance is
+\[
+ 15F^2\,2^{2A}+11K_b+4+7F\,2^A.
+\]
+The coefficient of each power of two is polynomial in $S_0$.
+Apply the same degree argument once more to include this term
+for both walks. The comparison gates are counted only once.
 The unit per visit leaves work unmeasured. The circuits assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
 delivery of fields, construction of local payload and action lists,
-attachment of tasks to child rows, access to the linker's insertion table,
+attachment of tasks to child rows, storage of the released entries,
 remaining call stacks, buffers in all three readers, physical operations
 on the other stacks, routing dimension words to writers, dispatch on
 decoded counts, indexed buffer access,
@@ -4416,7 +4498,18 @@ operand words. The stacks reached 381,733 cells together and cost
 instructions, clock and all 2,535,957 program bits matched the
 reference. Replacing the earlier operand charge and adding the
 job charge gives 72,410,097 operations in array order and
-72,423,215 in gap order before gates.
+72,423,215 in gap order before gates and linker table access.
+
+The insertion replay passed 2,793 small cases and the terminal
+probe passed 2,800. In each order 59 competitions left 1,983
+rows across the nodes. Setup cost 258 and the drains 3,762,068.
+With insertions these totals reached 725,704,251 in array order
+and 725,828,971 in gap order. The separate table and scratch
+peaks were 204,493 and 204,492 bits. Each of the 13 terminal
+queries hit its first row, with 6,656 operations in total.
+The revised sums before gates are 798,121,004 and 798,258,842.
+The insertion replay runs the paired jobs backwards and shares
+the producer and register routines with the earlier checks.
 These are model charges. Python buffers decoded rows and trial
 outputs for the forward comparison and may move suffix bytes internally.
 In 96 insertion groups
@@ -4480,7 +4573,7 @@ the fixed circuits, register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
 selector generation, branch description generation and reading,
 the scratch tapes for list counts and returns, the waiting operand
-tape and the two local job stacks,
+tape, the two local job stacks, the insertion tape and terminal scan,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
 admission, stack space, arithmetic and loop control for raw pops,
