@@ -80,12 +80,14 @@ private theorem restrict_count (S : Finset Point) (x : Point) :
   ext y
   simp only [mem_filter,mem_neighbors,mem_univ,true_and,and_comm]
 
+set_option maxHeartbeats 800000 in
 theorem balance (h : Thin A univ 8) (m : mass A univ = 252)
     (many : 6 ≤ (low A).card) : Balance A := by
   have sub : sixes A ⊆ low A := fun _ i => mem_low.mpr (mem_sixes.mp i).le
   have := card_le_card sub
   have := counts h m
-  have each := fun x (_ : x ∈ univ) => demand h m (by omega) x
+  have few : (sevens A).card ≤ 8 := by omega
+  have each := fun (x : Point) (_ : x ∈ univ) => demand h m few x
   have total := sum_le_sum each
   have charge : (∑ x : Point, (11 + if x ∈ low A then 1 else 0)) = 374 + (low A).card := by
     rw [sum_add_distrib,sum_const,smul_eq_mul,card_univ,Fintype.card_fin,← card_filter,

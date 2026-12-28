@@ -28,6 +28,7 @@ private theorem endpoint : ∀ d ≤ 8, ∀ r ≤ d, 5 ≤ r →
     (d-r)*(8-d) ≤ (if d = 7 then 1 else 0) + 2*(if r = 5 then 1 else 0) :=
   by decide +kernel
 
+set_option maxHeartbeats 800000 in
 theorem sevens_needed (h : Thin A univ 8) (d : (neighborsIn A univ x).card = 6)
     (cut : mass A (dual A univ x) = 166) :
     1782 ≤ 7 * mass A univ + 2 * (sevens A).card := by
@@ -55,7 +56,11 @@ theorem sevens_needed (h : Thin A univ 8) (d : (neighborsIn A univ x).card = 6)
         2 * ∑ z ∈ neighborsIn A (dual A univ x) y, loss A z := by
     have hit : x ∈ neighborsIn A univ y :=
       mem_neighbors.mpr ⟨mem_univ _,(mem_neighbors.mp i).2.symm⟩
-    rw [h.row (mem_univ x) i]
+    have same : @Finset.erase Point (fun a b => Classical.propDecidable (a = b))
+        (neighborsIn A univ y) x = (neighborsIn A univ y).erase x := by
+      ext
+      simp only [mem_erase]
+    rw [h.row (mem_univ x) i,same]
     have tail := sum_erase_add (neighborsIn A univ y) (loss A) hit
     rw [show loss A x = 2 by rw [loss,d]] at tail
     have := around h y
