@@ -47,6 +47,7 @@ theorem forty (h : Rows A L) (m : mass A univ = 252) (s : (∑ x, (L x).card) = 
   rw [s] at price
   have := SixBlanks.count_large h
   have := rounded126 h m
-  exact counts (r := (triples L).card) price (by omega) (by omega) (LowPairs.mass_bound h.thin.tf (triples L))
+  exact counts (r := (triples L).card) price (by omega) (by omega)
+    (LowPairs.mass_bound h.thin.tf (triples L))
 
 end Erdos151.MarkSums.LocalPrices

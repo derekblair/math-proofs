@@ -34,6 +34,7 @@ private theorem scale (A : SimpleGraph Point) (n : ℕ) (f : Point → Point →
       n * (∑ x, ∑ y ∈ neighborsIn A univ x, f x y) := by
   simp only [mul_sum]
 
+set_option maxHeartbeats 800000 in
 theorem edge_sum (h : Rows A L) :
     86 * (edgeTotal A L + 2 * fees A L) + total A (bill A L) ≤
       86 * (14 * mass A univ) + total A (credit A L) + 68 * mass A (triples L) := by

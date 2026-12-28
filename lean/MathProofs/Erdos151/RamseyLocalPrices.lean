@@ -46,6 +46,7 @@ theorem vertex_table : ∀ i ≤ 4, ∀ d ≤ 8, 5 ≤ d → d+i ≤ 9 →
       (prices i d).deficit * need d + (prices i d).marks * (6-i) +
         172*gain i d + 1927 + 69*zeroWt i + 369*i := by decide +kernel
 
+set_option maxHeartbeats 800000 in
 theorem edge_table : ∀ i ≤ 4, ∀ d ≤ 8, 5 ≤ d → d+i ≤ 9 →
     ∀ j ≤ 4, ∀ k ≤ 8, 5 ≤ k → k+j ≤ 9 → i+j ≤ 6 →
     172 * (copies (i+j) + charge i + charge j) + demand i d j k + demand j k i d ≤
