@@ -59,20 +59,22 @@ theorem Plan.mono {j c : ℕ} (p : Plan G k b S) (h : k ≤ j) (g : b ≤ c) :
   | base s f => exact .base s (f.trans h)
   | split _ _ a d sep f joint l r => exact .split l r a d sep (f.trans h) (joint.trans g)
 
-theorem twins_bound {t : Term V (Fin k)} (h : t.Twins G) : load G t.verts ≤ k := by
+theorem occupied {K : Type} [DecidableEq K] {t : Term V K} (h : t.Twins G) :
+    load G t.verts ≤ (t.verts.image t.color).card := by
   classical
-  let S := t.verts
-  let pick (i : Fin k) : Finset V × Finset V :=
-    if e : ∃ x ∈ S, t.color x = i then row G S e.choose else (∅,∅)
-  have sub : S.image (row G S) ⊆ univ.image pick := by
-    intro r hr
-    obtain ⟨x,hx,rfl⟩ := mem_image.mp hr
-    refine mem_image.mpr ⟨t.color x,mem_univ _,?_⟩
-    have e : ∃ y ∈ S, t.color y = t.color x := ⟨x,hx,rfl⟩
-    dsimp only [pick]
-    rw [dif_pos e]
-    exact (same G).mpr (h _ e.choose_spec.1 _ hx e.choose_spec.2)
-  exact (card_le_card sub).trans (card_image_le.trans_eq (by simp))
+  let pick (i : K) : Finset V × Finset V :=
+    if e : ∃ x ∈ t.verts, t.color x = i then row G t.verts e.choose else (∅,∅)
+  apply card_le_card_of_surjOn pick
+  intro r hr
+  obtain ⟨x,hx,rfl⟩ := mem_image.mp hr
+  refine ⟨t.color x,mem_image_of_mem _ hx,?_⟩
+  have e : ∃ y ∈ t.verts, t.color y = t.color x := ⟨x,hx,rfl⟩
+  dsimp only [pick]
+  rw [dif_pos e]
+  exact (same G).mpr (h _ e.choose_spec.1 _ hx e.choose_spec.2)
+
+theorem twins_bound {t : Term V (Fin k)} (h : t.Twins G) : load G t.verts ≤ k := by
+  exact (occupied h).trans ((card_le_univ _).trans_eq (Fintype.card_fin _))
 
 theorem of_context {d : Bool} {t : Term V (Fin k)} (h : t.Context d G) :
     Plan G k (k+k) t.verts := by
