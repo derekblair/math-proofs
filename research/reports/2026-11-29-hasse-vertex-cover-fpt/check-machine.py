@@ -38,6 +38,9 @@ HEADLINES = {
     "HasseDispatchTime": {"adaptiveCountingTime": "BooleanTime 4",
                           "adaptiveCountingFPT": "HasseCoverCountingFPT"},
 }
+# These additional obligations fix both the device and the multiplier.
+# They use the raw encoded length, without an additive allowance.
+RAW_MACHINES = {"HassePairedTime": "paired", "HasseDispatchTime": "adaptive"}
 TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedSweep_runs",
            "pairedInterpolation_runs", "countingTime",
            "countingTime_labels", "pairedMachine", "pairedBody_eq",
@@ -644,6 +647,17 @@ def headline_driver(roots, scope):
             lines.extend(["", f"example : HasseVertexCoverFPT.{target} := {proof}",
                           f"#print axioms {proof}"])
             requests.append(proof)
+        if root in RAW_MACHINES:
+            prefix = SWEEP + "." + RAW_MACHINES[root]
+            factor, machine = prefix + "Factor", prefix + "Machine"
+            lines.extend(["", f"example : Nat.Primrec {factor} := {factor}_prim",
+                          f"#print axioms {factor}_prim", "", "open HasseVertexCoverFPT in",
+                          "example : ∀ (I : Input) {k : ℕ}, hasCoverAtMost I k →",
+                          f"    Nonempty (Turing.TM2OutputsInTime {machine}.tm (encodeInput I)",
+                          "      (some (encodeCount (HasseVertexCoverFPT.count I)))",
+                          f"      ({factor} k * 4 * (encodeInput I).length^4)) := {machine}_raw",
+                          f"#print axioms {machine}_raw"])
+            requests.extend([factor + "_prim", machine + "_raw"])
     header, _, body = audit_sections(AUDIT.read_text(encoding="utf-8"))
     owners = ",\n    ".join("`" + name for name in sorted(scope))
     lines.extend(["", header + "\n    " + owners + body])

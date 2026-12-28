@@ -412,6 +412,20 @@ class InputTests(TestCase):
         self.assertTrue(set(names) <= set(requests))
         self.assertEqual(names, re.findall(r"^#print axioms (\S+)", code, re.M))
         self.assertEqual(len(names), code.count("example : "))
+        self.assertEqual(len(names), 10)
+        self.assertIn("if ci.isUnsafe then throwError", code)
+        self.assertIn("if ci.isPartial then", code)
+        self.assertIn("original.safety == .safe && env.getModuleIdxFor? base == some idx", code)
+        for root, stem in driver["RAW_MACHINES"].items():
+            scope = driver["dependency_closure"](graph, [root])
+            source, proofs = driver["headline_driver"]([root], scope)
+            prefix = driver["SWEEP"]+"."+stem
+            self.assertEqual(proofs[-2:], [prefix+"Factor_prim", prefix+"Machine_raw"])
+            self.assertIn(f"example : Nat.Primrec {prefix}Factor := {prefix}Factor_prim", source)
+            self.assertIn(f"TM2OutputsInTime {prefix}Machine.tm (encodeInput I)", source)
+            self.assertIn(f"({prefix}Factor k * 4 * (encodeInput I).length^4)) := {prefix}Machine_raw", source)
+            self.assertIn("(some (encodeCount (HasseVertexCoverFPT.count I)))", source)
+            self.assertEqual(source.count("TM2OutputsInTime"), 1)
         self.assertIn("example : HasseVertexCoverFPT.HasseCoverCountingFPT := "
                       "HasseCounting.Stack.SampleSweep.countingFPT\n", code)
         self.assertIn("example : HasseVertexCoverFPT.BooleanTime 4 := "
@@ -429,6 +443,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_drain.py", driver["REPORT"] / "check_entry.py",
                      driver["LEAN"] / "lake-manifest.json", driver["REPORT"] / "check_empty_clock.py",
                      driver["REPORT"] / "check_column_index.py", driver["REPORT"] / "check_scan_replay.py",
+                     driver["REPORT"] / "check_scan_interiors.py",
                      driver["REPORT"] / "check_step_front.py", driver["REPORT"] / "check_last_rows.py",
                      driver["REPORT"] / "check_guided.py", driver["REPORT"] / "check_first_rows.py",
                      driver["REPORT"] / "check_band_states.py", driver["REPORT"] / "check_penultimate_rows.py",
