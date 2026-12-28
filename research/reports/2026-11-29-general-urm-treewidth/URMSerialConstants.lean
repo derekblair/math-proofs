@@ -17,7 +17,7 @@ of powers or digit decomposition is supplied to the implementation. -/
 theorem high_bit (n : ℕ) (x : Bus (n+1)) :
     image (fun last _ => last) (List.ofFn x) = List.ofFn (digits (n+1) (2^n)) := by
   induction n with
-  | zero => rfl
+  | zero => simp [digits,image,List.ofFn_succ]
   | succ n ih =>
     have low : decide ((2:ℕ)^(n+1) % 2 = 1) = false := by
       rw [pow_succ]
@@ -26,7 +26,9 @@ theorem high_bit (n : ℕ) (x : Bus (n+1)) :
     have tail : (List.ofFn (fun i : Fin (n+1) => x i.succ)).isEmpty = false := by
       rw [List.ofFn_succ]; rfl
     rw [List.ofFn_succ,image,tail,ih]
-    conv => rhs; rw [List.ofFn_succ,digits,Fin.cases_zero,low,half]
+    conv =>
+      rhs
+      rw [List.ofFn_succ,digits,Fin.cases_zero,low,half]
     <;> simp only [Fin.cases_succ]
 
 theorem bias_fork {n : ℕ} (x : Bus (n+1)) :

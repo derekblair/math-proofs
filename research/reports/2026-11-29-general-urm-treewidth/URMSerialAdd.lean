@@ -27,8 +27,7 @@ theorem scan_eq (f g : Bool → Bool) (w : ℕ) {d : ℕ} (x y : Bus d)
   | succ d ih =>
     simp only [List.ofFn_succ,scan,ripple,Fin.cases_zero,Fin.cases_succ,
       List.reverse_cons,List.append_assoc,List.singleton_append]
-    rw [ih]
-    simp only [cell,Nat.mul_succ]
+    simp only [ih,cell,Nat.mul_succ]
     congr 1 <;> omega
 
 def sumPass (f g : Bool → Bool) (w : ℕ) (x y : List Bool) (c : Bool) : SumTape :=
