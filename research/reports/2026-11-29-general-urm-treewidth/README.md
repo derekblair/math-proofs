@@ -379,6 +379,16 @@ Requirements must be graph edges. Use the indeterminate of the integer
 polynomial ring for `X` to compute the signed histogram at the best
 weight, setting weights to zero for the unfiltered version.
 
+The coordinator's bakkie run `verify-20261227a` at `4373faf21719`
+failed with `sorryAx` in `Program.enumeration` and `Program.solve_spec`.
+The [revised source](URMProgram.lean) first proves the sorted
+list properties for a general linear order, then supplies the
+array order on codes. A computable equality instance compares
+the two dimensions and uses the existing order on rows of equal
+shape. Collection and the root probe share it. Both original
+queries remain, alongside queries for the new lemma and instance.
+These changes are **UNVERIFIED** pending a fresh bakkie run.
+
 [URMSchedule](URMSchedule.lean) translates the canonical
 `URMTreewidth.NiceTD` into [URMProgram](URMProgram.lean) with $b=t+1$
 slots. On descent through a forget, give the returning vertex the
@@ -1170,6 +1180,29 @@ pair has a candidate code. Thus the [two-pass gate bound](URMTableChildPrice.lea
 is $4J_{\rm vis}\sigma_b$. Including raw pops gives
 $5J_{\rm vis}\sigma_b$ in addition to the probe charges.
 
+### Reading the description rows (PARTIAL, Lean UNVERIFIED)
+
+The [list reader](URMStreamFrameRows.lean) takes the unary count,
+then reads each row directly from its two tags and fixed fields.
+It reuses the dimension words and fixed-field countdown of a raw
+pop. There are no stack markers between rows. A zero count leaves
+the next field untouched. The [tree reader](URMStreamFrameNode.lean)
+passes the register buffer from left to right before assembling
+the local rows and actions. For sufficient recursion depth and
+bounded dimensions it preserves the program, inner gate charge,
+read count and suffix on arbitrary fixed bits.
+
+The [producer invariant](URMStreamFrameCost.lean) supplies the
+dimension bounds before deduplication. The same rows occur in
+opposite orders in the description list and raw stack at each
+node. Their gate and carry sums agree, including all duplicates.
+This adds at most $J_{\rm vis}\sigma_b$ gates and brings the
+total for these readers to $6J_{\rm vis}\sigma_b$.
+The [linker](URMStreamFrameLink.lean) charges $k+1$ additional
+carry tests for $k$ fixed bits. The tags already contribute
+two delimiters, so even a zero-width row has room for the final
+test. Framing and carries each cost at most one description length.
+
 ### Generating rank codes in order (PARTIAL, Lean UNVERIFIED)
 
 At an insertion or join the [layout](URMCodeLayout.lean) keeps
@@ -1396,10 +1429,14 @@ and child carries and all three tag writers in the original test allowance. [For
 identifies the complete value and transfer count with the
 [earlier reader](URMForestInput.lean) on any string. It adds the
 raw, probe and child gates, the raw and child carry tests and the
-output tag charges of the decoded tree.
+output tag charges of the decoded tree. The [new reader](URMForestFrameInput.lean)
+also charges the arithmetic and carries of the description rows.
+It requires enough depth for the generated description. On valid
+named inputs [the supplied node count suffices](URMForestFramePrepare.lean),
+including when arbitrary bits follow the dense fields.
 [Forest.scan_solver](URMForestSolver.lean) transfers the
 optimum, histogram and indexing results on valid encodings under
-the same weight and mask hypotheses. [Forest.wordPrepare_bounds](URMForestWordInput.lean)
+the same weight and mask hypotheses. [Forest.framedPrepare_bounds](URMForestFramePrepare.lean)
 bounds all three counters accumulated in the producer. Alongside
 the per-node and per-visit allowances in `Forest.uniform_scans`,
 [Forest.uniform_metered](URMForestUniform.lean) uses the actual
@@ -1408,17 +1445,18 @@ gives the formulas.
 
 The full bit-time proof remains written only. Open costs include
 representing the raw and description writers and their captured bits, local
-linker lists, physical stacks, buffers in the raw and child readers,
+linker lists, physical stacks, buffers in all three readers,
 routing dimension words, dispatch on decoded counts,
-indexed buffer access, dimension
-arithmetic in the description reader, other list and call
+indexed buffer access, list length arithmetic in the description,
+other list and call
 stack operations, constructing circuits for decoded dimensions,
 wiring and fan-out. Other loops, routing inputs, local values,
 remaining constant banks, variable-length transfers and storage
 also need bit implementations and bounds.
 The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
-includes the tag writers, child passes and revised walk bounds. The 44-page PDF at
-`e4c75fa0895d` awaits a coordinator rebuild.
+includes the description reader and revised walk bounds. The
+coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
+at `e37729abd600` before these edits. A new render is pending.
 
 ### Finite checks
 
@@ -1519,12 +1557,17 @@ Across the 13 trees, the 2,164 scanned rows plus 13 root rows
 and 21 stored right rows equaled the 1,983 stored rows plus
 215 join pairs. In 96 insertion groups array order differed from gap order.
 
-The [paired writer replay](urm-stream-audit.py) checked all 63
+The [row replay](urm-table-scan-audit.py) also fetched all 2,061
+bounded dimension pairs without markers. The 507,998 bits cost
+23,799,370 gates, 42,894 tag tests and 467,165 carry tests.
+All suffixes survived. The [paired writer replay](urm-stream-audit.py) checked all 63
 suffixes through length five on 64 patterns of group sizes.
 In each trial order the writers reproduced all 152,043 description
 bits. Direct assembly from these bits agreed with the separate
 parser and assembler on register events, clock and program. The
-totals below include this write and read, 18,735 framing tests,
+reader consumed 79,328 bits of unmarked rows. In all 13 trees per
+order, its gate and carry totals matched the raw pops. The totals
+below include this write and read, 18,735 framing tests, 75,647 carries,
 the raw stack, collection, child scans, code loops and output tags.
 The raw, collection and linker writers each processed 2,042 rows
 with 141,865 gates and 5,723 carry tests. All three together add
@@ -1535,15 +1578,16 @@ bit operations.
 
 | Order | Key comparisons | Probe width gates | Reads | Writes | Control tests |
 |---|---:|---:|---:|---:|---:|
-| Array | 81,978 | 160,079,575 | 18,575,867 | 18,655,641 | 17,116,512 |
-| Gap | 81,990 | 160,139,055 | 18,579,927 | 18,659,701 | 17,121,510 |
+| Array | 81,978 | 160,079,575 | 18,575,867 | 18,655,641 | 17,192,159 |
+| Gap | 81,990 | 160,139,055 | 18,579,927 | 18,659,701 | 17,197,157 |
 
 Each run of 2,160 groups used 183,277,032 gates. Counting the
 enables took 33,935, advancing the counter 10,368,854, admission
 131,967,490 and trials 40,906,753. The trials included 11,989,791
-compression gates. Adding the probe width gates, 3,122,135 raw
-gates, 6,536,530 child scan gates and the tag writer gates gives 353,440,867 outer
-gates in array order and 353,500,347 in gap
+compression gates. Adding the probe width gates, 3,122,135 gates
+each for raw pops and description rows, 6,536,530 child scan gates
+and the tag writer gates gives 356,563,002 outer
+gates in array order and 356,622,482 in gap
 order. The separate comparison meter recorded 7,337,904 and
 7,339,044 gates respectively.
 All 26 failed forest tests cleared nonempty retained masks.

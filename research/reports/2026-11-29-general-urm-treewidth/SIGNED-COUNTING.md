@@ -72,6 +72,16 @@ The draft [`solve_all`](URMActivity.lean) removes the key condition
 at a valid root. Activity is supported on the bag, and an empty bag
 forces the canonical initial row.
 
+The bakkie run `verify-20261227a` failed on the predecessor.
+Both `enumeration` and `solve_spec` remain **UNVERIFIED**.
+In [URMProgram](URMProgram.lean) the enumeration proof now applies
+a general fact about sorting a finite set to the order on code
+arrays. Every member occurs exactly once and the length equals
+the set size. The readout now fixes the key and coefficient types.
+Its state equality decision checks the dimensions before using the
+order on the common row type. The root test and the grouping of
+equal keys use this same decision, including on zero signed mass.
+
 ### Full endpoint cells and the solver (UNVERIFIED Lean draft)
 
 Fix a matching $M$. An endpoint cell in [URMRootMass](URMRootMass.lean)
@@ -1109,8 +1119,8 @@ with multiplicity. Use $f(u,v,\ldots)=u+v+2$ on a payload and
 $f=2$ on an action. Apply $\mathcal L$ once to the raw sequence
 and once at each level of the nested actions. Add the two results
 and two arity bits at each node. The [sum](URMStreamPrice.lean)
-$F_{\rm desc}$ is the exact surcharge to the control counter
-on valid named inputs. Each charged bit is read once, so
+$F_{\rm desc}$ counts just the framing decisions on valid named
+inputs. Each charged bit is read once, so
 $F_{\rm desc}\le |\text{description}|\le T$. The earlier
 $2T$ covers both transfers. No weight or mask changes this
 surcharge.
@@ -1817,6 +1827,36 @@ $4J_{\rm vis}\sigma_b$ gates for child scans. The raw pops add
 at most $J_{\rm vis}\sigma_b$. No assumption on the sizes of
 the two tables relative to each other is needed.
 
+#### Reading rows in the branch description (PARTIAL, Lean UNVERIFIED)
+
+In the [description list](URMStreamFrameRows.lean) the length
+precedes all rows. The first bit of each row belongs to the first
+tag. Use the raw counters and fixed loop directly on this suffix.
+The two words supply $u,v$ and the buffer supplies $k$ ordered
+bits. Induct on the number of remaining rows. With no rows the
+reader takes no more bits. Otherwise each call leaves the exact
+suffix for the next row, including when $k=0$.
+
+The [postorder reader](URMStreamFrameNode.lean) uses the first
+child's buffer to start the second child at a join. Induction on
+the script gives the same assembled output, inner gate count,
+read length and suffix as the reference, for any incoming buffer.
+It assumes sufficient depth and $u,v\le 3b$ at every row.
+The [generated description](URMStreamFrameCost.lean) satisfies
+these inequalities by the canonical labels of its raw emissions.
+The list and stack read the same rows in opposite orders at each
+node. Hence their arithmetic sums agree before deduplication.
+The additional charge per row is
+$$
+ 5d(u+v)+5h(v+k+1)\le\sigma_b .
+$$
+It adds at most $J_{\rm vis}\sigma_b$ gates to the preceding
+five allowances. The two tags already appear in $F_{\rm desc}$.
+Let $C_{\rm desc}$ count the $k+1$ extra carry tests per row.
+Since $k+1\le u+v+2+k$, the [linker bound](URMStreamFrameLink.lean)
+gives $C_{\rm desc}\le L_{\rm desc}$ for description length
+$L_{\rm desc}$. This includes the failed carry on an empty field.
+
 ### Generating and testing rank codes (PARTIAL, Lean UNVERIFIED)
 
 Let $p$ count the pins of a proposal, $h$ its padded length and
@@ -2038,40 +2078,42 @@ $T_b=4W_*+4B_d(V_*)+4(V_*d+2)$.
 room for the raw reader, all three tag generations and both
 passes over each child table. [Stream.wordProduce_bound](URMStreamWordTree.lean)
 charges the arithmetic and control of the readers and tag writers. The
-[input reader](URMForestWordInput.lean) adds the description
-tests. With $J_{\rm vis}$ visits and
+[input reader](URMForestFrameInput.lean) adds the description
+arithmetic, framing and carry tests. With $J_{\rm vis}$ visits and
 $P_{\rm tab}=4D(2^A+2^{2A})$ positions for scanning and collection,
 the three additional bounds are
 
 $$
 \begin{aligned}
- \text{gates} &\quad J_{\rm vis}(\Gamma_b+\Xi_b+5\sigma_b+\theta_b)+D2^{2A}\rho_b,\\
+ \text{gates} &\quad J_{\rm vis}(\Gamma_b+\Xi_b+6\sigma_b+\theta_b)+D2^{2A}\rho_b,\\
  \text{transfers} &\quad J_{\rm vis}T_b+8P_{\rm tab}(K_b+1),\\
- \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+F_{\rm desc}.
+ \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+F_{\rm desc}+C_{\rm desc}.
 \end{aligned}
 $$
 
 The two description transfers are already in the earlier bound.
 On a valid named input each costs exactly the length of the
 description. Combining them with the decisions gives the
-[bound](URMStreamPrice.lean) $7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+3T$.
+[bound](URMForestFramePrepare.lean) $7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+4T$.
+Indeed $F_{\rm desc},C_{\rm desc}\le L_{\rm desc}\le T$.
 
 Forget and edge nodes scan their tables even though they have
-no code loops. For arbitrary inputs use the size of the decoded
-outline for $D$ in the table charge and the actual description
-transfers as an allowance for its tests. On valid named inputs
-[the decoded size](URMForestInput.lean) gives the supplied node
-count in [the word preparation bound](URMForestWordInput.lean).
+no code loops. The new reader needs sufficient depth for the
+description of the decoded outline. Under that hypothesis use the
+decoded node count for $D$ and the actual description transfers
+as an allowance for its tests. On valid named inputs
+[the supplied node count](URMForestFramePrepare.lean) suffices
+and equals [the decoded size](URMForestInput.lean).
 The [solver laws](URMForestSolver.lean) are unchanged.
 An initial solve and either walk pay once, with $J_{\rm vis}\le D2^A$.
 The probe allowance uses $D2^{2A}$. Raw arithmetic, child scans
 and code loops use $D2^A$. With $H_b=4(8(K_b+1)+C_{\rm tab})$, the
 coefficient of $D2^{2A}$ is $H_b+\rho_b$ and that of $D2^A$
-is $\Gamma_b+\Xi_b+T_b+7+H_b+5\sigma_b+\theta_b$. Both are polynomial in $b$,
+is $\Gamma_b+\Xi_b+T_b+7+H_b+6\sigma_b+\theta_b$. Both are polynomial in $b$,
 using $\rho_b\le 5hK_b$.
 Each directional bound includes both description transfers.
 In the sum of these bounds the other direction's reservation covers
-the framing tests of the chosen walk. Only one walk is executed.
+the framing and carry tests of the chosen walk. Only one walk is executed.
 The allowances in `Forest.uniform_scans`
 and the actual three totals in [Forest.uniform_metered](URMForestUniform.lean)
 therefore fit $(L+B+2)^k2^{(k+270)b(\ell+1)}$ for a common $k$.
@@ -2079,8 +2121,8 @@ therefore fit $(L+B+2)^k2^{(k+270)b(\ell+1)}$ for a common $k$.
 A unit per visit remains. The counts assume free constants and
 wiring. Open costs include representing the composed writers and
 their captured bits, local lists of payloads, actions and jobs,
-buffers in the raw and child readers, physical stack operations,
-dimension arithmetic in the description reader, routing dimension
+buffers in all three readers, physical stack operations,
+arithmetic for list lengths in the description, routing dimension
 words to writers, dispatch
 and circuit construction for decoded dimensions,
 implementing lists and call stacks, other branches and recursion bounds,
@@ -2088,7 +2130,7 @@ routing other inputs, local values, the remaining constant banks,
 other variable-length transfers, storage and wire access. The
 full bit-time proof remains written only. The
 [paper source](../../../preprints/general-urm-treewidth/paper.tex)
-includes the tag writers, child passes and revised indexing bounds.
+includes the description reader and revised indexing bounds.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
@@ -2261,9 +2303,14 @@ three-group examples, including empty groups and repeated records.
 For both enumeration orders the composed descriptions matched
 the list writer bit for bit on all 13 trees. The direct linker
 matched the separate parser and assembler on register operations,
-clock, gate counts and output. The 18,735 tests break down into
+clock, inner gate counts and output. The 18,735 framing tests break down into
 258 arity bits, 2,171 raw count bits, 5,723 dimension bits, 6,499
-nested length bits and 4,084 action flags.
+nested length bits and 4,084 action flags. The new reader took
+79,328 bits for 2,042 unmarked payloads and tested 75,647 carries.
+Its gates and carries matched the raw stack in every tree in
+both orders. Across all 2,061 bounded tag pairs, the [separate
+reader check](urm-table-scan-audit.py) consumed 507,998 bits with
+23,799,370 gates, 42,894 tag tests and 467,165 carries.
 
 | Model charge | Reads | Writes | Control tests |
 |---|---:|---:|---:|
@@ -2273,10 +2320,10 @@ nested length bits and 4,084 action flags.
 | Raw stacks | 81,499 | 81,499 | 83,541 |
 | Table insertion, array | 15,829,681 | 15,909,455 | 16,704,858 |
 | Table insertion, gap | 15,833,741 | 15,913,515 | 16,709,856 |
-| Branch description | 152,043 | 152,043 | 18,735 |
+| Branch description | 152,043 | 152,043 | 94,382 |
 | Tag generation, all three uses | 0 | 0 | 17,169 |
-| Total, array | 18,575,867 | 18,655,641 | 17,116,512 |
-| Total, gap | 18,579,927 | 18,659,701 | 17,121,510 |
+| Total, array | 18,575,867 | 18,655,641 | 17,192,159 |
+| Total, gap | 18,579,927 | 18,659,701 | 17,197,157 |
 
 The two insertion lines give alternatives. Only the table insertion
 costs changed between orders. In 96 insertion groups the array
@@ -2294,14 +2341,14 @@ and 5,723 carry tests for 2,042 rows. Their 425,595 gates and
 17,169 decisions give no extra transfers. The audit checked the
 raw and collection charges and the three-use allowance at all
 129 subtrees. The outer preparation meter adds the tag writers,
-raw and probe arithmetic and 6,536,530 child scan gates to the
-group subtotal. Comparison and normalization are charged inside
+raw and probe arithmetic, 3,122,135 description reader gates and
+6,536,530 child scan gates to the group subtotal. Comparison and normalization are charged inside
 the producer.
 
 | Order | Probes | Comparison gates | Probe width gates | Outer preparation gates |
 |---|---:|---:|---:|---:|
-| Array | 81,978 | 7,337,904 | 160,079,575 | 353,440,867 |
-| Gap | 81,990 | 7,339,044 | 160,139,055 | 353,500,347 |
+| Array | 81,978 | 7,337,904 | 160,079,575 | 356,563,002 |
+| Gap | 81,990 | 7,339,044 | 160,139,055 | 356,622,482 |
 
 Each replay exercised 424 admitted insertions, 800 forgets, 1,976
 edge decisions and 37 admitted join codes. All 2,160 groups met
