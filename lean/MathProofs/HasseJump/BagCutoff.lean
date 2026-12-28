@@ -37,6 +37,7 @@ theorem boundedOrder_power (x : Input) :
   cases h : enough x.val.1.code.N x.val.2.1 with
   | false =>
     change 1 ≤ Q (universeIndex x.val.2.1)
+    unfold Q
     exact Nat.one_le_pow _ _ (by omega)
   | true => exact (enough_iff _ _).mp h
 

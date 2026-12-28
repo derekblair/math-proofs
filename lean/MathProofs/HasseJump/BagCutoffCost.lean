@@ -45,7 +45,7 @@ theorem pts_improve : PTS M fun y : WithSpace => improve y.val.1 := by
   have target : PTS M fun y : WithSpace => boundedOrder y.val.1 :=
     PTS.cond' test x.fst' (PTS.const (⟨PosetCode.empty,PosetCode.isPoset_empty⟩ : Poset))
   have power : PolyIn (fun y : WithSpace => 3^(boundedOrder y.val.1).code.N) csize :=
-    v.snd'.2.mono fun y => (boundedOrder_power _).trans
+    v.snd'.2.mono fun y => (boundedOrder_power y.val.1).trans
       (y.property.trans (by rw [csize_nat]; exact Nat.le_succ _))
   exact PTS.cond' test (x.snd'.fst'.pair (pts_minimum_of_power target power)) pts_bagReport
 

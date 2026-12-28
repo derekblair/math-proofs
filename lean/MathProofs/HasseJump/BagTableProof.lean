@@ -29,7 +29,7 @@ theorem zone_present [DecidableRel (HasseAdj P.code.rel)]
     have small : (row B).length ≤ k+1 := by rw [row_length]; exact z.small
     rcases S.eq_empty_or_nonempty with e | hn
     · subst S
-      refine retain (T := .tip (row B)) z.sep ⟨?_,rfl,?_,?_⟩ (pool_tip _ _)
+      refine retain (P := P) (k := k) (j := j) (T := .tip (row B)) z.sep ⟨?_,rfl,?_,?_⟩ (pool_tip _ _)
       · rw [empty_union]
         exact CoversRegion.tip (row_nd B) (row_set B)
       · rintro (_ | ⟨a,p⟩)
@@ -39,7 +39,7 @@ theorem zone_present [DecidableRel (HasseAdj P.code.rel)]
     obtain ⟨A,R,C,za,zr,count,cover,meet,atLeft,edges⟩ := Exact.split h z hn
     obtain ⟨l,ml,hl⟩ := ih A C za (by omega)
     obtain ⟨u,mu,hu⟩ := ih R B zr (by omega)
-    refine retain (T := .fork (row B) l u) z.sep ⟨?_,rfl,?_,?_⟩ ?_
+    refine retain (P := P) (k := k) (j := j) (T := .fork (row B) l u) z.sep ⟨?_,rfl,?_,?_⟩ ?_
     · refine CoversRegion.fork (X := B) (L := A ∪ C) (R := R ∪ B)
         (row_nd B) (row_set B) subset_union_right cover meet edges hl.full ?_ hu.full ?_
       · intro x hx

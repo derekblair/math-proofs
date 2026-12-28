@@ -25,9 +25,14 @@ theorem pts_finalBank (p : PTS M P) (k : PTS M K)
   refine (pts_foldl_gen op PTS.ident (PTS.const []) ticks (bankSpace_poly pn power) ?_).of_eq
     fun x => ?_
   · intro x i _
+    change csize (((List.range ((P x).code.N+1)).take i).foldl
+      (fun d _ => nextBank (P x) (K x) (assignments (List.range (P x).code.N)) d) []) ≤ _
     rw [fold_ticks]
     exact bank_size (P x) (K x) _
-  · rw [fold_ticks,List.length_range] <;> rfl
+  · change bank (P x) (K x) ((P x).code.N+1) =
+      (List.range ((P x).code.N+1)).foldl
+        (fun d _ => nextBank (P x) (K x) (assignments (List.range (P x).code.N)) d) []
+    rw [fold_ticks,List.length_range,bank]
 
 theorem pts_probe (p : PTS M P) (k : PTS M K)
     (power : PolyIn (fun x => 3^(P x).code.N) csize) :
@@ -40,7 +45,7 @@ theorem pts_leastWidth (p : PTS M P) (power : PolyIn (fun x => 3^(P x).code.N) c
   have n := (p.comp pts_posetCode).comp pts_N
   have next : PolyIn (fun q : A × ℕ => 3^(P q.1).code.N) csize :=
     PolyIn.comp (f := Prod.fst) power (PTS.fst (M := M)).2
-  have w := pts_probe (pts_up p) PTS.snd next
+  have w := pts_probe (P := fun q : A × ℕ => P q.1) (K := Prod.snd) (pts_up p) PTS.snd next
   have test := ((pts_up p).pair (PTS.snd.pair w)).comp pts_shortBit
   exact PTS.length' (PTS.filter₂ (P := fun x => fails (P x)) (PTS.range' n) test.not')
 
