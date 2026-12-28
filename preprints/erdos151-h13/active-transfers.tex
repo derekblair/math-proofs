@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--403}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--411}
 \author{Math Proofs project}
 \date{27 December 2026}
 
@@ -63,6 +63,9 @@ and the cost of repeated contacts at three triples to exclude
 three more combinations at 128 through 130 edges.
 Sections 396--403 exclude two more at 127 edges by counting
 all the spare degrees at a vertex with no triple neighbor.
+Sections 404--411 exclude six blanks with $21$ private vertices
+and $40$ incidences by counting the contacts of two doubles
+with a matching on five triples.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -5374,9 +5377,170 @@ The two cases at equality are $(3,22,47)$ and $(4,20,47)$.
 These counts give necessary conditions only.
 The endpoint counts are unchanged.
 
+\section*{A matching at six blanks (Sections 404--411)}
+
+\begin{proposition}
+In the long test with six blanks and forty incidences there
+are at most twenty private vertices.
+\end{proposition}
+
+\begin{proof}
+By Section 56 it suffices to exclude $p=21$.
+First allow any incidence count. The six private groups have
+sizes $3,3,3,4,4,4$ by Sections 35 and 56. Let $U$ consist of
+the seven vertices with at least two marks and $T$ of the triples.
+Let $x$ count ordered edges on the blanks, and $C,H$ their
+contacts with private vertices and with $U$, respectively.
+Section 320 gives
+\[
+ x+C+H\le48,\qquad
+ \begin{cases}
+ C\ge 3p-24=39 & \text{if }x=6,\\
+ C\ge 4p-48=36 & \text{if }x\ge8.
+ \end{cases}
+\]
+These are all the possibilities for $x$, so $H\le4$.
+If some double misses all blanks, let $g$ count the private
+vertices on its two marks. By Section 60 its two groups together
+with $x$ cost at least $6(g-3)$. The other four cost at least
+$4(21-g)-32$, so $x+C\ge46$ since $g\ge6$. Thus $H\le2$ in
+this case.
+
+Two doubles with the same label need at least $6+g-8\ge4$
+blank contacts by Section 291. If there is a third double,
+it must miss the blanks, contradicting the preceding bound.
+With at least two doubles, the contacts $c$ from blanks to
+$T$ satisfy $c\le2$, since either a double misses the blanks
+or two contacts go to doubles. Any edge of $T$ belongs to a
+block of complementary labels of size $k$ with
+\[
+ 33+4k\le42+c
+\]
+by Sections 318 and 360. Thus $k=2$, and the edges of $T$
+form a matching in separate blocks.
+
+\smallskip
+\noindent\emph{Eliminating the four-mark labels.}
+Now fix $s=40$. If $q$ vertices have four marks, counting
+vertices and marks gives $5-2q$ triples and $2+q$ doubles.
+The total weight on $U$ is $12$. Let $w$ count products of
+weights on ordered edges, $P$ and $R$ the sums of mark counts
+and weights seen from blanks, and $G$ the total gain.
+The bounds of Sections 278 and 358 give
+\[
+ P\ge42,\qquad
+ w\ge P+R+2G-22\ge20+R+2G.
+\]
+Through $128$ edges choose a neighbor of degree below eight
+for each blank by Section 308. Since $H\le4$, one chosen
+neighbor lies outside $U$, contributing at least three to $G$.
+Let $b$ be the charge of Section 364, three per four-mark
+vertex and one per triple of degree six. At most two vertices
+have degree five by Section 306, so $b\ge3+2q$. The gain on
+$U$ is $2b$. A chosen neighbor outside $U$ serves at most
+three blanks, while one in $U$ costs at least one unit of $R$
+per choice. Thus
+\[
+ G\ge2b+3,\qquad R+G\ge6+2b,\qquad w\ge41+8q.
+\]
+
+Suppose $q>0$. Every neighbor in $U$ of a four-mark vertex
+must use the complementary pair. There are at least three
+doubles, so at most one uses this pair. Removing the four-mark
+vertex leaves total weight nine. Section 283 gives
+$2w\le9^2+12=93$, a contradiction for $e\le128$.
+For $e\ge129$ the vertex has degree five and its neighbors
+need total deficit at least $133-e$ by the deletion floor $93$.
+Deficit is weight plus slack by Section 104. The neighboring
+weight is at most one, and even the total slack only gives
+\[
+ 133-e\le1+306-2e-s-t=261-2e,
+\]
+also impossible.
+
+\smallskip
+\noindent\emph{The five triples.}
+There are now two doubles. Write $M$ for twice the number of
+matching edges, $h$ for the number of edges from $T$ to the
+doubles and $a$ for the number on the doubles. Then
+\[
+ M\le4,\qquad w=4(M+h)+2a.
+\]
+Each double misses at least one endpoint per matching edge,
+so $h\le10-M$. For $a=1$ no triple can see both doubles,
+so $h\le5$. Hence $w\le40$ and $e\ge129$.
+
+If two triples have degree five, the total deficit is at least
+$2\cdot3+3\cdot2+2=14$ and at most $272-2e\le14$.
+Equality forces $e=129$, three other triples of degree six,
+two doubles of degree seven and all remaining vertices of
+degree eight. The floors $93,83$ in Section 229 require
+neighboring deficits of at least four and two for degrees
+five and six respectively. An isolated triple exists by parity
+and must see both doubles. Their pairs therefore fit inside
+one three-set.
+
+Each five needs a double neighbor since its one possible
+triple neighbor contributes at most three. If the fives are
+adjacent, doubles at opposite ends would have disjoint pairs
+inside this three-set. Otherwise each five gets at most two
+units from $T$, so both need both doubles. But two fives have
+no common neighbor by Section 306. Hence at least four triples
+have degree six and $G\ge8$. The pairs are distinct since
+repetition requires four blank contacts, giving $P\ge36+8$,
+$R\ge4$ and $w\ge42$.
+
+\smallskip
+\noindent\emph{The two neighborhoods on $T$.}
+Denote these by $B,F$ and put $u=|B\cup F|$, $j=|B\cap F|$.
+Since $R\ge2c$,
+\[
+ h=u+j,\qquad 36+2c\le4(M+h)+2a,\qquad M+h\ge9.
+\]
+If $j>0$, the pairs lie in one three-set and overlap.
+Then $B\cup F$ is independent, since opposite ends of a
+matching edge require disjoint pairs. It follows that
+\[
+ u\le5-M/2,\qquad j\ge4-M/2\ge2.
+\]
+Every common neighbor has the same label, complementary to
+the union of the two distinct pairs. Three copies would
+reduce the independence cap on the corresponding private
+groups to three by Section 35, allowing only eight of at
+least nine private vertices. Thus $j=2$. Both copies are
+isolated since a block with an edge has size two. Hence
+$M\le3$, contradicting $j\ge4-M/2$.
+
+With $j=0$ we have $h\le5$, forcing $M=4$, $h=5$ and $c\le1$.
+Every triple sees a double. Each edge uses both doubles on
+opposite ends by triangle freedom. Both pairs fit its partition.
+Adding the two sides in Section 318 now charges two doubles
+as well as the blanks and private vertices. Each edge block
+therefore needs at least $12+21+2+8-42=1$ blank contact.
+The two blocks are disjoint, contradicting $c\le1$.
+\end{proof}
+
+\noindent\textbf{Section 411.}
+The independent replay \texttt{six\_matching.py} checks the
+local inequalities and enumerates the matchings and double
+neighborhoods. These are necessary conditions only.
+The last column also uses Sections 263--264.
+\[
+\begin{array}{c|r|l|r|r}
+ e & \text{Section 403} & (t,p,s)\ \text{removed} & \text{Section 411} &
+ \text{external}\\ \hline
+126 & 410 & \text{none} & 410 & 408\\
+127 & 393 & \text{none} & 393 & 391\\
+128 & 312 & (6,21,40) & 311 & 309\\
+129 & 203 & (6,21,40) & 202 & 201\\
+130 & 95 & (6,21,40) & 94 & 94\\ \hline
+ & 1413 & & 1410 & 1403
+\end{array}
+\]
+
 \medskip
-\noindent Tranche 68 is partial and Lean is UNVERIFIED.
+\noindent Tranche 69 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 403.
+coordinator builds through Section 411.
 \end{document}
