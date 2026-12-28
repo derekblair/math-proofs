@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–539 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–553 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -5839,6 +5839,146 @@ The check seven_room.py counts three arrangements after fixing the center and th
 | 129 | 197 | 196 |
 | 130 | 91 | 91 |
 | Total | 1,380 | 1,374 |
+
+At 131 and 132 edges the counts remain 30 and three, or 28 and three with §§192–195. Both searches of §255 remain external. All four tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# Six triples at 126 edges
+
+## Tight degree counts at six units of excess
+
+### 540   The fourteen positive vertices
+
+Take e = 126, s + t = 54 and s + 2t + p = 74. A vertex with i marks has degree at most 9 − max(1,i). These bounds sum to 306 − s − t = 252, so every degree attains its bound. The minimum degree is five. A four-mark vertex would have five neighbors of degree at least seven, since adjacent labels are disjoint. Deleting its closed neighborhood would leave at most 126 − 35 = 91 edges on 28 vertices, below 93.
+
+Counting vertices and marks now gives six triples T and eight doubles D. Their degrees are six and seven respectively. The other twenty vertices have degree eight. Write n and j for the numbers of neighbors in T and D. The sum of the degrees of the neighbors of a vertex of degree d is 8d − 2n − j. Subtracting it from 126 gives at least 83, 74 or 65 as d is six, seven or eight, by §§155–163. Thus 2n + j is at least five on T, four on D and three elsewhere.
+
+### 541   Internal degree sums
+
+Let M and N be the internal degree sums of T and D, and h the number of edges joining them. Summing on T gives 2M + h ≥ 30. The other twenty vertices outside T and D require
+
+> 60 ≤ 2(36 − M − h) + 56 − N − h.
+
+Eliminating h gives 22 + N ≤ 4M. In particular M ≥ 6. If M = 6 then N ≤ 2, so every double sees at least two triples.
+
+---
+
+# How many doubles fit a block
+
+## The restrictions from two and three copies
+
+### 542   Full rows
+
+Assume now (t,p,s) = (6,14,48). Each of the six rows has length eight. A block consists of the triples labelled by a three-set K or its complement. A label fits that partition if it lies in one side. If b triples and f doubles fit, §317 gives 14 + 3b + 2f ≤ 36. For any two partitions at least two vertices fit neither. Otherwise omitting one vertex would leave at least 45 incidences fitting the partitions, above 44.
+
+Suppose a side has r copies. Write o for the number of opposite triples and q for the number of doubles contained in the opposite side. These are the only possible neighbors in T and D. Two distinct triples have at most two common neighbors by §189. Adding their demands from §540 gives 10 ≤ 2o + q + 4 when r ≥ 2. Also if o = 3 and r ≥ 2 then q ≥ 1, since otherwise both copies need all three opposite triples.
+
+### 543   A third copy
+
+For three copies, let n₁,n₂,n₃ count their triple neighbors. Two copies with counts u and v share at least u + v − o triple neighbors, so they share at most 2 + o − u − v double neighbors. Subtract these three upper bounds from the sum of their double demands 15 − 2(n₁ + n₂ + n₃). The union needs at least 9 − 3o doubles.
+
+For b ≥ 4 the two sides are now very restricted. At b = 4 the split must be 2 + 2, with at least two doubles on each side. At b = 5 even 3 + 2 needs four doubles, above the limit of three. At b = 6 the split 4 + 2 needs at least three, above two. A side opposite at most one copy needs at least six doubles when r ≥ 3. Only 3 + 3 with one double on each side remains at b = 6.
+
+---
+
+# Edges across the partition
+
+## Why a block of four is necessary
+
+### 544   Six triples in one block
+
+In the last case of §543 the six doubles crossing the partition cannot see any triple. Each needs four double neighbors. The six have at most nine internal edges by triangle-freeness, so they need at least six edges to the two fitting doubles.
+
+Each row contains at most six fitting vertices by §317. There are just twelve crossing incidences, hence exactly two per row. In the side containing a fitting double, a crossing neighbor must use the unique mark outside that double. Only two such neighbors are available. The two fitting doubles can therefore receive at most four of the six edges required.
+
+### 545   Blocks of size at most three
+
+Suppose every block has size at most three. Each contributes at most four to M. If M ≥ 8, some triple has two triple neighbors. Its block has size three. The other three vertices contribute at least four and so also occupy a single block. Then M = 8. Two doubles fit neither partition by §542. Both miss T, so both have at least four double neighbors. Counting a possible edge between them once gives N ≥ 14, whereas §541 gives N ≤ 10.
+
+Since M is even, M = 6. By §541 each double sees two or more triples. No two blocks cover five or more triples, since a double missing both could see at most one. Here §542 supplies a vertex fitting neither partition even after allowing one omitted triple. Thus a block of three would leave only singleton blocks and M ≤ 4. All blocks have size at most two, forcing three isolated edges on T. Each triple label occurs just once.
+
+---
+
+# The matching and the private rows
+
+## Thirty-nine entries in thirty-eight places
+
+### 546   A double seeing at least three triples
+
+For the matching of §545 we have h ≥ 18. Some double with label P therefore sees at least three triples. For each mark of P exactly three triples omit it, one per edge since adjacent triples are complementary. These three are precisely the neighbors of the chosen double in T. All three omit both marks of P.
+
+If the label of another double meets P in a mark, all its triple neighbors must be among those three. It has at least two such neighbors with distinct triple labels. Their union has at least four marks and misses both double labels. Thus the other double has label P as well. Every double label is P or is contained in the complementary four-set.
+
+### 547   Count the restricted rows
+
+Restrict each row of P to vertices with labels in P. Each restricted row has length at most five by §35. Restrict the other four rows to labels contained in the four-set. Each has length at most seven. The six restricted rows contain all fourteen private entries, sixteen entries of doubles, and at least nine entries of triples by §546. But
+
+> 14 + 16 + 9 = 39 > 2·5 + 4·7 = 38.
+
+This rules out the matching. By §§543–545 we must have a block of size four with at least two doubles on each side of its partition.
+
+---
+
+# Two triples outside the block
+
+## The case of nonadjacent vertices
+
+### 548   Five neighbors apiece
+
+Write K for a side of the block of four, x and y for the remaining triples, and U and V for the complements of their respective labels. Neither vertex sees any triple in the block. If x and y are nonadjacent each needs at least five double neighbors. They share at most two by §189. Their double neighborhoods B and C therefore cover D and share two vertices. The labels in B lie in U and those in C lie in V. In particular U and V share at least two marks.
+
+By §542 some vertex z other than x fits neither the partition of K nor that of V. It must be a double. It belongs to B, misses y and the entire block, and needs at least two double neighbors.
+
+### 549   Two more unavailable doubles
+
+Choose the side H of the block meeting U in at most one mark. The label of z crosses the partition and lies in U, so this one mark exists and belongs to z.
+
+There are at least two doubles contained in H. Neither lies in B, since H contains only one mark of U. Both must therefore lie in C. Since V has at most one mark outside U, both labels use the unique mark in H shared with U. Neither double can see z.
+
+Also no member of B sees z by triangle-freeness. Choosing five members of B, two doubles on H and two double neighbors of z gives nine distinct vertices in D. Hence x and y are adjacent.
+
+---
+
+# Two large cells
+
+## The edge outside the block
+
+### 550   Doubles fitting both partitions
+
+The labels of x and y are now complementary. Orient their partition with side J meeting K in two marks. This is possible because the partitions differ. The two complementary sides also meet in two marks. The remaining two cells each have one mark.
+
+Each of x and y sees just one triple, so each needs at least three doubles. These six distinct doubles fit the partition of J. Two vertices fit neither partition by §542. They must be doubles because the two blocks cover T. Thus every double fitting the partition of K also fits that of J. Such a double must be exactly one of the two cells of size two. Each of those labels occurs at least twice by §547.
+
+### 551   A row meeting the opposite cell
+
+Choose a mark a in the intersection of K and J. Its row of length eight must use at least five marks by §35. The union of K and J has only four. Hence some vertex z in this row uses a mark outside that union, in the opposite cell of size two.
+
+This vertex fits neither partition. It is a double and has no triple neighbor. Yet it shares a mark with each of the four or more doubles identified in §550. Excluding those and z leaves at most three double neighbors, below the four required by §540. This excludes (6,14,48) at 126 edges.
+
+---
+
+# An independent label enumeration
+
+## The remaining long rows
+
+### 552   Tests on the fourteen labels
+
+The check high_six.py enumerates all 177,100 multisets of six triples up to permutations of the marks. Of the 410 representatives, 36 allow at least three edges. Trying every multiset of eight doubles for each gives 11,511,720 lists. The demand at each triple leaves 686,396. Filling every row to eight with private vertices and testing §35 on entries contained in each set of marks leaves 1,380 lists.
+
+These allow 390,425 choices of at least three edges between complementary triples. None passes the individual neighbor bounds, the common neighbor bound and the bound on N together. This check uses no block classification.
+
+### 553   Remaining combinations
+
+At 126 edges §540 still applies to (7,13,47) and (8,12,46). The long-row counts are now
+
+| Edges | In source | With §§263–264 |
+| 126 | 400 | 399 |
+| 127 | 387 | 385 |
+| 128 | 304 | 302 |
+| 129 | 197 | 196 |
+| 130 | 91 | 91 |
+| Total | 1,379 | 1,373 |
 
 At 131 and 132 edges the counts remain 30 and three, or 28 and three with §§192–195. Both searches of §255 remain external. All four tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 

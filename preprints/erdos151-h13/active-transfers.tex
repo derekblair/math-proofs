@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--539}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--553}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -100,7 +100,8 @@ Sections 520--529 exclude all three remaining cases with five
 blanks and $23$ private vertices in the sparse interval.
 Sections 530--539 determine deletion counts at excess seven
 and exclude $(7,18,43)$ at $128$ edges by counting contacts
-with private groups.
+with private groups. Sections 540--553 use the six-triple profile
+at $126$ edges to exclude $(6,14,48)$.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -7707,4 +7708,179 @@ Both searches of Section 255 remain external. Tranche 80 is
 partial and Lean is UNVERIFIED. All four formal tests and the
 general problem remain open. Both PDFs await coordinator builds
 through Section 539.
+
+\section*{A tight profile at 126 edges (Sections 540--541)}
+
+\begin{lemma}
+Suppose $e=126$, $s+t=54$ and $s+2t+p=74$ in the long test.
+There are six triples $T$, eight doubles $D$ and no larger labels.
+Write $M,N$ for the degree sums within $T,D$ respectively and $h$
+for the number of edges between them. Then
+\[
+  2M+h\ge30,\qquad 22+N\le4M.
+\]
+If $M=6$, each double has at least two neighbors in $T$.
+\end{lemma}
+\begin{proof}
+The degree caps $9-\max(1,i)$ for vertices carrying $i$ marks
+sum to $306-s-t=252$, forcing equality everywhere. Minimum degree
+is five. A four-mark vertex would have five neighbors, each of
+degree at least seven because labels at adjacent vertices are
+disjoint. The closed deletion would leave at most $91$ edges at
+order $28$, below $93$. Counting incidences and vertices now gives
+$|T|=6$ and $|D|=8$. The degrees on these two sets and the remaining
+twenty vertices are six, seven and eight.
+
+If a vertex has degree $d$ and has $n$ neighbors in $T$ and $j$ in
+$D$, its closed deletion leaves $126-8d+2n+j$ edges by triangle
+freeness. The floors $83,74,65$ for $d=6,7,8$ give
+\[
+  2n+j\ge 11-d.
+\]
+Summing on $T$ gives the first inequality. The twenty vertices
+outside $T\cup D$ require $60\le 2(36-M-h)+56-N-h$, giving the
+second inequality. Thus $M\ge6$. At equality $N\le2$, leaving at
+most one neighbor in $D$ for each double.
+\end{proof}
+
+\section*{The large blocks (Sections 542--544)}
+
+\begin{proposition}
+The long test excludes $(t,p,s)=(6,14,48)$ at $126$ edges.
+\end{proposition}
+\begin{proof}
+Assume this combination. The lemma applies and each row has
+length eight. A partition of the marks into two three-sets gives
+a block of all triples with either set as label. A label fits the
+partition if it lies in a side. If $b$ triples and $f$ doubles fit,
+Section 317 gives $14+3b+2f\le36$. For any two partitions at least
+two vertices fit neither. Otherwise removing one vertex would
+leave at least $45$ incidences fitting one partition or the other,
+above the bound $44$ of Section 317.
+
+Take a side with $r$ copies and write $o,q$ for the numbers of
+triples and doubles on the opposite side. All triple and double
+neighbors of a copy are among these $o+q$ vertices. For $r\ge2$,
+two copies share at most two neighbors by Section 189, so
+$10\le2o+q+4$. Also $o=3$ then requires $q\ge1$, since otherwise
+both copies need all three opposite triples.
+For $r\ge3$ take three copies with triple degrees $n_1,n_2,n_3$.
+Copies $i,k$ share at least $n_i+n_k-o$ triples. The union of
+their three double neighborhoods gives
+\[
+ q\ge 15-2\sum_i n_i-\sum_{i<k}(2+o-n_i-n_k)=9-3o.
+\]
+A side with at least three copies opposite at most one therefore
+needs at least six opposite doubles. At $b=4$ only $2+2$ is
+possible and each side contains at least two doubles. At $b=5$
+even $3+2$ needs at least $3+1$ doubles, above three. At $b=6$
+the split $4+2$ needs at least three, above two. Only $3+3$
+with one double per side remains at $b=6$.
+
+In this last case six doubles cross the partition. None can see
+a triple, so each needs four double neighbors. At most nine edges
+are internal to the six by triangle freeness. At least six edges
+therefore go to the two fitting doubles. Each row has at most six
+fitting entries by Section 317. The twelve crossing incidences
+thus occur twice per mark. A neighbor across the partition of
+a fitting double must use the one remaining mark of its side,
+giving at most two choices. Four edges cannot supply six.
+
+\subsection*{The matching alternative (Sections 545--547)}
+
+Suppose all blocks have size at most three. Each contributes at
+most four to $M$. If $M\ge8$, some triple has two triple neighbors.
+Its block has size three. The remaining three triples contribute
+at least four, so they too form one block and $M=8$. Two doubles
+fit neither partition. Both miss all triples and need four double
+neighbors apiece, hence at least seven distinct edges in $D$.
+This contradicts $N\le10$.
+
+By parity $M=6$. Each double now sees at least two triples. If
+two blocks covered at least five triples, among the two vertices
+fitting neither partition there would be a double seeing at most
+one triple. Thus a block of size three leaves only singleton
+blocks and gives $M\le4$. All blocks have size at most two,
+so the triples form a matching of three edges, with six distinct
+labels.
+
+Since $h\ge18$, some double with label $P$ sees at least three
+triples. Each mark of $P$ is absent from exactly three triples,
+one per edge. Thus the same three triples omit both marks and
+are precisely the triple neighbors of this double. Any double
+whose label meets $P$ sees at least two of the three. Their
+distinct labels together use at least four marks and avoid both
+double labels. The other double must also have label $P$.
+
+Restrict the two rows of $P$ to entries with labels contained in
+$P$, and the other rows to entries in the complementary four-set.
+This counts all private entries, all doubles and at least three
+triples. Section 35 gives the contradiction
+\[
+  39=14+16+9\le 2\cdot5+4\cdot7=38.
+\]
+
+\subsection*{Two triples outside the block (Sections 548--549)}
+
+We have a block of four with sides $K,K^c$ and at least two
+doubles contained in each side. Call the other triples $x,y$,
+and write $U,V$ for the complements of their respective labels.
+They have no neighbors in the block. If nonadjacent, they need
+at least five double neighbors each. Their double neighborhoods
+$B,C$ share at most two vertices, hence cover $D$ and share
+exactly two. The labels in $B,C$ lie in $U,V$ respectively, so
+$|U\cap V|\ge2$.
+
+Choose $z\ne x$ fitting neither the partition of $K$ nor that of
+$V$. It is a double belonging to $B$, misses $y$ and the block,
+and needs at least two double neighbors. Choose the side $H$ of
+the block with $|H\cap U|\le1$. The label of $z$ crosses the
+partition and lies in $U$, so it uses the unique mark of this
+intersection. The two or more doubles in $H$ lie outside $B$,
+hence in $C$. As $|V\setminus U|\le1$, each uses this same mark
+and misses $z$. Also no member of $B$ sees $z$ by triangle
+freeness. The five members of $B$, two doubles in $H$ and two
+neighbors of $z$ in $D$ would give nine distinct doubles.
+
+\subsection*{The two diagonal cells (Sections 550--551)}
+
+Thus $x,y$ are adjacent and have complementary labels. Choose
+the side $J$ of their partition for which $|K\cap J|=2$, possible
+since the partitions differ. Then $|K^c\cap J^c|=2$ as well.
+Each of $x,y$ needs three double neighbors, giving at least six
+distinct doubles fitting the partition of $J$. At least two
+vertices fit neither partition and both are doubles. Therefore
+every double fitting the partition of $K$ fits both. It must
+have label $K\cap J$ or $K^c\cap J^c$, since the other two
+cells are singletons. Each label occurs at least twice.
+
+A mark in $K\cap J$ has a row of length eight using at least
+five marks by Section 35. Some vertex in it uses a mark outside
+$K\cup J$. This vertex fits neither partition, so is a double
+missing every triple. It also misses all four or more doubles
+in the two diagonal cells. At most three double neighbors remain
+available, whereas it needs four.
+\end{proof}
+
+\section*{Finite check and scope (Sections 552--553)}
+
+The independent program \texttt{high\_six.py} groups the $177100$
+multisets of six triples into $410$ orbits under mark permutations.
+Only $36$ permit three or more edges. Testing all multisets of
+eight doubles gives $11511720$ lists. Individual triple demands
+leave $686396$. Filling rows to eight with private vertices and
+testing Section 35 on entries contained in every subset of marks
+leaves $1380$. Across these lists the check tries $390425$ edge
+sets of size at least three on the triples. None satisfies all
+the local demands, the pair bounds and the upper bound on $N$.
+
+The lemma also applies to $(7,13,47)$ and $(8,12,46)$ at $126$
+edges. The remaining sparse lists have $400,387,304,197,91$
+entries at $126$ through $130$ edges, totaling $1379$, or $1373$
+with Sections 263--264. At $131$ and $132$ edges the counts
+remain $30$ and three, or $28$ and three with Sections 192--195.
+Both searches of Section 255 remain external. Tranche 81 is
+partial and Lean is UNVERIFIED. All four formal tests and the
+general problem remain open. Both PDFs await coordinator builds
+through Section 553.
 \end{document}
