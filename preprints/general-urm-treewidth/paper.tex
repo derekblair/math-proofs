@@ -5066,7 +5066,7 @@ Pop the left and right inputs and push one result onto scratch.
 Stop on left exhaustion. A missing right bit supplies zero.
 Turn scratch onto the vacated left cells. With $a$ left bits,
 $b$ right bits and $g$ gates per pair this takes $2a+2$
-transitions and costs
+grouped transitions and costs
 \[
  (14+g)a+2-2\max(0,a-b).
 \]
@@ -5090,6 +5090,35 @@ reading phase. The extra term pays for scratch growth.
 On the return a push on the left can increase $C_L$ only up
 to $a_L+a_S$, which is invariant during the turn. Starting
 with empty scratch, the initial cells plus $a$ suffice.
+
+We can also interrupt this pass between any two gates.
+A successful left pop dispatches on the mode, bit and carry.
+Read the right head once, run the $g$ binary gates, push one
+bit on scratch and keep the carry. On left exhaustion alternate
+a scratch pop and a left push until the final failed pop.
+Counting each gate, dispatch, push and pop separately gives
+$(6+g)a+2$ actions at the same cost. All twelve mode settings
+use this interpreter, including both whole-cell switches,
+the mask changes and the two index updates.
+
+There are four dispatch roots per setting. Each has one
+right pop with three possible responses, including exhaustion.
+Each response contributes $g$ gates, a push and a destination
+label. Summing $4(1+3(g+2))$ over the settings gives 1,056
+entries. Fourteen outer controls suffice for reading, selecting,
+returning and stopping. This list counts occurrences, including
+duplicates, with the mode held separately. Each transition
+stays on the list. To see termination, put
+$u=(6+g)a_L+2a_S$. Use $u+2$ before the left pop,
+$u+g+7$ at dispatch, $u+g+6$ before the right pop and
+$u+i+5$ with $i$ gates remaining. On return use $2a_S+1$
+before a pop and $2a_S+2$ before a push, then zero at halt.
+These ranks decrease even on the padded branch. A pop vacates
+a cell and a push reuses a vacancy when available. Thus the
+physical cell count never decreases. At the end the two input
+capacities are unchanged and scratch occupies $\max(C_S,a)$
+cells for initial vacant capacity $C_S$. This bounds every
+intermediate state as well.
 
 Copy the left seed and selector for the bypass. Split both
 operands and assemble both arithmetic results by prepending
@@ -5192,13 +5221,47 @@ The histogram product and the competing histogram together cost
 The two flag pops, two gates and two pushes add twelve. Thus
 every block costs $C=33k^2+164k+297s+83$ for its core, including
 when the bypass wins. The terminal pin contributes zero.
-This is a separate sum over the block states. The price of a
-whole evaluation is $rC$ for this part alone, independent of
-the bank contents. The session adds $(m+1)rC$ on acceptance and
-zero otherwise. Since $C\le 2(60k^2+155k+260s+83)$, this costs
-at most twice the earlier serial invoice. We retain that invoice
-in full. The other passes still use grouped transitions, and
-the multiplier space estimate is local.
+The core contribution of a whole evaluation is $rC$,
+independent of the bank contents.
+
+\paragraph{Reading the exclusion count (unverified Lean draft).}
+Write $w=m+1$, so $k=w^2$. Fork the selector to retain its
+bits and generate a zero accumulator of the same width.
+Keep the selector, packed histogram, accumulator and scratch
+on four heads. A selector pop giving $b$ starts a paired
+addition with zero carry. Gate the next field by $b$ and add
+it to the accumulator modulo $2^w$. The accumulator determines
+where to stop reading the packed head. The paired pass leaves
+the unread suffix intact and all scratch cells available for
+the next field. Induction on the consumed selectors gives the
+sum of exactly the enabled fields, reduced modulo $2^w$.
+
+Use a stopped pair as the signal for a selector pop. A failed
+pop ends the scan. The paired control list with either value
+of $b$, plus halt, gives $2\cdot1070+1$ entries covering every
+prefix. Order states by remaining selector length plus one
+(zero on halt), breaking ties by the paired rank.
+For $j$ selectors the scan takes $j(13w+3)+1$ actions even if
+the packed head runs short. With at least $jw$ packed bits
+the cost is $j(21w+5)+1$. For $j=w$ and a fresh histogram
+the scan alone occupies at most $w^2+3w$ cells on fresh heads,
+including vacancies. The general bound keeps the initial
+capacities of the three data heads and reserves the larger of
+$w$ and the initial scratch capacity. Including the initial
+fork gives a tally cost of $21w^2+23w+4$.
+
+Pop the live bit, fork each score, compare in both directions
+and drain the two differences. Two AND gates combine the
+carries and the live bit. Mask the tally by this result during
+a fork and drain the original. Even a missing cell or a lower
+score incurs the full filter charge
+\[
+\begin{aligned}
+ Q_{\rm filter}
+ &=3+2F(s)+2(23s+3)+2+(21w^2+23w+4)+(22w+4)\\
+ &=82s+21w^2+45w+25 .
+\end{aligned}
+\]
 
 \paragraph{Decision work and the solver trace (unverified Lean draft).}
 Only a passing screen opens the third counter. Charge one
@@ -5245,17 +5308,36 @@ returned counters. The trace also includes delivery. The
 producer retains its separate account, so the production
 transition contributes zero to this sum.
 
+To include arithmetic in the same run, each block now returns
+both its updated files and its core cost. Induction over the
+remaining marks identifies their projections with the earlier
+evaluation and the sum over visited blocks. The initial solve
+and each exclusion solve use this traversal once. Projecting
+the new outer step recovers the same state and adds its local
+arithmetic charge. Rejection makes no calls. On acceptance
+the screen pays $rC$. Each decision removes one mark and pays
+$rC+Q_{\rm filter}$, and the failed test adds nothing.
+Thus the fourth contribution is exactly
+$(m+1)rC+mQ_{\rm filter}$ on acceptance, including when $m=0$.
+The call sequence follows from the transitions. It is never
+supplied to the interpreter.
+
 Charge one more per outer transition. There are three on
 rejection and $m+4$ on acceptance, at most the third counter
 plus three. The three counters with the extra routing allowance
 fit $19p$ and adding these transitions gives at most $20p+3$.
-For the other earlier terms of total $R$, including the serial
-invoice, the new arithmetic account adds at most $2R$. Hence
+Since $C\le2(60k^2+155k+260s+83)$ and
+$Q_{\rm filter}\le2(70s+14w^2+48w+24)$, the fourth contribution
+fits twice the earlier serial invoice. Retaining all earlier
+terms of total $R$, including that invoice, therefore gives
+at most $3R$ for these terms and the arithmetic together. Hence
 $20p+3+3R$ still fits $21(p+R)+5$ before delivery.
 The uniform estimate retains the earlier production,
 recovery, delivery and arithmetic terms. These transitions
 connect the subroutines but leave part of their internal work
-unmeasured.
+unmeasured. Forks, drains and other operations still use grouped
+transitions. The space bounds are local, and the cost sums are
+mathematical observers.
 
 The unit per visit leaves work unmeasured. Outside the serial
 passes the circuits still assume fixed positions, free wiring and fan-out.
@@ -5665,6 +5747,16 @@ cost 40,835,632 units, included in 59,129,456 for the cores.
 These totals are separate from the three counters above.
 The enclosing checks reuse the earlier program and answer oracles.
 
+A combined replay checked 23,064 paired words, 3,375 four-head
+scans and 3,232 filters against integers. The 26 named sessions
+ran 73,100 paired passes in 6,547,856 paired actions. The 22
+acceptances made 62 solves and 40 filters in the predicted order.
+Four rejections made none. Adding 27,472 for the filters to
+59,129,456 for the cores gave 59,156,928. With delivery and
+the three previous counters this gives 483,610,788,378 before
+the outer transitions and separate allowances. The replay shares
+the earlier producer and enumeration oracle.
+
 A further replay evaluated the canonicalization circuit on all
 27,386 raw rows of fourteen nonempty small dimension triples.
 For a separate minimum calculation, sort each endpoint pair,
@@ -6063,7 +6155,8 @@ persistent file heads, selector control, score splitting and assembly,
 register and bypass cleanup, paired passes and decision arithmetic,
 three cost counters and the outer interpreter through both walks,
 elementary histogram multiplication and its local peak space,
-both arithmetic outputs and the separate core charge,
+elementary paired passes and the four-head field scan,
+both arithmetic outputs and the fourth charge through both walks,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
