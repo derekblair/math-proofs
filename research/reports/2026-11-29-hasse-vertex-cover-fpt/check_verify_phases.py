@@ -22,9 +22,9 @@ build = driver["build"]
 class PhaseTests(TestCase):
     def simulate(self, failures=(), *, invalid=(), drift=None, bad_pin=False, replay=None,
                  axiom="propext", checks="import M1", extra_imports=None, fatal=None,
-                 full=False, solo="import M0"):
+                 full=False, solo="import M0", headline_audit=None, size=17, second_root="M1"):
 
-        order = [Path(f"M{i}.lean") for i in range(17)]
+        order = [Path(f"M{i}.lean") for i in range(size)]
         graph = {file.stem: [] for file in order}
         graph["M1"] = ["M0"]
         graph.update(extra_imports or {})
@@ -61,6 +61,17 @@ class PhaseTests(TestCase):
                 code = args[-1].read_text()
                 names = re.findall(r"^#print axioms (\S+)", code, re.M)
                 proc.stdout.extend(f"'{name}' depends on axioms: [{axiom}]\n" for name in names)
+                owners = re.findall(r"`(M\d+)\b", code)
+                if headline_audit is None:
+                    proc.stdout.extend([f"{len(owners)} modules, 8000 stored entries, "
+                                        "7000 declarations, 5000 theorem entries\n",
+                                        "Axiom union [propext, Quot.sound]\n"])
+                else:
+                    proc.stdout.extend(headline_audit)
+            if cmd == "HasseCoverAudit" and proc.stdout[0].strip() not in invalid:
+                proc.stdout.extend([f"{size} modules, 9000 stored entries, "
+                                    "8000 declarations, 6000 theorem entries\n",
+                                    "Axiom union [propext, Quot.sound]\n"])
             if args[0] == "leanchecker":
                 self.assertEqual(args[1], "-v")
                 names = args[2:][::-1]
@@ -74,14 +85,14 @@ class PhaseTests(TestCase):
             if output.strip() in invalid:
                 raise ValueError("invalid fixture")
 
-        headlines = {"M0": {"first": "HasseCoverCountingFPT"}, "M1": {"second": "BooleanTime 4"}}
+        headlines = {"M0": {"first": "HasseCoverCountingFPT"}, second_root: {"second": "BooleanTime 4"}}
         # Even the environment query is mocked. No Lean tools, dependency
         # checkout, or fake compiled files are needed for these tests.
         with TemporaryDirectory(prefix="hasse-check-") as tmp, \
                 patch.dict(os.environ, LEAN_PATH="/ambient", HASSE_AFFINE_FULL="1" if full else "0"), \
                 patch("subprocess.check_output", side_effect=lake), \
                 patch("subprocess.Popen") as popen, patch.object(Path, "is_file", return_value=True), \
-                patch.dict(build.__globals__, check_audit=validate, check_replays=validate, check_solo=validate,
+                patch.dict(build.__globals__, check_replays=validate, check_solo=validate,
                            source_state=inputs, package_state=packages,
                            HEADLINES=headlines, source=lambda path: solo if path == driver["HALT"] else checks), \
                 redirect_stdout(StringIO()):
@@ -91,7 +102,8 @@ class PhaseTests(TestCase):
                 with self.assertRaises(subprocess.CalledProcessError) as error:
                     build(order, graph, [], work)
                 self.assertEqual(error.exception.returncode, -9)
-            elif failures or invalid or drift or bad_pin or replay is not None or axiom != "propext":
+            elif (failures or invalid or drift or bad_pin or replay is not None or axiom != "propext"
+                  or headline_audit is not None):
                 with self.assertRaises(SystemExit):
                     build(order, graph, [], work)
             else:
@@ -109,12 +121,15 @@ class PhaseTests(TestCase):
         calls, logs = self.simulate()
         self.assertEqual(set(logs), {"summary", "compile", "headline", "audit", "kernel", "execution"})
         self.assertEqual(calls[calls.index("M0"):],
-                         ["M0", "M1", "HasseCoverHeadline", *[f"M{i}" for i in range(2, 17)],
-                          "HasseCoverAudit", "kernel-M0", "kernel-M16", "HasseCoverChecks"])
-        self.assertLess(logs["summary"].index("headline PASSED"),
+                         ["M0", "M1", "HasseCoverHeadline", "kernel-M0", *[f"M{i}" for i in range(2, 17)],
+                          "HasseCoverAudit", "kernel-M2", "HasseCoverChecks"])
+        self.assertLess(logs["summary"].index("headline replay PASSED"),
                         logs["summary"].index("compile PASSED"))
+        self.assertIn("headline PASSED", logs["summary"])
         self.assertIn("headline M1 eligible (2 modules)", logs["summary"])
         self.assertEqual(logs["kernel"].count("Matched kernel replay:"), 2)
+        self.assertCountEqual(re.findall(r"^replaying (\S+)$", logs["kernel"], re.M),
+                              [f"M{i}" for i in range(17)])
         self.assertIn("kernel replay passed.", logs["summary"])
 
     def test_paired_execution_scope(self):
@@ -137,7 +152,7 @@ class PhaseTests(TestCase):
         self.assertIn("execution PASSED", logs["summary"])
         for failure in (dict(failures=["HasseCoverHalt"]), dict(invalid=["fixture HasseCoverHalt"])):
             calls, logs = self.simulate(full=True, **failure)
-            self.assertEqual(calls[-3:], ["kernel-M16", "HasseCoverHalt", "HasseCoverChecks"])
+            self.assertEqual(calls[-3:], ["kernel-M2", "HasseCoverHalt", "HasseCoverChecks"])
             self.assertIn("solo FAILED", logs["summary"])
             self.assertIn("execution PASSED", logs["summary"])
             self.assertNotIn("kernel replay passed.", logs["summary"])
@@ -149,7 +164,7 @@ class PhaseTests(TestCase):
         calls, logs = self.simulate(["M16"])
         self.assertNotIn("HasseCoverAudit", calls)
         self.assertLess(calls.index("HasseCoverHeadline"), calls.index("M16"))
-        self.assertEqual(calls[-2:], ["kernel-M0", "HasseCoverChecks"])
+        self.assertEqual(calls[-2:], ["kernel-M2", "HasseCoverChecks"])
         for marker in ("compile FAILED", "headline PASSED", "audit SKIPPED",
                        "kernel PARTIAL", "execution PASSED"):
             self.assertIn(marker, logs["summary"])
@@ -157,9 +172,12 @@ class PhaseTests(TestCase):
 
     def test_later_compiler_abort_preserves_only_the_checkpoint(self):
         calls, logs = self.simulate(fatal="M2")
-        self.assertEqual(calls[-4:], ["M0", "M1", "HasseCoverHeadline", "M2"])
-        self.assertEqual(set(logs), {"summary", "compile", "headline"})
+        self.assertEqual(calls[-5:], ["M0", "M1", "HasseCoverHeadline", "kernel-M0", "M2"])
+        self.assertEqual(set(logs), {"summary", "compile", "headline", "kernel"})
         self.assertIn("headline PASSED", logs["summary"])
+        self.assertIn("headline replay PASSED", logs["summary"])
+        self.assertIn("Matched kernel replay: M0 M1\n", logs["kernel"])
+        self.assertNotIn("kernel PASSED", logs["summary"])
         self.assertIn("compile FAILED", logs["summary"])
         self.assertNotIn("kernel replay passed.", logs["summary"])
 
@@ -167,7 +185,7 @@ class PhaseTests(TestCase):
         calls, logs = self.simulate(["M1"], extra_imports={"M2": ["M1"], "M3": ["M2"]},
                                     checks="import M3")
         start = calls.index("M0")
-        self.assertEqual(calls[start:start+4], ["M0", "M1", "HasseCoverHeadline", "M4"])
+        self.assertEqual(calls[start:start+5], ["M0", "M1", "HasseCoverHeadline", "kernel-M0", "M4"])
         self.assertIn("headline PARTIAL (checked ['M0'])", logs["summary"])
         self.assertIn("failed ['M1'], blocked ['M2', 'M3']", logs["summary"])
         self.assertIn("execution SKIPPED (missing ['M1', 'M2', 'M3'])", logs["summary"])
@@ -179,12 +197,23 @@ class PhaseTests(TestCase):
         calls, logs = self.simulate(["M1"])
         self.assertIn("headline M1 SKIPPED", logs["summary"])
         self.assertIn("headline PARTIAL (checked ['M0'])", logs["summary"])
-        self.assertEqual(self.headline_source,
-                         "import M0\n\nexample : HasseVertexCoverFPT.HasseCoverCountingFPT := "
-                         "HasseCounting.Stack.SampleSweep.first\n"
-                         "#print axioms HasseCounting.Stack.SampleSweep.first\n")
+        self.assertEqual(driver["imports"](self.headline_source), ["M0"])
+        self.assertEqual(re.findall(r"`(M\d+)\b", self.headline_source), ["M0"])
+        self.assertEqual(re.findall(r"^#print axioms (\S+)", self.headline_source, re.M),
+                         ["HasseCounting.Stack.SampleSweep.first"])
+        self.assertIn("headline replay PARTIAL (checked ['M0'])", logs["summary"])
+        self.assertIn("Matched kernel replay: M0\n", logs["kernel"])
         self.assertIn("execution SKIPPED", logs["summary"])
         self.assertNotIn("HasseCoverChecks", calls)
+
+    def test_unused_prerequisite_of_failed_root_is_replayed_only_at_the_end(self):
+        calls, logs = self.simulate(["M2"], second_root="M2", extra_imports={"M2": ["M1"]})
+        self.assertEqual(re.findall(r"`(M\d+)\b", self.headline_source), ["M0"])
+        self.assertLess(calls.index("kernel-M0"), calls.index("M3"))
+        self.assertGreater(calls.index("kernel-M1"), calls.index("M16"))
+        self.assertCountEqual(re.findall(r"^replaying (\S+)$", logs["kernel"], re.M),
+                              [f"M{i}" for i in range(17) if i != 2])
+        self.assertIn("kernel PARTIAL (16 compiled modules replayed)", logs["summary"])
 
     def test_execution_closure_changes_with_imports(self):
         calls, logs = self.simulate(["M0"], checks="import M2")
@@ -201,22 +230,44 @@ class PhaseTests(TestCase):
                     self.assertIn(marker, logs["summary"])
                 self.assertNotIn("kernel replay passed.", logs["summary"])
 
+    def test_clean_named_theorems_do_not_replace_a_closure_audit(self):
+        totals = "2 modules, 8000 stored entries, 7000 declarations, 5000 theorem entries\n"
+        for report in ([], [totals], [totals, "Axiom union [propext, sorryAx]\n"],
+                       [totals.replace("2 modules", "1 modules"), "Axiom union [propext]\n"]):
+            with self.subTest(report=report):
+                _, logs = self.simulate(headline_audit=report)
+                self.assertIn("headline FAILED", logs["summary"])
+                self.assertIn("headline replay PASSED", logs["summary"])
+                self.assertIn("audit PASSED", logs["summary"])
+                self.assertNotIn("kernel replay passed.", logs["summary"])
+
     def test_kernel_failure_still_runs_next_batch_and_execution(self):
         _, logs = self.simulate(["kernel-M0"])
+        self.assertIn("headline replay FAILED", logs["summary"])
         self.assertNotIn("Matched kernel replay: M0", logs["kernel"])
-        self.assertIn("fixture kernel-M16", logs["kernel"])
+        self.assertIn("fixture kernel-M2", logs["kernel"])
+        self.assertIn("kernel FAILED", logs["summary"])
+        self.assertNotIn("kernel PASSED", logs["summary"])
+        self.assertIn("execution PASSED", logs["summary"])
+
+    def test_late_batch_failure_preserves_early_and_later_batches(self):
+        _, logs = self.simulate(["kernel-M2"], size=19)
+        self.assertIn("headline replay PASSED", logs["summary"])
+        self.assertIn("Matched kernel replay: M0 M1\n", logs["kernel"])
+        self.assertNotIn("Matched kernel replay: M2", logs["kernel"])
+        self.assertIn("Matched kernel replay: M18\n", logs["kernel"])
         self.assertIn("kernel FAILED", logs["summary"])
         self.assertIn("execution PASSED", logs["summary"])
 
     def test_kernel_zero_exit_requires_exact_module_list(self):
-        expected = [f"M{i}" for i in range(16)]
+        expected = ["M0", "M1"]
         for names in ([], expected[1:], expected + ["M0"], ["M16", *expected[1:]],
                       [*expected, "Other"], ["M0 with --fresh", *expected[1:]]):
             with self.subTest(names=names):
                 _, logs = self.simulate(replay=names)
                 self.assertIn("kernel FAILED", logs["summary"])
                 self.assertNotIn("Matched kernel replay: M0", logs["kernel"])
-                self.assertIn("Matched kernel replay: M16", logs["kernel"])
+                self.assertIn("Matched kernel replay: M2", logs["kernel"])
                 self.assertIn("execution PASSED", logs["summary"])
                 self.assertNotIn("kernel replay passed.", logs["summary"])
 
@@ -311,6 +362,16 @@ class ResourceTests(TestCase):
 
 
 class InputTests(TestCase):
+    def test_source_rejects_explicit_replay_exclusions(self):
+        with TemporaryDirectory(prefix="hasse-source-") as tmp:
+            path = Path(tmp) / "Example.lean"
+            path.write_text('/- partial -/ def s := "unsafe"\n')
+            driver["source"](path)
+            for flag in ("partial", "unsafe"):
+                path.write_text(f"private {flag} def f : Nat := 0\n")
+                with self.assertRaisesRegex(ValueError, f"unexpected {flag}"):
+                    driver["source"](path)
+
     def test_bit_comparisons_follow_independent_proofs(self):
         graph = {"HasseEdgeProof63": ["seed"], "later": ["HasseEdgeProof63"],
                  "top": ["seed"], "seed": [], "clock": ["top"], "end": ["later", "clock"]}
@@ -336,8 +397,14 @@ class InputTests(TestCase):
             self.assertTrue(ready.issuperset(graph[file.stem]), file.stem)
             ready.add(file.stem)
         self.assertEqual(ready, graph.keys())
-        code, names = driver["headline_driver"](roots)
+        code, names = driver["headline_driver"](roots, priority)
         self.assertEqual(driver["imports"](code), list(roots))
+        owners = re.search(r"let names : List Name := \[([^]]+)\]", code)[1]
+        self.assertEqual(re.findall(r"`(\w+)", owners), sorted(priority))
+        self.assertIn("for a in ← Lean.collectAxioms ci.name do", code)
+        self.assertIn("unless allowed.contains a do throwError", code)
+        self.assertIn("unless seen.size == names.length", code)
+        self.assertEqual(code.count("#eval"), 1)
         self.assertEqual(len(names), len(set(names)))
         self.assertTrue(set(names) <= set(requests))
         self.assertEqual(names, re.findall(r"^#print axioms (\S+)", code, re.M))

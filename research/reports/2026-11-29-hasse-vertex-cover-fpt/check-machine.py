@@ -461,7 +461,8 @@ COST_PROOFS = {
                "HasseCounting.Stack.Replay.resume_eq", "HasseCounting.Stack.Replay.checkpoint_return",
                "HasseCounting.Stack.Replay.run_trace", "HasseCounting.Stack.Replay.follow",
                "HasseCounting.Stack.Replay.replay_iff", "HasseCounting.Stack.Replay.replay_outputs"}
-FORBIDDEN = re.compile(r"\b(sorry|admit|native_decide|axiom|unsafe|sorryAx|implemented_by)\b")
+# Lean 4.35's kernel replay skips partial and unsafe declarations.
+FORBIDDEN = re.compile(r"\b(sorry|admit|native_decide|axiom|unsafe|partial|sorryAx|implemented_by)\b")
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 
 
@@ -531,6 +532,16 @@ def compile_order(graph):
     return sorted(order, key=lambda name: (name not in priority, name in expensive))
 
 
+def audit_sections(audit):
+    """Reuse the combined driver's declaration audit with a smaller owner list."""
+    start = audit.index("\nopen Lean\n") + 1
+    end = audit.index("\n#print axioms ", start)
+    marker = "let names : List Name := ["
+    header, tail = audit[start:end].split(marker)
+    names, body = tail.split("]", 1)
+    return header + marker, names, "]" + body
+
+
 def plan():
     paths = {}
     for tree in TREES:
@@ -550,7 +561,7 @@ def plan():
     audit = source(AUDIT)
     checks = [source(driver) for driver in (CHECKS, HALT)]
     seen = dependency_closure(graph, imports(audit))
-    owners = re.findall(r"`(\w+)", audit.split("let names : List Name := [", 1)[1].split("]", 1)[0])
+    owners = re.findall(r"`(\w+)", audit_sections(audit)[1])
     if len(owners) != len(set(owners)) or set(owners) != seen or seen != paths.keys():
         raise ValueError(f"audit mismatch, owners {set(owners) ^ seen}, files {paths.keys() ^ seen}")
     for code in checks:
@@ -623,8 +634,8 @@ def check_named_axioms(output, requests):
     return used
 
 
-def headline_driver(roots):
-    """Render only the available targets, retaining their exact types in the log directory."""
+def headline_driver(roots, scope):
+    """Typecheck the available targets and audit every declaration in their import closure."""
     lines = [f"import {root}" for root in roots]
     requests = []
     for root in roots:
@@ -633,6 +644,9 @@ def headline_driver(roots):
             lines.extend(["", f"example : HasseVertexCoverFPT.{target} := {proof}",
                           f"#print axioms {proof}"])
             requests.append(proof)
+    header, _, body = audit_sections(AUDIT.read_text(encoding="utf-8"))
+    owners = ",\n    ".join("`" + name for name in sorted(scope))
+    lines.extend(["", header + "\n    " + owners + body])
     return "\n".join(lines) + "\n", requests
 
 
@@ -1252,8 +1266,8 @@ def run_phases(order, graph, requests, work, env, logs, status):
 
     failed = []
 
-    def run_phase(name, action, *, partial=None):
-        log = logs / f"{name}.log"
+    def run_phase(name, action, *, partial=None, log_name=None):
+        log = logs / f"{log_name or name}.log"
         status(f"{name} START")
         try:
             action(log)
@@ -1265,14 +1279,16 @@ def run_phases(order, graph, requests, work, env, logs, status):
         else:
             status(f"{name} PARTIAL ({partial})" if partial else f"{name} PASSED")
 
-    def headline(log, roots):
+    def headline(log, roots, scope):
         driver = logs / "HasseCoverHeadline.lean"
-        code, names = headline_driver(roots)
+        code, names = headline_driver(roots, scope)
         driver.write_text(code, encoding="utf-8")
         output = run_logged([*flags, f"--root={logs}", driver], env, log, capture=True)
         if driver.read_text(encoding="utf-8") != code:
             raise ValueError("headline source changed during verification")
-        check_named_axioms(output, names)
+        check_audit(output, names, len(scope))
+
+    early = set()
 
     def checkpoint(compiled):
         # A failed compiler can leave an object on disk. Count only successful
@@ -1286,8 +1302,15 @@ def run_phases(order, graph, requests, work, env, logs, status):
                 status(f"headline {root} eligible ({len(scope)} modules)")
                 roots.append(root)
         if roots:
+            early.update(dependency_closure(graph, roots))
+            first = [file for file in compiled if file.stem in early]
             partial = f"checked {roots}" if len(roots) < len(scopes) else None
-            run_phase("headline", lambda log: headline(log, roots), partial=partial)
+            status(f"Headline closure: {len(early)} modules for {roots}")
+            run_phase("headline", lambda log: headline(log, roots, early), partial=partial)
+            # Retain a kernel receipt before any unrelated compiler failure.
+            # Even a failed audit should leave this independent evidence.
+            run_phase("headline replay", lambda log: replay_kernel(first, env, log),
+                      partial=partial, log_name="kernel")
 
     priority = set().union(*scopes.values())
     status(f"compile START ({len(order)} modules)")
@@ -1314,7 +1337,10 @@ def run_phases(order, graph, requests, work, env, logs, status):
         status(f"Matched paired execution {scope} (grouped, with individual windows).")
 
     def kernel(log):
-        replay_kernel(compiled, env, log)
+        # Complete the same log without rerunning any checkpoint batches.
+        replay_kernel([file for file in compiled if file.stem not in early], env, log)
+        if "headline replay" in failed:
+            raise RuntimeError("headline replay failed at the checkpoint")
 
     if errors:
         failed.append("compile")
