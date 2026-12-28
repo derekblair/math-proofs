@@ -1,8 +1,10 @@
 import MathProofs.Erdos151.RamseyOppositeTransfer
+import MathProofs.Erdos151.RamseyOppositeContacts
 import MathProofs.Erdos151.RamseyWalkLimits
 
 /-! Retain the five-triple structure in the long test. At six
-or more blanks, 44 incidences can no longer coexist with excess five. -/
+or more blanks, 44 incidences cannot coexist with excess five.
+From seven blanks onward the count of doubles is at most five. -/
 noncomputable section
 open Finset
 open scoped Classical
@@ -19,7 +21,7 @@ def oppositeLimits (A : SimpleGraph Point) (L : Point → Label) (m t p s : ℕ)
       SideCover L K J ∧ ((twice L).card ≤ 4 + (HighSix.Full.fit L K ∩ HighSix.Full.fit L J).card ∨
         (s ≤ 43 ∧ (twice L).card ≤ 6 + (HighSix.Full.fit L K ∩ HighSix.Full.fit L J).card ∧
           ((sixes A).card = 5 → s ≤ 41)))) ∧
-    (6 ≤ t → s ≤ 43) ∧ (7 ≤ t → Five.ShortPairs L ∧ t+s ≤ 51))
+    (6 ≤ t → s ≤ 43) ∧ (7 ≤ t → Five.ShortPairs L ∧ t+s ≤ 49))
 
 def SparseAfterOpposite : Prop := SparseWithLayer oppositeLimits
 
@@ -40,8 +42,12 @@ theorem SparseAfterOpposite.reduce (test : SparseAfterOpposite) : SparseAfterWal
     intro many
     have short : Five.ShortPairs L := Five.common_three ok g q many
     have := q.double_count
-    have := q.high_blanks short
-    exact ⟨short,by omega⟩
+    refine ⟨short,?_⟩
+    by_cases high : 42 ≤ ∑ x, (L x).card
+    · have := q.five_doubles short high
+      omega
+    have := q.rows.blanks.excludes (ramsey_four _)
+    omega
 
 end MarkSums
 open MarkSums

@@ -28,7 +28,7 @@ theorem extra_cost (p : Five A L) (k : K.card = 3) :
   have h := p.distinct_small k small u
   exact .inr ⟨h.1,fun six => by have := h.2 six; omega⟩
 
-private theorem unique_side (p : Five A L) (k : K.card = 3)
+theorem unique_side (p : Five A L) (k : K.card = 3)
     (cover : block L K ∪ block L J = triples L) {d : Point}
     (i : d ∈ twice L) (many : 2 ≤ (neighborsIn A (triples L) d).card)
     (out : d ∉ fit L J) : d ∈ extra A L K := by
