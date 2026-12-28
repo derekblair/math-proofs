@@ -9797,6 +9797,40 @@ end WordOutputAudit
 #print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.uniform_queries
 #print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.uniform_solver
 
+#check HasseJump.Frontier.Exact.Blocks.budget
+#check HasseJump.Frontier.Exact.Blocks.check
+#check HasseJump.Frontier.Exact.Blocks.check_iff
+#check HasseJump.Frontier.Exact.Blocks.nine
+#check HasseJump.Frontier.Exact.Blocks.bounded
+#check HasseJump.Frontier.Exact.Blocks.bounded_power
+#check HasseJump.Frontier.Exact.Blocks.report
+#check HasseJump.Frontier.Exact.Blocks.guarded
+#check HasseJump.Frontier.Exact.Blocks.guarded_eq
+#check HasseJump.Frontier.Exact.Blocks.guarded_spec
+#check HasseJump.Frontier.Exact.Blocks.preserves_exact
+#check HasseJump.Frontier.Exact.Blocks.matching_exact
+#check HasseJump.Frontier.Exact.Blocks.pts_report
+#check HasseJump.Frontier.Exact.Blocks.report_time
+#check HasseJump.Frontier.Exact.Blocks.guarded_time
+#check HasseJump.Frontier.Exact.Blocks.fpt_guarded
+
+#print axioms HasseJump.Frontier.Exact.Blocks.budget
+#print axioms HasseJump.Frontier.Exact.Blocks.check
+#print axioms HasseJump.Frontier.Exact.Blocks.check_iff
+#print axioms HasseJump.Frontier.Exact.Blocks.nine
+#print axioms HasseJump.Frontier.Exact.Blocks.bounded
+#print axioms HasseJump.Frontier.Exact.Blocks.bounded_power
+#print axioms HasseJump.Frontier.Exact.Blocks.report
+#print axioms HasseJump.Frontier.Exact.Blocks.guarded
+#print axioms HasseJump.Frontier.Exact.Blocks.guarded_eq
+#print axioms HasseJump.Frontier.Exact.Blocks.guarded_spec
+#print axioms HasseJump.Frontier.Exact.Blocks.preserves_exact
+#print axioms HasseJump.Frontier.Exact.Blocks.matching_exact
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_report
+#print axioms HasseJump.Frontier.Exact.Blocks.report_time
+#print axioms HasseJump.Frontier.Exact.Blocks.guarded_time
+#print axioms HasseJump.Frontier.Exact.Blocks.fpt_guarded
+
 section ComponentWidthAudit
 open HasseJump.Frontier.Exact HasseTreedepth Param
 
@@ -9816,6 +9850,10 @@ example (P : Poset) :
       Blocks.largest p == 1 && (Blocks.finalTable p).length == 13 &&
       (Blocks.bestTape p).1 == 0 && (Blocks.bestTape p).2.length == 7 do
     throw (IO.userError "component keys, empty suffix or width on isolated vertices")
+
+example (d n : ℕ) :
+    Blocks.guarded d (Active.matching n) = Blocks.joint (Active.matching n) :=
+  Blocks.matching_exact d n
 
 end ComponentWidthAudit
 
@@ -10071,5 +10109,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 723 || decls == 0 then throwError "Expected 723 project modules, found {mods}"
+  if mods != 725 || decls == 0 then throwError "Expected 725 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

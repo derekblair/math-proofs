@@ -1680,6 +1680,32 @@ most two. The upper bound gives $20r+1$ cells
 the sum still contains $3^n$. Even a chain has this cost for this
 particular output.
 
+\begin{corollary}[automatic choice of search, unverified]\label{cor:component-guard}
+At fixed $d\ge0$ the automatic solver can return a width no greater
+than the one in Theorem~\ref{thm:active-width}, within the same
+$2^{O(w\log(w+2))}\operatorname{poly}(n)$ time bound. Its width is
+exact whenever the earlier answer was exact or
+\[
+                     3^b\le 9\bigl(B(t_*)(n+1)\bigr)^d.
+\]
+This includes every matching, even at $d=0$.
+\end{corollary}
+
+\begin{proof}
+Divide the right side by three $b$ times with rounding down.
+If the quotient is positive, use component search and retain the
+same jump result and guess. Otherwise use the preceding algorithm.
+In the latter case pass the empty order to the unused component
+search. The budget is at least nine and the bounded input always
+meets the test. With $d$ fixed, polynomial time in the padded size
+therefore pays for both branches. Removing the padding gives the
+same width dependence. The constant nine covers components of size
+at most two (\lean{Blocks.check\_iff}, \lean{Blocks.bounded\_power},
+\lean{Blocks.guarded\_spec}, \lean{Blocks.preserves\_exact},
+\lean{Blocks.matching\_exact}, \lean{Blocks.pts\_report},
+\lean{Blocks.guarded\_time}).
+\end{proof}
+
 \subsection{Signed counting and partial assignments}
 
 \begin{theorem}[source batches]

@@ -2,12 +2,13 @@
 
 Keep the original names, unused labels, repeated keys and failed tapes.
 Small examples also use the literal ordered product of all live cells.
-These checks concern the recurrence and its data, not machine times.
+These checks cover the recurrence, the branch tests and table sizes.
 """
 
 from collections import Counter
 from itertools import product
 
+from jump_active_replay import gate
 from jump_bag_signals_replay import check
 from jump_bag_table_replay import accepts, automatic, keys, local_width
 from jump_bank_mail_replay import measure
@@ -154,8 +155,26 @@ def compare(n, edges, stats, matching=False):
         stats['width probes'] += 1
     least = sum(not tape for tape in passing[:n])
     assert least == optimum == width(passing[least])
-    guess, _ = automatic(n, edges)
+    guess, original = automatic(n, edges)
     assert report_bit(n, edges, guess, least, passing[least])
+    active = len({v for edge in edges for v in edge})
+    for degree in (0, 1, 2):
+        i = 5*(guess+1)+2
+        budget = 9 * ((i+4)**(2*i+4)*(n+1))**degree
+        quotient = budget
+        for _ in range(largest):
+            quotient //= 3
+        enabled = quotient >= 1
+        assert enabled == (3**largest <= budget)
+        assert enabled or largest > 2
+        assert 3**(largest if enabled else 0) <= budget
+        old = passing[least] if gate(degree, guess, n, active) else original
+        chosen = passing[least] if enabled else old
+        assert optimum <= width(chosen) <= width(old)
+        assert report_bit(n, edges, guess, width(chosen), chosen)
+        stats['guard tests'] += 1
+        stats['fallback'] += not enabled
+        stats['new exact branch'] += enabled and not gate(degree, guess, n, active)
 
 
 if __name__ == '__main__':

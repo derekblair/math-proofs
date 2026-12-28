@@ -552,6 +552,8 @@ import MathProofs.HasseJump.BagBlocksCost
 import MathProofs.HasseJump.BagBlocksTime
 import MathProofs.HasseJump.BagBlocksFPT
 import MathProofs.HasseJump.BagBlocksMatching
+import MathProofs.HasseJump.BagBlocksGuard
+import MathProofs.HasseJump.BagBlocksGuardCost
 import MathProofs.HasseJump.CountingEncode
 import MathProofs.HasseJump.CountingEncodeTime
 import MathProofs.HasseJump.CountingEncodeBound

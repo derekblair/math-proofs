@@ -5,7 +5,7 @@ import MathProofs.HasseJump.BagWidths
 import MathProofs.HasseJump.BagPowerCost
 import MathProofs.HasseJump.BagBankTime
 import MathProofs.HasseJump.BagActiveMatching
-import MathProofs.HasseJump.BagBlocksMatching
+import MathProofs.HasseJump.BagBlocksGuardCost
 import MathProofs.HasseJump.BagBankFPT
 
 /-! # Focused audit for the automatic solver and its two numerical reports
@@ -864,6 +864,40 @@ end BankTimeAudit
 #print axioms HasseJump.Frontier.Exact.Blocks.bestTape_time
 #print axioms HasseJump.Frontier.Exact.Blocks.joint_time
 
+#check HasseJump.Frontier.Exact.Blocks.budget
+#check HasseJump.Frontier.Exact.Blocks.check
+#check HasseJump.Frontier.Exact.Blocks.check_iff
+#check HasseJump.Frontier.Exact.Blocks.nine
+#check HasseJump.Frontier.Exact.Blocks.bounded
+#check HasseJump.Frontier.Exact.Blocks.bounded_power
+#check HasseJump.Frontier.Exact.Blocks.report
+#check HasseJump.Frontier.Exact.Blocks.guarded
+#check HasseJump.Frontier.Exact.Blocks.guarded_eq
+#check HasseJump.Frontier.Exact.Blocks.guarded_spec
+#check HasseJump.Frontier.Exact.Blocks.preserves_exact
+#check HasseJump.Frontier.Exact.Blocks.matching_exact
+#check HasseJump.Frontier.Exact.Blocks.pts_report
+#check HasseJump.Frontier.Exact.Blocks.report_time
+#check HasseJump.Frontier.Exact.Blocks.guarded_time
+#check HasseJump.Frontier.Exact.Blocks.fpt_guarded
+
+#print axioms HasseJump.Frontier.Exact.Blocks.budget
+#print axioms HasseJump.Frontier.Exact.Blocks.check
+#print axioms HasseJump.Frontier.Exact.Blocks.check_iff
+#print axioms HasseJump.Frontier.Exact.Blocks.nine
+#print axioms HasseJump.Frontier.Exact.Blocks.bounded
+#print axioms HasseJump.Frontier.Exact.Blocks.bounded_power
+#print axioms HasseJump.Frontier.Exact.Blocks.report
+#print axioms HasseJump.Frontier.Exact.Blocks.guarded
+#print axioms HasseJump.Frontier.Exact.Blocks.guarded_eq
+#print axioms HasseJump.Frontier.Exact.Blocks.guarded_spec
+#print axioms HasseJump.Frontier.Exact.Blocks.preserves_exact
+#print axioms HasseJump.Frontier.Exact.Blocks.matching_exact
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_report
+#print axioms HasseJump.Frontier.Exact.Blocks.report_time
+#print axioms HasseJump.Frontier.Exact.Blocks.guarded_time
+#print axioms HasseJump.Frontier.Exact.Blocks.fpt_guarded
+
 section ComponentWidthAudit
 open HasseJump.Frontier.Exact HasseTreedepth Param
 
@@ -883,6 +917,10 @@ example (P : Poset) :
       Blocks.largest p == 1 && (Blocks.finalTable p).length == 13 &&
       (Blocks.bestTape p).1 == 0 && (Blocks.bestTape p).2.length == 7 do
     throw (IO.userError "component keys, empty suffix or width on isolated vertices")
+
+example (d n : ℕ) :
+    Blocks.guarded d (Active.matching n) = Blocks.joint (Active.matching n) :=
+  Blocks.matching_exact d n
 
 end ComponentWidthAudit
 
@@ -942,6 +980,6 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if modules != 212 || declarations == 0 then
-    throwError "Expected 212 project modules, found {modules}"
+  if modules != 214 || declarations == 0 then
+    throwError "Expected 214 project modules, found {modules}"
   IO.println s!"modules={modules} declarations={declarations}"
