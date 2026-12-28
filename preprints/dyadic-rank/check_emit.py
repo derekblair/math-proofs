@@ -159,6 +159,7 @@ def check(rows, order, p, seed, stats):
     length = len(code)
     K = min(3*c(n)+2, length)
     peak = max(i for _, i, _ in code)
+    assert peak == (3*c(n)+2 if n >= 2 else 0)
     assert peak <= K
     weights = [[(1, -2, 3, 0, 1)[(x+2*i+seed) % 5] for x in range(n)] for i in range(k)]
     result, entries = literal(rows, order, paths(p), [set(order)]*k, weights)
