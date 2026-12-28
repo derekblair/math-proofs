@@ -417,7 +417,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStreamFrameNode \
         URMStreamReturnStep \
         URMStreamReturnRun \
+        URMStreamReturnStop \
         URMStreamFrameLink \
+        URMStreamReturnLink \
         URMForestFrameInput \
         URMForestFramePrepare \
         URMForestUniform \

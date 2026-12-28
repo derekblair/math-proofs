@@ -11,14 +11,14 @@ theorem nodes_pos (data : Script b w n m) : 0 < nodes data := by
 /-- Count only the tags for edges internal to the subtree. Its
 incoming tag is still live when the result is ready. -/
 def accrued (a : Bill) (data : Script b w n m) : Bill :=
-  ⟨a.reads+(tape data).length,a.gates+scriptCharge gates data,
+  ⟨a.reads+(tape data).length,a.gates+scriptCharge Frames.gates data,
     a.traffic+4*headers data+8*(nodes data-1),
     a.tests+scriptPrice data+scriptCharge carries data+headers data+2*(nodes data-1)⟩
 
 /-- The machine starts without the tree, even as a stack of pending
 calls. Both the control prefix and the waiting left tables survive
 the run. Each child returns immediately before its caller's pop. -/
-theorem run_prefix (data : Script b w n m) (ok : Fits data)
+theorem run_prefix (data : Script b w n m) (ok : Frames.Fits data)
     (buf : Buffer w h n m) (tail l r : List Bool) (saved : Saved w h n m) (a : Bill) :
     run b (span data) (.down buf (tape data ++ tail) l r saved a) =
       .up (assemble data buf) tail l (residue data r) saved (accrued a data) := by
@@ -63,10 +63,10 @@ def boot (buf : Buffer w h n m) (s l r : List Bool) (saved : Saved w h n m) :
 
 /-- The extra push and pop are exactly the final stop. The initial
 position need not be at the start of a fresh tape. -/
-theorem run_tape (data : Script b w n m) (ok : Fits data)
+theorem run_tape (data : Script b w n m) (ok : Frames.Fits data)
     (buf : Buffer w h n m) (tail l r : List Bool) (saved : Saved w h n m) :
     run b (2*nodes data) (boot buf (tape data ++ tail) l r saved) =
-      .done ⟨⟨assemble data buf,tail,(tape data).length⟩,scriptCharge gates data,
+      .done ⟨⟨assemble data buf,tail,(tape data).length⟩,scriptCharge Frames.gates data,
         4*headers data+8*nodes data,
         scriptPrice data+scriptCharge carries data+headers data+2*nodes data⟩
         l (false::false::residue data r.tail.tail) saved := by

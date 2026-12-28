@@ -82,7 +82,9 @@ theorem run_add (b i j : ℕ) (z : Machine w h n m) :
     run b (i+j) z = run b j (run b i z) := by
   induction i generalizing z with
   | zero => simp only [zero_add,run]
-  | succ i ih => rw [Nat.succ_add,run,ih,run]
+  | succ i ih =>
+    rw [Nat.succ_add]
+    exact ih (step b z)
 
 theorem run_one (b : ℕ) (z : Machine w h n m) : run b 1 z = step b z := rfl
 
