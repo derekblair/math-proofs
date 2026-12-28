@@ -12,7 +12,7 @@ variable {A : SimpleGraph Point} {L : Point → Label} {x y z : Point}
 
 variable {b c : Point}
 
-theorem separated (p : Five A L) (t : Chain A L x b c y z) :
+theorem chain_sevens_disjoint (p : Five A L) (t : Chain A L x b c y z) :
     Disjoint (hitsR A x) (hitsR A c) := by
   obtain ⟨dx,_,dc,_,_⟩ := p.chain_degrees t
   have q := (p.need_six t).1
@@ -48,7 +48,7 @@ theorem second_hit (p : Five A L) (t : Chain A L x b c y z) :
   apply (mem_union.mp hit).resolve_left
   intro j
   rcases mem_union.mp j with l|r
-  · exact disjoint_left.mp (p.separated t) l i
+  · exact disjoint_left.mp (p.chain_sevens_disjoint t) l i
   exact disjoint_left.mp (apart_neighbors p.rows.thin t.cy _) i r
 
 theorem quiet (p : Five A L) (t : Chain A L x b c y z) {w : Point} (i : w ∈ hitsR A c) :

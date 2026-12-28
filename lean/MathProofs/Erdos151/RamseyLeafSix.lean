@@ -39,7 +39,8 @@ theorem remaining_six (p : Five A L) (q : Balance A) :
   have cuts := links_join (G := A) dis
   rw [eq,p.three_edges,links,sum_singleton] at cuts
   have zero : mass A {v} = 0 := links_independent (ActiveCuts.one_independent A v)
-  have lower := card_le_card (filter_subset_filter (A.Adj v) p.sub)
+  have lower : (neighborsIn A (triples L) v).card ≤ (neighborsIn A (sixes A) v).card :=
+    card_le_card (filter_subset_filter _ p.sub)
   have total := links_add (G := A) (U := sixes A) dis
   rw [eq,links_self] at total
   have single : links A {v} (sixes A) = ns A v := by rw [links,sum_singleton]

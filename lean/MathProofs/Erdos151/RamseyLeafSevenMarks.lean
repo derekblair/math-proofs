@@ -63,7 +63,7 @@ theorem impossible (p : Five A L) : False := by
     have := mem_sixes.mp (p.sub t.tb)
     omega
   have lim := p.rows.marks _ (p.seven_free t)
-  rw [card_insert_of_notMem out,card_union_of_disjoint (p.separated t)] at lim
+  rw [card_insert_of_notMem out,card_union_of_disjoint (p.chain_sevens_disjoint t)] at lim
   have := (card_le_card (p.common_side t)).trans (mem_triple.mp t.tb).le
   omega
 

@@ -65,7 +65,6 @@ theorem orient (p : Five A L) (k : K.card = 3) (four : (block L K).card = 4)
     p.avoid_block k mb tz off,p.avoid_block k mc tz off,p.avoid_block k my tz off,dx,
     p.middle_two (t mb) (t mx) (t mc) xc bx bc,
     p.middle_two (t mc) (t my) (t mb) yb cy bc.symm,dy,dz,?_,order⟩
-  change triples L = ({x,c} ∪ {y,b}) ∪ {z}
   rw [← left,← right,← eq]
   change triples L = block L K ∪ (triples L \ block L K)
   rw [union_comm,sdiff_union_of_subset t]

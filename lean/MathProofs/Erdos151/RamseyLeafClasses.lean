@@ -52,7 +52,10 @@ theorem more (p : Five A L) (x : Point) :
     ext
     simp only [mem_neighbors,mem_sdiff]
     tauto
-  rw [eq,add_comm,card_sdiff_add_card_eq_card (filter_subset_filter _ p.sub)]
+  have sub : neighborsIn A (triples L) x ⊆ neighborsIn A (sixes A) x :=
+    filter_subset_filter _ p.sub
+  rw [eq,add_comm]
+  exact (card_sdiff_add_card_eq_card sub).symm
 
 theorem extra_one (p : Five A L) (x : Point) :
     nt A L x ≤ ns A x ∧ ns A x + 5 ≤ nt A L x + (sixes A).card := by
