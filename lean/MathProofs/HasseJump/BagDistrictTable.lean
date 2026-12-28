@@ -45,7 +45,7 @@ theorem present [DecidableRel (HasseAdj P.code.rel)] (le : k ≤ K)
       · simp [write]
     obtain ⟨i,hi,ne,sub,zr,lr⟩ := first_part z loc hn
     obtain ⟨v,hv,F,hf,cap,za,cross⟩ := entrance h le z hi ne sub
-    have la := enter hi sub loc (z.small.trans (Nat.succ_le_succ le)) hv hf cap
+    have la := locate_left hi sub loc (z.small.trans (Nat.succ_le_succ le)) hv hf cap
     let A := (part P C i).erase v
     let R := I \ part P C i
     obtain ⟨count,cover,meet,atLeft,edges⟩ := Slices.parts (G := HasseAdj P.code.rel)

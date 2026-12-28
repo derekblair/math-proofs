@@ -59,7 +59,7 @@ theorem first_part (s : Frame P K k r S B) (loc : Located P K S B) (ne : S.Nonem
       exact (out ((rest y).mpr ⟨sy,eq ▸ lo⟩)).elim
     exact s.boundary x m y sy e
 
-theorem enter {i : ℕ} (hi : i < P.code.N) (sub : part P B i ⊆ S)
+theorem locate_left {i : ℕ} (hi : i < P.code.N) (sub : part P B i ⊆ S)
     (loc : Located P K S B) (size : B.card ≤ K+1)
     {z : Fin P.code.N} (hz : z ∈ part P B i)
     {C : Finset (Fin P.code.N)} (zc : z ∈ C) (cap : C ⊆ insert z B) :
@@ -76,8 +76,7 @@ theorem enter {i : ℕ} (hi : i < P.code.N) (sub : part P B i ⊆ S)
   have old : B ⊆ Blocks.group P g := by
     obtain ⟨d,_,bd,hd,_⟩ := loc
     rcases hd with e | sd
-    · rw [e]
-      exact empty_subset _
+    · exact e.symm ▸ empty_subset _
     have eq : g = d := (Blocks.mem_group P d z).mp (sd (sub hz))
     rw [eq]
     exact bd

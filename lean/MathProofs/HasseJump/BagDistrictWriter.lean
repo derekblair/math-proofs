@@ -20,10 +20,11 @@ theorem fits_of_writer (cost : Power.Affordable treeModel A finalTable) : Fits A
   have n : PolyIn (fun x : X => x.val.code.N) Power.scale :=
     PolyIn.self.mono fun _ => Nat.le_add_left _ _
   have b : PolyIn (fun x : X => Power.base x.val) Power.scale :=
-    PolyIn.self.mono fun _ => Nat.le_add_right _ _
+    PolyIn.self.mono fun x => Nat.le_add_right (Power.base x.val) x.val.code.N
   have input := PolyIn.comp (f := fun x : X => x.val) polyIn_csize_posets n
   have output := (input.add (PolyIn.const a)).add
     ((PolyIn.const c).mul (time.add (PolyIn.const 1)))
+  unfold Fits
   refine (output.add b).mono fun x => ?_
   exact (final_wide x.val).trans
     (Nat.add_le_add_right ((list_depth (finalTable x.val)).trans (depth x.val)) _)
@@ -34,6 +35,7 @@ theorem writer_of_fits (M : CostModel) (h : Fits A) :
   let X := {P : Poset // A P}
   have n : PolyIn (fun x : X => x.val.code.N) Power.scale :=
     PolyIn.self.mono fun _ => Nat.le_add_left _ _
+  unfold Fits at h
   have m : PolyIn (fun x : X => (Blocks.largest x.val+1)^
       (5*(treewidth (HasseAdj x.val.code.rel)+1)+1)) Power.scale :=
     (power_poly h 6).mono fun x => lift_power x.val

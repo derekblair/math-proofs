@@ -50,10 +50,10 @@ theorem active_of_fits (h : Fits A) : ∃ d, ∀ P, A P → active d P = true :=
   refine ⟨6*(C+e),fun P hp => (region_exact 0 (C+e) P ?_).1⟩
   have a := Power.base_ge P
   have b : 2 ≤ Power.base P + P.code.N + 1 := by omega
-  have const : C ≤ (Power.base P + P.code.N + 1)^C :=
+  have coeff : C ≤ (Power.base P + P.code.N + 1)^C :=
     (show C < 2^C from Nat.lt_two_pow_self).le.trans (Nat.pow_le_pow_left b _)
   rw [pow_add]
-  exact (le ⟨P,hp⟩).trans (Nat.mul_le_mul_right _ const)
+  exact (le ⟨P,hp⟩).trans (Nat.mul_le_mul_right _ coeff)
 
 theorem power_poly {X : Type} {u s : X → ℕ} (p : PolyIn u s) (j : ℕ) :
     PolyIn (fun x => u x ^ j) s := by
@@ -65,7 +65,7 @@ theorem width_poly (A : Poset → Prop) :
     PolyIn (fun x : {P : Poset // A P} =>
       Q (universeIndex (treewidth (HasseAdj x.val.code.rel)))) Power.scale := by
   have b : PolyIn (fun x : {P : Poset // A P} => Power.base x.val) Power.scale :=
-    PolyIn.self.mono fun _ => Nat.le_add_right _ _
+    PolyIn.self.mono fun x => Nat.le_add_right (Power.base x.val) x.val.code.N
   refine (power_poly b 73).mono fun x => ?_
   apply (Nat.le_succ _).trans
   dsimp only [Power.base]
@@ -78,11 +78,12 @@ theorem uniform_iff (A : Poset → Prop) :
   rintro ⟨d,all⟩
   have n : PolyIn (fun x : {P : Poset // A P} => x.val.code.N) Power.scale :=
     PolyIn.self.mono fun _ => Nat.le_add_left _ _
+  unfold Fits
   refine (power_poly (((width_poly A).add n).add (PolyIn.const 1)) d).mono fun x => ?_
   let P := x.val
   have hi : treewidth (HasseAdj P.code.rel) ≤ ceiling (guess P.code) :=
     (decompose_bounds P).2.1.trans (decompose_bounds P).2.2.1
-  exact (Nat.pow_le_pow_right (Nat.succ_pos _) (Nat.succ_le_succ hi)).trans
+  exact (Nat.pow_le_pow_right (Nat.succ_pos (Blocks.largest P)) (Nat.succ_le_succ hi)).trans
     (((check_iff d (guess P.code) P).mp (all P x.property)).trans
       (Nat.pow_le_pow_left (Nat.succ_le_succ (Nat.add_le_add_right (guess_budget P).1 _)) _))
 

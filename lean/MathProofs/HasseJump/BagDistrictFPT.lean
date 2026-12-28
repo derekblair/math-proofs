@@ -59,12 +59,14 @@ theorem joint_of_demand (M : CostModel) (h : OnFamily A demand) :
 theorem slices_poly (M : CostModel) (A : Poset → Prop) :
     Power.SlicePoly M A finalTable := by
   intro w
-  refine writer_of_fits M ⟨1,w+1,fun x => ?_⟩
+  apply writer_of_fits M
+  unfold Fits
+  refine ⟨1,w+1,fun x => ?_⟩
   have n : x.val.code.N ≤ Power.scale x := Nat.le_add_left _ _
   have m : Blocks.largest x.val ≤ x.val.code.N := by
     apply (Blocks.largest_le_iff x.val _).mpr
     intro i
-    exact (Finset.card_le_univ _).trans (Fintype.card_fin _).le
+    simpa only [Fintype.card_fin] using Finset.card_le_univ (Blocks.group x.val i)
   rw [one_mul,demand,x.property.2]
   exact Nat.pow_le_pow_left (Nat.succ_le_succ (m.trans n)) _
 

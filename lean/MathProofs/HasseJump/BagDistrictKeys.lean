@@ -27,7 +27,8 @@ theorem words_mem (xs ys : List ℕ) (k : ℕ)
       _ = ys.map id := by
         refine List.map_congr_left fun y hy => ?_
         have lt := List.idxOf_lt_length_iff.mpr (sub y hy)
-        rw [Function.comp_apply,List.getD_eq_getElem _ _ lt,List.getElem_idxOf lt] <;> rfl
+        change xs.getD (xs.idxOf y) 0 = y
+        rw [List.getD_eq_getElem _ _ lt,List.getElem_idxOf lt]
       _ = ys := List.map_id ys
 
 variable (P : Poset) (K : ℕ)
