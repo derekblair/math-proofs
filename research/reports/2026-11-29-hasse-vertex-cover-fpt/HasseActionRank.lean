@@ -97,7 +97,7 @@ theorem hit_rank (p : Checkpoint I) (z : ℕ) (hit : (p.observe 1).2 = [z]) :
       rw [h] at hit
       change [y] = [z] at hit
       exact congrArg some (List.cons.inj hit).1
-  · obtain ⟨pre,tail,_,split,time,counts⟩ := (show Counting I p.state from p.valid.counts)
+  · obtain ⟨pre,tail,_,split,time,_,counts⟩ := (show Counting I p.state from p.valid.counts)
     have take (xs ys : List ℕ) : (xs ++ ys).take xs.length = xs := by
       induction xs with
       | nil => rfl

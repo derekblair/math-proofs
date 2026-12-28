@@ -33,6 +33,7 @@ private theorem copies (s : WordRuns) (z n : ℕ) (pos : 0 < n) :
     induction n with
     | zero => rfl
     | succ n ih =>
+      change (List.replicate (n+1+1) z).foldl one s = s.one z
       rw [List.replicate_add,List.foldl_append,ih]
       change (s.one z).one z = s.one z
       obtain ⟨a,b,k⟩ := s
@@ -64,7 +65,7 @@ private theorem offset (xs : List ℕ) (s : WordRuns) (n : ℕ) :
 
 private def ending : List ℕ → Option ℕ
   | [] => none
-  | z :: zs => (ending zs).or (some z)
+  | z :: zs => prefer (ending zs) (some z)
 
 private theorem ends (xs : List ℕ) (s : WordRuns) :
     (xs.foldl one s).first = prefer s.first xs.head? ∧

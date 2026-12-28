@@ -55,6 +55,7 @@ import HasseScanWindow
 import HasseConstantSpan
 import HasseEventStop
 import HasseEventHalt
+import HassePairedWordRuns
 import HasseColumnMasks
 import HasseMultiplyActions
 import HasseDivideActions
@@ -2193,6 +2194,9 @@ def checkFronts : IO Unit := do
 def checkIndex (ts : List Tile) (words : List ℕ) : IO Unit := do
   -- Include the first two requests past the end. A missing last
   -- instruction or an invented extra step would change the gaps.
+  let seen := ts.foldl WordRuns.visit WordRuns.start
+  unless seen == words.foldl WordRuns.one WordRuns.start do
+    throw <| IO.userError "tile boundaries changed the single-step run count"
   let q := ts.foldl Queries.visit ⟨List.replicate (words.length+2) 0,[]⟩
   unless q.gaps == [0,0] && q.rev.reverse == words do
     throw <| IO.userError "dense tile queries disagree with literal issue"
@@ -2203,6 +2207,16 @@ def checkRows : IO Unit := do
   let ts : List Tile := [⟨[],3⟩,⟨[(Span.one,11)],0⟩,
     ⟨[(⟨0,1⟩,7),(⟨-1,2⟩,8)],6⟩,⟨[(⟨4,-1⟩,9)],7⟩]
   checkIndex ts (ts.flatMap Tile.expand)
+  -- Same endpoints, frequencies and length. Only the internal order differs.
+  let a := [6,6,7,7,6].foldl WordRuns.one WordRuns.start
+  let b := [6,7,6,7,6].foldl WordRuns.one WordRuns.start
+  unless a.count == 3 && b.count == 5 do
+    throw <| IO.userError "equal word totals obscured a change of order"
+  let n := Reader.pairWidth 0 0
+  let huge : Tile := ⟨[(Span.one,6),(⟨1,1⟩,7),(⟨n,-1⟩,6)],n⟩
+  let across := (WordRuns.start.one 6).visit huge
+  unless across.first == some 6 && across.last == some 6 && across.count == 2*n+1 do
+    throw <| IO.userError "lost an equal join between rows"
   for t in ts do
     let xs := t.expand
     for j in List.range (xs.length+2) do
@@ -2247,6 +2261,7 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
     checkIndex run.acc.reverse words
     unless one.pc == some finish && one.stacks == run.stacks &&
         selected == (words.drop offset).take 19 &&
+        resumed.acc.runs == words.foldl WordRuns.one WordRuns.start &&
         one.acc.reverse.flatMap Tile.expand == words &&
         run.acc.reverse.flatMap Tile.expand == words do
       throw <| IO.userError "column, compressed and single-step traces differ"
@@ -2292,6 +2307,11 @@ def reportActions (terms : ℕ) (h : Tally) : IO Unit := do
       throw <| IO.userError "paired halt changed the wrong bit populations"
   let words := String.intercalate " " (rows.map fun p => s!"{p.1}*{p.2}")
   IO.println s!"PairedActions n 0 terms {terms} steps {h.steps} words {words}."
+  let some a := h.runs.first | throw <| IO.userError "missing initial action"
+  let some b := h.runs.last | throw <| IO.userError "missing final action"
+  unless decide (0 < h.runs.count ∧ h.runs.count ≤ h.steps) do
+    throw <| IO.userError "invalid number of action runs"
+  IO.println s!"PairedRuns n 0 terms {terms} steps {h.steps} runs {h.runs.count} first {a} last {b}."
 
 def atRecords (l : Label pairedBody.Lbl) (_ : File Bus) : Bool :=
   pairedSite.right.right.left.left.left.atTest (some l)
@@ -2561,6 +2581,7 @@ def paired : IO Unit := do
     unless u.acc.hits 29 == 50 && doneRun.2.1 == clipped.2 &&
         doneRun.2.2 == clipped.1.rev.reverse &&
         u.acc.bins.toList.all (fun b => selected b.1 == decide (b.2 < 100000)) &&
+        u.acc.runs == clipped.1.state.acc.runs &&
         u.stacks == clipped.1.state.stacks && u.acc.steps == clipped.1.state.acc.steps &&
         u.pc.isNone && u.acc.steps == Segment.pairedMinimum &&
         decide (∀ k, read k u.stacks = out k) do

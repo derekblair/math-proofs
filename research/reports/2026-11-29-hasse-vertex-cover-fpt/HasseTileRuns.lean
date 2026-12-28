@@ -30,7 +30,7 @@ theorem visit_eq (s : WordRuns) (t : Tile) :
     s.visit t = t.expand.foldl one s := by
   obtain ⟨bs,_ | m⟩ := t
   · rfl
-  · rw [visit]
+  · simp only [visit]
     split
     · rename_i ok
       refine (positive_rows bs s m ?_).symm

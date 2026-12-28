@@ -15,7 +15,7 @@ theorem count_start (I : Input) :
     Counting I ⟨some .header,boot I,Tally.start⟩ := by
   have links := (paired_log I).1
   rw [← boot_eq I] at links
-  refine ⟨[],pairedLog I,links,rfl,rfl,?_⟩
+  refine ⟨[],pairedLog I,links,rfl,rfl,rfl,?_⟩
   intro z
   simp [Tally.start,Tally.hits]
 

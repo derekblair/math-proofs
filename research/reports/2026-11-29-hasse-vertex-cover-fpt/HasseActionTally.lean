@@ -1,4 +1,4 @@
-import HasseAffineLength
+import HasseTileRuns
 
 /-! A live action tally. Each accepted band updates one bucket, regardless
 of its number of columns or rows. A lookup agrees with filtering the
@@ -8,15 +8,16 @@ namespace HasseCounting.Stack.Replay.Batch
 structure Tally where
   steps : ℕ
   bins : Std.HashMap ℕ ℕ
+  runs : WordRuns
 
 namespace Tally
 
-def start : Tally := ⟨0,{}⟩
+def start : Tally := ⟨0,{},WordRuns.start⟩
 
 def hits (h : Tally) (z : ℕ) := h.bins[z]?.getD 0
 
 def add (h : Tally) (z n : ℕ) : Tally :=
-  ⟨h.steps+n,h.bins.alter z (fun a => some (a.getD 0 + n))⟩
+  ⟨h.steps+n,h.bins.alter z (fun a => some (a.getD 0 + n)),h.runs⟩
 
 theorem hits_add (h : Tally) (z v n : ℕ) :
     (h.add v n).hits z = h.hits z + if v = z then n else 0 := by
@@ -28,9 +29,17 @@ theorem hits_add (h : Tally) (z v n : ℕ) :
     simp [e]
 
 def visit (h : Tally) (t : Tile) : Tally :=
-  match t.count with
-  | 0 => h
-  | n+1 => t.runs.foldl (fun (a : Tally) b => a.add b.2 (area b.1 n)) h
+  let totals := match t.count with
+    | 0 => h
+    | n+1 => t.runs.foldl (fun (a : Tally) b => a.add b.2 (area b.1 n)) h
+  {totals with runs := h.runs.visit t}
+
+theorem runs_fold (h : Tally) (xs : List Tile) :
+    (xs.foldl visit h).runs = (xs.flatMap Tile.expand).foldl WordRuns.one h.runs := by
+  induction xs generalizing h with
+  | nil => rfl
+  | cons t ts ih =>
+    rw [List.foldl_cons,ih,List.flatMap_cons,List.foldl_append,← WordRuns.visit_eq] <;> rfl
 
 private theorem keep (z v n : ℕ) :
     (List.replicate n v).filter (· == z) =

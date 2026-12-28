@@ -14,18 +14,29 @@ def Accounted (P : Program K L) (zs : List ℕ) (t : Store K) (s : State K L Tal
     Linked P (cfg s.pc (memory s.stacks 0)) es (cfg none t) ∧
     zs = pre ++ es.map (Actions.edgeStamp P) ∧
     s.acc.steps = pre.length ∧
+    s.acc.runs = pre.foldl WordRuns.one WordRuns.start ∧
     ∀ z, s.acc.hits z = (pre.filter (· == z)).length
 
 theorem Accounted.resume (h : Accounted P zs t s) (path : Report P Tally.visit s r) :
     Accounted P zs t r := by
-  obtain ⟨pre,es,full,split,time,counts⟩ := h
+  obtain ⟨pre,es,full,split,time,runs,counts⟩ := h
   obtain ⟨xs,steps,acc⟩ := path
   obtain ⟨tail,more,links⟩ := steps.cut full
-  refine ⟨pre ++ xs.flatMap Tile.expand,tail,links,?_,?_,?_⟩
+  refine ⟨pre ++ xs.flatMap Tile.expand,tail,links,?_,?_,?_,?_⟩
   · rw [split,more,List.append_assoc]
   · rw [← acc,(Tally.fold_spec s.acc xs 0).1,time,List.length_append]
+  · rw [← acc,Tally.runs_fold,runs,List.foldl_append]
   · intro z
     rw [← acc,(Tally.fold_spec s.acc xs z).2,counts,List.filter_append,List.length_append]
+
+theorem Accounted.runs_prefix (h : Accounted P zs t s) :
+    s.acc.runs = (zs.take s.acc.steps).foldl WordRuns.one WordRuns.start := by
+  obtain ⟨pre,es,_,split,time,runs,_⟩ := h
+  have take (xs ys : List ℕ) : (xs ++ ys).take xs.length = xs := by
+    induction xs with
+    | nil => rfl
+    | cons x xs ih => rw [List.cons_append,List.length_cons,List.take_succ_cons,ih]
+  rw [split,time,take,runs]
 
 theorem Accounted.pause (h : Accounted P zs t s) (eq : MatchPC L)
     (depth fuel : ℕ) (stop : L → File K → Bool) :
@@ -62,7 +73,7 @@ theorem Accounted.finish (h : Accounted P zs t s) (eq : MatchPC L) (depth : ℕ)
 theorem Accounted.done (h : Accounted P zs t s) (halt : s.pc = none) :
     memory s.stacks 0 = t ∧ s.acc.steps = zs.length ∧
       ∀ z, s.acc.hits z = (zs.filter (· == z)).length := by
-  obtain ⟨pre,es,links,split,time,counts⟩ := h
+  obtain ⟨pre,es,links,split,time,_,counts⟩ := h
   rw [halt] at links
   cases es with
   | nil =>

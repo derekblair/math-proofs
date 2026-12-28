@@ -713,6 +713,12 @@ def check_paired_actions(output, *, full):
     check_formulas(output, "PairedActions", predictions(full), count=3 if full else 2)
 
 
+def check_word_runs(output, *, full):
+    """Compare the number of maximal runs and the two boundary words at each stop."""
+    from check_word_runs import predictions
+    check_formulas(output, "PairedRuns", predictions(full), count=3 if full else 2)
+
+
 def check_focus(output, *, full):
     """Match chronological words at their exact header or arithmetic positions."""
     import check_affine_focus
@@ -812,6 +818,7 @@ def check_replays(output):
     check_focus(output, full=full)
     check_events(output, full=full)
     check_scans(output, full=full)
+    check_word_runs(output, full=full)
     check_last_rows(output, full=full)
     steps = run_path(str(REPORT / "check_steps.py"))
     check_formulas(output, "Steps", steps["predictions"](), count=6)
@@ -973,7 +980,7 @@ def source_state():
         "check_packed.py", "check_projection.py", "check_width_route.py", "check_step_witness.py", "check_affine.py",
         "check_affine_focus.py", "check_paired_focus.py", "check_paired_events.py",
         "check_column_index.py", "check_paired_index.py", "check_scan_replay.py", "check_paired_scans.py",
-        "check_step_front.py", "check_last_rows.py",
+        "check_step_front.py", "check_last_rows.py", "check_word_runs.py",
         "check_paired_columns.py", "check_paired_front.py", "check_paired_full.py",
         "check_paired_samples.py", "check_paired_tape.py",
         "check_interpolation.py", "check_lagrange.py", "check-time-bounds.py",

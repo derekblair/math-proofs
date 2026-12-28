@@ -330,6 +330,7 @@ class InputTests(TestCase):
                      driver["LEAN"] / "lake-manifest.json", driver["REPORT"] / "check_empty_clock.py",
                      driver["REPORT"] / "check_column_index.py", driver["REPORT"] / "check_scan_replay.py",
                      driver["REPORT"] / "check_step_front.py", driver["REPORT"] / "check_last_rows.py",
+                     driver["REPORT"] / "check_word_runs.py",
                      *driver["REPORT"].glob("check_paired*.py"),
                      *driver["REPORT"].glob("check_edge*.py"), *driver["REPORT"].glob("check_grid*.py"),
                      *(p for tree in driver["TREES"] for p in tree.glob("*.lean"))]:
@@ -1132,6 +1133,36 @@ class ReceiptTests(TestCase):
                     check("\n".join(bad), full=full)
             with self.assertRaises(ValueError):
                 check(data, full=not full)
+
+    def test_word_runs(self):
+        from check_word_runs import dense_check, literal, observations
+        self.assertEqual(dense_check(), (934, 2069564))
+        self.assertEqual(observations(False), observations(True)[:2])
+        self.assertEqual([(i, r.count, r.first, r.last) for i, r in observations(True)], [
+            (0, 4000062289176847217, 6, 9), (2, 13908195557925668380, 6, 5),
+            (49, 625957327019178971757, 6, 5)])
+        self.assertEqual(literal([6, 6, 7, 7, 6]).count, 3)
+        self.assertEqual(literal([6, 7, 6, 7, 6]).count, 5)
+
+    def test_run_receipts(self):
+        from check_word_runs import predictions
+        check = driver["check_word_runs"]
+        for full in (False, True):
+            rows = list(predictions(full))
+            data = "\n".join(rows)
+            check(data, full=full)
+            with self.assertRaises(ValueError):
+                check(data, full=not full)
+            for bad in (rows[:-1], rows+[rows[0]], rows[::-1]):
+                with self.assertRaises(ValueError):
+                    check("\n".join(bad), full=full)
+            for line in rows:
+                parts = line[:-1].split()
+                for j in (2, 4, 6, 8, 10, 12):
+                    bad = parts.copy()
+                    bad[j] = str(int(bad[j])+1)
+                    with self.assertRaises(ValueError):
+                        check(data.replace(line, " ".join(bad)+"."), full=full)
 
     def test_step_fronts(self):
         from check_step_front import check
