@@ -1,0 +1,50 @@
+import URMStorageWalkProbe
+
+namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
+open Routing
+open Memory.Frame (marks marks_succ)
+variable {n m : ℕ}
+
+def walkAttempt (c : Context) (s q d : List Bool) : Progress × ℕ :=
+  let a := shiftMarker s c.tapes
+  let h := stageMasks a.1 q d
+  let v := walkProbe {c with tapes := a.2.2} h.required h.allowed
+  (⟨h,v.1,a.2.1⟩,v.2)
+
+theorem walkAttempt_spec (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b : List Bool)
+    (p : ℕ) (s : List Bool) (q d : Bus m) :
+    let c := context w k r t b p
+    let z := walkAttempt c s (List.ofFn q) (List.ofFn d)
+    z.1 = attempt c s (List.ofFn q) (List.ofFn d) ∧ z.2 ≤ probeReserve n m r := by
+  have same : ({(context w k r t b p) with tapes := ready n m r t b p} : Context) =
+      context w k r t b p := rfl
+  have tapes : (context w k r t b p).tapes = ready n m r t b p := rfl
+  have h := walkProbe_spec w k r t b p q (Pulse.clearAt (Pulse.shift m s).1 d)
+  simp only [walkAttempt,attempt,tapes,shiftMarker_eq,same,required_eq,allowed_eq,h.1]
+  exact ⟨rfl,h.2⟩
+
+/-- Recover the instruction count once. The initial cell and
+the objective tape use the same execution as the opening bill. -/
+def walkBoot (u : Sizes) (t b k : List Bool) (p : ℕ) : Boot × ℕ :=
+  let x := Extent.recover u.exponent u.recoverEdges t
+  let v := Storage.play ⟨u.cell,u.edges,u.socket,x.steps⟩ x.code b
+  let y := v.1
+  let l := duplicate y.bits
+  let j := duplicate y.next.socket
+  let w := parts j.made l.made
+  let s : Supply := ⟨renewSocket y.next j.kept,u.bank,y.code,y.bank,p+allowance y⟩
+  (⟨l.kept,⟨w.key,k,s⟩⟩,p+v.2)
+
+theorem walkBoot_spec {r : ℕ} (t b : List Bool) (k : Bus (m+1)) (p : ℕ)
+    (len : t.length = tapeBits n m r) :
+    let z := walkBoot (sizes n m) t b (List.ofFn k) p
+    z.1 = boot (sizes n m) t b (List.ofFn k) p ∧ z.2 ≤ p+reserve n m r := by
+  have u : Kit.mk (marks (cellBits n m)) (marks m) (marks (2+(n+1))) (marks r) =
+      kit n m r := rfl
+  obtain ⟨out,cost⟩ := Storage.play_spec n m r t b
+  simp only [walkBoot,boot,sizes,Extent.recover_eq t len,u,out]
+  exact ⟨rfl,Nat.add_le_add_left cost p⟩
+
+end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.walkAttempt_spec
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.walkBoot_spec
