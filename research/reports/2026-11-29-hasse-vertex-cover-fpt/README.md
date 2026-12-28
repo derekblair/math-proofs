@@ -206,13 +206,12 @@ claimed.
 
 ## Formalization status
 
-**Tranche 73 is PARTIAL, UNVERIFIED.** The proposed [grouped
-replay](HassePairedGuided.lean) checks the recorded action words on a
-second stack file. It validates whole rows and relates the resulting
-stream to the two configurations of every single step. On the empty
-input [Python](#checking-whole-rows-on-separate-stacks) checked
-16,970,319 distinct positions individually. A complete Lean run and
-individual observation of every step remain open.
+**Tranche 74 is PARTIAL, UNVERIFIED.** The proposed [index](HassePairedViews.lean)
+recovers the configurations before and after any paired instruction,
+including the transition to halt. On the empty input
+[Python](#direct-access-to-both-configurations) checked 55,746,639
+distinct positions individually, some from calculated row states.
+A complete Lean run and individual observation of every step remain open.
 The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
 before these changes.
@@ -2099,6 +2098,67 @@ driver](../../../lean/HasseCoverChecks.lean) would recover the first
 dispatch from a probe and reach it from the preceding live checkpoint.
 The [verification record](../../../VERIFY-187.md#tranche-73-checking-whole-rows-on-separate-stacks)
 lists the pending bakkie checks.
+
+## Direct access to both configurations
+
+The earlier index gives the action word at a requested position.
+To inspect the private stacks as well, the new [row collector](HasseRowView.lean)
+saves the current label and the affine stack file at the start of
+each band. A single file describes every row of the family. The
+[proposed proof](HasseTileView.lean) checks the links from one band
+to the next and across rows. Removing these additional fields
+recovers the original recorder's tile boundaries and words.
+
+Suppose a band has $a+di$ copies on row $i$. Its first $r$ rows
+contain $r(2a+(r-1)d)/2$ instructions. Summing over the bands gives
+the cost before row $r$. The [lookup](HasseViewIndex.lean) skips
+whole tiles by their lengths, bisects the row range using these sums
+and subtracts band sizes to locate the column $j$ within one band.
+Positive endpoint lengths justify the formula at every bisection cut.
+
+The [packed computation](HassePackedPower.lean) evaluates the saved
+file at row $i$. Each pop in a repeated instruction removes $j$
+bits from its tape, with an empty tape remaining empty. Each push adds
+a block of $j$ copies. The [path proof](HassePathPower.lean) uses
+distinct addresses to commute these edits across copies. When a
+single instruction touches a key twice, its only valid column is
+zero. The [query](HasseBandView.lean) now issues the instruction at
+the reconstructed source and returns both files and the action path.
+
+The [proposed paired theorem](HassePairedViews.lean) gives one index
+for all positions. It also permits consumers to [process a tile at a
+time](HasseViewDrive.lean). A [local query](HasseRecorderView.lean)
+after a pause agrees with the full index at the corresponding absolute
+position, even when the two searches choose different groupings.
+There is no measured bound on the storage for retaining every file.
+
+### Checking the approach to each scan probe
+
+For a probe at $p$ the [Python interpreter](check_scan_replay.py)
+starts at a calculated arithmetic row and reaches $p-4096$ in groups.
+It issues every instruction from there to $p-257$ individually.
+The earlier check covered $p-256$ through $p$ and a window around
+the next failed read. The [coverage test](check_paired_scans.py)
+places the new intervals strictly inside intermediate rows and
+excludes the older windows and selected events.
+
+| Stop | Probes | Additional positions | Distinct individual positions to date |
+| --- | ---: | ---: | ---: |
+| Two terms | 600 | 2,304,000 | 4,232,668 |
+| First halt | 10,098 | 38,776,320 | 55,746,639 |
+
+In [separate tests](check_band_states.py) both configurations matched
+at all 627,794 instructions of 2,004 small arithmetic examples. At
+the original width four arithmetic passes gave 40 matching hits and
+four correct misses. These tests add no positions to the table.
+
+The [Lean driver](../../../lean/HasseCoverChecks.lean) would resume
+from each observed first row, compare its live stacks with the
+speculative seek and check the indexed configurations at $p-257$
+and $p$. In full mode it would also read the 94 caller steps in
+reverse order. The [verification record](../../../VERIFY-187.md#tranche-74-direct-access-to-both-configurations)
+lists pending checks. A pointwise specification alone gives no
+execution receipt for issuing every instruction individually.
 
 ## Near-optimal jump score histograms
 
