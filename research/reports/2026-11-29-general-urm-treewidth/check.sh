@@ -1017,6 +1017,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMRosterSchedule \
         URMRosterPassCost \
         URMRosterRoute \
+        URMPeakHeader \
         URMDecisionAdmission \
         URMDecisionSolver \
         URMSerialExact \
