@@ -1106,6 +1106,57 @@ all suffixes and preserves every counter. The root executes it
 once. There is no later traversal of a typed raw list or action
 tree to generate the description.
 
+#### Five local stacks and a shared description stack (PARTIAL, Lean UNVERIFIED)
+
+Process the [admitted codes](URMSpoolCodes.lean) and the rows in
+the [return passes](URMSpoolScan.lean) in right-fold order. A join
+threads the actual restored right tape through the left scan.
+An occupied insertion slot can suppress the group immediately.
+The earlier allowance still pays for those trials. For an edge,
+[handle take first](URMSpoolTrials.lean), so the description
+retains skip before take. Rejections produce no fields.
+
+In the [local bank](URMSpoolBank.lean), the raw pile and the two
+bodies store each bit $x$ as $1,x$ in pop order. A zero ends the
+stack. The other two stacks hold plain unary marks. A bit transfer
+and its head movement cost two units. Testing a marker adds one.
+Thus [reversing](URMSpoolBits.lean) $j$ data bits onto a tagged
+destination costs $9j+3$, onto a plain destination $7j+3$.
+The [two-head model](URMSpoolHead.lean) also covers unary transfer
+at $7j+3$ before putting the output stop in the account. The
+[first stop](URMSpoolExtent.lean) comes on iteration $j+1$ even
+if old cells remain beyond either head.
+
+For a key of $u$ bits and seed of $v$ bits, put a record marker
+on the pile. Push each key bit both there and onto a temporary
+in one pass. Reverse that temporary onto the raw body and use it
+again for the seed. Two marks complete the success. The cost is
+$17u+13v+18$. For each nested group put a zero on the action
+marks before processing its children. To [close](URMSpoolGroups.lean),
+prepend a tagged zero to the action body, then a tagged one for
+each consumed mark. Pop the local stop and add an enclosing mark.
+This takes $11+7j$ including the opening stop, for $j$ children.
+
+Let $X,Y$ be the accumulated body lengths and $x,y$ the pending
+mark counts. The block allowance $17X+16Y+9(x+y)$ is additive.
+Replacing $y$ marks by one while adding $y+1$ bits to the action
+body raises it by $7y+25$. Put $R=X+x+1$ and $S=Y+y+1$.
+The [node charge](URMSpoolArchive.lean) adds ten for initial stops,
+$7(x+y)+14$ to seal the top lists, $9(R+S)+6$ to append them to
+the archive and $7(R-1)+5$ to reverse the pile onto a plain stop.
+The total is at most $33(R+S)$. The [word collector](URMSpoolLayer.lean)
+takes its input from this last transfer.
+
+The [tree traversal](URMSpoolTree.lean) deposits both arity bits
+before the children at cost eight. Each child leaves the old
+archive prefix in place. Just before final reversal the archive
+has $2L_{\rm desc}+1$ live cells. Add two for initialization and
+$7L_{\rm desc}+3$ for release onto any suffix. The new charge
+is $W_{\rm put}\le40L_{\rm desc}+5$. This price starts when each
+field bit is delivered to the writer.
+
+#### Linking the emitted description (PARTIAL, Lean UNVERIFIED)
+
 The [linker](URMStreamLink.lean) processes each subtree as it
 reads it. It sends the incoming buffer to the first child and
 at a join the returned buffer to the second child. It then reads
@@ -2253,9 +2304,17 @@ The allowances in `Forest.uniform_scans`
 and the actual three totals plus $S_{\rm op}$ in [Forest.uniform_metered](URMForestUniform.lean)
 therefore fit $(L+B+2)^k2^{(k+270)b(\ell+1)}$ for a common $k$.
 
+[The released description](URMSpoolInput.lean) yields the same
+program, guard and unread suffix. The [solver laws](URMSpoolSolver.lean)
+therefore apply to the new traversal. Keep the preceding measured
+sum $Z$ as an allowance, even where its writes overlap the new
+charge. Since $Z\ge2L_{\rm desc}$,
+$Z+W_{\rm put}\le21Z+5$. In [uniform_spooled](URMSpoolUniform.lean)
+five extra powers of $L+B+2\ge2$ suffice for both walks.
+
 A unit per visit remains. The counts assume free constants and
-wiring. Open costs include representing the composed writers and
-their captured bits, local lists of payloads, actions and jobs,
+wiring. Open costs include field delivery and its control,
+local lists of payloads, actions and jobs,
 buffers in all three readers, physical access to the operand and other stacks,
 routing dimension words to writers, dispatch and circuit construction for decoded dimensions,
 implementing the remaining lists and call stacks, other branches and recursion bounds,
@@ -2263,7 +2322,7 @@ routing other inputs, local values, the remaining constant banks,
 other variable-length transfers, storage and wire access. The
 full bit-time proof remains written only. The
 [paper source](../../../preprints/general-urm-treewidth/paper.tex)
-includes the return loop, waiting operands and revised indexing bounds.
+includes the stack writer, return loop, waiting operands and revised indexing bounds.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
@@ -2481,8 +2540,27 @@ and writes gives 37,267,220 units of traffic in array order and
 Their 11,785 bits each way and 25 header bits cost a separate
 $S_{\rm op}=2(11{,}785)+6(25)=23{,}720$. Traffic, decisions and
 this extra charge sum to 54,492,027 in array order and 54,505,145
-in gap order. Only the table insertion
-costs changed between orders. In 96 insertion groups the array
+in gap order.
+
+The [additional writer replay](urm-spool-audit.py) recorded the
+successful trial bits and group boundaries from the same Python
+producer. Each order reproduced 81,499 raw pile bits across 129
+nodes and all 152,043 description bits. It checked the independent
+price formula
+$$
+ 5+89D+71E+50G+40K+29S
+$$
+per tree, with $D$ nodes, $E$ emissions, $G$ nested groups,
+$K$ key bits and $S$ seed bits. The totals of these five quantities
+were 129, 2,042, 2,164, 79,328 and 63,787. The 1,069,780 reads,
+1,303,322 writes, 2,373,102 moves and 541,467 decisions gave
+$5{,}287{,}671\le6{,}081{,}785$. Adding that charge gives
+59,779,698 and 59,792,816 respectively, before gates. The
+replay also checked 4,032 nested cases with suffixes, 27,783
+plain reversals, 27,783 marked reversals and 2,646 unary
+transfers. Both live tails and dirty cells varied independently.
+
+Only the table insertion costs changed between orders. In 96 insertion groups the array
 and gap orders differed. The array replay sorted only the reference
 extensions. Python stores trial outputs for that comparison.
 The audit cached identical bit transitions and charged each

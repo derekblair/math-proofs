@@ -1399,8 +1399,8 @@ These three charges fit the [raw position](URMTableCollection.lean).
 Its reader and the writers take $4s+k+2\le4K_b+2$ decisions.
 The [extra gate bound](URMTableTagPrice.lean) is
 $J_{\rm vis}\theta_b$ with $\theta_b=15d(6b+2)$, since each visit
-emits at most once. This counts duplicates. It leaves the cost of
-supplying the dimension words and retaining writer contents open.
+emits at most once. This counts duplicates. Supplying the dimension words is still open.
+The following stack implementation charges for retaining the bits.
 
 The [linker](URMStreamLink.lean) reads the description and assembles
 each subtree in one traversal. At a join the right subtree receives
@@ -1414,6 +1414,39 @@ The original framing and description transfers together cost
 at most three units per bit. The row carries, scratch operations
 and pop decisions are accounted for separately above. The control bound in `prepare_total` also
 covers the code loops, child scans and table collection.
+
+### Storing the writer output (PARTIAL, Lean UNVERIFIED)
+
+[Five stacks](URMSpoolBank.lean) hold two sets of unary marks,
+two bodies and the raw pile. Each arriving key bit goes to both
+the pile and a field temporary in [one pass](URMSpoolBits.lean).
+Reversing the temporary prepends a field. The pile is reversed
+only at node completion. Thus if a group emits $a,b$ in that
+order, the description has $a,b$ and collection pops $b,a$.
+The two destinations agree on the bit order within each field.
+[Closing a group](URMSpoolGroups.lean) consumes marks up to a
+local stop. It preserves the enclosing marks and adds one, even
+if no trial succeeded.
+
+The [trial callbacks](URMSpoolTrials.lean) and [admitted-code
+reader](URMSpoolCodes.lean) act on these stacks directly. The
+[child scans](URMSpoolScan.lean) reuse the restored right tape.
+[Each node](URMSpoolLayer.lean) sends the resulting pile to the
+word collector. The [shared stack](URMSpoolArchive.lean) receives
+the arity before descent and both local frames after the children.
+[One final reversal](URMSpoolTree.lean) recovers the original
+description on any suffix. The [two heads](URMSpoolHead.lean)
+can start with arbitrary dirty cells. The [release proof](URMSpoolExtent.lean)
+gives $2L_{\rm desc}+1$ live cells just before release and a first
+stop on marker test $L_{\rm desc}+1$.
+
+From the delivery of the fields, the extra charge is at most
+$40L_{\rm desc}+5$ for a whole tree. This counts reads, writes,
+moves and marker tests. [The input comparison](URMSpoolInput.lean)
+preserves the program, guard and unread suffix. [The solver](URMSpoolSolver.lean)
+has the same optimum, size counts and inverse maps. [The walk
+bound](URMSpoolUniform.lean) adds the measured writer work once
+to the full previous allowance, retaining even the old writes.
 
 ### Projection, rank indices and local guards (PARTIAL, Lean UNVERIFIED)
 
@@ -1516,7 +1549,7 @@ for both walks. The [signed report](SIGNED-COUNTING.md)
 gives the formulas.
 
 The full bit-time proof remains written only. Open costs include
-representing the raw and description writers and their captured bits, local
+routing and controlling the delivery of fields to the stacks, local
 linker lists, physical access to the operand and other stacks, buffers in all three readers,
 routing dimension words, dispatch on decoded counts,
 indexed buffer access, other list and call stack operations, constructing circuits for decoded dimensions,
@@ -1524,7 +1557,7 @@ wiring and fan-out. Other loops, routing inputs, local values,
 remaining constant banks, variable-length transfers and storage
 also need bit implementations and bounds.
 The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
-includes both scratch tapes, waiting operands and revised walk bounds. The
+includes the stack writer, both scratch tapes, waiting operands and revised walk bounds. The
 coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending.
 
@@ -1668,6 +1701,15 @@ bit operations.
 |---|---:|---:|---:|---:|---:|
 | Array | 81,978 | 160,079,575 | 18,584,795 | 18,664,569 | 17,201,087 |
 | Gap | 81,990 | 160,139,055 | 18,588,855 | 18,668,629 | 17,206,085 |
+
+Separately, the [stack replay](urm-spool-audit.py) matched every
+raw pile and the entire description in each order. Both orders
+used 1,069,780 reads, 1,303,322 writes, 2,373,102 moves and 541,467
+tests, giving 5,287,671 operations. The allowance over 13 trees
+was $40(152{,}043)+5(13)=6{,}081{,}785$. The replay also covered
+4,032 nested groups and suffix combinations and 58,212 transfers
+between two heads. It shares the trial and producer code with the
+earlier audits. The table above excludes this separate charge.
 
 Each run of 2,160 groups used 183,277,032 gates. Counting the
 enables took 33,935, advancing the counter 10,368,854, admission
