@@ -108,10 +108,24 @@ private theorem in_range [DecidableEq X] (z : X) (b : Y) (ys : List Y) (xs : Lis
     · exact Or.inr hy
     · exact ih ht
 
-theorem shade_eq {n k : ℕ} {a : Row} (ha : a ∈ rows n k) (x : Fin n) :
+/-- Only the first coordinate is needed to read a colour. -/
+def paintRows (n k : ℕ) :=
+  enumerate (0 :: (List.range k).map Nat.succ) (List.range n)
+
+def paintKey (n k : ℕ) (r : List (ℕ × ℕ)) := (decode n k (r,[])).1
+
+theorem paintRows_eq (n k : ℕ) :
+    (paintRows n k).map (paintKey n k) =
+      functions none (none :: (List.finRange k).map some) (List.finRange n) := by
+  have col := represent Fin.val Fin.val_injective digit (undigit k) undigit_digit 0 none
+    (none :: (List.finRange k).map some) (List.finRange n)
+  rw [digits,List.map_coe_finRange_eq_range] at col
+  exact col
+
+theorem shade_first {n k : ℕ} {a : Row} (ha : a.1 ∈ paintRows n k) (x : Fin n) :
     shade a x.val = (((decode n k a).1 x).map (fun i => i.val+1)).getD 0 := by
-  rw [rows,List.mem_product] at ha
-  have m := ha.1
+  have m := ha
+  unfold paintRows at m
   rw [← digits] at m
   have ex : ∃ c : Option (Fin k), digit c = shade a x.val := by
     rcases in_range 0 0 _ _ m x.val with h | h
@@ -121,5 +135,9 @@ theorem shade_eq {n k : ℕ} {a : Row} (ha : a ∈ rows n k) (x : Fin n) :
   obtain ⟨c,e⟩ := ex
   change shade a x.val = digit (undigit k (shade a x.val))
   rw [← e,undigit_digit]
+
+theorem shade_eq {n k : ℕ} {a : Row} (ha : a ∈ rows n k) (x : Fin n) :
+    shade a x.val = (((decode n k a).1 x).map (fun i => i.val+1)).getD 0 :=
+  shade_first (a := a) (k := k) (List.mem_product.mp ha).1 x
 
 end HasseJump.Clique.Search.Coded

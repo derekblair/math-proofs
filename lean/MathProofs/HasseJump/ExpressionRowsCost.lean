@@ -131,4 +131,16 @@ theorem pts_rows {N K : A → ℕ} (n : PTS M N) (k : PTS M K)
     simp only [List.length_cons,List.length_nil,List.length_product,List.length_range,capacity]
     exact Nat.le_mul_of_pos_left _ (Nat.pow_pos (Nat.succ_pos _))
 
+theorem paintRows_length (n k : ℕ) : (paintRows n k).length = (k+1)^n := by
+  simp only [paintRows,count,List.length_cons,List.length_map,List.length_range]
+
+theorem pts_paintRows {N K : A → ℕ} (n : PTS M N) (k : PTS M K)
+    (p : PolyIn (fun x => (K x+1)^(N x)) csize) :
+    PTS M fun x => paintRows (N x) (K x) := by
+  have colors : PTS M fun x => 0 :: (List.range (K x)).map Nat.succ :=
+    PTS.cons' (PTS.const 0) (PTS.map₂ (F := fun _ i => i+1) (PTS.range' k)
+      (PTS.snd.add (PTS.const 1)))
+  refine pts_enumerate (PTS.range' n) colors (by simp) ?_
+  simpa only [List.length_cons,List.length_map,List.length_range] using p
+
 end HasseJump.Clique.Search.Coded
