@@ -1,5 +1,7 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
+**PARTIAL, tranche 65. UNVERIFIED.** [Tranche 65](#tranche-65) characterizes the families on which one fixed power of the allowance always enables exact treewidth search. It drafts weighted optimization on supplied expressions and gives matching vertex exponents for the size of this table at fixed palette. [All 64 Python replays passed](#tranche-65-checks). The [bakkie handoff](#tranche-65-checks) covers the fresh build, three audits, kernel replays and paper render. The last completed library audit covers tranche 21. The [TeX](preprints/hasse-jump-treewidth/paper.tex) includes tranche 65. The [PDF](preprints/hasse-jump-treewidth/paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
+
 **PARTIAL, tranche 64. UNVERIFIED.** [Tranche 64](#tranche-64) drafts exact expression search in both interpretations of the Hasse diagram and charges jump queries starting from the order. The bound grows exponentially with the vertex count at fixed positive width. [All 63 Python replays passed](#tranche-64-checks). The [bakkie handoff](#tranche-64-checks) covers the fresh build, three audits, kernel replays and paper render. The last completed library audit covers tranche 21. The [TeX](preprints/hasse-jump-treewidth/paper.tex) includes tranche 64. The [PDF](preprints/hasse-jump-treewidth/paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
 
 **PARTIAL, tranche 63. UNVERIFIED.** [Tranche 63](#tranche-63) drafts exact Hasse treewidth search and a cutoff that retains the proposed parameterized time for the joint report. [All 62 Python replays passed](#tranche-63-checks). The [bakkie handoff](#tranche-63-checks) covers the fresh build, three audits, kernel replays and paper render. The last completed library audit covers tranche 21. The [TeX](preprints/hasse-jump-treewidth/paper.tex) includes tranche 63. The [PDF](preprints/hasse-jump-treewidth/paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
@@ -2853,3 +2855,59 @@ A static import walk reached **651 distinct Lean files** including the three roo
 3. Use the [joint setup](#tranche-55-checks) and [tranche 62 module order](#tranche-62-checks) with the pinned PR #194, current #196 objects first and fresh joint scratch. From the [research directory](research/reports/2026-11-29-hasse-jump-treewidth) run `lean -M49152 --trust=0 -DwarningAsError=true -o "$scratch/$mod.olean" "$mod.lean"` for each module and `leanchecker --fresh -v JumpStarAudit`. Retain the exact counting, divisibility, residue and transcript checks.
 4. From `lean/`, run `lean -M49152 --trust=0 -DwarningAsError=true -o "$scratch/HasseJumpAudit.olean" HasseJumpAudit.lean` and `leanchecker --fresh -v HasseJumpAudit`. Preserve the earlier checks. Inspect `ExpressionSearchAudit` including zero colours, the empty term, one-colour failure, the future join, missing colour, reversed link, nested invalid link, repeated name, later improvement and equal-length tie. Check ordered simulation, all intermediate bounds, padding, the final probe, both inverse laws and the cost composition from the order.
 5. [Render and inspect the paper](preprints/hasse-jump-treewidth/README.md#rebuilding-the-paper), including `sec:expression-search`, `thm:expression-search`, `cor:expression-queries` and earlier sections pending since tranche 42. Refresh the PDF and digests together.
+
+## Tranche 65
+
+**28 December 2026 UTC · PARTIAL and UNVERIFIED.** The fetched branch and PR #196 agreed at `54370fce881a922e49af1c46534aa08ca4743277`. The worktree was clean after resetting to that commit before writing. All checkpoints went to the existing draft branch. See the [proof map](lean/docs/hasse-jump.md#tranche-65-drafts) and [paper notes](preprints/hasse-jump-treewidth/README.md#tranche-65-drafts).
+
+| Gap | Status | Scope |
+|---|---|---|
+| G1 | Open for verification | The solver, decomposition, reports and costs await bakkie. The new family criterion concerns when exact treewidth search runs. Exact width for every input within the proposed time remains open. |
+| G2 | Open for joint verification | Exact counting, divisibility and residues still need the pinned PR #194. The audit now checks both diameter-five consequences and rejects unlisted joint imports. |
+| G3 | Closed earlier | Counting implication at Hasse treewidth. |
+| G4 | Partial | The new expression table optimizes arbitrary nonnegative edge weights. The candidate bound is polynomial for each fixed palette. Machine costs for weighted queries and generating the shared annotation program, weighted indexing and the rank-width route to fixed-parameter expression finding remain open. The signed, clique-width and conditional ETH drafts await verification. |
+| G5 | Closed earlier | Height-two counting with the optimum and private bump set fixed. |
+
+**Exact branch.** Fix a natural degree $d$ before receiving the input. For the first successful guess $t$, [the test](lean/MathProofs/HasseJump/BagPowers.lean) divides $Q(5(t+1)+2)^d$ by three $n$ times. A positive result enables exact search. Degree one recovers the old solver and suffices for all $n\le39$. [The family criterion](lean/MathProofs/HasseJump/BagPowerRange.lean) says that some fixed degree always enables exact search precisely when a constant $c$ satisfies $3^n\le(w+2)^{c(w+1)}$ on the whole family, with $w$ the Hasse treewidth. A fallback can still attain the optimum. [The cost](lean/MathProofs/HasseJump/BagPowerCost.lean) includes both outputs and allows the polynomial constants and degree to depend on $d$.
+
+**Weighted expressions.** Each [row](lean/MathProofs/HasseJump/WeightedRows.lean) stores a finite report, the optional name in each of $2k$ ports and a score. The fork charges both directions between its children. [Pruning](lean/MathProofs/HasseJump/WeightedOptimum.lean) compares scores only at identical keys. [Recovery](lean/MathProofs/HasseJump/WeightedRecovery.lean) uses pair bits to realize exactly the decoded bumps for nonnegative weights. With the listing fixed, [the output](lean/MathProofs/HasseJump/WeightedPresentation.lean) is independent of the presenting DAG. For signed weights the guarantee covers a required subset after trimming. The realizing extension may contain additional negative bumps.
+
+For an expression with $s$ nodes and $k$ colours, the [upper bounds](lean/MathProofs/HasseJump/WeightedBounds.lean) are $L=R'(k)(n+1)^{2k}$ rows per table and $s(4+L+L^2 2^{2k^2})$ candidate transitions. An [edgeless example](lean/MathProofs/HasseJump/WeightedLower.lean) with $m$ vertices of each colour produces at least $(m+1)^{2k}$ rows before root filtering. This explains the exponent for this particular table. The lower bound does not extend to other algorithms. The transition tally omits the costs of computing and pruning candidates.
+
+| Commits | Contents |
+|---|---|
+| `33c20d061`, `ac7cdc0cf`, `ec5ee2d6a` | Named ports, charges, correctness, pruning and weighted replay |
+| `fb9eafb42`, `206735e94` | Recovery, presentations, signed subsets, upper bounds and edgeless lower bound |
+| `e114e42b3`, `dfce6b6d0` | Fixed powers, family criterion, costs, joint audit and finite controls |
+| `b3612cf97`, `70867c27f`, `f880c9661` | Focused and full audits, explicit proof arguments, TeX and proof map |
+
+### Tranche 65 checks
+
+**UNVERIFIED.** No Lean invocation, build, installation or paper render on xanthe. The last completed library audit covers tranche 21. The [repairs](#tranche-57) after `verify-20261227a` still need a fresh build. The Lean, Python and TeX sources are at `70867c27f0b3a1a00221b737662d5500ca37c9e5`. The toolchain file and Lake manifest match PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`.
+
+| Audit root | Project imports from source | Pending Lean checks |
+|---|---|---|
+| [HasseJumpSolutionAudit](lean/HasseJumpSolutionAudit.lean) | 186 with 135 HasseJump, 43 HasseTreedepth and eight URMTreewidth | 183 explicit axiom queries, 21 examples, four execution blocks and the sweep |
+| [JumpStarAudit](research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) | 171 with 78 HasseJump, 43 HasseTreedepth, 30 HasseStarForest and 20 joint proofs | 18 explicit axiom queries, 11 examples, one execution block and the sweep |
+| [HasseJumpAudit](lean/HasseJumpAudit.lean) | 612 with 560 HasseJump including the umbrella, 43 HasseTreedepth and nine URMTreewidth | 2,985 explicit axiom queries, 219 examples, 60 execution blocks and the sweep |
+
+The static import walk reached **665 distinct Lean files** including the three roots and the pinned companion sources. It found no cycles. All 19 Lean files changed since `54370fce881a` were reachable and had balanced delimiters. After excluding comments and strings the scan found no `sorry`, `sorryAx`, `admit`, `native_decide`, `unsafe` or explicit axiom declarations. The 25 declarations in `PowerCutoffAudit` and 69 in `WeightedPortAudit` each have both `#check` and `#print axioms`. The TeX has balanced braces and environments, 110 distinct labels and 267 resolved references. All 48 newly cited Lean declarations have both queries.
+
+**All 64 Python replays exited zero** on xanthe under Python 3.14.4 with `python3 -B`, default arguments and assertions enabled. The first sweep began at `ac7cdc0cf` with the weighted script present. Results were retained for the first 47 scripts in filename order. The final 17 passed again in a separate run. Each of the three changed scripts also passed in its final form.
+
+The [finite comparisons](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-65-replays) cover 1,344 power boundaries, 27,952 final ternary keys, seven synthetic emitter rows and 42 network packets. The weighted replay compared 92 matrices on 11 terms with independent enumeration of extensions and bump subsets. It found three same-key merges with unequal scores and 27 proper subsets after trimming. The separate no-pair control recovered 21,549 register assignments over 15 cases. The weighted replay skips some rejected states and restricts requests on three vertices. These finite checks do not establish the Lean statements or their costs.
+
+| File | SHA-256 |
+|---|---|
+| [Ternary replay](research/reports/2026-11-29-hasse-jump-treewidth/jump_bag_table_replay.py) | `de51ad0f3f47696119624f5fdcc2421fc1fd3800facd9ac51c55a6695e4a6fa7` |
+| [Network replay](research/reports/2026-11-29-hasse-jump-treewidth/jump_network_replay.py) | `02d55140a51f654307bdc40c1faf50faa29b7dc19c46ea17415c385869513cae` |
+| [Weighted replay](research/reports/2026-11-29-hasse-jump-treewidth/jump_weighted_ports_replay.py) | `7352dcd7271d32979b66b0696f56194411fd1c435af85695991436988a55ae11` |
+| [TeX](preprints/hasse-jump-treewidth/paper.tex), tranche 65 | `1d04e6a438aeb5511791fb86c32b6a694ec0a8c8eabf7bb1db9aefcd2810bec4` |
+| [PDF](preprints/hasse-jump-treewidth/paper.pdf), coordinator tranche 42 | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
+
+**Coordinator handoff on bakkie.** Follow the [tranche 64 commands and earlier checks](#tranche-64-checks) at the pushed head, with the import counts above. Use Lean 4.35.0 with `-M49152` throughout and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Build `MathProofs.HasseJump` once from fresh objects, one build per worktree. Revisit all diagnostics from `verify-20261227a`. Preserve the fresh build, audit and kernel replay logs. Repeat the prohibited-marker scan. Inspect every explicit axiom report and imported-declaration sweep for dependencies outside `propext`, `Classical.choice` and `Quot.sound`.
+
+1. Run `HasseJumpSolutionAudit` and its fresh kernel replay. In `PowerCutoffAudit` inspect degree zero, the 39/40 and 78/79 boundaries, the rounding of the least guess, both directions of the family criterion and both branches of the time proof.
+2. Run the [joint modules in order](#tranche-62-checks) against the pinned PR #194 with fresh scratch and current #196 objects first. Check `JumpStarAudit` and its fresh kernel replay, including the 20-module guard, both diameter-five implications, all six emitter families and both carry destinations.
+3. Run `HasseJumpAudit` and its fresh kernel replay. Check the second `PowerCutoffAudit` and the `WeightedPortAudit` examples and execution block. Inspect different charges for vertices of one colour, reversed direction, clearing both endpoints, pruning, optimality, exact recovery, signed trimming, candidate bounds and the edgeless construction before root filtering.
+4. [Render and inspect the paper](preprints/hasse-jump-treewidth/README.md#rebuilding-the-paper). Include `sec:power-cutoff`, `thm:power-cutoff`, `sec:weighted-ports`, `thm:weighted-ports`, `lem:weighted-registers` and all earlier changes pending since tranche 42. Refresh the PDF and digests together.
