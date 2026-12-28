@@ -17355,4 +17355,87 @@ $(r+2)Q_{r+2}\le15nr^5$. Given the count inequalities,
 quota times $r+2$, and the charge above it once
 $Y$ fits. This limits the specific automatic choice.
 \endgroup
+
+\page{Checking the indexed schedule and the local ranks}
+\begingroup\small
+\code{check\_packed\_components.py} runs the fields
+on initially arbitrary bits. It covers all loopless
+directed supports through order four and symmetric
+supports through order five, with repetitions in
+the lists. It adds eight balanced merge schedules
+through order 256 and 33 mixtures of a tripartite
+component with a directed path. Over 5,307 inputs
+the scan visits 79,909 occurrences, joins 17,708
+lists and changes 19,588 names.
+
+\head{Access counts.}
+For each stage the model compares the computed
+fields and the schedule with the list calculation.
+The totals are
+\[
+\begin{array}{lrr}
+ &\text{probes}&\text{arithmetic columns}\\ \hline
+ \text{scan}&1\,602\,052&118\,220\\
+ \text{two sums}&1\,457\,236&434\,188\\
+ \text{thresholds}&2\,322\,820&16\,302\,924
+\end{array}
+\]
+The model overwrites the stack and switch interval
+before each of 21,244 tests and checks the surviving
+columns and unused suffix. Exactly 32 tests have
+raw arcs on both sides.
+
+\head{Rank and VC bounds.}
+\code{check\_component\_average.py} finds 17,790
+binary rectangles with a common one through size
+four by four. In 7,650 of 19,804 choices of that
+column it is absent from the chosen basis.
+There are 24,470 successful deletions.
+The 1,100 symmetric inputs give 3,261 closed
+colourings and 19,566 quota tests. In 75 colourings
+the average cutoff is below a retained local rank.
+The model also checks the 22 examples of Section 350
+for $3\le m\le24$ and prices 4,360 integer cutoffs
+at four arities.
+\endgroup
+
+\page{Checking the shared vertex and its limitations}
+\begingroup\small
+\code{check\_joint\_split.py} checks 65,535 pairs
+of signed words whose sum fits at bias $2^b$,
+$0\le b\le7$, including 494 cancellations of
+nonzero inputs. It reproduces both failures in
+Section 352.
+
+\head{Signed pins.}
+At $p=2$ the 5,266 small inputs give 431,860
+choices of $u,f$. Of these 115,332 are closed
+away from $u$ and 17,508 have two live sides.
+The comparison with direct enumeration covers
+1,978,704 pins, including 97,292 negative entries.
+At $p=3$ another 25 signed examples with repetitions
+give 1,125 pins, 125 at the shared vertex. At 18
+pins both sides contribute and at five they cancel.
+
+\head{Discovery matters.}
+Use six scaled examples with $r=2,4$, $t=2,4,8$,
+$s=4t$ and $n=4rs$. The sum of the original
+coefficients is 440,256. Supplying the intended
+partition would give 353,348. The actual search
+gives 358,066. It recovers all four splits at
+$t=4,8$ but retains the original in both cases
+at $t=2$. At order 512 the coefficient falls from
+237,768 to 197,961. With two universal rows
+neither deletion gives a live split in 114 trials.
+The large scales use integer inequalities only.
+
+\head{Status.}
+These are finite checks independent of Lean.
+Sections 345--359 await compilation and the axiom
+audit. The passages from the ordered graph families
+to the hypotheses of the estimates are written
+arguments. The unrestricted fast bound on all
+role profiles and the remaining physical costs
+are open.
+\endgroup
 \end{document}
