@@ -5643,7 +5643,15 @@ them, paying $3q+5b+2$. This mask drives the initial count and
 counter reset. Put $h=b+q$.
 
 \paragraph{Routing the tested words (unverified Lean drafts).}
-On every proposal read the fetched packet of $h$ words of width
+Fork every fetched packet before admission. For $N=hd$ bits
+this costs $18N+3$. Test one copy. On success turn the other
+through an empty scratch head onto the admitted stack and push
+a fresh marker last, paying $10N+4$. On failure pop that copy
+to exhaustion for $3N+1$ without touching the stack. Charge
+$28N+7$ in either case. This fits fourteen times the density
+price plus seven. Retain the earlier write count separately.
+
+Read the test copy as $h$ words of width
 $d$. Its four blocks are the bag, the new pin if present, the
 left occurrences and the right occurrences. For every word,
 fan its bits onto three reversed copies and turn all three,
@@ -5690,8 +5698,9 @@ and three at a join. Loads and serial tests together therefore
 fit $132$ times the old group price. Measurement and seeding
 fit another $16$ times that price. The child routing charge
 above is at most $16C+3(q+j)+12$. Packet routing fits four
-times the density price plus four. Including mask duplication
-and record assembly, routing fits $32$ times the proposal price.
+times the density price plus four. Including the fork, write
+or discard allowance, mask duplication and record assembly,
+routing fits $32$ times the proposal price.
 Retain the original bank and gate charge as well. In all,
 \[
  132+43+16+32+1=224 .
@@ -5737,8 +5746,8 @@ consumption and the traversal stack. Global peak space remains open.
 The extra prefix and packed tables are supplied. The decoder
 still takes dimensions. The tree walk, table access, countdown
 reloads, list construction and links, repeated access to the
-preserved words and the handoff to successful copying still
-need a physical implementation.
+preserved child words and the passage between grouped calls
+still need a physical implementation.
 
 The unit per visit leaves work unmeasured. Outside the serial
 passes the circuits still assume fixed positions, free wiring and fan-out.
@@ -6201,9 +6210,11 @@ The prefix replay accepted 2,029 complete inputs and rejected
 splits and all table deliveries cost 18,027,756. The packet
 router read 925,763 proposal bits. The combined filter matched
 every verdict and the admitted order. Measurement and seeding
-cost 336,516 units and routing cost 112,810,611. Including
-the original bank and gate charges, filters and delivery totaled
-1,471,663,196. Of 1,600 additional trials, 650 used differing
+cost 336,516 units and routing cost 112,810,611. The fork and
+write or discard path used 19,664,029 of 26,191,151 reserved
+units. Including the reserve, original bank and gate charges
+and delivery gives 1,497,854,347. Of 1,600 additional trials,
+650 used differing
 masks. With four suffix bits per table, the largest sampled
 allowance using the actual retained tables and reader observations
 was 46,852 cells. These finite checks share earlier routines.

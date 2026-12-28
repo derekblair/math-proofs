@@ -4260,8 +4260,12 @@ and the old comparison mask from the right.
 
 The [gate comparison](URMAlignGate.lean) applies to arbitrary
 payload buses of the prescribed widths. The [packet loop](URMOfferFilter.lean)
-tests the fetched bits and passes successful packets to the same
-stack write. On good rows the [two filters](URMAlignFilter.lean)
+[forks](URMOfferCommit.lean) the fetched bits before testing.
+The fork costs $18hd+3$. Test one copy, then either turn the
+second through an empty head onto the stack and push a fresh
+marker for $10hd+4$, or drain the second copy for $3hd+1$.
+Reserve $28hd+7$ per packet. This fits fourteen times the
+density price plus seven. On good rows the [two filters](URMAlignFilter.lean)
 preserve the old admitted tapes, traffic and control counts.
 The [sweep](URMAlignRun.lean) supplies the admitted tapes in
 nested right-fold order to an arbitrary consumer. Its tally is
@@ -4280,7 +4284,8 @@ budgets at least one proposal and the price includes one final
 gate at insertion or three at a join. Thus [loads and serial
 tests](URMRosterLoadFee.lean) fit 132 times the group price.
 Add 43 for dimensions and markers, 16 for [measurement and
-seeding](URMAlignSetup.lean), 32 for routing and one for the
+seeding](URMAlignSetup.lean), 32 for routing including the
+packet fork and write or discard allowance, and one for the
 original bank and gate tally. The [total factor](URMAlignCost.lean)
 is 224. The [tree sum](URMRosterTree.lean) includes rejected
 proposals and occupied insertion slots. The [frame account](URMSlotBudget.lean)
@@ -4324,8 +4329,8 @@ consumer and traversal stack.
 The prefix, packed tables and decoder dimensions are supplied.
 Table access and tree traversal still need a physical controller.
 Countdown reloads, list construction and linking, repeated use
-of preserved words and the handoff to successful copying remain
-grouped.
+of preserved child words and the connections between calls
+remain grouped.
 
 A unit per visit remains. The counts assume free constants,
 fixed port layouts and wiring. Open costs include other field
@@ -4373,12 +4378,17 @@ and serial comparison routines.
 |---|---:|---:|
 | Measurement and initial enables | 71,720 | 264,796 |
 | Packet and child alignment | 20,782,965 | 92,027,646 |
+| Packet fork and write or discard reserve | 7,629,230 | 18,561,921 |
 | Serial tests | 264,743,860 | 933,374,174 |
 | Original admission gates | 28,837,675 | 103,129,815 |
 | Mask and counter gates | 3,034,645 | 7,368,144 |
-| Total | 317,470,865 | 1,136,164,575 |
+| Total | 325,100,095 | 1,154,726,496 |
 
-Adding setup and delivery once gives 1,471,663,196 modeled units.
+The packet fork, 461 stack writes and 38,080 discards used
+19,664,029 of the 26,191,151 reserved units. Every stack,
+including its suffix, agreed at the reference pops.
+Adding setup and delivery once to the totals with the full
+reserve gives 1,497,854,347 modeled units.
 The [storage replay](urm-peak-audit.py) checked six synthetic
 schedules and 27 synthetic loads, then 48 producer schedules,
 including 2,196 stamps and 102,122 field actions. With four

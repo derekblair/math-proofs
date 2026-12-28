@@ -2302,7 +2302,11 @@ Each restriction sees the bag and its own occurrences. In
 mask for both folds and the tested child's own mask for the
 old comparison. This applies even to incompatible children.
 
-The [packet loop](URMOfferFilter.lean) tests the fetched bits.
+The [packet loop](URMOfferFilter.lean) [forks the fetched
+bits](URMOfferCommit.lean) for $18hd+3$. Test one copy. Turn
+the other twice and push a marker on success for $10hd+4$,
+or empty it for $3hd+1$ on failure. The tally reserves the
+longer path on every proposal.
 The [filter equalities](URMAlignFilter.lean) preserve admitted
 bits, traffic and control counts, adding work to the gate field.
 The [execution](URMAlignRun.lean) returns the reference nested
@@ -2316,6 +2320,7 @@ and occupied insertion slots. [Loads and tests](URMRosterLoadFee.lean)
 fit 132 times the old group price. Add 43 for [dimensions and
 markers](URMRosterDimensions.lean), 16 for [measurement and
 seeding](URMAlignSetup.lean), 32 for [routing](URMAlignPrice.lean)
+including the fork and both possible exits,
 and one for the original bank and gate charge. The [group
 factor](URMAlignCost.lean) remains 224. The [named estimate](URMDecisionAdmission.lean)
 retains the original account, separate compatibility, prefix
@@ -2395,8 +2400,8 @@ The full bit-time proof remains **written only**. These estimates
 cover the specified heads. Global peak storage remains open.
 The prefix and packed tables are supplied. Generating the tree
 walk and table accesses, implementing countdown reloads, linking
-lists, reusing the preserved payloads and handing the packet to
-successful copying remain open. The selected storage observations
+lists, reusing the preserved child payloads and connecting the
+grouped calls remain open. The selected storage observations
 omit interiors of frame transfers, compatibility, dimension
 generation and filtering, the consumer and traversal stack.
 A unit per candidate visit leaves work unmeasured. Other open costs include
@@ -2437,9 +2442,12 @@ cost 18,027,756. The [packet replay](urm-offer-audit.py) checked
 The [combined filter](urm-align-audit.py) matched all 38,541
 verdicts and the accepted pop order, including 2,350 join visits
 with different masks. Its 1,600 synthetic cases included 650
-with different masks. The full modeled sweep totaled 1,471,663,196
-units, including 336,516 for measurement and seeding and
-112,810,611 for routing. These comparisons share the producer,
+with different masks. The full modeled sweep totaled 1,497,854,347
+units, including 336,516 for measurement and seeding, 112,810,611
+for routing and 26,191,151 reserved for the packet fork and
+write or discard path. The latter used 19,664,029 units. This
+replay checks every output stack against the earlier pop loop
+and shares the producer,
 bank and word cost routines. The [storage replay](urm-peak-audit.py)
 checked 48 producer schedules and 570 loads. With four suffix
 bits per packed table the largest selected tree sample was
