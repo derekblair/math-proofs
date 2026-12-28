@@ -5956,6 +5956,152 @@ example (hard : ¬ SixCycle.BinaryTime treeModel Thin.Grid.answer Thin.Grid.size
 
 end BagOutputAudit
 
+section SolutionAudit
+
+#check Frontier.BagTree.indices
+#check Frontier.BagTree.indices_map
+#check Frontier.BagTree.indices_iff
+#check Frontier.BagTree.restore
+#check Frontier.BagTree.restore_number
+#check Frontier.BagTree.restore_iff
+#check Frontier.BagTree.readFin
+#check Frontier.BagTree.readFin_iff
+#check Frontier.BagTree.write_injective
+#check Frontier.BagTree.look_off
+#check Frontier.BagTree.homeBit
+#check Frontier.BagTree.homeBit_iff
+#check Frontier.BagTree.rowsBit
+#check Frontier.BagTree.rowsBit_iff
+#check Frontier.BagTree.validBit
+#check Frontier.BagTree.validBit_iff
+#check Frontier.BagTree.checkAt
+#check Frontier.BagTree.checkAt_iff
+#check Frontier.BagTree.checkTape
+#check Frontier.BagTree.checkTape_iff
+#check Frontier.BagTree.checkAt_width
+#check Frontier.BagTree.checkTape_treewidth
+#check Frontier.Transfer.Traversal.seek_le_success
+#check Frontier.Transfer.Traversal.probeAt
+#check Frontier.Transfer.Traversal.probeAt_guess
+#check Frontier.Transfer.Traversal.guess_le_probe
+#check Frontier.Transfer.Traversal.firstBit
+#check Frontier.Transfer.Traversal.firstBit_iff
+#check Frontier.Transfer.Traversal.bagsBit
+#check Frontier.Transfer.Traversal.bagsBit_iff
+#check Frontier.Transfer.Traversal.reportBit
+#check Frontier.Transfer.Traversal.reportBit_iff
+#check Frontier.Transfer.Traversal.reportBit_bounds
+#check Frontier.Transfer.Traversal.width_of_match
+#check Frontier.Transfer.Traversal.decompose_checked
+#check Frontier.Transfer.Traversal.extensionBit
+#check Frontier.Transfer.Traversal.extensionBit_iff
+#check Frontier.Transfer.Traversal.witnessBit
+#check Frontier.Transfer.Traversal.witnessBit_iff
+#check Frontier.Transfer.Traversal.jumpResult_value
+#check Frontier.Transfer.Traversal.witnessBit_lower
+#check Frontier.Transfer.Traversal.optimal_value
+#check Frontier.Transfer.Traversal.optimal_witness_iff
+#check Frontier.Transfer.Traversal.jumpResult_checked
+#check Frontier.Transfer.Traversal.Solution
+#check Frontier.Transfer.Traversal.solution
+#check Frontier.Transfer.Traversal.solutionBit
+#check Frontier.Transfer.Traversal.solution_checked
+#check Frontier.Transfer.Traversal.solutionBit_bounds
+#check Frontier.Transfer.Traversal.solutionBit_optimal
+#check Frontier.Transfer.Traversal.solution_spec
+#check Frontier.Transfer.Traversal.witnessBit_size
+#check Frontier.Transfer.Traversal.reportBit_size
+#check Frontier.Transfer.Traversal.solutionBit_size
+#check Frontier.Transfer.Traversal.solution_time
+#check Frontier.Transfer.Traversal.solution_bound
+#check Frontier.Transfer.Traversal.fpt_solution
+#check Frontier.Transfer.Traversal.pts_report
+#check Frontier.Transfer.Traversal.minimumJumps_size
+
+#print axioms Frontier.BagTree.indices
+#print axioms Frontier.BagTree.indices_map
+#print axioms Frontier.BagTree.indices_iff
+#print axioms Frontier.BagTree.restore
+#print axioms Frontier.BagTree.restore_number
+#print axioms Frontier.BagTree.restore_iff
+#print axioms Frontier.BagTree.readFin
+#print axioms Frontier.BagTree.readFin_iff
+#print axioms Frontier.BagTree.write_injective
+#print axioms Frontier.BagTree.look_off
+#print axioms Frontier.BagTree.homeBit
+#print axioms Frontier.BagTree.homeBit_iff
+#print axioms Frontier.BagTree.rowsBit
+#print axioms Frontier.BagTree.rowsBit_iff
+#print axioms Frontier.BagTree.validBit
+#print axioms Frontier.BagTree.validBit_iff
+#print axioms Frontier.BagTree.checkAt
+#print axioms Frontier.BagTree.checkAt_iff
+#print axioms Frontier.BagTree.checkTape
+#print axioms Frontier.BagTree.checkTape_iff
+#print axioms Frontier.BagTree.checkAt_width
+#print axioms Frontier.BagTree.checkTape_treewidth
+#print axioms Frontier.Transfer.Traversal.seek_le_success
+#print axioms Frontier.Transfer.Traversal.probeAt
+#print axioms Frontier.Transfer.Traversal.probeAt_guess
+#print axioms Frontier.Transfer.Traversal.guess_le_probe
+#print axioms Frontier.Transfer.Traversal.firstBit
+#print axioms Frontier.Transfer.Traversal.firstBit_iff
+#print axioms Frontier.Transfer.Traversal.bagsBit
+#print axioms Frontier.Transfer.Traversal.bagsBit_iff
+#print axioms Frontier.Transfer.Traversal.reportBit
+#print axioms Frontier.Transfer.Traversal.reportBit_iff
+#print axioms Frontier.Transfer.Traversal.reportBit_bounds
+#print axioms Frontier.Transfer.Traversal.width_of_match
+#print axioms Frontier.Transfer.Traversal.decompose_checked
+#print axioms Frontier.Transfer.Traversal.extensionBit
+#print axioms Frontier.Transfer.Traversal.extensionBit_iff
+#print axioms Frontier.Transfer.Traversal.witnessBit
+#print axioms Frontier.Transfer.Traversal.witnessBit_iff
+#print axioms Frontier.Transfer.Traversal.jumpResult_value
+#print axioms Frontier.Transfer.Traversal.witnessBit_lower
+#print axioms Frontier.Transfer.Traversal.optimal_value
+#print axioms Frontier.Transfer.Traversal.optimal_witness_iff
+#print axioms Frontier.Transfer.Traversal.jumpResult_checked
+#print axioms Frontier.Transfer.Traversal.Solution
+#print axioms Frontier.Transfer.Traversal.solution
+#print axioms Frontier.Transfer.Traversal.solutionBit
+#print axioms Frontier.Transfer.Traversal.solution_checked
+#print axioms Frontier.Transfer.Traversal.solutionBit_bounds
+#print axioms Frontier.Transfer.Traversal.solutionBit_optimal
+#print axioms Frontier.Transfer.Traversal.solution_spec
+#print axioms Frontier.Transfer.Traversal.witnessBit_size
+#print axioms Frontier.Transfer.Traversal.reportBit_size
+#print axioms Frontier.Transfer.Traversal.solutionBit_size
+#print axioms Frontier.Transfer.Traversal.solution_time
+#print axioms Frontier.Transfer.Traversal.solution_bound
+#print axioms Frontier.Transfer.Traversal.fpt_solution
+#print axioms Frontier.Transfer.Traversal.pts_report
+#print axioms Frontier.Transfer.Traversal.minimumJumps_size
+
+open HasseJump.Frontier.Transfer.Traversal
+
+example : FPTComputable treeModel jumpProblem solution := fpt_solution treeModel
+
+example (P : Poset) (s : Solution) (h : solutionBit P s = true) :
+    let n := P.code.N
+    csize s ≤ (2*n+1)*(n*n+n+4) + n*n + 6*n + 10 :=
+  solutionBit_size P h
+
+example (P : Poset) (s : Solution) (h : solutionBit P s = true) :
+    s.1.1 = (solution P).1.1 ↔
+      ∃ v ∈ minJumpExts (R := P.code.rel) univ,
+        s.1.2 = v.map Fin.val ∧ s.1.1 = jumps (R := P.code.rel) v :=
+  solutionBit_optimal P h
+
+#eval show IO Unit from do
+  let s := solution twoChainWindow
+  unless solutionBit twoChainWindow s && s == ((0,[0,1]),(0,1,[(true,[0,1])])) &&
+      !reportBit twoChainWindow (1,1,[(true,[0,1])]) &&
+      !witnessBit twoChainWindow (1,[0,1]) do
+    throw (IO.userError "paired output, first successful guess or jump count")
+
+end SolutionAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij

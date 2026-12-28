@@ -60,7 +60,8 @@ theorem witnessBit_size {q : ℕ × List ℕ} (h : witnessBit P q = true) :
   have count : q.1 ≤ P.code.N := by rw [value,jumps,len]; omega
   have size : csize q.2 ≤ listBudget P.code.N P.code.N := by
     rw [list]
-    apply listBudget_bound (by rw [List.length_map]; exact len.le)
+    apply listBudget_bound (xs := v.map Fin.val) (n := P.code.N) (d := P.code.N)
+      (by rw [List.length_map]; exact len.le)
     intro i hi
     obtain ⟨x,_,rfl⟩ := List.mem_map.mp hi
     exact x.isLt

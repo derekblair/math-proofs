@@ -92,7 +92,7 @@ theorem readFin_iff (w : Tape) (T : BagTree (Fin n)) :
 theorem write_injective (n : ℕ) :
     Function.Injective (write (V := Fin n) Fin.val) := by
   intro T U eq
-  have h := (readFin_iff _ U).mpr eq
-  exact Option.some.inj (((readFin_iff _ T).mpr rfl).symm.trans h)
+  have h := (readFin_iff (write Fin.val T) U).mpr eq
+  exact Option.some.inj (((readFin_iff (write Fin.val T) T).mpr rfl).symm.trans h)
 
 end HasseJump.Frontier.BagTree
