@@ -48,6 +48,7 @@ import HasseWitnessCompact
 import HasseCopyWitness
 import HassePairedBalance
 import HasseActionRank
+import HassePairedQueries
 import HasseEventStop
 import HasseEventHalt
 import HasseColumnMasks
