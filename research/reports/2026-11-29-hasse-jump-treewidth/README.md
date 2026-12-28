@@ -792,7 +792,7 @@ The numerical interpreter agrees with the typed dense replay on 9,460 intermedia
 
 ## Tranche 70 replays
 
-**PARTIAL and UNVERIFIED.** The [proof map](../../lean/docs/hasse-jump.md#tranche-70-drafts) and [handoff](../../VERIFY-196.md#tranche-70-checks) describe the pending build. Run these finite comparisons individually with `python3 -B` and assertions enabled. They test selected numerical and combinatorial identities. Machine cost bounds and the Lean proofs still need checking.
+**PARTIAL and UNVERIFIED.** The [proof map](../../../lean/docs/hasse-jump.md#tranche-70-drafts) and [handoff](../../../VERIFY-196.md#tranche-70-checks) describe the pending build. Run these finite comparisons individually with `python3 -B` and assertions enabled. They test selected numerical and combinatorial identities. Machine cost bounds and the Lean proofs still need checking.
 
 ### Component keys and the automatic fallback
 
