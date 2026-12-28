@@ -477,6 +477,7 @@ import HasseGuideSites
 import HasseGuideRun
 import HasseGuideEntry
 import HasseGuideAcceptance
+import HasseOfferStride
 import HasseWidthMatch
 import HasseCubeCoverage
 import HasseAdjacentChecks
@@ -939,6 +940,7 @@ open Lean
     `HasseGuideRun,
     `HasseGuideEntry,
     `HasseGuideAcceptance,
+    `HasseOfferStride,
     `HasseWidthMatch,
     `HasseCubeCoverage,
     `HasseAdjacentChecks,
@@ -4591,6 +4593,8 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.Issued.count_without
 #print axioms HasseCounting.Stack.Replay.Batch.Issued.gaps_none
 #print axioms HasseCounting.Stack.Replay.Batch.stride_cases
+#print axioms HasseCounting.Stack.Replay.Batch.boundedOffer_step
+#print axioms HasseCounting.Stack.Replay.Batch.strictSlice_travel
 #print axioms HasseCounting.Stack.Replay.Batch.Frozen.trial_good
 #print axioms HasseCounting.Stack.Replay.Batch.Frozen.good_cons
 #print axioms HasseCounting.Stack.Replay.Batch.Frozen.frozen

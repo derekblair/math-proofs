@@ -15,14 +15,14 @@ structure Stride (P : Program K L) (l : L) (v : File K) (n : ℕ) where
 
 variable {P : Program K L} {l : L} {v : File K}
 
-private def acceptJump (n : ℕ) (r : Jump K L)
+def acceptJump (n : ℕ) (r : Jump K L)
     (path : Follows P (some l) (memory v 0) r.1 (memory r.2.1 0) r.2.2.expand) :
     Option (Stride P l v n) :=
   if h : 0 < r.2.2.ticks ∧ r.2.2.ticks ≤ n+1 then
     some ⟨r,path,h.1,h.2⟩
   else none
 
-private def unitStride (Q : Program K L) (i : L) (w : File K) (k : ℕ) : Stride Q i w k := by
+def unitStride (Q : Program K L) (i : L) (w : File K) (k : ℕ) : Stride Q i w k := by
   have len : (single Q i w).2.2.ticks = 1 := by rw [← Tile.length] <;> rfl
   refine ⟨single Q i w,single_ok Q i w,?_,?_⟩
   · rw [len]
@@ -32,7 +32,7 @@ private def unitStride (Q : Program K L) (i : L) (w : File K) (k : ℕ) : Stride
 
 /-- A cut inside a run of one label. Require the same return and
 disjoint stack checks as for the entire band. -/
-private def horizontal (P : Program K L) (eq : MatchPC L) (l : L) (v : File K)
+def horizontal (P : Program K L) (eq : MatchPC L) (l : L) (v : File K)
     (n : ℕ) : Stride P l v n :=
   match h : many P eq 0 l v ⟨(n : ℤ)+1,0⟩ with
   | some r =>
@@ -46,7 +46,7 @@ private def horizontal (P : Program K L) (eq : MatchPC L) (l : L) (v : File K)
     | none => unitStride P l v n
   | none => unitStride P l v n
 
-private def shorter (P : Program K L) (eq : MatchPC L) (depth : ℕ) (l : L)
+def shorter (P : Program K L) (eq : MatchPC L) (depth : ℕ) (l : L)
     (v : File K) (n cap : ℕ) : Option (Stride P l v n) :=
   if cap < 3 then none else
     match h : trial P eq depth l v cap with

@@ -1,4 +1,5 @@
-import HasseBoundedOffer
+import HasseOfferStride
+import HasseAffineSeek
 import HassePacketExact
 
 /-! Emit strictly readable packets for any requested number of original
@@ -76,5 +77,45 @@ theorem OnLog.strictSlice (h : OnLog P es t s) (eq : MatchPC L) (depth budget : 
   have whole := List.take_append_drop budget (unread P es s)
   rw [suffix] at whole
   exact List.append_cancel_right (split.symm.trans whole.symm)
+
+
+private theorem gather_travel (P : Program K L) (eq : MatchPC L) (depth budget : ℕ)
+    (s : State K L Tally) (acc : List Packet) :
+    ∃ xs, gather P eq depth budget s acc = acc.reverse ++ xs ∧
+      xs.foldl (acceptPacket P eq) (some s) = some (travel P eq depth budget s) := by
+  induction budget using Nat.strong_induction_on generalizing s acc with
+  | h budget ih =>
+    cases budget with
+    | zero =>
+      rw [gather,travel]
+      exact ⟨[],(List.append_nil _).symm,rfl⟩
+    | succ n =>
+      obtain ⟨pc,v,a⟩ := s
+      cases pc with
+      | none =>
+        rw [gather,travel]
+        exact ⟨[],(List.append_nil _).symm,rfl⟩
+      | some l =>
+        let r := boundedOffer P eq depth l v n
+        obtain ⟨xs,out,pass⟩ :=
+          ih _ r.step.decreases (deposit a r.step.result) (r.packet :: acc)
+        refine ⟨r.packet :: xs,?_,?_⟩
+        · rw [gather]
+          change gather P eq depth (n+1-r.step.result.2.2.ticks)
+            (deposit a r.step.result) (r.packet :: acc) = _
+          rw [out,List.reverse_cons,List.append_assoc,List.singleton_append]
+        · rw [List.foldl_cons,r.accept,travel,← boundedOffer_step]
+          exact pass
+
+/-- Strict consumption of a bounded prefix reaches exactly the seek
+state, including zero-height keys, their order and the entire tally.
+This holds for arbitrary initial files, with no alignment premise. -/
+theorem strictSlice_travel (P : Program K L) (eq : MatchPC L) (depth budget : ℕ)
+    (s : State K L Tally) :
+    (strictSlice P eq depth budget s).foldl (acceptPacket P eq) (some s) =
+      some (travel P eq depth budget s) := by
+  obtain ⟨xs,out,pass⟩ := gather_travel P eq depth budget s []
+  have same : strictSlice P eq depth budget s = xs := out
+  rw [same,pass]
 
 end HasseCounting.Stack.Replay.Batch
