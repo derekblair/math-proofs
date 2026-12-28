@@ -488,6 +488,7 @@ import HasseUnitDivision
 import HasseDivisionSchedule
 import HasseDivisionGap
 import HasseDivisionUnion
+import HasseDivisionLanes
 import HasseWidthMatch
 import HasseCubeCoverage
 import HasseAdjacentChecks
@@ -961,6 +962,7 @@ open Lean
     `HasseDivisionSchedule,
     `HasseDivisionGap,
     `HasseDivisionUnion,
+    `HasseDivisionLanes,
     `HasseWidthMatch,
     `HasseCubeCoverage,
     `HasseAdjacentChecks,
@@ -5229,3 +5231,5 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.checked
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.gain
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.credited
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.pair_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.pair_compiled
