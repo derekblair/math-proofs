@@ -4531,6 +4531,8 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.ReaderState.visit_eq
 #print axioms HasseCounting.Stack.Replay.Batch.ReaderState.fold_eq
 #print axioms HasseCounting.Stack.Replay.Batch.loop_fold
+#print axioms HasseCounting.Stack.Replay.Batch.loop_five
+#print axioms HasseCounting.Stack.Replay.Batch.accept_band
 #print axioms HasseCounting.Stack.Replay.Batch.readBand_ok
 #print axioms HasseCounting.Stack.Replay.Batch.read_produced_band
 #print axioms HasseCounting.Stack.Replay.Batch.receive_ok

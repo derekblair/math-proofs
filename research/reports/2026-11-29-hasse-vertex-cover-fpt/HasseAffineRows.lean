@@ -82,6 +82,21 @@ def loop (P : Program K L) (eq : MatchPC L) (m : ℕ) (start : L)
     (fuel : ℕ) (l : L) (v : File K) : Option (Turn K) :=
   collect P eq m start fuel l v []
 
+/-- A counter transfer, two self loops and their two exit tests.
+The guide's fuel counts bands, even when a loop moves a single bit. -/
+theorem loop_five {eq : MatchPC L} {m : ℕ} {l j k : L}
+    {v a b c d w : File K} {u r s t z : Band}
+    (left : j ≠ l) (right : k ≠ l) (same : eq.same l l = true)
+    (one : band P eq m l v = some (some j,a,u))
+    (two : band P eq m j a = some (some j,b,r))
+    (three : band P eq m j b = some (some k,c,s))
+    (four : band P eq m k c = some (some k,d,t))
+    (five : band P eq m k d = some (some l,w,z)) :
+    loop P eq m l 5 l v = some (w,[u,r,s,t,z]) := by
+  have hj : ¬ eq.same j l = true := fun h => left (eq.sound h)
+  have hk : ¬ eq.same k l = true := fun h => right (eq.sound h)
+  simp only [loop,collect,one,two,three,four,five,hj,hk,same,ite_false,ite_true] <;> rfl
+
 theorem loop_ok {eq : MatchPC L} {m : ℕ} {start l : L} {v : File K} {r : Turn K}
     {fuel : ℕ} (ok : loop P eq m start fuel l v = some r) (i : ℕ) (le : i ≤ m) :
     Follows P (some l) (memory v i) (some start) (memory r.1 i) (expand i r.2) := by

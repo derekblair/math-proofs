@@ -33,7 +33,7 @@ private theorem guard_band (pos : n.positive m = true)
   · rw [ite_eq_left e]; exact iff_of_true rfl e
   · rw [ite_eq_right e]; exact iff_of_false (by intro h; cases h) e
 
-private theorem accept_band (pos : n.positive m = true)
+theorem accept_band (pos : n.positive m = true)
     (ok : compiledIssue P l m n v = some (pc,w,ds))
     (ret : n = Span.one ∨ back eq l pc = true) :
     readBand P eq m l v (n,word ds) = some (pc,w) := by
