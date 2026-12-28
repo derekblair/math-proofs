@@ -10,7 +10,7 @@ open Frozen TripleBlocks
 variable {A : SimpleGraph Point} {L : Point → Label} {x y z : Point} {K J : Label}
 
 namespace Full
-private theorem meet_cell {U V H F G : Label} (v : V.card = 3)
+theorem meet_cell {U V H F G : Label} (v : V.card = 3)
     (common : 2 ≤ (V ∩ U).card) (cell : (U ∩ H).card ≤ 1)
     (f : F.card = 2) (inside : F ⊆ H) (second : F ⊆ V)
     (first : G ⊆ U) (crossing : ¬ G ⊆ other H) : ¬ Disjoint G F := by

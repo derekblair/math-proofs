@@ -34,7 +34,8 @@ theorem two_choices (p : HighSix.Profile A L) (k : K.card = 2)
         rw [card_sdiff_of_subset t,three,k]; decide)
       obtain ⟨a₁,a₂⟩ := mem_sdiff.mp q
       refine mem_image.mpr ⟨a,mem_sdiff.mpr ⟨near_triple p.rows (mem_neighbors.mp v).2 a₁,a₂⟩,?_⟩
-      exact eq_of_subset_of_card_le (insert_subset a₁ t) (by rw [card_insert_of_notMem a₂,k,three])
+      exact eq_of_subset_of_card_le (insert_subset a₁ t)
+        (by rw [card_insert_of_notMem a₂,k,three] <;> decide)
     have bound := (card_le_card choices).trans card_image_le
     have distinct : Set.InjOn L ↑N := fun _ a _ b => inj (part a) (part b)
     rw [card_image_of_injOn distinct,size] at bound
@@ -48,8 +49,9 @@ theorem four_available (p : HighSix.Profile A L)
     {D : Finset Point} (dsub : D ⊆ twice L) (few : D.card ≤ 4)
     (cover : ∀ z ∈ R, neighborsIn A (twice L) z ⊆ D) : False := by
   have each (z) (i : z ∈ R) : 3 ≤ (neighborsIn A D z).card := by
-    have eq := eq_of_subset_of_card_le (cover z i)
-      (card_le_card (filter_subset_filter (A.Adj z) dsub))
+    have eq : neighborsIn A (twice L) z = neighborsIn A D z := by
+      refine Subset.antisymm ?_ (filter_subset_filter _ dsub)
+      exact fun _ m => mem_neighbors.mpr ⟨cover z i m,(mem_neighbors.mp m).2⟩
     have need := p.demand (sub i)
     rw [one z (sub i),eq] at need
     omega

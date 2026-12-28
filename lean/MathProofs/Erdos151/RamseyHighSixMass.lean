@@ -24,9 +24,9 @@ theorem demand (p : HighSix.Profile A L) (i : x ∈ triples L) :
   rw [mem_triple.mp i] at this
   omega
 
-theorem costs (p : HighSix.Profile A L) :
+theorem contact_costs (p : HighSix.Profile A L) :
     30 ≤ 2*mass A (triples L) + links A (triples L) (twice L) ∧
-    22 + mass A (twice L) ≤ 4*mass A (triples L) := by
+    2*mass A (triples L) + 3*links A (triples L) (twice L) + mass A (twice L) ≤ 68 := by
   have a := sum_le_sum (s := triples L) fun _ i => p.demand i
   rw [sum_const,smul_eq_mul,p.six,sum_add_distrib,← mul_sum] at a
   change 6*5 ≤ 2*mass A (triples L) + links A (triples L) (twice L) at a
@@ -61,6 +61,12 @@ theorem costs (p : HighSix.Profile A L) :
   rw [whole,links_add dis,links_self,links_flip A (twice L),links_flip A univ] at u
   rw [whole,links_add dis,links_self,links_flip A univ] at v
   exact ⟨a,by omega⟩
+
+theorem costs (p : HighSix.Profile A L) :
+    30 ≤ 2*mass A (triples L) + links A (triples L) (twice L) ∧
+    22 + mass A (twice L) ≤ 4*mass A (triples L) := by
+  obtain ⟨low,high⟩ := p.contact_costs
+  exact ⟨low,by omega⟩
 
 theorem two_hits (p : HighSix.Profile A L) (few : mass A (triples L) ≤ 6)
     (i : x ∈ twice L) : 2 ≤ (neighborsIn A (triples L) x).card := by
