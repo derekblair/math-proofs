@@ -15,8 +15,8 @@ variable {A : SimpleGraph Point} {L : Point → Label} {a b : Fin 6}
 theorem Data.reserved_hit (p : Data A L a b d) (i : x ∈ blank L)
     (e : A.Adj d x) (seven : used A L x = 7) (w : Fin 6) (wa : w ≠ a) (wb : w ≠ b) :
     1 ≤ hits A L x w := by
-  have m : d ∈ offRow L w := mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _,
-    by rw [p.lab,card_pair_eq_two_iff.mpr p.diff]⟩,by simp [p.lab,wa,wb]⟩
+  have m : d ∈ offRow L w := mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _,p.two⟩,
+    by simp [p.lab,wa,wb]⟩
   have one := card_pos.mpr (show (neighborsIn A (offRow L w) x).Nonempty from
     ⟨d,mem_neighbors.mpr ⟨m,e.symm⟩⟩)
   have cover := card_pos.mpr (p.covers w x i)
@@ -138,7 +138,7 @@ theorem Data.low_impossible (p : Data A L a b d) (six : mass A (blank L) = 6)
     obtain ⟨z,t⟩ := card_pos.mp pos
     obtain ⟨u,g⟩ := mem_neighbors.mp t
     have m := positive_free p.toSixBudget u (y := d)
-      (by rw [p.lab,card_pair_eq_two_iff.mpr p.diff]) g.symm
+      p.two.ge g.symm
     have pair := eq_of_subset_of_card_le (pair_inside i j)
       (by rw [card_pair_eq_two_iff.mpr e.ne]; exact few)
     rw [← pair,mem_insert,mem_singleton] at m

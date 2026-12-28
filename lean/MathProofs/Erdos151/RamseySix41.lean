@@ -23,7 +23,7 @@ theorem Data.closed (p : Data A L a b d) (none : ¬ (freeBlanks A L).Nonempty) :
     obtain ⟨w,i⟩ := card_pos.mp pos
     obtain ⟨m,e⟩ := mem_neighbors.mp i
     exact none ⟨w,positive_free p.toSixBudget m (y := d)
-      (by rw [p.lab,card_pair_eq_two_iff.mpr p.diff]) e.symm⟩
+      p.two.ge e.symm⟩
   obtain ⟨ga,gb,_⟩ := p.miss p.diff p.lab no
   have unit (c : Fin 6) (small : (group L c).card = 3) (w) (m : w ∈ blank L) :
       hits A L w c = 1 := by
@@ -58,7 +58,7 @@ theorem Data.path (p : Data A L a b d) (h : Priced A L)
     obtain ⟨w,m⟩ := card_pos.mp pos
     obtain ⟨k,edge⟩ := mem_neighbors.mp m
     have hit := positive_free p.toSixBudget k (y := d)
-      (by rw [p.lab,card_pair_eq_two_iff.mpr p.diff]) edge.symm
+      p.two.ge edge.symm
     have pair := eq_of_subset_of_card_le (pair_inside i j)
       (by rw [card_pair_eq_two_iff.mpr e.ne]; exact free_limit p.toSixBudget)
     rw [← pair,mem_insert,mem_singleton] at hit
@@ -66,7 +66,7 @@ theorem Data.path (p : Data A L a b d) (h : Priced A L)
     · exact p.live h r e edge
     exact p.live h r.reverse e.symm edge
   have t := r.turn.triple p.toSixBudget
-  rcases p.crossing h r e (fun _ k => p.no_edge no (t.sub k)) with s|s|s|s
+  rcases p.crossing h r e (fun _ k => silent_miss no (t.sub k)) with s|s|s|s
   · exact p.quiet_share h r e no s
   · exact p.quiet_share h r.reverse e.symm no s
   · exact p.swap.quiet_share h r e no s

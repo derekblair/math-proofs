@@ -24,7 +24,7 @@ private theorem last_edge (p : SixBudget A L)
     unfold T
     rw [card_insert_of_notMem (by simp [xf.ne,xy,xl]),card_insert_of_notMem
       (by simp [fy,fl]),card_pair_eq_two_iff.mpr yl.ne]
-  obtain ⟨u,v,ne,eq⟩ := card_eq_two.mp (show (blank L \ T).card = 2 by
+  obtain ⟨u,v,_,eq⟩ := card_eq_two.mp (show (blank L \ T).card = 2 by
     rw [card_sdiff_of_subset sub,p.six,size])
   have out (w) (e : w = u ∨ w = v) : w ∈ blank L ∧ w ≠ x ∧ w ≠ f ∧ w ≠ y ∧ w ≠ l := by
     have h : w ∈ blank L \ T := by rw [eq,mem_insert,mem_singleton]; exact e
@@ -87,7 +87,6 @@ theorem high_frame (p : SixBudget A L) (q : mass A (blank L) = 8)
   refine ⟨f,l,last_edge p i j k m xf yl e.ne lx.symm fy fl ?_ left right⟩
   intro z n zx zy
   simpa only [mem_insert,mem_singleton,zx,zy,or_self,if_false,add_zero] using line z n
-
 
 theorem low_frame (p : SixBudget A L) (q : mass A (blank L) = 6) :
     ∃ x f y l u v, Frame A L x f y l u v := by

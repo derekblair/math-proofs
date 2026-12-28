@@ -43,7 +43,7 @@ theorem Shared.both (s : Shared A L a f u) (h : Priced A L)
   rw [card_le_one_iff.mp one.le sz sw] at xz
   exact h.thin.tf (mem_univ _) (mem_univ _) (mem_univ _) e xz yw
 
-theorem Data.no_edge (p : Data A L a b d) (no : Silent A L d) (m : z ∈ blank L) :
+theorem silent_miss (no : Silent A L d) (m : z ∈ blank L) :
     ¬ A.Adj d z := fun edge => (not_nonempty_iff_eq_empty.mpr (card_eq_zero.mp no))
       ⟨z,mem_neighbors.mpr ⟨m,edge⟩⟩
 
@@ -65,7 +65,7 @@ theorem Data.quiet_share (p : Data A L a b d) (h : Priced A L)
     omega
   have lz : A.Adj l z := by
     have T := r.reverse.turn.cross h.toSixBudget (.inl rfl)
-    rcases p.meet T (fun _ k => p.no_edge no (T.sub k)) i j fw fz with g|g|g|g|g|g
+    rcases p.meet T (fun _ k => silent_miss no (T.sub k)) i j fw fz with g|g|g|g|g|g
     · exact ((h.other s.small (r.triple h.toSixBudget) i fw uw).2 g).elim
     · exact (p.thin.tf (mem_univ _) (mem_univ _) (mem_univ _) r.xf g fw).elim
     · exact (p.thin.tf (mem_univ _) (mem_univ _) (mem_univ _) r.uv uw g).elim
@@ -73,7 +73,7 @@ theorem Data.quiet_share (p : Data A L a b d) (h : Priced A L)
     · exact (p.thin.tf (mem_univ _) (mem_univ _) (mem_univ _) r.xf g fz).elim
     exact (vz g).elim
   have T := r.triple p.toSixBudget
-  rcases p.crossing h r.turn e (fun _ k => p.no_edge no (T.sub k)) with t|t|t|t
+  rcases p.crossing h r.turn e (fun _ k => silent_miss no (T.sub k)) with t|t|t|t
   · exact s.unique h r t
   · exact s.both h r e t
   · obtain ⟨q,k,qf,qv⟩ := t.touch

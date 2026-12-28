@@ -21,7 +21,7 @@ structure Frame (A : SimpleGraph Point) (L : Point → Label)
 
 theorem Frame.reverse (r : Frame A L x f y l u v) : Frame A L y l x f u v :=
   ⟨r.eq.trans (by ext; simp only [mem_insert,mem_singleton]; tauto),r.yl,r.xf,r.uv,
-    by simpa only [insert_comm l f] using r.leaf⟩
+    by rw [insert_comm l f]; exact r.leaf⟩
 
 theorem Frame.turn (r : Frame A L x f y l u v) : Frame A L x f y l v u :=
   ⟨r.eq.trans (by rw [pair_comm u v]),r.xf,r.yl,r.uv.symm,
@@ -40,7 +40,6 @@ theorem Frame.diff (r : Frame A L x f y l u v) (p : SixBudget A L) :
     rw [card_insert_of_notMem i] at m
     exact ⟨i,by omega⟩
   have c (z : Point) (s : Finset Point) := card_insert_le z s
-  have := c x {f,y,l,u,v}
   have := c f {y,l,u,v}
   have := c y {l,u,v}
   have := c l {u,v}
@@ -49,7 +48,7 @@ theorem Frame.diff (r : Frame A L x f y l u v) (p : SixBudget A L) :
   obtain ⟨a,m⟩ := step 5 size (by omega)
   obtain ⟨b,m⟩ := step 4 m (by omega)
   obtain ⟨c,m⟩ := step 3 m (by omega)
-  obtain ⟨d,m⟩ := step 2 m (by omega)
+  obtain ⟨d,_⟩ := step 2 m (by omega)
   simp only [mem_insert,mem_singleton,not_or] at a b c d
   have := r.uv.ne
   tauto

@@ -25,10 +25,13 @@ structure Data (A : SimpleGraph Point) (L : Point → Label) (a b : Fin 6) (d : 
 theorem Data.swap (p : Data A L a b d) : Data A L b a d :=
   ⟨p.toSixBudget,p.diff.symm,p.lab.trans (pair_comm _ _)⟩
 
+theorem Data.two (p : Data A L a b d) : (L d).card = 2 := by
+  rw [p.lab,card_pair_eq_two_iff.mpr p.diff]
+
 theorem Data.only (p : Data A L a b d) (i : x ∈ blank L) (e : A.Adj d x) :
     ∀ z ∈ (blank L).erase x, ¬ A.Adj d z := by
   intro z j h
-  have cap := single_hit p.toSixBudget (x := d) (by rw [p.lab,card_pair_eq_two_iff.mpr p.diff])
+  have cap := single_hit p.toSixBudget (x := d) p.two.ge
   exact (mem_erase.mp j).1 (card_le_one_iff.mp cap
     (mem_neighbors.mpr ⟨(mem_erase.mp j).2,h⟩) (mem_neighbors.mpr ⟨i,e⟩))
 

@@ -33,7 +33,10 @@ theorem price (p : SixBudget A L) (q : mass A (blank L) = 8)
   · exact q
   · intro r k
     rw [← pair,line _ k]
-    by_cases m : r ∈ ({x,y} : Finset Point) <;> simp [m]
+    by_cases m : r ∈ ({x,y} : Finset Point)
+    · rw [if_pos m]; exact iff_of_true m rfl
+    rw [if_neg m]
+    exact iff_of_false m (by decide)
   intro r k
   rw [line _ k]
   split <;> omega
@@ -84,9 +87,8 @@ theorem Priced.tariff (p : Priced A L) :
     omega
   have upper (z) (i : z ∈ blank L) := (p.account i).2.2
   have eq : (∑ a ∈ F, links A (blank L) (group L a)) = ∑ z ∈ blank L, fullHits A L z := by
-    unfold links
-    rw [sum_comm]
-    rfl
+    unfold links fullHits
+    exact sum_comm
   have low := sum_le_sum lower
   have high := sum_le_sum upper
   rw [sum_const,smul_eq_mul,size,eq] at low

@@ -55,7 +55,7 @@ theorem Priced.one_pair (p : Priced A L) (i : z ∈ blank L) (hi : deg A L z = 2
 theorem Data.live_miss (p : Data A L a b d) (h : Priced A L) (i : x ∈ blank L)
     (e : A.Adj d x) (ga : (group L a).card = 3) : hits A L x a = 0 := by
   have dx := (h.free x i).mp (positive_free p.toSixBudget i (y := d)
-    (by rw [p.lab,card_pair_eq_two_iff.mpr p.diff]) e.symm)
+    p.two.ge e.symm)
   obtain ⟨w,aw,bw,gw⟩ := p.third p.diff
   by_contra ne
   have := h.one_pair i dx aw ga gw
