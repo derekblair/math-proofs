@@ -430,6 +430,7 @@ import HasseTandem
 import HasseTandemHalt
 import HasseFirstMismatch
 import HasseTandemCheck
+import HasseTandemWidth
 import HasseSplitObservation
 import HasseWindowLedger
 import HassePairedGaps
@@ -834,6 +835,7 @@ open Lean
     `HasseTandemHalt,
     `HasseFirstMismatch,
     `HasseTandemCheck,
+    `HasseTandemWidth,
     `HasseSplitObservation,
     `HasseWindowLedger,
     `HassePairedGaps,
@@ -4567,6 +4569,9 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.check_block
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.check_rest
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.verify_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.reach_time
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.predict_width
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.check_width
 
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Reissue.alternate_spaced
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Reissue.split_complete

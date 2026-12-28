@@ -3,7 +3,8 @@ import HasseTandemHalt
 
 /-! Test a function of the absolute position against every action.
 The expected end is compared only after both cursors have halted.
-No expected word is used to drive either cursor. -/
+Predictions affect the comparison counter and hence possibly the next
+block size. Both cursors always execute the original program. -/
 namespace HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem
 open HasseVertexCoverFPT Replay.Batch
 set_option maxRecDepth 8000
@@ -44,7 +45,7 @@ theorem check_block (p : Tandem I) (depth n : ℕ) (want : ℕ → ℕ) :
   · rw [bad]
     constructor
     · intro eq
-      cases eq
+      exact Bool.false_ne_true (congrArg Prod.snd eq)
     · rintro ⟨_,ok⟩
       have hj : j < n := by omega
       exact (miss ((atPos j hj).trans (ok j hj))).elim
