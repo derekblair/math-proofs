@@ -124,9 +124,10 @@ Four counters follow file operations, port operations, decisions
 and arithmetic through both indexing walks. A terminating interpreter
 connects production, delivery, screening and the individual
 decisions. Its transitions still include whole subroutines.
-The drafts bound the two persistent files at every block boundary
-and generate the compatibility test for each join pair from unary
-bag width.
+The drafts bound the persistent files at block boundaries and
+the field and selector heads inside blocks. They read compatibility
+from two positioned child rows using a supplied width word.
+Serial density and order tests start from aligned rank records.
 The drafts include the cost of generating the loop counters.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
@@ -5397,8 +5398,40 @@ the live parser clocks and socket, and all $r$ mark cells. The
 total is at most $F_r+T+c+m+2r+d$, which fits the earlier file
 reserve. The named execution supplies the initial solve and all
 exclusion solves in either direction. Rejection makes no such
-call. This is a bound at those boundaries. It gives no peak for
-all tapes during the intervening work.
+call.
+
+\paragraph{Pauses inside a block (unverified Lean drafts).}
+Expand a selector step into individual head actions and Boolean
+gates. The latch uses a complement, a conjunction and a disjunction.
+During field reads the selector runs the six-head reader, then
+resumes saving hits, rewinding or sending the answer. Each grouped
+path lifts to a path with the same final heads and work, including
+the unused sides of the heads. For $s$ live selector bits, the
+number of elementary transitions is bounded by the work, at most
+$s(32e+9)+3$. Each transition preserves or increases allocated
+capacity. The final bound $J+2L+6e$ thus applies inside the expanded
+steps as well.
+
+Put $P_j=c+m+j$, $U=m+2A+6d$ and $V_j=j+2jc+6c$.
+Take one independently chosen pause in each of the seven fields
+of an instruction, including the two flags as one field. A field
+of length $a$ counts at most $T+5a$ cells for its cursor, timer
+and intermediate heads. Counting even repeated copies gives at
+most $7T+5(2+2P_j)$. The three bank and two register selections
+add at most $3U+2V_j$. At the terminal pin the corresponding
+bounds are $3T+5P_r$ and $U+V_r$. Including the incoming boundary,
+all these sums fit
+\[
+ H=F_r+T+c+m+2r+d+7T+5(2+2P_r)+3U+2V_r .
+\]
+This fits the earlier reserve. A solve may retain the sampled
+footprint of each block and terminal pin and the released answer
+with its files, for at most $(r+2)H$ cells. Set $H=0$ on rejection.
+On acceptance $r+2\le H$, and $(m+1)H$ fits the existing session
+price. Thus the allowance across the opening and all exclusion
+solves fits the square of that price. The samples cover the
+specified heads only. They give no global peak for a physical
+execution of all subroutines.
 
 \paragraph{Generating join compatibility (unverified Lean drafts).}
 Start with two separate child payload heads and one unary clock
@@ -5447,15 +5480,87 @@ bounds the component summed over the decoded tree by $34$ times
 the producer gate tally. Independently, for $D$ nodes and at
 most $S_b=(4b+2)^{15b+2}$ states per table, the same sum is at
 most $D S_b^2(168b+12)$. The named input fixes $D$ to the supplied
-node count. The solver draft adds this sum to the previous
-estimate in full. The gate tally was already included in
-preparation, so a factor of $35$ suffices for the enlarged
-estimate. Applying the previous amplification inequality twice
-raises the common exponent by ten.
+node count. Including this sum alone in the earlier estimate
+costs a factor of at most $35$.
 
-Density and the two padded side tests still use the circuit
-model. Supplying the two heads and clock from the decoded input
-and routing the result to the tests remain open.
+\paragraph{Reading the two marked rows (unverified Lean drafts).}
+Start with a head at each row marker and a word of length $b=t+1$,
+for instance the unary parameter $t$ with its stop. A fork writing
+ones makes the clock and restores the word for $18b+3$ work.
+For a row with $n$ private names and $m$ occurrences, read the
+marker as an extra one in the first of two unary tags. This
+consumes $n+m+3$ bits including the stops. Each costs six units
+for a pop, save and test. Stage the two fields as above, then
+restore the header for five units per bit and one final test.
+The live and vacated sides of both row heads are restored, even
+with arbitrary suffixes. With parameters $(k,j)$ on the second
+row, the whole inspection including execution costs at most
+\[
+ 186b+17+11(n+m+k+j+6)\le 318b+83
+\]
+on valid rows, since each parameter is at most $3b$. For $b\ge1$
+this is at most $5(80b+2)$, and $80b+2$ is the writing and
+execution cost alone. Summing the inspection allowances gives at
+most $D S_b^2(318b+83)$ and at most five times the earlier
+compatibility sum.
+
+\paragraph{Serial admission on aligned records (unverified Lean drafts).}
+Write an enable bit and a result bit for every position, evaluating
+even disabled tests. A stack supplies the last pair first. Two pops,
+complement of the enable, disjunction with the result and conjunction
+with the accumulator implement the right fold, initially true.
+The interpreter rejects a truncated pair. The two pushes and five
+execution steps cost $13$ in all per pair, with two end tests per
+fold. The accumulator and the two fetched bits fit in finite control.
+
+Here $d$ denotes the proposal width. For density, take each of
+$h$ target positions in turn. For each source position, copy the
+two words and subtract without an incoming carry. The carry out
+tests whether the source is strictly smaller than the target.
+Drain the difference and mask by the source enable. Write this
+bit and replay it as the incoming carry when adding a fresh zero
+word to a $(d+1)$-bit counter. Even zero bits incur the full cost.
+Including the push and pop gives
+$(59d+10)+5+37(d+1)+5=96d+57$ per source. Extend the target by a
+high zero, fork a zero counter and compare the final count with
+the extended target. The count agrees with the circuit modulo
+$2^{d+1}$ and cannot overflow when $h<2^d$. With the outer fold,
+the total work is
+\[
+ R(h,d)=h\bigl(h(96d+57)+54d+54\bigr)+2 .
+\]
+
+For a restriction to $\ell$ positions with old width $w$, test
+all ordered pairs. Copy both old and both proposed words. Prefix
+a low zero to each little-endian proposal, preserving the order
+and providing a nonempty comparison word. Compare both orders
+non-strictly and mask the old comparison by the two activity
+bits of the child under test. Test agreement by two XOR gates.
+Both nested folds use the left activity mask, even for the right
+restriction. Including the folds, the cost is
+\[
+ S(\ell,w,d)=\ell\bigl(\ell(59(w+d)+62)+15\bigr)+2 .
+\]
+Insertion costs $R+S+1$. A join costs $R+S_L+S_R+8$, including
+one push and one pop of the cached compatibility bit and three
+conjunctions for every proposal. Each price fits $32$ times the
+corresponding circuit price.
+
+Both filters can supply the raw writer with the same admitted
+tape and unchanged traffic and control counts. Sum over the
+actual child scans, including failed proposals and allowing the
+insertion budget even at occupied slots. Induction over the
+decoded tree bounds the serial tests by $34$ times the producer
+gate tally. Retaining the original account and the separate
+compatibility sum, even though inspection includes compatibility,
+gives a factor at most $1+34+5\cdot34+34=239$. Two applications
+of the earlier amplification inequality suffice since $21^2\ge239$.
+This raises the common exponent by ten.
+
+These estimates assume the width word and both row positions.
+They also assume aligned records for the serial tests. Producing
+the width, scheduling the two heads and routing the rank and
+enable fields into these records remain open.
 
 The unit per visit leaves work unmeasured. Outside the serial
 passes the circuits still assume fixed positions, free wiring and fan-out.
@@ -5893,6 +5998,20 @@ On 13 producer inputs with 129 nodes, the four joins made 215
 pair calls in table order. Of these, 79 passed compatibility.
 The component cost 107,748 units over 27,271 candidate visits.
 
+Expanding the 396,548 short selector steps gave 821,852 elementary
+actions with unchanged work. A separate replay of 315 programs
+checked 7,560 fields and 5,355 selections. The largest sum of
+sampled capacities in one block or terminal was 6,971 cells.
+The largest retained sum for a solve was 42,573 cells.
+Reading the 215 marked pairs including tag restoration and clock
+generation cost 136,129. The two-bit interpreter passed 32,764
+tests with complete and truncated tapes. Serial admission agreed
+with the earlier circuit on 11,270 insertion and 27,271 join
+proposals, accepting 424 and 37 respectively. The serial tests
+cost 1,198,118,034 units excluding pair inspection. The replay
+uses the earlier producer and word cost formulas. An additional
+9,000 synthetic rows included 37 with counter wraparound.
+
 A further replay evaluated the canonicalization circuit on all
 27,386 raw rows of fourteen nonempty small dimension triples.
 For a separate minimum calculation, sort each endpoint pair,
@@ -6294,8 +6413,10 @@ elementary histogram multiplication and its local peak space,
 elementary paired passes and the four-head field scan,
 both arithmetic outputs and the fourth charge through both walks,
 elementary forks, turns, comparison cleanup and six-head reads,
-persistent file bounds at solve boundaries, generation and replay
-of join compatibility, canonical sign recount through both indexing directions,
+persistent file bounds at solve boundaries and selected interior pauses,
+elementary selectors, marked row inspection, generation and replay
+of join compatibility, serial admission on aligned records,
+canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
 admission, stack space, arithmetic and loop control for raw pops,

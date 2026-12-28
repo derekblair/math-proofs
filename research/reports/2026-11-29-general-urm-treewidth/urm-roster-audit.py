@@ -44,6 +44,57 @@ def fork(x):
     return tuple(x), 18*len(x)+3
 
 
+def interpreter(xs, stale, ok):
+    live, free = list(reversed(xs)), list(reversed(stale))
+    level = {"fetch": 1, "data": 1, "invert": 4, "merge": 3, "collect": 2, "done": 0}
+    pc, cost, steps = "fetch", 0, 0
+    while pc != "done":
+        rank = 4*len(live)+level[pc]
+        if pc in ("fetch", "data"):
+            if not live:
+                cost += 1
+                if pc == "data":
+                    ok = 0
+                pc = "done"
+            else:
+                bit = live.pop()
+                free.append(bit)
+                cost += 3
+                if pc == "fetch":
+                    a, pc = bit, "data"
+                else:
+                    b, pc = bit, "invert"
+        else:
+            cost += 1
+            if pc == "invert":
+                a, pc = a ^ 1, "merge"
+            elif pc == "merge":
+                c, pc = a | b, "collect"
+            else:
+                ok, pc = c & ok, "fetch"
+        steps += 1
+        assert 4*len(live)+level[pc] < rank
+        assert len(live)+len(free) == len(xs)+len(stale)
+    assert tuple(reversed(free)) == xs[::-1]+stale and not live
+    return ok, cost, steps
+
+
+def check_interpreter():
+    counts = Counter()
+    for n in range(13):
+        for tape in product(range(2), repeat=n):
+            for stale in ((), (1, 0, 0)):
+                for start in range(2):
+                    ok, cost, steps = interpreter(tape, stale, start)
+                    expected = start and not n % 2 and all(
+                        not a or b for a, b in zip(tape[::2], tape[1::2]))
+                    assert ok == expected
+                    assert cost == 9*(n//2)+1+3*(n % 2)
+                    assert steps == 5*(n//2)+1+n % 2
+                    counts.update(cases=1, truncated=n % 2, steps=steps, cost=cost)
+    print("Mask interpreter", counts)
+
+
 def masked(rows):
     tape, work = [], 1
     for enable, result, fee in rows:
@@ -188,6 +239,7 @@ def screen(b, states, totals):
 
 
 if __name__ == "__main__":
+    check_interpreter()
     arbitrary()
     totals = {"add": Counter(), "join": Counter()}
     original = producer.trials
