@@ -1086,6 +1086,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDirectSingle \
         URMDirectPair \
         URMDirectLayers \
+        URMDirectClose \
+        URMDirectTree \
         URMDecisionSweep \
         URMDecisionSolver \
         URMSerialExact \
