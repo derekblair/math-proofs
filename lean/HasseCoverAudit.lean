@@ -353,6 +353,7 @@ import HasseWitnessWindow
 import HasseWitnessChunks
 import HasseCopyActions
 import HasseCopyWitness
+import HasseAffinePaired
 import HasseAffineLength
 import HasseAffinePass
 import HasseAffineSearch
@@ -662,6 +663,7 @@ open Lean
     `HasseWitnessChunks,
     `HasseCopyActions,
     `HasseCopyWitness,
+    `HasseAffinePaired,
     `HasseAffineLength,
     `HasseAffinePass,
     `HasseAffineSearch,
@@ -4213,6 +4215,11 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.copy_actions
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.copy_bands
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.copy_window
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.transcript_exact
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.execute_time
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.execute_halt
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.execute_prefix
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.boot_eq
 #print axioms HasseCounting.Stack.Replay.Batch.charge_eq
 #print axioms HasseCounting.Stack.Replay.Batch.Tile.length
 #print axioms HasseCounting.Stack.Replay.Batch.area_eq

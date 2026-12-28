@@ -13,11 +13,11 @@ structure State (K L A : Type) where
 variable {K L A : Type} [DecidableEq K]
 
 def walk (P : Program K L) (eq : MatchPC L) (depth : ℕ) (observe : A → Tile → A)
-    (stop : L → Bool) : ℕ → State K L A → State K L A
+    (stop : L → File K → Bool) : ℕ → State K L A → State K L A
   | 0, r => r
   | _+1, ⟨none,v,a⟩ => ⟨none,v,a⟩
   | n+1, ⟨some l,v,a⟩ =>
-    if stop l then ⟨some l,v,a⟩ else
+    if stop l v then ⟨some l,v,a⟩ else
     match jump P eq depth l v with
     | none => ⟨some l,v,a⟩
     | some (j,t,x) => walk P eq depth observe stop n ⟨j,t,observe a x⟩
@@ -30,7 +30,7 @@ theorem Report.refl {P : Program K L} {observe : A → Tile → A} (s : State K 
     Report P observe s s := ⟨[],.nil,rfl⟩
 
 theorem walk_ok (P : Program K L) (eq : MatchPC L) (depth : ℕ) (observe : A → Tile → A)
-    (stop : L → Bool) (fuel : ℕ) (s : State K L A) :
+    (stop : L → File K → Bool) (fuel : ℕ) (s : State K L A) :
     Report P observe s (walk P eq depth observe stop fuel s) := by
   induction fuel generalizing s with
   | zero => exact .refl _

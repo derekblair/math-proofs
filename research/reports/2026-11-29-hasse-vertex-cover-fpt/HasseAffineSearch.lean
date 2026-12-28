@@ -60,7 +60,7 @@ def jump (P : Program K L) (eq : MatchPC L) (fuel : ℕ)
   | none => none
   | some (j,t,b) =>
     let first : Jump K L := (j,t,⟨[b],1⟩)
-    if b.1.base = 1 ∧ (b.2 = 6 ∨ b.2 = 7 ∨ b.2 = 39) ∧ 32 < allowance (P l) s then
+    if eq.same l l = true ∧ b.1.base = 1 ∧ (b.2 = 6 ∨ b.2 = 7 ∨ b.2 = 39) ∧ 32 < allowance (P l) s then
       match trial P eq fuel l s (allowance (P l) s) with
       | some (u,x) => some (some l,u,x)
       | none => some first
