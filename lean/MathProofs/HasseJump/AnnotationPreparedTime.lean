@@ -41,15 +41,17 @@ theorem index_time (M : CostModel) :
   after_packet pts_index
 
 /-- If the caller can generate the packet, the generator is charged
-once, even when the consumer is the entire binary walk. -/
-theorem After.compose {f : Packet × A → B} (h : After M f) {X V K : Type}
-    [Code X] [DecidableEq V] [Fintype V] [DecidableEq K] [Fintype K]
-    (ks : X → List K) (t : X → Term V K) (all : ∀ x i, i ∈ ks x)
+once, even when the consumer is the entire binary walk. Both
+the vertex type and the palette may vary with the coded input. -/
+theorem After.compose {f : Packet × A → B} (h : After M f) {X : Type} [Code X]
+    {V K : X → Type} [∀ x, DecidableEq (V x)] [∀ x, Fintype (V x)]
+    [∀ x, DecidableEq (K x)] [∀ x, Fintype (K x)]
+    (ks : (x : X) → List (K x)) (t : (x : X) → Term (V x) (K x)) (all : ∀ x i, i ∈ ks x)
     (valid : ∀ x, (t x).Valid) {τ : X → ℕ}
     (gen : M.Runs (fun x => prepare (ks x) (t x)) τ) {arg : X → A} {u : X → ℕ}
     (read : M.Runs arg u) :
     ∃ C e : ℕ, M.Runs (fun x => f (prepare (ks x) (t x),arg x))
-      (fun x => τ x + u x + C * (budget (Fintype.card K) (Fintype.card V)
+      (fun x => τ x + u x + C * (budget (Fintype.card (K x)) (Fintype.card (V x))
         (t x).nodes (ks x).length + csize (arg x) + 2)^e) := by
   obtain ⟨_,C,e,run,le⟩ := h
   exact ⟨C,e,M.mono (M.comp (M.pair gen read) run) fun x =>

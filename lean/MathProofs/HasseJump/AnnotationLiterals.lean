@@ -5,7 +5,6 @@ import MathProofs.HasseJump.AnnotationWires
 namespace HasseJump.Clique.Verifier.Sparse.Circuit
 open CountProgram CountProgram.Builder CountProgram.Guarded Finset
 open Binary (Word)
-noncomputable section
 
 def guardBits (o : ℕ) (x : Word) : Mask :=
   List.replicate o (true,true) ++ x.map fun b => (!b,b)
@@ -42,6 +41,7 @@ theorem guard_eq (w : Word) (o : ℕ) (x : Word) :
       rw [step,first,ih,List.drop_succ_cons]
       cases a <;> rfl
 
+noncomputable section
 variable {A I : Type} [DecidableEq A] [Fintype I]
 
 def choices (o : ℕ) (bits : I → Word) (val : I → A) (u : A) : RowLine :=

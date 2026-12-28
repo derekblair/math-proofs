@@ -22,6 +22,14 @@ open Lean
 #check JumpStar.Formula.correct
 #check JumpStar.Matrix.sharp_transcript
 #print axioms JumpStar.Matrix.sharp_transcript
+#check JumpStar.Matrix.primeJobs_val
+#check JumpStar.Matrix.pts_primeJobs
+#check JumpStar.Matrix.unpack_returned
+#check JumpStar.Matrix.readPrimes_eq
+#print axioms JumpStar.Matrix.primeJobs_val
+#print axioms JumpStar.Matrix.pts_primeJobs
+#print axioms JumpStar.Matrix.unpack_returned
+#print axioms JumpStar.Matrix.readPrimes_eq
 #check JumpStar.Matrix.residueReduction
 #check JumpStar.Matrix.sharp_residues
 #check JumpStar.Matrix.sharp_of_residues

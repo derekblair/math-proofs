@@ -34,7 +34,9 @@ theorem top_eq {V : Type} [Fintype V] (all : ∀ i, i ∈ ks) (t : Term V K) :
     have atIndex : ws.getD j [] = ask q j [] := by
       rw [getD_of_lt [] hj]
       simp only [ws,columns_eq,List.getElem_map,List.getElem_range]
-    rw [atIndex,positiveWord_iff,ask_eq all,count_spec all]
+    rw [atIndex,positiveWord_iff]
+    unfold q
+    rw [ask_eq all,count_spec all]
   have mem (j : ℕ) :
       j ∈ ((List.range ws.length).filter fun i => positiveWord (ws.getD i [])) ↔
       j ∈ ((Finset.range (Fintype.card V+1)).filter fun i => 0 < Counter.count ks t [] i) := by
