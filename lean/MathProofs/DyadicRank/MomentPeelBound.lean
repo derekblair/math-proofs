@@ -1,5 +1,6 @@
 import MathProofs.DyadicRank.MomentPeelMin
 import MathProofs.DyadicRank.MomentPeelCover
+import MathProofs.DyadicRank.MomentShelterUnits
 
 /-! Price a proposed residual, even though it is never constructed
 by the algorithm. The actual block side can be strictly larger

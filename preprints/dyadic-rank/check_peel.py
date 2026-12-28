@@ -84,6 +84,8 @@ def maximal(stats, rng):
             if parts is None or not blocks(parts[0]):
                 continue
             valid.append(g)
+            assert colour(parts[1]) == f
+            assert separate(parts[1], colour(parts[1]))[1] == rest
             other = ranks(parts[1], order)
             assert all(a <= b for a, b in zip(d, other, strict=True))
             old_left, old_right = map(counts, parts)
