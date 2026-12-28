@@ -38,7 +38,7 @@ private theorem local_cost (p : Five A L) (y : Point) :
   have := p.rows.thin.deg (mem_univ y)
   by_cases j : y ∈ sixes A
   · have b : Balance A := by
-      rcases p.cases with k|k
+      rcases p.distribution with k|k
       · exact (i ((eq_of_subset_of_card_le p.sub (k.le.trans p.size.ge)).symm.subset j)).elim
       exact k
     have u := p.exact_load b y

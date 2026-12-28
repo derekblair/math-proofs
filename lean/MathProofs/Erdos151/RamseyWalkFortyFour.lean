@@ -28,7 +28,7 @@ theorem together (p : Five A L) (k : K.card = 3) (eq : block L K = triples L) :
     rw [five] at cap t
     have := five_low_mass p.rows.thin p.size (fun _ j => (mem_sixes.mp (p.sub j)).le)
     have := p.budget
-    have bound : (sixes A).card ≤ 6 := p.cases.elim (fun n => by omega) (fun b => b.six.le)
+    have bound : (sixes A).card ≤ 6 := p.distribution.elim (fun n => by omega) (fun b => b.six.le)
     omega
   have bound := p.one k
   rw [sum_congr (s₁ := outside L K) rfl (fun y i => (all y i).1),

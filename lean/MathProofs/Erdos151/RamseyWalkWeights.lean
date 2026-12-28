@@ -17,7 +17,7 @@ structure Five (A : SimpleGraph Point) (L : Point → Label) : Prop where
   edges : mass A univ = 252
   size : (triples L).card = 5
   floor : ∀ y, 6 ≤ (neighborsIn A univ y).card
-  cases : (sixes A).card = 5 ∨ Balance A
+  distribution : (sixes A).card = 5 ∨ Balance A
 
 set_option maxHeartbeats 800000 in
 theorem excess_low (h : Rows A L) (m : mass A univ = 252) :

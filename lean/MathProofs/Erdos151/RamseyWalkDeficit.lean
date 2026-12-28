@@ -81,8 +81,9 @@ theorem paid_walk (h : Thin A univ 8) (d : (neighborsIn A univ x).card = 6)
     intro y i
     obtain ⟨m,s⟩ := mem_filter.mp i
     exact mem_sdiff.mpr ⟨s,fun j => (mem_dual.mp m).2.2 (mem_neighbors.mp j).2⟩
-  have size := (card_le_card sub).trans_eq (card_sdiff_of_subset (filter_subset _ _))
-  have := card_le_card (show neighborsIn A (sevens A) x ⊆ sevens A from filter_subset _ _)
+  have size := card_le_card sub
+  have := card_sdiff_add_card_eq_card
+    (show neighborsIn A (sevens A) x ⊆ sevens A from filter_subset _ _)
   have lower (y) (i : y ∈ neighborsIn A univ x) :
       270 + 2*bonus A y ≤ mass A univ + 2 * (neighborsIn A univ y).card +
         2 * ∑ z ∈ neighborsIn A (dual A univ x) y, loss A z := by

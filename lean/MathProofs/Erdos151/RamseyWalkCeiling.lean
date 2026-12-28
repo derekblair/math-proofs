@@ -56,7 +56,8 @@ theorem misses (p : Balance A) {C : Finset Point} (sub : C ⊆ sevens A)
     omega
   have cost : links A B (sevens A) = 12 := by
     rw [links,sum_congr rfl row,sum_const,smul_eq_mul,three]
-  have dis : Disjoint B (sevens A \ B) := sdiff_disjoint.symm
+  have dis : Disjoint B (sevens A \ B) :=
+    disjoint_left.mpr fun _ i j => (mem_sdiff.mp j).2 i
   have all : B ∪ (sevens A \ B) = sevens A := by
     rw [union_comm,sdiff_union_of_subset (inc.trans sub)]
   have eq := links_split (G := A) (U := B) dis

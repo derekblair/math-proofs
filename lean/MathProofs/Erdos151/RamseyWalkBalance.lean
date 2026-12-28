@@ -64,7 +64,7 @@ theorem demand (h : Thin A univ 8) (m : mass A univ = 252)
   have := around h x
   simp only [bonus,no x,not_false_eq_true,and_true] at t
   simp only [mem_low]
-  omega
+  split_ifs at t ⊢ <;> omega
 
 theorem charge (A : SimpleGraph Point) :
     (∑ x : Point, (11 + if x ∈ low A then 1 else 0)) = 374 + (low A).card := by

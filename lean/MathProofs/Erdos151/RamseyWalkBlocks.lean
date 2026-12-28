@@ -14,7 +14,7 @@ variable {A : SimpleGraph Point} {L : Point → Label} {a b : Point}
 
 theorem six (p : Five A L) : 6 ≤ mass A (triples L) := by
   obtain ⟨_,even⟩ := mass_even A (triples L)
-  rcases p.cases with n|q
+  rcases p.distribution with n|q
   · have := p.budget
     omega
   obtain ⟨y,i,out⟩ := exists_mem_notMem_of_card_lt_card
@@ -35,7 +35,7 @@ theorem six (p : Five A L) : 6 ≤ mass A (triples L) := by
 theorem four_edges (p : Five A L) (i : Miss A L a) : 8 ≤ mass A (triples L) := by
   have := p.budget
   obtain ⟨_,even⟩ := mass_even A (triples L)
-  rcases p.cases with n|q
+  rcases p.distribution with n|q
   · have t := p.missed_cost (C := {a}) (by
       intro y j
       rw [mem_singleton.mp j]
