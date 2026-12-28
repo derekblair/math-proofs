@@ -2,6 +2,31 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 73 · PARTIAL · Lean UNVERIFIED
+
+[Sections 438–449](../../preprints/erdos151-h13/paper.md) remove three combinations at 127 edges and one at 128. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403. The [coordinator audit](../../VERIFY-179.md#tranche-73-2026-12-28) and rebuilds through §449 remain pending.
+
+### Four Lean hypotheses after tranche 73
+
+[RamseyBlankLimits](../MathProofs/Erdos151/RamseyBlankLimits.lean) gives `Erdos151.bound_from_blank_limits` for K₄-free hosts of order at least 63 satisfying H13. Its predicate `blankLimits` includes [`fortyLimits`](../MathProofs/Erdos151/RamseyFortyLimits.lean). The implication `SparseAfterBlankLimits.reduce` supplies the preceding test. All four hypotheses and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches of §255 remain external. |
+| 126–130, long | `MarkSums.SparseAfterBlankLimits` | 1,393 combinations in source, 1,387 with §§263–264. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### Five and six blanks at 127 edges
+
+The following three lemmas need a passing long layer and the stated counts. None assumes an open test.
+
+1. `MarkSums.five39_limit` gives exactly twenty private vertices at five blanks and 39 incidences through 128 edges. The [two weight bounds](../MathProofs/Erdos151/RamseySixDoubleBudget.lean) use both the blank degree sum and the row contacts. For 21 private vertices, [six doubles](../MathProofs/Erdos151/RamseySixDoubles.lean) remain alongside two triples. [Nonadjacent triples](../MathProofs/Erdos151/RamseySixSeparate.lean) require too much mass on the doubles. For [adjacent triples](../MathProofs/Erdos151/RamseySixJoined.lean) count [common neighbors](../MathProofs/Erdos151/RamseySixJoinedCosts.lean) using the actual degree of each double.
+2. `MarkSums.five127_floor` gives forty or more incidences at 127 edges and at least five blanks. With [one triple and eight doubles](../MathProofs/Erdos151/RamseyOneTriple127.lean), [walks between neighbors of the triple](../MathProofs/Erdos151/RamseyEightDoubleSides.lean) force equality in the [weight bound](../MathProofs/Erdos151/RamseyEightDoubleBudget.lean). Then [all 25 outside degrees are eight](../MathProofs/Erdos151/RamseyEightGain.lean), leaving at most 54 degrees on the support where 55 are required.
+3. `MarkSums.six127_limit` bounds the private count by twenty at six blanks and 127 edges for every incidence count. At 21 only seven triples need consideration. [Deficits](../MathProofs/Erdos151/RamseySixSpareRows.lean), [outside incidence](../MathProofs/Erdos151/RamseySixSpareCount.lean) and the [common-neighbor count](../MathProofs/Erdos151/RamseySixSparePair.lean) force two degree-six vertices. Their [neighborhoods](../MathProofs/Erdos151/RamseySixSpareFrame.lean) together cover the seven triples and four closed blanks. [Coverage](../MathProofs/Erdos151/RamseySixSpareCoverage.lean) and the [private group costs](../MathProofs/Erdos151/RamseySixSpare.lean) require at least three contacts where at most two fit.
+
+The [replay](../../preprints/erdos151-h13/checks/README.md#five-and-six-blanks-at-127-edges) leaves 401, 389, 308, 201 and 94 combinations at 126 through 130 edges. The 128-edge list still includes (5,20,39) and (6,21,41).
+
 ## Tranche 72 · PARTIAL · Lean UNVERIFIED
 
 [Sections 426–437](../../preprints/erdos151-h13/paper.md) remove three combinations at forty incidences. At 126 edges there are at most six blanks. Six allow at most eighteen private vertices. At 128 edges five blanks allow at most twenty-two private vertices. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and the extension to two small vertices remain written. Both PDFs cover §403. Rebuilds through §437 and the [coordinator audit](../../VERIFY-179.md#tranche-72-2026-12-28) remain pending.

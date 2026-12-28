@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 217 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 223 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 72 · PARTIAL · Lean UNVERIFIED.** The long-row inventory has **1,397** combinations in source, or **1,391** with §§263–264. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-72) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator builds through §437.
+**Tranche 73 · PARTIAL · Lean UNVERIFIED.** The long-row inventory has **1,393** combinations in source, or **1,387** with §§263–264. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-73) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator builds through §449.
+
+## Five and six blanks at 127 edges
+
+At 127 edges a passing long layer with five or more blanks requires at least forty incidences. With six blanks at most twenty private vertices are possible, regardless of the incidence count. At 128 edges five blanks at 39 incidences require exactly twenty private vertices.
+
+[Sections 438–443](paper.md) count walks between the neighbors of a triple and use the deficit outside the positive support. [Sections 444–449](active-transfers.tex) show why two degree-six vertices cannot supply the required contacts at six blanks. The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyBlankLimits.lean) retains the preceding tests. The [replays](checks/README.md#five-and-six-blanks-at-127-edges) remove three combinations at 127 edges and one at 128. See the [verification record](../../VERIFY-179.md#tranche-73-2026-12-28).
 
 ## Three exclusions at forty incidences
 
