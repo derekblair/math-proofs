@@ -2,6 +2,30 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 82 · PARTIAL · Lean UNVERIFIED
+
+[Sections 554–563](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) exclude (7,13,47) and (8,12,46) at 126 edges. With §551 this excludes tight excess six at that edge count. Both PDFs still cover §403 and await coordinator rebuilds. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
+
+### Four Lean hypotheses after tranche 82
+
+[RamseySixTightLimits](../MathProofs/Erdos151/RamseySixTightLimits.lean) states `Erdos151.bound_from_six_tight_limits` for K₄-free hosts of order at least 63 satisfying H13. The [independent replay](../../preprints/erdos151-h13/checks/README.md#the-last-two-tight-cases-at-126-edges) passed. The [coordinator audit](../../VERIFY-179.md#pending-coordinator-verification-for-tranche-82) remains pending. All four tests and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches of §255 remain external. |
+| 126–130, long | `MarkSums.SparseAfterSixTight` | 1,377 combinations in source, 1,371 with §§263–264. |
+| 131 | `MarkSums.EndpointAfterQuadReach` | 30 entries in `reach131` with `Full39Shape`, or 28 with §§192–195. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three entries. |
+
+### The six-triple profile at 46 and 47 incidences
+
+1. The [earlier reduction](../MathProofs/Erdos151/RamseyHighSixLimits.lean) gives the six-triple profile and s ≠ 48 for m = 252, s + t = 54, s + 2t + p = 74. Here m is the residual degree sum. With t ≤ 8 and six rows of length at most eight, [Shared](../MathProofs/Erdos151/RamseySixShared.lean) gives `HighSix.Tight` and the restoration bound on five common entries. [Sizes](../MathProofs/Erdos151/RamseySixSizes.lean) bounds the numbers of triples and fitting doubles on each side.
+2. If two blocks cover the triples, [Cells](../MathProofs/Erdos151/RamseySixCells.lean) bounds their common fits at 46 incidences. [Diagonal](../MathProofs/Erdos151/RamseySixDiagonal.lean) finds doubles joining the two cells of size two. [Overlap](../MathProofs/Erdos151/RamseySixOverlap.lean) handles 47 incidences and bounds the total fits by nine. [FullCells](../MathProofs/Erdos151/RamseySixFullCells.lean) identifies the rows attaining their bounds after one double is removed.
+3. For blocks of size at most three, [SmallPools](../MathProofs/Erdos151/RamseySixSmallPools.lean) excludes an isolated edge alongside an isolated triple. [SmallMarks](../MathProofs/Erdos151/RamseySixSmallMarks.lean) and [SmallMatching](../MathProofs/Erdos151/RamseySixSmallMatching.lean) bound nine required contacts by eight. [SmallSplit](../MathProofs/Erdos151/RamseySixSmallSplit.lean) leaves two blocks of size three, requiring ten fits.
+4. For a single block, [SingleMass](../MathProofs/Erdos151/RamseySixSingleMass.lean) forces at least seven edges on the triples. [SingleKept](../MathProofs/Erdos151/RamseySixSingleKept.lean) counts the nontriples that miss every copy of a side. [Single](../MathProofs/Erdos151/RamseySixSingle.lean) rules out both splits.
+5. A block of four and an outside edge need ten fits. With no outside edge [SmallStar](../MathProofs/Erdos151/RamseySixSmallStar.lean) rules out 3 + 1. For 2 + 2, [ApartEndsPool](../MathProofs/Erdos151/RamseySixApartEndsPool.lean) places three doubles on one side. [ApartEndsRow](../MathProofs/Erdos151/RamseySixApartEndsRow.lean) forces a short row sharing five entries and [ApartEnds](../MathProofs/Erdos151/RamseySixApartEnds.lean) concludes.
+6. For five triples in one block [LonePool](../MathProofs/Erdos151/RamseySixLonePool.lean) forces equality in the nine-fit bound. [Lone](../MathProofs/Erdos151/RamseySixLone.lean) gives a double needing two double neighbors with only one available. [Tight](../MathProofs/Erdos151/RamseySixTight.lean) combines all cases in `HighSix.Tight.impossible`.
+
 ## Tranche 81 · PARTIAL · Lean UNVERIFIED
 
 [Sections 540–553](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) exclude (6,14,48) at 126 edges. Both PDFs still cover §403 and await coordinator rebuilds. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
