@@ -30,8 +30,8 @@ theorem recorded_values (h : Wiring b v up F R) (hw : Rewards b v up w good)
     rw [← left,← right]
     exact ((paid_iff hw).mp m).2.2.2.2
   · intro i j ij
-    obtain ⟨a,c,m,eq,left,right⟩ := save i
-    obtain ⟨d,e,n,eq',left',right'⟩ := save j
+    obtain ⟨a,c,m,eq,_,right⟩ := save i
+    obtain ⟨d,e,n,eq',left',_⟩ := save j
     obtain ⟨s,lo,hi,bc,_⟩ := (paid_iff hw).mp m
     obtain ⟨t,ld,he,be,_⟩ := (paid_iff hw).mp n
     have forward : F (b a) (b e) := by rw [← be,eq,eq']; exact ij
@@ -55,9 +55,8 @@ theorem decode_quota [Fintype B] [DecidableEq B]
       rw [card_univ,card_image_of_injOn (paid_inj h hw ok)]
       exact le)
   have all (i : B) : ∃ e ∈ paid w S, b e.1 = i := by
-    apply mem_image.mp (f := fun e : V × V => b e.1)
-    rw [eq]
-    exact mem_univ _
+    have m : i ∈ (paid w S).image (fun e => b e.1) := by rw [eq]; exact mem_univ _
+    exact mem_image.mp m
   choose p mp bp using all
   let l := fun i => v (p i).1
   let r := fun i => v (p i).2

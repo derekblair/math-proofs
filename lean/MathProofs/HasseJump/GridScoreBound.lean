@@ -44,6 +44,7 @@ theorem paid_iff (hw : Rewards b v up w good) {a c : V} :
 
 theorem score_le_paid (hw : Rewards b v up w good) (S : Selection V) :
     score w S ≤ ((paid w S).card : ℤ) := by
+  unfold score paid
   calc
     _ ≤ ∑ e ∈ arcsOf S, (if 0 < w e then (1 : ℤ) else 0) := by
       apply sum_le_sum
@@ -54,8 +55,9 @@ theorem score_le_paid (hw : Rewards b v up w good) (S : Selection V) :
           by_contra no
           exact pos.not_ge ((hw a c).2 no)
         exact ((hw a c).1 ok).le
-      · exact le_of_not_gt ‹¬ 0 < w (a,c)›
-    _ = _ := by rw [sum_boole,paid]
+      · rename_i no
+        exact le_of_not_gt no
+    _ = _ := by rw [sum_boole]
 
 variable [DecidableEq V] [DecidableRel R] [IsStrictOrder V R]
 
