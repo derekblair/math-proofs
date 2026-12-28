@@ -3915,9 +3915,114 @@ retains the previous sum $R$ of recovery, preparation and invoice
 terms in full. Before delivery, including one unit per outer
 transition, the estimate is $20p+3+3R\le21(p+R)+5$.
 
-These are mathematical cost sums. Forks, drains and other
-subroutines still use grouped operations. Interfaces hand off
-live lists and the local space estimates leave global storage open.
+### Copying and releasing words (PARTIAL, Lean UNVERIFIED)
+
+A [fork](URMForkStep.lean) has 18 control points with six
+settings. It can copy, fill with either Boolean, mark only the
+last position for the [bias](URMMillScores.lean), or mask with
+either Boolean. Each source pop feeds a mirror push, a test for
+the last position and an image push, with an extra AND only for
+a mask. Two turns restore the original and deliver the image.
+For length $a$, put $h=1$ for a mask and zero otherwise.
+The [run](URMForkStepRun.lean) takes $(8+h)a+3$ actions and
+$(18+h)a+3$ work. The [peak](URMForkStepSpace.lean) is the
+initial physical source size plus $\sum_{u\in(g,l,r)}\max(u,a)$
+for the three initial vacant capacities, counting multiplicity.
+This pays for the ANDs in the [output mask](URMSieveFilter.lean)
+once. The subsequent drain gives $22a+4$ in all.
+
+For a single [turn](URMForkStepTurn.lean) use four locations
+and two heads, paying $5a+1$ for $2a+1$ actions. One role bit
+allows [two turns](URMForkStepTurnRun.lean) to prepend in order,
+including the empty case. With initial capacities $S,U,D$ for
+source, empty scratch and destination and $v$ live destination
+bits, the [peak](URMForkStepTurnSpace.lean) is
+$S+\max(U,a)+\max(D,v+a)$. This counts the vacated source even
+after the role change. [Register insertion](URMSieveDeck.lean)
+uses the same transfer as [port assembly](URMStoragePorts.lean).
+
+[Comparison](URMDrainStepRun.lean) keeps the final carry and
+drains the difference in place. For $a$ left and $b$ right bits
+it takes $13a+3$ actions costing $23a+3-2\max(0,a-b)$. Any right
+suffix remains. The [space bound](URMDrainStepSpace.lean) uses
+the two input capacities and the larger of $a$ and the initial
+scratch capacity. The [control list](URMDrainStepControl.lean)
+has 1,074 occurrences, including the two initial cleanup phases
+and two halt cases. [Walk termination](URMDrainStepClose.lean)
+pops the marker, permission and unused bits in sequence. For $H$
+live bits in all, $H+3$ actions cost $3H+3$, before the separate
+outer test.
+
+### File capacity through the named walks (PARTIAL, Lean UNVERIFIED)
+
+For file length $L$ and width $e$, the [six reader heads](URMRoomField.lean)
+obey the following invariant. Each file head holds at most $L$
+cells. Together they have at most $L$ live bits. Each of the
+other four heads holds at most $e$ cells. The live clocks
+together have length at most $e$, as do the remaining clock,
+held bits and ordered bits together. When keeping a field,
+[include the hit stack](URMRoomRow.lean) in the latter sum.
+It was empty until the first hit. A renewed timer then becomes
+the next clock. These inequalities let each push reuse a cell
+or grow within its cap. During [selection](URMRoomPick.lean)
+the space including $J$ selector cells and a fresh output is
+at most $J+2L+6e$. At rest the pack costs at most $2L+5e$.
+All these capacities count stale bits.
+
+Set $d=2+(n+1)$, $A=md$ and let $c$ be the cell width.
+[Selections](URMRoomFiles.lean) preserve the bank and register
+caps. [Writing](URMRoomWrite.lean) raises the register limit by
+$c$. Thus after $j$ blocks the [fourteen file heads](URMRoomDeck.lean)
+use at most $F_j=2(A+jc)+5(d+c)$ cells, irrespective of the
+number of scans. After release the files and answer use at most
+$F_r+c$. At each [block boundary](URMRoomSolve.lean) add the
+$T$ live program bits, $c+m+j+d$ live parser and socket bits,
+and all $r$ mark cells, including spent marks. This gives
+$F_r+T+c+m+2r+d$, within the [earlier reserve](URMRoomReserve.lean).
+Occupancy does not increase the time charge. The [predicate](URMRoomWalk.lean)
+follows the actual transitions of the [named session](URMRoomSession.lean)
+from input production. Rejection makes no calls. Acceptance
+covers the initial solve and every exclusion probe, in both
+directions. This leaves global peak storage open.
+
+### A generated test for child pairs (PARTIAL, Lean UNVERIFIED)
+
+A [six-head reader](URMNeedle.lean) with eleven control points
+can implement each field step with individual pops and pushes.
+A real source bit takes five actions in gathering and two in
+delivery. An absent bit skips the save, supplying zero. The
+[result and work](URMNeedleRun.lean) agree with the earlier
+synchronous reader, including the vacated cells. Each [prefix](URMNeedleSpace.lean)
+fits the initial space plus $4b$ cells for a field of width $b$.
+Two fields per child [supply activity and coverage](URMEmitPorts.lean).
+A single renewed unary clock drives all four reads. Each child
+costs at most $2(17b+2)+10b+1=44b+5$ including restoration.
+With earlier heads parked, the [individual action bounds](URMEmitMotion.lean)
+for the two fields and return add respectively $5b,9b,11b$
+cells to that child's initial capacity.
+
+For each of the $b$ marks the [writer](URMEmitProgram.lean)
+pushes in reverse the five prefix instructions `00`, `01`, `10`,
+`110`, `111`. The [machine](URMEmitMachine.lean) tests unequal
+activity by XOR and simultaneous coverage by AND, disjoins
+the failures, complements and folds by AND starting at true.
+Writing takes $13b+1$ actions costing $27b+1$. [Execution](URMEmitReplay.lean)
+takes $21b+1$ actions costing $53b+1$. It uses $5b$ gates and
+at most $17b$ cells, including the spent program. Counting
+[parked heads](URMEmitParked.lean) as well gives at most both
+payload widths plus $33b$ during writing and execution.
+
+One [compatibility result](URMEmitAdmission.lean) serves all
+proposals of the pair. The component costs at most $168b+12$,
+within 34 times the pair's gate tally since that tally is at
+least $5b+1$. The [loaded pair](URMEmitChild.lean) keeps both
+traffic charges. The [join writer](URMEmitSpool.lean) can use
+this tape in the nested scan with unchanged output. Supplying
+separate payload heads and unary width, wiring the cached bit,
+density and the two padded side tests still need bit costs.
+
+These are mathematical cost sums. Other transitions still
+group operations and pass live lists between subroutines.
 
 A unit per visit remains. The counts assume free constants,
 fixed port layouts and wiring. Open costs include other field
@@ -3939,10 +4044,43 @@ generated frame commands, recovery of the program extent,
 renewable timers, bank updates, instruction boundary storage,
 persistent file access, selector control, the elementary product
 and paired passes, the four-head scan and all four contributions
-through the outer interpreter.
+through the outer interpreter, elementary copies, releases and
+field reads, boundary storage and generated join compatibility.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
+
+The following finite comparisons include empty inputs and stale
+cells where applicable. Action totals belong to separate replays.
+
+| Replay | Cases | Actions | Work |
+|---|---:|---:|---:|
+| [Forks](urm-fork-step-audit.py) | 96,768 | 3,592,704 | 7,555,584 |
+| Single turns | 15,120 | 138,960 | 324,720 |
+| Ordered prepends | 89,280 | 1,486,080 | 3,447,360 |
+| [Comparisons](urm-drain-step-audit.py) | 11,907 | 669,627 | 1,143,171 |
+| Three-head cleanups | 29,791 | 371,907 | 936,975 |
+| [Six-head fields](urm-needle-audit.py) | 36,792 | 763,388 | 1,731,084 |
+| [Generated tests](urm-emit-audit.py) | 69,905 | 9,488,450 | 22,136,610 |
+
+There were 3,906 padded comparisons and 3,906 with right suffixes.
+The 26 named sessions used 12,112 core comparisons and 22 walk
+cleanups. That replay retained the previous filter. The field
+check used 18,396 reuse pairs, including 9,198 with stale cells.
+
+The generated test accepted 1,555 mask quadruples through width
+four. The replay counted 3,299,520 written bits and 1,374,800
+gates. A separate check made 12,288 calls on 4,096 cached pairs.
+[Staging](urm-emit-stage-audit.py) restored 9,298 words on
+4,369 full and 280 padded pairs.
+
+The [capacity replay](urm-room-audit.py) checked every transition
+of 15,240 short selections, 396,548 transitions in all. Its larger
+runs used grouped selections. The 22 acceptances gave 62 solves
+and 6,056 blocks. Including each initial boundary gave 6,118
+checks, each against its own bound. The largest observed file
+size was 10,681 cells and the largest bound was 10,703. The
+62 answers were checked separately. Four rejections made no calls.
 
 The [delivery replay](urm-delivery-audit.py) checked every
 word through eight bits in both tape and bus mode, 1,022
