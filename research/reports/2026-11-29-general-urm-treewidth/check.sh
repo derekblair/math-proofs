@@ -766,6 +766,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMEmitAdmission \
         URMEmitStageRoom \
         URMEmitParked \
+        URMEmitChild \
+        URMEmitSpool \
         URMSpindleCycle \
         URMSpindleBatch \
         URMSpindleSettle \
