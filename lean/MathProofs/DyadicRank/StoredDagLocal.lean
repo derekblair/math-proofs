@@ -21,7 +21,7 @@ def load (N : Fin n → List (Fin n)) (p : ℕ) (x : Fin n) :=
 
 theorem pairs_eq (N : Fin n → List (Fin n)) (p : ℕ) :
     (∑ x, pairs N p x) = (eligible N p).card := by
-  have h : ∀ t ∈ eligible N p, t.1 ∈ univ := fun _ _ => mem_univ _
+  have h : ∀ t ∈ eligible N p, Prod.fst t ∈ (univ : Finset (Fin n)) := fun _ _ => mem_univ _
   simpa only [pairs,sum_const,Nat.nsmul_eq_mul,mul_one] using
     sum_fiberwise_of_maps_to h (fun _ => (1 : ℕ))
 

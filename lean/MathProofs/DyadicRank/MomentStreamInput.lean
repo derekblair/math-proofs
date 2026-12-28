@@ -4,7 +4,7 @@ import MathProofs.DyadicRank.MomentStreamTouch
 gets a bit bank, not the segmentation of that bank. -/
 noncomputable section
 namespace DyadicRank.MomentStream
-open Arena (Word narrow_ok)
+open Arena (Word)
 open Batch (bits lt_two_pow)
 open MomentLink (address)
 open MomentPacked.Cursor (pull pull_eq)
@@ -28,13 +28,11 @@ def decode (n : ℕ) (v : Word (bits n)) : Option (Fin n) × ℕ :=
    else none,t.2)
 
 theorem decode_eq (u : Option (Fin n)) : decode n (address u) = (u,bits n) := by
-  cases u with
-  | none =>
-    have he : (address (n := n) none).val = n := narrow_ok _ _ (lt_two_pow n)
-    simp [decode,below_spec _ _ _ (address (n := n) none).isLt (lt_two_pow n),he]
-  | some y =>
-    have he : (address (some y)).val = y.val := narrow_ok _ _ (y.isLt.trans (lt_two_pow n))
-    simp [decode,below_spec _ _ _ (address (some y)).isLt (lt_two_pow n),he,y.isLt]
+  have hb := below_spec _ _ _ (address u).isLt (lt_two_pow n)
+  have hd : decode n (address u) =
+      (MomentLink.pointer n (address u),bits n) := by
+    simp only [decode,MomentLink.pointer,hb,decide_eq_true_eq]
+  rw [hd,MomentLink.pointer_address]
 
 def readWord (n : ℕ) (b : Bank) (c : Option (Word A)) :=
   let t := pull (bits n) c b

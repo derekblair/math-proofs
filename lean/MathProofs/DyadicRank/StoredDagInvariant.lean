@@ -62,6 +62,8 @@ theorem valid_emit (a : Formula I) (ha : keys a ⊆ U) (h : Valid U x s y) :
     have h₂ := hr.read b (fun _ he => mem_union_right _ he)
     rw [after_node,emit,run_append,run_append]
     apply hr.push ht
-    cases m <;> simp only [binary,Bool.false_eq_true,ite_false,ite_true,eval,value,h₁,h₂]
+    cases m
+    · exact congrArg₂ (· + ·) h₁ h₂
+    · exact congrArg₂ (· * ·) h₁ h₂
 
 end DyadicRank.StoredDag

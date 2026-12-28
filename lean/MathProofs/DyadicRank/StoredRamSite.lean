@@ -49,6 +49,7 @@ theorem run_spec [Fact q.Prime] {P : Program n p} (hn : ∀ x, x ∉ N x)
       (entry N w i.1 i.2 : ZMod q) := scaled hn hg hP w i
   have ht := Bits.times_spec b hq (x i) ((Tape.stacked j P.code u).2.1 (.inl i))
   rw [hv] at ht
-  simp only [hy.read_val (.inl i),regs,ht,readCost,Bits.productCost]
+  rw [hy.read_val (.inl i)]
+  simp only [regs,ht,readCost,Bits.productCost]
 
 end DyadicRank.StoredRam

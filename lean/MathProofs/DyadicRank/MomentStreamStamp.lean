@@ -48,8 +48,8 @@ theorem count_step (hs : Seen a x s) (y : Fin n) :
       ((insert y s).card,bits n) := by
   by_cases h : y ∈ s
   · rw [if_pos ((hs y).mpr h),Finset.insert_eq_of_mem h,
-      Bits.adc_spec _ _ _ 0 (count_lt s) (by positivity) (by decide),Nat.add_zero,Nat.add_zero]
+      Bits.adc_spec (bits n) s.card 0 0 (count_lt s) (by positivity) (by decide),Nat.add_zero,Nat.add_zero]
   · rw [if_neg (mt (hs y).mp h),Finset.card_insert_of_notMem h,
-      Bits.adc_spec _ _ _ 1 (count_lt s) (by positivity) (by decide),Nat.add_zero]
+      Bits.adc_spec (bits n) s.card 0 1 (count_lt s) (by positivity) (by decide),Nat.add_zero]
 
 end DyadicRank.MomentStream
