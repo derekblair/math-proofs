@@ -26,7 +26,7 @@ theorem startBank_eq (a : Fin b → Bool) (f : Fin q ≃ E)
 def prime (b w : ℕ) (xs : List Bool) (r : Align.Measured) (hr : r = Align.measure b w xs)
     (f : Fin q ≃ E) (test : α → List Bool → α × Output Bool) (s : α) :=
   let u := Align.enable q r.rev
-  let a := (pull b xs).value
+  let a := (Sequential.pull b xs).value
   let fit := pin_capacity a f (fits_word b b q)
   let z := startBank a f test fit u.1 (by
     unfold u
@@ -38,7 +38,7 @@ theorem prime_eq (b w : ℕ) (xs : List Bool) (r : Align.Measured) (hr : r = Ali
     (f : Fin q ≃ E) (test : α → List Bool → α × Output Bool) (ref : List Bool → Output Bool)
     (same : ∀ s bits, (test s bits).2 = ref bits) (s : α) :
     (prime b w xs r hr f test s).2 = Align.prime b w xs r hr f ref := by
-  simp only [prime,Align.prime,startBank_eq (pull b xs).value f test ref same]
+  simp only [prime,Align.prime,startBank_eq (Sequential.pull b xs).value f test ref same]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.Reload
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.Reload.startBank_eq

@@ -9,7 +9,7 @@ open Sequential.Serial.Ribbon.Raw.Storage (portCopy portCopy_eq)
 
 variable {b n m w : ℕ}
 
-theorem from_bits (a : Bus b) : (pull b (List.ofFn a)).value = a := by
+theorem from_bits (a : Bus b) : (Sequential.pull b (List.ofFn a)).value = a := by
   have h := pull_spec b a []
   rw [List.append_nil] at h
   rw [h]
@@ -18,14 +18,14 @@ theorem from_bits (a : Bus b) : (pull b (List.ofFn a)).value = a := by
 mask and both decisions now come from the serial guard. -/
 def afterEdge (s : Row b n m) (x y : Fin b) (take : Bool) (r : EdgeResult) :
     Option (URMForestLift.Reduction.Output.Entry b) :=
-  let z := edgeScan s x y take (pull b r.next).value
+  let z := edgeScan s x y take (Sequential.pull b r.next).value
   if r.active then (if r.allowed then z.value else none)
   else if take then none else some ⟨n,m,s,1⟩
 
 def afterForget (s : Row b n m) (x : Fin b) (r : ForgetResult) :=
   let d := slotDepth b (b+(n+1)) m
   let f := fun i : Fin m => (s.2.2.2.2 (.inr i)).val
-  let z := feed (pull b r.active).value (pull b r.covered).value (onBag 0 (vertexRank s))
+  let z := feed (Sequential.pull b r.active).value (Sequential.pull b r.covered).value (onBag 0 (vertexRank s))
     (segment s) (Forget.pairs s x) (terminals n 1 s.1)
     (copyWords d f s.2.2.2.1) (copyWords_spec d f s.2.2.2.1) (fun i => rank_le s (.inr i))
   if r.allowed then z.value else none

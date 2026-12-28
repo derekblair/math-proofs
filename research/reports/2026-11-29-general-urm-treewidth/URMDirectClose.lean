@@ -10,7 +10,7 @@ slot tape as the parent scan. No write count is needed here. -/
 theorem publish (m : ℕ) (t : Tree b) (c : Clock b) (bits : List Bool)
     (eq : bits = (TableTape.pile (rawStates m t) [false]).1) :
     let y := Frame.rawRun b c.val (bits,0)
-    y.slots = Frame.marks b ∧ y.table.value = (TableTape.packed (keys m t)).val ∧
+    y.slots = Sequential.Serial.Memory.Frame.marks b ∧ y.table.value = (TableTape.packed (keys m t)).val ∧
       y.cost = Frame.stackCost m t := by
   subst bits
   rw [c.property]

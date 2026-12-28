@@ -4,20 +4,20 @@ namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Fore
 open TableTape Sequential.Serial.Memory
 variable {b : ℕ} {α : Type} {us : List (State b)}
 
-abbrev Clock (b : ℕ) := {s : List Bool // s = Frame.marks b}
+abbrev Clock (b : ℕ) := {s : List Bool // s = Sequential.Serial.Memory.Frame.marks b}
 
 def outward (c : Clock b) (s : Source us) :=
   Frame.turn (fun _ v => v) c.val s.val.val [false] () 0
 
 theorem outward_eq (c : Clock b) (s : Source us) (good : ∀ u ∈ us, Good u) :
-    outward c s = ⟨(),Frame.marks b,pack us.reverse ++ [],[],Frame.rawCost us⟩ := by
+    outward c s = ⟨(),Sequential.Serial.Memory.Frame.marks b,TableTape.pack us.reverse ++ [],[],Frame.rawCost us⟩ := by
   have h := Frame.single (fun _ v => v) us good [] [] () 0
   rw [Frame.idle,zero_add] at h
   rw [outward,c.property,source_eq s]
   exact h
 
 theorem valid (c : Clock b) (s : Source us) (good : ∀ u ∈ us, Good u) :
-    (outward c s).slots = Frame.marks b ∧ Child.Valid b (outward c s).tape := by
+    (outward c s).slots = Sequential.Serial.Memory.Frame.marks b ∧ Child.Valid b (outward c s).tape := by
   rw [outward_eq c s good]
   exact ⟨rfl,us.reverse,[],rfl,fun u hu => good u (List.mem_reverse.mp hu)⟩
 
@@ -35,7 +35,7 @@ theorem trip_eq (c : Clock b) (s : Source us) (good : ∀ u ∈ us, Good u)
   let y := outward c s
   have h := valid c s good
   have e := outward_eq c s good
-  have eq : y.tape = pack us.reverse ++ [] := congrArg Frame.Pass.tape e
+  have eq : y.tape = TableTape.pack us.reverse ++ [] := congrArg Frame.Pass.tape e
   have r := returning_eq step spec same us.reverse [] y.slots y.tape h.1 h.2 eq
     (fun u hu => good u (List.mem_reverse.mp hu)) [] y.rest z y.cost
   change trip c s good step z = Frame.Pass.mk _ _ _ _ _ at r

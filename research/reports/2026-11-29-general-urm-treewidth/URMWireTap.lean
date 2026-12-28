@@ -17,7 +17,7 @@ structure Tap where
 only zeroes. Reserve fourteen per slot in both phases. -/
 def pad : List Bool → List Bool → List Bool → ℕ → List Bool × ℕ
   | _::a, _::c, h, p => pad a c (false::h) (p+14)
-  | _, _, h, p => restore h [] (p+2)
+  | _, _, h, p => Sequential.HeadTape.restore h [] (p+2)
 
 /-- Read one allocator tag directly from its suffix. Each step
 uses up to three tested pops, a branch and two pushes. Obtain

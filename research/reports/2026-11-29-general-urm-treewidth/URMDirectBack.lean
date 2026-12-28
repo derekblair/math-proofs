@@ -7,7 +7,7 @@ variable {b : ℕ} {α : Type}
 /-- A return pass with the same transfers as Frame.turn. A
 callback gets the validity proof for its own deposited key. -/
 def returning (step : Key b → α → α) :
-    (bs xs : List Bool) → bs = Frame.marks b → Child.Valid b xs →
+    (bs xs : List Bool) → bs = Sequential.Serial.Memory.Frame.marks b → Child.Valid b xs →
     List Bool → α → ℕ → Frame.Pass α
   | bs, [], _, _, dst, z, p => ⟨z,bs,dst,[],p⟩
   | bs, false::xs, _, _, dst, z, p => ⟨z,bs,dst,xs,p⟩
@@ -21,11 +21,11 @@ decreasing_by exact Frame.invoke_shorter bs xs
 
 theorem returning_eq (step : Key b → α → α) (spec : State b → α → α)
     (same : ∀ k, step k = spec (row k))
-    (us : List (State b)) (tail bs xs : List Bool) (size : bs = Frame.marks b)
-    (ok : Child.Valid b xs) (eq : xs = pack us ++ tail) (good : ∀ u ∈ us, Good u)
+    (us : List (State b)) (tail bs xs : List Bool) (size : bs = Sequential.Serial.Memory.Frame.marks b)
+    (ok : Child.Valid b xs) (eq : xs = TableTape.pack us ++ tail) (good : ∀ u ∈ us, Good u)
     (vs : List (State b)) (s : List Bool) (z : α) (p : ℕ) :
-    returning step bs xs size ok (pack vs ++ s) z p =
-      ⟨us.reverse.foldr spec z,Frame.marks b,pack (us.reverse ++ vs) ++ s,
+    returning step bs xs size ok (TableTape.pack vs ++ s) z p =
+      ⟨us.reverse.foldr spec z,Sequential.Serial.Memory.Frame.marks b,TableTape.pack (us.reverse ++ vs) ++ s,
         tail,p+Frame.rawCost us⟩ := by
   induction us generalizing bs xs vs z p with
   | nil =>
@@ -34,25 +34,25 @@ theorem returning_eq (step : Key b → α → α) (spec : State b → α → α)
     subst bs
     rw [returning] <;> rfl
   | cons u us ih =>
-    rw [pack,List.cons_append,List.append_assoc] at eq
+    rw [TableTape.pack,List.cons_append,List.append_assoc] at eq
     subst xs
-    let rest := pack us ++ tail
+    let rest := TableTape.pack us ++ tail
     let src := encodeKey u ++ rest
     let y := Frame.invoke bs src
     have h := advance bs src size ok
-    have read : y = (Frame.marks b,⟨encodeKey u,encodeKey u,rest,Frame.payment u⟩) := by
+    have read : y = (Sequential.Serial.Memory.Frame.marks b,⟨encodeKey u,encodeKey u,rest,Frame.payment u⟩) := by
       unfold y src
       rw [size,Frame.invoke_key u (Child.label_good u (good u (by simp)))]
     have suffix : y.2.rest = rest := by rw [read]
     have key : y.2.key = encodeKey u := by rw [read]
     have send : step ⟨y.2.key,h.1⟩ = spec u :=
       (same _).trans (congrArg spec (row_eq ⟨y.2.key,h.1⟩ u key))
-    have out : (Sequential.emit (pack vs ++ s) (true::y.2.copy)).1 =
-        pack (u::vs) ++ s := by
-      simp only [read,Sequential.emit_spec,pack,List.cons_append,List.append_assoc]
+    have out : (Sequential.emit (TableTape.pack vs ++ s) (true::y.2.copy)).1 =
+        TableTape.pack (u::vs) ++ s := by
+      simp only [read,Sequential.emit_spec,TableTape.pack,List.cons_append,List.append_assoc]
     rw [returning]
     change returning step y.1 y.2.rest h.2.1 h.2.2
-      (Sequential.emit (pack vs ++ s) (true::y.2.copy)).1
+      (Sequential.emit (TableTape.pack vs ++ s) (true::y.2.copy)).1
       (step ⟨y.2.key,h.1⟩ z) (p+y.2.cost) = _
     rw [out,send,ih (bs := y.1) (xs := y.2.rest) (vs := u::vs) h.2.1 h.2.2 suffix
       (fun v hv => good v (List.mem_cons_of_mem _ hv))]

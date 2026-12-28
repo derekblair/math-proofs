@@ -25,7 +25,8 @@ def model (u : State b) (s : Inner vs) : Inner vs :=
 theorem inner_eq (k : Key b) :
     inner a w n m g k = model a w n m g (row k) := by
   funext s
-  simp only [inner,repeatable_eq,bill_eq,model,billed,nestedFee,frames,single,sweep_eq]
+  simp only [inner,repeatable_eq,bill_eq]
+  simp only [model,billed,nestedFee,frames,single,sweep_eq]
   rw [add_assoc,add_comm (TableTape.Child.twice _ _)]
 
 theorem model_eq (us : List (State b)) (d : Clock b) (s : Source vs) (z : Bank) (p : ℕ) :

@@ -16,7 +16,7 @@ def screen (h d : ℕ) (s : α) (acc : Tally (List Bool)) (work transfers : ℕ)
   | [] => (s,⟨acc.value,acc.gates+work,acc.traffic+transfers+w.2,acc.control+1⟩)
   | false::_ => (s,⟨acc.value,acc.gates+work,acc.traffic+transfers+w.2+1,acc.control+2⟩)
   | true::xs =>
-    let r := pull (spanBits d h) xs
+    let r := Sequential.pull (spanBits d h) xs
     let c := portCopy (List.ofFn r.value)
     let z := test s c.made
     let out := Offer.finish z.2.value (spanBits d h) c.kept acc.value

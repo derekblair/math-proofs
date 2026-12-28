@@ -44,7 +44,7 @@ theorem direct_named (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     omega
   have charge : z.2 ≤ Memory.Frame.price t B td a Q D + Memory.Frame.price t B td a Q D +
       admissionWork t B td a Q D := by
-    let u := decoded t td.nodeCount (Nat.log 2 (Fintype.card V)) xs
+    let u := Forest.decoded t td.nodeCount (Nat.log 2 (Fintype.card V)) xs
     have h := Direct.funded (Direct.parameter t) m u
     unfold z
     rw [Direct.run_eq]

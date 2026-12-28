@@ -15,11 +15,12 @@ theorem extra_le (m : ℕ) (t : Tree b) :
 
 theorem account (a : Param b) (m : ℕ) (t : Tree b) :
     total (nodeFee a m) t =
-      total (scheduled a.val m) t + total (Wire.guardFees m) t +
+      total (CodeGen.Roster.scheduled a.val m) t + total (Wire.guardFees m) t +
       total (extra m) t + total (Frame.stackCost m) t := by
   unfold nodeFee price
-  rw [Frame.total_add _ (Frame.stackCost m),Frame.total_add _ (extra m),
-    Frame.total_add (scheduled a.val m) (Wire.guardFees m)]
+  rw [Frame.total_add (fun c => CodeGen.Roster.scheduled a.val m c + Wire.guardFees m c + extra m c)
+    (Frame.stackCost m),Frame.total_add (fun c => CodeGen.Roster.scheduled a.val m c + Wire.guardFees m c) (extra m),
+    Frame.total_add (CodeGen.Roster.scheduled a.val m) (Wire.guardFees m)]
 
 /-- Use both edge/drop frames and guard costs. The bound for
 guards uses the same frame allowance again, so explicitly retain

@@ -12,8 +12,8 @@ def prefixed (t : ℕ) (xs f : List Bool) : InputTape t := ⟨⟨tag t xs,f⟩,x
 
 theorem clocks {t : ℕ} (x : InputTape t) :
     let y := (Slots.splitInput x.val).1
-    y.param.live.length = t+1 ∧ y.first.live = Frame.marks (t+1) ∧
-      y.second.live = Frame.marks (t+1) := by
+    y.param.live.length = t+1 ∧ y.first.live = Sequential.Serial.Memory.Frame.marks (t+1) ∧
+      y.second.live = Sequential.Serial.Memory.Frame.marks (t+1) := by
   obtain ⟨⟨live,free⟩,xs,eq⟩ := x
   change live = tag t xs at eq
   subst live

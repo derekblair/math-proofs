@@ -17,7 +17,7 @@ theorem edge_le (n m : ℕ) (x y : Fin b) :
     edgeFee b n m x.val y.val ≤ 108*rowWidth b n m+51 := by
   let w := fieldWidth b n m
   have ww : w ≤ (b+m)*w :=
-    le_mul_of_one_le_left (Nat.zero_le _) (by omega)
+    le_mul_of_one_le_left (Nat.zero_le _) (by have hx := x.isLt; omega)
   have atMost (i : Fin b) : i.val*(w+4) ≤ (b+m)*w+4*b := by
     rw [mul_add,mul_comm i.val 4]
     exact Nat.add_le_add (Nat.mul_le_mul_right w (by omega)) (by omega)

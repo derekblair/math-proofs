@@ -36,16 +36,16 @@ open Sequential.Serial.Memory
 
 /-- Each invocation certifies both the delivered key and the
 remaining tape. Carry the slot tape returned by the reader. -/
-theorem advance (bs xs : List Bool) (size : bs = Frame.marks b)
+theorem advance (bs xs : List Bool) (size : bs = Sequential.Serial.Memory.Frame.marks b)
     (ok : Child.Valid b (true::xs)) :
     let y := Frame.invoke bs xs
     (∃ u : State b, y.2.key = encodeKey u ∧ Good u) ∧
-      y.1 = Frame.marks b ∧ Child.Valid b y.2.rest := by
+      y.1 = Sequential.Serial.Memory.Frame.marks b ∧ Child.Valid b y.2.rest := by
   obtain ⟨us,tail,eq,good⟩ := ok
   cases us with
-  | nil => simp [pack] at eq
+  | nil => simp [TableTape.pack] at eq
   | cons u us =>
-    rw [pack,List.cons_append,List.append_assoc] at eq
+    rw [TableTape.pack,List.cons_append,List.append_assoc] at eq
     have g := good u (by simp)
     rw [size,(List.cons.inj eq).2,Frame.invoke_key u (Child.label_good u g)]
     exact ⟨⟨u,rfl,g⟩,rfl,us,tail,rfl,fun v hv => good v (List.mem_cons_of_mem _ hv)⟩

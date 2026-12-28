@@ -27,7 +27,7 @@ def extra (m : ℕ) : Tree b → ℕ
   | _ => 0
 
 def price (m : ℕ) (t : Tree b) :=
-  scheduled a.val m t + Wire.guardFees m t + extra m t
+  CodeGen.Roster.scheduled a.val m t + Wire.guardFees m t + extra m t
 
 variable (i : Fin b) (t : Tree b) (s : Source (keys m t))
 
@@ -43,14 +43,14 @@ theorem forgetting_eq (z : Bank) :
     forgetting w n m c d i t s z =
       ((single s (rows_good m t) (emitForget w n m i) z,price a m (.drop i t)),c,d) := by
   rw [forgetting,unary_eq]
-  simp only [price,scheduled,Wire.guardFees,extra,zero_add,add_comm (frames _)]
+  simp only [price,CodeGen.Roster.scheduled,Wire.guardFees,extra,zero_add,add_comm (frames _)]
 
 theorem branching_eq (j : Fin b) (e : Bus w) (z : Bank) :
     branching w n m c d i t s j e z =
       ((single s (rows_good m t) (decideEdge n m e i j) z,
         price a m (.edge i j false true 0 t)),c,d) := by
   rw [branching,unary_eq]
-  simp only [price,scheduled,Wire.guardFees,extra,zero_add,add_comm (frames _)]
+  simp only [price,CodeGen.Roster.scheduled,Wire.guardFees,extra,zero_add,add_comm (frames _)]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.joining_eq
