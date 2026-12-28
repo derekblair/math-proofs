@@ -62,8 +62,7 @@ theorem resume_feed (us : List (Payload b)) (js : List (Linker.Task w h n m))
     cases js with
     | nil => simp only [feed,work,zero_add] <;> rfl
     | cons j js =>
-      rw [feed,ih,resume_pair,work,add_assoc]
-      rfl
+      rw [feed,ih,resume_pair,work,add_assoc] <;> rfl
 
 def gather (s : Buffer w h n m) (us : List (Payload b)) (js : List (Linker.Task w h n m)) :=
   resume (feed us js ⟨⟨[false],2⟩,[],0⟩) ⟨⟨s,[]⟩,0⟩ 2
