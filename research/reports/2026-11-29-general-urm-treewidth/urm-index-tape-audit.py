@@ -1,4 +1,4 @@
-"""Replay linker insertions on a marked bit stack with a reversible prefix.
+"""Replay linker insertions on a marked bit stack and the final root lookup.
 
 The reference scan checks the comparison gates separately. The operand
 used in each competition and every child table come from the tape.
@@ -210,8 +210,95 @@ def synthetic():
     print("Independent insertion cases", cases)
 
 
-def execute(pairs, codec, writer, stats, *, meter):
+def lookup(key, rows, off, stats):
+    """Read plain keys from the final drain, with the operands supplied at fixed ports."""
+    temp, query = bytearray(), bytearray()
+    reads = writes = tests = gates = probes = 0
+    for bit in key:
+        temp.append(bit)
+        writes += 1
+        tests += 1
+    tests += 1
+    while temp:
+        query.append(temp.pop())
+        reads += 1
+        writes += 1
+        tests += 1
+    tests += 1
+    q = len(key)
+    price = 8*q+2
+    for tag, _, operand in rows:
+        tests += 1
+        probes += 1
+        mismatch = 0
+        for bit in tag:
+            reads += 1
+            tests += 2
+            if query:
+                x = query.pop()
+                temp.append(x)
+                reads += 1
+                writes += 1
+                gates += 2
+                mismatch |= x ^ bit
+            else:
+                mismatch = 1
+        tests += 2
+        mismatch |= bool(query)
+        assert len(temp) == min(q, len(tag))
+        while temp:
+            query.append(temp.pop())
+            reads += 1
+            writes += 1
+            tests += 1
+        tests += 1
+        assert bytes(reversed(query)) == key
+        price += 4*len(tag)+9*min(q, len(tag))+5
+        gates += 1
+        tests += 1
+        if not mismatch:
+            i, result = probes-1, operand
+            stats["hits"] += 1
+            break
+    else:
+        i, result = probes, off
+        tests += 1
+        price += 1
+    while query:
+        query.pop()
+        reads += 1
+        tests += 1
+    tests += 1
+    charge(stats, reads, writes, tests, price+3*q+1)
+    stats.update(queries=1, probes=probes, comparisons=gates)
+    return i, result
+
+
+def synthetic_lookup():
+    """Distinct positions expose first-hit errors even when the key is repeated."""
+    keys = [bytes(xs) for n in range(3) for xs in product(range(2), repeat=n)]
+    cases = 0
+    for n in range(4):
+        for ks, k in product(product(keys, repeat=n), keys):
+            rows = iter((a, None, j) for j, a in enumerate(ks))
+            stats = Counter()
+            i, result = lookup(k, rows, -1, stats)
+            assert i == (ks.index(k) if k in ks else n)
+            assert result == (i if i < n else -1)
+            seen = ks[:i+1]
+            assert stats["probes"] == len(seen) and len(list(rows)) == n-len(seen)
+            assert stats["comparisons"] == sum(1+2*min(len(k), len(a)) for a in seen)
+            # Even dropping the fixed operand widths from the extent gives enough room.
+            assert stats["work"] <= 11*len(k)+4+7*sum(2*len(a)+2 for a in ks)
+            cases += 1
+    assert cases == 2800
+    print("Independent root queries", cases)
+
+
+def execute(pairs, codec, writer, stats, *, meter, scan):
     """Run the paired prefix in reverse. The list scan is an oracle for one insertion."""
+    start = meter["work"]
+    pair_work = 0
     tape = bytearray([0])
     charge(meter, 0, 1, 0, 2)
     stats["nodes"] += 1
@@ -219,6 +306,7 @@ def execute(pairs, codec, writer, stats, *, meter):
     ref = []
     for key, refs, skip, x in reversed(list(pairs)):
         stats["pairs"] += 1
+        pair_work += 22+11*len(key)+(17+4*codec.width)*(1+len(refs))
         if skip:
             x = writer.write("skip", x, x)
             stats["skip"] += 1
@@ -227,7 +315,7 @@ def execute(pairs, codec, writer, stats, *, meter):
             stats["mul"] += 1
 
         before, cost = writer.stats["probes"], writer.stats["key gates"]
-        i = writer.scan(key, ref)
+        i = scan(key, ref)
         probes, gates, old, result = insert(tape, key, x, codec,
                                            lambda a, b: writer.write("alt", a, b), meter)
         assert writer.stats["probes"]-before == probes
@@ -240,33 +328,59 @@ def execute(pairs, codec, writer, stats, *, meter):
             ref[i] = key, None, result
             stats["alt"] += 1
         meter["table peak"] = max(meter["table peak"], len(tape))
+        assert len(tape)-1 <= pair_work
 
     rows = drain(tape, codec, meter)
     assert not tape and rows == ref
+    jobs = pair_work+7
+    assert meter["work"]-start <= 15*jobs**2
+    meter.update(jobs=jobs, allowance=15*jobs**2)
     return rows
 
 
 def replay():
     # Keep the original job audit's independent linker, program and trace checks.
-    run = job.trial.replay
+    run, assemble = job.trial.replay, job.assemble
     results = {}
 
     def order(lex):
-        meter = Counter()
-        with patch.object(job, "execute", partial(execute, meter=meter)):
+        meter, root = Counter(), Counter()
+
+        def visit(api, writer, b, parsed, stats):
+            scan = writer.scan
+
+            def final(key, rows):
+                before, gates = writer.stats["probes"], writer.stats["key gates"]
+                expected = scan(key, rows)
+                seen, paid = root["probes"], root["comparisons"]
+                i, result = lookup(key, iter(rows), writer.off, root)
+                assert i == expected
+                assert result == (rows[expected][2] if expected < len(rows) else writer.off)
+                assert root["probes"]-seen == writer.stats["probes"]-before
+                assert root["comparisons"]-paid == writer.stats["key gates"]-gates
+                return i
+
+            with patch.object(writer, "scan", final), \
+                    patch.object(job, "execute", partial(execute, meter=meter, scan=scan)):
+                return assemble(api, writer, b, parsed, stats)
+
+        with patch.object(job, "assemble", visit):
             old = run(lex)
         assert (meter["nodes"], meter["pairs"], meter["hits"]) == (129, 2042, 59)
         assert meter["rows"] == meter["pairs"]-meter["hits"]
         assert meter["work"] == 2*meter["nodes"]+meter["insertions"]+meter["drains"]
-        results["Array" if lex else "Gap"] = meter
+        assert meter["jobs"] == 12606929 and root["queries"] == 13
+        results["Array" if lex else "Gap"] = meter, root
         return old
 
     with patch.object(job.trial, "replay", order), redirect_stdout(StringIO()):
         job.replay()
-    for name, stats in results.items():
+    for name, (stats, root) in results.items():
         print(name, "insertion tape", stats)
+        print(name, "root lookup", root)
 
 
 if __name__ == "__main__":
     synthetic()
+    synthetic_lookup()
     replay()
