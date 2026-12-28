@@ -11609,6 +11609,393 @@ example (M : CostModel) :
 
 end IntervalAudit
 
+#check HasseJump.Clique.Search.Band.distance
+#print axioms HasseJump.Clique.Search.Band.distance
+#check HasseJump.Clique.Search.Band.row
+#print axioms HasseJump.Clique.Search.Band.row
+#check HasseJump.Clique.Search.Band.spread
+#print axioms HasseJump.Clique.Search.Band.spread
+#check HasseJump.Clique.Search.Band.spread_le_iff
+#print axioms HasseJump.Clique.Search.Band.spread_le_iff
+#check HasseJump.Clique.Search.Band.spread_bound
+#print axioms HasseJump.Clique.Search.Band.spread_bound
+#check HasseJump.Clique.Search.Band.windows
+#print axioms HasseJump.Clique.Search.Band.windows
+#check HasseJump.Clique.Search.Band.graph
+#print axioms HasseJump.Clique.Search.Band.graph
+#check HasseJump.Clique.Search.Band.graph_iff
+#print axioms HasseJump.Clique.Search.Band.graph_iff
+#check HasseJump.Clique.Search.Band.supports
+#print axioms HasseJump.Clique.Search.Band.supports
+#check HasseJump.Clique.Search.Band.ink
+#print axioms HasseJump.Clique.Search.Band.ink
+#check HasseJump.Clique.Search.Band.ink_injective
+#print axioms HasseJump.Clique.Search.Band.ink_injective
+#check HasseJump.Clique.Search.Band.colours
+#print axioms HasseJump.Clique.Search.Band.colours
+#check HasseJump.Clique.Search.Band.program
+#print axioms HasseJump.Clique.Search.Band.program
+#check HasseJump.Clique.Search.Band.tree
+#print axioms HasseJump.Clique.Search.Band.tree
+#check HasseJump.Clique.Search.Band.program_eq
+#print axioms HasseJump.Clique.Search.Band.program_eq
+#check HasseJump.Clique.Search.Band.program_spec
+#print axioms HasseJump.Clique.Search.Band.program_spec
+#check HasseJump.Clique.Search.Band.script
+#print axioms HasseJump.Clique.Search.Band.script
+#check HasseJump.Clique.Search.Band.band
+#print axioms HasseJump.Clique.Search.Band.band
+#check HasseJump.Clique.Search.Band.palette
+#print axioms HasseJump.Clique.Search.Band.palette
+#check HasseJump.Clique.Search.Band.discover
+#print axioms HasseJump.Clique.Search.Band.discover
+#check HasseJump.Clique.Search.Band.discover_spec
+#print axioms HasseJump.Clique.Search.Band.discover_spec
+#check HasseJump.Clique.Search.Band.discover_length
+#print axioms HasseJump.Clique.Search.Band.discover_length
+#check HasseJump.Clique.Search.Band.width_le
+#print axioms HasseJump.Clique.Search.Band.width_le
+#check HasseJump.Clique.Search.Band.pts_graph
+#print axioms HasseJump.Clique.Search.Band.pts_graph
+#check HasseJump.Clique.Search.Band.pts_distance
+#print axioms HasseJump.Clique.Search.Band.pts_distance
+#check HasseJump.Clique.Search.Band.pts_spread
+#print axioms HasseJump.Clique.Search.Band.pts_spread
+#check HasseJump.Clique.Search.Band.pts_colours
+#print axioms HasseJump.Clique.Search.Band.pts_colours
+#check HasseJump.Clique.Search.Band.pts_program
+#print axioms HasseJump.Clique.Search.Band.pts_program
+#check HasseJump.Clique.Search.Band.pts_script
+#print axioms HasseJump.Clique.Search.Band.pts_script
+#check HasseJump.Clique.Search.Band.pts_discover
+#print axioms HasseJump.Clique.Search.Band.pts_discover
+#check HasseJump.Clique.Search.Band.report
+#print axioms HasseJump.Clique.Search.Band.report
+#check HasseJump.Clique.Search.Band.conditioned
+#print axioms HasseJump.Clique.Search.Band.conditioned
+#check HasseJump.Clique.Search.Band.indexWalk
+#print axioms HasseJump.Clique.Search.Band.indexWalk
+#check HasseJump.Clique.Search.Band.vertices
+#print axioms HasseJump.Clique.Search.Band.vertices
+#check HasseJump.Clique.Search.Band.firstList
+#print axioms HasseJump.Clique.Search.Band.firstList
+#check HasseJump.Clique.Search.Band.conditioned_spec
+#print axioms HasseJump.Clique.Search.Band.conditioned_spec
+#check HasseJump.Clique.Search.Band.same_walk
+#print axioms HasseJump.Clique.Search.Band.same_walk
+#check HasseJump.Clique.Search.Band.same_list
+#print axioms HasseJump.Clique.Search.Band.same_list
+#check HasseJump.Clique.Search.Band.vertices_eq
+#print axioms HasseJump.Clique.Search.Band.vertices_eq
+#check HasseJump.Clique.Search.Band.report_spec
+#print axioms HasseJump.Clique.Search.Band.report_spec
+#check HasseJump.Clique.Search.Band.work
+#print axioms HasseJump.Clique.Search.Band.work
+#check HasseJump.Clique.Search.Band.budget
+#print axioms HasseJump.Clique.Search.Band.budget
+#check HasseJump.Clique.Search.Band.requested
+#print axioms HasseJump.Clique.Search.Band.requested
+#check HasseJump.Clique.Search.Band.report_time
+#print axioms HasseJump.Clique.Search.Band.report_time
+#check HasseJump.Clique.Search.Band.indexing_time
+#print axioms HasseJump.Clique.Search.Band.indexing_time
+#check HasseJump.Clique.Search.Band.byBand
+#print axioms HasseJump.Clique.Search.Band.byBand
+#check HasseJump.Clique.Search.Band.fpt
+#print axioms HasseJump.Clique.Search.Band.fpt
+#check HasseJump.Clique.Search.Band.program_linear
+#print axioms HasseJump.Clique.Search.Band.program_linear
+#check HasseJump.Clique.Search.Band.discover_linear
+#print axioms HasseJump.Clique.Search.Band.discover_linear
+#check HasseJump.Clique.Search.Band.embed_lt
+#print axioms HasseJump.Clique.Search.Band.embed_lt
+#check HasseJump.Clique.Search.Band.band_le_spread
+#print axioms HasseJump.Clique.Search.Band.band_le_spread
+#check HasseJump.Clique.Search.Band.layers_band
+#print axioms HasseJump.Clique.Search.Band.layers_band
+#check HasseJump.Clique.Search.Band.chain_band
+#print axioms HasseJump.Clique.Search.Band.chain_band
+#check HasseJump.Clique.Search.Band.family_time
+#print axioms HasseJump.Clique.Search.Band.family_time
+#check HasseJump.Clique.Search.Band.chain_separation
+#print axioms HasseJump.Clique.Search.Band.chain_separation
+#check HasseJump.Clique.Search.Two.no_path
+#print axioms HasseJump.Clique.Search.Two.no_path
+#check HasseJump.Clique.Search.Two.two_steps
+#print axioms HasseJump.Clique.Search.Two.two_steps
+#check HasseJump.Clique.Search.Two.local_profiles
+#print axioms HasseJump.Clique.Search.Two.local_profiles
+#check HasseJump.Clique.Search.Two.size
+#print axioms HasseJump.Clique.Search.Two.size
+#check HasseJump.Clique.Search.Two.size_le
+#print axioms HasseJump.Clique.Search.Two.size_le
+#check HasseJump.Clique.Search.Two.small
+#print axioms HasseJump.Clique.Search.Two.small
+#check HasseJump.Clique.Search.Two.ceiling
+#print axioms HasseJump.Clique.Search.Two.ceiling
+#check HasseJump.Clique.Search.Two.ceiling_mono
+#print axioms HasseJump.Clique.Search.Two.ceiling_mono
+#check HasseJump.Clique.Search.Two.peak_le
+#print axioms HasseJump.Clique.Search.Two.peak_le
+#check HasseJump.Clique.Search.Two.reserve
+#print axioms HasseJump.Clique.Search.Two.reserve
+#check HasseJump.Clique.Search.Two.test
+#print axioms HasseJump.Clique.Search.Two.test
+#check HasseJump.Clique.Search.Two.test_iff
+#print axioms HasseJump.Clique.Search.Two.test_iff
+#check HasseJump.Clique.Search.Two.passes
+#print axioms HasseJump.Clique.Search.Two.passes
+#check HasseJump.Clique.Search.Two.input
+#print axioms HasseJump.Clique.Search.Two.input
+#check HasseJump.Clique.Search.Two.allowed
+#print axioms HasseJump.Clique.Search.Two.allowed
+#check HasseJump.Clique.Search.Two.discover
+#print axioms HasseJump.Clique.Search.Two.discover
+#check HasseJump.Clique.Search.Two.success
+#print axioms HasseJump.Clique.Search.Two.success
+#check HasseJump.Clique.Search.Two.fallback
+#print axioms HasseJump.Clique.Search.Two.fallback
+#check HasseJump.Clique.Search.Two.discover_spec
+#print axioms HasseJump.Clique.Search.Two.discover_spec
+#check HasseJump.Clique.Search.Two.palette_eq
+#print axioms HasseJump.Clique.Search.Two.palette_eq
+#check HasseJump.Clique.Search.Two.exact_of_test
+#print axioms HasseJump.Clique.Search.Two.exact_of_test
+#check HasseJump.Clique.Search.Two.lower
+#print axioms HasseJump.Clique.Search.Two.lower
+#check HasseJump.Clique.Search.Two.truncated
+#print axioms HasseJump.Clique.Search.Two.truncated
+#check HasseJump.Clique.Search.Two.exact_of_band
+#print axioms HasseJump.Clique.Search.Two.exact_of_band
+#check HasseJump.Clique.Search.Two.accepts
+#print axioms HasseJump.Clique.Search.Two.accepts
+#check HasseJump.Clique.Search.Two.accepts_iff
+#print axioms HasseJump.Clique.Search.Two.accepts_iff
+#check HasseJump.Clique.Search.Two.pts_size
+#print axioms HasseJump.Clique.Search.Two.pts_size
+#check HasseJump.Clique.Search.Two.pts_reserve
+#print axioms HasseJump.Clique.Search.Two.pts_reserve
+#check HasseJump.Clique.Search.Two.pts_test
+#print axioms HasseJump.Clique.Search.Two.pts_test
+#check HasseJump.Clique.Search.Two.pts_input
+#print axioms HasseJump.Clique.Search.Two.pts_input
+#check HasseJump.Clique.Search.Two.pts_exact_branch
+#print axioms HasseJump.Clique.Search.Two.pts_exact_branch
+#check HasseJump.Clique.Search.Two.pts_discover
+#print axioms HasseJump.Clique.Search.Two.pts_discover
+#check HasseJump.Clique.Search.Two.pts_accepts
+#print axioms HasseJump.Clique.Search.Two.pts_accepts
+#check HasseJump.Clique.Active.Strata.internal
+#print axioms HasseJump.Clique.Active.Strata.internal
+#check HasseJump.Clique.Active.Strata.legal
+#print axioms HasseJump.Clique.Active.Strata.legal
+#check HasseJump.Clique.Active.Strata.winners_eq
+#print axioms HasseJump.Clique.Active.Strata.winners_eq
+#check HasseJump.Clique.Active.Scc.step
+#print axioms HasseJump.Clique.Active.Scc.step
+#check HasseJump.Clique.Active.Scc.reaches
+#print axioms HasseJump.Clique.Active.Scc.reaches
+#check HasseJump.Clique.Active.Scc.Reach
+#print axioms HasseJump.Clique.Active.Scc.Reach
+#check HasseJump.Clique.Active.Scc.past
+#print axioms HasseJump.Clique.Active.Scc.past
+#check HasseJump.Clique.Active.Scc.block
+#print axioms HasseJump.Clique.Active.Scc.block
+#check HasseJump.Clique.Active.Scc.representative
+#print axioms HasseJump.Clique.Active.Scc.representative
+#check HasseJump.Clique.Active.Scc.reaches_iff
+#print axioms HasseJump.Clique.Active.Scc.reaches_iff
+#check HasseJump.Clique.Active.Scc.reflexive
+#print axioms HasseJump.Clique.Active.Scc.reflexive
+#check HasseJump.Clique.Active.Scc.forward
+#print axioms HasseJump.Clique.Active.Scc.forward
+#check HasseJump.Clique.Active.Scc.backward
+#print axioms HasseJump.Clique.Active.Scc.backward
+#check HasseJump.Clique.Active.Scc.past_iff
+#print axioms HasseJump.Clique.Active.Scc.past_iff
+#check HasseJump.Clique.Active.Scc.block_iff
+#print axioms HasseJump.Clique.Active.Scc.block_iff
+#check HasseJump.Clique.Active.Scc.representative_mem
+#print axioms HasseJump.Clique.Active.Scc.representative_mem
+#check HasseJump.Clique.Active.Scc.representative_lt
+#print axioms HasseJump.Clique.Active.Scc.representative_lt
+#check HasseJump.Clique.Active.Scc.representative_le
+#print axioms HasseJump.Clique.Active.Scc.representative_le
+#check HasseJump.Clique.Active.Scc.representative_iff
+#print axioms HasseJump.Clique.Active.Scc.representative_iff
+#check HasseJump.Clique.Active.Scc.label
+#print axioms HasseJump.Clique.Active.Scc.label
+#check HasseJump.Clique.Active.Scc.past_sub
+#print axioms HasseJump.Clique.Active.Scc.past_sub
+#check HasseJump.Clique.Active.Scc.past_card
+#print axioms HasseJump.Clique.Active.Scc.past_card
+#check HasseJump.Clique.Active.Scc.past_strict
+#print axioms HasseJump.Clique.Active.Scc.past_strict
+#check HasseJump.Clique.Active.Scc.label_lt
+#print axioms HasseJump.Clique.Active.Scc.label_lt
+#check HasseJump.Clique.Active.Scc.same_iff
+#print axioms HasseJump.Clique.Active.Scc.same_iff
+#check HasseJump.Clique.Active.Scc.along_reach
+#print axioms HasseJump.Clique.Active.Scc.along_reach
+#check HasseJump.Clique.Active.Scc.mono
+#print axioms HasseJump.Clique.Active.Scc.mono
+#check HasseJump.Clique.Active.Scc.tie
+#print axioms HasseJump.Clique.Active.Scc.tie
+#check HasseJump.Clique.Active.Scc.Layers
+#print axioms HasseJump.Clique.Active.Scc.Layers
+#check HasseJump.Clique.Active.Scc.label_layers
+#print axioms HasseJump.Clique.Active.Scc.label_layers
+#check HasseJump.Clique.Active.Scc.layers_mono
+#print axioms HasseJump.Clique.Active.Scc.layers_mono
+#check HasseJump.Clique.Active.Scc.forced_iff
+#print axioms HasseJump.Clique.Active.Scc.forced_iff
+#check HasseJump.Clique.Active.Scc.pts_step
+#print axioms HasseJump.Clique.Active.Scc.pts_step
+#check HasseJump.Clique.Active.Scc.pts_reaches
+#print axioms HasseJump.Clique.Active.Scc.pts_reaches
+#check HasseJump.Clique.Active.Scc.pts_past
+#print axioms HasseJump.Clique.Active.Scc.pts_past
+#check HasseJump.Clique.Active.Scc.pts_block
+#print axioms HasseJump.Clique.Active.Scc.pts_block
+#check HasseJump.Clique.Active.Scc.pts_label
+#print axioms HasseJump.Clique.Active.Scc.pts_label
+#check HasseJump.Clique.Active.Scc.keep
+#print axioms HasseJump.Clique.Active.Scc.keep
+#check HasseJump.Clique.Active.Scc.keep_iff
+#print axioms HasseJump.Clique.Active.Scc.keep_iff
+#check HasseJump.Clique.Active.Scc.order
+#print axioms HasseJump.Clique.Active.Scc.order
+#check HasseJump.Clique.Active.Scc.cut
+#print axioms HasseJump.Clique.Active.Scc.cut
+#check HasseJump.Clique.Active.Scc.rel_iff
+#print axioms HasseJump.Clique.Active.Scc.rel_iff
+#check HasseJump.Clique.Active.Scc.cover_iff
+#print axioms HasseJump.Clique.Active.Scc.cover_iff
+#check HasseJump.Clique.Active.Scc.active_iff_cut
+#print axioms HasseJump.Clique.Active.Scc.active_iff_cut
+#check HasseJump.Clique.Active.Scc.legal_iff
+#print axioms HasseJump.Clique.Active.Scc.legal_iff
+#check HasseJump.Clique.Active.Scc.winners_eq
+#print axioms HasseJump.Clique.Active.Scc.winners_eq
+#check HasseJump.Clique.Active.Scc.optimum_eq
+#print axioms HasseJump.Clique.Active.Scc.optimum_eq
+#check HasseJump.Clique.Active.Scc.between
+#print axioms HasseJump.Clique.Active.Scc.between
+#check HasseJump.Clique.Active.Scc.across_iff
+#print axioms HasseJump.Clique.Active.Scc.across_iff
+#check HasseJump.Clique.Active.Scc.thin_sub
+#print axioms HasseJump.Clique.Active.Scc.thin_sub
+#check HasseJump.Clique.Active.Scc.thin_cover
+#print axioms HasseJump.Clique.Active.Scc.thin_cover
+#check HasseJump.Clique.Active.Scc.build
+#print axioms HasseJump.Clique.Active.Scc.build
+#check HasseJump.Clique.Active.Scc.deliver
+#print axioms HasseJump.Clique.Active.Scc.deliver
+#check HasseJump.Clique.Active.Scc.count_same
+#print axioms HasseJump.Clique.Active.Scc.count_same
+#check HasseJump.Clique.Active.Scc.index_same
+#print axioms HasseJump.Clique.Active.Scc.index_same
+#check HasseJump.Clique.Active.Scc.reply_same
+#print axioms HasseJump.Clique.Active.Scc.reply_same
+#check HasseJump.Clique.Active.Scc.pts_keep
+#print axioms HasseJump.Clique.Active.Scc.pts_keep
+#check HasseJump.Clique.Active.Scc.pts_order
+#print axioms HasseJump.Clique.Active.Scc.pts_order
+#check HasseJump.Clique.Active.Scc.pts_cut
+#print axioms HasseJump.Clique.Active.Scc.pts_cut
+#check HasseJump.Clique.Active.Scc.width
+#print axioms HasseJump.Clique.Active.Scc.width
+#check HasseJump.Clique.Active.Scc.cost
+#print axioms HasseJump.Clique.Active.Scc.cost
+#check HasseJump.Clique.Active.Scc.deliver_cost
+#print axioms HasseJump.Clique.Active.Scc.deliver_cost
+#check HasseJump.Clique.Active.Scc.byWidth
+#print axioms HasseJump.Clique.Active.Scc.byWidth
+#check HasseJump.Clique.Active.Scc.deliver_time
+#print axioms HasseJump.Clique.Active.Scc.deliver_time
+#check HasseJump.Clique.Active.Scc.deliver_fpt
+#print axioms HasseJump.Clique.Active.Scc.deliver_fpt
+#check HasseJump.Clique.Active.Scc.side
+#print axioms HasseJump.Clique.Active.Scc.side
+#check HasseJump.Clique.Active.Scc.improves
+#print axioms HasseJump.Clique.Active.Scc.improves
+#check HasseJump.Clique.Active.Scc.population
+#print axioms HasseJump.Clique.Active.Scc.population
+#check HasseJump.Clique.Active.Scc.population_le
+#print axioms HasseJump.Clique.Active.Scc.population_le
+#check HasseJump.Clique.Active.Scc.cluster_le
+#print axioms HasseJump.Clique.Active.Scc.cluster_le
+#check HasseJump.Clique.Active.Scc.population_bound
+#print axioms HasseJump.Clique.Active.Scc.population_bound
+#check HasseJump.Clique.Active.Scc.to_component
+#print axioms HasseJump.Clique.Active.Scc.to_component
+#check HasseJump.Clique.Active.Scc.local_target
+#print axioms HasseJump.Clique.Active.Scc.local_target
+#check HasseJump.Clique.Active.Scc.palette_le
+#print axioms HasseJump.Clique.Active.Scc.palette_le
+#check HasseJump.Clique.Active.Scc.side_le
+#print axioms HasseJump.Clique.Active.Scc.side_le
+#check HasseJump.Clique.Active.Scc.side_bound
+#print axioms HasseJump.Clique.Active.Scc.side_bound
+#check HasseJump.Clique.Active.Scc.bounded_iff
+#print axioms HasseJump.Clique.Active.Scc.bounded_iff
+#check HasseJump.Clique.Active.Scc.side_time
+#print axioms HasseJump.Clique.Active.Scc.side_time
+#check HasseJump.Clique.Active.Scc.bySide
+#print axioms HasseJump.Clique.Active.Scc.bySide
+#check HasseJump.Clique.Active.Scc.side_fpt
+#print axioms HasseJump.Clique.Active.Scc.side_fpt
+#check HasseJump.Clique.Active.Interval.equal_word
+#print axioms HasseJump.Clique.Active.Interval.equal_word
+#check HasseJump.Clique.Active.Interval.cursor_steps
+#print axioms HasseJump.Clique.Active.Interval.cursor_steps
+
+section SweepAudit
+open HasseJump.Clique.Search
+
+example (d : Bool) (p : Poset) : min 3 (Two.discover 4 0 d p).1 = min 3 (Profiles.width d p) :=
+  Two.truncated 4 0 d p le_rfl
+
+example (d : Bool) (n : ℕ) :
+    (Two.discover 4 0 d (Parts.chain n)).1 = Profiles.width d (Parts.chain n) :=
+  Two.exact_of_band 4 0 d _ le_rfl (Band.chain_band n)
+
+example (M : CostModel) (d : Bool) : PTS M (Two.discover 4 0 d) := Two.pts_discover 4 0 d
+
+#eval show IO Unit from do
+  let y := Parts.chain 5
+  unless Band.band chainOrder == 1 && (Band.discover chainOrder).2.2.length == 16 &&
+      Two.test 4 0 chainOrder && !(Two.test 4 0 y) && Two.test 4 6 y &&
+      (Two.discover 4 0 false y).1 == 3 do
+    throw (IO.userError "representative sweep, cutoff or fallback")
+
+end SweepAudit
+
+section StrongComponentAudit
+open HasseJump.Clique
+
+example (x : CountProgram.Targets.Source) (b : Biclique.Batch) :
+    Biclique.reply (Active.Scc.build x) b = Biclique.run (x,b) := Active.Scc.reply_same x b
+
+example (x : CountProgram.Targets.Source) :
+    Active.Scc.side x ≤ Active.Scc.width x ∧ Active.Scc.width x ≤ Active.Interval.width x ∧
+      Active.Scc.side x ≤ Active.Interval.side x :=
+  ⟨Active.Scc.side_le x,Active.Scc.improves x⟩
+
+example (M : CostModel) :
+    ∃ t, M.Runs Active.Scc.deliver t ∧ FPTBound Active.Scc.bySide
+      (fun u => t u + csize (Active.Scc.deliver u)) := Active.Scc.side_fpt M
+
+#eval show IO Unit from do
+  let x : CountProgram.Targets.Source :=
+    (chainOrder,List.replicate 4 (List.replicate 4 true),[[[],[false,false]],[[],[],[true]]])
+  unless Active.Scc.block x 0 == [0,1] && Active.Scc.block x 3 == [2,3] &&
+      Active.Scc.keep x 0 1 && !(Active.Scc.keep x 1 2) && Active.Scc.keep x 2 3 &&
+      !(Active.Scc.keep x 0 3) do
+    throw (IO.userError "signed zero, negative cut or missing magnitude")
+
+end StrongComponentAudit
+
 section PairCoverAudit
 open HasseJump HasseJump.Frontier.Exact HasseTreedepth Param
 
@@ -12876,5 +13263,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 890 || decls == 0 then throwError "Expected 890 project modules, found {mods}"
+  if mods != 914 || decls == 0 then throwError "Expected 914 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
