@@ -206,11 +206,12 @@ claimed.
 
 ## Formalization status
 
-**Tranche 64 is PARTIAL, UNVERIFIED.** The proposed
-[observation](#caller-stacks-and-the-first-width-copy) records caller
-stacks at every index of the [header-to-halt path](#from-header-to-halt).
-Python modeled six antichains, rebuilt 309 records and checked 258
-selected reconstruction instructions at the original widths.
+**Tranche 65 is PARTIAL, UNVERIFIED.** The proposed
+[decoder](#recovering-the-complete-step-log) recovers every original
+step from the saved blocks and the program. A separate index covers
+the full width builder on antichains. Python checked 137,444 steps
+of small examples, 405 selected positions at the original widths
+and the handoff to the first retained point on six antichains.
 A complete single-step run remains unobserved. The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
 before these changes.
@@ -1573,6 +1574,48 @@ drop after the copy. The [verification record](../../../VERIFY-187.md#tranche-64
 distinguishes these 258 selected instructions from the steps priced
 by formulas. The private computations elsewhere in the calls remain
 outside the compressed observation.
+
+## Recovering the complete step log
+
+The first event includes the header configuration. From there a
+[streaming decoder](HassePairedStream.lean) takes each saved edge
+as given and uses the fixed program for every missing edge. It
+keeps each most recent stack write in an [overlay](HasseStepOverlay.lean)
+on the last saved store. A write of the empty word still counts.
+The proposed `stream_blocks` applies to any observer of both
+complete configurations, even one that records private stacks in
+order. With a list accumulator, `restore_log` would return the
+entire chronological log. This claim concerns blocks generated
+by the program. It gives no test of an arbitrary block's validity.
+
+A [lookup](HassePairedRestore.lean) skips earlier calls and only
+executes pending instructions after the most recent saved edge.
+A saved hit or a miss needs no such execution. To see why an
+original step has a [unique address](HassePairedRoundTrip.lean),
+suppose its source recurs. The two suffixes then start in the
+same configuration and run to halt. Determinism makes their
+lengths equal, so their starting indices coincide.
+
+On antichains, [width_edge](HasseWidthCursor.lean) would also
+obtain either configuration directly throughout `finishWidth`.
+For multiplication of $a$ by $b$, divide the local index by
+$2b+3$. In each of the $a$ [rows](HasseProductRoute.lean),
+remainder zero tests the counter. The next $b+1$ steps copy the
+factor and $b+1$ restore it, including both failed tests.
+A final failed counter test and $a+1$ restoration steps follow.
+Composing the [fourteen operations](HasseWidthRoute.lean)
+gives $37x^3+7x^2+10x+5m+3n+32$ steps for $m=66283$ and $x=m(n+1)$.
+The grid and scale prefix still supplies the parked words.
+[Later queries](HasseWidthResume.lean) can resume at the last
+empty test and continue into the reader.
+
+The [independent Python check](check_width_route.py) uses the
+parsed unary instructions. It checks constant changes in stack
+lengths and uniform branches at the corners of each range of loop
+indices. It also runs the mask reader, transfers the points and
+starts the first word. The [verification record](../../../VERIFY-187.md#tranche-65-recovering-the-complete-step-log)
+lists the windows checked. Neither the full restoration nor the
+single-step run through halt has been executed.
 
 ## Near-optimal jump score histograms
 
