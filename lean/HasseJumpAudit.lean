@@ -6823,6 +6823,86 @@ example (M : CostModel) :
 
 end TernaryWidthAudit
 
+section PowerCutoffAudit
+open HasseJump.Frontier.Transfer.Traversal
+
+#check Frontier.Exact.pts_budget_power
+#check Frontier.Exact.Power.gate
+#check Frontier.Exact.Power.gate_iff
+#check Frontier.Exact.Power.target
+#check Frontier.Exact.Power.target_bound
+#check Frontier.Exact.Power.output
+#check Frontier.Exact.Power.solve
+#check Frontier.Exact.Power.active
+#check Frontier.Exact.Power.solve_eq
+#check Frontier.Exact.Power.solve_one
+#check Frontier.Exact.Power.solve_spec
+#check Frontier.Exact.Power.floorGuess
+#check Frontier.Exact.Power.floor_iff
+#check Frontier.Exact.Power.exact_of_width
+#check Frontier.Exact.Power.small
+#check Frontier.Exact.Power.region
+#check Frontier.Exact.Power.region_exact
+#check Frontier.Exact.Power.active_region
+#check Frontier.Exact.Power.uniform_iff
+#check Frontier.Exact.Power.monotone
+#check Frontier.Exact.Power.pts_output
+#check Frontier.Exact.Power.output_time
+#check Frontier.Exact.Power.solve_time
+#check Frontier.Exact.Power.fpt_solve
+#check Frontier.Exact.Power.exact_family
+
+#print axioms Frontier.Exact.pts_budget_power
+#print axioms Frontier.Exact.Power.gate
+#print axioms Frontier.Exact.Power.gate_iff
+#print axioms Frontier.Exact.Power.target
+#print axioms Frontier.Exact.Power.target_bound
+#print axioms Frontier.Exact.Power.output
+#print axioms Frontier.Exact.Power.solve
+#print axioms Frontier.Exact.Power.active
+#print axioms Frontier.Exact.Power.solve_eq
+#print axioms Frontier.Exact.Power.solve_one
+#print axioms Frontier.Exact.Power.solve_spec
+#print axioms Frontier.Exact.Power.floorGuess
+#print axioms Frontier.Exact.Power.floor_iff
+#print axioms Frontier.Exact.Power.exact_of_width
+#print axioms Frontier.Exact.Power.small
+#print axioms Frontier.Exact.Power.region
+#print axioms Frontier.Exact.Power.region_exact
+#print axioms Frontier.Exact.Power.active_region
+#print axioms Frontier.Exact.Power.uniform_iff
+#print axioms Frontier.Exact.Power.monotone
+#print axioms Frontier.Exact.Power.pts_output
+#print axioms Frontier.Exact.Power.output_time
+#print axioms Frontier.Exact.Power.solve_time
+#print axioms Frontier.Exact.Power.fpt_solve
+#print axioms Frontier.Exact.Power.exact_family
+
+example (P : Poset) (h : P.code.N ≤ 39) :
+    Frontier.Exact.adaptive P = Frontier.Exact.optimal P :=
+  Frontier.Exact.Power.small P h
+
+example (A : Poset → Prop) :
+    (∃ d, ∀ P, A P → Frontier.Exact.Power.active d P = true) ↔
+      ∃ c, ∀ P, A P → Frontier.Exact.Power.region c P :=
+  Frontier.Exact.Power.uniform_iff A
+
+example (M : CostModel) (d : ℕ) (A : Poset → Prop)
+    (h : ∀ P, A P → Frontier.Exact.Power.region d P) :
+    FPTComputable M jumpProblem (Frontier.Exact.Power.solve d) ∧
+      ∀ P, A P → (Frontier.Exact.Power.solve d P).2.2.1 = treewidth (HasseAdj P.code.rel) :=
+  Frontier.Exact.Power.exact_family M d A h
+
+open HasseJump.Frontier.Exact.Power in
+#eval show IO Unit from do
+  unless gate 0 0 0 && !gate 0 1 0 && gate 1 39 0 && !gate 1 40 0 &&
+      gate 2 78 0 && !gate 2 79 0 do
+    throw (IO.userError "fixed power or rounded cutoff")
+  unless [0,1,5,6,10,11].map floorGuess == [0,0,0,1,1,2] do
+    throw (IO.userError "least possible successful guess")
+
+end PowerCutoffAudit
+
 section ExpressionSearchAudit
 open HasseJump.Clique
 
@@ -7347,6 +7427,205 @@ example (M : CostModel) : Search.Automatic M Slots.Syntax.Orientation.vertices :
 
 end ExpressionSearchAudit
 
+section WeightedPortAudit
+open HasseJump.Clique HasseJump.Clique.Verifier
+
+#check Weighted.Bank
+#check Weighted.save
+#check Weighted.load
+#check Weighted.remaining
+#check Weighted.bank
+#check Weighted.load_bank
+#check Weighted.crossing
+#check Weighted.crossing_eq
+#check Weighted.remaining_eq
+#check Weighted.bill
+#check Weighted.bill_congr
+#check Weighted.bill_univ
+#check Weighted.bill_union
+#check Weighted.toll
+#check Weighted.keep
+#check Weighted.fork_eq
+#check Weighted.Key
+#check Weighted.Row
+#check Weighted.start
+#check Weighted.single
+#check Weighted.liftRow
+#check Weighted.paintRow
+#check Weighted.linkRow
+#check Weighted.joinRow
+#check Weighted.Draw
+#check Weighted.Draw.parse
+#check Weighted.draw_of_parse
+#check Weighted.Draw.report
+#check Weighted.Draw.payload
+#check Weighted.Draw.accepted
+#check Weighted.attainable
+#check Weighted.prune
+#check Weighted.prune_unique
+#check Weighted.prune_best
+#check Weighted.candidates
+#check Weighted.table
+#check Weighted.table_unique
+#check Weighted.table_sound
+#check Weighted.Draw.dominated
+#check Weighted.value
+#check Weighted.value_eq
+#check Weighted.recover
+#check Weighted.recover_eq
+#check Weighted.vertices
+#check Weighted.vertices_eq
+#check Weighted.signed_winner
+#check Weighted.limit
+#check Weighted.table_bound
+#check Weighted.work
+#check Weighted.trials
+#check Weighted.trials_bound
+#check Weighted.bill_bound
+#check Weighted.Draw.bound
+#check Weighted.cover_reach
+#check Weighted.oriented
+#check Weighted.oriented_trials
+#check Weighted.independent
+#check Weighted.refined_bound
+#check Weighted.Blocks.line
+#check Weighted.Blocks.support
+#check Weighted.Blocks.colour
+#check Weighted.Blocks.valid
+#check Weighted.Blocks.no_edges
+#check Weighted.Blocks.presents
+#check Weighted.Blocks.marks
+#check Weighted.Blocks.read_marks
+#check Weighted.Blocks.distinct
+#check Weighted.Blocks.realize_marks
+#check Weighted.Blocks.lower
+
+#print axioms Weighted.Bank
+#print axioms Weighted.save
+#print axioms Weighted.load
+#print axioms Weighted.remaining
+#print axioms Weighted.bank
+#print axioms Weighted.load_bank
+#print axioms Weighted.crossing
+#print axioms Weighted.crossing_eq
+#print axioms Weighted.remaining_eq
+#print axioms Weighted.bill
+#print axioms Weighted.bill_congr
+#print axioms Weighted.bill_univ
+#print axioms Weighted.bill_union
+#print axioms Weighted.toll
+#print axioms Weighted.keep
+#print axioms Weighted.fork_eq
+#print axioms Weighted.Key
+#print axioms Weighted.Row
+#print axioms Weighted.start
+#print axioms Weighted.single
+#print axioms Weighted.liftRow
+#print axioms Weighted.paintRow
+#print axioms Weighted.linkRow
+#print axioms Weighted.joinRow
+#print axioms Weighted.Draw
+#print axioms Weighted.Draw.parse
+#print axioms Weighted.draw_of_parse
+#print axioms Weighted.Draw.report
+#print axioms Weighted.Draw.payload
+#print axioms Weighted.Draw.accepted
+#print axioms Weighted.attainable
+#print axioms Weighted.prune
+#print axioms Weighted.prune_unique
+#print axioms Weighted.prune_best
+#print axioms Weighted.candidates
+#print axioms Weighted.table
+#print axioms Weighted.table_unique
+#print axioms Weighted.table_sound
+#print axioms Weighted.Draw.dominated
+#print axioms Weighted.value
+#print axioms Weighted.value_eq
+#print axioms Weighted.recover
+#print axioms Weighted.recover_eq
+#print axioms Weighted.vertices
+#print axioms Weighted.vertices_eq
+#print axioms Weighted.signed_winner
+#print axioms Weighted.limit
+#print axioms Weighted.table_bound
+#print axioms Weighted.work
+#print axioms Weighted.trials
+#print axioms Weighted.trials_bound
+#print axioms Weighted.bill_bound
+#print axioms Weighted.Draw.bound
+#print axioms Weighted.cover_reach
+#print axioms Weighted.oriented
+#print axioms Weighted.oriented_trials
+#print axioms Weighted.independent
+#print axioms Weighted.refined_bound
+#print axioms Weighted.Blocks.line
+#print axioms Weighted.Blocks.support
+#print axioms Weighted.Blocks.colour
+#print axioms Weighted.Blocks.valid
+#print axioms Weighted.Blocks.no_edges
+#print axioms Weighted.Blocks.presents
+#print axioms Weighted.Blocks.marks
+#print axioms Weighted.Blocks.read_marks
+#print axioms Weighted.Blocks.distinct
+#print axioms Weighted.Blocks.realize_marks
+#print axioms Weighted.Blocks.lower
+
+variable {V K : Type} [DecidableEq V] [Fintype V] [DecidableEq K] [Fintype K]
+  {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V lt]
+  {t : Term V K} {D : V → V → Prop} {xs : List V}
+
+example (w : V × V → ℕ) (all : ∀ x, x ∈ xs) (term : t.Presents true D)
+    (reach : ∀ x y, lt x y ↔ Relation.TransGen D x y) :
+    Weighted.value xs w t = maxSel w (coversB lt) :=
+  Weighted.value_eq w all term reach
+
+example (w : V × V → ℕ) (nd : xs.Nodup) (all : ∀ x, x ∈ xs) (term : t.Presents true D)
+    (reach : ∀ x y, lt x y ↔ Relation.TransGen D x y) :
+    let u := Weighted.vertices lt xs w t
+    u ∈ exts lt univ ∧ Weighted.recover xs w t = selOf lt (posUnder u) ∧
+      ∀ v ∈ exts lt univ, bumpWeight lt w v ≤ bumpWeight lt w u :=
+  Weighted.vertices_eq w nd all term reach
+
+example (w : V × V → ℤ) (all : ∀ x, x ∈ xs) (term : t.Presents true D)
+    (reach : ∀ x y, lt x y ↔ Relation.TransGen D x y) :
+    SignedDecisions.trim w (Weighted.recover xs (SignedDecisions.clip w) t) ∈
+      SignedDecisions.winners w lt :=
+  Weighted.signed_winner w all term reach
+
+example (w : V × V → ℕ) :
+    (Weighted.table xs w t).card ≤ Sparse.reportSize (Fintype.card K) *
+      (Fintype.card V + 1)^(Fintype.card K * 2) :=
+  Weighted.table_bound xs w t
+
+example (i : K) (ys : List (K × V)) (all : ∀ x, x ∈ ys) :
+    (Fintype.card V + 1)^(Fintype.card K * 2) ≤
+      (Weighted.table ys (fun _ => 0) (Weighted.Blocks.line i ys)).card :=
+  Weighted.Blocks.lower all _ i
+
+#eval show IO Unit from do
+  let l : Term (Fin 3) (Fin 2) := .fork (.leaf 0 0) (.leaf 1 0)
+  let r : Term (Fin 3) (Fin 2) := .leaf 2 1
+  let a : Fin 3 → Weighted.Bank (Fin 3) (Fin 2) :=
+    fun x d i => if d && i == 0 then some x else none
+  let b : Weighted.Bank (Fin 3) (Fin 2) :=
+    fun d i => if !d && i == 1 then some 2 else none
+  let w : Fin 3 × Fin 3 → ℕ := fun e => if e == (0,2) then 7 else 2^96 + 3
+  let p : Panel (Fin 2) := fun i j => i == 0 && j == 1
+  let q : Panel (Fin 2) := fun _ _ => false
+  unless Weighted.toll w l r (a 0) b p q == 7 &&
+      Weighted.toll w l r (a 1) b p q == 2^96 + 3 &&
+      Weighted.toll w l r (a 1) b q p == 0 do
+    throw (IO.userError "port identity, direction or weight")
+  let kept := Weighted.keep [0,1,2] l r (a 1) b p q
+  unless kept true 0 == none && kept false 1 == none do
+    throw (IO.userError "paired endpoints still exposed")
+  let key := (Weighted.start (Fin 3) (Fin 2)).1
+  let rows := Weighted.prune {(key,2),(key,5),(key,0)}
+  unless rows.card == 1 && decide ((key,5) ∈ rows) do
+    throw (IO.userError "pruning should keep the maximum")
+
+end WeightedPortAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -7496,5 +7775,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 598 || decls == 0 then throwError "Expected 598 project modules, found {mods}"
+  if mods != 612 || decls == 0 then throwError "Expected 612 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

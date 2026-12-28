@@ -2,7 +2,7 @@ import Lean.Util.CollectAxioms
 import MathProofs.HasseJump.SolutionVerdictCost
 import MathProofs.HasseJump.SolutionLeast
 import MathProofs.HasseJump.BagWidths
-import MathProofs.HasseJump.BagAdaptiveTime
+import MathProofs.HasseJump.BagPowerCost
 
 /-! # Focused audit for the automatic solver and its two numerical reports
 
@@ -371,6 +371,86 @@ example (M : CostModel) :
 
 end TernaryWidthAudit
 
+section PowerCutoffAudit
+open HasseJump.Frontier.Transfer.Traversal
+
+#check Frontier.Exact.pts_budget_power
+#check Frontier.Exact.Power.gate
+#check Frontier.Exact.Power.gate_iff
+#check Frontier.Exact.Power.target
+#check Frontier.Exact.Power.target_bound
+#check Frontier.Exact.Power.output
+#check Frontier.Exact.Power.solve
+#check Frontier.Exact.Power.active
+#check Frontier.Exact.Power.solve_eq
+#check Frontier.Exact.Power.solve_one
+#check Frontier.Exact.Power.solve_spec
+#check Frontier.Exact.Power.floorGuess
+#check Frontier.Exact.Power.floor_iff
+#check Frontier.Exact.Power.exact_of_width
+#check Frontier.Exact.Power.small
+#check Frontier.Exact.Power.region
+#check Frontier.Exact.Power.region_exact
+#check Frontier.Exact.Power.active_region
+#check Frontier.Exact.Power.uniform_iff
+#check Frontier.Exact.Power.monotone
+#check Frontier.Exact.Power.pts_output
+#check Frontier.Exact.Power.output_time
+#check Frontier.Exact.Power.solve_time
+#check Frontier.Exact.Power.fpt_solve
+#check Frontier.Exact.Power.exact_family
+
+#print axioms Frontier.Exact.pts_budget_power
+#print axioms Frontier.Exact.Power.gate
+#print axioms Frontier.Exact.Power.gate_iff
+#print axioms Frontier.Exact.Power.target
+#print axioms Frontier.Exact.Power.target_bound
+#print axioms Frontier.Exact.Power.output
+#print axioms Frontier.Exact.Power.solve
+#print axioms Frontier.Exact.Power.active
+#print axioms Frontier.Exact.Power.solve_eq
+#print axioms Frontier.Exact.Power.solve_one
+#print axioms Frontier.Exact.Power.solve_spec
+#print axioms Frontier.Exact.Power.floorGuess
+#print axioms Frontier.Exact.Power.floor_iff
+#print axioms Frontier.Exact.Power.exact_of_width
+#print axioms Frontier.Exact.Power.small
+#print axioms Frontier.Exact.Power.region
+#print axioms Frontier.Exact.Power.region_exact
+#print axioms Frontier.Exact.Power.active_region
+#print axioms Frontier.Exact.Power.uniform_iff
+#print axioms Frontier.Exact.Power.monotone
+#print axioms Frontier.Exact.Power.pts_output
+#print axioms Frontier.Exact.Power.output_time
+#print axioms Frontier.Exact.Power.solve_time
+#print axioms Frontier.Exact.Power.fpt_solve
+#print axioms Frontier.Exact.Power.exact_family
+
+example (P : Poset) (h : P.code.N ≤ 39) :
+    Frontier.Exact.adaptive P = Frontier.Exact.optimal P :=
+  Frontier.Exact.Power.small P h
+
+example (A : Poset → Prop) :
+    (∃ d, ∀ P, A P → Frontier.Exact.Power.active d P = true) ↔
+      ∃ c, ∀ P, A P → Frontier.Exact.Power.region c P :=
+  Frontier.Exact.Power.uniform_iff A
+
+example (M : CostModel) (d : ℕ) (A : Poset → Prop)
+    (h : ∀ P, A P → Frontier.Exact.Power.region d P) :
+    FPTComputable M jumpProblem (Frontier.Exact.Power.solve d) ∧
+      ∀ P, A P → (Frontier.Exact.Power.solve d P).2.2.1 = treewidth (HasseAdj P.code.rel) :=
+  Frontier.Exact.Power.exact_family M d A h
+
+open HasseJump.Frontier.Exact.Power in
+#eval show IO Unit from do
+  unless gate 0 0 0 && !gate 0 1 0 && gate 1 39 0 && !gate 1 40 0 &&
+      gate 2 78 0 && !gate 2 79 0 do
+    throw (IO.userError "fixed power or rounded cutoff")
+  unless [0,1,5,6,10,11].map floorGuess == [0,0,0,1,1,2] do
+    throw (IO.userError "least possible successful guess")
+
+end PowerCutoffAudit
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -387,6 +467,6 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if modules != 183 || declarations == 0 then
-    throwError "Expected 183 project modules, found {modules}"
+  if modules != 186 || declarations == 0 then
+    throwError "Expected 186 project modules, found {modules}"
   IO.println s!"modules={modules} declarations={declarations}"

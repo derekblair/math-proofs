@@ -471,3 +471,17 @@ import MathProofs.HasseJump.ExpressionPower
 import MathProofs.HasseJump.ExpressionSynthesis
 import MathProofs.HasseJump.ExpressionSynthesisTime
 import MathProofs.HasseJump.ExpressionFromOrder
+import MathProofs.HasseJump.BagPowers
+import MathProofs.HasseJump.BagPowerRange
+import MathProofs.HasseJump.BagPowerCost
+import MathProofs.HasseJump.WeightedPorts
+import MathProofs.HasseJump.WeightedCrossing
+import MathProofs.HasseJump.WeightedRows
+import MathProofs.HasseJump.WeightedInvariant
+import MathProofs.HasseJump.WeightedTable
+import MathProofs.HasseJump.WeightedOptimum
+import MathProofs.HasseJump.WeightedRecovery
+import MathProofs.HasseJump.WeightedBounds
+import MathProofs.HasseJump.WeightedPresentation
+import MathProofs.HasseJump.WeightedBlocks
+import MathProofs.HasseJump.WeightedLower
