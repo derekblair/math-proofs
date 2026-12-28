@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–467 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–479 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -5073,6 +5073,118 @@ At M = 18 every double has degree at least three within D by deletion. Thus 3a �
 ### 467   Remaining tests
 
 Remove (5,20,39) at 128 edges and (6,21,41) at 128 and 129. The counts at 126 through 130 edges are 401, 389, 306, 200 and 94, totaling 1,390 in source or 1,384 with §§263–264. The lists still allow (5,21,39) at 129 and 130, now with degree eight on all 26 blanks and private vertices. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# Beyond the second neighborhood
+
+## Two triples, six doubles and 26 vertices of degree eight
+
+### 468   The weight still needed
+
+Return to (t,p,s) = (5,21,39) in the long test at e ≤ 130. Keep x,y,D,B,E,a,b,M,q,C from §§461–466, now using the conclusion δ = 0. Let ε indicate adjacency of x and y. Since C ≥ 33 and the weight is even,
+
+> w = 4(a + b + 2ε) + M ≥ C − 2 + 4q,     w ≥ 32 + 4q.
+
+At w = 32 + 4q we have C ≤ 34 and distinct double labels by §462. We always have M ≤ 18. Deleting a double of degree r in D gives M ≤ 12 + 2r by triangle freedom.
+
+### 469   Counting again at degree five
+
+At a vertex of degree five in Q let N be its neighborhood and R the sum of the five neighbor degrees. The 28 remaining vertices span e − R ≥ 93 edges. They send R − 5 edges into N. Say f have no neighbor there and call them distant. For each member of N at most four vertices see just that member, since with the other four members they form an independent set.
+
+> 56 ≤ R − 5 + 20 + 2f,     R ≤ e − 93 ≤ 37.
+
+Thus f ≥ 2. At equality R = 37 and all five groups of four are full. A distant vertex has degree at most seven since all its neighbors are among the 28, where the independence number is at most seven. Hence it belongs to D or is a triple.
+
+---
+
+# Adjacent triples
+
+## Using every place at the other end
+
+### 470   Equal degrees
+
+Suppose x,y are adjacent. The sides B,E are disjoint. Put h = a + b and let Z consist of the 6 − h doubles on neither side. The triples have complementary labels. By §462 at most four doubles fit entirely on one side or the other, at most three if C ≤ 36. In particular h ≤ 4. Two sixes need h = 4 by §468, then w ≥ 37 − 2 + 8 = 43 against w ≤ 42.
+
+Two fives need h ≥ 2. For either triple with nonempty side, R ≤ 36 since the other triple costs three degrees and a double at least one. Thus at least three distant doubles lie in Z and miss the entire side. Hence h ≤ 3. The h vertices see at most h(3 − h) edges to Z. Inside the two parts of sizes h and 6 − h, triangle freedom allows at most five edges together at h = 2 and four at h = 3. Thus 4h + M ≤ 22, too few.
+
+### 471   A five and a six
+
+Let x have degree five and y six. We need h ≥ 3 and M ≥ 16 by §468, using C ≥ 37 at h = 4. Pick u in B, since otherwise R at x is 38. Its degree in D is at least two. If f ≥ 3 it sees at most b + |Z| − 3 = 3 − a in D, and |Z| ≥ 3. If f = 2 then R = 37 forces a = 1. Besides x, four neighbors of y see just y in N. A neighbor of u in E sees both y and u. Thus u sees at most one in E and |Z| − 2 in Z.
+
+---
+
+# Separated triples
+
+## When the two degrees agree
+
+### 472   Four crossing edges
+
+Both alternatives in §471 force h = 3, a = 1, b = 2 and M = 16 by deletion. Thus w = 36 and the labels are distinct on D. The two members of E use intersecting pairs on the marks of x. By §466 they have two common neighbors in D whose labels must fit y. This gives four fitting doubles against §462.
+
+Now let x,y be nonadjacent fives. Their neighborhoods are disjoint by §391. Outside both closed neighborhoods the 22 vertices have degree sum at least
+
+> 2e − 10 − 2(e − 93) = 176.
+
+Thus all have degree eight. In particular B,E partition D. Each side contains an isolated vertex of D by §469 at the opposite triple, since at most one distant vertex can be the other triple. No double sees more than two across by §391. We need M ≥ 8. Hence both sides have size three and exactly four edges cross. The labels are distinct by §468. Two vertices in E each see two in B, so their labels fit x. Together they exhaust its marks and force y complementary to x. All six doubles then fit, impossible.
+
+### 473   Two sixes with a common double
+
+Put c = |B ∩ E| ≤ 2 and z = 6 + c − a − b. A shared vertex sees only the z missed doubles within D. At c = 1 deletion gives M ≤ 12 + 2z, so 40 ≤ w ≤ 40 − 2z. Distinct pairs allow at most three per side, against a + b = 7. At c = 2 deleting both gives M ≤ 8 + 4z, so w = 40 again. Two distinct shared pairs force identical triple labels. Hence |B ∪ E| ≤ 3, requiring M ≥ 20.
+
+---
+
+# Covering the doubles
+
+## A complete bipartite graph and a small side
+
+### 474   Two sixes without overlap
+
+If c = 0 then w ≥ 40 forces B,E to cover D and M = 16 or 18. At M = 16 the labels are distinct. Here and below a cover with distinct labels and M ≥ 12 is impossible by the crossing argument of §463.
+
+At M = 18 every double sees at least three in D. Thus B,E have size three and all nine edges cross. No pair occurs three times, since the pair has at least five private vertices on its marks and only ten places by §35. Hence each side exhausts the three marks outside its triple. The two sets of marks are disjoint, again forcing complementary triples with all six doubles fitting.
+
+### 475   A five and a six without an edge
+
+Let x be the five. Now c ≤ 1. Each side has size at most four by §282 since at least nine private vertices use its three available marks. A side of four gives M ≤ 12. Indeed the two remaining doubles send at most four edges to it together if adjacent, otherwise at most three each by §391.
+
+Among the 6 − a doubles outside B at least one is distant from x by §469. If c = 1 at least two are distant since y shares a neighbor with x. Each other double outside B sees at most two in B. Counting also the edges outside B by triangle freedom gives
+
+> a = 4 implies M ≤ 6,     a = 3 implies M ≤ 12 − 4c.
+
+---
+
+# The last mixed degrees
+
+## Two neighbors on one side and three on the other
+
+### 476   Nine edges
+
+We need w ≥ 36. At a = 4 we have a + b ≤ 7 and M ≤ 6, too few. At b = 4 we have M ≤ 12, or M ≤ 8 if a = 3 since then c = 1. Thus w ≤ 36, forcing distinct pairs on a side of four, impossible. At a = 3 this leaves only b = 3, c = 0 and M = 12, a distinct cover excluded in §474.
+
+Hence a = 2, b = 3 and M = 16 or 18. Pick v in B outside E since c ≤ 1. At M = 18 all edges between E and its complement in D are present by deletion. Thus B misses E by independence. Both members of B share three neighbors with y, forcing degree seven by §391. At x this gives R = 38, impossible.
+
+### 477   Eight edges
+
+At M = 16 the double labels are distinct. Each pair of members of E uses intersecting labels and has two common neighbors in D by §466. If some double outside E sees at most one in E, both other outsiders see all of E. The first needs degree at least two in D. Hence it meets one of the others, misses E by triangle freedom and meets both others. These two now share four neighbors in D. Their own pairs use at least three marks, leaving at most three distinct pairs for the four.
+
+Thus each outsider sees at least two in E and its label fits y. If B met E, the common member and v would have disjoint labels inside the three marks outside x. Hence both B labels fit y. They exhaust its marks and force complementary triples. Five fitting doubles contradict §462.
+
+---
+
+# Five blanks at 39 incidences
+
+## Only two label inventories remain in the sparse interval
+
+### 478   The private count
+
+Sections 468–477 exclude (5,21,39) through 130 edges. At 39 incidences and at least five blanks, §§305 and 315 leave five blanks and 19 to 22 private vertices. Sections 390–394 exclude 22. The floors at 126 through 128 leave just 129 and 130 edges.
+
+Give every vertex beyond the blanks and private vertices two marks. This leaves 39 − p − 2(29 − p) = p − 19 marks to distribute. Thus p = 19 leaves ten doubles. At p = 20 there are eight doubles and one triple. Neither inventory admits a four-mark label.
+
+### 479   Remaining tests
+
+Remove one combination at each of 129 and 130 edges. The lists at 126 through 130 now have 401, 389, 306, 199 and 93 combinations, totaling 1,388 in source or 1,382 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
