@@ -2035,8 +2035,91 @@ of left payloads and hence at most $2^A$. Even an empty table
 has a stop. Over the joins this gives $S_{\rm op}\le(16+2W_{\rm op})D2^A$.
 The [input bound](URMForestSavedInput.lean) uses the second
 component of the same measured run that gives the program.
-It counts block transfers but leaves physical access to this
-stack and materialization of the decoded lists open.
+This provides a comparison charge for a physical tape.
+
+### Interleaved markers on the waiting tape (PARTIAL, Lean UNVERIFIED)
+
+The [writer](URMOperandWrite.lean) starts with zero and takes
+each operand in row order. Write its $W_{\rm op}$ bits from first
+to last and then a one. Move right after every write. To
+[restore](URMOperandRead.lean), move left and read the marker.
+A one starts a [fixed-width read](URMOperandWord.lean) in which
+each successive bit is prepended. Prepend the resulting operand
+to the accumulated list. The next marker is now exposed. This
+stops on the initial zero, with the original rows in order and
+the caller's entire live prefix intact. Only the scratch contents
+on the free side can have changed.
+
+There are $P$ reads and $P$ writes, each with a move. There are
+$j+1$ stream tests and $j+1$ marker tests. Thus
+$$
+ S_{\rm tape}=\sum_{\rm joins}(4P+2(j+1))\le2S_{\rm op}.
+$$
+This covers an empty table at cost six. At each join let $H_l$
+and $H_r$ be the extra extents of the children in evaluation order.
+The left result determines both $P$ and the right child's starting
+buffer. The [extent](URMOperandSpace.lean) is $H=\max(H_l,P+H_r)$.
+It is unchanged at a unary step and zero at a leaf. Starting with
+$f$ free cells, we end with $\max(f,H)$. The [right turn bound](URMOperandDepth.lean)
+is $H\le\rho(1+2^A(1+W_{\rm op}))$ for at most $\rho$ descents
+into right children on a single path.
+
+The [loop](URMOperandStep.lean) saves on return code $10$ and
+restores on $11$. Its [subtree identity](URMOperandRun.lean)
+preserves the caller's tag, live operands, gate annotations and
+input suffix. Its [first halt](URMOperandStop.lean) remains at
+$2D$. The [linker](URMOperandLink.lean) uses the restored values
+in the jobs and the [input comparison](URMOperandInput.lean)
+applies even when unused bits follow the named input.
+
+### Reversing local jobs on two stacks (PARTIAL, Lean UNVERIFIED)
+
+[Consume](URMJobPairs.lean) the payload and task streams together,
+stopping at the end of either one. For each pair, put a zero and
+the marked canonical key on one stack. Start the other stack with
+a single zero for the node. For each job push its insertion code,
+then its multipliers from outermost to innermost, then its load
+or skip. For each [instruction](URMJobCode.lean) with an operand,
+push the word in forward order before pushing the opcode.
+
+| Bits in pop order | Action of the [loop](URMJobLoop.lean) |
+|---|---|
+| $0$ | Finish the node |
+| $100$ | Restore a key and insert the current result |
+| $101$ | Append a product with the stored operand on the left |
+| $110$ | Set the current operand to the recovered word |
+| $111$ | Append a skip with two copies of the recovered edge operand |
+
+Induct on the task with any pending bits below it. The loop
+produces the same current operand, register contents and clock
+as recursive execution. At insertion the marked key is reversed
+into a plain buffer. Induction on the paired prefix recovers
+the original right fold. Normalization gates can be added when
+pushing and comparison gates when popping.
+
+A pair with $u$ key bits and $r$ words costs
+$$
+ 22+11u+(17+4W_{\rm op})r.
+$$
+The key costs $4u+2$ to store and $7u+3$ to recover. The
+insertion opcode takes six units to write and nine to read,
+including moves and three tests. Allow two input tests per pair.
+Each word adds the same opcode operations, two constructor tests
+and $4W_{\rm op}$ for the word transfers and moves. The final
+input tests and the node stop add seven per node. Each pair
+occupies [exactly](URMJobSpace.lean) $4+2u+(3+W_{\rm op})r$
+cells before the drain. One seed and at most two attachments
+give [$r\le3$](URMJobArity.lean). Use $u\le K_b$ and at most
+$2^A$ payloads per node. The [tree sum](URMJobTree.lean) satisfies
+$$
+ S_{\rm job}\le(80+11K_b+12W_{\rm op})D2^A.
+$$
+The [metered run](URMJobMeter.lean) returns both the state and
+the cumulative job price. Splitting the tape traversal at child
+returns [identifies the second projection](URMJobTrace.lean)
+with this sum. At a join the left return costs zero for jobs.
+The right return uses the operands recovered from the waiting
+tape. The root stop and further observations add zero.
 
 ### Generating and testing rank codes (PARTIAL, Lean UNVERIFIED)
 
@@ -2311,18 +2394,28 @@ sum $Z$ as an allowance, even where its writes overlap the new
 charge. Since $Z\ge2L_{\rm desc}$,
 $Z+W_{\rm put}\le21Z+5$. In [uniform_spooled](URMSpoolUniform.lean)
 five extra powers of $L+B+2\ge2$ suffice for both walks.
+The [new solver](URMOperandSolver.lean) uses the program returned
+by the traversal with all three new stacks. Since
+$2L_{\rm desc}+S_{\rm op}\le Z$ and $S_{\rm tape}\le2S_{\rm op}$,
+the [replacement](URMOperandUniform.lean) keeps the same $21Z+5$
+bound. For $S_{\rm job}$ the [coefficient](URMJobInput.lean)
+is polynomial in the five dimensions. Take the larger degree
+of the two bounds and add five to cover the sum in
+[uniform_jobs](URMJobUniform.lean).
 
 A unit per visit remains. The counts assume free constants and
 wiring. Open costs include field delivery and its control,
-local lists of payloads, actions and jobs,
-buffers in all three readers, physical access to the operand and other stacks,
+materializing local payload and action lists, attaching tasks
+to the child rows, buffers in all three readers, physical access
+to the linker's insertion table and the remaining stacks,
 routing dimension words to writers, dispatch and circuit construction for decoded dimensions,
 implementing the remaining lists and call stacks, other branches and recursion bounds,
 routing other inputs, local values, the remaining constant banks,
 other variable-length transfers, storage and wire access. The
 full bit-time proof remains written only. The
 [paper source](../../../preprints/general-urm-treewidth/paper.tex)
-includes the stack writer, return loop, waiting operands and revised indexing bounds.
+includes the stack writer, return loop, waiting tape, local job stacks
+and revised indexing bounds.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
@@ -2559,6 +2652,28 @@ $5{,}287{,}671\le6{,}081{,}785$. Adding that charge gives
 replay also checked 4,032 nested cases with suffixes, 27,783
 plain reversals, 27,783 marked reversals and 2,646 unary
 transfers. Both live tails and dirty cells varied independently.
+
+The [operand tape](urm-operand-audit.py) passed 10,479 nested
+examples. Each order reached 9,171 live cells and cost
+$4(11{,}785)+2(25)=47{,}190$. The [job replay](urm-job-audit.py)
+passed 10,899 small examples. In each order the 2,042 pairs
+comprised 17 leaf jobs, 1,994 unary jobs and 31 binary jobs.
+The 4,098 words supplied 1,058 loads, 984 skips and 2,056
+products. Exactly 59 of the 2,042 insertions caused a competition.
+All keys, instruction operands, clock changes and 2,535,957
+program bits agreed. The peak for the two stacks together was
+381,733 cells.
+
+| Additional work in each order | Reads | Writes | Moves | Tests | Sum |
+|---|---:|---:|---:|---:|---:|
+| Waiting tape | 11,785 | 11,785 | 23,570 | 50 | 47,190 |
+| Job stacks and plain key output | 3,083,954 | 3,163,282 | 6,247,236 | 112,457 | 12,606,929 |
+
+Using actual key lengths and three words per pair gives a job
+allowance of 18,399,837. Replace the previous 23,720 in the
+writer totals by 47,190 and add the job charge. The resulting
+pre-gate sums are 72,410,097 in array order and 72,423,215 in
+gap order. These replays share the producer and register routines.
 
 Only the table insertion costs changed between orders. In 96 insertion groups the array
 and gap orders differed. The array replay sorted only the reference

@@ -1271,6 +1271,46 @@ The [sum over joins](URMStreamSavedCost.lean) is at most
 $(16+2W_{\rm op})D2^A$, since each left table is bounded by its
 own payload count. The register buffer never goes on this stack.
 
+### Waiting operands and local jobs on tape (PARTIAL, Lean UNVERIFIED)
+
+The [single-head writer](URMOperandWrite.lean) uses the same
+$P=j+1+jW_{\rm op}$ cells as the earlier block. It writes a zero
+and then each operand followed by one. The [reader](URMOperandRead.lean)
+steps left before a read and tests only the markers. Prepending
+each recovered bit and each completed word restores the original
+order. This works with arbitrary old bits beyond the head. The
+new price $4P+2(j+1)$ includes both head movements per cell, the
+input tests and the pop tests. It replaces the earlier block price
+and is at most twice as large.
+
+At a join the [extra tape extent](URMOperandSpace.lean) is the
+larger of the left extent and $P$ plus the right extent. Thus a
+path with at most $\rho$ [right turns](URMOperandDepth.lean) needs
+at most $\rho(1+2^A(1+W_{\rm op}))$ cells above the caller, even
+on a long unary chain. The [dispatcher](URMOperandStep.lean)
+passes the left register buffer directly to the right child.
+The [subtree proof](URMOperandRun.lean) restores the caller's
+operands and the [first halt](URMOperandStop.lean) stays at $2D$.
+
+For local assembly, [pair](URMJobPairs.lean) payloads with tasks
+until one stream ends. One stack receives marked canonical key
+bits. The other receives [instructions](URMJobCode.lean) in
+reverse execution order within each job. The [loop](URMJobLoop.lean)
+loads or skips, multiplies by the child operands from inside out,
+then recovers the key and inserts the result. Popping jobs in
+reverse order reproduces the right fold, including competitions
+at repeated keys. At most [three operand words](URMJobArity.lean)
+are needed per job.
+
+The [meter](URMJobMeter.lean) returns the traversal state and
+the job costs together. Its [trace](URMJobTrace.lean) on the
+released description counts each node's assembly once. The
+[input proof](URMOperandInput.lean) and [solver](URMOperandSolver.lean)
+retain the suffix, optimum, size counts and inverse maps. The
+[bound for both walks](URMJobUniform.lean) includes at most
+$(80+11K_b+12W_{\rm op})D2^A$ for these job stacks. This charge
+starts with the two streams supplied to the local assembler.
+
 ### Generating rank codes in order (PARTIAL, Lean UNVERIFIED)
 
 At an insertion or join the [layout](URMCodeLayout.lean) keeps
@@ -1549,15 +1589,17 @@ for both walks. The [signed report](SIGNED-COUNTING.md)
 gives the formulas.
 
 The full bit-time proof remains written only. Open costs include
-routing and controlling the delivery of fields to the stacks, local
-linker lists, physical access to the operand and other stacks, buffers in all three readers,
+routing and controlling the delivery of fields to the stacks, building
+payload and action lists, attaching tasks to child rows, physical
+access to the linker's insertion table and other stacks, buffers in all three readers,
 routing dimension words, dispatch on decoded counts,
 indexed buffer access, other list and call stack operations, constructing circuits for decoded dimensions,
 wiring and fan-out. Other loops, routing inputs, local values,
 remaining constant banks, variable-length transfers and storage
 also need bit implementations and bounds.
 The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
-includes the stack writer, both scratch tapes, waiting operands and revised walk bounds. The
+includes the stack writer, scratch tapes, waiting tape, local job
+stacks and revised walk bounds. The
 coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending.
 
@@ -1710,6 +1752,16 @@ was $40(152{,}043)+5(13)=6{,}081{,}785$. The replay also covered
 4,032 nested groups and suffix combinations and 58,212 transfers
 between two heads. It shares the trial and producer code with the
 earlier audits. The table above excludes this separate charge.
+
+The [operand tape replay](urm-operand-audit.py) passed 10,479
+nested cases. In each order the four joins used 47,190 operations,
+with 9,171 cells at the peak. The [local job replay](urm-job-audit.py)
+passed 10,899 small cases. Across 129 nodes in each order it
+matched all keys, instructions, operands, clocks and 2,535,957
+program bits. Its two stacks reached 381,733 cells together.
+Adding the writer, replacing the old operand price and including
+12,606,929 operations for local jobs gives 72,410,097 operations
+in array order and 72,423,215 in gap order before gates.
 
 Each run of 2,160 groups used 183,277,032 gates. Counting the
 enables took 33,935, advancing the counter 10,368,854, admission

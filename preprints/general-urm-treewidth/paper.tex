@@ -3529,6 +3529,14 @@ $u\le K_b$. The total job charge therefore satisfies
 \[
  S_{\rm job}\le(80+11K_b+12W_{\rm op})D2^A.
 \]
+Each transition returns both its next state and its local job
+charge. Projecting the state after any number of steps recovers
+the previous traversal. For the charge, split the run at each
+child return. The left return contributes zero, the right return
+uses the recovered operands, and a leaf or unary node contributes
+its own gather once. The root stop and all later observations add
+zero. This identifies the sum on the released description without
+an additional pass.
 
 \paragraph{Reading a group (unverified Lean draft).}
 Use the dimensions recovered by the scan. At insertion write the child row
