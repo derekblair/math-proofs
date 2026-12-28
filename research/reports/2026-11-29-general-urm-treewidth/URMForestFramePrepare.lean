@@ -9,20 +9,27 @@ def enoughDepth (t B N q m : ℕ) (xs : List Bool) :=
   let c := readOutline t (Nat.log 2 q) N (slotInput t N q xs).1
   Template.depth (description (Nat.log 2 m + 1 + B) m c.value) ≤ N
 
-theorem framedRead_eq (t B N q m : ℕ) (xs : List Bool) (le : enoughDepth t B N q m xs) :
+/-- The bounded observation uses the node count. Height alone need
+not bound the number of loop transitions on a branching input. -/
+def enoughNodes (t B N q m : ℕ) (xs : List Bool) :=
+  let c := readOutline t (Nat.log 2 q) N (slotInput t N q xs).1
+  Stream.Returns.nodes (description (Nat.log 2 m + 1 + B) m c.value) ≤ N
+
+theorem framedRead_eq (t B N q m : ℕ) (xs : List Bool) (le : enoughNodes t B N q m xs) :
     let w := wordRead t B N q m xs
     let tree := decoded t N (Nat.log 2 q) xs
     let o := (readOutline t (Nat.log 2 q) N (slotInput t N q xs).1).value
     let H := Stream.Frames.headers (description (Nat.log 2 m + 1 + B) m o)
+    let D := total (fun _ => 1) tree
     framedRead t B N q m xs =
-      ⟨w.value,w.gates+total (TableTape.Raw.nodeCost m) tree,w.traffic+4*H,
-        w.control+total (TableTape.Raw.nodeTests m) tree+H⟩ := by
+      ⟨w.value,w.gates+total (TableTape.Raw.nodeCost m) tree,w.traffic+4*H+8*D,
+        w.control+total (TableTape.Raw.nodeTests m) tree+H+2*D⟩ := by
   let c := readOutline t (Nat.log 2 q) N (slotInput t N q xs).1
   have h := framedAt_eq t B N q m (Nat.log 2 q) c le
   dsimp only [c] at h
   simp only [framedRead,wordRead,h] <;> rfl
 
-theorem framedRead_bound (t B N q m : ℕ) (xs : List Bool) (le : enoughDepth t B N q m xs) :
+theorem framedRead_bound (t B N q m : ℕ) (xs : List Bool) (le : enoughNodes t B N q m xs) :
     let b := t+1
     let z := framedRead t B N q m xs
     let p := z.value.result.value
@@ -31,7 +38,7 @@ theorem framedRead_bound (t B N q m : ℕ) (xs : List Bool) (le : enoughDepth t 
     z.gates ≤ p.visits * (visitLimit b + framedLimit b) +
       TableTape.widthLimit b * (D * 2^(attemptBits b+attemptBits b)) ∧
     z.traffic ≤ p.visits * CodeGen.trafficLimit b + slots * TableTape.transfers b +
-      (8*D + 24*p.visits) ∧
+      (16*D + 24*p.visits) ∧
     z.control ≤ p.visits * 7 + slots * TableTape.insertTests b + p.transfers :=
   framedAt_bound t B N q m (Nat.log 2 q) (readOutline t (Nat.log 2 q) N (slotInput t N q xs).1) le
 
@@ -58,10 +65,25 @@ theorem prepare_depth (valid : td.RootValid G t) (B : ℕ) (a : Input V)
       (Allocation.namedInput B td a Q D) := by
   simpa only [List.append_nil] using named_depth valid B a Q D []
 
+theorem named_nodes (valid : td.RootValid G t) (B : ℕ) (a : Input V)
+    (Q D : Finset (Sym2 V)) (tail : List Bool) :
+    enoughNodes t B td.nodeCount (Fintype.card V) td.introEdges.card
+      (Allocation.namedInput B td a Q D ++ tail) := by
+  have d : Nat.log 2 (Fintype.card V) = Dense.vertexLog V := rfl
+  simp only [enoughNodes,Stream.Returns.description_nodes,slotInput,d,Allocation.namedInput,
+    List.append_assoc,Allocation.read_named,Allocation.translate_root valid,emit_spec,read_root]
+  rw [root,tree_eq,schedule_nodes] <;> exact le_rfl
+
+theorem prepare_nodes (valid : td.RootValid G t) (B : ℕ) (a : Input V)
+    (Q D : Finset (Sym2 V)) :
+    enoughNodes t B td.nodeCount (Fintype.card V) td.introEdges.card
+      (Allocation.namedInput B td a Q D) := by
+  simpa only [List.append_nil] using named_nodes valid B a Q D []
+
 theorem framedPrepare_eq (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     (Q D : Finset (Sym2 V)) :
     (framedPrepare t B td a Q D).value = Allocation.prepare t B td a Q D := by
-  rw [framedPrepare,framedRead_eq _ _ _ _ _ _ (prepare_depth valid B a Q D)]
+  rw [framedPrepare,framedRead_eq _ _ _ _ _ _ (prepare_nodes valid B a Q D)]
   exact wordPrepare_eq t B td a Q D
 
 theorem framedPrepare_bounds (valid : td.RootValid G t) (B : ℕ) (a : Input V)
@@ -73,13 +95,13 @@ theorem framedPrepare_bounds (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     z.gates ≤ p.visits * (visitLimit b + framedLimit b) +
       TableTape.widthLimit b * (td.nodeCount * 2^(attemptBits b+attemptBits b)) ∧
     z.traffic ≤ p.visits * CodeGen.trafficLimit b + slots * TableTape.transfers b +
-      (8*td.nodeCount + 24*p.visits) ∧
+      (16*td.nodeCount + 24*p.visits) ∧
     z.control ≤ p.visits * 7 + slots * TableTape.insertTests b + p.transfers := by
   simpa only [framedPrepare,decoded_nodes valid B a Q D] using
-    framedRead_bound _ _ _ _ _ _ (prepare_depth valid B a Q D)
+    framedRead_bound _ _ _ _ _ _ (prepare_nodes valid B a Q D)
 
 /-- Add the two description transfers to all measured decisions.
-Framing uses one length. Carries and pop decisions share the other. -/
+Framing uses one length. Carries, list pops and returns share the other. -/
 theorem framedPrepare_total (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     (Q D : Finset (Sym2 V)) :
     let z := framedPrepare t B td a Q D
@@ -101,6 +123,8 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.framedRead_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.named_depth
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.prepare_depth
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.named_nodes
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.prepare_nodes
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.framedPrepare_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.framedPrepare_bounds
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.framedPrepare_total

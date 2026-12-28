@@ -11,13 +11,13 @@ theorem rest_eq (valid : td.RootValid G t) (B : ℕ)
     (a : Input V) (Q D : Finset (Sym2 V)) (tail : List Bool) :
     (framedRead t B td.nodeCount (Fintype.card V) td.introEdges.card
       (Allocation.namedInput B td a Q D ++ tail)).value.result.rest = tail := by
-  simp only [framedRead_eq _ _ _ _ _ _ (named_depth valid B a Q D tail),wordRead_eq,Forest.read_eq]
+  simp only [framedRead_eq _ _ _ _ _ _ (named_nodes valid B a Q D tail),wordRead_eq,Forest.read_eq]
   exact Allocation.rest_eq valid B a Q D tail
 
 /-- Apply the solver and index laws with the Boolean forest circuit
 in each trial and word readers for child scans, raw pops, insertion
 probes and description payloads. Bit stacks drive all payload and
-action lists, including the three levels at a join. -/
+action lists, and a two-bit return stack drives the traversal. -/
 theorem scan_solver (valid : td.RootValid G t) (B : ℕ)
     (a : Input V) (hw : ∀ e ∈ td.introEdges, (a.weight e).natAbs ≤ 2^B)
     (Q D : Finset (Sym2 V)) :
