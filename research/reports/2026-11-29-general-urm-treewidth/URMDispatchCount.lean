@@ -10,7 +10,7 @@ def rawTests (m : ℕ) (t : Tree b) :=
   marked b false (pile (rawStates m t) [false]).1
 
 def bothTests (us : List (State b)) :=
-  marked b true (pack us ++ []) + marked b true (pack us.reverse ++ [])
+  marked b true (TableTape.pack us ++ []) + marked b true (TableTape.pack us.reverse ++ [])
 
 theorem rawTests_eq (m : ℕ) (t : Tree b) :
     rawTests m t = (rawStates m t).length*(2*depth b) := by

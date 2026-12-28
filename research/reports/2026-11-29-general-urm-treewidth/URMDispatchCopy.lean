@@ -9,7 +9,7 @@ bits for the opposite stack. One carry controls both destinations.
 Even bits beyond the declared ports are copied. -/
 def tee (k : ℕ) (x : Bus h) (xs : List Bool) :
     Raw.Meter (Readout (Bus k)) × List Bool :=
-  let z := down x
+  let z := TableTape.down x
   if z.value.2 then
     match xs with
     | [] => (⟨⟨zero k,[],0⟩,z.gates,1⟩,[])
@@ -28,10 +28,10 @@ theorem tee_eq (k : ℕ) (x : Bus h) (xs : List Bool) :
   induction xs generalizing k x with
   | nil =>
     rw [tee,Raw.fixed]
-    cases e : (down x).value.2 <;> simp [e,no_lanes]
+    cases e : (TableTape.down x).value.2 <;> simp [e,no_lanes]
   | cons y ys ih =>
     rw [tee,Raw.fixed]
-    cases e : (down x).value.2 <;> simp only [e,Bool.false_eq_true,if_false,
+    cases e : (TableTape.down x).value.2 <;> simp only [e,Bool.false_eq_true,if_false,
       if_true,if_pos (rfl : true = true),no_lanes,ih,lane_eq]
 
 theorem tee_port (k : ℕ) (x : Bus h) (xs : List Bool) :
