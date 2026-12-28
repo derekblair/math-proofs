@@ -1,6 +1,6 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 75 · PARTIAL and UNVERIFIED.** [Seven Python replays](#tranche-75-replays) passed on nibbles. The last completed library audit covers tranche 21. The [proof map](../../../lean/docs/hasse-jump.md#tranche-75-drafts) describes the new Lean drafts. The [TeX](../../../preprints/hasse-jump-treewidth/paper.tex) includes tranche 75. The [PDF](../../../preprints/hasse-jump-treewidth/paper.pdf) is still the 56-page tranche 42 render. The [handoff to bakkie](../../../VERIFY-196.md#tranche-75-checks) covers the fresh build, audits, kernel replays and paper render.
+**Tranche 76 · PARTIAL and UNVERIFIED.** [Eleven Python replays](#tranche-76-replays) passed on nibbles. The last completed library audit covers tranche 21. The [proof map](../../../lean/docs/hasse-jump.md#tranche-76-drafts) describes the new weighted reduction. The [TeX](../../../preprints/hasse-jump-treewidth/paper.tex) includes tranche 76. The [PDF](../../../preprints/hasse-jump-treewidth/paper.pdf) remains the 56-page tranche 42 render. The [handoff to bakkie](../../../VERIFY-196.md#tranche-76-checks) covers the fresh build, audits, kernel replays and paper render.
 
 The [joint audit](JumpStarAudit.lean) uses PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. Compile the 27 joint proof modules before the audit, inserting [JumpStarDistinct](JumpStarDistinct.lean) immediately after [JumpStarCalls](JumpStarCalls.lean) in the tranche 73 order. The original research note and earlier verification records below describe their respective stages.
 
@@ -953,3 +953,26 @@ On selected instances, 602 one-bag program comparisons check 158,042 prefix quer
 [The cutoff replay](jump_two_replay.py) applies the budget with $L=4,e=0$ to the same 4,474 labelled orders. It assembles 2,554 and uses the sweep on 1,920. An induced four-vertex path occurs in 3,456 orders. The path test and two-colour search agree on the obstruction in each reading. Without an induced path the replay checks the two-neighbourhood and four-profile bounds per component.
 
 The comparisons use 486 unrestricted minima through four vertices and 8,462 minima truncated at three on five vertices. The latter search decides whether two colours suffice. A value of three alone certifies only a lower bound. In 5,140 readings the assembly branch or $B\le1$ gives exactness. The 38 additional controls through 64 vertices use chains, repeated layers, matchings, larger cutoffs and positive degrees. Two above-cutoff examples switch to exact assembly as the degree increases. In 48 readings the sweep uses extra colours compared with a known optimum. All three new scripts use seed 75196 for their shuffled examples.
+
+## Tranche 76 replays
+
+**PARTIAL and UNVERIFIED.** Eleven Python replays passed with assertions enabled on nibbles. The [proof map](../../../lean/docs/hasse-jump.md#tranche-76-drafts) and [verification record](../../../VERIFY-196.md#tranche-76-checks) describe the pending Lean checks. The [paper](../../../preprints/hasse-jump-treewidth/README.md#tranche-76-draft) explains why the weights matter.
+
+### Clique from a weighted grid
+
+Run `python3 -B -u jump_grid_replay.py` here. The [replay](jump_grid_replay.py) constructs the two-level order directly from the row, cell and column indices. It interprets a common tape in both modes, checking the final colours and the entire edge set for each mode. The 29 distinct tapes cover orders through 384 vertices. Up to 48 vertices it also calls the [earlier interpreter](jump_expression_search_replay.py).
+
+The source comparison enumerates increasing cliques. Independently, the target search takes one paid pair per block and prunes cycles by contracting those pairs and removing sources. A second encoding reverses the graph matrix and adds loops. It must yield the same paid pairs. On each padded instance the replay subtracts one winner if $q>0$ and checks the validity flag at that same zero-based index. The empty clique gives one winner and a valid index zero.
+
+| Cases | Instances | Source cliques | Full sets without padding | Full sets with padding | Partial choices tested | Cycles rejected |
+|---|---:|---:|---:|---:|---:|---:|
+| All 76 labelled simple graphs through four vertices, $0\le q\le3$ | 304 | 599 | 599 | 827 | 137,408 | 104,196 |
+| Five through seven vertices, $2\le q\le4$ | 45 | 277 | 277 | 322 | 346,063 | 309,987 |
+
+The second row uses seed 76196 and edge probabilities $0,1/4,1/2,3/4,1$. Each of the 2,025 full sets yields a literal extension. Its order respects every comparison and the set of consecutive comparable pairs is exactly the selection. For 1,475,364 possible extra pairs with both endpoints unused, the replay finds a conflicting rectangle. It counts distinct selections. Different extensions realizing the same selection make no further contribution.
+
+On orders through 18 vertices the replay also enumerates all feasible matchings. The 13,482 comparisons across 162 weightings check the optimum and all sets reaching the threshold with both zero and negative penalties. Two negative controls expose the role of the construction. Removing reverse contacts permits inconsistent choices for a triangle on two vertices. Allowing a mixed ordinary and sentinel diagonal pair adds a spurious winner.
+
+### Regression checks
+
+The ten earlier replays cover [weighted ports](jump_weighted_ports_replay.py), [weighted indexing](jump_weighted_index_replay.py), [signed subsets](jump_required_subsets_signed_replay.py), [band sweeps](jump_band_replay.py), [strong components](jump_scc_replay.py), [two colours](jump_two_replay.py), [assembly](jump_assembly_replay.py), [intervals](jump_interval_replay.py), [atoms](jump_atoms_replay.py) and [distinct queries](jump_distinct_replay.py). The checks use their default inputs. These finite runs leave the formal reductions and their cost proofs pending.

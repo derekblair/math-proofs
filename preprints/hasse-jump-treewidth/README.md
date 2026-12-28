@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 75 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-75-draft) covers signed queries after cutting to strong components, a common expression for both readings and exact palette decisions through two. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 75. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`. Verification and regeneration are [pending on bakkie](../../VERIFY-196.md#tranche-75-checks).
+**Tranche 76 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-76-draft) reduces Clique to weighted optimization, counting and one index test on height-two orders with bounded Hasse palettes. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 76. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`. Verification and regeneration are [pending on bakkie](../../VERIFY-196.md#tranche-76-checks).
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 75 draft) | `c79bdbb40bd07f9691bc615ca5b4c95514e0acc094b44967660a2eca67d8b693` |
+| [paper.tex](paper.tex) (tranche 76 draft) | `078225eeb168be143da428980299fc44c77739a0e0bef5fdc3d3c3245c74f857` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 28 December 2026, tranche 75 draft, math-proofs PR \#196},
+  note = {Preprint, 28 December 2026, tranche 76 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -591,3 +591,15 @@ The unrestricted automatic bound for one minimum-width tape and the general pale
 | `sec:two-search`, `lem:two-search`, `thm:two-search` | Two colours imply at most four order profiles per component. A polynomial budget test chooses between exact assembly and the sweep. In either mode the output decides every threshold through two and attains the minimum on success or when $B\le1$. | The test uses fixed constants $L\ge4$ and $e\ge0$. On failure the least palette is at least three and the sweep can use more than the minimum. |
 
 The unrestricted palette-only bounds for signed batches and for discovering a least-palette expression remain open. This tranche leaves exact treewidth search and the joint counting reduction unchanged.
+
+## Tranche 76 draft
+
+**PARTIAL and UNVERIFIED.** The [proof map](../../lean/docs/hasse-jump.md#tranche-76-drafts) covers the grid construction, [Python replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-76-replays) and pending [coordinator checks](../../VERIFY-196.md#tranche-76-checks). The tracked PDF predates this section.
+
+In `sec:grid-hardness`, the order depends only on the vertex count $n$ and the requested clique size $q$. The graph edges enter through the weight matrix. Write $m=q^2+2q$. The order has $2m(n+1)$ vertices, height at most two and both Hasse palettes at most $4m+1$.
+
+* **Threshold.** In `thm:grid-hardness`, the first zero-one matrix permits score $m$ exactly for graphs with a $q$-clique. This works for feasible sets and for the total weight of actual bumps.
+* **Known optimum.** With the second matrix the optimum is always $m$. The number of winning sets equals the number of $q$-cliques plus one when $q>0$. For $q=0$ the empty word occurs once. At full score no further pair can occur in a realizing extension, even at weight zero.
+* **Consequence.** In `cor:grid-hardness`, an FPT algorithm in either least palette for the optimum or for a single validity flag in the signed batch would put every problem of W[1] in FPT. A whole count, followed by subtraction of the known offset, suffices for the bounded clause width counting class. The parsimonious statement concerns the suffix after the skip.
+
+The inputs have independently specified weights. The count concerns distinct optimal required sets. Their realizing extensions can have multiplicities. General minimum-palette discovery, the earlier packet generation bounds and the Lean audits remain open.

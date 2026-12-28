@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 75.** The [new drafts](#tranche-75-drafts) minimize two signed probe parameters over admissible cuts, generate one expression for both readings and decide palette thresholds through two. See the [coordinator handoff](../../VERIFY-196.md#tranche-75-checks). The last completed library audit covers tranche 21. The TeX includes tranche 75 and the PDF remains at tranche 42.
+**PARTIAL and UNVERIFIED, tranche 76.** The [new drafts](#tranche-76-drafts) reduce Clique to weighted queries parameterized by either least Hasse palette. See the [coordinator handoff](../../VERIFY-196.md#tranche-76-checks). The last completed library audit covers tranche 21. The TeX includes tranche 76 and the PDF remains at tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -1537,3 +1537,26 @@ The 33 named exports in `HasseJump.Clique.Search.Two` use fixed $L\ge4,e\ge0$. W
 | [ExpressionTwoExact](../MathProofs/HasseJump/ExpressionTwoExact.lean) [ExpressionTwoCost](../MathProofs/HasseJump/ExpressionTwoCost.lean) | `discover_spec` gives a valid tape. `truncated` identifies the output and least palettes after taking the minimum with three. `accepts_iff` decides thresholds through two. `exact_of_test` and `exact_of_band` give exactness on success or $B\le1$. `pts_exact_branch`, `pts_discover` and `pts_accepts` charge both branches for fixed constants. |
 
 The signed minima are specific to the admissible cuts. The distance bound depends on the supplied numbering. Neither result supplies the general FPT bound in the least palette alone for signed batches or for discovery of a minimum palette.
+
+## Tranche 76 drafts
+
+**PARTIAL and UNVERIFIED.** The [paper](../../preprints/hasse-jump-treewidth/README.md#tranche-76-draft) and [grid replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-76-replays) cover the new G4 argument. The [audit](../HasseJumpAudit.lean) has 158 new paired queries, seven examples and one execution block. See the [build handoff](../../VERIFY-196.md#tranche-76-checks). All names below are in `HasseJump.Clique.Grid`.
+
+### G4. What a weighted query reveals
+
+For a graph on $n$ vertices and clique size $q$, put $m=q^2+2q$. The order has $2m(n+1)$ vertices independent of the graph edges. Both Hasse palettes are at most $4m+1$. The arbitrary input weights carry the edge relation. With the last value disabled, score $m$ decides Clique. Enabling it makes $m$ a known optimum and yields one winner per clique plus one if $q>0$. The zero-based index test and the counting correction both use this offset. The proof applies with zero penalties as well as with strictly negative penalties.
+
+| Sources | Proof obligation |
+|---|---|
+| [GridBlocks](../MathProofs/HasseJump/GridBlocks.lean) [GridBoard](../MathProofs/HasseJump/GridBoard.lean) | `cases_block` covers the three number ranges. `incidences` and `boardEquiv` identify compatible endpoint assignments with one word on the grid. The diagonal identifies the row and column words. |
+| [GridClique](../MathProofs/HasseJump/GridClique.lean) [GridPadding](../MathProofs/HasseJump/GridPadding.lean) | `ordinary` reads the symmetrized graph, `forget_bijective` enforces one increasing word per clique, and `word_count` treats the sentinel and the empty word separately. |
+| [GridScoreBound](../MathProofs/HasseJump/GridScoreBound.lean) [GridScoreRead](../MathProofs/HasseJump/GridScoreRead.lean) | `rectangle` rules out different selected pairs with both opposite corners present. `score_bound` charges one paid pair per block. `decode_quota` uses every block and recovers consistent values from a full selection. |
+| [GridScoreBuild](../MathProofs/HasseJump/GridScoreBuild.lean) [GridScore](../MathProofs/HasseJump/GridScore.lean) | `encode_quota` ties selected endpoints at a common block rank and places unused vertices outside. `quota_iff`, `optimum_iff` and `winner_quota` cover the threshold, optimum and each winning matrix. |
+| [GridSaturation](../MathProofs/HasseJump/GridSaturation.lean) [GridScoreCount](../MathProofs/HasseJump/GridScoreCount.lean) | `saturated` tests a proposed extra pair against one or the other endpoint block. `exact_bumps` applies the test to the full realized set. `winner_count` counts compatible assignments bijectively even when other pairs are free. |
+| [GridPalette](../MathProofs/HasseJump/GridPalette.lean) [GridOrder](../MathProofs/HasseJump/GridOrder.lean) | `palette` groups vertices by value, distinguishing old and new vertices on each shore in every block. `joint`, `short`, `wiring` and `widths` specialize this to numbered height-two orders and both palette minima. |
+| [GridQuery](../MathProofs/HasseJump/GridQuery.lean) [GridCorrect](../MathProofs/HasseJump/GridCorrect.lean) | `weight_eq` reads the encoded sign and magnitude, `threshold` tests for a clique, and `weighted_extension` treats actual bumps with nonnegative weights. `known`, `full_count` and `empty_prefix` address padded instances and the original prefix interface. |
+| [GridCost](../MathProofs/HasseJump/GridCost.lean) [GridReduction](../MathProofs/HasseJump/GridReduction.lean) | `pts_query` charges all three matrices from the graph code. `hard_score` concerns threshold decision. `hard_count` gives a parsimonious reduction to the number of winners after skipping a specified initial segment. On the image the skip is zero or one. |
+| [GridCounter](../MathProofs/HasseJump/GridCounter.lean) [GridValue](../MathProofs/HasseJump/GridValue.lean) | `pull_exact` and `pull_binary` use one whole count, including the cost of decoding and subtraction. `ceiling` bounds the comparison even on negative instances, `collapse_value` uses only the optimum and `actual` identifies the full bump set of each padded winner. |
+| [GridFlag](../MathProofs/HasseJump/GridFlag.lean) [GridConsequence](../MathProofs/HasseJump/GridConsequence.lean) | `flag_iff` asks for one zero-based index. `hard_flag` and `collapse` transfer the result to the existing signed batch function. `flag_time` uses constant-cost projections and a lookup at zero, with no size assumption on the remaining replies. |
+
+The palette bound is structural. The reductions start from a graph and supply the order and weights. They do not charge supplying an expression to the target. The unweighted queries and general minimum-palette discovery are separate questions. The decision reductions give an implication to W[1] tractability, with no separation assumption in their proofs.
