@@ -63,6 +63,46 @@ def one_triple():
     print('one triple comparisons', checked, 'before equality', sorted(left))
 
 
+def walk_bounds():
+    # Test the scalar relaxations used in the proof separately from
+    # the graph enumeration. Even odd internal masses are included.
+    separate = joined = 0
+    for a, b, i, j in product(range(7), range(7), range(2), range(2)):
+        q = i+j
+        for m in range(19):
+            if 4*(a+b)+m >= 38+4*q:
+                for c in range(min(a, b, q)+1):
+                    z = 6+c-a-b
+                    if z < 0:
+                        continue
+                    separate += 1
+                    if c:
+                        assert m > 12+2*z
+                    elif m == 18:
+                        assert 3*a > (6-a)*(2+i) or 3*b > (6-b)*(2+j)
+                    else:
+                        assert z == q == 0 and m > (6-a)*(2+i)+(6-b)*(2+j)
+            w = 4*(a+b+2)+m
+            if a+b > 4 or w < 38+4*q:
+                continue
+            joined += 1
+            if a+b < 4 or q:
+                assert m == 18 and 12+4*q+3*9 > w
+            else:
+                assert m >= 14 and w == 24+m
+    # On the four touched doubles the lower bound on H is the sum
+    # of the lower bounds on J and K. No integrality of N/2 is used.
+    last = 0
+    for n, e, f in product(range(3), range(5), range(9)):
+        m = n+2*e+2*f
+        if m < 14 or (n and f > 4) or (e and f > 6):
+            continue
+        last += 1
+        assert 3*(max(4+2*e, f-2)+(f+1)//2) > 12+m
+    assert min(separate, joined, last) > 0
+    print('walk comparisons, separate, joined, four touched', separate, joined, last)
+
+
 def graphs():
     pairs = list(combinations(range(6), 2))
     for mask in range(1 << len(pairs)):
@@ -162,5 +202,6 @@ if __name__ == '__main__':
         raise SystemExit('checks require assertions')
     ledgers()
     one_triple()
+    walk_bounds()
     two_triples()
     census()
