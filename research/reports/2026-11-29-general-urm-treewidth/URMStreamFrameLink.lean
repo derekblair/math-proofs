@@ -21,14 +21,15 @@ theorem link_tape (t N g m : ℕ) (ps : List (Bus (k+1) × Bus (k+1)))
     (le : Template.depth data ≤ N) (tail : List Bool) :
     let a := Stream.link t N g m ps ds (tape data ++ tail)
     link t N g m ps ds (tape data ++ tail) =
-      ⟨a.out,scriptCharge gates data,2*headers data,
+      ⟨a.out,scriptCharge gates data,4*headers data,
         a.tests+scriptCharge carries data+headers data⟩ := by
   simp only [link,Stream.link,readNode_eq data ok N le,linkNode_prefix data N le,
     linkNode_tests data N le]
 
 /-- One write and one read already occur in the transfer bound.
-The two transfers bound the stack traffic. They also bound the
-decisions since the pop tests and carries share one length. -/
+The two transfers bound the decisions since pop tests and carries
+share one length. Double the transfer allowance to include scratch
+accesses and the corresponding head moves. -/
 theorem link_script (t N g m : ℕ) (o : Outline (t+1) k)
     (ds : List (PairData ((k+1)+(k+1)) n))
     (le : Template.depth (description n m o) ≤ N) (tail : List Bool) :
@@ -36,9 +37,9 @@ theorem link_script (t N g m : ℕ) (o : Outline (t+1) k)
     let a := Stream.link t N g m (pairs o) ds w.1
     let z := link t N g m (pairs o) ds w.1
     z = ⟨a.out,total (TableTape.Raw.nodeCost m) (openTree o),
-      2*headers (description n m o),
+      4*headers (description n m o),
       a.tests+total (TableTape.Raw.nodeTests m) (openTree o)+headers (description n m o)⟩ ∧
-    z.traffic ≤ w.2+z.value.reads ∧ z.control ≤ w.2+z.value.reads := by
+    z.traffic ≤ 2*(w.2+z.value.reads) ∧ z.control ≤ w.2+z.value.reads := by
   let data := description n m o
   have h := (Stream.link t N g m (pairs o) ds (tape data ++ tail)).small
   have c := headers_carries data
@@ -50,7 +51,7 @@ theorem link_script (t N g m : ℕ) (o : Outline (t+1) k)
   constructor
   · simp only [description_gates,description_carries]
   · have allowance {f r l u v : ℕ} (hf : f ≤ r) (hc : u+v ≤ l) (hr : r = l) :
-        2*v ≤ l+r ∧ f+u+v ≤ l+r := by constructor <;> omega
+        4*v ≤ 2*(l+r) ∧ f+u+v ≤ l+r := by constructor <;> omega
     exact allowance h c reads
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Frames

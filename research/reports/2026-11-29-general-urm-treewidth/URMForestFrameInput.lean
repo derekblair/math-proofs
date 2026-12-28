@@ -28,7 +28,7 @@ theorem framedAt_eq (t B N q m k : ℕ) (c : Readout (Outline (t+1) k))
     let tree := openTree c.value
     let H := Stream.Frames.headers (description (Nat.log 2 m + 1 + B) m c.value)
     framedAt t B N q m k c =
-      ⟨a.value,a.gates+p.gates+total (TableTape.Raw.nodeCost m) tree,a.traffic+2*H,
+      ⟨a.value,a.gates+p.gates+total (TableTape.Raw.nodeCost m) tree,a.traffic+4*H,
         a.control+p.tests+total (TableTape.Raw.nodeTests m) tree+H⟩ := by
   let d := readDense (k+1) q (Nat.log 2 m + 1 + B) c.rest
   have h := (Stream.Frames.link_script t N (d.value.value.length-m) m c.value
@@ -38,8 +38,8 @@ theorem framedAt_eq (t B N q m k : ℕ) (c : Readout (Outline (t+1) k))
 
 def framedLimit (b : ℕ) := Stream.arithmeticLimit b + TableTape.Raw.gateLimit b
 
-/-- The list stacks add at most four transfers per node and twelve
-per visit. All description decisions still fit two tape lengths. -/
+/-- Scratch transfers and moves add at most eight per node and
+twenty-four per visit. All description decisions still fit two tape lengths. -/
 theorem framedAt_bound (t B N q m k : ℕ) (c : Readout (Outline (t+1) k))
     (le : Template.depth (description (Nat.log 2 m + 1 + B) m c.value) ≤ N) :
     let b := t+1
@@ -50,7 +50,7 @@ theorem framedAt_bound (t B N q m k : ℕ) (c : Readout (Outline (t+1) k))
     z.gates ≤ p.visits * (visitLimit b + framedLimit b) +
       TableTape.widthLimit b * (D * 2^(attemptBits b+attemptBits b)) ∧
     z.traffic ≤ p.visits * CodeGen.trafficLimit b + slots * TableTape.transfers b +
-      (4*D + 12*p.visits) ∧
+      (8*D + 24*p.visits) ∧
     z.control ≤ p.visits * 7 + slots * TableTape.insertTests b + p.transfers := by
   let n := Nat.log 2 m + 1 + B
   let d := readDense (k+1) q n c.rest
@@ -61,10 +61,10 @@ theorem framedAt_bound (t B N q m k : ℕ) (c : Readout (Outline (t+1) k))
   have h := Stream.Frames.link_script t N (d.value.value.length-m) m c.value d.value.value le []
   have tests : z.control ≤ w.2+z.value.reads := by
     simpa only [z,w,a,Stream.wordProduce_eq] using h.2.2
-  have marks : z.traffic ≤ 4*total (fun _ => 1) (openTree c.value) + 12*a.value.value.visits := by
+  have marks : z.traffic ≤ 8*total (fun _ => 1) (openTree c.value) + 24*a.value.value.visits := by
     simp only [z,w,a,Stream.wordProduce_eq,h.1]
     simp only [Stream.produce_eq,Stream.reference,build_eq,storedResult,groups_spec]
-    exact Stream.Frames.header_traffic n m c.value
+    exact Stream.Frames.header_motion n m c.value
   have more : z.gates ≤ a.value.value.visits * TableTape.Raw.gateLimit (t+1) := by
     simp only [z,w,a,Stream.wordProduce_eq,h.1]
     simp only [Stream.produce_eq,Stream.reference,build_eq,storedResult,groups_spec]

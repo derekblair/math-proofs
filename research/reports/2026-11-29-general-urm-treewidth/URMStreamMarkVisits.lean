@@ -44,6 +44,15 @@ theorem header_traffic (n m : ℕ) (o : Outline b k) :
   have scans := Child.scans_visits m (openTree o)
   omega
 
+/-- One head step for every read or write of a header bit. -/
+theorem header_motion (n m : ℕ) (o : Outline b k) :
+    4*headers (description n m o) ≤
+      8*total (fun _ => 1) (openTree o) +
+      24*total (localVisits (base m : Word m)) (openTree o) := by
+  have h := header_traffic n m o
+  omega
+
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Frames
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Frames.description_headers
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Frames.header_traffic
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Frames.header_motion
