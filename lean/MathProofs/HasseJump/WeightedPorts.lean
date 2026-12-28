@@ -21,6 +21,11 @@ def save (xs : List V) (t : Term V K) (a : Bool → Finset V) : Bank V K :=
 def load (t : Term V K) (a : Bank V K) (b : Bool) : Finset V :=
   t.verts.filter fun x => a b (t.color x) = some x
 
+/-- Remove consumed slots on the first side of an ordered pair of children. -/
+def remaining (l r : Term V K) (a : Bank V K) (out back : V → V → Bool)
+    (b : Bool) : Finset V :=
+  (load l a b).filter fun x => ¬ ∃ y ∈ r.verts, (if b then out x y else back y x) = true
+
 variable [Fintype V] {xs : List V} {t l r : Term V K} {S : V → V → Bool}
   {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V lt] {D : V → V → Prop}
 
@@ -56,11 +61,6 @@ theorem crossing_eq (all : ∀ x, x ∈ xs) (left : l.Context true D) (right : r
   rw [crossing,decide_eq_true_eq,load_bank all left reach ok,load_bank all right reach ok]
   exact (read_cross left.outside right.outside (covers_arc reach)
     (fun u v h => (reach u v).mpr (.single h)) sep ok hx hy).symm
-
-/-- Remove consumed slots on the first side of an ordered pair of children. -/
-def remaining (l r : Term V K) (a : Bank V K) (out back : V → V → Bool)
-    (b : Bool) : Finset V :=
-  (load l a b).filter fun x => ¬ ∃ y ∈ r.verts, (if b then out x y else back y x) = true
 
 theorem remaining_eq (all : ∀ x, x ∈ xs) (ctx : l.Context true D)
     (reach : ∀ x y, lt x y ↔ Relation.TransGen D x y) (ok : Feasible (coversB lt) S)

@@ -29,11 +29,14 @@ private theorem leaf_bank (xs : List V) (v : V) (i : K) (a b : Bool) {S : V → 
   ext x
   by_cases e : x = v
   · subst x
-    rw [← bit]
-    split <;> simp_all
+    by_cases h : (if d then b else a) = true
+    · rw [if_pos h]
+      exact iff_of_true (mem_singleton_self v) (bit.mp h)
+    · rw [if_neg h]
+      exact iff_of_false (notMem_empty _) (fun hv => h (bit.mpr hv))
   · have no : x ∉ ports (.leaf v i) S d :=
       fun h => e (mem_singleton.mp (mem_filter.mp h).1)
-    split <;> simp [e,no]
+    by_cases h : (if d then b else a) = true <;> simp [h,e,no]
 
 variable [Fintype K] {xs : List V} {w : V × V → ℕ} {t : Term V K}
   {X : Type} {f : X → V} {s : Script K X} {z : Row V K}
@@ -54,14 +57,12 @@ theorem Draw.payload (h : Draw xs w t X f s z) (all : ∀ x, x ∈ xs)
     obtain ⟨e,m⟩ := ih ctx.paint legal.1
       ((unary_inside _ _ (recode i j) (fun _ _ => False) _).mp inside) flags
     refine ⟨?_,m⟩
-    simp only [paintRow,liftRow,e,load_bank all ctx.paint reach ok]
-    rfl
+    simp only [paintRow,liftRow,e,load_bank all ctx.paint reach ok] <;> rfl
   | link i j _ ih =>
     obtain ⟨e,m⟩ := ih ctx.link legal.1
       ((unary_inside _ _ id (rect true i j) _).mp inside) flags
     refine ⟨?_,m⟩
-    simp only [linkRow,liftRow,e,load_bank all ctx.link reach ok]
-    rfl
+    simp only [linkRow,liftRow,e,load_bank all ctx.link reach ok] <;> rfl
   | fork p q dl dr il ir =>
     have left := dl.parse.choose_spec.named ctx.left.valid
     have right := dr.parse.choose_spec.named ctx.right.valid

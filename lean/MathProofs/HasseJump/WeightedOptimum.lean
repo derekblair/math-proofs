@@ -38,19 +38,19 @@ theorem Draw.dominated {X : Type} {f : X → V} {s : Script K X} {z : Row V K}
   | leaf v i a b =>
     rw [table]
     exact ⟨single xs v i a b,mem_image.mpr ⟨(a,b),mem_univ _,rfl⟩,rfl,le_rfl⟩
-  | paint i j _ ih =>
+  | @paint t _ _ _ a i j _ ih =>
     obtain ⟨z,hz,e,le⟩ := ih
     rw [table]
-    exact unary_best hz e le xs _ (.paint i j _) (recode i j) (fun _ _ => false)
-  | link i j _ ih =>
+    exact unary_best (a := a) hz e le xs t (.paint i j t) (recode i j) (fun _ _ => false)
+  | @link t _ _ _ a i j _ ih =>
     obtain ⟨z,hz,e,le⟩ := ih
     rw [table]
-    exact unary_best hz e le xs _ (.link i j _) id (fun a b => decide (a = i ∧ b = j))
-  | fork p q _ _ il ir =>
+    exact unary_best (a := a) hz e le xs t (.link i j t) id (fun u v => decide (u = i ∧ v = j))
+  | @fork l r _ _ _ _ _ _ x y p q _ _ il ir =>
     obtain ⟨a,ha,ea,la⟩ := il
     obtain ⟨b,hb,eb,lb⟩ := ir
     rw [table]
-    exact fork_best ha ea la hb eb lb xs w _ _ p q
+    exact fork_best (a := x) (b := y) ha ea la hb eb lb xs w l r p q
 
 def value (xs : List V) (w : V × V → ℕ) (t : Term V K) : ℕ :=
   ((table xs w t).filter fun z => Sparse.pass z.1.1).sup Prod.snd
