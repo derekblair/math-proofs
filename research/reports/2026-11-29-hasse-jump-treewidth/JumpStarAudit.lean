@@ -20,6 +20,8 @@ open Lean
 #check JumpStar.Formula.parameters
 #check JumpStar.Formula.polynomial
 #check JumpStar.Formula.correct
+#check JumpStar.Matrix.sharp_transcript
+#print axioms JumpStar.Matrix.sharp_transcript
 #print axioms JumpStar.Formula.parameters
 #print axioms JumpStar.Formula.polynomial
 #print axioms JumpStar.Formula.correct
@@ -50,8 +52,8 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if current != 118 || companion != 30 || proofs != joint.length || declarations == 0 then
-    throwError "Expected 118 local, 30 companion and 18 joint modules, found {current}, {companion}, {proofs}"
+  if current != 119 || companion != 30 || proofs != joint.length || declarations == 0 then
+    throwError "Expected 119 local, 30 companion and 18 joint modules, found {current}, {companion}, {proofs}"
   IO.println s!"local={current} companion={companion} joint={proofs} declarations={declarations}"
 
 open HasseJump.WeightedCNF in

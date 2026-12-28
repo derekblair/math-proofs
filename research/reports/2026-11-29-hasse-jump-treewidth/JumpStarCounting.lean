@@ -1,7 +1,7 @@
 import JumpStarTranscript
 import JumpStarDecision
 import MathProofs.HasseJump.ClauseReduction
-import MathProofs.HasseJump.CountingOracle
+import MathProofs.HasseJump.CountingOracleCost
 
 /-! # From the bounded-width counting class to minimum-jump extensions
 
@@ -13,7 +13,7 @@ namespace JumpStar.Matrix
 open HasseTreedepth Param
 open HasseJump.WeightedCNF (Problem Parsimonious SharpW1 cliques cliques_hard
   JumpReduction pull_count)
-open HasseJump.AnchorOrder (fours countFour)
+open HasseJump.AnchorOrder (Batch fours countFour)
 
 noncomputable def counts : Problem where
   base := { I := Input, size := fun q => q.2.m + q.1, param := Prod.fst }
@@ -47,6 +47,17 @@ theorem sharp_hard (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
   obtain ⟨f⟩ := cliques_hard hP
   exact ⟨(oracle M).precompose (f.trans (flipInput M))⟩
 
+/-- The full answers have bounded total bit length before any counter is
+assumed. With a counter, execute that same reduction through its transcript. -/
+theorem sharp_transcript (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
+    ∃ r : JumpReduction M P,
+      FPTBound P.base (fun x => ((r.ask x).map fun q => (countFour q.2).size).sum) ∧
+      (FPTComputable M fours countFour →
+        (FPTComputable M P.base fun x => (r.ask x).map Batch.answered) ∧
+        FPTComputable M P.base P.value) := by
+  obtain ⟨r⟩ := sharp_hard M P hP
+  exact ⟨r,r.answer_bits,fun h => ⟨r.transcript h,r.fpt h⟩⟩
+
 theorem sharp_of_four {M : CostModel} (h : FPTComputable M fours countFour)
     (P : Problem) (hP : SharpW1 M P) : FPTComputable M P.base P.value := by
   obtain ⟨f⟩ := cliques_hard hP
@@ -61,12 +72,14 @@ theorem sharp_of_five {M : CostModel}
   sharp_of_four (four_of_five h) P hP
 
 #check sharp_hard
+#check sharp_transcript
 #check sharp_of_four
 #check sharp_of_five
 #print axioms counts
 #print axioms flipInput
 #print axioms oracle
 #print axioms sharp_hard
+#print axioms sharp_transcript
 #print axioms sharp_of_four
 #print axioms sharp_of_five
 

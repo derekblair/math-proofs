@@ -6144,6 +6144,17 @@ example (P : Poset) (s : Solution) (h : solutionBit P s = true) :
 
 end SolutionAudit
 
+#check HasseJump.WeightedCNF.JumpReduction.question_size
+#print axioms HasseJump.WeightedCNF.JumpReduction.question_size
+#check HasseJump.WeightedCNF.JumpReduction.answer_bits
+#print axioms HasseJump.WeightedCNF.JumpReduction.answer_bits
+#check HasseJump.WeightedCNF.JumpReduction.reply_time
+#print axioms HasseJump.WeightedCNF.JumpReduction.reply_time
+#check HasseJump.WeightedCNF.JumpReduction.transcript
+#print axioms HasseJump.WeightedCNF.JumpReduction.transcript
+#check HasseJump.WeightedCNF.JumpReduction.fpt
+#print axioms HasseJump.WeightedCNF.JumpReduction.fpt
+
 section BagScanAudit
 
 #check Frontier.BagTree.Stack
@@ -6503,5 +6514,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 538 || decls == 0 then throwError "Expected 538 project modules, found {mods}"
+  if mods != 539 || decls == 0 then throwError "Expected 539 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

@@ -323,6 +323,7 @@ import MathProofs.HasseJump.ClauseBijection
 import MathProofs.HasseJump.ClauseMatrix
 import MathProofs.HasseJump.ClauseReduction
 import MathProofs.HasseJump.CountingOracle
+import MathProofs.HasseJump.CountingOracleCost
 import MathProofs.HasseJump.ThinPalette
 import MathProofs.HasseJump.ThinProfiles
 import MathProofs.HasseJump.ThinCopies
