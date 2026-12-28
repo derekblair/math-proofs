@@ -799,6 +799,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMRawBill \
         URMSpindleForkFan \
         URMSpindleFork \
+        URMForkStep \
         URMSpindleSplitRead \
         URMSpindleSplitClip \
         URMSpindleSplit \
