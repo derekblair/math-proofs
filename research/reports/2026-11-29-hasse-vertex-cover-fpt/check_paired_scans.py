@@ -30,11 +30,11 @@ def observations(full):
             end = pos+W-col
             assert i < W and offset > 0 and 4096 <= col <= W-9
             assert end+8 < start+c.steps and end+8 < pos+period-4096
-            z, words = replay(c, pos-start, lookahead=4096)
+            z, words = replay(c, pos-start, lookahead=4096, interior=True)
             assert z == trace.word(pos)
             assert words == [trace.word(j) for j in range(end-8, end+9)]
             assert words[8] == (28 if c.div and scan == 0 else 5)
-            rows.append((pos, "FR"[scan % 2], z, end, tuple(words)))
+            rows.append((pos, "FR"[scan % 2], z, end, start, i, scan, tuple(words)))
             scans.append(scan)
             pos += period
         assert sorted(scans) == list(range(4 if c.div else 2))
@@ -45,8 +45,8 @@ def observations(full):
 
 
 def predictions(full):
-    for pos, direction, z, end, words in observations(full):
-        yield f"PairedScan {pos} {direction} {z} {end} {','.join(map(str, words))}."
+    for pos, direction, z, end, start, i, scan, words in observations(full):
+        yield f"PairedScan {pos} {direction} {z} {end} {start} {i} {scan} {','.join(map(str, words))}."
 
 
 def coverage(full):
@@ -55,7 +55,7 @@ def coverage(full):
     _, _, _, spans = observation(full)
     counts = Counter()
     previous = -1
-    for pos, _, z, end, words in observations(full):
+    for pos, _, z, end, _, _, _, words in observations(full):
         assert previous < pos < end-8
         assert all(end+8 < a or a+n <= pos for a, n in spans)
         counts[z] += 1

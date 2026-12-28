@@ -1114,11 +1114,12 @@ class ReceiptTests(TestCase):
             data = "\n".join(rows)
             check(data, full=full)
             head = rows[0][:-1].split()
-            _, pos, direction, z, end, words = head
+            _, pos, direction, z, end, start, i, scan, words = head
             cells = words.split(",")
             cells[8], cells[9] = cells[9], cells[8]
             for field, value in [(1, int(pos)+1), (2, "F" if direction == "R" else "R"),
-                                 (3, int(z)+1), (4, int(end)-1), (5, ",".join(cells))]:
+                                 (3, int(z)+1), (4, int(end)-1), (5, int(start)+1),
+                                 (6, int(i)-1), (7, int(scan)^2), (8, ",".join(cells))]:
                 mutated = head.copy()
                 mutated[field] = str(value)
                 with self.assertRaises(ValueError):

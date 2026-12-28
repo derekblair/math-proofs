@@ -51,6 +51,7 @@ import HasseActionRank
 import HassePairedQueries
 import HasseRecorderFile
 import HasseRecorderIndex
+import HasseScanWindow
 import HasseEventStop
 import HasseEventHalt
 import HasseColumnMasks
@@ -2300,6 +2301,28 @@ def literalRange {I : Input} (p : Observed I) (len : ℕ) : IO (Observed I) := d
     cur := r.1
   return cur
 
+/-- Recover the first dispatch from live register heights. The quotient
+grows at the end of comparison. Only the last rewind returns directly
+to the next dispatch. The probes lie strictly inside the factor word. -/
+def scanAddress (s : Active) (w failAt : ℕ) (sample forward : Bool)
+    (words : List ℕ) : IO (ℕ × ℕ × ℕ) := do
+  let height := fun k => tapeHeight (read k s.stacks)
+  let left := height (if sample then slot .d else lag .factor)
+  let q := height (if sample then slot .g else lag .quo)
+  let i := w-left-1
+  let div := q != 0
+  let dispatch := words[9]? == some 6 || words[9]? == some 7
+  let scan := if forward then (if div && q != i then 2 else 0)
+              else if div && dispatch then 3 else 1
+  let stride := if div then 4*w+5 else 2*w+3
+  let offset := i*stride+(scan+1)*(w+1)
+  let emptyWord := if div && scan == 0 then 28 else 5
+  unless decide (0 < left ∧ left+1 < w ∧ offset ≤ failAt) &&
+      (!div || q == (if scan == 0 then i else i+1)) &&
+      dispatch == (scan == (if div then 3 else 1)) && words[8]? == some emptyWord do
+    throw <| IO.userError s!"inconsistent column registers at {failAt}"
+  return (failAt-offset,i,scan)
+
 /-- The same progression from the header for all phases. Peek 4096
 instructions into an uncut band, then actually issue that instruction.
 The first read tells us which tape will be exhausted. Its current
@@ -2320,20 +2343,21 @@ def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ) : IO (Observed 
     let .take key _ := pairedCode l | throw <| IO.userError "expected a column read"
     let forward := key == slot .b || key == lag .rhs
     let rewind := key == slot .e || key == lag .saved
-    let height := (read key point.state.stacks).foldl (fun a b => a + b.2.size 0) 0
+    let height := tapeHeight (read key point.state.stacks)
     let failAt := pos+height
-    let one := point.observe 1
-    let [z] := one.2 | throw <| IO.userError "missing column instruction"
+    let (next,probe,words) := point.scanWindow depth height
+    let [z] := probe | throw <| IO.userError "missing column instruction"
     unless pre.state.acc.steps+4096 == pos && point.state.acc.steps == pos &&
         decide (4096 < tile.ticks) && q.gaps.isEmpty && q.rev == [z] &&
         (forward || rewind) && decide (9 ≤ height ∧ height ≤ w ∧ failAt+9 ≤ stop) do
       throw <| IO.userError s!"column query failed at {pos}"
-    let edge := (one.1.seek depth (height-9)).observe 17
-    unless edge.2.length == 17 && edge.1.state.acc.steps == failAt+9 do
+    unless words.length == 17 && next.state.acc.steps == failAt+9 do
       throw <| IO.userError s!"short scan end at {failAt}"
+    let sample := key == slot .b || key == slot .e
+    let (start,i,scan) ← scanAddress point.state w failAt sample forward words
     let dir := if forward then "F" else "R"
-    IO.println s!"PairedScan {pos} {dir} {z} {failAt} {csv edge.2}."
-    cur := edge.1
+    IO.println s!"PairedScan {pos} {dir} {z} {failAt} {start} {i} {scan} {csv words}."
+    cur := next
   return cur
 
 def throughSamples (I : Input) : IO (Observed I) := do

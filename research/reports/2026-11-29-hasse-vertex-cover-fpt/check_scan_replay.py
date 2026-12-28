@@ -40,7 +40,24 @@ def row_start(c, i):
     return packed(x, w-i)[::-1], packed(y, w), acc, (), (), quo
 
 
-def replay(c, pos, lookahead=0):
+def check_address(w, end, forward, left, q, words):
+    """Infer the operation, row and scan using only live heights and words."""
+    assert 0 < left < w-1
+    i = w-left-1
+    div = q != 0
+    dispatch = words[9] in (6, 7)
+    if forward:
+        scan = 2 if div and q != i else 0
+    else:
+        scan = 3 if div and dispatch else 1
+    assert not div or q == (i if scan == 0 else i+1)
+    assert dispatch == (scan == (3 if div else 1))
+    assert words[8] == (28 if div and scan == 0 else 5)
+    # The caller counts end from its own first dispatch.
+    assert i*(4*w+5 if div else 2*w+3)+(scan+1)*(w+1) == end
+
+
+def replay(c, pos, lookahead=0, *, interior=False):
     """Issue the probe and a 17-step window centered on its failed read.
 
     pos is relative to the first factor dispatch. Require at least
@@ -67,6 +84,7 @@ def replay(c, pos, lookahead=0):
         assert not spare
     src = 3 if pc[0] == "restore" else 1
     assert sum(n for _, n, _ in tapes[src]) == gap
+    left, q = (sum(n for _, n, _ in tapes[k]) for k in (0, 5))
     pc, tapes, (probe, n, _) = band(c.div, pc, tapes, 0, dense=True)
     assert n == 1 and (not lookahead or probe == predicted)
     words = []
@@ -77,4 +95,6 @@ def replay(c, pos, lookahead=0):
         assert not spare
     words.extend(z for z, _, _ in literal(c.div, pc, tapes, 17-len(words)))
     assert len(words) == 17 and words[8] in (5, 28, 29)
+    if interior:
+        check_address(c.w, pos+gap, src == 1, left, q, words)
     return probe, words

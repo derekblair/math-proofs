@@ -369,6 +369,7 @@ import HasseTileQueries
 import HassePairedQueries
 import HasseRecorderFile
 import HasseRecorderIndex
+import HasseScanWindow
 import HasseEventStop
 import HasseEventHalt
 import HassePairedEvents
@@ -712,6 +713,7 @@ open Lean
     `HassePairedQueries,
     `HasseRecorderFile,
     `HasseRecorderIndex,
+    `HasseScanWindow,
     `HasseEventStop,
     `HasseEventHalt,
     `HassePairedEvents,
@@ -4351,6 +4353,8 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.Tracks.reorder
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.preview_eq
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.preview_literal
+#print axioms HasseCounting.Stack.Replay.Batch.tapeHeight_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.scanWindow_spec
 #print axioms HasseCounting.Stack.Replay.Batch.Tracks.poll
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.seek_time
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.recorded
