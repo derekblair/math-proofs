@@ -2,6 +2,28 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 81 · PARTIAL · Lean UNVERIFIED
+
+[Sections 540–553](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) exclude (6,14,48) at 126 edges. Both PDFs still cover §403 and await coordinator rebuilds. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
+
+### Four Lean hypotheses after tranche 81
+
+[RamseyHighSixLimits](../MathProofs/Erdos151/RamseyHighSixLimits.lean) states `Erdos151.bound_from_high_six_limits` for K₄-free hosts of order at least 63 satisfying H13. The [independent check](../../preprints/erdos151-h13/checks/README.md#six-triples-at-126-edges) passed. The [bakkie audit](../../VERIFY-179.md#pending-coordinator-verification-for-tranche-81) is pending. All four tests and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches of §255 remain external. |
+| 126–130, long | `MarkSums.SparseAfterHighSix` | 1,379 combinations in source, 1,373 with §§263–264. |
+| 131 | `MarkSums.EndpointAfterQuadReach` | 30 entries in `reach131` with `Full39Shape`, or 28 with §§192–195. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three entries. |
+
+### The six-triple proof
+
+1. At 126 edges with s + t = 54 and s + 2t + p = 74, [Profile](../MathProofs/Erdos151/RamseyHighSixProfile.lean) fixes the positive vertices and gives neighbor demands. [Mass](../MathProofs/Erdos151/RamseyHighSixMass.lean) gives 22 + N ≤ 4M for the internal degree sums M on triples and N on doubles. This profile still applies at (7,13,47) and (8,12,46).
+2. At s = 48, [Rows](../MathProofs/Erdos151/RamseyHighSixRows.lean) forces two labels outside any two partitions. [Classes](../MathProofs/Erdos151/RamseyHighSixClasses.lean) and [Sides](../MathProofs/Erdos151/RamseyHighSixSides.lean) bound the doubles opposite repeated triples. [Cross](../MathProofs/Erdos151/RamseyHighSixCross.lean) and [OneBlock](../MathProofs/Erdos151/RamseyHighSixOneBlock.lean) rule out six triples in a single block.
+3. With blocks of size at most three, [SmallBlocks](../MathProofs/Erdos151/RamseyHighSixSmallBlocks.lean) gives M ≤ 6 and [Matching](../MathProofs/Erdos151/RamseyHighSixMatching.lean) forces three edges with distinct labels. [DoubleSplit](../MathProofs/Erdos151/RamseyHighSixDoubleSplit.lean) places each double on one side of a partition into two and four marks. [Slots](../MathProofs/Erdos151/RamseyHighSixSlots.lean) gives the contradiction 39 ≤ 38.
+4. [Remainder](../MathProofs/Erdos151/RamseyHighSixRemainder.lean) bounds the needs of the two triples outside a block of size four. [Isolated](../MathProofs/Erdos151/RamseyHighSixIsolated.lean) rules out nonadjacency. [Cells](../MathProofs/Erdos151/RamseyHighSixCells.lean) and [Edge](../MathProofs/Erdos151/RamseyHighSixEdge.lean) rule out adjacency. The [reduction](../MathProofs/Erdos151/RamseyHighSixLimits.lean) combines these facts in `HighSix.Full.impossible` and strengthens `sevenRoomLimits`.
+
 ## Tranche 80 · PARTIAL · Lean UNVERIFIED
 
 [Sections 530–539](../../preprints/erdos151-h13/paper.md) and the [supplement](../../preprints/erdos151-h13/active-transfers.tex) exclude (7,18,43) at 128 edges and give exact deletion counts at excess seven. Both PDFs cover §403 and await coordinator rebuilds. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.

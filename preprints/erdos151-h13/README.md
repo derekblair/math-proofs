@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 268 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 275 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 80 · PARTIAL · Lean UNVERIFIED.** There are **1,380** scalar combinations at 126–130 edges in the long-row source, or **1,374** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-80) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §539.
+**Tranche 81 · PARTIAL · Lean UNVERIFIED.** There are **1,379** scalar combinations at 126–130 edges in the long-row source, or **1,373** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-81) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §553.
+
+## Six triples at 126 edges
+
+[Sections 540–553](paper.md) exclude (t,p,s) = (6,14,48). A [degree count](../../lean/MathProofs/Erdos151/RamseyHighSixProfile.lean) fixes six triples and eight doubles. If every complementary block has at most three triples, [the matching](../../lean/MathProofs/Erdos151/RamseyHighSixMatching.lean) needs [39 entries in 38 places](../../lean/MathProofs/Erdos151/RamseyHighSixSlots.lean). The only remaining block size is four. The two outside triples would require [nine doubles](../../lean/MathProofs/Erdos151/RamseyHighSixIsolated.lean) if nonadjacent. An [edge](../../lean/MathProofs/Erdos151/RamseyHighSixEdge.lean) between them forces a double to have at most three neighbors among the doubles when it needs four.
+
+The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyHighSixLimits.lean) retains the profile in the two remaining cases (7,13,47) and (8,12,46). The [independent enumeration](checks/README.md#six-triples-at-126-edges) found no surviving edge sets for (6,14,48) among 390,425 choices after the label checks. See the [verification record](../../VERIFY-179.md#tranche-81-2026-12-28) for the distinction between the Python results and pending Lean verification.
 
 ## Seven blanks at 128 edges
 
