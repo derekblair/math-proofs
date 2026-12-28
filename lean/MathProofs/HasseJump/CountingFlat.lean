@@ -17,24 +17,26 @@ private theorem lift {t : B.I → ℕ} (h : FPTBound B t) :
   exact ⟨g,d,fun z => b z.1⟩
 
 /-- Pay for a second construction of the questions when decoding. -/
-theorem recover {data : B.I → A} {shape : A → List ℕ} (ns : PTS M shape)
+theorem recover {Y : Type} [Code Y] {data : B.I → A}
+    {convert : List Bool × A → Y}
+    (step : ∃ s, M.Runs convert s ∧ PolyIn s (fun z => csize z.2))
     (make : FPTComputable M B data) (size : FPTBound B (fun x => csize (data x)))
-    {read : B.I × Tape → List ℕ} {u : B.I × Tape → ℕ}
+    {read : B.I × Y → List ℕ} {u : B.I × Y → ℕ}
     (finish : M.Runs read u)
-    (hu : FPTBound (withList B Tape) (fun z => u z + csize (read z))) :
+    (hu : FPTBound (withList B Y) (fun z => u z + csize (read z))) :
     ∃ v, M.Runs (fun z : B.I × List Bool =>
-      read (z.1,restore (shape (data z.1)) z.2)) v ∧
+      read (z.1,convert (z.2,data z.1))) v ∧
       FPTBound (withList B (List Bool)) (fun z =>
-        v z + csize (read (z.1,restore (shape (data z.1)) z.2))) := by
+        v z + csize (read (z.1,convert (z.2,data z.1)))) := by
   obtain ⟨_,ask,ht⟩ := make
-  obtain ⟨_,split,p⟩ := restore_time ns
+  obtain ⟨_,split,p⟩ := step
   obtain ⟨a,first⟩ := M.fst (α := B.I) (β := List Bool)
   obtain ⟨b,last⟩ := M.snd (α := B.I) (β := List Bool)
   let D := withList B (List Bool)
-  let convert := fun z : B.I × List Bool => (z.1,restore (shape (data z.1)) z.2)
+  let pair := fun z : B.I × List Bool => (z.1,convert (z.2,data z.1))
   obtain ⟨f,d,bd⟩ := hu
-  have extra : FPTBound D (fun z => u (convert z) + csize (read (convert z))) :=
-    ⟨f,d,fun z => bd (convert z)⟩
+  have extra : FPTBound D (fun z => u (pair z) + csize (read (pair z))) :=
+    ⟨f,d,fun z => bd (pair z)⟩
   have sampling := CountingPosition.charge (B := D) (fun z => (z.2,data z.1)) p (lift size)
   have prep := sum_time (fixed D a)
     (sum_time (sum_time (fixed D b) (sum_time (fixed D a) (lift ht))) sampling)
@@ -79,7 +81,7 @@ theorem flat_table (cost : r.TapeCost) : WordTable M P target r.positions := by
     omega
   have make : FPTComputable M P.base r.bitRows := ⟨t,prepare,ht⟩
   have shape : PTS M lengths := PTS.map' PTS.snd.length'
-  obtain ⟨v,decode,hv⟩ := WordTable.recover shape make r.bit_size finish hu
+  obtain ⟨v,decode,hv⟩ := WordTable.recover (restore_time shape) make r.bit_size finish hu
   obtain ⟨_,project,p⟩ := (questions_time (M := M)).1
   have time := CountingPosition.charge (B := P.base) r.bitRows p r.bit_size
   obtain ⟨g,e,sz⟩ := r.bit_size
