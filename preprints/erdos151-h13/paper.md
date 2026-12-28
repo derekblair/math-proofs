@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–419 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–425 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -4516,6 +4516,90 @@ With q = 0 we have M ≤ 6 and w ≤ 24 + 2M ≤ 36. Section 417 forces M = 6 an
 The exceptional pair of §278 is impossible. Restoring the two units dropped from §358 now requires w ≥ 38. This excludes (6,21,41) at 127 edges.
 
 Together with §416 the long counts from 126 to 130 edges become 410, 392, 310, 201 and 94. The total is 1,407 in source, or 1,400 with §§263–264. At six blanks and 21 private vertices the list still allows 42 incidences at 127 edges and 41 at 128 or 129 edges. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# Seven blanks at forty incidences
+
+## Counting the deficits at both ends of an edge
+
+### 420   What each vertex has to see
+
+Let Q have 126 edges. Take long rows with s ≤ 41. We will show that at s = 40 there are at most seven blanks and that seven force exactly fourteen private vertices.
+
+At a vertex x write i for its label size and d for its degree. For a neighbor y use j,k. Sum over the d neighbors. The sum of 8 − k is at least N(d), where N(5), N(6), N(7), N(8) are 7, 5, 4, 3 by §246. The sum of j is at least 6 − i, since every absent mark must occur on a neighbor. At most three neighbors are blank, by triangle freedom and §35.
+
+### 421   Four multipliers
+
+Use h for each neighbor, z for each unit of deficit, c for each mark seen and b for each blank neighbor. The following integers suffice. They depend only on x.
+
+| Marks i | Degree d | h, z, c, b |
+| 0 | 5 | 620, 0, 0, 0 |
+| 0 | 6 | 442, 0, 0, 0 |
+| 0 | 7 | 104, 5, 0, 160 |
+| 0 | 8 | 24, 178, 24, 62 |
+| 1 | 5 | 312, 19, 0, 222 |
+| 1 | 6 | 208, 80, 0, 148 |
+| 1 | 7 | 147, 104, 43, 31 |
+| 1 | 8 | 0, 104, 0, 0 |
+| 2 | 5 | 386, 100, 0, 0 |
+| 2 | 6 | 208, 61, 0, 0 |
+| 2 | 7 | 104, 18, 0, 0 |
+| 3 | 5 | 319, 0, 0, 0 |
+| 3 | 6 | 276, 0, 0, 0 |
+| 4 | 5 | 491, 0, 0, 0 |
+
+---
+
+# Cancelling the neighbor sums
+
+## The only extra term counts edges on triples
+
+### 422   Two local comparisons
+
+For an ordered edge xy put D(x,y) = z(8 − k) + cj and B(x,y) = h + b[j = 0], using the row of x in §421. Write g for the gain of §238 and G for its sum. Each of the fourteen rows gives
+
+> dh + 3b + 287d + 312[i = 1]
+
+> ≤ zN(d) + c(6 − i) + 172g + 1927 + 69[i = 0] + 369i.
+
+Let B,D be the sums of B(x,y), D(x,y) over all ordered edges. By §420 the left side pays for all the terms of B at x, and the first two terms on the right are covered by D at x. Thus
+
+> B + 287 · 252 + 312p ≤ D + 172G + 34 · 1927 + 69t + 369s.
+
+For an edge put f = (i − 1)(j − 1). Substitution for the 191 ordered pairs of rows with i + j ≤ 6 gives
+
+> 172f + D(x,y) + D(y,x) ≤ B(x,y) + B(y,x) + 136[i = j = 3].
+
+### 423   Eliminate the gain
+
+Let F sum f over ordered edges and M count the ordered edges on triples. Add the last comparison over unordered edges to obtain 86F + D ≤ B + 68M. On the other hand, retain the signed product of §102 throughout §§165–166, with the gain of §238 and one possible lost edge by §278. This gives
+
+> F + 28s ≥ 1038 + 18t + 2G.
+
+Multiply by 86 and add the two upper bounds. Both directed sums cancel, as does the gain. We obtain
+
+> 96074 + 1479t + 312p ≤ 2777s + 68M.
+
+---
+
+# The seven exclusions at 126 edges
+
+## Seven blanks leave no room for an excess mark
+
+### 424   The square bound on triples
+
+Set s = 40. The excess E = 2t + p − 28 counts triples plus twice the number of four-mark vertices. It lies between zero and eight by §246. By triangle freedom, 2M is at most the square of the number of triples, hence at most E². Section 423 gives
+
+> 855t + 312E ≤ 6270 + 68M.
+
+At E = 0 this forces t ≤ 7. At E = 1 we have M = 0, so t ≤ 6. For 2 ≤ E ≤ 8 we have E² ≤ 10E − 16. Thus 855t ≤ 5726 + 28E ≤ 5950, again giving t ≤ 6. With seven blanks this leaves p = 14. By §272 eight blanks now need at least 41 incidences.
+
+### 425   Remaining long rows
+
+From §419 remove the three combinations with t = 7 and p from 15 to 17 and the four with t = 8 and p from 12 to 15, all at 126 edges and 40 incidences. Only (8,15,40) was already excluded by §§263–264 at this edge count.
+
+For 126 through 130 edges this leaves 403, 392, 310, 201 and 94 combinations in source, totaling 1,400. With §§263–264 the counts are 402, 390, 308, 200 and 94, totaling 1,394. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
