@@ -1,5 +1,4 @@
 import MathProofs.DyadicRank.MomentDomainSweep
-import MathProofs.DyadicRank.SegmentRecovery
 
 /-! Feed the scaled coordinates to the joint CRT, retaining the frame
 array across primes. Scale only once per coordinate and prime. -/

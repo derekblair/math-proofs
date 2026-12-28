@@ -7,7 +7,6 @@ noncomputable section
 namespace DyadicRank.MomentDomain
 open Batch (bits)
 open Cache (readInts)
-open Cache.Slots (transfer)
 open Cache.Slots.Deferred.Direct (sendProfile sendProfile_spec sendFee outputBits)
 open Sieve Sieve.Pinned
 open MomentTwin (Plan Bank opening start start_spec maskRate)
