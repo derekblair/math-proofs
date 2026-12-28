@@ -450,6 +450,9 @@ import HasseWidthSubmission
 import HasseWidthAcceptance
 import HasseWindowIndex
 import HasseIndexedHalt
+import HasseStrictWidth
+import HasseStrictIndex
+import HasseStrictRepack
 import HasseStrictSlice
 import HasseBoundedOffer
 import HasseSplitObservation
@@ -876,6 +879,9 @@ open Lean
     `HasseWidthAcceptance,
     `HasseWindowIndex,
     `HasseIndexedHalt,
+    `HasseStrictWidth,
+    `HasseStrictIndex,
+    `HasseStrictRepack,
     `HasseStrictSlice,
     `HasseBoundedOffer,
     `HasseSplitObservation,
@@ -4567,6 +4573,14 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.read_many
 #print axioms HasseCounting.Stack.Replay.Batch.BoundedOffer.accept
 #print axioms HasseCounting.Stack.Replay.Batch.OnLog.strictSlice
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.durationOf_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.sameWords_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.repack_spec
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.repack_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.strict_index
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.strict_run
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.strict_width
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.strict_cut
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.duration
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.window
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.plan_iff
