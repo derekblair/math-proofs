@@ -46,7 +46,7 @@ import HassePairedStream
 import HasseWitnessChunks
 import HasseWitnessCompact
 import HasseCopyWitness
-import HasseAffineRun
+import HasseActionRun
 import HasseWidthCursor
 import HasseEdgeMinors
 import HasseEdgeMasks
@@ -2151,6 +2151,13 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
     let name := if div then "div" else "mul"
     IO.println s!"Affine {name} {x} {y} steps {steps} words {words}."
 
+def reportActions (terms : ℕ) (h : Tally) : IO Unit := do
+  let rows := h.bins.toList.mergeSort (fun a b => decide (a.1 ≤ b.1))
+  unless rows.all (fun p => decide (0 < p.2)) && (rows.map Prod.snd).sum == h.steps do
+    throw <| IO.userError "action frequencies do not sum to the observed duration"
+  let words := String.intercalate " " (rows.map fun p => s!"{p.1}*{p.2}")
+  IO.println s!"PairedActions n 0 terms {terms} steps {h.steps} words {words}."
+
 def atRecords (l : Label pairedBody.Lbl) (_ : File Bus) : Bool :=
   pairedSite.right.right.left.left.left.atTest (some l)
 
@@ -2163,36 +2170,36 @@ Continue from the resulting state without injecting any words. -/
 def paired : IO Unit := do
   let I := antichainInput 0
   let w := Reader.pairWidth 0 0
-  let r := executeTiles I 256 2500000 atRecords charge 0
+  let r := inspectFirst I atRecords
   let expected := Segment.packedRecords I
-  unless r.pc.any (fun l => atRecords l r.stacks) && r.acc == Segment.recordBoundary 0 &&
+  unless r.pc.any (fun l => atRecords l r.stacks) && r.acc.steps == Segment.recordBoundary 0 &&
       decide (∀ k, read k r.stacks = pack (expected k)) do
-    throw <| IO.userError s!"affine record boundary after {r.acc} transitions"
-  IO.println s!"Affine paired records 49 terms 0 steps {r.acc}."
-  let t := walk pairedCode Segment.pairedMatch 1024 charge afterTwo 12000000 r
+    throw <| IO.userError s!"affine record boundary after {r.acc.steps} transitions"
+  IO.println s!"Affine paired records 49 terms 0 steps {r.acc.steps}."
+  reportActions 0 r.acc
+  let t := walk pairedCode Segment.pairedMatch 1024 Tally.visit afterTwo 12000000 r
   let d := -((Nat.factorial 48 * Nat.factorial 47 : ℕ) : ℤ)
-  let clock := r.acc + Lagrange.lagSetupCost 49 w +
+  let clock := r.acc.steps + Lagrange.lagSetupCost 49 w +
     (Lagrange.outerStepTicks 49 w 0 + 1) + (Lagrange.outerStepTicks 49 w 1 + 1)
-  unless t.pc.any (fun l => afterTwo l t.stacks) && t.acc == clock &&
+  unless t.pc.any (fun l => afterTwo l t.stacks) && t.acc.steps == clock &&
       read (lag .cnt) t.stacks == pack (Packed.block true 47) &&
       read (lag .an) t.stacks == signed w (-1127*d) &&
       read (lag .ad) t.stacks == signed w d &&
       read (lag .tab) t.stacks == pack (expected (lag .tab)) do
-    throw <| IO.userError s!"affine second partial sum after {t.acc} transitions"
-  IO.println s!"Affine paired records 49 terms 2 steps {t.acc}."
+    throw <| IO.userError s!"affine second partial sum after {t.acc.steps} transitions"
+  IO.println s!"Affine paired records 49 terms 2 steps {t.acc.steps}."
+  reportActions 2 t.acc
   -- The large continuation has its own receipt, separate from the prefix.
   if (← IO.getEnv "HASSE_AFFINE_FULL") == some "1" then
-    have hr : Finishes pairedCode r.pc r.stacks :=
-      resume_finishes pairedCode Segment.pairedMatch 256 charge atRecords 2500000
-        ⟨some .header,boot I,0⟩ (boot_finishes I)
     have ht : Finishes pairedCode t.pc t.stacks :=
-      resume_finishes pairedCode Segment.pairedMatch 1024 charge afterTwo 12000000 r hr
-    let u := drive pairedCode Segment.pairedMatch 65536 charge t.acc t.pc t.stacks ht
+      Accounted.finishes (count_next I atRecords afterTwo)
+    let u := finishTally pairedCode Segment.pairedMatch 65536 t ht
     let out : Bus → Tape := fun k => if k = .output then signed 1 1 else []
-    unless u.pc.isNone && u.acc == Segment.pairedMinimum &&
+    unless u.pc.isNone && u.acc.steps == Segment.pairedMinimum &&
         decide (∀ k, read k u.stacks = out k) do
-      throw <| IO.userError s!"affine continuation stopped after {u.acc} transitions"
-    IO.println s!"AffineHalt n 0 count 1 steps {u.acc}."
+      throw <| IO.userError s!"affine continuation stopped after {u.acc.steps} transitions"
+    reportActions 49 u.acc
+    IO.println s!"AffineHalt n 0 count 1 steps {u.acc.steps}."
 
 def run : IO Unit := do
   for w in [80,127,Reader.pairWidth 0 0] do

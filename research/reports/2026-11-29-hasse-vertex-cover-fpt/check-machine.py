@@ -707,6 +707,12 @@ def check_affine(output, *, full):
         raise ValueError("missing or inconsistent accelerated paired halt receipt")
 
 
+def check_paired_actions(output, *, full):
+    """Every action bucket must match, even when length and answer agree."""
+    from check_paired_full import predictions
+    check_formulas(output, "PairedActions", predictions(full), count=3 if full else 2)
+
+
 def check_short_solves(output, prefix, charge):
     """Only the shortened run uses the three literal pushes in place of the builders."""
     rows = re.findall(r"^Short point solves by subtraction (\d+)\.$", output, re.M)
@@ -763,7 +769,9 @@ def check_replays(output):
     check_formulas(output, "Witness", witness["predictions"](), count=6)
     check_formulas(output, "ActionWindows", witness["window_rows"](), count=6)
     check_formulas(output, "CopyActions", witness["copy_rows"](), count=6)
-    check_affine(output, full=os.environ.get("HASSE_AFFINE_FULL") == "1")
+    full = os.environ.get("HASSE_AFFINE_FULL") == "1"
+    check_affine(output, full=full)
+    check_paired_actions(output, full=full)
     steps = run_path(str(REPORT / "check_steps.py"))
     check_formulas(output, "Steps", steps["predictions"](), count=6)
     entry = run_path(str(REPORT / "check_entry.py"))

@@ -328,6 +328,7 @@ class InputTests(TestCase):
         for path in [driver["AUDIT"], driver["CHECKS"], driver["REPORT"] / "check-machine.py",
                      driver["REPORT"] / "check_drain.py", driver["REPORT"] / "check_entry.py",
                      driver["LEAN"] / "lake-manifest.json", driver["REPORT"] / "check_empty_clock.py",
+                     *driver["REPORT"].glob("check_paired*.py"),
                      *driver["REPORT"].glob("check_edge*.py"), *driver["REPORT"].glob("check_grid*.py"),
                      *(p for tree in driver["TREES"] for p in tree.glob("*.lean"))]:
             key = str(path.relative_to(driver["LEAN"].parent))
@@ -831,6 +832,40 @@ class ReceiptTests(TestCase):
                 check(data+"\n"+extra, full=True)
         with self.assertRaises(ValueError):
             check(data+"\n"+halt, full=False)
+
+    def test_paired_columns(self):
+        import check_paired_columns as columns
+        self.assertEqual(columns.check(), 474)
+        # Include a first negative factor with a long nonconstant low part.
+        for w, x, y in [(113, -12471, -877), (111, -91, 21257), (128, -83, 0)]:
+            hist = columns.Counter()
+            self.assertEqual(columns.multiply(hist, w, x, y), x*y)
+            self.assertEqual(hist, columns.counts(columns.run(False, w, x, y, True)[1]))
+
+    def test_paired_samples(self):
+        import check_paired_samples as samples
+        self.assertEqual(samples.check(), (31, 307383))
+
+    def test_paired_action_receipts(self):
+        import check_paired_full as paired
+        rows = list(paired.predictions(True))
+        self.assertEqual(len(rows), 3)
+        self.assertIn("terms 49 steps 54806021878359603266699481585837885 words ", rows[2])
+        self.assertIn(" 29*50 ", rows[2])
+        self.assertIn(" 899*1176 ", rows[2])
+        self.assertTrue(rows[2].endswith(" 4749*9016."))
+        check = driver["check_paired_actions"]
+        # Share one model execution across the parser's negative tests.
+        with patch.object(paired, "predictions", lambda full: rows if full else rows[:2]):
+            check("\n".join(rows), full=True)
+            check("\n".join(rows[:2]), full=False)
+            # Move a single transition to a different bucket, conserving time.
+            changed = rows[2].replace(" 29*50 ", " 29*49 ").replace(" 899*1176 ", " 899*1177 ")
+            for bad in (rows[:2], rows+rows[-1:], rows[::-1], rows[:2]+[changed]):
+                with self.assertRaises(ValueError):
+                    check("\n".join(bad), full=True)
+            with self.assertRaises(ValueError):
+                check("\n".join(rows), full=False)
 
     def test_affine_reject_crossing(self):
         model = run_path(str(Path(__file__).with_name("check_affine.py")))
