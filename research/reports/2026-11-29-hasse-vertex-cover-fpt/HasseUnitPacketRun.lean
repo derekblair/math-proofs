@@ -1,4 +1,5 @@
 import HasseUnitPackets
+import HasseDivisionProbes
 import HassePacketLookup
 import HasseStreamWindows
 import HasseWidthAcceptance
@@ -86,5 +87,26 @@ theorem individual (h : 3 ≤ w) (entry : Aligned I s) (pass : check w s = some 
   obtain ⟨x,_,_,word,code⟩ := atStep (i-s.acc.steps) (by omega)
   rw [Nat.add_sub_of_le lo] at code
   rw [WidthPackets.readWord_eq,exact_words w h,word,code] <;> rfl
+
+open DivisionGaps DivisionGaps.Probes in
+/-- A single check at dispatch suffices for all four probe interiors
+of that sample. There is no separate acceptance premise at a probe. -/
+theorem probes (p : ℕ) (bound : p < 196) (aligned : Aligned I s)
+    (clock : s.acc.steps = start p) (pass : check pad s = some u) (a b : ℕ) :
+    Tandem.checkInterval I a b (fun _ => 793) (lo p,hi p) = true := by
+  have hp : 3 ≤ pad := by decide
+  have size : (localWords width).length = Div.ticks (pad+1) (pad+1) := by
+    rw [width,← exact_words pad hp,duration pad hp]
+  obtain ⟨_,_,_,_,_,_,base⟩ := Probes.address p bound
+  have early : start p ≤ lo p := by rw [base]; exact Nat.le_add_right _ _
+  rw [Tandem.check_interval]
+  intro i l r
+  have hit := prediction p (i-lo p) bound (by omega)
+  rw [Nat.add_sub_of_le l] at hit
+  have lt := (List.getElem?_eq_some_iff.mp hit).1
+  rw [size] at lt
+  obtain ⟨x,_,_,word,code⟩ := (live hp aligned pass).2 _ lt
+  have same := Option.some.inj (word.symm.trans hit)
+  rwa [clock,Nat.add_sub_of_le (early.trans l),same] at code
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets

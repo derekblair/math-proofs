@@ -496,6 +496,7 @@ import HasseZeroPair
 import HasseCommonTime
 import HasseUnitPackets
 import HasseUnitPacketRun
+import HasseUnitAcceptance
 import HasseDivisionLanes
 import HasseWidthMatch
 import HasseCubeCoverage
@@ -978,6 +979,7 @@ open Lean
     `HasseCommonTime,
     `HasseUnitPackets,
     `HasseUnitPacketRun,
+    `HasseUnitAcceptance,
     `HasseDivisionLanes,
     `HasseWidthMatch,
     `HasseCubeCoverage,
@@ -5293,3 +5295,6 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.factor_difference
 #print axioms HasseCounting.Stack.SampleSweep.commonTime
 #print axioms HasseCounting.Stack.SampleSweep.commonCountingFPT
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.strict_registers
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.sample_sizes
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.probes
