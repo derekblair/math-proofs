@@ -7,7 +7,7 @@ open URMTreewidth Forest Forest.Stream Linker Linker.Allocation.Growth
 variable {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V} {G : SimpleGraph V}
 
 /-- Count the packed route (including its own compatibility pass)
-and the full payload loads and serial tests for each group. Keep the
+and dimension generation, full payload loads and serial tests for each group. Keep the
 older compatibility work as a separate summand in the solver. -/
 def admissionWork (t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 V)) :=
   let xs := Allocation.namedInput B td a Q D
@@ -18,7 +18,7 @@ def admissionWork (t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 
 theorem admission_le (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     (Q D : Finset (Sym2 V)) (selector : Bus (td.introEdges.card+1))
     (v : Question td.introEdges.card) :
-    admissionWork t B td a Q D ≤ 330 * earlier t B td a Q D selector v := by
+    admissionWork t B td a Q D ≤ 394 * earlier t B td a Q D selector v := by
   let xs := Allocation.namedInput B td a Q D
   let u := Forest.decoded t td.nodeCount (Nat.log 2 (Fintype.card V)) xs
   let m := td.introEdges.card
@@ -32,15 +32,15 @@ theorem admission_le (valid : td.RootValid G t) (B : ℕ) (a : Input V)
   have prev : Pulse.preparation t B td a Q D ≤ p := by
     unfold p earlier
     omega
-  have scan : total (CodeGen.Roster.localWork m) u ≤ 160*(Forest.prepare t B td a Q D).gates :=
+  have scan : total (CodeGen.Roster.localWork m) u ≤ 224*(Forest.prepare t B td a Q D).gates :=
     CodeGen.Roster.decoded_bound t B td.nodeCount (Fintype.card V) m xs
-  have paid := scan.trans (Nat.mul_le_mul_left 160 ((framed_gates valid B a Q D).trans (old.trans prev)))
-  change total (CodeGen.Emit.Feed.localWork m) u + total (CodeGen.Roster.localWork m) u ≤ 330*p
+  have paid := scan.trans (Nat.mul_le_mul_left 224 ((framed_gates valid B a Q D).trans (old.trans prev)))
+  change total (CodeGen.Emit.Feed.localWork m) u + total (CodeGen.Roster.localWork m) u ≤ 394*p
   omega
 
 theorem include_admission {k t R j compat tests rest : ℕ} {z : Account}
     (two : 2 ≤ R) (prev : z.charge rest + j ≤ ceiling k t R)
-    (first : compat ≤ 34*rest) (second : tests ≤ 330*rest) :
+    (first : compat ≤ 34*rest) (second : tests ≤ 394*rest) :
     z.charge rest + j + compat + tests ≤ ceiling (k+10) t R := by
   have one := Spool.amplify k t R two
   have nextBound := Spool.amplify (k+5) t R two

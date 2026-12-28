@@ -1,3 +1,4 @@
+import URMRosterDimensions
 import URMRosterLoaded
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool
@@ -79,8 +80,34 @@ theorem serial_layers (w n m : ℕ) :
   simp only [serialAdd_eq,serialJoin_eq]
   exact ⟨fun i u _ => emitAdd_spec w n m i u, fun u v _ _ => emitJoin_spec w n m u v⟩
 
+/-- The unary parameter, with its terminating bit, suffices for
+both add and join calls. No rank-width input is required. -/
+theorem generated_layers (t : ℕ) (stale : List Bool) (w n m : ℕ) :
+    let a : Head := ⟨KeyBits.tag t [],stale⟩
+    let k := Roster.dimensions a
+    k.original = a ∧ k.work = Roster.dimensionFee (t+1) ∧
+      ∃ (h : k.slots.live.length = t+1) (r : k.digit.live.length = Forest.depth (t+1)),
+        (∀ (i : Fin (t+1)) (u : State (t+1)) (hu : Good u),
+          Handles (seedField w n m) (addGroup w n m i u)
+            (serialAdd k.slots k.digit h r xs f w n m i u hu)) ∧
+        (∀ (u v : State (t+1)) (hu : Good u) (hv : Good v),
+          Handles (seedField w n m) (joinGroup w n m u v)
+            (serialJoin k.slots k.digit h r xs ys f g w n m u v hu hv)) := by
+  intro a k
+  have size : a.live.length = t+1 := by simp only [a,KeyBits.tag_length,List.length_nil,add_zero]
+  have eq := Roster.dimensions_eq a (t+1) size
+  have slots : k.slots.live.length = t+1 := by
+    rw [show k = _ from eq]
+    exact List.length_replicate
+  have digitSize : k.digit.live.length = Forest.depth (t+1) := by
+    rw [show k = _ from eq]
+    exact List.length_replicate
+  exact ⟨congrArg Roster.Dims.original eq,congrArg Roster.Dims.work eq,slots,digitSize,
+    serial_layers k.slots k.digit slots digitSize xs ys f g w n m⟩
+
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.feed_value
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.serialAdd_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.serialJoin_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.serial_layers
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.generated_layers
