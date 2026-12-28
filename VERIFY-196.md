@@ -1,5 +1,7 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
+**PARTIAL, tranche 75. UNVERIFIED.** [Tranche 75](#tranche-75) drafts signed bounds from strong components, a common expression from the vertex numbering and polynomial palette decisions through two. [Seven Python replays passed](#tranche-75-checks). The [bakkie handoff](#tranche-75-checks) covers the fresh build, three audits, kernel checks and PDF regeneration. The last completed library audit covers tranche 21. TeX is at tranche 75 and the PDF remains at tranche 42.
+
 **PARTIAL, tranche 74. UNVERIFIED.** [Tranche 74](#tranche-74) adds exact width search across clique cuts, distinct decision questions, minimum palettes by component and signed queries preserving the original coordinates. [Eight Python replays passed](#tranche-74-checks). The [bakkie handoff](#tranche-74-checks) covers the fresh build, three audits, kernel checks and PDF regeneration. The last completed library audit covers tranche 21. TeX is at tranche 74 and the PDF remains at tranche 42.
 
 **PARTIAL, tranche 73. UNVERIFIED.** [Tranche 73](#tranche-73) drafts exact width search by local vertex cover size, decision composition with separate written costs, shortest expressions by order profiles and signed batches by nonnegative endpoints. [Seven Python replays passed](#tranche-73-checks), including the four new ones. The [bakkie handoff](#tranche-73-checks) covers the fresh build, audits, kernel replays and paper render. The last completed library audit covers tranche 21. The [TeX](preprints/hasse-jump-treewidth/paper.tex) includes tranche 73. The [PDF](preprints/hasse-jump-treewidth/paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
@@ -3539,3 +3541,67 @@ The source import walk reached **780 distinct Lean files**, including the three 
 
 4. Run `HasseJumpAudit` and `leanchecker --fresh -v HasseJumpAudit`. Recheck both focused sections. Review `AssemblyAudit` for the empty tape, renaming only leaf names and the chain obstruction. Inspect `assemble_time`, `witness_length` and `writer_iff`. In `IntervalAudit` inspect signed zero, `winners_eq`, `reply_same`, `stop_eq`, `cut_grow`, `width_thin` and `side_fpt`.
 5. [Render twice and inspect the paper](preprints/hasse-jump-treewidth/README.md#rebuilding-the-paper), especially `sec:atom-width`, `sec:count-distinct`, `sec:assembly-search` and `sec:interval-signed` along with earlier changes since tranche 42. The 56-page PDF remains the coordinator render from `498db6e48144`. Refresh it, page count, digests and verification state only after inspection.
+
+## Tranche 75
+
+**28 December 2026 UTC · PARTIAL and UNVERIFIED.** Fetched the branch and PR #196, reset the assigned worktree on nibbles to `3342206048aa69d8c77733eab38d491124223d7f` and confirmed clean status before writing. Checkpoints went to `research/hasse-jump-treewidth` on the existing draft. See the [proof map](lean/docs/hasse-jump.md#tranche-75-drafts), [paper](preprints/hasse-jump-treewidth/README.md#tranche-75-draft) and [replay notes](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-75-replays).
+
+| Gap | Status | Scope |
+|---|---|---|
+| G1 | Partial, unchanged | The automatic $2^{O(w\log(w+2))}\operatorname{poly}(n)$ time bound for a single exact-width witness on every order remains open. The focused solution and its costs still await verification. |
+| G2 | Open for joint verification | Keep the distinct-question reduction and the pinned #194 dependency. Executing the reduction through to a source answer still assumes an FPT target decider. |
+| G3 | Closed earlier | The counting implication at Hasse treewidth is unchanged. |
+| G4 | Partial | The signed parameter bounds and expression constructions below are written. General FPT costs in the least palette alone for signed queries and minimum-palette discovery remain open, as does efficient generation of the earlier sparse and signed formats. |
+| G5 | Closed earlier | Height-two counting with known optimum and forced private bump set is unchanged. |
+
+**G4, signed bounds.** A [monotone labelling](lean/MathProofs/HasseJump/SignedStrata.lean) may separate comparisons across levels provided every nonnegative cover stays inside its level. The order, every vertex name and the original weights determine the construction. Add loops, forward comparisons and reverse nonnegative covers. [Mutual reachability](lean/MathProofs/HasseJump/SignedSccMinimal.lean) is exactly equality forced by all such labellings. [Cutting to strong components](lean/MathProofs/HasseJump/SignedSccOrder.lean) preserves the legal selections, optimum and every winning matrix. [Using the original decoder](lean/MathProofs/HasseJump/SignedSccPacket.lean) preserves the full batch, including invalid inputs and the indexed representative extension.
+
+Let $Q$ denote the cut and $Q'$ its interval thinning. Use $u_*$ and $b_*$ for the smaller Hasse width and smaller balanced biclique side of these orders. [Both probes](lean/MathProofs/HasseJump/SignedSccWidth.lean) lose no ground against the previous bounds. For the thinned order the [intermediate-vertex argument](lean/MathProofs/HasseJump/SignedSccThin.lean) is needed to prove Hasse edge inclusion. [Any preliminary admissible cut](lean/MathProofs/HasseJump/SignedSccOptimal.lean) gives the same final partition, so the computed cut simultaneously minimizes $u_*$ and $b_*$ within this class. This gives no optimality claim for running time. The largest active population in a strong component also bounds $u_*$. With $D$ the vertex count plus the code sizes of the weights and batch, [time plus written size](lean/MathProofs/HasseJump/SignedSccTime.lean) is bounded by $C(((u_*+2)^{73(u_*+1)}+1)(D+1))^e$. For original least undirected palette $k$ and $J(j)=j4^j$, [the side estimate](lean/MathProofs/HasseJump/SignedSccSide.lean) gives $b_*\le u_*\le 3\max(k,J(8J(4k)))\max(1,b_*)$ and FPT cost in $k+b_*$.
+
+**G4, expression discovery.** Keep the first representative of each directed order profile. On the $r$ remaining names take the maximum cover distance $B$ after consecutive renumbering. The [sweep](lean/MathProofs/HasseJump/ExpressionBandTape.lean) generates one expression for both readings in polynomial time, with $B+2$ colours and [at most](lean/MathProofs/HasseJump/ExpressionBandSize.lean) $2n+(B+1)r+1$ instructions. The [unweighted queries](lean/MathProofs/HasseJump/ExpressionBandTime.lean) are FPT in $B$ and preserve the indexed representatives. [Numbering matters](lean/MathProofs/HasseJump/ExpressionBandRange.lean) even on chains. Consecutive ordered layers give $B\le1$.
+
+Two colours imply [at most four profiles per component](lean/MathProofs/HasseJump/ExpressionTwoComponents.lean). Write $R$ for the largest such count and $H(r)=(r+2)^r2^{(r+1)^2}$. Fix $L\ge4,e\ge0$. [Repeated division](lean/MathProofs/HasseJump/ExpressionTwoGuard.lean) tests $H(R)\le H(L)(n+1)^e$. Use exact assembly if the test succeeds and the sweep otherwise. In either mode the [palette guarantee](lean/MathProofs/HasseJump/ExpressionTwoExact.lean) is $\min(3,k')=\min(3,k)$ for the returned and least palettes respectively. This [polynomial procedure](lean/MathProofs/HasseJump/ExpressionTwoCost.lean) decides all thresholds through two and gives a minimum palette on success or when $B\le1$. The fallback can use excess colours.
+
+| Pushed checkpoints | Contents |
+|---|---|
+| `715c310dcd`, `6e8df15c36`, `1cde414ac3` | Legal selections by layer, finest partition, coded cut and shared tape |
+| `7ff499794c`, `3be1893052` | Signed decoder, packet costs, both subgraph bounds, original palette, active population and two replays |
+| `6b51993ed8`, `eb3e7dff06`, `c261d8f7a4` | Four-profile bound, tape length, directed queries and guarded search |
+| `6c1af8801f`, `16a2936fbc` | Third replay, simultaneous minima, imports and full audit |
+| `0697bd2e25`, `197abe4c93` | TeX, proof map, replay notes and citation |
+
+### Tranche 75 checks
+
+**UNVERIFIED.** The proof, audit, replay, paper and map sources are at `197abe4c936341e5d0a90b17eb2478c7fdd4bce6`. No installation, Lean invocation, build or PDF render on nibbles. This host reported 32,386,536 KiB physical RAM and 13,767,452 KiB available at a preflight check. The assigned `-M24576` exceeds the local half-RAM limit and the required 4 GiB reserve was unavailable. The cap was not lowered. The last completed library audit covers tranche 21. The [repairs after `verify-20261227a`](#tranche-57) still need a fresh build. There is no new kernel or axiom log.
+
+| Audit root | Imports from source | Pending Lean checks |
+|---|---|---|
+| [HasseJumpSolutionAudit](lean/HasseJumpSolutionAudit.lean) | 277 with 226 HasseJump, 43 HasseTreedepth and eight URMTreewidth | 784 explicit axiom queries, 43 examples, 12 execution blocks and the sweep |
+| [JumpStarAudit](research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) | 238 with 138 HasseJump, 43 HasseTreedepth, 30 HasseStarForest and 27 joint proofs | 294 explicit axiom queries, 28 examples, seven execution blocks and the sweep |
+| [HasseJumpAudit](lean/HasseJumpAudit.lean) | 915 with 863 HasseJump including the umbrella, 43 HasseTreedepth and nine URMTreewidth | 5,350 explicit axiom queries, 302 examples, 89 execution blocks and the sweep |
+
+**Source checks.** The three import walks, using #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8` for HasseStarForest, reached 975 distinct files including the roots, with no cycles. The toolchain and manifest match the pin. All 28 changed Lean files are reachable and have balanced delimiters. No `sorry`, `sorryAx`, `admit`, `native_decide`, `unsafe` or `axiom` was found outside comments and strings in the walked sources. The umbrella imports all 25 additions. The new `#check` and `#print axioms` pairs match 55 Band, 33 Two, three Strata and 84 Scc exports and the two newly public Interval cursor lemmas. The full audit adds seven examples and two execution blocks. These are source counts. The TeX has balanced braces and environments, 193 distinct labels and 402 resolved references. The three additions cite 79 distinct audited names and four namespaces.
+
+**Finite checks.** Seven of 92 Python replays ran and passed under Python 3.12.3 on nibbles, with default arguments and assertions enabled. See the [commands and limits](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-75-replays). The four [tranche 74 scripts](#tranche-74-checks) for clique cuts, distinct questions, assembly and signed intervals passed again with unchanged file digests. These checks provide finite evidence only.
+
+| New replay | Observations |
+|---|---|
+| [Signed strong components](research/reports/2026-11-29-hasse-jump-treewidth/jump_scc_replay.py) | 116,934 assignments on 408 naturally numbered orders through five vertices, 773,676 legal selections and 370,492 winners. The smaller width fell 3,771 times and the smaller side 2,934 times. Checked 8,192 admissible level maps through four vertices. Selected cases gave 602 program comparisons, 158,042 prefix queries and 1,482 round trips. Two additional counterexample controls and seven shuffled half graphs. |
+| [Representative sweep](research/reports/2026-11-29-hasse-jump-treewidth/jump_band_replay.py) | 8,948 readings on all 4,474 labelled orders through five vertices. Profiles collapsed in 1,746 orders. Of 486 minimum comparisons through four vertices, 452 used extra colours. Another 57 cases through 128 vertices. |
+| [Palette cutoff](research/reports/2026-11-29-hasse-jump-treewidth/jump_two_replay.py) | On the same orders $L=4,e=0$ gave 2,554 assemblies and 1,920 fallbacks. Compared 486 full minima and 8,462 minima truncated at three. The 38 additional controls through 64 vertices included 48 readings with excess colours and two above-cutoff acceptances at positive degrees. |
+
+| File | SHA-256 |
+|---|---|
+| Signed strong components | `3ddab22823b7a0763a8605843fb0373fb62548f3a25f84dabc67d0cfa3745f7a` |
+| Representative sweep | `8eb1dd1d8e476796110993122f07414d92b3ee02118a3b505c48f32a768c20ec` |
+| Palette cutoff | `3729b4c57188b01084c8839b5f532888977b35597ae19b5559ca954ff81c3505` |
+| [TeX](preprints/hasse-jump-treewidth/paper.tex), tranche 75 | `c79bdbb40bd07f9691bc615ca5b4c95514e0acc094b44967660a2eca67d8b693` |
+| [PDF](preprints/hasse-jump-treewidth/paper.pdf), coordinator tranche 42 | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
+
+**Coordinator handoff on bakkie.** Use the [command forms](#tranche-64-checks), [joint setup](#tranche-55-checks) and [tranche 74 order and checks](#tranche-74-checks). Use Lean 4.35.0, `-M49152` throughout and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Preserve separate fresh build, audit and kernel logs. Audit with `--trust=0 -DwarningAsError=true`, repeat the marker scan and inspect every explicit and swept axiom report. Allow only `propext`, `Classical.choice` and `Quot.sound`.
+
+1. Build `MathProofs.HasseJump` once from fresh objects at the pushed head. Keep one build per worktree. Check the earlier diagnostics. Record the focused outcome separately.
+2. Run `HasseJumpSolutionAudit` and `leanchecker --fresh -v HasseJumpSolutionAudit`. Keep the preceding `AtomAudit` and solver checks.
+3. With fresh joint scratch and current #196 objects first, compile the 27 joint proofs in [the preceding order](#tranche-74-checks) against the #194 pin above. Run `JumpStarAudit` and `leanchecker --fresh -v JumpStarAudit`. Retain `DistinctPositionAudit`.
+4. Run `HasseJumpAudit` and `leanchecker --fresh -v HasseJumpAudit`. In `SweepAudit` expect band one and 16 instructions on the four-chain. For the five-chain at $L=4$ expect rejection at $e=0$, acceptance at $e=6$ and fallback palette three. Review `discover_linear`, `same_walk`, `local_profiles`, `truncated` and `pts_exact_branch`. In `StrongComponentAudit` expect blocks `[0,1]` and `[2,3]` for the signed four-chain with padded zero and missing magnitude. Review `forced_iff`, `reply_same`, `thin_cover`, `absorbs`, `minimizes` and `side_fpt`.
+5. [Render twice and inspect the PDF](preprints/hasse-jump-treewidth/README.md#rebuilding-the-paper), including `sec:scc-signed`, `sec:band-search` and `sec:two-search` and all pending changes since tranche 42. The tracked PDF remains the coordinator’s 56-page render from `498db6e48144`. Refresh the PDF, page count, digests and status after inspection.
