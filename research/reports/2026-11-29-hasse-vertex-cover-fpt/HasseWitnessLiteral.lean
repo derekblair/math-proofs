@@ -39,7 +39,7 @@ private theorem literal_from (I : Input) (y : List Bool)
       | nil => simp [checkFrom, Replay.accepts_iff, codes]
       | cons z zs =>
         simp only [List.map_cons, checkFrom, Bool.and_eq_true, beq_iff_eq]
-        rw [ih (zs := zs) more]
+        rw [ih (pc := u.1) (v := u.2) (zs := zs) more]
         change (_ ∧ _) ↔ z :: zs = edgeStamp pairedCode e :: codes es
         rw [List.cons.injEq, head]
 
