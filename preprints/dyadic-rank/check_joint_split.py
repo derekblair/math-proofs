@@ -8,7 +8,8 @@ from functools import lru_cache
 from itertools import product
 from random import Random
 
-from check_direct import adc
+from check_component import census, components
+from check_direct import adc, before
 from check_islands import stairs
 from check_joint import literal
 from check_peel import hosts, ranks
@@ -158,6 +159,27 @@ def universal(stats):
         new = 2*(n+1)+e+min(a)+min(b)
         assert a[0] <= 3*d*sum(map(len, left))+3*(h-1)**2
         assert new < old
+        # Run the actual proposal, including the strict split test.
+        hubs = [x for x, row in enumerate(raw) if len(set(row)) == n-1]
+        assert hubs == [0]
+        erased = [[y for y in row if x and y] for x, row in enumerate(raw)]
+        names = components(erased, Counter())
+        issues, arcs = census(erased, names)
+        chosen = [issues[i] > 6*arcs[i] for i in names]
+        assert chosen == (f if t >= 4 else [False]*n)
+        assert closed(raw, 0, chosen)
+        for start in range(h, n, 2*s):
+            i = names[start]
+            assert arcs[i] == 16*t*(t+1)
+            assert issues[i] == 72*sum(j*j for j in range(1, t+1))
+        pa, pb = split(raw, 0, chosen)
+        ma, mb = [measure(g, order, [[1]*n]*5, stats, False)[0] for g in (pa, pb)]
+        bid = n+1+min(ma)+min(mb)
+        win = before(2+3*n.bit_length(), bid, min(whole))
+        assert win == (t >= 4)
+        best = n+1+e+min(bid, min(whole))
+        assert best == (new if win else old)
+        stats.update(found=win, retained=not win, selected=best)
         stats.update(hosts=1, vertices=n, before=old, after=new)
         print('hub', r, t, n, old, new)
     for power in range(20, 65):
@@ -166,6 +188,8 @@ def universal(stats):
         e = n*(7*r**3+1)+2*(n-1-12*r**3)
         assert n*7*r**3 <= e <= 8*n*r**3
         assert 3*n*n <= 14*e*r and n*19**14 <= e
+        t = 2*r**3
+        assert 12*t*(t+1)*(2*t+1) > 6*16*t*(t+1)
         units = 2*(n+1)+e+9*e+3*n*n+n*19**14
         assert units <= 15*e*r
         q = e*(r+1)+(n+1)*scale(r+1, 3)

@@ -15,7 +15,7 @@ open Route (Input)
 open Sieve Sieve.Pinned
 variable {n p M F G : ℕ} {s : Cells}
 
-def merge (M p : ℕ) (s t : Cells) :=
+def merge {n : ℕ} (M p : ℕ) (s t : Cells) :=
   readSum (fields n p) (outputBits n M p) s t
 
 theorem merged {N : Input n} {u : Fin n} {f : Fin n → Bool} {w : Rows n p}

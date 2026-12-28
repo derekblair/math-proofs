@@ -33,17 +33,18 @@ theorem joined (i j : Fin n) (ha : stop k n ≤ a.size) :
     Matches k n 1 a (u.1,4*bits n+u.2.1,bits n+u.2.2) (z.1,z.2.1,bits n+z.2.2) := by
   obtain ⟨e,r,c,d⟩ := splice_spec i j ha
   refine ⟨e,r,?_,congrArg (bits n+·) d⟩
-  dsimp only
+  change 4*bits n+(splice k i j a).2.1 = 1*(2*bits n)+
+    5*(bits n+(MomentLink.patch (see k n a) i j).2.2)+(MomentLink.patch (see k n a) i j).2.1*(2*bits n)
   rw [c,patch_columns]
   ring
 
 theorem visit_spec (x y : Fin n) (ha : stop k n ≤ a.size) :
     Matches k n 1 a (visit k a x y) (MomentLink.visit (see k n a) x y) := by
-  let s := see k n a
-  by_cases h : s.tag x = s.tag y
+  by_cases h : (see k n a).tag x = (see k n a).tag y
   · simp only [visit,MomentLink.visit,if_pos h]
     exact ⟨Window.refl _ _ _,rfl,by simp,rfl⟩
-  · have he := below_spec _ _ _ (s.size (s.tag y)).isLt (s.size (s.tag x)).isLt
+  · have he := below_spec _ _ _ ((see k n a).size ((see k n a).tag y)).isLt
+      ((see k n a).size ((see k n a).tag x)).isLt
     simp only [visit,MomentLink.visit,if_neg h,he]
     split
     · exact joined _ _ ha

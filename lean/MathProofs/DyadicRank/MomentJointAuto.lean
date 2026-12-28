@@ -79,12 +79,12 @@ theorem auto_price (hn : ∀ x, x ∉ N x) (hm : 1 ≤ M) (hw : ∀ j, small M (
     rw [he] at hz
     have hb : base N ≤ z := (Nat.le_add_right _ _).trans hz
     obtain ⟨ha,hu,hc⟩ := MomentPacked.priced hn hm hw hp hz s
-    exact ⟨ha,hu,allowance hb hc (le_max_left _ _)⟩
+    exact ⟨ha,hu,allowance (M := M) (p := p) hb hc (le_max_left _ _)⟩
   | some u =>
     rw [he] at hz
     have hb := (base_le o N u M w).trans hz
     obtain ⟨ha,hu,hc⟩ := priced hn hm hw hp hz s
-    exact ⟨ha,hu,allowance hb hc (le_max_right _ _)⟩
+    exact ⟨ha,hu,allowance (M := M) (p := p) hb hc (le_max_right _ _)⟩
 
 theorem execute_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
     (M : ℕ) (w : Rows n p) (hm : 1 ≤ M) (hw : ∀ j, small M (w j)) (hp : 3 ≤ p) (s : Cells) :

@@ -107,12 +107,20 @@ def check(raw, rng, stats):
     n = len(raw)
     h = n.bit_length()
     b = 2+3*h
-    # Smallest answer in the range p >= 2 and M >= 1.
-    y = 4*n*((n**4).bit_length()+1)
+    # Array-only overlay at p=2. With p=3, leave a separate
+    # interval for the postorder stack and switches.
+    y2 = 4*n*((n**4).bit_length()+1)
+    y = 5*n*((n**5).bit_length()+1)
+    room = n*(5*(n*(n-1)**2).bit_length()+1)
     need = n*(6*h+2)
-    assert 4*n*h <= need <= y
+    assert 4*n*h <= need <= y2 and room+need <= y
+    addr = h+(5*3*h+1+(6*h+2)).bit_length()
+    assert room+need < 1 << addr
     original = bytes(rng.randrange(2) for _ in range(y+11))
-    data = bytearray(original)
+    full = bytearray(original)
+    data = memoryview(full)[room:]
+    prefix = full[:room]
+    original = original[room:]
     ref = Counter()
     names = components(raw, ref)
     tickets, degrees = census(raw, names)
@@ -127,13 +135,18 @@ def check(raw, rng, stats):
     for xs, ys in zip(inc, out, strict=True):
         l, r = len({left[x] for x in xs}), len({right[y] for y in ys})
         batches.append(l*r+len(xs)*r+len(ys)*l)
-    tail = data[e.end:]
+    tail = bytes(data[e.end:])
     scatter(tag, e, map(len, out), degrees, stats)
     assert data[e.end:] == tail
     scatter(tag, t, batches, tickets, stats)
     assert data[t.end:] == original[t.end:]
     assert all(e.inspect(i) == degrees[i] and tag.inspect(i) == names[i] for i in range(n))
+    assert prefix == full[:room]
+    live_bits = bytes(data[:need])
     for j in range(h+1):
+        # Simulate arbitrary overwrites by the preceding survey.
+        full[:room] = bytes([j % 2])*room
+        assert bytes(data[:need]) == live_bits and data[need:] == original[need:]
         start = tag.probes+e.probes+t.probes
         flags = []
         for x in range(n):
@@ -147,6 +160,7 @@ def check(raw, rng, stats):
         stats.update(thresholds=1, live=len(live) == 2, test_probes=probes,
                      test_columns=n*(2*b*(h+2)+b))
     assert not any(flags)
+    stats.update(prefixes=1, addresses=room+need, overlays=h+1)
 
 
 if __name__ == '__main__':

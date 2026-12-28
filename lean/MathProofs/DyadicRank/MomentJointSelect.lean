@@ -58,6 +58,6 @@ def traffic (N : Input n) (u : Fin n) (M p : ℕ) :=
 theorem select_spec (o : Order (Fin n)) (N : Input n) (u : Fin n) (w : Rows n p)
     (hm : 1 ≤ M) (hw : ∀ j, small M (w j)) (hp : 3 ≤ p) :
     Runs (answerBits n M p) (select o N u M w) (choice o N u M w) (traffic N u M p) :=
-  Runs.next (send_spec N u hm hp) (measured o N u w hm hw (by omega))
+  Runs.next (b := measure o N u M w) (send_spec N u hm hp) (measured o N u w hm hw (by omega))
 
 end DyadicRank.MomentJoint
