@@ -450,6 +450,9 @@ import HasseWidthSubmission
 import HasseWidthAcceptance
 import HasseWindowIndex
 import HasseIndexedHalt
+import HasseGuideFile
+import HasseStripTest
+import HasseStripBands
 import HasseWidthMatch
 import HasseCubeCoverage
 import HasseAdjacentChecks
@@ -885,6 +888,9 @@ open Lean
     `HasseWidthAcceptance,
     `HasseWindowIndex,
     `HasseIndexedHalt,
+    `HasseGuideFile,
+    `HasseStripTest,
+    `HasseStripBands,
     `HasseWidthMatch,
     `HasseCubeCoverage,
     `HasseAdjacentChecks,
@@ -4611,6 +4617,28 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Cube.coverage
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Cube.checked
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Cube.residual
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.read_set
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.names_set
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.mem_set
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.names_map
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.read_mapFile
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.map_set
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Stable.set
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.ordered_ext
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.names_predict
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.read_predict
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.difference_self
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.strip_read_other
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.band_miss
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.read_miss
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.band_counter
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.read_counter
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.read_put
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.band_fork
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.read_fork
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.band_move
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.read_move
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.read_drain
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.width_match
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.width_return
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.strict_returns
