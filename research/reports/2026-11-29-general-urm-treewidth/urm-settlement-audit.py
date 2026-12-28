@@ -40,6 +40,64 @@ def turn(clock, src, suffix, stats):
     return dst, src[pos+1:], max(high, b+live)
 
 
+def heads(bank, stats):
+    """Replay the five transfers on occupied heads with distinct dirty tails."""
+    live = [t.cells.copy() for t in bank]+[bytearray()]
+    free = [bytearray((j+i) % 2 for j in range((i+stats["closes"]) % 8)) for i in range(7)]
+    lengths = [len(x) for x in free]
+    spent = tests = reuse = 0
+    peak_size = 0
+
+    def sample():
+        nonlocal peak_size
+        peak_size = max(peak_size, sum(len(a)+len(b) for a, b in zip(live, free, strict=True)))
+
+    def pop(i):
+        nonlocal spent
+        x = live[i].pop()
+        free[i].append(x)
+        spent += 2
+        return x
+
+    def put(i, x):
+        nonlocal spent, reuse
+        if free[i]:
+            free[i].pop()
+            reuse += 1
+        live[i].append(x)
+        spent += 2
+
+    def transfer(i, j, mode):
+        nonlocal spent, tests
+        if mode != "marked":
+            put(j, 0)
+        if mode == "unary":
+            put(j, 1)
+        sample()
+        while True:
+            spent += 1
+            tests += 1
+            if not pop(i):
+                break
+            put(j, 1 if mode == "unary" else pop(i))
+            if mode != "plain":
+                put(j, 1)
+            sample()
+        assert not live[i]
+        sample()
+        return len(live[j])
+
+    # All five idle heads remain in each sample. Reuse the actual
+    # key and action destinations as sources, then the same archive.
+    total = sum(map(len, live))
+    for i, j, mode in ((2, 3, "unary"), (4, 5, "unary"), (3, 0, "marked"),
+                       (5, 0, "marked"), (1, 6, "plain")):
+        total += transfer(i, j, mode)
+    assert peak_size <= total+sum(lengths)
+    stats.update(legs=5, tests=tests, reused=reuse, transfer_work=spent)
+    return live[0], live[6], total, spent
+
+
 def replay(tree, b, tapes, tail, stats):
     """Visit children in order. The left stack remains under the right call."""
     rows, clock = iter(tapes), [1]*b
@@ -89,6 +147,8 @@ def replay(tree, b, tapes, tail, stats):
 
         emit(groups, depth)
         a, p, n, l, u, h = (len(z.cells) for z in (archive, pile, count, raw, items, acts))
+        actual = heads((archive, pile, count, raw, items, acts), stats)
+        start = sum(meter.values())
         count.header(raw)
         items.header(acts)
         assert not count.cells and not items.cells
@@ -101,6 +161,7 @@ def replay(tree, b, tapes, tail, stats):
         pile.pump(plain.push)
         piles.append(plain.cells[::-1])
         here = a+p+n+l+u+h+sealed+first+last+len(plain.cells)
+        assert actual == (archive.cells, plain.cells, here, sum(meter.values())-start)
         # Independent count from the unsealed body sizes and the two tags.
         key_bits, seed_bits = (l-1)//2, (h-1)//2
         assert here == 3*a+11*key_bits+10*(n-1)+5*(u-1)+6*seed_bits+18
@@ -166,6 +227,7 @@ def synthetic():
             for bits in product(range(2), repeat=n):
                 assert replay(tree, 1, [i, j, r, r, i], bytes(bits), stats) == expected
     assert stats["trees"] == 837 and stats["max_depth"] == 2 and stats["empty"]
+    assert stats["legs"] == 5*stats["closes"] and stats["reused"]
     print("Synthetic double joins", stats)
 
 
@@ -192,6 +254,7 @@ def main():
     assert stats["passes"] == 8 and stats["keys"] == 42 and stats["max_waiting"] == 439
     assert stats["emissions"] == 2042 and stats["script"] == 152043
     assert stats["writer"] == totals["work"] == 5287671
+    assert stats["legs"] == 5*stats["closes"] and stats["reused"]
     print("Producer settlement and waiting", stats)
 
 

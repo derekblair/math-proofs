@@ -69,6 +69,34 @@ theorem wait_done (i : ℕ) (xs s c : List Bool) (z : α) :
   | zero => rfl
   | succ i ih => simp only [pause,move,ih,add_zero]
 
+/-- The local meter at an intermediate observation never exceeds
+the path's bill, even when the observation follows completion. -/
+theorem prefix_charge {v u : State α} {p : ℕ} (h : Path f v p u) :
+    (∀ j, pause f j u = (u,0)) → ∀ i, (pause f i v).2 ≤ p := by
+  induction h with
+  | refl =>
+    intro stop i
+    rw [stop i] <;> exact le_rfl
+  | @cons v w y a b go tail ih =>
+    intro stop i
+    cases i with
+    | zero => exact Nat.zero_le _
+    | succ i =>
+      have sub := ih stop i
+      simp only [pause,go]
+      omega
+
+theorem outline_charge {t k : ℕ} (o : Linker.Producer.Outline (t+1) k)
+    (xs : List Bool) (z : α) (i : ℕ) :
+    let v := State.down (Linker.Producer.outlineBits o ++ xs) [false,false]
+      (Sequential.Serial.Memory.Frame.marks (k+1)) z
+    4 + (pause f i v).2 ≤ 19*(Linker.Producer.outlineBits o).length := by
+  intro v
+  have h : (pause f i v).2 ≤ charge o+6 :=
+    prefix_charge f (full_path f o xs z) (fun j => wait_done f j _ _ _ _) i
+  have limit := charge_le o
+  omega
+
 /-- Time is an external observation. Each nonterminal step spends
 at least one unit, so observing for the entire fee suffices. -/
 theorem reached {v u : State α} {p : ℕ} (h : Path f v p u) :
@@ -94,4 +122,6 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Str
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control.Fine.step_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control.Fine.pause_space
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control.Fine.wait_done
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control.Fine.prefix_charge
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control.Fine.outline_charge
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control.Fine.reached

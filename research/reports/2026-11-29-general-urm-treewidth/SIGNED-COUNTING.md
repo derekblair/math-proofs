@@ -4457,7 +4457,7 @@ where $d$ selects forget. An edge saves the two tags and
 the endpoint words as two [separately stopped segments](URMDirectSave.lean)
 behind `110`. Each saved bit, including a tag terminator,
 has its own marker. Save the words using a unary clock with
-$v=1+\operatorname{Nat.log}_2 q$ marks. Transfer the marks
+$v=1+\lfloor\log_2 q\rfloor$ marks for $q>0$ and one at zero. Transfer the marks
 out during the first word and back during the second.
 
 The [prefix induction](URMDirectPrefix.lean) is for an arbitrary
@@ -4593,7 +4593,11 @@ The maximum local cost was 15. The [settlement check](urm-settlement-audit.py)
 found maxima of 3,048 cells during waiting passes and 470,009
 in the live settlement sum on the fixtures. Another 837
 synthetic trees gave 4,185 closes and 3,348 passes including
-1,116 empty passes.
+1,116 empty passes. At each close the seven-head replay
+checked five transfers with varied initial free sides. It
+compared the charged work, final archive and pile. The 13
+fixtures included 237,808 marker tests and 1,755 writes into
+stale cells. These transfers are already in the writer bill.
 
 On a separate set of nine named inputs the [combined replay](urm-through-audit.py)
 sent 18,831 description bits to the tape linker. The resulting

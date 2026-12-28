@@ -5949,7 +5949,8 @@ and two restores gives the edge charge above. Every step
 before completion has positive charge. Consequently sampling
 after $19I$ steps for total slotted input length $I$, including
 the dense suffix, gives the same final state and bill. This
-index is external to the controller.
+index is external to the controller. Induction on the same
+path bounds the meter at any earlier pause by the final bill.
 
 Count the return stack, both clock sides, partially restored
 fields and any saved names, plus three cells per unread bit.
@@ -6505,6 +6506,10 @@ The largest waiting transfer sample was 3,048 cells and the
 largest live settlement sum was 470,009 on the thirteen
 inputs. Another 837 nested examples exercised 4,185 closes
 and 3,348 waiting passes including 1,116 empty passes.
+Varying the incoming free sides on seven heads gave the same
+archive, pile and work on every close. On the thirteen inputs
+this checked 237,808 marker tests, with 1,755 writes reusing
+stale cells.
 
 Separate runs checked 66,382 child forks on 570 sources and
 8,544 synthetic guard cases including 1,885 coincident pairs.

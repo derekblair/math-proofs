@@ -2470,7 +2470,8 @@ units apiece, excluding client operations. They [agree](URMDirectFineResult.lean
 with the dispatch result and charge. Count four to seed the
 stop, six to remove it, six per leaf, 26 per join, $14T+34$
 per single tag and $14T+38v+33$ per edge with $T$ tag bits.
-This fits 19 times the slotted outline length. At [every pause](URMDirectFineSpace.lean)
+Even the partial meter at an arbitrary pause fits 19 times
+the slotted outline length. At [every pause](URMDirectFineSpace.lean)
 the stack, partial fields, two clock sides and three credits
 per unread bit fit $2+3I+v$ with $I$ the entire slotted input
 length. The field reserves pay for the pending return codes.
@@ -2587,7 +2588,10 @@ tag forks. Including those four additions brings the producer
 sample below to 8,065,423,542 units.
 
 The [settlement replay](urm-settlement-audit.py) exercised 837
-nested joins and 4,185 closes. On the 13 fixtures the largest
+double joins and 4,185 closes. It compared five transfers per
+close with seven heads carrying nonempty free sides on some
+tapes. The 13 fixtures gave 237,808 marker tests with 1,755
+writes into stale cells. On those fixtures the largest
 waiting transfer observation was 3,048 cells and the largest
 settlement sum was 470,009. These are separate measurements.
 
