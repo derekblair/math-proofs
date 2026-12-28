@@ -12597,6 +12597,58 @@ open HasseJump.Clique HasseTreedepth Param
 #print axioms HasseJump.Clique.Search.Cuts.Numeric.pts_endpoints
 #check HasseJump.Clique.Search.Cuts.Numeric.time
 #print axioms HasseJump.Clique.Search.Cuts.Numeric.time
+#check HasseJump.Clique.Search.Cuts.Local.span
+#print axioms HasseJump.Clique.Search.Cuts.Local.span
+#check HasseJump.Clique.Search.Cuts.Local.restrict
+#print axioms HasseJump.Clique.Search.Cuts.Local.restrict
+#check HasseJump.Clique.Search.Cuts.Local.call
+#print axioms HasseJump.Clique.Search.Cuts.Local.call
+#check HasseJump.Clique.Search.Cuts.Local.coarse
+#print axioms HasseJump.Clique.Search.Cuts.Local.coarse
+#check HasseJump.Clique.Search.Cuts.Local.bounds
+#print axioms HasseJump.Clique.Search.Cuts.Local.bounds
+#check HasseJump.Clique.Search.Cuts.Local.local_interval
+#print axioms HasseJump.Clique.Search.Cuts.Local.local_interval
+#check HasseJump.Clique.Search.Cuts.Local.upper_le
+#print axioms HasseJump.Clique.Search.Cuts.Local.upper_le
+#check HasseJump.Clique.Search.Cuts.Local.contains
+#print axioms HasseJump.Clique.Search.Cuts.Local.contains
+#check HasseJump.Clique.Search.Cuts.Local.spec
+#print axioms HasseJump.Clique.Search.Cuts.Local.spec
+#check HasseJump.Clique.Search.Cuts.Local.exact_small
+#print axioms HasseJump.Clique.Search.Cuts.Local.exact_small
+#check HasseJump.Clique.Search.Cuts.Local.pts_span
+#print axioms HasseJump.Clique.Search.Cuts.Local.pts_span
+#check HasseJump.Clique.Search.Cuts.Local.pts_restrict
+#print axioms HasseJump.Clique.Search.Cuts.Local.pts_restrict
+#check HasseJump.Clique.Search.Cuts.Local.charge
+#print axioms HasseJump.Clique.Search.Cuts.Local.charge
+#check HasseJump.Clique.Search.Cuts.Local.fee
+#print axioms HasseJump.Clique.Search.Cuts.Local.fee
+#check HasseJump.Clique.Search.Cuts.Local.budget
+#print axioms HasseJump.Clique.Search.Cuts.Local.budget
+#check HasseJump.Clique.Search.Cuts.Local.trial
+#print axioms HasseJump.Clique.Search.Cuts.Local.trial
+#check HasseJump.Clique.Search.Cuts.Local.call_time
+#print axioms HasseJump.Clique.Search.Cuts.Local.call_time
+#check HasseJump.Clique.Search.Cuts.Local.coarse_time
+#print axioms HasseJump.Clique.Search.Cuts.Local.coarse_time
+#check HasseJump.Clique.Search.Cuts.Local.time
+#print axioms HasseJump.Clique.Search.Cuts.Local.time
+#check HasseJump.Clique.Search.Cuts.Local.Fits
+#print axioms HasseJump.Clique.Search.Cuts.Local.Fits
+#check HasseJump.Clique.Search.Cuts.Local.fits_iff
+#print axioms HasseJump.Clique.Search.Cuts.Local.fits_iff
+#check HasseJump.Clique.Search.Cuts.Local.by_palette
+#print axioms HasseJump.Clique.Search.Cuts.Local.by_palette
+#check HasseJump.Clique.Search.Cuts.Local.masks
+#print axioms HasseJump.Clique.Search.Cuts.Local.masks
+#check HasseJump.Clique.Search.Cuts.Local.length
+#print axioms HasseJump.Clique.Search.Cuts.Local.length
+#check HasseJump.Clique.Search.Cuts.Local.masks_time
+#print axioms HasseJump.Clique.Search.Cuts.Local.masks_time
+#check HasseJump.Clique.Search.Cuts.Local.writer_iff
+#print axioms HasseJump.Clique.Search.Cuts.Local.writer_iff
 #check HasseJump.Clique.Flat.Shallow
 #print axioms HasseJump.Clique.Flat.Shallow
 #check HasseJump.Clique.Flat.backwards
@@ -12730,6 +12782,16 @@ example (M : CostModel) :
     FPTComputable M (Slots.Syntax.Compiler.byPalette fun q : Slots.Syntax.Orientation.Data =>
       q.2.1) Flat.report := (Flat.fpt M).1
 
+example (p : Poset) (d : Bool) (h : Search.Profiles.width d p ≤ 2) :
+    Search.Cuts.Local.bounds d p = (Search.Profiles.width d p,Search.Profiles.width d p) :=
+  Search.Cuts.Local.exact_small d p h
+
+example (M : CostModel) (d : Bool) (F : Poset → Prop)
+    (h : ∃ t, treeModel.Runs Search.Cuts.Local.masks t ∧ Search.Parts.ByPalette d F t) :
+    ∃ t, M.Runs (Search.Cuts.Local.bounds d) t ∧ Search.Parts.ByPalette d F
+      (fun p => t p + csize (Search.Cuts.Local.bounds d p)) :=
+  Search.Cuts.Local.by_palette M ((Search.Cuts.Local.writer_iff d F).mp h)
+
 private def cutChain : Poset :=
   ⟨⟨3,fun i j => decide (i < j)⟩,by
     show IsStrictOrder (Fin 3) (fun i j => decide (i < j) = true)
@@ -12742,6 +12804,8 @@ private def cutChain : Poset :=
   unless Search.Cuts.Numeric.endpoints true e == (1,1) &&
       Search.Cuts.Numeric.endpoints true p == (2,3) &&
       Search.Cuts.Numeric.endpoints false p == (1,2) &&
+      Search.Cuts.Local.coarse true p == (2,3) &&
+      (Search.Cuts.Local.masks p).length == 27 &&
       !Search.Cuts.Numeric.probe true p 2 2 &&
       Search.Cuts.Numeric.probe true p 2 3 &&
       Search.Cuts.Numeric.probe false p 1 2 do
@@ -14123,5 +14187,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 962 || decls == 0 then throwError "Expected 962 project modules, found {mods}"
+  if mods != 965 || decls == 0 then throwError "Expected 965 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

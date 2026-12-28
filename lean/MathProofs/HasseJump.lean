@@ -828,6 +828,9 @@ import MathProofs.HasseJump.ExpressionCutMasks
 import MathProofs.HasseJump.ExpressionCutRun
 import MathProofs.HasseJump.ExpressionCutCost
 import MathProofs.HasseJump.ExpressionCutTime
+import MathProofs.HasseJump.ExpressionCutLocal
+import MathProofs.HasseJump.ExpressionCutLocalTime
+import MathProofs.HasseJump.ExpressionCutFamily
 import MathProofs.HasseJump.FlatLinks
 import MathProofs.HasseJump.FlatPalette
 import MathProofs.HasseJump.FlatTape
