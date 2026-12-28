@@ -820,6 +820,10 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDecisionMode \
         URMDecisionFeed \
         URMDecisionPair \
+        URMDecisionTick \
+        URMDecisionCapacity \
+        URMDecisionReplay \
+        URMDecisionPadding \
         URMDecisionSwitch \
         URMStorageChoice \
         URMStorageRetire \
