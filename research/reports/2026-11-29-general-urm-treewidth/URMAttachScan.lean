@@ -1,7 +1,8 @@
 import URMAttachStage
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Attach
-open Returns Linker Selector Sequential
+open Returns Linker Selector
+open Sequential (record fetch_record)
 variable {b w h n m : ℕ}
 
 structure Pass (b : ℕ) where

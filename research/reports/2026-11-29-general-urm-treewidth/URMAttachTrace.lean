@@ -2,7 +2,8 @@ import URMAttachRun
 import URMJobTrace
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Attach
-open OperandTape Returns Linker Linker.Template Frames Sequential
+open OperandTape Returns Linker Linker.Template Frames
+open Sequential (Readout)
 variable {b w h n m : ℕ}
 
 theorem fee_one (b : ℕ) (z : Device w h n m) : fee b 1 z = (advance b z).2 := by

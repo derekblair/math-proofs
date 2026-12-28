@@ -1,7 +1,7 @@
 import URMAttachStep
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Attach
-open Returns Linker Sequential
+open Returns Linker
 open OperandTape (Device)
 variable {w h n m : ℕ}
 
