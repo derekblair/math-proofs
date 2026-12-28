@@ -1,0 +1,55 @@
+import MathProofs.Erdos151.RamseyOppositeCount
+import MathProofs.Erdos151.RamseyWalkLimits
+
+/-! Retain the five-triple structure in the long test. At seven
+or more blanks, 44 incidences can no longer coexist with excess five. -/
+noncomputable section
+open Finset
+open scoped Classical
+namespace Erdos151
+namespace MarkSums
+open Frozen TripleBlocks WalkDeficit
+
+def oppositeLimits (A : SimpleGraph Point) (L : Point → Label) (m t p s : ℕ) : Prop :=
+  walkLimits A L m t p s ∧
+  (m = 252 → s+2*t+p = 73 →
+    mass A (triples L) = 6 ∧ (∀ x ∈ twice L, (neighborsIn A (triples L) x).Nonempty) ∧
+    (∀ K : Label, K.card = 3 → (cls L K).card ≤ 2) ∧
+    (∃ K J, HighSix.Tight.Grid L K J ∧ Disjoint (block L K) (block L J) ∧
+      SideCover L K J ∧ ((twice L).card ≤ 4 + (HighSix.Full.fit L K ∩ HighSix.Full.fit L J).card ∨
+        (s ≤ 43 ∧ (twice L).card ≤ 6 + (HighSix.Full.fit L K ∩ HighSix.Full.fit L J).card ∧
+          ((sixes A).card = 5 → s ≤ 41)))) ∧
+    (7 ≤ t → Five.ShortPairs L ∧ s ≤ 43 ∧ t+s ≤ 51))
+
+def SparseAfterOpposite : Prop := SparseWithLayer oppositeLimits
+
+set_option synthInstance.maxSize 2048 in
+theorem SparseAfterOpposite.reduce (test : SparseAfterOpposite) : SparseAfterWalks := by
+  intro X r out L inv pass contacts floor nine previous
+  cases ok : layerTest 9 6 30 118 134 X L false with
+  | false => rfl
+  | true =>
+    refine ok.symm.trans (test X r out L inv pass contacts floor nine ⟨previous,?_⟩)
+    intro m e
+    let g := residual_of_layer ok
+    have q := WalkDeficit.five (of_layer g ok) (g.mass_eq.trans m) e
+    obtain ⟨K,J,grid,sep⟩ := q.grid
+    refine ⟨q.three_edges,fun x i => q.hit x (HighSix.mem_two.mp i),
+      fun _ k => q.copies k,⟨K,J,grid,sep,q.cover grid.cover,q.tree_counts grid sep⟩,?_⟩
+    intro many
+    have short : Five.ShortPairs L := Five.common_three ok g q many
+    have := q.double_count
+    have := q.high_blanks short
+    exact ⟨short,by omega,by omega⟩
+
+end MarkSums
+open MarkSums
+
+theorem bound_from_opposite_limits {V : Type*} [Fintype V] (G : SimpleGraph V)
+    (hk : G.CliqueFree 4) (n : 63 ≤ Fintype.card V) (h : H13 V)
+    (short : GapPocketTest) (sparse : SparseAfterOpposite)
+    (first : EndpointAfterQuadReach) (second : EndpointTest 132 deep132) :
+    ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T :=
+  bound_from_walk_limits G hk n h short (SparseAfterOpposite.reduce sparse) first second
+
+end Erdos151
