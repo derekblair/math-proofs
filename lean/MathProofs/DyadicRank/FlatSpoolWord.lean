@@ -50,7 +50,7 @@ theorem setWord_spec (w i : ℕ) (x : Word w) (b : Bank) :
   | succ w ih =>
     let p := splitWord w 1 x
     obtain ⟨he,hp⟩ := poke_spec p.2 i b
-    obtain ⟨hy,hs,hc⟩ := ih (i+1) p.1 (b.setIfInBounds i p.2)
+    obtain ⟨hy,hs,hc⟩ := ih (i := i+1) (b := b.setIfInBounds i p.2) p.1
     rw [Array.size_setIfInBounds] at hs hc
     dsimp only [setWord,Slab.put]
     rw [he]

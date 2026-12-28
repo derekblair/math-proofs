@@ -55,7 +55,7 @@ theorem runTape_spec (ho : positive ops) :
   obtain ⟨he,hc⟩ := execute_spec h ho hs.le
   refine ⟨he,?_,hc.trans ?_⟩
   · change (execute (view (beginAt #[])) ops).1.tape.length = _
-    simp only [he,view,Array.length_toList]
+    rw [he]
     exact hs
   · rw [hu]
     exact Nat.add_le_add_right (Nat.mul_le_mul_left _ hp) _

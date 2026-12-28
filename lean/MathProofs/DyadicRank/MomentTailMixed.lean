@@ -15,6 +15,7 @@ def mixed (N : Input n) (r : ℕ) :=
   ∑ x, excess ((pinDegrees N).inCount x) ((pinDegrees N).outCount x) r
 
 theorem excess_zero {a b : ℕ} (h : a ≤ r ∨ b ≤ r) : excess a b r = 0 := by
+  unfold excess
   apply Nat.sub_eq_zero_of_le
   rcases h with ha | hb
   · rw [Nat.mul_comm a b]

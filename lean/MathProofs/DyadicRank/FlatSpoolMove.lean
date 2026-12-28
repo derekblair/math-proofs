@@ -16,7 +16,7 @@ theorem copyBit_spec (i j : ℕ) (b : Bank) :
     Same b (copyBit i j b.toList) (transfer i j b,2) := by
   obtain ⟨hr,hc⟩ := peek_spec i b
   obtain ⟨hw,hp⟩ := poke_spec (b[i]?.getD (narrow 1 0)) j b
-  unfold copyBit transfer
+  dsimp only [copyBit,transfer]
   rw [hr]
   refine ⟨hw,by simp,?_⟩
   exact (Nat.add_le_add hc hp).trans_eq (Nat.mul_two _).symm
