@@ -16,7 +16,7 @@ noncomputable section
 
 variable {V K : Type}
 
-private theorem zip_agrees (qs : List (Test V)) (p : Word) (S : V → V → Bool) :
+theorem zip_agrees (qs : List (Test V)) (p : Word) (S : V → V → Bool) :
     agrees p (qs.map fun q => q S) ↔ accepts id (qs.zip p).reverse S := by
   simp only [accepts,List.mem_reverse,id_eq]
   induction qs generalizing p with
