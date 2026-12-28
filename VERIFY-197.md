@@ -10,6 +10,121 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 272ad5d5097a (math-formalize55-197)
+
+**PARTIAL. Lean UNVERIFIED.** The worktree was clean at
+`697c9a18b10a38701c01612e1b1b0af54d1ce33e`. Fetching
+`research/general-urm-treewidth-ethtight` and merging with
+`--ff-only` confirmed that it already matched the remote head.
+This preserved 11 commits after `272ad5d5097a`. Checkpoints
+went to the same draft [PR #197](https://github.com/derekblair/math-proofs/pull/197).
+
+### Scope of the source
+
+The 26 modules already on the fetched head add 76 proof drafts.
+The [sign recount](research/reports/2026-11-29-general-urm-treewidth/URMForestRecountUnary.lean) includes
+forget and edge trials as well as joins. The [plan comparison](research/reports/2026-11-29-general-urm-treewidth/URMForestRecountPlan.lean)
+retains multiplicities and zero masses through the
+[root results](research/reports/2026-11-29-general-urm-treewidth/URMForestRecountRoot.lean) and
+[restricted probes](research/reports/2026-11-29-general-urm-treewidth/URMForestRecountIndex.lean).
+It shares trial rows and success tests. The [field reader](research/reports/2026-11-29-general-urm-treewidth/URMFusedFold.lean)
+feeds the [job stacks](research/reports/2026-11-29-general-urm-treewidth/URMFusedBank.lean) in two passes.
+It agrees on [generated descriptions](research/reports/2026-11-29-general-urm-treewidth/URMFusedExecute.lean)
+and charges [row and seed ports](research/reports/2026-11-29-general-urm-treewidth/URMFusedTotal.lean) once
+before either walk. These changes still need Lean verification.
+
+The new 24 modules add 64 proof drafts. The [job stop](research/reports/2026-11-29-general-urm-treewidth/URMHandoffStop.lean)
+returns the insertion stack. Each parent requests one
+[row](research/reports/2026-11-29-general-urm-treewidth/URMHandoffPop.lean) at a time. A [unary group](research/reports/2026-11-29-general-urm-treewidth/URMHandoffUnary.lean)
+loads its word directly. At a join [save the left words and
+stage the right words](research/reports/2026-11-29-general-urm-treewidth/URMHandoffBranches.lean).
+[Restoration](research/reports/2026-11-29-general-urm-treewidth/URMHandoffRestore.lean) reverses the left words
+onto a marked stack for the [outer loop](research/reports/2026-11-29-general-urm-treewidth/URMHandoffJoin.lean).
+The [terminal probe](research/reports/2026-11-29-general-urm-treewidth/URMHandoffRoot.lean) can stop at the first
+equality. The state needs no list of released entries.
+
+The [transition comparison](research/reports/2026-11-29-general-urm-treewidth/URMHandoffStep.lean) projects
+the live stack to a list for the proof. It extends to
+[all observation lengths](research/reports/2026-11-29-general-urm-treewidth/URMHandoffSample.lean). The
+[stack invariant](research/reports/2026-11-29-general-urm-treewidth/URMHandoffInvariant.lean) gives complete
+rows. On a generated description with enough steps, the
+[terminal bits](research/reports/2026-11-29-general-urm-treewidth/URMHandoffExact.lean) are the exact ordered
+table encoding with its stop. The [reader](research/reports/2026-11-29-general-urm-treewidth/URMHandoffInput.lean)
+and [solver](research/reports/2026-11-29-general-urm-treewidth/URMHandoffSolver.lean) preserve the suffix,
+optimum, histogram and inverse maps under the previous hypotheses.
+
+Allow $2W$ per output row. At a join with $l$ left operands
+and $p$ pairs add $(6W+5)l+2W(l+p)$. The [local bounds](research/reports/2026-11-29-general-urm-treewidth/URMHandoffCost.lean)
+and [subtree induction](research/reports/2026-11-29-general-urm-treewidth/URMHandoffTree.lean) give
+$S_{\rm hand}+6E_{\rm out}\le8S_{\rm job}+S_{\rm attach}$.
+[Both indexing directions](research/reports/2026-11-29-general-urm-treewidth/URMHandoffTotal.lean) include
+this structural charge once with five more powers of the input factor.
+
+| New checkpoints | Change |
+|---|---|
+| `0517a1e61`, `3c0f7c74b`, `a8093db05` | Pop, consume, retain the table and reserve its drain |
+| `9f4be8843`, `9a68331a7`, `67d80a135` | Operand stacks, Python replay, transitions, input and solver |
+| `c530713ac`, `c57e73636` | Space, transfers and both walks |
+| `9277f9161` | Complete physical stacks and terminal encoding |
+| `8f2b5212e`, `f750db252`, `4674141e9` | Source inspection fixes for names, induction and suffixes |
+| `03157b040`, `62d73fcde` | TeX and both reports |
+
+### Checks on xanthe
+
+All 48 Python audits in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh) exited zero with
+bytecode disabled. The [handoff audit](research/reports/2026-11-29-general-urm-treewidth/urm-handoff-audit.py)
+passed 1,600 nested cases and 11,200 root probes, including
+2,744 early hits and 560 hits on repeated keys. Per order, 13
+trees and 129 nodes yielded 1,983 pops, 1,928 unary groups,
+21 left operands and 215 pairs. The register and probe traces
+and all 2,535,957 program bits matched. The extra 3,180,569 units
+give 805,822,536 before gates in array order and 805,960,374 in
+gap order, retaining the full drain allowance. This audit shares
+the producer, operand codec, insertion, right scan and root
+comparison. It uses parsed groups and a job list.
+
+The separate [field replay](research/reports/2026-11-29-general-urm-treewidth/urm-fused-audit.py) matched both
+live job stacks and passed 4,032 port cases, including 1,464
+truncations. Its 137,392 port bits and 152,043 input advances
+cost 426,827. The [modular audit](research/reports/2026-11-29-general-urm-treewidth/urm-radix-audit.py) checked
+2,134,929 coefficients, including 29,702 negative projections.
+
+Static checks found 654 modules, 914 local imports in driver order
+and 2,892 distinct axiom queries, retaining all 2,752 from the
+requested head. Each of the 140 new proof drafts since that head
+has a query. The Lean sources have no whole-word `sorry`,
+`sorryAx`, `admit`, `native_decide` or `axiom` tokens.
+New Lean delimiters, Python syntax, shell syntax, local links,
+TeX structure, replay arithmetic and whitespace checks passed.
+The log filter accepted four synthetic fixtures and rejected
+48. These checks cannot establish Lean elaboration or kernel
+acceptance.
+
+### Coordinator handoff
+
+**Lean UNVERIFIED.** The last Lean edit was
+`4674141e9e8bb9487daab016b6467488c20adcfd`. No Lean command,
+build, install or render ran on xanthe. On bakkie record the
+actual tested head, fresh trust-zero build log and exit status,
+using `-M 49152` and one build per worktree. Inspect diagnostics
+and replay the kernel checks separately. From the dossier run
+`python3 -B urm-repair-log.py LOG` for the 25 focused reports
+and `python3 -B urm-repair-log.py --all LOG` for all queries.
+Require only subsets of `propext`, `Classical.choice` and `Quot.sound`.
+Check `recount_plan`, `recount_indices`, `uniform_delivery`,
+`Handoff.sample_eq`, `root_bits`, `balance`, `handoff_solver`
+and `uniform_handoff` in particular. The earlier `sorryAx`
+reports for rank loss and Program await a fresh coordinator log.
+
+The [TeX](preprints/general-urm-treewidth/paper.tex) and both
+reports are current. The [PDF](preprints/general-urm-treewidth/paper.pdf)
+is unchanged at SHA-256
+`ccca7106de8f8721fef1ac83b13df87357154de1a9528b0515a5d1c56ca07233`.
+Coordinator rebuild pending. The full bit-time theorem remains
+written only. Remaining costs include dispatch on decoded
+dimensions, circuit and constant construction, other buffers,
+loops and stacks, wiring, fan-out and input routing.
+
 ## Successor from 18265741997b (math-formalize54-197)
 
 **PARTIAL. Lean UNVERIFIED.** The xanthe worktree initially
@@ -5840,9 +5955,12 @@ tape, the two stacks for local job execution, insertion on a marked
 table stack and the terminal scan on delivered rows. The source bounds
 scratch space for the list counters, return tags, waiting operands
 and local job stacks, and the extent of the insertion table above
-its stop. Full bit costs remain open for dimension
-routing and dispatch, field delivery, decoded lists, task attachment,
-storage of the released entries, physical access to remaining stacks,
+its stop. The latest drafts stream payloads and actions into the
+job stacks and pass the completed table to the next consumer on
+its insertion stack. They add structural charges for delivering
+row, seed and child operand bits. Full bit costs remain open for
+dimension routing and dispatch, other field transfers and lists,
+physical access to remaining stacks,
 reader buffers, remaining loops and branches, other input routing,
 local values, circuit and constant
 bank construction, wire access and other head movements and storage.
