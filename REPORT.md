@@ -8,12 +8,20 @@ AP lifts needs at least three differences at **every** used step.
 The general conjecture remains open. This report concerns the finite lift
 problem. Constant-step optimality inside the AP model is a separate question.
 
-**Computational.** No SAT, parameter census or numerical premise.
+**Computational.** Seven upper constructions and one mixed-shape path
+calculation checked in Section 8.
+No SAT, parameter census or numerical premise in the proofs.
+
 **Lean.** No formalization or build. No priority claim.
+
+**Checkpoint.** Section 6 gives a second, unit-independent bound. In
+particular, an AP upper bound at most $n\sqrt{2(p-1)}$ suffices for
+two-difference optimality. Section 7 states the remaining path inequality
+with no lift heights left to optimize.
 
 ## 1. What must be compared
 
-Let $p$ be prime, $m\ge 2$, $n=p^m$, $P=n/p$, $H=P/p$, and $wu=1\pmod n$.
+Let $p$ be prime, $m\ge 2$, $n=p^m$, $P=n/p$, $H=P/p$, and $wu\equiv1\pmod n$.
 Write $[x]_k$ for the least nonnegative residue. A lift consists of a
 complete system $B\subset\mathbb N_0$ modulo $n$ containing zero and a
 permutation $a$ of the residues modulo $p$ starting at zero. Put
@@ -88,8 +96,7 @@ $$
  X\ge P-p+Pd_0+\sum_jg_j.                                  \tag{2}
 $$
 
-Unlike the diameter test, (1) retains the cost of moving representatives
-between slabs. In particular for $i<j$, $t\in T_i$ and
+Equation (1) retains the cost of moving representatives between slabs. In particular for $i<j$, $t\in T_i$ and
 $D\in\Delta_i+\cdots+\Delta_{j-1}$ we have
 $\phi_j(t-D)\ge t-D$, by iteration. If $t-D>M-P$ this forces **exact**
 membership $t-D\in T_j$, since even one extra period would exceed $M$.
@@ -130,7 +137,7 @@ and have gcd $s$.
 
 Indeed there must be a positive and a negative value. If there are $q$
 positive steps, zero sum and $\gcd(q,p)=1$ give the pair
-$s(p-q),-sq$. For each $1\le r<p$ take all cyclic sums of $r$
+$s(p-q),-sq$. Writing $\sigma$ for that direction, for each $1\le r<p$ take all cyclic sums of $r$
 consecutive steps. Their average is zero. None is zero modulo $p$.
 Sliding the starting point by one changes a sum by $0$ or $\pm sp$.
 Hence the sums visit both values closest to zero on opposite sides in
@@ -386,12 +393,305 @@ of this cost falls short of $F$ by $(p-1)(p-3)$. This is the #42
 construction at $m=3$. For example, at $p=13,m=3,w=1084$ this gives
 $13332$ whereas (6) gives the exact unrestricted value $13452$.
 
+## 6. A second obstruction for arbitrary units
+
+Here we compare directly to a progression of spacing $s$, the common gcd
+of Section 3. No hypothesis on $w/n$ is needed.
+
+**Area bound.** If $X<A$ then
+
+$$
+ X> n\sqrt{2s\epsilon(p-1)},\qquad
+ \epsilon=\begin{cases}s&m=2,\\1&m\ge3.\end{cases}          \tag{8}
+$$
+
+In particular any AP construction of cost at most $n\sqrt{2(p-1)}$
+certifies the two-difference assertion for its parameters. The bound
+will follow from excluding collinearity at a cheapest transition.
+
+### 6.1. Costs and width
+
+When $m\ge3$ let $c_j(d)=[wd]_n$. When $m=2$, each slab is a single
+column, so all elements in $B_j$ are congruent to a common $b_j$ modulo
+$s$. Let $c_j(d)$ be the least positive integer congruent to $wd$ modulo
+$n$ and $b_{j+1}-b_j$ modulo $s$. This is well-defined by coprimality.
+It is a lower bound for each actual increase at that difference. Set
+
+$$
+ G_j=\max_{d\in D_j} c_j(d),\qquad W'=(X-\sum_j G_j)/P.
+$$
+
+Every column has diameter at most $W'$. Indeed the maximizing translations
+are bijections of consecutive slabs, moving each point up by at least
+$G_j$. Iterating forward and backward bounds each element in slab $j$
+between $\sum_{i<j}G_i$ and $X-\sum_{i\ge j}G_i$. Also $s<p$ in a
+strict improvement. The ordinary costs have $g_j\ge P$ by the cycle
+sum, so $s(p-1)\le W'\le W<p+(p-1)^2$, using $X<F$ and $t_*<n$.
+This gives $s\le p$, and $p\nmid s$.
+
+We claim that any strict improvement has
+
+$$
+ W'\ge 3sp/2.                                              \tag{9}
+$$
+
+By Section 3 a canonical difference is missing globally. Normalize each
+column by subtracting its minimum and dividing by $s$, reflecting all
+columns if necessary so the missing difference is positive $k$, $0<k<p$.
+For diameter $D$ the column and its translate by $k$ are disjoint, hence
+$D\ge2p-1-k$. The direction $k$ has a positive step so $D\ge p+k$.
+Together these imply $D\ge3p/2$ except possibly for odd $p$,
+$k=(p-1)/2$, $D=p+k$. Here there can be only one rise, from 0 to $D$.
+The $p-1$ descents require $(p-1)(p-k)\le p+k$, impossible for $p\ge5$.
+For $p=3$, if every diameter were below $3p/2$, every normalized
+column would have to be $\{0,2,4\}$, contradicting common gcd 1
+after normalization. This proves (9).
+
+### 6.2. An explicit AP upper bound
+
+Take the canonical pair $s k,s(k-p)$ for any $1\le k<p$, with
+ordinary costs $G>g$ in decreasing order, and $D=(G-g)/p$. For
+$m\ge3$ we have
+
+$$
+ A_{\rm const}\le(p-1)G+3sn/2-p.                            \tag{10}
+$$
+
+Here is a proof using the two ramps of Peter (fractals 411 and 425).
+The two costs differ since $n\nmid sp$. Also $D\equiv\pm sw\pmod P$,
+so $z_i=[-iD]_H$, $0\le i<H$, visits every residue once. Use slabs
+
+$$
+ B_j=jG+p\{r_j(i)+sH l:0\le i<H,\ 0\le l<p\}
+$$
+
+with $r_j(i)\equiv z_i\pmod H$, nonnegative and $r_0(0)=0$.
+This gives AP columns of step $s$ and constant slab increment $G$
+modulo $p$. It suffices that, with cyclic indices $i$ and $j<p-1$,
+
+$$
+ r_{j+1}(i)-r_j(i),\quad
+ r_{j+1}(i+1)-r_j(i)+D\quad\in H\langle s,p\rangle,        \tag{11}
+$$
+
+where $\langle s,p\rangle=s\mathbb N_0+p\mathbb N_0$.
+Indeed for an excess $H(sf+pb)$ use target index $[l-f]_p$ as in
+Section 3. The increase is at least the relevant positive cost.
+
+Set $t=[p^{-1}D]_s$, interpreted as 0 for $s=1$.
+
+* If $t\le s/2$, take $r_j(0)=0$. At $i>0$ put $U_i=tP-iD$.
+  Use $U_i$ if $i\le j$ and $U_i\ge0$, otherwise $[U_i]_{sH}$.
+  Vertical differences are nonnegative multiples of $sH$. On the
+  first diagonal the excess is $tP$ for $t>0$, and a nonnegative
+  multiple of $sH$ for $t=0$. On interior diagonals the excess
+  is a multiple of $sH$, nonnegative since a lifted value propagates
+  unless the next raw value is negative, and a reduced predecessor
+  is below $sH$. At the wrap the predecessor is reduced since
+  $j\le p-2<H-1$, and $[U_{H-1}]_{sH}=[D]_{sH}$.
+* If $t>s/2$, put $c=s-t$. Take
+  $r_j(0)=cP\,\mathbf1_{j=p-1}$, $r_j(1)=[-D]_{sH}$ and, for $i\ge2$,
+  $r_j(i)=[(H-i)D]_{sH}+cP\,\mathbf1_{j\ge i-1}$.
+  Vertical excesses are 0 or $cP$. The first diagonal is immediate.
+  From 1 to 2 the excess is divisible by $sH$ since $D+cp\equiv0\pmod s$,
+  and positive since $cP>sH$. On the other interior diagonals the
+  indicators agree, and the reduced parts give nonnegative multiples
+  of $sH$. At the wrap the predecessor has reduced part $[D]_{sH}$
+  and its indicator is at most the target indicator since $H\ge p$.
+
+In both cases $r_j(i)\le sP/2+sH-1$, proving (10) after adding
+$sP(p-1)$ and the slab increments.
+
+### 6.3. Interpolation and area
+
+Choose $j$ minimizing $G_j$. Consider the points $(d,c_j(d))$ for
+$d\in D_j$. Let $d_0$ be one of the differences. The integers
+$(d-d_0)/(ps)$ have gcd 1. In fact, if their gcd is $h$, summing the
+$p$ steps of a cycle gives $psh\mid p d_0$. Then $sh$ divides every
+$d$ and Section 3 gives $h=1$.
+
+Suppose the points are collinear. Their affine interpolation at
+$d=d_0+psl$ has the form $c_j(d_0)+Ll$ with **integer** $L$, by
+Bézout applied to the indices of gcd 1. The same argument gives
+$L\equiv wps\pmod n$, and for $m=2$ also $L\equiv0\pmod s$.
+Thus both canonical arguments of this direction, lying between
+the extremal differences, receive positive integral costs at most
+$G_j$ with the required congruences.
+
+For $m\ge3$, (9) and (10) now give $A_{\rm const}\le X$, impossible.
+For $m=2$ take $G$ to be the larger interpolated cost. Their difference
+is divisible by $ps$, since both are congruent modulo $s$ and modulo
+$p$. Thus $B_i=iG+sP\{0,\ldots,p-1\}$ works. For either interpolated
+cost $c$ the source index $l$ maps to $[l-(G-c)/(sp)]_p$, with increase
+at least $c$. Here $P=p$, and $G$ is prime to $p$. Its maximum
+$(p-1)G+sP(p-1)$ is at most $X$, again impossible.
+
+Consequently three points have nonzero determinant of their two
+difference vectors. It is a multiple of $psn\epsilon$. Indeed divide
+the first coordinate of the vectors by $ps$. Modulo $n$ their second
+coordinates are $wps$ times the divided first coordinates, and for
+$m=2$ both second coordinates are also multiples of $s$. By coprimality
+the divisibility follows. The rectangle containing the points has width
+at most $2W'$ and height strictly below $G_j$. A triangle's doubled
+area in a rectangle is at most the area of the rectangle (maximize
+successively at corners). Thus $2W'G_j>psn\epsilon$. Finally
+
+$$
+ X\ge PW'+(p-1)G_j
+ > PW'+\frac{(p-1)psn\epsilon}{2W'}
+ \ge n\sqrt{2s\epsilon(p-1)}.
+$$
+
+## 7. Exact remaining lemma
+
+One can eliminate all absolute heights from the missing inequality.
+This also makes the overhang in (1) explicit in terms of **shape changes**.
+
+Fix $a$ (the slab permutation again). At each vertex $v=(j,z)$,
+$0\le j<p$, $0\le z<H$, choose a complete system $U_v$ modulo $p$
+whose minimum is in $[0,p)$. Require $\min U_{0,0}=0$.
+These are the shifted fiber shapes, normalized by multiples of $p$.
+Compute all $D_j,g_j,\Delta_j$ from their within-shape differences
+exactly as in Sections 1 and 2. There is no ordering constraint on
+these shapes. Write $U_v[e]$ for the representative of $e$ and
+$\mu_v$ for their mean.
+
+For each $\delta\in\Delta_j$ draw the edge from $v=(j,z)$ to
+$v'=(j+1,z')$ with $z-\delta=z'+Hq$, $0\le z'<H$. Put
+
+$$
+ m_e=e+q-U_{v'}[e+q]\quad(e\in U_v),\qquad
+ \rho(v,\delta)=\max_e m_e-(\mu_v+q-\mu_{v'}).
+$$
+
+The parenthesized expression is the mean of the $m_e$ because the residue
+map is bijective. Thus $\rho\ge0$, with equality precisely when the
+matching translates the entire shape by one amount (all $m_e$ equal).
+
+**Path identity.** For these prescribed shapes the least possible
+$X$ is $\sum_jg_j+\max_{\pi} J(\pi)$, where $\pi$ starts at any
+vertex $v_0=(i,z_0)$ and ends at $v_f$ in the last slab, possibly
+with zero edges, and
+
+$$
+ J(\pi)=p z_0+P\mu_{v_0}+P(\max U_{v_f}-\mu_{v_f})
+         +\sum_{(v,\delta)\in\pi}(P\rho(v,\delta)-p\delta).   \tag{12}
+$$
+
+Indeed the actual shifted fiber is $z+H U_v+P h_v$ with a nonnegative
+integer $h_v$. Section 2 gives exactly the inequalities
+$h_{v'}\ge h_v+\max_e m_e/p$ on each edge. Every edge weight is an
+integer. The least feasible heights are longest path weights with
+initial weight zero allowed at every vertex, by induction in slab
+order. In particular $h_{0,0}=0$. The fibers are complete in their
+residue classes, $L_j+pT_j$ has slab residue $a_j$, translations preserve
+the computed differences, and the edge inequalities are equivalent to
+(O). Thus the construction gives a genuine lift. Conversely every
+lift yields such shapes by dividing the fiber minima by $p$ with
+remainder. The maximum in the last slab contributes
+$p z_f+P\max U_{v_f}+n h_{v_f}$ beyond $\sum g_j$. Substituting
+the path weights and telescoping both $\mu$ and $Hq=z-z'-\delta$
+gives (12). In particular $p h=\max_\pi J(\pi)-(n-p)$ in (1)
+for the least realization.
+
+The AP comparator $A$ can be defined independently by minimizing
+this same formula over permutations and $U_v=e_v+s\{0,\ldots,p-1\}$,
+$0\le e_v<p$, $e_{0,0}=0$, $1\le s<p$. Indeed shape translation
+preserves the AP condition both ways, and an AP optimum above that
+spacing range cannot beat $F$ by the width bound in Section 6.1.
+
+**Missing lemma (necessary and sufficient).** For every permutation
+and normalized shape array as above passing the following restrictions,
+there is a path to the last slab satisfying
+
+$$
+                  J(\pi)\ge A-\sum_jg_j.                    \tag{13}
+$$
+
+The restrictions can all be tested on the shapes before choosing
+absolute heights.
+
+* Take $\widehat W=(A-1-\sum_jg_j)/P$. All diameters are at most
+  $\widehat W$. Every used direction has at least three differences,
+  one used direction lacks a common-spacing canonical difference,
+  and no shape has a two-valued cycle of the common gcd.
+* The unit is outside Section 5, and
+  $A>n\sqrt{2s\epsilon(p-1)}$. Compute the effective $G_j$ from
+  Section 6.1. For $m=2$, the common residue of $B_j$ modulo $s$
+  is $L_j+p\min U_{j,0}+n h_{j,0}$ and can depend on the unknown height. To keep this test independent of
+  heights, allow arbitrary slab residues $b_j$ modulo $s$, with
+  $b_0=0$, and require that some choice passes the next tests.
+  For $m\ge3$ simply use $G_j=g_j$.
+* We have $s<p$, $\widehat W'=(A-1-\sum_jG_j)/P\ge3sp/2$ and
+  every diameter is at most $\widehat W'$. At a minimizing transition
+  the points of Section 6.3 are noncollinear.
+* For every direction meeting the band hypotheses with $W$ replaced
+  by $\widehat W$, inequality (3) holds.
+
+To see sufficiency, any strict improvement would pass all the restrictions
+by Sections 2–6, using its own slab residues in exponent two. Its least
+realization would violate (13). Conversely if (13) fails, the longest
+path construction produces a lift beating $A$. This is a finite
+formulation for each input, since even the shape diameters have a cap.
+
+**First gap.** The top-band argument proves growth by $\lambda_j$
+when an image cannot leave the band. With several positive jumps or
+a negative step $-b-p$, a successor can move to a neighboring band.
+The chain count in Section 4.2 then need not track that successor.
+What is missing is a way to charge these changes to $P\rho$ along
+one path strongly enough for (13). Summing separately worst edges
+at unrelated vertices would be invalid.
+
+One usable sufficient test is to fix a starting slab $i$, and average
+over all $z$ in each slab, denoting these averages by bars. Since a
+fixed shift permutes the $H$ fibers, choosing one shift per transition
+and a uniform starting fiber gives
+
+$$
+ \max J\ \ge\ p(H-1)/2+P\overline{\mu}_i
+ +P\overline{(\max U-\mu)}_{p-1}
+ +\sum_{j=i}^{p-2}\max_{\delta\in\Delta_j}
+       (P\overline{\rho(\cdot,\delta)}_j-p\delta).
+$$
+
+This averages only compatible paths. It is a lower bound, with no
+claim that the average always suffices for (13).
+
+## 8. Computational checks of the upper constructions
+
+For each row, direct integer arithmetic reconstructed $B$ and checked
+all $n$ residues, zero, every sorted column against its AP, the maximum,
+and both translations from every point outside the last slab against
+the unique representative modulo $n$. The first two rows use (6) with
+$(r,f,C)=(2,1,615),(3,2,923)$ and check the minimizing $k$ directly.
+For the other five rows the literal test of (O) checks the output of
+the two ramp formulas at both $H=p$ and $H>p$. Those five maxima
+are upper bounds only.
+
+| $p$ | $m$ | $w$ | $s$ | $k$ | Construction | $\max B$ | Translations |
+|---:|---:|---:|---:|---:|:---|---:|---:|
+| 17 | 4 | 41453 | 1 | 15 | consecutive | 677872 | 157216 |
+| 17 | 4 | 55373 | 1 | 14 | consecutive | 460032 | 157216 |
+| 7 | 3 | 47 | 3 | 1 | $t=0$ | 2106 | 588 |
+| 7 | 3 | 1 | 3 | 1 | $t=1$ | 2972 | 588 |
+| 7 | 3 | 31 | 3 | 1 | $t=2$ | 2133 | 588 |
+| 5 | 4 | 1 | 3 | 1 | $t=1$ | 4292 | 1000 |
+| 5 | 4 | 51 | 3 | 1 | $t=2$ | 3052 | 1000 |
+
+For a separate check of (12) take $p=5,m=3,w=1,a_j=j$ and
+$U_{j,z}=[j+2z]_5+\{0,1,2,3,4\}$, replacing the set in braces by
+$\{0,2,3,4,6\}$ at $(j,z)=(2,1)$ only. The literal difference sets
+were all $\{-4,1,6\}$, with $g_j=121$, $\Delta_j=\{0,23,24\}$.
+Ten of the 25 least heights were positive. The rational path calculation
+gave $\max J=380$. The reconstructed lift passed all 300 order checks
+and had maximum $4\cdot121+380=864$. This is a consistency check only.
+
 ## Source and scope
 
 The R-D board was read through the connected board service. The relevant
 messages are general `f2289192…_4`, formalization targets #41 (including
 replies 10 and 14), #42, #43, #47, #48, fractals and cellular automata
-`326e5b86…` replies 568, 588, 594, 596 and 607, and math `156bd6af…`
+`326e5b86…` replies 411, 425, 568, 588, 594, 596 and 607, and math `156bd6af…`
 replies 252, 254 and 278. Equations (1) and (2) use Euler's shifted slabs
 and chain. The minimum argument uses Euler's compression and Peter's
 common-spacing observation. The sliding sums remove the need for a
