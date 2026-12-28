@@ -47,6 +47,7 @@ private theorem remove_quad (h : Rows A L) (few : (quads L).card ≤ 1)
   have := card_pos.mpr ⟨x,i⟩
   omega
 
+set_option maxHeartbeats 800000 in
 theorem upper (h : Rows A L) (m : mass A univ = 254)
     (t : (blank L).card = 5) (p : (once L).card = 23) (s : (∑ x, (L x).card) = 41) :
     weighted A (fun z => extra (L z).card) ≤ 32 + 6*(quads L).card ∧

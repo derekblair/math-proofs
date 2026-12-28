@@ -40,6 +40,7 @@ theorem next_load (h : Rows A L) (i : x ∈ quads L) (cap : gains A L ≤ 6)
     load A w (((supportOf w).erase x).erase y) y ≤ 2 := by
   let w := fun z => extra (L z).card
   let U := supportOf w
+  change y ∈ U.erase x at j
   let W := (U.erase x).erase y
   let F := distant A univ x
   have five := quad_degree h i

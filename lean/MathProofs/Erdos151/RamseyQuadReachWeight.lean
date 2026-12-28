@@ -23,7 +23,7 @@ theorem exclude (h : Rows A L) (t : (blank L).card = 4) (p : (once L).card = 24)
   have cost : 6 ≤ gains A L := by
     have a := single_le_sum (f := fun z => gain (L z).card (neighborsIn A univ z).card)
       (fun _ _ => Nat.zero_le _) (mem_univ x)
-    rw [four,quad_degree h i] at a
+    rw [four,quad_degree h i,show gain 4 5 = 6 by decide] at a
     exact a
   have priv := private_bound h (L x)
   rw [four] at priv
