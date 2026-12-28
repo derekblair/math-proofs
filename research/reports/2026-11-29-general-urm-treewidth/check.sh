@@ -977,6 +977,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMRoomReserve \
         URMSieveInvoice \
         URMDecisionUniform \
+        URMRosterMask \
+        URMFeedTag \
         URMDecisionJoin \
         URMDecisionSolver \
         URMSerialExact \
