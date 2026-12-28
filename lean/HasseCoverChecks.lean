@@ -2135,6 +2135,25 @@ def tally (xs : List Tile) (z : ℕ) :=
 
 def csv (xs : List ℕ) := String.intercalate "," (xs.map toString)
 
+def checkIndex (ts : List Tile) (words : List ℕ) : IO Unit := do
+  -- Include the first two requests past the end. A missing last
+  -- instruction or an invented extra step would change the gaps.
+  let q := ts.foldl Queries.visit ⟨List.replicate (words.length+2) 0,[]⟩
+  unless q.gaps == [0,0] && q.rev.reverse == words do
+    throw <| IO.userError "dense tile queries disagree with literal issue"
+
+def checkRows : IO Unit := do
+  -- Empty tiles, rows of unequal length, zero-length bands and
+  -- a negative endpoint exercising the clipped-length fallback.
+  let ts : List Tile := [⟨[],3⟩,⟨[(Span.one,11)],0⟩,
+    ⟨[(⟨0,1⟩,7),(⟨-1,2⟩,8)],6⟩,⟨[(⟨4,-1⟩,9)],7⟩]
+  checkIndex ts (ts.flatMap Tile.expand)
+  for t in ts do
+    let xs := t.expand
+    for j in List.range (xs.length+2) do
+      unless t.wordAt j == xs[j]? do
+        throw <| IO.userError s!"wrong tile index at {j}"
+
 def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
     (div : Bool) (w : ℕ) (x y : ℤ) : IO Unit := do
   let s := wires w x y
@@ -2156,8 +2175,11 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
   let middle := focusRange P (.known L) 128 offset 19 (fun xs x => x.code :: xs)
     ⟨some start,s,Tally.start⟩ ([] : List ℕ)
   let selected := middle.2.reverse
+  let gaps := offset :: (List.replicate 18 0 ++ [steps-offset-19])
+  let indexed := run.acc.reverse.foldl Queries.visit ⟨gaps,[]⟩
   let resumed := travel P (.known L) 128 (steps-offset-19) middle.1
   unless middle.1.acc.steps == offset+19 && selected.length == 19 &&
+      indexed.rev.reverse == selected && indexed.gaps == [0] &&
       resumed.pc == some finish && resumed.stacks == run.stacks && resumed.acc.steps == steps &&
       resumed.acc.bins.toList.all (fun p => tally run.acc p.1 == p.2) do
     throw <| IO.userError s!"arithmetic window at {offset}"
@@ -2167,6 +2189,7 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
     let ys := enc w y
     let zero := List.replicate w false
     let words := if div then Replay.Columns.divWords xs ys zero else Replay.Columns.mulWords xs ys zero
+    checkIndex run.acc.reverse words
     unless one.pc == some finish && one.stacks == run.stacks &&
         selected == (words.drop offset).take 19 &&
         one.acc.reverse.flatMap Tile.expand == words &&
@@ -2277,6 +2300,42 @@ def literalRange {I : Input} (p : Observed I) (len : ℕ) : IO (Observed I) := d
     cur := r.1
   return cur
 
+/-- The same progression from the header for all phases. Peek 4096
+instructions into an uncut band, then actually issue that instruction.
+The first read tells us which tape will be exhausted. Its current
+height locates the failed read without using a predicted row start. -/
+def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ) : IO (Observed I) := do
+  let period := w*w
+  let offset := period/3+w/5
+  let first := (p.state.acc.steps+period-1-offset)/period
+  let last := (stop+period-1-offset)/period
+  let mut cur := p
+  for k in [first:last] do
+    let pos := offset+k*period
+    let pre := cur.seek depth (pos-4096-cur.state.acc.steps)
+    let tile := pre.preview depth
+    let q := (Queries.mk [4096] []).visit tile
+    let point := pre.seek depth 4096
+    let some l := point.state.pc | throw <| IO.userError "halt inside column pass"
+    let .take key _ := pairedCode l | throw <| IO.userError "expected a column read"
+    let forward := key == slot .b || key == lag .rhs
+    let rewind := key == slot .e || key == lag .saved
+    let height := (read key point.state.stacks).foldl (fun a b => a + b.2.size 0) 0
+    let failAt := pos+height
+    let one := point.observe 1
+    let [z] := one.2 | throw <| IO.userError "missing column instruction"
+    unless pre.state.acc.steps+4096 == pos && point.state.acc.steps == pos &&
+        decide (4096 < tile.ticks) && q.gaps.isEmpty && q.rev == [z] &&
+        (forward || rewind) && decide (9 ≤ height ∧ height ≤ w ∧ failAt+9 ≤ stop) do
+      throw <| IO.userError s!"column query failed at {pos}"
+    let edge := (one.1.seek depth (height-9)).observe 17
+    unless edge.2.length == 17 && edge.1.state.acc.steps == failAt+9 do
+      throw <| IO.userError s!"short scan end at {failAt}"
+    let dir := if forward then "F" else "R"
+    IO.println s!"PairedScan {pos} {dir} {z} {failAt} {csv edge.2}."
+    cur := edge.1
+  return cur
+
 def throughSamples (I : Input) : IO (Observed I) := do
   let start ← literalRange (Recorder.start I selected) (Segment.widthBoundary 0)
   let mask := start.seek 256 (finishCost 66283 0)
@@ -2288,7 +2347,9 @@ def throughSamples (I : Input) : IO (Observed I) := do
       read (slot .base) ready.state.stacks == signed 1 1 &&
       read (slot .pw) ready.state.stacks == pack (Packed.block true (Reader.pairWidth 0 0-1)) do
     throw <| IO.userError "wrong first point"
-  return ready.pause 256 2500000 atRecords
+  let hot := ready.prioritizeFile [slot .b,slot .c,slot .e,slot .f,slot .d,slot .g,slot .a]
+  let probed ← scanProbes hot (Reader.pairWidth 0 0) 256 (Segment.recordBoundary 0)
+  return probed.pause 256 2500000 atRecords
 
 def reportFocus (offset : ℕ) (xs : List ℕ) : IO Unit := do
   IO.println s!"PairedFocus n 0 at {offset} words {csv xs}."
@@ -2329,7 +2390,9 @@ def paired : IO Unit := do
   reportEvents r.acc records.rev.reverse 0
   let full := (← IO.getEnv "HASSE_AFFINE_FULL") == some "1"
   let table := pack (expected (lag .tab))
-  let setup ← sample19 records
+  let hot := records.prioritizeFile [lag .rhs,lag .aout,lag .saved,lag .result,
+    lag .factor,lag .quo,lag .lhs]
+  let setup ← sample19 hot
   let mut clock := r.acc.steps + Lagrange.lagSetupCost 49 w
   let mut p := setup.seek 1024 (clock - setup.state.acc.steps)
   let mut reported := records.rev.length
@@ -2338,7 +2401,9 @@ def paired : IO Unit := do
   for i in List.range (if full then 49 else 2) do
     let next ← sample19 p
     clock := clock + (Lagrange.outerStepTicks 49 w i + 1)
-    p := next.seek (if i < 2 then 1024 else 65536) (clock - next.state.acc.steps)
+    let depth := if i < 2 then 1024 else 65536
+    let probed ← scanProbes next w depth clock
+    p := probed.seek depth (clock - probed.state.acc.steps)
     let factor := ((Nat.factorial i * Nat.factorial (48-i) : ℕ) : ℤ)
     d := d * (if i % 2 == 0 then factor else -factor)
     checkTerm p.state w (i+1) clock d table
@@ -2350,7 +2415,8 @@ def paired : IO Unit := do
   if full then
     let cleanup ← sample19 p
     let tailPos := Segment.pairedMinimum - 94
-    let tail := cleanup.seek 65536 (tailPos - cleanup.state.acc.steps)
+    let probed ← scanProbes cleanup w 65536 tailPos
+    let tail := probed.seek 65536 (tailPos - probed.state.acc.steps)
     unless tail.state.acc.steps == tailPos && tail.state.acc.hits 29 == 50 do
       throw <| IO.userError "missing last quotient or caller suffix"
     -- Request more than the expected suffix, then try once more at halt.
@@ -2376,6 +2442,7 @@ def paired : IO Unit := do
     IO.println s!"AffineHalt n 0 count 1 steps {u.acc.steps}."
 
 def run : IO Unit := do
+  checkRows
   for w in [1,31,32,33,80,127,128,129] do
     checkMasks w
   for w in [80,127,Reader.pairWidth 0 0] do

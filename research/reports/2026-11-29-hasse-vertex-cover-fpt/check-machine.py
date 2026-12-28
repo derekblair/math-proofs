@@ -731,6 +731,12 @@ def check_events(output, *, full):
     check_formulas(output, "PairedEvents", event_rows(full), count=1203 if full else 88)
 
 
+def check_scans(output, *, full):
+    """Each pass must have one ordered window per scan direction and stage."""
+    from check_paired_scans import predictions
+    check_formulas(output, "PairedScan", predictions(full), count=10098 if full else 600)
+
+
 def check_short_solves(output, prefix, charge):
     """Only the shortened run uses the three literal pushes in place of the builders."""
     rows = re.findall(r"^Short point solves by subtraction (\d+)\.$", output, re.M)
@@ -792,6 +798,7 @@ def check_replays(output):
     check_paired_actions(output, full=full)
     check_focus(output, full=full)
     check_events(output, full=full)
+    check_scans(output, full=full)
     steps = run_path(str(REPORT / "check_steps.py"))
     check_formulas(output, "Steps", steps["predictions"](), count=6)
     entry = run_path(str(REPORT / "check_entry.py"))
@@ -951,7 +958,7 @@ def source_state():
         "check.sh", "check-machine.py", "check_flow.py", "check_segments.py", "check_drain.py", "check_entry.py", "check_steps.py",
         "check_packed.py", "check_projection.py", "check_width_route.py", "check_step_witness.py", "check_affine.py",
         "check_affine_focus.py", "check_paired_focus.py", "check_paired_events.py",
-        "check_column_index.py", "check_paired_index.py",
+        "check_column_index.py", "check_paired_index.py", "check_scan_replay.py", "check_paired_scans.py",
         "check_paired_columns.py", "check_paired_front.py", "check_paired_full.py",
         "check_paired_samples.py", "check_paired_tape.py",
         "check_interpolation.py", "check_lagrange.py", "check-time-bounds.py",

@@ -65,6 +65,12 @@ class Index:
         self._local[len(self._ends)] = part
         self._block(part.steps, 0, 0)
 
+    def column_passes(self):
+        """Yield the first dispatch position and live input of each pass."""
+        for i, part in self._local.items():
+            if isinstance(part, Columns):
+                yield self._ends[i]-part.steps, part
+
     def repeat(self, n, a, b=0):
         assert n > 0 and a > 0
         if n == 1 and not b:
