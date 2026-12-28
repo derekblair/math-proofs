@@ -5,7 +5,7 @@ import MathProofs.HasseJump.BagSlicesSplit
 namespace HasseJump.Frontier.Exact.Slices
 open HasseTreedepth Param Finset BagTree
 
-private theorem parts {V : Type} [DecidableEq V] {G : V → V → Prop}
+theorem parts {V : Type} [DecidableEq V] {G : V → V → Prop}
     {S D B C : Finset V} {z : V} (dis : Disjoint S B) (sub : D ⊆ S)
     (zd : z ∈ D) (zc : z ∈ C) (cap : C ⊆ insert z B)
     (cross : ∀ x ∈ D, ∀ y, y ∉ D → G x y ∨ G y x → y ∈ C) :
