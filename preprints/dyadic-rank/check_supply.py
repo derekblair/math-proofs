@@ -1,0 +1,149 @@
+"""Bounded bit-bank checks with synthetic empty and full page records."""
+from collections import Counter
+from itertools import product
+
+from check_pages import costs, decode, encode, fill, width
+from check_slab import Slab, bits
+
+
+def fixed(n, m):
+    """Build the exact zero bank, then check the three boot fields."""
+    w, size, _, _ = costs(n, m)
+    d, addr = m.bit_length(), size.bit_length()
+    assert size < 1 << addr
+    bank = bytearray()
+    charge = 2*addr+1 + addr
+    while True:
+        charge += addr+1
+        if len(bank) == size:
+            break
+        bank.append(0)
+        charge += addr+2 + addr
+    assert charge == fill(addr, 1, size)
+    slab = Slab(n, m, 0, bank)
+    assert slab.boot() == size and (slab.reads, slab.writes) == (0, size)
+    assert slab.mem == bytes(m*w) + b''.join(bits(i, d) for i in range(m)) + bytes(d)
+    assert slab.retire(size) == 0
+
+
+class Growing:
+    def __init__(self, w):
+        self.stride = w+1
+        self.mem = bytearray()
+        self.count = self.probes = self.pushes = 0
+
+    def live(self, i):
+        if i >= self.count:
+            return False
+        self.probes += 1
+        return bool(self.mem[i*self.stride])
+
+    def claim(self, word):
+        i = 0
+        while self.live(i):
+            i += 1
+        if i == self.count:
+            self.mem.extend(bytes(self.stride))
+            self.pushes += self.stride
+            self.count += 1
+        base = i*self.stride
+        for k in range(1, self.stride):
+            self.mem[base+k] = word & 1
+            word >>= 1
+            self.probes += 1
+        assert word == 0
+        self.mem[base] = 1
+        self.probes += 1
+        return i
+
+    def drop(self, i):
+        if not self.live(i):
+            return False
+        self.mem[i*self.stride] = 0
+        self.probes += 1
+        return True
+
+    def read(self, i):
+        if not self.live(i):
+            return None
+        z = 0
+        for k in range(self.stride-1, 0, -1):
+            z = 2*z + self.mem[i*self.stride+k]
+            self.probes += 1
+        return z
+
+
+def requests(n):
+    e, u = n*n, n**3
+    zero = (0, 0)
+    empty = (((0, 0, 0),)*e, (0,)*u, 0, 0, (zero, zero, zero, 0))
+    full = (tuple((x, y, (x*n+y+1)*n) for x, y in product(range(n), repeat=2)),
+            tuple(j % n for j in range(u)), (1 << e)-1, (1 << u)-1,
+            (zero, (e, u), (e, u), n+1 if n else 0))
+    return empty, full
+
+
+def exercise(n, choices, stats):
+    """Visit each command prefix once. The oracle holds pages by handle."""
+    w = width(n)
+    pages = requests(n)
+    words = [encode(n, page) for page in pages]
+    a = Growing(w)
+
+    def visit(depth, live, stale, peak):
+        if depth == len(choices):
+            stats['traces'] += 1
+            return
+        for op in choices[depth]:
+            saved = a.mem.copy()
+            current, payloads = live.copy(), stale.copy()
+            a.probes = a.pushes = 0
+            if op in ('empty', 'full'):
+                j = int(op == 'full')
+                i = min(set(range(peak+1)) - current.keys())
+                assert a.claim(words[j]) == i
+                scan = min(i+1, peak)
+                assert a.probes == scan + w+1
+                assert a.pushes == (w+1 if len(current) == peak else 0)
+                current[i] = j
+                payloads[i] = words[j]
+                stats['growth' if i == peak else 'reuse'] += 1
+                stats['scan'] += scan
+            else:
+                hit = op in current
+                assert a.drop(op) == hit
+                assert a.probes == int(op < peak) + int(hit) and a.pushes == 0
+                current.pop(op, None)
+                stats['drops' if hit else 'idle' if op < peak else 'outside'] += 1
+            high = max(peak, len(current))
+            assert a.count == high and len(a.mem) == high*(w+1)
+            image = b''.join(bits(2*payloads[i]+int(i in current), w+1) for i in range(high))
+            assert a.mem == image
+            stats['images'] += 1
+            for i in range(high+1):
+                a.probes = 0
+                z = a.read(i)
+                if i in current:
+                    assert a.probes == w+1 and decode(n, z) == pages[current[i]]
+                    stats['reads'] += 1
+                else:
+                    assert a.probes == int(i < high) and z is None
+                    stats['guarded'] += 1
+            visit(depth+1, current, payloads, high)
+            a.mem, a.count = saved, peak
+
+    visit(0, {}, {}, 0)
+
+
+if __name__ == '__main__':
+    assert __debug__
+    stats = Counter()
+    for n, m in product(range(6), range(10)):
+        fixed(n, m)
+        stats['fixed'] += 1
+    for n in range(3):
+        exercise(n, [('empty', 'full', 0, 1, 8)]*5, stats)
+    # Keep the odd handles live across releases and hole reuse, then grow again.
+    stream = ['full']*16 + list(range(14, -1, -2)) + ['empty']*9 + list(range(17))
+    exercise(5, [(op,) for op in stream], stats)
+    print(dict(stats))
