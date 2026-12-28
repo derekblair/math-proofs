@@ -29,9 +29,14 @@ def run (b q : ℕ) (P : Program n p) (x : Site n p → ℕ) :=
     (t.1,2*transfer (addrBits (FileOf P)) b+t.2)
   (point,y.2)
 
-theorem run_spec [Fact q.Prime] {P : Program n p} (hn : ∀ x, x ∉ N x)
-    (hg : q.Coprime (divisor o N)) (hP : Implements q o N R P)
-    (hs : SimpleCode P.code) (hq : q ≤ 2^b) (w : Rows n p) :
+def Correct (q : ℕ) (N : Fin n → List (Fin n)) (P : Program n p) (w : Rows n p) :=
+  let x := weights (ZMod q) w
+  let u := initial P.k x
+  let j := slot (Site n p) P.k 0
+  ∀ i, x i * (Tape.stacked j P.code u).2.1 (.inl i) = (entry N w i.1 i.2 : ZMod q)
+
+theorem run_correct [Fact q.Prime] {P : Program n p}
+    (hs : SimpleCode P.code) (hq : q ≤ 2^b) (w : Rows n p) (h : Correct q N P w) :
     let y := run b q P (regs (weights (ZMod q) w))
     y.2 ≤ opening b P ∧ ∀ i, y.1 i = ((entry N w i.1 i.2 : ZMod q).val,readCost b P) := by
   let x := weights (ZMod q) w
@@ -46,10 +51,17 @@ theorem run_spec [Fact q.Prime] {P : Program n p} (hn : ∀ x, x ∉ N x)
   simp only [run,hu]
   refine ⟨hc,fun i => ?_⟩
   have hv : x i * (Tape.stacked j P.code u).2.1 (.inl i) =
-      (entry N w i.1 i.2 : ZMod q) := scaled hn hg hP w i
+      (entry N w i.1 i.2 : ZMod q) := h i
   have ht := Bits.times_spec b hq (x i) ((Tape.stacked j P.code u).2.1 (.inl i))
   rw [hv] at ht
   rw [hy.read_val (.inl i)]
   simp only [regs,ht,readCost,Bits.productCost]
+
+theorem run_spec [Fact q.Prime] {P : Program n p} (hn : ∀ x, x ∉ N x)
+    (hg : q.Coprime (divisor o N)) (hP : Implements q o N R P)
+    (hs : SimpleCode P.code) (hq : q ≤ 2^b) (w : Rows n p) :
+    let y := run b q P (regs (weights (ZMod q) w))
+    y.2 ≤ opening b P ∧ ∀ i, y.1 i = ((entry N w i.1 i.2 : ZMod q).val,readCost b P)
+  := run_correct hs hq w (scaled hn hg hP w)
 
 end DyadicRank.StoredRam
