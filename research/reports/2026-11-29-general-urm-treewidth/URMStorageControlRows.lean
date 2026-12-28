@@ -13,7 +13,7 @@ theorem last_phase {s t : Spindle.State} {j k : ℕ} (h : Spindle.Trace s j k t)
     t.phase = .done := by
   induction h with
   | stop _ eq => exact eq
-  | tick _ _ ih => exact ih
+  | @tick _ _ _ _ _ _ ih => exact ih
 
 theorem row_path (b : Bool) (xs f : List Bool) (v : Held) :
     Path (pending ⟨b::xs,f⟩ v) v.data.work

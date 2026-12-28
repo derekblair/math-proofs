@@ -22,7 +22,7 @@ theorem rewind_path (r : Head) (l : Bool) (s : Spindle.State)
     have h : move (.rewind r l {s with saved := ⟨b::xs,f⟩,source := dst} w) =
         some (5,.rewind r l {s with saved := ⟨xs,b::f⟩,source := putBit b dst} w) := rfl
     have a := ih (f := b::f) (dst := putBit b dst) (p := p+5)
-    rw [add_assoc] at a
+    simp only [add_assoc] at a
     exact Path.tick h a
 
 theorem output_path (r : Head) (l : Bool) (s : Spindle.State) (w dst : Head) (p : ℕ) :
@@ -37,7 +37,7 @@ theorem output_path (r : Head) (l : Bool) (s : Spindle.State) (w dst : Head) (p 
     have h : move (.output r l s ⟨b::xs,f⟩ dst) =
         some (5,.output r l s ⟨xs,b::f⟩ (putBit b dst)) := rfl
     have a := ih (f := b::f) (dst := putBit b dst) (p := p+5)
-    rw [add_assoc] at a
+    simp only [add_assoc] at a
     exact Path.tick h a
 
 theorem settle_path (r : Head) (v : Held) :

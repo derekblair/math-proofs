@@ -14,7 +14,8 @@ theorem reading_path (r : Head) (l take : Bool) (w : Head)
     Path (.reading r l take s w) p (.reading r l take t w) (p+k) := by
   induction h generalizing p with
   | stop => rw [add_zero]; exact Path.stop _ _
-  | @tick s _ _ _ ne _ ih =>
+  | @tick s _ _ _ _ _ ih =>
+    have ne : s.phase ≠ .done := by assumption
     have a : move (.reading r l take s w) =
         some (Spindle.charge s,.reading r l take (Spindle.step s) w) := by
       simp only [move,ne,if_false]
@@ -42,14 +43,14 @@ theorem pick_path (r : Head) (l take : Bool) (s : Spindle.State)
           some (3,.reading r l false {s with ordered := ⟨xs,b::f⟩} w) := by
         simp only [move,done,if_true,getBit,Bool.false_eq_true,if_false]
       have a := ih (f := b::f) (w := w) (p := p+3)
-      rw [add_assoc] at a
+      simp only [add_assoc] at a
       exact Path.tick h a
     | true =>
       have h : move (.reading r l true {s with ordered := ⟨b::xs,f⟩} w) =
           some (5,.reading r l true {s with ordered := ⟨xs,b::f⟩} (putBit b w)) := by
         simp only [move,done,if_true,getBit]
       have a := ih (f := b::f) (w := putBit b w) (p := p+5)
-      rw [add_assoc] at a
+      simp only [add_assoc] at a
       exact Path.tick h a
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
