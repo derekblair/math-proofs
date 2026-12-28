@@ -88,7 +88,7 @@ private theorem read_checked {m : ℕ} {x : File K × Tile} {w : Turn K}
 
 /-- In either success branch the receiver reconstructs the line from
 one return and takes the supplied count directly. It never computes
-the cap, tries the longer family or searches for the inner spans. -/
+the cap or retries the family with a different row count. -/
 theorem read_trial {x : File K × Tile} (ok : trial P eq fuel l v cap = some x) :
     readTile P eq l v x.2 (.cycle fuel) = some (some l,x.1) := by
   unfold trial at ok

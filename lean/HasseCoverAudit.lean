@@ -410,6 +410,7 @@ import HasseGuidedStream
 import HasseGuidedWatch
 import HassePairedPackets
 import HassePairedGuided
+import HassePacketRecord
 import HassePairedTileReplay
 import HasseTileReplay
 import HasseWordReplay
@@ -780,6 +781,7 @@ open Lean
     `HasseGuidedWatch,
     `HassePairedPackets,
     `HassePairedGuided,
+    `HassePacketRecord,
     `HassePairedTileReplay,
     `HasseTileReplay,
     `HasseWordReplay,
@@ -4423,6 +4425,8 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.guided_pair
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.guided_observation
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.empty_guided
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.recorded_packets
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.packets_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.replay_tiles
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.empty_tile_replay
 #print axioms HasseCounting.Stack.Replay.Batch.frontStep_eq

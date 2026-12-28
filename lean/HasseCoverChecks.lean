@@ -59,6 +59,7 @@ import HassePairedWordRuns
 import HassePairedSupply
 import HassePairedTileReplay
 import HassePairedGuided
+import HassePacketRecord
 import HasseColumnMasks
 import HasseMultiplyActions
 import HasseDivideActions
