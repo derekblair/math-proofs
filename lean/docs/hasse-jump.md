@@ -1610,7 +1610,7 @@ These results leave general minimum-palette discovery in fixed-parameter time an
 
 ## Tranche 78 drafts
 
-**PARTIAL and UNVERIFIED.** See the [preprint](../../preprints/hasse-jump-treewidth/README.md#tranche-78-draft), [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-78-replays) and [handoff](../../VERIFY-196.md#tranche-78-checks). The [umbrella](../MathProofs/HasseJump.lean) imports 31 new modules. The [full audit](../HasseJumpAudit.lean) adds `SaturationAudit` with 232 pairs of declaration and axiom queries, seven examples and two execution blocks. Neither the focused audit nor the joint audit imports the new palette modules.
+**PARTIAL and UNVERIFIED.** See the [preprint](../../preprints/hasse-jump-treewidth/README.md#tranche-78-draft), [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-78-replays) and [handoff](../../VERIFY-196.md#tranche-78-checks). The [umbrella](../MathProofs/HasseJump.lean) imports 33 new modules. The [full audit](../HasseJumpAudit.lean) adds `SaturationAudit` with 242 pairs of declaration and axiom queries, seven examples and two execution blocks. Neither the focused audit nor the joint audit imports the new palette modules.
 
 ### G4. Discovery without enumerating future matrices
 
@@ -1648,8 +1648,9 @@ Use `HasseJump.Clique.Search.Saturated.Local`. Let $k_i$ be the local minimum. T
 | [ExpressionSaturateAllowance](../MathProofs/HasseJump/ExpressionSaturateAllowance.lean) [ExpressionSaturateQueries](../MathProofs/HasseJump/ExpressionSaturateQueries.lean) | `global_bulk` bounds $(k+1)^{k-1}$ by $W+6^4 2^{25}+16$. `compiler_bound` absorbs the allowance at $4k+j$ for $j\le2$. `report_spec`, `same_list`, `report_time` and `indexing_time` include orientation and the unweighted slot queries after expansion. |
 | [ExpressionSaturateGuard](../MathProofs/HasseJump/ExpressionSaturateGuard.lean) | `ready_eq` eliminates the redundant spread check from the certificate condition. `same_residual` and `bounds` compare both modes with $W_U\le W_D\le W_U^3$. |
 | [ExpressionSaturatePentagon](../MathProofs/HasseJump/ExpressionSaturatePentagon.lean) [ExpressionSaturateCycle](../MathProofs/HasseJump/ExpressionSaturateCycle.lean) [ExpressionSaturateObstruction](../MathProofs/HasseJump/ExpressionSaturateObstruction.lean) | In `Saturated.Pentagon`, `tail t` removes just $(1,2),(1,3)$ from a chain of $t+5$ vertices. `bounded`, `size`, `whole` and `unresolved` give a single unresolved component with that many profiles and palette at most five. `long` gives at least $4^{t+5}$ rows. `obstruction` and `no_writer` exclude FPT emission of this directory on the tree machine. |
+| [ExpressionSaturateBase](../MathProofs/HasseJump/ExpressionSaturateBase.lean) [ExpressionSaturateTail](../MathProofs/HasseJump/ExpressionSaturateTail.lean) | `Pentagon.start` gives the 15-instruction base. `Segment.step` preserves the unique exposed endpoint. `short` uses $15+5t$ instructions on $t+5$ vertices, and `three` pins both minimum palettes to three. |
 
-The general fixed-parameter question for returning one minimum-palette tape is open. The three-colour pentagon construction appears in the paper and finite replay. The Lean source uses the five-colour sweep bound. Earlier signed and sparse packet questions remain separate.
+The general fixed-parameter question for returning one minimum-palette tape is open. The directory obstruction uses the five-colour sweep estimate alone, independently of the sharper three-colour construction. Earlier signed and sparse packet questions remain separate.
 
 ### G2. Joint audit routing
 

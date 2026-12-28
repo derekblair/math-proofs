@@ -8384,7 +8384,7 @@ index, is fixed-parameter tractable in the minimum palette $k$
 on the tree machine exactly when there are $g,e$ with
 $W\le g(k)(n+1)^e$ throughout the family. This condition suffices
 for the search. It holds on chains but fails on a family with
-$k\le5$.
+$k=3$ in both readings.
 \end{theorem}
 
 \begin{proof}
@@ -8412,17 +8412,22 @@ Thus $W\ge4^N$ (\lean{Pentagon.bounded}, \lean{Pentagon.distinct},
 Taking the largest value of $g$ through five leaves a polynomial
 in $N$, contradicted by exponential growth
 (\lean{Pentagon.obstruction}).
-\end{proof}
 
-In fact there is a short witness on this last family. The following
-construction is separate from the five-colour upper bound in the
-Lean draft. Make $0\to1$ with colours $(2,0)$ and $2\to3$ with
+For the sharper palette claim, write down a short witness.
+Make $0\to1$ with colours $(2,0)$ and $2\to3$ with
 $(1,0)$ separately. After union link $2$ to $1$ as colours, merging
 colour $1$ into $2$ afterwards. Give vertex $4$ colour $1$ and
 link colour $0$ to $1$. Retire colour $2$ into $0$. Append each
 new vertex with colour $2$, link $1$ to $2$, retire $1$ and move
-$2$ to $1$. This takes $15+5t$ instructions. The lower bound
-concerns the explicit list. General fixed-parameter discovery
+$2$ to $1$. This takes $15+5t$ instructions. At each step only the last
+vertex has colour $1$ and the others have colour $0$.
+The directed presentation also works symmetrically, so the lower
+bound of three is attained in both readings
+(\lean{Pentagon.start}, \lean{Pentagon.Segment.step},
+\lean{Pentagon.short}, \lean{Pentagon.three}).
+\end{proof}
+
+The lower bound on time concerns the explicit list. General fixed-parameter discovery
 of one minimum-palette expression remains open here.
 
 \subsection{A linear expression for the lower bound (tranche 28, unverified)}
