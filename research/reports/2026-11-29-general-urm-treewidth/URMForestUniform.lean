@@ -1,5 +1,4 @@
-import URMForestFramePrepare
-import URMGrowthUniform
+import URMForestSavedInput
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 open URMTreewidth Dense Linker Linker.Allocation.Growth
@@ -189,7 +188,7 @@ theorem share_reserve {a c t x s l r : ℕ} (base : a+c ≤ s) (walk : x ≤ l) 
   constructor <;> omega
 
 /-- Add the per-node table allowance to the per-visit streams and
-control. Keep a unit per visit for the remaining unpriced work. -/
+control, including the separate operand stack meter. Keep a unit per visit for the remaining unpriced work. -/
 theorem uniform_scans :
     ∃ k : ℕ, ∀ {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V}
       {G : SimpleGraph V}, td.RootValid G t → ∀ (B : ℕ) (a : Input V)
@@ -203,17 +202,20 @@ theorem uniform_scans :
         (p.visits * CodeGen.trafficLimit (t+1) + slots * TableTape.transfers (t+1) +
           (16*td.nodeCount + 24*p.visits)) +
         (p.visits * 7 + slots * TableTape.insertTests (t+1) + p.transfers)
+      let saved := savedPrepare t B td a Q D
       let upper := ceiling k t ((Allocation.namedInput B td a Q D).length+B+2)
-      (∀ i, paid + (p.visits + Allocation.cost x.value (z.unrank i)) ≤ upper) ∧
-      (∀ M, paid + (p.visits + Allocation.cost x.value (z.rank M)) ≤ upper) := by
+      (∀ i, saved + (paid + (p.visits + Allocation.cost x.value (z.unrank i))) ≤ upper) ∧
+      (∀ M, saved + (paid + (p.visits + Allocation.cost x.value (z.rank M))) ≤ upper) := by
   have twice := (tablePrice_poly.add widthLimit_poly).times nodesPoly.twice
   have scans := (scanPrice_poly.times nodesPoly.once).add twice
-  obtain ⟨k,h⟩ := scans.add ((limitBound 9).add (limitBound 6))
+  have work := scans.add ((limitBound 9).add (limitBound 6))
+  obtain ⟨k,h⟩ := (savedFactor_poly.times nodesPoly.once).add work
   refine ⟨k,?_⟩
   intro V ord fin t td G valid B a Q D selector
   obtain ⟨visits,lo,hi⟩ := Allocation.named_bounds valid B a Q D selector
   have bound := (framedPrepare_bounds valid B a Q D).1
   simp only [framedPrepare_eq valid] at bound
+  have saved := savedPrepare_bound valid B a Q D
   have extra := scanPrice_bound (b := t+1) (N := td.nodeCount) bound visits
   have both := (h (dims t B td)).trans (absorb k t _ _ (size_bound t B td a Q D))
   simp only [limit_eq] at both
@@ -222,12 +224,14 @@ theorem uniform_scans :
   constructor
   · intro i
     have spare := transfer_reserve (hi (fun _ => false)) cap
-    exact (share_reserve extra (Nat.add_le_add visits (lo i)) spare).1.trans both
+    have walkCost := (share_reserve extra (Nat.add_le_add visits (lo i)) spare).1
+    exact (Nat.add_le_add saved walkCost).trans both
   · intro M
     have spare := transfer_reserve (lo (fun _ => false)) cap
-    exact (share_reserve extra (Nat.add_le_add visits (hi M)) spare).2.trans both
+    have walkCost := (share_reserve extra (Nat.add_le_add visits (hi M)) spare).2
+    exact (Nat.add_le_add saved walkCost).trans both
 
-/-- Use all three measured totals from one preparation. Unary tables
+/-- Use all three totals and the saved-operand charge from one preparation. Unary tables
 are scanned even when the node generates no rank codes. -/
 theorem uniform_metered :
     ∃ k : ℕ, ∀ {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V}
@@ -238,9 +242,10 @@ theorem uniform_metered :
       let p := x.value.result.value
       let z := walk n p.guard p.program.value selector
       let paid := x.gates + x.traffic + x.control
+      let saved := savedPrepare t B td a Q D
       let upper := ceiling k t ((Allocation.namedInput B td a Q D).length+B+2)
-      (∀ i, paid + (p.visits + Allocation.cost x.value (z.unrank i)) ≤ upper) ∧
-      (∀ M, paid + (p.visits + Allocation.cost x.value (z.rank M)) ≤ upper) := by
+      (∀ i, saved + (paid + (p.visits + Allocation.cost x.value (z.unrank i))) ≤ upper) ∧
+      (∀ M, saved + (paid + (p.visits + Allocation.cost x.value (z.rank M))) ≤ upper) := by
   obtain ⟨k,h⟩ := uniform_scans
   refine ⟨k,?_⟩
   intro V ord fin t td G valid B a Q D selector
@@ -248,8 +253,8 @@ theorem uniform_metered :
   obtain ⟨_,traffic,control⟩ := framedPrepare_bounds valid B a Q D
   have cost := Nat.add_le_add
     (Nat.add_le_add (le_refl (framedPrepare t B td a Q D).gates) traffic) control
-  exact ⟨fun i => (Nat.add_le_add_right cost _).trans (lo i),
-    fun M => (Nat.add_le_add_right cost _).trans (hi M)⟩
+  exact ⟨fun i => (Nat.add_le_add_left (Nat.add_le_add_right cost _) (savedPrepare t B td a Q D)).trans (lo i),
+    fun M => (Nat.add_le_add_left (Nat.add_le_add_right cost _) (savedPrepare t B td a Q D)).trans (hi M)⟩
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scan_poly

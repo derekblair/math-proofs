@@ -33,7 +33,7 @@ delimits the block even when the left table is empty. -/
 def savedBits (xs : Entries w h n m) :=
   (series (argField w h n m)).write (xs.map Prod.snd)
 
-def stash (xs : Entries w h n m) (s : List Bool) := emit s (savedBits xs)
+def stash (xs : Entries w h n m) (s : List Bool) := Sequential.emit s (savedBits xs)
 
 def reload (w h n m : ℕ) (s : List Bool) :=
   Marks.Head.drive (Marks.Head.nested (Marks.Head.direct (getArg w h n m)
@@ -56,7 +56,7 @@ theorem saved_length (xs : Entries w h n m) :
     | cons x ys ih =>
       rw [List.flatMap_cons,List.length_append,ih,List.length_cons,Nat.succ_mul]
       simp only [argField,record,List.length_ofFn,add_comm]
-  simp only [savedBits,series,tag_length,len,List.length_map]
+  simp only [savedBits,series,KeyBits.tag_length,len,List.length_map]
 
 def unpack (xs : List (Operand w h n m)) : Entries w h n m :=
   xs.map fun x => ([],x)
