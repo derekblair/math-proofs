@@ -418,6 +418,40 @@ def arbitrary():
     print("Arbitrary programs checked at each register", z)
 
 
+def walk(machine, choices, mask, allowed, rank, value, probe, totals):
+    m, todo, marker = len(mask), bytearray(), Cursor([])
+    z = Counter(work=3)
+    while choices:
+        choices.pop()
+        todo.append(1)
+        marker.src.appendleft(0)
+        z["work"] += 7
+    marker.src.appendleft(1)
+    target = deque(value if rank else ())
+    word = gate.wires(m+1, 0 if rank else value)
+    while todo:
+        todo.pop()
+        flags, machine.edges = marker.field(machine.edges, z)
+        marker.home(z)
+        marker.src.appendleft(0)
+        z["work"] += 2*len(flags)+2
+        i = z["positions"]
+        assert list(flags) == [int(j == i) for j in range(m)]
+        ops = index.IndexTapes()
+        need, permit, held = ops.prepare(list(flags), mask, allowed)
+        count = probe(need, permit)
+        word, _, mask, allowed = ops.decide(
+            held, target.popleft() if rank else None, count, word)
+        z["positions"] += 1
+    assert not target and z["positions"] == m and machine.edges == marks(m)
+    assert list(marker.src) == [0]*m+[1]+[0]*m
+    marker.clear(z)
+    assert z["work"] == 7*m+3+m*(24*m+5)+3*(2*m+1)+1
+    assert z["work"] <= 24*(1+machine.s+(m+1)**2)
+    totals.update(walks=1, marker_work=z["work"], decisions=m)
+    return gate.value(word) if rank else tuple(mask)
+
+
 def walks():
     z = Counter()
     for edges, bags, weights, size in (
@@ -467,14 +501,7 @@ def walks():
                     for x in chosen)
                 return bits
 
-            def positions():
-                i = 0
-                while choices:
-                    choices.pop()
-                    yield i
-                    i += 1
-
-            result = index.walk(mask, [1]*m, rank, value, probe, z, positions=positions())
+            result = walk(machine, choices, mask, [1]*m, rank, value, probe, z)
             assert not choices and machine.steps == marks(len(writer.events))
             assert list(machine.program.src) == list(writer.tape)
             assert list(machine.bank.src) == bank

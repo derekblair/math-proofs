@@ -1,4 +1,4 @@
-import URMRibbonTrial
+import URMRibbonRetire
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon
 open Memory.Frame (marks marks_succ)
@@ -10,13 +10,13 @@ def sweepUp (w : Bus (n+1)) (k : Bus (m+1)) :
   | [], a, s, xs, _, _, acc, f =>
     (⟨acc,s,xs,f⟩,a)
   | _::js, a, s, xs, q, d, acc, f =>
-    let u := Pulse.shift m s
-    let h := Serial.prepare u.1 q d
-    let z := ask w k a h.required h.allowed
+    let u := move m s a
+    let h := Serial.prepare u.bits q d
+    let z := ask w k u.supply h.required h.allowed
     let bit := xs.headD false
     let y := commit h bit
     let v := addOffset bit z.test.out.value acc.out.value
-    sweepUp w k js z.next u.2 xs.tail y.1.value.1 y.1.value.2
+    sweepUp w k js z.next u.tape xs.tail y.1.value.1 y.1.value.2
       ⟨⟨v.1.value,acc.out.gates+z.test.out.gates+y.1.gates+v.1.gates⟩,
         acc.reads+z.test.reads,acc.writes+z.test.writes⟩
       (f+(8*m+2+h.patchGates+2)+h.extra+v.2+y.2)
@@ -29,7 +29,7 @@ theorem sweepUp_eq (r : ℕ) (t b : List Bool) (w : Bus (n+1)) (k : Bus (m+1))
   induction j generalizing p s xs q d acc f with
   | zero => simp [marks,sweepUp,Serial.ascend]
   | succ j ih =>
-    simp only [marks_succ j,sweepUp,ask_eq,ih,Serial.ascend,pay_step]
+    simp only [marks_succ j,sweepUp,move_eq,ask_eq,ih,Serial.ascend,pay_step]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.sweepUp_eq

@@ -22,13 +22,14 @@ theorem walk_le (n m r : ℕ) :
 cell. Bound the bank separately by the original dense input. -/
 theorem price_le {m : ℕ} {α : Type} (B : ℕ) (x : Allocation.Run m) (n g : ℕ)
     (s : Streams m) (k : Bus (m+1)) (marker move : ℕ) (select : Maps m → Measured α) :
-    price B n g s ≤ 192*invoice x n g s k marker move select+32*bankSize n m+18 := by
+    price B n g s ≤ 204*invoice x n g s k marker move select+32*bankSize n m+18 := by
   have a := setup_le B n m g
   cases h : (HeadTape.screen g s.input false).1 with
   | true =>
     simp only [price,invoice,Pulse.sessionBill,Pulse.session_eq,h,if_true]
     omega
   | false =>
+    have d := marker_le n m
     have b := walk_le n m s.steps
     have c := Pulse.rejection_room n m s.steps
     simp only [price,invoice,Pulse.sessionBill,Pulse.session_eq,h,Bool.false_eq_true,if_false,

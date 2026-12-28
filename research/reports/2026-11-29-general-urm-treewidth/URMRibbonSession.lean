@@ -22,7 +22,7 @@ def session (n : ℕ) (bs t input : List Bool) (force permit : Bus m)
     let w := emit [] (record (cellLayout n m) y)
     ⟨⟨⟨⟨y,g⟩,w.1,t,g,w.2⟩,none⟩,fun _ => u.work,fun _ => u.work⟩
   else
-    let x := launch n m u.info t u.check.bank u.work
+    let x := launch n m u.info t u.check.bank (u.work+markerWork m)
     let z := x.answer
     let w := z.out.value.data.objective
     let lo := runDown w k u.info.decisions x.tapes u.force permit
@@ -35,7 +35,7 @@ def session (n : ℕ) (bs t input : List Bool) (force permit : Bus m)
 def price (B n g : ℕ) (x : Streams m) :=
   let p := setup B n m g
   if (HeadTape.screen g x.input false).1 then p
-  else p+reserve n m x.steps+m*probeReserve n m x.steps
+  else p+markerWork m+reserve n m x.steps+m*probeReserve n m x.steps
 
 theorem decisions_eq (n m : ℕ) : (sizes n m).decisions = marks m := rfl
 
@@ -54,7 +54,7 @@ theorem session_eq (B g : ℕ) (x : Streams m) (k : Bus (m+1))
       price,h,if_true]
   | false =>
     have start_ok := launch_eq x.tape (HeadTape.screen g x.input false).2
-      (setup B (Nat.log 2 m+1+B) m g) code
+      (setup B (Nat.log 2 m+1+B) m g+markerWork m) code
     simp only [session,inspect_eq B g x.input x.force input,Serial.session,
       price,h,Bool.false_eq_true,if_false,start_ok,decisions_eq,runDown_eq,runUp_eq,
       paid_eq,Serial.replay_eq,Serial.trial_eq]

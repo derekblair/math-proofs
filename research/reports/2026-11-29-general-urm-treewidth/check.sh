@@ -718,6 +718,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMRibbonPatch \
         URMRibbonBank \
         URMRibbonTrial \
+        URMRibbonMarker \
+        URMRibbonRetire \
         URMRibbonDown \
         URMRibbonUp \
         URMRibbonWalk \
