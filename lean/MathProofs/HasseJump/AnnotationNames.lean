@@ -87,8 +87,8 @@ theorem Spells.named (parse : Spells ks t w X f s) (ok : t.Valid) :
     Named t f (Script.graph s) := by
   induction parse with
   | empty i =>
-    exact ⟨by intro x; cases x,fun x => nomatch x,by simp [verts],
-      fun x => nomatch x,fun x => nomatch x⟩
+    exact ⟨by intro x; cases x,fun x => Empty.elim x,by simp [verts],
+      fun x => Empty.elim x,fun x => Empty.elim x⟩
   | leaf v i a b =>
     exact ⟨by intro x y _; exact Subsingleton.elim x y,fun _ => Finset.mem_singleton_self _,
       fun _ hv => ⟨(),(Finset.mem_singleton.mp hv).symm⟩,fun _ => rfl,fun _ _ => Iff.rfl⟩
@@ -101,7 +101,8 @@ theorem Spells.named (parse : Spells ks t w X f s) (ok : t.Valid) :
     have n := ih ok.1
     refine ⟨n.inj,n.mem,n.onto,n.label,?_⟩
     intro x y
-    simp only [Script.graph,Graph.rewrite,Script.add,true_and,edge,n.arc,n.label]
+    simp only [Script.graph,Graph.rewrite,Script.add,and_iff_right (rfl : false = false),
+      edge,n.arc,n.label]
   | fork p q _ _ il ir =>
     exact (il ok.1).fork (ir ok.2.1) ok.2.2 (request p) (request q)
 

@@ -19,7 +19,7 @@ theorem write (ks : List K) (ctx : t.Context true D)
       Inside S f (Script.graph s) ∧ Boundary S t f (Script.graph s) := by
   induction t with
   | empty i =>
-    exact ⟨Empty,Empty.elim,.empty,.empty i,trivial,fun x => nomatch x,fun _ x => nomatch x⟩
+    exact ⟨Empty,Empty.elim,.empty,.empty i,trivial,fun x => Empty.elim x,fun _ x => Empty.elim x⟩
   | leaf v i =>
     let bit := fun b => flag (.leaf v i) v b S
     refine ⟨Unit,fun _ => v,.leaf (i,bit false,bit true),.leaf v i _ _,trivial,?_,?_⟩
