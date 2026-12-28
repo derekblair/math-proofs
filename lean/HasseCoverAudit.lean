@@ -472,6 +472,11 @@ import HasseDoubleUnion
 import HasseGuideProduct
 import HasseGuideRestore
 import HasseGuideSetup
+import HasseGuidePlace
+import HasseGuideSites
+import HasseGuideRun
+import HasseGuideEntry
+import HasseGuideAcceptance
 import HasseWidthMatch
 import HasseCubeCoverage
 import HasseAdjacentChecks
@@ -929,6 +934,11 @@ open Lean
     `HasseGuideProduct,
     `HasseGuideRestore,
     `HasseGuideSetup,
+    `HasseGuidePlace,
+    `HasseGuideSites,
+    `HasseGuideRun,
+    `HasseGuideEntry,
+    `HasseGuideAcceptance,
     `HasseWidthMatch,
     `HasseCubeCoverage,
     `HasseAdjacentChecks,
@@ -4745,6 +4755,20 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.ProductSite.restore
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.CopySite.initial_pass
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.setup_pass
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Place.placed
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Place.same
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Place.distinct
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Place.copy_site
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Place.push_site
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Place.drain_site
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Place.double_site
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Place.product_site
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.builder_pass
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.width_zero
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.live_file
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.unchanged
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.unchanged_index
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.unchanged_plan
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.width_match
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.width_return
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.strict_returns
