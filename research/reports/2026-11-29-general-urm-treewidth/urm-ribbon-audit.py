@@ -324,6 +324,19 @@ class Machine:
             result, self.cell = pick(stack, self.cell, regs, cell, list, z)
             return result
 
+        def boundary():
+            j = len(past)
+            used = (len(program.src)+len(program.saved)+len(stack.src)+len(bank.src)
+                    +len(self.socket)+len(self.cell)+len(self.edges)+j
+                    +len(self.steps)+len(self.bank_timer))
+            assert j+len(self.steps) == r and not stack.saved and not bank.saved
+            assert used == len(original)+j*c+len(raw)+s+2+c+m+r+b
+            if len(original) == r*r+2*r+(2*r+1)*(c+m) and len(raw) == b:
+                assert used <= 4*len(original)+2*b
+                z["full_boundaries"] += 1
+            z["boundaries"] += 1
+
+        boundary()
         while self.steps:
             self.steps.pop()
             flags, op_clock = program.field(marks(2), z)
@@ -347,6 +360,7 @@ class Machine:
             stack.push(row, z)
             trace.append(row)
             past.append(1)
+            boundary()
             z["work"] += 5
         z["work"] += 1
         root = plug(*read_pin())
