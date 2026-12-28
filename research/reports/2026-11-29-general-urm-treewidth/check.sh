@@ -824,6 +824,21 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDecisionCapacity \
         URMDecisionReplay \
         URMDecisionPadding \
+        URMMillControl \
+        URMMillSegment \
+        URMMillReturn \
+        URMMillRow \
+        URMMillProduct \
+        URMMillOrder \
+        URMMillRun \
+        URMMillCode \
+        URMMillExecute \
+        URMMillAtom \
+        URMMillTrace \
+        URMMillSpace \
+        URMMillCapacity \
+        URMMillPeak \
+        URMMillBounds \
         URMDecisionSwitch \
         URMStorageChoice \
         URMStorageRetire \
@@ -868,17 +883,6 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDecisionOrder \
         URMDecisionInterpret \
         URMDecisionSolver \
-        URMMillControl \
-        URMMillSegment \
-        URMMillReturn \
-        URMMillRow \
-        URMMillProduct \
-        URMMillOrder \
-        URMMillRun \
-        URMMillCode \
-        URMMillExecute \
-        URMMillAtom \
-        URMMillTrace \
         URMSerialExact \
         URMBestOracle; do
       lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
