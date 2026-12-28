@@ -1054,6 +1054,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMAlignSweep \
         URMAlignRun \
         URMDecisionAdmission \
+        URMPeakTree \
+        URMPeakNamed \
+        URMDecisionSweep \
         URMDecisionSolver \
         URMSerialExact \
         URMBestOracle; do

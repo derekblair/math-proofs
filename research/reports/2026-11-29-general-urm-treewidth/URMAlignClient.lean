@@ -5,12 +5,14 @@ namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Fore
 open Linker.Producer
 variable {b : ℕ} {α : Type}
 
-theorem insert_gates (u : State b) : (insertInput u.2.2).gates = insertCharge u.2.2 :=
-  congrArg Tally.gates (insertList_eq u.2.2)
+theorem insert_gates (u : State b) : (insertInput u.2.2).gates = insertCharge u.2.2 := by
+  have h := congrArg Tally.gates (insertList_eq u.2.2)
+  exact h
 
 theorem join_gates (u v : State b) :
-    (joinInput u.2.2 v.2.2).gates = joinCharge u.2.2 v.2.2 :=
-  congrArg Tally.gates (joinList_eq u.2.2 v.2.2)
+    (joinInput u.2.2 v.2.2).gates = joinCharge u.2.2 v.2.2 := by
+  have h := congrArg Tally.gates (joinList_eq u.2.2 v.2.2)
+  exact h
 
 /-- Consume one whole admitted tape per group. The consumer can
 stream the results, so no list of all tapes is required. -/
