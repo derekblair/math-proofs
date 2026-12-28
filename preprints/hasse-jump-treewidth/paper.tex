@@ -4747,7 +4747,7 @@ $l_A=r_B$. If $l_A\ne y$, use the paid pair in $A$ again.
 Otherwise $x\ne r_B$, so the paid pair in $B$ completes the
 rectangle. In all cases the proposed pair is already present.
 This applies also to the full bump set of a realizing extension
-(\lean{saturated}, \lean{exact\_bumps}). Uniqueness of the vertex
+(\lean{saturated}, \lean{exact\_bumps}, \lean{actual}). Uniqueness of the vertex
 names now makes the assignment count exact for both penalty
 conventions (\lean{winner\_count}, \lean{known}, \lean{full\_count}).
 For the first matrix, nonnegativity makes every realizing extension
@@ -4768,7 +4768,11 @@ Section~\ref{sec:clause-count}.
 \end{corollary}
 
 \begin{proof}
-Use the first query for the threshold. On the second query request
+Use the first query for the threshold. An algorithm returning just
+the optimum suffices, since comparing it with $m$ costs a function
+of $q$ alone. The answer is at most $m$ even on no-instances
+(\lean{ceiling}, \lean{decide\_value}, \lean{collapse\_value}).
+On the second query request
 zero-based index one if $q>0$ and zero otherwise. Validity is
 equivalent to existence of a $q$-clique. Reading entry zero and
 its Boolean field costs constant time in the model, independently

@@ -807,3 +807,4 @@ import MathProofs.HasseJump.GridReduction
 import MathProofs.HasseJump.GridCounter
 import MathProofs.HasseJump.GridFlag
 import MathProofs.HasseJump.GridConsequence
+import MathProofs.HasseJump.GridValue

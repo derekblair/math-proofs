@@ -12274,8 +12274,21 @@ end IntervalAudit
 #check HasseJump.Clique.Grid.collapse_score
 #print axioms HasseJump.Clique.Grid.collapse_score
 
+#check HasseJump.Clique.Grid.ceiling
+#print axioms HasseJump.Clique.Grid.ceiling
+#check HasseJump.Clique.Grid.actual
+#print axioms HasseJump.Clique.Grid.actual
+#check HasseJump.Clique.Grid.decide_value
+#print axioms HasseJump.Clique.Grid.decide_value
+#check HasseJump.Clique.Grid.collapse_value
+#print axioms HasseJump.Clique.Grid.collapse_value
+
 section GridAudit
 open HasseJump.Clique HasseTreedepth Param
+
+example (M : CostModel) (d : Bool)
+    (h : FPTComputable M (Grid.byPalette d) Grid.best) :
+    ∀ P, W1 M P → FPT M P := Grid.collapse_value h
 
 example (k n : ℕ) : (Grid.order k n).code.height ≤ 2 ∧
     Search.directedWidth (Grid.order k n) ≤ 4 * (k + k*k + k) + 1 :=
@@ -13638,5 +13651,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 934 || decls == 0 then throwError "Expected 934 project modules, found {mods}"
+  if mods != 935 || decls == 0 then throwError "Expected 935 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
