@@ -341,7 +341,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_guided.py", driver["REPORT"] / "check_first_rows.py",
                      driver["REPORT"] / "check_band_states.py", driver["REPORT"] / "check_penultimate_rows.py",
                      driver["REPORT"] / "check_address_tags.py", driver["REPORT"] / "check_tag_pattern.py",
-                     driver["REPORT"] / "check_issued_ranges.py",
+                     driver["REPORT"] / "check_issued_ranges.py", driver["REPORT"] / "check_gap_replay.py",
                      driver["REPORT"] / "check_word_runs.py", driver["REPORT"] / "check_word_path.py",
                      *driver["REPORT"].glob("check_paired*.py"),
                      *driver["REPORT"].glob("check_edge*.py"), *driver["REPORT"].glob("check_grid*.py"),
@@ -1322,6 +1322,46 @@ class ReceiptTests(TestCase):
             for field in ("terms", "steps", "distinct", "missing"):
                 with self.assertRaises(ValueError):
                     check(data.replace(f" {field} ", f" {field} 9", 1), full=full)
+
+    def test_literal_gap_replay(self):
+        from check_gap_replay import GapReplay, dense_check, LIMIT
+        from check_width import primitive
+        self.assertEqual(dense_check(), (256, 8320))
+        for attempt in [lambda m: m.emit(5), lambda m: m.columns(False, 3, 1, 1),
+                        lambda m: m.finish()]:
+            with self.assertRaises(AssertionError):
+                attempt(GapReplay({}, 0, [(0, 1)]))
+        m = GapReplay({"pw": [(1, 1200)]}, 0, [(128, 128+LIMIT)])
+        m.run(primitive("moveAll", "pw", "base"))
+        self.assertEqual(m.finish(), ((128, (39,)*LIMIT),))
+        self.assertEqual(m.clock, 1201)
+
+    def test_gap_replay_residuals(self):
+        from check_gap_replay import result, residual
+        self.assertEqual(result(False), result(True)[:200])
+        self.assertEqual(result(True)[0], (1092163, (5, 5)))
+        for full, want in [(False, (434, 9183277, 6837, 407724930142686)),
+                           (True, (105668, 140646052, 73036, 407724930100735))]:
+            issued, total, _, gaps, first, _, least = residual(full)
+            self.assertEqual((issued, total, gaps, least), want)
+            self.assertEqual(first, 1092166)
+
+    def test_gap_replay_receipts(self):
+        from check_gap_replay import predictions
+        check = driver["check_gap_replay"]
+        for full in (False, True):
+            rows = list(predictions(full))
+            data = "\n".join(rows)
+            check(data, full=full)
+            with self.assertRaises(ValueError):
+                check(data, full=not full)
+            for bad in [rows[:-1], rows[1:], rows+rows[:1], rows[::-1],
+                        [rows[1], rows[0], *rows[2:]], rows[:-1]+[rows[-2]]]:
+                with self.assertRaises(ValueError):
+                    check("\n".join(bad), full=full)
+            for field in ("1092163 ", "5,5.", "distinct ", "missing ", "gaps ", "shortest "):
+                with self.assertRaises(ValueError):
+                    check(data.replace(field, field+"9", 1), full=full)
 
     def test_boundary_receipts(self):
         from check_paired_scans import boundaries

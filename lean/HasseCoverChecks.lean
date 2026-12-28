@@ -54,6 +54,7 @@ import HasseRecorderIndex
 import HasseScanWindow
 import HasseScanBoundary
 import HassePairedCoverage
+import HassePairedGaps
 import HasseConstantSpan
 import HasseEventStop
 import HasseEventHalt
@@ -2575,11 +2576,46 @@ def issuedStrips (windows : Windows) (start : ℕ) (parts : List Strip) : IO Uni
       pos := stop
     | .repeated n _ => pos := pos+n
 
-def reportCoverage (windows : Windows) (events : Events) (terms steps : ℕ) : IO Unit := do
-  let ranges := Issued.includeEvents (← windows.get) events
+/-- Independently return to the same stop from the header. Issue all
+short gaps, comparing the actual positions and lengths before crediting
+the additional steps. A long gap must remain completely unchanged. -/
+def reportCoverage {I : Input} (windows : Windows) (p : Observed I) (terms depth : ℕ) : IO Unit := do
+  let steps := p.state.acc.steps
+  let xs ← windows.get
+  let ranges := p.covered xs
   let some n := Issued.count steps ranges
     | throw <| IO.userError "invalid individual observation interval"
   IO.println s!"PairedCoverage terms {terms} steps {steps} distinct {n} missing {steps-n}."
+  let cap := 1024
+  let fill := Issued.short cap
+  let gaps := p.missing xs
+  let (q,blocks) := p.refill xs depth fill
+  let u := q.state
+  let samePC := match p.state.pc, u.pc with
+    | none, none => true
+    | some l, some j => Segment.pairedMatch.same l j
+    | _, _ => false
+  unless samePC && u.acc.steps == steps && u.acc.runs == p.state.acc.runs &&
+      decide (∀ k, read k u.stacks = read k p.state.stacks) &&
+      u.acc.bins.toList.all (fun b => p.state.acc.hits b.1 == b.2) &&
+      p.state.acc.bins.toList.all (fun b => u.acc.hits b.1 == b.2) do
+    throw <| IO.userError "gap replay failed to rejoin the paired run"
+  let actual := Reissue.spans blocks
+  unless actual == gaps.filter fill do
+    throw <| IO.userError "wrong issued positions in gap replay"
+  let extended := actual ++ ranges
+  let some total := Issued.count steps extended
+    | throw <| IO.userError "invalid reissued range"
+  let left := Issued.gaps steps extended
+  let issued := blocks.foldl (fun (a : ℕ) r => a+r.2.length) 0
+  unless total == n+issued && left == gaps.filter (fun r => !fill r) do
+    throw <| IO.userError "reissued intervals changed other gaps"
+  let some first := left.head? | throw <| IO.userError "expected a residual interval"
+  let some last := left.getLast? | throw <| IO.userError "missing final residual interval"
+  let least := left.foldl (fun a r => min a (r.2-r.1)) steps
+  for (pos,words) in blocks do
+    IO.println s!"PairedGap {terms} {pos} {csv words}."
+  IO.println s!"PairedResidual terms {terms} cap {cap} filled {blocks.length} issued {issued} distinct {total} missing {steps-total} gaps {left.length} first {first.1} last {last.2-1} shortest {least}."
 
 /-- Run every label separately. Split the output into bounded pieces
 so even the entire prefix through buildScale fits the observer. -/
@@ -2981,7 +3017,7 @@ def paired : IO Unit := do
       IO.println s!"Affine paired records 49 terms 2 steps {p.state.acc.steps}."
       reportActions 2 p.state.acc
       reportEvents p.state.acc p.rev.reverse reported
-      reportCoverage windows p.rev 2 p.state.acc.steps
+      reportCoverage windows p 2 1024
       reported := p.rev.length
   if full then
     let cleanup ← sample19 windows p
@@ -3019,7 +3055,7 @@ def paired : IO Unit := do
     reportFocus (tailPos+81) (doneRun.2.1.drop 81)
     reportEvents u.acc doneRun.2.2 reported
     reportActions 49 u.acc
-    reportCoverage windows doneRun.2.2 49 u.acc.steps
+    reportCoverage windows clipped.1 49 65536
     IO.println s!"AffineHalt n 0 count 1 steps {u.acc.steps}."
     -- The saved pass positions constrain only the observer. A fresh
     -- producer and a separate packet reader start at the delimiter.
