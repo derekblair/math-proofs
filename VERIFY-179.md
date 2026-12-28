@@ -1,8 +1,75 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 74 · PARTIAL · Lean UNVERIFIED.** At 128 edges at least five blanks now require forty incidences in the long test. Six blanks allow at most twenty private vertices throughout the 126–130 range. Three fewer combinations remain, giving **1,390** in source or **1,384** with §§263–264. The two cases of (5,21,39) at 129 and 130 still pass the numerical filters. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and the two-small-vertex extension remain written.
+**Tranche 75 · PARTIAL · Lean UNVERIFIED.** The new source excludes (5,21,39) at both 129 and 130 edges. At 39 incidences with at least five blanks the sparse long test has two possible inventories at each of these edge counts. The full lists now contain **1,388** combinations in source or **1,382** with §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and the two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-74) · [Checks](preprints/erdos151-h13/checks/README.md#contacts-at-five-and-six-blanks)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-75) · [Checks](preprints/erdos151-h13/checks/README.md#five-blanks-at-39-incidences)
+
+## Tranche 75 (2026-12-28)
+
+The branch fetch and fast-forward reached `aee5e2c25366` with a clean tree before the new edits. No Lean invocation, build, installation or PDF render ran on xanthe. RamseyBlock19E37, RamseyBlock19E38 and Pack modules are unchanged.
+
+### Two fewer long-row combinations
+
+Write t for blanks, p for private vertices and s for incidences. At (5,21,39) the [preceding restriction](lean/MathProofs/Erdos151/RamseySixPairs.lean) forces degree eight off the two triples and six doubles. The new proof works at the lower weight bound w ≥ P + R − 2 + 4q.
+
+* `e2a995933` bounds [pairs on three marks](lean/MathProofs/Erdos151/RamseySixReachLabels.lean) and excludes a [cover with nine edges on the doubles](lean/MathProofs/Erdos151/RamseySixReachCubic.lean), allowing repeated pairs.
+* `6aaa0bdb8` counts [distant vertices](lean/MathProofs/Erdos151/RamseySixReach.lean) at a vertex of degree five. At least two are required, each of degree at most seven. Equality fills all five groups with one contact each. This bounds [contacts at an adjacent six](lean/MathProofs/Erdos151/RamseySixReachJoinedSingle.lean) and rules out [adjacent triples](lean/MathProofs/Erdos151/RamseySixReachJoined.lean) and [nonadjacent fives](lean/MathProofs/Erdos151/RamseySixReachFive.lean). With distinct pairs and at least eight edges, [three double neighbors](lean/MathProofs/Erdos151/RamseySixReachDense.lean) force all three other doubles to fit the label of their triple.
+* `0b97aff70` excludes [two nonadjacent sixes](lean/MathProofs/Erdos151/RamseySixReachSeparate.lean) by deleting the shared neighbors. For [different degrees](lean/MathProofs/Erdos151/RamseySixReachCases.lean) only two double neighbors at the five and three at the six remain. [Eight edges](lean/MathProofs/Erdos151/RamseySixReachMixed.lean) then force five fitting doubles on complementary sides. [Nine edges](lean/MathProofs/Erdos151/RamseySixReachMixedCubic.lean) force neighbor sum 38 at the five, exceeding 37.
+* `42a1f59d7` gives the [degree split](lean/MathProofs/Erdos151/RamseySixReachSplit.lean), [`SixPairs.exclude39`](lean/MathProofs/Erdos151/RamseySixReachBound.lean) and [`MarkSums.five39_private`](lean/MathProofs/Erdos151/RamseyReachLimits.lean). The latter combines the new exclusion with the earlier [three-triple obstruction](lean/MathProofs/Erdos151/RamseyThreeObstruction.lean) to give p ≤ 20 for t = 5, s = 39 and e ≤ 130. In `72db840c3`, `MarkSums.five39_shapes` specializes the result to 126–130 edges with t ≥ 5 and s = 39. Only t = 5 and e = 129 or 130 remain. The counts of private vertices, doubles and triples must be (19,10,0) or (20,8,1), without four-mark labels. These layer restrictions need none of the four open tests.
+
+For K₄-free hosts of order at least 63 satisfying H13, `Erdos151.bound_from_reach_limits` assumes `GapPocketTest`, `MarkSums.SparseAfterReachLimits`, `MarkSums.EndpointTest 131 MarkSums.pairLoad131` and `MarkSums.EndpointTest 132 MarkSums.deep132`. The new sparse predicate retains `contactLimits` and adds the private bound. Both searches of §255 remain external and the group calculation of §386 remains written only.
+
+| Edges | Tranche 74 | Removed (t,p,s) | Tranche 75 | With §§263–264 |
+| ---: | ---: | --- | ---: | ---: |
+| 126 | 401 | None | 401 | 400 |
+| 127 | 389 | None | 389 | 387 |
+| 128 | 306 | None | 306 | 304 |
+| 129 | 200 | (5,21,39) | 199 | 198 |
+| 130 | 94 | (5,21,39) | 93 | 93 |
+| Total | 1,390 | Two combinations | 1,388 | 1,382 |
+
+Both removals passed the external filter. The six additional exclusions in §§263–264 all have (t,p) = (8,15), with s = 41 at 126, s = 40 or 41 at 127 and 128, and s = 40 at 129. The endpoint counts remain 31 and three at 131 and 132 edges, or 28 and three externally. All lists give necessary conditions only.
+
+### Tranche 75 replay evidence
+
+All nineteen commands passed in the [checks directory](preprints/erdos151-h13/checks/README.md#five-blanks-at-39-incidences) on xanthe with Python 3.14.4 and assertions enabled. The last seventeen SHA-256 digests of stdout match tranche 74. Lean imports no replay data.
+
+| Command | Digest |
+| --- | --- |
+| `python3 -IB reach_limits.py` | `204043e3ef0049380e1b1d99a0fc1b0675063314b2560ec368c215919cfe5906` |
+| `python3 -IB six_reach.py` | `6a1e466fd518775865a329c324c1ffefd02bc075233bcf64d3c206ac970eda2e` |
+| `python3 -IB contact_limits.py` | `23145ff8c5cbdda3462eaaf37c842c5091714d80a3daf598dbba5684890cacbd` |
+| `python3 -IB six41.py` | `f581c5355ce52af71dceff27bbed585de33a359f6a75c06da8715c7d935c0632` |
+| `python3 -IB eight128.py` | `867e0ac03a865f56bb61fa74fee03c42806d42f00faf5f597e7ed3c050a96e1c` |
+| `python3 -IB six_pairs.py` | `dc7d0095cecda5e0fd863b408881061bef9ca8c2106581e0543887c3fe5d3470` |
+| `python3 -IB blank_limits.py` | `8d7dca637ffc7d1d90bf87fe0d91e3954c0381f33d97078e965d3f2591a2aacd` |
+| `python3 -IB spare_pair.py` | `b88eb4b401dee0c69e963d40f102a873c12a772251cf9999c68a346653735007` |
+| `python3 -IB contact_prices.py` | `9a34f262c8b1c9696ecae1cbc9972a30a3a28a4b88fd52ddffbba64cb884bd5f` |
+| `python3 -IB seven_prices.py` | `499e4537d33fa2bce73d73682e52b7fcee2338373ae173954e2680915eb087a0` |
+| `python3 -IB forty_limits.py` | `83f4d08ebb07cecd571a866c04768302dddfbdd6e9cf199a62e2dfe2792c5b0c` |
+| `python3 -IB local_prices.py` | `c109b1869be639962284b3463932de725c51f18c876de85314185d8ce8d0f130` |
+| `python3 -IB six_places.py` | `f67edf7fd2d23790c94a9d99135e82c65fec67b14f41405fc8159c56ca9dd4fd` |
+| `python3 -IB six_matching.py` | `58ae1baa9a9f319dcc254f3352686f171ec2214d41df506f91d59dd84eee0213` |
+| `python3 -IB spare_rows.py` | `38d3a4dc5375656790927955bd24ca544195074ebcaf512ebd5190b92bec7532` |
+| `python3 -IB repeat_contacts.py` | `f2d96e0f62fd88b80f536f0b600d39ae3c0332af204f09c389187707badae215` |
+| `python3 -IB missed_pair.py` | `5e8b7e815602af16ec08d236e577c4b4d0a6e23cd61869303013d5ded9569f89` |
+| `python3 -IB seven_fork.py` | `820539fa106d3ebd3f16a032980fbf189310c3fdd315c83a151bcdfeae8c1725` |
+| `python3 -IB low_pairs.py` | `4293c4d2a192fbb1f2809a6743d56c2ee5c1b98e89a7df6f8f0b36da756c8893` |
+
+The two additions are in `39285cdec`. [six_reach.py](preprints/erdos151-h13/checks/six_reach.py) tests 3,744 layouts after normalizing the two neighborhoods. Of 230 separated layouts with at least one six, four pass the initial label checks before degrees. Across all layouts the degree, deletion, distance and full-group filters leave four of 91,538 assignments at 129 edges and 104 of 6,084 at 130. None passes the label test. [reach_limits.py](preprints/erdos151-h13/checks/reach_limits.py) checks the three numerical alternatives before the last mixed-degree case split, the two remaining label inventories and the exact change from [contact_limits.py](preprints/erdos151-h13/checks/contact_limits.py).
+
+### Pending coordinator verification for tranche 75
+
+**Lean UNVERIFIED.** The supplied status of the earlier `vb-179` build on bakkie gave no verdict. That run predates this tranche. On bakkie use one fresh build per worktree at the project pins with Lean `-M49152`. Include `MathProofs.Erdos151.RamseyReachLimits`, the [earlier targets](#pending-coordinator-verification-for-tranche-54) and the [preceding audit](#pending-coordinator-verification-for-tranche-74). Retain logs, timings, peak memory and exit codes. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms`, including private dependencies. Only `propext`, `Classical.choice` and `Quot.sound` are admissible.
+
+The static scan of 2,156 family modules found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. Delimiters balance in the 19 new files. The family import closure of RamseyReachLimits contains the 2,092 modules reached by RamseyContactLimits and all 19 additions, totaling 2,111. This scan leaves elaboration and kernel acceptance open.
+
+* Audit every declaration in the 18 `RamseySixReach*` modules. In `Erdos151.MarkSums.SixPairs` include `distant_five`, `far_count`, `Data.reach`, `Data.cubic_cover`, `Data.dense_side`, `Data.reach_joined`, `Data.reach_five`, `Data.reach_six`, `Data.reach_cases`, `Data.adjacent_impossible`, `Data.separate_impossible`, `impossible` and `exclude39`.
+* In `RamseyReachLimits` audit `MarkSums.five39_private`, `MarkSums.five39_shapes`, `MarkSums.reachLimits`, `MarkSums.SparseAfterReachLimits`, `MarkSums.SparseAfterReachLimits.reduce` and `Erdos151.bound_from_reach_limits` with all four hypotheses.
+
+### Tranche 75 manuscripts
+
+`fd57255a1` adds §§468–479 to [paper.md](preprints/erdos151-h13/paper.md). `9a3524376` extends the [TeX supplement](preprints/erdos151-h13/active-transfers.tex), distinguishes the local neighbor sum from the blank cost and aligns the main renderer date. `e17e50f5d` updates the index, proof map and replay instructions. Static checks found 238 page blocks, consecutive §§1–479, 35 tables and seven references. The supplement has balanced braces, environments and math delimiters with 25 references resolving among eleven labels. All 119 local Markdown links on added lines resolve, including 53 section anchors. Both PDFs still cover §403. Coordinator builds through §479 and visual checks of page fit and glyphs remain pending.
 
 ## Tranche 74 (2026-12-28)
 
