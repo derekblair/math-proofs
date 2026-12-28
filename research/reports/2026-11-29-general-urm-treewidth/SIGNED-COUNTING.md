@@ -3985,6 +3985,56 @@ from input production. Rejection makes no calls. Acceptance
 covers the initial solve and every exclusion probe, in both
 directions. This leaves global peak storage open.
 
+### Selector actions and simultaneous storage allowances (PARTIAL, Lean UNVERIFIED)
+
+The [elementary controller](URMRelay.lean) separates the first-hit
+latch into NOT, AND and OR. It runs the six-head reader inside a
+selection. Each successful transfer to the hit stack, source or
+output takes a pop and a push. The [path expansion](URMRelayExpand.lean)
+preserves the meter. The [terminating run](URMRelayRun.lean)
+counts transitions separately. Each costs at least one unit, so
+the [selector](URMRelaySelect.lean) needs at most $s(32e+9)+3$
+actions for $s$ choices and row width $e$ on a linked file.
+Allocated capacity is monotone along this run. Thus the old
+$J+2L+6e$ bound for $J$ selector cells and file length $L$ covers
+[every elementary pause](URMRelaySpace.lean), including stale cells.
+
+Each [pin](URMRelayPin.lean) scans the bank and the registers,
+passing on the updated files. Two pins and a bypass make up the
+[five block scans](URMRelayBlock.lean). After $j$ existing registers,
+another $r$ blocks and a terminal pin give $3r+1$ bank scans and
+$v=2\sum_{i<r}(j+i)+j+r=(2r+1)j+r^2$ register visits. For $m$
+edges, $A=md$ bank bits and register width $c$, the [sum](URMRelaySolve.lean)
+of elementary selector actions is at most
+$$
+32((3r+1)A+vc)+9((3r+1)m+v)+15r+6 .
+$$
+The file work in the same solve pays for the actions. Starting
+empty, the bound itself fits the reserve. The sum over any list
+of banks of the screened call count fits the named session price.
+
+For a complete solve from empty files, let $j$ now denote its
+completed blocks. Put $P_j=c+m+j$ for the length of a pin,
+$U=m+2A+6d$ and $V_j=j+2jc+6c$. A [field reader](URMSpanReader.lean)
+of width $a$ fits $T+5a$ cells, including the whole program cursor.
+Choose a pause independently for each of the seven instruction
+fields and each of the [five selectors](URMSpanPicks.lean).
+Include the boundary even when this repeats a head. The increment
+over the boundary is at most $7T+5(2+2P_j)+3U+2V_j$. At the
+terminal it is at most $3T+5P_r+U+V_r$. Both [joint bounds](URMSpanInterior.lean)
+fit the former reserve using
+$$
+H=F_r+T+c+m+2r+d+7T+5(2+2P_r)+3U+2V_r .
+$$
+The [retention argument](URMSpanRetain.lean) sums one such footprint
+per block and terminal and adds the released files and answer.
+Each solve fits $(r+2)H$. Take $H=0$ on rejection. On acceptance
+$r+2\le H$ and $(m+1)H$ fits the session price. Their product
+therefore fits the [square of the price](URMRoomReserve.lean).
+The [solver](URMDecisionSolver.lean) supplies a bound for each
+call and the allowance for all calls together. These observations
+do not trace every buffer across an entire physical execution.
+
 ### A generated test for child pairs (PARTIAL, Lean UNVERIFIED)
 
 A [six-head reader](URMNeedle.lean) with eleven control points
@@ -4030,15 +4080,121 @@ times the gate tally of the original producer. On named inputs
 that tally is included in the framed charge and hence in the
 earlier preparation. The [solver estimate](URMDecisionJoin.lean)
 adds the full sum, retaining even the original compatibility
-gates. A factor of 35 suffices. Two applications of the earlier
-amplification inequality raise the common degree by ten.
+gates. A factor of 35 suffices for that component alone.
 
-Supplying
-separate payload heads and unary width, wiring the cached bit,
-density and the two padded side tests still need bit costs.
+### Loading the inputs at marked rows (PARTIAL, Lean UNVERIFIED)
+
+Assume two positioned table heads and the unary parameter $t$
+including its stop. A [fork](URMFeedPair.lean) restores this
+$b=t+1$ bit word and makes $b$ marks in $18b+3$ units.
+The [tag reader](URMFeedTag.lean) treats the marker as an extra
+one in the first tag. For $n$ private names and $m$ occurrences
+it consumes $h=n+m+3$ bits, paying six per bit to pop, save and
+test. The [mask pass](URMFeedRow.lean) stages the two fields and
+rewinds the payload. Returning the header takes another $5h+1$.
+At any read the vacated cells are the reverse of the consumed
+prefix followed by the original stale cells. Thus the [returns](URMFeedRestore.lean)
+restore both sides of each head, including arbitrary suffixes.
+With parameters $(k,j)$ on the other row the pair costs at most
+$$
+186b+17+11(n+m+k+j+6)\le318b+83
+$$
+including compatibility. Each parameter is at most $3b$ on a
+valid row. Since $b\ge1$, the last bound fits $5(80b+2)$.
+The [sum](URMFeedTree.lean) fits $D S_b^2(318b+83)$ and five
+times the earlier compatibility sum.
+
+To deliver the complete payload, [fork the tagged parameter](URMRosterDimensions.lean)
+once per group and apply the [capacity construction](URMFrameCapacity.lean)
+to the copy. Repeated unary halving of $7b+1$ gives the second
+clock of length $w=\lfloor\log_2(7b+1)\rfloor+1$. Generating the
+two clocks costs at most $18b+3+33b+7+(7b+1)(5(7b+1)+16)+4$.
+For valid rows $w$ is the field width. Read the tags as above,
+park the leading zero of the reversed header and use the next
+run of ones as the occurrence count. A [copy and turn](URMFeedStride.lean)
+writes $w$ marks for $23w+4$ units. Each bag position calls it
+once and adds two literal marks. Each occurrence calls it three
+times and adds one literal mark. The [timer](URMFeedClock.lean)
+has length $W=b(2+w)+m(1+3w)$. It costs
+$b(23w+21)+m(69w+27)+14\le64(W+1)$ with the three inputs restored.
+
+The [payload reader](URMFeedCollect.lean) uses the header stack
+as its save head. A single return puts the entire row back in
+place. For one [full load](URMFeedLoad.lean) the bound is
+$$
+6h+64(W+1)+(17W+2)+5(W+h)+1
+\le 86W+11(3b+m+3)+67 .
+$$
+The [filters](URMRosterLoaded.lean) receive one such word at
+insertion and two at a join after the compatibility inspection.
+Projection onto the old fixed ports and alignment of the ranks
+and activity bits remain grouped.
+
+### Serial tests of aligned ranks (PARTIAL, Lean UNVERIFIED)
+
+For each position, even when disabled, evaluate its predicate
+and [write](URMRosterMask.lean) its enable and verdict on a stack.
+The [interpreter](URMRosterStep.lean) pops two bits, complements
+the first, disjoins the second and conjoins with the accumulated
+result. Reversing the order gives the original right fold. The
+writer never leaves a partial instruction. A missing second bit
+rejects. The six control points and the number of live bits give
+a decreasing rank. A complete pair costs four units to write and
+nine to execute. Each fold adds two end tests.
+
+At each of $h$ targets of width $d$, compare every source to the
+target by subtraction without carry. Copy the inputs, drain the
+difference and mask the carry by the source enable. Each such
+[pulse](URMRosterPulse.lean) costs $59d+10$. Write and read it
+for five units, then add a fresh zero with the pulse as carry for
+$37(d+1)+5$, even when the pulse is zero. The result counts
+strictly smaller enabled positions with multiplicity modulo
+$2^{d+1}$. There is no overflow for $h<2^d$. The [target pass](URMRosterTarget.lean)
+appends a high zero for $28d+7$, seeds a zero counter for
+$18(d+1)+3$ and compares all bits for $8(d+1)+3$. With the
+outer fold the [density charge](URMRosterDensity.lean) is
+$$
+R(h,d)=h\bigl(h(96d+57)+54d+54\bigr)+2 .
+$$
+
+The [restriction test](URMRosterSide.lean) uses all ordered pairs
+of $\ell$ positions. Copy both old words of width $w$ and both
+proposals of width $d$. Prepend a low zero to each proposal for
+the non-strict comparison. The old comparison uses the tested
+child's own enable bits. Two XOR gates check agreement. Each pair
+costs $59(w+d)+49$. The two nested folds use the left child's
+activity mask, also on the right restriction. The total is
+$$
+S(\ell,w,d)=\ell\bigl(\ell(59(w+d)+62)+15\bigr)+2 .
+$$
+
+Each [insertion test](URMRosterAdmission.lean) costs $R+S+1$.
+Each join costs $R+S_L+S_R+8$, including a push and pop of the
+cached bit and three conjunctions. Both fit 32 times the respective
+circuit price. The [counted filters](URMRosterPump.lean) keep the
+old charges and add their work for every proposal. The [raw
+writer](URMRosterSpool.lean) receives the same admitted tape.
+Traffic and control counts agree with the earlier ones.
+
+For $\ell=b+m$ the earlier side price $C$ is at least
+$\ell(\ell(6w+13)+3)$. A full load fits $64C+100$, and dimension
+generation fits $64(C+1)$. Each group budgets at least one
+proposal. Its price includes one final gate at insertion and three
+at a join. Thus [loading and screening](URMRosterLoadFee.lean)
+fit 160 times the group charge. With dimensions the factor is 224.
+The [tree induction](URMRosterTree.lean) includes every proposal,
+also reserving the insertion budget at occupied slots. The
+[named estimate](URMDecisionAdmission.lean) adds the packed pair
+inspections and these group allowances, together at most
+$(5\cdot34+224)=394$ times the earlier account. It also keeps
+the separate compatibility allowance. The factor $1+34+394=429$
+fits $21^2$, so two applications of the earlier amplification
+inequality still add just ten to the common degree.
 
 These are mathematical cost sums. Other transitions still
 group operations and pass live lists between subroutines.
+Supplying the tagged parameter, positioning both table heads
+and aligning the enabled rank records remain open.
 
 A unit per visit remains. The counts assume free constants,
 fixed port layouts and wiring. Open costs include other field
@@ -4061,10 +4217,62 @@ renewable timers, bank updates, instruction boundary storage,
 persistent file access, selector control, the elementary product
 and paired passes, the four-head scan and all four contributions
 through the outer interpreter, elementary copies, releases and
-field reads, boundary storage and generated join compatibility.
+field reads, boundary and sampled interior storage, elementary
+selection, marked row loading and serial admission.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
+
+The [elementary selector replay](urm-relay-audit.py) matched
+all nine heads at grouped boundaries on 15,240 scans, including
+5,080 with multiple hits and 3,844 with padding. The 396,548
+grouped steps expanded into 821,852 elementary actions for
+1,666,980 units. The [block replay](urm-span-audit.py) used 315
+programs including 45 empty ones. It covered 945 blocks and 315
+terminals. The 7,560 field reads took 334,845 actions. Across
+5,355 selections, 494,729 grouped steps gave 1,193,442 elementary
+actions against 2,859,248 units of selector work and a combined
+bound of 3,415,860. It checked the bound at every solve suffix.
+The largest sum of independent maxima with the boundary was
+6,971 cells. The largest retained sum including release was
+42,573 cells.
+
+The [inspection replay](urm-feed-audit.py) consumed 1,458 header
+bits in 215 pairs, restored all 430 heads and matched 79 passing
+and 136 failing pairs. This cost 136,129 units. The [complete
+reader](urm-feed-load-audit.py) also tested 392 synthetic loads,
+including zero widths. On the 13 producer inputs it generated
+the dimensions for every group, read each payload in order,
+checked decoding and restored live and stale cells.
+
+| Groups | Loads | Payload bits | Dimension work | Load work including timers |
+|---|---:|---:|---:|---:|
+| 140 insertion | 140 | 3,050 | 64,320 | 133,250 |
+| 215 join | 430 | 11,376 | 92,743 | 504,640 |
+| Total | 570 | 14,426 | 157,063 | 637,890 |
+
+The [serial replay](urm-roster-audit.py) ran every mask program
+of length zero to twelve with both starting accumulators and two
+stale suffixes. It checked 32,764 runs including 10,920 truncated
+instructions, 917,524 transitions and 1,638,436 units of work.
+On 9,000 synthetic aligned records it compared the tests with
+numeric references. An initial integer oracle missed wraparound
+on oversized rows. The corrected reference reduces every count
+modulo $2^{d+1}$ and also checks ordinary counts on the 4,800
+cases with $h<2^d$. In 37 oversized cases a counter wrapped.
+
+| Producer test | Proposals | Admitted | Rejected | Earlier gates | Serial work |
+|---|---:|---:|---:|---:|---:|
+| Insertion | 11,270 | 424 | 10,846 | 28,837,675 | 264,743,860 |
+| Join | 27,271 | 37 | 27,234 | 103,129,815 | 933,374,174 |
+| Total | 38,541 | 461 | 38,080 | 131,967,490 | 1,198,118,034 |
+
+The serial results and retained code order agreed with the
+earlier circuit. The work column excludes inspection, loads and
+dimension setup. These replays share the producer and encodings.
+The serial comparison uses the word cost formulas for copies,
+turns and addition. The individual mask transitions have their
+own finite check. No single replay traces all head movements.
 
 The following finite comparisons include empty inputs and stale
 cells where applicable. Action totals belong to separate replays.
