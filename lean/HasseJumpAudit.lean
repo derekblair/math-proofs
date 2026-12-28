@@ -11965,6 +11965,362 @@ end IntervalAudit
 #check HasseJump.Clique.Active.Scc.attains
 #print axioms HasseJump.Clique.Active.Scc.attains
 
+#check HasseJump.Clique.Grid.pack
+#print axioms HasseJump.Clique.Grid.pack
+#check HasseJump.Clique.Grid.unpack
+#print axioms HasseJump.Clique.Grid.unpack
+#check HasseJump.Clique.Grid.blocks
+#print axioms HasseJump.Clique.Grid.blocks
+#check HasseJump.Clique.Grid.Block
+#print axioms HasseJump.Clique.Grid.Block
+#check HasseJump.Clique.Grid.row
+#print axioms HasseJump.Clique.Grid.row
+#check HasseJump.Clique.Grid.cell
+#print axioms HasseJump.Clique.Grid.cell
+#check HasseJump.Clique.Grid.col
+#print axioms HasseJump.Clique.Grid.col
+#check HasseJump.Clique.Grid.cases_block
+#print axioms HasseJump.Clique.Grid.cases_block
+#check HasseJump.Clique.Grid.stage
+#print axioms HasseJump.Clique.Grid.stage
+#check HasseJump.Clique.Grid.coord
+#print axioms HasseJump.Clique.Grid.coord
+#check HasseJump.Clique.Grid.row_coord
+#print axioms HasseJump.Clique.Grid.row_coord
+#check HasseJump.Clique.Grid.col_coord
+#print axioms HasseJump.Clique.Grid.col_coord
+#check HasseJump.Clique.Grid.cell_coord
+#print axioms HasseJump.Clique.Grid.cell_coord
+#check HasseJump.Clique.Grid.index
+#print axioms HasseJump.Clique.Grid.index
+#check HasseJump.Clique.Grid.row_index
+#print axioms HasseJump.Clique.Grid.row_index
+#check HasseJump.Clique.Grid.col_index
+#print axioms HasseJump.Clique.Grid.col_index
+#check HasseJump.Clique.Grid.cell_left
+#print axioms HasseJump.Clique.Grid.cell_left
+#check HasseJump.Clique.Grid.cell_right
+#print axioms HasseJump.Clique.Grid.cell_right
+#check HasseJump.Clique.Grid.forward
+#print axioms HasseJump.Clique.Grid.forward
+#check HasseJump.Clique.Grid.forward_rank
+#print axioms HasseJump.Clique.Grid.forward_rank
+#check HasseJump.Clique.Grid.incidences
+#print axioms HasseJump.Clique.Grid.incidences
+#check HasseJump.Clique.Grid.test
+#print axioms HasseJump.Clique.Grid.test
+#check HasseJump.Clique.Grid.Board
+#print axioms HasseJump.Clique.Grid.Board
+#check HasseJump.Clique.Grid.Line
+#print axioms HasseJump.Clique.Grid.Line
+#check HasseJump.Clique.Grid.fill
+#print axioms HasseJump.Clique.Grid.fill
+#check HasseJump.Clique.Grid.cross
+#print axioms HasseJump.Clique.Grid.cross
+#check HasseJump.Clique.Grid.same
+#print axioms HasseJump.Clique.Grid.same
+#check HasseJump.Clique.Grid.readRows
+#print axioms HasseJump.Clique.Grid.readRows
+#check HasseJump.Clique.Grid.boardEquiv
+#print axioms HasseJump.Clique.Grid.boardEquiv
+#check HasseJump.Clique.Grid.gate
+#print axioms HasseJump.Clique.Grid.gate
+#check HasseJump.Clique.Grid.rule
+#print axioms HasseJump.Clique.Grid.rule
+#check HasseJump.Clique.Grid.diagonal
+#print axioms HasseJump.Clique.Grid.diagonal
+#check HasseJump.Clique.Grid.liftValue
+#print axioms HasseJump.Clique.Grid.liftValue
+#check HasseJump.Clique.Grid.ordinary
+#print axioms HasseJump.Clique.Grid.ordinary
+#check HasseJump.Clique.Grid.Sorted
+#print axioms HasseJump.Clique.Grid.Sorted
+#check HasseJump.Clique.Grid.forget
+#print axioms HasseJump.Clique.Grid.forget
+#check HasseJump.Clique.Grid.forget_bijective
+#print axioms HasseJump.Clique.Grid.forget_bijective
+#check HasseJump.Clique.Grid.word
+#print axioms HasseJump.Clique.Grid.word
+#check HasseJump.Clique.Grid.word_injective
+#print axioms HasseJump.Clique.Grid.word_injective
+#check HasseJump.Clique.Grid.read_word
+#print axioms HasseJump.Clique.Grid.read_word
+#check HasseJump.Clique.Grid.unpadded
+#print axioms HasseJump.Clique.Grid.unpadded
+#check HasseJump.Clique.Grid.sentinel
+#print axioms HasseJump.Clique.Grid.sentinel
+#check HasseJump.Clique.Grid.padded
+#print axioms HasseJump.Clique.Grid.padded
+#check HasseJump.Clique.Grid.padded_bijective
+#print axioms HasseJump.Clique.Grid.padded_bijective
+#check HasseJump.Clique.Grid.word_count
+#print axioms HasseJump.Clique.Grid.word_count
+#check HasseJump.Clique.Grid.board_iff
+#print axioms HasseJump.Clique.Grid.board_iff
+#check HasseJump.Clique.Grid.Wiring
+#print axioms HasseJump.Clique.Grid.Wiring
+#check HasseJump.Clique.Grid.Prize
+#print axioms HasseJump.Clique.Grid.Prize
+#check HasseJump.Clique.Grid.Rewards
+#print axioms HasseJump.Clique.Grid.Rewards
+#check HasseJump.Clique.Grid.Compatible
+#print axioms HasseJump.Clique.Grid.Compatible
+#check HasseJump.Clique.Grid.paid
+#print axioms HasseJump.Clique.Grid.paid
+#check HasseJump.Clique.Grid.paid_iff
+#print axioms HasseJump.Clique.Grid.paid_iff
+#check HasseJump.Clique.Grid.score_le_paid
+#print axioms HasseJump.Clique.Grid.score_le_paid
+#check HasseJump.Clique.Grid.rectangle
+#print axioms HasseJump.Clique.Grid.rectangle
+#check HasseJump.Clique.Grid.paid_inj
+#print axioms HasseJump.Clique.Grid.paid_inj
+#check HasseJump.Clique.Grid.score_bound
+#print axioms HasseJump.Clique.Grid.score_bound
+#check HasseJump.Clique.Grid.Records
+#print axioms HasseJump.Clique.Grid.Records
+#check HasseJump.Clique.Grid.recorded_values
+#print axioms HasseJump.Clique.Grid.recorded_values
+#check HasseJump.Clique.Grid.decode_quota
+#print axioms HasseJump.Clique.Grid.decode_quota
+#check HasseJump.Clique.Grid.encode_quota
+#print axioms HasseJump.Clique.Grid.encode_quota
+#check HasseJump.Clique.Grid.quota_iff
+#print axioms HasseJump.Clique.Grid.quota_iff
+#check HasseJump.Clique.Grid.optimum_iff
+#print axioms HasseJump.Clique.Grid.optimum_iff
+#check HasseJump.Clique.Grid.winner_quota
+#print axioms HasseJump.Clique.Grid.winner_quota
+#check HasseJump.Clique.Grid.saturated
+#print axioms HasseJump.Clique.Grid.saturated
+#check HasseJump.Clique.Grid.all_paid
+#print axioms HasseJump.Clique.Grid.all_paid
+#check HasseJump.Clique.Grid.exact_bumps
+#print axioms HasseJump.Clique.Grid.exact_bumps
+#check HasseJump.Clique.Grid.records_unique
+#print axioms HasseJump.Clique.Grid.records_unique
+#check HasseJump.Clique.Grid.recorded_winner_unique
+#print axioms HasseJump.Clique.Grid.recorded_winner_unique
+#check HasseJump.Clique.Grid.winner_count
+#print axioms HasseJump.Clique.Grid.winner_count
+#check HasseJump.Clique.Grid.palette
+#print axioms HasseJump.Clique.Grid.palette
+#check HasseJump.Clique.Grid.total
+#print axioms HasseJump.Clique.Grid.total
+#check HasseJump.Clique.Grid.Site
+#print axioms HasseJump.Clique.Grid.Site
+#check HasseJump.Clique.Grid.bank
+#print axioms HasseJump.Clique.Grid.bank
+#check HasseJump.Clique.Grid.digit
+#print axioms HasseJump.Clique.Grid.digit
+#check HasseJump.Clique.Grid.upper
+#print axioms HasseJump.Clique.Grid.upper
+#check HasseJump.Clique.Grid.block
+#print axioms HasseJump.Clique.Grid.block
+#check HasseJump.Clique.Grid.val
+#print axioms HasseJump.Clique.Grid.val
+#check HasseJump.Clique.Grid.side
+#print axioms HasseJump.Clique.Grid.side
+#check HasseJump.Clique.Grid.onto
+#print axioms HasseJump.Clique.Grid.onto
+#check HasseJump.Clique.Grid.joint
+#print axioms HasseJump.Clique.Grid.joint
+#check HasseJump.Clique.Grid.nextBit
+#print axioms HasseJump.Clique.Grid.nextBit
+#check HasseJump.Clique.Grid.wireBit
+#print axioms HasseJump.Clique.Grid.wireBit
+#check HasseJump.Clique.Grid.wire_iff
+#print axioms HasseJump.Clique.Grid.wire_iff
+#check HasseJump.Clique.Grid.order
+#print axioms HasseJump.Clique.Grid.order
+#check HasseJump.Clique.Grid.short
+#print axioms HasseJump.Clique.Grid.short
+#check HasseJump.Clique.Grid.wiring
+#print axioms HasseJump.Clique.Grid.wiring
+#check HasseJump.Clique.Grid.widths
+#print axioms HasseJump.Clique.Grid.widths
+#check HasseJump.Clique.Grid.earns
+#print axioms HasseJump.Clique.Grid.earns
+#check HasseJump.Clique.Grid.square
+#print axioms HasseJump.Clique.Grid.square
+#check HasseJump.Clique.Grid.get_square
+#print axioms HasseJump.Clique.Grid.get_square
+#check HasseJump.Clique.Grid.matrices
+#print axioms HasseJump.Clique.Grid.matrices
+#check HasseJump.Clique.Grid.query
+#print axioms HasseJump.Clique.Grid.query
+#check HasseJump.Clique.Grid.weight
+#print axioms HasseJump.Clique.Grid.weight
+#check HasseJump.Clique.Grid.earns_iff
+#print axioms HasseJump.Clique.Grid.earns_iff
+#check HasseJump.Clique.Grid.weight_eq
+#print axioms HasseJump.Clique.Grid.weight_eq
+#check HasseJump.Clique.Grid.rewards
+#print axioms HasseJump.Clique.Grid.rewards
+#check HasseJump.Clique.Grid.penalty
+#print axioms HasseJump.Clique.Grid.penalty
+#check HasseJump.Clique.Grid.binary
+#print axioms HasseJump.Clique.Grid.binary
+#check HasseJump.Clique.Grid.Reaches
+#print axioms HasseJump.Clique.Grid.Reaches
+#check HasseJump.Clique.Grid.best
+#print axioms HasseJump.Clique.Grid.best
+#check HasseJump.Clique.Grid.count
+#print axioms HasseJump.Clique.Grid.count
+#check HasseJump.Clique.Grid.choices
+#print axioms HasseJump.Clique.Grid.choices
+#check HasseJump.Clique.Grid.available
+#print axioms HasseJump.Clique.Grid.available
+#check HasseJump.Clique.Grid.threshold
+#print axioms HasseJump.Clique.Grid.threshold
+#check HasseJump.Clique.Grid.optimal
+#print axioms HasseJump.Clique.Grid.optimal
+#check HasseJump.Clique.Grid.known
+#print axioms HasseJump.Clique.Grid.known
+#check HasseJump.Clique.Grid.full_count
+#print axioms HasseJump.Clique.Grid.full_count
+#check HasseJump.Clique.Grid.empty_prefix
+#print axioms HasseJump.Clique.Grid.empty_prefix
+#check HasseJump.Clique.Grid.weighted_extension
+#print axioms HasseJump.Clique.Grid.weighted_extension
+#check HasseJump.Clique.Grid.pts_order
+#print axioms HasseJump.Clique.Grid.pts_order
+#check HasseJump.Clique.Grid.pts_query
+#print axioms HasseJump.Clique.Grid.pts_query
+#check HasseJump.Clique.Grid.Request
+#print axioms HasseJump.Clique.Grid.Request
+#check HasseJump.Clique.Grid.requestCode
+#print axioms HasseJump.Clique.Grid.requestCode
+#check HasseJump.Clique.Grid.ask
+#print axioms HasseJump.Clique.Grid.ask
+#check HasseJump.Clique.Grid.skip
+#print axioms HasseJump.Clique.Grid.skip
+#check HasseJump.Clique.Grid.seek
+#print axioms HasseJump.Clique.Grid.seek
+#check HasseJump.Clique.Grid.pts_ask
+#print axioms HasseJump.Clique.Grid.pts_ask
+#check HasseJump.Clique.Grid.pts_seek
+#print axioms HasseJump.Clique.Grid.pts_seek
+#check HasseJump.Clique.Grid.width
+#print axioms HasseJump.Clique.Grid.width
+#check HasseJump.Clique.Grid.width_bound
+#print axioms HasseJump.Clique.Grid.width_bound
+#check HasseJump.Clique.Grid.base
+#print axioms HasseJump.Clique.Grid.base
+#check HasseJump.Clique.Grid.scoreProblem
+#print axioms HasseJump.Clique.Grid.scoreProblem
+#check HasseJump.Clique.Grid.suffix
+#print axioms HasseJump.Clique.Grid.suffix
+#check HasseJump.Clique.Grid.suffix_count
+#print axioms HasseJump.Clique.Grid.suffix_count
+#check HasseJump.Clique.Grid.suffix_positive
+#print axioms HasseJump.Clique.Grid.suffix_positive
+#check HasseJump.Clique.Grid.reduction
+#print axioms HasseJump.Clique.Grid.reduction
+#check HasseJump.Clique.Grid.counting
+#print axioms HasseJump.Clique.Grid.counting
+#check HasseJump.Clique.Grid.hard_score
+#print axioms HasseJump.Clique.Grid.hard_score
+#check HasseJump.Clique.Grid.hard_count
+#print axioms HasseJump.Clique.Grid.hard_count
+#check HasseJump.Clique.Grid.byPalette
+#print axioms HasseJump.Clique.Grid.byPalette
+#check HasseJump.Clique.Grid.bits_le
+#print axioms HasseJump.Clique.Grid.bits_le
+#check HasseJump.Clique.Grid.bit_cost
+#print axioms HasseJump.Clique.Grid.bit_cost
+#check HasseJump.Clique.Grid.subtract_cost
+#print axioms HasseJump.Clique.Grid.subtract_cost
+#check HasseJump.Clique.Grid.binaryCount
+#print axioms HasseJump.Clique.Grid.binaryCount
+#check HasseJump.Clique.Grid.binary_size
+#print axioms HasseJump.Clique.Grid.binary_size
+#check HasseJump.Clique.Grid.unpack_count
+#print axioms HasseJump.Clique.Grid.unpack_count
+#check HasseJump.Clique.Grid.suffix_fpt
+#print axioms HasseJump.Clique.Grid.suffix_fpt
+#check HasseJump.Clique.Grid.pull_exact
+#print axioms HasseJump.Clique.Grid.pull_exact
+#check HasseJump.Clique.Grid.pull_binary
+#print axioms HasseJump.Clique.Grid.pull_binary
+#check HasseJump.Clique.Grid.Input
+#print axioms HasseJump.Clique.Grid.Input
+#check HasseJump.Clique.Grid.Replies
+#print axioms HasseJump.Clique.Grid.Replies
+#check HasseJump.Clique.Grid.trial
+#print axioms HasseJump.Clique.Grid.trial
+#check HasseJump.Clique.Grid.flag
+#print axioms HasseJump.Clique.Grid.flag
+#check HasseJump.Clique.Grid.batches
+#print axioms HasseJump.Clique.Grid.batches
+#check HasseJump.Clique.Grid.firstValid
+#print axioms HasseJump.Clique.Grid.firstValid
+#check HasseJump.Clique.Grid.flag_iff
+#print axioms HasseJump.Clique.Grid.flag_iff
+#check HasseJump.Clique.Grid.pts_trial
+#print axioms HasseJump.Clique.Grid.pts_trial
+#check HasseJump.Clique.Grid.measure_le
+#print axioms HasseJump.Clique.Grid.measure_le
+#check HasseJump.Clique.Grid.flagReduction
+#print axioms HasseJump.Clique.Grid.flagReduction
+#check HasseJump.Clique.Grid.hard_flag
+#print axioms HasseJump.Clique.Grid.hard_flag
+#check HasseJump.Clique.Grid.flag_time
+#print axioms HasseJump.Clique.Grid.flag_time
+#check HasseJump.Clique.Grid.fpt_flag
+#print axioms HasseJump.Clique.Grid.fpt_flag
+#check HasseJump.Clique.Grid.collapse
+#print axioms HasseJump.Clique.Grid.collapse
+#check HasseJump.Clique.Grid.collapse_score
+#print axioms HasseJump.Clique.Grid.collapse_score
+
+section GridAudit
+open HasseJump.Clique HasseTreedepth Param
+
+example (k n : ℕ) : (Grid.order k n).code.height ≤ 2 ∧
+    Search.directedWidth (Grid.order k n) ≤ 4 * (k + k*k + k) + 1 :=
+  ⟨Grid.short k n,(Grid.widths k n).2⟩
+
+example (g : GraphCode) (k : ℕ) :
+    Grid.Reaches (Grid.query false false (g,k)) (Grid.blocks k) ↔ clique.Yes (g,k) :=
+  Grid.threshold g k false
+
+example (g : GraphCode) (k : ℕ) (neg : Bool) :
+    Grid.best (Grid.query true neg (g,k)) = Grid.blocks k ∧
+    Grid.count (Grid.query true neg (g,k)) =
+      Nat.card (WeightedCNF.Cliques g.graph k) + (if k = 0 then 0 else 1) :=
+  ⟨Grid.known g k neg,Grid.full_count g k neg⟩
+
+example (M : CostModel) (d : Bool) :
+    W1Hard M (Grid.scoreProblem d) ∧ W1Hard M (Grid.firstValid d) :=
+  ⟨Grid.hard_score M d,Grid.hard_flag M d⟩
+
+example (M : CostModel) (d : Bool)
+    (h : FPTComputable M (Grid.byPalette d) Grid.binaryCount)
+    (P : WeightedCNF.Problem) (hp : WeightedCNF.SharpW1 M P) :
+    FPTComputable M P.base P.value := Grid.pull_binary h hp
+
+example (M : CostModel) (d : Bool)
+    (h : FPTComputable M (Grid.batches d) Biclique.run) :
+    ∀ P, W1 M P → FPT M P := Grid.collapse h
+
+#eval show IO Unit from do
+  let g : GraphCode := ⟨2,fun x y => decide (x.val > y.val)⟩
+  let x := Grid.query false true (g,2)
+  let y := Grid.query true false (g,2)
+  let pay := fun w i j => HasseJump.Binary.value (HasseJump.Binary.weight w (i,j))
+  unless x.1.code.N == 48 && Grid.blocks 2 == 8 &&
+      Grid.wireBit 2 2 0 19 && !Grid.wireBit 2 2 18 1 && Grid.wireBit 2 2 20 1 do
+    throw (IO.userError "grid order or reverse contacts")
+  unless !entry x.2.1 18 21 && entry x.2.1 20 19 && entry x.2.1 22 23 &&
+      pay x.2.2 20 19 == 1 && pay y.2.2 20 19 == 0 && pay y.2.2 22 23 == 1 do
+    throw (IO.userError "grid sign, sorted adjacency or sentinel")
+  unless (Grid.trial false (g,0)).2.2.2 == [[]] &&
+      (Grid.trial true (g,2)).2.2.2 == [[true]] do
+    throw (IO.userError "empty and nonempty grid indices")
+
+end GridAudit
+
 section SweepAudit
 open HasseJump.Clique.Search
 
@@ -13282,5 +13638,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 915 || decls == 0 then throwError "Expected 915 project modules, found {mods}"
+  if mods != 934 || decls == 0 then throwError "Expected 934 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
