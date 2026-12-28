@@ -53,7 +53,11 @@ theorem pts_guardBits {o : X → ℕ} {w : X → Word} (ho : PTS M o) (hw : PTS 
   have pad : PTS M fun x => List.replicate (o x) (true,true) := by
     refine (PTS.map₂ (F := fun _ _ => (true,true)) (PTS.range' ho)
       (PTS.const (true,true))).of_eq fun x => ?_
-    rw [List.map_const',List.length_range]
+    induction o x with
+    | zero => rfl
+    | succ n ih =>
+      rw [List.replicate_succ,List.range_succ_eq_map,List.map_cons,List.map_map]
+      exact congrArg (List.cons (true,true)) ih
   exact PTS.append' pad (PTS.map₂ (F := fun _ (b : Bool) => (!b,b)) hw
     (PTS.snd.not'.pair PTS.snd))
 
