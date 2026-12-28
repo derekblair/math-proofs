@@ -15,7 +15,7 @@ theorem tape_digits (n : ℕ) : tapeWidth n (height n) ≤ 3*bits n := by
 theorem ram_digits (n α : ℕ) :
     ramWidth n (height n) α ≤ max α (9+3*bits n) := by
   let o : Order (Fin n) :=
-    ⟨Finset.univ.toList,Finset.nodup_toList _,Finset.toList_toFinset _⟩
+    ⟨Finset.univ.toList,Finset.nodup_toList _,by simp⟩
   have hw := ramWidth_le o α
   rw [depth_eq] at hw
   exact hw.trans (max_le_max le_rfl (Nat.add_le_add_left (Nat.mul_le_mul_left 3

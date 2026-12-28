@@ -24,8 +24,8 @@ theorem mass_bound (n M m : ℕ) :
   have hl : loss n ≤ bits n*(2*bits n) := Nat.mul_le_mul (height_digits n) (perRow_digits n)
   have ht := table_bound n M m
   have hb := table_digits n M m
-  unfold massRow mass
-  gcongr
+  exact Nat.add_le_add (Nat.succ_le_succ hl) (Nat.mul_le_mul_left 2
+    (Nat.succ_le_succ (Nat.mul_le_mul (Nat.succ_le_succ ht) hb)))
 
 theorem row_digits (n M m : ℕ) :
     bits (tableRow n (loss n) (WordSieve.rounds n M m)) ≤

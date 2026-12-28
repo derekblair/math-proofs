@@ -6,7 +6,6 @@ namespace DyadicRank.MomentWidth
 open Batch (bits)
 open Cache.Slots.Deferred.Direct Cache.Slots.Deferred Cache.Slots
 open Arena (traffic)
-open Route (height)
 variable {b B a A w W : ℕ}
 
 def fixedSlice (h B A : ℕ) :=

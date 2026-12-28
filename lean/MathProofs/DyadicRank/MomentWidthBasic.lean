@@ -7,8 +7,8 @@ open Batch (bits bits_le)
 variable {x y a b : ℕ}
 
 theorem sum_digits (hx : bits x ≤ a) (hy : bits y ≤ b) : bits (x+y) ≤ a+b := by
-  have hx' := (Batch.lt_two_pow x).trans_le (Nat.pow_le_pow_right (by decide) hx)
-  have hy' := (Batch.lt_two_pow y).trans_le (Nat.pow_le_pow_right (by decide) hy)
+  have hx' : x+1 ≤ 2^a := (Batch.lt_two_pow x).trans_le (Nat.pow_le_pow_right (by decide) hx)
+  have hy' : y+1 ≤ 2^b := (Batch.lt_two_pow y).trans_le (Nat.pow_le_pow_right (by decide) hy)
   apply Nat.clog_le_of_le_pow
   rw [pow_add]
   exact (show x+y+1 ≤ (x+1)*(y+1) by nlinarith).trans (Nat.mul_le_mul hx' hy')

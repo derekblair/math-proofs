@@ -4,7 +4,7 @@ import MathProofs.DyadicRank.MomentWidthArena
 prime bank and at twice the rank for one modular ballot. -/
 noncomputable section
 namespace DyadicRank.MomentWidth
-open Batch (bits bits_le)
+open Batch (bits)
 open Cache.Slots.Deferred.Direct Sparse
 
 theorem log_bound (x n : ℕ) :

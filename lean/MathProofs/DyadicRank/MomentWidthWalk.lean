@@ -19,7 +19,8 @@ theorem column_bound {b B : ℕ} (hb : b ≤ B) : rate b ≤ column B := by
     exact Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num [w])
   unfold rate column
   push_cast
-  gcongr
+  exact add_le_add (mul_le_mul (mul_le_mul_of_nonneg_left he (by norm_num))
+    (Nat.cast_le.mpr hp) (Nat.cast_nonneg _) (by positivity)) (Nat.cast_le.mpr ho)
 
 def walk (h j R : ℕ) := j+3+h*(2*(10*j+20)*R^j+3)
 
@@ -35,7 +36,9 @@ theorem walk_bound (j : ℕ) {d h r R : ℕ} (hd : d ≤ h) (hr : 1 ≤ r) (hu :
     exact_mod_cast Nat.pow_le_pow_left hu j
   unfold traversalRate walk overhead
   push_cast
-  gcongr
+  refine add_le_add le_rfl (mul_le_mul (Nat.cast_le.mpr hd) ?_ (by positivity)
+    (Nat.cast_nonneg _))
+  exact add_le_add (mul_le_mul_of_nonneg_left hp (by positivity)) le_rfl
 
 theorem walk_columns (j : ℕ) {d h r R b B : ℕ} (hd : d ≤ h)
     (hr : 1 ≤ r) (hu : r ≤ R) (hb : b ≤ B) :
