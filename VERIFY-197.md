@@ -10,6 +10,131 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from b4ac9dde4ab8 (math-formalize56-197)
+
+**PARTIAL. Lean UNVERIFIED.** On xanthe the fetched PR head
+was `b4ac9dde4ab8b4dda2092b0b5ef944e85fd16aba`. Resetting to
+that commit before editing left the worktree clean. The requested
+remote lane did not exist. The PR ref and
+`research/general-urm-treewidth-ethtight` agreed at that head.
+Checkpoints were pushed to the requested `lane/math-formalize10-197`
+and to the actual head branch of draft [PR #197](https://github.com/derekblair/math-proofs/pull/197).
+
+### Scope of the source
+
+The increment adds 91 proof drafts across 25 new modules and
+the existing readers. The [combined estimate](research/reports/2026-11-29-general-urm-treewidth/URMWidthTotal.lean)
+extends both named indexing bounds. It retains the earlier gate,
+transfer and control counts. The extra sums follow the decoded
+tree and the corresponding rows. They are structural charges,
+so computing them does not require another pass by the solver.
+
+* [Two bit paths](research/reports/2026-11-29-general-urm-treewidth/URMDispatchTree.lean) select the
+  continuation before any fixed field is consumed. [Raw pops](research/reports/2026-11-29-general-urm-treewidth/URMTableRawFetch.lean)
+  and [description reads](research/reports/2026-11-29-general-urm-treewidth/URMFusedPayload.lean) use one
+  controller. [Child passes](research/reports/2026-11-29-general-urm-treewidth/URMTableRelay.lean) also
+  save the fixed bits. Agreement with the buffered readout
+  covers all strings. Exact copying of a record assumes a
+  bounded complete frame. For $E$ emissions and $S$ child rows
+  counted before doubling the passes, the [test count](research/reports/2026-11-29-general-urm-treewidth/URMDispatchCount.lean)
+  is $4d(E+S)$. The [bound](research/reports/2026-11-29-general-urm-treewidth/URMDispatchTotal.lean)
+  includes both trees' entry points and forks plus a read and
+  advance per test and raw and child port traffic.
+* [Serial addition](research/reports/2026-11-29-general-urm-treewidth/URMCounterReturn.lean) preserves the
+  input and scratch tails and returns the sum in low-bit order.
+  The [ordered port interface](research/reports/2026-11-29-general-urm-treewidth/URMCounterAdapter.lean)
+  costs $26w+10$ beyond the gates for $w>0$ and bypasses width
+  zero. [First-hit probes](research/reports/2026-11-29-general-urm-treewidth/URMCounterRows.lean), scans,
+  raw and description reads and three tag writer reserves add
+  [at most eight times the framed preparation gates](research/reports/2026-11-29-general-urm-treewidth/URMCounterInput.lean).
+  The [next bound](research/reports/2026-11-29-general-urm-treewidth/URMCounterTotal.lean) includes this once.
+* [Unary halving](research/reports/2026-11-29-general-urm-treewidth/URMWidthHalf.lean) produces the low
+  $h$ bits of the [initial length and stride](research/reports/2026-11-29-general-urm-treewidth/URMWidthBank.lean).
+  Charge both words at every read. There are $2(E+S)$ calls
+  plus the actual [inspected records](research/reports/2026-11-29-general-urm-treewidth/URMWidthCalls.lean)
+  in collection. With $U_h(n)=2(n+1)+h(5n+7)$ the
+  [allowance](research/reports/2026-11-29-general-urm-treewidth/URMWidthBudget.lean) is
+  $7D[U_h(b(2+d))+U_h(1+3d)]2^{2A}$.
+
+| Pushed checkpoints | Change |
+|---|---|
+| `e1916ad32`, `95efd14f7`, `ad46c84c7` | Controller, direct and copying readers, finite replay |
+| `5ebcf3dd4`, `bfe693060` | Suffixes, headers, site and transfer charges for both walks |
+| `b4b6a8502`, `73ec426e7`, `2626fcfd6`, `d71b8c010` | Serial counter, reader integration, measured sum and inspection fixes |
+| `58e8fb9df`, `94715d493` | Generate the width words and pay per call through both walks |
+| `61d389d03`, `f8fd42e65`, `512cc1c9f` | Paper, reports and combined replay |
+
+### Checks on xanthe
+
+All 51 Python audits listed in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh) exited
+zero with bytecode disabled. They ran separately from the build.
+The three new audits were also run in their final versions.
+
+* The [dispatch comparison](research/reports/2026-11-29-general-urm-treewidth/urm-dispatch-audit.py)
+  passed 10,578 cases including wrapped counts, short fields,
+  excess input and repeated frames. Across 13 trees and 129
+  nodes in gap order there were 2,042 raw and 2,042 description
+  reads, 4,328 child reads and 81,990 probed records. All
+  2,535,957 program bits matched. A separate empty-right join
+  incurred two left reads and 16 tests.
+* The [serial replay](research/reports/2026-11-29-general-urm-treewidth/urm-counter-tape-audit.py) passed
+  47,050 cases covering all 43,690 operand and carry triples
+  at widths zero through seven. It matched 56,034 additions
+  on tag writes, 332 records and 332 probes.
+* The [width replay](research/reports/2026-11-29-general-urm-treewidth/urm-width-bank-audit.py) passed
+  1,950 literals at 71 capacities, including 964 nonempty final
+  quotients. Generating the two words afresh for 952 rows cost
+  615,014 against 2,487,342 allowed.
+
+The combined dispatch replay charged identical cached traces
+on every use. It shares the traversal, scan, insertion and
+linking code with the reference. These figures exclude the
+existing 173,345,450 adder gates.
+
+| Extra charge | Observed units |
+|---|---:|
+| 44,006 sites, 83,216 tests with reads and moves, 455,358 port operations | 749,012 |
+| 4,344,026 serial additions | 944,836,600 |
+| 90,402 pairs of generated words | 47,166,729 |
+| Total | 992,752,341 |
+
+Static checks counted 679 Lean modules and 958 local imports in
+driver order. All 2,892 previous axiom queries remain. Each
+new proof has a query, giving 2,983 distinct queries. A whole-word
+scan found no `sorry`, `sorryAx`, `admit`, `native_decide` or
+`axiom` token in the Lean files. Changed Lean delimiters, Python
+and shell syntax, local links, TeX structure and whitespace
+checks passed. The log filter accepted four synthetic fixtures
+and rejected 48. These checks cannot establish elaboration,
+dependencies in the compiled proofs or kernel acceptance.
+
+### Coordinator handoff
+
+**Lean UNVERIFIED.** The last Lean edit is
+`94715d4933cf761d13b87af673dacebae4b9e566`. No Lean command,
+build, install or render ran on xanthe. On bakkie use a single
+fresh trust-zero build per worktree with `-M 49152`. Record
+the exact tested head, log and exit status, examine diagnostics
+and check kernel replay separately. In the dossier use
+`python3 -B urm-repair-log.py LOG` for the 25 focused reports and
+`python3 -B urm-repair-log.py --all LOG` for all 2,983.
+Require only subsets of `propext`, `Classical.choice` and
+`Quot.sound`. In particular check `routeRow_eq`, `routeRelay_eq`,
+`uniform_dispatch`, `execute_eq`, `uniform_counters`, `halve_eq`,
+`uniform_width` and the downstream handoff solver. Earlier
+`sorryAx` reports for [rank loss](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean) and
+[Program](research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean) still need a fresh log.
+
+The [TeX](preprints/general-urm-treewidth/paper.tex) and both
+reports are updated. The [PDF](preprints/general-urm-treewidth/paper.pdf)
+is unchanged at SHA-256
+`ccca7106de8f8721fef1ac83b13df87357154de1a9528b0515a5d1c56ca07233`.
+Coordinator render pending. The uniform bit-time theorem remains
+written only. The measured costs assume ordered ports, fixed
+block extents and layouts. Controller and circuit generation,
+routing, wiring and fan-out, remaining constants, other loops,
+buffers, stack operations, variable transfers and storage remain open.
+
 ## Successor from 272ad5d5097a (math-formalize55-197)
 
 **PARTIAL. Lean UNVERIFIED.** The worktree was clean at
