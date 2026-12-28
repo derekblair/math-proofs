@@ -1,6 +1,5 @@
-import URMDecisionUniform
+import URMDecisionJoin
 import URMSieveRun
-import URMEmitTree
 import URMRoomReserve
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
@@ -39,7 +38,8 @@ theorem decision_solver :
             Sieve.run (entry v) 0 0 = (.halt (ask v),j,(ask v).receipt.transfer+
               (ask v).total+Sieve.session n produced.guard produced.program.value) ∧
             interpret (entry v) 0 0 = (.halt (ask v),j,(ask v).receipt.transfer+(ask v).total) ∧
-            (ask v).charge (earlier t B td a Q D (sizeBits m k) v)+j ≤
+            (ask v).charge (earlier t B td a Q D (sizeBits m k) v)+j+
+                compatibilityWork t B td a Q D ≤
               ceiling degree t (xs.length+B+2)) ∧
         (y.live = false ↔ ∀ u, ¬ (uniqueAt G a u).Nonempty) ∧
         (y.live = true →
@@ -51,7 +51,7 @@ theorem decision_solver :
             (Q ⊆ E → D ⊆ E →
               InverseOn (numbering E) z.project (fiber (bySize (uniqueAt G a u) k) Q D))) := by
   obtain ⟨degree,bound⟩ := uniform_decision
-  refine ⟨degree,?_⟩
+  refine ⟨degree+10,?_⟩
   intro V ord fin t td G valid B a hw Q D k E m n xs produced ask entry
   obtain ⟨y,out,no,yes⟩ := storage_solver valid B a hw Q D k
   let prev := fun v : Question m => Storage.receiveBits t B td.nodeCount (Fintype.card V) m
@@ -80,7 +80,9 @@ theorem decision_solver :
     have room : Room.throughout n produced.program.value.steps (entry v) :=
       Room.named valid B a Q D (sizeBits m k) (request v)
     exact ⟨j,tr,room,log,paid,Sieve.exact_run paid,halt,
-      (Nat.add_le_add_left ticks _).trans (bound valid B a Q D (sizeBits m k) v)⟩
+      include_join (k := degree) (t := t) (R := xs.length+B+2) (z := ask v) (by omega)
+        ((Nat.add_le_add_left ticks _).trans (bound valid B a Q D (sizeBits m k) v))
+        (compatibility_le valid B a Q D (sizeBits m k) v)⟩
   · obtain ⟨ok,best,counts,z,seen,inv⟩ := yes live
     refine ⟨ok,best,counts,z,fun v => ?_,inv⟩
     rw [same]
