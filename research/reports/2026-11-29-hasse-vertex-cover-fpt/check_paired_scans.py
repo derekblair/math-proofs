@@ -6,6 +6,7 @@ must have one probe of each scan type, potentially on different rows.
 """
 from collections import Counter
 from functools import lru_cache
+from itertools import groupby
 
 from check_affine import W
 from check_paired_index import paired_index
@@ -14,16 +15,17 @@ from check_scan_replay import replay
 APPROACH = 256
 LOOKAHEAD = 4096
 LEAD = LOOKAHEAD - APPROACH
+RADIUS = 4096
 
 
 @lru_cache(maxsize=2)
-def observations(full):
+def _records(full):
     if not __debug__:
         raise RuntimeError("enable assertions")
     trace = paired_index(full)
     period = W*W
     pos = period//3+W//5
-    rows = []
+    rows, boundaries = [], []
     passes = Counter()
     for start, c in trace.column_passes():
         assert c.w == W and start <= pos
@@ -33,20 +35,53 @@ def observations(full):
             scan, col = divmod(offset-1, W+1)
             end = pos+W-col
             assert i < W and offset > 0 and LOOKAHEAD <= col <= W-9
-            assert end+8 < start+c.steps and end+8 < pos+period-LOOKAHEAD
-            z, words = replay(c, pos-start, lookahead=LOOKAHEAD, interior=True,
-                              approach=APPROACH, lead=LEAD)
+            assert pos < end-RADIUS and end+RADIUS < pos+period-LOOKAHEAD
+            assert start+c.stride <= end-RADIUS < end+RADIUS < start+(W-2)*c.stride
+            z, window = replay(c, pos-start, lookahead=LOOKAHEAD, interior=True,
+                               approach=APPROACH, lead=LEAD, radius=RADIUS)
+            words = window[RADIUS-8:RADIUS+9]
             assert z == trace.word(pos)
             assert words == [trace.word(j) for j in range(end-8, end+9)]
             assert words[8] == (28 if c.div and scan == 0 else 5)
             rows.append((pos, "FR"[scan % 2], z, end, start, i, scan, tuple(words)))
+            runs = ",".join(f"{v}*{sum(1 for _ in g)}" for v, g in groupby(window))
+            boundaries.append(f"PairedBoundary {end} {RADIUS} {runs}.")
             scans.append(scan)
             pos += period
         assert sorted(scans) == list(range(4 if c.div else 2))
         passes[c.div] += 1
     assert passes == {False: 4949 if full else 202, True: 50 if full else 49}
     assert pos >= trace.steps and len(rows) == (10098 if full else 600)
-    return tuple(rows)
+    return tuple(rows), tuple(boundaries)
+
+
+def observations(full):
+    return _records(full)[0]
+
+
+def boundaries(full):
+    return _records(full)[1]
+
+
+def boundary_coverage(full):
+    """Count only the two wings outside the old 17-step window.
+
+    _records checks every interval against the first, penultimate and
+    last rows, and the next approach. Check absolute events separately.
+    """
+    from bisect import bisect_left
+    from check_paired_events import observation
+    events, _, _, spans = observation(full)
+    previous = -1
+    total = 0
+    for pos, _, _, end, *_ in observations(full):
+        a, b = end-RADIUS, end+RADIUS+1
+        assert previous <= pos-LOOKAHEAD < pos < a
+        assert all(b <= offset or offset+n <= a for offset, n in spans)
+        assert bisect_left(events, (a,)) == bisect_left(events, (b,))
+        total += b-a-17
+        previous = b
+    return total
 
 
 def predictions(full):

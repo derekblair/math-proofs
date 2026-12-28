@@ -57,12 +57,13 @@ def check_address(w, end, forward, left, q, words):
     assert i*(4*w+5 if div else 2*w+3)+(scan+1)*(w+1) == end
 
 
-def replay(c, pos, lookahead=0, *, interior=False, approach=0, lead=0):
-    """Issue the probe and a 17-step window centered on its failed read.
+def replay(c, pos, lookahead=0, *, interior=False, approach=0, lead=0, radius=8):
+    """Issue the probe and a window centered on its failed read.
 
     pos is relative to the first factor dispatch. Require at least
-    eight columns left before the end of the scan and eight instructions
-    after its failed read within this arithmetic pass.
+    radius columns before the end of the scan and radius instructions
+    after its failed read within this arithmetic pass. Compare all six
+    final tapes with a separate grouped continuation from the probe.
     """
     if not __debug__:
         raise RuntimeError("enable assertions")
@@ -70,7 +71,7 @@ def replay(c, pos, lookahead=0, *, interior=False, approach=0, lead=0):
     assert offset > 0
     col = (offset-1) % (c.w+1)
     gap = c.w-col
-    assert gap >= 8 and pos+gap+8 < c.steps
+    assert 8 <= radius <= gap and pos+gap+radius < c.steps
     # Issue dispatch separately so seek never speculates across rows.
     pc, tapes, _ = band(c.div, START, row_start(c, i), 0, dense=True)
     assert 0 <= lead and 0 <= approach <= lookahead-lead and lookahead <= col
@@ -101,14 +102,19 @@ def replay(c, pos, lookahead=0, *, interior=False, approach=0, lead=0):
     if lead:
         assert indexed[2:] == (probe, pc, tapes)
     assert n == 1 and (not lookahead or probe == predicted)
+    grouped = seek(c.div, pc, tapes, gap+radius)
     words = []
-    if gap == 8:
+    if gap == radius:
         words.append(probe)
     else:
-        pc, tapes, spare = seek(c.div, pc, tapes, gap-9)
+        pc, tapes, spare = seek(c.div, pc, tapes, gap-radius-1)
         assert not spare
-    words.extend(z for z, _, _ in literal(c.div, pc, tapes, 17-len(words)))
-    assert len(words) == 17 and words[8] in (5, 28, 29)
+    start = pos+gap-radius
+    for z, pc, tapes in literal(c.div, pc, tapes, 2*radius+1-len(words)):
+        assert z == c.word(start+len(words))
+        words.append(z)
+    assert len(words) == 2*radius+1 and words[radius] in (5, 28, 29)
+    assert (pc, tapes, 0) == grouped
     if interior:
-        check_address(c.w, pos+gap, src == 1, left, q, words)
+        check_address(c.w, pos+gap, src == 1, left, q, words[radius-8:radius+9])
     return probe, words

@@ -423,6 +423,7 @@ import HasseTagPattern
 import HasseTagMatch
 import HasseGuidedViews
 import HasseOrderedSurvey
+import HasseScanBoundary
 import HasseColumnTags
 import HasseTagSurvey
 import HasseRowSelect
@@ -814,6 +815,7 @@ open Lean
     `HasseTagMatch,
     `HasseGuidedViews,
     `HasseOrderedSurvey,
+    `HasseScanBoundary,
     `HasseColumnTags,
     `HasseTagSurvey,
     `HasseRowSelect,
@@ -4520,6 +4522,8 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.ordered_survey
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.ordered_exact
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.ordered_position
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.boundary_spec
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.boundary_compiled
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.survey_absent
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.empty_transfer_survey
 #print axioms HasseCounting.Stack.Replay.Batch.Picker.counted_eq

@@ -52,6 +52,7 @@ import HassePairedQueries
 import HasseRecorderFile
 import HasseRecorderIndex
 import HasseScanWindow
+import HasseScanBoundary
 import HasseConstantSpan
 import HasseEventStop
 import HasseEventHalt
@@ -62,6 +63,7 @@ import HassePairedGuided
 import HassePacketRecord
 import HasseRecorderView
 import HasseColumnTags
+import HasseOrderedSurvey
 import HasseColumnMasks
 import HasseMultiplyActions
 import HasseDivideActions
@@ -2372,7 +2374,11 @@ def arithmeticSurvey {L : Type} [DecidableEq L] (P : Program Alu L)
   let n := if div then 2*w*w else w*w
   let sizes := [n,n]
   let qs := surveyRequests w sizes
-  let s := ts.foldl surveyStep (surveyStart qs)
+  let plan : TagPattern.Script := [(w,TagPattern.columnLine w 1 div),(1,[(1,0)])]
+  let (s,rest) := ts.foldl TagPattern.check (surveyStart qs,some plan)
+  let bad := [(w,(TagPattern.columnLine w 1 div).reverse),(1,[(1,0)])]
+  unless rest == some [] && (ts.foldl TagPattern.visit (some bad)).isNone do
+    throw <| IO.userError "arithmetic order or reversed-row rejection failed"
   for ((z,j),(_,h)) in qs.zip s.2 do
     unless h.result == selectEvent z ts 0 j do
       throw <| IO.userError "retained and streaming selection disagree"
@@ -2468,6 +2474,7 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
     let words := String.intercalate " " counts
     let name := if div then "div" else "mul"
     IO.println s!"ColumnSurvey {name} {x} {y} {survey}"
+    IO.println s!"ColumnOrder {name} {x} {y} steps {steps}."
     IO.println s!"BandStates {name} {x} {y} steps {steps} probes {probes}."
     IO.println s!"Guided {name} {x} {y} steps {checked.acc.steps}."
     IO.println s!"Affine {name} {x} {y} steps {steps} words {words}."
@@ -2749,11 +2756,40 @@ def checkProbe {I : Input} (view : PairedView) (j z : ℕ) (p : Observed I) : IO
       x.result.2 == y.result.2 && x.code == z do
     throw <| IO.userError s!"indexed configuration mismatch at {p.state.acc.steps}"
 
+structure ColumnPass where
+  start : ℕ
+  tag : ℕ
+  div : Bool
+
+def ColumnPass.stop (p : ColumnPass) (w : ℕ) :=
+  p.start + w*(if p.div then 4*w+5 else 2*w+3)
+
+/-- Each row starts at a successful dispatch. The failed dispatch
+belongs to the following gap, including after the last division. -/
+def columnPlan (ps : List ColumnPass) (w steps : ℕ) : IO TagPattern.Script := do
+  let mut base := 0
+  let mut rev : TagPattern.Script := []
+  for p in ps do
+    unless decide (base < p.start ∧ p.stop w < steps) do
+      throw <| IO.userError s!"overlapping or incomplete column pass at {p.start}"
+    rev := (w,TagPattern.columnLine w p.tag p.div) :: TagPattern.gap (p.start-base) rev
+    base := p.stop w
+  return (TagPattern.gap (steps-base) rev).reverse
+
+def reportOrder (ps : List ColumnPass) (w steps : ℕ) : IO Unit := do
+  let mut base := 0
+  for p in ps do
+    let scans := if p.div then 4 else 2
+    IO.println s!"PairedOrder {p.start} gap {p.start-base} tag {p.tag} scans {scans} end {p.stop w}."
+    base := p.stop w
+  IO.println s!"PairedOrder halt {steps} gap {steps-base}."
+
 /-- The same progression from the header for all phases. Peek 4096
 instructions into an uncut band, then actually issue that instruction.
 The first read tells us which tape will be exhausted. Its current
 height locates the failed read without using a predicted row start. -/
-def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ) : IO (Observed I) := do
+def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ)
+    (passes : IO.Ref (List ColumnPass)) : IO (Observed I) := do
   let period := w*w
   let offset := period/3+w/5
   let first := (p.state.acc.steps+period-1-offset)/period
@@ -2792,19 +2828,25 @@ def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ) : IO (Observed 
     let rewind := key == slot .e || key == lag .saved
     let height := tapeHeight (read key point.state.stacks)
     let failAt := pos+height
-    let (next,probe,words) := point.scanWindow depth height
+    let radius := 4096
+    let (next,probe,window) := point.boundary depth height radius
+    let words := (window.drop (radius-8)).take 17
     let [z] := probe | throw <| IO.userError "missing column instruction"
     unless pre.state.acc.steps+4096 == pos && point.state.acc.steps == pos &&
         decide (4096 < tile.ticks) && q.gaps.isEmpty && q.rev == [z] &&
-        (forward || rewind) && decide (9 ≤ height ∧ height ≤ w ∧ failAt+9 ≤ stop) do
+        (forward || rewind) && decide (radius < height ∧ height ≤ w ∧ failAt+radius+1 ≤ stop) do
       throw <| IO.userError s!"column query failed at {pos}"
-    unless words.length == 17 && next.state.acc.steps == failAt+9 do
+    unless window.length == 2*radius+1 && words.length == 17 &&
+        next.state.acc.steps == failAt+radius+1 do
       throw <| IO.userError s!"short scan end at {failAt}"
+    IO.println s!"PairedBoundary {failAt} {radius} {runString window}."
     let sample := key == slot .b || key == slot .e
     let (start,i,scan) ← scanAddress point.state w failAt sample forward words
     let dir := if forward then "F" else "R"
     IO.println s!"PairedScan {pos} {dir} {z} {failAt} {start} {i} {scan} {csv words}."
     let div := !(read (if sample then slot .g else lag .quo) point.state.stacks).isEmpty
+    if entering then
+      passes.modify fun ps => ⟨start,if sample then 1 else 3,div⟩ :: ps
     let past := start + w*(if div then 4*w+5 else 2*w+3) + 1
     entering := decide (past ≤ pos+period)
     if pos+period < past then
@@ -2816,7 +2858,7 @@ def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ) : IO (Observed 
       cur ← lastPass last w depth start sample div
   return cur
 
-def throughSamples (I : Input) : IO (Observed I) := do
+def throughSamples (I : Input) (passes : IO.Ref (List ColumnPass)) : IO (Observed I) := do
   let start ← literalRange (Recorder.start I selected) (Segment.widthBoundary 0)
   let mask := start.seek 256 (finishCost 66283 0)
   unless read (slot .pw) mask.state.stacks == pack (Packed.block true (Reader.pairWidth 0 0)) do
@@ -2828,7 +2870,7 @@ def throughSamples (I : Input) : IO (Observed I) := do
       read (slot .pw) ready.state.stacks == pack (Packed.block true (Reader.pairWidth 0 0-1)) do
     throw <| IO.userError "wrong first point"
   let hot := ready.prioritizeFile [slot .b,slot .c,slot .e,slot .f,slot .d,slot .g,slot .a]
-  let probed ← scanProbes hot (Reader.pairWidth 0 0) 256 (Segment.recordBoundary 0)
+  let probed ← scanProbes hot (Reader.pairWidth 0 0) 256 (Segment.recordBoundary 0) passes
   return probed.pause 256 2500000 atRecords
 
 def reportFocus (offset : ℕ) (xs : List ℕ) : IO Unit := do
@@ -2875,7 +2917,8 @@ still executes the program, with no injected record, return or stack. -/
 def paired : IO Unit := do
   let I := antichainInput 0
   let w := Reader.pairWidth 0 0
-  let records ← throughSamples I
+  let passes ← IO.mkRef ([] : List ColumnPass)
+  let records ← throughSamples I passes
   let r := records.state
   let expected := Segment.packedRecords I
   unless r.pc.any (fun l => atRecords l r.stacks) && r.acc.steps == Segment.recordBoundary 0 &&
@@ -2899,7 +2942,7 @@ def paired : IO Unit := do
     let next ← sample19 p
     clock := clock + (Lagrange.outerStepTicks 49 w i + 1)
     let depth := if i < 2 then 1024 else 65536
-    let probed ← scanProbes next w depth clock
+    let probed ← scanProbes next w depth clock passes
     p := probed.seek depth (clock - probed.state.acc.steps)
     let factor := ((Nat.factorial i * Nat.factorial (48-i) : ℕ) : ℤ)
     d := d * (if i % 2 == 0 then factor else -factor)
@@ -2912,7 +2955,7 @@ def paired : IO Unit := do
   if full then
     let cleanup ← sample19 p
     let tailPos := Segment.pairedMinimum - 94
-    let probed ← scanProbes cleanup w 65536 tailPos
+    let probed ← scanProbes cleanup w 65536 tailPos passes
     let tail := probed.seek 65536 (tailPos - probed.state.acc.steps)
     unless tail.state.acc.steps == tailPos && tail.state.acc.hits 29 == 50 do
       throw <| IO.userError "missing last quotient or caller suffix"
@@ -2945,9 +2988,17 @@ def paired : IO Unit := do
     reportEvents u.acc doneRun.2.2 reported
     reportActions 49 u.acc
     IO.println s!"AffineHalt n 0 count 1 steps {u.acc.steps}."
-    -- A fresh producer and reader start at the delimiter. No checkpoints
-    -- or observer windows are passed to either execution.
-    let (producer,consumer) := guidedPair I 65536
+    -- The saved pass positions constrain only the observer. A fresh
+    -- producer and a separate packet reader start at the delimiter.
+    let ps := (← passes.get).reverse
+    unless ps.length == 4999 do
+      throw <| IO.userError "wrong number of column passes"
+    let plan ← columnPlan ps w u.acc.steps
+    let a := 98*w*w
+    let b := 4951*w*w
+    let sizes := [a,a,b,b]
+    let ((producer,consumer),survey,rest) :=
+      orderedSurvey I 65536 transferTag (surveyRequests w sizes) plan
     let some checked := consumer | throw <| IO.userError "rejected a paired packet"
     unless producer.pc.isNone && checked.pc.isNone && producer.stacks == checked.stacks &&
         decide (∀ k, read k checked.stacks = out k) &&
@@ -2957,16 +3008,11 @@ def paired : IO Unit := do
         checked.acc.bins.toList.all (fun b => u.acc.hits b.1 == b.2) do
       throw <| IO.userError "guided reader disagreed with the checkpointed run"
     IO.println s!"GuidedHalt n 0 count 1 steps {checked.acc.steps} runs {checked.acc.runs.count}."
-    -- A streaming pass from the delimiter with no retained index.
-    -- The predicted counts choose requests and check the result only.
-    let a := 98*w*w
-    let b := 4951*w*w
-    let sizes := [a,a,b,b]
-    let survey := surveyTags I 65536 transferTag (surveyRequests w sizes)
-    unless survey.pc.isNone && decide (∀ k, read k survey.stacks = out k) do
-      throw <| IO.userError "addressed survey missed the paired halt"
-    let report ← surveyReport survey.acc u.acc.steps w sizes
+    let report ← surveyReport survey u.acc.steps w sizes
     IO.println s!"PairedSurvey n 0 {report}"
+    unless rest == some [] do
+      throw <| IO.userError "addressed transfer sequence disagrees with the pass schedule"
+    reportOrder ps w u.acc.steps
 
 def run : IO Unit := do
   checkFronts

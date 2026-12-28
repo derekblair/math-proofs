@@ -340,7 +340,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_step_front.py", driver["REPORT"] / "check_last_rows.py",
                      driver["REPORT"] / "check_guided.py", driver["REPORT"] / "check_first_rows.py",
                      driver["REPORT"] / "check_band_states.py", driver["REPORT"] / "check_penultimate_rows.py",
-                     driver["REPORT"] / "check_address_tags.py",
+                     driver["REPORT"] / "check_address_tags.py", driver["REPORT"] / "check_tag_pattern.py",
                      driver["REPORT"] / "check_word_runs.py", driver["REPORT"] / "check_word_path.py",
                      *driver["REPORT"].glob("check_paired*.py"),
                      *driver["REPORT"].glob("check_edge*.py"), *driver["REPORT"].glob("check_grid*.py"),
@@ -872,6 +872,35 @@ class ReceiptTests(TestCase):
             for j, expected in enumerate(hits + [None, None]):
                 self.assertEqual(pick(tiles, tag, j, 17), expected)
 
+    def test_transfer_order(self):
+        from check_tag_pattern import dense_check, matches
+        self.assertEqual(dense_check(), (488, 264664))
+        # Vary the partition between two identical tags by one per row.
+        row = [(0, 1, 0), (1, 1, 1), (1, 5, -1), (0, 1, 0), (2, 6, 0), (0, 1, 0)]
+        plan = [(5, [(1, 0), (6, 1), (1, 0), (6, 2), (1, 0)])]
+        self.assertTrue(matches(plan, [(5, row)]))
+        self.assertFalse(matches(plan, [(5, row[::-1])]))  # same totals and run count
+        self.assertFalse(matches(plan, [(5, row[:2]+[(1, 5, 0)]+row[3:])]))
+        self.assertFalse(matches(plan, [(4, row)]))
+        self.assertFalse(matches(plan, [(6, row)]))
+        self.assertFalse(matches(plan, [(2, row), (1, [(0, 2, 0)]), (3, row)]))
+
+    def test_transfer_order_receipts(self):
+        from check_tag_pattern import predictions
+        check = driver["check_transfer_order"]
+        rows = list(predictions(True))
+        self.assertEqual(rows[:4], list(predictions(False)))
+        self.check_formula_rows("ColumnOrder", rows[:4], count=4)
+        self.check_formula_rows("PairedOrder", rows[4:], count=5000)
+        for full in (False, True):
+            data = "\n".join(rows if full else rows[:4])
+            check(data, full=full)
+            with self.assertRaises(ValueError):
+                check(data, full=not full)
+        for key in ("gap", "tag", "scans", "end"):
+            with self.assertRaises(ValueError):
+                check(data.replace(f" {key} ", f" {key} 1", 1), full=True)
+
     def test_address_receipts(self):
         from check_address_tags import predictions
         check = driver["check_address_tags"]
@@ -1210,6 +1239,8 @@ class ReceiptTests(TestCase):
                         pos = i*c.stride+1+scan*(w+1)+col
                         end = pos+w-col
                         self.assertEqual(replay(c, pos), (words[pos], words[end-8:end+9]))
+                        if col <= 7:
+                            self.assertEqual(replay(c, pos, radius=33), (words[pos], words[end-33:end+34]))
         with self.assertRaises(AssertionError):
             row_start(Columns(True, 20, 7, 5), 19)
 
@@ -1255,6 +1286,26 @@ class ReceiptTests(TestCase):
         self.assertEqual(counts, {5: 10048, 6: 3800, 7: 1199, 28: 50, 793: 106117,
                                   819: 6788, 923: 40958, 949: 12804})
         self.assertEqual(sum(counts.values()), 181764)
+
+    def test_boundary_coverage(self):
+        from check_paired_scans import boundaries, boundary_coverage
+        self.assertEqual(boundary_coverage(False), 4905600)
+        self.assertEqual(boundary_coverage(True), 82561248)
+        self.assertEqual(boundaries(False), boundaries(True)[:600])
+
+    def test_boundary_receipts(self):
+        from check_paired_scans import boundaries
+        check = driver["check_boundaries"]
+        for full in (False, True):
+            rows = list(boundaries(full))
+            self.check_formula_rows("PairedBoundary", rows, count=10098 if full else 600)
+            data = "\n".join(rows)
+            check(data, full=full)
+            with self.assertRaises(ValueError):
+                check(data, full=not full)
+            for bad in (data.replace(" 4096 ", " 4095 ", 1), data.replace("*", "*0", 1)):
+                with self.assertRaises(ValueError):
+                    check(bad, full=full)
 
     def test_scan_receipts(self):
         from check_paired_scans import predictions

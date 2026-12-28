@@ -730,6 +730,18 @@ def check_address_tags(output, *, full):
     check_formulas(output, "PairedSurvey", rows[4:], count=int(full))
 
 
+def check_transfer_order(output, *, full):
+    from check_tag_pattern import predictions
+    rows = list(predictions(full))
+    check_formulas(output, "ColumnOrder", rows[:4], count=4)
+    check_formulas(output, "PairedOrder", rows[4:], count=5000 if full else 0)
+
+
+def check_boundaries(output, *, full):
+    from check_paired_scans import boundaries
+    check_formulas(output, "PairedBoundary", boundaries(full), count=10098 if full else 600)
+
+
 def check_band_states(output, *, full):
     from check_band_states import predictions
     from check_paired_scans import leads
@@ -869,12 +881,14 @@ def check_replays(output):
     check_affine(output, full=full)
     check_guided(output, full=full)
     check_address_tags(output, full=full)
+    check_transfer_order(output, full=full)
     check_band_states(output, full=full)
     check_first_rows(output, full=full)
     check_paired_actions(output, full=full)
     check_focus(output, full=full)
     check_events(output, full=full)
     check_scans(output, full=full)
+    check_boundaries(output, full=full)
     check_approaches(output, full=full)
     check_word_runs(output, full=full)
     check_penultimate_rows(output, full=full)
@@ -1039,7 +1053,8 @@ def source_state():
         "check_packed.py", "check_projection.py", "check_width_route.py", "check_step_witness.py", "check_affine.py",
         "check_affine_focus.py", "check_paired_focus.py", "check_paired_events.py",
         "check_column_index.py", "check_paired_index.py", "check_scan_replay.py", "check_paired_scans.py",
-        "check_guided.py", "check_first_rows.py", "check_penultimate_rows.py", "check_band_states.py", "check_address_tags.py",
+        "check_guided.py", "check_first_rows.py", "check_penultimate_rows.py", "check_band_states.py",
+        "check_address_tags.py", "check_tag_pattern.py",
         "check_step_front.py", "check_last_rows.py", "check_word_runs.py", "check_word_path.py",
         "check_paired_columns.py", "check_paired_front.py", "check_paired_full.py",
         "check_paired_samples.py", "check_paired_tape.py",
