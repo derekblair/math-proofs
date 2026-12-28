@@ -6185,6 +6185,13 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.MomentSep.dispatch_spec
 #print axioms DyadicRank.MomentSep.previous
 #print axioms DyadicRank.MomentSep.two_rows
+#print axioms DyadicRank.MomentSep.row_lengths
+#print axioms DyadicRank.MomentSep.sides
+#print axioms DyadicRank.MomentSep.seven_base
+#print axioms DyadicRank.MomentSep.seven_units
+#print axioms DyadicRank.MomentSep.price_iff
+#print axioms DyadicRank.MomentSep.exact_min
+#print axioms DyadicRank.MomentSep.keep
 
 open Lean
 
@@ -6207,7 +6214,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 1270 && checked > 0 do
+  unless modules == 1272 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

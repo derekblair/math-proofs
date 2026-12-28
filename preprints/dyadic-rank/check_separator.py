@@ -45,6 +45,17 @@ def calls(raw, colour, weights):
         yield bank[g], rows+weights[2:]
 
 
+def premium(raw, colour, leaves):
+    """Count each occurrence independently, including repetitions and internal arcs."""
+    assert closed(raw, colour)
+    n, e = len(raw), sum(map(len, raw))
+    a = sum(S in (colour[x], colour[y]) for x, row in enumerate(raw) for y in row)
+    c = sum(colour[x] == colour[y] == S for x, row in enumerate(raw) for y in row)
+    extra = 6*(n+1)+e+3*a+2*c
+    assert sum(n+1+sum(map(len, g)) for g, _ in leaves) == n+1+e+extra
+    return extra
+
+
 def masked(graph, order, rows):
     """Enumerate only the distinct common middles of a live endpoint pair."""
     total, pins = 0, Counter()
@@ -76,7 +87,9 @@ def profiles(raw, order, weights, labels, stats):
         stats['labels'] += 1
         if not closed(raw, colour):
             continue
-        answers = [masked(g, order, rows) for g, rows in calls(raw, colour, weights)]
+        leaves = list(calls(raw, colour, weights))
+        premium(raw, colour, leaves)
+        answers = [masked(g, order, rows) for g, rows in leaves]
         assert sum(x for x, _ in answers) == total
         stats.update(closed=1, large=colour.count(S) >= k-2,
                      live=L in colour and R in colour, calls=len(answers))
@@ -208,12 +221,18 @@ def compare(raw, order, colour, stats):
 
     old = units(raw, weights)
     proposal = []
-    for (g, _, _), (graph, rows) in zip(BOXES, calls(raw, colour, weights), strict=True):
+    leaves = list(calls(raw, colour, weights))
+    extra = premium(raw, colour, leaves)
+    for (g, _, _), (graph, rows) in zip(BOXES, leaves, strict=True):
         amount = units(graph, rows)
         if g == S:
             assert amount <= 5*(n+1)+sum(map(len, graph))
         proposal.append(amount)
     new = sum(proposal)
+    base = n+1+sum(map(len, raw))
+    scores = sum(q-(n+1+sum(map(len, g))) for q, (g, _) in zip(proposal, leaves, strict=True))
+    assert (new < old) == (extra+scores < old-base)
+    assert base <= min(old, new)
     stats.update(hosts=1, vertices=n, recovered=R in colour, before=old,
                  seven=new, lower=new < old, minimum=min(old, new))
     print(n, old, new, proposal)
