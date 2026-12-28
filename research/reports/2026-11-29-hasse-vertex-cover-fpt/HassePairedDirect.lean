@@ -80,7 +80,7 @@ theorem direct_all (I : Input) (f : PairedWatch A) (b : A) :
       r.1.acc.steps = pairedTicks I ∧ r.2 = (walkPaired I f b).1.2 := by
   obtain ⟨halt,last,time,_,out⟩ := direct_rest I (origin I) (aligned_start I)
     (fun a x => f a x.edge.1 x.edge.2) (fun a e => f a e.1 e.2) (by intros; rfl) b
-  rw [show (origin I).acc.steps = 0 from rfl,List.drop_zero,paired_log_fold] at out
+  rw [show (origin I).acc.steps = 0 from rfl,List.drop_zero,paired_log_fold I f b] at out
   exact ⟨halt,last,time,out⟩
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness

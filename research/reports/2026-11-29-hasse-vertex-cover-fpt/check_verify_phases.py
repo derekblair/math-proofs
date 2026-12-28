@@ -901,25 +901,43 @@ class ReceiptTests(TestCase):
                                    [5, 5, 7, 7, 5, 5, 5, 39, 33, 5, 6, 39, 5]))
         self.assertEqual(sum(len(xs) for _, xs in rows), 982)
 
+    def test_paired_select(self):
+        import check_paired_focus as model
+        hits = list(model.select_rows(True))
+        self.assertEqual(len(hits), 50)
+        self.assertEqual(hits[:-1], list(model.select_rows(False)))
+        self.assertEqual(hits[0], "PairedSelect 29 hit 1 at 21709654140766116310118110658075.")
+        self.assertEqual(hits[48], "PairedSelect 29 hit 49 at 1063773052897491321038783545476515.")
+        self.assertEqual(hits[49], "PairedSelect 29 hit 50 at 54806021878359603003445529230220612.")
+        positions = [int(row.split()[-1][:-1]) for row in hits]
+        self.assertEqual(positions, sorted(set(positions)))
+
     def test_focus_receipts(self):
         import check_affine_focus as alu
         import check_paired_focus as model
         arith = list(alu.predictions())
         rows = list(model.predictions(True))
+        hits = list(model.select_rows(True))
         check = driver["check_focus"]
         with patch.object(alu, "predictions", lambda: arith), \
-                patch.object(model, "predictions", lambda full: rows if full else rows[:3]):
-            check("\n".join(arith + rows), full=True)
-            check("\n".join(arith + rows[:3]), full=False)
+                patch.object(model, "predictions", lambda full: rows if full else rows[:3]), \
+                patch.object(model, "select_rows", lambda full: hits if full else hits[:49]):
+            all_rows = arith + rows + hits
+            check("\n".join(all_rows), full=True)
+            check("\n".join(arith + rows[:3] + hits[:49]), full=False)
             # Swap the last two words, preserving even the entire histogram.
             changed = rows[-1].replace(",6,39,5.", ",6,5,39.")
             for bad in (arith[1:] + rows, arith + rows[:3], arith + rows[::-1],
                         arith + rows + rows[-1:], arith + rows[:-1] + [changed],
                         arith + [rows[0].replace("6471 words", "6472 words")] + rows[1:]):
                 with self.assertRaises(ValueError):
-                    check("\n".join(bad), full=True)
+                    check("\n".join(bad + hits), full=True)
+            for bad in (hits[:-1], hits + hits[:1], hits[::-1], hits[:20] + hits[21:],
+                        hits[:-1] + [hits[-1].replace("0612.", "0613.")]):
+                with self.assertRaises(ValueError):
+                    check("\n".join(arith + rows + bad), full=True)
             with self.assertRaises(ValueError):
-                check("\n".join(arith + rows), full=False)
+                check("\n".join(all_rows), full=False)
 
     def test_affine_reject_crossing(self):
         model = run_path(str(Path(__file__).with_name("check_affine.py")))

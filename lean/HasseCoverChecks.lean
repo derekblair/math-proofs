@@ -47,7 +47,7 @@ import HasseWitnessChunks
 import HasseWitnessCompact
 import HasseCopyWitness
 import HassePairedBalance
-import HassePairedCuts
+import HasseActionRank
 import HasseColumnMasks
 import HasseMultiplyActions
 import HasseDivideActions
@@ -2202,6 +2202,24 @@ def reportActions (terms : ℕ) (h : Tally) : IO Unit := do
 def atRecords (l : Label pairedBody.Lbl) (_ : File Bus) : Bool :=
   pairedSite.right.right.left.left.left.atTest (some l)
 
+/-- This branch of the comparison test pops an empty operand and
+pushes a one. The position is discovered from live instructions. -/
+def atQuotient : Stop := fun l v => (expose pairedCode l v).code == 29
+
+def selectQuotient {I : Input} (p : Checkpoint I) (i : ℕ) : IO (Checkpoint I) := do
+  let r := p.observe 1
+  unless p.state.acc.hits 29 == i && r.2 == [29] && r.1.state.acc.hits 29 == i+1 do
+    throw <| IO.userError s!"missed quotient action {i+1} at {p.state.acc.steps}"
+  IO.println s!"PairedSelect 29 hit {i+1} at {p.state.acc.steps}."
+  return r.1
+
+def throughSamples (I : Input) : IO (Checkpoint I) := do
+  let mut p := Checkpoint.first I atQuotient
+  for i in List.range 49 do
+    let q ← selectQuotient p i
+    p := q.pause 256 2500000 (if i == 48 then atRecords else atQuotient)
+  return p
+
 def reportFocus (offset : ℕ) (xs : List ℕ) : IO Unit := do
   IO.println s!"PairedFocus n 0 at {offset} words {csv xs}."
 
@@ -2229,10 +2247,11 @@ still executes the program, with no injected record, return or stack. -/
 def paired : IO Unit := do
   let I := antichainInput 0
   let w := Reader.pairWidth 0 0
-  let records := Checkpoint.first I atRecords
+  let records ← throughSamples I
   let r := records.state
   let expected := Segment.packedRecords I
   unless r.pc.any (fun l => atRecords l r.stacks) && r.acc.steps == Segment.recordBoundary 0 &&
+      r.acc.hits 29 == 49 &&
       decide (∀ k, read k r.stacks = pack (expected k)) do
     throw <| IO.userError s!"affine record boundary after {r.acc.steps} transitions"
   IO.println s!"Affine paired records 49 terms 0 steps {r.acc.steps}."
@@ -2257,11 +2276,14 @@ def paired : IO Unit := do
   if full then
     let cleanup ← sample19 p
     let tailPos := Segment.pairedMinimum - 13
-    let tail := cleanup.seek 65536 (tailPos - cleanup.state.acc.steps)
+    let quotient ← selectQuotient (cleanup.pause 65536 Segment.pairedMinimum atQuotient) 49
+    let tail := quotient.seek 65536 (tailPos - quotient.state.acc.steps)
+    unless tail.state.acc.steps == tailPos && tail.state.acc.hits 29 == 50 do
+      throw <| IO.userError "missing last quotient or caller suffix"
     let doneRun := tail.ending
     let u := doneRun.1
     let out : Bus → Tape := fun k => if k = .output then signed 1 1 else []
-    unless tail.state.acc.steps == tailPos && doneRun.2.length == 13 &&
+    unless u.acc.hits 29 == 50 && doneRun.2.length == 13 &&
         u.pc.isNone && u.acc.steps == Segment.pairedMinimum &&
         decide (∀ k, read k u.stacks = out k) do
       throw <| IO.userError s!"affine continuation stopped after {u.acc.steps} transitions"

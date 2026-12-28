@@ -720,6 +720,8 @@ def check_focus(output, *, full):
     check_formulas(output, "AffineFocus", check_affine_focus.predictions(), count=4)
     check_formulas(output, "PairedFocus", check_paired_focus.predictions(full),
                    count=52 if full else 3)
+    check_formulas(output, "PairedSelect", check_paired_focus.select_rows(full),
+                   count=50 if full else 49)
 
 
 def check_short_solves(output, prefix, charge):
