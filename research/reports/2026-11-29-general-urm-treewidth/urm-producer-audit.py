@@ -281,6 +281,10 @@ def header_peak(parsed):
                *(header_peak(child) for child in children))
 
 
+def return_peak(parsed):
+    return 2+max(map(return_peak, parsed[0]), default=0)
+
+
 def check(edges, bags, totals, storage=None):
     q = max((x for bag in bags for x in bag), default=-1)+1
     tree = link.radix.normalize(q, edges, bags, [None]+[0]*(len(bags)-1))
@@ -344,6 +348,10 @@ def check(edges, bags, totals, storage=None):
     assert direct.stats == writer.stats and direct.circuit.count == writer.circuit.count
     assert direct.clock == writer.clock
     assert counts["header peak sum"] == expected_peak <= (5 << exponent)+1
+    assert counts["return peak sum"] == return_peak(content) <= 2*depth
+    assert counts["return reads"] == counts["return writes"] == 2*depth
+    assert counts["return tests"] == counts["return steps"] == 2*depth
+    assert counts["return moves"] == 4*depth
     assert counts["script nodes"] == 2*depth
     assert counts["script counts"] == depth+stats["raw rows"]
     assert counts["script flags"] == 2*stats["raw rows"]
@@ -363,9 +371,12 @@ def check(edges, bags, totals, storage=None):
     assert stats["raw rows"] <= visits and nested+len(tables[-1]) <= 2*visits
     assert counts["header moves"] == 2*headers <= 4*depth+12*visits
     assert counts["header moves"]+2*headers <= 8*depth+24*visits <= 32*(depth << exponent)
-    assert headers+counts["script carry tests"] <= len(tape)
+    scratch = counts["header moves"]+2*headers+counts["return moves"]+4*depth
+    assert scratch <= 16*depth+24*visits <= 40*(depth << exponent)
+    extra = headers+counts["script carry tests"]+counts["return tests"]
+    assert extra <= len(tape)
     assert counts["header reads"]+counts["header writes"] <= 2*len(tape)
-    assert counts["script controls"] == framing+counts["script carry tests"]+headers <= 2*len(tape)
+    assert counts["script controls"] == framing+extra <= 2*len(tape)
     assert counts["script gates"] <= stats["raw rows"]*frames.raw_price(b)
     counts["script writes"] = len(tape)
     if storage is not None:
@@ -388,6 +399,7 @@ def check(edges, bags, totals, storage=None):
     stats.update(trees=1, nodes=depth, pairs=len(data), inputs=len(bits), temporary=len(tape),
                  program=len(writer.tape), reversed=sum(x > y for x, y in pairs))
     totals["header peak"] = max(totals["header peak"], counts["header peak sum"])
+    totals["return peak"] = max(totals["return peak"], counts["return peak sum"])
     totals.update(stats)
 
 

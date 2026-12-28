@@ -102,6 +102,43 @@ def read_list(pull, field, item, header):
         result.append(item())
 
 
+def traverse(marker, close, tape, saved):
+    """Run until the root stop. Only the tags select where to return."""
+    def push(first, second):
+        tape.push(second)
+        tape.push(first)
+
+    push(0, 0)
+    down = True
+    steps = 0
+    while True:
+        steps += 1
+        if down:
+            tag = marker()
+            if tag == MARK+STOP:
+                push(0, 1)
+            elif tag == MARK+MARK:
+                push(1, 0)
+            else:
+                assert tag == STOP+STOP
+                result = close([])
+                down = False
+        else:
+            tag = tape.pop(), tape.pop()
+            tape.stats["tests"] += 2
+            if tag == (0, 0):
+                return result, steps
+            if tag == (0, 1):
+                result = close([result])
+            elif tag == (1, 0):
+                saved.append(result)
+                push(1, 1)
+                down = True
+            else:
+                assert tag == (1, 1)
+                result = close([saved.pop(), result])
+
+
 def link_from_bits(api, writer, canonical_fields, b, data, depth, suffix, totals, encode, fetch):
     """Compile a node as soon as its two fields arrive, carrying the
     left child's clock into the right. No graph or schedule is consulted.
@@ -143,12 +180,9 @@ def link_from_bits(api, writer, canonical_fields, b, data, depth, suffix, totals
         base = [1-edge, *pull(writer.s), *pull(writer.k)]
         return take, api.Source(base, code if edge else None)
 
-    def visit(fuel):
-        assert fuel > 0
-        arity = {(0, 0): 0, (1, 0): 1, (1, 1): 2}[tuple(pull(2, "nodes"))]
-        children = [visit(fuel-1) for _ in range(arity)]
+    def close(children):
         raw = read_list(pull, "counts", row, header)
-        groups = actions(arity+1)
+        groups = actions(len(children)+1)
         jobs = []
         for refs, seeds in api.attach(children, groups):
             if refs:
@@ -170,7 +204,11 @@ def link_from_bits(api, writer, canonical_fields, b, data, depth, suffix, totals
                 rows[i] = tag, old, writer.write("alt", x, y)
         return rows
 
-    root = visit(depth)
+    returns, saved = HeaderTape(), []
+    root, steps = traverse(lambda: pull(2, "nodes"), close, returns, saved)
+    assert not saved and steps == 2*depth == stats["nodes"]
+    returns.check(steps)
+    assert len(returns.cells) == returns.peak
     initial = (api.radix.slots.OFF,)*b, ()
     i = writer.scan(api.keys.tag(initial), root)
     writer.pin(root[i][2] if i < len(root) else writer.off)
@@ -183,12 +221,17 @@ def link_from_bits(api, writer, canonical_fields, b, data, depth, suffix, totals
     totals["script reads"] += pos
     totals["script framing"] += framing
     totals["script payload reads"] += payloads["reads"]
-    totals["script controls"] += framing+payloads["carry tests"]+header.stats["tests"]
+    totals["script controls"] += framing+payloads["carry tests"]+header.stats["tests"]+returns.stats["tests"]
     totals["script gates"] += payloads["tag gates"]+payloads["length gates"]
     totals["header moves"] += header.stats["left"]+header.stats["right"]
     totals["header peak sum"] += header.peak  # each tree starts with fresh scratch
     for key, amount in header.stats.items():
         totals["header "+key] += amount
+    totals["return moves"] += returns.stats["left"]+returns.stats["right"]
+    totals["return peak sum"] += returns.peak
+    totals["return steps"] += steps
+    for key, amount in returns.stats.items():
+        totals["return "+key] += amount
     for key in ("tag gates", "length gates", "carry tests"):
         totals["script "+key] += payloads[key]
     for key, amount in stats.items():
@@ -242,7 +285,63 @@ def check_nested():
     print("Nested header and suffix cases", cases, "peak live cells", largest)
 
 
+def check_returns():
+    """Compare with plane trees, including the exact contents left behind."""
+    def wire(tree):
+        return bytes((bool(tree), len(tree) == 2))+b"".join(map(wire, tree))
+
+    def height(tree):
+        return 1+max(map(height, tree), default=0)
+
+    def residue(tree, free):
+        if not tree:
+            return free
+        left = residue(tree[0], free[2:])
+        if len(tree) == 1:
+            return MARK+STOP+left
+        return MARK+MARK+residue(tree[1], left)
+
+    trees = {1: [()]}
+    for size in range(2, 9):
+        trees[size] = [(c,) for c in trees[size-1]]
+        for i in range(1, size-1):
+            trees[size].extend(product(trees[i], trees[size-1-i]))
+    cases = 0
+    for size, shapes in trees.items():
+        for tree in shapes:
+            bits = wire(tree)
+            for length in range(6):
+                for suffix in product(range(2), repeat=length):
+                    rest = bytes(suffix)
+                    bottom, free = STOP+rest, rest[::-1]+MARK
+                    tape = HeaderTape(bottom, free)
+                    saved = [rest]
+                    stream = iter(bits+rest)
+                    out, steps = traverse(lambda: bytes((next(stream), next(stream))), tuple, tape, saved)
+                    assert out == tree and tuple(stream) == suffix and saved == [rest]
+                    assert steps == 2*size == len(bits)
+                    tape.check(steps)
+                    assert tape.peak == 2*height(tree)
+                    assert len(tape.cells) == len(bottom)+max(len(free), tape.peak)
+                    assert tape.cells == bottom+STOP+STOP+residue(tree, free[2:])
+                    cases += 1
+    assert cases == 216*63
+    # Beyond Python's recursion limit. The long child can come first or last.
+    leaf, unary, join = STOP+STOP, MARK+STOP, MARK+MARK
+    for bits, depth in [(unary*4096+leaf, 4097), (join*2048+leaf*2049, 2049),
+                        ((join+leaf)*2048+leaf, 2049)]:
+        stream = iter(bits)
+        tape, saved = HeaderTape(), []
+        size, steps = traverse(lambda: bytes((next(stream), next(stream))),
+                               lambda children: 1+sum(children), tape, saved)
+        assert not saved and not list(stream) and steps == 2*size == len(bits)
+        assert tape.peak == 2*depth
+        tape.check(steps)
+    print("Return tape and suffix cases", cases, "plus three 4097-node trees")
+
+
 def main():
+    check_returns()
     check_nested()
     # Different shapes, empty groups, repeated keys, and arbitrary tails.
     cases = 0
