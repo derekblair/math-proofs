@@ -39,17 +39,17 @@ decreasing_by exact invoke_shorter bs xs
 
 theorem search_eq (u : Program.State b) (xs : Rows (Program.State b) R) (good : Sound xs)
     (tail : List Bool) (a : Tally (List Bool)) :
-    search (marks b) (encodeKey u) (pack (xs.map Prod.fst) ++ tail) a =
-      ⟨marks b,TableTape.seek b (encodeKey u) (pack (xs.map Prod.fst) ++ tail) a,
+    search (marks b) (encodeKey u) (TableTape.pack (xs.map Prod.fst) ++ tail) a =
+      ⟨marks b,TableTape.seek b (encodeKey u) (TableTape.pack (xs.map Prod.fst) ++ tail) a,
         probeSum payment u xs⟩ := by
   induction xs generalizing a with
-  | nil => simp only [List.map_nil,pack,List.cons_append,search,TableTape.seek,probeSum]
+  | nil => simp only [List.map_nil,TableTape.pack,List.cons_append,search,TableTape.seek,probeSum]
   | cons p xs ih =>
     obtain ⟨v,x⟩ := p
     have hv := Child.label_good v (good (v,x) (by simp))
     have rest : Sound xs := fun y hy => good y (List.mem_cons_of_mem _ hy)
     have cmp : compareBits (encodeKey u) (encodeKey v) = equalKey u v := rfl
-    simp only [List.map_cons,pack,List.cons_append,List.append_assoc]
+    simp only [List.map_cons,TableTape.pack,List.cons_append,List.append_assoc]
     rw [search,TableTape.seek,invoke_key v hv,probeRecord_key]
     by_cases hit : u = v
     · simp only [compareRow_key,probeSpec,cmp,equalKey_iff,probeSum,if_pos hit,add_zero]
