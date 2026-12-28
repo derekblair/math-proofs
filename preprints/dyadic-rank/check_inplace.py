@@ -2,7 +2,7 @@
 from collections import Counter
 from itertools import product
 
-from check_flat import Flat, dirty, need
+from check_flat import Flat, dirty, need, reserve
 from check_online_bank import check_image, check_reads
 from check_pages import width
 from check_relocate import check_page
@@ -15,8 +15,11 @@ def span(m, c):
 
 class InPlace(Flat):
     """The editor, payload shift and directory rewrite share one mutable array."""
-    def __init__(self, ram, extend):
+    def __init__(self, ram, extend, port=None):
         self.ram, self.extend = ram, extend
+        self.port, self.columns = port, 0
+        if port is not None:
+            assert not extend and len(ram)+1 == 1 << port
         self.k = self.m = self.c = self.d = self.base = self.end = 0
         self.reads = self.writes = self.pushes = 0
 
@@ -26,6 +29,13 @@ class InPlace(Flat):
             gap += 1
         used = sum(self.length(i) for i in range(self.m))
         s, d = max(self.m, gap+1), max(self.c, used+width)
+        if self.port is not None:
+            top, work = reserve(self.port, 0, s, d)
+            assert work == (2*s.bit_length()+2)*self.port
+            self.columns += work
+            if top is None or not width:
+                return None
+            assert top == span(s, d) <= len(self.ram)
         if (s, d) == (self.m, self.c):
             return gap
         end = span(s, d)
@@ -135,6 +145,48 @@ def trials(ops, stats):
     stats['histories'] += 1
 
 
+def circuit_trials():
+    """Exercise the actual adders even on a hit or an overflowing end."""
+    stats = Counter()
+    cases = ((1, 1), (3, 7), (6, 34), (64, 0), 0, 1, 1 << 65)
+    for ops in product(cases, repeat=4):
+        final = span(*need(ops))
+        for a in range(9):
+            initial = dirty(a)
+            pool = InPlace(initial[:], False, a)
+            for step, op in enumerate(ops, 1):
+                m, c = need(ops[:step])
+                z = span(m, c)
+                before = pool.probes
+                if isinstance(op, tuple):
+                    w, value = op
+                    old, writes = bytes(pool.ram), pool.writes
+                    gap = pool.prepare(w)
+                    assert (gap is None) == (z >= 1 << a)
+                    if gap is None:
+                        assert pool.ram == old and pool.writes == writes
+                        assert pool.probes-before <= 2*len(initial)
+                        stats['refusals'] += 1
+                        break
+                    assert pool.insert(w, value) == gap
+                else:
+                    pool.drop(op)
+                assert (pool.m, pool.c) == (m, c)
+                assert pool.probes-before <= 4*z+3*m*c.bit_length()+2*c
+                assert pool.ram[z:] == initial[z:]
+            else:
+                assert final.bit_length() <= a
+                stats['accepted'] += 1
+            h = len(ops)
+            assert (final.bit_length() <= a) == (pool.end == final)
+            assert pool.columns <= h*(2*h.bit_length()+2)*a
+            assert not pool.pushes and pool.probes <= 7*h*len(initial)
+            stats.update(runs=1, columns=pool.columns, probes=pool.probes,
+                         traffic=(a+2)*pool.probes+pool.columns)
+    assert stats['accepted']+stats['refusals'] == stats['runs']
+    return stats
+
+
 def signed_history():
     """Decode a suspended graph after growth and handle reuse. Enumerate its jobs."""
     stats = Counter()
@@ -168,6 +220,7 @@ def main():
     for case in ('payload_overlap', 'directory_overlap', 'fixed_base', 'slots_only', 'reuse'):
         assert stats[case]
     print('single bank', dict(stats))
+    print('carry guard', dict(circuit_trials()))
     pool, charge = history([(2, 1), (5, 21), 0, (4, 12)], 0, True, Counter())
     print('example (m, c, pushes, probes, charge)',
           (pool.m, pool.c, pool.pushes, charge-pool.pushes, charge))
