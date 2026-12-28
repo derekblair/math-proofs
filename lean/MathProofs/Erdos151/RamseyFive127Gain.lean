@@ -53,7 +53,8 @@ theorem lower (h : Rows A L) (m : mass A univ = 254)
     · have := Low127.few_fives h.thin m small
       omega
     omega
-  exact FivePacking.at_most_two h.thin (by omega) fun _ i => (mem_filter.mp i).2.1
+  exact FivePacking.at_most_two (F := markedFives A L) h.thin (by omega)
+    fun _ i => (mem_filter.mp i).2.1
 
 theorem counts (h : Rows A L) (m : mass A univ = 254)
     (t : (blank L).card = 5) (p : (once L).card = 23) (s : (∑ x, (L x).card) = 41) :
