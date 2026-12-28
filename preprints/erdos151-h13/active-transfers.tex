@@ -5,9 +5,9 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--411}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--419}
 \author{Math Proofs project}
-\date{27 December 2026}
+\date{28 December 2026}
 
 \begin{document}
 \maketitle
@@ -66,6 +66,9 @@ all the spare degrees at a vertex with no triple neighbor.
 Sections 404--411 exclude six blanks with $21$ private vertices
 and $40$ incidences by counting the contacts of two doubles
 with a matching on five triples.
+Sections 412--419 limit the blanks that can meet a vertex
+with multiple marks and remove three further combinations
+at $127$, $128$ and $129$ edges.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -5538,9 +5541,164 @@ The last column also uses Sections 263--264.
 \end{array}
 \]
 
+\section*{Free places at six blanks (Sections 412--419)}
+
+\begin{proposition}
+In the long test with $t=6$ and $p=21$ the triples induce
+a matching, allowing isolated vertices. The doubles have
+distinct labels. At $127$ edges we have $s\ne41$, and from
+$128$ through $130$ edges we have $s\ne42$.
+\end{proposition}
+
+\begin{proof}
+Keep $x,U,T$ from Section 404. The private groups consist
+of three full groups of four and three small groups of three.
+Let $C_1,C_2,C_3$ count the contacts of the small groups with
+the blanks. A place at a blank is used if occupied by another
+blank or a private vertex. Write $B$ for the blanks using at
+most seven places. Only they can meet $U$. Every blank
+missing a private group belongs to $B$, since it sees the
+corresponding mark somewhere.
+
+Let $Z$ consist of blanks missing all three small groups.
+Their neighbors outside $U$ are independent and use at most
+the three marks of full groups. Thus by Section 35 at most
+six places are used at each blank of $Z$. Allowing eight
+contacts per full group as a lower bound gives
+\[
+ x+C_1+C_2+C_3+|B|+|Z|\le24.
+\]
+
+\smallskip
+\noindent\emph{Missed blanks.}
+For now count degrees among blanks only. Suppose a small
+group misses a blank of degree $d$. Together with the group,
+the $5-d$ other blanks nonadjacent to this blank have
+independence cap three. As in Section 35 each must hit the
+group, and at most three can have just one neighbor in it.
+This costs at least $2(5-d)-3$ contacts.
+
+Thus a small group of cost at most five misses a blank of
+positive degree, and if that degree is one, it also misses
+the blank's only neighbor. At cost at most four there are at
+least two missed blanks, both of degree at least two. They
+are adjacent since otherwise they and the group would be an
+independent five.
+
+\smallskip
+\noindent\emph{At most two blanks with room.}
+Suppose $|B|\ge3$. By Section 320 each $C_i\ge4$ and
+$x\ge6$, so $x$ is six or eight. An isolated blank would
+leave five blanks of independence cap two, requiring five
+edges. Hence at most $x-6$ blanks have degree at least two.
+
+If $x=6$, each $C_i\ge5$ by Section 320. Thus all equal
+five, $|B|=3$ and $Z$ is empty. Every small group misses a
+matching edge in $B$. There is room for only one such edge,
+putting its two ends in $Z$.
+
+If $x=8$, the three costs total at most thirteen. At least
+two groups cost four and miss the same two blanks of degree
+at least two. If the third costs four as well, $|Z|\ge2$
+and the left side of the displayed inequality is at least
+$8+12+3+2=25$. Otherwise the third costs five, $|B|=3$
+and $Z$ is empty. The third group misses either a blank
+of degree at least two or both ends of an edge in $B$.
+Either choice puts a blank in $Z$.
+
+We have proved $|B|\le2$. When $|B|=2$, either $x=6$
+and some small group costs five, or $x\ge8$ and some small
+group costs four. In both cases the two blanks are adjacent.
+Consequently each vertex in $U$ sees at most one blank.
+A repeated double would need four contacts by Section 405.
+All pairs are therefore distinct. In particular, a four-mark
+vertex sees at most one positive vertex, since only the
+complementary pair is possible. At $s=41$ it would need
+$133-e$ units of neighboring deficit with at most
+$1+259-2e$ available by Section 407, impossible for $e\ge128$.
+
+\smallskip
+\noindent\emph{Complementary triples.}
+Suppose a triple has two neighbors in $T$. Its label and the
+complementary label each have at most two copies by Section 410.
+On each side keep the private vertices using its marks and the
+blanks missed by all its copies. By Section 318 the respective
+bounds with one or two copies are $17$ and $13$. The sides
+keep all $21$ private vertices and count at least four blanks
+twice. Since $21+8>13+13$, the center has just one copy.
+It meets both opposite copies. By triangle freedom every blank
+counts at least once. This gives $21+6+4>17+13$, again
+impossible. Thus $T$ induces a matching. For $s=42$ the
+excess is seven and Sections 370--371 require a path on
+three vertices when $e\ge128$.
+
+\smallskip
+\noindent\emph{The gain at $127$ edges.}
+Now let $e=127$, $s=41$ and let $q$ count the four-mark
+vertices. Use the notation $w,P,R,G$ of Section 358.
+Two of the at least four blanks outside $B$ must be adjacent
+by Section 35. Their open neighborhoods are disjoint and
+lie outside $U$. Each neighborhood needs at least two units
+of degree deficit by Section 229. For a vertex of label
+size $i$, degree $d$ and gain $a$ as in Section 238, put
+$r=(8-d)[i\le1]$. For $5\le d\le8$ and $d+i\le9$ the gain
+formulas give
+\[
+ 4i+6[i=0]+2[i=1]+2[i=4]+5r+2d\le a+22.
+\]
+Summing with $\sum r\ge4$ gives $G\ge22+2q$.
+Section 358 with $P\ge42$ requires
+\[
+ w\ge 2G+R-8\ge36+4q+R.
+\]
+
+There are $6-2q$ triples and $1+q$ doubles. The triples and
+four-mark vertices cost at least $12-q$ units of deficit.
+The disjoint neighborhoods of the four-mark vertices cost
+at least $6q$ more by Sections 228--229. With eighteen
+available we have $q\le1$. Let $M$ be twice the number of
+matching edges, $h$ the contacts between triples and doubles,
+and $b$ the edge count on the doubles. Each double misses
+an end of every matching edge. Thus
+\[
+ 2h\le(1+q)(2|T|-M),\qquad w\le4(M+h)+2b+6q.
+\]
+If $q=1$ then $M+h\le8$, so $w\le40$. Equality forces
+$b=1$ and $R=0$. The two silent doubles use only the
+three small marks by Section 63. Their pairs must intersect,
+contradicting adjacency.
+
+If $q=0$ then $w\le24+2M\le36$. Hence $M=6$ and $R=0$.
+Every mark occurs at most three times among the six matched
+triples, and the silent double uses only small marks. No row
+has more than seven entries. Section 278 now allows all
+fifteen restorations without a loss, replacing $1038$ by
+$1040$ in Section 358. This requires $w\ge38$, a contradiction.
+\end{proof}
+
+\noindent\textbf{Section 419.}
+The replay \texttt{six\_places.py} checks the local restrictions
+and the changes in the long test. The last column includes
+the external exclusions of Sections 263--264.
+\[
+\begin{array}{c|r|l|r|r}
+e & \text{Section 411} & (t,p,s)\ \text{removed} & \text{Section 419} &
+ \text{external}\\ \hline
+126 & 410 & \text{none} & 410 & 408\\
+127 & 393 & (6,21,41) & 392 & 390\\
+128 & 311 & (6,21,42) & 310 & 308\\
+129 & 202 & (6,21,42) & 201 & 200\\
+130 & 94 & \text{none} & 94 & 94\\ \hline
+ & 1410 & & 1407 & 1400
+\end{array}
+\]
+These are necessary conditions only. For $t=6$ and $p=21$,
+the remaining entries have $s=42$ at $127$ edges or $s=41$
+at $128$ or $129$ edges.
+
 \medskip
-\noindent Tranche 69 is partial and Lean is UNVERIFIED.
+\noindent Tranche 70 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 411.
+coordinator builds through Section 419.
 \end{document}
