@@ -125,8 +125,8 @@ and arithmetic through both indexing walks. A terminating interpreter
 connects production, delivery, screening and the individual
 decisions. Its transitions still include whole subroutines.
 The drafts bound the persistent files at block boundaries and
-the field and selector heads inside blocks. They read compatibility
-from two positioned child rows. A tagged unary parameter supplies
+the field and selector heads inside blocks. Nested table passes
+deliver the marked keys for compatibility. A tagged unary parameter supplies
 both widths for reading complete payloads. Serial density and
 order tests start from aligned rank records.
 The drafts include the cost of generating the loop counters.
@@ -5544,6 +5544,25 @@ An insertion reads one row. A join reads both rows after the
 compatibility inspection. The loaded words supply the fixed
 input ports. Their projection to individual records is grouped.
 
+\paragraph{Supplying marked rows (unverified Lean drafts).}
+Use the earlier round trip on each packed table with its unary
+slot tape. The outward pass reverses the table. On the return,
+one copy of a key rebuilds the table and another goes to the
+client. A single push restores the marker on the deposited copy.
+At a join, retain the left key while running a complete round
+trip on the right. Forward the returned right table and slot tape
+to the next invocation. Push both markers per pair. This gives
+the nested right folds on the two original lists, including when
+one is empty, and restores both tables with their suffixes.
+No list of row positions is required.
+
+For table lists $X,Y$, let $C(X)$ be the earlier frame charge for
+the round trip. The pass charges including marker writes are
+$C(X)+2|X|$ and
+$C(X)+|X|(C(Y)+4|Y|)$ respectively. Client work is separate.
+The client receives the full payloads and, at joins, the cached
+bit. These scans still use grouped calls and tape handoffs.
+
 \paragraph{Serial admission on aligned records (unverified Lean drafts).}
 Write an enable bit and a result bit for every position, evaluating
 even disabled tests. A stack supplies the last pair first. Two pops,
@@ -5589,12 +5608,13 @@ corresponding circuit price.
 Both filters can supply the raw writer with the same admitted
 tape and unchanged traffic and control counts. For $\ell=b+m$,
 the old side price $C$ is at least $\ell(\ell(6w+13)+3)$.
-Hence $L\le64C+100$, and generating both dimensions costs at
-most $64(C+1)$. Every group has at least one proposal in its
+Hence $L\le64C+100$. Generating both dimensions and pushing up
+to two markers costs at most $64(C+1)$. Every group has at least one proposal in its
 allowance. The original insertion and join prices include one
 and three final gates respectively. Thus loading and testing
-fit $160$ times the group charge, and generating both dimensions
-brings the factor to at most $224$. Sum over the child scans,
+fit $160$ times the group charge. Dimensions and markers bring
+the factor to at most $224$. The earlier frame account covers
+the round trips. Sum over the child scans,
 including failed proposals and allowing the insertion budget
 even at occupied slots. Induction over the decoded tree gives
 the same factor against the producer gate tally. Retaining the
@@ -5604,8 +5624,9 @@ $1+34+5\cdot34+224=429$. Two applications of the earlier
 amplification inequality suffice since $21^2\ge429$.
 This raises the common exponent by ten.
 
-Supplying the tagged parameter, scheduling the two heads and
-routing the rank and enable fields into aligned records remain open.
+Supplying the tagged parameter and the scan slot tapes, implementing
+the grouped handoffs and routing the rank and enable fields into
+aligned records remain open.
 
 The unit per visit leaves work unmeasured. Outside the serial
 passes the circuits still assume fixed positions, free wiring and fan-out.
@@ -6051,7 +6072,9 @@ The largest retained sum for a solve was 42,573 cells.
 Reading the 215 marked pairs including tag restoration and clock
 generation cost 136,129. The full reader recovered 14,426 payload
 bits in 570 reads and restored all 570 heads. It used 637,890
-units in addition to 157,063 for the dimensions. The two-bit
+units in addition to 157,063 for the dimensions. The 69 table
+round trips used 752 frame calls and restored the tables and
+suffixes. Marker pushes cost 1,140 units. The two-bit
 interpreter passed 32,764
 tests with complete and truncated tapes. Serial admission agreed
 with the earlier circuit on 11,270 insertion and 27,271 join

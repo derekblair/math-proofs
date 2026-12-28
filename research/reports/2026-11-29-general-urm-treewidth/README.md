@@ -2230,6 +2230,17 @@ the combined header and payload. The [two filter paths](URMRosterLoaded.lean)
 use the returned words on the fixed ports. Insertion needs one
 such load and a join needs two, after inspection of the pair.
 
+The [table pass](URMFeedPass.lean) restores the marker on each
+deposited key for two units. At a [join](URMFeedNest.lean) an
+outer return pass holds one left key during a full right round
+trip. The next iteration receives the returned right table and
+slot tape. The [client](URMRosterSchedule.lean) gets the payloads
+and cached bit in nested right-fold order. Both tables and any
+suffixes are restored. The [pass sums](URMRosterPassCost.lean)
+charge four units per pair for both marker writes. The [tree
+bound](URMRosterRoute.lean) uses the earlier frame charge for the
+round trips and includes the marker writes with the new groups.
+
 The [serial filters](URMRosterAdmission.lean) take aligned lists
 of grouped records. Each position supplies an enable bit and
 a test result, even if disabled. The [two-bit interpreter](URMRosterStep.lean)
@@ -2259,7 +2270,7 @@ the same admitted tape with unchanged traffic and control counts.
 The [tree sum](URMRosterTree.lean) includes rejected proposals
 and allows insertion work even at occupied slots. [Loading and
 testing](URMRosterLoadFee.lean) fit 160 times the original group
-charge. Generating both dimensions per group brings the factor
+charge. Generating both dimensions and writing markers per group brings the factor
 to 224 against the producer gate tally. The [named estimate](URMDecisionAdmission.lean)
 keeps the original cost and separately includes compatibility,
 packed inspection, full loads, dimensions and serial admission.
@@ -2310,8 +2321,8 @@ the square of that price.
 
 The full bit-time proof remains **written only**. These estimates
 cover the specified heads. Global peak storage remains open.
-The producer still needs to supply the tagged parameter, position both
-heads and route the ranks and enables into aligned records. Some
+The producer still needs to supply the tagged parameter and slot
+tapes and route the ranks and enables into aligned records. Some
 operations still pass whole lists, and the unit per candidate
 visit leaves work unmeasured. Open costs include
 other field transfers, physical access to other stacks and remaining reader buffers,
@@ -2345,8 +2356,10 @@ The [marked row replay](urm-feed-audit.py) inspected 215 pairs
 at four joins, restoring the tagged heads and generating the clock
 for a total of 136,129 units including compatibility. The [full
 reader](urm-feed-load-audit.py) restored 392 synthetic rows and
-570 producer rows. The producer loads delivered 14,426 payload bits
-for 637,890 units, plus 157,063 for generating both dimensions.
+570 producer rows. The 69 table round trips made 752 frame calls
+and restored the tables and suffixes. The loads delivered 14,426
+payload bits for 637,890 units, plus 157,063 for generating both
+dimensions and 1,140 for the marker writes.
 The [serial
 admission replay](urm-roster-audit.py) checked 32,764 mask runs,
 including 10,920 truncated tapes. Against the earlier circuit it

@@ -4130,6 +4130,31 @@ insertion and two at a join after the compatibility inspection.
 Projection onto the old fixed ports and alignment of the ranks
 and activity bits remain grouped.
 
+### Scheduling the row calls (PARTIAL, Lean UNVERIFIED)
+
+The [unary pass](URMFeedPass.lean) takes a packed table and a
+unary slot tape. The [frame reader](URMFrameReturn.lean) reverses
+the table and rebuilds it. On the return pass an independent copy
+of each key receives a new marker. A [join](URMFeedNest.lean)
+holds the deposited left key over an entire right round trip.
+The outer accumulator threads the resulting right tape and its
+slots into the next scan. Every pair receives two fresh markers,
+even when the left key is unchanged. Empty tables issue no pair
+calls. The [reader](URMRosterSupply.lean) supplies the words and
+compatibility bit. Its [callback order](URMRosterSchedule.lean)
+is the nested right fold over the two original tables, with
+both packed tables and their suffixes restored.
+
+Write $C(X)$ for the two frame passes on $X$. The [charges](URMRosterPassCost.lean)
+for supplying the marked keys are $C(X)+2|X|$ at insertion and
+$C(X)+|X|(C(Y)+4|Y|)$ at a join. The frame terms are already in
+the earlier account. The new group allowances absorb the marker
+writes. The [tree sum](URMRosterRoute.lean) also includes the
+observed setup and load charges and the per-proposal allowances.
+The bound uses the earlier costs for the two table passes.
+Their grouped handoffs and the client calls still require a
+uniform controller.
+
 ### Serial tests of aligned ranks (PARTIAL, Lean UNVERIFIED)
 
 For each position, even when disabled, evaluate its predicate
@@ -4178,10 +4203,11 @@ Traffic and control counts agree with the earlier ones.
 
 For $\ell=b+m$ the earlier side price $C$ is at least
 $\ell(\ell(6w+13)+3)$. A full load fits $64C+100$, and dimension
-generation fits $64(C+1)$. Each group budgets at least one
+generation with up to four units for markers fits $64(C+1)$.
+Each group budgets at least one
 proposal. Its price includes one final gate at insertion and three
 at a join. Thus [loading and screening](URMRosterLoadFee.lean)
-fit 160 times the group charge. With dimensions the factor is 224.
+fit 160 times the group charge. With dimensions and markers the factor is 224.
 The [tree induction](URMRosterTree.lean) includes every proposal,
 also reserving the insertion budget at occupied slots. The
 [named estimate](URMDecisionAdmission.lean) adds the packed pair
@@ -4193,8 +4219,8 @@ inequality still add just ten to the common degree.
 
 These are mathematical cost sums. Other transitions still
 group operations and pass live lists between subroutines.
-Supplying the tagged parameter, positioning both table heads
-and aligning the enabled rank records remain open.
+Supplying the tagged parameter and scan slot tapes and aligning
+the enabled rank records remain open.
 
 A unit per visit remains. The counts assume free constants,
 fixed port layouts and wiring. Open costs include other field
@@ -4250,6 +4276,15 @@ checked decoding and restored live and stale cells.
 | 140 insertion | 140 | 3,050 | 64,320 | 133,250 |
 | 215 join | 430 | 11,376 | 92,743 | 504,640 |
 | Total | 570 | 14,426 | 157,063 | 637,890 |
+
+The same replay checked the schedule on six synthetic inputs
+including empty tables, then on the producer tables. The latter
+made 44 insertion round trips and 25 round trips for joins.
+The 752 frame calls cost 17,095,174 units. The 20,860 existing
+output writes were tracked separately. Marker writes added 280
+units for insertions and 860 for joins. Each repeated scan used
+the preceding right tape and slot stack. The replay checked the
+reverse callback order and both final tables with suffixes.
 
 The [serial replay](urm-roster-audit.py) ran every mask program
 of length zero to twelve with both starting accumulators and two

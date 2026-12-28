@@ -17,7 +17,7 @@ On nibbles, fetch and the requested hard reset to
 [e1bf79c81e0666fd3a6c65a3103c944c33faf71e](https://github.com/derekblair/math-proofs/commit/e1bf79c81e0666fd3a6c65a3103c944c33faf71e)
 left the worktree clean. Checkpoints went to `research/general-urm-treewidth-ethtight`.
 GitHub reported [PR #197](https://github.com/derekblair/math-proofs/pull/197)
-open and draft at `051c9e167331b407a03634072fca2720479b986c`.
+open and draft at `261bcb40a2f9a36eff5d19dbdadc3ab04f249fff`.
 
 ### New proof drafts
 
@@ -54,6 +54,15 @@ open and draft at `051c9e167331b407a03634072fca2720479b986c`.
   It restores the marked source, paying at most $86W+11(3b+m+3)+67$
   for $W$ payload bits and $m$ occurrences. The [filters](research/reports/2026-11-29-general-urm-treewidth/URMRosterLoaded.lean)
   receive the delivered words on the earlier fixed ports.
+- [Unary](research/reports/2026-11-29-general-urm-treewidth/URMFeedPass.lean)
+  and [nested](research/reports/2026-11-29-general-urm-treewidth/URMFeedNest.lean)
+  frame passes supply the marked keys from packed tables with
+  arbitrary tails. Each repeated inner pass receives the preceding
+  right table and slots. The [schedule](research/reports/2026-11-29-general-urm-treewidth/URMRosterSchedule.lean)
+  delivers payloads and cached bits in right-fold order, restoring
+  both tables. The [tree estimate](research/reports/2026-11-29-general-urm-treewidth/URMRosterRoute.lean)
+  uses the frame account for the round trips and the new group
+  allowances for the two or four units of marker writes per call.
 - The [two-bit fold](research/reports/2026-11-29-general-urm-treewidth/URMRosterStep.lean) includes a failed fetch
   and handles truncated instructions. [Density](research/reports/2026-11-29-general-urm-treewidth/URMRosterDensity.lean)
   uses strict comparisons and widened increments, including zero
@@ -65,7 +74,7 @@ open and draft at `051c9e167331b407a03634072fca2720479b986c`.
   can use either screened tape with unchanged output.
 - Per proposal the serial work fits 32 times the earlier gate
   price. Including [full loads](research/reports/2026-11-29-general-urm-treewidth/URMRosterLoadFee.lean) gives 160
-  times the group charge and generating dimensions gives 224.
+  times the group charge. With dimensions and markers this gives 224.
   The [tree induction](research/reports/2026-11-29-general-urm-treewidth/URMRosterTree.lean) includes rejected
   proposals and reserves insertion work even at occupied slots.
   The [solver](research/reports/2026-11-29-general-urm-treewidth/URMDecisionSolver.lean) keeps all earlier charges
@@ -76,7 +85,7 @@ open and draft at `051c9e167331b407a03634072fca2720479b986c`.
   still add ten to the common degree.
 
 **Open.** The full bit-time proof remains written only. Supply
-the unary parameter and schedule the table heads at the markers.
+the tagged unary parameter and the slot tapes for the frame passes.
 Projection and alignment of proposal, rank and enable fields are
 grouped. The accounting sums are observers. A unit per candidate
 visit remains. Other circuits and controllers, constants, wiring,
@@ -94,6 +103,8 @@ physical machine.
 | `8d0d244d4e`, `5f696deb0d`, `8c67438182`, `32e4599125` | Mask controller, producer replay, raw writer, paper and forest report |
 | `1e9103c95c`, `ad6f4e6e66`, `c5e9c4d3c6`, `80ccae3e00` | Full payloads, clocks, charged loads, dimension supply and replay |
 | `2d4011daf1`, `051c9e1673` | Revised paper and both reports |
+| `ea6296fa0b`, `1d3ca6fd32` | Verification notes and explicit payload port names |
+| `4dd2875342`, `261bcb40a2` | Restored table passes, callback order, scheduled work and replay |
 
 ### Finite checks on nibbles
 
@@ -104,6 +115,11 @@ physical machine.
 | [Packed compatibility](research/reports/2026-11-29-general-urm-treewidth/urm-feed-audit.py) | 215 pairs, 79 passing, 430 restored heads, 136,129 work |
 | [Full reads](research/reports/2026-11-29-general-urm-treewidth/urm-feed-load-audit.py) | 392 synthetic loads and 570 producer loads, 14,426 producer payload bits, 637,890 load work plus 157,063 for dimensions |
 | [Serial filters](research/reports/2026-11-29-general-urm-treewidth/urm-roster-audit.py) | 32,764 mask executions, 9,000 synthetic rows, 38,541 producer proposals, 461 admitted, 1,198,118,034 test work |
+
+The complete reader also checked 69 round trips on the producer
+tables, including 752 frame calls and 1,140 units of marker work.
+Six additional schedules included empty tables. Callback and tape
+handoffs remain grouped.
 
 The first integer oracle failed on oversize synthetic rows.
 The corrected reference checks the circuit's $(d+1)$-bit count
@@ -117,10 +133,10 @@ word cost formulas and checks against the circuit. See the
 ### Static checks and coordinator handoff
 
 The [driver](research/reports/2026-11-29-general-urm-treewidth/check.sh)
-passed `bash -n`. All 1,112 Lean files occur once, with 1,532
-local imports in order and 4,280 distinct axiom queries. The
-solver reaches 1,050 modules with 4,053 queries, including all
-37 new files. Each of the 139 theorem drafts in those files has
+passed `bash -n`. All 1,118 Lean files occur once, with 1,542
+local imports in order and 4,296 distinct axiom queries. The
+solver reaches 1,056 modules with 4,069 queries, including all
+43 new files. Each of the 155 theorem drafts in those files has
 a query. Five earlier Lean files changed, adding four queries
 in [the reserve](research/reports/2026-11-29-general-urm-treewidth/URMRoomReserve.lean).
 The dossier whole-word scan found zero occurrences of `sorry`,
@@ -145,7 +161,8 @@ From the dossier run `python3 -B urm-repair-log.py LOG` and
 `python3 -B urm-repair-log.py --all LOG`. Check in particular
 `Relay.count_le`, `Span.full`, `Room.keep_all_le`, `rowClockRun_eq`,
 `loadRow_eq`, `Roster.replay_eq`, `loadJoin_eq`, `generated_layers`,
-`Roster.tree_bound`, `admission_le` and `decision_solver`.
+`pairRun_eq`, `Roster.tree_bound`, `scheduled_le`, `admission_le`
+and `decision_solver`.
 
 Both reports and the [paper source](preprints/general-urm-treewidth/paper.tex)
 are updated. The [PDF](preprints/general-urm-treewidth/paper.pdf)
@@ -7479,8 +7496,9 @@ Tranche 67 adds elementary selectors, storage samples inside
 blocks, generation of both width clocks from a tagged parameter,
 full reads at marked rows and serial admission on aligned records.
 The solver estimate includes those work sums over the decoded tree.
-The input still needs to supply the tagged parameter, schedule
-both table heads and align the grouped fields.
+Table passes now schedule the marked keys in right-fold order.
+The input still needs to supply the tagged parameter and the
+scan slot tapes. Alignment of the grouped fields remains open.
 Full bit costs remain open for remaining dimension routing and
 controller generation, other field transfers and lists,
 physical access to remaining stacks,
