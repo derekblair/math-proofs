@@ -12793,6 +12793,18 @@ open HasseJump.Clique HasseTreedepth Param
 #print axioms HasseJump.Clique.Search.Saturated.Pentagon.size
 #check HasseJump.Clique.Search.Saturated.Pentagon.whole
 #print axioms HasseJump.Clique.Search.Saturated.Pentagon.whole
+#check HasseJump.Clique.Search.Saturated.Pentagon.arc
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.arc
+#check HasseJump.Clique.Search.Saturated.Pentagon.arcDecidable
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.arcDecidable
+#check HasseJump.Clique.Search.Saturated.Pentagon.edge_iff
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.edge_iff
+#check HasseJump.Clique.Search.Saturated.Pentagon.base
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.base
+#check HasseJump.Clique.Search.Saturated.Pentagon.Segment
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.Segment
+#check HasseJump.Clique.Search.Saturated.Pentagon.start
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.start
 #check HasseJump.Clique.Search.Saturated.Pentagon.cyclic
 #print axioms HasseJump.Clique.Search.Saturated.Pentagon.cyclic
 #check HasseJump.Clique.Search.Saturated.Pentagon.large
@@ -12863,6 +12875,14 @@ open HasseJump.Clique HasseTreedepth Param
 #print axioms HasseJump.Clique.Search.Saturated.Local.query_time
 #check HasseJump.Clique.Search.Saturated.Local.indexing_time
 #print axioms HasseJump.Clique.Search.Saturated.Local.indexing_time
+#check HasseJump.Clique.Search.Saturated.Pentagon.Segment.step
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.Segment.step
+#check HasseJump.Clique.Search.Saturated.Pentagon.segment
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.segment
+#check HasseJump.Clique.Search.Saturated.Pentagon.short
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.short
+#check HasseJump.Clique.Search.Saturated.Pentagon.three
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.three
 
 example (p : Poset) (d : Bool) (k : ℕ) :
     Search.Saturated.wins d p k = true ↔ Search.Profiles.width d p ≤ k :=
@@ -12899,8 +12919,8 @@ example (M : CostModel) :
 
 example (n : ℕ) (d : Bool) :
     let p := Search.Saturated.Pentagon.tail n
-    Search.Profiles.width d p ≤ 5 ∧ 4^(n+5) ≤ (Search.Saturated.Local.directory d p).length :=
-  ⟨Search.Saturated.Pentagon.bounded n d,Search.Saturated.Pentagon.long d n⟩
+    Search.Profiles.width d p = 3 ∧ 4^(n+5) ≤ (Search.Saturated.Local.directory d p).length :=
+  ⟨Search.Saturated.Pentagon.three n d,Search.Saturated.Pentagon.long d n⟩
 
 #eval show IO Unit from do
   let p := Search.Parts.chain 3
@@ -12914,7 +12934,8 @@ example (n : ℕ) (d : Bool) :
 #eval show IO Unit from do
   let p := Search.Parts.chain 3
   let q := Search.Saturated.Pentagon.tail 2
-  unless Search.Woods.passes (Search.Parts.chain 0) &&
+  unless Search.Saturated.Pentagon.base.nodes == 15 &&
+      Search.legal Search.Saturated.Pentagon.base && Search.Woods.passes (Search.Parts.chain 0) &&
       Search.Woods.order p == [0,1,2] && (Search.Woods.raw p).2.2.length == 13 &&
       !Search.Woods.eligible q && Search.Woods.order q == [6,5] &&
       (Search.Profiles.quotient q).code.N == 7 && Search.Band.spread q == 3 do
@@ -14713,5 +14734,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 996 || decls == 0 then throwError "Expected 996 project modules, found {mods}"
+  if mods != 998 || decls == 0 then throwError "Expected 998 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

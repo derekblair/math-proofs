@@ -869,3 +869,5 @@ import MathProofs.HasseJump.ExpressionSaturateRows
 import MathProofs.HasseJump.ExpressionSaturateWriter
 import MathProofs.HasseJump.ExpressionSaturateObstruction
 import MathProofs.HasseJump.ExpressionSaturateQueries
+import MathProofs.HasseJump.ExpressionSaturateBase
+import MathProofs.HasseJump.ExpressionSaturateTail
