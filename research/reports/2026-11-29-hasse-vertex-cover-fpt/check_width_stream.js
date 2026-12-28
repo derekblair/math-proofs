@@ -1,0 +1,111 @@
+"use strict";
+
+// One label dispatch per transition of the parsed unary width program.
+// Only local counts cross the JSON boundary. The absolute end position
+// of this stage already exceeds the exact integer range of Number.
+const {readFileSync} = require("node:fs");
+const assert = require("node:assert/strict");
+const {code, entry, m, rows, resume, drain} = JSON.parse(readFileSync(0, "utf8"));
+const square = m*m, cube = square*m;
+assert(Number.isSafeInteger(8*cube) && 0 < rows && 2*rows <= square);
+const height = new Float64Array(10);
+let pc = entry, steps = 0;
+height[1] = m;
+
+function expect(word, count = 1) {
+    for (let i = 0; i < count; ++i) {
+        const ins = code[pc];
+        const src = ins[0];
+        let actual = 1;
+        if (src !== -1 && height[src] === 0) {
+            actual = 5;
+            pc = ins[4];
+        } else {
+            if (src !== -1) {
+                --height[src];
+                actual = 7;
+            }
+            if (ins[1] !== -1) {
+                ++height[ins[1]];
+                actual = 5*actual + 4;
+            }
+            if (ins[2] !== -1) {
+                ++height[ins[2]];
+                actual = 5*actual + 4;
+            }
+            pc = ins[3];
+        }
+        if (actual !== word) {
+            throw new Error(`word ${actual}, expected ${word} at local step ${steps}`);
+        }
+        ++steps;
+    }
+}
+
+function restore(n) {
+    expect(5);
+    expect(39, n);
+    expect(5);
+}
+
+function copy() {
+    expect(199, m);
+    expect(5);
+    expect(39, m);
+    expect(5);
+}
+
+function product(isCube, first, end) {
+    const test = pc;
+    for (let j = first; ; ++j) {
+        assert.equal(pc, test);
+        const expected = isCube
+            ? [0, m, 1, m, m, square-j, m*j, j, 0, 0]
+            : [0, m, 1, m-j, m, m*j, 0, j, 0, 0];
+        assert.deepEqual(Array.from(height), expected);
+        if (j === end) return;
+        expect(39);
+        copy();
+    }
+}
+
+function stop() {
+    return [steps, pc, Array.from(height)];
+}
+
+function restart([label, registers]) {
+    steps = 0;
+    pc = label;
+    height.set(registers);
+}
+
+expect(5, 2);
+expect(9);
+for (let j = 0; j < m; ++j) {
+    expect(39);
+    expect(199);
+    expect(5);
+    expect(39);
+    expect(5);
+}
+restore(m);
+copy();
+product(false, 0, m);
+restore(m);
+const boundary = stop();
+product(true, 0, rows);
+const front = stop();
+
+restart(resume);
+assert.equal(pc, boundary[1]);
+product(true, square-rows, square);
+restore(square);
+const back = stop();
+
+restart(drain);
+for (const n of [square, m, m, 1, m]) {
+    expect(7, n);
+    expect(5);
+}
+assert.equal(pc, -1);
+console.log(JSON.stringify([boundary, front, back, stop()]));

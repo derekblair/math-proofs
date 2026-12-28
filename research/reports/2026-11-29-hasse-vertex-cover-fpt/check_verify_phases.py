@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+from shutil import which
 import subprocess
 import sys
 from runpy import run_path
@@ -343,6 +344,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_address_tags.py", driver["REPORT"] / "check_tag_pattern.py",
                      driver["REPORT"] / "check_issued_ranges.py", driver["REPORT"] / "check_gap_replay.py",
                      driver["REPORT"] / "check_width_ledger.py",
+                     driver["REPORT"] / "check_width_stream.py", driver["REPORT"] / "check_width_stream.js",
                      driver["REPORT"] / "check_word_runs.py", driver["REPORT"] / "check_word_path.py",
                      *driver["REPORT"].glob("check_paired*.py"),
                      *driver["REPORT"].glob("check_edge*.py"), *driver["REPORT"].glob("check_grid*.py"),
@@ -1363,6 +1365,39 @@ class ReceiptTests(TestCase):
             for field in ("1092163 ", "5,5.", "distinct ", "missing ", "gaps ", "shortest "):
                 with self.assertRaises(ValueError):
                     check(data.replace(field, field+"9", 1), full=full)
+
+    @skipUnless(which("node"), "Node interpreter")
+    def test_width_stream(self):
+        from check_width_stream import run
+        from check_width_route import route
+        for m in (2, 3, 7, 16, 64, 256):
+            path = route(m, 0)
+            (start, a), (b, c), (d, stop) = run(path, m)
+            self.assertEqual((start, stop), (0, path.ticks))
+            self.assertEqual(b-a, (m*m-2*m)*(2*m+3))
+            self.assertEqual(c-b, m*(2*m+3)+m*m+2)
+            self.assertEqual(stop-d, m*m+3*m+6)
+
+    @skipUnless(which("node"), "Node interpreter")
+    def test_width_stream_rejects(self):
+        from check_width_stream import schedule, SCRIPT
+        from check_width_route import route
+        for change in ("instruction", "restart", "exit"):
+            data, _, _ = schedule(route(4, 0), 3)
+            if change == "instruction":
+                # Remove the only unconditional push.
+                put, = (ins for ins in data["code"] if ins[0] == -1)
+                put[1] = -1
+            elif change == "restart":
+                data["resume"][1][5] += 1
+            else:
+                end, = (ins for ins in data["code"] if ins[4] == -1)
+                end[4] = data["entry"]
+            proc = subprocess.run(["node", str(SCRIPT)], input=json.dumps(data),
+                                  text=True, capture_output=True)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("word 1, expected 9" if change == "instruction" else "AssertionError",
+                          proc.stderr)
 
     def test_width_ledger(self):
         from check_width_ledger import prefix, extend
