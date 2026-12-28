@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 60 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-60-drafts) checks numerical extensions and tree decompositions. The [handoff](../../VERIFY-196.md#tranche-60-checks) lists the pending bakkie checks. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 60. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
+**Tranche 61 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-61-drafts) bounds the cost of checking arbitrary tapes and identifies every attainable width field. The [handoff](../../VERIFY-196.md#tranche-61-checks) lists the pending bakkie checks. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 61. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 60 draft) | `c1cf595d3a256cc912785d258635387a1ac5b35326e45f518d371dd7e27c21cb` |
+| [paper.tex](paper.tex) (tranche 61 draft) | `53b279274ac4e9914e8026ce0f44c40fc48bbd855897f95e6aa35fc87c4472b0` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 28 December 2026, tranche 60 draft, math-proofs PR \#196},
+  note = {Preprint, 28 December 2026, tranche 61 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -419,6 +419,16 @@ For a supplied directed term presenting a DAG, the [grouped table](../../lean/Ma
 
 The three widths in the seven-vertex chain example play different roles. The separator search first succeeds at zero. The Hasse path has treewidth one. The returned bags have measured width four. The [new check](../../lean/MathProofs/HasseJump/BagReportCheck.lean) verifies the first success and the supplied bags separately. If the two reported endpoints agree, their common value gives exact treewidth. In general they give an interval.
 
-The [paired output](../../lean/MathProofs/HasseJump/SolutionCheck.lean) also includes a numerical list and its jump count. On an arbitrary received list, the [polynomial check](../../lean/MathProofs/HasseJump/WitnessRowsCost.lean) tests order, coverage, distinctness and the count. To check optimality, [compare the count](../../lean/MathProofs/HasseJump/SolutionReview.lean) with the solver’s value. Any tied optimum passes. Production of the pair [charges both searches](../../lean/MathProofs/HasseJump/SolutionCost.lean). The machine cost of validating arbitrary bags and general exact width determination in the proposed time remain open.
+The [paired output](../../lean/MathProofs/HasseJump/SolutionCheck.lean) also includes a numerical list and its jump count. On an arbitrary received list, the [polynomial check](../../lean/MathProofs/HasseJump/WitnessRowsCost.lean) tests order, coverage, distinctness and the count. To check optimality, [compare the count](../../lean/MathProofs/HasseJump/SolutionReview.lean) with the solver’s value. Any tied optimum passes. Production of the pair [charges both searches](../../lean/MathProofs/HasseJump/SolutionCost.lean). At tranche 60 the cost of checking arbitrary bags and of determining exact treewidth within the proposed time remained open.
 
 **PARTIAL and UNVERIFIED.** See the [proof map](../../lean/docs/hasse-jump.md#tranche-60-drafts), [finite tests](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-60-replays) and [coordinator handoff](../../VERIFY-196.md#tranche-60-checks). The [focused solver audit](../../lean/HasseJumpSolutionAudit.lean) and [joint audit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) each inspect their own project imports. The full library audit is also pending.
+
+## Tranche 61 drafts
+
+On the seven-vertex chain the first successful guess is zero. The solver returns width four, but [all five widths from one through five](../../lean/MathProofs/HasseJump/BagWidths.lean) are possible in a passing report. A single bag containing the whole chain is a valid decomposition of width six. The report limit rules it out.
+
+The [stack check](../../lean/MathProofs/HasseJump/BagScan.lean) reads a tape once per vertex, keeping three bits per pending subtree. A separate pass checks the tree shape even on the empty order. Testing the bags and their measured width has [polynomial cost](../../lean/MathProofs/HasseJump/BagInspectCost.lean) in the code size. Checking a full message also requires the first successful guess. One [reference computation](../../lean/MathProofs/HasseJump/SolutionVerdictCost.lean) suffices to return both acceptance and acceptance with an optimal list. Its proposed time is $C((w+2)^{73(w+1)}(s+1))^E$ at actual Hasse treewidth $w$, with the order and the whole message included in $s$.
+
+A [short tape](../../lean/MathProofs/HasseJump/BagShort.lean) with exactly $2n+1$ records can witness any true upper bound on treewidth. The [two minima](../../lean/MathProofs/HasseJump/SolutionLeast.lean) can occur in one passing message. The proof starts with a width witness. Finding one at minimum width within the proposed time remains open.
+
+**PARTIAL and UNVERIFIED.** See the [proof map](../../lean/docs/hasse-jump.md#tranche-61-drafts), [finite tests](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-61-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-61-checks). The [TeX](paper.tex) includes the new section. The [PDF](paper.pdf) remains at tranche 42 pending coordinator regeneration.

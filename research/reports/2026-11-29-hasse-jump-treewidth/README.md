@@ -505,3 +505,36 @@ For the list tests we used the 408 distinct transitively reduced inputs from for
 For these four tapes the replay tries every alleged first guess through the measured width. Only the first success passes. The [separator probe](jump_probe_cost_replay.py), [tape producer and exact elimination reference](jump_decomposition_replay.py) are reused.
 
 **PARTIAL and UNVERIFIED.** These tests do not execute Lean or establish a machine cost. The [proof map](../../../lean/docs/hasse-jump.md#tranche-60-drafts) and [handoff](../../../VERIFY-196.md#tranche-60-checks) describe the new G1 checks and the separate G2 audit against pinned PR #194.
+
+## Tranche 61 replays
+
+Run these in this directory with assertions enabled.
+
+```bash
+python3 -B jump_bag_signals_replay.py
+python3 -B jump_bag_exact_replay.py
+```
+
+The [stack replay](jump_bag_signals_replay.py) checks the shape with a dummy vertex, then processes each vertex separately. It records root membership, presence anywhere and connectivity allowing absence. The [reference](jump_solution_replay.py) reads backwards and traverses the graph on the row numbers containing the vertex. The two checks agreed on the following families.
+
+| Family | Observations |
+|---|---|
+| Empty order, every tag string of length at most 13 | 197 of 16,383 strings gave one tree. |
+| All placements of one vertex in all 65 binary shapes through 11 nodes | Of 93,898 placements, 65 were absent, 8,908 connected and 84,925 disconnected. All three bits agreed. Every pairing of the five observed signals occurred with both parent membership bits, giving 50 fork inputs. |
+| All one- and three-node trees on the nine forward orders of size two or three | 1,456 of 69,394 passed. Entries ranged from zero through $n$, including the invalid index $n$, and each row had length at most two. The first failures were index bounds in 45,232 cases, repetitions in 16,832, missing vertices in 2,232, disconnected occurrences in 2,204 and uncovered edges in 1,438. |
+| Complete messages on four orders | 2,823 rejected, seven accepted with optimal lists and two accepted with suboptimal lists. The examples include two tied optima on the relation $0<2$ with vertex 1 isolated, an edge present only at the root, a tape too long for the report and a valid width above the report limit. |
+
+The complete messages compare two numerical probes and a list scan against a map of literal extensions. They use the optimum from that map as the reference value. These trials test the comparison with the value. They give no independent test of how the automatic solver computes it.
+
+The [width replay](jump_bag_exact_replay.py) enumerates all labelled rooted forests on each of the 408 transitively reduced forward inputs through five vertices. It keeps a forest when every edge has comparable endpoints. For each such pair it recursively splits off a maximal subtree. The replay checks closure under descendants, the external neighbours of the interior, bag sizes, the $2n+1$ record count and the numerical tape check. The minimum over the resulting widths agreed with [exact elimination](jump_decomposition_replay.py) on each input.
+
+| Comparison | Count |
+|---|---:|
+| Compatible input and forest pairs | 105,828 |
+| Pairs attaining the elimination width | 49,036 |
+| Inputs with first successful guess below true width | 402 |
+| Inputs with produced width above true width | 405 |
+
+The two seven-vertex controls use specified forests. On the chain the first guess, certificate width and produced width were $(0,1,4)$. On the complete bipartite graph with parts of sizes three and four they were $(1,3,6)$. Starting at a minimum tape for each of the 410 inputs, the replay enlarged bags 1,102 times without changing any tag. All 1,512 measured widths passed the bag check. Exactly 1,511 passed the report test. The chain at width six exceeded the cutoff of five.
+
+**PARTIAL and UNVERIFIED.** These finite comparisons do not establish the Lean statements, the time bound or the cost of finding a minimum-width certificate. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-61-drafts) and [coordinator handoff](../../../VERIFY-196.md#tranche-61-checks).
