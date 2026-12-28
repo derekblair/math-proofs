@@ -844,6 +844,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMMillCatalog \
         URMMillFinite \
         URMMillTable \
+        URMShuttleLogic \
+        URMShuttleAction \
         URMMillPasses \
         URMMillScores \
         URMMillCore \
