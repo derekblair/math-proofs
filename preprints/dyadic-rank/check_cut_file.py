@@ -1,8 +1,9 @@
 """Bounded two-bank register tests. Run with python3 -B and assertions.
 
 Physical counters cover the register slice and its cursor operations.
-The reference Jacobian, inspection of guards and comparisons of allowances
-do not enter those counters. Python integers model the field operations.
+The directed staging scan has a separate fee and a measured saving over
+the two-store route. The reference copy, Jacobian and guard checks do
+not enter either fee. Python integers model the field operations.
 """
 from collections import Counter
 from itertools import product
@@ -80,21 +81,49 @@ class File:
         return value
 
 
+def stage(records, q, code, stats):
+    """One gate at a time into the dirty bank. No initialization pass."""
+    n, h, frame = records.n, records.h, records.frame
+    prior = Slice(records.data[:], records.k, records.A, n, records.a, records.b)
+    # Reference only. The old load starts from a complete staged array.
+    gates = []
+    for op, j, i, k in code:
+        if op == "const":
+            gates.append((0, j, j, j, i % q, 0))
+        else:
+            gates.append((1 if op == "add" else 2, j, i, k, 0, 0))
+    prior.load(gates + [STOP])
+    before, pos, neg = records.price(), 0, q - 1
+    charge = records.b + 2
+    for op, j, i, k in code:
+        if op == "const":
+            assert i in (-1, 0, 1)
+            record = (0, j, j, j, neg if i == -1 else i, 0)
+        else:
+            assert op in ("add", "mul")
+            record = (1 if op == "add" else 2, j, i, k, 0, 0)
+        records.io(pos, record)
+        pos = (pos + 1) % (1 << h)
+        charge += frame + h + 2
+    assert pos == n - 1
+    records.io(pos, STOP)
+    charge += frame + records.price() - before
+    assert records.data == prior.data
+    init = frame + 2*h + 1
+    old = n*init + h + 1 + records.b + 2 + len(code)*(frame+h+2) + frame
+    old += prior.price() + n*frame
+    saved = n*(init + records.w + 1) + h + 1
+    assert charge + saved == old
+    stats.update(stage_cost=charge, stage_saved=saved, records=n, empty_code=not code)
+
+
 def execute(records, file, q, code, inputs, output, stats):
-    """Run one staged simple program including both seeds and the stop."""
+    """Run one streamed simple program including both seeds and the stop."""
     n, b = file.size, file.b
     assert records.n == len(code)+1 and records.a == (n-1).bit_length()
     assert records.b == b and 1 < q <= 1 << b and 0 <= output < n
     old, bank_old = file.data[:], records.data[:]
-    gate = []
-    for op, j, i, k in code:
-        if op == "const":
-            assert i in (-1, 0, 1)
-            gate.append((0, j, j, j, i % q, 0))
-        else:
-            assert op in ("add", "mul")
-            gate.append((1 if op == "add" else 2, j, i, k, 0, 0))
-    records.load(gate+[STOP])
+    stage(records, q, code, stats)
     start = file.price()
     file.seed(inputs)
     for pos in range(records.n):
