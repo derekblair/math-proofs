@@ -130,6 +130,10 @@ deliver the marked keys for compatibility. A tagged unary parameter supplies
 both widths for reading complete payloads. Serial density and
 order tests start from aligned rank records.
 The drafts include the cost of generating the loop counters.
+A bit stack now drives descent and return on the slotted
+preorder input. Its local charge includes saving and recovering
+fields. The storage bounds cover pauses inside those scans,
+both waiting transfers and the live tapes at writer settlement.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
 $2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
@@ -5803,6 +5807,16 @@ costs at most $108W+51$. Since both tags together have length
 at most $2b\le W$, their fork and both decisions fit $234W+105$.
 Forget costs at most $80W+27$.
 
+For each child row supply a fresh copy of the saved tag field.
+The loop carries its original source and the two reversal heads
+into the next iteration, including their stale cells. If the
+field has $T$ bits, this outer fork costs $18T+3$ and the four
+heads fit $4T$ cells at any pause. The fork for take and skip
+still occurs inside the edge test. Use $T\le b$ at forget and
+$T\le2b$ at an edge. The resulting bounds per row are
+$89W+30$ and $252W+108$, respectively. Both fit twice the
+frame payment.
+
 At each node settle the writer bank once to extend the archive
 and obtain the raw pile. Renew the first slot tape through the
 raw pops and insertion probes. This produces the table for the
@@ -5819,8 +5833,19 @@ $d(1+S_b(K+1))$. This counts just the waiting bits.
 For the direct storage observation add the returned waiting
 maximum to the active reader samples, using the packed rows
 specified by the decoded tree. Include the frame interfaces
-and deposited key at an edge or forget scan. Taking the maximum
-with prefix setup now gives
+and deposited key at an edge or forget scan. Also sample the
+two moves at each join. Write $s$ for the old waiting stack
+and $L,R'$ for the two packed tables. The outward move writes
+above $s$. The return consumes the reversed rows through their
+stop while retaining $R'$. The frame bound on $L$ is unchanged
+by reversing row order. Including the spare slot tape, either
+sample therefore fits
+\[
+ |s|+b+\bigl(|L|+1+2b+K^2+14K\bigr)+|R'|.
+\]
+This fits the active allowance above $s$. Keep the input and
+parameter heads during the moves. Taking the maximum with
+prefix setup gives
 \[
  |x|+|f|+d(1+S_b(K+1))+4b+2(F+U)+1 .
 \]
@@ -5863,13 +5888,126 @@ The combined solver estimate therefore bounds the new meter
 plus the transition count in both directions. The producer
 still runs as one grouped transition.
 
+\paragraph{Controlling descent and return (unverified Lean drafts).}
+Replace the recursive visit by a controller on the slotted
+preorder bits and their dense suffix. Its client has seven
+operations. It can open a unary or binary node, produce a leaf,
+finish a unary node or an edge, park the left table, or merge
+the returned tables. Only the client handles the table contents.
+The controller reads no depth, transition counter or work meter.
+
+In pop order the stack codes are $00$ for stop, $01$ for return
+from the left, $10$ for return from the right, $110$ for an
+edge and $111d$ for a single slot, where $d$ distinguishes a
+forget from an insertion. A join pushes $01$. On that return
+the controller parks the left result, pushes $10$ and descends
+on the unread input. For a single slot save the unary tag,
+including its terminator, in a marked segment below the code.
+For an edge save the two tags together, then the two endpoint
+words in a second segment. A segment ends in a zero marker.
+For $q$ vertices let $v=1+\lfloor\log_2 q\rfloor$, taking
+$v=1$ at zero. Move $v$ unary marks between two heads while
+saving the first word. Move them back during the second.
+On return, reversing the marked segments into plain words
+restores the field order, including coincident slots.
+
+Induct on the outline with arbitrary suffix, caller stack,
+initial bill and client state. Reading an outline of $N$
+nodes takes $2N-1$ dispatches until its return. A leaf takes
+one. A unary node adds two to the child count and a join
+adds three to the sum of the two counts. In the join case
+the left induction gives exactly the right prefix followed
+by the original suffix. In every case the return restores
+the caller stack and the clock. A final dispatch reads the
+initial stop. With the writer client the same induction gives
+the earlier archive including work, the packed root table,
+both slot tapes, the old waiting suffix and the traversal
+charge. Read the dense data from the returned suffix. Using
+the reconstructed labels for the endpoint order gives the
+same linker result on a valid named input.
+
+Count four units for pushing the initial stop and six for
+reading it. Excluding client calls and child traversals the
+local charges are
+\[
+ \begin{array}{c|c|c|c}
+ \text{leaf}&\text{join}&\text{single tag}&\text{edge}\\ \hline
+ 6&26&14T+34&14T+38v+33
+ \end{array}
+\]
+where $T$ counts all tag bits of the node. Saving and restoring
+a tag bit cost seven units each. A word bit costs twelve to save
+with its clock movement and seven to restore. Induction absorbs
+the two stop charges and bounds the total by 19 times the
+slotted outline length.
+
+Expand the scans into individual steps, consuming a tag bit,
+moving a clock mark with its bit, restoring a marked bit or
+handling a bounded header or stop. The largest local charge
+is 15. Concatenating the paths for the two tags, two words
+and two restores gives the edge charge above. Every step
+before completion has positive charge. Consequently sampling
+after $19I$ steps for total slotted input length $I$, including
+the dense suffix, gives the same final state and bill. This
+index is external to the controller.
+
+Count the return stack, both clock sides, partially restored
+fields and any saved names, plus three cells per unread bit.
+During a single tag reserve four further cells, during the
+two edge tags reserve two and three respectively, and during
+word copying reserve three. This quantity starts at $2+3I+v$
+and never increases. For instance saving a terminating single
+tag bit uses two cells for that bit and four for the return
+code, covered by three input credits and the four reserved
+cells. During restoration two marked cells give one plain bit.
+
+\paragraph{Writer storage and the two walks (unverified Lean drafts).}
+At a close add the incoming archive length, all five bank
+lengths, both sealed lengths, both successive archive lengths
+and the plain pile length. Write $H$ for the running maximum
+of this sum, $A$ for the current archive length and $P$ for
+its accumulated work. Expanding the two sealed bodies and
+the three turns in the bank specification gives
+\[
+ 2H\le11A,\qquad 2A\le P .
+\]
+These inequalities hold for the initial stop and are preserved
+by arity writes. Carry them through the children in visitation
+order and then close their parent. For a final description
+of $L$ bits, $A=2L+1$ and release adds $7L+3$ to $P$.
+Thus $2H\le22L+11$ and integrality gives $H\le11L+5$,
+within the released writer charge.
+
+For a single close, thread seven heads through two seals,
+two marked turns into the archive and one plain turn from
+the raw pile. Each source retains its spent cells. Reuse
+the archive destination returned by the first marked turn.
+At each marker test include the other five heads. The local
+sum above plus the initial seven free lengths covers these
+samples. The bound on $H$ alone concerns live lengths.
+
+Keep the grouped handoff and add $2N$ dispatches to the old
+transition count. The new meter also adds slot allocation
+and the local controller work. Either branch of the earlier
+invoice includes allocation, which covers both the slotted
+outline length and $N$. Hence the new contributions fit
+$1+19+2=22$ times the earlier bill. This brings the factor
+to $433+22=455$. Let $e$ be the larger of the earlier time
+and storage degrees. Since $|x|+B+2\ge2$ and $2^{10}=1024$,
+degree $e+10$ absorbs this factor and the additive slack.
+The same ceiling plus $|f|$ bounds the sum of the direct
+reader observation, $H$ and the larger of the grouped and
+expanded controller samples. The two walks preserve the
+halt state and the decoded answers.
+
 The retained-table observation still takes supplied tables.
 The direct execution uses the extra prefix and typed dimensions.
-Generating the physical traversal, reloading tags and countdowns,
-linking lists, distributing the delivered copies and implementing
-the typed continuations remain open. The observations omit parts
-of frame transfers, filtering, writing, scratch across stages
-and the control stack. Global peak space remains open.
+Slot translation, setting up the endpoint clock, the label
+stack, endpoint lists, typed field decoding and trial operations
+still need physical implementations or bounds. The observations
+omit parts of frame transfers, guard and filter scratch, writing
+before settlement, reuse of free cells between closes and some
+routing of delivered copies. Global peak space remains open.
 
 The unit per visit leaves work unmeasured. Outside the serial
 passes the circuits still assume fixed positions, free wiring and fan-out.
@@ -6356,6 +6494,18 @@ units. The maximum live waiting length was 439 bits. Another
 567 nested tests checked restoration over suffixes of length
 at most five.
 
+On these thirteen inputs the controller read 726 outline bits
+in 258 dispatches. Add 9,522 units for allocation, 9,960 for
+local control, 258 for dispatches and 137,214 for 1,788 tag
+refreshes. The resulting sum was 8,065,423,542. The expanded
+controller matched the events, suffixes and charges at 1,206
+steps on the allocated inputs and 621,000 steps on 9,252
+synthetic inputs. Each step respected the storage inequality.
+The largest waiting transfer sample was 3,048 cells and the
+largest live settlement sum was 470,009 on the thirteen
+inputs. Another 837 nested examples exercised 4,185 closes
+and 3,348 waiting passes including 1,116 empty passes.
+
 Separate runs checked 66,382 child forks on 570 sources and
 8,544 synthetic guard cases including 1,885 coincident pairs.
 Including 355 dimension setups and 215 compatibility circuits
@@ -6369,6 +6519,9 @@ resulting 91,949 program bits for eleven rank and unrank
 round trips and four rejections. The answers and all forty
 exclusion probes agreed with enumeration. The checks shared
 the earlier interpreter and reused each fixture's streams.
+The controller replay reproduced these answers with 156
+dispatches across nine builds. The 140 interpreter transitions
+covered all 26 requests.
 
 A separate integer polynomial check expanded the group bounds,
 splitting the bag and each occurrence count into zero or one
@@ -6782,7 +6935,9 @@ of join compatibility, prefix splitting and slot reuse,
 measurement and routing of ranks for serial admission,
 the filtered sweep and selected storage with retained tables,
 child head reuse, serial matching guards, the direct table
-producer and its waiting stack,
+producer and its waiting stack, tag refresh, the return
+controller and its bounded steps, both waiting moves and
+writer settlement observations,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
