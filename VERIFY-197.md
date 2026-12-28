@@ -10,6 +10,135 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 6b7887b84e00 (math-formalize64-197)
+
+**PARTIAL. Lean UNVERIFIED. PDF rebuild pending on bakkie.**
+On xanthe the fetch and requested hard reset to
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197)
+head `6b7887b84e001e64b5c7f5da6858e73b6880cbe1` left the worktree
+clean. Checkpoints went to `research/general-urm-treewidth-ethtight`.
+The last Lean change was `167b8e5b293469c4abb10f2b4668009f5b1d26c6`.
+The 26 new modules contain 91 theorem drafts and matching queries.
+All are in the [solver](research/reports/2026-11-29-general-urm-treewidth/URMDecisionSolver.lean)
+import closure. The three earlier modules changed are
+[paired operations](research/reports/2026-11-29-general-urm-treewidth/URMDecisionMode.lean),
+[block evaluation](research/reports/2026-11-29-general-urm-treewidth/URMDecisionSwitch.lean)
+and the [uniform estimate](research/reports/2026-11-29-general-urm-treewidth/URMDecisionUniform.lean).
+
+### Arithmetic and storage
+
+The [six-head controller](research/reports/2026-11-29-general-urm-treewidth/URMMillControl.lean)
+reverses a $v$-bit multiplier, generates $u$ zeros from the
+multiplicand and computes each high-first digit with two ripple
+carries in one pass. The [elementary interpreter](research/reports/2026-11-29-general-urm-treewidth/URMMillInterpreter.lean)
+uses one dispatch, pop, push or gate per step. It runs without
+a supplied width, instruction list or step limit. The
+[finite control argument](research/reports/2026-11-29-general-urm-treewidth/URMMillTable.lean)
+covers every prefix with one list of 749 command occurrences
+across 14 dispatch roots. The list includes duplicates and exits.
+
+The [trace](research/reports/2026-11-29-general-urm-treewidth/URMMillTrace.lean)
+charges $33uv+23u+14v+10$ including dispatch. Only the low $u$
+bits of the product stay live. The [space bound](research/reports/2026-11-29-general-urm-treewidth/URMMillBounds.lean)
+is the initial cells plus $3u+v$ even between individual actions,
+including stale cells. Fresh heads use at most $4u+2v$.
+
+For $s=n+1$ score bits and $k=(m+1)^2$ histogram bits, the
+[core](research/reports/2026-11-29-general-urm-treewidth/URMMillCore.lean)
+charges $C=33k^2+164k+297s+83$ for both outputs, including
+when the bypass wins. The [deck sum](research/reports/2026-11-29-general-urm-treewidth/URMMillTotal.lean)
+is $rC$ per evaluation of $r$ blocks for any bank. Its session
+formula assumes the corresponding call count, $m+1$ on acceptance
+and zero on rejection. The [additional charge](research/reports/2026-11-29-general-urm-treewidth/URMMillInvoice.lean)
+fits twice the earlier serial invoice. The solver estimate
+keeps that invoice in full. The three counters and delivery
+still form the outer trace sum. The core charge is separate.
+
+**Still open.** Other passes use grouped actions and hand off
+live lists. There is no global physical space bound or elementary
+trace through all subroutines. Production has a separate partial
+account and retains one unit per candidate visit. Remaining
+stack and buffer access, generating other controllers, layouts
+and circuits from decoded dimensions, constant generation,
+wire access, fan-out and other transfers still need bit costs.
+The general bit-time argument remains written only.
+
+| Pushed checkpoints | Scope |
+|---|---|
+| `43f449d5f8`, `68f7cdf1ea` | Controller, segment composition, product and termination |
+| `a2818da4ba`, `cd4e265844` | Individual actions and space at every prefix |
+| `c2c9003fa4`, `2cc365bb66` | Both outputs, evaluator, per-block costs and combined bound |
+| `c606da90fe`, `52fec2610b`, `8200130b52` | Elementary interpreter, command list and table replay |
+| `604933434f`, `bd968789a3`, `167b8e5b29` | Paper source, reports and induction arguments |
+
+### Checks on xanthe
+
+All 68 Python audits in the [driver](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+exited zero with bytecode disabled. The first 67 ran serially.
+The new [multiplier audit](research/reports/2026-11-29-general-urm-treewidth/urm-mill-audit.py)
+ran separately, including after switching to an explicit table
+with 14 roots and 749 command occurrences. It checks products
+against integers and the two cell outputs against the earlier
+serial routine. The surrounding tests share the producer,
+selection routines, register oracle and enumeration logic.
+
+| Sample | Products | Elementary actions | Product work | Core work including product |
+|---|---:|---:|---:|---:|
+| Independent widths 0 through 6 | 16,129 | 10,447,414 | 16,779,460 | — |
+| 630 arbitrary and eight assembled evaluations | 2,534 | 11,168,266 | 17,700,912 | 24,854,628 |
+| 26 named sessions | 6,056 | 25,724,016 | 40,835,632 | 59,129,456 |
+
+The first sample included 10,668 unequal widths, 253 empty
+operand cases and 12,525 overflows. It checked the cell bound
+at each action. The named sessions used the grouped selector,
+with 22 acceptances, 40 probes and 11 round trips. Four
+rejections made no core calls. The [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+gives the individual charges and limits.
+
+### Source inspection and pending verification
+
+The driver passed `bash -n`. Static checks found 993 modules,
+1,355 local imports in driver order and 3,840 distinct axiom
+queries. The decision solver reaches 930 modules and 3,610 queries.
+No dossier Lean file contains a whole-word `sorry`, `sorryAx`,
+`admit`, `native_decide` or `axiom` token. All 25 focused
+queries occur once in nine files. The 363 modules with 1,785
+queries in their joint closure are unchanged since `6b7887b84e00`.
+
+- The [rank-loss proof](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+  still counts smaller tokens over the entire type, matching
+  [indexRank](research/reports/2026-11-29-general-urm-treewidth/URMRows.lean).
+  All 39 modules and 220 queries agree with `4f1c64c3f`.
+- The [program](research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean)
+  retains both dimension comparisons, sorted attachment and
+  the typed readout. In 39 modules with 228 queries only the
+  queries for `enumerate` and `solve` were added since `7f1910082`.
+
+The [log checker](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py)
+accepted six and rejected 58 synthetic fixtures as expected.
+**There is no fresh Lean log. Both the earlier sorryAx repairs
+and this increment are UNVERIFIED.** No Lean, build, installation
+or PDF rendering ran on xanthe.
+
+On bakkie use one fresh build per worktree for the final commit
+with the driver's `lean --trust=0 -M 49152`. Retain the commit,
+exit status and plain log. Check diagnostics, kernel replay
+and all axiom reports for subsets of `propext`, `Classical.choice`
+and `Quot.sound`. From the dossier run
+`python3 -B urm-repair-log.py LOG` and
+`python3 -B urm-repair-log.py --all LOG`. Pay particular attention
+to `row_path`, `product_path`, `execute_move`, `execute_atoms`,
+`product_space`, `tick_drops`, `runAtoms_product`, `controller_bound`,
+`compute_eq`, `selectArithmetic_eq`, `observe_eq`, `session_sum`,
+`uniform_decision` and `decision_solver`.
+
+The [paper source](preprints/general-urm-treewidth/paper.tex)
+and [forest report](research/reports/2026-11-29-general-urm-treewidth/README.md)
+are updated alongside the counting report. The [PDF](preprints/general-urm-treewidth/paper.pdf)
+still has SHA-256
+`ccca7106de8f8721fef1ac83b13df87357154de1a9528b0515a5d1c56ca07233`
+from the earlier render at `e37729abd600`. Rebuilding is pending.
+
 ## Successor from a2c9d7ffed91 (math-formalize63-197)
 
 **PARTIAL. Lean UNVERIFIED. PDF rebuild pending on bakkie.**
