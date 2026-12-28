@@ -114,6 +114,9 @@ the two unary dimensions. A further controller derives both
 dimensions and the guard boundary from a unary precision, the
 force mask and the guarded input. Renewable timers drive field
 and register scans, the conditioned bank and the decision marker.
+Two sets of tape heads persist through an evaluation. A fixed
+selector controller reads both files. Separate counters follow
+file operations and score handling through both indexing walks.
 The drafts include the cost of generating the loop counters.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
@@ -4980,6 +4983,100 @@ and constant factor estimates above. This last comparison
 bounds allowances. Generating and charging a single execution
 trace through all the stages remains open.
 
+\paragraph{Persistent files and score handling (unverified Lean draft).}
+Keep one set of seven heads for the socket bank and another for
+the registers. In each set the six field heads share a stack
+for the retained row. A selector and a destination complete the
+nine head roles for a lookup. Two bits record whether a row has
+been selected and whether to keep the current row. The controller
+tests the next selector, gathers and delivers the field, then
+keeps or discards its bits. After the last test it rewinds the
+source, transfers the retained row and halts. Stop tests count
+even on empty tapes.
+
+For termination, with $j$ selectors still on the tape, give
+the selector test level $3j+3$, the active field $3j+5$ and
+the keep or discard phase $3j+4$. Entering a field consumes a
+selector. Rewind, output and halt have levels $2,1,0$.
+At a fixed level use the remaining field transitions or the
+length of the stack being emptied. This lexicographic pair
+decreases on each transition and is used only in the proof.
+Concatenating the paths gives the earlier selection result,
+including the free cells, exchanged timer roles and cumulative
+charge. Thus the same pass estimate applies on every reuse.
+
+Write $d=n+3$. Copy the socket and cell timers once at entry.
+Each block reads both files twice, reads the bank once more
+for the bypass and writes the new register first in the file.
+Two reversals through the emptied register stack cost $10c+2$
+per write and add at most $2c$ cells. The final pin reads each
+file once and writes to a separate answer head. For an initial
+bank of length $b_0$ put $P_0=b_0+d+c$. At the boundary after
+$j$ blocks the fourteen heads occupy at most
+\[
+ P_0+7\bigl(3jH+j(j-1)c\bigr)+2jc
+\]
+cells, including vacated cells. Indeed, block $i$ starting at
+zero scans $3H+2ic$ positions. Including the last pin and
+the answer head gives $P_0+7((3r+1)H+r^2c)+2W'$ at exit.
+These bounds concern the specified heads at those boundaries.
+
+Move one mark from the future to the past per block, rewind
+the consumed program prefix and empty the register file.
+Including the opening copies, reads and writes gives the bound
+\[
+\begin{aligned}
+ &F(d)+F(c)+(32A'+9O+29r+12)+10W'+2(r+1)\\
+ &\qquad{}+(5r+1)+(5A'+1)+(3rc+1)\le U .
+\end{aligned}
+\]
+Here $d\le c$ and $O\le A'$. The rewind uses the actual saved
+prefix, so short inputs still satisfy the estimate. The unread
+suffix is observed before rewind and is empty at the assembled
+length. The evaluator returns the program, bank and renewed
+timers along with the answer.
+
+For the second counter a four-head fork of length $a$ restores
+the source exactly. It writes the image of each bit and its
+last-position flag under a fixed Boolean map. It costs $F(a)$
+plus the map gates and adds at most $3a$ cells at exit. To
+split a score, remove two marks from a socket timer copy and
+read past the live bit. Drain the saved prefix and renewed copy.
+This takes at most $F(d)+23\max(d-2,0)+15\le L(d)$ and adds at
+most $7d+1$ cells at exit. On a socket hit keep the histogram
+in place, prepend the new score and live bit, and release the
+old fields. On a miss drain the timer copy. Either case,
+including the copy, fits $E=L(d)+(12c+4)+2(3c+1)$.
+
+Copy the left seed and selector for the bypass. Split both
+operands and assemble both arithmetic results by prepending
+the score and then the flag to the histogram. Each assembly
+costs ten times the combined prefix length plus four.
+The block and the last pin with its consumer therefore fit,
+respectively,
+\[
+\begin{aligned}
+ F(c)+F(m)+2E+2L(d)+2(12c+4)&\le J,\\
+ E+L(d)+2F(c)+3c+2&\le J.
+\end{aligned}
+\]
+The consumer either saves the answer and extracts the target,
+or copies the target and selector for a probe. The second
+counter thus costs at most $(r+1)J\le8U$ per evaluation.
+The arithmetic core and switches retain their separate charges.
+
+Each evaluation supplies both its answer and its two counters.
+Add screening, the decision marker and the conditioned bank
+charges to the first counter, retaining the $5H$ renewal
+allowance. Rejection uses screening and the disabled output
+alone. If $p$ is the earlier session charge, the counters are
+bounded by $p$ and $8p$ in either direction. Retaining the
+earlier extra routing allowance, even where it overlaps,
+gives at most $18p$. This fits the same factor of 21 and the
+same degree as above. The six transfers and earlier producer
+and arithmetic costs remain separate. The counters cover only
+the indicated operations.
+
 The unit per visit leaves work unmeasured. Outside the serial
 passes the circuits still assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
@@ -5351,6 +5448,20 @@ gave 62 evaluations, 6,056 blocks and 30,404 selection passes.
 Program reads and full selections together cost 581,230,876
 against the bound of 753,180,032. These totals count the
 file fields inside the selections only once.
+
+A fork replay covered all sixteen Boolean maps in 8,176 cases
+with vacated cells. Another 64,897 splits included 4,568 padded
+positions. Two consecutive controller runs on each of 7,620
+files agreed with the earlier selection passes on the returned
+heads and charges. On the named walks the controller took
+92,266,812 transitions and charged 559,022,532 units, included
+in the reader total above. Persistent file operations, timer
+copies, block control, program rewind and register release
+together used 589,268,698 units. Including screening, markers,
+rejection and bank charges gave 589,314,516 against a session
+charge of 1,494,251,170. The separate score and copy counter
+gave 8,159,402. These finite checks reuse the arithmetic and
+answer references.
 
 A further replay evaluated the canonicalization circuit on all
 27,386 raw rows of fourteen nonempty small dimension triples.
@@ -5746,6 +5857,8 @@ generation and replay of bounded row traces, instruction count recovery,
 guard inference, timer renewal, block boundary storage,
 raw bank updates, marker retirement, generated delivery of six words,
 six-head field reads, physical bank replay and both bit-string walks,
+persistent file heads, selector control, score splitting and assembly,
+the two cost counters through both walks,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
