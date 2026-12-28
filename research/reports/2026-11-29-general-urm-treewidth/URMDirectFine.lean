@@ -59,10 +59,10 @@ def move : State α → ℕ × State α
   | .done xs s c z => (0,.done xs s c z)
   | _ => (1,.invalid)
 
-inductive Path (f : Ports α) : State α → ℕ → State α → Prop where
-  | refl (s) : Path s 0 s
-  | cons {s u v : State α} {p q : ℕ} (go : move f s = (p,u)) (tail : Path u q v) :
-      Path s (p+q) v
+inductive Path (ports : Ports α) : State α → ℕ → State α → Prop where
+  | refl (s) : Path ports s 0 s
+  | cons {s u v : State α} {p q : ℕ} (go : move ports s = (p,u)) (tail : Path ports u q v) :
+      Path ports s (p+q) v
 
 theorem single (s : State α) : Path f s (move f s).1 (move f s).2 := by
   have h : Path f s ((move f s).1+0) (move f s).2 :=
