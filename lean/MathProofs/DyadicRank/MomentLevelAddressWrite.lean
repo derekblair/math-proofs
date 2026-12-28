@@ -23,7 +23,7 @@ theorem stamp_read (p : List Bool) (b : Bool) (vs : List (Fin n)) (t : Fin n →
     · subst y
       simp [stamp]
     · simp only [stamp,Function.update_of_ne he,ih,List.toFinset_cons,Finset.mem_insert,
-        or_iff_right he]
+        he,false_or]
 
 theorem stamp_fee (p : List Bool) (b : Bool) (vs : List (Fin n)) (t : Fin n → Addr) :
     (stamp p b vs t).2 = vs.length*(2*p.length+2) := by

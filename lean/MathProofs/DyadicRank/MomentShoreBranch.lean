@@ -30,7 +30,10 @@ theorem branch (h : (cut (Sparse.host N) s t).rank ≤ r)
     rw [← card_union_of_disjoint he.2,he.1,ha]
   have ht := Nat.succ_le_succ (size_gather_le (slates N s t B (A \ B)) part _ hp)
   by_cases he₀ : B = ∅ ∨ B = A
-  · have hu : B = ∅ ∨ A \ B = ∅ := he₀.imp_right fun e => by rw [e,sdiff_self]
+  · have hu : B = ∅ ∨ A \ B = ∅ := by
+      rcases he₀ with e | e
+      · exact .inl e
+      · exact .inr (by rw [e,sdiff_self])
     have hl := only_blank N s t hu
     have hz := allowance_mono k r d (Nat.zero_le a)
     have hw : allowance k r d B.card + allowance k r d (A \ B).card ≤ X+Y := by

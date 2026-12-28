@@ -31,7 +31,7 @@ theorem assemble_eq (d : ℕ) (vs : List (Fin n)) (P : ℕ → Sheet n) (A : Fin
     (hm : EqualOn vs.toFinset M M') :
     assemble N E d vs P A M = MomentShore.build N E d vs A M' := by
   induction d generalizing vs P A M M' with
-  | zero => exact hm.tip_eq E A
+  | zero => exact EqualOn.tip_eq (N := N) hm E A
   | succ d ih =>
     obtain ⟨hl,hr⟩ := h.current hn
     obtain ⟨hx,hy⟩ := h.children hn
@@ -64,6 +64,7 @@ theorem compile_eq (o : Order (Fin n)) (p : ℕ) {P : ℕ → Sheet n}
   by_cases he : n = 0
   · rw [if_pos he,if_pos he]
   rw [if_neg he,if_neg he]
-  exact assemble_eq _ _ _ _ _ _ _ _ h o.nodup (fun _ _ _ => Iff.rfl)
+  exact assemble_eq N (MomentShore.need p) (depth o) o.vertices P univ
+    (fun _ _ => True) (fun _ _ => True) h o.nodup (fun _ _ _ => Iff.rfl)
 
 end DyadicRank.MomentLevel

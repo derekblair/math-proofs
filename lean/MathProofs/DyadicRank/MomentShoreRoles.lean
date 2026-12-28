@@ -31,7 +31,7 @@ theorem images (v x y : Fin n) (N : Fin n → List (Fin n)) (f : Fin p → Fin n
   · intro h
     have hi : Function.Injective (imageOf x y f) :=
       by intro i j; exact h.unique i (mem_univ _) j (mem_univ _)
-    refine ⟨fun e => ?_,fun i j e => Sum.inr.inj (@hi (.inr i) (.inr j) e),?_⟩
+    refine ⟨fun e => ?_,by intro i j e; exact Sum.inr.inj (@hi (.inr i) (.inr j) e),?_⟩
     · have he : (Sum.inl false : Role p) = .inl true := @hi (.inl false) (.inl true) e
       cases he
     · intro i
