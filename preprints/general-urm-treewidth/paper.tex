@@ -5739,15 +5739,114 @@ The suffix contribution is exactly $(D+2)r$ in this allowance.
 Since $S_b$ fits the earlier attempt bound and $K,w$ are
 polynomial in $b$, the part excluding $|f|+(D+2)r$ fits the
 same form of bound as measured work. Take the larger of the
-two degrees. The observations omit interiors of grouped frame
-operations, dimension generation, compatibility, filtering,
-consumption and the traversal stack. Global peak space remains open.
+two degrees.
 
-The extra prefix and packed tables are supplied. The decoder
-still takes dimensions. The tree walk, table access, countdown
-reloads, list construction and links, repeated access to the
-preserved child words and the passage between grouped calls
-still need a physical implementation.
+The same allowance includes two further observations. During
+dimension generation retain the marked sources and allow $3b$
+for the width fork and $15b+3$ for slots, seed and fuel. An
+active halving pass on $n$ ones pushes a new quotient, its stop
+and a depth mark. Counting even spent cells takes at most $3n$
+over the remaining passes, since
+$2+4\lfloor n/2\rfloor\le3n$ for $n\ge1$. Starting with $7b+1$
+gives a total of $39b+6$ beyond the sources.
+
+During compatibility inspection keep the width fork, $H+8b$
+per route and $17b$ for the six-head writer. The extra cost in
+cells is at most $H_L+H_R+36b$. Indeed the allowance for one
+delivered row uses at most $3H+7W+2b+4w$ cells. On good rows
+\[
+ H\le6b+3,\qquad W\le b(2+w)+3b(1+3w).
+\]
+The two maxima sum to $K+1$, so that another $H+18b$ fits
+inside $U$. Thus both deliveries, inspection and the compatibility
+bit fit $2U+1$. Take the maximum over setup and these later
+observations. This does not show that unused cells are recycled
+between stages.
+
+\paragraph{Producing the tables during the sweep (unverified Lean drafts).}
+There is a second execution with no input tables. Give it the
+unary prefix, the named bits and the typed dimensions. Pass the
+actual suffix from the split to the decoder. Visit the decoded
+outline in postorder, carrying the two slot tapes, the description
+archive and a stack of waiting tables.
+
+A returning frame supplies its deposited key with an erased
+validity proof. Reading that key recovers the trial state.
+The other copy restores the table. At insertion and join,
+stamp the deposited bits, run the admission loop and pop the
+resulting stack for the trial writer. Charge the filter even at
+an occupied slot. At a join, open one list for each left key,
+scan the restored right table and close the list even if empty.
+The return pass implements the right fold. The groups and their
+order therefore agree with the earlier writer.
+
+For measurement and each proposal, fork the child word using
+the preserved source and two reversal heads. Return all three
+heads, including their stale cells, on both success and failure.
+Each reversal head ends vacant with at most $W$ stale cells.
+At every elementary fork pause the source, made copy and two
+reversal heads use at most the incoming source size plus $3W$.
+The existing $18W+3$ charge applies. The made copy still goes
+to a grouped consumer.
+
+At an edge, use unary slot tags to read the original activities
+and coverage and to generate the two selectors. Skip the endpoint
+and sign fields, fork the ranks and read the two rank words.
+This works even for coincident endpoints. Return the activity
+test separately. Taking an active pair requires free endpoints
+and equal rank words. Update coverage from the union of the
+selectors. Fork the tags once and run skip on the payload
+returned by take. A forget pass checks coverage of an active
+slot and clears its activity and coverage. These decisions and
+masks feed the original typed continuations. A single edge pass
+costs at most $108W+51$. Since both tags together have length
+at most $2b\le W$, their fork and both decisions fit $234W+105$.
+Forget costs at most $80W+27$.
+
+At each node settle the writer bank once to extend the archive
+and obtain the raw pile. Renew the first slot tape through the
+raw pops and insertion probes. This produces the table for the
+parent. At a join, first move the completed left table onto the
+waiting stack in reverse row order above a new stop. Visit the
+right subtree with this stack. Reading back to the first stop
+then restores the left table and exposes the original stack.
+This gives the induction invariant even with an arbitrary
+initial suffix. With at most $d$ right descents through joins
+on any path, the maximum live waiting length at calls and
+returns exceeds the initial length by at most
+$d(1+S_b(K+1))$. This counts just the waiting bits.
+
+Each move reserves five units for the stop and the frame
+payment plus $12(k+1)$ per key of length $k$. The latter
+surcharge fits the frame payment. Both moves therefore cost
+at most ten plus twice the left round trip. Each leaf has
+ten spare units from its raw row. At a join use one child's
+spare for both stops and return the other spare. This bounds
+all waiting moves by twice the frame account, including moves
+of empty tables.
+
+The resulting archive agrees with the earlier one including
+its work field. Releasing and linking it gives the same program,
+guard, unread suffix and writer charge on the named input.
+The earlier account already includes the writer and one frame
+allowance. Use that allowance alongside admission for the
+sweep and the guards, since the latter use at most twice the
+frame payment per edge or forget row. Use another for the
+actual edge and forget scans and the raw collector, and two
+more for the waiting stack. The combined factor becomes
+\[
+ 1+34+(395+3)=433\le21^2 .
+\]
+The degree increase stays ten. The solver compares this result
+with its existing producer. Its interpreter trace is unchanged.
+
+The retained-table observation still takes supplied tables.
+The direct execution uses the extra prefix and typed dimensions.
+Generating the physical traversal, reloading tags and countdowns,
+linking lists, distributing the delivered copies and implementing
+the typed continuations remain open. The observations omit parts
+of frame transfers, filtering, writing, scratch across stages
+and the control stack. Global peak space remains open.
 
 The unit per visit leaves work unmeasured. Outside the serial
 passes the circuits still assume fixed positions, free wiring and fan-out.
@@ -6221,6 +6320,26 @@ the largest sampled
 allowance using the actual retained tables and reader observations
 was 46,838 cells. These finite checks share earlier routines.
 
+The direct replay generated all 129 tables on the thirteen
+named inputs before comparison with the earlier producer.
+All 79,774 packed bits and 152,043 description bits agreed.
+It popped 461 admitted packets and handled 669 empty groups.
+The 2,042 raw rows led to 81,978 insertion probes, 59 hits
+and 1,983 misses. Add to the preceding sweep 4,953,615 for
+the guards, 195,002,892 for their table scans, 6,361,272,445
+for raw and probe frames, 895,618 for eight waiting transfers
+and 5,287,671 for the writer. This gives 8,065,266,588 modeled
+units. The maximum live waiting length was 439 bits. Another
+567 nested tests checked restoration over suffixes of length
+at most five.
+
+Separate runs checked 66,382 child forks on 570 sources and
+8,544 synthetic guard cases including 1,885 coincident pairs.
+Including 355 dimension setups and 215 compatibility circuits
+left the maximum retained-table sample at 46,838 cells. The
+runs share framing, circuit, trial and normalization routines.
+They give no evidence of Lean elaboration.
+
 A separate integer polynomial check expanded the group bounds,
 splitting the bag and each occurrence count into zero or one
 plus a variable. For the twelve cases all 156 budget differences
@@ -6632,6 +6751,8 @@ elementary selectors, marked row inspection, generation and replay
 of join compatibility, prefix splitting and slot reuse,
 measurement and routing of ranks for serial admission,
 the filtered sweep and selected storage with retained tables,
+child head reuse, serial matching guards, the direct table
+producer and its waiting stack,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
