@@ -206,12 +206,12 @@ claimed.
 
 ## Formalization status
 
-**Tranche 72 is PARTIAL, UNVERIFIED.** The proposed [single-step
-replay](HassePairedTileReplay.lean) starts at the header with its own
-stacks. It checks every word in a stream of compressed instructions.
-On the empty input [Python](#replaying-words-on-independent-stacks)
-counted 625,957,327,019,178,971,757 maximal runs of equal action words
-and checked 6,187,406 individual positions. A complete Lean run and
+**Tranche 73 is PARTIAL, UNVERIFIED.** The proposed [grouped
+replay](HassePairedGuided.lean) checks the recorded action words on a
+second stack file. It validates whole rows and relates the resulting
+stream to the two configurations of every single step. On the empty
+input [Python](#checking-whole-rows-on-separate-stacks) checked
+16,970,319 distinct positions individually. A complete Lean run and
 individual observation of every step remain open.
 The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
@@ -2032,6 +2032,73 @@ the resulting stacks. It exercises a complete streamed replay only
 on small arithmetic examples. The [verification record](../../../VERIFY-187.md#tranche-72-replaying-words-on-independent-stacks)
 lists the pending checks. A run count alone cannot identify the
 entire ordered sequence.
+
+## Checking whole rows on separate stacks
+
+A single action word can describe a million consecutive instructions
+at one label. If the label changes after the first instruction,
+repeating that instruction would be unsound. The proposed [band
+reader](HasseGuidedBand.lean) checks the return label and requires
+distinct stack addresses for a repeated instruction. It decodes the
+word against the current stacks. The packed handler has to produce
+the same path for every copy, including failed reads.
+
+Suppose a band has length $a+di$ on row $i$ for $0\le i\le m$.
+Checking positivity at both endpoints ensures that the band occurs
+on every row. A successful pop of a whole band has to exhaust the
+leading run throughout the family or leave a positive remainder
+throughout. A change from one case to the other requires a different
+grouping. The [row check](HasseGuidedRow.lean) applies these tests in
+order. It checks that the complete resulting file is the proposed
+initial file with every length shifted from $i$ to $i+1$.
+
+The [producer](HasseGuidedOffer.lean) supplies the tile and a tag
+distinguishing a single fallback instruction, a flat band and a loop.
+The loop tag includes a search depth for finding the first return.
+The [receiver](HasseGuidedTile.lean) computes that return on its own
+stacks and uses the differences to propose the slopes. It checks the
+initial file at zero and the shift on every stack. Only then does it
+resume at row $m+1$. A rejection persists through all later packets.
+
+The proposed [streaming computation](HassePairedPackets.lean) starts
+both executions at the input header. Its [agreement theorem](HassePacketRecord.lean)
+retains the original recorder’s tile boundaries. All accepted bands
+have positive endpoint lengths, so the [tally](HasseGuidedStream.lean)
+can use the arithmetic sum and the row pattern even on an enormous
+family. For any complete accepted stream, [single-step replay](HasseGuidedWatch.lean)
+would deliver both configurations to every callback in precisely
+the order of the original walk. The [paired statement](HassePairedGuided.lean)
+includes halt and the exact encoded output. Executing the grouped
+checker does not itself issue all those callbacks.
+
+### First rows on the empty input
+
+[Python](check_first_rows.py) takes each wide arithmetic pass from
+the positional index and starts with its two operands, a zero
+accumulator and empty scratch. On the first row a negative factor
+copies the operand into the accumulator. A nonnegative factor leaves
+zero. The divisions start with a zero dividend bit and write a zero
+quotient bit. The [six-tape reader](check_guided.py) checks every
+proposed action word, the return label and all six resulting tapes.
+
+Let $b$ count the bits below the sign extension of the second operand.
+In each scan direction the reader issues the lowest
+$1024\lceil(b+4)/1024\rceil$ columns, the highest four and the
+failed read separately. It issues the initial factor test once.
+The two long interiors per scan pair use constant bands. Their
+positions are excluded from the individual totals.
+
+| Stop | First rows | Added individual positions | Grouped positions in first rows | Distinct individual positions to date |
+| --- | ---: | ---: | ---: | ---: |
+| Two terms | 251 | 617,651 | 1,397,808,596,577,880,800 | 1,928,668 |
+| First halt | 4,999 | 10,782,913 | 23,525,118,680,405,346,792 | 16,970,319 |
+
+The coverage check excludes the earlier literal windows, selected
+events, scan probes with their approaches and final rows. The [Lean
+driver](../../../lean/HasseCoverChecks.lean) would recover the first
+dispatch from a probe and reach it from the preceding live checkpoint.
+The [verification record](../../../VERIFY-187.md#tranche-73-checking-whole-rows-on-separate-stacks)
+lists the pending bakkie checks.
 
 ## Near-optimal jump score histograms
 
