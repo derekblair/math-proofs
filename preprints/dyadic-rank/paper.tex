@@ -9919,10 +9919,196 @@ to the region length in bits. The bounded model checked
 $91$ traces and $108$ nested examples.
 
 Sections 193--196 are \textbf{PARTIAL} and
-\textbf{UNVERIFIED}. Supplying the initial bank,
-unrestricted provisioning, bounded address arithmetic,
+\textbf{UNVERIFIED}. Section 197 supplies the initial
+bank and Section 198 allows online growth.
+Bounded address arithmetic,
 temporary storage, page and template processing,
 wiring, suspended inputs, accounting and fast
 rank-dependent bit time remain open.
+\endgroup
+
+\page{Constructing the initial bank}
+\begingroup\small
+For a known concurrency limit $m$, the layout of Section 193
+determines its own array length. Write $B=B(n)$ for the
+page width of Section 191 and set
+\[
+ d=\lceil\log_2(m+1)\rceil,\qquad z=m(B+d)+d,\qquad
+ D=\lceil\log_2(z+1)\rceil .
+\]
+Start at offset zero. The caller need only specify $n$ and $m$.
+
+\head{Fill.}
+Use the checked fill loop of Section 187 with one-bit
+entries, limit $z$ and a $D$-bit cursor. Both the initial
+cursor and the final value $z$ fit since $z<2^D$.
+The loop builds an array of $z$ zeros.
+Its logical charge, including the final comparison, is
+\[
+                  z(3D+3)+4D+2
+\]
+(\code{blank\_eq}). At $m=0$ the array is empty.
+The loop still tests its exit condition.
+
+\head{Placement.}
+Build the word store of Section 192 and copy it to the
+new array. The first excluded address is exactly $z$.
+Hence placement fits, with no space left at either end.
+The initial suffix contains all $m$ free numbers.
+Its length plus the count equals $m$, so the count is
+zero. The resulting bit image satisfies the relation
+of Section 194 (\code{supply\_spec}).
+The initializer returns two charges. One adds the fill
+to the word store's startup. The other counts the $z$
+writes into the new bank. Even a bit already equal to its
+desired value receives a write.
+
+For $n=m=5$, $B=949$ and $d=3$. This gives $z=4\,763$
+and $D=13$. The fill alone costs $200\,100$ schedule
+units before building the word store and copying it.
+A different construction below lets the number of
+simultaneous queries determine the space as execution
+proceeds.
+\endgroup
+
+\page{Growing an array by one slot}
+\begingroup\small
+Start with an empty bit array and a slot count $q=0$.
+For words of width $w$, slot $i<q$ starts at $i(w+1)$.
+Its first bit is a live flag. The next $w$ bits store
+the word, low bit first. The flag belongs to the outer
+allocator. In particular a query with an empty list of
+jobs can occupy a live slot.
+
+\head{First vacancy.}
+Read flags in increasing order. Stop on the first zero,
+or at $q$ if every flag was one. At the returned index $i$
+the guarded reader finds no word, and each smaller index
+has one. Exactly $\min(i+1,q)$ flags have been read
+(\code{next\_spec}). If $i=q$, push $w+1$ zeros and
+increase $q$ by one. Write the payload and then set the
+flag. The handle is $i$.
+
+A push leaves every earlier bit unchanged. Induction on
+the width of a read therefore preserves every old field
+ending within the old array. For $j<i$, the inequality
+\[
+               j(w+1)+1+w\le i(w+1)
+\]
+separates the two slots. Reversing their roles covers
+$j>i$. These facts give the new word at $i$ and the
+old guarded read at every other index
+(\code{pad\_read}, \code{insert\_spec}).
+
+\head{Release.}
+An index outside the array fails before a bit read.
+A vacant slot fails after reading its flag. For a live
+slot, clear just that bit. The guarded read now gives
+no word, while every other read is unchanged
+(\code{retire\_spec}). On reuse the new payload overwrites
+all $w$ old bits. A handle refers to the current occupant.
+The operation gives no protection against a release
+using a handle from a previous occupancy.
+
+The construction counts pushes as writes of new bits.
+It leaves open the physical cost of obtaining additional
+memory and moving data during array growth.
+\endgroup
+
+\page{Exact space for interleaved orders}
+\begingroup\small
+Consider first a sequence of word insertions and
+releases at one width. Let $L$ be the set of indices
+whose guarded reads succeed. Insertion adds the chosen
+index to $L$. Release removes the given index, which
+may already be absent. Neither operation needs to
+materialize the set.
+
+\head{Peak occupancy.}
+After a command let $L'$ and $q'$ denote the new set
+and slot count. Then
+\[
+                   q'=\max(q,|L'|).
+\]
+Indeed, a release or a write into a vacancy keeps the
+same array, so $|L'|\le q'=q$. For an extension,
+every index below $q$ was occupied, and insertion
+adds exactly one. Thus $|L'|=q+1=q'$.
+Starting empty and inducting over commands gives
+a final length of $(w+1)\max_t |L_t|$ bits, where $t$
+ranges over all prefixes, including the empty one
+(\code{insert\_peak}, \code{run\_size}).
+No capacity bound is needed in advance.
+
+\head{Changing the number of vertices.}
+Use a finite list of triples holding graph order, slot
+count and bit array. An absent order defaults to an
+empty store. A command tagged by $n$ uses width $B(n)$.
+Replace its directory entry by removing the old key
+and prepending the result, omitting an empty store.
+Thus a release at a previously unseen order leaves
+the directory unchanged.
+
+Looking up $n$ after a mixed trace gives exactly the
+store obtained by keeping only its commands in order
+(\code{mixed\_eq}). The keys remain distinct. Write
+$K$ for the set of keys in the final directory. If
+$Q_n$ is the peak occupancy of that subsequence,
+the actual arrays together have length
+\[
+             \sum_{n\in K} (B(n)+1) Q_n
+\]
+(\code{mixed\_space}). The peaks may occur at different
+times. Vacated slots stay available to their own order.
+The sum excludes the keys, counters and list structure.
+\endgroup
+
+\page{Signed output after online growth}
+\begingroup\small
+For a request on $n$ vertices, initialize one fresh
+universal page as in Section 189. The local acquisition
+fits at every arity, and both payloads start at zero.
+Insert its encoding into the growing array for $n$.
+Keep the pair $(n,i)$ identifying the slot, together
+with the local bill and setup charge.
+
+\head{Suspension.}
+Allow any finite sequence of tagged word insertions
+and releases omitting the release of $(n,i)$.
+An insertion always chooses a vacancy. A release
+elsewhere preserves the reader by Section 198.
+The projection of Section 199 therefore still reads
+the original encoding, even if a different order
+has released its own slot $i$ several times.
+
+Decode the page, resume with a zero initial prime
+register, transmit the dense signed profile and retire
+the slot. Under the signed hypotheses of Section 128
+the output recovers every one of the $(2+p)n$ entries.
+Every other order sees exactly the effects of the
+intervening commands (\code{mixedCall\_spec}).
+
+\head{Accounting.}
+Let $B=B(n)$ and let $q$ be the slot count just before
+insertion. The bit array contributes
+\[
+   \min(i+1,q)+\mathbf{1}_{i=q}(B+1)+2(B+1)+2 .
+\]
+These terms count the scan, the new zero bits, one
+write and one guarded read of the slot, and a separate
+flag test and clear. Add this amount and the setup
+$I_1$ of one page to the local acquisition, recovery
+and transmission charges. Intervening work is separate.
+At $n=5$ the fifth consecutive insertion from empty,
+followed by read and retirement, costs $2\,856$ bit
+accesses including the pushes.
+
+The bounded model checked 60 fixed banks, $9\,376$
+single-order traces and $1\,297$ mixed traces.
+Sections 197--200 are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. Directory operations, bounded
+addresses, physical allocation and relocation,
+temporary memory, page and template processing,
+wiring and fast rank-dependent bit time remain open.
 \endgroup
 \end{document}
