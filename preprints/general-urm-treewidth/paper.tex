@@ -107,6 +107,11 @@ parent reads its child's operands directly from that stack.
 The root lookup can stop at the first matching key.
 The counts include scratch transfers, head movements, operand
 and job transfers, opcode tests, carries, framing and action flags.
+For bounded rows a unary slot count suffices to generate the
+commands for writing and reading back a complete frame. A separate
+scan recovers the instruction count from a complete program and
+the two unary dimensions. Both constructions include the cost of
+generating their loop counters.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
 $2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
@@ -4542,6 +4547,133 @@ works in both directions. This statement assumes a valid trace
 and charges for receiving its encoding. Constructing such traces
 for the remaining wiring and control is open.
 
+\paragraph{Generating the trace for one row (unverified Lean draft).}
+Start with a unary slot count $b$ and the next complete frame
+$w=1^u0\,1^v0\,x$ followed by an arbitrary suffix. The private
+and edge counts satisfy $u,v\le3b$. In this paragraph put
+$q=7b+1$ and $d=\lfloor\log_2 q\rfloor+1$. Since
+$b+u+v+1\le q$, the payload and frame lengths satisfy
+\[
+ k=|x|=b(2+d)+v(1+3d),\qquad
+ h=|w|=u+v+2+k\le K_b=11b+2+10bd.
+\]
+The reader works for any bits of the prescribed length.
+To renew the input for the next call, copy the slot marks
+onto two stacks for $7b+1$. Keep one and use the other to
+generate a fresh slot stack, a terminated unary $q$ and $q$
+fuel marks for $33b+7$. Halve the terminated count repeatedly,
+spending one fuel mark and pushing one depth mark for each
+positive count. A pass from $z$ costs
+$3(z+1)+2\lfloor z/2\rfloor+10$. The quotient is smaller by
+at least one, so the fuel suffices. The number of passes is
+$d$ by the binary length recurrence. Discard the remaining
+fuel for $3(q-d)+4$. The cost $I$ from the fresh copy through
+this discard is at most $33b+7+q(5q+16)+4$.
+
+Save the two tags and copy every one of the second tag to an
+edge stack. To time the payload, append $2+d$ marks per slot
+and $1+3d$ per edge, rebuilding the depth stack on each copy.
+Discard the depth marks. Save one bit per clock mark and
+reverse the saved frame. The suffix is untouched. Before
+memory access the cost, apart from slot renewal, is
+\[
+\begin{aligned}
+ &I+5(u+v+2)+2v+b(7d+8)+1\\
+ &\quad{}+v\bigl(3(7d+1)+5\bigr)+1+3d+1+7k+1+5h+1.
+\end{aligned}
+\]
+
+Begin with an empty unary address. On bit $w_i$ move the
+$i$ address marks to both command stacks and to a new cursor
+which starts with one mark. Push the trailers $01w_i$ and
+$000$ in that order within their respective commands. Add a
+blank cell. Each step costs $9i+22$. Reverse the read stack,
+then reverse the write stack onto it. With $F=\binom{h}{2}$,
+the command tape occupies $2F+6h=h^2+5h$ bits. Generation,
+including the stop test and both reversals, costs $19F+52h+3$.
+Induction on the word, allowing arbitrary margins, shows that
+the writes fill the blank interval with $w$ and the reads
+return it intact. In the preceding trace calculation take
+$H=h$, $N=2h$ and address sum $2F$. Replay costs $30F+66h+2$
+and leaves $w$ in memory and $0^hw$ on the answer tape.
+The final cursor drops the first $h$ answers for $5h+1$.
+Thus generation through readback costs $49F+123h+6$.
+Since $q,d,b,v,h\le K_b$, expansion gives the following
+allowance per call, including the reader and slot renewal,
+\[
+ A_b=64K_b^2+224K_b+32+(7b+1).
+\]
+
+The two bit results agree with the earlier fetch and relay
+interfaces on good keys. Reading back a candidate in an
+insertion search gives the same comparison and stops at the
+first hit. Induction over the raw pile, with the table equal
+to the collection of the popped suffix, gives the same final
+table and earlier counters. On a child scan the second pass
+restores the original stack and suffix. On a counted group
+the consumer sees the keys in order. Let $E$ count raw rows
+including duplicates, $S'$ child occurrences before doubling
+for return, and $J$ inspected insertion records including
+hits. Count every repeated right scan at a join. Summing the
+two raw passes, both child passes and the inspected prefixes
+over the $D$ nodes gives
+\[
+ W\le \bigl(2(E+S')+J\bigr)A_b\le 7D A_b\,2^{2A}.
+\]
+Here $A$ is the earlier attempt exponent. The coefficient
+is polynomial in $S_0$, so adding $W$ once to either serial
+total preserves the common bound. No trace or access bound
+is supplied for these transfers. The estimate keeps all earlier
+charges. Conversion of the two results to dependent fields and
+the wiring of consumers remain separate obligations.
+
+\paragraph{Recovering the instruction count (unverified Lean draft).}
+Given unary score exponent $n$ and edge count $m$, let
+$P=n+1+(m+1)(m+2)$. The total program length $T$ satisfies
+\[
+ T(r)=r^2+2r+(2r+1)P,\qquad
+ T(0)=P,\qquad T(j+1)-T(j)=2(P+j)+3 .
+\]
+Initialize a pin and countdown of $P$ marks each. Use the slot
+loop above for $m+1$ copies of width $2+m$, starting with
+$n+1$ marks. The initialization costs
+\[
+ I'=7m+1+4+(m+1)(7m+8)+1+3m+1+7P+1\le16P .
+\]
+Save every program bit. After $T(j)$ bits the countdown is
+empty, the pin has $P+j$ marks and the output has $j$.
+If a further bit arrives, add one output mark. Copy the pin
+twice into the countdown, append two more marks and increase
+the pin by one. The current bit accounts for the third extra
+position. This proves the invariant by induction on $j$.
+The cut points use total lengths only. The scan does not test
+instruction syntax. On a complete program, including $r=0$,
+the last countdown is empty. Discard the pin and restore the
+program. Writing $T=T(r)$, the charge is
+\[
+\begin{aligned}
+ C_T &= I'+8T+\sum_{j=0}^{r-1}\bigl(14(P+j)+8\bigr)
+           +1+3(P+r)+1+5T+1\\
+     &\le 39T+3,
+\end{aligned}
+\]
+since the sum fits $7(T-P)$ and $P+r\le T$.
+
+The assembled program has exactly the required length. Guard
+rejection skips the scan. Otherwise each instruction moves one
+mark, returning the unary counter for $5r+1$ per solve. The
+initial solve's returned counter is the common input to all
+conditioned probes. Each probe returns an equal counter. This
+gives the earlier serial session, hence the same optimum,
+histogram and restricted inverse laws under the same hypotheses.
+The added charge for either direction is
+$C_T+(m+1)(5r+1)$. It is at most 39 times the old serial
+invoice plus three because that invoice contains $T$ and
+$(m+1)(r+2)$. Ten further powers of $R$ suffice. The typed
+pin layout, rewind and release still use natural lengths.
+Physical routing of the unary inputs and reuse between probes
+remain open.
+
 The unit per visit leaves work unmeasured. Outside the serial
 passes the circuits still assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
@@ -4851,6 +4983,23 @@ cursors and cell switches with the earlier checks.
 The separate memory interpreter agreed with direct array
 updates on 87,495 exhaustive traces and 600 longer traces,
 including the final memory, all old values and the exact price.
+
+The generated commands were checked on all 511 words through
+eight bits. The reader consumed two adjacent frames with a
+suffix for each of 335 bounded dimension choices through $b=4$.
+On thirteen producer trees its 90,402 calls induced 8,823,994
+accesses. These calls included 81,990 insertion probes with
+59 hits. Their total charge including slot renewal was
+6,681,642,011 against an allowance of 325,120,447,805.
+Repeated transfers were cached and charged on every call.
+The program scan was tested on all 8,191 words through twelve
+bits for $n=m=0$, on 595 exact lengths and on both one-bit
+neighbours of each. On thirteen assembled programs the scan
+restored 2,535,957 bits and recovered 3,099 instructions for
+50,690,289 units. The returned counters then drove a separate
+replay of the 68 serial walks above, covering 27,168 blocks
+and all 34 round trips. These checks reuse the earlier
+producer, serial arithmetic and family comparisons.
 
 A further replay evaluated the canonicalization circuit on all
 27,386 raw rows of fourteen nonempty small dimension triples.
@@ -5242,6 +5391,7 @@ serial table counters and generation of both length words,
 forward evaluation with tape restoration, serial cell switches,
 position generation, forward ranking and the shared guarded solve,
 serial arithmetic, conditioned bank changes and the packed field pass,
+generation and replay of bounded row traces, instruction count recovery,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
