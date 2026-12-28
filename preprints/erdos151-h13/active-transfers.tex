@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--519}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--529}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -96,6 +96,8 @@ $(5,23,41)$ at both $127$ and $128$ edges. At $(4,24,39)$
 they leave three triples and three doubles. Sections 508--519
 exclude $(5,23,40)$ at $129$ edges and force a perfect matching
 among the triples at $(5,23,41)$ and $130$ edges.
+Sections 520--529 exclude all three remaining cases with five
+blanks and $23$ private vertices in the sparse interval.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -7394,9 +7396,146 @@ totaling $1384$, or $1378$ with Sections 263--264.
 The endpoints retain $30$ and three entries, or $28$ and
 three with Sections 192--195.
 
+\section*{Five blanks in the sparse interval (Sections 520--521)}
+
+\begin{proposition}
+In the long test with $126\le e\le130$ and $t=5$ we have $p\le22$.
+\end{proposition}
+
+\begin{proof}
+Suppose $p=23$, the maximum allowed by Section 231.
+If $s\ge42$, apply Section 228 with $A=B=s-41$ to get
+$132-e+s-41\le301-2e-s$. Thus $e+2s\le210$,
+forcing $e=126$ and $s=42$. This gives excess seven,
+contrary to Section 346. By Sections 232--235, 506 and 515
+we need only exclude
+\[
+ (e,s)\in\{(129,41),(130,40),(130,41)\}.
+\]
+Section 516 excludes four-mark labels in all three cases.
+
+Let $a$ be the mark with three private vertices.
+Each of the other five private groups has size four and
+costs at least six contacts with the blanks $D$ by Section 35.
+Reserve five more contacts for the entire row of $a$.
+The internal degree sum of $D$ is four by Section 434.
+The two edges in $D$ are disjoint since $\alpha(D)\le3$.
+
+Suppose a positive vertex omits $a$ and misses $D$.
+For a double, Section 60 requires at least twenty incidences
+at $D$ in the graph on $D$ and the two indicated groups.
+The other three groups and row $a$ leave at most $40-18-5=17$.
+For a triple, write $P,Q,S$ for the three indicated groups.
+The graph on $D\cup P\cup Q\cup S$ has independence number
+at most five. Indeed the triple can be adjoined to any
+independent set there while using only three marks in Section 35.
+Its three groups have at most $40-4-12-5=19$ contacts with $D$.
+
 \medskip
-\noindent Tranche 78 is partial and Lean is UNVERIFIED.
+\noindent\textit{A check on seventeen vertices (Sections 522--525).}
+Number the blank edges $01,23$ and the isolated vertex $4$.
+For each private vertex record its neighbors in $D$ as a set $B$
+with code $\sum_{i\in B}2^i$.
+Triangle freedom leaves $3\cdot3\cdot2=18$ possible sets,
+including the empty set. Enumerate nondecreasing quadruples
+of these codes, allowing repeats. For every independent $U\subseteq D$
+require
+\[
+ \sum_{j=1}^4 [U\cap B_j\ne\varnothing]\ge |U|.
+\]
+Otherwise $U$ and the untouched private vertices contradict
+Section 35. Sorting by $\sum_j|B_j|$ gives six patterns of
+cost six and sixty of cost seven. Each group costs at least
+six, so put a group of cost seven last if present.
+
+For each ordered pair $x,y$ of distinct nonadjacent blanks,
+delete $y$ and its neighbors. The remaining neighbors of $x$
+are independent and can be joined by $y$, so require
+\[
+ [x\ne4]+\sum_{B}[x\in B,\ y\notin B]\le4.
+\]
+Here the sum runs over all twelve codes with multiplicity.
+The first term counts the partner of $x$, which survives if present.
+
+Next take one blank from each edge and use only private vertices
+missing both blanks. Seek $b\in P$ and $c\in Q$ with intersecting
+sets of blank neighbors. Seek a further vertex of $P$ with code
+different from that of $b$ sharing a blank neighbor with $c$,
+and a further vertex of $Q$ with code different from that of $c$
+sharing a blank neighbor with $b$. Finally seek a vertex of $S$
+sharing a blank neighbor with each of $b,c$, possibly different
+neighbors. The two chosen blanks and $b,c$ are independent.
+By triangle freedom and independence within groups, all three
+further vertices miss these four. At least two of the three
+are nonadjacent, giving an independent six.
+
+Try all four blank choices in order $P,Q,S$, then interchange
+$Q,S$ if necessary. The counts by first rejection, reproduced
+by \texttt{silent\_full.py}, are
+\[
+\begin{array}{r|r|rrr}
+ \text{Contacts} & \text{Patterns} & \text{Deletion}
+   & P,Q,S & P,S,Q\\ \hline
+ 18&216&180&32&4\\
+ 19&2160&2088&56&16
+\end{array}
+\]
+This exhausts the possibilities for the triple.
+
+\medskip
+\noindent\textit{The exceptional vertex (Sections 526--527).}
+Every positive vertex omitting $a$ therefore meets $D$.
+There is room for at most $40-4-30-5=1$ such contact.
+The row of $a$ holds at most eight vertices, three private,
+so exactly one of the six positives omits $a$.
+All edges among positives meet this exception.
+
+For $s=41$ the six positives are triples. Sections 359--360
+give internal degree at most two on $T$. Hence the internal
+degree sum $M$ is at most four and some triple is isolated in $T$.
+Its neighbors need at least $131-e$ spare units by Section 368,
+out of $260-2e$. This excludes $e=130$. At $e=129$ both
+units are outside $T$. Each triple has degree six, so
+$G\ge12+6=18$ by Section 238. By Section 496,
+\[
+ 2(R+G)\le w+24=4M+24\le40.
+\]
+Thus $R\le2$ and at most one contact joins $D$ to $T$.
+Section 360 now bounds the internal degree by one.
+All edges still meet the exception, giving $M\le2$ and
+$w\le8$, whereas $w\ge12$.
+
+For $s=40$ and $e=130$ there are five triples and a double.
+They need eleven of the twelve deficit units, so at least
+four triples have degree six. Thus $G\ge8$ and Section 434 gives
+$w\ge20+2R$. If the double contains $a$, it has at most one
+triple neighbor. The matching bound of Section 508 gives
+$M\le2$ since every edge meets the exception. This gives
+$w\le4(2+1)=12$. If the double omits $a$, the triples are
+independent and $w\le4\cdot5=20$. But the double meets $D$,
+so $R\ge1$. Both alternatives fail.
+\end{proof}
+
+\section*{Label inventories and remaining tests (Sections 528--529)}
+
+For a second check, Section 359 leaves at most three contacts
+between blanks and positives. Two copies of any triple containing
+$a$ need at least $5+3+4+4-13=3$ contacts by Section 318,
+and the exception needs another. Thus the triples containing
+$a$ are distinct. Fix $a$, keep the other marks named and
+enumerate the six labels up to vertex order with row lengths
+from six through eight. Counting every disjoint pair as an edge,
+\texttt{full\_side.py} gives $w\le8$ on $1080$ inventories
+at $41$ incidences and $w\le12$ on $3110$ at forty.
+
+The sparse lists now have $401,387,305,197,91$ entries,
+totaling $1381$, or $1375$ with Sections 263--264.
+The endpoints retain $30$ and three entries, or $28$ and
+three with Sections 192--195.
+
+\medskip
+\noindent Tranche 79 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 519.
+coordinator builds through Section 529.
 \end{document}

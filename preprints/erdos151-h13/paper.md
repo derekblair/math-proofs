@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–519 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–529 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -5619,6 +5619,118 @@ Section 515 removes (5,23,40) at 129 edges. The last column also uses §§263–
 | 129 | 198 | 197 |
 | 130 | 93 | 93 |
 | Total | 1,384 | 1,378 |
+
+The endpoints retain 30 and three entries, or 28 and three with §§192–195. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# Five blanks in the long test
+
+## At most twenty-two private vertices from 126 to 130 edges
+
+### 520   Three cases to exclude
+
+By §231 it suffices to exclude p = 23. Then §228 has A = s − 41. If s ≥ 42, its inequality gives
+
+> 132 − e + s − 41 ≤ 301 − 2e − s,     e + 2s ≤ 210.
+
+Only e = 126 and s = 42 could work. But the excess s + 2t + p − 68 would be seven, contrary to §346. Sections 506 and 515 and the 39-incidence bound of §§232–235 leave just (e,s) = (129,41), (130,40) and (130,41). By §516 every positive label is a double or a triple.
+
+### 521   The row to reserve
+
+One mark a has three private vertices. The other five private groups have four each. Each full group costs at least six contacts with the blanks D by §35. Reserve five contacts for the entire row of a, one from each blank. As in §434 the blanks have internal degree sum four. Their two edges are disjoint since an independent four is impossible.
+
+Call a positive vertex silent if it misses D. A silent double omitting a would require at least twenty incidences at D within the graph on D and its two full groups by §60. The other three full groups and the reserved row leave at most 40 − 18 − 5 = 17.
+
+A silent triple omitting a would give a graph on D and three full groups with independence cap five. Indeed, adjoining the triple to any independent set there uses only its three marks, so §35 applies. Those groups have at most 40 − 4 − 12 − 5 = 19 contacts with D.
+
+---
+
+# Three full private groups
+
+## A finite obstruction on seventeen vertices
+
+### 522   Encoding one group
+
+Number the blank edges 01 and 23, leaving 4 isolated. Each private vertex sees an independent subset of D by triangle freedom. There are eighteen choices, including the empty set. Encode each subset by the sum of 2 to the power i over its members i.
+
+Sort the four codes for a group, allowing equality. For each independent subset U of D require at least |U| codes meeting U, counted with multiplicity. Otherwise U together with all the missed private vertices contradicts §35. The contact count is the sum of the four subset sizes.
+
+Under the budget of §521 the three groups cost six each with at most one extra contact. Among all nondecreasing quadruples the test leaves six patterns of cost six and sixty of cost seven. Place a group of cost seven last if present. Keep the first two groups ordered.
+
+### 523   Delete one blank
+
+For every ordered pair of distinct nonadjacent blanks x,y delete y and all its neighbors in the graph of order seventeen. Adjoining y shows that the remainder has independence cap four. The neighbors of x there are independent.
+
+The partner of x survives if x has one. A private neighbor of x survives exactly when its code contains x and omits y. Reject a pattern if this count, including the partner, ever exceeds four. There are sixteen ordered pairs to check. This rejects 180 of the 216 patterns at eighteen contacts and 2,088 of the 2,160 at nineteen.
+
+---
+
+# An independent set of six
+
+## Four fixed vertices and a choice among three
+
+### 524   Shared blank neighbors
+
+Write P,Q,S for the three groups. Choose one blank from each edge. In this paragraph use only private vertices missing both chosen blanks. Seek b in P and c in Q sharing a blank neighbor. They are nonadjacent, so they and the chosen blanks are independent.
+
+Seek a further vertex in P sharing a blank neighbor with c, and one in Q sharing a blank neighbor with b. Require a different code from b in P and from c in Q. Finally seek a vertex in S sharing a blank neighbor with each of b and c. The two shared neighbors may differ.
+
+All three further vertices miss the independent four by group independence and triangle freedom. At least two of the three are nonadjacent, giving six independent vertices.
+
+### 525   Exhausting the contact patterns
+
+After §523 try §524 for all four choices of blanks, first in order P,Q,S and then with Q and S interchanged. Each search runs over the four codes of each indicated group. A nonempty intersection tests for a shared neighbor. The table counts the first successful rejection.
+
+| Contacts | Deletion | First order | Swapped |
+| 18 | 180 | 32 | 4 |
+| 19 | 2,088 | 56 | 16 |
+
+Thus all 2,376 patterns fail. This proves that the silent triple of §521 is impossible. The finite check uses only blank contacts and the independence and triangle restrictions. It needs no enumeration of edges joining different private groups.
+
+---
+
+# One exceptional label
+
+## The positive vertices concentrate in a single row
+
+### 526   Six triples
+
+Every positive vertex outside row a must meet D by §§521–525. The blanks have at most 40 − 4 − 30 − 5 = 1 contact left outside the private groups and row a. Thus at most one positive vertex omits a. The row holds at most eight vertices including three private ones, so exactly one of the six positive vertices omits a. All edges between positive vertices meet that exception.
+
+At s = 41 all six are triples. By §§359–360 their internal degrees are at most two. Hence the degree sum M in T is at most four and some triple is isolated in T. By §368 its neighbors need at least 131 − e spare units out of 260 − 2e. This excludes e = 130. At e = 129 both units lie outside T. The triples have degree six and §238 gives G ≥ 12 + 6 = 18.
+
+Now w = 4M ≤ 16 and §496 gives 2(R + G) ≤ w + 24. Thus R ≤ 2, allowing at most one blank contact with T. By §360 every edge in T has both ends of internal degree one. Hence M ≤ 2 and w ≤ 8, whereas w ≥ 12.
+
+### 527   Five triples and a double
+
+At e = 130 and s = 40 the five triples and the double need eleven of twelve deficit units. At least four triples have degree six, giving G ≥ 8. Section 434 requires w ≥ 20 + 2R.
+
+If the double contains a, it has at most one triple neighbor. By §508 the triples form a matching with isolated vertices. All edges meet the exception, so M ≤ 2. Thus w ≤ 4(2 + 1) = 12. If the double omits a, then M = 0 and w ≤ 4·5 = 20. But the double meets D, giving R ≥ 1. Both cases are impossible.
+
+---
+
+# The five-blank bound
+
+## A separate check by positive labels
+
+### 528   Counting possible labels
+
+At most three contacts join blanks to positive vertices by §359. Two identical triples containing a would need at least 5 + 3 + 4 + 4 − 13 = 3 contacts by §318. The exception needs another. Thus the triples in row a are distinct.
+
+Fix a and keep the other five marks named. Enumerate the exceptional label on those marks and the remaining five labels containing a, ignoring vertex order. Retain row lengths six through eight. Counting every disjoint pair as an edge gives an upper bound on w. At 41 incidences the 1,080 inventories give w ≤ 8. At forty the 3,110 inventories give w ≤ 12.
+
+### 529   Remaining combinations
+
+Five blanks now allow at most 22 private vertices throughout the sparse long test. The last column includes §§263–264.
+
+| Edges | Source | With external exclusions |
+| 126 | 401 | 400 |
+| 127 | 387 | 385 |
+| 128 | 305 | 303 |
+| 129 | 197 | 196 |
+| 130 | 91 | 91 |
+| Total | 1,381 | 1,375 |
 
 The endpoints retain 30 and three entries, or 28 and three with §§192–195. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
