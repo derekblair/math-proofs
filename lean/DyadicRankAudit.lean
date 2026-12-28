@@ -753,6 +753,50 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.probe_allowance
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Mirror.session
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.sendSlab_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.blank_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.supply_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.separated
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.empty_fits
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.read_live
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.view_away
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.scan_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.next_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.pad_size
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.pad_old
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.pad_read
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.grow_fits
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.grow_away
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.write_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.room_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.insert_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.retire_idle
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.retire_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.mem_live
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.live_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.insert_live
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.retire_live
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.insert_peak
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.step_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.run_peak
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.run_size
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.held
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.meterInsert_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.meters
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.claim_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.suspended
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.sendElastic_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.lookup_omit
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.lookup_save
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.lookup_other
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.mixed_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.project_protect
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.mixed_size
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.keys_omit
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.keys_save
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.keys_mixed
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.lookup_mem
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.mixed_space
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.mixedCall_spec
 #print axioms DyadicRank.Sieve.Pinned.runTable_from
 #print axioms DyadicRank.Sieve.Pinned.runTable_spec
 #print axioms DyadicRank.Sieve.Pinned.tableLimit_degree
@@ -3785,7 +3829,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 523 && checked > 0 do
+  unless modules == 538 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

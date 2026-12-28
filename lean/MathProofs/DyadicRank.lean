@@ -412,6 +412,21 @@ import MathProofs.DyadicRank.SlabClaimFee
 import MathProofs.DyadicRank.SlabDropFee
 import MathProofs.DyadicRank.SlabSession
 import MathProofs.DyadicRank.SlabOutput
+import MathProofs.DyadicRank.SlabSupply
+import MathProofs.DyadicRank.ElasticBits
+import MathProofs.DyadicRank.ElasticScan
+import MathProofs.DyadicRank.ElasticGrow
+import MathProofs.DyadicRank.ElasticWrite
+import MathProofs.DyadicRank.ElasticDrop
+import MathProofs.DyadicRank.ElasticLive
+import MathProofs.DyadicRank.ElasticTrace
+import MathProofs.DyadicRank.ElasticProbes
+import MathProofs.DyadicRank.ElasticClaim
+import MathProofs.DyadicRank.ElasticOutput
+import MathProofs.DyadicRank.ElasticDirectory
+import MathProofs.DyadicRank.ElasticMixed
+import MathProofs.DyadicRank.ElasticSpace
+import MathProofs.DyadicRank.ElasticService
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
