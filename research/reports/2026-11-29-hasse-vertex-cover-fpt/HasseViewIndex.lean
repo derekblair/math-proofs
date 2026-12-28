@@ -7,6 +7,19 @@ namespace HasseCounting.Stack.Replay.Batch
 
 variable {K L : Type} [DecidableEq K] (P : Program K L)
 
+/-- The bisection asks about prefixes, not just the whole tile. Every
+nonempty prefix of an accepted family uses the closed area formula. -/
+theorem Tile.Solid.before_eq {t : Tile} (ok : t.Solid) (i : ℕ) (lt : i < t.count) :
+    Tile.before t.runs (i+1) =
+      (t.runs.map fun b => (i+1)*(b.1.size 0 + b.1.size i)/2).sum := by
+  change (t.runs.map fun b => area b.1 i).sum = _
+  refine congrArg List.sum (List.map_congr_left fun b mem => ?_)
+  unfold Tile.Solid at ok
+  have good := List.all_eq_true.mp ok b mem
+  have last := Span.pos good (show i ≤ t.count-1 by omega)
+  simp only [Span.positive,decide_eq_true_eq] at good
+  rw [area,if_pos ⟨good.1.le,last.le⟩]
+
 def rowShot (i : ℕ) : List (BandView K L) → ℕ → Option (Shot K L)
   | [], _ => none
   | x :: xs, j =>
@@ -23,10 +36,12 @@ theorem rowShot_eq (i : ℕ) (xs : List (BandView K L)) (j : ℕ) :
     change _ = (x.edges P i ++ rowEdges P xs i)[j]?
     rw [rowShot]
     by_cases hit : j < x.band.1.size i
-    · rw [if_pos hit,List.getElem?_append_left (by rw [len]; exact hit),BandView.edges,
-        List.getElem?_map,List.getElem?_eq_getElem (by rw [List.length_range]; exact hit),
-        List.getElem_range] <;> rfl
-    · rw [if_neg hit,List.getElem?_append_right (by rw [len]; exact not_lt.mp hit),len,ih]
+    · have fits : j < (x.edges P i).length := by rw [len]; exact hit
+      have col : j < (List.range (x.band.1.size i)).length := by rw [List.length_range]; exact hit
+      rw [if_pos hit,List.getElem?_append_left fits,BandView.edges,List.getElem?_map,
+        List.getElem?_eq_getElem col,List.getElem_range] <;> rfl
+    · have past : (x.edges P i).length ≤ j := by rw [len]; exact not_lt.mp hit
+      rw [if_neg hit,List.getElem?_append_right past,len,ih]
 
 private theorem row_length (xs : List (BandView K L)) (i : ℕ) :
     (rowEdges P xs i).length = (expand i (xs.map BandView.band)).length := by
@@ -95,10 +110,10 @@ theorem findShot_eq (xs : List (TileView K L)) (j : ℕ) :
   | cons x xs ih =>
     rw [findShot,List.flatMap_cons]
     by_cases hit : j < x.tile.ticks
-    · rw [if_pos hit,TileView.lookup_eq,
-        List.getElem?_append_left (by rw [TileView.length]; exact hit)]
-    · rw [if_neg hit,ih,List.getElem?_append_right
-        (by rw [TileView.length]; exact not_lt.mp hit),TileView.length]
+    · have fits : j < (x.edges P).length := by rw [TileView.length]; exact hit
+      rw [if_pos hit,TileView.lookup_eq,List.getElem?_append_left fits]
+    · have past : (x.edges P).length ≤ j := by rw [TileView.length]; exact not_lt.mp hit
+      rw [if_neg hit,ih,List.getElem?_append_right past,TileView.length]
 
 private theorem rowShot_exposed {xs : List (BandView K L)} {i j : ℕ} {x : Shot K L}
     (ok : rowShot P i xs j = some x) : ∃ l v, x = expose P l v := by

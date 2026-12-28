@@ -2235,6 +2235,10 @@ def checkIndex (ts : List Tile) (words : List ℕ) : IO Unit := do
     throw <| IO.userError "dense tile queries disagree with literal issue"
 
 def checkRows : IO Unit := do
+  let sample : Tape := [(true,⟨0,1⟩),(false,⟨3,0⟩),(true,⟨-1,0⟩),(true,⟨4,0⟩)]
+  for j in [:10] do
+    unless bitsAt 0 (cutTape sample j) == (bitsAt 0 sample).drop j do
+      throw <| IO.userError "wrong cut in a tape with empty blocks"
   -- Empty tiles, rows of unequal length, zero-length bands and
   -- a negative endpoint exercising the clipped-length fallback.
   let ts : List Tile := [⟨[],3⟩,⟨[(Span.one,11)],0⟩,

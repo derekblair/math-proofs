@@ -4478,6 +4478,7 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.at_exposed
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.view_compiled
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.indexRest_spec
+#print axioms HasseCounting.Stack.Replay.Batch.Tile.Solid.before_eq
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.packets_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.replay_tiles
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.empty_tile_replay
