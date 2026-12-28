@@ -6144,6 +6144,196 @@ example (P : Poset) (s : Solution) (h : solutionBit P s = true) :
 
 end SolutionAudit
 
+section BagScanAudit
+
+#check Frontier.BagTree.Stack
+#check Frontier.BagTree.advance
+#check Frontier.BagTree.reduceTape
+#check Frontier.BagTree.singleRoot
+#check Frontier.BagTree.summarize
+#check Frontier.BagTree.reduceTape_write
+#check Frontier.BagTree.singleRoot_iff
+#check Frontier.BagTree.reduceTape_length
+#check Frontier.BagTree.reduceTape_size
+#check Frontier.BagTree.pts_reduceTape
+#check Frontier.BagTree.pts_singleRoot
+#check Frontier.BagTree.Signal
+#check Frontier.BagTree.tipSignal
+#check Frontier.BagTree.joinSignal
+#check Frontier.BagTree.signal
+#check Frontier.BagTree.connected
+#check Frontier.BagTree.connected_iff
+#check Frontier.BagTree.inRange
+#check Frontier.BagTree.inRange_iff
+#check Frontier.BagTree.record_or_empty
+#check Frontier.BagTree.cleanRows
+#check Frontier.BagTree.cleanRows_iff
+#check Frontier.BagTree.covered
+#check Frontier.BagTree.covered_iff
+#check Frontier.BagTree.pts_inRange
+#check Frontier.BagTree.pts_cleanRows
+#check Frontier.BagTree.pts_covered
+#check Frontier.BagTree.leafAt
+#check Frontier.BagTree.forkAt
+#check Frontier.BagTree.scan
+#check Frontier.BagTree.shapeBit
+#check Frontier.BagTree.shapeBit_iff
+#check Frontier.BagTree.allConnected
+#check Frontier.BagTree.scan_write
+#check Frontier.BagTree.allConnected_iff
+#check Frontier.BagTree.signal_size
+#check Frontier.BagTree.scan_size
+#check Frontier.BagTree.pts_leafAt
+#check Frontier.BagTree.pts_forkAt
+#check Frontier.BagTree.pts_scan
+#check Frontier.BagTree.pts_shapeBit
+#check Frontier.BagTree.pts_allConnected
+#check Frontier.BagTree.shape_range_iff
+#check Frontier.BagTree.inspect
+#check Frontier.BagTree.inspect_iff
+#check Frontier.BagTree.inspectWidth
+#check Frontier.BagTree.inspectWidth_eq
+#check Frontier.BagTree.pts_inspect
+#check Frontier.BagTree.pts_inspectWidth
+#check Frontier.BagTree.within
+#check Frontier.BagTree.within_iff
+#check Frontier.BagTree.pts_within
+#check Frontier.Transfer.Traversal.pts_bagsBit
+#check Frontier.Transfer.Traversal.matchReport
+#check Frontier.Transfer.Traversal.matchReport_eq
+#check Frontier.Transfer.Traversal.assess
+#check Frontier.Transfer.Traversal.verdict
+#check Frontier.Transfer.Traversal.verdict_eq
+#check Frontier.Transfer.Traversal.verdict_optimal_iff
+#check Frontier.Transfer.Traversal.verdict_solution
+#check Frontier.Transfer.Traversal.pts_matchReport
+#check Frontier.Transfer.Traversal.pts_assess
+#check Frontier.Transfer.Traversal.reportBit_time
+#check Frontier.Transfer.Traversal.solutionBit_time
+#check Frontier.Transfer.Traversal.verdict_time
+#check Frontier.Exact.Zone
+#check Frontier.Exact.split
+#check Frontier.Exact.schedule
+#check Frontier.Exact.binary_iff
+#check Frontier.Exact.short_iff
+#check Frontier.BagTree.shortBit
+#check Frontier.BagTree.pts_shortBit
+#check Frontier.BagTree.shortBit_size
+#check Frontier.BagTree.shortBit_iff
+#check Frontier.BagTree.attained
+#check Frontier.BagTree.treewidth_le_iff
+#check Frontier.Transfer.Traversal.reportBit_attained
+#check Frontier.Transfer.Traversal.least_report_width
+#check Frontier.Transfer.Traversal.joint_attainment
+#check Frontier.Transfer.Traversal.least_pair
+
+#print axioms Frontier.BagTree.Stack
+#print axioms Frontier.BagTree.advance
+#print axioms Frontier.BagTree.reduceTape
+#print axioms Frontier.BagTree.singleRoot
+#print axioms Frontier.BagTree.summarize
+#print axioms Frontier.BagTree.reduceTape_write
+#print axioms Frontier.BagTree.singleRoot_iff
+#print axioms Frontier.BagTree.reduceTape_length
+#print axioms Frontier.BagTree.reduceTape_size
+#print axioms Frontier.BagTree.pts_reduceTape
+#print axioms Frontier.BagTree.pts_singleRoot
+#print axioms Frontier.BagTree.Signal
+#print axioms Frontier.BagTree.tipSignal
+#print axioms Frontier.BagTree.joinSignal
+#print axioms Frontier.BagTree.signal
+#print axioms Frontier.BagTree.connected
+#print axioms Frontier.BagTree.connected_iff
+#print axioms Frontier.BagTree.inRange
+#print axioms Frontier.BagTree.inRange_iff
+#print axioms Frontier.BagTree.record_or_empty
+#print axioms Frontier.BagTree.cleanRows
+#print axioms Frontier.BagTree.cleanRows_iff
+#print axioms Frontier.BagTree.covered
+#print axioms Frontier.BagTree.covered_iff
+#print axioms Frontier.BagTree.pts_inRange
+#print axioms Frontier.BagTree.pts_cleanRows
+#print axioms Frontier.BagTree.pts_covered
+#print axioms Frontier.BagTree.leafAt
+#print axioms Frontier.BagTree.forkAt
+#print axioms Frontier.BagTree.scan
+#print axioms Frontier.BagTree.shapeBit
+#print axioms Frontier.BagTree.shapeBit_iff
+#print axioms Frontier.BagTree.allConnected
+#print axioms Frontier.BagTree.scan_write
+#print axioms Frontier.BagTree.allConnected_iff
+#print axioms Frontier.BagTree.signal_size
+#print axioms Frontier.BagTree.scan_size
+#print axioms Frontier.BagTree.pts_leafAt
+#print axioms Frontier.BagTree.pts_forkAt
+#print axioms Frontier.BagTree.pts_scan
+#print axioms Frontier.BagTree.pts_shapeBit
+#print axioms Frontier.BagTree.pts_allConnected
+#print axioms Frontier.BagTree.shape_range_iff
+#print axioms Frontier.BagTree.inspect
+#print axioms Frontier.BagTree.inspect_iff
+#print axioms Frontier.BagTree.inspectWidth
+#print axioms Frontier.BagTree.inspectWidth_eq
+#print axioms Frontier.BagTree.pts_inspect
+#print axioms Frontier.BagTree.pts_inspectWidth
+#print axioms Frontier.BagTree.within
+#print axioms Frontier.BagTree.within_iff
+#print axioms Frontier.BagTree.pts_within
+#print axioms Frontier.Transfer.Traversal.pts_bagsBit
+#print axioms Frontier.Transfer.Traversal.matchReport
+#print axioms Frontier.Transfer.Traversal.matchReport_eq
+#print axioms Frontier.Transfer.Traversal.assess
+#print axioms Frontier.Transfer.Traversal.verdict
+#print axioms Frontier.Transfer.Traversal.verdict_eq
+#print axioms Frontier.Transfer.Traversal.verdict_optimal_iff
+#print axioms Frontier.Transfer.Traversal.verdict_solution
+#print axioms Frontier.Transfer.Traversal.pts_matchReport
+#print axioms Frontier.Transfer.Traversal.pts_assess
+#print axioms Frontier.Transfer.Traversal.reportBit_time
+#print axioms Frontier.Transfer.Traversal.solutionBit_time
+#print axioms Frontier.Transfer.Traversal.verdict_time
+#print axioms Frontier.Exact.Zone
+#print axioms Frontier.Exact.split
+#print axioms Frontier.Exact.schedule
+#print axioms Frontier.Exact.binary_iff
+#print axioms Frontier.Exact.short_iff
+#print axioms Frontier.BagTree.shortBit
+#print axioms Frontier.BagTree.pts_shortBit
+#print axioms Frontier.BagTree.shortBit_size
+#print axioms Frontier.BagTree.shortBit_iff
+#print axioms Frontier.BagTree.attained
+#print axioms Frontier.BagTree.treewidth_le_iff
+#print axioms Frontier.Transfer.Traversal.reportBit_attained
+#print axioms Frontier.Transfer.Traversal.least_report_width
+#print axioms Frontier.Transfer.Traversal.joint_attainment
+#print axioms Frontier.Transfer.Traversal.least_pair
+
+open HasseJump.Frontier.Transfer.Traversal
+
+example : PTS treeModel fun x : Poset × ℕ × Frontier.BagTree.Tape =>
+    bagsBit x.1 x.2.1 x.2.2 := pts_bagsBit
+
+example (P : Poset) (k : ℕ) :
+    treewidth (HasseAdj P.code.rel) ≤ k ↔
+      ∃ w, Frontier.BagTree.shortBit P k w = true :=
+  Frontier.BagTree.treewidth_le_iff P k
+
+example (P : Poset) :
+    IsLeast {p : ℕ × ℕ | ∃ s : Solution, solutionBit P s = true ∧ p = (s.1.1,s.2.2.1)}
+      ((jumpResult P).1,treewidth (HasseAdj P.code.rel)) :=
+  least_pair P
+
+#eval show IO Unit from do
+  let w : Frontier.BagTree.Tape :=
+    [(true,[0,1]),(true,[0]),(false,[0]),(true,[]),(false,[])]
+  unless Frontier.BagTree.shortBit twoChainWindow 1 w &&
+      !Frontier.BagTree.shortBit twoChainWindow 0 w &&
+      verdict twoChainWindow ((0,[0,1]),(0,1,w)) == (true,true) &&
+      verdict twoChainWindow ((0,[0,1]),(1,1,w)) == (false,false) do
+    throw (IO.userError "five-record tree and the first successful guess")
+
+end BagScanAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -6293,5 +6483,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 521 || decls == 0 then throwError "Expected 521 project modules, found {mods}"
+  if mods != 536 || decls == 0 then throwError "Expected 536 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
