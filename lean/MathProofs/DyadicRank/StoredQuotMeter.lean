@@ -41,7 +41,8 @@ theorem meter_eq (b c : Panel n) (hb : ∀ i, (keys b i).length < 2^w)
     have hu := Bits.adc_spec w ((keys b a).length * (keys c a).length) (score b c xs) 0
       (by omega) (by omega) (by decide)
     simp only [meter,tally_eq _ (hb a),tally_eq _ (hc a),hp,ih (by omega),hu,
-      Nat.add_zero,he,volume,List.map_cons,List.sum_cons,List.length_cons,columns]
+      Nat.add_zero,he,volume,List.map_cons,List.sum_cons,List.length_cons,columns,
+      Prod.mk.injEq,eq_self_iff_true,true_and]
     <;> ring
 
 end DyadicRank.StoredQuot

@@ -32,7 +32,8 @@ def sums (C : Maps n) (p : ℕ) : Aux n → Formula (Site n p) :=
   fun a => rowSum p a.1 (if a.1 then v a.2 else u a.2)
 
 theorem sums_simple (C : Maps n) (p : ℕ) (a : Aux n) : SimpleFormula (sums C p a) :=
-  (collect_simple_iff _ _).mpr fun _ _ => True.intro
+  (collect_simple_iff (fun x => (.leaf (.inl a.1,x) : Formula (Site n p)))
+    (if a.1 then bins C.right a.2 else bins C.left a.2)).mpr fun _ _ => True.intro
 
 theorem row_value (v : Site n p → R) (b : Bool) (f : Fin n → Fin n) (i : Fin n) :
     value v (rowSum p b (bins f i)) = weight v b f i := by
