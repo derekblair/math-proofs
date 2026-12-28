@@ -405,6 +405,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStreamFrameRows \
         URMStreamMarkFields \
         URMStreamFrameCost \
+        URMStreamMarkCost \
         URMStreamFrameNode \
         URMStreamFrameLink \
         URMForestFrameInput \
