@@ -939,6 +939,86 @@ class ReceiptTests(TestCase):
             with self.assertRaises(ValueError):
                 check("\n".join(all_rows), full=False)
 
+    def test_event_reference(self):
+        import check_paired_events as model
+        self.assertEqual(model.dense_check(), (977, 1381188))
+        # These tests can be grouped only when the bodies have no hits.
+        m = model.Events({"input": [(1, 5)]})
+        test = (".take", "input", {True: (".jump", True), False: (".jump", True),
+                                   None: (".jump", False)})
+        m.run((".loop", test, (".step", (".put", "output", True, (".jump", None)))))
+        self.assertEqual(m.log, [(i, 9) for i in (1, 3, 5, 7, 9)])
+        self.assertEqual(m.clock, 11)
+        with self.assertRaises(AssertionError):
+            m.grouped({6: 99, 29: 1})
+
+    def test_event_positions(self):
+        import check_paired_events as model
+        import check_paired_focus as focus
+        xs = model.events(True)
+        self.assertEqual(len(xs), 76949)
+        self.assertEqual(xs[:5600], model.events(False))
+        self.assertEqual(xs[0], (5, 9))
+        self.assertEqual(xs[-1], (54806021878359603266699481585837867, 9))
+        self.assertEqual(len(dict(xs)), len(xs))
+        self.assertEqual([j for j, z in xs if z == 29],
+                         [int(row.split()[-1][:-1]) for row in focus.select_rows(True)])
+        by_position = dict(xs)
+        for start, window in focus.observe(True):
+            for i, z in enumerate(window):
+                self.assertEqual(by_position.get(start+i), z if z in model.SELECTED else None)
+
+    def test_event_coverage(self):
+        import check_paired_events as model
+        import check_paired_focus as focus
+        for full, counts in [(False, (1097714, 1842, 1101472)), (True, (1098720, 1845, 1173824))]:
+            self.assertEqual(model.coverage(full), counts)
+            _, ranges, windows, spans = model.observation(full)
+            expected = [(tick, tuple(words)) for tick, words in focus.observe(full)]
+            self.assertEqual(list(windows), expected[:-1] if full else expected)
+            # Recover the lengths from the printed runs, checking continuity
+            # independently of the observer's running event count.
+            chunks = iter(ranges)
+            for start, n in (*spans[:2], *spans[2+len(windows):]):
+                for k in range(0, n, 1024):
+                    _, pos, words = next(chunks)[:-1].split()
+                    self.assertEqual(int(pos), start+k)
+                    size = sum(int(s.split("*")[1]) for s in words.split(","))
+                    self.assertEqual(size, min(1024, n-k))
+            self.assertIsNone(next(chunks, None))
+
+    def test_event_receipts(self):
+        import check_paired_events as model
+        check = driver["check_events"]
+        for full in (False, True):
+            xs, ranges = model.trace(full)
+            rows = list(model.event_rows(full))
+            decoded = []
+            for row in rows:
+                _, index, words = row[:-1].split()
+                self.assertEqual(int(index), len(decoded))
+                pos = 0
+                for pair in words.split(","):
+                    delta, word = map(int, pair.split("/"))
+                    self.assertGreater(delta, 0)
+                    pos += delta
+                    decoded.append((pos, word))
+            self.assertEqual(tuple(decoded), xs)
+            output = "\n".join([*ranges, *rows])
+            check(output, full=full)
+            # Moving the first event one place, or swapping two literal
+            # instructions, preserves all counts and the total duration.
+            self.assertIn("PairedEvents 0 5/9,1/9,", output)
+            self.assertIn("PairedLiteral 0 6*1,5*4,", output)
+            for bad in (output.replace(" 5/9,1/9,", " 4/9,2/9,", 1),
+                        output.replace(" 6*1,5*4,", " 5*4,6*1,", 1),
+                        output + "\n" + rows[-1], output.replace(ranges[17], ""),
+                        output.replace(rows[41], rows[42])):
+                with self.assertRaises(ValueError):
+                    check(bad, full=full)
+            with self.assertRaises(ValueError):
+                check(output, full=not full)
+
     def test_affine_reject_crossing(self):
         model = run_path(str(Path(__file__).with_name("check_affine.py")))
         # The top run disappears on only one of the two endpoints.

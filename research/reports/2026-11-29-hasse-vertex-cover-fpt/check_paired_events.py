@@ -6,13 +6,13 @@ families. Only postconditions use the predicted clocks and final answer.
 """
 from collections import Counter
 from functools import lru_cache
-from itertools import groupby
+from itertools import groupby, islice
 
 from check_affine import checkpoints, packed, row
 from check_empty_clock import prices
 from check_entry import entry_charges
 from check_paired_columns import add_masks, deposit, multiply
-from check_paired_focus import caller_tail
+from check_paired_focus import caller_tail, offsets, visits
 from check_paired_front import front, runs
 from check_paired_full import LiteralReconstruction, Paired, reconstruction
 from check_paired_samples import program, sweep
@@ -50,8 +50,14 @@ class Events(Paired):
         super().__init__(state)
         self.clock = 0
         self.log = []
-        self.reader = []
-        self.reader_end = 0
+        self.words = None
+        self.end = 0
+
+    def begin(self, length=19):
+        assert self.words is None
+        self.words = []
+        self.end = self.clock+length
+        return self.clock, self.words
 
     def observe(self, pos, word, copies):
         if word in self.single:
@@ -60,9 +66,11 @@ class Events(Paired):
             self.log.append((pos, word))
 
     def emit(self, z, n=1):
-        if self.clock < self.reader_end:
+        if self.words is not None:
             assert n == 1
-            self.reader.append(z)
+            self.words.append(z)
+            if self.clock+1 == self.end:
+                self.words = None
         self.observe(self.clock, z, n)
         self.clock += n
         super().emit(z, n)
@@ -84,11 +92,11 @@ class Events(Paired):
     def can_pair(self, test, step):
         # Grouping n tests and then n bodies would move a hit. In that
         # case run the loop normally, alternating test and body.
-        return self.clock >= self.reader_end and not (self.selected(test) or self.selected(step))
+        return self.words is None and not (self.selected(test) or self.selected(step))
 
     def issue(self, tree, n=1):
-        if n > 1 and self.clock < self.reader_end:
-            count = min(n, self.reader_end-self.clock)
+        if n > 1 and self.words is not None:
+            count = min(n, self.end-self.clock)
             nxt = super().issue(tree)
             for _ in range(count-1):
                 assert super().issue(tree) == nxt
@@ -103,7 +111,7 @@ class Events(Paired):
         return nxt
 
     def grouped(self, hist):
-        assert self.clock >= self.reader_end
+        assert self.words is None
         assert all(n > 0 and z not in self.single for z, n in hist.items())
         self.hist.update(hist)
         self.clock += sum(hist.values())
@@ -143,7 +151,7 @@ def literal_rows(offset, codes):
 
 
 @lru_cache(maxsize=2)
-def trace(full: bool):
+def observation(full: bool):
     """One run with selected events and complete ranges on the same clock."""
     if not __debug__:
         raise RuntimeError("enable assertions")
@@ -162,32 +170,45 @@ def trace(full: bool):
     lines = list(literal_rows(0, codes))
     m.hist = hist
     m.s.update(state)
-    mask = m.clock = sum(hist.values())
-    m.reader_end = mask+5494
+    m.clock = sum(hist.values())
+    mask, reader = m.begin(5494)
     sweep(m)
-    assert len(m.reader) == 5494 and m.reader[-2:] == [39, 8]
-    lines.extend(literal_rows(mask, m.reader))
+    assert len(reader) == 5494 and reader[-2:] == [39, 8]
+    lines.extend(literal_rows(mask, reader))
     records, prefix = checkpoints()
     m.check(records[1])
+    expected = offsets(m.clock, m.size("cnt"), m.size("pw"))
+    rows = zip(visits(m), expected, strict=True)
+    windows = []
+    for (pos, words), tick in rows if full else islice(rows, 3):
+        assert pos == tick and len(words) == 19
+        windows.append((pos, tuple(words)))
+    spans = [(0, len(codes)), (mask, len(reader))] + [(pos, len(ws)) for pos, ws in windows]
     if full:
-        m.run(reconstruction())
         tail = caller_tail(m.s, finish)
         assert len(tail) == 94
         lines.extend(literal_rows(m.clock, tail))
+        spans.append((m.clock, len(tail)))
         for word in tail:
             m.emit(word)
         m.check(prices(0)[0])
         assert {z for z, n in m.hist.items() if n < 100000} == SELECTED
     else:
-        seq, setup, (seq2, outer, _) = reconstruction()
-        seq3, (loop, test, term), _ = outer
-        assert seq == seq2 == seq3 == ".seq" and loop == ".loop"
-        m.run(setup)
-        for _ in range(2):
-            assert m.issue(test)
-            m.run(term)
         m.check(prefix[1])
-    return tuple(m.log), tuple(lines)
+    return tuple(m.log), tuple(lines), tuple(windows), tuple(spans)
+
+
+def trace(full: bool):
+    return observation(full)[:2]
+
+
+def coverage(full: bool):
+    """Union of directly logged ranges and individual events, counting overlaps once."""
+    log, _, _, spans = observation(full)
+    assert all(a+n <= b for (a, n), (b, _) in zip(spans, spans[1:]))
+    steps = sum(n for _, n in spans)
+    overlap = sum(1 for pos, _ in log if any(a <= pos < a+n for a, n in spans))
+    return steps, overlap, steps+len(log)-overlap
 
 
 def events(full: bool):
@@ -245,3 +266,4 @@ if __name__ == "__main__":
     assert prefix == full[:len(prefix)]
     for label, log in (("Two terms", prefix), ("Halt", full)):
         print(label, len(log), log[0], log[-1], Counter(z for _, z in log))
+        print("Range steps, overlap, distinct positions", coverage(label == "Halt"))
