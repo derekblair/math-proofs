@@ -827,6 +827,46 @@ import MathProofs.DyadicRank.MomentTraceEmit
 import MathProofs.DyadicRank.MomentTraceExamples
 import MathProofs.DyadicRank.MomentTraceOutput
 import MathProofs.DyadicRank.MomentTraceWriters
+import MathProofs.DyadicRank.MomentWireCode
+import MathProofs.DyadicRank.MomentWireBlock
+import MathProofs.DyadicRank.MomentWirePass
+import MathProofs.DyadicRank.MomentWireFrame
+import MathProofs.DyadicRank.MomentWireImage
+import MathProofs.DyadicRank.MomentWireExchange
+import MathProofs.DyadicRank.MomentWireFeed
+import MathProofs.DyadicRank.MomentWireRecover
+import MathProofs.DyadicRank.MomentWireOutput
+import MathProofs.DyadicRank.MomentWireServe
+import MathProofs.DyadicRank.MomentWireGate
+import MathProofs.DyadicRank.MomentWirePrice
+import MathProofs.DyadicRank.MomentWireRun
+import MathProofs.DyadicRank.MomentObstructionRoot
+import MathProofs.DyadicRank.MomentObstructionPairs
+import MathProofs.DyadicRank.MomentObstructionRank
+import MathProofs.DyadicRank.MomentObstructionCost
+import MathProofs.DyadicRank.MomentObstructionGap
+import MathProofs.DyadicRank.MomentLocalMass
+import MathProofs.DyadicRank.MomentLocalStep
+import MathProofs.DyadicRank.MomentLocalBranch
+import MathProofs.DyadicRank.MomentLocalSize
+import MathProofs.DyadicRank.MomentLocalWidth
+import MathProofs.DyadicRank.MomentLocalProgram
+import MathProofs.DyadicRank.MomentLocalRank
+import MathProofs.DyadicRank.MomentLocalLinear
+import MathProofs.DyadicRank.MomentLocalTapes
+import MathProofs.DyadicRank.MomentLocalPrice
+import MathProofs.DyadicRank.MomentLocalOutput
+import MathProofs.DyadicRank.MomentLocalBand
+import MathProofs.DyadicRank.MomentLocalVolume
+import MathProofs.DyadicRank.MomentLocalFilter
+import MathProofs.DyadicRank.MomentLocalDelivery
+import MathProofs.DyadicRank.MomentLocalEmpty
+import MathProofs.DyadicRank.MomentLocalMatching
+import MathProofs.DyadicRank.MomentDensePairs
+import MathProofs.DyadicRank.MomentDenseRows
+import MathProofs.DyadicRank.MomentDenseKeep
+import MathProofs.DyadicRank.MomentDenseCost
+import MathProofs.DyadicRank.MomentDenseGap
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

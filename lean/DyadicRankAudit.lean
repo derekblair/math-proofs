@@ -4901,6 +4901,167 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.Cache.Slots.formProduct_spec
 #print axioms DyadicRank.Cache.Slots.formAndScreen_spec
 
+#print axioms DyadicRank.MomentWire.digits_size
+#print axioms DyadicRank.MomentWire.fetch_digits
+
+#print axioms DyadicRank.MomentWire.stream_size
+#print axioms DyadicRank.MomentWire.pull_count
+#print axioms DyadicRank.MomentWire.pull_stream
+#print axioms DyadicRank.MomentWire.dump_size
+#print axioms DyadicRank.MomentWire.load_count
+#print axioms DyadicRank.MomentWire.load_dump
+
+#print axioms DyadicRank.MomentWire.probe_eq
+#print axioms DyadicRank.MomentWire.sample_cost
+#print axioms DyadicRank.MomentWire.sample_image
+#print axioms DyadicRank.MomentWire.stamp_eq
+#print axioms DyadicRank.MomentWire.stamp_length
+
+#print axioms DyadicRank.MomentWire.frame_width
+#print axioms DyadicRank.MomentWire.readBank_size
+
+#print axioms DyadicRank.MomentWire.dimensions
+#print axioms DyadicRank.MomentWire.image_size
+#print axioms DyadicRank.MomentWire.reload_image
+
+#print axioms DyadicRank.MomentWire.openBank_eq
+#print axioms DyadicRank.MomentWire.exchange_eq
+
+#print axioms DyadicRank.MomentWire.feed_good
+
+#print axioms DyadicRank.MomentWire.feed_more
+#print axioms DyadicRank.MomentWire.recover_spec
+#print axioms DyadicRank.MomentWire.staged_spec
+
+#print axioms DyadicRank.MomentWire.flush_eq
+
+#print axioms DyadicRank.MomentWire.serve_spec
+
+#print axioms DyadicRank.MomentWire.length_eq
+#print axioms DyadicRank.MomentWire.test_eq
+#print axioms DyadicRank.MomentWire.test_cost
+#print axioms DyadicRank.MomentWire.run_iff
+#print axioms DyadicRank.MomentWire.refused
+
+#print axioms DyadicRank.MomentWire.space_le
+#print axioms DyadicRank.MomentWire.port_le
+#print axioms DyadicRank.MomentWire.passes_le
+
+#print axioms DyadicRank.MomentWire.preparation
+#print axioms DyadicRank.MomentWire.need_le
+#print axioms DyadicRank.MomentWire.run_spec
+
+#print axioms DyadicRank.MomentObstruction.gather_length
+#print axioms DyadicRank.MomentObstruction.member_length
+#print axioms DyadicRank.MomentObstruction.full_slates
+#print axioms DyadicRank.MomentObstruction.root_split
+#print axioms DyadicRank.MomentObstruction.root_length
+
+#print axioms DyadicRank.MomentObstruction.partners
+#print axioms DyadicRank.MomentObstruction.singleton_row
+#print axioms DyadicRank.MomentObstruction.alphabet_size
+
+#print axioms DyadicRank.MomentObstruction.cut_rows
+#print axioms DyadicRank.MomentObstruction.half_bounds
+#print axioms DyadicRank.MomentObstruction.paired_rank
+#print axioms DyadicRank.MomentObstruction.matching
+
+#print axioms DyadicRank.MomentObstruction.size_cells
+#print axioms DyadicRank.MomentObstruction.traffic_two
+#print axioms DyadicRank.MomentObstruction.size_fee
+#print axioms DyadicRank.MomentObstruction.size_charge
+
+#print axioms DyadicRank.MomentObstruction.scale_le
+#print axioms DyadicRank.MomentObstruction.power_gap
+#print axioms DyadicRank.MomentObstruction.matching_gap
+
+#print axioms DyadicRank.MomentLocal.letters_pos
+#print axioms DyadicRank.MomentLocal.mass_pos
+#print axioms DyadicRank.MomentLocal.mass_mono
+#print axioms DyadicRank.MomentLocal.budget_pos
+#print axioms DyadicRank.MomentLocal.budget_mono
+
+#print axioms DyadicRank.MomentLocal.growth_step
+#print axioms DyadicRank.MomentLocal.budget_step
+
+#print axioms DyadicRank.MomentLocal.branch
+
+#print axioms DyadicRank.MomentLocal.gather_sum
+#print axioms DyadicRank.MomentLocal.build_size
+
+#print axioms DyadicRank.MomentLocal.letters_le
+#print axioms DyadicRank.MomentLocal.degree_pred
+#print axioms DyadicRank.MomentLocal.mass_width
+#print axioms DyadicRank.MomentLocal.budget_width
+
+#print axioms DyadicRank.MomentLocal.program_size
+#print axioms DyadicRank.MomentLocal.width_bound
+
+#print axioms DyadicRank.MomentLocal.quota_base
+#print axioms DyadicRank.MomentLocal.size_for
+#print axioms DyadicRank.MomentLocal.factor_size
+#print axioms DyadicRank.MomentLocal.factor_limit
+#print axioms DyadicRank.MomentLocal.power_bits
+#print axioms DyadicRank.MomentLocal.factor_digits
+
+#print axioms DyadicRank.MomentLocal.key_eq
+#print axioms DyadicRank.MomentLocal.key_le
+
+#print axioms DyadicRank.MomentLocal.work_le
+#print axioms DyadicRank.MomentLocal.io_le
+#print axioms DyadicRank.MomentLocal.tapes_le
+#print axioms DyadicRank.MomentLocal.linear
+
+#print axioms DyadicRank.MomentLocal.combined_mono
+#print axioms DyadicRank.MomentLocal.rank_price
+
+#print axioms DyadicRank.MomentLocal.run_fast
+#print axioms DyadicRank.MomentLocal.rank_space
+
+#print axioms DyadicRank.MomentLocal.mass_blank
+#print axioms DyadicRank.MomentLocal.mass_quiet
+#print axioms DyadicRank.MomentLocal.mass_band
+
+#print axioms DyadicRank.MomentLocal.volume_le
+#print axioms DyadicRank.MomentLocal.tax_le
+#print axioms DyadicRank.MomentLocal.band_iff
+#print axioms DyadicRank.MomentLocal.band_fits
+#print axioms DyadicRank.MomentLocal.band_rank
+#print axioms DyadicRank.MomentLocal.band_vc
+
+#print axioms DyadicRank.MomentLocal.filtered_eq
+#print axioms DyadicRank.MomentLocal.filtered_iff
+#print axioms DyadicRank.MomentLocal.price_mono
+
+#print axioms DyadicRank.MomentLocal.filtered_fast
+
+#print axioms DyadicRank.MomentLocal.low_reduced
+#print axioms DyadicRank.MomentLocal.no_letters
+#print axioms DyadicRank.MomentLocal.no_arcs
+#print axioms DyadicRank.MomentLocal.low_root
+
+#print axioms DyadicRank.MomentLocal.matching_low
+#print axioms DyadicRank.MomentLocal.filtered_low
+#print axioms DyadicRank.MomentLocal.filtered_matching
+
+#print axioms DyadicRank.MomentDense.degree
+#print axioms DyadicRank.MomentDense.entries
+#print axioms DyadicRank.MomentDense.loopless
+#print axioms DyadicRank.MomentDense.incoming
+
+#print axioms DyadicRank.MomentDense.across
+#print axioms DyadicRank.MomentDense.count
+#print axioms DyadicRank.MomentDense.nonblank
+#print axioms DyadicRank.MomentDense.palette
+
+#print axioms DyadicRank.MomentDense.kept
+#print axioms DyadicRank.MomentDense.unchanged
+
+#print axioms DyadicRank.MomentDense.size_run
+#print axioms DyadicRank.MomentDense.gap
+
+#print axioms DyadicRank.MomentDense.filtered_gap
+
 open Lean
 
 #eval show CoreM Unit from do
@@ -4922,7 +5083,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 938 && checked > 0 do
+  unless modules == 978 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
