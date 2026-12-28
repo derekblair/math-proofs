@@ -78,9 +78,10 @@ in reverse order, so prepending their outputs recovers array order. Each
 success supplies both the raw stack and the writer of the branch
 description. The linker assembles subtrees as it reads this
 description. Its row reader uses the same dimension counters and
-fixed-field countdown as the raw stack. The counts include the
-carry tests and the control bits for list lengths, dimensions,
-node types and action flags.
+fixed-field countdown as the raw stack. A scratch tape holds the
+unary list counts, including the three nested levels at a join.
+The counts include its transfers, head movements and pop tests
+as well as the carry tests, framing bits and action flags.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
 $2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
@@ -3236,9 +3237,53 @@ before collection. Thus the description adds at most
 $J_{\rm vis}\sigma_b$ gates. The original $F_{\rm desc}$ includes
 the tags. Write $C_{\rm desc}$ for the sum of $k+1$ carry tests
 over the emitted rows. Even at $k=0$ there is a final failed
-carry. Since $k+1\le u+v+2+k$, these tests alone use at most
-one description length. Counting the framing separately gives
-$F_{\rm desc}+C_{\rm desc}\le 2L_{\rm desc}$.
+carry. Since $k+1\le u+v+2+k$, the payload itself pays for
+all these tests, leaving the list headers available.
+
+\paragraph{List lengths on one scratch tape (unverified Lean draft).}
+For every payload list and every level of the action lists,
+start with the head over the first free cell. Write a zero and
+move right. For each one in the input header write a one and
+move right again. The input zero ends this pass. Before each item
+move left and read the cell. On zero return. On one read the
+item, letting a nested list use the tape from this position.
+
+The cells left of the head, nearest first, form the live stack.
+Cells on the right may have arbitrary contents. After a header
+of $j$ ones the live stack consists of $j$ ones and the new zero
+above the old stack. A pop exposes a free cell even before the
+next item is read. Induct on the nesting level and then on $j$.
+The inner reader returns the same live prefix and position, so
+the next pop sees exactly the next saved bit. At $j=0$ the first
+pop reads the zero and restores the caller's position. No
+clearing pass is needed. The comparison to the list reader
+preserves the unread input, ordered output and inner charges.
+
+Write $H_{\rm desc}$ for the number of list header bits, including
+the stops. The $H_{\rm desc}$ input tests already occur in
+$F_{\rm desc}$. The tape receives $H_{\rm desc}$ writes,
+as many reads, $2H_{\rm desc}$ single-cell moves and
+$H_{\rm desc}$ pop tests. The disjoint positions above give
+\[
+ C_{\rm desc}+H_{\rm desc}\le L_{\rm desc},\qquad
+ F_{\rm desc}+C_{\rm desc}+H_{\rm desc}\le 2L_{\rm desc}.
+\]
+
+There is a separate bound independent of action width. Let $E_s$
+count all emissions before collection. Each node supplies two
+outer stops. Each emission supplies a payload mark and an action
+mark. Each scanned child row supplies a mark for its group in the
+parent list and the stop of that group. At a join with $a,c$
+child rows this last count uses $a+ac$ groups, including all
+$a$ empty groups when $c=0$. Therefore
+\[
+ H_{\rm desc}=2(D+E_s+U_s),\qquad
+ 4H_{\rm desc}\le 8D+24J_{\rm vis}.
+\]
+Here $E_s\le J_{\rm vis}$ and the subtree scan bound gives
+$U_s\le 2J_{\rm vis}$. The left side of the inequality counts
+both scratch transfers and moves. The pop tests have already
+been covered separately.
 
 \paragraph{Reading a group (unverified Lean draft).}
 Use the dimensions recovered by the scan. At insertion write the child row
@@ -3517,25 +3562,27 @@ with $J_{\rm vis}\le D2^A$ visits has the allowances
 \[
 \begin{aligned}
  \text{gates}     &\quad J_{\rm vis}(\Gamma_b+\Xi_b+6\sigma_b+\theta_b)+D2^{2A}\rho_b,\\
- \text{transfers} &\quad J_{\rm vis}T_b+8P_{\rm tab}(K_b+1),\\
- \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+F_{\rm desc}+C_{\rm desc}.
+ \text{traffic} &\quad J_{\rm vis}T_b+8P_{\rm tab}(K_b+1)+8D+24J_{\rm vis},\\
+ \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}C_{\rm tab}
+   +F_{\rm desc}+C_{\rm desc}+H_{\rm desc}.
 \end{aligned}
 \]
-The transfer line omits the two description transfers already
-charged above. For a description of length $L_{\rm desc}$ these
+Traffic includes the transfers and head movements of the list
+counters. It omits the two description transfers already charged
+above. For a description of length $L_{\rm desc}$ these
 cost exactly $2L_{\rm desc}$. Hence all decisions in this display
 together with just those two transfers cost at most
 $7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+4T$, since $L_{\rm desc}\le T$.
 Both walks can reuse the program. On other bit strings the
 word reader's bound requires enough depth for the generated
 description. Use the actual decoded node count for the tables
-and the actual description transfers for framing and carries.
+and the actual description transfers for framing, carries and pop tests.
 
 \paragraph{One bound for the measured work (unverified Lean draft).}
 Let $L$ be the length of this unslotted string including dense
 records, $R=L+B+2$, and $\ell=\lfloor\log_2(b+1)\rfloor$.
 For an initial solve and either full walk, sum the measured gates
-(including the local trial gates), transfers, probes and the
+(including the local trial gates), transfers, scratch head movements, probes and the
 stack, table, code loop and description decisions. Also charge one unit per candidate visit.
 There is a single natural number $k$, independent of all five
 dimensions and of the graph, for which this sum is at most
@@ -3554,11 +3601,12 @@ code loop decisions, trial and admission gates and raw arithmetic
 need only $2^A$.
 The additional coefficients of $D2^A$ and $D2^{2A}$ are respectively
 \[
- \Gamma_b+\Xi_b+T_b+7+H_b+6\sigma_b+\theta_b,\qquad H_b+\rho_b,
+ \Gamma_b+\Xi_b+T_b+7+H_b+6\sigma_b+\theta_b+32,\qquad H_b+\rho_b,
 \]
 where $H_b=4\bigl(8(K_b+1)+C_{\rm tab}\bigr)$. The first
 coefficient includes raw, child and description decoding and the
-output tag reserve. The second includes width arithmetic for insertion probes.
+output tag reserve. The term $32$ comes from
+$8D+24J_{\rm vis}\le 32D2^A$. The second includes width arithmetic for insertion probes.
 Both are polynomially bounded in $b$ since $h\le K_b+1$
 and $\rho_b\le 5hK_b$. The description tests
 are separate from these coefficients. In the sum of the two
@@ -3579,9 +3627,8 @@ for $b\ge1$, giving the claim. The unit per visit leaves work
 unmeasured. The circuits assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
 the raw and description writers and their captured bits, local linker lists,
-call stacks, buffers in all three readers, physical stack
-operations, arithmetic for list lengths in the description,
-routing dimension words to writers, dispatch on
+call stacks, buffers in all three readers, physical operations
+on the other stacks, routing dimension words to writers, dispatch on
 decoded counts, indexed buffer access,
 other loop bounds, constructing the circuits for the decoded
 dimensions, routing other inputs, constructing local
@@ -4054,22 +4101,30 @@ check eliminating $H$ agreed at each node. In each order the excess of
 writes over reads equaled the 79,774 bits in the stored tables.
 The paired writers passed 4,032 checks with
 empty groups, repeated rows and all suffixes through five bits.
-In each order the root writers reproduced all 152,043 description
+The scratch counter passed 11,592 nested-list checks with varying
+bits below the starting head and previously used cells above it.
+The largest test reached 1,029 live cells. In each order the root writers reproduced all 152,043 description
 bits. Direct assembly used 18,735 framing tests, comprising
 258 arity bits, 2,171 raw count bits, 5,723 dimension bits,
 6,499 nested list length bits and 4,084 action flags.
 The reader consumed 79,328 bits of row payloads including their
-tags. It added 75,647 carry tests, giving 94,382 description
-decisions. On each of the thirteen trees its gate and carry
-counts matched the raw stack in both orders.
+tags. It added 75,647 carry tests and 8,670 pop tests, giving
+103,052 description decisions. The header count was
+$2(129+2{,}042+2{,}164)=8{,}670$. Scratch used 8,670 transfers
+in each direction and 17,340 head moves, with at most 211 live
+cells observed. On each of the thirteen trees the header identity
+held and the gate and carry counts matched the raw stack in both orders.
 The register events, final clock and linked bits agreed with
 separate parsing and assembly. Each of the three tag writers
 processed 2,042 rows at a cost of 141,865 gates and 5,723 tests.
 Together they added 425,595 gates and 17,169 tests. Counting
 the description once each way together with tag generation,
-the code loops, raw stacks, collection and child scans gives 18,575,867 reads, 18,655,641 writes and
-17,192,159 control tests in array order. The older order used
-18,579,927 reads, 18,659,701 writes and 17,197,157 control tests.
+the code loops, raw stacks, list counters, collection and child
+scans gives 18,584,537 reads, 18,664,311 writes and 17,200,829
+control tests in array order. Gap order used 18,588,597 reads,
+18,668,371 writes and 17,205,827 control tests. Adding the
+scratch head moves to the reads and writes gives 37,266,188 and
+37,274,308 units of traffic, respectively.
 These are model charges. Python buffers decoded rows and trial
 outputs for the forward comparison and may move suffix bytes internally.
 In 96 insertion groups
@@ -4132,6 +4187,7 @@ are unverified drafts, as are the schedule-wide incidence maps and
 the fixed circuits, register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
 selector generation, branch description generation and reading,
+the scratch tape for list counts,
 slot allocation, child transfers, counter storage, rank code generation,
 admission, stack space, arithmetic and loop control for raw pops,
 child scans, tag writers and insertion probes, the forest

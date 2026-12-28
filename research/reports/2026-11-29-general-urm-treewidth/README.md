@@ -386,7 +386,9 @@ list properties for a general linear order, then supplies the
 array order on codes. A computable equality instance compares
 the two dimensions and uses the existing order on rows of equal
 shape. Collection and the root probe share it. Both original
-queries remain, alongside queries for the new lemma and instance.
+queries remain. The driver also requests the dependencies of
+the sorting lemma, the equality instance and the two definitions
+`Program.enumerate` and `Program.solve` separately.
 These changes are **UNVERIFIED** pending a fresh bakkie run.
 
 [URMSchedule](URMSchedule.lean) translates the canonical
@@ -1182,7 +1184,7 @@ $5J_{\rm vis}\sigma_b$ in addition to the probe charges.
 
 ### Reading the description rows (PARTIAL, Lean UNVERIFIED)
 
-The [list reader](URMStreamFrameRows.lean) takes the unary count,
+The [reference list reader](URMStreamFrameRows.lean) takes the unary count,
 then reads each row directly from its two tags and fixed fields.
 It reuses the dimension words and fixed-field countdown of a raw
 pop. There are no stack markers between rows. A zero count leaves
@@ -1201,7 +1203,33 @@ total for these readers to $6J_{\rm vis}\sigma_b$.
 The [linker](URMStreamFrameLink.lean) charges $k+1$ additional
 carry tests for $k$ fixed bits. The tags already contribute
 two delimiters, so even a zero-width row has room for the final
-test. Framing and carries each cost at most one description length.
+test. This leaves every list header available for the count below.
+
+### Reading list counts on one scratch tape (PARTIAL, Lean UNVERIFIED)
+
+The [counter](URMStreamMarks.lean) saves a stop and pushes one bit
+for each one in the unary header. Each pop of a one starts an item.
+Popping the stop finishes the list. The [field readers](URMStreamMarkFields.lean)
+use this rule for both payloads and actions. A join nests the action
+reader three levels deep. An empty inner list still costs its stop.
+
+The [tape head](URMStreamMarkHead.lean) points to the first free
+cell. Push by overwriting it and stepping right. Pop by stepping
+left and reading. The [nested device](URMStreamMarkDevice.lean)
+passes the freed space to the next item. The device restores the
+live prefix and head position and allows any old bits in the free
+cells. Every header bit thus costs one write, one read, two head
+moves and one pop test beyond the framing test already counted.
+The [carry bound](URMStreamMarkCost.lean) pays for the pop tests
+and the fixed-field carries together in one description length.
+
+With $D$ nodes, $E_s$ emitted rows and $U_s$ child row occurrences
+over all scans, the [group count](URMStreamMarkGroups.lean) gives
+$H_{\rm desc}=2(D+E_s+U_s)$ header bits. Each group contributes a
+parent mark and a stop. The scans include all $a+ac$ groups at a
+join, even when the right table is empty. The [traffic bound](URMStreamMarkVisits.lean)
+for this tape is $4H_{\rm desc}\le 8D+24J_{\rm vis}$, using the
+bounds on emissions and scans before any rounding to powers of two.
 
 ### Generating rank codes in order (PARTIAL, Lean UNVERIFIED)
 
@@ -1342,8 +1370,9 @@ dimensions and for all unary list lengths. The [round trip](URMStreamPrice.lean)
 preserves a suffix and identifies the exact control charge. Each
 charged bit is read once. On valid inputs the total is bounded by
 the description length and is independent of weights and masks.
-Thus the description costs at most three units per bit, including
-one write and one read. The control bound in `prepare_total` also
+The original framing and description transfers together cost
+at most three units per bit. The row carries, scratch operations
+and pop decisions are accounted for separately above. The control bound in `prepare_total` also
 covers the code loops, child scans and table collection.
 
 ### Projection, rank indices and local guards (PARTIAL, Lean UNVERIFIED)
@@ -1430,7 +1459,8 @@ identifies the complete value and transfer count with the
 [earlier reader](URMForestInput.lean) on any string. It adds the
 raw, probe and child gates, the raw and child carry tests and the
 output tag charges of the decoded tree. The [new reader](URMForestFrameInput.lean)
-also charges the arithmetic and carries of the description rows.
+also charges description row arithmetic, carries, scratch reads,
+writes and head moves and the pop decisions for all list counts.
 It requires enough depth for the generated description. On valid
 named inputs [the supplied node count suffices](URMForestFramePrepare.lean),
 including when arbitrary bits follow the dense fields.
@@ -1440,21 +1470,20 @@ the same weight and mask hypotheses. [Forest.framedPrepare_bounds](URMForestFram
 bounds all three counters accumulated in the producer. Alongside
 the per-node and per-visit allowances in `Forest.uniform_scans`,
 [Forest.uniform_metered](URMForestUniform.lean) uses the actual
-gate, transfer and control totals for both walks. The [signed report](SIGNED-COUNTING.md)
+gate, traffic and control totals for both walks. Traffic now includes
+head moves on the list counter tape. The [signed report](SIGNED-COUNTING.md)
 gives the formulas.
 
 The full bit-time proof remains written only. Open costs include
 representing the raw and description writers and their captured bits, local
-linker lists, physical stacks, buffers in all three readers,
+linker lists, the other physical stacks, buffers in all three readers,
 routing dimension words, dispatch on decoded counts,
-indexed buffer access, list length arithmetic in the description,
-other list and call
-stack operations, constructing circuits for decoded dimensions,
+indexed buffer access, other list and call stack operations, constructing circuits for decoded dimensions,
 wiring and fan-out. Other loops, routing inputs, local values,
 remaining constant banks, variable-length transfers and storage
 also need bit implementations and bounds.
 The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
-includes the description reader and revised walk bounds. The
+includes the scratch tape and revised walk bounds. The
 coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending.
 
@@ -1562,13 +1591,21 @@ bounded dimension pairs without markers. The 507,998 bits cost
 23,799,370 gates, 42,894 tag tests and 467,165 carry tests.
 All suffixes survived. The [paired writer replay](urm-stream-audit.py) checked all 63
 suffixes through length five on 64 patterns of group sizes.
-In each trial order the writers reproduced all 152,043 description
+The nested counter passed 11,592 further cases, restoring the
+prefix and head and reaching at most 1,029 live cells. These
+include a stress case with 1,024 empty lists and one list of
+1,024 items. In each trial order the writers reproduced all 152,043 description
 bits. Direct assembly from these bits agreed with the separate
 parser and assembler on register events, clock and program. The
 reader consumed 79,328 bits of unmarked rows. In all 13 trees per
 order, its gate and carry totals matched the raw pops. The totals
 below include this write and read, 18,735 framing tests, 75,647 carries,
-the raw stack, collection, child scans, code loops and output tags.
+8,670 header reads, writes and pop tests each, the raw stack,
+collection, child scans, code loops and output tags. The header
+identity gave $2(129+2{,}042+2{,}164)=8{,}670$. Each order used
+17,340 additional head moves and reached 211 live cells at most.
+Adding those moves to the read and write columns gives 37,266,188
+units of traffic in array order and 37,274,308 in gap order.
 The raw, collection and linker writers each processed 2,042 rows
 with 141,865 gates and 5,723 carry tests. All three together add
 425,595 gates and 17,169 tests. Python
@@ -1578,8 +1615,8 @@ bit operations.
 
 | Order | Key comparisons | Probe width gates | Reads | Writes | Control tests |
 |---|---:|---:|---:|---:|---:|
-| Array | 81,978 | 160,079,575 | 18,575,867 | 18,655,641 | 17,192,159 |
-| Gap | 81,990 | 160,139,055 | 18,579,927 | 18,659,701 | 17,197,157 |
+| Array | 81,978 | 160,079,575 | 18,584,537 | 18,664,311 | 17,200,829 |
+| Gap | 81,990 | 160,139,055 | 18,588,597 | 18,668,371 | 17,205,827 |
 
 Each run of 2,160 groups used 183,277,032 gates. Counting the
 enables took 33,935, advancing the counter 10,368,854, admission

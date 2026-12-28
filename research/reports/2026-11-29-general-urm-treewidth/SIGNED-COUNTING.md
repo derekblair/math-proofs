@@ -81,6 +81,8 @@ the set size. The readout now fixes the key and coefficient types.
 Its state equality decision checks the dimensions before using the
 order on the common row type. The root test and the grouping of
 equal keys use this same decision, including on zero signed mass.
+Separate axiom queries now cover the enumeration and solver
+definitions as well as their specifications.
 
 ### Full endpoint cells and the solver (UNVERIFIED Lean draft)
 
@@ -1857,6 +1859,49 @@ Since $k+1\le u+v+2+k$, the [linker bound](URMStreamFrameLink.lean)
 gives $C_{\rm desc}\le L_{\rm desc}$ for description length
 $L_{\rm desc}$. This includes the failed carry on an empty field.
 
+#### One tape for all unary list lengths (PARTIAL, Lean UNVERIFIED)
+
+The [header reader](URMStreamMarks.lean) pushes a zero and then
+one bit for every one in the header. It pops a bit before reading
+each item and returns on the first zero. The [field rules](URMStreamMarkFields.lean)
+recover the original list, read count and suffix for bounded
+payloads and for actions nested up to three levels. No numeric
+length is used to control this loop.
+
+The [head](URMStreamMarkHead.lean) points to the cell after the
+live prefix. Pushing writes under the head and steps right.
+Popping steps left and reads. Thus after the parent pops a one,
+an inner list may overwrite the cell that held it. The [device
+invariant](URMStreamMarkDevice.lean) allows any live prefix and
+any contents to the right. The inner list restores the head
+position and the live prefix. A list of zero items also restores
+them, with one push and one pop of its stop. Only the scratch
+tape is modeled here. Returned lists of rows and actions still
+need storage.
+
+Write $H_{\rm desc}$ for the number of list header bits in a
+description, including all stops. Each mark and stop contributes
+a framing test, a write, a read, two head moves and one pop test.
+The framing test already belongs to $F_{\rm desc}$. All
+$C_{\rm desc}$ carries fit on the payloads alone, so the
+[disjoint bound](URMStreamMarkCost.lean) is
+$C_{\rm desc}+H_{\rm desc}\le L_{\rm desc}$.
+
+For a node with $e$ raw emissions the payload header costs $e+1$.
+If the action lists contain $g$ groups below the outermost list,
+their headers cost $e+1+2g$. The [group proof](URMStreamMarkGroups.lean)
+counts a parent mark and a stop for each inner group. Thus $g=0$
+at a leaf, $g=a$ at a unary node and $g=a+ac$ at a join on tables
+of sizes $a,c$. This counts an empty right list for each left
+row if $c=0$. Summing over the tree with $E_s$ raw emissions gives
+the [exact identity and bound](URMStreamMarkVisits.lean)
+$$
+ H_{\rm desc}=2(D+E_s+U_s),\qquad
+ 4H_{\rm desc}\le8D+24J_{\rm vis}.
+$$
+Indeed $E_s\le J_{\rm vis}$ and $U_s\le 2J_{\rm vis}$. The four
+units per bit count the scratch transfers and head steps.
+
 ### Generating and testing rank codes (PARTIAL, Lean UNVERIFIED)
 
 Let $p$ count the pins of a proposal, $h$ its padded length and
@@ -2079,15 +2124,15 @@ room for the raw reader, all three tag generations and both
 passes over each child table. [Stream.wordProduce_bound](URMStreamWordTree.lean)
 charges the arithmetic and control of the readers and tag writers. The
 [input reader](URMForestFrameInput.lean) adds the description
-arithmetic, framing and carry tests. With $J_{\rm vis}$ visits and
+arithmetic, framing, carry tests, header traffic and pop tests. With $J_{\rm vis}$ visits and
 $P_{\rm tab}=4D(2^A+2^{2A})$ positions for scanning and collection,
 the three additional bounds are
 
 $$
 \begin{aligned}
  \text{gates} &\quad J_{\rm vis}(\Gamma_b+\Xi_b+6\sigma_b+\theta_b)+D2^{2A}\rho_b,\\
- \text{transfers} &\quad J_{\rm vis}T_b+8P_{\rm tab}(K_b+1),\\
- \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+F_{\rm desc}+C_{\rm desc}.
+ \text{traffic} &\quad J_{\rm vis}T_b+8P_{\rm tab}(K_b+1)+8D+24J_{\rm vis},\\
+ \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+F_{\rm desc}+C_{\rm desc}+H_{\rm desc}.
 \end{aligned}
 $$
 
@@ -2095,7 +2140,9 @@ The two description transfers are already in the earlier bound.
 On a valid named input each costs exactly the length of the
 description. Combining them with the decisions gives the
 [bound](URMForestFramePrepare.lean) $7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+4T$.
-Indeed $F_{\rm desc},C_{\rm desc}\le L_{\rm desc}\le T$.
+Indeed $F_{\rm desc}\le L_{\rm desc}$ and
+$C_{\rm desc}+H_{\rm desc}\le L_{\rm desc}\le T$. Scratch transfers
+and head movements are in the traffic line.
 
 Forget and edge nodes scan their tables even though they have
 no code loops. The new reader needs sufficient depth for the
@@ -2109,11 +2156,12 @@ An initial solve and either walk pay once, with $J_{\rm vis}\le D2^A$.
 The probe allowance uses $D2^{2A}$. Raw arithmetic, child scans
 and code loops use $D2^A$. With $H_b=4(8(K_b+1)+C_{\rm tab})$, the
 coefficient of $D2^{2A}$ is $H_b+\rho_b$ and that of $D2^A$
-is $\Gamma_b+\Xi_b+T_b+7+H_b+6\sigma_b+\theta_b$. Both are polynomial in $b$,
-using $\rho_b\le 5hK_b$.
+is $\Gamma_b+\Xi_b+T_b+7+H_b+6\sigma_b+\theta_b+32$. The extra
+$32$ uses $8D+24J_{\rm vis}\le32D2^A$. Both coefficients are
+polynomial in $b$, using $\rho_b\le 5hK_b$.
 Each directional bound includes both description transfers.
 In the sum of these bounds the other direction's reservation covers
-the framing and carry tests of the chosen walk. Only one walk is executed.
+the framing, carry and pop tests of the chosen walk. Only one walk is executed.
 The allowances in `Forest.uniform_scans`
 and the actual three totals in [Forest.uniform_metered](URMForestUniform.lean)
 therefore fit $(L+B+2)^k2^{(k+270)b(\ell+1)}$ for a common $k$.
@@ -2121,16 +2169,14 @@ therefore fit $(L+B+2)^k2^{(k+270)b(\ell+1)}$ for a common $k$.
 A unit per visit remains. The counts assume free constants and
 wiring. Open costs include representing the composed writers and
 their captured bits, local lists of payloads, actions and jobs,
-buffers in all three readers, physical stack operations,
-arithmetic for list lengths in the description, routing dimension
-words to writers, dispatch
-and circuit construction for decoded dimensions,
+buffers in all three readers, the other physical stacks,
+routing dimension words to writers, dispatch and circuit construction for decoded dimensions,
 implementing lists and call stacks, other branches and recursion bounds,
 routing other inputs, local values, the remaining constant banks,
 other variable-length transfers, storage and wire access. The
 full bit-time proof remains written only. The
 [paper source](../../../preprints/general-urm-treewidth/paper.tex)
-includes the description reader and revised indexing bounds.
+includes the scratch head and revised indexing bounds.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
@@ -2300,6 +2346,10 @@ present them in forward order and may move suffix bytes internally.
 
 The [writers](urm-stream-audit.py) passed 4,032 suffix tests on
 three-group examples, including empty groups and repeated records.
+The tape passed 11,592 nested cases with all 63 suffixes through
+five bits, varying prefixes and dirty scratch. A direct calculation
+of the maximum number of live cells agreed in each case. The
+stress case reached 1,029 cells.
 For both enumeration orders the composed descriptions matched
 the list writer bit for bit on all 13 trees. The direct linker
 matched the separate parser and assembler on register operations,
@@ -2307,7 +2357,10 @@ clock, inner gate counts and output. The 18,735 framing tests break down into
 258 arity bits, 2,171 raw count bits, 5,723 dimension bits, 6,499
 nested length bits and 4,084 action flags. The new reader took
 79,328 bits for 2,042 unmarked payloads and tested 75,647 carries.
-Its gates and carries matched the raw stack in every tree in
+The 8,670 pop tests brought the description total to 103,052.
+In both orders the header count was $2(129+2{,}042+2{,}164)$.
+Each tree met the traffic bound and the scratch peak across trees
+was 211 live cells. The reader's gates and carries matched the raw stack in every tree in
 both orders. Across all 2,061 bounded tag pairs, the [separate
 reader check](urm-table-scan-audit.py) consumed 507,998 bits with
 23,799,370 gates, 42,894 tag tests and 467,165 carries.
@@ -2320,12 +2373,16 @@ reader check](urm-table-scan-audit.py) consumed 507,998 bits with
 | Raw stacks | 81,499 | 81,499 | 83,541 |
 | Table insertion, array | 15,829,681 | 15,909,455 | 16,704,858 |
 | Table insertion, gap | 15,833,741 | 15,913,515 | 16,709,856 |
-| Branch description | 152,043 | 152,043 | 94,382 |
+| Description framing, payloads and carries | 152,043 | 152,043 | 94,382 |
+| List counter tape | 8,670 | 8,670 | 8,670 |
 | Tag generation, all three uses | 0 | 0 | 17,169 |
-| Total, array | 18,575,867 | 18,655,641 | 17,192,159 |
-| Total, gap | 18,579,927 | 18,659,701 | 17,197,157 |
+| Total, array | 18,584,537 | 18,664,311 | 17,200,829 |
+| Total, gap | 18,588,597 | 18,668,371 | 17,205,827 |
 
-The two insertion lines give alternatives. Only the table insertion
+The two insertion lines give alternatives. The scratch head moved
+8,670 steps each way. Adding these 17,340 steps to the reads and
+writes gives 37,266,188 units of traffic in array order and
+37,274,308 in gap order. Only the table insertion
 costs changed between orders. In 96 insertion groups the array
 and gap orders differed. The array replay sorted only the reference
 extensions. Python stores trial outputs for that comparison.
