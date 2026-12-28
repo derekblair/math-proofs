@@ -419,6 +419,7 @@ import HasseViewIndex
 import HasseViewDrive
 import HassePairedViews
 import HasseRecorderView
+import HasseTagPattern
 import HasseColumnTags
 import HasseTagSurvey
 import HasseRowSelect
@@ -806,6 +807,7 @@ open Lean
     `HasseViewDrive,
     `HassePairedViews,
     `HasseRecorderView,
+    `HasseTagPattern,
     `HasseColumnTags,
     `HasseTagSurvey,
     `HasseRowSelect,
@@ -4493,6 +4495,11 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.view_compiled
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.indexRest_spec
 #print axioms HasseCounting.Stack.Replay.Batch.Tile.Solid.before_eq
+#print axioms HasseCounting.Stack.Replay.Batch.TagPattern.copies_add
+#print axioms HasseCounting.Stack.Replay.Batch.TagPattern.copies_succ
+#print axioms HasseCounting.Stack.Replay.Batch.TagPattern.coalesce_eq
+#print axioms HasseCounting.Stack.Replay.Batch.TagPattern.template_eq
+#print axioms HasseCounting.Stack.Replay.Batch.TagPattern.uniform_eq
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.survey_absent
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.empty_transfer_survey
 #print axioms HasseCounting.Stack.Replay.Batch.Picker.counted_eq
