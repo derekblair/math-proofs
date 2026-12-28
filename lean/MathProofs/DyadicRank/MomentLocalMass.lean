@@ -35,7 +35,7 @@ theorem mass_mono (d : ℕ) (vs : List V) {a b : ℕ} (h : a ≤ b) :
   | succ d ih =>
     have he : extra (a-1) ≤ extra (b-1) := by unfold extra; split_ifs <;> omega
     have ht := Nat.sub_le_sub_right h 1
-    rw [mass,mass N (d+1) vs b]
+    simp only [mass]
     exact max_le_max (Nat.add_le_add (ih _ h) (ih _ h))
       (Nat.mul_le_mul (Nat.pow_le_pow_right (letters_pos N vs) he)
         (Nat.add_le_add (ih _ ht) (ih _ ht)))

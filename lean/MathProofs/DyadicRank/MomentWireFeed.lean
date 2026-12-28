@@ -36,12 +36,14 @@ theorem feed_good {N : Route.Input n} {f : Expr n p} (ha : MomentSingle.Agrees f
       (coordinateFee b (width n L p) (bits M)) q := by
   intro s hs
   obtain ⟨hm,ht⟩ := openBank_eq hs
-  obtain ⟨_,hc,hv⟩ := MomentEmit.feed_good ha hf hp hk hl w hw q hq _ hm
+  obtain ⟨_,hc,hv⟩ := MomentEmit.feed_good ha hf hp hk hl w hw q hq
+    (openBank n K L p b s).1 hm
   let : Fact q.val.Prime := ⟨q.property⟩
   let x := weights (ZMod q.val) w
   have hx : (fun j => (convertWeight b q.val M w j).1) = Tape.Words.regs x :=
     funext fun j => congrArg Prod.fst (convertWeight_spec hq w hw j)
-  obtain ⟨hy,_⟩ := MomentEmit.sweep_spec hq ha hf hp hl x hm
+  obtain ⟨hy,_⟩ := MomentEmit.sweep_spec hq ha hf hp hl x
+    (m := (openBank n K L p b s).1) hm
   obtain ⟨he,hsz,_,hmv⟩ := exchange_eq hy hs
   simp only [feed,hx,he,hsz,ht,hmv]
   simp only [MomentEmit.feed,hx] at hc hv

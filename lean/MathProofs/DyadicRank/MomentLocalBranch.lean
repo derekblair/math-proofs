@@ -56,7 +56,8 @@ theorem branch (N : V → List V) (vs : List V) (ha : A.card = a+1)
       exact le_rfl
     simp only [if_neg hn,if_neg hb',Nat.zero_add]
     exact ht.trans ((Nat.succ_le_succ (Nat.add_le_add_left
-      (Nat.mul_le_mul hu (Nat.succ_le_succ (Nat.succ_le_succ hw))) _)).trans
+      (Nat.mul_le_mul hu (Nat.succ_le_succ (Nat.succ_le_succ
+        (hw.trans (Nat.le_add_right _ (L a + R a)))))) _)).trans
         (MomentTrace.proper hf hy))
 
 end DyadicRank.MomentLocal

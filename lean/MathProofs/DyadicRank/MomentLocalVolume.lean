@@ -35,7 +35,7 @@ theorem tax_le (h : Width N q d vs) (k : ℕ) :
     have hb := letters_le h
     rw [Width,onCuts] at h
     rw [tax,volume]
-    split
+    split_ifs
     · rw [Nat.add_mul]
       exact Nat.add_le_add (ih h.2.2.1) (ih h.2.2.2)
     · exact Nat.mul_le_mul_left _ (Nat.sub_le_sub_right (Nat.pow_le_pow_left hb k) 1)

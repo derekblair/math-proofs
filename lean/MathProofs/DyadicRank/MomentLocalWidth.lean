@@ -34,7 +34,7 @@ theorem mass_width (h : Width N q d vs) (a : ℕ) :
       (Nat.add_le_add (ih (a := j) h.2.2.1) (ih (a := j) h.2.2.2)).trans_eq (by rw [pow_succ 2 d]; ring)
     rw [mass]
     refine max_le (hs a) ((Nat.mul_le_mul (Nat.pow_le_pow_left hb _) (hs (a-1))).trans_eq ?_)
-    rw [← degree_pred a,pow_add]
+    rw [← degree_pred a,pow_add (q+q+1)]
     ring
 
 theorem budget_width (h : Width N q d vs) (k a : ℕ) :

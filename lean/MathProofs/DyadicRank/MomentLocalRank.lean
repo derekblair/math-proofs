@@ -24,9 +24,10 @@ theorem quota_base (n e : ℕ) (hr : 1 ≤ r) (hp : 3 ≤ p) :
   exact ⟨(Nat.le_mul_of_pos_right _ (scale_pos hr hp)).trans (Nat.le_add_left _ _),
     (Nat.le_mul_of_pos_right _ hr).trans (Nat.le_add_right _ _)⟩
 
-theorem factor_size (o : Order (Fin n)) (N : Input n) (h : Fits o N r p) :
-    (MomentShore.program o N p).size ≤ (n+1)*factor n (Arena.entries N) r p := by
-  let z := Arena.entries N*r
+theorem size_for (o : Order (Fin n)) (N : Input n)
+    (h : root o N p ≤ 2^depth o + quota n e r p) :
+    (MomentShore.program o N p).size ≤ (n+1)*factor n e r p := by
+  let z := e*r
   have hd := Nat.div_add_mod z (n+1)
   have hm := Nat.mod_lt z (Nat.succ_pos n)
   have hb : root o N p ≤ (n+1)*(3+rankScale r p+z/(n+1)) := by
@@ -35,6 +36,10 @@ theorem factor_size (o : Order (Fin n)) (N : Input n) (h : Fits o N r p) :
     rw [Nat.mul_add (n+1) (3+rankScale r p),Nat.mul_add (n+1) 3]
     omega
   exact (program_size o N p).trans ((Nat.mul_le_mul_right _ hb).trans_eq (Nat.mul_assoc _ _ _))
+
+theorem factor_size (o : Order (Fin n)) (N : Input n) (h : Fits o N r p) :
+    (MomentShore.program o N p).size ≤ (n+1)*factor n (Arena.entries N) r p :=
+  size_for o N h
 
 theorem factor_limit (n e : ℕ) (hr : 1 ≤ r) (hp : 3 ≤ p) :
     (n+1)*factor n e r p ≤ quota n e r p*(4*stretch (bits n) p) := by

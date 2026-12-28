@@ -54,8 +54,8 @@ def run (o : Order (Fin n)) (N : Route.Input n) (M : ℕ) (w : Rows n p) (s t : 
 
 theorem run_iff (o : Order (Fin n)) (N : Route.Input n) (M : ℕ) (w : Rows n p) (s t : Cells) :
     (run o N M w s t).1 ≠ none ↔ need o N M p ≤ s.length ∧ port n M p ≤ t.length := by
-  rw [← test_eq,run]
-  split <;> simp_all
+  rw [← test_eq]
+  cases h : (test (need o N M p) (port n M p) s t).1 <;> simp [run,h]
 
 theorem refused (o : Order (Fin n)) (N : Route.Input n) (M : ℕ) (w : Rows n p) (s t : Cells)
     (h : ¬ (need o N M p ≤ s.length ∧ port n M p ≤ t.length)) :

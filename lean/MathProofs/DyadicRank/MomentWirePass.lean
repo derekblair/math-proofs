@@ -21,8 +21,8 @@ theorem probe_eq (w : ℕ) (s : Cells) :
     | nil => simp [probe]
     | cons x s =>
       obtain ⟨he,hc⟩ := ih s
-      simp only [probe,he,hc,List.length_cons,Nat.succ_le_succ_iff]
-      exact ⟨rfl,by omega⟩
+      simp only [probe,he,hc,List.length_cons]
+      exact ⟨decide_eq_decide.mpr (by omega),by omega⟩
 
 def sample : ℕ → Cells → Cells × ℕ
   | 0, _ => ([],0)
