@@ -3,7 +3,7 @@ import URMMillTable
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.Mill
 open Forest.Stream.Returns (Head putBit getBit)
 
-variable {n d : ℕ}
+variable {d : ℕ}
 
 /-- Count the dispatches returned by the same loop that supplies
 the result. Widths are only needed for its specification. -/

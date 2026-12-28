@@ -31,7 +31,7 @@ theorem cost_le (d : ℕ) (one : 1 ≤ d) : cost d d ≤ timesFee d d := by
   omega
 
 theorem histogram_cost (m : ℕ) : cost (width m) (width m) ≤ timesFee (width m) (width m) :=
-  cost_le _ (by unfold width; exact Nat.succ_le_of_lt (by positivity))
+  cost_le _ (Nat.succ_le_of_lt (by unfold width; positivity))
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.Mill
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.Mill.product_space

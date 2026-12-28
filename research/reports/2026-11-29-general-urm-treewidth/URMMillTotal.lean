@@ -5,7 +5,7 @@ namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequ
 open Forest.Stream.Returns (Head putBit getBit)
 open Memory.Frame (marks)
 
-variable {n m r : ℕ}
+variable {n m : ℕ}
 
 /-- A sum over the actual deck transitions, independent of the
 physical contents of the bank and instruction tape. The terminal
@@ -20,7 +20,8 @@ theorem observe_eq {j : ℕ} {u : Deck} {s : HeadTape.Stage}
   induction bs generalizing j u s with
   | nil => simp only [observe,List.length_nil,zero_mul]
   | cons b bs ih =>
-    rw [observe,deck_cost ok,ih (stepDeck_spec ok).1,List.length_cons,Nat.succ_mul,add_comm]
+    have tail := ih (j:=j+1) (u:=stepDeck u) (s:=HeadTape.cycle n m j s) (stepDeck_spec ok).1
+    rw [observe,deck_cost ok,tail,List.length_cons,Nat.succ_mul,add_comm]
 
 def onPlay (k : Kit) (t b : List Bool) :=
   observe k.steps (startDeck k t b)

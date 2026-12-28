@@ -35,7 +35,8 @@ theorem row_path (bs : List Bool) (b h l : Bool) (x z : Bus d) (us vs : List Boo
         saved := f.saved.tail, out := f.out.tail},rfl⟩
     rw [digits_next]
     simp only [List.ofFn_succ,List.reverse_cons,List.append_assoc,List.singleton_append]
-    exact (step.join (ih c.2.1 c.2.2 a t (x 0::us) (c.1::vs))).count (by omega) (by omega)
+    have nextRow := ih (h:=c.2.1) (l:=c.2.2) (x:=a) (z:=t) (us:=x 0::us) (vs:=c.1::vs)
+    exact (step.join nextRow).count (by omega) (by omega)
 
 /-- One high-first digit, including dispatch, both stops and
 restoration of the multiplicand alongside the next accumulator. -/

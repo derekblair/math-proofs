@@ -24,7 +24,7 @@ theorem tick_listed {x y : Node} {p : ℕ} (go : tick x = some (p,y))
   | push s i b c =>
     simp only [tick] at go
     cases go
-    exact enter_listed _ (push_listed (i:=i) (b:=b) h)
+    exact enter_listed _ (push_listed (i:=i) (b:=b) (c:=c) h)
   | gate s g a b k =>
     simp only [tick] at go
     cases go

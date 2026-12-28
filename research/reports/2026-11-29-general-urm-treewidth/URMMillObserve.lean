@@ -37,7 +37,7 @@ theorem issue_cost {v : Files} {b s : List Bool} (ok : readyFiles v n m b s)
     (w : Block n m j) :
     atIssue (marks (2+(n+1))) v (Raw.encode w) = coreCost n m := by
   obtain ⟨left,one,_⟩ := readPin_spec ok w.left
-  obtain ⟨right,two,_⟩ := readPin_spec one w.right
+  obtain ⟨right,_⟩ := readPin_spec one w.right
   have eta (x : Wire) : Wire.mk x.base x.edges x.regs = x := by rfl
   simp only [atIssue,Raw.encode,portCopy_eq,duplicate_eq,eta,left,right,ports_cost]
 
