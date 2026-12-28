@@ -31,7 +31,7 @@ theorem seven_degree (h : Rows A L) (seven : (triples L).card = 7)
   have := h.degree z
   have := h.thin.deg (mem_univ z)
   simp only [mem_triple]
-  split <;> omega
+  split_ifs <;> omega
 
 theorem twin_pair (h : Thin A univ 8) (ne : u ≠ v)
     (du : (neighborsIn A univ u).card = 6) (dv : (neighborsIn A univ v).card = 6)

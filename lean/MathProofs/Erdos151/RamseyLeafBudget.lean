@@ -20,7 +20,8 @@ theorem leaf_slice {g : List ℕ} {lo hi : ℕ} {cert : List Record}
   have hit : ys ∈ budgetChunk g 5 3 20 false lo hi := by
     unfold survivors at m
     obtain ⟨mem,pass⟩ := List.mem_filter.mp m
-    rw [show 4 = 3+1 by rfl,within,List.mem_flatMap] at mem
+    change ys ∈ within (3+1) 20 ((choices g false).map (charged g 5 false)) at mem
+    rw [within,List.mem_flatMap] at mem
     obtain ⟨a,i,tail⟩ := mem
     unfold budgetChunk
     refine List.mem_filter.mpr ⟨List.mem_flatMap.mpr ⟨a,?_,tail⟩,pass⟩
@@ -36,8 +37,12 @@ theorem LeafRecords.exact_cost {g : List ℕ} {cert : List Record} {t : ℕ}
     coversCuts g 5 4 t 22 leafLayouts cert = true := by
   apply coversCuts_of_between
   intro xs m left right
+  unfold completions candidates at m
   obtain ⟨a,b⟩ := List.mem_filter.mp m
-  exact p xs (List.mem_filter.mpr ⟨within_of_exact a le,b⟩) left right
+  have hit : xs ∈ survivors g 5 4 20 false := by
+    change xs ∈ (within 4 20 ((allRows g).map (pick g 5))).filter (respects g 5)
+    exact List.mem_filter.mpr ⟨within_of_exact a le,b⟩
+  exact p xs hit left right
 
 theorem number_leaf {A : SimpleGraph Point} {H : Finset Point} {x : Point}
     (h : Thin A H 6) (n : H.card = 22) (i : x ∈ H) (deg : (neighborsIn A H x).card = 4)

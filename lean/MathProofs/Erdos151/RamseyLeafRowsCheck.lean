@@ -78,7 +78,7 @@ private theorem leaf_enlarge (r : Layout A H g f) {q : ℕ} (hq : q < g.length)
   obtain ⟨J,bigger,mx⟩ := exists_maximal_ge_of_wellFoundedGT
     (fun I : Finset Point => I ⊆ H ∧ Independent A I) R row
   have sub : R ⊆ J := bigger
-  obtain ⟨t,m,c⟩ := r.complete mx
+  obtain ⟨t,m,c⟩ := r.complete (J := J) mx
   by_cases keep : t.1.testBit q = true → f q ∈ R
   · exact ⟨t.1,J,List.mem_flatMap.mpr ⟨t,m,List.mem_cons_self ..⟩,sub,c,keep⟩
   have bit : t.1.testBit q = true := by
