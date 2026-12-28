@@ -1,6 +1,6 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 76 · PARTIAL and UNVERIFIED.** [Eleven Python replays](#tranche-76-replays) passed on nibbles. The last completed library audit covers tranche 21. The [proof map](../../../lean/docs/hasse-jump.md#tranche-76-drafts) describes the new weighted reduction. The [TeX](../../../preprints/hasse-jump-treewidth/paper.tex) includes tranche 76. The [PDF](../../../preprints/hasse-jump-treewidth/paper.pdf) remains the 56-page tranche 42 render. The [handoff to bakkie](../../../VERIFY-196.md#tranche-76-checks) covers the fresh build, audits, kernel replays and paper render.
+**Tranche 77 · PARTIAL and UNVERIFIED.** The [five new replays](#tranche-77-replays) passed on nibbles. The [proof map](../../../lean/docs/hasse-jump.md#tranche-77-drafts) covers incident covers, cut bounds and orientation at height two. The last completed library audit covers tranche 21. The [TeX](../../../preprints/hasse-jump-treewidth/paper.tex) includes tranche 77. The [PDF](../../../preprints/hasse-jump-treewidth/paper.pdf) remains the 56-page tranche 42 render. The [handoff to bakkie](../../../VERIFY-196.md#tranche-77-checks) covers the fresh build, audits, kernel replays and paper render.
 
 The [joint audit](JumpStarAudit.lean) uses PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. Compile the 27 joint proof modules before the audit, inserting [JumpStarDistinct](JumpStarDistinct.lean) immediately after [JumpStarCalls](JumpStarCalls.lean) in the tranche 73 order. The original research note and earlier verification records below describe their respective stages.
 
@@ -976,3 +976,38 @@ On orders through 18 vertices the replay also enumerates all feasible matchings.
 ### Regression checks
 
 The ten earlier replays cover [weighted ports](jump_weighted_ports_replay.py), [weighted indexing](jump_weighted_index_replay.py), [signed subsets](jump_required_subsets_signed_replay.py), [band sweeps](jump_band_replay.py), [strong components](jump_scc_replay.py), [two colours](jump_two_replay.py), [assembly](jump_assembly_replay.py), [intervals](jump_interval_replay.py), [atoms](jump_atoms_replay.py) and [distinct queries](jump_distinct_replay.py). The checks use their default inputs. These finite runs leave the formal reductions and their cost proofs pending.
+
+## Tranche 77 replays
+
+**PARTIAL and UNVERIFIED.** These are finite Python checks. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-77-drafts), [paper](../../../preprints/hasse-jump-treewidth/README.md#tranche-77-draft) and [build handoff](../../../VERIFY-196.md#tranche-77-checks). Run the new files from this directory with assertions enabled under Python 3.12.3.
+
+```bash
+for f in jump_{atom_local,cut_palette,cut_table,cut_local,flat_orientation}_replay.py
+do
+  python3 -B -u "$f" || exit 1
+done
+```
+
+### G1. Incident covers
+
+The [incident-cover replay](jump_atom_local_replay.py) enumerates covers of all edges touching each inseparable set. It checks both size inequalities at every applicable cutoff and builds a tape using either a fresh cover or the inherited one. The independent reference checks the tape. Across 4,548 orders it examined 110,898 inseparable sets, 35,522 cutoffs, 224,388 covers obtained by replacing omitted members with neighbours and 66,496 tape records. A missed exterior neighbour forced the choice of contact 5,557 times. The incident parameter was smaller than the largest component cover number on 1,172 orders. On 2,027 orders of width at least two it was strictly smaller than the retained population at the true width.
+
+### G4. Numerical bounds and witnesses
+
+The [partition replay](jump_cut_palette_replay.py) minimizes the two costs separately. It checks the subset recurrence against all labelled binary trees through five vertices. At every union it assigns different temporary colours to the sibling classes. Choosing one representative of each requested output permits a permutation before merging. A separate postorder interpreter checks the resulting expressions. The finite constructor may omit a redundant reverse link in symmetric mode. The Lean length bound allows both directions.
+
+| Cases | Readings | Trees checked | Tapes read | Independent minimum palettes |
+|---|---:|---:|---:|---:|
+| Controls | 4 | 126 | 8 | 3 |
+| Labelled Hasse orders through five vertices | 8,948 | 895,204 | 17,896 | 486 |
+| General relations, exhaustive small and seeded through twelve vertices | 5,308 | 170,146 | 10,616 | 146 |
+
+Across the three rows the recurrence considered 3,311,133 unordered nonempty splits and the interpreter read 440,912 instructions. On 7,010 of the Hasse readings the sibling bound used fewer colours than doubling the single bound. The directed four-cycle, outside the Hasse class, failed exact search with three colours and had a four-colour witness. A missing rectangle changed the interpreted graph. On the undirected Hasse pentagon the raw interval is $[2,4]$ and the exact optimum is three.
+
+The [list replay](jump_cut_table_replay.py) retains duplicate supports in the projection of the ternary assignments. It checks the exact set and multiplicity of successful supports at every round against the height and budgets of actual trees. All 486 readings of labelled orders through four vertices passed, with 11,628 budget trials, 57,386 rounds, 896,330 support comparisons and 2,807,506 successful list entries counted with repetitions.
+
+The [local replay](jump_cut_local_replay.py) combines the quotient intervals across components and intersects with the earlier two-colour test. It compares 487 readings with literal minimum search. Further cases use chains of antichains with shuffled names, disjoint copies and matchings, up to 256 vertices and nine profiles in a component. The first test set had only singleton answers. The pentagon adds a check that the interval can stay open. Of the resulting 565 readings, 564 returned the exact minimum as both endpoints. On the pentagon the answer was $[3,4]$. The lower endpoint increased on 555 readings. On 31 readings the upper endpoint beat the palette returned by the earlier procedure.
+
+### G4. Link orientations
+
+The [height-two replay](jump_flat_orientation_replay.py) checks both outside row partitions, the optimizing splits and the two cut minima on 946 labelled orders through five vertices and 28,423 cuts. The independent shortest-expression oracle made 315 feasibility tests, 105 comparisons of minimum palettes and 191 comparisons of shortest lengths. The interpreter checked 13,338 tapes including the exhaustive two-colour cases through two vertices and five instructions, redundant and overlapping rectangles, and reversed links on the earlier grid orders. A three-element chain exhibits failure at height three. Swapping the operands of the last link gives two outgoing covers from the middle, and the least palettes differ.

@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 76.** The [new drafts](#tranche-76-drafts) reduce Clique to weighted queries parameterized by either least Hasse palette. See the [coordinator handoff](../../VERIFY-196.md#tranche-76-checks). The last completed library audit covers tranche 21. The TeX includes tranche 76 and the PDF remains at tranche 42.
+**PARTIAL and UNVERIFIED, tranche 77.** The [new drafts](#tranche-77-drafts) cover incident vertex covers, numerical bounds on both Hasse palettes and orientation at height at most two. See the [coordinator handoff](../../VERIFY-196.md#tranche-77-checks). The last completed library audit covers tranche 21. The TeX includes tranche 77 and the PDF remains at tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -1560,3 +1560,50 @@ For a graph on $n$ vertices and clique size $q$, put $m=q^2+2q$. The order has $
 | [GridFlag](../MathProofs/HasseJump/GridFlag.lean) [GridConsequence](../MathProofs/HasseJump/GridConsequence.lean) | `flag_iff` asks for one zero-based index. `hard_flag` and `collapse` transfer the result to the existing signed batch function. `flag_time` uses constant-cost projections and a lookup at zero, with no size assumption on the remaining replies. |
 
 The palette bound is structural. The reductions start from a graph and supply the order and weights. They do not charge supplying an expression to the target. The unweighted queries and general minimum-palette discovery are separate questions. The decision reductions give an implication to W[1] tractability, with no separation assumption in their proofs.
+
+## Tranche 77 drafts
+
+**PARTIAL and UNVERIFIED.** See the [preprint](../../preprints/hasse-jump-treewidth/README.md#tranche-77-draft), [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-77-replays) and [handoff](../../VERIFY-196.md#tranche-77-checks). The [focused audit](../HasseJumpSolutionAudit.lean) adds the 45 incident-cover declarations and four examples. The [full audit](../HasseJumpAudit.lean) adds those and 178 palette declarations, with 12 new examples and two execution blocks in total.
+
+### G1. Incident covers and exact width
+
+Use the namespace `HasseJump.Frontier.Exact.Atoms.Incident`. Write $h$ for `number P`, $w$ for Hasse treewidth, $a_L$ for the largest retained inseparable set at cutoff $L$, $D=(a_w+2)^{w+1}$ and $J=(h+2)^{w+1}$. The cover of a set must meet edges leaving it. It can select exterior vertices.
+
+| Sources | Proof obligation |
+|---|---|
+| [BagAtomLocalCover](../MathProofs/HasseJump/BagAtomLocalCover.lean) | `spec` gives a cover of size at most $h$ for every inseparable set. `le_component` compares with the largest component cover number. `largest_bound` gives $a_L\le h+Lh^2$. `exact_range` gives exactness of the guarded report at degree $d+1$ when $w\le K$ or $h\le(w+6)^d$. |
+| [BagAtomLocalReach](../MathProofs/HasseJump/BagAtomLocalReach.lean) | `exits` and `reroute` connect surviving neighbours of an omitted vertex even after its deletion. `number_bound` gives $h\le\max(2,a_L)$ for $L\ge\max(2,w)$. `le_population` removes the floor when $L=w\ge2$. |
+| [BagAtomLocalHull](../MathProofs/HasseJump/BagAtomLocalHull.lean) [BagAtomLocalContact](../MathProofs/HasseJump/BagAtomLocalContact.lean) | `Ready` requires an inseparable boundary and an incident cover that misses at most one member. `tight_exists` handles extensions sharing a survivor after every deletion. `prepare` permits inheritance or replacement. `joint_contact` and `advance` select a vertex preserving the invariant. |
+| [BagAtomLocalWidth](../MathProofs/HasseJump/BagAtomLocalWidth.lean) | `divide` separates a connected piece from the remaining vertices. `witness` recurses with the new boundary on one side and the old one on the other. `width_le_number` obtains $w\le h$ from the empty boundary. |
+| [BagAtomLocalCost](../MathProofs/HasseJump/BagAtomLocalCost.lean) | `demand_le` and `measure_le` give $D\le J^3$ and $J\le D+(n+2)^2$. `uniform_iff`, `writer_iff` and `fpt_iff` transfer the guard and full output criteria. `cover_time` and `fpt` charge the exact joint computation from the order in time $C((h+2)^{219(w+1)}(n+1))^E$. |
+
+The proof of the width bound constructs a witness by existence. The cost theorem reuses the automatic solver. It requires no cover oracle. The unrestricted automatic bound for a single exact-width tape remains open.
+
+### G4. Two counts at a cut
+
+Use `HasseJump.Clique.Search.Cuts`. At a node count pairs of directed outside neighbourhoods. A plan charges each node separately and the children of each fork jointly. A term is separated when the colours occupied at each fork are disjoint across the two children.
+
+| Sources | Proof obligation |
+|---|---|
+| [ExpressionCutPlan](../MathProofs/HasseJump/ExpressionCutPlan.lean) [ExpressionCutSeparate](../MathProofs/HasseJump/ExpressionCutSeparate.lean) | `necessary` takes any $k$-term to budgets $(k,2k)$. `separate_plan` gives $(k,k)$ under separation. Empty children can be dropped. |
+| [ExpressionCutNames](../MathProofs/HasseJump/ExpressionCutNames.lean) [ExpressionCutJoin](../MathProofs/HasseJump/ExpressionCutJoin.lean) | `siblings` allocates temporary names. `align` extends one representative per parent class to a permutation. `Banks.rectangle` realizes exactly the cross edges with at most $b^2$ links. |
+| [ExpressionCutBuild](../MathProofs/HasseJump/ExpressionCutBuild.lean) [ExpressionCutExact](../MathProofs/HasseJump/ExpressionCutExact.lean) | `Plan.draw` realizes prescribed output names using an idempotent paint map. `Plan.present` gives at most $\max(1,n(b^2+b+2)-(b^2+b+1))$ nodes. `exact_iff` characterizes separated terms and `doubling` converts unrestricted existence to separated existence. |
+| [ExpressionCutTable](../MathProofs/HasseJump/ExpressionCutTable.lean) [ExpressionCutMinimum](../MathProofs/HasseJump/ExpressionCutMinimum.lean) [ExpressionCutBounds](../MathProofs/HasseJump/ExpressionCutBounds.lean) | `table_iff` identifies success after more rounds than the support size. `choices` counts $3^n$ potential splits per round. `single_spec` and `paired_spec` give both minima. `interval` brackets the ordinary minimum within a factor of two. `optimal` gives a short term at the separated minimum. `accepts_iff` leaves the exact test only on the half-open interval. |
+| [ExpressionCutRows](../MathProofs/HasseJump/ExpressionCutRows.lean) [ExpressionCutMasks](../MathProofs/HasseJump/ExpressionCutMasks.lean) [ExpressionCutRun](../MathProofs/HasseJump/ExpressionCutRun.lean) | In `Numeric`, `count_eq` reads both exterior lists from the Hasse matrix. `parts` and `select` split canonical lists. `run_iff` identifies each round with the set recurrence, including incomplete rounds. `probe_eq` gives the final Boolean test. |
+| [ExpressionCutCost](../MathProofs/HasseJump/ExpressionCutCost.lean) [ExpressionCutTime](../MathProofs/HasseJump/ExpressionCutTime.lean) | `Numeric.run_size` bounds the list accumulator despite repeated masks. `Numeric.pts_test` pays for a trial with padding. `Numeric.time` computes both numbers from the order alone in time polynomial in $2^n+n$. |
+| [ExpressionCutLocal](../MathProofs/HasseJump/ExpressionCutLocal.lean) [ExpressionCutLocalTime](../MathProofs/HasseJump/ExpressionCutLocalTime.lean) [ExpressionCutFamily](../MathProofs/HasseJump/ExpressionCutFamily.lean) | `Local.contains` transfers both inequalities via the ordinary palette on component quotients. `Local.spec` intersects with the earlier polynomial cutoff and `Local.exact_small` identifies both endpoints through two. `Local.time` is polynomial in $2^R+n$ for $R$ the maximum local profile count. `Local.fits_iff` and `Local.by_palette` give the family bound when $R\le f(k)+e\lfloor\log_2(n+1)\rfloor$. `Local.writer_iff` characterizes this condition for writing the $3^R$ masks of a largest quotient on the tree machine. |
+
+Only the uncompressed upper bound is identified with the separated minimum. The charged outputs are numerical. The draft uses choice to realize the term. The output-depth argument concerns the entire mask list.
+
+### G4. Height at most two
+
+Use `HasseJump.Clique.Flat`. A nonempty rectangle at a link has a single orientation, since two opposing pairs would force a directed two-step walk using a cross edge.
+
+| Sources | Proof obligation |
+|---|---|
+| [FlatLinks](../MathProofs/HasseJump/FlatLinks.lean) [FlatPalette](../MathProofs/HasseJump/FlatPalette.lean) | `link_safe` justifies swapping the operands even for redundant links. `separated` records preserved disjointness. `shallow` excludes a directed two-step walk. `length_iff`, `equal_width` and `shortest` transfer the length constraint, palette optimum and shortest witnesses. |
+| [FlatCuts](../MathProofs/HasseJump/FlatCuts.lean) | `row_iff` and `equal_load` give the same outside classes. `equal_table` applies even at insufficient fuel. `equal_lower` and `equal_upper` identify the numerical endpoints. |
+| [FlatTape](../MathProofs/HasseJump/FlatTape.lean) [FlatCost](../MathProofs/HasseJump/FlatCost.lean) | `flip_eq` checks the reversed rectangle on the top frame. `scan` and `translated` produce exactly one instruction per input instruction. `pts_translate` charges the raw transformation. |
+| [FlatQueries](../MathProofs/HasseJump/FlatQueries.lean) [FlatQueryTime](../MathProofs/HasseJump/FlatQueryTime.lean) | `same_walk` compares with the earlier orientation for every valid column. `vertices_eq` identifies the returned representative. `report_spec` gives the histogram, optimum and first list. `report_time` uses the compiler allowance at $k$ and `index_time` at $k+2$. `fpt` covers all five supplied-tape operations. |
+
+These results leave general minimum-palette discovery in fixed-parameter time and polynomial generation of the earlier sparse and signed packets for each fixed palette open. G2 still needs the joint audit against pinned PR #194.
