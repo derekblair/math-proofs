@@ -70,6 +70,6 @@ theorem transfer_value :
   rw [winners,mem_filter] at h
   have same := h.2.2
   rw [score_readback support inj weight legal,eq] at same
-  exact Int.ofNat_inj.mp same
+  omega
 
 end HasseJump.Clique.Active
