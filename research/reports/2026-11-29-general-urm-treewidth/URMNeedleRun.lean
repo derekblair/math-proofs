@@ -15,36 +15,34 @@ theorem cycle (s : State) (h : s.phase ≠ .done) :
     | nil =>
       rewrite [more]
       · rfl
-      · intro bad
-        cases bad
+      · simp [start,tick,getBit]
     | cons b t =>
       cases r with
       | nil =>
         rewrite [more,more,more,more]
         · simp only [pay,← Nat.add_assoc] <;> rfl
-        all_goals intro bad; cases bad
+        all_goals simp [start,tick,getBit]
       | cons a r =>
         rewrite [more,more,more,more,more]
         · simp only [pay,← Nat.add_assoc] <;> rfl
-        all_goals intro bad; cases bad
+        all_goals simp [start,tick,getBit]
   | deliver =>
     cases u with
     | nil =>
       rewrite [more]
       · rfl
-      · intro bad
-        cases bad
+      · simp [start,tick,getBit]
     | cons a u =>
       rewrite [more,more]
       · simp only [pay,← Nat.add_assoc] <;> rfl
-      all_goals intro bad; cases bad
+      all_goals simp [start,tick,getBit]
 
 theorem trace {s v : State} {j p : ℕ} (tr : Trace s j p v) :
     run (start s) = (v,p) := by
   induction tr with
   | stop s h =>
-    rw [run,dif_pos (by simp only [start,h])]
-    simp only [start,h]
+    have stop : (start s).pc = .stop := by simp only [start,h]
+    rw [run,dif_pos stop] <;> simp only [start,h]
   | tick s h _ ih =>
     rw [cycle s h,ih] <;> rfl
 

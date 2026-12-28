@@ -25,8 +25,8 @@ def sessionLimit (n g : ℕ) (s : Dense.Streams m) :=
 theorem session_le (B n g : ℕ) (s : Dense.Streams m) :
     sessionLimit n g s ≤ Ribbon.price B n g s := by
   have h := (limit_le n m s.steps).2
-  unfold sessionLimit Ribbon.price
-  split <;> omega
+  cases bad : (HeadTape.screen g s.input false).1 <;>
+    simp only [sessionLimit,Ribbon.price,bad,Bool.false_eq_true,if_true,if_false] <;> omega
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Room
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Room.limit_le
