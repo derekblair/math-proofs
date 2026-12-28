@@ -19,8 +19,10 @@ theorem square_eq (ks : List (Fin k)) : square (ks.map Fin.val) = area ks := by
 
 theorem Describes.bits_eq (h : Describes l b) (ks : List (Fin k)) (p : Panel (Fin k)) :
     bits b (ks.map Fin.val) (l.pid p) = cells ks p := by
-  rw [bits,List.map_product,List.map_map]
-  simp only [Function.comp_def,Prod.map,h.cell,cells] <;> rfl
+  change (((ks.map Fin.val) ×ˢ (ks.map Fin.val)).map fun ij =>
+    bit b (l.pid p) ij.1 ij.2) = _
+  rw [HasseTreedepth.List.map_product,List.map_map]
+  exact List.map_congr_left fun ij _ => h.cell p ij.1 ij.2
 
 theorem Describes.choices (h : Describes l b) (ks : List (Fin k)) (w : Word) (o : ℕ) :
     Moves l.pid (literals w o (cells ks) id) (Reader.choices b (ks.map Fin.val) w o) := by

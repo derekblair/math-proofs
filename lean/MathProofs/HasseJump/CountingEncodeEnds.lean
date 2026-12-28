@@ -58,7 +58,7 @@ private theorem formula_width (w : ℕ) :
   have cap : PTS M fun x : Input w => x.val.2.1 + 1 := data.snd'.fst'.add (PTS.const 1)
   obtain ⟨c,e,h⟩ := cap.2
   refine ⟨fun x : Input w => x.val.2.1 + 1,
-    FPTComputable.of_pt cap.1 PolyIn.self,⟨fun _ => c,e,?_⟩,
+    FPTComputable.of_pt (P := (weighted w).base) cap.1 PolyIn.self,⟨fun _ => c,e,?_⟩,
     fun x => model_bits x.val.1 x.val.2.1 x.val.2.2⟩
   intro x
   exact (Nat.le_succ _).trans (h x)

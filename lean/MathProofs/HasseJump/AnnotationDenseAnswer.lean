@@ -14,7 +14,7 @@ open HasseTreedepth Param Finset
 open Binary (Word value)
 open Slots.Syntax (Source)
 open Slots.Syntax.Shortcut (matrix acyclic order Valid pts_matrix pts_acyclic
-  matrix_rel acyclic_iff)
+  matrix_rel)
 noncomputable section
 
 abbrev Answer := Bool × ℕ × Word × List ℕ
@@ -57,7 +57,7 @@ theorem cycle (valid : t.Valid) (full : ∀ x, x ∈ t.verts)
     solve (input ks t,i) = failure := by
   obtain ⟨x,hx⟩ := bad
   have h : acyclic (raw (input ks t)) = false :=
-    Bool.eq_false_iff.mpr fun yes => (acyclic_iff valid full).mp yes x hx
+    Bool.eq_false_iff.mpr fun yes => (Slots.Syntax.Shortcut.acyclic_iff valid full).mp yes x hx
   simp only [solve,accept,h,Bool.false_and,Bool.cond_false]
 
 def total (ks : List (Fin k)) (h : Valid t) :=
@@ -69,7 +69,7 @@ theorem accept_iff (all : ∀ i, i ∈ ks) (h : Valid t) (i : Word) :
   have : IsStrictOrder _ (order h).code.rel := (order h).isPoset
   have term : t.Presents true (t.edge true) := ⟨h.parsed,h.full,fun _ _ => Iff.rfl⟩
   have reach := matrix_rel h.parsed h.full
-  have ok : acyclic (raw (input ks t)) = true := (acyclic_iff h.parsed h.full).mpr h.dag
+  have ok : acyclic (raw (input ks t)) = true := (Slots.Syntax.Shortcut.acyclic_iff h.parsed h.full).mpr h.dag
   have best := (first_optimum (p := order h) all term reach).1
   have exactCount : value (ask (input ks t) (maximum (input ks t)) []) = total ks h := by
     rw [ask_value all h.parsed h.full,best]

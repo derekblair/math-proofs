@@ -10,7 +10,7 @@ theorem lift_length (P : Poset) :
     (vertices (liftPoset P).val).length = 2 * P.code.N := by
   have privatePair (i : Fin P.code.N) :
       Covers (liftCode P.code).rel (copyE P.code (i,false)) (copyE P.code (i,true)) := by
-    refine ⟨(liftCode_relabel P.code _ _).mp ⟨rfl,rfl,.inl rfl⟩,?_⟩
+    refine ⟨(liftCode_relabel P.code (i,false) (i,true)).mp ⟨rfl,rfl,.inl rfl⟩,?_⟩
     intro z h g
     have a := ((rel_liftCode P.code _ _).mp h).2.1
     have b := ((rel_liftCode P.code _ _).mp g).1
@@ -23,8 +23,7 @@ theorem lift_length (P : Poset) :
     cases b
     · exact ⟨_,Or.inl (privatePair i)⟩
     · exact ⟨_,Or.inr (privatePair i)⟩
-  rw [vertices_length,all,card_univ,Fintype.card_fin]
-  rfl
+  rw [vertices_length,all,card_univ,Fintype.card_fin] <;> rfl
 
 noncomputable def matching (n : ℕ) := (liftPoset (Power.discrete n)).val
 
@@ -34,8 +33,7 @@ theorem matching_width (n : ℕ) : treewidth (HasseAdj (matching n).code.rel) �
   exact le
 
 theorem matching_length (n : ℕ) : (reducedTable (matching n)).length = 3^(2*n) := by
-  rw [reduced_length,matching,lift_length]
-  rfl
+  rw [reduced_length,matching,lift_length] <;> rfl
 
 /-- On this family every vertex is retained. Apply the full table
 obstruction to these inputs alone, allowing arbitrary cell contents. -/

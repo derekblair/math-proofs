@@ -63,7 +63,7 @@ theorem locate_eq (ks : List (Fin k)) {t : Term (Fin n) (Fin k)} (full : ∀ x, 
   have eq : Slots.questions (List.range n) =
       (Slots.questions (List.finRange n)).map (Prod.map Fin.val id) := by
     rw [Slots.questions,Slots.questions,← List.map_coe_finRange_eq_range]
-    exact List.map_product (List.finRange n) [false,true] Fin.val id
+    exact HasseTreedepth.List.map_product (List.finRange n) [false,true] Fin.val id
   rw [locate,eq,List.map_map,offsets]
   apply List.map_congr_left
   intro q _

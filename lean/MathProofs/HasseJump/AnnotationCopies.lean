@@ -25,7 +25,7 @@ theorem Copies.map {xs : List A} {ys : List B} (h : Copies f xs ys)
     {p : A → C} {q : B → D} (eq : ∀ a, q (f a) = g (p a)) :
     Copies g (xs.map p) (ys.map q) := by
   intro t
-  rw [List.map_map,List.map_map,h]
+  rw [List.map_map,List.map_map,h (t ∘ q)]
   simp only [Function.comp_def,eq]
 
 private theorem sum_pairs (xs : List A) (ys : List B) (t : A × B → ℕ) :
@@ -42,6 +42,7 @@ theorem Copies.prod {xs : List A} {ys : List B} {us : List C} {vs : List D}
     (h : Copies f xs ys) (l : Copies g us vs) :
     Copies (fun z => (f z.1,g z.2)) (xs.product us) (ys.product vs) := by
   intro t
+  unfold Copies at h l
   rw [sum_pairs,sum_pairs,h]
   simp only [l]
 
@@ -77,10 +78,11 @@ theorem Moves.collect (h : Moves f xs ys) (d : ℕ) {p : A → Bool} {q : B → 
     Dense.collect d ys q = Dense.collect d xs p := by
   have l := collect_mod d ys q
   have r := collect_mod d xs p
-  unfold Moves at h
+  unfold Moves Copies at h
   rw [h] at l
   simp only [eq] at l
-  apply Slots.Packed.same_word (by rw [collect_length,collect_length])
+  refine Slots.Packed.same_word ?_ ?_
+  · rw [collect_length,collect_length]
   have small := Binary.low_lt (Dense.collect d xs p) d
   rw [Binary.low,List.take_of_length_le (collect_length _ _ _).le] at small
   exact CountWord.exact_value (Int.ModEq.trans l (Int.ModEq.symm r))

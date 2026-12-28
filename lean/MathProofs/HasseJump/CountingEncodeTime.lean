@@ -29,7 +29,7 @@ theorem cell_time : ∃ t, M.Runs cell t ∧ PolyIn t budget := by
   obtain ⟨v,power,hv⟩ := pow.1
   obtain ⟨a,first⟩ := M.fst (α := ℕ) (β := ℕ)
   obtain ⟨b,second⟩ := M.snd (α := ℕ) (β := ℕ)
-  obtain ⟨c,two⟩ := M.const (α := ℕ × ℕ) 2
+  obtain ⟨c,two⟩ := M.const (α := ℕ × ℕ) (2 : ℕ)
   have pw := M.comp second power
   have flag := M.comp (M.pair pw first) M.le
   have quotient := M.comp (M.pair first pw) (M.arith .div)

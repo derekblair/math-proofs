@@ -40,7 +40,7 @@ theorem select_eq (q : Test (Fin n)) (f : Pair → Bool)
   have eq : (List.range n ×ˢ List.range n).filter f =
       ((List.finRange n ×ˢ List.finRange n).filter fun e => q (probe e)).map
         (Prod.map Fin.val Fin.val) := by
-    rw [← List.map_coe_finRange_eq_range,List.map_product,List.filter_map]
+    rw [← List.map_coe_finRange_eq_range,HasseTreedepth.List.map_product,List.filter_map]
     exact congrArg (List.map (Prod.map Fin.val Fin.val))
       (List.filter_congr fun e _ => ok e.1 e.2)
   rw [select,eq,List.map_map] <;> rfl
@@ -110,7 +110,7 @@ theorem grid_eq (hl : Displays Fin.val l us) (hr : Displays Fin.val r vs)
     (ks : List (Fin k)) :
     (grid n (ks.map Fin.val) us vs).map Prod.snd =
       ((ks ×ˢ ks).map (paired l r)).map addresses := by
-  simp only [grid,List.map_product,List.map_map]
+  simp only [grid,HasseTreedepth.List.map_product,List.map_map]
   exact List.map_congr_left fun ij _ => rectangle_eq hl hr ij.1 ij.2
 
 end HasseJump.Clique.Verifier.Routes
