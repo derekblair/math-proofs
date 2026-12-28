@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 69 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-69-draft) covers width search after removing isolated vertices, binary output at both ends of the counting reduction and one interpreter for all palettes. See the [bakkie handoff](../../VERIFY-196.md#tranche-69-checks). The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 69. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
+**Tranche 70 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-70-draft) covers exact width search by component, single-digit counting queries and the cost of generating the palette directory. See the [bakkie handoff](../../VERIFY-196.md#tranche-70-checks). The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 70. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 69 draft) | `5b7b6b273ab922622ddcf01aa2abfee284ece77407a7173926e782b07700735b` |
+| [paper.tex](paper.tex) (tranche 70 draft) | `a26966bc1729a4cc8f73400e7e84dc884d59d504a1705b7159e4c54ee0bbbaa5` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 28 December 2026, tranche 69 draft, math-proofs PR \#196},
+  note = {Preprint, 28 December 2026, tranche 70 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -516,4 +516,14 @@ The last construction assumes valid syntax, full vertex coverage and a list cove
 | `thm:word-output` | At the diameter-four target and at each source in the bounded clause width counting class, exact natural and canonical binary output have equivalent FPT costs. Given an FPT target counter, one run returns both the tagged replies and the source digits. |
 | `thm:palette-reader` | A numerical interpreter reads finite tables depending only on the palette. With the tables supplied or hardwired, each query has a common polynomial degree across palette sizes. A single machine producing correct tables from the palette size would give uniform FPT time. |
 
-The matching obstruction applies to writing an entire table. Finding a single minimum-width decomposition within the automatic solver’s bound on every order remains open. Existence of an efficient counter is a hypothesis for the combined run. The palette construction gives a Lean function for the tables. A run of the generator in the cost model remains open. Optimum indices distinguish bump sets, and multiple optimal extensions can share a bump set.
+The matching obstruction applies to writing an entire table. Finding a single minimum-width decomposition within the automatic solver’s bound on every order remains open. Existence of an efficient counter is a hypothesis for the combined run. The palette construction gives a Lean function for the tables. The next tranche takes up the machine run for this generator. Optimum indices distinguish bump sets, and multiple optimal extensions can share a bump set.
+
+## Tranche 70 draft
+
+**PARTIAL and UNVERIFIED.** The [current TeX](paper.tex) contains three additions. The [proof map](../../lean/docs/hasse-jump.md#tranche-70-drafts) links their statements to the Lean files. See the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-70-replays) and [coordinator handoff](../../VERIFY-196.md#tranche-70-checks). The PDF still covers tranche 42.
+
+**Exact width on disconnected inputs.** In `thm:component-width`, let $b$ be the largest Hasse component size. The search uses time polynomial in $3^b+n$ and returns $2n+1$ records at minimum width. The automatic solver in `cor:component-guard` pays for both branches, keeps every earlier exact answer exact and always attains minimum width on matchings. A connected chain still requires exponentially many entries in this table. The all-input exact width bound remains open.
+
+**One binary digit per question.** In `thm:count-position`, the FPT costs of computing an exact count and deciding any one binary digit imply each other for both the target and the source class. For original batch code size $Q$, at most $Q$ positions are queried and their tagged replies cost at most $4Q$. The expanded questions can take quadratic space. The oracle calls are fixed in advance and can depend in number on input size. Running the full reduction in FPT time assumes an FPT solver for the target decision problem.
+
+**One generator for every palette.** The draft of `thm:palette-machine` supplies the machine run required by tranche 69. It includes generation of all palette data in the proposed uniform FPT bound for cardinality queries on a supplied named expression. The directory grows by repeated power sets. The result concerns feasible selections and their indices. Counting all linear extensions realizing an optimum selection is a different problem. Efficient generation of the shared expression packet, FPT expression finding and arbitrary signed weights remain separate questions.

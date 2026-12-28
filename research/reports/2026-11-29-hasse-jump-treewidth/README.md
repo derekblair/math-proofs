@@ -789,3 +789,21 @@ The target tests preserve 1,225 tagged occurrences across batches built from 408
 [The reader replay](jump_reader_replay.py) uses two independently shuffled directories at each of $k=1,2$. It keeps all panels and the fragment of the report and transition tables reached by the corpus. The two fragments together have 596 report addresses, 365 unary entries and 29,776 fork entries. A missing lookup fails the check.
 
 The numerical interpreter agrees with the typed dense replay on 9,460 intermediate frames, including the prefix cursor. Its 1,928 histograms also agree with direct subset enumeration, with 1,228 repeated-colour cases, 112 short widths and 40 overlong prefixes among them. The replay uses masked integers and omits zero entries. It does not materialize the full four-layer domain, run the cost-model programs, check Lean proofs or establish asymptotic bounds.
+
+## Tranche 70 replays
+
+**PARTIAL and UNVERIFIED.** The [proof map](../../lean/docs/hasse-jump.md#tranche-70-drafts) and [handoff](../../VERIFY-196.md#tranche-70-checks) describe the pending build. Run these finite comparisons individually with `python3 -B` and assertions enabled. They test selected numerical and combinatorial identities. Machine cost bounds and the Lean proofs still need checking.
+
+### Component keys and the automatic fallback
+
+[The component replay](jump_blocks_replay.py) compares maximum reachable names with independent component unions and constructs all local keys followed by empty-boundary suffixes. It includes unused labels, duplicate keys and failed tapes. Across 240 orders, 214 disconnected, the script checked 1,421 width probes, 9,091 rounds and 621,499 cells. It compared 816 rounds against all ordered pairs of live cells. The larger checks use compatible pairs. Independent whole-graph elimination supplied 234 width comparisons.
+
+The nine matching controls through ten pairs have $12r+1$ entries for $r$ pairs, inside the draft bound $20r+1$. The 720 branch tests at degrees zero, one and two took the fallback 186 times and chose exact component search 46 times when the nonisolate test would decline it. The fallback can itself return an exact answer.
+
+### Digit positions and tagged rows
+
+[The position replay](jump_position_replay.py) tested 30,682 probes on 1,052 values. The 3,156 large-index probes include positions of bit length 4,097. Four batches built from 408 lifts contain 1,226 occurrences and 116,970 individual positions, 111,952 of them padding. The formula controls include 5,103 zero counts among 8,201 instances. They test direct evaluation separately from the reduction.
+
+### List representations of the palette data
+
+[The transition replay](jump_wire_replay.py) compares four levels of lists with the sparse set implementation for one, two and three colours. It covers 36 leaves, 15 merges, 45 rewrites and 375 forks. Eight controls distinguish building arcs before collapsing labels. It tests both request directions, unsupported entries and noninjective names, and checks 142 address lookups including 12 misses. Only small pools of reports are used. The full palette directory is too large to materialize in these controls.

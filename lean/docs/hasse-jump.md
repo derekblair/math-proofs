@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 69.** The [current drafts](#tranche-69-drafts) cover width search on nonisolates, binary output at both counting interfaces and a numerical interpreter for all palettes. See the [bakkie handoff](../../VERIFY-196.md#tranche-69-checks). The last completed library audit covers tranche 21. The TeX includes tranche 69. The PDF remains at tranche 42.
+**PARTIAL and UNVERIFIED, tranche 70.** The [current drafts](#tranche-70-drafts) include a generator machine for the palette data, component keys for exact width and a reduction to individual counting digits. See the [bakkie handoff](../../VERIFY-196.md#tranche-70-checks). The last completed library audit covers tranche 21. The TeX includes tranche 70. The PDF remains at tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -1267,4 +1267,46 @@ The namespace is `HasseJump.Clique.Verifier.Sparse.Dense.Reader`. A directory co
 
 The semantic guarantees assume a valid, full named expression on a positive palette. For an acyclic presentation the list of colours must cover the palette. Optimum indices enumerate distinct maximum-cardinality feasible selections in expression order. Several optimal extensions may share one selection.
 
-A Lean definition of `generate` supplies no `M.Runs` witness by itself. Uniform FPT evaluation without the generator hypothesis, polynomial preparation of the shared packet at fixed palette, FPT expression finding and arbitrary signed-weight FPT algorithms remain open.
+A Lean definition of `generate` supplies no `M.Runs` witness by itself. Tranche 70 supplies the draft machine proof for this generator. Polynomial preparation of the shared packet at fixed palette, FPT expression finding and arbitrary signed-weight FPT algorithms remain open.
+
+## Tranche 70 drafts
+
+**PARTIAL and UNVERIFIED.** The [paper notes](../../preprints/hasse-jump-treewidth/README.md#tranche-70-draft) and [finite controls](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-70-replays) accompany these sources. See the [three audit scopes](../../VERIFY-196.md#tranche-70-checks) for bakkie.
+
+### Component search and the automatic report
+
+The namespace is `HasseJump.Frontier.Exact.Blocks`. Keep original vertex names. Write $b$ for the largest component size, zero when the order is empty.
+
+| Sources | Argument |
+|---|---|
+| [BagBlocksRows](../MathProofs/HasseJump/BagBlocksRows.lean) and [BagBlocksKeys](../MathProofs/HasseJump/BagBlocksKeys.lean) | The maximum reachable name labels a component. Loops handle isolates. `closed_eq` identifies a nonempty neighbour-closed subset of one component with the whole component. `keys` includes every local ternary assignment and one empty-boundary key per suffix of labels, including the empty suffix. |
+| [BagBlocksLocal](../MathProofs/HasseJump/BagBlocksLocal.lean), [BagBlocksSplit](../MathProofs/HasseJump/BagBlocksSplit.lean) and [BagBlocksSuffix](../MathProofs/HasseJump/BagBlocksSuffix.lean) | Restrict a witnessing forest to a component. The right region of its first split is closed and too small to fill the component. It must be empty. `entrance` takes the left child with one fewer interior vertex. `suffix_present` joins it to the remaining suffix with one empty fork. |
+| [BagBlocksMinimum](../MathProofs/HasseJump/BagBlocksMinimum.lean), [BagBlocksCost](../MathProofs/HasseJump/BagBlocksCost.lean) and [BagBlocksTime](../MathProofs/HasseJump/BagBlocksTime.lean) | `bestTape_spec` gives the minimum width and $2n+1$ records. `bestTape_time` charges polynomial time in $3^b+n$ from the order. `joint_time` adds the earlier jump allowance to the polynomial argument. |
+| [BagBlocksFPT](../MathProofs/HasseJump/BagBlocksFPT.lean) and [BagBlocksMatching](../MathProofs/HasseJump/BagBlocksMatching.lean) | `writer_iff` characterizes FPT writing of this table on the tree machine by $3^b\le h(w)(n+1)^e$. The condition also suffices for the joint report in any model. `matching_bound` gives at most $20r+1$ cells on $r$ private pairs. Connected inputs can still force $3^n$ cells. |
+| [BagBlocksGuard](../MathProofs/HasseJump/BagBlocksGuard.lean) and [BagBlocksGuardCost](../MathProofs/HasseJump/BagBlocksGuardCost.lean) | `check_iff` compares $3^b$ to nine times the earlier budget by repeated division. A rejected branch gets an empty order. `guarded_spec` bounds the returned width by the earlier answer, `preserves_exact` retains all exact cases and `matching_exact` covers every matching. `guarded_time` charges both branches at fixed degree. |
+
+### Nonadaptive reduction to individual positions
+
+| Sources | Argument |
+|---|---|
+| [CountingPosition](../MathProofs/HasseJump/CountingPosition.lean) and [CountingScan](../MathProofs/HasseJump/CountingScan.lean) | `CountingPosition.lookup_time` caps the index at the list length. `counter_iff` uses a computable and numerically FPT-bounded width to recover the exact count by a single map over its positions. The instance stays in the environment. The decision size adds only the bit length of the position. `four_iff` and `source_iff` discharge the width obligation. |
+| [CountingBitRows](../MathProofs/HasseJump/CountingBitRows.lean) | `expand` asks $n^2+1$ positions, each with its own copy of the target. The original code size $Q$ bounds the number of calls. `questions_le` gives $Q(2Q+5)$ for the expanded list and `replies_le` gives $4Q$ for tagged padded replies. |
+| [CountingBitCost](../MathProofs/HasseJump/CountingBitCost.lean) and [CountingBitRun](../MathProofs/HasseJump/CountingBitRun.lean) | In `WeightedCNF.JumpReduction`, `position_cost` charges the caller on genuine replies. `position_replies` charges the nested maps of a supplied FPT position solver. `position_run` returns the transcript and the source digits together. |
+| [JumpStarPosition](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarPosition.lean) | `JumpStar.Matrix.sharp_position` uses the pinned PR #194 imports. The batch is fixed in advance. Its number of calls can depend on instance size. No efficient counter or digit solver is constructed. |
+
+### Generating the palette directory
+
+The new namespace is `HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire`. The runtime uses only lists, pairs, Booleans and natural leaves. For positive $k$, decoding takes all natural colours modulo $k$.
+
+| Sources | Argument |
+|---|---|
+| [AnnotationData](../MathProofs/HasseJump/AnnotationData.lean), [AnnotationExpand](../MathProofs/HasseJump/AnnotationExpand.lean) and [AnnotationExpandSpec](../MathProofs/HasseJump/AnnotationExpandSpec.lean) | `Can.expand` charges a fold over reversed input with a doubling accumulator. The set interpretation turns a cons into insertion. `entries_eq` and `masks_eq` identify the decoded enumerations with the original lists before deduplication. |
+| [AnnotationCompare](../MathProofs/HasseJump/AnnotationCompare.lean), [AnnotationCompareTime](../MathProofs/HasseJump/AnnotationCompareTime.lean) and [AnnotationAddress](../MathProofs/HasseJump/AnnotationAddress.lean) | Compare decoded sets by mutual inclusion. `can_pool` charges keeping last occurrences. `locate_eq` reads the first one in a comparison vector, including the default length on a miss. |
+| [AnnotationTestLists](../MathProofs/HasseJump/AnnotationTestLists.lean), [AnnotationTestRoot](../MathProofs/HasseJump/AnnotationTestRoot.lean) and [AnnotationTestCost](../MathProofs/HasseJump/AnnotationTestCost.lean) | Universal and existential scans of witnesses survive repeated records. `finalTest_eq` and `pts_finalTest` cover the root test on four marking levels. |
+| [AnnotationGuard](../MathProofs/HasseJump/AnnotationGuard.lean) and [AnnotationGuardCost](../MathProofs/HasseJump/AnnotationGuardCost.lean) | A pair of distinct vertices can witness a slot collision. Scan the requested entries to test support. `hasPair_eq` handles duplicates and identified names. |
+| [AnnotationMix](../MathProofs/HasseJump/AnnotationMix.lean), [AnnotationMixStart](../MathProofs/HasseJump/AnnotationMixStart.lean), [AnnotationRewire](../MathProofs/HasseJump/AnnotationRewire.lean) and [AnnotationRewireTime](../MathProofs/HasseJump/AnnotationRewireTime.lean) | `mergeData_eq` takes products at each level and `startData_eq` keeps both marking choices. `Matches.store` and `RuleTime.store` lift the same relabelling and old-label arc rule through all levels. |
+| [AnnotationUnaryData](../MathProofs/HasseJump/AnnotationUnaryData.lean), [AnnotationSplice](../MathProofs/HasseJump/AnnotationSplice.lean) and [AnnotationSpliceCost](../MathProofs/HasseJump/AnnotationSpliceCost.lean) | `paint_eq` and `link_eq` implement the unary rules. `forkData_eq` preserves both directions of the panel request. The occupied list at the outer level determines all spent slots. |
+| [AnnotationFill](../MathProofs/HasseJump/AnnotationFill.lean) and [AnnotationFillTime](../MathProofs/HasseJump/AnnotationFillTime.lean) | `fill_eq` identifies the whole directory including address order. `pts_fill` charges tabulation in the code size of the generated lists and palette. |
+| [AnnotationUniformReader](../MathProofs/HasseJump/AnnotationUniformReader.lean) | `generate_runs` uses the list machine on positive palettes and a single constant at zero. `uniform_queries` and `uniform_solver` now include generation once per complete query. Their semantic guarantees come from [AnnotationReaderSpec](../MathProofs/HasseJump/AnnotationReaderSpec.lean) with `generate_good`. |
+
+The dependence on the palette includes repeated power sets. The solver still expects a supplied named expression, the vertex count and a covering colour list. It indexes maximum-cardinality feasible selections. No claim here charges generation of the reusable expression packet or gives a uniform signed-weight algorithm.
