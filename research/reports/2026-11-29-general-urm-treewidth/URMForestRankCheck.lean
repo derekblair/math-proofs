@@ -55,7 +55,8 @@ theorem recount_join (R : Type) [CommRing R] (u v : State b) :
   | nil => rfl
   | cons i rest ih =>
     cases e : RowJoin.combine u.2.2 v.2.2 i <;>
-      simp only [List.filterMap_cons,recount_eq,e,Option.map_none,Option.map_some,List.map_cons,ih]
+      simp only [List.filterMap_cons,recount_eq u.2.2 v.2.2 i R,e,Option.map_none,
+        Option.map_some,List.map_cons,ih]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.RankCheck
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.RankCheck.trial_loss
