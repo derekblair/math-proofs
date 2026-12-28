@@ -54,7 +54,7 @@ theorem trial_ok {P : Program K L} {eq : MatchPC L} {fuel cap : ℕ} {l : L}
 -- Word 39 moves a counter mark. A short trial finds the unary loops
 -- without speculatively traversing a whole reconstruction term.
 -- Factor-bit dispatches (6 and 7) still need the full column budget.
-private def rowDepth (fuel z : ℕ) := if z = 39 then min fuel 256 else fuel
+def rowDepth (fuel z : ℕ) := if z = 39 then min fuel 256 else fuel
 
 /-- A counter test or a factor-bit dispatch can begin a long loop.
 In particular a negative factor can change the lengths of *inner*
