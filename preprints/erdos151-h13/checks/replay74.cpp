@@ -1,4 +1,6 @@
-// Replay the two cuts at 46 and 74 edges and the outer seven-spoke test.
+// Restore independent neighbor rows at an exact budget. With t = -1,
+// enumerate all tuples of maximal rows instead, ignoring their sizes.
+// At orders 25 and 26 find the maximum number of compatible spokes.
 // The extension search queries independence numbers on induced subsets.
 // Mask indexes vertices and Pool indexes rows, with capacity checks.
 #include <algorithm>
@@ -23,13 +25,15 @@ static void add(Pool& a, int i) { a[i / 64] |= Word(1) << (i % 64); }
 
 struct Extensions {
     int k, degree;
+    bool grow;
     std::vector<unsigned char> alpha;
     std::vector<Mask> rows;
     std::vector<Pool> compatible;
     int end[8] = {};
     Mask chosen[7], missed[8][128];
 
-    Extensions(const Graph& g, int cap, int d, int t) : k(cap), degree(d) {
+    Extensions(const Graph& g, int cap, int d, int t) : k(cap), degree(d), grow(t == -1) {
+        if (grow) t = k*d;
         assert(g.size() <= 21 && 1 <= k && k <= 7);
         assert(1 <= d && d <= 7 && 0 <= t && t <= d*k);
         Mask full = (1u << g.size()) - 1;
@@ -42,7 +46,13 @@ struct Extensions {
             int a = std::max<int>(alpha[rest], 1 + alpha[rest & ~g[first(s)]]);
             assert(a <= k);
             alpha[s] = a;
-            if (a == size(s)) group[a].push_back(s);
+            if (a != size(s)) continue;
+            if (grow) {
+                Mask covered = s;
+                for (Mask v = s; v; v &= v-1) covered |= g[first(v)];
+                if (covered != full) continue;
+            }
+            group[a].push_back(s);
         }
         for (int a = 0; a <= k; ++a) {
             rows.insert(rows.end(), group[a].begin(), group[a].end());
@@ -81,7 +91,7 @@ struct Extensions {
         // The smallest of the remaining row sizes is at most their
         // average. Every other row can use at most k budget units.
         int left = degree - r;
-        int minimum = t - k*(left - 1);
+        int minimum = grow ? 0 : t - k*(left - 1);
         int lo = std::max(start, minimum > 0 ? end[minimum-1] : 0);
         int hi = end[t / left];
         for (int w = lo / 64; w*64 < hi; ++w) {
@@ -90,13 +100,13 @@ struct Extensions {
             for (; options; options &= options - 1) {
                 int i = w*64 + first(options);
                 if (i >= hi) break;
-                int next = t - size(rows[i]);
+                int next = grow ? k*(left - 1) : t - size(rows[i]);
                 Pool reduced;
                 if (left > 1) {
                     // Check whole words covering the next interval.
                     // The recursive call enforces its exact endpoints.
                     int last = end[next / (left - 1)];
-                    int need = next - k*(left - 2);
+                    int need = grow ? 0 : next - k*(left - 2);
                     int firstWord = std::max(i, need > 0 ? end[need-1] : 0) / 64;
                     Word possible = 0;
                     int j = w;
@@ -145,7 +155,7 @@ struct Spokes {
     }
 
     explicit Spokes(const Graph& g) {
-        assert(g.size() == 26);
+        assert(g.size() == 25 || g.size() == 26);
         maximal(g, 0, (1u << g.size()) - 1, 0);
         int m = rows.size();
         assert(0 < m && m <= 64 * 64);
@@ -208,7 +218,7 @@ int main() {
                 if ((g[i] >> j) & 1) assert(!(g[i] & g[j]));
             }
         }
-        if (n == 26) std::cout << Spokes(g).best << '\n';
+        if (n == 25 || n == 26) std::cout << Spokes(g).best << '\n';
         else Extensions(g, k, d, t);
         std::cout << ".\n" << std::flush;
     }

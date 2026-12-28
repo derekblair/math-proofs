@@ -52,25 +52,7 @@ def restore(g, order, base, k, d, t):
     return rows
 
 
-def run():
-    text = '\n'.join(p.read_text() for p in sorted(FAMILY.glob('RamseyLocal74*.lean')))
-    raw = numbered(text, r'def (raw\d+) : Graph := \[([\d, ]+)\]', 20, 46, 10119)
-    targets = numbered(text, r'def (outer\d+) : Good Seven :=\s*⟨\[([\d, ]+)\]', 26, 74, 1625)
-    defs = {line for line in text.splitlines() if line.startswith('def inner')}
-    for i in range(len(raw)):
-        assert f'def inner{i} : Good Inner := ⟨raw{i},proofI{i}⟩' in defs
-        targets[f'inner{i}'] = raw[f'raw{i}']
-    bases = {}
-    for q, c in [*LEAVES, *MIDDLE]:
-        for i, (name, g) in enumerate((raw if c == 46 else source(q, c)).items()):
-            assert len(g) == q and sum(x.bit_count() for x in g) == 2*c
-            tag = 'I' + name[3:] if c == 46 else f'Q{q}E{c}X{i}'
-            n, e, k, prop = (20, 46, 5, 'Inner') if q < 16 else (26, 74, 6, 'Seven')
-            d = n-1-q
-            spec = f'{prop} {k} {d} {e-c-d} {n} {name}'
-            assert tag not in bases
-            bases[tag] = spec, g
-
+def decode(text, bases, targets):
     intervals = defaultdict(dict)
     proofs = {}
     seen = set()
@@ -127,6 +109,29 @@ def run():
             assert low == end and label == name
             assert (high == 0) == (i == len(names)-1)
             end = high
+    return counts, intervals, seen, peak
+
+
+def run():
+    text = '\n'.join(p.read_text() for p in sorted(FAMILY.glob('RamseyLocal74*.lean')))
+    raw = numbered(text, r'def (raw\d+) : Graph := \[([\d, ]+)\]', 20, 46, 10119)
+    targets = numbered(text, r'def (outer\d+) : Good Seven :=\s*⟨\[([\d, ]+)\]', 26, 74, 1625)
+    defs = {line for line in text.splitlines() if line.startswith('def inner')}
+    for i in range(len(raw)):
+        assert f'def inner{i} : Good Inner := ⟨raw{i},proofI{i}⟩' in defs
+        targets[f'inner{i}'] = raw[f'raw{i}']
+    bases = {}
+    for q, c in [*LEAVES, *MIDDLE]:
+        for i, (name, g) in enumerate((raw if c == 46 else source(q, c)).items()):
+            assert len(g) == q and sum(x.bit_count() for x in g) == 2*c
+            tag = 'I' + name[3:] if c == 46 else f'Q{q}E{c}X{i}'
+            n, e, k, prop = (20, 46, 5, 'Inner') if q < 16 else (26, 74, 6, 'Seven')
+            d = n-1-q
+            spec = f'{prop} {k} {d} {e-c-d} {n} {name}'
+            assert tag not in bases
+            bases[tag] = spec, g
+
+    counts, intervals, seen, peak = decode(text, bases, targets)
     assert counts == {20: 247403, 26: 22113}
     print('bases', len(bases), 'split', len(intervals), 'intervals', sum(map(len, intervals.values())))
     print('decoded', sorted(counts.items()), 'targets', len(seen), 'peak list', peak)

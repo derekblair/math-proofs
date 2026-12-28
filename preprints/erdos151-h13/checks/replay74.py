@@ -35,13 +35,13 @@ class Replay:
         raise RuntimeError(f'checker stopped on {(g, k, d, t)}')
 
     def lists(self, g, k, d, t):
-        """Exact row tuples, in depth-first (size, mask) order."""
+        """Ordered row tuples. A budget of -1 selects the maximal-row search."""
         assert 1 <= len(g) <= 21
         return self._run(g, k, d, t)
 
     def spokes(self, g):
-        """Maximum number of compatible maximal rows of a 26-vertex core."""
-        assert len(g) == 26
+        """Maximum number of compatible maximal rows of a 25- or 26-vertex core."""
+        assert len(g) in (25, 26)
         [(best,)] = self._run(g, 7, 0, 0)
         assert 1 <= best < 7
         return best
