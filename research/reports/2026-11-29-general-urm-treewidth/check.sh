@@ -718,6 +718,13 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMRibbonDown \
         URMRibbonUp \
         URMRibbonWalk \
+        URMRibbonMeasure \
+        URMRibbonScore \
+        URMRibbonTile \
+        URMRibbonSizes \
+        URMRibbonGuard \
+        URMRibbonGate \
+        URMRibbonSetup \
         URMSerialExact \
         URMBestOracle; do
       lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
