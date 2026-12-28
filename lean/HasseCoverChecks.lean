@@ -67,6 +67,7 @@ import HasseGuideObservation
 import HasseConstantSpan
 import HasseDivisionGap
 import HasseScanInterior
+import HasseUnitPacketRun
 import HasseEventStop
 import HasseEventHalt
 import HassePairedWordRuns
@@ -2855,6 +2856,41 @@ def beforePadding (w : ℕ) : Tape → ℕ
   | (_,n) :: xs =>
     if w/2 < n.size 0 then 0 else n.size 0 + beforePadding w xs
 
+/-- Check every row from the live dispatch. Compare with a separate
+seek all the way through the failed dispatch. This does not change
+the windows credited for individual execution. -/
+def checkUnitPass {I : Input} (row : Observed I) (w depth : ℕ) : IO Unit := do
+  let start := row.state.acc.steps
+  let src := fun k => read k row.state.stacks
+  unless w == DivisionGaps.width && src (slot .d) == (signed w 1).reverse &&
+      src (slot .b) == signed w 1 && src (slot .c) == signed w 0 &&
+      (src (slot .e)).isEmpty && (src (slot .f)).isEmpty && (src (slot .g)).isEmpty do
+    throw <| IO.userError s!"unexpected unit operands at {start}"
+  let some u := UnitPackets.check (w-1) row.state
+    | throw <| IO.userError s!"unit packets rejected at {start}"
+  let len := w*(4*w+5)+1
+  let v := (row.seek depth len).state
+  let some l := v.pc | throw <| IO.userError s!"halt at unit exit from {start}"
+  let dst := fun k => read k u.stacks
+  unless u.pc.any (Segment.pairedMatch.same l) && u.acc.steps == start+len &&
+      v.acc.steps == u.acc.steps && u.acc.runs == v.acc.runs &&
+      u.acc.bins.toList.all (fun b => v.acc.hits b.1 == b.2) &&
+      v.acc.bins.toList.all (fun b => u.acc.hits b.1 == b.2) &&
+      decide (∀ k, dst k = read k v.stacks) &&
+      (dst (slot .d)).isEmpty && dst (slot .b) == signed w 1 &&
+      dst (slot .c) == signed w 0 && (dst (slot .e)).isEmpty &&
+      (dst (slot .f)).isEmpty && dst (slot .g) == signed w 1 do
+    throw <| IO.userError s!"unit packets disagree at {start+len}"
+  let xs := UnitPackets.packets (w-1)
+  let counts := csv (xs.map fun x => x.2.count)
+  let mut rows : List String := []
+  for x in xs do
+    unless x.2.runs.all (fun b => b.1.slope == 0) do
+      throw <| IO.userError "varying unit row"
+    rows := String.intercalate "," (x.2.runs.map fun b => s!"{b.2}*{b.1.base}") :: rows
+  let words := String.intercalate " " rows.reverse
+  IO.println s!"PairedUnit {start} {u.acc.steps} {counts} {words}."
+
 /-- Start from the checkpoint preceding the first probe of this pass.
 The probe supplied only the dispatch position and register selection.
 Inspect all significant operand columns, rounded up in groups of 1024. -/
@@ -2872,6 +2908,9 @@ def firstPass {I : Input} (windows : Windows) (p : Observed I) (w depth start : 
       tapeHeight (tape b) == w && tape c == signed w 0 && (tape q).isEmpty &&
       decide (low+4 < w ∧ low ≤ 65536) do
     throw <| IO.userError s!"invalid first row at {start}"
+  if sample then
+    unless div do throw <| IO.userError s!"expected division at {start}"
+    checkUnitPass row w depth
   let some r := Passage.firstRow row w low div
     | throw <| IO.userError s!"first row has nonconstant interior at {start}"
   let after := fun k => read k r.next.state.stacks

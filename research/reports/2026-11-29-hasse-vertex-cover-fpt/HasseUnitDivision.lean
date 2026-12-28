@@ -15,7 +15,7 @@ private theorem padded (w : ℕ) (y z : List Bool) :
   | succ w ih =>
     simp only [List.replicate_succ,List.cons_append,forward,ih] <;> rfl
 
-private def unitPair (w last : ℕ) :=
+def unitPair (w last : ℕ) :=
   ([cell true false false] ++ (List.replicate w 793 ++ [last])) ++
     (List.replicate w 793 ++ [cell true false false,5])
 
@@ -38,7 +38,7 @@ private theorem unit_scan (w last : ℕ) :
   rw [scanWords,up,reverse_one,zero,padded]
   simp only [unitPair,forward,List.append_assoc,List.cons_append,List.nil_append]
 
-private def unitRow (w : ℕ) :=
+def unitRow (w : ℕ) :=
   [dispatchWord false] ++ (unitPair w (verdict false) ++ unitPair w 5)
 
 private theorem unit_step (w : ℕ) (x : List Bool) :
@@ -51,7 +51,7 @@ private theorem unit_step (w : ℕ) (x : List Bool) :
     simp [subRow,bit,bits_length,value_bits]
   simp only [divWords,trial,rem,unit_scan,unitRow,List.cons_append,List.nil_append]
 
-private theorem unit_length (w : ℕ) : (unitRow w).length = 4*(w+1)+5 := by
+theorem unit_length (w : ℕ) : (unitRow w).length = 4*(w+1)+5 := by
   simp only [unitRow,unitPair,List.length_append,List.length_replicate,List.length_cons,
     List.length_nil]
   omega
@@ -89,5 +89,36 @@ theorem unit_div_word (w i scan col : ℕ) (row : i < w) (pass : scan < 4)
     simp only [unitRow,unitPair,List.getElem?_append,List.getElem?_replicate,
       List.length_append,List.length_replicate,List.length_cons,List.length_nil] <;>
     split_ifs <;> first | rfl | omega
+
+/-- The last successful dispatch changes both the factor bit and
+the verdict. The next dispatch fails without another scan. -/
+def unitLast (w : ℕ) :=
+  [dispatchWord true] ++ (unitPair w (verdict true) ++ unitPair w 5)
+
+private theorem final_step (w : ℕ) :
+    divWords [true] (bits (w+1) 1) (bits (w+1) 0) = unitLast w ++ [5] := by
+  have one : value (bits (w+1) 1) = 1 := by
+    change value (true :: bits w 0) = 1
+    simp [value,bit,value_bits]
+  have zero : value (bits (w+1) 0) = 0 := by simp [value_bits]
+  have trial : trialBit true (bits (w+1) 1) (bits (w+1) 0) = true := by
+    simp [trialBit,one,zero,bit]
+  have rem : subRow true true (bits (w+1) 1) (bits (w+1) 0) = bits (w+1) 0 := by
+    simp [subRow,bits_length,one,zero,bit]
+  simp only [divWords,trial,rem,unit_scan,unitLast,List.cons_append,List.nil_append]
+
+theorem unit_division (w : ℕ) :
+    divWords (bits (w+1) 1).reverse (bits (w+1) 1) (bits (w+1) 0) =
+      (List.replicate w (unitRow w)).flatten ++ (unitLast w ++ [5]) := by
+  rw [reverse_one]
+  suffices ∀ n : ℕ, divWords (List.replicate n false ++ [true])
+      (bits (w+1) 1) (bits (w+1) 0) =
+      (List.replicate n (unitRow w)).flatten ++ (unitLast w ++ [5]) from this w
+  intro n
+  induction n with
+  | zero => exact final_step w
+  | succ n ih =>
+    rw [List.replicate_succ,List.cons_append,unit_step,ih,
+      List.replicate_succ,List.flatten_cons,List.append_assoc]
 
 end HasseCounting.Stack.Replay.Columns

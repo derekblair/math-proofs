@@ -493,6 +493,8 @@ import HasseDivisionGap
 import HasseDivisionUnion
 import HasseGapRemainder
 import HasseZeroPair
+import HasseUnitPackets
+import HasseUnitPacketRun
 import HasseDivisionLanes
 import HasseWidthMatch
 import HasseCubeCoverage
@@ -972,6 +974,8 @@ open Lean
     `HasseDivisionUnion,
     `HasseGapRemainder,
     `HasseZeroPair,
+    `HasseUnitPackets,
+    `HasseUnitPacketRun,
     `HasseDivisionLanes,
     `HasseWidthMatch,
     `HasseCubeCoverage,
@@ -5277,3 +5281,10 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.ZeroPair.many_zeros
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.ZeroPair.accepted
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.ZeroPair.columns
+#print axioms HasseCounting.Stack.Replay.Columns.unit_length
+#print axioms HasseCounting.Stack.Replay.Columns.unit_division
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.exact_words
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.duration
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.routine
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.live
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.individual

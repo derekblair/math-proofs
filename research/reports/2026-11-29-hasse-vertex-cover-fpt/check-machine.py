@@ -889,6 +889,12 @@ def check_div_gaps(output):
     check_formulas(output, "PairedDivGap", predictions(), count=49)
 
 
+def check_unit_packets(output, *, full):
+    """Require all five packet bodies and both absolute cut points in order."""
+    from check_unit_packets import predictions
+    check_formulas(output, "PairedUnit", predictions(full), count=49)
+
+
 def check_interiors(output, *, full):
     """Require every gap in order, including all internal changes of word."""
     from check_scan_interiors import predictions
@@ -1005,6 +1011,7 @@ def check_replays(output):
     check_events(output, full=full)
     check_scans(output, full=full)
     check_div_gaps(output)
+    check_unit_packets(output, full=full)
     check_interiors(output, full=full)
     check_boundaries(output, full=full)
     check_issued_ranges(output, full=full)
@@ -1184,7 +1191,7 @@ def source_state():
         "check_guide_files.py", "check_double_lanes.py", "check_zero_prefix.py", "check_zero_prefix.c",
         "check_cube_rows.py", "check_cube_rows.c", "check_width_polynomials.py",
         "check_double_steps.py", "check_double_steps.c",
-        "check_div_gap.c", "check_div_gaps.py", "check_div_receipts.py", "check_scan_interiors.py",
+        "check_div_gap.c", "check_div_gaps.py", "check_div_receipts.py", "check_scan_interiors.py", "check_unit_packets.py",
         "check_step_front.py", "check_last_rows.py", "check_word_runs.py", "check_word_path.py",
         "check_paired_columns.py", "check_paired_front.py", "check_paired_full.py",
         "check_paired_samples.py", "check_paired_tape.py",

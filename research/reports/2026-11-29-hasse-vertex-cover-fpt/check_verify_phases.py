@@ -461,6 +461,7 @@ class InputTests(TestCase):
                      driver["LEAN"] / "lake-manifest.json", driver["REPORT"] / "check_empty_clock.py",
                      driver["REPORT"] / "check_column_index.py", driver["REPORT"] / "check_scan_replay.py",
                      driver["REPORT"] / "check_scan_interiors.py",
+                     driver["REPORT"] / "check_unit_packets.py",
                      driver["REPORT"] / "check_step_front.py", driver["REPORT"] / "check_last_rows.py",
                      driver["REPORT"] / "check_guided.py", driver["REPORT"] / "check_first_rows.py",
                      driver["REPORT"] / "check_band_states.py", driver["REPORT"] / "check_penultimate_rows.py",
@@ -1740,6 +1741,35 @@ class ReceiptTests(TestCase):
             data[line] = " ".join(row)
             result = subprocess.run([exe], input=chr(10).join(data), text=True, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
+
+    def test_unit_packets(self):
+        from check_affine import expand, run
+        from check_column_index import Columns
+        from check_guided import guided
+        from check_unit_packets import verify
+
+        for w in (*range(4, 34), 49, 128):
+            c = Columns(True, w, 1, 1)
+            xs = verify(c)
+            _, raw = run(True, w, 1, 1, dense=True)
+            self.assertEqual(expand(xs), expand(raw))
+            for i in range(5):
+                n, row = xs[i]
+                self.assertIsNone(guided(True, w, 1, 1, xs[:i]+[(n+1, row)]+xs[i+1:]))
+                for j, (z, a, d) in enumerate(row):
+                    altered = row[:j]+[(z+1, a, d)]+row[j+1:]
+                    self.assertIsNone(guided(True, w, 1, 1, xs[:i]+[(n, altered)]+xs[i+1:]))
+
+    def test_unit_receipts(self):
+        from check_unit_packets import predictions
+
+        lines = list(predictions(False))
+        check = driver["check_unit_packets"]
+        check("\n".join(lines), full=False)
+        for bad in (lines[:-1], lines[::-1], [lines[0].replace("29*1", "28*1"), *lines[1:]],
+                    [lines[0].replace("923*1", "923*2", 1), *lines[1:]]):
+            with self.assertRaises(ValueError):
+                check("\n".join(bad), full=False)
 
     def test_interior_digits(self):
         from itertools import groupby
