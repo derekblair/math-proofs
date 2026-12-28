@@ -22,7 +22,8 @@ build = driver["build"]
 class PhaseTests(TestCase):
     def simulate(self, failures=(), *, invalid=(), drift=None, bad_pin=False, replay=None,
                  axiom="propext", checks="import M1", extra_imports=None, fatal=None,
-                 full=False, solo="import M0", headline_audit=None, size=17, second_root="M1"):
+                 full=False, solo="import M0", headline_audit=None, size=17, second_root="M1",
+                 change=None):
 
         order = [Path(f"M{i}.lean") for i in range(size)]
         graph = {file.stem: [] for file in order}
@@ -54,6 +55,10 @@ class PhaseTests(TestCase):
                 self.assertEqual([x for x in args if str(x).startswith("-M")], ["-M49152"])
                 cmd = args[-1].stem
             calls.append(cmd)
+            if "-o" in args:
+                args[args.index("-o")+1].write_text(f"fixture {cmd}")
+            if change and change[0] == cmd:
+                (work / change[1]).write_text("altered")
             proc = popen.return_value.__enter__.return_value
             proc.stdout = [f"fixture {cmd}\n"]
             if cmd == "HasseCoverHeadline":
@@ -91,12 +96,11 @@ class PhaseTests(TestCase):
                 raise ValueError("invalid fixture")
 
         headlines = {"M0": {"first": "HasseCoverCountingFPT"}, second_root: {"second": "BooleanTime 4"}}
-        # Even the environment query is mocked. No Lean tools, dependency
-        # checkout, or fake compiled files are needed for these tests.
+        # Use small text fixtures in place of compiled report objects.
         with TemporaryDirectory(prefix="hasse-check-") as tmp, \
                 patch.dict(os.environ, LEAN_PATH="/ambient", HASSE_AFFINE_FULL="1" if full else "0"), \
                 patch("subprocess.check_output", side_effect=lake), \
-                patch("subprocess.Popen") as popen, patch.object(Path, "is_file", return_value=True), \
+                patch("subprocess.Popen") as popen, \
                 patch.dict(build.__globals__, check_replays=validate, check_solo=validate,
                            source_state=inputs, package_state=packages,
                            HEADLINES=headlines, source=lambda path: solo if path == driver["HALT"] else checks), \
@@ -108,12 +112,14 @@ class PhaseTests(TestCase):
                     build(order, graph, [], work)
                 self.assertEqual(error.exception.returncode, -9)
             elif (failures or invalid or drift or bad_pin or replay is not None or axiom != "propext"
-                  or headline_audit is not None):
+                  or headline_audit is not None or change):
                 with self.assertRaises(SystemExit):
                     build(order, graph, [], work)
             else:
                 build(order, graph, [], work)
             logs = {path.stem: path.read_text() for path in (work / "logs").glob("*.log")}
+            records = work / "logs/objects.sha256"
+            self.manifest = records.read_text().splitlines() if records.exists() else []
             if "headline" in logs:
                 self.headline_source = (work / "logs/HasseCoverHeadline.lean").read_text()
             before = json.loads((work / "logs/inputs-before.json").read_text())
@@ -136,6 +142,27 @@ class PhaseTests(TestCase):
         self.assertCountEqual(re.findall(r"^replaying (\S+)$", logs["kernel"], re.M),
                               [f"M{i}" for i in range(17)])
         self.assertIn("kernel replay passed.", logs["summary"])
+        self.assertEqual(self.manifest, [
+            sha256(f"fixture M{i}".encode()).hexdigest()+f"  M{i}.olean" for i in range(17)])
+
+    def test_object_changes_invalidate_receipts(self):
+        for when, path, marker in [
+                ("HasseCoverHeadline", "M1.olean", "headline FAILED"),
+                ("kernel-M0", "M0.olean", "headline replay FAILED"),
+                ("M16", "M1.olean.server", "audit FAILED"),
+                ("HasseCoverAudit", "M15.olean.private", "audit FAILED"),
+                ("kernel-M2", "M2.olean", "kernel FAILED"),
+                ("kernel-M2", "M0.olean", "kernel FAILED"),
+                ("HasseCoverChecks", "M1.olean", "execution FAILED"),
+                ("HasseCoverChecks", "M16.olean", "objects FAILED"),
+                ("HasseCoverChecks", "logs/objects.sha256", "objects FAILED")]:
+            with self.subTest(when=when, path=path):
+                _, logs = self.simulate(change=(when, path), extra_imports={"M2": ["M0"]})
+                self.assertIn(marker, logs["summary"])
+                self.assertIn("objects FAILED", logs["summary"])
+                self.assertNotIn("kernel replay passed.", logs["summary"])
+                if when.startswith("kernel-"):
+                    self.assertNotIn("Matched kernel replay: "+when[7:], logs["kernel"])
 
     def test_paired_execution_scope(self):
         for full, scope in [(True, "through halt"), (False, "through two terms only")]:
@@ -177,6 +204,7 @@ class PhaseTests(TestCase):
 
     def test_later_compiler_abort_preserves_only_the_checkpoint(self):
         calls, logs = self.simulate(fatal="M2")
+        self.assertEqual([row.split()[1] for row in self.manifest], ["M0.olean", "M1.olean"])
         self.assertEqual(calls[-5:], ["M0", "M1", "HasseCoverHeadline", "kernel-M0", "M2"])
         self.assertEqual(set(logs), {"summary", "compile", "headline", "kernel"})
         self.assertIn("headline PASSED", logs["summary"])

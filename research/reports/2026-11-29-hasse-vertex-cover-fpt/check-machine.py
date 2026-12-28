@@ -9,7 +9,7 @@ must pass for success.
 import argparse
 from collections import Counter
 from graphlib import TopologicalSorter
-from hashlib import sha256
+from hashlib import file_digest, sha256
 import json
 from runpy import run_path
 import os
@@ -1162,7 +1162,21 @@ def check_kernel(output, names):
         raise ValueError(f"missing {expected - seen}, unexpected or repeated {seen - expected}")
 
 
-def replay_kernel(order, env, log):
+def object_digest(work, name):
+    """These reports use the single-part, pre-module Lean file format."""
+    obj = work / f"{name}.olean"
+    if not obj.is_file() or obj.is_symlink() or not obj.stat().st_size:
+        raise ValueError(f"missing, linked or empty object: {obj}")
+    # LeanChecker reads the most private part if a server file exists.
+    for suffix in ("server", "private"):
+        part = work / f"{name}.olean.{suffix}"
+        if part.exists() or part.is_symlink():
+            raise ValueError(f"unexpected object part: {part}")
+    with obj.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def replay_kernel(order, env, log, verify):
     """Limit the peak memory of a large Mathlib replay. Visit every batch."""
     single = {**env, "LEAN_NUM_THREADS": "1"}
     failed = []
@@ -1170,7 +1184,9 @@ def replay_kernel(order, env, log):
     for start in range(0, len(order), batch):
         names = [file.stem for file in order[start:start + batch]]
         try:
+            verify(names)
             output = run_logged(["leanchecker", "-v", *names], single, log, capture=True)
+            verify(names)
             check_kernel(output, names)
         except subprocess.CalledProcessError as error:
             failed.append((f"exit {error.returncode}", names))
@@ -1327,19 +1343,38 @@ def run_phases(order, graph, requests, work, env, logs, status):
         run_logged(["git", "status", "--short", "--", *TREES, AUDIT, CHECKS, HALT], env, compile_log)
     run_logged(["lean", "--version"], env, compile_log)
 
+    objects = {}
+    manifest = logs / "objects.sha256"
+
     def compile_one(file):
         obj = work / (file.stem + ".olean")
+        if obj.exists() or obj.is_symlink():
+            raise ValueError(f"refusing preexisting object: {obj}")
         run_logged([*flags, f"--root={file.parent}", "-o", obj, file], env, compile_log)
-        if not obj.is_file():
-            raise FileNotFoundError(obj)
+        objects[file.stem] = object_digest(work, file.stem)
+        # Keep successful entries even if a later compiler process aborts.
+        with manifest.open("a", encoding="utf-8") as out:
+            print(f"{objects[file.stem]}  {obj.name}", file=out)
+
+    def verify(names):
+        for name in sorted(dependency_closure(graph, names)):
+            if object_digest(work, name) != objects[name]:
+                raise ValueError(f"changed object: {name}")
+        expected = "".join(f"{digest}  {name}.olean\n" for name, digest in objects.items())
+        if manifest.read_text(encoding="utf-8") != expected:
+            raise ValueError("changed object manifest")
 
     failed = []
 
-    def run_phase(name, action, *, partial=None, log_name=None):
+    def run_phase(name, action, *, partial=None, log_name=None, imports_used=None):
         log = logs / f"{log_name or name}.log"
         status(f"{name} START")
         try:
+            if imports_used is not None:
+                verify(imports_used)
             action(log)
+            if imports_used is not None:
+                verify(imports_used)
         except Exception as error:
             failed.append(name)
             with log.open("a", encoding="utf-8") as out:
@@ -1378,10 +1413,11 @@ def run_phases(order, graph, requests, work, env, logs, status):
             first = [file for file in compiled if file.stem in early]
             partial = f"checked {roots}" if len(roots) < len(scopes) else None
             status(f"Headline closure: {len(early)} modules for {roots}")
-            run_phase("headline", lambda log: headline(log, roots, early), partial=partial)
+            run_phase("headline", lambda log: headline(log, roots, early), partial=partial,
+                      imports_used=early)
             # Retain a kernel receipt before any unrelated compiler failure.
             # Even a failed audit should leave this independent evidence.
-            run_phase("headline replay", lambda log: replay_kernel(first, env, log),
+            run_phase("headline replay", lambda log: replay_kernel(first, env, log, verify),
                       partial=partial, log_name="kernel")
 
     priority = set().union(*scopes.values())
@@ -1414,7 +1450,7 @@ def run_phases(order, graph, requests, work, env, logs, status):
 
     def kernel(log):
         # Complete the same log without rerunning any checkpoint batches.
-        replay_kernel([file for file in compiled if file.stem not in early], env, log)
+        replay_kernel([file for file in compiled if file.stem not in early], env, log, verify)
         if "headline replay" in failed:
             raise RuntimeError("headline replay failed at the checkpoint")
 
@@ -1425,7 +1461,7 @@ def run_phases(order, graph, requests, work, env, logs, status):
         status(f"Eligible for partial replay: {len(compiled)} of {len(order)} modules")
     else:
         status("compile PASSED")
-        run_phase("audit", audit)
+        run_phase("audit", audit, imports_used=ready)
     # Replay first so a slow simulation cannot delay its evidence.
     if compiled:
         partial = f"{len(compiled)} compiled modules replayed" if errors else None
@@ -1437,12 +1473,20 @@ def run_phases(order, graph, requests, work, env, logs, status):
             status(f"solo SKIPPED (missing {sorted(missing)})")
         else:
             status(f"solo eligible ({len(halt)} modules)")
-            run_phase("solo", solo)
+            run_phase("solo", solo, imports_used=halt)
     if missing := executable - ready:
         status(f"execution SKIPPED (missing {sorted(missing)})")
     else:
         status(f"execution eligible ({len(executable)} modules)")
-        run_phase("execution", execute)
+        run_phase("execution", execute, imports_used=executable)
+    if compiled:
+        try:
+            verify(ready)
+        except (OSError, ValueError) as error:
+            failed.append("objects")
+            status(f"objects FAILED ({error})")
+        else:
+            status(f"Matched {len(ready)} fresh objects against {manifest.name}.")
     if failed:
         raise SystemExit(f"Failed phases: {', '.join(failed)}. See {logs}.")
 
