@@ -51,7 +51,7 @@ theorem rank_eq (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b : List Bool)
   have long : m ≤ (Pulse.tape m 0).length := by omega
   simp only [rank,zeros_eq,start_eq,walkRank,walkCopy_eq,duplicate_eq,marker_eq,
     ← marks_succ m,fill_eq,← zero_bits]
-  rw [drive_up w k r t b m p _ (List.ofFn x) q d (zero (m+1)) e _ _ _ long (List.length_ofFn x),size]
+  rw [drive_up w k r t b m p _ (List.ofFn x) q d (zero (m+1)) e _ _ _ long List.length_ofFn,size]
   congr 1
   unfold upPrice forkFee
   ring

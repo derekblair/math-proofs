@@ -1,0 +1,60 @@
+import URMDecisionUniform
+
+namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
+open Routing
+open Memory.Frame (marks marks_succ)
+open Forest.Stream.Returns (Head putBit getBit)
+
+open URMTreewidth Forest.Stream Dense Assembly URMUnrank Linker Linker.Allocation.Growth
+
+/-- A common exponent and the decoded answers for both directions
+of one named problem. The cost conclusion covers the displayed
+accounts only. -/
+theorem decision_solver :
+    ∃ degree : ℕ, ∀ {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V}
+      {G : SimpleGraph V}, td.RootValid G t → ∀ (B : ℕ) (a : Input V),
+      (∀ e ∈ td.introEdges, (a.weight e).natAbs ≤ 2^B) →
+      ∀ (Q D : Finset (Sym2 V)) (k : Option ℕ),
+      let E := td.introEdges
+      let m := E.card
+      let n := Nat.log 2 m+1+B
+      let xs := Allocation.namedInput B td a Q D
+      let ask := fun v : Question m => receive t B td.nodeCount (Fintype.card V) m
+        xs (marks B) (sizeBits m k) (request v)
+      ∃ y : Cell n m,
+        (∀ v, (ask v).receipt.answer.cell = record (cellLayout n m) y ∧
+          within (ask v) (ask v).receipt.answer.paid ∧
+          (ask v).charge (earlier t B td a Q D (sizeBits m k) v) ≤
+            ceiling degree t (xs.length+B+2)) ∧
+        (y.live = false ↔ ∀ u, ¬ (uniqueAt G a u).Nonempty) ∧
+        (y.live = true →
+          let u := score n y.data.objective
+          (uniqueAt G a u).Nonempty ∧ (∀ w, (uniqueAt G a w).Nonempty → w ≤ u) ∧
+          (∀ i : Fin (m+1), number (m+1) (fieldBits m y.data.residue i) =
+            ((uniqueAt G a u).filter (fun M => M.card = i.val)).card) ∧
+          ∃ z : Maps m, (∀ v, (ask v).receipt.answer.value = some (project z v)) ∧
+            (Q ⊆ E → D ⊆ E →
+              InverseOn (numbering E) z.project (fiber (bySize (uniqueAt G a u) k) Q D))) := by
+  obtain ⟨degree,bound⟩ := uniform_decision
+  refine ⟨degree,?_⟩
+  intro V ord fin t td G valid B a hw Q D k E m n xs ask
+  obtain ⟨y,out,no,yes⟩ := storage_solver valid B a hw Q D k
+  let prev := fun v : Question m => Storage.receiveBits t B td.nodeCount (Fintype.card V) m
+    xs (marks B) (sizeBits m k) (request v)
+  have same (v : Question m) : (ask v).receipt = (prev v).1 :=
+    congrArg Account.receipt (receive_eq valid B a Q D (sizeBits m k) v)
+  refine ⟨y,fun v => ⟨?_,?_,bound valid B a Q D (sizeBits m k) v⟩,no,fun live => ?_⟩
+  · rw [same]
+    exact (out v).1
+  · obtain ⟨ans,bill⟩ := receive_spec valid B a Q D (sizeBits m k) v
+    change within (ask v) (ask v).receipt.answer.paid
+    change (ask v).receipt = _ at ans
+    rw [ans]
+    exact bill
+  · obtain ⟨ok,best,counts,z,seen,inv⟩ := yes live
+    refine ⟨ok,best,counts,z,fun v => ?_,inv⟩
+    rw [same]
+    exact seen v
+
+end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.decision_solver
