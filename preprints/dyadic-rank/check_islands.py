@@ -239,6 +239,15 @@ def families(stats, _rng):
         assert second[0][5] == n//2*(1+3**power)
         assert whole[0][5] == first[0][5]+second[0][5]-n
         stats['built'] += 1
+        if r >= 2:
+            q = n//4
+            order = tuple(x for j in (0, 2, 1, 3) for x in range(j*q, (j+1)*q))
+            assert separate(raw, [int(order.index(x) >= n//2) for x in range(n)]) is None
+            changed = visit(raw, order, c(n), 5, Counter())
+            assert changed[3] == r
+            four = sum(range(max(2, 4-c(t)), 5))
+            assert changed[0][5] == n//2*max(1+3**power, (2*r+1)**5*(1+3**four))
+            stats['reordered'] += 1
     raw = blocks(16, 4)+[[] for _ in range(128)]
     assert five(raw, [[1]*len(raw)]*3)[0] == 'keyed'
     stats['keyed_selection'] += 1
@@ -262,6 +271,11 @@ def families(stats, _rng):
         assert (after <= quota) == (r >= 32)
         assert after <= 2*(n+1)+e+i+b
         stats.update(arithmetic=1, within_quota=after <= quota)
+        if power >= 23:
+            changed = n//2*max(1+3**14, (2*r+1)**5*(1+3**9))
+            assert 16*n*r**5 <= changed <= 3**14*n*r**5 < n*r**6
+            assert r*quota < changed < min(i+j, (n+1)*(2*r+2*r*t)**2, x+y)
+            stats['crossing_gap'] += 1
 
 
 if __name__ == '__main__':
