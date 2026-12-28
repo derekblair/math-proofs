@@ -1,4 +1,9 @@
-"""Compare masked, fixed-width arithmetic to signed coefficients at every node."""
+"""Compare masked fixed-width arithmetic with recounted signs to exact tables.
+
+Both paths use the numbered scan and canonical keys. The modular path
+counts distinct ranks on those keys, while the exact path uses surviving
+sets on the old scale. The root and index checks enumerate matchings.
+"""
 from collections import Counter
 from importlib.util import module_from_spec, spec_from_file_location
 from itertools import combinations, product
@@ -10,6 +15,41 @@ spec = spec_from_file_location("fiber", Path(__file__).with_name("urm-fiber-audi
 fiber = module_from_spec(spec)
 spec.loader.exec_module(fiber)
 slots = fiber.slots
+
+
+def live_count(row):
+    bag, records = row
+    live = {rank for rank, _ in bag if rank >= 0}
+    live.update(rank for _, _, rank, _ in records)
+    return len(live)
+
+
+def recount_choices(i, program, maps, keys, weights, required, banned, scratch, stats):
+    """Keep the trial order. Only the selected-edge factor depends on degree."""
+    def coefficient(kind, source, out, degree, emitted):
+        loss = source - live_count(out)
+        assert loss >= 0
+        value = (-1)**(loss + degree)
+        assert value == emitted
+        stats["recount_" + kind] += 1
+        stats["recount_selected"] += degree
+        stats["negative_projection"] += loss % 2
+        return value
+
+    if len(keys) == 2:
+        for code, out, sign in slots.combine_codes(*keys, scratch):
+            yield out, 0, 0, coefficient("join", len(set(code)), out, 0, sign)
+        return
+    choices = slots.choices(i, program, maps, keys, weights, required, banned, scratch)
+    node = program[i]
+    child, = node.children
+    if not node.edge and len(node.bag) > len(program[child].bag):
+        yield from choices
+        return
+    source = live_count(keys[0])
+    kind = "edge" if node.edge else "drop"
+    for out, weight, degree, sign in choices:
+        yield out, weight, degree, coefficient(kind, source, out, degree, sign)
 
 
 def tables(program, maps, width, weights, required, banned, stats):
@@ -30,8 +70,8 @@ def tables(program, maps, width, weights, required, banned, stats):
         else:
             for keys in product(*children):
                 vals = [c[k] for c, k in zip(children, keys)]
-                for out, w, deg, sign in slots.choices(
-                        i, program, maps, keys, weights, required, banned, scratch):
+                for out, w, deg, sign in recount_choices(
+                        i, program, maps, keys, weights, required, banned, scratch, stats):
                     x = word(sign << (bits * deg))
                     for weight, residue in reversed(vals):
                         w += weight
@@ -134,6 +174,8 @@ def main():
     check(6, [(0, 2), (2, 3), (1, 3), (0, 4), (4, 5), (1, 5)],
           [(0, 1), (0, 1, 2, 3), (0, 1, 4, 5)], stats)
     assert all(stats[k] for k in ("zero_rows", "wrapped", "zero_ties", "lower", "indices"))
+    assert all(stats[k] for k in ("recount_edge", "recount_drop", "recount_join",
+                                 "recount_selected", "negative_projection"))
     print(stats)
 
 
