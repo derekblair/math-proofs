@@ -120,10 +120,13 @@ performs both cell switches, mask changes and index arithmetic.
 The two arithmetic outputs now use head passes. A fixed
 six-head controller multiplies packed histograms one gate or
 head action at a time, with a separate charge for dispatch.
-Three counters follow file operations, port operations and
-decisions through both indexing walks. A terminating interpreter
+Four counters follow file operations, port operations, decisions
+and arithmetic through both indexing walks. A terminating interpreter
 connects production, delivery, screening and the individual
 decisions. Its transitions still include whole subroutines.
+The drafts bound the two persistent files at every block boundary
+and generate the compatibility test for each join pair from unary
+bag width.
 The drafts include the cost of generating the loop counters.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
@@ -5335,9 +5338,105 @@ $20p+3+3R$ still fits $21(p+R)+5$ before delivery.
 The uniform estimate retains the earlier production,
 recovery, delivery and arithmetic terms. These transitions
 connect the subroutines but leave part of their internal work
-unmeasured. Forks, drains and other operations still use grouped
-transitions. The space bounds are local, and the cost sums are
-mathematical observers.
+unmeasured. The cost sums are mathematical observers.
+
+\paragraph{Copying, comparison and release (unverified Lean drafts).}
+For a fork of $a$ bits, pop the source, save its bit, inspect the
+remaining source for the last position and push the image bit.
+Restore the source from the saved stack and turn the image onto
+the destination. The six settings copy, fill with either constant,
+mark just the last position, or mask by either Boolean. Write
+$h=1$ for the two masks and $h=0$ otherwise. The mask adds one
+AND per bit. Counting the three failed pops gives $(8+h)a+3$
+actions and $(18+h)a+3$ work. If the source occupies $S$ cells
+and the other three heads start empty with $g,l,r'$ vacated
+cells, the peak is
+\[
+ S+\max(g,a)+\max(l,a)+\max(r',a).
+\]
+Indeed a pop retains its cell and a push first reuses a vacated
+cell. Each of the three other heads reaches live length $a$.
+Two turns, first to scratch and then to an existing destination,
+prepend in order at $4a+2$ actions and $10a+2$ work. This is
+the transfer used for register writes.
+
+In a comparison keep the carry and pop the entire difference
+on the left head. For lengths $a,b$ this adds $a+1$ actions and
+$3a+1$ work to the subtraction. The total is $13a+3$ actions and
+$23a+3-2\max(0,a-b)$ work. Any unread right suffix stays in place.
+At the end of a walk, clearing the marker, permission and unused
+words with $H$ live bits in all takes $H+3$ actions and $3H+3$
+work. The failed outer test is separate. These implementations
+preserve the earlier charges.
+
+\paragraph{Space under repeated selection (unverified Lean drafts).}
+For a file of length $L$ and field width $e$, bound the source
+and saved heads separately by $L$ cells and their combined live
+length by $L$. Bound each of the two clocks, the held and ordered
+fields and the hit stack by $e$ cells. These bounds include
+vacated cells. The two live clocks sum to at most $e$. The
+remaining clock, held bits and ordered bits together have live
+length at most $e$. When keeping a row, include the live hit
+stack in this last inequality. Before the first hit the stack is
+empty. Moving a bit to the stack thus has room, and swapping the
+clock roles allows another scan with the same bounds. With $J$
+selector cells and a fresh output the total at any selector
+transition is at most $J+2L+6e$.
+
+Put $d=2+(n+1)$, let $c$ be the cell width and $A=md$ the bank
+length. Each block adds one register of $c$ bits. Induction on
+the first $j$ block marks gives the following bound for the
+fourteen persistent heads at a pause after $j$ blocks,
+\[
+ F_j=2(A+jc)+5(d+c).
+\]
+A terminal read and release leave at most $F_r+c$ cells including
+the answer, where $r$ is the full block count. At a block boundary
+include the $T$ live program bits on both sides of the cursor,
+the live parser clocks and socket, and all $r$ mark cells. The
+total is at most $F_r+T+c+m+2r+d$, which fits the earlier file
+reserve. The named execution supplies the initial solve and all
+exclusion solves in either direction. Rejection makes no such
+call. This is a bound at those boundaries. It gives no peak for
+all tapes during the intervening work.
+
+\paragraph{Generating join compatibility (unverified Lean drafts).}
+Start with two separate child payload heads and one unary clock
+of bag width $b$. Read each child's activity and coverage fields,
+renewing the clock and saving only actual input bits. Each mark
+costs a pop and a renewal, a source observation, a save on success,
+a push to the held stack and two operations to deliver that bit.
+An empty source supplies zero. Thus a field takes at most $7b+2$
+actions and $17b+2$ work. Turning back the at most $2b$ saved
+bits restores the child. Two reads and the return cost at most
+$44b+5$ per child.
+
+The clock now drives a stack writer. For each mark push in
+reverse order the bits of the five instructions
+\[
+ \mathtt{00}\quad\mathtt{01}\quad\mathtt{10}\quad
+ \mathtt{110}\quad\mathtt{111}.
+\]
+The first two read the two activity bits for XOR and the two
+coverage bits for AND. The next two disjoin and negate. The last
+takes the conjunction with the running result, initially true.
+Thus every slot must agree on activity and avoid double coverage.
+Identical instruction blocks permit reversal of the block order.
+Writing costs $13b+1$ actions and $27b+1$ work. Execution uses
+twelve code pops, four data pops and five gates per slot, then
+one failed fetch, for $21b+1$ actions and $53b+1$ work. The
+clock, program and four data heads occupy at most $17b$ cells.
+Including restored payloads and spent staging heads gives at most
+the two payload widths plus $33b$ during generation and execution.
+
+One result serves all rank proposals of a child pair. The total
+work for this component is at most $168b+12$. The earlier gate
+bill for the pair is at least $5b+1$, so $34$ times that bill
+suffices even at $b=0$. The draft substitutes the staged result
+at the join writer and preserves the admitted tape and its tally.
+Density and the two padded side tests still use the circuit
+model. Supplying the two heads and clock from the decoded input
+and routing the result to the tests remain open.
 
 The unit per visit leaves work unmeasured. Outside the serial
 passes the circuits still assume fixed positions, free wiring and fan-out.
@@ -5757,6 +5856,21 @@ the three previous counters this gives 483,610,788,378 before
 the outer transitions and separate allowances. The replay shares
 the earlier producer and enumeration oracle.
 
+Separate finite checks exercised 96,768 forks, 15,120 single turns,
+89,280 ordered prepends, 11,907 comparisons and 29,791 three-head
+cleanups. The field reader agreed with the grouped run on 36,792
+fields including 4,052 padded reads. The selector check examined
+396,548 transitions on 15,240 short scans. The named file replay
+checked 6,118 block boundaries including the initial states of
+62 solves. Each occupancy fitted its own bound. The largest
+occupancy of the fourteen heads was 10,681 cells. These larger
+runs used grouped selections.
+
+The compatibility machine replayed all 69,905 quadruples of masks
+at widths zero through four. It accepted 1,555. A separate check
+reused 4,096 pair results for 12,288 test calls. Staging restored
+both payloads on 4,649 pairs, including 280 padded cases.
+
 A further replay evaluated the canonicalization circuit on all
 27,386 raw rows of fourteen nonempty small dimension triples.
 For a separate minimum calculation, sort each endpoint pair,
@@ -6157,7 +6271,9 @@ three cost counters and the outer interpreter through both walks,
 elementary histogram multiplication and its local peak space,
 elementary paired passes and the four-head field scan,
 both arithmetic outputs and the fourth charge through both walks,
-canonical sign recount through both indexing directions,
+elementary forks, turns, comparison cleanup and six-head reads,
+persistent file bounds at solve boundaries, generation and replay
+of join compatibility, canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
 admission, stack space, arithmetic and loop control for raw pops,

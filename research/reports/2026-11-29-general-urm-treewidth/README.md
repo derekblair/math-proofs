@@ -2156,9 +2156,48 @@ for the initial solve and $m$ exclusion probes, including their
 filters. This [fits twice the earlier serial invoice](URMSieveInvoice.lean).
 The uniform estimate retains that invoice in full.
 
-The full bit-time proof remains written only. The local space
-bounds do not cover the whole session. Forks, drains and other
-subroutines still use grouped transitions. Open costs include
+### Generating a join test and bounding the file heads (PARTIAL, Lean UNVERIFIED)
+
+The [join writer](URMEmitSpool.lean) can feed a staged admission
+tape to the existing code reader. For each child pair it needs the
+same compatibility bit for all proposed rank codes. A slot passes
+if the activity bits agree and the coverage bits are never both
+set. The [staging pass](URMEmitStage.lean) takes two child payloads
+on separate heads and a unary bag width $b$. Four [six-head field
+reads](URMNeedleRun.lean) share the renewed timer. Each reads
+one field and pushes only real bits onto the save head. Two
+[returns](URMForkStepTurn.lean) restore both payloads.
+
+The [generator](URMEmitProgram.lean) writes $12b$ program bits
+from the timer. Its [interpreter](URMEmitReplay.lean) fetches
+five instructions per slot, computing XOR, AND, OR, complement
+and a running conjunction. Including the staging and returns,
+this [costs at most $168b+12$](URMEmitAdmission.lean) per pair
+and fits 34 times the existing gate charge. During generation
+and replay, even the [parked heads](URMEmitParked.lean) fit in
+the two payload widths plus $33b$ cells. The [child tally](URMEmitChild.lean)
+is unchanged. The proof concerns a replacement at the join
+layer. The remaining admission tests, supplying the two heads
+and clock, and distributing the result still need bit costs.
+
+The [fork](URMForkStepRun.lean), [ordered prepend](URMForkStepTurnRun.lean),
+[score comparison](URMDrainStepRun.lean) and [final cleanup](URMDrainStepClose.lean)
+now run one head action or gate at a time at the indicated call
+sites. The [selector invariant](URMRoomPick.lean) bounds the two
+file heads by the file length each, and each clock, field and
+hit head by one field width. Vacated cells count throughout.
+Thus repeated lookups reuse the same capacity. For a bank of $A$
+bits, socket width $d$ and cell width $c$, the fourteen persistent
+heads occupy [at most $2(A+jc)+5(d+c)$ cells](URMRoomDeck.lean)
+after $j$ blocks. The [solver](URMDecisionSolver.lean) includes
+a [boundary bound](URMRoomSolve.lean) for the opening and each
+exclusion solve reached by either walk. It counts live program
+and parser bits and the full step clock as well. The answer
+adds at most $c$ cells to the final file bound.
+
+The full bit-time proof remains written only. These bounds leave
+the whole-session peak open. Some transitions group operations
+and hand off lists. Open costs include
 other field transfers, physical access to other stacks and remaining reader buffers,
 routing dimension words to writers, generating the port layouts
 and controllers, other list and call stack operations, constructing circuits for decoded dimensions,
@@ -2176,12 +2215,24 @@ and instruction count recovery, followed by input-derived timers,
 marker moves, storage bounds at instruction boundaries, six
 delivery traces, the raw word session, persistent file access,
 selector control, elementary multiplication and paired passes,
-the four-head field scan and all four charges through the outer
-interpreter. The
-coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
+the four-head field scan, all four charges through the outer
+interpreter, elementary transfers, file capacity under reuse and
+the generated join test. The coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending.
 
 ### Finite checks
+
+The [generated program](urm-emit-audit.py) matched the predicate
+on all 69,905 quadruples of masks through width four and reused
+4,096 pair results over 12,288 test calls. The [staging replay](urm-emit-stage-audit.py)
+restored both payloads on 4,649 pairs. The [reader replay](urm-needle-audit.py)
+matched all six heads and the charge on 36,792 fields. The
+[transfer replay](urm-fork-step-audit.py) covered 201,168 cases.
+The [drain replay](urm-drain-step-audit.py) covered 11,907 short
+comparisons and 29,791 cleanups. The [file check](urm-room-audit.py)
+tested 396,548 selector transitions and checked 6,118 boundaries
+across 62 named solves. It used grouped selections for the larger
+runs. The [counting report](SIGNED-COUNTING.md) gives the details.
 
 The [fork and split checks](urm-spindle-split-audit.py) covered
 8,176 forks with stale cells and 64,897 score splits. The
