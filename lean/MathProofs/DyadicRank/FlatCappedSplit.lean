@@ -41,7 +41,7 @@ theorem run_append (h : (finiteRun A a front).1.1 = true) (rest : List Op) :
     rcases he : preflight A a op with ⟨⟨s,b⟩,k⟩
     cases s with
     | false =>
-      simp only [finiteRun,he] at h
+      rw [finiteRun,he] at h
       cases h
     | true =>
       simp only [finiteRun,he] at h
