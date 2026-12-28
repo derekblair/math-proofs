@@ -15068,4 +15068,325 @@ this construction. Theorems \code{write\_spec} and
 \code{deliver\_spec} give signed readback and the
 original suffix from $Y$ on a fit.
 \endgroup
+
+\page{Choosing among five counts}
+\begingroup\small
+Use the mixed plan of Section 289 on $N$ for the records.
+For loopless lists, weights of magnitude at most $M$,
+$M\ge1$ and $p>0$, put
+\[
+                 Z_5=n+1+e+\min(I,U,V,W,R(G)).
+\]
+Break ties in the displayed order. The root field of
+Section 302 supplies the minimum of the last two terms.
+Compare $I$ to the old winning count before issuing
+records. On a loss use the old solver. Thus the new
+request $C_5$ is $J$ on a win and $C_4$ otherwise.
+In particular $J\le C_5\le C_4$. Admission on a tape
+of length $u$ is equivalent to $C_5\le u$. The suffix
+guarantees of Section 293 still apply.
+
+\head{Variable work.}
+At key $z$ the segment has peak at most $3k$ and size
+at most $(|S_z|+1)\code{factor}(k,2)$. Since $|S_z|\le n$,
+the existing bank suffices for every segment. Sum
+the fees over the actual sizes. Including masks,
+sweeps and signed recovery, the price is bounded by
+\[
+  \code{MomentTwin.fixed}(n,h,d_M,p)
+                +A\,\code{MomentTwin.rate}(h,d_M,p).
+\]
+Add at most $12J+1+18hI$ for the port and record passes.
+Allow $I\,\code{recordRate}(h)$ for logical emission
+and grouping on a win, even on a solver refusal.
+Here $A\le2I$ and on a win $I\le Z_5$.
+
+\head{Joint charge.}
+Pay the old setup and the additional discovery and
+comparison allowances on $G$ and $N$. Allow another
+$(n+1+e)\code{countRate}(h)$ to count the records.
+Together with Section 302 and the fallback equality
+$Z_5=Z_4$ on a loss, \code{MomentFive.joint} gives
+\[
+       \text{charge}+C_5\le Z_5\rho_5,\qquad
+       \rho_5=\code{MomentFive.jointRate}(h,d_M,p).
+\]
+The rate sums the front, selector and request rates
+and the larger of the two solver rates. This includes
+both refusal cases. Logical allowances still require
+a physical realization.
+\endgroup
+
+\page{Local labels and the rank budget}
+\begingroup\small
+Suppose $r\ge1$ and $p\ge3$. Use the scale of Section 279,
+\[
+      T=\left\lceil r^{p-\lfloor p/2\rfloor/5}\right\rceil,
+      \qquad Q=er+(n+1)T .
+\]
+If every middle sees at most $d$ different labels on
+each side, Section 303 gives $Z_5\le n+1+e+3ed$.
+For $d\le cr$ this yields
+\[
+                \text{charge}+C_5\le(1+3c)Q\rho_5.
+\]
+The bound on incident labels can hold even if the
+total number of labels grows linearly in $n$.
+
+\head{The mixed choice.}
+Assume now that the original support is symmetric.
+Compare with any pair of valid representative maps for
+any choice of diagonal. Equal rows under that choice
+remain equal under the mixed diagonal, by the partner
+criterion of Section 289. Symmetry gives the same
+implication for columns. On any vertex set the mixed
+label map thus factors through the competing labels.
+Apply this separately to $X_a$ and $Y_a$. Neither
+cardinality increases and all three products defining
+$I$ are monotone in these cardinalities. This gives
+\code{MomentTicket.mixed\_issues}. It suffices in
+particular to bound the open labels.
+
+\head{A neighborhood certificate.}
+For each $a$ take the rows indexed by its neighbors
+and keep all columns of the original adjacency matrix.
+Suppose each such matrix has rational rank at most
+$r$ and its row family has VC dimension at most one.
+Restriction to at most $r$ distinguishing columns
+preserves all distinct rows. The VC bound gives at
+most $1+r$ of them. These count both incident open
+dictionaries, hence $d\le 2r$ works and
+\code{MomentFive.neighborhood} gives $7Q\rho_5$.
+The neighborhood matrices here need not be sibling
+rectangles of the fixed order.
+\endgroup
+
+\page{A certificate on the actual sibling cuts}
+\begingroup\small
+Keep symmetric loopless support. For a pair of
+siblings $L,T'$ let $\mathcal F$ consist of the distinct
+traces $N(x)\cap T'$ for $x\in L$, using sets for
+neighborhoods. For each $X\in\mathcal F$ define
+\[
+ E(X)=\{N(x):x\in L,\ N(x)\cap T'=X\}.
+\]
+Count distinct full neighborhoods in this set.
+On every directed sibling rectangle assume
+$|\mathcal F|\le q$ and $|E(X)|\le c$ whenever
+$X\ne\varnothing$. No bound on extensions of the
+blank is needed.
+
+\head{One path.}
+Fix a middle $a$ in $T'$. The distinct full rows of
+its neighbors in $L$ lie in
+$\bigcup_{X\in\mathcal F,\ a\in X}E(X)$, of size at
+most $qc$. Follow $a$ down the tree, taking this
+bound on each opposite sibling. A leaf has at most
+one vertex and a loopless row there contributes
+nothing within the leaf. Taking unions therefore
+gives at most $Hqc$ incident open labels. The mixed
+plan satisfies the same bound by Section 307.
+This is \code{MomentTicket.order\_cap}.
+
+\head{Substituting the ranks.}
+If both directed sibling ranks at every split are at
+most $r$, then $q=2^r$ suffices, so that
+$Z_5\le n+1+e+3eH2^rc$ for $p>0$.
+Assume further that each trace family has a cover by
+at most $m$ families of VC dimension at most one.
+The same distinguishing columns work for each piece.
+Thus $q=m(r+1)$ suffices. For $p\ge3$ and $r\ge1$,
+\[
+                \text{charge}+C_5\le(1+6Hmc)Q\rho_5 .
+\]
+Theorems \code{dyadic\_vc} and \code{dyadic\_cover}
+give the single-family and covered cases. The
+extension hypothesis is additional even at rank one.
+For example, order pairs $A_i,B_i$ consecutively
+and join $A_i$ to $B_j$ for $i\le j$. With $2t$
+pairs for $t$ a power of two, the first $t$ vertices
+of type $A$ share one
+nonempty root trace and have $t$ different full rows.
+\endgroup
+
+\page{Avoiding the large request of Section 299}
+\begingroup\small
+For symmetric support suppose any two full open
+rows are equal or disjoint. Any two neighbors of a
+middle have that middle in both rows. Hence exactly
+one label suffices in either direction at a nonisolated
+middle. The mixed labels obey the same upper bound.
+In Section 303 the first product now costs at most one
+per vertex and the other two sum to at most $2e$.
+For every $p>0$,
+\[
+              I\le n+2e,\qquad
+              \text{charge}+C_5\le (2n+1+3e)\rho_5 .
+\]
+This bound has no factor for the number of components.
+
+\head{Changing a decision.}
+Suppose $r\ge2$, $p\ge3$ and
+$rQ<R(G)<\min(U,V,W)$. Then $I\le n+2e\le Q$
+and the record route wins. The former choice had to
+size the keyed program. Theorem \code{MomentFive.bypass}
+gives the strict comparison
+\[
+                        C_5=J,\qquad C_4>rQ .
+\]
+
+\head{The block family.}
+In Section 299 the original neighborhoods are precisely
+the two parts in each complete bipartite component.
+They meet the row hypothesis. Every vertex is incident,
+there are no repeated arcs and the mixed plan leaves
+the open classes unchanged. Thus $I=n+2e$. Each
+component gives two keys, one per part used for both
+endpoints. Each key collects all vertices of the
+component. For $r$ large blocks and $n/16$ small
+blocks this gives
+\[
+                         A=2n+2r+n/8 .
+\]
+At $r=2$, $s=64$, $n=512$, the counts are
+$I=35\,328$ and $A=1\,092$. The family calculation
+is written. The Lean statement takes the row and
+count inequalities as hypotheses.
+\endgroup
+
+\page{When the local dictionaries also grow}
+\begingroup\small
+Modify Section 299. Keep $p=3$, $r$ a power of two
+with $r\ge8$, $s=8r^3$, $n=4rs$ and the first half
+of the order. In the second half put $r$ consecutive
+components of $2s$ vertices apiece. In each, lay out
+$t=s/4$ consecutive groups $(A_i,B_i)$ with four
+vertices in each part. Join all of $A_i$ to all of
+$B_j$ exactly when $i\le j$. Use both directions
+once and all weights one. The following graph counts
+are written arguments.
+
+\head{Cuts and labels.}
+The splits align with component boundaries and
+groups of eight. Within a component, a split between
+groups has just one nonzero rectangle from earlier
+$A$ to later $B$ and its transpose. Within a group
+the only nonblank split is its central one. Thus the
+second half has sibling ranks at most one, and the
+first half attains $r$. Every degree is at least four,
+so filtering keeps all arcs. Adjacent vertices have
+different closed neighborhoods by bipartiteness and
+the degree bound. Each part of four supplies one
+open class and the mixed labels agree.
+
+\head{Incidences and records.}
+Each degree $4j$, $1\le j\le t$, occurs eight times
+per staircase. Its vertices see $j$ labels each way.
+A degree $4j$ contributes $j^2+8j^2$ records. Hence
+\[
+\begin{aligned}
+ e&=ns/2+32r\sum_{j=1}^t j=n(6r^3+1),\\
+ W&=ns^2/2+128r\sum_{j=1}^t j^2,\\
+ I&=n(2s+1)/2+72r\sum_{j=1}^t j^2,\\
+ U&=V=(n+1)(2r+n/8)^2 .
+\end{aligned}
+\]
+At least $n/4$ vertices have degree at least $s/2$
+in the staircases, hence at least $s/8$ labels.
+One endpoint product alone at these vertices gives
+$I\ge ns^2/64=nr^6$.
+\endgroup
+
+\page{A limitation of the five charges}
+\begingroup\small
+Write $R=R(G)$ on the host of Section 310.
+At the first half the single nonblank split contributes
+$n(2r+1)^5/2$ as in Section 299. In the second half
+the alphabet size is at most three at every split,
+including the blank. Along a recursive path of
+Section 278 a factor above one requires a decrease
+in arity. Starting at five, its cumulative exponent
+is at most $5+4+3+2=14$. Equivalently one can induct
+at arity $a$ with bound $3^{\sum_{i=2}^a i}$ per
+padded leaf. The blank root adds the two halves since
+mass is nondecreasing in arity. Consequently
+\[
+ 16nr^5\le R\le \tfrac n2\big((2r+1)^5+3^{14}\big)
+                  \le \tfrac{389}2nr^5 .
+\]
+For the last inequality use $2r+1\le3r$ and
+$3^{14}\le146r^5$ for $r\ge8$.
+As $W\ge32nr^6$ and $n/8\ge s$, this gives
+$R<\min(W,U,V)$. For $r\ge256$ also $R<I$.
+
+\head{A floor on the stated meter.}
+Once the selector fits, a record win pays at least
+$I$ in its enumeration allowance. A loss forces the
+keyed sizing pass, paying at least $R$. Either charge
+is incurred even if the solver later refuses. Since
+$T\le r^3$, the incidence count gives
+\[
+          rQ\le 7nr^5<\min(I,R)\le\text{charge}.
+\]
+If $R<I$ then the request itself is at least
+$2(R+1)>rQ$. A shorter tape can refuse before
+either pass.
+
+Theorem \code{MomentFive.gap} takes the incidence
+and count inequalities as explicit hypotheses.
+The conversion from the graphs to those hypotheses
+is written. The separation concerns this meter.
+It leaves open an unrestricted fast profile bound
+by another algorithm.
+\endgroup
+
+\page{Checks of the five routes and their hypotheses}
+\begingroup\small
+Three additional finite models ran with assertions
+enabled. Their evidence is independent of Lean.
+
+\head{Records and formulas.}
+For each of the open and mixed choices, $4\,299$
+hosts included all $4\,166$ loopless directed supports
+through order four. Each choice tested $8\,465$
+profiles with $119\,934$ signed entries, including
+$13\,765$ negative ones and 67 profiles with total
+zero and a nonzero pin. The mixed choice issued
+$134\,713$ records, giving $88\,372$ distinct
+records at $26\,939$ keys. It decreased the local
+label count in 43 of 287 symmetric middle tests.
+Five compiled mixed examples ran 15 prime sweeps.
+The two large families each had 32 arithmetic checks.
+The order 512 block example and six individual
+staircases of orders 8 through 256 were built.
+
+\head{Tape and dispatch.}
+On 330 trees the model ran 660 successful scans,
+half at exact fit, and 599 short probes. Separate
+slot checks transferred $94\,016$ records including
+$25\,787$ repeats. The $4\,177$ choices gave 111
+record wins, one open rectangle, 16 mixed rectangles,
+$4\,048$ walks and one keyed formula. The signed
+tests on the short routes had 18 admissions, 14
+early refusals and 16 later refusals. Fourteen
+later refusals left a changed tape. The 196 prime
+sweeps gave 284 entries, 204 negative. The large
+keyed case tested selection only.
+
+\head{Extensions.}
+The path check used $1\,146$ orders, including all
+$1\,100$ undirected supports through order five.
+Of $16\,656$ directed cuts, $6\,399$ had more blank
+extensions than any nonempty trace. On six staircases
+of consecutive pairs the rank stayed one while the
+largest nonblank multiplicity grew from one to 32.
+
+\head{Status.}
+Sections 301--312 are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. Allocation and access for the
+index, plans and temporary banks, arithmetic, formula
+generation, wiring and control remain incomplete.
+The coordinator still needs a fresh Lean build, axiom
+audit, kernel replay and PDF regeneration.
+\endgroup
 \end{document}
