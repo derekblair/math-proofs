@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 293 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 299 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 84 · PARTIAL · Lean UNVERIFIED.** There are **1,363** scalar combinations at 126–130 edges in the long-row source, or **1,357** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-84) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §589.
+**Tranche 85 · PARTIAL · Lean UNVERIFIED.** There are **1,345** scalar combinations at 126–130 edges in the long-row source, or **1,339** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-85) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §601.
+
+## Excess at most six throughout the sparse long test
+
+[Sections 590–601](paper.md) remove the last eighteen combinations at excess seven. The [finite calculation](checks/README.md#forced-entries-at-83-edges) revisits the 417 graphs of order 19 with 38 edges. Enlarging seven rows to maximal independent sets leaves 74 possible lists. Each forces at least forty entries in the original rows. Only 38 are available.
+
+This improves the [degree bound at 83 edges](../../lean/MathProofs/Erdos151/RamseyTight83.lean). After a degree-six deletion leaving 83 edges, every remaining degree is at least five and at most one is five. The resulting [restriction on walks of length two](../../lean/MathProofs/Erdos151/RamseyRare83.lean) excludes the configurations on seven triples. The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyRareLimits.lean) retains the four tests with the new restriction s + 2t + p ≤ 74. See the [verification record](../../VERIFY-179.md#tranche-85-2026-12-28) for replay evidence and the pending bakkie audit.
 
 ## At most one double at excess seven
 

@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--589}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--601}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -108,7 +108,9 @@ two partitions. Sections 564--573 exclude $(6,17,46)$ at
 $127$ edges by testing four rows on a graph of order $22$.
 Sections 574--589 use a degree bound at order $27$ and $83$
 edges to remove nine combinations at $127$ edges and four
-at $128$ edges from the long test.
+at $128$ edges from the long test. Sections 590--601 raise
+the last deletion bound at degree seven and exclude all
+eighteen remaining combinations at excess seven.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -8473,4 +8475,169 @@ unchanged. The two searches of Section 255 remain external.
 All four formal tests and general Erd\H{o}s \#151 remain open.
 Tranche 84 is partial. Lean is UNVERIFIED. Both PDFs await
 coordinator builds through Section 589.
+
+\section*{Forced entries (Sections 590--591)}
+
+Take a triangle-free graph $H$ of order $27$ with $83$ edges
+and independence number at most seven. Suppose a vertex of degree
+seven leaves $c=38$ edges after deletion of its closed neighborhood.
+The remaining graph $C$ has order $19$ and independence cap six.
+The seven neighbors of the deleted vertex have independent rows in
+$C$ whose sizes sum to $83-7-38=38$.
+
+Enlarge these rows to maximal independent sets, keeping all seven
+positions. For an independent $j$-set $I$ in $C$, let $r$ count
+the enlarged rows missing $I$. Then $j+r\le7$, since $I$ extends
+by the corresponding neighbors. The same inequality holds with
+the original rows. If $j+r=7$, each row meeting $I$ must have
+met it before enlargement. In particular a singleton intersection
+forces that entry in the original row. Take the union of all such
+entries within each row, then sum the seven cardinalities.
+
+Use the $417$ graphs of Section 152. Record for each maximal row
+the independent sixes it misses. Rows in a list must have disjoint
+records. Fifteen graphs each have a single row $R$ with empty
+record. No other graph has one. If $R$ occurs, put one copy aside.
+For the remaining six positions add to the records all independent
+fives missed by $R$. Each such five can be missed at most once
+more. In each of the fifteen cases the extended records are
+nonempty, including that of $R$, and no six are pairwise disjoint.
+Thus $R$ cannot occur.
+
+\section*{The seven rows (Sections 592--593)}
+
+With all remaining records on sixes nonempty, try rows in increasing
+mask order, preserving disjointness. Of $16\,709$ lists reaching
+length seven, just $74$ satisfy $j+r\le7$ for every independent set.
+The counts below use indices starting at zero in the order of the
+family of Section 152. The three columns for each index count lists
+forcing $40,41,42$ entries respectively.
+\[
+\begin{array}{r|rrr@{\qquad}r|rrr}
+ C&40&41&42&C&40&41&42\\\hline
+ 0&0&0&4&9&5&8&0\\
+ 2&1&4&2&10&8&8&0\\
+ 5&2&8&0&314&0&0&1\\
+ 6&4&4&2&319&0&0&2\\
+ 8&2&8&0&328&0&0&1
+\end{array}
+\]
+The totals are $22,40,12$. Each list forces at least $40>38$ entries. Consequently
+$c\ge39$ at degree seven. The program \texttt{forced83.py}
+reproduces the Lean source by subdividing ranges of successive
+masks. The independent check \texttt{forced83\_direct.py}
+deletes each entry in turn. For each subset of positions it adds
+its size to the independence number on the vertices missed by
+those rows. An entry is forced if some sum exceeds seven after
+its deletion. The counts agree.
+
+\section*{A steeper line (Sections 594--595)}
+
+At degrees $4,5,6,7$ the new lower bounds on $c$ are
+$61,53,46,39$. Hence the values of $2c+2d^2-12d-92$ are
+at least $14,4,0,0$, respectively. The sum of $83-c$ over
+the vertices equals the sum of the squared degrees as in
+Section 576. Thus the sum of the differences is
+\[
+ (27-12)166-27\cdot92=6.
+\]
+There is no degree four and at most one degree five. The degree
+counts in increasing order from four to seven are $(0,0,23,4)$
+or $(0,1,21,5)$.
+
+Return to the triangle-free residual $Q$ on $34$ vertices with
+independence cap eight. Call $u$ tight when it has degree six
+and deleting its closed neighborhood leaves $83$ edges.
+The remaining graph satisfies the preceding bounds. A walk
+of length two from $u$ to another vertex $v$ of degree six
+leaves $v$ in that graph by triangle freedom. It loses at
+least the middle vertex, so it has degree five there. Both
+$v$ and the middle vertex are therefore unique if the walk
+exists.
+
+No vertex can see three degree-six vertices including a tight
+one. Among seven vertices of degree six, six cannot be tight.
+Indeed, retain every neighbor of the seventh and at each tight
+vertex retain only neighbors it shares with none of the other
+six. These disjoint sets require at least $6+6\cdot5=36$ places.
+
+\section*{The two isolated edges (Sections 596--597)}
+
+Suppose $E=s+2t+p-68=7$ in the long test at $126$ through
+$130$ edges. Sections 346 and 370 give $127\le e\le129$ and
+seven triples $T$ with no larger labels. Thus
+$s\ge34-8+2\cdot7=40$. Every triple has degree six by
+Sections 530--531.
+
+If every positive vertex (one carrying at least two marks) sees
+$T$, Section 370 gives a path on three vertices and two isolated
+edges in $T$. Section 371 includes all $e\ge128$ in this case.
+By Section 531 all four ends of the edges are tight, and each
+payer of spare sees an end of each edge. If it saw a leaf of
+the path as well, it would see three triples including a tight
+one. This violates Section 595. Each leaf therefore receives
+zero spare. Each needs at least $129-e$ by Section 368, so
+$e=129$. Deletion at either leaf leaves $129-48+2=83$ edges by
+Section 530. This gives six tight vertices among the seven,
+again impossible. Hence $e=127$ and a positive vertex $x$
+misses $T$.
+
+\section*{The missed vertex (Sections 598--599)}
+
+Each triple needs $2n+Z\ge4$, where $n$ counts its triple
+neighbors and $Z$ is the sum of spare on its neighbors.
+All spare outside $x$ is on its neighbors by Section 530.
+
+Suppose $x$ is a triple. It is tight. Every other triple
+with $n\le1$ needs a payer, giving a walk of length two
+from $x$. At most one such triple exists, and it sees only
+one payer. A payer supplies at most three units since the
+minimum degree in $Q$ is five. Thus $n=1$. There is no
+second isolated triple or isolated edge in $T$. Every double
+sees another triple besides $x$ by Section 396.
+
+Now suppose $x$ is a double. It pays one, leaving three for
+the other vertices. Section 397 shows that all other positive
+vertices see $T$ and there is no isolated edge in $T$.
+
+In both cases every triple other than $x$ belongs to a block
+with a center, and every double other than $x$ fits a side
+of such a block. The argument in Section 580 uses only these
+conditions. One block gives $s\le36+3$, impossible. Two
+center blocks each need at least three triples. With seven
+places one block is a path of order three. Its two leaves
+already contradict uniqueness in the missed triple case.
+
+For a missed double each leaf needs two of the three remaining
+units. As in Section 582 they share a payer besides their
+center. Only one such payer is possible, and it supplies at
+most two units. Hence at least one leaf receives exactly two
+and is tight. It has two walks of length two to its sibling,
+through the center and the payer. This contradicts Section 595.
+
+\section*{The excess bound (Sections 600--601)}
+
+Combining the exclusion of excess seven with the preceding
+bounds gives $s+2t+p\le74$ throughout the sparse long test.
+The eighteen removed combinations from Section 589 are
+\[
+\begin{array}{c|c|c|c}
+ e & \text{doubles} & (t,p,s) & t\\\hline
+ 127 & 1 & (t,26-t,49-t) & 2,\ldots,6\\
+ 128 & 1 & (t,26-t,49-t) & 3,\ldots,6\\
+ 127,128,129 & 0 & (t,27-t,48-t) & 3,\ldots,5 .
+\end{array}
+\]
+The replay \texttt{rare\_limits.py} checks the local counts
+and the differences. The remaining counts at $126$ through
+$130$ edges are $398,369,293,194,91$. These necessary
+conditions leave $1345$ combinations in source or $1339$
+with Sections 263--264. The graph after each tight deletion
+must also satisfy Section 594.
+
+Both endpoint lists are unchanged. The two searches of
+Section 255 remain external. All four formal tests and general
+Erd\H{o}s \#151 remain open. Tranche 85 is partial. Lean is
+UNVERIFIED. Both PDFs await coordinator rebuilds through
+Section 601.
 \end{document}

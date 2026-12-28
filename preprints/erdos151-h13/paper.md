@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–589 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–601 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -6352,6 +6352,136 @@ At 128 edges the second family loses its four remaining members, for t from 3 th
 ### 589   Scope of the reduction
 
 The long counts from 126 through 130 edges are 398, 377, 300, 197 and 91. The total is 1,363 in source or 1,357 with §§263–264. These are necessary conditions. The endpoints are unchanged. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# Keeping track of enlarged rows
+
+## A cut of degree seven at 83 edges
+
+### 590   Which entries must remain?
+
+Return to H in §574. If a vertex of degree seven leaves c = 38 edges after deletion of its closed neighborhood, the graph left has order 19 and independence cap six. The seven neighbors of the deleted vertex have independent rows in this graph, with total size 83 − 7 − 38 = 38.
+
+Enlarge the rows to maximal independent sets. Keep separate positions even for equal rows. For an independent set I of size j in the graph left, let r count the enlarged rows disjoint from I. As in §153, j + r ≤ 7, since the corresponding neighbors can join I. This holds also for the original rows.
+
+> When j + r = 7, every row meeting I must already have met I before enlargement.
+
+Thus if such a row meets I in a single point, that point is forced in its original row. Count the union of the forced points within each row, then add the seven counts.
+
+### 591   A row meeting every six
+
+Use the 417 graphs of §152. For each maximal row record the independent sixes it misses. Rows chosen together must have disjoint records. An empty record permits repetition in this test. On fifteen graphs there is one such row R. On all other graphs there are none.
+
+If R occurs, set aside one copy. Add to the tests every independent five missed by R. At most one of the six remaining rows can miss each added test. For each of the fifteen graphs the extended records are all nonempty, even for R, and no six are pairwise disjoint. This excludes R in every case.
+
+---
+
+# The last cut at degree seven
+
+## Seven rows need at least forty entries
+
+### 592   Testing the enlarged rows
+
+After §591 all records on sixes are nonempty. In increasing mask order, extend a list by each row whose record misses the union of previous records. Across all graphs 16,709 lists reach length seven. Checking j + r ≤ 7 on every independent set leaves just 74 lists on ten graphs.
+
+The table uses indices starting at zero in the order of the family in §152. Each triple of counts gives the number of lists forcing 40, 41 and 42 entries, respectively.
+
+| Index | Counts | Index and counts |
+| 0 | 0, 0, 4 | 9     (5, 8, 0) |
+| 2 | 1, 4, 2 | 10    (8, 8, 0) |
+| 5 | 2, 8, 0 | 314   (0, 0, 1) |
+| 6 | 4, 4, 2 | 319   (0, 0, 2) |
+| 8 | 2, 8, 0 | 328   (0, 0, 1) |
+
+### 593   Recovering the budget
+
+The totals are 22, 40 and 12. Even the minimum of 40 exceeds 38. This raises the last lower bound of §574 to 39.
+
+The calculation in forced83.py splits the lists by successive masks and reproduces the Lean source. As a separate check, forced83_direct.py tests each individual entry by deleting it. For each subset of the seven positions, add its size to the independence number on the vertices missed by those rows. If any sum exceeds seven the deletion is impossible. The counts agree. Lean verification is pending.
+
+---
+
+# Six units above a steeper line
+
+## Degree five occurs at most once
+
+### 594   Summing the new bounds
+
+For H of order 27 and size 83, the four lower bounds on c at degrees 4 through 7 are now 61, 53, 46 and 39. Subtract 12d + 92 from 2c + 2d². The differences are at least 14, 4, 0 and 0, respectively. As in §576, their sum is
+
+> 15 × 166 − 27 × 92 = 6.
+
+Thus the minimum degree is at least five and there is at most one vertex of degree five. The degree counts in order from four to seven are either (0,0,23,4) or (0,1,21,5).
+
+### 595   A unique walk if one exists
+
+In the triangle-free residual Q of order 34 with independence cap eight, call a vertex tight if it has degree six and its closed neighborhood deletion leaves 83 edges. The graph left satisfies §594.
+
+Suppose a walk of length two goes from a tight u to another vertex v of degree six. By triangle freedom v survives the deletion. It loses at least the middle vertex of the walk, so it must have degree five in the graph left. There is at most one such v, and it loses just one neighbor. This proves uniqueness of both the destination and the middle vertex.
+
+In particular, no vertex sees three distinct degree-six vertices including a tight one. Also, among seven degree-six vertices there cannot be six tight ones. Keep all neighbors of the seventh and, at each of the six, only neighbors not shared with any of the other six vertices. These seven disjoint sets need at least 6 + 6 × 5 = 36 places in Q.
+
+---
+
+# Seven triples with no missed vertex
+
+## The leaves cannot receive spare
+
+### 596   The reduced question
+
+Suppose the long test at 126 through 130 edges has excess E = s + 2t + p − 68 equal to seven. By §§346 and 370 we have 127 ≤ e ≤ 129 and seven triples T, with no larger labels. Even with all eight blanks allowed, s ≥ 34 − 8 + 14 = 40. Recall that a positive vertex carries at least two marks. All seven triples have degree six by §§530–531.
+
+If each positive vertex sees T, then T induces a path on three vertices and two isolated edges by §370. This includes every case with e ≥ 128 by §371. The four ends of the isolated edges are tight. Every vertex paying spare sees one end of each edge by §531.
+
+### 597   Six tight vertices
+
+A payer adjacent to either leaf of the path would see three distinct triples including a tight end. This contradicts §595. Thus neither leaf receives any spare. Each has one triple neighbor and needs at least 129 − e units by §368. Hence e = 129.
+
+By §530 deleting either leaf and its neighbors leaves 129 − 48 + 2 = 83 edges. Both leaves are tight, as are the four ends. This contradicts §595 on the seven triples. Thus some positive vertex x misses T, and e = 127.
+
+---
+
+# When a positive vertex misses T
+
+## A small block must supply two leaves
+
+### 598   A missed triple
+
+At e = 127 write n for the number of triple neighbors and Z for the sum of spare on the neighbors. A triple needs 2n + Z ≥ 4. By §530 all spare outside x is on its neighbors.
+
+If x is a triple, it is tight. Any other triple with n ≤ 1 needs a payer. This gives a walk of length two from x. By §595 there is at most one such triple, with just one paying neighbor. A payer supplies at most three units since the minimum degree in Q is five. Thus n = 1. There is no second isolated triple and no isolated edge in T.
+
+Every double sees another triple besides x by §396. Hence every triple other than x lies in a block with a center, and every double fits a side of such a block. One block would give s ≤ 36 + 3 by §580, impossible. Two distinct center blocks each use at least three of the seven triples, so one is a path of order three. Its two leaves contradict uniqueness above.
+
+### 599   A missed double
+
+If x is a double then x pays one. By §397 every other positive vertex sees T and there is no isolated edge. Once again there are two center blocks and one is a path of order three. This reasoning includes the case where x is the only double.
+
+Each leaf needs two of the remaining three units. By §582 they share a payer besides their center, and at least one leaf is tight. From that leaf there are two walks of length two to its sibling, one through the center and one through the payer. This contradicts §595 and finishes the exclusion.
+
+---
+
+# Excess at most six
+
+## Eighteen fewer combinations in the long test
+
+### 600   The two families
+
+Sections 596–599 remove excess seven. Together with the higher exclusions this yields s + 2t + p ≤ 74 throughout the sparse long test. The last eighteen combinations of §589 at excess seven are as follows.
+
+| Edges | Doubles | (t,p,s) | Range of t |
+| 127 | 1 | (t,26 − t,49 − t) | 2 to 6 |
+| 128 | 1 | (t,26 − t,49 − t) | 3 to 6 |
+| 127 to 129 | 0 | (t,27 − t,48 − t) | 3 to 5 |
+
+The replay rare_limits.py checks the local counts and all eighteen differences. None was excluded separately by §§263–264.
+
+### 601   Scope of the result
+
+The counts at 126 through 130 edges are 398, 369, 293, 194 and 91. They total 1,345 in source or 1,339 with §§263–264. These count necessary conditions on the parameters. Section 594 also restricts the graph after each tight deletion.
+
+Both searches of §255 remain external. The endpoints are unchanged. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
