@@ -43,7 +43,7 @@ private theorem represent [DecidableEq A] [DecidableEq X] (e : A → X) (inj : F
     apply List.map_congr_left
     intro u _
     funext x
-    rw [fetch_cons,inj.eq_iff]
+    simp only [fetch_cons,inj.eq_iff]
     split
     · exact inv _
     · rfl

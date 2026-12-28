@@ -31,8 +31,8 @@ private theorem collect {k : ℕ} (g : Reflects d P G) (ps : Bank (Fin P.N) (Fin
   | cons a rs ih =>
     have e : judge d P a ∘ (named (n := P.N) (k := k)) = test d G P.N (decode P.N k a) :=
       funext (judge_eq g (sub List.mem_cons_self))
-    rw [List.flatMap_cons,List.filter_map,e,pick_eq,ih (fun _ h => sub (List.mem_cons_of_mem a h)),
-      List.map_cons,List.filterMap_cons]
+    rw [List.flatMap_cons,List.filter_map,e,pick_eq,ih (fun _ h => sub (List.mem_cons_of_mem a h))]
+    simp only [List.map_cons,List.filterMap_cons]
     cases best (ps.filter (test d G P.N (decode P.N k a))) <;> rfl
 
 theorem advance_eq {k : ℕ} (g : Reflects d P G) (b : Bank (Fin P.N) (Fin k)) :
