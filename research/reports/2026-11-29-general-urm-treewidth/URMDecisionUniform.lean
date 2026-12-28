@@ -30,9 +30,10 @@ def Account.charge (z : Account) (rest : ℕ) := z.receipt.transfer+(z.total+res
 theorem include_decisions {k t R a p extra rest : ℕ} (z : Account)
     (sent : z.receipt.transfer = a) (two : 2 ≤ R) (ok : within z p) (cost : extra ≤ 9*p)
     (h : a+(p+rest) ≤ ceiling k t R) :
-    z.charge (extra+rest) ≤ ceiling (k+5) t R := by
+    z.charge (extra+rest)+(z.decisions+3) ≤ ceiling (k+5) t R := by
   have bound := Spool.amplify k t R two
   have h' := total_le z p extra ok cost
+  have ticks := ok.2
   unfold Account.charge
   omega
 
@@ -44,7 +45,7 @@ theorem uniform_decision :
       let m := td.introEdges.card
       let xs := Allocation.namedInput B td a Q D
       let z := receive t B td.nodeCount (Fintype.card V) m xs (marks B) selector (request v)
-      z.charge (earlier t B td a Q D selector v) ≤ ceiling k t (xs.length+B+2) := by
+      z.charge (earlier t B td a Q D selector v)+(z.decisions+3) ≤ ceiling k t (xs.length+B+2) := by
   obtain ⟨k,h⟩ := Delivery.uniform_delivery
   refine ⟨k+5,?_⟩
   intro V ord fin t td G valid B a Q D selector v

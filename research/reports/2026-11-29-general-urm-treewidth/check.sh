@@ -858,6 +858,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDecisionCost \
         URMDecisionInput \
         URMDecisionUniform \
+        URMDecisionMachine \
+        URMDecisionTrace \
+        URMDecisionTransport \
         URMDecisionSolver \
         URMSerialExact \
         URMBestOracle; do

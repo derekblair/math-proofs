@@ -1,4 +1,5 @@
 import URMDecisionUniform
+import URMDecisionTransport
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
 open Routing
@@ -24,8 +25,10 @@ theorem decision_solver :
       ∃ y : Cell n m,
         (∀ v, (ask v).receipt.answer.cell = record (cellLayout n m) y ∧
           within (ask v) (ask v).receipt.answer.paid ∧
-          (ask v).charge (earlier t B td a Q D (sizeBits m k) v) ≤
-            ceiling degree t (xs.length+B+2)) ∧
+          ∃ j, Trace (.build t B td.nodeCount (Fintype.card V) xs (marks B)
+            (sizeBits m k) (request v)) j ((ask v).receipt.transfer+(ask v).total) (ask v) ∧
+            (ask v).charge (earlier t B td a Q D (sizeBits m k) v)+j ≤
+              ceiling degree t (xs.length+B+2)) ∧
         (y.live = false ↔ ∀ u, ¬ (uniqueAt G a u).Nonempty) ∧
         (y.live = true →
           let u := score n y.data.objective
@@ -43,7 +46,7 @@ theorem decision_solver :
     xs (marks B) (sizeBits m k) (request v)
   have same (v : Question m) : (ask v).receipt = (prev v).1 :=
     congrArg Account.receipt (receive_eq valid B a Q D (sizeBits m k) v)
-  refine ⟨y,fun v => ⟨?_,?_,bound valid B a Q D (sizeBits m k) v⟩,no,fun live => ?_⟩
+  refine ⟨y,fun v => ⟨?_,?_,?_⟩,no,fun live => ?_⟩
   · rw [same]
     exact (out v).1
   · obtain ⟨ans,bill⟩ := receive_spec valid B a Q D (sizeBits m k) v
@@ -51,6 +54,9 @@ theorem decision_solver :
     change (ask v).receipt = _ at ans
     rw [ans]
     exact bill
+  · obtain ⟨j,tr,ticks⟩ := receive_trace t B td.nodeCount (Fintype.card V) m xs
+      (marks B) (sizeBits m k) (request v)
+    exact ⟨j,tr,(Nat.add_le_add_left ticks _).trans (bound valid B a Q D (sizeBits m k) v)⟩
   · obtain ⟨ok,best,counts,z,seen,inv⟩ := yes live
     refine ⟨ok,best,counts,z,fun v => ?_,inv⟩
     rw [same]
