@@ -2,6 +2,7 @@ import MathProofs.DyadicRank.MomentWidthMass
 
 /-! A polynomial in order and weight lengths for a fixed pattern.
 The divisor product no longer occurs in the screening coefficient. -/
+noncomputable section
 namespace DyadicRank.MomentWidth
 open Batch (bits bits_le)
 open Cache.Slots.Deferred.Direct

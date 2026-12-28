@@ -2,6 +2,7 @@ import MathProofs.DyadicRank.MomentWidthTable
 
 /-! The division rate uses the logarithm of the operand allowance.
 Take its logarithm separately to retain a linear bound in digit lengths. -/
+noncomputable section
 namespace DyadicRank.MomentWidth
 open Batch (bits bits_le)
 open Cache.Slots.Deferred.Direct

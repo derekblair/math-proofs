@@ -2,6 +2,7 @@ import MathProofs.DyadicRank.MomentWidthArena
 
 /-! The number of rounds depends on the pattern arity itself.
 The width of a screened residue uses only its binary length. -/
+noncomputable section
 namespace DyadicRank.MomentWidth
 open Batch (bits bits_le)
 open Cache.Slots.Deferred.Direct
