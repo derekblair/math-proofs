@@ -18,8 +18,9 @@ theorem summand_part (hc : Closed N u f) (hp : 2 ≤ p) (w : Rows n p)
   by_cases hxy : x ≠ y
   · have he := valid_iff (g := g) hc hp hxy b
     unfold Valid at he
-    by_cases h : edge u f x y = b <;> simp [summand,hxy,he,h]
-  · simp [summand,hxy]
+    simp only [summand,if_pos hxy,he]
+    by_cases h : edge u f x y = b <;> simp [h]
+  · simp only [summand,if_neg hxy,ite_self]
 
 theorem summand_eq (hc : Closed N u f) (hp : 2 ≤ p) (w : Rows n p)
     (x y : Fin n) (g : Fin p → Fin n) :

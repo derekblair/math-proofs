@@ -28,8 +28,9 @@ theorem colours (hc : Closed N u f) (hp : 2 ≤ p) (hxy : x ≠ y)
   · have hj : g j ≠ u := fun he => hxj (he.trans hx.symm)
     have hy : y ≠ u := fun he => hxy (hx.trans he.symm)
     have he := hc _ _ hr hj hy
-    simp only [edge,if_pos hx,if_neg hj,he,and_self]
-  · refine ⟨by rw [edge,edge,if_neg hx,if_neg hx],?_⟩
+    simp only [edge,if_pos hx,if_neg hj]
+    exact ⟨he,he⟩
+  · refine ⟨by simp only [edge,if_neg hx],?_⟩
     by_cases hj : g j = u
     · have hy : y ≠ u := fun he => hyj (hj.trans he.symm)
       obtain ⟨k,hk⟩ := avoids hp hv.1 u
