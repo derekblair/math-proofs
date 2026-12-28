@@ -2,6 +2,29 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 72 · PARTIAL · Lean UNVERIFIED
+
+[Sections 426–437](../../preprints/erdos151-h13/paper.md) remove three combinations at forty incidences. At 126 edges there are at most six blanks. Six allow at most eighteen private vertices. At 128 edges five blanks allow at most twenty-two private vertices. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and the extension to two small vertices remain written. Both PDFs cover §403. Rebuilds through §437 and the [coordinator audit](../../VERIFY-179.md#tranche-72-2026-12-28) remain pending.
+
+### Four Lean hypotheses after tranche 72
+
+[RamseyFortyLimits](../MathProofs/Erdos151/RamseyFortyLimits.lean) gives `Erdos151.bound_from_forty_limits` for K₄-free hosts of order at least 63 satisfying H13. The predicate `fortyLimits` retains [`pricePass`](../MathProofs/Erdos151/RamseyPriceTests.lean), adds a contact inequality through 41 incidences at 126 edges and records the three new limits at forty. The implication `SparseAfterFortyLimits.reduce` supplies the previous test. All four hypotheses and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches of §255 remain external. |
+| 126–130, long | `MarkSums.SparseAfterFortyLimits` | 1,397 combinations in source, 1,391 with §§263–264. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### Three exclusions at forty incidences
+
+1. [RamseyContactPrices](../MathProofs/Erdos151/RamseyContactPrices.lean) adds 116 per mark seen from a blank. [RamseyContactPriceRows](../MathProofs/Erdos151/RamseyContactPriceRows.lean) and [RamseyContactPriceEdges](../MathProofs/Erdos151/RamseyContactPriceEdges.lean) sum the two comparisons. In [RamseyContactBound](../MathProofs/Erdos151/RamseyContactBound.lean) the [private group bound](../MathProofs/Erdos151/RamseyTallContacts.lean) charges at least 2p contacts at six blanks. The square bound on triples then excludes (6,19,40) at 126 edges.
+2. At (7,14,40) the thirteen positive vertices are all doubles. [RamseySevenPrices](../MathProofs/Erdos151/RamseySevenPrices.lean) and [RamseySevenPriceRows](../MathProofs/Erdos151/RamseySevenPriceRows.lean) use the [rounded deficit](../MathProofs/Erdos151/RamseyRounded.lean) and the [common-neighbor bound](../MathProofs/Erdos151/RamseyLowPairs.lean). [RamseySevenPriceEdges](../MathProofs/Erdos151/RamseySevenPriceEdges.lean) keeps both the mass on blanks and the mass M on n degree-seven doubles. [RamseySevenPriceBound](../MathProofs/Erdos151/RamseySevenPriceBound.lean) gives 526 ≤ 64n and 46n ≤ 190 + 6M. For 9 ≤ n ≤ 13 this contradicts [7M ≤ n(n + 19)](../MathProofs/Erdos151/RamseyOutsideIncidence.lean).
+3. At 128 edges and (5,23,40), [RamseyFive128Gain](../MathProofs/Erdos151/RamseyFive128Gain.lean) uses the deficit around a four-mark vertex to exclude it. [RamseyFive128Rows](../MathProofs/Erdos151/RamseyFive128Rows.lean) counts two edges in a matching on five triples and three contacts to the double. Each row has at most seven entries. [RamseyFive128](../MathProofs/Erdos151/RamseyFive128.lean) applies the [lossless restoration](../MathProofs/Erdos151/RamseySlopeNine.lean), requiring ordered weight at least 30 against a maximum of 28.
+
+The [three replays](../../preprints/erdos151-h13/checks/README.md#three-exclusions-at-forty-incidences) check the counts independently. The list gives necessary conditions only. In particular it still includes (6,18,40) at 126 and (5,22,40) at 128.
+
 ## Tranche 71 · PARTIAL · Lean UNVERIFIED
 
 [Sections 420–425](../../preprints/erdos151-h13/paper.md) exclude seven more combinations at 126 edges and 40 incidences. Seven blanks force fourteen private vertices. Eight blanks need at least 41 incidences by §272. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator builds through §425. See the [verification record](../../VERIFY-179.md#tranche-71-2026-12-28).
