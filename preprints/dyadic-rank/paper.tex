@@ -17119,4 +17119,240 @@ $4Q_r(\rho+\eta)$ at dyadic $r$. The estimates
 with exceptional vertices and varying ranks use
 the same tape. None requires computing a rank.
 \endgroup
+
+\page{Two calls sharing one vertex}
+\begingroup\small
+Fix $u$ and require $f(x)=f(y)$ on each arc $xy$
+with $x,y\ne u$. Give $xy$ the colour of $x$
+unless $x=u$, in which case use the colour of $y$.
+Filter each list by this rule to form $P,T$, with
+the same vertex order. Every occurrence goes to
+exactly one list, so $e(P)+e(T)=e(N)$. No symmetry
+is needed.
+
+\head{One summand at a time.}
+Take an injection of the roles of $p\ge2$ parallel
+paths of length two. If all its arcs exist and
+both endpoints avoid $u$, at least one middle vertex
+avoids $u$. Its path proves the endpoints have the
+same colour. Every path then has that colour,
+including one through $u$. If one endpoint equals
+$u$, all middle vertices avoid it and have the
+colour of the other endpoint. Again every arc has
+the same colour.
+
+Thus a valid assignment occurs on exactly one side
+and an invalid one occurs on neither. The same
+reasoning holds with any role pinned. Summation
+with arbitrary signed role weights gives
+\[
+             A_{ix}(N)=A_{ix}(P)+A_{ix}(T).
+\]
+At $x=u$ both summands can be nonzero.
+
+\head{Limits of the identity.}
+With $u=1$ the path $0\to1\to2$ and colours $001$
+satisfy the condition but lose the only injection
+for $p=1$. For $p=2$ give the diamond
+$0\to\{1,2\}\to3$ colours $0001$ and keep $u=1$.
+The arc $2\to3$ violates the condition. Splitting
+loses both orders of the two middle vertices.
+Here all weights are one.
+\endgroup
+
+\page{Adding both contributions at a pin}
+\begingroup\small
+Let $b=\mathrm{bits}((nM)^k)$ in this section.
+A slot of $b+1$ bits stores the integer $a$ by
+$x=a+2^b$. To combine slots $x,y$ add at width
+$b+1$ and keep the carry. Add to that result
+at width $b+2$ the complement
+$2^{b+2}-1-2^b$ with carry-in one. Drop the
+leading $2^{b+2}$ and take the low $b+1$ bits.
+
+\head{Range.}
+The combined pin is the sum on the original input.
+There are at most $n^k$ assignments, each of magnitude
+at most $M^k$. Thus the combined magnitude is
+strictly below $2^b$, even when the signs differ.
+In particular $x+y-2^b$ is in range. The two adders
+use $2b+3$ columns per slot.
+
+\head{Layout.}
+The second writer starts at $Y$ on the tape returned
+by the first. It may reuse the entire first workspace
+beyond the image. Read in parallel from zero and
+$Y$, overwriting only the first image. Sample it
+to produce the returned words. The second image
+and the following suffix survive this addition.
+The staging and bit charge, positioning, readback
+and adders together cost
+\[
+      12Y+2Y+3Y+kn(2b+3)=19Y+kn\le20Y.
+\]
+Allow another $2Y$ for the second call's positioning
+even on its refusal. The pair therefore adds at most
+$22Y$ to the two budgets. Its exact request is
+$\max(C_5(P),Y+C_5(T))$. Success preserves the
+suffix beyond this request, while a later refusal
+can leave a modified prefix.
+\endgroup
+
+\page{Discovering a split after deleting one row and column}
+\begingroup\small
+On loopless lists search in vertex order for an
+outgoing row of distinct degree $n-1$. If none is
+found use the full search of Sections 345--348.
+Otherwise let $u$ be the first such vertex. Every
+ordinary closed colouring is constant since $u$
+reaches all other vertices.
+
+\head{An additional choice.}
+Remove all occurrences incident with $u$, leaving
+its position in the order. On this input run the
+packed scan and the two accumulations. Test the
+components once at $d=2$. This gives a colouring
+closed away from $u$. Send its switches through
+the tape. Form $P,T$ by the rule of Section 352
+on the \emph{original} lists. Thus the incident
+arcs take part in the answer.
+
+\head{Comparison.}
+Survey $N,P,T$. Choose the pair exactly when
+\[
+                  n+1+L(P)+L(T)<L(N).
+\]
+Both sides fit the $2+3h$ bit comparison of
+Section 337. Indeed each score is bounded by its
+walk count, and $n$ and the three counts are
+strictly below $2^{3h}$. A tie retains the original
+request. The common base $B=n+1+e$ accounts for
+one copy of the vertex term and all raw entries.
+Hence on finding $u$ the selected coefficient is
+\[
+ Z_*=\min\{Z_5(N),Z_5(P)+Z_5(T)\},\qquad
+ Z_5(X)=n+1+e(X)+L(X).
+\]
+Here $Z=Z_5(N)$, and without $u$ we have $Z_*=Z$.
+Thus $Z_*\le Z$ on every input in scope. This
+compares coefficients before applying the rates.
+\endgroup
+
+\page{Cost of the automatic choice}
+\begingroup\small
+Use the hypotheses of Sections 347 and 348. Write
+$s,F_0,\rho_5$ as in Section 338 and $b=2+3h$.
+In addition to the initial search, the branch
+at a universal row pays for one packed trial,
+switch traffic, three surveys, the comparison,
+the selected solver or solvers and the addition.
+Define
+\[
+\begin{aligned}
+ \rho_u &= F_0+(\eta+6+3s+b)+\rho_5+22\,\mathrm{ioRate},\\
+ \rho_* &= \max(\rho+\eta,\rho_u)+s+\mathrm{lookupRate}.
+\end{aligned}
+\]
+The last two terms charge the distinct-degree search
+at a logical survey and lookup rate. They apply
+even if the inner probe refuses at length $v<Y$
+after $3v+1$ steps. The bound on charge plus request
+is $Z_*\rho_*$. The selected request is exact and
+the returned tape keeps the suffix from there on.
+
+\head{One exceptional degree.}
+Suppose the split is proposed and support is symmetric.
+In $P$ require at most $d$ distinct full rows among
+the neighbours of each $x\ne u$. Write $D$ for
+the distinct degree of $u$ in $P$. At $u$ itself
+use the degree for both label counts. This gives
+\[
+ Z_*\le 2(n+1)+e+3dE(P)+3D^2+L(T).
+\]
+If $d\le cr$, $3D^2\le b'Q_r$ and the residual
+has the small sibling ranks of Section 340, this
+is at most $(4+3c+b')Q_r$. These are conditions
+on the proposed sides even if the comparison
+retains the original call. The earlier component
+bounds also apply at rate $\rho_*$.
+\endgroup
+
+\page{Recovering the connected example}
+\begingroup\small
+Take Section 342 with $p=3$, $s=8r^3$, $n=4rs$
+and write $e$ for the augmented length. The unique
+universal vertex $u$ is found regardless of the
+order of its row. After removing its incidences
+the modified tripartite component is still complete
+tripartite. The isolate and every tripartite
+component qualify at two. In each staircase,
+with $t=s/4$, Section 310 gives
+\[
+ E_i=16t(t+1),\qquad I_i=72\sum_{j=1}^t j^2,\qquad
+ \frac{I_i}{E_i}=\frac{3(2t+1)}4>6\quad(t\ge4).
+\]
+Thus the proposal recovers exactly the indicated
+split. Restoring $u$ adds at most its own row to
+the two neighbour classes off $u$ in $P$. In $T$
+each directed sibling rectangle of the staircases
+changes in at most one row or column, so its rank
+is at most two.
+
+\head{Numerical bound.}
+For $r\ge2^{20}$ use $n\le32r^4$, $7nr^3\le e$.
+Then $3n^2\le14er$. The residual costs at most
+$2^H19^{14}\le e$, since $19^{14}\le r^3$.
+The remaining $2(n+1)+11e$ fits in $er$.
+Thus \code{MomentJoint.connected} gives
+\[
+       \mathrm{charge}+\mathrm{request}\le15er\rho_* .
+\]
+With the stronger counts of Section 342 and
+$e\le8nr^3$, the proposed pair coefficient times
+$r$ is at most $120nr^5$, strictly below four
+times the old request. The graph calculations
+are written. The source uses explicit structural
+and numerical hypotheses.
+\endgroup
+
+\page{Two universal rows}
+\begingroup\small
+If two distinct outgoing rows are universal, after
+removing either vertex the other still reaches
+every remaining vertex. The computed colour is
+constant away from the removed vertex. One side
+therefore contains all the arcs and the other
+none. The pair loses the comparison and the
+five-way coefficient and request are unchanged.
+
+\head{Written example.}
+Choose a second vertex in the same small part
+as $u$ in Section 342 and complete its row and
+column too. It already sees $u$, so this adds
+$2(n-2-3s/2)$ occurrences and still leaves
+$e\le8nr^3$ for $r\ge16$. Each sibling rank
+is at most $r+2$. The root retains the $r$
+disjoint patterns and a full row. Its alphabet
+has size at most $2r+5$ and lower alphabets
+have size at most seven.
+
+All arcs survive. The two universal vertices
+can have equal closed rows. The staircases retain
+all their distinctions, since restriction to their
+old vertices preserves the differing entries.
+They still supply the lower bounds on records
+and classes in Section 331. The block degrees
+only increase. By the root calculation of
+Section 342, for powers of two $r\ge2^{40}$,
+\[
+ 16nr^5\le\mathcal R\le7^{14}nr^5<nr^6
+                      \le\min(I,U,V,W).
+\]
+Since $8(r+2)^2\le11r^2$ and $T_{r+2}\le(r+2)^3$,
+the incidence and row terms give
+$(r+2)Q_{r+2}\le15nr^5$. Given the count inequalities,
+\code{MomentJoint.gap} puts the request above this
+quota times $r+2$, and the charge above it once
+$Y$ fits. This limits the specific automatic choice.
+\endgroup
 \end{document}
