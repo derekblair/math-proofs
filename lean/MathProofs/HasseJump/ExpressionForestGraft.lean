@@ -37,10 +37,11 @@ theorem Sprout.left (h : Sprout u v b t s) (parent : u ∈ t.verts)
   · intro x
     rw [verts,verts,mem_union,mem_union,h.mem,or_assoc]
   · intro x hx
-    rw [color,color,h.mem,or_iff_right (ne x hx)]
-    split
-    · exact h.colors x (by assumption)
-    · rfl
+    rw [color,color]
+    by_cases m : x ∈ t.verts
+    · rw [if_pos ((h.mem x).mpr (.inr m)),if_pos m,h.colors x m]
+    · have out : x ∉ s.verts := fun a => ((h.mem x).mp a).elim (ne x hx) m
+      rw [if_neg out,if_neg m]
   · rw [color,if_pos ((h.mem v).mpr (.inl rfl)),h.retired]
   · intro x hx y hy
     rw [edge,edge,h.internal x y (ne x hx) (ne y hy)]
