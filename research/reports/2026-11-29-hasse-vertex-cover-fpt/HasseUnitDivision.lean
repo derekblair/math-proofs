@@ -75,17 +75,17 @@ private theorem leading_row (w i n j : ℕ) (row : i < n) (inside : j < 4*(w+1)+
         show i*(4*(w+1)+5)+(4*(w+1)+5)+j-(4*(w+1)+5) = i*(4*(w+1)+5)+j by omega]
       exact ih n (by omega)
 
-/-- Scan zero compares and scan three rewinds after subtraction. The
-column number is measured in execution order on each scan. -/
-theorem unit_div_word (w i scan col : ℕ) (row : i < w) (pass : scan = 0 ∨ scan = 3)
+/-- Comparison, its rewind, subtraction and its rewind all have the
+same interior. Columns are numbered in execution order on each scan. -/
+theorem unit_div_word (w i scan col : ℕ) (row : i < w) (pass : scan < 4)
     (lo : 1 ≤ col) (hi : col < w) :
     (divWords (bits (w+1) 1).reverse (bits (w+1) 1)
       (bits (w+1) 0))[i*(4*(w+1)+5)+1+scan*((w+1)+1)+col]? = some 793 := by
   have inside : 1+scan*((w+1)+1)+col < 4*(w+1)+5 := by
-    rcases pass with rfl|rfl <;> omega
+    interval_cases scan <;> omega
   rw [reverse_one,show i*(4*(w+1)+5)+1+scan*((w+1)+1)+col =
     i*(4*(w+1)+5)+(1+scan*((w+1)+1)+col) by omega,leading_row w i w _ row inside]
-  rcases pass with rfl|rfl <;>
+  interval_cases scan <;>
     simp only [unitRow,unitPair,List.getElem?_append,List.getElem?_replicate,
       List.length_append,List.length_replicate,List.length_cons,List.length_nil] <;>
     split_ifs <;> first | rfl | omega

@@ -486,6 +486,7 @@ import HasseDoubleWords
 import HasseDoubleLanes
 import HasseUnitDivision
 import HasseDivisionSchedule
+import HasseDivisionProbes
 import HasseDivisionGap
 import HasseDivisionUnion
 import HasseDivisionLanes
@@ -960,6 +961,7 @@ open Lean
     `HasseDoubleLanes,
     `HasseUnitDivision,
     `HasseDivisionSchedule,
+    `HasseDivisionProbes,
     `HasseDivisionGap,
     `HasseDivisionUnion,
     `HasseDivisionLanes,
@@ -5233,3 +5235,7 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.credited
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.pair_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.pair_compiled
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Probes.address
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Probes.prediction
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Probes.first
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Probes.sizes

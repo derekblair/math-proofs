@@ -38,7 +38,7 @@ def localWords (w : ℕ) := divWords (bits w 1).reverse (bits w 1) (bits w 0)
 theorem local_word (k j : ℕ) (h : k < 49) (lt : j < right k-left k) :
     (localWords width)[left k+j-entry k]? = some 793 := by
   obtain ⟨r,s,lo,hi,_,_,base⟩ := address k h
-  have hit := unit_div_word pad (row k) (scan k) (col k+j) r s (by omega) (by omega)
+  have hit := unit_div_word pad (row k) (scan k) (col k+j) r (by omega) (by omega) (by omega)
   rw [base,Nat.add_assoc (entry k),Nat.add_sub_cancel_left,Nat.add_assoc]
   exact hit
 
