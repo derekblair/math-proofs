@@ -1,5 +1,9 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
+**PARTIAL, tranche 57. UNVERIFIED.** [Tranche 57](#tranche-57) addresses the listed locations in the failed bakkie build by source inspection. The new G4 draft checks one annotated expression for a common realizing permutation. The [checks and handoff](#tranche-57-checks) distinguish static and Python evidence from the pending coordinator build, audits and kernel replays. The last completed library audit covers tranche 21. The [TeX](preprints/hasse-jump-treewidth/paper.tex) includes tranche 57. The [PDF](preprints/hasse-jump-treewidth/paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
+
+**PARTIAL, tranche 56. UNVERIFIED.** [Tranche 56](#tranche-56) drafts the implication from Boolean 3-SAT ETH to the thin Hitting Set premise. The coordinator reported a [failed build](#tranche-56-checks) at `3acf7a1ee548`.
+
 **PARTIAL, tranche 55. UNVERIFIED.** [Tranche 55](#tranche-55) drafts parsimonious completeness of ordinary clique counting for the bounded-width weighted CNF definition of #W[1] in the library's cost model. It also drafts a nonadaptive reduction from each member of this class to counting minimum-jump extensions with diameter-four residual forests. The reduction assumes no efficient counter. [All 52 Python replays exited zero](#tranche-55-checks). The last completed library audit covers tranche 21. Bakkie still needs the build, both audits, kernel replays and rendering of the [tranche 55 TeX](preprints/hasse-jump-treewidth/paper.tex). The [PDF](preprints/hasse-jump-treewidth/paper.pdf) remains the coordinator's 56-page tranche 42 render at `498db6e48144`.
 
 **PARTIAL, tranche 54. UNVERIFIED.** [Tranche 54](#tranche-54) drafts an unconditional polynomial bound on preparing the exact queries and recovering the clique count from genuine answers. It also gives a separate truth-table reduction from Clique to divisibility of the optimum count by an input prime. The proposed FPT algorithm for solving a unary batch assumes an exact counter and uses the anchor count alone as parameter. [All 51 Python replays exited zero](#tranche-54-checks). The last completed library audit covers tranche 21. Bakkie still needs the build, both audits, kernel replays and rendering of the [tranche 54 TeX](preprints/hasse-jump-treewidth/paper.tex). The [PDF](preprints/hasse-jump-treewidth/paper.pdf) remains the coordinator's 56-page tranche 42 render at `498db6e48144`.
@@ -170,7 +174,7 @@ The [audit](lean/HasseJumpAudit.lean) restates the definitions by `rfl` and `Iff
 
 **G3 (closed).** `tw_le_td` and `fpt_of_w1_of_minJump_tw` give the treewidth implication for counting in every cost model.
 
-**G4 (partial).** Signed cancellation, optimum membership and ranking on supplied filtered families are proved. Tranche 23 drafts local signed transitions and the six-cycle objective and width. [Tranche 25](#tranche-25) drafts signed reference counts for arbitrary partial assignments, query-based indexing and the coded six-cycle time transfer. [Tranche 26](#tranche-26) drafts the 4k orientation lemma, expression size and cut preservation, port capacity and separation and indexing of feasible selections by flags and label pairs. [Tranche 27](#tranche-27) revises the failed six-cycle draft, projects witnesses onto maximum induced DAGs, sharpens the width to 2t+1 and states the conditional time bounds for both output formats with an explicit binary exponent. [Tranche 28](#tranche-28) gives the direct thin Hitting Set construction, supplied linear expressions and decoding. These drafts await verification. Remaining work includes verification of the signed and clique-width algorithms, expression finding, the separate annotation automaton, arbitrary weights for the DAG route and the implication from ETH to thin Hitting Set hardness in the formal model. The #194 dependency of the separate modulator route is in G2.
+**G4 (partial).** Signed cancellation, optimum membership and ranking on supplied filtered families are proved. Tranche 23 drafts local signed transitions and the six-cycle objective and width. [Tranche 25](#tranche-25) drafts signed reference counts for arbitrary partial assignments, query-based indexing and the coded six-cycle time transfer. [Tranche 26](#tranche-26) drafts the 4k orientation lemma, expression size and cut preservation, port capacity and separation and indexing of feasible selections by flags and label pairs. [Tranche 27](#tranche-27) revises the failed six-cycle draft, projects witnesses onto maximum induced DAGs, sharpens the width to 2t+1 and states the conditional time bounds for both output formats with an explicit binary exponent. [Tranche 28](#tranche-28) gives the direct thin Hitting Set construction, supplied linear expressions and decoding. These drafts await verification. [Tranche 56](#tranche-56) drafts the implication from ETH to thin Hitting Set hardness in the formal model. [Tranche 57](#tranche-57) drafts the finite-state verifier for one annotated expression. Remaining work includes verification of these drafts and the signed and clique-width algorithms, expression finding, an executable verifier and a counting proof in the named annotation order, and arbitrary weights for the DAG route. The #194 dependency of the separate modulator route is in G2.
 
 [Tranche 29](#tranche-29) drafts signed separator tables for conditioned counts and integer-weight optima. [Tranches 30](#tranche-30) and [31](#tranche-31) draft signed extrema tables, conversion of directed DAGs to covers and indexing by slot queries. [Tranche 32](#tranche-32) costs decoding a supplied word through vertex output. [Tranche 33](#tranche-33) conditions binary indexing and vertex recovery on the cost of a prefix count. [Tranche 34](#tranche-34) costs evaluation of supplied signed count programs and gives an indexing bound conditional on their generation for each prefix. [Tranche 35](#tranche-35) constructs the pruned separator programs and bounds their encoded size. [Tranche 36](#tranche-36) shares a template across all prefixes and bounds the indexing time after preparation. [Tranche 37](#tranche-37) costs the numerical traversal, target lists and root fields and reduces the weak-order scan to one candidate per row. [Tranche 38](#tranche-38) adds the signed score tests, local masks, paired instructions and end-to-end time bounds for the pruned separator algorithm. [Tranche 39](#tranche-39) generates shared full-window programs and the least spanning score set, with histogram and indexing bounds after preparation. [Tranche 40](#tranche-40) generates the cover window, rows and flags. [Tranche 41](#tranche-41) drafts the remaining signed instruction costs and derives end-to-end bounds for score and size queries. [Tranche 42](#tranche-42) compiles extrema tables on a supplied clique-width expression and bounds the evaluation of prepared packets for size histograms, jump optimization and private-leaf grids. [Tranche 43](#tranche-43) drafts binary extraction of all conditioned counts and reduces slot indexing and optimal vertex output to generating a grid with the requested size at each prefix. [Tranche 44](#tranche-44) generates and normalizes the expression grid and selects the optimal size from the first cell. [Tranche 45](#tranche-45) compiles a single anonymous tape into a numerical packet. [Tranche 46](#tranche-46) drafts the local generation bound and the resulting bounds for supplied directed expressions. [Tranche 47](#tranche-47) charges orientation of an undirected expression and reads the index back from the actual bumps of the returned list across presentations. [Tranche 48](#tranche-48) computes strict paths from a supplied DAG expression and charges conversion, counting, indexing and optimal list recovery in its original palette bound. [Tranche 49](#tranche-49) charges the thin Hitting Set query and decoders for supplied linear expressions. [Tranche 50](#tranche-50) derives the feedback number premise and transfers the same source assumption to both jump tasks, including orders supplied with a path decomposition. All these drafts await verification.
 
@@ -2346,3 +2350,84 @@ JumpStarReduction JumpStarDecision JumpStarDivisor JumpStarTests
 JumpStarTruthTable JumpStarTranscript JumpStarShared
 JumpStarCounting JumpStarFormula JumpStarAudit
 ```
+
+## Tranche 56
+
+**27 December 2026 UTC · PARTIAL and UNVERIFIED.** This entry reconstructs the handoff from the pushed head `3acf7a1ee5480983df895462930bc6e346ef43f7`, the predecessor's recorded results and the coordinator's failure report. The [fourteen modules](lean/docs/hasse-jump.md#tranche-56-drafts) and [TeX](preprints/hasse-jump-treewidth/README.md#tranche-56-drafts) were already present. No part of this reduction was redone in tranche 57.
+
+In the same cost model, `ThreeSAT.lower` takes ETH for legal Boolean 3-SAT inputs and transfers it through a batch of thin Hitting Set queries. Requiring every column to occur forces a permutation. The outer enumeration then needs only multisets of block values. Three synchronized copies allow a clause to refer to the same block in several positions. Both the enumeration overhead and a putative sublinear exponent for the target are charged in the source variable count. The proposed conclusions include both jump outputs, the supplied path variants and supplied linear expressions. These lower bounds are conditional.
+
+### Tranche 56 checks
+
+The predecessor reported 53 Python replays passing and a static walk of 514 sources with no markers. The [finite source replay](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-56-replays) compared 210,750 formulas to direct evaluation after grouping cut words. It did not enumerate every hitting word on the full grids.
+
+**Bakkie failed.** The coordinator reported `verify-20261227a`, Lean `-M49152`, exit 1 and 18 errors at `3acf7a1ee548`. The supplied list identifies 17 different file and line locations in 13 modules. The full diagnostic log was unavailable in the editing worktree, so the mapping between the 18 messages and these 17 locations is unresolved. No successful build or new verified closure is recorded. The tranche 56 TeX digest was `7d6d1631497e0f596d28473a9a2bda3f9ee9b87e4d6c47a6f9016ac53b1ebbf9`. Its PDF remained at tranche 42.
+
+## Tranche 57
+
+**27–28 December 2026 UTC · PARTIAL and UNVERIFIED.** The worktree was clean on xanthe at `3acf7a1ee5480983df895462930bc6e346ef43f7`. There was no configured remote. A command-scoped `origin` for `https://github.com/derekblair/math-proofs.git` fetched `research/hasse-jump-treewidth` and the fast-forward check confirmed the same head. Checkpoints went to that branch of draft PR #196.
+
+### Repairs before new modules
+
+All locations below refer to the failing head. The first four checkpoints precede any new module. Their changes are proof attempts by inspection. A fresh build must determine which diagnostics clear and which downstream targets still fail.
+
+| Checkpoint | Reported locations | Source change |
+|---|---|---|
+| `5a8921f42` | BitFolds 47, LinearTapeCost 45, OrientPalette 29 | Simplify mapped length against the environment bound. Read Boolean totality as a disjunction at both uses. Split pair equality before finite extensionality. |
+| `57a2ae5a1` | CountingClass 42, AnchorPrimes 61, PairFeedback 67 | Transport positivity along the count equality. Project the prime index in the original finite type. Transport each feedback inequality through the relabelling equality. |
+| `57a2ae5a1` | AnchorStars 44 and 46 | Split on the full private-predecessor condition and use its dependent branches explicitly. |
+| `d10052b6f` | PowerTime 23 and 31, BagOutputSize 77 | Apply addition and successor monotonicity to the input and output charges. Bound the tape before combining the two numerals and pair nodes. |
+| `d10052b6f` | ThinInputData 41, PathBags 76 | Identify the finite index under the mapped lookup. Rewrite the two endpoints before simplifying membership. |
+| `d6b36453e` | CountIndex 39, SlotCorrect 46, 91 and 109 | Expose the Cartesian product for the row-major length. Unpack the column claim and prove the decoder on a general enumeration before specializing it to finite indices. |
+
+The fourth checkpoint reuses `CountProgram.pairs_length` in CountTemplate, CountTemplateSize and CountWindowSize. AnchorFiber and AnchorLabels separate extraction of the natural value from equality in a different finite type. The public decoder statements and the size allowances are unchanged.
+
+### G4 finite verification of an annotated expression
+
+The [ten-module proof map](lean/docs/hasse-jump.md#tranche-57-drafts) gives the interfaces. The two relations are the original presentation and the proposed selection. The [new paper subsection](preprints/hasse-jump-treewidth/paper.tex) is labelled `sec:annotation-verifier`.
+
+| Checkpoints | Proposed result |
+|---|---|
+| `c6a0eff24`, `7ece46648` | Closed-set reachability and the return-path criterion. Base tests for occupied and repeated colours and both relations. The set of all possible next marks composes by disjoint union and palette updates. |
+| `20de30753`, `229514fcf` | Three singleton markers and one cut read the cover, degree and reachability tests. A guarded union checks endpoints before pairing and capacity after consumption. The finite replay includes shortcuts and competing flags. |
+| `be92994e8`, `cc979cf95`, `c9deedefe` | The run on anonymous leaf positions carries a validity bit. `Script.pass_realized` identifies acceptance with local legality, root closure and a single dense position map realizing the selection. It needs no separate order, acyclicity promise or Boolean selection input. |
+| `01f2aab05`, `c9deedefe`, `f30785675` | Updated TeX, preprint notes, library map and replay coverage. The displayed numerical bound on the number of reports is written only. |
+
+| Gap | Status after tranche 57 |
+|---|---|
+| G1 | Open. The automatic solver, costs and explicit decomposition output await verification. Exact width determination in the proposed time remains open. |
+| G2 | Open. Both the library and the joint proof with pinned PR #194 require verification. |
+| G3 | Previously closed. The counting implication for Hasse treewidth is unchanged. |
+| G4 | Partial. The conditional ETH transfer and the verifier join the unverified drafts. The latter uses propositions and classical choices. Effective transition tables, a bijection to the earlier named annotation words and a costed count in that order remain open, as do expression finding and fast general weight queries. |
+| G5 | Previously closed. Height-two hardness, the known optimum and the forced optimal bump set are unchanged. |
+
+### Tranche 57 checks
+
+**No Lean invocation, build, installation or PDF render on xanthe.** A static import walk reached 474 project modules from [HasseJumpAudit](lean/HasseJumpAudit.lean), comprising 422 HasseJump including its umbrella, 43 HasseTreedepth and nine URMTreewidth. [JumpStarAudit](research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) adds 18 joint proof files and 30 companion sources from PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. Including both audit roots gives 524 sources. The companion manifest and toolchain match. The walk covered all 30 changed Lean files and found no import cycles. Delimiters balanced in those files. The source scan found no `sorry`, `sorryAx`, `admit`, `native_decide`, `unsafe` or explicit axiom declaration.
+
+The library audit queues 103 statement checks and 103 explicit axiom queries for the new verifier declarations, four examples, and separate statement and axiom queries for `CountProgram.pairs_length`. Both audits still sweep private and generated declarations. **No Lean check ran on this increment.** The most recent completed library audit is tranche 21.
+
+**All 54 Python replays exited zero on xanthe.** The 53 earlier scripts ran sequentially with default arguments and assertions enabled under Python 3.14.4 using `python3 -B` from the [research directory](research/reports/2026-11-29-hasse-jump-treewidth). The [new verifier replay](research/reports/2026-11-29-hasse-jump-treewidth/jump_annotation_cuts_replay.py) ran separately with the same options and passed again after adding the port tests.
+
+| Comparison | Observations |
+|---|---|
+| Closed sets versus enumeration of linear extensions | 1,100 forward DAGs through five vertices, all 59,810 selections among their input arcs and 10,262 realizable selections. |
+| Four layers alone | 62 decorated cases through three vertices and eight probes. The complete bipartite matching obstruction fails. The selected chain with an extra transitive arc passes. |
+| Union and palette updates | 513 unions and 15,360 updates at depth two. At depth four, 33 unions and 540 updates on at most two vertices. |
+| Port operations | 832 splices with exact state agreement. Unsupported entries rejected 534 cases, then 59 exceeded capacity. Of 239 remaining cases, 227 needed the check after consumption and 54 had no residual flags. |
+
+The first row tests a direct cut calculation. Only the smaller cases exercise the nested states. Passing local port checks alone is insufficient for root acceptance. These finite tests supply no machine running time or Lean verification.
+
+Static TeX checks found balanced braces and environments and 203 resolved references among 84 distinct labels. All 22 declaration mentions in the new subsection have axiom queries in the audit. The current source still needs rendering.
+
+| File | SHA-256 |
+|---|---|
+| [Verifier replay](research/reports/2026-11-29-hasse-jump-treewidth/jump_annotation_cuts_replay.py) | `29cc7378790872c0706a06cf018d15abfabc955f096f6fe4d588c7ae8aeeb00e` |
+| [TeX](preprints/hasse-jump-treewidth/paper.tex), tranche 57 | `747c73eb3c89b9f530487f3bb42b4118bc7c3a43d1f26fae41f7dad3c6df256a` |
+| [PDF](preprints/hasse-jump-treewidth/paper.pdf), coordinator tranche 42 | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
+
+**Coordinator handoff on bakkie.** Use Lean 4.35.0 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`, Lean `-M49152`, one fresh build per worktree and separate logs for the two audits. Repeat the source checks. Record the explicit `#print axioms` outputs and the `collectAxioms` sweeps. Only `propext`, `Classical.choice` and `Quot.sound` are allowed.
+
+1. Build `MathProofs.HasseJump` once on the pushed head. Compare to all diagnostics in the original `verify-20261227a` log, including any repeated or unlisted site. In the Lake environment with a fresh absolute scratch directory on `LEAN_PATH`, check `lean -M49152 --trust=0 -DwarningAsError=true -o "$scratch/HasseJumpAudit.olean" HasseJumpAudit.lean` and replay `leanchecker --fresh -v HasseJumpAudit`. Inspect the finite-instance arguments, slot decoder, grouped SAT reduction, marked-set operations, state finiteness, port guards and the cyclic and acyclic branches of the realization proof.
+2. Follow the [joint procedure and module order from tranche 55](#tranche-55-checks) against the pin above with current #196 objects first. Use fresh joint scratch objects, `lean -M49152 --trust=0 -DwarningAsError=true` and `leanchecker --fresh -v JumpStarAudit`. Record the result separately, including the outstanding #194 checks.
+3. [Render the TeX](preprints/hasse-jump-treewidth/README.md#rebuilding-the-paper) and inspect the two new subsections since tranche 55, including the shortcut example, report bound and the two sublinear exponents. Refresh PDF and digests together.
