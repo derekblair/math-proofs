@@ -59,7 +59,7 @@ theorem nil : Each P [] := fun _ i => (List.not_mem_nil i).elim
 theorem append {ls rs : Family} (a : Each P ls) (b : Each P rs) : Each P (ls ++ rs) :=
   fun g i => (List.mem_append.mp i).elim (a g) (b g)
 
-def Seven (g : Graph) := spokeCheck 7 7 g = true
+def Seven (g : Graph) := spokeCheck 7 6 g = true
 abbrev Inner := Step Seven 6 5 23 26
 
 end Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local
