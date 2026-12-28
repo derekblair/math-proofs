@@ -46,9 +46,10 @@ theorem first_part (s : Frame P K k r S B) (ne : S.Nonempty) :
       have diff : tag P B x ≠ i := fun e => out ⟨no m,e⟩
       exact ⟨m,lt_of_le_of_ne (lo m) (Ne.symm diff)⟩
     · rintro ⟨m,gt⟩
-      exact ⟨m,fun w => (Nat.ne_of_lt gt) w.2.symm⟩
-  refine ⟨i,hi,⟨a,(mem_part _ _ _ _).mpr ⟨disjoint_left.mp s.sep ha,rfl⟩⟩,sub,
-    ?_,s.small,s.sep.mono_left sdiff_subset,fun x hx => s.above x (sdiff_subset hx),?_⟩
+      have lt : i < tag P B x := gt
+      exact ⟨m,fun w => lt.ne w.2.symm⟩
+  refine ⟨i,hi,⟨a,(mem_part P B i a).mpr ⟨disjoint_left.mp s.sep ha,rfl⟩⟩,sub,
+    ⟨?_,s.small,s.sep.mono_left sdiff_subset,fun x hx => s.above x (sdiff_subset hx),?_⟩⟩
   · obtain ⟨H,hH,t,ht,j,_,idx⟩ := s.index
     have le : j ≤ i := ((idx a).mp ha).2
     refine ⟨H,hH,t,ht,i+1,hi,fun x => ?_⟩

@@ -51,25 +51,30 @@ private theorem fold_rows (n : ℕ) (l : List ℕ) :
 variable {M : CostModel} {A : Type} [Code A]
 
 theorem pts_rows {N K : A → ℕ} (n : PTS M N) (k : PTS M K)
-    (pow : PolyIn (fun a => (N a+1)^K a) csize) :
+    (pow : PolyIn (fun a => (N a+1)^(K a)) csize) :
     PTS M fun a => rows (N a) (K a) := by
-  have step : PTS M fun q : ℕ × List (List ℕ) × ℕ => extend q.1 q.2.1 :=
-    PTS.cons' (PTS.const []) (PTS.flatMap₂ (F := fun q i => q.2.1.map (List.cons i))
-      (PTS.range' PTS.fst) (PTS.map₂ (F := fun q l => q.2 :: l) PTS.fst.snd'.fst'
-        (PTS.cons' PTS.fst.snd' PTS.snd)))
+  let X := ℕ × List (List ℕ) × ℕ
+  have step : PTS M fun q : X => extend q.1 q.2.1 :=
+    PTS.cons' (PTS.const []) (PTS.flatMap₂
+      (F := fun (q : X) (i : ℕ) => q.2.1.map (List.cons i))
+      (PTS.range' PTS.fst) (PTS.map₂ (F := fun (q : X × ℕ) (l : List ℕ) => q.2 :: l)
+        PTS.fst.snd'.fst' (PTS.cons' PTS.fst.snd' PTS.snd)))
   have u : PolyIn N csize := n.2.mono fun _ => by simp
   have v : PolyIn K csize := k.2.mono fun _ => by simp
   have word := (v.mul (u.add (PolyIn.const 1))).add (PolyIn.const 1)
-  have space := ((pow.mul word).add pow).add (PolyIn.const 1)
+  have space : PolyIn (fun a => listBudget ((N a+1)^(K a)) (K a*(N a+1)+1)) csize :=
+    ((pow.mul word).add pow).add (PolyIn.const 1)
   refine (pts_foldl_gen step n (PTS.const [[]]) (PTS.range' k) space ?_).of_eq fun a => ?_
   · intro a i _
+    change csize (((List.range (K a)).take i).foldl (fun xs _ => extend (N a) xs) [[]]) ≤ _
     rw [fold_rows,List.length_take,List.length_range]
     have hi := min_le_right i (K a)
     apply listBudget_bound ((rows_length (N a) _).trans
       (Nat.pow_le_pow_right (Nat.succ_pos _) hi))
     intro l m
     exact (row_size _ _ _ m).trans (Nat.succ_le_succ (Nat.mul_le_mul_right _ hi))
-  · rw [fold_rows,List.length_range]
+  · change rows (N a) (K a) = (List.range (K a)).foldl (fun xs _ => extend (N a) xs) [[]]
+    rw [fold_rows,List.length_range]
 
 abbrev Query := Poset × List ℕ × ℕ
 

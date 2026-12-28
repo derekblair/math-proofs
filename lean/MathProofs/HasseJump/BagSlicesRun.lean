@@ -72,7 +72,8 @@ theorem pts_least (p : PTS M P) (l : PTS M L)
   have n := l.add (PTS.const 1)
   have next : PolyIn (fun q : A × ℕ => ((P q.1).code.N+1)^(L q.1+1)) csize :=
     PolyIn.comp (f := Prod.fst) power (PTS.fst (M := M)).2
-  have w := pts_searchAt (P := fun q : A × ℕ => P q.1) (K := Prod.snd) (pts_up p) (pts_up l) PTS.snd next
+  have w := pts_searchAt (P := fun q : A × ℕ => P q.1) (K := Prod.snd)
+    (L := fun q : A × ℕ => L q.1) (pts_up p) (pts_up l) PTS.snd next
   have test := ((pts_up p).pair (PTS.snd.pair w)).comp pts_shortBit
   exact PTS.length' (PTS.filter₂ (P := fun x => reject (P x) (L x)) (PTS.range' n) test.not')
 

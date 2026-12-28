@@ -65,10 +65,10 @@ theorem tag_link {x y : Fin P.code.N} (e : link P B x y) :
     let z : Fin P.code.N := ⟨_,tag_lt P B a⟩
     have walk := (reached_iff P B a z).mp (tag_mem P B a)
     have rev : link P B b a :=
-      h.elim (fun eq => .inl eq.symm) (fun w => .inr ⟨⟨w.1.2,w.1.1⟩,Or.symm w.2⟩)
+      Or.elim h (fun eq => .inl eq.symm) (fun w => .inr ⟨⟨w.1.2,w.1.1⟩,Or.symm w.2⟩)
     exact le_maxList_of_mem ((reached_iff P B b z).mpr (TransGen.trans (.single rev) walk))
   exact le_antisymm (le x y e)
-    (le y x (e.elim (fun eq => .inl eq.symm) (fun w => .inr ⟨⟨w.1.2,w.1.1⟩,Or.symm w.2⟩)))
+    (le y x (Or.elim e (fun eq => .inl eq.symm) (fun w => .inr ⟨⟨w.1.2,w.1.1⟩,Or.symm w.2⟩)))
 
 /-- Propagate a predicate to the common greatest reachable vertex.
 The hypothesis is needed only on the component of interest. -/
@@ -107,7 +107,7 @@ theorem connected (i : ℕ) : ConnectedSet (HasseAdj P.code.rel) (part P B i) :=
   · rw [eq]
   have mu := (mem_part P B i u).mpr ⟨nu,hu⟩
   have mv := (mem_part P B i v).mpr
-    ⟨nv,(tag_link P B (.inr ⟨⟨nu,nv⟩,edge⟩)).symm.trans hu⟩
+    ⟨nv,(tag_link P B (x := u) (y := v) (.inr ⟨⟨nu,nv⟩,edge⟩)).symm.trans hu⟩
   exact ⟨fun h => closed u mu v mv h (.inl edge),fun h => closed v mv u mu h (.inr edge)⟩
 
 end HasseJump.Frontier.Exact.Slices
