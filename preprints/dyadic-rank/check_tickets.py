@@ -254,6 +254,10 @@ def staircase():
         first = n//2*(2*r+1)**5
         assert r*quota <= 7*n*r**5 < n*r**6 == n*s*s//64 <= r*72*squares
         assert first >= 16*n*r**5 and w >= n*s*s//2
+        upper = first+n//2*3**14
+        assert 2*upper <= 389*n*r**5 and upper < min(w, u, v)
+        if r >= 256:
+            assert upper < issue
         assert min(issue, u, v, w, first) > r*quota
         stats['arithmetic'] += 1
     return stats
