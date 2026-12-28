@@ -57,7 +57,7 @@ def check_address(w, end, forward, left, q, words):
     assert i*(4*w+5 if div else 2*w+3)+(scan+1)*(w+1) == end
 
 
-def replay(c, pos, lookahead=0, *, interior=False, approach=0):
+def replay(c, pos, lookahead=0, *, interior=False, approach=0, lead=0):
     """Issue the probe and a 17-step window centered on its failed read.
 
     pos is relative to the first factor dispatch. Require at least
@@ -73,7 +73,7 @@ def replay(c, pos, lookahead=0, *, interior=False, approach=0):
     assert gap >= 8 and pos+gap+8 < c.steps
     # Issue dispatch separately so seek never speculates across rows.
     pc, tapes, _ = band(c.div, START, row_start(c, i), 0, dense=True)
-    assert 0 <= approach <= lookahead <= col
+    assert 0 <= lead and 0 <= approach <= lookahead-lead and lookahead <= col
     pc, tapes, spare = seek(c.div, pc, tapes, offset-1-lookahead)
     assert not spare
     if lookahead:
@@ -81,7 +81,10 @@ def replay(c, pos, lookahead=0, *, interior=False, approach=0):
         _, _, (predicted, count, _) = band(c.div, pc, tapes, 0, dense=False)
         assert lookahead < count
         grouped = seek(c.div, pc, tapes, lookahead)
-        pc, tapes, spare = seek(c.div, pc, tapes, lookahead-approach)
+        if lead:
+            from check_band_states import check_lead
+            pc, tapes, indexed = check_lead(c, pc, tapes, pos-lookahead, lookahead, lead)
+        pc, tapes, spare = seek(c.div, pc, tapes, lookahead-lead-approach)
         assert not spare
         # Start from this live position. Each single instruction must
         # agree with the proposed word and with its own indexed column.
@@ -92,7 +95,11 @@ def replay(c, pos, lookahead=0, *, interior=False, approach=0):
     src = 3 if pc[0] == "restore" else 1
     assert sum(n for _, n, _ in tapes[src]) == gap
     left, q = (sum(n for _, n, _ in tapes[k]) for k in (0, 5))
+    if lead:
+        assert indexed[:2] == (pc, tapes)
     pc, tapes, (probe, n, _) = band(c.div, pc, tapes, 0, dense=True)
+    if lead:
+        assert indexed[2:] == (probe, pc, tapes)
     assert n == 1 and (not lookahead or probe == predicted)
     words = []
     if gap == 8:

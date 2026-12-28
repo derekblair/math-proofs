@@ -12,6 +12,8 @@ from check_paired_index import paired_index
 from check_scan_replay import replay
 
 APPROACH = 256
+LOOKAHEAD = 4096
+LEAD = LOOKAHEAD - APPROACH
 
 
 @lru_cache(maxsize=2)
@@ -30,9 +32,10 @@ def observations(full):
             i, offset = divmod(pos-start, c.stride)
             scan, col = divmod(offset-1, W+1)
             end = pos+W-col
-            assert i < W and offset > 0 and 4096 <= col <= W-9
-            assert end+8 < start+c.steps and end+8 < pos+period-4096
-            z, words = replay(c, pos-start, lookahead=4096, interior=True, approach=APPROACH)
+            assert i < W and offset > 0 and LOOKAHEAD <= col <= W-9
+            assert end+8 < start+c.steps and end+8 < pos+period-LOOKAHEAD
+            z, words = replay(c, pos-start, lookahead=LOOKAHEAD, interior=True,
+                              approach=APPROACH, lead=LEAD)
             assert z == trace.word(pos)
             assert words == [trace.word(j) for j in range(end-8, end+9)]
             assert words[8] == (28 if c.div and scan == 0 else 5)
@@ -55,6 +58,32 @@ def approaches(full):
     """One individually checked stretch immediately before each probe."""
     for pos, _, z, *_ in observations(full):
         yield f"PairedApproach {pos-APPROACH} {APPROACH} {z} {pos}."
+
+
+def leads(full):
+    for pos, _, z, *_ in observations(full):
+        yield f"PairedLead {pos-LOOKAHEAD} {LEAD} {z} {pos-APPROACH}."
+
+
+def lead_coverage(full):
+    """Require each added interval to be wholly inside an intermediate
+    arithmetic row and disjoint from all earlier individual checks.
+    """
+    from check_paired_events import SELECTED, observation
+    _, _, _, spans = observation(full)
+    passes = dict(paired_index(full).column_passes())
+    counts = Counter()
+    previous = -1
+    for pos, _, z, end, start, i, *_ in observations(full):
+        c = passes[start]
+        a, b = pos-LOOKAHEAD, pos-APPROACH
+        assert 0 < i < W-1 and start+i*c.stride < a < b < start+(i+1)*c.stride
+        assert previous < a and b < pos < end-8
+        assert all(b <= offset or offset+n <= a for offset, n in spans)
+        counts[z] += b-a
+        previous = end+8
+    assert not SELECTED.intersection(counts)
+    return counts
 
 
 def approach_coverage(full):
@@ -93,6 +122,7 @@ def coverage(full):
 if __name__ == "__main__":
     for full in (False, True):
         counts = coverage(full)
+        print("New positions before approaches", sum(lead_coverage(full).values()), flush=True)
         print("Additional instructions before probes", sum(approach_coverage(full).values()), flush=True)
         print("Halt" if full else "Two terms", len(observations(full)), "scans,",
               sum(counts.values()), "additional positions", counts, flush=True)

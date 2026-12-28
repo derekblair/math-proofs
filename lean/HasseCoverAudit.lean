@@ -418,6 +418,7 @@ import HasseTileView
 import HasseViewIndex
 import HasseViewDrive
 import HassePairedViews
+import HasseRecorderView
 import HassePacketRecord
 import HassePairedTileReplay
 import HasseTileReplay
@@ -797,6 +798,7 @@ open Lean
     `HasseViewIndex,
     `HasseViewDrive,
     `HassePairedViews,
+    `HasseRecorderView,
     `HassePacketRecord,
     `HassePairedTileReplay,
     `HasseTileReplay,
@@ -4469,6 +4471,9 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.view_agrees
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.view_fold
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.empty_views
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.previewView_tile
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.previewView_at
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.previewView_global
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.packets_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.replay_tiles
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.empty_tile_replay

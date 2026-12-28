@@ -723,6 +723,13 @@ def check_first_rows(output, *, full):
     check_formulas(output, "PairedFirst", predictions(full), count=4999 if full else 251)
 
 
+def check_band_states(output, *, full):
+    from check_band_states import predictions
+    from check_paired_scans import leads
+    check_formulas(output, "BandStates", predictions(), count=4)
+    check_formulas(output, "PairedLead", leads(full), count=10098 if full else 600)
+
+
 def check_paired_actions(output, *, full):
     """Every action bucket must match, even when length and answer agree."""
     from check_paired_full import predictions
@@ -843,6 +850,7 @@ def check_replays(output):
     check_guards(output)
     check_affine(output, full=full)
     check_guided(output, full=full)
+    check_band_states(output, full=full)
     check_first_rows(output, full=full)
     check_paired_actions(output, full=full)
     check_focus(output, full=full)
@@ -1011,7 +1019,7 @@ def source_state():
         "check_packed.py", "check_projection.py", "check_width_route.py", "check_step_witness.py", "check_affine.py",
         "check_affine_focus.py", "check_paired_focus.py", "check_paired_events.py",
         "check_column_index.py", "check_paired_index.py", "check_scan_replay.py", "check_paired_scans.py",
-        "check_guided.py", "check_first_rows.py",
+        "check_guided.py", "check_first_rows.py", "check_band_states.py",
         "check_step_front.py", "check_last_rows.py", "check_word_runs.py", "check_word_path.py",
         "check_paired_columns.py", "check_paired_front.py", "check_paired_full.py",
         "check_paired_samples.py", "check_paired_tape.py",
@@ -1080,6 +1088,9 @@ def build(order, graph, requests, work, *, initial=None):
 
     before = initial if initial is not None else source_state()
     env = os.environ.copy()
+    scope = ("through halt" if env.get("HASSE_AFFINE_FULL") == "1"
+             else "through two terms only")
+    status(f"Requested paired execution {scope} (grouped, with individual windows).")
     env.pop("LEAN_PATH", None)
     env["ELAN_TOOLCHAIN"] = (LEAN / "lean-toolchain").read_text().strip()
     manifest = json.loads((LEAN / "lake-manifest.json").read_text())
@@ -1185,6 +1196,9 @@ def run_phases(order, graph, requests, work, env, logs, status):
 
     def execute(log):
         check_replays(run_logged([*flags, CHECKS], env, log, capture=True))
+        scope = ("through halt" if env.get("HASSE_AFFINE_FULL") == "1"
+                 else "through two terms only")
+        status(f"Matched paired execution {scope} (grouped, with individual windows).")
 
     def kernel(log):
         replay_kernel(compiled, env, log)

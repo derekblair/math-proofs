@@ -115,6 +115,14 @@ class PhaseTests(TestCase):
         self.assertEqual(logs["kernel"].count("Matched kernel replay:"), 2)
         self.assertIn("kernel replay passed.", logs["summary"])
 
+    def test_paired_execution_scope(self):
+        for value, scope in [("1", "through halt"), ("0", "through two terms only")]:
+            with patch.dict(os.environ, HASSE_AFFINE_FULL=value):
+                _, logs = self.simulate()
+                for prefix in ("Requested", "Matched"):
+                    self.assertIn(f"{prefix} paired execution {scope} (grouped, with individual windows).",
+                                  logs["summary"])
+
     def test_unrelated_failure_preserves_headline_and_execution(self):
         calls, logs = self.simulate(["M16"])
         self.assertNotIn("HasseCoverAudit", calls)
@@ -331,6 +339,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_column_index.py", driver["REPORT"] / "check_scan_replay.py",
                      driver["REPORT"] / "check_step_front.py", driver["REPORT"] / "check_last_rows.py",
                      driver["REPORT"] / "check_guided.py", driver["REPORT"] / "check_first_rows.py",
+                     driver["REPORT"] / "check_band_states.py",
                      driver["REPORT"] / "check_word_runs.py", driver["REPORT"] / "check_word_path.py",
                      *driver["REPORT"].glob("check_paired*.py"),
                      *driver["REPORT"].glob("check_edge*.py"), *driver["REPORT"].glob("check_grid*.py"),
@@ -839,6 +848,39 @@ class ReceiptTests(TestCase):
                     halt.replace("count 1", "count 0"), halt.replace("885 ", "884 ")):
             with self.assertRaises(ValueError):
                 check(data+"\n"+bad, full=True)
+
+    def test_direct_configurations(self):
+        from check_band_states import dense_check
+        self.assertEqual(dense_check(), (2004, 627794))
+
+    def test_lead_coverage(self):
+        from check_paired_scans import lead_coverage, leads
+        self.assertEqual(sum(lead_coverage(False).values()), 2304000)
+        self.assertEqual(sum(lead_coverage(True).values()), 38776320)
+        self.assertEqual(list(leads(False)), list(leads(True))[:600])
+
+    def test_band_state_receipts(self):
+        from check_band_states import predictions
+        from check_paired_scans import leads
+        wide = list(predictions())
+        self.check_formula_rows("BandStates", wide, count=4)
+        check = driver["check_band_states"]
+        for full in (False, True):
+            rows = list(leads(full))
+            data = "\n".join(wide+rows)
+            check(data, full=full)
+            with self.assertRaises(ValueError):
+                check(data, full=not full)
+            for bad in (rows[:-1], rows+[rows[0]], [rows[1], rows[0], *rows[2:]]):
+                with self.assertRaises(ValueError):
+                    check("\n".join(wide+bad), full=full)
+            for i in range(1, 5):
+                fields = rows[0][:-1].split()
+                fields[i] = str(int(fields[i])+1)
+                with self.assertRaises(ValueError):
+                    check(data.replace(rows[0], " ".join(fields)+"."), full=full)
+            with self.assertRaises(ValueError):
+                check(data.replace("probes 11.", "probes 10."), full=full)
 
     def test_first_row_coverage(self):
         from check_first_rows import coverage, rows

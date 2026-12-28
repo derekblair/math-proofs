@@ -60,6 +60,7 @@ import HassePairedSupply
 import HassePairedTileReplay
 import HassePairedGuided
 import HassePacketRecord
+import HasseRecorderView
 import HasseColumnMasks
 import HasseMultiplyActions
 import HasseDivideActions
@@ -2278,20 +2279,59 @@ def checkRows : IO Unit := do
 /-- Issue the very same proposed tiles to another register file.
 Dropping the tags must recover the complete original grouping. -/
 def guidedArithmetic {L : Type} [DecidableEq L] (P : Program Alu L)
-    (start finish : L) (v : File Alu) (ts : List Tile) : IO (Replay.Batch.State Alu L Tally) := do
+    (start finish : L) (v : File Alu) (ts : List Tile) :
+    IO (Replay.Batch.State Alu L Tally × List (TileView Alu L)) := do
   let mut src := (some start,v)
   let mut dst := some (Replay.Batch.State.mk (some start) v Tally.start)
+  let mut views : List (TileView Alu L) := []
   for t in ts do
     let some l := src.1 | throw <| IO.userError "early arithmetic halt"
     let (g,r) := offer P (.known L) 128 l src.2
     unless r.2.2.count == t.count && r.2.2.runs == t.runs do
       throw <| IO.userError "guide changed the grouping"
+    let x := viewTile P (.known L) l src.2 t g
+    unless x.tile.count == t.count && x.tile.runs == t.runs do
+      throw <| IO.userError "view changed a band or a repetition count"
+    views := x :: views
     dst := acceptPacket P (.known L) dst (g,t)
     src := (r.1,r.2.1)
   let some u := dst | throw <| IO.userError "guided arithmetic rejected"
   unless src.1 == some finish && u.pc == src.1 && u.stacks == src.2 do
     throw <| IO.userError "guided arithmetic changed the exit"
-  return u
+  return (u,views.reverse)
+
+/-- In small runs compare every indexed transition with a continuous
+literal execution. In wide runs use independent seeks for the probes. -/
+def checkViews {L : Type} [DecidableEq L] (P : Program Alu L)
+    (start finish : L) (v : File Alu) (views : List (TileView Alu L))
+    (w stride steps : ℕ) : IO ℕ := do
+  let matchShot (hit : Option (Shot Alu L)) (l : L) (s : File Alu) : IO (Option L × File Alu) := do
+    let some x := hit | throw <| IO.userError "missing arithmetic configuration"
+    let y := expose P l s
+    unless x.label == l && x.source == s && x.result == y.result do
+      throw <| IO.userError "indexed and literal arithmetic configurations differ"
+    pure (y.result.1,y.result.2.1)
+  unless (findShot P views steps).isNone do
+    throw <| IO.userError "arithmetic view overran the failed dispatch"
+  if w ≤ 128 then
+    let mut src := (some start,v)
+    let mut time := 0
+    for x in views do
+      for j in [:x.tile.ticks] do
+        let some l := src.1 | throw <| IO.userError "literal arithmetic ended early"
+        src ← matchShot (x.lookup P j) l src.2
+        time := time+1
+    unless time == steps && src.1 == some finish do
+      throw <| IO.userError "missing arithmetic exit"
+    return time+1
+  let probes := [0,1,w/2,w,w+1,stride-1,stride,(w/2)*stride+w/2,steps-2,steps-1]
+  for j in probes do
+    let s := travel P (.known L) 128 j ⟨some start,v,Tally.start⟩
+    let some l := s.pc | throw <| IO.userError "missing wide arithmetic label"
+    unless s.acc.steps == j do
+      throw <| IO.userError "short arithmetic seek"
+    let _ ← matchShot (findShot P views j) l s.stacks
+  return probes.length+1
 
 def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
     (div : Bool) (w : ℕ) (x y : ℤ) : IO Unit := do
@@ -2322,7 +2362,8 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
       resumed.pc == some finish && resumed.stacks == run.stacks && resumed.acc.steps == steps &&
       resumed.acc.bins.toList.all (fun p => tally run.acc p.1 == p.2) do
     throw <| IO.userError s!"arithmetic window at {offset}"
-  let checked ← guidedArithmetic P start finish s run.acc.reverse
+  let (checked,views) ← guidedArithmetic P start finish s run.acc.reverse
+  let probes ← checkViews P start finish s views w (if div then 4*w+5 else 2*w+3) steps
   unless checked.acc.steps == steps && checked.acc.runs == resumed.acc.runs &&
       checked.stacks == run.stacks &&
       checked.acc.bins.toList.all (fun b => resumed.acc.hits b.1 == b.2) do
@@ -2368,6 +2409,7 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
     let counts := zs.map (fun z => s!"{z}*{tally run.acc z}")
     let words := String.intercalate " " counts
     let name := if div then "div" else "mul"
+    IO.println s!"BandStates {name} {x} {y} steps {steps} probes {probes}."
     IO.println s!"Guided {name} {x} {y} steps {checked.acc.steps}."
     IO.println s!"Affine {name} {x} {y} steps {steps} words {words}."
     IO.println s!"AffineFocus {name} {x} {y} at {offset} words {csv selected}."
@@ -2498,7 +2540,7 @@ def beforePadding (w : ℕ) : Tape → ℕ
 The probe supplied only the dispatch position and register selection.
 Inspect all significant operand columns, rounded up in groups of 1024. -/
 def firstPass {I : Input} (p : Observed I) (w depth start : ℕ)
-    (sample div : Bool) : IO Unit := do
+    (sample div : Bool) : IO (Observed I) := do
   let row := p.seek depth (start-p.state.acc.steps)
   let some l := row.state.pc | throw <| IO.userError "halt before factor dispatch"
   let tape := fun k => read k row.state.stacks
@@ -2533,6 +2575,7 @@ def firstPass {I : Input} (p : Observed I) (w depth start : ℕ)
       fields := toString z :: fields
   let words := String.intercalate " " fields.reverse
   IO.println s!"PairedFirst {start} {low} {words}."
+  return r.next
 
 def lastPass {I : Input} (p : Observed I) (w depth start : ℕ)
     (sample div : Bool) : IO (Observed I) := do
@@ -2572,6 +2615,38 @@ def lastPass {I : Input} (p : Observed I) (w depth start : ℕ)
   IO.println s!"PairedLast {start} {pos} {low} {words}."
   return r.next
 
+/-- A speculative seek locates the first dispatch. Continue from the
+observed first row and check that it reaches the same live stacks. -/
+def enterPass {I : Input} (p peek : Observed I) (w depth : ℕ) : IO (Observed I) := do
+  let some l := peek.state.pc | throw <| IO.userError "halt before a scan"
+  let .take key _ := pairedCode l | throw <| IO.userError "expected a scan label"
+  let forward := key == slot .b || key == lag .rhs
+  let sample := key == slot .b || key == slot .e
+  let height := tapeHeight (read key peek.state.stacks)
+  let failAt := peek.state.acc.steps + height
+  let (_,_,words) := peek.scanWindow depth height
+  let (start,_,_) ← scanAddress peek.state w failAt sample forward words
+  let div := !(read (if sample then slot .g else lag .quo) peek.state.stacks).isEmpty
+  let first ← firstPass p w depth start sample div
+  let pre := first.seek depth (peek.state.acc.steps-first.state.acc.steps)
+  unless pre.state.pc.any (Segment.pairedMatch.same l) &&
+      pre.state.acc.steps == peek.state.acc.steps && pre.state.stacks == peek.state.stacks &&
+      pre.state.acc.runs == peek.state.acc.runs &&
+      peek.state.acc.bins.toList.all (fun b => pre.state.acc.hits b.1 == b.2) do
+    throw <| IO.userError s!"first row did not rejoin the scan at {peek.state.acc.steps}"
+  return pre
+
+/-- Check both ends of the edge, including stacks outside arithmetic.
+These probes are inside a band that returns to the very same label. -/
+def checkProbe {I : Input} (view : PairedView) (j z : ℕ) (p : Observed I) : IO Unit := do
+  let some x := view.lookup pairedCode j | throw <| IO.userError "missing scan view"
+  let some l := p.state.pc | throw <| IO.userError "unexpected halt at probe"
+  let y := expose pairedCode l p.state.stacks
+  unless Segment.pairedMatch.same l x.label && x.source == p.state.stacks &&
+      x.result.1.any (Segment.pairedMatch.same l) && y.result.1.any (Segment.pairedMatch.same l) &&
+      x.result.2 == y.result.2 && x.code == z do
+    throw <| IO.userError s!"indexed configuration mismatch at {p.state.acc.steps}"
+
 /-- The same progression from the header for all phases. Peek 4096
 instructions into an uncut band, then actually issue that instruction.
 The first read tells us which tape will be exhausted. Its current
@@ -2582,17 +2657,27 @@ def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ) : IO (Observed 
   let first := (p.state.acc.steps+period-1-offset)/period
   let last := (stop+period-1-offset)/period
   let mut cur := p
+  let mut entering := true
   for k in [first:last] do
     let pos := offset+k*period
-    let pre := cur.seek depth (pos-4096-cur.state.acc.steps)
+    let peek := cur.seek depth (pos-4096-cur.state.acc.steps)
+    let pre ← if entering then enterPass cur peek w depth else pure peek
     let tile := pre.preview depth
+    let view := pre.previewView depth
     let q := (Queries.mk [4096] []).visit tile
     let [predicted] := q.rev | throw <| IO.userError "missing lookahead word"
+    let (edge,lead) := pre.observe 3839
+    checkProbe view 3839 predicted edge
+    let (before,lastWord) := edge.observe 1
+    unless lead.length == 3839 && lead.all (· == predicted) && lastWord == [predicted] &&
+        before.state.acc.steps == pre.state.acc.steps+3840 do
+      throw <| IO.userError s!"short or nonconstant scan before {pos}"
+    IO.println s!"PairedLead {pre.state.acc.steps} 3840 {predicted} {before.state.acc.steps}."
     -- Decode and issue each of the last 256 preceding instructions.
     -- A forecast is only a proposal. Each file must pass its own guard.
-    let before := pre.seek depth (4096-256)
     let some point := before.feed (List.replicate 256 predicted)
       | throw <| IO.userError s!"guarded replay failed before {pos}"
+    checkProbe view 4096 predicted point
     let some l := point.state.pc | throw <| IO.userError "halt inside column pass"
     let grouped := pre.seek depth 4096
     unless before.state.acc.steps + 256 == pos && grouped.state.pc.any (Segment.pairedMatch.same l) &&
@@ -2618,9 +2703,8 @@ def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ) : IO (Observed 
     let dir := if forward then "F" else "R"
     IO.println s!"PairedScan {pos} {dir} {z} {failAt} {start} {i} {scan} {csv words}."
     let div := !(read (if sample then slot .g else lag .quo) point.state.stacks).isEmpty
-    if cur.state.acc.steps ≤ start then
-      firstPass cur w depth start sample div
     let past := start + w*(if div then 4*w+5 else 2*w+3) + 1
+    entering := decide (past ≤ pos+period)
     if pos+period < past then
       cur := next
     else
