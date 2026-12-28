@@ -10,6 +10,131 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from b4c819a647cc (math-formalize62-197)
+
+**PARTIAL. Lean UNVERIFIED. PDF rebuild pending on bakkie.**
+On xanthe the fetch and requested hard reset to
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197)
+head `b4c819a647cc52483a5ca3311a04e301b8896450` left the
+worktree clean before writing. Checkpoints went to
+`research/general-urm-treewidth-ethtight`. The last Lean
+change was `f3fd2c1a131be53535fca1a6631ab08bbe1e47c0`.
+All 44 new modules are in the local import closure of
+[uniform_storage](research/reports/2026-11-29-general-urm-treewidth/URMStorageUniform.lean).
+They add 108 theorem drafts with matching axiom queries.
+All earlier Lean modules are unchanged.
+
+### Scope of the increment
+
+The [controller](research/reports/2026-11-29-general-urm-treewidth/URMStorageControl.lean)
+takes individual selector, field, rewind and output steps.
+Its [termination proof](research/reports/2026-11-29-general-urm-treewidth/URMStorageControlRun.lean)
+uses a decreasing pair of ranks. The [comparison](research/reports/2026-11-29-general-urm-treewidth/URMStorageControlPick.lean)
+includes the returned heads, free cells, selection result
+and work. The [evaluator](research/reports/2026-11-29-general-urm-treewidth/URMStoragePlay.lean)
+keeps two seven-head files across all lookups and writes.
+The [boundary](research/reports/2026-11-29-general-urm-treewidth/URMStoragePrefix.lean)
+and [exit](research/reports/2026-11-29-general-urm-treewidth/URMStoragePrice.lean)
+bounds cover the files and the final answer head at exit.
+
+A [four-head fork](research/reports/2026-11-29-general-urm-treewidth/URMSpindleFork.lean)
+and [score reader](research/reports/2026-11-29-general-urm-treewidth/URMSpindleSplit.lean)
+support socket replacement, both [arithmetic assemblies](research/reports/2026-11-29-general-urm-treewidth/URMStorageArithmetic.lean)
+and extraction of the target and probe scores. Each
+[play](research/reports/2026-11-29-general-urm-treewidth/URMStorageLedger.lean)
+returns the answer and two counters. The [query](research/reports/2026-11-29-general-urm-treewidth/URMStorageWalkSession.lean)
+uses them once at startup on acceptance and once per probe.
+The [delivered receipt](research/reports/2026-11-29-general-urm-treewidth/URMStorageWalkInput.lean)
+agrees with the prior result. The [solver](research/reports/2026-11-29-general-urm-treewidth/URMStorageSolver.lean)
+carries the optimum, histogram and restricted inverse statements
+under the earlier rooted decomposition, weight and mask hypotheses.
+
+For the previous session charge $p$, storage and score operations
+have separate bounds $p$ and $8p$. Keeping the earlier extra
+routing allowance, even where it overlaps, gives at most $18p$
+within the previous factor of 21. The first counter includes
+setup and branch allowances. The second counts a specified set
+of copies, splits, drains and assemblies. Production, delivery
+and arithmetic retain their separate terms.
+
+**Still open.** Full bit time remains a written argument. The
+selector has fixed control. Generating and charging controllers,
+ports, constants and circuits for the other stages, routing
+dimensions, implementing remaining stacks, buffers, wiring and
+fan-out, and joining all stages into one costed solver trace
+remain open. The file bounds give no global peak space claim.
+
+| Pushed checkpoints | Scope |
+|---|---|
+| `4c0ed048bd`, `4c8d880b90`, `339b573987`, `433b7e2192` | Fork, split, file checks and shared evaluation |
+| `de3d0abd6e`, `71c5abd7ce`, `34aa1ebb2b`, `12c12ebee0` | Persistent files, walk charges and target extraction |
+| `8cc461c8ed`, `8fc4461dcb`, `f39babe05f`, `45f12a2b44` | Delivered input, parsing, probes and block boundaries |
+| `7105b8f9a5`, `87ebb50efe`, `c0b15259ca`, `97da9fc135`, `54693c86ac` | Fork replay, evaluator return, decision copies and solver |
+| `e7d28d42f5`, `7cde759bc7`, `62cfbbb1f7`, `a5cd34628c` | Selector transitions, replay, termination and path inductions |
+| `60dbe95cd1`, `9d5313bd1b`, `558fff8ee2`, `11e720b894`, `f3fd2c1a13` | Physical port operations, two counters, replay and source review |
+| `7d12dc26f2`, `bbc8689433` | Paper source and both reports |
+
+### Checks on xanthe
+
+All 66 Python programs listed in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+exited zero with bytecode disabled. The first 65 ran serially.
+The three new checks also ran separately on the final Python
+changes. The driver passed `bash -n`. No Lean invocation,
+installation, build or PDF render ran on xanthe.
+
+| Finite check | Observations |
+|---|---|
+| [Forks and splits](research/reports/2026-11-29-general-urm-treewidth/urm-spindle-split-audit.py) | All 16 Boolean maps in 8,176 stale-head cases. 64,897 splits with 4,568 padded positions. Named sessions exercised 282,269 forks and 16,126 splits. |
+| [Persistent files](research/reports/2026-11-29-general-urm-treewidth/urm-spindle-register-audit.py) | 10,108 captures on 5,054 small files. Across 630 arbitrary, eight assembled and 62 named evaluations, 9,290 boundaries including the initial states and 700 terminal writes. |
+| [Stepped selectors](research/reports/2026-11-29-general-urm-treewidth/urm-spindle-control-audit.py) | 15,240 captures on 7,620 reused files. On 26 named sessions the 30,404 selector passes took 92,266,812 transitions and charged 559,022,532 units, included in the reader sum. |
+
+The named walks on nine inputs gave four rejections, 22 accepted
+sessions, 40 probes and eleven round trips against enumeration.
+The first counter totalled 589,314,516 and the second 8,159,402.
+The combined 597,473,918 excludes earlier separate terms. Each
+session satisfied both inequalities. The summed $p$ was
+1,494,251,170. These checks share the assembler, arithmetic,
+walks and reference routines. Transfers above 96 bits used
+logical addresses. The [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+gives the detailed charges.
+
+### Repair inspection and coordinator checks
+
+Static inspection found 940 Lean modules, 1,290 local imports
+in driver order and 3,681 distinct axiom queries. No dossier
+Lean file contains a whole-word `sorry`, `sorryAx`, `admit`,
+`native_decide` or `axiom` token. All 25 focused queries occur
+once across nine files. Their combined local dependency set
+has 363 modules and 1,785 queries, unchanged since `b4c819a647cc`.
+
+| Repair | Source comparison |
+|---|---|
+| [Rank loss](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean) | The 39 modules with 220 queries agree with `4f1c64c3f`. The count ranges over all lower tokens as in [indexRank](research/reports/2026-11-29-general-urm-treewidth/URMRows.lean). |
+| [Program](research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean) | In the 39 modules with 228 queries only the `enumerate` and `solve` queries were added since `7f1910082`. Sorted attachment, dimension decisions and typed readout remain intact. |
+
+The [log checker](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py)
+accepted six positive and rejected 58 negative synthetic fixtures.
+**No fresh build log is available. The earlier sorryAx repairs
+and the new statements remain UNVERIFIED.**
+
+On bakkie run one fresh build of the final PR head per worktree
+with `lean --trust=0 -M 49152` as in the driver. Record the
+commit and exit status. Inspect diagnostics and kernel replay.
+From the dossier run `python3 -B urm-repair-log.py LOG` and
+`python3 -B urm-repair-log.py --all LOG` against that plain log.
+Check every axiom report for subsets of `propext`, `Classical.choice`
+and `Quot.sound`. Inspect `forkHeads_spec`, `scoreHeads_spec`,
+`stepped_eq`, `stepDeck_spec`, `terminal_space`, `play_spec`,
+`measuredPlay_spec`, `cover_probe`, `runBits_spec`, `receive_spec`,
+`storage_solver` and `uniform_storage` in particular.
+
+The [TeX](preprints/general-urm-treewidth/paper.tex),
+[forest report](research/reports/2026-11-29-general-urm-treewidth/README.md)
+and [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md) are updated.
+The [PDF](preprints/general-urm-treewidth/paper.pdf) is unchanged
+from the coordinator's render at `e37729abd600`. Its SHA-256 is
+`ccca7106de8f8721fef1ac83b13df87357154de1a9528b0515a5d1c56ca07233`.
+
 ## Successor from 1335ecfea61f (math-formalize61-197)
 
 **PARTIAL. Lean UNVERIFIED. PDF rebuild pending on bakkie.**
