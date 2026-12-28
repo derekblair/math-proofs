@@ -41,9 +41,9 @@ theorem pts_accept (d : Bool) {W : A → Tape}
   have n := p.comp pts_N
   have len := PTS.le' (PTS.length' w) ((pts_horizon n).mul ((PTS.const 1).add (k.mul k)))
   have row : PTS M fun a => ((R a,[]) : Row) := r.pair (PTS.const [])
-  have s := (w.comp pts_read).fst'
+  have s := (w.comp Coded.pts_read).fst'
   have cmp : PTS M fun q : A × ℕ =>
-      decide (colour (read (W q.1)).1 q.2 = shade (R q.1,[]) q.2) :=
+      decide (colour (Coded.read (W q.1)).1 q.2 = shade (R q.1,[]) q.2) :=
     PTS.eq' (((pts_up s).pair PTS.snd).comp pts_colour) (((pts_up row).pair PTS.snd).comp pts_shade)
   exact len.and' ((pts_allB (PTS.range' n) cmp).and' (pts_matchesGraph d p (PTS.const ([],[])) w))
 

@@ -8,7 +8,7 @@ open HasseTreedepth Param Coded Slots.Syntax
 
 def accept (d : Bool) (P : PosetCode) (k : ℕ) (r : Digits) (w : Tape) :=
   decide (w.length ≤ limit P.N k) &&
-    (((List.range P.N).all fun x => decide (colour (read w).1 x = shade (r,[]) x)) &&
+    (((List.range P.N).all fun x => decide (colour (Coded.read w).1 x = shade (r,[]) x)) &&
       matchesGraph d P ([],[]) w)
 
 def keep (d : Bool) (P : PosetCode) (k : ℕ) (ps : List Tape) (r : Digits) :=
@@ -47,7 +47,7 @@ theorem accept_eq (g : Reflects d P G) (hr : r ∈ paintRows P.N k)
 theorem keep_eq (g : Reflects d P G) (hr : r ∈ paintRows P.N k)
     (ps : Bank (Fin P.N) (Fin k)) :
     keep d P k (ps.map named) r = ((select d G ps (paintKey P.N k r)).map named).toList := by
-  let ls := Term.links (pairs G (paintKey P.N k r))
+  let ls := Term.links (V := Fin P.N) (pairs G (paintKey P.N k r))
   have add : ((ps.map named).map fun w => w ++ block d P k r) = (ps.map ls).map named := by
     rw [List.map_map,List.map_map]
     exact List.map_congr_left fun t _ => append_eq g hr t
