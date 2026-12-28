@@ -20,7 +20,9 @@ theorem scan_spec (w : ℕ) (a : Bank) (k i : ℕ) :
     i ≤ t.1 ∧ t.1 ≤ i+k ∧ (t.1 < i+k → flag w a t.1 ≠ 1) ∧
       (∀ j, i ≤ j → j < t.1 → flag w a j = 1) ∧ t.2 = min (t.1-i+1) k := by
   induction k generalizing i with
-  | zero => simp [scan]
+  | zero =>
+    exact ⟨le_rfl,le_rfl,fun h => (Nat.lt_irrefl i h).elim,
+      fun _ hj ht => (not_lt_of_ge hj ht).elim,by simp [scan]⟩
   | succ k ih =>
     by_cases hf : flag w a i = 1
     · obtain ⟨hl,hu,hf',hp,hc⟩ := ih (i+1)
@@ -44,7 +46,8 @@ theorem next_spec (s : Store w) :
   refine ⟨hu,?_,fun j hj => (read_live s j).mpr
     ⟨hj.trans_le hu,hp j (Nat.zero_le _) hj⟩,hc⟩
   by_cases hi : s.next < s.count
-  · rw [Store.read,if_pos hi,view,if_neg (hf hi)]
+  · have h : flag w s.bits s.next ≠ 1 := hf hi
+    rw [Store.read,if_pos hi,view,if_neg h]
   · rw [Store.read,if_neg hi]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic
