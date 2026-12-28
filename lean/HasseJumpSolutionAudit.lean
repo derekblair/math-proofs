@@ -6,6 +6,7 @@ import MathProofs.HasseJump.BagPowerCost
 import MathProofs.HasseJump.BagBankTime
 import MathProofs.HasseJump.BagActiveMatching
 import MathProofs.HasseJump.BagBlocksGuardCost
+import MathProofs.HasseJump.BagSlicesWriter
 import MathProofs.HasseJump.BagBankFPT
 
 /-! # Focused audit for the automatic solver and its two numerical reports
@@ -898,6 +899,205 @@ end BankTimeAudit
 #print axioms HasseJump.Frontier.Exact.Blocks.guarded_time
 #print axioms HasseJump.Frontier.Exact.Blocks.fpt_guarded
 
+#check HasseJump.Frontier.Exact.Slices.step
+#print axioms HasseJump.Frontier.Exact.Slices.step
+#check HasseJump.Frontier.Exact.Slices.reached
+#print axioms HasseJump.Frontier.Exact.Slices.reached
+#check HasseJump.Frontier.Exact.Slices.label
+#print axioms HasseJump.Frontier.Exact.Slices.label
+#check HasseJump.Frontier.Exact.Slices.names
+#print axioms HasseJump.Frontier.Exact.Slices.names
+#check HasseJump.Frontier.Exact.Slices.names_mem
+#print axioms HasseJump.Frontier.Exact.Slices.names_mem
+#check HasseJump.Frontier.Exact.Slices.tag
+#print axioms HasseJump.Frontier.Exact.Slices.tag
+#check HasseJump.Frontier.Exact.Slices.link
+#print axioms HasseJump.Frontier.Exact.Slices.link
+#check HasseJump.Frontier.Exact.Slices.reached_iff
+#print axioms HasseJump.Frontier.Exact.Slices.reached_iff
+#check HasseJump.Frontier.Exact.Slices.tag_mem
+#print axioms HasseJump.Frontier.Exact.Slices.tag_mem
+#check HasseJump.Frontier.Exact.Slices.tag_lt
+#print axioms HasseJump.Frontier.Exact.Slices.tag_lt
+#check HasseJump.Frontier.Exact.Slices.tag_link
+#print axioms HasseJump.Frontier.Exact.Slices.tag_link
+#check HasseJump.Frontier.Exact.Slices.constant_on
+#print axioms HasseJump.Frontier.Exact.Slices.constant_on
+#check HasseJump.Frontier.Exact.Slices.part
+#print axioms HasseJump.Frontier.Exact.Slices.part
+#check HasseJump.Frontier.Exact.Slices.mem_part
+#print axioms HasseJump.Frontier.Exact.Slices.mem_part
+#check HasseJump.Frontier.Exact.Slices.connected
+#print axioms HasseJump.Frontier.Exact.Slices.connected
+#check HasseJump.Frontier.Exact.Slices.rows
+#print axioms HasseJump.Frontier.Exact.Slices.rows
+#check HasseJump.Frontier.Exact.Slices.rows_mem
+#print axioms HasseJump.Frontier.Exact.Slices.rows_mem
+#check HasseJump.Frontier.Exact.Slices.select
+#print axioms HasseJump.Frontier.Exact.Slices.select
+#check HasseJump.Frontier.Exact.Slices.entries
+#print axioms HasseJump.Frontier.Exact.Slices.entries
+#check HasseJump.Frontier.Exact.Slices.keys
+#print axioms HasseJump.Frontier.Exact.Slices.keys
+#check HasseJump.Frontier.Exact.Slices.table
+#print axioms HasseJump.Frontier.Exact.Slices.table
+#check HasseJump.Frontier.Exact.Slices.Indexed
+#print axioms HasseJump.Frontier.Exact.Slices.Indexed
+#check HasseJump.Frontier.Exact.Slices.indexed_univ
+#print axioms HasseJump.Frontier.Exact.Slices.indexed_univ
+#check HasseJump.Frontier.Exact.Slices.indexed_key
+#print axioms HasseJump.Frontier.Exact.Slices.indexed_key
+#check HasseJump.Frontier.Exact.Slices.Frame
+#print axioms HasseJump.Frontier.Exact.Slices.Frame
+#check HasseJump.Frontier.Exact.Slices.first_part
+#print axioms HasseJump.Frontier.Exact.Slices.first_part
+#check HasseJump.Frontier.Exact.Slices.entrance
+#print axioms HasseJump.Frontier.Exact.Slices.entrance
+#check HasseJump.Frontier.Exact.Slices.present
+#print axioms HasseJump.Frontier.Exact.Slices.present
+#check HasseJump.Frontier.Exact.Slices.searchAt
+#print axioms HasseJump.Frontier.Exact.Slices.searchAt
+#check HasseJump.Frontier.Exact.Slices.reject
+#print axioms HasseJump.Frontier.Exact.Slices.reject
+#check HasseJump.Frontier.Exact.Slices.least
+#print axioms HasseJump.Frontier.Exact.Slices.least
+#check HasseJump.Frontier.Exact.Slices.bestTape
+#print axioms HasseJump.Frontier.Exact.Slices.bestTape
+#check HasseJump.Frontier.Exact.Slices.searchAt_iff
+#print axioms HasseJump.Frontier.Exact.Slices.searchAt_iff
+#check HasseJump.Frontier.Exact.Slices.least_eq
+#print axioms HasseJump.Frontier.Exact.Slices.least_eq
+#check HasseJump.Frontier.Exact.Slices.enabled_iff
+#print axioms HasseJump.Frontier.Exact.Slices.enabled_iff
+#check HasseJump.Frontier.Exact.Slices.bestTape_spec
+#print axioms HasseJump.Frontier.Exact.Slices.bestTape_spec
+#check HasseJump.Frontier.Exact.Slices.joint
+#print axioms HasseJump.Frontier.Exact.Slices.joint
+#check HasseJump.Frontier.Exact.Slices.joint_spec
+#print axioms HasseJump.Frontier.Exact.Slices.joint_spec
+#check HasseJump.Frontier.Exact.Slices.rows_length
+#print axioms HasseJump.Frontier.Exact.Slices.rows_length
+#check HasseJump.Frontier.Exact.Slices.pts_rows
+#print axioms HasseJump.Frontier.Exact.Slices.pts_rows
+#check HasseJump.Frontier.Exact.Slices.Query
+#print axioms HasseJump.Frontier.Exact.Slices.Query
+#check HasseJump.Frontier.Exact.Slices.pts_label
+#print axioms HasseJump.Frontier.Exact.Slices.pts_label
+#check HasseJump.Frontier.Exact.Slices.pts_entries
+#print axioms HasseJump.Frontier.Exact.Slices.pts_entries
+#check HasseJump.Frontier.Exact.Slices.pts_keys
+#print axioms HasseJump.Frontier.Exact.Slices.pts_keys
+#check HasseJump.Frontier.Exact.Slices.table_length
+#print axioms HasseJump.Frontier.Exact.Slices.table_length
+#check HasseJump.Frontier.Exact.Slices.table_size
+#print axioms HasseJump.Frontier.Exact.Slices.table_size
+#check HasseJump.Frontier.Exact.Slices.pts_table
+#print axioms HasseJump.Frontier.Exact.Slices.pts_table
+#check HasseJump.Frontier.Exact.Slices.pts_searchAt
+#print axioms HasseJump.Frontier.Exact.Slices.pts_searchAt
+#check HasseJump.Frontier.Exact.Slices.pts_least
+#print axioms HasseJump.Frontier.Exact.Slices.pts_least
+#check HasseJump.Frontier.Exact.Slices.pts_bestTape
+#print axioms HasseJump.Frontier.Exact.Slices.pts_bestTape
+#check HasseJump.Frontier.Exact.Slices.cutoff_time
+#print axioms HasseJump.Frontier.Exact.Slices.cutoff_time
+#check HasseJump.Frontier.Exact.Slices.report
+#print axioms HasseJump.Frontier.Exact.Slices.report
+#check HasseJump.Frontier.Exact.Slices.guarded
+#print axioms HasseJump.Frontier.Exact.Slices.guarded
+#check HasseJump.Frontier.Exact.Slices.guarded_eq
+#print axioms HasseJump.Frontier.Exact.Slices.guarded_eq
+#check HasseJump.Frontier.Exact.Slices.exact_of_le
+#print axioms HasseJump.Frontier.Exact.Slices.exact_of_le
+#check HasseJump.Frontier.Exact.Slices.guarded_spec
+#print axioms HasseJump.Frontier.Exact.Slices.guarded_spec
+#check HasseJump.Frontier.Exact.Slices.preserves_exact
+#print axioms HasseJump.Frontier.Exact.Slices.preserves_exact
+#check HasseJump.Frontier.Exact.Slices.pts_report
+#print axioms HasseJump.Frontier.Exact.Slices.pts_report
+#check HasseJump.Frontier.Exact.Slices.report_time
+#print axioms HasseJump.Frontier.Exact.Slices.report_time
+#check HasseJump.Frontier.Exact.Slices.guarded_time
+#print axioms HasseJump.Frontier.Exact.Slices.guarded_time
+#check HasseJump.Frontier.Exact.Slices.fpt_guarded
+#print axioms HasseJump.Frontier.Exact.Slices.fpt_guarded
+#check HasseJump.Frontier.Exact.Slices.ceiling
+#print axioms HasseJump.Frontier.Exact.Slices.ceiling
+#check HasseJump.Frontier.Exact.Slices.automaticJoint
+#print axioms HasseJump.Frontier.Exact.Slices.automaticJoint
+#check HasseJump.Frontier.Exact.Slices.automaticJoint_spec
+#print axioms HasseJump.Frontier.Exact.Slices.automaticJoint_spec
+#check HasseJump.Frontier.Exact.Slices.automaticJoint_time
+#print axioms HasseJump.Frontier.Exact.Slices.automaticJoint_time
+#check HasseJump.Frontier.Exact.Slices.limit
+#print axioms HasseJump.Frontier.Exact.Slices.limit
+#check HasseJump.Frontier.Exact.Slices.limit_power
+#print axioms HasseJump.Frontier.Exact.Slices.limit_power
+#check HasseJump.Frontier.Exact.Slices.adaptive
+#print axioms HasseJump.Frontier.Exact.Slices.adaptive
+#check HasseJump.Frontier.Exact.Slices.adaptive_spec
+#print axioms HasseJump.Frontier.Exact.Slices.adaptive_spec
+#check HasseJump.Frontier.Exact.Slices.adaptive_exact
+#print axioms HasseJump.Frontier.Exact.Slices.adaptive_exact
+#check HasseJump.Frontier.Exact.Slices.adaptive_preserves
+#print axioms HasseJump.Frontier.Exact.Slices.adaptive_preserves
+#check HasseJump.Frontier.Exact.Slices.adaptiveReport
+#print axioms HasseJump.Frontier.Exact.Slices.adaptiveReport
+#check HasseJump.Frontier.Exact.Slices.pts_adaptiveReport
+#print axioms HasseJump.Frontier.Exact.Slices.pts_adaptiveReport
+#check HasseJump.Frontier.Exact.Slices.adaptiveReport_time
+#print axioms HasseJump.Frontier.Exact.Slices.adaptiveReport_time
+#check HasseJump.Frontier.Exact.Slices.adaptive_time
+#print axioms HasseJump.Frontier.Exact.Slices.adaptive_time
+#check HasseJump.Frontier.Exact.Slices.fpt_adaptive
+#print axioms HasseJump.Frontier.Exact.Slices.fpt_adaptive
+#check HasseJump.Frontier.Exact.Slices.finalTable
+#print axioms HasseJump.Frontier.Exact.Slices.finalTable
+#check HasseJump.Frontier.Exact.Slices.final_wide
+#print axioms HasseJump.Frontier.Exact.Slices.final_wide
+#check HasseJump.Frontier.Exact.Slices.final_time
+#print axioms HasseJump.Frontier.Exact.Slices.final_time
+#check HasseJump.Frontier.Exact.Slices.region
+#print axioms HasseJump.Frontier.Exact.Slices.region
+#check HasseJump.Frontier.Exact.Slices.Covered
+#print axioms HasseJump.Frontier.Exact.Slices.Covered
+#check HasseJump.Frontier.Exact.Slices.region_exact
+#print axioms HasseJump.Frontier.Exact.Slices.region_exact
+#check HasseJump.Frontier.Exact.Slices.lower_region
+#print axioms HasseJump.Frontier.Exact.Slices.lower_region
+#check HasseJump.Frontier.Exact.Slices.upper_region
+#print axioms HasseJump.Frontier.Exact.Slices.upper_region
+#check HasseJump.Frontier.Exact.Slices.covered_of_writer
+#print axioms HasseJump.Frontier.Exact.Slices.covered_of_writer
+#check HasseJump.Frontier.Exact.Slices.writer_of_covered
+#print axioms HasseJump.Frontier.Exact.Slices.writer_of_covered
+#check HasseJump.Frontier.Exact.Slices.writer_iff
+#print axioms HasseJump.Frontier.Exact.Slices.writer_iff
+#check HasseJump.Frontier.Exact.Slices.exact_of_writer
+#print axioms HasseJump.Frontier.Exact.Slices.exact_of_writer
+
+section BoundaryWidthAudit
+open HasseJump HasseJump.Frontier.Exact HasseTreedepth Param
+
+example (P : Poset) (K : ℕ) :
+    Slices.least P K = min (K+1) (treewidth (HasseAdj P.code.rel)) :=
+  Slices.least_eq P K
+
+example (P : Poset) (K d : ℕ) (h : Slices.region K d P) :
+    (Slices.adaptive K d P).2.2.1 = treewidth (HasseAdj P.code.rel) :=
+  Slices.region_exact h
+
+example (A : Poset → Prop) :
+    Power.Affordable treeModel A Slices.finalTable ↔ Slices.Covered A :=
+  Slices.writer_iff A
+
+#eval show IO Unit from do
+  unless (Slices.rows 2 2).length == 7 && (Slices.keys (Power.discrete 1) 0).length == 16 &&
+      Slices.limit 1 1 0 10 == 5 && Slices.limit 1 1 0 11 == 1 do
+    throw (IO.userError "boundary words, repeated keys or adaptive threshold")
+
+end BoundaryWidthAudit
+
 section ComponentWidthAudit
 open HasseJump.Frontier.Exact HasseTreedepth Param
 
@@ -980,6 +1180,6 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if modules != 214 || declarations == 0 then
-    throwError "Expected 214 project modules, found {modules}"
+  if modules != 227 || declarations == 0 then
+    throwError "Expected 227 project modules, found {modules}"
   IO.println s!"modules={modules} declarations={declarations}"

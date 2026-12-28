@@ -1,6 +1,7 @@
 import Lean.Util.CollectAxioms
 import JumpStarEncode
 import JumpStarPosition
+import JumpStarTape
 import JumpStarTruthTable
 import JumpStarResidueCost
 import JumpStarFormula
@@ -199,6 +200,105 @@ open Lean
 #print axioms HasseJump.CountingPosition.source_iff
 #print axioms JumpStar.Matrix.sharp_position
 
+#check HasseJump.AnchorOrder.Batch.reduceDigits
+#print axioms HasseJump.AnchorOrder.Batch.reduceDigits
+#check HasseJump.AnchorOrder.Batch.pts_reduceDigits
+#print axioms HasseJump.AnchorOrder.Batch.pts_reduceDigits
+#check HasseJump.AnchorOrder.Batch.finish_digits
+#print axioms HasseJump.AnchorOrder.Batch.finish_digits
+#check HasseJump.WeightedCNF.JumpReduction.withMail
+#print axioms HasseJump.WeightedCNF.JumpReduction.withMail
+#check HasseJump.WeightedCNF.JumpReduction.TotalMail
+#print axioms HasseJump.WeightedCNF.JumpReduction.TotalMail
+#check HasseJump.WeightedCNF.JumpReduction.total_of_bitPT
+#print axioms HasseJump.WeightedCNF.JumpReduction.total_of_bitPT
+#check HasseJump.WeightedCNF.JumpReduction.lift_mail
+#print axioms HasseJump.WeightedCNF.JumpReduction.lift_mail
+#check HasseJump.WeightedCNF.JumpReduction.pull_mail
+#print axioms HasseJump.WeightedCNF.JumpReduction.pull_mail
+#check HasseJump.WeightedCNF.JumpReduction.total_precompose
+#print axioms HasseJump.WeightedCNF.JumpReduction.total_precompose
+#check HasseJump.WeightedCNF.JumpReduction.TotalWord
+#print axioms HasseJump.WeightedCNF.JumpReduction.TotalWord
+#check HasseJump.WeightedCNF.JumpReduction.total_word
+#print axioms HasseJump.WeightedCNF.JumpReduction.total_word
+#check HasseJump.CountingPosition.Tape
+#print axioms HasseJump.CountingPosition.Tape
+#check HasseJump.CountingPosition.AddressRow
+#print axioms HasseJump.CountingPosition.AddressRow
+#check HasseJump.CountingPosition.addressRow
+#print axioms HasseJump.CountingPosition.addressRow
+#check HasseJump.CountingPosition.addresses
+#print axioms HasseJump.CountingPosition.addresses
+#check HasseJump.CountingPosition.sample
+#print axioms HasseJump.CountingPosition.sample
+#check HasseJump.CountingPosition.fillRow
+#print axioms HasseJump.CountingPosition.fillRow
+#check HasseJump.CountingPosition.fill
+#print axioms HasseJump.CountingPosition.fill
+#check HasseJump.CountingPosition.results
+#print axioms HasseJump.CountingPosition.results
+#check HasseJump.CountingPosition.tape
+#print axioms HasseJump.CountingPosition.tape
+#check HasseJump.CountingPosition.pts_addresses
+#print axioms HasseJump.CountingPosition.pts_addresses
+#check HasseJump.CountingPosition.fill_tape
+#print axioms HasseJump.CountingPosition.fill_tape
+#check HasseJump.CountingPosition.fill_size
+#print axioms HasseJump.CountingPosition.fill_size
+#check HasseJump.CountingPosition.sample_time
+#print axioms HasseJump.CountingPosition.sample_time
+#check HasseJump.CountingPosition.fillRow_time
+#print axioms HasseJump.CountingPosition.fillRow_time
+#check HasseJump.CountingPosition.fill_time
+#print axioms HasseJump.CountingPosition.fill_time
+#check HasseJump.WeightedCNF.JumpReduction.TapeCost
+#print axioms HasseJump.WeightedCNF.JumpReduction.TapeCost
+#check HasseJump.WeightedCNF.JumpReduction.tape_cost
+#print axioms HasseJump.WeightedCNF.JumpReduction.tape_cost
+#check HasseJump.CountingPosition.strip
+#print axioms HasseJump.CountingPosition.strip
+#check HasseJump.CountingPosition.strip_time
+#print axioms HasseJump.CountingPosition.strip_time
+#check HasseJump.CountingPosition.strip_eq
+#print axioms HasseJump.CountingPosition.strip_eq
+#check HasseJump.WeightedCNF.JumpReduction.tape_size
+#print axioms HasseJump.WeightedCNF.JumpReduction.tape_size
+#check HasseJump.WeightedCNF.JumpReduction.tape_replies
+#print axioms HasseJump.WeightedCNF.JumpReduction.tape_replies
+#check HasseJump.WeightedCNF.JumpReduction.TapeRun
+#print axioms HasseJump.WeightedCNF.JumpReduction.TapeRun
+#check HasseJump.WeightedCNF.JumpReduction.tape_run
+#print axioms HasseJump.WeightedCNF.JumpReduction.tape_run
+#check JumpStar.Matrix.oracle_bitPT
+#print axioms JumpStar.Matrix.oracle_bitPT
+#check JumpStar.Matrix.oracle_total
+#print axioms JumpStar.Matrix.oracle_total
+#check JumpStar.Matrix.sharp_mail
+#print axioms JumpStar.Matrix.sharp_mail
+#check JumpStar.Matrix.sharp_tape
+#print axioms JumpStar.Matrix.sharp_tape
+
+section UntaggedTapeAudit
+open HasseJump HasseJump.AnchorOrder HasseTreedepth Param
+
+example (qs : List Batch.Tagged) (y : CountingPosition.Tape) :
+    csize (CountingPosition.fill qs y) ≤ 4 * csize qs :=
+  CountingPosition.fill_size qs y
+
+example (qs : List Batch.Tagged) :
+    CountingPosition.fill qs (CountingPosition.tape qs) =
+      (qs.map CountingPosition.expand).map CountingPosition.reply :=
+  CountingPosition.fill_tape qs
+
+#eval show IO Unit from do
+  let y : CountingPosition.Tape := [[],[false,true],[true]]
+  unless CountingPosition.sample y (1,1) == 1 && CountingPosition.sample y (0,0) == 0 &&
+      CountingPosition.sample y (3,0) == 0 && CountingPosition.sample y (2,1) == 0 do
+    throw (IO.userError "bit addresses or default false")
+
+end UntaggedTapeAudit
+
 section PositionAudit
 open HasseJump HasseJump.AnchorOrder HasseTreedepth Param
 
@@ -252,7 +352,8 @@ end BinaryMailAudit
   let joint := [`JumpStarOracle, `JumpStarClique, `JumpStarBatch, `JumpStarRecovery,
     `JumpStarGraph, `JumpStarLists, `JumpStarNames, `JumpStarEmit, `JumpStarCost, `JumpStarReduction,
     `JumpStarDecision, `JumpStarDivisor, `JumpStarTests, `JumpStarTruthTable, `JumpStarTranscript, `JumpStarShared,
-    `JumpStarCounting, `JumpStarEncode, `JumpStarPosition, `JumpStarFormula, `JumpStarResidues, `JumpStarResidueCost]
+    `JumpStarCounting, `JumpStarEncode, `JumpStarPosition, `JumpStarMail, `JumpStarTape,
+    `JumpStarFormula, `JumpStarResidues, `JumpStarResidueCost]
   let mut companion := 0
   let mut current := 0
   let mut proofs := 0
@@ -275,8 +376,8 @@ end BinaryMailAudit
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if current != 134 || companion != 30 || proofs != joint.length || declarations == 0 then
-    throwError "Expected 134 local, 30 companion and 22 joint modules, found {current}, {companion}, {proofs}"
+  if current != 140 || companion != 30 || proofs != joint.length || declarations == 0 then
+    throwError "Expected 140 local, 30 companion and 24 joint modules, found {current}, {companion}, {proofs}"
   IO.println s!"local={current} companion={companion} joint={proofs} declarations={declarations}"
 
 open HasseJump.WeightedCNF in
