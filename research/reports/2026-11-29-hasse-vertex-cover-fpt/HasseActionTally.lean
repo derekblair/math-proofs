@@ -59,7 +59,7 @@ private theorem select_row (z i : ℕ) (bs : Row) :
     rw [List.flatMap_cons,List.filter_append,keep,ih,List.filter_cons]
     by_cases e : b.2 = z <;> simp [e]
 
-private theorem select_tile (z : ℕ) (t : Tile) :
+theorem select_tile (z : ℕ) (t : Tile) :
     t.expand.filter (· == z) = (Tile.mk (t.runs.filter fun b => b.2 == z) t.count).expand := by
   change ((List.range t.count).flatMap (fun i => expand i t.runs)).filter (· == z) =
     (List.range t.count).flatMap (fun i => expand i (t.runs.filter fun b => b.2 == z))

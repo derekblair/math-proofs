@@ -61,6 +61,8 @@ import HassePairedTileReplay
 import HassePairedGuided
 import HassePacketRecord
 import HasseRecorderView
+import HasseTagSurvey
+import HassePairedSelect
 import HassePairedTags
 import HasseColumnMasks
 import HasseMultiplyActions

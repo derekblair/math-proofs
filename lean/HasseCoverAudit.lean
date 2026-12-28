@@ -419,6 +419,10 @@ import HasseViewIndex
 import HasseViewDrive
 import HassePairedViews
 import HasseRecorderView
+import HasseTagSurvey
+import HasseRowSelect
+import HasseTileSelect
+import HassePairedSelect
 import HasseViewTags
 import HassePairedTags
 import HassePacketRecord
@@ -801,6 +805,10 @@ open Lean
     `HasseViewDrive,
     `HassePairedViews,
     `HasseRecorderView,
+    `HasseTagSurvey,
+    `HasseRowSelect,
+    `HasseTileSelect,
+    `HassePairedSelect,
     `HasseViewTags,
     `HassePairedTags,
     `HassePacketRecord,
@@ -4483,6 +4491,20 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.view_compiled
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.indexRest_spec
 #print axioms HasseCounting.Stack.Replay.Batch.Tile.Solid.before_eq
+#print axioms HasseCounting.Stack.Replay.Batch.survey_fold
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.survey_tags
+#print axioms HasseCounting.Stack.Replay.Batch.Tally.select_tile
+#print axioms HasseCounting.Stack.Replay.Batch.occurrences_append
+#print axioms HasseCounting.Stack.Replay.Batch.occurrences_length
+#print axioms HasseCounting.Stack.Replay.Batch.selectRow_eq
+#print axioms HasseCounting.Stack.Replay.Batch.Tile.kept_ticks
+#print axioms HasseCounting.Stack.Replay.Batch.Tile.eventAt_eq
+#print axioms HasseCounting.Stack.Replay.Batch.selectEvent_eq
+#print axioms HasseCounting.Stack.Replay.Batch.Picker.fold_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.pick_tag
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.pick_miss
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.pick_compiled
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.pick_absent
 #print axioms HasseCounting.Stack.Replay.Batch.TileView.solid_recode
 #print axioms HasseCounting.Stack.Replay.Batch.recode_exact
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.tag_tiles
