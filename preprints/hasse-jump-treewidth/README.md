@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 58 is PARTIAL and UNVERIFIED.** The [draft](#tranche-58-drafts) identifies accepted annotation words with feasible selections and counts them by prefix and size. The [handoff](../../VERIFY-196.md#tranche-58) lists the pending bakkie checks. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 58. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
+**Tranche 59 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-59-drafts) gives finite data for the verifier and a grouped histogram of feasible selections. The [handoff](../../VERIFY-196.md#tranche-59) records the pending bakkie checks. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 59. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -406,3 +406,11 @@ If two differently named leaves have the same label before a union, either might
 The [proposed bijection](../../lean/MathProofs/HasseJump/AnnotationWords.lean) uses the original postorder questions on a supplied directed expression, including a DAG with shortcuts. Every label must occur in the palette list. Repeated occurrences read the same cell. Each accepted word identifies a feasible required subset, and its true outgoing leaf flags count the selected pairs. The [binary walks](../../lean/MathProofs/HasseJump/AnnotationIndex.lean) rank and recover these words at any specified size. The largest nonempty size is the maximum bump count.
 
 **PARTIAL and UNVERIFIED.** These are classical finite tables. The transition implementation and machine running time for this order remain open. The [proof map](../../lean/docs/hasse-jump.md#tranche-58-drafts) and [finite tests](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-58-replays) describe the scope. The updated source needs a [coordinator build and render](../../VERIFY-196.md#tranche-58-checks).
+
+## Tranche 59 drafts
+
+One occupied colour can stand for several vertices. When two leaves acquire the same colour $i$, the [finite record](../../lean/MathProofs/HasseJump/AnnotationRaw.lean) keeps $(i,i)$ as evidence of two distinct vertices. The same operation works after marking subsets with Boolean flags. A [single-input test](../../lean/MathProofs/HasseJump/AnnotationSparseRun.lean) asks whether a common permutation realizes an annotation.
+
+For a supplied directed term presenting a DAG, the [grouped table](../../lean/MathProofs/HasseJump/AnnotationSparseTable.lean) gives a [histogram](../../lean/MathProofs/HasseJump/AnnotationSparseHistogram.lean) for any prefix. Every numerical column counts distinct feasible selections of that size. The highest nonempty column at the empty prefix gives the maximum number of bumps. Ranking and recovery use the same counts in postorder. Equal labels may merge choices, so each retained key carries its full multiplicity.
+
+**PARTIAL and UNVERIFIED.** The [bound](../../lean/MathProofs/HasseJump/AnnotationSparseTrials.lean) counts candidates for report transitions. A machine cost proof for this implementation is open. Consult the [proof map](../../lean/docs/hasse-jump.md#tranche-59-drafts), [finite examples](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-59-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-59-checks).

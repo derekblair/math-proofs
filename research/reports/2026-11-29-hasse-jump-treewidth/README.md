@@ -457,3 +457,17 @@ The raw controls exhaust 4,212,992 words. Inconsistent repeated cells reject 4,1
 A second comparison evaluates four-layer reports on five small terms. It groups by report and outgoing count, multiplies multiplicities and passes the suffix after each block to the next. It discards permanent local failures and open slots after the final fork. All 99 requested histograms agreed with permutation enumeration. Six were zero, including three overlong prefixes, two inconsistent repeats and a cycle. There were 98 accepted rows across the queries. One had multiplicity two. Recolouring $a,b$ to the same label before joining $c$ merged the options $ac$ and $bc$. Fixing both flags at $a$ to zero left only $bc$ in the size-one column.
 
 **PARTIAL and UNVERIFIED.** These finite tests use the earlier state implementation. They do not run Lean or verify the binary walks or asymptotic bounds. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-58-drafts) and [handoff](../../../VERIFY-196.md#tranche-58-checks).
+
+## Tranche 59 replays
+
+Run `python3 -B jump_annotation_sparse_replay.py` in this directory with assertions enabled. The [new replay](jump_annotation_sparse_replay.py) keeps the colours of distinct vertex pairs in both orders, including equal colours. The four marked layers store the sets of records reached by the two choices of each flag at a leaf. The comparison with the older [cut replay](jump_annotation_cuts_replay.py) projects the distinct pairs onto their diagonal at every layer.
+
+| Comparison | Observations |
+|---|---|
+| Two leaves with one common label | All 64 flag and matrix assignments. The explicit graph, projected records, guard, capacity and closure agreed. The guard rejected 39 cases, capacity rejected another seven and just one passed at the root without a presentation arc. |
+| Grouped queries versus [permutation enumeration](jump_annotation_words_replay.py) | Eight terms and 209 prefix histograms. Of these 102 were zero, including six overlong prefixes. There were 113 accepted rows and one merged row of multiplicity two. |
+| Binary walks using the [low-bit-first scan](jump_binary_index_replay.py) | Five rank and recovery round trips across two terms, including index one. The walks made 180 zero-branch calls. A cache held 84 distinct term and prefix pairs including the initial queries. Replies use $2n+1$ bits. |
+
+The first six terms test every prefix of an accepted word, each immediate opposite branch, the empty prefix and an overlong prefix. They cover empty children, a repeated palette, both link directions and a cycle. The chain with a shortcut tests four prefixes, including requests for the path and for the shortcut. The equal-label term tests the empty prefix and the two choices of outgoing flag at the first leaf with its incoming flag clear. Both equal-label selections share a size-one row before conditioning. The index test asks for additional prefixes on demand.
+
+**PARTIAL and UNVERIFIED.** The Python counter prunes unsupported requests, capacity failures and unclosable final rows early. The Lean source carries a validity bit and retains failures in a separate histogram key. These finite comparisons do not execute Lean or establish the cost bound. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-59-drafts) and [handoff](../../../VERIFY-196.md#tranche-59-checks).
