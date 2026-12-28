@@ -26,7 +26,7 @@ theorem follow_build (x : Bus d) (f : ℕ → α) :
   induction d generalizing f with
   | zero => rfl
   | succ d ih =>
-    cases e : x 0 <;> simp only [build,follow,e,Bool.false_eq_true,if_false,if_true,ih,number]
+    cases e : x 0 <;> simp only [build,follow,e,Bool.false_eq_true,if_false,if_true,if_pos (rfl : true = true),ih,number]
       <;> rfl
 
 def grid (d : ℕ) (f : ℕ → ℕ → α) : Panel (Panel α d) d :=

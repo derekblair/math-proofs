@@ -27,7 +27,7 @@ theorem saved (step : α → Output α) (a : α) (k n : ℕ) (xs tail : List Boo
 
 /-- Return both the usual readout and the bits for the opposite
 stack. Only complete producer records use the copied delimiters. -/
-def relay (b : ℕ) (xs : List Bool) : Meter (Readout (Payload b)) × List Bool :=
+def bufferedRelay (b : ℕ) (xs : List Bool) : Meter (Readout (Payload b)) × List Bool :=
   let d := depth b
   let h := probeWidth b
   let a := unary (saveBit increment) (digits d 0,tag 0) xs
@@ -37,6 +37,30 @@ def relay (b : ℕ) (xs : List Bool) : Meter (Readout (Payload b)) × List Bool 
   let p := decodePayload b (number d a.value.value.1) (number d z.value.value.1.1) t.value.value
   (⟨⟨p,t.value.rest,a.value.reads+(z.value.reads+t.value.reads)⟩,
     a.gates+z.gates+t.gates,t.tests⟩,a.value.value.2 (z.value.value.2 t.value.value))
+
+/-- A selected lane writer and a second output to the opposite
+stack share one countdown, including its terminating test. -/
+def routeRelay (b : ℕ) (xs : List Bool) : (Dispatch.RowResult b × List Bool) × ℕ :=
+  let d := depth b
+  let h := probeWidth b
+  let a := unary (saveBit increment) (digits d 0,tag 0) xs
+  let z := unary (saveBit (extend (digits h (1+3*d))))
+    ((digits d 0,digits h (b*(2+d))),tag 0) a.value.rest
+  let r := Dispatch.send (Dispatch.copying b) a.value.value.1 z.value.value.1.1
+    z.value.value.1.2 z.value.rest
+  let t := r.1.1
+  ((⟨⟨t.value.value,t.value.rest,a.value.reads+(z.value.reads+t.value.reads)⟩,
+    a.gates+z.gates+t.gates,t.tests⟩,a.value.value.2 (z.value.value.2 r.1.2)),r.2)
+
+theorem routeRelay_eq (b : ℕ) (xs : List Bool) :
+    routeRelay b xs = (bufferedRelay b xs,2*depth b) := by
+  simp only [routeRelay,Dispatch.copying_eq,Dispatch.direct_eq,bufferedRelay,decodePayload]
+
+def relay (b : ℕ) (xs : List Bool) : Meter (Readout (Payload b)) × List Bool :=
+  (routeRelay b xs).1
+
+theorem relay_buffered (b : ℕ) (xs : List Bool) : relay b xs = bufferedRelay b xs := by
+  rw [relay,routeRelay_eq]
 
 theorem relay_eq {u v : ℕ} (hu : u ≤ 3*b) (hv : v ≤ 3*b)
     (x : Bus (rowWidth b u v)) (tail : List Bool) :
@@ -52,7 +76,7 @@ theorem relay_eq {u v : ℕ} (hu : u ≤ 3*b) (hv : v ≤ 3*b)
   have second := second_eq v (b*(2+depth b)) (1+3*depth b) right
     (h := probeWidth b) (by rw [← rowWidth_affine hu hv]; exact fit) (List.ofFn x) tail
   rw [← rowWidth_affine hu hv] at second
-  simp only [relay,fetch,saved,first_eq u left,second,fixed_bus x tail fit,zero_add]
+  simp only [relay_buffered,bufferedRelay,fetch_buffered,buffered,saved,first_eq u left,second,fixed_bus x tail fit,zero_add]
 
 theorem relay_key (u : State b) (good : Good u) (tail : List Bool) :
     relay b (encodeKey u ++ tail) = (fetch b (encodeKey u ++ tail),encodeKey u) :=
@@ -60,5 +84,7 @@ theorem relay_key (u : State b) (good : Good u) (tail : List Bool) :
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Raw
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Raw.saved
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Raw.routeRelay_eq
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Raw.relay_buffered
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Raw.relay_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Raw.relay_key

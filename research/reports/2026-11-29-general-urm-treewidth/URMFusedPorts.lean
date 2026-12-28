@@ -1,4 +1,4 @@
-import URMTableRawFetch
+import URMTableRawFixed
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Fused
 open KeyBits Sequential TableTape

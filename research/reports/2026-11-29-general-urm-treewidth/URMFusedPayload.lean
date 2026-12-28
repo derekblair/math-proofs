@@ -1,4 +1,4 @@
-import URMFusedPorts
+import URMTableRawFetch
 import URMFusedBank
 import URMFusedSink
 
@@ -6,19 +6,12 @@ namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Fore
 open KeyBits KeyBits.Canon TableTape Linker.Template Sequential
 variable {b : ℕ}
 
+/-- Share the direct controller with raw collection. The row sink
+uses only the selected ports. The dispatch ledger counts the path. -/
 def fetchRow (b : ℕ) (xs : List Bool) : Raw.Meter (Readout (Payload b)) :=
-  let d := Forest.depth b
-  let h := probeWidth b
-  let a := Raw.unary Raw.increment (digits d 0) xs
-  let z := Raw.unary (Raw.extend (digits h (1+3*d))) (digits d 0,digits h (b*(2+d))) a.value.rest
-  let u := number d a.value.value
-  let v := number d z.value.value.1
-  let t := tap (rowWidth b u v) z.value.value.2 z.value.rest
-  ⟨⟨⟨u,v,t.value.value⟩,t.value.rest,a.value.reads+(z.value.reads+t.value.reads)⟩,
-    a.gates+z.gates+t.gates,t.tests⟩
+  (Raw.routeRow b xs).1
 
-theorem fetchRow_eq (b : ℕ) (xs : List Bool) : fetchRow b xs = Raw.fetch b xs := by
-  simp only [fetchRow,tap_eq,Raw.fetch,Raw.decodePayload]
+theorem fetchRow_eq (b : ℕ) (xs : List Bool) : fetchRow b xs = Raw.fetch b xs := rfl
 
 theorem fetchRow_field (p : Payload b) (hu : p.privateCount ≤ 3*b)
     (hv : p.edgeCount ≤ 3*b) (tail : List Bool) :
