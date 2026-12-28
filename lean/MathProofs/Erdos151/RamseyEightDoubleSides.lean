@@ -11,7 +11,7 @@ namespace Erdos151.MarkSums.EightDoubles
 
 variable {A : SimpleGraph Point} {D B Z : Finset Point} {x : Point} {i : ℕ}
 
-private theorem side_moment (h : Thin A univ 8) (out : x ∉ Z)
+theorem side_moment (h : Thin A univ 8) (out : x ∉ Z)
     (sees : ∀ y ∈ B, A.Adj x y) :
     B.card*B.card + 2*links A Z B + 2*(∑ z ∈ B, SixJoined.charge A z) ≤
       B.card + 2*Z.card + 2*(B.card*(∑ z ∈ B, SixJoined.charge A z)) := by
@@ -29,7 +29,7 @@ private theorem side_moment (h : Thin A univ 8) (out : x ∉ Z)
   unfold links
   omega
 
-private theorem charged_links (h : Thin A univ 8) (out : x ∉ D)
+theorem charged_links (h : Thin A univ 8) (out : x ∉ D)
     (dx : (neighborsIn A univ x).card ≤ 5+i) (sub : Z ⊆ D) :
     links A Z (neighborsIn A D x) ≤ (∑ z ∈ Z, SixJoined.charge A z) + Z.card*i := by
   have each (z) (m : z ∈ Z) :
