@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–425 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–437 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -4600,6 +4600,175 @@ At E = 0 this forces t ≤ 7. At E = 1 we have M = 0, so t ≤ 6. For 2 ≤ E �
 From §419 remove the three combinations with t = 7 and p from 15 to 17 and the four with t = 8 and p from 12 to 15, all at 126 edges and 40 incidences. Only (8,15,40) was already excluded by §§263–264 at this edge count.
 
 For 126 through 130 edges this leaves 403, 392, 310, 201 and 94 combinations in source, totaling 1,400. With §§263–264 the counts are 402, 390, 308, 200 and 94, totaling 1,394. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# Marks seen from blanks
+
+## Private groups strengthen the local comparisons
+
+### 426   Six blanks at 126 edges
+
+We prove that at 126 edges and forty incidences there are at most six blanks. Six allow at most eighteen private vertices. We first count the marks seen from blanks, then deal with the seven-blank case of §424 by counting doubles of degree seven.
+
+Keep the notation of §§420–423, allowing s ≤ 41 for now. Write P for the sum of j over ordered edges starting at a blank. A neighbor contributes once for each of its marks. The bound of §278 can exceed the local requirement of six per blank. We will keep a term in P after summation so that we can use this improvement.
+
+### 427   A charge per mark
+
+Take B(x,y) = h + b[j = 0] as before. Set D(x,y) = z(8 − k) + cj + 116[i = 0]j. Use the following multipliers at x.
+
+| Marks i | Degree d | h, z, c, b |
+| 0 | 5 | 900, 0, 0, 0 |
+| 0 | 6 | 640, 0, 0, 0 |
+| 0 | 7 | 367, 50, 0, 0 |
+| 0 | 8 | 116, 251, 0, 0 |
+| 1 | 5 | 579, 25, 0, 174 |
+| 1 | 6 | 562, 281, 0, 0 |
+| 1 | 7 | 251, 193, 58, 0 |
+| 1 | 8 | 0, 193, 0, 0 |
+| 2 | 5 | 612, 165, 0, 25 |
+| 2 | 6 | 386, 125, 0, 0 |
+| 2 | 7 | 193, 59, 0, 0 |
+| 3 | 5 | 579, 63, 0, 0 |
+| 3 | 6 | 390, 0, 0, 0 |
+| 4 | 5 | 806, 0, 0, 0 |
+
+---
+
+# At most eighteen private vertices
+
+## Each full group costs eight contacts at six blanks
+
+### 428   Summing the charges
+
+Check the fourteen rows and the 191 ordered pairs with i + j ≤ 6. With f = (i − 1)(j − 1) the comparisons are
+
+> dh + 3b + 578d + 929[i = 1]
+
+> ≤ zN(d) + c(6 − i) + 232g + 4791 + 10[i = 0] + 185i,
+
+> 232f + D(x,y) + D(y,x) ≤ B(x,y) + B(y,x) + 148[i = j = 3].
+
+The neighborhood bounds of §420 cover the first two terms on the right of the vertex estimate. This leaves 116P in the sum D. Thus
+
+> B + 578 · 252 + 929p + 116P ≤ D + 232G + 34 · 4791 + 10t + 185s.
+
+The edge estimate gives 116F + D ≤ B + 74M for the ordered mass M on triples. Substitute the lower bound of §423 for F to get
+
+> 103170 + 2078t + 929p + 116P ≤ 3433s + 74M.
+
+### 429   The cost of nineteen
+
+Take s = 40 and t = 6. Each row needs at least six contacts from blanks. A row with four private vertices needs at least eight by §35. Thus a group of size a costs at least 2a and P ≥ 2p. We obtain
+
+> 1161p ≤ 21682 + 74M.
+
+The excess E = p − 16 satisfies 2M ≤ E² and E ≤ 8. If p ≥ 19 then 3 ≤ E ≤ 8, so E² ≤ 11E − 24. This gives 754p ≤ 14282, less than 754 · 19. Hence p ≤ 18.
+
+---
+
+# Doubles of degree seven
+
+## Two counts for the last case at seven blanks
+
+### 430   The two extra bounds
+
+Still at 126 edges and forty incidences suppose t = 7. Section 424 gives p = 14 and E = 0. The other thirteen vertices are doubles. Let S consist of the doubles of degree seven. We will need a lower bound on both n = |S| and the number of edges on S.
+
+Put R(k) equal to half the deficit 8 − k rounded up. At x the neighbors have total R at least N(d)/2 rounded up, by §246. Also x sees at most one vertex of degree five, since two such vertices have no common neighbor by §306.
+
+### 431   Two sets of multipliers
+
+For each value of q below use the six entries h, z, c, b, r, u at x. Put
+
+> D(x,y) = z(8 − k) + cj + rR(k),
+
+> B(x,y) = h + b[j = 0] + u[k = 5].
+
+| i, d | q = 30 | q = 48 |
+| 0, 5 | 111, 0, 0, 0, 0, 0 | 126, 0, 0, 0, 0, 0 |
+| 0, 6 | 64, 0, 0, 0, 0, 0 | 84, 0, 0, 0, 0, 0 |
+| 0, 7 | 47, 0, 22, 0, 0, 0 | 42, 0, 10, 0, 0, 0 |
+| 0, 8 | 0, 17, 0, 0, 30, 0 | 0, 42, 0, 0, 0, 0 |
+| 1, 5 | 111, 5, 0, 0, 0, 0 | 126, 26, 0, 0, 0, 0 |
+| 1, 6 | 64, 0, 11, 0, 0, 0 | 84, 0, 45, 0, 0, 0 |
+| 1, 7 | 17, 17, 0, 30, 0, 0 | 30, 18, 12, 12, 0, 0 |
+| 1, 8 | 0, 17, 0, 0, 0, 0 | 0, 18, 0, 0, 0, 0 |
+| 2, 5 | 81, 22, 0, 0, 0, 0 | 78, 29, 0, 0, 0, 33 |
+| 2, 6 | 34, 2, 0, 0, 15, 0 | 36, 6, 0, 0, 0, 10 |
+| 2, 7 | 17, 2, 0, 0, 0, 0 | 18, 0, 0, 0, 0, 0 |
+
+---
+
+# Too many edges on the doubles
+
+## Counting the same edges from outside
+
+### 432   Which edges to retain
+
+Let N′ be N(d)/2 rounded up. At q = 30 take δ = 102, a = 0 and H equal to 705, 765 or 761 for i = 0, 1 or 2, adding 64 on S. At q = 48 take δ = 24, a = 12 and H equal to 66, 138 or 340, subtracting 46 on S.
+
+For each column check the eleven vertex types and all 121 ordered pairs. The two inequalities are
+
+> dh + 3b + u + δd ≤ zN(d) + c(6 − i) + rN′ + qg + H,
+
+> qf + D(x,y) + D(y,x) ≤ B(x,y) + B(y,x) + q[i = j = 0] + a[x,y in S].
+
+The vertex comparison gives B + 252δ ≤ D + qG + Σ H. Let M now count ordered edges on S. There are at most ten unordered blank edges by §35 since the maximum blank degree is three. The edge comparison gives qF/2 + D ≤ B + 10q + aM/2.
+
+### 433   Nine are necessary
+
+Section 423 gives F/2 − G ≥ 22. Thus 12q + 252δ ≤ Σ H + aM/2. Substitute the seven blanks, fourteen private vertices and thirteen doubles. The two columns respectively give
+
+> 526 ≤ 64n,     46n ≤ 190 + 6M.
+
+Now 9 ≤ n ≤ 13. All degrees on S in the ambient graph are seven. Section 221 gives 7M ≤ n(n + 19) ≤ 41n − 117, using (n − 9)(n − 13) ≤ 0. This forces 76n ≤ 628, contrary to n ≥ 9. Thus t ≤ 6. At 126 edges seven or more blanks now need at least 41 incidences by §272.
+
+---
+
+# Five blanks at 128 edges
+
+## A four-mark vertex costs too much gain
+
+### 434   The two blank edges
+
+Take e = 128, t = 5, p = 23 and s = 40. The five full private groups cost at least six blank contacts apiece. Reserve five more contacts to the remaining row as in §61. The internal degree sum of the blanks is even, at least four and at most 40 − 30 − 5 = 5. Hence it is four.
+
+Write w for the ordered sum of products of positive weights and R for the total positive weight seen from blanks, as in §358. Then F = w + 4 − 2R. The cancellation in §423 holds at any edge count since the residual degree terms cancel. This gives
+
+> w ≥ 4 + 2R + 2G.
+
+The six positive vertices have excess five. Write q for the number carrying four marks and b for the charge of §220. By §§306 and 364 at most two degrees are five and b ≥ 3 + 2q. The total deficit is sixteen. At most fourteen units lie on the six positive vertices. Section 307 therefore gives G ≥ 2b + 6 ≥ 12 + 4q.
+
+### 435   Charging five neighbors
+
+Suppose a vertex carries four marks. By §365 it has at most one positive neighbor and w ≤ 38. Its neighbors have at most two marks each and total deficit at least 93 + 40 − 128 = 5.
+
+At each vertex put v = max(i − 2,0) + 2[i = 4]. By §238 we have g + 2[d = 5] ≥ 2v. On the five neighbors use the stronger comparison
+
+> g + 2[d = 5] + 7[i = 2] ≥ 2v + 3(8 − d).
+
+For i = 0,1 the gain covers the deficit term. For i = 2 use d ≥ 5, with the extra two units at five. Summing gives G + 4 + 7 ≥ 2(5 + 2q) + 15. Thus G ≥ 18, requiring w ≥ 40.
+
+---
+
+# The matching forces short rows
+
+## Restoring the lost edge rules out equality
+
+### 436   Three positive entries per row
+
+There are five triples and a double. Section 366 gives w ≤ 36. Hence §434 forces R ≤ 4. By §360 the triples induce a matching. Let M be their internal degree sum and j the number adjacent to the double. The double misses an end of every matching edge. Thus M ≤ 4 and 2j + M ≤ 10. Now
+
+> 28 ≤ w = 4(M + j) ≤ 28.
+
+Equality forces M = 4 and j = 3. An independent set of triples takes at most one end from each of the two edges and possibly the isolated triple. An independent set containing the double must miss its three neighbors among the six positive vertices. Either way a row has at most three positive entries, along with at most four private entries.
+
+Section 164 now restores every pair without losing an edge, raising the lower bound on w by two to 30. This contradiction excludes (5,23,40) at 128 edges.
+
+### 437   Remaining long rows
+
+At forty incidences remove (6,19,40) and (7,14,40) at 126 edges and (5,23,40) at 128 edges. This leaves 401, 392, 309, 201 and 94 combinations at 126 through 130 edges, totaling 1,397 in source. With §§263–264 the total is 1,391. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
