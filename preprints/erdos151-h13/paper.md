@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–495 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–507 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -5347,6 +5347,140 @@ The pair Q cannot lie in K. Suppose it lies outside K. On each isolated edge the
 ### 495   The remaining multiplicities
 
 By §399 we have s ≤ 47 and by §374 four doubles are impossible in the fork. Thus D = 3, p = 20 and t = 4. Either P or Q occurs twice. With the center fixed and the two isolated edges ordered and oriented, the row checks allow 72 choices for each multiplicity. This restriction leaves the totals in §489 unchanged. At (3,22,47) there are only two doubles and the alternative of §403 remains. Lean is UNVERIFIED. All four formal tests and general Erdős #151 remain open.
+
+---
+
+# Six positive vertices at five blanks
+
+## Degree five and the restoration gain
+
+### 496   Two possible inventories
+
+In the long test take (t,p,s) = (5,23,41) and e = 127 or 128. Let T be the triples, r their number and q the number of vertices carrying four marks. The six positive vertices carry eighteen marks, so r + 2q = 6 and there are q doubles. By §228 the triples and the four-mark vertices with their disjoint neighborhoods require
+
+> 2r + (136 − e)q ≤ 272 − 2e.
+
+Hence q ≤ 1. Use w, R and G as in §358. The blank degree sum inside the blanks is four by the reservation argument of §434. With one more incidence the lower bound there falls by 28. Thus
+
+> 2(R + G) ≤ w + 24.
+
+### 497   Which fives reduce the gain?
+
+Set e = 127. Write f for the number of vertices of degree five, B for those among them carrying at least three marks and b for their number. In the notation of §485 put v = 2(i + 2[blank] + [private]) + 4[i = 4] and a = g + 2[vertex in B]. The fourteen possible pairs of label size i and degree d give
+
+> 20 + v ≤ a + 3d + 6u + 3[d = 5],
+
+> 3[d < 8] + v ≤ a + 3u + 4.
+
+With K the vertices below degree eight these sum to G + 2b ≥ 30 + 4q − 3f and G + 2b ≥ 3|K| + 4q − 6. Use the second for |K| ≥ 11. Otherwise §484 gives f ≤ 1. Either way G + 2b ≥ 27 + 4q.
+
+---
+
+# Spare degrees at 127 edges
+
+## The blanks separate the two weight bounds
+
+### 498   Removing the four-mark vertex
+
+Remove the four-mark vertex if present, leaving a set V of r triples and q doubles. The removed vertex can see only the double in V. This costs at most 6q in w. Since at most one double remains, the contribution inside V is four times the sum l of degrees in V over T.
+
+On a triple edge the endpoint degrees in V sum to at most 3 + q by §§359–361, or 2 + q if R < 6. Thus 2l ≤ r(3 + q), or r(2 + q) in the latter case. When q = 0, l is even, so l ≤ 8 or 6 respectively. For q = 1 the same bounds follow from r = 4. Therefore
+
+> w ≤ 32 + 6q,     and if R < 6 then w ≤ 24 + 6q.
+
+### 499   Paying for two neighborhoods
+
+By §306 we have b ≤ 2. If R ≥ 6, §§496–497 require w ≥ 34 + 8q, impossible. Suppose R < 6. Reserve two units of deficit per triple as in §368. The remaining spare totals 18 − 2r = 6 + 4q.
+
+Each member of B needs six units of deficit on its neighbors by §482. It sees at most one triple by §360 or none if it carries four marks. Thus it needs at least four spare units. Two members have disjoint neighborhoods by §391. A four-mark vertex cannot be in either neighborhood, so its own three units remain outside. This would require 8 + 3q ≤ 6 + 4q.
+
+Hence b ≤ 1. Now w ≥ 26 + 8q, again impossible. This excludes (5,23,41) at 127 edges.
+
+---
+
+# Four full marks at one vertex
+
+## The full private groups at 39 incidences
+
+### 500   Equality after one deletion
+
+Temporarily take (t,p,s) = (4,24,39). The degree budget gives 2e ≤ 263, hence e ≤ 131. Suppose x carries four marks. The remaining positive vertices must be one triple and four doubles. By §309 we have w ≤ 24. Indeed only one double can meet x since its two missing marks have eight private vertices in ten places. Removing x leaves weight six and ordered weight at most eighteen.
+
+By §308, counting all six rows at each blank gives w ≥ 12 + 2G. The gain at x is six. Thus w = 24, x meets one double y, and every other gain vanishes. In particular the triple has degree five, like x, and every vertex outside the six positive vertices has degree eight.
+
+### 501   Removing the neighbor as well
+
+Write S for the sum of degrees on the neighbors of x. We have S ≤ 131 − 93 = 38. The private count at this center is at most twenty. As in §482, if f vertices are beyond distance two then 61 ≤ S + 20 + 2f, so f ≥ 2.
+
+These distant vertices have degree at most seven and must be among the four positive vertices other than x and y. Neither meets y. Also y cannot meet the triple, since two vertices of degree five have no common neighbor. Thus y sees weight at most two among the four.
+
+Deleting x then y costs at most six then four in w. The remaining weight is five, giving ordered weight at most twelve. Thus w ≤ 22, a contradiction. At (4,24,39) only three triples and three doubles remain. The external endpoint search of §§192–195 still applies to that inventory.
+
+---
+
+# One possible center at 128 edges
+
+## Returning to five blanks and 41 incidences
+
+### 502   Three contacts in one block
+
+Resume §496 with e = 128. A center is a triple with at least two neighbors in T. Its label and the complementary label together occur at least three times. By §318 a block of k copies with both labels present needs at least 33 + 4k − 42 contacts from blanks to that block. Section 359 allows just three such contacts altogether.
+
+Consequently the block has exactly three copies, one at the center and two on the other side. No second center lies in this block or in another one. Thus the internal degree sum M of T is at most r + 1. Since r and M are even we have M ≤ r.
+
+### 503   A five cannot exhaust the spare
+
+Let z denote the spare of §368, reserving two units of deficit per triple. A vertex x of degree five needs at least five units of deficit on its neighbors by §229. If n(x) counts its triple neighbors, the neighbors need at least 5 − 2n(x) spare units.
+
+If all spare lies at x and its neighbors, every vertex y beyond distance two has zero spare and so do its neighbors. Yet y has degree at most seven. Thus y is a triple. Its neighbors owe at least three units of deficit by §368, so at least two must be triples. This makes y a center.
+
+As in §501 the sum S is now at most 128 − 93 = 35, so at least three vertices lie beyond distance two. This contradicts §502. Hence some spare must remain outside the closed neighborhood of every five.
+
+---
+
+# Six triples form a matching
+
+## The cost of the last possible center
+
+### 504   The gain at 128 edges
+
+A four-mark vertex has degree five, contributes three spare units and sees no triple. Its closed neighborhood needs at least eight units. But q = 1 would give r = 4 and total spare 16 − 2r = 8, contrary to §503.
+
+Thus all six positive vertices are triples. The spare total is four. A triple of degree five pays one itself, so by §503 it must see at least two triples. Write b for the number of these fives. They are centers, hence b ≤ 1.
+
+The triples spend 12 + b units of deficit. Summing their gains and charging at least three per missing degree elsewhere gives
+
+> G ≥ 2(6 − b) + 3(4 − b) = 24 − 5b.
+
+### 505   Restore every pair
+
+Now w = 4M ≤ 24 by §502. Thus §496 requires R + G ≤ 24, so R ≤ 5b ≤ 5. A center costs at least six in R, since three contacts to triples are necessary. Hence b = 0 and there is no center.
+
+This forces G ≥ 24, w = 24 and M = 6. The six triples have degree at most one in T, so they form three disjoint edges. Each row is independent. It takes at most three triples and at most four private vertices, giving length at most seven. As in §436 all fifteen pairs now permit restoration without the possible loss of one edge. This replaces 24 by 22 on the right in §496, a contradiction.
+
+---
+
+# Five blanks through 128 edges
+
+## Two exclusions and the remaining tests
+
+### 506   At most 22 private vertices
+
+In the long test take five blanks, at most 128 edges and at most 41 incidences. There are at least 126 edges and at least forty incidences by the earlier bounds. At forty the private count is at most 22 by §§289, 367 and 436. At 41 the same conclusion follows from §§367, 499 and 505.
+
+### 507   Remaining combinations
+
+Sections 499 and 505 each remove (5,23,41). Section 501 restricts an inventory without changing the scalar lists. The counts below include the external exclusions of §§263–264 only in the last column.
+
+| Edges | Source | With external exclusions |
+| 126 | 401 | 400 |
+| 127 | 387 | 385 |
+| 128 | 305 | 303 |
+| 129 | 199 | 198 |
+| 130 | 93 | 93 |
+| Total | 1,385 | 1,379 |
+
+The endpoints retain 30 and three entries, or 28 and three with §§192–195. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
