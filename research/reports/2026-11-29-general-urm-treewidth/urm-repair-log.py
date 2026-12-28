@@ -35,8 +35,9 @@ ERROR = re.compile(
 LOCATION = r"[^\n]*?\.lean(?::\d+){0,2}:[ \t]*"
 HEADER = re.compile(
     rf"^[ \t]*(?:info:[ \t]*)?(?:{LOCATION})?(?:info:[ \t]*)?"
-    r"'(\S+?)'\s+(?=does not depend\b|depends\b)", re.M
+    r"'(\S+?)'(?=\s|$)\s*", re.M
 )
+VERB = re.compile(r"(?:does not depend|depends)\b")
 BODY = re.compile(
     r"(?:does not depend on any axioms|"
     r"depends on axioms:\s*\[([^\[\]]*)\])[ \t]*$", re.M
@@ -71,6 +72,10 @@ def inspect(log, required=REPAIRS):
     # A complete earlier report must not hide a malformed second one.
     for header in HEADER.finditer(log):
         name = header.group(1)
+        # For queried declarations even a truncated second header matters.
+        # Other quoted diagnostics are unrelated unless they start a report.
+        if name not in required and not VERB.match(log, header.end()):
+            continue
         body = BODY.match(log, header.end())
         if body is None:
             raise ValueError(f"malformed axiom report for {name}")
@@ -98,6 +103,7 @@ def self_test():
     full = "\n".join([good, *other])
     valid = (
         (good, REPAIRS),
+        ("'Other.example' is deprecated\n" + full, names),
         (good.replace(good.split("]\n")[0] + "]", first), REPAIRS),
         (full, names),
         ("info: URMRankLoss.lean:100:0: " + good, REPAIRS),
@@ -122,6 +128,9 @@ def self_test():
     for name in REPAIRS:
         invalid.append((good.replace(f"'{name}'", "'Other.missing'"), REPAIRS))
     for suffix in (
+        f"'{REPAIRS[0]}'",
+        f"'{REPAIRS[0]}' depen",
+        f"info: URMRankLoss.lean:100:0: '{REPAIRS[0]}' does not dep",
         f"'{REPAIRS[0]}' depends on axio",
         f"'{REPAIRS[0]}' does not depend on",
         f"info: '{REPAIRS[0]}' depends on axioms: [unexpected]",
