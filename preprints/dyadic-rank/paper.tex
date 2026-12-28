@@ -15623,4 +15623,237 @@ are $65\cdot4^2=1040$ together and
 $65\cdot3^2=585$ in each padded call. They win
 in the tested order, giving $1170>1040$.
 \endgroup
+
+\page{Reserving the blank in the rank estimate}
+\begingroup\small
+Write $H$ for order depth and
+$D(a)=a(a+1)/2-1$ for $a\ge1$, with $D(0)=0$.
+At a directed sibling cut of rank at most $d$
+the number of distinct \emph{nonempty} traces
+is at most
+\[
+                         q=2^d-1 .
+\]
+This holds even if every row is nonempty.
+
+\head{Why one tag is unavailable.}
+Take the selected columns of Section 267.
+In the transposed projection identity each original
+column is recovered, after multiplication by the
+nonzero Gram determinant, from these selected columns.
+If a row is zero at all selected positions, the
+identity forces zero at every position. Thus the
+tag of a nonempty row cannot be empty.
+Distinguishing the rows now uses only the nonempty
+subsets of at most $d$ positions. This is
+\code{MomentShelter.nonblank\_le}.
+
+\head{Along the tree.}
+Use this estimate in both directions at every split.
+With the shared blank the alphabet size is at most
+$2q+1$. The three restrictions of Section 286
+give at most $6q+1$ letters after filtering.
+For any common alphabet bound $b\ge1$ the mass
+at remaining depth $j$ and arity $a$ satisfies
+\[
+                      R_j(a)\le 2^j b^{D(a)} .
+\]
+Indeed the unsplit term adds the two child estimates.
+The other term decreases arity, paying $b^a$
+for $a\ge2$ and one otherwise. The exponents
+telescope by $D(a)-D(a-1)=a$ for $a\ge2$.
+The base is one. Unlike a bound on full incident
+labels, this argument requires no control over
+extensions of a trace.
+
+At $d=1$ the two bases are three and seven.
+The latter is attainable locally. Section 322
+tests a complete bipartite cut of three vertices
+on each side with all three restrictions nonempty
+and distinct in both directions.
+\endgroup
+
+\page{Blocks on one side and small ranks on the other}
+\begingroup\small
+Assume a blank root, symmetric support and two
+conditions on the \emph{original} lists.
+Any two full rows from the left half are equal
+or disjoint. In the right subtree both directed
+sibling ranks are at most $d$. There is no rank
+condition on the left half in this estimate.
+
+\head{The two charges.}
+The first call adds only empty rows to its family,
+so Section 309 gives $I_0\le n+2e_0$.
+The second call erases the left rows.
+Multiplying by a diagonal mask cannot increase
+a cut rank. Its root cut and its left subtree
+are blank even after filtering. On the right
+apply Section 318 with $q=2^d-1$ and put
+$A=(6q+1)^{D(k)}$. Then
+\[
+ \begin{aligned}
+ Z &\le 3n+2+3e+2^H A,\\
+ Z &\le 3n+2+3e+2^{H-1}(1+A)\qquad(H\ge1).
+ \end{aligned}
+\]
+For the second line use that a blank split adds the
+child masses at the same arity. Each padded leaf
+on the inactive side costs exactly one.
+Theorems \code{separated} and \code{sharpen} use
+the two hypotheses above. If filtering leaves the
+second call unchanged, take $A=(2q+1)^{D(k)}$
+in both estimates.
+
+\head{Rank scale.}
+For $p\ge3$ and $r\ge1$ set $Q=er+(n+1)T$
+as in Section 307. Since $2^H\le2(n+1)$ and
+$T\ge1$, the first estimate gives
+\[
+           \text{charge}+C\le (3+2A)Q\rho .
+\]
+In particular the coefficient is constant for
+fixed $p,d$. For growing $d$ with $A\le T$,
+\code{variable\_right} gives $5Q\rho$.
+More generally $2^HA\le cQ$ suffices for
+$(3+c)Q\rho$. These are conditional estimates
+for the stated charge.
+\endgroup
+
+\page{Paying for the staircase with the incidences}
+\begingroup\small
+Specialize Section 319 to $p=3$, $d=1$,
+$n=2^H\ge2$ and $e\ge n(6r^3+1)$.
+The following sufficient conditions use the
+input lists and weights.
+
+\head{Keeping all arcs on the right.}
+At each nonisolated right vertex require at least
+three distinct neighbours, a nonzero first endpoint
+weight and some nonzero middle weight. Along any
+arc $x\to y$ in that call, $x$ passes the source
+test. By symmetry $y$ has a neighbour in each
+direction and passes the middle test. Thus the
+first alternative in the filter keeps the arc.
+The witnessing middle role may vary with $y$.
+The second endpoint weights can even vanish.
+
+\head{Two thresholds.}
+Now $D(5)=14$. Under the preceding conditions use
+$A=3^{14}$, and for arbitrary bounded signed weights
+use $A=7^{14}$. With $a=(1+A)/2$ Section 319 gives
+$Z\le3n+2+3e+na$. If $r\ge t\ge3$ and
+\[
+                   a+5\le(6t^3+1)(t-3),
+\]
+then $n(a+5)\le e(r-3)$, so $Z\le er$.
+For base three take $t=32$. Even the coarser
+$a=3^{14}$ works here. For base seven take
+$t=512$ and $a=339\,111\,536\,425$.
+These give $\text{charge}+C\le er\rho$.
+Theorems \code{stair\_units} and \code{stair\_half}
+supply the respective estimates.
+
+\head{Changing the choice of program.}
+Section 310 meets the first set of conditions.
+For $r\ge256$ its old request exceeds $rQ$,
+whereas the new coefficient is at most $er$.
+Theorem \code{bypass} compares $rZ$ with the old
+request under the count hypotheses of Section 311.
+It does not compare elapsed times or assert a
+strict reduction in tape length at every such $r$.
+The family-to-hypothesis calculation remains written.
+\endgroup
+
+\page{The same graph in a different order}
+\begingroup\small
+Exchange the middle two quarters in Section 310.
+Use all weights one and keep only powers of two
+$r\ge2^{23}$ here. The blocks now join the first
+and third quarters. The staircases occupy the
+second and fourth quarters with no component split
+between them. No degree, full row or weight changes.
+In particular $e,I,U,V,W$ stay fixed. Sibling
+ranks still have maximum $r$, now attained at the
+root. The following description of the family is
+a written argument.
+
+\head{The new root.}
+There are $r$ different nonempty traces in each
+direction, supported on disjoint sides, so the
+root alphabet has $2r+1$ letters. Both children
+have blank central cuts. Within the quarters the
+block parts have no internal arcs and the staircase
+alphabets have size at most three. Write $R'$ for
+the keyed mass of the reordered host.
+At arity five the unsplit term is at most
+$n3^{14}$. The split term uses arity four below
+the root, hence costs between $n(2r+1)^5$
+and $n(2r+1)^5 3^9$. Consequently
+\[
+   16nr^5\le R'\le3^{14}nr^5<nr^6\le\min(I,U,V,W).
+\]
+Here $3^{14}<2^{23}$ and the last comparison
+uses Section 310 and the block contribution to $W$.
+
+\head{The gate.}
+The crossing forces the single original call.
+Section 311 gives $rQ\le7nr^5$, so the requested
+prefix still exceeds $rQ$. Once the selector fits,
+the charge also exceeds $rQ$, even on a later
+refusal. Theorem \code{MomentDuo.reordered}
+takes the crossing, incidence and count inequalities
+as assumptions. This example concerns the automatic
+root test. The old two colours still separate the
+graph, but finding and pricing a suitable partition
+in general remains open.
+\endgroup
+
+\page{Checks of separation, delivery and the rank estimates}
+\begingroup\small
+Two further bounded Python models ran independently
+of Lean with assertions enabled.
+
+\head{Separation and delivery.}
+All $4\,166$ loopless directed supports through order
+four, with repeated raw entries and every colouring,
+gave $66\,067$ tests. The $8\,965$ closed cases
+compared $107\,034$ signed pins including $18\,554$
+negative entries. Separate delivery tests had
+16 first and 14 second refusals. The 18 answers
+included nine exact fits, 16 merges and two fallbacks.
+The four short routes ran 552 prime sweeps.
+Eight final totals cancelled with nonzero pins.
+Keyed examples tested the choice only.
+
+For the two-head merge, $4\,599$ synthetic cases
+used every control pattern through eight words at
+nine widths from two to 64. They checked $516\,384$
+bits and $6\,745\,266$ operations including readback.
+Among $11\,323$ interval tests with synthetic work
+writes there were $4\,802$ fits, including $2\,058$
+with a reused part of the first workspace.
+
+\head{Charges and alphabets.}
+On $4\,642$ hosts all $46\,420$ individual comparisons
+of the two sets of five counts held. Among $69\,380$
+directed cuts, $25\,728$ were nonblank and $24\,580$
+of these attained the nonblank rank bound.
+There were $4\,640$ padded estimates, including
+766 unchanged right calls. One order 128 example
+attained $64(1+3^{14})$. A separate calculation
+tested both thresholds in $6\,336$ arithmetic cases.
+Twelve small mixed hosts were built and eight
+reordered. The large counts used only integer
+arithmetic, with 32 original and 12 reordered cases.
+
+\head{Status.}
+Sections 313--322 are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. The unrestricted rank bound
+and full physical costs remain open, including
+temporary banks, dictionaries, formula construction,
+addressing, arithmetic, wiring and control. The
+coordinator still needs to build, audit axioms,
+replay the kernel checks and regenerate the PDF.
+\endgroup
 \end{document}
