@@ -15,8 +15,8 @@ def stage (a q d : List Bool) : Pending × ℕ :=
   let j := portCopy q
   let k := portCopy d
   let h := portCopy j.kept
-  let u := pair .raiseBit i.kept j.made false
-  let v := pair .lowerBit i.made k.made false
+  let u := Shuttle.word .raiseBit i.kept j.made false
+  let v := Shuttle.word .lowerBit i.made k.made false
   let w := portCopy v.bits
   (⟨h.made,w.made,u.bits,w.kept,h.kept,k.kept⟩,
     i.extra+j.extra+k.extra+h.extra+u.work+v.work+w.extra)
@@ -24,13 +24,13 @@ def stage (a q d : List Bool) : Pending × ℕ :=
 theorem stage_eq (a q d : Bus m) :
     stage (List.ofFn a) (List.ofFn q) (List.ofFn d) =
       (stageMasks (List.ofFn a) (List.ofFn q) (List.ofFn d),121*m+19) := by
-  simp only [stage,stageMasks_eq,portCopy_eq,duplicate_eq,pair_eq,expected,List.length_ofFn,
+  simp only [stage,stageMasks_eq,portCopy_eq,duplicate_eq,Shuttle.word_eq,pair_eq,expected,List.length_ofFn,
     forkFee,pairFee,gates]
   congr 1 <;> omega
 
 def commit (v : Pending) (take : Bool) : (List Bool × List Bool) × ℕ :=
-  let q := pair (.switch take) v.yes v.oldQ false
-  let d := pair (.switch take) v.oldD v.no false
+  let q := Shuttle.word (.switch take) v.yes v.oldQ false
+  let d := Shuttle.word (.switch take) v.oldD v.no false
   ((q.bits,d.bits),q.work+d.work)
 
 theorem commit_eq (a q d : Bus m) (take : Bool) :
@@ -38,7 +38,7 @@ theorem commit_eq (a q d : Bus m) (take : Bool) :
     commit v take = (commitMasks v take,34*m+4) := by
   dsimp only
   rw [commitMasks_eq,stageMasks_eq]
-  simp only [commit,pair_eq,expected,Pulse.update,pairFee,gates]
+  simp only [commit,Shuttle.word_eq,pair_eq,expected,Pulse.update,pairFee,gates]
   congr 1 <;> omega
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision

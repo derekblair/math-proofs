@@ -27,7 +27,7 @@ def decideWord (x y : List Bool) : Path → (Path × Bool × List Bool) × ℕ
     ((.down,z.1.2,z.1.1),z.2)
   | .up h =>
     let a := Spindle.popZero h
-    let u := pair (.credit a.bit) y x false
+    let u := Shuttle.word (.credit a.bit) y x false
     ((.up a.head,a.bit,u.bits),a.work+u.work)
 
 theorem decide_up {d : ℕ} (bit : Bool) (xs f : List Bool) (x y : Bus d) :

@@ -8,7 +8,7 @@ variable {n : ℕ}
 /-- Keep the carry only. The difference is drained through
 the failed test, including when all its bits are zero. -/
 def compareBits (xs ys : List Bool) : Bool × ℕ :=
-  let u := pair .subtract xs ys true
+  let u := Shuttle.word .subtract xs ys true
   let z := Spindle.drain ⟨u.bits,[]⟩
   (u.carry,u.work+z.2)
 
@@ -16,7 +16,7 @@ theorem compareBits_eq (x y : Bus (n+1)) :
     compareBits (List.ofFn x) (List.ofFn y) =
       ((wins n x y).value,23*(n+1)+3) := by
   have h (v : List Bool) := (Spindle.drain_eq ⟨v,[]⟩).2.1
-  simp only [compareBits,pair_eq,h,expected,List.length_ofFn,wins,pairFee,Decision.gates]
+  simp only [compareBits,Shuttle.word_eq,pair_eq,h,expected,List.length_ofFn,wins,pairFee,Decision.gates]
   congr 1 <;> omega
 
 def bias (xs : List Bool) :=

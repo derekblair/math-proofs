@@ -9,7 +9,7 @@ open Forest.Stream.Returns (Head putBit getBit)
 variable {n m : ℕ}
 
 def switchCell (a : Bool) (x y : List Bool) : List Bool × ℕ :=
-  let u := pair (.switch a) x y false
+  let u := Shuttle.word (.switch a) x y false
   (u.bits,u.work)
 
 theorem switchCell_eq (a : Bool) (x y : Cell n m) :
@@ -17,7 +17,7 @@ theorem switchCell_eq (a : Bool) (x y : Cell n m) :
       (mixWords a (record (cellLayout n m) x) (record (cellLayout n m) y),
         17*cellBits n m+2) := by
   have same (u v : List Bool) : mixWords a u v = (Serial.choose a u v).bits := rfl
-  simp only [switchCell,record,pair_eq,expected,same,Serial.choose_eq,pairFee,gates] <;> rfl
+  simp only [switchCell,record,Shuttle.word_eq,pair_eq,expected,same,Serial.choose_eq,pairFee,gates] <;> rfl
 
 /-- Both assembled cells are consumed by a serial switch. The
 port counter excludes the core, charged separately per block. -/

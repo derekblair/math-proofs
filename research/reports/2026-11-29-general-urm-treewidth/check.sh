@@ -846,6 +846,10 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMMillTable \
         URMShuttleLogic \
         URMShuttleAction \
+        URMShuttleCycle \
+        URMShuttlePath \
+        URMShuttleOrder \
+        URMShuttleRun \
         URMMillPasses \
         URMMillScores \
         URMMillCore \

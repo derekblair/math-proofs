@@ -1,4 +1,4 @@
-import URMMillTable
+import URMShuttleRun
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.Mill
 open Forest.Stream.Returns (Head putBit getBit)
@@ -18,30 +18,30 @@ theorem multiplyBits_eq (x y : Bus d) :
   rw [multiplyBits,eq] <;> rfl
 
 def sumBits (xs ys : List Bool) : List Bool × ℕ :=
-  let z := pair .plus xs ys false
+  let z := Shuttle.word .plus xs ys false
   (z.bits,z.work)
 
 def jointBits (a b : Bool) (xs ys : List Bool) : List Bool × ℕ :=
-  let z := pair (.joint a b) xs ys false
+  let z := Shuttle.word (.joint a b) xs ys false
   (z.bits,z.work)
 
 def muxBits (a : Bool) (xs ys : List Bool) : List Bool × ℕ :=
-  let z := pair (.switch a) xs ys false
+  let z := Shuttle.word (.switch a) xs ys false
   (z.bits,z.work)
 
 theorem sumBits_eq (x y : Bus d) :
     sumBits (List.ofFn x) (List.ofFn y) = (List.ofFn (add d x y).value,19*d+2) := by
-  rw [sumBits,pair_eq] <;> rfl
+  rw [sumBits,Shuttle.word_eq,pair_eq] <;> rfl
 
 theorem jointBits_eq (a b : Bool) (x y : Bus d) :
     jointBits a b (List.ofFn x) (List.ofFn y) =
       (List.ofFn (Circuit.combine d a b x y).value,21*d+2) := by
-  rw [jointBits,pair_eq] <;> rfl
+  rw [jointBits,Shuttle.word_eq,pair_eq] <;> rfl
 
 theorem muxBits_eq (a : Bool) (x y : Bus d) :
     muxBits a (List.ofFn x) (List.ofFn y) =
       (List.ofFn (selectBus d a x y).value,17*d+2) := by
-  rw [muxBits,pair_eq] <;> rfl
+  rw [muxBits,Shuttle.word_eq,pair_eq] <;> rfl
 
 def passBoth (l r : Bool) (xs ys zs : List Bool) : List Bool × ℕ :=
   let a := muxBits l zs ys
