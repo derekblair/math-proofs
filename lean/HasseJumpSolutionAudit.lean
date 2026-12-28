@@ -4,6 +4,7 @@ import MathProofs.HasseJump.SolutionLeast
 import MathProofs.HasseJump.BagWidths
 import MathProofs.HasseJump.BagPowerCost
 import MathProofs.HasseJump.BagBankTime
+import MathProofs.HasseJump.BagActiveMatching
 import MathProofs.HasseJump.BagBankFPT
 
 /-! # Focused audit for the automatic solver and its two numerical reports
@@ -559,6 +560,192 @@ end BankTimeAudit
 #print axioms HasseJump.Frontier.Exact.Power.no_fpt_writer
 #print axioms HasseJump.Frontier.Exact.Power.no_fpt_final
 
+#check HasseJump.Frontier.Exact.Active.extra
+#check HasseJump.Frontier.Exact.Active.expand
+#check HasseJump.Frontier.Exact.Active.expand_pass
+#check HasseJump.Frontier.Exact.Active.table
+#check HasseJump.Frontier.Exact.Active.table_length
+#check HasseJump.Frontier.Exact.Active.present
+#check HasseJump.Frontier.Exact.Active.core
+#check HasseJump.Frontier.Exact.Active.table_size
+#check HasseJump.Frontier.Exact.Active.pts_incident
+#check HasseJump.Frontier.Exact.Active.pts_vertices
+#check HasseJump.Frontier.Exact.Active.pts_isolates
+#check HasseJump.Frontier.Exact.Active.pts_extra
+#check HasseJump.Frontier.Exact.Active.pts_expand
+#check HasseJump.Frontier.Exact.Active.pts_table
+#check HasseJump.Frontier.Exact.Active.allowance
+#check HasseJump.Frontier.Exact.Active.test
+#check HasseJump.Frontier.Exact.Active.test_iff
+#check HasseJump.Frontier.Exact.Active.bounded
+#check HasseJump.Frontier.Exact.Active.bounded_power
+#check HasseJump.Frontier.Exact.Active.report
+#check HasseJump.Frontier.Exact.Active.guarded
+#check HasseJump.Frontier.Exact.Active.enabledAt
+#check HasseJump.Frontier.Exact.Active.guarded_eq
+#check HasseJump.Frontier.Exact.Active.guarded_spec
+#check HasseJump.Frontier.Exact.Active.fits
+#check HasseJump.Frontier.Exact.Active.fits_exact
+#check HasseJump.Frontier.Exact.Active.fits_of_enabled
+#check HasseJump.Frontier.Exact.Active.extends_old
+#check HasseJump.Frontier.Exact.Active.pts_report
+#check HasseJump.Frontier.Exact.Active.report_time
+#check HasseJump.Frontier.Exact.Active.guarded_time
+#check HasseJump.Frontier.Exact.Active.fpt_guarded
+#check HasseJump.Frontier.Exact.Active.exact_on
+#check HasseJump.Frontier.Exact.Active.OnFamily
+#check HasseJump.Frontier.Exact.Active.OnFamily.add
+#check HasseJump.Frontier.Exact.Active.OnFamily.poly
+#check HasseJump.Frontier.Exact.Active.smallTable
+#check HasseJump.Frontier.Exact.Active.small_of_writer
+#check HasseJump.Frontier.Exact.Active.writer_of_small
+#check HasseJump.Frontier.Exact.Active.writer_iff
+#check HasseJump.Frontier.Exact.Active.joint_of_small
+#check HasseJump.Frontier.Exact.Active.lift_length
+#check HasseJump.Frontier.Exact.Active.matching
+#check HasseJump.Frontier.Exact.Active.matching_width
+#check HasseJump.Frontier.Exact.Active.matching_length
+#check HasseJump.Frontier.Exact.Active.no_matching_writer
+#check HasseJump.Frontier.Exact.Active.no_fpt_reduced
+#check HasseJump.Frontier.Exact.Active.searchAt
+#check HasseJump.Frontier.Exact.Active.reject
+#check HasseJump.Frontier.Exact.Active.least
+#check HasseJump.Frontier.Exact.Active.bestTape
+#check HasseJump.Frontier.Exact.Active.searchAt_iff
+#check HasseJump.Frontier.Exact.Active.least_eq
+#check HasseJump.Frontier.Exact.Active.bestTape_spec
+#check HasseJump.Frontier.Exact.Active.joint
+#check HasseJump.Frontier.Exact.Active.joint_spec
+#check HasseJump.Frontier.Exact.Active.incident
+#check HasseJump.Frontier.Exact.Active.vertices
+#check HasseJump.Frontier.Exact.Active.isolates
+#check HasseJump.Frontier.Exact.Active.support
+#check HasseJump.Frontier.Exact.Active.in_support
+#check HasseJump.Frontier.Exact.Active.endpoints
+#check HasseJump.Frontier.Exact.Active.vertices_eq
+#check HasseJump.Frontier.Exact.Active.isolates_eq
+#check HasseJump.Frontier.Exact.Active.vertices_length
+#check HasseJump.Frontier.Exact.Active.key_in
+#check HasseJump.Frontier.Exact.Active.separate
+#check HasseJump.Frontier.Exact.Active.pts_searchAt
+#check HasseJump.Frontier.Exact.Active.pts_least
+#check HasseJump.Frontier.Exact.Active.pts_bestTape
+#check HasseJump.Frontier.Exact.Active.ActivePad
+#check HasseJump.Frontier.Exact.Active.pts_padded
+#check HasseJump.Frontier.Exact.Active.bestTape_time
+#check HasseJump.Frontier.Exact.Active.joint_time
+#check HasseJump.Frontier.Exact.Active.reducedTable
+#check HasseJump.Frontier.Exact.Active.reduced_length
+#check HasseJump.Frontier.Exact.Active.pts_reduced
+#check HasseJump.Frontier.Exact.Active.reduced_time
+#check HasseJump.Frontier.Exact.Active.affordable_of_fits
+#check HasseJump.Frontier.Exact.Active.fits_of_affordable
+#check HasseJump.Frontier.Exact.Active.affordable_iff_enabled
+#check HasseJump.Frontier.Exact.Active.discrete_length
+#check HasseJump.Frontier.Exact.Active.discrete_exact
+#print axioms HasseJump.Frontier.Exact.Active.extra
+#print axioms HasseJump.Frontier.Exact.Active.expand
+#print axioms HasseJump.Frontier.Exact.Active.expand_pass
+#print axioms HasseJump.Frontier.Exact.Active.table
+#print axioms HasseJump.Frontier.Exact.Active.table_length
+#print axioms HasseJump.Frontier.Exact.Active.present
+#print axioms HasseJump.Frontier.Exact.Active.core
+#print axioms HasseJump.Frontier.Exact.Active.table_size
+#print axioms HasseJump.Frontier.Exact.Active.pts_incident
+#print axioms HasseJump.Frontier.Exact.Active.pts_vertices
+#print axioms HasseJump.Frontier.Exact.Active.pts_isolates
+#print axioms HasseJump.Frontier.Exact.Active.pts_extra
+#print axioms HasseJump.Frontier.Exact.Active.pts_expand
+#print axioms HasseJump.Frontier.Exact.Active.pts_table
+#print axioms HasseJump.Frontier.Exact.Active.allowance
+#print axioms HasseJump.Frontier.Exact.Active.test
+#print axioms HasseJump.Frontier.Exact.Active.test_iff
+#print axioms HasseJump.Frontier.Exact.Active.bounded
+#print axioms HasseJump.Frontier.Exact.Active.bounded_power
+#print axioms HasseJump.Frontier.Exact.Active.report
+#print axioms HasseJump.Frontier.Exact.Active.guarded
+#print axioms HasseJump.Frontier.Exact.Active.enabledAt
+#print axioms HasseJump.Frontier.Exact.Active.guarded_eq
+#print axioms HasseJump.Frontier.Exact.Active.guarded_spec
+#print axioms HasseJump.Frontier.Exact.Active.fits
+#print axioms HasseJump.Frontier.Exact.Active.fits_exact
+#print axioms HasseJump.Frontier.Exact.Active.fits_of_enabled
+#print axioms HasseJump.Frontier.Exact.Active.extends_old
+#print axioms HasseJump.Frontier.Exact.Active.pts_report
+#print axioms HasseJump.Frontier.Exact.Active.report_time
+#print axioms HasseJump.Frontier.Exact.Active.guarded_time
+#print axioms HasseJump.Frontier.Exact.Active.fpt_guarded
+#print axioms HasseJump.Frontier.Exact.Active.exact_on
+#print axioms HasseJump.Frontier.Exact.Active.OnFamily
+#print axioms HasseJump.Frontier.Exact.Active.OnFamily.add
+#print axioms HasseJump.Frontier.Exact.Active.OnFamily.poly
+#print axioms HasseJump.Frontier.Exact.Active.smallTable
+#print axioms HasseJump.Frontier.Exact.Active.small_of_writer
+#print axioms HasseJump.Frontier.Exact.Active.writer_of_small
+#print axioms HasseJump.Frontier.Exact.Active.writer_iff
+#print axioms HasseJump.Frontier.Exact.Active.joint_of_small
+#print axioms HasseJump.Frontier.Exact.Active.lift_length
+#print axioms HasseJump.Frontier.Exact.Active.matching
+#print axioms HasseJump.Frontier.Exact.Active.matching_width
+#print axioms HasseJump.Frontier.Exact.Active.matching_length
+#print axioms HasseJump.Frontier.Exact.Active.no_matching_writer
+#print axioms HasseJump.Frontier.Exact.Active.no_fpt_reduced
+#print axioms HasseJump.Frontier.Exact.Active.searchAt
+#print axioms HasseJump.Frontier.Exact.Active.reject
+#print axioms HasseJump.Frontier.Exact.Active.least
+#print axioms HasseJump.Frontier.Exact.Active.bestTape
+#print axioms HasseJump.Frontier.Exact.Active.searchAt_iff
+#print axioms HasseJump.Frontier.Exact.Active.least_eq
+#print axioms HasseJump.Frontier.Exact.Active.bestTape_spec
+#print axioms HasseJump.Frontier.Exact.Active.joint
+#print axioms HasseJump.Frontier.Exact.Active.joint_spec
+#print axioms HasseJump.Frontier.Exact.Active.incident
+#print axioms HasseJump.Frontier.Exact.Active.vertices
+#print axioms HasseJump.Frontier.Exact.Active.isolates
+#print axioms HasseJump.Frontier.Exact.Active.support
+#print axioms HasseJump.Frontier.Exact.Active.in_support
+#print axioms HasseJump.Frontier.Exact.Active.endpoints
+#print axioms HasseJump.Frontier.Exact.Active.vertices_eq
+#print axioms HasseJump.Frontier.Exact.Active.isolates_eq
+#print axioms HasseJump.Frontier.Exact.Active.vertices_length
+#print axioms HasseJump.Frontier.Exact.Active.key_in
+#print axioms HasseJump.Frontier.Exact.Active.separate
+#print axioms HasseJump.Frontier.Exact.Active.pts_searchAt
+#print axioms HasseJump.Frontier.Exact.Active.pts_least
+#print axioms HasseJump.Frontier.Exact.Active.pts_bestTape
+#print axioms HasseJump.Frontier.Exact.Active.ActivePad
+#print axioms HasseJump.Frontier.Exact.Active.pts_padded
+#print axioms HasseJump.Frontier.Exact.Active.bestTape_time
+#print axioms HasseJump.Frontier.Exact.Active.joint_time
+#print axioms HasseJump.Frontier.Exact.Active.reducedTable
+#print axioms HasseJump.Frontier.Exact.Active.reduced_length
+#print axioms HasseJump.Frontier.Exact.Active.pts_reduced
+#print axioms HasseJump.Frontier.Exact.Active.reduced_time
+#print axioms HasseJump.Frontier.Exact.Active.affordable_of_fits
+#print axioms HasseJump.Frontier.Exact.Active.fits_of_affordable
+#print axioms HasseJump.Frontier.Exact.Active.affordable_iff_enabled
+#print axioms HasseJump.Frontier.Exact.Active.discrete_length
+#print axioms HasseJump.Frontier.Exact.Active.discrete_exact
+
+section ActiveWidthAudit
+open HasseJump.Frontier.Exact HasseTreedepth Param
+
+example (M : CostModel) (A : Poset → Prop) (h : Power.FPTOn treeModel A Active.reducedTable) :
+    ∃ t, M.Runs Active.joint t ∧ Active.OnFamily A t :=
+  Active.joint_of_small M ((Active.writer_iff A).mp h)
+
+example (n : ℕ) : (Active.reducedTable (Active.matching n)).length = 3^(2*n) :=
+  Active.matching_length n
+
+#eval show IO Unit from do
+  let p := Power.discrete 3
+  unless (Active.reducedTable p).length == 1 &&
+      Active.bestTape p == (0,[(true,[]),(true,[0]),(false,[]),(true,[1]),(false,[]),
+        (true,[2]),(false,[])]) do
+    throw (IO.userError "isolated vertices and empty forks")
+
+end ActiveWidthAudit
+
 section WidthSliceAudit
 open HasseJump.Frontier.Exact.Power HasseTreedepth Param
 
@@ -596,6 +783,6 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if modules != 190 || declarations == 0 then
-    throwError "Expected 190 project modules, found {modules}"
+  if modules != 201 || declarations == 0 then
+    throwError "Expected 201 project modules, found {modules}"
   IO.println s!"modules={modules} declarations={declarations}"

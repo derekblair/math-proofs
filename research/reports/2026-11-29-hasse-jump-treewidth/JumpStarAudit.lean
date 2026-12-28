@@ -1,4 +1,5 @@
 import Lean.Util.CollectAxioms
+import JumpStarEncode
 import JumpStarTruthTable
 import JumpStarResidueCost
 import JumpStarFormula
@@ -71,6 +72,80 @@ open Lean
 #print axioms HasseJump.WeightedCNF.JumpReduction.binary_transcript
 #print axioms HasseJump.WeightedCNF.JumpReduction.fpt_of_binary
 
+#check JumpStar.Matrix.sharp_word
+#print axioms JumpStar.Matrix.sharp_word
+
+#check HasseJump.CountingEncode.cell
+#check HasseJump.CountingEncode.panel
+#check HasseJump.CountingEncode.collect
+#check HasseJump.CountingEncode.write
+#check HasseJump.CountingEncode.budget
+#check HasseJump.CountingEncode.write_eq
+#check HasseJump.CountingEncode.unpack_write
+#check HasseJump.CountingEncode.panel_size
+#check HasseJump.CountingEncode.pts_collect
+#check HasseJump.CountingEncode.word
+#check HasseJump.CountingEncode.HasWidth
+#check HasseJump.CountingEncode.writer_bound
+#check HasseJump.CountingEncode.word_size
+#check HasseJump.CountingEncode.word_iff
+#check HasseJump.AnchorOrder.Batch.counter_width
+#check HasseJump.AnchorOrder.Batch.counter_iff
+#check HasseJump.WeightedCNF.model_bits
+#check HasseJump.WeightedCNF.source_width
+#check HasseJump.WeightedCNF.source_iff
+#check HasseJump.WeightedCNF.JumpReduction.WordCost
+#check HasseJump.WeightedCNF.JumpReduction.word_cost
+#check HasseJump.WeightedCNF.JumpReduction.WordRun
+#check HasseJump.WeightedCNF.JumpReduction.word_run
+#check HasseJump.CountingEncode.cell_time
+#check HasseJump.CountingEncode.panel_time
+#check HasseJump.CountingEncode.write_time
+#print axioms HasseJump.CountingEncode.cell
+#print axioms HasseJump.CountingEncode.panel
+#print axioms HasseJump.CountingEncode.collect
+#print axioms HasseJump.CountingEncode.write
+#print axioms HasseJump.CountingEncode.budget
+#print axioms HasseJump.CountingEncode.write_eq
+#print axioms HasseJump.CountingEncode.unpack_write
+#print axioms HasseJump.CountingEncode.panel_size
+#print axioms HasseJump.CountingEncode.pts_collect
+#print axioms HasseJump.CountingEncode.word
+#print axioms HasseJump.CountingEncode.HasWidth
+#print axioms HasseJump.CountingEncode.writer_bound
+#print axioms HasseJump.CountingEncode.word_size
+#print axioms HasseJump.CountingEncode.word_iff
+#print axioms HasseJump.AnchorOrder.Batch.counter_width
+#print axioms HasseJump.AnchorOrder.Batch.counter_iff
+#print axioms HasseJump.WeightedCNF.model_bits
+#print axioms HasseJump.WeightedCNF.source_width
+#print axioms HasseJump.WeightedCNF.source_iff
+#print axioms HasseJump.WeightedCNF.JumpReduction.WordCost
+#print axioms HasseJump.WeightedCNF.JumpReduction.word_cost
+#print axioms HasseJump.WeightedCNF.JumpReduction.WordRun
+#print axioms HasseJump.WeightedCNF.JumpReduction.word_run
+#print axioms HasseJump.CountingEncode.cell_time
+#print axioms HasseJump.CountingEncode.panel_time
+#print axioms HasseJump.CountingEncode.write_time
+
+section WordOutputAudit
+open HasseTreedepth Param HasseJump.AnchorOrder
+
+example (M : CostModel) (h : FPTComputable M fours countFour) :
+    FPTComputable M fours Batch.binaryAnswer := (Batch.counter_iff (M := M)).mpr h
+
+example (a w : ℕ) (h : a.size ≤ w) :
+    Batch.unpack (HasseJump.CountingEncode.write (a,w)) = a :=
+  HasseJump.CountingEncode.unpack_write a w h
+
+#eval show IO Unit from do
+  unless HasseJump.CountingEncode.write (0,9) == [] &&
+      HasseJump.CountingEncode.write (18,10) == [0,1,0,0,1] &&
+      HasseJump.CountingEncode.write (18,4) == [0,1,0,0] do
+    throw (IO.userError "significance filter on exact and truncated digits")
+
+end WordOutputAudit
+
 section BinaryMailAudit
 open HasseJump.AnchorOrder HasseTreedepth Param
 
@@ -88,7 +163,7 @@ end BinaryMailAudit
   let joint := [`JumpStarOracle, `JumpStarClique, `JumpStarBatch, `JumpStarRecovery,
     `JumpStarGraph, `JumpStarLists, `JumpStarNames, `JumpStarEmit, `JumpStarCost, `JumpStarReduction,
     `JumpStarDecision, `JumpStarDivisor, `JumpStarTests, `JumpStarTruthTable, `JumpStarTranscript, `JumpStarShared,
-    `JumpStarCounting, `JumpStarFormula, `JumpStarResidues, `JumpStarResidueCost]
+    `JumpStarCounting, `JumpStarEncode, `JumpStarFormula, `JumpStarResidues, `JumpStarResidueCost]
   let mut companion := 0
   let mut current := 0
   let mut proofs := 0
@@ -111,8 +186,8 @@ end BinaryMailAudit
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if current != 124 || companion != 30 || proofs != joint.length || declarations == 0 then
-    throwError "Expected 124 local, 30 companion and 20 joint modules, found {current}, {companion}, {proofs}"
+  if current != 129 || companion != 30 || proofs != joint.length || declarations == 0 then
+    throwError "Expected 129 local, 30 companion and 21 joint modules, found {current}, {companion}, {proofs}"
   IO.println s!"local={current} companion={companion} joint={proofs} declarations={declarations}"
 
 open HasseJump.WeightedCNF in
