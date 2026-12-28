@@ -46,7 +46,8 @@ theorem pts_addresses {M : CostModel} : PTS M addresses := by
     PTS.getD' PTS.fst PTS.snd dummy
   have cells : PTS M fun z : List Batch.Tagged × ℕ =>
       (List.range (width (z.1.getD z.2 dummy))).map fun j => (z.2,j) :=
-    PTS.map₂ (F := fun (z : List Batch.Tagged × ℕ) (j : ℕ) => (z.2,j)) (q.comp w).range' (PTS.fst.snd'.pair PTS.snd)
+    PTS.map₂ (F := fun (z : List Batch.Tagged × ℕ) (j : ℕ) => (z.2,j))
+      (q.comp w).range' (PTS.fst.snd'.pair PTS.snd)
   exact PTS.map₂ (F := fun (qs : List Batch.Tagged) i => addressRow i (qs.getD i dummy))
     (PTS.range' (PTS.length' PTS.ident)) (q.pair cells)
 

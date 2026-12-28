@@ -22,11 +22,12 @@ theorem pts_reduceDigits {M : CostModel} : PTS M reduceDigits := by
   have p : PTS M fun z : Tagged × List ℕ => modulus z.1.1 :=
     (tag.sub (PTS.const 1)).add (PTS.const 1)
   have val : BitPT M fun z : Tagged × List ℕ => unpack z.2 := unpack_time.pre PTS.snd
-  exact tag.pair (((PTS.fst.comp n).div (PTS.const 2)).pair
-    (val.residue p (fun _ => Nat.succ_pos _)))
+  have half : PTS M fun z : Tagged × List ℕ => fours.size z.1.2 / 2 :=
+    (PTS.fst.comp n).div (PTS.const 2)
+  exact tag.pair (half.pair (val.residue p (fun _ => Nat.succ_pos _)))
 
 /-- The reader has no promise on mail length, tags or digit values.
-Only the final quotient may need a large natural leaf. -/
+The collected reports stay small even when the quotient is large. -/
 theorem finish_digits {A : Type} [Code A] {M : CostModel} {data : A → Arithmetic.Data}
     (prep : PTS M data) :
     BitPT M fun z : A × Mail => finish data (z.1,z.2.map unbox) := by

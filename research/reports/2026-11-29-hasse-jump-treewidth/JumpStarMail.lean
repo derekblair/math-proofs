@@ -28,7 +28,7 @@ theorem oracle_bitPT (M : CostModel) : BitPT M (oracle M).readBits := by
   · exact Nat.le_add_right _ _
 
 theorem oracle_total (M : CostModel) : (oracle M).TotalMail := by
-  apply JumpReduction.total_of_bitPT _ (oracle_bitPT M)
+  apply JumpReduction.total_of_bitPT (oracle M) (oracle_bitPT M)
   obtain ⟨c,e,h⟩ := polyIn_csize_clique
   refine ⟨c,e,fun x => ?_⟩
   have swap : csize x = csize (x.2,x.1) := by
