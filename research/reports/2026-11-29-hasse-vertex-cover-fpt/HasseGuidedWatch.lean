@@ -56,9 +56,8 @@ private theorem watch_linked {d : Config K L}
       obtain ⟨u,pass,dst⟩ := ih (s := x.commit h) (a := see a x) links.2.2
       have code : edgeStamp P x.edge = x.code := (expose_step P l v).2.2
       have step : see a x = f a x.edge := agree a l v
-      rw [step] at pass
       refine ⟨u,?_,dst⟩
-      rw [List.map_cons,code,List.foldl_cons,watchSupply,reissue_eq,if_pos rfl]
+      rw [List.map_cons,code,List.foldl_cons,← step,watchSupply,reissue_eq,if_pos rfl]
       exact pass
 
 /-- One and the same edge list works for *all* callbacks. An observer
