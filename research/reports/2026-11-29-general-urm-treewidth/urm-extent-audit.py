@@ -10,6 +10,7 @@ from itertools import combinations, product
 from math import isqrt
 from pathlib import Path
 from random import Random
+from unittest.mock import patch
 
 
 spec = spec_from_file_location("assembly", Path(__file__).with_name("urm-assembly-audit.py"))
@@ -159,6 +160,53 @@ def assembled():
     print("Programs from the right-fold assembler", stats)
 
 
+def walks():
+    """Feed restored code and the returned unary tape to every query."""
+    spec = spec_from_file_location("index", Path(__file__).with_name("urm-serial-index-audit.py"))
+    index = module_from_spec(spec)
+    spec.loader.exec_module(index)
+    evaluate = index.serial.evaluate
+    totals = Counter()
+    current, clock, restored = None, None, None
+
+    def solve(m, s, expected, program, bank, stats):
+        nonlocal current, clock, restored
+        if current is not stats:
+            assert not stats["solves"]
+            current = stats
+            clock, pending, saved, _, work = measure(
+                bytearray([1])*(s-1), bytearray([1])*m, program)
+            restored = list(reversed(saved))
+            assert not pending and restored == program
+            assert work <= 39*len(program)+3
+            totals.update(walks=1, recovery=work)
+        assert len(clock) == expected and restored == program
+        before = totals["tick"]
+
+        def positions():
+            nonlocal clock
+            past = bytearray()
+            while clock:
+                assert clock.pop() == 1
+                totals["tick"] += 5
+                yield len(past)
+                past.append(1)
+            totals["tick"] += 1
+            clock = past
+
+        result = evaluate(m, s, len(clock), restored, bank, stats, positions=positions())
+        assert clock == b"\1"*expected
+        assert totals["tick"]-before == 5*expected+1
+        totals.update(solves=1, steps=expected)
+        return result
+
+    with patch.object(index.serial, "evaluate", solve):
+        index.routed()
+    assert totals["walks"] == 68 and totals["solves"] == 196
+    print("Recovered clocks in both directions", totals)
+
+
 if __name__ == "__main__":
     boundaries()
     assembled()
+    walks()

@@ -213,7 +213,7 @@ class Cursor:
         assert not self.src and not self.saved
 
 
-def evaluate(ref, tape, bank, stats):
+def evaluate(ref, tape, bank, stats, *, positions=None):
     """Step both tapes and the register store. Retain a trace only as oracle data."""
     c, m, s, r = ref.c, ref.m, ref.s, ref.r
     b, h = ref.bank_size, len(ref.tape)
@@ -239,7 +239,7 @@ def evaluate(ref, tape, bank, stats):
         edge = pick(bank, s+2, edges, base, lambda x: x[1:]+base[s+1:])
         return pick(stack, c, regs, edge, list), base, edges
 
-    for j in range(r):
+    for j in (range(r) if positions is None else positions):
         skip, alt = tape.draw(2)
         left, base, edges = pin(j)
         right = pin(j)[0]
