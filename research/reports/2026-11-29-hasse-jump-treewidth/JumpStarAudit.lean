@@ -3,6 +3,8 @@ import JumpStarEncode
 import JumpStarPosition
 import JumpStarTape
 import JumpStarFlat
+import JumpStarCalls
+import MathProofs.HasseJump.CountingLeafCost
 import JumpStarTruthTable
 import JumpStarResidueCost
 import JumpStarFormula
@@ -364,6 +366,117 @@ open Lean
 #check HasseJump.WeightedCNF.WordTable.substitute_of_size
 #print axioms HasseJump.WeightedCNF.WordTable.substitute_of_size
 
+#check JumpStar.Matrix.sharp_calls
+#print axioms JumpStar.Matrix.sharp_calls
+#check JumpStar.Matrix.sharp_depth
+#print axioms JumpStar.Matrix.sharp_depth
+#check HasseJump.WeightedCNF.CallTable
+#print axioms HasseJump.WeightedCNF.CallTable
+#check HasseJump.WeightedCNF.WordTable.calls
+#print axioms HasseJump.WeightedCNF.WordTable.calls
+#check HasseJump.WeightedCNF.CallTable.written_iff
+#print axioms HasseJump.WeightedCNF.CallTable.written_iff
+#check HasseJump.WeightedCNF.CallTable.sum_cost
+#print axioms HasseJump.WeightedCNF.CallTable.sum_cost
+#check HasseJump.WeightedCNF.CallTable.map_cost
+#print axioms HasseJump.WeightedCNF.CallTable.map_cost
+#check HasseJump.WeightedCNF.CallTable.run
+#print axioms HasseJump.WeightedCNF.CallTable.run
+#check HasseJump.WeightedCNF.CallTable.shape
+#print axioms HasseJump.WeightedCNF.CallTable.shape
+#check HasseJump.WeightedCNF.CallTable.merge
+#print axioms HasseJump.WeightedCNF.CallTable.merge
+#check HasseJump.WeightedCNF.CallTable.merge_correct
+#print axioms HasseJump.WeightedCNF.CallTable.merge_correct
+#check HasseJump.WeightedCNF.CallTable.merge_time
+#print axioms HasseJump.WeightedCNF.CallTable.merge_time
+#check HasseJump.WeightedCNF.CallTable.shape_time
+#print axioms HasseJump.WeightedCNF.CallTable.shape_time
+#check HasseJump.WeightedCNF.CallTable.shape_size_eq
+#print axioms HasseJump.WeightedCNF.CallTable.shape_size_eq
+#check HasseJump.WeightedCNF.CallTable.shape_size
+#print axioms HasseJump.WeightedCNF.CallTable.shape_size
+#check HasseJump.WeightedCNF.CallTable.expand
+#print axioms HasseJump.WeightedCNF.CallTable.expand
+#check HasseJump.WeightedCNF.CallTable.expand_length
+#print axioms HasseJump.WeightedCNF.CallTable.expand_length
+#check HasseJump.WeightedCNF.CallTable.expand_count
+#print axioms HasseJump.WeightedCNF.CallTable.expand_count
+#check HasseJump.WeightedCNF.CallTable.expand_time
+#print axioms HasseJump.WeightedCNF.CallTable.expand_time
+#check HasseJump.WeightedCNF.CallTable.substitute
+#print axioms HasseJump.WeightedCNF.CallTable.substitute
+#check HasseJump.WeightedCNF.DepthCode
+#print axioms HasseJump.WeightedCNF.DepthCode
+#check HasseJump.WeightedCNF.DepthCode.bool
+#print axioms HasseJump.WeightedCNF.DepthCode.bool
+#check HasseJump.WeightedCNF.DepthCode.fin
+#print axioms HasseJump.WeightedCNF.DepthCode.fin
+#check HasseJump.WeightedCNF.DepthCode.recode
+#print axioms HasseJump.WeightedCNF.DepthCode.recode
+#check HasseJump.WeightedCNF.DepthCode.pair
+#print axioms HasseJump.WeightedCNF.DepthCode.pair
+#check HasseJump.WeightedCNF.DepthCode.member
+#print axioms HasseJump.WeightedCNF.DepthCode.member
+#check HasseJump.WeightedCNF.DepthCode.list
+#print axioms HasseJump.WeightedCNF.DepthCode.list
+#check HasseJump.WeightedCNF.DepthTable
+#print axioms HasseJump.WeightedCNF.DepthTable
+#check HasseJump.WeightedCNF.WordTable.depths
+#print axioms HasseJump.WeightedCNF.WordTable.depths
+#check HasseJump.WeightedCNF.DepthTable.substitute
+#print axioms HasseJump.WeightedCNF.DepthTable.substitute
+#check HasseJump.WeightedCNF.DepthTable.written
+#print axioms HasseJump.WeightedCNF.DepthTable.written
+#check HasseJump.WeightedCNF.WordTable.substitute_of_depth
+#print axioms HasseJump.WeightedCNF.WordTable.substitute_of_depth
+#check HasseJump.WeightedCNF.Leaf.initial
+#print axioms HasseJump.WeightedCNF.Leaf.initial
+#check HasseJump.WeightedCNF.Leaf.binary
+#print axioms HasseJump.WeightedCNF.Leaf.binary
+#check HasseJump.WeightedCNF.Leaf.source
+#print axioms HasseJump.WeightedCNF.Leaf.source
+#check HasseJump.WeightedCNF.Leaf.first
+#print axioms HasseJump.WeightedCNF.Leaf.first
+#check HasseJump.WeightedCNF.Leaf.second
+#print axioms HasseJump.WeightedCNF.Leaf.second
+#check HasseJump.WeightedCNF.Leaf.start
+#print axioms HasseJump.WeightedCNF.Leaf.start
+#check HasseJump.WeightedCNF.Leaf.replace
+#print axioms HasseJump.WeightedCNF.Leaf.replace
+#check HasseJump.WeightedCNF.Leaf.solved
+#print axioms HasseJump.WeightedCNF.Leaf.solved
+#check HasseJump.WeightedCNF.Leaf.code
+#print axioms HasseJump.WeightedCNF.Leaf.code
+#check HasseJump.WeightedCNF.Leaf.long
+#print axioms HasseJump.WeightedCNF.Leaf.long
+#check HasseJump.WeightedCNF.Leaf.unwritten
+#print axioms HasseJump.WeightedCNF.Leaf.unwritten
+#check HasseJump.WeightedCNF.Leaf.separation
+#print axioms HasseJump.WeightedCNF.Leaf.separation
+
+section CallTableAudit
+open HasseTreedepth Param HasseJump.WeightedCNF
+
+example {M : CostModel} {P : Problem} {T U : ParamProblem}
+    {qs : P.base.I → List T.I} (r : CallTable M P T qs) (R : TTReduction M T U) :
+    CallTable M P U (fun x => ((qs x).map R.queries).flatten) := r.substitute R
+
+example (k : ℕ) : DepthCode (Fin k × List (List Bool)) :=
+  (DepthCode.fin k).pair DepthCode.bool.list.list
+
+example : CallTable treeModel Leaf.source Leaf.binary Leaf.second ∧
+    FPT treeModel Leaf.binary ∧ ¬ WordTable treeModel Leaf.source Leaf.binary Leaf.second :=
+  Leaf.separation treeModel
+
+#eval show IO Unit from do
+  unless Leaf.second 0 == [1] && Leaf.second 8 == [256] &&
+      csize (Leaf.second 20) == 1048579 &&
+      HasseJump.Clique.Verifier.PacketDepth.depth (enc (Leaf.second 20)) == 1 do
+    throw (IO.userError "singleton size, value or depth")
+
+end CallTableAudit
+
 section FlatListAudit
 open HasseJump.CountingPosition.Flat HasseTreedepth Param
 
@@ -456,7 +569,7 @@ end BinaryMailAudit
   let joint := [`JumpStarOracle, `JumpStarClique, `JumpStarBatch, `JumpStarRecovery,
     `JumpStarGraph, `JumpStarLists, `JumpStarNames, `JumpStarEmit, `JumpStarCost, `JumpStarReduction,
     `JumpStarDecision, `JumpStarDivisor, `JumpStarTests, `JumpStarTruthTable, `JumpStarTranscript, `JumpStarShared,
-    `JumpStarCounting, `JumpStarEncode, `JumpStarPosition, `JumpStarMail, `JumpStarTape, `JumpStarFlat,
+    `JumpStarCounting, `JumpStarEncode, `JumpStarPosition, `JumpStarMail, `JumpStarTape, `JumpStarFlat, `JumpStarCalls,
     `JumpStarFormula, `JumpStarResidues, `JumpStarResidueCost]
   let mut companion := 0
   let mut current := 0
@@ -480,8 +593,8 @@ end BinaryMailAudit
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if current != 146 || companion != 30 || proofs != joint.length || declarations == 0 then
-    throwError "Expected 146 local, 30 companion and 25 joint modules, found {current}, {companion}, {proofs}"
+  if current != 154 || companion != 30 || proofs != joint.length || declarations == 0 then
+    throwError "Expected 154 local, 30 companion and 26 joint modules, found {current}, {companion}, {proofs}"
   IO.println s!"local={current} companion={companion} joint={proofs} declarations={declarations}"
 
 open HasseJump.WeightedCNF in
