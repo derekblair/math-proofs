@@ -37,7 +37,7 @@ theorem forward_eq {d : ℕ} (x y : Bus d) (c : Bool) (s t r u : List Bool) (g p
       mul_zero,add_zero]
   | succ d ih =>
     simp only [ripple,List.ofFn_succ,Fin.cases_zero,Fin.cases_succ,List.reverse_cons,
-      List.append_assoc,List.singleton_append,track,forward]
+      List.append_assoc,List.cons_append,List.nil_append,track,forward]
     simp only [track_single,ih,add_assoc]
     <;> congr 1 <;> omega
 

@@ -139,6 +139,7 @@ def replay():
             assert gates == old["tag gates"]+old["length gates"] and tests == old["carry tests"]
             counts.update(old)
             stats[site] += 1
+            stats[site+" lanes"] += len(got[2])
             return got
         return fetch
 
@@ -157,12 +158,22 @@ def replay():
         run(edges, bags, totals, storage)
         local = totals-start
         delta, rows = stats-before, storage.totals-initial
-        d = (7*max(1, max(map(len, bags)))+1).bit_length()
+        b = max(1, max(map(len, bags)))
+        d = (7*b+1).bit_length()
         visits = local["candidate allowance"]
         assert delta["raw"] == delta["script"] == local["raw rows"] <= visits
         assert delta["relay"] == 2*rows["table rows"] <= 4*visits
         assert delta["tests"] == 2*d*(2*delta["raw"]+delta["relay"]) <= 12*d*visits
+        assert delta["raw lanes"] == delta["script lanes"]
+        row_limit = 5*b+10*b*d
+        ports = 2*(delta["raw lanes"]+delta["relay lanes"])
+        assert ports <= 2*row_limit*(delta["raw"]+delta["relay"]) <= 10*row_limit*visits
+        sites = 2*(2*(1 << d)**2-1)
+        work = sites+3*delta["tests"]+ports
+        limit = 4*(2*(7*b+1))**2+(36*d+10*row_limit)*visits
+        assert work <= limit
         stats.update(trees=1, nodes=local["nodes"], visits=visits, allowance=12*d*visits,
+                     ports=ports, sites=sites, work=work, limit=limit,
                      hits=rows["insert hits"], left=rows["left rows"], pairs=rows["right rows"])
 
     with patch.object(frames, "raw_row", via("script")), patch.object(producer, "check", tree):
@@ -176,7 +187,8 @@ def replay():
     left = frames.write(1, [((producer.slots.OFF,), ())])
     for _ in storage.scan(1, "left", left):
         assert not list(storage.scan(1, "right", frames.write(1, [])))
-    assert stats-before == Counter(relay=2, tests=16)
+    assert stats-before == Counter({"relay": 2, "tests": 16,
+                                    "relay lanes": 2*frames.admission.row_width(1, 0, 4)})
     print("Dispatch empty right", stats-before)
 
 
