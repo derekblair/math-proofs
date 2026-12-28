@@ -1148,6 +1148,34 @@ list. This attains both lower bounds of Theorem~\ref{thm:solution-check}
 in one message (\lean{joint\_attainment}, \lean{least\_pair}).
 \end{proof}
 
+\begin{corollary}[all reported widths, unverified]
+For fixed numerical fields $t,b$, some tape passes the bag report
+test if and only if
+\[
+ t=t_*,\qquad w\le b\le\min\{\max(n-1,0),5(t_*+1)\}.
+\]
+In particular, the seven-vertex chain admits reports of widths
+one through five. A single bag with all seven vertices is valid at
+width six but exceeds the report limit.
+\end{corollary}
+\begin{proof}
+The report conditions and distinctness in each row give necessity
+(\lean{bagsBit\_upper}). Start with a minimum-width tape from
+Theorem~\ref{thm:short-bags}. For $n=0$ the interval is a singleton.
+For $n>0$ a tape measuring $k$ has a row of length $k+1$. Even for
+$k=0$ some row is nonempty by vertex coverage (\lean{longest}).
+If $k+1<n$, choose a vertex missing from such a longest row.
+Insert it once into every bag that lacks it. This vertex now occurs at
+every node, the others have exactly their old positions and every edge
+retains its witness. The chosen row grows by one and no row grows by
+more. The record count stays fixed (\lean{enlarge\_valid},
+\lean{enlarge\_exact}, \lean{enlarge\_length}).
+Iterating this step realizes each width up to $n-1$ with $2n+1$
+records. Applying the extra numerical comparisons gives precisely the
+stated interval (\lean{raise\_width}, \lean{bagsBit\_exists},
+\lean{report\_widths}).
+\end{proof}
+
 The short witness certifies an upper bound. Checking a single tape
 does not establish its minimality. Finding one at the minimum width
 within the time of Theorem~\ref{thm:bag-scan} remains open.

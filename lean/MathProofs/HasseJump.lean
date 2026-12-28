@@ -409,3 +409,5 @@ import MathProofs.HasseJump.BagSplit
 import MathProofs.HasseJump.BagExact
 import MathProofs.HasseJump.BagShort
 import MathProofs.HasseJump.SolutionLeast
+import MathProofs.HasseJump.BagEnlarge
+import MathProofs.HasseJump.BagWidths

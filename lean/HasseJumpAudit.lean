@@ -6227,6 +6227,15 @@ section BagScanAudit
 #check Frontier.Transfer.Traversal.least_report_width
 #check Frontier.Transfer.Traversal.joint_attainment
 #check Frontier.Transfer.Traversal.least_pair
+#check Frontier.BagTree.enlarge
+#check Frontier.BagTree.enlarge_length
+#check Frontier.BagTree.enlarge_valid
+#check Frontier.BagTree.enlarge_exact
+#check Frontier.BagTree.longest
+#check Frontier.BagTree.raise_width
+#check Frontier.Transfer.Traversal.bagsBit_upper
+#check Frontier.Transfer.Traversal.bagsBit_exists
+#check Frontier.Transfer.Traversal.report_widths
 
 #print axioms Frontier.BagTree.Stack
 #print axioms Frontier.BagTree.advance
@@ -6309,6 +6318,15 @@ section BagScanAudit
 #print axioms Frontier.Transfer.Traversal.least_report_width
 #print axioms Frontier.Transfer.Traversal.joint_attainment
 #print axioms Frontier.Transfer.Traversal.least_pair
+#print axioms Frontier.BagTree.enlarge
+#print axioms Frontier.BagTree.enlarge_length
+#print axioms Frontier.BagTree.enlarge_valid
+#print axioms Frontier.BagTree.enlarge_exact
+#print axioms Frontier.BagTree.longest
+#print axioms Frontier.BagTree.raise_width
+#print axioms Frontier.Transfer.Traversal.bagsBit_upper
+#print axioms Frontier.Transfer.Traversal.bagsBit_exists
+#print axioms Frontier.Transfer.Traversal.report_widths
 
 open HasseJump.Frontier.Transfer.Traversal
 
@@ -6485,5 +6503,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 536 || decls == 0 then throwError "Expected 536 project modules, found {mods}"
+  if mods != 538 || decls == 0 then throwError "Expected 538 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

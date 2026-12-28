@@ -1,6 +1,7 @@
 import Lean.Util.CollectAxioms
 import MathProofs.HasseJump.SolutionVerdictCost
 import MathProofs.HasseJump.SolutionLeast
+import MathProofs.HasseJump.BagWidths
 
 /-! # Focused audit for the automatic solver and its two numerical reports
 
@@ -78,6 +79,15 @@ open HasseTreedepth Param Finset
 #print axioms least_report_width
 #print axioms joint_attainment
 #print axioms least_pair
+#print axioms Frontier.BagTree.enlarge
+#print axioms Frontier.BagTree.enlarge_length
+#print axioms Frontier.BagTree.enlarge_valid
+#print axioms Frontier.BagTree.enlarge_exact
+#print axioms Frontier.BagTree.longest
+#print axioms Frontier.BagTree.raise_width
+#print axioms Frontier.Transfer.Traversal.bagsBit_upper
+#print axioms Frontier.Transfer.Traversal.bagsBit_exists
+#print axioms Frontier.Transfer.Traversal.report_widths
 
 example (P : Poset) :
     let s := solution P
@@ -137,6 +147,11 @@ example (P : Poset) :
       s.2.1 = guess P.code ∧ s.2.2.1 = treewidth (HasseAdj P.code.rel) ∧
       s.2.2.2.length = 2*P.code.N+1 :=
   joint_attainment P
+
+example (P : Poset) (t b : ℕ) :
+    (∃ w, reportBit P (t,b,w) = true) ↔ t = guess P.code ∧
+      treewidth (HasseAdj P.code.rel) ≤ b ∧ b ≤ P.code.N - 1 ∧ b ≤ 5*(t+1) :=
+  report_widths P t b
 
 private def two : Poset :=
   ⟨⟨2, fun i j => decide (i < j)⟩, by
@@ -205,7 +220,14 @@ private def singleComparison : Poset :=
       assess singleComparison ((1,[0,2,1]),(10000,1,tape)) ref == (false,false) &&
       assess singleComparison ((1,[0,2,1]),(0,2,tape)) ref == (false,false) do
     throw (IO.userError "tied winners, feasible third list or inconsistent width fields")
-  IO.println "three-bit scans, short width witnesses and paired verdicts"
+  let narrow : BagTree (Fin 3) := .fork [2,0] (.tip [0,1]) (.tip [2])
+  let wide := BagTree.write Fin.val (BagTree.enlarge 1 narrow)
+  unless BagTree.write Fin.val narrow == tape &&
+      wide == [(true,[0,1]),(true,[1,2]),(false,[1,2,0])] &&
+      BagTree.inspectWidth singleComparison 2 wide &&
+      assess singleComparison ((1,[0,2,1]),(0,2,wide)) ref == (true,true) do
+    throw (IO.userError "increasing the measured width preserves the optimal list")
+  IO.println "three-bit scans, short width witnesses, paired verdicts and larger bags"
 
 open Lean
 #eval show CoreM Unit from do
@@ -223,6 +245,6 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if modules != 169 || declarations == 0 then
-    throwError "Expected 169 project modules, found {modules}"
+  if modules != 171 || declarations == 0 then
+    throwError "Expected 171 project modules, found {modules}"
   IO.println s!"modules={modules} declarations={declarations}"
