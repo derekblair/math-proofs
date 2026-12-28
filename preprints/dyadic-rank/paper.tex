@@ -18157,4 +18157,580 @@ allocation of the temporary bits, construction
 of the hit list and conversion to a membership
 dictionary remain outside the mark cost.
 \endgroup
+
+\page{A forward cursor for all the rows}
+\begingroup\small
+Sections 376--389 give partial results. The corresponding Lean
+sources are \textbf{UNVERIFIED}. We first remove the two directions
+of list access used by the mark scan of Section 374.
+
+\head{Input.}
+Let $N$ have $n$ lists and $e$ raw entries, counting repetitions.
+Write $c(u)=\lceil\log_2(u+1)\rceil$, $h=c(n)$ and
+$A=c((n+e)h)$. Supply $n,e$ and a bank of bits. In increasing
+source order concatenate the following rows. Write each target
+in $h$ bits, low bit first, and follow the last target in each
+row by the $h$-bit representation of $n$. An empty row
+contributes just its terminator. There are $(n+e)h$ bits.
+At order zero both widths can vanish.
+
+\head{Reading.}
+A word starts at $k$. Pull $h$ bits through the bounded cursor,
+advance the saved base by $h$ and test whether the word is below
+$n$. Return the vertex in that case and the row boundary otherwise.
+The invariant \code{Reads} records each remaining load and the bounds
+on its excluded end. The latter may equal the bank size and must
+be strictly below $2^A$. Thus the last advance succeeds even when
+the number of bits is a power of two.
+
+\head{The representation hypothesis.}
+\code{exists\_image} supplies a bank of precisely this length by
+seeding consecutive word fields. \code{readWord\_eq} removes one
+symbol from the invariant. Run a row reader with fuel $e+1$,
+reset at each boundary. Every row, including one containing all
+$e$ entries, reaches its terminator. No lengths or offset directory
+are passed. The statement assumes a valid image and an accurate $e$.
+In particular the decoder would also treat a word above $n$ as
+a boundary. It provides no test for malformed input.
+\endgroup
+
+\page{Distinct targets without a clearing pass}
+\begingroup\small
+Reserve $nh$ scratch bits in a separate bank. Initialize the
+$n$ fields to $n$, starting from arbitrary bits. Reuse the cursor
+operations for an indexed field at base zero. Each target $y$ has
+one field $d_y$.
+
+\head{Row invariant.}
+At entry to row $x$ no field contains the index of $x$ or of a
+later row. After any prefix of the row, for its target set $S$,
+\[
+   d_y=x\ \Longleftrightarrow\ y\in S,\qquad
+   \text{counter}=|S|.
+\]
+The fields still avoid the indices of all later rows. Read $d_y$,
+compare it with $x$ by two strict comparisons and write $x$ into
+that field, even on a repetition. Add zero with carry-in one
+exactly on a mismatch. The update gives $|S\cup\{y\}|$, which
+fits since it is at most $n<2^h$. No write can introduce the
+index of a later row. These facts prove the invariant successively
+for the targets and the rows. At the terminator compare the count
+with $n-1$ by two strict tests.
+
+\head{Avoiding a list of hits.}
+Initialize a separate indexed array of $n$ false bits.
+On a hit set the bit at $x$. Save the first hit in an optional
+vertex field. Any further hit sets a flag recording multiplicity
+at least two. The array represents the set of hits, including the
+empty set, and the header gives the first index and the flag for
+the same increasing list. The list is needed only to state this
+invariant. For loopless inputs these are the universal rows.
+
+\head{Using the result.}
+With several hits pass the set denoted by the bits to the shared
+set branch of Section 366. With a single hit pass the saved index
+to the one-row branch. Otherwise use the packed component search.
+The three choices agree with the original plan.
+\endgroup
+
+\page{Cost of the forward scan}
+\begingroup\small
+Count an addressed bit transfer at $A+2$ and the columns of
+the cursor and comparison operations as before. Put
+\[
+ F=h(A+2)+(3h+1)A,\qquad I=h(A+2)+hA+A+h,\qquad U=2F+3h .
+\]
+Here $F$ is a single indexed stamp access. Its address calculation
+uses $2hA+A$ columns to locate the field and $hA$ more for the
+increments. The input reader instead carries the start of the
+next word. Thus $I$ pays for one sequential pull, an addition
+to the base and an $h$-column test. The stamp update $U$ includes
+two indexed accesses, an equality test and the carry update.
+
+\head{Exact surcharge.}
+For $j$ hits, the extra charge of \code{MomentStream.run} over
+the dispatch of Section 366 is
+\[
+ C_s=nF+(n+j)(h+2)+(n+e)I+eU+2nh .
+\]
+The first two terms initialize the stamps and flags and set the
+$j$ hit bits. Each terminator also incurs the final equality test.
+The additional charge holds even on refusal. Since $j\le n$,
+putting $D=n+1+e$ gives
+\[
+ C_s\le D\bigl(F+2(h+2)+(I+U)+(I+2h)\bigr).
+\]
+Add the parenthesized rate to the combined rate of Section 366.
+Every branch already allows at least $D$ units. In particular the
+conditional $8e$ coefficient of Section 370 still applies with two
+or more universal rows.
+
+\head{Interface limits.}
+This reader retains the logical search allowance. It charges
+the displayed data operations. Allocation, producing the encoded
+input, vertex and fuel control, header operations and the solver's
+use of the membership bits still need physical costs. The solver
+also retains the original graph as a logical input. Only the new
+degree scan is a forward pass over the encoded graph.
+\endgroup
+
+\page{Collision elimination inside the stored contraction}
+\begingroup\small
+We turn to a separate approach to the signed profiles. Write
+$u,v$ for the endpoint rows and $w_1,\ldots,w_p$ for the middle
+rows. Work first over a commutative ring. Take the allowed sets
+$S_{xy}$ of Section 125 and let a terminal procedure on lists
+of rows satisfy
+\[
+ F(Z)=\sum_{x\ne y} u(x)v(y)
+     \prod_{z\in Z}\Bigl(\sum_{a\in S_{xy}}z(a)\Bigr).
+\]
+The product runs over list positions, so repeated rows matter.
+
+\head{The recursion.}
+With no remaining rows call $F$ on the empty list. Otherwise
+remove the head $w$. Recurse on the tail with the new terminal
+procedure $Z\mapsto F(w::Z)$. Subtract one recursive call per
+tail position $i$ using the original $F$ and multiplying row $i$
+pointwise by $w$. At fixed $x,y$, restriction to $S_{xy}$ by
+zeroing commutes with this multiplication. Once the tail images
+are distinct, the head can collide with at most one of them.
+Induction therefore gives the literal signed sum of injections
+with both endpoints and all middle roles distinct. No division
+by a weight or a factorial occurs.
+
+\head{Supplying the terminal procedure.}
+For loopless lists the kernel of a path with just one internal
+weight $z$ is the inner sum above. Indeed a forbidden equality
+with either endpoint would require a loop. Fix an order $o$
+and its host exclusion product $D$ of Gram determinants.
+At a prime $q$ coprime to $D$, lift the stored host factors
+to $\mathbb F_q[\epsilon]/(\epsilon^2)$ with zero tangent.
+The off-diagonal stored contraction with one path $[z]$ per
+list position has exactly the specified value. Thus
+\code{StoredJet.contract\_eq} holds for arbitrary dual inputs.
+The host elimination uses the base field throughout.
+\endgroup
+
+\page{Rank dependence of the dual arithmetic schedule}
+\begingroup\small
+Suppose $p\ge3$, $r\ge1$ and both directed sibling ranks are
+at most $r$ in the given order of depth $d$. Put
+\[
+ R=(d+1)r,\quad w=14/5,\quad
+ T_r=\left\lceil r^{p-\lfloor p/2\rfloor/5}\right\rceil .
+\]
+Use the chain and traversal prices of the stored hierarchy. For
+one terminal list $Z$, charge the sum of the chain prices for the
+singleton paths plus the traversal price at $R,w$ with those
+stored paths. Every merged row still defines a path with a
+single internal role. The host fits at $r$ and every such chain
+fits at $R$. Hence for $|Z|\le p$ the terminal charge is at most
+\[
+ C_r=pn\,\code{pathRate}(d,r,R)
+       +n\,\code{traversalRate}(d,p,R,w).
+\]
+Here $C_1$ uses width $d+1$. The path price scales by at most
+$r^2\le T_r$. The traversal estimate of the moment schedule
+gives the same bound $T_r$ on its scaling factor. Thus
+$C_r\le T_r C_1$.
+
+\head{Summing the recursion.}
+Charge both signs positively. From $k+1$ positions there are
+$k+1$ children with $k$ positions, and at most one additional
+independent row per level. There are $p!$ terminal calls.
+Use the previous allowance for merges and subtractions,
+\[
+ J_0=0,\qquad J_{k+1}=(k+1)J_k+k^2n+k+1 .
+\]
+The resulting \code{StoredJet.charge} is at most
+$T_r(p!\,C_1+J_p)$. The estimate uses no structural assumption
+on the graph beyond the sibling ranks.
+
+\head{What is priced.}
+The estimate concerns the arithmetic schedule, including the
+stipulated matrix product rate. An evaluation with a single
+tangent gives a single marked answer. The estimate neither
+produces a register trace of this length nor counts a different
+evaluation for every possible mark as one evaluation.
+\endgroup
+
+\page{One reverse sweep for every site}
+\begingroup\small
+A site is a pair of a role and a vertex. There are $s=(2+p)n$
+sites. Denote their base weights by $X$. To mark site $i$,
+replace $X_i$ by $X_i+\epsilon X_i$ and give all other sites
+zero tangent. In each monomial of Section 379 the site occurs
+at most once. Its tangent is the monomial itself if the
+assignment uses $i$ and zero otherwise. Summing gives the pin
+even when $X_i=0$ or positive and negative terms cancel.
+
+\head{A sufficient tape interface.}
+At each selected prime supply a program independent of $X$.
+The initial file consists of the sites and $k_0+1$ zero scratch
+registers. Require only that scratch register zero at exit
+equal the contraction of Section 379 on every dual input.
+The reverse stack identity then gives every pin as $X_i$
+times input adjoint $i$ in one forward and reverse execution
+on base values. Earlier values may be overwritten. The
+condition imposes no restriction on the other exit registers.
+
+\head{Signed reconstruction.}
+Suppose $M\ge1$ bounds all absolute weights. Put
+$B=(nM)^{2+p}$ and $t=c(2B)$. Use the $t$ primes screened
+against $D$, with the residue and reconstruction widths $b,k$
+of \code{WordSieve}. For a common length bound $L$, write
+$P_b=4(b+1)b$ and $X_b=2(b+1)+P_b$.
+The word version adds the screening cost to
+\[
+ \code{Joint.limit}\bigl(b,k,t,3LX_b,\,
+                    4(b+1)c(M)+P_b,s\bigr).
+\]
+This includes conversion, scaling, the prime bank and signed
+reconstruction starting on arbitrary bank bits. The scalar
+formula of Section 125 gives a witness at its own length.
+The missing step for the unrestricted rate is to implement
+the stored arithmetic of Section 380 with the required sharing,
+uniform size and physical costs.
+\endgroup
+
+\page{Giving equal subexpressions the same register}
+\begingroup\small
+Here is one concrete program meeting the semantic condition.
+First consider a general formula over input leaves, integer
+literals, ordered addition and ordered multiplication. Let $U$
+be its set of distinct non-input subexpressions, including
+literals. Equality means equality of syntax. Number $U$ by a
+finite equivalence, using scratch cells $1$ through $|U|$.
+Reserve scratch cell zero for the result.
+
+\head{Emission.}
+The compiler takes a set $S\subseteq U$ of already available
+expressions. At a leaf it returns no code. At a literal it
+writes the cell once if absent from $S$. At a binary expression
+compile the left child, then the right child with the left keys
+added to $S$. Emit the binary instruction only if its key is
+absent after both children. An operand is the input address of
+a leaf or the numbered cell of its key.
+
+\head{Invariant and exact count.}
+Assume every key in $S$ has its correct value and the input
+registers hold their original values. On compiling $a$ with
+key set $U_a$, these assertions hold for $S\cup U_a$.
+Every new destination differs from all input registers and
+from each previously established cell. Induction on $a$ gives
+both the assertion and the identity
+\[
+    |\code{emit}(a,S)|+|S|=|S\cup U_a|.
+\]
+For the length identity the intermediate table sizes cancel.
+Start with the empty table. Write one to cell zero and multiply
+it by the root operand into cell zero. This operand always
+differs from the destination, even for an input root. Thus
+the compiled length is exactly $\ell=|U|+2$ and the file has
+$s+|U|+1$ registers for $s$ inputs. The evaluation identity
+holds over every commutative ring.
+
+The compiler can still visit a repeated subtree in full.
+This count measures emitted instructions. Computing the key
+set, finding equal expressions and numbering them need
+separate algorithms and costs.
+\endgroup
+
+\page{Which intersections are charged once?}
+\begingroup\small
+Apply Section 382 to the formula of Section 125. Let $P$ be
+the set of ordered pairs $x\ne y$ with $|S_{xy}|\ge p$ and put
+\[
+ {\cal S}=\{S_{xy}:(x,y)\in P\},\qquad
+ m_*=\sum_{S\in{\cal S}}(1+|S|).
+\]
+Choose a fixed enumeration for each finite set. The entire
+middle expression for $S$ then depends only on $S$ and the
+middle input rows. Equal intersections give identical syntax
+even if the complete source rows or target columns differ.
+
+\head{The common table.}
+The size bound for the injection formula uses $f=f_p(2)$ with
+\[
+ f_0(d)=1,\qquad
+ f_{j+1}(d)=d+2+f_j(d)+j\bigl(f_j(2d+1)+1\bigr)+5 .
+\]
+The number of keys of any formula is bounded by its earlier
+tree size. Taking a union over the distinct middle expressions
+therefore costs at most $fm_*$ keys. Further sharing among them
+can only reduce this estimate.
+
+\head{Accumulating pairs.}
+Beyond that union, each pair contributes at most two products,
+one for the endpoints and one with the middle expression.
+Summation contributes an initial zero and at most one addition
+per pair. Allowing two instructions for the final copy gives
+\[
+             |P|\ \le\ \ell\ \le\ L=3+3|P|+fm_* .
+\]
+For the lower bound map $(x,y)$ to the product of its source
+and target leaves. This ordered pair of site names determines
+$(x,y)$ uniquely. Each such product is a key of its summand,
+and every summand's keys occur in the full formula.
+The bound applies to the actual code, including cases with
+many repeated intersections. When $P$ is empty the three
+instructions suffice to return zero.
+\endgroup
+
+\page{An obstruction at sibling rank two}
+\begingroup\small
+Fix $p\ge3$ and use a complete bipartite graph with both
+directions of each edge present once. Let its parts be $S$
+of size $p$ and $S^c$ of size $m$. There are $n=p+m$
+vertices and $e=2pm$ raw entries. For any row and column
+subsets the corresponding adjacency block is a restriction of
+\[
+       {\bf1}_S{\bf1}_{S^c}^{\,T}
+          +{\bf1}_{S^c}{\bf1}_S^{\,T}.
+\]
+Consequently each directed sibling rank is at most two, in
+every order. This includes splits that divide both parts.
+
+\head{A single repeated intersection.}
+Every two distinct vertices $x,y$ of $S^c$ have $S_{xy}=S$.
+The shared middle expression is as small as one could expect
+for this class of pairs. Nevertheless the endpoint keys alone
+give $\ell\ge m(m-1)$ by Section 383.
+
+\head{Comparison with the rank allowance.}
+Set $Q_r=er+(n+1)T_r$. If $m\ge p+1$, then $n+1\le2m$ and
+$Q_2\le m(4p+2T_2)$. Hence for every natural $a$ satisfying
+\[
+              a(4p+2T_2)<m-1
+\]
+we have $aQ_2<\ell$. Such $m$ exist for every fixed $a,p$.
+For $p=3$, $T_2=7$ and the condition becomes $26a<m-1$.
+
+\head{Scope.}
+This obstruction is specific to emitting a product of two
+separately named endpoint inputs for each eligible pair.
+It gives no lower bound for the stored contraction or for
+a compiler that first factors sums over endpoints. On this
+example the contribution from the large part can use a
+product of two sums with the equal-endpoint terms removed.
+A uniform compiler needs to exploit structure beyond exact
+repetition of the middle expression.
+\endgroup
+
+\page{Writing the program and reusing the records}
+\begingroup\small
+The program of Section 383 uses only $-1,0,1$ as literals.
+Consider any such simple program of length $\ell$ on $s'$
+registers. Let $b$ be the residue width, $a=\lceil\log_2 s'\rceil$
+for $s'\ge1$, and $W=c(\ell+1)$. Define the port prices
+\[
+    A=a+b+1,\qquad F=W+(2+3a+2b)+1 .
+\]
+One record contains the tag, three addresses and two words.
+The bank has exactly $\ell+1$ records. Its excluded end fits
+in $W$ bits.
+
+\head{Staging.}
+Initialize the records through the bounded position loop,
+prepare the residue for minus one, write the program and seal
+it with the stop record. The stage charge is
+\[
+ (\ell+1)(F+2W+1)+(W+1)+(b+2)+\ell(F+W+2)+F .
+\]
+Each constant has a residue field. A product instruction
+needs the operand addresses and can initially have zero
+operand values. The program length comes from the compiler.
+
+\head{Playback.}
+Fetch each record including the stop. After executing a
+gate, replace its consumed instruction by a reverse frame
+at that position. A product saves the two old operands even
+when the destination aliases a source. For the reverse pass
+start with a unit at the required output and zero elsewhere.
+Pop frames back to position zero, clearing each destination
+adjoint before accumulating into its operands. The stack
+identity gives the adjoints of the original file.
+
+With $X_b$ as in Section 381, add to the stage charge
+\[
+\begin{aligned}
+ &\ell(X_b+3A+F+W+1)+1+(\ell+1)F\\
+ &\quad+\ell(2X_b+6A+F+W+1)+(W+1)+2s'A .
+\end{aligned}
+\]
+The resulting upper bound is \code{StoredRam.fee}.
+The last term allows the two initial files.
+The instruction bank and frame bank use the same records.
+\endgroup
+
+\page{Two ways to supply the primes}
+\begingroup\small
+The machine reads one input adjoint and scales it by the
+corresponding converted input. Let $H$ be the bound of
+Section 385 and put
+\[
+ C=4(b+1)c(M)+2A+P_b .
+\]
+This includes conversion once per site, two register transfers
+and the modular product. For the program of Section 383 the
+number of registers is $s'=s+\ell-1$. If we replace $\ell$ by
+any upper bound $L$ and $s'$ by $s+L$, the increased address
+widths and the new fees bound the original ones by monotonicity.
+
+\head{Using the stored semantics.}
+As in Section 381, use the primes screened against $D$.
+At each such prime the compiled pair formula and the stored
+contraction agree on dual inputs by equality to the literal
+sum. Consequently the staged program recovers every entry
+with charge at most
+\[
+       \operatorname{screen}(D,t)+\code{Joint.limit}(b,k,t,H,C,s).
+\]
+Here the screening charge is that returned by the supplied
+screening algorithm. Producing $D$ itself is separate.
+
+\head{Removing the host dependence.}
+A direct argument uses the commutative ring identity of
+Section 382 on the marked inputs of Section 381. The tangent
+of the pair formula equals the required entry in every
+characteristic. This avoids the use of the stored host entirely
+for this program. Set $D=1$ in the screening call, take
+$b=\code{primeWidth}(B)$ of Section 128 and $k=bt+1$.
+The same bound holds with the new widths and divisor one.
+The product of the selected primes exceeds $2B$, so the
+signed reconstruction is unique. The initial prime bank
+may again contain arbitrary bits. With $n=0$ the profile is
+empty and $t=0$. The bound retains its fixed charges.
+\endgroup
+
+\page{Separating fixed, instruction and site costs}
+\begingroup\small
+Use the second version of Section 386. Fix a length allowance
+$L$ and compute $a,W,A,F$ using $s+L,L$. At these widths
+write the stage and playback allowance as
+$H=H_0+LH_1+(s+L)2A$. Explicitly,
+\[
+\begin{aligned}
+ H_0={}&F+2W+1+(W+1)+(b+2)+F+1+F+(W+1),\\
+ H_1={}&F+2W+1+(F+W+2)+(X_b+3A+F+W+1)\\
+       &{}+F+(2X_b+6A+F+W+1).
+\end{aligned}
+\]
+Write $J_c,J_v$ for the common and per-value CRT fees at $b,k$.
+The joint reconstruction charge is
+\[
+ tH+tJ_c+s(tC+tJ_v+k)+\code{delivery}(b,k,t,s).
+\]
+The delivery term includes the shift cost $U=\code{units}(b,0,t)$,
+ports $(s+1)k+2t(s+1)k+sk$, and bus traffic
+$t(k+3b+1)\max(0,s-1)$.
+
+\head{An affine bound at these widths.}
+Replacing the last maximum by $s$ and collecting terms
+including screening gives $F_0+LF_g+sF_s$, where
+\[
+\begin{aligned}
+ F_0&=\operatorname{screen}(1,t)+tH_0+tJ_c+U+k+2tk,\\
+ F_g&=t(H_1+2A),\\
+ F_s&=2tA+tC+tJ_v+k+2k+2tk+t(k+3b+1).
+\end{aligned}
+\]
+The extra $2A$ per instruction per round is the register
+allowance for the additional scratch cells. This separation
+keeps the bus charge even when $s=1$ and controls the empty
+profile without dividing by $s$. The coefficients depend on
+the widths, the prime count and the screening implementation.
+They do not assume a constant-time arithmetic operation.
+\endgroup
+
+\page{An incidence condition for the staged bound}
+\begingroup\small
+For each vertex $x$ let $u_x$ count the eligible pairs of
+Section 383 with first endpoint $x$. Let $v_x$ count the
+distinct sets in $\mathcal S$ containing $x$. Then
+\[
+ \sum_x u_x=|P|,\qquad
+ m_*=|\mathcal S|+\sum_xv_x,\qquad |\mathcal S|\le |P|.
+\]
+Every occurrence of the same middle set after the first is
+free in $v_x$. It can still cost a new pair in $u_x$.
+
+\head{Sufficient test.}
+For $r\ge1$ and $p\ge3$ suppose
+\[
+                   \sum_x(u_x+v_x)<Q_r .
+\]
+Then $1+|P|\le Q_r$ and $m_*\le Q_r$. The code length is at
+most $L=Q_r(3+f)$. Since $n+1\le Q_r$, use the coefficients of
+Section 387 at this $L$ to obtain the bound
+\[
+              Q_r\bigl(F_0+(3+f)F_g+(2+p)F_s\bigr)
+\]
+for the signed profile returned by \code{StoredRam.direct}.
+Only this cost conclusion needs the incidence condition.
+The program is correct on every loopless list input under
+the weight and screening hypotheses.
+
+\head{Using the raw entries.}
+A sufficient condition for the strict test is
+\[
+   \sum_x\max(0,u_x+v_x-r|N(x)|_{\rm raw})\le nT_r .
+\]
+Indeed the subtracted allowances sum to $er$ and the unused
+$T_r$ in $Q_r$ is positive. The pointwise bound
+$u_x+v_x\le r|N(x)|_{\rm raw}+T_r$ suffices as well.
+
+The charge starts with a program and a supplied file layout.
+Finding the eligible pairs, deduplicating intersections,
+constructing and addressing the code, allocating storage and
+implementing all control with the stated cost remain open.
+Section 384 prevents deducing the test in general from rank.
+\endgroup
+
+\page{Finite checks of the scan and both programs}
+\begingroup\small
+These three Python models are independent of Lean. Their
+measurements count operations in the respective models.
+
+\head{Forward reading.}
+\code{check\_stream\_stamps.py} compares the decoded degrees,
+first hits, multiplicity flags, cursor ends and prices with
+direct list calculations. Across 5,837 inputs including 474
+with loops, 24,103 rows contain 100,927 entries of which
+56,811 repeat an earlier target. The total scan charge is
+$43\,592\,201$. The looped cases test only the degree rule.
+
+\head{Dual arithmetic.}
+\code{check\_stored\_jet.py} uses groups of identical binary
+columns on ordered rectangles. This choice avoids any
+characteristic exclusions in the check. The 566 programs on
+135 hosts include 1,974 terminal calls. With signed and
+alternating weights, the reverse answers agree with literal
+injections and 73,056 individual tangent tests over the
+integers and modulo $2,3,17$. The factorizations differ from
+the general host elimination, so these checks give no bound
+on the general trace length.
+
+\head{Shared pair programs.}
+\code{check\_stored\_dag.py} numbers keys on first completion.
+For 540 programs, 6,652 eligible pairs give 4,079 distinct
+intersections summed over the instances. The programs contain
+64,177 instructions. Packed playback and reversal agree with
+enumeration in 1,620 single-prime runs. An additional 6,520
+prime sweeps reconstruct 8,274 signed values, including
+1,860 negative values and 332 cancellations. At $p=3$ and
+$r=1,2$ the aggregate condition succeeds 253 times out of
+270 tests. The pointwise test without the raw allowance
+succeeds 200 times.
+
+\head{Testing the obstruction.}
+For $p=3$ and $m=28,54,80$ the program lengths are
+$2\,749$, $9\,405$ and $20\,117$. The respective quotas
+are $560$, $1\,054$ and $1\,548$. These three tests count
+code only. Neither this comparison nor the arithmetic
+schedule resolves the unrestricted fast profile bound.
+All sources in Sections 376--389 await a fresh Lean build
+and audit.
+\endgroup
 \end{document}
