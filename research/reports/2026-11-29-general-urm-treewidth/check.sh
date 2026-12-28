@@ -610,6 +610,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPulseDown \
         URMPulseUp \
         URMPulseRun \
+        URMPulseBudget \
+        URMPulseSolver \
+        URMPulseTotal \
         URMBestOracle; do
       lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
     done
