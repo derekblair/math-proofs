@@ -8,6 +8,7 @@ import MathProofs.HasseJump.BagActiveMatching
 import MathProofs.HasseJump.BagBlocksGuardCost
 import MathProofs.HasseJump.BagSlicesWriter
 import MathProofs.HasseJump.BagDistrictFPT
+import MathProofs.HasseJump.BagPairsWriter
 import MathProofs.HasseJump.BagBankFPT
 
 /-! # Focused audit for the automatic solver and its two numerical reports
@@ -1079,6 +1080,248 @@ end BankTimeAudit
 
 #check HasseJump.Frontier.Exact.Slices.parts
 #print axioms HasseJump.Frontier.Exact.Slices.parts
+#check HasseJump.Frontier.Exact.Pairs.edge
+#print axioms HasseJump.Frontier.Exact.Pairs.edge
+#check HasseJump.Frontier.Exact.Pairs.neighbors
+#print axioms HasseJump.Frontier.Exact.Pairs.neighbors
+#check HasseJump.Frontier.Exact.Pairs.common
+#print axioms HasseJump.Frontier.Exact.Pairs.common
+#check HasseJump.Frontier.Exact.Pairs.edge_iff
+#print axioms HasseJump.Frontier.Exact.Pairs.edge_iff
+#check HasseJump.Frontier.Exact.Pairs.mem_common
+#print axioms HasseJump.Frontier.Exact.Pairs.mem_common
+#check HasseJump.Frontier.Exact.Pairs.count
+#print axioms HasseJump.Frontier.Exact.Pairs.count
+#check HasseJump.Frontier.Exact.Pairs.count_eq
+#print axioms HasseJump.Frontier.Exact.Pairs.count_eq
+#check HasseJump.Frontier.Exact.Pairs.omitBit
+#print axioms HasseJump.Frontier.Exact.Pairs.omitBit
+#check HasseJump.Frontier.Exact.Pairs.Leaf
+#print axioms HasseJump.Frontier.Exact.Pairs.Leaf
+#check HasseJump.Frontier.Exact.Pairs.leaf_iff
+#print axioms HasseJump.Frontier.Exact.Pairs.leaf_iff
+#check HasseJump.Frontier.Exact.Pairs.members
+#print axioms HasseJump.Frontier.Exact.Pairs.members
+#check HasseJump.Frontier.Exact.Pairs.largest
+#print axioms HasseJump.Frontier.Exact.Pairs.largest
+#check HasseJump.Frontier.Exact.Pairs.core
+#print axioms HasseJump.Frontier.Exact.Pairs.core
+#check HasseJump.Frontier.Exact.Pairs.mem_core
+#print axioms HasseJump.Frontier.Exact.Pairs.mem_core
+#check HasseJump.Frontier.Exact.Pairs.members_eq
+#print axioms HasseJump.Frontier.Exact.Pairs.members_eq
+#check HasseJump.Frontier.Exact.Pairs.members_length
+#print axioms HasseJump.Frontier.Exact.Pairs.members_length
+#check HasseJump.Frontier.Exact.Pairs.le_largest
+#print axioms HasseJump.Frontier.Exact.Pairs.le_largest
+#check HasseJump.Frontier.Exact.Pairs.largest_le
+#print axioms HasseJump.Frontier.Exact.Pairs.largest_le
+#check HasseJump.Frontier.Exact.Pairs.via_common
+#print axioms HasseJump.Frontier.Exact.Pairs.via_common
+#check HasseJump.Frontier.Exact.Pairs.leaf_small
+#print axioms HasseJump.Frontier.Exact.Pairs.leaf_small
+#check HasseJump.Frontier.Exact.Pairs.independent
+#print axioms HasseJump.Frontier.Exact.Pairs.independent
+#check HasseJump.Frontier.Exact.Pairs.move
+#print axioms HasseJump.Frontier.Exact.Pairs.move
+#check HasseJump.Frontier.Exact.Pairs.keys
+#print axioms HasseJump.Frontier.Exact.Pairs.keys
+#check HasseJump.Frontier.Exact.Pairs.table
+#print axioms HasseJump.Frontier.Exact.Pairs.table
+#check HasseJump.Frontier.Exact.Pairs.Located
+#print axioms HasseJump.Frontier.Exact.Pairs.Located
+#check HasseJump.Frontier.Exact.Pairs.located_univ
+#print axioms HasseJump.Frontier.Exact.Pairs.located_univ
+#check HasseJump.Frontier.Exact.Pairs.located_key
+#print axioms HasseJump.Frontier.Exact.Pairs.located_key
+#check HasseJump.Frontier.Exact.Pairs.first_part
+#print axioms HasseJump.Frontier.Exact.Pairs.first_part
+#check HasseJump.Frontier.Exact.Pairs.locate_left
+#print axioms HasseJump.Frontier.Exact.Pairs.locate_left
+#check HasseJump.Frontier.Exact.Pairs.present
+#print axioms HasseJump.Frontier.Exact.Pairs.present
+#check HasseJump.Frontier.Exact.Pairs.searchAt
+#print axioms HasseJump.Frontier.Exact.Pairs.searchAt
+#check HasseJump.Frontier.Exact.Pairs.reject
+#print axioms HasseJump.Frontier.Exact.Pairs.reject
+#check HasseJump.Frontier.Exact.Pairs.least
+#print axioms HasseJump.Frontier.Exact.Pairs.least
+#check HasseJump.Frontier.Exact.Pairs.bestTape
+#print axioms HasseJump.Frontier.Exact.Pairs.bestTape
+#check HasseJump.Frontier.Exact.Pairs.searchAt_iff
+#print axioms HasseJump.Frontier.Exact.Pairs.searchAt_iff
+#check HasseJump.Frontier.Exact.Pairs.least_eq
+#print axioms HasseJump.Frontier.Exact.Pairs.least_eq
+#check HasseJump.Frontier.Exact.Pairs.enabled_iff
+#print axioms HasseJump.Frontier.Exact.Pairs.enabled_iff
+#check HasseJump.Frontier.Exact.Pairs.bestTape_spec
+#print axioms HasseJump.Frontier.Exact.Pairs.bestTape_spec
+#check HasseJump.Frontier.Exact.Pairs.joint
+#print axioms HasseJump.Frontier.Exact.Pairs.joint
+#check HasseJump.Frontier.Exact.Pairs.joint_spec
+#print axioms HasseJump.Frontier.Exact.Pairs.joint_spec
+#check HasseJump.Frontier.Exact.Pairs.pts_edge
+#print axioms HasseJump.Frontier.Exact.Pairs.pts_edge
+#check HasseJump.Frontier.Exact.Pairs.pts_neighbors
+#print axioms HasseJump.Frontier.Exact.Pairs.pts_neighbors
+#check HasseJump.Frontier.Exact.Pairs.pts_count
+#print axioms HasseJump.Frontier.Exact.Pairs.pts_count
+#check HasseJump.Frontier.Exact.Pairs.pts_omitBit
+#print axioms HasseJump.Frontier.Exact.Pairs.pts_omitBit
+#check HasseJump.Frontier.Exact.Pairs.pts_members
+#print axioms HasseJump.Frontier.Exact.Pairs.pts_members
+#check HasseJump.Frontier.Exact.Pairs.pts_largest
+#print axioms HasseJump.Frontier.Exact.Pairs.pts_largest
+#check HasseJump.Frontier.Exact.Pairs.pts_keys
+#print axioms HasseJump.Frontier.Exact.Pairs.pts_keys
+#check HasseJump.Frontier.Exact.Pairs.table_length
+#print axioms HasseJump.Frontier.Exact.Pairs.table_length
+#check HasseJump.Frontier.Exact.Pairs.table_size
+#print axioms HasseJump.Frontier.Exact.Pairs.table_size
+#check HasseJump.Frontier.Exact.Pairs.pts_table
+#print axioms HasseJump.Frontier.Exact.Pairs.pts_table
+#check HasseJump.Frontier.Exact.Pairs.pts_searchAt
+#print axioms HasseJump.Frontier.Exact.Pairs.pts_searchAt
+#check HasseJump.Frontier.Exact.Pairs.pts_least
+#print axioms HasseJump.Frontier.Exact.Pairs.pts_least
+#check HasseJump.Frontier.Exact.Pairs.pts_bestTape
+#print axioms HasseJump.Frontier.Exact.Pairs.pts_bestTape
+#check HasseJump.Frontier.Exact.Pairs.cutoff_time
+#print axioms HasseJump.Frontier.Exact.Pairs.cutoff_time
+#check HasseJump.Frontier.Exact.Pairs.check
+#print axioms HasseJump.Frontier.Exact.Pairs.check
+#check HasseJump.Frontier.Exact.Pairs.check_iff
+#print axioms HasseJump.Frontier.Exact.Pairs.check_iff
+#check HasseJump.Frontier.Exact.Pairs.cutoff
+#print axioms HasseJump.Frontier.Exact.Pairs.cutoff
+#check HasseJump.Frontier.Exact.Pairs.bounded_power
+#print axioms HasseJump.Frontier.Exact.Pairs.bounded_power
+#check HasseJump.Frontier.Exact.Pairs.report
+#print axioms HasseJump.Frontier.Exact.Pairs.report
+#check HasseJump.Frontier.Exact.Pairs.guarded
+#print axioms HasseJump.Frontier.Exact.Pairs.guarded
+#check HasseJump.Frontier.Exact.Pairs.active
+#print axioms HasseJump.Frontier.Exact.Pairs.active
+#check HasseJump.Frontier.Exact.Pairs.guarded_eq
+#print axioms HasseJump.Frontier.Exact.Pairs.guarded_eq
+#check HasseJump.Frontier.Exact.Pairs.active_exact
+#print axioms HasseJump.Frontier.Exact.Pairs.active_exact
+#check HasseJump.Frontier.Exact.Pairs.guarded_spec
+#print axioms HasseJump.Frontier.Exact.Pairs.guarded_spec
+#check HasseJump.Frontier.Exact.Pairs.preserves_exact
+#print axioms HasseJump.Frontier.Exact.Pairs.preserves_exact
+#check HasseJump.Frontier.Exact.Pairs.pts_report
+#print axioms HasseJump.Frontier.Exact.Pairs.pts_report
+#check HasseJump.Frontier.Exact.Pairs.report_time
+#print axioms HasseJump.Frontier.Exact.Pairs.report_time
+#check HasseJump.Frontier.Exact.Pairs.guarded_time
+#print axioms HasseJump.Frontier.Exact.Pairs.guarded_time
+#check HasseJump.Frontier.Exact.Pairs.fpt_guarded
+#print axioms HasseJump.Frontier.Exact.Pairs.fpt_guarded
+#check HasseJump.Frontier.Exact.Pairs.CoversGroup
+#print axioms HasseJump.Frontier.Exact.Pairs.CoversGroup
+#check HasseJump.Frontier.Exact.Pairs.LocalCovers
+#print axioms HasseJump.Frontier.Exact.Pairs.LocalCovers
+#check HasseJump.Frontier.Exact.Pairs.coverNumber
+#print axioms HasseJump.Frontier.Exact.Pairs.coverNumber
+#check HasseJump.Frontier.Exact.Pairs.cover_spec
+#print axioms HasseJump.Frontier.Exact.Pairs.cover_spec
+#check HasseJump.Frontier.Exact.Pairs.cover_le
+#print axioms HasseJump.Frontier.Exact.Pairs.cover_le
+#check HasseJump.Frontier.Exact.Pairs.core_bound
+#print axioms HasseJump.Frontier.Exact.Pairs.core_bound
+#check HasseJump.Frontier.Exact.Pairs.largest_bound
+#print axioms HasseJump.Frontier.Exact.Pairs.largest_bound
+#check HasseJump.Frontier.Exact.Pairs.cover_le_largest
+#print axioms HasseJump.Frontier.Exact.Pairs.cover_le_largest
+#check HasseJump.Frontier.Exact.Pairs.width_le_cover
+#print axioms HasseJump.Frontier.Exact.Pairs.width_le_cover
+#check HasseJump.Frontier.Exact.Pairs.demand
+#print axioms HasseJump.Frontier.Exact.Pairs.demand
+#check HasseJump.Frontier.Exact.Pairs.Fits
+#print axioms HasseJump.Frontier.Exact.Pairs.Fits
+#check HasseJump.Frontier.Exact.Pairs.base_bound
+#print axioms HasseJump.Frontier.Exact.Pairs.base_bound
+#check HasseJump.Frontier.Exact.Pairs.active_of_covers
+#print axioms HasseJump.Frontier.Exact.Pairs.active_of_covers
+#check HasseJump.Frontier.Exact.Pairs.guarded_exact
+#print axioms HasseJump.Frontier.Exact.Pairs.guarded_exact
+#check HasseJump.Frontier.Exact.Pairs.power_bound
+#print axioms HasseJump.Frontier.Exact.Pairs.power_bound
+#check HasseJump.Frontier.Exact.Pairs.active_of_fits
+#print axioms HasseJump.Frontier.Exact.Pairs.active_of_fits
+#check HasseJump.Frontier.Exact.Pairs.uniform_iff
+#print axioms HasseJump.Frontier.Exact.Pairs.uniform_iff
+#check HasseJump.Frontier.Exact.Pairs.automaticJoint
+#print axioms HasseJump.Frontier.Exact.Pairs.automaticJoint
+#check HasseJump.Frontier.Exact.Pairs.automaticJoint_spec
+#print axioms HasseJump.Frontier.Exact.Pairs.automaticJoint_spec
+#check HasseJump.Frontier.Exact.Pairs.scale
+#print axioms HasseJump.Frontier.Exact.Pairs.scale
+#check HasseJump.Frontier.Exact.Pairs.with_guess
+#print axioms HasseJump.Frontier.Exact.Pairs.with_guess
+#check HasseJump.Frontier.Exact.Pairs.automaticJoint_time
+#print axioms HasseJump.Frontier.Exact.Pairs.automaticJoint_time
+#check HasseJump.Frontier.Exact.Pairs.cover_time
+#print axioms HasseJump.Frontier.Exact.Pairs.cover_time
+#check HasseJump.Frontier.Exact.Pairs.coverProblem
+#print axioms HasseJump.Frontier.Exact.Pairs.coverProblem
+#check HasseJump.Frontier.Exact.Pairs.fpt_cover
+#print axioms HasseJump.Frontier.Exact.Pairs.fpt_cover
+#check HasseJump.Frontier.Exact.Pairs.finalTable
+#print axioms HasseJump.Frontier.Exact.Pairs.finalTable
+#check HasseJump.Frontier.Exact.Pairs.final_wide
+#print axioms HasseJump.Frontier.Exact.Pairs.final_wide
+#check HasseJump.Frontier.Exact.Pairs.final_time
+#print axioms HasseJump.Frontier.Exact.Pairs.final_time
+#check HasseJump.Frontier.Exact.Pairs.fits_of_writer
+#print axioms HasseJump.Frontier.Exact.Pairs.fits_of_writer
+#check HasseJump.Frontier.Exact.Pairs.writer_of_fits
+#print axioms HasseJump.Frontier.Exact.Pairs.writer_of_fits
+#check HasseJump.Frontier.Exact.Pairs.writer_iff
+#print axioms HasseJump.Frontier.Exact.Pairs.writer_iff
+#check HasseJump.Frontier.Exact.Pairs.scale_bound
+#print axioms HasseJump.Frontier.Exact.Pairs.scale_bound
+#check HasseJump.Frontier.Exact.Pairs.demand_of_output
+#print axioms HasseJump.Frontier.Exact.Pairs.demand_of_output
+#check HasseJump.Frontier.Exact.Pairs.output_of_demand
+#print axioms HasseJump.Frontier.Exact.Pairs.output_of_demand
+#check HasseJump.Frontier.Exact.Pairs.fpt_iff
+#print axioms HasseJump.Frontier.Exact.Pairs.fpt_iff
+#check HasseJump.Frontier.Exact.Pairs.joint_of_demand
+#print axioms HasseJump.Frontier.Exact.Pairs.joint_of_demand
+
+section PairCoverAudit
+open HasseJump HasseJump.Frontier.Exact HasseTreedepth Param
+
+example (P : Poset) (L : ℕ) (h : treewidth (HasseAdj P.code.rel) ≤ L) :
+    Pairs.coverNumber P ≤ Pairs.largest P L ∧
+      Pairs.largest P L ≤ Pairs.coverNumber P + Pairs.coverNumber P * Pairs.coverNumber P * L :=
+  ⟨Pairs.cover_le_largest P L h,Pairs.largest_bound P L⟩
+
+example (P : Poset) (K d : ℕ)
+    (h : Pairs.coverNumber P ≤ (treewidth (HasseAdj P.code.rel)+6)^d) :
+    (Pairs.guarded K (d+1) P).2.2.1 = treewidth (HasseAdj P.code.rel) :=
+  (Pairs.guarded_exact K d P (.inr h)).1
+
+example (A : Poset → Prop) :
+    Power.Affordable treeModel A Pairs.finalTable ↔
+      ∃ d, ∀ P, A P → Pairs.active d P = true :=
+  (Pairs.writer_iff A).trans (Pairs.uniform_iff A).symm
+
+example (M : CostModel) :
+    FPTComputable M Pairs.coverProblem Pairs.automaticJoint :=
+  Pairs.fpt_cover M
+
+#eval show IO Unit from do
+  unless (Pairs.keys (Power.discrete 0) 0).length == 4 &&
+      (Pairs.keys (Power.discrete 1) 0).length == 64 &&
+      (Pairs.keys (Power.discrete 2) 0).length == 324 &&
+      Pairs.largest (Power.discrete 3) 2 == 0 do
+    throw (IO.userError "pair threshold or nominal extra letter on isolates")
+
+end PairCoverAudit
+
 #check HasseJump.Frontier.Exact.District.words
 #print axioms HasseJump.Frontier.Exact.District.words
 #check HasseJump.Frontier.Exact.District.words_mem
@@ -1365,6 +1608,6 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if modules != 240 || declarations == 0 then
-    throwError "Expected 240 project modules, found {modules}"
+  if modules != 256 || declarations == 0 then
+    throwError "Expected 256 project modules, found {modules}"
   IO.println s!"modules={modules} declarations={declarations}"
