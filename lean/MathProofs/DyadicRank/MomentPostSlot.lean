@@ -29,6 +29,6 @@ theorem restore (h : x.length ≤ s.length) (g : Keeps a (s.drop x.length) t) :
     omega
   · intro j hj
     have he : j = x.length + (j-x.length) := by omega
-    rw [he,drop_slot,g.tail _ (by omega),List.drop_drop]
+    rw [he,drop_slot,g.tail (j-x.length) (by omega),List.drop_drop]
 
 end DyadicRank.MomentPost

@@ -41,9 +41,10 @@ theorem visit_spec (k t : ℕ) (P : Plan n) (s : Cells) {m : ℕ}
     refine ⟨?_,kx.step hk,?_⟩
     · change combine k t S.card (encode k t (visit k t l s).row)
         (visit k t r (x.tape.drop (span k t))).row = _
-      rw [ex,ey,combine_eq]
+      rw [ex,ey,combine_eq k t D S l r]
     · change (visit k t l s).moves + (visit k t r (x.tape.drop (span k t))).moves +
         8*span k t = _
-      rw [cx,cy,forks,Nat.succ_mul,Nat.add_mul]
+      rw [cx,cy,forks]
+      ring
 
 end DyadicRank.MomentPost
