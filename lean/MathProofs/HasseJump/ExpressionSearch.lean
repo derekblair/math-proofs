@@ -41,7 +41,9 @@ theorem attain (h : t.Presents d G) :
   have p : finalBit d G v = true := by
     rw [finalBit,Bool.and_eq_true,decide_eq_true_eq,fitsBit_iff,s.support]
     exact ⟨h.2.1,ok⟩
-  obtain ⟨u,e,hu⟩ := best_le (List.mem_filter.mpr ⟨m,p⟩)
+  have hit : v ∈ (bank d G (List.finRange n) (List.finRange k) (horizon n)).filter
+      (finalBit d G) := List.mem_filter.mpr ⟨m,p⟩
+  obtain ⟨u,e,hu⟩ := best_le hit
   exact ⟨u,e,hu.trans le⟩
 
 theorem search_spec (e : search d G k = some t) :
@@ -69,11 +71,12 @@ theorem search_none : search d G k = none ↔ ¬ Admits d G k := by
     | none => rfl
     | some t => exact (no ⟨t,(found e).1⟩).elim
 
+omit [DecidableRel G] in
 /-- A successful test is preserved under injective renaming. -/
 theorem Admits.mono {j : ℕ} (h : Admits d G k) (le : k ≤ j) : Admits d G j := by
   obtain ⟨t,p⟩ := h
   let c : Fin k → Fin j := fun i => ⟨i.val,i.isLt.trans_le le⟩
-  have inj : Function.Injective c := fun _ _ e => Fin.ext (congrArg Fin.val e)
+  have inj : Function.Injective c := fun _ _ e => Fin.ext (congrArg (@Fin.val j) e)
   refine ⟨Compiler.number c t,Compiler.number_valid inj p.1,?_,?_⟩
   · rw [Compiler.number_verts]
     exact p.2.1

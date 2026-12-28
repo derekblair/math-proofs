@@ -22,8 +22,8 @@ private theorem instruction {t : Term (Fin n) (Fin k)} {p : OpCode}
     simp only [csize_prod,csize_nat]
     omega
   | fork l r il ir =>
-    rw [encode,List.mem_append,List.mem_append,List.mem_singleton] at h
-    rcases h with (a|b)|rfl
+    simp only [encode,List.mem_append,List.mem_singleton,or_assoc] at h
+    rcases h with a|b|rfl
     · exact il a
     · exact ir b
     · simp only [csize_prod,csize_nat]

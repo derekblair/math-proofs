@@ -54,7 +54,8 @@ def keys (xs : List V) (ks : List K) : List (Key V K) :=
 
 theorem keys_length (xs : List V) (ks : List K) :
     (keys xs ks).length = capacity xs.length ks.length := by
-  simp [keys,functions_length,capacity]
+  simp only [keys,List.length_product,functions_length,List.length_cons,List.length_nil,
+    List.length_map,capacity]
 
 theorem mem_keys {xs : List V} {ks : List K} (all : ∀ x, x ∈ xs) (labels : ∀ i, i ∈ ks)
     (a : Key V K) : a ∈ keys xs ks := by

@@ -59,7 +59,8 @@ theorem Shortest.bound (ok : t.Valid) (h : Shortest d t) {n : ℕ} (size : t.ver
     t.nodes ≤ horizon n := by
   by_cases live : t.verts.Nonempty
   · have p : (pairsOf d t).card ≤ n*n := by
-      apply (card_filter_le _ _).trans
+      unfold pairsOf
+      refine (card_filter_le _ _).trans ?_
       rw [card_product]
       exact Nat.mul_le_mul size size
     have charge := h.charge ok live

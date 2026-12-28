@@ -23,7 +23,7 @@ def legal : Term V K → Bool
 theorem legal_iff (t : Term V K) : legal t = true ↔ t.Valid := by
   induction t <;> simp_all [legal,Valid]
 
-variable [Fintype V] (d : Bool) (G : V → V → Prop) [DecidableRel G]
+variable (d : Bool) (G : V → V → Prop) [DecidableRel G]
 
 def fitsBit (f : Future K) (t : Term V K) :=
   legal t && decide (∀ x ∈ t.verts, ∀ y ∈ t.verts,
@@ -33,6 +33,8 @@ theorem fitsBit_iff (f : Future K) (t : Term V K) :
     fitsBit d G f t = true ↔ Fits d G f t := by
   simp only [fitsBit,Bool.and_eq_true,decide_eq_true_eq,legal_iff,edgeBit_iff]
   exact ⟨fun h => ⟨h.1,h.2⟩,fun h => ⟨h.valid,h.arcs⟩⟩
+
+variable [Fintype V]
 
 def test (n : ℕ) (a : Key V K) (t : Term V K) :=
   decide (t.nodes ≤ horizon n) &&
@@ -89,7 +91,9 @@ theorem retain (all : ∀ x, x ∈ xs) (labels : ∀ i, i ∈ ks) (h : Fits d G 
     ∃ u ∈ bank d G xs ks (j+1), Same t u ∧ Fits d G f u ∧ u.nodes ≤ t.nodes := by
   let a : Key V K := (stamp t,f)
   have ok := (test_iff d G xs.length a t).mpr ⟨size,rfl,h⟩
-  obtain ⟨u,e,le⟩ := best_le (List.mem_filter.mpr ⟨m,ok⟩)
+  have hit : t ∈ (pool xs ks (bank d G xs ks j)).filter (test d G xs.length a) :=
+    List.mem_filter.mpr ⟨m,ok⟩
+  obtain ⟨u,e,le⟩ := best_le hit
   have pass := (test_iff d G xs.length a u).mp (List.mem_filter.mp (best_some e).1).2
   refine ⟨u,?_,stamp_eq.mp pass.2.1,pass.2.2,le⟩
   rw [bank_succ,step]

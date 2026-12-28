@@ -97,6 +97,49 @@ def interpret(tape, n, k, directed):
     return tuple(colours.get(x, -1) for x in range(n)), edges
 
 
+def literal_pool(n, k, bank):
+    """All constructors in the Lean pool, including both orders of forks."""
+    for i in range(k):
+        yield ((0, i, 0),)
+    for x, i in product(range(n), range(k)):
+        yield ((1, i, x),)
+    for op in (3, 4):
+        for i, j, t in product(range(k), range(k), bank):
+            yield t + ((op, i, j),)
+    for a, b in product(bank, repeat=2):
+        yield a + b + ((2, 0, 0),)
+
+
+def literal(n, k, directed, graph, pairs, cap, stats):
+    """Rebuild every round from scratch, grouping by the computed stamp."""
+    cache, bank = {}, []
+    for _ in range(cap):
+        best, total = {}, 0
+        for tape in literal_pool(n, k, bank):
+            total += 1
+            if tape not in cache:
+                op, i, j = tape[-1]
+                names = [x for tag, _, x in tape if tag == 1]
+                if (len(tape) > cap or len(names) != len(set(names))
+                        or (op == 4 and i == j)):
+                    cache[tape] = []
+                    continue
+                c, edges = interpret(tape, n, k, directed)
+                s = [x for x in range(n) if c[x] >= 0]
+                target = {(x, y) for x in s for y in s if (x, y) in graph}
+                cache[tape] = [(c, f) for f in pairs if edges | {
+                    (x, y) for x in s for y in s if (c[x], c[y]) in f} == target]
+            for key in cache[tape]:
+                if key not in best or len(tape) < len(best[key]):
+                    best[key] = tape
+        m = len(bank)
+        assert total == k + n*k + 2*k*k*m + m*m
+        stats["literal rounds"] += 1
+        stats["pool entries"] += total
+        bank = list(best.values())
+    return {key: len(tape) for key, tape in best.items()}
+
+
 def paints(c, k):
     """All nontrivial inverse paints, including partial splits of one class."""
     for i in set(range(k))-set(c):
@@ -171,6 +214,8 @@ def compare(n, k, directed, graph, oracle, stats):
                 rules[key] = list(predecessors(c, f, s, target, k, directed))
     live, rounds, improvements = saturate(live, rules, cap)
     assert {q: len(t) for q, t in live.items()} == expected
+    if n <= 2:
+        assert literal(n, k, directed, graph, pairs, cap, stats) == expected
     for (c, f), tape in live.items():
         actual, edges = interpret(tape, n, k, directed)
         assert actual == c

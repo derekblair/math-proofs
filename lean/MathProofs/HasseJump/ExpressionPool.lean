@@ -11,9 +11,9 @@ abbrev Bank (V K : Type) := List (Term V K)
 
 def pool (xs : List V) (ks : List K) (b : Bank V K) : Bank V K :=
   let triples := (ks ×ˢ ks) ×ˢ b
-  ks.map Term.empty ++ (xs ×ˢ ks).map (fun p => leaf p.1 p.2) ++
-    triples.map (fun p => paint p.1.1 p.1.2 p.2) ++
-    triples.map (fun p => link p.1.1 p.1.2 p.2) ++
+  (((ks.map Term.empty ++ (xs ×ˢ ks).map (fun p => leaf p.1 p.2)) ++
+    triples.map (fun p => paint p.1.1 p.1.2 p.2)) ++
+    triples.map (fun p => link p.1.1 p.1.2 p.2)) ++
     (b ×ˢ b).map (fun p => fork p.1 p.2)
 
 def trials (n k m : ℕ) := k + n*k + k*k*m + k*k*m + m*m

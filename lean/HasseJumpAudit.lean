@@ -6823,6 +6823,303 @@ example (M : CostModel) :
 
 end TernaryWidthAudit
 
+section ExpressionSearchAudit
+open HasseJump.Clique
+
+#check Search.Future
+#check Search.Key
+#check Search.capacity
+#check Search.keys
+#check Search.keys_length
+#check Search.mem_keys
+#check Search.stamp
+#check Search.Same
+#check Search.stamp_eq
+#check Search.Same.paint
+#check Search.Same.link
+#check Search.Same.fork
+#check Search.number_edge_iff
+#check Search.swap_paint
+#check Search.cap
+#check Search.Copy
+#check Search.Copy.refl
+#check Search.Copy.paint
+#check Search.Copy.link
+#check Search.Copy.fork
+#check Search.Shortest
+#check Search.shortest_exists
+#check Search.Shortest.children
+#check Search.Shortest.nonempty
+#check Search.Shortest.merges
+#check Search.paletteOf
+#check Search.pairsOf
+#check Search.pair_iff
+#check Search.fork_palette
+#check Search.fork_pairs
+#check Search.Shortest.paint_lt
+#check Search.Shortest.link_lt
+#check Search.Shortest.charge
+#check Search.horizon
+#check Search.Shortest.bound
+#check Search.compress
+#check Search.Fits
+#check Search.Fits.copy
+#check Search.pull
+#check Search.add
+#check Search.fits_paint
+#check Search.fits_link
+#check Search.Fits.left
+#check Search.Fits.right
+#check Search.Fits.replace
+#check Search.Bank
+#check Search.pool
+#check Search.trials
+#check Search.pool_length
+#check Search.pool_empty
+#check Search.pool_leaf
+#check Search.pool_paint
+#check Search.pool_link
+#check Search.pool_fork
+#check Search.best
+#check Search.best_some
+#check Search.best_le
+#check Search.legal
+#check Search.legal_iff
+#check Search.fitsBit
+#check Search.fitsBit_iff
+#check Search.test
+#check Search.test_iff
+#check Search.step
+#check Search.bank
+#check Search.bank_succ
+#check Search.bank_length
+#check Search.pool_bound
+#check Search.bank_entry
+#check Search.retain
+#check Search.at_round
+#check Search.complete
+#check Search.finalBit
+#check Search.final_iff
+#check Search.search
+#check Search.found
+#check Search.attain
+#check Search.search_spec
+#check Search.Admits
+#check Search.search_none
+#check Search.Admits.mono
+#check Search.first
+#check Search.first_spec
+#check Search.least
+#check Search.minimum
+#check Search.least_iff
+#check Search.minimum_spec
+#check Search.testLimit
+#check Search.testLimit_mono
+#check Search.roundTests
+#check Search.tests
+#check Search.tests_bound
+#check Search.scanTests
+#check Search.scan_bound
+#check Search.minimum_tests
+#check Search.directedWidth
+#check Search.coverWidth
+#check Search.directedTape
+#check Search.coverTape
+#check Search.directed_spec
+#check Search.cover_spec
+#check Search.width_comparison
+#check Search.prepare
+#check Search.prepare_spec
+#check Search.report_spec
+#check Search.conditioned_spec
+#check Search.vertices_spec
+#check Search.presentation_independent
+#check Search.tapeBudget
+#check Search.named_size
+#check Search.bank_size
+#check Search.space
+#check Search.prepared_size
+#check Search.queryBudget
+#check Search.prepared_time
+#check Search.After
+#check Search.after_prepare
+#check Search.report_time
+#check Search.first_time
+#check Search.indexing_time
+
+#print axioms Search.Future
+#print axioms Search.Key
+#print axioms Search.capacity
+#print axioms Search.keys
+#print axioms Search.keys_length
+#print axioms Search.mem_keys
+#print axioms Search.stamp
+#print axioms Search.Same
+#print axioms Search.stamp_eq
+#print axioms Search.Same.paint
+#print axioms Search.Same.link
+#print axioms Search.Same.fork
+#print axioms Search.number_edge_iff
+#print axioms Search.swap_paint
+#print axioms Search.cap
+#print axioms Search.Copy
+#print axioms Search.Copy.refl
+#print axioms Search.Copy.paint
+#print axioms Search.Copy.link
+#print axioms Search.Copy.fork
+#print axioms Search.Shortest
+#print axioms Search.shortest_exists
+#print axioms Search.Shortest.children
+#print axioms Search.Shortest.nonempty
+#print axioms Search.Shortest.merges
+#print axioms Search.paletteOf
+#print axioms Search.pairsOf
+#print axioms Search.pair_iff
+#print axioms Search.fork_palette
+#print axioms Search.fork_pairs
+#print axioms Search.Shortest.paint_lt
+#print axioms Search.Shortest.link_lt
+#print axioms Search.Shortest.charge
+#print axioms Search.horizon
+#print axioms Search.Shortest.bound
+#print axioms Search.compress
+#print axioms Search.Fits
+#print axioms Search.Fits.copy
+#print axioms Search.pull
+#print axioms Search.add
+#print axioms Search.fits_paint
+#print axioms Search.fits_link
+#print axioms Search.Fits.left
+#print axioms Search.Fits.right
+#print axioms Search.Fits.replace
+#print axioms Search.Bank
+#print axioms Search.pool
+#print axioms Search.trials
+#print axioms Search.pool_length
+#print axioms Search.pool_empty
+#print axioms Search.pool_leaf
+#print axioms Search.pool_paint
+#print axioms Search.pool_link
+#print axioms Search.pool_fork
+#print axioms Search.best
+#print axioms Search.best_some
+#print axioms Search.best_le
+#print axioms Search.legal
+#print axioms Search.legal_iff
+#print axioms Search.fitsBit
+#print axioms Search.fitsBit_iff
+#print axioms Search.test
+#print axioms Search.test_iff
+#print axioms Search.step
+#print axioms Search.bank
+#print axioms Search.bank_succ
+#print axioms Search.bank_length
+#print axioms Search.pool_bound
+#print axioms Search.bank_entry
+#print axioms Search.retain
+#print axioms Search.at_round
+#print axioms Search.complete
+#print axioms Search.finalBit
+#print axioms Search.final_iff
+#print axioms Search.search
+#print axioms Search.found
+#print axioms Search.attain
+#print axioms Search.search_spec
+#print axioms Search.Admits
+#print axioms Search.search_none
+#print axioms Search.Admits.mono
+#print axioms Search.first
+#print axioms Search.first_spec
+#print axioms Search.least
+#print axioms Search.minimum
+#print axioms Search.least_iff
+#print axioms Search.minimum_spec
+#print axioms Search.testLimit
+#print axioms Search.testLimit_mono
+#print axioms Search.roundTests
+#print axioms Search.tests
+#print axioms Search.tests_bound
+#print axioms Search.scanTests
+#print axioms Search.scan_bound
+#print axioms Search.minimum_tests
+#print axioms Search.directedWidth
+#print axioms Search.coverWidth
+#print axioms Search.directedTape
+#print axioms Search.coverTape
+#print axioms Search.directed_spec
+#print axioms Search.cover_spec
+#print axioms Search.width_comparison
+#print axioms Search.prepare
+#print axioms Search.prepare_spec
+#print axioms Search.report_spec
+#print axioms Search.conditioned_spec
+#print axioms Search.vertices_spec
+#print axioms Search.presentation_independent
+#print axioms Search.tapeBudget
+#print axioms Search.named_size
+#print axioms Search.bank_size
+#print axioms Search.space
+#print axioms Search.prepared_size
+#print axioms Search.queryBudget
+#print axioms Search.prepared_time
+#print axioms Search.After
+#print axioms Search.after_prepare
+#print axioms Search.report_time
+#print axioms Search.first_time
+#print axioms Search.indexing_time
+
+example {n k : ℕ} (d : Bool) (G : Fin n → Fin n → Prop) [DecidableRel G] :
+    Search.search d G k = none ↔ ¬ Search.Admits d G k := Search.search_none
+
+example {n k : ℕ} (d : Bool) (G : Fin n → Fin n → Prop) [DecidableRel G]
+    (t : Term (Fin n) (Fin k)) (h : Search.search d G k = some t) :
+    t.Presents d G ∧ (Slots.Syntax.named t).length ≤ Search.horizon n ∧
+      ∀ u : Term (Fin n) (Fin k), u.Presents d G → t.nodes ≤ u.nodes :=
+  Search.search_spec h
+
+example (P : Poset) :
+    Search.coverWidth P ≤ Search.directedWidth P ∧
+      Search.directedWidth P ≤ 4 * Search.coverWidth P := Search.width_comparison P
+
+example (P : Poset) :
+    (Slots.Syntax.Orientation.report (Search.prepare P)).2 = jumpNumber P :=
+  (Search.report_spec P).2.1
+
+example (P : Poset) :
+    csize (Search.prepare P) ≤ Search.space P.code.N (Search.coverWidth P) :=
+  Search.prepared_size P
+
+example (M : CostModel) : Search.After M Slots.Syntax.Orientation.vertices :=
+  (Search.indexing_time M).2.2
+
+#eval show IO Unit from do
+  let blank := fun _ _ : Fin 0 => False
+  letI : DecidableRel blank := fun _ _ => inferInstanceAs (Decidable False)
+  unless (Search.search true blank 0).isNone &&
+      Search.minimum false blank == (1,0,[(0,0,0)]) do
+    throw (IO.userError "the empty term needs a colour")
+  let arc := fun x y : Fin 2 => x < y
+  let free := fun _ _ : Fin 2 => False
+  letI : DecidableRel arc := fun x y => inferInstanceAs (Decidable (x < y))
+  letI : DecidableRel free := fun _ _ => inferInstanceAs (Decidable False)
+  unless ((Search.search false free 1).map Term.nodes == some 3) &&
+      (Search.search true arc 1).isNone do
+    throw (IO.userError "single colour feasibility")
+  let t : Term (Fin 2) (Fin 2) := .fork (.leaf 0 0) (.leaf 1 1)
+  let p : Search.Future (Fin 2) := fun z => z.1 == 0 && z.2 == 1
+  let no : Search.Future (Fin 2) := fun _ => false
+  unless (Search.keys (List.finRange 2) (List.finRange 2)).length == 144 &&
+      Search.fitsBit true arc p t && !Search.fitsBit true arc no t &&
+      Search.finalBit true arc (.link 0 1 t) &&
+      !Search.finalBit false arc (.link 0 1 t) &&
+      !Search.legal (.link 1 1 t) && !Search.legal (.fork t t) do
+    throw (IO.userError "future matrix, direction or invalid syntax")
+  let longer := Term.paint 0 0 t
+  unless (Search.best [longer,t]).map Term.nodes == some 3 do
+    throw (IO.userError "later shorter term")
+
+end ExpressionSearchAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -6972,5 +7269,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 566 || decls == 0 then throwError "Expected 566 project modules, found {mods}"
+  if mods != 583 || decls == 0 then throwError "Expected 583 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
