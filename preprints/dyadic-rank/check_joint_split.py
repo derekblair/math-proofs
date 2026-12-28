@@ -181,7 +181,24 @@ def universal(stats):
         assert best == (new if win else old)
         stats.update(found=win, retained=not win, selected=best)
         stats.update(hosts=1, vertices=n, before=old, after=new)
-        print('hub', r, t, n, old, new)
+        print('hub', r, t, n, old, new, best)
+        # A second universal row blocks every punctured split.
+        for x in range(n):
+            if x != 1 and x not in raw[1]:
+                raw[1].append(x)
+                raw[x].append(1)
+        assert [x for x, row in enumerate(raw) if len(set(row)) == n-1] == [0, 1]
+        assert max(ranks(raw, order)) <= r+2
+        for u in (0, 1):
+            erased = [[y for y in row if y != u] if x != u else []
+                      for x, row in enumerate(raw)]
+            names = components(erased, Counter())
+            issues, arcs = census(erased, names)
+            for j in range(n.bit_length()+1):
+                flags = [issues[i] > (3 << j)*arcs[i] for i in names]
+                parts = split(raw, u, flags)
+                assert raw in parts and [list() for _ in raw] in parts
+                stats['blocked'] += 1
     for power in range(20, 65):
         r = 1 << power
         n = 32*r**4
@@ -198,6 +215,12 @@ def universal(stats):
         if power >= 33:
             assert r*units < 4*(16*n*r**5+1)*2
             stats['gaps'] += 1
+        if power >= 40:
+            e2 = e+2*(n-2-12*r**3)
+            assert e2 <= 8*n*r**3 and 7**14 < r
+            q2 = e2*(r+2)+(n+1)*scale(r+2, 3)
+            assert (r+2)*q2 <= 15*n*r**5 < 16*n*r**5
+            stats['double'] += 1
 
 
 if __name__ == '__main__':
