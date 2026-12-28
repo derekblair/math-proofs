@@ -12,9 +12,13 @@ ROOT = "URMForestLift.Reduction."
 BITS = ROOT + "Summary.Bits."
 REPAIRS = (
     BITS + "indexed_count",
-    *(ROOT + "Output." + name for name in ("row_count", "entry_loss")),
+    *(ROOT + "Output." + name for name in ("row_count", "resize_loss", "entry_loss")),
     BITS + "RowJoin.combine_loss",
     BITS + "RowJoin.projected_mass",
+    BITS + "canonical_count",
+    *(BITS + "Program.Radix.Circuit.Static.Forest.RankCheck." + name for name in (
+        "trial_loss", "trial_mass", "recount_eq", "recount_join",
+    )),
     *(BITS + "Program." + name for name in (
         "sorted_attach", "instDecidableEqState", "enumerate", "enumeration",
         "solve", "solve_spec",
@@ -107,6 +111,8 @@ def self_test():
         (full + "\nwarning: uses native_decide", names),
         (full + "\nadmit", names),
     ]
+    for name in REPAIRS:
+        invalid.append((good.replace(f"'{name}'", "'Other.missing'"), REPAIRS))
     for suffix in (
         f"'{REPAIRS[0]}' depends on axioms: [unexpected",
         f"'{REPAIRS[0]}' depends on axioms: [extra] (incomplete)",
