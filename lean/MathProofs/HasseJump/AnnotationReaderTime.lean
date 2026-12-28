@@ -76,7 +76,8 @@ This existential statement makes no computability assertion about g. -/
 theorem palette_advice (M : CostModel) :
     ∃ g : ℕ → Book, (∀ k, Good k (g k)) ∧
       Advised M g columns ∧ Advised M g rank ∧ Advised M g seek ∧ Advised M g solve := by
-  choose g good using exists_good
+  let g := generate
+  have good : ∀ k, Good k (g k) := generate_good
   exact ⟨g,good,advised pts_columns g,advised pts_rank g,advised pts_seek g,advised pts_solve g⟩
 
 /-- Unconditional common degree for the checked solver. Each palette may

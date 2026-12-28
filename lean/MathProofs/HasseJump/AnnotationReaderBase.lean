@@ -1,5 +1,6 @@
 import MathProofs.HasseJump.AnnotationAgreement
 import MathProofs.HasseJump.AnnotationPushCost
+import MathProofs.HasseJump.AnnotationGenerate
 
 /-! # Charging the prefix counter with the directory as data -/
 
