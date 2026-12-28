@@ -1,15 +1,21 @@
 import URMTableWordLoops
 import URMTableProbeCounts
 import URMForestNumbered
+import URMWidthBank
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
 open KeyBits
 variable {b : ℕ}
 
-/-- Two constant buses per capacity. In particular neither the
-maximum nor the logarithm is evaluated inside a probe. -/
+/-- Supply the two width words by unary halving. The extents
+of the seed blocks and output ports are fixed by capacity. -/
 def wordFrame (b : ℕ) :=
-  wordTags (digits (probeWidth b) (b*(2+depth b))) (digits (probeWidth b) (1+3*depth b))
+  wordTags (WidthBank.start b).1 (WidthBank.stride b).1
+
+theorem wordFrame_digits (b : ℕ) :
+    wordFrame b =
+      wordTags (digits (probeWidth b) (b*(2+depth b))) (digits (probeWidth b) (1+3*depth b)) := by
+  rw [wordFrame,WidthBank.start_eq,WidthBank.stride_eq]
 
 theorem rowWidth_affine {u v : ℕ} (hu : u ≤ 3*b) (hv : v ≤ 3*b) :
     rowWidth b u v = b*(2+depth b)+v*(1+3*depth b) := by
@@ -27,7 +33,7 @@ theorem wordFrame_eq {u v : ℕ} (hu : u ≤ 3*b) (hv : v ≤ 3*b)
   have room : keyWidth b < 2^probeWidth b :=
     Nat.lt_pow_succ_log_self (by decide : 1 < 2) _
   have fit : xs.length < 2^probeWidth b := by omega
-  rw [probeFrame_eq b u v xs tail s len]
+  rw [wordFrame_digits,probeFrame_eq b u v xs tail s len]
   exact wordTags_eq u v _ _ xs tail s ((rowWidth_affine hu hv).symm.trans len.symm) fit
 
 def widthGates (v : State b) :=
@@ -92,6 +98,7 @@ theorem wordFrame_max {u v : ℕ} (hu : u ≤ 3*b) (hv : v ≤ 3*b)
     rw [eq]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.wordFrame_digits
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.rowWidth_affine
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.wordFrame_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.wordFrame_key

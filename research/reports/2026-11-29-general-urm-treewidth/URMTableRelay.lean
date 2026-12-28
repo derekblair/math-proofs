@@ -42,10 +42,9 @@ def bufferedRelay (b : ℕ) (xs : List Bool) : Meter (Readout (Payload b)) × Li
 stack share one countdown, including its terminating test. -/
 def routeRelay (b : ℕ) (xs : List Bool) : (Dispatch.RowResult b × List Bool) × ℕ :=
   let d := depth b
-  let h := probeWidth b
   let a := unary (saveBit increment) (digits d 0,tag 0) xs
-  let z := unary (saveBit (extend (digits h (1+3*d))))
-    ((digits d 0,digits h (b*(2+d))),tag 0) a.value.rest
+  let z := unary (saveBit (extend (WidthBank.stride b).1))
+    ((digits d 0,(WidthBank.start b).1),tag 0) a.value.rest
   let r := Dispatch.send (Dispatch.copying b) a.value.value.1 z.value.value.1.1
     z.value.value.1.2 z.value.rest
   let t := r.1.1
@@ -54,7 +53,8 @@ def routeRelay (b : ℕ) (xs : List Bool) : (Dispatch.RowResult b × List Bool) 
 
 theorem routeRelay_eq (b : ℕ) (xs : List Bool) :
     routeRelay b xs = (bufferedRelay b xs,2*depth b) := by
-  simp only [routeRelay,Dispatch.copying_eq,Dispatch.direct_eq,bufferedRelay,decodePayload]
+  simp only [routeRelay,WidthBank.start_eq,WidthBank.stride_eq,Dispatch.copying_eq,
+    Dispatch.direct_eq,bufferedRelay,decodePayload]
 
 def relay (b : ℕ) (xs : List Bool) : Meter (Readout (Payload b)) × List Bool :=
   (routeRelay b xs).1

@@ -26,19 +26,20 @@ def passCost (n : ℕ) := 3*(n+1)+2*(n/2)
 theorem halve_eq (n k : ℕ) (s t : List Bool) :
     halve (tag n s) (tag k t) =
       ⟨decide (n%2 = 1),s,tag (k+n/2) t,passCost n⟩ := by
-  cases n with
-  | zero => rfl
-  | succ n =>
+  induction n using Nat.strong_induction_on generalizing k with
+  | h n ih =>
     cases n with
     | zero => rfl
     | succ n =>
-      have h := halve_eq n (k+1) s t
-      have q : k+1+n/2 = k+n.succ.succ/2 := by omega
-      have r : n%2 = n.succ.succ%2 := by omega
-      have p : passCost n+8 = passCost n.succ.succ := by unfold passCost; omega
-      rw [tag,tag,halve,show true::tag k t = tag (k+1) t from rfl,h]
-      simp only [q,r,p]
-termination_by structural n
+      cases n with
+      | zero => rfl
+      | succ n =>
+        have h := ih n (by omega) (k+1)
+        have q : k+1+n/2 = k+n.succ.succ/2 := by omega
+        have r : n%2 = n.succ.succ%2 := by omega
+        have p : passCost n+8 = passCost n.succ.succ := by unfold passCost; omega
+        rw [tag,tag,halve,show true::tag k t = tag (k+1) t from rfl,h]
+        simp only [q,r,p]
 
 /-- Push a stop on the other stack and deliver the parity bit
 to the next port. Only the predetermined port count controls
@@ -58,10 +59,10 @@ theorem emit_eq (w n : ℕ) : emit w (tag n []) = (digits w n,passes w n) := by
   induction w generalizing n with
   | zero => rfl
   | succ w ih =>
-    have step := halve_eq n 0 [] []
-    rw [zero_add] at step
-    rw [emit,show [false] = tag 0 [] from rfl,step]
-    simp only [ih,digits,passes]
+    have step : halve (tag n []) [false] =
+        ⟨decide (n%2 = 1),[],tag (n/2) [],passCost n⟩ := by
+      simpa only [zero_add] using halve_eq n 0 [] []
+    simp only [emit,step,ih,digits,passes]
 
 theorem passes_le (w n : ℕ) : passes w n ≤ w*(5*n+7) := by
   induction w generalizing n with

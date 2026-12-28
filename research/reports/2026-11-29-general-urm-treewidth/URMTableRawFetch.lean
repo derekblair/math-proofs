@@ -21,9 +21,8 @@ def buffered (b : ℕ) (xs : List Bool) : Meter (Readout (Payload b)) :=
 Keep branch tests outside the earlier arithmetic and carry counts. -/
 def routeRow (b : ℕ) (xs : List Bool) : Dispatch.RowResult b × ℕ :=
   let d := depth b
-  let h := probeWidth b
   let a := unary increment (digits d 0) xs
-  let z := unary (extend (digits h (1+3*d))) (digits d 0,digits h (b*(2+d))) a.value.rest
+  let z := unary (extend (WidthBank.stride b).1) (digits d 0,(WidthBank.start b).1) a.value.rest
   let r := Dispatch.send (Dispatch.direct b) a.value.value z.value.value.1 z.value.value.2 z.value.rest
   let t := r.1
   (⟨⟨t.value.value,t.value.rest,a.value.reads+(z.value.reads+t.value.reads)⟩,
@@ -31,7 +30,7 @@ def routeRow (b : ℕ) (xs : List Bool) : Dispatch.RowResult b × ℕ :=
 
 theorem routeRow_eq (b : ℕ) (xs : List Bool) :
     routeRow b xs = (buffered b xs,2*depth b) := by
-  simp only [routeRow,Dispatch.direct_eq,buffered,decodePayload]
+  simp only [routeRow,WidthBank.start_eq,WidthBank.stride_eq,Dispatch.direct_eq,buffered,decodePayload]
 
 def fetch (b : ℕ) (xs : List Bool) : Meter (Readout (Payload b)) := (routeRow b xs).1
 
