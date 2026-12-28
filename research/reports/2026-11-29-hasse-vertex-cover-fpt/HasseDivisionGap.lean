@@ -12,7 +12,8 @@ set_option maxRecDepth 8000
 set_option maxHeartbeats 4000000
 variable {I : Input} {keep : ℕ → Bool}
 
-private def single (n : ℕ) : List Strip → Bool
+private def single (n : ℕ) (xs : List Strip) : Bool :=
+  match xs with
   | [.repeated m z] => decide (m = n ∧ z = 793)
   | _ => false
 
