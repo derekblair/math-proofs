@@ -33,7 +33,7 @@ theorem pts_restoreCell : PTS M fun x : Cell => restoreCell x.1.1 x.1.2 x.2 := b
   have b : PTS M fun q : Cell × ℕ × ℕ => decide (q.1.1.1.getD q.2.2 0 = q.1.2.2) :=
     PTS.eq' (PTS.getD' (pts_up l) PTS.snd.snd' 0) PTS.fst.snd'.snd'
   exact pts_anyB (F := fun q : Cell × ℕ × ℕ =>
-    decide (q.1.1.1.getD q.2.1 0 = q.1.2.1) && decide (q.1.1.1.getD q.2.2 0 = q.1.2.2) &&
+    (decide (q.1.1.1.getD q.2.1 0 = q.1.2.1) && decide (q.1.1.1.getD q.2.2 0 = q.1.2.2)) &&
       readCell q.1.1.1.length q.1.1.2 q.2.1 q.2.2)
     ((PTS.length' l).comp Binary.pts_decisions) ((a.and' b).and'
       (pts_readCell (pts_up (PTS.length' l)) (pts_up z) PTS.snd.fst' PTS.snd.snd'))

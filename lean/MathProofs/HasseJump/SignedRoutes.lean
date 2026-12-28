@@ -20,7 +20,7 @@ def shrink (n : ℕ) (l : List ℕ) (z : Word) :=
 
 def restoreCell (l : List ℕ) (z : Word) (e : ℕ × ℕ) :=
   (decisions l.length).any fun ij =>
-    decide (l.getD ij.1 0 = e.1) && decide (l.getD ij.2 0 = e.2) &&
+    (decide (l.getD ij.1 0 = e.1) && decide (l.getD ij.2 0 = e.2)) &&
       readCell l.length z ij.1 ij.2
 
 def expand (n : ℕ) (l : List ℕ) (z : Word) :=

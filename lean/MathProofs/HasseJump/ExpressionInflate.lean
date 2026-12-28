@@ -34,8 +34,8 @@ theorem scatter_eq (i : Fin k) (xs : List (Fin n)) :
           scatter i.val (a :: b :: bs) =
             [(1,i.val,a)] ++ scatter i.val (b :: bs) ++ [(2,0,0)] := by
         simp [scatter,List.range_succ,List.append_assoc]
-      rw [List.map_cons,List.map_cons,step,← List.map_cons,ih,cluster]
-      rfl
+      rw [List.map_cons] at ih
+      rw [List.map_cons,List.map_cons,step,ih,cluster] <;> rfl
 
 theorem names_eq (p : Poset) (x : Fin (quotient p).code.N) :
     names p x.val = (members (project p) x).map Fin.val := by

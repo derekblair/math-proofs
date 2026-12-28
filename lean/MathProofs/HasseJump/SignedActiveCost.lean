@@ -33,7 +33,7 @@ private theorem pack_time (M : CostModel) :
   have head : PolyIn (fun u : Job => Guarded.factor u.1.1) s :=
     PolyIn.self.mono fun _ => Nat.le_add_right _ _
   have rest : PolyIn Biclique.measure s := PolyIn.self.mono fun _ => Nat.le_add_left _ _
-  obtain ⟨t,C,e,run,le⟩ := Targets.post_time (M := M)
+  obtain ⟨t,C,e,run,le⟩ := Targets.post_time (M := M) (A := Biclique.Batch)
     (f := fun y : Biclique.Packet × Biclique.Batch => y) PTS.ident
   have poly : PolyIn (fun n : ℕ => C * (n+1)^e) id := ⟨C,e,fun _ => le_rfl⟩
   let mult := fun u : Job => Guarded.factor u.1.1 * (Biclique.measure u + 1)
