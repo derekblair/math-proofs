@@ -57,11 +57,12 @@ theorem extensions_join (a : Transitions F) (g : Graph V K) (h : Graph W K) :
   intro u
   constructor
   · rintro ⟨p,rfl⟩
+    have step := congrArg (fun z => a.view z) (mark_join g h p)
     exact ⟨_,⟨fun x => p (.inl x),rfl⟩,_,⟨fun y => p (.inr y),rfl⟩,
-      by rw [mark_join,a.join_ok]⟩
-  · rintro ⟨_,⟨p,rfl⟩,_,⟨q,rfl⟩,rfl⟩
-    refine ⟨Sum.elim p q,?_⟩
-    rw [mark_join,a.join_ok] <;> rfl
+      (step.trans (a.join_ok _ _)).symm⟩
+  · rintro ⟨x,⟨p,rfl⟩,y,⟨q,rfl⟩,rfl⟩
+    have step := congrArg (fun z => a.view z) (mark_join g h (Sum.elim p q))
+    exact ⟨Sum.elim p q,step.trans (a.join_ok _ _)⟩
 
 theorem extensions_rewrite (a : Transitions F) (g : Graph V K) (f : K → L)
     (r : Bool → K → K → Prop) :
@@ -76,7 +77,7 @@ theorem extensions_rewrite (a : Transitions F) (g : Graph V K) (f : K → L)
   constructor
   · rintro ⟨p,rfl⟩
     exact ⟨_,⟨p,rfl⟩,(eq p).symm⟩
-  · rintro ⟨_,⟨p,rfl⟩,rfl⟩
+  · rintro ⟨x,⟨p,rfl⟩,rfl⟩
     exact ⟨p,eq p⟩
 
 def Transitions.layer (a : Transitions F) : Transitions (Layer F) where
@@ -91,12 +92,27 @@ abbrev State (K : Type) := Layer (Layer (Layer (Layer Base))) K
 
 def machine : Transitions State := tests.layer.layer.layer.layer
 
-theorem finite_state (K : Type) [Finite K] : Finite (State K) := by
+private theorem finite_prop : Finite Prop := by
   classical
-  letI : Finite Prop := Finite.of_injective (fun p : Prop => decide p) (by
-    intro p q h
-    apply propext
-    simpa only [decide_eq_true_eq] using Bool.eq_iff_iff.mp h)
+  apply Finite.of_injective (fun p : Prop => decide p)
+  intro p q h
+  apply propext
+  simpa only [decide_eq_true_eq] using Bool.eq_iff_iff.mp h
+
+private theorem finite_base (K : Type) [Finite K] : Finite (Base K) := by
+  classical
+  letI : Finite Prop := finite_prop
   infer_instance
+
+private theorem finite_layer (F : Type → Type) (h : ∀ (K : Type) [Finite K], Finite (F K))
+    (K : Type) [Finite K] : Finite (Layer F K) := by
+  classical
+  letI : Finite Prop := finite_prop
+  letI : Finite (Base K) := finite_base K
+  letI : Finite (F (K × Prop)) := h _
+  infer_instance
+
+theorem finite_state (K : Type) [Finite K] : Finite (State K) :=
+  finite_layer _ (finite_layer _ (finite_layer _ (finite_layer Base finite_base))) K
 
 end HasseJump.Clique.Verifier

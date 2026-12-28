@@ -236,6 +236,98 @@ def check_updates(depth, limit, rectangles):
     print("depth", depth, "updates", cases)
 
 
+def port_colours(vertices):
+    return tuple(4*k + 2*incoming + outgoing for k, incoming, outgoing in vertices)
+
+
+def capacity(state):
+    used, many, _, _ = state[0]
+    for bit in (1, 2):
+        labels = [c >> 2 for c in used if c & bit]
+        if len(set(labels)) < len(labels) or any(c & bit for c in many):
+            return False
+    return True
+
+
+def splice(left, right, requests):
+    """A request names the source side, source label and destination label."""
+    def tag(child, side):
+        return update(child, {c: 2*c + side for c in child[0][0]}, set(), set())
+
+    tagged = merge(tag(left, 0), tag(right, 1))
+    # The low bits of a tagged colour are incoming, outgoing, side.
+    used = tagged[0][0]
+    pairs = {(x, y) for x in used for y in used if (x ^ y) & 1 and x & 2 and y & 4
+             and (x & 1, x >> 3, y >> 3) in requests}
+    live = {(x & 1, x >> 3, y >> 3) for x, y in pairs}
+    new = {c: c >> 1 for c in used}
+    for x, y in pairs:
+        new[x] &= ~1
+        new[y] &= ~2
+    # A dangling entry does nothing to the raw graph, but fails the guard.
+    return update(tagged, new, set(), pairs), live == requests
+
+
+def explicit_splice(a, b, requests):
+    """Find the actual vertices for each entry before clearing any flags."""
+    fresh = set()
+    live = True
+    for side, source, target in requests:
+        sources = [x for x, (k, _, out) in enumerate(a+b)
+                   if (x >= len(a)) == side and k == source and out]
+        targets = [y for y, (k, inc, _) in enumerate(a+b)
+                   if (y >= len(a)) != side and k == target and inc]
+        if not sources or not targets:
+            live = False
+        fresh.update(product(sources, targets))
+    after = [(k, inc and not any(y == z for _, y in fresh),
+              out and not any(x == z for x, _ in fresh))
+             for z, (k, inc, out) in enumerate(a+b)]
+    fits = all(sum(v[i] for v in after if v[0] == k) <= 1
+               for k, _, _ in after for i in (1, 2))
+    closed = not any(inc or out for _, inc, out in after)
+    return port_colours(after), fresh, live, fits, closed
+
+
+def check_ports():
+    tally = Counter()
+
+    def compare(depth, a, b, labels, d=frozenset(), s=frozenset()):
+        # The non-singleton probes may already have arcs in the left child.
+        left = summary(depth, port_colours(a), d, s)
+        right = summary(depth, port_colours(b), set(), set())
+        assert capacity(left) and capacity(right)
+        before = capacity(merge(left, right))
+        for req in subsets(product(range(2), range(labels), range(labels))):
+            actual, live = splice(left, right, req)
+            colours, cross, complete, fits, closed = explicit_splice(a, b, req)
+            assert actual == summary(depth, colours, d, s | cross), (a, b, req)
+            assert live == complete and capacity(actual) == fits
+            # Child capacity makes each supported entry a unique pair.
+            assert live == (len(cross) == len(req))
+            assert (not any(c & 3 for c in actual[0][0])) == closed
+            tally["tested"] += 1
+            if not live:
+                tally["dangling"] += 1
+            elif not fits:
+                tally["over capacity"] += 1
+            else:
+                tally["support and capacity"] += 1
+                tally["rescued by consumption"] += not before
+                tally["closed among passes"] += closed
+
+    # Every flag combination and both true/false directions at one label.
+    for i, j, k, l in product(range(2), repeat=4):
+        compare(4, [(0, i, j)], [(0, k, l)], 1)
+    # Every pair of two-label matrices, including simultaneous uses of a slot.
+    both = [(0, 1, 1), (1, 1, 1)]
+    compare(1, both, both, 2)
+    compare(1, [(0, 1, 0), (1, 0, 1)], both, 2, {(0, 1)}, {(0, 1)})
+    compare(1, [], both, 2)
+    assert tally["dangling"] and tally["over capacity"] and tally["rescued by consumption"]
+    print("port transitions", dict(tally))
+
+
 if __name__ == "__main__":
     exhaustive()
     check_roots()
@@ -243,3 +335,4 @@ if __name__ == "__main__":
     check_union(4, 2)
     check_updates(2, 2, list(subsets(product(range(2), repeat=2))))
     check_updates(4, 2, [set(), {(0, 1)}, {(1, 0), (0, 0)}])
+    check_ports()
