@@ -1086,6 +1086,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDirectSingle \
         URMDirectPair \
         URMDirectLayers \
+        URMDirectPark \
+        URMDirectTrail \
+        URMDirectDelay \
         URMDirectClose \
         URMDirectTree \
         URMDirectArchive \
