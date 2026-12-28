@@ -3483,6 +3483,113 @@ operations remains written only. The six delivery traces
 and local head traces still need to be composed with the
 rest of the solver.
 
+### File access, selector control and score ports (PARTIAL, Lean UNVERIFIED)
+
+The [initial state](URMStorageDeck.lean) copies the socket and cell
+clocks and opens a bank file and an empty register file. Each
+file has the six field heads and a stack for the selected row.
+[Fixed control](URMStorageControl.lean) adds the selector and
+destination heads and two Boolean flags. On selector $b$ it
+retains the row exactly when $b$ is true and the old lock is
+clear, then sets the lock to its disjunction with $b$.
+The [field path](URMStorageControlRead.lean), [row loop](URMStorageControlRows.lean)
+and [two final transfers](URMStorageControlTurn.lean) include
+the tests that change phases. No numeric bound is given to the
+controller. With $j$ selectors left, use [levels](URMStorageControlOrder.lean)
+$3j+3$ for the next test, $3j+5$ for a field in progress and
+$3j+4$ for retaining or discarding its bits. Popping a selector
+decreases $j$ before the field starts. Rewind, output and halt
+use $2,1,0$. At the same level the remaining field steps or the
+length of the stack being emptied [decreases](URMStorageControlDecrease.lean).
+The [terminating loop](URMStorageControlRun.lean) gives the
+[earlier capture](URMStorageControlPick.lean) including the
+two timer roles, free cells, hit status and cumulative work.
+
+Let $d=n+3$. The [parser](URMStorageParser.lean) returns the
+instruction, next cursor and charge. Each [block](URMStorageIssue.lean)
+runs a bank and register pass for each pin, then a third bank
+pass for the bypass. Two [reversals](URMStoragePush.lean)
+through the empty register hit stack prepend one cell, preserving
+every earlier register. Each such write costs $10c+2$ and adds
+at most $2c$ cells. The [driver](URMStorageDrive.lean) consumes
+one future mark and adds one past mark per block. The terminal
+pin scans each file once and writes to the answer head.
+
+For a bank string $b$ put $P_0=|b|+d+c$. At [boundary $j$](URMStoragePrefix.lean)
+the fourteen file heads have at most
+$P_0+7(3jH+j(j-1)c)+2jc$ cells. This sums $3H+2ic$ positions
+for each block $0\le i<j$ and includes vacated cells. The
+[exit bound](URMStoragePrice.lean) adds the answer head and
+allows $P_0+7((3r+1)H+r^2c)+2W'$ cells. The bounds exclude
+other tapes, transient heads and the peak within a block.
+
+[Rewind](URMStorageReturn.lean) moves only the saved part of
+the program. The suffix in the statement is observed before
+rewind and vanishes at the assembled length. The [result](URMStoragePlay.lean)
+agrees with the previous evaluator for arbitrary program and
+bank bits with the specified clocks. The first charge for a
+solve satisfies
+
+$$
+\begin{aligned}
+ &F(d)+F(c)+(32A'+9O+29r+12)+10W'+2(r+1)\\
+ &\quad{}+(5r+1)+(5A'+1)+(3rc+1)\le U .
+\end{aligned}
+$$
+
+The terms cover opening copies, program reads and lookups,
+ordered writes, step marks, program rewind and register release.
+Use $d\le c$, $O\le A'$ and $W'=(r+1)c$.
+
+The [four-head fork](URMSpindleFork.lean) restores the source
+including its free side. It uses a Boolean function of the
+last-position flag and bit. Work on $a$ bits is $F(a)$ plus
+the function gates, with at most $3a$ extra cells at exit.
+A [score split](URMSpindleSplit.lean) copies the socket clock,
+clips two marks, pops the live bit and reads the score. Draining
+the saved bits and renewed timer leaves the histogram on its
+source. The work is at most $F(d)+23\max(d-2,0)+15\le L(d)$,
+with at most $7d+1$ additional cells at exit. On a [socket
+hit](URMStoragePorts.lean), discard the required bit and prepend
+the allowed bit and new score to the histogram. Release the old
+flag and score. A miss drains the clock copy. Both cases fit
+$E=L(d)+(12c+4)+2(3c+1)$ including that copy.
+
+The [second charge](URMStoragePortBill.lean) counts the left
+seed and selector copies, two socket choices, two operand
+splits and both [assemblies](URMStorageArithmetic.lean). Each
+assembly prepends the score then the flag, costing ten times
+their combined length plus four. Per block the bound is
+$F(c)+F(m)+2E+2L(d)+2(12c+4)\le J$. For the last pin and
+[answer extraction](URMSpindleSplitTarget.lean) or
+[probe filtering inputs](URMSpindleSplitProbe.lean) use
+$E+L(d)+2F(c)+3c+2\le J$. This gives
+[$(r+1)J\le8U$](URMStorageLedgerEnd.lean) per solve.
+
+Each [evaluation](URMStorageLedger.lean) returns both charges
+with the answer. The [initial call](URMStorageWalkStage.lean)
+keeps a copy for the root output. Each [probe](URMStorageWalkProbe.lean)
+returns the renewed tapes and adds the bank load, $5H$ for
+renewal and $3H+1$ for release to the first counter. The
+[unrank](URMStorageWalkDown.lean) and [rank](URMStorageWalkUp.lean)
+loops carry these totals through the actual branch choices.
+The [session](URMStorageWalkSession.lean) includes screening
+and the marker allowance. Rejection uses screening and the
+disabled output alone. For the earlier session price $p$ the
+first total is at most $p$ and the second at most $8p$.
+
+The [delivered receipt](URMStorageWalkInput.lean) agrees with
+the earlier answer, payment and transfer charges. The
+[solver](URMStorageSolver.lean) retains the same input and mask
+hypotheses. The [uniform estimate](URMStorageUniform.lean)
+keeps the earlier extra routing allowance of at most $9p$ even
+where it overlaps, so the sum is at most $18p$ and still fits
+the same factor of 21. Core arithmetic, switching, dimensions,
+delivery and production have separate accounts. Mask copies,
+initial rank preparation, marker handling and other control
+still rely in part on allowances. A single generated physical
+trace for the whole solver remains open.
+
 A unit per visit remains. The counts assume free constants,
 fixed port layouts and wiring. Open costs include other field
 transfers, remaining reader buffers, physical access to the other stacks,
@@ -3500,7 +3607,8 @@ serial counters, width generation, canonical sign recount,
 forward evaluation, position generation, serial cell arithmetic,
 the conditioned bank and packed field pass through indexing,
 generated frame commands, recovery of the program extent,
-renewable timers, bank updates and instruction boundary storage.
+renewable timers, bank updates, instruction boundary storage,
+persistent file access, selector control and the two session counters.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
@@ -3551,6 +3659,55 @@ the following sums over program fields and complete passes.
 The last row includes 6,056 blocks and 1,079,952 offered rows.
 The replays share assembly, arithmetic and reference routines.
 These checks provide finite evidence only.
+
+The [fork replay](urm-spindle-split-audit.py) exercised all
+sixteen Boolean maps on 8,176 stale-head cases. The 64,897
+splits included 4,568 padded bits. On the named sessions a
+separate replay counted 282,269 forks and 16,126 splits.
+The [file replay](urm-spindle-register-audit.py) used two
+captures on each of 5,054 small files. Across the three
+samples above it checked 9,290 block boundaries including the
+initial states, and 700 final writes. It preloaded the free
+sides, counting those cells in the initial footprint.
+
+The [stepped selector](urm-spindle-control-audit.py) agreed
+with two successive captures on each of 7,620 files, including
+all live and free sides and the charges. For $k$ rows of width
+$a$, source length $s$ and hit indicator $h$, the replay
+observed $4k+3ka+\min(s,ka)+ha+3$ transitions.
+
+| Selector sample | Passes | Transitions | Charge |
+|---|---:|---:|---:|
+| Paired captures | 15,240 | 396,548 | 1,666,980 |
+| Arbitrary and assembled evaluations | 13,946 | 12,131,321 | 73,230,319 |
+| Named sessions | 30,404 | 92,266,812 | 559,022,532 |
+
+Of the named passes, 30,280 reused a file after its first
+lookup. Their selector charges are already in the reader sum.
+The following totals cover all 26 named sessions.
+
+| First counter | Units |
+|---|---:|
+| Program reads and selections | 581,230,876 |
+| Opening copies | 22,548 |
+| Ordered writes | 1,141,796 |
+| Step marks and stops | 30,342 |
+| Program rewind | 6,506,882 |
+| Register release | 336,254 |
+| Evaluation subtotal | 589,268,698 |
+| Bank load, renewal allowance and release | 22,872 |
+| Screening | 18,976 |
+| Marker allowance | 2,986 |
+| Disabled outputs | 984 |
+| Session total | 589,314,516 |
+
+The second counter used 8,136,204 in the evaluations, 9,998
+for targets and 13,200 at probe outputs. Its total of 8,159,402
+fit the summed local bound of 30,389,302. The two counters
+together gave 597,473,918. The replay checked the separate
+inequalities on each session, including the four rejections.
+It shares the assembler, serial arithmetic, walks and reference
+answers. Long transfers still use logical addresses.
 
 The [controller replay](urm-ribbon-audit.py) tested 1,890
 setups with edge counts through 129 and precision through

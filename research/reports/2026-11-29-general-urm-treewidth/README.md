@@ -2025,6 +2025,44 @@ dimensions and the request is supplied as bits. A single physical
 trace covering the producer, evaluator and all intermediate
 storage remains open.
 
+### Persistent files through both walks (PARTIAL, Lean UNVERIFIED)
+
+The [evaluator](URMStoragePlay.lean) keeps two sets of seven
+heads through every block and the final pin. The [selector
+controller](URMStorageControl.lean) uses two bits to remember
+whether a row has been selected and whether to keep this row.
+Its [termination argument](URMStorageControlRun.lean) uses the
+remaining selectors and the current phase. Each [completed
+lookup](URMStorageControlPick.lean) returns the same result,
+heads and charge as the earlier pass, including on a hit of
+width zero. Reusing the emptied hit stack for [ordered
+writes](URMStorageFiles.lean) costs $10c+2$ per cell of $c$ bits.
+The [space bounds](URMStoragePrefix.lean) count live and
+vacated cells at each block boundary and [at exit](URMStoragePrice.lean).
+They cover the two files and, at exit, the answer head.
+
+One [execution](URMStorageLedger.lean) returns the answer and
+two counters. The first includes clock copies, program reads,
+file lookups, writes, step marks, rewind and register release.
+The second counts [socket updates](URMStorageChoice.lean),
+operand copies and [score splitting and assembly](URMStorageArithmetic.lean).
+The [initial evaluation](URMStorageWalkStage.lean) retains the
+answer while extracting its target. Each [probe](URMStorageWalkProbe.lean)
+retains the target and selector while filtering the new answer.
+The [session](URMStorageWalkSession.lean) carries both counters
+through rank and unrank. For the earlier session charge $p$
+their bounds are $p$ and $8p$. The first includes setup and
+branch allowances. The second vanishes on rejection.
+
+The [delivered receipt](URMStorageWalkInput.lean) agrees with
+the earlier one, including the answer, index and transfer fee.
+The [solver](URMStorageSolver.lean) inherits the same hypotheses
+and conclusions. The [combined estimate](URMStorageUniform.lean)
+retains the earlier extra routing allowance of at most $9p$,
+including overlap. The resulting $18p$ fits the previous factor
+of 21. The [counting report](SIGNED-COUNTING.md) separates the
+counters from the arithmetic, transfers and remaining allowances.
+
 The full bit-time proof remains written only. Open costs include
 other field transfers, physical access to other stacks and remaining reader buffers,
 routing dimension words to writers, generating the port layouts
@@ -2041,11 +2079,23 @@ serial arithmetic, conditioned banks, packed field scans,
 indexing, the full-plan sign comparison, generated row transfers
 and instruction count recovery, followed by input-derived timers,
 marker moves, storage bounds at instruction boundaries, six
-delivery traces and the raw word session. The
+delivery traces, the raw word session, persistent file access,
+selector control and the two session counters. The
 coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending.
 
 ### Finite checks
+
+The [fork and split checks](urm-spindle-split-audit.py) covered
+8,176 forks with stale cells and 64,897 score splits. The
+[persistent file checks](urm-spindle-register-audit.py) compared
+700 evaluations through the final write. The [controller
+replay](urm-spindle-control-audit.py) compared 15,240 passes in
+pairs on reused heads. On 26 named sessions it ran 30,404
+selections in 92,266,812 transitions. The two session counters
+totalled 589,314,516 and 8,159,402 against $p=1{,}494{,}251{,}170$.
+The [verification record](../../../VERIFY-197.md) lists checks
+and limits, including the shared arithmetic and references.
 
 The [delivery check](urm-delivery-audit.py) covered 108 channels
 on 18 named sessions. The [raw evaluator](urm-raw-audit.py)
