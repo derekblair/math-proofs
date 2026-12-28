@@ -67,7 +67,7 @@ theorem rewind_spec (k : ℕ) (p : Cursor) (h : p.saved.length ≤ k) :
 theorem read_home (d : ℕ) (xs : List Bool) :
     rewind d (draw d ⟨[],xs⟩).2 = ⟨[],xs⟩ := by
   obtain ⟨_,_,inv,space⟩ := draw_spec d ⟨[],xs⟩
-  rw [rewind_spec d _ (by simpa using space),inv]
+  rw [rewind_spec d (draw d ⟨[],xs⟩).2 (by simpa using space),inv]
   rfl
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.HeadTape
