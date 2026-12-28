@@ -18,9 +18,10 @@ theorem depth_growth (d : ℕ) : 3*(d+1) ≤ 2*(2^d+1) := by
     cases d with
     | zero => decide
     | succ m =>
-      have ht : 2 ≤ (2:ℕ)^(m+1) := by
-        simpa using Nat.pow_le_pow_right (by decide : 0 < 2) (Nat.succ_pos m)
-      rw [pow_succ 2 (m+1)]
+      have ht : 2 ≤ (2:ℕ)^m.succ := by
+        simpa only [pow_one] using
+          Nat.pow_le_pow_right (by decide : 0 < 2) (show 1 ≤ m.succ by omega)
+      rw [pow_succ 2 m.succ]
       omega
 
 theorem depth_bound (o : Order (Fin n)) : 3*depth o ≤ 2*n := by
@@ -28,7 +29,7 @@ theorem depth_bound (o : Order (Fin n)) : 3*depth o ≤ 2*n := by
   by_cases h : 1 < n
   · have ht := Nat.pow_pred_clog_lt_self (by decide : 1 < 2) h
     have hc := depth_growth (Nat.clog 2 n).pred
-    rw [Nat.succ_pred_eq_of_pos (Nat.clog_pos (by decide : 1 < 2) h)] at hc
+    rw [← Nat.succ_pred_eq_of_pos (Nat.clog_pos (by decide : 1 < 2) h)]
     exact hc.trans (Nat.mul_le_mul_left 2 ht)
   · have ht : Nat.clog 2 n ≤ 0 := Nat.clog_le_of_le_pow (by rw [pow_zero]; omega)
     omega
