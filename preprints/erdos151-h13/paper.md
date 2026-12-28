@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–411 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–419 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -4427,7 +4427,95 @@ The distinct pairs cover that three-set, determining the label of every common t
 
 Now h ≤ 5, so M = 4, h = 5 and c ≤ 1. Every triple sees a double. Opposite ends use different doubles, so both pairs fit the partition of each matching edge. Section 318 charges both doubles in addition to the blanks and private vertices. Each block needs at least 12 + 21 + 2 + 8 − 42 = 1 blank contact. The two blocks are disjoint by §405. This contradicts c ≤ 1.
 
-This excludes (6,21,40) at 128, 129 and 130 edges, the remaining occurrences. At 126 through 130 edges the long counts are 410, 393, 311, 202 and 94, totaling 1,410 or 1,403 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+This excludes (6,21,40) at 128, 129 and 130 edges, the remaining occurrences. At 126 through 130 edges the long counts are 410, 393, 311, 202 and 94, totaling 1,410 or 1,403 with §§263–264.
+
+---
+
+# Where a blank can meet a positive vertex
+
+## Six blanks and 21 private vertices
+
+### 412   Two charges for a missed set of marks
+
+Retain the notation of §404, with no restriction on s. Call the three private groups of size three small. The other three are full. A blank uses one place for each neighbor among the blanks and private vertices. Let B consist of the blanks using at most seven places. Only these can meet U. A blank missing a small group belongs to B since it must see that mark somewhere in its neighborhood.
+
+Let Z consist of the blanks missing all three small groups. Their neighbors outside U are independent and use at most the three full marks. By §35 each such blank uses at most six places. The full groups cost at least eight contacts apiece. Writing C₁, C₂, C₃ for the costs of the small groups gives
+
+> x + C₁ + C₂ + C₃ + |B| + |Z| ≤ 24.
+
+### 413   A missed blank of degree one
+
+Degrees here count only neighbors among the blanks. If a small group misses a blank z of degree d, the other 5 − d blanks nonadjacent to z together with the group have independence cap three. For an independent set of three in this graph the contact bound of §35 gives at least 2(5 − d) − 3 contacts from those blanks. Indeed each hits the set and at most three have just one neighbor in it.
+
+Thus a group of cost at most five misses some blank of positive degree. If this blank has degree one, its neighbor is missed too. At cost four or less there are at least two missed blanks, each of degree at least two. They must be adjacent, since otherwise they and the group form an independent five.
+
+---
+
+# The location of the free places
+
+## At most one blank neighbor per positive vertex
+
+### 414   At most two blanks have room
+
+Suppose |B| ≥ 3. Each small group costs at least four by §320. Hence the even sum x is six or eight. No blank is isolated, since the other five would have independence cap two and need at least five edges. Thus at most x − 6 blanks have degree at least two.
+
+At x = 6 each small group costs at least five by §320. Section 412 forces all three costs to be five, |B| = 3 and Z empty. Each group misses an edge in B by §413. The matching has at most one such edge on three vertices, putting both ends in Z.
+
+At x = 8 the three costs total at most thirteen. Every group of cost four misses the same two blanks of degree at least two. If all three costs are four these two blanks belong to Z, violating §412. Otherwise the third cost is five, |B| = 3 and Z is empty. The third group misses either a blank of degree at least two or both ends of an edge in B. In either case at least one of the two blanks is in Z.
+
+### 415   Adjacency and distinctness
+
+When |B| = 2 and x = 6 some small group costs five. When |B| = 2 and x ≥ 8 some small group costs four. In both cases §413 gives an edge in B. By triangle freedom every vertex in U therefore sees at most one blank. Two equal doubles require four contacts by §405. Hence all double labels are distinct.
+
+At s = 41 and e ≥ 128 this already excludes four-mark labels. As in §407 a four-mark vertex has at most one positive neighbor. Its neighbors need deficit at least 133 − e but have at most one plus the total slack 259 − 2e.
+
+---
+
+# Triple neighbors and degree deficits
+
+## The two sides of a fork
+
+### 416   A matching for every incidence count
+
+Suppose a triple has two triple neighbors. Its label K and the complementary label J have at most two copies each by §410. For each side keep the private vertices on its marks and the blanks missed by all its copies. By §318 one copy allows at most seventeen vertices, two copies at most thirteen.
+
+The two sides keep all 21 private vertices between them. At least four blanks lie outside B and count twice. Thus two copies on each side would require 29 places where there are only 26. There is just one copy on the center side, adjacent to both copies on the other side. By triangle freedom every blank counts at least once. Now the two sides require 21 + 6 + 4 = 31 places where there are only 17 + 13 = 30.
+
+Thus T induces a matching. At s = 42 the excess is seven. For e ≥ 128 this contradicts the path required by §§370–371.
+
+### 417   Two disjoint neighborhoods
+
+Set e = 127 and s = 41. Two of the at least four blanks outside B are adjacent by §35. Their neighborhoods are disjoint and lie outside U. Give a vertex of degree d deficit 8 − d. By §229 the neighbors of a vertex of degree five through eight have total deficit at least 6, 4, 3 or 2 respectively. Thus at least four units of deficit lie outside U.
+
+Write i for label size, a for the gain of §238, r for the deficit outside U and zero on U. For 5 ≤ d ≤ 8 and d + i ≤ 9 the five formulas of §238 give
+
+> 4i + 6[i = 0] + 2[i = 1] + 2[i = 4] + 5r + 2d ≤ a + 22.
+
+Summing gives G ≥ 22 + 2q where q counts the four-mark vertices. With P ≥ 42, §358 now gives w ≥ 36 + 4q + R.
+
+---
+
+# Equality at 127 edges
+
+## A silent double removes the possible loss
+
+### 418   The ordered weight
+
+There are 6 − 2q triples and 1 + q doubles. By the deficit argument of §370, the four-mark vertices and triples need at least 12 − q units themselves, and the disjoint neighborhoods of the former need another 6q. The total is eighteen, so q ≤ 1.
+
+Write M for twice the number of matching edges, h for the contacts between triples and doubles, and a for the number of edges on the doubles. Each double misses an end of every matching edge. A four-mark vertex meets at most one double by §415 and no triple. Hence
+
+> 2h ≤ (1 + q)(2|T| − M),     w ≤ 4(M + h) + 2a + 6q.
+
+If q = 1 then M + h ≤ 8 and w ≤ 40. Equality is necessary by §417 and forces a = 1 and R = 0. Both doubles are silent, so each uses two small marks by §63. The two pairs intersect, contradicting adjacency.
+
+### 419   All restorations are lossless
+
+With q = 0 we have M ≤ 6 and w ≤ 24 + 2M ≤ 36. Section 417 forces M = 6 and R = 0. Each mark occurs at most three times on the six matched triples, since the endpoints of each edge have disjoint labels. The silent double uses only small marks. Each row thus has length at most seven, with at most four entries outside T.
+
+The exceptional pair of §278 is impossible. Restoring the two units dropped from §358 now requires w ≥ 38. This excludes (6,21,41) at 127 edges.
+
+Together with §416 the long counts from 126 to 130 edges become 410, 392, 310, 201 and 94. The total is 1,407 in source, or 1,400 with §§263–264. At six blanks and 21 private vertices the list still allows 42 incidences at 127 edges and 41 at 128 or 129 edges. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
