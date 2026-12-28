@@ -40,6 +40,7 @@ theorem retire_spec (h : s.Fits) (i : ℕ) :
   · change (if i < s.count then view w a i else none) = none
     rw [if_pos hi,view,hz,if_neg (by decide : (0 : ℕ) ≠ 1)]
   · intro j hn
-    simp only [Store.read,view_away he hn]
+    change (if j < s.count then view w a j else none) = s.read j
+    rw [view_away he hn,Store.read]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic

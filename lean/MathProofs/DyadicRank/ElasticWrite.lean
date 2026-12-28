@@ -54,6 +54,7 @@ theorem insert_spec (h : s.Fits) (x : Word w) :
     rw [if_pos hi,r]
   · intro j hn
     rw [← ha j hn]
-    simp only [Store.insert,Store.read,view_away e hn]
+    change (if j < t.count then view w (write t.bits s.next x) j else none) = t.read j
+    rw [view_away e hn,Store.read]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic

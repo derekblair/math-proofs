@@ -135,6 +135,74 @@ def exercise(n, choices, stats):
     visit(0, {}, {}, 0)
 
 
+def lookup(directory, n):
+    a = Growing(width(n))
+    for k, count, bank in directory:
+        if k == n:
+            a.count, a.mem = count, bank.copy()
+            break
+    return a
+
+
+def save(directory, n, a):
+    tail = [row for row in directory if row[0] != n]
+    return [(n, a.count, a.mem)] + tail if a.count or a.mem else tail
+
+
+def projection(n, stream):
+    """Replay one order alone with a set of handles and integer payloads."""
+    words = [encode(n, page) for page in requests(n)]
+    live, stale = set(), {}
+    peak = 0
+    for k, op in stream:
+        if k != n:
+            continue
+        if isinstance(op, str):
+            reply = min(set(range(peak+1)) - live)
+            live.add(reply)
+            stale[reply] = words[op == 'full']
+            peak = max(peak, len(live))
+        else:
+            reply = op in live
+            live.discard(op)
+        image = b''.join(bits(2*stale[i]+int(i in live), width(n)+1) for i in range(peak))
+        yield reply, peak, image, {i: stale[i] for i in live}
+
+
+def mixed(stream, stats):
+    directory = []
+    orders = {n for n, _ in stream}
+    expected = {n: projection(n, stream) for n in orders}
+    states = {n: (0, b'', {}) for n in orders}
+    for n, op in stream:
+        a = lookup(directory, n)
+        reply, count, image, live = next(expected[n])
+        if isinstance(op, str):
+            assert a.claim(encode(n, requests(n)[op == 'full'])) == reply
+            if count > states[n][0] and any(states[k][2] for k in orders if k != n):
+                stats['growth_with_other_live'] += 1
+        else:
+            if not a.count:
+                stats['absent_drops'] += 1
+            assert a.drop(op) == reply
+        directory = save(directory, n, a)
+        states[n] = count, image, live
+        keys = [row[0] for row in directory]
+        assert len(keys) == len(set(keys))
+        assert set(keys) == {k for k in orders if states[k][0]}
+        for k, (peak, bank, held) in states.items():
+            b = lookup(directory, k)
+            assert b.count == peak and b.mem == bank
+            for i, z in held.items():
+                assert b.read(i) == z
+                if k != n:
+                    stats['other_reads'] += 1
+                    if i in live:
+                        stats['shared_index'] += 1
+        stats['steps'] += 1
+    stats['traces'] += 1
+
+
 if __name__ == '__main__':
     assert __debug__
     stats = Counter()
@@ -147,3 +215,11 @@ if __name__ == '__main__':
     stream = ['full']*16 + list(range(14, -1, -2)) + ['empty']*9 + list(range(17))
     exercise(5, [(op,) for op in stream], stats)
     print(dict(stats))
+    directory_stats = Counter()
+    commands = product((0, 2), ('empty', 'full', 0))
+    for trace in product(commands, repeat=4):
+        mixed(trace, directory_stats)
+    mixed([(5, 7), (2, 'full'), (0, 'empty'), (5, 'full'), (2, 'empty'),
+           (5, 0), (2, 0), (5, 'empty'), (2, 'full'), (2, 1), (0, 0), (5, 0),
+           (2, 0), (7, 0)], directory_stats)
+    print('mixed', dict(directory_stats))

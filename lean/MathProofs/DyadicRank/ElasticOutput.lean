@@ -8,7 +8,7 @@ namespace DyadicRank.Cache.Slots.Deferred.Direct
 open Route (Input)
 open Sieve Sieve.Pinned
 open Sieve.Pinned.Discovery.Bitmap
-open Sieve.Pinned.Discovery.Bitmap.Elastic (Store Op)
+open Sieve.Pinned.Discovery.Bitmap.Elastic (Store)
 open Sieve.Pinned.Discovery.Reservation (pay)
 variable {n p : ℕ} {s : Store (pageWidth n)}
 
@@ -22,7 +22,7 @@ def sendElastic (s : Store (pageWidth n)) (i : ℕ) (σ : PrimeTable.Screening)
 theorem sendElastic_spec (h : s.Fits)
     (σ : PrimeTable.Screening) (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
     (M : ℕ) (w : Rows n p) (hm : 1 ≤ M) (hw : ∀ j, small M (w j))
-    (ops : List (Op (pageWidth n))) (hi : Op.drop s.next ∉ ops) :
+    (ops : List (Elastic.Op (pageWidth n))) (hi : Elastic.Op.drop s.next ∉ ops) :
     let q := Elastic.claim s N p
     let b := Elastic.run q.2 ops
     let fee := setupFee n (universal n)+s.insertCost
