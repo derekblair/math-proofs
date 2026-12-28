@@ -9,6 +9,7 @@ import MathProofs.HasseJump.BagBlocksGuardCost
 import MathProofs.HasseJump.BagSlicesWriter
 import MathProofs.HasseJump.BagDistrictFPT
 import MathProofs.HasseJump.BagPairsWriter
+import MathProofs.HasseJump.BagAtomWriter
 import MathProofs.HasseJump.BagBankFPT
 
 /-! # Focused audit for the automatic solver and its two numerical reports
@@ -1291,6 +1292,286 @@ end BankTimeAudit
 #check HasseJump.Frontier.Exact.Pairs.joint_of_demand
 #print axioms HasseJump.Frontier.Exact.Pairs.joint_of_demand
 
+#check HasseJump.Frontier.Exact.Atoms.completeBit
+#print axioms HasseJump.Frontier.Exact.Atoms.completeBit
+#check HasseJump.Frontier.Exact.Atoms.cuts
+#print axioms HasseJump.Frontier.Exact.Atoms.cuts
+#check HasseJump.Frontier.Exact.Atoms.Together
+#print axioms HasseJump.Frontier.Exact.Atoms.Together
+#check HasseJump.Frontier.Exact.Atoms.Together.subset
+#print axioms HasseJump.Frontier.Exact.Atoms.Together.subset
+#check HasseJump.Frontier.Exact.Atoms.cut_edge
+#print axioms HasseJump.Frontier.Exact.Atoms.cut_edge
+#check HasseJump.Frontier.Exact.Atoms.cut_length
+#print axioms HasseJump.Frontier.Exact.Atoms.cut_length
+#check HasseJump.Frontier.Exact.Atoms.same_label
+#print axioms HasseJump.Frontier.Exact.Atoms.same_label
+#check HasseJump.Frontier.Exact.Atoms.Touches
+#print axioms HasseJump.Frontier.Exact.Atoms.Touches
+#check HasseJump.Frontier.Exact.Atoms.side
+#print axioms HasseJump.Frontier.Exact.Atoms.side
+#check HasseJump.Frontier.Exact.Atoms.side_connected
+#print axioms HasseJump.Frontier.Exact.Atoms.side_connected
+#check HasseJump.Frontier.Exact.Atoms.side_touches
+#print axioms HasseJump.Frontier.Exact.Atoms.side_touches
+#check HasseJump.Frontier.Exact.Atoms.local_contact
+#print axioms HasseJump.Frontier.Exact.Atoms.local_contact
+#check HasseJump.Frontier.Exact.Atoms.extend_bag
+#print axioms HasseJump.Frontier.Exact.Atoms.extend_bag
+#check HasseJump.Frontier.Exact.Atoms.bridge
+#print axioms HasseJump.Frontier.Exact.Atoms.bridge
+#check HasseJump.Frontier.Exact.Atoms.fitsCut
+#print axioms HasseJump.Frontier.Exact.Atoms.fitsCut
+#check HasseJump.Frontier.Exact.Atoms.fits
+#print axioms HasseJump.Frontier.Exact.Atoms.fits
+#check HasseJump.Frontier.Exact.Atoms.fits_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.fits_iff
+#check HasseJump.Frontier.Exact.Atoms.seed
+#print axioms HasseJump.Frontier.Exact.Atoms.seed
+#check HasseJump.Frontier.Exact.Atoms.members
+#print axioms HasseJump.Frontier.Exact.Atoms.members
+#check HasseJump.Frontier.Exact.Atoms.core
+#print axioms HasseJump.Frontier.Exact.Atoms.core
+#check HasseJump.Frontier.Exact.Atoms.largest
+#print axioms HasseJump.Frontier.Exact.Atoms.largest
+#check HasseJump.Frontier.Exact.Atoms.mem_core
+#print axioms HasseJump.Frontier.Exact.Atoms.mem_core
+#check HasseJump.Frontier.Exact.Atoms.members_eq
+#print axioms HasseJump.Frontier.Exact.Atoms.members_eq
+#check HasseJump.Frontier.Exact.Atoms.members_length
+#print axioms HasseJump.Frontier.Exact.Atoms.members_length
+#check HasseJump.Frontier.Exact.Atoms.together_core
+#print axioms HasseJump.Frontier.Exact.Atoms.together_core
+#check HasseJump.Frontier.Exact.Atoms.le_largest
+#print axioms HasseJump.Frontier.Exact.Atoms.le_largest
+#check HasseJump.Frontier.Exact.Atoms.attaining
+#print axioms HasseJump.Frontier.Exact.Atoms.attaining
+#check HasseJump.Frontier.Exact.Atoms.retained_bound
+#print axioms HasseJump.Frontier.Exact.Atoms.retained_bound
+#check HasseJump.Frontier.Exact.Atoms.size_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.size_iff
+#check HasseJump.Frontier.Exact.Atoms.any_length
+#print axioms HasseJump.Frontier.Exact.Atoms.any_length
+#check HasseJump.Frontier.Exact.Atoms.le_pairs
+#print axioms HasseJump.Frontier.Exact.Atoms.le_pairs
+#check HasseJump.Frontier.Exact.Atoms.mono
+#print axioms HasseJump.Frontier.Exact.Atoms.mono
+#check HasseJump.Frontier.Exact.Atoms.Local
+#print axioms HasseJump.Frontier.Exact.Atoms.Local
+#check HasseJump.Frontier.Exact.Atoms.Local.alphabet
+#print axioms HasseJump.Frontier.Exact.Atoms.Local.alphabet
+#check HasseJump.Frontier.Exact.Atoms.Local.bound
+#print axioms HasseJump.Frontier.Exact.Atoms.Local.bound
+#check HasseJump.Frontier.Exact.Atoms.options
+#print axioms HasseJump.Frontier.Exact.Atoms.options
+#check HasseJump.Frontier.Exact.Atoms.keys
+#print axioms HasseJump.Frontier.Exact.Atoms.keys
+#check HasseJump.Frontier.Exact.Atoms.table
+#print axioms HasseJump.Frontier.Exact.Atoms.table
+#check HasseJump.Frontier.Exact.Atoms.Frame
+#print axioms HasseJump.Frontier.Exact.Atoms.Frame
+#check HasseJump.Frontier.Exact.Atoms.root
+#print axioms HasseJump.Frontier.Exact.Atoms.root
+#check HasseJump.Frontier.Exact.Atoms.option_mem
+#print axioms HasseJump.Frontier.Exact.Atoms.option_mem
+#check HasseJump.Frontier.Exact.Atoms.frame_key
+#print axioms HasseJump.Frontier.Exact.Atoms.frame_key
+#check HasseJump.Frontier.Exact.Atoms.first_part
+#print axioms HasseJump.Frontier.Exact.Atoms.first_part
+#check HasseJump.Frontier.Exact.Atoms.entrance
+#print axioms HasseJump.Frontier.Exact.Atoms.entrance
+#check HasseJump.Frontier.Exact.Atoms.present
+#print axioms HasseJump.Frontier.Exact.Atoms.present
+#check HasseJump.Frontier.Exact.Atoms.searchAt
+#print axioms HasseJump.Frontier.Exact.Atoms.searchAt
+#check HasseJump.Frontier.Exact.Atoms.reject
+#print axioms HasseJump.Frontier.Exact.Atoms.reject
+#check HasseJump.Frontier.Exact.Atoms.least
+#print axioms HasseJump.Frontier.Exact.Atoms.least
+#check HasseJump.Frontier.Exact.Atoms.bestTape
+#print axioms HasseJump.Frontier.Exact.Atoms.bestTape
+#check HasseJump.Frontier.Exact.Atoms.passes
+#print axioms HasseJump.Frontier.Exact.Atoms.passes
+#check HasseJump.Frontier.Exact.Atoms.width_le
+#print axioms HasseJump.Frontier.Exact.Atoms.width_le
+#check HasseJump.Frontier.Exact.Atoms.searchAt_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.searchAt_iff
+#check HasseJump.Frontier.Exact.Atoms.least_eq
+#print axioms HasseJump.Frontier.Exact.Atoms.least_eq
+#check HasseJump.Frontier.Exact.Atoms.enabled_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.enabled_iff
+#check HasseJump.Frontier.Exact.Atoms.bestTape_spec
+#print axioms HasseJump.Frontier.Exact.Atoms.bestTape_spec
+#check HasseJump.Frontier.Exact.Atoms.joint
+#print axioms HasseJump.Frontier.Exact.Atoms.joint
+#check HasseJump.Frontier.Exact.Atoms.joint_spec
+#print axioms HasseJump.Frontier.Exact.Atoms.joint_spec
+#check HasseJump.Frontier.Exact.Atoms.pts_short
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_short
+#check HasseJump.Frontier.Exact.Atoms.pts_completeBit
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_completeBit
+#check HasseJump.Frontier.Exact.Atoms.pts_cuts
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_cuts
+#check HasseJump.Frontier.Exact.Atoms.pts_fitsCut
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_fitsCut
+#check HasseJump.Frontier.Exact.Atoms.pts_fits
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_fits
+#check HasseJump.Frontier.Exact.Atoms.pts_members
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_members
+#check HasseJump.Frontier.Exact.Atoms.pts_largest
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_largest
+#check HasseJump.Frontier.Exact.Atoms.pts_options
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_options
+#check HasseJump.Frontier.Exact.Atoms.pts_keys
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_keys
+#check HasseJump.Frontier.Exact.Atoms.table_length
+#print axioms HasseJump.Frontier.Exact.Atoms.table_length
+#check HasseJump.Frontier.Exact.Atoms.table_size
+#print axioms HasseJump.Frontier.Exact.Atoms.table_size
+#check HasseJump.Frontier.Exact.Atoms.pts_table
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_table
+#check HasseJump.Frontier.Exact.Atoms.pts_searchAt
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_searchAt
+#check HasseJump.Frontier.Exact.Atoms.pts_least
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_least
+#check HasseJump.Frontier.Exact.Atoms.pts_bestTape
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_bestTape
+#check HasseJump.Frontier.Exact.Atoms.cutoff_time
+#print axioms HasseJump.Frontier.Exact.Atoms.cutoff_time
+#check HasseJump.Frontier.Exact.Atoms.probe
+#print axioms HasseJump.Frontier.Exact.Atoms.probe
+#check HasseJump.Frontier.Exact.Atoms.scan
+#print axioms HasseJump.Frontier.Exact.Atoms.scan
+#check HasseJump.Frontier.Exact.Atoms.allowance
+#print axioms HasseJump.Frontier.Exact.Atoms.allowance
+#check HasseJump.Frontier.Exact.Atoms.population
+#print axioms HasseJump.Frontier.Exact.Atoms.population
+#check HasseJump.Frontier.Exact.Atoms.demand
+#print axioms HasseJump.Frontier.Exact.Atoms.demand
+#check HasseJump.Frontier.Exact.Atoms.width_population
+#print axioms HasseJump.Frontier.Exact.Atoms.width_population
+#check HasseJump.Frontier.Exact.Atoms.allowance_mono
+#print axioms HasseJump.Frontier.Exact.Atoms.allowance_mono
+#check HasseJump.Frontier.Exact.Atoms.success
+#print axioms HasseJump.Frontier.Exact.Atoms.success
+#check HasseJump.Frontier.Exact.Atoms.width_size
+#print axioms HasseJump.Frontier.Exact.Atoms.width_size
+#check HasseJump.Frontier.Exact.Atoms.scan_eq
+#print axioms HasseJump.Frontier.Exact.Atoms.scan_eq
+#check HasseJump.Frontier.Exact.Atoms.step_time
+#print axioms HasseJump.Frontier.Exact.Atoms.step_time
+#check HasseJump.Frontier.Exact.Atoms.scale
+#print axioms HasseJump.Frontier.Exact.Atoms.scale
+#check HasseJump.Frontier.Exact.Atoms.scan_time
+#print axioms HasseJump.Frontier.Exact.Atoms.scan_time
+#check HasseJump.Frontier.Exact.Atoms.with_scan
+#print axioms HasseJump.Frontier.Exact.Atoms.with_scan
+#check HasseJump.Frontier.Exact.Atoms.automaticJoint
+#print axioms HasseJump.Frontier.Exact.Atoms.automaticJoint
+#check HasseJump.Frontier.Exact.Atoms.automaticJoint_spec
+#print axioms HasseJump.Frontier.Exact.Atoms.automaticJoint_spec
+#check HasseJump.Frontier.Exact.Atoms.width_budget
+#print axioms HasseJump.Frontier.Exact.Atoms.width_budget
+#check HasseJump.Frontier.Exact.Atoms.automaticJoint_time
+#print axioms HasseJump.Frontier.Exact.Atoms.automaticJoint_time
+#check HasseJump.Frontier.Exact.Atoms.atom_time
+#print axioms HasseJump.Frontier.Exact.Atoms.atom_time
+#check HasseJump.Frontier.Exact.Atoms.atomProblem
+#print axioms HasseJump.Frontier.Exact.Atoms.atomProblem
+#check HasseJump.Frontier.Exact.Atoms.fpt_atom
+#print axioms HasseJump.Frontier.Exact.Atoms.fpt_atom
+#check HasseJump.Frontier.Exact.Atoms.check
+#print axioms HasseJump.Frontier.Exact.Atoms.check
+#check HasseJump.Frontier.Exact.Atoms.check_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.check_iff
+#check HasseJump.Frontier.Exact.Atoms.cutoff
+#print axioms HasseJump.Frontier.Exact.Atoms.cutoff
+#check HasseJump.Frontier.Exact.Atoms.bounded_power
+#print axioms HasseJump.Frontier.Exact.Atoms.bounded_power
+#check HasseJump.Frontier.Exact.Atoms.report
+#print axioms HasseJump.Frontier.Exact.Atoms.report
+#check HasseJump.Frontier.Exact.Atoms.guarded
+#print axioms HasseJump.Frontier.Exact.Atoms.guarded
+#check HasseJump.Frontier.Exact.Atoms.active
+#print axioms HasseJump.Frontier.Exact.Atoms.active
+#check HasseJump.Frontier.Exact.Atoms.active_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.active_iff
+#check HasseJump.Frontier.Exact.Atoms.cutoff_works
+#print axioms HasseJump.Frontier.Exact.Atoms.cutoff_works
+#check HasseJump.Frontier.Exact.Atoms.guarded_eq
+#print axioms HasseJump.Frontier.Exact.Atoms.guarded_eq
+#check HasseJump.Frontier.Exact.Atoms.guarded_spec
+#print axioms HasseJump.Frontier.Exact.Atoms.guarded_spec
+#check HasseJump.Frontier.Exact.Atoms.guarded_exact
+#print axioms HasseJump.Frontier.Exact.Atoms.guarded_exact
+#check HasseJump.Frontier.Exact.Atoms.pts_report
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_report
+#check HasseJump.Frontier.Exact.Atoms.report_time
+#print axioms HasseJump.Frontier.Exact.Atoms.report_time
+#check HasseJump.Frontier.Exact.Atoms.guarded_time
+#print axioms HasseJump.Frontier.Exact.Atoms.guarded_time
+#check HasseJump.Frontier.Exact.Atoms.fpt_guarded
+#print axioms HasseJump.Frontier.Exact.Atoms.fpt_guarded
+#check HasseJump.Frontier.Exact.Atoms.Fits
+#print axioms HasseJump.Frontier.Exact.Atoms.Fits
+#check HasseJump.Frontier.Exact.Atoms.active_of_population
+#print axioms HasseJump.Frontier.Exact.Atoms.active_of_population
+#check HasseJump.Frontier.Exact.Atoms.active_of_pairs
+#print axioms HasseJump.Frontier.Exact.Atoms.active_of_pairs
+#check HasseJump.Frontier.Exact.Atoms.exact_range
+#print axioms HasseJump.Frontier.Exact.Atoms.exact_range
+#check HasseJump.Frontier.Exact.Atoms.active_of_fits
+#print axioms HasseJump.Frontier.Exact.Atoms.active_of_fits
+#check HasseJump.Frontier.Exact.Atoms.uniform_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.uniform_iff
+#check HasseJump.Frontier.Exact.Atoms.finalTable
+#print axioms HasseJump.Frontier.Exact.Atoms.finalTable
+#check HasseJump.Frontier.Exact.Atoms.final_wide
+#print axioms HasseJump.Frontier.Exact.Atoms.final_wide
+#check HasseJump.Frontier.Exact.Atoms.final_time
+#print axioms HasseJump.Frontier.Exact.Atoms.final_time
+#check HasseJump.Frontier.Exact.Atoms.fits_of_writer
+#print axioms HasseJump.Frontier.Exact.Atoms.fits_of_writer
+#check HasseJump.Frontier.Exact.Atoms.writer_of_fits
+#print axioms HasseJump.Frontier.Exact.Atoms.writer_of_fits
+#check HasseJump.Frontier.Exact.Atoms.writer_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.writer_iff
+#check HasseJump.Frontier.Exact.Atoms.scale_bound
+#print axioms HasseJump.Frontier.Exact.Atoms.scale_bound
+#check HasseJump.Frontier.Exact.Atoms.demand_of_output
+#print axioms HasseJump.Frontier.Exact.Atoms.demand_of_output
+#check HasseJump.Frontier.Exact.Atoms.output_of_demand
+#print axioms HasseJump.Frontier.Exact.Atoms.output_of_demand
+#check HasseJump.Frontier.Exact.Atoms.fpt_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.fpt_iff
+#check HasseJump.Frontier.Exact.Atoms.joint_of_demand
+#print axioms HasseJump.Frontier.Exact.Atoms.joint_of_demand
+
+section AtomAudit
+open HasseJump HasseJump.Frontier.Exact HasseTreedepth Param
+
+example (P : Poset) :
+    treewidth (HasseAdj P.code.rel) ≤ Atoms.population P ∧
+      Atoms.population P ≤ Pairs.largest P (treewidth (HasseAdj P.code.rel)) :=
+  ⟨Atoms.width_population P,Atoms.le_pairs P _⟩
+
+example (A : Poset → Prop) :
+    Power.Affordable treeModel A Atoms.finalTable ↔
+      ∃ d, ∀ P, A P → Atoms.active d P = true :=
+  (Atoms.writer_iff A).trans (Atoms.uniform_iff A).symm
+
+example (M : CostModel) :
+    FPTComputable M Atoms.atomProblem Atoms.automaticJoint := Atoms.fpt_atom M
+
+#eval show IO Unit from do
+  unless (Atoms.keys (Power.discrete 0) 0).length == 4 &&
+      (Atoms.keys (Power.discrete 1) 0).length == 1024 &&
+      (Atoms.options (Power.discrete 2) 0).length == 90 &&
+      Atoms.largest (Power.discrete 3) 2 == 0 do
+    throw (IO.userError "clique cuts or independently chosen words on isolates")
+
+end AtomAudit
+
 section PairCoverAudit
 open HasseJump HasseJump.Frontier.Exact HasseTreedepth Param
 
@@ -1608,6 +1889,6 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if modules != 256 || declarations == 0 then
-    throwError "Expected 256 project modules, found {modules}"
+  if modules != 277 || declarations == 0 then
+    throwError "Expected 277 project modules, found {modules}"
   IO.println s!"modules={modules} declarations={declarations}"

@@ -10671,6 +10671,944 @@ end FlatListAudit
 #check HasseJump.Frontier.Exact.Pairs.joint_of_demand
 #print axioms HasseJump.Frontier.Exact.Pairs.joint_of_demand
 
+#check HasseJump.Frontier.Exact.Atoms.completeBit
+#print axioms HasseJump.Frontier.Exact.Atoms.completeBit
+#check HasseJump.Frontier.Exact.Atoms.cuts
+#print axioms HasseJump.Frontier.Exact.Atoms.cuts
+#check HasseJump.Frontier.Exact.Atoms.Together
+#print axioms HasseJump.Frontier.Exact.Atoms.Together
+#check HasseJump.Frontier.Exact.Atoms.Together.subset
+#print axioms HasseJump.Frontier.Exact.Atoms.Together.subset
+#check HasseJump.Frontier.Exact.Atoms.cut_edge
+#print axioms HasseJump.Frontier.Exact.Atoms.cut_edge
+#check HasseJump.Frontier.Exact.Atoms.cut_length
+#print axioms HasseJump.Frontier.Exact.Atoms.cut_length
+#check HasseJump.Frontier.Exact.Atoms.same_label
+#print axioms HasseJump.Frontier.Exact.Atoms.same_label
+#check HasseJump.Frontier.Exact.Atoms.Touches
+#print axioms HasseJump.Frontier.Exact.Atoms.Touches
+#check HasseJump.Frontier.Exact.Atoms.side
+#print axioms HasseJump.Frontier.Exact.Atoms.side
+#check HasseJump.Frontier.Exact.Atoms.side_connected
+#print axioms HasseJump.Frontier.Exact.Atoms.side_connected
+#check HasseJump.Frontier.Exact.Atoms.side_touches
+#print axioms HasseJump.Frontier.Exact.Atoms.side_touches
+#check HasseJump.Frontier.Exact.Atoms.local_contact
+#print axioms HasseJump.Frontier.Exact.Atoms.local_contact
+#check HasseJump.Frontier.Exact.Atoms.extend_bag
+#print axioms HasseJump.Frontier.Exact.Atoms.extend_bag
+#check HasseJump.Frontier.Exact.Atoms.bridge
+#print axioms HasseJump.Frontier.Exact.Atoms.bridge
+#check HasseJump.Frontier.Exact.Atoms.fitsCut
+#print axioms HasseJump.Frontier.Exact.Atoms.fitsCut
+#check HasseJump.Frontier.Exact.Atoms.fits
+#print axioms HasseJump.Frontier.Exact.Atoms.fits
+#check HasseJump.Frontier.Exact.Atoms.fits_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.fits_iff
+#check HasseJump.Frontier.Exact.Atoms.seed
+#print axioms HasseJump.Frontier.Exact.Atoms.seed
+#check HasseJump.Frontier.Exact.Atoms.members
+#print axioms HasseJump.Frontier.Exact.Atoms.members
+#check HasseJump.Frontier.Exact.Atoms.core
+#print axioms HasseJump.Frontier.Exact.Atoms.core
+#check HasseJump.Frontier.Exact.Atoms.largest
+#print axioms HasseJump.Frontier.Exact.Atoms.largest
+#check HasseJump.Frontier.Exact.Atoms.mem_core
+#print axioms HasseJump.Frontier.Exact.Atoms.mem_core
+#check HasseJump.Frontier.Exact.Atoms.members_eq
+#print axioms HasseJump.Frontier.Exact.Atoms.members_eq
+#check HasseJump.Frontier.Exact.Atoms.members_length
+#print axioms HasseJump.Frontier.Exact.Atoms.members_length
+#check HasseJump.Frontier.Exact.Atoms.together_core
+#print axioms HasseJump.Frontier.Exact.Atoms.together_core
+#check HasseJump.Frontier.Exact.Atoms.le_largest
+#print axioms HasseJump.Frontier.Exact.Atoms.le_largest
+#check HasseJump.Frontier.Exact.Atoms.attaining
+#print axioms HasseJump.Frontier.Exact.Atoms.attaining
+#check HasseJump.Frontier.Exact.Atoms.retained_bound
+#print axioms HasseJump.Frontier.Exact.Atoms.retained_bound
+#check HasseJump.Frontier.Exact.Atoms.size_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.size_iff
+#check HasseJump.Frontier.Exact.Atoms.any_length
+#print axioms HasseJump.Frontier.Exact.Atoms.any_length
+#check HasseJump.Frontier.Exact.Atoms.le_pairs
+#print axioms HasseJump.Frontier.Exact.Atoms.le_pairs
+#check HasseJump.Frontier.Exact.Atoms.mono
+#print axioms HasseJump.Frontier.Exact.Atoms.mono
+#check HasseJump.Frontier.Exact.Atoms.Local
+#print axioms HasseJump.Frontier.Exact.Atoms.Local
+#check HasseJump.Frontier.Exact.Atoms.Local.alphabet
+#print axioms HasseJump.Frontier.Exact.Atoms.Local.alphabet
+#check HasseJump.Frontier.Exact.Atoms.Local.bound
+#print axioms HasseJump.Frontier.Exact.Atoms.Local.bound
+#check HasseJump.Frontier.Exact.Atoms.options
+#print axioms HasseJump.Frontier.Exact.Atoms.options
+#check HasseJump.Frontier.Exact.Atoms.keys
+#print axioms HasseJump.Frontier.Exact.Atoms.keys
+#check HasseJump.Frontier.Exact.Atoms.table
+#print axioms HasseJump.Frontier.Exact.Atoms.table
+#check HasseJump.Frontier.Exact.Atoms.Frame
+#print axioms HasseJump.Frontier.Exact.Atoms.Frame
+#check HasseJump.Frontier.Exact.Atoms.root
+#print axioms HasseJump.Frontier.Exact.Atoms.root
+#check HasseJump.Frontier.Exact.Atoms.option_mem
+#print axioms HasseJump.Frontier.Exact.Atoms.option_mem
+#check HasseJump.Frontier.Exact.Atoms.frame_key
+#print axioms HasseJump.Frontier.Exact.Atoms.frame_key
+#check HasseJump.Frontier.Exact.Atoms.first_part
+#print axioms HasseJump.Frontier.Exact.Atoms.first_part
+#check HasseJump.Frontier.Exact.Atoms.entrance
+#print axioms HasseJump.Frontier.Exact.Atoms.entrance
+#check HasseJump.Frontier.Exact.Atoms.present
+#print axioms HasseJump.Frontier.Exact.Atoms.present
+#check HasseJump.Frontier.Exact.Atoms.searchAt
+#print axioms HasseJump.Frontier.Exact.Atoms.searchAt
+#check HasseJump.Frontier.Exact.Atoms.reject
+#print axioms HasseJump.Frontier.Exact.Atoms.reject
+#check HasseJump.Frontier.Exact.Atoms.least
+#print axioms HasseJump.Frontier.Exact.Atoms.least
+#check HasseJump.Frontier.Exact.Atoms.bestTape
+#print axioms HasseJump.Frontier.Exact.Atoms.bestTape
+#check HasseJump.Frontier.Exact.Atoms.passes
+#print axioms HasseJump.Frontier.Exact.Atoms.passes
+#check HasseJump.Frontier.Exact.Atoms.width_le
+#print axioms HasseJump.Frontier.Exact.Atoms.width_le
+#check HasseJump.Frontier.Exact.Atoms.searchAt_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.searchAt_iff
+#check HasseJump.Frontier.Exact.Atoms.least_eq
+#print axioms HasseJump.Frontier.Exact.Atoms.least_eq
+#check HasseJump.Frontier.Exact.Atoms.enabled_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.enabled_iff
+#check HasseJump.Frontier.Exact.Atoms.bestTape_spec
+#print axioms HasseJump.Frontier.Exact.Atoms.bestTape_spec
+#check HasseJump.Frontier.Exact.Atoms.joint
+#print axioms HasseJump.Frontier.Exact.Atoms.joint
+#check HasseJump.Frontier.Exact.Atoms.joint_spec
+#print axioms HasseJump.Frontier.Exact.Atoms.joint_spec
+#check HasseJump.Frontier.Exact.Atoms.pts_short
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_short
+#check HasseJump.Frontier.Exact.Atoms.pts_completeBit
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_completeBit
+#check HasseJump.Frontier.Exact.Atoms.pts_cuts
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_cuts
+#check HasseJump.Frontier.Exact.Atoms.pts_fitsCut
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_fitsCut
+#check HasseJump.Frontier.Exact.Atoms.pts_fits
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_fits
+#check HasseJump.Frontier.Exact.Atoms.pts_members
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_members
+#check HasseJump.Frontier.Exact.Atoms.pts_largest
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_largest
+#check HasseJump.Frontier.Exact.Atoms.pts_options
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_options
+#check HasseJump.Frontier.Exact.Atoms.pts_keys
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_keys
+#check HasseJump.Frontier.Exact.Atoms.table_length
+#print axioms HasseJump.Frontier.Exact.Atoms.table_length
+#check HasseJump.Frontier.Exact.Atoms.table_size
+#print axioms HasseJump.Frontier.Exact.Atoms.table_size
+#check HasseJump.Frontier.Exact.Atoms.pts_table
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_table
+#check HasseJump.Frontier.Exact.Atoms.pts_searchAt
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_searchAt
+#check HasseJump.Frontier.Exact.Atoms.pts_least
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_least
+#check HasseJump.Frontier.Exact.Atoms.pts_bestTape
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_bestTape
+#check HasseJump.Frontier.Exact.Atoms.cutoff_time
+#print axioms HasseJump.Frontier.Exact.Atoms.cutoff_time
+#check HasseJump.Frontier.Exact.Atoms.probe
+#print axioms HasseJump.Frontier.Exact.Atoms.probe
+#check HasseJump.Frontier.Exact.Atoms.scan
+#print axioms HasseJump.Frontier.Exact.Atoms.scan
+#check HasseJump.Frontier.Exact.Atoms.allowance
+#print axioms HasseJump.Frontier.Exact.Atoms.allowance
+#check HasseJump.Frontier.Exact.Atoms.population
+#print axioms HasseJump.Frontier.Exact.Atoms.population
+#check HasseJump.Frontier.Exact.Atoms.demand
+#print axioms HasseJump.Frontier.Exact.Atoms.demand
+#check HasseJump.Frontier.Exact.Atoms.width_population
+#print axioms HasseJump.Frontier.Exact.Atoms.width_population
+#check HasseJump.Frontier.Exact.Atoms.allowance_mono
+#print axioms HasseJump.Frontier.Exact.Atoms.allowance_mono
+#check HasseJump.Frontier.Exact.Atoms.success
+#print axioms HasseJump.Frontier.Exact.Atoms.success
+#check HasseJump.Frontier.Exact.Atoms.width_size
+#print axioms HasseJump.Frontier.Exact.Atoms.width_size
+#check HasseJump.Frontier.Exact.Atoms.scan_eq
+#print axioms HasseJump.Frontier.Exact.Atoms.scan_eq
+#check HasseJump.Frontier.Exact.Atoms.step_time
+#print axioms HasseJump.Frontier.Exact.Atoms.step_time
+#check HasseJump.Frontier.Exact.Atoms.scale
+#print axioms HasseJump.Frontier.Exact.Atoms.scale
+#check HasseJump.Frontier.Exact.Atoms.scan_time
+#print axioms HasseJump.Frontier.Exact.Atoms.scan_time
+#check HasseJump.Frontier.Exact.Atoms.with_scan
+#print axioms HasseJump.Frontier.Exact.Atoms.with_scan
+#check HasseJump.Frontier.Exact.Atoms.automaticJoint
+#print axioms HasseJump.Frontier.Exact.Atoms.automaticJoint
+#check HasseJump.Frontier.Exact.Atoms.automaticJoint_spec
+#print axioms HasseJump.Frontier.Exact.Atoms.automaticJoint_spec
+#check HasseJump.Frontier.Exact.Atoms.width_budget
+#print axioms HasseJump.Frontier.Exact.Atoms.width_budget
+#check HasseJump.Frontier.Exact.Atoms.automaticJoint_time
+#print axioms HasseJump.Frontier.Exact.Atoms.automaticJoint_time
+#check HasseJump.Frontier.Exact.Atoms.atom_time
+#print axioms HasseJump.Frontier.Exact.Atoms.atom_time
+#check HasseJump.Frontier.Exact.Atoms.atomProblem
+#print axioms HasseJump.Frontier.Exact.Atoms.atomProblem
+#check HasseJump.Frontier.Exact.Atoms.fpt_atom
+#print axioms HasseJump.Frontier.Exact.Atoms.fpt_atom
+#check HasseJump.Frontier.Exact.Atoms.check
+#print axioms HasseJump.Frontier.Exact.Atoms.check
+#check HasseJump.Frontier.Exact.Atoms.check_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.check_iff
+#check HasseJump.Frontier.Exact.Atoms.cutoff
+#print axioms HasseJump.Frontier.Exact.Atoms.cutoff
+#check HasseJump.Frontier.Exact.Atoms.bounded_power
+#print axioms HasseJump.Frontier.Exact.Atoms.bounded_power
+#check HasseJump.Frontier.Exact.Atoms.report
+#print axioms HasseJump.Frontier.Exact.Atoms.report
+#check HasseJump.Frontier.Exact.Atoms.guarded
+#print axioms HasseJump.Frontier.Exact.Atoms.guarded
+#check HasseJump.Frontier.Exact.Atoms.active
+#print axioms HasseJump.Frontier.Exact.Atoms.active
+#check HasseJump.Frontier.Exact.Atoms.active_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.active_iff
+#check HasseJump.Frontier.Exact.Atoms.cutoff_works
+#print axioms HasseJump.Frontier.Exact.Atoms.cutoff_works
+#check HasseJump.Frontier.Exact.Atoms.guarded_eq
+#print axioms HasseJump.Frontier.Exact.Atoms.guarded_eq
+#check HasseJump.Frontier.Exact.Atoms.guarded_spec
+#print axioms HasseJump.Frontier.Exact.Atoms.guarded_spec
+#check HasseJump.Frontier.Exact.Atoms.guarded_exact
+#print axioms HasseJump.Frontier.Exact.Atoms.guarded_exact
+#check HasseJump.Frontier.Exact.Atoms.pts_report
+#print axioms HasseJump.Frontier.Exact.Atoms.pts_report
+#check HasseJump.Frontier.Exact.Atoms.report_time
+#print axioms HasseJump.Frontier.Exact.Atoms.report_time
+#check HasseJump.Frontier.Exact.Atoms.guarded_time
+#print axioms HasseJump.Frontier.Exact.Atoms.guarded_time
+#check HasseJump.Frontier.Exact.Atoms.fpt_guarded
+#print axioms HasseJump.Frontier.Exact.Atoms.fpt_guarded
+#check HasseJump.Frontier.Exact.Atoms.Fits
+#print axioms HasseJump.Frontier.Exact.Atoms.Fits
+#check HasseJump.Frontier.Exact.Atoms.active_of_population
+#print axioms HasseJump.Frontier.Exact.Atoms.active_of_population
+#check HasseJump.Frontier.Exact.Atoms.active_of_pairs
+#print axioms HasseJump.Frontier.Exact.Atoms.active_of_pairs
+#check HasseJump.Frontier.Exact.Atoms.exact_range
+#print axioms HasseJump.Frontier.Exact.Atoms.exact_range
+#check HasseJump.Frontier.Exact.Atoms.active_of_fits
+#print axioms HasseJump.Frontier.Exact.Atoms.active_of_fits
+#check HasseJump.Frontier.Exact.Atoms.uniform_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.uniform_iff
+#check HasseJump.Frontier.Exact.Atoms.finalTable
+#print axioms HasseJump.Frontier.Exact.Atoms.finalTable
+#check HasseJump.Frontier.Exact.Atoms.final_wide
+#print axioms HasseJump.Frontier.Exact.Atoms.final_wide
+#check HasseJump.Frontier.Exact.Atoms.final_time
+#print axioms HasseJump.Frontier.Exact.Atoms.final_time
+#check HasseJump.Frontier.Exact.Atoms.fits_of_writer
+#print axioms HasseJump.Frontier.Exact.Atoms.fits_of_writer
+#check HasseJump.Frontier.Exact.Atoms.writer_of_fits
+#print axioms HasseJump.Frontier.Exact.Atoms.writer_of_fits
+#check HasseJump.Frontier.Exact.Atoms.writer_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.writer_iff
+#check HasseJump.Frontier.Exact.Atoms.scale_bound
+#print axioms HasseJump.Frontier.Exact.Atoms.scale_bound
+#check HasseJump.Frontier.Exact.Atoms.demand_of_output
+#print axioms HasseJump.Frontier.Exact.Atoms.demand_of_output
+#check HasseJump.Frontier.Exact.Atoms.output_of_demand
+#print axioms HasseJump.Frontier.Exact.Atoms.output_of_demand
+#check HasseJump.Frontier.Exact.Atoms.fpt_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.fpt_iff
+#check HasseJump.Frontier.Exact.Atoms.joint_of_demand
+#print axioms HasseJump.Frontier.Exact.Atoms.joint_of_demand
+
+section AtomAudit
+open HasseJump HasseJump.Frontier.Exact HasseTreedepth Param
+
+example (P : Poset) :
+    treewidth (HasseAdj P.code.rel) ≤ Atoms.population P ∧
+      Atoms.population P ≤ Pairs.largest P (treewidth (HasseAdj P.code.rel)) :=
+  ⟨Atoms.width_population P,Atoms.le_pairs P _⟩
+
+example (A : Poset → Prop) :
+    Power.Affordable treeModel A Atoms.finalTable ↔
+      ∃ d, ∀ P, A P → Atoms.active d P = true :=
+  (Atoms.writer_iff A).trans (Atoms.uniform_iff A).symm
+
+example (M : CostModel) :
+    FPTComputable M Atoms.atomProblem Atoms.automaticJoint := Atoms.fpt_atom M
+
+#eval show IO Unit from do
+  unless (Atoms.keys (Power.discrete 0) 0).length == 4 &&
+      (Atoms.keys (Power.discrete 1) 0).length == 1024 &&
+      (Atoms.options (Power.discrete 2) 0).length == 90 &&
+      Atoms.largest (Power.discrete 3) 2 == 0 do
+    throw (IO.userError "clique cuts or independently chosen words on isolates")
+
+end AtomAudit
+
+#check HasseJump.CountingPosition.Paired.even_size
+#print axioms HasseJump.CountingPosition.Paired.even_size
+#check HasseJump.CountingPosition.Paired.count_bound
+#print axioms HasseJump.CountingPosition.Paired.count_bound
+#check HasseJump.CountingPosition.Paired.span
+#print axioms HasseJump.CountingPosition.Paired.span
+#check HasseJump.CountingPosition.Paired.span_le
+#print axioms HasseJump.CountingPosition.Paired.span_le
+#check HasseJump.CountingPosition.Paired.span_square
+#print axioms HasseJump.CountingPosition.Paired.span_square
+#check HasseJump.CountingPosition.Paired.pts_span
+#print axioms HasseJump.CountingPosition.Paired.pts_span
+#check HasseJump.CountingPosition.Paired.Question
+#print axioms HasseJump.CountingPosition.Paired.Question
+#check HasseJump.CountingPosition.Paired.relevant
+#print axioms HasseJump.CountingPosition.Paired.relevant
+#check HasseJump.CountingPosition.Paired.pts_relevant
+#print axioms HasseJump.CountingPosition.Paired.pts_relevant
+#check HasseJump.CountingPosition.Paired.irrelevant
+#print axioms HasseJump.CountingPosition.Paired.irrelevant
+#check HasseJump.CountingPosition.Paired.relevant_limit
+#print axioms HasseJump.CountingPosition.Paired.relevant_limit
+#check HasseJump.CountingPosition.Paired.Key
+#print axioms HasseJump.CountingPosition.Paired.Key
+#check HasseJump.CountingPosition.Paired.key
+#print axioms HasseJump.CountingPosition.Paired.key
+#check HasseJump.CountingPosition.Paired.sameRows
+#print axioms HasseJump.CountingPosition.Paired.sameRows
+#check HasseJump.CountingPosition.Paired.sameRows_iff
+#print axioms HasseJump.CountingPosition.Paired.sameRows_iff
+#check HasseJump.CountingPosition.Paired.same
+#print axioms HasseJump.CountingPosition.Paired.same
+#check HasseJump.CountingPosition.Paired.same_iff
+#print axioms HasseJump.CountingPosition.Paired.same_iff
+#check HasseJump.CountingPosition.Paired.answer_eq
+#print axioms HasseJump.CountingPosition.Paired.answer_eq
+#check HasseJump.CountingPosition.Paired.bank
+#print axioms HasseJump.CountingPosition.Paired.bank
+#check HasseJump.CountingPosition.Paired.bank_keys
+#print axioms HasseJump.CountingPosition.Paired.bank_keys
+#check HasseJump.CountingPosition.Paired.bank_nodup
+#print axioms HasseJump.CountingPosition.Paired.bank_nodup
+#check HasseJump.CountingPosition.Paired.bank_mem
+#print axioms HasseJump.CountingPosition.Paired.bank_mem
+#check HasseJump.CountingPosition.Paired.pts_key
+#print axioms HasseJump.CountingPosition.Paired.pts_key
+#check HasseJump.CountingPosition.Paired.pts_same
+#print axioms HasseJump.CountingPosition.Paired.pts_same
+#check HasseJump.CountingPosition.Paired.pts_bank
+#print axioms HasseJump.CountingPosition.Paired.pts_bank
+#check HasseJump.CountingPosition.Paired.location
+#print axioms HasseJump.CountingPosition.Paired.location
+#check HasseJump.CountingPosition.Paired.plan
+#print axioms HasseJump.CountingPosition.Paired.plan
+#check HasseJump.CountingPosition.Paired.scatter
+#print axioms HasseJump.CountingPosition.Paired.scatter
+#check HasseJump.CountingPosition.Paired.bank_hit
+#print axioms HasseJump.CountingPosition.Paired.bank_hit
+#check HasseJump.CountingPosition.Paired.location_le
+#print axioms HasseJump.CountingPosition.Paired.location_le
+#check HasseJump.CountingPosition.Paired.scatter_correct
+#print axioms HasseJump.CountingPosition.Paired.scatter_correct
+#check HasseJump.CountingPosition.Paired.plan_size
+#print axioms HasseJump.CountingPosition.Paired.plan_size
+#check HasseJump.CountingPosition.Paired.pts_plan
+#print axioms HasseJump.CountingPosition.Paired.pts_plan
+#check HasseJump.CountingPosition.Paired.bank_sublist
+#print axioms HasseJump.CountingPosition.Paired.bank_sublist
+#check HasseJump.CountingPosition.Paired.bank_size
+#print axioms HasseJump.CountingPosition.Paired.bank_size
+#check HasseJump.CountingPosition.Paired.bank_clip
+#print axioms HasseJump.CountingPosition.Paired.bank_clip
+#check HasseJump.CountingPosition.Paired.scatter_time
+#print axioms HasseJump.CountingPosition.Paired.scatter_time
+#check HasseJump.CountingPosition.Paired.attains
+#print axioms HasseJump.CountingPosition.Paired.attains
+#check HasseJump.CountingPosition.Paired.least_width
+#print axioms HasseJump.CountingPosition.Paired.least_width
+#check HasseJump.CountingPosition.Paired.Valid
+#print axioms HasseJump.CountingPosition.Paired.Valid
+#check HasseJump.CountingPosition.Paired.restricted
+#print axioms HasseJump.CountingPosition.Paired.restricted
+#check HasseJump.CountingPosition.Paired.valid_code
+#print axioms HasseJump.CountingPosition.Paired.valid_code
+#check HasseJump.CountingPosition.Paired.negative
+#print axioms HasseJump.CountingPosition.Paired.negative
+#check HasseJump.CountingPosition.Paired.guardAt
+#print axioms HasseJump.CountingPosition.Paired.guardAt
+#check HasseJump.CountingPosition.Paired.guardAt_correct
+#print axioms HasseJump.CountingPosition.Paired.guardAt_correct
+#check HasseJump.CountingPosition.Paired.guardAt_time
+#print axioms HasseJump.CountingPosition.Paired.guardAt_time
+#check HasseJump.CountingPosition.Paired.guarded_time
+#print axioms HasseJump.CountingPosition.Paired.guarded_time
+#check HasseJump.CountingPosition.Paired.toRestricted
+#print axioms HasseJump.CountingPosition.Paired.toRestricted
+#check HasseJump.CountingPosition.Paired.forgetBound
+#print axioms HasseJump.CountingPosition.Paired.forgetBound
+#check HasseJump.CountingPosition.Paired.restricted_iff
+#print axioms HasseJump.CountingPosition.Paired.restricted_iff
+#check HasseJump.WeightedCNF.WordTable.distinct_positions
+#print axioms HasseJump.WeightedCNF.WordTable.distinct_positions
+#check HasseJump.WeightedCNF.CallTable.distinct_positions
+#print axioms HasseJump.WeightedCNF.CallTable.distinct_positions
+#check HasseJump.WeightedCNF.CallTable.distinct_iff
+#print axioms HasseJump.WeightedCNF.CallTable.distinct_iff
+#check HasseJump.CountingPosition.Paired.OrderData
+#print axioms HasseJump.CountingPosition.Paired.OrderData
+#check HasseJump.CountingPosition.Paired.matrices
+#print axioms HasseJump.CountingPosition.Paired.matrices
+#check HasseJump.CountingPosition.Paired.slots
+#print axioms HasseJump.CountingPosition.Paired.slots
+#check HasseJump.CountingPosition.Paired.batch
+#print axioms HasseJump.CountingPosition.Paired.batch
+#check HasseJump.CountingPosition.Paired.batch_keys
+#print axioms HasseJump.CountingPosition.Paired.batch_keys
+#check HasseJump.CountingPosition.Paired.batch_sum
+#print axioms HasseJump.CountingPosition.Paired.batch_sum
+#check HasseJump.CountingPosition.Paired.batch_length
+#print axioms HasseJump.CountingPosition.Paired.batch_length
+#check HasseJump.CountingPosition.Paired.batch_size
+#print axioms HasseJump.CountingPosition.Paired.batch_size
+#check HasseJump.CountingPosition.Paired.certified
+#print axioms HasseJump.CountingPosition.Paired.certified
+#check HasseJump.CountingPosition.Paired.erase_certified
+#print axioms HasseJump.CountingPosition.Paired.erase_certified
+#check HasseJump.CountingPosition.Paired.certified_code
+#print axioms HasseJump.CountingPosition.Paired.certified_code
+#check HasseJump.CountingPosition.Paired.certified_answers
+#print axioms HasseJump.CountingPosition.Paired.certified_answers
+#check HasseJump.WeightedCNF.CallTable.restricted_positions
+#print axioms HasseJump.WeightedCNF.CallTable.restricted_positions
+
+section DistinctPositionAudit
+open HasseJump HasseJump.AnchorOrder HasseJump.CountingPosition HasseTreedepth Param
+
+example (n w : ℕ) :
+    (∀ y : Four, fours.size y = 2*n → (countFour y).size ≤ w) ↔ Paired.span n ≤ w :=
+  Paired.least_width n w
+
+example (M : CostModel) :
+    FPT M Paired.restricted ↔ FPTComputable M fours countFour := Paired.restricted_iff
+
+#eval show IO Unit from do
+  unless (List.range 6).map Paired.span == [1,1,2,3,5,7] &&
+      Paired.scatter ([true,false],[0,1,2,3,1]) == [false,true,false,false,true] do
+    throw (IO.userError "factorial bit width, zero sentinel, repetition or missing reply")
+
+end DistinctPositionAudit
+
+#check HasseJump.Clique.Search.Parts.read_mem
+#print axioms HasseJump.Clique.Search.Parts.read_mem
+#check HasseJump.Clique.Search.Parts.name
+#print axioms HasseJump.Clique.Search.Parts.name
+#check HasseJump.Clique.Search.Parts.part
+#print axioms HasseJump.Clique.Search.Parts.part
+#check HasseJump.Clique.Search.Parts.size_le
+#print axioms HasseJump.Clique.Search.Parts.size_le
+#check HasseJump.Clique.Search.Parts.inj
+#print axioms HasseJump.Clique.Search.Parts.inj
+#check HasseJump.Clique.Search.Parts.name_label
+#print axioms HasseJump.Clique.Search.Parts.name_label
+#check HasseJump.Clique.Search.Parts.locate
+#print axioms HasseJump.Clique.Search.Parts.locate
+#check HasseJump.Clique.Search.Parts.label_rel
+#print axioms HasseJump.Clique.Search.Parts.label_rel
+#check HasseJump.Clique.Search.Parts.covers
+#print axioms HasseJump.Clique.Search.Parts.covers
+#check HasseJump.Clique.Search.Parts.target_iff
+#print axioms HasseJump.Clique.Search.Parts.target_iff
+#check HasseJump.Clique.Search.Parts.label_target
+#print axioms HasseJump.Clique.Search.Parts.label_target
+#check HasseJump.Clique.Search.Parts.width_pos
+#print axioms HasseJump.Clique.Search.Parts.width_pos
+#check HasseJump.Clique.Search.Parts.width_part
+#print axioms HasseJump.Clique.Search.Parts.width_part
+#check HasseJump.Clique.Search.Parts.move
+#print axioms HasseJump.Clique.Search.Parts.move
+#check HasseJump.Clique.Search.Parts.move_verts
+#print axioms HasseJump.Clique.Search.Parts.move_verts
+#check HasseJump.Clique.Search.Parts.move_mem
+#print axioms HasseJump.Clique.Search.Parts.move_mem
+#check HasseJump.Clique.Search.Parts.move_valid
+#print axioms HasseJump.Clique.Search.Parts.move_valid
+#check HasseJump.Clique.Search.Parts.move_color
+#print axioms HasseJump.Clique.Search.Parts.move_color
+#check HasseJump.Clique.Search.Parts.move_edge
+#print axioms HasseJump.Clique.Search.Parts.move_edge
+#check HasseJump.Clique.Search.Parts.redirect
+#print axioms HasseJump.Clique.Search.Parts.redirect
+#check HasseJump.Clique.Search.Parts.redirect_eq
+#print axioms HasseJump.Clique.Search.Parts.redirect_eq
+#check HasseJump.Clique.Search.Parts.extend
+#print axioms HasseJump.Clique.Search.Parts.extend
+#check HasseJump.Clique.Search.Parts.Script
+#print axioms HasseJump.Clique.Search.Parts.Script
+#check HasseJump.Clique.Search.Parts.restore
+#print axioms HasseJump.Clique.Search.Parts.restore
+#check HasseJump.Clique.Search.Parts.script
+#print axioms HasseJump.Clique.Search.Parts.script
+#check HasseJump.Clique.Search.Parts.colours
+#print axioms HasseJump.Clique.Search.Parts.colours
+#check HasseJump.Clique.Search.Parts.body
+#print axioms HasseJump.Clique.Search.Parts.body
+#check HasseJump.Clique.Search.Parts.scripts
+#print axioms HasseJump.Clique.Search.Parts.scripts
+#check HasseJump.Clique.Search.Parts.assemble
+#print axioms HasseJump.Clique.Search.Parts.assemble
+#check HasseJump.Clique.Search.Parts.body_cons
+#print axioms HasseJump.Clique.Search.Parts.body_cons
+#check HasseJump.Clique.Search.Parts.Fragment
+#print axioms HasseJump.Clique.Search.Parts.Fragment
+#check HasseJump.Clique.Search.Parts.script_width
+#print axioms HasseJump.Clique.Search.Parts.script_width
+#check HasseJump.Clique.Search.Parts.singleton
+#print axioms HasseJump.Clique.Search.Parts.singleton
+#check HasseJump.Clique.Search.Parts.join
+#print axioms HasseJump.Clique.Search.Parts.join
+#check HasseJump.Clique.Search.Parts.fold_spec
+#print axioms HasseJump.Clique.Search.Parts.fold_spec
+#check HasseJump.Clique.Search.Parts.colours_le_iff
+#print axioms HasseJump.Clique.Search.Parts.colours_le_iff
+#check HasseJump.Clique.Search.Parts.assembly_spec
+#print axioms HasseJump.Clique.Search.Parts.assembly_spec
+#check HasseJump.Clique.Search.Parts.palette_eq
+#print axioms HasseJump.Clique.Search.Parts.palette_eq
+#check HasseJump.Clique.Search.Parts.assemble_spec
+#print axioms HasseJump.Clique.Search.Parts.assemble_spec
+#check HasseJump.Clique.Search.Parts.largestCall
+#print axioms HasseJump.Clique.Search.Parts.largestCall
+#check HasseJump.Clique.Search.Parts.map_time
+#print axioms HasseJump.Clique.Search.Parts.map_time
+#check HasseJump.Clique.Search.Parts.Index
+#print axioms HasseJump.Clique.Search.Parts.Index
+#check HasseJump.Clique.Search.Parts.cell
+#print axioms HasseJump.Clique.Search.Parts.cell
+#check HasseJump.Clique.Search.Parts.cell_eq
+#print axioms HasseJump.Clique.Search.Parts.cell_eq
+#check HasseJump.Clique.Search.Parts.pts_part
+#print axioms HasseJump.Clique.Search.Parts.pts_part
+#check HasseJump.Clique.Search.Parts.pts_redirect
+#print axioms HasseJump.Clique.Search.Parts.pts_redirect
+#check HasseJump.Clique.Search.Parts.pts_restore
+#print axioms HasseJump.Clique.Search.Parts.pts_restore
+#check HasseJump.Clique.Search.Parts.pts_colours
+#print axioms HasseJump.Clique.Search.Parts.pts_colours
+#check HasseJump.Clique.Search.Parts.pts_body
+#print axioms HasseJump.Clique.Search.Parts.pts_body
+#check HasseJump.Clique.Search.Parts.localCost
+#print axioms HasseJump.Clique.Search.Parts.localCost
+#check HasseJump.Clique.Search.Parts.script_time
+#print axioms HasseJump.Clique.Search.Parts.script_time
+#check HasseJump.Clique.Search.Parts.work
+#print axioms HasseJump.Clique.Search.Parts.work
+#check HasseJump.Clique.Search.Parts.peak
+#print axioms HasseJump.Clique.Search.Parts.peak
+#check HasseJump.Clique.Search.Parts.budget
+#print axioms HasseJump.Clique.Search.Parts.budget
+#check HasseJump.Clique.Search.Parts.work_le
+#print axioms HasseJump.Clique.Search.Parts.work_le
+#check HasseJump.Clique.Search.Parts.peak_le
+#print axioms HasseJump.Clique.Search.Parts.peak_le
+#check HasseJump.Clique.Search.Parts.palette_mem
+#print axioms HasseJump.Clique.Search.Parts.palette_mem
+#check HasseJump.Clique.Search.Parts.power_le
+#print axioms HasseJump.Clique.Search.Parts.power_le
+#check HasseJump.Clique.Search.Parts.input_time
+#print axioms HasseJump.Clique.Search.Parts.input_time
+#check HasseJump.Clique.Search.Parts.calls_time
+#print axioms HasseJump.Clique.Search.Parts.calls_time
+#check HasseJump.Clique.Search.Parts.scripts_time
+#print axioms HasseJump.Clique.Search.Parts.scripts_time
+#check HasseJump.Clique.Search.Parts.assemble_time
+#print axioms HasseJump.Clique.Search.Parts.assemble_time
+#check HasseJump.Clique.Search.Parts.dimensions
+#print axioms HasseJump.Clique.Search.Parts.dimensions
+#check HasseJump.Clique.Search.Parts.panel
+#print axioms HasseJump.Clique.Search.Parts.panel
+#check HasseJump.Clique.Search.Parts.directory
+#print axioms HasseJump.Clique.Search.Parts.directory
+#check HasseJump.Clique.Search.Parts.rows_length
+#print axioms HasseJump.Clique.Search.Parts.rows_length
+#check HasseJump.Clique.Search.Parts.panel_length
+#print axioms HasseJump.Clique.Search.Parts.panel_length
+#check HasseJump.Clique.Search.Parts.directory_length
+#print axioms HasseJump.Clique.Search.Parts.directory_length
+#check HasseJump.Clique.Search.Parts.work_le_length
+#print axioms HasseJump.Clique.Search.Parts.work_le_length
+#check HasseJump.Clique.Search.Parts.dimensions_time
+#print axioms HasseJump.Clique.Search.Parts.dimensions_time
+#check HasseJump.Clique.Search.Parts.rows_time
+#print axioms HasseJump.Clique.Search.Parts.rows_time
+#check HasseJump.Clique.Search.Parts.panel_time
+#print axioms HasseJump.Clique.Search.Parts.panel_time
+#check HasseJump.Clique.Search.Parts.directory_time
+#print axioms HasseJump.Clique.Search.Parts.directory_time
+#check HasseJump.Clique.Search.Parts.localDiversity
+#print axioms HasseJump.Clique.Search.Parts.localDiversity
+#check HasseJump.Clique.Search.Parts.byLocalDiversity
+#print axioms HasseJump.Clique.Search.Parts.byLocalDiversity
+#check HasseJump.Clique.Search.Parts.peak_diversity
+#print axioms HasseJump.Clique.Search.Parts.peak_diversity
+#check HasseJump.Clique.Search.Parts.by_neighborhoods
+#print axioms HasseJump.Clique.Search.Parts.by_neighborhoods
+#check HasseJump.Clique.Search.Parts.assemble_fpt
+#print axioms HasseJump.Clique.Search.Parts.assemble_fpt
+#check HasseJump.Clique.Search.Parts.demand
+#print axioms HasseJump.Clique.Search.Parts.demand
+#check HasseJump.Clique.Search.Parts.peak_bound
+#print axioms HasseJump.Clique.Search.Parts.peak_bound
+#check HasseJump.Clique.Search.Parts.ByPalette
+#print axioms HasseJump.Clique.Search.Parts.ByPalette
+#check HasseJump.Clique.Search.Parts.ByPalette.add
+#print axioms HasseJump.Clique.Search.Parts.ByPalette.add
+#check HasseJump.Clique.Search.Parts.ByPalette.poly
+#print axioms HasseJump.Clique.Search.Parts.ByPalette.poly
+#check HasseJump.Clique.Search.Parts.vertices_bound
+#print axioms HasseJump.Clique.Search.Parts.vertices_bound
+#check HasseJump.Clique.Search.Parts.budget_bound
+#print axioms HasseJump.Clique.Search.Parts.budget_bound
+#check HasseJump.Clique.Search.Parts.run_of_demand
+#print axioms HasseJump.Clique.Search.Parts.run_of_demand
+#check HasseJump.Clique.Search.Parts.data
+#print axioms HasseJump.Clique.Search.Parts.data
+#check HasseJump.Clique.Search.Parts.data_spec
+#print axioms HasseJump.Clique.Search.Parts.data_spec
+#check HasseJump.Clique.Search.Parts.report_spec
+#print axioms HasseJump.Clique.Search.Parts.report_spec
+#check HasseJump.Clique.Search.Parts.same_list
+#print axioms HasseJump.Clique.Search.Parts.same_list
+#check HasseJump.Clique.Search.Parts.data_time
+#print axioms HasseJump.Clique.Search.Parts.data_time
+#check HasseJump.Clique.Search.Parts.extra_time
+#print axioms HasseJump.Clique.Search.Parts.extra_time
+#check HasseJump.Clique.Search.Parts.report_time
+#print axioms HasseJump.Clique.Search.Parts.report_time
+#check HasseJump.Clique.Search.Parts.QueryCost
+#print axioms HasseJump.Clique.Search.Parts.QueryCost
+#check HasseJump.Clique.Search.Parts.query_time
+#print axioms HasseJump.Clique.Search.Parts.query_time
+#check HasseJump.Clique.Search.Parts.indexing_time
+#print axioms HasseJump.Clique.Search.Parts.indexing_time
+#check HasseJump.Clique.Search.Parts.limit
+#print axioms HasseJump.Clique.Search.Parts.limit
+#check HasseJump.Clique.Search.Parts.local_size_sum
+#print axioms HasseJump.Clique.Search.Parts.local_size_sum
+#check HasseJump.Clique.Search.Parts.script_length
+#print axioms HasseJump.Clique.Search.Parts.script_length
+#check HasseJump.Clique.Search.Parts.witness_length
+#print axioms HasseJump.Clique.Search.Parts.witness_length
+#check HasseJump.Clique.Search.Parts.witness_size
+#print axioms HasseJump.Clique.Search.Parts.witness_size
+#check HasseJump.Clique.Search.Parts.directory_wide
+#print axioms HasseJump.Clique.Search.Parts.directory_wide
+#check HasseJump.Clique.Search.Parts.Writer
+#print axioms HasseJump.Clique.Search.Parts.Writer
+#check HasseJump.Clique.Search.Parts.demand_of_writer
+#print axioms HasseJump.Clique.Search.Parts.demand_of_writer
+#check HasseJump.Clique.Search.Parts.writer_of_demand
+#print axioms HasseJump.Clique.Search.Parts.writer_of_demand
+#check HasseJump.Clique.Search.Parts.writer_iff
+#print axioms HasseJump.Clique.Search.Parts.writer_iff
+#check HasseJump.Clique.Search.Parts.assemble_of_writer
+#print axioms HasseJump.Clique.Search.Parts.assemble_of_writer
+#check HasseJump.Clique.Search.Parts.chain
+#print axioms HasseJump.Clique.Search.Parts.chain
+#check HasseJump.Clique.Search.Parts.chain_rel
+#print axioms HasseJump.Clique.Search.Parts.chain_rel
+#check HasseJump.Clique.Search.Parts.chain_edge
+#print axioms HasseJump.Clique.Search.Parts.chain_edge
+#check HasseJump.Clique.Search.Parts.chain_width
+#print axioms HasseJump.Clique.Search.Parts.chain_width
+#check HasseJump.Clique.Search.Parts.total_demand
+#print axioms HasseJump.Clique.Search.Parts.total_demand
+#check HasseJump.Clique.Search.Parts.chain_demand
+#print axioms HasseJump.Clique.Search.Parts.chain_demand
+#check HasseJump.Clique.Search.Parts.no_chain_writer
+#print axioms HasseJump.Clique.Search.Parts.no_chain_writer
+#check HasseJump.Clique.Search.Parts.no_writer
+#print axioms HasseJump.Clique.Search.Parts.no_writer
+
+section AssemblyAudit
+open HasseJump.Clique.Search HasseTreedepth Param
+
+example : Profiles.width true (Parts.chain 128) ≤ 3 := Parts.chain_width true 128
+example : ¬ Parts.Writer treeModel false (fun _ => True) := Parts.no_writer false
+
+#eval show IO Unit from do
+  unless Parts.colours [] == 1 && Parts.body [] == [(0,0,0)] &&
+      Parts.redirect [3,7] (1,2,1) == (1,2,7) &&
+      Parts.redirect [3,7] (3,2,1) == (3,2,1) do
+    throw (IO.userError "empty assembly or leaf name redirection")
+
+end AssemblyAudit
+
+#check HasseJump.Clique.Active.Interval.edge
+#print axioms HasseJump.Clique.Active.Interval.edge
+#check HasseJump.Clique.Active.Interval.lower
+#print axioms HasseJump.Clique.Active.Interval.lower
+#check HasseJump.Clique.Active.Interval.upper
+#print axioms HasseJump.Clique.Active.Interval.upper
+#check HasseJump.Clique.Active.Interval.across
+#print axioms HasseJump.Clique.Active.Interval.across
+#check HasseJump.Clique.Active.Interval.keep
+#print axioms HasseJump.Clique.Active.Interval.keep
+#check HasseJump.Clique.Active.Interval.edge_iff
+#print axioms HasseJump.Clique.Active.Interval.edge_iff
+#check HasseJump.Clique.Active.Interval.across_iff
+#print axioms HasseJump.Clique.Active.Interval.across_iff
+#check HasseJump.Clique.Active.Interval.keep_iff
+#print axioms HasseJump.Clique.Active.Interval.keep_iff
+#check HasseJump.Clique.Active.Interval.thin
+#print axioms HasseJump.Clique.Active.Interval.thin
+#check HasseJump.Clique.Active.Interval.sub
+#print axioms HasseJump.Clique.Active.Interval.sub
+#check HasseJump.Clique.Active.Interval.between
+#print axioms HasseJump.Clique.Active.Interval.between
+#check HasseJump.Clique.Active.Interval.cover
+#print axioms HasseJump.Clique.Active.Interval.cover
+#check HasseJump.Clique.Active.Interval.touched
+#print axioms HasseJump.Clique.Active.Interval.touched
+#check HasseJump.Clique.Active.Interval.recolor
+#print axioms HasseJump.Clique.Active.Interval.recolor
+#check HasseJump.Clique.Active.Interval.recolor_verts
+#print axioms HasseJump.Clique.Active.Interval.recolor_verts
+#check HasseJump.Clique.Active.Interval.recolor_at
+#print axioms HasseJump.Clique.Active.Interval.recolor_at
+#check HasseJump.Clique.Active.Interval.generator
+#print axioms HasseJump.Clique.Active.Interval.generator
+#check HasseJump.Clique.Active.Interval.generator_path
+#print axioms HasseJump.Clique.Active.Interval.generator_path
+#check HasseJump.Clique.Active.Interval.Mark
+#print axioms HasseJump.Clique.Active.Interval.Mark
+#check HasseJump.Clique.Active.Interval.zeroMark
+#print axioms HasseJump.Clique.Active.Interval.zeroMark
+#check HasseJump.Clique.Active.Interval.marked
+#print axioms HasseJump.Clique.Active.Interval.marked
+#check HasseJump.Clique.Active.Interval.marked_verts
+#print axioms HasseJump.Clique.Active.Interval.marked_verts
+#check HasseJump.Clique.Active.Interval.marked_color
+#print axioms HasseJump.Clique.Active.Interval.marked_color
+#check HasseJump.Clique.Active.Interval.marked_twins
+#print axioms HasseJump.Clique.Active.Interval.marked_twins
+#check HasseJump.Clique.Active.Interval.cut
+#print axioms HasseJump.Clique.Active.Interval.cut
+#check HasseJump.Clique.Active.Interval.cut_verts
+#print axioms HasseJump.Clique.Active.Interval.cut_verts
+#check HasseJump.Clique.Active.Interval.cut_color
+#print axioms HasseJump.Clique.Active.Interval.cut_color
+#check HasseJump.Clique.Active.Interval.cut_twins
+#print axioms HasseJump.Clique.Active.Interval.cut_twins
+#check HasseJump.Clique.Active.Interval.marked_map
+#print axioms HasseJump.Clique.Active.Interval.marked_map
+#check HasseJump.Clique.Active.Interval.cut_grow
+#print axioms HasseJump.Clique.Active.Interval.cut_grow
+#check HasseJump.Clique.Active.Interval.cut_bags
+#print axioms HasseJump.Clique.Active.Interval.cut_bags
+#check HasseJump.Clique.Active.Interval.profiles
+#print axioms HasseJump.Clique.Active.Interval.profiles
+#check HasseJump.Clique.Active.Interval.profile_card
+#print axioms HasseJump.Clique.Active.Interval.profile_card
+#check HasseJump.Clique.Active.Interval.colors
+#print axioms HasseJump.Clique.Active.Interval.colors
+#check HasseJump.Clique.Active.Interval.colors_card
+#print axioms HasseJump.Clique.Active.Interval.colors_card
+#check HasseJump.Clique.Active.Interval.width_thin
+#print axioms HasseJump.Clique.Active.Interval.width_thin
+#check HasseJump.Clique.Active.Interval.matrix
+#print axioms HasseJump.Clique.Active.Interval.matrix
+#check HasseJump.Clique.Active.Interval.mask
+#print axioms HasseJump.Clique.Active.Interval.mask
+#check HasseJump.Clique.Active.Interval.cell
+#print axioms HasseJump.Clique.Active.Interval.cell
+#check HasseJump.Clique.Active.Interval.weight_eq
+#print axioms HasseJump.Clique.Active.Interval.weight_eq
+#check HasseJump.Clique.Active.Interval.agree
+#print axioms HasseJump.Clique.Active.Interval.agree
+#check HasseJump.Clique.Active.Interval.eligible
+#print axioms HasseJump.Clique.Active.Interval.eligible
+#check HasseJump.Clique.Active.Interval.pts_keep
+#print axioms HasseJump.Clique.Active.Interval.pts_keep
+#check HasseJump.Clique.Active.Interval.pts_matrix
+#print axioms HasseJump.Clique.Active.Interval.pts_matrix
+#check HasseJump.Clique.Active.Interval.pts_thin
+#print axioms HasseJump.Clique.Active.Interval.pts_thin
+#check HasseJump.Clique.Active.Interval.pts_mask
+#print axioms HasseJump.Clique.Active.Interval.pts_mask
+#check HasseJump.Clique.Active.Interval.testEither
+#print axioms HasseJump.Clique.Active.Interval.testEither
+#check HasseJump.Clique.Active.Interval.stop
+#print axioms HasseJump.Clique.Active.Interval.stop
+#check HasseJump.Clique.Active.Interval.originalFirst
+#print axioms HasseJump.Clique.Active.Interval.originalFirst
+#check HasseJump.Clique.Active.Interval.first
+#print axioms HasseJump.Clique.Active.Interval.first
+#check HasseJump.Clique.Active.Interval.width
+#print axioms HasseJump.Clique.Active.Interval.width
+#check HasseJump.Clique.Active.Interval.first_hit
+#print axioms HasseJump.Clique.Active.Interval.first_hit
+#check HasseJump.Clique.Active.Interval.first_le
+#print axioms HasseJump.Clique.Active.Interval.first_le
+#check HasseJump.Clique.Active.Interval.stop_hit
+#print axioms HasseJump.Clique.Active.Interval.stop_hit
+#check HasseJump.Clique.Active.Interval.stop_eq
+#print axioms HasseJump.Clique.Active.Interval.stop_eq
+#check HasseJump.Clique.Active.Interval.originalFirst_iff
+#print axioms HasseJump.Clique.Active.Interval.originalFirst_iff
+#check HasseJump.Clique.Active.Interval.chosen_le
+#print axioms HasseJump.Clique.Active.Interval.chosen_le
+#check HasseJump.Clique.Active.Interval.advance_time
+#print axioms HasseJump.Clique.Active.Interval.advance_time
+#check HasseJump.Clique.Active.Interval.probeCost
+#print axioms HasseJump.Clique.Active.Interval.probeCost
+#check HasseJump.Clique.Active.Interval.stop_time
+#print axioms HasseJump.Clique.Active.Interval.stop_time
+#check HasseJump.Clique.Active.Interval.originalFirst_time
+#print axioms HasseJump.Clique.Active.Interval.originalFirst_time
+#check HasseJump.Clique.Active.Interval.to_mask
+#print axioms HasseJump.Clique.Active.Interval.to_mask
+#check HasseJump.Clique.Active.Interval.from_mask
+#print axioms HasseJump.Clique.Active.Interval.from_mask
+#check HasseJump.Clique.Active.Interval.score_eq
+#print axioms HasseJump.Clique.Active.Interval.score_eq
+#check HasseJump.Clique.Active.Interval.winners_eq
+#print axioms HasseJump.Clique.Active.Interval.winners_eq
+#check HasseJump.Clique.Active.Interval.optimum_eq
+#print axioms HasseJump.Clique.Active.Interval.optimum_eq
+#check HasseJump.Clique.Active.Interval.count_eq
+#print axioms HasseJump.Clique.Active.Interval.count_eq
+#check HasseJump.Clique.Active.Interval.index_eq
+#print axioms HasseJump.Clique.Active.Interval.index_eq
+#check HasseJump.Clique.Active.Interval.chosen
+#print axioms HasseJump.Clique.Active.Interval.chosen
+#check HasseJump.Clique.Active.Interval.build
+#print axioms HasseJump.Clique.Active.Interval.build
+#check HasseJump.Clique.Active.Interval.deliver
+#print axioms HasseJump.Clique.Active.Interval.deliver
+#check HasseJump.Clique.Active.Interval.count_same
+#print axioms HasseJump.Clique.Active.Interval.count_same
+#check HasseJump.Clique.Active.Interval.index_same
+#print axioms HasseJump.Clique.Active.Interval.index_same
+#check HasseJump.Clique.Active.Interval.ask_same
+#print axioms HasseJump.Clique.Active.Interval.ask_same
+#check HasseJump.Clique.Active.Interval.member_same
+#print axioms HasseJump.Clique.Active.Interval.member_same
+#check HasseJump.Clique.Active.Interval.rank_same
+#print axioms HasseJump.Clique.Active.Interval.rank_same
+#check HasseJump.Clique.Active.Interval.seek_same
+#print axioms HasseJump.Clique.Active.Interval.seek_same
+#check HasseJump.Clique.Active.Interval.reply_same
+#print axioms HasseJump.Clique.Active.Interval.reply_same
+#check HasseJump.Clique.Active.Interval.allowance
+#print axioms HasseJump.Clique.Active.Interval.allowance
+#check HasseJump.Clique.Active.Interval.allowance_mono
+#print axioms HasseJump.Clique.Active.Interval.allowance_mono
+#check HasseJump.Clique.Active.Interval.trial_le
+#print axioms HasseJump.Clique.Active.Interval.trial_le
+#check HasseJump.Clique.Active.Interval.index_le
+#print axioms HasseJump.Clique.Active.Interval.index_le
+#check HasseJump.Clique.Active.Interval.probe_le
+#print axioms HasseJump.Clique.Active.Interval.probe_le
+#check HasseJump.Clique.Active.Interval.chosen_width
+#print axioms HasseJump.Clique.Active.Interval.chosen_width
+#check HasseJump.Clique.Active.Interval.factor_le
+#print axioms HasseJump.Clique.Active.Interval.factor_le
+#check HasseJump.Clique.Active.Interval.Below
+#print axioms HasseJump.Clique.Active.Interval.Below
+#check HasseJump.Clique.Active.Interval.Above
+#print axioms HasseJump.Clique.Active.Interval.Above
+#check HasseJump.Clique.Active.Interval.below_exists
+#print axioms HasseJump.Clique.Active.Interval.below_exists
+#check HasseJump.Clique.Active.Interval.above_exists
+#print axioms HasseJump.Clique.Active.Interval.above_exists
+#check HasseJump.Clique.Active.Interval.Aligned
+#print axioms HasseJump.Clique.Active.Interval.Aligned
+#check HasseJump.Clique.Active.Interval.extend_classes
+#print axioms HasseJump.Clique.Active.Interval.extend_classes
+#check HasseJump.Clique.Active.Interval.one_class
+#print axioms HasseJump.Clique.Active.Interval.one_class
+#check HasseJump.Clique.Active.Interval.Request
+#print axioms HasseJump.Clique.Active.Interval.Request
+#check HasseJump.Clique.Active.Interval.cost
+#print axioms HasseJump.Clique.Active.Interval.cost
+#check HasseJump.Clique.Active.Interval.deliver_cost
+#print axioms HasseJump.Clique.Active.Interval.deliver_cost
+#check HasseJump.Clique.Active.Interval.members
+#print axioms HasseJump.Clique.Active.Interval.members
+#check HasseJump.Clique.Active.Interval.Bounded
+#print axioms HasseJump.Clique.Active.Interval.Bounded
+#check HasseJump.Clique.Active.Interval.cluster
+#print axioms HasseJump.Clique.Active.Interval.cluster
+#check HasseJump.Clique.Active.Interval.bounded_all
+#print axioms HasseJump.Clique.Active.Interval.bounded_all
+#check HasseJump.Clique.Active.Interval.cluster_le
+#print axioms HasseJump.Clique.Active.Interval.cluster_le
+#check HasseJump.Clique.Active.Interval.cluster_spec
+#print axioms HasseJump.Clique.Active.Interval.cluster_spec
+#check HasseJump.Clique.Active.Interval.cover_le_cluster
+#print axioms HasseJump.Clique.Active.Interval.cover_le_cluster
+#check HasseJump.Clique.Active.Interval.thin_bound
+#print axioms HasseJump.Clique.Active.Interval.thin_bound
+#check HasseJump.Clique.Active.Interval.width_le
+#print axioms HasseJump.Clique.Active.Interval.width_le
+#check HasseJump.Clique.Active.Interval.endpoints_bound
+#print axioms HasseJump.Clique.Active.Interval.endpoints_bound
+#check HasseJump.Clique.Active.Interval.byWidth
+#print axioms HasseJump.Clique.Active.Interval.byWidth
+#check HasseJump.Clique.Active.Interval.deliver_time
+#print axioms HasseJump.Clique.Active.Interval.deliver_time
+#check HasseJump.Clique.Active.Interval.deliver_fpt
+#print axioms HasseJump.Clique.Active.Interval.deliver_fpt
+#check HasseJump.Clique.Active.Interval.palette_bound
+#print axioms HasseJump.Clique.Active.Interval.palette_bound
+#check HasseJump.Clique.Active.Interval.palette_time
+#print axioms HasseJump.Clique.Active.Interval.palette_time
+#check HasseJump.Clique.Active.Interval.side
+#print axioms HasseJump.Clique.Active.Interval.side
+#check HasseJump.Clique.Active.Interval.bound
+#print axioms HasseJump.Clique.Active.Interval.bound
+#check HasseJump.Clique.Active.Interval.side_le
+#print axioms HasseJump.Clique.Active.Interval.side_le
+#check HasseJump.Clique.Active.Interval.side_bound
+#print axioms HasseJump.Clique.Active.Interval.side_bound
+#check HasseJump.Clique.Active.Interval.bounded_iff
+#print axioms HasseJump.Clique.Active.Interval.bounded_iff
+#check HasseJump.Clique.Active.Interval.side_time
+#print axioms HasseJump.Clique.Active.Interval.side_time
+#check HasseJump.Clique.Active.Interval.bySide
+#print axioms HasseJump.Clique.Active.Interval.bySide
+#check HasseJump.Clique.Active.Interval.side_fpt
+#print axioms HasseJump.Clique.Active.Interval.side_fpt
+
+section IntervalAudit
+open HasseJump.Clique
+
+example (x : CountProgram.Targets.Source) (b : Biclique.Batch) :
+    Biclique.reply (Active.Interval.build x) b = Biclique.run (x,b) :=
+  Active.Interval.reply_same x b
+
+example (x : CountProgram.Targets.Source) :
+    Active.Interval.side x ≤ Active.Interval.width x ∧
+      Active.Interval.width x ≤ Active.Interval.cluster x :=
+  ⟨Active.Interval.side_le x,Active.Interval.width_le x⟩
+
+example (M : CostModel) :
+    ∃ t, M.Runs Active.Interval.deliver t ∧ FPTBound Active.Interval.bySide
+      (fun u => t u + csize (Active.Interval.deliver u)) := Active.Interval.side_fpt M
+
+#eval show IO Unit from do
+  let signs := List.replicate 4 (List.replicate 4 true)
+  let mags := List.replicate 4 (List.replicate 4 [true])
+  unless !Active.Interval.keep (chainOrder,signs,mags) 0 1 &&
+      Active.Interval.keep (chainOrder,signs,[]) 0 3 &&
+      !(Active.Interval.keep (chainOrder,signs,[]) 2 1) do
+    throw (IO.userError "interval thinning, signed zero or comparison direction")
+
+end IntervalAudit
+
 section PairCoverAudit
 open HasseJump HasseJump.Frontier.Exact HasseTreedepth Param
 
@@ -11938,5 +12876,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 833 || decls == 0 then throwError "Expected 833 project modules, found {mods}"
+  if mods != 890 || decls == 0 then throwError "Expected 890 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

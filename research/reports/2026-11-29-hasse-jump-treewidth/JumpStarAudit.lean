@@ -4,6 +4,7 @@ import JumpStarPosition
 import JumpStarTape
 import JumpStarFlat
 import JumpStarCalls
+import JumpStarDistinct
 import MathProofs.HasseJump.CountingLeafCost
 import JumpStarTruthTable
 import JumpStarResidueCost
@@ -474,6 +475,162 @@ open Lean
 #check HasseJump.WeightedCNF.CallTable.positions_iff
 #print axioms HasseJump.WeightedCNF.CallTable.positions_iff
 
+#check HasseJump.CountingPosition.Paired.even_size
+#print axioms HasseJump.CountingPosition.Paired.even_size
+#check HasseJump.CountingPosition.Paired.count_bound
+#print axioms HasseJump.CountingPosition.Paired.count_bound
+#check HasseJump.CountingPosition.Paired.span
+#print axioms HasseJump.CountingPosition.Paired.span
+#check HasseJump.CountingPosition.Paired.span_le
+#print axioms HasseJump.CountingPosition.Paired.span_le
+#check HasseJump.CountingPosition.Paired.span_square
+#print axioms HasseJump.CountingPosition.Paired.span_square
+#check HasseJump.CountingPosition.Paired.pts_span
+#print axioms HasseJump.CountingPosition.Paired.pts_span
+#check HasseJump.CountingPosition.Paired.Question
+#print axioms HasseJump.CountingPosition.Paired.Question
+#check HasseJump.CountingPosition.Paired.relevant
+#print axioms HasseJump.CountingPosition.Paired.relevant
+#check HasseJump.CountingPosition.Paired.pts_relevant
+#print axioms HasseJump.CountingPosition.Paired.pts_relevant
+#check HasseJump.CountingPosition.Paired.irrelevant
+#print axioms HasseJump.CountingPosition.Paired.irrelevant
+#check HasseJump.CountingPosition.Paired.relevant_limit
+#print axioms HasseJump.CountingPosition.Paired.relevant_limit
+#check HasseJump.CountingPosition.Paired.Key
+#print axioms HasseJump.CountingPosition.Paired.Key
+#check HasseJump.CountingPosition.Paired.key
+#print axioms HasseJump.CountingPosition.Paired.key
+#check HasseJump.CountingPosition.Paired.sameRows
+#print axioms HasseJump.CountingPosition.Paired.sameRows
+#check HasseJump.CountingPosition.Paired.sameRows_iff
+#print axioms HasseJump.CountingPosition.Paired.sameRows_iff
+#check HasseJump.CountingPosition.Paired.same
+#print axioms HasseJump.CountingPosition.Paired.same
+#check HasseJump.CountingPosition.Paired.same_iff
+#print axioms HasseJump.CountingPosition.Paired.same_iff
+#check HasseJump.CountingPosition.Paired.answer_eq
+#print axioms HasseJump.CountingPosition.Paired.answer_eq
+#check HasseJump.CountingPosition.Paired.bank
+#print axioms HasseJump.CountingPosition.Paired.bank
+#check HasseJump.CountingPosition.Paired.bank_keys
+#print axioms HasseJump.CountingPosition.Paired.bank_keys
+#check HasseJump.CountingPosition.Paired.bank_nodup
+#print axioms HasseJump.CountingPosition.Paired.bank_nodup
+#check HasseJump.CountingPosition.Paired.bank_mem
+#print axioms HasseJump.CountingPosition.Paired.bank_mem
+#check HasseJump.CountingPosition.Paired.pts_key
+#print axioms HasseJump.CountingPosition.Paired.pts_key
+#check HasseJump.CountingPosition.Paired.pts_same
+#print axioms HasseJump.CountingPosition.Paired.pts_same
+#check HasseJump.CountingPosition.Paired.pts_bank
+#print axioms HasseJump.CountingPosition.Paired.pts_bank
+#check HasseJump.CountingPosition.Paired.location
+#print axioms HasseJump.CountingPosition.Paired.location
+#check HasseJump.CountingPosition.Paired.plan
+#print axioms HasseJump.CountingPosition.Paired.plan
+#check HasseJump.CountingPosition.Paired.scatter
+#print axioms HasseJump.CountingPosition.Paired.scatter
+#check HasseJump.CountingPosition.Paired.bank_hit
+#print axioms HasseJump.CountingPosition.Paired.bank_hit
+#check HasseJump.CountingPosition.Paired.location_le
+#print axioms HasseJump.CountingPosition.Paired.location_le
+#check HasseJump.CountingPosition.Paired.scatter_correct
+#print axioms HasseJump.CountingPosition.Paired.scatter_correct
+#check HasseJump.CountingPosition.Paired.plan_size
+#print axioms HasseJump.CountingPosition.Paired.plan_size
+#check HasseJump.CountingPosition.Paired.pts_plan
+#print axioms HasseJump.CountingPosition.Paired.pts_plan
+#check HasseJump.CountingPosition.Paired.bank_sublist
+#print axioms HasseJump.CountingPosition.Paired.bank_sublist
+#check HasseJump.CountingPosition.Paired.bank_size
+#print axioms HasseJump.CountingPosition.Paired.bank_size
+#check HasseJump.CountingPosition.Paired.bank_clip
+#print axioms HasseJump.CountingPosition.Paired.bank_clip
+#check HasseJump.CountingPosition.Paired.scatter_time
+#print axioms HasseJump.CountingPosition.Paired.scatter_time
+#check HasseJump.CountingPosition.Paired.attains
+#print axioms HasseJump.CountingPosition.Paired.attains
+#check HasseJump.CountingPosition.Paired.least_width
+#print axioms HasseJump.CountingPosition.Paired.least_width
+#check HasseJump.CountingPosition.Paired.Valid
+#print axioms HasseJump.CountingPosition.Paired.Valid
+#check HasseJump.CountingPosition.Paired.restricted
+#print axioms HasseJump.CountingPosition.Paired.restricted
+#check HasseJump.CountingPosition.Paired.valid_code
+#print axioms HasseJump.CountingPosition.Paired.valid_code
+#check HasseJump.CountingPosition.Paired.negative
+#print axioms HasseJump.CountingPosition.Paired.negative
+#check HasseJump.CountingPosition.Paired.guardAt
+#print axioms HasseJump.CountingPosition.Paired.guardAt
+#check HasseJump.CountingPosition.Paired.guardAt_correct
+#print axioms HasseJump.CountingPosition.Paired.guardAt_correct
+#check HasseJump.CountingPosition.Paired.guardAt_time
+#print axioms HasseJump.CountingPosition.Paired.guardAt_time
+#check HasseJump.CountingPosition.Paired.guarded_time
+#print axioms HasseJump.CountingPosition.Paired.guarded_time
+#check HasseJump.CountingPosition.Paired.toRestricted
+#print axioms HasseJump.CountingPosition.Paired.toRestricted
+#check HasseJump.CountingPosition.Paired.forgetBound
+#print axioms HasseJump.CountingPosition.Paired.forgetBound
+#check HasseJump.CountingPosition.Paired.restricted_iff
+#print axioms HasseJump.CountingPosition.Paired.restricted_iff
+#check HasseJump.WeightedCNF.WordTable.distinct_positions
+#print axioms HasseJump.WeightedCNF.WordTable.distinct_positions
+#check HasseJump.WeightedCNF.CallTable.distinct_positions
+#print axioms HasseJump.WeightedCNF.CallTable.distinct_positions
+#check HasseJump.WeightedCNF.CallTable.distinct_iff
+#print axioms HasseJump.WeightedCNF.CallTable.distinct_iff
+#check HasseJump.CountingPosition.Paired.OrderData
+#print axioms HasseJump.CountingPosition.Paired.OrderData
+#check HasseJump.CountingPosition.Paired.matrices
+#print axioms HasseJump.CountingPosition.Paired.matrices
+#check HasseJump.CountingPosition.Paired.slots
+#print axioms HasseJump.CountingPosition.Paired.slots
+#check HasseJump.CountingPosition.Paired.batch
+#print axioms HasseJump.CountingPosition.Paired.batch
+#check HasseJump.CountingPosition.Paired.batch_keys
+#print axioms HasseJump.CountingPosition.Paired.batch_keys
+#check HasseJump.CountingPosition.Paired.batch_sum
+#print axioms HasseJump.CountingPosition.Paired.batch_sum
+#check HasseJump.CountingPosition.Paired.batch_length
+#print axioms HasseJump.CountingPosition.Paired.batch_length
+#check HasseJump.CountingPosition.Paired.batch_size
+#print axioms HasseJump.CountingPosition.Paired.batch_size
+#check HasseJump.CountingPosition.Paired.certified
+#print axioms HasseJump.CountingPosition.Paired.certified
+#check HasseJump.CountingPosition.Paired.erase_certified
+#print axioms HasseJump.CountingPosition.Paired.erase_certified
+#check HasseJump.CountingPosition.Paired.certified_code
+#print axioms HasseJump.CountingPosition.Paired.certified_code
+#check HasseJump.CountingPosition.Paired.certified_answers
+#print axioms HasseJump.CountingPosition.Paired.certified_answers
+#check HasseJump.WeightedCNF.CallTable.restricted_positions
+#print axioms HasseJump.WeightedCNF.CallTable.restricted_positions
+#check JumpStar.Matrix.sharp_distinct
+#print axioms JumpStar.Matrix.sharp_distinct
+#check JumpStar.Matrix.sharp_distinct_return
+#print axioms JumpStar.Matrix.sharp_distinct_return
+#check JumpStar.Matrix.sharp_restricted
+#print axioms JumpStar.Matrix.sharp_restricted
+
+section DistinctPositionAudit
+open HasseJump HasseJump.AnchorOrder HasseJump.CountingPosition HasseTreedepth Param
+
+example (n w : ℕ) :
+    (∀ y : Four, fours.size y = 2*n → (countFour y).size ≤ w) ↔ Paired.span n ≤ w :=
+  Paired.least_width n w
+
+example (M : CostModel) :
+    FPT M Paired.restricted ↔ FPTComputable M fours countFour := Paired.restricted_iff
+
+#eval show IO Unit from do
+  unless (List.range 6).map Paired.span == [1,1,2,3,5,7] &&
+      Paired.scatter ([true,false],[0,1,2,3,1]) == [false,true,false,false,true] do
+    throw (IO.userError "factorial bit width, zero sentinel, repetition or missing reply")
+
+end DistinctPositionAudit
+
 section CallTableAudit
 open HasseTreedepth Param HasseJump.WeightedCNF
 
@@ -593,7 +750,7 @@ end BinaryMailAudit
   let joint := [`JumpStarOracle, `JumpStarClique, `JumpStarBatch, `JumpStarRecovery,
     `JumpStarGraph, `JumpStarLists, `JumpStarNames, `JumpStarEmit, `JumpStarCost, `JumpStarReduction,
     `JumpStarDecision, `JumpStarDivisor, `JumpStarTests, `JumpStarTruthTable, `JumpStarTranscript, `JumpStarShared,
-    `JumpStarCounting, `JumpStarEncode, `JumpStarPosition, `JumpStarMail, `JumpStarTape, `JumpStarFlat, `JumpStarCalls,
+    `JumpStarCounting, `JumpStarEncode, `JumpStarPosition, `JumpStarMail, `JumpStarTape, `JumpStarFlat, `JumpStarCalls, `JumpStarDistinct,
     `JumpStarFormula, `JumpStarResidues, `JumpStarResidueCost]
   let mut companion := 0
   let mut current := 0
@@ -617,8 +774,8 @@ end BinaryMailAudit
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if current != 156 || companion != 30 || proofs != joint.length || declarations == 0 then
-    throwError "Expected 156 local, 30 companion and 26 joint modules, found {current}, {companion}, {proofs}"
+  if current != 181 || companion != 30 || proofs != joint.length || declarations == 0 then
+    throwError "Expected 181 local, 30 companion and 27 joint modules, found {current}, {companion}, {proofs}"
   IO.println s!"local={current} companion={companion} joint={proofs} declarations={declarations}"
 
 open HasseJump.WeightedCNF in
