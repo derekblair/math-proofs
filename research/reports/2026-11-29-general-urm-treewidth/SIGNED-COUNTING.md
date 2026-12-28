@@ -4400,6 +4400,16 @@ suffix bits per table the largest selected reader sample used
 tables and using a fresh tag gave a largest tree sample of
 46,838 cells.
 
+The [price check](urm-align-bound-audit.py) independently
+expands the group inequalities as integer polynomials. Split
+each of $b,m$ and, at joins, $j$ into zero and a positive count
+written as one plus a variable. Allow one plus any nonnegative
+number of visits, independent old and proposal widths and a
+nonnegative bank charge. All 156 budget differences over the
+12 cases had nonnegative coefficients. The check concerns the
+specified cost expressions and leaves the connection to the
+programs to the pending proofs.
+
 The [elementary selector replay](urm-relay-audit.py) matched
 all nine heads at grouped boundaries on 15,240 scans, including
 5,080 with multiple hits and 3,844 with padding. The 396,548

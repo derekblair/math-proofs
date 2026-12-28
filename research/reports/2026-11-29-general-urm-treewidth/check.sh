@@ -1089,6 +1089,6 @@ for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundar
     urm-emit-audit.py urm-emit-stage-audit.py urm-drain-step-audit.py urm-fork-step-audit.py \
     urm-room-audit.py urm-needle-audit.py urm-emit-tree-audit.py \
     urm-relay-audit.py urm-span-audit.py urm-feed-audit.py urm-feed-load-audit.py urm-roster-audit.py \
-    urm-slot-supply-audit.py urm-peak-audit.py urm-offer-audit.py urm-align-audit.py; do
+    urm-slot-supply-audit.py urm-peak-audit.py urm-offer-audit.py urm-align-audit.py urm-align-bound-audit.py; do
   python3 "$dir/$file"
 done

@@ -2456,6 +2456,13 @@ checked 48 producer schedules and 570 loads. With four suffix
 bits per packed table the largest selected tree sample was
 46,838 cells. These are finite model checks.
 
+The [price check](urm-align-bound-audit.py) expands budget
+minus cost over the integers. It splits each slot or occurrence
+count into zero or one plus a nonnegative variable. In all 12
+insertion and join cases, the 156 differences had nonnegative
+coefficients, including the complete group bound with at least
+one visit. This checks the formulas separately from the programs.
+
 The [marked row replay](urm-feed-audit.py) inspected 215 pairs
 at four joins, restoring the tagged heads and generating the clock
 for a total of 136,129 units including compatibility. The [full

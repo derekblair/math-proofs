@@ -100,7 +100,7 @@ The full bit-time proof remains written only.
 
 ### Finite checks on nibbles
 
-All four new driver programs exited zero with bytecode disabled.
+All five new driver programs exited zero with bytecode disabled.
 The 81 previous scripts and helpers are unchanged. Their separate
 sequential replay is in progress.
 
@@ -121,6 +121,15 @@ left the stack unchanged. The fork and exits used 19,664,029 of
 $18{,}027{,}756+325{,}100{,}095+1{,}154{,}726{,}496=1{,}497{,}854{,}347$
 for setup and delivery, insertion filters and join filters.
 The earlier partial tally excluded the fork and exit reserve.
+
+The [coefficient check](research/reports/2026-11-29-general-urm-treewidth/urm-align-bound-audit.py)
+expands budget minus cost in exact integer arithmetic. In 12
+cases, 156 differences had 2,040 positive coefficients and
+101 zero coefficients. Splitting the bag and each occurrence count
+into zero or one plus a variable matters here. Before the split
+the quadratic price had too small a linear coefficient for
+the test to certify the load inequality. This checks the
+expressions independently of the executions.
 
 The packet replay initially reversed a restored word in Python.
 The combined oracle initially lacked count width for oversize
