@@ -832,6 +832,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMEmitMotion \
         URMEmitChild \
         URMEmitSpool \
+        URMEmitStore \
+        URMEmitTree \
         URMForkStepTurnPair \
         URMForkStepTurnRun \
         URMForkStepTurnSpace \
