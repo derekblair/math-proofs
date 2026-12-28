@@ -330,6 +330,8 @@ import HassePairedRestore
 import HasseStepOverlay
 import HasseStepStream
 import HassePairedStream
+import HassePackedRoute
+import HasseUnaryRoute
 import HassePortObservation
 import HassePairedSlice
 import HassePairedPath
@@ -607,6 +609,8 @@ open Lean
     `HasseStepOverlay,
     `HasseStepStream,
     `HassePairedStream,
+    `HassePackedRoute,
+    `HasseUnaryRoute,
     `HassePortObservation,
     `HassePairedSlice,
     `HassePairedPath,
@@ -4093,6 +4097,13 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.stream_blocks
 #print axioms HasseCounting.Stack.SampleSweep.Segment.restore_log
 #print axioms HasseCounting.Stack.SampleSweep.Segment.restore_zero
+#print axioms HasseCounting.Stack.Packed.Route.Valid.join
+#print axioms HasseCounting.Stack.Packed.flat_valid
+#print axioms HasseCounting.Stack.Packed.unpack_marks
+#print axioms HasseCounting.Stack.Packed.push_valid
+#print axioms HasseCounting.Stack.Packed.drop_valid
+#print axioms HasseCounting.Stack.Packed.move_valid
+#print axioms HasseCounting.Stack.Packed.fork_valid
 #print axioms HasseCounting.Stack.Replay.Projection.total_spec
 #print axioms HasseCounting.Stack.SampleSweep.Segment.paired_port_total
 #print axioms HasseCounting.Stack.SampleSweep.Segment.slice_linked
