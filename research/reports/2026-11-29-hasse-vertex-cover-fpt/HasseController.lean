@@ -15,13 +15,18 @@ namespace HasseCounting.Stack.Ctrl
 
 open Lean Elab Tactic Meta
 
-/-- Collect the variables, products and powers in an expression. -/
-private partial def collectMonos (e : Expr) (acc : Array Expr) : Array Expr :=
-  if e.isApp then
+/-- Visit each complete application before its arguments in left-to-right
+order. Traversing the function spine with `visit = false` skips partial
+applications and the head, just as folding over `getAppArgs` does. -/
+private def collectMonos (e : Expr) (acc : Array Expr) (visit : Bool) : Array Expr :=
+  match e with
+  | .app f x =>
     let acc :=
-      if e.getAppFn.isConstOf ``HMul.hMul || e.getAppFn.isConstOf ``HPow.hPow then acc.push e else acc
-    e.getAppArgs.foldl (fun a x => collectMonos x a) acc
-  else if e.isFVar then acc.push e else acc
+      if visit && (e.getAppFn.isConstOf ``HMul.hMul || e.getAppFn.isConstOf ``HPow.hPow)
+      then acc.push e else acc
+    collectMonos x (collectMonos f acc false) true
+  | .fvar _ => if visit then acc.push e else acc
+  | _ => acc
 
 /-- Prove `a ≤ b` between polynomial expressions in naturals. Both sides are
 normalized with `ring_nf`, and `linarith` is given the nonnegativity of every
@@ -31,7 +36,7 @@ elab "poly_le" : tactic => withMainContext do
   let g ← getMainGoal
   let t ← instantiateMVars (← g.getType)
   let mut g := g
-  for e in collectMonos t #[] do
+  for e in collectMonos t #[] true do
     if ← isDefEq (← inferType e) (mkConst ``Nat) then
       let p ← mkAppM ``Nat.zero_le #[e]
       let (_, g') ← (← g.assert `mono (← inferType p) p).intro1P
