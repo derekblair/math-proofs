@@ -10,6 +10,146 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 47b2f5fa0145 (math-formalize53-197)
+
+**PARTIAL. Lean UNVERIFIED.** The worktree was clean at
+`47b2f5fa014525e7277febd164cbe7c1b3c5b503`. There was no configured
+origin. Fetching the PR branch with a command-scoped origin for
+[math-proofs](https://github.com/derekblair/math-proofs) and checking
+the fast-forward found no newer head. All pushes target
+`research/general-urm-treewidth-ethtight` on the existing draft
+[PR #197](https://github.com/derekblair/math-proofs/pull/197).
+The last Lean edit is `a5ccf14fa7e0d9ea12fb4bd0db79cdf91ec2968a`.
+
+### Rank loss and earlier placeholders
+
+I traced the two images in [indexed_count](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean),
+the identification of the row values, the subset argument after
+compression and the resize at a successful join. The rank index
+counts all tokens even when the image skips or repeats tokens.
+[projected_mass](research/reports/2026-11-29-general-urm-treewidth/URMClassProjection.lean) uses both parts of
+the loss conclusion. The [program](research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean) uses the
+array order in the attached sort and the two dimension equality
+decisions before the readout. This inspection found no new source
+defect. No fresh bakkie log was available. Both rank loss and
+the repairs after `verify-20261227a` remain **UNVERIFIED**.
+
+The [log filter](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py) could accept a truncated
+duplicate report after a complete one. It now checks the body of
+each recognized report header, catches error diagnostics with
+and without diagnostic codes, and rejects whole-word placeholders.
+The self-test accepted four synthetic logs and rejected 23.
+This is evidence about parsing only.
+
+### Access to the linker table
+
+* [The table](research/reports/2026-11-29-general-urm-treewidth/URMIndexFormat.lean) marks keys one bit at a time
+  and stores operands at fixed width. [Probing](research/reports/2026-11-29-general-urm-treewidth/URMIndexProbe.lean)
+  restores the compared query prefix. [Search](research/reports/2026-11-29-general-urm-treewidth/URMIndexSearch.lean)
+  skips unequal rows, updates the first hit or appends at the stop,
+  then restores the earlier rows. The suffix under the stop is
+  arbitrary. The new [loop](research/reports/2026-11-29-general-urm-treewidth/URMIndexLoop.lean) keeps the table
+  on the stack between jobs. Only the node stop [drains](research/reports/2026-11-29-general-urm-treewidth/URMIndexDrain.lean)
+  it. [Gather](research/reports/2026-11-29-general-urm-treewidth/URMIndexGather.lean) recovers the old output
+  and job price, including the order of competitions.
+* The [extent](research/reports/2026-11-29-general-urm-treewidth/URMIndexExtent.lean) above the stop is bounded by
+  the price of already processed pairs. [Setup, insertions and drain](research/reports/2026-11-29-general-urm-treewidth/URMIndexBound.lean)
+  cost at most $15J^2$ for node job price $J$. The [transition](research/reports/2026-11-29-general-urm-treewidth/URMIndexStep.lean)
+  and [traversal](research/reports/2026-11-29-general-urm-treewidth/URMIndexRun.lean) retain the old state and job
+  counter. The [terminal probe](research/reports/2026-11-29-general-urm-treewidth/URMIndexLookup.lean) on delivered
+  rows gives the [same catalog](research/reports/2026-11-29-general-urm-treewidth/URMIndexRoot.lean). The combined
+  extra work is bounded by
+  $15S_{\rm job}^2+11K_b+4+7S_{\rm job}$. Earlier comparison
+  gates are counted once.
+* The [reader](research/reports/2026-11-29-general-urm-treewidth/URMIndexInput.lean) produces the same program,
+  guard and suffix. The [solver draft](research/reports/2026-11-29-general-urm-treewidth/URMIndexSolver.lean)
+  retains the signed optimum, histogram and inverse maps with
+  the previous hypotheses. The [allowance](research/reports/2026-11-29-general-urm-treewidth/URMIndexBudget.lean)
+  absorbs the squared polynomial coefficient, using the existing
+  $2^{2A}$ factor. [Both walks](research/reports/2026-11-29-general-urm-treewidth/URMIndexUniform.lean) include
+  the new counters from this run.
+
+| Pushed checkpoints | Change |
+|---|---|
+| `42d1d971d` | Axiom log diagnostics and malformed duplicate tests |
+| `c96459d45`, `26eae1043` | Tape, prefix restoration, search and replay |
+| `3b89a8ee1`, `b16d18134`, `c342554d9` | Job opcodes, extent, local bounds and traversal |
+| `7403c880d`, `5dcc2821a` | Terminal scan, catalog, execution and replay |
+| `cdcc1a0ad`, `a5ccf14fa` | Named input, solver, both walks and proof cleanup |
+| `380989e62` | TeX and both reports |
+
+### Checks on xanthe
+
+All 45 Python audits in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh) exited zero.
+They ran sequentially in separate Python 3.14.4 processes with
+`-B`. The [projection audit](research/reports/2026-11-29-general-urm-treewidth/urm-projection-audit.py) included
+31,183 restricted rank images, 3,511 small masks and 180 boundary
+masks. The [class replay](research/reports/2026-11-29-general-urm-treewidth/urm-class-audit.py) checked 82,018
+cells and 81,706 local sums.
+
+The [linker replay](research/reports/2026-11-29-general-urm-treewidth/urm-index-tape-audit.py) passed 2,793
+independent insertion cases and 2,800 terminal queries. In each
+order it checked 13 trees, 129 nodes, 2,042 pairs and 59
+competitions. All 1,983 returned rows matched the list oracle,
+as did the clock, instruction events and 2,535,957 program bits.
+The replay uses the paired jobs in reverse order and shares
+producer and register code with the earlier checks.
+
+| Work | Probes | Reads | Writes | Moves | Tests | Sum |
+|---|---:|---:|---:|---:|---:|---:|
+| Node tables, array | 81,978 | 159,328,675 | 159,327,009 | 318,655,684 | 88,392,883 | 725,704,251 |
+| Node tables, gap | 81,990 | 159,355,731 | 159,354,065 | 318,709,796 | 88,409,379 | 725,828,971 |
+| Terminal, each order | 13 | 1,365 | 1,092 | 2,457 | 1,742 | 6,656 |
+
+The separate table and scratch peaks were 204,493 and 204,492
+bits. The replay checked the extent at every insertion and the
+quadratic bound at every node. All 13 terminal queries hit on
+the first row. The new modeled totals before gates are
+798,121,004 in array order and 798,258,842 in gap order.
+
+Static checks found 582 dossier modules, 790 local imports in
+driver order and 2,686 distinct axiom queries. The 20 new
+modules have 70 theorem drafts with one query each. All 2,616
+predecessor queries remain. There are no whole-word `sorry`,
+`admit`, `sorryAx`, `native_decide` or `axiom` tokens in the
+dossier Lean files. The new Lean delimiters, Python syntax,
+`bash -n`, TeX structure, added local links, access arithmetic
+and `git diff --check` passed. Source checks cannot detect
+elaborator-generated placeholders.
+
+### Coordinator handoff
+
+**PARTIAL. Lean UNVERIFIED.** No Lean command, build, install or
+PDF render ran on xanthe. On bakkie record the exact head and
+run one fresh trust-zero build per worktree with `-M 49152`.
+Check the exit status and all diagnostics. From the dossier at
+the built head run `python3 -B urm-repair-log.py --all LOG` on
+the plain log. Require all axiom sets to be subsets of
+`propext`, `Classical.choice` and `Quot.sound`. Replay the kernel
+checks separately.
+
+1. Check the eleven focused reports first using the filter without
+   `--all`. They cover `indexed_count`, `row_count`, `entry_loss`,
+   `combine_loss`, `projected_mass`, `sorted_attach`,
+   `instDecidableEqState`, `enumerate`, `enumeration`, `solve` and
+   `solve_spec`.
+2. Include the predecessor checks below. For the new modules
+   inspect `probe_eq`, `search_tape`, `drain_tape`, `run_task`,
+   `resume_pair`, `gather_eq`, `cost_le`, `sample_agrees`, `lookup_eq`,
+   `execute_tape`, `finish_terminal`, `named_bounds`, `access_le`,
+   `uniform_index` and `index_solver` in the `IndexTape` namespace.
+
+The [TeX](preprints/general-urm-treewidth/paper.tex),
+[forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) and [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+are updated. The [PDF](preprints/general-urm-treewidth/paper.pdf)
+is unchanged at SHA-256
+`ccca7106de8f8721fef1ac83b13df87357154de1a9528b0515a5d1c56ca07233`.
+Coordinator rebuild pending. The full bit-time proof remains
+written only. Field delivery, materializing and storing lists,
+attaching tasks to child rows, remaining buffers and stacks,
+dimension routing and dispatch, circuit and constant construction,
+wiring and fan-out remain open.
+
 ## Successor from 1bb880ab7f43 (math-formalize52-197)
 
 **PARTIAL. Lean UNVERIFIED.** The worktree was clean at
@@ -5556,11 +5696,13 @@ fixed-field countdowns for raw pops and both child passes,
 generation of unary output tags, dimension arithmetic on description
 rows, the unary list counters and return tags including their head
 movements, the writer stacks from delivery, the physical waiting
-tape and the two stacks for local job execution. The source bounds
+tape, the two stacks for local job execution, insertion on a marked
+table stack and the terminal scan on delivered rows. The source bounds
 scratch space for the list counters, return tags, waiting operands
-and local job stacks. Full bit costs remain open for dimension
+and local job stacks, and the extent of the insertion table above
+its stop. Full bit costs remain open for dimension
 routing and dispatch, field delivery, decoded lists, task attachment,
-physical access to the linker's insertion table and remaining stacks,
+storage of the released entries, physical access to remaining stacks,
 reader buffers, remaining loops and branches, other input routing,
 local values, circuit and constant
 bank construction, wire access and other head movements and storage.
