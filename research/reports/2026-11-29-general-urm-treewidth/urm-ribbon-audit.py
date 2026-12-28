@@ -1,8 +1,9 @@
 """Read unary fields and consume selector lists in a forward evaluator.
 
-Check all emitted cells against the integer sequential interpreter. Reuse
-the earlier arithmetic, switches, extent recovery and decision routines.
-Dimensions are supplied. Counters observe the loops and never time them.
+For the assembled walks, start with the unary weight exponent, force
+mask and guarded input. Check all emitted cells against the integer
+sequential interpreter. Reuse the earlier arithmetic, switches, extent
+recovery and decision routines. Counters never time the loops.
 """
 from collections import Counter, deque
 from importlib.util import module_from_spec, spec_from_file_location
@@ -20,6 +21,134 @@ extent = index.load("extent")
 
 def marks(d):
     return bytearray([1])*d
+
+
+def split(xs):
+    second = bytearray()
+    first, cost = extent.spread(xs, second)
+    return first, second, cost
+
+
+def score_marks(bs, ms):
+    """Keep one edge count and use the other for unary halving."""
+    src, kept, work = split(ms)
+    work += 3
+    if not src:
+        bs.append(1)
+        return bs, kept, work
+    fuel, source, fee = split(src)
+    word = bytearray([0])
+    work += fee
+    while source:
+        word.append(source.pop())
+        work += 5
+    work += 1
+    while fuel and word[-1]:
+        fuel.pop()
+        half, parity = bytearray([0]), 0
+        while word.pop():
+            work += 3
+            parity ^= 1
+            if not parity:
+                half.append(1)
+                work += 2
+        bs.append(1)
+        word = half
+        work += 3+10
+    assert word == bytearray([0])
+    return bs, kept, work+3+extent.discard(fuel)
+
+
+def tile(outer, width, dest):
+    work = 1
+    while outer:
+        outer.pop()
+        width, fee = extent.spread(width, dest)
+        work += 3+fee
+    return width, dest, work
+
+
+def expand(ns, ms):
+    exponent, y, work = split(ns)
+    cell, socket, fee = split(y)
+    work += fee
+    copies = []
+    for _ in range(5):
+        kept, ms, fee = split(ms)
+        copies.append(kept)
+        work += fee
+    recover, decisions, edges, outer, width = copies
+    outer.append(1)
+    width.append(1)
+    cell.extend((1, 1))
+    width, cell, fee = tile(outer, width, cell)
+    work += 8+fee+extent.discard(width)
+    socket.extend((1, 1, 1))
+    socket, bank, fee = tile(ms, socket, bytearray())
+    return exponent, recover, decisions, (cell, edges, socket, bank), work+6+fee
+
+
+def inspect(bs, force, data):
+    """Cancel the bank against a copy of input length before testing the guard."""
+    tape = serial.Tapes()
+    mask, ms = tape.fork(tape.supply(force), lambda last, bit: 1)
+    restored = tape.deliver(mask)
+    ns, kept, score = score_marks(bs, ms)
+    exponent, recover, decisions, timers, widths = expand(ns, kept)
+    cell, edges, socket, bank = timers
+    src, left = tape.fork(deque(data), lambda last, bit: 1)
+    renew = bytearray()
+    work = tape.extra+score+widths+1
+    while bank:
+        bank.pop()
+        left.pop()
+        renew.append(1)
+        work += 7
+    bad = 0
+    while left:
+        left.pop()
+        bad |= src.popleft()
+        work += 5
+    clocks = (cell, edges, socket, renew)
+    return (bad, list(src), restored, exponent, recover, decisions, clocks), score, widths, work+1
+
+
+def setup(B, force, guard, bank, z):
+    result, score, widths, work = inspect(marks(B), force, guard+bank)
+    bad, raw, mask, ns, ms, choices, timers = result
+    m, g = len(force), len(guard)
+    d = m.bit_length()
+    n = B+max(1, d)
+    c, h = n+2+(m+1)**2, m*(n+3)
+    assert len(bank) == h and h <= c*c
+    assert bad == any(guard) and raw == bank and mask == force
+    assert ns == marks(n) and ms == choices == marks(m)
+    assert timers == (marks(c), marks(m), marks(n+3), marks(h))
+    passes = sum(3*((m >> i)+1)+2*(m >> (i+1))+10 for i in range(d))
+    assert score == (19*m+6+passes+3*(m-d)+4 if m else 4)
+    assert score <= 5*m*m+35*m+10
+    expected = (14*n+2+35*m+5+8+(m+1)*(7*(m+1)+4)+1+3*(m+1)+1
+                +6+m*(7*(n+3)+4)+1)
+    assert widths == expected <= 64*c+7*h
+    expected = 4*m+18*m+3+score+widths+18*(g+h)+3+7*h+1+5*g+1
+    limit = 128*c+32*h+23*g+18
+    assert work == expected <= limit
+    z.update(setups=1, zero_edges=not m, empty_guard=not g, guard_reads=g,
+             rejected=bad, accepted=not bad, setup_work=work, setup_limit=limit)
+    return result
+
+
+def boundaries():
+    rng, z = Random(601970), Counter()
+    counts = sorted({(1 << i)+offset for i in range(8) for offset in (-1, 0, 1)})
+    guards = [list(bits) for g in range(4) for bits in product((0, 1), repeat=g)]
+    guards.extend(([0]*17, [1]+[0]*16, [0]*16+[1]))
+    for B, m, guard in product((0, 1, 4, 17, 64), counts, guards):
+        force = rng.choices((0, 1), k=m)
+        bank = rng.choices((0, 1), k=m*(B+max(1, m.bit_length())+3))
+        setup(B, force, guard, bank, z)
+    assert z["zero_edges"] and z["empty_guard"] and z["accepted"] and z["rejected"]
+    print("Recovered widths and guard boundaries", z)
 
 
 class Cursor:
@@ -65,10 +194,17 @@ class Cursor:
         z["work"] += work
 
     def push(self, row, z):
-        for bit in reversed(row):
-            self.src.appendleft(bit)
+        ordered, held = deque(row), []
+        work = 2*len(row)
+        while ordered:
+            held.append(ordered.popleft())
             z["writes"] += 1
-            z["work"] += 2
+            work += 5
+        while held:
+            self.src.appendleft(held.pop())
+            work += 5
+        assert work+2 == 12*len(row)+2
+        z["work"] += work+2
 
 
 def pick(source, timer, selectors, base, offer, z):
@@ -123,12 +259,11 @@ def fields():
 
 
 class Machine:
-    def __init__(self, m, s, steps, code, bank):
+    def __init__(self, m, s, steps, code, bank, timers):
         self.m, self.s = m, s
-        self.cell, self.socket = marks(1+s+(m+1)**2), marks(s+2)
-        self.edges, self.steps = marks(m), steps
+        self.cell, self.edges, self.socket, self.bank_timer = timers
+        self.steps = steps
         self.program, self.bank = Cursor(code), Cursor(bank)
-        self.bank_timer = marks(m*(s+2))
 
     def evaluate(self, bank, totals):
         program, stack, out = self.program, Cursor([]), Cursor([])
@@ -192,13 +327,18 @@ class Machine:
         assert oracle.run((raw+[0]*b)[:b], 1, trace.__getitem__) == root
         assert z["reads"] == oracle.reads == h+(3*r+1)*b+r*r*c
         assert z["writes"] == oracle.writes == (r+1)*c
-        assert z["switches"] == (3*r+1)*m+r*r+2*r
+        o = (3*r+1)*m+r*r
+        assert z["switches"] == o+2*r and z["fields"] == 7*r+3+o
         # Existing serial switch and arithmetic charges remain separate.
-        reserve = 64*(z["reads"]+z["writes"]+r+2)
-        assert z["work"] <= reserve
+        a, w = z["reads"], z["writes"]
+        budget = (17*a+2*(7*r+3+o)+2*a+6*o+(5*r+2)+(5*a+(5*r+3))
+                  +11*r+(18*r*m+3*r)+(5*r+1)+(12*w+2*(r+1))+(3*w+1))
+        reserve = 64*(a+w+r+2)
+        assert z["work"] <= budget <= reserve
         totals.update(z)
         totals.update(solves=1, blocks=r, no_blocks=not r, short_code=len(original) < h,
-                      short_bank=len(raw) < b, suffix=len(original) > h, reserve=reserve)
+                      short_bank=len(raw) < b, suffix=len(original) > h,
+                      budget=budget, reserve=reserve)
         return root
 
     def probe(self, q, d, totals):
@@ -214,7 +354,7 @@ class Machine:
         trial.clear(z)
         assert not trial.src
         reserve = 64*(b+1)
-        assert z["work"] <= reserve
+        assert z["work"] <= 17*b+2+2*b+(5*b+1)+(3*b+1) <= reserve
         totals.update(bank_work=z["work"], bank_reserve=reserve)
         return result
 
@@ -228,7 +368,8 @@ def arbitrary():
         for tape, raw in (([], []), ([0]*h, [1]*b), ([1]*h, [0]*b),
                           (code+[1, 0, 1], bank+[0, 1]),
                           (code[:rng.randrange(h)], bank[:rng.randrange(b+1)])):
-            machine = Machine(m, s, marks(r), tape, raw)
+            timers = marks(c), marks(m), marks(s+2), marks(b)
+            machine = Machine(m, s, marks(r), tape, raw, timers)
             machine.evaluate(machine.bank, z)
             machine.probe(rng.choices((0, 1), k=m), rng.choices((0, 1), k=m), z)
     assert z["short_code"] and z["short_bank"] and z["later_hits"] and z["suffix"]
@@ -245,6 +386,9 @@ def walks():
             ([(0, 1), (0, 2), (1, 2)], [range(3)], [3, -4, 3], None)):
         m, s = len(edges), 5
         n = max((v for bag in bags for v in bag), default=-1)+1
+        bound = s-1-max(1, m.bit_length())
+        assert all(abs(w) <= 1 << bound for w in weights)
+        g = n*(n+1)//2-m
         tree = seq.radix.normalize(n, edges, bags, [None]+[0]*(len(bags)-1))
         width = max(1, max(len(node.bag) for node in tree))
         writer = seq.assembly.Writer(edges, s, Counter())
@@ -261,12 +405,16 @@ def walks():
         chosen = [x for x in opt if size is None or sum(x) == size]
         selector = [int(size is None or j == size) for j in range(m+1)]
 
-        def session(rank, value):
-            choices = bytearray()
-            ms, _ = extent.spread(marks(m), choices)
-            clock, pending, code, _, _ = extent.measure(marks(s-1), ms, writer.tape)
+        def session(rank, value, guard):
+            before = z["reserve"]+z["bank_reserve"]
+            bad, raw, mask, ns, ms, choices, timers = setup(bound, [0]*m, guard, bank, z)
+            if bad:
+                return None
+            clock, pending, code, _, recovery = extent.measure(ns, ms, writer.tape)
             assert not pending and clock == marks(len(writer.events))
-            machine = Machine(m, s, clock, reversed(code), bank)
+            assert recovery <= 39*len(writer.tape)+3
+            z["recovery"] += recovery
+            machine = Machine(m, s, clock, reversed(code), raw, timers)
             root = machine.evaluate(machine.bank, z)
             assert root == [1, *gate.wires(s, best+bias), *gate.wires((m+1)**2, mass)]
 
@@ -285,23 +433,36 @@ def walks():
                     yield i
                     i += 1
 
-            result = index.walk([0]*m, [1]*m, rank, value, probe, z, positions=positions())
+            result = index.walk(mask, [1]*m, rank, value, probe, z, positions=positions())
             assert not choices and machine.steps == marks(len(writer.events))
             assert list(machine.program.src) == list(writer.tape)
             assert list(machine.bank.src) == bank
+            r, c, h = len(writer.events), 1+s+(m+1)**2, len(bank)
+            reads = len(writer.tape)+(3*r+1)*h+r*r*c
+            writes, offers = (r+1)*c, (3*r+1)*m+r*r
+            reserve = 64*(reads+writes+r+2)
+            charge = z["reserve"]+z["bank_reserve"]-before
+            old_fee = 7*reads+writes+2*r*c+5*offers+(offers+2*r)*(18*c+4)
+            assert charge == reserve+m*(reserve+64*(h+1))
+            assert charge <= 128*((m+1)*(old_fee+(r+2))+10*m*h)
             return result
 
         assert chosen
+        if g:
+            before = z["recovery"], z["solves"]
+            assert session(False, 0, [1]+[0]*(g-1)) is None
+            assert before == (z["recovery"], z["solves"])
         for i, x in enumerate(chosen):
-            assert session(False, i) == x and session(True, x) == i
+            assert session(False, i, [0]*g) == x and session(True, x, [0]*g) == i
             z["round_trips"] += 1
         z["trees"] += 1
-    assert z["walks"] == 2*z["round_trips"]
+    assert z["rejected"] and z["accepted"] == z["walks"] == 2*z["round_trips"]
     assert z["solves"] == z["walks"]+z["probes"] and z["probes"] == z["banks"]
     print("Assembled walks with returned tapes", z)
 
 
 if __name__ == "__main__":
+    boundaries()
     fields()
     arbitrary()
     walks()
