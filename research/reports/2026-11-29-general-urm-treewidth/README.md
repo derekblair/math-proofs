@@ -880,8 +880,9 @@ the remaining circuits and controllers is open.
 ### Generated row transfers and instruction clocks (PARTIAL, Lean UNVERIFIED)
 
 Two local controllers now have bit inputs and explicit stopping
-rules. The [combined estimate](URMExtentUniform.lean) adds their
-costs to the entire previous serial estimate for each direction.
+rules. The [combined estimate](URMExtentMetered.lean) adds the
+row costs and the chosen walk's final counter to the entire
+previous serial estimate for each direction.
 It retains the earlier charges even where two readers perform
 the same task.
 

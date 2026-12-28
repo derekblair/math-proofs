@@ -3184,7 +3184,10 @@ The [increment](URMExtentPrice.lean) for the passing branch
 is $C_T+(m+1)(5r+1)+10m+2$. It fits 39 times the old serial invoice
 plus three, since that invoice includes $T$ and $(m+1)(r+2)$.
 Two further increases of five in the common degree cover the
-increment [in either direction](URMExtentUniform.lean).
+increment [in either direction](URMExtentUniform.lean). The
+[meter](URMExtentMeter.lean) projects the final counter of
+the chosen walk and gives zero on rejection. Its [bound](URMExtentMetered.lean)
+therefore holds with the row charges and the full earlier invoice.
 The [solver statement](URMExtentSolver.lean) assumes a valid
 rooted nice decomposition and absolute edge weights at most
 $2^B$. For the restricted inverse laws both masks are subsets

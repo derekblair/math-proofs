@@ -10,6 +10,132 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 8da1a19c05df (math-formalize59-197)
+
+**PARTIAL. Lean UNVERIFIED. PDF rebuild pending on bakkie.**
+The fetched head of [draft PR #197](https://github.com/derekblair/math-proofs/pull/197)
+was `8da1a19c05df88c8f72b0fd25b58d99c79104f92`. The requested
+hard reset to that head left the xanthe worktree clean before
+writing. All pushes went to `research/general-urm-treewidth-ethtight`.
+No pre-existing Lean file changed. The last Lean change was
+`b020464029068b5bab6a6f9aafc78e399c845cfd`.
+
+### Scope of the 127 proof drafts
+
+The 25 frame modules contain 87 proof drafts. On a complete
+bounded key and arbitrary suffix, the [reader](research/reports/2026-11-29-general-urm-treewidth/URMFrameReader.lean)
+uses a unary slot tape, both tags and a depth calculated by
+halving. The [generator](research/reports/2026-11-29-general-urm-treewidth/URMFrameTracks.lean) takes the
+saved bits and produces blank cells and all commands for a
+write pass followed by a read pass. The [transfer](research/reports/2026-11-29-general-urm-treewidth/URMFrameTransfer.lean)
+returns memory and readback at cost $49\binom{h}{2}+123h+6$
+for $h$ bits. The [tree sum](research/reports/2026-11-29-general-urm-treewidth/URMFrameTree.lean) includes
+slot renewal, capture, restoration and transfer on raw pops,
+counted description fields, both child passes and insertion
+prefixes through the first hit. The [bound](research/reports/2026-11-29-general-urm-treewidth/URMFrameUniform.lean)
+needs no supplied trace for those operations. All earlier
+charges remain in the estimate.
+
+The 19 extent modules contain 40 proof drafts. The [program scan](research/reports/2026-11-29-general-urm-treewidth/URMExtentRead.lean)
+recovers the instruction count $r$ and restores all $T$ code
+bits for $C_T\le39T+3$. It assumes unary score exponent and
+edge count and uses the [length identity](research/reports/2026-11-29-general-urm-treewidth/URMExtentNamed.lean)
+of the assembled program. It does not validate syntax.
+The [guarded session](research/reports/2026-11-29-general-urm-treewidth/URMExtentThread.lean) splits the
+$m$ edge marks once on success and transfers the returned
+program, bank and block clock from each solve to the next.
+The [final counters](research/reports/2026-11-29-general-urm-treewidth/URMExtentMeter.lean) add
+$C_T+(m+1)(5r+1)+10m+2$ in either direction and zero on
+rejection. The [combined estimate](research/reports/2026-11-29-general-urm-treewidth/URMExtentMetered.lean)
+includes these counters, the row transfers and the earlier
+serial invoice. The [solver statement](research/reports/2026-11-29-general-urm-treewidth/URMExtentSolver.lean)
+retains the optimum and size histogram on a valid rooted nice
+decomposition with absolute edge weights at most $2^B$. The
+restricted inverse laws require both masks to be subsets of
+the introduced edges.
+
+Full bit-time closure remains open. The row loops are local
+implementations with interface equalities and a sum over
+producer data. The complete producer has yet to be wired to
+them. Typed layouts still use natural positions, including
+the number of past marks. Rewind and release still take
+lengths. Remaining work includes supplying and routing unary
+dimensions, constructing the other controllers, constants
+and circuits, charging buffers, stacks and storage, and
+generating a complete trace. The earlier general memory
+estimate remains conditional.
+
+| Pushed checkpoints | Work |
+|---|---|
+| `53f481f54`, `cc8c5ce22`, `6f207b51a` | Interval traces, command generation, transfer and replay |
+| `b40f749cc`, `6cf0d2598`, `f447e721d` | Unary depth, bounded reader, prices and typed interfaces |
+| `0a3b81477`, `9f6804a20`, `0e73a70c3`, `48f7f5c51` | Renewed slots, insertion, raw and child passes, counted groups, tree bound and name qualifications |
+| `6ec7b3945`, `9105745da`, `92e13bd91`, `4851b7ba3`, `6aacd5002` | Length scan, block loop, session, bound, index replay and inspection fixes |
+| `6d1e5d0e8`, `806acecb5` | Reports and paper |
+| `c371fedd4`, `49afcd7ee`, `318c37be1`, `b02046402` | Both decision loops, returned tapes, solver, replay and final counter projections |
+
+### Checks on xanthe
+
+All 58 Python entries of [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh) exited
+zero in one serial run with bytecode disabled. The driver
+itself was syntax-checked only. No Lean, installation, build
+or PDF render ran on xanthe.
+
+| Finite check | Observations |
+|---|---|
+| [Generated commands](research/reports/2026-11-29-general-urm-treewidth/urm-frame-audit.py) | 511 arbitrary words, 670 adjacent frames, seven larger frames and fourteen more halving cases |
+| Frame calls on thirteen producer trees | 2,042 raw, 2,042 script, 4,328 child and 81,990 insertion calls including 59 hits. The 8,823,994 accesses cost 6,681,642,011 including reader and renewal against 325,120,447,805 allowed |
+| [Program scan](research/reports/2026-11-29-general-urm-treewidth/urm-extent-audit.py) | 8,191 arbitrary words, 595 exact lengths and 1,190 adjacent lengths. On thirteen assembled programs it recovered 3,099 instructions and restored 2,535,957 bits for 50,690,289 against 98,902,362 allowed |
+| Two nested loops | 34 round trips on four trees, 68 walks, 196 solves, 27,168 blocks and 128 probes. Recovery cost 35,845,712, block clocks 136,036, edge splits 964 and decision pops with stops 452 |
+
+The frame check uses the earlier producer and caches equal
+transfers, charging every invocation. The extent replay
+passes optional position iterators to the forward evaluator
+and serial index walk and requests the serial evaluator's
+returned tapes. It reuses the serial arithmetic and family
+comparisons. These tests are finite evidence only.
+
+Static checks found 798 Lean files, 1,121 local imports in
+driver order and 3,317 distinct axiom queries. Every added
+theorem has a query. The dossier Lean files contain no
+whole-word `sorry`, `sorryAx`, `admit`, `native_decide` or
+`axiom` token. New Lean delimiters, Python and shell syntax,
+TeX structure, added local links and whitespace were checked.
+These checks cannot establish elaboration or kernel acceptance.
+
+### Repair inspection and coordinator handoff
+
+[Rank loss](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean) matches `4f1c64c3f`.
+The count below a reached value uses all tokens, as in
+[indexRank](research/reports/2026-11-29-general-urm-treewidth/URMRows.lean). [Program](research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean)
+differs from `7f1910082` only by the `enumerate` and `solve`
+axiom queries. It retains the sorted attachment proof and
+both dimension comparisons before using the row order.
+All 25 focused queries occur once across nine files. The
+[log checker](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py) accepted six positive
+and rejected 58 negative synthetic fixtures. **The previously
+reported sorryAx dependencies still need a fresh build log.**
+
+On bakkie run one fresh trust-zero build of the final head per
+worktree using `-M 49152`. Record the tested hash, exit status,
+diagnostics and kernel replay. In the dossier apply
+`python3 -B urm-repair-log.py LOG` to the plain log and
+`python3 -B urm-repair-log.py --all LOG` to check all 3,317
+queries. Allow only subsets of `propext`, `Classical.choice`
+and `Quot.sound`. Inspect especially `schedule_trace`,
+`transfer_eq`, `reduceWord_spec`, `read_eq`, `search_eq`,
+`rawRun_eq`, `roundTrip_eq`, `group_eq`, `work_le`,
+`recover_eq`, `threaded_eq`, `extent_solver`, `meter_eq`
+and `Extent.uniform_metered`.
+
+The [TeX](preprints/general-urm-treewidth/paper.tex),
+[forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) and
+[counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md) are updated.
+The [PDF](preprints/general-urm-treewidth/paper.pdf) remains
+at SHA-256
+`ccca7106de8f8721fef1ac83b13df87357154de1a9528b0515a5d1c56ca07233`
+pending the coordinator's rebuild.
+
 ## Successor from 95c30ec55b53 (math-formalize58-197)
 
 **PARTIAL. Lean UNVERIFIED. PDF pending.** The fetched head of
