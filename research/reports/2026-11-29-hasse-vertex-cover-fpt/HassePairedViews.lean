@@ -65,6 +65,51 @@ theorem view_agrees (I : Input) (depth other j : ℕ) :
       (inspectAt I other j).map Shot.edge := by
   rw [view_at,inspect_at,(watch_one I j).2.1]
 
+/-- The recovered path supplies the exact addressed digits, including
+the empty tests, and a compiled transition on its minimal prefixes. -/
+theorem view_compiled (I : Input) (depth j : ℕ) (lt : j < pairedTicks I) :
+    ∃ x, findShot pairedCode (pairedViews I depth) j = some x ∧
+      CompiledAt I j x ∧ (allCodes I)[j]? = some x.code := by
+  cases h : findShot pairedCode (pairedViews I depth) j with
+  | none => exact (not_le.mpr lt ((view_miss I depth j).mp h)).elim
+  | some x =>
+    obtain ⟨l,v,rfl⟩ := findShot_exposed pairedCode h
+    have hit := view_at I depth j
+    rw [h,Option.map_some] at hit
+    refine ⟨_,rfl,at_exposed I j l v hit.symm,?_⟩
+    rw [allCodes,codes,List.getElem?_map,← hit,Option.map_some,(expose_step pairedCode l v).2.2]
+
+def Recorder.indexRest {I : Input} {keep : ℕ → Bool} (p : Recorder I keep) (depth : ℕ) :=
+  driveViews pairedCode pairedMatch depth (fun xs x => x :: xs) ([] : List PairedView)
+    p.state.pc p.state.stacks p.valid.path.counts.finishes
+
+/-- Re-indexing after a pause can change the grouping. Each resulting
+query still names the same absolute transition, also at and past halt. -/
+theorem Recorder.indexRest_spec {I : Input} {keep : ℕ → Bool}
+    (p : Recorder I keep) (depth : ℕ) :
+    let r := p.indexRest depth
+    r.pc = none ∧ memory r.stacks 0 = slots [] [] [] (encodeCount (count I)) ∧
+      r.acc.reverse.flatMap (fun x => x.edges pairedCode) =
+        (pairedLog I).drop p.state.acc.steps ∧
+      ∀ j, (findShot pairedCode r.acc.reverse j).map Shot.edge =
+        (pairedLog I)[p.state.acc.steps+j]? := by
+  obtain ⟨xs,w,_,path,views,_⟩ :=
+    driveViews_spec pairedMatch depth _ _ p.valid.path.counts.finishes
+  obtain ⟨edges,last⟩ := path.unique p.valid.path.remaining rfl rfl
+  have saved : (p.indexRest depth).acc.reverse = xs := by
+    unfold Recorder.indexRest
+    rw [views]
+    exact rev_fold xs []
+  refine ⟨?_,?_,?_,?_⟩
+  · unfold Recorder.indexRest
+    rw [views]
+  · unfold Recorder.indexRest
+    rw [views]
+    exact congrArg (fun c => c.stk) last
+  · rw [saved,edges]
+  · intro j
+    rw [findShot_eq,saved,edges,List.getElem?_drop]
+
 theorem view_fold (I : Input) (depth : ℕ) {A : Type} (f : PairedWatch A) (a : A) :
     ((pairedViews I depth).flatMap (fun x => x.edges pairedCode)).foldl
       (fun b e => f b e.1 e.2) a = (walkPaired I f a).1.2 := by

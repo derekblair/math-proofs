@@ -50,7 +50,7 @@ private theorem power_fresh {k : K} {ds : Path K} (fresh : k ∉ ds.map Prod.fst
     obtain ⟨j,d⟩ := p
     simp only [List.map_cons,List.mem_cons,not_or] at fresh
     rw [power,Function.update_of_ne (Ne.symm fresh.1),Function.update_comm fresh.1,
-      ih fresh.2,power]
+      ih (fresh := fresh.2),power]
 
 theorem power_succ {ds : Path K} (nd : (ds.map Prod.fst).Nodup) (n : ℕ) (s : Store K) :
     power 1 ds (power n ds s) = power (n+1) ds s := by
@@ -59,8 +59,9 @@ theorem power_succ {ds : Path K} (nd : (ds.map Prod.fst).Nodup) (n : ℕ) (s : S
   | cons x ds ih =>
     obtain ⟨k,d⟩ := x
     obtain ⟨fresh,rest⟩ := List.nodup_cons.mp (show (k :: ds.map Prod.fst).Nodup from nd)
-    rw [power n,power_fresh fresh,power 1,Function.update_self,Function.update_idem,
-      edit_succ,← power_fresh fresh,ih rest,power (n+1)]
+    simp only [power]
+    rw [power_fresh fresh n,Function.update_self,Function.update_idem,
+      edit_succ,← power_fresh fresh n,ih (nd := rest)]
 
 /-- Recover the whole source and target store at any column. No
 freshness hypothesis is needed for a band of length one. -/

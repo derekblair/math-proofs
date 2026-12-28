@@ -100,4 +100,28 @@ theorem findShot_eq (xs : List (TileView K L)) (j : ℕ) :
     · rw [if_neg hit,ih,List.getElem?_append_right
         (by rw [TileView.length]; exact not_lt.mp hit),TileView.length]
 
+private theorem rowShot_exposed {xs : List (BandView K L)} {i j : ℕ} {x : Shot K L}
+    (ok : rowShot P i xs j = some x) : ∃ l v, x = expose P l v := by
+  induction xs generalizing j with
+  | nil => contradiction
+  | cons y ys ih =>
+    rw [rowShot] at ok
+    split at ok
+    · cases ok
+      exact ⟨y.label,columnFile y.source (wordPath (P y.label) y.band.2) i j,rfl⟩
+    · exact @ih _ ok
+
+theorem findShot_exposed {xs : List (TileView K L)} {j : ℕ} {x : Shot K L}
+    (ok : findShot P xs j = some x) : ∃ l v, x = expose P l v := by
+  induction xs generalizing j with
+  | nil => contradiction
+  | cons y ys ih =>
+    rw [findShot] at ok
+    split at ok
+    · simp only [TileView.lookup] at ok
+      split at ok
+      · exact rowShot_exposed P ok
+      · contradiction
+    · exact @ih _ ok
+
 end HasseCounting.Stack.Replay.Batch

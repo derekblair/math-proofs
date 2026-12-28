@@ -21,7 +21,7 @@ def CompiledAt (I : Input) (j : ℕ) (x : PairedShot) : Prop :=
   SplitAt x.edge.1.stk (front ds) (suffixes x.edge.1.stk ds) ∧
   SplitAt x.edge.2.stk r.stk (suffixes x.edge.1.stk ds)
 
-private theorem at_exposed (I : Input) (j : ℕ) (l : Label pairedBody.Lbl) (v : File Bus)
+theorem at_exposed (I : Input) (j : ℕ) (l : Label pairedBody.Lbl) (v : File Bus)
     (hit : (pairedLog I)[j]? = some (expose pairedCode l v).edge) :
     CompiledAt I j (expose pairedCode l v) := by
   let x := expose pairedCode l v

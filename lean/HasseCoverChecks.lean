@@ -2750,6 +2750,23 @@ def checkTerm (s : Active) (w i time : ℕ) (d : ℤ) (table : Tape) : IO Unit :
       read (lag .tab) s.stacks == table do
     throw <| IO.userError s!"affine partial sum {i} after {s.acc.steps} transitions"
 
+/-- Look up the caller suffix backwards. Check each source, action
+path, target and halt flag against the forward literal execution. -/
+def checkTailViews {I : Input} (tail : Observed I) : IO Unit := do
+  let r := tail.indexRest 256
+  let xs := r.acc.reverse
+  let directRun := direct pairedCode (fun ys x => x :: ys) 94 tail.state ([] : List PairedShot)
+  unless r.pc.isNone && directRun.1.pc.isNone && r.stacks == directRun.1.stacks &&
+      directRun.2.length == 94 && (findShot pairedCode xs 94).isNone do
+    throw <| IO.userError "wrong indexed caller exit"
+  let mut j := 94
+  for y in directRun.2 do
+    j := j-1
+    let some x := findShot pairedCode xs j | throw <| IO.userError "missing caller step"
+    unless x.source == y.source && x.result.2 == y.result.2 &&
+        x.result.1.isNone == (j == 93) do
+      throw <| IO.userError s!"wrong indexed caller step {j}"
+
 /-- One contiguous run. Prices select observation positions. A jump
 still executes the program, with no injected record, return or stack. -/
 def paired : IO Unit := do
@@ -2796,6 +2813,7 @@ def paired : IO Unit := do
     let tail := probed.seek 65536 (tailPos - probed.state.acc.steps)
     unless tail.state.acc.steps == tailPos && tail.state.acc.hits 29 == 50 do
       throw <| IO.userError "missing last quotient or caller suffix"
+    checkTailViews tail
     -- Request more than the expected suffix, then try once more at halt.
     -- Run the uncapped continuation from the same immutable checkpoint.
     let clipped := tail.observe 107
