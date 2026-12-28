@@ -11,7 +11,7 @@ namespace Erdos151.MarkSums.TripleBlocks
 
 variable {A : SimpleGraph Point} {U B : Finset Point} {x : Point}
 
-private theorem square_opposite (h : Thin A univ 8) (n : B.card = 4)
+theorem square_opposite (h : Thin A univ 8) (n : B.card = 4)
     (inside : ∀ b ∈ B, 2 ≤ (neighborsIn A B b).card) (i : x ∈ B) :
     (neighborsIn A B x).card = 2 ∧
       ∃ y ∈ B, y ≠ x ∧ ¬ A.Adj x y ∧ 2 ≤ (label A univ x y).card := by
@@ -50,7 +50,7 @@ private theorem square_opposite (h : Thin A univ 8) (n : B.card = 4)
   exact mem_label.mpr ⟨mem_univ _,(mem_neighbors.mp (first.symm.subset t)).2,
     (mem_neighbors.mp (second.symm.subset t)).2⟩
 
-private theorem square_exits (h : Thin A univ 8) (n : B.card = 4)
+theorem square_exits (h : Thin A univ 8) (n : B.card = 4)
     (inside : ∀ b ∈ B, 2 ≤ (neighborsIn A B b).card) (i : x ∈ B)
     (degree : (neighborsIn A univ x).card = 6) (apart : ∀ u ∈ U, ¬ A.Adj x u) :
     4 ≤ (neighborsIn A (univ \ (B ∪ U)) x).card := by

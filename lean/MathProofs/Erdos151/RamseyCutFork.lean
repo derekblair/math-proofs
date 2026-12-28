@@ -69,12 +69,12 @@ theorem Fork.cover_spare (f : Fork A L x) (lo : 254 ≤ mass A univ)
   let Y := neighborsIn A univ y
   let Z := neighborsIn A univ z
   let C := Y ∩ Z
-  have out : d ∉ Y \ Z ∪ Z := by
+  have out : d ∉ (Y \ Z) ∪ Z := by
     intro m
     rcases mem_union.mp m with a|b
     · exact miss.1 (mem_neighbors.mp (mem_sdiff.mp a).1).2
     exact miss.2 (mem_neighbors.mp b).2
-  have cap := sum_le_sum_of_subset (f := spare A L) (subset_univ (insert d (Y \ Z ∪ Z)))
+  have cap := sum_le_sum_of_subset (f := spare A L) (subset_univ (insert d ((Y \ Z) ∪ Z)))
   rw [sum_insert out,sum_union sdiff_disjoint] at cap
   have eq := sum_sdiff (f := spare A L) (show C ⊆ Y from inter_subset_left)
   have diff : Y \ C = Y \ Z := by ext w; simp only [C,mem_sdiff,mem_inter]; tauto
