@@ -10,6 +10,148 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from e1bf79c81e06 (math-formalize67-197)
+
+**PARTIAL. Lean UNVERIFIED. PDF rebuild pending on bakkie.**
+On nibbles, fetch and the requested hard reset to
+[e1bf79c81e0666fd3a6c65a3103c944c33faf71e](https://github.com/derekblair/math-proofs/commit/e1bf79c81e0666fd3a6c65a3103c944c33faf71e)
+left the worktree clean. Checkpoints went to `research/general-urm-treewidth-ethtight`.
+GitHub reported [PR #197](https://github.com/derekblair/math-proofs/pull/197)
+open and draft at `051c9e167331b407a03634072fca2720479b986c`.
+
+### New proof drafts
+
+- The [selector](research/reports/2026-11-29-general-urm-treewidth/URMStorageControlPick.lean) runs an [elementary
+  interpreter](research/reports/2026-11-29-general-urm-treewidth/URMRelayRun.lean). Its [path expansion](research/reports/2026-11-29-general-urm-treewidth/URMRelayExpand.lean)
+  preserves all heads and work. There are at most $s(32e+9)+3$
+  elementary actions for $s$ choices and field width $e$.
+  [All pauses](research/reports/2026-11-29-general-urm-treewidth/URMRelaySpace.lean) fit $J+2L+6e$ cells for $J$
+  selector cells and a file of length $L$. The [five block scans](research/reports/2026-11-29-general-urm-treewidth/URMRelayBlock.lean)
+  and two terminal scans are [counted through the same solve](research/reports/2026-11-29-general-urm-treewidth/URMRelaySolve.lean).
+  For $r$ blocks from empty registers, $m$ edges, $A$ bank bits and
+  cell width $c$, the bound is
+  $32((3r+1)A+r^2c)+9((3r+1)m+r^2)+15r+6$.
+- The [field](research/reports/2026-11-29-general-urm-treewidth/URMSpanReader.lean) and [selector](research/reports/2026-11-29-general-urm-treewidth/URMSpanPicks.lean)
+  bounds allow independent pauses. Add the incoming boundary
+  even when this counts repeated copies. With $T$ program bits,
+  socket width $d$, $P=c+m+r$, $U=m+2A+6d$ and $V=r+2rc+6c$,
+  the [extra allowance](research/reports/2026-11-29-general-urm-treewidth/URMSpanInterior.lean) is
+  $7T+5(2+2P)+3U+2V$. Let $H$ include this and the old boundary
+  allowance, or zero on rejection. The [solve](research/reports/2026-11-29-general-urm-treewidth/URMSpanRetain.lean)
+  may retain one such sample per block and terminal plus the
+  released files and answer. The [allowance](research/reports/2026-11-29-general-urm-treewidth/URMRoomReserve.lean)
+  $(r+2)((m+1)H)$ for all calls fits the square of the session
+  price. This concerns selected heads and samples.
+- [Compatibility inspection](research/reports/2026-11-29-general-urm-treewidth/URMFeedPair.lean) starts at two marked
+  child rows. It [restores live and stale cells](research/reports/2026-11-29-general-urm-treewidth/URMFeedRestore.lean)
+  even with arbitrary tails. For $b=t+1$ and valid rows it takes
+  at most $318b+83$ per pair. The [tree sum](research/reports/2026-11-29-general-urm-treewidth/URMFeedTree.lean)
+  fits $D S_b^2(318b+83)$ and five times the previous compatibility sum.
+- From the tagged unary parameter, [generate both dimensions](research/reports/2026-11-29-general-urm-treewidth/URMRosterDimensions.lean).
+  The [reversed header](research/reports/2026-11-29-general-urm-treewidth/URMFeedClock.lean) supplies the number of
+  occurrences to the timer writer. The [complete load](research/reports/2026-11-29-general-urm-treewidth/URMFeedLoad.lean)
+  uses the tag stack as the [save head](research/reports/2026-11-29-general-urm-treewidth/URMFeedCollect.lean).
+  It restores the marked source, paying at most $86W+11(3b+m+3)+67$
+  for $W$ payload bits and $m$ occurrences. The [filters](research/reports/2026-11-29-general-urm-treewidth/URMRosterLoaded.lean)
+  receive the delivered words on the earlier fixed ports.
+- The [two-bit fold](research/reports/2026-11-29-general-urm-treewidth/URMRosterStep.lean) includes a failed fetch
+  and handles truncated instructions. [Density](research/reports/2026-11-29-general-urm-treewidth/URMRosterDensity.lean)
+  uses strict comparisons and widened increments, including zero
+  pulses. Each [side test](research/reports/2026-11-29-general-urm-treewidth/URMRosterSide.lean) copies and compares
+  both pairs of words. Both restrictions use the left activity
+  mask for the folds and their own activity bits for old orders.
+  The [join](research/reports/2026-11-29-general-urm-treewidth/URMRosterAdmission.lean) pays five units to deliver the
+  cached bit on every proposal. The [raw writer](research/reports/2026-11-29-general-urm-treewidth/URMRosterSpool.lean)
+  can use either screened tape with unchanged output.
+- Per proposal the serial work fits 32 times the earlier gate
+  price. Including [full loads](research/reports/2026-11-29-general-urm-treewidth/URMRosterLoadFee.lean) gives 160
+  times the group charge and generating dimensions gives 224.
+  The [tree induction](research/reports/2026-11-29-general-urm-treewidth/URMRosterTree.lean) includes rejected
+  proposals and reserves insertion work even at occupied slots.
+  The [solver](research/reports/2026-11-29-general-urm-treewidth/URMDecisionSolver.lean) keeps all earlier charges
+  and [adds](research/reports/2026-11-29-general-urm-treewidth/URMDecisionAdmission.lean) the separate compatibility
+  sum, packed inspections and group allowances. Even counting
+  compatibility twice gives $1+34+5\cdot34+224=429\le21^2$.
+  Two applications of the earlier amplification inequality
+  still add ten to the common degree.
+
+**Open.** The full bit-time proof remains written only. Supply
+the unary parameter and schedule the table heads at the markers.
+Projection and alignment of proposal, rank and enable fields are
+grouped. The accounting sums are observers. A unit per candidate
+visit remains. Other circuits and controllers, constants, wiring,
+fan-out, word and list transfers, other stacks and reader buffers,
+calls and global peak storage still need uniform implementations
+or bounds. The retained samples do not describe one complete
+physical machine.
+
+| Pushed checkpoints | Scope |
+|---|---|
+| `7f2fa64a2d`, `9ba372b0b7`, `77fccb46f4` | Joint reader and selector capacity, solve and session retention |
+| `a66d750c2e`, `92411d82c8`, `70455b02b3` | Elementary selector, integration and solve action counts |
+| `851d20a279`, `251932adf5`, `bb417ea3c3` | Two-bit instructions, tag reader, marked pairs and exact restoration |
+| `63ada065f1`, `367aee5873`, `23113ab818`, `9989d98c95` | Side and density tests, both filters and initial solver estimate |
+| `8d0d244d4e`, `5f696deb0d`, `8c67438182`, `32e4599125` | Mask controller, producer replay, raw writer, paper and forest report |
+| `1e9103c95c`, `ad6f4e6e66`, `c5e9c4d3c6`, `80ccae3e00` | Full payloads, clocks, charged loads, dimension supply and replay |
+| `2d4011daf1`, `051c9e1673` | Revised paper and both reports |
+
+### Finite checks on nibbles
+
+| Replay | Observations |
+|---|---|
+| [Selector](research/reports/2026-11-29-general-urm-treewidth/urm-relay-audit.py) | 15,240 scans, 396,548 grouped steps, 821,852 elementary actions, 1,666,980 work |
+| [Joint storage](research/reports/2026-11-29-general-urm-treewidth/urm-span-audit.py) | 315 programs, 945 blocks, 7,560 fields, 5,355 selections, 1,193,442 selector actions, largest retained sum 42,573 |
+| [Packed compatibility](research/reports/2026-11-29-general-urm-treewidth/urm-feed-audit.py) | 215 pairs, 79 passing, 430 restored heads, 136,129 work |
+| [Full reads](research/reports/2026-11-29-general-urm-treewidth/urm-feed-load-audit.py) | 392 synthetic loads and 570 producer loads, 14,426 producer payload bits, 637,890 load work plus 157,063 for dimensions |
+| [Serial filters](research/reports/2026-11-29-general-urm-treewidth/urm-roster-audit.py) | 32,764 mask executions, 9,000 synthetic rows, 38,541 producer proposals, 461 admitted, 1,198,118,034 test work |
+
+The first integer oracle failed on oversize synthetic rows.
+The corrected reference checks the circuit's $(d+1)$-bit count
+modulo $2^{d+1}$, with a second ordinary integer check whenever
+$h<2^d$. There were 37 wraparounds. Producer comparisons share
+encodings and trial enumeration. The serial replay uses earlier
+word cost formulas and checks against the circuit. See the
+[counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md) for coverage and the
+[forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) for interface assumptions.
+
+### Static checks and coordinator handoff
+
+The [driver](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+passed `bash -n`. All 1,112 Lean files occur once, with 1,532
+local imports in order and 4,280 distinct axiom queries. The
+solver reaches 1,050 modules with 4,053 queries, including all
+37 new files. Each of the 139 theorem drafts in those files has
+a query. Five earlier Lean files changed, adding four queries
+in [the reserve](research/reports/2026-11-29-general-urm-treewidth/URMRoomReserve.lean).
+The dossier whole-word scan found zero occurrences of `sorry`,
+`sorryAx`, `admit`, `axiom` or `native_decide` in Lean files.
+The nine files with 25 earlier repair queries and their joint
+dependency set of 363 modules and 1,785 queries are unchanged
+from `e1bf79c81e06`. The [log checker](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py)
+accepted seven and rejected 64 synthetic fixtures as expected.
+The diff passed `git diff --check`, added local links resolve,
+and the TeX edits preserve brace, environment and math delimiter
+balances. These checks establish neither elaboration nor rendering.
+
+**No fresh Lean build log exists for this tranche.** No Lean
+process, install or PDF render was launched here. The required
+24 GiB cap exceeded the local half-RAM limit and available memory
+was below the cap plus 4 GiB. On bakkie run one fresh build of
+the final head with the driver's `lean --trust=0 -M 49152`.
+Preserve the commit, plain log and exit status. Check diagnostics,
+replay the kernel checks and inspect every axiom report for
+subsets of `propext`, `Classical.choice` and `Quot.sound`.
+From the dossier run `python3 -B urm-repair-log.py LOG` and
+`python3 -B urm-repair-log.py --all LOG`. Check in particular
+`Relay.count_le`, `Span.full`, `Room.keep_all_le`, `rowClockRun_eq`,
+`loadRow_eq`, `Roster.replay_eq`, `loadJoin_eq`, `generated_layers`,
+`Roster.tree_bound`, `admission_le` and `decision_solver`.
+
+Both reports and the [paper source](preprints/general-urm-treewidth/paper.tex)
+are updated. The [PDF](preprints/general-urm-treewidth/paper.pdf)
+awaits the coordinator's rebuild on bakkie. Its unchanged SHA-256 is
+`ccca7106de8f8721fef1ac83b13df87357154de1a9528b0515a5d1c56ca07233`.
+
 ## Successor from 6cb37f7a0a64 (math-formalize66-197)
 
 **PARTIAL. Lean UNVERIFIED. PDF rebuild pending on bakkie.**
@@ -7333,7 +7475,12 @@ contribution along the actual ranking and unranking walks.
 The pending tranche 66 drafts add elementary transfers, comparison
 and cleanup, a persistent file bound at every block boundary,
 and generation of the compatibility component of join admission.
-The solver estimate includes that component summed over the decoded tree.
+Tranche 67 adds elementary selectors, storage samples inside
+blocks, generation of both width clocks from a tagged parameter,
+full reads at marked rows and serial admission on aligned records.
+The solver estimate includes those work sums over the decoded tree.
+The input still needs to supply the tagged parameter, schedule
+both table heads and align the grouped fields.
 Full bit costs remain open for remaining dimension routing and
 controller generation, other field transfers and lists,
 physical access to remaining stacks,
