@@ -29,7 +29,8 @@ theorem scanRows_spec (bs f : List Bool) {v : Held} {d : ℕ} {h : Cursor}
     · simp only [scanRows,size,List.length_nil,zero_mul,add_zero] <;> exact le_rfl
   | cons b bs ih =>
     obtain ⟨next,fee,space⟩ := nextRow_spec b ok
-    obtain ⟨empty,rows,active,paid,cap⟩ := ih (f := b::f) (r := r+d) next
+    obtain ⟨empty,rows,active,paid,cap⟩ := ih (f := b::f) (v := nextRow b v)
+      (h := (draw d h).2) (old := keep b old (List.ofFn (draw d h).1)) (r := r+d) next
     simp only [scanRows,gather,Spindle.read_eq,field_eq,List.length_cons]
     refine ⟨empty,rows.trans ?_,active,?_,?_⟩
     · simp only [Spindle.cells,List.length_cons]
