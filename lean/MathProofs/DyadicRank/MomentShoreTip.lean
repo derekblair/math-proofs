@@ -34,9 +34,10 @@ theorem tip_size (hs : s.card ≤ 1) : (tip N E s A M).size ≤ 6 := by
     have hx (i : I) : (gather (eligibleAt N E s M i)
         (fun x => Tape.Formula.leaf (i,x))).size ≤ 4 := by
       have he : (eligibleAt N E s M i).card ≤ 1 := (card_filter_le _ _).trans hs
-      refine (size_gather_le _ _ 2 (fun _ => le_rfl)).trans ?_
+      refine (size_gather_le (eligibleAt N E s M i)
+        (fun x => Tape.Formula.leaf (i,x)) 2 (fun _ => le_rfl)).trans ?_
       omega
-    refine (size_gather_le _ _ 4 hx).trans ?_
+    refine (size_gather_le A _ 4 hx).trans ?_
     omega
   · exact (by decide : 1 ≤ 6)
 

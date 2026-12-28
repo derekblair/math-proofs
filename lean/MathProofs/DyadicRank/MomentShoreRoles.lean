@@ -32,14 +32,14 @@ theorem images (v x y : Fin n) (N : Fin n → List (Fin n)) (f : Fin p → Fin n
     have hi : Function.Injective (imageOf x y f) :=
       by intro i j; exact h.unique i (mem_univ _) j (mem_univ _)
     refine ⟨fun e => ?_,fun i j e => Sum.inr.inj (@hi (.inr i) (.inr j) e),?_⟩
-    · have he : (Sum.inl false : Role p) = .inl true := hi e
+    · have he : (Sum.inl false : Role p) = .inl true := @hi (.inl false) (.inl true) e
       cases he
     · intro i
       rw [mem_allowed]
       refine ⟨fun e => ?_,fun e => ?_,?_,?_⟩
-      · have he : (Sum.inr i : Role p) = .inl false := hi e
+      · have he : (Sum.inr i : Role p) = .inl false := @hi (.inr i) (.inl false) e
         cases he
-      · have he : (Sum.inr i : Role p) = .inl true := hi e
+      · have he : (Sum.inr i : Role p) = .inl true := @hi (.inr i) (.inl true) e
         cases he
       · exact h.arc (.inl false) (mem_univ _) (.inr i) (mem_univ _) (Or.inl ⟨i,rfl,rfl⟩)
       · exact h.arc (.inr i) (mem_univ _) (.inl true) (mem_univ _) (Or.inr ⟨i,rfl,rfl⟩)
