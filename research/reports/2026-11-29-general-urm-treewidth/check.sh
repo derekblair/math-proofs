@@ -888,10 +888,14 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStorageWalkInput \
         URMStorageSolver \
         URMStorageUniform \
+        URMMillObserve \
+        URMMillTotal \
         URMDecisionSeed \
         URMDecisionShift \
         URMDecisionMasks \
         URMDecisionIndex \
+        URMSieveReply \
+        URMSieveProbe \
         URMDecisionRound \
         URMDecisionDrive \
         URMDecisionDown \
@@ -899,8 +903,6 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDecisionSession \
         URMDecisionCost \
         URMDecisionInput \
-        URMMillObserve \
-        URMMillTotal \
         URMMillInvoice \
         URMDecisionUniform \
         URMDecisionMachine \
@@ -933,6 +935,6 @@ for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundar
     urm-serial-audit.py urm-serial-index-audit.py urm-memory-audit.py urm-frame-audit.py urm-extent-audit.py urm-ribbon-audit.py \
     urm-delivery-audit.py urm-raw-audit.py urm-raw-index-audit.py urm-spindle-pick-audit.py \
     urm-spindle-split-audit.py urm-spindle-register-audit.py urm-spindle-control-audit.py \
-    urm-decision-audit.py urm-mill-audit.py; do
+    urm-decision-audit.py urm-mill-audit.py urm-shuttle-audit.py; do
   python3 "$dir/$file"
 done
