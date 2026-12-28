@@ -2,7 +2,7 @@ import URMRibbonUniform
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon
 open Routing
-open Memory.Frame (marks)
+open Memory.Frame (marks marks_succ)
 open HeadTape (Cursor draw)
 
 /-- The saved stack and the unread suffix partition the real
