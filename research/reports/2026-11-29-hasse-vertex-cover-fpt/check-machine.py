@@ -659,6 +659,18 @@ def check_audit(output, requests, count):
     modules, entries, declarations, theorems = map(int, totals[0])
     if modules != count or not entries >= declarations >= theorems > 0:
         raise ValueError(f"inconsistent combined module totals: {totals[0]}")
+    scope = re.findall(r"^Replay scope (\d+) eligible, (\d+) recursive companions$", output, re.M)
+    if len(scope) != 1:
+        raise ValueError("missing or repeated kernel eligibility totals")
+    eligible, skipped = map(int, scope[0])
+    if eligible + skipped != declarations or eligible < theorems:
+        raise ValueError("inconsistent declaration eligibility")
+    companions = [line.split(maxsplit=3) for line in output.splitlines()
+                  if line.startswith("Replay companion ")]
+    if (len(companions) != skipped or
+            any(len(r) != 4 or not r[3].endswith("._unsafe_rec") for r in companions) or
+            len({r[3] for r in companions}) != skipped):
+        raise ValueError("missing, malformed or repeated recursive companion")
     used = check_named_axioms(output, requests)
     union = re.findall(r"^Axiom union \[([^]]*)\]$", output, re.M)
     if len(union) != 1:

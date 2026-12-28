@@ -1066,6 +1066,7 @@ open Lean
   let mut entries := 0
   let mut checked := 0
   let mut theorems := 0
+  let mut companions := 0
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   for m in env.header.moduleNames, data in env.header.moduleData do
     unless names.contains m do continue
@@ -1076,10 +1077,24 @@ open Lean
       unless env.header.moduleNames[idx]! == m do continue
       checked := checked + 1
       if let .thmInfo _ := ci then theorems := theorems + 1
+      -- Lean.Kernel.Environment.replay excludes these two classes.
+      -- Terminating recursive definitions can have an extra executable
+      -- companion. Require the original definition in the same module.
+      if ci.isUnsafe then throwError "unsafe declaration in replay scope: {ci.name}"
+      if ci.isPartial then
+        let .str base "_unsafe_rec" := ci.name
+          | throwError "unrecognized replay exclusion: {ci.name}"
+        let some (.defnInfo original) := (env.setExporting false).find? base
+          | throwError "missing recursive definition for {ci.name}"
+        unless original.safety == .safe && env.getModuleIdxFor? base == some idx do
+          throwError "unreplayable recursive definition for {ci.name}"
+        companions := companions + 1
+        IO.println s!"Replay companion {m} {ci.name}"
       for a in ← Lean.collectAxioms ci.name do
         unless allowed.contains a do throwError "unexpected axiom {a} in {ci.name}"
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
+  IO.println s!"Replay scope {checked-companions} eligible, {companions} recursive companions"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
   unless seen.size == names.length && theorems ≥ 1626 do throwError "incomplete audit"
 

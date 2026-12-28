@@ -65,12 +65,15 @@ class PhaseTests(TestCase):
                 if headline_audit is None:
                     proc.stdout.extend([f"{len(owners)} modules, 8000 stored entries, "
                                         "7000 declarations, 5000 theorem entries\n",
+                                        "Replay scope 6999 eligible, 1 recursive companions\n",
+                                        "Replay companion M0 helper._unsafe_rec\n",
                                         "Axiom union [propext, Quot.sound]\n"])
                 else:
                     proc.stdout.extend(headline_audit)
             if cmd == "HasseCoverAudit" and proc.stdout[0].strip() not in invalid:
                 proc.stdout.extend([f"{size} modules, 9000 stored entries, "
                                     "8000 declarations, 6000 theorem entries\n",
+                                    "Replay scope 8000 eligible, 0 recursive companions\n",
                                     "Axiom union [propext, Quot.sound]\n"])
             if args[0] == "leanchecker":
                 self.assertEqual(args[1], "-v")
@@ -519,6 +522,8 @@ class ReceiptTests(TestCase):
         reports = [f"'{name}' does not depend on any axioms" for name in requests]
         reports[0] = f"'{requests[0]}' depends on axioms: [propext, Classical.choice]"
         totals = "2 modules, 8000 stored entries, 7000 declarations, 5000 theorem entries"
+        totals += "\nReplay scope 6998 eligible, 2 recursive companions"
+        totals += "\nReplay companion M0 a._unsafe_rec\nReplay companion M1 b._unsafe_rec"
         union = "Axiom union [Classical.choice, Quot.sound, propext]"
         check = driver["check_audit"]
         with redirect_stdout(StringIO()):
@@ -526,6 +531,11 @@ class ReceiptTests(TestCase):
         for header in ([totals], [union], [totals, totals, union], [totals, union, union],
                        [totals.replace("2 modules", "1 modules"), union],
                        [totals.replace("8000", "1000"), union],
+                       [totals.split("\n")[0], union],
+                       [totals.replace("6998", "6999"), union],
+                       [totals.replace("b._unsafe_rec", "a._unsafe_rec"), union],
+                       [totals.replace("b._unsafe_rec", "b"), union],
+                       [totals.rsplit("\n", 1)[0], union],
                        [totals, "Axiom union [propext]"],
                        [totals, "Axiom union [propext, Classical.choice, sorryAx]"]):
             with self.subTest(header=header), self.assertRaises(ValueError):
