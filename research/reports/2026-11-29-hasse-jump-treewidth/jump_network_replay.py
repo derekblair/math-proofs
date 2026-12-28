@@ -142,6 +142,11 @@ def flow(k, n, vs, stats):
 
 
 def main():
+    # The seven synthetic keys in JumpStarAudit exercise both carry destinations.
+    names = [(0,0,0,0),(1,1,0,1),(2,1,3,0),(2,2,3,0),(3,1,0,0),(4,1,1,0),(5,1,0,0)]
+    ps = list(combinations(range(3), 2))
+    assert [emit(3, ps, (5,7,11,13,17), key) for key in names] == [
+        (0,1,334),(2,5,138),(2,3,258),(3,10,224),(5,7,23),(5,9,115),(8,10,82)]
     stats = Counter()
     for k in (2, 3, 4):
         for n in range(2 if k == 4 else 3):

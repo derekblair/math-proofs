@@ -82,9 +82,9 @@ def local_width(edges, key):
     return exact_width(len(names), graph | {(y, x) for x, y in graph})
 
 
-def enough(n, guess):
+def enough(n, guess, degree=1):
     index = 5*(guess+1)+2
-    budget = (index+4)**(2*index+4)
+    budget = ((index+4)**(2*index+4))**degree
     quotient = budget
     for _ in range(n):
         quotient //= 3
@@ -166,6 +166,36 @@ def cutoff_controls():
     print("cutoff comparisons", count, "fallback orders", 2)
 
 
+def power_controls():
+    # Each triple satisfies the proved inequalities on the guess and width.
+    # Exercise both sides of each transition without building the ternary table.
+    count = gains = 0
+    for guess in range(12):
+        index = 5*(guess+1)+2
+        base = (index+4)**(2*index+4)
+        for w in range(guess, 5*(guess+1)+1):
+            floor_guess = max(w-1, 0)//5
+            assert floor_guess <= guess
+            assert floor_guess == min(t for t in range(guess+1) if w <= 5*(t+1))
+            i = 5*(floor_guess+1)+2
+            lower = (i+4)**(2*i+4)
+            assert (w+2)**(w+1) <= lower <= base <= (w+2)**(73*(w+1))
+            for d in (0, 1, 2, 4):
+                n, power = 0, 1
+                budget = base**d
+                while 3*power <= budget:
+                    n += 1
+                    power *= 3
+                assert enough(n, guess, d) and not enough(n+1, guess, d)
+                assert enough(n, guess, d+1)
+                assert power <= (w+2)**(73*d*(w+1))
+                assert 3*power > lower**d
+                gains += d > 1 and not enough(n, guess)
+                count += 1
+    assert enough(78, 0, 2) and not enough(79, 0, 2)
+    print("power boundaries", count, "strict gains over degree one", gains)
+
+
 def controls():
     edges = ((0, 1), (1, 2))
     key = ((0,), (1,))
@@ -186,6 +216,7 @@ def controls():
 if __name__ == "__main__":
     controls()
     cutoff_controls()
+    power_controls()
     stats = Counter()
     for n, edges in cases():
         if n > 4:

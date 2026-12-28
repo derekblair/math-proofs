@@ -39,6 +39,10 @@ open Lean
 #print axioms JumpStar.Formula.parameters
 #print axioms JumpStar.Formula.polynomial
 #print axioms JumpStar.Formula.correct
+#check JumpStar.Matrix.sharp_of_five
+#check JumpStar.Matrix.w1_of_five
+#print axioms JumpStar.Matrix.sharp_of_five
+#print axioms JumpStar.Matrix.w1_of_five
 
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -51,6 +55,8 @@ open Lean
   let mut proofs := 0
   let mut declarations := 0
   for name in env.header.moduleNames, data in env.header.moduleData do
+    if name.toString.startsWith "JumpStar" && !(joint.contains name) then
+      throwError "Unlisted joint module {name}"
     if (`MathProofs).isPrefixOf name || joint.contains name then
       if joint.contains name then
         proofs := proofs + 1
@@ -102,7 +108,12 @@ open HasseTreedepth.Param JumpStar.Matrix in
   unless pairs 3 == [(0,1),(0,2),(1,2)] &&
       arcs 2 [[true,true],[false,false]] == [(0,1),(1,0)] do
     throw (IO.userError "pair order, loop or asymmetric adjacency")
-  IO.println "matrix convention, pair order, source, final carries and threshold"
+  let names : List JumpStar.Matrix.Key :=
+    [(0,0,0,0),(1,1,0,1),(2,1,3,0),(2,2,3,0),(3,1,0,0),(4,1,1,0),(5,1,0,0)]
+  unless names.map (JumpStar.Matrix.emit 3 3 5 7 11 13 17 (pairs 3)) ==
+      [(0,1,334),(2,5,138),(2,3,258),(3,10,224),(5,7,23),(5,9,115),(8,10,82)] do
+    throw (IO.userError "synthetic item arithmetic or carry destination")
+  IO.println "matrix convention, pair order, six item families, both carries and threshold"
 
 open HasseTreedepth Param HasseJump.WeightedCNF JumpStar.Matrix in
 example (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
@@ -112,6 +123,16 @@ open HasseTreedepth Param HasseJump.WeightedCNF JumpStar.Matrix HasseJump.Anchor
 example (h : FPTComputable treeModel fours countFour) :
     ∀ P, SharpW1 treeModel P → FPTComputable treeModel P.base P.value :=
   sharp_of_four h
+
+open HasseTreedepth Param HasseJump.WeightedCNF in
+example (h : FPTComputable treeModel HasseJump.Modulator.forests HasseJump.Modulator.countTarget) :
+    ∀ P, SharpW1 treeModel P → FPTComputable treeModel P.base P.value :=
+  JumpStar.Matrix.sharp_of_five h
+
+open HasseTreedepth Param in
+example (h : FPTComputable treeModel HasseJump.Modulator.forests HasseJump.Modulator.countTarget) :
+    ∀ P, W1 treeModel P → FPT treeModel P :=
+  JumpStar.Matrix.w1_of_five h
 
 open HasseTreedepth Param HasseJump.WeightedCNF JumpStar.Matrix HasseJump.AnchorOrder in
 example (h : FPTComputable treeModel divFour.toParameterized residue) :
