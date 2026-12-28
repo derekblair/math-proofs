@@ -1,4 +1,4 @@
-"""Replay Feed.loadRow on complete marked records and their unread suffixes."""
+"""Replay Feed.loadRow in place and from Frame.roundTrip return callbacks."""
 from collections import Counter, deque
 from importlib.util import module_from_spec, spec_from_file_location
 from itertools import combinations, product
@@ -130,37 +130,141 @@ def synthetic():
     print("Synthetic full rows", counts)
 
 
-def replay(tree, b, tables, totals):
-    rows = iter(tables)
-    parameter = head(producer.unary(b-1), (1, 0))
-    w = (7*b+1).bit_length()
-
-    def access(table, i, side, counts, bag, width):
-        row = table[i]
+def deliver(b, parameter, rows, sources, counts):
+    bag, width = dimensions(parameter, counts)
+    recovered = []
+    for row, source in zip(rows, sources, strict=True):
         n, m = len(producer.slots.ghosts(row[1])), len(row[1])
         assert max(n, m) <= 3*b
-        tape = producer.frames.write(b, table[i:])+bytes([1, side, 0])
         expected = producer.frames.reference(row)[n+m+2:]
-        payload = load_row(bag, width, head(tape, (side, 0, 1)), n, m, expected, counts)
-        fields, decoded = producer.frames.admission.parse_child(b, m, w, payload)
+        payload = load_row(bag, width, source, n, m, expected, counts)
+        fields, decoded = producer.frames.admission.parse_child(b, m, len(width.live), payload)
         assert decoded == row
-        return fields
+        recovered.append(fields)
+    counts["groups"] += 1
+    if len(recovered) == 2:
+        x, y = recovered
+        counts["compatible"] += x.active == y.active and not any(
+            a and c for a, c in zip(x.covered, y.covered, strict=True))
+
+
+def round_trip(slots, tape, table, suffix, callback, meter):
+    """Input and output are whole packed tables. Only the return pass calls the client."""
+    b, stats = len(slots), Counter()
+
+    def turn(source, dst, visit):
+        pos = 0
+        while source[pos]:
+            (n, m, bits, end), copy = frame.reader(slots, source, pos+1, stats, "turn")
+            key = producer.frames.tagged(n, m, bits)
+            assert key == copy == source[pos+1:end]
+            dst = b"\1"+copy+dst
+            stats["emit"] += 1+len(copy)
+            if visit is not None:
+                visit(key)
+            pos = end
+        return dst, source[pos+1:]
+
+    calls = []
+
+    def returned(key):
+        calls.append(key)
+        callback(key)
+
+    outward, rest = turn(tape, b"\0", None)
+    assert outward == producer.frames.write(b, reversed(table)) and rest == suffix
+    one_way = stats["payment"]
+    restored, empty = turn(outward, b"\0"+rest, returned)
+    assert restored == tape and not empty and slots == [1]*b
+    assert calls == [producer.frames.reference(row) for row in reversed(table)]
+    assert stats["turn"] == 2*len(table)
+    assert stats["payment"] == 2*one_way
+    assert stats["emit"] == 2*(len(tape)-len(suffix)-1)
+    meter.update(trips=1, empty=not table, invokes=stats["turn"],
+                 frame_work=stats["payment"], emit=stats["emit"])
+    return restored
+
+
+def schedule(b, parameter, tables, meter):
+    counts = Counter()
+    oracle = iter(product(*(reversed(table) for table in tables)))
+    tails = (b"\1\0\0", b"\1\1\0")
+    tapes = [bytes(producer.frames.write(b, table))+tails[i] for i, table in enumerate(tables)]
+    slots = [[1]*b for _ in tables]
+    initial = tapes.copy()
+    start = meter["frame_work"]+meter["marker_work"]
+
+    def group(*keys):
+        rows = next(oracle)
+        assert keys == tuple(map(producer.frames.reference, rows))
+        sources = []
+        for key in keys:
+            source = head(key)
+            source.put(1)
+            meter["marker_work"] += 2
+            sources.append(source)
+        deliver(b, parameter, rows, sources, counts)
+
+    def outer(key):
+        if len(tables) == 1:
+            group(key)
+        else:
+            # Retain the returned tape and the renewed slot stack for the next pass.
+            tapes[1] = round_trip(slots[1], tapes[1], tables[1], tails[1],
+                                  lambda right: group(key, right), meter)
+
+    tapes[0] = round_trip(slots[0], tapes[0], tables[0], tails[0], outer, meter)
+    assert next(oracle, None) is None and tapes == initial
+    assert all(s == [1]*b for s in slots)
+    # Independent price from the row dimensions. Frame.turn accounts for
+    # payment only, so record its existing emit writes separately.
+    _, depth, init = frame.depth_marks([1]*b)
+    d = len(depth)
+
+    def payment(row):
+        n, m = len(producer.slots.ghosts(row[1])), len(row[1])
+        w = producer.frames.admission.row_width(b, m, d)
+        k = n+m+2+w
+        scan = init+5*(n+1)+7*m+5+b*(7*d+8)+1+m*(3*(7*d+1)+5)+1+3*d+1+7*w+1
+        return scan+5*k+1+49*k*(k-1)//2+123*k+6+7*b+1
+
+    cost = 2*sum(map(payment, tables[0]))
+    inner = 2 if len(tables) == 1 else 2*sum(map(payment, tables[1]))+4*len(tables[1])
+    assert meter["frame_work"]+meter["marker_work"]-start == cost+len(tables[0])*inner
+    return counts
+
+
+def empty_sides():
+    parameter = head((0,), (1, 0))
+    rows = [((producer.slots.OFF,), ()), (((0, 0),), ())]
+    meter, counts = Counter(), Counter()
+    for tables in ([[]], [rows], [[], []], [[], rows], [rows, []], [rows, rows[::-1]]):
+        counts.update(schedule(1, parameter, tables, meter))
+    assert meter["trips"] == 10 and meter["empty"] == 5
+    assert counts["groups"] == 6 and meter["marker_work"] == 20
+    print("Synthetic table schedules", meter, counts)
+
+
+def replay(tree, b, tables, totals, meters):
+    rows = iter(tables)
+    parameter = head(producer.unary(b-1), (1, 0))
 
     def visit(node):
         op, children = node
         subs = [visit(child) for child in children]
         if op[0] in totals:
-            counts = totals[op[0]]
-            counts["nodes"] += 1
+            counts = Counter()
             for indices in product(*(range(len(table)) for table in subs)):
-                bag, width = dimensions(parameter, counts)
-                fields = [access(table, i, side, counts, bag, width) for side, (table, i) in
-                          enumerate(zip(subs, indices, strict=True))]
-                counts["groups"] += 1
-                if op[0] == "join":
-                    x, y = fields
-                    counts["compatible"] += x.active == y.active and not any(
-                        a and c for a, c in zip(x.covered, y.covered, strict=True))
+                keys, sources = [], []
+                for side, (table, i) in enumerate(zip(subs, indices, strict=True)):
+                    tape = producer.frames.write(b, table[i:])+bytes([1, side, 0])
+                    keys.append(table[i])
+                    sources.append(head(tape, (side, 0, 1)))
+                deliver(b, parameter, keys, sources, counts)
+            scheduled = schedule(b, parameter, subs, meters[op[0]])
+            assert scheduled == counts
+            totals[op[0]].update(scheduled)
+            totals[op[0]]["nodes"] += 1
         return next(rows)
 
     visit(tree)
@@ -180,7 +284,9 @@ def fixtures():
 
 if __name__ == "__main__":
     synthetic()
+    empty_sides()
     totals = {"add": Counter(), "join": Counter()}
+    meters = {"add": Counter(), "join": Counter()}
     checked = Counter()
     # Use the producer through table generation. The linker has a separate replay.
     for edges, bags in fixtures():
@@ -193,12 +299,15 @@ if __name__ == "__main__":
         parsed, _, _, rest = producer.read(bits, q, b, v, s, len(tree))
         assert not rest
         tape, tables = producer.produce(parsed, b, v, s, m, Counter())
-        replay(parsed, b, tables, totals)
+        replay(parsed, b, tables, totals, meters)
         checked.update(trees=1, nodes=len(tables), description=len(tape))
     assert checked == Counter(trees=13, nodes=129, description=152043)
     assert totals["add"]["groups"] == 140
     assert totals["join"]["groups"] == 215 and totals["join"]["compatible"] == 79
     print("Producer tables", checked)
     for op, counts in totals.items():
+        meter = meters[op]
         assert counts["restored"] == counts["groups"]*(2 if op == "join" else 1)
+        assert meter["marker_work"] == 2*counts["restored"]
         print(op, "full rows", counts)
+        print(op, "round trips", meter)

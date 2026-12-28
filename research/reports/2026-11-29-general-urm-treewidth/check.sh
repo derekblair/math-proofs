@@ -1015,6 +1015,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMFeedNest \
         URMRosterSupply \
         URMRosterSchedule \
+        URMRosterPassCost \
+        URMRosterRoute \
         URMDecisionAdmission \
         URMDecisionSolver \
         URMSerialExact \

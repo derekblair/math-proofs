@@ -40,6 +40,8 @@ theorem decision_solver :
             Sieve.run (entry v) 0 0 = (.halt (ask v),j,(ask v).receipt.transfer+
               (ask v).total+Sieve.session n produced.guard produced.program.value) ∧
             interpret (entry v) 0 0 = (.halt (ask v),j,(ask v).receipt.transfer+(ask v).total) ∧
+            scheduledWork t B td a Q D ≤ earlier t B td a Q D (sizeBits m k) v +
+                admissionWork t B td a Q D ∧
             (ask v).charge (earlier t B td a Q D (sizeBits m k) v)+j+
                 compatibilityWork t B td a Q D + admissionWork t B td a Q D ≤
               ceiling degree t (xs.length+B+2)) ∧
@@ -86,6 +88,7 @@ theorem decision_solver :
     have room : Room.throughout n produced.program.value.steps (entry v) :=
       Room.named valid B a Q D (sizeBits m k) (request v)
     exact ⟨j,tr,room,log,paid,Sieve.exact_run paid,halt,
+      scheduled_le t B td a Q D (sizeBits m k) v,
       include_admission (k := degree) (t := t) (R := xs.length+B+2) (z := ask v) (by omega)
         ((Nat.add_le_add_left ticks _).trans (bound valid B a Q D (sizeBits m k) v))
         (compatibility_le valid B a Q D (sizeBits m k) v)
