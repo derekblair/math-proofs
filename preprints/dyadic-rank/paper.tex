@@ -12828,4 +12828,138 @@ They assume two marked tapes and access to the resulting
 digits at the guard. Wiring, other controller storage,
 page conversion and the rest of the solver remain separate.
 \endgroup
+
+\page{How many signatures occur at one cut?}
+\begingroup\small
+The pairs in Section 254 have many distinct global
+neighborhoods. Their local behavior is simpler.
+For sibling intervals $S,T$ define
+\[
+    L_{S,T}(x)=N(x)\cap T\quad (x\in S).
+\]
+Use distinct neighbors even if the raw list has
+repetitions. Write $\rho$ for the rational rank of the
+binary rectangle from $S$ to $T$.
+
+\head{Distinguishing columns.}
+Select a row basis of the transpose by the sparse Gram
+plan on the supports $\{x\in S:y\in N(x)\}$ for $y\in T$.
+Agreement of two rows on these columns implies agreement
+on every column. Indeed in the integer projection
+identity the selected submatrix is multiplied by the
+stored table, yielding the original transpose scaled by
+a nonzero Gram determinant. Equal columns on the selected
+rows remain equal after multiplication and cancellation.
+Thus restriction to the selected columns injects the
+signatures into a power set on at most $\rho$ elements.
+In particular
+\[
+              |\{L_{S,T}(x):x\in S\}|\le 2^\rho .
+\]
+This is \code{MomentTag.count\_le}. The projection
+identity is used for certification only.
+
+\head{Two ways to use this fact.}
+With the transposed supports given, sampling after
+selection takes at most $|S|\rho$ membership probes.
+Let $e$ be the raw length, $H$ the depth, and
+$D=H+\lceil\log_2(\max(1,n))\rceil+2$.
+For $r\ge1$ bounding both ranks at every split, the
+sparse plan tariff at $w>0$ plus these probes over both
+orientations is at most
+\[
+        2(H+1)re + \big((H+1)D(2r)^w+r\big)nH .
+\]
+Each distinct arc crosses at most one split.
+See \code{MomentTag.total\_le}. This is an abstract
+selection charge. The writer below uses a second route,
+discovering full row signatures with one dictionary per
+level and using rank only in the estimate.
+\endgroup
+
+\page{Splitting the roles as well as the vertices}
+\begingroup\small
+Consider a finite set of $k$ roles with required directed
+arcs $E$. For an active subset $A$, vertex interval $X$
+and tests $M_i(x)$, let $Z(X,A,M)$ sum
+$\prod_{i\in A} z_{i,f(i)}$ over injections of $A$ into
+$X$ satisfying all tests and all arcs internal to $A$.
+An inactive role has a fixed dummy value in the proof,
+which contributes no weight and participates in no test.
+
+\head{One term per report.}
+Split $X$ into disjoint children $S,T$. For $B\subseteq A$
+put $C=A\setminus B$. Send $B$ to $S$ and $C$ to $T$.
+When both are nonempty, the available reports are
+\[
+  \mathcal U=\{\varnothing\}
+       \cup\{L_{S,T}(x):x\in S\}
+       \cup\{L_{T,S}(y):y\in T\}.
+\]
+Choose one $u_i\in\mathcal U$ per active role. Inactive
+coordinates are blank. If either child receives no roles,
+use only the all-blank report and treat signatures toward
+that child as blank.
+
+For $i\in B$ and $x\in S$ retain $M_i(x)$ and also require
+the outgoing signature of $x$ to equal $u_i$. For every
+$j\in C$ with $E(j,i)$ require $x\in u_j$. Write $M^S$
+for these tests and define $M^T$ with the sides exchanged.
+Then
+\[
+ Z(X,A,M)=\sum_{B\subseteq A}\sum_u
+                Z(S,B,M^S) Z(T,C,M^T).
+\]
+Each placement determines a unique split and report.
+Restricting it gives two accepted placements. Conversely,
+splicing any such pair preserves injectivity by disjointness.
+A required crossing arc is checked at its receiver
+against the sender's certified report. The monomial
+factors because $B,C$ partition $A$. This proves
+\code{fiber} and \code{split\_mass} over any commutative
+ring. No agreement of weights across vertices is required.
+\endgroup
+
+\page{The length of the recursive program}
+\begingroup\small
+Use the depth $H$ of the order, allowing an empty child
+of a singleton. An empty active set returns one at once.
+At depth zero, an interval contains at most one vertex.
+Return zero for two or more roles. For a single role
+sum over the eligible vertex, checking any required loop.
+The two leaf sums with their zero initializers cost at most
+six instructions. At positive depth use the two sums and
+one multiplication per report in Section 259. Literals
+are zero or one.
+
+\head{A depth polynomial.}
+Put $F=(2\cdot 2^r+1)^k$ and $K=11+2^k(4F+2)$.
+For remaining depth $d$ and $a$ active roles write
+\[
+                 L(d,a)=2^d\big(K(d+1)\big)^a .
+\]
+The bound counts the full formula with repeated subtrees.
+In particular it assumes no reuse of a computed subproblem.
+
+For a call at $(d+1,a+1)$ put $X=L(d,a+1)$ and
+$Y=L(d,a)$. The two splits sending all roles to one
+shore have one report each. Each costs at most $X+5Y$
+including the addition to the outer sum. A proper split
+leaves at most $a$ roles on either side. Its inner sum
+with the outer addition costs at most
+\[
+                 2+F(2Y+2)\le(4F+2)Y .
+\]
+There are at most $2^k$ such splits. Including the
+outer zero gives the bound $2X+KY$. This fits
+$L(d+1,a+1)$ since the base of the power increases by
+$K$ and the prefactor doubles. This is the induction
+in \code{allowance\_step}, \code{branch} and
+\code{build\_size}.
+
+The two exceptional splits are essential to this argument.
+Charging $F$ reports to a branch carrying all the roles
+would introduce a factor depending on rank at each
+of the $H$ levels.
+\endgroup
 \end{document}
