@@ -47,8 +47,9 @@ theorem covers_actions (c : Code K L) (s : Store K) : Covers s (actions c s) := 
       | cons a xs =>
         rw [e,List.cons_append] at eq
         exact ⟨tail,(List.cons.inj eq).2⟩
-    · rw [front,if_neg h]
-      exact ⟨tail,(Function.update_of_ne h _ _).symm.trans eq⟩
+    · refine ⟨tail,?_⟩
+      rw [front,if_neg h]
+      simpa only [v,Function.update_of_ne h] using eq
   | take k f ih =>
     let v := Function.update s k (s k).tail
     intro j
@@ -56,13 +57,13 @@ theorem covers_actions (c : Code K L) (s : Store K) : Covers s (actions c s) := 
     rw [actions]
     by_cases h : j = k
     · subst j
-      rw [front_pop,List.append_assoc]
-      change Function.update s k (s k).tail k = _ at eq
-      rw [Function.update_self] at eq
       refine ⟨tail,?_⟩
-      rw [← eq]
+      change Function.update s k (s k).tail k = front (actions (f (s k).head?) v) k ++ tail at eq
+      rw [Function.update_self] at eq
+      rw [front_pop,List.append_assoc,← eq]
       cases s k <;> rfl
-    · rw [front,if_neg h]
-      exact ⟨tail,(Function.update_of_ne h _ _).symm.trans eq⟩
+    · refine ⟨tail,?_⟩
+      rw [front,if_neg h]
+      simpa only [v,Function.update_of_ne h] using eq
 
 end HasseCounting.Stack.Replay.Batch

@@ -90,13 +90,13 @@ theorem execute_front (c : Code K L) (same : SplitAt s p t) (short : Covers p (a
         exact same j
     rw [actions] at short
     have smaller := push_cover (covers_actions q (Function.update s k (b :: s k))) short
-    obtain ⟨acts,rest⟩ := ih next smaller
+    obtain ⟨acts,rest⟩ := @ih _ _ next smaller
     rw [actions,actions,acts]
     exact ⟨rfl,rest⟩
   | take k f ih =>
     rw [actions] at short
     obtain ⟨bit,next,smaller⟩ := pull_cover same short
-    obtain ⟨acts,rest⟩ := ih (s k).head? next smaller
+    obtain ⟨acts,rest⟩ := @ih (s k).head? _ _ next smaller
     rw [actions,actions,execute,execute,bit,acts]
     exact ⟨rfl,rest⟩
 
