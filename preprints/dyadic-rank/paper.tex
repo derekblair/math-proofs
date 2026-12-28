@@ -17438,4 +17438,636 @@ arguments. The unrestricted fast bound on all
 role profiles and the remaining physical costs
 are open.
 \endgroup
+
+\page{Forming the packed addresses}
+\begingroup\small
+Retain $h=\mathrm{bits}(n)$ and $k=2+p$.
+Write $A$ for the address width called $D$ in Section 348,
+and $D$ for the input allowance called $B$ there. Thus
+\[
+ A=h+\mathrm{bits}\bigl(k(3h)+1+6h+2\bigr),
+ \qquad D=n+1+e .
+\]
+The bound of that section includes the first unused
+address. This lets a uniform loop increment its cursor
+after every bit, including the last.
+
+\head{From an index to a field.}
+Supply a column base $a$ and a stride $w$ bits.
+For $i<n$, \code{Cursor.seek} forms $iw$ from the
+$h$ digits of $i$ using two $A$-column additions per
+digit. One further addition forms $a+iw$.
+The address arithmetic of \code{Flat} returns an empty
+option on overflow. For $a+nw<2^A$, the initial word
+and every cursor word up to $a+(i+1)w$ are present.
+Consequently the default index of an absent word
+is never used on these accesses.
+
+\head{Moving the bits.}
+For a read, load the bit at the cursor and concatenate
+it below the result for the remaining $w-1$ digits.
+For a write, separate the low digit, update the bank
+there and pass the changed bank to the remaining call.
+Induction gives the old field read and the old field
+update, respectively, on arbitrary contents. Each
+uses $w$ probes and
+\[
+ (2h+1+w)A \le 4wA
+\]
+address-adder columns, since a field actually visited
+has $1\le h\le w$. When $n=0$ there is no such index.
+The bound uses the occupied layout, so adding unused
+cells at the end does not increase it.
+
+\head{Scope.}
+The supplied bases and widths still need construction.
+The code counts the address adders separately from the
+address bits charged at the port in Section 348.
+\endgroup
+
+\page{Replaying the component search with cursors}
+\begingroup\small
+A call carries its value, the number of bit probes and
+the number of address-adder columns. The assertion
+\code{Bill} specifies the value and the exact probe
+count $P$ and bounds the third component by $4AP$.
+If the next call starts from the specified value, the
+two assertions compose by adding probe counts. Thus
+a bound for a read can be used even when its value
+chooses the next address.
+
+\head{The changing bank.}
+Initialize the four columns and visit the raw arcs in
+order. The new name of each losing vertex and the
+successor used to continue along the losing list both
+pass through Section 360. The grouped additions read
+the name and the previous sum in the current bank.
+After both sums a test reads the name, the arc total
+and the record total, using $6h+2$ probes per vertex.
+The next test starts on the tape returned by the
+previous comparison. The preservation of the packed
+interval beyond the stack is the one in Section 347.
+
+\head{Two uses.}
+With $p\ge3$, $M\ge1$, loopless input and weights
+of magnitude at most $M$, use the answer length
+$Y=kn(\mathrm{bits}((nM)^k)+1)$. In the full
+search \code{Cursor.execute} has the very same
+reply as the writer of Section 348, including a
+refusal. For $\pi,\eta$ as there and $\sigma=4A\pi$,
+the extra charge is between zero and $D\sigma$.
+It is zero if the initial probe of $Y$ cells fails.
+Thus the coefficient $Z$ of Section 338 suffices
+at rate $\rho+\eta+\sigma$.
+
+The second use, \code{Cursor.once}, builds the
+columns and tests just $j=1$, or threshold two.
+It transmits the switches from that bank. The cost
+fits $D(\eta+\sigma)+6n$ by using the full
+probe allowance. The empty input needs no threshold
+bit at any vertex. This single test will run after
+deleting all incidences of a chosen set.
+\endgroup
+
+\page{Seven rectangles for a shared set}
+\begingroup\small
+Let $S$ be any set of vertices and let $L,R$ partition
+its complement. Assume there is no arc in either
+direction between $L$ and $R$. Put $G_L,G_R$ equal
+to the subgraphs on $S\cup L,S\cup R$, respectively,
+and let $G_*$ keep exactly the arcs incident to $S$.
+Keep all vertices in the original order and filter
+each list without removing repetitions. For a rectangle
+$X\times Z$, zero the source weight off $X$ and
+the target weight off $Z$. Keep every middle weight.
+Use the following seven calls.
+\[
+\begin{array}{ccc}
+ \text{source}&\text{target}&\text{input}\\ \hline
+ S&S&G_*\\
+ S&L&G_L\\
+ S&R&G_R\\
+ L&S\cup L&G_L\\
+ L&R&G_*\\
+ R&S\cup R&G_R\\
+ R&L&G_*
+\end{array}
+\]
+\head{Why the path sets agree.}
+Between two vertices in $S$, each of the two arcs
+meets $S$. Between opposite ordinary sides every
+middle vertex must lie in $S$, since otherwise the
+two arcs would force its colour to be both colours.
+In each remaining case an ordinary endpoint forces
+every middle outside $S$ to lie on its side. The
+reverse inclusions follow by filtering.
+
+\head{Signed pins.}
+Every ordered pair lies in exactly one rectangle.
+On that rectangle the admissibility predicate agrees
+for every tuple of middles, including its injectivity
+and endpoint exclusions. Off the rectangle the
+monomial vanishes. Multiplying by a pin indicator
+at any role and summing proves the seven-term
+identity even with signed weights. The identity
+allows $p=0$ and $|S|\ge p$. At $p=3$ three
+middles in $S$ may alone supply six assignments
+between opposite sides. Omitting that call loses
+all six. No symmetry assumption was used.
+\endgroup
+
+\page{Storing the seven signed answers}
+\begingroup\small
+Denote a leaf by its two endpoint sets.
+Write $A_L=S\cup L$, $A_R=S\cup R$.
+Use the following parentheses for the additions.
+\[
+ \bigl(SS+(SL+SR)\bigr)
+   +\bigl((LA_L+LR)+(RA_R+RL)\bigr).
+\]
+The graph is implicit at a leaf. Each inner plus
+joins disjoint choices of one endpoint with the
+other choice fixed. In particular the two lateral
+sums allow every target, so that their sum allows
+every ordinary source.
+
+\head{Range at intermediate nodes.}
+Use loopless lists, $M\ge1$, weights of magnitude
+at most $M$ and $p>0$ for the writer. Every node
+is the pin table of a rectangle on the original
+input. Its weights still obey the original bound.
+Thus the signed addition in Section 353 fits the
+original field at each node, even with cancellation.
+There is no factor of seven in the output length
+and no division by a multiplicity.
+
+\head{Space and failures.}
+A leaf uses the five-way writer. If a left child
+with request $C_l$ succeeds, retain its first $Y$
+cells and run the right child on the returned
+suffix. For right request $C_r$ the parent accepts
+exactly at lengths at least
+\[
+ C=\max(C_l,Y+C_r).
+\]
+A left refusal ends that call. A right refusal is
+possible after the left write. In both cases the
+charge plus request bound follows by $C\le C_l+C_r$
+and the two child bounds, with $22Y$ for positioning
+and addition. On success the parent stores the sum,
+keeps the length and preserves the suffix from $C$.
+These claims compose up the tree in
+\code{MomentSep.seven\_good}. Its six joins add
+at most $132Y$ to the sum of leaf budgets.
+If every leaf request is at most $C_0$ the root
+requests at most $C_0+3Y$.
+\endgroup
+
+\page{When seven calls cost less}
+\begingroup\small
+For input $G$ and weights $v$, write $s(G,v)$ for
+the least of the five counts in \code{MomentScout.score}.
+Its coefficient is $n+1+e_G+s(G,v)$ where $e_G$
+counts raw list occurrences. Write $s_0$ for the
+original score and $s_7$ for the sum of the seven
+scores with their respective endpoint masks.
+
+\head{Counting the overlap.}
+Let $a$ count occurrences meeting $S$ and $c$ count
+those with both endpoints in $S$, so $c\le a$.
+Closure gives
+\[
+ e_{G_L}+e_{G_R}=e+c,\qquad e_{G_*}=a.
+\]
+Indeed an occurrence internal to $S$ belongs to both
+side lists and every other occurrence to exactly one.
+This is a rowwise identity, including for repeated
+targets. Two calls use each side and three use $G_*$.
+The multiplicities for zero, one and two endpoints
+in $S$ are therefore $2,5,7$, respectively.
+
+\head{Exact comparison.}
+With $D=n+1+e$, the coefficients of the original
+and the seven calls are
+\[
+ \begin{aligned}
+ U_5&=D+s_0,\\
+ U_7&=D+\Delta+s_7,\qquad
+ \Delta=6(n+1)+e+3a+2c.
+ \end{aligned}
+\]
+In particular the input floor in the definition
+$Z_S=\max(D,\min(U_5,U_7))$ is redundant.
+The writer changes exactly when $s_0>\Delta+s_7$.
+If $s_0\le\Delta$, even seven zero scores cannot
+win. The comparison still surveys all eight calls.
+
+This accounts for the cost of sharing the vertices
+even though the seven endpoint rectangles are
+disjoint. The old two-call split in Section 352
+counted each raw entry once. Its argument for
+subtracting a common entry term would give an
+incorrect comparison here.
+\endgroup
+
+\page{Comparing eight surveys on words}
+\begingroup\small
+Let $i=\mathrm{bits}(e)$, $B=3h+i+5$.
+The filtered walk option gives $s(G,v)\le n^3$.
+For all eight inputs $e_G\le e$, and
+\[
+ U_5,\ U_7\ \le 7(D+n^3)<2^B .
+\]
+Indeed $n,e<2^{3h+i}$ and $n^3\le2^{3h+i}$,
+so the extra five bits suffice even at order zero.
+All partial prices are nonnegative and bounded
+by the corresponding full price.
+
+\head{An individual quote.}
+Run the survey, then count the raw occurrences
+of its input by a width-$B$ addition of zero with
+carry-in one for every occurrence. Add $n$ with
+carry-in one, then the returned score with
+carry-in zero. These $e_G+2$ additions include
+repetitions even when the survey found a much
+smaller support. The tally consumes the list of
+arcs. Supplying that list is a separate operation.
+
+\head{One tape.}
+Survey the original call first. Poll the seven
+leaves from left to right in the tree of Section 363,
+starting each survey on the preceding returned
+tape. Each of the six joins adds its two quotes.
+One comparison tests whether the second candidate
+is strictly cheaper, so a tie keeps the original.
+The resulting tape goes directly to the winner.
+The bound for the polls and comparison is
+\[
+ 8Ds+\left(\sum_G e_G+23\right)B
+ \ \le\ 8Ds+(8e+23)B ,
+\]
+where $s$ is the survey rate of Section 338 and the
+sum counts all eight calls. The constant is
+$8\cdot2+6+1$. Only the selected candidate executes
+its profile writes. \code{MomentSep.measure\_spec}
+uses $Y$ cells for the survey guarantee and keeps
+the suffix beyond them even on dirty input.
+\endgroup
+
+\page{Finding the set and choosing a writer}
+\begingroup\small
+Assume loopless input, $p\ge3$, $M\ge1$ and the
+weight bound of Section 361. For any $S$, erase all
+arcs incident to $S$. Run the single test of
+Section 361 on the result. Each weak component
+is monochromatic, so the partition away from $S$
+is closed. The seven calls read restrictions of
+the original lists. The erased lists serve only
+for discovery.
+
+\head{Cost on a given set.}
+Write $\lambda=\mathrm{lookupRate}$,
+$j=s+\lambda$, $u=\mathrm{ioRate}$ and use
+$F_0,\rho_5$ of Section 338. Put
+\[
+\begin{aligned}
+ P&=\eta+6+\sigma+8s+23B,\\
+ \rho_S&=F_0+(j+8\lambda)+P+132u+\rho_5 .
+\end{aligned}
+\]
+Here $8e+23\le23D$. The switch transmission costs
+at most $6n$, while $Y\le Du$ pays for the joins.
+The extra lookup and search terms are logical
+allowances. On a tape of length $v<Y$ the inner
+call refuses at $3v+1$. Otherwise it pays for the
+trial, the comparison and the winner, which can
+still refuse. In both cases charge plus request
+is at most $Z_S\rho_S$.
+
+\head{Dispatch without a supplied set.}
+Collect all rows of distinct outdegree $n-1$.
+If there are none, run the addressed full search.
+If exactly one, retain Section 355. With two or
+more, use their whole set as $S$. The initial
+logical search is paid even upon refusal, giving
+the combined rate
+\[
+ \widehat\rho=j+\max(\rho_S,\rho+\eta+\sigma,\rho_u).
+\]
+In the last branch Section 357 gives the previous
+coefficient $U_5$, and $Z_S\le U_5$. Thus
+\code{MomentSep.previous} retains every previous
+coefficient bound at this rate. The rate changes,
+so this statement alone gives no speed comparison.
+\endgroup
+
+\page{Restoring all universal vertices at once}
+\begingroup\small
+Assume symmetric loopless support. Each vertex of
+$S$ has all other vertices as neighbours. The raw
+multiplicities may still be asymmetric. In this
+section erase all arcs incident to $S$ to form $G'$.
+For any of the three restrictions use the diagonal
+with ones exactly on $S$ to witness a dictionary
+bound. These diagonal entries change the keys only.
+
+\head{The incidence graph.}
+In $G_*$ each augmented row at a vertex of $S$
+is the whole vertex set. Each remaining row is $S$.
+By symmetry the same holds for columns. The mixed
+diagonal selected by the survey does at least as
+well as this witness, hence each of the three
+incidence calls costs at most $D+4(n+1)$ in
+coefficient units.
+
+\head{Local bound on the first side.}
+Suppose that for each $x\in L$ the neighbours of
+$x$ in $G'$ have at most $d$ distinct full rows
+there. In $G_L$ each such neighbour gains exactly
+$S$. The neighbours from $S$ contribute only one
+additional augmented row, $S\cup L$. The label
+bounds at $x$ therefore give at most
+$3(d+1)\deg_{G_L}(x)$ records. Vertices in $R$
+have no incidences. At vertices in $S$ use the
+degree itself for each of the two counts.
+Writing $E(G_L)$ for the number of distinct arcs,
+the total record bound is
+\[
+ 3(d+1)E(G_L)+\sum_{x\in S}3\deg_{G_L}(x)^2.
+\]
+Thus each first-side call costs at most $D+a$ for
+$a=3(d+1)e+3|S|n^2$. The sum can be much better
+than this last simplification. Conversely, many
+high degrees can make even the sum too large.
+The next estimate avoids that term.
+\endgroup
+
+\page{Rows on one side and ranks on the other}
+\begingroup\small
+Continue with Section 367. Suppose the ordinary
+vertices in $L$ have at most $b$ distinct full
+rows in $G'$. In the augmented $G_L$ these rows
+all gain the same set $S$. The only further rows
+are $S\cup L$ at a shared vertex and the empty
+row at a padded vertex. Symmetry gives the same
+column bound. Either first-side call consequently
+costs at most $D+a$ for
+\[
+                    a=(b+2)^2(n+1).
+\]
+For instance, if $L$ consists of at most $g$
+complete multipartite groups with at most $d$
+parts each and no arcs between groups, a group
+and part determine the full row. Take $b=gd$.
+Empty parts and isolated vertices are allowed
+when the indicated labelling exists.
+
+\head{Two rectangles restore the other side.}
+Keep only the $R$ side of $G'$ with the same
+padding and order. Suppose each of its directed
+sibling blocks has rational rank at most $\ell$.
+On any disjoint shores $I,J$ the restored block
+of $G_R$ is the old block plus
+\[
+ {\bf1}_{I\cap S}{\bf1}_{J\cap(S\cup R)}^{\,t}
+       +{\bf1}_{I\cap R}{\bf1}_{J\cap S}^{\,t}.
+\]
+The two new rectangles have disjoint row sets.
+There is no diagonal correction because the shores
+are disjoint. Their ranks are at most one each.
+The same identity with the shores interchanged
+handles the reverse block. Induction down the given
+order gives sibling ranks at most $\ell+2$ everywhere,
+independent of the number of vertices restored.
+Here the blocks are those of the actual loopless
+graph. The auxiliary diagonal used for counting
+dictionary keys does not enter this identity.
+\endgroup
+
+\page{A conditional bound for the seven calls}
+\begingroup\small
+Let $H$ be the depth of the given order. Write
+\[
+ F(q,p)=(6q+1)^{k(k+1)/2-1},
+ \qquad q=2^{\ell+2}-1 .
+\]
+By the rank estimate used in Section 355 each
+restored second-side call has coefficient at most
+$D+2^HF(q,p)$. Apply Section 367 to the three
+incidence calls and either first-side estimate to
+the remaining two. The combined bound is
+\[
+ U_7\le 7D+12(n+1)+2a+2\cdot2^HF(q,p).
+\]
+All structural estimates refer to the original
+order. The algorithm need not find the ranks or
+the witnessing dictionary.
+
+\head{Fitting a quota.}
+Use $r\ge1$, $p\ge3$ and the rank scale $T_r$
+of Section 340. Set $Q_r=er+(n+1)T_r$.
+If $a\le Q_r$ and $F(q,p)\le T_r$, then
+$D\le Q_r$, $n+1\le Q_r$ and
+$2^HF(q,p)\le2(n+1)T_r$. The four terms above
+give at most $(7+12+2+4)Q_r=25Q_r$.
+
+In particular, let $S$ be the set found by
+distinct outdegree and $L,R$ the ordinary sides
+found at threshold two. Assuming the row and rank
+bounds of Section 368, it suffices that
+\[
+          (b+2)^2\le T_r,\qquad F(q,p)\le T_r.
+\]
+Then \code{MomentSep.ranked} bounds charge plus
+request of the comparison at this set by
+$25Q_r\rho_S$. This applies directly to the inner
+writer. With at least two universal vertices the
+dispatcher uses it at the combined rate. The
+conditions constrain the discovered partition.
+An arbitrary rank bound on the input has not been
+shown to imply them.
+\endgroup
+
+\page{Recovering the two-row split}
+\begingroup\small
+Use $p=3$, $n\ge1$, $r\ge2^{27}$, $e\ge7nr^3$
+and symmetric loopless support. Let $S$ be all
+universal vertices. Suppose a colouring closed
+off $S$ has the following properties after erasure.
+The false ordinary vertices form at most $r$
+complete multipartite groups of at most three parts
+as in Section 368. Every true component has
+strictly more than six records per distinct arc,
+in the sense $I_i>6E_i$. The true restriction in
+the original order has sibling ranks at most one.
+
+\head{Discovery.}
+At a false ordinary vertex the neighbours have
+at most two distinct full rows. Each component
+therefore satisfies $I_i\le6E_i$. Erased shared
+vertices are isolates and cannot be true. Closure
+and the strict reverse inequality on the remaining
+components force the test at two to recover exactly
+the given colouring. The group labels are only
+witnesses for this argument.
+
+\head{Numerics.}
+Take $b=3r$ and $\ell=1$ in Section 369.
+Now $q=7$ and $F(q,3)=43^{14}$. The first terms
+outside $7e$ satisfy
+\[
+ 19(n+1)+2(3r+2)^2(n+1)\le102nr^2\le6nr^3.
+\]
+Also $2^H\le4n$ and $8\cdot43^{14}\le(2^{27})^3$.
+Thus $2\cdot2^H43^{14}\le nr^3$.
+Together the excess over $7e$ is at most $7nr^3$,
+so $U_7\le8e$. With at least two universal
+vertices, \code{MomentSep.two\_rows} gives
+\[
+ \mathrm{charge}+\mathrm{request}\le8e\widehat\rho
+\]
+on every tape. This conditional conclusion includes
+the comparison with the original writer.
+\endgroup
+
+\page{Comparison with the one-vertex request}
+\begingroup\small
+Under Section 370 suppose also that $|S|\ge2$,
+$e\le8nr^3$ and the large-count hypotheses of
+Section 357 hold. In detail, the root count
+$\mathcal R$ on the reduced input satisfies
+\[
+ 16nr^5\le\mathcal R<\min(I,U,V,W)
+\]
+for the other four counts on their respective
+inputs. Thus the original score is $\mathcal R$,
+and
+\[
+ r^2 U_7\le64nr^5\le4\mathcal R.
+\]
+Since $r^2\ge4$, this gives $U_7<U_5=D+\mathcal R$,
+so the comparison actually selects the seven calls.
+With two universal rows the preceding one-vertex
+algorithm retains the original request $C_{\rm old}$.
+The forced-root storage bound gives
+$4\mathcal R<2C_{\rm old}$. Hence
+\code{MomentSep.bypass} gives
+$r^2U_7<2C_{\rm old}$. This compares a coefficient
+with a request before multiplying by the new rate.
+
+\head{Written specialization.}
+In Section 357 the two completed rows are the only
+universal ones. Every other vertex misses ordinary
+vertices of another component. Erasing both leaves
+the complete tripartite groups, with two vertices
+removed from one small part, and the old staircases.
+The inequalities of Section 356 place every
+staircase strictly above the threshold. Their
+padded restriction has the rank-one sibling
+bound of the staircase construction. The two
+erased vertices remain isolated. The occurrence
+bounds and the large root comparison in Sections
+356--357 give the required scales for powers of
+two $r\ge2^{40}$.
+
+This specialization relies on the written graph
+calculations. The source statements take the
+structural and numerical hypotheses explicitly.
+The limitation of Section 357 concerns a particular
+choice of writer and does not give a lower bound
+for all algorithms.
+\endgroup
+
+\page{Checking addresses, words and tape lengths}
+\begingroup\small
+\code{check\_packed\_address.py} compares the
+address construction with integer arithmetic in
+26,256 cases, including 21,970 overflows. On the
+5,307 inputs of Section 358 it runs 21,244 tests
+of the stored totals. The schedule visits 964,392
+fields and uses 5,382,108 bit probes. The address
+adders use 141,855,380 columns, within the sum
+237,027,224 of the $4A$ allowances per probe.
+These figures count address generation separately
+from the arithmetic on the stored contents.
+
+\head{Width and ties.}
+\code{check\_separator\_meter.py} uses synthetic
+scores and lengths to check the arithmetic in
+Section 365. The 10,678 trials include lengths
+up to $2^{15}$, 2,502 strict wins and 2,509 ties.
+The eight tallies together count 1,161,674
+occurrences. The tally, price and comparison
+operations take 34,680,646 columns in total.
+
+\head{Every refusal position.}
+Use a single signed field per answer and dirty
+the entire approved leaf workspace before returning
+its value. Vary the largest demand and try every
+tape length from zero through three cells beyond
+the root request. Out of 20,066 tapes, 1,600
+succeed and 13,044 reach a refusal after the first
+leaf has succeeded. Every leaf is the first to
+refuse in some test. The check verifies the exact
+acceptance condition, signed result on success,
+length and protected suffix. This isolates the
+tree controller from survey execution.
+
+\head{Rank restoration.}
+On symmetric inputs through order five the same
+model considers 4,880 closed colourings with
+shared vertices chosen among universal vertices.
+In 404 cases at least two are shared. The 129,448
+sibling comparisons include 136 increases of
+exactly two. Thus the additive allowance in
+Section 368 can be attained.
+\endgroup
+
+\page{Checking the signed split and the comparison}
+\begingroup\small
+For $p=2$, \code{check\_separator.py} enumerates
+4,166 directed supports through order four and
+1,100 symmetric supports through order five, using
+lists that may repeat targets. Of 587,798 ternary
+labellings, 248,258 are closed, 178,366 of these
+have $|S|\ge p$ and 53,656 have both ordinary
+sides nonempty. The raw multiplicity identity and
+1,737,806 masked calls give 4,359,160 checked pins.
+Of these, 261,730 are negative, 1,068 have nonzero
+terms cancelling to zero and 15,688 receive a
+nonzero term between opposite ordinary sides.
+
+Another 100 examples at order eight with repetitions
+and $0\le p\le4$ give 3,200 pins, including 422
+negative values and 24 cancellations. Two negative
+controls lose six assignments each, one by violating
+closure and the other by omitting the opposite-side
+call with all middles in $S$.
+
+\head{Testing actual choices.}
+On the six two-row variants of Section 359 the
+search recovers four intended splits but none wins.
+The original coefficients sum to 601,314 against
+856,178 for the seven calls. The large examples
+use 50 integer checks at powers $2^{40}$ through
+$2^{64}$, without materializing the graphs.
+
+Separately take two, three or four universal vertices
+over the disjoint union of a matching of $4m$ edges
+and a complete ten-partite graph with $m$ vertices
+per part, interleaving the parts. For $m=2,4,6,8,10$
+the search recovers all 15 splits and wins exactly
+the 12 with $m\ge4$. The totals are 1,868,555
+originally, 837,360 for seven calls and 831,847
+after selection. These are coefficients before rates.
+
+\head{Status.}
+The checks are independent of Lean. Sections
+360--373 await compilation, an axiom audit and
+kernel replay. The unrestricted fast profile bound
+remains open. Distinct-degree discovery, mask and
+summand staging, layout generation, representation
+changes, dictionaries and remaining control still
+need physical costs.
+\endgroup
 \end{document}
