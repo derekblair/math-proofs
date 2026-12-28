@@ -45,8 +45,9 @@ theorem jumps_le (f : Fin n → Fin n) (t : ℕ) (x : Fin n) (i : ℕ) (hi : i <
     change min (jumps f t x).2 (jumps f t (jumps f t x).1).2 ≤ _
     by_cases h : i < 2^t
     · exact (min_le_left _ _).trans (ih x i h)
-    · have ha := ih (jumps f t x).1 (i-2^t) (by omega)
-      rw [jumps_next,← Function.iterate_add_apply,Nat.sub_add_cancel (le_of_not_gt h)] at ha
+    · rw [jumps_next]
+      have ha := ih (f^[2^t] x) (i-2^t) (by omega)
+      rw [← Function.iterate_add_apply,Nat.sub_add_cancel (le_of_not_gt h)] at ha
       exact (min_le_right _ _).trans ha
 
 end DyadicRank.Sieve.Pinned

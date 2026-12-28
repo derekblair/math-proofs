@@ -27,8 +27,8 @@ def leastImage (f : Fin n → Fin n) (x : Fin n) := (jumps f (bits n) x).2
 theorem leastImage_le (f : Fin n → Fin n) (x : Fin n) (k : ℕ) :
     leastImage f x ≤ f^[k] x := by
   obtain ⟨i,j,hij,hj,he⟩ := jump_collision f x
-  induction k using Nat.strong_induction_on with
-  | h k ih =>
+  induction k using Nat.strongRecOn with
+  | ind k ih =>
     by_cases hk : k < n
     · exact jumps_le f _ x k (hk.trans (Batch.lt_two_pow n))
     · have ha := ih (k-j+i) (by omega)

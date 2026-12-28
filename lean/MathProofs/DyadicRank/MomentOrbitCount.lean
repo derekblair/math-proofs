@@ -4,7 +4,7 @@ import MathProofs.DyadicRank.MomentOrbitPins
 of representative vertices and representative roles. -/
 noncomputable section
 namespace DyadicRank.Cache.Slots.Deferred.Direct
-open Finset Route Sieve.Pinned
+open Finset Route Sieve Sieve.Pinned
 variable {n p M : ℕ}
 
 def fixedSites (ρ : Fin n → Fin n) := univ.filter fun x => ρ x = x
@@ -19,7 +19,7 @@ theorem orbitPins_product (d : PinDegrees n) {w : Rows n p} (hw : ∀ j, small M
   let a : Finset (Role p) := univ.image (@Sum.inl Bool (Fin p))
   have ha : a.card ≤ 2 := by
     refine card_image_le.trans ?_
-    rw [card_univ,Fintype.card_bool]
+    simp
   have hk : (middleKeys M w).card ≤ (middleHeads M w).card := by
     rw [middleKeys]
     exact card_image_le
