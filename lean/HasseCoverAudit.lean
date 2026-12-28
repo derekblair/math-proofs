@@ -450,6 +450,9 @@ import HasseWidthSubmission
 import HasseWidthAcceptance
 import HasseWindowIndex
 import HasseIndexedHalt
+import HasseStrictObservation
+import HasseStreamGaps
+import HasseStreamWindows
 import HasseStrictWidth
 import HasseStrictIndex
 import HasseStrictRepack
@@ -879,6 +882,9 @@ open Lean
     `HasseWidthAcceptance,
     `HasseWindowIndex,
     `HasseIndexedHalt,
+    `HasseStrictObservation,
+    `HasseStreamGaps,
+    `HasseStreamWindows,
     `HasseStrictWidth,
     `HasseStrictIndex,
     `HasseStrictRepack,
@@ -4581,6 +4587,14 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.strict_run
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.strict_width
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.strict_cut
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.check_interval
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.check_ranges
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.credited_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.complete_ranges
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.complete_ranges_halt
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.strict_predict
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.observe_ranges
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.observed_full
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.duration
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.window
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.plan_iff
