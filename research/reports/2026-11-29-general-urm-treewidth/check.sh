@@ -946,6 +946,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMSievePlay \
         URMRoomFiles \
         URMRoomDeck \
+        URMSpanReader \
         URMRoomSolve \
         URMSieveReply \
         URMSieveProbe \
