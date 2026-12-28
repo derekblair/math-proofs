@@ -15,13 +15,16 @@ class Compact:
         self.table = bytearray(self.d*slots)
         self.data = bytearray(capacity)
         self.probes = 0
+        self.other = 0
 
     def length(self, i):
         assert 0 <= i < self.m
+        self.other += self.d
         return sum(self.table[i*self.d+j] << j for j in range(self.d))
 
     def set_length(self, i, w):
         assert 0 <= i < self.m and 0 <= w < 1 << self.d
+        self.other += self.d
         for j in range(self.d):
             self.table[i*self.d+j] = (w >> j) & 1
 
@@ -35,16 +38,24 @@ class Compact:
             self.data[dst+j] = self.data[src+j]
             self.probes += 2
 
-    def claim(self, w, x):
-        assert 0 <= x < 1 << w
+    def gate(self, w):
         i = 0
         while i < self.m and self.length(i):
             i += 1
         end = self.offset(self.m)
         if not w or i == self.m or end+w > len(self.data):
             return None
+        return i, end
+
+    def claim(self, w, x):
+        assert 0 <= x < 1 << w
+        available = self.gate(w)
+        if available is None:
+            return None
+        i, end = available
         pos = self.offset(i)
         self.move(pos, pos+w, end-pos)
+        self.other += w
         for j in range(w):
             self.data[pos+j] = (x >> j) & 1
         self.set_length(i, w)
@@ -59,9 +70,10 @@ class Compact:
         return True
 
     def read(self, i, w):
-        if not w or i >= self.m or self.length(i) != w:
+        if i >= self.m or self.length(i) != w or not w:
             return None
         pos = self.offset(i)
+        self.other += w
         return sum(self.data[pos+j] << j for j in range(w))
 
 
@@ -80,22 +92,27 @@ def explore(capacity, slots, stats):
         assert used <= capacity and bank.offset(slots) == used
         for i, w in product(range(slots+1), range(5)):
             hit = i < slots and w > 0 and live[i][0] == w
+            bank.other = 0
             assert bank.read(i, w) == (live[i][1] if hit else None)
+            assert bank.other == (i < slots)*bank.d + hit*(i*bank.d+w)
             stats['reads' if hit else 'guarded'] += 1
         for op in [*words, *range(slots+1)]:
             bank.table[:], bank.data[:] = table, image
-            bank.probes = 0
+            bank.probes = bank.other = 0
             new = list(live)
             moved = 0
             if isinstance(op, tuple):
                 w, x = op
                 reply = bank.claim(w, x)
+                gap = live.index(vacant) if vacant in live else slots
+                other = (min(gap+1, slots)+slots)*bank.d
                 if not w or vacant not in live or used+w > capacity:
                     assert reply is None
                     stats['zero' if not w else 'full' if vacant not in live else 'short'] += 1
                 else:
                     i = live.index(vacant)
                     assert reply == i
+                    other += (i+1)*bank.d+w
                     new[i] = (w, x)
                     moved = sum(k for k, _ in live[i+1:])
                     stats['inserts'] += 1
@@ -105,6 +122,7 @@ def explore(capacity, slots, stats):
                 i = op
                 hit = i < slots and live[i] != vacant
                 assert bank.drop(i) == hit
+                other = (i < slots)*bank.d + hit*(i+slots+1)*bank.d
                 if hit:
                     w = live[i][0]
                     new[i] = vacant
@@ -114,6 +132,7 @@ def explore(capacity, slots, stats):
                 else:
                     stats['idle' if i < slots else 'outside'] += 1
             assert bank.probes == 2*moved
+            assert bank.other == other
             if moved:
                 stats[direction] += 1
                 stats[direction+'_overlap'] += int(moved > w)
@@ -122,11 +141,43 @@ def explore(capacity, slots, stats):
             expected_data = prefix + image[len(prefix):]
             expected_table = b''.join(bits(w, bank.d) for w, _ in new)
             assert bank.data == expected_data and bank.table == expected_table
-            stats.update(edges=1, moved=moved)
+            stats.update(edges=1, moved=moved, other=other)
             state = (tuple(new), expected_data)
             if state not in seen:
                 seen.add(state)
                 todo.append((state, expected_table))
+
+
+def sizing():
+    """Positive widths are puts. Nonpositive codes drop the negated index."""
+    stats = Counter()
+    for ops in product((1, 2, 5, 0, -1, -3), repeat=4):
+        lengths = {}
+        m = c = 0
+        for code in ops:
+            if code > 0:
+                i = next(j for j in range(len(lengths)+1) if j not in lengths)
+                lengths[i] = code
+                m = max(m, i+1)
+                c = max(c, sum(lengths.values()))
+            else:
+                lengths.pop(-code, None)
+        stats['traces'] += 1
+        for slots, capacity in {(m, c), (m+1, c+1), (max(0, m-1), c), (m, max(0, c-1))}:
+            bank = Compact(capacity, slots)
+            for code in ops:
+                if code > 0:
+                    if bank.claim(code, 1) is None:
+                        assert m > slots or c > capacity
+                        stats['rejected'] += 1
+                        break
+                else:
+                    bank.drop(-code)
+            else:
+                assert m <= slots and c <= capacity
+                assert bank.offset(slots) == sum(lengths.values())
+                stats['accepted'] += 1
+    return stats
 
 
 def graph_calls():
@@ -140,6 +191,10 @@ def graph_calls():
         def start(k, i):
             rows = [[y for y in reversed(range(k)) if y != x and
                      (not sparse or (x+2*y) % 3)]*2 for x in range(k)]
+            # The signed wrapper makes a separate capacity test before packing.
+            before = bank.other
+            assert bank.gate(width(k))[0] == i
+            assert bank.other-before == (i+1+bank.m)*bank.d
             assert bank.claim(width(k), pack_graph(rows, p)) == i
             return rows
 
@@ -184,4 +239,5 @@ if __name__ == '__main__':
     assert all(counts[k] for k in ('zero', 'full', 'short', 'idle', 'outside', 'exact_fit',
                                    'right_overlap', 'left_overlap', 'right_adjacent', 'left_adjacent'))
     print('reachable', dict(counts))
+    print('sizing', dict(sizing()))
     print('signed', dict(graph_calls()))
