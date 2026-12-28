@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--517}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--519}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -93,7 +93,7 @@ and two isolated edges at $47$ incidences with seven triples
 and at least three doubles, and determine the positions of
 the two distinct double labels. Sections 496--507 exclude
 $(5,23,41)$ at both $127$ and $128$ edges. At $(4,24,39)$
-they leave three triples and three doubles. Sections 508--517
+they leave three triples and three doubles. Sections 508--519
 exclude $(5,23,40)$ at $129$ edges and force a perfect matching
 among the triples at $(5,23,41)$ and $130$ edges.
 Section references below refer to the main manuscript.
@@ -7360,10 +7360,29 @@ This gives
 \]
 a contradiction. At $(5,23,40)$ and $130$ edges there are
 five triples and a double. At $(5,23,41)$ and $129$ or $130$
-edges all six positive vertices are triples. At $130$ edges
-they exhaust the deficit. Section 368 forces $n(x)\ge1$ on
-$T$, while Section 502 gives $M\le6$. Thus $T$ induces three
-disjoint edges.
+edges all six positive vertices are triples. At $129$ edges
+there are only two spare units. A vertex of degree five must
+be a triple, since it would otherwise spend three units.
+It pays one spare unit, leaving at most one for its neighbors,
+whose deficit is at least four. Thus it sees at least two triples
+and is the unique center by Section 502. At $130$ edges
+the triples exhaust the deficit. Section 368 forces $n(x)\ge1$
+on $T$, while Section 502 gives $M\le6$. Thus $T$ induces
+three disjoint edges and all other vertices have degree eight.
+
+\section*{The final unit of deficit (Sections 518--519)}
+
+At $(5,23,40)$ and $130$ edges there are twelve units of deficit
+against positive weight eleven. A missing degree at a blank
+or private vertex would leave all five triples at degree six.
+Thus $G\ge 10+3=13$ by Section 238. Equivalently, charge
+$g+2(8-d)$ at each vertex. This is at least six on triples,
+two on doubles and five at a blank or private vertex of
+degree below eight, giving $G+24\ge5\cdot6+2+5$.
+But $w\ge4+2G\ge30$ contradicts the matching bound $w\le28$
+of Section 510. Every blank and private vertex therefore has
+degree eight. The last unit is spent either on the double
+or on one triple.
 
 The independent check \texttt{five129.py} uses all $5789$
 triangle-free graphs on six labeled vertices. In the case
@@ -7379,5 +7398,5 @@ three with Sections 192--195.
 \noindent Tranche 78 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 517.
+coordinator builds through Section 519.
 \end{document}

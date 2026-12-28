@@ -37,6 +37,8 @@ def prices():
             if i <= 2:
                 assert b+3*(8-d) <= g+2*(d == 5)+7*(i == 2)
             if i <= 3:
+                outside = i <= 1 and d < 8
+                assert 2*d+6*(i == 3)+2*(i == 2)+5*outside <= g+16
                 f = i == 3 and d == 5
                 assert 24 <= g+3*d+4*(i == 3)+5*f+3*(8-d)*(i == 2)
                 assert 3*(d < 8) <= g+2*f+(i == 3)+3*(i == 2)
@@ -124,6 +126,7 @@ def high(family):
     # A quad would require two opposite doubles in at most three slots.
     assert (350-346)//2 > (16+10-23)//2
     count = 0
+    centered = 0
     for edges, nbr in family:
         # At 130 edges all twelve missing degrees lie on the six
         # triples. Use the two endpoint sums and the unique center.
@@ -132,12 +135,35 @@ def high(family):
         if any(33+4*(len(nbr[x])+len(nbr[y])) > 42+3 for x, y in edges):
             continue
         assert len(edges) <= 3
+        # At 129 edges there are two spare units. Even granting
+        # every other spare unit to its neighbors, a five needs
+        # two triple neighbors for four units of deficit.
+        for row in nbr:
+            if 2*len(row)+2-1 >= 4:
+                assert len(row) == 2
+                centered += 1
         if any(2*len(row) < 128+3-130 for row in nbr):
             continue
         assert all(len(row) == 1 for row in nbr)
         count += 1
-    assert count == 15
+    assert count == 15 and centered == 240
+    print('129 edges, possible centers', centered)
     print('130 edges and 41 incidences, perfect matchings', count)
+    # At 130 edges and forty incidences one spare unit is already
+    # spent at the double. Check all possible locations of the other.
+    labels = (3,)*5+(2,)
+    kept = set()
+    for d in product(*(range(5, 10-i) for i in labels)):
+        outside = 12-sum(8-k for k in d)
+        if outside < 0:
+            continue
+        g = sum(map(gain, labels, d))+3*outside
+        if outside:
+            assert g >= 13 and 4+2*g > 28
+            continue
+        kept.add((d[:5].count(5), d[5]))
+    assert kept == {(0, 6), (1, 7)}
+    print('130 edges and 40 incidences, triple fives and double degree', sorted(kept))
 
 
 def sparse():

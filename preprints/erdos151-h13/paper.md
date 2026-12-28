@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–517 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–519 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -5590,9 +5590,25 @@ Thus with five blanks and at most forty incidences, p ≤ 22 through 129 edges. 
 
 More generally let p ≥ 23 and e + s + t ≥ 175. A four-mark vertex sees at most one positive neighbor by §365. If it sees h, all h are doubles. Its neighbors need deficit at least 133 − e by §228. The remaining vertices need at least their total positive weight s + t − 34 − h. Thus e + s + t ≤ 173 + h, impossible.
 
-At (t,p) = (5,23) this leaves five triples and a double at 130 edges and forty incidences. At 41 incidences and either 129 or 130 edges all six are triples. At 130 they exhaust the twelve units of deficit. Section 368 forces a triple neighbor at each triple, and §502 bounds the degree sum in T by six. The triples form three disjoint edges.
+### 517   The possible center at 41 incidences
 
-### 517   Remaining combinations
+At (t,p,s) = (5,23,41) and either 129 or 130 edges all six positive vertices are triples. At 129 edges there are just two spare units. Any vertex of degree five must be a triple, since otherwise it would spend three spare units. It spends one itself and its neighbors need four units of deficit. At most one of these units can be spare. Thus at least two neighbors are triples, making this vertex the unique center by §502.
+
+At 130 edges the six triples exhaust the twelve units of deficit. All other vertices have degree eight. Section 368 forces a triple neighbor at each triple, and §502 bounds the degree sum in T by six. The triples form three disjoint edges.
+
+---
+
+# Where the last missing degree goes
+
+## Five blanks and 23 private vertices at 130 edges
+
+### 518   Forty incidences
+
+By §516 the six positive vertices consist of five triples and one double. Their total weight eleven leaves one of the twelve units of deficit unassigned. Suppose a blank or private vertex takes it. Then all five triples have degree six. By §238 they contribute ten to G, and the missing degree outside the support costs at least three more.
+
+Section 434 would require w ≥ 30. But §§508 and 510 give w ≤ 28. Thus every blank and every private vertex has degree eight. Either all six positive vertices have degree six or one triple has degree five, the double degree seven and the other triples degree six.
+
+### 519   Remaining combinations
 
 Section 515 removes (5,23,40) at 129 edges. The last column also uses §§263–264.
 
