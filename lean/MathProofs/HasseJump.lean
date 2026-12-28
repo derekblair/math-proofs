@@ -384,3 +384,10 @@ import MathProofs.HasseJump.AnnotationSparseIndex
 import MathProofs.HasseJump.AnnotationSparseSize
 import MathProofs.HasseJump.AnnotationSparseFork
 import MathProofs.HasseJump.AnnotationSparseTrials
+import MathProofs.HasseJump.BagDecode
+import MathProofs.HasseJump.BagCheck
+import MathProofs.HasseJump.BagCertificate
+import MathProofs.HasseJump.BagReportCheck
+import MathProofs.HasseJump.JumpWitnessCheck
+import MathProofs.HasseJump.SolutionCheck
+import MathProofs.HasseJump.SolutionCost
