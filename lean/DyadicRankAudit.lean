@@ -5455,6 +5455,152 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.MomentFive.separation
 #print axioms DyadicRank.MomentFive.gap
 
+#print axioms DyadicRank.MomentIsland.test_iff
+#print axioms DyadicRank.MomentIsland.mem_part
+#print axioms DyadicRank.MomentIsland.loopless
+#print axioms DyadicRank.MomentIsland.entries
+
+#print axioms DyadicRank.MomentShelter.detects_zero
+#print axioms DyadicRank.MomentShelter.tag_ne
+#print axioms DyadicRank.MomentShelter.nonblank_le
+
+#print axioms DyadicRank.MomentSplice.copy_eq
+
+#print axioms DyadicRank.MomentIsland.sources_part
+#print axioms DyadicRank.MomentIsland.masks_part
+#print axioms DyadicRank.MomentIsland.keep_part
+#print axioms DyadicRank.MomentIsland.filtered
+#print axioms DyadicRank.MomentIsland.closed_reduced
+
+#print axioms DyadicRank.MomentIsland.closed_aug
+#print axioms DyadicRank.MomentIsland.mixed_local
+#print axioms DyadicRank.MomentIsland.mixed_part
+
+#print axioms DyadicRank.MomentIsland.colour
+#print axioms DyadicRank.MomentIsland.summand_eq
+#print axioms DyadicRank.MomentIsland.entry_eq
+
+#print axioms DyadicRank.MomentIsland.rank_part
+#print axioms DyadicRank.MomentIsland.bounded_part
+#print axioms DyadicRank.MomentIsland.blank_rank
+#print axioms DyadicRank.MomentIsland.bounded_blank
+#print axioms DyadicRank.MomentIsland.bounded_right
+
+#print axioms DyadicRank.MomentIsland.undirected
+#print axioms DyadicRank.MomentIsland.row_of_mem
+#print axioms DyadicRank.MomentIsland.blocks
+
+#print axioms DyadicRank.MomentShelter.of_width
+#print axioms DyadicRank.MomentShelter.of_rank
+#print axioms DyadicRank.MomentShelter.merged
+#print axioms DyadicRank.MomentShelter.letters_le
+
+#print axioms DyadicRank.MomentSplice.image_cons
+#print axioms DyadicRank.MomentSplice.weave_eq
+#print axioms DyadicRank.MomentSplice.dump_eq
+
+#print axioms DyadicRank.MomentIsland.side_iff
+#print axioms DyadicRank.MomentIsland.side_cost
+#print axioms DyadicRank.MomentIsland.side_left
+#print axioms DyadicRank.MomentIsland.side_right
+#print axioms DyadicRank.MomentIsland.side_test_iff
+#print axioms DyadicRank.MomentIsland.side_rows
+#print axioms DyadicRank.MomentIsland.side_rank
+
+#print axioms DyadicRank.MomentShelter.mass_le
+#print axioms DyadicRank.MomentShelter.root_active
+#print axioms DyadicRank.MomentShelter.root_rank
+#print axioms DyadicRank.MomentShelter.original
+
+#print axioms DyadicRank.MomentSplice.sample_take
+#print axioms DyadicRank.MomentSplice.join_size
+#print axioms DyadicRank.MomentSplice.weave_dump
+#print axioms DyadicRank.MomentSplice.read_eq
+
+#print axioms DyadicRank.MomentShelter.trace_part
+#print axioms DyadicRank.MomentShelter.letters_part
+#print axioms DyadicRank.MomentShelter.mass_part
+#print axioms DyadicRank.MomentShelter.root_part
+
+#print axioms DyadicRank.MomentShelter.units_root
+#print axioms DyadicRank.MomentShelter.units_width
+#print axioms DyadicRank.MomentShelter.units_rank
+#print axioms DyadicRank.MomentShelter.units_unchanged
+
+#print axioms DyadicRank.MomentSplice.fields_eq
+#print axioms DyadicRank.MomentSplice.selected
+#print axioms DyadicRank.MomentSplice.pins
+
+#print axioms DyadicRank.MomentSplice.restore
+#print axioms DyadicRank.MomentSplice.layout
+#print axioms DyadicRank.MomentSplice.merged
+
+#print axioms DyadicRank.MomentDuo.decline
+#print axioms DyadicRank.MomentDuo.accept
+#print axioms DyadicRank.MomentDuo.five
+
+#print axioms DyadicRank.MomentDuo.fits
+#print axioms DyadicRank.MomentDuo.saving
+#print axioms DyadicRank.MomentDuo.pair_spec
+
+#print axioms DyadicRank.MomentDuo.base
+
+#print axioms DyadicRank.MomentDuo.answer_le
+#print axioms DyadicRank.MomentDuo.saved
+#print axioms DyadicRank.MomentDuo.route_spec
+
+#print axioms DyadicRank.MomentShelter.half_bound
+#print axioms DyadicRank.MomentShelter.half_original
+#print axioms DyadicRank.MomentShelter.half_rank
+
+#print axioms DyadicRank.MomentDuo.front_le
+#print axioms DyadicRank.MomentDuo.price_le
+#print axioms DyadicRank.MomentDuo.priced
+#print axioms DyadicRank.MomentDuo.run_spec
+
+#print axioms DyadicRank.MomentDuo.left_units
+#print axioms DyadicRank.MomentDuo.combine
+#print axioms DyadicRank.MomentDuo.separated
+#print axioms DyadicRank.MomentDuo.stable
+
+#print axioms DyadicRank.MomentDuo.target
+#print axioms DyadicRank.MomentDuo.restrict_valid
+#print axioms DyadicRank.MomentDuo.rectangle
+#print axioms DyadicRank.MomentDuo.sources_le
+#print axioms DyadicRank.MomentDuo.targets_le
+#print axioms DyadicRank.MomentDuo.walks_le
+
+#print axioms DyadicRank.MomentDuo.image_le
+#print axioms DyadicRank.MomentDuo.local_counts
+#print axioms DyadicRank.MomentDuo.records_le
+
+#print axioms DyadicRank.MomentDuo.kept
+#print axioms DyadicRank.MomentDuo.unchanged
+
+#print axioms DyadicRank.MomentDuo.baseline
+#print axioms DyadicRank.MomentDuo.absorbed
+#print axioms DyadicRank.MomentDuo.fixed_right
+#print axioms DyadicRank.MomentDuo.variable_right
+
+#print axioms DyadicRank.MomentDuo.previous_le
+#print axioms DyadicRank.MomentDuo.compare
+#print axioms DyadicRank.MomentDuo.inherit_bound
+
+#print axioms DyadicRank.MomentDuo.pay
+#print axioms DyadicRank.MomentDuo.stair_units
+#print axioms DyadicRank.MomentDuo.stair
+#print axioms DyadicRank.MomentDuo.stair_all
+
+#print axioms DyadicRank.MomentDuo.sharpen
+#print axioms DyadicRank.MomentDuo.sharpen_live
+#print axioms DyadicRank.MomentDuo.stair_half
+
+#print axioms DyadicRank.MomentDuo.old
+#print axioms DyadicRank.MomentDuo.bypass
+#print axioms DyadicRank.MomentDuo.crossing
+
+#print axioms DyadicRank.MomentDuo.reordered
+
 open Lean
 
 #eval show CoreM Unit from do
@@ -5476,7 +5622,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 1073 && checked > 0 do
+  unless modules == 1106 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
