@@ -366,6 +366,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_issued_ranges.py", driver["REPORT"] / "check_gap_replay.py",
                      driver["REPORT"] / "check_width_ledger.py", driver["REPORT"] / "check_width_packets.py",
                      driver["REPORT"] / "check_width_stream.py", driver["REPORT"] / "check_width_stream.js",
+                     driver["REPORT"] / "check_cube_rows.py", driver["REPORT"] / "check_cube_rows.c",
                      driver["REPORT"] / "check_word_runs.py", driver["REPORT"] / "check_word_path.py",
                      *driver["REPORT"].glob("check_paired*.py"),
                      *driver["REPORT"].glob("check_edge*.py"), *driver["REPORT"].glob("check_grid*.py"),
