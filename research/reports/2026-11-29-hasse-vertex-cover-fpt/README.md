@@ -210,6 +210,10 @@ claimed.
 would accept the twelve original width packets on every antichain.
 An [ordered observer](#unchanged-guides-and-doubling-coverage)
 would process indexed ranges and execute their gaps in order.
+On empty input the scalar continuation raises the earlier count
+to 582,588,583,220,780 distinct positions. Including three
+bit-parallel doublings with shared control and height updates
+gives 10,774,942,933,272,340 positions and 73,035 remaining gaps.
 Full Lean execution and individual observation of every step
 remain open.
 The coordinator's
@@ -2664,6 +2668,34 @@ The proposed [union calculation](HasseDoubleUnion.lean) would give
 one shrinking gap up to the width exit, empty after slice 350.
 [Each live offset](HasseDoubleLanes.lean) corresponds to a unique
 bit of a vector in a page. The failed read has no bit.
+
+The [doubling replay](check_double_steps.py) checked
+**10,192,354,350,051,560** positions in 350 adjacent slices.
+[AVX2](check_double_steps.c) tests one bit per successful pop,
+including on reuse of a uniform page. The fifteen failed reads
+are separate. Each slice shares control checks and updates to the
+heights. Python checks its PC and all ten heights at both ends
+against the calculated route. This accounts for the last hole
+before the width exit under the bit-parallel convention.
+
+[Python](check_zero_prefix.py) then replayed the previous mask
+window of 5,494 instructions. The [scalar interpreter](check_zero_prefix.c)
+continued with **137,438,953,472** new instructions of the first
+zero word. It dispatched and checked each transfer and push
+separately. The predicted words alternate between 39 and 8.
+This interval starts at the first gap after width construction
+and ends at position **10,774,942,793,723,948**, excluded.
+
+| Stop | Earlier checks plus scalar run | Including bit-parallel doublings | Gaps with both |
+| --- | ---: | ---: | ---: |
+| Two terms | 582,588,451,758,005 | 10,774,942,801,809,565 | 6,836 |
+| First halt | 582,588,583,220,780 | 10,774,942,933,272,340 | 73,035 |
+
+The second row includes the first. The [receipt check](check_double_lanes.py)
+counts each position once. A slice can start from calculated states.
+There was no single execution of the entire prefix. The
+[verification record](../../../VERIFY-187.md#tranche-82-unchanged-guides-and-doubling-coverage)
+gives the outstanding Lean checks and the pending PDF rebuild.
 
 ## Near-optimal jump score histograms
 

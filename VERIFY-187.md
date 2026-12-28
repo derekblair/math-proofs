@@ -5,6 +5,10 @@ proposes strict acceptance of the original twelve width packets
 on every input with empty greedy core. A single index would cover
 the program from header to first halt. A separate observer would
 read indexed ranges and execute gaps in chronological order.
+On empty input the scalar continuation raises the earlier count
+to 582,588,583,220,780 distinct positions. Including three
+bit-parallel doublings with shared control and height updates
+gives 10,774,942,933,272,340 positions and 73,035 remaining gaps.
 The headline theorem and the [one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
 still lack a full verification receipt.
 
@@ -566,6 +570,81 @@ gets no new credit. The paired index supplies the two expected
 words after the entry replay and the check of the full alternating
 block's boundaries.
 
+The scalar run dispatched **137,438,953,472** instructions
+($2^{36}$ transfer and push pairs) and stopped at
+10,774,942,793,723,948 with PC 0. The returned heights in order
+were 2,329,612,274,820,759 on `pw`, 68,719,476,737 on `base`
+and 68,719,476,737 on `z`. Both the two-term and the full-halt
+index place the alternating block at
+`[10774805354770474,15434167343365466)`. Disassembly retained
+the per-instruction control lookup, comparison and height changes.
+The regression tests checked both stopping parities against a
+one-step reference at five scales. They rejected thirteen changes
+to the clock, entry state, instructions or predicted words.
+
+### Coverage receipts
+
+The [lane audit](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_double_lanes.py)
+independently read the final packet and all 350 ordered records.
+The three parts contain 50, 100 and 200 slices. They cover
+`[582446611078478,10774800961130038)`. The next five drains
+are from tranche 78. The page and tail counts are 622,091,940,050
+full pages, 16,450 further full vectors and 61,145 scalar bits.
+The 15 empty reads complete the total of 10,192,354,350,051,560.
+
+| Word | Positions in the three doublings |
+| --- | ---: |
+| 199 | 4,076,941,740,020,618 |
+| 39 | 4,076,941,740,020,618 |
+| 7 | 2,038,470,870,010,309 |
+| 5 | 15 |
+
+The union check rebuilt the earlier intervals and short gaps for
+both stopping times. It required the ordered slices to fill the
+first residual interval exactly and all later gaps to stay unchanged.
+The next gap started at the scalar entry. The final check required
+the scalar stop to fall strictly inside that gap before adding the
+137,438,953,472 instructions. Hence the scalar run shortens the
+gap without changing its count. The second row includes the first.
+
+| Stop | Earlier checks plus scalar run | Including bit-parallel doublings | Still missing with both | Gaps with both |
+| --- | ---: | ---: | ---: | ---: |
+| Two terms | 582,588,451,758,005 | 10,774,942,801,809,565 | 3,256,448,121,114,689,247,852,951,555,789,867 | 6,836 |
+| First halt | 582,588,583,220,780 | 10,774,942,933,272,340 | 54,806,021,878,359,603,255,924,538,652,565,545 | 73,035 |
+
+The earlier checks include the tranche 81 parallel cube rows.
+Excluding the new bit-parallel doublings leaves 73,036 gaps through
+first halt, the first at 582,446,611,078,478. Including them gives
+a continuous prefix of 10,774,942,793,723,948 positions. This is
+a union of observations from several runs, some starting from
+calculated states. No grouped clock computation, diagnostic probe
+or repeated check earns additional credit.
+
+All three AVX2 runs and the scalar run exited 0. GNU time
+includes the first prefix union check in the first row.
+The same C source and binary were used throughout the doublings.
+The first harness preceded the addition of the `--logs` reader.
+The ordered slice records from all three runs passed that reader.
+
+| Log | Seconds | Peak KiB | SHA-256 |
+| --- | ---: | ---: | --- |
+| `first.log` | 758.40 | 183,676 | `12d32f34f649c8dddabbc998e3c6d0caaef73bee535f547db572f1d297181d5d` |
+| `second.log` | 1,108.93 | 21,480 | `663eacb32bebe70612d581c6a0577e0976752fa5be78368ac4ee445603445580` |
+| `third.log` | 1,562.84 | 21,864 | `5d74323099bf67005938de1e8041cd4b544c701fc111ddd0086f3f4566ae6de5` |
+| `zero.log` | 709.55 | 56,684 | `fd7d81b925b9277fc7ca45353bc76533fe103f7d521598e93a4e07fafb6e4f8e` |
+| `union.log` | 100.40 | 184,536 | `6fa9b5059552381ac61b1421bbff68ebb28c9187dd8f2fcbfd384a9b10cd8dc1` |
+
+At both stops the first remaining gap is
+`[10774942793723948,24752891320555455)`. The combined audit's
+standard output has SHA-256
+`77e934f036b7972a2ae3a29f2876def1040c6243f177a119fd155e4de0c47278`.
+The doubling C source has SHA-256
+`09415ac8cfbb5ae12e7a552519c019c8acf0cee273cd2032a82074b266a1cc2d`.
+For the first 50 slices the Python harness had SHA-256
+`1c0a2636225f63c75d29d958c926386ba29835a20cf86446b3103bec78b77d99`.
+After adding the reader its SHA-256 was
+`ffc15d1e97671b72e9bbd97f70585a802ccf4b580b884acdd000bb466a12cc6a`.
+
 ### Local checks and coordinator handoff for tranche 82
 
 Run from the [report directory](research/reports/2026-11-29-hasse-vertex-cover-fpt/) with
@@ -632,6 +711,13 @@ Require the [audit](lean/HasseCoverAudit.lean) to report only
 one-edge clocks, both Lean executables and all 50 kernel batches
 remain unverified. Full mode includes the grouped halt. Exhaustive
 individual observation through that halt is still open.
+
+The updated [TeX](preprints/hasse-vertex-cover-fpt/paper.tex) has SHA-256
+`729a7916712c02755f3495f718a378577347fabc0257f9ef61a87038f57e1589`.
+The [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) is still the
+coordinator's rebuild at `7da6eae82cfe`, with SHA-256
+`40eab44c57e742cfe3ce5d6d035761e586ea1378486206b9d0f085b52207ee34`.
+A rebuild from the tranche 82 source remains pending.
 
 ## Tranche 81 strict slices and cube coverage
 
