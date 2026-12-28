@@ -37,7 +37,7 @@ theorem timerSize (w : ℕ) : (Emit.timer w).live.length = w := List.length_repl
 include ha in
 theorem serve_eq (hu : Good u) :
     (serve a (marked u [] [])).1 = wordOf u ∧
-      setup a u + 2 + Align.oneWork u.2.2 ≤ oneRow u := by
+      setup a u + 2 + Align.oneBill u.2.2 ≤ oneRow u := by
   obtain ⟨bits,_,cost⟩ := loadRow_eq u hu _ _ (timerSize b) (timerSize (depth b)) [] []
   simp only [setup,serve,dimensions_eq a b ha,bits,wordOf,oneRow]
   exact ⟨rfl,by omega⟩
@@ -45,7 +45,7 @@ theorem serve_eq (hu : Good u) :
 include ha in
 theorem servePair_eq (hu : Good u) (hv : Good v) :
     (servePair a (marked u [] []) (marked v [] [])).1 = pairOf u v ∧
-      pairSetup a u v + 4 + Align.twoWork u.2.2 v.2.2 ≤ budget u v + twoRows u v := by
+      pairSetup a u v + 4 + Align.twoBill u.2.2 v.2.2 ≤ budget u v + twoRows u v := by
   obtain ⟨width,left,right⟩ := inspect_exact u v _ (timerSize b) [] [] [] []
   obtain ⟨_,_,_,reply,cost⟩ := inspect_spec u v _ (timerSize b) [] [] [] []
   obtain ⟨x,_,l⟩ := loadRow_eq u hu _ _ (timerSize b) (timerSize (depth b)) [] []

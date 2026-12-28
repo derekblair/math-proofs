@@ -28,7 +28,7 @@ theorem probes_eq (xs : List (Token b m)) :
   induction xs with
   | nil => rfl
   | cons x xs ih =>
-    simp only [List.map_cons,probes,ih,probe,List.length_cons]
+    simp only [List.map_cons,probes,ih,List.length_cons]
     congr 1 <;> omega
 
 theorem slots_eq (xs : List (Token b m)) :
@@ -38,7 +38,7 @@ theorem slots_eq (xs : List (Token b m)) :
   induction xs with
   | nil => rfl
   | cons x xs ih =>
-    simp only [List.map_cons,slots,ih,slot,flags,List.length_cons]
+    simp only [List.map_cons,slots,ih,List.length_cons]
     congr 1 <;> omega
 
 /-- For the left child both enables are the same. Make the

@@ -12,10 +12,10 @@ variable {b : ℕ} (a : Head) (ha : a.live.length = b)
 /-- Include the marker writes in the actual pass cost. The
 remaining entries are the callback and serial test charges. -/
 def singleCost (xs : List (State b)) :=
-  Feeder.unaryCost xs + (xs.map fun u => setup a u + Align.oneWork u.2.2).sum
+  Feeder.unaryCost xs + (xs.map fun u => setup a u + Align.oneBill u.2.2).sum
 
 def testSum (u : State b) (ys : List (State b)) :=
-  (ys.map fun v => pairSetup a u v + Align.twoWork u.2.2 v.2.2).sum
+  (ys.map fun v => pairSetup a u v + Align.twoBill u.2.2 v.2.2).sum
 
 def pairCost (xs ys : List (State b)) :=
   Feeder.nestCost xs ys + (xs.map fun u => testSum a u ys).sum
@@ -23,7 +23,7 @@ def pairCost (xs ys : List (State b)) :=
 include ha in
 theorem singleCost_le (xs : List (State b)) (good : ∀ u ∈ xs, Good u) :
     singleCost a xs ≤ TableTape.Child.twice Frame.payment xs + onAdd xs := by
-  have h : 2*xs.length+(xs.map fun u => setup a u + Align.oneWork u.2.2).sum ≤
+  have h : 2*xs.length+(xs.map fun u => setup a u + Align.oneBill u.2.2).sum ≤
       (xs.map oneRow).sum := by
     induction xs with
     | nil => simp
