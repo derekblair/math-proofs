@@ -2560,9 +2560,16 @@ affine in the row index. At the first and last rows each tested height
 must be identically zero or have nonnegative coefficients in $t$ and
 a positive constant term. The support must agree after each band.
 All three cycles returned to their own labels after five bands.
-The duration polynomial matched the parsed width cost. This leaves
-strict acceptance of all twelve unchanged guides on the live Lean
-files open.
+The duration polynomial matched the parsed width cost.
+
+The full program skips some labels when testing for a return. The
+proposed [label proof](HasseWidthMatch.lean) shows why this would
+miss no return inside width construction. The width code contains
+no routine call. The comparison recognizes every local label, and
+placing the code inside the controller preserves that comparison.
+For any two positions the proposed strict index would give the same
+return test as the local route. Strict acceptance of all twelve
+unchanged guides on the live Lean files remains open.
 
 ### Independent intervals
 
