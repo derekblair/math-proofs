@@ -76,7 +76,10 @@ It screens each proposal immediately and pushes the passing
 records onto a bit stack. Popping that stack feeds the trials
 in reverse order, so prepending their outputs recovers array order. Each
 success supplies both the raw stack and the writer of the branch
-description. The linker assembles subtrees as it reads this
+description. A further draft stores the emitted bits on five local
+stacks and one shared description stack, using a temporary stack
+to reverse a single field. It counts writes, reads, moves and marker
+tests from the point of delivery. The linker assembles subtrees as it reads this
 description. Its row reader uses the same dimension counters and
 fixed-field countdown as the raw stack. A scratch tape holds the
 unary list counts, including the three nested levels at a join.
@@ -2528,6 +2531,72 @@ root. Induction on the tree gives exactly the preceding description
 on any suffix. This construction uses neither a list of successful
 rows nor a tree of typed actions as input to a later serializer.
 
+\paragraph{Storing the writer contents (unverified Lean draft).}
+Use five stacks at a node after its children finish. Two hold
+unary marks, one each for payloads and actions. Three hold the
+marked raw pile and the two list bodies. These last three use
+a separate continuation bit for each data bit. To push $x$, write
+$x$ then $1$. A pop sees the continuation first. A lone $0$
+ends the stack. Charge a move for every bit read or written
+and a test on each continuation. A reversal of $j$ such bits
+into the same format takes $9j+3$ operations. Into a plain
+destination it takes $7j+3$. The two-head loop stops on its
+$(j+1)$st marker test in either case, even with arbitrary old
+cells beyond the heads.
+
+Process successful trials in reverse order, as they come off
+the admitted stack. For an edge handle take before skip. For each
+success first push a data bit $1$ on the pile to mark the record.
+As each key bit arrives, push it both there and on a temporary
+stack. Reverse the temporary onto the payload body. Reuse that
+temporary to prepend the action bits to their body. Push one
+mark on each unary stack. This costs $17u+13v+18$ for $u$ key
+bits and $v$ action bits. A reversal of the whole pile onto a
+plain stop now restores the bit order within each record, with
+the last record first. The word reader collects this pile to
+give the table for the parent.
+
+Start every nested action group with a zero on the action marks.
+To close it, put a data zero on the action body and transfer one
+data one per mark through the next stop. Add a mark to the
+enclosing group. With $j$ items this costs $11+7j$, including
+the opening stop. Even an empty group contributes both a zero
+and an enclosing mark. The raw list stays flat. The two-pass
+child reader supplies rows in the required reverse order, using
+the restored right table for each successive left row.
+
+To see the bound, let $X,Y$ be the two body lengths and $x,y$
+the two pending mark counts in a block. Allow
+\[
+ 17X+16Y+9(x+y)
+\]
+for processing that block, above any existing stack contents.
+This covers a single success and adds under concatenation.
+Closing a nested group with $y$ marks increases the action body
+by $y+1$ and replaces those marks by one. The allowance grows by
+$7y+25$, enough for the group operations. At node completion put
+$R=X+x+1$ and $S=Y+y+1$. The five initial stops cost ten.
+Closing the two top lists costs $7(x+y)+14$. Transfer the two
+bodies with their headers, in order, onto one shared stack at
+cost $9(R+S)+6$. The pile transfer costs $7(R-1)+5$ including
+its destination stop. Together with the block allowance this is
+at most $33(R+S)$.
+
+Put each two-bit arity on the shared stack at entry, for eight
+operations. Append the child descriptions left to right and
+then the local frames as above. Induction gives the reversal of
+the entire description without recopying a child. For a description
+of length $L_{\rm desc}$ the shared stack now occupies exactly
+$2L_{\rm desc}+1$ cells. Pay two for its initial stop and
+$7L_{\rm desc}+3$ for the final reversal onto any suffix. Thus
+the additional writer charge satisfies
+\[
+ W_{\rm put}\le 40L_{\rm desc}+5 .
+\]
+This starts with delivered field bits. Routing the inputs and
+controlling their delivery are separate costs.
+
+\paragraph{Reading the description (unverified Lean draft).}
 The reader passes the incoming register buffer to the first child
 and, at a join, its returned buffer to the second child. It then
 reads the local lists and performs the node assembly. By induction
@@ -3108,8 +3177,8 @@ $j+1+3s=4s+k+2\le4K_b+2\le C_{\rm tab}$. The identity for
 $J$ above counts the reader and insertion alone. The additional
 writer reserve is three times the sum of $s$ over raw rows.
 The transfers of these bits were already charged. The counters
-assume dimension words at their input and omit the cost of
-storing the captured bits.
+assume dimension words at their input. The separate charge
+$W_{\rm put}$ covers storage of the emitted bits.
 
 \paragraph{Scanning child tables (unverified Lean draft).}
 One scan makes two passes. In either pass, start the destination
@@ -3733,10 +3802,16 @@ $D+q+m\le L$. Thus $S_0\le R2^b$. Finally
 \[
  2A=(74b+10)\ell+236b+34 \le 270b(\ell+1)
 \]
-for $b\ge1$, giving the claim. The unit per visit leaves work
-unmeasured. The circuits assume fixed positions, free wiring and fan-out.
+for $b\ge1$, giving the claim before adding $W_{\rm put}$.
+
+The released bits give the same program, guard and unread suffix.
+Keep the previous ledger, including its writes, as a conservative
+allowance. If it costs $Z$, then $2L_{\rm desc}\le Z$, so the
+new sum is at most $21Z+5$. Since $R\ge2$, increasing $k$ by
+five absorbs this sum in the displayed bound for both walks.
+The unit per visit leaves work unmeasured. The circuits assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
-the raw and description writers and their captured bits, local linker lists,
+delivery of the fields, local linker lists,
 remaining call stacks, buffers in all three readers, physical operations
 on the other stacks, routing dimension words to writers, dispatch on
 decoded counts, indexed buffer access,
@@ -4245,6 +4320,12 @@ scratch head moves to the reads and writes gives 37,267,220 and
 37,275,340 units of traffic, respectively. Separately, four joins
 saved 21 operands in 11,785 bits per order. Including both transfers
 and the 25 header bits gives $S_{\rm op}=23{,}720$ in each order.
+The separate stack replay matched 81,499 raw pile bits and all
+152,043 description bits in each order. It used 1,069,780 reads,
+1,303,322 writes, 2,373,102 moves and 541,467 tests. Their sum
+$5{,}287{,}671$ was below $40(152{,}043)+5(13)=6{,}081{,}785$.
+The replay also checked 4,032 nested cases with suffixes and
+58,212 transfers between two heads with varying free cells.
 These are model charges. Python buffers decoded rows and trial
 outputs for the forward comparison and may move suffix bytes internally.
 In 96 insertion groups
@@ -4308,6 +4389,7 @@ the fixed circuits, register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
 selector generation, branch description generation and reading,
 the scratch tapes for list counts and returns, saved left operands,
+the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
 admission, stack space, arithmetic and loop control for raw pops,
 child scans, tag writers and insertion probes, the forest
