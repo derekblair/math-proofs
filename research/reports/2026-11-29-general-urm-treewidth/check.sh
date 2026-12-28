@@ -860,6 +860,10 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMSieveField \
         URMSieveRead \
         URMSieveSpace \
+        URMSieveLoop \
+        URMSieveLoopField \
+        URMSieveLoopTrace \
+        URMSieveLoopRun \
         URMSieveTally \
         URMSieveFilter \
         URMDecisionSwitch \

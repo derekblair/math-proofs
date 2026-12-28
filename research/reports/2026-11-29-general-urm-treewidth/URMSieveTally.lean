@@ -1,4 +1,4 @@
-import URMSieveSpace
+import URMSieveLoopRun
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.Sieve
 open Forest.Stream.Returns (Head putBit getBit)
@@ -39,8 +39,7 @@ theorem seedHeads_eq {d : ℕ} (k : Bus d) (f : List Bool) :
 
 def tallyBits (ks xs : List Bool) : Head × ℕ :=
   let a := seedHeads ⟨ks,[]⟩
-  let z := readFields a.1 ⟨a.2.1,⟨xs,[]⟩,[],a.2.2⟩
-  (z.2.acc,z.2.work)
+  Loop.read a.1 ⟨a.2.1,⟨xs,[]⟩,[],a.2.2⟩
 
 def tallyCost (d : ℕ) := 21*d*d+23*d+4
 
@@ -50,7 +49,7 @@ theorem tallyBits_eq {m : ℕ} (k : Bus (m+1)) (x : Bus (width m)) :
         tallyCost (m+1)) := by
   obtain ⟨_,_,eq⟩ := readFields_eq k x [] [] [] [] [] (forkFee (m+1))
   rw [List.append_nil] at eq
-  simp only [tallyBits,seedHeads_eq,eq]
+  simp only [tallyBits,seedHeads_eq,Loop.read_eq,eq]
   unfold tallyCost forkFee
   congr 1 <;> ring
 
