@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 76 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-76-draft) reduces Clique to weighted optimization, counting and one index test on height-two orders with bounded Hasse palettes. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 76. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`. Verification and regeneration are [pending on bakkie](../../VERIFY-196.md#tranche-76-checks).
+**Tranche 77 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-77-draft) bounds exact width search by incident covers and the least Hasse palette by two cut counts. At height at most two, orientation preserves the palette and length. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 77. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`. Verification and regeneration are [pending on bakkie](../../VERIFY-196.md#tranche-77-checks).
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 76 draft) | `078225eeb168be143da428980299fc44c77739a0e0bef5fdc3d3c3245c74f857` |
+| [paper.tex](paper.tex) (tranche 77 draft) | `4563256f58a2e91ea4e2b1823d7e72184b87df9fda2af1886924a0ec4abe5891` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 28 December 2026, tranche 76 draft, math-proofs PR \#196},
+  note = {Preprint, 28 December 2026, tranche 77 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -603,3 +603,13 @@ In `sec:grid-hardness`, the order depends only on the vertex count $n$ and the r
 * **Consequence.** In `cor:grid-hardness`, an FPT algorithm in either least palette for the optimum or for a single validity flag in the signed batch would put every problem of W[1] in FPT. A whole count, followed by subtraction of the known offset, suffices for the bounded clause width counting class. The parsimonious statement concerns the suffix after the skip.
 
 The inputs have independently specified weights. The count concerns distinct optimal required sets. Their realizing extensions can have multiplicities. General minimum-palette discovery, the earlier packet generation bounds and the Lean audits remain open.
+
+## Tranche 77 draft
+
+**PARTIAL and UNVERIFIED.** The [proof map](../../lean/docs/hasse-jump.md#tranche-77-drafts) lists the 30 new modules. See the [five finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-77-replays) and [verification record](../../VERIFY-196.md#tranche-77). The PDF predates these results.
+
+* **Exact width.** For each set inseparable by clique deletions, cover every edge incident to that set. Let $h$ be the largest of the minimum cover sizes, allowing cover vertices outside the set. With $w$ the Hasse treewidth, the draft proves $w\le h$ and bounds the joint computation of an optimal extension and a minimum-width tape by $C((h+2)^{219(w+1)}(n+1))^E$. The order is the only input. The range of the guarded algorithm includes $h\le(w+6)^d$ at degree $d+1$.
+* **Palette bounds.** Count the distinct pairs of incoming and outgoing neighbourhoods outside each part of a binary partition. Minimizing the maximum single count gives a lower bound. Minimizing the maximum sum at siblings gives the least palette for expressions using disjoint colours at each union, with a floor of one. The resulting interval brackets the unrestricted minimum within a factor of two. A second interval costs a polynomial in $2^R+n$ for $R$ the maximum number of order profiles in one component. It gives the exact answer through two colours. On the undirected pentagon it gives $[3,4]$ and the exact minimum is three.
+* **Height at most two.** A link can be oriented by interchanging its operands. The palette, number of instructions and shortest lengths are preserved. Conditioning and indexing on a supplied undirected expression now use the directed compiler on the original palette with two extra colours. The two minimum palettes therefore agree on the weighted grid orders of tranche 76 as well.
+
+The table output criteria apply to explicit lists. The width-only bound for one exact tape on every order and fixed-parameter discovery of an unrestricted minimum palette remain open here. The joint reduction with PR #194 still awaits verification.

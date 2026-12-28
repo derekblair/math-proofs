@@ -27,7 +27,7 @@
 
 \title{Counting minimum-jump extensions is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 28 December 2026 \quad (math-proofs PR \#196, tranche 76 draft)}
+\date{Preprint, 28 December 2026 \quad (math-proofs PR \#196, tranche 77 draft)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -35,7 +35,7 @@
 \maketitle
 
 \begin{abstract}
-The \emph{jump number} of a poset is the least number of jumps, incomparable consecutive pairs, in a linear extension. The research note of PR~\#196 separates finding from counting: an algorithm finds a minimum-jump extension at bounded Hasse treewidth, while counting the minimum-jump extensions is hard. This paper records what is proved in Lean~4 with Mathlib for the counting side. Every poset $Q$ has a \emph{two-level lift}: a poset $L(Q)$ of height two on a lower and an upper copy of each element, whose covers are the private pairs and the lifted covers of $Q$. The minimum-jump extensions of $L(Q)$ are in exact bijection with the linear extensions of $Q$; the lift has the known optimum $\max\{|Q|-1,0\}$ and every minimum-jump extension bumps exactly the private pairs. The Hasse diagram of $L(Q)$ has treedepth at most twice that of $Q$, and $L(Q)$ is computed in polynomial time. Consequently, in every cost model, if the number of minimum-jump extensions of a height-two poset is computable in time $f(t)\cdot(|P|+1)^c$ with $t$ the treedepth of its Hasse diagram, then counting the linear extensions of every poset is fixed-parameter tractable in the Hasse treedepth plus the height, and so every problem of W[1] is FPT. Since treewidth is bounded by treedepth, the same holds with the treewidth of the Hasse diagram as parameter. A second tranche proves the objective of the note's preorder dynamic programme, the path-block lemma in its labeling form, and the gluing of two labelings along a bag (the join step of the recurrence), and defines the states and the recurrence. A third tranche proves that the four steps of the recurrence preserve the invariant of the tables and that the programme computes the greatest number of bumps on every schedule of an elimination forest of the cover graph: the programme is a correct procedure for the jump number at bounded Hasse treedepth. A fourth tranche bounds the number of states on a bag of $b$ positions by $b^b4^b$ and proves, in every cost model, that the programme on a coded input, with its universes of states computed, runs in time $C\,((d+6)^{2d+8}+1)^E(s+1)^E$, where $d$ is the depth of an elimination-forest schedule given with the input and $s$ the size of the input: it is fixed-parameter tractable in that depth. The same depth dependence holds starting with the order matrix, including cover construction, with $s$ replaced by the number of vertices. We also prove the contraction criterion for required bumps and equality of the two objectives for nonnegative integer weights. For binary weights the same depth dependence holds for recovery of an optimal vertex list, with the weight matrix included in the input size. We prove that a single binary schedule with at most $n$ internal nodes and bags of size at most $5(t+1)+1$ suffices for weighted vertex recovery at Hasse treewidth $t$. We construct this schedule using terminal cuts with $3^{4(t+1)+1}$ patterns per internal node. On the coded order we verify binary evaluation of this schedule through vertex recovery and bound local costs and retained table sizes. Tranches 23 and 24 give unverified Lean drafts for a running time of $2^{O((w+1)\log(w+2))}\operatorname{poly}(n+D_0+1)$ at Hasse treewidth $w$, including the search for a successful guess. Here $D_0$ is the input size of the binary weights. The unweighted version returns both the jump number and an optimal vertex list. Tranche 25 adds unverified drafts for three questions. A parsimonious reduction doubles the size of a supplied deletion set from stars to forests of diameter at most five per component. A signed sum specifies conditioned counts for optimal required subsets with integer weights. A coded six-cycle construction transfers a lower bound for directed feedback vertex set to the jump number at height two. Tranche 26 gives an unverified construction of a directed $4k$-expression from an undirected $k$-expression of the cover graph and the order, and shows how a sequence of label decisions identifies a feasible required subset. Tranche 27 sharpens the proposed six-cycle width bound to $2t+1$ and reads a minimum feedback vertex set directly from any optimal extension. Tranche 28 gives a direct reduction from thin Hitting Set on a $q$ by $q$ grid to a height-two order with a supplied linear expression on $8q+7$ labels. The same expression works for directed and undirected covers. Tranche 29 gives signed separator tables for conditioned size histograms and counts of optimal required subsets. A separate numerical table keeps the number of rows for the latter independent of the weight range. Tranche 30 gives a signed recurrence on a supplied Hasse expression using only the minimum and maximum ranks of each occupied colour. Its histogram counts feasible required subsets and its last positive entry gives the maximum bump count. Tranche 31 removes shortcuts from a directed expression on $k$ labels using $3k4^k$ labels. Two slot decisions per vertex and interpolation of private-leaf histograms give indices within each cardinality and an optimal vertex list. Tranche 32 bounds the time to recover a vertex list from the order matrix and a supplied slot word. Tranche 33 charges binary ranking and recovery, conditional on a prefix counter. For $n$ vertices the bound includes $2n$ counter calls and polynomial overhead. Tranche 34 uses $2n+1$ bits per count to evaluate supplied programs for signed table arithmetic. For integer weights it bounds the time to index optimal required subsets in terms of the cost and size of the programs for the prefix queries. Tranche 35 constructs the programs for the pruned separator tables and bounds their encoded size in terms of the vertex count and Hasse treewidth. Tranche 36 shares one program across all prefixes. With the program supplied, both directions of indexing have the proposed treewidth dependence. Tranche 37 gives the same width dependence for generating the numerical targets and root flags from signed binary input. The target code also determines the only possible initial weak order for each line. Tranche 38 extends this draft bound to emitting the signed instructions, counting each prefix and indexing the distinct maximum-score required subsets, starting from the order and weights. Tranche 39 generates one program for a full score window. It drafts a time bound after preparation for reading a list of counts at once and for indexing the subsets at any one of the requested scores. Tranche 40 minimizes the internal window over all choices of weights off the covers. It bounds the cost of generating this window, the ordered rows and the output flags from binary input. Tranche 41 drafts the cost of emitting the full program, answering prefix queries and indexing each requested score from binary input. The algorithm can also return every internal score with its count. The time bound is polynomial in the number of distinct cover sums at fixed width. That number can be exponential in the input size. Tranche 42 constructs signed programs for supplied directed expressions and bounds the time to compute the histogram and jump number from a prepared program. It also bounds the cost of evaluating the entire grid of prepared programs for a slot query. Tranche 43 uses a single binary evaluation point and one exact division to recover every conditioned size from the prepared grid. Tranche 44 generates the private-leaf expressions from a chronological prefix and removes repeated arc insertions. Tranche 45 compiles one such anonymous expression into a numerical packet. Tranche 46 generates the block by enumerating numerical rank vectors. It drafts a time bound for the jump number, size counts and indexing starting with a supplied directed expression for the covers. Tranche 47 includes the cost of orienting a supplied undirected expression using the order matrix. The optimal list at a given index depends only on the numbered order and the numerical index. Tranche 48 computes the reachability order from a supplied directed acyclic expression and charges the conversion to a cover expression. It extends the bounds for counting, indexing and recovery to this input. Tranche 49 charges the thin Hitting Set query and both reply decoders. It transfers a lower bound for the source to both interpretations of a supplied linear expression, including a directed tape without an order matrix. Tranche 50 returns an explicit tree decomposition of width at most $5(w+1)$ from the order. The same thin Hitting Set premise also gives conditional lower bounds for feedback number and both jump outputs, even when the jump solver receives a path decomposition. Tranche 51 gives a two-sided bound on the undirected feedback vertex number under the lift. It constructs a counting query from unary interval-star data and proves a component diameter bound of four after the anchor copies are deleted. Tranche 52 identifies the labelled interval oracle with the numbered query. A separate joint draft with PR~\#194 recovers the clique count from the replies at explicitly selected primes. The tranche 52 time bound starts at the unary item list. Tranche 53 constructs that list from a graph matrix and charges the arithmetic through exact division. The joint draft gives an FPT algorithm for counting $k$-cliques conditional on an FPT counter for the diameter-four instances. The same hypothesis puts every decision problem of W[1] in FPT. Tranche 54 bounds the work outside the exact oracle by a polynomial in $n+k+1$. For decision it reduces Clique to the question whether an input prime divides the number of optima. The reduction uses one bit per query and assumes no counter. Tranche 55 drafts parsimonious completeness of counting cliques for the bounded clause width definition of \#W[1] in this model. It gives a nonadaptive reduction from every member to counting optima with the diameter-four promise. Tranche 56 derives the common thin Hitting Set premise from a 3-SAT exponential time hypothesis in the same model. The reduction enumerates multisets of block assignments and leaves their placement to the hitting word. Tranche 57 gives a finite-state verifier for a supplied annotation of a directed expression. It handles redundant arcs by testing return paths only at unselected covers after a separate acyclicity check. Tranche 58 identifies the accepted words with feasible selections on the named graph. It counts them by prefix and size and drafts binary indices in annotation order. Tranche 59 drafts a finite implementation, a single histogram for all sizes and a bound on the number of report transitions. Tranche 60 pairs the optimal extension with a tree decomposition and checks the numerical reports against the order. Tranche 61 bounds the cost of checking arbitrary reports and shows that a single passing message can attain the least jump count and the least width simultaneously. Tranche 62 uses one program for all annotation prefixes and charges queries after preparation. It also recovers exact source counts using only residues of minimum-jump counts at supplied primes. Tranche 63 searches for a minimum-width tape in time polynomial in $3^n+n$ and gives a cutoff for using this search within the automatic solver's width bound. Tranche 64 searches for a shortest expression at the least palette in either interpretation of the Hasse diagram. The proposed running time from the order alone is polynomial in $(k+1)^n2^{k^2}+n$ at the respective minimum $k$. Tranche 65 characterizes the families on which a fixed power of the width budget always activates exact search. A separate expression table gives weighted optimization and vertex recovery. Its number of rows can grow as the vertex count to twice the palette size, even with no arcs. Tranche 66 counts all maximum-weight feasible required subsets for signed weights on a supplied expression. A single prepared program supports both directions of indexing and recovery of a realizing list. The query bound excludes program generation. Tranche 67 generates the matrix lookup lists and gives one degree for all palettes for cardinality queries after preparation. The full signed directory precludes fixed-parameter generation of that packet on the tree machine. The same output depth estimate characterizes when a program can write the full ternary width table within the proposed time bound. For the counting reduction we charge the complete binary transcript and its decoding. Tranche 68 characterizes fixed-parameter emission of the full bank by bounded order sizes at each width. It bounds the binary mail by twice the question code and charges execution given a binary counter. For each fixed palette a direct evaluator computes cardinality queries and checks optimum indices from the named tape. Tranche 69 restricts exact width search to the nonisolated Hasse vertices, charges binary digits at both ends of the reduction and gives one degree across all palettes for the direct evaluator. Tranche 70 drafts this generator in the cost model, so the proposed fixed-parameter bound for cardinality queries includes preparation from the palette size. It also restricts exact width search to component keys and reduces counting to nonadaptive decisions on individual binary digits. Tranche 71 gives a two-boundary exact width search with a width-dependent exponent on the vertex count. A second rule retains the earlier time bound and finds exact width at every fixed initial interval of widths and on orders of size polynomial in the width. The counting reduction charges recovery on arbitrary Boolean tapes. For cardinality queries a compiled grid of numerical gates serves an entire batch after one preparation. Tranche 72 restricts both boundary words to one component and gives a flat list of decision queries with a composition criterion. For arbitrary signed weights, the order and weights alone suffice for a reusable separator packet and checked batches of queries in fixed-parameter time in the least undirected palette and largest balanced biclique side together. Tranche 73 bounds exact width search by the largest local vertex cover number and composes decision calls with separate charges for writing the queries. Shortest expression search can use one representative per order profile. Signed counting and indexing admit a reduction to at most $a+a^2$ vertices for $a$ endpoints of nonnegative covers. Tranche 74 tests clique cuts separately for each boundary and asks for each relevant digit of a numbered order only once. Expression search can reuse colours across components. For signed weights two separator searches compete on the original vertex set, preserving every optimal matrix and its index. Tranche 75 minimizes both signed probe parameters over monotone partitions that keep nonnegative covers intact. A sweep of the numbered profiles writes a common expression for both readings, and a budget test gives polynomial decisions for palettes through two. Tranche 76 reduces Clique to a weighted threshold at height two with both Hasse palettes bounded in the clique size. Even with zero-one weights and a known optimum, the validity of a single index can decide Clique. The number of optimal required subsets recovers the clique count with one known correction. These drafts remain unverified. The treewidth running time, efficient signed counting, clique-width algorithms and ETH lower bounds remain outside the verified claims.
+The \emph{jump number} of a poset is the least number of jumps, incomparable consecutive pairs, in a linear extension. The research note of PR~\#196 separates finding from counting: an algorithm finds a minimum-jump extension at bounded Hasse treewidth, while counting the minimum-jump extensions is hard. This paper records what is proved in Lean~4 with Mathlib for the counting side. Every poset $Q$ has a \emph{two-level lift}: a poset $L(Q)$ of height two on a lower and an upper copy of each element, whose covers are the private pairs and the lifted covers of $Q$. The minimum-jump extensions of $L(Q)$ are in exact bijection with the linear extensions of $Q$; the lift has the known optimum $\max\{|Q|-1,0\}$ and every minimum-jump extension bumps exactly the private pairs. The Hasse diagram of $L(Q)$ has treedepth at most twice that of $Q$, and $L(Q)$ is computed in polynomial time. Consequently, in every cost model, if the number of minimum-jump extensions of a height-two poset is computable in time $f(t)\cdot(|P|+1)^c$ with $t$ the treedepth of its Hasse diagram, then counting the linear extensions of every poset is fixed-parameter tractable in the Hasse treedepth plus the height, and so every problem of W[1] is FPT. Since treewidth is bounded by treedepth, the same holds with the treewidth of the Hasse diagram as parameter. A second tranche proves the objective of the note's preorder dynamic programme, the path-block lemma in its labeling form, and the gluing of two labelings along a bag (the join step of the recurrence), and defines the states and the recurrence. A third tranche proves that the four steps of the recurrence preserve the invariant of the tables and that the programme computes the greatest number of bumps on every schedule of an elimination forest of the cover graph: the programme is a correct procedure for the jump number at bounded Hasse treedepth. A fourth tranche bounds the number of states on a bag of $b$ positions by $b^b4^b$ and proves, in every cost model, that the programme on a coded input, with its universes of states computed, runs in time $C\,((d+6)^{2d+8}+1)^E(s+1)^E$, where $d$ is the depth of an elimination-forest schedule given with the input and $s$ the size of the input: it is fixed-parameter tractable in that depth. The same depth dependence holds starting with the order matrix, including cover construction, with $s$ replaced by the number of vertices. We also prove the contraction criterion for required bumps and equality of the two objectives for nonnegative integer weights. For binary weights the same depth dependence holds for recovery of an optimal vertex list, with the weight matrix included in the input size. We prove that a single binary schedule with at most $n$ internal nodes and bags of size at most $5(t+1)+1$ suffices for weighted vertex recovery at Hasse treewidth $t$. We construct this schedule using terminal cuts with $3^{4(t+1)+1}$ patterns per internal node. On the coded order we verify binary evaluation of this schedule through vertex recovery and bound local costs and retained table sizes. Tranches 23 and 24 give unverified Lean drafts for a running time of $2^{O((w+1)\log(w+2))}\operatorname{poly}(n+D_0+1)$ at Hasse treewidth $w$, including the search for a successful guess. Here $D_0$ is the input size of the binary weights. The unweighted version returns both the jump number and an optimal vertex list. Tranche 25 adds unverified drafts for three questions. A parsimonious reduction doubles the size of a supplied deletion set from stars to forests of diameter at most five per component. A signed sum specifies conditioned counts for optimal required subsets with integer weights. A coded six-cycle construction transfers a lower bound for directed feedback vertex set to the jump number at height two. Tranche 26 gives an unverified construction of a directed $4k$-expression from an undirected $k$-expression of the cover graph and the order, and shows how a sequence of label decisions identifies a feasible required subset. Tranche 27 sharpens the proposed six-cycle width bound to $2t+1$ and reads a minimum feedback vertex set directly from any optimal extension. Tranche 28 gives a direct reduction from thin Hitting Set on a $q$ by $q$ grid to a height-two order with a supplied linear expression on $8q+7$ labels. The same expression works for directed and undirected covers. Tranche 29 gives signed separator tables for conditioned size histograms and counts of optimal required subsets. A separate numerical table keeps the number of rows for the latter independent of the weight range. Tranche 30 gives a signed recurrence on a supplied Hasse expression using only the minimum and maximum ranks of each occupied colour. Its histogram counts feasible required subsets and its last positive entry gives the maximum bump count. Tranche 31 removes shortcuts from a directed expression on $k$ labels using $3k4^k$ labels. Two slot decisions per vertex and interpolation of private-leaf histograms give indices within each cardinality and an optimal vertex list. Tranche 32 bounds the time to recover a vertex list from the order matrix and a supplied slot word. Tranche 33 charges binary ranking and recovery, conditional on a prefix counter. For $n$ vertices the bound includes $2n$ counter calls and polynomial overhead. Tranche 34 uses $2n+1$ bits per count to evaluate supplied programs for signed table arithmetic. For integer weights it bounds the time to index optimal required subsets in terms of the cost and size of the programs for the prefix queries. Tranche 35 constructs the programs for the pruned separator tables and bounds their encoded size in terms of the vertex count and Hasse treewidth. Tranche 36 shares one program across all prefixes. With the program supplied, both directions of indexing have the proposed treewidth dependence. Tranche 37 gives the same width dependence for generating the numerical targets and root flags from signed binary input. The target code also determines the only possible initial weak order for each line. Tranche 38 extends this draft bound to emitting the signed instructions, counting each prefix and indexing the distinct maximum-score required subsets, starting from the order and weights. Tranche 39 generates one program for a full score window. It drafts a time bound after preparation for reading a list of counts at once and for indexing the subsets at any one of the requested scores. Tranche 40 minimizes the internal window over all choices of weights off the covers. It bounds the cost of generating this window, the ordered rows and the output flags from binary input. Tranche 41 drafts the cost of emitting the full program, answering prefix queries and indexing each requested score from binary input. The algorithm can also return every internal score with its count. The time bound is polynomial in the number of distinct cover sums at fixed width. That number can be exponential in the input size. Tranche 42 constructs signed programs for supplied directed expressions and bounds the time to compute the histogram and jump number from a prepared program. It also bounds the cost of evaluating the entire grid of prepared programs for a slot query. Tranche 43 uses a single binary evaluation point and one exact division to recover every conditioned size from the prepared grid. Tranche 44 generates the private-leaf expressions from a chronological prefix and removes repeated arc insertions. Tranche 45 compiles one such anonymous expression into a numerical packet. Tranche 46 generates the block by enumerating numerical rank vectors. It drafts a time bound for the jump number, size counts and indexing starting with a supplied directed expression for the covers. Tranche 47 includes the cost of orienting a supplied undirected expression using the order matrix. The optimal list at a given index depends only on the numbered order and the numerical index. Tranche 48 computes the reachability order from a supplied directed acyclic expression and charges the conversion to a cover expression. It extends the bounds for counting, indexing and recovery to this input. Tranche 49 charges the thin Hitting Set query and both reply decoders. It transfers a lower bound for the source to both interpretations of a supplied linear expression, including a directed tape without an order matrix. Tranche 50 returns an explicit tree decomposition of width at most $5(w+1)$ from the order. The same thin Hitting Set premise also gives conditional lower bounds for feedback number and both jump outputs, even when the jump solver receives a path decomposition. Tranche 51 gives a two-sided bound on the undirected feedback vertex number under the lift. It constructs a counting query from unary interval-star data and proves a component diameter bound of four after the anchor copies are deleted. Tranche 52 identifies the labelled interval oracle with the numbered query. A separate joint draft with PR~\#194 recovers the clique count from the replies at explicitly selected primes. The tranche 52 time bound starts at the unary item list. Tranche 53 constructs that list from a graph matrix and charges the arithmetic through exact division. The joint draft gives an FPT algorithm for counting $k$-cliques conditional on an FPT counter for the diameter-four instances. The same hypothesis puts every decision problem of W[1] in FPT. Tranche 54 bounds the work outside the exact oracle by a polynomial in $n+k+1$. For decision it reduces Clique to the question whether an input prime divides the number of optima. The reduction uses one bit per query and assumes no counter. Tranche 55 drafts parsimonious completeness of counting cliques for the bounded clause width definition of \#W[1] in this model. It gives a nonadaptive reduction from every member to counting optima with the diameter-four promise. Tranche 56 derives the common thin Hitting Set premise from a 3-SAT exponential time hypothesis in the same model. The reduction enumerates multisets of block assignments and leaves their placement to the hitting word. Tranche 57 gives a finite-state verifier for a supplied annotation of a directed expression. It handles redundant arcs by testing return paths only at unselected covers after a separate acyclicity check. Tranche 58 identifies the accepted words with feasible selections on the named graph. It counts them by prefix and size and drafts binary indices in annotation order. Tranche 59 drafts a finite implementation, a single histogram for all sizes and a bound on the number of report transitions. Tranche 60 pairs the optimal extension with a tree decomposition and checks the numerical reports against the order. Tranche 61 bounds the cost of checking arbitrary reports and shows that a single passing message can attain the least jump count and the least width simultaneously. Tranche 62 uses one program for all annotation prefixes and charges queries after preparation. It also recovers exact source counts using only residues of minimum-jump counts at supplied primes. Tranche 63 searches for a minimum-width tape in time polynomial in $3^n+n$ and gives a cutoff for using this search within the automatic solver's width bound. Tranche 64 searches for a shortest expression at the least palette in either interpretation of the Hasse diagram. The proposed running time from the order alone is polynomial in $(k+1)^n2^{k^2}+n$ at the respective minimum $k$. Tranche 65 characterizes the families on which a fixed power of the width budget always activates exact search. A separate expression table gives weighted optimization and vertex recovery. Its number of rows can grow as the vertex count to twice the palette size, even with no arcs. Tranche 66 counts all maximum-weight feasible required subsets for signed weights on a supplied expression. A single prepared program supports both directions of indexing and recovery of a realizing list. The query bound excludes program generation. Tranche 67 generates the matrix lookup lists and gives one degree for all palettes for cardinality queries after preparation. The full signed directory precludes fixed-parameter generation of that packet on the tree machine. The same output depth estimate characterizes when a program can write the full ternary width table within the proposed time bound. For the counting reduction we charge the complete binary transcript and its decoding. Tranche 68 characterizes fixed-parameter emission of the full bank by bounded order sizes at each width. It bounds the binary mail by twice the question code and charges execution given a binary counter. For each fixed palette a direct evaluator computes cardinality queries and checks optimum indices from the named tape. Tranche 69 restricts exact width search to the nonisolated Hasse vertices, charges binary digits at both ends of the reduction and gives one degree across all palettes for the direct evaluator. Tranche 70 drafts this generator in the cost model, so the proposed fixed-parameter bound for cardinality queries includes preparation from the palette size. It also restricts exact width search to component keys and reduces counting to nonadaptive decisions on individual binary digits. Tranche 71 gives a two-boundary exact width search with a width-dependent exponent on the vertex count. A second rule retains the earlier time bound and finds exact width at every fixed initial interval of widths and on orders of size polynomial in the width. The counting reduction charges recovery on arbitrary Boolean tapes. For cardinality queries a compiled grid of numerical gates serves an entire batch after one preparation. Tranche 72 restricts both boundary words to one component and gives a flat list of decision queries with a composition criterion. For arbitrary signed weights, the order and weights alone suffice for a reusable separator packet and checked batches of queries in fixed-parameter time in the least undirected palette and largest balanced biclique side together. Tranche 73 bounds exact width search by the largest local vertex cover number and composes decision calls with separate charges for writing the queries. Shortest expression search can use one representative per order profile. Signed counting and indexing admit a reduction to at most $a+a^2$ vertices for $a$ endpoints of nonnegative covers. Tranche 74 tests clique cuts separately for each boundary and asks for each relevant digit of a numbered order only once. Expression search can reuse colours across components. For signed weights two separator searches compete on the original vertex set, preserving every optimal matrix and its index. Tranche 75 minimizes both signed probe parameters over monotone partitions that keep nonnegative covers intact. A sweep of the numbered profiles writes a common expression for both readings, and a budget test gives polynomial decisions for palettes through two. Tranche 76 reduces Clique to a weighted threshold at height two with both Hasse palettes bounded in the clique size. Even with zero-one weights and a known optimum, the validity of a single index can decide Clique. The number of optimal required subsets recovers the clique count with one known correction. Tranche 77 bounds exact width search by incident covers of inseparable sets. Two cut budgets characterize expressions with disjoint colours at unions and bracket the unrestricted minimum within a factor of two. At height at most two, orienting the links preserves both palette and length. These drafts remain unverified. The treewidth running time, efficient signed counting, clique-width algorithms and ETH lower bounds remain outside the verified claims.
 \end{abstract}
 
 \section{Introduction}
@@ -2294,6 +2294,126 @@ The charged table construction gives sufficiency
 concern writing the complete list. The cost of finding just one
 minimum-width tape on all orders remains open at the automatic
 time bound.
+\end{proof}
+
+\subsection{Covering the edges incident to an inseparable set (tranche 77, unverified)}
+\label{sec:incident-width}
+
+Keep $q$ for the maximum component cover number. For an
+inseparable set $B$ let $\tau(B)$ be the minimum size of a vertex
+set meeting every edge with at least one end in $B$. Both ends
+are eligible, even when the edge leaves $B$. Put
+\[
+                  h=\max_{B\ {\rm inseparable}}\tau(B).
+\]
+The empty set contributes zero. In a star a set consisting of one
+leaf has no internal edges but requires one incident cover vertex.
+On a path each inseparable set is a clique, since any two
+nonadjacent vertices are separated by an internal vertex. Thus
+$h\le2$ while $q$ grows with the path length. The Lean names in
+this subsection are relative to
+\lean{HasseJump.Frontier.Exact.Atoms.Incident}.
+
+\begin{theorem}[incident covers, unverified]\label{thm:incident-width}
+For every cutoff $L$,
+\[
+   w\le h\le q,\qquad a_L\le h+Lh^2 .
+\]
+For $L\ge\max(2,w)$ we have $h\le\max(2,a_L)$.
+In particular $w\le h\le a_w$ if $w\ge2$.
+\end{theorem}
+
+\begin{proof}
+The empty cut puts each nonempty $B$ in one component, so its
+component cover suffices. For an inseparable set of retained
+vertices choose an incident cover of size at most $h$.
+Every member outside the cover has all its neighbours in the
+cover. Retention supplies a pair of these neighbours, possibly
+equal, with at most $L$ common neighbours. Summing over the
+ordered pairs proves the bound on $a_L$
+(\lean{spec}, \lean{le\_component}, \lean{largest\_bound}).
+
+To see $w\le h$, build the decomposition without an initial width
+certificate. Maintain a boundary $B$ disjoint from the remaining
+set $S$ and containing all its exterior neighbours. Require $B$
+inseparable with an incident cover $U$ of size at most $h$ that
+misses at most one element of $B$. If every clique deletion
+leaves a member of $B$, require $U$ to cover the edges incident
+to every inseparable superset of $B$ as well. This last condition
+can be arranged for a new cover by taking the union of those
+supersets. The union is inseparable because the supersets have a
+common survivor after each deletion. The condition descends to
+any subset $E$ of $B$. Indeed, if $E$ has a survivor for every
+deletion then any inseparable superset of $E$ can be united with
+$B$ by the same argument. If some deletion removes all of $E$,
+then $E$ lies in a clique, so every incident cover misses at most
+one of its members (\lean{Ready}, \lean{tight\_exists},
+\lean{restrict\_tight}, \lean{miss\_one}).
+
+Start with $S=V$ and $B$ empty. Take a connected component $D_0$
+of the remaining graph and its exterior neighbours $E\subseteq B$.
+The minimal connector argument in Lemma~\ref{lem:atom-contact}
+provides a nonempty $T\subseteq D_0$ touching every member of $E$
+such that $T\cup E$ is inseparable. To check this strengthening,
+if $|E|\le1$ use a single contact, arbitrary for empty $E$.
+Otherwise each cut leaving a member of $E$ keeps every surviving
+member of the connector on the same side as that member. A cut
+removing all of $E$ has used up both places and misses the
+connected connector (\lean{joint\_contact}).
+
+Use the inherited cover for $T\cup E$ if $E$ always has a
+survivor. Otherwise choose a fresh cover as above. Either way
+at most one member of $E$ is missed. If one is missed, choose
+a neighbour $z$ of that member in $T$, necessarily in the cover.
+Otherwise choose any $z\in T$. The boundary $E\cup\{z\}$ satisfies
+the invariant by restriction and has size at most $h+1$.
+Recurse on $D_0\setminus\{z\}$ with this boundary and on
+$S\setminus D_0$ with $B$. At the fork the new bag contains $z$
+and the exterior neighbours of $D_0$. There are no edges between
+the two subproblems. The empty case uses the boundary bag alone.
+Both branches decrease $|S|$, giving a width-$h$ witness
+(\lean{prepare}, \lean{advance}, \lean{divide}, \lean{witness},
+\lean{width\_le\_number}).
+
+For the converse fix $L\ge\max(2,w)$ and an inseparable $B$ of
+size at least three. Keep its retained vertices and replace each
+omitted member $x$ by all its neighbours. Lemma~\ref{lem:pairs-leaves}
+makes this an incident cover of retained vertices. Fix a clique
+$C$ and $b\in B\setminus C$. A surviving neighbour of $x$ is
+connected to $b$ if $x$ survives. If $x$ is deleted, first delete
+only $C\setminus\{x\}$ and follow a simple path from $x$ to $b$.
+Its first neighbour and the given surviving neighbour have more
+than $L$ common neighbours, so one survives $C$. This bypasses
+$x$. Thus the cover is inseparable and has size at most $a_L$.
+For smaller $B$ take $B$ itself (\lean{exits}, \lean{reroute},
+\lean{number\_bound}, \lean{le\_population}).
+\end{proof}
+
+\begin{corollary}[charging the exact joint report, unverified]\label{cor:incident-time}
+Put $J=(h+2)^{w+1}$. In every cost model the exact report in
+Theorem~\ref{thm:atom-width} takes time at most
+\[
+                 C\left((h+2)^{219(w+1)}(n+1)\right)^E
+\]
+for constants $C,E$, hence fixed-parameter time in $h$.
+The guarded report at degree $d+1$ gives the exact width and
+$2n+1$ records whenever $w\le K$ or $h\le(w+6)^d$.
+In Corollary~\ref{cor:atom-writer} one may replace $D$ by $J$.
+\end{corollary}
+
+\begin{proof}
+We have $a_w+2\le h+h^3+2\le(h+2)^3$, so $D\le J^3$.
+The earlier exponent $73$ therefore gives $219$. In the other
+direction $J\le D$ for $w\ge2$ and $J\le(n+2)^2$ otherwise.
+Both uniform polynomial bounds and the family bounds with
+arbitrary dependence on $w$ survive these substitutions.
+For the guard, put $b=I(t_*)+4\ge w+6$ as in the earlier test.
+If $h\le(w+6)^d$ then $a_w+2\le (w+6)b^{2d}\le b^{2d+1}$.
+Use $(2d+1)(w+1)\le (2I(t_*)+4)(d+1)$ in the degree test.
+No incident cover is computed or supplied
+(\lean{demand\_le}, \lean{measure\_le}, \lean{cover\_time},
+\lean{fpt}, \lean{active\_of\_bound}, \lean{exact\_range},
+\lean{uniform\_iff}, \lean{writer\_iff}, \lean{fpt\_iff}).
 \end{proof}
 
 \subsection{Signed counting and partial assignments}
@@ -7819,6 +7939,228 @@ when $B\le1$ (\lean{passes}, \lean{discover\_spec}, \lean{palette\_eq},
 The sweep can use excess colours in general.
 \end{proof}
 
+\subsection{Outside rows and two palette bounds (tranche 77, unverified)}
+\label{sec:cut-palette}
+
+For a loopless relation $G$ on $V$ and $S\subseteq V$, the row
+of $x\in S$ is the ordered pair
+\[
+ \rho_S(x)=\bigl(\{z\notin S:G(x,z)\},\{z\notin S:G(z,x)\}\bigr).
+\]
+Write $\ell(S)$ for the number of different rows on $S$.
+In undirected mode use the symmetric relation. Consider rooted
+binary partitions starting at $V$, splitting each nonsingleton
+into two nonempty sets, and stopping at singletons or at an empty
+root. A plan with budgets $(i,j)$ bounds every node load
+$\ell(S)$ by $i$ and every sibling sum $\ell(A)+\ell(B)$ by $j$.
+Let $s$ be the least $i$ allowing $(i,2i)$ and $b$ the least
+\emph{positive} $j$ allowing $(j,j)$. A term is separated if
+at each disjoint union its children have disjoint sets of
+occupied colours at that union. Either child may use additional
+colours while being built. Lean names below are relative to
+\lean{HasseJump.Clique.Search.Cuts}.
+
+\begin{theorem}[separated unions, unverified]\label{thm:cut-palette}
+A separated expression on $j$ colours exists exactly when
+$j>0$ and there is a plan with budgets $(j,j)$. One such expression
+has at most
+\[
+       \max\{1,n(j^2+j+2)-(j^2+j+1)\}
+\]
+instructions. For the unrestricted minimum palette $k$,
+\[
+          \max(1,s)\le k\le b\le\max(1,2s).
+\]
+\end{theorem}
+
+\begin{proof}
+At a subterm, vertices with the same colour have the same
+external rows by the context property. Drop unary operations and
+suppress unions with an empty child. A $k$-expression therefore
+gives a plan with budgets $(k,2k)$. Separation also bounds the
+sum at siblings by $k$ (\lean{occupied}, \lean{necessary},
+\lean{Apart.budget}, \lean{separate\_plan}).
+
+Conversely prescribe any colouring of a node by distinct names
+for its different rows. We construct a term realizing these
+names on its support and exactly the induced relation there.
+A leaf uses the prescribed name. At a split, assign distinct
+temporary names to all the rows of both children, using at most
+$j$ names. The parent row is a function of each temporary name
+because the exterior only shrinks. For each requested parent
+name choose one of its temporary names. This partial bijection
+extends to a permutation of the palette. Apply the permutation
+to the requests made to the two recursive calls. At their union
+each required output name is now held by a class that should
+keep it. All remaining classes can be sent directly to their
+destinations in one scan without moving any destination. This
+works even with every colour occupied (\lean{fresh},
+\lean{siblings}, \lean{align}, \lean{Banks.coarsen}).
+
+Before this scan add the directed links between the child
+classes. A cross edge is constant on its entire rectangle by
+the two row equalities, and separation prevents internal edges
+from being added. In symmetric mode the same syntax read
+symmetrically gives the required relation. Charge one fork,
+at most $j^2$ links and at most $j$ paints per internal node.
+There are $n-1$ such nodes for $n>0$. The empty term costs one
+instruction and uses one colour (\lean{Banks.rectangle},
+\lean{Drawing.join}, \lean{Plan.draw}, \lean{Plan.present}).
+The sibling bound alone suffices for this construction. Apply
+it to a minimizing plan for $s$, reserving a colour in the
+empty case, to obtain the last inequality (\lean{exact\_iff},
+\lean{paired\_le}, \lean{optimal}, \lean{interval}).
+\end{proof}
+
+\begin{theorem}[computing the bounds, unverified]\label{thm:cut-time}
+For either Hasse reading the pair $(\max(1,s),b)$ can be
+computed from the order in time polynomial in $2^n+n$.
+There is also a pair $(l,u)$ computable in time polynomial
+in $2^R+n$, for the maximum component profile count $R$ of
+Section~\ref{sec:two-search}, satisfying
+\[
+       l\le k\le u\le 2l,\qquad
+       \min(3,l)=\min(3,k)=\min(3,u).
+\]
+\end{theorem}
+
+\begin{proof}
+For fixed budgets start with no successful subsets. In one
+round accept $S$ when $\ell(S)\le i$ and either $|S|\le1$
+or there is a nontrivial split with both parts successful in
+the preceding round and sibling sum at most $j$. Induction
+gives soundness at every round and completeness for $S$ after
+$|S|+1$ rounds. The set table has at most $2^n$ entries.
+Counting ordered split choices including empty sides gives
+$\sum_{S\subseteq V}2^{|S|}=3^n$ per round. A singleton
+peeling order shows that $(n,n)$ suffices. Scan both budget
+sequences up to $n$ and apply the positive floor afterwards
+(\lean{sound}, \lean{Plan.stored}, \lean{choices},
+\lean{single\_spec}, \lean{paired\_spec}). The unrestricted
+test at $j$ can reject below $\max(1,s)$, accept at or above
+$b$, and run the earlier exact search only in between
+(\lean{accepts\_iff}).
+
+The machine uses lists in increasing vertex order. Count
+distinct pairs of exterior lists computed from the cover
+matrix. Projecting the ternary assignments onto their first
+part supplies all supports, with repetitions. Filter this
+fixed list in every round. To try a split, intersect the
+support with a successful list and test both resulting parts
+again. Every feasible left part is available as its own mask.
+Induction identifies membership with the set recurrence.
+Each accumulator is bounded by the size of the fixed list plus
+one. Producing that list, executing both scans and removing
+the padding therefore cost a polynomial in $3^n+n$, with
+$3^n\le(2^n)^2$ (\lean{Numeric.count\_eq}, \lean{Numeric.parts},
+\lean{Numeric.select}, \lean{Numeric.run\_iff},
+\lean{Numeric.run\_size}, \lean{Numeric.pts\_test},
+\lean{Numeric.time}). The $3^n$ split count above charges
+neither list repetitions nor lookup time.
+
+For the second pair take the componentwise maxima of the
+two endpoints on the individual profile quotients, including
+$(1,1)$ as a default. The unrestricted minimum is unchanged
+by taking each quotient and is the maximum over components
+by Theorems~\ref{thm:profile-search} and~\ref{thm:assembly-search}.
+Hence these maxima still bracket it within a factor of two.
+Intersect this interval with $[\min(3,a),a]$, where $a$ is
+the palette produced by Theorem~\ref{thm:two-search} with
+$L=4$ and $e=0$. This proves the truncation. The cost includes
+all local calls and the polynomial test (\lean{Local.contains},
+\lean{Local.spec}, \lean{Local.exact\_small}, \lean{Local.time}).
+The resulting upper endpoint need only certify unrestricted
+feasibility. The machine outputs numbers. The construction of a
+separated term above is an existence proof in the formal draft.
+\end{proof}
+
+On any family the second computation has a fixed-parameter
+bound in $k$ if
+\[
+              R\le f(k)+e\lfloor\log_2(n+1)\rfloor
+\]
+for some $f,e$. Indeed, this condition is equivalent to
+$2^R+n$ having such a bound. For the reverse direction use
+$c\le 2^c$ on the coefficient and round the logarithm of
+$n+1$ up by one. On the tree machine the same condition is
+necessary and sufficient for writing the full list of $3^R$
+masks of a largest quotient, repetitions included. Its length
+is a lower bound on output depth, and $3^R\le(2^R)^2$
+suffices for generation (\lean{Local.fits\_iff},
+\lean{Local.by\_palette}, \lean{Local.masks\_time},
+\lean{Local.writer\_iff}). Necessity applies only to writing
+that list.
+
+For a finite check take the pentagon with covers
+$0\to1\to2$, $3\to2$, $3\to4$ and $0\to4$.
+In the undirected reading the replay gives $s=2$, $k=3$ and
+$b=4$. The second interval is $[3,4]$. Thus even after using
+the two-colour test there can be an unresolved palette.
+
+\subsection{Orienting a link at height two (tranche 77, unverified)}
+\label{sec:flat-links}
+
+At height at most two, every vertex incident to a cover is
+either a source or a sink. In particular there is no directed
+walk of length two. The Lean names in this subsection are
+relative to \lean{HasseJump.Clique.Flat}.
+
+\begin{theorem}[one instruction per link, unverified]\label{thm:flat-links}
+For an order of height at most two, the directed and undirected
+Hasse readings have the same least palette. For every fixed
+palette they admit the same length bounds, including for
+separated terms. The two cut tables of
+Section~\ref{sec:cut-palette} agree at every round and for
+every pair of budgets.
+\end{theorem}
+
+\begin{proof}
+Given an undirected expression, consider any link between its
+current classes $A,B$. Every pair in $A\times B$ must be an
+edge of the final graph, even if the link adds no new edge.
+If some pair points from $B$ to $A$, reverse the operands.
+Otherwise leave them unchanged. Indeed, if $b\to a$ and
+$a'\to b'$ coexist, the edge between $a$ and $b'$ completes
+a directed two-step walk in either orientation. Thus every
+link is safe, including empty rectangles. Colours, supports,
+separation and length are preserved. The symmetric reading
+is unchanged, so every required edge is obtained, and safety
+forces its direction. Conversely one may read any directed
+presentation symmetrically (\lean{rectangle}, \lean{link\_safe},
+\lean{separated}, \lean{presents}, \lean{forget}, \lean{shallow},
+\lean{length\_iff}, \lean{equal\_width}, \lean{shortest}).
+
+Two equal undirected exterior rows have the same orientation at
+each common exterior neighbour since it can only be a source
+or a sink. Thus both readings induce the same row partition on
+every subset. The recurrences now agree by induction on rounds
+(\lean{row\_iff}, \lean{equal\_load}, \lean{equal\_table},
+\lean{equal\_lower}, \lean{equal\_upper}).
+\end{proof}
+
+Use the stack of Section~\ref{sec:orient-time} to recover the
+current vertex names and colours. At a link, scan pairs in the
+top frame against the reverse entries of the cover matrix.
+Write exactly one instruction. The raw translation has polynomial
+cost (\lean{flip\_eq}, \lean{scan}, \lean{translated},
+\lean{pts\_translate}). For a supplied undirected $k$-expression
+the allowances of that section become $g(k)$ for the jump number
+and histogram and $g(k+2)$ for conditioning, indexing and
+returning optimal lists. The two implementations have identical
+prefix replies on each valid column and so give the same binary
+walk and vertex list, even for an arbitrary index argument
+(\lean{conditioned\_eq}, \lean{same\_walk}, \lean{vertices\_eq},
+\lean{report\_spec}, \lean{report\_time}, \lean{index\_time},
+\lean{fpt}). The correctness statements require a presentation
+of the order. The cost estimates allow arbitrary coded input.
+
+The three-element chain illustrates the height restriction.
+Join both endpoints in one colour to the middle in a second
+colour. The two edges need opposite directions. The replay
+finds minimum palettes two and three and cut pairs $(1,2)$
+and $(2,3)$, respectively, in the undirected and directed
+readings.
+
 \subsection{A linear expression for the lower bound (tranche 28, unverified)}
 \label{sec:thin}
 
@@ -9768,10 +10110,10 @@ actually reached (\lean{Matrix.sharp\_distinct},
 
 The following claims remain outside the verified results.
 \begin{enumerate}
-\item \textbf{The running time parameterized by treewidth.} The audited cost bound uses the depth of a supplied schedule (Theorem~\ref{thm:time}). The binary solver removes height from the bag bound. The coded cost proofs for the search and the final traversal in Section~\ref{sec:automatic} await verification. Section~\ref{sec:bag-output} drafts a separate output procedure for a tree decomposition and its measured width. Section~\ref{sec:solution-check} combines the two outputs and checks the reported bounds. Section~\ref{sec:bag-scan} drafts the checking costs and Theorem~\ref{thm:short-bags} gives short witnesses at exact width. Section~\ref{sec:bag-table} drafts an exact search exponential in the vertex count. Corollary~\ref{cor:bag-cutoff} fits it into the proposed width bound on a restricted range of inputs. Section~\ref{sec:power-cutoff} characterizes the families that always take the exact branch for some fixed exponent. Theorem~\ref{thm:bank-time} gives the corresponding necessary and sufficient condition for writing the full table on the tree machine. Theorem~\ref{thm:bank-slices} characterizes fixed-parameter time for this output under arbitrary dependence on width. Section~\ref{sec:active-width} gives a smaller table and a broader range of exact recovery. Theorem~\ref{thm:component-width} bounds the exponential term by the largest component and covers disjoint matchings. Theorem~\ref{thm:boundary-width} drafts exact search in XP time and extends the exact cases in the automatic time bound. Theorem~\ref{thm:boundary-writer} concerns the entire table. Theorems~\ref{thm:district-width} and~\ref{thm:district-writer} restrict both boundaries to a common component and characterize the cost of this smaller output. Theorems~\ref{thm:pairs-width} and~\ref{thm:pairs-writer} charge the search and full table using local vertex covers. Theorem~\ref{thm:atom-width} uses a different alphabet for each boundary at the first feasible cutoff. Determining exact treewidth in $2^{O(w\log(w+2))}\operatorname{poly}(n)$ time on all inputs remains open.
+\item \textbf{The running time parameterized by treewidth.} The audited cost bound uses the depth of a supplied schedule (Theorem~\ref{thm:time}). The binary solver removes height from the bag bound. The coded cost proofs for the search and the final traversal in Section~\ref{sec:automatic} await verification. Section~\ref{sec:bag-output} drafts a separate output procedure for a tree decomposition and its measured width. Section~\ref{sec:solution-check} combines the two outputs and checks the reported bounds. Section~\ref{sec:bag-scan} drafts the checking costs and Theorem~\ref{thm:short-bags} gives short witnesses at exact width. Section~\ref{sec:bag-table} drafts an exact search exponential in the vertex count. Corollary~\ref{cor:bag-cutoff} fits it into the proposed width bound on a restricted range of inputs. Section~\ref{sec:power-cutoff} characterizes the families that always take the exact branch for some fixed exponent. Theorem~\ref{thm:bank-time} gives the corresponding necessary and sufficient condition for writing the full table on the tree machine. Theorem~\ref{thm:bank-slices} characterizes fixed-parameter time for this output under arbitrary dependence on width. Section~\ref{sec:active-width} gives a smaller table and a broader range of exact recovery. Theorem~\ref{thm:component-width} bounds the exponential term by the largest component and covers disjoint matchings. Theorem~\ref{thm:boundary-width} drafts exact search in XP time and extends the exact cases in the automatic time bound. Theorem~\ref{thm:boundary-writer} concerns the entire table. Theorems~\ref{thm:district-width} and~\ref{thm:district-writer} restrict both boundaries to a common component and characterize the cost of this smaller output. Theorems~\ref{thm:pairs-width} and~\ref{thm:pairs-writer} charge the search and full table using local vertex covers. Theorem~\ref{thm:atom-width} uses a different alphabet for each boundary at the first feasible cutoff. Theorem~\ref{thm:incident-width} bounds the width directly by incident covers and Corollary~\ref{cor:incident-time} charges exact search in this parameter. Determining exact treewidth in $2^{O(w\log(w+2))}\operatorname{poly}(n)$ time on all inputs remains open.
 \item \textbf{Hardness with a supplied forest deletion set.} Section~\ref{sec:anchor-query} constructs a single query from unary interval-star data. Section~\ref{sec:anchor-labels} drafts the label equivalence, the cost of the batch from the item list and a separate reconstruction with PR~\#194. Section~\ref{sec:anchor-recovery} drafts both remaining machine bounds and the conditional implications for ordinary clique counting and W[1] decision problems. Section~\ref{sec:anchor-bits} removes the exponential term from query preparation and bounds recovery time on genuine replies. It gives a truth-table reduction to prime divisibility. Section~\ref{sec:clause-count} drafts completeness of the counting source for the bounded clause width class in the model and a nonadaptive reduction from every member. Section~\ref{sec:prime-residues} drafts a reduction to residues at input primes with a bound on the entire retained transcript. Theorem~\ref{thm:binary-replies} charges the exact binary replies and decoding as well. Theorem~\ref{thm:binary-run} gives the linear transcript bound and the conditional execution result. Theorem~\ref{thm:word-output} also charges the final digit list under either exact counter convention. Theorem~\ref{thm:count-position} reduces to single positions with explicit bounds on calls, questions and replies. Theorem~\ref{thm:count-mail} bounds the caller on arbitrary Boolean answer lists. Theorem~\ref{thm:count-flat} replaces the rows by a single Boolean list. Corollary~\ref{cor:count-flat} gives a criterion for substituting decision truth tables. Theorem~\ref{thm:count-calls} composes calls without charging full unary copies. Corollary~\ref{cor:count-depth} and Theorem~\ref{thm:count-normalize} recover written bounds under a depth hypothesis or by normalizing positions. Corollary~\ref{cor:count-distinct} charges one factorial bit interval per distinct numbered order. The library and joint proofs await verification.
 \item \textbf{The signed preorder dynamic programme.} The recurrence and row bounds in Section~\ref{sec:signed-tables} await verification. Section~\ref{sec:count-compiler} constructs and bounds the programs and flags for maximum-score counts. Section~\ref{sec:prefix-template} shares one template across every prefix and bounds indexing from that template. Section~\ref{sec:target-generation} bounds numerical target generation and identifies one candidate order per line. Section~\ref{sec:signed-emission} drafts the cost of the signed instructions and the resulting prefix and indexing algorithms from binary input. Section~\ref{sec:window-program} generates the full score-window program and bounds its use after preparation. Section~\ref{sec:cover-window} bounds generation of the minimized window, the row lists and the output flags. Section~\ref{sec:window-emission} drafts the cost of constructing the full packet, reading the spectrum and indexing by score from binary input. For cardinality queries the draft generates all inputs from the order and bounds the window by $n+1$. These claims await verification. The size of the cover window can still be exponential.
-\item \textbf{The clique-width extensions.} Sections~\ref{sec:orientation} through~\ref{sec:slot-machine} await verification. The draft decoder charges the steps from a supplied word to a vertex list. The directed DAG reduction bypasses the proposed annotation automaton. Section~\ref{sec:slot-index-cost} bounds indexing conditionally on the time for a prefix query. Section~\ref{sec:extrema-program} constructs the signed programs and bounds their size and the evaluation time for a prepared packet or a grid of packets. Section~\ref{sec:packed} drafts a binary implementation through extraction and reduces the time bound for the index walks to generation of the prefix grids. Section~\ref{sec:slot-syntax} generates all coded private-leaf expressions, removes shadowed links and locates the optimal column. Section~\ref{sec:slot-compiler} constructs the packet from that tape and bounds its size. Section~\ref{sec:slot-rules} drafts the cost of generating each block and derives bounds from a supplied directed expression. Section~\ref{sec:orient-time} drafts the cost of orienting a supplied undirected expression and proves that one list represents each maximum bump set independently of the presentation. Section~\ref{sec:dag-time} drafts the cost of computing the order and converting a directed acyclic presentation to its covers. These bounds await verification. Section~\ref{sec:annotation-verifier} drafts a separate finite-state verifier for one annotated expression. Section~\ref{sec:annotation-count} drafts the identification with the named words, the table recurrence for prefix counts by size and the binary index walks in that order. Section~\ref{sec:annotation-sparse} drafts finite transitions and bounds the number of candidates for a histogram. Section~\ref{sec:annotation-program} bounds the numerical packet and charges its evaluation for all prefixes, sizes and index walks. Section~\ref{sec:expression-search} drafts an exact expression search with a running time exponential in the vertex count. Theorem~\ref{thm:weighted-ports} drafts weighted optimization with a candidate bound for a fixed palette. Lemma~\ref{lem:weighted-registers} shows the dependence of the degree on the palette for that table. Theorem~\ref{thm:weighted-index} drafts prefix counts, matrix indexing and list output for signed optima after preparation. Theorem~\ref{thm:matrix-routes} generates both auxiliary lists and gives a uniform degree for cardinality queries. Theorem~\ref{thm:directory-time} rules out fixed-parameter emission of the full signed directory on the tree machine. Theorem~\ref{thm:dense-tape} bypasses packet generation for cardinality queries with one machine per fixed palette size. Theorem~\ref{thm:palette-reader} supplies a common exponent and a numerical interpreter. Theorem~\ref{thm:palette-machine} drafts such execution including the generation of the palette data. Theorem~\ref{thm:gate-packet} drafts generation of a reusable grid packet for cardinality queries including batch costs. Theorem~\ref{thm:biclique-batch} uses separator packets for arbitrary signed weights with the largest balanced biclique side as a second parameter. Theorem~\ref{thm:active-signed} instead bounds signed queries by endpoints of nonnegative covers. Theorem~\ref{thm:profile-search} bounds expression discovery by distinct neighbourhoods. Theorem~\ref{thm:assembly-search} uses component profiles and Theorem~\ref{thm:assembly-writer} exhibits the cost of the explicit lists on chains. Theorems~\ref{thm:interval-signed} and~\ref{thm:interval-side} give a second signed query bound using the smaller biclique side before and after thinning. Theorem~\ref{thm:scc-signed} minimizes both signed probe parameters over admissible labellings. Theorems~\ref{thm:band-search} and~\ref{thm:two-search} give a shared tape from the numbering and exact decisions through two colours. Theorem~\ref{thm:grid-hardness} and Corollary~\ref{cor:grid-hardness} give a conditional obstruction to fixed-parameter time in either least palette for weighted thresholds and signed batches, even with zero-one weights. These results await verification. Generating the earlier sparse and signed packets in polynomial time for each fixed palette and finding a minimum palette in fixed-parameter time remain open here.
+\item \textbf{The clique-width extensions.} Sections~\ref{sec:orientation} through~\ref{sec:slot-machine} await verification. The draft decoder charges the steps from a supplied word to a vertex list. The directed DAG reduction bypasses the proposed annotation automaton. Section~\ref{sec:slot-index-cost} bounds indexing conditionally on the time for a prefix query. Section~\ref{sec:extrema-program} constructs the signed programs and bounds their size and the evaluation time for a prepared packet or a grid of packets. Section~\ref{sec:packed} drafts a binary implementation through extraction and reduces the time bound for the index walks to generation of the prefix grids. Section~\ref{sec:slot-syntax} generates all coded private-leaf expressions, removes shadowed links and locates the optimal column. Section~\ref{sec:slot-compiler} constructs the packet from that tape and bounds its size. Section~\ref{sec:slot-rules} drafts the cost of generating each block and derives bounds from a supplied directed expression. Section~\ref{sec:orient-time} drafts the cost of orienting a supplied undirected expression and proves that one list represents each maximum bump set independently of the presentation. Section~\ref{sec:dag-time} drafts the cost of computing the order and converting a directed acyclic presentation to its covers. These bounds await verification. Section~\ref{sec:annotation-verifier} drafts a separate finite-state verifier for one annotated expression. Section~\ref{sec:annotation-count} drafts the identification with the named words, the table recurrence for prefix counts by size and the binary index walks in that order. Section~\ref{sec:annotation-sparse} drafts finite transitions and bounds the number of candidates for a histogram. Section~\ref{sec:annotation-program} bounds the numerical packet and charges its evaluation for all prefixes, sizes and index walks. Section~\ref{sec:expression-search} drafts an exact expression search with a running time exponential in the vertex count. Theorem~\ref{thm:weighted-ports} drafts weighted optimization with a candidate bound for a fixed palette. Lemma~\ref{lem:weighted-registers} shows the dependence of the degree on the palette for that table. Theorem~\ref{thm:weighted-index} drafts prefix counts, matrix indexing and list output for signed optima after preparation. Theorem~\ref{thm:matrix-routes} generates both auxiliary lists and gives a uniform degree for cardinality queries. Theorem~\ref{thm:directory-time} rules out fixed-parameter emission of the full signed directory on the tree machine. Theorem~\ref{thm:dense-tape} bypasses packet generation for cardinality queries with one machine per fixed palette size. Theorem~\ref{thm:palette-reader} supplies a common exponent and a numerical interpreter. Theorem~\ref{thm:palette-machine} drafts such execution including the generation of the palette data. Theorem~\ref{thm:gate-packet} drafts generation of a reusable grid packet for cardinality queries including batch costs. Theorem~\ref{thm:biclique-batch} uses separator packets for arbitrary signed weights with the largest balanced biclique side as a second parameter. Theorem~\ref{thm:active-signed} instead bounds signed queries by endpoints of nonnegative covers. Theorem~\ref{thm:profile-search} bounds expression discovery by distinct neighbourhoods. Theorem~\ref{thm:assembly-search} uses component profiles and Theorem~\ref{thm:assembly-writer} exhibits the cost of the explicit lists on chains. Theorems~\ref{thm:interval-signed} and~\ref{thm:interval-side} give a second signed query bound using the smaller biclique side before and after thinning. Theorem~\ref{thm:scc-signed} minimizes both signed probe parameters over admissible labellings. Theorems~\ref{thm:band-search} and~\ref{thm:two-search} give a shared tape from the numbering and exact decisions through two colours. Theorem~\ref{thm:grid-hardness} and Corollary~\ref{cor:grid-hardness} give a conditional obstruction to fixed-parameter time in either least palette for weighted thresholds and signed batches, even with zero-one weights. Theorems~\ref{thm:cut-palette} and~\ref{thm:cut-time} bracket the least palette and charge the numerical interval. Theorem~\ref{thm:flat-links} preserves the palette and length at height at most two. These results await verification. Generating the earlier sparse and signed packets in polynomial time for each fixed palette and finding a minimum palette in fixed-parameter time remain open here.
 \item \textbf{Both ETH lower bounds.} The coded six-cycle reduction, witness projection and conditional time transfers for both output formats await verification. The direct thin Hitting Set reduction in Section~\ref{sec:thin} and its expression and size bounds await verification. Section~\ref{sec:thin-machine} charges the query, both reply formats and the transfer of the time bound, conditional on source hardness in the same model. Section~\ref{sec:width-lower} uses this same premise for the feedback number and both jump tasks with or without path bags. Section~\ref{sec:thin-eth} drafts a derivation of this premise from signed 3-SAT under $\mathrm{ETH}_M$. The derivation and transfers await verification.
 \item \textbf{Attribution and prior art.} Philip and V\r{a}gset (SoCG 2026, \S5 and Table~1) give the tight $2^{\Theta(w\log w)}$ dependence for bipartite alternating-cycle-free (uniquely restricted) matching, with a lower bound already at maximum degree four. The note's six-cycle reduction is a separate, shorter proof of that lower bound and no priority is claimed. No firstness is claimed for the two-level lift either. Two earlier results bound what the present corollary can mean: Dittmer and Pak proved that counting the linear extensions of posets of height two is \#P-complete, resolving the conjecture of Brightwell and Winkler (\href{https://arxiv.org/abs/1802.06312}{arXiv:1802.06312}, Electron.\ J.\ Combin.\ 27 (2020)), and Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph (\href{https://doi.org/10.4230/LIPIcs.ESA.2016.39}{ESA 2016}). The corollary transfers the second intractability from the extensions of a poset to the minimum-jump extensions of a poset of height two; it does not sharpen either result. Kratsch and Kratsch (IPEC 2013) give parameterized algorithms for the jump number in the poset width, a different parameter.
 \end{enumerate}
