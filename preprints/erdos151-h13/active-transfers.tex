@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--479}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--489}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -86,6 +86,9 @@ Sections 468--479 count vertices beyond the second neighborhood
 of a degree-five vertex. They exclude both remaining cases of
 $(5,21,39)$ and give the two possible inventories with at least
 five blanks and $39$ incidences in the sparse interval.
+Sections 480--481 include the endpoint with $131$ edges.
+Sections 482--489 compare the degree deficit with the gain
+in restoration at $127$ edges.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -6856,9 +6859,131 @@ $104$ at $130$. None passes the label test.
 The check \texttt{reach\_limits.py} repeats the count above.
 These lists give necessary conditions only.
 
+\section*{Five blanks through the endpoint (Sections 480--481)}
+
+\begin{proposition}
+In a passing long layer with $s=39$ and $t\ge5$, one has $t=5$,
+$129\le e\le131$ and one of the two inventories in Section 478.
+\end{proposition}
+\begin{proof}
+Section 305 forces $t=5$, so $2e+s+t\le306$ gives $e\le131$.
+The private bounds of Sections 315 and 390--394 apply also
+at $131$. To exclude $p=21$ there, Section 461 gives two
+triples and six doubles. The sum of the degree caps is
+$26\cdot8+6\cdot7+2\cdot6=262$. Thus both triples have degree
+six. In Section 468 the lower bound is $w\ge32+4\cdot2=40$.
+Use Section 470 for adjacent triples and Sections 473--474
+otherwise. The only use of $e\le130$ in that argument was
+at a triple of degree five. The mark count of Section 478
+now finishes the proof.
+\end{proof}
+
+\section*{Two vertices of degree five (Sections 482--484)}
+
+Let $e=127$, $D(v)=8-d(v)$ and $K=\{v:D(v)>0\}$. The total
+deficit is $18$. By Section 229 the sum on a neighborhood
+of degree $5,6,7,8$ is at least $6,4,3,2$, respectively.
+In particular every vertex of degree at most six has two
+or more neighbors in $K$. At a five the neighbor degree
+sum is at most $34$, so the inequality $61\le34+20+2f$
+of Section 469 forces at least four distant vertices.
+All of them belong to $K$.
+
+\begin{lemma}
+If $|K|\le10$ there is at most one vertex of degree five.
+\end{lemma}
+\begin{proof}
+Suppose $x,y$ both have degree five. Section 306 makes them
+the only two, with disjoint neighborhoods. Write $B=N(x)\cap K$
+and $C=N(y)\cap K$.
+
+If the two are nonadjacent, the deficits on $B,C$ and
+$\{x,y\}$ use at least six units each. They exhaust $K$.
+At least three vertices distant from $y$ belong to $B$.
+Each has just $x$ as a neighbor in $K$, by triangle freedom
+and distance from $y$. Hence these three have degree seven.
+All other members of $B$ contribute at most two apiece,
+so $6\le2|B|-3$. Thus $|B|=5$ and likewise $|C|=5$,
+giving $|K|=12$.
+
+If the two are adjacent, $B,C$ each have at least three
+members, since only the other five can contribute three.
+The four vertices distant from $x$ lie outside both sets.
+Thus $|K|\le10$ forces equality in all three counts.
+Take $v\in B\setminus\{y\}$. If $v$ has degree six, it needs
+a second neighbor $z$ in $K$ besides $x$. By triangle freedom
+$z\notin B$, and $z$ is within distance two of $x$. Hence
+$z\in C$. Now $v,y$ share $x,z$, exceeding the bound
+$6+5-10=1$ of Section 391. Consequently $B$ contributes
+at most $3+1+1=5$, a contradiction.
+\end{proof}
+
+\section*{A gain of eleven (Sections 485--487)}
+
+\begin{proposition}
+At $127$ edges the long test excludes $(t,p,s)=(4,23,39)$.
+\end{proposition}
+\begin{proof}
+Let $g$ be the gain of Section 238 and $G$ its sum. At a
+vertex of label size $i$ and degree $d$ put $b=[i=0]$,
+$j=[i=1]$ and $u=[i\ge2]$. For the fourteen possibilities
+with $5\le d\le8$ and $d+i\le9$, substitution gives
+\begin{align*}
+ 3[d<8]&\le g+3u,\\
+ 20+2(i+2b+j)&\le g+3d+6u+5[d=5].
+\end{align*}
+Writing $a$ for the number of fives and using $\sum u=7$,
+we have $G\ge3|K|-21$ and $G\ge16-5a$. For $|K|\ge11$
+the first gives $G\ge12$. Otherwise the lemma gives $G\ge11$.
+Every blank sees all six marks. Thus $P\ge24$ and Section 308
+gives $w\ge40-52+P+R+2G\ge34$.
+
+The seven positive vertices have total weight nine.
+A quad leaves six doubles and can see at most one of them.
+Indeed its two opposite marks have ten places in Section 282,
+at least $23-16=7$ occupied by private vertices. Thus
+$w\le18+6=24$ in this case.
+
+Otherwise there are two triples and five doubles. Write $h$
+for the sum of the degrees of the triples in the positive
+support and $M$ for the ordered edge count on the doubles.
+Then $w=4h+M$ and $M\le12$, so $h\ge6$. For each triple
+at least $23-12=11$ of the eighteen opposite places are
+private. Thus each sees at most three positive vertices.
+If adjacent, the triples have complementary labels and
+$23+2h+2\le36$, impossible. Hence each sees three doubles.
+
+Let $c$ count common doubles. We have $1\le c\le2$ by
+the size of the union and Section 391. Each common double
+can see only the $c-1$ doubles outside the union. The
+remaining $5-c$ doubles span at most $\lfloor(5-c)^2/4\rfloor$
+edges. In either case there are at most four edges in all.
+Thus $w\le24+8=32$, a contradiction.
+\end{proof}
+
+\section*{The inventories at 127 edges (Sections 488--489)}
+
+At $s=39$, Section 443 gives $t\le4$, and $2t+p\ge29$
+with $p\le24$ gives $t\ge3$. At four blanks Sections
+347--348 and the proposition give $p\le22$. The excess
+$2t+p-29$ is zero or one. No label has four marks.
+The possibilities for $(t,p,\#\text{doubles},\#\text{triples})$
+are
+\[
+ (3,23,8,0),\quad(3,24,6,1),\quad(4,21,9,0),\quad(4,22,7,1).
+\]
+The program \texttt{low127.py} checks the gain on $153$
+degree allocations and the upper bound on all $388$
+triangle-free graphs on five labeled vertices.
+The check \texttt{low\_limits.py} gives $1387$ sparse
+combinations, or $1381$ with Sections 263--264. At $131$
+edges Section 480 reduces the list from $31$ to $30$.
+The external list stays at $28$ since Section 183 had
+already excluded this case. At $132$ edges three remain.
+
 \medskip
-\noindent Tranche 75 is partial and Lean is UNVERIFIED.
+\noindent Tranche 76 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 479.
+coordinator builds through Section 489.
 \end{document}
