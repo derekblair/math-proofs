@@ -3,7 +3,8 @@
 A key records a partial colouring (-1 outside the support) and the label
 pairs still to be joined. The oracle computes minimum node counts on
 actual edge sets independently of pending pairs. Check all keys and
-interpret every retained tape in the named postorder syntax.
+interpret every retained tape in the named postorder syntax. Through
+two vertices compare the ordered banks, including tied shortest tapes.
 """
 
 from collections import Counter, defaultdict
@@ -70,7 +71,8 @@ def interpret(tape, n, k, directed):
         if op == 2:
             b, h = stack.pop()
             a, g = stack.pop()
-            assert a.keys().isdisjoint(b)
+            if not a.keys().isdisjoint(b):
+                return None
             stack.append((a | b, g | h))
             continue
         assert 0 <= i < k
@@ -87,7 +89,9 @@ def interpret(tape, n, k, directed):
                     if colours[x] == i:
                         colours[x] = j
             else:
-                assert op == 4 and i != j
+                assert op == 4
+                if i == j:
+                    return None
                 for x, y in product(colours, repeat=2):
                     if (colours[x], colours[y]) == (i, j):
                         edges.add((x, y))
@@ -110,33 +114,102 @@ def literal_pool(n, k, bank):
         yield a + b + ((2, 0, 0),)
 
 
+def assignments(xs, ys):
+    """Enumerate numerical association lists, extending the tail first."""
+    rows = [()]
+    for x in reversed(xs):
+        rows = [((x, y),) + r for r in rows for y in ys]
+    return rows
+
+
+def ordered_rows(n, k, pairs):
+    # Direct mixed-radix order. The first argument varies fastest.
+    futures = sorted(pairs, key=lambda f: sum(1 << (i*k+j) for i, j in f))
+    keys = [(c[::-1], f) for c in product(range(-1, k), repeat=n) for f in futures]
+    colours = assignments(range(n), range(k+1))
+    joins = assignments(tuple(product(range(k), repeat=2)), (False, True))
+    rows = [(dict(c), dict(f)) for c, f in product(colours, joins)]
+    assert [(tuple(c[x]-1 for x in range(n)), frozenset(p for p in f if f[p]))
+            for c, f in rows] == keys
+    return keys, rows
+
+
+def clean(tape):
+    names = [x for op, _, x in tape if op == 1]
+    return len(set(names)) == len(names) and all(
+        op != 4 or i != j for op, i, j in tape)
+
+
+def matches(tape, n, k, directed, graph, pairs, cap, keys, rows):
+    """Cross-check the support and future test with a numerical row scan."""
+    result = interpret(tape, n, k, directed)
+    assert clean(tape) == (result is not None)
+    if result is None or len(tape) > cap:
+        return [], []
+    c, edges = result
+    s = [x for x in range(n) if c[x] >= 0]
+    target = {(x, y) for x in s for y in s if (x, y) in graph}
+    semantic = [(c, f) for f in pairs if edges | {
+        (x, y) for x in s for y in s if (c[x], c[y]) in f} == target]
+
+    # Read directed arcs, then include the reverse on undirected queries.
+    raw, arcs = interpret(tape, n, k, True)
+    digits = [i+1 for i in raw]
+    hits = []
+    for index, (shade, later) in enumerate(rows):
+        if any(shade[x] != digits[x] for x in range(n)):
+            continue
+        if all(((x, y) in graph) == ((x, y) in arcs or
+               (not directed and (y, x) in arcs) or later[i-1, j-1])
+               for x, i in enumerate(digits) if i
+               for y, j in enumerate(digits) if j):
+            hits.append(index)
+    assert {keys[i] for i in hits} == set(semantic)
+    return semantic, hits
+
+
+def pick(tapes):
+    best = None
+    for tape in reversed(tapes):
+        if best is None or len(tape) <= len(best):
+            best = tape
+    return best
+
+
 def literal(n, k, directed, graph, pairs, cap, stats):
-    """Rebuild every round from scratch, grouping by the computed stamp."""
+    """Compare first-minimum choices and full ordered banks at every round."""
+    keys, rows = ordered_rows(n, k, pairs)
     cache, bank = {}, []
     for _ in range(cap):
         best, total = {}, 0
+        passing = [[] for _ in rows]
         for tape in literal_pool(n, k, bank):
             total += 1
             if tape not in cache:
-                op, i, j = tape[-1]
-                names = [x for tag, _, x in tape if tag == 1]
-                if (len(tape) > cap or len(names) != len(set(names))
-                        or (op == 4 and i == j)):
-                    cache[tape] = []
-                    continue
-                c, edges = interpret(tape, n, k, directed)
-                s = [x for x in range(n) if c[x] >= 0]
-                target = {(x, y) for x in s for y in s if (x, y) in graph}
-                cache[tape] = [(c, f) for f in pairs if edges | {
-                    (x, y) for x in s for y in s if (c[x], c[y]) in f} == target]
-            for key in cache[tape]:
+                cache[tape] = matches(tape, n, k, directed, graph, pairs, cap, keys, rows)
+            semantic, hits = cache[tape]
+            for key in semantic:
                 if key not in best or len(tape) < len(best[key]):
                     best[key] = tape
+            for index in hits:
+                passing[index].append(tape)
         m = len(bank)
         assert total == k + n*k + 2*k*k*m + m*m
         stats["literal rounds"] += 1
         stats["pool entries"] += total
-        bank = list(best.values())
+        winners = [pick(ts) for ts in passing]
+        assert winners == [best.get(key) for key in keys]
+        stats["rows checked"] += len(winners)
+        stats["ties with distinct minima"] += sum(
+            any(len(t) == len(w) and t != w for t in ts)
+            for ts, w in zip(passing, winners) if w is not None)
+        bank = [w for w in winners if w is not None]
+    final = [t for t in bank if interpret(t, n, k, directed)[1] == graph
+             and sum(op == 1 for op, _, _ in t) == n]
+    answer = pick(final)
+    assert answer == min(final, key=len, default=None)
+    assert (len(answer) if answer is not None else None) == min(
+        (len(t) for (c, f), t in best.items() if -1 not in c and not f), default=None)
     return {key: len(tape) for key, tape in best.items()}
 
 
@@ -250,6 +323,10 @@ def graphs(n, directed):
 
 
 if __name__ == "__main__":
+    # Illegal operations below a legal root never reach later banks.
+    for tape in [((0, 0, 0), (4, 0, 0), (3, 0, 0)),
+                 ((1, 0, 0), (1, 1, 0), (2, 0, 0), (4, 0, 1))]:
+        assert not clean(tape) and interpret(tape, 1, 2, True) is None
     stats = Counter()
     for directed in (False, True):
         for n in range(4 if directed else 5):
@@ -257,6 +334,7 @@ if __name__ == "__main__":
                 oracle = concrete(n, k, directed)
                 for graph in graphs(n, directed):
                     compare(n, k, directed, graph, oracle, stats)
+    assert stats["ties with distinct minima"] > 0
     print("exhaustive", dict(sorted(stats.items())))
     controls = Counter()
     cycle = frozenset({(0, 1), (1, 2), (2, 0)})
@@ -271,3 +349,15 @@ if __name__ == "__main__":
     best = compare(4, 3, True, graph, oracle, replacement)
     assert best == 10 and replacement["improved 13 to 12"] > 0
     print("replacement", dict(sorted(replacement.items())))
+    # Both orientations come from the same strict order. The comparison
+    # uses only its covers, never the transitive edge from 0 to 2.
+    chain = frozenset({(0, 1), (1, 2)})
+    for directed in (False, True):
+        graph = chain if directed else chain | {(1, 0), (2, 1)}
+        sample = Counter()
+        lengths = [compare(3, k, directed, graph,
+                           concrete(3, k, directed, allowed=graph), sample)
+                   for k in range(4)]
+        assert lengths == ([None, None, None, 7] if directed
+                           else [None, None, 6, 6])
+        print("three-chain", directed, lengths, dict(sorted(sample.items())))
