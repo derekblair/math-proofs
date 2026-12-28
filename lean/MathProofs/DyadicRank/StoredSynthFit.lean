@@ -19,7 +19,7 @@ theorem pair_factor (p d : ℕ) :
   | zero => simp only [Tape.Formula.factor,pow_zero,multiplier,one_mul,mul_one]; omega
   | succ j ih =>
     let u := 2^j*(d+2)
-    have hu : d+2 ≤ u := Nat.le_mul_of_pos_left _ (by positivity)
+    have hu : d+2 ≤ u := Nat.le_mul_of_pos_left _ (show 0 < 2^j from Nat.one_le_two_pow)
     have ha : Tape.Formula.factor j d ≤ u*multiplier j := ih d
     have hb : Tape.Formula.factor j (d+d+1) ≤ 2*u*multiplier j := by
       refine (ih _).trans (Nat.mul_le_mul_right _ ?_)

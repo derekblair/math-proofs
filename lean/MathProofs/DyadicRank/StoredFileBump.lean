@@ -23,7 +23,7 @@ theorem inc_spec (h : Image I k d r) (ha : stop k (Fintype.card I) b < 2^A)
       x.2 = y.2 + 2*port A (Fintype.card I) b := by
   obtain ⟨hi,hw,hc⟩ := put_spec h ha i (Bits.plus b q (Tape.Ram.read r i) v).1
   simp only [inc,Tape.Ram.inc,read_eq h ha,hc,two_mul,Nat.add_assoc]
-  exact ⟨hi,hw,rfl⟩
+  exact ⟨hi,hw,by trivial⟩
 
 def propagate (A k b q : ℕ) (d : Bank) (j i l : I) (s t : ℕ) :=
   let x := put A k b d j 0

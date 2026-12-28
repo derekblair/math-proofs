@@ -63,7 +63,7 @@ theorem rise_spec (h : Image k n d m) (ha : stop k n (stride b (addrBits I)) < 2
     cases hf : fetchCode q r m i.val with
     | none =>
       simp only [rise,he,hf,play]
-      refine ⟨rfl,rfl,h,Window.refl _ _ _,?_⟩
+      refine ⟨by trivial,by trivial,h,Window.refl _ _ _,?_⟩
       rw [Nat.succ_mul fuel]
       omega
     | some v =>

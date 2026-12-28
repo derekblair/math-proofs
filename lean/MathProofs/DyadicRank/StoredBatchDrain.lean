@@ -52,13 +52,13 @@ theorem lower_spec (h : Image k n d m) (ha : stop k n (stride b (addrBits I)) < 
     cases he : (retreat i).1 with
     | none =>
       simp only [lower,drain,he]
-      exact ⟨rfl,Nat.le_add_right _ _⟩
+      exact ⟨by trivial,Nat.le_add_right _ _⟩
     | some j =>
       obtain ⟨ht,hc⟩ := frame_spec h ha j
       cases hf : fetchFrame m j.val with
       | none =>
         simp only [lower,drain,he,ht,hf,Nat.succ_mul fuel]
-        exact ⟨rfl,Nat.add_le_add_left (hc.trans (Nat.le_add_left _ _)) _⟩
+        exact ⟨by trivial,Nat.add_le_add_left (hc.trans (Nat.le_add_left _ _)) _⟩
       | some f =>
         obtain ⟨hr,hu⟩ := ih j (pop q r (expand f)).1
         simp only [lower,drain,he,ht,hf,Nat.succ_mul fuel]

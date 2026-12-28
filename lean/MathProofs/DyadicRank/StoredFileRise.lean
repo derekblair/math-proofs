@@ -52,7 +52,7 @@ theorem rise_spec (h : Image I k d r) (ha : stop k (Fintype.card I) b < 2^A)
     cases hf : (StoredBatch.Packed.fetch I q B l n r a i).1 with
     | none =>
       simp only [rise,StoredBatch.Packed.rise,he,hf,Nat.succ_mul fuel]
-      exact ⟨h,Window.refl _ _ _,rfl,rfl,by omega⟩
+      exact ⟨h,Window.refl _ _ _,by trivial,by trivial,by omega⟩
     | some v =>
       obtain ⟨j,y⟩ := v
       obtain ⟨hi,hw,hp⟩ := put_spec h ha j y.1.1

@@ -37,7 +37,9 @@ theorem search_hit (t : Table n p q) (h : Valid t P) : (search t P.k).1 ≠ none
   cases k with
   | zero => exact hr
   | succ k =>
-    cases e : (search t k).1 <;> simp [search,e,hr]
+    cases e : (search t k).1 with
+    | none => simpa only [search,e] using hr
+    | some y => simp [search,e]
 
 theorem stable (t : Table n p q) {i j : ℕ} (h : (search t i).1 = some P) (hij : i ≤ j) :
     search t j = search t i := by

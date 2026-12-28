@@ -43,7 +43,7 @@ theorem root_bound (o : Order (Fin n)) (N : Fin n → List (Fin n)) (b : ℕ)
 
 theorem code_bound (n e d b : ℕ) (hr : 1 ≤ r) (hp : 3 ≤ p) :
     (quota n e r p*factor d p b+1)*multiplier p+2 ≤ quota n e r p*coefficient d p b := by
-  have hq : 1 ≤ quota n e r p := (Nat.succ_pos n).trans (MomentLocal.quota_base n e hr hp).1
+  have hq : 1 ≤ quota n e r p := (show 1 ≤ n+1 by omega).trans (MomentLocal.quota_base n e hr hp).1
   exact (Nat.add_le_add (Nat.mul_le_mul_right _ (Nat.add_le_add le_rfl hq))
     (Nat.le_mul_of_pos_left 2 hq)).trans_eq (by unfold coefficient; ring)
 

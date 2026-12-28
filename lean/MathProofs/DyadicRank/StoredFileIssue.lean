@@ -34,10 +34,10 @@ theorem issue_spec (h : Image I k d r) (ha : stop k (Fintype.card I) b < 2^A)
   cases he : decodeFrame v with
   | none =>
     simp only [issue,Tape.Ram.issue,he]
-    exact ⟨rfl,Nat.zero_le _⟩
+    exact ⟨by trivial,Nat.zero_le _⟩
   | some f =>
     cases f <;> simp only [issue,Tape.Ram.issue,he,Tape.Ram.execute,read_eq h ha,two_mul] <;>
-      exact ⟨rfl,by omega⟩
+      exact ⟨by trivial,by omega⟩
 
 def fetch (I : Type) [Fintype I] (A k b q B l n : ℕ) (d a : Bank) (i : Word (bits n)) :
     Option (I × (ℕ × ℕ) × Frame I (Word b)) × ℕ :=
@@ -56,7 +56,7 @@ theorem fetch_spec (h : Image I k d r) (ha : stop k (Fintype.card I) b < 2^A)
   cases ht : (peek I b B l n i a).1 with
   | none =>
     simp only [fetch,StoredBatch.Packed.fetch,ht]
-    exact ⟨rfl,Nat.le_add_right _ _⟩
+    exact ⟨by trivial,Nat.le_add_right _ _⟩
   | some v =>
     obtain ⟨he,hc⟩ := issue_spec h ha q v
     simp only [fetch,StoredBatch.Packed.fetch,ht]

@@ -1,5 +1,5 @@
-import MathProofs.DyadicRank.StoredSynthGenerate
-import MathProofs.DyadicRank.StoredBiasWrite
+import MathProofs.DyadicRank.StoredSynthDispatch
+import MathProofs.DyadicRank.StoredStageWrite
 
 /-! Connect the uniform family to physical register and record
 slices and signed readback. The bound on the second projection
@@ -18,7 +18,7 @@ variable {n p r M j : ℕ} {N : Fin n → List (Fin n)}
 
 def write (N : Fin n → List (Fin n)) (M L : ℕ) (w : Rows n p)
     (d : Bank × Bank) (old : OddBank 2 (bound n M p)) (j : ℕ) (a : Bank) :=
-  StoredBias.write M L (family N p) w d old j a
+  StoredStage.write M L (dispatch N p L) w d old j a
 
 set_option maxHeartbeats 1600000 in
 theorem write_spec (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
@@ -37,7 +37,8 @@ theorem write_spec (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
       u.2 + credit B n p ≤ fixed n M p (Q*C) + Q*rate n M p Q C j := by
   have hQ : n ≤ quota n (Arena.entries N) r p :=
     (Nat.le_succ n).trans (MomentLocal.quota_base n (Arena.entries N) hr hp).1
-  exact StoredBias.write_spec o hn w hm hw (coefficient (depth o) p (oddBits 2 (bound n M p)))
-    hQ (family N p) (ready o hn hr hp ha le_rfl) d hd old a hu
+  exact StoredStage.write_spec o hn w hm hw (coefficient (depth o) p (oddBits 2 (bound n M p)))
+    hQ (dispatch N p (oddLength o N M r p))
+    (dispatch_ready o hn hr hp ha le_rfl) d hd old a hu
 
 end DyadicRank.StoredSynth
