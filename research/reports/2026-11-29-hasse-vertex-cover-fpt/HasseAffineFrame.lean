@@ -42,12 +42,12 @@ private theorem frame (c : Code K L) (s : Store K) (v : List Bool)
     simp only [actions,List.map_cons,List.mem_cons,not_or] at fresh
     obtain ⟨a,b',d⟩ := ih _ fresh.2
     simp only [execute, actions, Function.update_of_ne (Ne.symm fresh.1),
-      Function.update_comm fresh.1, a, b', d, Function.update_of_ne fresh.1]
+      Function.update_comm fresh.1, a, b', d, Function.update_of_ne fresh.1, and_self]
   | take x f ih =>
     simp only [actions,List.map_cons,List.mem_cons,not_or] at fresh
     obtain ⟨a,b',d⟩ := ih _ _ fresh.2
     simp only [execute, actions, Function.update_of_ne (Ne.symm fresh.1),
-      Function.update_comm fresh.1, a, b', d, Function.update_of_ne fresh.1]
+      Function.update_comm fresh.1, a, b', d, Function.update_of_ne fresh.1, and_self]
 
 private theorem extend (v : ℕ → List Bool) (start : v 0 = s k)
     (fresh : k ∉ ds.map Prod.fst)
@@ -80,7 +80,7 @@ theorem Frames.put {b : Bool} (fresh : n = 1 ∨ k ∉ ds.map Prod.fst)
     Frames (.put k b c) s t pc ((k,if b then 4 else 3) :: ds) n := by
   rcases fresh with rfl | ne
   · exact Effect.single ⟨h.first.1, congrArg ((k,if b then 4 else 3) :: ·) h.first.2⟩
-  · apply extend (fun j => List.replicate j b ++ s k) rfl ne h
+  · apply extend (s := s) (k := k) (fun j => List.replicate j b ++ s k) rfl ne h
     intro u w j _ eff
     simp only [Effect, execute, actions, Function.update_self, Function.update_idem,
       List.replicate_succ, List.cons_append] at eff ⊢
@@ -98,7 +98,7 @@ theorem Frames.take {f : Option Bool → Code K L} {b : Bool} {tail : List Bool}
   · let v := fun j => List.replicate (n-j) b ++ tail
     have last : v n = tail := by simp [v]
     rw [← last] at h
-    apply extend v (by simpa [v] using src.symm) ne h
+    apply extend (s := s) (k := k) v (by simpa [v] using src.symm) ne h
     intro u w j lt eff
     have head : v j = b :: v (j+1) := by
       unfold v
@@ -114,7 +114,7 @@ theorem Frames.miss {f : Option Bool → Code K L}
   · apply Effect.single
     simp only [Effect, execute, actions, src, List.head?_nil, List.tail_nil, h.first.1,
       h.first.2, and_self]
-  · apply extend (fun _ => []) src.symm ne h
+  · apply extend (s := s) (k := k) (fun _ => []) src.symm ne h
     intro u w j _ eff
     simp only [Effect, execute, actions, Function.update_self, List.head?_nil,
       List.tail_nil, Function.update_idem, eff.1, eff.2, and_self]

@@ -1,4 +1,4 @@
-import HasseAffineSearch
+import HasseAffineProgress
 
 /-! A streaming interpreter. The observer can keep the compressed
 transcript or consume one tile at a time. Fuel limits the number of
@@ -18,9 +18,8 @@ def walk (P : Program K L) (eq : MatchPC L) (depth : ℕ) (observe : A → Tile 
   | _+1, ⟨none,v,a⟩ => ⟨none,v,a⟩
   | n+1, ⟨some l,v,a⟩ =>
     if stop l v then ⟨some l,v,a⟩ else
-    match jump P eq depth l v with
-    | none => ⟨some l,v,a⟩
-    | some (j,t,x) => walk P eq depth observe stop n ⟨j,t,observe a x⟩
+    let r := advance P eq depth l v
+    walk P eq depth observe stop n ⟨r.1,r.2.1,observe a r.2.2⟩
 
 def Report (P : Program K L) (observe : A → Tile → A) (s t : State K L A) : Prop :=
   ∃ xs : List Tile, Follows P s.pc (memory s.stacks 0) t.pc (memory t.stacks 0)
@@ -42,12 +41,9 @@ theorem walk_ok (P : Program K L) (eq : MatchPC L) (depth : ℕ) (observe : A �
       rw [walk]
       split
       · exact .refl _
-      · cases h : jump P eq depth l v with
-        | none => exact .refl _
-        | some p =>
-          obtain ⟨j,t,x⟩ := p
-          obtain ⟨xs,rest,last⟩ := ih ⟨j,t,observe a x⟩
-          exact ⟨x :: xs,(jump_ok h).append rest,last⟩
+      · let r := advance P eq depth l v
+        obtain ⟨xs,rest,last⟩ := ih ⟨r.1,r.2.1,observe a r.2.2⟩
+        exact ⟨r.2.2 :: xs,(advance_ok P eq depth l v).1.append rest,last⟩
 
 /-- The semantic result at any stopping point is an actual prefix
 of any complete execution from the same start. -/
@@ -83,5 +79,27 @@ theorem Follows.cut {P : Program K L} {a b : Option L} {s t u : Store K} {zs : L
       subst y
       obtain ⟨tail,rfl,more⟩ := ih _ _ links.2.2 rest.2.2
       exact ⟨tail,rfl,more⟩
+
+/-- With stops disabled every unit of fuel issues at least one
+original instruction, unless the machine has already halted. -/
+theorem walk_live (P : Program K L) (eq : MatchPC L) (depth : ℕ) (observe : A → Tile → A)
+    (fuel : ℕ) (s : State K L A)
+    (live : (walk P eq depth observe (fun _ _ => false) fuel s).pc ≠ none) :
+    let t := walk P eq depth observe (fun _ _ => false) fuel s
+    ∃ zs, Follows P s.pc (memory s.stacks 0) t.pc (memory t.stacks 0) zs ∧ fuel ≤ zs.length := by
+  induction fuel generalizing s with
+  | zero => exact ⟨[],.nil,le_rfl⟩
+  | succ n ih =>
+    obtain ⟨pc,v,a⟩ := s
+    cases pc with
+    | none => exact (live rfl).elim
+    | some l =>
+      let r := advance P eq depth l v
+      obtain ⟨zs,rest,le⟩ := ih ⟨r.1,r.2.1,observe a r.2.2⟩ live
+      have first := advance_ok P eq depth l v
+      refine ⟨r.2.2.expand ++ zs,first.1.append rest,?_⟩
+      have pos : 0 < r.2.2.expand.length := first.2
+      rw [List.length_append]
+      omega
 
 end HasseCounting.Stack.Replay.Batch

@@ -60,6 +60,7 @@ theorem execute_halt {A : Type} (I : Input) (depth fuel : ℕ) (stop : Stop)
   cases tail with
   | nil =>
     rw [show codes [] = [] from rfl,List.append_nil] at split
+    rw [Replay.Linked] at more
     exact ⟨congrArg (fun c => c.stk) more, xs, acc, split.symm,
       (literal_iff I _ _).mpr ⟨rfl,split.symm⟩⟩
   | cons e es =>
@@ -79,7 +80,7 @@ def throughHalt (I : Input) (depth fuel : ℕ) :=
 /-- Retain the compressed actions in reverse order. For a streaming
 observer use throughHalt or executeTiles. -/
 def transcript (I : Input) (depth fuel : ℕ) :=
-  executeTiles I depth fuel (fun _ _ => false) (fun xs x => x :: xs) []
+  executeTiles I depth fuel (fun _ _ => false) (fun xs x => x :: xs) ([] : List Tile)
 
 theorem transcript_exact (I : Input) (depth fuel : ℕ)
     (halt : (transcript I depth fuel).pc = none) :

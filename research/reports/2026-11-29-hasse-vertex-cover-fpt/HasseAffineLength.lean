@@ -67,7 +67,8 @@ theorem Tile.length (x : Tile) : x.expand.length = x.ticks := by
     (bs.map fun b => area b.1 n).sum
   rw [flat_length]
   induction bs with
-  | nil => simp [Batch.expand,List.map_const']
+  | nil => simp only [Batch.expand,List.flatMap_nil,List.length_nil,List.map_nil,List.sum_nil,
+      List.map_const',List.sum_replicate,smul_eq_mul,Nat.mul_zero]
   | cons b bs ih =>
     have cons (i : ℕ) : (Batch.expand i (b :: bs)).length =
         b.1.size i + (Batch.expand i bs).length := by

@@ -39,23 +39,24 @@ theorem specialize (s : File K) (i : ℕ) :
 
 abbrev Turn (K : Type) := File K × Row
 
-def loop (P : Program K L) (eq : MatchPC L) (m : ℕ) (start : L) :
-    ℕ → L → File K → Option (Turn K)
-  | 0, _, _ => none
-  | fuel+1, l, s =>
+private def collect (P : Program K L) (eq : MatchPC L) (m : ℕ) (start : L) :
+    ℕ → L → File K → Row → Option (Turn K)
+  | 0, _, _, _ => none
+  | fuel+1, l, s, acc =>
     match band P eq m l s with
     | some (some j,t,b) =>
-      if eq.same j start then some (t,[b])
-      else (loop P eq m start fuel j t).map fun v => (v.1,b :: v.2)
+      if eq.same j start then some (t,(b :: acc).reverse)
+      else collect P eq m start fuel j t (b :: acc)
     | _ => none
 
-theorem loop_ok {eq : MatchPC L} {m : ℕ} {start l : L} {v : File K} {r : Turn K}
-    {fuel : ℕ} (ok : loop P eq m start fuel l v = some r) (i : ℕ) (le : i ≤ m) :
-    Follows P (some l) (memory v i) (some start) (memory r.1 i) (expand i r.2) := by
-  induction fuel generalizing l v r with
+private theorem collect_ok {eq : MatchPC L} {m : ℕ} {start l : L} {v : File K} {r : Turn K}
+    {fuel : ℕ} {acc : Row} (ok : collect P eq m start fuel l v acc = some r) (i : ℕ) (le : i ≤ m) :
+    ∃ bs, r.2 = acc.reverse ++ bs ∧
+      Follows P (some l) (memory v i) (some start) (memory r.1 i) (expand i bs) := by
+  induction fuel generalizing l v acc with
   | zero => contradiction
   | succ fuel ih =>
-    rw [loop] at ok
+    rw [collect] at ok
     cases h : band P eq m l v with
     | none => rw [h] at ok; contradiction
     | some p =>
@@ -65,15 +66,29 @@ theorem loop_ok {eq : MatchPC L} {m : ℕ} {start l : L} {v : File K} {r : Turn 
       | some j =>
         have first := band_ok h i le
         rw [h] at ok
-        simp only at ok
+        dsimp only at ok
         split at ok
         · rename_i hit
           cases ok
           have same := eq.sound hit
           subst j
+          refine ⟨[b],by simp only [List.reverse_cons],?_⟩
           simpa only [expand,List.flatMap_cons,List.flatMap_nil,List.append_nil] using first
-        · obtain ⟨u,pass,rfl⟩ := Option.map_eq_some_iff.mp ok
-          exact first.append (ih pass)
+        · obtain ⟨bs,words,path⟩ := @ih _ _ _ ok
+          refine ⟨b :: bs,?_,first.append path⟩
+          rw [words,List.reverse_cons,List.append_assoc,List.singleton_append]
+
+def loop (P : Program K L) (eq : MatchPC L) (m : ℕ) (start : L)
+    (fuel : ℕ) (l : L) (v : File K) : Option (Turn K) :=
+  collect P eq m start fuel l v []
+
+theorem loop_ok {eq : MatchPC L} {m : ℕ} {start l : L} {v : File K} {r : Turn K}
+    {fuel : ℕ} (ok : loop P eq m start fuel l v = some r) (i : ℕ) (le : i ≤ m) :
+    Follows P (some l) (memory v i) (some start) (memory r.1 i) (expand i r.2) := by
+  unfold loop at ok
+  obtain ⟨bs,same,path⟩ := collect_ok ok i le
+  rw [same]
+  exact path
 
 structure Tile where
   runs : Row
@@ -105,7 +120,7 @@ theorem check_ok {eq : MatchPC L} {fuel m : ℕ} {l : L} {v line : File K} {r : 
     | some pair =>
       obtain ⟨t,bs⟩ := pair
       rw [h] at ok
-      simp only at ok
+      dsimp only at ok
       split at ok
       · rename_i slope
         cases ok

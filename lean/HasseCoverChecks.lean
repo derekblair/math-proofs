@@ -2145,7 +2145,7 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
         one.acc.reverse.flatMap Tile.expand == run.acc.reverse.flatMap Tile.expand do
       throw <| IO.userError "compressed and single-step traces differ"
   else
-    let zs := ((run.acc.flatMap (fun t => t.runs.map Prod.snd)).eraseDups).mergeSort
+    let zs := ((run.acc.flatMap (fun t => t.runs.map Prod.snd)).eraseDups).mergeSort (fun a b => decide (a ≤ b))
     let counts := zs.map (fun z => s!"{z}*{tally run.acc z}")
     let words := String.intercalate " " counts
     let name := if div then "div" else "mul"

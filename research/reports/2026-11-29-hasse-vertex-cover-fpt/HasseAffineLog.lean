@@ -29,7 +29,7 @@ theorem follows_one {l : L} {ds : Path K} (h : Effect (P l) s t b ds) :
   · change some (Turing.TM2.stepAux (compile (P l)) none s) = some (cfg b t)
     rw [compile_exact,h.1]
   · change [stamp (P l) s] = _
-    rw [stamp,h.2]; rfl
+    rw [stamp,h.2] <;> rfl
 
 theorem follows_repeat {l : L} {ds : Path K} {n : ℕ}
     (h : Frames (P l) s t (some l) ds n) :
@@ -105,7 +105,7 @@ theorem many_ok {eq : MatchPC L} {m : ℕ} {l : L} {v : File K} {n : Span} {r : 
     | some x =>
       obtain ⟨j,w,ds⟩ := x
       rw [h] at ok
-      simp only at ok
+      dsimp only at ok
       split at ok
       · rename_i hit
         cases ok
@@ -131,7 +131,7 @@ theorem band_ok {eq : MatchPC L} {m : ℕ} {l : L} {v : File K} {r : Chunk K L}
       rw [sz]
       exact follows_one f.first
     rw [h] at ok
-    simp only at ok
+    dsimp only at ok
     split at ok
     · cases h' : many P eq m l v (capacity v ds) with
       | none => rw [h'] at ok; cases ok; exact single

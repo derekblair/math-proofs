@@ -353,6 +353,8 @@ import HasseWitnessWindow
 import HasseWitnessChunks
 import HasseCopyActions
 import HasseCopyWitness
+import HasseAffineComplete
+import HasseAffineProgress
 import HasseAffinePaired
 import HasseAffineLength
 import HasseAffinePass
@@ -663,6 +665,8 @@ open Lean
     `HasseWitnessChunks,
     `HasseCopyActions,
     `HasseCopyWitness,
+    `HasseAffineComplete,
+    `HasseAffineProgress,
     `HasseAffinePaired,
     `HasseAffineLength,
     `HasseAffinePass,
@@ -4215,6 +4219,13 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.copy_actions
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.copy_bands
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.copy_window
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.empty_pass
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.complete_pass
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.sufficient
+#print axioms HasseCounting.Stack.Replay.Batch.walk_live
+#print axioms HasseCounting.Stack.Replay.Batch.advance_ok
+#print axioms HasseCounting.Stack.Replay.Batch.literal_effect
+#print axioms HasseCounting.Stack.Replay.Batch.pop_one
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.transcript_exact
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.execute_time
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.execute_halt

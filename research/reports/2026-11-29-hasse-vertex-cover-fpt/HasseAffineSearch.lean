@@ -8,7 +8,7 @@ namespace HasseCounting.Stack.Replay.Batch
 variable {K L : Type} [DecidableEq K]
 
 def predict (s t : File K) : File K :=
-  List.zipWith (fun a b => (a.1,List.zipWith (fun x y =>
+  List.zipWith (fun (a b : K × Tape) => (a.1,List.zipWith (fun (x y : Bool × Span) =>
     (x.1, (⟨x.2.base,y.2.base-x.2.base⟩ : Span))) a.2 b.2)) s t
 
 def limit (s : File K) (cap : ℕ) :=
@@ -42,7 +42,7 @@ theorem trial_ok {P : Program K L} {eq : MatchPC L} {fuel cap : ℕ} {l : L}
   unfold trial at h
   split at h
   · contradiction
-  · simp only at h
+  · dsimp only at h
     split at h
     · contradiction
     · split at h
@@ -79,7 +79,7 @@ theorem jump_ok {P : Program K L} {eq : MatchPC L} {fuel : ℕ} {l : L}
       change Follows P _ _ _ _ (([0] : List ℕ).flatMap fun i => expand i [b])
       simpa only [expand, List.flatMap_cons,List.flatMap_nil,List.append_nil] using a
     rw [e] at h
-    simp only at h
+    dsimp only at h
     split at h
     · cases pass : trial P eq fuel l v (allowance (P l) v) with
       | none => rw [pass] at h; cases h; exact first

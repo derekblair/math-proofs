@@ -73,12 +73,12 @@ theorem issue_frames {m i : ℕ} {n : Span} (le : i ≤ m) (pos : 0 < n.val i)
     (ok : issue m n c s = some (pc,t,ds)) :
     Frames c (memory s i) (memory t i) pc ds (n.size i) := by
   induction c generalizing s ds with
-  | jump l => cases ok; exact ⟨fun _ => memory s i,rfl,rfl,fun _ _ => ⟨rfl,rfl⟩⟩
-  | halt => cases ok; exact ⟨fun _ => memory s i,rfl,rfl,fun _ _ => ⟨rfl,rfl⟩⟩
+  | jump l => cases ok; exact ⟨fun _ => _,rfl,rfl,fun _ _ => ⟨rfl,rfl⟩⟩
+  | halt => cases ok; exact ⟨fun _ => _,rfl,rfl,fun _ _ => ⟨rfl,rfl⟩⟩
   | put k b q ih =>
     rw [issue] at ok
     obtain ⟨r,rfl,pass,fresh⟩ := unpack_prepend ok i
-    have h := ih pass
+    have h := @ih _ _ pass
     rw [memory_write, push_bits le pos] at h
     exact Frames.put fresh h
   | take k f ih =>
@@ -89,7 +89,7 @@ theorem issue_frames {m i : ℕ} {n : Span} (le : i ≤ m) (pos : 0 < n.val i)
       obtain ⟨o,u⟩ := x
       rw [eq] at ok
       obtain ⟨r,rfl,pass,fresh⟩ := unpack_prepend ok i
-      have h := ih o pass
+      have h := @ih o _ _ pass
       rw [memory_write] at h
       have src := pull_bits le pos eq
       cases o with

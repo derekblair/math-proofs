@@ -921,7 +921,7 @@ def source_state():
                   LEAN / "lake-manifest.json"])
     paths.extend(REPORT / name for name in (
         "check.sh", "check-machine.py", "check_flow.py", "check_segments.py", "check_drain.py", "check_entry.py", "check_steps.py",
-        "check_packed.py", "check_projection.py", "check_width_route.py", "check_step_witness.py",
+        "check_packed.py", "check_projection.py", "check_width_route.py", "check_step_witness.py", "check_affine.py",
         "check_interpolation.py", "check_lagrange.py", "check-time-bounds.py",
         "check_production.py", "check_width.py", "check_root.py",
         "check_grid.py", "check_grid_setup.py", "check_grid_det.py", "check_grid_minors.py",
