@@ -40,7 +40,7 @@ theorem pts_span : PTS M span := by
       PolyIn.comp (f := pair) (write_time (M := M)).2 small⟩
   refine bits.length'.of_eq fun n => ?_
   change n.factorial.size = (write (n.factorial,n*n+1)).length
-  rw [write_eq _ _ (span_square n),digits_length]
+  rw [write_eq n.factorial (n*n+1) (span_square n),digits_length]
 
 abbrev Question := Four × ℕ
 

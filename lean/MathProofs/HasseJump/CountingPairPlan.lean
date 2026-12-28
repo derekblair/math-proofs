@@ -36,7 +36,8 @@ theorem location_le {qs : List Question} {q : Question} (m : q ∈ qs) :
 
 theorem scatter_correct (qs : List Question) :
     scatter ((bank qs).map target.answer,plan qs) = qs.map target.answer := by
-  unfold scatter plan
+  change ((qs.map (location (bank qs))).map fun i =>
+    (false :: (bank qs).map target.answer).getD i false) = qs.map target.answer
   rw [List.map_map]
   refine List.map_congr_left fun q m => ?_
   change (false :: (bank qs).map target.answer).getD (location (bank qs) q) false =
@@ -51,10 +52,8 @@ theorem scatter_correct (qs : List Question) :
     have lt := List.idxOf_lt_length_iff.mpr hit
     have eq := List.getElem_idxOf lt
     rw [List.getElem_map] at eq
-    rw [List.length_map] at lt
     have short : ((bank qs).map key).idxOf (key q) < ((bank qs).map target.answer).length := by
-      rw [List.length_map]
-      exact lt
+      simpa only [List.length_map] using lt
     rw [List.getD_eq_getElem _ _ short,List.getElem_map]
     exact answer_eq eq
 

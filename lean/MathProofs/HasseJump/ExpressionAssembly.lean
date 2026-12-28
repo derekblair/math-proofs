@@ -121,8 +121,9 @@ theorem colours_le_iff (k : ℕ) :
   constructor
   · intro h
     refine ⟨(le_maxList_of_mem List.mem_cons_self).trans h,fun i hi => ?_⟩
-    exact (le_maxList_of_mem (List.mem_cons_of_mem 1
-      (List.mem_map.mpr ⟨i,List.mem_range.mpr hi,rfl⟩))).trans h
+    refine le_trans ?_ h
+    exact le_maxList_of_mem (List.mem_cons_of_mem 1
+      (List.mem_map.mpr ⟨i,List.mem_range.mpr hi,rfl⟩))
   · rintro ⟨pos,le⟩
     apply maxList_le
     intro j hj

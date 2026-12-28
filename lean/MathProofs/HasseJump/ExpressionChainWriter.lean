@@ -36,8 +36,12 @@ theorem total_demand (d : Bool) (p : Poset) (pos : 0 < p.code.N)
     intro y z eq
     by_contra ne
     rcases total y z ne with e | e
-    · exact irrefl_of (quotient q).code.rel (f z) (eq ▸ keep y z e)
-    · exact irrefl_of (quotient q).code.rel (f z) (eq ▸ keep z y e)
+    · have h := keep y z e
+      rw [eq] at h
+      exact irrefl_of (quotient q).code.rel (f z) h
+    · have h := keep z y e
+      rw [eq] at h
+      exact irrefl_of (quotient q).code.rel (f z) h
   have sz : p.code.N ≤ (quotient q).code.N := by
     simpa only [Fintype.card_fin] using Fintype.card_le_of_injective f inject
   have hit : (width d q + 1)^(quotient q).code.N ≤ demand d p :=

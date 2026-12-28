@@ -36,21 +36,24 @@ theorem batch_keys (ts : List Batch.Tagged) :
   constructor
   · intro hit
     obtain ⟨q,hq,rfl⟩ := List.mem_map.mp hit
-    obtain ⟨m,small⟩ := bank_mem hq
+    obtain ⟨m,small⟩ := bank_mem (qs := questions (ts.map expand)) hq
     obtain ⟨line,a,b⟩ := List.mem_flatten.mp m
     obtain ⟨z,c,rfl⟩ := List.mem_map.mp a
     obtain ⟨t,ht,rfl⟩ := List.mem_map.mp c
     change q ∈ (List.range (width t)).map (fun i => (t.2,i)) at b
     obtain ⟨i,_,rfl⟩ := List.mem_map.mp b
     refine ⟨t.2.val.val.1.code.toData,?_,(slots_mem _ _).mpr ⟨rfl,small⟩⟩
-    exact List.mem_toFinset.mpr (List.mem_map.mpr ⟨t,ht,rfl⟩)
+    rw [matrices,List.mem_toFinset]
+    exact List.mem_map.mpr ⟨t,ht,rfl⟩
   · rintro ⟨d,hd,m⟩
-    obtain ⟨t,ht,rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hd)
+    rw [matrices,List.mem_toFinset] at hd
+    obtain ⟨t,ht,rfl⟩ := List.mem_map.mp hd
     obtain ⟨e,small⟩ := (slots_mem _ _).mp m
     have yes : relevant (t.2,k.2) = true := decide_eq_true small
     have hit : (t.2,k.2) ∈ questions (ts.map expand) := by
       refine List.mem_flatten.mpr ⟨(expand t).2,
         List.mem_map.mpr ⟨expand t,List.mem_map.mpr ⟨t,ht,rfl⟩,rfl⟩,?_⟩
+      change (t.2,k.2) ∈ (List.range (width t)).map (fun i => (t.2,i))
       exact List.mem_map.mpr ⟨k.2,List.mem_range.mpr (relevant_limit _ yes),rfl⟩
     have eq : key (t.2,k.2) = k := Prod.ext e.symm rfl
     rw [← eq]
@@ -59,7 +62,7 @@ theorem batch_keys (ts : List Batch.Tagged) :
 theorem batch_sum (ts : List Batch.Tagged) (rate : OrderData → ℕ) :
     ((batch ts).map fun q => rate (key q).1).sum =
       ∑ d ∈ matrices ts, span (d.1 / 2) * rate d := by
-  have nd : ((batch ts).map key).Nodup := bank_nodup _
+  have nd : ((batch ts).map key).Nodup := bank_nodup (questions (ts.map expand))
   have regroup := List.sum_toFinset (fun k : Key => rate k.1) nd
   rw [List.map_map,batch_keys,sum_biUnion (separate _)] at regroup
   refine regroup.symm.trans (sum_congr rfl fun d _ => ?_)
@@ -91,6 +94,7 @@ theorem batch_size (ts : List Batch.Tagged) :
     csize (batch ts) ≤
       (∑ d ∈ matrices ts, span (d.1 / 2) * (16 * (d.1 + 1)^2)) + 1 := by
   rw [← batch_sum ts (fun d => 16 * (d.1 + 1)^2)]
-  exact written _ fun _ m => decide_eq_true (bank_mem m).2
+  exact written (batch ts) fun _ m =>
+    decide_eq_true (bank_mem (qs := questions (ts.map expand)) m).2
 
 end HasseJump.CountingPosition.Paired

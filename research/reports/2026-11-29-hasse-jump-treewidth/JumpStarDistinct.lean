@@ -1,6 +1,5 @@
 import JumpStarCalls
-import MathProofs.HasseJump.CountingPairTotals
-import MathProofs.HasseJump.CountingPairSharp
+import MathProofs.HasseJump.CountingPairPromise
 
 /-! # A nonadaptive reduction with no repeated numbered order digit
 
@@ -13,13 +12,13 @@ namespace JumpStar.Matrix
 open HasseTreedepth Param
 open HasseJump.WeightedCNF (Problem SharpW1 JumpReduction WordTable CallTable)
 open HasseJump.CountingPosition.Flat (target)
-open HasseJump.CountingPosition.Paired (bank key batch span matrices bank_mem bank_nodup
-  batch_length batch_size)
+open HasseJump.CountingPosition.Paired (bank batch span matrices bank_mem bank_nodup
+  batch_length batch_size certified erase_certified restricted restricted_iff)
 open HasseJump.CountingEncode (word)
 
 theorem sharp_distinct (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
     ∃ r : JumpReduction M P, WordTable M P target (fun x => batch (r.ask x)) ∧
-      (∀ x, ((batch (r.ask x)).map key).Nodup) ∧
+      (∀ x, ((batch (r.ask x)).map HasseJump.CountingPosition.Paired.key).Nodup) ∧
       (∀ x, (matrices (r.ask x)).card ≤ r.bound (P.base.param x)) ∧
       (∀ x, (batch (r.ask x)).length =
         ∑ d ∈ matrices (r.ask x), span (d.1 / 2)) ∧
@@ -34,10 +33,12 @@ theorem sharp_distinct (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
   have distinct : WordTable M P target (fun x => batch (r.ask x)) :=
     table.distinct_positions
   refine ⟨r,distinct,fun x => bank_nodup (r.positions x),?_,
-    fun x => batch_length _,fun x => batch_size _,?_,distinct.run⟩
+    fun x => batch_length (r.ask x),fun x => batch_size (r.ask x),?_,distinct.run⟩
   · intro x
     unfold matrices
-    exact (List.toFinset_card_le _).trans ((List.length_map _).le.trans (r.calls x))
+    apply (List.toFinset_card_le _).trans
+    rw [List.length_map]
+    exact r.calls x
   · intro x q h
     exact r.positions_param x q (bank_mem h).1
 
@@ -49,6 +50,18 @@ theorem sharp_distinct_return (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
   obtain ⟨r,table,_⟩ := sharp_flat M P hP
   exact ⟨r,fun _ R S => ((table.calls.substitute R).substitute S).distinct_positions⟩
 
+/-- The target can itself promise the factorial interval. Its
+declared size is only the number of vertices. -/
+theorem sharp_restricted (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
+    ∃ r : JumpReduction M P, WordTable M P restricted (fun x => certified (r.positions x)) ∧
+      (∀ x, (certified (r.positions x)).map Subtype.val = batch (r.ask x)) ∧
+      (FPT M restricted → FPTComputable M P.base P.value) := by
+  obtain ⟨r,table,_⟩ := sharp_flat M P hP
+  exact ⟨r,table.calls.restricted_positions,fun x => erase_certified (r.positions x),
+    fun h => sharp_of_four (restricted_iff.mp h) P hP⟩
+
+#check sharp_restricted
+#print axioms sharp_restricted
 #check sharp_distinct
 #print axioms sharp_distinct
 #check sharp_distinct_return
