@@ -73,7 +73,9 @@ class PhaseTests(TestCase):
             if cmd == "HasseCoverAudit" and proc.stdout[0].strip() not in invalid:
                 proc.stdout.extend([f"{size} modules, 9000 stored entries, "
                                     "8000 declarations, 6000 theorem entries\n",
-                                    "Replay scope 8000 eligible, 0 recursive companions\n",
+                                    "Replay scope 7998 eligible, 2 recursive companions\n",
+                                    "Replay companion M0 helper._unsafe_rec\n",
+                                    f"Replay companion M{size-1} later._unsafe_rec\n",
                                     "Axiom union [propext, Quot.sound]\n"])
             if args[0] == "leanchecker":
                 self.assertEqual(args[1], "-v")
@@ -242,6 +244,21 @@ class PhaseTests(TestCase):
                 self.assertIn("headline FAILED", logs["summary"])
                 self.assertIn("headline replay PASSED", logs["summary"])
                 self.assertIn("audit PASSED", logs["summary"])
+                self.assertNotIn("kernel replay passed.", logs["summary"])
+
+    def test_headline_exclusions_must_survive_the_full_audit(self):
+        for owner, name in [("M0", "earlier"), ("M1", "helper"), ("M2", "helper")]:
+            with self.subTest(owner=owner, name=name):
+                _, logs = self.simulate(headline_audit=[
+                    "2 modules, 8000 stored entries, 7000 declarations, 5000 theorem entries\n",
+                    "Replay scope 6999 eligible, 1 recursive companions\n",
+                    f"Replay companion {owner} {name}._unsafe_rec\n",
+                    "Axiom union [propext]\n"])
+                if owner == "M2":
+                    self.assertIn("headline FAILED", logs["summary"])
+                else:
+                    self.assertIn("headline PASSED", logs["summary"])
+                    self.assertIn("audit FAILED (headline replay exclusions changed", logs["summary"])
                 self.assertNotIn("kernel replay passed.", logs["summary"])
 
     def test_kernel_failure_still_runs_next_batch_and_execution(self):
@@ -542,7 +559,7 @@ class ReceiptTests(TestCase):
         union = "Axiom union [Classical.choice, Quot.sound, propext]"
         check = driver["check_audit"]
         with redirect_stdout(StringIO()):
-            check("\n".join([totals, union, *reports]), requests, 2)
+            check("\n".join([totals, union, *reports]), requests, {"M0", "M1"})
         for header in ([totals], [union], [totals, totals, union], [totals, union, union],
                        [totals.replace("2 modules", "1 modules"), union],
                        [totals.replace("8000", "1000"), union],
@@ -550,16 +567,17 @@ class ReceiptTests(TestCase):
                        [totals.replace("6998", "6999"), union],
                        [totals.replace("b._unsafe_rec", "a._unsafe_rec"), union],
                        [totals.replace("b._unsafe_rec", "b"), union],
+                       [totals.replace("M1", "M2"), union],
                        [totals.rsplit("\n", 1)[0], union],
                        [totals, "Axiom union [propext]"],
                        [totals, "Axiom union [propext, Classical.choice, sorryAx]"]):
             with self.subTest(header=header), self.assertRaises(ValueError):
-                check("\n".join([*header, *reports]), requests, 2)
+                check("\n".join([*header, *reports]), requests, {"M0", "M1"})
         for replacement in ([], [reports[0], reports[0]],
                             [reports[0].replace("propext", "sorryAx")],
                             ["'Unexpected' does not depend on any axioms"]):
             with self.subTest(first=replacement), self.assertRaises(ValueError):
-                check("\n".join([totals, union, *replacement, *reports[1:]]), requests, 2)
+                check("\n".join([totals, union, *replacement, *reports[1:]]), requests, {"M0", "M1"})
 
     def test_missing_or_duplicate_check(self):
         messages = re.findall(r'^  IO[.]println "([^"]+)"$', driver["CHECKS"].read_text(), re.M)

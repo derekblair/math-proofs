@@ -664,14 +664,14 @@ def headline_driver(roots, scope):
     return "\n".join(lines) + "\n", requests
 
 
-def check_audit(output, requests, count):
+def check_audit(output, requests, owners):
     """Check the combined driver's output alone, excluding per-module print commands."""
     totals = re.findall(r"^(\d+) modules, (\d+) stored entries, (\d+) declarations, "
                         r"(\d+) theorem entries$", output, re.M)
     if len(totals) != 1:
         raise ValueError("missing or repeated combined module totals")
     modules, entries, declarations, theorems = map(int, totals[0])
-    if modules != count or not entries >= declarations >= theorems > 0:
+    if modules != len(owners) or not entries >= declarations >= theorems > 0:
         raise ValueError(f"inconsistent combined module totals: {totals[0]}")
     scope = re.findall(r"^Replay scope (\d+) eligible, (\d+) recursive companions$", output, re.M)
     if len(scope) != 1:
@@ -682,7 +682,8 @@ def check_audit(output, requests, count):
     companions = [line.split(maxsplit=3) for line in output.splitlines()
                   if line.startswith("Replay companion ")]
     if (len(companions) != skipped or
-            any(len(r) != 4 or not r[3].endswith("._unsafe_rec") for r in companions) or
+            any(len(r) != 4 or r[2] not in owners or not r[3].endswith("._unsafe_rec")
+                for r in companions) or
             len({r[3] for r in companions}) != skipped):
         raise ValueError("missing, malformed or repeated recursive companion")
     used = check_named_axioms(output, requests)
@@ -693,6 +694,7 @@ def check_audit(output, requests, count):
     if not used <= all_used <= STANDARD:
         raise ValueError(f"inconsistent axiom sets: named {used}, combined {all_used}")
     print(f"Matched {len(requests)} axiom reports and checked the combined axiom union.", flush=True)
+    return {(owner, name) for _, _, owner, name in companions}
 
 
 def check_markers(output):
@@ -1320,14 +1322,17 @@ def run_phases(order, graph, requests, work, env, logs, status):
         else:
             status(f"{name} PARTIAL ({partial})" if partial else f"{name} PASSED")
 
+    exclusions = None
+
     def headline(log, roots, scope):
+        nonlocal exclusions
         driver = logs / "HasseCoverHeadline.lean"
         code, names = headline_driver(roots, scope)
         driver.write_text(code, encoding="utf-8")
         output = run_logged([*flags, f"--root={logs}", driver], env, log, capture=True)
         if driver.read_text(encoding="utf-8") != code:
             raise ValueError("headline source changed during verification")
-        check_audit(output, names, len(scope))
+        exclusions = check_audit(output, names, scope)
 
     early = set()
 
@@ -1365,7 +1370,11 @@ def run_phases(order, graph, requests, work, env, logs, status):
     ready = {file.stem for file in compiled}
 
     def audit(log):
-        check_audit(run_logged([*flags, AUDIT], env, log, capture=True), requests, len(order))
+        full = check_audit(run_logged([*flags, AUDIT], env, log, capture=True), requests, ready)
+        # A later import must not hide or reassign a headline exclusion.
+        scoped = {row for row in full if row[0] in early}
+        if exclusions is not None and scoped != exclusions:
+            raise ValueError(f"headline replay exclusions changed: {sorted(scoped ^ exclusions)}")
 
     def solo(log):
         check_solo(run_logged([*flags, HALT], env, log, capture=True))
