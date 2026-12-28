@@ -48,6 +48,41 @@ open Lean
 #print axioms JumpStar.Matrix.sharp_of_five
 #print axioms JumpStar.Matrix.w1_of_five
 
+#check JumpStar.Matrix.sharp_binary_run
+#print axioms JumpStar.Matrix.sharp_binary_run
+#check HasseJump.WeightedCNF.JumpReduction.tagged_time
+#check HasseJump.AnchorOrder.Batch.binaryAnswer
+#check HasseJump.AnchorOrder.Batch.unpack_answer
+#check HasseJump.AnchorOrder.Batch.binaryAnswer_size
+#check HasseJump.AnchorOrder.Batch.bits_le
+#check HasseJump.AnchorOrder.Batch.mail_size
+#check HasseJump.AnchorOrder.Batch.countFour_of_binary
+#check HasseJump.WeightedCNF.JumpReduction.binary_run
+#check HasseJump.WeightedCNF.JumpReduction.binary_transcript
+#check HasseJump.WeightedCNF.JumpReduction.fpt_of_binary
+#print axioms HasseJump.WeightedCNF.JumpReduction.tagged_time
+#print axioms HasseJump.AnchorOrder.Batch.binaryAnswer
+#print axioms HasseJump.AnchorOrder.Batch.unpack_answer
+#print axioms HasseJump.AnchorOrder.Batch.binaryAnswer_size
+#print axioms HasseJump.AnchorOrder.Batch.bits_le
+#print axioms HasseJump.AnchorOrder.Batch.mail_size
+#print axioms HasseJump.AnchorOrder.Batch.countFour_of_binary
+#print axioms HasseJump.WeightedCNF.JumpReduction.binary_run
+#print axioms HasseJump.WeightedCNF.JumpReduction.binary_transcript
+#print axioms HasseJump.WeightedCNF.JumpReduction.fpt_of_binary
+
+section BinaryMailAudit
+open HasseJump.AnchorOrder HasseTreedepth Param
+
+example (q : Batch.Tagged) : csize ([q,q].map Batch.bits) ≤ 2 * csize [q,q] :=
+  Batch.mail_size [q,q]
+
+example (M : CostModel) (h : FPTComputable M fours Batch.binaryAnswer) :
+    FPTComputable M fours countFour := Batch.countFour_of_binary h
+
+end BinaryMailAudit
+
+
 #eval show CoreM Unit from do
   let env ← getEnv
   let joint := [`JumpStarOracle, `JumpStarClique, `JumpStarBatch, `JumpStarRecovery,
@@ -76,8 +111,8 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if current != 123 || companion != 30 || proofs != joint.length || declarations == 0 then
-    throwError "Expected 123 local, 30 companion and 20 joint modules, found {current}, {companion}, {proofs}"
+  if current != 124 || companion != 30 || proofs != joint.length || declarations == 0 then
+    throwError "Expected 124 local, 30 companion and 20 joint modules, found {current}, {companion}, {proofs}"
   IO.println s!"local={current} companion={companion} joint={proofs} declarations={declarations}"
 
 open HasseJump.WeightedCNF in

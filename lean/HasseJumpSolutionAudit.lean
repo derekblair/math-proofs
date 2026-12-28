@@ -4,6 +4,7 @@ import MathProofs.HasseJump.SolutionLeast
 import MathProofs.HasseJump.BagWidths
 import MathProofs.HasseJump.BagPowerCost
 import MathProofs.HasseJump.BagBankTime
+import MathProofs.HasseJump.BagBankFPT
 
 /-! # Focused audit for the automatic solver and its two numerical reports
 
@@ -527,6 +528,58 @@ end BankSubstitution
 
 end BankTimeAudit
 
+#check HasseJump.Frontier.Exact.Power.FPTOn
+#check HasseJump.Frontier.Exact.Power.SlicePoly
+#check HasseJump.Frontier.Exact.Power.BoundedSlices
+#check HasseJump.Frontier.Exact.Power.WidthGates
+#check HasseJump.Frontier.Exact.Power.slices_of_fpt
+#check HasseJump.Frontier.Exact.Power.gates_of_slices
+#check HasseJump.Frontier.Exact.Power.bounded_of_gates
+#check HasseJump.Frontier.Exact.Power.fpt_of_bounded
+#check HasseJump.Frontier.Exact.Power.fpt_iff_bounded
+#check HasseJump.Frontier.Exact.Power.fpt_iff_gates
+#check HasseJump.Frontier.Exact.Power.fpt_iff_slices
+#check HasseJump.Frontier.Exact.Power.discrete
+#check HasseJump.Frontier.Exact.Power.discrete_width
+#check HasseJump.Frontier.Exact.Power.no_fpt_writer
+#check HasseJump.Frontier.Exact.Power.no_fpt_final
+#print axioms HasseJump.Frontier.Exact.Power.FPTOn
+#print axioms HasseJump.Frontier.Exact.Power.SlicePoly
+#print axioms HasseJump.Frontier.Exact.Power.BoundedSlices
+#print axioms HasseJump.Frontier.Exact.Power.WidthGates
+#print axioms HasseJump.Frontier.Exact.Power.slices_of_fpt
+#print axioms HasseJump.Frontier.Exact.Power.gates_of_slices
+#print axioms HasseJump.Frontier.Exact.Power.bounded_of_gates
+#print axioms HasseJump.Frontier.Exact.Power.fpt_of_bounded
+#print axioms HasseJump.Frontier.Exact.Power.fpt_iff_bounded
+#print axioms HasseJump.Frontier.Exact.Power.fpt_iff_gates
+#print axioms HasseJump.Frontier.Exact.Power.fpt_iff_slices
+#print axioms HasseJump.Frontier.Exact.Power.discrete
+#print axioms HasseJump.Frontier.Exact.Power.discrete_width
+#print axioms HasseJump.Frontier.Exact.Power.no_fpt_writer
+#print axioms HasseJump.Frontier.Exact.Power.no_fpt_final
+
+section WidthSliceAudit
+open HasseJump.Frontier.Exact.Power HasseTreedepth Param
+
+example (M : CostModel) (A : Poset → Prop) (h : SlicePoly treeModel A finalTable) :
+    FPTOn M A finalTable :=
+  fpt_of_bounded M ((fpt_iff_bounded A).mp ((fpt_iff_slices A).mpr h))
+
+example : ¬ SlicePoly treeModel (fun _ => True) finalTable := by
+  intro h
+  obtain ⟨N,cap⟩ := (fpt_iff_bounded _).mp ((fpt_iff_slices _).mpr h)
+  have bad := cap (HasseJump.Frontier.Exact.Power.discrete (N 0+1)) trivial
+  rw [discrete_width] at bad
+  exact Nat.not_succ_le_self (N 0) bad
+
+#eval show IO Unit from do
+  let p := HasseJump.Frontier.Exact.Power.discrete 3
+  unless (finalTable p).length == 27 do throw (IO.userError "incomplete antichain bank")
+
+end WidthSliceAudit
+
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -543,6 +596,6 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if modules != 189 || declarations == 0 then
-    throwError "Expected 189 project modules, found {modules}"
+  if modules != 190 || declarations == 0 then
+    throwError "Expected 190 project modules, found {modules}"
   IO.println s!"modules={modules} declarations={declarations}"

@@ -1,7 +1,7 @@
 import JumpStarTranscript
 import JumpStarDecision
 import MathProofs.HasseJump.ClauseReduction
-import MathProofs.HasseJump.CountingBinaryCost
+import MathProofs.HasseJump.CountingBinaryRun
 
 /-! # From the bounded-width counting class to minimum-jump extensions
 
@@ -66,6 +66,18 @@ theorem sharp_binary (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
   obtain ⟨r⟩ := sharp_hard M P hP
   exact ⟨r,r.binary_cost,r.readBits_eq⟩
 
+/-- The space bound holds before choosing a counter. A counter that
+returns just the binary word then suffices to run the whole reduction. -/
+theorem sharp_binary_run (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
+    ∃ r : JumpReduction M P, r.BinaryCost ∧
+      (∀ x, csize ((r.ask x).map Batch.bits) ≤ 2 * csize (r.ask x)) ∧
+      (FPTComputable M fours Batch.binaryAnswer →
+        (FPTComputable M P.base fun x => (r.ask x).map Batch.bits) ∧
+        FPTComputable M P.base P.value) := by
+  obtain ⟨r⟩ := sharp_hard M P hP
+  exact ⟨r,r.binary_cost,fun x => Batch.mail_size (r.ask x),
+    fun h => ⟨r.binary_transcript h,r.fpt_of_binary h⟩⟩
+
 theorem sharp_of_four {M : CostModel} (h : FPTComputable M fours countFour)
     (P : Problem) (hP : SharpW1 M P) : FPTComputable M P.base P.value := by
   obtain ⟨f⟩ := cliques_hard hP
@@ -82,6 +94,7 @@ theorem sharp_of_five {M : CostModel}
 #check sharp_hard
 #check sharp_transcript
 #check sharp_binary
+#check sharp_binary_run
 #check sharp_of_four
 #check sharp_of_five
 #print axioms counts
@@ -90,6 +103,7 @@ theorem sharp_of_five {M : CostModel}
 #print axioms sharp_hard
 #print axioms sharp_transcript
 #print axioms sharp_binary
+#print axioms sharp_binary_run
 #print axioms sharp_of_four
 #print axioms sharp_of_five
 
