@@ -27,7 +27,8 @@ theorem represent [Fact q.Prime] (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
   intro zs hl hz
   rw [leaf_rect N hn v zs,← o.covers]
   have hd : 0+(depth o+1)*r+1 ≤ (depth o+2)*r := by rw [Nat.succ_mul (depth o+1)]; omega
-  have ht := visit hq ho (by omega : 1 ≤ (depth o+2)*r) hp (fun x => v (.inl false,x)) (fun y => v (.inl true,y))
+  have ht := visit hq ho (by omega : 1 ≤ (depth o+2)*r) hp
+    (fun x => v (.inl false,x)) (fun y => v (.inl true,y))
     (fun x => hi (.inl false,x)) (fun y => hi (.inl true,y))
     zs hl hz (depth o) o.vertices 0 o.nodup (Nat.le_pow_clog (by decide) _) ha hd
     (by rw [o.covers]; exact top N _ _ zs)

@@ -22,7 +22,7 @@ theorem tail_walk (N : Fin n → List (Fin n)) (z : Fin n → Scalar I K) (hj : 
     unfold walk
     exact (sum_add_sum_compl s _).symm
   rw [split_walk N z hj] at he
-  simp only [Pi.add_apply] at he
+  simp only [Pi.add_apply] at he ⊢
   apply add_left_cancel (a := walk N s z x y)
   rw [← he]
   abel

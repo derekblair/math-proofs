@@ -14,8 +14,8 @@ theorem visit (hq : q ≤ 2^b) (ho : (16 : ZMod q) ≠ 0)
     (hu : ∀ x, Can ∅ 0 (u x)) (hv : ∀ y, Can ∅ 0 (v y))
     (zs : List (Fin n → RingAt I q)) (hl : zs.length ≤ p) (hz : ∀ z ∈ zs, ∀ x, Can ∅ h (z x))
     (d : ℕ) (vs : List (Fin n)) (k : ℕ) (hn : vs.Nodup) (hd : vs.length ≤ 2^d)
-    (ha : bounded (Sparse.host N) r d vs)
-    (hk : k+(d+1)*r+1 ≤ R) (he : Outside N (4*b+1) h k vs.toFinset zs) :
+    (ha : bounded (Sparse.host N) r d vs) (hk : k+(d+1)*r+1 ≤ R)
+    (he : Outside N (4*b+1) h k vs.toFinset zs) :
     Can ∅ (work p R b d vs.length (∑ x ∈ vs.toFinset, price N (4*b+1) h x))
       (rect (summand N u v zs) vs.toFinset vs.toFinset) := by
   induction d generalizing vs k with

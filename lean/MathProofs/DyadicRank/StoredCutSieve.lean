@@ -51,7 +51,7 @@ theorem eliminate (w : Fin p → V → Scalar I K) (F : List (V → Scalar I K) 
   | succ j ih =>
     have ha := (grow_start (j+1) a).trans hg
     rw [grow] at hg
-    have head := ih (fun i => w i.succ) (fun zs => F (w 0 :: zs))
+    have head := ih (a := a) (fun i => w i.succ) (fun zs => F (w 0 :: zs))
       (fun i => hw i.succ) ((grow_mono j (show a ≤ a+a+1 by omega)).trans hg) (by
         intro zs hl hz
         refine hf _ (by simpa using hl) ?_
@@ -61,7 +61,7 @@ theorem eliminate (w : Fin p → V → Scalar I K) (F : List (V → Scalar I K) 
         exact hz z hm x)
     have tail (i : Fin j) : Can ∅ ((L+1)*multiplier j)
         (StoredJet.eliminate j (mergeRole w i) F) := by
-      refine ih (mergeRole w i) F ?_ hg (fun zs hl => hf zs (by omega))
+      refine ih (a := a+a+1) (mergeRole w i) F ?_ hg (fun zs hl => hf zs (by omega))
       intro k x
       by_cases he : i = k
       · rw [mergeRole,if_pos he]
