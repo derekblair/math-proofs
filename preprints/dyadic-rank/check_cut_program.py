@@ -104,7 +104,7 @@ class Dag:
         return code
 
 
-def compile_cut(adj, order, bases, q, p, counts):
+def compile_cut(adj, order, bases, q, p, counts, *, hybrid=False):
     n, e, d = len(adj), sum(map(len, adj)), (max(1, len(adj))-1).bit_length()
     r = max([1]+list(map(len, bases.values())))
     tape = Dag(n, p)
@@ -135,7 +135,16 @@ def compile_cut(adj, order, bases, q, p, counts):
             return h
         return tape.total(point(x) for x in vertices)
 
-    def visit(vs, paths, old, depth):
+    def direct(s, t, factors):
+        def pair(x, y):
+            h = tape.gate("mul", source[x], target[y])
+            for strip in factors:
+                dot = tape.total(tape.gate("mul", a[x], b[y]) for a, b in strip)
+                h = tape.gate("mul", h, dot)
+            return h
+        return tape.total(tape.total(pair(x, y) for y in t) for x in s)
+
+    def visit(vs, paths, old, depth, carry=0):
         if len(vs) < 2:
             return tape.coeff(0)
         mid = len(vs)//2
@@ -149,10 +158,17 @@ def compile_cut(adj, order, bases, q, p, counts):
                 assert len(block) <= (depth+2)*r <= (d+1)*r
                 factors.append(block)
                 child.append(inherited)
-            parts.append(tape.total(tape.gate("mul", moment(0, s, source, terms),
-                                               moment(1, t, target, terms))
-                                    for terms in product(*factors)))
-            parts.append(visit(s, paths, child, depth+1))
+            rank = len(bases[s, t])
+            span = carry+2*rank+1
+            if hybrid and span**p > (len(vs)+1)*span:
+                parts.append(direct(s, t, factors))
+                counts["direct"] += 1
+            else:
+                parts.append(tape.total(tape.gate("mul", moment(0, s, source, terms),
+                                                   moment(1, t, target, terms))
+                                        for terms in product(*factors)))
+                counts["expanded"] += 1
+            parts.append(visit(s, paths, child, depth+1, carry+rank))
         return tape.total(parts)
 
     leaves = 0
@@ -174,7 +190,8 @@ def compile_cut(adj, order, bases, q, p, counts):
     assert leaves == factorial(p)
     code = tape.code(root)
     # The earlier pair compiler needed a distinct such key for every pair.
-    assert not any(op == "mul" and a < n and n <= b < 2*n for op, a, b in tape.ops)
+    if not hybrid:
+        assert not any(op == "mul" and a < n and n <= b < 2*n for op, a, b in tape.ops)
     # Bound requests before interning. Per level, the two directions have
     # at most 2nr factor coordinates with ≤ 2b requests each. Internal arcs
     # enter at most two sums per channel and role. There are seven seeds or
@@ -183,7 +200,8 @@ def compile_cut(adj, order, bases, q, p, counts):
     b, width = (q-1).bit_length(), (d+1)*r
     rate = 2*(p+3)*n*width**p+7*n+p*r*((4*b+3)*n+4*e)
     limit = 2+leaves*(2*n+10+d*rate)
-    assert len(code) <= tape.requests+2 <= limit
+    if not hybrid:
+        assert len(code) <= tape.requests+2 <= limit
     counts.update(programs=1, leaves=leaves, requests=tape.requests,
                   reused=tape.requests-len(tape.ops), instructions=len(code))
     if p == 1:
