@@ -29,7 +29,8 @@ theorem closed (hu : Undirected N) : Closed N (colour N) := by
   intro x y hy
   have h : colour N x = false ↔ colour N y = false :=
     ⟨fun e => propagate hu e hy,fun e => propagate hu e ((hu x y).mp hy)⟩
-  cases hx : colour N x <;> cases hz : colour N y <;> simp [hx,hz] at h ⊢
+  revert h
+  cases colour N x <;> cases colour N y <;> simp
 
 theorem peeled (hu : Undirected N) :
     Blocks (rows (part N (colour N) false) univ univ) := by
