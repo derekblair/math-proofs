@@ -4,8 +4,10 @@ from itertools import product
 
 from check_bank_growth import Memory, View
 from check_flat import need, reserve
-from check_relocate import relocate
+from check_pages import width
+from check_relocate import check_page, relocate
 from check_slab import bits
+from check_supply import pack_graph
 
 
 def move(src, s, d, stats):
@@ -48,6 +50,13 @@ def check_image(pool, live, old):
     table = b''.join(bits(w, pool.d) for w, _ in words)
     data = b''.join(bits(x, w) for w, x in words)
     assert pool.ram == table+data+old[len(table)+len(data):]
+
+
+def price(pool):
+    z, a = pool.end, pool.a
+    provision = (2*pool.m.bit_length()+2)*a+a+1 + (20*a+22)*z
+    edit = 3*pool.m*pool.d+2*pool.c
+    return provision+5*z+edit, edit
 
 
 def history(ops, stats):
@@ -116,12 +125,35 @@ def history(ops, stats):
         assert scan+moved+edit+setup <= bound
         allowance += bound
         assert charge <= allowance and visits <= 8*step*z
+        assert allowance <= step*price(pool)[0]
         check_image(pool, live, old_image)
         check_reads(pool, live, stats)
         assert all(ram == saved for ram, saved in retired)
         stats['prefixes'] += 1
     stats.update(traces=1, visits=visits, charge=charge)
-    return pool.m, pool.c, peak, visits, charge
+    return pool, peak, visits, charge
+
+
+def signed_history():
+    """Read and release the initial page after online moves and slot reuse."""
+    stats = Counter()
+    for n, p, sparse in product(range(7), range(5), (False, True)):
+        rows = [[j for j in reversed(range(n)) if j != i and
+                 (not sparse or (2*i+j) % 3)]*2 for i in range(n)]
+        w, word = width(n), pack_graph(rows, p)
+        ops = [(w, word), (3, 5), (4, 12), 1, (6, 55), 2, 2**64+1, (w+7, 1 << w)]
+        pool, _, _, charge = history(ops, stats)
+        per_op, edit = price(pool)
+        before = pool.probes
+        saved = pool.read(0, w)
+        assert saved == word and pool.drop(0)
+        finish = pool.probes-before
+        assert finish <= 2*edit and charge+finish <= len(ops)*per_op+2*edit
+        assert pool.read(0, w) is None and pool.read(1, 6) == 55
+        assert pool.read(2, w+7) == 1 << w
+        check_page(n, rows, p, saved, stats)
+        stats['calls'] += 1
+    return stats
 
 
 def main():
@@ -138,8 +170,9 @@ def main():
                (w+1, 1 << w), 2, (2, 3), 0, 1, 2, 2**64+1, (2*w+3, 7)]
         history(ops, extra)
     print('longer histories', dict(extra))
-    print('example (m, c, peak, visits, charge)',
-          history([(2, 1), (5, 21), 0, (4, 12)], Counter()))
+    pool, peak, visits, charge = history([(2, 1), (5, 21), 0, (4, 12)], Counter())
+    print('example (m, c, peak, visits, charge)', (pool.m, pool.c, peak, visits, charge))
+    print('signed histories', dict(signed_history()))
 
 
 if __name__ == '__main__':

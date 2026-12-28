@@ -124,6 +124,21 @@ def cases():
     return stats
 
 
+def check_page(n, rows, p, word, stats):
+    headers, data, h, d, ticket = decode(n, word)
+    start, stop, (e, u), peak = ticket
+    assert start == (0, 0) and stop == (e, u)
+    assert h == (1 << e)-1 and d == (1 << u)-1
+    lo, jobs = 0, []
+    for x, y, hi in headers[:e]:
+        assert lo <= hi <= u
+        jobs.append((x, y, list(reversed(data[lo:hi]))))
+        lo = hi
+    assert lo == u and jobs == expected(n, rows, p)
+    assert peak == max((1+len(xs) for _, _, xs in jobs), default=0)
+    signed(rows, p, jobs, stats)
+
+
 def suspended():
     """Move a live page twice and check its signed output by enumeration."""
     stats = Counter()
@@ -141,18 +156,7 @@ def suspended():
         assert checked(mid, dst, ref, stats) == ref
         word = dst.read(1, w)
         assert word == z and dst.drop(1)
-        headers, data, h, d, ticket = decode(n, word)
-        start, stop, (e, u), peak = ticket
-        assert start == (0, 0) and stop == (e, u)
-        assert h == (1 << e)-1 and d == (1 << u)-1
-        lo, jobs = 0, []
-        for x, y, hi in headers[:e]:
-            assert lo <= hi <= u
-            jobs.append((x, y, list(reversed(data[lo:hi]))))
-            lo = hi
-        assert lo == u and jobs == expected(n, rows, p)
-        assert peak == max((1+len(xs) for _, _, xs in jobs), default=0)
-        signed(rows, p, jobs, stats)
+        check_page(n, rows, p, word, stats)
         stats['calls'] += 1
     return stats
 

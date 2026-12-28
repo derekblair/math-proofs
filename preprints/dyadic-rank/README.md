@@ -175,7 +175,7 @@ The 42 finite checks use the standard library, Python 3.10 or newer and assertio
 | 211–214 | `python3 -B check_fast_rank.py` | Host, screen, field and signed charges, plus a 72-host archive comparison |
 | 215–216, 218 | `python3 -B check_bank_growth.py` | Capacity changes, partial clears, planned histories, nested reuse and switching between banks |
 | 217–218 | `python3 -B check_relocate.py` | Directory recoding, guarded reads, refusals, retries and suspended signed pages |
-| 219–220 | `python3 -B check_online_bank.py` | Capacities after each prefix, full bank contents, peak overlap and charge |
+| 219–220 | `python3 -B check_online_bank.py` | Capacities after each prefix, full images, peak overlap, charge and signed page retirement |
 | 221–223 | `python3 -B check_pin_filter.py` | Directed degree survey, rejection, support bounds, signed entries and per-pin prices |
 | 224–227 | `python3 -B check_moment_width.py` | Digit bounds for screening, preparation, signed totals, normalized copies and filtered profiles |
 
@@ -208,7 +208,7 @@ sha256sum paper.tex "$S/runA/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 77) | `14dfa147605995ba5888cc31814d7397a679e88410d55d66941fec87c3723910` |
+| [paper.tex](paper.tex) (tranche 77) | `23f90b7b61bc66a52d13b8037878e78013f7e03967f518d58c8cb8f07f79cf07` |
 | [paper.pdf](paper.pdf) (tranche 72) | `7af1b6be3e4c7a64a978d17e57ecf635a037040a5a13e0fdd442812f1b102a60` |
 
 ## Citation

@@ -125,11 +125,27 @@ def growth():
     return stats
 
 
+def layout(ops):
+    """Include the candidate handle of a refused zero-width request."""
+    live = {}
+    m = c = 0
+    for op in ops:
+        if isinstance(op, tuple):
+            w, _ = op
+            gap = next(i for i in range(len(live)+1) if i not in live)
+            m, c = max(m, gap+1), max(c, sum(live.values())+w)
+            if w:
+                live[gap] = w
+        else:
+            live.pop(op, None)
+    assert need(ops) == (None if (0, 0) in ops else (m, c))
+    return m, c
+
+
 def planned():
     stats = Counter()
     for ops in product(((0, 0), (1, 0), (2, 3), (5, 21), 0, 1, 4), repeat=4):
-        # A zero-width put is refused and has no effect on later sizing.
-        m, c = need([op for op in ops if op != (0, 0)])
+        m, c = layout(ops)
         for k in (0, 3):
             z = k+m*c.bit_length()+c
             a = z.bit_length()
