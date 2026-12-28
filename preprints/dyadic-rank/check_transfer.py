@@ -7,7 +7,7 @@ from random import Random
 from check_archive import c
 from check_keys import draw, plan
 from check_prune import masks, scan
-from check_shores import literal, paths
+from check_shores import literal, paths, rank
 from check_trace import degree
 
 
@@ -53,16 +53,27 @@ def measure(graph, order, k, stats):
     return nodes
 
 
-def compare(before, after, flags, stats):
+def compare(before, after, flags, order, stats):
     """Compare corresponding cuts, including padding on short paths."""
     _, mid, dst = flags
     assert before.keys() == after.keys()
-    for index, (colors, mass, _, _) in before.items():
+    intervals = {1: order}
+    for index in sorted(before):
+        colors, mass, _, _ = before[index]
         new, reduced, _, _ = after[index]
         if 2*index in before:
             support = {row & target for row in colors for target in (mid, dst, mid | dst)}
             assert new <= support and len(new) <= 3*len(colors)-2
             stats.update(cuts=1, wider=len(new) > len(colors))
+            vs = intervals.pop(index)
+            intervals[2*index] = vs[:len(vs)//2]
+            intervals[2*index+1] = vs[len(vs)//2:]
+            # Restricting the combined alphabet to one shore zeroes
+            # the rows supported on the other shore.
+            for columns in (intervals[2*index], intervals[2*index+1]):
+                r, b = rank(colors, columns), rank(new, columns)
+                assert b <= 3*r
+                stats.update(directed_ranks=1, tripled=0 < b == 3*r)
         for a, (m, r) in enumerate(zip(mass, reduced, strict=True)):
             assert r <= 3**degree(a)*m
             stats['mass_checks'] += 1
@@ -105,7 +116,7 @@ def small(stats):
                 else:
                     after = measure(kept, order, 8, stats)
                     stats['sampled_mask_pairs'] += 1
-                compare(before, after, flags, stats)
+                compare(before, after, flags, order, stats)
 
 
 def sharp(stats):
@@ -120,17 +131,20 @@ def sharp(stats):
             graph.append(list(range(start, start+width)))
         # X, Z are the first and last positions of each part. Y is its interior.
         src = {x for x in order if x % width in (0, p)}
-        dst = {x for x in order if x % width == 0}
-        mid = set(order)-dst
+        dst = src.copy()
+        mid = {x for x in order if x % width != 0}
         weights = [[int(x in sites) for x in order] for sites in (src, dst, *([mid]*p))]
         flags = masks(graph, weights)
         assert flags == (src, mid, dst)
         kept = scan(graph, flags)[0]
         before = measure(graph, order, p+2, stats)
         after = measure(kept, order, p+2, stats)
-        compare(before, after, flags, stats)
+        compare(before, after, flags, order, stats)
         b, new = len(before[1][0]), len(after[1][0])
         assert b == 2*q+1 and new == 6*q+1 == 3*b-2
+        for columns in (order[:half], order[half:]):
+            assert rank(before[1][0], columns) == q
+            assert rank(after[1][0], columns) == 3*q
         assert before[1][1][-1] == (1 << c(len(order)))*b**(p+2)
         assert after[1][1][-1] == (1 << c(len(order)))*new**(p+2)
         for host in (graph, kept):
@@ -140,7 +154,7 @@ def sharp(stats):
                 if x != y:
                     choices = sum(y in host[z] for z in mid.intersection(host[x]))
                     total += comb(choices, p)*factorial(p)
-            assert total == 2*q*factorial(p) > 0
+            assert total == 4*q*factorial(p) > 0
         if q == 1 and p <= 4:
             args = order, paths(p), [set(order)]*(2+p), weights
             count, profile = literal(graph, *args)

@@ -14035,4 +14035,383 @@ stream staging, addressing, wiring and complete controller
 costs remain open. No end-to-end bit-time or unrestricted
 fast profile bound follows.
 \endgroup
+
+\page{One tape for the bank, work and answer}
+\begingroup\small
+The three large objects of Sections 276--277 have
+different lifetimes. The initial bank is sampled before
+the first opening. The signed output is written after
+the last sweep and reconstruction. Use a single finite
+tape $s$, initially arbitrary, with the same marker and
+return convention. Put
+\[
+              C=\max(F,J),\qquad J=\max(P,Y).
+\]
+Here $P$ is the seed length, $F$ the work image length
+and $Y$ the signed output length. The proposed interface
+stores the indicated images. The arithmetic between
+transfers still uses the logical registers.
+
+\head{What survives.}
+Say that a transformation preserves the tail at $a$ if
+it preserves length and every suffix starting at a
+position $j\ge a$. Overwriting the first $a$ bits has
+this property. Two transformations with boundaries
+$a,b$ preserve the tail at $\max(a,b)$.
+
+Sample the seed. Each prime opens the frames on the
+current tape and leaves the next work image there,
+preserving the tail at $F$. Induction along the prime
+sweep gives the same invariant on its final state.
+Retain the work component of that state when closing
+the mixed-radix computation. Its other projection gives
+the same signed data and cost as in Section 277.
+Write and sample the answer on this last tape.
+The first $Y$ bits now encode the returned $kn$ words
+and the tail at $\max(F,Y)$ is original. When $Y<F$
+the intervening cells may still contain work bits.
+
+\head{One test.}
+After plan construction and sizing, admission is exactly
+$C\le |s|$. A refusal adds $3|s|+1$ with no write.
+On admission the extra tape charge is
+\[
+             3C+1+3P+t(3A+6F)+6Y .
+\]
+This saves $3\min(F,J)+1$ over the two successful
+probes. The digit bounds for each capacity pass to
+their maximum. See \code{MomentReuse.run\_spec}
+and \code{MomentReuse.capacity\_le}.
+\endgroup
+
+\page{A lower bound from the local recurrence}
+\begingroup\small
+Let $R=R_{\rm root}(k)$ be the quantity in Section 278,
+$k=2+p$, $h=d_n$ and $L$ the measured length of the
+keyed syntax. Write
+\[
+ D=\bigl((1+6\cdot2^k)(h+1)\bigr)^k.
+ \qquad\text{Then}\qquad R\le L\le RD .
+\]
+Section 278 supplies the upper estimate. The lower one
+uses the actual summands retained by this compiler.
+
+\head{Exact multiplicity.}
+For a split $B,A\setminus B$ the active set is $A$.
+Every assignment of colors on $A$ extends by the blank
+off $A$. Restriction recovers the assignment, so the
+number of reports is exactly the size of the color set
+to the power $|A|$. The color set has one member on
+an unsplit choice and $b_v$ members on a proper split.
+All reports occur even if later tests reject them.
+
+\head{Two pairs of summands.}
+Induct on height with $a=|A|>0$. Every leaf has size
+at least one. At a fork the two distinct choices
+$B=A,\varnothing$ pay for a full left and a full right
+call respectively. This gives $S_v(a)$. For $a\ge2$
+fix $i\in A$ and take
+\[
+                    B=A\setminus\{i\},\quad B=\{i\}.
+\]
+These are distinct even for $a=2$. In the first keep
+the left cost and in the second the right cost for
+each report. This gives $b_v^a S_v(a-1)$. Taking the
+maximum suffices. For $a=1$ the smaller arity contributes
+no more by monotonicity. The empty active set can
+return a literal at positive height and is excluded
+from the induction. The empty host has depth zero.
+
+\head{Before admission.}
+Every frame uses at least two bits, including the stop
+slot. Hence $2(R+1)\le C$. Sizing alone costs at least
+$R$ even on a refusal. These bounds concern the keyed
+route whenever it is actually chosen. See
+\code{MomentFloor.sandwich} and \code{charge\_lower}.
+\endgroup
+
+\page{How much filtering can enlarge a cut}
+\begingroup\small
+Let $X,U,Y$ be arbitrary source, middle and destination
+sets. Keep arcs in $(X\times U)\cup(U\times Y)$.
+Use a prime for the resulting lists and cut parameters.
+At each directed sibling block, partition its senders
+according to the following table.
+\[
+\begin{array}{c|c}
+\text{sender set}&\text{new support from old support }S\\ \hline
+ X\setminus U & S\cap U\\
+ U\setminus X & S\cap Y\\
+ X\cap U & S\cap(U\cup Y)\\
+ (X\cup U)^c & \varnothing
+\end{array}
+\]
+Each of the first three pieces is a row and column
+restriction of the original matrix. Their sum is the
+new matrix. Rank subadditivity gives $3r$ as a sibling
+rank bound whenever $r$ was valid before filtering.
+Each nonblank old letter gives at most three new
+letters across both directions. Thus $b'_v\le 3b_v-2$.
+
+\head{Transfer to length.}
+Write $\lambda_a=3^{a(a+1)/2-1}$ for $a\ge1$ and
+$\lambda_0=1$. Then
+\[
+       R'_v(a)\le\lambda_a R_v(a),\qquad
+       L'\le\lambda_k LD .
+\]
+Induct on height. A continuation keeps the factor.
+A proper split spends at most $3^a$ and both estimates
+use arity $a-1$, giving $3^a\lambda_{a-1}=\lambda_a$.
+Apply Section 285 twice. See \code{MomentTransfer}.
+
+\head{Sharpness of both cut estimates.}
+In each of $q$ disjoint copies of $K_{p+1,p+1}$ across
+the root, split each part into a first vertex, an interior
+and a last vertex. Allow the first and last for both
+endpoints and all except the first for middle images.
+Unit weights on these sets and zero elsewhere give these
+masks for $p\ge3$. In each direction the three new rows
+on the opposite first, interior and last positions are
+$(0,1,1),(1,0,1),(1,1,1)$. They are independent.
+The rank rises from $q$ to $3q$ and the alphabet from
+$2q+1$ to $6q+1$, with $4q\,p!$ nonzero injections.
+This example is a written argument.
+\endgroup
+
+\page{Choosing before the formula is expanded}
+\begingroup\small
+Filter the loopless lists $N$ of raw length $e$ as in
+Section 247. Write $G$ for the survivors, $R(G)$ for
+their root value and
+\[
+ W=\sum_x \deg^-_G(x)\deg^+_G(x).
+\]
+Degrees count distinct neighbors. Repetitions still cost
+input work. Compute $W$ from the degree survey without
+listing the walks. The keyed plan supplies each $b_v$
+as the number of different IDs including the blank.
+Indeed the directory decodes injectively on the valid
+IDs, and the image for a proper split is the full alphabet.
+
+\head{Postorder arrays.}
+At each leaf initialize $k+1$ entries to $\min(W,1)$.
+At a fork combine the child arrays as in Section 278
+and truncate each answer at $W$. If $[x]=\min(W,x)$
+then for natural $m$,
+\[
+ [[x]+[y]]=[x+y],\qquad [m[x]]=[mx],\qquad
+ [\max(x,y)]=\max([x],[y]).
+\]
+This includes $m=0$ and $W=0$. Induction gives exactly
+$[R_v(a)]$ for $0\le a\le k$. Choose the walk template
+if the root entry at $k$ equals $W$, precisely when
+$W\le R(G)$. Otherwise size and run the keyed program.
+
+\head{Widths and charge.}
+There are $2\cdot 2^H-1$ nodes. Since $W\le n^3$ and
+$b_v\le n+1$, a width $a_0=1+k(h+1)+6h$ suffices even
+for the product before truncation. Allow
+\[
+ (k+1)2(a_0+1)(2a_0+1)
+ +10\,\mathrm{transfer}(h+d_{k+1}+3,a_0)+12(a_0+1)
+\]
+per entry, for up to $4(n+1)(k+1)+n+1$ entries including
+the degree accumulation allowance. Add the degree
+survey, directory and plan charges. This specifies a
+logical schedule. \code{MomentChoice.measure\_eq}
+and \code{survey\_bound} concern its value and charge.
+A physical array implementation remains open.
+\endgroup
+
+\page{A charge for the smaller of two counts}
+\begingroup\small
+Use $h=d_n$, $u=d_M$, $M\ge1$ and weights of absolute
+value at most $M$. For $p>0$ set
+\[
+                 Z=n+1+e+\min(W,R(G)).
+\]
+Run the selector of Section 287. On the walk route use
+the single port $J$ for seed and output, with logical
+scratch. On the keyed route use Section 284 with $F$
+computed on $G$. Denote the selected request by $C_2$.
+Each route admits exactly when $C_2\le |s|$. On admission
+both return the original signed profile by preservation
+of each nonzero term under filtering.
+
+\head{Factoring the charges.}
+The filtering and selection allowance $f(n,e)$ is affine
+in these two arguments at fixed digit widths. Hence
+$Z(f(0,0)+f(1,0)+f(0,1))$ suffices for both.
+The template estimate already separates entries, vertices,
+a constant and walks. Add $12J+1$ for its probe, seed
+and answer transfers. For the keyed estimate take
+\[
+          g=(1+\lfloor R(G)/(n+1)\rfloor)D.
+\]
+Then $L(G)\le(n+1)g\le ZD$. Here $R(G)\le W$, so
+$d_g\le d_1+3h+d_D$. The same price covers refusal,
+since preparation and a truncated probe fit within it.
+
+Add the first allowance to the larger solver rate,
+with the factor $D$ on the keyed side. For the resulting
+$\rho=\code{MomentChoice.totalRate}(h,u,p)$,
+\[
+        \text{charge}\le Z\rho,\qquad 3C_2+1\le Z\rho .
+\]
+For the latter inequality apply the former to an exact
+fit in the proof. The successful probe alone costs
+$3C_2+1$.
+
+\head{The example of Section 282.}
+Here $W\le n^3\le(n+1)^k\le R(G)$, so the walk route
+wins before sizing. Since $n=2r$, $W\le 2er$ and
+$Z\le4Q$. Thus \code{MomentChoice.bypass} gives a
+request of $J$ on the same family that forced the
+earlier filtered writer above $rQ$.
+\endgroup
+
+\page{Adding a third choice by neighborhood classes}
+\begingroup\small
+Use the original lists $N$ for a rectangle candidate.
+Temporarily include all diagonal entries and mark each
+vertex having a neighbor with the same closed outgoing
+row. Keep just the marked diagonal entries and discover
+the distinct rows and columns again. If their counts
+are $a,b$, put
+\[
+       V=(n+1)ab,\qquad Z_3=n+1+e+\min(V,W,R(G)).
+\]
+Use the rectangle formula if $V$ is at most the capped
+root entry of Section 287. Otherwise use Section 288.
+The rectangle formula sees the original weights and
+lists. Its auxiliary diagonal is immaterial on injections.
+
+\head{A single admission test.}
+The rectangle uses the same port $J$ as the template.
+The chosen request $C_3$ is exact. On admission readback
+gives all $kn$ signed entries. The original tail is
+preserved from $Y$ on these two routes and from
+$\max(F,Y)$ on the keyed route. Allow both discoveries,
+the marks and the augmented panel. Charge filtering
+and the count survey twice to cover a repeated comparison.
+These costs and the fixed rectangle cost have an affine
+majorant. The remaining rectangle charge is linear in
+$V$ plus the port cost. Thus charge plus $C_3$ is at most
+$Z_3$ times \code{MomentFusion.jointRate}$(h,u,p)$,
+including on refusal.
+
+\head{Sufficient conditions.}
+For $p\ge3$, $r\ge1$, put
+$T=\lceil r^{p-\lfloor p/2\rfloor/5}\rceil$ and
+$Q=er+(n+1)T$. Any one of
+\[
+ W\le2er+nT,\quad R(G)\le2^H+Q,\quad
+ R(N)\le2^H+Q,\quad V\le Q
+\]
+gives $Z_3\le(2+3\lambda_k)Q$ by Section 286 and
+$2^H\le2(n+1)$. The first holds for all lists when
+$(n-1)^2\le2(n-1)r+T$ for $n\ge1$, in particular
+for $n\le2r+1$. On symmetric support any valid class
+product at most $T$ under any diagonal suffices by
+optimality of the marked choice. The algorithm never
+reads $r$. For fixed $p$ the displayed rates are bounded
+by polynomials in $h,u$ by inspection.
+\endgroup
+
+\page{When all three counts are expensive}
+\begingroup\small
+The following host construction is a written argument.
+Take integers $r\ge1$, $p\ge3$ and put
+\[
+       b=2r+1,\qquad m=b^p,\qquad s=2m,\qquad n=4rs .
+\]
+Use the first $rs$ vertices of each half of the order
+for $r$ disjoint copies of $K_{s,s}$ crossing the root.
+Pair the remaining vertices within each half consecutively
+and add just their matching edges. Use both directions
+once and unit weights. The root has rank $r$ by the
+disjoint blocks. At a lower sibling boundary only a
+single matching pair can cross. There are
+$2rs(s-1)s!/(s-p)!$ injections, since the two endpoints
+must be distinct vertices in the same part of a block.
+
+\head{Three different effects.}
+We have $e=n(s+1)/2\le2nm$. Filtering drops exactly
+the matching. The only nonblank cut left is the root
+with $b$ letters. Section 280 gives
+\[
+         R(G)=2^H b^{2+p},\qquad W=ns^2/2=2nm^2.
+\]
+On the original support the marked vertices are precisely
+the matched pairs. Each pair gives a separate class and
+each part of a block gives another. Hence
+$V=(n+1)(rs+2r)^2>W$.
+
+\head{Strict keyed choice.}
+Since $T\le r^p\le m$ and $3b^2\le m$,
+\[
+ rQ\le nm\,r(2r+2)<nm b^2\le R(G)
+ \le 4nm b^2<2nm^2 .
+\]
+The chosen request and even the charge on refusal exceed
+$rQ$ by Section 285. \code{MomentFusion.gap} takes the
+count hypotheses and establishes the arithmetic and the
+two lower bounds. It leaves the construction above
+outside Lean.
+
+For fixed $p$ these orders grow polynomially in $r$.
+This limits the specific comparison of Section 289.
+Rediscovering classes after filtering would coalesce
+the isolates and give volume $(n+1)b^2$ here. The
+unrestricted counting problem remains open.
+\endgroup
+
+\page{Checks of storage and route selection}
+\begingroup\small
+The following finite computations use independent Python
+models. No Lean verification is inferred from them.
+
+\head{Reused prefix.}
+There were $6\,637$ successful and $1\,238$ short prefix
+tests. Six programs gave 12 refusals and 12 admissions.
+The admitted runs checked 178 prime sweeps, $1\,256$
+residue entries and 86 signed entries including 38
+negative ones. Their aggregate probe saving was $3\,828$.
+In eight runs the suffix at $Y$ differed from the original.
+All preserved the suffix at $\max(F,Y)$.
+
+\head{Size and filtering.}
+The checks used $4\,166$ small hosts and 35 examples
+attaining both bounds of Section 286. They included
+$600\,550$ nonempty arity bounds and 140 emitted programs.
+All mask triples were tested through order three, with
+one sampled triple per support at order four. Of
+$115\,605$ cut comparisons, 60 had a larger alphabet
+after filtering. In $231\,210$ directed rank tests,
+70 positive ranks tripled. The local value increased in
+371 of $2\,408\,025$ comparisons.
+
+\head{Choices.}
+The capped survey checked $25\,626$ entries on $4\,246$
+jobs. It sent 76 matching complements to the walk
+route. With a single crossing block and isolates at
+$n=128$, $p=4$, part sizes 35, 36 and 37 gave a walk
+win, a tie and a keyed win respectively. The three-way
+test chose 16 rectangles, $4\,154$ templates and one
+keyed computation. The signed comparisons covered
+$83\,075$ coordinates. The final family was checked
+arithmetically for 384 parameter pairs. Only the case
+$r=1,p=3,n=216$ was built and surveyed.
+
+\head{Status.}
+Sections 284--291 are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. The claims use specified logical
+charges and finite tape passes. The directory, syntax,
+masks, transient storage, array access, staging, digit
+extraction, wiring and controller still need a complete
+physical cost proof. The fast bound requires additional
+conditions. A fresh Lean build, axiom audit, kernel
+replay and PDF regeneration remain with the coordinator.
+\endgroup
 \end{document}
