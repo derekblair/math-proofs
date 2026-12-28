@@ -130,7 +130,7 @@ def small():
     print("Repeated register captures with stale cells", z)
 
 
-def play(program, bank, kit, z, *, report=None):
+def play(program, bank, kit, z, *, report=None, switch_pair=None):
     cell, edges, socket, steps = kit
     c, m, d, r = map(len, kit)
     clocks = ports.Ports(c, d)
@@ -149,13 +149,16 @@ def play(program, bank, kit, z, *, report=None):
     def switch(take, left, right):
         expected = list(left if take else right)
         x, y = Head(left), Head(right)
-        fee = 1
-        while (u := x.get()) is not None:
-            v = y.get()
-            assert v is not None
-            scratch.put(v ^ (take & (u ^ v)))
-            fee += 12
-        fee += turn(scratch, x)
+        if switch_pair is not None:
+            fee = switch_pair(take, x, y, scratch)
+        else:
+            fee = 1
+            while (u := x.get()) is not None:
+                v = y.get()
+                assert v is not None
+                scratch.put(v ^ (take & (u ^ v)))
+                fee += 12
+            fee += turn(scratch, x)
         assert fee == 17*c+2 and list(x.live) == expected
         assert not (x.free or y.live or scratch.live)
         meter.work += fee

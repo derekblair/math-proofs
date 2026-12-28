@@ -1,11 +1,12 @@
 """Replay individual paired actions and consume packed fields on the same heads.
 
 Use integers for independent short-word and filter answers. Named replays share
-the program producer, grouped selector, whole-cell switches and enumeration
-oracle. Replace the pairs inside the core and decision walk, and the filter at
-each probe. The pair and filter meters overlap other charges.
+the program producer, stepped selector and enumeration oracle. Replace both
+whole-cell switches, the pairs inside the core and decision walk, and the
+filter at each probe. The pair and filter meters overlap other charges.
 """
 from collections import Counter, deque
+from functools import partial
 from importlib.util import module_from_spec, spec_from_file_location
 from itertools import product
 from pathlib import Path
@@ -239,38 +240,75 @@ def filters():
 
 def sessions():
     core, sieve = Core(), Sieve()
+    selectors, switches = Counter(), Counter()
+    files = decision.files
+    old_play = files.play
+    events = []
+
+    def switch_pair(take, x, y, scratch):
+        carry, fee = shuttle(("mux", take, 0), x, y, scratch, 0, switches)
+        assert carry == 0
+        return fee
+
+    def play(*args, **kwargs):
+        before = core.stats["core_work"]
+        result = old_play(*args, switch_pair=switch_pair, **kwargs)
+        events.append(("solve", core.stats["core_work"]-before))
+        return result
+
+    def reply(*args):
+        before = sieve.stats["filter_cost"]
+        result = sieve(*args)
+        events.append(("filter", sieve.stats["filter_cost"]-before))
+        return result
 
     def session(channels, rank, value, selected, totals):
         z = Counter()
+        events.clear()
+        previous = switches.copy()
         first, second = core.stats.copy(), sieve.stats.copy()
         result = decision.session(channels, rank, value, selected, z)
         play, probe = core.stats-first, sieve.stats-second
         m = len(channels[3])
         s, d = len(channels[0])+max(1, m.bit_length())+1, m+1
         assert z["blocks"] == play["products"] and z["probes"] == probe["filters"]
+        cells_paid = switches-previous
+        assert cells_paid["passes"] == z["cell_switches"] == 2*z["blocks"]
+        assert cells_paid["pair_work"] == z["switch_work"]
+        arithmetic = play["core_work"]+probe["filter_cost"]
+        assert sum(cost for _, cost in events) == arithmetic
         if z["accepted"]:
             assert z["solves"] == m+1 and z["probes"] == m
             r, extra = divmod(z["blocks"], m+1)
             assert not extra and len(channels[1]) == r*r+2*r+(2*r+1)*(1+s+d*d+m)
             assert play["core_work"] == z["blocks"]*(33*d**4+164*d*d+297*s+83)
             assert probe["filter_cost"] == m*filter_fee(s, d)
+            solve = ("solve", r*(33*d**4+164*d*d+297*s+83))
+            assert events == [solve]+[solve, ("filter", filter_fee(s, d))]*m
             saved = r*(60*d**4+155*d*d+260*s+83)
             scalar = raw.ribbon.index.scalar_fee(s, d)
             assert play["core_work"]+probe["filter_cost"] <= 2*(saved+m*(saved+scalar))
             assert play["passes"] == 10*z["blocks"] and probe["passes"] == (2+d)*m
             assert z["decision_passes"] == (5 if rank else 6)*m
         else:
-            assert not (play or probe or z["decision_passes"])
+            assert not (events or play or probe or z["decision_passes"])
         totals.update(z)
-        totals.update(arithmetic=play["core_work"]+probe["filter_cost"])
+        totals.update(arithmetic=arithmetic, charged=z["trace_work"]+arithmetic,
+                      paired=z["decision_passes"]+play["passes"]+probe["passes"]+cells_paid["passes"],
+                      actions=z["decision_pair_actions"]+play["pair_actions"]+
+                      probe["pair_actions"]+cells_paid["pair_actions"])
         return result
 
-    with patch.object(raw, "operate", core.operate), patch.object(index, "filter_core", sieve), \
+    with patch.object(files, "Pack", partial(decision.control.SteppedPack, stats=selectors)), \
+            patch.object(files, "play", play), patch.object(raw, "operate", core.operate), \
+            patch.object(index, "filter_core", reply), \
             patch.object(decision, "Controller", Walk), patch.object(index, "walk", decision.walk), \
             patch.object(index, "session", session):
         index.assembled()
     print("Pairs in named arithmetic cores", core.stats)
     print("Named probe filters", sieve.stats)
+    print("Whole-cell switches", switches)
+    print("Selector steps", selectors)
 
 
 if __name__ == "__main__":
