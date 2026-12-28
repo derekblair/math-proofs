@@ -13,7 +13,7 @@ variable {A : SimpleGraph Point} {L : Point → Label} {x d : Point}
 theorem Fork.cut_leaf (f : Fork A L x) (lo : 254 ≤ mass A univ) (pay : 0 < spare A L d) :
     (∃ y ∈ neighborsIn A (triples L) x, A.Adj y d) ∧ L d ⊆ L x := by
   obtain ⟨u,i,v,j,ne⟩ := one_lt_card.mp
-    (show 1 < (neighborsIn A (triples L) x).card by rw [f.degree]; omega)
+    (show 1 < (neighborsIn A (triples L) x).card by rw [f.degree] <;> decide)
   obtain ⟨y,k,hit⟩ : ∃ y ∈ neighborsIn A (triples L) x, A.Adj y d :=
     (f.cover_spare lo i j ne pay).elim (fun e => ⟨u,i,e⟩) (fun e => ⟨v,j,e⟩)
   refine ⟨⟨y,k,hit⟩,?_⟩
@@ -34,7 +34,7 @@ private theorem two_ends (f : Fork A L x) (pay : 0 < spare A L d) :
       have size : O.card = 4 := f.four
       omega)
   obtain ⟨s,n⟩ := card_pos.mp (show 0 < (neighborsIn A O r).card by
-    rw [show (neighborsIn A O r).card = 1 from (f.partner m).2]; omega)
+    rw [show (neighborsIn A O r).card = 1 from (f.partner m).2] <;> decide)
   obtain ⟨w,e⟩ := mem_neighbors.mp n
   refine ⟨u,k,?_⟩
   rcases f.spend m w e pay with h|h
@@ -58,7 +58,7 @@ theorem Fork.cut_limit (f : Fork A L x) (lo : 254 ≤ mass A univ) :
   have right := (f.cut_leaf lo qp).2
   have same (a) (m : a ∈ outsideFork L x) (ad : A.Adj a d) : A.Adj a q := by
     obtain ⟨b,n⟩ := card_pos.mp (show 0 < (neighborsIn A (outsideFork L x) a).card by
-      rw [(f.partner m).2]; omega)
+      rw [(f.partner m).2] <;> decide)
     obtain ⟨w,e⟩ := mem_neighbors.mp n
     rcases f.spend m w e qp with yes|no
     · exact yes

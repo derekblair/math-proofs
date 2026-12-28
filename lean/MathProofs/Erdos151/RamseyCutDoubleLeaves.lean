@@ -81,7 +81,7 @@ theorem payer (q : CutDouble A L x) (i : a ∈ triples L)
   have dz := q.six k
   have dx : (neighborsIn A univ x).card = 7 := by
     have one := q.one
-    rw [spare,if_neg (show x ∉ triples L by rw [mem_triple,q.two]; decide)] at one
+    rw [spare,if_neg (show x ∉ triples L by rw [mem_triple,q.two] <;> decide)] at one
     omega
   have n : (dual A univ y).card = 27 := by
     have := dual_size (G := A) (mem_univ y)

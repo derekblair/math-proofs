@@ -62,7 +62,8 @@ theorem budget (h : Thin A S 7) (n : S.card = 27) (m : mass A S = 166) :
     obtain ⟨lo,bound⟩ := cuts h n m j
     exact (line _ lo (h.deg j)).trans (Nat.add_le_add_right bound _)
   have total := sum_le_sum each
-  simp only [sum_add_distrib,sum_const,smul_eq_mul,← mul_sum,← rowsum_total,n] at total
+  simp only [sum_add_distrib,sum_const,smul_eq_mul,← mul_sum,n] at total
+  rw [← rowsum_total] at total
   have eq := sum_congr (s₁ := S) rfl fun _ j => h.mass_split j
   rw [sum_add_distrib,← mul_sum,sum_const,smul_eq_mul,n,m] at eq
   unfold mass at m

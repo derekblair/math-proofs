@@ -3,8 +3,8 @@ import MathProofs.Erdos151.RamseyCutMissDouble
 import MathProofs.Erdos151.RamseyCutMissTripleLayer
 import MathProofs.Erdos151.RamseyLeafExclusion
 
-/-! With seven triples, at most one double survives from 128 edges
-on. The same bound holds at 127 edges and at least forty incidences. -/
+/-! At excess seven, at most one double survives from 127 edges on.
+Two doubles would force at least 42 incidences by the blank bound. -/
 noncomputable section
 open Finset
 open scoped Classical
@@ -53,10 +53,27 @@ theorem cut_dense (ok : layerTest 9 6 30 118 134 X L false = true) (g : Residual
   have := double_count L
   omega
 
+set_option synthInstance.maxSize 2048 in
+/-- The two numerical bounds alone force enough incidences for the
+path argument and leave only the two edge counts 127 and 128. -/
+theorem cut_seven (ok : layerTest 9 6 30 118 134 X L false = true)
+    (g : ResidualGraph 118 134 X) (lo : 254 ≤ mass g.graph univ)
+    (excess : (∑ z, (L z).card) + 2*(blank L).card + (once L).card = 75) :
+    26 ≤ (blank L).card + (once L).card := by
+  by_contra! few
+  have h := of_layer g ok
+  have := h.blanks.excludes (ramsey_four _)
+  have := h.budget
+  have floor : 42 ≤ ∑ z, (L z).card := by omega
+  have top : mass g.graph univ ≤ 256 := by omega
+  obtain ⟨e,m⟩ := mass_even g.graph univ
+  by_cases eq : e = 127
+  · exact not_le.mpr few (cut127 ok g (by omega) (by omega) excess)
+  exact not_le.mpr few (cut_dense ok g (by omega) (by omega) (by omega) excess)
+
 def cutLimits (A : SimpleGraph Point) (L : Point → Label) (m t p s : ℕ) : Prop :=
   (leafLimits A L m t p s ∧ LeafBound A ∧ (m = 254 → t = 6 → p = 17 → s ≠ 46)) ∧
-  (m = 254 → 40 ≤ s → s+2*t+p = 75 → 26 ≤ t+p) ∧
-  (256 ≤ m → m ≤ 260 → s+2*t+p = 75 → 26 ≤ t+p) ∧
+  (254 ≤ m → s+2*t+p = 75 → 26 ≤ t+p) ∧
   (∀ y : Point, (neighborsIn A univ y).card = 6 → mass A (dual A univ y) = 166 →
     ∀ z ∈ dual A univ y, (neighborsIn A (dual A univ y) z).card ≤ 4 →
       ∀ x ∈ dual A (dual A univ y) z, 6 ≤ (neighborsIn A (dual A univ y) x).card)
@@ -71,11 +88,9 @@ theorem SparseAfterCuts.reduce (test : SparseAfterCuts) : SparseWithoutLeaves :=
   | false => rfl
   | true =>
     let g := residual_of_layer ok
-    refine ok.symm.trans (test X r out L inv pass contacts floor nine ⟨previous,?_,?_,?_⟩)
-    · intro m
-      exact cut127 ok g (g.mass_eq.trans m)
-    · intro lo hi
-      exact cut_dense ok g floor (lo.trans g.mass_eq.ge) (g.mass_eq.le.trans hi)
+    refine ok.symm.trans (test X r out L inv pass contacts floor nine ⟨previous,?_,?_⟩)
+    · intro lo
+      exact cut_seven ok g (lo.trans g.mass_eq.ge)
     intro y d m z i small x j
     change (neighborsIn g.graph univ y).card = 6 at d
     have n := dual_size (G := g.graph) (mem_univ y)

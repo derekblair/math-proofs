@@ -225,12 +225,10 @@ def missed_triple():
 
 def current(e):
     for t, p, s in before(e):
-        if s+2*t+p == 75:
-            doubles = 27-t-p
-            if e >= 128 and doubles >= 2:
-                continue
-            if e == 127 and s >= 40 and doubles >= 2:
-                continue
+        if e >= 127 and s+2*t+p == 75 and t+p <= 25:
+            assert t <= 8 and 2*e+s+t <= 306
+            assert s >= 42 and e <= 128 and 27-t-p >= 2
+            continue
         yield t, p, s
 
 
