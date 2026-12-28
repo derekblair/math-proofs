@@ -951,6 +951,7 @@ def source_state():
         "check.sh", "check-machine.py", "check_flow.py", "check_segments.py", "check_drain.py", "check_entry.py", "check_steps.py",
         "check_packed.py", "check_projection.py", "check_width_route.py", "check_step_witness.py", "check_affine.py",
         "check_affine_focus.py", "check_paired_focus.py", "check_paired_events.py",
+        "check_column_index.py", "check_paired_index.py",
         "check_paired_columns.py", "check_paired_front.py", "check_paired_full.py",
         "check_paired_samples.py", "check_paired_tape.py",
         "check_interpolation.py", "check_lagrange.py", "check-time-bounds.py",

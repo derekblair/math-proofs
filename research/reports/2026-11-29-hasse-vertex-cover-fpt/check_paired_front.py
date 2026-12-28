@@ -51,7 +51,7 @@ class GridWitness(Witness, GridMinorMachine):
         assert not any(self.stacks[k] for k in registers[3:6])
 
 
-def width_words(start, observe=None):
+def width_words(start, observe=None, on_width=None):
     """Index checks every loop's translation and branch on the whole box.
 
     Sample the first instruction of each family on the resulting path.
@@ -60,6 +60,8 @@ def width_words(start, observe=None):
     """
     tree = width_program()
     path = index(tree, (start,))
+    if on_width is not None:
+        on_width(path)
     hist = Counter()
     machine = Witness([])
 
@@ -101,7 +103,7 @@ def runs(bits):
     return [(int(b), sum(1 for _ in group)) for b, group in groupby(bits)]
 
 
-def front(observe=None):
+def front(observe=None, on_width=None):
     if not __debug__:
         raise RuntimeError("enable assertions for the paired path")
     check_primitives()
@@ -126,7 +128,8 @@ def front(observe=None):
         for pos, word in enumerate(m.codes):
             observe(pos, word, 1)
         width_observer = lambda j, z, n: observe(m.clock+j, z, n)
-    hist, end = width_words(tuple(len(m.stacks.pop(k)) for k in KEYS), width_observer)
+    start = tuple(len(m.stacks.pop(k)) for k in KEYS)
+    hist, end = width_words(start, width_observer, on_width)
     hist.update(m.codes)
     state = {k: runs(v) for k, v in m.contents().items()}
     state.update({k: [(1, n)] for k, n in zip(KEYS, end, strict=True) if n})
