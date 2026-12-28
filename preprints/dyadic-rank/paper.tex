@@ -13591,4 +13591,448 @@ recursion control and a complete cost for storage remain
 open. The unrestricted fast profile and end-to-end
 bit-time bounds remain open.
 \endgroup
+
+\page{Reading and writing a consecutive prefix}
+\begingroup\small
+The signed writer in Section 273 starts with a word
+for packing the primes. It also opens a frame array.
+We now take two finite tapes with arbitrary bits.
+One carries the state between primes. The other supplies
+the initial word and later receives the answer. Each tape
+has a marked end and a head starting at its first cell.
+A tape of length zero starts at the marker.
+
+\head{Admission.}
+Given a count $w$, inspect the next symbol until reaching
+the marker or traversing $w$ cells. Return to the origin.
+For a tape of length $m$ the decision is $w\le m$ and
+the charge is $3\min(w,m)+1$. Each traversed cell costs
+one test and two moves. The final unit covers the stopping
+test, including the case $w=0$. No cell changes.
+
+\head{Two further passes.}
+After admission, sampling $w$ known cells and returning costs
+$3w$ symbol reads and moves. Writing a staged sequence $X$
+of length $w$ and returning costs $3w$ writes and moves.
+If the original tape is $s$, the latter pass leaves
+\[
+                    X\mathbin{+\!\!+}\operatorname{drop}_w(s).
+\]
+Its length is unchanged. A sample of $w$ cells now returns
+$X$ exactly. None of these costs grows with the unused
+tail. The write pass uses the successful preflight to
+exclude the marker from its write range.
+
+\head{Word order.}
+Emit the low bit and continue with the quotient by two.
+To recover the word, read the low bit $b$ and combine it
+with the result $u$ from the remaining digits as $b+2u$.
+The empty word has value zero. Splitting and recombining
+give the original word for each width. The reader returns
+the unused suffix, so fields of unequal widths can be
+concatenated. Induction over an array gives the same
+identity for a prescribed number of records, including
+an array with no records. See \code{fetch\_digits},
+\code{load\_dump} and \code{sample\_image} in
+\code{MomentWire}. The charges above cover the tape.
+The field operations here specify the encoding. They
+leave its internal wiring and the staging of the streams
+unpriced.
+\endgroup
+
+\page{A bit image between successive primes}
+\begingroup\small
+Write $k=2+p$, $H$ for the order depth and
+$d_x=\lceil\log_2(x+1)\rceil$. The measured program has
+$L$ instructions. Put
+\[
+ K=\min(3H+2,L),\qquad S=kn+K+1,\qquad
+ a=\lceil\log_2 S\rceil,\qquad d=d_{L+1}.
+\]
+With residue width $b$ use the following layout starting
+at cell zero.
+\[
+\begin{array}{ll}
+\text{frames, including a stop slot}&A=(L+1)(2+3a+2b)\\
+\text{primal file}&Sb\\
+\text{adjoint file}&Sb\\
+\text{count in the cursor field}&d
+\end{array}
+\qquad F=A+2Sb+d.
+\]
+A frame has a two-bit tag, the destination and two source
+addresses, and two old operands. Encode all six fields,
+including unused ones. The count field holds $L+1$.
+The schedule supplies these dimensions.
+
+\head{Arbitrary first contents.}
+Read the first $A$ bits into $L+1$ records. A record
+could contain an invalid register address. The program
+writer overwrites the slots it uses before interpreting
+them and writes a stop. The sweep theorem of Section 270
+only requires the correct size of the incoming frame
+store. This is why the initial tape needs no separate
+pass to fill it with stop records.
+
+\head{Between sweeps.}
+After the forward and reverse passes, the sweep invariant
+gives the two file sizes and the frame count. Write the
+$F$-bit image and read it back. The result is exactly
+the state just produced, including the unused fields.
+\code{exchange\_eq} also preserves the tape length and
+the suffix starting at $F$. Scale the adjoints from the
+reloaded files. Pass the overwritten tape to the next
+opening in the mixed-radix loop. Its length still suffices
+for the same operation.
+
+The additional cost per prime is $3A+6F\le9F$.
+\code{feed\_good} adds this to the opening charge once
+per prime, independently of the number of output
+coordinates. Register accesses during a sweep still
+use the logical model of Section 270.
+\endgroup
+
+\page{Admission and signed delivery on two tapes}
+\begingroup\small
+Put $B=(nM)^k$, $t=d_{2B}$ and let $b$ be the prime
+width for exclusion integer one and $t$ requests.
+The seed for the packed prime bank has $P=bt$ bits.
+The output has $Y=kn(d_B+1)$ bits. Its fixed-width
+signed entries have bias $2^{d_B}$. Define
+\[
+                        J=\max(P,Y).
+\]
+The same prefix supplies the initial bank and receives
+the output. Neither the old seed nor its contents need
+to survive the final copy.
+
+\head{The two tests.}
+Let $s$ be the work tape and $u$ the tape used for input
+and output. Compute the keyed plan and size the formula
+before probing. \code{MomentWire.run\_iff} gives admission
+exactly for
+\[
+                     F\le |s|,\qquad J\le |u|.
+\]
+Both tests are charged even on refusal. In that case
+there is no write or modulus sweep. Add
+$3\min(F,|s|)+3\min(J,|u|)+2$ to the cost of preparing
+the plan, directory and syntax. This criterion is for the
+specified layout and sequence of operations.
+
+\head{After admission.}
+Read $P$ bits for the initial word. Run Section 276 at
+every prime and reconstruct all signed entries as in
+Section 273. Write the staged words to $u$ and read back
+$Y$ bits. The returned array contains exactly $kn$ entries
+and decodes to the original signed profile. The returned
+tape starts with the encoding of that array and retains
+its old tail from $Y$ onward, even when $P>Y$.
+
+Above the Section 273 upper bound, allow
+\[
+                  3F+3J+2+3P+t(3A+6F)+6Y.
+\]
+The old allowance for opening a logical frame array
+may be kept in the bound. For $L\le(n+1)g$, substitute
+$(n+1)g$ for both $L$ and $K$ in the space estimate.
+Use $d_L\le d_n+1+d_g$ and $d_{L+1}\le d_L+1$.
+\code{space\_le}, \code{port\_le} and \code{run\_spec}
+give the two sufficient capacities and the combined
+charge with the digit bounds for $b,t$.
+\endgroup
+
+\page{A recurrence using each local alphabet}
+\begingroup\small
+Use the tree of height $H$, down to depth zero even
+on an empty child. At an internal node $v$ let $b_v$
+count the union of both directed sibling row families
+and the blank, counting each support once. In this
+section $b_v$ is an alphabet size. For $a$ active
+roles define $R_v(a)=1$ at a leaf. At an internal
+node with children $l,r$ set
+\[
+\begin{split}
+ S_v(a)&=R_l(a)+R_r(a),\\
+ R_v(a)&=\begin{cases}
+ S_v(a)&a=0,1,\\
+ \max\{S_v(a),\,b_v^a S_v(a-1)\}&a\ge2 .
+ \end{cases}
+\end{split}
+\]
+These numbers are monotone in $a$ by induction. They
+are parameters for the bound. The writer never evaluates
+the table.
+
+\head{Length.}
+Put $c=1+6\cdot2^k$ and $G_d(a)=(c(d+1))^a$.
+A call with $d$ levels left has size at most
+$R_v(a)G_d(a)$. At a leaf the call uses one instruction
+unless $a=1$, in which case six suffice. A call with
+no roles is a single literal.
+
+For $a\ge1$, the two unsplit choices use one full
+child of each kind in total. Their combined full cost
+is at most $S_v(a)G_{d-1}(a)$. A proper split has at
+most $b_v^a$ reports and both child arities are at most
+$a-1$. Put $m=b_v^a$ for $a\ge2$ and $m=1$ for $a=1$.
+Write $Z=mS_v(a-1)G_{d-1}(a-1)$. For each choice of
+split, at most $6Z$ covers the remaining child costs,
+products and additions, including the initial inner
+zero. The outer zero costs at most $Z$. Thus the extra
+cost is at most $cZ$. The two terms fit because
+\[
+          G_{d-1}(a)+cG_{d-1}(a-1)\le G_d(a).
+\]
+This is \code{MomentLocal.build\_size}. If each
+direction has at most $q$ distinct rows, induction gives
+$R_v(a)\le2^d(2q+1)^{\max(0,a(a+1)/2-1)}$.
+The new bound therefore implies the uniform one.
+\endgroup
+
+\page{A local condition for the fast rank charge}
+\begingroup\small
+Assume $p\ge3$ and $r\ge1$. Let $e$ count raw directed
+occurrences and put
+\[
+ T=\left\lceil r^{p-\lfloor p/2\rfloor/5}\right\rceil,
+ \quad Q=er+(n+1)T,\quad h=d_n,\quad D=G_h(k).
+\]
+For the supplied order consider the condition
+\[
+                   R_{\rm root}(k)\le 2^H+Q.
+\]
+The rank bound alone need not imply this test.
+For its use in a rank estimate, take $r$ to bound the
+directed sibling ranks of the original host. The
+algebraic implication itself only uses the numerical
+parameter $r$ and the displayed condition.
+
+\head{Conversion to a row coefficient.}
+Use
+\[
+      g=\bigl(3+T+\lfloor er/(n+1)\rfloor\bigr)D .
+\]
+Since $2^H\le2(n+1)$, the remainder in the division
+costs at most one extra unit per row. Consequently
+\[
+             L\le(n+1)g\le 4QD.
+\]
+Write $i=d_e$, $j=d_r$, $u=d_M$. The inequality
+$T\le r^p$ gives
+\[
+             d_g\le d_3+(1+pj)+(i+j)+d_D .
+\]
+All these substitutions concern the proof of the bound.
+The measured sizes still control admission.
+
+\head{Collecting the rates.}
+At fixed digit parameters, the keyed charge is the sum
+of a constant, a rate times $e$, a rate times $n$ and a
+rate times $(n+1)g$. Each multiplier is at most $4QD$.
+The tape capacities are also bounded by $4QD$ times
+rates depending only on $h,u,p$ and $h+1+d_g$.
+Use $3A+6F\le9F$ and $3P+6Y\le9J$ for the new traffic.
+Increasing the length parameter preserves all these
+upper bounds. On admission, \code{MomentLocal.run\_fast}
+gives the signed profile at charge at most
+\[
+                 Q\cdot\code{rankRate}(h,i,j,u,p).
+\]
+For fixed $p$ the displayed rate is polynomially bounded
+in the digit lengths. The charge includes the tape
+passes and retains the logical operations of Section 273.
+\endgroup
+
+\page{Nonblank cuts on incomparable intervals}
+\begingroup\small
+Call a node active in this section if $b_v>1$.
+Suppose each root-to-leaf path contains at most one
+active node. Different active nodes may occur at
+different heights. For an active node let $d(v)$
+be the remaining height, counting the split there.
+Then for $k\ge2$,
+\[
+ R_{\rm root}(k)=2^H+
+      \sum_{v\ {\rm active}}2^{d(v)}(b_v^k-1).
+\]
+In a subtree without active nodes the value is $2^d$
+at every arity. At an active node both child sums
+in Section 278 therefore equal $2^{d(v)}$. The split
+term wins. At every other node, monotonicity in the
+arity selects the unchanged term. Summing proves
+the identity, including empty subtrees.
+See \code{mass\_band} and \code{band\_iff}.
+
+\head{Sufficient tests.}
+Let $V$ be the sum of $2^{d(v)}$ over the active nodes.
+The intervals are disjoint and $V\le2^H$. If there
+are at most $q$ distinct rows per direction, it suffices
+for Section 279 that
+\[
+                      V\big((2q+1)^k-1\big)\le Q.
+\]
+With the rank hypothesis one can take $q=2^r$.
+Under the additional VC dimension bound $v_0$ of
+Section 267, $q=(r+1)^{v_0}$ suffices. The condition
+permits large local alphabets when the affected
+subtrees have sufficiently small total volume.
+
+\head{Example.}
+For powers of two $r$ and $n\ge2r$, place a matching
+across the two halves of a single dyadic block of size
+$2r$, with no other arcs and one listing per direction.
+Only this block is active. Its extra term is
+$2r((2r+1)^k-1)$ independently of the number of
+isolated vertices outside it. For fixed $p,r$ the test
+thus succeeds for sufficiently large $n$. The full
+program may still enumerate many zero terms within
+the block. The example illustrates concentration of
+the charge, independently of the pruning used next.
+\endgroup
+
+\page{A matching and the effect of filtering}
+\begingroup\small
+For any order with $n\ge2$, choose the proper root split
+sending the source alone to the left. Every role is
+active. The map that forgets inactive coordinates
+therefore preserves every tuple. The inner sum alone
+uses at least $b_{\rm root}^k$ instructions, even when
+some of its products vanish. Each syntax record accounts
+for at most two instructions, and its transfer allowance
+is at least two. Thus the assigned syntax charge also
+dominates this count.
+
+\head{A crossing matching.}
+Take an arbitrary supplied order on $2r$ vertices,
+$r\ge1$. Pair the halves by a bijection and list the
+partner of each vertex. The root submatrix is a
+permutation matrix and every sibling rank is at most
+$r$ by dimension. Here $e=2r$ and the alphabet has the
+$2r$ singleton supports and the blank. With $Q$ from
+Section 279 and $p\ge3$,
+\[
+                   rQ < (2r+1)^{2+p}\le L .
+\]
+Indeed $T\le r^p$, $r\le r^p$ and
+$r(4r+1)<(2r+1)^2$. This is a lower bound on the
+particular unpruned writer.
+
+\head{Filtering before the two probes.}
+First apply Section 247 to the original lists and signed
+weights. Each nonzero injection survives with its weight,
+so every pinned entry is unchanged. Write $N'$ for the
+filtered lists. Test the Section 279 condition using
+$R$ computed on $N'$ and $Q$ computed with the original
+$e,r$. The surviving length is at most $e$. The bound
+of Section 279 still holds with the cost of the degree
+survey, support tests and filtering added. This argument
+needs no rank comparison between the two hosts.
+The work tape is sized for the filtered program.
+
+If every distinct incoming and outgoing degree is below
+$p$, neither endpoint can participate. All lists become
+empty and $R_{\rm root}(k)=2^H$. The charge can use
+parameter one in the formula for $Q$, whatever the
+original rank. In particular \code{filtered\_matching}
+removes the preceding obstruction.
+\endgroup
+
+\page{A dense obstruction after filtering}
+\begingroup\small
+For any supplied order on $2r$ vertices, take the
+complete loopless graph and remove the crossing matching
+of Section 281. Use one listing per directed arc.
+Assume $3\le p\le 2r-2$ and nonzero signed weights at
+all coordinates. Here $r$ is a valid rank upper bound
+by dimension.
+
+\head{Every arc survives.}
+Each vertex has $2r-2$ distinct neighbors in either
+direction. All pass as possible sources and as possible
+middle images. Hence the scan keeps every occurrence,
+with $e=2r(2r-2)$. The job can have nonzero output.
+With unit weights take two partners as endpoints and
+choose $p$ distinct middle images among the other
+$2r-2$ vertices.
+
+\head{Every missing partner distinguishes a row.}
+On one half the outgoing supports on the other are
+the complements of singletons there. Equality of two
+such rows forces the same missing partner, hence the
+same vertex. All rows are nonempty. The families for
+the two directions are disjoint since the supports
+lie on disjoint shores. Adding the blank gives
+$b_{\rm root}=2r+1$ again.
+
+\head{Size and charge.}
+By $p\ge3$ and $r\ge1$,
+\[
+ er\le4r^3\le4r^p,\qquad
+ rQ\le r(2r+5)r^p<(2r+1)^2r^p\le (2r+1)^{2+p}.
+\]
+The strict inequality uses $2r^2-r+1>0$. This
+places the cost of the filtered writer above $rQ$,
+including on a refusal, since this particular algorithm
+sizes the syntax before testing the tapes.
+See \code{MomentDense.filtered\_gap}.
+
+At fixed $p$ and unit weights the factor $r$ exceeds
+any fixed polynomial in the digit lengths for sufficiently
+large $r$. The conclusion concerns this enumeration of
+all report tuples in the given order. It leaves open
+other compilations, changes of order and the unrestricted
+fast bound for the counting problem.
+\endgroup
+
+\page{Checks of the tapes and local estimates}
+\begingroup\small
+The checks below are bounded Python models, independent
+of the Lean verification.
+
+\head{Bit tapes.}
+There were $1\,143$ short probes and $10\,795$ word
+round trips. Ten keyed programs gave 26 refusals and
+20 admissions across exact, short and padded tapes.
+The 94 prime sweeps loaded $2\,019\,714$ frame records
+including stop slots. Reloading both files gave 810
+residue entries. The extra passes counted $655\,218\,964$
+symbol operations and moves across admitted runs.
+The 110 signed entries, including 18 negative values,
+and 56 role sums agreed with direct enumeration.
+
+\head{Cut recurrence.}
+All $4\,166$ loopless directed supports on zero through
+four vertices were tested at five arities. The local
+estimate was strictly smaller than the uniform estimate
+in $20\,071$ of $20\,830$ comparisons. There were
+$1\,480$ cases with incomparable active cuts. A separate
+comparison emitted $666\,076$ instructions across
+140 small programs. The arithmetic checks included 224
+crossing matchings, 15 calculations for padded blocks
+and $2\,160$ price comparisons. Only one padded block
+test built the entire padded host.
+
+\head{Before and after the filters.}
+In 145 cases the matching lost every arc and its
+complement retained every arc. All 145 complements
+failed the local test in the crossing order. A separate
+ordering with partners adjacent reduced the local
+quantity in every case but still failed the test there.
+At $p=3$ with six and eight vertices, the unit-weight
+complements gave $2\,256$ injections in total.
+On 144 signed jobs the scan shortened 114 inputs.
+All $5\,208$ entries and 816 role sums agreed before
+and after filtering.
+
+\head{Status.}
+Sections 275--283 are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. The tapes cover stored images
+between sweeps and the input and output prefixes.
+Transient arrays, the directory, syntax, masks and
+arithmetic still use logical storage. Digit extraction,
+stream staging, addressing, wiring and complete controller
+costs remain open. No end-to-end bit-time or unrestricted
+fast profile bound follows.
+\endgroup
 \end{document}
