@@ -33,7 +33,7 @@ theorem tick_eq (n m j : ℕ) (s : HeadTape.Stage) :
   have w : Widths.mk (marks (2+(n+1))) (timers n m j).cell = widths n m := rfl
   simp only [tick,snapshot,control,readCode_port,w,dispatch_eq,push_eq,HeadTape.cycle_eq,
     advance,HeadTape.read_size]
-  simp only [timers,widths,marks_succ j]
+  <;> simp only [timers,widths,marks_succ j]
 
 def loop : List Bool → State → State
   | [], s => s

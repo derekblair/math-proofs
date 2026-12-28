@@ -15,7 +15,7 @@ theorem skipWord_eq (b : List Bool) (x : PinWord n m j) :
       let z := bypassScan b x
       Selection.mk (record (cellLayout n m) z.out.value) b (marks (2+(n+1))) z.reads := by
   have h := select_eq (socket_lossless n) (fun v => ⟨v.required,x.base.data⟩)
-    x.base _ (skip_eq x.base) m x.edges b
+    x.base (applySkip (record (cellLayout n m) x.base)) (skip_eq x.base) m x.edges b
   simp only [skipWord,h,invert_eq,bypassScan]
 
 def mixWords (a : Bool) (xs ys : List Bool) :=

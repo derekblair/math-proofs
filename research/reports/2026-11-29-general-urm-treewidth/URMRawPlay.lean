@@ -32,7 +32,7 @@ theorem rewind_eq (n m r : ℕ) (t b : List Bool) :
     let s := HeadTape.execute n m r t b
     home (draw (pinBits n m r) ⟨s.saved,s.pass.rest⟩).2 = t := by
   intro s
-  rw [home_eq,(HeadTape.draw_spec _ _).2.2.1]
+  rw [home_eq,(HeadTape.draw_spec (pinBits n m r) ⟨s.saved,s.pass.rest⟩).2.2.1]
   exact (HeadTape.execute_space n m r t b).1
 
 theorem playBits_eq (n m r : ℕ) (t b : List Bool) :

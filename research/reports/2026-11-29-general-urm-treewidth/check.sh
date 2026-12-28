@@ -771,6 +771,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMRawMasks \
         URMRawIndex \
         URMRawShift \
+        URMRawLoad \
         URMRawBank \
         URMRawProbe \
         URMRawDown \

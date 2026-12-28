@@ -25,7 +25,8 @@ theorem sockets_eq (b : List Bool) (x : PinWord n m j) :
       Selection.mk (record (cellLayout n m) z.out.value) b (marks (2+(n+1))) z.reads := by
   rw [sockets,duplicate_eq]
   exact select_eq (socket_lossless n)
-    (fun v => ⟨v.allowed,⟨v.weight,x.base.data.residue⟩⟩) x.base _ (edge_eq x.base) m x.edges b
+    (fun v => ⟨v.allowed,⟨v.weight,x.base.data.residue⟩⟩) x.base
+    (applyEdge (marks (2+(n+1))) (record (cellLayout n m) x.base)) (edge_eq x.base) m x.edges b
 
 theorem registers_eq (s : List Bool) (x : Cell n m) (a : Bus j) :
     selectWord (record (cellLayout n m) x) id (List.ofFn a) (marks (cellBits n m)) s =

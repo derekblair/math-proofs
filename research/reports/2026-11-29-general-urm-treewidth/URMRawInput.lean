@@ -58,11 +58,12 @@ theorem receive_eq (valid : td.RootValid G t) (B : ℕ)
     let x := p.program.value
     receiveBits t B td.nodeCount (Fintype.card V) m
         (Allocation.namedInput B td a Q D) (marks B) k (request v) =
-      ⟨view (Pulse.session n p.guard x k) v (Ribbon.price B n p.guard x),
+      ⟨Raw.view (Pulse.session n p.guard x k) v (Ribbon.price B n p.guard x),
         Delivery.deliveryFee B x⟩ := by
   intro m n p x
   change deliver (marks B) x k (request v) = _
-  rw [deliver_eq,Extent.marks_length,run_named valid B a Q D k v]
+  rw [deliver_eq,Extent.marks_length]
+  exact congrArg (fun y => Receipt.mk y (Delivery.deliveryFee B x)) (run_named valid B a Q D k v)
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.sendWord_eq

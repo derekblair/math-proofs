@@ -33,7 +33,7 @@ theorem raw_solver (valid : td.RootValid G t) (B : ℕ)
   let p := (Handoff.named t B td a Q D).1.previous.result
   let s := Pulse.session n p.guard p.program.value (sizeBits m k)
   have sent (v : Question m) : ask v =
-      view s v (Ribbon.price B n p.guard p.program.value) :=
+      Raw.view s v (Ribbon.price B n p.guard p.program.value) :=
     congrArg Receipt.answer (receive_eq valid B a Q D (sizeBits m k) v)
   obtain ⟨no,yes⟩ := Pulse.session_solver valid B a hw Q D k
   refine ⟨s.answer.out.value,fun v => ?_,no,fun live => ?_⟩
@@ -41,7 +41,7 @@ theorem raw_solver (valid : td.RootValid G t) (B : ℕ)
   · obtain ⟨ok,best,counts,z,seen,inv⟩ := yes live
     change s.maps = some z at seen
     refine ⟨ok,best,counts,z,fun v => ?_,inv⟩
-    rw [sent,view,seen] <;> rfl
+    rw [sent,Raw.view,seen] <;> rfl
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.raw_solver

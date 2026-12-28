@@ -1,5 +1,6 @@
 import URMRawPlay
 import URMRawShift
+import URMRawLoad
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw
 open Routing
@@ -8,15 +9,19 @@ open Memory.Frame (marks marks_succ)
 variable {n m : ℕ}
 
 def patchBits (socket timer bank q d : List Bool) : Patched :=
-  let x := Spindle.read timer ⟨[],bank⟩
-  let a := updateBank q d socket ⟨x.bits,[],0,0⟩
+  let x := loadBank socket bank q
+  let a := updateBank x.mask d x.timer ⟨x.data,[],0,0⟩
   let y := HeadTape.restore a.1.saved [] a.1.work
-  ⟨y.1,home x.head,a.2,x.timer,x.reads,a.1.gates⟩
+  ⟨y.1,x.original,a.2,timer,x.data.length,a.1.gates⟩
 
-theorem patchBits_eq (socket timer bank : List Bool) (q d : Bus m) :
-    patchBits socket timer bank (List.ofFn q) (List.ofFn d) =
-      patch socket timer bank q d := by
-  simp only [patchBits,Spindle.read_eq,patch,emit_spec,List.append_nil]
+theorem patchBits_eq (n : ℕ) (b : List Bool) (q d : Bus m) :
+    patchBits (marks (2+(n+1))) (marks (bankSize n m)) b (List.ofFn q) (List.ofFn d) =
+      patch (marks (2+(n+1))) (marks (bankSize n m)) b q d := by
+  obtain ⟨data,orig,timer,mask,_⟩ := loadBank_spec (2+(n+1)) b (List.ofFn q)
+  rw [List.length_ofFn] at data
+  have back := (HeadTape.draw_spec (bankSize n m) ⟨[],b⟩).2.2.1
+  simp only [patchBits,data,orig,timer,mask,List.length_ofFn,patch,field_eq,
+    emit_spec,List.append_nil,home_eq,back] <;> rfl
 
 def allowance (y : PlayedBits) := 64*(y.reads+y.writes+y.count+2)
 
