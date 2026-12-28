@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 200 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 53](paper.pdf) · [Supplement PDF through tranche 53](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 204 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 68 · PARTIAL · Lean UNVERIFIED.** Two further exclusions at 127 edges leave **1,413** long-row combinations in source, or **1,406** with §§263–264. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-68) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §403.
+**Tranche 69 · PARTIAL · Lean UNVERIFIED.** Excluding (6,21,40) at 128, 129 and 130 edges leaves **1,410** long-row combinations in source, or **1,403** with §§263–264. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-69) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator builds through §411.
+
+## A matching at six blanks
+
+[Sections 404–411](paper.md) show that six blanks and forty incidences allow at most twenty private vertices. At 21 private vertices the blanks have at most four contacts with vertices carrying two or more marks. This forces a matching on the triples. The weight and deletion bounds leave five triples and two doubles. A shared triple forces too many copies of one label. With disjoint neighborhoods the two matching edges require two contacts from blanks, where only one is available.
+
+The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyMatchingTests.lean) keeps the previous restrictions and adds contact and matching bounds for other incidence counts at six blanks and 21 private vertices. The [independent replay](checks/README.md#a-matching-at-six-blanks) checks the three removals as sets. See the [supplement](active-transfers.tex) and [verification record](../../VERIFY-179.md#tranche-69-2026-12-27).
 
 ## Four spare degrees at 127 edges
 

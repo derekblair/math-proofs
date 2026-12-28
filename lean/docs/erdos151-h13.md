@@ -1,10 +1,33 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 53](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 69 · PARTIAL · Lean UNVERIFIED
+
+[Sections 404–411](../../preprints/erdos151-h13/paper.md) remove (t,p,s) = (6,21,40) at 128, 129 and 130 edges. At H(n) = 13 the last kernel-checked unconditional K₄-free range begins at 65. The order-free argument and two-small-vertex extension remain written. The PDFs cover §403 and await coordinator builds through §411. See the [verification record](../../VERIFY-179.md#tranche-69-2026-12-27) for the pending bakkie checks.
+
+### Four Lean hypotheses after tranche 69
+
+[RamseyMatchingTests](../MathProofs/Erdos151/RamseyMatchingTests.lean) gives `Erdos151.bound_from_matching` for K₄-free hosts of order at least 63 satisfying H13. The predicate `matchingPass` retains [`sparePass`](../MathProofs/Erdos151/RamseySpareTests.lean). At t = 6 and p = 21 it excludes s = 40 and permits at most four contacts from blanks to the positive support. With two or more doubles the triples induce a matching. With three or more doubles their pairs are distinct. All four hypotheses and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both external searches in §255 with the three-pocket inequality supplied. |
+| 126–130, long | `MarkSums.SparseAfterMatching` | 1,410 combinations in source, 1,403 with the external exclusions of §§263–264. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### A matching at six blanks
+
+1. [RamseySixContacts](../MathProofs/Erdos151/RamseySixContacts.lean) bounds contacts from blanks to the positive support by four, or two if any double misses the blanks. [RamseySixRoom](../MathProofs/Erdos151/RamseySixRoom.lean) combines these estimates with the cost of a repeated pair and the degree sum on an edge between triples.
+2. [RamseyOuterGain](../MathProofs/Erdos151/RamseyOuterGain.lean) retains the gain of a deficient neighbor outside the support. [RamseyQuadShortfall](../MathProofs/Erdos151/RamseyQuadShortfall.lean) charges the neighbors of a four-mark vertex against the total slack. [RamseySixQuad](../MathProofs/Erdos151/RamseySixQuad.lean) excludes that vertex on both sides of the 128-edge threshold.
+3. [RamseyFiveDeficit](../MathProofs/Erdos151/RamseyFiveDeficit.lean) determines the degrees if two triples have degree five above 128 edges. [RamseyFiveIsolate](../MathProofs/Erdos151/RamseyFiveIsolate.lean) rules this out using the isolated triple. [RamseyFiveMatching](../MathProofs/Erdos151/RamseyFiveMatching.lean) bounds the ordered weight by 40 and packages the remaining requirements in `FiveMatching`.
+4. [RamseyMatchingCopies](../MathProofs/Erdos151/RamseyMatchingCopies.lean) shows that two common neighbors on the triples must both be isolated. [RamseyMatchingUnion](../MathProofs/Erdos151/RamseyMatchingUnion.lean) excludes any common neighbor by counting the matching edges missed by the union. [RamseyMatchingCharge](../MathProofs/Erdos151/RamseyMatchingCharge.lean) charges both doubles in each of two disjoint blocks, contradicting the contact bound.
+5. `SparseAfterMatching.reduce` gives the previous long test from the restricted test. The [independent replay](../../preprints/erdos151-h13/checks/README.md#a-matching-at-six-blanks) verifies the scalar inventory differences. The counts give necessary conditions only.
 
 ## Tranche 68 · PARTIAL · Lean UNVERIFIED
 
-[Sections 396–403](../../preprints/erdos151-h13/paper.md) exclude (t,p,s) = (2,23,48) and (3,21,48) at 127 edges. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §403. The [verification record](../../VERIFY-179.md#tranche-68-2026-12-27) lists the pending bakkie checks.
+[Sections 396–403](../../preprints/erdos151-h13/paper.md) exclude (t,p,s) = (2,23,48) and (3,21,48) at 127 edges. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. The coordinator rebuilt both PDFs through §403. The [verification record](../../VERIFY-179.md#tranche-68-2026-12-27) lists the pending bakkie checks.
 
 ### Four Lean hypotheses after tranche 68
 
