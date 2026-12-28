@@ -7,6 +7,7 @@ recovery from the histogram.
 """
 from collections import Counter
 from functools import lru_cache
+from math import comb, factorial
 import re
 
 import check_flow as flow
@@ -131,27 +132,51 @@ def check_reconstruction():
     return steps
 
 
+def inventory(hist, state):
+    """Reconcile every push and successful read against the current tapes."""
+    digits = [0]*5
+    for word, n in hist.items():
+        assert n > 0
+        while word > 1:
+            word, d = divmod(word, 5)
+            digits[d] += n
+        assert word == 1
+    for b in (0, 1):
+        current = sum(n for t in state.values() for bit, n in t if bit == b)
+        # The original source contained a single false delimiter.
+        assert digits[3+b]-digits[1+b] == current-(b == 0)
+    return digits
+
+
 def observe():
     hist, state, finish = front()
     m = Paired(state)
     m.hist = hist
     sweep(m)
+    inventory(hist, m.s)
     yield 0, hist.copy()
     seq, setup, (seq2, outer, cleanup) = reconstruction()
     assert seq == seq2 == ".seq"
     m.run(setup)
     seq, (loop, test, term), restore = outer
     assert seq == ".seq" and loop == ".loop"
-    i = 0
+    i, den = 0, 1
     while m.issue(test):
         m.run(term)
+        # Postconditions only. The partial sum of the first i weights
+        # is 1 - (-1)^i binom(48,i), by Pascal's identity.
+        den *= (-1)**i * factorial(i) * factorial(48-i)
         i += 1
+        assert number(m.s["ad"]) == den
+        assert number(m.s["an"]) == den * (1-(-1)**i * comb(48, i))
+        inventory(hist, m.s)
         if i == 2:
             yield i, hist.copy()
     m.run(restore)
     assert i == 49 and number(m.s["an"]) == number(m.s["ad"]) > 0
     m.run(cleanup)
     hist.update(finish(m.s))
+    inventory(hist, {".output": [(1, 1)]})
     yield i, hist
 
 

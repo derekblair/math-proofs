@@ -357,6 +357,8 @@ import HasseColumnMasks
 import HasseColumnActions
 import HasseMultiplyActions
 import HasseDivideActions
+import HasseActionBalance
+import HassePairedBalance
 import HasseActionTally
 import HasseActionResume
 import HasseActionRun
@@ -678,6 +680,8 @@ open Lean
     `HasseColumnActions,
     `HasseMultiplyActions,
     `HasseDivideActions,
+    `HasseActionBalance,
+    `HassePairedBalance,
     `HasseActionTally,
     `HasseActionResume,
     `HasseActionRun,
@@ -4250,6 +4254,10 @@ end
 #print axioms HasseCounting.Stack.Replay.Columns.compare_words
 #print axioms HasseCounting.Stack.Replay.Columns.subtract_words
 #print axioms HasseCounting.Stack.Replay.Columns.div_words
+#print axioms HasseCounting.Stack.Replay.Actions.write_stock
+#print axioms HasseCounting.Stack.Replay.Actions.net_step
+#print axioms HasseCounting.Stack.Replay.Actions.net_log
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.word_balance
 #print axioms HasseCounting.Stack.Replay.Batch.Tally.hits_add
 #print axioms HasseCounting.Stack.Replay.Batch.Tally.visit_spec
 #print axioms HasseCounting.Stack.Replay.Batch.Tally.fold_spec

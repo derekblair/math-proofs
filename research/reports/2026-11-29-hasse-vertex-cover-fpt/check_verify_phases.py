@@ -850,6 +850,14 @@ class ReceiptTests(TestCase):
         import check_paired_full as paired
         self.assertEqual(paired.check_reconstruction(), 1381188)
 
+    def test_paired_inventory(self):
+        from check_paired_full import inventory
+        out = {".output": [(1, 1)]}
+        self.assertEqual(inventory({6: 1, 9: 1, 5: 1}, out), [1, 1, 0, 0, 1])
+        for changed in ({6: 1, 8: 1, 5: 1}, {7: 1, 9: 1, 5: 1}, {6: 1, 9: 1, 2: 1}):
+            with self.assertRaises(AssertionError):
+                inventory(changed, out)
+
     def test_paired_action_receipts(self):
         import check_paired_full as paired
         rows = list(paired.predictions(True))

@@ -46,7 +46,7 @@ import HassePairedStream
 import HasseWitnessChunks
 import HasseWitnessCompact
 import HasseCopyWitness
-import HasseActionRun
+import HassePairedBalance
 import HasseColumnMasks
 import HasseMultiplyActions
 import HasseDivideActions
@@ -2176,6 +2176,10 @@ def reportActions (terms : ℕ) (h : Tally) : IO Unit := do
   let rows := h.bins.toList.mergeSort (fun a b => decide (a.1 ≤ b.1))
   unless rows.all (fun p => decide (0 < p.2)) && (rows.map Prod.snd).sum == h.steps do
     throw <| IO.userError "action frequencies do not sum to the observed duration"
+  if terms == 49 then
+    let balance := fun b => (rows.map fun p => (p.2 : ℤ) * Replay.Actions.net b p.1).sum
+    unless balance false == -1 && balance true == 1 do
+      throw <| IO.userError "paired halt changed the wrong bit populations"
   let words := String.intercalate " " (rows.map fun p => s!"{p.1}*{p.2}")
   IO.println s!"PairedActions n 0 terms {terms} steps {h.steps} words {words}."
 
