@@ -206,12 +206,13 @@ claimed.
 
 ## Formalization status
 
-**Tranche 62 is PARTIAL, UNVERIFIED.** The proposed
-[single pass](#observing-individual-transitions) takes every paired
-instruction from the first accepted tuple to halt. Python followed
-six paired prefixes into unary squaring and six adaptive shortcuts
-through halt. Only the weighted replay completed all 309 samples.
-A full paired run remains unobserved.
+**Tranche 63 is PARTIAL, UNVERIFIED.** The proposed
+[header-to-halt path](#from-header-to-halt) covers every index of
+the original program. Python rebuilt 309 sample records and checked
+198 individual reconstruction instructions across six antichains.
+A complete single-step run remains unobserved. The coordinator's
+**VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
+before these changes.
 The [one-edge clock proofs](HasseEdgeExact.lean) still require large
 kernel reductions for the [positive bit sum](#positive-bit-counts).
 Lean checks, resource measurements and the
@@ -1010,9 +1011,9 @@ and the transitions between interpolation calls.
 The [verification record](../../../VERIFY-187.md#tranche-49-arithmetic-timing-for-repeated-types)
 lists the Python comparisons, the remaining checks for the concrete
 grid jobs and the bakkie procedure. A literal interpolation run through
-halt remains open. Only the default 40 modules at tranche 47 have the
-coordinator's latest reported **VERIFIED PARTIAL** receipt. At the start
-of tranche 50, checks of tranches 48 and 49 were still queued.
+halt remains open. At the start of tranche 50, the **VERIFIED PARTIAL**
+receipt covered the default 40 modules at tranche 47. Checks of
+tranches 48 and 49 were still queued.
 
 ### Time outside interpolation
 
@@ -1475,6 +1476,52 @@ test. All six paired runs were live. The adaptive controller halted on
 all six inputs. The [verification record](../../../VERIFY-187.md#tranche-62-observing-individual-transitions)
 separates this evidence from the pending Lean checks and the unexecuted
 full paired pass.
+
+### From header to halt
+
+A [local check](HasseStepLog.lean) on a list of transitions starts at
+the encoded input. Each source must equal the preceding destination
+and each destination must result from one Mathlib TM2 step. The
+[proposed uniqueness theorem](HassePairedLog.lean) identifies any
+such list ending at halt with the actual chronological output of
+`walkPaired`. It also fixes the final contents of every stack.
+[Folding the log](HasseStepTranscript.lean) must give the same answer
+as observing the steps online.
+
+Let $T$ be the paired duration and let $j$ count transitions from
+the header. The [online observer](HasseStepSelect.lean) retains only
+pair $j$ and continues to halt. The [query](HassePairedObservation.lean)
+stops at $j$ or halt, whichever comes first. Its [return value](HassePairedCursor.lean)
+should give the same pair for $j<T$ and no pair for $j\ge T$.
+The [path statement](HassePairedPath.lean) relates the states of two
+independent queries at $j$ and $j+1$, even across a change of starting
+point. [Splitting at any two indices](HassePairedSlice.lean) should
+recover the whole log by concatenation.
+
+The proposed [minimum of $T$](HassePairedMinimum.lean) is
+54,806,021,878,359,603,266,699,481,585,837,885, attained precisely
+at zero labels. An empty core gives a polynomial with positive
+coefficients and a nonnegative correction. For a nonempty core,
+even one call would cost at least $2^{872}$ transitions.
+
+For empty cores, a query can restart at the [first reconstruction
+instruction](HasseRecordBoundary.lean) or at the final drain.
+The [packed table](HassePackedRecords.lean) holds all $G=n+49$ pairs
+at the original width $W=8(66283(n+1))^3$. Each point occupies two
+words. The [representation](HassePackedStack.lean) stores the high
+zero padding as one block. An [instruction](HassePackedStep.lean)
+can pop one bit from that block without expanding it.
+
+After $i$ successful [width forks](HasseForkWindow.lean), for
+$0\le i\le W$, the source, temporary and destination hold $W-i,i,i$
+marks. The next test at $i=W$ finds the source empty. The restoration
+loop then moves the temporary marks back to the source. The
+[Python model](check_packed.py) checked the beginning, midpoint and
+change of loop on six antichains. It computed the starting indices
+arithmetically. Other queries can still require a literal scan across
+a very long interval, including from the header for nonempty cores.
+The [verification record](../../../VERIFY-187.md#tranche-63-from-header-to-halt)
+lists the observed windows and the checks pending on bakkie.
 
 ## Near-optimal jump score histograms
 
