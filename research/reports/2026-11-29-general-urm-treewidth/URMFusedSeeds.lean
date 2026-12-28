@@ -1,5 +1,5 @@
 import URMFusedFold
-import URMFusedBank
+import URMFusedPayload
 import URMAttachSeeds
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Fused
@@ -7,7 +7,7 @@ open Linker JobTape
 variable {w h n m : ℕ}
 
 def keySink (b : ℕ) : Sink (Marks.Head.payloads b) Bank :=
-  batchSink (atom (Marks.Head.direct (Marks.payloadReader b) (fun _ => rfl)) keyStep)
+  batchSink (rowSink b)
 
 theorem keys_eq (b : ℕ) (us : List (KeyBits.Canon.Payload b)) (p : Bank) :
     (keySink b).send p us = us.foldl keyStep p := rfl

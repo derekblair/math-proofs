@@ -514,6 +514,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMFusedSpace \
         URMFusedSink \
         URMFusedFold \
+        URMFusedPorts \
+        URMFusedPayload \
         URMFusedSeeds \
         URMFusedUnary \
         URMFusedRight \
