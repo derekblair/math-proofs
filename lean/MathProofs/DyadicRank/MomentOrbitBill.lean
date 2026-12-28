@@ -38,6 +38,7 @@ def orbitPass (α M : ℕ) (b : Route.Panel n) (N : Input n) (w : Rows n p)
 theorem orbitPass_spec (α M : ℕ) (N : Input n) (w : Rows n p) (e : Equiv.Perm (Fin n)) :
     let a := orbitPass α M (Discovery.prepare N).1 N w e
     a.1 = orbitKey N w e ∧ a.2 ≤ orbitExtra n (Arena.entries N) p α M := by
+  dsimp only [orbitPass,orbitExtra]
   refine ⟨rfl,Nat.add_le_add_right (Nat.add_le_add ?_ ?_) _⟩
   · have hh := MomentWidth.height_digits n
     dsimp only [orbitTestFee]

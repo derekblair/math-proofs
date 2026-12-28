@@ -17,7 +17,12 @@ theorem orbitPins_product (d : PinDegrees n) {w : Rows n p} (hw : ∀ j, small M
     (ρ : Fin n → Fin n) :
     (orbitPins d M w ρ).card ≤ (2+(middleHeads M w).card)*(fixedSites ρ).card := by
   let a : Finset (Role p) := univ.image (@Sum.inl Bool (Fin p))
-  have ha : a.card ≤ 2 := card_image_le.trans (by rw [card_univ,Fintype.card_bool])
+  have ha : a.card ≤ 2 := by
+    refine card_image_le.trans ?_
+    rw [card_univ,Fintype.card_bool]
+  have hk : (middleKeys M w).card ≤ (middleHeads M w).card := by
+    rw [middleKeys]
+    exact card_image_le
   have h : orbitPins d M w ρ ⊆ (a ∪ middleKeys M w) ×ˢ fixedSites ρ := by
     rintro ⟨j,x⟩ hx
     obtain ⟨hs,hf⟩ := mem_filter.mp hx
@@ -30,7 +35,7 @@ theorem orbitPins_product (d : PinDegrees n) {w : Rows n p} (hw : ∀ j, small M
       exact Or.inr (mem_image.mpr ⟨i,mem_filter.mpr ⟨mem_univ _,Sum.inr.inj he⟩,rfl⟩)
   refine (card_le_card h).trans ?_
   rw [card_product]
-  exact Nat.mul_le_mul_right _ ((card_union_le _ _).trans (Nat.add_le_add ha card_image_le))
+  exact Nat.mul_le_mul_right _ ((card_union_le _ _).trans (Nat.add_le_add ha hk))
 
 theorem orbitPins_le (N : Input n) {w : Rows n p} (hw : ∀ j, small M (w j))
     (hp : 0 < p) (ρ : Fin n → Fin n) :

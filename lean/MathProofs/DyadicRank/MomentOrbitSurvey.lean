@@ -14,8 +14,8 @@ def orbitSurvey (N : Input n) : (PinDegrees n × ℕ) × Route.Panel n :=
 
 theorem orbitSurvey_eq (N : Input n) :
     orbitSurvey N = ((pinDegrees N,(surveyPins N).2),(Discovery.prepare N).1) := by
-  rw [← (surveyPins_spec N).1]
-  rfl
+  exact congrArg (fun d : PinDegrees n => ((d,(surveyPins N).2),(Discovery.prepare N).1))
+    (surveyPins_spec N).1
 
 def orbitSize (N : Input n) (M : ℕ) (w : Rows n p) (e : Equiv.Perm (Fin n)) :=
   if pinGate (pinDegrees N) M w then orbitCap N M w (orbitKey N w e) else 0
@@ -23,7 +23,7 @@ def orbitSize (N : Input n) (M : ℕ) (w : Rows n p) (e : Equiv.Perm (Fin n)) :=
 theorem orbitSize_le (N : Input n) (M : ℕ) (w : Rows n p) (e : Equiv.Perm (Fin n)) :
     orbitSize N M w e ≤ min (pinSupport N M w) (pinCap n (Arena.entries N) p p) ∧
     orbitSize N M w e ≤ (2+p)*(fixedSites (orbitKey N w e)).card := by
-  unfold orbitSize
+  unfold orbitSize orbitCap
   split
   · exact ⟨min_le_left _ _,(min_le_right _ _).trans
       (Nat.mul_le_mul_right _ (Nat.add_le_add_left (middleHeads_le M w) 2))⟩

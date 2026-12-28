@@ -24,9 +24,11 @@ theorem Preserves.move (h : Preserves N w e) (x y : Fin n) (f : Fin p → Fin n)
     not_congr ⟨congrArg e,fun h' => e.injective h'⟩
   have hi : Function.Injective f ↔ Function.Injective (moveImages p e f) :=
     ⟨fun g => e.injective.comp g,fun g _ _ he => g (congrArg e he)⟩
-  have hm : monomial w x y f = monomial w (e x) (e y) (moveImages p e f) :=
-    congrArg₂ (· * ·) (congrArg₂ (· * ·) (h.2 (.inl false) x) (h.2 (.inl true) y))
-      (Finset.prod_congr rfl fun i _ => h.2 (.inr i) (f i))
+  have hm : monomial w x y f = monomial w (e x) (e y) (moveImages p e f) := by
+    unfold monomial
+    apply congrArg₂ (· * ·)
+    · exact congrArg₂ (· * ·) (h.2 (.inl false) x) (h.2 (.inl true) y)
+    · exact Finset.prod_congr rfl fun i _ => h.2 (.inr i) (f i)
   unfold summand
   refine if_congr (hn x y) (if_congr (and_congr hi ?_) hm rfl) rfl
   exact forall_congr' fun i => and_congr (hn (f i) x) (and_congr (hn (f i) y)
@@ -42,6 +44,8 @@ theorem Preserves.entry_eq (h : Preserves N w e) (j : Role p) (a : Fin n) :
     | inl b => cases b <;> rfl
     | inr => rfl
   rw [he]
-  exact if_congr ⟨congrArg e,fun h' => e.injective h'⟩ (h.move x y f) rfl
+  have hi : imageOf x y f j = a ↔ e (imageOf x y f j) = e a :=
+    ⟨congrArg e,fun h' => e.injective h'⟩
+  exact if_congr hi (h.move x y f) rfl
 
 end DyadicRank.Sieve.Pinned

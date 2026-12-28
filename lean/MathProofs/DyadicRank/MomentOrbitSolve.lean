@@ -33,8 +33,9 @@ theorem orbitJoint_le (A α r : ℕ) (N : Input n) {w : Rows n p} (e : Equiv.Per
   exact Nat.add_le_add_left (pinsFast_affine n A α _ r M p (orbitPins_pos hw hg e) hs) _
 
 theorem orbitReject_le (n A α m r M p z : ℕ) :
-    sparseFront n m α M p ≤ pinBudget n A α m r M p z + orbitExtra n m p α M :=
-  (((Nat.le_add_right _ _).trans (Nat.le_add_right _ _)).trans
+    sparseFront n m α M p ≤ pinBudget n A α m r M p z + orbitExtra n m p α M := by
+  dsimp only [pinBudget]
+  exact (((Nat.le_add_right _ _).trans (Nat.le_add_right _ _)).trans
     (Nat.le_add_right _ _)).trans (Nat.le_add_right _ _)
 
 end DyadicRank.Cache.Slots.Deferred.Direct
