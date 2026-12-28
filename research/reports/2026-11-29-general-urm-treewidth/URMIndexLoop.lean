@@ -3,7 +3,7 @@ import URMIndexDrain
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.IndexTape
 open Returns OperandTape Linker Selector Sequential
-open JobTape (Code blank executeArg pushTask pushArg_eq words)
+open JobTape (executeArg pushTask pushArg_eq words)
 variable {w h n m : ℕ}
 
 /-- Keep the job work separate. The old result and the table price
@@ -33,7 +33,7 @@ def run : List Bool → List Bool → Store w h n m → Operand w h n m → ℕ 
     else
       let k := Spool.turn false keys [] (c+9)
       let t := search z.buf y z.bits k.out [] z.gates z.cost
-      run ops k.rest t (blank w h n m) k.cost
+      run ops k.rest t (JobTape.blank w h n m) k.cost
   | _, _, z, _, c => release z c
 termination_by ops _ _ _ _ => ops.length
 decreasing_by
@@ -42,7 +42,7 @@ decreasing_by
     | exact JobTape.opcode_shorter _ _ _ _ _
     | simp only [List.length_cons] <;> omega
 
-theorem run_task (j : Linker.Task w h n m) (p : Code) (keys : List Bool)
+theorem run_task (j : Linker.Task w h n m) (p : JobTape.Code) (keys : List Bool)
     (z : Store w h n m) (x : Operand w h n m) (c : ℕ) :
     let q := pushTask j p
     let a := perform z.buf j

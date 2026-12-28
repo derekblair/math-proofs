@@ -47,8 +47,7 @@ theorem search_tape (s : Buffer w h n m) (x : Operand w h n m) (key : List Bool)
         c+5*held.length+price key xs⟩ := by
   induction xs generalizing held g c with
   | nil =>
-    rw [show tape ([] : Entries w h n m) tail = false::tail from rfl,search,install_eq]
-    rfl
+    rw [show tape ([] : Entries w h n m) tail = false::tail from rfl,search,install_eq] <;> rfl
   | cons a xs ih =>
     obtain ⟨k,y⟩ := a
     rw [tape,search]
