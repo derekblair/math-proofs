@@ -15,9 +15,12 @@ theorem move_probes (h : a.Fits) (hm : m ≤ s) (A d : ℕ) :
       2*stop 0 m c+stop 0 s d := by
   have hc := h.bound
   have hs := Nat.mul_le_mul_right (cursorWidth d) hm
-  unfold stop base gateBill
-  rw [Nat.mul_add m]
-  split_ifs <;> dsimp only <;> omega
+  have hg : (gateBill A m c s d).1 ≤ m*cursorWidth c := by
+    unfold gateBill
+    split_ifs <;> first | exact le_rfl | exact Nat.zero_le _
+  rw [Nat.mul_add m (cursorWidth c) (cursorWidth d)]
+  unfold stop base
+  omega
 
 theorem migrate_price (hb : Sized b y) (h : Image k a b.data)
     (hm : m ≤ s) (hd : a.pos m ≤ d) (hz : stop 0 s d < 2^B) :
