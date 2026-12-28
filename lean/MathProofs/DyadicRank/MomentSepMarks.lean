@@ -49,8 +49,8 @@ theorem cleared (xs : List (Fin n)) (ha : a.size = n) :
       (by rw [Array.size_setIfInBounds,ha])
     simp only [clearRow]
     refine ⟨hs,fun y => ?_,?_⟩
-    · rw [hv,peek_set ha,List.mem_cons]
-      by_cases h : y ∈ xs <;> simp [h]
+    · rw [hv,peek_set ha]
+      by_cases h : y ∈ xs <;> simp [List.mem_cons,h]
     · rw [hc,List.length_cons,Nat.succ_mul,Nat.add_comm]
 
 theorem reuse {xs : List (Fin n)} (ha : Image xs a) :

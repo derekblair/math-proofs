@@ -6192,6 +6192,29 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.MomentSep.price_iff
 #print axioms DyadicRank.MomentSep.exact_min
 #print axioms DyadicRank.MomentSep.keep
+#print axioms DyadicRank.MomentSep.Marks.blank
+#print axioms DyadicRank.MomentSep.Marks.peek_set
+#print axioms DyadicRank.MomentSep.Marks.mark
+#print axioms DyadicRank.MomentSep.Marks.cleared
+#print axioms DyadicRank.MomentSep.Marks.reuse
+#print axioms DyadicRank.MomentSep.Marks.count_lt
+#print axioms DyadicRank.MomentSep.Marks.bump
+#print axioms DyadicRank.MomentSep.Marks.distinct
+#print axioms DyadicRank.MomentSep.Marks.same_eq
+#print axioms DyadicRank.MomentSep.Marks.row_eq
+#print axioms DyadicRank.MomentSep.Marks.sweep_eq
+#print axioms DyadicRank.MomentSep.Marks.collect_eq
+#print axioms DyadicRank.MomentSep.Marks.fee_le
+#print axioms DyadicRank.MomentSep.Marks.many_iff
+#print axioms DyadicRank.MomentSep.Marks.first
+#print axioms DyadicRank.MomentSep.Marks.hit_set
+#print axioms DyadicRank.MomentSep.Marks.hit_many
+#print axioms DyadicRank.MomentSep.Marks.route_eq
+#print axioms DyadicRank.MomentSep.Marks.run_eq
+#print axioms DyadicRank.MomentSep.Marks.input_le
+#print axioms DyadicRank.MomentSep.Marks.priced
+#print axioms DyadicRank.MomentSep.Marks.previous
+#print axioms DyadicRank.MomentSep.Marks.two_rows
 
 open Lean
 
@@ -6214,7 +6237,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 1272 && checked > 0 do
+  unless modules == 1278 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

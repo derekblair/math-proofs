@@ -1161,6 +1161,12 @@ import MathProofs.DyadicRank.MomentSepRoute
 import MathProofs.DyadicRank.MomentSepDispatch
 import MathProofs.DyadicRank.MomentSepCover
 import MathProofs.DyadicRank.MomentSepPremium
+import MathProofs.DyadicRank.MomentSepMarks
+import MathProofs.DyadicRank.MomentSepDistinct
+import MathProofs.DyadicRank.MomentSepRow
+import MathProofs.DyadicRank.MomentSepSweep
+import MathProofs.DyadicRank.MomentSepHits
+import MathProofs.DyadicRank.MomentSepFeed
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
