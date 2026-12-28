@@ -9,7 +9,8 @@ variable {n p M : ℕ}
 
 def pinGate (d : PinDegrees n) (M : ℕ) (w : Rows n p) :=
   (profileGuard M w).1 &&
-    decide (p ≤ d.mid.card ∧ ∀ j : Role p, ∃ a ∈ d.sites j, (probeWeight M (w j a)).1 = true)
+    decide (p ≤ d.mid.card ∧ ∀ j ∈ (univ : Finset (Role p)),
+      ∃ a ∈ d.sites j, (probeWeight M (w j a)).1 = true)
 
 def sparsePins (d : PinDegrees n) (M : ℕ) (w : Rows n p) :=
   (profileKeys M w).filter fun j => j.2 ∈ d.sites j.1
@@ -18,7 +19,7 @@ theorem pinGate_iff (d : PinDegrees n) {w : Rows n p} (hw : ∀ j, small M (w j)
     pinGate d M w = true ↔ (profileGuard M w).1 = true ∧ p ≤ d.mid.card ∧
       ∀ j : Role p, ∃ a ∈ d.sites j, w j a ≠ 0 := by
   have h (j : Role p) (a : Fin n) := probeWeight_eq (hw j a)
-  simp only [pinGate,Bool.and_eq_true,decide_eq_true_eq,h]
+  simp only [pinGate,Bool.and_eq_true,decide_eq_true_eq,mem_univ,true_implies,h]
 
 theorem sparsePins_pos {d : PinDegrees n} {w : Rows n p} (hw : ∀ j, small M (w j))
     (hg : pinGate d M w = true) : 0 < (sparsePins d M w).card := by

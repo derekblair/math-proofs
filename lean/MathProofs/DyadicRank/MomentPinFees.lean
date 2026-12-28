@@ -15,8 +15,9 @@ def pinEach (b k t : ℕ) :=
 theorem joint_affine (b k t : ℕ) (hk : 2*b+1 ≤ k) {s : ℕ} (hs : 0 < s) :
     Radix.Joint.limit b k t 0 0 s = pinCommon b k t + s*pinEach b k t := by
   obtain ⟨i,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hs.ne'
+  change Radix.Joint.limit b k t 0 0 (i+1) = pinCommon b k t + (i+1)*pinEach b k t
   unfold Radix.Joint.limit delivery Radix.Joint.transport ports pinCommon pinEach
-  rw [(netFee_spec b k hk).1,show Nat.succ i - 1 = i by omega]
+  rw [(netFee_spec b k hk).1,Nat.add_sub_cancel]
   ring
 
 theorem pinCommon_mono (b k : ℕ) {t u : ℕ} (h : t ≤ u) :

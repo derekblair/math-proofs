@@ -38,6 +38,9 @@ theorem pinsFast_affine (n A α e r M p : ℕ) (hs : 0 < s) (hz : s ≤ z) :
   intro t
   rw [pinsFast_split n A α e r M p hs]
   dsimp only [pinSetup,pinPrice,t]
-  gcongr
+  refine Nat.add_le_add (Nat.add_le_add ?_ hc) (Nat.mul_le_mul hz (Nat.add_le_add ?_ hv))
+  · exact Nat.add_le_add_left (Nat.mul_le_mul_left _
+      (Nat.add_le_add_left (Nat.mul_le_mul_right _ ht) _)) _
+  · exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ ht)
 
 end DyadicRank.Cache.Slots.Deferred.Direct
