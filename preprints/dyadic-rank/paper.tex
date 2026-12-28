@@ -16478,4 +16478,174 @@ Decoded values passed between stages are logical
 data. The reuse estimate does not allocate all
 of those values simultaneously on the tape.
 \endgroup
+
+\page{Comparing splits before running a solver}
+\begingroup\small
+For fixed order and weights, let $L(N)$ be the least
+of the five counts of Section 306. They are the
+original records $I$, filtered open volume $U$,
+original mixed volume $V$, filtered walks $W$
+and filtered keyed mass $\mathcal R$. Write
+$B=n+1+e$, so $Z_5(N)=B+L(N)$.
+
+\head{Survey.}
+\code{MomentScout.read} filters, surveys the labels
+and runs the resident postorder clipped at $W$.
+The root supplies $\min(W,\mathcal R)$.
+With $H$ the depth and $b_0=k\,\mathrm{bits}(W)$,
+the stack needs $(H+1)b_0\le Y$ cells and costs
+$6b_0+(2^H-1)14b_0$ operations including sampling.
+The least count is now known without generating
+the winning formulas. In particular $L\le W\le n^3$.
+
+\head{Trials.}
+Start with $L(N)$. For $j=0,\ldots,h$ read back
+the switches of Section 336. Check closure and
+whether both colours have nonempty rows. For a
+passing split write $P_j,R_j$ for the two padded
+inputs in the original order. Survey both, bidding
+$n+1+L(P_j)+L(R_j)$. Otherwise survey $N$ again,
+bidding $L(N)$. All bids fit $b$ bits, since the
+raw list lengths were removed as part of the common
+$B$. Use a $b$-column strict comparison, keeping
+the earlier bid on ties.
+
+\head{Winner.}
+Add $B$ to the least bid to obtain $Z$. A winning
+split gives exactly $Z_5(P_j)+Z_5(R_j)$ since the
+raw occurrences partition. In all cases $Z\le Z_5(N)$.
+Equality preserves the original call and request.
+A strict improvement in this coefficient alone does
+not imply a smaller request or a shorter execution.
+\endgroup
+
+\page{Exact admission after the surveys}
+\begingroup\small
+Take loopless lists and signed role weights bounded
+by $M$ as in Section 336. The selected route starts
+on the last survey tape. For a pair $P,R$ the
+first writer runs at zero, the second at $Y$,
+and the two profiles are merged. Closedness and
+$p>0$ justify this addition at every pin. The request is
+\[
+ C=\begin{cases}
+ \max(C_5(P),Y+C_5(R))&\text{for a pair},\\
+ C_5(N)&\text{otherwise}.
+ \end{cases}
+\]
+With seed length $S$ and selected boundary $F$
+of \code{MomentDensity.boundary}, this is
+$\max(F,Y,Y+S)$ for a pair and $\max(F,Y,S)$
+otherwise. Success is equivalent to $v\ge C$ and
+preserves every cell from $C$ on. A refusal after
+the initial probe can leave changes in the prefix.
+
+\head{Separating the charges.}
+Write $s$ for \code{MomentScout.rate}, the sum of
+the five-way front, resident and fusion setup rates.
+Let $\lambda=16(\mathrm{transfer}(h,h)+h+2)$
+and let $v_0$ denote \code{MomentPeel.visits}.
+The allowances of \code{MomentDensityPrice} are
+\[
+\begin{aligned}
+ A&=2h+(1+h)\lambda+s\\
+  &\quad +(h+1)(2b(h+2)+b+v_0+4b+\lambda),\\
+ D&=24h+14b+s+(h+1)(6+2s+b),\\
+ F_0&=3\,\mathrm{ioRate}+1+A+D .
+\end{aligned}
+\]
+The probe, setup and trial traffic cost at most
+$BF_0$ together. The solver and merge add at most
+$Z\rho_5+15Y+kn$ to this bound on charge plus $C$,
+where $\rho_5$ is the five-way joint rate.
+Consequently \code{run\_spec} bounds charge plus
+$C$ by $Z\rho$, with $\rho=F_0+\rho_5+\mathrm{mergeRate}$.
+The solver rate occurs once. Several setup and
+control terms are still logical allowances.
+\endgroup
+
+\page{Comparison with every eligible residual}
+\begingroup\small
+Call a closed colouring $g$ eligible at $d$ if
+$g(i)=0$ implies $I_i\le3dE_i$ for every address.
+Write $T$ for its padded one side. If $g(x)=0$
+then $g(\nu(x))=0$, so $f_d(x)=0$. Also $f_d$
+is itself eligible. Indeed a used address names
+itself, and an unused address has both sums zero.
+
+\head{Fixed threshold.}
+The computed residual is contained in every such
+$T$. Section 327 and the restriction of each
+directed rectangle give the following two equivalences
+in \code{MomentDensityOptimal}. The computed residual
+has sibling ranks at most $\ell$ if and only if
+some eligible $T$ does. The same equivalence holds
+for $L\le\ell$. Neither asserts optimality for
+the sum of the two sides.
+
+\head{Paying for the first side.}
+Restricting to a closed side can only reduce the
+record count of a retained batch. Grouping the
+original batches on that side by name therefore
+bounds the new records by $3d$ times its own
+distinct arcs. For a tested $d=2^j$, competition
+with this trial gives
+\[
+ Z\le2(n+1)+e+3\cdot2^j E(P_j)+L(T).
+\]
+The bound also covers a failed liveness test,
+since then one padded input equals the original.
+
+\head{Rounding.}
+For any integer $1\le d\le n$ choose
+$j=\mathrm{bits}(d)$. Then $d<2^j\le2d$ and
+eligibility persists. For $d>n$ use the original
+bid and $W\le nE$. In both cases
+\[
+ \boxed{Z\le2(n+1)+e+6dE+L(T).}
+\]
+Neither $g$ nor $d$ is supplied to the algorithm.
+\endgroup
+
+\page{Different rank conditions on the two sides}
+\begingroup\small
+For $p\ge3$ and $r\ge1$ put
+$T_r=\lceil r^{p-\lfloor p/2\rfloor/5}\rceil$
+and $Q_r=er+(n+1)T_r$. If an eligible witness at
+$d\ge1$ satisfies $6dE+L(T)\le cQ_r$, Section 339
+gives $Z\le(2+c)Q_r$. In particular take $d\le cr$
+and a Section 328 cover of $T$ costing at most
+$c'Q_r$ with multiplier six. Then
+\[
+ \mathrm{charge}+C\le (2+6c+c')Q_r\rho .
+\]
+The score estimate also allows multiplier two
+when the witness residual survives filtering
+unchanged.
+
+\head{A local sufficient condition.}
+On symmetric support consider the family of full
+open rows at neighbours of each first-side vertex
+$x$. If it has size at most $d$, both mixed label
+counts are at most $d$ by the open-row comparison.
+Each is also at most the degree of $x$. Hence
+$i_x\le3d|D_x|$. Summing proves eligibility and
+recovers the block witnesses of Section 324 at $d=1$.
+
+\head{Two rank bounds.}
+Suppose the matrix of those rows at each such $x$
+has rational rank at most $r$ and the family has
+VC dimension at most one. The trace estimate gives
+$d=r+1\le2r$. Independently suppose $T$ has sibling
+ranks at most $\ell$ and
+\[
+  (6(2^\ell-1)+1)^{k(k+1)/2-1}\le T_r .
+\]
+A single cover at the root costs at most $2Q_r$
+since $2^H\le2(n+1)$. Thus
+\code{MomentDensity.two\_ranks} gives the bound
+$16Q_r\rho$. The neighbourhood rank and VC
+hypotheses are additional restrictions. They
+do not follow here from the given sibling ranks.
+\endgroup
 \end{document}
