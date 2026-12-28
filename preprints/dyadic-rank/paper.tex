@@ -16041,4 +16041,273 @@ arc tests, restrictions and switches. Since
 $Z\ge n+1+e(N)$, Section 325 covers the remaining
 physical traffic even on an early refusal.
 \endgroup
+
+\page{What the largest block side minimizes}
+\begingroup\small
+Write $e=e(N)$. The two general comparisons of
+Section 317 continue to hold with the $Z$ of
+Section 326. In particular $Z+e\le2Z_5(N)$ and
+$Z\le2(n+1)+e+\min(I,W)$. If the gate uses two
+calls, apply the comparisons on the closed colours.
+On either fallback the claims follow directly.
+
+\head{Comparing with any eligible choice.}
+Assume symmetric support. Let $A=N_0(g)$ and
+$T=N_1(g)$ for any eligible $g$. The actual
+residual $R$ is the restriction of $T$ by $f=1$.
+The colouring $f$ remains closed on $T$, so every
+one of its five counts can only decrease on $R$.
+Theorem \code{residual\_slack} gives
+\[
+          Z_5(R)+e(T)\le Z_5(T)+e(R).
+\]
+The first side satisfies $I(P)\le n+2e(P)$ by
+Section 309. Thus, including the idle case,
+\[
+\begin{aligned}
+ Z&\le Z_5(P)+Z_5(R)\\
+  &\le 3n+2+e+2e(P)+L(T)\\
+  &\le Z_5(A)+Z_5(T)+n+2e(P)
+   \le 3\bigl(Z_5(A)+Z_5(T)\bigr).
+\end{aligned}
+\]
+The last step uses $e(P)\le e$. These compare
+coefficients before multiplying by the rate.
+
+\head{A distinction between the two objectives.}
+The sum of the two minima can increase. Take
+$K_{5,5}$ followed by $K_4$ with the vertices
+ordered by parts, $p=3$ and all weights one.
+Colouring everything one gives the two minima
+$0,135$ since the mixed dictionary on the full
+input uses three classes. The computed split
+gives $110,28$ by records, with $138>135$.
+These are the four padded counts in a bounded
+check. The actual gate skips an idle call.
+\endgroup
+
+\page{Different rank bounds in different subtrees}
+\begingroup\small
+For the comparison in Section 327 we need only
+an upper bound for $L(T)$. Work with the original
+support of $T$ in the given order. Use
+$D(k)=k(k+1)/2-1$ at $k=2+p$ and let $z=6$,
+or $z=2$ if filtering leaves $T$ unchanged.
+Define a cover recursively.
+
+\head{Stopping at a subtree.}
+At remaining height $j$ suppose every directed
+sibling rectangle below and including the current
+split has at most $q$ distinct nonempty rows.
+Charge the subtree
+\[
+                       2^j(zq+1)^{D(k)}.
+\]
+If all those ranks are at most $d$, take $q=2^d-1$
+by Section 318. In particular a subtree of rank
+zero throughout costs exactly $2^j$ in this cover.
+
+\head{Continuing past a blank.}
+If the current sibling split has no crossing in
+either direction, we may cover the two children
+independently and add their costs. The rank bounds
+and stopping depths need not agree. A leaf uses
+the first rule with $q=0$.
+
+\head{Soundness.}
+At a stopping node the alphabet including the
+one shared blank has size at most $2q+1$.
+After filtering it has size at most $6q+1$.
+The bound of Section 318 for the local recurrence
+therefore applies. At a blank the alphabet remains
+of size one, so monotonicity in arity makes the
+unsplit term attain the maximum. Induction on the
+cover bounds the filtered keyed mass by its total
+$a$, giving $L(T)\le a$. Theorems \code{covered},
+\code{filtered\_bound} and \code{unchanged\_bound}
+give
+\[
+                         Z\le3n+2+3e+a .
+\]
+The cover and the colouring $g$ enter the estimate
+alone. Computing either is unnecessary for the gate.
+\endgroup
+
+\page{Absorbing the residual into the rank budget}
+\begingroup\small
+For $p\ge3$ and $r\ge1$ put
+\[
+ T_r=\lceil r^{p-\lfloor p/2\rfloor/5}\rceil,\qquad
+ Q=er+(n+1)T_r .
+\]
+The residual $T$ in Section 328 can be taken from
+any eligible partition. The charged operations and
+the requested prefix together are at most
+\[
+                    (3+c)Q\rho
+             \quad\text{if}\quad a\le cQ
+\]
+since $3n+2+3e\le3Q$. This permits a large
+alphabet on a small number of padded leaves.
+For instance a cover with one active subtree of
+height $j$ and all other subtrees quiet has cost
+$2^H+2^j((zq+1)^{D(k)}-1)$.
+
+\head{A uniform residual bound.}
+If every residual sibling rank is at most $d$,
+use one tile of cost $2^H A$ with
+$A=(6(2^d-1)+1)^{D(k)}$. Since $2^H\le2(n+1)$,
+\code{fixed\_rank} gives $(3+2A)Q\rho$.
+For growing $d$ with $A\le T_r$,
+\code{variable\_rank} gives $5Q\rho$.
+These estimates never use an upper bound on the
+ranks contributed by the removed blocks. The
+comparison with the proposed fast bound takes
+$r$ to bound the original sibling ranks.
+
+\head{Interleaving.}
+Even at order five, put an edge on vertices
+$0,2$ and a triangle on $1,3,4$ in numerical order.
+Both cross the root. Its rank is two and the
+previous root test runs a single call. The edge
+passes the new test and each vertex of the triangle
+fails. In the residual every sibling rank is at
+most one. The same two scans handle many disjoint
+blocks spread across the order.
+\endgroup
+
+\page{Paying for the swapped quarters}
+\begingroup\small
+Return to Section 321. The old colouring by blocks
+and staircases is eligible even after exchanging the
+middle quarters. Its residual $T$ has the following
+properties. The root and both child splits are
+blank. The first and third quarters have no internal
+arcs. The second and fourth have sibling ranks at
+most one. Only these properties of the witness are
+needed for the cover.
+
+\head{Two equal contributions.}
+Let $p=3$ and $n=2^H$ with $H\ge2$. Applying
+Section 328 twice in each half gives
+\[
+       a=2^{H-1}(1+(z+1)^{14})=n a_z,
+       \qquad a_2=2\,391\,485,\quad
+       a_6=339\,111\,536\,425 .
+\]
+Indeed each half pays $2^{H-2}$ for the inactive
+quarter and $2^{H-2}(z+1)^{14}$ for the other.
+All that is required at the upper two levels
+is blankness in $T$. On the original input the
+root can have rank $r$.
+
+\head{Thresholds.}
+If $e\ge n(6r^3+1)$ and $r\ge t\ge3$, it suffices
+that $a_z+5\le (6t^3+1)(t-3)$ to get
+$3n+2+3e+na_z\le er$. Use $t=32$ when filtering
+leaves $T$ unchanged and $t=512$ for arbitrary
+bounded signed weights. Thus $\text{charge}+C\le er\rho$.
+
+For the powers of two $r\ge2^{23}$ and all weights
+one in Section 321, the previous request exceeds
+$rQ$. Under the crossing and count hypotheses,
+\code{MomentPeel.bypass} puts $rZ$ below that
+request. This comparison precedes multiplication
+by $\rho$. The passage from the ordered graph to
+the hypotheses is a written argument.
+\endgroup
+
+\page{An obstruction using three parts}
+\begingroup\small
+Keep the order and staircases of Section 321,
+$s=8r^3$, $n=4rs$, $p=3$, all weights one and
+powers of two $r\ge2^{23}$. Split each size-$s$
+block part in the first quarter into consecutive
+halves and join those halves completely. Retain
+all old arcs. Each modified block is complete
+tripartite with sizes $s/2,s/2,s$. The following
+graph calculations are written.
+
+\head{The test fails everywhere.}
+Every vertex of each modified block lies on a
+triangle. Its two neighbours in that triangle have
+different rows by looplessness. Each staircase
+vertex has a neighbour seeing two distinct rows,
+using the last $B$ group or the first $A$ group
+in Section 310. Section 324 now gives $R=N$.
+There is no live zero side and the gate chooses
+the original five-way writer.
+
+\head{Counts.}
+The extra splits inside the first quarter have
+ranks at most one. At the root the same $r$
+disjoint rectangles remain. The extra incidences
+are $rs^2/2=nr^3$, giving $e=n(7r^3+1)$.
+All arcs survive. In the modified blocks the
+three open classes remain distinct and no adjacent
+vertices have equal closed rows. The staircases
+alone still give $I\ge nr^6$ and $n/8$ classes.
+Thus $U,V\ge nr^6$ and the block degrees give
+$W\ge nr^6$. The root calculation of Section 321
+still applies since all lower alphabets have size
+at most three. Consequently
+\[
+ rQ\le8nr^5<16nr^5\le\mathcal R
+       \le3^{14}nr^5<nr^6 .
+\]
+Here $T_r\le r^3$ and $r\ge8$ give the first step.
+Under the explicit count and local hypotheses,
+\code{MomentPeel.gap} puts the request above $rQ$
+and the charge above $rQ$ once both the front and
+the selector fit. This limits the particular writer.
+\endgroup
+
+\page{Checks of extraction, tape reuse and covers}
+\begingroup\small
+Three bounded Python models ran with assertions
+enabled independently of Lean.
+
+\head{Partitions.}
+On all $1\,100$ symmetric loopless supports through
+order five, $33\,867$ colourings included $2\,138$
+eligible witnesses. Each gave the same final
+residual after an initial removal. Among $28\,186$
+comparisons of directed ranks, $1\,676$ were strict.
+The maximum decreased in 545 comparisons and the
+residual five-way minimum decreased in 500.
+All $4\,166$ directed supports through order four
+gave $1\,812$ closed colourings and $2\,354$
+crossings. The closed cases compared $21\,579$
+signed pins. On four mixed examples across both
+orders at $p=3$, 960 of $1\,920$ pins were negative.
+
+\head{Cells.}
+Of $21\,058$ initial probes, $10\,526$ refused.
+The remaining scans transferred $219\,436$ bits
+at $1\,316\,616$ operations excluding probes.
+There were 20 pairs, $5\,804$ idle cases and
+$4\,708$ crossings. Synthetic work prefixes gave
+$52\,398$ length tests. The short writers ran
+234 prime sweeps on 41 delivery attempts. There
+were 11 early, 12 first and four second refusals.
+Of 14 answers, seven fit exactly and four used
+the merge. Of 176 entries, 60 were negative.
+
+\head{Costs.}
+A separate grid tested $2\,110$ covers using
+$1\,654$ witnesses. In 500 cases the proposed
+colouring differed from the computed one.
+Twelve small reordered hosts included six with
+the three-part modification. The large cases
+used only integer arithmetic, with $1\,586$
+threshold checks and 56 gap comparisons.
+
+\head{Status.}
+Sections 323--332 are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. An unrestricted fast profile
+bound and complete physical costs of temporary
+storage, indexing, formulas, arithmetic, wiring
+and control remain open. The coordinator's build,
+axiom audit, kernel replay and PDF update are pending.
+\endgroup
 \end{document}
