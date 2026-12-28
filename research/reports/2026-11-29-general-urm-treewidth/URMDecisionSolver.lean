@@ -1,4 +1,5 @@
 import URMDecisionThrough
+import URMDirectObserve
 import URMJobUniform
 import URMSieveRun
 import URMRoomReserve
@@ -42,6 +43,9 @@ theorem decision_solver :
               (ask v).total+Sieve.session n produced.guard produced.program.value) ∧
             interpret (entry v) 0 0 = (.halt (ask v),j,(ask v).receipt.transfer+(ask v).total) ∧
             tableSweep degree t B td a Q D ∧
+            (∀ f c i h l,
+              Spool.Direct.observe t B td.nodeCount (Fintype.card V) m xs f c i h l ≤
+                ceiling degree t (xs.length+B+2)+f.length) ∧
             scheduledWork t B td a Q D ≤ earlier t B td a Q D (sizeBits m k) v +
                 admissionWork t B td a Q D ∧
             (∀ f,
@@ -108,9 +112,14 @@ theorem decision_solver :
         (compatibility_le valid B a Q D (sizeBits m k) v)
         (direct_le valid B a Q D (sizeBits m k) v)).trans
         (JobTape.ceiling_mono (le_max_left (degree+10) space) (by omega))
+    have spaceBound : xs.length+Forest.CodeGen.Roster.Resident.reserve (t+1) td.nodeCount 0 ≤
+        ceiling (max (degree+10) space) t (xs.length+B+2) :=
+      (limit t B td a Q D).trans
+        (JobTape.ceiling_mono (le_max_right (degree+10) space) (by omega))
     exact ⟨j,tr,room,log,paid,Sieve.exact_run paid,halt,
-      tableSweep_spec valid B a Q D ((limit t B td a Q D).trans
-        (JobTape.ceiling_mono (le_max_right (degree+10) space) (by omega))),
+      tableSweep_spec valid B a Q D spaceBound,
+      fun f c i h l => (Spool.Direct.observe_named valid B a Q D f c i h l).trans
+        (by rw [add_right_comm]; exact Nat.add_le_add_right spaceBound _),
       scheduled_le t B td a Q D (sizeBits m k) v,
       direct_named valid B a Q D (sizeBits m k) v,
       cost,through_named valid B a Q D (sizeBits m k) v j _ (Sieve.exact_run paid) cost⟩

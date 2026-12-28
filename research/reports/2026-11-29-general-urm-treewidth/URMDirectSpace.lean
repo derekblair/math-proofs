@@ -4,8 +4,6 @@ import URMPeakNamed
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct
 open Linker.Producer CodeGen.Roster CodeGen.Roster.Resident
 open CodeGen.Emit.Feed.Peak KeyBits
-open Sequential.Serial.Ribbon.Spindle (cells)
-open Sequential.Serial.Memory.Frame (marks)
 variable {b : ℕ}
 
 theorem depth_le (t : Tree b) : rightDepth t ≤ total (fun _ => 1) t := by
@@ -15,11 +13,11 @@ theorem depth_le (t : Tree b) : rightDepth t ≤ total (fun _ => 1) t := by
 slots, copy interface and the key delivered at the callback. The
 guard's own scratch remains outside this observation. -/
 def guardCut (a : Returns.Head) (m : ℕ) (c : Tree b) :=
-  cells a+b+tripCut 0 List.length (Sequential.Serial.Memory.Frame.marks b)
+  Sequential.Serial.Ribbon.Spindle.cells a+b+tripCut 0 List.length (Sequential.Serial.Memory.Frame.marks b)
     (TableTape.pack (keys m c) ++ [])
 
 theorem guardCut_le (a : Returns.Head) (m : ℕ) (c : Tree b) :
-    guardCut a m c ≤ cells a + activeLimit b 0 := by
+    guardCut a m c ≤ Sequential.Serial.Ribbon.Spindle.cells a + activeLimit b 0 := by
   have h := tripCut_le 0 (keyWidth b) List.length (keys m c) (rows_good m c)
     (Nat.zero_le _) (fun u hu => key_length u (rows_good m c u hu)) []
   have len := frameLimit_le _ (rows_good m c) (rows_length m c) []
@@ -34,7 +32,7 @@ def snapshot (t m : ℕ) (xs f : List Bool) (u c : Tree (t+1)) (i j k high : ℕ
   let s := (Slots.splitInput h).1
   let tape := fun v : Tree (t+1) => TableTape.pack (keys m v) ++ []
   let active := max (treeCut s.param i j tape u) (guardCut s.param m c)
-  max (Slots.room (Slots.pause k (Slots.start h))) (cells s.source+high+active)
+  max (Slots.room (Slots.pause k (Slots.start h))) (Sequential.Serial.Ribbon.Spindle.cells s.source+high+active)
 
 theorem snapshot_le (t m : ℕ) (xs f : List Bool) (u c : Tree (t+1)) (i j k high : ℕ)
     (fits : high ≤ rightDepth u*residentLimit (t+1) 0) :
@@ -47,7 +45,7 @@ theorem snapshot_le (t m : ℕ) (xs f : List Bool) (u c : Tree (t+1)) (i j k hig
     (fun _ => le_rfl) ha u
   have more := guardCut_le a m c
   have start := Slots.split_space t xs f k
-  simp only [snapshot,prefixed,Slots.split_eq,Slots.ready,cells,List.length_append,
+  simp only [snapshot,prefixed,Slots.split_eq,Slots.ready,Sequential.Serial.Ribbon.Spindle.cells,List.length_append,
     List.length_reverse,tag_length,List.length_nil,a,tape,activeLimit] at tr more ⊢
   omega
 

@@ -1094,6 +1094,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDirectArchive \
         URMDirectInput \
         URMDirectSpace \
+        URMDirectObserve \
         URMDirectBudget \
         URMDecisionSweep \
         URMDecisionDirect \
