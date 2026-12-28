@@ -44,7 +44,7 @@ theorem repeat_cost (p : Five A L) (k : K.card = 3) :
     rw [card_insert_of_notMem out] at bound
     have both : ({x,y} : Finset Point) ⊆ triples L := by
       rw [← eq]
-      exact subset_union_left.trans (block_sub k)
+      exact (show cls L K ⊆ block L K from subset_union_left).trans (block_sub k)
     have := LowPairs.common p.rows.thin ne
       (mem_sixes.mp (p.sub (both (mem_insert_self _ _)))).le
       (mem_sixes.mp (p.sub (both (by simp)))).le (by decide)
