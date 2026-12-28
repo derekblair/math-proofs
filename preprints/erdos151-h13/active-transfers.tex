@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--467}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--479}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -82,6 +82,10 @@ Sections 450--460 exclude this last case at $128$ edges and
 give a uniform bound of twenty private vertices at six blanks
 from $126$ to $130$ edges. Sections 461--467 force degree eight
 on every blank and private vertex at $(t,p,s)=(5,21,39)$.
+Sections 468--479 count vertices beyond the second neighborhood
+of a degree-five vertex. They exclude both remaining cases of
+$(5,21,39)$ and give the two possible inventories with at least
+five blanks and $39$ incidences in the sparse interval.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -6619,9 +6623,242 @@ The checks \texttt{six41.py}, \texttt{six\_pairs.py} and
 \texttt{contact\_limits.py} replay the contact arguments and
 the inventory. They give necessary conditions only.
 
+\section*{Distance at a vertex of degree five (Sections 468--469)}
+
+Suppose $(t,p,s)=(5,21,39)$ in the long test with $e\le130$.
+Keep the notation of Sections 461--466. The six doubles $D$ and
+the two triples $x,y$ account for every vertex of degree below
+eight. Write $B,E$ for the neighborhoods of $x,y$ in $D$,
+$a,b$ for their sizes, $M$ for twice the edge count in $D$,
+$q$ for the number of triples of degree six and $\varepsilon$
+for the indicator of $xy$. The lower bound of Section 461 gives
+\[
+ w=4(a+b+2\varepsilon)+M\ge C-2+4q,\qquad w\ge32+4q
+\]
+by parity since $C\ge33$. At $w=32+4q$ we have $C\le34$,
+so the six double labels are distinct by Section 462.
+Triangle freedom gives $M\le18$ and, by deleting any $u\in D$,
+$M\le12+2d_D(u)$. The two sides $B,E$ are independent.
+By Section 391 any two distinct vertices have at most the sum
+of their degrees less ten common neighbors.
+
+\begin{lemma}
+Let $v$ have degree five in $Q$. Let $N$ be its open neighborhood
+and $S(v)$ the sum of degrees over $N$. Among the other $28$
+vertices at least two have no neighbor in $N$. Each such vertex
+has degree at most seven. If there are just two, $S(v)=37$
+and for each $u\in N$ exactly four of the $28$ have $u$ as
+their unique neighbor in $N$.
+\end{lemma}
+\begin{proof}
+The graph on the $28$ has independence number at most seven by
+adjoining $v$. It has at least $93$ edges, so $S(v)\le e-93\le37$.
+Any vertex among the $28$ with no neighbor in $N$ has degree at
+most seven since its neighborhood is independent there.
+Call such vertices distant from $v$ and let $f$ be their number.
+For each $u\in N$ the vertices seeing just $u$ in $N$ are
+independent together with $N\setminus\{u\}$, so number at most
+four. Counting the $S(v)-5$ edges into $N$ gives
+\[
+ 56\le S(v)-5+5\cdot4+2f.
+\]
+Thus $f\ge2$ and equality requires every upper bound to be tight.
+\end{proof}
+
+\section*{Adjacent triples (Sections 470--472)}
+
+\begin{lemma}
+The triples $x,y$ cannot be adjacent.
+\end{lemma}
+\begin{proof}
+Suppose they are. Their labels are complementary and their
+sides disjoint. Write $h=a+b$ and $Z=D\setminus(B\cup E)$.
+For the two labels let $k,l$ count doubles whose marks both
+lie in the corresponding label. The private counts sum to $21$.
+Adding the two bounds of Section 462 gives
+\[
+ h\le k+l\le4,\qquad C\le36\ \Longrightarrow\ k+l\le3.
+\]
+If both triples have degree six, $w\ge40$ forces $h=4$.
+Now $C\ge37$ forces $w\ge43$, whereas $w\le42$.
+
+If both have degree five we need $h\ge2$. At either triple
+with nonempty side the neighbor sum is at most $40-3-1=36$.
+Thus at least three distant vertices lie in $Z$ and miss that
+entire side. So $h\le3$ and there are at most $h(3-h)$ edges
+from $B\cup E$ to $Z$. Within the two parts of sizes $h,6-h$
+there are at most five edges in total when $h=2$ and four
+when $h=3$. Hence $4h+M\le22$, contradicting $w\ge32$.
+
+Let $d(x)=5,d(y)=6$. We need $h\ge3$ and $M\ge16$, using
+$C\ge37$ at $h=4$ and parity. If $a=0$ then $S(x)=38$.
+Pick $u\in B$. Deletion gives $d_D(u)\ge2$. Write $f$ for
+the number distant from $x$, all in $Z$. If $f\ge3$ then
+$|Z|\ge3$ and $d_D(u)\le b+|Z|-3=3-a$. If $f=2$ then
+$S(x)=37$ forces $a=1$. Besides $x$, four neighbors of $y$
+have $y$ as their only neighbor in $N(x)$. A neighbor of $u$
+in $E$ sees both $y$ and $u$. Thus $u$ sees at most one in
+$E$ and $|Z|-2$ in $Z$.
+
+Either way $h=3$, $a=1$, $b=2$ and $d_D(u)=2$. Hence
+$M=16$, $w=36$ and the six double labels are distinct.
+The two members of $E$ use intersecting pairs inside the
+three marks of $x$. By Section 466 they have two common
+neighbors in $D$. These use only marks of $y$, since the
+two pairs exhaust the marks of $x$. This gives $k+l\ge4$
+despite $C\le34$.
+\end{proof}
+
+\section*{Nonadjacent triples of equal degree (Sections 472--474)}
+
+Put $c=|B\cap E|\le q$ and $z=6+c-a-b$. Recall from
+Section 463 that a cover $B\cup E=D$ is impossible for
+$M\ge12$ with distinct labels. Indeed all edges cross from
+$B$ to $D\setminus B\subseteq E$. At least two vertices on
+the latter side see two or more in $B$ since otherwise at most
+$a+(6-a)-1$ edges fit. Each uses only marks of $x$.
+Together their labels exhaust these marks, forcing complementary
+triples and six fitting doubles, contrary to Section 462.
+
+\begin{lemma}
+Nonadjacent $x,y$ must have different degrees.
+\end{lemma}
+\begin{proof}
+At degree five the two open neighborhoods are disjoint.
+Outside the two closed neighborhoods the $22$ vertices have
+degree sum at least
+\[
+ 2e-10-2(e-93)=176.
+\]
+All have degree eight. Thus $B,E$ partition $D$. At least
+one double is distant from $x$ since only $y$ can account
+for another distant vertex. It belongs to $E$ and misses $B$.
+The same argument at $y$ gives an isolated double in $B$.
+Each double sees at most two across by Section 391. Therefore
+\[
+ 4\le M/2\le\min\{2(a-1),2(b-1)\}.
+\]
+Both sides have size three and there are exactly four edges,
+so $w=32$ and all pairs are distinct. Two members of $E$ see
+two each in $B$, forcing complementary labels and six fitting
+doubles as in the cover argument.
+
+At degree six we need $w\ge40$. A shared double can see only
+the $z$ missed doubles inside $D$. For $c=1$ its deletion
+gives $M\le12+2z$, so $40\le w\le40-2z$. This forces distinct
+pairs and $a+b=7$, impossible with at most three pairs per side.
+For $c=2$ deleting both gives $M\le8+4z$ and again $w=40$.
+The distinct shared pairs force identical triple labels because
+they exhaust the three marks outside either triple. Thus
+$|B\cup E|\le3$ and $M\ge20$.
+
+For $c=0$ we need $z=0$ and $M=16$ or $18$. The former
+gives a cover with distinct labels. In the latter each double
+has degree at least three in $D$ by deletion, so $a=b=3$
+and all nine edges cross. No pair occurs three times since
+its marks have at least five private vertices and only ten
+places in the two restricted rows of Section 35. Thus each side
+uses all three marks outside its triple. These sets of marks are
+disjoint by the crossing edges, again forcing complementary
+triples and six fitting doubles.
+\end{proof}
+
+\section*{Nonadjacent triples of different degrees (Sections 475--477)}
+
+\begin{lemma}
+Nonadjacent triples of degrees five and six are impossible.
+\end{lemma}
+\begin{proof}
+Let $d(x)=5,d(y)=6$, so $c\le1$ and $w\ge36$. Each side
+uses three available marks with at least nine private vertices.
+Section 282 gives $2a+9\le18$ and likewise for $b$. A side
+of four gives $M\le12$. The remaining two vertices send at most
+four edges into it together if adjacent and at most three each
+otherwise by Section 391.
+
+At least one of the $6-a$ doubles outside $B$ is distant
+from $x$, and at least two if $c=1$ since $y$ then shares a
+neighbor with $x$. Each other double outside $B$ sees at most
+two in $B$. Counting the edges among these $6-a$ vertices too,
+\[
+ M\le 2\left\lfloor(6-a)^2/4\right\rfloor+4(5-a-c).
+\]
+At $a=4$ this gives $M\le6$ and $a+b\le7$, too few.
+At $a=3$ it gives $M\le12-4c$. If $b=4$ we have $M\le12$,
+improving to eight if $a=3$ since then $c=1$. Thus $w\le36$,
+forcing four distinct pairs on three marks. With $b\le3$,
+the case $a=3$ now requires $b=3,c=0,M=12$. This is a cover
+with distinct labels.
+
+It follows that $a=2,b=3$ and $M=16$ or $18$. Choose
+$v\in B\setminus E$. At $M=18$, each member of $E$ sees all
+of $D\setminus E$ by deletion. Hence $B$ misses $E$ by
+independence. Each member of $B$ shares three neighbors with
+$y$ and so has degree seven by Section 391. This gives
+$S(x)=38$, impossible.
+
+At $M=16$ all double labels are distinct. Any two vertices of
+$E$ have intersecting labels and hence two common neighbors
+in $D$ by Section 466. Suppose some $u\in D\setminus E$ sees
+at most one member of $E$. The other two outside $E$ must
+both see every member of $E$. Now $d_D(u)\ge2$, so $u$ meets
+one of the two, misses $E$ by triangle freedom, and meets both.
+The two then share four neighbors. Their own pairs use at least
+three marks, leaving at most three distinct pairs for the four.
+
+Thus each vertex outside $E$ sees at least two in $E$, so its
+label lies inside that of $y$. A member of $B\cap E$ would
+have label disjoint from that of $v$ despite both pairs lying
+on the three marks outside $x$. Thus both members of $B$
+use only marks of $y$. Their labels exhaust those marks and
+force complementary triples. The five members of $B\cup E$
+then contradict the bound of four in Section 462.
+\end{proof}
+
+\section*{Five blanks at 39 incidences (Sections 478--479)}
+
+\begin{proposition}
+In the long test through $130$ edges, five blanks at $39$
+incidences allow at most twenty private vertices. In the interval
+$126\le e\le130$, at least five blanks at $39$ incidences
+require $e\in\{129,130\}$, exactly five blanks and one of
+the following inventories.
+\[
+ (p,\#\text{doubles},\#\text{triples},\#\text{quads})
+ \in\{(19,10,0,0),(20,8,1,0)\}.
+\]
+\end{proposition}
+\begin{proof}
+The preceding lemmas exclude $p=21$. Use the private bound
+of Section 315 and the exclusion of $p=22$ in Sections 390--394.
+Section 305 excludes six or more blanks, and the floors of
+Sections 272, 449 and 467 exclude $126$ through $128$ edges.
+After assigning two marks to each of the $29-p$ remaining
+vertices there are $39-p-2(29-p)=p-19$ marks left.
+\end{proof}
+
+Removing $(5,21,39)$ from both remaining lists gives
+\[
+\begin{array}{c|r|r|r}
+ e&\text{Section 467}&\text{Section 479}&\text{with Sections 263--264}\\ \hline
+ 126&401&401&400\\
+ 127&389&389&387\\
+ 128&306&306&304\\
+ 129&200&199&198\\
+ 130&94&93&93\\ \hline
+ &1390&1388&1382
+\end{array}
+\]
+The independent check \texttt{six\_reach.py} tests $3744$ layouts
+of the support and the degrees of the triples. The degree and
+distance filters leave four assignments at $129$ edges and
+$104$ at $130$. None passes the label test.
+The check \texttt{reach\_limits.py} repeats the count above.
+These lists give necessary conditions only.
+
 \medskip
-\noindent Tranche 74 is partial and Lean is UNVERIFIED.
+\noindent Tranche 75 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 467.
+coordinator builds through Section 479.
 \end{document}

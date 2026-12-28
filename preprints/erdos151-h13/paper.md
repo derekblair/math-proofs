@@ -5090,11 +5090,11 @@ At w = 32 + 4q we have C ≤ 34 and distinct double labels by §462. We always h
 
 ### 469   Counting again at degree five
 
-At a vertex of degree five in Q let N be its neighborhood and R the sum of the five neighbor degrees. The 28 remaining vertices span e − R ≥ 93 edges. They send R − 5 edges into N. Say f have no neighbor there and call them distant. For each member of N at most four vertices see just that member, since with the other four members they form an independent set.
+At a vertex of degree five in Q let N be its neighborhood and S the sum of the five neighbor degrees. The 28 remaining vertices span e − S ≥ 93 edges. They send S − 5 edges into N. Say f have no neighbor there and call them distant. For each member of N at most four vertices see just that member, since with the other four members they form an independent set.
 
-> 56 ≤ R − 5 + 20 + 2f,     R ≤ e − 93 ≤ 37.
+> 56 ≤ S − 5 + 20 + 2f,     S ≤ e − 93 ≤ 37.
 
-Thus f ≥ 2. At equality R = 37 and all five groups of four are full. A distant vertex has degree at most seven since all its neighbors are among the 28, where the independence number is at most seven. Hence it belongs to D or is a triple.
+Thus f ≥ 2. At equality S = 37 and all five groups of four are full. A distant vertex has degree at most seven since all its neighbors are among the 28, where the independence number is at most seven. Hence it belongs to D or is a triple.
 
 ---
 
@@ -5106,11 +5106,11 @@ Thus f ≥ 2. At equality R = 37 and all five groups of four are full. A distant
 
 Suppose x,y are adjacent. The sides B,E are disjoint. Put h = a + b and let Z consist of the 6 − h doubles on neither side. The triples have complementary labels. By §462 at most four doubles fit entirely on one side or the other, at most three if C ≤ 36. In particular h ≤ 4. Two sixes need h = 4 by §468, then w ≥ 37 − 2 + 8 = 43 against w ≤ 42.
 
-Two fives need h ≥ 2. For either triple with nonempty side, R ≤ 36 since the other triple costs three degrees and a double at least one. Thus at least three distant doubles lie in Z and miss the entire side. Hence h ≤ 3. The h vertices see at most h(3 − h) edges to Z. Inside the two parts of sizes h and 6 − h, triangle freedom allows at most five edges together at h = 2 and four at h = 3. Thus 4h + M ≤ 22, too few.
+Two fives need h ≥ 2. For either triple with nonempty side, S ≤ 36 since the other triple costs three degrees and a double at least one. Thus at least three distant doubles lie in Z and miss the entire side. Hence h ≤ 3. The h vertices see at most h(3 − h) edges to Z. Inside the two parts of sizes h and 6 − h, triangle freedom allows at most five edges together at h = 2 and four at h = 3. Thus 4h + M ≤ 22, too few.
 
 ### 471   A five and a six
 
-Let x have degree five and y six. We need h ≥ 3 and M ≥ 16 by §468, using C ≥ 37 at h = 4. Pick u in B, since otherwise R at x is 38. Its degree in D is at least two. If f ≥ 3 it sees at most b + |Z| − 3 = 3 − a in D, and |Z| ≥ 3. If f = 2 then R = 37 forces a = 1. Besides x, four neighbors of y see just y in N. A neighbor of u in E sees both y and u. Thus u sees at most one in E and |Z| − 2 in Z.
+Let x have degree five and y six. We need h ≥ 3 and M ≥ 16 by §468, using C ≥ 37 at h = 4. Pick u in B, since otherwise S at x is 38. Its degree in D is at least two. If f ≥ 3 it sees at most b + |Z| − 3 = 3 − a in D, and |Z| ≥ 3. If f = 2 then S = 37 forces a = 1. Besides x, four neighbors of y see just y in N. A neighbor of u in E sees both y and u. Thus u sees at most one in E and |Z| − 2 in Z.
 
 ---
 
@@ -5130,7 +5130,7 @@ Thus all have degree eight. In particular B,E partition D. Each side contains an
 
 ### 473   Two sixes with a common double
 
-Put c = |B ∩ E| ≤ 2 and z = 6 + c − a − b. A shared vertex sees only the z missed doubles within D. At c = 1 deletion gives M ≤ 12 + 2z, so 40 ≤ w ≤ 40 − 2z. Distinct pairs allow at most three per side, against a + b = 7. At c = 2 deleting both gives M ≤ 8 + 4z, so w = 40 again. Two distinct shared pairs force identical triple labels. Hence |B ∪ E| ≤ 3, requiring M ≥ 20.
+Let x,y be nonadjacent sixes. Put c = |B ∩ E| ≤ 2 and z = 6 + c − a − b. A shared vertex sees only the z missed doubles within D. At c = 1 deletion gives M ≤ 12 + 2z, so 40 ≤ w ≤ 40 − 2z. Distinct pairs allow at most three per side, against a + b = 7. At c = 2 deleting both gives M ≤ 8 + 4z, so w = 40 again. Two distinct shared pairs force identical triple labels. Hence |B ∪ E| ≤ 3, requiring M ≥ 20.
 
 ---
 
@@ -5162,7 +5162,7 @@ Among the 6 − a doubles outside B at least one is distant from x by §469. If 
 
 We need w ≥ 36. At a = 4 we have a + b ≤ 7 and M ≤ 6, too few. At b = 4 we have M ≤ 12, or M ≤ 8 if a = 3 since then c = 1. Thus w ≤ 36, forcing distinct pairs on a side of four, impossible. At a = 3 this leaves only b = 3, c = 0 and M = 12, a distinct cover excluded in §474.
 
-Hence a = 2, b = 3 and M = 16 or 18. Pick v in B outside E since c ≤ 1. At M = 18 all edges between E and its complement in D are present by deletion. Thus B misses E by independence. Both members of B share three neighbors with y, forcing degree seven by §391. At x this gives R = 38, impossible.
+Hence a = 2, b = 3 and M = 16 or 18. Pick v in B outside E since c ≤ 1. At M = 18 all edges between E and its complement in D are present by deletion. Thus B misses E by independence. Both members of B share three neighbors with y, forcing degree seven by §391. At x this gives S = 38, impossible.
 
 ### 477   Eight edges
 
