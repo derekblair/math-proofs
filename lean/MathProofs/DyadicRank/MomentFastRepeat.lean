@@ -34,7 +34,7 @@ theorem repeat_rows (n b w a r M m p : ℕ) {c u : ℕ} (hc : c ≤ (n+1)*u) :
 theorem tape_mono (b : ℕ) {k t : ℕ} (h : k ≤ t) :
     Radix.PrimeTape.fee b k ≤ Radix.PrimeTape.fee b t := by
   have hl : cursorWidth k ≤ cursorWidth t := Nat.clog_mono_right 2 (Nat.succ_le_succ h)
-  rw [Radix.PrimeTape.fee_eq,Radix.PrimeTape.fee_eq]
+  simp only [Radix.PrimeTape.fee_eq]
   gcongr
 
 end DyadicRank.Cache.Slots.Deferred.Direct

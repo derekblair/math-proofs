@@ -14,7 +14,8 @@ theorem panels_scale (hr : 1 ≤ r) (hp : 3 ≤ p) :
     48^(Nat.clog 2 r / 2) ≤ 7*rankScale r p ∧
     48^(Nat.clog 2 (2*r) / 2) ≤ 49*rankScale r p := by
   have hx : (r:ℝ)^(14/5:ℝ) ≤ rankScale r p := by
-    have he := Sieve.exponent_mono MomentGrid.w (by norm_num [MomentGrid.w]) hp
+    have he : exponent 3 MomentGrid.w ≤ exponent p MomentGrid.w :=
+      Sieve.exponent_mono MomentGrid.w (by norm_num [MomentGrid.w]) hp
     rw [theta_exponent] at he
     exact (Real.rpow_le_rpow_of_exponent_le
       (show 1 ≤ (r:ℝ) by exact_mod_cast hr) he).trans (Nat.le_ceil _)

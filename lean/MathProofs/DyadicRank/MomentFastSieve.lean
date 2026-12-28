@@ -12,7 +12,7 @@ theorem price_rows (b n p : ℕ) :
   induction p with
   | zero => simp [WordSieve.price]
   | succ p ih =>
-    rw [WordSieve.price,WordSieve.price b 1]
+    simp only [WordSieve.price]
     have hm := Nat.mul_le_mul_right (productCost b) (Nat.le_succ n)
     have ha := Nat.le_mul_of_pos_left (addCost b) (Nat.succ_pos n)
     have hs := Nat.le_mul_of_pos_left (productCost b + addCost b) (Nat.succ_pos n)
@@ -25,7 +25,7 @@ theorem overhead_rows (n p : ℕ) :
   induction p with
   | zero => simp [Sieve.overheadCost]
   | succ p ih =>
-    rw [Sieve.overheadCost,Sieve.overheadCost 1]
+    simp only [Sieve.overheadCost]
     refine (Nat.add_le_add (Nat.add_le_add (Nat.mul_le_mul_left (p+1) ih)
       (Nat.mul_le_mul_left (p*p) (Nat.le_succ n)))
       (Nat.le_mul_of_pos_left (p+1) (Nat.succ_pos n))).trans_eq ?_
@@ -40,7 +40,8 @@ theorem input_rows (n b M m : ℕ) :
 
 theorem columns_rows (b n M p : ℕ) :
     WordSieve.columns b n M p ≤ (n+1)*WordSieve.columns b 1 M p := by
-  rw [WordSieve.columns,WordSieve.columns,mul_add (n+1)]
+  dsimp only [WordSieve.columns]
+  rw [mul_add (n+1)]
   exact Nat.add_le_add (input_rows n b M p) (price_rows b n p)
 
 end DyadicRank.MomentGrid
