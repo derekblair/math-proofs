@@ -867,6 +867,41 @@ import MathProofs.DyadicRank.MomentDenseRows
 import MathProofs.DyadicRank.MomentDenseKeep
 import MathProofs.DyadicRank.MomentDenseCost
 import MathProofs.DyadicRank.MomentDenseGap
+import MathProofs.DyadicRank.MomentReuseTail
+import MathProofs.DyadicRank.MomentReuseFeed
+import MathProofs.DyadicRank.MomentReuseStage
+import MathProofs.DyadicRank.MomentReuseServe
+import MathProofs.DyadicRank.MomentReuseGate
+import MathProofs.DyadicRank.MomentReuseRun
+import MathProofs.DyadicRank.MomentReuseRank
+import MathProofs.DyadicRank.MomentFloorSlates
+import MathProofs.DyadicRank.MomentFloorPair
+import MathProofs.DyadicRank.MomentFloorSize
+import MathProofs.DyadicRank.MomentFloorGate
+import MathProofs.DyadicRank.MomentTransferRows
+import MathProofs.DyadicRank.MomentTransferRank
+import MathProofs.DyadicRank.MomentTransferMass
+import MathProofs.DyadicRank.MomentChoiceClamp
+import MathProofs.DyadicRank.MomentChoiceTable
+import MathProofs.DyadicRank.MomentChoiceWidth
+import MathProofs.DyadicRank.MomentChoiceSurvey
+import MathProofs.DyadicRank.MomentChoiceWalk
+import MathProofs.DyadicRank.MomentChoiceKey
+import MathProofs.DyadicRank.MomentChoiceRates
+import MathProofs.DyadicRank.MomentChoiceBranch
+import MathProofs.DyadicRank.MomentChoiceFront
+import MathProofs.DyadicRank.MomentChoiceRun
+import MathProofs.DyadicRank.MomentChoiceSpace
+import MathProofs.DyadicRank.MomentChoiceRank
+import MathProofs.DyadicRank.MomentChoiceOutput
+import MathProofs.DyadicRank.MomentChoiceDense
+import MathProofs.DyadicRank.MomentFusionPlan
+import MathProofs.DyadicRank.MomentFusionPort
+import MathProofs.DyadicRank.MomentFusionPrice
+import MathProofs.DyadicRank.MomentFusionRun
+import MathProofs.DyadicRank.MomentFusionRank
+import MathProofs.DyadicRank.MomentFusionScale
+import MathProofs.DyadicRank.MomentFusionGap
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

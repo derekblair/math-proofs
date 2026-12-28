@@ -38,7 +38,8 @@ theorem setup_bound (o : Order (Fin n)) (N : Input n) {w : Rows n p}
     unfold reduced f overhead
     omega
   have ht := Nat.mul_le_mul_left 2 (MomentChoice.front_bound N o hw hn he)
-  rw [fee,(MomentPrune.build_spec N hw).1,Nat.add_assoc]
+  dsimp only [fee]
+  rw [(MomentPrune.build_spec N hw).1,Nat.add_assoc]
   refine (Nat.add_le_add ht (hc.trans hb)).trans_eq ?_
   dsimp only [setup,f]
   ring

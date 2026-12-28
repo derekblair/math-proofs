@@ -5062,6 +5062,143 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 
 #print axioms DyadicRank.MomentDense.filtered_gap
 
+#print axioms DyadicRank.MomentReuse.Keeps.refl
+#print axioms DyadicRank.MomentReuse.Keeps.chain
+#print axioms DyadicRank.MomentReuse.Keeps.step
+#print axioms DyadicRank.MomentReuse.drop_overwrite
+#print axioms DyadicRank.MomentReuse.replaced
+
+#print axioms DyadicRank.MomentReuse.feed_keeps
+#print axioms DyadicRank.MomentReuse.sweep_keeps
+
+#print axioms DyadicRank.MomentReuse.stage_data
+#print axioms DyadicRank.MomentReuse.stage_keeps
+
+#print axioms DyadicRank.MomentReuse.flush_stored
+#print axioms DyadicRank.MomentReuse.serve_spec
+
+#print axioms DyadicRank.MomentReuse.run_iff
+#print axioms DyadicRank.MomentReuse.refused
+#print axioms DyadicRank.MomentReuse.probe_saving
+
+#print axioms DyadicRank.MomentReuse.run_spec
+
+#print axioms DyadicRank.MomentReuse.capacity_le
+#print axioms DyadicRank.MomentReuse.run_fast
+
+#print axioms DyadicRank.MomentFloor.active_count
+#print axioms DyadicRank.MomentFloor.split_count
+#print axioms DyadicRank.MomentFloor.repeat_le
+
+#print axioms DyadicRank.MomentFloor.pair_le
+#print axioms DyadicRank.MomentFloor.lower_sum
+
+#print axioms DyadicRank.MomentFloor.build_lower
+#print axioms DyadicRank.MomentFloor.program_lower
+#print axioms DyadicRank.MomentFloor.sandwich
+
+#print axioms DyadicRank.MomentFloor.request_lower
+#print axioms DyadicRank.MomentFloor.charge_lower
+
+#print axioms DyadicRank.MomentTransfer.expand_bound
+#print axioms DyadicRank.MomentTransfer.row_mem
+#print axioms DyadicRank.MomentTransfer.alphabet_subset
+#print axioms DyadicRank.MomentTransfer.letters_bound
+
+#print axioms DyadicRank.MomentTransfer.cut_eq
+#print axioms DyadicRank.MomentTransfer.restricted
+#print axioms DyadicRank.MomentTransfer.triple_rank
+#print axioms DyadicRank.MomentTransfer.bounded_prune
+
+#print axioms DyadicRank.MomentTransfer.mass_le
+#print axioms DyadicRank.MomentTransfer.root_le
+#print axioms DyadicRank.MomentTransfer.length_le
+
+#print axioms DyadicRank.MomentChoice.clip_sum
+#print axioms DyadicRank.MomentChoice.clip_mul
+#print axioms DyadicRank.MomentChoice.joinRow_eq
+
+#print axioms DyadicRank.MomentChoice.keys
+#print axioms DyadicRank.MomentChoice.read_row
+#print axioms DyadicRank.MomentChoice.table_correct
+#print axioms DyadicRank.MomentChoice.measure_eq
+
+#print axioms DyadicRank.MomentChoice.walks_bound
+#print axioms DyadicRank.MomentChoice.walks_digits
+#print axioms DyadicRank.MomentChoice.entry_le
+#print axioms DyadicRank.MomentChoice.key_bound
+#print axioms DyadicRank.MomentChoice.product_digits
+
+#print axioms DyadicRank.MomentChoice.nodes_eq
+#print axioms DyadicRank.MomentChoice.choose_iff
+#print axioms DyadicRank.MomentChoice.survey_bound
+
+#print axioms DyadicRank.MomentChoice.walk_iff
+#print axioms DyadicRank.MomentChoice.walk_spec
+
+#print axioms DyadicRank.MomentChoice.key_spec
+#print axioms DyadicRank.MomentChoice.perRow_size
+#print axioms DyadicRank.MomentChoice.perRow_le
+#print axioms DyadicRank.MomentChoice.perRow_digits
+
+#print axioms DyadicRank.MomentChoice.walk_bound
+#print axioms DyadicRank.MomentChoice.stretch_pos
+#print axioms DyadicRank.MomentChoice.key_bound_price
+
+#print axioms DyadicRank.MomentChoice.branch_iff
+#print axioms DyadicRank.MomentChoice.branch_spec
+
+#print axioms DyadicRank.MomentChoice.affine
+#print axioms DyadicRank.MomentChoice.front_bound
+
+#print axioms DyadicRank.MomentChoice.run_eq
+#print axioms DyadicRank.MomentChoice.run_iff
+#print axioms DyadicRank.MomentChoice.run_spec
+
+#print axioms DyadicRank.MomentChoice.probe_le
+#print axioms DyadicRank.MomentChoice.space_le
+
+#print axioms DyadicRank.MomentChoice.window_le
+#print axioms DyadicRank.MomentChoice.units_walk
+#print axioms DyadicRank.MomentChoice.units_local
+#print axioms DyadicRank.MomentChoice.units_original
+#print axioms DyadicRank.MomentChoice.units_covered
+
+#print axioms DyadicRank.MomentChoice.of_units
+#print axioms DyadicRank.MomentChoice.fast
+#print axioms DyadicRank.MomentChoice.all_lists
+#print axioms DyadicRank.MomentChoice.half
+
+#print axioms DyadicRank.MomentChoice.root_power
+#print axioms DyadicRank.MomentChoice.dense_choice
+#print axioms DyadicRank.MomentChoice.bypass
+
+#print axioms DyadicRank.MomentFusion.sound
+#print axioms DyadicRank.MomentFusion.volume
+#print axioms DyadicRank.MomentFusion.labels_le
+#print axioms DyadicRank.MomentFusion.score_eq
+#print axioms DyadicRank.MomentFusion.test_iff
+#print axioms DyadicRank.MomentFusion.count_le
+
+#print axioms DyadicRank.MomentFusion.rectangle_iff
+#print axioms DyadicRank.MomentFusion.rectangle_spec
+
+#print axioms DyadicRank.MomentFusion.setup_bound
+#print axioms DyadicRank.MomentFusion.rectangle_bound
+
+#print axioms DyadicRank.MomentFusion.run_iff
+#print axioms DyadicRank.MomentFusion.run_spec
+
+#print axioms DyadicRank.MomentFusion.space_le
+#print axioms DyadicRank.MomentFusion.of_classes
+#print axioms DyadicRank.MomentFusion.count_bound
+#print axioms DyadicRank.MomentFusion.fast
+
+#print axioms DyadicRank.MomentFusion.scale_gap
+
+#print axioms DyadicRank.MomentFusion.key_lower
+#print axioms DyadicRank.MomentFusion.gap
+
 open Lean
 
 #eval show CoreM Unit from do
@@ -5083,7 +5220,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 978 && checked > 0 do
+  unless modules == 1013 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

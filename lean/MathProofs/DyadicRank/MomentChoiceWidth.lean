@@ -28,9 +28,10 @@ theorem entry_le (t k : ℕ) (P : MomentKey.Plan n) (ha : a ≤ k) :
   cases P with
   | tip s =>
     rw [table,getElem!_pos _ _ (by simpa using Nat.lt_succ_of_le ha)]
-    simp
+    simpa using min_le_left t 1
   | fork D S l r =>
-    rw [table,read_row _ ha]
+    simp only [table]
+    rw [read_row _ ha]
     exact min_le_left _ _
 
 def width (h k : ℕ) := (1+k*(h+1)) + (3*h+3*h)

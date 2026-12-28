@@ -43,8 +43,8 @@ theorem walk_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
     constructor
     · intro _
       refine ⟨_,rfl,?_,?_,flush_stored hy (Keeps.refl 0 s) ho⟩
-      · rw [hd]; exact he
-      · rw [hd]; exact hy
+      · exact (congrArg (Cache.readInts (Role p) (Fin n)) hd).trans he
+      · exact (congrArg Array.size hd).trans hy
     · rw [hv,hz]
       unfold MomentTail.charge port MomentWire.answerBits
       omega
