@@ -6,11 +6,11 @@ noncomputable section
 namespace DyadicRank.StoredPivot
 open Matrix Finset
 open Pivot (rows space row_mem)
-variable {I J K : Type} [Field K] [DecidableEq K] [LinearOrder I] [LinearOrder J]
+variable {I J : Type} [LinearOrder I] [LinearOrder J]
   [Fintype I] [Fintype J]
 
-omit [Fintype J] [DecidableEq K] in
-theorem missing (R : I → Finset J) :
+omit [Fintype J] in
+theorem missing {K : Type} [Field K] (R : I → Finset J) :
     ∀ y, y ∉ (active R).sort (· ≤ ·) → ∀ x, ((1 : Matrix I I K) * mat K R) x y = 0 := by
   intro y hy x
   rw [mem_sort] at hy

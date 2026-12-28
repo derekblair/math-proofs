@@ -1,5 +1,5 @@
 import MathProofs.DyadicRank.StoredFastTree
-import MathProofs.DyadicRank.StoredFastField
+import MathProofs.DyadicRank.StoredPivotField
 
 /-! Descend with the exact outgoing ranks. All collision leaves
 use the same cap R, even when only a few paths remain. -/
@@ -32,8 +32,8 @@ theorem visit (hq : q ≤ 2^b) (ho : (16 : ZMod q) ≠ 0)
     omega
   | succ d ih =>
     obtain ⟨hnl,hnr,hj⟩ := shores hn
-    have hlow := field_low I hq N (left vs).toFinset (right vs).toFinset
-    have hrev := field_low I hq N (right vs).toFinset (left vs).toFinset
+    have hlow := StoredPivot.field_low I hq N (left vs).toFinset (right vs).toFinset
+    have hrev := StoredPivot.field_low I hq N (right vs).toFinset (left vs).toFinset
     obtain ⟨hi,hj',hal,har⟩ := Sparse.split_bounds ha
     obtain ⟨hx,hy,h₁,h₂⟩ := widths hi hj' hk
     rw [pow_succ] at hd
