@@ -48,7 +48,7 @@ theorem pop_space (p : Codec α) (d : Device f) (space : α → ℕ) (xs : List 
   | cons x xs ih =>
     let a := d.run (tag xs.length l) (true::r) (p.write x ++ (xs.flatMap p.write ++ tail))
     have head := ok x (by simp) (tag xs.length l) (true::r) (xs.flatMap p.write ++ tail)
-    have sub := ih (fun y hy => ok y (List.mem_cons_of_mem _ hy)) a.right
+    have sub := ih (r := a.right) (fun y hy => ok y (List.mem_cons_of_mem _ hy))
     dsimp only [a] at sub
     simp only [List.length_cons,tag,List.flatMap_cons,List.append_assoc,pop,Device.restores,
       head.1,sub.1,sub.2,head.2,peak]
