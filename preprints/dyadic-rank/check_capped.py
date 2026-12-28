@@ -24,17 +24,17 @@ def image(pool, live):
     return table+payload
 
 
-def service(a, ops, stats):
+def service(a, ops, stats, *, capacity=None):
     """Use list sizing for the cut and a word dictionary for all live contents."""
     assert isinstance(ops[0], tuple) and 0 not in ops
     w, word = ops[0]
-    cap = (1 << a)-1
+    cap = (1 << a)-1 if capacity is None else capacity
     ends = [span(*need(ops[:j])) for j in range(len(ops)+1)]
 
     def guard(slots):
         return (2*slots.bit_length()+2)*a
 
-    live, pool = {}, Spool(a)
+    live, pool = {}, Spool(a, capacity=capacity)
     tape = pool.tape
     h = 0
     for op in ops:
@@ -58,7 +58,8 @@ def service(a, ops, stats):
 
     failed = h < len(ops)
     assert h == max(j for j, z in enumerate(ends) if z <= cap)
-    assert failed == (ends[-1].bit_length() > a)
+    assert failed == (ends[-1] > cap)
+    assert failed == ((ends[-1]+pool.bias).bit_length() > a)
     assert (h > 0) == (w+w.bit_length() <= cap)
     m, c = need(ops[:h])
     f, d = ends[h], c.bit_length()

@@ -90,9 +90,13 @@ def primitives():
 
 class Spool:
     """Run the two surveys, overlapping moves and edits using tape operations."""
-    def __init__(self, port=None):
+    def __init__(self, port=None, *, capacity=None):
         self.tape = Tape()
         self.port, self.columns = port, 0
+        self.bias = 0
+        if capacity is not None:
+            assert port is not None and 0 <= capacity < 1 << port
+            self.bias = (1 << port)-1-capacity
         self.m = self.c = self.d = self.base = 0
 
     def length(self, i):
@@ -115,12 +119,13 @@ class Spool:
         gap, live = self.survey()
         m, c = max(self.m, gap+1), max(self.c, live+w)
         if self.port is not None:
-            end, columns = reserve(self.port, 0, m, c)
+            # The offset affects only the carry test. Tape cells still start at zero.
+            end, columns = reserve(self.port, self.bias, m, c)
             self.columns += columns
             assert columns == (2*m.bit_length()+2)*self.port
             if end is None:
                 return None
-            assert end == span(m, c)
+            assert end == self.bias+span(m, c)
         if (m, c) != (self.m, self.c):
             d = c.bit_length()
             t.grow(m*d+c)
