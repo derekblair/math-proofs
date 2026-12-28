@@ -31,6 +31,7 @@ def lower (I : Type) [Fintype I] (A k b q B l n : ℕ) (a : Bank) :
         let z := lower I A k b q B l n a fuel j y.1
         (z.1,z.2+(y.2+(6*transfer w b+framePort b w (bits n)+e.2+1))+t.2)
 
+set_option maxHeartbeats 1000000 in
 theorem lower_spec (h : Image I k d r) (ha : stop k (Fintype.card I) b < 2^A)
     (q B l n : ℕ) (a : Bank) (fuel : ℕ) (i : Word (bits n)) :
     let x := lower I A k b q B l n a fuel i d
@@ -51,7 +52,7 @@ theorem lower_spec (h : Image I k d r) (ha : stop k (Fintype.card I) b < 2^A)
         exact ⟨h,Window.refl _ _ _,Nat.le_add_right _ _⟩
       | some f =>
         obtain ⟨hi,hw,hc⟩ := pop_spec h ha q (expand f)
-        obtain ⟨hx,hy,ht⟩ := ih hi j
+        obtain ⟨hx,hy,ht⟩ := ih (i := j) hi
         simp only [lower,StoredBatch.Packed.lower,he,hf,Nat.succ_mul fuel]
         exact ⟨hx,hw.trans hy,by omega⟩
 

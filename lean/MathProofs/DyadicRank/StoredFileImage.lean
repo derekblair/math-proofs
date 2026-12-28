@@ -29,7 +29,8 @@ def put (A k b : ℕ) (d : Bank) (i : I) (x : ℕ) :=
 theorem read_eq (h : Image I k d r) (ha : stop k (Fintype.card I) b < 2^A) (i : I) :
     read A k b d i = (Tape.Ram.read r i,port A (Fintype.card I) b) := by
   have hs : k+Fintype.card I*b < 2^A := ha
-  simp only [read,Tape.Ram.read,get_eq _ d hs,h.atSlot,Option.getD_some,MomentStream.price,port]
+  simp only [read,Tape.Ram.read,get_eq (Fintype.equivFin I i) d hs,
+    h.atSlot (Fintype.equivFin I i),Option.getD_some,MomentStream.price,port]
 
 theorem put_spec (h : Image I k d r) (ha : stop k (Fintype.card I) b < 2^A) (i : I) (x : ℕ) :
     let y := put A k b d i x
@@ -38,7 +39,7 @@ theorem put_spec (h : Image I k d r) (ha : stop k (Fintype.card I) b < 2^A) (i :
   let j := Fintype.equivFin I i
   have hs : k+Fintype.card I*b < 2^A := ha
   obtain ⟨hw,hv⟩ := edit_spec (a := d) (k := k) j (narrow b x) h.room
-  simp only [put,set_eq _ _ d hs,Tape.Ram.set]
+  simp only [put,set_eq (Fintype.equivFin I i) (narrow b x) d hs,Tape.Ram.set]
   refine ⟨⟨by rw [Array.size_setIfInBounds,h.size],h.room.trans_eq hw.size.symm,?_⟩,hw,rfl⟩
   intro l
   rw [hv]

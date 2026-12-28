@@ -25,13 +25,14 @@ theorem init_spec (x : I → ℕ) (ha : stop k (Fintype.card I) b < 2^A)
   let m := Fintype.card I
   let f := fun j => narrow b (x ((Fintype.equivFin I).symm j))
   obtain ⟨hw,hv,_⟩ := seed_spec (k := k) (a := d) f hd
-  simp only [init,copy_eq ha _ _ m le_rfl,MomentStream.price]
+  dsimp only [init]
+  rw [copy_eq ha f d m le_rfl]
   refine ⟨⟨by rw [Tape.Ram.pack,Array.size_ofFn],hd.trans_eq hw.size.symm,?_⟩,hw,?_⟩
   · intro i
     change (Array.ofFn f)[i.val]? = some (view k m b (seed k f d).1 i)
     have hi : i.val < (Array.ofFn f).size := by rw [Array.size_ofFn]; exact i.isLt
     rw [hv,Array.getElem?_eq_getElem hi,Array.getElem_ofFn]
-  · unfold port
+  · dsimp only [MomentStream.price,port]
     ring
 
 end DyadicRank.StoredFile

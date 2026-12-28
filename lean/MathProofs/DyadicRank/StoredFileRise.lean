@@ -56,8 +56,8 @@ theorem rise_spec (h : Image I k d r) (ha : stop k (Fintype.card I) b < 2^A)
     | some v =>
       obtain ⟨j,y⟩ := v
       obtain ⟨hi,hw,hp⟩ := put_spec h ha j y.1.1
-      obtain ⟨hx,hy,hu,hv,ht⟩ := ih hi (replace B l n i (encodeFrame y.2) a).1
-        (advance (bits n) i.val 1).1
+      obtain ⟨hx,hy,hu,hv,ht⟩ := ih (a := (replace B l n i (encodeFrame y.2) a).1)
+        (i := (advance (bits n) i.val 1).1) hi
       simp only [rise,StoredBatch.Packed.rise,he,hf,Nat.succ_mul fuel]
       exact ⟨hx,hw.trans hy,hu,hv,by omega⟩
 

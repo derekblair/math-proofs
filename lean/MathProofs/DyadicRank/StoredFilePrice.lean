@@ -22,6 +22,7 @@ def rate (n M p Q C : ℕ) :=
   let B := bound n M p
   oddRate 2 n M p Q C + (11*C+3*(2+p))*requests B*site n p (oddBits 2 B) (Q*C)
 
+set_option maxHeartbeats 1000000 in
 theorem add_ports (σ : PrimeTable.Screening) (n M p L : ℕ) :
     let B := bound n M p
     let b := oddBits 2 B

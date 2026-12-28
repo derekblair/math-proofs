@@ -29,7 +29,7 @@ def feed (b M L : ℕ) (P : Family n p) (w : Rows n p) : Joint.Feed (Site n p) (
       let v := read A 0 b y.1 (Sum.inl i : FileOf (P q))
       let t := Bits.times b q.val (z i).1 b v.1
       (t.1,(z i).2+(2*transfer (addrBits (FileOf (P q))) b+t.2)+v.2)
-    ⟨point,y.2.2,y.1,y.2.1⟩
+    ⟨point,y.2.2,(y.1,y.2.1)⟩
 
 set_option maxHeartbeats 1600000 in
 theorem compare (P : Family n p) (w : Rows n p) (q : PrimeTape.Entry)
