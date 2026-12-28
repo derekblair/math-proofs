@@ -1,4 +1,5 @@
 import URMSieveTally
+import URMDrainStepClose
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.Sieve
 open Forest.Stream.Returns (Head putBit getBit)
@@ -11,7 +12,7 @@ variable {d n m : ℕ}
 word is drained even when every output bit is zero. -/
 def limitBits (a : Bool) (s : Head) : List Bool × ℕ :=
   let z := Spindle.ForkStep.execute (.mask a) s [] [] []
-  let u := Spindle.drain z.kept
+  let u := DrainStep.emptyHead z.kept
   (z.made.live,z.work+u.2)
 
 theorem limitBits_eq (a : Bool) (x : Bus d) (f : List Bool) :
@@ -23,7 +24,7 @@ theorem limitBits_eq (a : Bool) (x : Bus d) (f : List Bool) :
   obtain ⟨kept,made,_,_,paid,_⟩ :=
     Spindle.forkHeads_spec (fun _ b => a && b) ⟨List.ofFn x,f⟩ [] [] []
   have drain := (Spindle.drain_eq ⟨List.ofFn x,f⟩).2.1
-  simp only [limitBits,Spindle.ForkStep.execute_mask,kept,made,paid,mapped,drain,List.length_ofFn,forkFee]
+  simp only [limitBits,DrainStep.emptyHead_eq,Spindle.ForkStep.execute_mask,kept,made,paid,mapped,drain,List.length_ofFn,forkFee]
   congr 1 <;> omega
 
 /-- The two score comparisons use disjoint copies. A single live

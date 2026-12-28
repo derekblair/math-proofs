@@ -1,4 +1,5 @@
 import URMStoragePrefix
+import URMDrainStepClose
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
 open Routing
@@ -17,7 +18,7 @@ hit stack for this last turn, then pop the old file to its stop. -/
 def closeFiles (v : Files) (xs : List Bool) : Closed :=
   let u := v.regs
   let x := prepend ⟨xs,[]⟩ u.stack ⟨[],[]⟩
-  let z := Spindle.drain u.field.source
+  let z := Decision.DrainStep.emptyHead u.field.source
   let file : Pack := ⟨{u.field with source := z.1},x.1,u.work+x.2.2+z.2⟩
   ⟨⟨v.bank,file⟩,x.2.1,u.field.source.live.length+xs.length⟩
 
@@ -37,11 +38,11 @@ theorem closeFiles_spec {v : Files} {n m : ℕ} {b s : List Bool}
   rw [src] at price
   rw [List.append_nil] at out
   refine ⟨⟨bank,armed,clock,?_,a⟩,out,?_,?_,?_⟩
-  · simp only [closeFiles,Spindle.cursor,saved,done]
+  · simp only [closeFiles,Decision.DrainStep.emptyHead_eq,Spindle.cursor,saved,done]
   · simp only [closeFiles,src]
-  · simp only [closeFiles,Files.work,fee,price,add_assoc]
+  · simp only [closeFiles,Decision.DrainStep.emptyHead_eq,Files.work,fee,price,add_assoc]
   · have zero : cells ⟨[],[]⟩ = 0 := rfl
-    simp only [closeFiles,Files.space,size,Spindle.footprint,space]
+    simp only [closeFiles,Decision.DrainStep.emptyHead_eq,Files.space,size,Spindle.footprint,space]
     rw [zero] at dst
     omega
 

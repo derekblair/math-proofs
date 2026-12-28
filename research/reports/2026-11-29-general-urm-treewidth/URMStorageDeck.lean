@@ -22,8 +22,8 @@ def Deck.work (u : Deck) := u.spent+u.files.work
 Start their two timers from physical copies on fresh destinations.
 The kept words remain available to the parser and arithmetic. -/
 def startDeck (u : Kit) (t b : List Bool) : Deck :=
-  let x := Spindle.copyHead ⟨u.socket,[]⟩ [] [] []
-  let y := Spindle.copyHead ⟨u.cell,[]⟩ [] [] []
+  let x := Spindle.ForkStep.execute .copy ⟨u.socket,[]⟩ [] [] []
+  let y := Spindle.ForkStep.execute .copy ⟨u.cell,[]⟩ [] [] []
   let bank := Spindle.load ⟨x.made.live,[]⟩ ⟨b,[]⟩ [] [] [] [] []
   let regs := Spindle.load ⟨y.made.live,[]⟩ ⟨[],[]⟩ [] [] [] [] []
   ⟨⟨[],t⟩,⟨y.kept.live,u.edges,[]⟩,x.kept.live,⟨bank,regs⟩,0,x.work+y.work,0⟩
@@ -44,13 +44,13 @@ theorem startDeck_spec (n m : ℕ) (t b : List Bool) :
   obtain ⟨a,x,c⟩ := Spindle.copyHead_eq ⟨marks (2+(n+1)),[]⟩ [] [] []
   obtain ⟨d,y,f⟩ := Spindle.copyHead_eq ⟨marks (cellBits n m),[]⟩ [] [] []
   refine ⟨⟨rfl,?_,?_,?_,rfl⟩,?_,?_⟩
-  · simp only [startDeck,kit,d,timers] <;> rfl
-  · simp only [startDeck,kit,a]
-  · simp only [startDeck,kit,x,y]
+  · simp only [startDeck,Spindle.ForkStep.execute_copy,kit,d,timers] <;> rfl
+  · simp only [startDeck,Spindle.ForkStep.execute_copy,kit,a]
+  · simp only [startDeck,Spindle.ForkStep.execute_copy,kit,x,y]
     exact ⟨⟨⟨rfl,rfl,rfl,rfl⟩,rfl,rfl,rfl⟩,⟨⟨rfl,rfl,rfl,rfl⟩,rfl,rfl,rfl⟩⟩
-  · simp only [Deck.work,Files.work,startDeck,kit,Spindle.load,c,f,Extent.marks_length,
+  · simp only [Deck.work,Files.work,startDeck,Spindle.ForkStep.execute_copy,kit,Spindle.load,c,f,Extent.marks_length,
       opening,add_zero]
-  · simp only [Files.space,startDeck,kit,x,y,Spindle.load,size,Spindle.footprint,cells,
+  · simp only [Files.space,startDeck,Spindle.ForkStep.execute_copy,kit,x,y,Spindle.load,size,Spindle.footprint,cells,
       List.length_nil,Extent.marks_length]
     omega
 

@@ -14,8 +14,8 @@ separately. The reply uses the value produced by that filter. -/
 def respond (c : Context) (a : Patched) (y : PlayedBits) (released : List Bool) :
     (ReplyBits × ℕ) × ℕ :=
   let u := Spindle.scoreHeads ⟨y.next.socket,[]⟩ ⟨y.bits,[]⟩
-  let w := Spindle.copyHead ⟨c.objective,[]⟩ [] [] []
-  let k := Spindle.copyHead ⟨c.selector,[]⟩ [] [] []
+  let w := Spindle.ForkStep.execute .copy ⟨c.objective,[]⟩ [] [] []
+  let k := Spindle.ForkStep.execute .copy ⟨c.selector,[]⟩ [] [] []
   let z := filterBits w.made.live k.made.live (Spindle.strips u.output)
   let p := c.tapes.paid+(allowance y+64*(a.reads+1))
   let t : Supply := ⟨renewSocket y.next u.socket.live,a.timer,y.code,a.original,p⟩
@@ -30,7 +30,7 @@ theorem respond_eq (w : Bus (n+1)) (k : Bus (m+1)) (s : Supply)
   have r := (Spindle.copyHead_eq ⟨List.ofFn k,[]⟩ [] [] []).2.1
   have u := (Spindle.scoreHeads_spec ⟨marks (2+(n+1)),[]⟩
     ⟨record (cellLayout n m) x,[]⟩).2.1
-  simp only [respond,filteredReply,clock,out,l,r,u,parts_eq,filterBits_eq]
+  simp only [respond,filteredReply,Spindle.ForkStep.execute_copy,clock,out,l,r,u,parts_eq,filterBits_eq]
 
 theorem respond_play (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b : List Bool)
     (p : ℕ) (a : Patched) (z f : List Bool) :

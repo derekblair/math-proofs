@@ -824,6 +824,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStorageControlPick \
         URMRoomField \
         URMRoomRow \
+        URMRoomNode \
+        URMRoomPick \
         URMStoragePorts \
         URMStorageArithmetic \
         URMDecisionMode \

@@ -3,6 +3,18 @@ import URMDrainStepRun
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.DrainStep
 open Forest.Stream.Returns (Head getBit)
 
+/-- A single discarded word uses the same stopped-shuttle
+entry. The two other heads stay empty throughout. -/
+def emptyHead (l : Head) : Head × ℕ :=
+  let z := run (clearLeft false l ⟨[],[]⟩ ⟨[],[]⟩) 0 0
+  match z.1 with
+  | .halt _ h _ _ => (h,z.2.2)
+  | _ => (l,z.2.2)
+
+theorem emptyHead_eq (l : Head) : emptyHead l = Spindle.drain l := by
+  rw [emptyHead,(drain_path false l ⟨[],[]⟩ ⟨[],[]⟩).run_eq rfl 0 0]
+  simp only [zero_add,Prod.mk.eta]
+
 theorem first_path (l r t : Head) :
     Path (.first l r t) (r.live.length+1) (Spindle.drain r).2
       (.second l (Spindle.drain r).1 t) := by
@@ -72,6 +84,7 @@ theorem cleanup_eq (s d unused : List Bool) :
   simp only [marker,zero_add]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.DrainStep
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.DrainStep.emptyHead_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.DrainStep.first_path
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.DrainStep.second_path
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.DrainStep.close_path
