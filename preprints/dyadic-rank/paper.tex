@@ -13231,4 +13231,136 @@ The other storage of that solver, digit wiring and some
 controller costs remain separate. The following sections
 use a different signed algorithm with logical storage.
 \endgroup
+
+\page{Counting the rows on distinguishing columns}
+\begingroup\small
+Let $\mathcal F$ be the family of distinct row supports
+of one directed sibling rectangle, on its column shore.
+It shatters $A$ if every subset of $A$ occurs as $A\cap X$
+for some $X\in\mathcal F$. We assume that every shattered
+set has size at most $v$. This form of the VC dimension
+bound also applies to the empty family.
+
+Let $U$ consist of the distinguishing columns of Section 258.
+There are at most $r$ of them, by the rational rank bound.
+Put $\mathcal G=\{U\cap X:X\in\mathcal F\}$.
+Restriction is injective on $\mathcal F$.
+If $\mathcal G$ shatters $A$, the trace $A$ itself gives
+$A\subseteq U$. Consequently $A\cap(U\cap X)=A\cap X$
+for all $X$. Every set shattered by $\mathcal G$ is
+therefore shattered by $\mathcal F$.
+
+By the cardinality inequality for shattered sets
+(\code{Finset.card\_le\_card\_shatterer}) we obtain
+\[
+ |\mathcal F|=|\mathcal G|
+ \le \#\{A:\mathcal G\text{ shatters }A\}
+ \le Q(r,v)=\sum_{i=0}^v {r\choose i}.
+\]
+See \code{MomentTrace.count\_vc}. The argument uses the
+selected columns only in the estimate. The compiler
+works from filtered rows, without selecting columns or
+testing the dimension.
+
+\head{A simpler coefficient.}
+We have $Q(0,v)=Q(r,0)=1$ and
+$Q(r+1,v+1)=Q(r,v+1)+Q(r,v)$.
+Induction in $r$ bounds the right side by
+$(r+1)^v(r+2)\le(r+2)^{v+1}$.
+Thus $Q(r,v)\le(r+1)^v$. For instance, if $r=8$
+and $v=2$, one can use $37$ in place of $256$.
+The hypothesis matters. The rectangle containing all
+subsets of $r$ columns has rational rank $r$ for $r>0$
+and attains $2^r$ distinct rows.
+\endgroup
+
+\page{Local covers and dense rows}
+\begingroup\small
+Suppose each directed sibling row family is covered
+by at most $m_0$ families of VC dimension at most $v$.
+Each cut and direction can have its own cover.
+The $U$ of Section 267 for the whole rectangle still
+distinguishes the original rows. Restrict every covering
+family to this same $U$ and apply the shattered-set
+bound to each restriction. The union contains the
+restriction of every original row, so
+\[
+             |\mathcal F|\le m_0 Q(r,v).
+\]
+No disjointness or common partition of the vertices is
+needed. This is \code{MomentTrace.count\_cover}.
+
+\head{Nested rows.}
+If the supports on a rectangle form a chain under
+inclusion, then no pair $\{i,j\}$ with $i\ne j$
+can be shattered. The two singleton traces would
+require incomparable supports. We can take $v=1$,
+so the number of rows is at most $r+1$. The empty
+prefix and the $r$ nonempty prefixes of $r$ columns
+attain this count. The nonempty prefixes form a
+triangular matrix with unit diagonal.
+
+\head{Few ones or few zeros.}
+Allow every row to choose between at most $v$ ones
+and at most $v$ zeros on its own rectangle.
+Among the first class, a shattered $A$ must have
+a full trace, so $|A|\le v$. Among the second class,
+$A$ must have an empty trace. It must then fit in
+the complement of a row and again $|A|\le v$.
+This gives $2Q(r,v)$ even if some rows qualify twice.
+For $1\le v$ and $2v<r$, all subsets of size at most
+$v$ and their complements on $r$ columns are disjoint
+classes of this total size. The singletons give rank $r$.
+
+These examples attain the row counts on one rectangle.
+For the profile estimates the hypotheses apply throughout
+the tree and in both directions. The numeric substitutions
+are \code{write\_nested}, \code{write\_cover} and
+\code{write\_mixed} in \code{MomentTrace}.
+\endgroup
+
+\page{Charging only the active coordinates}
+\begingroup\small
+Take $k=2+p$ and let $q$ bound the number of distinct
+rows on each directed sibling rectangle. Put
+\[
+ b=2q+1,\qquad K=1+6\cdot2^k,\qquad
+ T(a)=\sum_{j=2}^a j,\qquad
+ C(d,a)=2^d\big(K(d+1)\big)^a b^{T(a)} .
+\]
+The sum is zero at arities zero and one. We bound the
+full instruction count of a call with $d$ levels remaining
+and $a$ active roles by $C(d,a)$. Each report fixes the
+inactive coordinates to blank. A proper split thus costs
+at most $b^a$ tuples. A split sending every role to one
+side has only one tuple, and a single role never splits
+properly.
+
+For the step from $d$ to $d+1$ and $a\ge1$, set
+$X=C(d,a)$, $Y=C(d,a-1)$, $F=b^{T(a)-T(a-1)}$.
+On a proper split the two child counts are at most
+$Y$ each. Including the inner accumulator, multiplication
+and additions, this split costs at most
+$2+F(2Y+2)\le6FY$. Each of the two unsplit choices
+costs at most $X+6FY$. Sum over at most $2^k$ choices
+and include the initial zero. The result is at most
+\[
+                    2X+KFY\le C(d+1,a).
+\]
+For the last inequality put $x=K(d+1)$ and use
+$2x^a+Kx^{a-1}\le 2(x+K)^a$. The terminal cases cost
+one for an empty role set and at most six otherwise.
+
+\head{Length per vertex.}
+For $h=d_n$, $H=\lceil\log_2 n\rceil$ with the usual zero
+convention, Section 263 now gives
+\[
+       L\le (n+1)g,\qquad
+       g=2\big(K(h+1)\big)^k (2q+1)^{T(k)} .
+\]
+The exponent on $2q+1$ drops from $k^2$ to
+$k(k+1)/2-1$. For $q=Q(r,v)$ the degree in $r$ of this
+length coefficient is at most $vT(k)$. With $q=2^r$
+the dependence on $r$ is still exponential.
+\endgroup
 \end{document}
