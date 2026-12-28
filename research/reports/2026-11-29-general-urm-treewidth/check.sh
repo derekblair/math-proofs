@@ -850,9 +850,18 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMShuttlePath \
         URMShuttleOrder \
         URMShuttleRun \
+        URMShuttleCatalog \
+        URMShuttleListed \
         URMMillPasses \
         URMMillScores \
         URMMillCore \
+        URMSieveReuse \
+        URMShuttlePrefix \
+        URMSieveField \
+        URMSieveRead \
+        URMSieveSpace \
+        URMSieveTally \
+        URMSieveFilter \
         URMDecisionSwitch \
         URMStorageChoice \
         URMStorageRetire \
