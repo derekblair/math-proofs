@@ -40,11 +40,10 @@ theorem link_script (t N g m : ℕ) (o : Outline (t+1) k)
   let data := description n m o
   have h := (Stream.link t N g m (pairs o) ds (tape data ++ tail)).small
   have c := script_carries data
-  have r := link_tape t N g m (pairs o) ds data (description_fits n m o) le tail
-  dsimp only
-  rw [Stream.write_eq,r]
+  simp only [Stream.write_eq]
+  rw [link_tape t N g m (pairs o) ds (description n m o) (description_fits n m o) le tail]
   constructor
-  · simp only [data,description_gates,description_carries]
+  · simp only [description_gates,description_carries]
   · exact (Nat.add_le_add h c).trans (le_of_eq (add_comm _ _))
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Frames
