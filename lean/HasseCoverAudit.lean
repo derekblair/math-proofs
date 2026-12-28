@@ -420,6 +420,9 @@ import HasseViewDrive
 import HassePairedViews
 import HasseRecorderView
 import HasseTagPattern
+import HasseTagMatch
+import HasseGuidedViews
+import HasseOrderedSurvey
 import HasseColumnTags
 import HasseTagSurvey
 import HasseRowSelect
@@ -808,6 +811,9 @@ open Lean
     `HassePairedViews,
     `HasseRecorderView,
     `HasseTagPattern,
+    `HasseTagMatch,
+    `HasseGuidedViews,
+    `HasseOrderedSurvey,
     `HasseColumnTags,
     `HasseTagSurvey,
     `HasseRowSelect,
@@ -4500,6 +4506,20 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.TagPattern.coalesce_eq
 #print axioms HasseCounting.Stack.Replay.Batch.TagPattern.template_eq
 #print axioms HasseCounting.Stack.Replay.Batch.TagPattern.uniform_eq
+#print axioms HasseCounting.Stack.Replay.Batch.TagPattern.decode_cons
+#print axioms HasseCounting.Stack.Replay.Batch.TagPattern.decode_rows
+#print axioms HasseCounting.Stack.Replay.Batch.TagPattern.chunk_eq
+#print axioms HasseCounting.Stack.Replay.Batch.TagPattern.whole_eq
+#print axioms HasseCounting.Stack.Replay.Batch.TagPattern.compare_eq
+#print axioms HasseCounting.Stack.Replay.Batch.TagPattern.visit_eq
+#print axioms HasseCounting.Stack.Replay.Batch.TagPattern.exact_match
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.send_views
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.guided_views
+#print axioms HasseCounting.Stack.Replay.Batch.TagPattern.check_fold
+#print axioms HasseCounting.Stack.Replay.Batch.TagPattern.decode_gap
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.ordered_survey
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.ordered_exact
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.ordered_position
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.survey_absent
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.empty_transfer_survey
 #print axioms HasseCounting.Stack.Replay.Batch.Picker.counted_eq
