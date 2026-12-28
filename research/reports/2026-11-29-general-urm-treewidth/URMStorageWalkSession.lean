@@ -29,10 +29,10 @@ theorem walkReply_spec (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b : List Boo
 /-- Both length measurements use forks whose second output
 is unary. The retained force bits initialize either walk. -/
 def walkScreen (bs input force : List Bool) : Screen :=
-  let b := Spindle.projectFork (Spindle.forkHeads (fun _ _ => true) ⟨force,[]⟩ [] [] [])
+  let b := Spindle.projectFork (Spindle.ForkStep.execute .one ⟨force,[]⟩ [] [] [])
   let c := scoreMarks bs b.made
   let d := expand c.first c.second
-  let e := Spindle.projectFork (Spindle.forkHeads (fun _ _ => true) ⟨input,[]⟩ [] [] [])
+  let e := Spindle.projectFork (Spindle.ForkStep.execute .one ⟨input,[]⟩ [] [] [])
   let f := cancel d.bank e.made [] 0
   let u := checkGuard f.first e.kept false 0
   let p := 4*b.kept.length+b.extra+c.cost+d.work+e.extra+f.cost+(5*u.reads+1)
@@ -40,7 +40,7 @@ def walkScreen (bs input force : List Bool) : Screen :=
 
 theorem walkScreen_eq (bs input force : List Bool) :
     walkScreen bs input force = screenBits bs input force := by
-  simp only [walkScreen,Spindle.fork_measure,screenBits]
+  simp only [walkScreen,Spindle.ForkStep.execute_one,Spindle.fork_measure,screenBits]
 
 /-- Rejection pays only for screening and the disabled cell.
 Otherwise carry the setup and marker charges into the first play. -/

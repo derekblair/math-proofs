@@ -1,4 +1,5 @@
 import URMStoragePush
+import URMForkStepSpace
 import URMSpindleSplit
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
@@ -28,10 +29,11 @@ theorem assemble_spec (x : Strips) :
     omega
 
 def portCopy (xs : List Bool) :=
-  Spindle.projectFork (Spindle.copyHead ⟨xs,[]⟩ [] [] [])
+  Spindle.projectFork (Spindle.ForkStep.execute .copy ⟨xs,[]⟩ [] [] [])
 
-theorem portCopy_eq (xs : List Bool) : portCopy xs = duplicate xs :=
-  Spindle.fork_project (fun _ x => x) ⟨xs,[]⟩ [] [] []
+theorem portCopy_eq (xs : List Bool) : portCopy xs = duplicate xs := by
+  rw [portCopy,Spindle.ForkStep.execute_copy]
+  exact Spindle.fork_project (fun _ x => x) ⟨xs,[]⟩ [] [] []
 
 /-- Consume a clock already copied by the caller. Keep the
 histogram on its source head. Pop the required bit, then prepend

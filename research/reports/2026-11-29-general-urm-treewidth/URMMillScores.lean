@@ -19,12 +19,13 @@ theorem compareBits_eq (x y : Bus (n+1)) :
   congr 1 <;> omega
 
 def bias (xs : List Bool) :=
-  Spindle.projectFork (Spindle.forkHeads (fun last _ => last) ⟨xs,[]⟩ [] [] [])
+  Spindle.projectFork (Spindle.ForkStep.execute .last ⟨xs,[]⟩ [] [] [])
 
 theorem bias_eq (x : Bus (n+1)) :
     bias (List.ofFn x) =
-      ⟨List.ofFn x,List.ofFn (digits (n+1) (2^n)),forkFee (n+1)⟩ :=
-  (Spindle.fork_project (fun last _ => last) ⟨List.ofFn x,[]⟩ [] [] []).trans (bias_fork x)
+      ⟨List.ofFn x,List.ofFn (digits (n+1) (2^n)),forkFee (n+1)⟩ := by
+  rw [bias,Spindle.ForkStep.execute_last]
+  exact (Spindle.fork_project (fun last _ => last) ⟨List.ofFn x,[]⟩ [] [] []).trans (bias_fork x)
 
 def scoreBits (xs ys : List Bool) : List Bool × ℕ :=
   let a := sumBits xs ys

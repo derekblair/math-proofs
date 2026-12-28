@@ -1,4 +1,5 @@
 import URMDecisionShift
+import URMDrainStepSpace
 import URMDecisionIndex
 import URMSieveProbe
 
@@ -45,16 +46,14 @@ theorem prepare_eq (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b : List Bool)
 and one redundant word are drained on separate heads. -/
 def finish (c : Context) (s d unused answer : List Bool) (e : Bill) (p : ℕ) :
     (Walk × Bill) × ℕ :=
-  let u := Spindle.drain ⟨s,[]⟩
-  let v := Spindle.drain ⟨d,[]⟩
-  let w := Spindle.drain ⟨unused,[]⟩
-  ((⟨answer,c.tapes.paid,u.1.live⟩,e),p+1+u.2+v.2+w.2)
+  let z := DrainStep.cleanup s d unused
+  ((⟨answer,c.tapes.paid,z.1⟩,e),p+1+z.2)
 
 theorem finish_eq (c : Context) (s d unused answer : List Bool) (e : Bill) (p : ℕ) :
     finish c s d unused answer e p = ((⟨answer,c.tapes.paid,walkDrain s⟩,e),
       p+3*s.length+3*d.length+3*unused.length+4) := by
   have fee (xs : List Bool) := (Spindle.drain_eq ⟨xs,[]⟩).2.1
-  simp only [finish,fee,walkDrain]
+  simp only [finish,DrainStep.cleanup_eq,fee,walkDrain]
   congr 1 <;> omega
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision

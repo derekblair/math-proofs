@@ -10,9 +10,9 @@ variable {d n m : ℕ}
 /-- Charge one AND per bit in addition to the fork. The original
 word is drained even when every output bit is zero. -/
 def limitBits (a : Bool) (s : Head) : List Bool × ℕ :=
-  let z := Spindle.forkHeads (fun _ b => a && b) s [] [] []
+  let z := Spindle.ForkStep.execute (.mask a) s [] [] []
   let u := Spindle.drain z.kept
-  (z.made.live,z.work+s.live.length+u.2)
+  (z.made.live,z.work+u.2)
 
 theorem limitBits_eq (a : Bool) (x : Bus d) (f : List Bool) :
     limitBits a ⟨List.ofFn x,f⟩ = (List.ofFn (mask d a x).value,22*d+4) := by
@@ -23,7 +23,7 @@ theorem limitBits_eq (a : Bool) (x : Bus d) (f : List Bool) :
   obtain ⟨kept,made,_,_,paid,_⟩ :=
     Spindle.forkHeads_spec (fun _ b => a && b) ⟨List.ofFn x,f⟩ [] [] []
   have drain := (Spindle.drain_eq ⟨List.ofFn x,f⟩).2.1
-  simp only [limitBits,kept,made,paid,mapped,drain,List.length_ofFn,forkFee]
+  simp only [limitBits,Spindle.ForkStep.execute_mask,kept,made,paid,mapped,drain,List.length_ofFn,forkFee]
   congr 1 <;> omega
 
 /-- The two score comparisons use disjoint copies. A single live

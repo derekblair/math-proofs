@@ -54,7 +54,7 @@ theorem start_eq (m : ℕ) :
 /-- The fork leaves the decision timer in place. Its second output
 is already zero throughout, so only the extra high position is new. -/
 def zeros (js : List Bool) : (List Bool × List Bool) × ℕ :=
-  let z := Spindle.forkHeads (fun _ _ => false) ⟨js,[]⟩ [] [] []
+  let z := Spindle.ForkStep.execute .zero ⟨js,[]⟩ [] [] []
   ((z.kept.live,(putBit false z.made).live),z.work+2)
 
 theorem zeros_eq (m : ℕ) :
@@ -65,7 +65,7 @@ theorem zeros_eq (m : ℕ) :
     | succ j ih => rw [marks_succ j,image,ih,Pulse.pad]
   obtain ⟨kept,made,_,_,cost,_⟩ :=
     Spindle.forkHeads_spec (fun _ _ => false) ⟨marks m,[]⟩ [] [] []
-  simp only [zeros,kept,putBit,made,allZero,cost,Extent.marks_length,zero_bits,Pulse.pad]
+  simp only [zeros,Spindle.ForkStep.execute_zero,kept,putBit,made,allZero,cost,Extent.marks_length,zero_bits,Pulse.pad]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.seed_step

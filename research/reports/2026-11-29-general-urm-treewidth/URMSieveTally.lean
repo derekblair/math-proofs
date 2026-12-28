@@ -19,7 +19,7 @@ theorem fresh (f : Bool → Bool → Bool) (s : Head) (l r : List Bool) :
 /-- The selector supplies the width and remains available on its
 own head. The forward scan needs no second copy of the selectors. -/
 def seedHeads (s : Head) : Head × Head × ℕ :=
-  let v := Spindle.forkHeads (fun _ _ => false) s [] [] []
+  let v := Spindle.ForkStep.execute .zero s [] [] []
   (v.kept,v.made,v.work)
 
 theorem seedHeads_eq {d : ℕ} (k : Bus d) (f : List Bool) :
@@ -34,6 +34,7 @@ theorem seedHeads_eq {d : ℕ} (k : Bus d) (f : List Bool) :
   have free : v.made.free = [] := fresh (fun _ _ => false) s [] []
   have made : v.made = ⟨List.ofFn (zero d),[]⟩ := congrArg₂ Head.mk bits free
   have paid : v.work = forkFee d := congrArg Copies.extra projected
+  rw [seedHeads,Spindle.ForkStep.execute_zero]
   change (v.kept,v.made,v.work) = _
   rw [kept,made,paid]
 
