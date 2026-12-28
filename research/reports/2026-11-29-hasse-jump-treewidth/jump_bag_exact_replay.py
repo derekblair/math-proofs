@@ -1,8 +1,9 @@
 """Compare short certificates from rooted forests with exact elimination.
 
 Enumerate all labelled forests for small inputs, including disconnected
-ones. For the larger controls use a single specified forest. This tests
-existence on the examples and gives no time bound for finding a forest.
+ones. For the larger controls use a single specified forest. Enlarge a
+minimum-width tape one vertex at a time and test all resulting widths.
+This gives no time bound for finding a forest.
 """
 
 from collections import Counter
@@ -66,6 +67,32 @@ def certificate(edges, rooted):
     return measured, tape
 
 
+def width_range(n, edges, first, actual, tape, stats):
+    """Extend one minimizer, preserving every postorder tag and position."""
+    tags = [tip for tip, _ in tape]
+    assert len(tags) == 2*n + 1
+    maximum = max(n-1, 0)
+    limit = min(maximum, 5*(first+1))
+    passing = []
+    for k in range(actual, maximum+1):
+        assert [tip for tip, _ in tape] == tags
+        assert check(n, edges, tape) == k
+        stats["widths tested"] += 1
+        if report_bit(n, edges, first, k, tape):
+            passing.append(k)
+            stats["widths passing"] += 1
+        else:
+            assert k > limit
+            stats["over limit"] += 1
+        if k < maximum:
+            longest = max((row for _, row in tape), key=len)
+            assert len(longest) == k+1
+            x = next(i for i in range(n) if i not in longest)
+            tape = [(tip, row if x in row else (x,) + row) for tip, row in tape]
+            stats["enlargements"] += 1
+    assert passing == list(range(actual, limit+1))
+
+
 def compare(n, edges, forests, stats):
     graph = set(edges) | {(y, x) for x, y in edges}
     actual = exact_width(n, graph)
@@ -83,7 +110,7 @@ def compare(n, edges, forests, stats):
         if k < best:
             best, witness = k, tape
     assert best == actual and first <= best <= width(produced)
-    assert report_bit(n, edges, first, best, witness)
+    width_range(n, edges, first, actual, witness, stats)
     stats["orders"] += 1
     stats["smaller first guess"] += first < actual
     stats["wider producer"] += actual < width(produced)
@@ -107,10 +134,15 @@ def main():
     controls = Counter()
     chain = compare(7, tuple((x, x+1) for x in range(6)),
                     [forest((0, 0, 1, 2, 3, 4, 5))], controls)
+    assert controls["widths passing"] == 5 and controls["over limit"] == 1
     biclique = compare(7, tuple(product(range(3), range(3, 7))),
                        [forest((0, 0, 1, 2, 2, 2, 2))], controls)
     assert chain == (0, 1, 4) and biclique == (1, 3, 6)
+    assert controls["widths passing"] == 9 and controls["over limit"] == 1
     print("first guess, exact certificate, producer", chain, biclique)
+    print("all width ranges", {key: stats[key] + controls[key] for key in
+                               ("orders", "enlargements", "widths tested",
+                                "widths passing", "over limit")})
 
 
 if __name__ == "__main__":
