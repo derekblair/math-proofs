@@ -419,6 +419,8 @@ import HasseViewIndex
 import HasseViewDrive
 import HassePairedViews
 import HasseRecorderView
+import HasseViewTags
+import HassePairedTags
 import HassePacketRecord
 import HassePairedTileReplay
 import HasseTileReplay
@@ -799,6 +801,8 @@ open Lean
     `HasseViewDrive,
     `HassePairedViews,
     `HasseRecorderView,
+    `HasseViewTags,
+    `HassePairedTags,
     `HassePacketRecord,
     `HassePairedTileReplay,
     `HasseTileReplay,
@@ -4479,6 +4483,12 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.view_compiled
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.indexRest_spec
 #print axioms HasseCounting.Stack.Replay.Batch.Tile.Solid.before_eq
+#print axioms HasseCounting.Stack.Replay.Batch.TileView.solid_recode
+#print axioms HasseCounting.Stack.Replay.Batch.recode_exact
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.tag_tiles
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.observe_tags
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.tag_count
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.tag_queries
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.packets_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.replay_tiles
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.empty_tile_replay
