@@ -1,4 +1,4 @@
-import URMStorageFiles
+import URMStorageControlPick
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
 open Routing
@@ -12,9 +12,9 @@ variable {n m j : ℕ} {b s : List Bool} {v : Files}
 /-- Each hit has its own output head. The empty stack left by
 settling the hit stays with its pack for the next pass. -/
 def readPin (u : List Bool) (v : Files) (x : Wire) : Value :=
-  let a := capture x.edges [] v.bank
+  let a := stepped x.edges [] v.bank
   let y := resolve x.base (applyEdge u x.base) a.hit
-  let c := capture x.regs [] v.regs
+  let c := stepped x.regs [] v.regs
   ⟨resolve y id c.hit,⟨a.data,c.data⟩⟩
 
 theorem readPin_spec (ok : readyFiles v n m b s) (x : PinWord n m j) :
@@ -24,8 +24,8 @@ theorem readPin_spec (ok : readyFiles v n m b s) (x : PinWord n m j) :
       readyFiles z.files n m b s ∧
       z.files.work ≤ v.work+(32*k+9*(m+j)+6) ∧
       z.files.space ≤ v.space+7*k := by
-  obtain ⟨hit,bank,fee,cap⟩ := reuse_pick ok.1 x.edges
-  obtain ⟨seen,regs,paid,room⟩ := reuse_pick ok.2 x.regs
+  obtain ⟨hit,bank,fee,cap⟩ := stepped_spec ok.1 x.edges
+  obtain ⟨seen,regs,paid,room⟩ := stepped_spec ok.2 x.regs
   have edge := hit_eq (socket_lossless n)
     (fun y => ⟨y.allowed,⟨y.weight,x.base.data.residue⟩⟩) x.base
     (applyEdge (marks (2+(n+1))) (record (cellLayout n m) x.base)) (edge_eq x.base)
@@ -39,7 +39,7 @@ theorem readPin_spec (ok : readyFiles v n m b s) (x : PinWord n m j) :
     exact (Nat.add_le_add cap room).trans (le_of_eq (by ring))
 
 def bypassPin (v : Files) (base edges : List Bool) : Value :=
-  let a := capture edges [] v.bank
+  let a := stepped edges [] v.bank
   ⟨invert (resolve base (applySkip base) a.hit),⟨a.data,v.regs⟩⟩
 
 theorem bypassPin_spec (ok : readyFiles v n m b s) (x : PinWord n m j) :
@@ -48,7 +48,7 @@ theorem bypassPin_spec (ok : readyFiles v n m b s) (x : PinWord n m j) :
       readyFiles z.files n m b s ∧
       z.files.work ≤ v.work+(32*bankSize n m+9*m+3) ∧
       z.files.space ≤ v.space+7*bankSize n m := by
-  obtain ⟨hit,bank,fee,cap⟩ := reuse_pick ok.1 x.edges
+  obtain ⟨hit,bank,fee,cap⟩ := stepped_spec ok.1 x.edges
   have edge := hit_eq (socket_lossless n) (fun y => ⟨y.required,x.base.data⟩)
     x.base (applySkip (record (cellLayout n m) x.base)) (skip_eq x.base) m x.edges ⟨[],b⟩ 0
   refine ⟨?_,⟨bank,ok.2⟩,?_,?_⟩

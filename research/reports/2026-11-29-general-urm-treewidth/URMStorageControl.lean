@@ -47,7 +47,7 @@ def move : Node → Option (ℕ × Node)
 /-- The two costs are external readings of a cumulative meter. -/
 inductive Path : Node → ℕ → Node → ℕ → Prop where
   | stop (x p) : Path x p x p
-  | tick {x y z p q k} (go : move x = some (k,y))
+  | tick {x y z : Node} {p q k : ℕ} (go : move x = some (k,y))
       (tail : Path y (p+k) z q) : Path x p z q
 
 theorem Path.join {x y z : Node} {p q u : ℕ}
@@ -57,4 +57,4 @@ theorem Path.join {x y z : Node} {p q u : ℕ}
   | tick go _ ih => exact Path.tick go (ih b)
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
-#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Path
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Path.join

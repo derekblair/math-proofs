@@ -807,6 +807,14 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMSpindleSplitProbe \
         URMStoragePush \
         URMStorageFiles \
+        URMStorageControl \
+        URMStorageControlRead \
+        URMStorageControlRows \
+        URMStorageControlTurn \
+        URMStorageControlOrder \
+        URMStorageControlDecrease \
+        URMStorageControlRun \
+        URMStorageControlPick \
         URMStoragePin \
         URMStorageIssue \
         URMStorageParser \
@@ -850,6 +858,6 @@ for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundar
     urm-dispatch-audit.py urm-counter-tape-audit.py urm-width-bank-audit.py urm-forward-audit.py urm-pulse-audit.py \
     urm-serial-audit.py urm-serial-index-audit.py urm-memory-audit.py urm-frame-audit.py urm-extent-audit.py urm-ribbon-audit.py \
     urm-delivery-audit.py urm-raw-audit.py urm-raw-index-audit.py urm-spindle-pick-audit.py \
-    urm-spindle-split-audit.py urm-spindle-register-audit.py; do
+    urm-spindle-split-audit.py urm-spindle-register-audit.py urm-spindle-control-audit.py; do
   python3 "$dir/$file"
 done
