@@ -16,7 +16,9 @@ theorem amplify (k t L : ℕ) (h : 2 ≤ L) :
     Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
   calc
     _ ≤ 32*ceiling k t L := by omega
-    _ = (L^k * 32)*2^e := by unfold ceiling e; ring
+    _ = (L^k * 32)*2^e := by
+      change 32*(L^k * 2^e) = _
+      rw [← mul_assoc,mul_comm 32]
     _ ≤ ceiling (k+5) t L := by
       rw [ceiling,pow_add]
       exact Nat.mul_le_mul (Nat.mul_le_mul_left _ scalar)

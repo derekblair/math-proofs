@@ -1,7 +1,8 @@
 import URMSpoolGroups
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool
-open KeyBits.Canon Linker Linker.Template Linker.Producer URMChoice
+open Linker Linker.Template Linker.Producer
+open KeyBits.Canon (rawFinish)
 variable {b w n m : ℕ} {α β : Type}
 
 def emitFixed (w n : ℕ) (r : ResultRow b m) :=

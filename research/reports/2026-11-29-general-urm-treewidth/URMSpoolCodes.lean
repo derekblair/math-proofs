@@ -24,14 +24,15 @@ theorem feedCodes_eq (fit : Fintype.card (Summary.Bits.Pins a E) < 2^d)
 
 /-- An occupied slot suppresses the entire group before any field
 is sent. The previous trial allowance still includes all its trials. -/
-def emitAdd (w n m : ℕ) (x : Fin b) (u : State b) (z : Bank) :=
-  let s := u.2.2
-  if s.1 x then z else
-    let y := feedCodes s.1 (insertion u.2.1) (Introduce.cells s) (insert_room s) (insertInput s)
-      (source_ok s.1 (insertion u.2.1) (Introduce.cells s) (insertTest s) (insertTest_iff s)
-        (insert_room s) _ _ (insertInput_eq s (insert_room s)))
-      (fun c => emitFixed w n (m := m) (⟨u.1,u.2.1,(insertTrial s x c).value⟩,0,1)) z
-    emitFixed w n (m := m) (u,0,1) y
+def emitAdd (w n m : ℕ) (x : Fin b) (u : State b) : Bank → Bank :=
+  fun z =>
+    let s := u.2.2
+    if s.1 x then z else
+      let y := feedCodes s.1 (insertion u.2.1) (Introduce.cells s) (insert_room s) (insertInput s)
+        (source_ok s.1 (insertion u.2.1) (Introduce.cells s) (insertTest s) (insertTest_iff s)
+          (insert_room s) _ _ (insertInput_eq s (insert_room s)))
+        (fun c => emitFixed w n (m := m) (⟨u.1,u.2.1,(insertTrial s x c).value⟩,0,1)) z
+      emitFixed w n (m := m) (u,0,1) y
 
 theorem emitAdd_spec (w n m : ℕ) (x : Fin b) (u : State b) :
     Handles (seedField w n m) (addGroup w n m x u) (emitAdd w n m x u) := by
@@ -46,14 +47,15 @@ theorem emitAdd_spec (w n m : ℕ) (x : Fin b) (u : State b) :
       (fixed_fold w n (insertTrial u.2.2 x)
         (fun y => ((⟨u.1,u.2.1,y⟩,0,1) : ResultRow b m)) (insertList u.2.2).value)
 
-def emitJoin (w n m : ℕ) (u v : State b) (z : Bank) :=
-  let s := u.2.2
-  let t := v.2.2
-  feedCodes s.1 finSumFinEquiv.symm (RowJoin.orders s t) (join_room s v.2.1)
-    (joinInput s t)
-    (source_ok s.1 finSumFinEquiv.symm (RowJoin.orders s t) (joinTest s t) (joinTest_iff s t)
-      (join_room s v.2.1) _ _ (joinInput_eq s t (join_room s v.2.1)))
-    (fun c => maybeRow w n (KeyBits.Canon.rawFinish 0 (1 : Word m)) (joinTrial s t c).value) z
+def emitJoin (w n m : ℕ) (u v : State b) : Bank → Bank :=
+  fun z =>
+    let s := u.2.2
+    let t := v.2.2
+    feedCodes s.1 finSumFinEquiv.symm (RowJoin.orders s t) (join_room s v.2.1)
+      (joinInput s t)
+      (source_ok s.1 finSumFinEquiv.symm (RowJoin.orders s t) (joinTest s t) (joinTest_iff s t)
+        (join_room s v.2.1) _ _ (joinInput_eq s t (join_room s v.2.1)))
+      (fun c => maybeRow w n (KeyBits.Canon.rawFinish 0 (1 : Word m)) (joinTrial s t c).value) z
 
 theorem emitJoin_spec (w n m : ℕ) (u v : State b) :
     Handles (seedField w n m) (joinGroup w n m u v) (emitJoin w n m u v) := by
