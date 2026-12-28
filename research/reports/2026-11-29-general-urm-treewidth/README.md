@@ -1986,6 +1986,45 @@ gate, traffic and control totals and the [waiting operand charge](URMForestSaved
 for both walks. The [signed report](SIGNED-COUNTING.md)
 gives the formulas.
 
+### From the producer to a session on bit strings (PARTIAL, Lean UNVERIFIED)
+
+[Six generated transfers](URMRawInput.lean) carry the program,
+guarded bank, unary precision word, two masks and size selector.
+The [receiver](URMRawRequest.lean) takes those six bit strings and
+one rank or unrank request. It obtains the edge count from the
+force word and the instruction count from the restored program.
+Its [block loop](URMRawStep.lean) reads the flags, both seeds and
+the four selector lists. The [sweeps](URMRawSelect.lean) retain
+the first selected word, continue to exhaustion and restore the
+file. A [lock bit](URMRawStore.lean) distinguishes a zero-width
+hit from a miss. The [physical pass](URMRawFind.lean) costs at
+most $j(32d+9)+3$ for $j$ rows of width $d$, including rewinding
+and delivery. Both [arithmetic alternatives](URMRawBypass.lean) operate on
+the live bit, score and histogram split from the raw words.
+
+A [field reader](URMSpindleRead.lean) with six tape heads handles
+padding and renewal. The [space estimate](URMSpindleSpace.lean)
+counts vacated cells at every transition. For a [conditioned
+probe](URMRawBank.lean), a copy of the required mask drives
+[repeated socket reads](URMSpindleReplay.lean) on the same heads.
+The ordered data, restored source and returned timer feed the
+next operations. The [sum over a solve](URMRawSum.lean) counts
+the program and file reads separately from score scratch.
+The [combined sum](URMRawBill.lean) replaces file fields by
+full selector passes, counting each field once. It fits the
+earlier allowance even for short input tapes.
+
+The [result](URMRawSolver.lean) states the optimum, histogram and
+restricted inverse laws for the actual answer and request words.
+It assumes a valid rooted nice decomposition, the weight bound
+and correctly shaped words. The inverse laws require the two
+masks to be subsets of the introduced edges. The [common
+bound](URMRawUniform.lean) covers delivery and the additional
+routing allowances in both directions. The producer still takes
+dimensions and the request is supplied as bits. A single physical
+trace covering the producer, evaluator and all intermediate
+storage remains open.
+
 The full bit-time proof remains written only. Open costs include
 other field transfers, physical access to other stacks and remaining reader buffers,
 routing dimension words to writers, generating the port layouts
@@ -2001,11 +2040,27 @@ serial table counters, width generation, forward evaluation,
 serial arithmetic, conditioned banks, packed field scans,
 indexing, the full-plan sign comparison, generated row transfers
 and instruction count recovery, followed by input-derived timers,
-marker moves and storage bounds at instruction boundaries. The
+marker moves, storage bounds at instruction boundaries, six
+delivery traces and the raw word session. The
 coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending.
 
 ### Finite checks
+
+The [delivery check](urm-delivery-audit.py) covered 108 channels
+on 18 named sessions. The [raw evaluator](urm-raw-audit.py)
+checked 630 arbitrary programs and eight assembled solves.
+The [physical selector](urm-spindle-pick-audit.py) passed
+15,240 cases, including 5,080 multi-hit masks. The same
+check repeated the program and named session tests with
+physical passes in every lookup.
+The [index check](urm-raw-index-audit.py) tested 15,240 batches
+with stale free cells and 10,394 bank updates. It compared
+40 probes and eleven index round trips with enumerated
+families. For transfers above 96 bits these checks replayed
+logical addresses without expanding the unary commands.
+Lean remains **UNVERIFIED**. The [paper source](../../../preprints/general-urm-treewidth/paper.tex)
+includes these results and the PDF rebuild is pending on bakkie.
 
 The [controller replay](urm-ribbon-audit.py) checked 1,890
 setups, 21,731 bank changes and every register in 1,050

@@ -3331,6 +3331,158 @@ sum with the earlier frame, extent and serial charges.
 The proofs compare counters and allowances. A physical
 execution trace for the entire computation remains open.
 
+**Six incoming words (PARTIAL, Lean UNVERIFIED).** Start at
+[Handoff.readInput](URMHandoffInput.lean) with the named input
+and its dimensions. For each word generate the write and read
+tracks, run the memory scanner, retain the chronological
+readback and [release the spare memory](URMDeliveryRelay.lean).
+A $d$-bit transfer costs $D(d)=49\binom{d}{2}+126d+7$. The
+last $3d+1$ is the release. With $T$ program bits, $g$ guard
+bits and $H=m(n+3)$ bank bits the six charges sum to
+
+$$
+D(B)+D(T)+D(g+H)+2D(m)+D(m+1)+4(3m+1).
+$$
+
+The last term covers both endpoints of the two masks and
+selector. The [typed interface](URMDeliveryRun.lean) reads
+those ports back into buses. The [raw interface](URMRawInput.lean)
+leaves the words on tapes and retains the same allowance.
+The request itself is an index or matching on a separate
+input tape. Only one direction runs.
+
+Let $R$ be the named input length plus $B+2$ and $Y$ the
+previous sum including the ribbon charge. The [program and
+guard](URMDeliveryLedger.lean) fit the serial invoice together
+on either branch, and $H+1\le R$. All six lengths fit $u=R+Y$.
+The [transfer estimate](URMDeliveryBounds.lean) is therefore
+$150u^2+768u+42$. The square estimate gives room for $53u^2$
+and the next factor of 21 absorbs delivery plus $Y$ since
+$u\ge2$. For previous degree $k$ this gives
+[degree $2(k+280)+15$](URMDeliveryUniform.lean).
+
+**Field heads and socket batches (PARTIAL, Lean UNVERIFIED).**
+The [field machine](URMSpindleHead.lean) uses the live and
+vacated portions of six stacks. Gathering moves one timer mark,
+returns a fresh mark and saves a real source bit when present.
+Put the bit, or a padding zero, on scratch. The second phase
+moves scratch onto the ordered stack. The [trace](URMSpindleTrace.lean)
+has $2d+2$ transitions on $d$ marks. At source length $a$ the
+[exact cost](URMSpindleExact.lean) is $17d+2-4\max(0,d-a)$.
+The four units saved per padded position come from replacing
+a pop and a push by a failed observation. The [potential](URMSpindleSpace.lean)
+adds four times the unread timer length and the scratch length
+to the number of physical cells. It never increases. With fresh
+heads each prefix fits $5d$ cells plus the original cursor
+contents. [Reuse](URMSpindleReuse.lean) permits arbitrary stale
+bits on the free sides.
+
+For a [probe](URMRawProbe.lean) copy the required mask and
+process one socket per copied bit, including zero bits.
+[Exchange](URMSpindleCycle.lean) the two timer heads and
+turn each ordered field onto a common stack. The [batch](URMSpindleBatch.lean)
+accumulates the padded input prefix in reverse. [Rewind and
+turn](URMSpindleSettle.lean) to restore the entire original
+bank and deliver that prefix above any destination suffix.
+The [result](URMSpindleReplay.lean) for $j$ rows of width $d$
+costs at most $j(32d+6)+3$ and adds at most $7jd$ cells at
+exit. The row tape retains its capacity. The [bank reader](URMRawLoad.lean)
+specializes this to $j=m$ and $d=n+3$. Including the row copy
+gives $32H+24m+6$. The [update](URMRawBank.lean) takes the
+returned socket timer and ordered prefix, keeping the full-bank
+timer parked. Adding $5H$ for renewal and $3H+1$ for release
+still fits $64(H+1)$. The earlier serial fee for changing the
+two flags and copying the weight remains.
+
+**Execution on words (PARTIAL, Lean UNVERIFIED).** The
+[session](URMRawRequest.lean) takes only the six strings and
+the tagged request. Numerical counters do not drive it.
+[Measure and recover](URMRawSetup.lean) as before, returning
+the disabled cell and no index word on rejection. A successful
+[block read](URMRawParse.lean) yields two flags and two raw
+triples. Each triple holds a cell, edge selectors and register
+selectors. A [latch](URMRawLatch.lean) retains the first hit
+during a full file sweep. [Resolve](URMRawSelect.lean) that row
+once. On a socket hit replace the live bit and score, keeping
+the seed histogram. A fresh [register sweep](URMRawLookup.lean)
+can replace the entire cell. The bypass uses the required bit
+and the saved seed data. This works for multi-hot words and
+for padding since [re-encoding](URMRawRecord.lean) preserves
+every pattern.
+
+The [physical latch](URMRawStore.lean) holds a bit and a
+stack. On the first set bit [turn the ordered word onto the
+stack](URMSpindlePickTurn.lean). Drain it in every other case.
+The bit records whether any hit occurred, even for width zero.
+The [per-row bound](URMSpindlePick.lean) is $22d+9$, allowing
+three operations each for the selector pop and lock logic.
+The [scan](URMRawScan.lean) empties the selector head while
+preserving its capacity. For $j$ rows, [rewind and deliver](URMRawFind.lean)
+on the returned heads. The stored word and saved source each
+have length at most $jd$. Thus the two turns and last selector
+test add at most $10jd+3$, giving $j(32d+9)+3$ in all.
+At exit the increase in physical cells is at most $7jd$.
+
+[Remove two marks](URMRawParts.lean) from a socket timer copy
+to read the score just after the live bit. The remaining
+suffix supplies the histogram. [Run both alternatives](URMRawBypass.lean)
+on the three strips, reassemble and switch. Separate copies
+of the left seed and edge selectors support the [bypass](URMRawIssue.lean).
+The [loop](URMRawStep.lean) and [terminal pin](URMRawPlay.lean)
+preserve answer bits, source suffix, program, bank, timers,
+reads and writes. [Suffix length](URMRawExtent.lean) is the
+excess over $T$, hence zero on an assembled program.
+
+Extract the target from a copy of the first answer. At each
+decision [read the marker](URMRawShift.lean), [stage the
+masks](URMRawMasks.lean), test the exclusion branch, and
+[subtract or accumulate](URMRawIndex.lean). The [unrank](URMRawDown.lean)
+and [rank](URMRawUp.lean) loops thread the restored inputs
+through the probes. The [comparison](URMRawSession.lean)
+identifies the result words with the earlier maps and the
+paid counter with the previous ribbon allowance. The
+[solver](URMRawSolver.lean) states the optimum, histogram and
+restricted inverse laws on valid named inputs with the same
+weight and mask hypotheses. It makes no validation claim for
+arbitrary word shapes.
+
+[Sum](URMRawSum.lean) the field charges at the actual block
+states. There are $7j+3jm+j(j-1)$ program and file fields
+before the last pin after $j$ blocks. Including the last pin
+gives at most $17A'+2(7r+3+O)$, within $U$. This excludes the
+extra score splits. For a second sum replace the file field
+charges by [five physical passes](URMRawPickCosts.lean) in
+each block and two in the last pin. The two stops per program
+field give $14r+6$ and the fixed tests add $3(5r+2)$.
+The [combined charge](URMRawBill.lean) for program reads and
+selections is at most $32A'+9O+29r+12\le U$, with no repeated
+field charges. Write $F(d)=18d+3$ and set
+
+$$
+\begin{aligned}
+L(d)&=F(d)+4+(17d+2)+3(3d+1)+6,\\
+J&=5L(n+3)+5F(c)+6(12c+4)+8(3c+1)+20.
+\end{aligned}
+$$
+
+In the written account $L$ covers a clock copy, two removals,
+a score field, three drains and flag handling. Allow five such
+operations, five copies, six assembly passes, eight releases
+and fixed control per block or terminal pin. This includes
+slack for target and selector copies and the initial zero
+rank. The [extra allowance](URMRawCharge.lean) is
+$(r+1)J+3A'+2O+(32A'+9O+3(5r+2))\le9U$, since
+$J\le512(c+1)$ and $O\le A'$. This retains the earlier
+disposal and latch tests and conservatively allows for
+all selection passes again. Acceptance
+uses this allowance $m+1$ times, rejection zero. A further
+factor of 21 gives [degree $2(k+280)+20$](URMRawUniform.lean)
+for both directions with the earlier terms retained.
+The full interpretation of these allowances as physical
+operations remains written only. The six delivery traces
+and local head traces still need to be composed with the
+rest of the solver.
+
 A unit per visit remains. The counts assume free constants,
 fixed port layouts and wiring. Open costs include other field
 transfers, remaining reader buffers, physical access to the other stacks,
@@ -3352,6 +3504,53 @@ renewable timers, bank updates and instruction boundary storage.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
+
+The [delivery replay](urm-delivery-audit.py) checked every
+word through eight bits in both tape and bus mode, 1,022
+transfers. On 18 named sessions the 108 channels cost
+473,926,546,838 against 2,911,729,597,428. It checked the
+bit scanner on 96 channels. For the 12 words longer than
+96 bits it streamed the logical addresses and accounted for
+unary lengths without expanding the commands.
+
+The [raw reader replay](urm-raw-audit.py) checked 57,232
+transitions across 7,154 adjacent field reads, including
+4,722 padded positions. It tested 10,108 selector cases,
+4,850 with several hits. It compared each register and
+output with the integer interpreter in 630 arbitrary solves
+and eight assembled solves on four trees. The arbitrary
+programs included 210 short code tapes and 159 short banks.
+
+The [index replay](urm-raw-index-audit.py) checked 9,362 mask
+stages, 5,461 subtractions, 10,922 additions, 15,240 batches
+on stale free cells and 10,394 conditioning passes. On nine
+named inputs, four of the 26 sessions rejected and 22 made
+eleven round trips against direct enumeration. Six round
+trips used strict restrictions and one had a negative optimum.
+All 40 probe counts agreed. Renewing the timer and releasing
+the temporary bank together with the copy and replay cost
+22,872 against 35,328 reserved. The extra routing allowance
+was 855,326,966 against nine times the paid counter of
+1,494,251,170.
+
+The [physical selector replay](urm-spindle-pick-audit.py)
+checked 15,240 cases including 3,844 padded, 5,080 multi-hit
+and 2,794 successful zero-width selections. With $j$ rows of
+width $d$, $w$ retained bits and $p$ padded positions, it
+observed $25jd+7w+9j+3-9p$ operations. This equality is a
+finite check. The Lean draft gives the upper bound. Repeating
+the program and index tests with physical selection gave
+the following sums over program fields and complete passes.
+
+| Sample | Evaluations | Passes | Work | Bound |
+|---|---:|---:|---:|---:|
+| Arbitrary programs | 630 | 10,710 | 6,998,103 | 9,785,160 |
+| Four assembled trees | 8 | 3,236 | 70,323,970 | 91,092,324 |
+| Named sessions including probes | 62 | 30,404 | 581,230,876 | 753,180,032 |
+
+The last row includes 6,056 blocks and 1,079,952 offered rows.
+The replays share assembly, arithmetic and reference routines.
+These checks provide finite evidence only.
 
 The [controller replay](urm-ribbon-audit.py) tested 1,890
 setups with edge counts through 129 and precision through

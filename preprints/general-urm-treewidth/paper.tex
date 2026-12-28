@@ -4911,6 +4911,17 @@ bit and score, preserving the seed histogram. A bypass reads
 the required bit, retaining both data fields before inverting
 the live bit. These rules apply to arbitrary selector patterns.
 
+For each selector pop, take the ordered word to the output
+stack only if this bit is set and the lock is clear. Otherwise
+drain it. The lock is the disjunction of all bits read so far,
+so it also distinguishes an empty selected word from a miss.
+With $k$ selectors and width $d$, each iteration costs at most
+$22d+9$, including the pop and three Boolean operations.
+Rewind the file and deliver the retained word. These turns
+and the final selector test cost at most $10kd+3$. Thus a
+pass costs at most $k(32d+9)+3$ and adds at most $7kd$ cells
+at exit, with unchanged capacity on the selector tape.
+
 For arithmetic remove two marks from a copy of the socket
 timer. Read that many score positions following the live bit.
 The remaining suffix is the histogram. The serial operations
@@ -4933,6 +4944,16 @@ Sum the six-head costs of the program and file reads along
 the block states. Before the terminal pin, the first $j$
 blocks use $7j+3jm+j(j-1)$ fields. With the pin the sum of
 these charges is at most $17A'+2(7r+3+O)$, already within $U$.
+Replace the file fields in this sum by the full selection
+passes. Five passes per block and two in the last pin give
+\[
+ 32A'+9O+29r+12\le U
+\]
+as a bound on program reads and selections together. Indeed,
+each program field contributes two stops, giving $14r+6$,
+and the selection passes contribute $3(5r+2)$ fixed tests.
+The inequality uses $O\le A'$. Both estimates exclude score
+splitting and arithmetic.
 For additional routing use $F(d)=18d+3$ and
 \[
 \begin{aligned}
@@ -4946,8 +4967,12 @@ conversions and two arithmetic splits. The terminal allowance
 also covers extracting the target or probe score. The other
 terms provide copies, assembly passes, releases and control,
 including the extra rank initialization. Since $n+3\le c$,
-$J\le512(c+1)$. With disposal and latch tests the extra
-allowance per evaluation is $(r+1)J+3A'+2O\le9U$.
+$J\le512(c+1)$. Retain the earlier disposal and latch allowances
+and reserve the full selection passes again to cover any overlap
+with the earlier work. The extra allowance per evaluation is
+\[
+ (r+1)J+3A'+2O+\bigl(32A'+9O+3(5r+2)\bigr)\le9U.
+\]
 It is used $m+1$ times on acceptance and zero on rejection.
 If the earlier sum has common degree $k$, the six transfers
 and this allowance fit degree $2(k+280)+20$ by the square
@@ -5318,6 +5343,14 @@ All 40 probe counts agreed with enumeration. Their bank copy,
 replay, renewal allowance and release totalled 22,872 against
 35,328 reserved. These replays share the producer, arithmetic
 and earlier references. They give finite evidence only.
+
+The physical selector passed 15,240 cases with stale cells,
+including 5,080 with several hits and 2,794 with a hit of
+width zero. Repeating the named walks with this selector
+gave 62 evaluations, 6,056 blocks and 30,404 selection passes.
+Program reads and full selections together cost 581,230,876
+against the bound of 753,180,032. These totals count the
+file fields inside the selections only once.
 
 A further replay evaluated the canonicalization circuit on all
 27,386 raw rows of fourteen nonempty small dimension triples.
