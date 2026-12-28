@@ -21,7 +21,7 @@ theorem surveys_affine (d : Bool) (h : ℕ) : AffineCounts (surveys d h) := by
     simp only [surveys,findPrice,transposePrice,namePrice,compareFee,Bool.false_eq_true,ite_false]
     ring
   | true =>
-    simp only [surveys,findPrice,transposePrice,namePrice,markPrice,ite_true]
+    simp only [surveys,findPrice,transposePrice,namePrice,markPrice,if_pos (rfl : true = true)]
     ring
 
 def overhead (d : Bool) (h u p n e : ℕ) :=
@@ -41,7 +41,7 @@ theorem joint_eq (n e h u r p : ℕ) :
 
 theorem mixed_eq (n e h u r p : ℕ) :
     mixedPrice n e h u r p = withWindow true n e h u r p := by
-  simp only [mixedPrice,autoPrice,price,both,withWindow,overhead,surveys,ite_true]
+  simp only [mixedPrice,autoPrice,price,both,withWindow,overhead,surveys,if_pos (rfl : true = true)]
   ring
 
 def bitPrice (d : Bool) (n e h u r p : ℕ) :=
