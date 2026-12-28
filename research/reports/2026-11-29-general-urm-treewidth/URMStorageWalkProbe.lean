@@ -1,5 +1,4 @@
-import URMStoragePlay
-import URMSpindleSplitProbe
+import URMStorageLedgerEnd
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
 open Routing
@@ -8,10 +7,10 @@ variable {n m : ℕ}
 
 /-- Supply copies for the bank, masks and decision words. -/
 def walkCopy (xs : List Bool) :=
-  Spindle.projectFork (Spindle.copyHead ⟨xs,[]⟩ [] [] [])
+  portCopy xs
 
 theorem walkCopy_eq (xs : List Bool) : walkCopy xs = duplicate xs :=
-  Spindle.fork_project (fun _ x => x) ⟨xs,[]⟩ [] [] []
+  portCopy_eq xs
 
 def walkDrain (xs : List Bool) := (Spindle.drain ⟨xs,[]⟩).1.live
 
@@ -48,29 +47,30 @@ def conditionRead (timer d : List Bool) (x : FileRead) : Patched :=
 /-- Extract and retain the objective and selector on physical
 heads. Their fees belong to the separate local allowance. -/
 def filteredReply (c : Context) (a : Patched) (y : PlayedBits) (released : List Bool) :
-    ReplyBits :=
+    ReplyBits × ℕ :=
   let u := Spindle.scoreHeads ⟨y.next.socket,[]⟩ ⟨y.bits,[]⟩
   let w := Spindle.copyHead ⟨c.objective,[]⟩ [] [] []
   let k := Spindle.copyHead ⟨c.selector,[]⟩ [] [] []
   let z := filterCore w.made.live k.made.live (Spindle.strips u.output)
   let p := c.tapes.paid+(allowance y+64*(a.reads+1))
   let t : Supply := ⟨renewSocket y.next u.socket.live,a.timer,y.code,a.original,p⟩
-  ⟨z.bits,⟨w.kept.live,k.kept.live,t⟩,released⟩
+  (⟨z.bits,⟨w.kept.live,k.kept.live,t⟩,released⟩,u.work+w.work+k.work)
 
 /-- One load and one play. The first projection carries the
 original allowance and the second accounts for the work done. -/
-def walkProbe (c : Context) (q d : List Bool) : ReplyBits × ℕ :=
+def walkProbe (c : Context) (q d : List Bool) : ReplyBits × Bill :=
   let s := c.tapes
   let x := walkLoad s.timers.socket s.bank q
   let a := conditionRead s.bankTimer d x
-  let y := Storage.play (renewSocket s.timers a.socket) s.code a.bits
-  (filteredReply c a y.1 (walkDrain y.1.bank),y.2+bankWork x)
+  let y := measuredPlay (renewSocket s.timers a.socket) s.code a.bits
+  let z := filteredReply c a y.1 (walkDrain y.1.bank)
+  (z.1,⟨y.2.storage+bankWork x,y.2.ports+z.2⟩)
 
 theorem walkProbe_spec (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b : List Bool)
     (p : ℕ) (q d : Bus m) :
     let c := context w k r t b p
     let z := walkProbe c (List.ofFn q) (List.ofFn d)
-    z.1 = probeBits c (List.ofFn q) (List.ofFn d) ∧ z.2 ≤ probeReserve n m r := by
+    z.1 = probeBits c (List.ofFn q) (List.ofFn d) ∧ covered z.2 (probeReserve n m r) := by
   let c := context w k r t b p
   let x := loadBank (marks (2+(n+1))) b (List.ofFn q)
   let a := patchBits (marks (2+(n+1))) (marks (bankSize n m)) b (List.ofFn q) (List.ofFn d)
@@ -81,11 +81,16 @@ theorem walkProbe_spec (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b : List Boo
   rw [← Spindle.probeHeads_eq]
   simp only [walkProbe,walkLoad_eq,walkDrain_eq]
   let f := fun y : PlayedBits => filteredReply c a y (clearTape y.bank)
-  change f (Storage.play u t a.bits).1 = f (playBits u t a.bits) ∧
-    (Storage.play u t a.bits).2+bankWork x ≤ probeReserve n m r
-  obtain ⟨out,cost⟩ := Storage.play_spec n m r t a.bits
-  rw [clock,out]
-  exact ⟨rfl,Nat.add_le_add cost (bankWork_le n b q)⟩
+  change (f (measuredPlay u t a.bits).1).1 = (f (playBits u t a.bits)).1 ∧
+    covered ⟨(measuredPlay u t a.bits).2.storage+bankWork x,
+      (measuredPlay u t a.bits).2.ports+(f (measuredPlay u t a.bits).1).2⟩ (probeReserve n m r)
+  obtain ⟨out,files,ports⟩ := measuredPlay_spec n m r t a.bits
+  have endFee : (f (playBits u t a.bits)).2 ≤
+      splitFee (2+(n+1))+forkFee (n+1)+forkFee (m+1) :=
+    Spindle.probeHeads_le w k r t b p q d
+  rw [clock] at endFee ⊢
+  rw [out]
+  exact ⟨rfl,cover_probe files ports (bankWork_le n b q) endFee⟩
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.bankWork_le

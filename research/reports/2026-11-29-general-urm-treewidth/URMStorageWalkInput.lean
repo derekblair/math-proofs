@@ -10,7 +10,7 @@ open Linker Forest.Stream URMTreewidth
 /-- Transfer all six words exactly once. Keep the transfer bill
 separate from the storage counter inside the guard. -/
 def deliver (bs : List Bool) (s : Dense.Streams m) (k : Bus (m+1)) (a : Request) :
-    Receipt × ℕ :=
+    Receipt × Bill :=
   let b := Delivery.sendTape bs
   let t := Delivery.sendTape s.tape
   let i := Delivery.sendTape s.input
@@ -24,7 +24,7 @@ theorem deliver_spec (B g : ℕ) (s : Dense.Streams m) (k : Bus (m+1)) (a : Ques
     (input : s.input.length = g+bankSize (Nat.log 2 m+1+B) m)
     (code : s.tape.length = tapeBits (Nat.log 2 m+1+B) m s.steps) :
     let z := Storage.deliver (marks B) s k (request a)
-    z.1 = Raw.deliver (marks B) s k (request a) ∧ z.2 ≤ z.1.answer.paid := by
+    z.1 = Raw.deliver (marks B) s k (request a) ∧ covered z.2 z.1.answer.paid := by
   have h := runBits_spec B g s k a input code
   simp only [Storage.deliver,Raw.deliver,sendWord_eq,Delivery.sendTape_eq]
   refine ⟨?_,h.2⟩
@@ -43,7 +43,7 @@ theorem receive_spec (valid : td.RootValid G t) (B : ℕ)
     let z := Storage.receiveBits t B td.nodeCount (Fintype.card V) m
       (Allocation.namedInput B td a Q D) (marks B) k (request v)
     z.1 = Raw.receiveBits t B td.nodeCount (Fintype.card V) m
-      (Allocation.namedInput B td a Q D) (marks B) k (request v) ∧ z.2 ≤ z.1.answer.paid := by
+      (Allocation.namedInput B td a Q D) (marks B) k (request v) ∧ covered z.2 z.1.answer.paid := by
   let p := (Handoff.named t B td a Q D).1.previous.result
   exact deliver_spec B p.guard p.program.value k v
     (input_size valid B a Q D) (Extent.named_length valid B a Q D)

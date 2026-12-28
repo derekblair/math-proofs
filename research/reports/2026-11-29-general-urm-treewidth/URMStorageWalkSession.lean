@@ -5,17 +5,17 @@ open Routing
 open Memory.Frame (marks marks_succ)
 variable {n m : ℕ}
 
-def walkReply (js q d : List Bool) (z : Boot) (a : Request) (e : ℕ) : Answer × ℕ :=
+def walkReply (js q d : List Bool) (z : Boot) (a : Request) (e : Bill) : Answer × Bill :=
   let y := match a with
     | .unrank i => walkUnrank js z.next q d i e
     | .rank x => walkRank js z.next q d x e
   (⟨z.answer,some y.1.bits,y.1.paid⟩,y.2)
 
 theorem walkReply_spec (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b : List Bool)
-    (p : ℕ) (out : List Bool) (q d : Bus m) (a : Question m) (e : ℕ) (ok : e ≤ p) :
+    (p : ℕ) (out : List Bool) (q d : Bus m) (a : Question m) (e : Bill) (ok : covered e p) :
     let z := Boot.mk out (context w k r t b p)
     let y := walkReply (marks m) (List.ofFn q) (List.ofFn d) z (request a) e
-    y.1 = Raw.reply (marks m) (List.ofFn q) (List.ofFn d) z (request a) ∧ y.2 ≤ y.1.paid := by
+    y.1 = Raw.reply (marks m) (List.ofFn q) (List.ofFn d) z (request a) ∧ covered y.2 y.1.paid := by
   cases a with
   | unrank i =>
     obtain ⟨saved,cost⟩ := walkUnrank_spec w k r t b p q d i e ok
@@ -44,11 +44,11 @@ theorem walkScreen_eq (bs input force : List Bool) :
 
 /-- Rejection pays only for screening and the disabled cell.
 Otherwise carry the setup and marker charges into the first play. -/
-def runBits (bs t input force permit k : List Bool) (a : Request) : Answer × ℕ :=
+def runBits (bs t input force permit k : List Bool) (a : Request) : Answer × Bill :=
   let u := walkScreen bs input force
   if u.check.bad then
     let p := u.work+rejectWork u.info.exponent.length u.info.edges.length
-    (⟨disabled u.info,none,p⟩,p)
+    (⟨disabled u.info,none,p⟩,⟨p,0⟩)
   else
     let z := walkBoot u.info t u.check.bank k (u.work+markerWork u.info.edges.length)
     walkReply u.info.decisions u.force permit z.1 a z.2
@@ -59,10 +59,10 @@ theorem runBits_spec (B g : ℕ) (x : Dense.Streams m) (k : Bus (m+1)) (a : Ques
     let z := Storage.runBits (marks B) x.tape x.input (List.ofFn x.force) (List.ofFn x.permit)
         (List.ofFn k) (request a)
     z.1 = Raw.runBits (marks B) x.tape x.input (List.ofFn x.force) (List.ofFn x.permit)
-        (List.ofFn k) (request a) ∧ z.2 ≤ z.1.paid := by
+        (List.ofFn k) (request a) ∧ covered z.2 z.1.paid := by
   cases h : (HeadTape.screen g x.input false).1 with
   | true =>
-    simp [Storage.runBits,walkScreen_eq,Raw.runBits,screenBits_eq B g x.input x.force input,h]
+    simp [covered,Storage.runBits,walkScreen_eq,Raw.runBits,screenBits_eq B g x.input x.force input,h]
   | false =>
     let n := Nat.log 2 m+1+B
     let b := (HeadTape.screen g x.input false).2

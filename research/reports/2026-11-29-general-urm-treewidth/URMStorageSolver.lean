@@ -22,7 +22,7 @@ theorem storage_solver (valid : td.RootValid G t) (B : ℕ)
       (Allocation.namedInput B td a Q D) (marks B) (sizeBits m k) (request v)
     ∃ y : Cell n m,
       (∀ v, (ask v).1.answer.cell = record (cellLayout n m) y ∧
-        (ask v).2 ≤ (ask v).1.answer.paid) ∧
+        covered (ask v).2 (ask v).1.answer.paid) ∧
       (y.live = false ↔ ∀ u, ¬ (uniqueAt G a u).Nonempty) ∧
       (y.live = true →
         let u := score n y.data.objective
@@ -37,7 +37,7 @@ theorem storage_solver (valid : td.RootValid G t) (B : ℕ)
   let earlier := fun v : Question m => Raw.receiveBits t B td.nodeCount (Fintype.card V) m
     (Allocation.namedInput B td a Q D) (marks B) (sizeBits m k) (request v)
   have h (v : Question m) :
-      (ask v).1 = earlier v ∧ (ask v).2 ≤ (ask v).1.answer.paid :=
+      (ask v).1 = earlier v ∧ covered (ask v).2 (ask v).1.answer.paid :=
     receive_spec valid B a Q D (sizeBits m k) v
   refine ⟨y,fun v => ⟨?_,(h v).2⟩,no,fun live => ?_⟩
   · rw [(h v).1]

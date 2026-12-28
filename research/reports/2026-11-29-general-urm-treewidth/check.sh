@@ -830,6 +830,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStorageReturn \
         URMStoragePrice \
         URMStoragePlay \
+        URMStoragePortBill \
+        URMStorageLedger \
+        URMStorageLedgerEnd \
         URMStorageWalkProbe \
         URMStorageWalkStage \
         URMStorageWalkDown \

@@ -9,13 +9,16 @@ open Spindle (Pack linked size cells)
 
 open URMTreewidth Forest Forest.Stream Linker Linker.Allocation.Growth
 
-theorem use_meter {x : Receipt × ℕ} {y : Receipt} {extra rest bound : ℕ}
-    (ok : x.1 = y ∧ x.2 ≤ x.1.answer.paid)
-    (h : y.transfer+(y.answer.paid+extra+rest) ≤ bound) :
-    x.1.transfer+(x.2+extra+rest) ≤ bound := by
-  rw [← ok.1] at h
-  exact (Nat.add_le_add_left (Nat.add_le_add_right
-    (Nat.add_le_add_right ok.2 extra) rest) x.1.transfer).trans h
+def Bill.total (x : Bill) := x.storage+x.ports
+
+theorem use_meter {k t R a p extra rest : ℕ} {x : Bill}
+    (two : 2 ≤ R) (ok : covered x p) (cost : extra ≤ 9*p)
+    (h : a+(p+rest) ≤ ceiling k t R) :
+    a+(x.total+extra+rest) ≤ ceiling (k+5) t R := by
+  have bound := Spool.amplify k t R two
+  obtain ⟨storage,ports⟩ := ok
+  unfold Bill.total
+  omega
 
 /-- Substitute the storage meter once, keeping the earlier
 charges for arithmetic, routing, recovery and production. -/
@@ -35,19 +38,34 @@ theorem uniform_storage :
         (Allocation.namedInput B td a Q D) (marks B) selector (request v)
       let extra := additional n p.guard s
       let upper := ceiling k t ((Allocation.namedInput B td a Q D).length+B+2)
-      (∀ i, (z (.unrank i)).1.transfer+((z (.unrank i)).2+extra+
+      (∀ i, (z (.unrank i)).1.transfer+((z (.unrank i)).2.total+extra+
         (clock+(added+(old+invoice x n p.guard s selector
           (Pulse.cost m) (downFee m) (fun v => v.unrank i))))) ≤ upper) ∧
-      (∀ M, (z (.rank M)).1.transfer+((z (.rank M)).2+extra+
+      (∀ M, (z (.rank M)).1.transfer+((z (.rank M)).2.total+extra+
         (clock+(added+(old+invoice x n p.guard s selector
           (Pulse.cost m+4*m) (upFee m) (fun v => v.rank M))))) ≤ upper) := by
-  obtain ⟨k,h⟩ := uniform_raw
-  refine ⟨k,?_⟩
+  obtain ⟨k,h⟩ := Delivery.uniform_delivery
+  refine ⟨k+5,?_⟩
   intro V ord fin t td G valid B a Q D selector
   obtain ⟨lo,hi⟩ := h valid B a Q D selector
+  simp only [Delivery.receive_named,named_session valid B a Q D selector] at lo hi
   intro m n p x old added s clock z extra upper
-  exact ⟨fun i => use_meter (receive_spec valid B a Q D selector (.unrank i)) (lo i),
-    fun M => use_meter (receive_spec valid B a Q D selector (.rank M)) (hi M)⟩
+  have two : 2 ≤ (Allocation.namedInput B td a Q D).length+B+2 := by omega
+  have sent (v : Question m) :
+      (z v).1 = ⟨Raw.view (Pulse.session n p.guard s selector) v (Ribbon.price B n p.guard s),
+        Delivery.deliveryFee B s⟩ ∧ covered (z v).2 (Ribbon.price B n p.guard s) := by
+    obtain ⟨ans,bill⟩ := receive_spec valid B a Q D selector v
+    have eq := ans.trans (Raw.receive_eq valid B a Q D selector v)
+    rw [eq] at bill
+    exact ⟨eq,bill⟩
+  have cost := additional_le B n p.guard s
+  constructor
+  · intro i
+    rw [(sent (.unrank i)).1]
+    exact use_meter (k:=k) (t:=t) two (sent (.unrank i)).2 cost (lo i)
+  · intro M
+    rw [(sent (.rank M)).1]
+    exact use_meter (k:=k) (t:=t) two (sent (.rank M)).2 cost (hi M)
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.use_meter
