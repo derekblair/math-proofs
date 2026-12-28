@@ -117,6 +117,9 @@ and register scans, the conditioned bank and the decision marker.
 Two sets of tape heads persist through an evaluation. A fixed
 selector controller reads both files. A three-head reader
 performs both cell switches, mask changes and index arithmetic.
+The two arithmetic outputs now use head passes. A fixed
+six-head controller multiplies packed histograms one gate or
+head action at a time, with a separate charge for dispatch.
 Three counters follow file operations, port operations and
 decisions through both indexing walks. A terminating interpreter
 connects production, delivery, screening and the individual
@@ -5072,7 +5075,9 @@ before the gates. The return costs five per position. A failed
 right observation saves two units. The controls implement set,
 clear, switch, subtraction and masked addition, with
 $g=1,2,3,6,6$ respectively. A switch or masked addition
-latches one Boolean parameter. A single carry suffices.
+latches one Boolean parameter. Plain addition uses five gates.
+Gating the two inputs independently before addition uses seven.
+A single carry suffices in each of these passes.
 
 The left head ends with its original free side. To bound the
 space at every step, write $C_i$ for the live and vacated cells
@@ -5113,6 +5118,87 @@ alone. If $p$ is the earlier session charge, the counters are
 bounded by $p$ and $8p$ in either direction. Retaining the
 earlier extra routing allowance, even where it overlaps,
 gives at most $18p$ before the next counter.
+
+\paragraph{A six-head histogram multiplier (unverified Lean draft).}
+Consider a $u$-bit multiplicand $X$ and a $v$-bit multiplier
+$Y$, each low bit first. Reverse $Y$ onto a digit head. Transfer
+$X$ to a saved head, writing one zero per bit on a second
+scratch head. Return both to the base and accumulator heads.
+They now hold $X$ and $Z=0$. On each high-first digit $b$
+compute
+\[
+ Z'=(2Z+bX)\bmod 2^u .
+\]
+In one forward pass, read a bit $x$ of $X$ and a bit $z$ of
+$Z$. A full adder doubles $z$ with the first carry. A second
+adds its sum bit to $b\land x$ with the second carry. Push $x$
+and the new sum bit on the two scratch heads. Each carry starts
+at zero for a new digit. Discard both final carries and turn the
+two scratch heads back together. Induction along the base gives
+the two ripple sums, even at width zero. Induction on the high
+part of $Y$, leaving the low digit on the digit head, gives
+$XY\bmod 2^u$. Drain the base. Only the accumulator remains live.
+
+One elementary transition dispatches, pops, pushes or evaluates
+a binary gate. A successful pop costs three, an empty test one,
+a push two, and a gate or dispatch one. The eleven gates in
+a column are two five-gate adders and one AND. The controller
+has fourteen dispatch states. Expand all three outcomes of
+each pop and follow the computed output of each gate. Counting
+repeated commands and exits gives $6+8+22+4+4+1+8\cdot88=749$
+occurrences. Every prefix uses a command from this fixed list.
+The list certifies finite control. Execution dispatches directly.
+
+For termination let $i$ and $j$ be the unread and reversed
+multiplier lengths. Use rank $3i+2j+4$ during reversal, $2j+3$
+during initialization, addition and return, $2j+2$ at the digit
+test, one during cleanup and zero at halt. At equal rank use
+twice the unread base length plus the saved length plus one
+in a forward pass, the saved length on return and the unread
+base length in cleanup. Within a command sequence use the rank
+pair of its next dispatch and the work left to reach it. The
+pair drops at dispatch and the last component drops inside a
+sequence. These measures enter only the termination argument.
+
+Before dispatch charges, reversal costs $5v+1$ and initialization
+$17u+2$. Each digit costs $3+(21u+1)+(10u+1)$. The last digit
+test and cleanup add $1+(3u+1)$. The number of dispatches is
+$2uv+3u+4v+5$. Thus total work is
+\[
+ P(u,v)=33uv+23u+14v+10 .
+\]
+For $u=v\ge1$ this fits the earlier serial product allowance.
+For space, reserve $u$ cells on each of the four base, accumulator
+and scratch heads and $v$ on each of the other two. Retain any
+larger initial capacity. The base and saved live lengths sum to
+at most $u$. Each pending output has a saved bit. Each live
+accumulator bit has a base bit until cleanup. The two multiplier
+lengths sum to at most $v$. A push within these limits preserves
+the reserved capacity. Actual occupancy, including vacated cells,
+never decreases, so the final bound also holds between individual
+actions. The peak is at most the initial cells plus $3u+v$, or
+$4u+2v$ on fresh heads.
+
+\paragraph{Charging both arithmetic outputs (unverified Lean draft).}
+Put $s=n+1$ and $k=(m+1)^2$. A fork emitting the last-position
+bit supplies the bias between two score additions. The two
+comparisons retain their final carries and drain their differences.
+Eight other forks and three switches give a total of
+$9F(s)+2(19s+2)+2(23s+3)+3(17s+2)=297s+43$.
+The histogram product and the competing histogram together cost
+\[
+ 4F(k)+P(k,k)+(21k+2)+2(17k+2)=33k^2+164k+28 .
+\]
+The two flag pops, two gates and two pushes add twelve. Thus
+every block costs $C=33k^2+164k+297s+83$ for its core, including
+when the bypass wins. The terminal pin contributes zero.
+This is a separate sum over the block states. The price of a
+whole evaluation is $rC$ for this part alone, independent of
+the bank contents. The session adds $(m+1)rC$ on acceptance and
+zero otherwise. Since $C\le 2(60k^2+155k+260s+83)$, this costs
+at most twice the earlier serial invoice. We retain that invoice
+in full. The other passes still use grouped transitions, and
+the multiplier space estimate is local.
 
 \paragraph{Decision work and the solver trace (unverified Lean draft).}
 Only a passing screen opens the third counter. Charge one
@@ -5163,8 +5249,10 @@ Charge one more per outer transition. There are three on
 rejection and $m+4$ on acceptance, at most the third counter
 plus three. The three counters with the extra routing allowance
 fit $19p$ and adding these transitions gives at most $20p+3$.
-This still fits the earlier factor of 21 with its additive
-slack. The uniform estimate retains the earlier production,
+For the other earlier terms of total $R$, including the serial
+invoice, the new arithmetic account adds at most $2R$. Hence
+$20p+3+3R$ still fits $21(p+R)+5$ before delivery.
+The uniform estimate retains the earlier production,
 recovery, delivery and arithmetic terms. These transitions
 connect the subroutines but leave part of their internal work
 unmeasured.
@@ -5554,7 +5642,7 @@ rejection and bank charges gave 589,314,516 against a session
 charge of 1,494,251,170. The second counter gave 12,431,784,
 including 3,834,400 for 12,112 cell switches.
 
-The seven settings of the paired reader passed 13,454 checks
+The seven decision and switch settings passed 13,454 checks
 with independent input lengths. There were 4,340 cases with padding
 and 4,340 cases leaving a right suffix. Separate
 tests covered 9,362 mask updates, 5,461 subtractions and
@@ -5564,6 +5652,18 @@ Adding the six transfers per request gave 483,551,631,450
 before the 140 outer transitions and the other accounts.
 These finite checks reuse the arithmetic and answer references.
 Long deliveries use logical addresses.
+
+A separate replay generated the fourteen dispatch roots and 749
+command occurrences. It ran 16,129 products at independent widths
+zero through six, checking every prefix against the space bound.
+All products agreed with integer multiplication modulo the output
+range. Of these, 10,668 had different input lengths and 253 had
+an empty operand. Both cell outputs agreed with the earlier
+serial arithmetic in 2,534 program blocks and 6,056 named blocks.
+On the named blocks 25,724,016 elementary multiplier actions
+cost 40,835,632 units, included in 59,129,456 for the cores.
+These totals are separate from the three counters above.
+The enclosing checks reuse the earlier program and answer oracles.
 
 A further replay evaluated the canonicalization circuit on all
 27,386 raw rows of fourteen nonempty small dimension triples.
@@ -5962,6 +6062,8 @@ six-head field reads, physical bank replay and both bit-string walks,
 persistent file heads, selector control, score splitting and assembly,
 register and bypass cleanup, paired passes and decision arithmetic,
 three cost counters and the outer interpreter through both walks,
+elementary histogram multiplication and its local peak space,
+both arithmetic outputs and the separate core charge,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
