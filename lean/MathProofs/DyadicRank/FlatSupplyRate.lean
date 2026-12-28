@@ -9,37 +9,45 @@ namespace DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical
 open Arena (Word narrow narrow_ok)
 open Cache.Slots.Deferred (cursorWidth)
 open Slab (Bank Window)
-variable {A y z t : ℕ} {b u : Memory A}
+variable {A y : ℕ} {b : Memory A}
 
-def bill (b : Memory A) := Growth.blockFee A 1 b.meter.requests b.meter
+def block (b : Memory A) := Growth.blockFee A 1 b.meter.requests b.meter
+
+theorem Ready.block_balance (h : Ready b) :
+    block b + (A+3)*b.meter.requests = (5*A+9)*b.cap.val := by
+  have he := Growth.block_balance A 1 b.meter.requests b.cap.val b.meter h.stats
+  change block b + _ = _ at he
+  have eq : (A+1)*b.meter.requests + (block b + (A+3)*b.meter.requests) =
+      (A+1)*b.meter.requests + (5*A+9)*b.cap.val := by
+    calc
+      _ = block b + (2*A+3*1+1)*b.meter.requests := by ring
+      _ = _ := he.trans (by ring)
+  exact Nat.add_left_cancel eq
+
+def bill (b : Memory A) :=
+  block b + (2*A+1)*b.meter.fills + (4*A+2)*b.meter.requests
+
+theorem fill_price (A x : ℕ) :
+    fillFee A 1 x = x*Cache.Slots.transfer A 1 + (2*A+1)*x + (4*A+2) := by
+  rw [fillFee_eq,Cache.Slots.transfer]
+  ring
 
 theorem Ready.balance (h : Ready b) :
-    bill b + (A+3)*b.meter.requests = (5*A+9)*b.cap.val := by
-  have he := Growth.block_balance A 1 b.meter.requests b.cap.val b.meter h.stats
-  change bill b + _ = _ at he
-  refine Nat.add_left_cancel (show (A+1)*b.meter.requests + _ =
-    (A+1)*b.meter.requests + _ from ?_)
+    bill b + 2*b.meter.requests = (9*A+11)*b.cap.val + A*b.meter.requests := by
   calc
-    _ = bill b + (2*A+3*1+1)*b.meter.requests := by ring
-    _ = _ := he.trans (by ring)
+    _ = (block b+(A+3)*b.meter.requests) +
+        (2*A+1)*(b.meter.fills+b.meter.requests) + A*b.meter.requests := by
+      unfold bill
+      ring
+    _ = _ := by rw [h.block_balance,h.stats.initialized]; ring
 
-theorem Sized.bill_le (h : Sized b y) : bill b ≤ (10*A+18)*y := by
+theorem Sized.bill_le (h : Sized b y) : bill b ≤ (20*A+22)*y := by
+  have hj : b.meter.requests ≤ b.cap.val := by have := h.stats.moved; omega
   calc
-    _ ≤ bill b + (A+3)*b.meter.requests := Nat.le_add_right _ _
-    _ = (5*A+9)*b.cap.val := h.toReady.balance
-    _ ≤ (5*A+9)*(2*y) := Nat.mul_le_mul_left _ h.high
+    _ ≤ bill b + 2*b.meter.requests := Nat.le_add_right _ _
+    _ = (9*A+11)*b.cap.val + A*b.meter.requests := h.toReady.balance
+    _ ≤ (9*A+11)*(2*y) + A*(2*y) :=
+      Nat.add_le_add (Nat.mul_le_mul_left _ h.high) (Nat.mul_le_mul_left _ (hj.trans h.high))
     _ = _ := by ring
-
-theorem Reached.increment (r : Reached b z u t) (h : Ready b) :
-    bill u + (A+3)*(u.meter.requests-b.meter.requests) =
-      bill b + (5*A+9)*(u.cap.val-b.cap.val) := by
-  have hc := r.ext.space
-  rw [h.size,r.ready.size] at hc
-  have ht := congrArg (fun x => (A+3)*x) (Nat.add_sub_of_le r.requests)
-  have hv := congrArg (fun x => (5*A+9)*x) (Nat.add_sub_of_le hc)
-  simp only [Nat.mul_add] at ht hv
-  have hb := h.balance
-  have hu := r.ready.balance
-  omega
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical

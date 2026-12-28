@@ -31,7 +31,7 @@ theorem execute_spec (hs : stop k m c < 2^A) (ops : List Op) :
     (t.1.1 = true ↔ accepts a ops) ∧ Sized b (stop k m c) ∧
       Image k (run a ops) b.data ∧
       t.2.1 = setup A k m c + bill b ∧ t.2.2 = probes a ops ∧
-      t.2.1 + (A+2)*t.2.2 ≤ setup A k m c + (10*A+18)*stop k m c +
+      t.2.1 + (A+2)*t.2.2 ≤ setup A k m c + (20*A+22)*stop k m c +
         (A+2)*(ops.length*editLimit m c) := by
   obtain ⟨he,h,g,_,hu⟩ := supply hs
   obtain ⟨ha,hp,e⟩ := g.play_spec ops

@@ -29,7 +29,7 @@ theorem issue_spec (hz : stop 0 m c < 2^A) (hm : 0 < m) (hc : pageWidth n ≤ c)
     (N : Input n) (p : ℕ) (ops : List Op) (hi : Op.drop 0 ∉ ops) :
     let r := issue A m c N p ops
     r.1.1 = some (0,fees N p) ∧ Sized r.1.2 (stop 0 m c) ∧
-      r.2 ≤ setup A 0 m c + (10*A+18)*stop 0 m c +
+      r.2 ≤ setup A 0 m c + (20*A+22)*stop 0 m c +
         setupFee n (universal n) + (ops.length+2)*editLimit m c ∧
       ∃ a : Pool m c, Image 0 a r.1.2.data ∧ Suspended a 0 N p := by
   obtain ⟨he,hu,h,_,hb⟩ := supply hz

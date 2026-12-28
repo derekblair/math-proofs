@@ -31,7 +31,7 @@ theorem supply (hs : stop k m c < 2^A) :
     r.1.1 = some (narrow A (stop k m c)) ∧ Sized u (stop k m c) ∧
       Image k (boot m c).1 u.data ∧
       r.2 = reserveFee A k m c+(cursorWidth (stop k m c)+1)*(A+1) ∧
-      setup A k m c + bill u ≤ setup A k m c + (10*A+18)*stop k m c := by
+      setup A k m c + bill u ≤ setup A k m c + (20*A+22)*stop k m c := by
   obtain ⟨hr,t,ht,g⟩ := (empty_sized A).toReady.obtain_spec hs
   obtain ⟨hu,hi⟩ := from_empty g
   have he := g.control

@@ -18,8 +18,8 @@ variable {A B m c s d n p : ℕ}
 def switching (A B m c s d n h : ℕ) :=
   let y := stop 0 m c
   let v := stop 0 s d
-  setup A 0 m c+(10*A+18)*y+setupFee n (universal n)+(h+2)*editLimit m c+
-    (2*y+v)+((gateBill A m c s d).2+setup B 0 s d+(10*B+18)*v)+2*editLimit s d
+  setup A 0 m c+(20*A+22)*y+setupFee n (universal n)+(h+2)*editLimit m c+
+    (2*y+v)+((gateBill A m c s d).2+setup B 0 s d+(20*B+22)*v)+2*editLimit s d
 
 set_option maxHeartbeats 1000000 in
 theorem switching_profile (hz : stop 0 m c < 2^A) (hm : 0 < m) (hc : pageWidth n ≤ c)

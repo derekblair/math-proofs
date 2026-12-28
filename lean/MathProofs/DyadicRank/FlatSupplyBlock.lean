@@ -33,19 +33,27 @@ theorem Extension.trans (h : Extension b u) (g : Extension u v) : Extension b v 
   · exact (g.old i hi).trans (h.fresh i hl hi)
   · exact g.fresh i hi hh
 
-def expand (b : Memory A) := Growth.replace b (narrow 1 0)
+def expand (b : Memory A) : Memory A :=
+  let v := Growth.enlarge b.cap
+  let dst := fill (narrow 1 0) A 1 v.val
+  let u := Growth.relocate b.data b.cap dst.1 b.meter.copies
+  ⟨u.1,v,Growth.record b.meter b.cap.val v.val u.2⟩
+
+theorem expand_eq (b : Memory A) : expand b = Growth.replace b (narrow 1 0) := by
+  simp only [expand,Growth.replace,fill_eq _ _ _ _ (Growth.enlarge b.cap).isLt]
 
 theorem Ready.expand_spec (h : Ready b) (hf : b.cap.val+1 < 2^A) :
     let u := expand b
     Ready u ∧ Extension b u ∧ u.cap.val = b.cap.val+b.cap.val+1 ∧
       u.meter.requests = b.meter.requests+1 := by
+  rw [expand_eq]
   let d := Growth.enlarge b.cap
   let dst := Array.replicate d.val (narrow 1 0)
   have hd : dst.size = d.val := by simp [dst]
   have he : d.val = b.cap.val+b.cap.val+1 := Growth.enlarge_spec b.cap h.stats hf
   obtain ⟨hs,hm,hr⟩ := Growth.relocate_spec b.data b.cap.val b.cap dst b.meter.copies
     rfl h.size.ge (by rw [hd,he]; omega)
-  have hu : (expand b).data.size = d.val := hs.trans hd
+  have hu : (Growth.replace b (narrow 1 0)).data.size = d.val := hs.trans hd
   refine ⟨⟨hu,?_⟩,⟨by rw [h.size,hu,he]; omega,?_,?_⟩,he,rfl⟩
   · change Growth.Exact (Growth.record b.meter b.cap.val d.val
       (Growth.relocate b.data b.cap dst b.meter.copies).2) d.val

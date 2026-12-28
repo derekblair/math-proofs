@@ -28,7 +28,7 @@ theorem migrate_price (hb : Sized b y) (h : Image k a b.data)
     let v := stop 0 s d
     let g := gateBill A m c s d
     b.data.size + t.1.2.meter.peak ≤ 2*y+3*v ∧
-      t.2.1 ≤ 2*stop 0 m c+v ∧ t.2.2 ≤ g.2+setup B 0 s d+(10*B+18)*v := by
+      t.2.1 ≤ 2*stop 0 m c+v ∧ t.2.2 ≤ g.2+setup B 0 s d+(20*B+22)*v := by
   obtain ⟨_,hu,he,_⟩ := migrate_ok hb.toReady h hm hd hz
   dsimp only
   rw [he]
