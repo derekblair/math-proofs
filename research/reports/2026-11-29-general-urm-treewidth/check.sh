@@ -846,6 +846,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDecisionShift \
         URMDecisionMode \
         URMDecisionFeed \
+        URMDecisionPair \
+        URMDecisionMasks \
+        URMDecisionIndex \
         URMSerialExact \
         URMBestOracle; do
       lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
