@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–403 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–411 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -4339,7 +4339,95 @@ At least two blocks besides that of x are required, since both doubles fit at x 
 
 ### 403   Two fewer combinations
 
-This removes (2,23,48) and (3,21,48) at 127 edges. At 47 incidences (3,22,47) and (4,20,47) still require the path with two isolated edges or a triple missing T. The long counts at 126 through 130 edges are 410, 393, 312, 203 and 95. They total 1,413 or 1,406 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+This removes (2,23,48) and (3,21,48) at 127 edges. At 47 incidences (3,22,47) and (4,20,47) still require the path with two isolated edges or a triple missing T. The long counts at 126 through 130 edges are 410, 393, 312, 203 and 95. They total 1,413 or 1,406 with §§263–264.
+
+---
+
+# Six blanks and 21 private vertices
+
+## Four contacts to the positive support
+
+### 404   The cost of a silent double
+
+Take t = 6 and p = 21 in the long test. By §§35 and 56 three private groups have size three and three have size four. Write U for the seven vertices with at least two marks, T for the triples, x for twice the number of edges among the blanks, C for their contacts with private vertices and H for their contacts with U.
+
+We have x + C + H ≤ 48. By §320 either x = 6 and C ≥ 3p − 24 = 39, or x ≥ 8 and C ≥ 4p − 48 = 36. Thus H ≤ 4.
+
+If a double sees no blank, let g be the total size of its two private groups. By §60 their contacts together with x cost at least 6(g − 3). The other four groups cost at least 4(21 − g) − 32. Since g ≥ 6 we get x + C ≥ 46 and H ≤ 2.
+
+### 405   A matching on the triples
+
+Two doubles with the same label together require at least four contacts with blanks by §291, since their two groups have at least six members. A third double would have to be silent, impossible by §404. Thus with at least three doubles all their labels are distinct.
+
+With at least two doubles the number c of contacts from blanks to T is at most two. Indeed either some double is silent or the doubles use at least two of the four contacts.
+
+For any edge of T the block of its two complementary labels has size k with 33 + 4k ≤ 42 + c by §§318 and 360. Thus k = 2. Each such edge occupies its own block, so T induces a matching, possibly with isolated vertices.
+
+---
+
+# Forty incidences at six blanks
+
+## The deficit of a neighbor outside the support
+
+### 406   A lower bound through 128 edges
+
+Keep t = 6, p = 21 and suppose s = 40. If q vertices have four marks, there are 5 − 2q triples and 2 + q doubles. The total weight on U is 12. Use w, P, R and G as in §358. That argument applies through 41 incidences by §278 and gives
+
+> w ≥ P + R + 2G − 22 ≥ 20 + R + 2G.
+
+Suppose e ≤ 128. Each blank needs a neighbor of degree below eight by §308. Since H ≤ 4, at least one such neighbor lies outside U. It contributes at least three to G by §238. On U the gain is twice the charge b of §364, where b ≥ 3 + 2q since there are at most two vertices of degree five by §306. Hence G ≥ 2b + 3.
+
+The same choice of neighbors gives R + G ≥ 6 + 2b by §308, since no vertex serves more than three blanks. Adding yields w ≥ 29 + 4b ≥ 41 + 8q.
+
+### 407   No four-mark label
+
+A vertex with four marks has degree five. Its positive neighbors must use the complementary pair. If q ≥ 1 there are at least three doubles, so by §405 at most one can be its neighbor. Erasing the vertex leaves weight nine. Section 283 gives 2w ≤ 81 + 12 = 93, impossible through 128 edges.
+
+At e ≥ 129 its neighbors need total deficit at least 133 − e by the deletion floor 93 of §229. The deficit at any vertex equals its weight plus the slack of §104. Even using all the slack gives at most 1 + 260 − 2e, too little. We are left with five triples and two doubles.
+
+---
+
+# Two doubles and five triples
+
+## At least four triples have degree six
+
+### 408   The maximum ordered weight
+
+Write M for twice the number of edges on T, h for the edges from T to the doubles and a for the edge count on the doubles. By §405, M ≤ 4. Counting the two orientations gives
+
+> w = 4(M + h) + 2a.
+
+Each double misses at least one end of every matching edge by triangle freedom. Thus h ≤ 10 − M. If a = 1 the doubles have disjoint neighborhoods on T and h ≤ 5. Hence w ≤ 40 in both cases. Section 406 now requires e ≥ 129.
+
+### 409   An isolated triple
+
+Suppose two triples have degree five. All triples have degree at most six and the doubles at most seven. The total deficit is at least 14 and at most 272 − 2e ≤ 14. Thus e = 129, the three other triples have degree six, the doubles seven and every vertex outside U eight.
+
+A triple of degree five needs neighboring deficit at least four, and one of degree six needs at least two, by §229. A matching on five vertices leaves an isolated triple. It must therefore see both doubles, forcing their pairs of marks into a single three-set.
+
+Each degree-five triple needs a double neighbor since its one possible triple neighbor contributes at most three. If the two fives are adjacent, doubles seeing opposite ends have disjoint pairs, impossible inside a three-set. Otherwise each five can receive at most two from T and needs both doubles. Two fives have no common neighbor by §306. This proves the claim.
+
+Thus G ≥ 8 and w ≥ 36 + R. The pairs are distinct. Indeed two copies require four blank contacts by §405. With C ≥ 36 this gives P ≥ 44 and R ≥ 4, forcing w ≥ 42 by §406.
+
+---
+
+# How the doubles meet the matching
+
+## Each matching edge needs a blank contact
+
+### 410   A common triple
+
+Let B and F be the two neighborhoods on T. Put u = |B ∪ F| and j = |B ∩ F|. Then h = u + j. Since R ≥ 2c, §§408–409 give 36 + 2c ≤ 4(M + h) + 2a. Thus M + h ≥ 9 and c ≤ 2.
+
+If j is positive, the two pairs fit inside a three-set and overlap. Then B ∪ F is independent since meeting opposite ends requires disjoint pairs. Hence u ≤ 5 − M/2 and j ≥ 4 − M/2 ≥ 2.
+
+The distinct pairs cover that three-set, determining the label of every common triple. Three copies are impossible. Adjoining them to an independent set on their three private groups leaves cap three there by §35, allowing eight vertices where there are at least nine. Thus j = 2. Neither copy can meet T since its block would have size at least three. Then M ≤ 3, contradicting j ≥ 4 − M/2.
+
+### 411   Disjoint neighborhoods
+
+Now h ≤ 5, so M = 4, h = 5 and c ≤ 1. Every triple sees a double. Opposite ends use different doubles, so both pairs fit the partition of each matching edge. Section 318 charges both doubles in addition to the blanks and private vertices. Each block needs at least 12 + 21 + 2 + 8 − 42 = 1 blank contact. The two blocks are disjoint by §405. This contradicts c ≤ 1.
+
+This excludes (6,21,40) at 128, 129 and 130 edges, the remaining occurrences. At 126 through 130 edges the long counts are 410, 393, 311, 202 and 94, totaling 1,410 or 1,403 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
