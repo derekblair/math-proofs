@@ -21,6 +21,7 @@ theorem count_spec (all : ∀ i, i ∈ ks) (t : Term V K) (p : List Bool) (j : �
   let f := fun x : Counter.Row K =>
     if p.length ≤ (Counter.table ks t).width ∧ Script.Pass x.1 ∧ x.2 = j then 1 else (0 : ℕ)
   refine Eq.trans ?_ (h.eval p f)
+  unfold count
   apply congrArg ((table ks t).eval p)
   funext x
   by_cases yes : p.length ≤ (table ks t).width ∧ pass x.1 = true ∧ x.2 = j
@@ -43,7 +44,7 @@ theorem mass (all : ∀ i, i ∈ ks) (t : Term V K) (p : List Bool) :
 
 theorem multiplicity (all : ∀ i, i ∈ ks) {p : List Bool} {x : Row K × ℕ}
     (hx : x ∈ (table ks t).query p) : x.2 ≤ 2 ^ (table ks t).width :=
-  (single_le_sum (f := Prod.snd) (fun _ _ => Nat.zero_le _) hx).trans (mass all t p)
+  (single_le_sum (f := fun y : Row K × ℕ => y.2) (fun _ _ => Nat.zero_le _) hx).trans (mass all t p)
 
 variable [Fintype V] [DecidableEq V] {D : V → V → Prop} {lt : V → V → Prop}
   [DecidableRel lt] [IsStrictOrder V lt]

@@ -2891,6 +2891,8 @@ example : Counter.best ks t = maxBumps (R := lt) univ :=
 #check HasseJump.Clique.Verifier.Sparse.column_eq
 #check HasseJump.Clique.Verifier.Sparse.histogram_unique
 #check HasseJump.Clique.Verifier.Sparse.histogram_positive
+#check HasseJump.Clique.Verifier.Sparse.histogram_mass
+#check HasseJump.Clique.Verifier.Sparse.column_overlong
 #check HasseJump.Clique.Verifier.Sparse.histogram_eq
 #print axioms HasseJump.Clique.Verifier.Sparse.bucket
 #print axioms HasseJump.Clique.Verifier.Sparse.histogram
@@ -2898,6 +2900,8 @@ example : Counter.best ks t = maxBumps (R := lt) univ :=
 #print axioms HasseJump.Clique.Verifier.Sparse.column_eq
 #print axioms HasseJump.Clique.Verifier.Sparse.histogram_unique
 #print axioms HasseJump.Clique.Verifier.Sparse.histogram_positive
+#print axioms HasseJump.Clique.Verifier.Sparse.histogram_mass
+#print axioms HasseJump.Clique.Verifier.Sparse.column_overlong
 #print axioms HasseJump.Clique.Verifier.Sparse.histogram_eq
 
 #check HasseJump.Clique.Verifier.Sparse.best

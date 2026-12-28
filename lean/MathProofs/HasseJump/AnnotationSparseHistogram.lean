@@ -41,6 +41,17 @@ theorem histogram_positive (ks : List K) (t : Term V K) (p : List Bool) :
     ∀ x ∈ histogram ks t p, 0 < x.2 :=
   ((table ks t).map (bucket p (table ks t).width)).positive p
 
+/-- The failure bucket keeps all remaining mass, even for an overlong request. -/
+theorem histogram_mass (ks : List K) (t : Term V K) (p : List Bool) :
+    (∑ x ∈ histogram ks t p, x.2) = ∑ x ∈ (table ks t).query p, x.2 := by
+  have eq := Ledger.eval_map (bucket p (table ks t).width) (table ks t) p (fun _ => 1)
+  simpa only [histogram,Ledger.eval,mul_one] using eq
+
+theorem column_overlong (ks : List K) (t : Term V K) (p : List Bool)
+    (long : (table ks t).width < p.length) (j : ℕ) : column (histogram ks t p) j = 0 := by
+  rw [column_eq]
+  simp [count,Ledger.eval,not_le_of_gt long]
+
 theorem histogram_eq [Fintype V] [DecidableEq V] {ks : List K} {t : Term V K}
     {D : V → V → Prop} {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V lt]
     (term : t.Presents true D) (reach : ∀ x y, lt x y ↔ Relation.TransGen D x y)

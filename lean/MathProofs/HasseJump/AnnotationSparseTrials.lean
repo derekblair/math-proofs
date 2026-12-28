@@ -28,7 +28,7 @@ private theorem fork_charge (k m n : ℕ) :
       factor k * ((m+1) * (n+1)) := by
   calc
     _ = reportSize k * reportSize k * 2 ^ (2 * (k*k)) * ((m+1) * (n+1)) := by ring
-    _ ≤ _ := Nat.mul_le_mul_right _ (Nat.le_add_left _ _)
+    _ ≤ _ := Nat.mul_le_mul_right _ (Nat.le_add_left _ (4 + reportSize k))
 
 variable {V K : Type}
 
@@ -48,7 +48,8 @@ variable [DecidableEq K] [Fintype K]
 def trials (ks : List K) : Term V K → List Bool → ℕ
   | .empty _, _ => 1
   | .leaf _ _, _ => 4
-  | .paint _ _ t, p | .link _ _ t, p => trials ks t p + ((table ks t).query p).card
+  | .paint _ _ t, p => trials ks t p + ((table ks t).query p).card
+  | .link _ _ t, p => trials ks t p + ((table ks t).query p).card
   | .fork l r, p =>
     let a := table ks l
     let b := table ks r
@@ -69,7 +70,7 @@ private theorem unary_charge (all : ∀ i, i ∈ ks) {t : Term V K} (valid : t.V
 theorem trials_bound (all : ∀ i, i ∈ ks) {t : Term V K} (valid : t.Valid) (p : List Bool) :
     trials ks t p ≤ factor (Fintype.card K) * (t.nodes * (t.verts.card+1)) := by
   have four : 4 ≤ factor (Fintype.card K) :=
-    (Nat.le_add_right _ _).trans (Nat.le_add_right _ _)
+    (Nat.le_add_right 4 (reportSize (Fintype.card K))).trans (Nat.le_add_right _ _)
   induction t generalizing p with
   | empty i =>
     rw [trials,nodes,verts,card_empty,zero_add,one_mul,mul_one]
