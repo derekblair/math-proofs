@@ -122,7 +122,8 @@ theorem Correct.prod (h : b.Correct s) (k : c.Correct t) :
     apply sum_congr rfl
     intro x hx
     by_cases a : agrees p x.1
-    · simp only [if_pos a,k.eval,pack,agrees_append,h.len x hx,a,true_and]
+    · rw [if_pos a,k.eval]
+      simp only [pack,agrees_append,h.len x hx,a,true_and]
     · simp [a,pack,agrees_append]
 
 end Block

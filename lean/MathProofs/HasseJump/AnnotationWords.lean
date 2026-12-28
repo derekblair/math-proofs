@@ -53,7 +53,7 @@ theorem Spells.pass_named (parse : Spells ks t w X f s) (term : t.Presents true 
   obtain ⟨eq,legal⟩ := Script.run_spec s
   rw [Script.Pass,eq,legal,closed,accept_named _ f (parse.bijective term) arcs inside reach]
 
-private theorem covers_arc (reach : ∀ x y, lt x y ↔ Relation.TransGen D x y) :
+theorem covers_arc (reach : ∀ x y, lt x y ↔ Relation.TransGen D x y) :
     ∀ x y, Covers lt x y → D x y := by
   intro x y h
   exact gen_of_covers ⟨(reach x y).mp h.1,fun z xz zy =>
