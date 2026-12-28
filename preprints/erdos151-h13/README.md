@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 280 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 285 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 82 · PARTIAL · Lean UNVERIFIED.** There are **1,377** scalar combinations at 126–130 edges in the long-row source, or **1,371** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-82) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §563.
+**Tranche 83 · PARTIAL · Lean UNVERIFIED.** There are **1,376** scalar combinations at 126–130 edges in the long-row source, or **1,370** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-83) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §573.
+
+## The last four-double case at 127 edges
+
+[Sections 564–573](paper.md) exclude (t,p,s) = (6,17,46). Deleting two leaves and their neighbors leaves a graph on 22 vertices. The missed double would have degree four there. Among four independent neighbor sets at most one could contain it. The [finite calculation](checks/README.md#four-rows-on-22-vertices) requires at least two, for every possible position of that vertex.
+
+The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyLeafExclusion.lean) uses the same four tests with the smaller sparse list. It also requires the [degree restriction](../../lean/MathProofs/Erdos151/RamseyLeafBound.lean) for every qualifying pair in that test. At 128 edges and excess seven with two doubles, the [two leaves](../../lean/MathProofs/Erdos151/RamseyTwinFork.lean) require at least nine edges between their exclusive neighbor sets. The [verification record](../../VERIFY-179.md#tranche-83-2026-12-28) separates the Python checks from the pending Lean audit.
 
 ## Tight excess six at 126 edges
 
@@ -108,7 +114,7 @@ At tranche 67 the [conditional theorem](../../lean/MathProofs/Erdos151/RamseyRep
 
 [Sections 380–387](paper.md) treat seven excess marks and four doubles at 127 edges. Three doubles have the same pair of marks. The union of their two rows contains a four-cycle. Each vertex outside the cycle sees at most one vertex on it. The [restoration bound](active-transfers.tex) now forces nine edges on eleven vertices. Only (t,p,s) = (6,17,46) survives in this branch.
 
-At tranche 66 the [conditional theorem](../../lean/MathProofs/Erdos151/RamseyMissedTests.lean) retained **1,418** long-row combinations in source, or **1,411** with the separate external exclusions at eight blanks. The conditions are necessary only. The private group sizes in §386 are a further written consequence. See the [independent replay](checks/README.md#a-repeated-pair-and-a-four-cycle) and [verification record](../../VERIFY-179.md#tranche-66-2026-12-27).
+At tranche 66 the [conditional theorem](../../lean/MathProofs/Erdos151/RamseyMissedTests.lean) retained **1,418** long-row combinations in source, or **1,411** with the separate external exclusions at eight blanks. The conditions are necessary only. The private group sizes in §386 now have a [source proof](../../lean/MathProofs/Erdos151/RamseyMissedGroups.lean) in tranche 83. See the [independent replay](checks/README.md#a-repeated-pair-and-a-four-cycle) and [verification record](../../VERIFY-179.md#tranche-66-2026-12-27).
 
 ## Seven triples and four restored marks
 

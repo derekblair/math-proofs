@@ -2,6 +2,31 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 83 · PARTIAL · Lean UNVERIFIED
+
+[Sections 564–573](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) exclude (6,17,46) at 127 edges. This removes the last four-double case at excess seven there. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs still cover §403. Coordinator builds through §573 are pending.
+
+### Four Lean hypotheses after tranche 83
+
+[RamseyLeafExclusion](../MathProofs/Erdos151/RamseyLeafExclusion.lean) states `Erdos151.bound_from_leaf_exclusion` for K₄-free hosts of order at least 63 satisfying H13. All four tests and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches of §255 remain external. |
+| 126–130, long | `MarkSums.SparseWithoutLeaves` | 1,376 combinations in source, 1,370 with §§263–264. |
+| 131 | `MarkSums.EndpointAfterQuadReach` | 30 entries in `reach131` with `Full39Shape`, or 28 with §§192–195. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three entries. |
+
+### Removing the last four-double case
+
+1. [MissedClasses](../MathProofs/Erdos151/RamseyMissedClasses.lean) counts four triple entries in each of two rows on the leaf side. [MissedGroups](../MathProofs/Erdos151/RamseyMissedGroups.lean) proves the private counts of §386. The contradiction uses the two leaves directly. [LeafDoubles](../MathProofs/Erdos151/RamseyLeafDoubles.lean) counts the center and one common double. [LeafReduction](../MathProofs/Erdos151/RamseyLeafReduction.lean) puts the missed double at degree four in the 22 remaining vertices.
+2. [LeafRows](../MathProofs/Erdos151/RamseyLeafRows.lean) records four independent sets indexed by the exclusive neighbors of one leaf. Each independent six misses at most one set. At most one set contains the missed double. [LeafBound](../MathProofs/Erdos151/RamseyLeafBound.lean) applies the obstruction to every qualifying degree-six pair. Any vertex retaining degree four has ambient degree eight and two contacts on each side.
+3. [LeafCore](../MathProofs/Erdos151/RamseyLeafCore.lean) collects the five classifications at order 17. [LeafBudget](../MathProofs/Erdos151/RamseyLeafBudget.lean) covers all extensions at once using the sum of the four row lengths. [LeafCoverage](../MathProofs/Erdos151/RamseyLeafCoverage.lean) combines the seven extensions with the [six layouts](../MathProofs/Erdos151/RamseyLeafRowsData.lean).
+4. [LeafRowsCheck](../MathProofs/Erdos151/RamseyLeafRowsCheck.lean) preserves membership of the distinguished vertex when enlarging rows. [LeafRowsLayouts](../MathProofs/Erdos151/RamseyLeafRowsLayouts.lean) tests all possible positions of that vertex. The proof of `TripleBlocks.no_leaf_rows` supplies the finite premise of [SparseWithoutLeaves.reduce](../MathProofs/Erdos151/RamseyLeafLimits.lean).
+5. [TwinCut](../MathProofs/Erdos151/RamseyTwinCut.lean) and [TwinSupport](../MathProofs/Erdos151/RamseyTwinSupport.lean) require at least nine edges and independence cap four on the eight exclusive neighbors for the [square](../MathProofs/Erdos151/RamseyTwinSquare.lean) and the [two-double fork](../MathProofs/Erdos151/RamseyTwinFork.lean). The latter still constrains four combinations at 128 edges.
+
+The [three new Python checks](../../preprints/erdos151-h13/checks/README.md#four-rows-on-22-vertices) passed. A fresh [coordinator audit](../../VERIFY-179.md#pending-coordinator-verification-for-tranche-83) is required, including the computational proofs and their private dependencies.
+
 ## Tranche 82 · PARTIAL · Lean UNVERIFIED
 
 [Sections 554–563](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) exclude (7,13,47) and (8,12,46) at 126 edges. With §551 this excludes tight excess six at that edge count. Both PDFs still cover §403 and await coordinator rebuilds. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
