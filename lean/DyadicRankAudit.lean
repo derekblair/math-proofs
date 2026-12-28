@@ -5299,6 +5299,162 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.MomentRediscover.separation
 #print axioms DyadicRank.MomentRediscover.gap
 
+#print axioms DyadicRank.MomentDomain.product
+#print axioms DyadicRank.MomentDomain.restricted
+
+#print axioms DyadicRank.MomentResident.first_eq
+#print axioms DyadicRank.MomentResident.encode_size
+#print axioms DyadicRank.MomentResident.decode
+#print axioms DyadicRank.MomentResident.read_eq
+
+#print axioms DyadicRank.MomentResident.fits_iff
+
+#print axioms DyadicRank.MomentTicket.witness
+
+#print axioms DyadicRank.MomentDomain.present
+#print axioms DyadicRank.MomentDomain.sum_piece
+#print axioms DyadicRank.MomentDomain.value_eq
+#print axioms DyadicRank.MomentDomain.adjoints
+
+#print axioms DyadicRank.MomentResident.decode_one
+#print axioms DyadicRank.MomentResident.top_eq
+#print axioms DyadicRank.MomentResident.combine_eq
+
+#print axioms DyadicRank.MomentTicket.tickets_le
+#print axioms DyadicRank.MomentTicket.volume_issues
+#print axioms DyadicRank.MomentTicket.issues_le
+#print axioms DyadicRank.MomentTicket.issues_walks
+#print axioms DyadicRank.MomentTicket.volume_le
+#print axioms DyadicRank.MomentTicket.volume_walks
+
+#print axioms DyadicRank.MomentDomain.dimensions
+#print axioms DyadicRank.MomentDomain.part_fee
+#print axioms DyadicRank.MomentDomain.sum_fee
+#print axioms DyadicRank.MomentDomain.sweep_spec
+
+#print axioms DyadicRank.MomentResident.put
+#print axioms DyadicRank.MomentResident.merge_spec
+
+#print axioms DyadicRank.MomentTicket.emit_length
+#print axioms DyadicRank.MomentTicket.emit_toFinset
+#print axioms DyadicRank.MomentTicket.restore_record
+#print axioms DyadicRank.MomentTicket.wire_length
+#print axioms DyadicRank.MomentTicket.read_wire
+
+#print axioms DyadicRank.MomentTicket.incoming_eq
+#print axioms DyadicRank.MomentTicket.count_eq
+#print axioms DyadicRank.MomentTicket.digits
+#print axioms DyadicRank.MomentTicket.meter_eq
+
+#print axioms DyadicRank.MomentTicket.incoming_le
+#print axioms DyadicRank.MomentTicket.outgoing_le
+#print axioms DyadicRank.MomentTicket.rows_cap
+#print axioms DyadicRank.MomentTicket.rank_rows
+#print axioms DyadicRank.MomentTicket.rank_cap
+#print axioms DyadicRank.MomentTicket.block_rows
+#print axioms DyadicRank.MomentTicket.blocks
+
+#print axioms DyadicRank.MomentDomain.feed_good
+
+#print axioms DyadicRank.MomentResident.visit_spec
+
+#print axioms DyadicRank.MomentTicket.local_image_le
+#print axioms DyadicRank.MomentTicket.mixed_counts
+#print axioms DyadicRank.MomentTicket.mixed_issues
+#print axioms DyadicRank.MomentTicket.cap_of_valid
+#print axioms DyadicRank.MomentTicket.mixed_cap
+
+#print axioms DyadicRank.MomentTicket.fits
+#print axioms DyadicRank.MomentTicket.send_spec
+
+#print axioms DyadicRank.MomentDomain.profile_spec
+#print axioms DyadicRank.MomentDomain.write_spec
+
+#print axioms DyadicRank.MomentResident.exact_fit
+#print axioms DyadicRank.MomentResident.scan_spec
+
+#print axioms DyadicRank.MomentTicket.collect_spec
+#print axioms DyadicRank.MomentTicket.build_spec
+
+#print axioms DyadicRank.MomentTicket.across
+#print axioms DyadicRank.MomentTicket.incident_union
+#print axioms DyadicRank.MomentTicket.incident_full
+
+#print axioms DyadicRank.MomentDomain.affine
+#print axioms DyadicRank.MomentDomain.charge_bound
+
+#print axioms DyadicRank.MomentResident.overlay
+#print axioms DyadicRank.MomentResident.block_le
+#print axioms DyadicRank.MomentResident.space_le
+#print axioms DyadicRank.MomentResident.traffic
+
+#print axioms DyadicRank.MomentTicket.path
+#print axioms DyadicRank.MomentTicket.order_cap
+
+#print axioms DyadicRank.MomentDomain.output_eq
+
+#print axioms DyadicRank.MomentResident.short
+#print axioms DyadicRank.MomentResident.proceed
+#print axioms DyadicRank.MomentResident.stack_le
+#print axioms DyadicRank.MomentResident.run_iff
+#print axioms DyadicRank.MomentResident.same_admission
+
+#print axioms DyadicRank.MomentDomain.deliver_iff
+#print axioms DyadicRank.MomentDomain.deliver_spec
+
+#print axioms DyadicRank.MomentResident.run_spec
+#print axioms DyadicRank.MomentResident.joint
+#print axioms DyadicRank.MomentResident.of_units
+
+#print axioms DyadicRank.MomentFive.prefer_iff
+#print axioms DyadicRank.MomentFive.interval
+#print axioms DyadicRank.MomentFive.base
+#print axioms DyadicRank.MomentFive.units_le
+#print axioms DyadicRank.MomentFive.selected
+#print axioms DyadicRank.MomentFive.fallback
+
+#print axioms DyadicRank.MomentFive.local_eq
+#print axioms DyadicRank.MomentFive.old_eq
+#print axioms DyadicRank.MomentFive.solve_iff
+
+#print axioms DyadicRank.MomentFive.variable_le
+#print axioms DyadicRank.MomentFive.solve_spec
+#print axioms DyadicRank.MomentFive.request_le
+
+#print axioms DyadicRank.MomentFive.short
+#print axioms DyadicRank.MomentFive.proceed
+#print axioms DyadicRank.MomentFive.stack_le
+#print axioms DyadicRank.MomentFive.run_iff
+
+#print axioms DyadicRank.MomentFive.front_bound
+#print axioms DyadicRank.MomentFive.fee_le
+#print axioms DyadicRank.MomentFive.run_spec
+#print axioms DyadicRank.MomentFive.joint
+#print axioms DyadicRank.MomentFive.of_units
+
+#print axioms DyadicRank.MomentFive.priced
+#print axioms DyadicRank.MomentFive.inherited
+#print axioms DyadicRank.MomentFive.count_le
+#print axioms DyadicRank.MomentFive.cap_price
+#print axioms DyadicRank.MomentFive.rank_price
+#print axioms DyadicRank.MomentFive.neighborhood
+
+#print axioms DyadicRank.MomentFive.one
+#print axioms DyadicRank.MomentFive.block_records
+#print axioms DyadicRank.MomentFive.blocks
+#print axioms DyadicRank.MomentFive.bypass
+
+#print axioms DyadicRank.MomentFive.dyadic
+#print axioms DyadicRank.MomentFive.dyadic_vc
+#print axioms DyadicRank.MomentFive.dyadic_cover
+
+#print axioms DyadicRank.MomentFive.local_lower
+#print axioms DyadicRank.MomentFive.floor
+#print axioms DyadicRank.MomentFive.forced
+
+#print axioms DyadicRank.MomentFive.separation
+#print axioms DyadicRank.MomentFive.gap
+
 open Lean
 
 #eval show CoreM Unit from do
@@ -5320,7 +5476,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 1036 && checked > 0 do
+  unless modules == 1073 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

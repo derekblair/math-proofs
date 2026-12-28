@@ -925,6 +925,43 @@ import MathProofs.DyadicRank.MomentRediscoverMinor
 import MathProofs.DyadicRank.MomentRediscoverRank
 import MathProofs.DyadicRank.MomentRediscoverBypass
 import MathProofs.DyadicRank.MomentRediscoverGap
+import MathProofs.DyadicRank.MomentDomain
+import MathProofs.DyadicRank.MomentResidentRow
+import MathProofs.DyadicRank.MomentResidentTree
+import MathProofs.DyadicRank.MomentTicket
+import MathProofs.DyadicRank.MomentDomainValue
+import MathProofs.DyadicRank.MomentResidentPair
+import MathProofs.DyadicRank.MomentTicketVolume
+import MathProofs.DyadicRank.MomentDomainSweep
+import MathProofs.DyadicRank.MomentResidentVisit
+import MathProofs.DyadicRank.MomentTicketList
+import MathProofs.DyadicRank.MomentTicketMeter
+import MathProofs.DyadicRank.MomentTicketRank
+import MathProofs.DyadicRank.MomentDomainFeed
+import MathProofs.DyadicRank.MomentResidentProof
+import MathProofs.DyadicRank.MomentTicketMixed
+import MathProofs.DyadicRank.MomentTicketSlot
+import MathProofs.DyadicRank.MomentDomainOutput
+import MathProofs.DyadicRank.MomentResidentSurvey
+import MathProofs.DyadicRank.MomentTicketCollect
+import MathProofs.DyadicRank.MomentTicketExtension
+import MathProofs.DyadicRank.MomentDomainCharge
+import MathProofs.DyadicRank.MomentResidentOverlay
+import MathProofs.DyadicRank.MomentTicketPath
+import MathProofs.DyadicRank.MomentDomainIndex
+import MathProofs.DyadicRank.MomentResidentGate
+import MathProofs.DyadicRank.MomentDomainPort
+import MathProofs.DyadicRank.MomentResidentRun
+import MathProofs.DyadicRank.MomentFivePlan
+import MathProofs.DyadicRank.MomentFiveSolve
+import MathProofs.DyadicRank.MomentFivePrice
+import MathProofs.DyadicRank.MomentFiveGate
+import MathProofs.DyadicRank.MomentFiveRun
+import MathProofs.DyadicRank.MomentFiveRank
+import MathProofs.DyadicRank.MomentFiveBlocks
+import MathProofs.DyadicRank.MomentFiveDyadic
+import MathProofs.DyadicRank.MomentFiveFloor
+import MathProofs.DyadicRank.MomentFiveGap
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

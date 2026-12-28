@@ -56,7 +56,7 @@ def restore (z : Record n) : Option (Ticket n) :=
     some ((⟨z.1.1.val,h.1⟩,⟨z.1.2.val,h.2.1⟩),⟨z.2.val,h.2.2⟩)
   else none
 
-theorem restore_record (z : Ticket n) : restore (record z) = some z := by
+theorem restore_record (z : Ticket n) : restore (n := n) (record z) = some z := by
   rw [restore,dif_pos (show (record z).1.1.val < n ∧ (record z).1.2.val < n ∧
     (record z).2.val < n from ⟨z.1.1.isLt,z.1.2.isLt,z.2.isLt⟩)] <;> rfl
 
@@ -76,7 +76,7 @@ theorem read_wire (P : Plan n) (N : Input n) (s : Cells) :
     readWire n (issues P N) (wire P N ++ s) = (emit P N,s) := by
   have h := MomentWire.pull_stream (fields n) ((emit P N).map record) s
   rw [List.length_map,emit_length] at h
-  have he (xs : List (Ticket n)) : (xs.map record).filterMap restore = xs := by
+  have he (xs : List (Ticket n)) : (xs.map record).filterMap (restore (n := n)) = xs := by
     induction xs with
     | nil => rfl
     | cons z xs ih => simp only [List.map_cons,List.filterMap_cons,restore_record,ih]
