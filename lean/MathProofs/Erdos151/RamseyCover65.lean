@@ -37,7 +37,7 @@ theorem seven_rows {G : SimpleGraph V} {S : Finset V} {v : V} (h : Thin G S 7)
     (d : (neighborsIn G S v).card = 7) (c : mass G (dual G S v) = 78) : False := by
   have := dual_size (G := G) i
   obtain ⟨g,u,f,r⟩ := window39 (h.away i) (by omega) c
-  exact u.2.exclude h i r d (by omega)
+  exact Costly.exclude u.2 h i r d (by omega)
 
 theorem below65 {q d c b : ℕ} (floor : SixFloor q b) (order : 25 = q+d+1)
     (small : c < b) : AtCut V 7 25 65 d c NoSeven := by

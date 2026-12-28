@@ -28,8 +28,9 @@ theorem Order83.line14 (h : Thin A S 7) (n : S.card = 27) (m : mass A S = 166)
   have line := Order83.steep h n m i
   by_cases d : (neighborsIn A S v).card = 7
   · have low := Order83.at_seven h n m i d
-    have ne := seven_rows h n (by omega) i d
+    have ne : mass A (dual A S v) ≠ 78 := seven_rows h n (by omega) i d
     obtain ⟨_,even⟩ := mass_even A (dual A S v)
+    rw [d]
     omega
   have := h.deg i
   omega
