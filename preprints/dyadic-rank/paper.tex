@@ -11762,4 +11762,182 @@ Finding a useful symmetry, implementing the tables and
 address policy, and the fast profile bound on unrestricted
 inputs remain open.
 \endgroup
+
+\page{Starting the pool on a blank tape}
+\begingroup\small
+In Section 229 an array push supplies a new cell. We now
+implement that part of storage on a tape with one head.
+The alphabet consists of zero, one and blank. Initially
+the tape is blank, with the head at the left end. A finite
+list denotes the consecutive written cells. All symbols
+after this list are blank. Count a symbol test, a symbol
+write and a move by one cell as one unit each. We count
+the tape operations specified by the recursion, independently
+of any representation of lists in a programming language.
+
+\head{One access.}
+Suppose the written length is $b$. To read position $i$,
+test symbols from the origin until reaching $i$ or a blank.
+Return to the origin. Reading blank gives zero. For a write
+use the same walk and replace the last symbol only if it is
+a bit. On each outward step we test a symbol, move right
+and owe one move left on return. Thus the exact prices are
+\[
+ \begin{aligned}
+ R(i,b)&=3\min(i,b)+1,\\
+ W(i,b)&=R(i,b)+\mathbf 1_{\{i<b\}} .
+ \end{aligned}
+\]
+The recursions \code{peek} and \code{poke} agree with the
+guarded array operations even on a miss. Neither changes
+the written length. We can use the common upper bound
+$Q(b)=3b+2$ per contact.
+
+\head{Making space.}
+When the proposed layout changes, let $z$ be its end.
+Test exactly $z$ consecutive symbols from the origin,
+replace each blank there by zero and return. This pass
+alone may turn a blank into a bit. It uses
+\[
+          3z+(z-b)_+,\qquad x_+=\max(0,x),
+\]
+and leaves the old prefix followed by $(z-b)_+$ zero
+bits. Here $z$ can even be smaller than $b$. The scan
+then leaves the tape unchanged. The identity
+\code{provision\_eq} gives the array extension of
+Section 229 without a separate length scan.
+\endgroup
+
+\page{The cost of a tape history}
+\begingroup\small
+For fixed written length $b$, compare each tape operation
+with the corresponding array operation. Require equality
+of the entire resulting bit sequence, including unused
+bits, and charge at most $Q(b)$ times the number of probes.
+Consecutive comparisons compose by adding their two
+inequalities, since the first operation preserves $b$.
+
+\head{Order of operations.}
+Split a word into low bits for a write. Assemble it from
+the high end for a read. A move of one bit reads the
+source before writing the destination. Use descending
+indices for upward moves and ascending indices for downward
+moves. The directory rewrite also descends. A new handle
+has no old field to read. These rules give the same
+overlapping moves as in Section 228.
+
+The vacancy search can stop early. The live count still
+visits every field. Both tests use the original directory.
+On a change of shape, make space, move the live bits and
+rewrite the fields. The insertion then runs its tests on
+the new layout. The tape returns exactly the same handle
+and contents as the extending editor (\code{action\_spec}).
+
+\head{Summing over prefixes.}
+Take $h$ commands with positive insertion widths. With
+the handle and live-bit maxima $J,Y$ from Section 229 put
+\[
+ d_x=\lceil\log_2(x+1)\rceil,\qquad
+ F=Jd_Y+Y,\qquad P=3Jd_Y+2Y .
+\]
+The written length at each prefix equals that prefix's
+$F$. No operation shortens it. Each growth scan costs
+at most $3F$ for tests and moves. The writes at blanks
+telescope to $F$ over the whole history.
+Starting blank, the returned cost is at most
+\[
+             L=Q(F)h(4F+P)+3hF+F
+\]
+by \code{runTape\_spec}. In Section 229's example the
+$134$ accesses cost $1\,990$ tape operations and the
+growth passes cost $119$, including the $17$ new writes.
+The total is $2\,109$ against $L=23\,541$.
+\endgroup
+
+\page{Stopping at a finite tape boundary}
+\begingroup\small
+Give the head positions $0,\ldots,B$ where $B+1=2^A$.
+Reserve position $B$ for the turnaround at the end of a
+full scan. Start blank as before. The only extra operation
+is the circuit of Section 230 on each insertion proposal.
+It checks the end $z$ using the proposed dimensions from
+the two tape surveys. If the carry test fails, return the
+current state immediately. On success use the same surveys
+for the insertion. Releases skip this test.
+
+\head{Exact capacity.}
+The test accepts precisely when $z\le B$. Until the first
+refusal the finite tape therefore agrees with the extending
+run. Each access stops no later than the first blank and
+each admitted growth pass turns at $z\le B$. In particular
+the written prefix has length at most $B$, also on refusal.
+Since the extending lengths are nondecreasing, the entire
+run succeeds exactly when $d_F\le A$ (\code{finiteTape}).
+No initial fill proportional to $B$ occurs.
+
+\head{Including the last failed proposal.}
+Let $C=(2d_h+2)A$. The number of proposed handles is
+at most $h$, even for the failed insertion. Thus the
+reservation takes at most $C$ columns on each command.
+An admitted command has at most $7B$ ordinary contacts
+and at most $4B$ growth units. A rejected command has
+only the two surveys and the reservation. The combined
+number of tape units and columns through termination is
+therefore at most
+\[
+                h\bigl(7B Q(B)+4B+C\bigr).
+\]
+On completion use the smaller accounting of Section 236
+for the actual tape work, giving $L+hC$. At $A=0$ the
+empty tape admits releases and refuses every positive put.
+
+The bounded comparison ran $9\,072$ histories at widths
+zero through six. The $5\,159$ refusals left the last
+successful state intact. The $3\,913$ completions agreed
+with the extending tape on contents and tape cost.
+\endgroup
+
+\page{Reading a signed page back from tape}
+\begingroup\small
+Use the extending tape with the page construction of
+Section 220. Put the encoded page first, so it occupies
+handle zero. Other words may be inserted and released
+in any order, provided their insertion widths are positive
+and handle zero is never released. A later change of shape
+can move the page and change the width of its length field.
+
+\head{Read and release.}
+The reader checks the handle and the stored length before
+seeking a payload bit. It computes the current offset by
+summing the preceding lengths. On a successful read the
+release moves the suffix down and clears the field.
+For any live word, \code{checkout\_spec} gives the original
+value, a vacant handle and all other guarded reads unchanged.
+It also preserves the written length. For the page, Section
+220 bounds the two operations together by $2P$ probes in
+the final array. Consequently $2P Q(F)$ tape units suffice.
+
+\head{Signed output.}
+Include the initial put in $h$ and use the maxima for that
+whole history. In the signed bound of Section 230 replace
+the pool charge by
+\[
+                        L+2P Q(F).
+\]
+The page setup, solver, saving and dense copy terms are
+unchanged. The result has all $(2+p)n$ signed entries
+and the written length after release is still $F$
+(\code{tape\_profile}). The finite check decoded forty
+protected pages and compared $280$ entries and $140$
+role sums by enumeration.
+
+Sections 235--238 are \textbf{PARTIAL} and \textbf{UNVERIFIED}.
+This implements the growing pool in a sequential tape
+model. Excursions can cost linear time per array probe.
+The price excludes arithmetic on counters and addresses,
+control storage for the recursion and the conversion of
+pages. The temporary page and the signed solver retain
+their own storage assumptions. The next sections concern
+a separate algorithm.
+\endgroup
 \end{document}
