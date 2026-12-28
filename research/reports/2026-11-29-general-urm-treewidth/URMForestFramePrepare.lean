@@ -1,0 +1,83 @@
+import URMForestFrameInput
+
+namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
+open URMTreewidth Linker Linker.Producer Sequential
+
+/-- A depth condition on the generated description, independent of
+the dense records. Arbitrary truncated inputs need not satisfy it. -/
+def enoughDepth (t B N q m : ℕ) (xs : List Bool) :=
+  let c := readOutline t (Nat.log 2 q) N (slotInput t N q xs).1
+  Template.depth (description (Nat.log 2 m + 1 + B) m c.value) ≤ N
+
+theorem framedRead_eq (t B N q m : ℕ) (xs : List Bool) (le : enoughDepth t B N q m xs) :
+    let w := wordRead t B N q m xs
+    let tree := decoded t N (Nat.log 2 q) xs
+    framedRead t B N q m xs =
+      ⟨w.value,w.gates+total (TableTape.Raw.nodeCost m) tree,w.traffic,
+        w.control+total (TableTape.Raw.nodeTests m) tree⟩ := by
+  let c := readOutline t (Nat.log 2 q) N (slotInput t N q xs).1
+  have h := framedAt_eq t B N q m (Nat.log 2 q) c le
+  dsimp only [c] at h
+  simp only [framedRead,wordRead,h] <;> rfl
+
+theorem framedRead_bound (t B N q m : ℕ) (xs : List Bool) (le : enoughDepth t B N q m xs) :
+    let b := t+1
+    let z := framedRead t B N q m xs
+    let p := z.value.result.value
+    let D := total (fun _ => 1) (decoded t N (Nat.log 2 q) xs)
+    let slots := D * TableTape.layerLimit b
+    z.gates ≤ p.visits * (visitLimit b + framedLimit b) +
+      TableTape.widthLimit b * (D * 2^(attemptBits b+attemptBits b)) ∧
+    z.traffic ≤ p.visits * CodeGen.trafficLimit b + slots * TableTape.transfers b ∧
+    z.control ≤ p.visits * 7 + slots * TableTape.insertTests b + p.transfers :=
+  framedAt_bound t B N q m (Nat.log 2 q) (readOutline t (Nat.log 2 q) N (slotInput t N q xs).1) le
+
+variable {V : Type} [LinearOrder V] [Fintype V]
+
+def framedPrepare (t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 V)) :=
+  framedRead t B td.nodeCount (Fintype.card V) td.introEdges.card (Allocation.namedInput B td a Q D)
+
+variable {t : ℕ} {td : NiceTD V} {G : SimpleGraph V}
+
+theorem named_depth (valid : td.RootValid G t) (B : ℕ) (a : Input V)
+    (Q D : Finset (Sym2 V)) (tail : List Bool) :
+    enoughDepth t B td.nodeCount (Fintype.card V) td.introEdges.card
+      (Allocation.namedInput B td a Q D ++ tail) := by
+  have d : Nat.log 2 (Fintype.card V) = Dense.vertexLog V := rfl
+  simp only [enoughDepth,slotInput,d,Allocation.namedInput,List.append_assoc,Allocation.read_named,
+    Allocation.translate_root valid,emit_spec,read_root]
+  rw [root,description_eq]
+  exact Template.depth_bound (Dense.edgeCode V) _ _ td (fun _ => (0 : Fin (t+1)))
+
+theorem prepare_depth (valid : td.RootValid G t) (B : ℕ) (a : Input V)
+    (Q D : Finset (Sym2 V)) :
+    enoughDepth t B td.nodeCount (Fintype.card V) td.introEdges.card
+      (Allocation.namedInput B td a Q D) := by
+  simpa only [List.append_nil] using named_depth valid B a Q D []
+
+theorem framedPrepare_eq (valid : td.RootValid G t) (B : ℕ) (a : Input V)
+    (Q D : Finset (Sym2 V)) :
+    (framedPrepare t B td a Q D).value = Allocation.prepare t B td a Q D := by
+  rw [framedPrepare,framedRead_eq _ _ _ _ _ _ (prepare_depth valid B a Q D)]
+  exact wordPrepare_eq t B td a Q D
+
+theorem framedPrepare_bounds (valid : td.RootValid G t) (B : ℕ) (a : Input V)
+    (Q D : Finset (Sym2 V)) :
+    let b := t+1
+    let z := framedPrepare t B td a Q D
+    let p := z.value.result.value
+    let slots := td.nodeCount * TableTape.layerLimit b
+    z.gates ≤ p.visits * (visitLimit b + framedLimit b) +
+      TableTape.widthLimit b * (td.nodeCount * 2^(attemptBits b+attemptBits b)) ∧
+    z.traffic ≤ p.visits * CodeGen.trafficLimit b + slots * TableTape.transfers b ∧
+    z.control ≤ p.visits * 7 + slots * TableTape.insertTests b + p.transfers := by
+  simpa only [framedPrepare,decoded_nodes valid B a Q D] using
+    framedRead_bound _ _ _ _ _ _ (prepare_depth valid B a Q D)
+
+end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.framedRead_eq
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.framedRead_bound
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.named_depth
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.prepare_depth
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.framedPrepare_eq
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.framedPrepare_bounds

@@ -55,8 +55,8 @@ theorem group_eq (xs : List (Payload b)) (ok : bounded xs) (tail : List Bool) :
     group b ((series (payloadField b)).write xs ++ tail) =
       ⟨⟨xs,tail,((series (payloadField b)).write xs).length⟩,
         (xs.map gates).sum,rawPrice xs+(xs.map carries).sum⟩ := by
-  simp only [group,series,read_tag,rows_eq xs ok,tag_length,rawPrice,listPrice,
-    tagChecks,add_assoc] <;> rfl
+  have price : rawPrice xs = xs.length+1+(xs.map tagChecks).sum := rfl
+  simp only [group,series,read_tag,rows_eq xs ok,tag_length,price,add_assoc]
 
 /-- One tag delimiter pays for the last carry, including when the
 fixed part is empty. The other delimiter and list header are spare. -/

@@ -1,4 +1,4 @@
-import URMForestWordInput
+import URMForestFramePrepare
 import URMGrowthUniform
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
@@ -121,7 +121,7 @@ theorem traffic_poly : PolyCost (fun p => CodeGen.trafficLimit p.b) := by
 def tablePrice (b : ℕ) := 4 * (TableTape.transfers b + TableTape.insertTests b)
 
 def scanPrice (b : ℕ) :=
-  visitLimit b + CodeGen.trafficLimit b + 7 + tablePrice b + Stream.arithmeticLimit b
+  visitLimit b + CodeGen.trafficLimit b + 7 + tablePrice b + framedLimit b
 
 theorem tablePrice_poly : PolyCost (fun p => tablePrice p.b) := by
   have marked := keyPoly.add (fixed 1)
@@ -129,8 +129,8 @@ theorem tablePrice_poly : PolyCost (fun p => tablePrice p.b) := by
   have tests := ((fixed 4).times marked).add (fixed 2)
   exact (fixed 4).times (bits.add tests)
 
-/-- The width charge applies to probes, raw pops and both passes
-over child tables. Only probes enter the quadratic term. -/
+/-- The width charge applies to probes, raw pops, description rows
+and both passes over child tables. Only probes enter the quadratic term. -/
 theorem widthLimit_poly : PolyCost (fun p => TableTape.widthLimit p.b) := by
   have all := ((fixed 5).times (keyPoly.log.add (fixed 1))).times keyPoly
   obtain ⟨k,h⟩ := all
@@ -150,10 +150,10 @@ theorem arithmeticLimit_poly : PolyCost (fun p => Stream.arithmeticLimit p.b) :=
 
 theorem scanPrice_poly : PolyCost (fun p => scanPrice p.b) :=
   (((visit_poly.add traffic_poly).add (fixed 7)).add tablePrice_poly).add
-    arithmeticLimit_poly
+    (arithmeticLimit_poly.add rawLimit_poly)
 
 theorem scanPrice_bound {b N visits gates : ℕ}
-    (cost : gates ≤ visits * (visitLimit b + Stream.arithmeticLimit b) +
+    (cost : gates ≤ visits * (visitLimit b + framedLimit b) +
       TableTape.widthLimit b * (N * 2^(attemptBits b + attemptBits b)))
     (cap : visits ≤ N * 2^attemptBits b) :
     gates + (visits * CodeGen.trafficLimit b + N * TableTape.layerLimit b * TableTape.transfers b) +
@@ -162,7 +162,7 @@ theorem scanPrice_bound {b N visits gates : ℕ}
         (tablePrice b + TableTape.widthLimit b) * (N * 2^(attemptBits b + attemptBits b)) := by
   apply le_trans (Nat.add_le_add
     (Nat.add_le_add (cost.trans (Nat.add_le_add_right
-      (Nat.mul_le_mul_right (visitLimit b + Stream.arithmeticLimit b) cap) _))
+      (Nat.mul_le_mul_right (visitLimit b + framedLimit b) cap) _))
       (Nat.add_le_add (Nat.mul_le_mul_right (CodeGen.trafficLimit b) cap)
         (le_refl (N * TableTape.layerLimit b * TableTape.transfers b))))
     (Nat.add_le_add (Nat.mul_le_mul_right 7 cap)
@@ -172,8 +172,8 @@ theorem scanPrice_bound {b N visits gates : ℕ}
     ring)
 
 /-- Each directional allowance already pays for the temporary tape.
-Use the other direction's transfer allowance to cover the framing
-tests when bounding one walk. No second traversal is needed. -/
+Use the other direction's transfer allowance to cover framing and
+payload carry tests when bounding one walk. No second traversal is needed. -/
 theorem transfer_reserve {m cap : ℕ} {α : Type} {x : Allocation.Run m}
     {z : Sequential.Measured α} (h : Allocation.cost x z ≤ cap) (visits : ℕ) :
     x.result.value.transfers ≤ visits + cap := by
@@ -191,7 +191,7 @@ theorem uniform_scans :
       {G : SimpleGraph V}, td.RootValid G t → ∀ (B : ℕ) (a : Input V)
       (Q D : Finset (Sym2 V)) (selector : Bus (td.introEdges.card+1)),
       let n := Nat.log 2 td.introEdges.card + 1 + B
-      let x := wordPrepare t B td a Q D
+      let x := framedPrepare t B td a Q D
       let p := x.value.result.value
       let z := walk n p.guard p.program.value selector
       let slots := td.nodeCount * TableTape.layerLimit (t+1)
@@ -207,12 +207,12 @@ theorem uniform_scans :
   refine ⟨k,?_⟩
   intro V ord fin t td G valid B a Q D selector
   obtain ⟨visits,lo,hi⟩ := Allocation.named_bounds valid B a Q D selector
-  have bound := (wordPrepare_bounds valid B a Q D).1
-  simp only [wordPrepare_eq] at bound
+  have bound := (framedPrepare_bounds valid B a Q D).1
+  simp only [framedPrepare_eq valid] at bound
   have extra := scanPrice_bound (b := t+1) (N := td.nodeCount) bound visits
   have both := (h (dims t B td)).trans (absorb k t _ _ (size_bound t B td a Q D))
   simp only [limit_eq] at both
-  simp only [wordPrepare_eq]
+  simp only [framedPrepare_eq valid]
   let cap := td.nodeCount * 2^attemptBits (t+1)
   constructor
   · intro i
@@ -229,7 +229,7 @@ theorem uniform_metered :
       {G : SimpleGraph V}, td.RootValid G t → ∀ (B : ℕ) (a : Input V)
       (Q D : Finset (Sym2 V)) (selector : Bus (td.introEdges.card+1)),
       let n := Nat.log 2 td.introEdges.card + 1 + B
-      let x := wordPrepare t B td a Q D
+      let x := framedPrepare t B td a Q D
       let p := x.value.result.value
       let z := walk n p.guard p.program.value selector
       let paid := x.gates + x.traffic + x.control
@@ -240,9 +240,9 @@ theorem uniform_metered :
   refine ⟨k,?_⟩
   intro V ord fin t td G valid B a Q D selector
   obtain ⟨lo,hi⟩ := h valid B a Q D selector
-  obtain ⟨_,traffic,control⟩ := wordPrepare_bounds valid B a Q D
+  obtain ⟨_,traffic,control⟩ := framedPrepare_bounds valid B a Q D
   have cost := Nat.add_le_add
-    (Nat.add_le_add (le_refl (wordPrepare t B td a Q D).gates) traffic) control
+    (Nat.add_le_add (le_refl (framedPrepare t B td a Q D).gates) traffic) control
   exact ⟨fun i => (Nat.add_le_add_right cost _).trans (lo i),
     fun M => (Nat.add_le_add_right cost _).trans (hi M)⟩
 
