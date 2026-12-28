@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 72 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-72-draft) covers component boundaries, flat counting queries and signed batches with a biclique parameter. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 72. The [PDF](paper.pdf) is the 56-page tranche 42 render at `498db6e48144`. Verification and regeneration are [pending on bakkie](../../VERIFY-196.md#tranche-72-checks).
+**Tranche 73 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-73-draft) covers local vertex covers, the cost of writing decision queries, repeated order profiles and signed queries with few nonnegative endpoints. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 73. The [PDF](paper.pdf) is the coordinator’s 56-page tranche 42 render at `498db6e48144`. Verification and regeneration are [pending on bakkie](../../VERIFY-196.md#tranche-73-checks).
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -553,3 +553,16 @@ This program specializes a dense grid. Efficient production of the older sparse 
 | `lem:biclique-side` and `thm:biclique-batch` | For least undirected Hasse palette $k$ and largest balanced biclique side $s$, the draft combines the [Gurski–Wanke width bound](https://doi.org/10.1007/3-540-40064-8_19) with signed separator programs. The order, weights and a mixed batch suffice to obtain both a reusable packet and the answers in FPT time in $k\max(1,s)$. |
 
 The signed indices distinguish optimal required subsets. A realizing linear extension can have extra negatively weighted bumps. In `cor:biclique-palette` one machine and one polynomial degree give a palette-only bound whenever the excluded balanced biclique size is a function of the palette. This is equivalent to a treewidth bound in terms of the palette on that family. General signed weights with the palette as sole parameter and FPT expression discovery remain open.
+
+## Tranche 73 draft
+
+**PARTIAL and UNVERIFIED.** See the [proof map](../../lean/docs/hasse-jump.md#tranche-73-drafts), [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-73-replays) and [verification handoff](../../VERIFY-196.md#tranche-73-checks).
+
+| Paper label | Scope |
+|---|---|
+| `thm:pairs-width` and `thm:pairs-writer` | Write $q$ for the largest minimum vertex cover size of a Hasse component. Exact width search is FPT in $q$. For fixed $K,d$ the automatic time bound suffices when $w\le K$ or $q\le(w+6)^d$. The necessity result concerns writing the entire table with repeated rows. |
+| `thm:count-calls`, `cor:count-depth` and `thm:count-normalize` | A list of calls composes through arbitrary decision truth tables when one charges for each occurrence. Writing the codes incurs a separate cost. On the tree machine a final size bound polynomial in code depth suffices. In every model the position target allows oversized indices to be clipped without changing any reply. |
+| `lem:profile-classes` and `thm:profile-search` | Merge equal rows and columns of the strict order into $r$ classes. Either Hasse palette is unchanged. Restoring all $n$ names adds exactly $2(n-r)$ instructions to the shortest length. The machine searches on the smaller order and answers jump queries on the original one. |
+| `lem:active-signed` and `thm:active-signed` | For $a$ endpoints of nonnegative covers, at most $a+a^2$ vertices suffice to preserve the optimum and every winning required subset. Time and written size for the reusable signed packet and a mixed batch are FPT in $a$. Zero weights count toward $a$. |
+
+The signed prefix order uses only retained names. Ranking reads a full matrix. A successful index request returns a full matrix and a realizing extension, which can have extra negatively weighted bumps. The draft leaves open the general automatic bound for exact treewidth, minimum expression search and signed counting with the palette as sole parameter, and efficient generation of the earlier sparse and signed formats.

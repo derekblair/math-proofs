@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 72.** The [current drafts](#tranche-72-drafts) cover width search by component, one list of counting queries and signed batches with a biclique parameter. See the [coordinator handoff](../../VERIFY-196.md#tranche-72-checks). The last completed library audit covers tranche 21. The TeX includes tranche 72 and the PDF remains at tranche 42.
+**PARTIAL and UNVERIFIED, tranche 73.** The [current drafts](#tranche-73-drafts) bound search by local vertex covers, compose decision calls, find shortest expressions on repeated profiles and reduce signed queries to a smaller order. See the [coordinator handoff](../../VERIFY-196.md#tranche-73-checks). The last completed library audit covers tranche 21. The TeX includes tranche 73 and the PDF remains at tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -1391,3 +1391,55 @@ In `HasseJump.Clique.Biclique`, $k$ is the least undirected Hasse palette and $s
 | [CountPreparationTime](../MathProofs/HasseJump/CountPreparationTime.lean), [CliqueSignedCost](../MathProofs/HasseJump/CliqueSignedCost.lean) and [CliqueSignedExport](../MathProofs/HasseJump/CliqueSignedExport.lean) | `Targets.post_time` and `prepared_size` charge shared preparation. `signed_fpt` runs a mixed batch. `deliver_time` and `deliver_fpt` also return the packet, charging running time and written size together. `pts_reply` permits reuse. |
 
 Each index represents a distinct optimal required set. Several extensions can realize one set and extra bumps can have negative weights. By `bounded_iff`, a family admits a treewidth bound in the palette exactly when some $h$ bounds the biclique side by $h(k)$. In `palette_time`, one machine and one polynomial degree work for all such $h$. The factor in the bound may depend on $h$. The general palette-only signed bound, efficient generation of the earlier sparse and signed formats and FPT discovery of a minimum expression remain open.
+
+## Tranche 73 drafts
+
+**PARTIAL and UNVERIFIED.** See the [paper labels](../../preprints/hasse-jump-treewidth/README.md#tranche-73-draft), [finite controls](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-73-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-73-checks). The [umbrella](../MathProofs/HasseJump.lean) imports 54 additional modules. The [full audit](../HasseJumpAudit.lean) adds 371 pairs of declaration and axiom queries.
+
+### Exact search from local vertex covers
+
+In `HasseJump.Frontier.Exact.Pairs`, $q$ is the maximum of the minimum vertex cover sizes of the Hasse components. Write $b_L$ for the largest number of retained names in a component at cutoff $L$. The machine computes the retained names directly from the order.
+
+| Sources | Argument |
+|---|---|
+| [BagPairsRows](../MathProofs/HasseJump/BagPairsRows.lean), [BagPairsForced](../MathProofs/HasseJump/BagPairsForced.lean) and [BagPairsForest](../MathProofs/HasseJump/BagPairsForest.lean) | `leaf_iff` tests all pairs of neighbours, including a repeated neighbour. More than $L$ common neighbours force comparability at width at most $L$. The omitted vertices are independent. `move` makes them all leaves without increasing the width. |
+| [BagPairsKeys](../MathProofs/HasseJump/BagPairsKeys.lean), [BagPairsSplit](../MathProofs/HasseJump/BagPairsSplit.lean) and [BagPairsTable](../MathProofs/HasseJump/BagPairsTable.lean) | `located_key` uses the retained names of one component and one extra name. Only the current boundary may need it. `locate_left` keeps the earlier boundary free of moved leaves. `present` proves completeness after enough rounds. |
+| [BagPairsMinimum](../MathProofs/HasseJump/BagPairsMinimum.lean), [BagPairsCost](../MathProofs/HasseJump/BagPairsCost.lean) and [BagPairsRun](../MathProofs/HasseJump/BagPairsRun.lean) | `least_eq` gives $\min(w,L+1)$. The time for tests, key construction, all rounds and the final tape is polynomial in $(b_L+2)^{L+1}$ plus input size. |
+| [BagPairsGuard](../MathProofs/HasseJump/BagPairsGuard.lean), [BagPairsGuardCost](../MathProofs/HasseJump/BagPairsGuardCost.lean), [BagPairsCover](../MathProofs/HasseJump/BagPairsCover.lean) and [BagPairsRange](../MathProofs/HasseJump/BagPairsRange.lean) | For $L\ge w$, $w\le q\le b_L\le q+Lq^2$. `guarded_exact` at degree $d+1$ covers $w\le K$ or $q\le(w+6)^d$. `preserves_exact` retains the component solver's exact cases at the same degree. |
+| [BagPairsTime](../MathProofs/HasseJump/BagPairsTime.lean), [BagPairsBank](../MathProofs/HasseJump/BagPairsBank.lean) and [BagPairsWriter](../MathProofs/HasseJump/BagPairsWriter.lean) | `cover_time` charges exact joint output by $C((q+2)^{73(w+1)}(n+1))^E$. For writing the entire final table, `writer_iff` tests polynomial growth of $(q+1)^{w+1}$ in $(w+2)^{w+1}+n$. `fpt_iff` allows an arbitrary width factor. The lower bounds count every repeated row. |
+
+### Composing decision queries
+
+| Sources | Argument |
+|---|---|
+| [CountingCalls](../MathProofs/HasseJump/CountingCalls.lean), [CountingShape](../MathProofs/HasseJump/CountingShape.lean) and [CountingCompose](../MathProofs/HasseJump/CountingCompose.lean) | `WeightedCNF.CallTable` bounds generation, occurrences, each target size and parameter, and recovery time plus written output on every reply list. `shape_size_eq` charges $L+2m+1$ for row lengths with $m$ old and $L$ new occurrences. `substitute` preserves the interface. `run` assumes a final FPT decider. |
+| [CountingDepthCode](../MathProofs/HasseJump/CountingDepthCode.lean) and [CountingDepth](../MathProofs/HasseJump/CountingDepth.lean) | `DepthTable.substitute` propagates list depth on the tree machine. With final code size polynomial in depth, `written` recovers a `WordTable` for the same list. Intermediate targets may use arbitrary codes. |
+| [CountingLeaf](../MathProofs/HasseJump/CountingLeaf.lean) and [CountingLeafCost](../MathProofs/HasseJump/CountingLeafCost.lean) | `Leaf.separation` has a solvable decision target and a prescribed singleton $[2^n]$ of depth one, declared instance size $n+1$ and unary list size $2^n+3$. Other reductions of that source can be cheaper. |
+| [CountingClip](../MathProofs/HasseJump/CountingClip.lean) and [CountingNormalize](../MathProofs/HasseJump/CountingNormalize.lean) | `Flat.clip_answer` preserves replies at $\min(j,N^2+1)$. `CallTable.normalize` charges the new list in full in every model. `positions_iff` concerns existence of a list, allowing this change. |
+| [JumpStarCalls](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarCalls.lean) | With pinned PR #194, `JumpStar.Matrix.sharp_calls` starts at the same position table for every substitution. `sharp_depth` and `sharp_normalized` compose through an arbitrary intermediate target. The [joint audit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) includes all three. |
+
+### Searching on repeated profiles
+
+In `HasseJump.Clique.Search.Profiles`, $r$ counts different pairs of strict predecessor and successor sets, $D$ counts distinct open undirected Hasse neighbourhoods and $k$ denotes the minimum palette in the chosen mode.
+
+| Sources | Argument |
+|---|---|
+| [ExpressionQuotient](../MathProofs/HasseJump/ExpressionQuotient.lean), [ExpressionQuotientClasses](../MathProofs/HasseJump/ExpressionQuotientClasses.lean) and [ExpressionQuotientTime](../MathProofs/HasseJump/ExpressionQuotientTime.lean) | First representatives give a surjective projection preserving and reflecting order and covers. `directed_twins` and `class_minimum` give the smallest carrier recovering directed covers. `pts_quotient` and `pts_labels` charge the coded construction. |
+| [ExpressionPullback](../MathProofs/HasseJump/ExpressionPullback.lean), [ExpressionTrim](../MathProofs/HasseJump/ExpressionTrim.lean) and [ExpressionClone](../MathProofs/HasseJump/ExpressionClone.lean) | `Pull` follows colours on the support and arcs between members. `representatives` removes at least two instructions per deleted name. `clone_spec` restores each class with same-colour leaves and unions. |
+| [ExpressionInflate](../MathProofs/HasseJump/ExpressionInflate.lean), [ExpressionProfileSearch](../MathProofs/HasseJump/ExpressionProfileSearch.lean) and [ExpressionProfileCost](../MathProofs/HasseJump/ExpressionProfileCost.lean) | `inflate_eq` implements cloning in postorder. `shortest` gives the exact increment $2(n-r)$ at any feasible palette. `width_eq`, `discover_spec` and `discover_time` give a shortest named tape at minimum palette in time plus written size polynomial in $(k+1)^r2^{k^2}+n$. |
+| [ExpressionProfileQueries](../MathProofs/HasseJump/ExpressionProfileQueries.lean), [ExpressionNeighborhoods](../MathProofs/HasseJump/ExpressionNeighborhoods.lean) and [ExpressionProfileFPT](../MathProofs/HasseJump/ExpressionProfileFPT.lean) | `same_list` uses the expanded order. `report_time` and `indexing_time` cover histograms, optimal lists and requests. `one_bit` gives $D\le r\le 2D$. `discover_fpt` uses $D$ alone. `palette_power` gives palette dependence on families with $(k+1)^r\le g(k)(n+1)^a$. |
+
+### Signed queries by nonnegative endpoints
+
+In `HasseJump.Clique.Active` let $a$ count vertices incident to a nonnegative cover, including a zero magnitude with a negative sign. Selection indices distinguish winning required subsets. An extension realizing one of them may have extra negative bumps.
+
+| Sources | Argument |
+|---|---|
+| [CountTip](../MathProofs/HasseJump/CountTip.lean), [CountTipCost](../MathProofs/HasseJump/CountTipCost.lean), [SignedKernelNames](../MathProofs/HasseJump/SignedKernelNames.lean) and [SignedKernelOrder](../MathProofs/HasseJump/SignedKernelOrder.lean) | `Targets.nonneg_eq` and `pts_nonneg` expose the existing numerical test. `witness` keeps one inactive intermediate per ordered active pair when available. `size` and `size_le_input` give $m\le\min(n,a+a^2)$. New covers get weight $-1$. |
+| [SignedKernelCost](../MathProofs/HasseJump/SignedKernelCost.lean) and [SignedKernelTime](../MathProofs/HasseJump/SignedKernelTime.lean) | `pts_retained` and `pts_reduce` charge witness scans, removal of repetitions and the three reduced arrays. |
+| [SignedTransferLegal](../MathProofs/HasseJump/SignedTransferLegal.lean), [SignedTransfer](../MathProofs/HasseJump/SignedTransfer.lean) and [SignedTransferPrefix](../MathProofs/HasseJump/SignedTransferPrefix.lean) | Every winner is legal. `transfer_bij`, `transfer_value` and the three prefix transport lemmas use a score-preserving restriction on legal selections with inverse on its image and a lift for every reduced legal selection. |
+| [SignedSpacing](../MathProofs/HasseJump/SignedSpacing.lean), [SignedRestriction](../MathProofs/HasseJump/SignedRestriction.lean), [SignedReturn](../MathProofs/HasseJump/SignedReturn.lean) and [SignedCompression](../MathProofs/HasseJump/SignedCompression.lean) | `along` rules out ties across inactive witnesses. `spacing` inserts all inactive vertices between scaled active levels. `down` and `up` yield `bijection`, `count_eq` and `optimum_eq`. |
+| [SignedRoutes](../MathProofs/HasseJump/SignedRoutes.lean), [SignedActivePacket](../MathProofs/HasseJump/SignedActivePacket.lean) and [SignedActiveIndex](../MathProofs/HasseJump/SignedActiveIndex.lean) | `prefix_count` tests the retained square. `reject` checks the full original matrix via restriction and expansion. `round_trip` and `output_spec` recover the full matrix and a realizing list, including for padded valid indices. |
+| [SignedRouteCost](../MathProofs/HasseJump/SignedRouteCost.lean), [SignedActiveCost](../MathProofs/HasseJump/SignedActiveCost.lean) and [SignedActiveFPT](../MathProofs/HasseJump/SignedActiveFPT.lean) | `deliver_time` and `deliver_fpt` pay for preparation, reuse and written output in the endpoint parameter. `palette_time` gives a uniform degree on families with $a\le h(k)$, even with unbounded balanced biclique side. |
+
+The unrestricted width-only automatic bound for a single exact tape and the general palette-only bounds for discovery and signed weights remain open. The draft also leaves efficient generation of the earlier sparse and signed formats open.

@@ -845,3 +845,35 @@ Including arithmetic controls, 253 of 780 power tests failed. Of the 413 cases m
 [The biclique replay](jump_biclique_replay.py) checks the two width inequalities on 408 naturally numbered orders up to five vertices. Elimination width equals the maximum balanced biclique side in 397 of them. The upper bound uses the displayed expression palette. The replay checks 426 decompositions over 7,470 cuts, including 274 cuts with outside contacts and 43 forks where both interiors are nonempty. Ten path and star controls reach 96 edges. Four complete bipartite examples show what can fail if the threshold is one too small.
 
 The signed control uses a schedule from the test expression. The Lean draft constructs its own schedule from the order. Across 184 orders and 736 templates the replay checks 53,967 distinct prefixes against permutation enumeration, including 23,871 zero counts, and 1,719 index round trips. The 44 mixed batches on at most three vertices include 14,560 matrix requests with 14,503 rejections and 202 index requests with 88 rejections. They cover short and long matrices and high zero padding. Each winning required set is counted once, regardless of the number of realizing permutations.
+
+## Tranche 73 replays
+
+**PARTIAL and UNVERIFIED.** The four new Python checks and three related controls passed on xanthe with Python 3.14.4. The earlier tranche records the previous 81-script run. Seven of the current 85 scripts were run here. These are finite checks of the constructions. Lean verification and the paper render remain [pending on bakkie](../../../VERIFY-196.md#tranche-73-checks).
+
+Run from this directory with assertions enabled.
+
+```sh
+for script in jump_pairs_replay.py jump_calls_replay.py jump_profiles_replay.py \
+    jump_active_sign_replay.py jump_district_replay.py jump_flat_replay.py jump_biclique_replay.py
+do
+    python3 -B "$script" || exit 1
+done
+```
+
+### Local vertex covers
+
+[The pair replay](jump_pairs_replay.py) checks 409 orders and 43,849 forests, including 9,678 moves to new leaves. It compares 103 width probes over 54 banks with independent elimination. The 499 rounds use 930,834 key occurrences including 924,296 repetitions. The small checks coalesce equal keys and include three literal full rounds. Among 2,664 power tests there are 12 arithmetic successes beyond the component test. Large rectangles exercise the arithmetic only.
+
+### Writing decision calls
+
+[The call replay](jump_calls_replay.py) uses 408 lifted orders, 40,180 positions and two synthetic substitutions with 79,544 intermediate and 33,353 final calls. There were 61,979 empty rows, 27,576 triples, 4,080 reply scans and 564,485 sampled cells. Altered answers changed 958 outputs. Clipping shortened 1,224 of 2,448 test indices. There were 257 singleton tests and 72 polynomial controls. Large unary sizes are calculated without allocating the corresponding copies.
+
+### Equal order profiles
+
+[The profile replay](jump_profiles_replay.py) checks 5,232 naturally numbered orders through six vertices, with 2,458 compressions and 1,044 splits of undirected neighbourhood classes. On all 243 labelled orders through four vertices, the two modes give 2,852 direct comparisons and 1,632 accepted tapes tested in both directions. A further 54 compressed orders through 103 vertices give 546 palette tests and 305 expanded tapes. The two suites use 218 independent closure searches up to renaming. On the larger orders only the quotient receives an independent shortest-length check.
+
+### Signed endpoints and interval witnesses
+
+[The signed replay](jump_active_sign_replay.py) checks 116,939 instances. It includes all 408 naturally numbered orders through five vertices and all assignments of $-3$, $+2$, zero and padded negative zero to the covers. Enumeration over linear extensions counts each required subset once. The replay compares 773,690 legal subsets and 370,502 winners, with 46,464 strict reductions, 409 empty reduced orders and 30 newly created covers. It also checks 165,243 distinct prefixes, 8,570 rank round trips and 7,036 invalid indices.
+
+The controls include omitting an interval witness and giving a new cover an incorrect weight. On chains of 257 vertices only subsets of the usable bumps of the unique extension are enumerated. The three previous controls are [component boundaries](jump_district_replay.py), [flat lists](jump_flat_replay.py) and [signed batches](jump_biclique_replay.py).
