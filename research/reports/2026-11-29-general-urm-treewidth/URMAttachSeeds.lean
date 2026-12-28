@@ -1,7 +1,7 @@
 import URMAttachFeed
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Attach
-open Returns Linker
+open Returns Linker Selector
 variable {b w h n m : ℕ}
 
 /-- The wrapper has zero, one or two fixed operand ports. Each
@@ -25,13 +25,24 @@ theorem seeds_eq (wrap : Linker.Task w h n m → Linker.Task w h n m)
     simp only [seeds,ih,List.map_cons,pump,seedCost,List.length_cons]
     congr 1 <;> omega
 
+/-- The unary child and the restored left child deliver a fixed
+word at a time. Count the reads reported by the field reader. -/
+def readPort (x : Operand w h n m) :=
+  let p := argLayout w h n m
+  Sequential.fetch p (Sequential.record p x)
+
+theorem readPort_eq (x : Operand w h n m) :
+    readPort x = ⟨x,[],argWidth w h n m⟩ := by
+  simpa only [readPort,List.append_nil] using Sequential.fetch_record (argLayout w h n m) x []
+
 /-- The left operand is loaded once even for an empty group.
 No child key participates in attachment. -/
 def single : Entries w h n m → List (List (Seed w n m)) → Cursor b → Cursor b × ℕ
   | x::xs, g::gs, a =>
-    let d := seeds (Linker.Task.times x.2) g a
+    let y := readPort x.2
+    let d := seeds (Linker.Task.times y.value) g a
     let r := single xs gs d.1
-    (r.1,2+2*argWidth w h n m+d.2+r.2)
+    (r.1,2+2*y.reads+d.2+r.2)
   | _, _, a => (a,2)
 
 def singleCost : Entries w h n m → List (List (Seed w n m)) → ℕ
@@ -48,8 +59,9 @@ theorem single_eq (xs : Entries w h n m) (gs : List (List (Seed w n m))) (a : Cu
     | cons g gs =>
       have split : unary (x::xs) (g::gs) =
           (g.map (startTask h)).map (Linker.Task.times x.2) ++ unary xs gs := rfl
-      simp only [single,seeds_eq,ih,split,pump_append,singleCost]
+      simp only [single,readPort_eq,seeds_eq,ih,split,pump_append,singleCost]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Attach
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Attach.seeds_eq
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Attach.readPort_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Attach.single_eq

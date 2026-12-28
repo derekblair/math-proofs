@@ -9,9 +9,10 @@ is no access to the original right table inside this loop. -/
 def outer : List (Operand w h n m) → List (List (List (Seed w n m))) →
     List Bool → Cursor b → Pass b
   | x::xs, g::gs, s, a =>
-    let d := scan x g s [] a
+    let y := readPort x
+    let d := scan y.value g s [] a
     let r := outer xs gs d.bits d.cursor
-    ⟨r.cursor,r.bits,2+2*argWidth w h n m+d.cost+r.cost⟩
+    ⟨r.cursor,r.bits,2+2*y.reads+d.cost+r.cost⟩
   | _, _, s, a => ⟨a,s,2⟩
 
 def outerCost (ys : Entries w h n m) : List (Operand w h n m) →
@@ -31,7 +32,7 @@ theorem outer_eq (xs : List (Operand w h n m)) (ys : Entries w h n m)
     | cons g gs =>
       have split : binary (unpack (x::xs)) ys (g::gs) =
           (unary ys g).map (Linker.Task.times x) ++ binary (unpack xs) ys gs := rfl
-      simp only [outer,scan_eq,List.reverse_nil,List.nil_append,List.length_nil,
+      simp only [outer,readPort_eq,scan_eq,List.reverse_nil,List.nil_append,List.length_nil,
         mul_zero,zero_add,ih,outerCost,split,pump_append]
 
 def paired (xs : List (Operand w h n m)) (ys : Entries w h n m)
