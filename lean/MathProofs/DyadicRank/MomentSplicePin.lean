@@ -13,7 +13,7 @@ open Route (Input)
 open Sieve.Pinned
 variable {n p b : ℕ}
 
-def fields (n p : ℕ) := Fintype.card (Role p) * Fintype.card (Fin n)
+abbrev fields (n p : ℕ) := Fintype.card (Role p) * Fintype.card (Fin n)
 
 theorem fields_eq (n p : ℕ) : fields n p = (2+p)*n := by
   simp only [fields,Role,Fintype.card_sum,Fintype.card_bool,Fintype.card_fin]
