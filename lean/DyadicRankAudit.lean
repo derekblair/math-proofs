@@ -6589,6 +6589,7 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredSynth.pair_factor
 #print axioms DyadicRank.StoredSynth.pairs_fit
 #print axioms DyadicRank.StoredSynth.bypass
+#print axioms DyadicRank.StoredSynth.limited_eq
 #print axioms DyadicRank.StoredSynth.dispatch_ready
 #print axioms DyadicRank.StoredSynth.no_search
 #print axioms DyadicRank.StoredStage.extend
@@ -6641,6 +6642,7 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredSynth.prepare_bound
 #print axioms DyadicRank.StoredSynth.trials_mono
 #print axioms DyadicRank.StoredSynth.tests_zero
+#print axioms DyadicRank.StoredSynth.test_bound
 #print axioms DyadicRank.StoredSynth.tests_bound
 #print axioms DyadicRank.StoredBias.row_lane
 #print axioms DyadicRank.StoredBias.number_locate
@@ -6648,6 +6650,8 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBias.flatten_eq
 #print axioms DyadicRank.StoredBias.offset_eq
 #print axioms DyadicRank.StoredBias.read_eq
+#print axioms DyadicRank.StoredSynth.visits_zero
+#print axioms DyadicRank.StoredSynth.visits_bound
 #print axioms DyadicRank.StoredSynth.run_spec
 
 open Lean
@@ -6671,7 +6675,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 1451 && checked > 0 do
+  unless modules == 1453 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

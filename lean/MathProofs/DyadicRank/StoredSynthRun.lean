@@ -1,6 +1,6 @@
 import MathProofs.DyadicRank.StoredSynthWrite
 import MathProofs.DyadicRank.StoredSynthPrice
-import MathProofs.DyadicRank.StoredSynthCount
+import MathProofs.DyadicRank.StoredSynthVisits
 import MathProofs.DyadicRank.StoredBiasRead
 
 /-! Add the shared survey and emission schedule to the bank run.
@@ -39,14 +39,16 @@ theorem run_spec (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
     let u := run N M (Q*C) w d old j a
     let s := (2+p)*n
     let top := j+s*(bits B+1)
-    let count := tests N p (Q*C) (PrimeTable.direct.run 2 (requests B)).1
+    let qs := (PrimeTable.direct.run 2 (requests B)).1
+    let T := trials s (cutoff n p (Q*C))
     Window j top a u.1 ∧
       (∀ i : Site n p, StoredBias.read j (bits B) u.1 i =
         (entry N w i.1 i.2,addressCost n p + port (bits top) s (bits B+1))) ∧
       u.2 + credit B n p ≤ fixed n M p (Q*C) + Q*rate n M p Q C j +
         max Q (walks N)*setupRate n p ∧
-      count ≤ requests B*trials s (ceiling n p) ∧
-      (walks N ≤ Q → count = 0) := by
+      tests N p (Q*C) qs ≤ requests B*T ∧
+      visits N p (Q*C) qs ≤ requests B*((T+1)*(2^oddBits 2 B)^s) ∧
+      (walks N ≤ Q → tests N p (Q*C) qs = 0 ∧ visits N p (Q*C) qs = 0) := by
   let B := bound n M p
   let Q := quota n (Arena.entries N) r p
   let L := oddLength o N M r p
@@ -54,14 +56,19 @@ theorem run_spec (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
   obtain ⟨hq,he⟩ := MomentLocal.quota_base n (Arena.entries N) hr hp
   have ht := prepare_bound (p := p) (N := N) (by omega)
     (hq.trans (le_max_left Q (walks N))) (he.trans (le_max_left _ _)) (le_max_right _ _)
-  have hs := tests_bound N p L _ (certified PrimeTable.direct 2 B odd_pos)
-  rw [PrimeTape.Shift.supplied PrimeTable.direct 2 B odd_pos] at hs
-  refine ⟨hz,?_,?_,hs,fun h => tests_zero (depth o) (oddBits 2 B) hr hp h _⟩
+  have hs := tests_bound N p L (PrimeTable.direct.run 2 (requests B)).1
+  have hv := visits_bound N p L _ (StoredFast.odd_fit PrimeTable.direct 2 B)
+  rw [PrimeTape.Shift.supplied PrimeTable.direct 2 B odd_pos] at hs hv
+  refine ⟨hz,?_,?_,hs,hv,?_⟩
   · intro i
     rw [StoredBias.read_eq]
     exact Prod.ext (hi i) rfl
   · dsimp only [run]
     rw [Nat.add_right_comm]
     exact Nat.add_le_add hc ht
+  · intro h
+    have hQ : 1 ≤ Q := (show 1 ≤ n+1 by omega).trans hq
+    exact ⟨tests_zero (depth o) (oddBits 2 B) hr hp h _,
+      visits_zero N p L _ (bypass (depth o) (oddBits 2 B) (by omega) hQ h)⟩
 
 end DyadicRank.StoredSynth

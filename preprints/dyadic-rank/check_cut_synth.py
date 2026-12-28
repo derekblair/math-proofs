@@ -100,21 +100,33 @@ def census():
 
 def search(s, q, fn, upper):
     table = [(x, fn(*x)) for x in product(range(q), repeat=s)]
-    count = capacity = 0
+    count = capacity = comparisons = 0
+
+    def accepts(code, k):
+        nonlocal comparisons
+        for x, pair in table:
+            comparisons += 1
+            if sample(code, k, q, x) != pair:
+                return False
+        return True
+
+    assert len(table) == q**s
     for k in range(upper+1):
         a = alphabet(s, k)
         capacity += len(a)**(k+2)
         for code in product(a, repeat=k+2):
             count += 1
-            if all(sample(code, k, q, x) == y for x, y in table):
+            if accepts(code, k):
+                assert comparisons+len(table) <= (count+1)*q**s
                 assert count <= capacity
                 for x, (v, g) in table:
                     for dx, _ in table:
                         assert dual(code, k, q, x, dx) == (
                             v, sum(i*j for i, j in zip(g, dx, strict=True)) % q)
-                return k, code, count
+                return k, code, count, comparisons
         assert count == capacity
-    return None, None, count
+    assert comparisons <= count*q**s
+    return None, None, count, comparisons
 
 
 def hits():
@@ -122,13 +134,14 @@ def hits():
     # search to exhaust the first round and increase the scratch size.
     for q in (2, 3):
         a = search(2, q, lambda x, y: (x*y % q, (y, x)), 0)
-        assert a[0] == 0
+        assert a[0] == 0 and a == search(2, q, lambda x, y: (x*y % q, (y, x)), 2)
         fn = lambda x, y: ((x*y+1) % q, (y, x))
         miss = search(2, q, fn, 0)
-        assert miss == (None, None, 63**2)
+        assert miss[:3] == (None, None, 63**2)
         hit = search(2, q, fn, 1)
         assert hit[0] == 1 and hit == search(2, q, fn, 2)
         print("Search q, first tests, exhausted tests, second tests", q, a[2], miss[2], hit[2])
+        print("Compared and reserved rows including reference", hit[3]+q**2, (hit[2]+1)*q**2)
 
 
 def add(a, b):

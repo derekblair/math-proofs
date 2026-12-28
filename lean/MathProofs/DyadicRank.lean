@@ -1306,6 +1306,7 @@ import MathProofs.DyadicRank.StoredSynthSearch
 import MathProofs.DyadicRank.StoredSynthWinner
 import MathProofs.DyadicRank.StoredSynthGenerate
 import MathProofs.DyadicRank.StoredSynthFit
+import MathProofs.DyadicRank.StoredSynthCap
 import MathProofs.DyadicRank.StoredSynthDispatch
 import MathProofs.DyadicRank.StoredStageStream
 import MathProofs.DyadicRank.StoredStagePrefix
@@ -1339,6 +1340,7 @@ import MathProofs.DyadicRank.StoredSynthPrice
 import MathProofs.DyadicRank.StoredSynthCount
 import MathProofs.DyadicRank.StoredBiasAddress
 import MathProofs.DyadicRank.StoredBiasRead
+import MathProofs.DyadicRank.StoredSynthVisits
 import MathProofs.DyadicRank.StoredSynthRun
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.

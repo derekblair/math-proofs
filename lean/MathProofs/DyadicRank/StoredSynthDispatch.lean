@@ -1,4 +1,5 @@
 import MathProofs.DyadicRank.StoredSynthFit
+import MathProofs.DyadicRank.StoredSynthCap
 
 /-! Share the discovered program across all primes. A fit uses
 no field table or search. A miss uses the same program to build
@@ -12,7 +13,7 @@ variable {n p b r L : ℕ} {N : Fin n → List (Fin n)}
 
 def chooseCode (T : Program n p) (L : ℕ) : ℕ → Program n p × ℕ :=
   if T.code.length ≤ L then fun _ => (T,0)
-  else fun q => fromTarget T q
+  else fun q => limited T L q
 
 def dispatch (N : Fin n → List (Fin n)) (p L : ℕ) : Family n p :=
   let f := chooseCode (baseline N p) L
@@ -29,7 +30,13 @@ theorem dispatch_ready (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hr : 1 ≤ r
   next h =>
     obtain ⟨hs,_,hk⟩ := baseline_spec N p
     exact ⟨fun v => baseline_eq N v,hs,h,hk.trans h⟩
-  next => exact ready o hn hr hp ha hl a hq ho
+  next =>
+    letI : NeZero a.val := ⟨a.property.ne_zero⟩
+    have ht := ready o hn hr hp ha hl a hq ho
+    have he := (generate_spec (q := a.val) N p).2.2.1
+    have hk : (generate N p a.val).1.k+2 ≤ L := he.ge.trans ht.2.2.1
+    rw [limited_eq hk]
+    exact ht
 
 theorem no_search (d b : ℕ) (hr : 1 ≤ r) (hp : 3 ≤ p)
     (hw : Sieve.Pinned.walks N ≤ quota n (Arena.entries N) r p) :
