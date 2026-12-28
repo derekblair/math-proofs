@@ -12,10 +12,11 @@ def walkCopy (xs : List Bool) :=
 theorem walkCopy_eq (xs : List Bool) : walkCopy xs = duplicate xs :=
   portCopy_eq xs
 
-def walkDrain (xs : List Bool) := (Spindle.drain ⟨xs,[]⟩).1.live
+def walkDrain (xs : List Bool) := (Decision.DrainStep.emptyHead ⟨xs,[]⟩).1.live
 
-theorem walkDrain_eq (xs : List Bool) : walkDrain xs = clearTape xs :=
-  (Spindle.drain_eq ⟨xs,[]⟩).1.trans (clear_eq xs).symm
+theorem walkDrain_eq (xs : List Bool) : walkDrain xs = clearTape xs := by
+  rw [walkDrain,Decision.DrainStep.emptyHead_eq]
+  exact (Spindle.drain_eq ⟨xs,[]⟩).1.trans (clear_eq xs).symm
 
 def walkLoad (u b q : List Bool) : FileRead :=
   let a := walkCopy q

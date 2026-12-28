@@ -1,4 +1,5 @@
 import URMSpindlePickTurn
+import URMNeedleSpace
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Spindle
 open Forest.Stream.Returns (Head putBit getBit)
@@ -33,7 +34,7 @@ theorem read_lengths (s : State) (ok : armed s) (e : s.saved.live = []) :
 /-- The socket copy is disposable. Drain both the saved prefix
 and the renewed timer. Keep the ordered score and unread suffix. -/
 def extractField (s : State) : State × ℕ :=
-  let z := run s
+  let z := Needle.execute s
   let a := drain z.1.saved
   let b := drain z.1.renewed
   ({z.1 with saved := a.1,renewed := b.1},z.2+a.2+b.2)
@@ -52,13 +53,14 @@ theorem extract_spec (s : State) (ok : armed s) (e : s.saved.live = []) :
   obtain ⟨saved,a,h⟩ := drain_eq (run s).1.saved
   obtain ⟨renewed,b,k⟩ := drain_eq (run s).1.renewed
   obtain ⟨u,v⟩ := read_lengths s ok e
+  simp only [extractField,Needle.execute_eq]
   refine ⟨⟨clean,saved,renewed⟩,congrArg Slice.bits data,
     congrArg (fun x : Slice => x.head.src) data,?_,?_⟩
-  · simp only [extractField,a,b]
+  · simp only [a,b]
     omega
   · have space := reuse_space s ok (remaining s)
     rw [trace_end (run_trace s)] at space
-    simpa only [extractField,footprint,h,k] using space
+    simpa only [footprint,h,k] using space
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Spindle
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Spindle.cut_clock
