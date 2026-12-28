@@ -164,7 +164,7 @@ def prepare(term, palette):
         return closed(state) and accept(state)
 
     root = compile_node(term)
-    flags = [(len(program)+1-name, valid and passed(data), size)
+    flags = [(name, valid and passed(data), size)
              for (data, valid, size), name in root.items()]
     return width, program, flags
 
@@ -183,7 +183,9 @@ def evaluate(packet, prefix):
             assert (memory[-1] + memory[-2]) % modulus == 0
     result = Counter()
     merged = 0
-    for i, passed, size in flags:
+    for name, passed, size in flags:
+        i = len(program) + 1 - name
+        assert 0 <= i < len(memory)
         count = memory[-1-i]
         ok = passed and len(prefix) <= width
         key = size if ok else None
