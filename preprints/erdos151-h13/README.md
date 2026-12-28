@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 252 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 258 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 77 · PARTIAL · Lean UNVERIFIED.** There are **1,385** scalar combinations at 126–130 edges in the long-row source, or **1,379** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-77) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §507.
+**Tranche 78 · PARTIAL · Lean UNVERIFIED.** There are **1,384** scalar combinations at 126–130 edges in the long-row source, or **1,378** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-78) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §519.
+
+## Five blanks through 129 edges
+
+At 129 edges, [§§508–515](paper.md) exclude five blanks, 23 private vertices and forty incidences. The [matching](../../lean/MathProofs/Erdos151/RamseyFiveDoubleContacts.lean) and [distance argument](../../lean/MathProofs/Erdos151/RamseyFive129Pair.lean) force the double to meet a vertex of degree five. The resulting [upper bound of 24](../../lean/MathProofs/Erdos151/RamseyFive129Weight.lean) on ordered weight contradicts the required 26.
+
+With five blanks and 23 private vertices, [§§516–519](active-transfers.tex) leave three combinations. At 129 edges and 41 incidences a vertex of degree five must be the unique triple with at least two triple neighbors. At 130 edges every blank and private vertex has degree eight. The six positive vertices form three disjoint edges at 41 incidences. At forty incidences they consist of five triples and a double. See the [conditional theorem](../../lean/MathProofs/Erdos151/RamseyFive129Limits.lean), [replay](checks/README.md#five-blanks-at-129-and-130-edges) and [verification record](../../VERIFY-179.md#tranche-78-2026-12-28).
 
 ## Five blanks through 128 edges
 
