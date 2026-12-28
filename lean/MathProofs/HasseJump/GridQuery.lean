@@ -66,7 +66,8 @@ theorem penalty (a c : Site k g.m)
     (no : ¬ Prize block val side (test (rule g k pad)) a c) :
     weight g k pad true (a,c) < 0 := by
   rw [weight_eq,Bool.eq_false_iff.mpr (mt (earns_iff g k pad a c).mp no)]
-  exact neg_one_lt_zero
+  change (-1 : ℤ) < 0
+  decide
 
 theorem binary (a c : Site k g.m) :
     weight g k pad false (a,c) = 0 ∨ weight g k pad false (a,c) = 1 := by

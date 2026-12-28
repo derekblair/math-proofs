@@ -1,4 +1,4 @@
-import MathProofs.HasseJump.ClauseModels
+import MathProofs.HasseTreedepth.Problems
 
 /-! # Row markers, cells and column markers
 
@@ -62,8 +62,8 @@ theorem row_coord (i : Fin k) (d : Bool) :
 
 theorem col_coord (i : Fin k) (d : Bool) :
     stage k (col i) = 2 ∧ coord k (col i) d = i.val := by
-  have a : ¬ (col i).val < k := by unfold col; dsimp; omega
-  have b : ¬ (col i).val < k+k*k := by unfold col; dsimp; omega
+  have a : ¬ (col i).val < k := by change ¬ k + k*k + i.val < _; omega
+  have b : ¬ (col i).val < k+k*k := by change ¬ k + k*k + i.val < _; omega
   simp only [stage,coord,decide_eq_false a,decide_eq_false b,Bool.cond_false]
   exact ⟨rfl,Nat.add_sub_cancel_left _ _⟩
 

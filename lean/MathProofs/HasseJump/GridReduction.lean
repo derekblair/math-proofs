@@ -14,7 +14,7 @@ open WeightedCNF (Problem Parsimonious SharpW1 cliques cliques_hard)
 
 abbrev Request := {p : Targets.Source × ℕ // p.1.1.code.height ≤ 2}
 
-instance : Code Request := Code.via Subtype.val Subtype.val_injective
+instance requestCode : Code Request := Code.via Subtype.val Subtype.val_injective
 
 def ask (neg : Bool) (q : GraphCode × ℕ) : Request :=
   ⟨(query false neg q,blocks q.2),short _ _⟩

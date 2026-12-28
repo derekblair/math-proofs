@@ -1,4 +1,5 @@
 import MathProofs.HasseJump.GridBoard
+import MathProofs.HasseJump.ClauseModels
 import Mathlib.Data.Fintype.Option
 
 /-! # Encoding a clique in sorted order

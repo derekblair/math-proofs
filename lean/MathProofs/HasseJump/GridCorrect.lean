@@ -55,7 +55,7 @@ theorem empty_prefix (x : Source) :
   simpa only [List.zip_nil_right,List.reverse_nil,PrefixRank.fiber_nil,count] using h
 
 /-- A threshold for actual weighted bumps using only the nonnegative matrix. -/
-theorem extension :
+theorem weighted_extension :
     (∃ u ∈ exts (order k g.m).code.rel Finset.univ,
       blocks k ≤ selectionWeight (clip (weight g k false false))
         (selOf (order k g.m).code.rel (posUnder u))) ↔ clique.Yes (g,k) := by
