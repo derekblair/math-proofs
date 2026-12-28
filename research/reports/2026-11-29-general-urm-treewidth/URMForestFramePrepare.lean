@@ -74,6 +74,24 @@ theorem framedPrepare_bounds (valid : td.RootValid G t) (B : ℕ) (a : Input V)
   simpa only [framedPrepare,decoded_nodes valid B a Q D] using
     framedRead_bound _ _ _ _ _ _ (prepare_depth valid B a Q D)
 
+/-- Add the two description transfers to all measured decisions.
+One length allowance covers framing and another covers carries. -/
+theorem framedPrepare_total (valid : td.RootValid G t) (B : ℕ) (a : Input V)
+    (Q D : Finset (Sym2 V)) :
+    let z := framedPrepare t B td a Q D
+    let p := z.value.result.value
+    z.control + p.transfers ≤ p.visits * 7 +
+      td.nodeCount * TableTape.layerLimit (t+1) * TableTape.insertTests (t+1) +
+      4 * Template.readLimit t B td := by
+  have transfers : (framedPrepare t B td a Q D).value.result.value.transfers =
+      (Template.tape (Template.source t B td)).length +
+      (Template.tape (Template.source t B td)).length := by
+    rw [framedPrepare_eq valid,← Forest.prepare_eq t B td a Q D]
+    exact (Stream.prepare_tests valid B a Q D).2.2
+  have combine {x y r l u : ℕ} (h : x ≤ y+r) (e : r = l+l) (b : l ≤ u) :
+      x+r ≤ y+4*u := by omega
+  exact combine (framedPrepare_bounds valid B a Q D).2.2 transfers (Template.source_length t B td)
+
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.framedRead_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.framedRead_bound
@@ -81,3 +99,4 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.prepare_depth
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.framedPrepare_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.framedPrepare_bounds
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.framedPrepare_total
