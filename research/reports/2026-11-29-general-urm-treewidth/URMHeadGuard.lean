@@ -19,8 +19,7 @@ theorem screen_eq (g : ℕ) (s : List Bool) (bad : Bool) :
 
 theorem screen_start (g : ℕ) (s : List Bool) :
     screen g s false = ((anySet g (pull g s).value).value,(pull g s).rest) := by
-  rw [screen_eq]
-  cases (anySet g (pull g s).value).value <;> rfl
+  simp [screen_eq]
 
 def checked (n m r g : ℕ) (t s : List Bool) : Result n m :=
   let h := screen g s false
