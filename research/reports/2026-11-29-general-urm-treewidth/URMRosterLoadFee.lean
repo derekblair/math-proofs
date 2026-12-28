@@ -27,7 +27,7 @@ theorem load_le (b n m d : ℕ) :
   omega
 
 theorem loaded_single (s : Row b n m) :
-    unaryWork s + loadFee b n m ≤ 160*insertCharge s := by
+    unaryWork s + loadFee b n m ≤ 132*insertCharge s := by
   have pos : 1 ≤ Fintype.card (Code (Introduce.Domain s)) := by
     rw [← Finset.card_univ]
     exact Finset.card_pos.mpr ⟨fun _ => 0,Finset.mem_univ _⟩
@@ -40,7 +40,7 @@ theorem loaded_single (s : Row b n m) :
   omega
 
 theorem loaded_joint (s : Row b n m) (t : Row b k j) :
-    binaryWork s t + loadFee b n m + loadFee b k j ≤ 160*joinCharge s t := by
+    binaryWork s t + loadFee b n m + loadFee b k j ≤ 132*joinCharge s t := by
   have prev : CodeGen.joinPrice b n k m j ≤ joinCharge s t := by
     unfold joinCharge
     exact (le_mul_of_one_le_left (Nat.zero_le _) (join_pos s t)).trans (Nat.le_add_left _ _)

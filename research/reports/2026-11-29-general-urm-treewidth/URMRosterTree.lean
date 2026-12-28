@@ -1,4 +1,5 @@
 import URMRosterSpool
+import URMAlignCost
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster
 open URMTreewidth Linker Linker.Producer
@@ -16,10 +17,10 @@ theorem batch {α : Type} (xs : List (State b)) (cost : State b → ℕ)
     simp only [batches,List.map_cons,List.sum_cons,Nat.mul_add] at ih ⊢
     exact Nat.add_le_add (ok x) ih
 
-def oneRow (x : State b) := unaryWork x.2.2 + loadFee b x.1 x.2.1 + dimensionFee b + 2
+def oneRow (x : State b) := Align.oneWork x.2.2 + loadFee b x.1 x.2.1 + dimensionFee b + 2
 
 def twoRows (x y : State b) :=
-  binaryWork x.2.2 y.2.2 + loadFee b x.1 x.2.1 + loadFee b y.1 y.2.1 + dimensionFee b + 4
+  Align.twoWork x.2.2 y.2.2 + loadFee b x.1 x.2.1 + loadFee b y.1 y.2.1 + dimensionFee b + 4
 
 def onAdd (xs : List (State b)) :=
   (xs.map oneRow).sum
@@ -34,7 +35,7 @@ theorem add_bound (w n m : ℕ) (i : Fin b) (xs : List (State b)) :
   apply batch
   intro x
   rw [insertBatch_eq]
-  have h := seeded_single x.2.2
+  have h := Align.one_le x.2.2
   change oneRow x ≤ 224*(insertCharge x.2.2 + _)
   unfold oneRow
   omega
@@ -49,7 +50,7 @@ theorem join_bound (w n m : ℕ) (xs ys : List (State b)) :
   apply batch
   intro y
   rw [joinBatch_eq]
-  have h := seeded_joint x.2.2 y.2.2
+  have h := Align.two_le x.2.2 y.2.2
   change twoRows x y ≤ 224*Forest.joinPrice x y
   unfold twoRows Forest.joinPrice
   omega

@@ -1010,6 +1010,18 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMRosterLoaded \
         URMRosterDimensions \
         URMRosterSpool \
+        URMOfferWord \
+        URMOfferRoute \
+        URMOfferPacket \
+        URMOfferPorts \
+        URMOfferFilter \
+        URMAlignLayout \
+        URMAlignRead \
+        URMAlignChild \
+        URMAlignMerge \
+        URMAlignGate \
+        URMAlignPrice \
+        URMAlignCost \
         URMRosterTree \
         URMFeedPass \
         URMFeedNest \
@@ -1021,26 +1033,17 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPeakCollect \
         URMPeakStamp \
         URMSlotMachine \
-        URMOfferWord \
         URMPeakWalk \
         URMPeakClock \
         URMSlotPrefix \
         URMSlotBudget \
-        URMOfferRoute \
-        URMOfferPacket \
-        URMOfferPorts \
-        URMAlignLayout \
-        URMAlignRead \
         URMSlotTables \
         URMSlotSweep \
         URMSlotNamed \
-        URMOfferFilter \
         URMPeakFrame \
         URMPeakTrip \
         URMPeakServe \
         URMPeakNest \
-        URMAlignChild \
-        URMAlignMerge \
         URMDecisionAdmission \
         URMDecisionSolver \
         URMSerialExact \
@@ -1070,6 +1073,7 @@ for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundar
     urm-decision-audit.py urm-mill-audit.py urm-shuttle-audit.py \
     urm-emit-audit.py urm-emit-stage-audit.py urm-drain-step-audit.py urm-fork-step-audit.py \
     urm-room-audit.py urm-needle-audit.py urm-emit-tree-audit.py \
-    urm-relay-audit.py urm-span-audit.py urm-feed-audit.py urm-feed-load-audit.py urm-roster-audit.py; do
+    urm-relay-audit.py urm-span-audit.py urm-feed-audit.py urm-feed-load-audit.py urm-roster-audit.py \
+    urm-slot-supply-audit.py urm-peak-audit.py urm-offer-audit.py; do
   python3 "$dir/$file"
 done

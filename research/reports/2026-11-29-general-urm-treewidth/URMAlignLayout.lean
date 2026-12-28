@@ -1,5 +1,5 @@
 import URMOfferPorts
-import URMRosterSupply
+import URMRosterDimensions
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.Align
 open KeyBits Routing

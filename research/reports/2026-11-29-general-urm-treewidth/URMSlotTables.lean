@@ -52,7 +52,7 @@ theorem readOne_eq (step : Head → α → α) (us : List (State b)) (hu : ∀ u
     (xs : List Bool) (z : α) (p : ℕ) :
     readOne a step (TableTape.pack us ++ xs) (synced b z p) =
       synced b (us.foldr (fun u => step (wordOf u)) z) (p+oneFee a us) := by
-  simp only [readOne,synced,unary_eq _ us hu]
+  simp only [readOne,synced,unary_eq (fun x => chargeStep step (serve a x)) us hu]
   have h := chargeFold us (fun u => chargeStep step (serve a (marked u [] [])))
     (fun u => step (wordOf u)) (setup a)
     (by
@@ -76,7 +76,7 @@ theorem readTwo_eq (step : Bool × Head × Head → α → α) (us vs : List (St
       apply chargeFold vs (visit u) (fun v => step (pairOf u v)) (pairSetup a u)
       intro v good t k
       simp only [visit,chargeStep,(servePair_eq a ha u v ok (hv v good)).1,pairSetup]) z p
-  simp only [readTwo,synced,nest_eq _ us vs hu hv]
+  simp only [readTwo,synced,nest_eq (fun x y => chargeStep step (servePair a x y)) us vs hu hv]
   unfold visit at h
   simp only [h,twoFee,add_assoc]
 

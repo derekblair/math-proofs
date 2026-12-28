@@ -62,7 +62,8 @@ and the entire vacated prefix, at any pause of the setup. -/
 theorem split_space (t : ℕ) (xs f : List Bool) (i : ℕ) :
     room (pause i (start ⟨tag t xs,f⟩)) ≤ xs.length+f.length+4*(t+1) := by
   refine (room_le _ i 0 0).trans ?_
-  rw [← splitInput,split_eq]
+  change room (splitInput ⟨tag t xs,f⟩).1 ≤ _
+  rw [split_eq]
   simp only [room,ready,cells,tag_length,marks,List.length_nil,List.length_append,
     List.length_reverse,List.length_replicate]
   omega
