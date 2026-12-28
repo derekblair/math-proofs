@@ -17,7 +17,7 @@ def Pool.tally (a : Pool m c) : ℕ → ℕ × ℕ
 
 theorem tally_eq (a : Pool m c) (k : ℕ) : a.tally k = (a.pos k,k*cursorWidth c) := by
   induction k with
-  | zero => rw [Nat.zero_mul]; rfl
+  | zero => simp only [Pool.tally,Pool.pos,Nat.zero_mul]
   | succ k ih =>
     simp only [Pool.tally,ih,fetch_probes,Nat.succ_mul,Pool.pos,Pool.len,Slab.load]
 

@@ -47,6 +47,8 @@ theorem boot_spec (m c : ℕ) :
   refine ⟨⟨?_,?_,hz.trans_le (Nat.zero_le _)⟩,hz,hl,?_⟩
   · simp [boot,Slab.blank_eq]
   · simp [boot,Slab.blank_eq]
-  · simp only [boot,Slab.blank_eq,fillFee_eq]
+  · have hfee (z : ℕ) : (blank z).2 = fillFee (cursorWidth z) 1 z :=
+      congrArg Prod.snd (fill_eq (narrow 1 0) (cursorWidth z) 1 z (Packed.vertex_fit z))
+    exact congrArg₂ Nat.add (hfee (m*cursorWidth c)) (hfee c)
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction
