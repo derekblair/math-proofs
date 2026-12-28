@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 208 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 211 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 70 · PARTIAL · Lean UNVERIFIED.** The long-row inventory now has **1,407** combinations in source, or **1,400** with §§263–264. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-70) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator builds through §419.
+**Tranche 71 · PARTIAL · Lean UNVERIFIED.** The long-row inventory now has **1,400** combinations in source, or **1,394** with §§263–264. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-71) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator builds through §425.
+
+## Seven blanks at forty incidences
+
+[Sections 420–425](paper.md) show that at 126 edges and forty incidences there are at most seven blanks. Seven force exactly fourteen private vertices. In particular eight blanks now require at least 41 incidences. The proof counts the degree deficits, marks and blanks in each neighborhood. Comparing the two ends of each edge leaves a single correction for edges between triples, bounded by triangle freedom.
+
+The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyPriceTests.lean) retains the earlier tests and adds the triple mass inequality through 41 incidences at 126 edges. The [replay](checks/README.md#seven-blanks-at-forty-incidences) removes seven combinations from the source list. One overlaps §§263–264. The remaining (7,14,40) meets the scalar conditions only. See the [supplement](active-transfers.tex) and [verification record](../../VERIFY-179.md#tranche-71-2026-12-28).
 
 ## Free places at six blanks
 

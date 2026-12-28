@@ -2,6 +2,28 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 71 · PARTIAL · Lean UNVERIFIED
+
+[Sections 420–425](../../preprints/erdos151-h13/paper.md) exclude seven more combinations at 126 edges and 40 incidences. Seven blanks force fourteen private vertices. Eight blanks need at least 41 incidences by §272. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator builds through §425. See the [verification record](../../VERIFY-179.md#tranche-71-2026-12-28).
+
+### Four Lean hypotheses after tranche 71
+
+[RamseyPriceTests](../MathProofs/Erdos151/RamseyPriceTests.lean) gives `Erdos151.bound_from_prices` for K₄-free hosts of order at least 63 satisfying H13. The predicate `pricePass` retains [`placePass`](../MathProofs/Erdos151/RamseyPlaceTests.lean). The implication `SparseAfterPrices.reduce` supplies the preceding long-row test. All four hypotheses and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches of §255 remain external. |
+| 126–130, long | `MarkSums.SparseAfterPrices` | 1,400 combinations in source, 1,394 with §§263–264. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### Seven blanks at forty incidences
+
+1. [RamseyLocalPrices](../MathProofs/Erdos151/RamseyLocalPrices.lean) gives the integer multipliers from §421. Its two tables compare the fourteen vertex types and both ends of each admissible edge. The edge formula uses `copies` and `charge` from [§102](../MathProofs/Erdos151/RamseyMarkWeights.lean) so all expressions use natural numbers.
+2. [RamseyPriceRows](../MathProofs/Erdos151/RamseyPriceRows.lean) proves coverage at every vertex and recovers the four neighbor deficit requirements from [the deletion floors](../MathProofs/Erdos151/RamseyDeepFloors.lean). Each neighborhood has at most three blanks. Multiplication by the local coefficients gives `price_row`.
+3. [RamseyPriceEdges](../MathProofs/Erdos151/RamseyPriceEdges.lean) counts both directions and isolates the ordered mass M on the triples. [RamseyPriceBound](../MathProofs/Erdos151/RamseyPriceBound.lean) cancels the directed sums and the [gain](../MathProofs/Erdos151/RamseyRestorationGain.lean) with [one possible lost edge](../MathProofs/Erdos151/RamseyTallPairs.lean). At 126 edges through 41 incidences, `LocalPrices.price_bound` gives 96074 + 1479t + 312p ≤ 2777s + 68M.
+4. At forty incidences [the excess bound](../MathProofs/Erdos151/RamseyRounded.lean), [the exact label count](../MathProofs/Erdos151/RamseySixEquality.lean) and [the triangle-free square bound](../MathProofs/Erdos151/RamseyLowPairs.lean) yield `LocalPrices.forty`. The [replay](../../preprints/erdos151-h13/checks/README.md#seven-blanks-at-forty-incidences) removes (7,p,40) for p = 15–17 and (8,p,40) for p = 12–15. Exactly one overlaps the external eight-blank calculation. The list still permits (7,14,40) at 126 edges and gives necessary conditions only.
+
 ## Tranche 70 · PARTIAL · Lean UNVERIFIED
 
 [Sections 412–419](../../preprints/erdos151-h13/paper.md) exclude (t,p,s) = (6,21,41) at 127 edges and (6,21,42) at 128 and 129 edges. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. The PDFs cover §403 and await coordinator builds through §419. See the [verification record](../../VERIFY-179.md#tranche-70-2026-12-28) for the pending bakkie checks.
