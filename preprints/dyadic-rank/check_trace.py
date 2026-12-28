@@ -5,7 +5,7 @@ rather than just matrices with a bounded number of rows. Program costs
 below use abstract widths and do not execute the Lean writer.
 """
 from collections import Counter
-from itertools import product
+from itertools import combinations, product
 from math import comb
 
 from check_archive import c
@@ -41,8 +41,41 @@ def families():
             v = max(map(bits_set, shattered), default=0)
             q = bound(r, v)
             assert len(rows) <= len(local) <= q <= min((r+1)**v, 2**r)
+            if all(x & y == x for x, y in zip(rows, rows[1:])):
+                # Proper inclusion implies increasing integer mask.
+                assert v <= 1 and len(rows) <= r+1
+                stats['nested'] += 1
+            # Split into light and co-light rows at the smallest valid
+            # threshold for this family. The two classes may overlap.
+            d = max((min(bits_set(x), n-bits_set(x)) for x in rows), default=0)
+            light = {x for x in rows if bits_set(x) <= d}
+            dense = {x for x in rows if n-bits_set(x) <= d}
+            assert light | dense == set(rows)
+            assert max(len(light), len(dense)) <= bound(r, d)
+            assert len(rows) <= 2*bound(r, d)
+            stats.update(overlap=bool(light & dense), mixed_strict=2*bound(r, d) < 2**r)
             stats.update(families=1, equality=len(rows) == q, strict=q < 2**r,
                          fewer_columns=r < n, shattered=len(shattered))
+    return stats
+
+
+def examples():
+    stats = Counter()
+    for n in range(33):
+        # The zero row followed by each nonempty prefix.
+        chain = [frozenset(range(i)) for i in range(n+1)]
+        r = len(pivots(chain, range(n)))
+        assert r == n and len(chain) == r+1
+        stats['tight_chains'] += 1
+    for n in range(3, 17):
+        for v in range(1, min(3, (n-1)//2)+1):
+            # All small and co-small rows. The two classes are disjoint.
+            ground = frozenset(range(n))
+            light = {frozenset(t) for i in range(v+1) for t in combinations(ground, i)}
+            rows = light | {ground-x for x in light}
+            r = len(pivots(sorted(rows, key=lambda x: (len(x), sorted(x))), range(n)))
+            assert r == n and len(rows) == 2*bound(r, v)
+            stats['tight_mixed'] += 1
     return stats
 
 
@@ -124,6 +157,13 @@ def charges():
                 assert charge+base == e*raw+n*(per_vertex+g*gate+vertex)+g*gate+once
                 assert charge+base+(n+1)*g*rate == (
                     e*raw+n*(per_vertex+g*(gate+rate)+vertex)+g*(gate+rate)+once)
+                unit = 2*h+3
+                event = (k+1)*(8*unit+2*(h+1)+k+2)
+                plan = (7*h+1)*n+20*(n+1)
+                extra = (n+1+3*n*h+plan)*unit+(n+1)*g*(h+1)*event
+                program = g*(gate+rate+(h+1)*event)
+                assert charge+base+(n+1)*g*rate+extra == (
+                    e*raw+n*(per_vertex+program+vertex+(22+10*h)*unit)+program+once+21*unit)
                 stats['prices'] += 1
             stats['coefficients'] += 1
     return stats
@@ -133,5 +173,6 @@ if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Run with assertions enabled')
     print('VC restriction', dict(families()))
+    print('sharp examples', dict(examples()))
     print('active roles', dict(growth()))
     print('writer costs', dict(charges()))
