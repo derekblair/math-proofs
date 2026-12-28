@@ -367,6 +367,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_width_ledger.py", driver["REPORT"] / "check_width_packets.py",
                      driver["REPORT"] / "check_width_stream.py", driver["REPORT"] / "check_width_stream.js",
                      driver["REPORT"] / "check_width_polynomials.py",
+                     driver["REPORT"] / "check_double_steps.py", driver["REPORT"] / "check_double_steps.c",
                      driver["REPORT"] / "check_cube_rows.py", driver["REPORT"] / "check_cube_rows.c",
                      driver["REPORT"] / "check_word_runs.py", driver["REPORT"] / "check_word_path.py",
                      *driver["REPORT"].glob("check_paired*.py"),
@@ -1565,6 +1566,65 @@ class ReceiptTests(TestCase):
             row[field] = str(int(row[field])+1)
             lines[line] = " ".join(row)
             result = subprocess.run([exe], input=chr(10).join(lines), text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+
+    def test_double_schedule(self):
+        from check_double_steps import M, receipts, request, route, slices, union
+        path = route(M, 0)
+        cuts = list(slices(M))
+        self.assertEqual(len(cuts), 350)
+        spans, rows = [], []
+        for j, cut in enumerate(cuts):
+            _, (a, b), _ = request(path, *cut)
+            rows.append(" ".join(map(str, ("Slice", j, *cut, "local", a, b, "issued", b-a))))
+            spans.append((a, b))
+        self.assertEqual(spans[0][0]+1092163, 582446611078478)
+        self.assertEqual(spans[-1][1]+1092163, 10774800961130038)
+        total = 10192354350051560
+        self.assertEqual(sum(b-a for a, b in spans), total)
+        for full, old, gaps in [(False, 582451012804533, 6837), (True, 582451144267308, 73036)]:
+            complete = union(full, path, spans)
+            self.assertEqual(complete[:2], (total, total+old))
+            self.assertEqual(complete[3], gaps-1)
+            partial = union(full, path, spans[:-1])
+            self.assertEqual(partial[3:], (gaps, tuple(x+1092163 for x in spans[-1])))
+        with TemporaryDirectory() as work:
+            log = Path(work) / "pieces"
+            log.write_text(chr(10).join(rows))
+            self.assertEqual(receipts(path, [log], 350), spans)
+            for broken in (rows[1:], rows[:-1], rows*2, rows[::-1],
+                           [rows[0].replace("issued", "skipped"), *rows[1:]],
+                           [rows[0][:-1]+"0", *rows[1:]]):
+                log.write_text(chr(10).join(broken))
+                with self.assertRaises(AssertionError):
+                    receipts(path, [log], 350)
+
+    @skipUnless(os.environ.get("HASSE_DOUBLE_EXE"), "doubling executable")
+    def test_double_loops(self):
+        from check_double_steps import request, route, run
+        exe = os.environ["HASSE_DOUBLE_EXE"]
+        for m in (2, 17, 26, 65):
+            path = route(m, 0)
+            for level in range(3):
+                n = m**3 << level
+                for loop in range(5):
+                    a, b = run(exe, path, level, loop, 0, n+1)
+                    self.assertEqual(run(exe, path, level, loop, 0, n), (a, b-1))
+                    self.assertEqual(run(exe, path, level, loop, n, n+1), (b-1, b))
+        path = route(33, 0)
+        n = 33**3
+        for bit in (0, 1, 127, 255, 256, 16383, 16384, 32767, 32768, n-1):
+            message, _, _ = request(path, 0, 0, 0, n+1, bit)
+            result = subprocess.run([exe], input=message, text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("transfer", result.stderr)
+        message, _, _ = request(path, 1, 2, 342, 1003)
+        for line, field in [(1, 0), (1, 1), (1, 3), (1, 4), (1, 5), (2, 0), (2, 7)]:
+            data = message.splitlines()
+            row = data[line].split()
+            row[field] = str(int(row[field])+1)
+            data[line] = " ".join(row)
+            result = subprocess.run([exe], input=chr(10).join(data), text=True, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
 
     def test_width_packets(self):
