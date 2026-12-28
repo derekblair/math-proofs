@@ -26,9 +26,10 @@ theorem treeStep (d l j m w P U : ℕ) (hu : 1 ≤ U) :
   have heq : treeCost d l m P U + treeCost d j w P U + 1 +
       ((m+w)*P+(l+j+1)*U)+1 + ((w+m)*P+(j+l+1)*U)+1 + 5*U + 3*U =
       2*(d+1)*(m+w)*P + (2*(d+1)*(l+j)+6*2^(d+1))*U + 3 := by
-    rw [pow_succ]
-    ring_nf at hx hy ⊢
-    omega
+    calc
+      _ = (treeCost d l m P U + 5*U) + (treeCost d j w P U + 5*U) +
+          2*(m+w)*P + 2*(l+j)*U + 3 := by ring
+      _ = _ := by rw [hx,hy,pow_succ]; ring
   unfold treeCost at heq ⊢
   omega
 

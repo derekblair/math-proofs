@@ -1,4 +1,5 @@
 import MathProofs.DyadicRank.StoredFastTree
+import MathProofs.DyadicRank.StoredFastField
 
 /-! Descend with the exact outgoing ranks. All collision leaves
 use the same cap R, even when only a few paths remain. -/
@@ -13,7 +14,7 @@ theorem visit (hq : q ≤ 2^b) (ho : (16 : ZMod q) ≠ 0)
     (hu : ∀ x, Can ∅ 0 (u x)) (hv : ∀ y, Can ∅ 0 (v y))
     (zs : List (Fin n → RingAt I q)) (hl : zs.length ≤ p) (hz : ∀ z ∈ zs, ∀ x, Can ∅ h (z x))
     (d : ℕ) (vs : List (Fin n)) (k : ℕ) (hn : vs.Nodup) (hd : vs.length ≤ 2^d)
-    (hg : q.Coprime (Sparse.common N d vs)) (ha : bounded (Sparse.host N) r d vs)
+    (ha : bounded (Sparse.host N) r d vs)
     (hk : k+(d+1)*r+1 ≤ R) (he : Outside N (4*b+1) h k vs.toFinset zs) :
     Can ∅ (work p R b d vs.length (∑ x ∈ vs.toFinset, price N (4*b+1) h x))
       (rect (summand N u v zs) vs.toFinset vs.toFinset) := by
@@ -31,7 +32,8 @@ theorem visit (hq : q ≤ 2^b) (ho : (16 : ZMod q) ≠ 0)
     omega
   | succ d ih =>
     obtain ⟨hnl,hnr,hj⟩ := shores hn
-    obtain ⟨hgl,hgr,hlow,hrev⟩ := split_host I hq N d vs hg
+    have hlow := field_low I hq N (left vs).toFinset (right vs).toFinset
+    have hrev := field_low I hq N (right vs).toFinset (left vs).toFinset
     obtain ⟨hi,hj',hal,har⟩ := Sparse.split_bounds ha
     obtain ⟨hx,hy,h₁,h₂⟩ := widths hi hj' hk
     rw [pow_succ] at hd
@@ -40,8 +42,8 @@ theorem visit (hq : q ≤ 2^b) (ho : (16 : ZMod q) ≠ 0)
     rw [Hier.partition vs] at he
     have her := he
     rw [union_comm] at her
-    have hL := ih _ _ hnl hdl hgl hal hx (descend hj hlow hz he)
-    have hR := ih _ _ hnr hdr hgr har hy (descend hj.symm hrev hz her)
+    have hL := ih _ _ hnl hdl hal hx (descend hj hlow hz he)
+    have hR := ih _ _ hnr hdr har hy (descend hj.symm hrev hz her)
     have hX := orientation hq ho hj u v hu hv zs hl hr hp (N := N)
       (c := price N (4*b+1) h) (fun z hm => (across hj hlow hz he z hm).widen
         ((Nat.le_succ _).trans h₁))
