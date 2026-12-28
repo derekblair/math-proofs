@@ -1,4 +1,4 @@
-"""External exclusion of the missed double at 127 edges.
+"""Replay the exclusion of the missed double at 127 edges.
 
 Deleting the two leaves and their neighbors gives a triangle-free H
 of order 22 and independence cap six. The missed double x has degree
@@ -103,7 +103,26 @@ def check(size, h):
 
 
 def search():
-    records = Counter(check(size, h) for size, h in layouts())
+    records, roots = Counter(), Counter()
+    for size, h in layouts():
+        records[check(size, h)] += 1
+        # The layout returned by the Lean coverage theorem may renumber x.
+        # Replay the tag test for every vertex of degree four. A row may
+        # enlarge to a maximal set with the distinguished vertex removed.
+        rows = maximal_sets(h)
+        sixes = independent_sets(h, 6)[6]
+        for q, mask in enumerate(h):
+            if mask.bit_count() != 4:
+                continue
+            roots[q] += 1
+            x = 1 << q
+            pool = rows + [m ^ x for m in rows if m & x]
+            tags = {m: int(bool(m & x)) + sum(2 << j for j, s in enumerate(sixes)
+                                               if not m & s) for m in pool}
+            assert all(tags.values())
+            assert next(compatible(pool, tags, 4), None) is None
+    assert roots == {0: 4, 21: 6}
+    print('checks by degree-four position', sorted(roots.items()))
     print('edges, maximal rows, sixes, two forced, three forced, least total, triples off x, layouts')
     for row, count in sorted(records.items()):
         print(*row, count)
@@ -114,17 +133,22 @@ def search():
     }
 
 
+def current(e):
+    for row in before(e):
+        if e != 127 or row != (6, 17, 46):
+            yield row
+
+
 def sparse():
     source, external = [], []
     for e in range(126, 131):
-        rows = set(before(e))
+        rows = set(current(e))
+        lost = {(6, 17, 46)} if e == 127 else set()
+        assert set(before(e)) == rows | lost and not rows & lost
         source.append(len(rows))
         filtered = {row for row in rows if external_pass(row)}
-        if e == 127:
-            assert (6, 17, 46) in filtered
-            filtered.remove((6, 17, 46))
         external.append(len(filtered))
-    assert source == [398, 387, 304, 197, 91] and sum(source) == 1377
+    assert source == [398, 386, 304, 197, 91] and sum(source) == 1376
     assert external == [397, 384, 302, 196, 91] and sum(external) == 1370
     print('source', source, sum(source), 'with external exclusions', external, sum(external))
 

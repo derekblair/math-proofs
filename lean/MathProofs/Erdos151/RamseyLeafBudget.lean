@@ -6,7 +6,7 @@ edge count between the four neighbors and the seventeen remaining
 vertices. Split only the first mask and check each numbering once. -/
 open Finset
 namespace Erdos151.ActiveCuts.RowMasks.CutSearch
-open MarkSums.TripleBlocks
+open Erdos151.MarkSums Erdos151.MarkSums.TripleBlocks
 
 def LeafRecords (g : List ℕ) (cert : List Record) :=
   Between (survivors g 5 4 20 false) (Recorded g 22 leafLayouts cert) 0 0
