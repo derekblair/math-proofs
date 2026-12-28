@@ -847,6 +847,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStorageControlDecrease \
         URMStorageControlRun \
         URMStorageControlPick \
+        URMRelay \
+        URMRelayExpand \
         URMRoomField \
         URMRoomRow \
         URMRoomNode \
