@@ -341,6 +341,10 @@ import HasseWidthCursor
 import HasseWidthResume
 import HassePairedRoundTrip
 import HasseStepActions
+import HasseWitnessCheck
+import HasseWitnessLog
+import HasseWitnessPhases
+import HasseWitnessExact
 import HassePortObservation
 import HassePairedSlice
 import HassePairedPath
@@ -629,6 +633,10 @@ open Lean
     `HasseWidthResume,
     `HassePairedRoundTrip,
     `HasseStepActions,
+    `HasseWitnessCheck,
+    `HasseWitnessLog,
+    `HasseWitnessPhases,
+    `HasseWitnessExact,
     `HassePortObservation,
     `HassePairedSlice,
     `HassePairedPath,
@@ -4143,6 +4151,17 @@ end
 #print axioms HasseCounting.Stack.Replay.Projection.total_spec
 #print axioms HasseCounting.Stack.Replay.Actions.number_injective
 #print axioms HasseCounting.Stack.Replay.Actions.stamp_exact
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.entry_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.resume_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Describes.linked
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Describes.length
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.issue_step
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.sound
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.spans_injective
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.price_of_steps
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.complete
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.validate_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.validate_exact
 #print axioms HasseCounting.Stack.SampleSweep.Segment.paired_port_total
 #print axioms HasseCounting.Stack.SampleSweep.Segment.slice_linked
 #print axioms HasseCounting.Stack.SampleSweep.Segment.paired_log_slice
