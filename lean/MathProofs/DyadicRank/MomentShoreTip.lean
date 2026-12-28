@@ -71,7 +71,13 @@ theorem one_mass (z : I × V → R) (v : V) (i : I) :
     obtain ⟨hs,hm,ha⟩ := mem_filter.mp hx
     refine ⟨fun j => if j = i then x else v,?_,if_pos rfl⟩
     rw [mem_placements]
-    constructor <;> simp [hs,hm,ha]
+    refine ⟨?_,?_,?_,?_,?_⟩
+    · intro j hj
+      exact if_neg (fun e => hj (mem_singleton.mpr e))
+    · simpa using hs
+    · simpa using hm
+    · simp
+    · simpa using ha
   · intro f _
     rw [prod_singleton]
 
@@ -86,8 +92,7 @@ theorem tip_value (z : I × V → R) (v : V) (hs : s.card ≤ 1) :
     split
     next ha =>
       obtain ⟨i,rfl⟩ := card_eq_one.mp ha
-      rw [one_mass,value_gather,sum_singleton,value_gather]
-      rfl
+      simp only [one_mass,value_gather,sum_singleton,value]
     next ha =>
       rw [value,Int.cast_zero,mass]
       symm

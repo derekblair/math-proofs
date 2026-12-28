@@ -1,3 +1,4 @@
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import MathProofs.DyadicRank.MomentShoreSplice
 
 /-! The two grouping keys are the roles placed on the left and
