@@ -407,6 +407,8 @@ import HasseGuidedRow
 import HasseGuidedTile
 import HasseGuidedOffer
 import HasseGuidedStream
+import HassePacketFallback
+import HassePacketExact
 import HasseGuidedWatch
 import HassePairedPackets
 import HassePairedGuided
@@ -814,6 +816,8 @@ open Lean
     `HasseGuidedTile,
     `HasseGuidedOffer,
     `HasseGuidedStream,
+    `HassePacketFallback,
+    `HassePacketExact,
     `HasseGuidedWatch,
     `HassePairedPackets,
     `HassePairedGuided,
@@ -4489,6 +4493,12 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.advance_solid
 #print axioms HasseCounting.Stack.Replay.Batch.offer_accept
 #print axioms HasseCounting.Stack.Replay.Batch.packets_ok
+#print axioms HasseCounting.Stack.Replay.Batch.strict_retry
+#print axioms HasseCounting.Stack.Replay.Batch.OnLog.retry
+#print axioms HasseCounting.Stack.Replay.Batch.OnLog.retry_prefix
+#print axioms HasseCounting.Stack.Replay.Batch.OnLog.retry_sound
+#print axioms HasseCounting.Stack.Replay.Batch.OnLog.retry_stream
+#print axioms HasseCounting.Stack.Replay.Batch.OnLog.retry_exact
 #print axioms HasseCounting.Stack.Replay.Batch.Tile.Solid.formulas
 #print axioms HasseCounting.Stack.Replay.Batch.watchSupply_forget
 #print axioms HasseCounting.Stack.Replay.Batch.packets_watch
