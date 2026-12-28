@@ -1,8 +1,72 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 71 · PARTIAL · Lean UNVERIFIED.** At 126 edges and 40 incidences, the written proof and Lean source leave at most seven blanks. Seven force fourteen private vertices. This removes seven long-row combinations, one already excluded externally. The list retains 1,400 combinations in source, or 1,394 with §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
+**Tranche 72 · PARTIAL · Lean UNVERIFIED.** At 126 edges and forty incidences the written argument and Lean source allow at most six blanks, with at most eighteen private vertices for six blanks. At 128 edges and forty incidences five blanks allow at most twenty-two private vertices. Three fewer long-row combinations remain, giving 1,397 in source and 1,391 with §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-71) · [Checks](preprints/erdos151-h13/checks/README.md#seven-blanks-at-forty-incidences)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-72) · [Checks](preprints/erdos151-h13/checks/README.md#three-exclusions-at-forty-incidences)
+
+## Tranche 72 (2026-12-28)
+
+The initial fetch of the PR branch matched the clean HEAD at `7f4df50dd5dc`. The fast-forward check found no intervening commits. No Lean invocation, build, installation or PDF render ran on xanthe. RamseyBlock19E37, RamseyBlock19E38 and the Pack modules are unchanged.
+
+### Three exclusions at forty incidences
+
+Write t for blanks, p for private vertices and s for incidences. Each step removes one combination that passed the external filter.
+
+* In `52292e5f9`, [RamseyContactPrices](lean/MathProofs/Erdos151/RamseyContactPrices.lean) and its [row](lean/MathProofs/Erdos151/RamseyContactPriceRows.lean) and [edge](lean/MathProofs/Erdos151/RamseyContactPriceEdges.lean) sums retain P marks seen from blanks and ordered mass M on triples. [RamseyContactBound](lean/MathProofs/Erdos151/RamseyContactBound.lean) gives 103170 + 2078t + 929p + 116P ≤ 3433s + 74M at 126 edges through 41 incidences. At t = 6 and s = 40 use P ≥ 2p and 2M ≤ (p − 16)² to get p ≤ 18.
+* In `c3d4f5dfb`, [RamseySevenPrices](lean/MathProofs/Erdos151/RamseySevenPrices.lean) handles the sole seven-blank case left at 126 edges and forty incidences. The [rows](lean/MathProofs/Erdos151/RamseySevenPriceRows.lean) count rounded deficits and at most one neighbor of degree five. The [edge sums](lean/MathProofs/Erdos151/RamseySevenPriceEdges.lean) keep the ordered mass M on n degree-seven doubles. [RamseySevenPriceBound](lean/MathProofs/Erdos151/RamseySevenPriceBound.lean) gives 526 ≤ 64n and 46n ≤ 190 + 6M. These force n ≥ 9 and contradict 7M ≤ n(n + 19) for n ≤ 13.
+* In `dac7313bb`, [RamseyFive128Gain](lean/MathProofs/Erdos151/RamseyFive128Gain.lean) excludes a four-mark label when (t,p,s) = (5,23,40) at 128 edges. [RamseyFive128Rows](lean/MathProofs/Erdos151/RamseyFive128Rows.lean) uses a matching of two edges on the five triples and three contacts to the double to bound each row by seven. [RamseyFive128](lean/MathProofs/Erdos151/RamseyFive128.lean) restores without losing an edge. This requires ordered weight at least 30 against a maximum of 28.
+
+[RamseyFortyLimits](lean/MathProofs/Erdos151/RamseyFortyLimits.lean) in `dac7313bb` retains `pricePass` and adds the contact inequality and the new bounds. In `6f6724615`, `MarkSums.limits126` and `MarkSums.limits128` state the bounds directly for passing long layers without assuming any open test. The former also uses the forty-incidence floor. For K₄-free hosts of order at least 63 satisfying H13, `Erdos151.bound_from_forty_limits` still assumes `GapPocketTest`, `MarkSums.SparseAfterFortyLimits`, `MarkSums.EndpointTest 131 MarkSums.pairLoad131` and `MarkSums.EndpointTest 132 MarkSums.deep132`.
+
+| Edges | Tranche 71 | Removed (t,p,s) | Tranche 72 | With §§263–264 |
+| ---: | ---: | --- | ---: | ---: |
+| 126 | 403 | (6,19,40) and (7,14,40) | 401 | 400 |
+| 127 | 392 | None | 392 | 390 |
+| 128 | 310 | (5,23,40) | 309 | 307 |
+| 129 | 201 | None | 201 | 200 |
+| 130 | 94 | None | 94 | 94 |
+| Total | 1,400 | Three combinations | 1,397 | 1,391 |
+
+The list gives necessary conditions only. It still permits (6,18,40) at 126 edges and (5,22,40) at 128. The six remaining external exclusions have (t,p) = (8,15) with s = 41 at 126 edges, s = 40 or 41 at 127 and 128, and s = 40 at 129. Both searches of §255 remain external and the group calculation of §386 remains written only. The endpoint lists at 131 and 132 edges retain 31 and three combinations in source, or 28 and three with external exclusions.
+
+### Tranche 72 replay evidence
+
+All eleven commands passed in the [checks directory](preprints/erdos151-h13/checks/README.md#three-exclusions-at-forty-incidences) on xanthe with Python 3.14.4 and assertions enabled. Digests are SHA-256 of stdout. The last eight match tranche 71. Lean imports no replay data.
+
+| Command | Digest |
+| --- | --- |
+| `python3 -IB contact_prices.py` | `9a34f262c8b1c9696ecae1cbc9972a30a3a28a4b88fd52ddffbba64cb884bd5f` |
+| `python3 -IB seven_prices.py` | `499e4537d33fa2bce73d73682e52b7fcee2338373ae173954e2680915eb087a0` |
+| `python3 -IB forty_limits.py` | `83f4d08ebb07cecd571a866c04768302dddfbdd6e9cf199a62e2dfe2792c5b0c` |
+| `python3 -IB local_prices.py` | `c109b1869be639962284b3463932de725c51f18c876de85314185d8ce8d0f130` |
+| `python3 -IB six_places.py` | `f67edf7fd2d23790c94a9d99135e82c65fec67b14f41405fc8159c56ca9dd4fd` |
+| `python3 -IB six_matching.py` | `58ae1baa9a9f319dcc254f3352686f171ec2214d41df506f91d59dd84eee0213` |
+| `python3 -IB spare_rows.py` | `38d3a4dc5375656790927955bd24ca544195074ebcaf512ebd5190b92bec7532` |
+| `python3 -IB repeat_contacts.py` | `f2d96e0f62fd88b80f536f0b600d39ae3c0332af204f09c389187707badae215` |
+| `python3 -IB missed_pair.py` | `5e8b7e815602af16ec08d236e577c4b4d0a6e23cd61869303013d5ded9569f89` |
+| `python3 -IB seven_fork.py` | `820539fa106d3ebd3f16a032980fbf189310c3fdd315c83a151bcdfeae8c1725` |
+| `python3 -IB low_pairs.py` | `4293c4d2a192fbb1f2809a6743d56c2ee5c1b98e89a7df6f8f0b36da756c8893` |
+
+* [contact_prices.py](preprints/erdos151-h13/checks/contact_prices.py) checks fourteen vertex types and 191 ordered pairs, with 30 tight edge comparisons. Among 305 scalar cases at six blanks the smallest shortfall for p ≥ 19 is 81.
+* [seven_prices.py](preprints/erdos151-h13/checks/seven_prices.py) checks two tables with eleven types, 121 ordered pairs and 36 tight edge comparisons each. For all 4,114 scalar cases including odd masses at least one inequality fails by eight units or more.
+* [forty_limits.py](preprints/erdos151-h13/checks/forty_limits.py) checks fourteen gain comparisons, three label profiles and 66 degree lists. Of 32,768 graphs on five triples and one double, 1,592 pass triangle freedom and the triple degree test. Of those, 542 induce a matching on the triples and 60 achieve ordered weight 28. None of the 60 admits an independent four. Comparing lists as sets gives exactly the three removals above.
+
+### Pending coordinator verification for tranche 72
+
+**Lean UNVERIFIED.** The supplied report for the earlier `vb-179` build on bakkie had no final verdict. It predates this increment.
+
+The static scan of 2,084 family modules found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. Delimiters balance in all twelve new modules. Seven finite comparisons use `decide +kernel`. The import closure of `MathProofs.Erdos151.RamseyFortyLimits` contains the 2,027 family modules reached by RamseyPriceTests and the twelve additions, totaling 2,039.
+
+On bakkie use one fresh build per worktree at the project pins with Lean `-M49152`. Include `MathProofs.Erdos151.RamseyFortyLimits`, the [earlier targets](#pending-coordinator-verification-for-tranche-54) and the [preceding audit](#pending-coordinator-verification-for-tranche-71). Retain build logs, timings, peak memory and exit codes. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms`, including private dependencies. Only `propext`, `Classical.choice` and `Quot.sound` are admissible.
+
+* Under `Erdos151.MarkSums.ContactPrices` check `prices`, `demand`, `allowance`, `vertex_table`, `edge_table`, `bill`, `credit`, `seen`, `seen_sum`, `price_row`, `vertex_sum`, `scale`, `edge_sum`, `contact_bound`, `counts` and `six_nineteen`.
+* Under `Erdos151.MarkSums.SevenPrices` check `Rates`, `rates`, `seven`, `five`, `demand`, `allowance`, `factor`, `correction`, `vertex_table`, `edge_table`, `selected`, `mem_selected`, `few_fives`, `bill`, `credit`, `price_row`, `vertex_sum`, `selected_mass`, `scale`, `edge_sum`, `blank_cap`, `incompatible` and `exclude_seven`.
+* Under `Erdos151.MarkSums.Five128` check `gain_table`, `quad_gain`, `small_labels`, `matching`, `three_entries`, `short_rows`, `blank_four` and `exclude40`.
+* Under `Erdos151.MarkSums` check `limits126`, `limits128`, `fortyLimits`, `SparseAfterFortyLimits` and `SparseAfterFortyLimits.reduce`. Check `Erdos151.bound_from_forty_limits` with all four hypotheses.
+
+### Tranche 72 manuscripts
+
+`0b0aa6576` adds §§426–437 to the main manuscript `paper.md`, `85ca4a47a` updates the TeX supplement `active-transfers.tex` and `89a763591` updates the index, proof map and replay instructions. All 36 multiplier rows agree across Lean and the two manuscripts. Static checks found 217 page blocks, consecutive §§1–437, 35 consistent tables and seven references. The TeX supplement has balanced braces, environments and math delimiters with 25 references resolving among eleven labels. All 118 local links on added lines resolve, including 50 section anchors. Both PDFs still end at §403. Coordinator builds through §437 and visual checks of page fit and glyphs remain pending.
 
 ## Tranche 71 (2026-12-28)
 
