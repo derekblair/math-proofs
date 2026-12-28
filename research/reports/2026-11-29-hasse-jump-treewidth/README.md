@@ -538,3 +538,36 @@ The [width replay](jump_bag_exact_replay.py) enumerates all labelled rooted fore
 The two seven-vertex controls use specified forests. On the chain the first guess, certificate width and produced width were $(0,1,4)$. On the complete bipartite graph with parts of sizes three and four they were $(1,3,6)$. Starting at a minimum tape for each of the 410 inputs, the replay enlarged bags 1,102 times without changing any tag. All 1,512 measured widths passed the bag check. Exactly 1,511 passed the report test. The chain at width six exceeded the cutoff of five.
 
 **PARTIAL and UNVERIFIED.** These finite comparisons do not establish the Lean statements, the time bound or the cost of finding a minimum-width certificate. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-61-drafts) and [coordinator handoff](../../../VERIFY-196.md#tranche-61-checks).
+
+## Tranche 62 replays
+
+Run from this directory with assertions enabled.
+
+```sh
+python3 -B jump_residue_plan_replay.py
+python3 -B jump_annotation_program_replay.py
+```
+
+**G2.** The [residue replay](jump_residue_plan_replay.py) computes small interval-star counts by the [owner recurrence](jump_truth_table_replay.py) and uses the lift correspondence. For $k=2,3$ the controls have one to three anchors and up to nine parallel unit items. The signed sum has an independent binomial formula. A separate two-cut example has no matching subset. The reader gets the original question and one residue. It extracts half the vertex count and checks reconstruction in both orders of the list.
+
+| Observation | Result |
+|---|---|
+| Batches, questions, nonzero replies | 177, 402, 400 |
+| Largest exact answer | 432 bits |
+| Batches where the full transcript exceeded twice the question-list code size | 176 |
+| Violations with residues, including a duplicated list and the empty list | 0 |
+
+With primes 11 and 13 and shift one, two and four parallel items give the same two negative divisibility answers. The recovered quotients are one and two. This checks the arithmetic on item instances. The replay does not generate the full clique networks or establish a lower bound for recovering counts from decision answers.
+
+**G4.** The [annotation program replay](jump_annotation_program_replay.py) allocates signed pairs for all keys at the empty prefix. It translates absolute names for writes and directory reads, checks each sign reversal modulo $2^{d+1}$ and retains failed rows. The reference enumerates feasible named selections independently of the masked program. An extra comparison counts assignments to distinct flag and panel variables, including failures and repeated positions in the palette list.
+
+| Observation | Result |
+|---|---|
+| Expressions, instructions, root rows | 8, 89,088, 351 |
+| Prefix histograms compared | 428 including 20 inconsistent and eight overlong |
+| Failed assignments at the empty prefixes, summed over expressions | 4,206,666 |
+| Rank and recovery | 11 round trips, one nonzero rank, 22 walks, 292 zero-branch calls |
+
+The cases include an empty term, an empty child, links in each direction, a directed cycle as a rejection control and two leaves painted alike before a join. The replay checks all prefixes through width six on short terms. For larger widths it checks the empty prefix, feasible words and their prefixes, flipped next bits, an overlong input and the walk queries. It packs the finite reports for these small inputs and reuses the earlier transition code.
+
+**PARTIAL and UNVERIFIED.** The comparisons do not execute Lean, check the companion proof or establish a time bound. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-62-drafts) and [bakkie handoff](../../../VERIFY-196.md#tranche-62-checks).
