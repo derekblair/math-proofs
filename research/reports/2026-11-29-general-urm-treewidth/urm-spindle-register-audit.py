@@ -3,7 +3,8 @@
 Reuse the raw arithmetic, program reader and index walks. Check each physical
 capture against the first selected slice, and each solve against the sequential
 interpreter. Separate meters cover file access and control, then score
-splits, copies, assembly and pin cleanup. Core arithmetic and suffix observation are excluded.
+splits, copies, assembly, pin cleanup and both cell switches. Core arithmetic
+and suffix observation are excluded.
 """
 from collections import Counter, deque
 from functools import partial
@@ -143,6 +144,23 @@ def play(program, bank, kit, z, *, report=None):
     future, past, trace = Head(steps), Head(), []
     meter = ports.Ports(c, d)
     fork = meter.copy
+    scratch = Head()
+
+    def switch(take, left, right):
+        expected = list(left if take else right)
+        x, y = Head(left), Head(right)
+        fee = 1
+        while (u := x.get()) is not None:
+            v = y.get()
+            assert v is not None
+            scratch.put(v ^ (take & (u ^ v)))
+            fee += 12
+        fee += turn(scratch, x)
+        assert fee == 17*c+2 and list(x.live) == expected
+        assert not (x.free or y.live or scratch.live)
+        meter.work += fee
+        z.update(switch_work=fee, cell_switches=1)
+        return x.live
 
     def field(timer):
         return program.field(timer, z, free=([], source.free, saved.free, [], [], []))
@@ -191,7 +209,7 @@ def play(program, bank, kit, z, *, report=None):
         with patch.object(raw, "pack", meter.assemble):
             prod, best = raw.operate(meter.cut(left_clock, x, z), meter.cut(right_clock, y, z), z)
         assert meter.work-start <= meter.cap
-        value = raw.mix_words(alt, best, prod)
+        value = switch(alt, best, prod)
         bypass = sockets.capture(again, z)
         seed_head = Head(seed)
         live, pop = ports.pop_zero(seed_head)
@@ -207,8 +225,8 @@ def play(program, bank, kit, z, *, report=None):
         seed_head.put(live ^ 1)
         meter.work += fee
         z["bypass_work"] += fee
+        row = switch(skip, seed, value)
         assert meter.work-start <= meter.cap
-        row = raw.mix_words(skip, seed, value)
         trace.append(list(row))
         write(row, registers.stack, registers.source, z)
         past.put(1)
@@ -231,6 +249,7 @@ def play(program, bank, kit, z, *, report=None):
     assert z["register_tests"] == 2*r+1
     assert z["override_work"] == (3*c+1)*z["overrides"]
     assert z["bypass_work"] == 7*r+(3*d+1)*z["bypass_hits"]
+    assert z["cell_switches"] == 2*r and z["switch_work"] == 2*r*(17*c+2)
     z.update(port_work=meter.work, port_limit=(r+1)*meter.cap)
     readers = raw.reader_bill(z, m, r)
     used = readers["reader_work"]+clocks.work+z["push_work"]+ticks+rewind+release
@@ -244,7 +263,7 @@ def play(program, bank, kit, z, *, report=None):
         report.update({key: z[key] for key in ("file_work", "file_limit", "file_reserve", "timer_forks",
                       "tick_work", "rewind_work", "release_work", "push_work", "repeat_picks",
                       "port_work", "port_limit", "register_tests", "override_work", "bypass_work",
-                      "bypass_hits")})
+                      "bypass_hits", "switch_work", "cell_switches")})
     return trace, suffix, (cell, edges, socket, past.live)
 
 

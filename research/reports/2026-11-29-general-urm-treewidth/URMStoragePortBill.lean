@@ -43,6 +43,7 @@ theorem issue_ports (ok : readyFiles v n m b s) (w : Block n m j) :
   obtain ⟨l,next,_⟩ := readPin_spec ok w.left
   obtain ⟨r,last,_⟩ := readPin_spec next w.right
   have skip := bypass_ports last w.left
+  have data := (bypassPin_spec last w.left).1
   have p := pin_ports ok w.left
   have q := pin_ports next w.right
   have cost := arithmetic_le w.alt (plug b s w.left).out.value (plug b s w.right).out.value
@@ -50,7 +51,8 @@ theorem issue_ports (ok : readyFiles v n m b s) (w : Block n m j) :
   have base : (wire w.left).base.length = cellBits n m := record_length _ _
   have mask : (wire w.left).edges.length = m := by simp only [wire,List.length_ofFn]
   have size := cell_ge n m
-  simp only [issue,encode,portCopy_eq,duplicate_eq,eta,l,r,base,mask,Extent.marks_length]
+  simp only [issue,encode,portCopy_eq,duplicate_eq,eta,l,r,base,mask,Extent.marks_length,
+    Decision.selectArithmetic_eq,arithmetic_eq,combine_eq,data,Decision.switchCell_eq]
   simp only [localFee,edgeBudget,forkFee] at p q ⊢
   omega
 

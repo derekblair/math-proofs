@@ -817,6 +817,10 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStorageControlPick \
         URMStoragePorts \
         URMStorageArithmetic \
+        URMDecisionMode \
+        URMDecisionFeed \
+        URMDecisionPair \
+        URMDecisionSwitch \
         URMStorageChoice \
         URMStorageRetire \
         URMStoragePin \
@@ -844,9 +848,6 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStorageUniform \
         URMDecisionSeed \
         URMDecisionShift \
-        URMDecisionMode \
-        URMDecisionFeed \
-        URMDecisionPair \
         URMDecisionMasks \
         URMDecisionIndex \
         URMDecisionRound \

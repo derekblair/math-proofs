@@ -1,4 +1,5 @@
 import URMDecisionPair
+import URMStorageUniform
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
 open Routing

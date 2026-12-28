@@ -1,4 +1,5 @@
 import URMStoragePin
+import URMDecisionSwitch
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
 open Routing
@@ -17,10 +18,11 @@ def issue (u : List Bool) (v : Files) (w : Op) : Value × List Bool :=
   let r := portCopy l.kept
   let x := readPin l.made v ⟨a.kept,e.kept,w.left.regs⟩
   let y := readPin r.made x.files w.right
-  let c := arithmetic r.kept w.alt x.bits y.bits
+  let c := Decision.selectArithmetic r.kept w.alt x.bits y.bits
   let z := bypassPin y.files a.made e.made
-  let p := a.extra+e.extra+(l.extra+x.ports)+(r.extra+y.ports)+c.2+z.ports
-  (⟨mixWords w.skip z.bits c.1.1,z.files,p⟩,c.1.2)
+  let o := Decision.switchCell w.skip z.bits c.1.1
+  let p := a.extra+e.extra+(l.extra+x.ports)+(r.extra+y.ports)+c.2+z.ports+o.2
+  (⟨o.1,z.files,p⟩,c.1.2)
 
 theorem issue_spec {v : Files} {n m j : ℕ} {b s : List Bool}
     (ok : readyFiles v n m b s) (w : Block n m j) :
@@ -34,7 +36,8 @@ theorem issue_spec {v : Files} {n m j : ℕ} {b s : List Bool}
   obtain ⟨right,two,h,i⟩ := readPin_spec one w.right
   obtain ⟨skip,three,k,l⟩ := bypassPin_spec two w.left
   have eta (x : Wire) : Wire.mk x.base x.edges x.regs = x := by rfl
-  simp only [issue,encode,portCopy_eq,duplicate_eq,eta,left,right,arithmetic_eq,combine_eq,skip,mixWords_eq]
+  simp only [issue,encode,portCopy_eq,duplicate_eq,eta,left,right,Decision.selectArithmetic_eq,
+    arithmetic_eq,combine_eq,skip,Decision.switchCell_eq,mixWords_eq]
   refine ⟨rfl,rfl,three,?_,?_⟩
   · refine k.trans ((Nat.add_le_add_right (h.trans (Nat.add_le_add_right f _)) _).trans ?_)
     exact le_of_eq (by ring)
