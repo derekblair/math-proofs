@@ -41,7 +41,7 @@ theorem tight_of_layer {X : Point → Finset Point}
     rw [lifted,card_union_of_disjoint lifted_disjoint,card_image_of_injective _ Sum.inl_injective,
       card_image_of_injective _ mark_injective,n,row_complement,card_sdiff_of_subset (subset_univ _),
       card_univ,Fintype.card_fin]
-    unfold U
+    unfold U at size ⊢
     omega
   have cost := exact_row_cost p.rows (by omega) a b
   dsimp only at cost

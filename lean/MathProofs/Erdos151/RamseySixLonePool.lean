@@ -34,7 +34,7 @@ theorem Grid.lone_pools (g : Grid L K J) (p : Tight A L)
     (∃ d ∈ pool L (other K), ¬ L d ⊆ other J) ∧
     ∃ t ∈ pool L K, t ∉ fit L J := by
   have c : x ∈ cls L (other J) := mem_cls.mpr eq
-  have five := (end_need (x := x) (y := x) p.toProfile g.k (by simpa using rest)).2
+  have five := (end_need (x := x) (y := x) p.toProfile g.k (by rw [rest]; ext w; simp)).2
     (fun e => e.ne rfl)
   have many := five.trans (card_le_card (pool_sub p.toProfile c))
   rw [other_other] at many
