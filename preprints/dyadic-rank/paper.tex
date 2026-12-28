@@ -14836,4 +14836,236 @@ The rank result is conditional. A fresh Lean build,
 axiom audit, kernel replay and PDF regeneration
 remain with the coordinator.
 \endgroup
+
+\page{Returning the current row on the tape}
+\begingroup\small
+Section 292 stored each pending left child. Here a call
+returns only a tape and a movement count. Its parent
+recovers the current row from the start of that tape.
+Write $k=2+p$, $d_x=\lceil\log_2(x+1)\rceil$, and let
+$t$ be the clipping threshold. Denote the entry at arity
+$i$ by $c_i$.
+
+\head{One redundant field.}
+For every tree and $k\ge1$, $c_0=c_1$. At a tip every
+entry is $\min(t,1)$. At a fork, with alphabet size $b$,
+put $j=\max(i-1,0)$ and use the rule
+\[
+ c_i=\min\{t,\max(x_i+y_i,b^{\epsilon(j)}(x_j+y_j))\},
+ \qquad \epsilon(0)=0,\quad \epsilon(j)=j+1\ (j>0).
+\]
+For $i=0,1$ the exponent is zero, and the two pairs
+of child entries agree by induction. Thus store fields
+$1,\ldots,k$ in $B=kd_t$ cells. A read at $i$ uses
+zero-based offset $\max(i-1,0)d_t$. Clipping ensures
+that narrowing loses no bits, including at $t=0$.
+
+\head{The order of writes.}
+A tip stamps its row at the head. A fork runs its left
+child there, advances $B$, runs the right child on that
+suffix and returns to the start. It samples $2B$ cells,
+decodes both rows and stamps the combined row over the
+left one. The caller needs no child row after returning.
+Decoding and combining still use temporary logical arrays.
+
+\head{Induction invariant.}
+Let $s$ be zero at a tip and $\max(s_L,1+s_R)$ at a fork.
+The space test at a fork of capacity $m$ asks for a left
+fit at $m$, $B\le m$ and a right fit at $m-B$. A tip
+requires $B\le m$. Hence a fit means exactly
+$(s+1)B\le m$. On a fit the first $B$ cells contain
+the row, length is unchanged and the suffix from $m$
+survives. The right call preserves the left image by
+construction and its suffix guarantee translates by $B$.
+See \code{MomentResident.fits\_iff} and \code{visit\_spec}.
+\endgroup
+
+\page{Space and movement including the root}
+\begingroup\small
+Let $N$ denote the original lists and $G$ the filtered
+lists. Use $t=W$, the number of two-step walks in the
+support of $G$, and $H=\lceil\log_2 n\rceil$, zero for
+$n=0$. In this section $B=kd_W$. The padded plan has
+$2^H$ tips, $2^H-1$ forks and $s=H$. The exact request
+for the traversal of Section 301 is therefore
+\[
+                         S=(H+1)B .
+\]
+This includes the last row even at height zero.
+
+\head{Head movement.}
+Each stamp or sample of $b$ cells costs $3b$. A tip
+costs $3B$. At a fork the two displacements cost $2B$,
+the sample $6B$ and the stamp $3B$. One final sample
+of $B$ cells reads the root. Its last field supplies
+$v=\min(W,R(G))$. With the initial fit probe, the
+selector charge on a tape of length $u$ is
+\[
+ 3\min(S,u)+1+
+ \mathbf 1_{S\le u}\big(6B+14B(2^H-1)\big).
+\]
+The first refusal leaves the tape unchanged.
+
+\head{Reuse by the solver.}
+Assume $M\ge1$ and $p>0$. For $n>0$, $3H\le2n$
+gives $H+1\le n$ by integrality. Since $W\le n^3$,
+\[
+ S\le kn d_{(nM)^k}\le Y=kn(d_{(nM)^k}+1).
+\]
+At $n=0$ both $S$ and $Y$ vanish. Thus the four-way
+solver of Section 294 has the same admission condition
+after this change. It receives the actual tape after
+the scan, including stale descendants. A second refusal
+may leave these writes in place. A successful answer
+covers them all.
+
+With $h=d_n$ and $D=3hk$, one may charge the selector
+at most $n+1$ times
+$3(h+1)D+1+6D+28D$ using $B\le D$ and $2^H\le2(n+1)$.
+This accounts for the stated tape operations. The
+arithmetic and tree traversal still need an implementation
+with all bit costs.
+\endgroup
+
+\page{Limiting each rectangle to incident vertices}
+\begingroup\small
+Use the original loopless lists $N$ for a new alternative.
+Write $e$ for their total length, including repetitions.
+Take outgoing and incoming labels $\lambda,\mu$ with
+sound representative probes away from the diagonal
+as in Section 289. For each middle vertex $a$ form
+\[
+ X_a=\{x:x\to a\},\quad Y_a=\{y:a\to y\},\quad
+ L_a=\lambda(X_a),\quad D_a=\mu(Y_a).
+\]
+These four sets discard repetitions. Use the support
+of $N$ for the arrows even when the representative
+matrix has extra diagonal marks.
+
+\head{Which vertices belong to a key?}
+Issue the following records at $a$. A record consists
+of an ordered key and a vertex.
+\[
+\begin{array}{ll}
+ ((l,j),a) & (l,j)\in L_a\times D_a,\\
+ ((\lambda(x),j),x) & (x,j)\in X_a\times D_a,\\
+ ((l,\mu(y)),y) & (l,y)\in L_a\times Y_a .
+\end{array}
+\]
+For each encountered key $z$, collect its distinct
+vertices into $S_z$. Every walk $x\to a\to y$ places
+$x,a,y$ in $S_{(\lambda(x),\mu(y))}$. This holds
+even if the endpoints coincide.
+
+\head{Counting before grouping.}
+Let $I$ count every record, including repeated ones,
+and $A$ charge the grouped vertices and one header per key.
+Then
+\[
+\begin{aligned}
+ I &=\sum_a (|L_a||D_a|+|X_a||D_a|+|Y_a||L_a|),\\
+ A &=\sum_{z\ \mathrm{encountered}} (|S_z|+1)\le 2I .
+\end{aligned}
+\]
+Each distinct record and each header has a preimage.
+Also $I\le3\sum_a |X_a||Y_a|\le3n^3$. If $|L_a|,|D_a|
+\le d$ everywhere, charge the first two summands to
+$|X_a|d$ and the third to $|Y_a|d$. Both degree sums
+are at most $e$, giving $I\le3ed$. Neither estimate
+uses any degree bound on $G$.
+\endgroup
+
+\page{A reusable three-field record}
+\begingroup\small
+The selector can compute $I$ without expanding the
+three products. Transpose $N$ and measure each distinct
+incoming set and outgoing set and their two label
+images. Add the three products of cardinalities at
+each vertex. The transpose recovers exactly $X_a$.
+The bound $I\le3n^3$ gives $d_I\le 2+3h$ for $h=d_n$.
+Theorem \code{MomentTicket.meter\_eq} identifies the
+result of narrowing this count. The intermediate
+dictionaries and arithmetic are logical operations.
+
+\head{An explicit list.}
+In vertex order by index, list the three products at
+each middle in the order of Section 303 and map each
+element to its record. This list has length $I$. Taking
+its set gives exactly the proposed records. Encoding
+both labels then the vertex takes $3h$ cells, since
+labels are representatives among the $n$ vertices.
+Reading the concatenation of $I$ encodings followed
+by any suffix gives the original list and that suffix
+in \code{read\_wire}.
+
+\head{Transfer on a short port.}
+Let $P$ and $Y$ be the lengths of the seed and signed
+answer of Section 284. The new branch probes
+$J=\max(P,Y)$. On success it samples its seed before
+writing any records. For $p>0$,
+\[
+                      3h\le kn\le Y .
+\]
+Stamp each record at the start of the tape and sample
+it there. Decode the three words and check that each
+is less than $n$. This succeeds on every emitted
+record. Insert the decoded record in a finite set.
+The head returns to the start and the suffix from $3h$
+is preserved at every step. The record passes cost
+exactly $6(3h)I$.
+
+The consumer gets the resulting set and the probe plan.
+Theorem \code{build\_spec} identifies the set even
+when several middles contribute the same record.
+The answer eventually covers the slot. The set itself,
+the emission list and the sampled seed have no physical
+allocation proof here.
+\endgroup
+
+\page{Injective profiles from the collected sets}
+\begingroup\small
+Work over any commutative ring. At an encountered key
+$z=(l,j)$ use the $k$ role rows of the representative
+construction. The first and last are masked by
+$\lambda(x)=l$ and $\mu(y)=j$. A middle image $a$ must
+pass both representative probes $(l,a)$ and $(a,j)$.
+Run the collision recursion with domain $S_z$ for
+every role. Sum the resulting formulas over encountered
+keys.
+
+\head{Restriction identity.}
+Expand the collision recursion into tuples $(x,y,f)$
+with $f$ assigning the $p$ middle roles. The term is
+zero unless the tuple is injective. Relative to the
+unrestricted formula at this key, the extra factor is
+\[
+       \mathbf 1_{x\in S_z}\mathbf 1_{y\in S_z}
+                       \prod_i\mathbf 1_{f(i)\in S_z}.
+\]
+Indeed an absent image forces one factor to vanish,
+and if all are present the masks agree with the original
+values. This proves \code{MomentDomain.restricted}.
+
+At every other key the endpoint masks give zero.
+At the tuple's own key injectivity makes both probes
+off-diagonal, so the unrestricted contribution equals
+the original term. A zero term stays zero. A nonzero
+term supplies walks $x\to f(i)\to y$ for every $i$.
+As $p>0$, the first walk witnesses the key and both
+endpoints. All walks together put every middle in
+that same set. Consequently the extra factor is one.
+
+\head{Signed output.}
+The identity holds with dual coefficients, so all
+adjoints agree as well. This step retains pins even
+when the total cancels. For each prime the segments
+accumulate their derivatives, then multiplication by
+the corresponding input weight gives each pin.
+The signed reconstruction uses the existing prime
+feed and output bound. Theorem \code{output\_eq}
+identifies execution from the decoded index with
+this construction. Theorems \code{write\_spec} and
+\code{deliver\_spec} give signed readback and the
+original suffix from $Y$ on a fit.
+\endgroup
 \end{document}
