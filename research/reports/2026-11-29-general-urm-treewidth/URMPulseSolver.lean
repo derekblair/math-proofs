@@ -11,8 +11,8 @@ def walkBits (n g : ℕ) (x : Streams m) (k : Bus (m+1)) : Maps m :=
   let y := HeadTape.replay n m x.steps x.tape (HeadTape.screen g x.input false).2
   let p : Test m := fun q d =>
     (HeadTape.trial n m x.steps y.code y.bank y.result.out.value.data.objective k q d).test
-  ⟨fun i => start y.result (downward p x.force x.permit i).result,
-    fun M => start y.result (upward p x.force x.permit M).result⟩
+  ⟨fun i => Sequential.start y.result (downward p x.force x.permit i).result,
+    fun M => Sequential.start y.result (upward p x.force x.permit M).result⟩
 
 theorem walkBits_eq (n g : ℕ) (x : Streams m) (k : Bus (m+1)) :
     walkBits n g x k = HeadTape.index n g x k := by

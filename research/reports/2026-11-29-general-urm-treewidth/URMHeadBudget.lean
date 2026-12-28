@@ -7,7 +7,7 @@ open Routing
 theorem start_tests {n m : ℕ} {α : Type} (y : Result n m) (v : Measured α)
     (r len : ℕ) (a : r+2 ≤ 2*y.writes) (b : len*(r+2) ≤ 2*v.writes) :
     control r len ≤ 2*(start y v).writes := by
-  simp only [control,Nat.succ_mul,start]
+  simp only [control,add_mul,one_mul,start]
   omega
 
 theorem control_paid (n m r : ℕ) (t b : List Bool) (k : Bus (m+1))

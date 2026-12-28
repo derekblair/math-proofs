@@ -5,7 +5,7 @@ namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequ
 open URMTreewidth URMUnrank Dense Routing Assembly Forest.Stream
 variable {m : ℕ}
 
-def solve (n g : ℕ) (x : Streams m) := checked n m x.steps g x.tape x.input
+def solve (n g : ℕ) (x : Streams m) := HeadTape.checked n m x.steps g x.tape x.input
 
 def index (n g : ℕ) (x : Streams m) (k : Bus (m+1)) : Maps m :=
   navigateFrom n m x.steps x.tape (screen g x.input false).2 k (List.finRange m) x.force x.permit
