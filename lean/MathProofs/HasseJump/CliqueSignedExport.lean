@@ -50,4 +50,15 @@ theorem deliver_fpt (M : CostModel) :
   refine ⟨t,h,fun b => c * allowance b ^ e,e,fun x => ?_⟩
   simpa only [byWidth,mul_pow,Nat.mul_assoc] using bound x
 
+/-- The same machine and polynomial degree work for every exclusion
+function. Its value is never computed by the machine. -/
+theorem palette_time (M : CostModel) :
+    ∃ (t : Source × Batch → ℕ) (e : ℕ), M.Runs deliver t ∧
+      ∀ h : ℕ → ℕ, ∃ f : ℕ → ℕ, ∀ x : Source × Batch,
+        Thin (HasseAdj x.1.1.code.rel) (h (Search.coverWidth x.1.1)) →
+        t x + csize (deliver x) ≤ f (Search.coverWidth x.1.1) * (measure x + 1)^e := by
+  obtain ⟨t,run,g,e,bound⟩ := deliver_fpt M
+  refine ⟨t,e,run,fun h => ⟨fun k => Param.sup g (k * max 1 (h k)),fun x thin => ?_⟩⟩
+  exact (bound x).trans (Nat.mul_le_mul_right _ (Param.le_sup g (parameter_le x.1.1 thin)))
+
 end HasseJump.Clique.Biclique

@@ -10372,6 +10372,10 @@ end FlatListAudit
 #print axioms HasseJump.Clique.Biclique.parameter
 #check HasseJump.Clique.Biclique.sandwich
 #print axioms HasseJump.Clique.Biclique.sandwich
+#check HasseJump.Clique.Biclique.parameter_le
+#print axioms HasseJump.Clique.Biclique.parameter_le
+#check HasseJump.Clique.Biclique.bounded_iff
+#print axioms HasseJump.Clique.Biclique.bounded_iff
 #check HasseJump.Clique.Biclique.Packet
 #print axioms HasseJump.Clique.Biclique.Packet
 #check HasseJump.Clique.Biclique.Batch
@@ -10453,6 +10457,8 @@ end FlatListAudit
 #print axioms HasseJump.Clique.Biclique.deliver_time
 #check HasseJump.Clique.Biclique.deliver_fpt
 #print axioms HasseJump.Clique.Biclique.deliver_fpt
+#check HasseJump.Clique.Biclique.palette_time
+#print axioms HasseJump.Clique.Biclique.palette_time
 
 section BicliqueBatchAudit
 open HasseJump HasseJump.Clique HasseTreedepth Param

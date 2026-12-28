@@ -74,4 +74,22 @@ theorem sandwich (P : Poset) :
   ⟨(side_spec _).2,hasse P (d := max 1 (side (HasseAdj P.code.rel)))
     (le_max_left _ _) ((thin_iff _ _).mpr (le_max_right _ _))⟩
 
+theorem parameter_le (P : Poset) {d : ℕ} (h : Thin (HasseAdj P.code.rel) d) :
+    parameter P ≤ Search.coverWidth P * max 1 d :=
+  Nat.mul_le_mul_left (Search.coverWidth P) (max_le (le_max_left _ _)
+    (((thin_iff _ _).mp h).trans (le_max_right _ _)))
+
+/-- A family admits a width bound in its least palette precisely when
+the excluded rectangle threshold may be chosen from that palette. -/
+theorem bounded_iff (A : Poset → Prop) :
+    (∃ f : ℕ → ℕ, ∀ P, A P → treewidth (HasseAdj P.code.rel) ≤ f (Search.coverWidth P)) ↔
+      ∃ h : ℕ → ℕ, ∀ P, A P → Thin (HasseAdj P.code.rel) (h (Search.coverWidth P)) := by
+  constructor
+  · rintro ⟨f,bound⟩
+    exact ⟨f,fun P hp => (thin_iff _ _).mpr ((sandwich P).1.trans (bound P hp))⟩
+  · rintro ⟨h,thin⟩
+    refine ⟨fun k => 3 * (k * max 1 (h k)),fun P hp => ?_⟩
+    exact ((sandwich P).2.trans (Nat.sub_le _ _)).trans
+      (Nat.mul_le_mul_left 3 (parameter_le P (thin P hp)))
+
 end HasseJump.Clique.Biclique
