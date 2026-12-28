@@ -58,6 +58,6 @@ theorem layout (F : Frame A D) (small : Thin A (D ∪ P) 4) (four : P.card = 4) 
     exact ⟨d,(mem_erase.mp (mem_erase.mp ld).2).2,rfl⟩
   intro f
   rw [← add_sum_erase _ _ i,← add_sum_erase _ _ j,← add_sum_erase _ _ k,eq,sum_singleton]
-  simp [bill,add_assoc]
+  simp [bill]
 
 end Erdos151.MarkSums.FullSide

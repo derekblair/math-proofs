@@ -13,6 +13,7 @@ open Frozen TripleBlocks
 
 variable {X : Point → Finset Point} {L : Point → Label}
 
+set_option synthInstance.maxSize 2048 in
 private theorem five_ceiling (ok : layerTest 9 6 30 118 134 X L false = true)
     (upper : (∑ x, (X x).card) ≤ 260) (t : (blank L).card = 5)
     (p : (once L).card = 23) : (∑ x, (L x).card) ≤ 41 := by

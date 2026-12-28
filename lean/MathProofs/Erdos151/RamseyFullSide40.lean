@@ -60,7 +60,6 @@ theorem exclude40 (h : Rows A L) (m : mass A univ = 260)
     (triple_shape small)
   rw [Heavy.restrict_total,part,eq,zero] at split
   let B := (triples L).filter fun z => w ∉ L z
-  have inc : B ⊆ triples L := filter_subset _ _
   have short : B.card ≤ 1 :=
     (card_le_card (filter_subset_filter (fun z => w ∉ L z) sub)).trans few
   by_cases wd : w ∈ L d

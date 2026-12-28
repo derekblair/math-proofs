@@ -17,9 +17,10 @@ private def kept (A : SimpleGraph Point) (x y : Point) (U : Finset Point) :=
 
 private theorem add_kept {U V : Finset Point} (x y : Point) (dis : Disjoint U V) :
     (kept A x y (U ∪ V)).card = (kept A x y U).card + (kept A x y V).card := by
-  unfold kept
-  rw [filter_union,card_union_of_disjoint
-    ((dis.mono_left (filter_subset _ _)).mono_right (filter_subset _ _))]
+  have cut : Disjoint (kept A x y U) (kept A x y V) :=
+    (dis.mono_left (filter_subset _ _)).mono_right (filter_subset _ _)
+  unfold kept at cut ⊢
+  rw [filter_union,card_union_of_disjoint cut]
 
 private theorem blank_kept (F : Frame A D) {p : Index × Index} (i : p ∈ apart) :
     base p.1 ≤ (kept A (F.f p.1) (F.f p.2) D).card := by
