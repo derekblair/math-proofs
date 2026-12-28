@@ -2,7 +2,9 @@
 
 import hashlib
 import importlib.util
+from math import isqrt, prod
 from pathlib import Path
+import subprocess
 import sys
 
 import numpy as np
@@ -22,6 +24,61 @@ def load_packet(folder):
     packet = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(packet)
     return packet
+
+
+def check_primes(w):
+    """Check the realized list independently of isp's probable-prime test."""
+    primes = list(map(int, w.PR))
+    assert len(set(primes)) == len(primes) == 80 and (w.PR == primes).all()
+    assert all(2**49 < p < 2**50 for p in primes)
+    top = isqrt(max(primes))
+    sieve = np.ones(top + 1, dtype=bool)
+    sieve[:2] = False
+    for i in range(2, isqrt(top) + 1):
+        if sieve[i]:
+            sieve[i*i::i] = False
+    divisors = np.flatnonzero(sieve).astype(np.int64)
+    for p in primes:
+        assert (p % divisors).all(), p
+    print("Prime count, extrema, product bits", len(primes), min(primes),
+          max(primes), prod(primes).bit_length())
+    return primes
+
+
+def check_symmetries(w, Q, hr):
+    assert len(w.I3) == len(w.S3) == 465 and len(w.I2) == 30
+    I = np.arange(465)
+    assert np.array_equal(w.AX[w.RV], w.RV[w.AX])
+    assert np.array_equal(Q, Q.T)
+    assert abs(Q).max() == 8 and abs(hr).max() == 2
+    for p in w.G4:
+        assert np.array_equal(p[p], I)
+        assert np.array_equal(Q[np.ix_(p, p)], Q)
+    light = "0,N,X,U,WA,WB,AX,BX,ABX,AA,BB".split(",")
+    heavy = "NN,NX,NA,NB".split(",")
+    ops = w.ops(light) + [w.A2(w.let(x)) for x in heavy]
+    mate = [0, 1, 3, 2, 4, 6, 5, 8, 7, 9, 10, 11, 12, 14, 13, 16, 15,
+            17, 19, 18, 20, 21, 23, 22]
+    assert len(ops) == len(mate)
+    for M, j in zip(ops, mate):
+        assert (M >= 0).all() and (M == M.astype(np.int64)).all() and M.max() <= 4
+        assert np.array_equal(M[np.ix_(w.AX, w.AX)], ops[j])
+
+    def start(link):
+        return w.e0 @ w.H(link, (1, 2))
+
+    N = w.A2(w.let("N"))
+    for i, color in enumerate("AB", 1):
+        mark = w.H(w.u2("c", 0, i, 0), (0, 2))
+        marked_u = w.u2("j", 0, i, 1) + w.u2("j", 1, i, 1)
+        split = w.let("W" + color)
+        assert np.array_equal(w.bundle("N" + color * 2), split + 2 * marked_u)
+        assert np.array_equal(w.bundle("NN" + color), split + marked_u + w.UU)
+        for attach in (start, w.A2):
+            assert np.array_equal(attach(w.UU) @ mark, attach(marked_u))
+            assert np.array_equal(attach(w.let("N")) @ mark @ N,
+                                  2 * attach(w.let(color)))
+    print("Checked both involutions, Q, 24 operators and rim substitutions")
 
 
 def hash_fixture(w, Q, hr):
@@ -99,9 +156,14 @@ def main():
     if not __debug__:
         raise SystemExit("Run with assertions enabled")
     w = load_packet(Path(sys.argv[1]).resolve())
+    primes = check_primes(w)
+    if len(sys.argv) == 3:
+        subprocess.run([str(Path(sys.argv[2]).resolve())], check=True, text=True,
+                       input=" ".join(map(str, primes)) + "\n")
     Q, hr = w.Qmat()
     assert (Q == Q.astype(np.int64)).all() and (hr == hr.astype(np.int64)).all()
     Q, hr = Q.astype(np.int64), hr.astype(np.int64)
+    check_symmetries(w, Q, hr)
     hash_fixture(w, Q, hr)
     overflow_fixture(w, Q, hr)
     nn_guard(w, Q)
