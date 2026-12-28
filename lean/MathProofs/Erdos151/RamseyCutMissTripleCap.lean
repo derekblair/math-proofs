@@ -61,8 +61,11 @@ private theorem no_silent_block (p : Seven127 A L) (five : (block L (L a)).card 
     six_all b (sub m),p.edge] at account
   omega
 
+def NoCover (L : Point → Label) : Prop :=
+  ∀ a ∈ triples L, ∀ b ∈ triples L, ¬ SideCover L (L a) (L b)
+
 set_option maxHeartbeats 800000 in
-theorem common_cap (p : Seven127 A L) (high : 45 ≤ ∑ z, (L z).card)
+theorem common_cap (p : Seven127 A L) (no_cover : NoCover L)
     (i : x ∈ triples L) (miss : ¬ (neighborsIn A (triples L) x).Nonempty)
     (j : y ∈ triples L) (ne : y ≠ x) :
     (label A univ x y).card ≤ 1 := by
@@ -83,8 +86,7 @@ theorem common_cap (p : Seven127 A L) (high : 45 ≤ ∑ z, (L z).card)
       · exact .inl (.inr (near_triple p.rows (p.second i miss two).1))
       have t : z ∈ triples L := mem_triple.mpr (by have := p.small z; omega)
       exact (mem_union.mp (inside z t)).imp side_of_block side_of_block
-    have := cover.bound p.rows k (mem_triple.mp j)
-    omega
+    exact no_cover x i y j cover
   obtain ⟨a,t,away⟩ := out
   have all (z) (m : z ∈ triples L) := six p big miss m
   have xout : a ∉ block L (L x) := fun q => away (mem_union_left _ q)

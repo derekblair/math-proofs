@@ -13,14 +13,10 @@ open Frozen
 
 variable {A : SimpleGraph Point} {L : Point → Label} {x : Point}
 
-set_option maxHeartbeats 800000 in
-theorem Seven127.two_cut_private (p : Seven127 A L) (two : (twice L).card = 2)
-    (high : 45 ≤ ∑ z, (L z).card) (i : x ∈ triples L)
-    (miss : ¬ (neighborsIn A (triples L) x).Nonempty) :
-    (once L).card ≤ 19 := by
-  have q : CutMissTriple.Two A L x := ⟨p,two,high,i,miss⟩
-  obtain ⟨a,b,c,f,diff,left,right⟩ := q.paths
-  obtain ⟨d,m⟩ := card_pos.mp (show 0 < (twice L).card by omega)
+theorem CutMissTriple.Two.center_inter {a b : Point} (q : CutMissTriple.Two A L x)
+    (c : Center A L a) (f : Center A L b) (diff : b ∉ block L (L a))
+    (left : (block L (L a)).card = 3) (right : (block L (L b)).card = 3)
+    (v : Point) (j : v ∈ twice L) : L v = L a ∩ L b := by
   have pair (v) (j : v ∈ twice L) : (L v).card = 2 := (mem_filter.mp j).2
   have fit := q.path_pay c left
   have fd := q.path_pay f right
@@ -31,9 +27,25 @@ theorem Seven127.two_cut_private (p : Seven127 A L) (two : (twice L).card = 2)
     have ba : L a ∩ L b = L b := eq_of_subset_of_card_le inter_subset_right
       (by have := mem_triple.mp f.mem; omega)
     exact diff (mem_block.mpr (.inl (ba.symm.trans ab)))
-  have same (v) (j : v ∈ twice L) : L v = L a ∩ L b :=
-    eq_of_subset_of_card_le (fun _ u => mem_inter.mpr ⟨fit v j u,fd v j u⟩)
-      (by have := pair v j; omega)
+  exact eq_of_subset_of_card_le (fun _ u => mem_inter.mpr ⟨fit v j u,fd v j u⟩)
+    (by have := pair v j; omega)
+
+set_option maxHeartbeats 800000 in
+theorem Seven127.two_cut_private (p : Seven127 A L) (two : (twice L).card = 2)
+    (high : 45 ≤ ∑ z, (L z).card) (i : x ∈ triples L)
+    (miss : ¬ (neighborsIn A (triples L) x).Nonempty) :
+    (once L).card ≤ 19 := by
+  have no_cover : CutMissTriple.NoCover L := by
+    intro a j b k cover
+    have := cover.bound p.rows (mem_triple.mp j) (mem_triple.mp k)
+    omega
+  have q : CutMissTriple.Two A L x := ⟨p,two,by omega,no_cover,i,miss⟩
+  obtain ⟨a,b,c,f,diff,left,right,_⟩ := q.paths
+  obtain ⟨d,m⟩ := card_pos.mp (show 0 < (twice L).card by omega)
+  have pair (v) (j : v ∈ twice L) : (L v).card = 2 := (mem_filter.mp j).2
+  have fit := q.path_pay c left
+  have fd := q.path_pay f right
+  have same := q.center_inter c f diff left right
   have first := inside_slots (K := L d) (S := twice L) p.rows
     (fun v j => ((same v j).trans (same d m).symm).subset) (fun v j => (pair v j).ge)
   rw [sum_congr rfl pair,sum_const,smul_eq_mul,two,pair d m] at first

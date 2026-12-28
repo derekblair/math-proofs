@@ -12,7 +12,8 @@ open Frozen
 structure Two (A : SimpleGraph Point) (L : Point → Label) (x : Point) : Prop where
   data : Seven127 A L
   two : (twice L).card = 2
-  high : 45 ≤ ∑ z, (L z).card
+  floor : 40 ≤ ∑ z, (L z).card
+  no_cover : NoCover L
   mem : x ∈ triples L
   miss : ¬ (neighborsIn A (triples L) x).Nonempty
 
@@ -20,7 +21,7 @@ variable {A : SimpleGraph Point} {L : Point → Label} {x y z d f : Point}
 
 theorem Two.cap (q : Two A L x) (j : y ∈ triples L) (ne : y ≠ x) :
     (label A univ x y).card ≤ 1 :=
-  common_cap q.data q.high q.mem q.miss j ne
+  common_cap q.data q.no_cover q.mem q.miss j ne
 
 theorem Two.apart (q : Two A L x) (i : y ∈ triples L) : ¬ A.Adj x y :=
   fun e => q.miss ⟨y,mem_neighbors.mpr ⟨i,e⟩⟩
@@ -68,11 +69,11 @@ private theorem Two.another (q : Two A L x) (z : Point) (hi : 2 ≤ (L z).card)
 
 theorem Two.paths (q : Two A L x) :
     ∃ a b, Center A L a ∧ Center A L b ∧ b ∉ block L (L a) ∧
-      (block L (L a)).card = 3 ∧ (block L (L b)).card = 3 := by
+      (block L (L a)).card = 3 ∧ (block L (L b)).card = 3 ∧
+      ∀ z ≠ x, OnSide (L z) (L a) ∨ OnSide (L z) (L b) := by
   have p := q.data
-  have high := q.high
   obtain ⟨a,b,c,f,diff,cover⟩ := centers_of_miss p.rows p.size p.small q.two.ge q.no_pair
-    (by omega) q.another
+    q.floor q.another
   have k := mem_triple.mp c.mem
   have j := mem_triple.mp f.mem
   have out : x ∉ block L (L a) ∪ block L (L b) := by
@@ -82,8 +83,7 @@ theorem Two.paths (q : Two A L x) :
       by_cases e : z = x
       · subst z; exact (mem_union.mp m).imp side_of_block side_of_block
       exact cover z e
-    have := side.bound p.rows k j
-    omega
+    exact q.no_cover a c.mem b f.mem side
   have sub := union_subset (block_sub (L := L) k) (block_sub j)
   have le := card_le_card (insert_subset q.mem sub)
   rw [card_insert_of_notMem out,card_union_of_disjoint (block_disjoint diff),p.size] at le
@@ -91,6 +91,6 @@ theorem Two.paths (q : Two A L x) :
   have := block_degree p.rows f.mem
   have := c.deg
   have := f.deg
-  exact ⟨a,b,c,f,diff,by omega,by omega⟩
+  exact ⟨a,b,c,f,diff,by omega,by omega,cover⟩
 
 end Erdos151.MarkSums.TripleBlocks.CutMissTriple
