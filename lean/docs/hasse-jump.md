@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 70.** The [current drafts](#tranche-70-drafts) include a generator machine for the palette data, component keys for exact width and a reduction to individual counting digits. See the [bakkie handoff](../../VERIFY-196.md#tranche-70-checks). The last completed library audit covers tranche 21. The TeX includes tranche 70. The PDF remains at tranche 42.
+**PARTIAL and UNVERIFIED, tranche 71.** The [current drafts](#tranche-71-drafts) cover two-boundary width search, total recovery costs for Boolean replies and a compiler for reusable cardinality queries. See the [coordinator handoff](../../VERIFY-196.md#tranche-71-checks). The last completed library audit covers tranche 21. The TeX includes tranche 71 and the PDF remains at tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -1310,3 +1310,43 @@ The new namespace is `HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire`. The r
 | [AnnotationUniformReader](../MathProofs/HasseJump/AnnotationUniformReader.lean) | `generate_runs` uses the list machine on positive palettes and a single constant at zero. `uniform_queries` and `uniform_solver` now include generation once per complete query. Their semantic guarantees come from [AnnotationReaderSpec](../MathProofs/HasseJump/AnnotationReaderSpec.lean) with `generate_good`. |
 
 The dependence on the palette includes repeated power sets. The solver still expects a supplied named expression, the vertex count and a covering colour list. It indexes maximum-cardinality feasible selections. No claim here charges generation of the reusable expression packet or gives a uniform signed-weight algorithm.
+
+## Tranche 71 drafts
+
+**PARTIAL and UNVERIFIED.** The [paper](../../preprints/hasse-jump-treewidth/paper.tex) covers tranche 71 and the PDF still covers tranche 42. See the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-71-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-71-checks). The last completed library audit covers tranche 21.
+
+### Searching by two boundaries
+
+All names are under `HasseJump.Frontier.Exact.Slices`. Here $L$ is the search cutoff, $k\le L$ a trial width and $w$ the true Hasse treewidth.
+
+| Sources | Argument |
+|---|---|
+| [BagSlicesRows](../MathProofs/HasseJump/BagSlicesRows.lean) and [BagSlicesKeys](../MathProofs/HasseJump/BagSlicesKeys.lean) | Compute the greatest reachable name after deleting a boundary. A key records the interior selected by an earlier component and a suffix of current labels, paired with the current boundary. Both boundary words have length at most $L+1$. |
+| [BagSlicesSplit](../MathProofs/HasseJump/BagSlicesSplit.lean) and [BagSlicesTable](../MathProofs/HasseJump/BagSlicesTable.lean) | `first_part` removes the first whole component. `entrance` finds its forest maximum and the next interface. `present` supplies both children after strictly fewer rounds and uses the existing checked update. |
+| [BagSlicesMinimum](../MathProofs/HasseJump/BagSlicesMinimum.lean) | `least_eq` counts exactly $\min(w,L+1)$ failed probes. `bestTape_spec` and `joint_spec` assume $w\le L$. |
+| [BagSlicesCost](../MathProofs/HasseJump/BagSlicesCost.lean) and [BagSlicesRun](../MathProofs/HasseJump/BagSlicesRun.lean) | Word generation, key products, synchronous rounds, all probes and final selection cost a polynomial in $(n+1)^{L+1}$ plus the input code size. |
+| [BagSlicesTime](../MathProofs/HasseJump/BagSlicesTime.lean) | `automaticJoint_spec` uses five times the successor of the computed guess as cutoff. `automaticJoint_time` gives XP time with no width input. |
+| [BagSlicesGuard](../MathProofs/HasseJump/BagSlicesGuard.lean) and [BagSlicesAdaptive](../MathProofs/HasseJump/BagSlicesAdaptive.lean) | `adaptive_time` keeps the automatic time bound for fixed $K,d$. `adaptive_exact` covers $w\le K$ or $n+1\le(w+6)^d$. Above the cutoff the previous component solver supplies the tape. |
+| [BagSlicesBank](../MathProofs/HasseJump/BagSlicesBank.lean), [BagSlicesRange](../MathProofs/HasseJump/BagSlicesRange.lean) and [BagSlicesWriter](../MathProofs/HasseJump/BagSlicesWriter.lean) | `writer_iff` characterizes whole-table emission on the tree machine within the specified width dependence. `exact_of_writer` gives one pair of cutoff constants covering that family. The lower bound counts all repetitions. It does not apply to output of a single tape. |
+
+### Total recovery from answer rows
+
+| Sources | Argument |
+|---|---|
+| [CountingMail](../MathProofs/HasseJump/CountingMail.lean) and [CountingMailWord](../MathProofs/HasseJump/CountingMailWord.lean) | `Batch.finish_digits` takes the modulus inside the map. `JumpReduction.TotalMail` and `TotalWord` bound time, quotient bit length and written output on arbitrary tagged mail with its actual size charged. |
+| [CountingTape](../MathProofs/HasseJump/CountingTape.lean) and [CountingTapeCost](../MathProofs/HasseJump/CountingTapeCost.lean) | `CountingPosition.fill_tape` reconstructs the original tagged replies on genuine rows. Two accesses per address suffice. `fill_time` charges only the caller's generated question code. |
+| [CountingTapeRun](../MathProofs/HasseJump/CountingTapeRun.lean) and [CountingTapeSolve](../MathProofs/HasseJump/CountingTapeSolve.lean) | `JumpReduction.tape_cost` charges regeneration, sampling, reconstruction and output for every Boolean tape. `tape_run` includes the solver under the individual digit hypothesis and retains the Boolean tape. |
+| [JumpStarMail](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarMail.lean) and [JumpStarTape](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarTape.lean) | Joint with the pinned PR #194. `JumpStar.Matrix.sharp_tape` gives the same reduction for all these guarantees. The nonadaptive call count may depend on input size. |
+
+### Compiling all prefix queries once
+
+The namespace is `HasseJump.Clique.Verifier.Sparse.Dense.Reader.Gates`. This is a dense grid program for cardinalities. No result identifies its instruction sequence with the earlier sparse compiler's output.
+
+| Sources | Argument |
+|---|---|
+| [AnnotationGates](../MathProofs/HasseJump/AnnotationGates.lean) and [AnnotationGateSpec](../MathProofs/HasseJump/AnnotationGateSpec.lean) | `emit` resolves every transition and panel word. `Realizes.read` reconstructs arbitrary packed frames including duplicates. `scan` gives equality of stacks even on missing frames. |
+| [AnnotationGateEmit](../MathProofs/HasseJump/AnnotationGateEmit.lean) and [AnnotationGateRun](../MathProofs/HasseJump/AnnotationGateRun.lean) | Charge line generation with the book as data and arbitrary gate execution without it. The grid, precision and panel area bound the growth of the stack. |
+| [AnnotationGatePacket](../MathProofs/HasseJump/AnnotationGatePacket.lean) and [AnnotationGateCost](../MathProofs/HasseJump/AnnotationGateCost.lean) | `root_eq` through `solve_eq` relate the packet to the numerical reader. `pts_columns` evaluates one root before mapping over sizes. Both address lists, the path matrix and acyclicity bit are part of the packet. |
+| [AnnotationGateBatch](../MathProofs/HasseJump/AnnotationGateBatch.lean) | `build_time` charges generation and packet size. `all_batches` gives one compilation per query list. `histogram`, `indices` and `answers_eq` transfer the earlier interpretation to positive palettes, with validity and coverage required for the semantic claims. |
+
+Efficient generation of the earlier sparse and signed packet formats, fixed-parameter discovery of a minimum palette and arbitrary signed weights remain open.

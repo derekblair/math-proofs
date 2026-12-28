@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 70 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-70-draft) covers exact width search by component, single-digit counting queries and the cost of generating the palette directory. See the [bakkie handoff](../../VERIFY-196.md#tranche-70-checks). The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 70. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
+**Tranche 71 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-71-draft) covers exact width by two boundaries, recovery on arbitrary Boolean replies and generation of reusable cardinality programs. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 71. The [PDF](paper.pdf) is the 56-page tranche 42 render at `498db6e48144`. Verification and regeneration are [pending on bakkie](../../VERIFY-196.md#tranche-71-checks).
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -527,3 +527,16 @@ The matching obstruction applies to writing an entire table. Finding a single mi
 **One binary digit per question.** In `thm:count-position`, the FPT costs of computing an exact count and deciding any one binary digit imply each other for both the target and the source class. For original batch code size $Q$, at most $Q$ positions are queried and their tagged replies cost at most $4Q$. The expanded questions can take quadratic space. The oracle calls are fixed in advance and can depend in number on input size. Running the full reduction in FPT time assumes an FPT solver for the target decision problem.
 
 **One generator for every palette.** The draft of `thm:palette-machine` supplies the machine run required by tranche 69. It includes generation of all palette data in the proposed uniform FPT bound for cardinality queries on a supplied named expression. The directory grows by repeated power sets. The result concerns feasible selections and their indices. Counting all linear extensions realizing an optimum selection is a different problem. Efficient generation of the shared expression packet, FPT expression finding and arbitrary signed weights remain separate questions.
+
+## Tranche 71 draft
+
+**PARTIAL and UNVERIFIED.** The [proof map](../../lean/docs/hasse-jump.md#tranche-71-drafts) gives the Lean entry points. The [numerical replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-71-replays) check finite cases. See the [bakkie handoff](../../VERIFY-196.md#tranche-71-checks) for pending checks and rendering.
+
+| Paper label | Scope |
+|---|---|
+| `thm:boundary-width` | For cutoff $L$ the search returns $\min(w,L+1)$ and, when $w\le L$, an exact tape of $2n+1$ records. Choosing $L$ from the automatic guess gives an exact algorithm with a width-dependent exponent. Within the earlier time bound one machine for each fixed $K,d$ attains exact width when $w\le K$ or $n+1\le(w+6)^d$, and retains all earlier exact cases. |
+| `thm:boundary-writer` | On the tree machine, writing this whole table in time polynomial in $(w+2)^{w+1}+n$ on a family is equivalent to $w\le K$ or $n+1\le(w+2)^d$ throughout the family for some fixed $K,d$. This restricts the output format. Exact width alone within this time on all orders remains open. |
+| `thm:count-mail` | The caller generates every address and can read any Boolean rows within a bound independent of their lengths. It recovers the correct word on genuine answers. A full FPT execution assumes an FPT solver for individual target digits. |
+| `thm:gate-packet` | One compilation of the supplied named expression serves lists of cardinality, ranking, unranking and checked optimum queries. Each list uses one operation. Uniform FPT time includes the palette directory, gates, path matrix and address lists. |
+
+This program specializes a dense grid. Efficient production of the older sparse layout and of the signed packet, FPT expression finding and arbitrary signed weights remain open here. Indices distinguish feasible selections, which can have multiple realizing extensions.

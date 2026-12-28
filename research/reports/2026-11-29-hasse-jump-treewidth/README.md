@@ -807,3 +807,21 @@ The nine matching controls through ten pairs have $12r+1$ entries for $r$ pairs,
 ### List representations of the palette data
 
 [The transition replay](jump_wire_replay.py) compares four levels of lists with the sparse set implementation for one, two and three colours. It covers 36 leaves, 15 merges, 45 rewrites and 375 forks. Eight controls distinguish building arcs before collapsing labels. It tests both request directions, unsupported entries and noninjective names, and checks 142 address lookups including 12 misses. Only small pools of reports are used. The full palette directory is too large to materialize in these controls.
+
+## Tranche 71 replays
+
+**PARTIAL and UNVERIFIED.** Run each linked script with `python3 -B`, default arguments and assertions enabled. These comparisons do not execute the Lean machines or establish time bounds. The [proof map](../../../lean/docs/hasse-jump.md#tranche-71-drafts) and [handoff](../../../VERIFY-196.md#tranche-71-checks) describe verification still pending on bakkie.
+
+### Two boundaries and the cutoff
+
+[The width replay](jump_slices_replay.py) compares cutoffs against independent elimination on 417 orders. It checks the two possible child keys, including 2,362 cases in which a vertex leaves the boundary. Small banks retain multiplicities when counting 227,183 keys, including 225,689 duplicates. The update groups identical keys and filters compatible pairs. There were 70 bank probes and 24 comparisons with literal rounds on the smallest banks. Larger examples follow reachable splits.
+
+The 2,512 fixed cutoffs produced 488 fallbacks. The 3,753 adaptive probes produced 3,268 exact-branch successes and 485 fallbacks. The replay checks the numerical allowance and the sufficient exactness condition. It uses the initial tape on a failed fixed cutoff. The [component replay](jump_blocks_replay.py) checks the additional fallback of the automatic solver separately.
+
+### Untagged answers
+
+[The tape replay](jump_tape_replay.py) tests address sampling, omitted and extra entries, repeated occurrences and modular reduction, including 3,905 arbitrary digit rows. Across seven batches it tests 63 tapes and 794,169 sampled cells. In 27 arithmetic controls it checks genuine counts against a binomial formula and compares altered answers against the range bound. Eighteen altered cases changed the quotient. The recovery time claim does not promise correctness on forged answers.
+
+### Reusable gates
+
+[The gate replay](jump_gate_replay.py) compares a direct numerical reader with separately compiled lines. Its 84 packets include 72 synthetic directories and 12 small directed star cases. It checks 38,556 gates in 3,404 comparisons over 16,869 frames, with 192 low-precision and 84 overlong-prefix tests. The stars use a custom four-state directory. Their 2,196 prefix histograms agree with permutation enumeration. There are 36 matrix index round trips including 12 nonzero ranks. The full palette domain is never materialized.
