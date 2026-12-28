@@ -10,6 +10,132 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from eefe359f057e (math-formalize49-197)
+
+**PARTIAL. Lean UNVERIFIED.** After fetching the PR branch, the
+active lane was clean at `eefe359f057ec8611d829b363cc778a7850a6cef`.
+The fast-forward check needed no change. The last Lean source commit
+is `0215723b9d1bf0cabff134cc0841e3f878b73cbb`.
+
+### List counters in the description reader
+
+The [linker](research/reports/2026-11-29-general-urm-treewidth/URMStreamFrameLink.lean)
+now consumes the unary counts on one reusable bit tape. The
+[head](research/reports/2026-11-29-general-urm-treewidth/URMStreamMarkHead.lean) writes a stop
+and one mark per item, moving right after each write. It steps left
+before reading a mark or the stop. The [nested reader](research/reports/2026-11-29-general-urm-treewidth/URMStreamMarkDevice.lean)
+uses the cell just released for the next item and restores the caller's
+live prefix and head. Free cells may contain old data. This covers
+payload lists and all three levels of action lists. Correctness still
+uses bounded row dimensions and sufficient recursion depth, supplied
+on valid named inputs.
+
+* The [header count](research/reports/2026-11-29-general-urm-treewidth/URMStreamMarkVisits.lean)
+  is $H=2(D+E_s+U_s)$ for $D$ nodes, $E_s$ emissions before collection
+  and $U_s$ child row occurrences across the scans. A join contributes
+  $a+ac$ groups, including the $a$ empty groups when $c=0$.
+* Each header bit adds one read, one write, two head moves and one pop
+  test. The [disjoint charges](research/reports/2026-11-29-general-urm-treewidth/URMStreamMarkCost.lean)
+  for carries and pop tests fit in one description length. Framing
+  already charges for testing the header on the input stream. The two
+  description transfers and measured decisions therefore still fit
+  in $7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+4T$. The extra tape traffic
+  satisfies $4H\le 8D+24J_{\rm vis}\le 32D2^A$. Both
+  [uniform bounds](research/reports/2026-11-29-general-urm-treewidth/URMForestUniform.lean)
+  add 32 to the coefficient of $D2^A$ and retain the exponent.
+* The [space recurrence](research/reports/2026-11-29-general-urm-treewidth/URMStreamMarkSpace.lean)
+  returns a free tape of length $\max(r,P)$ from $r$ previously
+  allocated free cells and peak displacement $P$. A flat list of
+  length $j$ needs $j+1$ cells. For nested lists, $P_f([])=1$ and
+  $P_f(x::X)=\max(|X|+2,|X|+1+f(x),P_f(X))$. Successive fields
+  reuse the same cells. The [maximum over the source](research/reports/2026-11-29-general-urm-treewidth/URMStreamMarkBudget.lean)
+  is at most $5\cdot2^A+1$, independent of $D$. This bound covers
+  the unary counters alone. Storage for the returned lists remains open.
+
+| Pushed checkpoints | Work |
+|---|---|
+| `22fee2704` | Separate dependency queries for the enumeration and solver definitions |
+| `5b880035c`, `262fbde19`, `415af1220` | Unary bit stack, field readers and replay |
+| `da0f75b12`, `11da6eccb`, `c507af0ba` | Header and carry counts, scans, measured preparation and both walks |
+| `8b134e558`, `662419d98`, `0315a33af`, `12af72b63` | Shared head, nested return, movement charges and replay |
+| `d948d206a`, `32962af06`, `0215723b9`, `fc98afdf4` | Paper and reports, tape extent, width bound and independent peak checks |
+
+### Evidence on xanthe
+
+All 41 Python audits in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+exited zero in separate Python 3.14.4 processes with `-B`. The
+edited audits also passed on rerun. No Lean command, build,
+installation or PDF render ran on xanthe.
+
+* The [stream audit](research/reports/2026-11-29-general-urm-treewidth/urm-stream-audit.py)
+  passed 4,032 paired writer cases and 11,592 nested counter cases.
+  Each of 183 small shapes and one stress shape ran with 63 suffixes.
+  The stress shape included 1,024 empty lists and a list of 1,024
+  items. Peak displacement reached 1,029 cells. The head, live
+  prefix and suffix were preserved.
+* In each order the [producer](research/reports/2026-11-29-general-urm-treewidth/urm-producer-audit.py)
+  and [trial](research/reports/2026-11-29-general-urm-treewidth/urm-trial-audit.py) replayed
+  13 trees with 129 nodes, 2,042 emissions and 2,164 child occurrences.
+  The 152,043 description bits included $2(129+2042+2164)=8670$
+  header bits. Each order added 8,670 reads, writes and pop tests
+  apiece and 17,340 head moves. Peaks from an independent parse
+  matched observed displacement on every tree, reaching 211 cells.
+  The reader used 3,122,135 gates and $18735+75647+8670=103052$
+  decisions. All 2,535,957 linked bits agreed with the reference.
+* The [projection audit](research/reports/2026-11-29-general-urm-treewidth/urm-projection-audit.py)
+  checked 31,183 restricted rank images, 3,511 small masks and 180
+  boundary masks. The [class audit](research/reports/2026-11-29-general-urm-treewidth/urm-class-audit.py)
+  checked 82,018 cells and 81,706 local sums.
+
+Outer gates exclude the separate comparison and normalization charges.
+Traffic sums reads, writes and counter head moves.
+
+| Order | Probes | Outer gates | Reads | Writes | Tests | Traffic |
+|---|---:|---:|---:|---:|---:|---:|
+| Array | 81,978 | 356,563,002 | 18,584,537 | 18,664,311 | 17,200,829 | 37,266,188 |
+| Gap | 81,990 | 356,622,482 | 18,588,597 | 18,668,371 | 17,205,827 | 37,274,308 |
+
+Static checks found 517 modules with 689 local imports in driver
+order. All 2,399 prior axiom queries remain. The 41 new proofs
+and two definitions bring the total to 2,442 distinct queries.
+All 80 named proofs across the ten new and seven edited modules
+have queries. A whole-word scan found no `sorry`, `sorryAx`, `admit`,
+`native_decide` or `axiom` in the dossier Lean files. Python syntax,
+`bash -n`, edited Lean delimiters, TeX braces, displays and environments,
+local report links, ledger sums and `git diff --check` passed.
+
+### Coordinator handoff
+
+**PARTIAL. Lean UNVERIFIED.** The previous `verify-20261227a` failure
+on `4373faf21719` still needs a fresh check. Inspection found no new
+defect in the prior repairs or the four rank-loss proofs. No build
+log for this revision was available. On bakkie record the exact head,
+run one fresh `lean --trust=0 -M 49152` build per worktree, check the
+exit status and exclude placeholders, including generated `sorryAx`.
+Inspect actual axiom output for subsets of `propext`, `Classical.choice`
+and `Quot.sound` and perform fresh kernel replay.
+
+* Inspect [Program](research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean) at
+  `sorted_attach`, `instDecidableEqState`, `enumerate`, `enumeration`,
+  `solve` and `solve_spec`. The two definition queries help locate a
+  dependency if either theorem still reports `sorryAx`.
+* Check [rank loss](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean) at
+  `indexed_count`, `row_count`, `entry_loss` and `combine_loss` and
+  [projection](research/reports/2026-11-29-general-urm-treewidth/URMClassProjection.lean) at `projected_mass`.
+* Inspect the ten counter modules, especially `pop_eq`, `runList_eq`,
+  `nested_space`, `join_space`, `description_headers`, `header_motion`
+  and `source_peak`. Follow `readNode_eq` and `link_script` through
+  `framedPrepare_bounds`, `framedPrepare_total`, `scan_solver`,
+  `uniform_scans` and `uniform_metered`.
+
+The [TeX](preprints/general-urm-treewidth/paper.tex),
+[forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) and
+[counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+include the new charges and scratch bound. The inherited
+[PDF](preprints/general-urm-treewidth/paper.pdf) is unchanged at SHA-256
+`ccca7106de8f8721fef1ac83b13df87357154de1a9528b0515a5d1c56ca07233`.
+The coordinator's PDF rebuild is pending.
+
 ## Successor from e37729abd600 (math-formalize48-197)
 
 **PARTIAL. Lean UNVERIFIED.** The clean worktree fast-forwarded
@@ -5017,13 +5143,13 @@ positions, transfers of the child record and both framed streams,
 the control bits of the code loops, the two child passes, raw
 collection, single-pass insertion probes, dimension counters,
 fixed-field countdowns for raw pops and both child passes,
-generation of unary output tags and dimension arithmetic on
-description rows. Pricing list length arithmetic in the description,
-routing dimension words, dispatching on decoded
-dimensions, implementing lists and stacks, other loops
-and branches, routing other input fields, forming local values,
-generating the remaining constant banks and implementing wire access,
-head movements and storage still need end-to-end bit costs in Lean.
+generation of unary output tags, dimension arithmetic on description
+rows and the unary list counters, including their head movements.
+The source bounds scratch space for these counters. Full bit costs
+remain open for dimension routing and dispatch, writer storage,
+decoded lists and other stacks, reader buffers, remaining loops and
+branches, other input routing, local values, circuit and constant
+bank construction, wire access and other head movements and storage.
 Generating uniform random bits, finding and normalizing a decomposition, linear witness recovery
 and ETH transfer also remain outside this proof. The external lower bound
 and general-graph question are in [Philip and Vågset, Table 1 and Section 5](https://arxiv.org/html/2603.05406v2#S5).
