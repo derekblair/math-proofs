@@ -13138,4 +13138,97 @@ and some control. The pool of Section 257 serves a
 separate page solver. The unrestricted fast profile
 and end-to-end bit-time bounds remain open.
 \endgroup
+
+\page{Fitting the guard and the pool on one tape}
+\begingroup\small
+Suppose a single tape offers $B$ blank cells followed by a
+marker. The two heads begin at the origin. We require the
+address digits themselves to fit in these cells. Write
+$d_x=\lceil\log_2(x+1)\rceil$, including $d_0=0$.
+A payload of $x$ cells needs at least $d_x$ digits in the
+port of Section 246. We can reach the largest such $x$
+without knowing $B$.
+
+\head{Two heads.}
+The first head keeps the low-first complement counter of
+Section 255 at the origin. After counting $x$ payload cells
+there are $d_x$ digits. The frontier head stands at $x+d_x$.
+At the marker, stop. Otherwise move it one cell right and
+attempt an increment. On a zero digit, delay the write of
+a one until the return. On a one digit, write zero and
+return successfully. If the carry reaches a blank digit,
+inspect the frontier again. At a blank frontier, move it
+one further cell right, write the new zero digit and return
+successfully. At the marker, return without any writes and
+stop. This test is needed even for the first increment.
+A single cell cannot supply both the first digit and a
+payload cell.
+
+\head{Capacity.}
+The first head never needs to inspect beyond the cell
+reserved by the first frontier step. On success the
+counter is the shortest complement for $x+1$. The new
+frontier stands at $(x+1)+d_{x+1}$. Thus the returned
+count $U$ satisfies
+\[
+ U+d_U\le B < U+1+d_{U+1},\qquad B\le U+d_U+1 .
+\]
+The last inequality uses the fact that a carry adds at
+most one digit. Since $x+d_x$ is increasing, we obtain
+\[
+ x\le U\ \Longleftrightarrow\ x+d_x\le B
+ \ \Longleftrightarrow\
+ \exists a\ge0,\quad x<2^a\ \text{and}\ x+a\le B .
+\]
+See \code{Survey.capacity\_iff} and \code{optimal\_iff}.
+The last equivalence concerns this layout with a binary
+port. It makes no optimality assertion for other encodings.
+\endgroup
+
+\page{Setup and admission on the shared tape}
+\begingroup\small
+Put $d=d_U$ and let $z$ count the ones in the ordinary
+binary expansion of $U$. The counter has $z$ zero digits.
+Return the frontier head to the origin and then scan
+right to the first blank or marker. The $d$ crossed
+digits provide the bias $2^d-1-U$ and the head is now
+at the payload origin. This last scan takes $2d+1$
+operations. Counting all inspections, writes and moves,
+\code{Survey.setup\_exact} gives the setup price
+\[
+ S=\begin{cases}
+  9U+5d+2-4z,&B=U+d,\\
+  9U+4d+6,&B=U+d+1 .
+ \end{cases}
+ \qquad S\le 9B+2 .
+\]
+
+To see the two constants, charge three for each frontier
+step, including its share of the return. Successful
+increments cost $6U-4z$ at the counter head, by the
+potential of Section 255. When no cell remains, the
+final marker test costs one. When one cell remains, the
+counter consists of $d$ zeros. The failed carry costs
+$3d+2$ for the counter excursion and the second marker
+test, plus three for the attempted payload step. Here
+$z=d$. In both cases add the last scan.
+
+\head{Serving the editor.}
+Count positions relative to the payload origin. For any
+positive-width history of footprint $F$ the editor finishes
+exactly when $F+d_F\le B$. Otherwise it stops at the first
+failed proposal. The charge in \code{serve\_exact} includes
+the proposal and $S$. At every return the guard digits and
+the written payload together occupy at most $B$ cells.
+
+If the first put has width $w>0$ and handle zero stays live,
+write $P=w+d_w$. Readback succeeds exactly when
+$P+d_P\le B$, even after a later refusal. Here $d_w$
+belongs to the directory inside the pool and $d_P$ to
+the guard outside it. For the signed page,
+\code{serve\_profile} includes recovery and release.
+The other storage of that solver, digit wiring and some
+controller costs remain separate. The following sections
+use a different signed algorithm with logical storage.
+\endgroup
 \end{document}
