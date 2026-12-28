@@ -1781,7 +1781,12 @@ def checkRecordWindows : IO Unit := do
         next.2 (lag .tab) == table do
       throw <| IO.userError "incorrect restored word width"
     let size (x : Lagrange.Reg) := tapeSize (r.2 (lag x))
-    IO.println s!"Packed n {n} records {G} blocks {table.length} start {start} empty {start+W} restored {size .pw},{size .qw},{size .t1}."
+    -- Each loop has W+1 tests. Sum its affine stack lengths from
+    -- its first and last test, including the failed pop.
+    let area (x : Lagrange.Reg) :=
+      let len (offset : ℕ) := tapeSize ((atRank (start+offset)).2 (lag x))
+      (W+1)*(len 0 + len W + len (W+1) + len (2*W+1))/2
+    IO.println s!"Packed n {n} records {G} blocks {table.length} start {start} empty {start+W} restored {size .pw},{size .qw},{size .t1} areas {area .pw},{area .qw},{area .t1}."
 
 /-- Check all stored blocks without expanding the three long ones. -/
 def outsideBlock : ℕ × Segment.Event → Bool

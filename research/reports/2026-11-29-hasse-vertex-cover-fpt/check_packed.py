@@ -102,11 +102,14 @@ def check_copy(width, tree):
     seq, fork, restore = tree
     assert seq == ".seq" and fork[0] == restore[0] == ".loop"
     assert fork[2] == restore[2] == (".nop",)
+    twice = [0, 0, 0]
 
     def family(code, state, a, b, success):
         m = Machine([], 1)
         keys = ("pw", "qw", "t1")
         m.stacks = dict(zip(keys, map(AffineMarks, state(a), state(b)), strict=True))
+        for i, stack in enumerate(m.stacks.values()):
+            twice[i] += (b-a+1)*(stack.lo+stack.hi)
         assert m.issue(code) is success
         assert tuple(m.stacks[k].lo for k in keys) == state(a+int(success))
         assert tuple(m.stacks[k].hi for k in keys) == state(b+int(success))
@@ -132,6 +135,8 @@ def check_copy(width, tree):
     assert (m.stacks["pw"].count, m.stacks["qw"].count, m.stacks["t1"].count) == returning(width)
     m.run(primitive("drop", "qw"))
     assert m.clock == moves+2 and m.stacks["qw"].count == max(0, width-1)
+    assert twice == [c*width*(width+1) for c in (2, 3, 2)]
+    return tuple(x//2 for x in twice)
 
 
 def predictions():
@@ -147,12 +152,13 @@ def predictions():
         start = first + front + cost("Builder.finishCost", 66283, n) + sweep + solves
         outside = (4*n**5 + 5*n**4 + 67*n**3 + 84*n**2 + 274*n + 314)//2
         assert start + positive(points, width, n*n+2) + outside-first == prices(n)[0]
-        check_copy(width, primitive("copyAll", "pw", "qw", "t1"))
+        areas = check_copy(width, primitive("copyAll", "pw", "qw", "t1"))
         window(width, 0, 8)
         window(width, width//2, 8)
         pw, qw, tmp = window(width, width-8, 17)
         yield (f"Packed n {n} records {points} blocks {len(tape)} start {start} "
-               f"empty {start+width} restored {pw},{qw},{tmp}.")
+               f"empty {start+width} restored {pw},{qw},{tmp} "
+               f"areas {','.join(map(str, areas))}.")
 
 
 if __name__ == "__main__":

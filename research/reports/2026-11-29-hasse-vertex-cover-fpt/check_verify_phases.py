@@ -752,9 +752,12 @@ class ReceiptTests(TestCase):
         rows = list(model["predictions"]())
         self.check_formula_rows("Packed", rows, count=6)
         self.assertEqual(rows[0], "Packed n 0 records 49 blocks 384 start 1063773052897491358313679454236471 "
-                                  "empty 1063773052897491360643360448533967 restored 8,2329680994297496,2329680994297488.")
+                                  "empty 1063773052897491360643360448533967 restored 8,2329680994297496,2329680994297488 "
+                                  "areas 5427413535190971919751546167512,8141120302786457879627319251268,"
+                                  "5427413535190971919751546167512.")
         self.assertIn("records 54 blocks 1924", rows[-1])
-        for old, new in [("384 start", "383 start"), ("448533967 ", "448533966 "), ("restored 8,", "restored 7,")]:
+        for old, new in [("384 start", "383 start"), ("448533967 ", "448533966 "),
+                         ("restored 8,", "restored 7,"), ("areas 54274", "areas 54275")]:
             with self.assertRaises(ValueError):
                 driver["check_formulas"]("\n".join(rows).replace(old, new), "Packed", rows, count=6)
 
@@ -773,6 +776,24 @@ class ReceiptTests(TestCase):
         bad = (".take", "t1", {**tree[2][1][2], None: (".jump", True)})
         with self.assertRaises(AssertionError):
             check(12, (".seq", tree[1], (".loop", bad, (".nop",))))
+
+    def test_copy_totals(self):
+        model = run_path(str(Path(__file__).with_name("check_packed.py")))
+        tree = model["primitive"]("copyAll", "pw", "qw", "t1")
+
+        class Dense(model["Machine"]):
+            def tick(self):
+                super().tick()
+                for i, key in enumerate(("pw", "qw", "t1")):
+                    self.areas[i] += len(self.stacks[key])
+
+        for width in [*range(12), 65, 1024]:
+            machine = Dense([], 2*width+2)
+            machine.areas = [0, 0, 0]
+            machine.stacks["pw"] = [True]*width
+            machine.run(tree)
+            self.assertEqual(machine.clock, 2*width+2)
+            self.assertEqual(tuple(machine.areas), model["check_copy"](width, tree))
 
     def test_packed_zero_and_crossing(self):
         model = run_path(str(Path(__file__).with_name("check_packed.py")))

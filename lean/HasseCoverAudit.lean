@@ -332,6 +332,7 @@ import HassePairedObservation
 import HassePairedCursor
 import HasseRestoreWindow
 import HasseCopyCursor
+import HasseCopyObservation
 import HasseStepSelect
 import HasseForkWindow
 import HasseRecordBoundary
@@ -603,6 +604,7 @@ open Lean
     `HassePairedCursor,
     `HasseRestoreWindow,
     `HasseCopyCursor,
+    `HasseCopyObservation,
     `HasseStepSelect,
     `HasseForkWindow,
     `HasseRecordBoundary,
@@ -4089,6 +4091,8 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.copy_trace
 #print axioms HasseCounting.Stack.SampleSweep.Segment.copy_edge
 #print axioms HasseCounting.Stack.SampleSweep.Segment.copy_cursor
+#print axioms HasseCounting.Stack.SampleSweep.Segment.copy_readings
+#print axioms HasseCounting.Stack.SampleSweep.Segment.copy_bit_steps
 #print axioms HasseCounting.Stack.SampleSweep.Segment.window_edge
 #print axioms HasseCounting.Stack.SampleSweep.Segment.first_two
 #print axioms HasseCounting.Stack.SampleSweep.Segment.record_boundary
