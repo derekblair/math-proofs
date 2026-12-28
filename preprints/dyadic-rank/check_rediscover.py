@@ -14,6 +14,7 @@ from check_local import visit
 from check_prune import masks, verify
 from check_rank_scale import scale
 from check_shores import rank
+from check_trace import bound
 from check_twins import TwinSchedule, augment, automatic, compare
 
 
@@ -143,8 +144,60 @@ def crossing(stats):
             if trial == 0:
                 assert len(set(reps)) == bound
                 stats['sharp_sides'] += 1
-        assert u <= (n+1)*bound**2 <= 169*(n+1)*r*r <= 169*(n+1)*scale(r, p)
+        assert u <= (n+1)*bound**2 <= 49*(n+1)*r*r <= 49*(n+1)*scale(r, p)
         stats.update(cuts=1, directed=data[1] != data[2], unequal=len(set(left)) != len(set(right)))
+
+
+def trace_covers(stats):
+    """All 3 by 4 cuts plus a disjoint 2 by 2 cut. Test arbitrary directed masks."""
+    rng = Random(182852)
+    for key in range(1 << 12):
+        n = 11
+        raw = [[] for _ in range(n)]
+        for i, (x, y) in enumerate(product(range(3), range(3, 7))):
+            if key >> i & 1:
+                raw[x].append(y)
+                raw[y].append(x)
+        for x in (7, 8):
+            for y in (9, 10):
+                raw[x].append(y)
+                raw[y].append(x)
+        pool, price, ranks, dims = {frozenset()}, 0, [], []
+        for a, b in ((range(3), range(3, 7)), (range(7, 9), range(9, 11))):
+            for s, t in ((a, b), (b, a)):
+                rows = {frozenset(raw[x]).intersection(t) for x in s}
+                pool.update(rows)
+                r = rank(rows, t)
+                v = max(d for d in range(len(t)+1) for subset in combinations(t, d)
+                        if len({row.intersection(subset) for row in rows}) == 1 << d)
+                price += bound(r, v)
+                assert len(rows) <= bound(r, v)
+                if all(x.isdisjoint(y) for x, y in combinations(rows, 2)):
+                    reps = [x for x in rows if x]
+                    cols = [min(x) for x in reps]
+                    assert all((y in row) == (i == j) for i, row in enumerate(reps)
+                               for j, y in enumerate(cols))
+                    assert len(cols) <= r and v <= 1
+                    stats['minors'] += 1
+                ranks.append(r)
+                dims.append(v)
+        assert len(pool) <= price+1
+        src, mid, dst = [{i for i in range(n) if rng.randrange(2)} for _ in range(3)]
+
+        def prune(x, y):
+            return (x in src and y in mid) or (x in mid and y in dst)
+
+        out = [frozenset(y for y in row if prune(x, y)) for x, row in enumerate(raw)]
+        inc = [frozenset(y for y in row if prune(y, x)) for x, row in enumerate(raw)]
+        for rows, end in ((out, dst), (inc, src)):
+            assert set(rows) <= {x & mask for x in pool for mask in (mid, end, mid | end)}
+            assert len(set(rows)) <= 3*len(pool)-2
+        r, v = max(ranks), max(dims)
+        p = next(p for p in range(3, 10) if 10*v+p//2 <= 5*p)
+        factor = (price+r**v-1)//(r**v)
+        assert len(set(out))*len(set(inc)) <= (3*factor+1)**2*scale(r, p)
+        stats.update(covers=1, rectangles=4, dimension_two=v == 2,
+                     mixed_dimensions=len(set(dims)) > 1)
 
 
 def families(stats):
@@ -187,7 +240,7 @@ def families(stats):
         u = v = (n+1)*(2*r+n//8)**2
         w = n//2*(s**2+16)
         mass = n//2*((2*r+1)**5+3**5)
-        assert r*q < mass < w < u
+        assert e <= 5*n*r**3 and r*q <= 7*n*r**5 < 16*n*r**5 <= mass < w < u
         stats['gaps'] += 1
         if j > 1:
             continue
@@ -213,6 +266,7 @@ if __name__ == '__main__':
     totals = Counter()
     profiles(totals)
     crossing(totals)
+    trace_covers(totals)
     families(totals)
     assert all(totals[key] for key in ('open', 'mixed', 'walk', 'keyed', 'directed', 'unequal'))
     print('rediscovered classes', dict(totals))
