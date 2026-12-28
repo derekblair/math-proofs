@@ -89,7 +89,11 @@ def band (P : Program K L) (eq : MatchPC L) (m : ℕ) (l : L) (s : File K) :
   | some (j,t,ds) =>
     let n := capacity s ds
     let single : Chunk K L := (j,t,Span.one,word ds)
-    if 1 < n.base then some ((many P eq m l s n).getD single) else some single
+    -- Do not traverse the instruction again if even its first return
+    -- misses the label. The repeated traversal still checks its own PC.
+    if 1 < n.base ∧ back eq l j = true then
+      some ((many P eq m l s n).getD single)
+    else some single
 
 def BandOK (P : Program K L) (m : ℕ) (l : L) (s : File K) (r : Chunk K L) : Prop :=
   ∀ i ≤ m, Follows P (some l) (memory s i) r.1 (memory r.2.1 i)

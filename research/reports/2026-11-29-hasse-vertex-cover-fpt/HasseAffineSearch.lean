@@ -51,6 +51,11 @@ theorem trial_ok {P : Program K L} {eq : MatchPC L} {fuel cap : ℕ} {l : L}
         exact check_ok hit
       · exact check_ok h
 
+-- Word 39 moves a counter mark. A short trial finds the unary loops
+-- without speculatively traversing a whole reconstruction term.
+-- Factor-bit dispatches (6 and 7) still need the full column budget.
+private def rowDepth (fuel z : ℕ) := if z = 39 then min fuel 256 else fuel
+
 /-- A counter test or a factor-bit dispatch can begin a long loop.
 In particular a negative factor can change the lengths of *inner*
 runs on every pass. No arithmetic operation is replaced by its value. -/
@@ -60,8 +65,9 @@ def jump (P : Program K L) (eq : MatchPC L) (fuel : ℕ)
   | none => none
   | some (j,t,b) =>
     let first : Jump K L := (j,t,⟨[b],1⟩)
-    if eq.same l l = true ∧ b.1.base = 1 ∧ (b.2 = 6 ∨ b.2 = 7 ∨ b.2 = 39) ∧ 32 < allowance (P l) s then
-      match trial P eq fuel l s (allowance (P l) s) with
+    if b.1.base = 1 ∧ (b.2 = 6 ∨ b.2 = 7 ∨ b.2 = 39) ∧
+        32 < allowance (P l) s ∧ eq.same l l = true then
+      match trial P eq (rowDepth fuel b.2) l s (allowance (P l) s) with
       | some (u,x) => some (some l,u,x)
       | none => some first
     else some first
@@ -81,7 +87,7 @@ theorem jump_ok {P : Program K L} {eq : MatchPC L} {fuel : ℕ} {l : L}
     rw [e] at h
     dsimp only at h
     split at h
-    · cases pass : trial P eq fuel l v (allowance (P l) v) with
+    · cases pass : trial P eq (rowDepth fuel b.2) l v (allowance (P l) v) with
       | none => rw [pass] at h; cases h; exact first
       | some x =>
         obtain ⟨u,d⟩ := x
