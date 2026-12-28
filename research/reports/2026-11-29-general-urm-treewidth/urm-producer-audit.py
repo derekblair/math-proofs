@@ -340,6 +340,10 @@ def check(edges, bags, totals, storage=None):
     # and one mark per emission. Each nested group adds a mark and a stop.
     headers = 2*(depth+stats["raw rows"]+nested)
     assert counts["header reads"] == counts["header writes"] == counts["header tests"] == headers
+    visits = stats["candidate allowance"]
+    assert stats["raw rows"] <= visits and nested+len(tables[-1]) <= 2*visits
+    assert counts["header moves"] == 2*headers <= 4*depth+12*visits
+    assert counts["header moves"]+2*headers <= 8*depth+24*visits <= 32*(depth << exponent)
     assert headers+counts["script carry tests"] <= len(tape)
     assert counts["header reads"]+counts["header writes"] <= 2*len(tape)
     assert counts["script controls"] == framing+counts["script carry tests"]+headers <= 2*len(tape)
@@ -349,12 +353,13 @@ def check(edges, bags, totals, storage=None):
         # The description reverses the stack order within each node and
         # replaces all row markers and stops by the unary payload count.
         delta = storage.totals-before
+        assert nested == delta["table rows"]
         assert counts["script counts"] == delta["stack markers"]
         assert counts["script dimensions"] == delta["stack tags"]
         assert counts["script payload reads"]+counts["script counts"] == delta["stack reads"]
         for name in ("gates", "tag gates", "length gates", "carry tests"):
             assert counts["script "+name] == delta["stack "+name]
-        visits, d = stats["candidate allowance"], (7*b+1).bit_length()
+        d = (7*b+1).bit_length()
         arithmetic = delta["stack gates"]+delta["table gates"]+counts["script gates"]
         assert arithmetic <= 6*visits*frames.raw_price(b)
         assert arithmetic+3*linked["gates"] <= visits*(6*frames.raw_price(b)+15*d*(6*b+2))
@@ -363,6 +368,7 @@ def check(edges, bags, totals, storage=None):
     stats.update(counts)
     stats.update(trees=1, nodes=depth, pairs=len(data), inputs=len(bits), temporary=len(tape),
                  program=len(writer.tape), reversed=sum(x > y for x, y in pairs))
+    totals["header peak"] = max(totals["header peak"], counts["header peak sum"])
     totals.update(stats)
 
 
@@ -386,6 +392,7 @@ def main(storage=None):
     case([(0, 1), (0, 2), (0, 3)], [(0,), (0, 1), (0, 2), (0, 3)])
     assert stats["changed"] and stats["reversed"] and stats["empty groups"]
     assert (stats["nodes"], stats["raw rows"], stats["program"]) == (129, 2042, 2535957)
+    assert stats["header peak"] == 211 and stats["header moves"] == 17340
     print("Producer", stats)
 
 

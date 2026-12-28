@@ -75,7 +75,8 @@ def pop (d : Device f) : List Bool → List Bool → List Bool → Trip (List α
       z.left,z.right,a.moves+z.moves+1⟩
 termination_by l _ _ => l.length
 decreasing_by
-  simp only [Device.restores,List.length_cons]
+  change (d.run l (true::r) s).left.length < (true::l).length
+  rw [d.restores l (true::r) s]
   exact Nat.lt_succ_self _
 
 theorem pop_eq (d : Device f) (j : ℕ) (l r s : List Bool) :

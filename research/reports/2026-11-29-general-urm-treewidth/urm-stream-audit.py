@@ -55,19 +55,49 @@ class Block(NamedTuple):
                 self.raw.seal(), self.actions.seal())
 
 
+class HeaderTape:
+    """One head at the next free cell, with arbitrary bits on either side."""
+
+    def __init__(self, bottom=b"", scratch=b""):
+        self.cells = bytearray(bottom+scratch)
+        self.base = self.head = len(bottom)
+        self.peak = 0
+        self.stats = Counter()
+
+    def push(self, bit):
+        if self.head == len(self.cells):
+            self.cells.append(bit)
+        else:
+            self.cells[self.head] = bit
+        self.stats["writes"] += 1
+        self.head += 1
+        self.stats["right"] += 1
+        self.peak = max(self.peak, self.head-self.base)
+
+    def pop(self):
+        assert self.head > self.base
+        self.head -= 1
+        self.stats["left"] += 1
+        self.stats["reads"] += 1
+        return self.cells[self.head]
+
+    def check(self, marks):
+        assert self.head == self.base and self.peak <= marks
+        assert self.stats == Counter(reads=marks, writes=marks, tests=marks, left=marks, right=marks)
+
+
 def read_list(pull, field, item, header):
-    """Save the unary marks above a stop bit. Nested items have their own stack."""
-    stack = [False]
-    header["writes"] += 1
+    """Every nested list leaves the head just above its parent's remaining marks."""
+    start = header.head
+    header.push(False)
     while pull(1, field)[0]:
-        stack.append(True)
-        header["writes"] += 1
+        header.push(True)
     result = []
     while True:
-        more = stack.pop()
-        header["reads"] += 1
-        header["tests"] += 1
+        more = header.pop()
+        header.stats["tests"] += 1
         if not more:
+            assert header.head == start
             return result
         result.append(item())
 
@@ -76,7 +106,7 @@ def link_from_bits(api, writer, canonical_fields, b, data, depth, suffix, totals
     """Compile a node as soon as its two fields arrive, carrying the
     left child's clock into the right. No graph or schedule is consulted.
     """
-    pos, stats, payloads, header = 0, Counter(), Counter(), Counter()
+    pos, stats, payloads, header = 0, Counter(), Counter(), HeaderTape()
     d, h = (7*b+1).bit_length(), api.keys.key_limit(b).bit_length()
 
     def pull(n, field=None):
@@ -147,14 +177,17 @@ def link_from_bits(api, writer, canonical_fields, b, data, depth, suffix, totals
     assert data[pos:] == suffix
     framing = sum(stats.values())
     marks = stats["counts"]+stats["groups"]
-    assert header["reads"] == header["writes"] == header["tests"] == marks
+    header.check(marks)
+    assert len(header.cells) == header.peak
     assert framing <= pos and payloads["carry tests"] <= payloads["reads"] <= pos-marks
     totals["script reads"] += pos
     totals["script framing"] += framing
     totals["script payload reads"] += payloads["reads"]
-    totals["script controls"] += framing+payloads["carry tests"]+header["tests"]
+    totals["script controls"] += framing+payloads["carry tests"]+header.stats["tests"]
     totals["script gates"] += payloads["tag gates"]+payloads["length gates"]
-    for key, amount in header.items():
+    totals["header moves"] += header.stats["left"]+header.stats["right"]
+    totals["header peak sum"] += header.peak  # each tree starts with fresh scratch
+    for key, amount in header.stats.items():
         totals["header "+key] += amount
     for key in ("tag gates", "length gates", "carry tests"):
         totals["script "+key] += payloads[key]
@@ -167,19 +200,27 @@ def check_nested():
     groups = [g for k in range(3) for g in product(range(3), repeat=k)]
     shapes = [s for k in range(3) for s in product(groups, repeat=k)]
     shapes.append(((), (0,)*1024, (1024, 0), ()))
-    cases = 0
+    cases = largest = 0
     for shape in shapes:
         expected = [[bytes((i+j+k) % 2 for k in range(n)) for j, n in enumerate(group)]
                     for i, group in enumerate(shape)]
         wire = MARK*len(shape)+STOP
-        for group in expected:
+        # At child i the parent retains its stop and its later siblings.
+        peak = len(shape)+1
+        for i, group in enumerate(expected):
             wire += MARK*len(group)+STOP+b"".join(MARK*len(xs)+STOP+xs for xs in group)
+            peak = max(peak, len(shape)-i+len(group)+1)
+            for j, xs in enumerate(group):
+                peak = max(peak, len(shape)-i+len(group)-j+len(xs)+1)
+        largest = max(largest, peak)
         marks = 1+len(shape)+sum(1+len(g)+sum(n+1 for n in g) for g in shape)
         assert marks+sum(map(sum, shape)) == len(wire)
         for length in range(6):
             for suffix in product(range(2), repeat=length):
                 bits = iter(wire+bytes(suffix))
-                header = Counter()
+                bottom = bytes(suffix) or STOP
+                scratch = MARK+bottom[::-1]+STOP
+                header = HeaderTape(bottom, scratch)
 
                 def pull(n, field):
                     assert n == 1 and field == "groups"
@@ -192,10 +233,13 @@ def check_nested():
 
                 assert read(3) == [[list(xs) for xs in g] for g in expected]
                 assert tuple(bits) == suffix
-                assert header == Counter(reads=marks, writes=marks, tests=marks)
+                header.check(marks)
+                assert header.peak == peak
+                assert header.cells[:header.head] == bottom
+                assert header.cells[header.head+peak:] == scratch[peak:]
                 cases += 1
     assert cases == 11592
-    print("Nested header and suffix cases", cases)
+    print("Nested header and suffix cases", cases, "peak live cells", largest)
 
 
 def main():

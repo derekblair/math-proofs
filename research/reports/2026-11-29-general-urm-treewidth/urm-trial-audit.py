@@ -340,6 +340,7 @@ def replay(lex):
     assert stats["script carry tests"] == stats["stack carry tests"] == 75647
     assert stats["script counts"] == 2171 and stats["script groups"] == 6499
     assert stats["header reads"] == stats["header writes"] == stats["header tests"] == 8670
+    assert stats["header moves"] == stats["header left"]+stats["header right"] == 17340
     assert stats["script controls"]-stats["header tests"] == stats["script framing"]+stats["script carry tests"]
     assert stats["script controls"] == 103052
     assert stats["script gates"] == stats["stack gates"] == 3122135
@@ -365,6 +366,8 @@ def replay(lex):
     assert stats["total reads"] == (18584537 if lex else 18588597)
     assert stats["total writes"] == (18664311 if lex else 18668371)
     assert stats["total writes"]-stats["total reads"] == stats["stored bits"]
+    stats["total traffic"] = stats["total writes"]+stats["total reads"]+stats["header moves"]
+    assert stats["total traffic"] == (37266188 if lex else 37274308)
     assert stats["total controls"] == (17200829 if lex else 17205827)
     assert all(stats[k] for k in ("edge", "drop", "join", "add", "unused scans", "failed scans"))
     assert stats["emissions"] == 2042 and stats["different raw rows"] == 520
@@ -423,7 +426,7 @@ def main():
     changed = {name for name in set(lex) | set(legacy) if lex[name] != legacy[name]}
     assert changed == {"insert "+k for k in ("probes", "comparison gates", "width gates", "markers", "tags",
                                             "reads", "writes", "controls", "held bits", "paired bits")} | {
-        "outer gates", "total reads", "total writes", "total controls"}
+        "outer gates", "total reads", "total writes", "total traffic", "total controls"}
 
 
 if __name__ == "__main__":
