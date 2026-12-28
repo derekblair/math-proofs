@@ -27,8 +27,9 @@ private theorem unique_iff (l : List ℕ) : classCount l = l.length ↔ l.Nodup 
     · have le := (List.dedup_sublist l).length_le
       rw [classCount,List.dedup_cons_of_mem h,List.length_cons,List.nodup_cons]
       exact ⟨fun eq => by omega,fun p => (p.1 h).elim⟩
-    · simpa only [classCount,List.dedup_cons_of_notMem h,List.length_cons,
-        Nat.succ.injEq,List.nodup_cons,not_false_eq_true,h,true_and] using ih
+    · rw [classCount,List.dedup_cons_of_notMem h,List.length_cons,List.length_cons,
+        List.nodup_cons]
+      exact ⟨fun e => ⟨h,ih.mp (Nat.succ.inj e)⟩,fun p => congrArg Nat.succ (ih.mpr p.2)⟩
 
 variable {n k : ℕ}
 

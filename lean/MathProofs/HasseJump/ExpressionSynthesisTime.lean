@@ -24,7 +24,9 @@ private theorem last_time (d : Bool) :
   have head : PTS M fun q : Poset × ℕ => (q.2,q.1.code.N) := k.pair (p.comp pts_N)
   have output : PTS M fun u : (ℕ × ℕ) × List Tape => (u.1.1,u.1.2,u.2.getD 0 []) :=
     PTS.fst.fst'.pair (PTS.fst.snd'.pair (PTS.getD' PTS.snd (PTS.const 0) []))
-  exact ((Within.of_pts head (fun _ => Nat.le_add_left _ _)).pair run).post output
+  have arg : Within M (fun q : Poset × ℕ => capacity q.1.code.N q.2 + csize q)
+      (fun q => (q.2,q.1.code.N)) := Within.of_pts head (fun _ => Nat.le_add_left _ _)
+  exact (arg.pair run).post output
 
 theorem synthesis_time (M : CostModel) (d : Bool) :
     Within M (fun p => effort p (winner d p)) (synthesize d) := by

@@ -29,7 +29,7 @@ private theorem power_time (size : ∀ a, csize a ≤ s a) (base : PTS M b) (exp
 
 abbrev Pad (N K : A → ℕ) := {q : A × ℕ // capacity (N q.1) (K q.1) ≤ q.2}
 
-instance {N K : A → ℕ} : Code (Pad N K) := Code.via Subtype.val Subtype.val_injective
+instance padCode {N K : A → ℕ} : Code (Pad N K) := Code.via Subtype.val Subtype.val_injective
 
 variable {N K : A → ℕ}
 

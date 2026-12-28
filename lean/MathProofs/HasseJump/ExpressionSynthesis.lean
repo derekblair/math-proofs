@@ -79,7 +79,9 @@ theorem tick_time (M : CostModel) (mode : Bool) :
       (PTS.fst.add (PTS.const 1))).of_eq fun z => ?_
     unfold nextGuess
     cases decide (0 < z.2.length) <;> rfl
-  exact ((Within.of_pts k (fun _ => Nat.le_add_left _ _)).pair trial).post choose
+  have arg : Within M (fun q : Tick => capacity q.1.code.N q.2.1 + csize q) (fun q => q.2.1) :=
+    Within.of_pts k (fun _ => Nat.le_add_left _ _)
+  exact (arg.pair trial).post choose
 
 theorem winner_time (M : CostModel) (mode : Bool) :
     ∃ t, M.Runs (winner mode) t ∧

@@ -7118,6 +7118,229 @@ example (M : CostModel) : Search.After M Slots.Syntax.Orientation.vertices :=
   unless (Search.best [longer,t]).map Term.nodes == some 3 do
     throw (IO.userError "later shorter term")
 
+#check Search.functions
+#check Search.instruction
+#check Search.undDecidable
+#check Search.Coded.enumerate
+#check Search.Coded.Row
+#check Search.Coded.rows
+#check Search.Coded.shade
+#check Search.Coded.later
+#check Search.Coded.decode
+#check Search.Coded.rows_eq
+#check Search.Coded.shade_eq
+#check Search.Coded.pts_shade
+#check Search.Coded.pts_later
+#check Search.Coded.pts_rows
+#check Search.Coded.leaves
+#check Search.Coded.distinctLink
+#check Search.Coded.clean
+#check Search.Coded.clean_iff
+#check Search.Coded.pts_clean
+#check Search.Coded.read
+#check Search.Coded.colour
+#check Search.Coded.both
+#check Search.Coded.read_spec
+#check Search.Coded.pts_read
+#check Search.Coded.pts_colour
+#check Search.Coded.View
+#check Search.Coded.agree
+#check Search.Coded.pairOK
+#check Search.Coded.matchesGraph
+#check Search.Coded.judge
+#check Search.Coded.finish
+#check Search.Coded.Reflects
+#check Search.Coded.reflects_true
+#check Search.Coded.reflects_false
+#check Search.Coded.matchesGraph_iff
+#check Search.Coded.judge_eq
+#check Search.Coded.finish_eq
+#check Search.Coded.pts_matchesGraph
+#check Search.Coded.pts_horizon
+#check Search.Coded.pts_judge
+#check Search.Coded.pts_finish
+#check Search.Coded.candidates
+#check Search.Coded.candidates_eq
+#check Search.Coded.pts_candidates
+#check Search.Coded.candidates_size
+#check Search.Coded.pick
+#check Search.Coded.pick_eq
+#check Search.Coded.pts_pick
+#check Search.Coded.advance
+#check Search.Coded.iterate
+#check Search.Coded.probe
+#check Search.Coded.advance_eq
+#check Search.Coded.iterate_eq
+#check Search.Coded.probe_eq
+#check Search.Coded.pts_advance
+#check Search.Coded.capacity_mono
+#check Search.Coded.seek_cost
+#check Search.Coded.iterate_size
+#check Search.Coded.pts_iterate
+#check Search.Coded.pts_probe
+#check Search.Coded.Pad
+#check Search.Coded.padCode
+#check Search.Coded.unpad
+#check Search.Coded.pts_padded
+#check Search.Coded.probe_time
+#check Search.Coded.wins
+#check Search.Coded.winner
+#check Search.Coded.synthesize
+#check Search.Coded.wins_eq
+#check Search.Coded.winner_eq
+#check Search.Coded.synthesize_eq
+#check Search.Coded.directed_eq
+#check Search.Coded.cover_eq
+#check Search.Coded.winner_spec
+#check Search.Coded.Tick
+#check Search.Coded.tick_time
+#check Search.Coded.winner_time
+#check Search.effort
+#check Search.Coded.synthesis_time
+#check Search.directed_time
+#check Search.cover_time
+#check Search.prepare_time
+#check Search.allowance_bound
+#check Search.orderBudget
+#check Search.allowance_poly
+#check Search.automatic_report
+#check Search.automatic_first
+#check Search.Automatic
+#check Search.automatic
+#check Search.automatic_indexing
+
+#print axioms Search.functions
+#print axioms Search.instruction
+#print axioms Search.undDecidable
+#print axioms Search.Coded.enumerate
+#print axioms Search.Coded.Row
+#print axioms Search.Coded.rows
+#print axioms Search.Coded.shade
+#print axioms Search.Coded.later
+#print axioms Search.Coded.decode
+#print axioms Search.Coded.rows_eq
+#print axioms Search.Coded.shade_eq
+#print axioms Search.Coded.pts_shade
+#print axioms Search.Coded.pts_later
+#print axioms Search.Coded.pts_rows
+#print axioms Search.Coded.leaves
+#print axioms Search.Coded.distinctLink
+#print axioms Search.Coded.clean
+#print axioms Search.Coded.clean_iff
+#print axioms Search.Coded.pts_clean
+#print axioms Search.Coded.read
+#print axioms Search.Coded.colour
+#print axioms Search.Coded.both
+#print axioms Search.Coded.read_spec
+#print axioms Search.Coded.pts_read
+#print axioms Search.Coded.pts_colour
+#print axioms Search.Coded.View
+#print axioms Search.Coded.agree
+#print axioms Search.Coded.pairOK
+#print axioms Search.Coded.matchesGraph
+#print axioms Search.Coded.judge
+#print axioms Search.Coded.finish
+#print axioms Search.Coded.Reflects
+#print axioms Search.Coded.reflects_true
+#print axioms Search.Coded.reflects_false
+#print axioms Search.Coded.matchesGraph_iff
+#print axioms Search.Coded.judge_eq
+#print axioms Search.Coded.finish_eq
+#print axioms Search.Coded.pts_matchesGraph
+#print axioms Search.Coded.pts_horizon
+#print axioms Search.Coded.pts_judge
+#print axioms Search.Coded.pts_finish
+#print axioms Search.Coded.candidates
+#print axioms Search.Coded.candidates_eq
+#print axioms Search.Coded.pts_candidates
+#print axioms Search.Coded.candidates_size
+#print axioms Search.Coded.pick
+#print axioms Search.Coded.pick_eq
+#print axioms Search.Coded.pts_pick
+#print axioms Search.Coded.advance
+#print axioms Search.Coded.iterate
+#print axioms Search.Coded.probe
+#print axioms Search.Coded.advance_eq
+#print axioms Search.Coded.iterate_eq
+#print axioms Search.Coded.probe_eq
+#print axioms Search.Coded.pts_advance
+#print axioms Search.Coded.capacity_mono
+#print axioms Search.Coded.seek_cost
+#print axioms Search.Coded.iterate_size
+#print axioms Search.Coded.pts_iterate
+#print axioms Search.Coded.pts_probe
+#print axioms Search.Coded.Pad
+#print axioms Search.Coded.padCode
+#print axioms Search.Coded.unpad
+#print axioms Search.Coded.pts_padded
+#print axioms Search.Coded.probe_time
+#print axioms Search.Coded.wins
+#print axioms Search.Coded.winner
+#print axioms Search.Coded.synthesize
+#print axioms Search.Coded.wins_eq
+#print axioms Search.Coded.winner_eq
+#print axioms Search.Coded.synthesize_eq
+#print axioms Search.Coded.directed_eq
+#print axioms Search.Coded.cover_eq
+#print axioms Search.Coded.winner_spec
+#print axioms Search.Coded.Tick
+#print axioms Search.Coded.tick_time
+#print axioms Search.Coded.winner_time
+#print axioms Search.effort
+#print axioms Search.Coded.synthesis_time
+#print axioms Search.directed_time
+#print axioms Search.cover_time
+#print axioms Search.prepare_time
+#print axioms Search.allowance_bound
+#print axioms Search.orderBudget
+#print axioms Search.allowance_poly
+#print axioms Search.automatic_report
+#print axioms Search.automatic_first
+#print axioms Search.Automatic
+#print axioms Search.automatic
+#print axioms Search.automatic_indexing
+
+example (P : PosetCode) (k j : ℕ) :
+    Search.Coded.iterate true P k j =
+      (Search.bank true (Covers P.rel) (List.finRange P.N) (List.finRange k) j).map
+        Slots.Syntax.named :=
+  Search.Coded.iterate_eq (Search.Coded.reflects_true P) k j
+
+example (M : CostModel) :
+    Slots.Syntax.Within M (fun p => Search.effort p (Search.directedWidth p))
+      Search.directedTape := Search.directed_time M
+
+example (M : CostModel) :
+    Slots.Syntax.Within M Search.orderBudget Search.coverTape := Search.cover_time M
+
+example (M : CostModel) :
+    Slots.Syntax.Within M Search.orderBudget
+      (fun p => Slots.Syntax.Orientation.report (Search.prepare p)) :=
+  Search.automatic_report M
+
+example (M : CostModel) : Search.Automatic M Slots.Syntax.Orientation.vertices :=
+  (Search.automatic_indexing M).2.2
+
+#eval show IO Unit from do
+  let P : PosetCode := ⟨2,fun x y => decide (x < y)⟩
+  let base : Slots.Syntax.Tape := [(1,0,0),(1,1,1),(2,0,0)]
+  let good := base ++ [(4,0,1)]
+  let rev := base ++ [(4,1,0)]
+  let a : Search.Coded.Row := ([(0,1),(1,2)],[((0,1),true)])
+  unless (Search.Coded.rows 2 2).length == 144 && Search.Coded.judge true P a base && !Search.Coded.finish true P base &&
+      Search.Coded.finish true P good && !Search.Coded.finish true P rev && Search.Coded.finish false P rev do
+    throw (IO.userError "coded future or interpretation")
+  unless !Search.Coded.clean (base ++ [(4,1,1),(3,1,0)]) && !Search.Coded.clean (base ++ base ++ [(2,0,0)]) &&
+      !Search.Coded.judge true P ([(0,1)],[]) base do
+    throw (IO.userError "internal link, repeated name or incomplete colouring")
+  unless Search.Coded.candidates 0 1 [] == [[(0,0,0)]] && Search.Coded.pick [] == [] &&
+      Search.Coded.pick [good ++ [(3,0,0)],good,rev] == [good] do
+    throw (IO.userError "candidate order or tie handling")
+  let Q : PosetCode := ⟨1,fun _ _ => false⟩
+  unless Search.Coded.probe false PosetCode.empty 0 == [] && Search.Coded.probe true PosetCode.empty 1 == [[(0,0,0)]] &&
+      Search.Coded.probe false Q 1 == [[(1,0,0)]] && Search.Coded.probe true P 1 == [] do
+    throw (IO.userError "coded palette tests")
+
 end ExpressionSearchAudit
 
 private def chainOrderIn : OrderIn :=

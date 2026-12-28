@@ -93,7 +93,8 @@ theorem judge_eq (g : Reflects d P G) {a : Row} (ha : a ∈ rows P.N k)
   have len : (named t).length = t.nodes := encode_length Fin.val Fin.val t
   simp only [judge,Bool.and_eq_true,decide_eq_true_eq,all_iff,matchesGraph_iff g,test_iff,len]
   by_cases ok : t.Valid
-  · simp only [(read_spec ok).1,shade_eq ha,same_digit,funext_iff]
+  · simp only [(read_spec ok).1,shade_eq ha,same_digit]
+    exact and_congr Iff.rfl (and_congr ⟨fun h => funext h,fun h => congrFun h⟩ Iff.rfl)
   · exact ⟨fun h => (ok h.2.2.valid).elim,fun h => (ok h.2.2.valid).elim⟩
 
 theorem finish_eq (g : Reflects d P G) (t : Term (Fin P.N) (Fin k)) :
