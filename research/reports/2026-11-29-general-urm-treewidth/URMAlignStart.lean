@@ -39,7 +39,9 @@ theorem prime_eq (b w : ℕ) (xs : List Bool) (r : Measured) (hr : r = measure b
     (f : Fin q ≃ E) (test : List Bool → Output Bool)
     (a : Fin b → Bool) (ha : (pull b xs).value = a) :
     prime b w xs r hr f test = extraWork (3*q+5*b+2)
-      (filterBits a f (fun z => test (Offer.flat z)) (pin_capacity a f (fits_word b b q))) := by
+      (filterBits a f
+        (fun z => Offer.charged (b+q) (slotDepth b b q) test (Offer.flat z))
+        (pin_capacity a f (fits_word b b q))) := by
   subst a
   subst r
   simp only [prime,launch_eq,Offer.filterPacket_eq,measured_mask]

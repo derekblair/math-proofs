@@ -32,21 +32,23 @@ theorem child_le (b n m q j d : ℕ) :
   omega
 
 theorem unary_le (b n m : ℕ) :
-    unaryFee b n m ≤ 32*insertPrice b n m := by
+    unaryFee b n m + Offer.keepFee (b+(m+1)) (slotDepth b b (m+1)) ≤ 32*insertPrice b n m := by
   let d := slotDepth b b (m+1)
   have row := child_le b n m (m+1) 0 d
   have words := Offer.fee_le (b+(m+1)) d
+  have keep := Offer.keep_le (b+(m+1)) d
   have s := side_linear (b+m) (fieldWidth b n m) d
   have r := dense_linear (b+(m+1)) d
   simp only [unaryFee,insertPrice,forkFee]
   omega
 
 theorem pair_le (b n k m j : ℕ) :
-    pairFee b n k m j ≤ 32*CodeGen.joinPrice b n k m j := by
+    pairFee b n k m j + Offer.keepFee (b+(m+j)) (slotDepth b b (m+j)) ≤ 32*CodeGen.joinPrice b n k m j := by
   let d := slotDepth b b (m+j)
   have left := child_le b n m (m+j) j d
   have right := child_le b k j 0 0 d
   have words := Offer.fee_le (b+(m+j)) d
+  have keep := Offer.keep_le (b+(m+j)) d
   have s := side_linear (b+m) (fieldWidth b n m) d
   have t := side_linear (b+j) (fieldWidth b k j) d
   have r := dense_linear (b+(m+j)) d

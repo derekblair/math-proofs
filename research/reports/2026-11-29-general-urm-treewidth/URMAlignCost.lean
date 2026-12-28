@@ -4,8 +4,10 @@ namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Fore
 open KeyBits Emit.Feed
 variable {b n k m j : ℕ} (s : Row b n m) (t : Row b k j)
 
-def oneWork := oneSetup b n m + Fintype.card (Code (Introduce.Domain s))*(singleFee b n m+unaryFee b n m)
-def twoWork := twoSetup b n k m j + joinVisits s t*(jointFee b n k m j+pairFee b n k m j)
+def oneWork := oneSetup b n m + Fintype.card (Code (Introduce.Domain s))*
+  (singleFee b n m+(unaryFee b n m+Offer.keepFee (b+(m+1)) (slotDepth b b (m+1))))
+def twoWork := twoSetup b n k m j + joinVisits s t*
+  (jointFee b n k m j+(pairFee b n k m j+Offer.keepFee (b+(m+j)) (slotDepth b b (m+j))))
 
 /-- Also include the original bank and circuit tally, even on a
 group where the insertion slot will turn out to be occupied. -/

@@ -52,7 +52,8 @@ theorem dimensions :
 theorem mask (q : ℕ) {E : Type} [Fintype E] [DecidableEq E] (f : Fin q ≃ E)
     (test : List Bool → Output Bool) :
     prime b (depth b) (wordOf u).live (measure b (depth b) (wordOf u).live) rfl f test =
-      extraWork (3*q+5*b+2) (filterBits u.2.2.1 f (fun z => test (Offer.flat z))
+      extraWork (3*q+5*b+2) (filterBits u.2.2.1 f
+        (fun z => Offer.charged (b+q) (slotDepth b b q) test (Offer.flat z))
         (pin_capacity u.2.2.1 f (fits_word b b q))) := by
   apply prime_eq
   exact (prefix_eq (b := b) (n := u.1) (m := u.2.1)

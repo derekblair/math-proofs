@@ -104,12 +104,36 @@ def child(b, w, m, q, j, xs):
     return kept, all_on, own, other, ranks, cost
 
 
-def check(b, w, measured, cached, raw, cols, expected, stats):
+def finish(kept, passed, stack):
+    # Consume the retained packet, including the discard path.
+    n, cost = len(kept), 0
+    if passed:
+        scratch = deque()
+        for src, dst in ((kept, scratch), (scratch, stack)):
+            while src:
+                dst.appendleft(src.popleft())
+                cost += 5
+            cost += 1
+        stack.appendleft(1)
+        cost += 2
+        assert cost == 10*n+4
+    else:
+        while kept:
+            kept.popleft()
+            cost += 3
+        cost += 1
+        assert cost == 3*n+1
+    assert not kept
+    return cost
+
+
+def check(b, w, measured, cached, raw, cols, expected, stats, stack):
     join = len(measured) == 2
     x, m = measured[0][:2]
     j = measured[1][1] if join else 0
     q = m+j+int(not join)
-    full, left, right, rest, fee = offer.route(b, int(not join), m, j, w, raw)
+    packet, spare, split = copy(raw)
+    full, left, right, rest, fee = offer.route(b, int(not join), m, j, w, packet)
     assert not rest
     keep, mask, own, other, ranks, a = child(b, w, m, q, j, x)
     assert x == keep and own == cols[0].active+[1]*m and ranks == cols[0].ranks
@@ -131,7 +155,11 @@ def check(b, w, measured, cached, raw, cols, expected, stats):
         stats["different masks"] += other != own
     verdict, fixed, gates = expected
     assert (passed, dense) == (verdict, fixed)
-    assert route <= 32*gates and work <= 32*gates
+    actual = split+finish(spare, passed, stack)
+    reserved = 28*len(raw)+7
+    assert actual <= reserved <= 14*code.fixed_price(len(mask), w)+7
+    assert route+reserved <= 32*gates and work <= 32*gates
+    stats.update(handoff=reserved, handoff_used=actual)
     stats.update(visits=1, admitted=passed, alignment=route, tests=work, gates=gates,
                  old_bits=len(x)+(len(y) if join else 0))
     return passed, dense, gates
@@ -159,7 +187,9 @@ def synthetic():
             expected = code.test_words(w, mask, cols, words, Counter())
             cache = join and cols[0].active == cols[1].active and not any(
                 a and c for a, c in zip(cols[0].covered, cols[1].covered, strict=True))
-            check(b, w, measured, cache, raw, cols, expected, stats)
+            stack = deque([0, *code.SUFFIX])
+            ok = check(b, w, measured, cache, raw, cols, expected, stats, stack)[0]
+            assert list(stack) == ([1, *raw] if ok else [])+[0, *code.SUFFIX]
     assert stats["different masks"] and stats["admitted"]
     print("Arbitrary rows and packets", stats)
 
@@ -193,6 +223,7 @@ def replay():
         paid += sum(x[3] for x in measured)
         cache = decisions.pop() if join else None
         pending = []
+        stack = deque([0, *code.SUFFIX])
         fetch, circuit = code.fetch_record, code.test_words
 
         def capture(layout, d, tape, stats, kind):
@@ -200,24 +231,29 @@ def replay():
             if kind == "raw" and packet is not None:
                 assert not pending and packet[0][0] == 1
                 pending.append(packet[0][1:])
+            if kind == "compact":
+                for bit in (packet[0] if packet is not None else (0,)):
+                    assert stack.popleft() == bit
+                assert bytes(stack) == tape[::-1]
             return packet
 
         def compare(d, layout, cols, z, stats):
             assert layout == mask and width == d
             expected = circuit(d, layout, cols, z, stats)
-            return check(b, d, measured, cache, pending.pop(), delivered, expected, group)
+            return check(b, d, measured, cache, pending.pop(), delivered, expected, group, stack)
 
         stats = Counter()
         with patch.object(code, "fetch_record", capture), patch.object(code, "test_words", compare):
             _, charge = code.sweep(rows[0], rows[1] if join else None, stats)
         code.check_controls(stats)
+        assert bytes(stack) == code.SUFFIX
         assert not pending and group["visits"] == stats["raw codes"]
         assert stats["admitted"] == group["admitted"]
         clock = len(mask)*(5*width)+group["visits"]*len(mask)*(10*width+6)
         assert charge == group["gates"]+clock
         assert clock == stats["mask gates"]+stats["advance gates"]
         assert paid <= 16*charge
-        observed = charge+group["alignment"]+group["tests"]+paid
+        observed = charge+group["alignment"]+group["handoff"]+group["tests"]+paid
         assert observed+setup <= 224*charge
         group.update(clock=clock, filter_total=observed)
         group.update(groups=1, measurement_and_seed=paid, load_setup=setup)
@@ -232,7 +268,8 @@ def replay():
     assert combined["groups"] == totals["groups"]
     assert combined["load_setup"] == sum(totals[k] for k in ("dimensions", "marker_work", "work"))
     work = delivery+combined["filter_total"]
-    assert work == 1471663196
+    assert combined["handoff"] == 28*925763+7*38541
+    assert work == 1497854347
     print("Setup, delivery and aligned filters", work)
     for kind, counts in results.items():
         print(kind, "aligned filter", counts)

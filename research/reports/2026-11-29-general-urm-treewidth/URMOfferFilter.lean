@@ -1,4 +1,5 @@
 import URMOfferPorts
+import URMOfferCommit
 import URMCodeStack
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.Offer
@@ -14,22 +15,24 @@ def screenPacket (h d : ℕ) (test : List Bool → Output Bool) (acc : Tally (Li
   | false::_ => ⟨acc.value,acc.gates+work,acc.traffic+transfers+w.2+1,acc.control+2⟩
   | true::s =>
     let r := pull (spanBits d h) s
-    let bits := List.ofFn r.value
-    let z := test bits
-    let out := if z.value then emit acc.value (true::bits) else (acc.value,0)
-    ⟨out.1,acc.gates+work+z.gates,acc.traffic+transfers+w.2+r.reads+1+out.2,acc.control+3⟩
+    let v := splitTest test (spanBits d h) (List.ofFn r.value) acc.value
+    ⟨v.2.1.stack,acc.gates+work+(v.1.gates+keepFee h d),
+      acc.traffic+transfers+w.2+r.reads+1+v.2.1.writes,acc.control+3⟩
 
 theorem screenPacket_eq (h d : ℕ) (test : List Bool → Output Bool) (acc : Tally (List Bool))
     (work transfers : ℕ) (w : List Bool × ℕ) :
     screenPacket h d test acc work transfers w =
-      screenOne (fun z : Fin h → Bus d => test (flat z)) acc work transfers w := by
+      screenOne (fun z : Fin h → Bus d => charged h d test (flat z)) acc work transfers w := by
   obtain ⟨xs,n⟩ := w
   cases xs with
   | nil => rfl
   | cons a s =>
     cases a with
     | false => rfl
-    | true => simp only [screenPacket,screenOne,flat_packet] <;> rfl
+    | true =>
+      have eq := splitTest_eq test (List.ofFn (pull (spanBits d h) s).value) acc.value
+      simp only [List.length_ofFn] at eq
+      simp only [screenPacket,screenOne,charged,flat_packet,eq] <;> rfl
 
 variable {h d : ℕ}
 
@@ -47,7 +50,7 @@ decreasing_by exact reload_decreases ok go
 
 theorem pumpPacket_eq (test : List Bool → Output Bool) (v : Bank d) (ok : Ready h v)
     (acc : Tally (List Bool)) :
-    pumpPacket test v ok acc = pump (fun z : Fin h → Bus d => test (flat z)) v ok acc := by
+    pumpPacket test v ok acc = pump (fun z : Fin h → Bus d => charged h d test (flat z)) v ok acc := by
   rw [pumpPacket,pump]
   by_cases go : v.2.1 = true
   · rw [dif_pos go,dif_pos go,screenPacket_eq]
@@ -71,7 +74,7 @@ def filterPacket : Tally (List Bool) :=
 
 theorem filterPacket_eq :
     filterPacket a f test fit =
-      filterBits a f (fun z : Fin (b+q) → Bus d => test (flat z)) fit := by
+      filterBits a f (fun z : Fin (b+q) → Bus d => charged (b+q) d test (flat z)) fit := by
   simp only [filterPacket,filterBits,pumpPacket_eq]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.Offer
