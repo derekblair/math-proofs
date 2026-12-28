@@ -328,6 +328,7 @@ class InputTests(TestCase):
         for path in [driver["AUDIT"], driver["CHECKS"], driver["REPORT"] / "check-machine.py",
                      driver["REPORT"] / "check_drain.py", driver["REPORT"] / "check_entry.py",
                      driver["LEAN"] / "lake-manifest.json", driver["REPORT"] / "check_empty_clock.py",
+                     driver["REPORT"] / "check_column_index.py", driver["REPORT"] / "check_scan_replay.py",
                      *driver["REPORT"].glob("check_paired*.py"),
                      *driver["REPORT"].glob("check_edge*.py"), *driver["REPORT"].glob("check_grid*.py"),
                      *(p for tree in driver["TREES"] for p in tree.glob("*.lean"))]:
@@ -1018,6 +1019,115 @@ class ReceiptTests(TestCase):
                     check(bad, full=full)
             with self.assertRaises(ValueError):
                 check(output, full=not full)
+
+    def test_column_index(self):
+        from check_affine import expand, run
+        from check_column_index import Columns
+        positions = 0
+        for w in range(1, 6):
+            sign = 1 << (w-1)
+            for div in (False, True):
+                xs = range(2*sign) if div else range(-sign, sign)
+                ys = range(1, 2*sign) if div else xs
+                for x in xs:
+                    for y in ys:
+                        c = Columns(div, w, x, y)
+                        words = expand(run(div, w, x, y, dense=True)[1])
+                        self.assertEqual([c.word(j) for j in range(c.steps)], words)
+                        self.assertIsNone(c.word(-1))
+                        self.assertIsNone(c.word(c.steps))
+                        positions += c.steps
+        self.assertEqual(positions, 229808)
+
+    def test_scan_replay(self):
+        from check_affine import expand, row, seed
+        from check_column_index import Columns
+        from check_scan_replay import replay, row_start
+        for div, x, y in [(False, -1, -877), (False, -3, 23), (False, 7, -581), (True, 17, 17)]:
+            w = 41
+            c = Columns(div, w, x, y)
+            state = seed(x, y, w)
+            words = []
+            for i in range(w):
+                if i < 32:
+                    self.assertEqual(row_start(c, i), state)
+                state, bands = row(div, state, dense=True)
+                words.extend(expand([(1, bands)]))
+            for i in range(32):
+                for scan in range(4 if div else 2):
+                    for col in [0, 7, w-9, w-8]:
+                        pos = i*c.stride+1+scan*(w+1)+col
+                        end = pos+w-col
+                        self.assertEqual(replay(c, pos), (words[pos], words[end-8:end+9]))
+        with self.assertRaises(AssertionError):
+            row_start(Columns(True, 20, 7, 5), 19)
+
+    def test_index_boundaries(self):
+        from check_paired_index import Index, dense_check
+        self.assertEqual(dense_check(), 1381188)
+        trace = Index()
+        self.assertIsNone(trace.word(0))
+        words = []
+        for n, x, y in [(17, 7, 9), (18, 5, 0), (1, 29, 0), (16, 6, 8), (19, 6, 9)]:
+            trace.repeat(n, x, y)
+            words.extend(([x, y] if y else [x])*n)
+            self.assertEqual([trace.word(j) for j in range(trace.steps)], words)
+            self.assertIsNone(trace.word(-1))
+            self.assertIsNone(trace.word(len(words)))
+
+    def test_index_agrees_with_literal_observations(self):
+        from check_paired_events import observation
+        from check_paired_index import paired_index
+        for full in (False, True):
+            trace = paired_index(full)
+            self.assertIsNone(trace.word(-1))
+            self.assertIsNone(trace.word(trace.steps))
+            self.assertEqual(trace.word(0), 6)
+            if full:
+                self.assertEqual(trace.word(trace.steps-1), 5)
+            selected, lines, windows, _ = observation(full)
+            self.assertTrue(all(trace.word(j) == z for j, z in selected))
+            for _, start, runs in (line[:-1].split() for line in lines):
+                j = int(start)
+                for item in runs.split(","):
+                    z, n = map(int, item.split("*"))
+                    self.assertTrue(all(trace.word(i) == z for i in range(j, j+n)))
+                    j += n
+            for start, words in windows:
+                self.assertEqual(tuple(trace.word(start+i) for i in range(len(words))), words)
+
+    def test_scan_coverage(self):
+        from check_paired_scans import observations, coverage
+        self.assertEqual(observations(False), observations(True)[:600])
+        self.assertEqual(sum(coverage(False).values()), 10800)
+        counts = coverage(True)
+        self.assertEqual(counts, {5: 10048, 6: 3800, 7: 1199, 28: 50, 793: 106117,
+                                  819: 6788, 923: 40958, 949: 12804})
+        self.assertEqual(sum(counts.values()), 181764)
+
+    def test_scan_receipts(self):
+        from check_paired_scans import predictions
+        check = driver["check_scans"]
+        for full in (False, True):
+            rows = list(predictions(full))
+            self.assertEqual(len(rows), 10098 if full else 600)
+            data = "\n".join(rows)
+            check(data, full=full)
+            head = rows[0][:-1].split()
+            _, pos, direction, z, end, words = head
+            cells = words.split(",")
+            cells[8], cells[9] = cells[9], cells[8]
+            for field, value in [(1, int(pos)+1), (2, "F" if direction == "R" else "R"),
+                                 (3, int(z)+1), (4, int(end)-1), (5, ",".join(cells))]:
+                mutated = head.copy()
+                mutated[field] = str(value)
+                with self.assertRaises(ValueError):
+                    check(data.replace(rows[0], " ".join(mutated)+"."), full=full)
+            for bad in (rows[:-1], rows+[rows[-1]], [rows[1], rows[0], *rows[2:]]):
+                with self.assertRaises(ValueError):
+                    check("\n".join(bad), full=full)
+            with self.assertRaises(ValueError):
+                check(data, full=not full)
 
     def test_affine_reject_crossing(self):
         model = run_path(str(Path(__file__).with_name("check_affine.py")))
