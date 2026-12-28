@@ -30,8 +30,8 @@ theorem save_spec (ha : k+n*width (addrBits I) < 2^A)
     let u := push A k n i (encode j g) d
     obtain ⟨hw,hv,hx,he,hc⟩ := push_spec ha hd i (by omega) (encode j g)
     have hi : u.2.1.val = i.val+1 := he
-    obtain ⟨hw',hv',hx',hc'⟩ := ih (d := u.1) (hd.trans_eq hw.size.symm)
-      u.2.1 (by rw [hi]; omega)
+    obtain ⟨hw',hv',hx',hc'⟩ := ih (d := u.1) (i := u.2.1)
+      (hd.trans_eq hw.size.symm) (by rw [hi]; omega)
     rw [hi] at hv' hx'
     simp only [save,Saved,List.length_cons]
     refine ⟨hw.trans hw',fun l hl => (hv' l (by omega)).trans (hv l hl),⟨?_,hx'⟩,?_⟩

@@ -47,6 +47,7 @@ theorem scan_spec (ha : k+n*width (addrBits I) < 2^A) (B l : ℕ) (neg : Word b)
     rw [List.length_cons,scan,stream]
     simp only [get_eq_word ha i hi src,hs.1 hi,
       expand_gate neg j g hg]
-    exact ⟨hy,(congrArg (· + unitFee A n (width (addrBits I))) hc).trans (by ring)⟩
+    have nextFee (x l u : ℕ) : x+l*u+u = x+(l+1)*u := by ring
+    exact ⟨hy,(congrArg (· + unitFee A n (width (addrBits I))) hc).trans (nextFee _ _ _)⟩
 
 end DyadicRank.StoredSource

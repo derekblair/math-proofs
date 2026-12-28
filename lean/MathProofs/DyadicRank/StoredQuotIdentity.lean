@@ -27,7 +27,9 @@ theorem regroup (hn : ∀ x, x ∉ N x) (v : Site n p → R) :
   refine sum_congr rfl fun i _ => ?_
   rw [sum_comm,← sum_fiberwise_of_maps_to hr]
   refine sum_congr rfl fun j _ => ?_
-  rw [sum_comm,block,weight,weight,sum_mul,sum_mul]
+  rw [sum_comm]
+  unfold block weight
+  rw [sum_mul,sum_mul]
   refine sum_congr rfl fun x hx => ?_
   rw [mul_sum,sum_mul]
   refine sum_congr rfl fun y hy => ?_

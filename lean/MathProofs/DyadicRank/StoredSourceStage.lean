@@ -38,8 +38,7 @@ theorem stage_spec (q b B l : ℕ) (ps : Code I) (hp : SimpleCode ps)
   obtain ⟨hw,_,hx,hc⟩ := save_spec ha hd ps i hn
   obtain ⟨he,ht⟩ := scan_spec ha B l z.1 ps i a z.2 hn hx hp
   rw [hz] at hx
-  refine ⟨hw,hx,he,(congrArg₂ Nat.add hc ht).trans ?_⟩
-  dsimp only [charge,StoredStage.stage,z,n,i]
-  ring
+  have join (m x y z : ℕ) : m*x+(z+m*y) = z+m*(x+y) := by ring
+  exact ⟨hw,hx,he,(congrArg₂ Nat.add hc ht).trans (join _ _ _ _)⟩
 
 end DyadicRank.StoredSource

@@ -35,7 +35,7 @@ theorem fits (P : Program n p) (hl : P.code.length ≤ L) (hk : P.k+1 ≤ L) :
   have ha : addrBits (FileOf P) ≤ address n p L := Nat.clog_mono_right 2 hs
   have ht := bits_mono (Nat.succ_le_succ hl)
   constructor
-  · dsimp only [capacity,width,Nat.zero_add]
+  · simp only [capacity,width,Nat.zero_add]
     gcongr
   · dsimp only [extra,charge,writeFee,unitFee,access,port,columns,setup,width,transfer]
     gcongr

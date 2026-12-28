@@ -34,7 +34,7 @@ theorem expansion (N : Input n) (C : Maps n) :
       (expand (keys (restrict N C.right).1) (keys (prepare N).1 x)).length =
         ∑ a : Fin n, if a ∈ N x then d a else 0 := by
     rw [expand_length _ _ (keys_spec N x).1,(keys_spec N x).2,← sum_filter]
-    rw [show (univ.filter fun a => a ∈ N x) = (N x).toFinset by ext; simp]
+    rw [show (univ.filter fun a => a ∈ N x) = (N x).toFinset by ext; simp] <;> rfl
   simp_rw [he]
   rw [sum_comm,count_eq]
   refine sum_congr rfl fun a _ => ?_
