@@ -61,22 +61,21 @@ private theorem many {A : Type} [Code A] {v : List Bool × A → ℕ}
   exact (h (q.1,a)).trans (Nat.mul_le_mul_left _
     (Nat.pow_le_pow_left (Nat.succ_le_succ (csize_le_of_mem ha)) _))
 
-theorem restore_time :
-    ∃ t, M.Runs (fun z : List Bool × List Row => restore (lengths z.2) z.1) t ∧
+theorem restore_time {A : Type} [Code A] {shape : A → List ℕ} (ns : PTS M shape) :
+    ∃ t, M.Runs (fun z : List Bool × A => restore (shape z.2) z.1) t ∧
       PolyIn t (fun z => csize z.2) := by
-  have ns : PTS M lengths := PTS.map' PTS.snd.length'
   obtain ⟨⟨_,plan,p⟩,s⟩ := ns.comp layout_time
   obtain ⟨c,e,read⟩ := M.getD false
-  obtain ⟨a,keep⟩ := M.fst (α := List Bool) (β := List Row)
-  obtain ⟨b,rows⟩ := M.snd (α := List Bool) (β := List Row)
+  obtain ⟨a,keep⟩ := M.fst (α := List Bool) (β := A)
+  obtain ⟨b,rows⟩ := M.snd (α := List Bool) (β := A)
   have bit : PolyIn (fun z : List Bool × ℕ => c * (z.2+1)^e) localSize :=
     ⟨c,e,fun z => Nat.mul_le_mul_left _ (Nat.pow_le_pow_left
       (Nat.le_succ (z.2+1)) _)⟩
-  have input : PolyIn (fun z : List Bool × List Row => csize z.2) localSize := PolyIn.self
+  have input : PolyIn (fun z : List Bool × A => csize z.2) localSize := PolyIn.self
   have make := PolyIn.comp (f := Prod.snd) p input
   have size := PolyIn.comp (f := Prod.snd) s input
-  have scan := PolyIn.comp (f := fun z : List Bool × List Row =>
-    (z.1,layout (lengths z.2))) (many (many bit)) size
+  have scan := PolyIn.comp (f := fun z : List Bool × A =>
+    (z.1,layout (shape z.2))) (many (many bit)) size
   have run := M.comp (M.pair keep (M.comp rows plan)) (M.map (M.map read))
   exact ⟨_,run,((PolyIn.const a).add ((PolyIn.const b).add make)).add scan⟩
 
