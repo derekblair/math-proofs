@@ -32,12 +32,12 @@ theorem read_atom (i : Ports K) : read (atom i) = Script.run (.leaf i) :=
 variable [Fintype K]
 
 def step (f : K → K) (r : Panel K) (s : Report K) : Report K :=
-  let u := engine.change (Script.rename f) (fun b i j => !b && r i.1 j.1) s.1
+  let u := engine.remap (Script.rename f) (fun b i j => !b && r i.1 j.1) s.1
   (u,s.2 && room u)
 
 theorem read_step (f : K → K) (r : Panel K) (s : Report K) :
     read (step f r s) = Script.step f (request r) (read s) := by
-  have eq := engine_correct.change id id (Script.rename f)
+  have eq := engine_correct.remap id id (Script.rename f)
     (fun b i j => !b && r i.1 j.1) (Script.rename f) (Script.add (request r))
     (fun _ => rfl) (by intro b i j; cases b <;> simp [Script.add,request]) s.1
   refine Prod.ext eq (propext ?_)

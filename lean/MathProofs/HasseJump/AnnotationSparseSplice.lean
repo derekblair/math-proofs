@@ -37,24 +37,24 @@ theorem remaining_eq (s : Raw (Bool × Ports K)) (i : Bool × Ports K) :
 variable [DecidableEq K]
 
 def tag (b : Bool) (s : Store (Ports K)) : Store (Bool × Ports K) :=
-  engine.change (fun i => (b,i)) (fun _ _ _ => false) s
+  engine.remap (fun i => (b,i)) (fun _ _ _ => false) s
 
 theorem read_tag (b : Bool) (s : Store (Ports K)) :
     decode id (tag b s) = machine.update (fun i => (b,i)) (fun _ _ _ => False) (decode id s) :=
-  engine_correct.change id id (fun i => (b,i)) (fun _ _ _ => false)
+  engine_correct.remap id id (fun i => (b,i)) (fun _ _ _ => false)
     (fun i => (b,i)) (fun _ _ _ => False) (fun _ => rfl) (by simp) s
 
 def connect (s t : Store (Ports K)) : Store (Ports K) :=
   let u := engine.mix (tag false s) (tag true t)
-  engine.change (remaining p q u.1) (crossBit p q) u
+  engine.remap (remaining p q u.1) (crossBit p q) u
 
 theorem read_connect (s t : Store (Ports K)) :
     decode id (connect p q s t) = splice (request p) (request q) (decode id s) (decode id t) := by
   let u := engine.mix (tag false s) (tag true t)
-  have step := engine_correct.change id id (remaining p q u.1) (crossBit p q)
+  have step := engine_correct.remap id id (remaining p q u.1) (crossBit p q)
     (consume (request p) (request q) (decode id u).1.1) (pairing (request p) (request q))
     (remaining_eq p q u.1) (crossBit_iff p q) u
-  change decode id (engine.change (remaining p q u.1) (crossBit p q) u) = _
+  change decode id (engine.remap (remaining p q u.1) (crossBit p q) u) = _
   rw [step]
   simp only [u,engine_correct.mix,read_tag,splice]
 

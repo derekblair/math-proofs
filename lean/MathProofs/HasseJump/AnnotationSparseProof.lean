@@ -71,8 +71,8 @@ theorem Correct.lift (h : Correct o a d) : Correct o.lift a.layer (extend d) := 
       exact ⟨_,mem_image_of_mem _ pair,h.mix (markKey e) x y⟩
   · intro K L I J _ _ e k f r g b hf hr s
     letI := o.eq (L × Bool)
-    refine Prod.ext (Raw.read_change e k f r g b hf hr s.1) ?_
-    have step (x : G (K × Bool)) := h.change (markKey e) (markKey k)
+    refine Prod.ext (Raw.read_remap e k f r g b hf hr s.1) ?_
+    have step (x : G (K × Bool)) := h.remap (markKey e) (markKey k)
       (fun i => (f i.1,i.2)) (fun z i j => r z i.1 j.1)
       (fun i => (g i.1,i.2)) (fun z i j => b z i.1 j.1)
       (fun i => Prod.ext (hf i.1) rfl) (fun z i j => hr z i.1 j.1) x

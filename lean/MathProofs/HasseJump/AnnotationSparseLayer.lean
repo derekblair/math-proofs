@@ -16,14 +16,14 @@ structure Ops (G : Type → Type) where
   eq : ∀ (K : Type) [DecidableEq K], DecidableEq (G K)
   start : ∀ {K : Type} [DecidableEq K], Option K → G K
   mix : ∀ {K : Type} [DecidableEq K], G K → G K → G K
-  change : ∀ {K L : Type} [DecidableEq K] [DecidableEq L],
+  remap : ∀ {K L : Type} [DecidableEq K] [DecidableEq L],
     (K → L) → (Bool → K → K → Bool) → G K → G L
 
 def ground : Ops Raw where
   eq := fun K [DecidableEq K] => inferInstance
   start := fun {K} [DecidableEq K] a => Raw.start a
   mix := fun {K} [DecidableEq K] => Raw.mix
-  change := fun {K L} [DecidableEq K] [DecidableEq L] => Raw.change
+  remap := fun {K L} [DecidableEq K] [DecidableEq L] => Raw.remap
 
 variable {G F : Type → Type} {K I : Type}
 
@@ -37,9 +37,9 @@ def Ops.lift (o : Ops G) : Ops (Next G) where
   mix := fun {K} [DecidableEq K] s t =>
     letI := o.eq (K × Bool)
     (Raw.mix s.1 t.1,(s.2 ×ˢ t.2).image fun z => o.mix z.1 z.2)
-  change := fun {K L} [DecidableEq K] [DecidableEq L] f r s =>
+  remap := fun {K L} [DecidableEq K] [DecidableEq L] f r s =>
     letI := o.eq (L × Bool)
-    (Raw.change f r s.1,s.2.image (o.change (fun i : K × Bool => (f i.1,i.2))
+    (Raw.remap f r s.1,s.2.image (o.remap (fun i : K × Bool => (f i.1,i.2))
       (fun b i j => r b i.1 j.1)))
 
 def engine : Ops Store := ground.lift.lift.lift.lift
@@ -65,11 +65,11 @@ structure Correct (o : Ops G) (a : Transitions F) (d : Reader G F) : Prop where
     d e (o.start (some i)) = a.view (oneGraph (e i))
   mix : ∀ {K I : Type} [DecidableEq K] (e : K → I) (s t : G K),
     d e (o.mix s t) = a.merge (d e s) (d e t)
-  change : ∀ {K L I J : Type} [DecidableEq K] [DecidableEq L]
+  remap : ∀ {K L I J : Type} [DecidableEq K] [DecidableEq L]
     (e : K → I) (k : L → J) (f : K → L) (r : Bool → K → K → Bool)
     (g : I → J) (b : Bool → I → I → Prop),
     (∀ i, k (f i) = g (e i)) → (∀ z i j, r z i j = true ↔ b z (e i) (e j)) →
-    ∀ s : G K, d k (o.change f r s) = a.update g b (d e s)
+    ∀ s : G K, d k (o.remap f r s) = a.update g b (d e s)
 
 theorem ground_correct : Correct ground tests Raw.read := by
   constructor
@@ -82,6 +82,6 @@ theorem ground_correct : Correct ground tests Raw.read := by
   · intro K I _ e s t
     exact Raw.read_mix e s t
   · intro K L I J _ _ e k f r g b hf hr s
-    exact Raw.read_change e k f r g b hf hr s
+    exact Raw.read_remap e k f r g b hf hr s
 
 end HasseJump.Clique.Verifier.Sparse

@@ -31,8 +31,7 @@ def escapeBit (s : Raw (K × Bool)) (b : Bool) : Bool :=
 
 theorem escapeBit_iff (e : K → I) (s : Raw (K × Bool)) (b : Bool) :
     escapeBit s b = true ↔ across (Raw.read (markKey e) s) b := by
-  unfold escapeBit
-  rw [decide_eq_true_eq]
+  simp only [escapeBit,decide_eq_true_eq]
   have bit := lastBit e
   exact or_congr (edge_read s false bit bit.neg) (and_congr Iff.rfl (edge_read s true bit.neg bit))
 

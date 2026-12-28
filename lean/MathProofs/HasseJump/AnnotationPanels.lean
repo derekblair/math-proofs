@@ -42,6 +42,7 @@ theorem recorded_iff (left : Named l f g) (right : Named r h a)
   and_congr (panel_iff left right p _ (fun x y => inside (.inl x) (.inr y)))
     (panel_iff right left q _ (fun y x => inside (.inr y) (.inl x)))
 
+omit [DecidableEq V] [Fintype V] [DecidableEq K] in
 theorem inside_fork (p q : K → K → Prop) :
     Inside S (Sum.elim f h) (Graph.splice p q g a) ↔
       Inside S f g ∧ Inside S h a ∧

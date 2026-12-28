@@ -39,9 +39,12 @@ def mix [DecidableEq K] (s t : Raw K) : Raw K :=
     (s.apart ∪ t.apart) ∪ ((s.used ×ˢ t.used) ∪ (t.used ×ˢ s.used)),
     s.arcs ∪ t.arcs,s.chosen ∪ t.chosen⟩
 
+private theorem splitHit {a b c : Prop} :
+    (a ∨ b) ∧ c ↔ (a ∧ c) ∨ (b ∧ c) := by tauto
+
 private theorem hit_union [DecidableEq K] (a b : Finset (K × K)) (p q : K → Prop) :
     hit (a ∪ b) p q ↔ hit a p q ∨ hit b p q := by
-  simp only [hit,mem_union,or_and_right,exists_or]
+  simp only [hit,mem_union,splitHit,exists_or]
 
 private theorem hit_cross (a b : Finset K) (p q : K → Prop) :
     hit (a ×ˢ b) p q ↔ (∃ i ∈ a, p i) ∧ ∃ j ∈ b, q j := by
@@ -55,7 +58,7 @@ theorem read_mix [DecidableEq K] (e : K → I) (s t : Raw K) :
     read e (mix s t) = mergeBase (read e s) (read e t) := by
   refine Prod.ext ?_ (Prod.ext ?_ ?_)
   · funext p
-    simp only [read,mix,mergeBase,mem_union,or_and_right,exists_or]
+    simp only [read,mix,mergeBase,mem_union,splitHit,exists_or]
   · funext p
     simp only [read,mix,mergeBase,hit_union,hit_cross,Function.comp_apply]
     exact propext (by tauto)
@@ -69,7 +72,7 @@ def insertArcs [DecidableEq L] (f : K → L) (r : K → K → Bool)
   z.image (relabel f) ∪
     ((a ×ˢ a).filter fun x => r x.1 x.2 = true).image (relabel f)
 
-def change [DecidableEq L] (f : K → L) (r : Bool → K → K → Bool) (s : Raw K) : Raw L :=
+def remap [DecidableEq L] (f : K → L) (r : Bool → K → K → Bool) (s : Raw K) : Raw L :=
   ⟨s.used.image f,s.apart.image (relabel f),
     insertArcs f (r false) s.used s.arcs,insertArcs f (r true) s.used s.chosen⟩
 
@@ -95,10 +98,10 @@ private theorem hit_insert [DecidableEq L] (f : K → L) (r : K → K → Bool)
   · rintro ⟨i,hi,u,j,hj,v,t⟩
     exact ⟨(i,j),mem_filter.mpr ⟨mem_product.mpr ⟨hi,hj⟩,t⟩,u,v⟩
 
-theorem read_change [DecidableEq L] (e : K → I) (d : L → J) (f : K → L)
+theorem read_remap [DecidableEq L] (e : K → I) (d : L → J) (f : K → L)
     (r : Bool → K → K → Bool) (g : I → J) (a : Bool → I → I → Prop)
     (hf : ∀ i, d (f i) = g (e i)) (hr : ∀ b i j, r b i j = true ↔ a b (e i) (e j))
-    (s : Raw K) : read d (change f r s) = rewriteBase g a (read e s) := by
+    (s : Raw K) : read d (remap f r s) = rewriteBase g a (read e s) := by
   have comp (p : J → Prop) : (p ∘ d) ∘ f = (p ∘ g) ∘ e := by
     funext i
     simp only [Function.comp_apply,hf]
@@ -113,9 +116,9 @@ theorem read_change [DecidableEq L] (e : K → I) (d : L → J) (f : K → L)
     · rintro ⟨i,hi,h⟩
       exact ⟨_,mem_image_of_mem f hi,(hf i).symm ▸ h⟩
   · funext p
-    simp only [read,change,rewriteBase,hit_image,comp]
+    simp only [read,remap,rewriteBase,hit_image,comp]
   · funext b p q
-    have eq : (change f r s).edges b = insertArcs f (r b) s.used (s.edges b) := by
+    have eq : (remap f r s).edges b = insertArcs f (r b) s.used (s.edges b) := by
       cases b <;> rfl
     simp only [read,rewriteBase,eq,hit_insert,comp,Function.comp_apply,hf,hr]
 

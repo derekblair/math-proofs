@@ -83,6 +83,7 @@ theorem Boundary.room {D : V → V → Prop} {lt : V → V → Prop} [DecidableR
   exact port_unique ctx.outside lo hi ok b ((flags b x).mp hx) ((flags b y).mp hy)
     ((names.label x).symm.trans (same.trans (names.label y)))
 
+omit [DecidableEq V] [Fintype V] [DecidableEq K] in
 theorem unary_inside (f : X → V) (g : Graph X (Ports K)) (a : K → K)
     (r : K → K → Prop) (S : V → V → Bool) :
     Inside S f (g.rewrite (Script.rename a) (Script.add r)) ↔ Inside S f g := by
