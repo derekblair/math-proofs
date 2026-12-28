@@ -69,6 +69,6 @@ theorem double_limit (h : Rows A L) (cover : CoversBlanks A L)
   · have u : Room A L a := ⟨h,seven,eighteen,full,places⟩
     exact u.tight.no_double cover ne lab (by omega)
   have u : Room A L b := ⟨h,seven,eighteen,by omega,places⟩
-  exact u.tight.no_double cover ne.symm (by rw [lab,pair_comm]) (by omega)
+  exact u.tight.no_double cover ne.symm (lab.trans (pair_comm a b)) (by omega)
 
 end Erdos151.MarkSums.SevenRoom

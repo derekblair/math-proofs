@@ -20,6 +20,31 @@ def current(e):
             yield row
 
 
+def deletions():
+    # Section 530. Let k be the number of marks and z the spare
+    # at a positive vertex with no triple neighbor. Let Z be the
+    # spare on its neighbors. Apply the inequality of section 368.
+    cuts = set()
+    for e in range(127, 130):
+        budget = 258-2*e
+        for k in (2, 3):
+            for d in range(5, 10-k):
+                z = 8-d-2*(k == 3)
+                for Z in range(128+k-e, budget-z+1):
+                    assert z == 3-k and z+Z == budget
+                    cuts.add((e, k, 33-d, e-8*d+Z))
+        # Section 531. The two endpoint neighborhoods are disjoint.
+        # A paying vertex has its label in two distinct triples.
+        triples = list(map(set, combinations(range(6), 3)))
+        assert max(len(a & b) for a, b in combinations(triples, 2)) == 2
+        shares = [(i, j) for i, j in product(range(129-e, budget+1), repeat=2)
+                  if i+j <= budget]
+        assert shares == [(129-e, 129-e)]
+        assert e-8*6+2+shares[0][0] == 83
+    assert cuts == {(127, 2, 26, 74), (127, 3, 27, 83)}
+    print('missed triples by edges, marks, order and remainder', sorted(cuts))
+
+
 def fork():
     # Sections 370-372. The two doubles exhaust the spare, so all
     # other nontriples have degree eight. Each blank must see a
@@ -125,21 +150,25 @@ def last_contact():
 
 
 def sparse():
-    source, external = [], []
+    source, external, seven = [], [], []
     for e in range(126, 131):
         old, new = set(before(e)), set(current(e))
         assert new <= old and old-new == ({(7, 18, 43)} if e == 128 else set())
         assert all(map(external_pass, old-new))
         source.append(len(new))
         external.append(sum(map(external_pass, new)))
+        seven.append(sum(s+2*t+p == 75 for t, p, s in new))
     assert source == [401, 387, 304, 197, 91] and sum(source) == 1380
     assert external == [400, 385, 302, 196, 91] and sum(external) == 1374
+    assert seven == [0, 18, 11, 3, 0]
+    print('remaining at excess seven', seven, sum(seven))
     print('source', source, sum(source), 'external', external, sum(external))
 
 
 if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('checks require assertions')
+    deletions()
     fork()
     contacts()
     last_contact()
