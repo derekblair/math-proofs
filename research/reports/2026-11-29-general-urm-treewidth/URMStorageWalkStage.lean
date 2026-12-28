@@ -35,8 +35,9 @@ theorem walkAttempt_spec (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b : List B
       context w k r t b p := rfl
   have tapes : (context w k r t b p).tapes = ready n m r t b p := rfl
   have h := walkProbe_spec w k r t b p q (Pulse.clearAt (Pulse.shift m s).1 d)
-  simp only [walkAttempt,walkMasks_eq,attempt,tapes,shiftMarker_eq,same,required_eq,allowed_eq,h.1]
-  exact ⟨rfl,h.2⟩
+  simp only [walkAttempt,walkMasks_eq,attempt,tapes,shiftMarker_eq,same,required_eq,allowed_eq]
+  refine ⟨?_,h.2⟩
+  rw [h.1]
 
 /-- Recover the instruction count once. The initial cell and
 the objective tape use the same execution as the opening bill. -/
@@ -57,8 +58,9 @@ theorem walkBoot_spec {r : ℕ} (t b : List Bool) (k : Bus (m+1)) (p : ℕ)
   obtain ⟨out,cost⟩ := Storage.play_spec n m r t b
   dsimp only
   rw [← Spindle.bootHeads_eq]
-  simp only [walkBoot,Spindle.bootHeads,sizes,Extent.recover_eq t len,u,out]
-  exact ⟨rfl,Nat.add_le_add_left cost p⟩
+  simp only [walkBoot,Spindle.bootHeads,sizes,Extent.recover_eq t len,u]
+  refine ⟨?_,Nat.add_le_add_left cost p⟩
+  rw [out]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.walkMasks_eq
