@@ -118,6 +118,36 @@ def positive(n, k, graph, padded):
             for a in range(blocks(k))]
 
 
+def matrix_pairs(n, k, graph, padded):
+    """Recompute paid pairs from the numbered input, including ignored loops."""
+    rows = [[i == j or (j, i) in graph for j in range(n)] for i in range(n)]
+    for a in range(blocks(k)):
+        if a < k:
+            i = j = a
+        elif a < k+k*k:
+            i, j = divmod(a-k, k)
+        else:
+            i = j = a-k-k*k
+        for x, y in product(range(n+1), repeat=2):
+            edge = (x < n and y < n and x != y and (rows[x][y] or rows[y][x]))
+            same = i == j and x == y and x < n
+            ordered = edge and ((i < j and x < y) or (j < i and y < x))
+            if same or ordered or (padded and x == y == n):
+                yield 2*(a*(n+1)+x), 2*(a*(n+1)+y)+1
+
+
+def realize(total, edges, chosen):
+    """Rows, cells and columns are contiguous in increasing block order."""
+    used = {a for e in chosen for a in e}
+    order = [a for a in range(0, total, 2) if a not in used]
+    order.extend(a for e in sorted(chosen) for a in e)
+    order.extend(a for a in range(1, total, 2) if a not in used)
+    pos = {a: i for i, a in enumerate(order)}
+    assert len(order) == len(pos) == total
+    assert all(pos[a] < pos[b] for a, b in edges)
+    assert edges.intersection(zip(order, order[1:])) == chosen
+
+
 def feasible(edges, chosen):
     # Each unmatched lower vertex is a source, each unmatched upper a sink.
     # On contracted pairs repeatedly remove an arbitrary source.
@@ -185,14 +215,20 @@ def check(n, k, graph, stats):
     for padded in (False, True):
         candidates = positive(n, k, graph, padded)
         good = {e for row in candidates for e in row}
+        assert good == set(matrix_pairs(n, k, graph, padded))
         assert good <= edges
         found = full(k, edges, candidates, stats)
         expected = cliques | ({(n,)*k} if padded else set())
         assert len(found) == len(expected)
         assert {tuple(v//2 % size for v, _ in sorted(s)[:k]) for s in found} == expected
         stats['padded full' if padded else 'unpadded full'] += len(found)
+        if padded:
+            skip = int(k > 0)
+            assert len(found) - skip == len(cliques)
+            assert (skip < len(found)) == bool(cliques)
         # At a tight score even a zero-price extra arc must be impossible.
         for chosen in found:
+            realize(2*size*blocks(k), edges, chosen)
             starts, ends = set(dict(chosen)), set(dict(chosen).values())
             for a, b in edges:
                 if a not in starts and b not in ends:
