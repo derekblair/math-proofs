@@ -206,16 +206,12 @@ claimed.
 
 ## Formalization status
 
-**Tranche 81 is PARTIAL, UNVERIFIED.** The proposed [strict reader
-proof](HasseStrictIndex.lean) gives indexed access to every compiled
-step of a regenerated submission. On an antichain this would recover
-the words of all twelve width packets. Strict acceptance of the
-unchanged guides remains open. On the empty input [Python, Node and
-C](#strict-slices-and-cube-coverage) checked 582,451,144,267,308
-distinct positions, some in parallel from calculated states. There
-is no gap in the first 582,446,611,078,478 steps. There are 73,036
-gaps left. Full Lean execution and individual observation of every
-step remain open.
+**Tranche 82 is PARTIAL, UNVERIFIED.** The [strict reader](HasseGuideAcceptance.lean)
+would accept the twelve original width packets on every antichain.
+An [ordered observer](#unchanged-guides-and-doubling-coverage)
+would process indexed ranges and execute their gaps in order.
+Full Lean execution and individual observation of every step
+remain open.
 The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
 before these changes.
@@ -2616,6 +2612,58 @@ but excluding 10,774,800,961,130,038.
 
 The second row includes the first. The [verification record](../../../VERIFY-187.md#tranche-81-strict-slices-and-cube-coverage)
 describes the tests, the outstanding Lean run and the pending PDF rebuild.
+
+## Unchanged guides and doubling coverage
+
+**Tranche 82 is PARTIAL, UNVERIFIED.** An empty tape can be absent
+or already have a key. The affine predictor zips two ordered lists
+of tapes. Even when the interpreted stacks agree, a missing key can
+change which tapes it pairs. [Seeking from the header](HasseFrozenReach.lean)
+would give unique keys, constant positive spans and alternating
+blocks on the work tapes. A nonempty unary work tape must then
+consist of a single block.
+
+The [product proof](HasseGuideProduct.lean) first installs all
+five keys in the order determined by the actual writes. With
+counter height $m+3$ and row width $w>0$, this leaves heights
+$(m+2,1,w)$ on the counter, saved stack and destination. Each
+[return in five bands](HasseGuideTurn.lean) changes these by
+$(-1,1,w)$. At row $0\le i\le m$ the residual counter still has
+$m+1-i>0$ marks. The [cycle check](HasseGuideCycle.lean) verifies
+the seed and the shift of the entire ordered file and specializes
+it at $m+1$. The last row and restoration are flat. This includes
+$w=1$ and a middle cycle of length one.
+
+For any empty greedy core, [unchanged](HasseGuideAcceptance.lean)
+would check the twelve submitted guides at the actual paired labels,
+with no retry or regrouping. Its index would recover the compiled
+step and expected word at each offset and miss at the exact end.
+[withWidth](HasseGuideStream.lean) would put the same packets
+between a strict prefix and a strict suffix at the two known cuts.
+The suffix resumes on the reader's returned stacks. The expected
+result at first halt is the encoding of $n!$.
+
+An [ordered observer](HasseObserveGaps.lean) would handle overlapping
+or repeated requests by indexing each position in their union once
+and executing the gaps directly. Its accumulator passes from one
+method to the next. For a valid schedule [configurations](HasseGuideObservation.lean)
+would recover the result of observing both complete configurations
+of every step, in order. A reversed or out-of-bounds range would
+reject the schedule.
+
+[Python](check_guide_files.py) checked 784 ordered files, including
+all 512 initial subsets of the nine potentially absent keys at
+scale three and zero labels. It checked 2,352 cycles and rejected
+eight faults. The model uses the local width code. It does not test
+the two embeddings in the paired controller or earn any coverage.
+
+For the empty input let $x=66283^3$. Each of the three doublings
+at level $d=0,1,2$ has five loops of length $2^d x+1$ including
+the failed read. Each loop is divided into $10\cdot 2^d$ slices.
+The proposed [union calculation](HasseDoubleUnion.lean) would give
+one shrinking gap up to the width exit, empty after slice 350.
+[Each live offset](HasseDoubleLanes.lean) corresponds to a unique
+bit of a vector in a page. The failed read has no bit.
 
 ## Near-optimal jump score histograms
 
