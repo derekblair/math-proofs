@@ -607,6 +607,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPulsePositions \
         URMPulseSource \
         URMPulseMask \
+        URMPulseDown \
+        URMPulseUp \
+        URMPulseRun \
         URMBestOracle; do
       lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
     done
@@ -626,6 +629,6 @@ for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundar
     urm-gather-audit.py urm-compression-audit.py urm-code-audit.py urm-table-scan-audit.py \
     urm-stream-audit.py urm-trial-audit.py urm-spool-audit.py urm-operand-audit.py urm-job-audit.py \
     urm-index-tape-audit.py urm-attach-audit.py urm-fused-audit.py urm-handoff-audit.py \
-    urm-dispatch-audit.py urm-counter-tape-audit.py urm-width-bank-audit.py urm-forward-audit.py; do
+    urm-dispatch-audit.py urm-counter-tape-audit.py urm-width-bank-audit.py urm-forward-audit.py urm-pulse-audit.py; do
   python3 "$dir/$file"
 done
