@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--449}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--467}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -77,7 +77,11 @@ at $128$ edges and $40$ incidences.
 Sections 438--449 show that at $127$ edges five or more blanks
 require forty incidences and six blanks allow at most twenty
 private vertices. At $128$ edges five blanks and $39$ incidences
-require exactly twenty private vertices.
+require exactly twenty private vertices in this intermediate count.
+Sections 450--460 exclude this last case at $128$ edges and
+give a uniform bound of twenty private vertices at six blanks
+from $126$ to $130$ edges. Sections 461--467 force degree eight
+on every blank and private vertex at $(t,p,s)=(5,21,39)$.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -6256,9 +6260,367 @@ The last column also uses Sections 263--264.
 These are necessary conditions only. At $128$ edges the list
 still permits $(5,20,39)$ and $(6,21,41)$.
 
+\section*{Five blanks at 128 edges (Sections 450--451)}
+
+Take $e=128$ and $(t,p,s)=(5,20,39)$. Keep the notation of
+Section 442, call the triple $x$ and put $K=H-J$. The deficit off
+$U$ is $S-56$. Thus Section 438 gives
+\[
+ w=4a+M\ge\max(38+4i,2+5i+3H).
+\]
+Repeat Section 443 with this change, taking $N$ even and $K\le2z$.
+Trying $J$ after both weight bounds and $6M\le120+4H$ gives 706
+comparisons. The 33 remaining tuples $(i,a,M,N,F,J,H)$ have eleven
+distinct choices of $(i,a,N,F)$. For $v\in Z$ let $f(v)$ count
+its neighbors in $B$. Then $f(v)\le h(v)+i$.
+
+Seventeen tuples have $i=0$, $z=4$ or 5 and $N\ge2z$. Each gives
+\[
+ F>a(z-3),\qquad 2K+2z<2F+N+4.
+\]
+Some member of $B$ sees an independent set $I$ of size $z-2$ in $Z$.
+The remaining two vertices in $Z$ are nonadjacent, since otherwise
+there are at most $1+|I|$ edges. They share at least
+$r=N/2-|I|\ge2$ neighbors in $I$.
+
+Delete $x$ and its neighbors. The remaining 28 vertices include $Z$
+and have independence cap seven. Deleting two nonadjacent vertices
+and their neighbors leaves at most seventeen by independence cap
+five. Thus a nonadjacent pair with $c$ common neighbors has degree
+sum at least $9+c$. On $Z$ the remaining degrees are at most
+$5+h(v)-f(v)$. Apply the bound first to the pair outside $I$ and
+then to two of their common neighbors in $I$. In the sum of $h-f$
+they give at least $r-1$ and one respectively. All other terms are
+nonnegative. This gives $K\ge F+r$, a contradiction.
+
+\section*{The path and the stars (Sections 452--453)}
+
+\begin{proposition}
+At 128 edges five or more blanks require at least forty incidences
+in a passing long layer.
+\end{proposition}
+
+\begin{proof}
+By Sections 166, 304 and 441 it remains to exclude $(5,20,39)$.
+After the preceding calculation just one tuple has $i=0$. It has
+$a=z=4$, $N=6$, $F=8$ and $J=4$. Each vertex of $Z$ sees two in
+$B$. Since $N>z$ there is a path of length two in $Z$. Its ends
+see the same pair in $B$, complementary to the pair seen by the
+middle vertex. The first pair shares $x$ and the two ends, the
+second $x$ and the middle vertex. Section 391 gives $J\ge3+2$.
+
+The fifteen tuples with $i=1$ have $z=3$ twice and $z=4$ thirteen
+times. In each $F\ge9$, $F>a(z-2)$ and $N\ge2(z-1)$. Some member
+of $B$ sees $z-1$ independent vertices in $Z$, forcing a star with
+$N=2(z-1)$. At $z=3$ the center and one leaf see at most five
+members of $B$ between them, the other leaf at most three.
+
+At $z=4$ the tuples with $N=6$ give $F\ge10$ and $J\le5$. If the
+center sees $d$ in $B$, each leaf sees at most $\min(3,4-d)$.
+Thus $d=1$ and all leaves see the same three. Each pair among the
+three shares $x$ and the three leaves. Summing Section 391 gives
+$2J\ge12$.
+\end{proof}
+
+The check \texttt{eight128.py} tries the eleven choices with all
+labeled triangle-free graphs on $Z$, giving 155 cases. It lists
+754 ways for members of $B$ to see independent sets with total
+$F$ and $f(v)\le2+i$. Of $29{,}124$ assignments on $B$ tested
+against Section 391, the passing ones give $7{,}404$ extensions
+to $Z$ with the required sums and $f(v)\le h(v)+i$. All fail the
+pair test of Section 451 after deleting $x$ and its neighbors.
+
+\section*{Six blanks exclude a double (Sections 454--459)}
+
+\begin{proposition}
+If $t=6$ and $p=21$, no vertex carries exactly two marks.
+In particular $s\ge42$.
+\end{proposition}
+
+\begin{proof}
+Suppose a double $d$ carries marks $a,b$, with private groups
+$A,B$ respectively. Call $d$ silent if it misses all blanks.
+Three of the six private groups are small,
+of size three, and three are full, of size four. Any independent
+three blanks see at least two members of each small group and
+at least three members of each full group. Otherwise we could
+adjoin two missed members and violate Section 35.
+
+The blanks missed by $d$, together with $A$ and $B$, have
+independence cap four by adjoining $d$ in Section 35. Thus if
+a blank sees both $r\in A$ and $s'\in B$, any independent three
+blanks missed by $d$ must see at least one of $r,s'$. Indeed,
+$r,s'$ are nonadjacent by triangle freedom.
+
+Use the free blanks of Section 412. With none free, every blank
+meets all six groups. The full groups need at least $24$ contacts
+together, leaving room for just three blank edges. With a free
+blank and three blank edges, some small group costs at most five
+and misses an edge by Sections 413--414. With a free blank and
+at least four edges, some small group costs four, so it misses
+two adjacent blanks of degree at least two. Both are free.
+By Section 412 at most $24-12-2=10$ internal incidences are
+possible in this case. At ten, all three small groups would cost
+four and miss the same two blanks by Section 414. This requires
+$10+12+2+2\le24$. Consequently the blanks have three or four
+edges. None is isolated by Section 414.
+
+\paragraph{The matching.}
+At three edges all degrees are one. If two blanks are free, the
+small groups cost between fifteen and sixteen together. At fifteen
+all three groups miss both free blanks by Section 413, requiring
+$6+15+2+2\le24$. Thus the costs are $5,5,6$, and each free blank
+has just one place left. A silent double needs two small groups
+costing at least twelve together by Sections 60 and 63, impossible.
+If $d$ meets a free blank it must supply the marks of both groups
+costing five. The other free blank is then isolated in the graph
+on the five missed blanks and $A,B$. Removing it leaves ten
+vertices with independence cap three, impossible.
+
+Now suppose no blank is free. Each meets every small group
+exactly once by the budget $6+24+18=48$. Since $d$ is silent,
+$A,B$ are small. Give each blank an $A$ color and a $B$ color
+by its unique neighbors in these groups. Adjacent blanks have
+different colors in each group. No independent three have the
+same color in either group.
+
+Name the blank edges $xf,y\ell,uv$. Applying the second
+independence bound at $u$ to $f,\ell,v$ gives, up to symmetry,
+a shared $A$ color at $f,u$. We claim $f,v$ share a $B$ color.
+At $f$ apply the same bound to $x,\ell,v$ and $x,y,v$.
+Both triples miss its $A$ neighbor, since neither $\ell$ nor
+$y$ can share the color of $f,u$. Its $B$ neighbor misses $x$
+and cannot see both $\ell$ and $y$, so it sees $v$. Apply
+the claim again at $v$ with $f$ sharing its $B$ color.
+Now $v,x$ share an $A$ color. Both $y,\ell$ avoid the two
+$A$ colors used by $f,u$ and $v,x$. This leaves just one
+color for the edge $y\ell$.
+
+\paragraph{The path.}
+With four edges the two adjacent free blanks each have degree
+two and the other four have degree one. Write $f,x,y,\ell$
+for the path and $uv$ for the remaining edge. Each blank sees
+at most four members of the full groups. A leaf has a blank
+neighbor and sees every small group. A center has two blank
+neighbors and a free place. It either sees a small group or
+has a second free place by Section 412.
+The full groups require at least $24$ contacts, so each receives
+eight and each blank supplies four. A leaf sees each small group
+exactly once, and a center has at most one small group contact
+in total.
+
+Fix a full group. By Section 35 four blanks have distinct single
+contacts there and the remaining two have two each. For a blank
+with two contacts, the two blanks with the corresponding single
+contacts must be adjacent. Otherwise these three blanks would be
+independent and see only two members of the full group.
+
+If $f$ sees two members, the single contacts with those members
+occur at $y,\ell$ or at $u,v$, since $x$ is adjacent to $f$.
+In the latter case the other blank with two contacts is one of
+$x,y,\ell$. It must also repeat the pair at $u,v$, since no edge
+on $x,y,\ell$ avoids both that blank and its neighbors.
+The two blanks with two contacts and $u$ would
+be independent, seeing only two members. Hence $f,\ell$ together
+see at most two members in all cases, by symmetry. Each of $u,v$
+therefore has a neighbor in the group missed by $f,\ell$.
+
+Consequently $u$ must share a neighbor with $f$ or $\ell$ in a
+small group among $A,B$. Otherwise we could choose one neighbor
+of $u$ in each group missed by $f,\ell$. Both miss $v$, so the
+triple $f,\ell,v$ violates the second independence bound.
+The same argument applies to $v$. If $f,u$ share such a neighbor,
+$y$ must meet that small group since $f,y,u$ are independent.
+If $\ell,u$ share one, $x$ must meet that group.
+
+Suppose $d$ sees $x$. Then $x$ misses each small group among
+$A,B$. Indeed if it meets any small group it has just one place
+left, so $d$ must supply both other small marks. Thus both $u,v$
+must share with $f$, in different small groups by triangle freedom.
+This would require $y$ to meet two small groups.
+
+It follows that $d$ is silent. Both $A,B$ are small. Suppose
+$f,u$ share a neighbor in $A$. Then $y$ sees $A$ and misses $B$.
+At $f$ the independent triple $\ell,x,v$ misses its $A$ neighbor.
+Its $B$ neighbor misses $x$ and cannot see $v$, since that would
+require $y$ to see $B$. Thus $f,\ell$ share a neighbor in $B$.
+Now $v$ cannot share there, so $\ell,v$ share in $A$. Each
+center must use the third member of $A$ by triangle freedom and
+the independent triples $f,y,u$ and $\ell,x,v$. This contradicts
+$xy$. With doubles excluded the seven positive vertices carry
+at least $21$ marks besides those on the private vertices.
+\end{proof}
+
+\section*{A uniform bound at six blanks (Section 460)}
+
+\begin{proposition}
+For $126\le e\le130$ a passing layer with six blanks has
+at most twenty private vertices.
+\end{proposition}
+
+\begin{proof}
+Section 56 gives $p\le21$. At equality, Sections 454--459
+leave seven vertices of label size at least three. If $r$
+have size four then $s=42+r$. Section 228 gives
+\[
+ r(264-2e)+4e+4(75+r)\le816.
+\]
+Even $r=1$ would require $568+2e\le816$. Hence all seven
+are triples. At $126$ edges apply Sections 342--346, and at
+$127$ apply Section 448. At $128$ or more every triple sees
+another by Section 371, and at most one by Section 416.
+Their degree sum within the seven would be odd.
+\end{proof}
+
+\section*{How much the two triples can cost (Sections 461--463)}
+
+\begin{proposition}
+Suppose $(t,p,s)=(5,21,39)$ in the long test. There are two
+triples and six doubles. Write $C=P+R$ in the notation of
+Sections 307--308. Then
+\[
+ C-2+4q\le w<C+2+4q.
+\]
+Every blank and every private vertex has degree eight.
+\end{proposition}
+
+\begin{proof}
+Let $\delta$ be the deficit off the positive support.
+The second weight inequality in Section 308 uses only
+$s=39$ and the upper bound on blank degrees. It gives
+\[
+ w\ge C-2+2G\ge C-2+4q+6\delta.
+\]
+Since $P\ge p+12$ we have $C\ge33$. A four-mark label would
+cost three in $q$ and force $w\le36$ as in Section 438. Thus
+the eight positive vertices of total weight ten consist of two
+triples $x,y$ and six doubles $D$. It remains to show the strict
+upper bound, which will also force $\delta=0$. Suppose instead
+that $w\ge C+2+4q$. By parity $w\ge36+4q$.
+
+\paragraph{The cost of a side.}
+For the three marks of a triple write $g$ for their private
+count and $k$ for the number of doubles supported on them.
+Each row restricted to these marks has at most six entries by
+Section 35. Thus $g+2k\le15$ after reserving three places for
+the triple. We claim
+\[
+ C\le36\quad\Longrightarrow\quad g+k\le12.
+\]
+Otherwise $g\ge11$. If all copies of the triple miss the blanks,
+the five blanks, $g$ private vertices and $k$ doubles have
+independence cap five by adjoining a copy in Section 35.
+This permits at most seventeen vertices. Hence some copy sees
+a blank. At least two of these private groups are full, each
+already requiring six contacts. The new contact adds at least
+two to $P$ above the baseline of $33$, and two to $R$.
+Finally, at $C\le34$ all six doubles have distinct labels.
+The two marks of a repeated pair have at least five private
+vertices, since the other four have at most sixteen. Section 182
+then requires at least $5+5-8=2$ contacts with blanks.
+
+\paragraph{Separated triples.}
+Let $B,E$ be the neighborhoods in $D$ of $x,y$, of sizes
+$a,b$. Put $M=2e(D)$ and let $i,j$ be the degrees of $x,y$
+above five, so $q=i+j$. If the triples are nonadjacent,
+Section 439 gives
+\[
+ w=4(a+b)+M<38+4q.
+\]
+Thus $w=36+4q$ and $C\le34$. Put $z=6-|B\cup E|$.
+Since $|B\cap E|\le q$, we have $M\ge12+4z$.
+
+If $z=0$, at least six edges cross from $B$ to $D\setminus B$,
+as the latter set lies in $E$. At least two vertices there
+see two or more in $B$, since otherwise at most
+$a+(6-a)-1$ edges fit. Two distinct labels in $B$ cover the
+three marks outside the label of $x$. Thus both vertices use
+only marks of $x$. Their labels together force $y$ complementary
+to $x$. Now the two slot bounds give $21+2\cdot6\le30$.
+
+If $z>0$, a common neighbor in $D$ would see only the $z$
+missed vertices within $D$. Its deletion gives $M\le12+2z$,
+impossible. Hence $B,E$ are disjoint and
+$M=12+4(z+q)\le18$, forcing $z=1$ and $q=0$. Say $a\ge3$.
+Each vertex of $D\setminus B$ sees at most two in $B$ by
+Section 391, and at most two edges fit inside $D\setminus B$.
+All three must therefore see two in $B$. Their labels then fit
+the three marks of $x$, making them independent, impossible.
+
+\paragraph{Four contacts (Section 464).}
+The triples are adjacent with complementary labels. Thus
+$w=4(a+b+2)+M$. Let $k,l$ count doubles fitting their
+respective labels. By the slot bounds and the private count,
+\[
+ a+b\le k+l\le4.
+\]
+At $a+b=4$ the cost bound gives $C\ge37$, forcing $q=0$
+and $M\ge16$. Every fitting double is in $S=B\cup E$.
+One side has $g\ge11$. Its doubles have distinct labels,
+since a repeated pair permits at most six private vertices on
+its two marks by Section 282. Each vertex of $D\setminus S$
+therefore sees at most one in this side and at most two in the
+other.
+
+The graph on $S$ has maximum degree one. Each vertex already
+shares its triple with the opposite triple, leaving room for
+at most one further common neighbor by Section 391.
+If the two outside doubles are adjacent they send at most four
+edges into $S$ together, giving $M\le14$. Otherwise, for an
+outside double seeing $n\le3$ in $S$, at most $4-n$ edges fit
+inside $S$. Thus $2e(S)+4n\le14$. Averaging over the two
+outside doubles gives $M\le14$ again.
+
+\paragraph{Three contacts (Sections 465--466).}
+We are left with $a+b=3$, $q=0$ and $M=16$ or $18$.
+Say $a\ge2$. At $M=16$ we have $C\le34$. The labels of two
+members of $B$ intersect. We show they have at least two common
+neighbors in $D$. If they have just one, let $u$ count the
+vertices missed by both among the other four. They send $5-u$
+edges to the four. Their common neighbor sees at most $u$ of
+the four, leaving at most two edges among the other three.
+This gives at most seven edges. With no common neighbor equality
+requires two neighbors each and all four edges between the
+neighborhoods. Each neighborhood uses at least three marks by
+distinctness. These sets are disjoint and hence exhaust the
+six marks, forcing the original two labels disjoint as well.
+So there are two common neighbors, both using only marks of
+$x$. This gives $k+l\ge4$, contradicting the cost bound.
+
+At $M=18$ each double has degree at least three in $D$ by
+deletion. Then $3a\le2(6-a)$ by Section 391, so $a=2,b=1$.
+Inside $B\cup E$ there is at most one edge. Its ends would
+each need at least two neighbors among the other three doubles,
+impossible. Thus all nine edges cross. One label in $B$ and
+one in $E$ use four marks, leaving only two for the three
+opposite doubles. Section 282 permits at most four private
+vertices on this pair, against at least five.
+\end{proof}
+
+\section*{Remaining long-row combinations (Section 467)}
+
+Remove $(5,20,39)$ at $128$ edges and $(6,21,41)$ at $128$
+and $129$. The last column also uses Sections 263--264.
+\[
+\begin{array}{c|r|r|r}
+ e&\text{Section 449}&\text{Section 467}&\text{external}\\ \hline
+ 126&401&401&400\\
+ 127&389&389&387\\
+ 128&308&306&304\\
+ 129&201&200&199\\
+ 130&94&94&94\\ \hline
+ &1393&1390&1384
+\end{array}
+\]
+The lists still allow $(5,21,39)$ at $129$ and $130$, now with
+degree eight on all 26 blanks and private vertices.
+The checks \texttt{six41.py}, \texttt{six\_pairs.py} and
+\texttt{contact\_limits.py} replay the contact arguments and
+the inventory. They give necessary conditions only.
+
 \medskip
-\noindent Tranche 73 is partial and Lean is UNVERIFIED.
+\noindent Tranche 74 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 449.
+coordinator builds through Section 467.
 \end{document}
