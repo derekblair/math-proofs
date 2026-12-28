@@ -16310,4 +16310,172 @@ storage, indexing, formulas, arithmetic, wiring
 and control remain open. The coordinator's build,
 axiom audit, kernel replay and PDF update are pending.
 \endgroup
+
+\page{Finding components in a raw arc stream}
+\begingroup\small
+Section 331 defeats the test for complete bipartite
+components. A different test asks how much each
+component would cost in records per distinct arc.
+We first need a common name for all its vertices.
+
+\head{Conventions.}
+Write $N$ for the input lists on $n$ vertices,
+$e$ for their combined length and $E$ for the number
+of distinct directed arcs. Set $h=\lceil\log_2(n+1)\rceil$.
+Repeated occurrences count separately in $e$. A
+colouring is closed if it agrees across every arc,
+regardless of orientation. The construction of names
+does not require symmetry.
+
+\head{A list per name.}
+Initially each vertex names itself. In input order
+read the names $i,j$ of the source and target.
+If they differ, move the shorter list to the front
+of the longer and give its vertices the winning name.
+The target wins ties. Empty the losing list.
+The lists stay disjoint with total length $n$.
+A step equates the endpoint names and preserves
+every old equality. It also preserves
+$g(\mathrm{tag}(x))=g(x)$ for any colouring $g$
+agreeing on all arcs read so far.
+
+Thus the final name $\nu$ is constant across arcs
+and $g(\nu(x))=g(x)$ for every closed $g$. These
+two assertions in \code{MomentLink} characterize the
+weak components. Taking $g(y)=[\nu(y)=\nu(x)]$
+also gives $\nu(\nu(x))=\nu(x)$.
+
+\head{Name writes.}
+Sum the binary lengths of the current list sizes
+over vertices, using each vertex's own list.
+Every moved vertex sees its size at least double.
+All other summands are nondecreasing. The sum
+starts at $n$ and never exceeds $nh$, so the
+number $m$ of changed names satisfies $n+m\le nh$.
+Repeated arcs need a test but cannot move a name twice.
+\endgroup
+
+\page{Four banks and one serial image}
+\begingroup\small
+Each vertex address holds four fields of $h$ bits.
+The tag names the list containing that vertex.
+The head and size describe the list bearing that
+address as its name. The link points to the next
+vertex in the list containing the address.
+A missing pointer has code $n$. In particular
+the tag and the head can differ.
+
+\head{Splicing by links.}
+Suppose $i$ loses to $j$. Follow exactly the stored
+size of $i$ from its head, changing the visited tags
+to $j$. Replace the last link with the old head of
+$j$. Set the head of $j$ to the old head of $i$,
+clear the head of $i$, add the sizes and zero the
+losing size. The traversal lemma uses distinctness
+of vertices in the losing list. Every other list
+keeps its links by disjointness. The winning list
+therefore represents precisely the concatenation
+of Section 333.
+
+\head{Columns.}
+For unequal tags, one comparison and one addition
+use $2h$ columns. The sum fits since it is a new
+list size at most $n$. The complete sweep has the
+same final names and the same $m$ changes as the
+list model, with at most $2he$ arithmetic columns.
+The indexed accesses are still charged by an
+allowance.
+
+\head{Transmission.}
+\code{MomentLink.send} serializes the final banks
+into $4nh$ cells, stamps the tape, samples the changed
+prefix and reloads all four fields. The decoded
+banks equal the transmitted ones, the length is
+unchanged and cells from $4nh$ on are preserved.
+The round trip costs $24nh$ operations. The next
+stage takes its names from this decoded image.
+This accounts for transmission of a final state.
+Storage throughout the preceding indexed updates
+remains a separate implementation obligation.
+\endgroup
+
+\page{Counting records by component}
+\begingroup\small
+For a vertex $a$, let $X_a$ be the set of sources
+of arcs into $a$ and $D_a$ the set of targets of arcs
+out of $a$. Use the original mixed labels of
+\code{MomentFusion.plan}. Write $l_a$ for the
+number of distinct left labels on $X_a$ and $r_a$
+for the number of distinct right labels on $D_a$.
+The charge for this batch is
+\[
+ i_a=l_ar_a+|X_a|r_a+|D_a|l_a.
+\]
+The transpose supplies the incoming lists. The
+two sums to be collected at each address $i$ are
+\[
+ I_i=\sum_{\nu(a)=i}i_a,\qquad
+ E_i=\sum_{\nu(a)=i}|D_a|.
+\]
+Unused addresses get zero. Summing down the columns
+gives the original record count $I\le3n^3$ and
+$E\le n^2$, respectively.
+
+\head{Indexed additions.}
+For a nonnegative input column $v$ with total below
+$2^b$, start a bank of $b$-bit zeros. Process the
+vertices once. Add $v(a)$ to the word at $\nu(a)$.
+At each address the stored value plus the pending
+contributions equals the desired total. In
+particular the next sum fits. The carry adder
+in \code{MomentScatter} uses exactly $nb$ columns
+for this pass.
+
+\head{Component test.}
+At a positive integer threshold $d$, put $a$ on
+the first side if $I_{\nu(a)}\le3dE_{\nu(a)}$,
+including equality at zero. Denote the Boolean
+indicator of the remaining side by $f_d$.
+It is closed. As $d$ increases, vertices can
+only leave the remaining side. A single expensive
+batch need not disqualify a component if the other
+batches leave sufficient room.
+\endgroup
+
+\page{Threshold words inside the future answer}
+\begingroup\small
+Take $k=2+p$, $p>0$, magnitude bound $M\ge1$ and
+$b=2+3h$. Test $d=2^j$ for $0\le j\le h$.
+Both columns of Section 335 fit width $b$. Each
+test multiplies $E_i$ by $3\cdot2^j$ and compares
+the result with $I_i$ by carry. Indeed
+\[
+ E_i<2^{2h},\qquad 3\cdot2^j<2^{h+2},
+ \qquad E_i(3\cdot2^j)<2^b .
+\]
+Thus \code{Wide.multiply} followed by
+\code{TileController.below} uses $2b(h+2)+b$
+columns per test. The same component may be tested
+at each of its vertices.
+
+\head{One initial probe.}
+Put $u=\mathrm{bits}((nM)^k)$ and $Y=kn(u+1)$.
+At length $v<Y$ the outer probe refuses after
+$3v+1$ operations, leaving the tape unchanged.
+On a fit it costs $3Y+1$. For $n>0$ the inequality
+$2^{2(h-1)}\le n^2\le(nM)^k$ gives $2h\le u+1$.
+The latter holds at zero too. Consequently each
+of $4nh$, $nb$ and $n$ fits separately within $Y$.
+
+\head{Reuse.}
+After the four banks, collect and transmit $E_i$
+and then $I_i$ at the same start address. The two
+additions and round trips cost $14nb$ in total.
+At each threshold stamp and sample the $n$ switches
+for $6n$ more operations. Each stage receives the
+preceding tape and preserves the suffix from $Y$.
+Decoded values passed between stages are logical
+data. The reuse estimate does not allocate all
+of those values simultaneously on the tape.
+\endgroup
 \end{document}
