@@ -71,7 +71,8 @@ theorem Tile.Solid.formulas {bs : Row} {m : ℕ} (h : (Tile.mk bs (m+1)).Solid)
     ∀ b ∈ bs, area b.1 m = (m+1)*(b.1.size 0 + b.1.size m)/2 := by
   have pos : bs.all (fun b => b.1.positive m) = true := h
   constructor
-  · simp only [WordRuns.visit,pos,ite_true]
+  · rw [WordRuns.visit]
+    exact if_pos pos
   · intro b mem
     have p := List.all_eq_true.mp pos b mem
     simp only [Span.positive,decide_eq_true_eq] at p

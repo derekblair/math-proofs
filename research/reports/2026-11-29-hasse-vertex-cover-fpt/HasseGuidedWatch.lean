@@ -75,7 +75,8 @@ theorem packets_watch {eq : MatchPC L} {xs : List Packet} {u : State K L Tally}
           supply P (xs.flatMap Packet.words) s = some r ∧
           cfg r.pc (memory r.stacks 0) = cfg u.pc (memory u.stacks 0) := by
   obtain ⟨_,p,start,⟨edges,links,words⟩,_⟩ := packets_ok ok
-  cases start
+  have sp := Option.some.inj start
+  subst p
   refine ⟨edges,links,words,?_⟩
   intro B see f agree a
   obtain ⟨r,pass,last⟩ := watch_linked (s := s) links see f agree a

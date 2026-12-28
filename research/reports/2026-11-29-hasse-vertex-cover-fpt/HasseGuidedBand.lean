@@ -31,13 +31,13 @@ private theorem guard_band (pos : n.positive m = true)
   change (if z = word ds then some ds else none) = some ds ↔ z = word ds
   by_cases e : z = word ds
   · rw [if_pos e]; exact iff_of_true rfl e
-  · rw [if_neg e]; exact iff_of_false (by contradiction) e
+  · rw [if_neg e]; exact iff_of_false (by intro h; cases h) e
 
 private theorem accept_band (pos : n.positive m = true)
     (ok : compiledIssue P l m n v = some (pc,w,ds))
     (ret : n = Span.one ∨ back eq l pc = true) :
     readBand P eq m l v (n,word ds) = some (pc,w) := by
-  simp only [readBand,pos,ite_true,ok]
+  rw [readBand,if_pos pos,ok]
   exact if_pos ⟨(guard_band pos ok _).mpr rfl,ret⟩
 
 theorem readBand_ok {b : Band} {r : Position K L}
