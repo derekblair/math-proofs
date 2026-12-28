@@ -3,6 +3,8 @@
 Use the old file interpreter for execution. Replay every field at its live
 cursor and every selector on a clone of its full incoming pack. Summing the
 individual maxima covers every tuple of independently chosen pauses.
+Check elementary selector counts and charges on that same replay, from
+the individual calls through each suffix of the solve.
 """
 from collections import Counter
 from copy import deepcopy
@@ -33,7 +35,7 @@ def run(m, s, r, mode, rng, stats):
     program, bank = raw.Tape(bits[:t]), raw.Tape(bits[t:])
     kit = tuple(map(raw.marks, (c, m, d, r)))
     first, j = program.field, 0
-    readers, picks, packs = [], [], []
+    readers, picks, packs, issues = [], [], [], []
     boundary = retained = 0
     limit = 2*(a+r*c)+5*(d+c)+t+c+m+2*r+d
     extra = 7*t+5*(2+2*(c+m+r))+3*(m+2*a+6*d)+2*(r+2*r*c+6*c)
@@ -72,14 +74,18 @@ def run(m, s, r, mode, rng, stats):
             machine = control.Controller(shadow, Head(flags.copy()))
             heads = (*shadow.heads, machine.rows, machine.dst)
             peak = cells(*heads)
+            actions = paid = 0
             while machine.pc != control.HALT:
-                for _ in relay.actions(machine):
+                for charge in relay.actions(machine):
                     peak = max(peak, cells(*heads))
-                    stats["selector_actions"] += 1
+                    actions += 1
+                    paid += charge
                 stats["selector_steps"] += 1
             assert peak <= len(flags)+2*len(self.source.live)+6*self.width
-            picks.append(peak)
+            start = self.work
             result = super().capture(flags, ledger)
+            assert actions <= paid == self.work-start
+            picks.append((peak, actions, paid))
             assert control.snapshot(shadow) == control.snapshot(self)
             assert result == (machine.dst.live if machine.locked else None)
             return result
@@ -89,7 +95,12 @@ def run(m, s, r, mode, rng, stats):
         last = j == r
         assert (len(readers), len(picks)) == ((3, 2) if last else (7, 5))
         assert (dst is packs[0].source) == (not last)
-        measured = boundary+sum(readers)+sum(picks)
+        peaks, counts, charges = zip(*picks)
+        bound = (32*(a+j*c)+9*(m+j)+6 if last else
+                 32*(3*a+2*j*c)+9*(3*m+2*j)+15)
+        assert sum(counts) <= sum(charges) <= bound
+        issues.append((sum(counts), sum(charges), bound))
+        measured = boundary+sum(readers)+sum(peaks)
         assert measured <= limit+extra
         retained += measured
         stats["max_joint"] = max(stats["max_joint"], measured)
@@ -102,12 +113,26 @@ def run(m, s, r, mode, rng, stats):
             retained += cells(dst)
 
     program.field = field
+    ledger = Counter()
     with patch.object(files, "Pack", Pack), patch.object(files, "write", write):
-        trace, rest, _ = files.play(program, bank, kit, Counter())
+        trace, rest, _ = files.play(program, bank, kit, ledger)
     assert not rest and j == r+1
+    # Include the terminal pin even for an empty suffix. The next k blocks
+    # start with r-k registers and scan each growing register file twice.
+    actions = paid = cap = 0
+    for k, (count, charge, bound) in enumerate(reversed(issues)):
+        actions += count
+        paid += charge
+        cap += bound
+        v = (2*k+1)*(r-k)+k*k
+        assert actions <= paid <= cap == 32*((3*k+1)*a+v*c)+9*((3*k+1)*m+v)+15*k+6
+    assert actions <= paid == ledger["pick_work"] <= ledger["file_work"]
+    assert cap <= reserve
+    stats.update(selector_actions=actions, selector_work=paid, selector_bound=cap)
     retained += sum(cells(*p.heads) for p in packs)
     assert retained <= (r+2)*(limit+extra) <= reserve**2
     session = reserve+m*(reserve+64*(a+1))
+    assert (m+1)*cap <= session
     assert (m+1)*(r+2)*(limit+extra) <= session**2
     stats["max_retained"] = max(stats["max_retained"], retained)
     reference = raw.seq.Interpreter(m, s, bits[:t], r, Counter())

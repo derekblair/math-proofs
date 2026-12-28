@@ -997,6 +997,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMFeedRow \
         URMFeedPair \
         URMFeedRestore \
+        URMFeedCollect \
         URMFeedTree \
         URMRosterAdmission \
         URMRosterPump \
