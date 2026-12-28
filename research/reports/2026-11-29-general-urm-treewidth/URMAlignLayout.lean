@@ -22,7 +22,7 @@ theorem middle_length (p : Canon.Pins b n m) :
   simp only [middle,Emit.mask_record,List.length_append,frames_length,mul_one,span,Nat.add_assoc]
 
 theorem raw_vector (d k : ℕ) : Lossless ((raw d).vector k) :=
-  vector_lossless (fun _ => rfl) k
+  vector_lossless (p := raw d) (fun _ => rfl) k
 
 /-- Lossless even for payloads that encode no valid state. -/
 theorem payload_split (x : Bus (rowWidth b n m)) :

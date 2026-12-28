@@ -39,6 +39,7 @@ def pairSum (xs ys : List (State b)) := (xs.map (rowSum ys)).sum
 theorem add_fold (i : ℕ) (xs : List (State b)) (good : ∀ u ∈ xs, Good u) (z : α) (p : ℕ) :
     xs.foldr (fun u => (client b c).insert i (wordOf u)) (z,p) =
       (xs.foldr (addTo c i) z,p+oneSum xs) := by
+  unfold oneSum
   apply Slots.chargeFold xs _ _ (fun u => oneBill u.2.2)
   intro u h y q
   simp only [client,send,insert_eq u (good u h),extraWork,addTo,oneBill,insert_gates]
@@ -47,8 +48,10 @@ theorem pair_fold (xs ys : List (State b))
     (hu : ∀ u ∈ xs, Good u) (hv : ∀ v ∈ ys, Good v) (z : α) (p : ℕ) :
     xs.foldr (fun u t => ys.foldr (fun v => (client b c).pair (pairOf u v)) t) (z,p) =
       (xs.foldr (fun u t => ys.foldr (joinTo c u) t) z,p+pairSum xs ys) := by
+  unfold pairSum
   apply Slots.chargeFold xs _ _ (rowSum ys)
   intro u h y q
+  unfold rowSum
   apply Slots.chargeFold ys _ _ (fun v => twoBill u.2.2 v.2.2)
   intro v g w r
   simp only [client,send,join_eq u v (hu u h) (hv v g),extraWork,joinTo,twoBill,join_gates]

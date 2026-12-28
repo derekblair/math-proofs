@@ -37,7 +37,7 @@ theorem prefix_eq (x : Bus (rowWidth b n m)) :
     (pull b (List.ofFn x)).value = rowMask b n m x ∧
       (pull b (List.ofFn x)).rest.length = b*(1+fieldWidth b n m)+m*(1+3*fieldWidth b n m) := by
   have eq := payload_split (b := b) (n := n) (m := m) x
-  rw [flags_eq] at eq
+  simp only [flags_eq] at eq
   rw [eq,pull_spec]
   refine ⟨rfl,?_⟩
   rw [List.length_append,middle_length,Sequential.frames_length,span]

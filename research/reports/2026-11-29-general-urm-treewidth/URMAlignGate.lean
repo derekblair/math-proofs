@@ -45,7 +45,8 @@ def two (cached : Bool) (xs ys bits : List Bool) :=
 theorem one_eq (x : Bus (rowWidth b n m)) (z : Fin (b+(m+1)) → Bus (slotDepth b b (m+1))) :
     one b n m (List.ofFn x) (Offer.flat z) =
       ((insertGate b n m x z).value,singleFee b n m+unaryFee b n m) := by
-  simp only [one,child_eq (b := b) (n := n) (m := m),Offer.unary_eq,probes_eq,
+  simp only [one,child_eq (b := b) (n := n) (m := m),Offer.unary_eq,
+    probes_eq (b := b) (m := m+1) (flags ((Canon.layout b n m).parse x)) (fun i => z (finSumFinEquiv i)),
     leftSlots_eq,(positions_spec b (m+1)).2.2,unaryFee]
   exact congrArg (fun a : Bool × ℕ => (a.1,a.2+unaryFee b n m)) (single_eq b n m x z)
 
@@ -58,7 +59,8 @@ theorem two_eq (x : Bus (rowWidth b n m)) (y : Bus (rowWidth b k j))
       ((joinGate b n k m j x y z).value,jointFee b n k m j+pairFee b n k m j) := by
   intro p u
   simp only [two,child_eq (b := b) (n := n) (m := m),child_eq (b := b) (n := k) (m := j),
-    Offer.binary_eq,probes_eq,leftSlots_eq,slots_eq,(positions_spec b (m+j)).2.2,
+    Offer.binary_eq,probes_eq (b := b) (m := m+j) (flags p) (fun i => z (finSumFinEquiv i)),
+    leftSlots_eq,slots_eq,(positions_spec b (m+j)).2.2,
     (positions_spec b j).2.2,pairFee]
   exact congrArg (fun a : Bool × ℕ => (a.1,a.2+pairFee b n k m j)) (joint_eq b n k m j x y z)
 

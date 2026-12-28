@@ -130,10 +130,9 @@ def trip(b, table, tail, park, client, stats):
     return peak
 
 
-def check(b, tables, stats):
+def check(b, tables, stats, tails=(b"\1\0\0", b"\1\1\0\1")):
     k, w = producer.frames.keys.key_limit(b), (7*b+1).bit_length()
     q = 7*(k+1)+2*b+4*w
-    tails = (b"\1\0\0", b"\1\1\0\1")
     lengths = [len(producer.frames.write(b, t))+len(s) for t, s in zip(tables, tails)]
     count = (4*b+2)**(15*b+2)
     for t, n, s in zip(tables, lengths, tails):
@@ -158,10 +157,11 @@ def check(b, tables, stats):
     assert peak <= limit
     stats["schedules"] += 1
     stats["max_selected"] = max(peak, stats["max_selected"])
+    return peak-2  # fresh tag in the tree replay, no stale tag cells
 
 
 def main():
-    small, stats = Counter(), Counter()
+    small, stats, retained = Counter(), Counter(), Counter()
     row = [((producer.slots.OFF,), ())]
     for tables in ([[]], [row], [[], []], [row, []], [[], row], [row, row]):
         check(1, tables, small)
@@ -182,20 +182,38 @@ def main():
         assert not rest
         _, tables = producer.produce(parsed, b, v, s, len(edges), Counter())
         rows = iter(tables)
+        active = 3*b
+        tail = b"\1\1\0\1"
+        r = len(tail)
+        k = producer.frames.keys.key_limit(b)
+        states = (4*b+2)**(15*b+2)
+        table_limit = 2+states*(k+1)+2*b+k*k+14*k
+        load_limit = 7*(k+1)+2*b+4*(7*b+1).bit_length()
+        resident = sum(len(producer.frames.write(b, t))+r for t in tables)
+        allowance = len(tables)*(1+states*(k+1)+r)
+        assert resident <= allowance
 
         def visit(node):
+            nonlocal active
             op, children = node
             subs = [visit(child) for child in children]
             if op[0] in ("add", "join"):
-                check(b, subs, stats)
+                peak = check(b, subs, stats, (tail, tail))
+                active = max(active, peak+(b if len(subs) == 1 else 0))
             return next(rows)
 
         visit(parsed)
         assert next(rows, None) is None
         stats["trees"] += 1
+        source = len(bits)+2  # old suffix and two stale input cells
+        observed = resident+max(source+4*b, source+b+active)
+        assert observed <= source+allowance+4*b+2*(r+table_limit+load_limit)+1
+        retained.update(tables=len(tables), packed_and_tails=resident)
+        retained["max_sample"] = max(retained["max_sample"], observed)
     assert stats["trees"] == 13 and stats["trips"] == 69 and stats["frame_calls"] == 752
     assert stats["singles"] == 140 and stats["pairs"] == 215 and stats["reads"] == 570
     print("Producer frame and load cuts", stats)
+    print("Tree cuts with all supplied tables retained", retained)
 
 
 if __name__ == "__main__":

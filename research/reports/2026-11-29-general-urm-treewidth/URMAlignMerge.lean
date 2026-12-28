@@ -29,7 +29,7 @@ theorem probes_eq (xs : List (Token b m)) :
   | nil => rfl
   | cons x xs ih =>
     simp only [List.map_cons,probes,ih,List.length_cons]
-    congr 1 <;> omega
+    congr 1 <;> first | rfl | omega
 
 theorem slots_eq (xs : List (Token b m)) :
     slots (xs.map (live a)) (xs.map (live (flags p)))
@@ -39,7 +39,7 @@ theorem slots_eq (xs : List (Token b m)) :
   | nil => rfl
   | cons x xs ih =>
     simp only [List.map_cons,slots,ih,List.length_cons]
-    congr 1 <;> omega
+    congr 1 <;> first | rfl | omega
 
 /-- For the left child both enables are the same. Make the
 second tape before consuming either one. -/

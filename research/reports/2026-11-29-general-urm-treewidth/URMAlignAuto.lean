@@ -32,7 +32,7 @@ variable {b : ℕ} (u : State b) (hu : Good u)
 include hu in
 theorem field_zero :
     fieldWidth b 0 u.2.1 = fieldWidth b u.1 u.2.1 :=
-  (CodeGen.field_eq (Nat.zero_le _) hu.2.2.1).trans
+  (CodeGen.field_eq (b := b) (n := 0) (Nat.zero_le _) hu.2.2.1).trans
     (CodeGen.field_eq hu.2.1 hu.2.2.1).symm
 
 include hu in

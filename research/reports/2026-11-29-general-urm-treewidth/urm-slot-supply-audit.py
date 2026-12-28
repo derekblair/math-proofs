@@ -162,6 +162,7 @@ def replay():
     print("Slot prefix on producer input", splits)
     print("Clock reuse in postorder", totals)
     print("Setup plus table delivery", work)
+    return work, totals
 
 
 if __name__ == "__main__":

@@ -209,20 +209,31 @@ def replay():
 
         stats = Counter()
         with patch.object(code, "fetch_record", capture), patch.object(code, "test_words", compare):
-            code.sweep(rows[0], rows[1] if join else None, stats)
+            _, charge = code.sweep(rows[0], rows[1] if join else None, stats)
         code.check_controls(stats)
         assert not pending and group["visits"] == stats["raw codes"]
         assert stats["admitted"] == group["admitted"]
-        assert paid <= 16*group["gates"]
-        assert paid+setup+group["alignment"]+group["tests"] <= 224*group["gates"]
+        clock = len(mask)*(5*width)+group["visits"]*len(mask)*(10*width+6)
+        assert charge == group["gates"]+clock
+        assert clock == stats["mask gates"]+stats["advance gates"]
+        assert paid <= 16*charge
+        observed = charge+group["alignment"]+group["tests"]+paid
+        assert observed+setup <= 224*charge
+        group.update(clock=clock, filter_total=observed)
         group.update(groups=1, measurement_and_seed=paid, load_setup=setup)
         results["join" if join else "add"].update(group)
         return delivered
 
     with patch.object(slot.loads, "load_row", keep_row), patch.object(slot.feed.emit, "replay", keep_bit), \
             patch.object(slot.loads, "deliver", screen):
-        slot.replay()
+        delivery, totals = slot.replay()
     assert not words and not decisions
+    combined = results["add"]+results["join"]
+    assert combined["groups"] == totals["groups"]
+    assert combined["load_setup"] == sum(totals[k] for k in ("dimensions", "marker_work", "work"))
+    work = delivery+combined["filter_total"]
+    assert work == 1471663196
+    print("Setup, delivery and aligned filters", work)
     for kind, counts in results.items():
         print(kind, "aligned filter", counts)
 

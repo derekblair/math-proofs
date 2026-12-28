@@ -4,6 +4,13 @@ namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Fore
 open KeyBits
 variable {b : ℕ} (u v : State b)
 
+theorem regroup (h a b c : ℕ) (v : Tally (List Bool)) :
+    extraWork a (addTraffic h (extraWork b (extraWork c v))) =
+      extraWork (a+b+c) (addTraffic h v) := by
+  obtain ⟨x,g,t,k⟩ := v
+  simp only [extraWork,addTraffic]
+  congr 1 <;> omega
+
 theorem insert_eq (hu : Good u) :
     insert b (wordOf u) = extraWork (oneWork u.2.2) (insertInput u.2.2) := by
   let x := (rowField b u.1 u.2.1).bits u.2.2
@@ -22,8 +29,7 @@ theorem insert_eq (hu : Good u) :
   rw [insertInput_eq u.2.2 (insert_room u.2.2)]
   unfold x at h
   simp only [wordOf,Emit.payload,h]
-  simp only [oneWork,oneSetup,extraWork,addTraffic,
-    insertTest,Nat.add_assoc,Nat.add_comm,Nat.add_left_comm]
+  simp only [oneWork,oneSetup,regroup,insertTest] <;> rfl
 
 theorem join_eq (hu : Good u) (hv : Good v) :
     join b (pairOf u v) = extraWork (twoWork u.2.2 v.2.2) (joinInput u.2.2 v.2.2) := by
@@ -46,9 +52,10 @@ theorem join_eq (hu : Good u) (hv : Good v) :
   rw [joinInput_eq u.2.2 v.2.2 (join_room u.2.2 v.2.1)]
   unfold x y ok at h
   simp only [wordOf,Emit.payload,h]
-  simp only [twoWork,twoSetup,extraWork,addTraffic,jointWidth,
-    width_zero u hu,width_zero v hv,joinTest,joinVisits,Nat.add_assoc,Nat.add_comm,Nat.add_left_comm]
+  simp only [twoWork,twoSetup,regroup,jointWidth,width_zero u hu,width_zero v hv,
+    joinTest,joinVisits] <;> rfl
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.Align
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.Align.insert_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.Align.join_eq
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.Align.regroup

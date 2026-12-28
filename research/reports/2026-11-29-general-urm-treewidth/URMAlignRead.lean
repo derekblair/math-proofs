@@ -30,8 +30,8 @@ theorem extendMask_eq (i : ℕ) (s : List Bool) (p : ℕ) :
   induction i generalizing s p with
   | zero => rfl
   | succ i ih =>
-    have e : marks (i+1) = marks i ++ [true] := List.replicate_succ'
-    rw [extendMask,ih,e,List.append_assoc,List.singleton_append]
+    rw [extendMask,ih,Sequential.Serial.Memory.Frame.marks_push,
+      Sequential.Serial.Memory.Frame.marks_succ,List.cons_append]
     congr 1 <;> omega
 
 def enable (q : ℕ) (xs : List Bool) :=

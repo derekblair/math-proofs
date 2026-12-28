@@ -25,7 +25,7 @@ theorem execute_eq (t N d m : ℕ) (c : Sink α) (xs f : List Bool)
         Slots.synced (t+1) (expected m c u z) (10*(t+1)+total (scheduled a m) u)) := by
   intro a u
   simp only [execute,Slots.input_eq t N d m xs f (client (t+1) c) tape tail packed,
-    Option.map_some,visit_eq,report,Slots.synced,split_total,zero_add,add_assoc]
+    Option.map_some,visit_eq,report,Slots.synced,split_total,zero_add,add_assoc,a,u]
 
 /-- A single sweep of the supplied child tables, including the
 filter at every group. Neither child indices nor precomputed

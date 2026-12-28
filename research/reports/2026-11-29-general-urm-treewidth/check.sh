@@ -1056,6 +1056,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDecisionAdmission \
         URMPeakTree \
         URMPeakNamed \
+        URMAlignSpool \
         URMDecisionSweep \
         URMDecisionSolver \
         URMSerialExact \

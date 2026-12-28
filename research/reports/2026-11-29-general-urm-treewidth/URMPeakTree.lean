@@ -32,6 +32,7 @@ variable (packed : ∀ u, tape u = TableTape.pack (keys m u) ++ tail u)
 include packed short in
 theorem resident_le (t : Tree b) :
     resident tape t ≤ total (fun _ => 1) t * residentLimit b r := by
+  unfold resident
   apply total_bound
   intro u
   have bound := (TableTape.lengths (keys m u) (rows_good m u)).1
