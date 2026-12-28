@@ -10,6 +10,150 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from cefd50e0a811 (math-formalize51-197)
+
+**PARTIAL. Lean UNVERIFIED.** The worktree was clean at
+`cefd50e0a811cde53567e0df92fc92239ca1e222`. There was no configured
+origin. A command-scoped origin for [math-proofs](https://github.com/derekblair/math-proofs)
+fetched `research/general-urm-treewidth-ethtight`. The fast-forward
+check found no newer commit. All pushes went to the same draft
+[PR #197](https://github.com/derekblair/math-proofs/pull/197).
+The final Lean edits in this increment are at
+`2d32b4c1990ab0ffab85857683a817d56335c966`.
+
+### Earlier diagnostics first
+
+No new bakkie log was available. The `verify-20261227a` failure
+and earlier rank-loss checks remain pending. The inspection found
+no new source defect at those sites, so the following proofs are
+unchanged.
+
+* [Rank loss](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean) uses the lower count
+  on the full token type, but compares images on the restricted
+  witnesses. Check `indexed_count`, `row_count`, `entry_loss`,
+  `combine_loss` and [projected_mass](research/reports/2026-11-29-general-urm-treewidth/URMClassProjection.lean).
+* [Program](research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean) specializes the attached
+  sort to the array order and gives the nested dependent pairs
+  an explicit equality decision. Check `sorted_attach`,
+  `instDecidableEqState`, `enumerate`, `enumeration`, `solve` and
+  `solve_spec` for generated placeholders as well as errors.
+
+The new [log filter](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py) takes one
+plain Lean log. From the dossier directory run
+`python3 -B urm-repair-log.py LOG` after the fresh build. It requires
+a complete report for each of those eleven fully qualified names,
+rejects duplicates among them and flags nonstandard dependencies in
+the reports it parses. `--self-test` accepted two good synthetic
+fixtures and rejected six bad ones. This is only a diagnostic aid.
+It cannot establish the head, successful exit, full query coverage
+or kernel replay.
+
+### Bit stacks for the raw pile and description
+
+The new source is under `Forest.Stream.Spool`. It supplies one
+implementation of the earlier paired writers, starting with the
+bits delivered by a successful trial.
+
+1. [Transfers](research/reports/2026-11-29-general-urm-treewidth/URMSpoolBits.lean) and the
+   [five stacks](research/reports/2026-11-29-general-urm-treewidth/URMSpoolBank.lean) copy each arriving
+   key bit in one pass to the pile and a field temporary. Two
+   local bodies and two mark stacks retain the description fields.
+   [Closing a nested group](research/reports/2026-11-29-general-urm-treewidth/URMSpoolGroups.lean)
+   uses a stop on the action marks and preserves the flat raw list.
+2. [Trial callbacks](research/reports/2026-11-29-general-urm-treewidth/URMSpoolTrials.lean), the
+   [admitted stack](research/reports/2026-11-29-general-urm-treewidth/URMSpoolCodes.lean) and
+   [child scans](research/reports/2026-11-29-general-urm-treewidth/URMSpoolScan.lean) feed this bank
+   in reverse order. A take precedes the skip in the callback
+   order. The final action list still has the skip first. An
+   occupied slot can suppress a group before delivery.
+3. [Node completion](research/reports/2026-11-29-general-urm-treewidth/URMSpoolArchive.lean) returns
+   the reversed raw records with each field in its original bit
+   order. [Collection](research/reports/2026-11-29-general-urm-treewidth/URMSpoolLayer.lean) uses the
+   actual pile and the word reader. [Tree traversal](research/reports/2026-11-29-general-urm-treewidth/URMSpoolTree.lean)
+   threads one archive through both children. Before release it has
+   $2L_{\rm desc}+1$ live cells. The [two-head loop](research/reports/2026-11-29-general-urm-treewidth/URMSpoolHead.lean)
+   and [first stop](research/reports/2026-11-29-general-urm-treewidth/URMSpoolExtent.lean) cover marked
+   and plain destinations and unary headers with arbitrary dirty cells.
+4. [Input comparison](research/reports/2026-11-29-general-urm-treewidth/URMSpoolInput.lean) and the
+   [solver](research/reports/2026-11-29-general-urm-treewidth/URMSpoolSolver.lean) preserve the program,
+   guard, unread suffix, signed optimum, histogram and inverse maps.
+   [Both walks](research/reports/2026-11-29-general-urm-treewidth/URMSpoolUniform.lean) add the measured
+   writer work to the earlier ledger, keeping overlapping write
+   allowances. The draft gives $W_{\rm put}\le40L_{\rm desc}+5$.
+   With earlier sum $Z\ge 2L_{\rm desc}$ this costs at most $21Z+5$
+   altogether. Five extra powers of the input factor suffice.
+
+| Pushed checkpoints | Work |
+|---|---|
+| `7d8de02f3` | Focused check of eleven axiom reports |
+| `80f28b6b1`, `81bd26992` | Stack primitives, frames, trial callbacks and finite replay |
+| `4106d1b5e`, `62c70bf99` | Archive, word collector, named input, solver and walk bounds |
+| `5ce78eeb1`, `928271866` | Simultaneous key delivery, two heads and first stop |
+| `5cb1f58a9`, `b6ad105ae` | Paper source and both reports |
+| `2d32b4c19` | Explicit callback and exponent rewrites |
+
+### Evidence on xanthe
+
+All 42 Python audits in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh) exited
+zero in separate Python 3.14.4 processes with `-B`. The changed
+[stack audit](research/reports/2026-11-29-general-urm-treewidth/urm-spool-audit.py) passed again after
+single-pass delivery and the head tests. It shares the Python
+producer and trial logic and reconstructs the two target strings
+separately. These finite comparisons give no Lean verification.
+
+* The [projection audit](research/reports/2026-11-29-general-urm-treewidth/urm-projection-audit.py)
+  checked 31,183 restricted rank images, 3,511 small projection
+  masks and 180 boundary masks. The [class replay](research/reports/2026-11-29-general-urm-treewidth/urm-class-audit.py)
+  checked 82,018 cells and 81,706 local sums.
+* The stack audit checked 4,032 nested cases with all suffixes
+  through five bits. It also checked 27,783 plain reversals,
+  27,783 tagged reversals and 2,646 unary transfers, varying the
+  live tails and the cells beyond both heads.
+* In each order, 13 trees with 129 nodes, 2,042 emissions and
+  2,164 nested groups produced exactly the 81,499 raw pile bits
+  and 152,043 description bits of the reference. Key and seed
+  lengths summed to 79,328 and 63,787. Each tree met its bound.
+  The aggregate writer allowance was $40(152043)+5(13)=6081785$.
+
+| Order | Writer reads | Writes | Moves | Tests | Writer work | Earlier traffic, tests and operands plus writer |
+|---|---:|---:|---:|---:|---:|---:|
+| Array | 1,069,780 | 1,303,322 | 2,373,102 | 541,467 | 5,287,671 | 59,779,698 |
+| Gap | 1,069,780 | 1,303,322 | 2,373,102 | 541,467 | 5,287,671 | 59,792,816 |
+
+The table excludes gates. Static checks found 540 Lean modules,
+718 local imports in order and 2,544 distinct axiom queries.
+All 2,481 previous queries remain. The 14 new files add 63
+theorem drafts, each with an axiom query. No whole-word `sorry`,
+`sorryAx`, `admit`, `native_decide` or `axiom` tokens were found
+in the dossier Lean files. Python syntax, `bash -n`, new Lean
+delimiters, TeX structure, local links, ledger sums and
+`git diff --check` passed.
+
+### Coordinator handoff
+
+**PARTIAL. Lean UNVERIFIED.** No Lean command, build, install or
+PDF render ran on xanthe. On bakkie record the exact PR head and
+run one fresh trust-zero build per worktree with `-M 49152`.
+Check exit status and every axiom report, excluding placeholders
+and requiring subsets of `propext`, `Classical.choice` and
+`Quot.sound`. Replay the kernel checks. In addition to the
+eleven declarations above and the preceding tranche, inspect
+`copyKey_eq`, `enclose`, `feedCodes_eq`, `cross_spec`, `settle_spec`,
+`collect_spec`, `visit_spec`, `generate_spec`, `release_head`,
+`linkAt_spec`, `spool_solver` and `uniform_spooled`.
+
+The [TeX](preprints/general-urm-treewidth/paper.tex),
+[forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) and
+[counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md) are updated.
+The [PDF](preprints/general-urm-treewidth/paper.pdf) still has SHA-256
+`ccca7106de8f8721fef1ac83b13df87357154de1a9528b0515a5d1c56ca07233`.
+Its coordinator rebuild is pending. Full bit complexity remains
+written only. The open costs include field delivery and control,
+local linker lists, remaining stacks and buffers, dispatch on
+decoded dimensions, circuit construction, wiring and fan-out.
+The combined inequality prices the writer plus the earlier ledger.
+It does not measure a complete sequential machine.
+
 ## Successor from fb7116e9b0ac (math-formalize50-197)
 
 **PARTIAL. Lean UNVERIFIED.** The clean worktree started at
