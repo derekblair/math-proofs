@@ -264,6 +264,23 @@ def normalize_script(data, b):
             [keys.tag(canonical(b, x)) for x in payloads], groups)
 
 
+def header_peak(parsed):
+    """Predict the tape extent from the independent list parse, before execution."""
+    children, payloads, groups = parsed
+
+    def action_peak(xs, level):
+        if not level:
+            return 0
+        # The parent keeps its stop and one mark per later sibling.
+        peak = 1
+        for later, item in enumerate(reversed(xs)):
+            peak = max(later+2, later+1+action_peak(item, level-1), peak)
+        return peak
+
+    return max(len(payloads)+1, action_peak(groups, len(children)+1),
+               *(header_peak(child) for child in children))
+
+
 def check(edges, bags, totals, storage=None):
     q = max((x for bag in bags for x in bag), default=-1)+1
     tree = link.radix.normalize(q, edges, bags, [None]+[0]*(len(bags)-1))
@@ -306,6 +323,7 @@ def check(edges, bags, totals, storage=None):
     assert stats["tests"] == oracle.stats["tests"]
     reference = link.script(tree, expected, maps, b, v, s, m, Counter())
     assert content == link.parse(reference, depth, b, v, s, m)[0]
+    expected_peak = header_peak(content)
     writer = link.Writer(sorted(edges), s, v, (3*depth).bit_length()+exponent, Counter())
     writer.compile(tree, maps, b, content)
     assert writer.tape == oracle.tape
@@ -325,6 +343,7 @@ def check(edges, bags, totals, storage=None):
     assert direct.tape == writer.tape and direct.events == writer.events
     assert direct.stats == writer.stats and direct.circuit.count == writer.circuit.count
     assert direct.clock == writer.clock
+    assert counts["header peak sum"] == expected_peak <= (5 << exponent)+1
     assert counts["script nodes"] == 2*depth
     assert counts["script counts"] == depth+stats["raw rows"]
     assert counts["script flags"] == 2*stats["raw rows"]

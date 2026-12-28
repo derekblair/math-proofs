@@ -1231,6 +1231,15 @@ join, even when the right table is empty. The [traffic bound](URMStreamMarkVisit
 for this tape is $4H_{\rm desc}\le 8D+24J_{\rm vis}$, using the
 bounds on emissions and scans before any rounding to powers of two.
 
+The [space calculation](URMStreamMarkSpace.lean) accounts for cells
+retained when the head returns. A [flat list](URMStreamMarkPeak.lean)
+of $j$ items needs $j+1$ cells. While reading the first item, $j$
+of those cells are still live. Its scratch is then available to the
+remaining items. Taking the maximum over fields gives the
+[width bound](URMStreamMarkBudget.lean) $5\cdot 2^A+1$ cells for
+this tape, independent of the number of nodes. Lists of decoded
+items have a separate storage cost.
+
 ### Generating rank codes in order (PARTIAL, Lean UNVERIFIED)
 
 At an insertion or join the [layout](URMCodeLayout.lean) keeps
@@ -1604,6 +1613,8 @@ below include this write and read, 18,735 framing tests, 75,647 carries,
 collection, child scans, code loops and output tags. The header
 identity gave $2(129+2{,}042+2{,}164)=8{,}670$. Each order used
 17,340 additional head moves and reached 211 live cells at most.
+For every tree the [peak calculation](urm-producer-audit.py) on
+the separate parse agreed with the observed head displacement.
 Adding those moves to the read and write columns gives 37,266,188
 units of traffic in array order and 37,274,308 in gap order.
 The raw, collection and linker writers each processed 2,042 rows

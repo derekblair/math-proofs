@@ -1902,6 +1902,29 @@ $$
 Indeed $E_s\le J_{\rm vis}$ and $U_s\le 2J_{\rm vis}$. The four
 units per bit count the scratch transfers and head steps.
 
+The [scratch extent](URMStreamMarkSpace.lean) is the number of
+allocated cells to the right of the restored head, counting the
+cell under the head. For items requiring $f(x)$ cells, set
+$$
+ P_f([])=1,\qquad
+ P_f(x::X)=\max\{|X|+2,\ |X|+1+f(x),\ P_f(X)\}.
+$$
+Starting with $r$ available cells, reading a list $Y$ leaves
+$\max\{r,P_f(Y)\}$ available. Filling the header uses $|Y|+1$
+cells. The first pop frees one of them, so only $|X|+1$ cells
+remain live while reading $x$. Its released scratch is available
+to the reader of $X$. This gives the recurrence even when
+$r$ is already larger than the whole requirement.
+
+For [payloads and individual actions](URMStreamMarkPeak.lean)
+take $f=0$. At a join use the flat list requirement, then apply
+$P$ twice. Each peak is bounded by the header sum in that field.
+At one node $e,a,ac\le2^A$ by the local visit bound for emissions,
+stored child rows and join pairs. Thus $e+1+2(a+ac)\le 5\cdot 2^A+1$.
+The [maximum over the whole description](URMStreamMarkBudget.lean)
+satisfies this same bound. The scratch can be reused because the
+two fields at a node follow the children and run in sequence.
+
 ### Generating and testing rank codes (PARTIAL, Lean UNVERIFIED)
 
 Let $p$ count the pins of a proposal, $h$ its padded length and
@@ -2360,8 +2383,9 @@ nested length bits and 4,084 action flags. The new reader took
 The 8,670 pop tests brought the description total to 103,052.
 In both orders the header count was $2(129+2{,}042+2{,}164)$.
 Each tree met the traffic bound and the scratch peak across trees
-was 211 live cells. The reader's gates and carries matched the raw stack in every tree in
-both orders. Across all 2,061 bounded tag pairs, the [separate
+was 211 live cells. The extent computed from the separate parse
+matched each tree's peak. The reader's gates and carries matched
+the raw stack in every tree in both orders. Across all 2,061 bounded tag pairs, the [separate
 reader check](urm-table-scan-audit.py) consumed 507,998 bits with
 23,799,370 gates, 42,894 tag tests and 467,165 carries.
 

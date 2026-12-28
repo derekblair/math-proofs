@@ -3285,6 +3285,36 @@ $U_s\le 2J_{\rm vis}$. The left side of the inequality counts
 both scratch transfers and moves. The pop tests have already
 been covered separately.
 
+\paragraph{Scratch extent (unverified Lean draft).}
+Count the allocated cells from the entry head to the right,
+including previously used cells. For items with scratch requirement
+$f$ define
+\[
+ P_f([])=1,\qquad
+ P_f(x::X)=\max\{|X|+2,\ |X|+1+f(x),\ P_f(X)\}.
+\]
+The terms count the full header, the remaining marks and stop
+during the first item, and the suffix of the list. With $r$ cells
+already available, the right side of the tape at return has
+length $\max\{r,P_f(x::X)\}$ for a nonempty list and
+$\max\{r,1\}$ for an empty one. Indeed each push consumes one
+available cell if possible, and each pop leaves its cell in
+place. The first item thus starts above $|X|+1$ live bits and
+returns with its own scratch available to the remaining items.
+This proves the formula by induction.
+
+Payloads and individual actions have $f=0$ on this tape. A flat
+list therefore uses its header length. For nested lists substitute
+the inner requirement for $f$. This maximum is bounded by the
+sum of the list header lengths within the field. At any node,
+the emissions, the number of first child rows and the number of
+join pairs are each at most $2^A$. Hence the action headers at
+that node cost at most $1+2^A+2(2^A+2^A)$ bits. The payload header
+costs at most $1+2^A$. Taking the maximum across the successive
+fields of the whole description gives a single scratch allowance
+of $5\cdot 2^A+1$ cells independent of the node count. This covers
+only the unary list counters.
+
 \paragraph{Reading a group (unverified Lean draft).}
 Use the dimensions recovered by the scan. At insertion write the child row
 without its dimension tags. At a join concatenate both such rows,
@@ -4103,8 +4133,8 @@ The paired writers passed 4,032 checks with
 empty groups, repeated rows and all suffixes through five bits.
 The scratch counter passed 11,592 nested-list checks with varying
 bits below the starting head and previously used cells above it.
-The largest test reached 1,029 live cells. In each order the root writers reproduced all 152,043 description
-bits. Direct assembly used 18,735 framing tests, comprising
+The largest test reached 1,029 live cells. In each order the root
+writers reproduced all 152,043 description bits. Direct assembly used 18,735 framing tests, comprising
 258 arity bits, 2,171 raw count bits, 5,723 dimension bits,
 6,499 nested list length bits and 4,084 action flags.
 The reader consumed 79,328 bits of row payloads including their
@@ -4112,8 +4142,10 @@ tags. It added 75,647 carry tests and 8,670 pop tests, giving
 103,052 description decisions. The header count was
 $2(129+2{,}042+2{,}164)=8{,}670$. Scratch used 8,670 transfers
 in each direction and 17,340 head moves, with at most 211 live
-cells observed. On each of the thirteen trees the header identity
-held and the gate and carry counts matched the raw stack in both orders.
+cells observed. On each of the thirteen trees the extent computed
+from the separate list parse equaled the largest observed head
+displacement. The header identity held and the gate and carry
+counts matched the raw stack in both orders.
 The register events, final clock and linked bits agreed with
 separate parsing and assembly. Each of the three tag writers
 processed 2,042 rows at a cost of 141,865 gates and 5,723 tests.
