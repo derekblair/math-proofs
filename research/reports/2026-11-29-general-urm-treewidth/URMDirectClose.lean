@@ -1,4 +1,4 @@
-import URMDirectLayers
+import URMDirectDelay
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct
 open Linker Linker.Template Linker.Producer KeyBits.Canon URMChoice
@@ -28,8 +28,9 @@ theorem publish (m : ℕ) (t : Tree b) (c : Clock b) (bits : List Bool)
 
 def nodeFee (a : Param b) (m : ℕ) (t : Tree b) := price a m t + Frame.stackCost m t
 
-structure Result (a : Param b) (m : ℕ) (t : Tree b) (start : Archive) (data : List Bool)
+structure Result (a : Param b) (m : ℕ) (t : Tree b) (start : Archive) (data stack : List Bool)
     extends Built m t start data where
+  trail : Trail b stack (delay m t) (rightDepth t)
   first : Clock b
   second : Clock b
   work : ℕ
@@ -39,13 +40,14 @@ structure Result (a : Param b) (m : ℕ) (t : Tree b) (start : Archive) (data : 
 Its local stack cost goes into the archive. The other meter adds
 the actual reader, callback and raw collection charges. -/
 def close {α : Type} {p : Codec α} {ys : List α} {start d : Archive}
-    {prior data : List Bool} (a : Param b) (m : ℕ) (t : Tree b)
+    {prior data stack : List Bool} (a : Param b) (m : ℕ) (t : Tree b)
     (past : Adds start prior d) (prev : ℕ) (f : Bank → Layer b) (step : Bank → Bank)
     (same : ∀ z, (f z).1 = (step z,price a m t))
     (fits : Handles p (layer m t ys) step)
     (order : prior ++ ((series (payloadField b)).write (rawInput m t) ++
       (series p).write ys) = data)
-    (bill : prev + nodeFee a m t = total (nodeFee a m) t) : Result a m t start data :=
+    (bill : prev + nodeFee a m t = total (nodeFee a m) t)
+    (trail : Trail b stack (delay m t) (rightDepth t)) : Result a m t start data stack :=
   let r := f fresh
   let z := settle d r.1.1 []
   have h := finish_spec (p := p) (xs := rawStates m t) (ys := ys)
@@ -58,7 +60,7 @@ def close {α : Type} {p : Codec α} {ys : List α} {start d : Archive}
   ⟨⟨keepSource y.table.value ok.2.1,z.2,by
       rw [← order,← raw_payloads]
       exact join_adds past h.2⟩,
-    ⟨y.slots,ok.1⟩,r.2.2,prev+(r.1.2+y.cost),by
+    trail,⟨y.slots,ok.1⟩,r.2.2,prev+(r.1.2+y.cost),by
       have cost : r.1.2 = price a m t := congrArg Prod.snd (same fresh)
       have raw : y.cost = Frame.stackCost m t := ok.2.2
       rw [cost,raw]

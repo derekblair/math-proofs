@@ -6,16 +6,17 @@ open URMTreewidth Forest Forest.Stream Linker
 open Forest.Stream.Spool
 variable {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V} {G : SimpleGraph V}
 
-/-- Include one more copy of the frame account. This pays for
+/-- Include three more copies of the frame account. This pays for
 actually executing the edge/drop scans and raw stack operations,
+as well as both moves of the left table,
 even with the previous allowances retained. -/
 def directCharge (t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 V)) :=
-  admissionWork t B td a Q D + Memory.Frame.price t B td a Q D
+  admissionWork t B td a Q D + 3*Memory.Frame.price t B td a Q D
 
 theorem direct_le (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     (Q D : Finset (Sym2 V)) (selector : Bus (td.introEdges.card+1))
     (v : Question td.introEdges.card) :
-    directCharge t B td a Q D ≤ 396 * earlier t B td a Q D selector v := by
+    directCharge t B td a Q D ≤ 398 * earlier t B td a Q D selector v := by
   have prev := admission_le valid B a Q D selector v
   have room : Memory.Frame.price t B td a Q D ≤ earlier t B td a Q D selector v := by
     unfold earlier
@@ -42,14 +43,15 @@ theorem direct_named (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     rw [same]
     unfold earlier Pulse.preparation
     omega
-  have charge : z.2 ≤ Memory.Frame.price t B td a Q D + Memory.Frame.price t B td a Q D +
+  have charge : z.2 ≤ 4*Memory.Frame.price t B td a Q D +
       admissionWork t B td a Q D := by
     let u := Forest.decoded t td.nodeCount (Nat.log 2 (Fintype.card V)) xs
     have h := Direct.funded (Direct.parameter t) m u
+    have waits := Direct.delay_le m u
     unfold z
     rw [Direct.run_eq]
     unfold Memory.Frame.price admissionWork
-    unfold u m xs at h
+    unfold u m xs at h waits
     unfold m xs
     omega
   exact ⟨same,by unfold directCharge; omega⟩

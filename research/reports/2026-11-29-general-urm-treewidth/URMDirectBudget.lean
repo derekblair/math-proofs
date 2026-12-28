@@ -9,8 +9,7 @@ theorem extra_le (m : ℕ) (t : Tree b) :
     extra m t ≤ TableTape.Child.scans m Frame.childCost t := by
   cases t with
   | drop _ t | edge _ _ _ _ _ t =>
-    rw [extra,TableTape.Child.scans,Frame.childCost_eq]
-    exact le_rfl
+    simp only [extra,TableTape.Child.scans,Frame.childCost_eq,frames,le_refl]
   | empty | add | join => exact Nat.zero_le _
 
 theorem account (a : Param b) (m : ℕ) (t : Tree b) :
@@ -19,7 +18,8 @@ theorem account (a : Param b) (m : ℕ) (t : Tree b) :
       total (extra m) t + total (Frame.stackCost m) t := by
   unfold nodeFee price
   rw [Frame.total_add (fun c => CodeGen.Roster.scheduled a.val m c + Wire.guardFees m c + extra m c)
-    (Frame.stackCost m),Frame.total_add (fun c => CodeGen.Roster.scheduled a.val m c + Wire.guardFees m c) (extra m),
+    (Frame.stackCost m),
+    Frame.total_add (fun c => CodeGen.Roster.scheduled a.val m c + Wire.guardFees m c) (extra m),
     Frame.total_add (CodeGen.Roster.scheduled a.val m) (Wire.guardFees m)]
 
 /-- Use both edge/drop frames and guard costs. The bound for

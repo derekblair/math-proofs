@@ -35,15 +35,15 @@ def run (t B N q m : ℕ) (x : InputTape t) : Linked m × ℕ :=
   let ds := readDense (k+1) q n o.rest
   let g := ds.value.value.length - m
   let u := build a n m o.value ⟨[false],2⟩
-    ⟨y.1.first.live,h.2.1⟩ ⟨y.1.second.live,h.2.2⟩
+    ⟨y.1.first.live,h.2.1⟩ ⟨y.1.second.live,h.2.2⟩ []
   let w := release u.archive []
   let z := Returns.link t N g m (pairs o.value) ds.value.value w.out
-  (⟨z.value.value,g,ds.rest,w.cost⟩,y.2.2+u.work)
+  (⟨z.value.value,g,ds.rest,w.cost⟩,y.2.2+u.work+u.trail.work)
 
 theorem run_eq (t B N q m : ℕ) (xs f : List Bool) :
     run t B N q m (prefixed t xs f) =
       (readBits t B N q m xs,10*(t+1)+total (nodeFee (parameter t) m)
-        (decoded t N (Nat.log 2 q) xs)) := by
+        (decoded t N (Nat.log 2 q) xs) + delay m (decoded t N (Nat.log 2 q) xs)) := by
   let y := Slots.splitInput (prefixed t xs f).val
   have h := clocks (prefixed t xs f)
   have a : (⟨y.1.param,h.1⟩ : Param (t+1)) = parameter t := by
@@ -52,10 +52,13 @@ theorem run_eq (t B N q m : ℕ) (xs f : List Bool) :
   have src : y.1.source.live = xs := by simp only [y,prefixed,Slots.split_eq,Slots.ready]
   have fee : y.2.2 = 10*(t+1) := by simp only [y,prefixed,Slots.split_eq]
   have work (p : Param (t+1)) (n k : ℕ) (o : Outline (t+1) k) (c d : Clock (t+1)) :
-      (build p n m o ⟨[false],2⟩ c d).work = total (nodeFee p m) (openTree o) :=
-    (build p n m o ⟨[false],2⟩ c d).paid
+      (build p n m o ⟨[false],2⟩ c d []).work = total (nodeFee p m) (openTree o) :=
+    (build p n m o ⟨[false],2⟩ c d []).paid
+  have waits (p : Param (t+1)) (n k : ℕ) (o : Outline (t+1) k) (c d : Clock (t+1)) :
+      (build p n m o ⟨[false],2⟩ c d []).trail.work = delay m (openTree o) :=
+    (build p n m o ⟨[false],2⟩ c d []).trail.paid
   unfold y at a src fee
-  simp only [run,release_eq,work,src,fee,a,readBits,linkAt] <;> rfl
+  simp only [run,release_eq,work,waits,src,fee,a,readBits,linkAt] <;> rfl
 
 variable {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V} {G : SimpleGraph V}
 

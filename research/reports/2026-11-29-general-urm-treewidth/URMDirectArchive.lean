@@ -14,14 +14,15 @@ theorem built_ext {m : ℕ} {t : Tree b} {s : Archive} {data : List Bool}
   rfl
 
 theorem close_eq {α : Type} {p : Codec α} {ys : List α} {start d : Archive}
-    {prior data : List Bool} (a : Param b) (m : ℕ) (t : Tree b)
+    {prior data stack : List Bool} (a : Param b) (m : ℕ) (t : Tree b)
     (past : Adds start prior d) (prev : ℕ) (f : Bank → Layer b) (step : Bank → Bank)
     (same : ∀ z, (f z).1 = (step z,price a m t))
     (fits : Handles p (layer m t ys) step)
     (order : prior ++ ((series (payloadField b)).write (rawInput m t) ++
       (series p).write ys) = data)
-    (bill : prev + nodeFee a m t = total (nodeFee a m) t) :
-    (close a m t past prev f step same fits order bill).toBuilt =
+    (bill : prev + nodeFee a m t = total (nodeFee a m) t)
+    (trail : Trail b stack (delay m t) (rightDepth t)) :
+    (close a m t past prev f step same fits order bill trail).toBuilt =
       complete m t past step fits order := by
   apply built_ext
   change (settle d (f fresh).1.1 []).2 = (settle d (step fresh) []).2
@@ -29,9 +30,9 @@ theorem close_eq {α : Type} {p : Codec α} {ys : List α} {start d : Archive}
 
 /-- Equality includes the cost field of the archive. Only the
 reference proof invokes the earlier traversal. -/
-theorem build_eq (a : Param b) (n m : ℕ) (o : Outline b k) (s : Archive) (c d : Clock b) :
-    (build a n m o s c d).toBuilt = visit n m o s := by
-  induction o generalizing s c d with
+theorem build_eq (a : Param b) (n m : ℕ) (o : Outline b k) (s : Archive) (c d : Clock b) (stack : List Bool) :
+    (build a n m o s c d stack).toBuilt = visit n m o s := by
+  induction o generalizing s c d stack with
   | leaf => rw [build,close_eq,visit]
   | add x o ih | drop x o ih =>
     rw [build,close_eq,visit]
@@ -48,8 +49,8 @@ theorem build_eq (a : Param b) (n m : ℕ) (o : Outline b k) (s : Archive) (c d 
 
 theorem release_eq (a : Param b) (n m : ℕ) (o : Outline b k)
     (c d : Clock b) (tail : List Bool) :
-    release (build a n m o ⟨[false],2⟩ c d).archive tail = generate n m o tail := by
-  change release (build a n m o ⟨[false],2⟩ c d).toBuilt.archive tail = _
+    release (build a n m o ⟨[false],2⟩ c d []).archive tail = generate n m o tail := by
+  change release (build a n m o ⟨[false],2⟩ c d []).toBuilt.archive tail = _
   rw [build_eq,generate]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct
