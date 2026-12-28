@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–601 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–617 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -6481,7 +6481,200 @@ The replay rare_limits.py checks the local counts and all eighteen differences. 
 
 The counts at 126 through 130 edges are 398, 369, 293, 194 and 91. They total 1,345 in source or 1,339 with §§263–264. These count necessary conditions on the parameters. Section 594 also restricts the graph after each tight deletion.
 
-Both searches of §255 remain external. The endpoints are unchanged. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
+---
+
+# Weighting the last vertex of a walk
+
+## A sharper restriction at a deletion leaving 83 edges
+
+### 602   The middle vertex
+
+In the sparse residual Q write d for degree, e for the edge count and c for the number of sevens, that is, vertices of degree seven. Define the loss at z by w(z) = 8 − d(z). A six x is tight when deleting it and its neighbors leaves 83 edges. Put b(y) = 1 on fives and on sixes that are not tight, and zero elsewhere.
+
+The sum W(y) of the losses of the neighbors of y satisfies
+
+> W(y) ≥ 137 − e − d(y) + b(y).
+
+Indeed, by triangle freedom the deletion at y removes the sum of the degrees of its neighbors. The four floors in §246 give the bound, including the extra unit for a five. At a non-tight six use 84 in place of 83.
+
+Start at a tight six x. Give each walk x,y,z with z distinct from x weight w(z). Its middle vertex y contributes W(y) − 2. The six middle vertices have degree sum e − 83, so the total is at least 893 − 7e plus the sum of b over the neighbors of x.
+
+### 603   The last vertex
+
+Every last vertex z survives the deletion at x. If its remaining degree is r, it occurs d(z) − r times. By §594, r ≥ 5 with equality at most once. For 5 ≤ r ≤ d ≤ 8,
+
+> (d − r)(8 − d) ≤ [d = 7] + 2[r = 5].
+
+Let j count the neighbors of x of degree seven. None can be a last vertex. Thus the total is at most c − j + 2. In particular
+
+> c ≥ 891 − 7e + j + the sum of b over the neighbors of x.
+
+---
+
+# Five vertices of degree at most six
+
+## The rest of the argument concerns 126 edges
+
+### 604   No tight six
+
+Let a,b,c count fives, sixes and sevens respectively, using b without an argument for a count. We have 3a + 2b + c = 20. Suppose a + b ≥ 5, so c ≤ 10. At a tight six x the neighbor losses sum to 48 − (126 − 83) = 5. Section 603 requires at least nine sevens and allows at most one neighbor of x that is a seven, a five or a non-tight six.
+
+If c ≤ 9, no such neighbor is allowed. Tight sixes and eights alone cannot give the odd sum five. If c = 10 then a = 0. The only possibility is two tight sixes, one seven and three eights.
+
+In particular each of two tight neighbors of x has another tight neighbor besides x. This gives two walks of length two from x to other sixes, with distinct middle vertices even if the ends agree. Section 595 forbids this.
+
+### 605   The two distributions
+
+Write W for the neighbor loss sum of §602. At every vertex,
+
+> d + W ≥ 11 + [d ≤ 6].
+
+The left side sums to 252 plus the sum of d(8 − d), or 392 − 6a − 2b. The right side sums to 374 + a + b. Hence 7a + 3b ≤ 18. With a + b ≥ 5 we obtain just two possibilities.
+
+| Sixes | Sevens | Eights | Slack |
+| 5 | 10 | 19 | 3 |
+| 6 | 8 | 20 | 0 |
+
+There are no fives. Slack denotes the sum of the differences in the displayed inequality. In the second case every local inequality is an equality.
+
+---
+
+# From excess to degree counts
+
+## Accounting for labels of size four before using the distributions
+
+### 606   Excess cannot exceed a + b
+
+Let E = s + 2t + p − 68 and let B count four-mark labels. For a vertex with i marks use the local inequality
+
+> 2 max(2,i) + f ≤ 4 + 2[d ≤ 6] + 2[i = 4],
+
+where f is the positive part of 7 − d for i ≤ 2 and zero for larger labels. This follows from d ≥ 5 and d + i ≤ 9. The sum of f is at least 2B. Indeed, a four-mark vertex has degree five, its neighbors have at most two marks and their degrees sum to at most 126 − 93 = 33. Their deficit below seven is at least 35 − 33. Two fives have disjoint neighborhoods by §189.
+
+Summing cancels the term 2B and gives E ≤ a + b. Thus at E ≥ 5, §§604–605 apply. All labels have size at most three and exactly E vertices are triples. Each triple has degree six.
+
+### 607   Six sixes
+
+Suppose the second distribution in §605 holds. Write T for the sixes and R for the sevens. Let M,N be their internal degree sums and h the number of edges between them. Write n,j for the numbers of neighbors in T,R. The quantity W = 2n + j is 6 on T, 4 on R and 3 elsewhere. Summing on T and R gives
+
+> 2M + h = 36,     2h + N = 32,     N + 40 = 4M.
+
+Thus M ≥ 10. Equality makes R an independent eight. The sixes then send 36 − M − h = 10 edges to eights. Each eight sees at most one six, and if it does it sees just one seven. Two of these ten eights share that unique seven. They are nonadjacent and can replace it in R, giving an independent nine. Since M is even, M ≥ 12.
+
+---
+
+# The sixes span six or seven edges
+
+## The upper bound uses walks inside T
+
+### 608   At most two sevens miss T
+
+For x in T let n be its degree inside T and let F be the sum of the internal degrees of its neighbors there. We have n ≤ 3 by §607, hence F ≤ 3n. Among the walks counted by F there are n returns. Each of the 5 − n possible other ends admits at most two walks by §189. Thus F ≤ 10 − n.
+
+For n from zero to three these bounds imply F + 4n ≤ n² + 10. Summing cancels the sums of F and n². Thus 4M ≤ 60. By parity M ≤ 14, so N ≤ 16. Three sevens missing T would each see four sevens. At most two edges can lie within the three. They would account for at least ten distinct edges in R, more than N/2.
+
+### 609   Excluding six units of excess
+
+At E = 6 the triples are exactly T by §606. Adjacent triples have complementary labels. If one complementary block and its remainder are both nonempty, each has size at most five. There are no edges between them. Adding the bounds of §326 gives 3M + 16 ≤ 48, contradicting M ≥ 12.
+
+Thus all triples use one partition of the marks into two threes. A label fitting neither side is a double and cannot see a triple. Its degree is at most seven and it is outside T, so it is a seven. Section 608 allows at most two exceptions. The labels fitting the partition contribute at most 36 incidences by §317. Hence s ≤ 40.
+
+Section 272 requires s ≥ 40. At equality §278 gives 2t + p ≤ 32, whereas E = 6 requires 34. With §601 this proves E ≤ 5 at 126 edges.
+
+---
+
+# Five triples and ten remaining units
+
+## A sixth six can carry two of the units
+
+### 610   The remaining weight
+
+Now let E = 5. In §§610–615 use T for the five triples and M for their internal degree sum. Remove their weight from w, writing u = 0 on T and u = w elsewhere. The total of u is ten. Write j(x) for the sum of u on the neighbors of x and n(x) for the number of its neighbors in T. Thus W = 2n + j.
+
+Let h be the sum of j on T and N the sum of u times j over all vertices. Each edge contributes twice the product of the remaining weights to N. Since W ≥ 6 on T we have 2M + h ≥ 30. Reversing the incidences gives
+
+> 2h + N = the sum of uW over all vertices.
+
+### 611   What the remaining units can pay
+
+With b the number of sixes, we claim
+
+> 2h + N ≤ 38 + b,     hence N + 22 ≤ 4M + b.
+
+For b = 5 the ten remaining units are on the sevens. Each needs W ≥ 4. The total slack in §605 is three, giving at most 43. For b = 6 the eight sevens have W = 4 and the sixth six outside T has W = 6 with weight two. This gives 44.
+
+Thus M ≥ 6 when b = 5, using parity. When b = 6, deleting one six from §607 removes at most three edges, again giving M ≥ 6. Section 280 bounds M by ten. As in §326, three nonempty parts with no edges between parts would give 3M + 24 ≤ 40. Thus at most two complementary blocks occur.
+
+---
+
+# Doubles missing the five triples
+
+## The internal weights count each edge twice
+
+### 612   A charge for missed doubles
+
+A double x with no neighbor in T has u(x) ≥ 1 and j(x) = W(x) ≥ 4. Let C be any k such doubles and P their internal degree sum. We have
+
+> 8k ≤ N + P.
+
+Indeed the sum of j on C is at least 4k. On an edge with just one end in C, twice its contribution to that sum is at most twice the product of the weights. With both ends in C and weights r,s ≥ 1, use r + s ≤ rs + 1. This proves the claim, since P counts each internal edge twice.
+
+By §611, N ≤ 24. For five missed doubles the triangle-free product bound gives P ≤ 12, too little. If all triples use one block, any label fitting neither side must be a missed double. Section 317 now gives s ≤ 36 + 2 × 4 = 44.
+
+### 613   A miss requires four edges in T
+
+Suppose M = 6. Then N ≤ 7 at b = 5, already too small for one miss. At b = 6 we have N ≤ 8. But each neighbor of a missed double x with positive remaining weight has positive j, since it sees x. It also has even j, since W is four or six there and j = W − 2n. These neighbors thus contribute at least 2j(x) to N. Adding x itself gives N ≥ 3j(x) ≥ 12.
+
+Consequently any missed double forces M ≥ 8. For two nonempty blocks §326 gives 3M + 16 ≤ 40. Equality holds and each block of size l has internal degree sum m with 3m + 8 = 8l. Hence the sizes are one and four, the latter spanning four edges.
+
+---
+
+# The four triples on a square
+
+## The common neighbor bound prevents repeated payments
+
+### 614   At most four units outside the partition
+
+The four triples of §613 induce a square. Indeed removing any vertex leaves at most two edges, so each internal degree is at least two. A vertex off the square sees at most one of its vertices. Adjacent vertices cannot share a neighbor. Opposite vertices already have the two allowed by §189.
+
+Sum W over the square. At least 24 units are needed. Each of its four vertices contributes twice its loss of two, or sixteen units in all. Outside the square, at least eight units must be supplied and none can be counted twice. The square and its neighbors therefore carry at least 8 + 8 of the twenty units of loss in Q.
+
+Every label there fits the partition of the square, since adjacent labels are disjoint. A label fitting neither side has size i ≥ 2, hence i ≤ 2(i − 1) ≤ 2w. Such labels contribute at most eight incidences. With §317 this gives s ≤ 44.
+
+### 615   All possibilities at excess five
+
+One block was handled in §612. With two blocks, if each double sees a triple then every label fits a side of at least one of the two partitions. Section 317 gives s ≤ 44 directly. If a double misses all triples, §§613–614 give the same result. This proves
+
+> At 126 edges, E ≤ 5 throughout and E ≤ 4 for s ≥ 45.
+
+The argument used the degree distribution on the entire residual. In particular the proof at five triples allows a sixth six with an empty, singleton or double label.
+
+---
+
+# Sixty-four fewer combinations
+
+## The sparse test at 126 edges
+
+### 616   The exact differences from §601
+
+For each number t of blanks the table gives the removed incidence counts s. The singleton count is p = 68 + E − 2t − s.
+
+| Blanks | At E = 6 | At E = 5 |
+| 1 | 48 | 47 to 48 |
+| 2 | 46 to 48 | 45 to 48 |
+| 3 | 44 to 48 | 45 to 48 |
+| 4 or 5 | 42 to 48 | 45 to 48 |
+| 6 | 42 to 47 | 45 to 48 |
+| 7 | 42 to 46 | 45 to 47 |
+| 8 | 43 to 45 | 45 to 46 |
+
+The replay walk_limits.py checks the local arithmetic and enumerates the small induced graphs. It finds all 37 and 27 differences. None was removed separately by §§263–264.
+
+### 617   Scope of the result
+
+At 126 through 130 edges the long test retains 334, 369, 293, 194 and 91 combinations. These necessary conditions leave 1,281 in source or 1,275 with §§263–264. The endpoint counts remain 30 and three, or 28 and three with §§192–195.
+
+Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

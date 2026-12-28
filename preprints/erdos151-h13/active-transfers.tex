@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--601}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--617}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -110,7 +110,10 @@ Sections 574--589 use a degree bound at order $27$ and $83$
 edges to remove nine combinations at $127$ edges and four
 at $128$ edges from the long test. Sections 590--601 raise
 the last deletion bound at degree seven and exclude all
-eighteen remaining combinations at excess seven.
+eighteen remaining combinations at excess seven. Sections
+602--617 weight the endpoints of walks of length two and
+exclude $64$ combinations at $126$ edges. At this edge count
+the excess is at most five, and at most four for $s\ge45$.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -8635,9 +8638,217 @@ conditions leave $1345$ combinations in source or $1339$
 with Sections 263--264. The graph after each tight deletion
 must also satisfy Section 594.
 
-Both endpoint lists are unchanged. The two searches of
-Section 255 remain external. All four formal tests and general
-Erd\H{o}s \#151 remain open. Tranche 85 is partial. Lean is
-UNVERIFIED. Both PDFs await coordinator rebuilds through
-Section 601.
+\section*{Weighted walks (Sections 602--603)}
+
+In the sparse residual $Q$ write $e$ for the edge count, $d$ for
+degree, $w=8-d$ for loss and $W(y)=\sum_{z\sim y}w(z)$.
+Call a vertex of degree six tight if deleting its closed neighborhood
+leaves $83$ edges. Let $\beta$ be one on vertices of degree five
+and on non-tight vertices of degree six, zero elsewhere. By triangle
+freedom the deletion at $y$ removes $8d(y)-W(y)$ edges. The floors
+$93,83,74,65$ of Section 246 and the extra edge at a non-tight six
+give
+\[
+ W(y)\ge137-e-d(y)+\beta(y).
+\]
+
+Fix a tight six $x$. Give a walk $x,y,z$ with $z\ne x$ weight
+$w(z)$. Each middle vertex contributes $W(y)-2$. The degrees of
+the six middle vertices sum to $e-83$. Thus the total weight is
+at least $893-7e+\sum_{y\sim x}\beta(y)$.
+
+All endpoints survive the deletion at $x$. A survivor of degree
+$d$ in $Q$ and degree $r$ after deletion occurs $d-r$ times.
+By Section 594 we have $r\ge5$, with at most one equality. Use
+\[
+ (d-r)(8-d)\le [d=7]+2[r=5]\qquad(5\le r\le d\le8).
+\]
+If $c$ counts sevens and $j$ counts sevens adjacent to $x$, the
+upper bound is $c-j+2$. In particular
+\[
+ c\ge891-7e+j+\sum_{y\sim x}\beta(y).
+\]
+
+\section*{At least five low degrees (Sections 604--605)}
+
+Take $e=126$ for the rest of the argument. Let $a,b,c$ count
+vertices of degrees five, six and seven. Assume $a+b\ge5$.
+Then $3a+2b+c=20$ gives $c\le10$. At a tight six $x$,
+$W(x)=48-(126-83)=5$. For $c\le9$ the preceding inequality
+permits only tight sixes and eights as neighbors, incompatible
+with odd $W(x)$. For $c=10$ we have $a=0$. At most one neighbor
+can be a seven or a non-tight six. Thus the neighbors are two
+tight sixes, one seven and three eights. Each tight neighbor in
+turn has a tight neighbor different from $x$. These two walks
+contradict uniqueness of the middle vertex in Section 595.
+
+So no six is tight. At every vertex
+\[
+ d+W\ge11+[d\le6].
+\]
+Summing gives $392-6a-2b\ge374+a+b$ since each loss occurs
+once per neighbor. Hence $7a+3b\le18$. With $a+b\ge5$ this
+leaves $(a,b,c)=(0,5,10)$ or $(0,6,8)$ with total slack three
+or zero, respectively.
+
+\section*{Relating excess to degree (Section 606)}
+
+Write $E=s+2t+p-68$. At a vertex with $i$ marks let
+$f=[i\le2]\max(7-d,0)$. Since $d\ge5$ and $d+i\le9$,
+\[
+ 2\max(2,i)+f\le4+2[d\le6]+2[i=4].
+\]
+A four-mark vertex has degree five. Its neighbors have at most
+two marks each and their degrees sum to at most $126-93=33$.
+Their contributions to $f$ therefore total at least $35-33=2$.
+Different fives have disjoint neighborhoods by Section 189.
+Summing the display cancels the charge for four marks and gives
+$E\le a+b$. At $E\ge5$ Section 605 now gives minimum degree six.
+Thus no label exceeds size three, there are exactly $E$ triples
+and every triple has degree six.
+
+\section*{The sixes in the equality case (Sections 607--608)}
+
+Suppose $b=6$ and $c=8$. Denote the sixes and sevens by $T,R$.
+Let $M,N$ be their internal degree sums and $h$ the number of
+edges joining them. With $n,j$ the neighbor counts in $T,R$,
+equality in Section 605 gives $W=2n+j$ equal to six on $T$,
+four on $R$ and three elsewhere. Thus
+\[
+ 2M+h=36,\qquad 2h+N=32,\qquad N+40=4M.
+\]
+At $M=10$ the sevens form an independent eight. The sixes send
+$36-M-h=10$ edges to eights. Each eight meeting $T$ has exactly
+one neighbor in each of $T,R$. Two of these ten eights share
+their unique neighbor in $R$. They are nonadjacent by triangle
+freedom, so replacing the common neighbor by both gives an
+independent nine. Hence $M\ge12$ by parity.
+
+For $x\in T$ let $F$ sum the internal degrees of its neighbors
+in $T$. We have $n\le3$ and $F\le3n$. Of the walks counted by
+$F$, exactly $n$ return to $x$. Each of the $5-n$ other possible
+endpoints has at most two common neighbors with $x$ by Section
+189. Thus $F\le10-n$. Checking $0\le n\le3$ gives
+$F+4n\le n^2+10$. Since $\sum F=\sum n^2$, we have $4M\le60$,
+so $M\le14$ by parity. Thus $N\le16$. Three vertices of $R$
+missing $T$ would have four neighbors each in $R$ and at most
+two edges among themselves. This requires at least ten edges
+in $R$, impossible.
+
+\section*{Six triples (Section 609)}
+
+At $E=6$ the sixes are exactly the triples. Adjacent triples
+have complementary labels. If one complementary block and its
+remainder were both nonempty, Section 326 applied to each would
+give $3M+16\le48$, since there are no edges between them.
+This contradicts $M\ge12$. Any label fitting neither side of
+the unique partition must be a double missing all triples.
+It has degree seven, so there are at most two such labels by
+Section 608. Section 317 gives $s\le36+4=40$. Section 272
+requires $s\ge40$ and Section 278 then gives $2t+p\le32$,
+contrary to $2t+p=34$. With Section 601 we obtain $E\le5$.
+
+\section*{Five triples (Sections 610--611)}
+
+Take $E=5$. We now write $T$ for the five triples and $M$ for
+their internal degree sum. Set $u=0$ on $T$ and $u=w$ elsewhere.
+This leaves total weight ten. Put
+\[
+ n(x)=|N_Q(x)\cap T|,\qquad j(x)=\sum_{y\sim x}u(y),\qquad
+ h=\sum_{x\in T}j(x),\qquad N=\sum_x u(x)j(x).
+\]
+We have $W=2n+j$. Summing on $T$ gives $2M+h\ge30$.
+Reversing incidences gives $\sum_x u(x)W(x)=2h+N$.
+For $b=5$ the ten remaining units are on sevens, with demand
+four each and at most three units of slack in total.
+For $b=6$ there are eight sevens with $W=4$ and one remaining
+six of weight two with $W=6$. Thus
+\[
+ 2h+N\le38+b,\qquad N+22\le4M+b.
+\]
+When $b=5$ this forces $M\ge6$ by parity. When $b=6$ the
+sixth six meets at most three others, so Section 607 gives
+$M\ge12-6=6$. Section 280 gives $M\le10$. Three nonempty
+parts without edges between them would give $3M+24\le40$
+by Section 326. Thus at most two blocks occur.
+
+\section*{Doubles without triple neighbors (Sections 612--613)}
+
+For a double $x$ missing $T$, $u(x)\ge1$ and $j(x)=W(x)\ge4$.
+Let $C$ consist of $k$ such doubles and let $P$ be their
+internal degree sum. Then
+\[
+ 8k\le2\sum_{x\in C}j(x)\le N+P.
+\]
+Indeed, edges leaving $C$ are covered by twice the product of
+the weights. On an internal edge of weights $r,s\ge1$, use
+$r+s\le rs+1$. Section 611 gives $N\le24$. Five missed
+doubles would have $P\le12$ by triangle freedom, too little.
+With one block all labels failing to fit its partition must be
+missed doubles. Hence $s\le36+8=44$ by Section 317.
+
+If $M=6$ and $b=5$ then $N\le7$, excluding even a single miss.
+For $M=b=6$ we have $N\le8$. But every neighbor of a missed
+double $x$ with positive remaining weight has positive $j$
+since it sees $x$. Its $j=W-2n$ is even since $W$ is four or
+six. These neighbors contribute at least $2j(x)$ to $N$, and
+$x$ contributes at least $j(x)$, giving $N\ge12$.
+
+Thus one miss forces $M\ge8$. With two blocks Section 326
+gives $3M+16\le40$. Equality holds, so each block of size
+$l$ and internal degree sum $m$ satisfies $3m+8=8l$.
+The sizes are one and four, and the larger spans four edges.
+
+\section*{The square (Sections 614--615)}
+
+The four triples in the larger block form a square, since
+deleting any vertex leaves at most two edges. No outside vertex
+can meet two of the square. Adjacent vertices have no common
+neighbor and opposite vertices already share two, the maximum
+by Section 189.
+
+The sum of $W$ on the square is at least $24$. Its own vertices
+contribute $16$, so its exterior neighbors must carry at least
+eight units of loss. The square itself carries eight more.
+All these vertices fit the partition of the square. Only four
+units remain for labels fitting neither side. Each such label
+has size $i\ge2$ and $i\le2(i-1)\le2w$. Thus $s\le36+8=44$.
+
+This handles two blocks with a missed double. Without one, every
+label fits at least one partition, giving $s\le44$ by Section
+317. The one-block case was settled in Section 612. In summary,
+at $126$ edges
+\[
+ E\le5,\qquad s\ge45\ \Longrightarrow\ E\le4.
+\]
+
+\section*{The sparse list (Sections 616--617)}
+
+For $p=68+E-2t-s$ the removed entries from Section 601 are
+given by the following inclusive ranges of $s$ at $126$ edges.
+\[
+\begin{array}{c|c|c}
+ t&E=6&E=5\\\hline
+ 1&48&47,\ldots,48\\
+ 2&46,\ldots,48&45,\ldots,48\\
+ 3&44,\ldots,48&45,\ldots,48\\
+ 4,5&42,\ldots,48&45,\ldots,48\\
+ 6&42,\ldots,47&45,\ldots,48\\
+ 7&42,\ldots,46&45,\ldots,47\\
+ 8&43,\ldots,45&45,\ldots,46
+\end{array}
+\]
+The replay \texttt{walk\_limits.py} checks the local counts,
+the small induced graphs and all $37+27=64$ differences.
+All passed the external filters of Sections 263--264.
+At $126$ through $130$ edges the counts are now
+$334,369,293,194,91$, giving $1281$ scalar combinations
+in source or $1275$ with those filters. These are necessary
+conditions only. The endpoint counts remain $30$ and three,
+or $28$ and three with Sections 192--195.
+
+Both searches of Section 255 remain external. All four formal
+tests and general Erd\H{o}s \#151 remain open. Tranche 86 is
+partial. Lean is UNVERIFIED. Both PDFs await coordinator
+rebuilds through Section 617.
 \end{document}
