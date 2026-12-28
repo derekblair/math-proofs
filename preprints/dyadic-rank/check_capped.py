@@ -98,10 +98,13 @@ def service(a, ops, stats):
     read = contacts(0, d)+contacts(pool.base, w)
     drop = contacts(0, d)+contacts(0, pool.base)+contacts(0, d, True)
     move = contacts(pool.base+w, suffix)+contacts(pool.base, suffix, True)
-    assert checkout == read+drop+move <= q*2*p
-    assert tape.work+pool.columns <= allowance+q*2*p
+    exact = (m+3)*d+2*(w+suffix)-w
+    first_contacts = (m+3)*d+2*c-w
+    assert d+w+(m+2)*d+2*suffix == exact <= first_contacts <= 2*p
+    assert checkout == read+drop+move <= q*exact
+    assert tape.work+pool.columns <= allowance+q*first_contacts
     stats.update(later_refused=failed, survivors=len(live), checkout=checkout,
-                 after_refusal=failed and bool(live), charged=checkout, bound=q*2*p)
+                 after_refusal=failed and bool(live), charged=checkout, bound=q*first_contacts)
 
     # Extra probes for diagnostics are outside the service charge.
     for i in range(m+1):
