@@ -1,5 +1,5 @@
 import MathProofs.Erdos151.RamseySixJoinedCosts
-import MathProofs.Erdos151.RamseyTripleWalks
+import MathProofs.Erdos151.RamseySixSeparate
 
 /-! Six doubles around adjacent triples. Nine edges on the doubles
 require at least nine units of degree above five. In the remaining
@@ -15,9 +15,7 @@ variable {A : SimpleGraph Point} {D S Z : Finset Point} {x y : Point} {i j : ℕ
 private theorem full (h : Thin A univ 8) (size : D.card = 6) (top : mass A D = 18) :
     9 ≤ ∑ z ∈ D, charge A z := by
   have three (z) (m : z ∈ D) : 3 ≤ (neighborsIn A D z).card := by
-    have cap := LowPairs.mass_bound h.tf (D.erase z)
-    rw [card_erase_of_mem m,size] at cap
-    have := mass_erase A m
+    have := DoubleSides.six_delete h.tf size m
     omega
   have square := sum_le_sum (s := D) fun z m =>
     Nat.mul_le_mul_right (neighborsIn A D z).card (three z m)

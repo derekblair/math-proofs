@@ -10,11 +10,14 @@ namespace Erdos151.MarkSums.DoubleSides
 
 variable {A : SimpleGraph Point} {D : Finset Point} {x y : Point} {i j : ℕ}
 
-private theorem delete_one (tf : TriangleFreeOn A univ) (size : D.card = 6)
+theorem six_delete (tf : TriangleFreeOn A univ) (size : D.card = 6)
     {v : Point} (d : v ∈ D) : mass A D ≤ 12 + 2*(neighborsIn A D v).card := by
   have cap := LowPairs.mass_bound tf (D.erase v)
   rw [card_erase_of_mem d,size] at cap
-  have := mass_erase A d
+  have cut := mass_erase A d
+  have same : @Finset.erase (Fin 34) (fun a b => Classical.propDecidable (a = b))
+      D v = D.erase v := by ext; simp only [mem_erase]
+  rw [same] at cut
   omega
 
 theorem six_separate (h : Thin A univ 8) (size : D.card = 6)
@@ -44,7 +47,7 @@ theorem six_separate (h : Thin A univ 8) (size : D.card = 6)
       obtain ⟨p,e⟩ := mem_neighbors.mp u
       exact mem_sdiff.mpr ⟨p,fun t => (mem_union.mp t).elim
         (fun r => side_ind h.tf D x a r e) (fun r => side_ind h.tf D y b r e)⟩
-    have := delete_one h.tf size (mem_neighbors.mp a).1
+    have := six_delete h.tf size (mem_neighbors.mp a).1
     have := card_le_card inc
     omega
   have cap := LowPairs.mass_bound h.tf D
@@ -56,7 +59,7 @@ theorem six_separate (h : Thin A univ 8) (size : D.card = 6)
   change links A C D ≤ (6-C.card)*(2+j) at sy
   by_cases sharp : mass A D = 18
   · have lo (z) (m : z ∈ D) : 3 ≤ (neighborsIn A D z).card := by
-      have := delete_one h.tf size m
+      have := six_delete h.tf size m
       omega
     have nx := sum_le_sum (s := B) fun z m => lo z (mem_neighbors.mp m).1
     have ny := sum_le_sum (s := C) fun z m => lo z (mem_neighbors.mp m).1

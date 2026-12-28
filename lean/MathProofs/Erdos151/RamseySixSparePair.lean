@@ -95,11 +95,12 @@ theorem Data.pair (p : Data A L) : ∃ y z, y ≠ z ∧ spare A L y = 2 ∧ spar
       by have := (p.low pay).2; omega
     have := LowPairs.common p.base.thin ne.symm (small j) (small k) (by decide)
     omega
-  have total := sum_subset (f := spare A L) (subset_univ {z,y}) (by
+  have total : (∑ w ∈ ({z,y} : Finset Point), spare A L w) = ∑ w, spare A L w := by
+    apply sum_subset (subset_univ _)
     intro w _ absent
     by_contra pos
     have wy : w ≠ y := fun eq => absent (mem_insert_of_mem (mem_singleton.mpr eq))
-    exact absent (mem_insert.mpr (.inl (unique w wy (Nat.pos_of_ne_zero pos)))))
+    exact absent (mem_insert.mpr (.inl (unique w wy (Nat.pos_of_ne_zero pos))))
   rw [sum_pair zy,p.seven.budget] at total
   exact ⟨y,z,zy.symm,two,by omega⟩
 
