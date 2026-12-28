@@ -56,7 +56,7 @@ theorem matching_weight40 (p : SixBudget A L) (five : (triples L).card = 5)
       have := card_le_card (show neighborsIn A (triples L) z ⊆ triples L from filter_subset _ _)
       omega
     have cost := sum_le_sum each
-    rw [sum_add_distrib,← mul_sum,sum_const,smul_eq_mul,two] at cost
+    simp only [sum_add_distrib,← mul_sum,sum_const,smul_eq_mul,two] at cost
     change 2*links A (twice L) (triples L) + 2*mass A (triples L) ≤ 2*10 at cost
     rw [links_flip] at cost
     omega
