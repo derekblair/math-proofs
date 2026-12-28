@@ -23,7 +23,7 @@ def finish (k t b : ℕ) (x : Visit) (next : Cells → Visit) : Visit :=
 
 def visit (k t : ℕ) : Plan n → Cells → Visit
   | .tip _, s => ⟨Array.replicate (k+1) (min t 1),s,0⟩
-  | .fork _ S l r, s => finish k t S.card (visit k t l s) (visit k t r)
+  | .fork _ S l r, s => finish k t S.card (visit k t l s) (fun u => visit k t r u)
 
 theorem finish_eq (k t b : ℕ) (x : Visit) (next : Cells → Visit)
     (h : span k t ≤ x.tape.length) :

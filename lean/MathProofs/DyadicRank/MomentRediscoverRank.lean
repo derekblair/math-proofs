@@ -47,7 +47,8 @@ theorem fast (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hm : 1 ≤ M) (hw : �
     (hl : (cut (Sparse.host N) L T).rank ≤ r) (hb : (cut (Sparse.host N) T L).rank ≤ r)
     (hx : VC (rows N L T) v) (hy : VC (rows N T L) v) (s : Cells) :
     Priced o N M w s r (2+coefficient v) :=
-  of_units hn hm hw hp (open_units o hr hp (cut_price (Arena.entries N) hr hv (s := MomentPrune.selected N M w) hu ha hl hb hx hy)) s
+  of_units hn hm hw hp (open_units o hr hp (cut_price (Arena.entries N) hr hv
+    (s := MomentPrune.selected N M w) hu ha hl hb hx hy)) s
 
 theorem blocks (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hm : 1 ≤ M) (hw : ∀ j, small M (w j))
     (hr : 1 ≤ r) (hp : 3 ≤ p) (hu : Undirected N) (ha : Across (reduced N M w) L T)
@@ -57,7 +58,8 @@ theorem blocks (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hm : 1 ≤ M) (hw : 
   have he : (MomentObstruction.alphabet N L T).card ≤ 2*r^1+1 := by
     rw [pow_one]
     exact Blocks.alphabet_le hu hx hl hb
-  have ht := trace_price (Arena.entries N) hr (by omega : 10*1 + p/2 ≤ 5*p)
+  have ht := trace_price (c := 2) (A := MomentObstruction.alphabet N L T)
+    (Arena.entries N) hr (by omega : 10*1 + p/2 ≤ 5*p)
     (s := MomentPrune.selected N M w) hu (Finset.mem_insert_self _ _) he
     ha.outgoing (ha.incoming hu)
   exact of_units hn hm hw hp (open_units o hr hp ht) s

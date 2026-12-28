@@ -53,7 +53,7 @@ theorem cover_price (e : ℕ) (hr : 1 ≤ r) (hv : 10*v + p/2 ≤ 5*p)
     (hV : ∀ a ∈ D, MomentTrace.VC (MomentTrace.rows N a.1 a.2) (V a))
     (hs : (∑ a ∈ D, MomentTrace.bound (R a) (V a)) ≤ c*r^v) :
     (panel (prune s N)).volume ≤ (3*c+1)^2 * quota n e r p :=
-  trace_price e hr hv h (mem_insert_self _ _)
+  trace_price (c := c) (A := pool N D) e hr hv h (mem_insert_self _ _)
     ((pool_bound N D R V hR hV).trans (Nat.succ_le_succ hs)) hl.visible hb.visible
 
 end DyadicRank.MomentRediscover

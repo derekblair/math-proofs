@@ -43,6 +43,7 @@ theorem pool_bound (N : Input n) (D : Finset (Region n)) (r v : Region n → ℕ
     (hv : ∀ a ∈ D, VC (rows N a.1 a.2) (v a)) :
     (pool N D).card ≤ (∑ a ∈ D, bound (r a) (v a)) + 1 := by
   refine (card_insert_le _ _).trans (Nat.succ_le_succ ?_)
-  exact card_biUnion_le.trans (sum_le_sum fun a ha => count_vc N _ _ (hr a ha) (hv a ha))
+  refine le_trans card_biUnion_le ?_
+  exact sum_le_sum fun a ha => count_vc N _ _ (hr a ha) (hv a ha)
 
 end DyadicRank.MomentRediscover

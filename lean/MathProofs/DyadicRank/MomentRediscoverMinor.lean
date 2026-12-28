@@ -31,7 +31,8 @@ theorem Blocks.minor (h : Blocks (rows N L T)) :
         rw [← he i]
         exact mem_inter.mpr ⟨List.mem_toFinset.mpr ha,ht j⟩
       exact Subtype.ext (h _ (hm i) _ (hm j) _ hb (hi j))
-    · rintro rfl
+    · intro hij
+      subst j
       have ha := hi i
       rw [← he i] at ha
       exact List.mem_toFinset.mp (mem_inter.mp ha).1

@@ -50,6 +50,7 @@ theorem cut_price (e : ℕ) (hr : 1 ≤ r) (hv : 10*v + p/2 ≤ 5*p)
     rw [Nat.add_mul]
     exact (card_insert_le _ _).trans (Nat.succ_le_succ ((card_union_le _ _).trans
       (Nat.add_le_add (cut_count hr hl hx) (cut_count hr hb hy))))
-  exact trace_price e hr hv h (mem_insert_self _ _) he ha.outgoing (ha.incoming h)
+  exact trace_price (c := 2^v+2^v) (A := alphabet N L T) e hr hv h
+    (mem_insert_self _ _) he ha.outgoing (ha.incoming h)
 
 end DyadicRank.MomentRediscover

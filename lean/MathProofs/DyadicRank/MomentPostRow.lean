@@ -19,8 +19,7 @@ def pack (k t : ℕ) (x : Array ℕ) :=
 def encode (k t : ℕ) (x : Array ℕ) := dump (word (bits t)) (pack k t x)
 
 theorem encode_size (k t : ℕ) (x : Array ℕ) : (encode k t x).length = span k t := by
-  rw [encode,MomentWire.dump_size,pack,Array.size_ofFn]
-  rfl
+  simp only [encode,MomentWire.dump_size,pack,Array.size_ofFn,word,span]
 
 def field (w : ℕ) (x : Array (Arena.Word w)) (i : ℕ) : ℕ :=
   if h : i < x.size then x[i].val else 0
