@@ -68,7 +68,7 @@ theorem reduceWord_spec (k n j p : ℕ) (fit : n ≤ k) :
           j+(digitsNeeded ((n+1)/2)+1) by omega]
       · apply h.2.trans
         have le := Nat.mul_le_mul_left k (show 5*k+16 ≤ 5*(k+1)+16 by omega)
-        rw [Nat.succ_mul]
+        rw [Nat.succ_mul k (5*(k+1)+16)]
         unfold WidthBank.passCost
         omega
 

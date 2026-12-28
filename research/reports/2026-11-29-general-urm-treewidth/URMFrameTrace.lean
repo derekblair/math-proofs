@@ -47,7 +47,7 @@ theorem deposit (xs l r : List Bool) :
     have t := ih (l ++ [x])
     simp only [List.length_append,List.length_cons,List.length_nil,List.append_assoc,List.singleton_append] at t
     simp only [List.length_cons,List.replicate_succ,List.cons_append,burst]
-    exact Trace.step l false _ _ rfl t
+    exact Trace.step l false (List.replicate xs.length false ++ r) ⟨l.length,true,true && x⟩ rfl t
 
 theorem collect (xs l r : List Bool) :
     Trace (l ++ (xs ++ r)) (burst false l.length xs) (l ++ (xs ++ r)) xs := by
@@ -57,7 +57,7 @@ theorem collect (xs l r : List Bool) :
     have t := ih (l ++ [x])
     simp only [List.length_append,List.length_cons,List.length_nil,List.append_assoc,List.singleton_append] at t
     rw [List.cons_append,burst]
-    exact Trace.step l x _ _ rfl t
+    exact Trace.step l x (xs ++ r) ⟨l.length,false,false && x⟩ rfl t
 
 def schedule (xs : List Bool) := burst true 0 xs ++ burst false 0 xs
 
