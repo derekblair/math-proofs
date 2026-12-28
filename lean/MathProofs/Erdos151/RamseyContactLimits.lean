@@ -2,7 +2,7 @@ import MathProofs.Erdos151.RamseyBlankLimits
 import MathProofs.Erdos151.RamseyEight128
 import MathProofs.Erdos151.RamseySix41
 import MathProofs.Erdos151.RamseySixPairs
-import MathProofs.Erdos151.RamseyNoSeven126
+import MathProofs.Erdos151.RamseySevenExcess
 import MathProofs.Erdos151.RamseySevenDense
 
 /-! At 128 edges five or more blanks require forty incidences.
@@ -61,13 +61,18 @@ theorem six_private_limit (ok : layerTest 9 6 30 118 134 X L false = true)
   have s := SixBlanks.only_triples b lo hi
   have excess : (∑ x, (L x).card) + 2*(blank L).card + (once L).card = 75 := by omega
   by_cases first : mass g.graph univ = 252
-  · exact no_seven126 ok (g.mass_eq.symm.trans first) excess
+  · have prof := seven_excess h first excess
+    have lim := sum_le_sum (s := triples L) fun x i => SixBlanks.triple_limit b x i
+    rw [sum_const,smul_eq_mul,mul_one,prof.size] at lim
+    change mass g.graph (triples L) ≤ 7 at lim
+    have := prof.twelve
+    omega
   by_cases second : mass g.graph univ = 254
   · exact SixBlanks.exclude42 ok g b second s
   obtain ⟨_,even⟩ := mass_even g.graph univ
   obtain ⟨seven,hit⟩ := seven_dense h (by omega) hi excess
   have unit (x) (m : x ∈ triples L) : (neighborsIn g.graph (triples L) x).card = 1 := by
-    have := card_pos.mpr (hit x (by rw [mem_triple.mp m]; decide))
+    have := card_pos.mpr (hit x (by rw [TripleBlocks.mem_triple.mp m]; decide))
     have := SixBlanks.triple_limit b x m
     omega
   have odd : mass g.graph (triples L) = 7 := by

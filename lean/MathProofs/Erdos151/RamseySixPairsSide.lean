@@ -28,8 +28,7 @@ theorem Data.full_hit (p : Data A L D) (k : (L x).card = 3)
   have cap := links_mono (G := A) (U := blank L) sub
   have eq : links A (insert x (group L a)) (blank L) =
       (neighborsIn A (blank L) x).card + links A (group L a) (blank L) := by
-    rw [links,sum_insert out]
-    rfl
+    simp only [links,sum_insert out]
   rw [eq,links_flip A (group L a),links_flip A (row L a)] at cap
   have := p.rows.full_contacts full
   have := p.five
@@ -76,7 +75,7 @@ theorem Data.side_cost (p : Data A L D) (cheap : bill A L ≤ 36) (k : (L x).car
   have tg (z) (m : z ∈ T) : (L z).card = 2 := p.two z (mem_filter.mp m).1
   have thin : Thin A (blank L ∪ (S ∪ T)) 5 := by
     have pos := card_pos.mpr (show (cls L (L x)).Nonempty from ⟨x,mem_cls.mpr rfl⟩)
-    apply adjoin_class p.rows k (by omega)
+    apply adjoin_class (n := 5) p.rows k (by omega)
     intro z m
     rcases mem_union.mp m with i|j
     · have zero : (L z).card = 0 := (mem_filter.mp i).2

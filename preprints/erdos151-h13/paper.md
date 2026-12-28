@@ -5010,7 +5010,7 @@ For 126 ≤ e ≤ 130 a passing layer with six blanks has p ≤ 21 by §56. At e
 
 > r(264 − 2e) + 4e + 4(75 + r) ≤ 816.
 
-Already r = 1 requires 568 + 2e ≤ 816. Thus all seven are triples. At 126 edges this contradicts §§342–346, and at 127 edges §448 applies. At 128 or more edges every triple sees another by §371. Each sees at most one by §416, giving odd degree sum seven. Hence p ≤ 20 throughout the interval, independently of the incidence count.
+Already r = 1 requires 568 + 2e ≤ 816. Thus all seven are triples. At 126 edges §325 requires at least six edges among them, while §416 allows only a matching. At 127 edges §448 applies. At 128 or more edges every triple sees another by §371. Each sees at most one by §416, giving odd degree sum seven. Hence p ≤ 20 throughout the interval, independently of the incidence count.
 
 ### 461   Return to five blanks
 
