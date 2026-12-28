@@ -353,6 +353,8 @@ import HasseWitnessWindow
 import HasseWitnessChunks
 import HasseCopyActions
 import HasseCopyWitness
+import HasseAffineIssue
+import HasseAffineFrame
 import HasseAffineTape
 import HassePortObservation
 import HassePairedSlice
@@ -654,6 +656,8 @@ open Lean
     `HasseWitnessChunks,
     `HasseCopyActions,
     `HasseCopyWitness,
+    `HasseAffineIssue,
+    `HasseAffineFrame,
     `HasseAffineTape,
     `HassePortObservation,
     `HassePairedSlice,
@@ -4197,6 +4201,13 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.copy_actions
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.copy_bands
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.copy_window
+#print axioms HasseCounting.Stack.Replay.Batch.issue_frames
+#print axioms HasseCounting.Stack.Replay.Batch.memory_write
+#print axioms HasseCounting.Stack.Replay.Batch.Frames.miss
+#print axioms HasseCounting.Stack.Replay.Batch.Frames.take
+#print axioms HasseCounting.Stack.Replay.Batch.Frames.put
+#print axioms HasseCounting.Stack.Replay.Batch.Frames.first
+#print axioms HasseCounting.Stack.Replay.Batch.Effect.single
 #print axioms HasseCounting.Stack.Replay.Batch.pull_bits
 #print axioms HasseCounting.Stack.Replay.Batch.push_bits
 #print axioms HasseCounting.Stack.Replay.Batch.Span.add_size
