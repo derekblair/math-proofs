@@ -19,7 +19,7 @@ def issue (u : List Bool) (v : Files) (w : Op) : Value × List Bool :=
   let y := readPin r.made x.files w.right
   let c := arithmetic r.kept w.alt x.bits y.bits
   let z := bypassPin y.files a.made e.made
-  let p := a.extra+e.extra+(l.extra+x.ports)+(r.extra+y.ports)+c.2
+  let p := a.extra+e.extra+(l.extra+x.ports)+(r.extra+y.ports)+c.2+z.ports
   (⟨mixWords w.skip z.bits c.1.1,z.files,p⟩,c.1.2)
 
 theorem issue_spec {v : Files} {n m j : ℕ} {b s : List Bool}

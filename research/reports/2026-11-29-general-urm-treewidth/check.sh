@@ -818,6 +818,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStoragePorts \
         URMStorageArithmetic \
         URMStorageChoice \
+        URMStorageRetire \
         URMStoragePin \
         URMStorageIssue \
         URMStorageParser \

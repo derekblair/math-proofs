@@ -36,12 +36,14 @@ theorem chooseEdge_eq (u base : List Bool) (hit : Option (List Bool)) :
   | some row => exact (replaceScore_spec u base row).1
 
 def edgeBudget (n m : ℕ) :=
-  splitFee (2+(n+1))+(12*cellBits n m+4)+2*(3*cellBits n m+1)
+  splitFee (2+(n+1))+(12*cellBits n m+4)+2*(3*cellBits n m+1)+(3*cellBits n m+2)
 
-theorem chooseEdge_le {n m : ℕ} (x : Cell n m) (bs : List Bool) (h : Cursor) :
+/-- Keep one hit test and a full drain in reserve until the register pass. -/
+theorem chooseEdge_room {n m : ℕ} (x : Cell n m) (bs : List Bool) (h : Cursor) :
     let d := 2+(n+1)
     let hit := (gather bs (marks d) h none 0).hit
-    forkFee d+(chooseEdge (marks d) (record (cellLayout n m) x) hit).2 ≤ edgeBudget n m := by
+    forkFee d+(chooseEdge (marks d) (record (cellLayout n m) x) hit).2+
+      (3*cellBits n m+2) ≤ edgeBudget n m := by
   dsimp only
   cases e : (gather bs (marks (2+(n+1))) h none 0).hit with
   | none =>
@@ -50,9 +52,17 @@ theorem chooseEdge_le {n m : ℕ} (x : Cell n m) (bs : List Bool) (h : Cursor) :
     omega
   | some row =>
     have a := replaceScore_le x row (hit_width bs _ h 0 row e)
-    simpa only [chooseEdge,edgeBudget,Extent.marks_length] using a
+    simp only [Extent.marks_length] at a
+    exact Nat.add_le_add_right a _
+
+theorem chooseEdge_le {n m : ℕ} (x : Cell n m) (bs : List Bool) (h : Cursor) :
+    let d := 2+(n+1)
+    let hit := (gather bs (marks d) h none 0).hit
+    forkFee d+(chooseEdge (marks d) (record (cellLayout n m) x) hit).2 ≤ edgeBudget n m :=
+  (Nat.le_add_right _ _).trans (chooseEdge_room x bs h)
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.hit_width
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.chooseEdge_eq
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.chooseEdge_room
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.chooseEdge_le

@@ -3,7 +3,7 @@
 Reuse the raw arithmetic, program reader and index walks. Check each physical
 capture against the first selected slice, and each solve against the sequential
 interpreter. Separate meters cover file access and control, then score
-splits, copies and assembly. Arithmetic and suffix observation are excluded.
+splits, copies, assembly and pin cleanup. Core arithmetic and suffix observation are excluded.
 """
 from collections import Counter, deque
 from functools import partial
@@ -164,10 +164,17 @@ def play(program, bank, kit, z, *, report=None):
         assert meter.work-start <= meter.edge
         assert len(registers.source.live) == len(regs)*c
         hit = registers.capture(regs, z)
+        meter.work += 1
+        z["register_tests"] += 1
         if hit is not None:
+            discarded = Head(base)
+            fee = ports.drain(discarded)
+            assert not discarded.live and fee == 3*c+1
+            meter.work += fee
+            z["override_work"] += fee
             z["overrides"] += 1
-            return hit
-        return base
+        assert meter.work-start <= meter.edge+3*c+2
+        return base if hit is None else hit
 
     ticks = 1
     while future.get() is not None:
@@ -186,10 +193,21 @@ def play(program, bank, kit, z, *, report=None):
         assert meter.work-start <= meter.cap
         value = raw.mix_words(alt, best, prod)
         bypass = sockets.capture(again, z)
-        live = seed.popleft()
+        seed_head = Head(seed)
+        live, pop = ports.pop_zero(seed_head)
+        fee = 1+pop+3
         if bypass is not None:
-            live = bypass.popleft()
-        seed.appendleft(live ^ 1)
+            row = Head(bypass)
+            live, pop = ports.pop_zero(row)
+            fee += pop+ports.drain(row)
+            assert not row.live and fee == 3*d+8
+            z["bypass_hits"] += 1
+        else:
+            assert fee == 7
+        seed_head.put(live ^ 1)
+        meter.work += fee
+        z["bypass_work"] += fee
+        assert meter.work-start <= meter.cap
         row = raw.mix_words(skip, seed, value)
         trace.append(list(row))
         write(row, registers.stack, registers.source, z)
@@ -209,7 +227,10 @@ def play(program, bank, kit, z, *, report=None):
     assert registers.work+sockets.work == z["pick_work"]
     assert ticks == 5*r+1 and rewind == 5*consumed+1 and release == 3*r*c+1
     assert z["push_work"] == (10*c+2)*(r+1)
-    assert meter.work <= r*meter.cap+meter.edge
+    assert meter.work <= r*meter.cap+meter.edge+3*c+2
+    assert z["register_tests"] == 2*r+1
+    assert z["override_work"] == (3*c+1)*z["overrides"]
+    assert z["bypass_work"] == 7*r+(3*d+1)*z["bypass_hits"]
     z.update(port_work=meter.work, port_limit=(r+1)*meter.cap)
     readers = raw.reader_bill(z, m, r)
     used = readers["reader_work"]+clocks.work+z["push_work"]+ticks+rewind+release
@@ -222,7 +243,8 @@ def play(program, bank, kit, z, *, report=None):
     if report is not None:
         report.update({key: z[key] for key in ("file_work", "file_limit", "file_reserve", "timer_forks",
                       "tick_work", "rewind_work", "release_work", "push_work", "repeat_picks",
-                      "port_work", "port_limit")})
+                      "port_work", "port_limit", "register_tests", "override_work", "bypass_work",
+                      "bypass_hits")})
     return trace, suffix, (cell, edges, socket, past.live)
 
 
@@ -235,7 +257,7 @@ class Supply(index.Supply):
         self.socket, timer = p.copy(self.socket)
         bit, key, mass, fee, _ = ports.split(Head(timer), Head(data), Counter(), p.stats)
         p.work += fee+ports.drain(bit)+ports.drain(mass)
-        assert p.edge+p.work <= p.cap
+        assert p.edge+3*len(self.cell)+2+p.work <= p.cap
         self.objective, self.selector = key.live, deque(selector)
         totals.update(target_work=p.work)
         return list(answer)
@@ -252,7 +274,7 @@ class Supply(index.Supply):
         fields = p.cut(timer, word, Counter())
         self.objective, w = p.copy(self.objective)
         self.selector, k = p.copy(self.selector)
-        assert p.edge+p.work <= p.cap
+        assert p.edge+3*len(self.cell)+2+p.work <= p.cap
         totals.update(probes=1, filter_work=p.work, disabled=not fields[0],
                       lower_score=fields[0] and fields[1] != w)
         result = index.filter_core(w, k, fields)
