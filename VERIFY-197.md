@@ -10,6 +10,121 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 1335ecfea61f (math-formalize61-197)
+
+**PARTIAL. Lean UNVERIFIED. PDF rebuild pending on bakkie.**
+On xanthe the fetch and hard reset to the fetched
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197)
+head `1335ecfea61f54b7635ec5fa82eeb82d162d1e96` left a clean
+worktree before the edits. Checkpoints went to
+`research/general-urm-treewidth-ethtight`. The last Lean change
+was `5a933eba53c8bf999a2181389a102fb70c0c6a60`. The 56 new
+modules contain 143 proof drafts. All earlier Lean files are
+unchanged.
+
+### From producer output to a single query
+
+[Six generated transfers](research/reports/2026-11-29-general-urm-treewidth/URMRawInput.lean)
+deliver the unary precision, program, guarded bank, two masks
+and histogram selector. The [session](research/reports/2026-11-29-general-urm-treewidth/URMRawRequest.lean)
+takes these bit strings and a tagged rank or unrank request.
+It recovers dimensions, handles rejection and runs the
+[evaluator](research/reports/2026-11-29-general-urm-treewidth/URMRawPlay.lean) and
+[decision walks](research/reports/2026-11-29-general-urm-treewidth/URMRawSession.lean).
+The [solver statement](research/reports/2026-11-29-general-urm-treewidth/URMRawSolver.lean)
+retains the optimum, histogram and restricted inverse laws
+under the rooted decomposition, weight and mask hypotheses.
+The producer still receives dimensions. The request and input
+words are assumed to have the specified shapes.
+
+The [six-head reader](research/reports/2026-11-29-general-urm-treewidth/URMSpindleRead.lean)
+returns the padded field and renewed timer. It saves four
+units per missing bit and bounds space along every prefix.
+Reusable heads perform [bank delivery](research/reports/2026-11-29-general-urm-treewidth/URMSpindleReplay.lean)
+and [first-hit selection](research/reports/2026-11-29-general-urm-treewidth/URMRawFind.lean).
+A separate bit distinguishes a zero-width hit from a miss.
+The latter pass costs at most $j(32d+9)+3$ for $j$ rows
+of width $d$, with at most $7jd$ additional cells at exit.
+The [reader sum](research/reports/2026-11-29-general-urm-treewidth/URMRawBill.lean)
+over actual block states includes program fields and entire
+selection passes once. It fits $32A'+9O+29r+12$ for $A'$
+read slots, $O$ offers and $r$ blocks. With the earlier terms,
+the [common estimate](research/reports/2026-11-29-general-urm-treewidth/URMRawUniform.lean)
+covers delivery and extra routing in both directions.
+
+**Still open.** The per-operation interpretation of the
+remaining allowances is written only. Full bit-time closure
+requires a generated, costed trace spanning the producer,
+transfers, evaluator and walks. Remaining work includes
+generating ports, controllers, constants and circuits,
+routing dimension words and implementing the remaining
+physical stacks, buffers, wiring and fan-out.
+
+| Pushed checkpoints | Scope |
+|---|---|
+| `b793c1377d`, `ea20989019`, `9a6ee2d62b` | Whole-word lookup, arithmetic, generated delivery |
+| `e2ca978c7f`, `a8f5fbcd4a`, `ec47c813c2` | Head transitions, raw program and mask operations |
+| `c021e36086`, `31a6ac034d`, `856d65c6bd` | Reusable heads, indexing, solver and probe bank |
+| `c77493c230`, `b16fd8d993`, `57bee2e4fc` | Uniform bound, field sum, padding and paper |
+| `b20be94627`, `5a933eba53`, `6c9e2a9fa5`, `955bfed9fb` | Physical selection, combined sum, named replay and reports |
+
+### Checks on xanthe
+
+All 63 Python programs in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+exited zero with bytecode disabled. The first 62 ran serially.
+After adding the physical selection audit, it and the two
+updated raw audits ran serially again. The shell driver
+passed `bash -n`. No Lean invocation, installation, build
+or PDF render ran on xanthe.
+
+| Finite replay | Observations |
+|---|---|
+| [Delivery](research/reports/2026-11-29-general-urm-treewidth/urm-delivery-audit.py) | 1,022 small transfers, then 108 channels in 18 named sessions. The scanner ran on 96 short channels. Longer words used logical addresses and unary lengths. |
+| [Evaluator](research/reports/2026-11-29-general-urm-treewidth/urm-raw-audit.py) | 7,154 field reads, 57,232 transitions, 10,108 selector cases, 630 arbitrary programs and eight assembled evaluations |
+| [Indexing](research/reports/2026-11-29-general-urm-treewidth/urm-raw-index-audit.py) | 15,240 bank batches, 10,394 conditioning cases, four rejected and 22 accepted named sessions. All 40 probes and eleven round trips agreed with enumeration. |
+| [Physical selection](research/reports/2026-11-29-general-urm-treewidth/urm-spindle-pick-audit.py) | 15,240 cases including 5,080 multi-hit and 2,794 zero-width hits. In 62 named evaluations, 6,056 blocks and 30,404 passes, the reader used 581,230,876 against 753,180,032. |
+
+These replays share the assembler, arithmetic and reference
+routines. The [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+gives the scope of the charges and additional tests.
+Static inspection counted 896 modules, 1,236 local imports
+in driver order and 3,573 distinct axiom queries, including
+one for every new theorem. The dossier Lean files contain no
+whole-word `sorry`, `sorryAx`, `admit`, `native_decide` or
+`axiom` token.
+
+### Repair inspection and coordinator checks
+
+[Rank loss](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+matches `4f1c64c3f` and counts every lower token, as in
+[indexRank](research/reports/2026-11-29-general-urm-treewidth/URMRows.lean).
+[Program](research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean)
+retains the sorted attachment, dimension comparisons and
+typed readout from `7f1910082`. Only the `enumerate` and
+`solve` queries differ. The 25 focused queries occur once
+each across nine files. The [log checker](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py)
+accepted six positive and rejected 58 negative synthetic
+fixtures. **The earlier sorryAx repairs remain unconfirmed
+until a fresh build log is available.**
+
+On bakkie use one fresh trust-zero build of the final head
+per worktree with `-M 49152`. Record the hash and exit
+status and inspect diagnostics and kernel replay. From the
+dossier run `python3 -B urm-repair-log.py LOG` and
+`python3 -B urm-repair-log.py --all LOG` on the plain log.
+Check all 3,573 reports for subsets of `propext`,
+`Classical.choice` and `Quot.sound`. In particular inspect
+`uniform_delivery`, `exact_work`, `replay_spec`,
+`capture_spec`, `playBits_eq`, `probeBits_eq`, `runBits_eq`,
+`raw_solver`, `readerBill_paid` and `uniform_raw`.
+
+The [TeX](preprints/general-urm-treewidth/paper.tex) and
+[forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) are updated.
+The [PDF](preprints/general-urm-treewidth/paper.pdf)
+is unchanged at SHA-256
+`ccca7106de8f8721fef1ac83b13df87357154de1a9528b0515a5d1c56ca07233`
+pending the coordinator's rebuild.
+
 ## Successor from e8d8f64f549a (math-formalize60-197)
 
 **PARTIAL. Lean UNVERIFIED. PDF rebuild pending on bakkie.**
