@@ -12962,4 +12962,180 @@ Charging $F$ reports to a branch carrying all the roles
 would introduce a factor depending on rank at each
 of the $H$ levels.
 \endgroup
+
+\page{One signed program for all the roles}
+\begingroup\small
+Take $k=2+p$ and require the arcs from the first
+endpoint to each middle role and from there to the
+second endpoint. At the root the role map is precisely
+a triple $(x,y,f)$ with $x\ne y$, $f$ injective and
+each $f(i)$ in the allowed set for $(x,y)$.
+Thus \code{root\_mass} gives the same polynomial as the
+pair formula of Section 125. At order zero use the
+literal zero. The identity holds also over dual numbers.
+Scaling the adjoint of a coordinate by its input selects
+exactly the terms using that coordinate. A zero weight
+never requires division.
+
+\head{Program and reverse storage.}
+The \code{MomentSingle} writer accepts a simple formula
+with this polynomial identity and length at most $L$.
+It charges the program writes at each prime. One stop
+record follows the instructions. Forward execution replaces
+them with frames for the reverse pass. Put $s=kn+L+1$,
+$a=\lceil\log_2 s\rceil$ and $j=d_{L+1}$. For residue
+width $b$ the two files, frame array and cursor occupy
+\[
+                  2sb+(L+1)(2+3a+2b)+j
+\]
+logical bits. This includes $L+1$ scratch slots per file,
+using the size bound on the peak register offset.
+
+\head{A common price.}
+Let $h=d_n$, $u=d_M$ for weight bound $M\ge1$ and
+$D\ge d_L$. With these widths fixed, \code{price\_eq}
+splits the charge as
+\[
+                  L\,G+n\,V+C.
+\]
+The coefficients depend on $h,u,D,p$. The gate price $G$
+includes one initialization, then two file transfers and
+the delivered instruction rate per prime. That rate
+includes arithmetic, the program and frame ports and
+cursor operations. The remaining terms include the
+framed screen with exclusion integer one, input conversion,
+joint signed reconstruction and a dense signed copy.
+There are $kn$ outputs and one reverse pass per prime.
+\endgroup
+
+\page{A single table of rows per level}
+\begingroup\small
+At level $j<H$ write the $j$ ancestor choices of each
+vertex followed by its side bit. Keep an occurrence
+$x\to y$ exactly when its two codes agree in the first
+$j$ places and differ in the last. A recursive scatter
+into a vertex table uses at most $4n(j+1)^2$ logical
+transfers of one vertex or bit. An internal split on $m>0$
+vertices with a prefix of length $b$ pays $2m+4b+2$,
+including both new prefixes. The last split, with its
+table writes, pays $m(2b+4)$.
+
+The retained list for $x$ contains precisely its arcs
+to the other child of the current interval. Distinct
+vertices separate at a unique level because a leaf has
+at most one vertex. Hence the lengths $e_j$ retained over
+the whole host satisfy $\sum_j e_j=e$ on loopless inputs,
+including all repeated occurrences. See
+\code{across\_iff} and \code{total\_kept\_eq}.
+
+\head{Restoring the local inputs.}
+Apply the two transposes and dictionary of Section 250
+once to the filtered lists of the whole level. Build
+one more membership panel on the filtered lists.
+A label is a representative of a row with exactly the
+same distinct support. An empty row can share a label
+with an empty row in a different interval. Reading at
+the representative still returns the required support.
+The receiver can test an arc at that row in the panel.
+
+Induct on remaining depth, allowing two masks to differ
+outside the current interval. The restored rows give the
+same report sets and child tests on each child as the
+original lists restricted to the opposite shore. At a
+leaf the tests matter only at vertices in that leaf.
+Thus \code{MomentLevel.compile\_eq} returns the very
+formula of Section 260. Both children use the same
+remaining levels. The rank and the Gram projections of
+Section 258 are absent from this construction.
+\endgroup
+
+\page{The charge at small sibling rank}
+\begingroup\small
+For $q\ge 2^r$ put
+\[
+ K_q=11+2^k(4(2q+1)^k+2),\qquad
+ g=2(K_q(h+1))^k .
+\]
+The writer uses the actual formula length $L$.
+Since $H\le h$ and $2^H\le 2(n+1)$, Section 260 gives
+\[
+             L\le(n+1)g,\qquad d_L\le D=h+1+d_g .
+\]
+Use $G,V,C$ from Section 261 at this $D$. The program
+charge is at most $n(gG+V)+gG+C$.
+
+\head{Directory construction.}
+Write $\tau(a,b)=a+b+1$ for a logical transfer and put
+\[
+ R=2\tau(h,h)+2\tau(h,h+1)+(h+1)+1 .
+\]
+The filter allows $R$ per raw occurrence and per row
+for IDs, two codes, a comparison and a branch.
+At fixed $h$, let $P_0,P_1$ be \code{packPrice} at
+$(n,e)=(1,0),(0,1)$. The two transposes, dictionaries
+and membership panel cost at most $nP_0+e_jP_1$ per level.
+Summing the address, scan and packing bounds gives
+\[
+ e(hR+P_1)+nh\big(4(h+1)^2\tau(h,h)+R+P_0\big).
+\]
+Add the program charge above. This is
+\code{MomentLevel.write\_bound}. All primes use one
+directory.
+
+For fixed $p,c$, when $2^r\le(h+1)^c$ we can set
+$q=(h+1)^c$. Then each of the raw, vertex and constant
+coefficients is bounded by a polynomial in $h,u$.
+See \code{write\_small}. The algorithm makes no rank
+test. At larger ranks the bound remains valid with
+$q=2^r$ but grows exponentially in $r$. The small-rank
+estimate concerns the stated operations. It leaves work
+in constructing the formula unpriced.
+\endgroup
+
+\page{Checking the separation example}
+\begingroup\small
+Return to the ordered pairs of Section 254. For
+$n=2^b$, $b\ge3$, all sibling blocks have rank at
+most one. Take $q=2$ in Section 263. For fixed $p$
+the formula length is now bounded by
+$O_p(n(1+\log n)^{p+2})$ even with unrelated signed
+weights. The raw scan still sees $n(n-2)$ occurrences
+when each arc is listed once. No bound on the number
+of global neighborhood classes was needed.
+
+At $n=8,p=3$ with all weights one there are eight
+ordered endpoint pairs within a part and $48$ across
+parts. They admit six and four possible middle images
+respectively. The total is
+\[
+                  8(6\cdot5\cdot4)+48(4\cdot3\cdot2)
+                    =2\,112 .
+\]
+The signed example from the diagonal comparison gives
+$426$. Both totals and every signed coordinate agreed
+with enumeration.
+
+\head{Finite checks.}
+On $74\,963$ binary rectangles with both dimensions
+from zero through four, restriction to pivot columns
+distinguished the full row supports. Over $143$ small
+cases the full expressions emitted $749\,987$ instructions
+and matched the size recurrence. Another $70$ cases,
+including the examples above, skipped impossible choices
+before emission using capacities and masks. The full
+shape bound was checked separately. In all, $2\,974$
+entries and $659$ sums matched literal injections.
+The address and row checks covered $4\,938$ ordered
+inputs and $10\,686$ level tables. The program and rank
+price checks made $8\,580$ and $3\,780$ comparisons.
+
+Sections 258--264 are \textbf{PARTIAL} and \textbf{UNVERIFIED}.
+The integer checks do not execute the Lean solver.
+The charges still assume shared, logically indexed tables.
+They omit enumeration of reports, materialization of masks,
+formula construction and sizing, physical allocation
+and some control. The pool of Section 257 serves a
+separate page solver. The unrestricted fast profile
+and end-to-end bit-time bounds remain open.
+\endgroup
 \end{document}
