@@ -49,6 +49,8 @@ import HasseCopyWitness
 import HassePairedBalance
 import HasseActionRank
 import HassePairedQueries
+import HasseRecorderFile
+import HasseRecorderIndex
 import HasseEventStop
 import HasseEventHalt
 import HasseColumnMasks
