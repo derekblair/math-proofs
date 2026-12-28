@@ -1,4 +1,4 @@
-import URMRoomDeck
+import URMSpanInterior
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Room
 open Forest.Stream.Returns (Head putBit getBit)
@@ -23,10 +23,14 @@ def cut (u : Kit) (t b : List Bool) (j : ℕ) :=
 def finalFiles (u : Kit) (t b : List Bool) :=
   (terminal (Decision.Sieve.sweep u.steps [] (startDeck u t b) 0).1.2).result
 
-/-- Reserve the full mark head at every pause. At release
-the answer has its own physical head. -/
+/-- Reserve the full mark head at every pause. Also
+include independent pauses of all readers and selectors. The
+answer has its own physical head at release. -/
 def Solve (n m r : ℕ) (u : Kit) (t b : List Bool) : Prop :=
-  (∀ j ≤ u.steps.length, boundary (cut u t b j)+u.steps.length ≤ limit n m r) ∧
+  (∀ j ≤ u.steps.length,
+    let x := cut u t b j
+    let a := boundary x+u.steps.length
+    a ≤ limit n m r ∧ Span.Interior x a (limit n m r+Span.extra n m r)) ∧
     let z := finalFiles u t b
     z.files.space+cells z.out ≤ bound n m (bankSize n m) (r*cellBits n m)+cellBits n m
 
@@ -52,6 +56,8 @@ theorem solve {n m r : ℕ} {t b : List Bool}
   · intro j h
     rw [len] at h
     rw [cut_eq n m j r t b h,len]
+    suffices le : boundary (prefixDeck n m j t b)+r ≤ limit n m r from
+      ⟨le,Span.interior tc bc h le⟩
     have cap := (prefix_limits n m j t b).space
     have ok := prefixDeck_fits n m j t b
     have word := congrArg List.length (HeadTape.execute_space n m j t b).1
