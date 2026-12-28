@@ -69,7 +69,9 @@ theorem replay_eq (x : Bus d) (xs : List I) (t : List Bool) (p : ℕ) :
   induction xs generalizing t p with
   | nil => simp [pulses,rankCount]
   | cons i xs ih =>
-    simp only [List.map_cons,pulses,probe,below_eq,ih,replay,advance_eq,
+    have enabled : (probe a w i).active = a i := rfl
+    have bits : (probe a w i).word = List.ofFn (w i) := rfl
+    simp only [List.map_cons,pulses,enabled,bits,below_eq,ih,replay,advance_eq,
       List.length_cons,Nat.succ_mul,rankCount]
     congr 1 <;> omega
 

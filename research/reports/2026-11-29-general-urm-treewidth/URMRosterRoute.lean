@@ -1,7 +1,6 @@
 import URMRosterPassCost
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster
-open KeyBits Emit.Feed
 open Stream.Returns (Head)
 open Sequential.Serial.Memory
 open Linker.Producer
