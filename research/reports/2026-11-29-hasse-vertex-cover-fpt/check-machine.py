@@ -761,6 +761,11 @@ def check_width_ledger(output, *, full):
         raise ValueError("missing or inconsistent coverage of the square prefix")
 
 
+def check_tandem(output, *, full):
+    from check_width_stream import predictions
+    check_formulas(output, "PairedTandem", predictions(full), count=2 if full else 1)
+
+
 def check_band_states(output, *, full):
     from check_band_states import predictions
     from check_paired_scans import leads
@@ -911,6 +916,7 @@ def check_replays(output):
     check_issued_ranges(output, full=full)
     check_gap_replay(output, full=full)
     check_width_ledger(output, full=full)
+    check_tandem(output, full=full)
     check_approaches(output, full=full)
     check_word_runs(output, full=full)
     check_penultimate_rows(output, full=full)

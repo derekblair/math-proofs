@@ -94,6 +94,22 @@ def coverage(full, windows):
     return added, total+added, missing-added, len(after)
 
 
+def predictions(full):
+    """The smaller online checks in the Lean driver, independent of Node."""
+    from check_entry import entry_charges
+    from check_empty_clock import prices
+    m = 66283
+    first, _, scale = entry_charges(0)
+    setup, stride = boundaries(0, m)
+    test = first+scale+setup+m*stride
+    cube = test+m+2
+    yield (f"PairedTandem width {test-stride} test {test} cube {cube} "
+           f"stop {cube+2*stride} mismatch {cube-1}.")
+    if full:
+        halt = prices(0)[0]
+        yield f"PairedTandem tail {halt-94} short {halt-1} halt {halt}."
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")

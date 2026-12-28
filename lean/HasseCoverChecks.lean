@@ -56,6 +56,8 @@ import HasseScanBoundary
 import HassePairedCoverage
 import HassePairedGaps
 import HasseSplitObservation
+import HasseTandemWidth
+import HasseTandemRun
 import HasseConstantSpan
 import HasseEventStop
 import HasseEventHalt
@@ -2577,6 +2579,46 @@ def issuedStrips (windows : Windows) (start : ℕ) (parts : List Strip) : IO Uni
       pos := stop
     | .repeated n _ => pos := pos+n
 
+/-- Cross the last square row, the entire restoration, then two cube
+rows. Only the test data use the row shape. Both cursors start at
+the header and determine their own branches on their own stacks. -/
+def tandemWidth (I : Input) : IO Unit := do
+  let m := 66283
+  let last := Segment.squareTicks m 0 (m-1)
+  let pos := Segment.widthBoundary 0 + last
+  let p := Tandem.reach I 256 128 pos
+  let wide : Span := ⟨m,0⟩
+  let row : Replay.Batch.Row := [(Span.one,39),(wide,199),(Span.one,5),(wide,39),(Span.one,5)]
+  let stride := 2*m+3
+  let test := pos+stride
+  let cube := test+m+2
+  let restore : Tile := ⟨[(Span.one,5),(wide,39),(Span.one,5)],1⟩
+  let some q := Tandem.consume 128 (some p) ⟨row,1⟩
+    | throw <| IO.userError "final square row rejected"
+  let some u := Tandem.consume 256 (some q) restore
+    | throw <| IO.userError "square restoration rejected"
+  let some v := Tandem.consume 128 (some u) ⟨row,2⟩
+    | throw <| IO.userError "first cube rows rejected"
+  let wrong : Tile := ⟨[(Span.one,5),(wide,39),(Span.one,7)],1⟩
+  let bad := q.checkBlock 256 (m+2) (Tandem.expected wrong test)
+  let rejected := [wrong,restore].foldl (Tandem.consume 128) (some q)
+  let indexed := Tandem.checkWidth I 256 128 (last+stride-3) 7
+  unless p.time == pos && q.time == test && u.time == cube && v.time == cube+2*stride &&
+      indexed.2 == (test+4,true) && bad.2 == (cube-1,false) && rejected.isNone &&
+      bad.1.time == cube do
+    throw <| IO.userError "wrong square handoff or mismatch position"
+  for pair in [q,u,v] do
+    let l := pair.lead.state
+    let r := pair.follow.state
+    let some pc := l.pc | throw <| IO.userError "premature halt in unary product"
+    unless r.pc.any (Segment.pairedMatch.same pc) && l.acc.steps == r.acc.steps &&
+        l.acc.runs == r.acc.runs && decide (∀ k, read k l.stacks = read k r.stacks) do
+      throw <| IO.userError s!"cursors failed to rejoin at {pair.time}"
+  let heights := widthRegisters.map (fun k => tapeHeight (read k v.lead.state.stacks))
+  unless heights == [0,m,1,m,m,m*m-2,2*m,2,0,0] do
+    throw <| IO.userError "bad cube registers"
+  IO.println s!"PairedTandem width {p.time} test {q.time} cube {u.time} stop {v.time} mismatch {bad.2.1}."
+
 /-- Two independent passes from the delimiter. One issues the header,
 width setup and even square rows. The other issues the odd rows.
 Both must reach the next dispatch with identical tapes and counters. -/
@@ -3025,6 +3067,33 @@ def checkTailViews {I : Input} (tail : Observed I) : IO Unit := do
         x.result.1.isNone == (j == 93) do
       throw <| IO.userError s!"wrong indexed caller step {j}"
 
+/-- Use the remaining grouped execution as an online supplier. A
+short stream must leave a live label and extending a good stream
+past halt must reject. Test the first-error counter separately. -/
+def tandemTail {I : Input} (tail : Observed I) (words : List ℕ) : IO Unit := do
+  let p : Tandem I := ⟨tail.checkpoint,tail.checkpoint,rfl⟩
+  let supply := drive pairedCode Segment.pairedMatch 256 (Tandem.consume (I := I) 128)
+    (some p) tail.state.pc tail.state.stacks tail.valid.path.counts.finishes
+  let some q := supply.acc | throw <| IO.userError "stream rejected the caller suffix"
+  let single := fun (z : ℕ) => (⟨[(Span.one,z)],1⟩ : Tile)
+  let some short := (words.dropLast.map single).foldl (Tandem.consume 128) (some p)
+    | throw <| IO.userError "stream rejected a valid prefix"
+  let policy := fun (i : ℕ) => (i-p.time)%11
+  let want := fun (i : ℕ) => (words[i-p.time]?).getD 0
+  let good := p.checkRest 128 policy want
+  unless words.length == 94 && supply.pc.isNone && q.lead.state.pc.isNone &&
+      q.follow.state.pc.isNone && q.time == p.time+94 && short.time+1 == q.time &&
+      short.lead.state.pc.isSome && (Tandem.consume 128 (some q) (single 5)).isNone &&
+      good.1.time == q.time && good.2 == (q.time,true) &&
+      decide (∀ k, read k supply.stacks = read k q.lead.state.stacks ∧
+        read k supply.stacks = read k q.follow.state.stacks) do
+    throw <| IO.userError "incorrect streaming stop"
+  for j in [0,17,93] do
+    let bad := p.checkRest 128 policy (fun i => if p.time+j ≤ i then want i+1 else want i)
+    unless bad.1.time == q.time && bad.2 == (p.time+j,false) do
+      throw <| IO.userError s!"incorrect first discrepancy at suffix index {j}"
+  IO.println s!"PairedTandem tail {p.time} short {short.time} halt {q.time}."
+
 /-- One contiguous run. Prices select observation positions. A jump
 still executes the program, with no injected record, return or stack. -/
 def paired : IO Unit := do
@@ -3032,6 +3101,7 @@ def paired : IO Unit := do
   let w := Reader.pairWidth 0 0
   let passes ← IO.mkRef ([] : List ColumnPass)
   let windows ← IO.mkRef ([] : Issued.Ranges)
+  tandemWidth I
   let square ← squarePartition I
   let records ← throughSamples I passes windows
   let r := records.state
@@ -3082,6 +3152,7 @@ def paired : IO Unit := do
     unless clipped.2.length == 94 && clipped.1.state.pc.isNone &&
         (clipped.1.observe 1).2.isEmpty do
       throw <| IO.userError "literal window did not stop at the first halt"
+    tandemTail tail clipped.2
     let some supplied := tail.feed clipped.2
       | throw <| IO.userError "word replay rejected the final 94 steps"
     unless supplied.state.pc.isNone && supplied.state.stacks == clipped.1.state.stacks &&

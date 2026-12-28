@@ -1399,6 +1399,22 @@ class ReceiptTests(TestCase):
             self.assertIn("word 1, expected 9" if change == "instruction" else "AssertionError",
                           proc.stderr)
 
+    def test_tandem_receipts(self):
+        from check_width_stream import predictions
+        check = driver["check_tandem"]
+        width, tail = predictions(True)
+        self.assertIn("cube 8788759746", width)
+        self.assertIn("halt 54806021878359603266699481585837885", tail)
+        for full in (False, True):
+            rows = list(predictions(full))
+            check("\n".join(rows), full=full)
+            for bad in (rows[:-1], rows+rows, [tail, width], [width.replace("mismatch ", "mismatch 9"), *rows[1:]],
+                        list(predictions(not full))):
+                with self.assertRaises(ValueError):
+                    check("\n".join(bad), full=full)
+        with self.assertRaises(ValueError):
+            check(width+"\n"+tail.replace("short ", "short 9"), full=True)
+
     def test_width_ledger(self):
         from check_width_ledger import prefix, extend
         self.assertEqual(prefix(), (1092163, 530271, 132569, 18591266))
