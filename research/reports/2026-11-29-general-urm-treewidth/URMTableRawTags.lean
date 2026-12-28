@@ -33,17 +33,17 @@ theorem unary_eq (step : α → Output α) (reg : ℕ → α) (g n i : ℕ)
       ih (i+1) (by rw [next]; exact ok),next,Nat.mul_succ]
     <;> congr 1 <;> omega
 
-def increment (x : Bus d) := add d x (digits d 1)
+def increment (x : Bus d) := CounterTape.low x (digits d 1)
 
 theorem increment_eq {j : ℕ} (fit : j+1 < 2^d) :
     increment (digits d j) = ⟨digits d (j+1),5*d⟩ := by
-  change add d (digits d j) (digits d 1) = _
+  rw [increment,CounterTape.low_eq]
   rw [← add_digits fit,← add_gates d (digits d j) (digits d 1)]
 
 /-- Count a second-tag one and grow the fixed length in parallel. -/
 def extend (stride : Bus h) (x : Bus d × Bus h) : Output (Bus d × Bus h) :=
   let a := increment x.1
-  let z := add h x.2 stride
+  let z := CounterTape.low x.2 stride
   ⟨(a.value,z.value),a.gates+z.gates⟩
 
 theorem first_eq (u : ℕ) (fit : u < 2^d) (xs tail : List Bool) :
@@ -63,7 +63,7 @@ theorem second_eq (v base stride : ℕ) (fit : v < 2^d) (room : base+v*stride < 
     have le := Nat.mul_le_mul_right stride (show j+1 ≤ v by omega)
     rw [Nat.succ_mul] at le
     have cap : base+j*stride+stride < 2^h := by omega
-    simp only [extend,reg,increment_eq small,add_digits cap,add_gates,Nat.succ_mul,add_assoc]
+    simp only [extend,reg,increment_eq small,CounterTape.low_eq,add_digits cap,add_gates,Nat.succ_mul,add_assoc]
   simpa only [reg,zero_add,zero_mul,add_zero] using
     unary_eq (extend (digits h stride)) reg (5*d+5*h) v 0 ok xs tail
 

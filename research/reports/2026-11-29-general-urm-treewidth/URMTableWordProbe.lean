@@ -28,7 +28,7 @@ theorem wordEdges_le (step x : Bus d) (xs : List Bool) (s : ProbeState) :
   | cons y ys ih =>
     cases y with
     | false => exact (wordFixed_le x ys (probeBit s false)).trans (Nat.le_succ _)
-    | true => exact (ih (add d x step).value (probeBit s true)).trans (Nat.le_succ _)
+    | true => exact (ih (CounterTape.low x step).value (probeBit s true)).trans (Nat.le_succ _)
 
 theorem wordTags_le (start step : Bus d) (xs : List Bool) (s : ProbeState) :
     (wordTags start step xs s).value.1.length ≤ xs.length := by

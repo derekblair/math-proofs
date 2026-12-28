@@ -1,5 +1,6 @@
 import URMLinkCounter
 import URMRoutingFields
+import URMCounterAdapter
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
 variable {d : ℕ}
@@ -18,10 +19,13 @@ theorem add_digits {x y : ℕ} (fit : x+y < 2^d) :
 
 /-- The all-ones bus is constant wiring. Carry out means the
 remaining length was positive, so the low word can be used again. -/
-def down (x : Bus d) := ripple d x (fun _ => true) false
+def down (x : Bus d) := (CounterTape.serial d x (fun _ => true) false).1
 
-theorem down_gates (x : Bus d) : (down x).gates = 5*d :=
-  ripple_gates d x (fun _ => true) false
+theorem down_ripple (x : Bus d) : down x = ripple d x (fun _ => true) false := by
+  rw [down,CounterTape.serial_eq]
+
+theorem down_gates (x : Bus d) : (down x).gates = 5*d := by
+  rw [down_ripple,ripple_gates]
 
 theorem ones_value (d : ℕ) : number d (fun _ => true) + 1 = 2^d := by
   induction d with
@@ -34,8 +38,7 @@ theorem down_eq {k : ℕ} (fit : k < 2^d) :
     number d (down (digits d k)).value.1 +
       2^d * bit (down (digits d k)).value.2 + 1 = k + 2^d := by
   have eq := ripple_spec d (digits d k) (fun _ => true) false
-  unfold down
-  rw [eq,number_digits d k fit,show bit false = 0 from rfl,add_zero,add_assoc,ones_value]
+  rw [down_ripple,eq,number_digits d k fit,show bit false = 0 from rfl,add_zero,add_assoc,ones_value]
 
 theorem down_zero (d : ℕ) : (down (digits d 0)).value.2 = false := by
   have eq := down_eq (d := d) (k := 0) (by positivity)
@@ -63,6 +66,7 @@ theorem down_succ {k : ℕ} (fit : k+1 < 2^d) :
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.add_digits
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.down_ripple
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.down_gates
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.ones_value
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.down_eq

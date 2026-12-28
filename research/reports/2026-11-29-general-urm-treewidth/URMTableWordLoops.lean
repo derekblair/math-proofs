@@ -26,7 +26,7 @@ def wordEdges (step : Bus d) : Bus d → List Bool → ProbeState → FrameRun
   | _, [], s => ⟨([],s),0⟩
   | x, false::xs, s => wordFixed x xs (probeBit s false)
   | x, true::xs, s =>
-    let z := add d x step
+    let z := CounterTape.low x step
     let t := wordEdges step z.value xs (probeBit s true)
     ⟨t.value,z.gates+t.gates⟩
 
@@ -64,7 +64,7 @@ theorem wordEdges_eq (n step v : ℕ) (xs tail : List Bool) (s : ProbeState)
     rw [Nat.succ_mul] at len
     have next : n+step+v*step = xs.length := by omega
     have room : n+step < 2^d := by omega
-    simp only [tag,List.cons_append,wordEdges,add_digits room,add_gates,
+    simp only [tag,List.cons_append,wordEdges,CounterTape.low_eq,add_digits room,add_gates,
       ih (n+step) (probeBit s true) next,List.foldl_cons]
     congr 1 <;> ring
 
