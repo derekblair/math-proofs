@@ -13,7 +13,7 @@ set_option maxHeartbeats 6000000
 private def zeros (n : ℕ) : Tape := if n = 0 then [] else [(false,⟨n,0⟩)]
 
 private def registers (f q : Tape) : File Alu :=
-  [(.factor,f),(.operand,(true,Span.one) :: zeros pad),(.acc,zeros width),
+  [(.factor,f),(.operand,(true,Span.one) :: zeros pad),(.acc,zeros DivisionGaps.width),
    (.saved,[]),(.result,[]),(quo,q),(lhs,[])]
 
 /-- After i zero dispatches the consumed marks appear on the quotient. -/
@@ -54,7 +54,7 @@ theorem strict_registers :
     ((accepts_tile penultimate).append ((accepts_tile last).append (accepts_tile failed_dispatch))))
 
 theorem sample_sizes :
-    49 * Div.ticks width width = 1063773052897430610425671769409705 ∧
+    49 * Div.ticks DivisionGaps.width DivisionGaps.width = 1063773052897430610425671769409705 ∧
     total 12 = 4892699161725189 ∧ total 12 - total 8 = 1630899720578035 := by
   decide +kernel
 

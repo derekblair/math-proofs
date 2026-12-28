@@ -70,7 +70,7 @@ theorem sample_compiled (k : ℕ) (h : k < 196)
     (runs : encode a.parts = [(793,hi k-lo k)]) (depth j : ℕ) (lt : j < hi k-lo k) :
     ∃ x, inspectAt I depth (lo k+j) = some x ∧ CompiledAt I (lo k+j) x ∧
       (x.result.2.2.map Prod.snd) = [1,1,3,3] ∧
-      (DivisionGaps.localWords DivisionGaps.width)[lo k+j-start k]? = some x.code := by
+      (DivisionGaps.localWords DivisionGaps.width)[lo k+j-DivisionGaps.Probes.start k]? = some x.code := by
   obtain ⟨beginAt,_,endAt,_,_⟩ := complete ok
   obtain ⟨x,hit,step,word⟩ := compiled a depth j (by omega)
   rw [beginAt] at hit step

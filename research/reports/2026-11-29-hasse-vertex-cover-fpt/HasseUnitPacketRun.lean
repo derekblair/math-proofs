@@ -17,14 +17,14 @@ check. The operands and quotient are padded little-endian ones. -/
 theorem routine (w : ℕ) (h : 3 ≤ w) (sx sy : Bool) :
     let y := bits (w+1) 1
     let z := bits (w+1) 0
-    Follows divPass.prog (some (.inl (.run sx sy .start))) (alu [] y z y.reverse [] [] [])
-      (some (.inl (.dropR sx sy))) (alu [] y z [] [] [] y)
+    Follows divPass.prog (some (.inl (.run sx sy .start))) (Routines.alu [] y z y.reverse [] [] [])
+      (some (.inl (.dropR sx sy))) (Routines.alu [] y z [] [] [] y)
       ((packets w).flatMap Packet.words) := by
   let y := bits (w+1) 1
   let z := bits (w+1) 0
   have vy : value y = 1 := by
     change value (true :: bits w 0) = 1
-    simp [value,bit,value_bits]
+    simp [value,HasseCounting.Stack.bit,value_bits]
   have vz : value z = 0 := by simp [z,value_bits]
   have len : z.length = y.length := by simp [z,y,bits_length]
   have lt : value z < value y := by rw [vz,vy]; decide
@@ -44,7 +44,7 @@ theorem routine (w : ℕ) (h : 3 ≤ w) (sx sy : Bool) :
   have r : ans.2 = z := word_ext (rl.trans len.symm) (rv.trans vz.symm)
   have q : ans.1 = y := word_ext (by simpa only [List.length_nil,List.length_reverse,
     Nat.zero_add] using ql) (qv.trans vy.symm)
-  change Follows _ _ (alu [] y z y.reverse [] [] []) _ (alu [] y ans.2 [] [] [] ans.1)
+  change Follows _ _ (Routines.alu [] y z y.reverse [] [] []) _ (Routines.alu [] y ans.2 [] [] [] ans.1)
     (divWords y.reverse y z) at path
   rw [q,r] at path
   dsimp only
@@ -92,13 +92,13 @@ open DivisionGaps DivisionGaps.Probes in
 /-- A single check at dispatch suffices for all four probe interiors
 of that sample. There is no separate acceptance premise at a probe. -/
 theorem probes (p : ℕ) (bound : p < 196) (aligned : Aligned I s)
-    (clock : s.acc.steps = start p) (pass : check pad s = some u) (a b : ℕ) :
+    (clock : s.acc.steps = DivisionGaps.Probes.start p) (pass : check pad s = some u) (a b : ℕ) :
     Tandem.checkInterval I a b (fun _ => 793) (lo p,hi p) = true := by
   have hp : 3 ≤ pad := by decide
-  have size : (localWords width).length = Div.ticks (pad+1) (pad+1) := by
-    rw [width,← exact_words pad hp,duration pad hp]
+  have size : (localWords DivisionGaps.width).length = Div.ticks (pad+1) (pad+1) := by
+    rw [DivisionGaps.width,← exact_words pad hp,duration pad hp]
   obtain ⟨_,_,_,_,_,_,base⟩ := Probes.address p bound
-  have early : start p ≤ lo p := by rw [base]; exact Nat.le_add_right _ _
+  have early : DivisionGaps.Probes.start p ≤ lo p := by rw [base]; exact Nat.le_add_right _ _
   rw [Tandem.check_interval]
   intro i l r
   have hit := prediction p (i-lo p) bound (by omega)
