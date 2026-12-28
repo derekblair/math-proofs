@@ -20,7 +20,11 @@ theorem first_eq (t : ℕ) (P : Plan n) (hk : 1 ≤ k) :
   | fork D S l r hl hr =>
     simp only [table]
     rw [read_row _ (Nat.zero_le k),read_row _ hk]
-    simp only [Nat.zero_sub,Nat.sub_self,hl,hr]
+    change MomentChoice.joinRow t (S.card ^ MomentTrace.extra 0)
+      (table k t l)[0]! (table k t r)[0]! (table k t l)[0]! (table k t r)[0]! =
+      MomentChoice.joinRow t (S.card ^ MomentTrace.extra 0)
+      (table k t l)[1]! (table k t r)[1]! (table k t l)[0]! (table k t r)[0]!
+    rw [hl,hr]
 
 def span (k t : ℕ) := k*bits t
 
