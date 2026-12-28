@@ -16,7 +16,7 @@ private theorem step (n : ℕ) :
     windows (n+1) = windows n ++ Tandem.adjacent (cut n) 32 := by
   rw [windows,List.range_succ,List.flatMap_append,List.flatMap_singleton] <;> rfl
 
-private theorem inside {n i : ℕ} (le : n ≤ 49) :
+theorem inside {n i : ℕ} (le : n ≤ 49) :
     Contains (windows n) i ↔ ∃ k < n, left k ≤ i ∧ i < right k := by
   induction n with
   | zero => simp [Contains,windows]

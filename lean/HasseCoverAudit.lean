@@ -491,6 +491,7 @@ import HasseInteriorRuns
 import HasseScanInterior
 import HasseDivisionGap
 import HasseDivisionUnion
+import HasseGapRemainder
 import HasseDivisionLanes
 import HasseWidthMatch
 import HasseCubeCoverage
@@ -968,6 +969,7 @@ open Lean
     `HasseScanInterior,
     `HasseDivisionGap,
     `HasseDivisionUnion,
+    `HasseGapRemainder,
     `HasseDivisionLanes,
     `HasseWidthMatch,
     `HasseCubeCoverage,
@@ -5264,3 +5266,7 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Interior.individual
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Interior.complete
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Interior.sample_compiled
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.remaining
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.inside
+#print axioms HasseCounting.Stack.Replay.Batch.Issued.Spaced.eq_of_contains
+#print axioms HasseCounting.Stack.Replay.Batch.Issued.gaps_deferred
