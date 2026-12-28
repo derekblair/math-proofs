@@ -16822,4 +16822,301 @@ indexing, formulas, arithmetic, wiring and control
 remain open. The coordinator's build, axiom audit,
 kernel replay and PDF regeneration are pending.
 \endgroup
+
+\page{Running the component scan on bits}
+\begingroup\small
+Sections 333--334 send an image after the last join.
+Here the joins themselves operate on one array of bits.
+Use $e$ raw directed occurrences, $n$ vertices and
+$h=\mathrm{bits}(n)$. Reserve an interval starting at
+$a$ in an arbitrary old array. Column $c=0,1,2,3$
+contains tags, heads, links and sizes respectively.
+Field $i$ starts at $a+cnh+ih$, low bit first.
+
+\head{A field update.}
+The fetch and put operations of \code{Slab} each
+probe $h$ cells. The intervals at different indices
+are disjoint. Thus reading after writing yields a
+function update on that column and preserves the
+other three. The decoded functions in
+\code{MomentPacked.see} specify observations at the
+addresses requested. Initialization writes identity
+tags and heads, null links and sizes one for $4nh$
+probes. No previous bit has to be zero.
+
+\head{Following a losing list.}
+Read two tags per arc. Distinct tags require two size
+reads and a comparison. For the splice, read the
+two sizes again and both heads. Each vertex on the
+losing list takes two word accesses. Write its new
+tag, then read its successor or, at the last vertex,
+write the winning head into its link. The four
+remaining writes replace both heads and both sizes.
+These operations implement Section 334 in the same
+order, including its rule for equal lengths.
+
+\head{Accounting.}
+Let $J$ count joins and $m$ count changes of name.
+The schedule gives $A=2Jh$ arithmetic columns and
+\[
+ P_0=4nh+2eh+5A+2mh
+\]
+bit probes. The scan proof uses the arithmetic
+count of the bank model directly. It gives
+$A\le2eh$ and inherits $n+m\le nh$.
+\endgroup
+
+\page{Keeping the names and both totals}
+\begingroup\small
+The last arc releases three columns. Keep the tags
+at $a$ and reuse the heads and links for the first
+of two sums. Let $b=2+3h$. The resulting layout is
+\[
+\begin{array}{lrr}
+\text{value at index }i&\text{start of column}&
+   \text{bits per field}\\ \hline
+\nu(i)&a&h\\
+E_i&a+nh&2h\\
+I_i&a+3nh&b
+\end{array}
+\]
+Here $E_i$ counts distinct outgoing arcs in component
+$i$ and $I_i$ counts the records of Section 335.
+The first total needs only $2h$ bits since
+$E_i\le n^2<2^{2h}$. The second fits by $I_i\le3n^3$.
+The final interval has length $n(6h+2)$ and contains
+the entire earlier interval of length $4nh$.
+
+\head{Reading a bin from the changed array.}
+At width $w$ first write $n$ zero fields. At vertex
+$x$ read $\nu(x)$, fetch its bin and store the low
+$w$ digits of the sum with the supplied summand.
+The name reads are unchanged throughout. Induction
+on the remaining vertices gives the indexed fold
+of Section 335 on the observed column. The pending
+sum invariant there rules out overflow. This costs
+$n(h+3w)$ probes and $nw$ arithmetic columns.
+Filling the second column preserves the first.
+
+\head{Readback.}
+After both passes \code{MomentPacked.prepare\_spec}
+recovers all three functions at once, preserving
+every bit before and after the interval. Read the
+tag and both totals at each vertex to form one
+threshold column. At index $j$ compare $3\cdot
+2^j E_{\nu(x)}$ with $I_{\nu(x)}$ at width $b$,
+as in Section 336. The threshold itself needs
+$n(6h+2)$ probes and $n(2b(h+2)+b)$ columns.
+\endgroup
+
+\page{A stack in front of the component data}
+\begingroup\small
+Assume loopless lists, $p\ge3$, $k=2+p$ and
+$M\ge1$. Write $u=\mathrm{bits}((nM)^k)$,
+$Y=kn(u+1)$ and
+\[
+ q=\mathrm{bits}\bigl(n(n-1)^2\bigr),\qquad
+ a=n(kq+1).
+\]
+Use $q=0$ at order zero. The survey stack and the
+switches use the first $a$ cells. The component
+data of Section 346 start at $a$.
+
+\head{A simultaneous fit.}
+Every padded or filtered input remains loopless.
+There are at most $n(n-1)^2$ directed two-step
+walks in the support.
+At positive order, $H+1\le n$ for tree depth $H$.
+The survey stack therefore uses at most $nkq$
+cells. At order zero every row has width zero.
+
+For $n\ge2$ the binary lower bounds for $n$ and
+$n^3$, multiplied with the former taken twice, give
+\[
+ 2^{\mathrm{bits}(n^3)-1+2(h-1)}
+       \le n^5\le(nM)^k,\qquad q+2(h-1)\le u.
+\]
+Since $k(2h-1)\ge6h+3$ for $k\ge5$ and $h\ge2$,
+\[
+ \boxed{a+n(6h+2)\le Y.}
+\]
+At $n=1$ this reads $9\le k(u+1)$ and at $n=0$
+both sides vanish.
+
+\head{Between trials.}
+Start with a survey of the whole input. Each new
+trial reads the three columns from the tape returned
+by its predecessor. Stamping and sampling the
+switches and taking one or two surveys preserve
+every bit from $a$ on. Induction recovers the exact
+earliest minimum of Section 337. After the last
+comparison all these cells can serve the writer.
+\endgroup
+
+\page{A price for the indexed accesses}
+\begingroup\small
+For $B=n+1+e$ and $b=2+3h$ define
+\[
+\begin{aligned}
+ L&=k(3h)+1+6h+2, &D&=h+\mathrm{bits}(L),\\
+ P&=P_0+n(h+6h)+n(h+3b)+n(h+1)(6h+2),\\
+ C&=A+n(2h+b)+n(h+1)(2b(h+2)+b).
+\end{aligned}
+\]
+The used end address is at most $nL$, so even that
+address fits $D$ bits. A longer unused suffix does
+not change the width. The interface charges one
+address, one direction bit and one data bit per
+probe, giving $(D+2)P+C$ including the arithmetic.
+Here $P_0$ and $A$ are the counts of Section 345.
+
+\head{Uniform rate.}
+Write $\pi$ for the expression for $P$ with $n,e$
+replaced by one, $A$ by $2h$ and $m$ by $h$,
+holding $h$ fixed. Use the same replacements for
+$\gamma$ from $C$. Thus $P\le B\pi$, $C\le B\gamma$.
+Set $\eta=(D+2)\pi+\gamma$. The algorithm retains
+the logical survey and control allowances and pays
+the indexed schedule directly. Bounding the other
+terms by the earlier allowances gives
+\[
+ \mathrm{charge}+\mathrm{request}
+      \le Z(\rho+\eta)
+\]
+with $Z,\rho$ from Section 338. This conservative
+inequality leaves the old transfer allowance in
+the upper bound. The code omits the old snapshot
+and the two transmissions of totals.
+
+\head{Scope.}
+\code{MomentPacked.run\_spec} includes early and
+later refusals. Admission and the protected suffix
+are as in Section 338. The array and list views
+denote the same bits. Conversion between physical
+representations, generation of addresses, staging
+of summands and implementation of control are
+outside this probe model.
+\endgroup
+
+\page{Saving a column on a common incidence}
+\begingroup\small
+Take a binary rectangle on rows $s$ and columns $t$.
+Suppose its rational rank is at most $R$, its row
+family has VC dimension at most $v$ and one column
+$a$ has a one in every row. For $s\ne\varnothing$
+we have $R\ge1$. The number of distinct rows is
+at most
+\[
+                   \sum_{j=0}^v {R-1\choose j}.
+\]
+
+\head{Keeping the given rectangle.}
+Select the distinguishing columns by applying
+the sparse row selection to the transpose, as
+in \code{MomentTag}. There are at most $R$ of
+them. Write $B$ for the selected array and
+$\Delta$ for the nonzero Gram determinant.
+Reconstruction of column $a$ gives integers $c_i$
+such that for every $y\in s$
+\[
+                    \sum_i c_i B_{yi}=\Delta .
+\]
+At any one row this forces some $c_j\ne0$.
+If two rows agree outside $j$ on the selected
+columns, subtraction gives
+$c_j(B_{yj}-B_{zj})=0$. Thus they also agree at
+$j$, hence on all of $t$. The argument covers
+the case where $a$ was never selected.
+
+\head{Traces.}
+Intersecting the original row family with the
+remaining columns preserves cardinality. Apply
+the trace bound there. At VC dimension at most
+one this gives at most $R$ rows, also true for the
+empty family even at $R=0$. On symmetric support
+take the rows of the neighbours of $x$ and all
+columns. Column $x$ supplies precisely the required
+common incidence.
+\endgroup
+
+\page{Averaging within each component}
+\begingroup\small
+Use loopless symmetric support and a closed colouring.
+Write $D_x$ for the distinct degree of $x$. On the
+zero side let $R_x,v_x$ bound respectively the rank
+and VC dimension of the rectangle at the end of
+Section 349. Put
+\[
+ u_x=\min\left(D_x,\sum_{j=0}^{v_x}
+                  {\max(R_x-1,0)\choose j}\right).
+\]
+Since $i_x\le3D_x u_x$ by Section 340, eligibility
+at $d$ follows from the following test for each
+zero-side name $i$:
+\[
+              \sum_{\nu(x)=i}D_x u_x\le d E_i.
+\]
+An unused name or an isolated vertex costs zero.
+
+\head{Exceptions.}
+Outside an exceptional set $X$ require rank at
+most $r$ and VC dimension at most one only where
+$D_x>r$. On $X$ use the degree bound. A cutoff
+$r+t$ suffices when, for each such $i$,
+\[
+    \sum_{x\in X,\,\nu(x)=i}D_x\max(D_x-r,0)\le tE_i.
+\]
+
+\head{Written example.}
+Attach $m$ private paths of length two to one
+vertex of $K_{2m,2m}$. Its neighbours have $m+1$
+distinct rows, independent by the private tips
+and an original column. The opposite part has
+local rank two, the remaining vertices of its
+own part rank one, and the internal and final
+vertices of the paths ranks two and one.
+All local families have VC dimension at most one.
+The degree sum is $8m^2+4m$ and the degree-weighted
+rank sum $15m^2+6m$. Thus $d=2$ works even as
+the maximum rank grows.
+\endgroup
+
+\page{The first sufficient dyadic trial}
+\begingroup\small
+Keep the meanings of $Z,L,T_r,Q_r$ from
+Sections 339 and 340. For any eligible witness
+at an integer $d\ge1$ leaving residual $T$ use
+$j=\mathrm{bits}(d-1)$. Then $d\le2^j$ and
+\[
+                      1+3\cdot2^j\le6d .
+\]
+At one the left side is four. Otherwise use
+$2^j\le2(d-1)$. This pays even for the raw
+occurrences, since $E(P_j)\le e$. If $j>h$ use
+the whole input and $W\le nE$ as before. Hence
+for $d\le cr$ and $r\ge1$,
+\[
+          Z\le2(n+1)+6cer+L(T).
+\]
+A Section 328 cover with multiplier six costing
+at most $b'Q_r$ gives $Z\le(6c+b')Q_r$, since
+$c\ge1$ and $T_r\ge1$.
+
+\head{A separate row allowance.}
+For $p\ge3$, if the residual sibling ranks and
+$\ell$ satisfy the last display condition on the
+factor in Section 340, then $L(T)\le2(n+1)T_r$.
+Thus $Z\le6cQ_r$. With the uniform local rank
+and VC assumptions of that section, Section 349
+permits $d=r$. For $r=2^j$ the incidence term
+is even at most $4er$.
+
+\head{Consequences for the tape.}
+Under the hypotheses of Sections 347 and 348,
+\code{MomentPacked.two\_ranks} therefore bounds
+charge plus request by $6Q_r(\rho+\eta)$, or
+$4Q_r(\rho+\eta)$ at dyadic $r$. The estimates
+with exceptional vertices and varying ranks use
+the same tape. None requires computing a rank.
+\endgroup
 \end{document}
