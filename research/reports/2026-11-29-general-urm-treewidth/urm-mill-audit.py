@@ -5,7 +5,6 @@ the earlier serial implementation before the enclosing interpreter checks
 the records. Counters and expected dimensions belong only to the harness.
 """
 from collections import Counter, deque
-from functools import partial
 from importlib.util import module_from_spec, spec_from_file_location
 from itertools import product
 from pathlib import Path
@@ -18,78 +17,111 @@ files, index, raw = decision.files, decision.index, decision.raw
 gate, cells, ports, Head = decision.gate, decision.cells, decision.ports, raw.Head
 
 
+BASE, SRC, DIGITS, ACC, SAVED, OUT = range(6)
+
+
+def program():
+    """Construct all dispatch roots and expand each pop into three cases.
+
+    Gates have concrete operands at this point. Store each command once
+    per occurrence, including exits and unused exhaustion branches.
+    """
+    table, roots = [], {}
+
+    def emit(*fields):
+        table.append(fields)
+        return len(table)-1
+
+    def leave(phase):
+        return emit("dispatch", phase)
+
+    def pop(port, k):
+        return emit("pop", port, (k(0), k(1), k(None)))
+
+    def push(port, bit, tail):
+        return emit("push", port, bit, tail)
+
+    def column(b, h, l, x, z):
+        logic = []
+
+        def full(u, v, c):
+            p = u ^ v
+            logic.extend((("xor", u, v, p), ("xor", p, c, p ^ c),
+                          ("and", u, v, u & v), ("and", p, c, p & c),
+                          ("or", u & v, p & c, (u & v) | (p & c))))
+            return p ^ c, (u & v) | (p & c)
+
+        a, hi = full(z, z, h)
+        logic.append(("and", b, x, b & x))
+        t, lo = full(a, b & x, l)
+        command = push(SAVED, x, push(OUT, t, leave((b, hi, lo))))
+        for item in reversed(logic):
+            command = emit(*item, command)
+        return command
+
+    roots["load"] = pop(SRC, lambda b: leave("seed") if b is None else
+                        push(DIGITS, b, leave("load")))
+    roots["seed"] = pop(BASE, lambda x: leave("back") if x is None else
+                        push(SAVED, x, push(OUT, 0, leave("seed"))))
+    roots["back"] = pop(SAVED, lambda x: leave("pick") if x is None else
+                        pop(OUT, lambda z: push(BASE, x, push(ACC, z or 0, leave("back")))))
+    roots["pick"] = pop(DIGITS, lambda b: leave("clear") if b is None else leave((b, 0, 0)))
+    roots["clear"] = pop(BASE, lambda x: leave("halt" if x is None else "clear"))
+    roots["halt"] = leave("halt")
+    for b, h, l in product((0, 1), repeat=3):
+        roots[b, h, l] = pop(BASE, lambda x: leave("back") if x is None else
+                             pop(ACC, lambda z: column(b, h, l, x, z or 0)))
+    assert len(roots) == 14 and len(table) == 749
+    assert all(row[1] in roots for row in table if row[0] == "dispatch")
+    return roots, table
+
+
+ROOTS, TABLE = program()
+
+
 class Mill:
     def __init__(self):
         self.acc, self.digits, self.saved, self.out = (Head() for _ in range(4))
         for i, h in enumerate((self.acc, self.digits, self.saved, self.out)):
             h.free.extend([i % 2]*(i+1))
 
-    def step(self):
-        """One dispatch. Return the observed work and action count excluding dispatch."""
-        if self.phase == "load":
-            y = self.src.get()
-            if y is None:
-                self.phase = "seed"
-                return 1, 1
-            self.digits.put(y)
-            return 5, 2
-        if self.phase in ("seed", "row"):
-            x = self.base.get()
-            if x is None:
-                self.phase = "back"
-                return 1, 1
-            if self.phase == "seed":
-                self.saved.put(x)
-                self.out.put(0)
-                return 7, 3
-            z = self.acc.get()
-            assert z is not None
-            a, self.high = adder(z, z, self.high)
-            b, self.low = adder(a, self.digit & x, self.low)
-            self.saved.put(x)
-            self.out.put(b)
-            return 21, 15
-        if self.phase == "back":
-            x = self.saved.get()
-            if x is None:
-                self.phase = "pick"
-                return 1, 1
-            z = self.out.get()
-            assert z is not None
-            self.base.put(x)
-            self.acc.put(z)
-            return 10, 4
-        if self.phase == "pick":
-            self.digit = self.digits.get()
-            if self.digit is None:
-                self.phase = "clear"
-                return 1, 1
-            self.phase = "row"
-            self.low = self.high = 0
-            return 3, 1
-        assert self.phase == "clear"
-        if self.base.get() is None:
-            self.phase = "halt"
-            return 1, 1
-        return 3, 1
-
     def times(self, x, y, stats, *, prefixes=False):
         assert not any(h.live for h in (self.acc, self.digits, self.saved, self.out))
-        self.base, self.src, self.phase = x, y, "load"
         heads = x, y, self.digits, self.acc, self.saved, self.out
         initial = cells(*heads)
         d, r = len(x.live), len(y.live)
         a, b = gate.value(x.live), gate.value(y.live)
-        work = steps = atoms = 0
+        work = steps = atoms = gates = 0
         limit = 2*d*r+3*d+4*r+5
-        while self.phase != "halt":
-            w, j = self.step()
-            work += w+1
-            steps += 1
-            atoms += j+1
-            assert steps <= limit
+        row = ("dispatch", "load")
+        while row != ("dispatch", "halt"):
+            op = row[0]
+            atoms += 1
+            if op == "dispatch":
+                steps += 1
+                assert steps <= limit
+                work += 1
+                row = TABLE[ROOTS[row[1]]]
+            elif op == "pop":
+                bit = heads[row[1]].get()
+                if row[1] in (ACC, OUT):
+                    assert bit is not None
+                work += 1 if bit is None else 3
+                row = TABLE[row[2][2 if bit is None else bit]]
+            elif op == "push":
+                heads[row[1]].put(row[2])
+                work += 2
+                row = TABLE[row[3]]
+            else:
+                _, u, v, expected, nxt = row
+                assert op in ("xor", "and", "or")
+                assert expected == (u ^ v if op == "xor" else u & v if op == "and" else u | v)
+                gates += 1
+                work += 1
+                row = TABLE[nxt]
             if prefixes:
                 assert cells(*heads) <= initial+3*d+r
+        assert gates == 11*d*r
         assert not any(h.live for h in (x, y, self.digits, self.saved, self.out))
         assert list(self.acc.live) == list(gate.wires(d, (a*b) % (1 << d)))
         assert steps == limit and atoms == 21*d*r+11*d+9*r+10
@@ -98,7 +130,7 @@ class Mill:
             assert work <= 60*d*r+21*d+18*r+6
         assert cells(*heads) <= initial+3*d+r
         stats.update(products=1, unequal=d != r, zero_width=min(d, r) == 0,
-                     overflow=a*b >= 1 << d, dispatches=steps, gates=11*d*r,
+                     overflow=a*b >= 1 << d, dispatches=steps, gates=gates,
                      actions=atoms, work=work)
         # Hand off the output head. Keep both scratch heads and the reversed digit tape.
         z, self.acc = self.acc, Head()
@@ -219,5 +251,6 @@ def sessions():
 
 
 if __name__ == "__main__":
+    print("Dispatch roots and command occurrences", len(ROOTS), len(TABLE))
     small()
     sessions()
