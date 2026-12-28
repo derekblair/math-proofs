@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--425}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--437}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -69,10 +69,11 @@ with a matching on five triples.
 Sections 412--419 limit the blanks that can meet a vertex
 with multiple marks and remove three further combinations
 at $127$, $128$ and $129$ edges.
-Sections 420--425 combine the deficits seen from the two
-ends of an edge. At $126$ edges and $40$ incidences there
-are at most seven blanks, with exactly fourteen private
-vertices if there are seven.
+Sections 420--433 compare the deficits at the ends of each
+edge. At $126$ edges and $40$ incidences at most six blanks
+are possible, with at most eighteen private vertices at six.
+Sections 434--437 exclude five blanks with $23$ private vertices
+at $128$ edges and $40$ incidences.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -5815,9 +5816,227 @@ Sections 263--264, included in the last column.
 \]
 These are necessary conditions only.
 
+\section*{Retaining the marks seen from blanks (Sections 426--429)}
+
+\begin{proposition}
+In a passing long layer at $126$ edges with $s\le41$, let $P$
+count marks seen from blanks, with multiplicity, and let $M$
+be the ordered mass on triples. Then
+\[
+ 103170+2078t+929p+116P\le3433s+74M.
+\]
+At $s=40$ and $t=6$ this gives $p\le18$.
+\end{proposition}
+
+\begin{proof}
+Keep $i,d,j,k,N,g,G,f,F$ from Sections 420--423. The sum of $j$
+over ordered edges $xy$ with $i=0$ is $P$. Use
+\[
+ B_{xy}=h+b[j=0],\qquad D_{xy}=z(8-k)+cj+116[i=0]j
+\]
+with the following coefficients at $x$.
+\[
+\begin{array}{cc|rrrr@{\qquad}cc|rrrr}
+ i&d&h&z&c&b&i&d&h&z&c&b\\ \hline
+ 0&5&900&0&0&0      &1&8&0&193&0&0\\
+ 0&6&640&0&0&0      &2&5&612&165&0&25\\
+ 0&7&367&50&0&0     &2&6&386&125&0&0\\
+ 0&8&116&251&0&0    &2&7&193&59&0&0\\
+ 1&5&579&25&0&174   &3&5&579&63&0&0\\
+ 1&6&562&281&0&0    &3&6&390&0&0&0\\
+ 1&7&251&193&58&0   &4&5&806&0&0&0
+\end{array}
+\]
+For these fourteen rows and the $191$ ordered pairs with $i+j\le6$,
+substitution gives
+\[
+\begin{aligned}
+ &dh+3b+578d+929[i=1]\\
+ &\quad\le zN(d)+c(6-i)+232g+4791+10[i=0]+185i,\\
+ &232f_{xy}+D_{xy}+D_{yx}\le B_{xy}+B_{yx}+148[i=j=3].
+\end{aligned}
+\]
+Sum the first comparison over vertices using Section 420.
+The deficit and coverage terms consume at most $D-116P$.
+Sum the second over unordered edges. The results are
+\[
+\begin{aligned}
+ B+578\cdot252+929p+116P&\le D+232G+34\cdot4791+10t+185s,\\
+ 116F+D&\le B+74M.
+\end{aligned}
+\]
+Use $F-2G\ge1038+18t-28s$ from Section 423 to obtain the claim.
+
+At six blanks, a row with $a$ private vertices receives at least
+$2a$ contacts from blanks. For $a\le3$ use coverage, and for
+$a=4$ use the eight contacts required by Section 35. Thus
+$P\ge2p$. At $s=40$ the bound becomes $1161p\le21682+74M$.
+If $p\ge19$, then $3\le E=p-16\le8$ by Section 246. The triples
+number at most $E$, so $2M\le E^2\le11E-24$. This gives
+$754p\le14282<754\cdot19$.
+\end{proof}
+
+\section*{The degree-seven doubles (Sections 430--433)}
+
+\begin{proposition}
+At $126$ edges a passing long layer with $s=40$ has $t\le6$.
+\end{proposition}
+
+\begin{proof}
+By Section 424 the only remaining case with more blanks is
+$(t,p)=(7,14)$. Its excess is zero. The thirteen vertices other
+than the blanks and private vertices are all doubles. Put
+\[
+ S=\{x:i=2,\ d=7\},\qquad n=|S|,\qquad M=2e(Q[S]).
+\]
+Put $R(k)=\lceil(8-k)/2\rceil$ and $N'(d)=\lceil N(d)/2\rceil$.
+In addition to the three bounds of Section 420 use
+\[
+ \sum_{y\sim x} R(k)\ge N'(d),\qquad \sum_{y\sim x}[k=5]\le1.
+\]
+The first follows by rounding as in Section 246. Two neighbors
+of degree five would share $x$, contrary to Section 306.
+
+Make two choices of multipliers. For each $q$ take the corresponding
+six entries in the order $h,z,c,b,r,u$.
+\[
+\setlength{\arraycolsep}{3.5pt}
+\begin{array}{cc|rrrrrr|rrrrrr}
+ &&\multicolumn{6}{c|}{q=30}&\multicolumn{6}{c}{q=48}\\
+ i&d&h&z&c&b&r&u&h&z&c&b&r&u\\ \hline
+ 0&5&111&0&0&0&0&0 &126&0&0&0&0&0\\
+ 0&6&64&0&0&0&0&0  &84&0&0&0&0&0\\
+ 0&7&47&0&22&0&0&0 &42&0&10&0&0&0\\
+ 0&8&0&17&0&0&30&0 &0&42&0&0&0&0\\
+ 1&5&111&5&0&0&0&0 &126&26&0&0&0&0\\
+ 1&6&64&0&11&0&0&0 &84&0&45&0&0&0\\
+ 1&7&17&17&0&30&0&0&30&18&12&12&0&0\\
+ 1&8&0&17&0&0&0&0  &0&18&0&0&0&0\\
+ 2&5&81&22&0&0&0&0 &78&29&0&0&0&33\\
+ 2&6&34&2&0&0&15&0 &36&6&0&0&0&10\\
+ 2&7&17&2&0&0&0&0  &18&0&0&0&0&0
+\end{array}
+\]
+Write $D_{xy}=z(8-k)+cj+rR(k)$ and
+$B_{xy}=h+b[j=0]+u[k=5]$. Use the following parameters,
+with $H(x)=H_i+\lambda[x\in S]$.
+\[
+\begin{array}{c|rr|rrr|r}
+ q&\delta&a&H_0&H_1&H_2&\lambda\\ \hline
+ 30&102&0 &705&765&761&64\\
+ 48&24 &12&66&138&340&-46
+\end{array}
+\]
+For each $q$ the eleven types and all $121$ ordered pairs give
+\[
+\begin{aligned}
+ dh+3b+u+\delta d&\le zN(d)+c(6-i)+rN'(d)+qg+H(x),\\
+ qf_{xy}+D_{xy}+D_{yx}&\le B_{xy}+B_{yx}+q[i=j=0]+a[x,y\in S].
+\end{aligned}
+\]
+The five bounds on neighborhoods give
+$B+252\delta\le D+qG+\sum_x H(x)$. The blank graph has
+maximum degree three and seven vertices, hence at most ten edges.
+Summing the second comparison over unordered edges gives
+\[
+ qF/2+D\le B+10q+aM/2.
+\]
+Section 423 gives $F/2-G\ge22$. We conclude that
+\[
+ 12q+252\delta\le7H_0+14H_1+13H_2+\lambda n+aM/2.
+\]
+For $q=30,48$ respectively this reads
+\[
+ 526\le64n,\qquad 46n\le190+6M.
+\]
+In particular $9\le n\le13$. Applying the outside incidence
+bound of Section 221 to $S$ gives
+$7M\le n(n+19)\le41n-117$, where the second inequality uses
+$(n-9)(n-13)\le0$. Hence $76n\le628$, impossible.
+\end{proof}
+
+\section*{Five blanks at 128 edges (Sections 434--437)}
+
+\begin{proposition}
+At $128$ edges a passing long layer with $s=40$ and $t=5$
+has $p\le22$.
+\end{proposition}
+
+\begin{proof}
+By the earlier bound $p\le23$ it suffices to exclude equality.
+There are five full private groups and one of size three.
+Each full group needs at least six edges from blanks. Reserve
+five more contacts to the row of the small group. At most
+$40-30-5=5$ degrees remain for edges within the blanks, so
+the internal degree sum is four by parity and Section 61.
+
+Let $w$ be the ordered sum of products of positive weights
+and $R$ the sum of these weights seen from blanks. Thus
+$F=w+4-2R$. The cancellation in Section 423 is independent
+of the residual edge count. Allowing the loss of one edge gives
+\[
+ w\ge1038+18\cdot5-28\cdot40-4+2R+2G=4+2R+2G.
+\]
+There are six positive vertices and the excess is five.
+Write $q$ for the number of four-mark vertices and $b$ for
+the total charge of Section 220. By Sections 306 and 364,
+$b\ge3+2q$. At most two vertices have degree five, so the
+six positive vertices use at most fourteen units of the
+total deficit $272-256=16$. By Section 307, $G\ge2b+6\ge12+4q$.
+
+Suppose a vertex carries four marks. As in Section 365 it
+has at most one positive neighbor and $2w\le(11-3)^2+12=76$.
+The deletion at this vertex leaves at least $93$ edges.
+Thus its five neighbors have total deficit at least
+$40+93-128=5$. They have label sizes at most two.
+
+Put $v=\max(i-2,0)+2[i=4]$. The gain formulas give
+$g+2[d=5]\ge2v$ everywhere. On the five neighbors use
+\[
+ g+2[d=5]+7[i=2]\ge2v+3(8-d).
+\]
+For $i\le1$ the gain alone covers $3(8-d)$. At $i=2$
+the extra two units at degree five suffice. Summing gives
+$G+4+7\ge2(5+2q)+15$ since at most one neighbor is a double.
+Consequently $G\ge18$ and $w\ge40$, a contradiction.
+
+The positive vertices are now five triples and one double.
+The bound $w\le36$ of Section 366 gives $R\le4$.
+By Section 360 the triples induce a matching. Write $M$
+for their internal degree sum and $j$ for the number adjacent
+to the double. The double misses an endpoint of each matching edge.
+Thus $M\le4$ and $2j+M\le10$. This forces
+\[
+ 28\le w=4(M+j)\le28,\qquad M=4,\qquad j=3.
+\]
+A row omitting the double contains at most one end of each
+matching edge and possibly the isolated triple. A row containing
+the double must miss its three neighbors. In either case the
+row has at most three positive entries and four private ones.
+Section 164 therefore gives all fifteen restorations without
+loss, raising the lower bound on $w$ by two to $30$.
+\end{proof}
+
+The checks \texttt{contact\_prices.py}, \texttt{seven\_prices.py}
+and \texttt{forty\_limits.py} remove $(6,19,40)$ and $(7,14,40)$
+at $126$ edges and $(5,23,40)$ at $128$ edges. The last column
+also uses the external exclusions in Sections 263--264.
+\[
+\begin{array}{c|r|r|r}
+ e&\text{Section 425}&\text{Section 437}&\text{external}\\ \hline
+ 126&403&401&400\\
+ 127&392&392&390\\
+ 128&310&309&307\\
+ 129&201&201&200\\
+ 130&94&94&94\\ \hline
+ &1400&1397&1391
+\end{array}
+\]
+These are necessary conditions only.
+
 \medskip
-\noindent Tranche 71 is partial and Lean is UNVERIFIED.
+\noindent Tranche 72 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 425.
+coordinator builds through Section 437.
 \end{document}
