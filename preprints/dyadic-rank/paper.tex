@@ -11940,4 +11940,193 @@ pages. The temporary page and the signed solver retain
 their own storage assumptions. The next sections concern
 a separate algorithm.
 \endgroup
+
+\page{A price per two-step walk for all roles}
+\begingroup\small
+Return to the template sweep of Sections 141--144.
+It reverses every retained pair once per prime and
+accumulates all coordinates in the same register files.
+It needs no permutation and makes no separate field
+query for an individual coordinate.
+
+Let $e$ be the total raw list length. At vertex $x$ let
+$a_x,b_x$ be its distinct incoming and outgoing degrees.
+Write
+\[
+                  W=\sum_x a_x b_x .
+\]
+This counts all directed two-step walks, including those
+which return to their starting point. Only a subset of
+these walks supplies retained jobs.
+
+\head{Exact split of the allowance.}
+Assume $p>0$. Let $d$ be the trie height,
+$H=\ell(n)=\lceil\log_2(n+1)\rceil$ the vertex cursor width,
+$t$ the actual number of prime requests and $b,a,L$
+the widths of a residue, register address and frame cursor.
+Let $c_p=\code{coefficient}(p)$ from the pair size bound.
+Write $I=\code{setupRate}(b,a,L)$ and
+$D=\code{deliveredRate}(b,a,L)$. Then the template budget
+before dense delivery is exactly its constant part plus
+$W$ times
+\[
+ \begin{aligned}
+ &4(d+1)+8+2(d+1)+p+6+4\\
+ &\qquad{}+2c_p\bigl((1+t)(4H+3)+I+tD\bigr).
+ \end{aligned}
+\]
+Indeed, reversal costs at most four units per walk in
+this allowance. The instruction count with stops is
+bounded by $2Wc_p$. Each extra unit of common work in
+the residue feed adds exactly $t$ units over all primes.
+Collecting the terms gives \code{template\_affine}.
+
+The constant part keeps the raw scan, $3c_p$ for the
+template, $L+2$ for setup and the feed with no pair
+instructions. The latter still includes the screen,
+register initialization, the prime loop and all coordinate
+charges. The identity splits a budget. Actual executions
+can be cheaper when many walks are discarded.
+\endgroup
+
+\page{Bounding the sweep by binary lengths}
+\begingroup\small
+Use the framed screen, $U=\ell(M)$ and the quantities
+$b_*,t_*,K_*,\mathcal S$ of Section 225 at pattern
+size $p$ and weight length $U$. This sweep excludes no
+characteristics. Its exclusion integer is one, so the
+same bounds apply with zero exclusion length. Bound
+the register and frame widths by
+\[
+ a_*=\ell(2+p)+H+\ell(3p+2),\qquad
+ L_*=H+1+\ell(c_p).
+\]
+These follow from $(2+p)n+3p+2$ registers and at most
+$(n+1)c_p$ frame slots. Let $\mathcal J$ be the slope of
+Section 239 with $d=H$ and all other parameters replaced
+by their upper bounds. Monotonicity of the setup and
+delivery prices gives \code{perWalk\_bound}.
+
+\head{The constant part.}
+Write $s=(2+p)n$, $l=\ell(2+p)+H$,
+$R=a_*+b_*+1$ and
+$X=4(b_*+1)U+4(b_*+1)b_*+2R$.
+Use $G,V,\mathcal D$ of Section 227. Including dense
+delivery, an allowance independent of $W$ is
+\[
+ \begin{aligned}
+ &(n+e)(3(H+1)+1)+n(H+2)+1+n(H+6)+e(H+4)\\
+ &\quad{}+3c_p+L_*+2+(n+1)\mathcal S\\
+ &\quad{}+t_*\bigl(2(s+3p+2)R+b_*+3\bigr)
+          +G+s(t_*X+V)+\mathcal D .
+ \end{aligned}
+\]
+Here $\mathcal D=s\,\code{copyRate}(l,l,t_*+1)+l+1$.
+Using $s$ in place of $(s-1)_+$ in the bus charge
+also covers zero entries and zero primes.
+
+Collect the coefficients of $e,n,1$ in this display as
+$\mathcal A,\mathcal V,\mathcal C$, holding the digit
+parameters fixed. These are \code{arcPrice},
+\code{vertexPrice} and \code{oncePrice}. The complete
+charge is at most
+\[
+              e\mathcal A+n\mathcal V+\mathcal C+W\mathcal J .
+\]
+For fixed $p$ the four coefficients are polynomial in
+$H,U$. This estimate has no multiplier for the number
+of surviving pins.
+\endgroup
+
+\page{Sharing the walk allowance across vertices}
+\begingroup\small
+Let the directed host be loopless, $M\ge1$ and every
+signed weight have magnitude at most $M$. For $p\ge3$
+take any integer $r\ge1$, in particular a supplied rank
+bound. Put
+\[
+ T=\left\lceil r^{p-\lfloor p/2\rfloor/5}\right\rceil,\qquad
+ Z=(W-2er-nT)_+ .
+\]
+The sweep is independent of $r$. The estimate
+\code{writeTemplate\_tail} gives all $(2+p)n$ entries
+with charge at most
+\[
+ er(\mathcal A+2\mathcal J)+nT(\mathcal V+\mathcal J)
+     +\mathcal C+Z\mathcal J .
+\]
+This follows from $W\le 2er+nT+Z$ and $r,T\ge1$.
+When $Z=0$ the estimate has the desired dependence on
+$r$ at exponent $14/5$ for three paths.
+
+\head{A test using both orientations.}
+Let $a$ count distinct arcs and set
+\[
+              E=\sum_x\bigl(a_x b_x-(a_x+b_x)r\bigr)_+ .
+\]
+Since each degree sum equals $a$, summing the pointwise
+inequalities gives $W\le2ar+E$. Also $W\le na$.
+As $a\le e$ this yields
+\[
+              Z\le\min\{(E-nT)_+,\,n(a-T)_+\}.
+\]
+In particular $Z=0$ if at each vertex either degree
+is at most $r$. The short direction may change from
+vertex to vertex. More generally it suffices to have
+$a_xb_x\le(a_x+b_x)r+T$ everywhere. Even this pointwise
+condition can fail when the pooled allowance suffices.
+
+For example, take a bidirected star on five vertices
+with $r=1$. At the centre the product is $16$ and the
+pointwise allowance is $9$. Yet $W=20$ and $2er+nT=21$
+with one listing per arc. This illustrates why the final
+test uses the sum before taking its positive part.
+\endgroup
+
+\page{The exact order range of the walk test}
+\begingroup\small
+Suppose all outgoing degrees are at most $D$.
+Then $W\le aD$ and $a\le nD$, including hosts with
+repeated list entries. Charge the first $2r$ units per
+arc against $2er$. This leaves at most $a(D-2r)_+$
+before the vertex allowance. Hence
+\[
+          Z\le n\bigl(D^2-2Dr-T\bigr)_+
+\]
+by \code{overrun\_degree}. For a loopless host take
+$D=\max(0,n-1)$. On the complete loopless digraph with
+one listing per arc, $a=e=nD$ and $W=nD^2$.
+Thus equality holds for this choice of $D$.
+
+\head{Uniform range.}
+The walk test $W\le2er+nT$ passes on \emph{all}
+loopless inputs of order $n$ if and only if
+\[
+                         D^2\le 2Dr+T .
+\]
+This is \code{window\_all\_iff}. At order zero both
+sides hold. In this range \code{writeTemplate\_all}
+gives the first three terms of Section 241 for arbitrary
+signed rows satisfying the magnitude bound.
+
+Outside that range even a small sibling rank may permit
+a large $Z$. In the complete graph all nonempty sibling
+rectangles are all ones, of rank one. At $n=5,r=1$
+we have $W=80$ against $2er+nT=45$. Sharpness concerns
+this walk test alone. It gives no lower bound for other
+profile algorithms.
+
+\head{Finite checks.}
+The check covered all $4\,166$ loopless directed graphs
+through order four, comparing the maximum excess with
+the complete graph for $240$ parameter choices including
+the order. A separate template check matched $348$
+entries and $93$ row sums by literal injections.
+
+Sections 239--242 are \textbf{PARTIAL} and \textbf{UNVERIFIED}.
+The estimate retains the template model's assumptions
+on program construction, storage, addressing and control.
+Removing the excess on unrestricted inputs and proving
+end-to-end bit time remain open.
+\endgroup
 \end{document}
