@@ -143,11 +143,17 @@ def scans():
     return stats
 
 
-def launch(ops, cap, a, stats):
+def launch(ops, cap, a, stats, *, use_prefix=False):
     """Compare the measured run with the independently supplied-capacity service."""
     pool, setup = gauge(cap, a, stats)
     if pool is None:
-        return None
+        if not use_prefix:
+            return None
+        # A failed forward increment still identifies an addressable prefix.
+        pool = Spool(a)
+    usable = min(cap, (1 << a)-1)
+    assert setup <= 9*usable+2
+    assert pool.port == usable.bit_length() and pool.bias+usable+1 == 1 << pool.port
     complete = True
     for op in ops:
         if isinstance(op, tuple):
@@ -156,21 +162,22 @@ def launch(ops, cap, a, stats):
                 break
         else:
             pool.drop(op)
-        assert len(pool.tape.right) <= cap
-    assert complete == (span(*need(ops)) <= cap)
+        assert len(pool.tape.right) <= usable
+    footprint = span(*need(ops))
+    assert complete == (footprint <= cap and footprint.bit_length() <= a)
     w, x = ops[0]
     result = pool.read(0, w)
-    if span(1, w) <= cap:
+    if span(1, w) <= cap and span(1, w).bit_length() <= a:
         assert result == x and pool.drop(0)
     else:
         assert result is None and not pool.tape.right
     expected = Counter()
-    assert result == service(a=pool.port, ops=ops, stats=expected, capacity=cap)
+    assert result == service(a=pool.port, ops=ops, stats=expected, capacity=usable)
     cost = pool.columns+pool.tape.work
     assert cost == expected['charged'] <= expected['bound']
     stats.update(completed=complete, first_refused=result is None,
                  later_refused=not complete and result is not None, editor=cost)
-    assert cost+setup <= expected['bound']+9*cap+1
+    assert cost+setup <= expected['bound']+9*usable+2
     return result
 
 
@@ -200,6 +207,32 @@ def signed():
     return stats
 
 
+def short_counters():
+    """Run even on gauge failure and check both exact feasibility inequalities."""
+    words, pages = Counter(), Counter()
+    for tail in product(((2, 2), (5, 17), 1, 2**64), repeat=3):
+        for cap in range(1, 25):
+            for a in range(cap.bit_length()):
+                launch(((3, 7), *tail), cap, a, words, use_prefix=True)
+    assert words['scans'] == words['short_counter']
+    assert all(words[key] for key in ('completed', 'first_refused', 'later_refused'))
+    for n, p in ((0, 0), (2, 1), (3, 1), (4, 2), (5, 3)):
+        rows = [[y for y in reversed(range(n)) if y != x]*2 for x in range(n)]
+        w = width(n)
+        ops = ((w, pack_graph(rows, p)), (4, 7), (3, 6), 1, (6, 55), 2)
+        a = span(*need(ops)).bit_length()
+        cap = 1 << a
+        short = span(1, w).bit_length()-1
+        assert launch(ops, cap, short, pages, use_prefix=True) is None
+        for tail in ((), ((2**64, 5), 1)):
+            word = launch(ops+tail, cap, a, pages, use_prefix=True)
+            assert word is not None
+            check_page(n, rows, p, word, pages)
+    assert pages['completed'] == pages['first_refused'] == pages['later_refused'] == 5
+    assert pages['scans'] == pages['short_counter'] and pages['nonzero']
+    return words, pages
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Run with assertions enabled')
@@ -207,3 +240,6 @@ if __name__ == '__main__':
     print('two finite tapes', dict(scans()))
     print('protected words', dict(histories()))
     print('signed pages', dict(signed()))
+    words, pages = short_counters()
+    print('usable prefix after overflow', dict(words))
+    print('signed pages after overflow', dict(pages))
