@@ -1,0 +1,57 @@
+import JumpStarCalls
+import MathProofs.HasseJump.CountingPairTotals
+import MathProofs.HasseJump.CountingPairSharp
+
+/-! # A nonadaptive reduction with no repeated numbered order digit
+
+The running time and the written charge include the position plan
+and restoration for an arbitrary Boolean list. Only the last execution
+claim requires a decider for the target.
+-/
+
+namespace JumpStar.Matrix
+open HasseTreedepth Param
+open HasseJump.WeightedCNF (Problem SharpW1 JumpReduction WordTable CallTable)
+open HasseJump.CountingPosition.Flat (target)
+open HasseJump.CountingPosition.Paired (bank key batch span matrices bank_mem bank_nodup
+  batch_length batch_size)
+open HasseJump.CountingEncode (word)
+
+theorem sharp_distinct (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
+    ∃ r : JumpReduction M P, WordTable M P target (fun x => batch (r.ask x)) ∧
+      (∀ x, ((batch (r.ask x)).map key).Nodup) ∧
+      (∀ x, (matrices (r.ask x)).card ≤ r.bound (P.base.param x)) ∧
+      (∀ x, (batch (r.ask x)).length =
+        ∑ d ∈ matrices (r.ask x), span (d.1 / 2)) ∧
+      (∀ x, csize (batch (r.ask x)) ≤
+        (∑ d ∈ matrices (r.ask x), span (d.1 / 2) * (16 * (d.1+1)^2)) + 1) ∧
+      (∀ x, ∀ q ∈ batch (r.ask x), target.param q ≤ 2*((r.bound (P.base.param x))^2+1)) ∧
+      (FPT M target →
+        ∃ t, M.Runs (fun x => ((batch (r.ask x)).map target.answer,word (P.value x))) t ∧
+          FPTBound P.base (fun x => t x + csize (batch (r.ask x)) +
+            csize ((batch (r.ask x)).map target.answer) + csize (word (P.value x)))) := by
+  obtain ⟨r,table,_⟩ := sharp_flat M P hP
+  have distinct : WordTable M P target (fun x => batch (r.ask x)) :=
+    table.distinct_positions
+  refine ⟨r,distinct,fun x => bank_nodup (r.positions x),?_,
+    fun x => batch_length _,fun x => batch_size _,?_,distinct.run⟩
+  · intro x
+    unfold matrices
+    exact (List.toFinset_card_le _).trans ((List.length_map _).le.trans (r.calls x))
+  · intro x q h
+    exact r.positions_param x q (bank_mem h).1
+
+theorem sharp_distinct_return (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
+    ∃ r : JumpReduction M P, ∀ (U : ParamProblem)
+      (R : TTReduction M target U) (S : TTReduction M U target),
+        WordTable M P target (fun x =>
+          bank (CallTable.expand S (CallTable.expand R (r.positions x)))) := by
+  obtain ⟨r,table,_⟩ := sharp_flat M P hP
+  exact ⟨r,fun _ R S => ((table.calls.substitute R).substitute S).distinct_positions⟩
+
+#check sharp_distinct
+#print axioms sharp_distinct
+#check sharp_distinct_return
+#print axioms sharp_distinct_return
+
+end JumpStar.Matrix
