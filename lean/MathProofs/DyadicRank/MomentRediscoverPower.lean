@@ -43,7 +43,7 @@ theorem trace_price (e : ℕ) (hr : 1 ≤ r) (hv : 10*v + p/2 ≤ 5*p)
   obtain ⟨hu,hw⟩ := class_counts h ha hl hb
   have ht : 1 ≤ r^v := pow_pos hr _
   have hk : (3*c+1)*r^v = 3*(c*r^v)+r^v := by ring
-  exact volume_le e hr hv (by rw [hk]; omega) (by rw [hk]; omega)
+  exact volume_le (G := prune s N) (c := 3*c+1) e hr hv (by rw [hk]; omega) (by rw [hk]; omega)
 
 theorem cover_price (e : ℕ) (hr : 1 ≤ r) (hv : 10*v + p/2 ≤ 5*p)
     {D : Finset (Region n)} {s : Masks n} (h : Undirected N)

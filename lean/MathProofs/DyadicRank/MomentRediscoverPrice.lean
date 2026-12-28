@@ -17,6 +17,7 @@ def extra (G : Input n) :=
 def price (h n e : ℕ) :=
   findPrice n e h + MomentWidth.survey n e h + compareFee n h
 
+set_option maxHeartbeats 1000000 in
 theorem price_affine (h : ℕ) : MomentTwin.AffineCounts (price h) := by
   intro n e
   unfold price findPrice MomentTwin.transposePrice MomentTwin.namePrice MomentWidth.survey compareFee
