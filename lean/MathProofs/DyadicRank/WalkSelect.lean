@@ -86,7 +86,7 @@ theorem mem_ends (N : Input n) (p : ℕ) (x y : Fin n) :
     simp only [host,candidates,if_neg hp,u]
   have hpay : payload p u = images u := by
     funext z
-    exact if_neg hp
+    simp only [payload,if_neg hp]
   have hm : y ∈ ends (host N p).1 p x ↔
       y ∈ u.touched ∧ (x ≠ y ∧ p ≤ (images u y).length) := by
     simp only [ends,hc,hpay,targets,List.mem_filter,decide_eq_true_eq,enough_iff]

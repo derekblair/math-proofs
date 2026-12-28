@@ -1,6 +1,6 @@
 import MathProofs.DyadicRank.SlabLayout
 
-/-! Reserve a suffix of the caller's free space. A capacity refusal
+/-! Reserve a prefix of the caller's free space. A capacity refusal
 does no work on the bank. Initialization may use the word store
 temporarily and drops it once the bit image has been written. -/
 noncomputable section

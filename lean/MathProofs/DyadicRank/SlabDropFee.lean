@@ -32,7 +32,7 @@ theorem meterDrop_eq (n k : ℕ) (a : Bank) (i : Fin m) :
     cases ok with
     | false => simp only [meterDrop,drop,page,load,he,fetch_probes,Bool.false_eq_true,ite_false]
     | true =>
-      simp only [meterDrop,drop,page,load,he,fetch_probes,put_probes,ite_true]
+      simp only [meterDrop,drop,page,load,he,fetch_probes,put_probes]
       apply Prod.ext
       · rfl
       · change pageWidth n + cursorWidth m + pageWidth n + cursorWidth m +

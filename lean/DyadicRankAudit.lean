@@ -712,6 +712,47 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Backed.reuse
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Backed.reply
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.sendPage_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.fetch_probes
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.put_probes
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.concat_split
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Window.refl
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Window.widen
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Window.trans
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Window.read
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.store_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.field_end
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Tracks.keep
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Tracks.edit
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.copy_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.stop_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Mirror.page_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Mirror.top_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Mirror.peek_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.place_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.reserve_short
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.reserve_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Mirror.setPage
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Mirror.setId
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Mirror.setTop
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Mirror.claim
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Mirror.drop
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Mirror.run
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Mirror.full
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Mirror.idle
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.reserve_run
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Mirror.reclaim_iff
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Mirror.reuse
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Mirror.below
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Mirror.nested
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.meterCopy_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.meterPlace_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.meterClaim_accept
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Mirror.meterClaim
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.meterDrop_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.call_probes
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.probe_allowance
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab.Mirror.session
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.sendSlab_spec
 #print axioms DyadicRank.Sieve.Pinned.runTable_from
 #print axioms DyadicRank.Sieve.Pinned.runTable_spec
 #print axioms DyadicRank.Sieve.Pinned.tableLimit_degree
@@ -3744,7 +3785,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 508 && checked > 0 do
+  unless modules == 523 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

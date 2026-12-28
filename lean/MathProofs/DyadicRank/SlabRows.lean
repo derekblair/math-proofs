@@ -2,6 +2,7 @@ import MathProofs.DyadicRank.SlabWindow
 
 /-! Lay out a fixed-length array at a bit offset. The source is
 needed only for initialization and as a witness to the layout. -/
+noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab
 open Arena (Word narrow)
 variable {α : Type} {w k m i l h : ℕ} {a b : Bank} {xs : Array α} {f : α → Word w}

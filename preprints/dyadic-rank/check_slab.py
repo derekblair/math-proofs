@@ -38,7 +38,7 @@ class Slab:
 
     def claim(self, request):
         top = self.load(self.cursor, self.d)
-        if top == self.m:
+        if top >= self.m:
             return None
         i = self.load(self.ids+top*self.d, self.d)
         addr = self.base+i*self.b
@@ -68,6 +68,7 @@ class Slab:
 
 
 def bits(value, size):
+    assert 0 <= value < (1 << size)
     return bytes(map(int, format(value, f'0{size}b')[::-1])) if size else b''
 
 
@@ -167,6 +168,34 @@ def exercise(n, order, k, tail, stats):
     stats['traces'] += 1
 
 
+def nested(n, m, u, v):
+    """Suspend one live page while a second region occupies the same bank above it."""
+    def size(x, y):
+        return y*width(x)+(y+1)*y.bit_length()
+
+    k = 3
+    total = k+size(n, m)+size(u, v)
+    parent = Slab(n, m, k, bytes([1])*(total+5))
+    assert parent.boot() == k+size(n, m)
+    assert parent.claim(None) == 0
+    saved = bytes(parent.mem[:parent.end])
+    child = Slab(u, v, parent.end, parent.mem)
+    assert child.boot() == total
+    assert [child.claim(None) for _ in range(v)] == list(range(v))
+    assert child.claim(None) is None
+    for i in range(v):
+        assert child.retire(total) is None
+        assert child.drop(i)
+    assert child.retire(total) == parent.end
+    parent.mem = child.mem
+    assert parent.mem[:parent.end] == saved
+    assert parent.mem[total:] == bytes([1])*5
+    tail = bytes(parent.mem[parent.end:])
+    assert parent.drop(0)
+    assert parent.retire(parent.end) == k
+    assert parent.mem[parent.end:] == tail
+
+
 if __name__ == '__main__':
     assert __debug__
     counts = Counter()
@@ -175,6 +204,9 @@ if __name__ == '__main__':
             for base, suffix in [(0, 0), (3, 0), (9, 7)]:
                 exercise(n, permutation, base, suffix, counts)
     exercise(5, (1, 3, 0, 4, 2), 11, 19, counts)
+    for case in product(range(3), range(1, 4), range(3), range(4)):
+        nested(*case)
+        counts['nested'] += 1
     print(dict(counts))
     B, D = width(5), (5).bit_length()
     print('n=m=5, slab bits, claim, drop, claim/read/drop probes',

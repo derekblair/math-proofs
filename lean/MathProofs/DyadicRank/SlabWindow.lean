@@ -34,8 +34,7 @@ theorem store_spec (z : Word w) (hk : k+w ≤ a.size) :
   | zero =>
     refine ⟨Window.refl _ _ _,?_⟩
     apply Fin.ext
-    have hz := z.isLt
-    rw [pow_zero] at hz
+    have hz : z.val < 1 := z.isLt
     change 0 = z.val
     omega
   | succ w ih =>

@@ -2,6 +2,7 @@ import MathProofs.DyadicRank.PrimeImage
 
 /-! Bit-addressed transfers. The low bit goes at the starting address.
 The second result counts one probe for each array access. -/
+noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab
 open Arena (Word narrow narrow_ok)
 open Radix.PrimeTape (concatWord splitWord)

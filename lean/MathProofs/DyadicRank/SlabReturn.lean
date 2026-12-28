@@ -15,7 +15,16 @@ def reclaim (n m k z : ℕ) (a : Bank) : Option ℕ :=
 theorem Mirror.reclaim_iff (h : Mirror k orig a r) (hr : Backed r s) :
     reclaim n m k z a = some k ↔ z = stop n m k ∧ occupiedPages r = ∅ := by
   have eq := h.top_eq.trans hr.occupancy.symm
-  by_cases hz : z = stop n m k <;> simp [reclaim,hz,eq,Finset.card_eq_zero]
+  rw [reclaim,eq,← Finset.card_eq_zero]
+  by_cases hz : z = stop n m k
+  · rw [if_pos hz]
+    by_cases hc : (occupiedPages r).card = 0
+    · rw [if_pos hc]
+      exact iff_of_true rfl ⟨hz,hc⟩
+    · rw [if_neg hc]
+      exact iff_of_false (by simp) (fun hp => hc hp.2)
+  · rw [if_neg hz]
+    exact iff_of_false (by simp) (fun hp => hz hp.1)
 
 theorem Mirror.reuse (h : Mirror k orig a r) (hr : Backed r s)
     (he : reclaim n m k z a = some k) {u v : ℕ} (hf : stop u v k ≤ z) :
