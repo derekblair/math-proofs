@@ -424,3 +424,19 @@ Run [the thin Hitting Set source replay](jump_thin_sat_replay.py) with `python3 
 The formula check includes all lists of zero to three literals over the signed variables plus one illegal variable and one illegal sign, and a control with an ignored fourth literal. It tests zero to two clauses up to reordering, allowing duplicates. It groups cut words by their sorted values and uses the compulsory-column permutation property. It exhausts the local triples for each block, joins the survivors, and checks actual grid cells with representative hitting words. Only the tiny grids exhaust all hitting words. Two negative controls demonstrate incompatible requests without the compulsory columns or without synchronization.
 
 **PARTIAL and UNVERIFIED.** These are finite tests of the source reduction. The time bounds and implications from ETH require Lean verification on bakkie. See the [handoff](../../../VERIFY-196.md#tranche-56-checks).
+
+## Tranche 57 replays
+
+Run `python3 -B jump_annotation_cuts_replay.py` here with assertions enabled. The [script](jump_annotation_cuts_replay.py) computes reachability by intersecting closed sets. Independently it enumerates linear extensions and all subsets of their consecutive presentation arcs. It also constructs finite states from occupied and repeated colours and projected arc pairs. At each extra layer it records the set of states obtained by marking arbitrary subsets.
+
+| Test | Result |
+|---|---|
+| Every forward DAG through five vertices and every subset of its arcs | 1,100 DAGs and 59,810 selections, including 10,262 realizable selections. Both tests agreed throughout. |
+| Four-layer root predicate | 62 decorated cases through three vertices and eight probes agreed. The probes include a selected chain with a shortcut, an impossible matching on a complete bipartite square, a missing arc, a loop and a cycle. |
+| Disjoint union | 513 depth-two comparisons through three vertices and 33 depth-four comparisons through two. |
+| Insertion on old colours followed by a new colour map | 15,360 depth-two comparisons over all pairs of two-colour rectangles and 540 depth-four comparisons on three choices per relation. Both tests use at most two vertices. |
+| Pairing slots | 64 depth-four one-label pairs of leaves and 768 depth-one two-label cases. Every resulting state matched the explicit graph. Of 832 trials, 534 had unsupported entries, 59 further trials exceeded capacity and 239 passed both checks. Of those 239, 227 needed consumption before the capacity check and 54 had closed slots. |
+
+The probe on the square forces a return path only after selected arcs are reversed. In the three-chain the unused shortcut has a return path after reversal, yet the selection is legal. The verifier therefore tests return paths only on unused covers. The port tests check a single operation. Passing its guards does not imply root feasibility.
+
+**PARTIAL and UNVERIFIED.** These finite comparisons do not establish the Lean claims or a running time. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-57-drafts) and [bakkie handoff](../../../VERIFY-196.md#tranche-57-checks).

@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 56 is PARTIAL and UNVERIFIED.** The [draft](#tranche-56-drafts) derives the width lower bounds from a Boolean 3-SAT exponential time hypothesis in the same cost model. The [handoff](../../VERIFY-196.md#tranche-56) records both pending bakkie audits. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 56. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
+**Tranche 57 is PARTIAL and UNVERIFIED.** The [draft](#tranche-57-drafts) checks a proposed annotation of a directed expression, including presentations with shortcuts. The [handoff](../../VERIFY-196.md#tranche-57) records the failed tranche 56 build and source repairs awaiting bakkie. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 57. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 56 draft) | `7d6d1631497e0f596d28473a9a2bda3f9ee9b87e4d6c47a6f9016ac53b1ebbf9` |
+| [paper.tex](paper.tex) (tranche 57 draft) | `747c73eb3c89b9f530487f3bb42b4118bc7c3a43d1f26fae41f7dad3c6df256a` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 27 December 2026, tranche 56 draft, math-proofs PR \#196},
+  note = {Preprint, 28 December 2026, tranche 57 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -390,3 +390,11 @@ Take two clauses that require opposite values of the same variable. If two rows 
 The [hypothesis](../../lean/MathProofs/HasseJump/ThinBooleanETH.lean) rules out a $2^{o(n)}(n+m+1)^{O(1)}$ decision procedure for Boolean 3-SAT on $n$ variables and $m$ legal clauses in the chosen cost model. No sparsity or occurrence bound is imposed. The proposed consequence rules out $2^{o(k\log k)}$ times a polynomial for computing the jump number or finding an optimal list at height at most two. It includes Hasse treewidth, pathwidth, a supplied path decomposition and supplied directed or undirected linear expressions. The feedback vertex number bound concerns the underlying graph's treewidth and pathwidth.
 
 **PARTIAL and UNVERIFIED.** These are conditional optimization lower bounds. The [proof map](../../lean/docs/hasse-jump.md#tranche-56-drafts) lists the proposed statements and costs. The [finite replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-56-replays) tests the reduction to thin sets. The [bakkie handoff](../../VERIFY-196.md#tranche-56-checks) covers the remaining Lean checks and PDF render.
+
+## Tranche 57 drafts
+
+The chain $a<b<c$ can be presented with the extra arc $ac$. Selecting $ab$ and $bc$ gives a valid consecutive block. After reversing the selected pairs one can get from $c$ back to $a$. A test that rejects every unused arc with a return path would therefore reject a valid selection. The [closed-set test](../../lean/MathProofs/HasseJump/AnnotationCuts.lean) checks only unused covers for such a path, after testing the original graph for cycles.
+
+The [finite verifier](../../lean/MathProofs/HasseJump/AnnotationScript.lean) processes one annotated expression. It tests whether the requested matrix entries have actual endpoints, clears the consumed slots and checks the remaining capacity. The [proposed final equivalence](../../lean/MathProofs/HasseJump/AnnotationRealized.lean) allows additional bumps. Acceptance requires all local checks, closed slots at the root and a single linear extension realizing every selection.
+
+**PARTIAL and UNVERIFIED.** The draft uses classical predicates. Generating executable tables, relating accepted scripts bijectively to the earlier named annotation words and charging a counter in that order remain open. See the [proof map](../../lean/docs/hasse-jump.md#tranche-57-drafts), [finite tests](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-57-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-57-checks).

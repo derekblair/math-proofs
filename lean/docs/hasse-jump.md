@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 56.** [Tranche 56](#tranche-56-drafts) drafts the G4 implication from Boolean 3-SAT ETH to thin Hitting Set and the width lower bounds in one cost model. The [handoff](../../VERIFY-196.md#tranche-56) records the pending bakkie checks. The last completed library audit covers tranche 21. The TeX includes tranche 56. The PDF still covers tranche 42.
+**PARTIAL and UNVERIFIED, tranche 57.** [Tranche 57](#tranche-57-drafts) drafts a finite-state test for one annotated expression. The [handoff](../../VERIFY-196.md#tranche-57) records the failed tranche 56 build, source repairs and pending coordinator checks. The last completed library audit covers tranche 21. The TeX includes tranche 57. The PDF still covers tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -934,3 +934,18 @@ The [library audit](../HasseJumpAudit.lean) expects 450 project modules. The [jo
 | [ThinSublinear](../MathProofs/HasseJump/ThinSublinear.lean), [ThinETH](../MathProofs/HasseJump/ThinETH.lean) | For $q=3\cdot4^b$ the factor $e(q)=o(q\log q)$ in the exponent is $o(n)$. The number of calls is $B=(q+1)^{3\cdot2^b-1}\le2^{12b2^b}$. `profile_sublinear` absorbs any fixed power of $B$. `sat_of_thin` combines both costs, and `thin_lower` supplies the premise of the existing [width transfer](../MathProofs/HasseJump/ThinWidthTime.lean). |
 
 The [audit](../HasseJumpAudit.lean) expects 464 project modules and adds 105 statement checks with axiom queries, three examples and one numerical check. This G4 argument uses the library alone. The [joint audit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) still covers G2 with PR #194. See the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-56-replays) and [handoff](../../VERIFY-196.md#tranche-56-checks).
+
+## Tranche 57 drafts
+
+**G4 · PARTIAL and UNVERIFIED.** In `HasseJump.Clique.Verifier`, the proposed `Script.pass_realized` reads just one annotated expression. The vertex set consists of its leaf positions. The theorem asks whether the guards pass, all slots close, and a common permutation respects the presentation and realizes each selected pair as a bump. It covers the empty graph. Cycles fail even when the selection is empty.
+
+| Modules | Proposed result |
+|---|---|
+| [AnnotationCuts](../MathProofs/HasseJump/AnnotationCuts.lean) | `sound_iff` uses the full presentation plus the reversed selected arcs. For an unselected cover, the head must have no return path to the tail. Counting predecessors yields the required labels. |
+| [AnnotationBase](../MathProofs/HasseJump/AnnotationBase.lean), [AnnotationLayers](../MathProofs/HasseJump/AnnotationLayers.lean) | `base_join` and `base_rewrite` update occupancy, multiplicity and both arc relations. `Transitions.layer` adds a set of possible inner states. `finite_state` covers four nested layers at a fixed finite palette. |
+| [AnnotationPoints](../MathProofs/HasseJump/AnnotationPoints.lean), [AnnotationReach](../MathProofs/HasseJump/AnnotationReach.lean) | `allPoints_iff` ranges over singletons by two occupancy tests. `reaches_iff` and `reverse_iff` read the two path relations by testing cuts. Repeated states require only one test. |
+| [AnnotationPairs](../MathProofs/HasseJump/AnnotationPairs.lean), [AnnotationRoot](../MathProofs/HasseJump/AnnotationRoot.lean) | `checkPair_iff` includes the third vertex for degrees and intermediates. `accept_sound` reads acyclicity and the closed-set criterion without a promise. `accept_iff` specializes to a reachability order. |
+| [AnnotationPorts](../MathProofs/HasseJump/AnnotationPorts.lean) | `splice_ok` tags both palettes, inserts cross pairs and clears consumed flags. `guard_iff` rejects matrix entries without endpoints. Under child capacity, `guard_unique` identifies one pair per entry. Competition between entries is checked by the root degrees. |
+| [AnnotationScript](../MathProofs/HasseJump/AnnotationScript.lean), [AnnotationRealized](../MathProofs/HasseJump/AnnotationRealized.lean) | `Script.finite_report` adds a local validity bit. `Script.run_spec` identifies the computed report. `Script.pass_iff` uses a specified reachability order. `Script.pass_realized` eliminates this premise using a dense position map, with extra bumps allowed. |
+
+The syntax uses anonymous disjoint sums, arbitrary relabellings and insertions by old label. The construction still needs an executable implementation, the connection to the [named annotation questions](../MathProofs/HasseJump/CliqueAnnotation.lean) and a costed count in that order. The [audit](../HasseJumpAudit.lean) expects 474 project modules. It adds 103 statement and axiom queries for the ten modules, plus four examples. The repaired pair-length lemma has its own two queries. See the [finite tests](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-57-replays) and [handoff](../../VERIFY-196.md#tranche-57-checks).
