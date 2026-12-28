@@ -208,9 +208,27 @@ def view_prediction():
     return f"WidthViews start {base} probes {len(ranks)} words {words}."
 
 
+def strict_predictions():
+    """Cut lengths and final words for strict rereads of the six width plans."""
+    from check_entry import entry_charges
+    if not __debug__:
+        raise RuntimeError("enable assertions")
+    for n in range(6):
+        first, _, scale = entry_charges(n)
+        base = first+scale
+        path = route(66283, n)
+        plan = list(packets(66283, n))
+        ticks, _ = replay(path, plan)
+        cuts = (1, 2*n+2, 2*n+3, ticks//2, ticks-1, ticks)
+        words = observe(path, plan, [k-1 for k in cuts])
+        yield (f"StrictWidth n {n} start {base} stop {base+ticks} "
+               f"cuts {','.join(map(str, cuts))} words {words}.")
+
+
 if __name__ == "__main__":
     print("Dense steps", dense_check())
     print("Nonempty dense steps", dense_check((m, n) for m in (3, 4) for n in range(1, 5)))
     print(prediction())
     print(*index_predictions(), sep="\n")
     print(view_prediction())
+    print(*strict_predictions(), sep="\n")

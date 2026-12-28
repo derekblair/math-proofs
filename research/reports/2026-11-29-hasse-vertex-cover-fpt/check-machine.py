@@ -779,6 +779,11 @@ def check_width_indexes(output):
     check_formulas(output, "WidthViews", [view_prediction()], count=1)
 
 
+def check_strict_width(output):
+    from check_width_packets import strict_predictions
+    check_formulas(output, "StrictWidth", list(strict_predictions()), count=6)
+
+
 def solo_predictions():
     """The halt phase has no dependency on the individual probe logs."""
     from check_empty_clock import prices
@@ -949,6 +954,7 @@ def check_replays(output):
     check_tandem(output, full=full)
     check_width_packets(output)
     check_width_indexes(output)
+    check_strict_width(output)
     check_approaches(output, full=full)
     check_word_runs(output, full=full)
     check_penultimate_rows(output, full=full)

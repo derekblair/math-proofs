@@ -61,6 +61,8 @@ import HasseTandemRun
 import HasseWidthPackets
 import HasseWidthAcceptance
 import HasseWindowIndex
+import HasseStrictWidth
+import HasseStrictObservation
 import HasseConstantSpan
 import HasseEventStop
 import HasseEventHalt
@@ -2593,6 +2595,67 @@ def issuedStrips (windows : Windows) (start : ℕ) (parts : List Strip) : IO Uni
       pos := stop
     | .repeated n _ => pos := pos+n
 
+/-- Use the original twelve guides and independently regenerate a strict
+index from the same live file. Never call the per-word comparison on
+the whole width. Inspect the ends of cuts inside the copy and drains. -/
+def strictWidth (n : ℕ) : IO Unit := do
+  let I := antichainInput n
+  let start := Segment.widthBoundary n
+  let p := Tandem.reach I 256 128 start
+  let xs := WidthPackets.submission 66283 n
+  let len := finishCost 66283 n
+  let s := p.lead.state
+  let accept := acceptPacket pairedCode Segment.pairedMatch
+  let some v := xs.foldl accept (some s)
+    | throw <| IO.userError s!"original guides rejected on {n} labels"
+  let ys := p.repack 128 xs
+  let some (u,vs) := indexPackets pairedCode Segment.pairedMatch s ys
+    | throw <| IO.userError "strict width index rejected"
+  let get := findShot pairedCode vs
+  unless p.time == start && v.pc.isSome && u.pc.isSome && v.acc.steps == start+len &&
+      u.acc.steps == v.acc.steps && u.acc.runs == v.acc.runs &&
+      v.acc.bins.toList.all (fun b => u.acc.hits b.1 == b.2) &&
+      u.acc.bins.toList.all (fun b => v.acc.hits b.1 == b.2) &&
+      decide (∀ k, read k u.stacks = read k v.stacks) && (get len).isNone &&
+      tapeHeight (read (slot .pw) u.stacks) == Reader.pairWidth 0 n do
+    throw <| IO.userError "regenerated width disagrees with the submission"
+  let cuts := [1,2*n+2,2*n+3,len/2,len-1,len]
+  let mut words : List ℕ := []
+  for stop in cuts do
+    let zs := strictSlice pairedCode Segment.pairedMatch 256 stop s
+    let some (w,views) := indexPackets pairedCode Segment.pairedMatch s zs
+      | throw <| IO.userError "strict cut rejected"
+    let some x := findShot pairedCode views (stop-1)
+      | throw <| IO.userError "missing last step before cut"
+    let some y := get (stop-1) | throw <| IO.userError "missing full-width step"
+    unless w.acc.steps == start+stop && (findShot pairedCode views stop).isNone &&
+        x.code == y.code && WidthPackets.readWord xs (stop-1) == some x.code &&
+        Segment.pairedMatch.same x.label y.label &&
+        decide (∀ k, read k x.source = read k y.source ∧
+          read k x.result.2.1 = read k y.result.2.1 ∧ read k w.stacks = read k x.result.2.1) do
+      throw <| IO.userError "strict prefix differs from width index"
+    words := x.code :: words
+  IO.println s!"StrictWidth n {n} start {start} stop {u.acc.steps} cuts {csv cuts} words {csv words.reverse}."
+
+/-- A fault in a gap must be caught by the complementary pass. A
+fault in the initial union must fail even before checking the gaps. -/
+def streamIntervals : IO Unit := do
+  let I := antichainInput 0
+  let xs := strictSlice pairedCode Segment.pairedMatch 128 32 (origin I)
+  let get := lookupPackets pairedCode Segment.pairedMatch (origin I) xs
+  let want := fun i => ((get i).map Shot.code).getD 0
+  let bad := fun (j i : ℕ) => if i == j then want i + 1 else want i
+  let rs : Issued.Ranges := [(17,32),(31,32),(1,4),(3,10),(7,7)]
+  let credit := Tandem.credited I 128 256 32
+  let both := Tandem.completeRanges I 256 128 32
+  unless Tandem.durationOf xs == 32 && (get 32).isNone &&
+      credit want rs == some 24 && both want rs == some 24 &&
+      credit (bad 16) rs == some 24 && (both (bad 16) rs).isNone &&
+      (credit (bad 31) rs).isNone && (both (bad 31) rs).isNone &&
+      both want [] == some 0 && both want [(0,32)] == some 32 &&
+      (both want ((32,33) :: rs)).isNone && (both want ((9,8) :: rs)).isNone do
+    throw <| IO.userError "incorrect distinct coverage or gap comparison"
+
 /-- Cross the last square row, the entire restoration, then two cube
 rows. Only the test data use the row shape. Both cursors start at
 the header and determine their own branches on their own stacks. -/
@@ -3026,7 +3089,7 @@ def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ)
   return cur
 
 /-- Recover complete steps from the submitted bands. Check both ends
-of each gap in the individual width coverage and interior positions.
+of each gap in the tranche 80 width coverage and interior positions.
 Use the original ten registers for the route and keep all parked
 stacks from the live file. These probes add no dispatch intervals. -/
 def checkPacketViews (s : Active) (vs : List PairedView) : IO Unit := do
@@ -3069,6 +3132,11 @@ def checkWidthPackets {I : Input} (start mask : Observed I) : IO Unit := do
   let clipped : Packet := (.flat,⟨[(⟨-1,2⟩,5)],2⟩)
   let pair : Packet := (.literal,⟨[(Span.one,5),(Span.one,9)],1⟩)
   let wrong : Packet := (.literal,⟨[(Span.one,5),(Span.one,7)],1⟩)
+  let rebuilt := p.repack 256 [clipped,pair]
+  let some recut := rebuilt.foldl accept a | throw <| IO.userError "strict setup rejected"
+  unless Tandem.sameWords rebuilt [clipped,pair] && !(Tandem.sameWords rebuilt [clipped,wrong]) &&
+      recut.acc.steps == p.time+3 && recut.stacks == setup.stacks do
+    throw <| IO.userError "incorrect strict setup regrouping"
   let some retry := p.receive [clipped,pair] | throw <| IO.userError "failed width retry"
   unless (accept a clipped).isNone && retry.stacks == setup.stacks &&
       retry.acc.steps == p.time+3 && retry.acc.runs == setup.acc.runs &&
@@ -3175,6 +3243,14 @@ def tandemTail {I : Input} (tail : Observed I) (words : List ℕ) : IO Unit := d
   let good := p.checkRest 128 policy want
   let post : Packet := (.literal,single 5)
   let empty : Packet := (.flat,⟨[],0⟩)
+  let ys := strictSlice pairedCode Segment.pairedMatch 128 107 tail.state
+  let some stop := ys.foldl (acceptPacket pairedCode Segment.pairedMatch) (some tail.state)
+    | throw <| IO.userError "strict tail rejected"
+  unless stop.pc.isNone && stop.acc.steps == q.time && Tandem.durationOf ys == 94 &&
+      Tandem.sameWords ys (words.map fun z => (.literal,single z)) &&
+      !(Tandem.sameWords ys (ys ++ [post])) &&
+      (strictSlice pairedCode Segment.pairedMatch 128 1 stop).isEmpty do
+    throw <| IO.userError "strict tail failed to clip at halt"
   let some atHalt := q.receive [empty] | throw <| IO.userError "rejected empty tile at halt"
   unless atHalt.pc.isNone && atHalt.acc.steps == q.time && (q.receive [empty,post]).isNone do
     throw <| IO.userError "packet retry crossed halt"
@@ -3305,6 +3381,9 @@ def run : IO Unit := do
   unless Issued.count 10 ranges == some 9 && Issued.count 9 ranges == none &&
       Issued.count 10 ((4,5) :: ranges) == some 10 && Issued.count 10 [(3,2)] == none do
     throw <| IO.userError "invalid coverage of overlapping observations"
+  streamIntervals
+  for n in List.range 6 do
+    strictWidth n
   checkFronts
   checkRows
   for w in [1,31,32,33,80,127,128,129] do

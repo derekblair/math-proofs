@@ -1623,6 +1623,23 @@ class ReceiptTests(TestCase):
             with self.assertRaises(ValueError):
                 check("\n".join(bad))
 
+    def test_strict_width_receipt(self):
+        from check_width_packets import strict_predictions
+        rows = list(strict_predictions())
+        self.assertEqual(len(rows), 6)
+        self.assertEqual(rows[0], "StrictWidth n 0 start 1092163 stop 10774805354764982 "
+                         "cuts 1,2,3,5387402676836409,10774805353672818,10774805353672819 "
+                         "words 5,5,9,199,7,5.")
+        for n, row in enumerate(rows[1:], 1):
+            self.assertIn(f"cuts 1,{2*n+2},{2*n+3},", row)
+            self.assertIn(" words 199,5,9,", row)
+        check = driver["check_strict_width"]
+        check("\n".join(rows))
+        for bad in (rows[1:], rows[::-1], rows+[rows[-1]], [rows[0].replace("5,5,9", "5,5,7"), *rows[1:]],
+                    [*rows[:-1], rows[-1].replace("cuts 1,", "cuts 0,")]):
+            with self.assertRaises(ValueError):
+                check("\n".join(bad))
+
     def test_width_packet_receipt(self):
         from check_width_packets import prediction
         row = prediction()
