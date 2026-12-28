@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 73 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-73-draft) covers local vertex covers, the cost of writing decision queries, repeated order profiles and signed queries with few nonnegative endpoints. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 73. The [PDF](paper.pdf) is the coordinator’s 56-page tranche 42 render at `498db6e48144`. Verification and regeneration are [pending on bakkie](../../VERIFY-196.md#tranche-73-checks).
+**Tranche 74 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-74-draft) covers clique cuts, distinct digit questions, component expressions and signed queries on the original coordinates. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 74. The [PDF](paper.pdf) is the coordinator’s 56-page tranche 42 render at `498db6e48144`. Verification and regeneration are [pending on bakkie](../../VERIFY-196.md#tranche-74-checks).
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 72 draft) | `e30c08143876504d3273ceffe2b37e568fcd514bc13bf0cc842d7e34f563b908` |
+| [paper.tex](paper.tex) (tranche 74 draft) | `c810470edc0a7e17031afcf9d805b12039476dae682a4a13250512ab962ea210` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 28 December 2026, tranche 72 draft, math-proofs PR \#196},
+  note = {Preprint, 28 December 2026, tranche 74 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -566,3 +566,16 @@ The signed indices distinguish optimal required subsets. A realizing linear exte
 | `lem:active-signed` and `thm:active-signed` | For $a$ endpoints of nonnegative covers, at most $a+a^2$ vertices suffice to preserve the optimum and every winning required subset. Time and written size for the reusable signed packet and a mixed batch are FPT in $a$. Zero weights count toward $a$. |
 
 The signed prefix order uses only retained names. Ranking reads a full matrix. A successful index request returns a full matrix and a realizing extension, which can have extra negatively weighted bumps. The draft leaves open the general automatic bound for exact treewidth, minimum expression search and signed counting with the palette as sole parameter, and efficient generation of the earlier sparse and signed formats.
+
+## Tranche 74 draft
+
+**PARTIAL and UNVERIFIED.** The [proof map](../../lean/docs/hasse-jump.md#tranche-74-drafts) links the source modules. The [replay notes](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-74-replays) describe the finite checks. The [verification record](../../VERIFY-196.md#tranche-74-checks) gives the pending coordinator steps.
+
+| TeX labels | Claim and scope |
+|---|---|
+| `sec:atom-width`, `lem:atom-contact`, `thm:atom-width`, `cor:atom-writer` | A connected set touching every exterior neighbour supplies a boundary vertex compatible with both a forest bag and every clique cut. The two boundary words may use different sets of letters. At true width $w$, let $a$ be the largest inseparable set left by the pair test. Exact search costs a polynomial in $(a+2)^{w+1}+n$. A guarded version retains the earlier automatic time bound. The converse bound for the tree machine counts all final cells, including repetitions. |
+| `sec:count-distinct`, `lem:count-span`, `thm:count-distinct`, `cor:count-distinct` | With $2m$ vertices the sharp worst-case width is the bit length of $m!$. Even if a caller initially lacks a written bound, it can retain one original question for each numbered order and relevant position present. The joint reduction fills this interval exactly once per distinct numbered order. Running it through to a source answer still needs an FPT decider. |
+| `sec:assembly-search`, `thm:assembly-search`, `thm:assembly-writer` | Search the profile quotient of each component separately. Reuse the largest local palette and translate names before taking disjoint unions. This gives a minimum palette and a bounded-length expression. Global shortest length is outside this construction. Three-colour chains already rule out writing the prescribed key lists in FPT time in the palette. |
+| `sec:interval-signed`, `lem:interval-signed`, `thm:interval-signed`, `thm:interval-side` | Thin comparisons around endpoints of nonnegative covers. Keep all names, the full coordinate square and the original order for vertex recovery. Charge both separator searches through the earlier success. At fixed original palette, the smaller width is bounded exactly on families with bounded smaller biclique side. This gives a sufficient condition for signed queries. |
+
+The unrestricted automatic bound for one minimum-width tape and the general palette-only bounds for expression search and signed batches remain open. The PDF predates all four sections.
