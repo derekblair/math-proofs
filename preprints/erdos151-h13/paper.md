@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–617 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–631 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -6675,6 +6675,157 @@ The replay walk_limits.py checks the local arithmetic and enumerates the small i
 At 126 through 130 edges the long test retains 334, 369, 293, 194 and 91 combinations. These necessary conditions leave 1,281 in source or 1,275 with §§263–264. The endpoint counts remain 30 and three, or 28 and three with §§192–195.
 
 Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
+
+---
+
+# Two sides of a triple block
+
+## Counting the places left for smaller labels
+
+### 618   Neighbors on both sides
+
+Continue at 126 edges and E = 5 with the notation of §§610–613. A complementary block consists of all copies of a three-mark label K and its complement. Write a and c for the two multiplicities, l = a + c for the order, m for the internal degree sum and q for the number of vertices whose labels fit neither side.
+
+For either side count the vertices with at most two marks contained in that side and with no neighbor among its copies. Any independent set of these vertices can be extended by all copies on that side. Its extended size is at most six, since the labels use at most three marks. Thus on the side with a copies the count is below the Ramsey cutoff for independence cap 6 − a. Write r(a) for that cutoff. For a = 1,2,3,4 the values are 18,14,9,6.
+
+A nonempty smaller label fitting a side is counted there by disjointness of adjacent labels. A blank omitted by both counts has neighbors on both sides. These form one of the ac − m/2 missing opposite pairs. Each pair has at most two common neighbors by §189.
+
+### 619   The cost of a large block
+
+For l = 4 or 5 and m positive we have a,c ≥ 1 and
+
+> 34 ≤ q + l + r(a) + r(c) − 2 + 2ac − m.
+
+For l = 4 the maximum of r(a) + r(c) + 2ac is 36. For l = 5 it is 35. Both cases give m ≤ q + 4. Counting the two sides separately is important here. A blank may fail to fit the extension on one side and still count on the other.
+
+---
+
+# Two trees on five triples
+
+## The degree-eight vertices limit the multiplicities
+
+### 620   Exactly three edges
+
+Suppose one block contains T. Every vertex counted by q is then a missed double. By §612, q ≤ 4, so M ≤ 8. Now §611 gives N ≤ 16. Three misses would require 24 ≤ N + 4 by §612 and triangle-freeness. Hence q ≤ 2 and M ≤ 6. Since M ≥ 6, §619 forces at least two misses, contradicting §613.
+
+There are at most two blocks by §611 and the small-block bound. A square block would have q ≥ 4. The fifth triple is among those q vertices. Its loss is two and each of the others costs at least one. Only four units are available by §614. This excludes the square. Each of the two blocks now has at most its order minus one edges. Together they need three, so both are trees, M = 6 and every double sees T by §613.
+
+### 621   No independent four in T
+
+Write b for the number of sixes. If b = 6 the extra six sees three members of T. Indeed §607 requires at least six edges among the sixes and limits each internal degree to three. These six edges include the three on T.
+
+Each triple sees at most as many eights as sixes, since its six neighbors supply W ≥ 6. There are 14 + b eights. Four independent triples see at most three of them for b = 5 and at most six for b = 6, by counting edges among the sixes. At least fourteen eights remain. They contain an independent five, giving nine with the four triples.
+
+Consequently no label has three copies. They could be joined by a triple in the other block. The trees are a path of order four and an isolated vertex, or paths of orders three and two.
+
+---
+
+# Contacts with the five triples
+
+## A single contact costs at least two units
+
+### 622   An independent pair spends the budget
+
+Call a double with exactly one neighbor in T a single-contact double. It has u ≥ 1 and W ≥ 4, hence j ≥ 2. By §611, N ≤ 2 + b. There are at most three such doubles for b = 5 and four for b = 6.
+
+For any k of them with internal degree sum P, the edge count of §612 gives 4k ≤ N + P. Thus an independent set of them has size at most two. An independent pair requires b = 6. Every further single-contact double must meet both, since taking the three requires P ≥ 4.
+
+### 623   Two copies and one more place
+
+Two equal triples are on the same side of a path of order three or four. They have a common opposite neighbor. By §189 at most one further vertex sees both. In particular each repeated label accounts for at most one double seeing both copies.
+
+A double meeting only one block sees only one side of it, because its label is nonempty. Thus if it has two or more contacts, it sees precisely two identical copies. There are at most two repeated labels altogether.
+
+In the split of orders three and two only the two leaves of the longer path repeat. If b = 6, the extra six sees an independent three in T. It must see both leaves and one end of the isolated edge. This uses the remaining common neighbor of the leaves. Even if the extra six is a double, it meets both blocks.
+
+---
+
+# The two intersections of size two
+
+## Where a double can meet both blocks
+
+### 624   Counting the shared labels
+
+Orient the two partitions by choosing sides K,J with intersection of size two. This is possible since they are distinct. Their complements also meet in two marks. Call the two intersections of size two the large cells. Each of the other two intersections has size one. Every label fits at least one partition by §620, so each row at a mark of a large cell has length at most seven by §317.
+
+Let H count doubles fitting both partitions. Such labels are exactly the two large cells. Each triple contains exactly one large cell. If the two rows at each large cell have at most three common entries, the five triples leave room for H ≤ 1.
+
+### 625   The two smaller paths
+
+Write D for the number of doubles. Counting vertices and incidences gives D = s + t − 44. In the split of orders three and two,
+
+> D ≤ 4 + H.
+
+Indeed, a double meeting both blocks fits both partitions. The remaining doubles either have one contact or use the repeated pair. For b = 5 there are at most three of the first kind and one of the second. For b = 6 there are at most four of the first kind and none of the second by §623.
+
+For orders four and one the same count initially gives D ≤ 6 + H. We will improve it at s ≥ 42. First we estimate H from the restoration of four marks.
+
+---
+
+# Transferring the charge between cells
+
+## Four common entries force doubles on the opposite side
+
+### 626   Restoring four marks
+
+Take two rows of length at most seven with at least four common entries. Their union U has order at most ten. Delete U and restore the four other marks. The resulting graph of independence cap seven has order 38 − |U|, hence at most 28. Thus |U| = 10, exactly four entries are common and only the six exclusive entries can support edges in U. They span at most nine edges.
+
+Let h sum degree plus label size over U. The restoration has at least 93 edges, so 93 ≤ 126 + s − h + 9. Each vertex of U carries a mark. Its degree plus label size plus u is at least nine, or ten for a double. Outside U each double still consumes at least one unit of u. For any set S disjoint from U, writing D(S) for its doubles, we get
+
+> 90 + D + u(S) − D(S) ≤ h + 10,     t + u(S) ≤ 6 + D(S).
+
+Here u(S) sums u over S. Taking S empty excludes four common entries for t ≥ 7.
+
+### 627   Six blanks and the smaller paths
+
+Suppose t ≥ 6 in the split of orders three and two. Each large cell belongs to one endpoint of the isolated edge. If four entries share the cell, take S to be the neighborhood of that endpoint. It misses U and has u(S) ≥ 4 since the endpoint has one triple neighbor. Thus at least four doubles see the endpoint. At most two have just one contact by §622. The others meet both blocks and must carry the opposite cell.
+
+That cell already has at least two triples. Hence it too has four entries and forces two doubles back in the first cell. This would require at least nine places for the five triples and four doubles. Only eight exist. Thus H ≤ 1 and D ≤ 5 in this split.
+
+---
+
+# The isolated triple
+
+## Two crossing doubles determine three marks
+
+### 628   The labels outside the larger block
+
+Suppose the block for K has order four, with isolated triple z in the other block. Let C consist of doubles fitting neither side of K. Every member sees z and no other triple. Thus C is independent and has at most two members. All labels apart from z and C fit the partition for K. By §317,
+
+> s ≤ 36 + 3 + 2|C| ≤ 43.
+
+Suppose s ≥ 42. Then C contains two doubles. Their labels lie in the complement of the label of z. If the labels were identical, delete z and examine the six rows. At each mark outside the repeated double, the row uses marks of just one side of K. Its length is at most six. At each of the two exceptional marks the repeated label adds at most one mark to this side. Each such row has length at most seven. Restoring z gives at most 4 × 6 + 2 × 7 + 3 = 41 incidences.
+
+### 629   The second bound on doubles
+
+The labels on C therefore cover all three marks outside the label of z. Every other single-contact double sees both members of C by §622. Its label lies inside the label of z. Since it also fits the partition for K, it contributes to H.
+
+Count the two members of C first. Of the remaining doubles, those meeting both blocks and those having one contact all contribute to H. The others use the two repeated pairs of the longer path, at most one double each by §623. Thus D ≤ 4 + H also in this split whenever s ≥ 42.
+
+---
+
+# Six more exclusions at 126 edges
+
+## Fifteen combinations remain at excess five
+
+### 630   The new bounds
+
+At E = 5 and t ≥ 6 the isolated triple gives s ≤ 43. In the other split §627 gives D ≤ 5 and hence s ≤ 49 − t ≤ 43. For t ≥ 7 we have H ≤ 1 by §§624 and 626. Then D ≤ 5 by §§625 and 629 if s ≥ 42, and directly from t ≤ 8 if s ≤ 41.
+
+> At E = 5,     t ≥ 6 implies s ≤ 43,     t ≥ 7 implies t + s ≤ 49.
+
+With p = 73 − 2t − s the exact differences from §617 are
+
+| Blanks t | Removed s | Removed p in the same order |
+| 6 | 44 | 17 |
+| 7 | 43, 44 | 16, 15 |
+| 8 | 42, 43, 44 | 15, 14, 13 |
+
+### 631   Remaining scope
+
+The replay opposite_limits.py checks the small graphs, the label counts and the differences. The long test at 126 through 130 edges retains 328, 369, 293, 194 and 91 combinations, giving 1,275 in source or 1,269 with §§263–264. These are necessary conditions. The endpoint counts are unchanged.
+
+Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Tranche 87 is partial. Lean is UNVERIFIED and both PDFs await coordinator rebuilds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
