@@ -115,8 +115,12 @@ dimensions and the guard boundary from a unary precision, the
 force mask and the guarded input. Renewable timers drive field
 and register scans, the conditioned bank and the decision marker.
 Two sets of tape heads persist through an evaluation. A fixed
-selector controller reads both files. Separate counters follow
-file operations and score handling through both indexing walks.
+selector controller reads both files. A three-head reader
+performs both cell switches, mask changes and index arithmetic.
+Three counters follow file operations, port operations and
+decisions through both indexing walks. A terminating interpreter
+connects production, delivery, screening and the individual
+decisions. Its transitions still include whole subroutines.
 The drafts include the cost of generating the loop counters.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
@@ -5047,23 +5051,59 @@ most $7d+1$ cells at exit. On a socket hit keep the histogram
 in place, prepend the new score and live bit, and release the
 old fields. On a miss drain the timer copy. Either case,
 including the copy, fits $E=L(d)+(12c+4)+2(3c+1)$.
+Test the register hit flag. On a hit drain the displaced cell,
+including the final stop. Allow $E'=E+3c+2$ per pin. For the
+bypass, test the socket hit flag, pop the base flag and push
+the inverted result. A hit substitutes the required bit from
+the socket and releases its remaining bits. This costs seven
+on a miss and $3d+8$ on a hit.
+
+\paragraph{A serial pass on three heads (unverified Lean draft).}
+Pop the left and right inputs and push one result onto scratch.
+Stop on left exhaustion. A missing right bit supplies zero.
+Turn scratch onto the vacated left cells. With $a$ left bits,
+$b$ right bits and $g$ gates per pair this takes $2a+2$
+transitions and costs
+\[
+ (14+g)a+2-2\max(0,a-b).
+\]
+Two observed pops, one push and one dispatch cost nine
+before the gates. The return costs five per position. A failed
+right observation saves two units. The controls implement set,
+clear, switch, subtraction and masked addition, with
+$g=1,2,3,6,6$ respectively. A switch or masked addition
+latches one Boolean parameter. A single carry suffices.
+
+The left head ends with its original free side. To bound the
+space at every step, write $C_i$ for the live and vacated cells
+on head $i$ and $a_i$ for its live length. Use
+\[
+ \max(C_L,a_L+a_S)+C_R+C_S
+\]
+for left, right and scratch heads, adding $a_L$ during the
+reading phase. The extra term pays for scratch growth.
+On the return a push on the left can increase $C_L$ only up
+to $a_L+a_S$, which is invariant during the turn. Starting
+with empty scratch, the initial cells plus $a$ suffice.
 
 Copy the left seed and selector for the bypass. Split both
 operands and assemble both arithmetic results by prepending
 the score and then the flag to the histogram. Each assembly
-costs ten times the combined prefix length plus four.
-The block and the last pin with its consumer therefore fit,
-respectively,
+costs ten times the combined prefix length plus four. The
+first switch chooses between the two results and the second
+between the bypass and that choice. They each cost $17c+2$.
+For $K=F(c)+F(m)+2E'+2L(d)+2(12c+4)$ the block and the last
+pin with its consumer therefore fit, respectively,
 \[
 \begin{aligned}
- F(c)+F(m)+2E+2L(d)+2(12c+4)&\le J,\\
- E+L(d)+2F(c)+3c+2&\le J.
+ K+3d+8+2(17c+2)&\le J,\\
+ E'+L(d)+2F(c)+3c+2&\le J.
 \end{aligned}
 \]
 The consumer either saves the answer and extracts the target,
 or copies the target and selector for a probe. The second
 counter thus costs at most $(r+1)J\le8U$ per evaluation.
-The arithmetic core and switches retain their separate charges.
+The earlier charges for the arithmetic core and switches remain.
 
 Each evaluation supplies both its answer and its two counters.
 Add screening, the decision marker and the conditioned bank
@@ -5072,10 +5112,62 @@ allowance. Rejection uses screening and the disabled output
 alone. If $p$ is the earlier session charge, the counters are
 bounded by $p$ and $8p$ in either direction. Retaining the
 earlier extra routing allowance, even where it overlaps,
-gives at most $18p$. This fits the same factor of 21 and the
-same degree as above. The six transfers and earlier producer
-and arithmetic costs remain separate. The counters cover only
-the indicated operations.
+gives at most $18p$ before the next counter.
+
+\paragraph{Decision work and the solver trace (unverified Lean draft).}
+Only a passing screen opens the third counter. Charge one
+for the direction. Pop $m$ decision marks, pushing a mark
+and a zero for each. Finish by pushing one on the zeros.
+This costs $7m+3$. Ranking first forks the marks to a zero
+word and adds a zero, for $F(m)+2$ more.
+
+Each round pops a decision mark for three. The marker already
+has at least $m$ bits. Read $m$ positions, restore the saved
+bits and push zero, for $22m+5$. The marker, force and permit
+words are copied. Copy force again to supply the probe,
+set the marked force positions, clear the marked permit positions,
+then copy that cleared word. The five copies and two passes
+cost $121m+19$. After probing, two switches commit the new
+masks at cost $34m+4$.
+
+For unranking, copy the index, subtract the exclusion count
+and use the final carry to choose the difference or the
+old index. This costs $55(m+1)+7$. For ranking, pop one
+request bit and add the count gated by this bit, for
+$20(m+1)+5$. The complete rounds therefore cost $232m+93$
+and $197m+56$. At the final failed mark test, drain the
+$2m+1$ marker bits, the permit word and the unused index or
+force word. Including stops, these endings cost $12m+10$
+and $12m+7$. The third counter is exactly
+\[
+ D_{\rm unrank}=232m^2+112m+14,\qquad
+ D_{\rm rank}=197m^2+93m+16
+\]
+on acceptance and zero on rejection. Indeed $c=m^2+2m+n+3$,
+so $U\ge64m^2+112m+16$ and each probe allowance is
+at least $192m$. Thus either counter value is at most $p$.
+
+The outer interpreter obtains the program from the named
+producer, transfers six words and checks the guard. On success
+the check also performs the first solve and opens the chosen
+walk. Each further transition executes one round or closes
+the walk. Order the phases from production to halt, breaking
+ties by the remaining decision marks. This proves termination
+without supplying a step limit. Consecutive counter differences
+are nonnegative and sum with the opening charges to the three
+returned counters. The trace also includes delivery. The
+producer retains its separate account, so the production
+transition contributes zero to this sum.
+
+Charge one more per outer transition. There are three on
+rejection and $m+4$ on acceptance, at most the third counter
+plus three. The three counters with the extra routing allowance
+fit $19p$ and adding these transitions gives at most $20p+3$.
+This still fits the earlier factor of 21 with its additive
+slack. The uniform estimate retains the earlier production,
+recovery, delivery and arithmetic terms. These transitions
+connect the subroutines but leave part of their internal work
+unmeasured.
 
 The unit per visit leaves work unmeasured. Outside the serial
 passes the circuits still assume fixed positions, free wiring and fan-out.
@@ -5459,9 +5551,19 @@ in the reader total above. Persistent file operations, timer
 copies, block control, program rewind and register release
 together used 589,268,698 units. Including screening, markers,
 rejection and bank charges gave 589,314,516 against a session
-charge of 1,494,251,170. The separate score and copy counter
-gave 8,159,402. These finite checks reuse the arithmetic and
-answer references.
+charge of 1,494,251,170. The second counter gave 12,431,784,
+including 3,834,400 for 12,112 cell switches.
+
+The seven settings of the paired reader passed 13,454 checks
+with independent input lengths. There were 4,340 cases with padding
+and 4,340 cases leaving a right suffix. Separate
+tests covered 9,362 mask updates, 5,461 subtractions and
+10,922 masked additions. Across the named walks the third
+counter gave 23,306. The three counters totalled 601,769,606.
+Adding the six transfers per request gave 483,551,631,450
+before the 140 outer transitions and the other accounts.
+These finite checks reuse the arithmetic and answer references.
+Long deliveries use logical addresses.
 
 A further replay evaluated the canonicalization circuit on all
 27,386 raw rows of fourteen nonempty small dimension triples.
@@ -5858,7 +5960,8 @@ guard inference, timer renewal, block boundary storage,
 raw bank updates, marker retirement, generated delivery of six words,
 six-head field reads, physical bank replay and both bit-string walks,
 persistent file heads, selector control, score splitting and assembly,
-the two cost counters through both walks,
+register and bypass cleanup, paired passes and decision arithmetic,
+three cost counters and the outer interpreter through both walks,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
