@@ -42,7 +42,6 @@ theorem flag_disjunctive (t : Term V K) (v : V) (b : Bool) : Disjunctive (flag t
     · rintro ⟨_,y,⟨m,hy,rfl⟩,e⟩
       exact ⟨m,y,hy,e⟩
 
-omit [Fintype V] in
 theorem panel_disjunctive (l r : Term V K) (ij : K × K) : Disjunctive (paired l r ij) := by
   refine ⟨fun x y => x ∈ l.verts ∧ y ∈ r.verts ∧
     l.color x = ij.1 ∧ r.color y = ij.2,fun S => ?_⟩
@@ -130,7 +129,8 @@ theorem masks_size (ks : List K) (t : Term (Fin n) K) :
   rw [csize_nat]
   have le := Nat.mul_le_mul_right n (show x.val + 1 ≤ n from x.isLt)
   rw [Nat.succ_mul] at le
-  exact (Nat.add_le_add_left (show y.val + 1 ≤ n from y.isLt) (x.val*n)).trans le
+  change x.val * n + y.val + 1 ≤ n * n
+  omega
 
 theorem pts_scan {M : CostModel} : PTS M fun x : List (List ℕ) × List Bool => scan x.1 x.2 :=
   PTS.map₂ (F := fun (x : List (List ℕ) × List Bool) (row : List ℕ) =>

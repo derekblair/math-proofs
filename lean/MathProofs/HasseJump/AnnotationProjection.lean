@@ -94,13 +94,18 @@ theorem read_position (ks : List K) (ok : Feasible (coversB lt) S)
     · rename_i h
       have len : position ks.length x b l < (answers ks l S).length :=
         (position_lt ks.length x b h).trans_eq left.symm
-      rw [getD_append_left false (by rw [List.length_append]; exact len.trans_le (Nat.le_add_right _ _)),
-        getD_append_left false len,il h]
+      have before : position ks.length x b l < (answers ks l S ++ answers ks r S).length := by
+        rw [List.length_append]
+        exact len.trans_le (Nat.le_add_right _ _)
+      rw [getD_append_left false before,getD_append_left false len,il h]
     · rename_i h
       have m : x ∈ r.verts := (mem_union.mp hx).resolve_left h
       have len := position_lt ks.length x b m
-      rw [getD_append_left false (by rw [List.length_append,left,right]; omega),
-        ← left,shift,ir m]
+      have before : slots ks.length (cuts l) + position ks.length x b r <
+          (answers ks l S ++ answers ks r S).length := by
+        rw [List.length_append,left,right]
+        omega
+      rw [getD_append_left false before,← left,shift,ir m]
 
 theorem project_eq (ks : List K) (ok : Feasible (coversB lt) S)
     (xs : List V) (all : ∀ x, x ∈ t.verts) :

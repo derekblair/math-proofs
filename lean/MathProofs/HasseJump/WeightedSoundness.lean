@@ -11,6 +11,7 @@ variable {V K : Type}
 
 private theorem unpack {A B : Type} {s : Sheet A} {u : Sheet B} {x : List Bool × A × B}
     (hx : x ∈ Block.concat s u) : ∃ a ∈ s, ∃ b ∈ u, Block.pack (a,b) = x := by
+  classical
   rw [Block.concat] at hx
   obtain ⟨⟨a,b⟩,m,rfl⟩ := mem_image.mp hx
   exact ⟨a,(mem_product.mp m).1,b,(mem_product.mp m).2,rfl⟩

@@ -16,6 +16,7 @@ variable {V K : Type}
 private theorem put_pair {A B : Type} {s : Sheet A} {u : Sheet B}
     {x : List Bool × A} {y : List Bool × B} (hx : x ∈ s) (hy : y ∈ u) :
     Block.pack (x,y) ∈ Block.concat s u := by
+  classical
   rw [Block.concat]
   exact mem_image.mpr ⟨(x,y),mem_product.mpr ⟨hx,hy⟩,rfl⟩
 
