@@ -330,6 +330,7 @@ class InputTests(TestCase):
                      driver["LEAN"] / "lake-manifest.json", driver["REPORT"] / "check_empty_clock.py",
                      driver["REPORT"] / "check_column_index.py", driver["REPORT"] / "check_scan_replay.py",
                      driver["REPORT"] / "check_step_front.py", driver["REPORT"] / "check_last_rows.py",
+                     driver["REPORT"] / "check_guided.py", driver["REPORT"] / "check_first_rows.py",
                      driver["REPORT"] / "check_word_runs.py", driver["REPORT"] / "check_word_path.py",
                      *driver["REPORT"].glob("check_paired*.py"),
                      *driver["REPORT"].glob("check_edge*.py"), *driver["REPORT"].glob("check_grid*.py"),
@@ -817,6 +818,74 @@ class ReceiptTests(TestCase):
                 self.assertEqual((hist[28], hist[29]), (w-1, 1))
             elif x == -1 and y == 1:
                 self.assertEqual((hist[793], hist[819]), (w*(w-1), (w-1)**2))
+
+    def test_guided_arithmetic(self):
+        from check_guided import dense_check
+        self.assertEqual(dense_check(), (2004, 627794, 14))
+
+    def test_guided_receipts(self):
+        from check_guided import predictions
+        rows = list(predictions())
+        self.check_formula_rows("Guided", rows, count=4)
+        halt = ("GuidedHalt n 0 count 1 steps 54806021878359603266699481585837885 "
+                "runs 625957327019178971757.")
+        check = driver["check_guided"]
+        data = "\n".join(rows)
+        check(data, full=False)
+        check(data+"\n"+halt, full=True)
+        with self.assertRaises(ValueError):
+            check(data+"\n"+halt, full=False)
+        for bad in ("", halt+"\n"+halt, halt.replace("757.", "756."),
+                    halt.replace("count 1", "count 0"), halt.replace("885 ", "884 ")):
+            with self.assertRaises(ValueError):
+                check(data+"\n"+bad, full=True)
+
+    def test_first_row_coverage(self):
+        from check_first_rows import coverage, rows
+        self.assertEqual(coverage(False), (617651, 1397808596577880800))
+        self.assertEqual(coverage(True), (10782913, 23525118680405346792))
+        self.assertEqual(rows(True)[:251], rows(False))
+
+    def test_first_row_dense(self):
+        from check_affine import row, seed
+        from check_column_index import Columns
+        from check_first_rows import first_row
+        for w in (19, 34):
+            for div, x, y in [(False, -7, 5), (False, -1, -3), (False, 0, -1),
+                              (False, 7, -4), (True, 7, 7), (True, 1, 1)]:
+                c = Columns(div, w, x, y)
+                receipt, n, grouped = first_row(0, c, 4)
+                self.assertEqual(n+grouped, c.stride)
+                _, _, low, *fields = receipt[:-1].split()
+                words = []
+                for field in fields:
+                    if "*" not in field:
+                        words.extend([int(field)]*(w-int(low)-4))
+                    else:
+                        for item in field.split(","):
+                            z, length = map(int, item.split("*"))
+                            words.extend([z]*length)
+                _, issued = row(div, seed(x, y, w), dense=True)
+                self.assertEqual(words, [z for z, _, _ in issued])
+
+    def test_first_row_receipts(self):
+        from check_first_rows import predictions
+        check = driver["check_first_rows"]
+        for full in (False, True):
+            lines = list(predictions(full))
+            data = "\n".join(lines)
+            check(data, full=full)
+            with self.assertRaises(ValueError):
+                check(data, full=not full)
+            for altered in (lines[:-1], lines+[lines[0]], lines[::-1]):
+                with self.assertRaises(ValueError):
+                    check("\n".join(altered), full=full)
+            for i in (0, len(lines)-1):
+                for j in range(1, len(lines[i].split())):
+                    fields = lines[i].split()
+                    fields[j] = "0"
+                    with self.assertRaises(ValueError):
+                        check(data.replace(lines[i], " ".join(fields)), full=full)
 
     def test_affine_boundaries(self):
         model = run_path(str(Path(__file__).with_name("check_affine.py")))

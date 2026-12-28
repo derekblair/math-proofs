@@ -58,6 +58,7 @@ import HasseEventHalt
 import HassePairedWordRuns
 import HassePairedSupply
 import HassePairedTileReplay
+import HassePairedGuided
 import HasseColumnMasks
 import HasseMultiplyActions
 import HasseDivideActions
@@ -2252,6 +2253,16 @@ def checkRows : IO Unit := do
       (ReaderState.visit machine endRun tile).isNone &&
       (ReaderState.visit machine init ⟨[(Span.one,6)],1⟩).isNone do
     throw <| IO.userError "accepted a wrong word or an instruction past halt"
+  let flat : Packet := (.flat,⟨[(Span.one,5)],1⟩)
+  let takeOne := acceptPacket machine (.known Bool)
+  let accepted := takeOne init flat
+  unless accepted.any (fun u => u.pc.isNone && u.acc.steps == 1) &&
+      (takeOne accepted flat).isNone &&
+      (takeOne init (.flat,⟨[(Span.one,6)],1⟩)).isNone &&
+      (takeOne init (.flat,⟨[(⟨2,0⟩,5)],1⟩)).isNone &&
+      (takeOne init (.cycle 4,⟨[(Span.one,5)],2⟩)).isNone &&
+      (takeOne init (.flat,tile)).isNone do
+    throw <| IO.userError "invalid guided exit or repetition"
   let n := Reader.pairWidth 0 0
   let huge : Tile := ⟨[(Span.one,6),(⟨1,1⟩,7),(⟨n,-1⟩,6)],n⟩
   let across := (WordRuns.start.one 6).visit huge
@@ -2262,6 +2273,24 @@ def checkRows : IO Unit := do
     for j in List.range (xs.length+2) do
       unless t.wordAt j == xs[j]? do
         throw <| IO.userError s!"wrong tile index at {j}"
+
+/-- Issue the very same proposed tiles to another register file.
+Dropping the tags must recover the complete original grouping. -/
+def guidedArithmetic {L : Type} [DecidableEq L] (P : Program Alu L)
+    (start finish : L) (v : File Alu) (ts : List Tile) : IO (Replay.Batch.State Alu L Tally) := do
+  let mut src := (some start,v)
+  let mut dst := some (Replay.Batch.State.mk (some start) v Tally.start)
+  for t in ts do
+    let some l := src.1 | throw <| IO.userError "early arithmetic halt"
+    let (g,r) := offer P (.known L) 128 l src.2
+    unless r.2.2.count == t.count && r.2.2.runs == t.runs do
+      throw <| IO.userError "guide changed the grouping"
+    dst := acceptPacket P (.known L) dst (g,t)
+    src := (r.1,r.2.1)
+  let some u := dst | throw <| IO.userError "guided arithmetic rejected"
+  unless src.1 == some finish && u.pc == src.1 && u.stacks == src.2 do
+    throw <| IO.userError "guided arithmetic changed the exit"
+  return u
 
 def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
     (div : Bool) (w : ℕ) (x y : ℤ) : IO Unit := do
@@ -2292,6 +2321,11 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
       resumed.pc == some finish && resumed.stacks == run.stacks && resumed.acc.steps == steps &&
       resumed.acc.bins.toList.all (fun p => tally run.acc p.1 == p.2) do
     throw <| IO.userError s!"arithmetic window at {offset}"
+  let checked ← guidedArithmetic P start finish s run.acc.reverse
+  unless checked.acc.steps == steps && checked.acc.runs == resumed.acc.runs &&
+      checked.stacks == run.stacks &&
+      checked.acc.bins.toList.all (fun b => resumed.acc.hits b.1 == b.2) do
+    throw <| IO.userError "guided arithmetic and resumed run disagree"
   if w ≤ 128 then
     let one := walk P .skip 0 keep stop (steps+1) ⟨some start,s,[]⟩
     let xs := (enc w x).reverse
@@ -2299,6 +2333,11 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
     let zero := List.replicate w false
     let words := if div then Replay.Columns.divWords xs ys zero else Replay.Columns.mulWords xs ys zero
     checkIndex run.acc.reverse words
+    let some (watched,zs) := watchSupply P (fun zs x => x.code :: zs) words
+        ⟨some start,s,Tally.start⟩ ([] : List ℕ)
+      | throw <| IO.userError "word observer rejected the arithmetic stream"
+    unless zs.reverse == words && watched.pc == checked.pc && watched.stacks == checked.stacks do
+      throw <| IO.userError "word observer and guided reader disagree"
     let source := some (Replay.Batch.State.mk (some start) s Tally.start)
     let some replayed := run.acc.reverse.foldl (ReaderState.visit P) source
       | throw <| IO.userError "guarded single-step replay failed"
@@ -2328,6 +2367,7 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
     let counts := zs.map (fun z => s!"{z}*{tally run.acc z}")
     let words := String.intercalate " " counts
     let name := if div then "div" else "mul"
+    IO.println s!"Guided {name} {x} {y} steps {checked.acc.steps}."
     IO.println s!"Affine {name} {x} {y} steps {steps} words {words}."
     IO.println s!"AffineFocus {name} {x} {y} at {offset} words {csv selected}."
 
@@ -2401,13 +2441,15 @@ def reportEvents (h : Tally) (xs : Events) (old : ℕ) : IO Unit := do
     let words := String.intercalate "," line.reverse
     IO.println s!"PairedEvents {i-line.length} {words}."
 
-def reportLiteral (offset : ℕ) (xs : List ℕ) : IO Unit := do
+def runString (xs : List ℕ) : String :=
   let runs := xs.foldl (fun (acc : List (ℕ × ℕ)) z =>
     match acc with
     | (v,n) :: rest => if z == v then (v,n+1) :: rest else (z,1) :: acc
     | [] => [(z,1)]) []
-  let words := String.intercalate "," (runs.reverse.map fun (z,n) => s!"{z}*{n}")
-  IO.println s!"PairedLiteral {offset} {words}."
+  String.intercalate "," (runs.reverse.map fun (z,n) => s!"{z}*{n}")
+
+def reportLiteral (offset : ℕ) (xs : List ℕ) : IO Unit := do
+  IO.println s!"PairedLiteral {offset} {runString xs}."
 
 /-- Run every label separately. Split the output into bounded pieces
 so even the entire prefix through buildScale fits the observer. -/
@@ -2450,6 +2492,46 @@ def beforePadding (w : ℕ) : Tape → ℕ
   | [] => 0
   | (_,n) :: xs =>
     if w/2 < n.size 0 then 0 else n.size 0 + beforePadding w xs
+
+/-- Start from the checkpoint preceding the first probe of this pass.
+The probe supplied only the dispatch position and register selection.
+Inspect all significant operand columns, rounded up in groups of 1024. -/
+def firstPass {I : Input} (p : Observed I) (w depth start : ℕ)
+    (sample div : Bool) : IO Unit := do
+  let row := p.seek depth (start-p.state.acc.steps)
+  let some l := row.state.pc | throw <| IO.userError "halt before factor dispatch"
+  let tape := fun k => read k row.state.stacks
+  let f := if sample then slot .d else lag .factor
+  let b := if sample then slot .b else lag .rhs
+  let c := if sample then slot .c else lag .aout
+  let q := if sample then slot .g else lag .quo
+  let low := ((beforePadding w (tape b)+4+1023)/1024)*1024
+  unless row.state.acc.steps == start && tapeHeight (tape f) == w &&
+      tapeHeight (tape b) == w && tape c == signed w 0 && (tape q).isEmpty &&
+      decide (low+4 < w ∧ low ≤ 65536) do
+    throw <| IO.userError s!"invalid first row at {start}"
+  let some r := Passage.firstRow row w low div
+    | throw <| IO.userError s!"first row has nonconstant interior at {start}"
+  let after := fun k => read k r.next.state.stacks
+  let high := (tape f).head?.map Prod.fst == some true
+  unless r.next.state.pc.any (Segment.pairedMatch.same l) &&
+      r.next.state.acc.steps == start+(if div then 4*w+5 else 2*w+3) &&
+      tapeHeight (after f) == w-1 && after b == tape b &&
+      after c == (if high then tape b else signed w 0) &&
+      after q == (if div then signed 1 0 else []) &&
+      (after (if sample then slot .e else lag .saved)).isEmpty &&
+      (after (if sample then slot .f else lag .result)).isEmpty do
+    throw <| IO.userError s!"bad first row return at {start}"
+  let mut fields : List String := []
+  for part in r.parts do
+    match part with
+    | .issued xs => fields := runString xs :: fields
+    | .repeated n z =>
+      unless n == w-low-4 do
+        throw <| IO.userError "incorrect first row interior length"
+      fields := toString z :: fields
+  let words := String.intercalate " " fields.reverse
+  IO.println s!"PairedFirst {start} {low} {words}."
 
 def lastPass {I : Input} (p : Observed I) (w depth start : ℕ)
     (sample div : Bool) : IO (Observed I) := do
@@ -2535,6 +2617,8 @@ def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ) : IO (Observed 
     let dir := if forward then "F" else "R"
     IO.println s!"PairedScan {pos} {dir} {z} {failAt} {start} {i} {scan} {csv words}."
     let div := !(read (if sample then slot .g else lag .quo) point.state.stacks).isEmpty
+    if cur.state.acc.steps ≤ start then
+      firstPass cur w depth start sample div
     let past := start + w*(if div then 4*w+5 else 2*w+3) + 1
     if pos+period < past then
       cur := next
@@ -2655,6 +2739,18 @@ def paired : IO Unit := do
     reportEvents u.acc doneRun.2.2 reported
     reportActions 49 u.acc
     IO.println s!"AffineHalt n 0 count 1 steps {u.acc.steps}."
+    -- A fresh producer and reader start at the delimiter. No checkpoints
+    -- or observer windows are passed to either execution.
+    let (producer,consumer) := guidedPair I 65536
+    let some checked := consumer | throw <| IO.userError "rejected a paired packet"
+    unless producer.pc.isNone && checked.pc.isNone && producer.stacks == checked.stacks &&
+        decide (∀ k, read k checked.stacks = out k) &&
+        producer.acc.steps == u.acc.steps && checked.acc.steps == u.acc.steps &&
+        checked.acc.runs == u.acc.runs && producer.acc.runs == checked.acc.runs &&
+        u.acc.bins.toList.all (fun b => checked.acc.hits b.1 == b.2) &&
+        checked.acc.bins.toList.all (fun b => u.acc.hits b.1 == b.2) do
+      throw <| IO.userError "guided reader disagreed with the checkpointed run"
+    IO.println s!"GuidedHalt n 0 count 1 steps {checked.acc.steps} runs {checked.acc.runs.count}."
 
 def run : IO Unit := do
   checkFronts

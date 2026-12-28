@@ -707,6 +707,22 @@ def check_affine(output, *, full):
         raise ValueError("missing or inconsistent accelerated paired halt receipt")
 
 
+def check_guided(output, *, full):
+    from check_guided import predictions
+    check_formulas(output, "Guided", predictions(), count=4)
+    expected = []
+    if full:
+        from check_word_runs import observations
+        _, run = observations(True)[-1]
+        expected.append(f"GuidedHalt n 0 count 1 steps {run.steps} runs {run.count}.")
+    check_formulas(output, "GuidedHalt", expected, count=int(full))
+
+
+def check_first_rows(output, *, full):
+    from check_first_rows import predictions
+    check_formulas(output, "PairedFirst", predictions(full), count=4999 if full else 251)
+
+
 def check_paired_actions(output, *, full):
     """Every action bucket must match, even when length and answer agree."""
     from check_paired_full import predictions
@@ -826,6 +842,8 @@ def check_replays(output):
     check_fronts(output)
     check_guards(output)
     check_affine(output, full=full)
+    check_guided(output, full=full)
+    check_first_rows(output, full=full)
     check_paired_actions(output, full=full)
     check_focus(output, full=full)
     check_events(output, full=full)
@@ -993,6 +1011,7 @@ def source_state():
         "check_packed.py", "check_projection.py", "check_width_route.py", "check_step_witness.py", "check_affine.py",
         "check_affine_focus.py", "check_paired_focus.py", "check_paired_events.py",
         "check_column_index.py", "check_paired_index.py", "check_scan_replay.py", "check_paired_scans.py",
+        "check_guided.py", "check_first_rows.py",
         "check_step_front.py", "check_last_rows.py", "check_word_runs.py", "check_word_path.py",
         "check_paired_columns.py", "check_paired_front.py", "check_paired_full.py",
         "check_paired_samples.py", "check_paired_tape.py",

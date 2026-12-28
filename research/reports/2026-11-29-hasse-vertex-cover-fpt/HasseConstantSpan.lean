@@ -54,6 +54,17 @@ def scans (p : Recorder I keep) (width low : ℕ) : Option (Passage p) := do
   let e := issue d.next (low+1)
   return a.append (b.append (c.append (d.append e)))
 
+/-- Observe the first dispatch through the return to that label.
+The next factor test belongs to the following row. -/
+def firstRow (p : Recorder I keep) (width low : ℕ) (div : Bool) : Option (Passage p) := do
+  let a := issue p 1
+  let b ← scans a.next width low
+  if div then
+    let c ← scans b.next width low
+    return a.append (b.append c)
+  else
+    return a.append b
+
 /-- The last successful factor dispatch, the scans of that row,
 then the failed dispatch. The driver checks the boundaries. -/
 def lastRow (p : Recorder I keep) (width low : ℕ) (div : Bool) : Option (Passage p) := do
