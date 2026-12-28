@@ -10,9 +10,7 @@ variable {b : ℕ} (u v : State b)
 /-- The tag and mask reader and the loaded rank ports use the
 same two records. Only the former starts from packed table heads.
 Each proposal gets the bit from this inspection. -/
-def fromPair (cached : Bool) :=
-  let x := (rowField b u.1 u.2.1).bits u.2.2
-  let y := (rowField b v.1 v.2.1).bits v.2.2
+def joinOn (cached : Bool) (x : Bus (rowWidth b u.1 u.2.1)) (y : Bus (rowWidth b v.1 v.2.1)) :=
   let h := rowWidth b u.1 u.2.1
   let k := rowWidth b v.1 v.2.1
   let z := loadChild (concatenate x y) []
@@ -22,6 +20,9 @@ def fromPair (cached : Bool) :=
   addTraffic (z.writes+z.reads) (filterBits u.2.2.1 finSumFinEquiv.symm
     (fun r => bill price (joint b u.1 v.1 u.2.1 v.2.1 p q cached r))
     (join_room u.2.2 v.2.1))
+
+def fromPair (cached : Bool) :=
+  joinOn u v cached ((rowField b u.1 u.2.1).bits u.2.2) ((rowField b v.1 v.2.1).bits v.2.2)
 
 theorem fromPair_eq :
     let p := Emit.Feed.rowPins u
@@ -38,7 +39,7 @@ theorem fromPair_eq :
     (joinTest_gates u.2.2 v.2.2) (joint_eq b u.1 v.1 u.2.1 v.2.1 x y)
   unfold Emit.Feed.rowPins at h
   rw [joinInput_eq u.2.2 v.2.2 (join_room u.2.2 v.2.1)]
-  simp only [fromPair,loadChild_eq,front_concat,back_concat,Emit.Feed.rowPins,h,
+  simp only [fromPair,joinOn,loadChild_eq,front_concat,back_concat,Emit.Feed.rowPins,h,
     binaryWork,joinVisits,jointWidth,extraWork,addTraffic,joinTest]
   <;> rfl
 

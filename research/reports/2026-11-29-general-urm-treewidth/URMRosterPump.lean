@@ -39,12 +39,13 @@ def unaryWork := Fintype.card (Code (Introduce.Domain s))*singleFee b n m
 
 def binaryWork := joinVisits s t * jointFee b n k m j
 
-def insertRun :=
-  let x := (rowField b n m).bits s
+def insertOn (x : Bus (rowWidth b n m)) :=
   let h := rowWidth b n m
   let p := (Canon.layout b n m).parse (loadChild x []).word
   addTraffic (h+h) (filterBits s.1 (insertion m)
     (fun z => bill (insertPrice b n m) (single b n m p z)) (insert_room s))
+
+def insertRun := insertOn s ((rowField b n m).bits s)
 
 theorem insertRun_eq : insertRun s = extraWork (unaryWork s) (insertInput s) := by
   have h := pump s.1 (insertion m) (Introduce.cells s) (insertTest s)
@@ -53,7 +54,7 @@ theorem insertRun_eq : insertRun s = extraWork (unaryWork s) (insertInput s) := 
     (insertPrice b n m) (singleFee b n m) (insertTest_gates s)
     (single_eq b n m ((rowField b n m).bits s))
   rw [insertInput_eq s (insert_room s)]
-  simp only [insertRun,loadChild_eq,h,extraWork,unaryWork,addTraffic,insertTest]
+  simp only [insertRun,insertOn,loadChild_eq,h,extraWork,unaryWork,addTraffic,insertTest]
   <;> rfl
 
 theorem unary_le : unaryWork s ≤ 32*insertCharge s := by

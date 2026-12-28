@@ -998,11 +998,16 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMFeedPair \
         URMFeedRestore \
         URMFeedCollect \
+        URMFeedStride \
+        URMFeedClock \
+        URMFeedLoad \
         URMFeedTree \
         URMRosterAdmission \
         URMRosterPump \
         URMRosterPacked \
         URMDecisionJoin \
+        URMRosterLoadFee \
+        URMRosterLoaded \
         URMRosterSpool \
         URMRosterTree \
         URMDecisionAdmission \
