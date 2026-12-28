@@ -13,7 +13,7 @@ namespace HasseJump.Clique.Slots.Machine
 open HasseTreedepth Param
 open Binary (Word)
 
-private theorem value_digits (m a : ℕ) (h : a < 2^m) :
+theorem value_digits (m a : ℕ) (h : a < 2^m) :
     Binary.value ((digits m 2 a).map (fun d => decide (d = 1))) = a := by
   induction m generalizing a with
   | zero =>
