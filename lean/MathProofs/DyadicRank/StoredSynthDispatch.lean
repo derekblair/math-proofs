@@ -1,0 +1,42 @@
+import MathProofs.DyadicRank.StoredSynthFit
+
+/-! Share the discovered program across all primes. A fit uses
+no field table or search. A miss uses the same program to build
+the reference table in each requested characteristic. -/
+namespace DyadicRank.StoredSynth
+open StoredJet (Program Family)
+open StoredFast (Literal coefficient)
+open MomentLocal (quota)
+open Tape.Ram (SimpleCode)
+variable {n p b r L : ℕ} {N : Fin n → List (Fin n)}
+
+def chooseCode (T : Program n p) (L : ℕ) : ℕ → Program n p × ℕ :=
+  if T.code.length ≤ L then fun _ => (T,0)
+  else fun q => fromTarget T q
+
+def dispatch (N : Fin n → List (Fin n)) (p L : ℕ) : Family n p :=
+  let f := chooseCode (baseline N p) L
+  fun a => (f a.val).1
+
+theorem dispatch_ready (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hr : 1 ≤ r) (hp : 3 ≤ p)
+    (ha : bounded (Sparse.host N) r (depth o) o.vertices)
+    (hl : quota n (Arena.entries N) r p * coefficient (depth o) p b ≤ L)
+    (a : Radix.PrimeTape.Entry) (hq : a.val ≤ 2^b) (ho : (16 : ZMod a.val) ≠ 0) :
+    let P := dispatch N p L a
+    Literal a.val N P ∧ SimpleCode P.code ∧ P.code.length ≤ L ∧ P.k+1 ≤ L := by
+  dsimp only [dispatch,chooseCode]
+  split
+  next h =>
+    obtain ⟨hs,_,hk⟩ := baseline_spec N p
+    exact ⟨fun v => baseline_eq N v,hs,h,hk.trans h⟩
+  next => exact ready o hn hr hp ha hl a hq ho
+
+theorem no_search (d b : ℕ) (hr : 1 ≤ r) (hp : 3 ≤ p)
+    (hw : Sieve.Pinned.walks N ≤ quota n (Arena.entries N) r p) :
+    let L := quota n (Arena.entries N) r p * coefficient d p b
+    chooseCode (baseline N p) L = fun _ => (baseline N p,0) := by
+  have hQ := (MomentLocal.quota_base n (Arena.entries N) hr hp).1
+  dsimp only [chooseCode]
+  rw [if_pos (bypass d b (by omega : 0 < p) ((Nat.succ_pos n).trans hQ) hw)]
+
+end DyadicRank.StoredSynth

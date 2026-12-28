@@ -10,9 +10,11 @@ variable {n p q : ℕ} {P : Program n p}
 
 def ceiling (n p : ℕ) := 1+n*n*(n+1)*Sieve.Pinned.coefficient p
 
-def generate (N : Fin n → List (Fin n)) (p q : ℕ) : Program n p × ℕ :=
-  let y := search (table N p q) (ceiling n p)
+def fromTarget (T : Program n p) (q : ℕ) : Program n p × ℕ :=
+  let y := search (samples T q) (ceiling n p)
   (y.1.getD ⟨0,[]⟩,y.2)
+
+def generate (N : Fin n → List (Fin n)) (p q : ℕ) := fromTarget (baseline N p) q
 
 theorem witness [NeZero q] (N : Fin n → List (Fin n)) (p : ℕ) :
     ∃ P : Program n p, Valid (table N p q) P ∧ P.k ≤ ceiling n p := by
