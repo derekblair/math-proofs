@@ -5,7 +5,8 @@ import MathProofs.DyadicRank.MomentWidthAddress
 noncomputable section
 namespace DyadicRank.MomentWidth
 open Batch (bits)
-open Cache.Slots.Deferred.Direct Cache.Slots.Deferred
+open Cache.Slots.Deferred.Direct
+open Cache.Slots.Deferred (rowBits)
 open Arena Route Sparse
 
 def node (h w s : ℕ) :=

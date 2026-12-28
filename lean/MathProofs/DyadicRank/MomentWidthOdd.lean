@@ -5,7 +5,7 @@ request count. The determinant radius itself may be exponential. -/
 noncomputable section
 namespace DyadicRank.MomentWidth
 open Batch (bits bits_le bits_mono)
-open Sparse
+open Sparse (limit)
 
 abbrev radius (n r : ℕ) := limit (Fin n)^r
 
