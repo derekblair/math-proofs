@@ -21,8 +21,14 @@ REPAIRS = (
     )),
 )
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
-REPORT = re.compile(
-    r"^'([^\n]+?)'\s+(?:does not depend on any axioms|"
+ERROR = re.compile(
+    r"^[ \t]*(?:[^\n]*\.lean(?::\d+){0,2}:[ \t]*)?error(?:\([^\n)]*\))?:", re.M
+)
+HEADER = re.compile(
+    r"^[ \t]*'([^\n]+?)'\s+(?=does not depend on any axioms\b|depends on axioms\b)", re.M
+)
+BODY = re.compile(
+    r"(?:does not depend on any axioms|"
     r"depends on axioms:\s*\[([^\[\]]*)\])[ \t]*$", re.M
 )
 
@@ -46,10 +52,19 @@ def dossier():
 
 
 def inspect(log, required=REPAIRS):
-    if re.search(r"\bsorryAx\b|uses `sorry`|\b(?:admit|native_decide)\b", log):
+    if error := ERROR.search(log):
+        line = log[error.start():].partition("\n")[0]
+        raise ValueError(f"error diagnostic: {line}")
+    if re.search(r"\b(?:sorryAx|sorry|admit|native_decide)\b", log):
         raise ValueError("placeholder reported")
     seen = {}
-    for name, raw in REPORT.findall(log):
+    # A complete earlier report must not hide a malformed second one.
+    for header in HEADER.finditer(log):
+        name = header.group(1)
+        body = BODY.match(log, header.end())
+        if body is None:
+            raise ValueError(f"malformed axiom report for {name}")
+        raw = body.group(1)
         values = {s.strip() for s in raw.split(",")} if raw else set()
         if values - ALLOWED:
             raise ValueError(f"{name} has unexpected dependencies {sorted(values - ALLOWED)}")
@@ -67,33 +82,48 @@ def self_test():
     good = "\n".join(f"'{n}' depends on axioms: [propext,\n Classical.choice, Quot.sound]"
                      for n in REPAIRS)
     first = f"'{REPAIRS[0]}' does not depend on any axioms"
-    inspect(good)
-    inspect(good.replace(good.split("]\n")[0] + "]", first))
-    for bad in (good.rsplit("\n", 1)[0], good + "\n" + first,
-                good.replace("propext", "sorryAx", 1),
-                good.replace("Quot.sound", "unexpected", 1),
-                good.replace(REPAIRS[1], "Other.row_count"),
-                good + "\nwarning: declaration uses `sorry`"):
-        try:
-            inspect(bad)
-        except ValueError:
-            continue
-        raise AssertionError("accepted invalid fixture")
     names = dossier()
     extra = sorted(names - set(REPAIRS))
     other = [f"'{n}' does not depend on any axioms" for n in extra]
     full = "\n".join([good, *other])
-    inspect(full, names)
-    for bad in (full.rsplit("\n", 1)[0], full + "\n" + other[0],
-                full.replace(other[0], other[0] + " malformed"),
-                full + "\nwarning: uses native_decide", full + "\nadmit"):
+    valid = (
+        (good, REPAIRS),
+        (good.replace(good.split("]\n")[0] + "]", first), REPAIRS),
+        (full, names),
+        ("warning: sample error: in a comment\n  " + full.replace("axioms: [", "axioms:\n ["), names),
+    )
+    for log, required in valid:
+        inspect(log, required)
+    invalid = [
+        (good.rsplit("\n", 1)[0], REPAIRS),
+        (good + "\n" + first, REPAIRS),
+        (good.replace("propext", "sorryAx", 1), REPAIRS),
+        (good.replace("Quot.sound", "unexpected", 1), REPAIRS),
+        (good.replace(REPAIRS[1], "Other.row_count"), REPAIRS),
+        (good + "\nwarning: declaration uses `sorry`", REPAIRS),
+        (full.rsplit("\n", 1)[0], names),
+        (full + "\n" + other[0], names),
+        (full.replace(other[0], other[0] + " malformed"), names),
+        (full + "\nwarning: uses native_decide", names),
+        (full + "\nadmit", names),
+    ]
+    for suffix in (
+        f"'{REPAIRS[0]}' depends on axioms: [unexpected",
+        f"'{REPAIRS[0]}' depends on axioms: [extra] (incomplete)",
+        "warning: declaration uses 'sorry'",
+        "URMProgram.lean:123:4: error: instance synthesis failed",
+        "URMProgram.lean:130:8: error(lean.synthInstanceFailed): failed",
+        "error: build failed",
+    ):
+        invalid.extend([(good + "\n" + suffix, REPAIRS), (full + "\n" + suffix, names)])
+    for log, required in invalid:
         try:
-            inspect(bad, names)
+            inspect(log, required)
         except ValueError:
             continue
-        raise AssertionError("accepted invalid dossier fixture")
-    print(f"Synthetic log tests passed ({len(names)} queries, 3 accepted, 11 rejected). "
-          "No Lean evidence.")
+        raise AssertionError(f"accepted invalid fixture ending {log[-100:]!r}")
+    print(f"Synthetic log tests passed ({len(names)} queries, "
+          f"{len(valid)} accepted, {len(invalid)} rejected). No Lean evidence.")
 
 
 if __name__ == "__main__":
