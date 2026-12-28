@@ -1084,6 +1084,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMWireSpool \
         URMWireTree \
         URMDirectSingle \
+        URMDirectTags \
         URMDirectPair \
         URMDirectLayers \
         URMDirectPark \
@@ -1095,6 +1096,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDirectArchive \
         URMDirectSave \
         URMDirectInput \
+        URMDirectSettlement \
+        URMDirectSettlementTree \
+        URMDirectSettlementInput \
         URMDirectSpace \
         URMDirectObserve \
         URMDirectBudget \

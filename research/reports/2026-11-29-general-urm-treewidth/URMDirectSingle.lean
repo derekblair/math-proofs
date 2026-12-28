@@ -55,31 +55,28 @@ theorem adding_eq (z : Bank) :
   simp only [frames,singleCost,CodeGen.Emit.Feed.Feeder.unaryCost,add_assoc]
 
 /-- Obtain the bus directly from the deposited key, including
-inactive fields. The slot tags still come from typed positions. -/
+inactive fields. The slot tags enter on a separate port. -/
 def bits (k : Key b) := List.ofFn (field k).bits
 
 theorem bits_eq (k : Key b) : bits k = Wire.payload (row k).2.2 := by
   rw [bits,field_eq k (row k) (ready k).2] <;> rfl
 
-def dropping (k : Key b) (z : Meter) : Meter :=
-  let y := Wire.sendForget w n m i (row k) (bits k) (KeyBits.tag i.val []) (enter z.1)
-  (leave y.1,z.2+y.2)
+def dropping (k : Key b) (xs : List Bool) (z : Bank) :=
+  Wire.sendForget w n m i (row k) (bits k) xs z
 
-theorem dropping_eq (k : Key b) :
-    dropping w n m i k = billed (emitForget w n m i (row k))
-      (Wire.forgetFee b (row k).1 (row k).2.1 i.val) := by
-  funext z
-  simp only [dropping,bits_eq,Wire.sendForget_eq,billed]
+theorem dropping_eq (xs : List Bool) (h : xs = KeyBits.tag i.val []) (k : Key b) (z : Bank) :
+    dropping w n m i k xs z =
+      (emitForget w n m i (row k) z,Wire.forgetFee b (row k).1 (row k).2.1 i.val) := by
+  rw [dropping,bits_eq,h,Wire.sendForget_eq]
 
-def edging (e : Bus w) (j : Fin b) (k : Key b) (z : Meter) : Meter :=
-  let y := Wire.sendEdge n m e i j (row k) (bits k) (Wire.tags i j) (enter z.1)
-  (leave y.1,z.2+y.2)
+def edging (e : Bus w) (j : Fin b) (k : Key b) (xs : List Bool) (z : Bank) :=
+  Wire.sendEdge n m e i j (row k) (bits k) xs z
 
-theorem edging_eq (e : Bus w) (j : Fin b) (k : Key b) :
-    edging w n m i e j k = billed (decideEdge n m e i j (row k))
-      (Wire.pairFee b (row k).1 (row k).2.1 i.val j.val) := by
-  funext z
-  simp only [edging,bits_eq,Wire.sendEdge_eq,billed]
+theorem edging_eq (e : Bus w) (j : Fin b) (xs : List Bool) (h : xs = Wire.tags i j)
+    (k : Key b) (z : Bank) :
+    edging w n m i e j k xs z =
+      (decideEdge n m e i j (row k) z,Wire.pairFee b (row k).1 (row k).2.1 i.val j.val) := by
+  rw [edging,bits_eq,h,Wire.sendEdge_eq]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.bill_eq
