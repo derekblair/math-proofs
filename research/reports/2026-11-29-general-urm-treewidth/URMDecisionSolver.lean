@@ -1,5 +1,4 @@
-import URMDecisionThrough
-import URMDirectObserve
+import URMDecisionCombined
 import URMJobUniform
 import URMSieveRun
 import URMRoomReserve
@@ -60,7 +59,14 @@ theorem decision_solver :
               let r := through t B td.nodeCount (Fintype.card V) m
                 (Spool.Direct.prefixed t xs f) (marks B) (sizeBits m k) (request v)
               r.1 = .halt (ask v) ∧ r.2.1 = j ∧
-                r.2.2+j ≤ ceiling degree t (xs.length+B+2))) ∧
+                r.2.2+j ≤ ceiling degree t (xs.length+B+2)) ∧
+            (∀ f, ∃ w, controlled t B td.nodeCount (Fintype.card V) m
+                (Spool.Direct.prefixed t xs f) (marks B) (sizeBits m k) (request v) =
+                  some (.halt (ask v),j+2*td.nodeCount,w) ∧
+              w+(j+2*td.nodeCount) ≤ ceiling degree t (xs.length+B+2)) ∧
+            (∀ f c i h l u,
+              combinedSpace t B td.nodeCount (Fintype.card V) m xs f c i h l u ≤
+                ceiling degree t (xs.length+B+2)+f.length)) ∧
         (y.live = false ↔ ∀ u, ¬ (uniqueAt G a u).Nonempty) ∧
         (y.live = true →
           let u := score n y.data.objective
@@ -72,7 +78,8 @@ theorem decision_solver :
               InverseOn (numbering E) z.project (fiber (bySize (uniqueAt G a u) k) Q D))) := by
   obtain ⟨degree,bound⟩ := uniform_decision
   obtain ⟨space,limit⟩ := Forest.CodeGen.Roster.Resident.uniform
-  refine ⟨max (degree+10) space,?_⟩
+  let d := max degree space
+  refine ⟨d+10,?_⟩
   intro V ord fin t td G valid B a hw Q D k E m n xs produced ask entry
   obtain ⟨y,out,no,yes⟩ := storage_solver valid B a hw Q D k
   let prev := fun v : Question m => Storage.receiveBits t B td.nodeCount (Fintype.card V) m
@@ -104,25 +111,34 @@ theorem decision_solver :
     rw [log] at paid
     have room : Room.throughout n produced.program.value.steps (entry v) :=
       Room.named valid B a Q D (sizeBits m k) (request v)
+    have base : (ask v).charge (earlier t B td a Q D (sizeBits m k) v)+j ≤
+        ceiling d t (xs.length+B+2) :=
+      ((Nat.add_le_add_left ticks _).trans (bound valid B a Q D (sizeBits m k) v)).trans
+        (JobTape.ceiling_mono (le_max_left degree space) (by omega))
+    have old : earlier t B td a Q D (sizeBits m k) v ≤ ceiling d t (xs.length+B+2) := by
+      unfold Account.charge at base
+      omega
     have cost : (ask v).charge (earlier t B td a Q D (sizeBits m k) v)+j+
         compatibilityWork t B td a Q D + directCharge t B td a Q D ≤
-        ceiling (max (degree+10) space) t (xs.length+B+2) :=
-      (include_admission (k := degree) (t := t) (R := xs.length+B+2) (z := ask v) (by omega)
-        ((Nat.add_le_add_left ticks _).trans (bound valid B a Q D (sizeBits m k) v))
-        (compatibility_le valid B a Q D (sizeBits m k) v)
-        (direct_le valid B a Q D (sizeBits m k) v)).trans
-        (JobTape.ceiling_mono (le_max_left (degree+10) space) (by omega))
-    have spaceBound : xs.length+Forest.CodeGen.Roster.Resident.reserve (t+1) td.nodeCount 0 ≤
-        ceiling (max (degree+10) space) t (xs.length+B+2) :=
+        ceiling (d+10) t (xs.length+B+2) :=
+      include_admission (k := d) (t := t) (R := xs.length+B+2) (z := ask v) (by omega)
+        base (compatibility_le valid B a Q D (sizeBits m k) v)
+        (direct_le valid B a Q D (sizeBits m k) v)
+    have storage : xs.length+Forest.CodeGen.Roster.Resident.reserve (t+1) td.nodeCount 0 ≤
+        ceiling d t (xs.length+B+2) :=
       (limit t B td a Q D).trans
-        (JobTape.ceiling_mono (le_max_right (degree+10) space) (by omega))
+        (JobTape.ceiling_mono (le_max_right degree space) (by omega))
+    have spaceBound := storage.trans
+      (JobTape.ceiling_mono (j := d+10) (by omega) (by omega))
     exact ⟨j,tr,room,log,paid,Sieve.exact_run paid,halt,
       tableSweep_spec valid B a Q D spaceBound,
       fun f c i h l => (Spool.Direct.observe_named valid B a Q D f c i h l).trans
         (by rw [add_right_comm]; exact Nat.add_le_add_right spaceBound _),
       scheduled_le t B td a Q D (sizeBits m k) v,
       direct_named valid B a Q D (sizeBits m k) v,
-      cost,through_named valid B a Q D (sizeBits m k) v j _ (Sieve.exact_run paid) cost⟩
+      cost,through_named valid B a Q D (sizeBits m k) v j _ (Sieve.exact_run paid) cost,
+      controlled_named valid B a Q D (sizeBits m k) v j d (Sieve.exact_run paid) base,
+      combined_le valid B a Q D (sizeBits m k) v d old storage⟩
   · obtain ⟨ok,best,counts,z,seen,inv⟩ := yes live
     refine ⟨ok,best,counts,z,fun v => ?_,inv⟩
     rw [same]
