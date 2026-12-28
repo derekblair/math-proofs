@@ -1092,7 +1092,7 @@ the comparison gates below.
 The [raw reader](URMTableRawFetch.lean) must also return both
 dimensions for rendering. A [pair of counters](URMTableRawTags.lean)
 uses $d$ bits each. The second counter advances in parallel with
-the length calculation. The [fixed loop](URMTableRawFixed.lean)
+the length calculation. The [reference loop](URMTableRawFixed.lean)
 materializes the $k$ bits and leaves the exact suffix. The
 canonical label supplies the dimension bounds for a raw row.
 The reader works for arbitrary fixed bits at those dimensions.
@@ -1150,9 +1150,9 @@ uses the fact that a move preserves the combined length of its
 two stacks. This bounds logical stack contents. The [capacity
 bound](URMTableProbeCounts.lean) for three scalar counts in the
 reference reader is separate. The word reader needs the one
-length word and the comparison flag across probe steps. Constant buses,
-wiring, physical stack access and buffers in the raw and child
-readers still need accounting.
+length word and the comparison flag across probe steps.
+The serial addition and width generation costs below assume
+ordered ports. Access to the other stacks and wiring remain open.
 
 The [reader](URMTableTape.lean) takes the bag capacity and bits.
 A one precedes each [key](URMKeyBitsRow.lean), whose unary
@@ -1173,7 +1173,8 @@ guarantee holds for every remaining suffix of rows and survives
 reversal. The [word pass](URMTableChildTurn.lean) can therefore
 use the raw counters on each marked row in both directions.
 The [reader](URMTableRelay.lean) retains each one while advancing
-the word, closes the tag with a zero and reuses the fixed buffer.
+the word, closes the tag with a zero and copies each fixed bit
+as it supplies the selected port.
 Both passes preserve the original record and need no tag countdown.
 
 For a table of $L_X$ bits including the stop and $a$ rows, the
@@ -1203,6 +1204,72 @@ emission bound, and at most $J_{\rm vis}$ pairs, since each
 pair has a candidate code. Thus the [two-pass gate bound](URMTableChildPrice.lean)
 is $4J_{\rm vis}\sigma_b$. Including raw pops gives
 $5J_{\rm vis}\sigma_b$ in addition to the probe charges.
+
+### Selecting ports from the two count words (PARTIAL, Lean UNVERIFIED)
+
+The [decision tree](URMDispatchTree.lean) reads the low bit
+first. At each fork it selects the even or odd subsequence of
+the labels. Nesting two trees chooses the continuation for
+$u,v$ in exactly $2d$ tests before any fixed bit is read.
+The [two controllers](URMDispatchPorts.lean) serve raw and
+description reads together, and child reads with a second
+output. Each has [at most](URMDispatchSize.lean)
+$2[2(7b+1)]^2$ forks and entry points in total.
+
+The [direct pass](URMFusedPorts.lean) fills the ports in order.
+The [copying pass](URMDispatchCopy.lean) saves every consumed
+fixed bit, including any beyond the ports. Missing ports stay
+zero. On arbitrary inputs the [two readouts](URMDispatchSuffix.lean)
+agree with the buffered specification, even for wrapped counts.
+The relay can supply a missing tag delimiter on a short input.
+The copy equals the original record for a complete bounded frame.
+
+Let $E$ count raw emissions including duplicates, and $S$ count
+child rows before doubling for both passes. The
+[marked stacks](URMDispatchMarked.lean) and the
+[description headers](URMDispatchHeader.lean) give
+[$4d(E+S)$ tests](URMDispatchCount.lean). The
+[raw and child ports](URMDispatchTraffic.lean) cost a write
+and advance per fixed bit. The description ports already have
+their own charge. Counting a read, advance and decision at
+each fork, the [combined allowance](URMDispatchBudget.lean) is
+
+$$
+4[2(7b+1)]^2+(36d+10W_*)J_{\rm vis},
+\qquad W_*=5b+10bd.
+$$
+
+The [bound for both walks](URMDispatchTotal.lean) uses
+$J_{\rm vis}\le D2^A$. It prices each controller site once.
+Generation of the controllers, entry bodies and wiring remains open.
+
+### Serial table counters and width words (PARTIAL, Lean UNVERIFIED)
+
+The [forward pass](URMCounterPass.lean) tests a marker before
+reading each bit pair. It pushes the marked sum and retains
+the carry. The [return pass](URMCounterReturn.lean) restores
+low-bit order and leaves both input tails and the scratch
+suffix untouched. The core costs $18w+8$ operations beyond
+the $5w$ gates of a $w$-bit addition. With [ordered ports](URMCounterPorts.lean)
+the [extra charge](URMCounterAdapter.lean) is $26w+10$ for
+$w>0$. At zero width the carry passes through at no cost.
+The [probe prefixes](URMCounterRows.lean), [two child passes
+and three writer reserves](URMCounterTree.lean) and
+[description reads](URMCounterInput.lean) together add at most
+eight times the preparation gates. [Both walks](URMCounterTotal.lean)
+retain the previous form of the bound.
+
+For the initial length and stride, [push blocks](URMWidthSeed.lean)
+of ones over a stop. A [pair pass](URMWidthHalf.lean) consumes
+the unary word and emits its parity while saving the quotient.
+Repeating for $h$ ports gives the low $h$ bits of
+[$b(2+d)$ and $1+3d$](URMWidthBank.lean). The
+[call count](URMWidthCalls.lean) includes every inspected
+record in insertion and $2(E+S)$ other reads. The
+[allowance](URMWidthBudget.lean) pays for both words on every
+call, with fixed block extents. The [combined estimate](URMWidthTotal.lean)
+includes all three additions to the measured work for ranking
+and unranking on valid named inputs.
 
 ### Reading the description rows (PARTIAL, Lean UNVERIFIED)
 
@@ -1744,19 +1811,30 @@ gives the formulas.
 
 The full bit-time proof remains written only. Open costs include
 other field transfers, physical access to other stacks and remaining reader buffers,
-routing dimension words, dispatch on decoded counts,
-indexed buffer access, other list and call stack operations, constructing circuits for decoded dimensions,
+routing dimension words to writers, generating the port layouts
+and controllers, other list and call stack operations, constructing circuits for decoded dimensions,
 wiring and fan-out. Other loops, routing inputs, local values,
 remaining constant banks, variable-length transfers and storage
 also need bit implementations and bounds.
 The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
 includes the stack writer, scratch tapes, waiting tape, local job
 stacks, insertion tape, terminal scan, child attachment, streaming
-field passes, direct table transfers, port costs and the full-plan sign comparison. The
+field passes, direct table transfers, port selection and delivery,
+serial table counters, width generation and the full-plan sign comparison. The
 coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending.
 
 ### Finite checks
+
+The [dispatch audit](urm-dispatch-audit.py) compared 10,578
+frames with a buffered reader. On 13 trees the 83,216 tests,
+44,006 sites and 455,358 port operations cost 749,012 in all.
+The [counter replay](urm-counter-tape-audit.py) passed 47,050
+cases and matched 56,034 additions during table reads, probes
+and tag writes. The [width audit](urm-width-bank-audit.py)
+checked 1,950 literals at 71 capacities and both suppliers on
+952 bounded rows. These Python tests share the producer or
+table code and give no Lean verification.
 
 The [projection](urm-projection-audit.py), [guard and score](urm-matching-audit.py)
 and [rank](urm-reindex-audit.py) tests include tied values, repeated
