@@ -2045,7 +2045,9 @@ One [execution](URMStorageLedger.lean) returns the answer and
 two counters. The first includes clock copies, program reads,
 file lookups, writes, step marks, rewind and register release.
 The second counts [socket updates](URMStorageChoice.lean),
-operand copies and [score splitting and assembly](URMStorageArithmetic.lean).
+operand copies, [score splitting and assembly](URMStorageArithmetic.lean),
+[register and bypass cleanup](URMStorageRetire.lean) and
+[both block switches](URMDecisionSwitch.lean).
 The [initial evaluation](URMStorageWalkStage.lean) retains the
 answer while extracting its target. Each [probe](URMStorageWalkProbe.lean)
 retains the target and selector while filtering the new answer.
@@ -2062,6 +2064,44 @@ retains the earlier extra routing allowance of at most $9p$,
 including overlap. The resulting $18p$ fits the previous factor
 of 21. The [counting report](SIGNED-COUNTING.md) separates the
 counters from the arithmetic, transfers and remaining allowances.
+
+### A trace through the indexing decisions (PARTIAL, Lean UNVERIFIED)
+
+The [outer interpreter](URMDecisionInterpret.lean) starts on
+the named input, dimensions, precision, size selector and
+request. Its [transitions](URMDecisionMachine.lean) produce
+the program, deliver six words and check the guard. A failed
+guard returns the disabled answer. A passing check performs
+the first evaluation and opens the requested walk. Each
+[round](URMDecisionDrive.lean) takes one decision mark,
+advances the marker, probes the exclusion branch and commits
+the new masks. A final transition drains the marker and both
+redundant words. The phase order and number of remaining marks
+[prove termination](URMDecisionOrder.lean) without a supplied
+step bound in the draft.
+
+One [reader](URMDecisionTick.lean) handles set, clear, switches,
+subtraction and masked addition. It turns scratch onto the
+vacated left input. Every [prefix](URMDecisionCapacity.lean)
+fits the initial physical cells plus one per left bit. This
+bound applies to one paired pass. It allows stale cells on
+all three heads. With $g$ gates per position, equal lengths
+$a$ cost $(14+g)a+2$. Short right inputs save two per padded bit.
+
+A third counter follows the marker, [mask copies and changes](URMDecisionMasks.lean),
+[index arithmetic](URMDecisionIndex.lean), startup and cleanup.
+It is zero on rejection. For $m$ introduced edges it is
+$232m^2+112m+14$ on accepted [unranking](URMDecisionDown.lean)
+and $197m^2+93m+16$ on accepted [ranking](URMDecisionUp.lean).
+Either fits $p$. The [trace](URMDecisionTransport.lean) sums
+delivery and all three counters. Charging one more per
+transition and retaining the extra routing allowance gives
+at most $20p+3$ before delivery and the other separate terms.
+The [solver statement](URMDecisionSolver.lean) combines the
+trace, return value, optimum, histogram, restricted inverse
+laws and a [uniform bound](URMDecisionUniform.lean) on these
+accounts. Each outer transition still invokes subroutines.
+The production cost is in the separate earlier account.
 
 The full bit-time proof remains written only. Open costs include
 other field transfers, physical access to other stacks and remaining reader buffers,
@@ -2080,7 +2120,8 @@ indexing, the full-plan sign comparison, generated row transfers
 and instruction count recovery, followed by input-derived timers,
 marker moves, storage bounds at instruction boundaries, six
 delivery traces, the raw word session, persistent file access,
-selector control and the two session counters. The
+selector control, paired passes, three session counters and
+the outer interpreter. The
 coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending.
 
@@ -2092,8 +2133,12 @@ The [fork and split checks](urm-spindle-split-audit.py) covered
 700 evaluations through the final write. The [controller
 replay](urm-spindle-control-audit.py) compared 15,240 passes in
 pairs on reused heads. On 26 named sessions it ran 30,404
-selections in 92,266,812 transitions. The two session counters
-totalled 589,314,516 and 8,159,402 against $p=1{,}494{,}251{,}170$.
+selections in 92,266,812 transitions. The [decision replay](urm-decision-audit.py)
+checked 13,454 paired passes on independent lengths and the
+same 26 named sessions with stepped selections. The counters
+totalled 589,314,516, 12,431,784 and 23,306 against
+$p=1{,}494{,}251{,}170$. Adding the delivery charges gave
+483,551,631,450 before the 140 outer transitions.
 The [verification record](../../../VERIFY-197.md) lists checks
 and limits, including the shared arithmetic and references.
 

@@ -3555,15 +3555,29 @@ the allowed bit and new score to the histogram. Release the old
 flag and score. A miss drains the clock copy. Both cases fit
 $E=L(d)+(12c+4)+2(3c+1)$ including that copy.
 
+After the register pass [test the latch](URMStorageRetire.lean).
+On a hit, deliver the register word and drain the displaced
+cell through its final stop. Either case fits $E'=E+3c+2$
+per pin. The bypass tests its socket latch, pops the seed flag
+and writes the inverted result. On a hit, pop the required bit
+for the inversion and drain the remaining socket. The cost is
+seven on a miss and $3d+8$ on a hit.
+
 The [second charge](URMStoragePortBill.lean) counts the left
 seed and selector copies, two socket choices, two operand
-splits and both [assemblies](URMStorageArithmetic.lean). Each
+splits, both [assemblies](URMStorageArithmetic.lean), the
+cleanup above and [two switches](URMDecisionSwitch.lean). Each
 assembly prepends the score then the flag, costing ten times
-their combined length plus four. Per block the bound is
-$F(c)+F(m)+2E+2L(d)+2(12c+4)\le J$. For the last pin and
+their combined length plus four. Switch between the two
+assemblies, then between the bypass and this result. The
+per-block bound is
+$$
+F(c)+F(m)+2E'+2L(d)+2(12c+4)+(3d+8)+2(17c+2)\le J.
+$$
+For the last pin and
 [answer extraction](URMSpindleSplitTarget.lean) or
 [probe filtering inputs](URMSpindleSplitProbe.lean) use
-$E+L(d)+2F(c)+3c+2\le J$. This gives
+$E'+L(d)+2F(c)+3c+2\le J$. This gives
 [$(r+1)J\le8U$](URMStorageLedgerEnd.lean) per solve.
 
 Each [evaluation](URMStorageLedger.lean) returns both charges
@@ -3584,11 +3598,104 @@ the earlier answer, payment and transfer charges. The
 hypotheses. The [uniform estimate](URMStorageUniform.lean)
 keeps the earlier extra routing allowance of at most $9p$ even
 where it overlaps, so the sum is at most $18p$ and still fits
-the same factor of 21. Core arithmetic, switching, dimensions,
-delivery and production have separate accounts. Mask copies,
-initial rank preparation, marker handling and other control
-still rely in part on allowances. A single generated physical
-trace for the whole solver remains open.
+the same factor of 21. The earlier terms for arithmetic,
+switching, dimensions, delivery and production remain.
+
+### Decision passes and the outer interpreter (PARTIAL, Lean UNVERIFIED)
+
+The [paired reader](URMDecisionTick.lean) uses a left and a
+right head and an initially empty scratch head. It tests the
+left input, reads both bits and pushes one output on scratch.
+Exhaustion of the left input changes the phase. Turn scratch
+onto the vacated left head. The [replay](URMDecisionReplay.lean)
+has $2a+2$ transitions for $a$ left bits. With $b$ right bits
+and $g$ gates per position its [price](URMDecisionPadding.lean) is
+$$
+(14+g)a+2-2\max(0,a-b).
+$$
+Allow six for the pops, two for a push, one for dispatch
+and five for the return. Each failed right observation saves
+two units. A zero enters the same logic at that position.
+The [seven settings](URMDecisionMode.lean) cover set, clear,
+both switch settings, subtraction and both masked additions,
+with gate costs $1,2,3,3,6,6,6$.
+
+Let $C_i$ count live and vacated cells and $a_i$ the live
+length on head $i$. The [space proof](URMDecisionCapacity.lean)
+uses $\max(C_L,a_L+a_S)+C_R+C_S$, adding $a_L$ before the
+turn. Popping the left input pays for scratch growth. On
+the return the sum $a_L+a_S$ is constant. Left growth can
+only reach this sum. Every prefix therefore fits the initial
+cells plus $a$. With equal lengths, the [output](URMDecisionPair.lean)
+has the specified bits and carry. The right and scratch heads
+are empty and the left free side is restored exactly.
+
+For a passing screen start the third counter with one for
+the request tag. [Seed](URMDecisionSeed.lean) the marker by
+reading the decision marks, renewing each one and pushing
+one zero per mark. Finish with a one. This costs $7m+3$.
+On ranking first fork the marks with a constant zero output
+and add another zero, for $F(m)+2$. The [driver](URMDecisionDrive.lean)
+uses a separate head for the ranking request and retains
+vacated positions there and on the decision tape.
+
+| Operation in a round | Work |
+|---|---:|
+| Pop the decision mark | $3$ |
+| [Read and rewind the marker](URMDecisionShift.lean), push a zero | $22m+5$ |
+| [Stage the masks](URMDecisionMasks.lean) with five forks, set and clear | $121m+19$ |
+| Commit the two masks with switches | $34m+4$ |
+| [Unrank only](URMDecisionIndex.lean), copy, subtract and switch | $55(m+1)+7$ |
+| Rank only, pop a bit and add the gated count | $20(m+1)+5$ |
+
+A shorter marker would save nine per missing bit. Here the
+initial length $m+1$ only grows. The probe uses separate
+copies of force and cleared permit. It contributes to the
+two previous counters. Subtraction starts with a carry of
+one and the complemented count. The final carry selects both
+the next index and the masks. On ranking the popped request
+bit drives both addition and commitment.
+
+The complete round adds $232m+93$ on unranking or $197m+56$
+on ranking. At exhaustion, pay the failed decision test,
+drain the marker of length $2m+1$, drain permit and release
+either the unused index or force. These endings cost $12m+10$
+and $12m+7$. Across $m$ rounds the third counter is exactly
+[$232m^2+112m+14$](URMDecisionDown.lean) or
+[$197m^2+93m+16$](URMDecisionUp.lean). It is zero on rejection.
+The [bound](URMDecisionCost.lean) uses $c=m^2+2m+n+3$,
+$U\ge64m^2+112m+16$ and $m^2\ge m$. Each probe allowance
+is at least $192m$, so either sum fits $p$.
+
+The [machine](URMDecisionMachine.lean) starts with the named
+input, dimensions, unary precision, size selector and request.
+Production returns the program and input fields for delivery.
+The next transition runs the six transfers. Screening either
+halts or performs the first evaluation and opens the walk.
+Each [walk step](URMDecisionTrace.lean) executes one round or
+closes the walk. The [phase order](URMDecisionOrder.lean)
+with the unread mark count as tie breaker gives a
+[terminating interpreter](URMDecisionInterpret.lean).
+No list of intermediate tapes or step bound is supplied.
+
+The [trace](URMDecisionTransport.lean) sums delivery and
+the three returned counters. The charged differences at walk
+steps are nonnegative. The producer's work remains in the
+earlier account, contributing zero to this trace sum. The
+trace takes three transitions on rejection or $m+4$ on
+acceptance. Allow one unit per transition, at most the third
+counter plus three. The [combined bound](URMDecisionUniform.lean)
+before delivery and the other separate terms is $19p$ for
+the counters and extra routing, then at most $20p+3$ including
+these transitions. The existing amplification by 21 with five
+additive units suffices.
+
+The [solver](URMDecisionSolver.lean) now gives an interpreter
+return, trace and common exponent alongside the optimum,
+histogram and restricted inverse laws. The named decomposition,
+weight and mask hypotheses are unchanged. These transitions
+invoke entire subroutines. A complete trace of individual bit
+operations for the whole solver remains open.
 
 A unit per visit remains. The counts assume free constants,
 fixed port layouts and wiring. Open costs include other field
@@ -3608,7 +3715,8 @@ forward evaluation, position generation, serial cell arithmetic,
 the conditioned bank and packed field pass through indexing,
 generated frame commands, recovery of the program extent,
 renewable timers, bank updates, instruction boundary storage,
-persistent file access, selector control and the two session counters.
+persistent file access, selector control, paired passes, three
+session counters and the outer interpreter.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
@@ -3701,13 +3809,40 @@ The following totals cover all 26 named sessions.
 | Disabled outputs | 984 |
 | Session total | 589,314,516 |
 
-The second counter used 8,136,204 in the evaluations, 9,998
-for targets and 13,200 at probe outputs. Its total of 8,159,402
-fit the summed local bound of 30,389,302. The two counters
-together gave 597,473,918. The replay checked the separate
-inequalities on each session, including the four rejections.
-It shares the assembler, serial arithmetic, walks and reference
-answers. Long transfers still use logical addresses.
+The second counter used 12,408,586 in the evaluations, 9,998
+for targets and 13,200 at probe outputs. Its total of 12,431,784
+fit the summed local bound of 30,389,302. It includes 12,174
+register tests, 345,464 for displaced cells, 80,344 for the
+bypass and 3,834,400 for 12,112 switches.
+
+The [decision replay](urm-decision-audit.py) checked 13,454
+paired passes with independent lengths through four in all
+seven settings and both initial carries. There were 4,340
+short right words and 4,340 with suffixes. Separate tests
+included 889 marker moves, 120 with padding, 9,362 mask
+updates, 5,461 subtractions with 127 equal pairs and 10,922
+masked additions with 2,667 carries out.
+
+On the named sessions, the 231 decision forks cost 10,125,
+the 220 paired passes cost 9,808 including 1,752 gates and
+the 40 marker moves cost 2,136. Including other control and
+cleanup gave 23,306. Each session satisfied the appropriate
+formula and all three inequalities. The four rejections used
+zero decision work. With stepped selectors the trace totals were
+
+| Phase | Transitions | Work excluding transition units |
+|---|---:|---:|
+| Production with separate account | 26 | 0 |
+| Delivery | 26 | 482,949,861,844 |
+| Check including the first solve if accepted | 26 | 154,825,063 |
+| Decisions | 40 | 446,943,876 |
+| Walk stops | 22 | 667 |
+| Total | 140 | 483,551,631,450 |
+
+The final three work entries before the total sum to 601,769,606,
+the sum of all three counters. The audit shares the assembler,
+probe arithmetic and reference answers. Long transfers still
+use logical addresses.
 
 The [controller replay](urm-ribbon-audit.py) tested 1,890
 setups with edge counts through 129 and precision through
