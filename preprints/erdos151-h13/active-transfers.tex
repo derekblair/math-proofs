@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--617}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--631}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -114,6 +114,8 @@ eighteen remaining combinations at excess seven. Sections
 602--617 weight the endpoints of walks of length two and
 exclude $64$ combinations at $126$ edges. At this edge count
 the excess is at most five, and at most four for $s\ge45$.
+Sections 618--631 force two trees on five triples and remove
+six more combinations at the same edge count.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -8847,8 +8849,163 @@ in source or $1275$ with those filters. These are necessary
 conditions only. The endpoint counts remain $30$ and three,
 or $28$ and three with Sections 192--195.
 
+\section*{Two trees on five triples (Sections 618--621)}
+
+Keep $126$ edges, $E=5$ and the notation of Sections 610--613.
+A complementary block of order $l=a+c$ has $a$ copies of one
+triple label and $c$ of its complement. Let $m$ be its internal
+degree sum and let $q$ count vertices fitting neither side.
+Suppose $l\in\{4,5\}$ and $m>0$.
+
+On the first side keep all vertices of label size at most two
+whose labels lie in that side and which miss its copies.
+They have independence cap $6-a$ by adjoining the copies in
+Section 35. Write $r(1),\ldots,r(4)=18,14,9,6$ for the
+corresponding order cutoffs. Do the same on the other side.
+Every nonempty smaller label fitting a side is kept there.
+A blank omitted on both sides meets a missing opposite pair.
+Each of the $ac-m/2$ such pairs has at most two common
+neighbors by Section 189. Hence
+\[
+ 34\le q+l+r(a)+r(c)-2+2ac-m.
+\]
+For $l=4,5$ the respective maxima of $r(a)+r(c)+2ac$ are
+$36,35$. Thus $m\le q+4$.
+
+If one block contains all triples, its $q$ exceptions are
+missed doubles. Section 612 gives $q\le4$, so $M\le8$ and
+$N\le16$. Three missed doubles would require $24\le N+4$,
+so $q\le2$. Then $6\le M\le q+4\le6$, requiring misses
+at $M=6$ in contradiction to Section 613.
+
+There are exactly two blocks by Section 611. A square block
+would have $q\ge4$. These exceptions include the fifth triple
+and so have loss at least five, whereas Section 614 allows
+four. Each block therefore has at most its order minus one
+edges. Their total is at least three. Both are trees, $M=6$,
+and every double sees a triple by Section 613.
+
+If there are six sixes, the sixth has three neighbors in $T$.
+Indeed Section 607 requires six edges among the sixes and
+bounds each internal degree by three. A triple sees at most
+as many eights as sixes since $W\ge6$ on $T$. Four independent
+triples could thus meet at most three eights when $b=5$ and
+six when $b=6$. Of the $14+b$ eights at least fourteen
+would remain, enough for an independent five. Hence there
+is no such four. In particular three identical triples could
+be extended by a triple of the other block and are impossible.
+The two trees are paths with orders $3,2$ or $4,1$.
+
+\section*{Counting double contacts (Sections 622--625)}
+
+Call a double seeing just one triple a single-contact double.
+It has $u\ge1$ and $j=W-2\ge2$. Since $N\le2+b$, there are
+at most three for $b=5$ and four for $b=6$. For any $k$ of
+them of internal degree sum $P$, the argument of Section 612
+gives $4k\le N+P$. An independent pair spends the full
+budget of eight. Every further single-contact double sees both,
+since $P\ge4$ on the three.
+
+A double meeting just one block sees only one side of it.
+Two identical triples have a common neighbor in their path,
+so at most one more vertex can see both by Section 189.
+In the $3,2$ split the leaves of the longer path are the only
+repeated pair. If $b=6$ the extra six sees both leaves and one
+end of the isolated edge. This accounts for the remaining
+common neighbor, which in this case meets both blocks.
+
+Orient the sides $K,J$ of the two partitions to have
+$|K\cap J|=2$. The opposite intersection also has size two.
+Call these the large cells. The remaining cells are singletons.
+All labels fit at least one partition. By Section 317 the
+rows of marks in large cells have length at most seven.
+Write $H$ for the number of doubles fitting both partitions
+and $D=s+t-44$ for the total number of doubles. The $H$ labels
+are exactly the doubles equal to large cells. Each of the five
+triples contains one large cell.
+
+In the $3,2$ split, doubles outside the $H$ can only have
+one contact or use the repeated pair. At $b=5$ this allows
+$3+1$, and at $b=6$ it allows $4+0$. Thus $D\le4+H$.
+
+\section*{The restoration at a shared pair (Sections 626--627)}
+
+Suppose two rows of length at most seven have four or more
+common entries. Delete their union $U$ and restore the four
+other marks. The resulting graph of independence cap seven
+has order $38-|U|\le28$. Thus $|U|=10$ and exactly four entries
+are common. Only the six exclusive entries support edges in
+$U$, so there are at most nine. Write $h$ for the sum of
+degree plus label size on $U$. The restoration has at least
+$93$ edges, so $93\le126+s-h+9$.
+
+On $U$, degree plus label size plus $u$ is at least nine,
+or ten at a double. Outside $U$ each double still uses one
+unit. For any $S$ disjoint from $U$ write $u(S)$ for its
+total remaining weight and $D(S)$ for its number of doubles.
+Since $u$ sums to ten,
+\[
+ 90+D+u(S)-D(S)\le h+10,\qquad t+u(S)\le6+D(S).
+\]
+Taking $S$ empty excludes four common entries at $t\ge7$.
+Thus the two large cells hold at most six vertices between
+them and $H\le1$.
+
+In the $3,2$ split the same conclusion holds at $t=6$.
+Each large cell is contained in the label of one end of the
+isolated edge. If the cell has four entries, take $S$ to be
+the neighborhood of this endpoint. It misses $U$ and has
+$u(S)\ge4$, since the endpoint has just one triple neighbor.
+Thus $D(S)\ge4$. At most two of these independent doubles
+have just one contact. The others must meet both blocks
+and carry the opposite cell. With at least two triples there,
+the opposite cell now has four entries too. It forces two
+doubles back. The resulting five triples and four doubles
+would need nine places in eight. Hence $H\le1$ and $D\le5$.
+
+\section*{The isolated triple (Sections 628--629)}
+
+Let the block for $K$ have order four and let $z$ be the
+isolated triple. Let $C$ be the doubles fitting neither side
+of $K$. They meet $z$ and no other triple, so they form an
+independent set of size at most two. All remaining labels
+apart from $z$ fit the partition for $K$. Thus
+\[
+ s\le36+3+2|C|\le43.
+\]
+When $s\ge42$, both doubles are present. If their labels
+coincide, remove $z$. A row outside this common label uses
+at most three marks, and each row at one of its two marks
+uses at most four. Section 35 then gives
+$s\le4\cdot6+2\cdot7+3=41$ after restoring $z$.
+
+Hence their labels together cover the three marks outside
+the label of $z$. Every further single-contact double meets
+both vertices of $C$. Its label lies in that of $z$, so
+it fits both partitions. Apart from $C$ and the $H$ doubles
+there are at most two doubles, one for each repeated pair
+in the longer path. Thus $D\le4+H$ at $s\ge42$.
+
+\section*{The six exclusions (Sections 630--631)}
+
+For $E=5$, $t\ge6$ implies $s\le43$. For $t\ge7$ we have
+$H\le1$, hence $D\le5$ at $s\ge42$, and also at $s\le41$
+since $t\le8$. This gives $s+t\le49$. The removed $(t,p,s)$ are
+\[
+\begin{array}{ccc}
+(6,17,44)&(7,16,43)&(7,15,44)\\
+(8,15,42)&(8,14,43)&(8,13,44).
+\end{array}
+\]
+The replay \texttt{opposite\_limits.py} checks the small
+graphs, cells and exact differences. Fifteen entries remain
+at $126$ edges with excess five. Over all excesses at $126$
+through $130$ edges the counts are $328,369,293,194,91$,
+giving $1275$ in source and $1269$ with Sections 263--264.
+These are necessary conditions. The endpoint counts are unchanged.
+
 Both searches of Section 255 remain external. All four formal
-tests and general Erd\H{o}s \#151 remain open. Tranche 86 is
+tests and general Erd\H{o}s \#151 remain open. Tranche 87 is
 partial. Lean is UNVERIFIED. Both PDFs await coordinator
-rebuilds through Section 617.
+rebuilds through Section 631.
 \end{document}
