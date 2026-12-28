@@ -1,11 +1,11 @@
 # Verification of PR #187
 
-**Tranche 70 is PARTIAL, UNVERIFIED.** The [continuation](#tranche-70-continuation-indexing-the-paired-run)
-adds an index for individual action words throughout the paired run.
-On the empty input Python checked **1,355,588 distinct positions**,
-including replays from calculated rows in 4,949 wide products and
-50 divisions. **Lean execution and individual observation of the
-entire run remain open.** The headline theorem and
+**Tranche 71 is PARTIAL, UNVERIFIED.** The [new Lean source](#tranche-71-compiled-steps-and-final-arithmetic-rows)
+uses the compiled TM2 step on the stack prefixes an instruction reads.
+Python checked **3,602,318 distinct positions** on the empty input,
+including final rows of 4,949 wide products and 50 divisions replayed
+from calculated stacks. **Full Lean execution and individual observation
+of the entire run remain open.** The headline theorem and
 [one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
 still lack a full verification receipt.
 
@@ -13,8 +13,8 @@ The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261227a` at `b711e49c4796` with `-M49152`, return code 0,
 207 axiom dependency lines, zero errors and zero `sorryAx`.
 That receipt precedes the [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf)
-rebuild at `7da6eae82cfe` and all changes in tranches 63 through 70.
-The full 662-module check and the [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
+rebuild at `7da6eae82cfe` and all changes in tranches 63 through 71.
+The full 670-module check and the [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
 rebuild are pending. Earlier status statements concern their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
@@ -402,6 +402,151 @@ The open question is whether the complete proofs check.
 3. The consumer is built from a term stage ([HasseConsumer](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseConsumer.lean)), the term stage from an interpolation stage ([HasseStage](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStage.lean)), the interpolation stage from a points stage ([points stages](#points-stages-and-the-grid-stage-in-a-round)), and the points stage from an evaluation stage and the Lagrange stage ([evaluation stage](#pairs-the-lagrange-stage-and-the-evaluation-stage)). The remaining witness is exactly one **bounded evaluation stage** (`EvalStageBounded` in [HasseEvaluation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEvaluation.lean)). It is an evaluation stage: a flow that, in a round `j < rounds I` with `valid I j = true` on the core order `c = pick (Exec.core I) (tuple I j)`, starts from the store `gridded r ρ I j Wd (interpWidth I.n) b`: the round's store with the grid's bits, sizes, counts and tables of `c` on the layout stacks `ρ`, the bit length `n²+2` on `Wd`, and `Out` and the scratch stacks empty. It ends in the evaluated store within `cost I`: on the Lagrange stage's four input stacks, the number of retained points, a record per point holding the point and the numerator of its value over a common denominator, the denominator's word and the pair width; the grid's stacks empty again and every other stack restored. Its points must be the retained grid points of the order, and its pairs the evaluator's point values `Exec.point (perturb D B t) 1 (signed census)`, with `D` and `B` the round's tables. Its count, pair width and cost must be bounded by primitive-recursive factors of the cover bound times one power of the input length and one, as `bcount k (L+1)^e`, `bpwidth k (L+1)^e` and `bcost k (L+1)^e`. The [point reader](#the-point-reader) provides its points and their count on stacks, with `hinj`, `hpos` and `himage` and the bound on the count. The empty-core branch now has a concrete preparation, frame, width, magnitude estimates and uniform bound. For larger alphabets, supply a `PositiveSolver`. Supply the continuation from the completed initial bank in `positiveOfBanks`. It must compute the active base value, update successor levels, construct the scaled rows and determinant tables on stacks, and feed the bounded divider. Restore the suspended state with the numerator on `total`. The wrapper returns it to the sample traversal. Width preparation is proved. Bound the intermediate arithmetic and supply the uniform cost proof for one solver call. The general sweep uses denominator one even for empty cores. The empty branch now supplies that normalization on the shared bank. The Leibniz flow works on prepared tables. The recursive solves can normalize after each cell, while the Lagrange stage uses unreduced pairs. Its widths must come from the input, with every intermediate value bounded. The Lagrange stage, the points stage from the two stages, and the headline from a bounded evaluation stage are done.
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
+
+## Tranche 71 compiled steps and final arithmetic rows
+
+**PARTIAL, UNVERIFIED.** After fetching PR #187 and resetting to
+`a335a0d3988c`, the worktree was clean. The code through `6542d190c`
+has Python and static checks only. Xanthe ran no Lean commands, builds,
+installs or PDF renderer. The earlier bakkie receipt at `b711e49c4796`
+predates these changes.
+
+### What one compiled step supplies
+
+The [prefix calculation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStepFront.lean)
+reads the addressed actions backwards. A successful pop requires its
+bit, an empty read adds none and a push cancels the next required bit
+on its stack, if any. The [suffix argument](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStepSuffix.lean)
+starts with the path on the full stacks. This direction matters because
+cutting a stack too short can create a spurious empty read. Any cut
+below the required bits preserves the path and exit label, with the
+discarded suffix unchanged on each stack.
+
+* [frontStep](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseFrontStep.lean)
+  calls Mathlib's `Turing.TM2.step` on these prefixes. For a direct
+  observation the packed traversal supplies the addresses and digits.
+  [compiledWrite](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseFrontWrite.lean)
+  takes the exit label and replacement bits from the compiled step.
+  It removes the input prefixes from the live file and installs the
+  new bits above the remaining runs. [expose](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseAffineStep.lean)
+  uses this result to resume the run.
+* [compiledIssue](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseFrontIssue.lean)
+  shares a compiled return label across a band. The packed handler
+  checks the reads and applies the writes at their full multiplicities.
+  `issue_columns` gives the proposed correspondence for each column of
+  each represented row, including its own untouched suffixes.
+* [inspect_compiled](research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePairedFront.lean)
+  relates an arbitrary query before the first halt to both configurations
+  of the corresponding logged edge. At a fixed label the action word
+  determines the addressed path. Every stack file giving that word must
+  contain the calculated prefixes. `Passage.inspect` includes positions
+  inside constant spans. These are pointwise statements in Lean source.
+  Exhaustive individual execution remains open.
+
+### Last rows on the empty input
+
+The [driver](lean/HasseCoverChecks.lean) would continue on the live
+stacks from the last interior probe of each pass. From the first
+dispatch it advances by $W-1$ rows of length $2W+3$ for a product or
+$4W+5$ for a division, where $W=2{,}329{,}680{,}994{,}297{,}496$.
+The [passage](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStepPassage.lean)
+retains the words in order from the final successful factor test
+through the failed one. A product has one forward scan and rewind.
+A division has two such pairs, for comparison and subtraction.
+
+For the operand and accumulator, count the bits before the first
+run longer than $W/2$. Let $b$ be four plus the larger count.
+The driver requires $b\le 65{,}536$. The Python maxima were 414 at
+two terms and 8,418 at halt. Each [scan pair](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseConstantSpan.lean)
+issues $b$ low columns, checks a constant middle, issues nine steps
+across the high end and the failed read, checks the rewind middle
+independently, then issues $b+1$ steps through the failed rewind.
+Each middle must span exactly $W-b-4$ transitions, return to its own
+label and contain no selected event. Failure stops the check.
+
+The [Python replay](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_last_rows.py)
+starts each row with calculated stacks. For a product the signed
+prefix gives $d=\lfloor x/2\rfloor y$. If $x<0$, the unsigned
+prefix adds $2^{W-1}y$, toggling the top bit exactly when $y$ is odd.
+Every division has $x=y>0$, so entering the last row the remainder
+is $\lfloor x/2\rfloor$ and the earlier quotient digits are zero.
+The replay checks each individual word against the index, the runs
+and control on both middles, and all six output stacks.
+
+| Stop | Products | Divisions | Prior distinct | Issued in last rows | Overlap | Added | Distinct total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Two terms | 202 | 49 | 1,112,272 | 45,194 | 49 | 45,145 | 1,157,417 |
+| Halt | 4,949 | 50 | 1,355,588 | 2,246,780 | 50 | 2,246,730 | 3,602,318 |
+
+The overlaps are exactly the quotient-one writes (word 29). The
+individual totals exclude 1,397,808,596,578,453,508 grouped steps
+in the last rows at two terms and 23,525,118,680,413,887,924 at halt.
+The full compressed Python run has 54,806,021,878,359,603,266,699,481,585,837,885
+transitions. There is no Lean execution receipt for this revision.
+
+### Checks and coordinator handoff
+
+The [checker](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
+expects one `StepFront 9075 paths 6211.` line. The two-stack
+[Python check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_step_front.py)
+enumerates all sequences of reads and Boolean pushes through length
+four with inputs up to each stack's read count. The Lean driver would
+compare full and trimmed compiled steps, the installed writes and
+the effect of removing one more bit. Python also checked examples
+for all 36 paired words and rejected 11 malformed step records.
+
+The checker requires 251 or 4,999 ordered `PairedLast` lines.
+Each gives the pass start, last row start, $b$, dispatch word, five
+fields per scan pair and final failed dispatch. The five fields
+alternate literal word lists and constant words. Dense replays
+at widths 17 and 24 matched all 11,770 final-row steps in 252 cases.
+Tests reject missing, duplicated, reordered and altered records.
+
+From the [report directory](research/reports/2026-11-29-hasse-vertex-cover-fpt/)
+the following checks passed.
+
+```bash
+bash -n check.sh
+python3 -B check-machine.py
+python3 -B check-time-bounds.py
+python3 -B check_step_front.py
+python3 -B check_last_rows.py
+python3 -B check_verify_phases.py
+git diff --check a335a0d3988c
+```
+
+All **94 Python tests passed**. The static plan covers 670 modules
+and both drivers, with 3,627 distinct axiom requests including 1,223
+public sample proofs. The source scan found no proof placeholders or
+native decision calls outside comments and strings. The polynomial
+check covered 94 bindings, 229 definitions and 50 differences with
+11,316 nonzero coefficients.
+
+The headline requires 264 modules and the executable driver 551.
+The combined dependencies of `HassePairedFront`, `HasseConstantSpan`,
+`HasseScanWindow`, `HasseRecorderFile`, `HasseEventStop` and
+`HasseEventHalt` cover 428 modules including those six. The first
+604 precede the final 66 involving the one-edge reductions.
+
+The coordinator's [full command](#local-checks-and-coordinator-verification)
+uses `HASSE_AFFINE_FULL=1` for one fresh build on bakkie with a new
+output directory. Keep `-M49152 -j2 --trust=0 -DwarningAsError=true`,
+both 736-input snapshots and all logs. Check the headline, the
+[axiom audit](lean/HasseCoverAudit.lean), 42 kernel batches and
+all executable receipts. Require zero `sorry`, `admit` and
+`native_decide` and only `propext`, `Classical.choice` and
+`Quot.sound` as axioms. Runtime and peak memory remain unknown,
+especially for repeated compilation of instruction trees and the
+last division. Even a successful grouped run would leave exhaustive
+individual observation open.
+
+The [paper source](preprints/hasse-vertex-cover-fpt/paper.tex) at
+`daf8d359c` has SHA-256
+`f0cb497b1caa26df179daf5f80bf532bc733a8fe1cb7a61f4afcaa1f72a16298`.
+The [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) remains at
+`7da6eae82cfe` with SHA-256
+`40eab44c57e742cfe3ce5d6d035761e586ea1378486206b9d0f085b52207ee34`.
+The coordinator rebuild is pending.
 
 ## Tranche 70 continuation indexing the paired run
 
