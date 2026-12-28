@@ -737,6 +737,18 @@ def check_scans(output, *, full):
     check_formulas(output, "PairedScan", predictions(full), count=10098 if full else 600)
 
 
+def check_fronts(output):
+    from check_step_front import exhaustive
+    cases, paths = exhaustive()
+    check_formulas(output, "StepFront", [f"StepFront {cases} paths {paths}."], count=1)
+
+
+def check_last_rows(output, *, full):
+    """Compare every literal column and both constant spans in each scan pair."""
+    from check_last_rows import predictions
+    check_formulas(output, "PairedLast", predictions(full), count=4999 if full else 251)
+
+
 def check_short_solves(output, prefix, charge):
     """Only the shortened run uses the three literal pushes in place of the builders."""
     rows = re.findall(r"^Short point solves by subtraction (\d+)\.$", output, re.M)
@@ -794,11 +806,13 @@ def check_replays(output):
     check_formulas(output, "ActionWindows", witness["window_rows"](), count=6)
     check_formulas(output, "CopyActions", witness["copy_rows"](), count=6)
     full = os.environ.get("HASSE_AFFINE_FULL") == "1"
+    check_fronts(output)
     check_affine(output, full=full)
     check_paired_actions(output, full=full)
     check_focus(output, full=full)
     check_events(output, full=full)
     check_scans(output, full=full)
+    check_last_rows(output, full=full)
     steps = run_path(str(REPORT / "check_steps.py"))
     check_formulas(output, "Steps", steps["predictions"](), count=6)
     entry = run_path(str(REPORT / "check_entry.py"))
@@ -959,6 +973,7 @@ def source_state():
         "check_packed.py", "check_projection.py", "check_width_route.py", "check_step_witness.py", "check_affine.py",
         "check_affine_focus.py", "check_paired_focus.py", "check_paired_events.py",
         "check_column_index.py", "check_paired_index.py", "check_scan_replay.py", "check_paired_scans.py",
+        "check_step_front.py", "check_last_rows.py",
         "check_paired_columns.py", "check_paired_front.py", "check_paired_full.py",
         "check_paired_samples.py", "check_paired_tape.py",
         "check_interpolation.py", "check_lagrange.py", "check-time-bounds.py",

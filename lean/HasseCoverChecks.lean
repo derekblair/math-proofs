@@ -52,6 +52,7 @@ import HassePairedQueries
 import HasseRecorderFile
 import HasseRecorderIndex
 import HasseScanWindow
+import HasseConstantSpan
 import HasseEventStop
 import HasseEventHalt
 import HasseColumnMasks
@@ -2136,6 +2137,55 @@ def tally (xs : List Tile) (z : ℕ) :=
 
 def csv (xs : List ℕ) := String.intercalate "," (xs.map toString)
 
+abbrev Op := Bool × Option Bool
+
+def sequences {α : Type} (letters : List α) : ℕ → List (List α)
+  | 0 => [[]]
+  | n+1 => letters.flatMap fun x => (sequences letters n).map (x :: ·)
+
+def testCode : List Op → Option Bool → Code Bool Bool
+  | [], none => .halt
+  | [], some b => .jump b
+  | (k,none) :: ops, _ => .take k (fun b => testCode ops b)
+  | (k,some b) :: ops, last => .put k b (testCode ops last)
+
+def testInputs (ops : List Op) (k : Bool) :=
+  (List.range (ops.count (k,none) + 1)).flatMap (sequences [false,true])
+
+/-- Try every read or write sequence through length four on two
+stacks. Include all stack lengths up to the maximum number of reads
+on that key, so a read can also see a prior write or an empty tape. -/
+def checkFronts : IO Unit := do
+  let letters : List Op := [false,true].flatMap fun k =>
+    [(k,none),(k,some false),(k,some true)]
+  let mut tests := 0
+  let mut paths : Std.HashMap (Replay.Batch.Path Bool) Unit := {}
+  for size in List.range 5 do
+    for ops in sequences letters size do
+      let c := testCode ops none
+      let prog : Program Bool Bool := fun _ => c
+      for x in testInputs ops false do
+        for y in testInputs ops true do
+          let s : Store Bool := fun k => if k then y else x
+          let ds := Replay.Actions.actions c s
+          let f := Replay.Batch.front ds
+          let r := frontStep prog false ds
+          let some full := Turing.TM2.step (fun i => compile (prog i)) (cfg (some false) s)
+            | throw <| IO.userError "missing compiled step"
+          let ⟨_,smallValue,_⟩ := r
+          let ⟨_,fullValue,_⟩ := full
+          unless r.l == full.l && smallValue == fullValue && Replay.Actions.actions c f == ds do
+            throw <| IO.userError "trimmed instruction changed branch"
+          for k in [false,true] do
+            let tail := (s k).drop (f k).length
+            let smaller := Function.update f k (f k).dropLast
+            unless f k ++ tail == s k && r.stk k ++ tail == full.stk k &&
+                ((f k).isEmpty || Replay.Actions.actions c smaller != ds) do
+              throw <| IO.userError "incorrect stack frontier"
+          paths := paths.insert ds ()
+          tests := tests+1
+  IO.println s!"StepFront {tests} paths {paths.size}."
+
 def checkIndex (ts : List Tile) (words : List ℕ) : IO Unit := do
   -- Include the first two requests past the end. A missing last
   -- instruction or an invented extra step would change the gaps.
@@ -2323,6 +2373,51 @@ def scanAddress (s : Active) (w failAt : ℕ) (sample forward : Bool)
     throw <| IO.userError s!"inconsistent column registers at {failAt}"
   return (failAt-offset,i,scan)
 
+/-- The accumulator of a negative product may have a separate top
+bit. Stop at the first long run, even when it is penultimate. -/
+def beforePadding (w : ℕ) : Tape → ℕ
+  | [] => 0
+  | (_,n) :: xs =>
+    if w/2 < n.size 0 then 0 else n.size 0 + beforePadding w xs
+
+def lastPass {I : Input} (p : Observed I) (w depth start : ℕ)
+    (sample div : Bool) : IO (Observed I) := do
+  let stride := if div then 4*w+5 else 2*w+3
+  let pos := start+(w-1)*stride
+  let row := p.seek depth (pos-p.state.acc.steps)
+  let tape := fun k => read k row.state.stacks
+  let factor := tape (if sample then slot .d else lag .factor)
+  let q := tape (if sample then slot .g else lag .quo)
+  let y := tape (if sample then slot .b else lag .rhs)
+  let d := tape (if sample then slot .c else lag .aout)
+  let low := max (beforePadding w y) (beforePadding w d) + 4
+  unless row.state.acc.steps == pos && tapeHeight factor == 1 &&
+      tapeHeight q == (if div then w-1 else 0) && tapeHeight y == w && tapeHeight d == w &&
+      decide (low+4 < w ∧ low ≤ 65536) do
+    throw <| IO.userError s!"unexpected last column row at {pos}"
+  let some r := Passage.lastRow row w low div
+    | throw <| IO.userError s!"nonconstant padding at {pos}"
+  let after := fun k => read k r.next.state.stacks
+  unless r.next.state.acc.steps == start+w*stride+1 &&
+      (after (if sample then slot .d else lag .factor)).isEmpty &&
+      after (if sample then slot .b else lag .rhs) == y &&
+      (after (if sample then slot .e else lag .saved)).isEmpty &&
+      (after (if sample then slot .f else lag .result)).isEmpty &&
+      (!div || (after (if sample then slot .g else lag .quo) == signed w 1 &&
+        after (if sample then slot .c else lag .aout) == signed w 0)) do
+    throw <| IO.userError s!"bad arithmetic exit at {r.next.state.acc.steps}"
+  let mut fields : List String := []
+  for part in r.parts do
+    match part with
+    | .issued xs => fields := csv xs :: fields
+    | .repeated n z =>
+      unless n == w-low-4 do
+        throw <| IO.userError "incorrect padding length"
+      fields := toString z :: fields
+  let words := String.intercalate " " fields.reverse
+  IO.println s!"PairedLast {start} {pos} {low} {words}."
+  return r.next
+
 /-- The same progression from the header for all phases. Peek 4096
 instructions into an uncut band, then actually issue that instruction.
 The first read tells us which tape will be exhausted. Its current
@@ -2357,7 +2452,14 @@ def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ) : IO (Observed 
     let (start,i,scan) ← scanAddress point.state w failAt sample forward words
     let dir := if forward then "F" else "R"
     IO.println s!"PairedScan {pos} {dir} {z} {failAt} {start} {i} {scan} {csv words}."
-    cur := next
+    let div := !(read (if sample then slot .g else lag .quo) point.state.stacks).isEmpty
+    let past := start + w*(if div then 4*w+5 else 2*w+3) + 1
+    if pos+period < past then
+      cur := next
+    else
+      unless decide (past ≤ stop) do
+        throw <| IO.userError "column pass straddles stop"
+      cur ← lastPass next w depth start sample div
   return cur
 
 def throughSamples (I : Input) : IO (Observed I) := do
@@ -2466,6 +2568,7 @@ def paired : IO Unit := do
     IO.println s!"AffineHalt n 0 count 1 steps {u.acc.steps}."
 
 def run : IO Unit := do
+  checkFronts
   checkRows
   for w in [1,31,32,33,80,127,128,129] do
     checkMasks w
@@ -2483,7 +2586,6 @@ def compareSegments : IO Unit := do
   checkRecordWindows
   checkProjection
   checkWitnesses
-  AffineChecks.run
   checkEntries
   checkDrains
   checkEdgeInspections
@@ -2900,7 +3002,8 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   Positive.antichainClocks
   Positive.gridClocks
 
--- Keep the long simulation separate so earlier check output survives a failure here.
+-- Keep both long simulations separate so earlier output survives a failure.
+#eval Positive.AffineChecks.run
 #eval Positive.shortProper
 
 end HasseCoverChecks

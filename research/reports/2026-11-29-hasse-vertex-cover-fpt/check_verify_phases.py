@@ -329,6 +329,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_drain.py", driver["REPORT"] / "check_entry.py",
                      driver["LEAN"] / "lake-manifest.json", driver["REPORT"] / "check_empty_clock.py",
                      driver["REPORT"] / "check_column_index.py", driver["REPORT"] / "check_scan_replay.py",
+                     driver["REPORT"] / "check_step_front.py", driver["REPORT"] / "check_last_rows.py",
                      *driver["REPORT"].glob("check_paired*.py"),
                      *driver["REPORT"].glob("check_edge*.py"), *driver["REPORT"].glob("check_grid*.py"),
                      *(p for tree in driver["TREES"] for p in tree.glob("*.lean"))]:
@@ -861,8 +862,10 @@ class ReceiptTests(TestCase):
 
     def test_paired_action_receipts(self):
         import check_paired_full as paired
+        from check_step_front import WORDS
         rows = list(paired.predictions(True))
         self.assertEqual(len(rows), 3)
+        self.assertEqual({int(z) for z in re.findall(r" (\d+)\*", rows[2])}, WORDS)
         self.assertIn("terms 49 steps 54806021878359603266699481585837885 words ", rows[2])
         self.assertIn(" 29*50 ", rows[2])
         self.assertIn(" 899*1176 ", rows[2])
@@ -1129,6 +1132,54 @@ class ReceiptTests(TestCase):
                     check("\n".join(bad), full=full)
             with self.assertRaises(ValueError):
                 check(data, full=not full)
+
+    def test_step_fronts(self):
+        from check_step_front import check
+        self.assertEqual(check(), (9075, 6211, 36, 11))
+        validate = driver["check_fronts"]
+        msg = "StepFront 9075 paths 6211."
+        validate(msg)
+        for wrong in ("", msg+"\n"+msg, msg.replace("9075", "9074"), msg.replace("6211", "6210")):
+            with self.assertRaises(ValueError):
+                validate(wrong)
+
+    def test_last_row_coverage(self):
+        from check_last_rows import coverage, dense_check, rows
+        self.assertEqual(dense_check(), (252, 11770))
+        self.assertEqual(coverage(False), (45194, 49, 45145, 1397808596578453508))
+        self.assertEqual(coverage(True), (2246780, 50, 2246730, 23525118680413887924))
+        self.assertEqual(rows(False), rows(True)[:251])
+
+    def test_last_row_receipts(self):
+        from check_last_rows import predictions
+        check = driver["check_last_rows"]
+        for full in (False, True):
+            lines = list(predictions(full))
+            data = "\n".join(lines)
+            check(data, full=full)
+            with self.assertRaises(ValueError):
+                check(data, full=not full)
+            for bad in (lines[:-1], lines+[lines[0]], [lines[1], lines[0], *lines[2:]]):
+                with self.assertRaises(ValueError):
+                    check("\n".join(bad), full=full)
+            # Both scan pairs of the first division and the last product.
+            for row in (lines[0], lines[-2]):
+                fields = row[:-1].split()
+                for i, token in enumerate(fields[1:], 1):
+                    changed = fields.copy()
+                    values = token.split(",")
+                    values[-1] = str(int(values[-1])+1)
+                    changed[i] = ",".join(values)
+                    with self.assertRaises(ValueError):
+                        check(data.replace(row, " ".join(changed)+"."), full=full)
+            # Preserve every frequency but swap the first distinct pair.
+            fields = lines[0][:-1].split()
+            cells = fields[5].split(",")
+            self.assertNotEqual(cells[0], cells[1])
+            cells[0], cells[1] = cells[1], cells[0]
+            fields[5] = ",".join(cells)
+            with self.assertRaises(ValueError):
+                check(data.replace(lines[0], " ".join(fields)+"."), full=full)
 
     def test_affine_reject_crossing(self):
         model = run_path(str(Path(__file__).with_name("check_affine.py")))
