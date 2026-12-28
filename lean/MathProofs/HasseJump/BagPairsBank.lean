@@ -78,13 +78,12 @@ theorem final_wide (P : Poset) : demand P ≤ (finalTable P).length := by
   let bs := words (0 :: members P L g) (L+1)
   have lower : (panel P bs).length ≤ (finalTable P).length := by
     change _ ≤ (table P L (least P L) (P.code.N+1)).length
-    rw [table_length,keys]
+    conv_rhs => rw [table_length,keys,List.length_flatMap]
     have step : (panel P bs).length ≤ ((List.range (P.code.N+1)).flatMap block).length := by
-      rw [List.length_flatMap]
+      conv_rhs => rw [List.length_flatMap]
       exact sum_ge (List.mem_map.mpr ⟨0,List.mem_range.mpr (Nat.succ_pos _),rfl⟩)
-    refine step.trans ?_
-    rw [List.length_flatMap]
-    exact sum_ge (List.mem_map.mpr ⟨g,List.mem_range.mpr (Nat.lt_succ_of_le hg),rfl⟩)
+    exact step.trans (sum_ge (List.mem_map.mpr
+      ⟨g,List.mem_range.mpr (Nat.lt_succ_of_le hg),rfl⟩))
   have room : demand P ≤ bs.length := by
     unfold bs
     rw [words,List.length_map,List.length_cons,eq]

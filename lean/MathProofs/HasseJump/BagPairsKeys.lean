@@ -15,8 +15,7 @@ open District (words words_mem panel)
 variable (P : Poset) (L : ℕ)
 
 def keys : List (Pattern ℕ) :=
-  let ids := List.range (P.code.N+1)
-  ids.flatMap fun g => ids.flatMap fun a =>
+  (List.range (P.code.N+1)).flatMap fun g => (List.range (P.code.N+1)).flatMap fun a =>
     panel P (words (a :: members P L g) (L+1))
 
 def table (k j : ℕ) : Bank := (nextBank P k (keys P L))^[j] []

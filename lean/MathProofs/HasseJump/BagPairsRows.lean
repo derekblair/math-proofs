@@ -37,7 +37,8 @@ theorem count_eq (y z : Fin P.code.N) :
       (row (common P y z)).map Fin.val := by
     rw [neighbors,List.filter_filter,← List.map_coe_finRange_eq_range,List.filter_map,row,listing]
     refine congrArg (List.map Fin.val) (List.filter_congr fun x _ => Bool.eq_iff_iff.mpr ?_)
-    simp [Function.comp_def,common,Bool.and_eq_true,and_comm]
+    simp only [Function.comp_def,common,mem_filter,mem_univ,true_and,
+      Bool.and_eq_true,decide_eq_true_eq] <;> tauto
   rw [count,eq,List.length_map,row_length]
 
 variable (L : ℕ)
@@ -78,7 +79,8 @@ theorem members_eq (g : ℕ) : members P L g = (row (core P L g)).map Fin.val :=
   rw [members,Blocks.members_eq,List.filter_map]
   simp only [row,listing,List.filter_filter]
   refine congrArg (List.map Fin.val) (List.filter_congr fun x _ => Bool.eq_iff_iff.mpr ?_)
-  simp [Function.comp_def,mem_core,Leaf,Bool.eq_false_iff,and_comm]
+  simp only [Function.comp_def,mem_core,Leaf,Bool.not_eq_true',Bool.eq_false_iff,
+    Bool.and_eq_true,decide_eq_true_eq] <;> tauto
 
 theorem members_length (g : ℕ) : (members P L g).length = (core P L g).card := by
   rw [members_eq,List.length_map,row_length]
