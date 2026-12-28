@@ -36,7 +36,7 @@ theorem probe_ok (w : Bus (n+1)) (k : Bus (m+1)) (t b : List Bool) (p : ℕ) (q 
     probeCall n m r (context w k r t b p) (List.ofFn q) (List.ofFn d) := by
   let a := patchBits (marks (2+(n+1))) (marks (bankSize n m)) b (List.ofFn q) (List.ofFn d)
   have width : a.bits.length = bankSize n m := by
-    simp only [a,patchBits_eq,patch_eq,frames_length,bankSize]
+    simp only [a,patchBits_eq,patch_eq,frames_length] <;> rfl
   have clock : renewSocket (kit n m r) a.socket = kit n m r := by
     simp only [a,patchBits_eq,patch_eq,renew_eq]
   simp only [probeCall,walkLoad_eq]
@@ -50,7 +50,7 @@ theorem round_ok (w : Bus (n+1)) (k : Bus (m+1)) (t b : List Bool) (p : ℕ) (s 
   have tapes : (context w k r t b p).tapes = ready n m r t b p := rfl
   have same : ({(context w k r t b p) with tapes := ready n m r t b p} : Context) =
       context w k r t b p := rfl
-  simp only [roundCall,tapes,advance_eq,shiftMarker_eq,stage_eq,same,required_eq,allowed_eq]
+  simp only [roundCall,tapes,Decision.advance_eq,shiftMarker_eq,Decision.stage_eq,same,required_eq,allowed_eq]
   exact probe_ok w k t b p q (Pulse.clearAt (Pulse.shift m s).1 d) tc
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Room

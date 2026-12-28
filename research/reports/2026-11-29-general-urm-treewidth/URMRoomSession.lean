@@ -20,7 +20,7 @@ theorem screened (g : ℕ) (xs : List Bool) (a : Bool) :
 theorem check (B g : ℕ) (s : Dense.Streams m) (k : Bus (m+1)) (a : Request)
     (fee : ℕ) (input : s.input.length = g+bankSize (Nat.log 2 m+1+B) m)
     (code : s.tape.length = tapeBits (Nat.log 2 m+1+B) m s.steps) :
-    throughout (Nat.log 2 m+1+B) s.steps (Machine.check (m:=m) (marks B) s.tape
+    throughout (Nat.log 2 m+1+B) s.steps (Decision.Machine.check (m:=m) (marks B) s.tape
       s.input (List.ofFn s.force) (List.ofFn s.permit) (List.ofFn k) a fee) := by
   let n := Nat.log 2 m+1+B
   let b := (HeadTape.screen g s.input false).2
@@ -46,7 +46,7 @@ theorem check (B g : ℕ) (s : Dense.Streams m) (k : Bus (m+1)) (a : Request)
 theorem send (B g : ℕ) (s : Dense.Streams m) (k : Bus (m+1)) (a : Request)
     (input : s.input.length = g+bankSize (Nat.log 2 m+1+B) m)
     (code : s.tape.length = tapeBits (Nat.log 2 m+1+B) m s.steps) :
-    throughout (Nat.log 2 m+1+B) s.steps (Machine.send (marks B) s k a) := by
+    throughout (Nat.log 2 m+1+B) s.steps (Decision.Machine.send (marks B) s k a) := by
   rw [throughout]
   simp only [Decision.step,localCall,Delivery.sendTape_eq,sendWord_eq,true_and]
   exact check B g s k a _ input code
@@ -58,7 +58,7 @@ theorem named {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V}
     (Q D : Finset (Sym2 V)) (k : Bus (td.introEdges.card+1)) (v : Request) :
     let m := td.introEdges.card
     let p := (Handoff.named t B td a Q D).1.previous.result
-    throughout (Nat.log 2 m+1+B) p.program.value.steps (Machine.build t B td.nodeCount
+    throughout (Nat.log 2 m+1+B) p.program.value.steps (Decision.Machine.build t B td.nodeCount
       (Fintype.card V) (Allocation.namedInput B td a Q D) (marks B) k v) := by
   intro m p
   rw [throughout]

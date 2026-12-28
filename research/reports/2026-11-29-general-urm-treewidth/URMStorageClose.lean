@@ -37,12 +37,13 @@ theorem closeFiles_spec {v : Files} {n m : ℕ} {b s : List Bool}
   obtain ⟨done,price,space⟩ := Spindle.drain_eq v.regs.field.source
   rw [src] at price
   rw [List.append_nil] at out
+  simp only [closeFiles,Spindle.ForkStep.Turn.prepend_eq,Decision.DrainStep.emptyHead_eq]
   refine ⟨⟨bank,armed,clock,?_,a⟩,out,?_,?_,?_⟩
-  · simp only [closeFiles,Spindle.ForkStep.Turn.prepend_eq,Decision.DrainStep.emptyHead_eq,Spindle.cursor,saved,done]
-  · simp only [closeFiles,src]
-  · simp only [closeFiles,Spindle.ForkStep.Turn.prepend_eq,Decision.DrainStep.emptyHead_eq,Files.work,fee,price,add_assoc]
+  · simp only [Spindle.cursor,saved,done]
+  · simp only [src]
+  · simp only [Files.work,fee,price,add_assoc]
   · have zero : cells ⟨[],[]⟩ = 0 := rfl
-    simp only [closeFiles,Spindle.ForkStep.Turn.prepend_eq,Decision.DrainStep.emptyHead_eq,Files.space,size,Spindle.footprint,space]
+    simp only [Files.space,size,Spindle.footprint,space]
     rw [zero] at dst
     omega
 

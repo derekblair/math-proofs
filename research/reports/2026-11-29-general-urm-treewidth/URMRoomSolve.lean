@@ -6,7 +6,6 @@ open Spindle (Pack linked size cells)
 
 open Routing
 open Memory.Frame (marks marks_succ)
-open Decision.Sieve (sweep)
 
 /-- Count physical marks and both persistent packs. For the
 program cursor and the parser clocks count their live bits only. -/
@@ -19,10 +18,10 @@ def limit (n m r : ℕ) :=
     cellBits n m+m+r+(2+(n+1))+r
 
 def cut (u : Kit) (t b : List Bool) (j : ℕ) :=
-  (sweep (u.steps.take j) [] (startDeck u t b) 0).1.2
+  (Decision.Sieve.sweep (u.steps.take j) [] (startDeck u t b) 0).1.2
 
 def finalFiles (u : Kit) (t b : List Bool) :=
-  (terminal (sweep u.steps [] (startDeck u t b) 0).1.2).result
+  (terminal (Decision.Sieve.sweep u.steps [] (startDeck u t b) 0).1.2).result
 
 /-- Reserve the full mark head at every pause. At release
 the answer has its own physical head. -/
