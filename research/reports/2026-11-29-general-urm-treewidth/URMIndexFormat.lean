@@ -26,7 +26,7 @@ theorem cells_tail (k tail : List Bool) :
 theorem tape_cons (k : List Bool) (x : Operand w h n m) (xs : Entries w h n m)
     (tail : List Bool) :
     tape ((k,x)::xs) tail = row k x ++ tape xs tail := by
-  simp only [tape,row,label,List.append_assoc,List.cons_append,cells_tail]
+  rw [row,List.append_assoc,label,List.cons_append,cells_tail,tape]
 
 theorem label_length (k : List Bool) : (label k).length = 2*k.length+2 := by
   unfold label

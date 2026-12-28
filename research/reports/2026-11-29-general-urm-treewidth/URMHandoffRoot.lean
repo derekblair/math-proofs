@@ -45,8 +45,8 @@ theorem findRoot_eq (w h n m : ℕ) (key s : List Bool) :
 theorem first_hit (key k : List Bool) (x : Operand w h n m) (tail : List Bool)
     (hit : (KeyBits.Canon.compareBits key k).value = true) :
     (findRoot w h n m key (IndexTape.row k x ++ tail)).1.value = x := by
-  simp only [findRoot,TableTape.stageQuery_eq,IndexTape.row,IndexTape.label,
-    List.cons_append,List.append_assoc,IndexTape.cells_tail]
+  rw [IndexTape.row,List.append_assoc,IndexTape.label,List.cons_append,IndexTape.cells_tail]
+  simp only [findRoot,TableTape.stageQuery_eq]
   rw [visit]
   simp only [pop_eq,compareRow,IndexTape.inspect_eq,if_pos hit] <;> rfl
 
