@@ -9,7 +9,7 @@ abbrev Ranges := List (ℕ × ℕ)
 
 def Contains (xs : Ranges) (i : ℕ) := ∃ r ∈ xs, r.1 ≤ i ∧ i < r.2
 
-private theorem contains_cons (a b : ℕ) (xs : Ranges) (i : ℕ) :
+theorem contains_cons (a b : ℕ) (xs : Ranges) (i : ℕ) :
     Contains ((a,b) :: xs) i ↔ a ≤ i ∧ i < b ∨ Contains xs i := by
   constructor
   · rintro ⟨r,mem,le,lt⟩
@@ -69,6 +69,7 @@ private theorem count_aux (limit : ℕ) (xs : Ranges) (lo hi : ℕ) (u : Finset 
         have lt := (front i (by omega)).mp hn
         omega
       have size : v.card = u.card + (b - max hi a) := by
+        change (u ∪ Finset.Ico (max hi a) b).card = _
         rw [Finset.card_union_of_disjoint disjoint,Nat.card_Ico]
       rw [← size] at ok
       obtain ⟨s,sub,card,exactly⟩ := ih a (max hi b) v bound last ok
@@ -97,7 +98,7 @@ theorem count_full {limit n : ℕ} {xs : Ranges} (ok : count limit xs = some n) 
   constructor
   · intro eq i lt
     have all : s = Finset.range limit :=
-      Finset.eq_of_subset_of_card_le sub (by rw [size,eq,Finset.card_range])
+      Finset.eq_of_subset_of_card_le sub ((Finset.card_range limit).trans (size.trans eq).symm).le
     exact (mem i).mp (by rw [all]; exact Finset.mem_range.mpr lt)
   · intro all
     have full : Finset.range limit ⊆ s :=
