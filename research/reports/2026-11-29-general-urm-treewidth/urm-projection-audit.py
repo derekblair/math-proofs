@@ -102,6 +102,77 @@ def masks():
     print("Boundary projection masks", stats)
 
 
+def recount_joins():
+    """Parallel occurrences force losses, including at tied canonical keys.
+
+    These are synthetic local inputs. The two orders of enumeration share
+    the numbered forest scan, but only one reads the projection circuit.
+    """
+    stats = Counter()
+    mirror = slots.mirror
+    contract = mirror.contract
+    kept = set()
+
+    def trace(vertices, terminals, forest, counters):
+        contract(vertices, terminals, forest, counters)
+        kept.clear()
+        kept.update(forest)
+
+    def indexed_row(row):
+        bag, edges = row
+        tokens = [max(r, 0) for r, _ in bag] + [r for _, _, r, _ in edges]
+
+        def below(rank):
+            return sum(r < rank for r in tokens)
+
+        return (tuple((below(r) if r >= 0 else -1, d) for r, d in bag),
+                tuple((x, y, below(r), f) for x, y, r, f in edges))
+
+    def compare(left, right):
+        b = len(left[0])
+        active = [r >= 0 for r, _ in left[0]]
+        codes = sorted(mirror.join_codes(left, right))
+        assert len(set(codes)) == len(codes)
+        assert codes == sorted(mirror.all_codes(left, right))
+        stats.update(pairs=1, codes=len(codes))
+        actual, expected = [], []
+        with patch.object(mirror, "contract", trace):
+            for code, result in slots.combine_details(left, right, Counter(), present=indexed_row):
+                it = iter(code)
+                ranks = [next(it) if on else 0 for on in active]
+                labels = list(it)
+                mask = [i in kept for i in range(len(labels))]
+                sign, _ = project(7*b+1, ranks, labels, active, active, mask)
+                key = producer.canonical(b, producer.keys.tag(result.row))
+                assert sign == result.signed()[1]
+                assert key == slots.least(result.row)
+                actual.append((code, key, sign))
+        with patch.object(mirror, "join_codes", mirror.all_codes):
+            for code, result in slots.combine_details(left, right, Counter()):
+                count = len(mirror.signed.values(*result.row))
+                loss = len(set(code))-count
+                assert loss >= 0
+                expected.append((code, result.row, (-1)**loss))
+                stats["multiple losses"] += loss > 1
+                stats["negative"] += loss % 2
+        assert sorted(actual) == sorted(expected)
+        stats["emitted"] += len(actual)
+        stats["rejected"] += len(codes)-len(actual)
+        positive = {key for _, key, sign in actual if sign == 1}
+        negative = {key for _, key, sign in actual if sign == -1}
+        stats["opposite sign keys"] += len(positive & negative)
+
+    for padding in (0, 1):
+        bag = ((3, 0),)*4 + (slots.OFF,)*padding
+        rows = [slots.least((bag, ()))]
+        for a, b, f, g in product(range(3), range(3), range(2), range(2)):
+            rows.append(slots.least((bag, ((0, 1, a, f), (2, 3, b, g)))))
+        for left, right in product(sorted(set(rows)), repeat=2):
+            compare(left, right)
+    assert all(stats[k] for k in ("negative", "multiple losses", "rejected", "opposite sign keys"))
+    print("Canonical join recount", stats)
+
+
 class SignedRow(NamedTuple):
     row: tuple
     sign: int
@@ -171,6 +242,7 @@ def replay(edges, bags, stats):
 def main():
     indexed()
     masks()
+    recount_joins()
     stats = Counter()
     replay([], [()], stats)
     pairs = list(combinations(range(3), 2))

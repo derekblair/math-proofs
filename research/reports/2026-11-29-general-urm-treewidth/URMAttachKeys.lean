@@ -25,7 +25,7 @@ theorem place_keys (s : Buffer w h n m) (x : Operand w h n m)
       obtain ⟨rfl,tail⟩ := eq
       have cmp : compareBits (encodeKey u) (encodeKey v) = equalKey u v := rfl
       by_cases ok : (equalKey u v).value = true
-      · simp only [placeBits,cmp,remember,if_pos ok,List.map_cons]
+      · simp only [placeBits,cmp,remember,if_pos ok,List.map_cons,tail]
       · simp only [placeBits,cmp,remember,if_neg ok,List.map_cons,ih xs tail]
 
 theorem node_keys (s : Buffer w h n m) (us : List (State b))
