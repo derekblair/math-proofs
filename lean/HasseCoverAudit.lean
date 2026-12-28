@@ -317,6 +317,14 @@ import HasseEntrySquare
 import HasseHeaderWalk
 import HasseStepIndex
 import HasseEntryIndex
+import HasseStepProjection
+import HasseSiteProjection
+import HasseSiteFrame
+import HassePairedEvent
+import HasseProjectionTimes
+import HasseCallProjection
+import HasseProjectionReplay
+import HassePairedProjection
 import HassePairedSlice
 import HassePairedPath
 import HassePairedObservation
@@ -577,6 +585,14 @@ open Lean
     `HasseHeaderWalk,
     `HasseStepIndex,
     `HasseEntryIndex,
+    `HasseStepProjection,
+    `HasseSiteProjection,
+    `HasseSiteFrame,
+    `HassePairedEvent,
+    `HasseProjectionTimes,
+    `HasseCallProjection,
+    `HasseProjectionReplay,
+    `HassePairedProjection,
     `HassePairedSlice,
     `HassePairedPath,
     `HassePairedObservation,
@@ -4026,6 +4042,25 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_step
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_distinct
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_pause
+#print axioms HasseCounting.Stack.Replay.Projection.decode_length
+#print axioms HasseCounting.Stack.Replay.Projection.lookup_eq
+#print axioms HasseCounting.Stack.Replay.Projection.Represents.append
+#print axioms HasseCounting.Stack.Replay.Projection.singles_spec
+#print axioms HasseCounting.Stack.Replay.Projection.of_site
+#print axioms HasseCounting.Stack.Flow.code_avoids
+#print axioms HasseCounting.Stack.Site.preserves
+#print axioms HasseCounting.Stack.SampleSweep.Segment.interpolation_avoids
+#print axioms HasseCounting.Stack.SampleSweep.Segment.preserve_caller
+#print axioms HasseCounting.Stack.SampleSweep.Segment.duration_runs
+#print axioms HasseCounting.Stack.SampleSweep.Segment.call_blocks
+#print axioms HasseCounting.Stack.SampleSweep.Segment.project_from
+#print axioms HasseCounting.Stack.SampleSweep.Segment.project_schedule
+#print axioms HasseCounting.Stack.SampleSweep.Segment.paired_blocks
+#print axioms HasseCounting.Stack.SampleSweep.Segment.paired_block_ticks
+#print axioms HasseCounting.Stack.SampleSweep.Segment.paired_block_lookup
+#print axioms HasseCounting.Stack.SampleSweep.Segment.paired_block_fold
+#print axioms HasseCounting.Stack.SampleSweep.Segment.antichain_blocks
+#print axioms HasseCounting.Stack.SampleSweep.Segment.paired_blocks_zero
 #print axioms HasseCounting.Stack.SampleSweep.Segment.slice_linked
 #print axioms HasseCounting.Stack.SampleSweep.Segment.paired_log_slice
 #print axioms HasseCounting.Stack.SampleSweep.Segment.paired_slice_fold

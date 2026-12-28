@@ -25,13 +25,16 @@ inductive Event
   | direct (edge : PairedEdge)
   | inside (phase : Phase) (src dst : Store Bus)
 
-def observeEdge (e : PairedEdge) : Event :=
-  let inside := fun stage => Event.inside stage (caller e.1.stk) (caller e.2.stk)
-  match e.1.l.bind pairedSite.read with
+def phaseOf : pairedInterpolation.Lbl → Phase
+  | .inl _ => .grid
+  | .inr (.inl _) => .production
+  | .inr (.inr _) => .reconstruction
+
+def eventAt (e : PairedEdge) : Option pairedInterpolation.Lbl → Event
   | none => .direct e
-  | some (.inl _) => inside .grid
-  | some (.inr (.inl _)) => inside .production
-  | some (.inr (.inr _)) => inside .reconstruction
+  | some x => .inside (phaseOf x) (caller e.1.stk) (caller e.2.stk)
+
+def observeEdge (e : PairedEdge) : Event := eventAt e (e.1.l.bind pairedSite.read)
 
 def constantEvent (phase : Phase) (s : Store Bus) := Event.inside phase s s
 
