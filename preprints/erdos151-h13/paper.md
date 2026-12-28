@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–489 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–495 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -5293,6 +5293,60 @@ At e = 127 and s = 39, §443 gives t ≤ 4. Since p ≤ 24 and 2t + p ≥ 29 we 
 ### 489   The four tests
 
 The counts for 126 through 130 edges are now 401, 388, 306, 199 and 93. The total is 1,387 in source or 1,381 with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# A missed triple costs two rows
+
+## Seven triples and at least three doubles at 127 edges
+
+### 490   Two paths outside the missed triple
+
+Take e = 127, s + 2t + p = 75 and t + p ≤ 24. By §396 there are seven triples T, no larger labels and D = 27 − t − p ≥ 3 doubles. Suppose s ≥ 47 and a triple x has no neighbor in T. Write X for its label.
+
+Section 401 supplies two blocks with centers a and b whose partitions cover every label except X. If X fits too, §317 gives s ≤ 44. Hence the blocks are disjoint from x. Each uses at least three triples, so each has just three. Each center sees two leaves with complementary label. Its own label occurs only once.
+
+### 491   A pair in each center label
+
+Write K and J for the labels of a and b. All doubles see x by §396, so their pairs avoid X. Each leaf needs two spare units. At most one of the four units can come from outside the doubles. Thus a double sees a leaf in each block, allowing different doubles for the two blocks. Its pair lies in the corresponding center label.
+
+In particular both K and J contain at least two marks outside X. We show that two rows have length at most seven. Since the other four have length at most eight, this contradicts s ≥ 47.
+
+---
+
+# Where the two short rows occur
+
+## The intersection of the center labels
+
+### 492   At least two common marks
+
+Take a mark r in K ∩ J. If r lies outside X, removing x leaves its row unchanged. The two partitions cover every remaining label. By §317 the length of the row is at most 9 − |K ∩ J|, hence at most seven.
+
+If r lies in X, no double carries it. Neither of the two complementary leaf labels contains r. Only x, a, b and at most four private vertices can carry it. Thus every common mark has a short row in this case.
+
+### 493   At most one common mark
+
+The pair inside K from §491 contains a mark r outside J. Since r also lies outside X, apply §317 to the cell K ∖ J, which has at least two marks. This gives a row of length at most seven. Interchanging K and J gives another such row in J ∖ K. The two marks are distinct.
+
+This proves s ≤ 46 whenever a triple misses T under the hypotheses of §490. The same bound for a missed double follows from §397.
+
+---
+
+# Two disjoint pairs in the fork
+
+## The case of 47 incidences
+
+### 494   One pair crosses the center
+
+With s ≥ 47 as in §490, every vertex carrying at least two marks meets T. By §398 the triples form a path on three vertices and two isolated edges. Write K for the center label. A double seeing a leaf has pair P inside K by §399.
+
+Each end of an isolated edge needs a double neighbor. All doubles meeting the same end have equal pairs, since two pairs inside three marks overlap and §398 applies. Doubles meeting opposite ends have disjoint pairs. Every double sees one end. Thus there are just two pairs P and Q.
+
+The pair Q cannot lie in K. Suppose it lies outside K. On each isolated edge the label containing P avoids Q, so its third mark lies outside K, since that label differs from K. Only one mark lies outside K and Q together. The two labels would agree, contradicting the distinct blocks. Thus Q has one mark on each side of K.
+
+### 495   The remaining multiplicities
+
+By §399 we have s ≤ 47 and by §374 four doubles are impossible in the fork. Thus D = 3, p = 20 and t = 4. Either P or Q occurs twice. With the center fixed and the two isolated edges ordered and oriented, the row checks allow 72 choices for each multiplicity. This restriction leaves the totals in §489 unchanged. At (3,22,47) there are only two doubles and the alternative of §403 remains. Lean is UNVERIFIED. All four formal tests and general Erdős #151 remain open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

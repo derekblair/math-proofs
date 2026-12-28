@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--489}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--495}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -88,7 +88,10 @@ $(5,21,39)$ and give the two possible inventories with at least
 five blanks and $39$ incidences in the sparse interval.
 Sections 480--481 include the endpoint with $131$ edges.
 Sections 482--489 compare the degree deficit with the gain
-in restoration at $127$ edges.
+in restoration at $127$ edges. Sections 490--495 force a path
+and two isolated edges at $47$ incidences with seven triples
+and at least three doubles, and determine the positions of
+the two distinct double labels.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -6981,9 +6984,90 @@ edges Section 480 reduces the list from $31$ to $30$.
 The external list stays at $28$ since Section 183 had
 already excluded this case. At $132$ edges three remain.
 
+\section*{Two short rows (Sections 490--493)}
+
+Let $e=127$, $s+2t+p=75$ and $t+p\le24$. By Section 396
+there are seven triples $T$, no larger labels and
+$D=27-t-p\ge3$ doubles. A row is short here if its length
+is at most seven.
+
+\begin{lemma}
+If some $x\in T$ has no neighbor in $T$, then $s\le46$.
+\end{lemma}
+\begin{proof}
+Suppose $s\ge47$. Write $X$ for the label of $x$.
+Section 401 gives two centers $a,b$ in distinct blocks
+with labels $K,J$ such that every label apart from $X$ lies
+on a side of one of the two partitions. If $X$ also fits,
+Section 317 gives $s\le44$. Each block therefore uses exactly
+three of the remaining six triples, since a center has at least
+two neighbors in $T$. Only the center has its label, and the
+two other vertices have the complementary label.
+
+Each of these leaves sees at least two spare units by Section 396.
+The doubles pay at least three of the four units, so each leaf
+sees a double. Every double sees $x$. Consequently each of $K,J$
+contains a pair avoiding $X$.
+
+A mark outside $X$ in a cell of size $c$ has row length at most
+$9-c$ by Section 317 applied after deleting $x$. Indeed, the row
+does not change, and the two sides through the mark have union of
+size $6-c$. If $|K\cap J|\ge2$, every mark in this intersection
+has a short row. For a mark also in $X$, the only possible entries
+are $x,a,b$ and at most four private vertices, since all doubles
+avoid $X$ and all leaves avoid this mark. For any other common
+mark use the cell bound.
+
+If $|K\cap J|\le1$, the pair in $K$ avoiding $X$ supplies a mark
+in $K\setminus J$ outside $X$. The pair in $J$ supplies another
+in $J\setminus K$. Both cells have size at least two. In either
+case we have two distinct short rows, so $s\le2\cdot7+4\cdot8=46$.
+\end{proof}
+
+\section*{The fork at equality (Sections 494--495)}
+
+\begin{proposition}
+Under the same numerical hypotheses, $s\ge47$ forces
+$(t,p,s,D)=(4,20,47,3)$. The triples induce a path on three
+vertices and two isolated edges. The doubles carry two disjoint
+pairs. One lies in the center label and the other meets that
+label in exactly one mark.
+\end{proposition}
+\begin{proof}
+The lemma and Section 397 force every vertex with at least two
+marks to meet $T$. Sections 398--399 give the asserted graph
+and $s\le47$. Section 374 rules out four doubles in this graph,
+and the spare budget gives $D\le4$. Hence $D=3$ and
+$s=21+2D+p=47$, giving $p=20$ and $t=4$.
+
+Let $K$ now denote the center label of the path. A leaf sees
+a double with pair $P\subset K$. On an isolated edge both
+ends need double neighbors and every double meets one end.
+Pairs on the same end lie in the same three marks, so they
+overlap and agree by Section 398. Pairs on opposite ends
+are disjoint. Write $Q$ for the second pair.
+
+Clearly $Q\not\subset K$. If $Q$ avoids $K$, each isolated
+edge has one label containing $P$ and avoiding $Q$. Its third
+mark lies outside $K$, as the edge is outside the path block.
+There is only one mark outside $K\cup Q$, so these two labels
+agree. This puts both isolated edges in the same block,
+a contradiction.
+\end{proof}
+
+With $X$ fixed the check \texttt{missed\_centers.py} finds $63$
+assignments of the center labels and three double labels under
+the relaxed contact conditions. All give at most $46$ incidences.
+For the fork, fix the center and retain the order and orientation
+of the two isolated edges. Of $195840$ trials, $72$ remain for
+each choice of which pair occurs twice. These counts describe
+necessary conditions. The totals of Section 489 are unchanged.
+With only two doubles at $(3,22,47)$ the alternative in Section
+403 remains open.
+
 \medskip
 \noindent Tranche 76 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 489.
+coordinator builds through Section 495.
 \end{document}
