@@ -1097,8 +1097,15 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDirectSave \
         URMDirectControl \
         URMDirectPrefix \
+        URMDirectField \
+        URMDirectEngine \
+        URMDirectCallbacks \
         URMDirectInput \
         URMDirectSettlement \
+        URMDirectSettlementPause \
+        URMDirectSettlementDrive \
+        URMDirectSettlementHeads \
+        URMDirectSettlementChain \
         URMDirectSettlementTree \
         URMDirectSettlementInput \
         URMDirectSpace \
@@ -1137,6 +1144,6 @@ for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundar
     urm-room-audit.py urm-needle-audit.py urm-emit-tree-audit.py \
     urm-relay-audit.py urm-span-audit.py urm-feed-audit.py urm-feed-load-audit.py urm-roster-audit.py \
     urm-slot-supply-audit.py urm-peak-audit.py urm-offer-audit.py urm-align-audit.py urm-align-bound-audit.py \
-    urm-reload-audit.py urm-inside-audit.py urm-wire-audit.py urm-direct-audit.py urm-through-audit.py; do
+    urm-reload-audit.py urm-inside-audit.py urm-wire-audit.py urm-direct-audit.py urm-through-audit.py urm-settlement-audit.py; do
   python3 "$dir/$file"
 done
