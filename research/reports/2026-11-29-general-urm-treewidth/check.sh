@@ -416,6 +416,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStreamReturnSpace \
         URMStreamReturnTape \
         URMStreamFrameNode \
+        URMStreamSavedFields \
+        URMStreamSavedCost \
         URMStreamReturnStep \
         URMStreamReturnRun \
         URMStreamReturnStop \
