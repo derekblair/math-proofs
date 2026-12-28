@@ -10785,4 +10785,647 @@ schedules. A full machine bit-time theorem still needs
 the remaining implementation costs, uniform width
 bounds and a fast way to share work across pins.
 \endgroup
+
+\page{Growing a bit bank from the empty array}
+\begingroup\small
+Return to Section 207 and write $d_x=\lceil\log_2(x+1)\rceil$.
+A bank with an $A$-bit cursor starts at capacity zero.
+Given a representable end $z$, compare the capacity $C$
+with $z$. On $C<z$ replace the block by one of length
+$x=2C+1$ and repeat. After $j$ replacements $C+1=2^j$.
+Thus $C+1<2^A$ on a miss implies $j<A$ and $x<2^A$.
+There is room for the last test in $A+1$ comparisons,
+including when $A=0$ (\code{Ready.reach\_spec}).
+
+\head{Replacement.}
+Request a separate block, fill it with zeros with the
+bounded cursor and retreat from $C$ to copy every old bit,
+including dirty slack. Retire the old block. This preserves
+the whole old interval and leaves zeros beyond it. Both
+properties compose over successive replacements.
+
+Let $y$ be the largest end reached so far and $K$ the
+current capacity. The last miss gives $y\le K\le2y$,
+including the empty case by initialization. Hence
+$j=d_y$ and $K=2^j-1$. The sums over replacements and
+the maximum simultaneous space in bit arrays are
+\[
+  \text{copies}=K-j,\qquad \text{fills}=2K-j,\qquad
+  \text{peak}=K+\lfloor K/2\rfloor\le3y
+\]
+by \code{Sized.totals}. The arrays have separate address spaces.
+
+\head{Charge.}
+A transfer costs $A+2$. Per replacement charge $A+1$
+for the successful test and branch, $2A+3$ for the
+block operations of Section 171 including the final
+borrow test, and $2(A+2)+A+1$ per copied bit.
+The fill with its own cursor costs $x(3A+3)+4A+2$.
+The cumulative charge $G$ therefore satisfies
+\[
+        G+2j=(9A+11)K+Aj,\qquad G\le(20A+22)y .
+\]
+Indeed the copy and fill counts give the equality,
+and $j\le K\le2y$ gives the inequality.
+The equality holds also for increments of all three
+quantities, with nonnegative increase in $G$
+(\code{Reached.increment}, \code{Reached.mono}).
+Charge the final capacity comparison separately on
+each call, including a call with no replacement.
+\endgroup
+
+\page{Reserving a pool in a growing bank}
+\begingroup\small
+At frontier $k$ reserve $m$ handles and $c$ payload bits.
+Use the checked computation of Section 207 with
+\[
+ Z=md_c+c,\qquad z=k+Z,\qquad R=(2d_m+2)A .
+\]
+An overflow at $z\ge2^A$ pays $R$ and leaves the bank
+untouched. Otherwise pay $D_A(m)=R+A+1$ including
+the last comparison, and add the increase in $G$.
+From the empty bank both slices start at zero without a
+second fill. With $P(m,c)=3md_c+2c$, a run of $h$ edits
+uses at most
+\[
+           D_A(m)+(20A+22)z+(A+2)hP(m,c)
+\]
+including the price of an addressed transfer on every
+editor probe (\code{execute\_spec}).
+
+\head{A known history.}
+Let $J,Y$ be the two maxima of the length calculation in
+Section 203. There exist capacities accepting the history
+exactly when every insertion has positive width and
+$d_{k+Jd_Y+Y}\le A$. Indeed a successful reservation
+leads to exactly the empty pool of those dimensions.
+The previous necessity argument therefore applies, and
+choosing $m=J,c=Y$ attains the width. The overlap in
+Section 215 requires no larger cursor on either port
+(\code{execute\_width}, \code{planned\_spec}).
+
+\head{Reuse.}
+Suppose the bank is retained after returning a region.
+For old capacity $C$, erase just
+\[
+                u=\max(0,\min(z,C)-k)
+\]
+bits from $k$. All further bits up to $z$ came from
+the fresh suffix. This gives $u$ writes and $uA$
+cursor columns. The reservation and growth tests together
+return $R+(\Delta j+1)(A+1)$ columns before erasure.
+The $\Delta j$ successful tests are already in $\Delta G$.
+
+Every old address below $k$ survives both growth and
+erasure. In particular a lower pool survives an upper
+reservation followed by any finite history in the upper
+pool (\code{nested\_play}). Ownership and the test for
+return at the frontier are as in Section 209.
+\endgroup
+
+\page{Moving the live part of a pool}
+\begingroup\small
+Suppose $L$ bits are live in a pool with $m$ handles and
+capacity $c$. A new pool of dimensions $(s,d)$ can receive
+the entire directory when $s\ge m$ and $d\ge L$.
+This permits a smaller length field even when the old pool
+has dirty data beyond its live prefix.
+
+\head{Guard.}
+Compare $s$ with $m$ at width $\max(d_s,d_m)$ and
+stop on $s<m$. Compare $d$ with $c$ at width
+$\max(d_d,d_c)$. Only when $d<c$ run the bounded
+sum of Section 209 on the source and compare $d$ with
+the result. This adds $md_c$ probes and
+$m(A+d_c)+d_c$ columns. The test accepts precisely
+under the two conditions above (\code{Image.moveGate\_eq}).
+
+\head{Transfer.}
+Start with a separate zero pool. Read each of the first
+$m$ lengths, write it in $d_d$ bits and accumulate the
+total. Each length and every partial sum is at most
+$L\le d$. Copy the first $L$ payload bits in order.
+Excluding the guard, the probe count is exactly
+\[
+                         m(d_c+d_d)+2L .
+\]
+The remaining directory cells are zero. For every old
+handle the sum of the preceding lengths and its own length
+agree with the old values. Thus every guarded read agrees,
+including an incorrect width or an out-of-range handle.
+The extra handles are vacant. The first gap is unchanged
+even if it was the sentinel $m$ of a full directory
+(\code{Retabled.read\_eq}, \code{Retabled.gap\_eq}).
+
+\head{Retry.}
+If the old gap is below $s$ and $w>0$ with $L+w\le d$,
+inserting the requested word now succeeds at that gap.
+All other reads remain unchanged and the edit adds at
+most $P(s,d)$ probes (\code{Image.retry\_spec}).
+
+Among $22\,920$ finite trials the guard permitted $5\,556$
+moves, including $774$ to narrower fields. The comparison
+tested $223\,003$ reads and $3\,329$ successful retries.
+\endgroup
+
+\page{Switching banks during a signed call}
+\begingroup\small
+After the guard of Section 217, reserve the destination
+at zero with a new cursor of $B$ bits. Write $Z=md_c+c$
+and $Z'=sd_d+d$. The exact success condition is
+\[
+                      s\ge m,\qquad d\ge L,\qquad Z'<2^B
+\]
+(\code{migrate\_iff}). On either failure the destination
+is empty. Neither branch writes the source.
+
+\head{Overlap.}
+Let $y$ be the largest end in the source bank. During
+growth of the new bank retain the source, for a peak
+of at most $2y+3Z'$ bits. Count the source guard,
+then copy into the new bank. Even with the extra scan
+of a shrinking directory, the probes are at most
+\[
+            md_c+m(d_c+d_d)+2L\le2Z+Z' .
+\]
+Write $g$ for the guard columns of Section 217.
+The remaining charge including those columns is at most
+$g+D_B(s)+(20B+22)Z'$ (\code{migrate\_price}).
+
+\head{Signed output.}
+Start the first bank at zero with $Z<2^A$, $m\ge1$
+and $c$ at least the graph page width. Store the page
+at handle zero and perform $h$ arbitrary edits omitting
+release of that handle. For a destination with $s\ge m$
+and $d\ge c$ the first two tests always succeed.
+Assume $Z'<2^B$. The preserved read gives the same
+page at the new port. Read it, release the handle and
+resume the signed calculation under Section 210's
+hypotheses. All $(2+p)n$ entries are recovered.
+
+In the signed estimate keep one local setup, the page,
+solver and output terms and use the following pool charge
+from \code{switching\_profile}.
+\[
+ \begin{aligned}
+  &D_A(m)+(20A+22)Z+(h+2)P(m,c)\\
+  &\quad{}+2Z+Z'+g+D_B(s)+(20B+22)Z'+2P(s,d).
+ \end{aligned}
+\]
+As in Section 210 this adds editor probes directly to
+the schedule. Only the block charges include their full
+transfer price here.
+\endgroup
+
+\page{Attaining the two maxima online}
+\begingroup\small
+Start with $m=c=0$ and an empty array. For a request of
+width $w>0$, scan the directory for the first vacancy $i$
+and sum the lengths to obtain $L$. Use $i=m$ when full.
+Set
+\[
+        s=\max(m,i+1),\qquad d=\max(c,L+w).
+\]
+Keep the bank if neither dimension changes. Otherwise
+start a fresh bank at zero with cursor width
+$d_{sd_d+d}$ and move the live part. The choice of
+dimensions implies both guard inequalities. Insert at
+$i$ in either case. A release retains both capacities,
+including a release at an absent index.
+
+\head{Prefix invariant.}
+The lengths agree with the reference history. In fact,
+the two scans return its gap and sum, the move preserves
+both and the new word occupies exactly that gap. A release
+changes just the indicated length if it is present.
+On insertion the new maxima include $i+1$ and $L+w$.
+On release neither maximum increases. Thus after any
+prefix the two capacities are exactly $J,Y$ of Section 203
+for that prefix (\code{Present.edit\_spec}, \code{Valid.run}).
+
+\head{Space and charge.}
+For the full history put $Z=Jd_Y+Y$, $A=d_Z$.
+The final bank has $2^A-1$ bits. Throughout the run
+the source occupies at most $2Z$ bits and a replacement
+needs at most $3Z$ including its own temporary overlap.
+The two scans cost at most $2Z$ probes. The move fits
+within $3Z$ probes and the edit uses at most $P(J,Y)$.
+Adding the fresh bank allowance gives a total for $h$
+operations of at most $hF$ where
+\[
+                F=(20A+27)Z+D_A(J)+P(J,Y)
+\]
+(\code{history}). This charges a move even on a hit.
+Successive record lengths can force a move at every
+insertion.
+
+For example insert the two-bit word $1$ and the
+five-bit word $21$, release zero and insert the four-bit
+word $12$. The maxima are $2,9$, so $Z=17$ and $A=5$.
+The finite model uses $31$ final bits, a peak of $61$,
+$129$ probes outside provisioning and a charge of $2\,943$.
+\endgroup
+
+\page{A signed call without initial capacities}
+\begingroup\small
+Form a single local page as in Section 210. Put its encoded
+word first in an online history. Its positive width gives
+a successful insertion at handle zero. Permit any further
+positive insertions and arbitrary releases other than
+release of zero. This places no bound in advance on the
+number or sizes of the later words.
+
+\head{Suspension.}
+Save the handle and the fees of the local calculation.
+Every subsequent insertion uses another gap, even after
+moving the pool. A release at another index preserves the
+guarded read of the saved word. Induction along the
+history therefore preserves that word through any number
+of address width changes (\code{Held.drive},
+\code{first\_word}). The most recent capacities and bank
+suffice for the final read.
+
+\head{Retirement.}
+Read the page, close the handle and use Section 210's
+signed solver and output procedure. Under the same graph,
+order and weight hypotheses the output consists of all
+$(2+p)n$ signed entries and the new image has handle
+zero vacant. For $h$ commands including the first insertion
+use the maxima and $F$ of Section 219. The pool charge
+in Section 218 can now be replaced by
+\[
+                          hF+2P(J,Y) .
+\]
+This keeps one local setup and pays for the final read
+and release (\code{online\_profile}).
+
+\head{Independent checks.}
+On $2\,401$ short and six longer histories the online
+calculation agreed with reference sizing at all $9\,688$
+prefixes. It made $5\,271$ moves. A separate relocation
+check moved each of $70$ suspended graph pages twice
+and compared $840$ signed entries and $280$ sums with
+enumeration. This check bypasses the modular solver.
+
+Sections 215--220 are \textbf{PARTIAL} and \textbf{UNVERIFIED}.
+The model assumes raw block requests and retirement.
+The peak counts bit arrays alone. Computing new widths,
+managing registers and suspended metadata, page conversion,
+temporary space and the remaining control and address
+charges are open. A reused handle denotes its current
+occupant.
+\endgroup
+
+\page{Filtering pins by directed degrees}
+\begingroup\small
+Consider the blocked signed injection profile of Section 214
+with $p\ge3$ and $r\ge1$. Let $e$ count the raw list entries
+and $a$ the distinct directed arcs. After removing repetitions define
+\[
+ X=\{x:d^+(x)\ge p\},\quad Y=\{y:d^-(y)\ge p\},\quad
+ Z=\{z:d^+(z)>0,\ d^-(z)>0\}.
+\]
+Every nonzero summand uses an image in $X$ at its first
+endpoint, one in $Y$ at its second and $p$ distinct members
+of $Z$ in the middle. Indeed each of the $p$ directed paths
+starts and ends at the same two endpoints and uses its own
+intermediate vertex (\code{degree\_sites}).
+
+\head{Rejection.}
+Retain the guard of Section 122. Also require $|Z|\ge p$
+and a nonzero weight in the appropriate set in every role.
+Failure makes all entries zero, even with signed weights.
+Skip the comparisons of middle rows and the whole host solve
+(\code{pinGate\_zero}). This test can pass on an input with
+no injections.
+
+\head{A smaller set of queries.}
+On success retain just the pins of Section 123 that lie in
+the appropriate set. There is at least one first-endpoint pin.
+For every output use the representative at that vertex,
+filling a missing key with zero. Either the representative
+weight vanishes or the site is impossible. In both cases
+its entry vanishes, and the exchange identity still applies
+(\code{restoreSparse\_eq}).
+
+If $L$ middle rows represent themselves and $u$ weights are
+nonzero, the number $s$ of retained pins satisfies
+\[
+\begin{aligned}
+ s&\le\min\{u,|X|+|Y|+L|Z|\}\\
+  &\le\min\{u,2\min(n,\lfloor a/p\rfloor)+L\min(n,a)\}\\
+  &\le 2\min(n,\lfloor e/p\rfloor)+p\min(n,e).
+\end{aligned}
+\]
+Both degree sums equal $a$. Each endpoint set therefore uses
+at least $p$ arcs per vertex on its own side
+(\code{sparsePins\_support}, \code{sparsePins\_raw}).
+\endgroup
+
+\page{The cost of the degree pass}
+\begingroup\small
+Put $h=\lceil\log_2 n\rceil$, $d=\lceil\log_2(n+1)\rceil$,
+with the usual zero convention. A transfer of a $d$-bit word
+at a $d$-bit address costs $U=2d+1$. Use the single
+duplicate-eliminating panel of Section 137. Its row lengths
+give the outgoing counts. Initialize $n$ incoming counters to
+zero and for each key in a row increment its target counter
+with a $d$-column adder.
+
+\head{Capacity.}
+Before visiting a source there are fewer than $n$ previous
+sources. No key appears twice in this row, so its old count
+is at most the number of previous sources. The increment
+is at most $n<2^d$. By induction over rows the final count at
+each target is the number of distinct sources listing it
+(\code{bumpPins\_spec}, \code{buildPins\_spec}).
+
+Reserve $R=3U+h+2$ per row for initialization, lookup and
+degree storage, and $J=3U+2d+1$ per distinct arc for the key
+read, counter read and write, increment and row scan.
+The survey charge equals the panel charge plus $nR+aJ$.
+Using the raw count gives the upper bound
+\[
+       V=(n+e)(3(h+1)+1)+n(h+2)+nR+eJ
+\]
+(\code{surveyPins\_spec}, \code{surveyPins\_le}).
+
+\head{Screening the coordinates.}
+The schedule reserves
+\[
+              W=n(2U+5d+4)+d+1+(2+p)(5n+1)
+\]
+for the two degree reads at each vertex, threshold and
+middle-count work, support flags and filtering. These are
+allowances. The physical layout and full control for testing
+and gathering have yet to be costed.
+
+Both branches pay the original magnitude probes and guard,
+$V+W$ and the dense copy. On acceptance also pay the row
+comparison and key charges of Section 123 and one joint
+solve on the surviving set (\code{writeSparse\_spec}).
+
+\head{Finite checks.}
+On $4\,194$ inputs the filter rejected $3\,954$, including
+$3\,882$ that passed the original guard. On the $240$
+accepted inputs, $4\,443$ representative pins reduced to
+$2\,772$. All $104\,466$ entries and $21\,066$ row sums
+agreed with signed enumeration. Two examples used the
+earlier modular checker for $221$ residues across $26$
+openings. The others used pinned sums or the rejection rule.
+\endgroup
+
+\page{The incremental price of a retained pin}
+\begingroup\small
+Keep the widths $b,K$ and the coefficients of Section 214.
+For $j$ rounds write $C$ for the common arithmetic per
+round in Section 121, $D$ for the private arithmetic and
+$B=K+3b+1$ for the four shared inputs in bits. The shift
+register without CRT fields costs
+$U_j=j(14bj+4b+6)+5b+6$. For $s\ge1$ the joint fee
+outside the opening and field queries is exactly
+$G_j+sD_j$ where
+\[
+ \begin{aligned}
+ G_j&=j(C-B)+U_j+K+2jK,\\
+ D_j&=jD+3K+2jK+jB .
+ \end{aligned}
+\]
+Indeed the bus costs $jB(s-1)$ forks. The register ports
+cost $(s+1)K(1+2j)+sK$, and decoding costs $sK$.
+The common arithmetic covers the bus width at these
+parameters (\code{joint\_affine}).
+
+With $T$ the rank multiplier, put
+\[
+ \begin{aligned}
+ P_j&=erE+(n+1)T(H+S+jO)+G_j,\\
+ F_j&=(n+1)Tj(I+Q)+D_j .
+ \end{aligned}
+\]
+The old joint bound at the actual request count $q$ is
+$P_q+vF_q$ for $v$ pins before degree filtering. On acceptance
+the filtered bound uses $P_q+sF_q$. Thus the saving between
+the two bounds is $(v-s)F_q$ less the extra $V+W$
+(\code{sparseBudget\_saving}). With no pruning, the extra
+pass increases the bound.
+
+For either numerical cap $z$ on $s$ above, the joint term
+is at most $P_t+zF_t$ at the public round bound $t$.
+Including the front and output charges gives
+\code{writeSparse\_fast}. For example, with three paths from
+one source through three distinct middle vertices to one sink,
+no other arcs and unit weights, fifteen keys reduce to five.
+
+These profile results are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. Dense inputs can retain a linear number
+of pins at fixed arity. A field query per pin and prime
+still prevents the full fast profile bound.
+\endgroup
+
+\page{Binary lengths for the host charge}
+\begingroup\small
+Return to the blocked signed totals in Section 214.
+The two address parameters $A,\alpha$ price transfers
+on that schedule. They need not agree with the widths
+of a separate allocator. Put $\ell(x)=\lceil\log_2(x+1)\rceil$
+and write
+\[
+ H=\ell(n),\quad E=\ell(e),\quad R=\ell(r),\quad
+ W=\ell(M),\quad J=\ell(m).
+\]
+Here $e$ counts raw incidences, $M$ bounds the absolute
+weights and $m$ counts the internal roles. We give
+bounds in terms of these lengths, the address parameters
+and the pattern. The formulas below describe the
+definitions in \code{MomentWidth}.
+
+\head{Addresses.}
+Each of $\ell(x+y)$ and $\ell(xy)$ is at most
+$\ell(x)+\ell(y)$. For the sum, use
+$x+y+1\le(x+1)(y+1)$. Apply these inequalities to
+the arena setup in Section 211, using at most $4(n+1)$
+directory cells. The resulting arena word has at most
+$w_*=7H+E+13$ bits. Use $H$ for the height and
+$H+1$ for the overlap width. These replacements in the
+two incidence terms give $\mathcal E=\code{incidence}(H,E)$.
+The count cursor uses at most $3H$ bits and the
+projection address at most $a_*=\max(\alpha,9+3H)$.
+
+\head{Ballot and determinant.}
+The search function $f$ of Section 212 satisfies
+$\ell(f(x))\le2\ell(x)+6$. The marking width at $x$
+is at most $\ell(x)+3$. For the shared prime bank
+the argument of $f$ uses at most $3H+3$ bits.
+For the inverse at dimension $2r$ both the ordinary
+and auxiliary residue widths fit $4R+2H+26$ bits.
+For a determinant let $L=\max(1,n)$. Though the
+radius is $L^r$, the request count is at most
+$r\lceil\log_2 L\rceil+2$ and uses at most $H+R+2$
+bits. The odd-prime residue width is therefore at
+most $2(H+R+3)+6$. The empty determinant keeps
+a separate allowance. None of these bounds uses $r\le n$.
+
+The exclusion product rate uses the logarithm of
+a weight bounded by $(n+1)(H^2+6)$, hence at most
+$3H+4$ logarithmic bits. Combining these estimates
+with the writer, reservation and fill gives
+\code{preparation\_bound}. The fill uses the auxiliary
+width below.
+\endgroup
+
+\page{Screening and reconstruction from lengths}
+\begingroup\small
+For the round count, the length
+of the search argument and the residue width use
+\[
+ t_*=2+(H+W)(2+m),\qquad
+ D=4+5H+W+J,\qquad b_*=2D+6 .
+\]
+Indeed the round count $t$ of Section 212 has at most
+$d=4+H+W+J$ bits. The factor $L$ there is at most
+$2H^2$ and uses at most $3H$ bits by the product
+inequality. Thus $t+Ln$ fits in $D$ bits, giving
+$\ell(N)\le b_*$. Both the padded and the unpadded
+auxiliary searches fit a common grid width
+$B_*=\max(b_*,2H+22)$.
+
+\head{The two trees.}
+Bound the table and mass per row from Section 212 by
+\[
+ U_*=8(t_*+2H^2+1)(D+1),\qquad
+ X_*=2H^2+1+2((U_*+1)b_*+1).
+\]
+Bound the lengths of the original row allowances
+separately. Applying the sum and product inequalities to
+$U$ gives $\ell(U)\le b_*$. Applying them to $X$ gives
+$\ell(X)\le3H+5+2b_*$. Thus $36(n+1)X$ uses at most
+$4H+12+2b_*$ bits. In particular the framed screen
+costs at most $(n+1)\mathcal S$, where
+\[
+ \begin{aligned}
+ Y_*&=187200X_*(4H+14+2b_*)^2+3044X_*,\\
+ \mathcal S&=2(b_*+3)(b_*+2)U_*+(8b_*+43)Y_*
+ \end{aligned}
+\]
+by \code{boards\_screen\_bound}.
+
+\head{One signed answer.}
+Use $K_*=b_*t_*+1$ for the wide registers. The tape
+cursor uses at most $d$ bits. The mixed-radix fee is
+monotone in both widths, giving the allowance
+\[
+ \mathcal F=t_*\code{Radix.fee}(b_*,K_*)+K_*
+             +3t_*b_*+4t_*d+7t_*+d+2
+\]
+by \code{final\_bound}. This includes the zero-request
+case.
+\endgroup
+
+\page{A uniform allowance for signed totals}
+\begingroup\small
+Use $\mathcal H=\code{hostPrice}(H,E,R,W,J,A,\alpha)$
+from the host estimate. The opening uses the widths
+$w_*,a_*,B_*$ above. The transfer factor
+$1+5(1+\lfloor(a+B)/(B+1)\rfloor)$ need not increase
+with $B$. First drop the denominator and then increase
+the widths. The extra projection checks use at most
+$4(10+2H)+8$ per step.
+
+\head{One leaf.}
+Apply the rank factor $T$ of Section 211 before
+rounding the residual traversal exponent up to an
+integer. At arity $j$ with at most $k$ internal
+roles on a path, put $x=1+kH$. The strip power is
+now at most $x^j$ since $x\ge1$. For the rounded
+traversal use
+\[
+ \bigl(j+3+H(2(10j+20)x^j+3)\bigr)
+ \bigl(73\cdot4^3\code{SevenWords.price}(B_*)
+       +\code{opColumns}(B_*)\bigr).
+\]
+This is an integer upper bound before taking the
+ceiling. The selector width is at most $H+x(j+1)$.
+For paths take $j=p$ and $k=m$. For injections keep
+the original branch recurrence with $k=1$ at each
+surviving arity. Denote the opening, input and field
+allowance together by $\mathcal P=\code{prime}$.
+
+\head{Combined estimate.}
+Under the hypotheses of Section 214,
+\code{runPaths\_bound} and \code{runInject\_bound}
+bound the returned charge by
+\[
+    er\mathcal E+(n+1)T(\mathcal H+t_*\mathcal P+\mathcal S)
+          +\mathcal F .
+\]
+For unit-weight copies add
+$(1+H(2+p))(\ell(2p!)+1)$ for the exact division
+(\code{runCopies\_bound}). For fixed patterns these
+coefficients are polynomially bounded in the five
+lengths and the two address parameters. This follows
+by inspection of the explicit expressions, bounding each
+maximum by a sum and unrolling the fixed recurrence.
+
+For the numerical example of Section 214 the injection
+allowance increases from $6.13\cdot10^{16}$ to about
+$5.68\cdot10^{19}$ under these uniform replacements.
+
+These statements are \textbf{PARTIAL} and \textbf{UNVERIFIED}.
+They concern the charged operations. Establishing the
+address policy, charging the remaining machine work and
+sharing field work across pins remain open.
+\endgroup
+
+\page{Length bounds for the filtered profile}
+\begingroup\small
+Apply the same estimates to the degree-filtered
+solver with $m=p$. Let $\mathcal O$ denote the
+opening term of $\mathcal P$ and $\mathcal C$ the
+sum of the input and injection terms. Under the
+hypotheses of \code{writeSparse\_fast}, the dense
+output has $(2+p)n$ entries. Its returned charge
+is at most
+\[
+ \begin{aligned}
+ &\mathcal A+er\mathcal E
+     +(n+1)T(\mathcal H+\mathcal S+t_*\mathcal O)+G\\
+ &\qquad{}+z\bigl((n+1)Tt_*\mathcal C+V\bigr)+\mathcal D
+ \end{aligned}
+\]
+by \code{writeSparse\_bound}. Use either the support
+bound or $z=2\min(n,\lfloor e/p\rfloor)+p\min(n,e)$.
+
+\head{The common and individual charges.}
+The common arithmetic price per prime subtracts the
+first copy of the shared bus from the common fee.
+Drop that subtraction before increasing the word widths.
+With $b=b_*$, $K=K_*$ and $t=t_*$ this gives
+\[
+ \begin{aligned}
+ G &=t\,\code{commonFee}(b,K)+\code{Shift.units}(b,0,t)
+         +K+2tK,\\
+ V &=t\,\code{valueFee}(b,K)+3K+2tK
+         +t(K+3b+1).
+ \end{aligned}
+\]
+Thus $V$ includes a full bus for every pin per prime,
+even for the first consumer.
+
+\head{Scanning and copying.}
+The front allowance $\mathcal A=\code{frontPrice}$
+includes the raw survey, support flags, degree checks,
+proportionality tests and keys. Use $H$ for both the
+height and the vertex cursor. Use $W$ for the magnitude
+width and $d'=\ell(2+p)+H$ for the key cursor.
+The same cursor covers dense delivery since
+$\ell((2+p)n)\le d'$. The resulting copy allowance is
+\[
+ \mathcal D=(2+p)n\,\code{copyRate}(d',d',t_*+1)+d'+1 .
+\]
+The estimate is \textbf{PARTIAL} and \textbf{UNVERIFIED}.
+It retains a field query for each surviving pin at every
+prime, so a linear number of pins can still make the
+charged query work quadratic in the host order.
+\endgroup
 \end{document}

@@ -52,7 +52,6 @@ theorem Ready.reach_spec (h : Ready b) (e : Word A) (fuel : ℕ)
         change A+1+(reach e fuel (expand b)).2+b.meter.requests*(A+1) = _
         omega
     · rw [if_neg hc]
-      exact ⟨h,Extension.refl b,le_of_not_gt hc,le_max_left _ _,le_rfl,
-        by simp only [Nat.succ_mul,Nat.add_comm]⟩
+      exact ⟨h,Extension.refl b,le_of_not_gt hc,le_max_left _ _,le_rfl,by ring⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical
