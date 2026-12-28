@@ -1240,6 +1240,37 @@ remaining items. Taking the maximum over fields gives the
 this tape, independent of the number of nodes. Lists of decoded
 items have a separate storage cost.
 
+### Returning from the description reader (PARTIAL, Lean UNVERIFIED)
+
+The [traversal](URMStreamReturnStep.lean) descends on arity bits
+and returns on a [two-bit stack](URMStreamReturnTape.lean). In
+pop order the codes are $00$ for the root stop, $01$ for a unary
+parent, $10$ after a left child and $11$ after a right child.
+The left return passes the register buffer to the right subtree.
+The right return reads the two local lists and assembles the join.
+
+After [the first $2d-1$ transitions](URMStreamReturnRun.lean) of
+a $d$-node subtree, the result is ready and the caller's tag is
+still on top. The input suffix and the waiting operands of the
+caller survive. The [first halt](URMStreamReturnStop.lean) on
+the whole description occurs at $2D$ transitions. Each node has
+one tag including the stop. Its push and pop together use two
+writes, two reads and four head moves. The [return tape](URMStreamReturnSpace.lean)
+needs two cells per level including the leaf. The two return tests
+per node fit alongside the carry and list tests since the arity
+positions were still available in the second description length.
+The [linker](URMStreamReturnLink.lean) therefore keeps the same
+decision allowance and adds $8D$ units of traffic.
+
+At a join the [waiting stack](URMStreamSavedFields.lean) stores a
+unary count followed by fixed-width left operands. The attachment
+rule uses their order and ignores their keys. A block with $j$ rows
+of operand width $W_{\rm op}$ costs $2(j+1+jW_{\rm op})+6(j+1)$
+including the header scratch, its moves and both header tests.
+The [sum over joins](URMStreamSavedCost.lean) is at most
+$(16+2W_{\rm op})D2^A$, since each left table is bounded by its
+own payload count. The register buffer never goes on this stack.
+
 ### Generating rank codes in order (PARTIAL, Lean UNVERIFIED)
 
 At an insertion or join the [layout](URMCodeLayout.lean) keeps
@@ -1469,8 +1500,9 @@ identifies the complete value and transfer count with the
 raw, probe and child gates, the raw and child carry tests and the
 output tag charges of the decoded tree. The [new reader](URMForestFrameInput.lean)
 also charges description row arithmetic, carries, scratch reads,
-writes and head moves and the pop decisions for all list counts.
-It requires enough depth for the generated description. On valid
+writes, moves and decisions for list counts and return tags.
+The loop needs the supplied count to cover all nodes in the
+generated description. On valid
 named inputs [the supplied node count suffices](URMForestFramePrepare.lean),
 including when arbitrary bits follow the dense fields.
 [Forest.scan_solver](URMForestSolver.lean) transfers the
@@ -1479,20 +1511,20 @@ the same weight and mask hypotheses. [Forest.framedPrepare_bounds](URMForestFram
 bounds all three counters accumulated in the producer. Alongside
 the per-node and per-visit allowances in `Forest.uniform_scans`,
 [Forest.uniform_metered](URMForestUniform.lean) uses the actual
-gate, traffic and control totals for both walks. Traffic now includes
-head moves on the list counter tape. The [signed report](SIGNED-COUNTING.md)
+gate, traffic and control totals and the [waiting operand charge](URMForestSavedInput.lean)
+for both walks. The [signed report](SIGNED-COUNTING.md)
 gives the formulas.
 
 The full bit-time proof remains written only. Open costs include
 representing the raw and description writers and their captured bits, local
-linker lists, the other physical stacks, buffers in all three readers,
+linker lists, physical access to the operand and other stacks, buffers in all three readers,
 routing dimension words, dispatch on decoded counts,
 indexed buffer access, other list and call stack operations, constructing circuits for decoded dimensions,
 wiring and fan-out. Other loops, routing inputs, local values,
 remaining constant banks, variable-length transfers and storage
 also need bit implementations and bounds.
 The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
-includes the scratch tape and revised walk bounds. The
+includes both scratch tapes, waiting operands and revised walk bounds. The
 coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending.
 
@@ -1603,20 +1635,28 @@ suffixes through length five on 64 patterns of group sizes.
 The nested counter passed 11,592 further cases, restoring the
 prefix and head and reaching at most 1,029 live cells. These
 include a stress case with 1,024 empty lists and one list of
-1,024 items. In each trial order the writers reproduced all 152,043 description
+1,024 items. The return loop passed 13,608 checks of tree shape,
+stack contents, step count and suffix, plus three 4,097-node
+stress trees. The operand stack passed 64 three-block tests.
+In each trial order the writers reproduced all 152,043 description
 bits. Direct assembly from these bits agreed with the separate
 parser and assembler on register events, clock and program. The
 reader consumed 79,328 bits of unmarked rows. In all 13 trees per
 order, its gate and carry totals matched the raw pops. The totals
 below include this write and read, 18,735 framing tests, 75,647 carries,
-8,670 header reads, writes and pop tests each, the raw stack,
+8,670 header reads, writes and pop tests each, 258 return reads,
+writes and tests each, the raw stack,
 collection, child scans, code loops and output tags. The header
 identity gave $2(129+2{,}042+2{,}164)=8{,}670$. Each order used
-17,340 additional head moves and reached 211 live cells at most.
+17,340 moves on the list tape and reached 211 live cells at most.
+The return head moved 516 times and reached 24 cells.
 For every tree the [peak calculation](urm-producer-audit.py) on
 the separate parse agreed with the observed head displacement.
-Adding those moves to the read and write columns gives 37,266,188
-units of traffic in array order and 37,274,308 in gap order.
+Adding those moves to the read and write columns gives 37,267,220
+units of traffic in array order and 37,275,340 in gap order.
+The separate waiting operand charge was 23,720 per order. Four
+blocks holding 21 operands used 11,785 bits each way and 25 header
+bits with six further operations each.
 The raw, collection and linker writers each processed 2,042 rows
 with 141,865 gates and 5,723 carry tests. All three together add
 425,595 gates and 17,169 tests. Python
@@ -1626,8 +1666,8 @@ bit operations.
 
 | Order | Key comparisons | Probe width gates | Reads | Writes | Control tests |
 |---|---:|---:|---:|---:|---:|
-| Array | 81,978 | 160,079,575 | 18,584,537 | 18,664,311 | 17,200,829 |
-| Gap | 81,990 | 160,139,055 | 18,588,597 | 18,668,371 | 17,205,827 |
+| Array | 81,978 | 160,079,575 | 18,584,795 | 18,664,569 | 17,201,087 |
+| Gap | 81,990 | 160,139,055 | 18,588,855 | 18,668,629 | 17,206,085 |
 
 Each run of 2,160 groups used 183,277,032 gates. Counting the
 enables took 33,935, advancing the counter 10,368,854, admission

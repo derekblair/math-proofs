@@ -1925,6 +1925,68 @@ The [maximum over the whole description](URMStreamMarkBudget.lean)
 satisfies this same bound. The scratch can be reused because the
 two fields at a node follow the children and run in sequence.
 
+### Traversal and waiting operands (PARTIAL, Lean UNVERIFIED)
+
+The [return loop](URMStreamReturnStep.lean) reads the two-bit
+marker of the next node on descent and a two-bit tag on return.
+The [head](URMStreamReturnTape.lean) writes a pair in reverse order
+so that the first left step reads the first dispatch bit.
+
+| Tag popped | Next action |
+|---|---|
+| $00$ | Halt with the result and the unread suffix |
+| $01$ | Read the unary fields and return the assembled result |
+| $10$ | Save the operands, push $11$ and descend with the left buffer |
+| $11$ | Recover the operands, read the join fields and return the assembled result |
+
+Push $00$ initially, $01$ for a unary child and $10$ for the
+left child at a join. A leaf consumes its lists immediately.
+The [subtree statement](URMStreamReturnRun.lean) ends just before
+the caller's pop. For $d$ nodes this takes $2d-1$ transitions.
+There is one descent per node and one return per internal edge.
+The two calls at a join use the same cells for their tags, with
+the right child starting on the left child's returned register
+buffer. Both the caller's live bits and its waiting operands
+survive. The result, charges and suffix agree with recursive
+assembly after adding the new stack costs. A halted state cannot
+later reach the pre-pop state. Thus the [first halt](URMStreamReturnStop.lean)
+is at $2D$ transitions. The supplied count bounds the observation
+of the loop and the dispatch rule never reads this count.
+
+From $r$ free cells the [return tape](URMStreamReturnSpace.lean)
+ends with $\max\{r,2\delta\}$ free, where $\delta$ counts the
+nodes on a longest root-to-leaf path. Including the stop, there
+are $D$ pushes and $D$ pops, hence $2D$ reads, $2D$ writes, $4D$
+moves and $2D$ tests. The [linker](URMStreamReturnLink.lean)
+reserves the two arity bits per node in the second copy of the
+transfer bound. The first already pays the framing tests. Thus
+$$
+ C_{\rm desc}+H_{\rm desc}+2D\le L_{\rm desc},\qquad
+ 4H_{\rm desc}+8D\le16D+24J_{\rm vis}.
+$$
+
+The [saved block](URMStreamSavedFields.lean) contains the left
+operands in row order. Attachment uses only the second component
+of each entry, so blank keys give exactly the same jobs. For $s$
+score bits, $w$ edge bits and $\eta$ register bits the operand
+width is $W_{\rm op}=1+s+(m+1)^2+(1+w)+(1+\eta)$. The fields
+are a value cell and two flagged words. Neither flag changes
+the width. For $j$ rows prepend the unary count and then the
+records as a single block of $P=j+1+jW_{\rm op}$ bits. A nested
+join pops only its own block. The parallel list of gate counts
+is an annotation and never determines a data bit or branch.
+
+The [extra meter](URMStreamSavedCost.lean) charges $2P+6(j+1)$
+for the two block transfers, two scratch transfers and two head
+moves per header bit, and two tests per header bit. Insertion
+adds at most one row per zipped job, so $j$ is at most the number
+of left payloads and hence at most $2^A$. Even an empty table
+has a stop. Over the joins this gives $S_{\rm op}\le(16+2W_{\rm op})D2^A$.
+The [input bound](URMForestSavedInput.lean) uses the second
+component of the same measured run that gives the program.
+It counts block transfers but leaves physical access to this
+stack and materialization of the decoded lists open.
+
 ### Generating and testing rank codes (PARTIAL, Lean UNVERIFIED)
 
 Let $p$ count the pins of a proposal, $h$ its padded length and
@@ -2147,15 +2209,15 @@ room for the raw reader, all three tag generations and both
 passes over each child table. [Stream.wordProduce_bound](URMStreamWordTree.lean)
 charges the arithmetic and control of the readers and tag writers. The
 [input reader](URMForestFrameInput.lean) adds the description
-arithmetic, framing, carry tests, header traffic and pop tests. With $J_{\rm vis}$ visits and
+arithmetic, framing, carry tests, list and return traffic and pop tests. With $J_{\rm vis}$ visits and
 $P_{\rm tab}=4D(2^A+2^{2A})$ positions for scanning and collection,
-the three additional bounds are
+the three additional bounds before adding $S_{\rm op}$ are
 
 $$
 \begin{aligned}
  \text{gates} &\quad J_{\rm vis}(\Gamma_b+\Xi_b+6\sigma_b+\theta_b)+D2^{2A}\rho_b,\\
- \text{traffic} &\quad J_{\rm vis}T_b+8P_{\rm tab}(K_b+1)+8D+24J_{\rm vis},\\
- \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+F_{\rm desc}+C_{\rm desc}+H_{\rm desc}.
+ \text{traffic} &\quad J_{\rm vis}T_b+8P_{\rm tab}(K_b+1)+16D+24J_{\rm vis},\\
+ \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+F_{\rm desc}+C_{\rm desc}+H_{\rm desc}+2D.
 \end{aligned}
 $$
 
@@ -2164,12 +2226,12 @@ On a valid named input each costs exactly the length of the
 description. Combining them with the decisions gives the
 [bound](URMForestFramePrepare.lean) $7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+4T$.
 Indeed $F_{\rm desc}\le L_{\rm desc}$ and
-$C_{\rm desc}+H_{\rm desc}\le L_{\rm desc}\le T$. Scratch transfers
+$C_{\rm desc}+H_{\rm desc}+2D\le L_{\rm desc}\le T$. Scratch transfers
 and head movements are in the traffic line.
 
 Forget and edge nodes scan their tables even though they have
-no code loops. The new reader needs sufficient depth for the
-description of the decoded outline. Under that hypothesis use the
+no code loops. The loop requires the supplied count to cover the
+nodes of the decoded outline. Under that hypothesis use the
 decoded node count for $D$ and the actual description transfers
 as an allowance for its tests. On valid named inputs
 [the supplied node count](URMForestFramePrepare.lean) suffices
@@ -2179,27 +2241,29 @@ An initial solve and either walk pay once, with $J_{\rm vis}\le D2^A$.
 The probe allowance uses $D2^{2A}$. Raw arithmetic, child scans
 and code loops use $D2^A$. With $H_b=4(8(K_b+1)+C_{\rm tab})$, the
 coefficient of $D2^{2A}$ is $H_b+\rho_b$ and that of $D2^A$
-is $\Gamma_b+\Xi_b+T_b+7+H_b+6\sigma_b+\theta_b+32$. The extra
-$32$ uses $8D+24J_{\rm vis}\le32D2^A$. Both coefficients are
-polynomial in $b$, using $\rho_b\le 5hK_b$.
+is $\Gamma_b+\Xi_b+T_b+7+H_b+6\sigma_b+\theta_b+40$ before adding
+$S_{\rm op}$. The $40$ uses $16D+24J_{\rm vis}\le40D2^A$.
+Both coefficients are polynomial in $b$, using $\rho_b\le 5hK_b$.
+The additional operand coefficient $16+2W_{\rm op}$ is polynomial
+in the five dimensions by the address and value field bounds.
 Each directional bound includes both description transfers.
 In the sum of these bounds the other direction's reservation covers
 the framing, carry and pop tests of the chosen walk. Only one walk is executed.
 The allowances in `Forest.uniform_scans`
-and the actual three totals in [Forest.uniform_metered](URMForestUniform.lean)
+and the actual three totals plus $S_{\rm op}$ in [Forest.uniform_metered](URMForestUniform.lean)
 therefore fit $(L+B+2)^k2^{(k+270)b(\ell+1)}$ for a common $k$.
 
 A unit per visit remains. The counts assume free constants and
 wiring. Open costs include representing the composed writers and
 their captured bits, local lists of payloads, actions and jobs,
-buffers in all three readers, the other physical stacks,
+buffers in all three readers, physical access to the operand and other stacks,
 routing dimension words to writers, dispatch and circuit construction for decoded dimensions,
-implementing lists and call stacks, other branches and recursion bounds,
+implementing the remaining lists and call stacks, other branches and recursion bounds,
 routing other inputs, local values, the remaining constant banks,
 other variable-length transfers, storage and wire access. The
 full bit-time proof remains written only. The
 [paper source](../../../preprints/general-urm-treewidth/paper.tex)
-includes the scratch head and revised indexing bounds.
+includes the return loop, waiting operands and revised indexing bounds.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
@@ -2372,7 +2436,12 @@ three-group examples, including empty groups and repeated records.
 The tape passed 11,592 nested cases with all 63 suffixes through
 five bits, varying prefixes and dirty scratch. A direct calculation
 of the maximum number of live cells agreed in each case. The
-stress case reached 1,029 cells.
+stress case reached 1,029 cells. The return loop passed 13,608
+tests covering all 216 ordered shapes through eight nodes with
+those suffixes, including the full contents of the returned tape.
+A chain and both orientations of a comb with 4,097 nodes each
+also passed. The waiting stack recovered three nested blocks in
+all 64 size patterns through three rows per block.
 For both enumeration orders the composed descriptions matched
 the list writer bit for bit on all 13 trees. The direct linker
 matched the separate parser and assembler on register operations,
@@ -2380,7 +2449,8 @@ clock, inner gate counts and output. The 18,735 framing tests break down into
 258 arity bits, 2,171 raw count bits, 5,723 dimension bits, 6,499
 nested length bits and 4,084 action flags. The new reader took
 79,328 bits for 2,042 unmarked payloads and tested 75,647 carries.
-The 8,670 pop tests brought the description total to 103,052.
+The 8,670 list pops and 258 return tests brought the description
+total to 103,310. The return head reached at most 24 cells.
 In both orders the header count was $2(129+2{,}042+2{,}164)$.
 Each tree met the traffic bound and the scratch peak across trees
 was 211 live cells. The extent computed from the separate parse
@@ -2399,14 +2469,19 @@ reader check](urm-table-scan-audit.py) consumed 507,998 bits with
 | Table insertion, gap | 15,833,741 | 15,913,515 | 16,709,856 |
 | Description framing, payloads and carries | 152,043 | 152,043 | 94,382 |
 | List counter tape | 8,670 | 8,670 | 8,670 |
+| Return tape | 258 | 258 | 258 |
 | Tag generation, all three uses | 0 | 0 | 17,169 |
-| Total, array | 18,584,537 | 18,664,311 | 17,200,829 |
-| Total, gap | 18,588,597 | 18,668,371 | 17,205,827 |
+| Total before waiting operands, array | 18,584,795 | 18,664,569 | 17,201,087 |
+| Total before waiting operands, gap | 18,588,855 | 18,668,629 | 17,206,085 |
 
-The two insertion lines give alternatives. The scratch head moved
-8,670 steps each way. Adding these 17,340 steps to the reads and
-writes gives 37,266,188 units of traffic in array order and
-37,274,308 in gap order. Only the table insertion
+The two insertion lines give alternatives. The list and return
+heads moved 17,340 and 516 steps. Adding these steps to the reads
+and writes gives 37,267,220 units of traffic in array order and
+37,275,340 in gap order. Four joins saved 21 left operands.
+Their 11,785 bits each way and 25 header bits cost a separate
+$S_{\rm op}=2(11{,}785)+6(25)=23{,}720$. Traffic, decisions and
+this extra charge sum to 54,492,027 in array order and 54,505,145
+in gap order. Only the table insertion
 costs changed between orders. In 96 insertion groups the array
 and gap orders differed. The array replay sorted only the reference
 extensions. Python stores trial outputs for that comparison.
