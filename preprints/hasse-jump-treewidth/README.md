@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 63 is PARTIAL and UNVERIFIED.** The [new drafts](#tranche-63-drafts) search for a decomposition of minimum width and give a cutoff for combining this search with the optimal extension algorithm. The [handoff](../../VERIFY-196.md#tranche-63-checks) lists the pending bakkie checks. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 63. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
+**Tranche 64 is PARTIAL and UNVERIFIED.** The [new drafts](#tranche-64-drafts) find a shortest expression on a minimum palette and charge the jump queries starting from the order. The search bound is exponential in the number of vertices even at fixed positive width. The [handoff](../../VERIFY-196.md#tranche-64-checks) lists the pending bakkie checks. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 64. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 63 draft) | `2ea02cd104ea3549714577faeae51d082fc219c75affab316256cf6cbfca2d4d` |
+| [paper.tex](paper.tex) (tranche 64 draft) | `c4a879dfea6f9fb5fba0e6102132dc517f7b1e28f3700b4164353744d0fa814f` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 28 December 2026, tranche 63 draft, math-proofs PR \#196},
+  note = {Preprint, 28 December 2026, tranche 64 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -450,3 +450,13 @@ The [exact search](../../lean/MathProofs/HasseJump/BagMinimum.lean) returns the 
 For actual Hasse treewidth $w$, the draft guarantees exact width within the proposed parameterized time when $3^n\le (w+2)^{2(w+1)}$. The general case remains open.
 
 **PARTIAL and UNVERIFIED.** The [TeX](paper.tex) adds `sec:bag-table`, `thm:bag-table` and `cor:bag-cutoff`. See the [proof map](../../lean/docs/hasse-jump.md#tranche-63-drafts), [finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-63-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-63-checks). The PDF remains at tranche 42 pending coordinator regeneration.
+
+## Tranche 64 drafts
+
+The three-element chain needs two colours and six instructions for its undirected cover graph. The endpoints can share a colour. In the directed graph the two arcs have different heads and different tails. A single link on two colours cannot complete that path. The directed minimum is three colours and seven instructions.
+
+The [search](../../lean/MathProofs/HasseJump/ExpressionSearch.lean) records the partial colouring and the pairs of colours that later joins will connect. Two subterms can disagree about an arc that a future join supplies. For each such key the table keeps a shortest witness, breaking ties by candidate order. The [two minima](../../lean/MathProofs/HasseJump/ExpressionHasse.lean) satisfy $k_U\le k_D\le4k_U$. The empty constructor also needs a colour.
+
+The [machine bound](../../lean/MathProofs/HasseJump/ExpressionSynthesisTime.lean) for either search is polynomial in $(k+1)^n2^{k^2}+n$ at its own minimum $k$. With $k=k_U$, the [same bound](../../lean/MathProofs/HasseJump/ExpressionFromOrder.lean) covers the histogram, jump number and a first optimal list. Add the request size for conditioned counts, ranking, unranking and indexed list output. Indices distinguish feasible sets of required arcs. Several extensions may realize one such set. The exponential factor in $n$ leaves the fixed-parameter expression search problem open in the formalization.
+
+**PARTIAL and UNVERIFIED.** The [TeX](paper.tex) adds `sec:expression-search`, `thm:expression-search` and `cor:expression-queries`. See the [proof map](../../lean/docs/hasse-jump.md#tranche-64-drafts), [finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-64-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-64-checks). The PDF remains at tranche 42 pending coordinator regeneration.

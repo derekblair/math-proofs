@@ -595,3 +595,34 @@ The sample contains the 51 naturally labelled orders through four vertices, incl
 The division test agreed with direct exponentiation in 14,412 comparisons over guesses zero through eleven and sizes zero through 1,200. At guess zero the last accepted size is 39. On a chain and an antichain of size 40 the test rejected the search and the original tapes passed independent checks. These controls avoid constructing either large table.
 
 **PARTIAL and UNVERIFIED.** The finite comparisons do not establish the Lean statements or the running times. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-63-drafts) and [bakkie handoff](../../../VERIFY-196.md#tranche-63-checks).
+
+## Tranche 64 replays
+
+Run the [expression search comparison](jump_expression_search_replay.py) from this directory with assertions enabled.
+
+```sh
+python3 -B jump_expression_search_replay.py
+```
+
+**G4.** One calculation builds concrete coloured graphs and records shortest lengths. A second works backwards from the graph and the future joins at each key. They agree on existence and minimum length for every key. The replay also interprets each retained witness, checking its colours and arcs. For palettes zero through two it tries all relations through two vertices, including loops and asymmetric targets in undirected mode. At three vertices it tries all loopless digraphs. In undirected mode it tries all simple graphs on three and four vertices.
+
+| Comparison | Result |
+|---|---|
+| Graph, interpretation and palette | 129 of 522 trials admit a full expression |
+| Partial colouring and future matrix | 34,515 of 122,530 keys have a witness |
+| Largest retained length and most rounds in the inverse calculation | 13 instructions and 9 rounds |
+| Literal pools through two vertices | 1,141,610 candidates counting repetitions in 1,122 rounds |
+| Ordered row answers | 54,954 agree, including 8,080 ties between distinct shortest tapes |
+
+The literal calculation checks row order and the choice of the first shortest tape. An internal link with equal operands and a repeated vertex below the last instruction both fail the legality test.
+
+Separate controls include a directed triangle, which fails at two colours and takes eight instructions at three. On a four-vertex directed graph, 384 entries improved from twelve instructions to eleven and 768 improved from thirteen to twelve. The shortest full tape has ten instructions. Stopping at the first witness can miss the minimum.
+
+For the three-element chain the search uses the two cover arcs. A dash denotes failure to find an expression.
+
+| Interpretation | 0 colours | 1 colour | 2 colours | 3 colours | Successful keys over the four trials |
+|---|---:|---:|---:|---:|---:|
+| Symmetric | — | — | 6 | 6 | 9,024 of 33,217 |
+| Directed | — | — | — | 7 | 7,576 of 33,217 |
+
+**PARTIAL and UNVERIFIED.** These Python checks cover finite examples. The draft exact search has a factor exponential in the vertex count. The [written fixed-parameter argument](DIRECTED-CLIQUE-WIDTH-JUMP.md) instead obtains a possibly wider expression via rank-width. Formalizing that step remains open. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-64-drafts) and [bakkie handoff](../../../VERIFY-196.md#tranche-64-checks).
