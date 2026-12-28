@@ -910,6 +910,10 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDecisionTransport \
         URMDecisionOrder \
         URMDecisionInterpret \
+        URMSieveEvents \
+        URMSieveWalk \
+        URMSieveScreen \
+        URMSieveSession \
         URMDecisionSolver \
         URMSerialExact \
         URMBestOracle; do

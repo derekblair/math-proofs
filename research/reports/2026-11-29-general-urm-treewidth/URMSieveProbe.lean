@@ -37,7 +37,7 @@ theorem probe_eq (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b : List Bool)
     change renewSocket (kit n m r)
       (patchBits (marks (2+(n+1))) (marks (bankSize n m)) b (List.ofFn q) (List.ofFn d)).socket =
         kit n m r
-    rw [patchBits_eq,patch_eq,renew_eq]
+    simp only [patchBits_eq,patch_eq,renew_eq]
   let join := fun (y : PlayedBits × Bill) (z : ReplyBits × ℕ) =>
     (z.1,Bill.mk (y.2.storage+bankWork x) (y.2.ports+z.2))
   let y := fun h : Kit => measuredPlay h t a.bits
