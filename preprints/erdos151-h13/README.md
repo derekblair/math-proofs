@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 319 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 325 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 88 · PARTIAL · Lean UNVERIFIED.** The sparse long test retains **1,260** scalar combinations at 126–130 edges in source, or **1,254** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-88) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §641.
+**Tranche 89 · PARTIAL · Lean UNVERIFIED.** The sparse long test now starts at **127 edges**. It retains **947** scalar combinations in source, or **942** with §§263–264. The endpoint lists retain 30 and three entries, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-89) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §653.
+
+## A floor of 127 without marks
+
+[Sections 642–653](paper.md) remove all 313 remaining combinations at 126 edges. In a triangle-free graph of order 34 with independence number at most eight, that edge count would require [two sevens leaving 74 edges](../../lean/MathProofs/Erdos151/RamseyTwoCuts74.lean). The [two deletion searches](../../lean/MathProofs/Erdos151/RamseyCover74.lean) cover 10,119 tables at order 20 and 1,625 at order 26. None of the latter allows six compatible neighbor rows. This gives the [new floor in source](../../lean/MathProofs/Erdos151/RamseyFloor127.lean).
+
+The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyFloor127Limits.lean) also narrows the short test to cuts with 75–79 edges or a special cut with 80. In that case the six pair vertices send at least seventeen edges to the fifteen outsiders beyond an independent seven. At 132 edges the mark counts determine all degree counts. See the [replays](checks/README.md#six-rows-at-74-edges) and [verification record](../../VERIFY-179.md#tranche-89-2026-12-28).
 
 ## Excess at most four at 126 edges
 

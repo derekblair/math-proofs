@@ -2,6 +2,30 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 89 · PARTIAL · Lean UNVERIFIED
+
+[Sections 642–653](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) raise the 34-vertex floor to 127 in source. All 313 entries at 126 edges in §641 disappear. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs await coordinator rebuilds.
+
+### Four Lean hypotheses after tranche 89
+
+[RamseyFloor127Limits](../MathProofs/Erdos151/RamseyFloor127Limits.lean) states `Erdos151.bound_from_floor127` for K₄-free hosts of order at least 63 satisfying H13. All four tests and general Erdős #151 remain open. The table gives the scope of the necessary conditions. External counts use §§263–264 on the sparse interval and §§192–195 at 131 edges.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 127–130, short | `PocketTest127` | Both searches of §255 remain external. The cut has 75–79 edges or the special 80-edge shape. |
+| 127–130, long | `MarkSums.SparseFrom127` | 947 scalar combinations in source, 942 with external exclusions. Every seven leaves at least 75 edges. |
+| 131 | `MarkSums.EndpointDegrees 131 MarkSums.reach131` | 30 entries, or 28 externally. Retain `Full39Shape` and impose `DegreeBudget`. |
+| 132 | `MarkSums.EndpointDegrees 132 MarkSums.deep132` | Three entries. All have zero degree slack. |
+
+### From two exceptional sevens to the new floor
+
+* [RamseyTwoCuts74](../MathProofs/Erdos151/RamseyTwoCuts74.lean) proves `Thin.line74` and `Thin.two_cuts74`. With d the degree and c the edges left, only (7,74) gives negative surplus over 10d + 178. At 126 edges the aggregate shortfall is four.
+* [RamseyLocalNumbering](../MathProofs/Erdos151/RamseyLocalNumbering.lean) uses [RamseyPackedCuts](../MathProofs/Erdos151/RamseyPackedCuts.lean) with a list of targets local to each interval. A `Good P` target supplies its property P. [RamseyLocalCover](../MathProofs/Erdos151/RamseyLocalCover.lean) transports it through a layout and one restoration. The choice of local indices and the enumeration of tables require no uniqueness assumption.
+* [RamseyLocal74All](../MathProofs/Erdos151/RamseyLocal74All.lean) imports the generated checks. At order 20 the targets carry the next five-row search with budget 23. At order 26 they carry `spokeCheck 7 6`. [RamseyCover74](../MathProofs/Erdos151/RamseyCover74.lean) supplies `window46` and `window74` using the lines 7d + 60 and 6d + 114. See the [replay and decoder](../../preprints/erdos151-h13/checks/README.md#six-rows-at-74-edges).
+* [RamseyFloor127](../MathProofs/Erdos151/RamseyFloor127.lean) uses [RamseySpokeBound](../MathProofs/Erdos151/RamseySpokeBound.lean) to prove `Thin.cut26_at_six`. A 26-vertex cut with at least six deleted neighbors has mass at least 150. The resulting `Thin.bound127` has no hypotheses on the marks. For a triangle-free 34-set with cap eight it gives mass at least 254.
+* [RamseyPocketFifteen](../MathProofs/Erdos151/RamseyPocketFifteen.lean) counts at least 23 edges between the seven and the other fifteen outsiders in the special cut. [RamseyPocket127](../MathProofs/Erdos151/RamseyPocket127.lean) assigns at least seventeen of these to the six pair vertices and reduces `GapPocketTest` to `PocketTest127`.
+* [RamseyEndpointDegrees](../MathProofs/Erdos151/RamseyEndpointDegrees.lean) gives the total slack 306 − 2e − s − t, with pointwise saturation when the total vanishes. The final reduction keeps the previous long-test filters including the fifteen-neighbor bound. It supplies the earlier conditional theorem with both endpoint reductions, the short reduction and `SparseFrom127.reduce`.
+
 ## Tranche 88 · PARTIAL · Lean UNVERIFIED
 
 [Sections 632–641](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) remove the last fifteen combinations at 126 edges and excess five. The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs await coordinator rebuilds.
