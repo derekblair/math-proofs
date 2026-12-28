@@ -31,7 +31,7 @@ theorem covered_iff (p : Recorder I keep) (xs : Issued.Ranges) {i z : ℕ}
   rw [covered,Issued.include_iff]
   simp [event]
 
-private theorem same_config {s t : Active} (a : Aligned I s) (b : Aligned I t)
+theorem same_config {s t : Active} (a : Aligned I s) (b : Aligned I t)
     (time : s.acc.steps = t.acc.steps) :
     cfg s.pc (memory s.stacks 0) = cfg t.pc (memory t.stacks 0) := by
   have left := a.remaining
