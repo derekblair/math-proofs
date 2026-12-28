@@ -2,22 +2,24 @@
 
 Materialize named-port transitions once per term. Only supported panels
 and capacity-respecting states are materialized. As in the weighted replay,
-skip open final forks and, on three vertices, requests outside the given DAG.
+skip open final forks and, on three or four vertices, requests outside the given DAG.
 The independent side enumerates extensions and all subsets of their bumps.
 """
 
 import gc
 from collections import Counter
-from itertools import product
+from itertools import permutations, product
 
 from jump_annotation_cuts_replay import subsets
 from jump_annotation_program_replay import pack, unpack
 from jump_annotation_sparse_replay import (
     BITS, accept, capacity, closed, initial, merge, splice, tag, update,
 )
-from jump_annotation_words_replay import feasible, named
+from jump_annotation_words_replay import named, outgoing
+from jump_automatic_replay import closure, realize
 from jump_binary_index_replay import encode, walk
 from jump_required_subsets_signed_replay import cover_reduction
+from jump_slot_machine_replay import check as decode_slots
 
 
 def prepare(term, palette, allowed):
@@ -136,14 +138,24 @@ def evaluate(width, choices, roots, prefix):
     return sum(counts[i] for i in roots)
 
 
-def check(term, palette, stats, walks):
+def check(term, palette, stats, walks, recovery):
     labels, arcs, blank = named(term, palette, set())
-    width, program, passed = prepare(term, palette, arcs if len(labels) == 3 else None)
-    assert width == len(blank)
+    n = len(labels)
+    assert set(labels) == set(range(n))
+    width, program, passed = prepare(term, palette, arcs if n >= 3 else None)
+    # The keys of named's dictionary follow the leaves, even after paints.
+    # outgoing skips two entire palette squares after each pair of children.
+    outputs, end = outgoing(term, len(palette))
+    assert width == len(blank) == end and len(outputs) == n
+    positions = {x: (i-1, i) for x, i in zip(labels, outputs)}
+    order = closure(n, arcs)
+    actual = {seq: arcs.intersection(zip(seq, seq[1:])) for seq in permutations(range(n))
+              if all(seq.index(x) < seq.index(y) for x, y in arcs)}
+    possible = {s for bumps in actual.values() for s in subsets(bumps)}
     stats['terms'] += 1
     stats['rows'] += len(program)
     stats['transitions'] += sum(map(len, program))
-    family = {s: named(term, palette, s)[2] for s in feasible(labels, arcs)}
+    family = {s: named(term, palette, s)[2] for s in possible}
     assert len(family) == len(set(family.values()))
     probes = {()}
     for word in family.values():
@@ -152,7 +164,7 @@ def check(term, palette, stats, walks):
     if width <= 6:
         probes.update(p for i in range(width+1) for p in product(BITS, repeat=i))
 
-    covers = cover_reduction(len(labels), arcs)
+    covers = cover_reduction(n, arcs)
     for values in product((-7, 0, 2, 2**96+3), repeat=len(covers)):
         weights = dict.fromkeys(product(labels, repeat=2), 2**128)
         weights.update(zip(covers, values))
@@ -181,7 +193,20 @@ def check(term, palette, stats, walks):
             count(p)
         for rank, word in enumerate(winners):
             assert walk(width, count, word, True, True, walks) == (word, rank)
-            assert walk(width, count, encode(rank), False, True, walks) == (word, rank)
+            result, index = walk(width, count, encode(rank), False, True, walks)
+            assert (result, index) == (word, rank)
+            flags = tuple(result[i] for x in range(n) for i in positions[x])
+            chosen = frozenset(decode_slots(n, set(covers), order, flags, recovery))
+            assert family[chosen] == result and scores[chosen] == best
+            sequence = tuple(realize(n, order, set(covers), chosen))
+            assert sequence in actual and chosen <= actual[sequence]
+            extra = actual[sequence] - chosen
+            assert all(weights[e] <= 0 for e in extra)
+            recovery['realized'] += 1
+            recovery['with additional bumps'] += bool(extra)
+            recovery['with extra negative bumps'] += any(weights[e] < 0 for e in extra)
+            recovery['with extra zero bumps'] += any(weights[e] == 0 for e in extra)
+            recovery['leaf order differs from numbering'] += tuple(labels) != tuple(range(n))
             stats['round trips'] += 1
             stats['nonzero ranks'] += rank > 0
 
@@ -201,27 +226,37 @@ def product_control():
 
 def main():
     product_control()
-    stats, walks = Counter(), Counter()
+    stats, walks, recovery = Counter(), Counter(), Counter()
     empty = ('empty',)
     a, b, c = [('leaf', i, i) for i in range(3)]
     ab = ('fork', a, b)
     for term in (empty, a, ('fork', empty, a), ('fork', a, ('leaf', 1, 0))):
-        check(term, (0,), stats, walks)
+        check(term, (0,), stats, walks, recovery)
     for i, j in ((0, 1), (1, 0)):
-        check(('link', i, j, ab), (0, 1, 0), stats, walks)
+        check(('link', i, j, ab), (0, 1, 0), stats, walks, recovery)
     twins = ('paint', 1, 0, ab)
     for i, j in ((0, 2), (2, 0)):
-        check(('link', i, j, ('fork', twins, c)), (2, 1, 0), stats, walks)
+        check(('link', i, j, ('fork', twins, c)), (2, 1, 0), stats, walks, recovery)
     chain = ('link', 1, 2, ('fork', ('link', 0, 1, ab), c))
     split = ('link', 1, 2, ('link', 0, 1, ('fork', ('fork', a, c), b)))
     for term in (chain, ('link', 0, 2, chain), split):
-        check(term, (0, 1, 2), stats, walks)
+        check(term, (0, 1, 2), stats, walks, recovery)
+    # Both sources expose a slot to vertex 3. The forced match 1 -> 3
+    # must eliminate 0 -> 3 to recover the two-edge optimum.
+    left = ('link', 0, 2, ('fork', a, c))
+    right = ('link', 1, 3, ('fork', b, ('leaf', 3, 3)))
+    check(('link', 0, 3, ('fork', left, right)), (0, 1, 2, 3), stats, walks, recovery)
+    assert recovery['max changes'] > 0
     for key in ('ties at zero', 'positive ties', 'over 64 bits', 'nonzero ranks',
                 'dominated transitions', 'negative transitions at clipped maximum',
                 'rows with tied transitions', 'suboptimal passing rows', 'impossible', 'overlong'):
         assert stats[key], key
+    assert stats['round trips'] == recovery['realized']
+    assert recovery['with extra negative bumps'] and recovery['with extra zero bumps']
+    assert recovery['leaf order differs from numbering']
     print('signed optimal selections', dict(sorted(stats.items())))
     print('binary walks', dict(sorted(walks.items())))
+    print('slot recovery', dict(sorted(recovery.items())))
 
 
 if __name__ == '__main__':

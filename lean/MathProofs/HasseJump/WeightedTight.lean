@@ -24,8 +24,9 @@ theorem Draw.at_value (h : Draw xs w t X f s z) (pass : Sparse.pass z.1.1 = true
     (eq : z.2 = value xs w t) : z ∈ table xs w t := by
   apply h.retained
   intro y my key
-  rw [eq]
-  exact Finset.le_sup (f := Prod.snd) (mem_filter.mpr ⟨my,by rw [key,pass]⟩)
+  have py : Sparse.pass y.1.1 = true := by rw [key,pass]
+  rw [eq,value]
+  exact Finset.le_sup (f := Prod.snd) (mem_filter.mpr ⟨my,py⟩)
 
 theorem Draw.unary_child (h : Draw xs w t X f s z) (v : Term V K) (c : K → K)
     (p : Panel K) (m : liftRow xs t v c p z ∈

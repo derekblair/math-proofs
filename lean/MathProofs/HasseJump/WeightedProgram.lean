@@ -8,7 +8,9 @@ Neither the optimum nor the weights are written as unary numbers.
 -/
 
 namespace HasseJump.Clique.Verifier.Weighted.Ties
-open CountProgram CountProgram.Builder CountProgram.Guarded
+open CountProgram (integerLine integers run_exact)
+open CountProgram.Builder (Names Keeps relative)
+open CountProgram.Guarded (strip)
 open Binary (Word)
 open SignedDecisions (clip)
 open Sparse (Ledger)

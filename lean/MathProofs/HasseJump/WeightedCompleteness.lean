@@ -66,7 +66,9 @@ theorem survives (xs : List V) (w : V × V → ℤ) (parse : Spells ks t bits X 
     have panels := put_pair (put_panel ks p) (put_panel ks q)
     rw [sheet,Block.relabel]
     refine mem_image.mpr ⟨_,put_pair children panels,?_⟩
-    have clear : loss = 0 := by omega
+    have clear : toll (debit w) l r a.1.2 b.1.2 p q = 0 := by
+      change loss = 0
+      omega
     simp only [Block.pack,merge,if_pos (And.intro m clear)]
 
 end HasseJump.Clique.Verifier.Weighted.Ties
