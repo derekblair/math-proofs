@@ -435,6 +435,8 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_width_stream.py", driver["REPORT"] / "check_width_stream.js",
                      driver["REPORT"] / "check_width_polynomials.py", driver["REPORT"] / "check_guide_files.py",
                      driver["REPORT"] / "check_double_lanes.py",
+                     driver["REPORT"] / "check_div_gap.c", driver["REPORT"] / "check_div_gaps.py",
+                     driver["REPORT"] / "check_div_receipts.py",
                      driver["REPORT"] / "check_zero_prefix.py", driver["REPORT"] / "check_zero_prefix.c",
                      driver["REPORT"] / "check_double_steps.py", driver["REPORT"] / "check_double_steps.c",
                      driver["REPORT"] / "check_cube_rows.py", driver["REPORT"] / "check_cube_rows.c",
@@ -1695,6 +1697,53 @@ class ReceiptTests(TestCase):
             data[line] = " ".join(row)
             result = subprocess.run([exe], input=chr(10).join(data), text=True, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
+
+    def test_div_receipts(self):
+        from check_div_receipts import coordinates, record, schedule, slices, validate
+        plan = list(schedule())
+        self.assertEqual([(k, a, b, entry, i, scan) for k, a, b, entry, c, i, scan in plan],
+                         [coordinates(k) for k in range(49)])
+        self.assertEqual(sum(b-a for _, a, b, *_ in plan), 19978521577157154)
+        rows = [record(key, out) for key, _, out in slices(plan, 32)]
+        spans, (p, v, b) = validate(plan, rows, 32)
+        self.assertEqual((len(spans), p*8192+v*256+b), (1568, 19978521577157154))
+        for bad in (rows[1:], rows[:-1], rows+rows[:1], rows[::-1],
+                    [rows[0].replace(" 793 ", " 794 "), *rows[1:]],
+                    [*rows[:-1], rows[-1]+"0"]):
+            with self.assertRaises(AssertionError):
+                validate(plan, bad, 32)
+
+    @skipUnless(os.environ.get("HASSE_DIV_EXE"), "division gap executable")
+    def test_div_bits(self):
+        from check_column_index import Columns
+        from check_div_gaps import START, band, request, row_start, seek, state
+        from check_affine_focus import literal
+        exe = os.environ["HASSE_DIV_EXE"]
+        c = Columns(True, 19000, 1, 1)
+        for scan in (0, 3):
+            start = 2+scan*(c.w+1)
+            pc, s, _ = band(True, START, row_start(c, 1), 0, dense=True)
+            pc, s, spare = seek(True, pc, s, start-1)
+            self.assertFalse(spare)
+            cuts = [1, 255, 256, 257, 8191, 8192, 8193, 16384, 16701]
+            for n, (word, label, final) in enumerate(literal(True, pc, s, cuts[-1]), 1):
+                self.assertEqual((word, label), (793, pc))
+                if n in cuts:
+                    data, want = request(c, 1, scan, start, start+n)
+                    self.assertEqual(want, (n, scan, word, *state(final)))
+                    raw = subprocess.check_output([exe], input=data, text=True)
+                    self.assertEqual(tuple(map(int, raw.split())), want)
+            self.assertEqual(n, cuts[-1])
+            for tape in (0, 1):
+                for fault in (0, 7, 8, 255, 256, 8191, 8192, 16383, 16384, 16639, n-1):
+                    bad, _ = request(c, 1, scan, start, start+n, tape, fault)
+                    result = subprocess.run([exe], input=bad, text=True, capture_output=True)
+                    self.assertNotEqual(result.returncode, 0)
+            for field in (0, 1, 2, 3, 4, 5, 6):
+                fields = data.split()
+                fields[field] = str(0 if field == 0 else int(fields[field])+1)
+                result = subprocess.run([exe], input=" ".join(fields), text=True, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
 
     def test_double_lanes(self):
         from check_double_lanes import audit
