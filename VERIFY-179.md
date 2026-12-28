@@ -1,8 +1,63 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 76 · PARTIAL · Lean UNVERIFIED.** The source excludes (5,21,39) at 131 edges and (4,23,39) at 127 edges. With seven triples and three doubles at 127 edges and 47 incidences, only the fork with two disjoint pairs remains. The long-row lists at 126–130 edges contain **1,387** scalar combinations in source or **1,381** with §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and the two-small-vertex extension remain written.
+**Tranche 77 · PARTIAL · Lean UNVERIFIED.** At five blanks, up to 128 edges and up to 41 incidences, the long-row source now permits at most 22 private vertices. This removes (5,23,41) at 127 and 128 edges. At (4,24,39) only three triples and three doubles remain. The long test has **1,385** scalar combinations in source and **1,379** with §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and the two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-76) · [Checks](preprints/erdos151-h13/checks/README.md#two-exclusions-and-the-three-double-fork)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-77) · [Checks](preprints/erdos151-h13/checks/README.md#five-blanks-through-128-edges)
+
+## Tranche 77 (2026-12-28)
+
+The initial fetch and hard reset reached `73f6aec4f644` with a clean worktree before edits. No Lean invocation, build, installation or PDF render ran on xanthe. RamseyBlock19E37, RamseyBlock19E38 and Pack modules are unchanged.
+
+### The two exclusions and the smaller inventory
+
+Write t for blanks, p for private vertices and s for incidences.
+
+* `71ee52f7d` counts [degree-five vertices carrying at least three marks](lean/MathProofs/Erdos151/RamseyFive127Gain.lean) at 127 edges. When the blank load is below six, two such vertices would spend [too many spare units](lean/MathProofs/Erdos151/RamseyFive127Spare.lean). In `5c79f403d` the [ordered weight bounds](lean/MathProofs/Erdos151/RamseyFive127Weight.lean) contradict restoration in both cases. [`five127_private`](lean/MathProofs/Erdos151/RamseyFive127Limits.lean) removes (5,23,41).
+* `891cff2fe` treats (4,24,39). A four-mark vertex would require equality at ordered weight 24. [At least two distant vertices](lean/MathProofs/Erdos151/RamseyQuadReach.lean) reduce the [upper bound to 22](lean/MathProofs/Erdos151/RamseyQuadReachWeight.lean). [`Full39Shape`](lean/MathProofs/Erdos151/RamseyQuadReachLimits.lean) restricts the long test and the 131-edge endpoint. The three-triple inventory remains in source.
+* `0070cda75` proves [uniqueness of the center](lean/MathProofs/Erdos151/RamseyFiveCenter.lean) and shows that [a five cannot exhaust the spare](lean/MathProofs/Erdos151/RamseyFiveFar.lean) at 128 edges. In `692763bd9` the [only possible matching](lean/MathProofs/Erdos151/RamseyFiveMatch41.lean) makes [every row eligible for restoration](lean/MathProofs/Erdos151/RamseyFiveRows41.lean) without loss. [`five_through41`](lean/MathProofs/Erdos151/RamseyFive41Limits.lean) combines both exclusions with the preceding 126-edge and forty-incidence bounds. `47b3cc5bd` makes the binders and simplification explicit.
+
+### Remaining formal tests in tranche 77
+
+For K₄-free hosts of order at least 63 satisfying H13, `Erdos151.bound_from_five41_limits` requires `GapPocketTest`, `MarkSums.SparseAfterFive41Limits`, `MarkSums.EndpointAfterQuadReach` and `MarkSums.EndpointTest 132 MarkSums.deep132`. The third test uses the same 30 entries of `reach131` with `Full39Shape`. Both searches in §255 remain external. The group argument in §386 remains written only.
+
+| Edges | Tranche 76 | Removed (t,p,s) | Tranche 77 | With external exclusions |
+| ---: | ---: | --- | ---: | ---: |
+| 126 | 401 | None | 401 | 400 |
+| 127 | 388 | (5,23,41) | 387 | 385 |
+| 128 | 306 | (5,23,41) | 305 | 303 |
+| 129 | 199 | None | 199 | 198 |
+| 130 | 93 | None | 93 | 93 |
+| Sparse total | 1,387 | Two combinations | 1,385 | 1,379 |
+| 131 | 30 | None | 30 | 28 |
+| 132 | 3 | None | 3 | 3 |
+
+The external exclusions are six entries from §§263–264 and (4,24,39) and (5,20,39) from §§192–195 at 131 edges. The lists give necessary conditions only.
+
+### Tranche 77 replay evidence
+
+All 25 commands passed in the [checks directory](preprints/erdos151-h13/checks/README.md#five-blanks-through-128-edges) with Python 3.14.4 and assertions enabled. The [preceding 22 commands](#tranche-76-replay-evidence) reproduced their recorded SHA-256 digests of stdout. The three additional digests follow. Lean imports no replay results.
+
+| Command | SHA-256 of stdout |
+| --- | --- |
+| [`python3 -IB five127.py`](preprints/erdos151-h13/checks/five127.py) | `53b4f26ea21e04442b13a093a3c42ca15f4f980ad264d5d06a839e69da6b0e0a` |
+| [`python3 -IB quad_reach.py`](preprints/erdos151-h13/checks/quad_reach.py) | `06bb6c9fbfebe18db44a7cc6802058f18b092b774a34888d0e03b9d57ebdfbfe` |
+| [`python3 -IB five128_41.py`](preprints/erdos151-h13/checks/five128_41.py) | `b043aab94c2f583ad1fde7e7b7065553c8efd519659d90833c79c56c2eee2d66` |
+
+Each replay uses all 5,789 triangle-free graphs on six labeled vertices. In `19e2cab31` the four 127-edge cases give maximum weights 32, 24, 34 and 30 against required weights 38, 26, 42 and 34 in the relaxed enumeration. In `0070cda75` the four-mark case leaves 41 candidate degree assignments at equality before the distance test. In `16362ced4` the 128-edge replay eliminates 19,740 assignments with a four-mark label and 18,012 without one. Of the latter, 15 perfect matchings reach the last restoration step.
+
+### Pending coordinator verification for tranche 77
+
+**Lean UNVERIFIED.** No verdict was supplied for the earlier `vb-179` build. A fresh coordinator build on bakkie is pending. Use Lean `-M49152` at the project pins and one build per worktree. Include `MathProofs.Erdos151.RamseyFive41Limits`, the [preceding audit](#pending-coordinator-verification-for-tranche-76) and [earlier targets](#pending-coordinator-verification-for-tranche-54). Retain logs, timings, peak memory and exit codes. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms`, including private dependencies. Only `propext`, `Classical.choice` and `Quot.sound` are admissible.
+
+The static scan of 2,179 family modules found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. Delimiters balance in all twelve new modules. The family import closure of RamseyFive41Limits contains all 2,122 modules reached by RamseyForkPairLimits plus these twelve, totaling 2,134. Elaboration and kernel acceptance remain open.
+
+* Audit RamseyFive127Gain, RamseyFive127Spare, RamseyFive127Weight and RamseyFive127Limits. Include `Five127.bounds`, `lower`, `counts`, `light_fives`, `upper`, `five127_private`, `SparseAfterFive127Limits.reduce` and `bound_from_five127_limits`.
+* Audit RamseyQuadReach, RamseyQuadReachWeight and RamseyQuadReachLimits. Include `QuadReach.zero_elsewhere`, `next_load`, `exclude`, `full39_shape`, `SparseAfterQuadReach.reduce`, `EndpointAfterQuadReach.reduce` and `bound_from_quad_reach`.
+* Audit RamseyFiveCenter, RamseyFiveFar, RamseyFiveMatch41, RamseyFiveRows41 and RamseyFive41Limits. Include `Five128.unique_center`, `triple_cap`, `unused`, `six_triples`, `matching41`, `exclude41`, `five_through41`, `SparseAfterFive41Limits.reduce` and `Erdos151.bound_from_five41_limits` with all four hypotheses.
+
+### Tranche 77 manuscripts
+
+`16362ced4` and `11d9b5695` extend the [main source](preprints/erdos151-h13/paper.md) and the [TeX supplement](preprints/erdos151-h13/active-transfers.tex) through §507. `1ce4bf77d` updates the index, proof map and checks. Static checks found 252 page blocks, consecutive §§1–507, 37 tables and seven references. The supplement has balanced braces, environments and math delimiters, with 25 references resolving among eleven labels. All 112 local Markdown links on added lines resolve, including 54 section anchors. Both PDFs still cover §403. Coordinator rebuilds through §507 and visual checks of page fit and glyphs remain pending.
 
 ## Tranche 76 (2026-12-28)
 
