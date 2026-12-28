@@ -5199,6 +5199,106 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.MomentFusion.key_lower
 #print axioms DyadicRank.MomentFusion.gap
 
+#print axioms DyadicRank.MomentPost.encode_size
+#print axioms DyadicRank.MomentPost.pack_field
+#print axioms DyadicRank.MomentPost.combine_eq
+
+#print axioms DyadicRank.MomentPost.park_eq
+#print axioms DyadicRank.MomentPost.drop_slot
+#print axioms DyadicRank.MomentPost.restore
+
+#print axioms DyadicRank.MomentPost.fits_iff
+#print axioms DyadicRank.MomentPost.dimensions
+
+#print axioms DyadicRank.MomentPost.finish_eq
+
+#print axioms DyadicRank.MomentPost.visit_spec
+
+#print axioms DyadicRank.MomentPost.exact_fit
+#print axioms DyadicRank.MomentPost.scan_spec
+#print axioms DyadicRank.MomentPost.block_le
+#print axioms DyadicRank.MomentPost.space_le
+#print axioms DyadicRank.MomentPost.traffic
+
+#print axioms DyadicRank.MomentPost.depth_growth
+#print axioms DyadicRank.MomentPost.depth_bound
+#print axioms DyadicRank.MomentPost.fields_le
+#print axioms DyadicRank.MomentPost.digits_le
+#print axioms DyadicRank.MomentPost.overlay
+
+#print axioms DyadicRank.MomentRediscover.sound
+#print axioms DyadicRank.MomentRediscover.volume
+#print axioms DyadicRank.MomentRediscover.prefer_iff
+#print axioms DyadicRank.MomentRediscover.units_le
+#print axioms DyadicRank.MomentRediscover.base
+
+#print axioms DyadicRank.MomentRediscover.price_affine
+#print axioms DyadicRank.MomentRediscover.extra_bound
+#print axioms DyadicRank.MomentRediscover.variable_bound
+
+#print axioms DyadicRank.MomentRediscover.deliver_iff
+#print axioms DyadicRank.MomentRediscover.deliver_spec
+
+#print axioms DyadicRank.MomentRediscover.on_open
+#print axioms DyadicRank.MomentRediscover.fallback
+#print axioms DyadicRank.MomentRediscover.solve_iff
+
+#print axioms DyadicRank.MomentRediscover.open_le
+#print axioms DyadicRank.MomentRediscover.fallback_eq
+#print axioms DyadicRank.MomentRediscover.solve_spec
+#print axioms DyadicRank.MomentRediscover.request_le
+
+#print axioms DyadicRank.MomentRediscover.short
+#print axioms DyadicRank.MomentRediscover.proceed
+#print axioms DyadicRank.MomentRediscover.port_le
+#print axioms DyadicRank.MomentRediscover.stack_le
+#print axioms DyadicRank.MomentRediscover.run_iff
+
+#print axioms DyadicRank.MomentRediscover.carry
+#print axioms DyadicRank.MomentRediscover.fee_le
+#print axioms DyadicRank.MomentRediscover.run_spec
+#print axioms DyadicRank.MomentRediscover.joint
+
+#print axioms DyadicRank.MomentRediscover.columns
+#print axioms DyadicRank.MomentRediscover.left_count
+#print axioms DyadicRank.MomentRediscover.right_count
+#print axioms DyadicRank.MomentRediscover.visible_mem
+
+#print axioms DyadicRank.MomentRediscover.class_counts
+#print axioms DyadicRank.MomentRediscover.Covers.visible
+#print axioms DyadicRank.MomentRediscover.pool_bound
+
+#print axioms DyadicRank.MomentRediscover.power_le
+#print axioms DyadicRank.MomentRediscover.volume_le
+#print axioms DyadicRank.MomentRediscover.trace_price
+#print axioms DyadicRank.MomentRediscover.cover_price
+
+#print axioms DyadicRank.MomentRediscover.Across.outgoing
+#print axioms DyadicRank.MomentRediscover.Across.incoming
+#print axioms DyadicRank.MomentRediscover.cut_count
+#print axioms DyadicRank.MomentRediscover.cut_price
+
+#print axioms DyadicRank.MomentRediscover.Blocks.vc
+#print axioms DyadicRank.MomentRediscover.Blocks.transpose
+
+#print axioms DyadicRank.MomentRediscover.Blocks.minor
+#print axioms DyadicRank.MomentRediscover.Blocks.alphabet_le
+
+#print axioms DyadicRank.MomentRediscover.open_units
+#print axioms DyadicRank.MomentRediscover.of_units
+#print axioms DyadicRank.MomentRediscover.inherited
+#print axioms DyadicRank.MomentRediscover.fast
+#print axioms DyadicRank.MomentRediscover.blocks
+#print axioms DyadicRank.MomentRediscover.covered
+
+#print axioms DyadicRank.MomentRediscover.symmetric_volume
+#print axioms DyadicRank.MomentRediscover.block_budget
+#print axioms DyadicRank.MomentRediscover.bypass
+
+#print axioms DyadicRank.MomentRediscover.keyed
+#print axioms DyadicRank.MomentRediscover.separation
+#print axioms DyadicRank.MomentRediscover.gap
+
 open Lean
 
 #eval show CoreM Unit from do
@@ -5220,7 +5320,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 1013 && checked > 0 do
+  unless modules == 1036 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
