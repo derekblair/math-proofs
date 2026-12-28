@@ -61,7 +61,8 @@ theorem mem_marked (keep : ℕ → Bool) (i j z : ℕ) (xs : List ℕ) :
       rw [marked,List.getElem?_cons_succ]
       split
       · rw [List.mem_cons]
-        exact (or_iff_right (fun h => ne (congrArg Prod.fst h))).trans eq
+        have different : (i+j.succ,z) ≠ (i,x) := fun h => ne (congrArg Prod.fst h)
+        exact (or_iff_right different).trans eq
       · exact eq
 
 /-- Inspect every band, including those strictly inside a repeated row.

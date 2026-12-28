@@ -6,9 +6,11 @@ families. Only postconditions use the predicted clocks and final answer.
 """
 from collections import Counter
 from functools import lru_cache
+from itertools import groupby
 
 from check_affine import checkpoints, packed, row
 from check_empty_clock import prices
+from check_entry import entry_charges
 from check_paired_columns import add_masks, deposit, multiply
 from check_paired_focus import caller_tail
 from check_paired_front import front, runs
@@ -48,6 +50,8 @@ class Events(Paired):
         super().__init__(state)
         self.clock = 0
         self.log = []
+        self.reader = []
+        self.reader_end = 0
 
     def observe(self, pos, word, copies):
         if word in self.single:
@@ -56,6 +60,9 @@ class Events(Paired):
             self.log.append((pos, word))
 
     def emit(self, z, n=1):
+        if self.clock < self.reader_end:
+            assert n == 1
+            self.reader.append(z)
         self.observe(self.clock, z, n)
         self.clock += n
         super().emit(z, n)
@@ -77,9 +84,17 @@ class Events(Paired):
     def can_pair(self, test, step):
         # Grouping n tests and then n bodies would move a hit. In that
         # case run the loop normally, alternating test and body.
-        return not (self.selected(test) or self.selected(step))
+        return self.clock >= self.reader_end and not (self.selected(test) or self.selected(step))
 
     def issue(self, tree, n=1):
+        if n > 1 and self.clock < self.reader_end:
+            count = min(n, self.reader_end-self.clock)
+            nxt = super().issue(tree)
+            for _ in range(count-1):
+                assert super().issue(tree) == nxt
+            if n > count:
+                assert self.issue(tree, n-count) == nxt
+            return nxt
         if n == 1 or not self.selected(tree):
             return super().issue(tree, n)
         nxt = super().issue(tree)
@@ -88,6 +103,7 @@ class Events(Paired):
         return nxt
 
     def grouped(self, hist):
+        assert self.clock >= self.reader_end
         assert all(n > 0 and z not in self.single for z, n in hist.items())
         self.hist.update(hist)
         self.clock += sum(hist.values())
@@ -119,22 +135,46 @@ class Events(Paired):
         assert Counter(z for _, z in self.log) == {z: n for z, n in self.hist.items() if z in self.single}
 
 
+def literal_rows(offset, codes):
+    """Run lengths are only an output format. Split after 1,024 literal steps."""
+    for i in range(0, len(codes), 1024):
+        words = ",".join(f"{z}*{sum(1 for _ in group)}" for z, group in groupby(codes[i:i+1024]))
+        yield f"PairedLiteral {offset+i} {words}."
+
+
 @lru_cache(maxsize=2)
-def events(full: bool):
-    """Absolute (instruction number, action word) pairs through two terms or halt."""
+def trace(full: bool):
+    """One run with selected events and complete ranges on the same clock."""
     if not __debug__:
         raise RuntimeError("enable assertions")
     m = Events()
-    hist, state, finish = front(m.observe)
+    entry, _, scale = entry_charges(0)
+    codes = []
+
+    def observe(pos, word, copies):
+        if pos < entry+scale:
+            assert pos == len(codes) and copies == 1
+            codes.append(word)
+        m.observe(pos, word, copies)
+
+    hist, state, finish = front(observe)
+    assert len(codes) == entry+scale == 1092163
+    lines = list(literal_rows(0, codes))
     m.hist = hist
     m.s.update(state)
-    m.clock = sum(hist.values())
+    mask = m.clock = sum(hist.values())
+    m.reader_end = mask+5494
     sweep(m)
+    assert len(m.reader) == 5494 and m.reader[-2:] == [39, 8]
+    lines.extend(literal_rows(mask, m.reader))
     records, prefix = checkpoints()
     m.check(records[1])
     if full:
         m.run(reconstruction())
-        for word in caller_tail(m.s, finish):
+        tail = caller_tail(m.s, finish)
+        assert len(tail) == 94
+        lines.extend(literal_rows(m.clock, tail))
+        for word in tail:
             m.emit(word)
         m.check(prices(0)[0])
         assert {z for z, n in m.hist.items() if n < 100000} == SELECTED
@@ -147,7 +187,33 @@ def events(full: bool):
             assert m.issue(test)
             m.run(term)
         m.check(prefix[1])
-    return tuple(m.log)
+    return tuple(m.log), tuple(lines)
+
+
+def events(full: bool):
+    return trace(full)[0]
+
+
+def event_rows(full: bool):
+    """Restart the position at each line and the line at each comparison stop."""
+    xs = events(full)
+    ends = [r[1] for r in checkpoints()]
+    if full:
+        ends.append(prices(0)[0])
+    start = 0
+    for end in ends:
+        i = start
+        while i < len(xs) and xs[i][0] < end:
+            i += 1
+        for j in range(start, i, 64):
+            prev = 0
+            words = []
+            for pos, z in xs[j:min(i, j+64)]:
+                words.append(f"{pos-prev}/{z}")
+                prev = pos
+            yield f"PairedEvents {j} {','.join(words)}."
+        start = i
+    assert start == len(xs)
 
 
 def dense_check():

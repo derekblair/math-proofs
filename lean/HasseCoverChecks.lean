@@ -48,6 +48,8 @@ import HasseWitnessCompact
 import HasseCopyWitness
 import HassePairedBalance
 import HasseActionRank
+import HasseEventStop
+import HasseEventHalt
 import HasseColumnMasks
 import HasseMultiplyActions
 import HasseDivideActions
@@ -2202,28 +2204,82 @@ def reportActions (terms : ℕ) (h : Tally) : IO Unit := do
 def atRecords (l : Label pairedBody.Lbl) (_ : File Bus) : Bool :=
   pairedSite.right.right.left.left.left.atTest (some l)
 
-/-- This branch of the comparison test pops an empty operand and
-pushes a one. The position is discovered from live instructions. -/
-def atQuotient : Stop := fun l v => (expose pairedCode l v).code == 29
+/-- The eleven action words with positive frequencies below 100,000
+in the prior full Python tally. Test the set independently at halt. -/
+def selectedWords : List ℕ := [9,29,128,129,164,188,189,698,699,899,4749]
 
-def selectQuotient {I : Input} (p : Checkpoint I) (i : ℕ) : IO (Checkpoint I) := do
-  let r := p.observe 1
-  unless p.state.acc.hits 29 == i && r.2 == [29] && r.1.state.acc.hits 29 == i+1 do
-    throw <| IO.userError s!"missed quotient action {i+1} at {p.state.acc.steps}"
-  IO.println s!"PairedSelect 29 hit {i+1} at {p.state.acc.steps}."
-  return r.1
+def selected (z : ℕ) : Bool := selectedWords.contains z
 
-def throughSamples (I : Input) : IO (Checkpoint I) := do
-  let mut p := Checkpoint.first I atQuotient
-  for i in List.range 49 do
-    let q ← selectQuotient p i
-    p := q.pause 256 2500000 (if i == 48 then atRecords else atQuotient)
-  return p
+abbrev Observed (I : Input) := Recorder I selected
+
+/-- Retain every position exactly. Within a line only the first
+position is absolute. Later pairs give a positive distance and word. -/
+def reportEvents (h : Tally) (xs : Events) (old : ℕ) : IO Unit := do
+  for z in selectedWords do
+    unless (xs.filter fun e => e.2 == z).length == h.hits z do
+      throw <| IO.userError s!"missing event for word {z} at {h.steps}"
+  let mut i := 0
+  let mut prev := 0
+  let mut q := 0
+  let mut line : List String := []
+  for (pos,z) in xs do
+    unless selected z && decide (pos < h.steps) && (i == 0 || decide (prev < pos)) do
+      throw <| IO.userError s!"invalid event {i} at {pos}"
+    if z == 29 then
+      q := q+1
+      if old ≤ i then
+        IO.println s!"PairedSelect 29 hit {q} at {pos}."
+    if old ≤ i then
+      let delta := if line.isEmpty then pos else pos-prev
+      line := s!"{delta}/{z}" :: line
+      if line.length == 64 then
+        let words := String.intercalate "," line.reverse
+        IO.println s!"PairedEvents {i+1-64} {words}."
+        line := []
+    i := i+1
+    prev := pos
+  unless line.isEmpty do
+    let words := String.intercalate "," line.reverse
+    IO.println s!"PairedEvents {i-line.length} {words}."
+
+def reportLiteral (offset : ℕ) (xs : List ℕ) : IO Unit := do
+  let runs := xs.foldl (fun (acc : List (ℕ × ℕ)) z =>
+    match acc with
+    | (v,n) :: rest => if z == v then (v,n+1) :: rest else (z,1) :: acc
+    | [] => [(z,1)]) []
+  let words := String.intercalate "," (runs.reverse.map fun (z,n) => s!"{z}*{n}")
+  IO.println s!"PairedLiteral {offset} {words}."
+
+/-- Run every label separately. Split the output into bounded pieces
+so even the entire prefix through buildScale fits the observer. -/
+def literalRange {I : Input} (p : Observed I) (len : ℕ) : IO (Observed I) := do
+  let mut cur := p
+  for i in List.range ((len+1023)/1024) do
+    let n := min 1024 (len-1024*i)
+    let r := cur.observe n
+    unless r.2.length == n && r.1.state.acc.steps == cur.state.acc.steps+n do
+      throw <| IO.userError s!"short literal range at {cur.state.acc.steps}"
+    reportLiteral cur.state.acc.steps r.2
+    cur := r.1
+  return cur
+
+def throughSamples (I : Input) : IO (Observed I) := do
+  let start ← literalRange (Recorder.start I selected) (Segment.widthBoundary 0)
+  let mask := start.seek 256 (finishCost 66283 0)
+  unless read (slot .pw) mask.state.stacks == pack (Packed.block true (Reader.pairWidth 0 0)) do
+    throw <| IO.userError "wrong width before mask"
+  -- Reader, transfer, first point, zeroWord test and first digit.
+  let ready ← literalRange mask 5494
+  unless read (slot .z) ready.state.stacks == signed 1 0 &&
+      read (slot .base) ready.state.stacks == signed 1 1 &&
+      read (slot .pw) ready.state.stacks == pack (Packed.block true (Reader.pairWidth 0 0-1)) do
+    throw <| IO.userError "wrong first point"
+  return ready.pause 256 2500000 atRecords
 
 def reportFocus (offset : ℕ) (xs : List ℕ) : IO Unit := do
   IO.println s!"PairedFocus n 0 at {offset} words {csv xs}."
 
-def sample19 {I : Input} (p : Checkpoint I) : IO (Checkpoint I) := do
+def sample19 {I : Input} (p : Observed I) : IO (Observed I) := do
   let r := p.observe 19
   unless r.2.length == 19 && r.1.state.acc.steps == p.state.acc.steps+19 do
     throw <| IO.userError s!"short observation at {p.state.acc.steps}"
@@ -2256,11 +2312,13 @@ def paired : IO Unit := do
     throw <| IO.userError s!"affine record boundary after {r.acc.steps} transitions"
   IO.println s!"Affine paired records 49 terms 0 steps {r.acc.steps}."
   reportActions 0 r.acc
+  reportEvents r.acc records.rev.reverse 0
   let full := (← IO.getEnv "HASSE_AFFINE_FULL") == some "1"
   let table := pack (expected (lag .tab))
   let setup ← sample19 records
   let mut clock := r.acc.steps + Lagrange.lagSetupCost 49 w
   let mut p := setup.seek 1024 (clock - setup.state.acc.steps)
+  let mut reported := records.rev.length
   let mut d : ℤ := 1
   checkTerm p.state w 0 clock d table
   for i in List.range (if full then 49 else 2) do
@@ -2273,28 +2331,33 @@ def paired : IO Unit := do
     if i == 1 then
       IO.println s!"Affine paired records 49 terms 2 steps {p.state.acc.steps}."
       reportActions 2 p.state.acc
+      reportEvents p.state.acc p.rev.reverse reported
+      reported := p.rev.length
   if full then
     let cleanup ← sample19 p
-    let tailPos := Segment.pairedMinimum - 13
-    let quotient ← selectQuotient (cleanup.pause 65536 Segment.pairedMinimum atQuotient) 49
-    let tail := quotient.seek 65536 (tailPos - quotient.state.acc.steps)
+    let tailPos := Segment.pairedMinimum - 94
+    let tail := cleanup.seek 65536 (tailPos - cleanup.state.acc.steps)
     unless tail.state.acc.steps == tailPos && tail.state.acc.hits 29 == 50 do
       throw <| IO.userError "missing last quotient or caller suffix"
     -- Request more than the expected suffix, then try once more at halt.
     -- Run the uncapped continuation from the same immutable checkpoint.
-    let clipped := tail.observe 19
-    unless clipped.2.length == 13 && clipped.1.state.pc.isNone &&
+    let clipped := tail.observe 107
+    unless clipped.2.length == 94 && clipped.1.state.pc.isNone &&
         (clipped.1.observe 1).2.isEmpty do
       throw <| IO.userError "literal window did not stop at the first halt"
-    let doneRun := tail.ending
+    let doneRun := tail.finish
     let u := doneRun.1
     let out : Bus → Tape := fun k => if k = .output then signed 1 1 else []
-    unless u.acc.hits 29 == 50 && doneRun.2 == clipped.2 &&
+    unless u.acc.hits 29 == 50 && doneRun.2.1 == clipped.2 &&
+        doneRun.2.2 == clipped.1.rev.reverse &&
+        u.acc.bins.toList.all (fun b => selected b.1 == decide (b.2 < 100000)) &&
         u.stacks == clipped.1.state.stacks && u.acc.steps == clipped.1.state.acc.steps &&
         u.pc.isNone && u.acc.steps == Segment.pairedMinimum &&
         decide (∀ k, read k u.stacks = out k) do
       throw <| IO.userError s!"affine continuation stopped after {u.acc.steps} transitions"
-    reportFocus tail.state.acc.steps doneRun.2
+    reportLiteral tailPos doneRun.2.1
+    reportFocus (tailPos+81) (doneRun.2.1.drop 81)
+    reportEvents u.acc doneRun.2.2 reported
     reportActions 49 u.acc
     IO.println s!"AffineHalt n 0 count 1 steps {u.acc.steps}."
 

@@ -47,7 +47,6 @@ theorem Tracks.one {l : L} {v : File K} {a : Tally}
       marked keep 0 (es.map (Actions.edgeStamp P)) := h.order
   rw [cut,List.map_cons,(expose_step P l v).2.2,marked,Shot.time] at eq
   refine ⟨next,?_⟩
-  dsimp only
   rw [remember,Shot.time]
   by_cases test : keep (expose P l v).code = true
   · rw [if_pos test] at eq
