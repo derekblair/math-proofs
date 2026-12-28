@@ -1,4 +1,4 @@
-import URMStorageControlRun
+import URMRelaySelect
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
 open Routing
@@ -14,14 +14,13 @@ def readHalt : Node → ℕ → Capture
   | .output _ _ s w _, p => ⟨none,⟨s,w,p⟩,⟨[],[]⟩⟩
 
 def stepped (xs f : List Bool) (v : Pack) : Capture :=
-  let z := runNode (beginPick xs f v) v.work
-  readHalt z.1 z.2
+  (Relay.selectRows xs f v).1
 
 /-- Equality includes all free sides, both swapped timer roles
 and the new cumulative meter, on arbitrary initial data. -/
 theorem stepped_eq (xs f : List Bool) (v : Pack) :
     stepped xs f v = capture xs f v := by
-  rw [stepped,runNode_eq] <;> rfl
+  exact (Relay.selectRows_eq xs f v).1
 
 theorem stepped_spec {v : Pack} {d j : ℕ} {s : List Bool}
     (ok : linked v d ⟨[],s⟩ []) (a : Bus j) :

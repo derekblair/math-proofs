@@ -846,9 +846,12 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStorageControlOrder \
         URMStorageControlDecrease \
         URMStorageControlRun \
-        URMStorageControlPick \
         URMRelay \
         URMRelayExpand \
+        URMRelayOrder \
+        URMRelayRun \
+        URMRelaySelect \
+        URMStorageControlPick \
         URMRoomField \
         URMRoomRow \
         URMRoomNode \
@@ -985,6 +988,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMFeedRow \
         URMFeedPair \
         URMFeedTree \
+        URMRelaySpace \
+        URMRelayPin \
         URMDecisionJoin \
         URMDecisionSolver \
         URMSerialExact \
@@ -1013,6 +1018,7 @@ for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundar
     urm-spindle-split-audit.py urm-spindle-register-audit.py urm-spindle-control-audit.py \
     urm-decision-audit.py urm-mill-audit.py urm-shuttle-audit.py \
     urm-emit-audit.py urm-emit-stage-audit.py urm-drain-step-audit.py urm-fork-step-audit.py \
-    urm-room-audit.py urm-needle-audit.py urm-emit-tree-audit.py; do
+    urm-room-audit.py urm-needle-audit.py urm-emit-tree-audit.py \
+    urm-relay-audit.py urm-span-audit.py; do
   python3 "$dir/$file"
 done
