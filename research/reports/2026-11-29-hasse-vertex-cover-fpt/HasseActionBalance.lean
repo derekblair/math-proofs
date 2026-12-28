@@ -53,7 +53,7 @@ private theorem raw (b : Bool) (q : Code K L) (s : Store K) :
     rw [execute,← ih,write_stock,actions,List.map_cons,List.map_cons,List.sum_cons]
     have diff : (((a :: s k).count b : ℤ) - ((s k).count b : ℤ)) =
         changeAt b (if a then (4 : Fin 5) else 3).val := by
-      cases a <;> cases b <;> simp [changeAt,bit] <;> omega
+      cases a <;> cases b <;> simp [List.count_cons,changeAt,bit] <;> omega
     rw [diff,add_assoc]
   | take k f ih =>
     rw [execute,← ih,write_stock,actions,List.map_cons,List.map_cons,List.sum_cons]
@@ -61,7 +61,7 @@ private theorem raw (b : Bool) (q : Code K L) (s : Store K) :
         changeAt b (popDigit (s k).head?).val := by
       cases s k with
       | nil => cases b <;> decide
-      | cons a xs => cases a <;> cases b <;> simp [changeAt,popDigit,bit] <;> omega
+      | cons a xs => cases a <;> cases b <;> simp [List.count_cons,changeAt,popDigit,bit] <;> omega
     rw [diff,add_assoc]
 
 theorem net_step (b : Bool) (q : Code K L) (s : Store K) :
