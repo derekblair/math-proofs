@@ -571,3 +571,27 @@ With primes 11 and 13 and shift one, two and four parallel items give the same t
 The cases include an empty term, an empty child, links in each direction, a directed cycle as a rejection control and two leaves painted alike before a join. The replay checks all prefixes through width six on short terms. For larger widths it checks the empty prefix, feasible words and their prefixes, flipped next bits, an overlong input and the walk queries. It packs the finite reports for these small inputs and reuses the earlier transition code.
 
 **PARTIAL and UNVERIFIED.** The comparisons do not execute Lean, check the companion proof or establish a time bound. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-62-drafts) and [bakkie handoff](../../../VERIFY-196.md#tranche-62-checks).
+
+## Tranche 63 replays
+
+Run from this directory with assertions enabled.
+
+```sh
+python3 -B jump_bag_table_replay.py
+```
+
+**G1.** The [table replay](jump_bag_table_replay.py) compares every final key with an independent elimination calculation. For interior $S$ and root $B$, restrict the Hasse graph to their union and fill in the clique on $B$. A prescribed root covers the added edges. Conversely a bag containing that clique can have a new root $B$ attached to it. The test includes a chain whose middle vertex is omitted. Its endpoints remain nonadjacent.
+
+The sample contains the 51 naturally labelled orders through four vertices, including the empty order, four five-vertex controls and the height-two order with Hasse graph $K_{3,3}$. The replay tries allowances zero through $n$. For speed it skips pairs ruled out by record count, child interiors, region union or overlap. Through three vertices it also tries every ordered pair and compares the actual first tape retained at every key after every round.
+
+| Observation | Result |
+|---|---|
+| Orders by exact width | 6 at zero, 46 at one, 3 at two, 1 at three |
+| Allowances and rounds | 213 of 268 allowances passed, 1,328 rounds including 135 checked against literal enumeration |
+| Final keys compared with elimination | 27,952 |
+| Reports at minimum width | 53 improved the original measured width, 3 tied |
+| Widths checked separately by enlarging the first optimum | 158 |
+
+The division test agreed with direct exponentiation in 14,412 comparisons over guesses zero through eleven and sizes zero through 1,200. At guess zero the last accepted size is 39. On a chain and an antichain of size 40 the test rejected the search and the original tapes passed independent checks. These controls avoid constructing either large table.
+
+**PARTIAL and UNVERIFIED.** The finite comparisons do not establish the Lean statements or the running times. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-63-drafts) and [bakkie handoff](../../../VERIFY-196.md#tranche-63-checks).

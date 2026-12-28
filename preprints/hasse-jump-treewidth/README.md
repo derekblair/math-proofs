@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 62 is PARTIAL and UNVERIFIED.** The [new drafts](#tranche-62-drafts) recover exact source counts from prime residues and bound annotation queries using a shared numerical program. The [handoff](../../VERIFY-196.md#tranche-62-checks) lists the pending bakkie checks. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 62. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
+**Tranche 63 is PARTIAL and UNVERIFIED.** The [new drafts](#tranche-63-drafts) search for a decomposition of minimum width and give a cutoff for combining this search with the optimal extension algorithm. The [handoff](../../VERIFY-196.md#tranche-63-checks) lists the pending bakkie checks. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 63. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 62 draft) | `e453fc3a0e787e9fc39a9cb65b592fc2f707d52f3e1caf7fa3d965e4200d58b5` |
+| [paper.tex](paper.tex) (tranche 63 draft) | `2ea02cd104ea3549714577faeae51d082fc219c75affab316256cf6cbfca2d4d` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 28 December 2026, tranche 62 draft, math-proofs PR \#196},
+  note = {Preprint, 28 December 2026, tranche 63 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -440,3 +440,13 @@ The [new reduction](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpS
 For the directed expression route, take the rows that occur with no prefix restriction. [One program](../../lean/MathProofs/HasseJump/AnnotationProgram.lean) assigns each such row an address. Rejecting a local choice sets its contribution to zero and preserves that address. This gives [all requested sizes from one evaluation](../../lean/MathProofs/HasseJump/AnnotationQueries.lean) and lets the same program serve every step of ranking and recovery. The indices refer to feasible required sets in annotation order. The [time bound](../../lean/MathProofs/HasseJump/AnnotationPreparedTime.lean) starts with the numerical program supplied. The cost of generating it remains open.
 
 **PARTIAL and UNVERIFIED.** The [TeX](paper.tex) adds `sec:prime-residues` and `sec:annotation-program`. See the [proof map](../../lean/docs/hasse-jump.md#tranche-62-drafts), [finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-62-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-62-checks). The joint proof needs the pinned PR #194 objects. The PDF remains at tranche 42 pending coordinator regeneration.
+
+## Tranche 63 drafts
+
+On a three-vertex chain, removing the middle vertex from the Hasse graph leaves two isolated vertices. Recomputing covers on the remaining order would give an edge. The [region test](../../lean/MathProofs/HasseJump/BagRegion.lean) uses the original edges. At each vertex the [table](../../lean/MathProofs/HasseJump/BagTable.lean) distinguishes interior, root and absent. One passing tape per key suffices because the [replacement argument](../../lean/MathProofs/HasseJump/BagTableProof.lean) uses only its region, prescribed root, length and width allowance.
+
+The [exact search](../../lean/MathProofs/HasseJump/BagMinimum.lean) returns the least width and a tape of $2n+1$ records. Its proposed cost is polynomial in $3^n+n$. To keep the original time bound for the joint report, the [adaptive search](../../lean/MathProofs/HasseJump/BagCutoff.lean) tests a budget computed from the first successful guess. At guess zero it accepts $n=39$ and rejects $n=40$. Even an accepted table can be too large for practical use. On rejection the solver keeps the original decomposition. The list and guess stay fixed in both cases.
+
+For actual Hasse treewidth $w$, the draft guarantees exact width within the proposed parameterized time when $3^n\le (w+2)^{2(w+1)}$. The general case remains open.
+
+**PARTIAL and UNVERIFIED.** The [TeX](paper.tex) adds `sec:bag-table`, `thm:bag-table` and `cor:bag-cutoff`. See the [proof map](../../lean/docs/hasse-jump.md#tranche-63-drafts), [finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-63-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-63-checks). The PDF remains at tranche 42 pending coordinator regeneration.

@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 62.** The [new drafts](#tranche-62-drafts) reduce exact source counting to residues of jump counts and charge queries on a shared numerical annotation program. The [handoff](../../VERIFY-196.md#tranche-62-checks) separates the solver, joint and full library audits. The last completed library audit covers tranche 21. The TeX includes tranche 62. The PDF still covers tranche 42.
+**PARTIAL and UNVERIFIED, tranche 63.** The [new drafts](#tranche-63-drafts) compute the exact Hasse treewidth and a short tape in time polynomial in $3^n+n$. A cutoff preserves the proposed parameterized bound and guarantees exact width on a restricted range. The [handoff](../../VERIFY-196.md#tranche-63-checks) separates the solver, joint and full library audits. The last completed library audit covers tranche 21. The TeX includes tranche 63. The PDF still covers tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -1042,3 +1042,21 @@ The reduction uses primes that vary across questions. Exact recovery from one fi
 | [AnnotationPacketSize](../MathProofs/HasseJump/AnnotationPacketSize.lean), [AnnotationPreparedTime](../MathProofs/HasseJump/AnnotationPreparedTime.lean) | `packet_size` includes all masks, numerical addresses and root records. `columns_time`, `report_time` and `index_time` give a polynomial in `budget` plus auxiliary input size with a uniform exponent. For varying vertex and label types, `After.compose` charges one run of a supplied generator plus the reader and consumer. |
 
 The layout chooses an ordering of a finite set noncomputably. Bounding the time to produce a suitable numerical packet from the expression remains open. The [full audit](../HasseJumpAudit.lean) adds statement and axiom queries for all 101 public names in the 16 new library files. See the [finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-62-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-62-checks).
+
+## Tranche 63 drafts
+
+**G1 · PARTIAL and UNVERIFIED.** The new definitions live in `HasseJump.Frontier.Exact`. On a coded order with $n$ vertices the search receives no decomposition. A width witness enters only the completeness proof. Each table round reads the previous round and keeps the first passing tape at each of $3^n$ keys. The empty list marks a failed entry, whereas a decomposition of the empty graph still has a leaf.
+
+| Modules | Proposed result |
+|---|---|
+| [BagRegion](../MathProofs/HasseJump/BagRegion.lean), [BagRegionCost](../MathProofs/HasseJump/BagRegionCost.lean) | `regionBit_iff` checks a tree on a region of the original Hasse graph. `pts_regionBit` charges the membership, connectivity and induced-edge scans. |
+| [BagCell](../MathProofs/HasseJump/BagCell.lean), [BagTable](../MathProofs/HasseJump/BagTable.lean) | For disjoint interior $S$ and root $B$, `cellBit_iff` requires a tree on their union with exact root, width at most $k$ and $2\lvert S\rvert+1$ records. `retain` needs just one successful candidate, either a leaf or a pair of previous entries under a new root. |
+| [BagTableProof](../MathProofs/HasseJump/BagTableProof.lean) | `zone_present` follows the forest split and uses `BagTree.CoversRegion.fork` to combine arbitrary stored witnesses once the child zones are present. After $n+1$ rounds `probe_iff` decides whether the true width is at most $k$. |
+| [BagTableSize](../MathProofs/HasseJump/BagTableSize.lean), [BagTableCost](../MathProofs/HasseJump/BagTableCost.lean) | `cell_size` and `bank_size` bound every retained tape and every intermediate table. `pts_nextBank` includes candidate formation, all tests and first-success selection. |
+| [BagMinimum](../MathProofs/HasseJump/BagMinimum.lean), [BagMinimumCost](../MathProofs/HasseJump/BagMinimumCost.lean) | Count failed allowances below $n$ and rerun at this count. `minimum_spec` gives exact measured width and $2n+1$ records, `minimum_time` charges the construction of $3^n$ and the whole search. `optimal_spec` combines the two minima in a passing message. |
+| [BagCutoff](../MathProofs/HasseJump/BagCutoff.lean), [BagCutoffCost](../MathProofs/HasseJump/BagCutoffCost.lean) | `enough_iff` tests $3^n\le Q(5(t_*+1)+2)$ using $n$ divisions by three. On rejection `boundedOrder` supplies the empty order to the unused exact computation. `improve_time` pays for both branches. |
+| [BagAdaptiveTime](../MathProofs/HasseJump/BagAdaptiveTime.lean) | `optimal_time` bounds the unconditional joint search by a polynomial in $Q(5(w+1)+2)+3^n+n$. `adaptive_bound` and `fpt_adaptive` retain the original dependence on actual treewidth $w$. |
+
+Here $Q(i)=(i+4)^{2i+4}$ and $t_*$ is the first successful guess. By `adaptive_spec` the list and guess stay fixed and the reported width never increases. The sufficient condition in `adaptive_exact` is $3^n\le (w+2)^{2(w+1)}$. Exact width within the proposed bound $C((w+2)^{73(w+1)}(n+1))^E$ for all orders remains open.
+
+The [focused audit](../HasseJumpSolutionAudit.lean) and [full audit](../HasseJumpAudit.lean) include `TernaryWidthAudit` and expect 183 and 566 project imports respectively. Both query the axioms of 79 declarations in these modules and three newly public tree lemmas. See the [finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-63-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-63-checks).
