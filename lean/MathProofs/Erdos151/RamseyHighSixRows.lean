@@ -10,7 +10,7 @@ open Frozen TripleBlocks
 
 variable {A : SimpleGraph Point} {L : Point → Label} {x y z : Point} {K J : Label}
 
-structure Full (A : SimpleGraph Point) (L : Point → Label) : Prop extends Profile A L where
+structure Full (A : SimpleGraph Point) (L : Point → Label) : Prop extends HighSix.Profile A L where
   sum_eq : (∑ z, (L z).card) = 48
 
 namespace Full

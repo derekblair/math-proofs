@@ -47,7 +47,7 @@ theorem end_need (p : Full A L) (k : K.card = 3)
   rw [eq,card_empty] at this
   omega
 
-theorem overlap (K J : Label) :
+theorem cell_partition (K J : Label) :
     (K ∩ J).card + (K ∩ other J).card = K.card := by
   have eq : K \ (K ∩ J) = K ∩ other J := by
     ext a

@@ -23,6 +23,7 @@ private theorem meet_cell {U V H F G : Label} (v : V.card = 3)
   have eq := card_le_one_iff.mp cell m (mem_inter.mpr ⟨(mem_inter.mp w).2,inside u⟩)
   exact fun dis => disjoint_left.mp dis i (by rw [eq]; exact u)
 
+set_option maxHeartbeats 800000 in
 theorem isolated (p : Full A L) (k : K.card = 3) (a : 2 ≤ (pool L K).card)
     (b : 2 ≤ (pool L (other K)).card) (rest : triples L \ block L K = {x,y})
     (ne : x ≠ y) (no : ¬ A.Adj x y) : False := by
@@ -33,7 +34,9 @@ theorem isolated (p : Full A L) (k : K.card = 3) (a : 2 ≤ (pool L K).card)
   have l : 5 ≤ B.card := (p.end_need k rest).2 no
   have r : 5 ≤ C.card := (p.end_need k (rest.trans (pair_comm _ _))).2 (fun e => no e.symm)
   have sub : B ∪ C ⊆ twice L := union_subset (filter_subset _ _) (filter_subset _ _)
-  have bound : (B ∩ C).card ≤ 2 := by have := p.joint i j ne; exact le_trans (Nat.le_add_left _ _) this
+  have bound : (B ∩ C).card ≤ 2 := by
+    have h := p.joint i j ne
+    exact (Nat.le_add_left _ _).trans h
   have := card_union_add_card_inter B C
   have := card_le_card sub
   have := p.eight
@@ -56,7 +59,7 @@ theorem isolated (p : Full A L) (k : K.card = 3) (a : 2 ≤ (pool L K).card)
     by_cases h : (U ∩ K).card ≤ 1
     · exact ⟨K,h,a,fun s => miss (.inr s)⟩
     have size : U.card = 3 := other_three (mem_triple.mp i)
-    have := overlap U K
+    have := cell_partition U K
     exact ⟨other K,by omega,b,by rw [other_other]; exact fun s => miss (.inl s)⟩
   have away (w) (m : w ∈ pool L H) : w ∉ B := by
     intro n

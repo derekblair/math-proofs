@@ -27,8 +27,8 @@ theorem cross_cap (p : Full A L) (k : K.card = 3) (all : block L K = triples L)
       fun t => disjoint_left.mp (p.rows.apart _ _ e) t u⟩
     exact mem_filter.mpr ⟨c,by rw [card_le_one_iff.mp one.le m w]; exact u⟩
   rcases (mem_filter.mp i).2 with u|u
-  · exact side k u fun _ n => p.cross_miss n
-  exact side (other_three k) u fun _ n s => p.cross_miss n (by simpa using s.flip)
+  · exact side k u fun _ n => cross_miss n
+  exact side (other_three k) u fun _ n s => cross_miss n (by simpa using s.flip)
 
 theorem no_one (p : Full A L) (k : K.card = 3) (big : (block L K).card = 6)
     (size : (fit L K).card = 2) : False := by
@@ -44,7 +44,7 @@ theorem no_one (p : Full A L) (k : K.card = 3) (big : (block L K).card = 6)
       apply eq_empty_iff_forall_notMem.mpr
       intro y m
       obtain ⟨t,e⟩ := mem_neighbors.mp m
-      exact p.cross_miss i (side_opposite p.rows e (all.symm ▸ t : y ∈ block L K))
+      exact cross_miss i (side_opposite p.rows e (all.symm ▸ t : y ∈ block L K))
     have := p.need x
     rw [zero,card_empty,mem_two.mp (mem_sdiff.mp i).1] at this
     omega

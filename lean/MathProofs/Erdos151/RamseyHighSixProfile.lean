@@ -26,7 +26,7 @@ theorem mem_two : x ∈ twice L ↔ (L x).card = 2 := by simp [twice]
 theorem profile (h : Rows A L) (m : mass A univ = 252)
     (full : (∑ x, (L x).card) + (blank L).card = 54)
     (excess : (∑ x, (L x).card) + 2*(blank L).card + (once L).card = 74) :
-    Profile A L := by
+    HighSix.Profile A L := by
   have small (x) : (L x).card ≤ 3 := by
     by_contra! big
     have i : x ∈ quads L := mem_filter.mpr ⟨mem_univ _,by

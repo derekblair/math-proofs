@@ -12,19 +12,19 @@ variable {A : SimpleGraph Point} {L : Point → Label} {x y z : Point} {K J : La
 
 namespace Profile
 
-theorem low (p : Profile A L) (i : x ∈ triples L) :
+theorem low (p : HighSix.Profile A L) (i : x ∈ triples L) :
     (neighborsIn A univ x).card ≤ 6 := by
   have := p.rows.degree x
   rw [mem_triple.mp i] at this
   omega
 
-theorem demand (p : Profile A L) (i : x ∈ triples L) :
+theorem demand (p : HighSix.Profile A L) (i : x ∈ triples L) :
     5 ≤ 2*(neighborsIn A (triples L) x).card + (neighborsIn A (twice L) x).card := by
   have := p.need x
   rw [mem_triple.mp i] at this
   omega
 
-theorem costs (p : Profile A L) :
+theorem costs (p : HighSix.Profile A L) :
     30 ≤ 2*mass A (triples L) + links A (triples L) (twice L) ∧
     22 + mass A (twice L) ≤ 4*mass A (triples L) := by
   have a := sum_le_sum (s := triples L) fun _ i => p.demand i
@@ -62,7 +62,7 @@ theorem costs (p : Profile A L) :
   rw [whole,links_add dis,links_self,links_flip A univ] at v
   exact ⟨a,by omega⟩
 
-theorem two_hits (p : Profile A L) (few : mass A (triples L) ≤ 6)
+theorem two_hits (p : HighSix.Profile A L) (few : mass A (triples L) ≤ 6)
     (i : x ∈ twice L) : 2 ≤ (neighborsIn A (triples L) x).card := by
   have := p.costs.2
   have := mass_erase A i

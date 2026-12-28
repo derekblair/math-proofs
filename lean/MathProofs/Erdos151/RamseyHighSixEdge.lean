@@ -15,9 +15,9 @@ theorem two_cells (p : Full A L) (k : K.card = 3) (j : J.card = 3)
     (four : 4 ≤ (fit L K).card) (many : 6 ≤ (fit L J).card)
     (size : (K ∩ J).card = 2) : False := by
   have turn : (other K ∩ other J).card = 2 := by
-    have t := overlap J K
+    have t := cell_partition J K
     rw [inter_comm J K,inter_comm J (other K)] at t
-    have := overlap (other K) J
+    have := cell_partition (other K) J
     have := other_three k
     omega
   obtain ⟨z,l,r,a,b⟩ := p.diagonal k j size
@@ -74,7 +74,7 @@ theorem edge (p : Full A L) (k : K.card = 3) (a : 2 ≤ (pool L K).card)
   have s := size x u
   have t := size y v
   rw [eq] at t
-  have := overlap K (L x)
+  have := cell_partition K (L x)
   by_cases first : (K ∩ L x).card = 2
   · exact p.two_cells k (mem_triple.mp i) cover four many first
   have alt : 6 ≤ (fit L (other (L x))).card := by

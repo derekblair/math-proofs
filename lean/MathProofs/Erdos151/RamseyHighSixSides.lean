@@ -21,6 +21,7 @@ private theorem union_three {S T U D : Finset Point}
   have := card_union_le (S ∩ U) (T ∩ U)
   omega
 
+set_option maxHeartbeats 800000 in
 theorem three_need (p : Full A L) (k : K.card = 3) (many : 3 ≤ (cls L K).card) :
     9 ≤ 3*(cls L (other K)).card + (pool L (other K)).card := by
   have sub : cls L K ⊆ triples L := fun _ i => block_sub k (mem_union_left _ i)
@@ -45,6 +46,7 @@ theorem three_need (p : Full A L) (k : K.card = 3) (many : 3 ≤ (cls L K).card)
   have := p.toProfile.demand (sub m)
   omega
 
+set_option maxHeartbeats 1200000 in
 theorem shapes (p : Full A L) (k : K.card = 3) (large : 4 ≤ (block L K).card) :
     ((block L K).card = 4 ∧ 2 ≤ (pool L K).card ∧ 2 ≤ (pool L (other K)).card) ∨
     ((block L K).card = 6 ∧ (fit L K).card = 2) := by

@@ -63,7 +63,7 @@ theorem diagonal_hit (k : K.card = 3) (size : (K ∩ J).card = 2)
     · exact fun _ i => mem_inter.mpr ⟨inc i,l i⟩
     have sub : L x ⊆ K ∩ other J := fun _ i => mem_inter.mpr ⟨inc i,r i⟩
     have := card_le_card sub
-    have := overlap K J
+    have := cell_partition K J
     omega
   have eq := eq_of_subset_of_card_le sub (by rw [size,d])
   exact fun dis => disjoint_left.mp dis u (by rw [eq]; exact m)

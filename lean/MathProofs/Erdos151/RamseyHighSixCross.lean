@@ -23,7 +23,7 @@ theorem full_row (p : Full A L) (a : Fin 6) : (row L a).card = 8 := by
 
 def cross (L : Point → Label) (K : Label) := twice L \ fit L K
 
-theorem cross_miss (p : Full A L) (i : x ∈ cross L K) :
+theorem cross_miss (i : x ∈ cross L K) :
     ¬ OnSide (L x) K := fun s =>
   (mem_sdiff.mp i).2 (mem_filter.mpr ⟨(mem_sdiff.mp i).1,s⟩)
 
