@@ -5,7 +5,7 @@ private vertices, the other two full groups cost twelve contacts
 and the remaining row costs five. After the four internal incidences,
 at most nineteen contacts go to the three groups under consideration.
 """
-from itertools import combinations, combinations_with_replacement, product
+from itertools import combinations_with_replacement, product
 
 
 INDEPENDENT = tuple(u for u in range(32) if u & 3 != 3 and u & 12 != 12)
@@ -36,23 +36,19 @@ def deletion(groups):
     return False
 
 
-def four_and_three(groups):
+def four_and_three(g, h, k):
     # Keep two independent blanks, one from each edge. Choose p and q
     # missing both in different groups, sharing another blank. These
     # four are independent. A further vertex from each group misses
     # all four by row independence or a shared blank. Triangle freedom
     # supplies an independent pair among those three, giving six.
+    # Within each group unequal masks guarantee distinct vertices.
     for x, y in product((1, 2), (4, 8)):
-        free = [[z for z in group if not z & (x | y)] for group in groups]
-        for a, b in combinations(range(3), 2):
-            c = 3-a-b
-            for i, p in enumerate(free[a]):
-                for j, q in enumerate(free[b]):
-                    if (p & q and
-                            any(k != i and z & q for k, z in enumerate(free[a])) and
-                            any(k != j and z & p for k, z in enumerate(free[b])) and
-                            any(z & p and z & q for z in free[c])):
-                        return True
+        a, b, c = [{z for z in group if not z & (x | y)} for group in (g, h, k)]
+        for p, q in product(a, b):
+            if (p & q and any(z & q for z in a-{p}) and
+                    any(z & p for z in b-{q}) and any(z & p and z & q for z in c)):
+                return True
     return False
 
 
@@ -63,17 +59,19 @@ def check():
     assert (len(six), len(seven)) == (6, 60)
     print('group patterns at six and seven contacts', len(six), len(seven))
     # If one group costs seven, put it last. Keep the first two ordered.
-    for cost, last, counts in [(18, six, (180, 36)), (19, seven, (2088, 72))]:
-        deleted = witnesses = 0
-        for groups in product(six, six, last):
-            if deletion(groups):
+    for cost, last, counts in [(18, six, (180, 32, 4)), (19, seven, (2088, 56, 16))]:
+        deleted = direct = swapped = 0
+        for g, h, k in product(six, six, last):
+            if deletion((g, h, k)):
                 deleted += 1
+            elif four_and_three(g, h, k):
+                direct += 1
             else:
-                assert four_and_three(groups), groups
-                witnesses += 1
-        assert (deleted, witnesses) == counts
-        print('contacts', cost, 'profiles', deleted+witnesses,
-              'deletion', deleted, 'four and three', witnesses)
+                assert four_and_three(g, k, h), (g, h, k)
+                swapped += 1
+        assert (deleted, direct, swapped) == counts
+        print('contacts', cost, 'profiles', deleted+direct+swapped,
+              'deletion', deleted, 'direct', direct, 'swapped', swapped)
 
 
 if __name__ == '__main__':
