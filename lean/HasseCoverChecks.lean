@@ -42,6 +42,8 @@ import HasseEntrySquare
 import HasseHeaderWalk
 import HassePairedSlice
 import HassePortObservation
+import HassePairedStream
+import HasseWidthCursor
 import HasseEdgeMinors
 import HasseEdgeMasks
 import HasseEdgeVisitData
@@ -1788,6 +1790,83 @@ def checkRecordWindows : IO Unit := do
       (W+1)*(len 0 + len W + len (W+1) + len (2*W+1))/2
     IO.println s!"Packed n {n} records {G} blocks {table.length} start {start} empty {start+W} restored {size .pw},{size .qw},{size .t1} areas {area .pw},{area .qw},{area .t1}."
 
+/-- The counter test, both scans and each exit at three rows of
+each multiplication. At n=0 the first multiplier has row width one. -/
+def widthProbes (n t : ℕ) : List ℕ :=
+  let m := 66283
+  let x := m*(n+1)
+  let rows (start h w : ℕ) :=
+    let stride := 2*w+3
+    let ranks := [0, h/2, h-1].flatMap fun i =>
+      [0, 1, w, w+1, w+2, stride-1].map fun k => start + i*stride + k
+    let last := start + h*stride
+    ranks ++ [last, last+1, last+h+1]
+  let u := 2*n+3
+  let v := u + Layout.mulUCost m (n+1) + (2*x+2)
+  let w := v + Layout.mulUCost x x
+  ([0, 2*n+2, t/2, t-2, t-1] ++ rows u m (n+1) ++ rows v x x ++ rows w (x*x) x).eraseDups
+
+def widthRegisters : List Bus :=
+  ([.size, .base, .a, .b, .c, .d, .pw, .save, .tmp, .aux] : List SampleSweep.Reg).map wire.map
+
+/-- Start at the actual decoded state after the scale builder. Each
+source is calculated independently. Issue the original instruction
+and compare the destination against the next index on all stacks. -/
+def checkWidthRoute (n : ℕ) (stacks : Store Bus) : IO Unit := do
+  let route := widthRoute 66283 n (fun k => stacks (wire.map k))
+  let get (j : ℕ) := Segment.packWidth stacks (route.point j).2
+  let probes := widthProbes n route.ticks
+  let start := Segment.widthBoundary n
+  unless route.ticks == finishCost 66283 n &&
+      (decide (∀ k, Packed.unpack (get 0) k = stacks k)) &&
+      marksAre (route.finish .pw) (Reader.pairWidth 0 n) do
+    throw <| IO.userError "width route endpoints"
+  let mut totals := widthRegisters.map (fun _ => (0 : ℕ))
+  for j in probes do
+    let pc := Segment.widthLabel pairedSite (route.point j).1
+    let src := get j
+    let dst := Packed.issue (pairedCode pc) src
+    let next := if j+1 == route.ticks then Segment.packWidth stacks route.finish else get (j+1)
+    let ok (k : Bus) :=
+      if widthRegisters.contains k then marksAre (src k) (tapeSize (src k)) &&
+        marksAre (dst.2 k) (tapeSize (next k)) && marksAre (next k) (tapeSize (next k))
+      else src k == dst.2 k && dst.2 k == next k
+    unless j < route.ticks && (dst.1.bind pairedSite.right.left.read).isSome &&
+        (decide (∀ k, ok k = true)) do
+      throw <| IO.userError s!"width transition at {start+j}"
+    totals := List.zipWith (fun a k => a + tapeSize (src k) + 2*tapeSize (dst.2 k))
+      totals widthRegisters
+  let heights := String.intercalate "," (totals.map toString)
+  IO.println s!"WidthRoute n {n} start {start} ticks {route.ticks} end {start+route.ticks} probes {probes.length} heights {heights}."
+
+/-- Use the first saved edge as the sole seed. Decode across both
+private phase boundaries up to finishWidth. Test the final saved
+instruction and an out-of-range lookup without walking the middle. -/
+def checkStream (I : Input) (bs : Replay.Projection.Blocks Segment.Event)
+    (first grid total : ℕ) (a b : Segment.Event) : IO Unit := do
+  let n := I.n
+  let sample := bs.take first ++ [(grid,a), (n+60+333893,b)]
+  let some (steps, state) := Segment.streamBlocks sample (fun i _ _ => i+1) (0 : ℕ)
+    | throw <| IO.userError "restore before width"
+  let some initial := Segment.restoreAt bs first
+    | throw <| IO.userError "missing first grid instruction"
+  let some final := Segment.restoreAt bs (total-1)
+    | throw <| IO.userError "missing final instruction"
+  let some log := Segment.restoreLog (bs.take first ++ [(16,a)])
+    | throw <| IO.userError "short restore"
+  let some hit := Segment.restoreAt bs (first+15)
+    | throw <| IO.userError "missing restored private instruction"
+  let some last := log.getLast? | throw <| IO.userError "empty restored log"
+  let saved := state.current.stk
+  unless steps == Segment.widthBoundary n && state.pc.isSome &&
+      unaryIs (saved (slot .base)) 66283 && unaryIs (saved (slot .mask)) (n+49) &&
+      unaryIs (saved (slot .grid)) (n+49) && atInterpolation pairedSite initial.1.l &&
+      log.length == first+16 && final.2.l.isNone && (Segment.restoreAt bs total).isNone &&
+      (decide (∀ k, hit.1.stk k = last.1.stk k ∧ hit.2.stk k = last.2.stk k ∧
+        final.2.stk k = slots [] [] [] (encodeCount n.factorial) k)) do
+    throw <| IO.userError s!"streaming restoration on {n} labels"
+  checkWidthRoute n saved
+
 /-- Check all stored blocks without expanding the three long ones. -/
 def outsideBlock : ℕ × Segment.Event → Bool
   | (1, .direct e) => e.1.l.isSome
@@ -1826,6 +1905,7 @@ def checkProjection : IO Unit := do
         (decide (∀ k, start.1.stk k = slots (encodeInput I) [] [] [] k ∧
           stop.2.stk k = slots [] [] [] (encodeCount n.factorial) k)) do
       throw <| IO.userError "projected endpoints"
+    checkStream I bs first g total a b
     let area (k : Bus) := Replay.Projection.total (Segment.portCost k (fun x _ => x.length)) bs
     IO.println s!"Projection n {n} first {first} grid {g} production {p} reconstruction {r} last {tail.length} blocks {bs.length} steps {total} count {value (stop.2.stk .output)} areas {area .source},{area (.work .acc)},{area .value},{area .output}."
 

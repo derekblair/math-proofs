@@ -747,6 +747,36 @@ class ReceiptTests(TestCase):
             with self.assertRaises(ValueError):
                 driver["check_formulas"]("\n".join(rows).replace(old, new), "Projection", rows, count=6)
 
+    def test_width_index(self):
+        model = run_path(str(Path(__file__).with_name("check_width_route.py")))
+        rows = list(model["predictions"]())
+        self.check_formula_rows("WidthRoute", rows, count=6)
+        self.assertEqual(rows[0], "WidthRoute n 0 start 1092163 ticks 10774805353672819 "
+                         "end 10774805354764982 probes 65 heights 0,10638405,167,6661433,"
+                         "6760869,303147686669,26645759324539663,144987467403,"
+                         "1310412611206133,1310412607626839.")
+        for n, row in enumerate(rows):
+            path = model["route"](66283, n)
+            self.assertEqual(path.families, 71 if not n else 73)
+            self.assertIn(f"probes {68 if n else 65} ", row)
+            self.assertEqual(path.edge(path.ticks-1)[2], False)
+            with self.assertRaises(IndexError):
+                path.edge(path.ticks)
+
+    def test_width_dense(self):
+        model = run_path(str(Path(__file__).with_name("check_width_route.py")))
+        self.assertEqual(sum(model["dense"](m, n) for m in range(4) for n in range(4)), 137444)
+
+    def test_width_rejects_wrong_branch(self):
+        model = run_path(str(Path(__file__).with_name("check_width_route.py")))
+        with self.assertRaisesRegex(AssertionError, "nonuniform"):
+            bool(model["Marks"]([1, 2, 0, 4]))
+        start = ((3,)+(0,)*9,)
+        for arm in [(".jump", True), (".put", "size", True, (".jump", True))]:
+            wrong = (".loop", (".take", "size", {True: arm, None: (".jump", True)}), (".nop",))
+            with self.assertRaises(AssertionError):
+                model["index"](wrong, start)
+
     def test_packed_windows(self):
         model = run_path(str(Path(__file__).with_name("check_packed.py")))
         rows = list(model["predictions"]())
