@@ -41,7 +41,10 @@ private theorem band_step (P : Program K L) (eq : MatchPC L) (l : L) (v : File K
     · rename_i b hb
       have same := Option.some.inj (ha.symm.trans hb)
       subst b
-      exact (fallback (fit_step rfl) rfl).symm
+      symm
+      refine fallback ?_ ?_
+      · exact fit_step rfl
+      · rfl
     · rename_i hb
       cases ha.symm.trans hb
 

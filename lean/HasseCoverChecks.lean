@@ -63,6 +63,7 @@ import HasseWidthAcceptance
 import HasseWindowIndex
 import HasseStrictWidth
 import HasseStrictObservation
+import HasseGuideObservation
 import HasseConstantSpan
 import HasseEventStop
 import HasseEventHalt
@@ -2608,6 +2609,19 @@ def strictWidth (n : ℕ) : IO Unit := do
   let accept := acceptPacket pairedCode Segment.pairedMatch
   let some v := xs.foldl accept (some s)
     | throw <| IO.userError s!"original guides rejected on {n} labels"
+  let pre := strictSlice pairedCode Segment.pairedMatch 256 start (origin I)
+  let some entry := pre.foldl accept (some (origin I))
+    | throw <| IO.userError "strict header prefix rejected"
+  let some label := entry.pc | throw <| IO.userError "halt at width entry"
+  let some (exitState,original) := indexPackets pairedCode Segment.pairedMatch (origin I)
+      (pre ++ xs)
+    | throw <| IO.userError "header and unchanged guides rejected"
+  let fromHeader := findShot pairedCode original
+  unless entry.acc.steps == start && decide (entry.stacks = s.stacks) &&
+      Segment.pairedMatch.same label WidthPackets.builder.start &&
+      exitState.acc.steps == v.acc.steps && decide (exitState.stacks = v.stacks) &&
+      (fromHeader (start+len)).isNone do
+    throw <| IO.userError "strict file or endpoint differs from direct seek"
   let ys := p.repack 128 xs
   let some (u,vs) := indexPackets pairedCode Segment.pairedMatch s ys
     | throw <| IO.userError "strict width index rejected"
@@ -2628,7 +2642,10 @@ def strictWidth (n : ℕ) : IO Unit := do
     let some x := findShot pairedCode views (stop-1)
       | throw <| IO.userError "missing last step before cut"
     let some y := get (stop-1) | throw <| IO.userError "missing full-width step"
-    unless w.acc.steps == start+stop && (findShot pairedCode views stop).isNone &&
+    let some t := fromHeader (start+stop-1) | throw <| IO.userError "missing header-relative step"
+    unless t.code == x.code && Segment.pairedMatch.same t.label x.label &&
+        decide (∀ k, read k t.source = read k x.source ∧ read k t.result.2.1 = read k x.result.2.1) &&
+        w.acc.steps == start+stop && (findShot pairedCode views stop).isNone &&
         x.code == y.code && WidthPackets.readWord xs (stop-1) == some x.code &&
         Segment.pairedMatch.same x.label y.label &&
         decide (∀ k, read k x.source = read k y.source ∧
@@ -2655,6 +2672,15 @@ def streamIntervals : IO Unit := do
       both want [] == some 0 && both want [(0,32)] == some 32 &&
       (both want ((32,33) :: rs)).isNone && (both want ((9,8) :: rs)).isNone do
     throw <| IO.userError "incorrect distinct coverage or gap comparison"
+  let o := StepObserver.words (fun (codes : List ℕ) z => z :: codes)
+  let expected := (List.range 32).reverse.map want
+  let mixed := fun (lookup : PacketObserver.Index) windows =>
+    PacketObserver.observe I 128 256 32 lookup o windows []
+  let hole := fun (j i : ℕ) => if i == j then none else get i
+  unless mixed get rs == some (24,expected) && mixed (hole 16) rs == some (24,expected) &&
+      (mixed (hole 31) rs).isNone && (mixed get ((32,33) :: rs)).isNone &&
+      mixed get [] == some (0,expected) && mixed get [(0,32)] == some (32,expected) do
+    throw <| IO.userError "indexed and direct instructions were observed out of order"
 
 /-- Cross the last square row, the entire restoration, then two cube
 rows. Only the test data use the row shape. Both cursors start at
