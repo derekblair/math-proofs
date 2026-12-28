@@ -9,7 +9,7 @@ from collections import Counter
 from itertools import permutations
 from random import Random
 
-from check_archive import bank
+from check_archive import bank, c, search
 from check_pair import factor
 from check_segments import pack, restore, unpack
 from check_stored_jet import hosts, literal
@@ -103,8 +103,11 @@ def fee(b, size, length):
     return stage+forward+reverse+2*size*reg
 
 
-def sweep(code, inputs, q, stats):
-    length, base, b = len(code), len(inputs), q.bit_length()
+def sweep(code, inputs, q, stats, b=None):
+    length, base = len(code), len(inputs)
+    if b is None:
+        b = q.bit_length()
+    assert q <= 1 << b
     size = base+length-1
     a, w = (size-1).bit_length(), (length+1).bit_length()
     stop = 3 << (3*a+2*b)
@@ -145,10 +148,11 @@ def reconstruct(code, inputs, radius, pins, stats):
     """One shared mixed radix with a signed shift, including radius zero."""
     t = (2*radius).bit_length()
     primes = bank(max(1, t))[:t]
+    b = c(search(t))
     assert len(primes) == t
     modulus, values = 1, [0]*len(inputs)
     for q in reversed(primes):
-        _, residues = sweep(code, inputs, q, stats)
+        _, residues = sweep(code, inputs, q, stats, b)
         inverse = pow(modulus, -1, q)
         for i, v in enumerate(residues):
             values[i] += modulus*((v+radius-values[i])*inverse % q)
@@ -156,6 +160,30 @@ def reconstruct(code, inputs, radius, pins, stats):
         assert values == [(v+radius) % modulus for v in pins]
     assert modulus > 2*radius and [v-radius for v in values] == pins
     stats.update(profiles=1, outputs=len(pins), empty=t == 0)
+
+
+def affine(n, p, length, stats):
+    """Compare the joint charge with the expansion at fixed widths.
+    Drop the identical unit-divisor screening fee from both sides.
+    """
+    s, t = (p+2)*n, (2*(2*n)**(p+2)).bit_length()
+    b = c(search(t))
+    k, a, w = b*t+1, c(s+length), (length+1).bit_length()
+    reg, frame, prod = a+b+1, w+2+3*a+2*b+1, 4*(b+1)*b
+    arith, bus = 2*(b+1)+prod, k+3*b+1
+    common = 8*(b+1)*k+2*b*prod+2*k*(b+1)
+    value = 4*(b+1)*k+4*(b+1)+2*prod+2*k*b+k
+    point = 4*(b+1)*2+2*reg+prod  # M = 2
+    shift = t*(14*b*t+4*b+6)+5*b+6
+    delivery = shift+(s+1)*k+2*t*(s+1)*k+s*k+t*bus*max(0, s-1)
+    joint = t*(fee(b, s+length, length)+common)+s*(t*point+t*value+k)+delivery
+    setup = 3*frame+4*w+b+6
+    tick = 5*frame+5*w+5+3*arith+9*reg
+    fixed = t*(setup+common)+shift+k+2*t*k
+    gate = t*(tick+2*reg)
+    site = t*(2*reg+point+value+2*k+bus)+3*k
+    assert fixed+length*gate+s*site == joint+(t*bus if s else 0)
+    stats.update(affine=1, bus_slack=t*bus if s else 0)
 
 
 def main():
@@ -167,6 +195,7 @@ def main():
             row.extend(rng.choices(row, k=len(row)))
         for p in range(4):
             code, limit = compile_pairs(graph, p, stats)
+            affine(n, p, limit, stats)
             rows = [[rng.randrange(-2, 3) for _ in graph] for _ in range(p+2)]
             total, pins = literal(graph, rows, stats)
             inputs = sum(rows, [])
@@ -189,4 +218,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Run with assertions enabled")
     main()
