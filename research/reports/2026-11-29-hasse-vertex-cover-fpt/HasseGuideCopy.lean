@@ -97,7 +97,7 @@ theorem CopySite.flat (s : CopySite P eq X Y T l j k) (ne : [X,Y,T].Nodup)
     simp [copied,strip_read_other,read_set,*]
   by_cases b : i = T
   · subst i
-    simp [copied,strip_read_other,read_set,*]
+    simp [copied,read_set,*]
   by_cases c : i = Y
   · subst i
     simp [copied,strip_read_other,read_set,*]

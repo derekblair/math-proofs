@@ -68,14 +68,13 @@ theorem live_file (I : Input) (h : (Exec.core I).length = 0) (a b : ℕ) :
   have bound := (List.getElem?_eq_some_iff.mp first).1
   rw [(capture_all I).2] at bound
   have time : p.lead.state.acc.steps = widthBoundary I.n :=
-    (Tandem.reach_time I a b _).trans (min_eq_left (by omega))
+    (Tandem.reach_time I a b (widthBoundary I.n)).trans (min_eq_left (by omega))
   obtain ⟨label,store⟩ := current p.lead.valid time h
   obtain ⟨fixed,keys,tapes⟩ := Tandem.reach_frozen I a b (widthBoundary I.n)
   have take (k : Reg) (ne : wire.map k ≠ .source) (n : ℕ)
       (height : Packed.unpack (widthSeed 66283 I.n (widthRest I)) k = unary n) :
       read (wire.map k) p.lead.state.stacks = unitMarks n := by
-    apply tapes _ ne n
-    rw [store,(width_zero I).2,height]
+    exact tapes (wire.map k) ne n (by rw [store,(width_zero I).2,height])
   refine ⟨time,label,⟨fixed,keys⟩,take .size (by decide) _ (Packed.expand_block _ _),
     take .base (by decide) _ (Packed.expand_block _ _),take .a (by decide) 0 rfl,
     take .b (by decide) 0 rfl,take .c (by decide) 0 rfl,take .d (by decide) 0 rfl,

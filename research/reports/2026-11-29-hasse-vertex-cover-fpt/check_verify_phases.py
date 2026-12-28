@@ -366,7 +366,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_issued_ranges.py", driver["REPORT"] / "check_gap_replay.py",
                      driver["REPORT"] / "check_width_ledger.py", driver["REPORT"] / "check_width_packets.py",
                      driver["REPORT"] / "check_width_stream.py", driver["REPORT"] / "check_width_stream.js",
-                     driver["REPORT"] / "check_width_polynomials.py",
+                     driver["REPORT"] / "check_width_polynomials.py", driver["REPORT"] / "check_guide_files.py",
                      driver["REPORT"] / "check_double_steps.py", driver["REPORT"] / "check_double_steps.c",
                      driver["REPORT"] / "check_cube_rows.py", driver["REPORT"] / "check_cube_rows.c",
                      driver["REPORT"] / "check_word_runs.py", driver["REPORT"] / "check_word_path.py",
@@ -1626,6 +1626,10 @@ class ReceiptTests(TestCase):
             data[line] = " ".join(row)
             result = subprocess.run([exe], input=chr(10).join(data), text=True, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
+
+    def test_guide_files(self):
+        from check_guide_files import self_check
+        self.assertEqual(self_check(), (784, 2352, 8))
 
     def test_width_packets(self):
         from check_width_packets import dense_check, packets, replay

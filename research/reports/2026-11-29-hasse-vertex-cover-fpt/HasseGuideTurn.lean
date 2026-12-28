@@ -61,7 +61,8 @@ theorem pull_mark (m n : ℕ) :
   cases n with
   | zero => simp [unitMarks,pull,Span.one,Span.sub,Span.empty,Span.val]
   | succ n =>
-    simp [unitMarks,pull,Span.one,Span.sub,Span.empty,Span.positive,Span.val]
+    simp [unitMarks,pull,Span.one,Span.sub,Span.empty,Span.positive,Span.val] <;>
+      (try split_ifs) <;> omega
 
 theorem ProductSite.fixed (site : ProductSite P eq X S Y Z T l j k r o)
     (ne : [X,S,Y,Z,T].Nodup) (hn : 0 < n) (hy : read Y v = unitMarks n) (ht : read T v = [])
