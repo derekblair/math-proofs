@@ -2,6 +2,29 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 88 · PARTIAL · Lean UNVERIFIED
+
+[Sections 632–641](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) remove the last fifteen combinations at 126 edges and excess five. The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs await coordinator rebuilds.
+
+### Four Lean hypotheses after tranche 88
+
+[RamseyLeafFiveLimits](../MathProofs/Erdos151/RamseyLeafFiveLimits.lean) states `Erdos151.bound_from_leaf_five_limits` for K₄-free hosts of order at least 63 satisfying H13. All four tests and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches of §255 remain external. |
+| 126–130, long | `MarkSums.SparseAfterLeafFive` | 1,260 scalar combinations in source, 1,254 with §§263–264. |
+| 131 | `MarkSums.EndpointAfterQuadReach` | 30 entries in `reach131` with `Full39Shape`, or 28 with §§192–195. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three entries. |
+
+### Three independent sixes and the bound at 126 edges
+
+* [RamseyLeafOverlap](../MathProofs/Erdos151/RamseyLeafOverlap.lean) applies §566 after deleting a pair of sixes with two common neighbors. A third independent six retains at least five neighbors. [RamseyLeafFifteen](../MathProofs/Erdos151/RamseyLeafFifteen.lean) gives at least fifteen distinct neighbors for every independent three of sixes, without using the labels or the edge count.
+* [RamseyLeafClasses](../MathProofs/Erdos151/RamseyLeafClasses.lean) counts contacts by degree. [RamseyLeafReach](../MathProofs/Erdos151/RamseyLeafReach.lean) bounds repeated contacts with sevens. For an [edge missed by two independent triples](../MathProofs/Erdos151/RamseyLeafEdge.lean), the sum of the two endpoint degrees among sixes is at least four. [RamseyLeafSplit](../MathProofs/Erdos151/RamseyLeafSplit.lean) excludes the paths of orders three and two.
+* [RamseyLeafPath](../MathProofs/Erdos151/RamseyLeafPath.lean) and [RamseyLeafChain](../MathProofs/Erdos151/RamseyLeafChain.lean) give an oriented path x,b,c,y and the isolated triple z. [RamseyLeafSix](../MathProofs/Erdos151/RamseyLeafSix.lean) forces an extra six. [RamseyLeafDegrees](../MathProofs/Erdos151/RamseyLeafDegrees.lean) compares three unions of sevens and gives degrees 1,3,2,2,1 among the sixes, in the order x,b,c,y,z.
+* [RamseyLeafSevens](../MathProofs/Erdos151/RamseyLeafSevens.lean) separates the four sevens at x from the two at c. Both sevens at c see z and hence no seven. [RamseyLeafSevenMarks](../MathProofs/Erdos151/RamseyLeafSevenMarks.lean) combines these six vertices with b to contradict the three-mark bound of §35.
+* `MarkSums.no_five126` excludes s + 2t + p = 73. The new long test retains the earlier conditions, adds s + 2t + p ≤ 72 at 126 edges and keeps the fifteen-neighbor bound throughout. `SparseAfterLeafFive.reduce` recovers `SparseAfterOpposite`. The [independent replay](../../preprints/erdos151-h13/checks/leaf_five.py) compares multisets of neighborhoods and checks the exact scalar differences.
+
 ## Tranche 87 · PARTIAL · Lean UNVERIFIED
 
 [Sections 618–631](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) remove six more scalar combinations from the 126-edge long test. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs await coordinator rebuilds.
