@@ -1399,6 +1399,23 @@ class ReceiptTests(TestCase):
             self.assertIn("word 1, expected 9" if change == "instruction" else "AssertionError",
                           proc.stderr)
 
+    def test_width_stream_union(self):
+        # Audit the placement of the three windows. This test does not
+        # substitute for running the large individual dispatches.
+        from check_width_ledger import prefix
+        from check_width_route import route
+        from check_width_stream import coverage, schedule
+        _, offsets, _ = schedule(route(66283, 0), 66283)
+        base = prefix()[0]
+        windows = [(base+a, base+b) for a, b in offsets]
+        self.assertEqual(windows, [(1092163, 17575830773),
+                                   (582433430571360, 582446611078478),
+                                   (10774800961130038, 10774805354764982)])
+        self.assertEqual(coverage(False, windows),
+                         (35131381569, 35158063946, 3256448121114689258627859199535486, 6838))
+        self.assertEqual(coverage(True, windows),
+                         (35131381569, 35289526721, 54806021878359603266699446296311164, 73037))
+
     def test_tandem_receipts(self):
         from check_width_stream import predictions
         check = driver["check_tandem"]
