@@ -36,10 +36,12 @@ private theorem prices (I : Input) (d : Cut) (valid : Valid I d) :
       rw [suffixTicks, reconstructionTicks, zero, Reader.zero_node_count] <;> rfl
     rw [literalCost_eq (empty_clock I zero) valid, zero_interpolation I zero,
       antichain_interpolation] at split
-    rw [if_pos zero, if_pos zero, if_pos zero, ← grid, ← back, split, Nat.add_sub_cancel]
+    simp only [if_pos zero]
+    rw [← grid, ← back, split, Nat.add_sub_cancel]
   · rw [literalCost_eq (interpolation_clock I) valid] at split
     change interpolationTicks I d.index = _ at split
-    rw [if_neg zero, if_neg zero, if_neg zero, split, Nat.add_sub_cancel, gridDuration_eq,
+    simp only [if_neg zero]
+    rw [split, Nat.add_sub_cancel, gridDuration_eq,
       gridTicks_compact]
 
 private theorem first_duration {p q : Flow Bus} {s t u : Store Bus} {n a : ℕ}

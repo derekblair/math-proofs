@@ -14,7 +14,7 @@ inductive Phase
   deriving DecidableEq
 
 /-- The size port is working storage. The matrix, public value and output,
-order registers, subtotal and spare are outside all three subflows. -/
+private loop registers, subtotal and spare are outside all three subflows. -/
 def activePort : Bus → Bool
   | .size | .work (.reg _) | .work (.grid _) | .work (.lag _) | .work .wd | .work .out => true
   | _ => false
@@ -66,7 +66,7 @@ theorem preserve_caller {p : Flow Bus} (site : Site pairedCode p)
     caller (execute (pairedCode (site.addr x)) s).2 = caller s := by
   funext k
   cases h : activePort k with
-  | true => simp only [caller, h, ite_true]
+  | true => simp [caller, h]
   | false => simp [caller, h, site.preserves (avoid k h) x s]
 
 end HasseCounting.Stack.SampleSweep.Segment

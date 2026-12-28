@@ -1,4 +1,4 @@
-import HassePairedCursor
+import HasseCopyCursor
 import HasseStepSelect
 
 /-! Query the complete single-step observation by its zero-based
@@ -45,8 +45,7 @@ def locate (I : Input) (j : ℕ) : Cursor :=
     if drainBoundary I.n ≤ j then
       sparseCursor (some drainLabel) (drainCells I ⟨0,0,0⟩ (I.n+49)) (j - drainBoundary I.n)
     else if recordBoundary I.n ≤ j then
-      let i := min (j - recordBoundary I.n) (Reader.pairWidth 0 I.n)
-      recordWindow I i (j - (recordBoundary I.n + i))
+      copyCursor I (j - recordBoundary I.n)
     else headerCursor I j
   else headerCursor I j
 
@@ -61,10 +60,8 @@ theorem locate_spec (I : Input) (j : ℕ) : Located I j (locate I j) := by
       exact run
     · split
       · rename_i le
-        let i := min (j - recordBoundary I.n) (Reader.pairWidth 0 I.n)
-        have small : i ≤ j - recordBoundary I.n := min_le_left _ _
-        have run := packed_cursor I h i (min_le_right _ _) (j - (recordBoundary I.n + i))
-        rw [Nat.sub_add_cancel (by omega : recordBoundary I.n + i ≤ j)] at run
+        have run := copy_cursor I h (j - recordBoundary I.n)
+        rw [Nat.add_sub_of_le le] at run
         exact run
       · exact from_header I j
   · exact from_header I j
