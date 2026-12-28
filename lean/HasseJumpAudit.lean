@@ -7890,6 +7890,360 @@ example {p : Poset} {u : Term (Fin p.code.N) K} {E : Fin p.code.N → Fin p.code
 
 end WeightedIndexAudit
 
+section MaterializationAudit
+open HasseJump.Clique HasseJump.Clique.Verifier
+
+#check HasseJump.Clique.Verifier.PacketDepth.depth
+#check HasseJump.Clique.Verifier.PacketDepth.literalBudget
+#check HasseJump.Clique.Verifier.PacketDepth.left
+#check HasseJump.Clique.Verifier.PacketDepth.right
+#check HasseJump.Clique.Verifier.PacketDepth.depth_le_size
+#check HasseJump.Clique.Verifier.PacketDepth.eval_bound
+#check HasseJump.Clique.Verifier.PacketDepth.list_depth
+#check HasseJump.Clique.Verifier.PacketDepth.machine
+#check HasseJump.Frontier.Exact.Power.factor
+#check HasseJump.Frontier.Exact.Power.absorb
+#check HasseJump.Frontier.Exact.Power.base
+#check HasseJump.Frontier.Exact.Power.base_ge
+#check HasseJump.Frontier.Exact.Power.region_iff_base
+#check HasseJump.Frontier.Exact.Power.finalTable
+#check HasseJump.Frontier.Exact.Power.final_length
+#check HasseJump.Frontier.Exact.Power.pts_final
+#check HasseJump.Frontier.Exact.Power.final_time
+#check HasseJump.Frontier.Exact.Power.scale
+#check HasseJump.Frontier.Exact.Power.Affordable
+#check HasseJump.Frontier.Exact.Power.affordable_of_region
+#check HasseJump.Frontier.Exact.Power.region_of_affordable
+#check HasseJump.Frontier.Exact.Power.affordable_iff
+#check HasseJump.AnchorOrder.Batch.unpack
+#check HasseJump.AnchorOrder.Batch.unpack_cons
+#check HasseJump.AnchorOrder.Batch.unpack_digits
+#check HasseJump.AnchorOrder.Batch.unpack_time
+#check HasseJump.AnchorOrder.Batch.Mail
+#check HasseJump.AnchorOrder.Batch.bits
+#check HasseJump.AnchorOrder.Batch.unbox
+#check HasseJump.AnchorOrder.Batch.list_encoding
+#check HasseJump.AnchorOrder.Batch.bits_spec
+#check HasseJump.AnchorOrder.Batch.digit_size
+#check HasseJump.AnchorOrder.Batch.bits_size
+#check HasseJump.AnchorOrder.Batch.unbox_time
+#check HasseJump.WeightedCNF.JumpReduction.readBits
+#check HasseJump.WeightedCNF.JumpReduction.readBits_eq
+#check HasseJump.WeightedCNF.JumpReduction.binary_size
+#check HasseJump.WeightedCNF.JumpReduction.BinaryCost
+#check HasseJump.WeightedCNF.JumpReduction.binary_cost
+#check HasseJump.Clique.Verifier.Routes.Pair
+#check HasseJump.Clique.Verifier.Routes.Rows
+#check HasseJump.Clique.Verifier.Routes.select
+#check HasseJump.Clique.Verifier.Routes.incoming
+#check HasseJump.Clique.Verifier.Routes.outgoing
+#check HasseJump.Clique.Verifier.Routes.leaves
+#check HasseJump.Clique.Verifier.Routes.has
+#check HasseJump.Clique.Verifier.Routes.rectangle
+#check HasseJump.Clique.Verifier.Routes.grid
+#check HasseJump.Clique.Verifier.Routes.select_eq
+#check HasseJump.Clique.Verifier.Routes.leaves_eq
+#check HasseJump.Clique.Verifier.Routes.has_iff
+#check HasseJump.Clique.Verifier.Routes.rectangle_eq
+#check HasseJump.Clique.Verifier.Routes.grid_eq
+#check HasseJump.Clique.Verifier.Routes.blankTags
+#check HasseJump.Clique.Verifier.Routes.tags
+#check HasseJump.Clique.Verifier.Routes.tags_length
+#check HasseJump.Clique.Verifier.Routes.tag_mem
+#check HasseJump.Clique.Verifier.Routes.tag_position
+#check HasseJump.Clique.Verifier.Routes.locate
+#check HasseJump.Clique.Verifier.Routes.locate_eq
+#check HasseJump.Clique.Verifier.Routes.Env
+#check HasseJump.Clique.Verifier.Routes.Input
+#check HasseJump.Clique.Verifier.Routes.Output
+#check HasseJump.Clique.Verifier.Routes.block
+#check HasseJump.Clique.Verifier.Routes.step
+#check HasseJump.Clique.Verifier.Routes.emit
+#check HasseJump.Clique.Verifier.Routes.read
+#check HasseJump.Clique.Verifier.Routes.generate
+#check HasseJump.Clique.Verifier.Routes.input
+#check HasseJump.Clique.Verifier.Routes.scan_rows
+#check HasseJump.Clique.Verifier.Routes.generate_eq
+#check HasseJump.Clique.Verifier.Routes.pts_select
+#check HasseJump.Clique.Verifier.Routes.pts_leaves
+#check HasseJump.Clique.Verifier.Routes.pts_has
+#check HasseJump.Clique.Verifier.Routes.pts_grid
+#check HasseJump.Clique.Verifier.Routes.pts_block
+#check HasseJump.Clique.Verifier.Routes.pts_step
+#check HasseJump.Clique.Verifier.Routes.pts_read
+#check HasseJump.Clique.Verifier.Routes.blocks_size
+#check HasseJump.Clique.Verifier.Routes.pts_blocks
+#check HasseJump.Clique.Verifier.Routes.pts_emit
+#check HasseJump.Clique.Verifier.Routes.pts_generate
+#check HasseJump.Clique.Verifier.Routes.RankArg
+#check HasseJump.Clique.Verifier.Routes.SeekArg
+#check HasseJump.Clique.Verifier.Routes.rank
+#check HasseJump.Clique.Verifier.Routes.seek
+#check HasseJump.Clique.Verifier.Routes.pts_rank
+#check HasseJump.Clique.Verifier.Routes.pts_seek
+#check HasseJump.Clique.Verifier.Routes.size_times
+#check HasseJump.Clique.Verifier.Routes.signed_times
+#check HasseJump.Clique.Verifier.Routes.rank_eq
+#check HasseJump.Clique.Verifier.Routes.seek_eq
+#check HasseJump.Clique.Verifier.Routes.RoundTrips
+#check HasseJump.Clique.Verifier.Routes.lift_inverse
+#check HasseJump.Clique.Verifier.Routes.sizes
+#check HasseJump.Clique.Verifier.Routes.signed
+#check HasseJump.Clique.Verifier.Routes.BestArg
+#check HasseJump.Clique.Verifier.Routes.maximum
+#check HasseJump.Clique.Verifier.Routes.optimal
+#check HasseJump.Clique.Verifier.Routes.pts_optimal
+#check HasseJump.Clique.Verifier.Routes.maximum_eq
+#check HasseJump.Clique.Verifier.Routes.optimal_spec
+#check HasseJump.Clique.Verifier.Sparse.Circuit.allowance
+#check HasseJump.Clique.Verifier.Sparse.Circuit.budget_poly
+#check HasseJump.Clique.Verifier.Sparse.Circuit.Uniform
+#check HasseJump.Clique.Verifier.Sparse.Circuit.After.uniform
+#check HasseJump.Clique.Verifier.Sparse.Circuit.matrix_times
+#check HasseJump.Clique.Verifier.Weighted.Ties.mem_layout_of_table
+#check HasseJump.Clique.Verifier.Weighted.Ties.table_le_directory
+#check HasseJump.Clique.Verifier.Weighted.Ties.directory_lower
+#check HasseJump.Clique.Verifier.PacketDepth.directory_depth
+#check HasseJump.Clique.Verifier.PacketDepth.directory_time
+#check HasseJump.Clique.Verifier.PacketDepth.obstruction
+#check HasseJump.Clique.Verifier.PacketDepth.no_fpt
+#check HasseJump.Clique.Verifier.Weighted.Lines.Input
+#check HasseJump.Clique.Verifier.Weighted.Lines.Vertex
+#check HasseJump.Clique.Verifier.Weighted.Lines.vertices
+#check HasseJump.Clique.Verifier.Weighted.Lines.expression
+#check HasseJump.Clique.Verifier.Weighted.Lines.name
+#check HasseJump.Clique.Verifier.Weighted.Lines.request
+#check HasseJump.Clique.Verifier.Weighted.Lines.all_vertices
+#check HasseJump.Clique.Verifier.Weighted.Lines.presents
+#check HasseJump.Clique.Verifier.Weighted.Lines.zero_weights
+#check HasseJump.Clique.Verifier.Weighted.Lines.name_lt
+#check HasseJump.Clique.Verifier.Weighted.Lines.name_injective
+#check HasseJump.Clique.Verifier.Weighted.Lines.line_length
+#check HasseJump.Clique.Verifier.Weighted.Lines.instruction
+#check HasseJump.Clique.Verifier.Weighted.Lines.request_size
+#check HasseJump.Clique.Verifier.Weighted.Lines.packet
+#check HasseJump.Clique.Verifier.Weighted.Lines.directory_length
+#check HasseJump.Clique.Verifier.Weighted.Lines.Full
+#check HasseJump.Clique.Verifier.Weighted.Lines.Full.time
+#check HasseJump.Clique.Verifier.Weighted.Lines.Full.no_fpt
+#check HasseJump.Clique.Verifier.Weighted.Lines.exact_writer
+
+#print axioms HasseJump.Clique.Verifier.PacketDepth.depth
+#print axioms HasseJump.Clique.Verifier.PacketDepth.literalBudget
+#print axioms HasseJump.Clique.Verifier.PacketDepth.left
+#print axioms HasseJump.Clique.Verifier.PacketDepth.right
+#print axioms HasseJump.Clique.Verifier.PacketDepth.depth_le_size
+#print axioms HasseJump.Clique.Verifier.PacketDepth.eval_bound
+#print axioms HasseJump.Clique.Verifier.PacketDepth.list_depth
+#print axioms HasseJump.Clique.Verifier.PacketDepth.machine
+#print axioms HasseJump.Frontier.Exact.Power.factor
+#print axioms HasseJump.Frontier.Exact.Power.absorb
+#print axioms HasseJump.Frontier.Exact.Power.base
+#print axioms HasseJump.Frontier.Exact.Power.base_ge
+#print axioms HasseJump.Frontier.Exact.Power.region_iff_base
+#print axioms HasseJump.Frontier.Exact.Power.finalTable
+#print axioms HasseJump.Frontier.Exact.Power.final_length
+#print axioms HasseJump.Frontier.Exact.Power.pts_final
+#print axioms HasseJump.Frontier.Exact.Power.final_time
+#print axioms HasseJump.Frontier.Exact.Power.scale
+#print axioms HasseJump.Frontier.Exact.Power.Affordable
+#print axioms HasseJump.Frontier.Exact.Power.affordable_of_region
+#print axioms HasseJump.Frontier.Exact.Power.region_of_affordable
+#print axioms HasseJump.Frontier.Exact.Power.affordable_iff
+#print axioms HasseJump.AnchorOrder.Batch.unpack
+#print axioms HasseJump.AnchorOrder.Batch.unpack_cons
+#print axioms HasseJump.AnchorOrder.Batch.unpack_digits
+#print axioms HasseJump.AnchorOrder.Batch.unpack_time
+#print axioms HasseJump.AnchorOrder.Batch.Mail
+#print axioms HasseJump.AnchorOrder.Batch.bits
+#print axioms HasseJump.AnchorOrder.Batch.unbox
+#print axioms HasseJump.AnchorOrder.Batch.list_encoding
+#print axioms HasseJump.AnchorOrder.Batch.bits_spec
+#print axioms HasseJump.AnchorOrder.Batch.digit_size
+#print axioms HasseJump.AnchorOrder.Batch.bits_size
+#print axioms HasseJump.AnchorOrder.Batch.unbox_time
+#print axioms HasseJump.WeightedCNF.JumpReduction.readBits
+#print axioms HasseJump.WeightedCNF.JumpReduction.readBits_eq
+#print axioms HasseJump.WeightedCNF.JumpReduction.binary_size
+#print axioms HasseJump.WeightedCNF.JumpReduction.BinaryCost
+#print axioms HasseJump.WeightedCNF.JumpReduction.binary_cost
+#print axioms HasseJump.Clique.Verifier.Routes.Pair
+#print axioms HasseJump.Clique.Verifier.Routes.Rows
+#print axioms HasseJump.Clique.Verifier.Routes.select
+#print axioms HasseJump.Clique.Verifier.Routes.incoming
+#print axioms HasseJump.Clique.Verifier.Routes.outgoing
+#print axioms HasseJump.Clique.Verifier.Routes.leaves
+#print axioms HasseJump.Clique.Verifier.Routes.has
+#print axioms HasseJump.Clique.Verifier.Routes.rectangle
+#print axioms HasseJump.Clique.Verifier.Routes.grid
+#print axioms HasseJump.Clique.Verifier.Routes.select_eq
+#print axioms HasseJump.Clique.Verifier.Routes.leaves_eq
+#print axioms HasseJump.Clique.Verifier.Routes.has_iff
+#print axioms HasseJump.Clique.Verifier.Routes.rectangle_eq
+#print axioms HasseJump.Clique.Verifier.Routes.grid_eq
+#print axioms HasseJump.Clique.Verifier.Routes.blankTags
+#print axioms HasseJump.Clique.Verifier.Routes.tags
+#print axioms HasseJump.Clique.Verifier.Routes.tags_length
+#print axioms HasseJump.Clique.Verifier.Routes.tag_mem
+#print axioms HasseJump.Clique.Verifier.Routes.tag_position
+#print axioms HasseJump.Clique.Verifier.Routes.locate
+#print axioms HasseJump.Clique.Verifier.Routes.locate_eq
+#print axioms HasseJump.Clique.Verifier.Routes.Env
+#print axioms HasseJump.Clique.Verifier.Routes.Input
+#print axioms HasseJump.Clique.Verifier.Routes.Output
+#print axioms HasseJump.Clique.Verifier.Routes.block
+#print axioms HasseJump.Clique.Verifier.Routes.step
+#print axioms HasseJump.Clique.Verifier.Routes.emit
+#print axioms HasseJump.Clique.Verifier.Routes.read
+#print axioms HasseJump.Clique.Verifier.Routes.generate
+#print axioms HasseJump.Clique.Verifier.Routes.input
+#print axioms HasseJump.Clique.Verifier.Routes.scan_rows
+#print axioms HasseJump.Clique.Verifier.Routes.generate_eq
+#print axioms HasseJump.Clique.Verifier.Routes.pts_select
+#print axioms HasseJump.Clique.Verifier.Routes.pts_leaves
+#print axioms HasseJump.Clique.Verifier.Routes.pts_has
+#print axioms HasseJump.Clique.Verifier.Routes.pts_grid
+#print axioms HasseJump.Clique.Verifier.Routes.pts_block
+#print axioms HasseJump.Clique.Verifier.Routes.pts_step
+#print axioms HasseJump.Clique.Verifier.Routes.pts_read
+#print axioms HasseJump.Clique.Verifier.Routes.blocks_size
+#print axioms HasseJump.Clique.Verifier.Routes.pts_blocks
+#print axioms HasseJump.Clique.Verifier.Routes.pts_emit
+#print axioms HasseJump.Clique.Verifier.Routes.pts_generate
+#print axioms HasseJump.Clique.Verifier.Routes.RankArg
+#print axioms HasseJump.Clique.Verifier.Routes.SeekArg
+#print axioms HasseJump.Clique.Verifier.Routes.rank
+#print axioms HasseJump.Clique.Verifier.Routes.seek
+#print axioms HasseJump.Clique.Verifier.Routes.pts_rank
+#print axioms HasseJump.Clique.Verifier.Routes.pts_seek
+#print axioms HasseJump.Clique.Verifier.Routes.size_times
+#print axioms HasseJump.Clique.Verifier.Routes.signed_times
+#print axioms HasseJump.Clique.Verifier.Routes.rank_eq
+#print axioms HasseJump.Clique.Verifier.Routes.seek_eq
+#print axioms HasseJump.Clique.Verifier.Routes.RoundTrips
+#print axioms HasseJump.Clique.Verifier.Routes.lift_inverse
+#print axioms HasseJump.Clique.Verifier.Routes.sizes
+#print axioms HasseJump.Clique.Verifier.Routes.signed
+#print axioms HasseJump.Clique.Verifier.Routes.BestArg
+#print axioms HasseJump.Clique.Verifier.Routes.maximum
+#print axioms HasseJump.Clique.Verifier.Routes.optimal
+#print axioms HasseJump.Clique.Verifier.Routes.pts_optimal
+#print axioms HasseJump.Clique.Verifier.Routes.maximum_eq
+#print axioms HasseJump.Clique.Verifier.Routes.optimal_spec
+#print axioms HasseJump.Clique.Verifier.Sparse.Circuit.allowance
+#print axioms HasseJump.Clique.Verifier.Sparse.Circuit.budget_poly
+#print axioms HasseJump.Clique.Verifier.Sparse.Circuit.Uniform
+#print axioms HasseJump.Clique.Verifier.Sparse.Circuit.After.uniform
+#print axioms HasseJump.Clique.Verifier.Sparse.Circuit.matrix_times
+#print axioms HasseJump.Clique.Verifier.Weighted.Ties.mem_layout_of_table
+#print axioms HasseJump.Clique.Verifier.Weighted.Ties.table_le_directory
+#print axioms HasseJump.Clique.Verifier.Weighted.Ties.directory_lower
+#print axioms HasseJump.Clique.Verifier.PacketDepth.directory_depth
+#print axioms HasseJump.Clique.Verifier.PacketDepth.directory_time
+#print axioms HasseJump.Clique.Verifier.PacketDepth.obstruction
+#print axioms HasseJump.Clique.Verifier.PacketDepth.no_fpt
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.Input
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.Vertex
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.vertices
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.expression
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.name
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.request
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.all_vertices
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.presents
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.zero_weights
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.name_lt
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.name_injective
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.line_length
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.instruction
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.request_size
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.packet
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.directory_length
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.Full
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.Full.time
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.Full.no_fpt
+#print axioms HasseJump.Clique.Verifier.Weighted.Lines.exact_writer
+
+example (A : Poset → Prop) :
+    Frontier.Exact.Power.Affordable treeModel A Frontier.Exact.Power.finalTable ↔
+      ∃ d, ∀ P, A P → Frontier.Exact.Power.active d P = true :=
+  Frontier.Exact.Power.affordable_iff A
+
+example {P : WeightedCNF.Problem} (r : WeightedCNF.JumpReduction treeModel P) :
+    r.BinaryCost ∧ ∀ x, r.readBits (x,(r.ask x).map AnchorOrder.Batch.bits) = P.value x :=
+  ⟨r.binary_cost,r.readBits_eq⟩
+
+example : PTS treeModel Routes.generate := Routes.pts_generate
+
+example : Sparse.Circuit.Uniform treeModel Routes.optimal :=
+  (Sparse.Circuit.matrix_times treeModel).2.2
+
+example {writer : Weighted.Lines.Input → Sparse.Circuit.Packet}
+    (full : Weighted.Lines.Full writer) :
+    ¬ FPTComputable treeModel
+      (Slots.Syntax.Compiler.byPalette fun a : Weighted.Lines.Input => a.1.1) writer :=
+  full.no_fpt
+
+variable {p : Poset} {k : ℕ} {ks : List (Fin k)} {t : Term (Fin p.code.N) (Fin k)}
+  {D : Fin p.code.N → Fin p.code.N → Prop}
+
+example (colors : ∀ c, c ∈ ks) (term : t.Presents true D)
+    (reach : ∀ x y, p.code.rel x y ↔ Relation.TransGen D x y) (j : ℕ) :
+    Routes.RoundTrips p (Sparse.Circuit.prepare ks t) j (Routes.input ks t)
+      (Counter.family ks t p.code.rel [] j) :=
+  Routes.sizes (p := p) colors term reach j
+
+example (colors : ∀ c, c ∈ ks) (term : t.Presents true D)
+    (reach : ∀ x y, p.code.rel x y ↔ Relation.TransGen D x y)
+    (w : Fin p.code.N × Fin p.code.N → ℤ) :
+    Routes.RoundTrips p (Weighted.Ties.prepare (List.finRange p.code.N) ks w t)
+      0 (Routes.input ks t) (SignedDecisions.winners w p.code.rel) :=
+  Routes.signed (p := p) (xs := List.finRange p.code.N) (fun x => by simp) colors term reach w
+
+open HasseJump.AnchorOrder.Batch in
+#eval show IO Unit from do
+  for n in ([0,1,2,3,17,255,256,2^83+3] : List ℕ) do
+    unless unpack (digits n.size 2 n) == n do
+      throw (IO.userError "exact binary reply did not decode")
+  unless unpack [] == 0 && unpack [0,1,0,0] == 2 do
+    throw (IO.userError "zero or padded binary reply")
+
+end MaterializationAudit
+
+section RouteReplay
+open HasseJump.Clique HasseJump.Clique.Verifier
+
+#eval show IO Unit from do
+  let left : Term (Fin 3) (Fin 2) :=
+    .paint 1 0 (.paint 1 0 (.fork (.leaf 2 1) (.leaf 0 0)))
+  let t : Term (Fin 3) (Fin 2) := .link 0 1 (.link 0 1 (.fork left (.leaf 1 1)))
+  let ks : List (Fin 2) := [0,1,0]
+  let out := Routes.generate (Routes.input ks t)
+  unless out.1 == masks ks t && out.2 == offsets (List.finRange 3) ks.length t &&
+      out.1.length == 42 && out.2 == [2,3,22,23,0,1] do
+    throw (IO.userError "postorder routes disagree with singleton probes or leaf positions")
+  unless out.1.getD 25 [] == [1,7] && out.1.getD 31 [] == [1,7] &&
+      out.1.getD 36 [] == [3,5] && out.1.getD 38 [] == [3,5] do
+    throw (IO.userError "repeated palette cells after painting both vertices alike")
+  let bits := scan out.1 [true,true]
+  unless HasseJump.Clique.Verifier.project out.2 bits == [false,true,true,false,false,false] &&
+      bits == scan out.1 [false,true,false,false,true,false,false,false,true,true] do
+    throw (IO.userError "short matrix, ignored loops or trailing bit")
+
+#eval show IO Unit from do
+  let q := Weighted.Lines.request 1 2
+  let out := Routes.generate ((q.1.2.1,List.range q.1.1),q.1.2.2)
+  unless q.1.1 == 2 && q.1.2.1 == 4 && q.1.2.2.length == 9 &&
+      q.1.2.2.take 4 == [(1,0,0),(1,0,1),(1,1,2),(1,1,3)] &&
+      HasseJump.CountProgram.Targets.signed 4 q.2 (3,0) == 0 &&
+      out.1.length == 40 && out.2 == List.range 8 do
+    throw (IO.userError "named line, implicit zero weights or terminal empty child")
+  let z := Weighted.Lines.request 2 0
+  unless z.1.2.2 == [(0,0,0)] &&
+      Routes.generate ((z.1.2.1,List.range z.1.1),z.1.2.2) == ([],[]) do
+    throw (IO.userError "zero vertices should give no questions")
+
+end RouteReplay
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -8039,5 +8393,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 627 || decls == 0 then throwError "Expected 627 project modules, found {mods}"
+  if mods != 645 || decls == 0 then throwError "Expected 645 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
