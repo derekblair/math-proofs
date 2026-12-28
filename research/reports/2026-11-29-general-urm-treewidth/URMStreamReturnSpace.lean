@@ -47,7 +47,7 @@ to the caller. The caller's two live bits are excluded. At a join
 the return from the left child frees both cells for the right tag. -/
 def residue : Script b w n m → List Bool → List Bool
   | .leaf _ _, r => r
-  | .one c _ _, r => false::true::residue c r.tail.tail
+  | .one c _ _, r => true::false::residue c r.tail.tail
   | .two l d _ _, r => true::true::residue d (residue l r.tail.tail)
 
 theorem residue_length (data : Script b w n m) (r : List Bool) :

@@ -16,7 +16,7 @@ theorem before_stop (data : Script b w n m) (ok : Frames.Fits data)
   intro early
   have le : i ≤ span data := by rw [← span_eq] at lt; omega
   have eq := run_prefix data ok buf tail (false::false::l) r.tail.tail saved ⟨0,0,4,0⟩
-  unfold boot at early
+  simp only [boot,put_pair] at early
   rw [← Nat.add_sub_of_le le,run_add,early,run_done] at eq
   cases eq
 

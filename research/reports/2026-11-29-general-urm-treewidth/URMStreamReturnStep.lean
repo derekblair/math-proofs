@@ -1,4 +1,4 @@
-import URMStreamReturnSpace
+import URMStreamReturnTape
 import URMStreamFrameNode
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Returns
@@ -35,6 +35,30 @@ inductive Machine (w h n m : ℕ) where
       (live free : List Bool) (saved : Saved w h n m)
   | invalid
 
+def dispatch (b : ℕ) (child : Output (Pool w h n m)) (s : List Bool) (a : Bill) :
+    Option (Bool × Bool × Head) → Saved w h n m → Machine w h n m
+  | some (false,true,p), saved =>
+    let u := Marks.Head.drive (Marks.Head.payloads b) [] [] s
+    let x := Marks.Head.drive (Marks.Head.nested (Marks.Head.actions w n m)) [] [] u.value.rest
+    let z := linkRows child.value.buf u.value.value (unary child.value.rows x.value.value)
+    .up (chargeEarlier child.gates z) x.value.rest p.live p.free saved
+      ((a.pay 0 0 4 2).fields u x)
+  | some (true,false,p), saved =>
+    -- Pop 10 and immediately overwrite its two cells with 11.
+    let q := putPair true true p
+    .down child.value.buf s q.live q.free ((child.value.rows,child.gates)::saved)
+      (a.pay 0 0 8 2)
+  | some (true,true,p), (rows,g)::saved =>
+    let u := Marks.Head.drive (Marks.Head.payloads b) [] [] s
+    let x := Marks.Head.drive (Marks.Head.nested (Marks.Head.nested
+      (Marks.Head.actions w n m))) [] [] u.value.rest
+    let z := linkRows child.value.buf u.value.value (binary rows child.value.rows x.value.value)
+    .up (chargeEarlier (g+child.gates) z) x.value.rest p.live p.free saved
+      ((a.pay 0 0 4 2).fields u x)
+  | some (false,false,p), saved =>
+    .done ⟨⟨child,s,a.reads⟩,a.gates,a.traffic+4,a.tests+2⟩ p.live p.free saved
+  | _, _ => .invalid
+
 /-- The live bits are nearest first. A push writes the second bit,
 advances, writes the first bit and advances again. Each pop takes
 two left steps, reading after each. Thus a pair costs four units
@@ -47,28 +71,12 @@ def step (b : ℕ) : Machine w h n m → Machine w h n m
     let z := linkRows buf u.value.value (x.value.value.map (startTask h))
     .up z x.value.rest l r saved ((a.pay 2 0 0 2).fields u x)
   | .down buf (true::false::s) l r saved a =>
-    .down buf s (false::true::l) r.tail.tail saved (a.pay 2 0 4 2)
+    let p := putPair false true ⟨l,r⟩
+    .down buf s p.live p.free saved (a.pay 2 0 4 2)
   | .down buf (true::true::s) l r saved a =>
-    .down buf s (true::false::l) r.tail.tail saved (a.pay 2 0 4 2)
-  | .up child s (false::true::l) r saved a =>
-    let u := Marks.Head.drive (Marks.Head.payloads b) [] [] s
-    let x := Marks.Head.drive (Marks.Head.nested (Marks.Head.actions w n m)) [] [] u.value.rest
-    let z := linkRows child.value.buf u.value.value (unary child.value.rows x.value.value)
-    .up (chargeEarlier child.gates z) x.value.rest l (false::true::r) saved
-      ((a.pay 0 0 4 2).fields u x)
-  | .up child s (true::false::l) r saved a =>
-    -- Pop 10 and immediately overwrite its two cells with 11.
-    .down child.value.buf s (true::true::l) r ((child.value.rows,child.gates)::saved)
-      (a.pay 0 0 8 2)
-  | .up child s (true::true::l) r ((rows,g)::saved) a =>
-    let u := Marks.Head.drive (Marks.Head.payloads b) [] [] s
-    let x := Marks.Head.drive (Marks.Head.nested (Marks.Head.nested
-      (Marks.Head.actions w n m))) [] [] u.value.rest
-    let z := linkRows child.value.buf u.value.value (binary rows child.value.rows x.value.value)
-    .up (chargeEarlier (g+child.gates) z) x.value.rest l (true::true::r) saved
-      ((a.pay 0 0 4 2).fields u x)
-  | .up child s (false::false::l) r saved a =>
-    .done ⟨⟨child,s,a.reads⟩,a.gates,a.traffic+4,a.tests+2⟩ l (false::false::r) saved
+    let p := putPair true false ⟨l,r⟩
+    .down buf s p.live p.free saved (a.pay 2 0 4 2)
+  | .up child s l r saved a => dispatch b child s a (getPair ⟨l,r⟩) saved
   | .done out l r saved => .done out l r saved
   | _ => .invalid
 

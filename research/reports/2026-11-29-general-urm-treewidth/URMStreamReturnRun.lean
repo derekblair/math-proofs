@@ -42,7 +42,8 @@ theorem run_prefix (data : Script b w n m) (ok : Frames.Fits data)
   | one c us xs ih =>
     intro ok buf tail l r saved a
     have pos := nodes_pos c
-    simp only [span,run_add,run_one,tape,List.cons_append,List.append_assoc,step,ih ok.1,
+    simp only [span,run_add,run_one,tape,List.cons_append,List.append_assoc,step,put_pair,
+      ih ok.1,get_pair,dispatch,
       Marks.Head.drive_eq,Marks.payloads_eq us ok.2,one,linkRows_eq,assemble,residue,
       accrued,Bill.fields,Bill.pay,scriptPrice,scriptCharge,headers,nodes,
       List.length_cons,List.length_append]
@@ -51,15 +52,16 @@ theorem run_prefix (data : Script b w n m) (ok : Frames.Fits data)
     intro ok buf tail l r saved a
     have px := nodes_pos x
     have py := nodes_pos y
-    simp only [span,run_add,run_one,tape,List.cons_append,List.append_assoc,step,
-      ix ok.1,iy ok.2.1,Marks.Head.drive_eq,Marks.payloads_eq us ok.2.2,two,
+    simp only [span,run_add,run_one,tape,List.cons_append,List.append_assoc,step,put_pair,
+      ix ok.1,iy ok.2.1,get_pair,dispatch,List.tail_cons,Marks.Head.drive_eq,Marks.payloads_eq us ok.2.2,two,
       linkRows_eq,assemble,residue,accrued,Bill.fields,Bill.pay,
       scriptPrice,scriptCharge,headers,nodes,List.length_cons,List.length_append]
       <;> congr 1 <;> congr 1 <;> omega
 
 def boot (buf : Buffer w h n m) (s l r : List Bool) (saved : Saved w h n m) :
     Machine w h n m :=
-  .down buf s (false::false::l) r.tail.tail saved ⟨0,0,4,0⟩
+  let p := putPair false false ⟨l,r⟩
+  .down buf s p.live p.free saved ⟨0,0,4,0⟩
 
 /-- The extra push and pop are exactly the final stop. The initial
 position need not be at the start of a fresh tape. -/
@@ -71,8 +73,8 @@ theorem run_tape (data : Script b w n m) (ok : Frames.Fits data)
         scriptPrice data+scriptCharge carries data+headers data+2*nodes data⟩
         l (false::false::residue data r.tail.tail) saved := by
   have pos := nodes_pos data
-  rw [← span_eq,run_add,boot,run_prefix data ok,run_one]
-  simp only [step,accrued,zero_add]
+  rw [← span_eq,run_add]
+  simp only [boot,put_pair,run_prefix data ok,run_one,step,get_pair,dispatch,accrued,zero_add]
     <;> congr 1 <;> congr 1 <;> omega
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Returns
