@@ -472,3 +472,36 @@ Run `python3 -B jump_annotation_sparse_replay.py` in this directory with asserti
 The first six terms test every prefix of an accepted word, each immediate opposite branch, the empty prefix and an overlong prefix. They cover empty children, a repeated palette, both link directions and a cycle. The chain with a shortcut tests four prefixes, including requests for the path and for the shortcut. The equal-label term tests the empty prefix and the two choices of outgoing flag at the first leaf with its incoming flag clear. Both equal-label selections share a size-one row before conditioning. The index test asks for additional prefixes on demand.
 
 **PARTIAL and UNVERIFIED.** The eight-term and binary comparisons prune unsupported requests, capacity failures and unclosable final rows early. The unpruned control follows the Lean draft by carrying a validity bit and retaining failures in a separate histogram key. These finite comparisons do not execute Lean or establish the cost bound. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-59-drafts) and [handoff](../../../VERIFY-196.md#tranche-59-checks).
+
+## Tranche 60 replays
+
+Run `python3 -B jump_solution_replay.py` in this directory with assertions enabled. The [replay](jump_solution_replay.py) reads the reported tree in forward postorder with the existing stack reader. It checks that every vertex has a highest occurrence and occurs at every intervening prefix. A second parser reads the tape backwards, treating row numbers as nodes. It tests connectivity by a graph traversal on the nodes containing each vertex.
+
+The short tapes include all tags through length three and all rows of length at most two over indices $0,\ldots,n$, including the invalid index $n$. The graphs are the empty order, a singleton, the two-element antichain and the two-chain. Both five-node shapes use every subset of the three-chain at every node. Reasons for rejection below are the first failures in the backwards reference.
+
+| Tape outcome | Cases |
+|---|---:|
+| Stack underflow or unfinished child positions | 15,124 |
+| Extra records | 19,848 |
+| Out-of-range entry | 3,420 |
+| Duplicate in one row | 1,108 |
+| Missing vertex | 3,750 |
+| Disconnected occurrence set | 52,059 |
+| Uncovered edge | 3,914 |
+| Accepted | 6,085 |
+| Total | 105,308 |
+
+For each accepted tape, every allowance from zero through $n+1$ was tested. All 30,251 trials agreed that the minimum passing allowance is the measured width and only this width passes the exact field test. A separate two-chain example has both vertices together only in the root bag.
+
+For the list tests we used the 408 distinct transitively reduced inputs from forward graphs through five vertices. Through four vertices the replay tries lengths zero through $n+1$ and all entries from zero through $n$. At five vertices it tries all permutations. Each word is tested with every count from zero through $n$. The direct test, numerical scans and literal extension map agreed in all 1,048,044 trials. Of the passing pairs, 2,650 were optimal and 3,740 were suboptimal. There were ties for the minimum on 355 inputs. The code size bound was attained on the empty input.
+
+| Instance | First passing guess | Exact width by elimination | Measured width |
+|---|---:|---:|---:|
+| Seven-vertex chain | 0 | 1 | 4 |
+| Complete bipartite graph with parts of sizes three and four | 1 | 3 | 6 |
+| The same graph plus two isolated vertices | 1 | 3 | 8 |
+| Complete bipartite graph with two parts of size six | 2 | 6 | 11 |
+
+For these four tapes the replay tries every alleged first guess through the measured width. Only the first success passes. The [separator probe](jump_probe_cost_replay.py), [tape producer and exact elimination reference](jump_decomposition_replay.py) are reused.
+
+**PARTIAL and UNVERIFIED.** These tests do not execute Lean or establish a machine cost. The [proof map](../../../lean/docs/hasse-jump.md#tranche-60-drafts) and [handoff](../../../VERIFY-196.md#tranche-60-checks) describe the new G1 checks and the separate G2 audit against pinned PR #194.
