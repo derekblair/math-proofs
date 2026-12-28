@@ -87,9 +87,11 @@ A second tape holds a two-bit return code per active node. During
 a join the linker saves just the left operands on a tape, with
 one stop per table and a marker after each word. Two further
 stacks hold canonical keys and local jobs for reverse execution.
-A cursor pairs payloads with actions as it reads the child operands.
-At joins a stack holds the right operands for repeated scans.
-The draft proves that the generated streams end together.
+The generated streams end together. This permits the linker to
+normalize each payload directly from the row ports, then write the
+instructions as it reads the actions and child operands. Neither
+field needs a decoded list. At joins a stack holds the right
+operands for repeated scans.
 A marked table stack supports insertion and competition. Its
 final scan delivers plain keys for the root lookup.
 The counts include scratch transfers, head movements, operand
@@ -1409,6 +1411,26 @@ ring. Indeed rejection contributes no item, and the preceding loss
 identity gives the original coefficient on success. This comparison
 precedes collection. Two trials may give the same key with opposite
 signs when their merged codes have different lengths.
+
+For a forget or an edge trial take $a$ to be the number of distinct
+live ranks in the child. Count the old terminal at a forget. An
+edge can copy an endpoint rank but cannot add a new value.
+The surviving set therefore has size $k\le a$, and the same
+recount gives $(-1)^{a-k}$. In the selected branch multiply by
+$-z$ separately and keep the objective increment. Preserve both
+mask tests. Leaves and introductions need no change.
+
+Induct on the instruction tree, substituting these equal transition
+functions at each step. The plans agree over any commutative ring,
+so both their history lists and their collected tables agree, even
+for keys of zero total mass. Specialize first to the polynomial ring
+and then to the bounded residue ring. This gives the same optimum
+and size histogram. In each restricted call keep the original
+target score. The counts still agree, including zero on an
+infeasible call or a lower optimum, so ranking and unranking use
+identical branch sizes. This draft checks the coefficients using
+the same success tests and output rows. The implementation below
+still pays for the projection circuit.
 
 \paragraph{All levels of one numbered history (unverified Lean draft).}
 For the signed calculation we can discard class labels. Keep a list
@@ -3690,6 +3712,54 @@ the new output extent by the local job price. The measured run
 recovers this attachment sum together with the previous charges,
 guard, program and unread suffix.
 
+\paragraph{Streaming both fields into the job stacks (unverified Lean draft).}
+The description supplies all payloads before any actions at a node.
+On each payload compute the canonical key and push its marked
+bits. On each subsequent action push the insertion opcode and
+the task words with their opcodes. A key push changes only the
+key stack and the meters. An instruction push changes only the
+code stack and the work meter. Each adds a quantity independent
+of the old work reading, as follows by induction on the task.
+Thus the pushes commute. Move the first instruction push across
+all later key pushes and induct on the remaining pairs. Equal
+lengths give exactly the paired bank, including normalization gates
+and work. The two stacks only grow up to the drain, so at every
+completed item their combined size is at most one quarter of the
+node's job charge. The old availability tests remain in the bound.
+
+For the reader proof let each item update an accumulator.
+Pop a header mark before entering an item, passing the free cells
+returned by the preceding item. On zero return the accumulator.
+Induction on the live marks gives the left fold in input order,
+with the same unread bits, scratch contents, reads, gates, moves
+and tests as the list reader. Nest this construction to depth
+three. Load one left operand per outer group and restore the right
+tape after the inner groups, including those with no actions.
+Apply the equal-length result at each actual return. Induction
+on subtrees gives equality of every observed transition on the
+generated description. Short observations are prefixes of longer
+ones and steps after halt have no effect. This comparison does
+not extend to arbitrary mismatched internal streams.
+
+For a row feed each successful decrement directly to the next
+available data port. A failed decrement leaves the suffix alone.
+Induction on the input gives the same port vector as indexing
+the consumed prefix, including padding on early termination.
+On a bounded encoded row the countdown supplies exactly the
+declared width. Seed records use the fixed reader, including both
+flags. Let $P$ be the total number of row data bits and seed bits,
+and $T_{\rm dim}$ the total length of the two unary dimension
+fields per row. Splitting each list into its header and items gives
+\[
+ L_{\rm desc}=2D+H_{\rm desc}+T_{\rm dim}+P,\qquad
+ S_{\rm ports}=L_{\rm desc}+2P\le 3L_{\rm desc}.
+\]
+In addition to the input reads allow one input advance per bit
+and a write and advance per port. The completed run reports
+exactly $L_{\rm desc}$ reads even with arbitrary trailing bits.
+These counts assume that the port layout for the dimensions
+is available.
+
 \paragraph{Reading a group (unverified Lean draft).}
 Use the dimensions recovered by the scan. At insertion write the child row
 without its dimension tags. At a join concatenate both such rows,
@@ -4054,13 +4124,14 @@ is at most $D(K_b+d+10)2^A$. Thus it suffices to add
 \[
  \bigl((12+9W_{\rm op})D(K_b+d+10)+8F\bigr)2^A.
 \]
-The coefficient is polynomial in $S_0$, so the same bound with
+The two field passes preserve these allowances. Include a further
+$3D(K_b+d+10)2^A$ for $S_{\rm ports}$ once before either walk.
+The coefficients are polynomial in $S_0$, so the same bound with
 a common enlarged degree covers both directions.
 The unit per visit leaves work unmeasured. The circuits assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
-delivery of fields, construction of local payload and action lists,
-storage of the released entries and delivery to operand ports,
-remaining call stacks, buffers in all three readers, physical operations
+other field transfers, storage of released entries and delivery to
+operand ports, remaining call stacks and reader buffers, physical operations
 on the other stacks, routing dimension words to writers, dispatch on
 decoded counts, indexed buffer access,
 other loop bounds, constructing the circuits for the decoded
@@ -4269,6 +4340,9 @@ readbacks with reductions on the original vertex names. It included
 A residue replay compared 9,612 node tables with signed arithmetic,
 including 18 rows with zero residue. It checked 493 feasible initial
 histograms and 2,294 index round trips against literal families.
+The modular path recomputed 1,833,261 edge, 274,751 forget and
+26,917 join coefficients from live counts. All agreed, including
+29,702 negative projections and 124,331 selected branches.
 These replays share the numbered Python transitions. A separate
 gate check covered all 21,845 ordered input pairs at widths zero
 through seven and 392 pairs at larger widths through 256 bits.
@@ -4602,6 +4676,18 @@ pairs agreed with the list reference. The peak right stack held
 9,170 bits. The extra 4,094,136 operations bring the sums before
 gates to 802,215,140 and 802,352,978.
 
+The two separate field passes matched both live job stacks at
+all 129 nodes per order, including 669 empty action groups and
+59 repeated keys. The two passes used 6,180,188 units of the
+existing job charge before the drain. The program still matched
+in all 2,535,957 bits. A port comparison passed 4,032 short cases
+with independently varied widths and countdowns. The descriptions
+in each order had 258 node bits, 8,670 header bits, 5,723 dimension
+bits, 73,605 row data bits and 63,787 seed bits. This adds 426,827
+units, giving 802,641,967 in array order and 802,779,805 in gap
+order before gates. The comparisons share the canonical minimizer,
+bit adder, operand replay and register operations.
+
 In a separate sign check, 338 synthetic child pairs with parallel
 occurrences or empty edge sets gave 2,450 codes. Of 552 successes,
 256 lost multiple ranks and 224 had negative sign. In 110 instances
@@ -4673,7 +4759,8 @@ canonicalization, key comparisons, input layout, register addressing,
 selector generation, branch description generation and reading,
 the scratch tapes for list counts and returns, the waiting operand
 tape, the two local job stacks, the insertion tape, terminal scan,
-child attachment, group lengths and canonical sign recount,
+child attachment, group lengths, the two field passes, port delivery,
+canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
 admission, stack space, arithmetic and loop control for raw pops,
