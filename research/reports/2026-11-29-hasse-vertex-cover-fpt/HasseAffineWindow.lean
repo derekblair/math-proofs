@@ -47,7 +47,8 @@ theorem OnLog.direct (h : OnLog P es t s) (see : A → Shot K L → A)
         rw [time,Shot.time,show a.steps+1+n = a.steps+(n+1) by omega]
       · change (Batch.direct P see n (x.commit a) (see b x)).2 =
           ((es.drop a.steps).take (n+1)).foldl f b
-        rw [out,cut,List.take_succ_cons,List.foldl_cons,agree b l v]
+        have update : see b x = f b x.edge := agree b l v
+        rw [out,cut,List.take_succ_cons,List.foldl_cons,update]
 
 theorem OnLog.focusRange (h : OnLog P es t s) (eq : MatchPC L) (depth start len : ℕ)
     (see : A → Shot K L → A) (f : A → Edge K L → A)

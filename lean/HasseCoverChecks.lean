@@ -2280,10 +2280,17 @@ def paired : IO Unit := do
     let tail := quotient.seek 65536 (tailPos - quotient.state.acc.steps)
     unless tail.state.acc.steps == tailPos && tail.state.acc.hits 29 == 50 do
       throw <| IO.userError "missing last quotient or caller suffix"
+    -- Request more than the expected suffix, then try once more at halt.
+    -- Run the uncapped continuation from the same immutable checkpoint.
+    let clipped := tail.observe 19
+    unless clipped.2.length == 13 && clipped.1.state.pc.isNone &&
+        (clipped.1.observe 1).2.isEmpty do
+      throw <| IO.userError "literal window did not stop at the first halt"
     let doneRun := tail.ending
     let u := doneRun.1
     let out : Bus → Tape := fun k => if k = .output then signed 1 1 else []
-    unless u.acc.hits 29 == 50 && doneRun.2.length == 13 &&
+    unless u.acc.hits 29 == 50 && doneRun.2 == clipped.2 &&
+        u.stacks == clipped.1.state.stacks && u.acc.steps == clipped.1.state.acc.steps &&
         u.pc.isNone && u.acc.steps == Segment.pairedMinimum &&
         decide (∀ k, read k u.stacks = out k) do
       throw <| IO.userError s!"affine continuation stopped after {u.acc.steps} transitions"

@@ -479,9 +479,12 @@ $$
 Here $0\le i\le49$ and $\binom{48}{49}=0$. The default check ends
 at $i=2$. With `HASSE_AFFINE_FULL=1` the driver continues through
 the failed test at $i=49$, searches for hit 50, and seeks to
-`pairedMinimum - 13`. There it switches to `ending` with no length
-argument. It requires exactly 13 more instructions, halt at the
-minimum and only a single one on the output stack.
+`pairedMinimum - 13`. A request for 19 instructions must stop at
+halt after 13. A further request must return no words. From the
+same checkpoint, `ending` runs without a length argument and must
+match those 13 words, the final stacks and the time. The driver
+requires halt at the minimum with only one bit on the output
+stack, set to one, and every other stack empty.
 
 | Expected lines in the Lean log | Two terms | Through halt |
 | --- | ---: | ---: |

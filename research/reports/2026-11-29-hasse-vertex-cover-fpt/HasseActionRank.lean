@@ -11,7 +11,9 @@ def prior (xs : List ℕ) (z j : ℕ) := ((xs.take j).filter (· == z)).length
 
 private theorem prior_succ (xs : List ℕ) (x z j : ℕ) :
     prior (x :: xs) z (j+1) = prior xs z j + if x = z then 1 else 0 := by
-  by_cases h : x = z <;> simp [prior,List.filter_cons,h]
+  unfold prior
+  rw [List.take_succ_cons,List.filter_cons]
+  by_cases h : x = z <;> simp [h]
 
 theorem prior_lt {xs : List ℕ} {z j : ℕ} (hit : xs[j]? = some z) :
     prior xs z j < (xs.filter (· == z)).length := by
@@ -21,10 +23,11 @@ theorem prior_lt {xs : List ℕ} {z j : ℕ} (hit : xs[j]? = some z) :
     cases j with
     | zero =>
       have same : x = z := Option.some.inj hit
-      simp [prior,same]
+      rw [List.filter_cons,if_pos (beq_iff_eq.mpr same),List.length_cons]
+      exact Nat.succ_pos _
     | succ j =>
       rw [List.getElem?_cons_succ] at hit
-      have lt := ih hit
+      have lt := ih (j := j) hit
       rw [prior_succ]
       rw [List.filter_cons]
       by_cases h : x = z
@@ -58,7 +61,7 @@ theorem prior_unique {xs : List ℕ} {z i j : ℕ} (a : xs[i]? = some z) (b : xs
       | succ j =>
         rw [prior_succ,prior_succ] at same
         rw [List.getElem?_cons_succ] at a b
-        exact congrArg Nat.succ (ih a b (Nat.add_right_cancel same))
+        exact congrArg Nat.succ (ih (i := i) (j := j) a b (Nat.add_right_cancel same))
 
 /-- A position for each rank, plus the total number of hits, covers
 every occurrence. No monotonicity assumption on the supplied positions. -/

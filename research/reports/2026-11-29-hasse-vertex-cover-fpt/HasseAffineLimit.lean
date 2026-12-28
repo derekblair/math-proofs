@@ -23,9 +23,12 @@ private def acceptJump (n : ℕ) (r : Jump K L)
   else none
 
 private def unitStride (Q : Program K L) (i : L) (w : File K) (k : ℕ) : Stride Q i w k := by
-    have len : (single Q i w).2.2.ticks = 1 := by rw [← Tile.length] <;> rfl
-    exact ⟨single Q i w,follows_one (literal_effect (Q i) w),
-      by rw [len]; exact Nat.zero_lt_one,by rw [len]; exact Nat.succ_le_succ (Nat.zero_le _)⟩
+  have len : (single Q i w).2.2.ticks = 1 := by rw [← Tile.length] <;> rfl
+  refine ⟨single Q i w,follows_one (literal_effect (Q i) w),?_,?_⟩
+  · rw [len]
+    exact Nat.zero_lt_one
+  · rw [len]
+    exact Nat.succ_le_succ (Nat.zero_le _)
 
 /-- A cut inside a run of one label. Require the same return and
 disjoint stack checks as for the entire band. -/
