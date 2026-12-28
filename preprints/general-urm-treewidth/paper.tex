@@ -126,8 +126,9 @@ connects production, delivery, screening and the individual
 decisions. Its transitions still include whole subroutines.
 The drafts bound the persistent files at block boundaries and
 the field and selector heads inside blocks. They read compatibility
-from two positioned child rows using a supplied width word.
-Serial density and order tests start from aligned rank records.
+from two positioned child rows. A tagged unary parameter supplies
+both widths for reading complete payloads. Serial density and
+order tests start from aligned rank records.
 The drafts include the cost of generating the loop counters.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
@@ -5412,6 +5413,16 @@ $s(32e+9)+3$. Each transition preserves or increases allocated
 capacity. The final bound $J+2L+6e$ thus applies inside the expanded
 steps as well.
 
+Over $r$ blocks and the final pin there are $3r+1$ bank scans.
+Starting with $j$ registers, the two scans per block and the last
+scan visit $v=2\sum_{i<r}(j+i)+j+r=(2r+1)j+r^2$ register rows.
+Thus the total selector action count is at most
+\[
+ 32\bigl((3r+1)A+vc\bigr)+9\bigl((3r+1)m+v\bigr)+15r+6 .
+\]
+This count fits the storage charge of the same solve. When
+$j=0$ the displayed bound itself fits the existing reserve.
+
 Put $P_j=c+m+j$, $U=m+2A+6d$ and $V_j=j+2jc+6c$.
 Take one independently chosen pause in each of the seven fields
 of an instruction, including the two flags as one field. A field
@@ -5504,6 +5515,35 @@ execution cost alone. Summing the inspection allowances gives at
 most $D S_b^2(318b+83)$ and at most five times the earlier
 compatibility sum.
 
+\paragraph{Complete payloads (unverified Lean drafts).}
+To obtain the rank input as well, fork the unary parameter with
+its stop and apply the earlier capacity construction. Halving
+the unary word for $7b+1$ gives a mark per binary digit, hence
+the two clocks of lengths $b$ and $w=\lfloor\log_2(7b+1)\rfloor+1$.
+The original head is restored. This costs at most
+$18b+3+33b+7+(7b+1)(5(7b+1)+16)+4$ per group.
+For a valid row this $w$ is its field width. Its payload has
+\[
+ W=b(2+w)+m(1+3w)
+\]
+bits. After the header scan, set aside the leading stop of the
+reversed header. The next run of ones has length $m$. Visit each
+bag mark and each of these $m$ ones, making one or three copies
+of the width by a fork and a turn and adding two or one literal
+marks, respectively. Restore both dimension heads and the header.
+The timer costs $b(23w+21)+m(69w+27)+14\le64(W+1)$.
+
+Use the reversed header as the save head for the field reader.
+One turn then restores the entire marked row, including vacated
+cells. The complete load, including the header scan and timer,
+costs at most
+\[
+ L=86W+11(3b+m+3)+67 .
+\]
+An insertion reads one row. A join reads both rows after the
+compatibility inspection. The loaded words supply the fixed
+input ports. Their projection to individual records is grouped.
+
 \paragraph{Serial admission on aligned records (unverified Lean drafts).}
 Write an enable bit and a result bit for every position, evaluating
 even disabled tests. A stack supplies the last pair first. Two pops,
@@ -5547,20 +5587,25 @@ conjunctions for every proposal. Each price fits $32$ times the
 corresponding circuit price.
 
 Both filters can supply the raw writer with the same admitted
-tape and unchanged traffic and control counts. Sum over the
-actual child scans, including failed proposals and allowing the
-insertion budget even at occupied slots. Induction over the
-decoded tree bounds the serial tests by $34$ times the producer
-gate tally. Retaining the original account and the separate
-compatibility sum, even though inspection includes compatibility,
-gives a factor at most $1+34+5\cdot34+34=239$. Two applications
-of the earlier amplification inequality suffice since $21^2\ge239$.
+tape and unchanged traffic and control counts. For $\ell=b+m$,
+the old side price $C$ is at least $\ell(\ell(6w+13)+3)$.
+Hence $L\le64C+100$, and generating both dimensions costs at
+most $64(C+1)$. Every group has at least one proposal in its
+allowance. The original insertion and join prices include one
+and three final gates respectively. Thus loading and testing
+fit $160$ times the group charge, and generating both dimensions
+brings the factor to at most $224$. Sum over the child scans,
+including failed proposals and allowing the insertion budget
+even at occupied slots. Induction over the decoded tree gives
+the same factor against the producer gate tally. Retaining the
+original account and the separate compatibility sum, even though
+inspection includes compatibility, gives a factor at most
+$1+34+5\cdot34+224=429$. Two applications of the earlier
+amplification inequality suffice since $21^2\ge429$.
 This raises the common exponent by ten.
 
-These estimates assume the width word and both row positions.
-They also assume aligned records for the serial tests. Producing
-the width, scheduling the two heads and routing the rank and
-enable fields into these records remain open.
+Supplying the tagged parameter, scheduling the two heads and
+routing the rank and enable fields into aligned records remain open.
 
 The unit per visit leaves work unmeasured. Outside the serial
 passes the circuits still assume fixed positions, free wiring and fan-out.
@@ -6004,11 +6049,14 @@ checked 7,560 fields and 5,355 selections. The largest sum of
 sampled capacities in one block or terminal was 6,971 cells.
 The largest retained sum for a solve was 42,573 cells.
 Reading the 215 marked pairs including tag restoration and clock
-generation cost 136,129. The two-bit interpreter passed 32,764
+generation cost 136,129. The full reader recovered 14,426 payload
+bits in 570 reads and restored all 570 heads. It used 637,890
+units in addition to 157,063 for the dimensions. The two-bit
+interpreter passed 32,764
 tests with complete and truncated tapes. Serial admission agreed
 with the earlier circuit on 11,270 insertion and 27,271 join
 proposals, accepting 424 and 37 respectively. The serial tests
-cost 1,198,118,034 units excluding pair inspection. The replay
+cost 1,198,118,034 units excluding the preceding reads and setup. The replay
 uses the earlier producer and word cost formulas. An additional
 9,000 synthetic rows included 37 with counter wraparound.
 

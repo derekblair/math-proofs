@@ -2218,6 +2218,18 @@ on valid rows. The [sum over the decoded tree](URMFeedTree.lean)
 is at most $D S_b^2(318b+83)$ for $D$ nodes and at most $S_b$
 states per table. It also fits five times the compatibility sum.
 
+For the full payload, a [fork and the earlier halving procedure](URMRosterDimensions.lean)
+take the unary parameter $t$ with its stop and make clocks of
+lengths $b$ and $w=\lfloor\log_2(7b+1)\rfloor+1$. The [timer](URMFeedClock.lean)
+reads the occurrence count from the reversed header. A [scan](URMFeedStride.lean)
+writes $2+w$ marks per slot and $1+3w$ per occurrence, restoring
+all three input heads. For $W=b(2+w)+m(1+3w)$ payload bits, the
+[reader](URMFeedLoad.lean) takes at most $86W+11(3b+m+3)+67$ units
+including header, timer and [one return](URMFeedCollect.lean) of
+the combined header and payload. The [two filter paths](URMRosterLoaded.lean)
+use the returned words on the fixed ports. Insertion needs one
+such load and a join needs two, after inspection of the pair.
+
 The [serial filters](URMRosterAdmission.lean) take aligned lists
 of grouped records. Each position supplies an enable bit and
 a test result, even if disabled. The [two-bit interpreter](URMRosterStep.lean)
@@ -2245,11 +2257,14 @@ circuit price. The [raw writer](URMRosterSpool.lean) receives
 the same admitted tape with unchanged traffic and control counts.
 
 The [tree sum](URMRosterTree.lean) includes rejected proposals
-and allows insertion work even at occupied slots. It fits 34 times
-the producer gate tally. The [named estimate](URMDecisionAdmission.lean)
+and allows insertion work even at occupied slots. [Loading and
+testing](URMRosterLoadFee.lean) fit 160 times the original group
+charge. Generating both dimensions per group brings the factor
+to 224 against the producer gate tally. The [named estimate](URMDecisionAdmission.lean)
 keeps the original cost and separately includes compatibility,
-packed inspection and serial admission. Even counting compatibility
-twice gives a factor at most $1+34+5\cdot34+34=239$. Two applications
+packed inspection, full loads, dimensions and serial admission.
+Even counting compatibility twice gives a factor at most
+$1+34+5\cdot34+224=429$. Two applications
 of the earlier amplification bound raise the common degree by ten.
 
 ### Selector actions and storage inside a solve (PARTIAL, Lean UNVERIFIED)
@@ -2295,7 +2310,7 @@ the square of that price.
 
 The full bit-time proof remains **written only**. These estimates
 cover the specified heads. Global peak storage remains open.
-The producer still needs to supply the width word, position both
+The producer still needs to supply the tagged parameter, position both
 heads and route the ranks and enables into aligned records. Some
 operations still pass whole lists, and the unit per candidate
 visit leaves work unmeasured. Open costs include
@@ -2328,12 +2343,16 @@ with the coordinator on bakkie.
 
 The [marked row replay](urm-feed-audit.py) inspected 215 pairs
 at four joins, restoring the tagged heads and generating the clock
-for a total of 136,129 units including compatibility. The [serial
+for a total of 136,129 units including compatibility. The [full
+reader](urm-feed-load-audit.py) restored 392 synthetic rows and
+570 producer rows. The producer loads delivered 14,426 payload bits
+for 637,890 units, plus 157,063 for generating both dimensions.
+The [serial
 admission replay](urm-roster-audit.py) checked 32,764 mask runs,
 including 10,920 truncated tapes. Against the earlier circuit it
 matched all 11,270 insertion and 27,271 join proposals, accepting
 424 and 37 respectively. The tests cost 1,198,118,034 units
-excluding pair inspection. The replay shares the earlier producer
+excluding inspection, loads and setup. The replay shares the earlier producer
 and uses word cost formulas. Separately, 9,000 synthetic rows
 included 37 with counter wraparound.
 
