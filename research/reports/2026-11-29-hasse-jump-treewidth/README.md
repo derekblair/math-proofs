@@ -720,3 +720,43 @@ The exact reply test uses directly computed optimum counts on small lifts. Empty
 For 15 lines with one through three colours and zero through four vertices per colour the script checks the named code size. It witnesses 21,549 distinct register assignments using empty panels and recovers them from leaf flags. Of these assignments 21,534 still have open slots. The witnesses check the source of the length bound. The script does not assemble the actual Lean directory or simulate a tree program.
 
 See the [proof map](../../../lean/docs/hasse-jump.md#tranche-67-drafts), [paper](../../../preprints/hasse-jump-treewidth/paper.tex) and [bakkie handoff](../../../VERIFY-196.md#tranche-67-checks).
+
+## Tranche 68 replays
+
+**PARTIAL and UNVERIFIED.** Run from this directory with assertions enabled.
+
+```sh
+python3 -B jump_bank_mail_replay.py
+python3 -B jump_annotation_dense_replay.py
+```
+
+### Explicit lists at width zero and binary transcripts
+
+[The bank and mail replay](jump_bank_mail_replay.py) constructs representative width-zero tapes for every ternary key on antichains of sizes zero through eight. A root of size greater than one stores failure. It checks connected occurrences, tape lengths and the list depth budget across 9,841 cells, including 7,537 failures. The choice of a representative need not follow the search order in Lean.
+
+For 32 choices of constants the replay compares $3^n$ to the code size of the order plus $a+c(h(n+1)^e+1)$. It uses $a\in\{0,4096\}$, $c\in\{1,13\}$, $h\in\{1,123\}$ and $e\in\{0,1,3,10\}$. First crossings range from 4 through 41. The replay also checks the next eight sizes using lengths alone.
+
+The same script constructs the two-level lift of every increasing-label strict order through five vertices. Deleting both copies of each cover source leaves only private edges and isolated vertices. On 408 lifts it compares optimum counts computed by adding minimal vertices with the number of packed source permutations. Only the promised instance determines the answer digits. The caller retains the original tag and instance.
+
+| Binary check | Result |
+|---|---|
+| Empty, singleton, complete and repeated batches | 4 batches, 1,226 occurrences |
+| Total question and tagged reply sizes | 332,325 and 347,611 |
+| Size bound | Each tagged answer and each reply list fit twice the corresponding question or list size |
+| Factorial and digit tests | 325 cases for $0\le n\le64$, including zero and boundaries around powers of two |
+
+### Postorder evaluation and optimum recovery
+
+[The dense replay](jump_annotation_dense_replay.py) uses the existing four-layer report operations. It compares prefix histograms with feasible subsets obtained independently from permutations of the named vertices. The nine terms include empty operands, disconnected graphs, repeated colours, opposite directions, a cycle and two vertices merged into one colour before a link.
+
+| Check | Result |
+|---|---|
+| Prefix histograms | 460, including 299 empty, 9 overlong and 20 with conflicting repeated tests |
+| Node grids | 2,012 checked against binomial masses by size before rejection |
+| Shorter coefficient widths | 32 runs compared cell by cell modulo $2^d$, including an overflow at positive width at the root |
+| Optimum walks | 18 round trips including two nonzero indices |
+| Guard failures | 32 out-of-range indices and one cyclic presentation |
+
+The walks use the dense prefix counts. The script reads the path order from the named tape, decodes the slots, checks the exact bump matrix of the recovered list and reranks it. Each index is tried with and without extra high zeroes. To keep the finite test small, each term uses the reports reached anywhere at empty prefix plus an unused zero row. The replay skips zero factors and uses masked Python integers. The Lean draft uses the full palette-dependent grid and binary list arithmetic.
+
+These checks do not execute the coded tree programs, check Lean proofs or establish time bounds. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-68-drafts), [paper](../../../preprints/hasse-jump-treewidth/paper.tex) and [bakkie handoff](../../../VERIFY-196.md#tranche-68-checks).

@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 67.** The [current drafts](#tranche-67-drafts) cover the full ternary table, exact binary reply costs, generation of the two matrix lookup lists and a lower bound for emitting the full signed directory. See the [bakkie handoff](../../VERIFY-196.md#tranche-67-checks). The last completed library audit covers tranche 21. The TeX includes tranche 67. The PDF remains at tranche 42.
+**PARTIAL and UNVERIFIED, tranche 68.** The [current drafts](#tranche-68-drafts) treat width slices, execution with a binary counter and direct cardinality queries on named tapes at each fixed palette. See the [bakkie handoff](../../VERIFY-196.md#tranche-68-checks). The last completed library audit covers tranche 21. The TeX includes tranche 68. The PDF remains at tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -1185,3 +1185,39 @@ The [full audit](../HasseJumpAudit.lean) expects 627 project imports. `WeightedI
 [WeightedLayout](../MathProofs/HasseJump/WeightedLayout.lean) embeds every retained row in the directory at zero debit. [WeightedLineInput](../MathProofs/HasseJump/WeightedLineInput.lean) gives a link-free named tape with $k+1$ colours, $m$ vertices per colour and two empty weight lists. Its code size is at most $6(k+12)^2(m+1)^2$. The directory has at least $(m+1)^{2(k+1)}$ entries before applying the acceptance bits.
 
 [PacketObstruction](../MathProofs/HasseJump/PacketObstruction.lean) turns this growth into a contradiction for any fixed time exponent. [WeightedLineTime](../MathProofs/HasseJump/WeightedLineTime.lean) specializes it in `Weighted.Lines.Full.no_fpt` and `exact_writer`. Even matching the directory length on just these inputs excludes a palette-parameterized FPT writer on the tree machine. A fixed-palette construction time, a smaller signed representation and a uniform algorithm for arbitrary weights are separate open questions.
+
+## Tranche 68 drafts
+
+**PARTIAL and UNVERIFIED.** See the [paper statements](../../preprints/hasse-jump-treewidth/README.md#tranche-68-draft), [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-68-replays) and [verification plan](../../VERIFY-196.md#tranche-68-checks).
+
+### Writing the bank on a family of orders
+
+[BagBankFPT](../MathProofs/HasseJump/BagBankFPT.lean) keeps the writer total on orders and restricts its time guarantee to a family. For the complete ternary table on the tree machine, `Power.fpt_iff_slices`, `fpt_iff_gates` and `fpt_iff_bounded` give three equivalent conditions.
+
+* At each width a possibly different program has polynomial time on the slice.
+* One exponent per width activates exact search throughout that slice.
+* There is a bound $N(w)$ on the vertex count there.
+
+The last condition suffices in every cost model. Substitute $N(w)$ in the unconditional time bound to get degree zero. The machine never evaluates $N$. Conversely the output depth bound on each slice applies even to arbitrary cells of the same type when the length is at least $3^n$. In `discrete_width` every antichain has width zero, including the empty one. In `no_fpt_writer` matching this length on the antichains alone excludes an FPT writer on all orders. The argument leaves room for smaller outputs.
+
+### Running a counter that returns only digits
+
+[CountingOracleCost](../MathProofs/HasseJump/CountingOracleCost.lean) generalizes the cost of attaching the saved question to an answer of any coded type in `JumpReduction.tagged_time`. [CountingBinaryRun](../MathProofs/HasseJump/CountingBinaryRun.lean) specializes it to `Batch.binaryAnswer`. For $n$ vertices use $n!\le 2^r$ with $2r\le n^2$. The digits and pairing node cost at most $3r+5$, within the code of the tagged question. The list bound `mail_size` includes repeated occurrences and needs no running time assumption.
+
+Given an FPT binary counter on the diameter-four promise, `binary_run` bounds asking, counting every occurrence, decoding and the two list sizes together. The results `binary_transcript` and `fpt_of_binary` give the transcript and source value separately. [JumpStarCounting](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarCounting.lean) applies both to every source in the project's bounded clause width counting class in `JumpStar.Matrix.sharp_binary_run`. This joint statement depends on the pinned PR #194.
+
+### Evaluating a named expression without a prepared packet
+
+The namespace is `HasseJump.Clique.Verifier.Sparse.Dense`. There is a separate machine for each $k>0$. It takes the vertex count, a list covering the palette (repetitions allowed) and the named tape. Semantic claims require a valid term covering the vertex set.
+
+| Source | Invariant or operation |
+|---|---|
+| [AnnotationDense](../MathProofs/HasseJump/AnnotationDense.lean) and [AnnotationDenseGrid](../MathProofs/HasseJump/AnnotationDenseGrid.lean) | `Models` compares every natural-valued test against the ledger modulo $2^d$. Map and product preserve the comparison. `pack_table` regroups duplicates over every report and size $0$ through $n$ after each node. |
+| [AnnotationDenseTape](../MathProofs/HasseJump/AnnotationDenseTape.lean) | `scan` preserves any old stack and consumes the exact question width from any starting offset. The product of the child frames precedes the two directed panels. |
+| [AnnotationDenseCost](../MathProofs/HasseJump/AnnotationDenseCost.lean) and [AnnotationDenseLookup](../MathProofs/HasseJump/AnnotationDenseLookup.lean) | Fixed finite reports and panels receive numerical codes. `Lookup.apply` builds fixed finite functions by branching. Sizes, offsets, guards, coefficients and products use list and binary operations. |
+| [AnnotationDenseStep](../MathProofs/HasseJump/AnnotationDenseStep.lean) and [AnnotationDenseTime](../MathProofs/HasseJump/AnnotationDenseTime.lean) | `pts_tick` charges each instruction. With grid code size $g$ and colour list length $b$, each step adds at most one frame of size `listBudget g (g + 3*d + 2)` and advances at most $2b^2+2$. `pts_stack` bounds all prefixes, even on malformed tapes. |
+| [AnnotationDenseQuery](../MathProofs/HasseJump/AnnotationDenseQuery.lean) | For $m$ masks take $d=m+1$. The mass bound gives exact counts. The root is shared across columns. `ask_eq` and `index_eq` compare with the prepared program, including the padding of the answer words. |
+| [AnnotationDenseMatrix](../MathProofs/HasseJump/AnnotationDenseMatrix.lean) and [AnnotationDenseSpec](../MathProofs/HasseJump/AnnotationDenseSpec.lean) | `histogram`, `round_trips`, `optimal_spec` and `fixed_palette` cover cardinality queries, matrix indexing and list recovery with the order supplied for decoding. |
+| [AnnotationDenseAnswer](../MathProofs/HasseJump/AnnotationDenseAnswer.lean) | `pts_solve` includes construction of the strict path order and checks for cycles and an out-of-range index. `zero_valid` covers the empty order. On success `solve_spec` gives the jump number, exact bumps of a minimum-jump list and the original numerical rank. |
+
+The indices refer to feasible selections in annotation order. The optimum count is the number of distinct maximum-cardinality bump sets. It need not count all minimum-jump lists. The construction bypasses packet emission. Its finite tables can grow with $k$. Uniform FPT time for direct evaluation, polynomial generation of the shared packet at fixed palette, FPT expression finding and general signed-weight FPT algorithms remain open.

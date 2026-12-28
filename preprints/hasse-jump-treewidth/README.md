@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 67 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-67-draft) gives machine bounds for explicit tables, binary oracle replies and selection matrices. See the [bakkie handoff](../../VERIFY-196.md#tranche-67-checks). The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 67. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
+**Tranche 68 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-68-draft) treats full tables at fixed width, binary counting transcripts and direct evaluation of a named expression. See the [bakkie handoff](../../VERIFY-196.md#tranche-68-checks). The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 68. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 66 draft) | `72fc3b3f99004afd39018789370ae36fcbdb3b2746fefa722db1a9ff2595f9ce` |
+| [paper.tex](paper.tex) (tranche 68 draft) | `f834c8540a4f9bd5030e14793b799d97bde13ad66ca67b35684d803f0edcf6b2` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 28 December 2026, tranche 66 draft, math-proofs PR \#196},
+  note = {Preprint, 28 December 2026, tranche 68 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -493,3 +493,15 @@ For each fixed palette the proposed numerical query bound is polynomial. The exp
 | `thm:directory-time` | Even at zero weights the full signed directory can be too long for fixed-parameter emission on the tree machine. This result leaves other representations open. |
 
 The numerical packet is still supplied for the matrix queries. The signed bound is polynomial for each fixed palette. Generation in that time and an FPT algorithm for arbitrary weights remain open. The coordinator still needs to render and inspect all changes since tranche 42.
+
+## Tranche 68 draft
+
+**PARTIAL and UNVERIFIED.** The [proof map](../../lean/docs/hasse-jump.md#tranche-68-drafts) links the three new statements in the [TeX](paper.tex) to the Lean sources. The [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-68-replays) give finite checks. The [handoff](../../VERIFY-196.md#tranche-68-checks) lists the pending Lean checks and paper render.
+
+| Paper label | Scope |
+|---|---|
+| `thm:bank-slices` | On the tree machine, writing every cell of the ternary table is FPT on a family exactly when the number of vertices is bounded at each Hasse treewidth. Antichains already violate this condition. Computing only the width or a single optimal tape remains a separate problem. |
+| `thm:binary-run` | The list of tagged answers, including the saved questions, costs at most twice the question list in code size. If a binary counter runs in FPT time on the diameter-four instances, then so do transcript generation and source counting. |
+| `thm:dense-tape` | For each fixed positive palette a polynomial-time machine computes prefix histograms and indexes selections from the named tape, vertex count and colour list. Given an optimum index it constructs the order, checks acyclicity and range, and returns the jump number, bump matrix and a minimum-jump list. |
+
+The last construction assumes valid syntax, full vertex coverage and a list covering the palette. It indexes distinct feasible required subsets in expression order. Several optimal extensions can share one index. It avoids preparing the numerical packet for cardinality queries. The finite tables and polynomial may depend on the palette. A uniform FPT bound for this construction and the corresponding result for arbitrary signed weights remain open.
