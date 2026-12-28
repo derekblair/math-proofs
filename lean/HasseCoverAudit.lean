@@ -445,6 +445,9 @@ import HassePacketLookup
 import HasseRouteWords
 import HasseRowWords
 import HasseProductWords
+import HasseWidthWords
+import HasseWidthSubmission
+import HasseWidthAcceptance
 import HasseSplitObservation
 import HasseWindowLedger
 import HassePairedGaps
@@ -864,6 +867,9 @@ open Lean
     `HasseRouteWords,
     `HasseRowWords,
     `HasseProductWords,
+    `HasseWidthWords,
+    `HasseWidthSubmission,
+    `HasseWidthAcceptance,
     `HasseSplitObservation,
     `HasseWindowLedger,
     `HassePairedGaps,
@@ -4533,6 +4539,19 @@ end
 #print axioms HasseCounting.Stack.Packed.copy_words
 #print axioms HasseCounting.Stack.Packed.twice_words
 #print axioms HasseCounting.Stack.Packed.product_words
+#print axioms HasseCounting.Stack.SampleSweep.width_words
+#print axioms HasseCounting.Stack.SampleSweep.Segment.width_stamp
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.predict_list
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.submission_zero
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.product_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.submission_words
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.plan_words
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.readWord_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.submission_size
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.read_compiled
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.receive_width
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.checked_width
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.checked_plan
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.duration
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.window
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.plan_iff
