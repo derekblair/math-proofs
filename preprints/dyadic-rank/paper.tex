@@ -10117,4 +10117,280 @@ addresses, physical allocation and relocation,
 temporary memory, page and template processing,
 wiring and fast rank-dependent bit time remain open.
 \endgroup
+
+\page{One bounded store for different page widths}
+\begingroup\small
+In Section 199, a vacancy at one graph order cannot
+serve a request at another. Here all orders share the
+same $m$ handles and the same $C$ payload bits.
+The lengths have their own bit array. Put
+\[
+ D=\lceil\log_2(C+1)\rceil,\qquad
+ P_i=\sum_{j<i}\ell_j,\qquad U=P_m .
+\]
+Cell $i$ of the directory begins at $iD$ and contains
+the $D$-bit length $\ell_i$. Zero means free. A positive
+length denotes the low-bit-first word in
+$[P_i,P_i+\ell_i)$. The arrays have fixed lengths $mD$
+and $C$. The invariant requires $U\le C$.
+
+\head{Supply and bounds.}
+Apply the zero fill of Section 197 to each array.
+For $d_z=\lceil\log_2(z+1)\rceil$, the two fills together
+cost $F(mD)+F(C)$ where
+\[
+                   F(z)=z(3d_z+3)+4d_z+2 .
+\]
+Every directory length and $U$ start at zero
+(\code{boot\_spec}). For $i<m$ the excluded ends
+$(i+1)D$ and $P_i+\ell_i$ are at most $mD$ and $C$.
+They therefore fit in $d_{mD}$ and $D$ bits respectively.
+This includes $C=0$, when no positive word can enter.
+The size of the directory can exceed the payload capacity.
+
+\head{Overlapping moves.}
+To move $t$ bits from $s$ to $d$ within the payload array,
+copy in ascending order if $d\le s$ and in descending order
+if $s\le d$. In the first case the $j$ earlier writes end
+before $d+j\le s+j$. In the second case the earlier writes
+start above $d+j\ge s+j$. Thus each read still sees the
+old bit. The two loops leave the array length and every
+bit outside $[d,d+t)$ unchanged. Each uses $2t$ probes,
+including for overlapping intervals
+(\code{left\_spec}, \code{right\_spec}).
+Induction on the word width lifts the bit equalities
+to every whole field in the interval (\code{Moved.read}).
+\endgroup
+
+\page{Reclaiming a gap without losing handles}
+\begingroup\small
+For a candidate width $w$, find the first zero length
+or return $i=m$ if all cells are occupied. Sum all lengths
+in a separate pass. These two scans use
+\[
+                 A_i=(\min(i+1,m)+m)D
+\]
+directory probes. Reject a zero width, a full table or
+$U+w>C$ without a write. Otherwise compute $P_i$ by
+a fresh prefix sum and put $t=U-P_i$. Shift these $t$
+bits up by $w$, write the word at $P_i$ and set
+$\ell_i=w$. The total probe count on success is
+\[
+                   A_i+iD+2t+w+D .
+\]
+This includes writing the new length (\code{insert\_eq}).
+
+\head{Reading and releasing.}
+An out-of-range handle costs zero probes. A read
+checks the stored length against the requested positive
+width. A failed check costs $D$ probes. On success
+the read costs $(1+i)D+w$. A release tests the length
+again. Zero costs $D$ probes and leaves both arrays alone.
+For $\ell_i>0$ move the $t'=U-P_i-\ell_i$ bits after the
+word down by $\ell_i$ and clear cell $i$. Including the
+length test, both sums and the final clear, this costs
+\[
+                    (2+i+m)D+2t' .
+\]
+The tail beyond the new end may contain stale bits.
+
+\head{Preservation.}
+If the old cell has length $v$ and the new one $w$,
+then $P'_j=P_j$ for $j\le i$ and
+$P'_j+v=P_j+w$ for $i<j\le m$. Earlier words lie
+below the destination. Later words lie wholly within
+the relocated suffix at the same relative offsets.
+Hence every other handle retains its guarded read
+at every width (\code{Splice.read}). A successful
+insert adds exactly $w$ to $U$. A successful release
+subtracts the entire old length. No hole remains.
+\endgroup
+
+\page{How much capacity does a history require?}
+\begingroup\small
+Consider a finite sequence of word insertions and
+releases by handle. Use a reference table indexed by
+all natural numbers, initially zero. For each positive
+insertion choose the least vacant index $i$, set its
+length to the width and add the width to the running
+total. For a release subtract the current length and
+replace it by zero. A release at an unused index
+therefore costs no capacity.
+
+Record two maxima, both initially zero. At every
+insertion record $i+1$ and the total just after the
+insertion. Let $J$ and $Z$ be the respective maxima.
+They need not occur at the same time.
+
+\head{Exact criterion.}
+Starting from the two fills of Section 201, every
+insertion succeeds if and only if all requested widths
+are positive and
+\[
+                         J\le m,\qquad Z\le C
+\]
+(\code{capacity\_iff}). Releases are unrestricted.
+The sizing calculation uses only lengths and handles.
+
+To see this, match the first $m$ reference lengths to
+the directory, require zero beyond it and equate the
+reference total with $P_m$. The scan returns the least
+reference vacancy, including the case $i=m$.
+Consequently the two tests for a positive insertion
+are precisely the two new demands on capacity.
+After acceptance, Section 202 gives the updated lengths
+and total. A release preserves the match, even when its
+index is outside the finite table. Induction proves both
+directions without assuming successful execution in advance.
+
+For example, insert words of lengths two and five, release
+slot zero and insert four bits. The five-bit word stays
+at handle one while its start changes from two to zero
+to four. Here $J=2$ and $Z=9$. With $m=3$ and $C=9$
+the release and final insertion take $30$ and $34$ probes.
+With $C=8$ the final insertion fails. The bounded model
+checked $1\,296$ four-command histories at exact, larger
+and reduced capacities.
+\endgroup
+
+\page{A suspended query in the bounded store}
+\begingroup\small
+A graph of order $n$ requests $B=B(n)$ bits from
+Section 191, even when its job list is empty.
+The local ticket field makes $B$ positive at every order.
+Before constructing a temporary page, perform the two
+scans of Section 202. Exactly a vacancy and $U+B\le C$
+are needed (\code{room\_page}). If either fails, both
+arrays survive unchanged at a cost of $A_i$ probes.
+
+\head{Success.}
+Build a fresh universal page, acquire its local slot
+zero and insert the encoding. The ordinary insertion
+repeats both scans. Keep the global handle $i$ and the
+local bill. Let $t$ be the number of bits in the suffix
+moved up on insertion. Interleave any sequence of word
+operations omitting release of $i$. Words of all widths
+are allowed. Failed operations have no effect on the
+held word, and Section 202 preserves it through every
+successful edit elsewhere (\code{held}).
+
+Read the page at its current offset, resume with a
+zero prime register and retire the handle. Write $t'$
+for the number of bits following it at retirement.
+The array charge of this call alone is
+\[
+ \begin{aligned}
+ &A_i+(A_i+iD+2t+B+D)\\
+ &\qquad +((1+i)D+B)+((2+i+m)D+2t').
+ \end{aligned}
+\]
+Under Section 128's hypotheses, \code{sendCompact\_spec}
+adds this and one page setup to the signed computation
+and transmission charges. All $(2+p)n$ entries are
+recovered. The resulting pool has $B$ fewer occupied
+bits than immediately before retirement.
+
+The bounded model checked $124\,018$ transitions and
+compared $2\,520$ signed entries with enumeration.
+Sections 201--204 are \textbf{PARTIAL} and \textbf{UNVERIFIED}.
+They assume fixed bit arrays with the given access
+semantics. Machine allocation, arithmetic on addresses,
+temporary space and conversion costs remain open.
+A reused handle identifies its current occupant.
+\endgroup
+
+\page{Rank dependence of a blocked field query}
+\begingroup\small
+Return to the blocked traversal of Sections 57--60.
+This is a separate schedule from the packed jobs of
+Section 204. Fix $p\ge3$, $r\ge1$ and define
+\[
+ w=14/5,\qquad e_j=j-\lfloor j/2\rfloor/5,\qquad
+ T=\lceil r^{e_p}\rceil .
+\]
+For $j\le p$ one has $r^{e_j}\le T$ and $r^2\le T$.
+We compare costs at the same host size, depth $d$,
+widths and pattern parameters. A subscript $1$ on a
+cost means evaluating its formula at rank one.
+The host itself still has the original rank promise.
+
+\head{One leaf.}
+For a path with at most $k$ internal roles put
+$x=1+kd$. The strip bound is $xr$. The path rate is
+\[
+  3+\bigl(d+d(6+2d)x\bigr)r+d(8d+4)x^2r^2 .
+\]
+This is at most $r^2$ times its rank-one value.
+For binary length $\ell$, one has
+$\ell(xr)\le r\ell(x)$ by induction on $r$ using
+$x<2^{\ell(x)}$ and $2^{\ell(x)}\ge2$.
+Thus the selector width $\ell(n)+(j+1)\ell(xr)$
+grows by a factor at most $r$ and the linear and
+quadratic selector charges by at most $r^2$.
+
+The traversal rate is a nonnegative constant plus
+a nonnegative multiple of $(xr)^{e_j}$. Multiplying
+by the unchanged column price and rounding up preserves
+the factor $T$ since $\lceil Ty\rceil\le T\lceil y\rceil$.
+Together these inequalities give $L_r(j)\le T L_1(j)$
+for the entire leaf budget (\code{leafBound\_scale}).
+
+\head{All leaves.}
+The recurrence $S_0(f)=f(0)$,
+$S_{q+1}(f)=S_q(j\mapsto f(j+1))+q S_q(f)$
+preserves the same factor with the actual surviving
+arities. Setup, row conversions and the other sieve
+terms are unchanged. Hence the returned field charges
+are at most $T$ times the respective rank-one budgets
+for paths and injections (\code{pathsAt\_rank},
+\code{injectAt\_rank}).
+\endgroup
+
+\page{The repeated charge in a signed solve}
+\begingroup\small
+Use $T$ from Section 205. The live opening of Section 95
+has a bound of the form
+\[
+ (n+1)(F_0+rL_0+g(r)P),\qquad
+ g(r)=12^{\lfloor\lceil\log_2 r\rceil/2\rfloor}.
+\]
+Here $F_0,L_0,P$ are the fixed, linear and product coefficients
+at the opening's word and address widths. Since
+$g(r)\le(2r)^{9/5}\le4r^2$, the whole expression is at
+most $T O_*$ for $O_*=(n+1)(F_0+L_0+4P)$.
+The smaller exponent still applies to the opening alone.
+
+\head{Totals.}
+With $t$ requested primes, input traffic $I$ per prime
+and field budget $Q_1$ from Section 205, the repeated
+opening, input and field terms together cost at most
+\[
+                         tT(O_*+I+Q_1).
+\]
+The signed path and labeled injection statements keep
+the host budget, screening and reconstruction terms
+and prime tape fee separately (\code{runPaths\_rank},
+\code{runInject\_rank}). For normalized bicliques the
+final division by $2p!$ still has zero remainder and its
+own charge (\code{runCopies\_rank}).
+
+\head{Profiles.}
+For $s$ retained representative pins the corresponding
+repeated terms are bounded by
+\[
+                       tT\bigl(O_*+s(I+Q_1)\bigr).
+\]
+There is one opening per prime. The guard, key selection,
+shared and per-pin reconstruction, delivery and dense
+copy keep their own charges. A rejected guard skips
+the prime loop (\code{writeCompact\_rank}).
+At $p=3$ the multiplier is $\lceil r^{14/5}\rceil$.
+Integer interval checks compared $28\,899$ pairs of
+leaf budgets, including smaller survivor counts.
+
+Sections 205--206 are \textbf{PARTIAL} and \textbf{UNVERIFIED}.
+Host preparation retains its dependence on $r$. A field
+query per retained pin remains. The full fast bit bound
+from raw lists, including all profiles, is open.
+\endgroup
 \end{document}
