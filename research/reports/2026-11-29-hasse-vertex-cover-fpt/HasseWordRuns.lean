@@ -27,7 +27,7 @@ def one (s : WordRuns) (z : ℕ) : WordRuns :=
 private theorem copies (s : WordRuns) (z n : ℕ) (pos : 0 < n) :
     (List.replicate n z).foldl one s = s.one z := by
   cases n with
-  | zero => contradiction
+  | zero => exact (Nat.lt_irrefl 0 pos).elim
   | succ n =>
     clear pos
     induction n with

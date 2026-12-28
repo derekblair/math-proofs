@@ -53,6 +53,10 @@ theorem Recorder.through_halt (p : Recorder I keep) (zs : List ℕ) :
     exact split.symm
   · intro eq
     obtain ⟨u,ok,halt⟩ := p.valid.path.supply_all
+    let ws := ((pairedLog I).drop p.state.acc.steps).map (Replay.Actions.edgeStamp pairedCode)
+    let q : Recorder I keep :=
+      ⟨u,(marked keep p.state.acc.steps ws).reverse ++ p.rev,track_supply p ws ok⟩
+    refine ⟨q,?_,halt⟩
     rw [eq,allCodes,codes,← List.map_drop]
     unfold Recorder.feed
     split
@@ -61,8 +65,8 @@ theorem Recorder.through_halt (p : Recorder I keep) (zs : List ℕ) :
       cases ok
     · rename_i h
       have same := Option.some.inj (h.symm.trans ok)
-      subst u
-      exact ⟨_,rfl,halt⟩
+      cases same
+      rfl
 
 /-- The same test at the header. The successful run computes the
 actual count, time and maximal-run count from the supplied steps. -/
