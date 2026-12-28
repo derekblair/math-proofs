@@ -18,6 +18,8 @@ REPAIRS = (
     BITS + "canonical_count",
     *(BITS + "Program.Radix.Circuit.Static.Forest.RankCheck." + name for name in (
         "trial_loss", "trial_mass", "recount_eq", "recount_join",
+        "unary_loss", "recount_forget", "recount_edge", "recount_plan",
+        "recount_histogram", "recount_digits", "recount_card", "recount_indices",
     )),
     *(BITS + "Program." + name for name in (
         "sorted_attach", "instDecidableEqState", "enumerate", "enumeration",

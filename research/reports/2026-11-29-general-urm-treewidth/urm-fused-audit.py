@@ -8,6 +8,7 @@ from collections import Counter
 from contextlib import redirect_stdout
 from importlib.util import module_from_spec, spec_from_file_location
 from io import StringIO
+from itertools import product
 from math import factorial
 from pathlib import Path
 from unittest.mock import patch
@@ -18,6 +19,41 @@ attach = module_from_spec(spec)
 spec.loader.exec_module(attach)
 job = attach.job
 stream, trial = job.stream, job.trial
+
+
+def tap(k, width, tape, pos, counts):
+    """Supply fixed lanes in order, with a possibly inconsistent countdown."""
+    row = bytearray(k)
+    ones = (1,)*len(width)
+    lane = 0
+    while True:
+        width, carry, gates = trial.table.ripple(width, ones)
+        counts["length gates"] += gates
+        counts["carry tests"] += 1
+        counts["controls"] += 1
+        if not carry or pos == len(tape):
+            return bytes(row), pos
+        if lane < k:
+            row[lane] = tape[pos]
+        lane += 1
+        pos += 1
+        counts["reads"] += 1
+
+
+def tap_cases():
+    stats = Counter()
+    for length in range(6):
+        for bits in product(range(2), repeat=length):
+            tape = bytes(bits)
+            for n, k in product(range(8), repeat=2):
+                word = tuple(trial.admission.wires(3, n))
+                old, new = Counter(), Counter()
+                prefix, end = trial.table.raw_fixed(word, tape, 0, old)
+                row, pos = tap(k, word, tape, 0, new)
+                assert row == prefix[:k].ljust(k, b"\0") and end == pos and old == new
+                stats.update(cases=1, truncated=length < n, discarded=len(prefix) > k,
+                             padded=len(prefix) < k)
+    print("Port cases", stats)
 
 
 def gates(b, n, m):
@@ -36,13 +72,20 @@ def postorder(parsed):
     yield parsed
 
 
-def assemble(api, writer, canonical, b, data, depth, suffix, fetch, stats):
+def assemble(api, writer, canonical, b, data, depth, suffix, stats):
     oracle, end, rest = api.parse(data, depth, b, writer.v, writer.s, writer.m)
     assert rest == suffix
     reference = postorder(trial.producer.normalize_script(oracle, b))
     codec = job.operand.Waiting(api, writer)
     pos, header, returns = 0, stream.HeaderTape(), stream.HeaderTape()
     raw, tags = Counter(), Counter()
+
+    def supply(width, tape, start, counts):
+        k = trial.admission.value(width)
+        row, end = tap(k, width, tape, start, counts)
+        assert end-start == k
+        stats["row_ports"] += k
+        return row, end
 
     def pull(n):
         nonlocal pos
@@ -68,7 +111,7 @@ def assemble(api, writer, canonical, b, data, depth, suffix, fetch, stats):
         keys, code = bytearray(), bytearray([0])
         cost, meter = Counter(), Counter()
         for _ in marks():
-            n, m, bits, pos = fetch(b, data, pos, raw)
+            n, m, bits, pos = trial.table.raw_row(b, data, pos, raw)
             row = canonical(b, api.keys.decode_fields(b, n, m, bits))
             key = trial.producer.frames.output_row(row, api.keys.tag(row), tags)
             keys.append(0)
@@ -93,7 +136,7 @@ def assemble(api, writer, canonical, b, data, depth, suffix, fetch, stats):
                 for ref in refs:
                     word(ref, job.MUL)
                 word(seed, job.SKIP if edge and not take else job.USE)
-                cost.update(actions=1, place_work=6)
+                cost.update(actions=1, place_work=6, seed_ports=2+len(label)+len(base)-1)
                 meter["tests"] += 4
                 empty = False
             meter["tests"] += 1
@@ -151,7 +194,8 @@ def assemble(api, writer, canonical, b, data, depth, suffix, fetch, stats):
                      attachment=expected["work"])
         return rows
 
-    root, steps = stream.traverse(lambda: pull(2), close, returns, codec)
+    with patch.object(trial.table, "raw_fixed", supply):
+        root, steps = stream.traverse(lambda: pull(2), close, returns, codec)
     assert next(reference, None) is None and pos == end and data[pos:] == suffix
     assert steps == 2*depth
     returns.check(steps)
@@ -162,7 +206,12 @@ def assemble(api, writer, canonical, b, data, depth, suffix, fetch, stats):
     i = writer.scan(api.keys.tag(initial), root)
     writer.pin(root[i][2] if i < len(root) else writer.off)
     stats.update(trees=1, description=pos, program=len(writer.tape), header=header.stats["tests"],
-                 read_gates=raw["tag gates"]+raw["length gates"], tag_gates=tags["gates"])
+                 dimensions=raw["tags"], read_gates=raw["tag gates"]+raw["length gates"],
+                 tag_gates=tags["gates"])
+    ports = stats["row_ports"] + stats["seed_ports"]
+    assert stats["description"] == 2*stats["nodes"]+stats["header"]+stats["dimensions"]+ports
+    stats["delivery"] = stats["description"] + 2*ports
+    assert stats["delivery"] <= 3*stats["description"]
 
 
 def replay():
@@ -177,7 +226,7 @@ def replay():
                                                       suffix, totals, encode, fetch))
             other = api.Writer(writer.edges, writer.s, writer.v, writer.h, Counter())
             actual = job.trace(other, lambda: assemble(api, other, canonical, b, data, depth,
-                                                       suffix, fetch, stats))
+                                                       suffix, stats))
             assert actual == expected and other.tape == writer.tape and other.events == writer.events
             assert other.clock == writer.clock and other.stats == writer.stats
             assert other.circuit.count == writer.circuit.count
@@ -203,4 +252,5 @@ def replay():
 
 
 if __name__ == "__main__":
+    tap_cases()
     replay()
