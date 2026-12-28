@@ -62,6 +62,11 @@ theorem arithmetic {a z i M N F P Q : ℕ} (size : z+a = 8) (degree : a ≤ 5+i)
     (tight : 4*a+M ≤ 38+4*i → Q+i ≤ 9) : False := by
   have bound : a ≤ 6 := by omega
   have eq : z = 8-a := by omega
+  have alt : 38+4*i < 4*a+M ∨ Q+i ≤ 9 := by
+    rcases lt_or_ge (38+4*i) (4*a+M) with lt|le
+    · exact .inl lt
+    exact .inr (tight le)
+  clear tight
   subst z
   interval_cases i <;> interval_cases a <;> norm_num at * <;> omega
 
