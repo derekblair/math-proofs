@@ -19758,10 +19758,14 @@ The resulting schedule is bounded by $U G$, where
 \[
              G=15d+41+p+5(1+2a_p)+1 .
 \]
-These are logical charges. Storage, access and traversal of
-the search tree require further work. Across the screened list
-the candidate count is at most $tT(s,K)$. Each candidate
-can require all $q^s$ comparisons in its field.
+\head{A shorter search.}
+On a miss stop at $K'=\min(K,L-2)$ with natural subtraction.
+The winner in Section 413 has $i_*+2\le L$, so there is a
+hit by $K'$. Stability gives exactly the same tape and test
+count as the longer search. Charge one full table of $q^s$
+rows to the reference and one per candidate. This allows for
+every comparison even when the test stops early. Table storage,
+traversal and the time per row still require separate charges.
 \endgroup
 
 \page{A packed register bank for both passes}
@@ -19907,8 +19911,10 @@ The execution charge plus logical setup satisfies
 \[
       \mathrm{charge}+s(k-h-1)\le D_0'+QD_1'+UG .
 \]
-The separate count of complete candidate tests is at most
-$tT(s,K)$. If $W\le Q$, this count is zero and the right
+Separately, put $T'=T(s,\min(K,L-2))$. The number of
+complete candidate tests is at most $tT'$. The full-table
+schedule charges at most $t(T'+1)(2^b)^s$ rows, including the
+references. If $W\le Q$, both counts vanish and the right
 side becomes $D_0'+Q(D_1'+G)$.
 
 \head{Limits.}
@@ -19953,6 +19959,9 @@ At two and three the search for $xy$ succeeds on test 371.
 For $xy+1$ all 3,969 first-round words fail and the longer
 search succeeds after 401,084 tests in total. Raising the
 limit by one leaves the answer and count unchanged.
+Including the reference, the latter search visits 414,279
+rows at two and 408,365 at three. The corresponding full
+tables allow 1,604,340 and 3,609,765 rows.
 Separately, 160 walk programs have 47,904 instructions.
 Their 640 evaluations agree with the signed enumeration
 over 2,792 injections. The 80 cases with $p\ge3$ use
