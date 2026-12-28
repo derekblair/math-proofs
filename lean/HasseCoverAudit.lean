@@ -492,6 +492,7 @@ import HasseScanInterior
 import HasseDivisionGap
 import HasseDivisionUnion
 import HasseGapRemainder
+import HasseZeroPair
 import HasseDivisionLanes
 import HasseWidthMatch
 import HasseCubeCoverage
@@ -970,6 +971,7 @@ open Lean
     `HasseDivisionGap,
     `HasseDivisionUnion,
     `HasseGapRemainder,
+    `HasseZeroPair,
     `HasseDivisionLanes,
     `HasseWidthMatch,
     `HasseCubeCoverage,
@@ -5270,3 +5272,8 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.inside
 #print axioms HasseCounting.Stack.Replay.Batch.Issued.Spaced.eq_of_contains
 #print axioms HasseCounting.Stack.Replay.Batch.Issued.gaps_deferred
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Passage.constant_of_many
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.accepts_of_constant
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.ZeroPair.many_zeros
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.ZeroPair.accepted
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.ZeroPair.columns

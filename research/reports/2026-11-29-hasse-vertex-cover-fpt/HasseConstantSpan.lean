@@ -42,6 +42,34 @@ def constant (p : Recorder I keep) (len : ℕ) : Option (Passage p) :=
         some (accept p (r.1,r.2.1,tile) path ok.1 len r.2.2.2 flat)
       else none
 
+/-- A successful repeated instruction of the requested length suffices.
+The selector only needs to skip this word. -/
+theorem constant_of_many {p : Recorder I keep} {l : Label pairedBody.Lbl}
+    {n z : ℕ} {v : File Bus} (pc : p.state.pc = some l)
+    (hit : many pairedCode pairedMatch 0 l p.state.stacks ⟨n,0⟩ =
+      some (some l,v,⟨n,0⟩,z)) (quiet : keep z = false) :
+    ∃ a, constant p n = some a ∧ a.parts = [.repeated n z] := by
+  unfold constant
+  split
+  · rename_i stop
+    rw [pc] at stop
+    contradiction
+  · rename_i j atPC
+    have eq := Option.some.inj (atPC.symm.trans pc)
+    subst j
+    split
+    · rename_i miss
+      rw [hit] at miss
+      contradiction
+    · rename_i r found
+      have same := Option.some.inj (found.symm.trans hit)
+      subst r
+      have ok : (Tile.mk [(⟨n,0⟩,z)] 1).quiet keep = true ∧ (Span.mk n 0).size 0 = n := by
+        simp [Tile.quiet,quiet,Span.size,Span.val]
+      split
+      · exact ⟨_,rfl,rfl⟩
+      · contradiction
+
 /-- Retain all low columns, the four highest columns in each
 direction and the two empty tests. The two middles are checked
 independently. A rewind reads the new accumulator. -/

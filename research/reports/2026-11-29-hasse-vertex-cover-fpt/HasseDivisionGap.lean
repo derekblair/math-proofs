@@ -29,6 +29,13 @@ def accepts (p : Recorder I keep) (k : ℕ) : Bool :=
   | none => false
   | some a => p.state.acc.steps == left k && single (right k-left k) a.parts
 
+theorem accepts_of_constant {p : Recorder I keep} {k : ℕ} {a : Passage p}
+    (time : p.state.acc.steps = left k)
+    (hit : Passage.constant p (right k-left k) = some a)
+    (parts : a.parts = [.repeated (right k-left k) 793]) : accepts p k = true := by
+  rw [accepts,hit]
+  simp [time,parts,single]
+
 /-- The same compiled edge is obtained by an independent inspection
 at any depth. Acceptance concerns the original machine, with all
 parked tapes present, even though the local prediction only uses the
