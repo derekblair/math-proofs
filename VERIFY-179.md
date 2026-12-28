@@ -1,8 +1,77 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 73 · PARTIAL · Lean UNVERIFIED.** At 127 edges five or more blanks require at least forty incidences. Six blanks allow at most twenty private vertices for every incidence count. At 128 edges five blanks and 39 incidences require exactly twenty private vertices. Four fewer long-row combinations remain, giving 1,393 in source and 1,387 with §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
+**Tranche 74 · PARTIAL · Lean UNVERIFIED.** At 128 edges at least five blanks now require forty incidences in the long test. Six blanks allow at most twenty private vertices throughout the 126–130 range. Three fewer combinations remain, giving **1,390** in source or **1,384** with §§263–264. The two cases of (5,21,39) at 129 and 130 still pass the numerical filters. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and the two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-73) · [Checks](preprints/erdos151-h13/checks/README.md#five-and-six-blanks-at-127-edges)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-74) · [Checks](preprints/erdos151-h13/checks/README.md#contacts-at-five-and-six-blanks)
+
+## Tranche 74 (2026-12-28)
+
+The branch fetch and fast-forward check matched the clean starting HEAD at `f49af04b65a4`. No Lean invocation, build, installation or PDF render ran on xanthe. RamseyBlock19E37, RamseyBlock19E38 and Pack modules are unchanged.
+
+### Three long-row exclusions and a degree restriction
+
+Write t for blanks, p for private vertices and s for incidences.
+
+* At 128 edges exclude (5,20,39). The [cycle bound](lean/MathProofs/Erdos151/RamseyEight128Cycle.lean) in `3c137c2d6` uses nonadjacent pairs in the graph left by deleting the triple and its neighbors. Two bounds in [RamseyEightDoubleSides](lean/MathProofs/Erdos151/RamseyEightDoubleSides.lean) become public. The [path](lean/MathProofs/Erdos151/RamseyEight128Path.lean) and [star](lean/MathProofs/Erdos151/RamseyEight128Star.lean) counts in `0e4f1dcd2` and [scalar alternatives](lean/MathProofs/Erdos151/RamseyEight128Cases.lean) in `e3859f13f` complete [Eight128.exclude39](lean/MathProofs/Erdos151/RamseyEight128.lean).
+* At 128 and 129 edges exclude (6,21,41). Given just `SixBudget`, [SixBlanks.excludeDouble](lean/MathProofs/Erdos151/RamseySix41.lean) rules out **every** double. The [independent triples of missed blanks](lean/MathProofs/Erdos151/RamseySix41Cut.lean) in `c1fcbc390` constrain the two private groups of its marks. The [full groups](lean/MathProofs/Erdos151/RamseySix41Full.lean) in `829530ef0` and [contact costs](lean/MathProofs/Erdos151/RamseySix41Prices.lean) in `f9ebc68e3` force repeated contacts at specific leaves. The [matching](lean/MathProofs/Erdos151/RamseySix41Quiet.lean) in `04654d6fe` and the [path](lean/MathProofs/Erdos151/RamseySix41Path.lean) in `58b2ceab0` both fail. Source adjustments in `abfa17c8b` and `e4c809d76` make the contact calculations explicit.
+* At (5,21,39), [SixPairs.tight39](lean/MathProofs/Erdos151/RamseySixPairs.lean) forces all 26 blanks and private vertices to have degree eight. The [nonadjacent triples](lean/MathProofs/Erdos151/RamseySixApart.lean) and [overlapping pairs](lean/MathProofs/Erdos151/RamseyPairSquare.lean) in `5f3093e76`, [cubic case](lean/MathProofs/Erdos151/RamseySixPairsCubic.lean) in `04654d6fe`, [side costs](lean/MathProofs/Erdos151/RamseySixPairsSide.lean) in `adcc71f04` and [adjacent case](lean/MathProofs/Erdos151/RamseySixPairsJoined.lean) in `90db04250` give the strict upper bound in `22b60fd6f`. With δ the deficit off the positive support, the bounds are P + R − 2 + 4q + 6δ ≤ w < P + R + 2 + 4q. The two bounds are compatible when δ = 0.
+
+[RamseyContactLimits](lean/MathProofs/Erdos151/RamseyContactLimits.lean) in `fbd4d2e4d` and `da010c9e4` gives `five128_floor` and `six_private_limit` independently of the four open tests. At six blanks, 21 private vertices would leave seven triples inducing a matching with possible isolated vertices. At 126 edges they would need at least six edges by §325, at 127 use §448, and from 128 they would all have degree one within the seven. The new predicate `contactLimits` retains `blankLimits` and includes the two-triple restrictions. For K₄-free hosts of order at least 63 satisfying H13, `Erdos151.bound_from_contact_limits` assumes `GapPocketTest`, `MarkSums.SparseAfterContactLimits`, `MarkSums.EndpointTest 131 MarkSums.pairLoad131` and `MarkSums.EndpointTest 132 MarkSums.deep132`.
+
+| Edges | Tranche 73 | Removed (t,p,s) | Tranche 74 | With §§263–264 |
+| ---: | ---: | --- | ---: | ---: |
+| 126 | 401 | None | 401 | 400 |
+| 127 | 389 | None | 389 | 387 |
+| 128 | 308 | (5,20,39), (6,21,41) | 306 | 304 |
+| 129 | 201 | (6,21,41) | 200 | 199 |
+| 130 | 94 | None | 94 | 94 |
+| Total | 1,393 | Three combinations | 1,390 | 1,384 |
+
+Each removal passed the external filter. The six further exclusions in §§263–264 still have (t,p) = (8,15) at s = 41 for 126 edges, s = 40 or 41 for 127 and 128, and s = 40 for 129. These are necessary conditions only. Both searches of §255 remain external and the group calculation of §386 remains written only. The endpoint counts in source remain 31 and three at 131 and 132 edges, or 28 and three with external exclusions.
+
+### Tranche 74 replay evidence
+
+All seventeen commands passed in the [checks directory](preprints/erdos151-h13/checks/README.md#contacts-at-five-and-six-blanks) on xanthe with Python 3.14.4 and assertions enabled. Digests are SHA-256 of stdout. The last thirteen match tranche 73. Lean imports no replay data.
+
+| Command | Digest |
+| --- | --- |
+| `python3 -IB contact_limits.py` | `23145ff8c5cbdda3462eaaf37c842c5091714d80a3daf598dbba5684890cacbd` |
+| `python3 -IB six41.py` | `f581c5355ce52af71dceff27bbed585de33a359f6a75c06da8715c7d935c0632` |
+| `python3 -IB eight128.py` | `867e0ac03a865f56bb61fa74fee03c42806d42f00faf5f597e7ed3c050a96e1c` |
+| `python3 -IB six_pairs.py` | `dc7d0095cecda5e0fd863b408881061bef9ca8c2106581e0543887c3fe5d3470` |
+| `python3 -IB blank_limits.py` | `8d7dca637ffc7d1d90bf87fe0d91e3954c0381f33d97078e965d3f2591a2aacd` |
+| `python3 -IB spare_pair.py` | `b88eb4b401dee0c69e963d40f102a873c12a772251cf9999c68a346653735007` |
+| `python3 -IB contact_prices.py` | `9a34f262c8b1c9696ecae1cbc9972a30a3a28a4b88fd52ddffbba64cb884bd5f` |
+| `python3 -IB seven_prices.py` | `499e4537d33fa2bce73d73682e52b7fcee2338373ae173954e2680915eb087a0` |
+| `python3 -IB forty_limits.py` | `83f4d08ebb07cecd571a866c04768302dddfbdd6e9cf199a62e2dfe2792c5b0c` |
+| `python3 -IB local_prices.py` | `c109b1869be639962284b3463932de725c51f18c876de85314185d8ce8d0f130` |
+| `python3 -IB six_places.py` | `f67edf7fd2d23790c94a9d99135e82c65fec67b14f41405fc8159c56ca9dd4fd` |
+| `python3 -IB six_matching.py` | `58ae1baa9a9f319dcc254f3352686f171ec2214d41df506f91d59dd84eee0213` |
+| `python3 -IB spare_rows.py` | `38d3a4dc5375656790927955bd24ca544195074ebcaf512ebd5190b92bec7532` |
+| `python3 -IB repeat_contacts.py` | `f2d96e0f62fd88b80f536f0b600d39ae3c0332af204f09c389187707badae215` |
+| `python3 -IB missed_pair.py` | `5e8b7e815602af16ec08d236e577c4b4d0a6e23cd61869303013d5ded9569f89` |
+| `python3 -IB seven_fork.py` | `820539fa106d3ebd3f16a032980fbf189310c3fdd315c83a151bcdfeae8c1725` |
+| `python3 -IB low_pairs.py` | `4293c4d2a192fbb1f2809a6743d56c2ee5c1b98e89a7df6f8f0b36da756c8893` |
+
+* [contact_limits.py](preprints/erdos151-h13/checks/contact_limits.py) in `20b2404d6` checks the two weight bounds, the charge for four-mark vertices and the exact change from [blank_limits.py](preprints/erdos151-h13/checks/blank_limits.py).
+* [six41.py](preprints/erdos151-h13/checks/six41.py) in `abfa17c8b` gives fifteen orbits on 2,812 blank graphs. Of 510 double placements, fourteen pass the first tests and give 252 pairs of private-group neighborhoods. None passes the test on independent triples.
+* [eight128.py](preprints/erdos151-h13/checks/eight128.py) in `c1fcbc390` gives 33 tuples in eleven shapes from 706 comparisons. Independently, 754 labeled layouts and 29,124 side assignments give 7,404 extensions. None passes the pair bounds after deletion.
+* [six_pairs.py](preprints/erdos151-h13/checks/six_pairs.py) in `abfa17c8b` checks 56 private profiles, 795 nonedges on six doubles with at least eight edges, 210 scalar cases for separated triples and 52 graph cases for adjacent triples. Its contradiction requires the extra hypothesis w ≥ P + R + 2 + 4q.
+
+### Pending coordinator verification for tranche 74
+
+**Lean UNVERIFIED.** The supplied status of the earlier `vb-179` build on bakkie gave no verdict. It predates these changes. On bakkie use one fresh build per worktree at the project pins with Lean `-M49152`. Include `MathProofs.Erdos151.RamseyContactLimits`, the [earlier targets](#pending-coordinator-verification-for-tranche-54) and the [preceding audit](#pending-coordinator-verification-for-tranche-73). Retain logs, timings, peak memory and exit codes. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms`, including private dependencies. Only `propext`, `Classical.choice` and `Quot.sound` are admissible.
+
+The static scan of 2,137 family modules found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. Delimiters balance in all 38 changed Lean files. The import closure of `MathProofs.Erdos151.RamseyContactLimits` contains the 2,055 family modules reached by RamseyBlankLimits and all 37 additions, totaling 2,092. These checks do not establish elaboration or kernel acceptance.
+
+* Audit all declarations in the seven `RamseyEight128*` modules, including `Eight128.cases128`, `sides`, `impossible` and `exclude39`. Include `EightDoubles.side_moment` and `EightDoubles.charged_links`.
+* Audit all sixteen `RamseySix41*` modules including `SixBlanks.PairCut.Data.meet`, `full_avoid`, `Data.all_unit`, `Data.low_impossible`, `Data.closed`, `Data.path` and `SixBlanks.excludeDouble`.
+* Audit both `RamseyPairSquare*`, both `RamseySixApart*` and all nine `RamseySixPairs*` modules including `PairSquare.overlap`, `SixPairs.apart_impossible`, `cubic_impossible`, `Data.side_cost`, `Data.four`, `Data.joined`, `upper`, `Tight` and `tight39`.
+* Under `Erdos151.MarkSums` check `five128_floor`, `SixBlanks.only_triples`, `six_private_limit`, `contactLimits`, `SparseAfterContactLimits` and `SparseAfterContactLimits.reduce`. Check `Erdos151.bound_from_contact_limits` with all four hypotheses.
+
+### Tranche 74 manuscripts
+
+`9432a55f0` adds §§450–467 to [paper.md](preprints/erdos151-h13/paper.md), `4a7d3761d` extends the [TeX supplement](preprints/erdos151-h13/active-transfers.tex), `b72f5d1e4` updates the index, proof map and replay instructions, and `da010c9e4` uses the direct §325 bound in both manuscripts. Static checks found 232 page blocks, consecutive §§1–467, 35 tables and seven references. The supplement has balanced braces, environments and math delimiters with 25 references resolving among eleven labels. All 122 local links on added lines resolve, including 50 section anchors. Both PDFs still cover §403. Coordinator builds through §467 and visual checks of page fit and glyphs remain pending.
 
 ## Tranche 73 (2026-12-28)
 
