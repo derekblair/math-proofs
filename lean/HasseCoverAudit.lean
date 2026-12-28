@@ -438,6 +438,7 @@ import HasseTandemRun
 import HasseSoloRun
 import HassePacketTandem
 import HasseSoloObservation
+import HasseWidthPackets
 import HasseSplitObservation
 import HasseWindowLedger
 import HassePairedGaps
@@ -850,6 +851,7 @@ open Lean
     `HasseSoloRun,
     `HassePacketTandem,
     `HasseSoloObservation,
+    `HasseWidthPackets,
     `HasseSplitObservation,
     `HasseWindowLedger,
     `HassePairedGaps,
@@ -4499,6 +4501,7 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.advance_solid
 #print axioms HasseCounting.Stack.Replay.Batch.offer_accept
 #print axioms HasseCounting.Stack.Replay.Batch.packets_ok
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.indexed
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.receive_stream
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.receive_exact
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.receive_state
