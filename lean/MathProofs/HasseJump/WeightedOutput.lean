@@ -40,6 +40,7 @@ theorem output_time (M : CostModel) :
 
 variable {K : Type} [DecidableEq K] {p : Poset} {t : Term (Fin p.code.N) K}
 
+omit [DecidableEq K] in
 theorem offset_size (term : ∀ x, x ∈ t.verts) (ks : List K) :
     csize (offsets (List.finRange p.code.N) ks.length t) ≤
       listBudget (2*p.code.N) (t.nodes * (2*ks.length*ks.length+2)) := by

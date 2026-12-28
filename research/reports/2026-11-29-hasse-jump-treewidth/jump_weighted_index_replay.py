@@ -138,7 +138,28 @@ def evaluate(width, choices, roots, prefix):
     return sum(counts[i] for i in roots)
 
 
-def check(term, palette, stats, walks, recovery):
+def addresses(term, palette, pairs, positions, width):
+    """Transpose singleton words to lists of row-major input addresses."""
+    masks = [[] for _ in range(width)]
+    for address, (x, y) in enumerate(pairs):
+        word = named(term, palette, {(x, y)})[2]
+        assert len(word) == width
+        if x == y:
+            # named sees a loop at both leaf flags. Neither endpoint is
+            # outside that leaf, so the two slot tests must ignore it.
+            assert tuple(i for i, bit in enumerate(word) if bit) == positions[x]
+            continue
+        for i, bit in enumerate(word):
+            if bit:
+                masks[i].append(address)
+    return masks
+
+
+def masked_word(masks, matrix):
+    return tuple(any(matrix[i] for i in row) for row in masks)
+
+
+def check(term, palette, stats, walks, recovery, ranking):
     labels, arcs, blank = named(term, palette, set())
     n = len(labels)
     assert set(labels) == set(range(n))
@@ -157,8 +178,18 @@ def check(term, palette, stats, walks, recovery):
     stats['transitions'] += sum(map(len, program))
     family = {s: named(term, palette, s)[2] for s in possible}
     assert len(family) == len(set(family.values()))
+    pairs = tuple(product(range(n), repeat=2))
+    masks = addresses(term, palette, pairs, positions, width)
+    ranking['singletons'] += len(pairs)
+    ranking['ignored diagonals'] += n
+    ranking['masks'] += len(masks)
+    ranking['addresses'] += sum(map(len, masks))
+    ranking['multiple addresses'] += sum(len(row) > 1 for row in masks)
     probes = {()}
-    for word in family.values():
+    for selection, word in family.items():
+        assert masked_word(masks, tuple(e in selection for e in pairs)) == word
+        assert masked_word(masks, tuple(x == y or (x, y) in selection for x, y in pairs)) == word
+        ranking['feasible words'] += 1
         for i in range(width+1):
             probes.update(word[:i] + (bit,) for bit in BITS)
     if width <= 6:
@@ -198,6 +229,9 @@ def check(term, palette, stats, walks, recovery):
             flags = tuple(result[i] for x in range(n) for i in positions[x])
             chosen = frozenset(decode_slots(n, set(covers), order, flags, recovery))
             assert family[chosen] == result and scores[chosen] == best
+            matrix = tuple(e in chosen for e in pairs)
+            payload = masked_word(masks, matrix)
+            assert walk(width, count, payload, True, True, ranking) == (result, rank)
             sequence = tuple(realize(n, order, set(covers), chosen))
             assert sequence in actual and chosen <= actual[sequence]
             extra = actual[sequence] - chosen
@@ -226,37 +260,39 @@ def product_control():
 
 def main():
     product_control()
-    stats, walks, recovery = Counter(), Counter(), Counter()
+    stats, walks, recovery, ranking = Counter(), Counter(), Counter(), Counter()
     empty = ('empty',)
     a, b, c = [('leaf', i, i) for i in range(3)]
     ab = ('fork', a, b)
     for term in (empty, a, ('fork', empty, a), ('fork', a, ('leaf', 1, 0))):
-        check(term, (0,), stats, walks, recovery)
+        check(term, (0,), stats, walks, recovery, ranking)
     for i, j in ((0, 1), (1, 0)):
-        check(('link', i, j, ab), (0, 1, 0), stats, walks, recovery)
+        check(('link', i, j, ab), (0, 1, 0), stats, walks, recovery, ranking)
     twins = ('paint', 1, 0, ab)
     for i, j in ((0, 2), (2, 0)):
-        check(('link', i, j, ('fork', twins, c)), (2, 1, 0), stats, walks, recovery)
+        check(('link', i, j, ('fork', twins, c)), (2, 1, 0), stats, walks, recovery, ranking)
     chain = ('link', 1, 2, ('fork', ('link', 0, 1, ab), c))
     split = ('link', 1, 2, ('link', 0, 1, ('fork', ('fork', a, c), b)))
     for term in (chain, ('link', 0, 2, chain), split):
-        check(term, (0, 1, 2), stats, walks, recovery)
+        check(term, (0, 1, 2), stats, walks, recovery, ranking)
     # Both sources expose a slot to vertex 3. The forced match 1 -> 3
     # must eliminate 0 -> 3 to recover the two-edge optimum.
     left = ('link', 0, 2, ('fork', a, c))
     right = ('link', 1, 3, ('fork', b, ('leaf', 3, 3)))
-    check(('link', 0, 3, ('fork', left, right)), (0, 1, 2, 3), stats, walks, recovery)
+    check(('link', 0, 3, ('fork', left, right)), (0, 1, 2, 3), stats, walks, recovery, ranking)
     assert recovery['max changes'] > 0
     for key in ('ties at zero', 'positive ties', 'over 64 bits', 'nonzero ranks',
                 'dominated transitions', 'negative transitions at clipped maximum',
                 'rows with tied transitions', 'suboptimal passing rows', 'impossible', 'overlong'):
         assert stats[key], key
-    assert stats['round trips'] == recovery['realized']
+    assert stats['round trips'] == recovery['realized'] == ranking['runs']
+    assert ranking['multiple addresses']
     assert recovery['with extra negative bumps'] and recovery['with extra zero bumps']
     assert recovery['leaf order differs from numbering']
     print('signed optimal selections', dict(sorted(stats.items())))
     print('binary walks', dict(sorted(walks.items())))
     print('slot recovery', dict(sorted(recovery.items())))
+    print('row-major ranking', dict(sorted(ranking.items())))
 
 
 if __name__ == '__main__':
