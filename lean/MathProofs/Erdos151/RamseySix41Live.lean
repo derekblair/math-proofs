@@ -19,6 +19,7 @@ theorem Frame.pair (r : Frame A L x f y l u v) (h : Priced A L)
       ∃ b ∈ neighborsIn A (blank L) x, a ≠ b from
     ⟨f,mem_neighbors.mpr ⟨by rw [r.eq]; simp,r.xf⟩,y,
       mem_neighbors.mpr ⟨by rw [r.eq]; simp,e⟩,(r.diff h.toSixBudget).2.2.2.2.2.1⟩)
+  change 1 < deg A L x at two
   have := h.range x mx
   omega
 

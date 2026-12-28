@@ -25,10 +25,8 @@ theorem Priced.leaf_hit (p : Priced A L) (i : z ∈ blank L) (lo : deg A L z = 1
     exact (card_le_card (filter_subset_filter _ (subset_univ _))).trans (p.thin.deg (mem_univ _))
   have := (p.tariff).2 z i
   have := (p.account i).1
-  have line (b) (_ : b ∈ smallMarks L) : 1 ≤ hits A L z b := by
-    by_contra! none
-    have := (p.free z i).mp (missing_free p.toSixBudget i (a := b) (by omega))
-    omega
+  have line (b) (_ : b ∈ smallMarks L) : 1 ≤ hits A L z b :=
+    closed_hit p.toSixBudget i (fun m => by have := (p.free z i).mp m; omega) b
   have m : a ∈ smallMarks L := mem_filter.mpr ⟨mem_univ _,ga⟩
   by_contra ne
   have t := sum_lt_sum line ⟨a,m,lt_of_le_of_ne (line a m) ne.symm⟩

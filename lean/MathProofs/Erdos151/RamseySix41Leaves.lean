@@ -13,6 +13,7 @@ variable {A : SimpleGraph Point} {L : Point → Label} {a b : Fin 6}
 
 theorem leaf_pos (p : SixBudget A L) (few : mass A (blank L) ≤ 8)
     (m : x ∈ blank L) : 1 ≤ deg A L x := by
+  unfold deg
   by_contra! bad
   have size := dual_size (G := A) m
   have lo := (edge_bounds 2 (by decide) (p.blanks.away m)).2
@@ -88,7 +89,7 @@ theorem all_leaves (p : SixBudget A L) (q : mass A (blank L) = 6)
   have := leaf_pos p (by omega) m
   by_contra ne
   have high := card_pos.mpr (show (high A L).Nonempty from
-    ⟨x,mem_filter.mpr ⟨m,by omega⟩⟩)
+    ⟨x,mem_filter.mpr ⟨m,show 2 ≤ deg A L x by omega⟩⟩)
   have := high_bound p (by omega)
   omega
 

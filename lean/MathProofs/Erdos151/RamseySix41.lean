@@ -18,6 +18,7 @@ namespace PairCut
 theorem Data.closed (p : Data A L a b d) (none : ¬ (freeBlanks A L).Nonempty) : False := by
   have six := all_closed p.toSixBudget none
   have no : Silent A L d := by
+    unfold Silent
     apply Nat.eq_zero_of_not_pos
     intro pos
     obtain ⟨w,i⟩ := card_pos.mp pos
@@ -27,21 +28,12 @@ theorem Data.closed (p : Data A L a b d) (none : ¬ (freeBlanks A L).Nonempty) :
   obtain ⟨ga,gb,_⟩ := p.miss p.diff p.lab no
   have unit (c : Fin 6) (small : (group L c).card = 3) (w) (m : w ∈ blank L) :
       hits A L w c = 1 := by
-    have line (t) (_ : t ∈ smallMarks L) : 6 ≤ cost A L t := by
-      have each (z) (i : z ∈ blank L) : 1 ≤ hits A L z t := by
-        by_contra! zero
-        exact none ⟨z,missing_free p.toSixBudget i (a := t) (by omega)⟩
-      have total := sum_le_sum each
-      rw [sum_const,smul_eq_mul,p.six,mul_one] at total
-      exact total
-    have each (z) (i : z ∈ blank L) : 1 ≤ hits A L z c := by
-      by_contra! zero
-      exact none ⟨z,missing_free p.toSixBudget i (a := c) (by omega)⟩
+    have each (z) (i : z ∈ blank L) := closed_hit p.toSixBudget i (fun m => none ⟨z,m⟩) c
     by_contra ne
     have t := sum_lt_sum each ⟨w,m,lt_of_le_of_ne (each w m) ne.symm⟩
     rw [sum_const,smul_eq_mul,p.six,mul_one] at t
     change 6 < cost A L c at t
-    have high := sum_lt_sum line ⟨c,mem_filter.mpr ⟨mem_univ _,small⟩,t⟩
+    have high := sum_lt_sum (closed_cost p.toSixBudget none) ⟨c,mem_filter.mpr ⟨mem_univ _,small⟩,t⟩
     rw [sum_const,smul_eq_mul,three_small p.toSixBudget] at high
     have := small_cost p.toSixBudget
     have := places p.toSixBudget
@@ -53,6 +45,7 @@ theorem Data.path (p : Data A L a b d) (h : Priced A L)
     (r : Frame A L x f y l u v) (e : A.Adj x y)
     (i : x ∈ freeBlanks A L) (j : y ∈ freeBlanks A L) : False := by
   have no : Silent A L d := by
+    unfold Silent
     apply Nat.eq_zero_of_not_pos
     intro pos
     obtain ⟨w,m⟩ := card_pos.mp pos

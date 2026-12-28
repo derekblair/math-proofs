@@ -26,21 +26,27 @@ theorem Data.reserved_hit (p : Data A L a b d) (i : x ∈ blank L)
   have eq := EightBlanks.private_sum A L x
   rw [← add_sum_erase _ _ (mem_univ w)] at eq
   unfold used at seven
+  unfold hits
   omega
+
+theorem closed_hit (p : SixBudget A L) (i : z ∈ blank L)
+    (out : z ∉ freeBlanks A L) (a : Fin 6) : 1 ≤ hits A L z a := by
+  unfold hits
+  by_contra! none
+  exact out (missing_free p i (a := a) (by omega))
+
+theorem closed_cost (p : SixBudget A L) (none : ¬ (freeBlanks A L).Nonempty)
+    (a : Fin 6) (_ : a ∈ smallMarks L) : 6 ≤ cost A L a := by
+  have t := sum_le_sum (s := blank L) fun z i => closed_hit p i (fun m => none ⟨z,m⟩) a
+  rw [sum_const,smul_eq_mul,p.six,mul_one] at t
+  exact t
 
 theorem all_closed (p : SixBudget A L) (none : ¬ (freeBlanks A L).Nonempty) :
     mass A (blank L) = 6 := by
-  have line (a) (_ : a ∈ smallMarks L) : 6 ≤ cost A L a := by
-    have each (z) (i : z ∈ blank L) : 1 ≤ hits A L z a := by
-      by_contra! zero
-      exact none ⟨z,missing_free p i (a := a) (by omega)⟩
-    have t := sum_le_sum each
-    rw [sum_const,smul_eq_mul,p.six,mul_one] at t
-    exact t
   have low := (edge_bounds 3 (by decide) p.blanks).2
   rw [p.six] at low
   change 6 ≤ mass A (blank L) at low
-  have t := sum_le_sum line
+  have t := sum_le_sum (closed_cost p none)
   rw [sum_const,smul_eq_mul,three_small p] at t
   have := small_cost p
   have := places p
@@ -133,6 +139,7 @@ theorem Data.low_impossible (p : Data A L a b d) (six : mass A (blank L) = 6)
     have := p.low b
     omega
   have no : Silent A L d := by
+    unfold Silent
     apply Nat.eq_zero_of_not_pos
     intro pos
     obtain ⟨z,t⟩ := card_pos.mp pos

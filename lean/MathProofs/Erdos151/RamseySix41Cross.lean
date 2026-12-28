@@ -31,7 +31,8 @@ theorem Priced.other (h : Priced A L) (ga : (group L a).card = 3)
     · exact sub n
     exact mem_singleton.mpr (card_le_one_iff.mp le n (mem_neighbors.mpr ⟨m,j⟩))
   constructor
-  · by_contra! zero
+  · unfold hits
+    by_contra! zero
     apply need
     rw [card_eq_zero.mp (show (neighborsIn A (group L a) y).card = 0 by omega)]
     exact empty_subset _

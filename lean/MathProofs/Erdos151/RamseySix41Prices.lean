@@ -49,10 +49,8 @@ theorem Priced.account (p : Priced A L) (i : z ∈ blank L) :
     rw [add_comm (∑ i ∈ smallMarks L, hits A L z i),sum_sdiff (subset_univ (smallMarks L))]
     exact congrArg (deg A L z + ·) (EightBlanks.private_sum A L z).symm
   have closed (one : deg A L z = 1) : 3 ≤ smallHits A L z := by
-    have line (a) (_ : a ∈ smallMarks L) : 1 ≤ hits A L z a := by
-      by_contra! none
-      have := (p.free z i).mp (missing_free p.toSixBudget i (a := a) (by omega))
-      omega
+    have line (a) (_ : a ∈ smallMarks L) : 1 ≤ hits A L z a :=
+      closed_hit p.toSixBudget i (fun m => by have := (p.free z i).mp m; omega) a
     have t := sum_le_sum line
     rw [sum_const,smul_eq_mul,three_small p.toSixBudget,mul_one] at t
     exact t

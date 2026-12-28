@@ -49,6 +49,7 @@ theorem Data.degree_cut (p : Data A L a b d) {D : Finset Point}
   have split := links_split (G := A) (U := {x}) sep
   rw [links_split ab] at split
   simp only [links,sum_singleton] at split
+  unfold hits
   omega
 
 theorem Data.live_degree (p : Data A L a b d) (i : x ∈ blank L) (e : A.Adj d x)
@@ -62,6 +63,7 @@ theorem Data.live_degree (p : Data A L a b d) (i : x ∈ blank L) (e : A.Adj d x
   rw [eq,card_erase_of_mem (mem_neighbors.mpr ⟨i,h⟩),card_erase_of_mem i,p.six] at bound
   have := card_pos.mpr (show (neighborsIn A (blank L) y).Nonempty from
     ⟨x,mem_neighbors.mpr ⟨i,h⟩⟩)
+  unfold deg
   omega
 
 structure Three (A : SimpleGraph Point) (L : Point → Label) (x y z : Point) : Prop where
