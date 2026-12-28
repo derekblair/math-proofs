@@ -206,11 +206,13 @@ claimed.
 
 ## Formalization status
 
-**Tranche 78 is PARTIAL, UNVERIFIED.** The proposed [streaming checker](HasseTandemRun.lean)
-compares each grouped instruction with an individual execution.
-On the empty input [Python and Node](#streaming-individual-observations)
-checked 35,289,526,721 distinct positions individually, some from
-calculated states. The first 17,575,830,773 steps have no gap in
+**Tranche 79 is PARTIAL, UNVERIFIED.** A [standalone grouped run](HasseSoloRun.lean)
+would give the producer's complete file and tally at the first halt.
+The proposed [packet checker](HassePacketTandem.lean) agrees with the
+individual checker at every handoff, including for externally supplied
+packets. On the empty input [Python and Node](#grouped-execution-and-individual-checks)
+checked 167,095,592,126 distinct positions individually, some from
+calculated states. The first 149,381,896,178 steps have no gap in
 coverage. There are 73,037 gaps left.
 A complete Lean run and individual observation of every step remain open.
 The coordinator's
@@ -2385,6 +2387,74 @@ the middle cube rows and the three doublings. Every later gap is unchanged.
 The second row includes the first. The [verification record](../../../VERIFY-187.md#tranche-78-streaming-individual-observations)
 separates the standalone width observations from the smaller Lean driver
 checks and lists the remaining obligations.
+
+## Grouped execution and individual checks
+
+The [standalone Lean driver](../../../lean/HasseCoverHalt.lean) starts
+the paired program at the empty input delimiter. It supplies no clock,
+samples or observation positions. The proposed [projection](HasseSoloRun.lean)
+identifies the final control label, packed file and full tally with those
+of the producer in the two-execution check. Only the proof needs the
+second file. In full mode the verification script records this result
+separately before it begins the much longer window checks.
+
+Earlier [packet completeness](HassePacketRecord.lean) allowed choosing
+an encoding for a given word sequence. A particular encoding could still
+fail because its guide did not describe a loop the reader recognized.
+The new [reader](HassePacketFallback.lean) tries the guide on the live
+file. If it fails, the reader retries that tile from the same state,
+issuing the supplied words individually. Rejection of an individual
+word persists. For example, a span of sizes 0 and 1 contributes just
+one word even though the strict reader requires positive sizes.
+
+The proposed [acceptance criterion](HassePacketExact.lean) applies to
+each fixed submission. At every cut it specifies the exact unconsumed
+suffix. The [comparison with the two cursors](HassePacketTandem.lean)
+also identifies the program counter, every stack and the number of runs
+of identical words. The [recorder's own packets](HasseSoloObservation.lean)
+would pass the strict test at every cut. They need no retry. These
+results would establish what the individual checker returns. The
+grouped execution itself skips individual dispatches.
+
+### The twelve width packets
+
+For $m=66283$ the empty input uses three unary products with row counts
+$m,m,m^2$ and row widths $1,m,m$. Each row starts by moving a mark to
+the saved counter. It copies the second factor and restores it, with
+a failed read after each transfer. The first row opens the saved
+counter and result tapes. The last empties the loop counter. The
+[submission](HasseWidthPackets.lean) isolates these two rows and checks
+the interior as one family. The last packet of each product includes
+restoration. Three other packets cover setup, the copy between the
+first two products, and all three doublings and five drains.
+
+In [Python](check_width_packets.py) the first and last rows of a family
+take the same branches on the parsed instructions. A successful transfer
+of $b$ marks needs source height at least $b$. A failed read needs
+height zero. Both tests persist between the two endpoints because the
+heights are affine in the row index. Every packet starts on the preceding
+one's actual output. This grouped check covered all 10,774,805,353,672,819
+width steps in 101 bands. The proposed [Lean test](HasseWidthPacketCheck.lean)
+would compare any such window with the independent packed route.
+
+### Individual coverage
+
+The [Node interpreter](check_width_stream.js) kept the active heights
+in local variables during each transfer. It tested the source and
+checked the action word after each unit change. One window starting at
+1,092,163 continued through 1,060,528 cube rows without a restart.
+The [union calculation](check_width_stream.py) retains both later
+windows from calculated states. The grouped checks add no positions
+to this total.
+
+| Stop | Additional individual positions | Distinct total | First missing position | Gaps left |
+| --- | ---: | ---: | ---: | ---: |
+| Two terms | 131,806,065,405 | 166,964,129,351 | 149,381,896,178 | 6,838 |
+| First halt | 131,806,065,405 | 167,095,592,126 | 149,381,896,178 | 73,037 |
+
+The [verification record](../../../VERIFY-187.md#tranche-79-grouped-execution-and-individual-checks)
+gives the remaining intervals and coordinator checks. All new Lean
+results and the updated paper source await verification on bakkie.
 
 ## Near-optimal jump score histograms
 
