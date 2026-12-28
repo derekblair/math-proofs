@@ -34,8 +34,7 @@ theorem realize (S : Selection (Fin P.code.N)) (win : S ∈ family P w) :
     rw [entry_rowsOf P.code i.isLt j.isLt]
     exact Bool.eq_iff_iff.mpr decide_eq_true_iff.symm
   rw [Refinement.finish,← hv,Binary.map_realize Fin.val Fin.val_injective]
-  simp only [ord,entry_coverRows,cell]
-  rfl
+  simp only [ord,entry_coverRows,cell] <;> rfl
 
 theorem reject_matrix (z : Word) (h : ¬ ∃ S ∈ family P w, z = square S) :
     rank (pack (P,w)) z = (false,[]) := by

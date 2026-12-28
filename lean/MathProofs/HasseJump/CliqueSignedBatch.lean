@@ -72,8 +72,8 @@ private theorem whole {n : ℕ} (S : Selection (Fin n)) (es : List (Fin n × Fin
     cases z with
     | nil => simp at len
     | cons b z =>
-      simp only [List.length_cons,Nat.succ.injEq] at len
-      rw [List.zip_cons_cons,List.forall_mem_cons,List.map_cons,List.cons.injEq,ih z len]
+      have tail : z.length = es.length := Nat.succ.inj len
+      rw [List.zip_cons_cons,List.forall_mem_cons,List.map_cons,List.cons.injEq,ih z tail]
       exact and_congr eq_comm Iff.rfl
 
 theorem member_iff (z : Word) :

@@ -10445,6 +10445,15 @@ end FlatListAudit
 #check HasseJump.Clique.Biclique.signed_fpt
 #print axioms HasseJump.Clique.Biclique.signed_fpt
 
+#check HasseJump.CountProgram.Targets.prepared_size
+#print axioms HasseJump.CountProgram.Targets.prepared_size
+#check HasseJump.Clique.Biclique.deliver
+#print axioms HasseJump.Clique.Biclique.deliver
+#check HasseJump.Clique.Biclique.deliver_time
+#print axioms HasseJump.Clique.Biclique.deliver_time
+#check HasseJump.Clique.Biclique.deliver_fpt
+#print axioms HasseJump.Clique.Biclique.deliver_fpt
+
 section BicliqueBatchAudit
 open HasseJump HasseJump.Clique HasseTreedepth Param
 
@@ -11060,5 +11069,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 778 || decls == 0 then throwError "Expected 778 project modules, found {mods}"
+  if mods != 779 || decls == 0 then throwError "Expected 779 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

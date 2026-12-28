@@ -89,6 +89,30 @@ private theorem argument_size :
     self.mono fun _ => Nat.le_add_left _ _
   exact ((PolyIn.comp (f := Prod.fst) input_size first).add second).add (PolyIn.const 1)
 
+/-- Charge the written order, numerical template and extra arguments
+even in a cost model without a general bound on the size of a result. -/
+theorem prepared_size (M : CostModel) :
+    PolyIn (fun x : Source × A => csize ((x.1.1.code,template x.1.1 x.1.2),x.2))
+      (fun x => Q (universeIndex (treewidth (HasseAdj x.1.1.code.rel))) +
+        (extent x.1 + csize x.2)) := by
+  let scale := fun x : Source × A => Q (universeIndex (treewidth (HasseAdj x.1.1.code.rel))) +
+    (extent x.1 + csize x.2)
+  have self : PolyIn scale scale := PolyIn.self
+  have d : PolyIn (fun x : Source × A => extent x.1 + csize x.2) scale :=
+    self.mono fun _ => Nat.le_add_left _ _
+  have data := PolyIn.comp (f := fun x : Source × A => x) argument_size d
+  have p : PTS M fun x : Source × A => x.1.1 := PTS.fst.fst'
+  have w : PTS M fun x : Source × A => x.1.2 := PTS.fst.snd'
+  have cat := generator_size p w argument_size
+  let input := fun x : Source × A => (x,generate x.1.1 x.1.2)
+  have small : PolyIn (fun x => csize (input x)) scale := (data.add cat).add (PolyIn.const 1)
+  have order := p.comp pts_posetCode
+  have emit : PTS M fun z : (Source × A) × Catalog =>
+      ((z.1.1.1.code,compile z.1.1.1.code.N z.1.1.2 z.2),z.1.2) :=
+    ((pts_up order).pair (((pts_up (order.comp pts_N)).pair
+      ((pts_up w).pair PTS.snd)).comp pts_compile)).pair PTS.fst.snd'
+  exact PolyIn.comp (f := input) emit.2 small
+
 /-- One shared template even when the postprocessor makes several
 different queries. The postprocessor also has the source order. -/
 theorem post_time {f : (PosetCode × Guarded.Template) × A → B} (h : PTS M f) :
