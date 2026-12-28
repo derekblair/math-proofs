@@ -16,10 +16,10 @@ def feedCodes (fit : Fintype.card (Summary.Bits.Pins a E) < 2^d)
 theorem feedCodes_eq (fit : Fintype.card (Summary.Bits.Pins a E) < 2^d)
     (u : Tally (List Bool)) (ok : AdmittedTape a f A d u.value)
     (step : ↥A → Bank → Bank) (z : Bank) :
-    feedCodes a f A fit u ok step z = (consume a f A fit u ok).value.foldr step z := by
+    feedCodes a f A fit u ok step z = (CodeGen.consume a f A fit u ok).value.foldr step z := by
   have witness := ok
   obtain ⟨cs,tail,h⟩ := witness
-  simp only [feedCodes,consume,popPassing_eq a f A step fit cs tail u.value ok h,
+  simp only [feedCodes,CodeGen.consume,popPassing_eq a f A step fit cs tail u.value ok h,
     popPassing_eq a f A List.cons fit cs tail u.value ok h,cons_all]
 
 /-- An occupied slot suppresses the entire group before any field

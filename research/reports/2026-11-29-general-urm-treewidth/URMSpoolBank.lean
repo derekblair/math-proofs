@@ -63,7 +63,7 @@ def ones : ℕ → List Bool → List Bool
 
 theorem ones_add (i j : ℕ) (s : List Bool) : ones (i+j) s = ones i (ones j s) := by
   induction i with
-  | zero => rw [zero_add]; rfl
+  | zero => simp only [zero_add,ones]
   | succ i ih => rw [Nat.succ_add,ones,ones,ih]
 
 theorem ones_stop (i : ℕ) (s : List Bool) : ones i (false::s) = tag i s := by

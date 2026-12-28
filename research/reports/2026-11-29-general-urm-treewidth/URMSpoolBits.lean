@@ -50,7 +50,7 @@ theorem turn_marked (xs s t : List Bool) (n : ℕ) :
   induction xs generalizing t n with
   | nil => rfl
   | cons x xs ih =>
-    simp only [cells,turn,if_true,ih,List.reverse_cons,cells_append,List.length_cons]
+    simp only [cells,turn,if_true,if_pos (rfl : true = true),ih,List.reverse_cons,cells_append,List.length_cons]
     congr 1 <;> omega
 
 theorem turn_plain (xs s t : List Bool) (n : ℕ) :
