@@ -26,7 +26,7 @@ theorem sound (N : Input n) : (plan N).Sound N :=
 
 theorem volume (N : Input n) :
     (plan N).volume = (canonical (augment N (mixed N))).volume :=
-  ((labels N).1.volume_eq _).symm
+  (labels N).1.volume_eq (augment N (mixed N))
 
 theorem labels_le (N : Input n) : (labels N).2 ≤ surveys true (bits n) n (Arena.entries N) := by
   have hf := (MomentTwin.discover_spec (MomentTwin.uniform N true)
