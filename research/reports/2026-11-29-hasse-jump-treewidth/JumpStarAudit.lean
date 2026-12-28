@@ -3,11 +3,11 @@ import JumpStarTruthTable
 import JumpStarShared
 import JumpStarFormula
 
-/-! # Additional imports for the joint check
+/-! # Project imports for the joint check
 
-HasseJumpAudit checks the PR #196 library on its own. Here check every
-declaration of the companion modules and the eighteen joint proofs, including
-private and generated declarations.
+Check every project declaration used by this joint proof, including
+private and generated declarations. The local imports are checked here
+even when a different target blocks the full HasseJumpAudit.
 -/
 
 open Lean
@@ -17,6 +17,12 @@ open Lean
 #print axioms JumpStar.call
 #print axioms JumpStar.tag
 #print axioms JumpStar.response
+#check JumpStar.Formula.parameters
+#check JumpStar.Formula.polynomial
+#check JumpStar.Formula.correct
+#print axioms JumpStar.Formula.parameters
+#print axioms JumpStar.Formula.polynomial
+#print axioms JumpStar.Formula.correct
 
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -25,14 +31,17 @@ open Lean
     `JumpStarDecision, `JumpStarDivisor, `JumpStarTests, `JumpStarTruthTable, `JumpStarTranscript, `JumpStarShared,
     `JumpStarCounting, `JumpStarFormula]
   let mut companion := 0
+  let mut current := 0
   let mut proofs := 0
   let mut declarations := 0
   for name in env.header.moduleNames, data in env.header.moduleData do
-    if (`MathProofs.HasseStarForest).isPrefixOf name || joint.contains name then
+    if (`MathProofs).isPrefixOf name || joint.contains name then
       if joint.contains name then
         proofs := proofs + 1
-      else
+      else if (`MathProofs.HasseStarForest).isPrefixOf name then
         companion := companion + 1
+      else
+        current := current + 1
       for n in data.constNames do
         if (← getConstInfo n) matches .axiomInfo _ then
           throwError "Project axiom {n} in {name}"
@@ -41,9 +50,14 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if companion != 30 || proofs != joint.length || declarations == 0 then
-    throwError "Expected 30 companion modules and 18 joint proofs, found {companion} and {proofs}"
-  IO.println s!"companion={companion} joint={proofs} declarations={declarations}"
+  if current != 118 || companion != 30 || proofs != joint.length || declarations == 0 then
+    throwError "Expected 118 local, 30 companion and 18 joint modules, found {current}, {companion}, {proofs}"
+  IO.println s!"local={current} companion={companion} joint={proofs} declarations={declarations}"
+
+open HasseJump.WeightedCNF in
+example {w : ℕ} (hw : 1 ≤ w) (x : Input w) :
+    JumpStar.Formula.read (x,(JumpStar.Formula.ask x).map HasseJump.AnchorOrder.Batch.answered) =
+      (weighted w).value x := JumpStar.Formula.correct hw x
 
 open HasseTreedepth Param JumpStar.Matrix in
 example (M : CostModel) (h : FPTComputable M HasseJump.AnchorOrder.fours
