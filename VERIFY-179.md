@@ -1,8 +1,60 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 79 · PARTIAL · Lean UNVERIFIED.** With five blanks the long-row source now bounds the private count by 22 throughout the sparse interval. This excludes the three remaining combinations with 23 private vertices. The lists have **1,381** scalar combinations at 126–130 edges in source, or **1,375** with §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
+**Tranche 80 · PARTIAL · Lean UNVERIFIED.** The long-row source excludes (7,18,43) at 128 edges. The sparse lists now have **1,380** scalar combinations at 126–130 edges, or **1,374** with §§263–264. Exact deletion counts apply to all 32 remaining combinations with seven excess marks. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-79) · [Checks](preprints/erdos151-h13/checks/README.md#three-full-groups-at-five-blanks)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-80) · [Checks](preprints/erdos151-h13/checks/README.md#seven-blanks-at-128-edges)
+
+## Tranche 80 (2026-12-28)
+
+The initial fetch and hard reset reached PR head `272228ee50f6`. The worktree was clean before edits. No Lean invocation, build, installation or PDF render ran on xanthe. RamseyBlock19E37, RamseyBlock19E38 and Pack modules are unchanged. PR #179 remains a draft.
+
+### Seven excess marks and seven blanks
+
+* In `fb0230753` the [deletion identity](lean/MathProofs/Erdos151/RamseySevenCutMass.lean) counts the edges left outside a closed neighborhood. At excess seven, every triple has degree six. Deleting an isolated edge endpoint and its neighbors leaves 83 edges on 27 vertices. A positive vertex missing all triples can occur only at 127 edges. Deletion there leaves 74 edges on 26 vertices for a double and 83 on 27 for a triple. The [two alternatives](lean/MathProofs/Erdos151/RamseySevenCuts.lean) enter the sparse test in `65afb829f`.
+* At 128 edges with seven blanks, 18 private vertices and 43 incidences there are two doubles. Every blank sees at least one positive vertex. In `990ba3bf9` the [leaf count](lean/MathProofs/Erdos151/RamseySevenRoom.lean) and [private group costs](lean/MathProofs/Erdos151/RamseySevenRoomCost.lean) leave at most one extra contact outside a full group. [Repeated contacts](lean/MathProofs/Erdos151/RamseySevenRoomDense.lean) rule out eight or more edges among the blanks. This commit also adds the [independent replay](preprints/erdos151-h13/checks/seven_room.py).
+* In `e947c1dd6` the [six-edge case](lean/MathProofs/Erdos151/RamseySevenRoomSparse.lean) uses every available place at each blank. A [double on seven or more private vertices](lean/MathProofs/Erdos151/RamseySevenRoomDouble.lean) leaves six blanks requiring degree sum 24 with at most 23 available. The proof bounds the total private count on its two marks by six.
+* In `066e964f4` the [fork](lean/MathProofs/Erdos151/RamseySevenRoomFork.lean) singles out the double meeting the two leaves. Its [two rows](lean/MathProofs/Erdos151/RamseySevenRoomUnion.lean) share four entries. Restoring the other four marks requires at least seven private vertices on that pair, a contradiction. In `65afb829f` the [conditional reduction](lean/MathProofs/Erdos151/RamseySevenRoomLimits.lean) adds this exclusion and the exact cuts to the previous test. Commit `e9c485bfe` makes the reversed double label explicit and extends the replay to the cuts.
+
+### Remaining formal tests in tranche 80
+
+For K₄-free hosts of order at least 63 satisfying H13, `Erdos151.bound_from_seven_room_limits` requires `GapPocketTest`, `MarkSums.SparseAfterSevenRoom`, `MarkSums.EndpointAfterQuadReach` and `MarkSums.EndpointTest 132 MarkSums.deep132`. Both searches of §255 remain external. The group argument of §386 remains written only.
+
+| Edges | Tranche 79 | Removed (t,p,s) | Tranche 80 | With external exclusions |
+| ---: | ---: | --- | ---: | ---: |
+| 126 | 401 | None | 401 | 400 |
+| 127 | 387 | None | 387 | 385 |
+| 128 | 305 | (7,18,43) | 304 | 302 |
+| 129 | 197 | None | 197 | 196 |
+| 130 | 91 | None | 91 | 91 |
+| Sparse total | 1,381 | One combination | 1,380 | 1,374 |
+| 131 | 30 | None | 30 | 28 |
+| 132 | 3 | None | 3 | 3 |
+
+These counts refer to combinations satisfying necessary conditions. The last column includes six sparse exclusions from §§263–264 and two at 131 edges from §§192–195. At excess seven, the sparse counts before external exclusions are 0, 18, 11, 3 and 0 in increasing edge order.
+
+### Tranche 80 replay evidence
+
+All 29 commands passed in the [checks directory](preprints/erdos151-h13/checks/README.md#seven-blanks-at-128-edges) with Python 3.14.4 and assertions enabled. The [previous 28 commands](#tranche-79-replay-evidence) reproduced their recorded SHA-256 digests of stdout. The new command was rerun after adding deletion checks. Its final digest follows. Lean imports no Python results.
+
+| Command | SHA-256 of stdout |
+| --- | --- |
+| [`python3 -IB seven_room.py`](preprints/erdos151-h13/checks/seven_room.py) | `cf4c0f804ed8ba3fe11bd09aa057d955ba4693c257381d7ca9f0e3290fb0ca27` |
+
+The replay fixes the center and the double on its side, leaving three arrangements. All require group sizes (3,4), (4,3) or (4,4) for the pair. The contact enumeration considers 63 lists at blank degree sum twelve and 21 at sixteen. Two lists survive this relaxation, one with three leaves. Both force group sizes (2,3,3,3,3,4) and costs (3,6,6,6,6,10). The only possible blank neighbor of the double has two blank neighbors and misses its group of three. The program checks the final inequality 23 < 24 and both censuses.
+
+### Pending coordinator verification for tranche 80
+
+**Lean UNVERIFIED.** On bakkie use the project pins and Lean `-M49152`, one build per worktree. Include `MathProofs.Erdos151.RamseySevenRoomLimits`, the [preceding audit](#pending-coordinator-verification-for-tranche-79) and [earlier targets](#pending-coordinator-verification-for-tranche-54). Retain the fresh build log, timings, peak memory and exit codes. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms` with private dependencies. Only `propext`, `Classical.choice` and `Quot.sound` are admissible.
+
+The static scan of 2,213 family modules found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. Delimiters balance in all ten new modules. The family import closure of RamseySevenRoomLimits consists of the 2,158 modules reached by RamseyFullSideLimits and all ten new modules, totaling 2,168. Elaboration, resource use, kernel acceptance and the axiom audit remain pending.
+
+* In `Erdos151.MarkSums.TripleBlocks` audit `cut_account`, `Fork.half_spare`, `Fork.no_spare`, `Fork.end_cut`, `Fork.half_cap`, `Seven127.miss_cut`, `Seven127.no_spare` and `seven_cuts`.
+* In `Erdos151.MarkSums.SevenRoom` include `Room.leaf`, `missed_bound`, `Room.pair_cost`, `Cost.balance`, `Cost.budget`, `Cost.unique`, `Cost.reason`, `Room.few`, `Room.tight`, `Tight.hit`, `Tight.no_double` and `double_limit`. Check `shared`, `union_size`, `ten_impossible`, `places`, `orient` and `impossible`.
+* Audit `MarkSums.SparseAfterSevenRoom.reduce` and `Erdos151.bound_from_seven_room_limits` with all four hypotheses.
+
+### Tranche 80 manuscripts
+
+Commit `cf4a8103a` extends the [main source](preprints/erdos151-h13/paper.md) and [TeX supplement](preprints/erdos151-h13/active-transfers.tex) through §539. The main paper uses [render.py](preprints/erdos151-h13/render.py) and the supplement is the only tracked TeX file for this preprint. Commit `4c95114a3` updates the index, proof map, README and checks. The main source has 268 page blocks, consecutive §§1–539, 41 tables and seven references. The supplement has balanced braces, environments and math delimiters, with 25 references resolving among eleven labels. All 115 local Markdown links on added lines resolve, including 57 section anchors. Both PDFs still cover §403. Coordinator rebuilds through §539 and visual checks of page fit and glyphs remain pending.
 
 ## Tranche 79 (2026-12-28)
 
