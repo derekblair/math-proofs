@@ -60,4 +60,18 @@ theorem run_spec (I : Input) (keep : ℕ → Bool) (depth budget : ℕ) :
   · rw [min_eq_right over,List.drop_eq_nil_of_le (capture_all I).2.le,
       List.drop_eq_nil_of_le ((capture_all I).2.le.trans over)]
 
+/-- At the driver's final cut, irrespective of the selected words, the
+literal continuation contains exactly 94 instructions on the empty input. -/
+theorem empty_run (keep : ℕ → Bool) (depth : ℕ) :
+    let I := Points.antichain 0
+    let r := run I keep depth (pairedMinimum-94)
+    r.1.pc = none ∧ r.1.acc.steps = 54806021878359603266699481585837885 ∧
+      r.2.1.length = 94 ∧ r.2.2 = marked keep 0 (walkPaired I capture []).1.2.reverse := by
+  let I := Points.antichain 0
+  have clock : pairedTicks I = pairedMinimum := (paired_minimum I).2.mpr rfl
+  obtain ⟨halt,_,time,tail,events⟩ := run_spec I keep depth (pairedMinimum-94)
+  refine ⟨halt,time.trans clock,?_,events⟩
+  change (run I keep depth (pairedMinimum-94)).2.1.length = 94
+  rw [tail,List.length_drop,(capture_all I).2,clock] <;> decide
+
 end HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder

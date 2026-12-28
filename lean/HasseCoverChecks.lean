@@ -2169,6 +2169,17 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
         one.acc.reverse.flatMap Tile.expand == words &&
         run.acc.reverse.flatMap Tile.expand == words do
       throw <| IO.userError "column, compressed and single-step traces differ"
+    -- Every nonempty row contains word 5 strictly after dispatch.
+    -- Resume at a cut inside a scan and recover all failed tests.
+    let watch := fun (z : ℕ) => z == 5 || z == 28 || z == 29
+    let expected := words.foldl (fun (a : ℕ × Events) z =>
+      (a.1+1, if watch z then (a.1,z) :: a.2 else a.2)) (0,[])
+    let cut := monitor P (.known L) 128 watch offset ⟨some start,s,Tally.start⟩ []
+    let found := poll P (.known L) 128 watch stop (steps+1) cut.1 cut.2
+    unless cut.1.acc.steps == offset && found.1.pc == some finish &&
+        found.1.stacks == one.stacks && found.1.acc.steps == expected.1 &&
+        found.2 == expected.2 do
+      throw <| IO.userError "lost an event inside an arithmetic row"
   else
     let zs := ((run.acc.flatMap (fun t => t.runs.map Prod.snd)).eraseDups).mergeSort (fun a b => decide (a ≤ b))
     let counts := zs.map (fun z => s!"{z}*{tally run.acc z}")

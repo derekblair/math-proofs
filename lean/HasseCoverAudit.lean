@@ -4335,6 +4335,7 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.finish_spec
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.finish_mem
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.run_spec
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.empty_run
 #print axioms HasseCounting.Stack.Replay.Batch.Tracks.monitor
 #print axioms HasseCounting.Stack.Replay.Batch.Tracks.prefix
 #print axioms HasseCounting.Stack.Replay.Batch.Tracks.skip
