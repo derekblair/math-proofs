@@ -11950,6 +11950,21 @@ end IntervalAudit
 #check HasseJump.Clique.Active.Interval.cursor_steps
 #print axioms HasseJump.Clique.Active.Interval.cursor_steps
 
+#check HasseJump.Clique.Active.Scc.layerOrder
+#print axioms HasseJump.Clique.Active.Scc.layerOrder
+#check HasseJump.Clique.Active.Scc.splitAt
+#print axioms HasseJump.Clique.Active.Scc.splitAt
+#check HasseJump.Clique.Active.Scc.split_rel
+#print axioms HasseJump.Clique.Active.Scc.split_rel
+#check HasseJump.Clique.Active.Scc.same_split
+#print axioms HasseJump.Clique.Active.Scc.same_split
+#check HasseJump.Clique.Active.Scc.absorbs
+#print axioms HasseJump.Clique.Active.Scc.absorbs
+#check HasseJump.Clique.Active.Scc.minimizes
+#print axioms HasseJump.Clique.Active.Scc.minimizes
+#check HasseJump.Clique.Active.Scc.attains
+#print axioms HasseJump.Clique.Active.Scc.attains
+
 section SweepAudit
 open HasseJump.Clique.Search
 
@@ -11973,6 +11988,10 @@ end SweepAudit
 
 section StrongComponentAudit
 open HasseJump.Clique
+
+example (x : CountProgram.Targets.Source) (f : Fin x.1.code.N → ℕ)
+    (ok : Active.Scc.Layers x f) :
+    Active.Scc.cut (Active.Scc.splitAt x f) = Active.Scc.cut x := Active.Scc.absorbs x f ok
 
 example (x : CountProgram.Targets.Source) (b : Biclique.Batch) :
     Biclique.reply (Active.Scc.build x) b = Biclique.run (x,b) := Active.Scc.reply_same x b
@@ -13263,5 +13282,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 914 || decls == 0 then throwError "Expected 914 project modules, found {mods}"
+  if mods != 915 || decls == 0 then throwError "Expected 915 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

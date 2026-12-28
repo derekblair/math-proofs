@@ -44,7 +44,9 @@ theorem local_target (d : Bool) (i : ℕ) (a b : Fin (Parts.part (order x) i).co
     (and_iff_left eq)).symm
   cases d with
   | true => exact ab
-  | false => exact or_congr ab ((cover_iff x _ _).trans (and_iff_left eq.symm)).symm
+  | false => exact or_congr ab
+      ((cover_iff x (Parts.name (order x) i b) (Parts.name (order x) i a)).trans
+        (and_iff_left eq.symm)).symm
 
 theorem palette_le (d : Bool) :
     Profiles.width d (order x) ≤ Profiles.width d x.1 := by

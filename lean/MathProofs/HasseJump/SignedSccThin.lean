@@ -39,7 +39,7 @@ theorem between {z : Fin x.1.code.N} (eq : label x a.val = label x b.val)
 
 theorem across_iff (eq : label x a.val = label x b.val) :
     across (cut x) a.val b.val = true ↔ across x a.val b.val = true := by
-  rw [Interval.across_iff,Interval.across_iff]
+  rw [Interval.across_iff (cut x) a b,Interval.across_iff x a b]
   refine or_congr (or_congr (active_iff_cut x a) (active_iff_cut x b)) ?_
   refine exists_congr fun z => and_congr (active_iff_cut x z) ?_
   exact ⟨fun h => ⟨((rel_iff x a z).mp h.1).1,((rel_iff x z b).mp h.2).1⟩,

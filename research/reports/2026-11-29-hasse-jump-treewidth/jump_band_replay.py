@@ -42,6 +42,8 @@ def check(n, rel, stats, oracle=False):
     b, reduced, colours = sweep(r, h)
     full = inflate(labels, reduced)
     assert clean(full) and clean(reduced)
+    assert len(full) <= 2*n + (b+1)*r + 1
+    assert b <= max((abs(x-y) for x, y in g), default=0)
     assert len(full)+2*r == len(reduced)+2*n <= (r+1)**2 + 2*n
     for directed in (False, True):
         assert interpret(reduced, r, b+2, directed) == (colours, target(h, directed))

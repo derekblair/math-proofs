@@ -787,3 +787,4 @@ import MathProofs.HasseJump.SignedSccTime
 import MathProofs.HasseJump.SignedSccWidth
 import MathProofs.HasseJump.SignedSccPalette
 import MathProofs.HasseJump.SignedSccSide
+import MathProofs.HasseJump.SignedSccOptimal

@@ -19,8 +19,9 @@ def size (p : Poset) :=
 theorem size_le (p : Poset) (r : ℕ) :
     size p ≤ r ↔ ∀ i < p.code.N, (quotient (Parts.part p i)).code.N ≤ r := by
   constructor
-  · exact fun h i hi =>
-      le_trans (le_maxList_of_mem (List.mem_map.mpr ⟨i,List.mem_range.mpr hi,rfl⟩)) h
+  · intro h i hi
+    refine le_trans ?_ h
+    exact le_maxList_of_mem (List.mem_map.mpr ⟨i,List.mem_range.mpr hi,rfl⟩)
   · intro h
     apply maxList_le
     intro a ha
@@ -29,7 +30,7 @@ theorem size_le (p : Poset) (r : ℕ) :
 
 theorem small (d : Bool) (p : Poset) (le : width d p ≤ 2) : size p ≤ 4 := by
   apply (size_le p 4).mpr
-  apply local_profiles
+  refine local_profiles p ?_
   cases d
   · exact le
   · exact (width_comparison p).1.trans le
@@ -56,7 +57,9 @@ def test (L e : ℕ) (p : Poset) :=
 theorem test_iff (L e : ℕ) (p : Poset) :
     test L e p = true ↔ ceiling (size p) ≤ reserve L e p := by
   simp only [test,decide_eq_true_eq,District.shrink_eq,Nat.div_div_eq_div_mul]
-  rw [Nat.le_div_iff_mul_le (by positivity),one_mul] <;> exact Iff.rfl
+  change 1 ≤ reserve L e p / ceiling (size p) ↔ _
+  have pos : 0 < ceiling (size p) := by unfold ceiling capacity; positivity
+  rw [Nat.le_div_iff_mul_le pos,one_mul]
 
 theorem passes (L e : ℕ) (p : Poset) (le : size p ≤ L) : test L e p = true :=
   (test_iff L e p).mpr ((ceiling_mono le).trans

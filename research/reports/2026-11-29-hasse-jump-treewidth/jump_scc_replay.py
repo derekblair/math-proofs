@@ -17,6 +17,9 @@ from jump_active_sign_replay import (
 from jump_interval_replay import compare_packets, side, thin, width
 
 
+layer_stats = Counter()
+
+
 @cache
 def split(n, rel, usable):
     steps = rel | {(y, x) for x, y in usable} | {(i, i) for i in range(n)}
@@ -39,13 +42,6 @@ def split(n, rel, usable):
     assert covers(n, local) == covers(n, rel) & same
     assert usable <= covers(n, local)
 
-    # Any ordered levels that retain all usable covers have to keep
-    # every pair of the split order. Enumerate all such maps at low n.
-    if n <= 4:
-        for c in product(range(n), repeat=n):
-            if all(c[x] <= c[y] for x, y in steps):
-                assert all(c[x] == c[y] for x, y in same)
-
     active = frozenset(v for e in usable for v in e)
     original, cluster = thin(n, rel, active)
     reduced, new_cluster = thin(n, local, active)
@@ -58,6 +54,25 @@ def split(n, rel, usable):
         assert cost(n, reduced) <= cost(n, original)
     for r in (rel, original, local, reduced):
         assert side(n, r) <= width(n, r)
+    # Any monotone labelling constant on usable edges can be compressed
+    # into n levels. Check absorption after each such preliminary cut.
+    if n <= 4:
+        for c in product(range(n), repeat=n):
+            if not all(c[x] <= c[y] for x, y in steps):
+                continue
+            assert all(c[x] == c[y] for x, y in same)
+            prior = frozenset((x, y) for x, y in rel if c[x] == c[y])
+            r = closure(n, {(x, y) for x, y in steps if c[x] == c[y]})
+            assert {(x, y) for x, y in r if (y, x) in r} == same
+            assert prior & same == local
+            thinned = thin(n, prior, active)[0]
+            assert covers(n, reduced) <= covers(n, thinned)
+            layer_stats['maps'] += 1
+            for cost in (width, side):
+                a = min(cost(n, local), cost(n, reduced))
+                b = min(cost(n, prior), cost(n, thinned))
+                assert a <= b
+                layer_stats[cost.__name__+' strict'] += a < b
     return local, reduced, original
 
 
@@ -149,6 +164,7 @@ if __name__ == '__main__':
     assert tests['natural orders'] == 408 and tests['instances'] == 116934
     assert tests['width improvements'] and tests['side improvements']
     print('natural orders', dict(sorted(tests.items())))
+    print('layers through four', dict(sorted(layer_stats.items())))
     cases = Counter()
     controls(cases)
     print('controls', dict(sorted(cases.items())))
