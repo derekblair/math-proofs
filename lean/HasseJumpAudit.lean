@@ -6211,6 +6211,7 @@ section BagScanAudit
 #check Frontier.Transfer.Traversal.reportBit_time
 #check Frontier.Transfer.Traversal.solutionBit_time
 #check Frontier.Transfer.Traversal.verdict_time
+#check Frontier.complete
 #check Frontier.Exact.Zone
 #check Frontier.Exact.split
 #check Frontier.Exact.schedule
@@ -6292,6 +6293,7 @@ section BagScanAudit
 #print axioms Frontier.Transfer.Traversal.reportBit_time
 #print axioms Frontier.Transfer.Traversal.solutionBit_time
 #print axioms Frontier.Transfer.Traversal.verdict_time
+#print axioms Frontier.complete
 #print axioms Frontier.Exact.Zone
 #print axioms Frontier.Exact.split
 #print axioms Frontier.Exact.schedule

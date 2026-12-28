@@ -66,6 +66,7 @@ open HasseTreedepth Param Finset
 #print axioms reportBit_time
 #print axioms solutionBit_time
 #print axioms verdict_time
+#print axioms Frontier.complete
 #print axioms Exact.split
 #print axioms Exact.binary_iff
 #print axioms Exact.short_iff
