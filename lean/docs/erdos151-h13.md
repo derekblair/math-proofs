@@ -2,6 +2,29 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 74 · PARTIAL · Lean UNVERIFIED
+
+[Sections 450–467](../../preprints/erdos151-h13/paper.md) remove two combinations at 128 edges and one at 129. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. The [coordinator audit](../../VERIFY-179.md#tranche-74-2026-12-28) and both PDF rebuilds from §403 to §467 remain pending.
+
+### Four Lean hypotheses after tranche 74
+
+[RamseyContactLimits](../MathProofs/Erdos151/RamseyContactLimits.lean) gives `Erdos151.bound_from_contact_limits` for K₄-free hosts of order at least 63 satisfying H13. Its predicate `contactLimits` retains [`blankLimits`](../MathProofs/Erdos151/RamseyBlankLimits.lean). The implication `SparseAfterContactLimits.reduce` supplies the preceding test. All four hypotheses and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches of §255 remain external. |
+| 126–130, long | `MarkSums.SparseAfterContactLimits` | 1,390 combinations in source, 1,384 with §§263–264. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### Contact bounds for passing layers
+
+1. `MarkSums.five128_floor` requires forty incidences at 128 edges with at least five blanks and long rows. The earlier `five39_limit` reduces the last case to [one triple and eight doubles](../MathProofs/Erdos151/RamseyEight128.lean). The [numerical alternatives](../MathProofs/Erdos151/RamseyEight128Cases.lean) fail for a [cycle](../MathProofs/Erdos151/RamseyEight128Cycle.lean), a [path](../MathProofs/Erdos151/RamseyEight128Path.lean) or a [star](../MathProofs/Erdos151/RamseyEight128Star.lean) among doubles missed by the triple.
+2. `MarkSums.six_private_limit` gives p ≤ 20 at six blanks for every passing layer in the 126–130 interval. [SixBlanks.excludeDouble](../MathProofs/Erdos151/RamseySix41.lean) needs only `SixBudget`. The [independent triples](../MathProofs/Erdos151/RamseySix41Cut.lean) obstruct both a [matching](../MathProofs/Erdos151/RamseySix41Quiet.lean) and a [path with a separate edge](../MathProofs/Erdos151/RamseySix41Path.lean). Without doubles, the four-mark charge forces seven triples. At 126 and 127 use the [excess bound](../MathProofs/Erdos151/RamseyNoSeven126.lean) and [spare degrees](../MathProofs/Erdos151/RamseySixSpare.lean). From 128 the triples would form a perfect matching of odd order.
+3. [SixPairs.tight39](../MathProofs/Erdos151/RamseySixPairs.lean) gives maximum label size three, degree eight on all 26 blanks and private vertices, and w < P + R + 2 + 4q at (5,21,39) with long rows. The [cost of a side](../MathProofs/Erdos151/RamseySixPairsSide.lean) and [overlapping double labels](../MathProofs/Erdos151/RamseyPairSquare.lean) distinguish the [nonadjacent](../MathProofs/Erdos151/RamseySixApart.lean) and [adjacent](../MathProofs/Erdos151/RamseySixPairsJoined.lean) cases. Both counts at 129 and 130 still pass the numerical filters.
+
+The [replays](../../preprints/erdos151-h13/checks/README.md#contacts-at-five-and-six-blanks) give 401, 389, 306, 200 and 94 combinations at 126 through 130 edges. These are necessary conditions only.
+
 ## Tranche 73 · PARTIAL · Lean UNVERIFIED
 
 [Sections 438–449](../../preprints/erdos151-h13/paper.md) remove three combinations at 127 edges and one at 128. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403. The [coordinator audit](../../VERIFY-179.md#tranche-73-2026-12-28) and rebuilds through §449 remain pending.

@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 223 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 232 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 73 · PARTIAL · Lean UNVERIFIED.** The long-row inventory has **1,393** combinations in source, or **1,387** with §§263–264. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-73) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator builds through §449.
+**Tranche 74 · PARTIAL · Lean UNVERIFIED.** The long-row inventory has **1,390** combinations in source, or **1,384** with §§263–264. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-74) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator builds through §467.
+
+## Contacts at five and six blanks
+
+At 128 edges a passing long layer with five or more blanks needs at least forty incidences. At six blanks the private count is at most twenty throughout the 126–130 edge range. [Sections 450–460](paper.md) exclude the last case of one triple and eight doubles at 128 edges and rule out any double with six blanks and 21 private vertices.
+
+At five blanks, 21 private vertices and 39 incidences the lists still allow 129 and 130 edges. [Sections 461–467](active-transfers.tex) require degree eight on all 26 blanks and private vertices, and leave less than four units above the lower bound on ordered weight. The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyContactLimits.lean) retains these restrictions. The [replays](checks/README.md#contacts-at-five-and-six-blanks) remove two combinations at 128 edges and one at 129. See the [verification record](../../VERIFY-179.md#tranche-74-2026-12-28).
 
 ## Five and six blanks at 127 edges
 
