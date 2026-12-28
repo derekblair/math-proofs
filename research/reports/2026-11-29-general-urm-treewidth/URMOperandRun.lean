@@ -28,13 +28,15 @@ theorem march_prefix (data : Script b w n m) (ok : Frames.Fits data)
   induction data with
   | leaf us xs =>
     intro ok buf tail l r saved a f
+    rw [span,march_one]
+    simp only [tape,List.cons_append,List.nil_append,leaf_step]
     exact congrArg (fun z => (z,f)) (run_prefix (.leaf us xs) ok buf tail l r saved a)
   | one c us xs ih =>
     intro ok buf tail l r saved a f
     have pos := nodes_pos c
     simp only [span,march_add,march_one,tape,List.cons_append,List.append_assoc,
       advanceTape,step,put_pair,ih ok.1,get_pair,route,dispatch,
-      Marks.Head.drive_eq,Marks.payloads_eq us ok.2,one,linkRows_eq,assemble,residue,
+      Marks.Head.drive_eq,Marks.payloads_eq us ok.2,one,JobTape.gather_eq,assemble,residue,
       billed,accrued,spent,dirt,Bill.fields,Bill.pay,scriptPrice,scriptCharge,headers,nodes,
       List.length_cons,List.length_append]
       <;> congr 1 <;> congr 1 <;> congr 1 <;> omega
@@ -45,7 +47,7 @@ theorem march_prefix (data : Script b w n m) (ok : Frames.Fits data)
     simp only [span,march_add,march_one,tape,List.cons_append,List.append_assoc,
       advanceTape,step,put_pair,ix ok.1,iy ok.2.1,get_pair,route,List.tail_cons,List.headD,
       storeBlock_eq,restore_block,binary_unpack,Bill.charge,
-      Marks.Head.drive_eq,Marks.payloads_eq us ok.2.2,two,linkRows_eq,assemble,residue,
+      Marks.Head.drive_eq,Marks.payloads_eq us ok.2.2,two,JobTape.gather_eq,assemble,residue,
       billed,accrued,spent,dirt,Bill.fields,Bill.pay,scriptPrice,scriptCharge,headers,nodes,
       List.length_cons,List.length_append]
       <;> congr 1 <;> congr 1 <;> congr 1 <;> omega

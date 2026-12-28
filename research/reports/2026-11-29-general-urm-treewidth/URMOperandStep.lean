@@ -1,9 +1,10 @@
 import URMOperandSpace
 import URMStreamReturnStop
+import URMJobPairs
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.OperandTape
 open Returns Linker Sequential
-open TableTape.Tags (linkRows)
+open TableTape.Tags (linkRows_eq)
 variable {w h n m : ℕ}
 
 /-- Machine.saved.bits is the live part of the operand tape.
@@ -13,6 +14,12 @@ abbrev Device (w h n m : ℕ) := Machine w h n m × List Bool
 
 def route (b : ℕ) (child : Output (Pool w h n m)) (s : List Bool) (a : Bill)
     (saved : Saved) (f : List Bool) : Option (Bool × Bool × Head) → Device w h n m
+  | some (false,true,p) =>
+    let u := Marks.Head.drive (Marks.Head.payloads b) [] [] s
+    let x := Marks.Head.drive (Marks.Head.nested (Marks.Head.actions w n m)) [] [] u.value.rest
+    let z := JobTape.gather child.value.buf u.value.value (unary child.value.rows x.value.value)
+    (.up (chargeEarlier child.gates z.out) x.value.rest p.live p.free saved
+      ((a.pay 0 0 4 2).fields u x),f)
   | some (true,false,p) =>
     let q := putPair true true p
     let z := storeBlock child.value.rows ⟨saved.bits,f⟩
@@ -23,15 +30,26 @@ def route (b : ℕ) (child : Output (Pool w h n m)) (s : List Bool) (a : Bill)
     let u := Marks.Head.drive (Marks.Head.payloads b) [] [] s
     let x := Marks.Head.drive (Marks.Head.nested (Marks.Head.nested
       (Marks.Head.actions w n m))) [] [] u.value.rest
-    let z := linkRows child.value.buf u.value.value
+    let z := JobTape.gather child.value.buf u.value.value
       (binary (unpack y.args) child.value.rows x.value.value)
-    (.up (chargeEarlier (saved.counts.headD 0+child.gates) z) x.value.rest p.live p.free
+    (.up (chargeEarlier (saved.counts.headD 0+child.gates) z.out) x.value.rest p.live p.free
       ⟨y.pos.live,saved.counts.tail⟩ (((a.pay 0 0 4 2).fields u x).charge y.cost),y.pos.free)
   | code => (dispatch b child s a code saved,f)
 
 def advanceTape (b : ℕ) : Device w h n m → Device w h n m
+  | (.down buf (false::false::s) l r saved a,f) =>
+    let u := Marks.Head.drive (Marks.Head.payloads b) [] [] s
+    let x := Marks.Head.drive (Marks.Head.actions w n m) [] [] u.value.rest
+    let z := JobTape.gather buf u.value.value (x.value.value.map (startTask h))
+    (.up z.out x.value.rest l r saved ((a.pay 2 0 0 2).fields u x),f)
   | (.up child s l r saved a,f) => route b child s a saved f (getPair ⟨l,r⟩)
   | (z,f) => (step b z,f)
+
+theorem leaf_step (b : ℕ) (buf : Buffer w h n m) (s l r : List Bool)
+    (saved : Saved) (a : Bill) (f : List Bool) :
+    advanceTape b (.down buf (false::false::s) l r saved a,f) =
+      (step b (.down buf (false::false::s) l r saved a),f) := by
+  simp only [advanceTape,step,JobTape.gather_eq,linkRows_eq]
 
 /-- Count transitions externally. Neither a depth nor a block length
 is passed to the dispatcher. -/
@@ -55,6 +73,7 @@ theorem march_done (b j : ℕ) (out : Tally (Readout (Output (Pool w h n m))))
   induction j <;> simp_all only [march,advanceTape,step]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.OperandTape
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.OperandTape.leaf_step
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.OperandTape.march_add
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.OperandTape.march_one
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.OperandTape.march_done
