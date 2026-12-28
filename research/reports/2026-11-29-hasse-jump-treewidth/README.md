@@ -1,6 +1,6 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 74 · PARTIAL and UNVERIFIED.** [Eight Python replays](#tranche-74-replays) passed on xanthe. The last completed library audit covers tranche 21. The [proof map](../../../lean/docs/hasse-jump.md#tranche-74-drafts) describes the new Lean drafts. The [TeX](../../../preprints/hasse-jump-treewidth/paper.tex) includes tranche 74. The [PDF](../../../preprints/hasse-jump-treewidth/paper.pdf) is still the 56-page tranche 42 render. The [handoff to bakkie](../../../VERIFY-196.md#tranche-74-checks) covers the fresh build, audits, kernel replays and paper render.
+**Tranche 75 · PARTIAL and UNVERIFIED.** [Seven Python replays](#tranche-75-replays) passed on nibbles. The last completed library audit covers tranche 21. The [proof map](../../../lean/docs/hasse-jump.md#tranche-75-drafts) describes the new Lean drafts. The [TeX](../../../preprints/hasse-jump-treewidth/paper.tex) includes tranche 75. The [PDF](../../../preprints/hasse-jump-treewidth/paper.pdf) is still the 56-page tranche 42 render. The [handoff to bakkie](../../../VERIFY-196.md#tranche-75-checks) covers the fresh build, audits, kernel replays and paper render.
 
 The [joint audit](JumpStarAudit.lean) uses PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. Compile the 27 joint proof modules before the audit, inserting [JumpStarDistinct](JumpStarDistinct.lean) immediately after [JumpStarCalls](JumpStarCalls.lean) in the tranche 73 order. The original research note and earlier verification records below describe their respective stages.
 
@@ -920,3 +920,36 @@ Forty shuffled examples with repeated profiles use seed 74196. Five matchings re
 [The interval replay](jump_interval_replay.py) keeps all vertices while thinning comparisons around the endpoints of nonnegative covers. On all 408 naturally numbered orders through five vertices it tries every assignment of $-3$, $+2$, zero and padded negative zero to the covers. Subsets of bumps in literal extensions supply independent checks of feasibility, scores and winning required sets. The script checks the two profile refinements across cuts and the consistency of their colours under single-vertex inclusions.
 
 Selected cases compare two single-bag programs on the full $n^2$ coordinates, including prefix count words, padded indices, invalid requests and realization in the original order. A control gives large positive weights to former noncovers and shows why newly created covers need masking. Separate separator tests include a tie and changes in exact width from three to one and from one to three. The replay checks which probe succeeds first, with ties going to the original order.
+
+## Tranche 75 replays
+
+**PARTIAL and UNVERIFIED.** Seven of the 92 Python scripts ran on nibbles under Python 3.12.3 and passed. These were the three checks below and the four [tranche 74 controls](#tranche-74-replays). They check finite instances independently of Lean. The [build, axiom reports and kernel checks](../../../VERIFY-196.md#tranche-75-checks) are pending.
+
+Run from this directory with assertions enabled.
+
+```sh
+for script in jump_band_replay.py jump_scc_replay.py jump_two_replay.py \
+    jump_assembly_replay.py jump_interval_replay.py jump_atoms_replay.py \
+    jump_distinct_replay.py
+do
+    python3 -B -u "$script" || exit 1
+done
+```
+
+### Signed strong components
+
+[The signed replay](jump_scc_replay.py) tests every assignment of $-3$, $+2$, zero and padded negative zero to the covers of all 408 naturally numbered orders through five vertices. On 116,934 instances it compares both the strong component restriction and its interval thinning with the original. Subsets of bumps in literal extensions give independent feasibility and optimum checks. The totals are 773,676 legal selections and 370,492 winners. The restriction changed 49,998 orders. Compared with the preceding pair of probes, the smaller width fell in 3,771 instances and the smaller side in 2,934.
+
+Through four vertices the replay enumerates level maps into $n$ levels for each distinct order and usable set. It checks 8,192 admissible maps, including eight strict improvements for each parameter. A preliminary cut leaves mutual reachability unchanged. The final thinned covers still belong to the preliminary thinned Hasse graph.
+
+On selected instances, 602 one-bag program comparisons check 158,042 prefix queries, 1,482 round trips, 1,802 invalid matrices and 1,204 invalid indices. Separate controls show that deleting all negative comparisons can double the optimum on a square, and that large positive weights on former noncovers must be masked when thinning exposes them. Seven shuffled half graphs through 14 vertices test structure alone. The largest changes from side four and width six to one for each.
+
+### One representative sweep
+
+[The tape replay](jump_band_replay.py) executes the postorder instructions on the representatives and again after expanding the leaves to the original names. It checks final colours, both cover readings, both length bounds and the distance bound before and after collapsing equal profiles. The 4,474 labelled orders through five vertices give 8,948 full readings. Of 486 comparisons with complete minimum-palette searches through four vertices, 452 use extra colours. Another 57 cases through 128 vertices include increasing, decreasing and reordered chains, 35 orders with repeated profiles and four shuffled half graphs.
+
+### Two-colour decisions
+
+[The cutoff replay](jump_two_replay.py) applies the budget with $L=4,e=0$ to the same 4,474 labelled orders. It assembles 2,554 and uses the sweep on 1,920. An induced four-vertex path occurs in 3,456 orders. The path test and two-colour search agree on the obstruction in each reading. Without an induced path the replay checks the two-neighbourhood and four-profile bounds per component.
+
+The comparisons use 486 unrestricted minima through four vertices and 8,462 minima truncated at three on five vertices. The latter search decides whether two colours suffice. A value of three alone certifies only a lower bound. In 5,140 readings the assembly branch or $B\le1$ gives exactness. The 38 additional controls through 64 vertices use chains, repeated layers, matchings, larger cutoffs and positive degrees. Two above-cutoff examples switch to exact assembly as the degree increases. In 48 readings the sweep uses extra colours compared with a known optimum. All three new scripts use seed 75196 for their shuffled examples.

@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 74 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-74-draft) covers clique cuts, distinct digit questions, component expressions and signed queries on the original coordinates. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 74. The [PDF](paper.pdf) is the coordinator’s 56-page tranche 42 render at `498db6e48144`. Verification and regeneration are [pending on bakkie](../../VERIFY-196.md#tranche-74-checks).
+**Tranche 75 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-75-draft) covers signed queries after cutting to strong components, a common expression for both readings and exact palette decisions through two. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 75. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`. Verification and regeneration are [pending on bakkie](../../VERIFY-196.md#tranche-75-checks).
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 74 draft) | `c810470edc0a7e17031afcf9d805b12039476dae682a4a13250512ab962ea210` |
+| [paper.tex](paper.tex) (tranche 75 draft) | `c79bdbb40bd07f9691bc615ca5b4c95514e0acc094b44967660a2eca67d8b693` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 28 December 2026, tranche 74 draft, math-proofs PR \#196},
+  note = {Preprint, 28 December 2026, tranche 75 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -579,3 +579,15 @@ The signed prefix order uses only retained names. Ranking reads a full matrix. A
 | `sec:interval-signed`, `lem:interval-signed`, `thm:interval-signed`, `thm:interval-side` | Thin comparisons around endpoints of nonnegative covers. Keep all names, the full coordinate square and the original order for vertex recovery. Charge both separator searches through the earlier success. At fixed original palette, the smaller width is bounded exactly on families with bounded smaller biclique side. This gives a sufficient condition for signed queries. |
 
 The unrestricted automatic bound for one minimum-width tape and the general palette-only bounds for expression search and signed batches remain open. The PDF predates all four sections.
+
+## Tranche 75 draft
+
+**PARTIAL and UNVERIFIED.** See the [proof map](../../lean/docs/hasse-jump.md#tranche-75-drafts), [finite replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-75-replays) and [verification order](../../VERIFY-196.md#tranche-75-checks). The PDF predates these results.
+
+| TeX labels | Draft result | Scope |
+|---|---|---|
+| `sec:scc-signed`, `lem:scc-signed`, `thm:scc-signed` | Add reverse steps for nonnegative covers and retain comparisons inside strong components. This preserves the winning matrices and their indices. Among monotone labellings tying every nonnegative cover, the computed partition simultaneously minimizes the smaller Hasse width and the smaller balanced biclique side before and after interval thinning. | Signed queries are FPT in the original least undirected palette plus the new side. The minima concern these structural bounds for the specified cuts. The decoder still needs the original order. |
+| `sec:band-search`, `thm:band-search` | Keep the first name of each order profile. For $r$ representatives and largest cover distance $B$ after renumbering, write a common directed and undirected expression with $B+2$ colours and at most $2n+(B+1)r+1$ instructions. Its directed reading supports unweighted counts and indexing in FPT time in $B$. | The numbering matters. Chains in increasing order have $B\le1$. A permutation can make $B=n-1$ for the same chain. |
+| `sec:two-search`, `lem:two-search`, `thm:two-search` | Two colours imply at most four order profiles per component. A polynomial budget test chooses between exact assembly and the sweep. In either mode the output decides every threshold through two and attains the minimum on success or when $B\le1$. | The test uses fixed constants $L\ge4$ and $e\ge0$. On failure the least palette is at least three and the sweep can use more than the minimum. |
+
+The unrestricted palette-only bounds for signed batches and for discovering a least-palette expression remain open. This tranche leaves exact treewidth search and the joint counting reduction unchanged.

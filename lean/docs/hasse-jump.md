@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 74.** The [new proofs](#tranche-74-drafts) localize width search across clique cuts, charge distinct digit questions, assemble expressions by component and preserve signed indices while thinning the order. See the [coordinator handoff](../../VERIFY-196.md#tranche-74-checks). The last completed library audit covers tranche 21. The TeX includes tranche 74 and the PDF remains at tranche 42.
+**PARTIAL and UNVERIFIED, tranche 75.** The [new drafts](#tranche-75-drafts) minimize two signed probe parameters over admissible cuts, generate one expression for both readings and decide palette thresholds through two. See the [coordinator handoff](../../VERIFY-196.md#tranche-75-checks). The last completed library audit covers tranche 21. The TeX includes tranche 75 and the PDF remains at tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -1495,3 +1495,45 @@ The 118 named exports in `HasseJump.Clique.Active.Interval` preserve the origina
 | [SignedIntervalProbe](../MathProofs/HasseJump/SignedIntervalProbe.lean) [SignedIntervalCost](../MathProofs/HasseJump/SignedIntervalCost.lean) [SignedIntervalProbeCost](../MathProofs/HasseJump/SignedIntervalProbeCost.lean) [SignedIntervalBudget](../MathProofs/HasseJump/SignedIntervalBudget.lean) [SignedIntervalTime](../MathProofs/HasseJump/SignedIntervalTime.lean) | `stop_eq` uses the earlier first success with ties going to the original order. For the smaller width $u$, `chosen_width` gives $5(u+1)$ and `factor_le` absorbs compilation into a fixed power of $(u+2)^{73(u+1)}$. `deliver_cost` charges the packet and batch replies. |
 | [SignedIntervalClasses](../MathProofs/HasseJump/SignedIntervalClasses.lean) [SignedIntervalWidth](../MathProofs/HasseJump/SignedIntervalWidth.lean) [SignedIntervalFPT](../MathProofs/HasseJump/SignedIntervalFPT.lean) | `one_class` and `width_le` bound $u$ by the largest active comparability component. `deliver_fpt` uses $u$. `palette_time` allows a different choice of original biclique side or active class bound on each input. |
 | [SignedIntervalProfiles](../MathProofs/HasseJump/SignedIntervalProfiles.lean) [SignedIntervalCuts](../MathProofs/HasseJump/SignedIntervalCuts.lean) [SignedIntervalBags](../MathProofs/HasseJump/SignedIntervalBags.lean) [SignedIntervalSide](../MathProofs/HasseJump/SignedIntervalSide.lean) | `generator_path`, `cut_twins` and `cut_grow` transport the cut conditions through two profile refinements. `width_thin` uses these cuts to obtain bags. For original palette $k$ and smaller biclique side $b$, `bounded_iff` equates bounding $u$ by a function of $k$ with bounding $b$ that way. `side_fpt` gives the unconditional parameter $k+b$. The construction does not emit a new Hasse expression. |
+
+## Tranche 75 drafts
+
+**PARTIAL and UNVERIFIED.** These 25 modules address G4. The [full audit](../HasseJumpAudit.lean) adds 177 paired declaration and axiom queries, seven examples and two execution blocks. The [paper](../../preprints/hasse-jump-treewidth/README.md#tranche-75-draft) gives the arguments and the [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-75-replays) test finite instances. The [bakkie handoff](../../VERIFY-196.md#tranche-75-checks) lists pending checks.
+
+### G4. Signed queries inside strong components
+
+Use `HasseJump.Clique.Active.Strata` for the first row and `HasseJump.Clique.Active.Scc` for the computed partition. These supply three and 84 named exports respectively. Two earlier cursor lemmas are now public. Let $Q$ be the original order $P$ restricted to comparisons within strong components and $Q'$ its interval thinning. Use $u_*,b_*$ for the smaller Hasse width and smaller balanced biclique side of $Q,Q'$.
+
+| Sources | Proof obligation |
+|---|---|
+| [SignedStrata](../MathProofs/HasseJump/SignedStrata.lean) | For monotone layers tied on every nonnegative cover, `internal` identifies the remaining covers. `legal` lifts local ranks by spacing consecutive layers. `winners_eq` preserves all winning selections. |
+| [SignedSccGraph](../MathProofs/HasseJump/SignedSccGraph.lean) [SignedSccReach](../MathProofs/HasseJump/SignedSccReach.lean) [SignedSccCost](../MathProofs/HasseJump/SignedSccCost.lean) | `reaches_iff` uses loops, all strict comparisons and reverse steps on usable covers. `past_strict` proves strict growth of the predecessor count on leaving a component. `same_iff` separates components by that count and their greatest name. `pts_label` charges the computation. |
+| [SignedSccMinimal](../MathProofs/HasseJump/SignedSccMinimal.lean) [SignedSccOrder](../MathProofs/HasseJump/SignedSccOrder.lean) | `forced_iff` identifies equality under every admissible labelling with equality of the computed labels. `active_iff_cut`, `legal_iff`, `winners_eq` and `optimum_eq` specialize the reduction to coded signed inputs, including signed zero. |
+| [SignedIntervalCursor](../MathProofs/HasseJump/SignedIntervalCursor.lean) [SignedSccPacket](../MathProofs/HasseJump/SignedSccPacket.lean) | Use `Interval.equal_word` for fixed-length binary counts and `Interval.cursor_steps` for both index walks. `count_same`, `index_same` and `reply_same` keep the full square, the original decoder and all rejection checks. Only the numerical template comes from the cut. |
+| [SignedSccTime](../MathProofs/HasseJump/SignedSccTime.lean) | `pts_cut` charges the order reconstruction. `deliver_cost`, `deliver_time` and `deliver_fpt` include packet and reply sizes, even if local replies are computed and discarded. The allowance is $(u_*+2)^{73(u_*+1)}$. |
+| [SignedSccThin](../MathProofs/HasseJump/SignedSccThin.lean) [SignedSccWidth](../MathProofs/HasseJump/SignedSccWidth.lean) | `between` and `across_iff` transport intermediate vertices and active witnesses. `thin_cover` proves Hasse edge inclusion for the second probe. `improves` compares both minima with the original probes. `population_bound` bounds $u_*$ by the largest number of active vertices in one strong component. |
+| [SignedSccOptimal](../MathProofs/HasseJump/SignedSccOptimal.lean) | `same_split` and `absorbs` show that a preliminary admissible cut preserves the final partition and the cut order. `minimizes` and `attains` give simultaneous minima over those labellings for both structural parameters. |
+| [SignedSccPalette](../MathProofs/HasseJump/SignedSccPalette.lean) [SignedSccSide](../MathProofs/HasseJump/SignedSccSide.lean) | `local_target` and `palette_le` restrict expressions to induced components before reassembly in either mode. `side_bound` and `bounded_iff` compare $u_*,b_*$ at original least undirected palette $k$. `side_time` and `side_fpt` give one machine for all side bounds and FPT cost in $k+b_*$. |
+
+### G4. Generating an expression from the numbering
+
+The 55 named exports in `HasseJump.Clique.Search.Band` use the maximum cover distance $B$ after keeping the $r$ first representatives of distinct directed order profiles. Vertex numbers may run in either direction along a cover.
+
+| Sources | Proof obligation |
+|---|---|
+| [ExpressionBand](../MathProofs/HasseJump/ExpressionBand.lean) [ExpressionBandTape](../MathProofs/HasseJump/ExpressionBandTape.lean) | `spread_le_iff`, `windows` and `supports` give overlapping intervals for every cover and distinct residues on overlapping intervals. `program_spec` and `discover_spec` construct the tape and restore all leaves. `width_le` gives $B+2$ colours in either reading. |
+| [ExpressionBandCost](../MathProofs/HasseJump/ExpressionBandCost.lean) [ExpressionBandSize](../MathProofs/HasseJump/ExpressionBandSize.lean) | `pts_discover` charges the complete construction. `program_linear` counts at most $B$ earlier neighbours per introduction. `discover_linear` bounds the expanded length by $2n+(B+1)r+1$. |
+| [ExpressionBandQueries](../MathProofs/HasseJump/ExpressionBandQueries.lean) [ExpressionBandTime](../MathProofs/HasseJump/ExpressionBandTime.lean) | `conditioned_spec`, `same_walk`, `vertices_eq` and `report_spec` identify conditioned counts, both valid-column walks, indexed representatives, feasible counts by size and the jump number. `report_time` and `indexing_time` charge the directed compiler at $B+2$ and $B+4$ colours and include request sizes. |
+| [ExpressionBandRange](../MathProofs/HasseJump/ExpressionBandRange.lean) | `band_le_spread` shows that compression cannot increase cover distance. `layers_band` and `chain_band` give $B\le1$ on consecutively numbered layers. `family_time` and `chain_separation` place the report within the palette bound on such chains even when writing all local keys exceeds it. |
+
+### G4. A polynomial decision for each threshold through two
+
+The 33 named exports in `HasseJump.Clique.Search.Two` use fixed $L\ge4,e\ge0$. Write $R$ for the maximum local profile count, with default zero, and $H(r)=(r+2)^r2^{(r+1)^2}$.
+
+| Sources | Proof obligation |
+|---|---|
+| [ExpressionTwoPath](../MathProofs/HasseJump/ExpressionTwoPath.lean) [ExpressionTwoComponents](../MathProofs/HasseJump/ExpressionTwoComponents.lean) | `no_path` excludes induced paths on four vertices at palette two. Triangle freeness gives `two_steps`, equality of neighbourhoods after two edges. One orientation bit gives `local_profiles`, at most four order profiles in a component. |
+| [ExpressionTwoGuard](../MathProofs/HasseJump/ExpressionTwoGuard.lean) | `small` covers both modes. `peak_le` bounds the assembly parameter by $H(R)$. `test_iff` checks $H(R)\le H(L)(n+1)^e$ by repeated division. `allowed` bounds the exact branch even when given the empty order on failure. |
+| [ExpressionTwoExact](../MathProofs/HasseJump/ExpressionTwoExact.lean) [ExpressionTwoCost](../MathProofs/HasseJump/ExpressionTwoCost.lean) | `discover_spec` gives a valid tape. `truncated` identifies the output and least palettes after taking the minimum with three. `accepts_iff` decides thresholds through two. `exact_of_test` and `exact_of_band` give exactness on success or $B\le1$. `pts_exact_branch`, `pts_discover` and `pts_accepts` charge both branches for fixed constants. |
+
+The signed minima are specific to the admissible cuts. The distance bound depends on the supplied numbering. Neither result supplies the general FPT bound in the least palette alone for signed batches or for discovery of a minimum palette.
