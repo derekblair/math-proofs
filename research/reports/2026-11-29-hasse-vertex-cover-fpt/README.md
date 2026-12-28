@@ -206,12 +206,12 @@ claimed.
 
 ## Formalization status
 
-**Tranche 70 is PARTIAL, UNVERIFIED.** The [proposed observer](HassePairedQueries.lean)
-answers ordered queries about any positions in the paired execution.
-On the empty input, [Python](#indexing-the-full-paired-run) checked
-1,355,588 individual positions, including replays from calculated
-rows in 4,949 products and 50 divisions. A complete Lean run and
-direct observation of every individual step remain open.
+**Tranche 71 is PARTIAL, UNVERIFIED.** The [proposed interpreter](HasseFrontWrite.lean)
+uses Mathlib's compiled step on the stack prefixes exposed at a label.
+On the empty input, [Python](#compiled-steps-and-final-arithmetic-rows)
+checked 3,602,318 individual positions, including replays from
+calculated rows in 4,949 wide products and 50 divisions. A complete
+Lean run and direct observation of every individual step remain open.
 The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
 before these changes.
@@ -1895,6 +1895,71 @@ to the front of the file to shorten repeated lookups. The
 [verification record](../../../VERIFY-187.md#tranche-70-continuation-indexing-the-paired-run)
 describes the checks still pending on bakkie. Even a successful
 run would leave most individual positions unobserved.
+
+## Compiled steps and final arithmetic rows
+
+At a given control label the action word specifies a path of
+addressed stack operations. Read the [path backwards](HasseStepFront.lean)
+to obtain the initial bits it needs. A successful read prepends
+its bit to the required list for its stack. A push takes the tail
+of that list, since the next read of this bit obtains it locally.
+An empty test adds no bit. For example, a push and two successful
+pops from one stack expose just one initial bit.
+
+The proposed [suffix lemma](HasseStepSuffix.lean) starts with a
+path observed on the full stacks. Trimming the stacks anywhere
+below the required bits preserves the actions and exit label.
+The removed suffixes must be reattached to the same stacks after
+the instruction. A failed read on a trimmed stack alone would be
+insufficient evidence that the original stack was empty.
+
+For [individual steps](HasseAffineStep.lean) the program uses the
+packed traversal to discover the path. The [compiled step](HasseFrontStep.lean)
+then supplies both the next label and the new bits above each
+[unchanged suffix](HasseFrontWrite.lean). For a [repeated instruction](HasseFrontIssue.lean)
+the label and path are the same across the band. One compiled
+transition supplies the return label. The packed operations still
+check the reads and apply the writes with their full multiplicities.
+[inspect_compiled](HassePairedFront.lean) proposes the pointwise
+correspondence from the header through the transition into halt.
+
+The [last-row observer](HasseConstantSpan.lean) begins at the
+last successful factor test. For a product it reads a forward
+scan and a rewind. Division first compares and rewinds, then
+subtracts and rewinds. The observer includes the final failed
+factor test. Each [recorded passage](HasseStepPassage.lean) gives
+the words in order at every position, including the interiors of
+two constant runs per scan pair.
+
+At width $W$, find the first run longer than $W/2$ in the operand
+and the accumulator. Let $b$ be four plus the larger number of bits
+before those runs. In both directions the driver issues the low
+$b$ columns and the four highest columns individually. Each middle
+of length $W-b-4$ must pass a separate check for one repeated
+instruction returning to its own label. The group cannot contain
+any selected event.
+
+[Python](check_last_rows.py) starts each final row with the
+indexed operands and a calculated accumulator. For signed factors
+$x,y$ the low part comes from $d=\lfloor x/2\rfloor y$.
+A negative $x$ contributes another $2^{W-1}y$ in the unsigned
+prefix product, changing the highest bit precisely for odd $y$.
+For the divisions, $x=y>0$ and every proper prefix is smaller
+than $y$. The initial remainder is $\lfloor x/2\rfloor$ and
+all earlier quotient bits are zero.
+
+| Empty input | Final rows | Individual instructions | Previously seen | Distinct total including tranche 70 |
+| --- | ---: | ---: | ---: | ---: |
+| Two terms | 251 | 45,194 | 49 | 1,157,417 |
+| Halt | 4,999 | 2,246,780 | 50 | 3,602,318 |
+
+The overlaps are exactly the quotient-one writes. The full set
+of final rows also contains 23,525,118,680,413,887,924 instructions
+in constant runs. These are excluded from the individual totals.
+The [Lean driver](../../../lean/HasseCoverChecks.lean) would reach
+each final row on the live stacks after the earlier scan probes.
+The [verification record](../../../VERIFY-187.md#tranche-71-compiled-steps-and-final-arithmetic-rows)
+lists the pending bakkie checks.
 
 ## Near-optimal jump score histograms
 
