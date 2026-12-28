@@ -33,6 +33,7 @@ def solve (x : Input k × Word) : Answer :=
     (true,x.1.1 - 1 - maximum x.1,optimal (x.1,matrix (raw x.1),x.2))
   else failure
 
+omit [NeZero k] in
 theorem pts_raw : PTS M (raw (k := k)) :=
   (PTS.const k).pair (PTS.fst.pair PTS.snd.snd')
 
@@ -95,6 +96,7 @@ theorem solve_spec (all : ∀ i, i ∈ ks) (h : Valid t) (i : Word) (hi : value 
   simp only [solve,(accept_iff all h i).mpr hi,Bool.cond_true]
   exact ⟨rfl,congrArg (fun b => n-1-b) best,ans⟩
 
+omit [NeZero k] in
 theorem zero_valid (all : ∀ i, i ∈ ks) (h : Valid t) : 0 < total ks h := by
   have : IsStrictOrder _ (order h).code.rel := (order h).isPoset
   have term : t.Presents true (t.edge true) := ⟨h.parsed,h.full,fun _ _ => Iff.rfl⟩

@@ -22,6 +22,7 @@ theorem pts_root : PTS M fun x : Input k × Word => root x.1 x.2 := by
   have s := (e.pair q.snd'.snd').comp pts_stack
   exact d.pair ((PTS.le' (PTS.length' PTS.snd) m).pair (PTS.getD' s.snd' (PTS.const 0) []))
 
+omit [NeZero k] in
 theorem pts_read : PTS M fun x : Root k × ℕ => read x.1 x.2 := by
   refine pts_collect (test := fun (x : Root k × ℕ) (u : Row (Fin k)) =>
     x.1.2.1 && pass u.1 && decide (u.2 = x.2)) PTS.fst.fst' PTS.fst.snd'.snd' ?_

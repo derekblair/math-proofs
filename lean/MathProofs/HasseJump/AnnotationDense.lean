@@ -20,7 +20,8 @@ def Same (d a b : ℕ) : Prop := Int.ModEq ((2^d : ℕ) : ℤ) (a : ℤ) (b : �
 
 variable {d a b c e : ℕ}
 
-theorem Same.refl (d a : ℕ) : Same d a a := by rfl
+theorem Same.refl (d a : ℕ) : Same d a a := by
+  simp only [Same,Int.ModEq.refl]
 
 theorem Same.trans (h : Same d a b) (g : Same d b c) : Same d a c :=
   Int.ModEq.trans h g
@@ -84,8 +85,9 @@ private theorem mul_dot (d : ℕ) (x : A × Word) (ys : Entries B) (f : A × B �
       Same d (value (CountWord.times d x.2 w)) (value x.2 * value w) := by
     unfold Same
     rw [Nat.cast_mul]
-    exact CountWord.times_spec (a := (value x.2 : ℤ)) (b := (value w : ℤ))
-      (by rfl) (by rfl)
+    exact CountWord.times_spec (k := d) (x := x.2) (y := w)
+      (a := (value x.2 : ℤ)) (b := (value w : ℤ))
+      (Same.refl d (value x.2)) (Same.refl d (value w))
   induction ys with
   | nil =>
     simp only [cross,dot,List.product,List.flatMap_cons,List.flatMap_nil,List.map_nil,

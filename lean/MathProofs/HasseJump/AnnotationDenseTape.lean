@@ -89,7 +89,8 @@ theorem scan {ks : List (Fin k)} (all : ∀ i, i ∈ ks) {n : ℕ}
   unfold named
   induction t generalizing o fs with
   | empty i =>
-    refine ⟨_,rfl,pack_table all valid ?_⟩
+    let xs := literals w o (fun _ : Unit => []) (fun _ => ((blank (Fin k),0) : Row (Fin k)))
+    refine ⟨pack d (grid (Fin k) n) xs,rfl,pack_table all valid ?_⟩
     exact models_literals d 0 w o (fun _ : Unit => []) (fun _ => (blank (Fin k),0))
   | leaf v i =>
     rw [encode,List.foldl_cons,List.foldl_nil]
@@ -97,24 +98,27 @@ theorem scan {ks : List (Fin k)} (all : ∀ i, i ∈ ks) {n : ℕ}
         literals w o Counter.leafBits (leaf i) := by
       simp [candidates,colour_val]
     rw [tick,eq]
-    exact ⟨_,rfl,pack_table all valid (models_literals d 2 w o Counter.leafBits (leaf i))⟩
+    exact ⟨pack d (grid (Fin k) n) (literals w o Counter.leafBits (leaf i)),rfl,
+      pack_table all valid (models_literals d 2 w o Counter.leafBits (leaf i))⟩
   | paint i j t ih =>
     obtain ⟨x,eq,h⟩ := ih valid o fs
     rw [encode,List.foldl_append,eq,List.foldl_cons,List.foldl_nil,tick]
     simp only [candidates,colour_val,List.getD_cons_zero]
-    exact ⟨_,rfl,pack_table all valid
-      (h.send (advance (Term.recode i j) (fun _ _ => false)))⟩
+    let f := advance (Term.recode i j) (fun _ _ => false)
+    exact ⟨pack d (grid (Fin k) n) (send x f),rfl,pack_table all valid (h.send f)⟩
   | link i j t ih =>
     obtain ⟨x,eq,h⟩ := ih valid.1 o fs
     rw [encode,List.foldl_append,eq,List.foldl_cons,List.foldl_nil,tick]
     simp only [candidates,colour_val,List.getD_cons_zero]
-    exact ⟨_,rfl,pack_table all valid
-      (h.send (advance id (fun u v => decide (u = i ∧ v = j))))⟩
+    let f := advance id (fun u v => decide (u = i ∧ v = j))
+    exact ⟨pack d (grid (Fin k) n) (send x f),rfl,pack_table all valid (h.send f)⟩
   | fork l r il ir =>
     obtain ⟨x,lx,hx⟩ := il valid.1 o fs
     obtain ⟨y,ry,hy⟩ := ir valid.2.1 (o + (table ks l).width) (x :: fs)
     rw [encode,List.foldl_append,List.foldl_append,lx,ry,List.foldl_cons,List.foldl_nil]
-    refine ⟨_,Prod.ext ?_ rfl,pack_table all valid (models_fork hx hy)⟩
+    let z := o + (table ks l).width + (table ks r).width
+    refine ⟨pack d (grid (Fin k) n) (fork ks w z d x y),Prod.ext ?_ rfl,
+      pack_table all valid (models_fork hx hy)⟩
     change o + (table ks l).width + (table ks r).width + (area ks + area ks) =
       o + ((table ks l).width + (table ks r).width + (area ks + area ks))
     simp only [Nat.add_assoc]
