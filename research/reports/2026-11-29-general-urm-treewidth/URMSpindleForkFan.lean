@@ -44,7 +44,8 @@ theorem fan_spec (f : Bool → Bool → Bool) (s l r : Head) :
   induction xs generalizing g l r with
   | nil => exact ⟨rfl,rfl,rfl,rfl,le_rfl,le_rfl⟩
   | cons x xs ih =>
-    obtain ⟨a,b,c,d,e,h⟩ := ih (x::g) (putBit x l) (putBit (f xs.isEmpty x) r)
+    obtain ⟨a,b,c,d,e,h⟩ := ih (g := x::g) (l := putBit x l)
+      (r := putBit (f xs.isEmpty x) r)
     refine ⟨a.trans ?_,b.trans ?_,c.trans ?_,?_,e.trans ?_,h.trans ?_⟩
     · simp only [List.reverse_cons,List.append_assoc,List.singleton_append]
     · simp only [putBit,List.reverse_cons,List.append_assoc,List.singleton_append]
