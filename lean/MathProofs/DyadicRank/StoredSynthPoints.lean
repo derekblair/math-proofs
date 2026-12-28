@@ -27,23 +27,23 @@ variable [DecidableEq I]
 
 def assignments (q : ℕ) : List I → List (I → ZMod q)
   | [] => [fun _ => 0]
-  | i :: is =>
-    ((List.finRange q) ×ˢ assignments q is).map fun t =>
+  | i :: xs =>
+    ((List.finRange q) ×ˢ assignments q xs).map fun t =>
       Function.update t.2 i (t.1.val : ZMod q)
 
-theorem assignments_length (q : ℕ) (is : List I) :
-    (assignments q is).length = q^is.length := by
-  induction is with
+theorem assignments_length (q : ℕ) (xs : List I) :
+    (assignments q xs).length = q^xs.length := by
+  induction xs with
   | nil => simp [assignments]
-  | cons i is ih =>
+  | cons i xs ih =>
     simp only [assignments,List.length_map,List.length_product,List.length_finRange,ih,
       List.length_cons,pow_succ']
 
-theorem covered [NeZero q] (x : I → ZMod q) (is : List I) :
-    ∃ y ∈ assignments q is, ∀ j ∈ is, y j = x j := by
-  induction is with
+theorem covered [NeZero q] (x : I → ZMod q) (xs : List I) :
+    ∃ y ∈ assignments q xs, ∀ j ∈ xs, y j = x j := by
+  induction xs with
   | nil => rw [assignments]; exact ⟨_,List.mem_cons_self,by simp⟩
-  | cons i is ih =>
+  | cons i xs ih =>
     obtain ⟨y,hy,he⟩ := ih
     let a : Fin q := ⟨(x i).val,(x i).val_lt⟩
     rw [assignments]
