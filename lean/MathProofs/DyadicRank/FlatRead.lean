@@ -23,7 +23,8 @@ theorem Image.reader_eq (h : Image k a b) (i w : ℕ) :
     reader k m c b i w = a.reader i w := by
   by_cases hi : i < m
   · have hv : (cell k c b i).1.val = a.len i := congrArg Prod.fst (h.cell_eq hi)
-    have hw : (cell k c b i).2 = cursorWidth c := fetch_probes _ _ _
+    have hw : (cell k c b i).2 = cursorWidth c :=
+      fetch_probes (cursorWidth c) (k+i*cursorWidth c) b
     have hu : (fetch (cursorWidth c) (i*cursorWidth c) a.table).1.val = a.len i := rfl
     simp only [reader,Pool.reader,if_pos hi,hv,hw,hu,h.tally_eq hi.le,Compaction.tally_eq,
       fetch_probes]

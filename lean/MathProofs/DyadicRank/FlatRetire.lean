@@ -42,7 +42,8 @@ theorem Image.retire_eq (h : Image k a b) (i : ℕ) :
     t.1.1 = s.1.1 ∧ t.2 = s.2 ∧ Changed k b t.1.2 s.1.2 := by
   by_cases hi : i < m
   · have hv : (cell k c b i).1.val = a.len i := congrArg Prod.fst (h.cell_eq hi)
-    have hw : (cell k c b i).2 = cursorWidth c := Slab.fetch_probes _ _ _
+    have hw : (cell k c b i).2 = cursorWidth c :=
+      Slab.fetch_probes (cursorWidth c) (k+i*cursorWidth c) b
     simp only [retire,Compaction.retire_eq h.fits,if_pos hi,hv,hw,h.tally_eq hi.le,h.tally_eq le_rfl]
     by_cases hz : a.len i = 0
     · simp only [if_pos hz]

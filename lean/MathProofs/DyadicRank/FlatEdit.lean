@@ -50,6 +50,7 @@ theorem Image.grow (h : Image k a b) (hr : a.Room w) (x : Word w) :
     (hc.trans (Nat.le_add_right _ _))
   obtain ⟨hi',hw⟩ := h.finish (w := w) hi hu he hf
   refine ⟨⟨hi',hw⟩,?_⟩
+  dsimp only [n,p] at hright
   simp only [Flat.grow,Slab.put_probes,hright,Pool.tailSize,hg,add_zero]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat

@@ -13,7 +13,8 @@ def cell (k c : ℕ) (b : Bank) (i : ℕ) :=
 
 theorem Image.cell_eq (h : Image k a b) (hi : i < m) :
     ((cell k c b i).1.val,(cell k c b i).2) = (a.len i,cursorWidth c) :=
-  Prod.ext (congrArg Fin.val (h.table.read (h.fits.addresses hi).1)) (fetch_probes _ _ _)
+  Prod.ext (congrArg Fin.val (h.table.read (h.fits.addresses hi).1))
+    (fetch_probes (cursorWidth c) (k+i*cursorWidth c) b)
 
 def tally (k c : ℕ) (b : Bank) : ℕ → ℕ × ℕ
   | 0 => (0,0)
@@ -28,7 +29,8 @@ theorem Image.tally_eq (h : Image k a b) (hi : i ≤ m) :
   | zero => simp only [tally,Pool.pos,Nat.zero_mul]
   | succ j ih =>
     have hl : (cell k c b j).1.val = a.len j := congrArg Prod.fst (h.cell_eq hi)
-    have hp : (cell k c b j).2 = cursorWidth c := fetch_probes _ _ _
+    have hp : (cell k c b j).2 = cursorWidth c :=
+      fetch_probes (cursorWidth c) (k+j*cursorWidth c) b
     simp only [tally,ih (by omega),hl,hp,Pool.pos,Nat.succ_mul]
 
 def findGap (k c : ℕ) (b : Bank) : ℕ → ℕ → ℕ × ℕ
