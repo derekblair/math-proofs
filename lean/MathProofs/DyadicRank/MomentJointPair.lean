@@ -8,7 +8,6 @@ namespace DyadicRank.MomentJoint
 open MomentWire (Cells answerBits)
 open MomentChoice (Reply)
 open MomentDuo (Spec capacity accept decline fits saving)
-open MomentSplice (edge)
 open Route (Input)
 open Sieve Sieve.Pinned
 variable {n p M C D F G P Q : ℕ} {N : Input n} {u : Fin n} {f : Fin n → Bool} {w : Rows n p}
@@ -32,7 +31,7 @@ theorem pair_spec (hc : Closed N u f) (hp : 2 ≤ p) (hw : ∀ j, small M (w j))
     (h : answerBits n M p ≤ C)
     (hl : Spec (part N u f false) M w s C F P x)
     (hr : ∀ t, Spec (part N u f true) M w t D G Q (next t)) :
-    Spec N M w s (capacity C D (answerBits n M p)) (edge F G (answerBits n M p))
+    Spec N M w s (capacity C D (answerBits n M p)) (MomentSplice.edge F G (answerBits n M p))
       (P+Q+22*answerBits n M p) (pair x next) := by
   have hx := hl.2.2
   have hd : capacity C D (answerBits n M p) ≤ C+D :=
