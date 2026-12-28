@@ -760,3 +760,32 @@ The same script constructs the two-level lift of every increasing-label strict o
 The walks use the dense prefix counts. The script reads the path order from the named tape, decodes the slots, checks the exact bump matrix of the recovered list and reranks it. Each index is tried with and without extra high zeroes. To keep the finite test small, each term uses the reports reached anywhere at empty prefix plus an unused zero row. The replay skips zero factors and uses masked Python integers. The Lean draft uses the full palette-dependent grid and binary list arithmetic.
 
 These checks do not execute the coded tree programs, check Lean proofs or establish time bounds. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-68-drafts), [paper](../../../preprints/hasse-jump-treewidth/paper.tex) and [bakkie handoff](../../../VERIFY-196.md#tranche-68-checks).
+
+## Tranche 69 replays
+
+**PARTIAL and UNVERIFIED.** Run each script from this directory with `python3 -B`, default arguments and assertions enabled. The scripts use only finite instances. The [proof map](../../../lean/docs/hasse-jump.md#tranche-69-drafts) and [handoff](../../../VERIFY-196.md#tranche-69-checks) describe the pending machine proofs.
+
+### Searching the nonisolated vertices
+
+[The active search replay](jump_active_replay.py) keeps the original names, restores each omitted vertex with two records and compares the first passing width with the independent width routine. The 201 orders include cases on 40, 50, 64 and 80 vertices that qualify for the new exact branch. The script also checks rejection after truncating successful tapes.
+
+| Check | Count |
+|---|---|
+| Width probes | 1,127 |
+| Rounds and cells | 5,079 rounds covering 331,879 cells |
+| Comparisons with all live child pairs | 1,354 rounds with at most three incident vertices |
+| Cutoff controls | 620 comparisons at and around thresholds, including exponent zero |
+
+For larger tables the script restricts pairs using the earlier cardinality and overlap tests. The arithmetic controls compare the two thresholds and the sufficient and necessary bounds involving the width. They do not construct the large tables near those thresholds.
+
+### Writing the two counts
+
+[The digit replay](jump_encode_replay.py) compares the filtered list of digits with a reference base-two conversion for 4,128 integers of up to 2,049 bits. It tests 12,384 sufficient widths and 8,253 short widths. The latter give the residue modulo the chosen power of two. The panel size and a bound for the arithmetic in each cell are checked separately.
+
+The target tests preserve 1,225 tagged occurrences across batches built from 408 private-pair lifts. The source tests compare 7,605 weighted formulas with direct clique enumeration on up to five vertices. In 3,584 cases the count is zero and the output is empty. These tests exercise the two interfaces independently.
+
+### Renumbering the palette tables
+
+[The reader replay](jump_reader_replay.py) uses two independently shuffled directories at each of $k=1,2$. It keeps all panels and the fragment of the report and transition tables reached by the corpus. The two fragments together have 596 report addresses, 365 unary entries and 29,776 fork entries. A missing lookup fails the check.
+
+The numerical interpreter agrees with the typed dense replay on 9,460 intermediate frames, including the prefix cursor. Its 1,928 histograms also agree with direct subset enumeration, with 1,228 repeated-colour cases, 112 short widths and 40 overlong prefixes among them. The replay uses masked integers and omits zero entries. It does not materialize the full four-layer domain, run the cost-model programs, check Lean proofs or establish asymptotic bounds.
