@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–641 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–653 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -6948,6 +6948,150 @@ Here are the differences from §631, with p = 73 − 2t − s.
 | 7 | 41, 42 | 18, 17 |
 
 The replay leaf_five.py checks 37,224 multisets of contacts from sevens to sixes. Only two pass the test of fifteen neighbors, and both force the independent set of §640. The long test retains 313, 369, 293, 194 and 91 combinations at 126 through 130 edges, totaling 1,260 or 1,254 with §§263–264. Both searches of §255 remain external. The endpoint counts are unchanged. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED and both PDFs await coordinator rebuilds.
+
+---
+# A floor independent of the marks
+
+## Two exceptional deletions at 126 edges
+
+### 642   A line of slope ten
+
+Let Q be any triangle-free graph of order 34 with independence number at most eight. Delete a vertex of degree d and all its neighbors. Write c for the number of edges left. By §246 the following table gives the floors and the least possible surplus 2c + 2d² − 10d − 178. The degree is at most eight by triangle freedom and at least five by the order bound of 28 for cap seven.
+
+| Degree | Edges left | Surplus at the floor |
+| 5 | 93 | 8 |
+| 6 | 83 | 0 |
+| 7 | 74 | −2 |
+| 8 | 65 | 0 |
+
+At 126 edges the sum of the surpluses is (34 − 10) · 252 − 34 · 178 = −4 by §22. Only a seven leaving exactly 74 edges gives a negative term. There must be at least two such vertices.
+
+### 643   The extension question
+
+Consider just one of those vertices. Its deletion leaves a graph H on 26 vertices with 74 edges and cap seven. Each neighbor of the vertex gives an independent row in H. Any two rows must together meet every independent seven in H. Otherwise the seven and the two neighbors form an independent nine in Q.
+
+We shall exclude even six rows with this property. The calculation needs no information on the intersections of the rows with the marks. The distinction between the graph H itself and its possible extensions is essential here, as it was at 73 edges in §161.
+
+---
+# Two smaller deletion problems
+
+## One new family supplies the middle branch
+
+### 644   Choosing the roots
+
+At order n with e edges choose a line ad + b with (n − a) · 2e < nb. By §22 some root has 2c + 2d² < ad + b. Write q = n − d − 1. At (n,e) = (26,74) take (a,b) = (6,114), giving 2,960 < 2,964. The cap after deletion is six. For q from 18 to 23 the lower bounds are 30, 37, 44, 51, 57, 66 by §§22 and 143. Larger q are excluded. The strict inequality leaves
+
+> (q,c) = (21,51–52), (20,44–46) or (19,37–38).
+
+Only (20,46) requires a new family. For this graph take (a,b) = (7,60), giving 1,196 < 1,200. The cap after deletion is five. For q from 13 to 17 use the floors 15, 20, 25, 32, 38 of §§22–23 and 137. This leaves (15,25–27) and (14,20–22).
+
+### 645   Restoring the neighbors
+
+Start with each smaller graph in the indicated families. Restore d independent neighbors of the root. Their rows in the smaller graph are independent sets with total size e − c − d. Order them by size and then by mask, permitting equal rows. For the original cap k, every independent j-set in the smaller graph must be missed by at most k − j rows. This is sufficient too. An independent set avoiding the root consists of such a set together with some of the rows missing it, viewed as vertices. A set containing the root cannot use a neighbor.
+
+The replay computes independence numbers for all induced subsets by omitting or taking one vertex. For every subset of restored neighbors it adds their number to the independence number on the vertices they all miss. This checks the same condition as §142.
+
+---
+# Numbering the graphs of order twenty
+
+## Local lists keep the target index small
+
+### 646   The family at 46 edges
+
+Here and in §648, the first two columns specify a smaller graph family. The next two count the input numberings and those admitting a restoration. Lists count all surviving row tuples. Images count different output adjacency tables after renumbering, within that branch.
+
+| Vertices | Edges | Inputs | Used | Lists | Images |
+| 15 | 25 | 1 | 1 | 2,060 | 206 |
+| 15 | 26 | 7 | 7 | 16,820 | 5,820 |
+| 15 | 27 | 101 | 100 | 72,097 | 9,936 |
+| 14 | 20 | 1 | 1 | 12,064 | 1,431 |
+| 14 | 21 | 16 | 14 | 76,758 | 7,873 |
+| 14 | 22 | 177 | 156 | 67,604 | 9,997 |
+
+The 247,403 lists give 10,119 tables in the union. Each table must support a further check, now with five rows of total size 74 − 46 − 5 = 23.
+
+### 647   What the numbering certifies
+
+Partition the search by intervals of the first mask. For each interval supply its own list of numbered targets. The low ten bits of a code index that list. Successive five-bit fields give the source position of each target vertex. Check the order, distinct positions and adjacency on all ordered pairs. Match exactly one code to each returned tuple, in search order.
+
+The Lean source joins adjacent intervals, starting at zero and ending with no upper bound. Each target carries the required property, here the next search on that very numbering. The argument needs coverage only. It makes no assumption about uniqueness of representatives or the correctness of a canonical labeling algorithm.
+
+---
+# Six rows cannot be restored
+
+## The obstruction on 26 vertices
+
+### 648   The family at 74 edges
+
+Use the same convention as in §646. The 20-vertex family with 46 edges now appears as an input. Its 358 productive members give 4,967 lists.
+
+| Vertices | Edges | Inputs | Used | Lists | Images |
+| 21 | 51 | 4 | 4 | 1,153 | 659 |
+| 21 | 52 | 70 | 66 | 1,108 | 909 |
+| 20 | 44 | 15 | 12 | 3,403 | 1,452 |
+| 20 | 45 | 479 | 262 | 5,531 | 1,618 |
+| 20 | 46 | 10,119 | 358 | 4,967 | 1,330 |
+| 19 | 37 | 11 | 0 | 0 | 0 |
+| 19 | 38 | 417 | 28 | 5,951 | 1,545 |
+
+There are 22,113 lists and 1,625 different tables in the union.
+
+### 649   Disjoint signatures
+
+Enlarge each row of §643 to a maximal independent set in H. This preserves the pair condition. Record for each enlarged row the independent sevens it misses. Every such signature is nonempty in the replay, so no enlarged row may repeat. The required signatures must be pairwise disjoint.
+
+The replay finds maximum size four for a disjoint family on 1,382 tables and five on the other 243. The Lean source asks only for the exclusion of six. Together with §161 this raises the cut floor to 75 whenever at least six neighbors were deleted. Hence every surplus in §642 is nonnegative and 24 · 2e ≥ 34 · 178.
+
+> Every triangle-free graph of order 34 and cap eight has at least 127 edges.
+
+---
+# Restrictions on the other tests
+
+## A smaller part of the pocket and a pointwise degree equality
+
+### 650   Fifteen outsiders
+
+In the short test the whole graph Q now has at least 127 edges. The small cut in §255 needs between 75 and 79 edges inclusive. In the special case with 80 edges, the four independent centers of §250 have seven neighbors each, leaving 52 edges among the 22 outsiders.
+
+Take the independent seven I containing all six pair vertices and write D for the other fifteen outsiders. Each member of D sees I by the cap of seven. Two meeting I just once at the same vertex would be nonadjacent by triangle freedom and could replace that vertex in I. Thus at most seven have a single contact. At least 2 · 15 − 7 = 23 edges join D to I, leaving at most 29 inside D.
+
+The seventh member of I sees a center and has degree at most seven in the cut. It sends at most six edges to D. Thus the six pair vertices send at least seventeen edges to D.
+
+### 651   Saturation at the endpoints
+
+For a vertex of degree d carrying i marks put u = d + max(1,i). The degree bounds d ≤ 8 and d + i ≤ 9 give u ≤ 9. Since t counts blanks and s counts incidences, the sum of 9 − u over Q is 306 − 2e − s − t. Thus every u equals nine when s + t = 44 at 131 edges or 42 at 132 edges.
+
+All three entries at 132 edges have this equality. The excess E counts the marks beyond two on each label. It is 0, 0 and 1 in the order below, so the last entry alone has a triple. Blanks and singletons have degree eight, doubles seven and triples six.
+
+| Blanks | Singles | Incidences and counts of sixes, sevens, eights |
+| 2 | 24 | 40 gives (0, 8, 26) |
+| 3 | 23 | 39 gives (0, 8, 26) |
+| 3 | 24 | 39 gives (1, 6, 27) |
+
+---
+# The sparse interval starts at 127
+
+## What remains conditional
+
+### 652   The difference from §641
+
+At 126 edges the numbers removed at excess 0 through 4 are 70, 67, 64, 59 and 53. All 313 disappear. Of these, 312 passed §§263–264. No further numerical exclusion is counted from the new conditions on individual graphs.
+
+| Edges | In source | With the external exclusions |
+| 126 | 0 | 0 |
+| 127 | 369 | 367 |
+| 128 | 293 | 291 |
+| 129 | 194 | 193 |
+| 130 | 91 | 91 |
+| Sparse | 947 | 942 |
+| 131 | 30 | 28 |
+| 132 | 3 | 3 |
+
+The last column uses §§263–264 through 130 edges and §§192–195 at 131 edges. These are necessary conditions only.
+
+### 653   Verification scope
+
+The replay cut74.py uses replay74.cpp for the two searches and the signature test. The check floor127.py reproduces the arithmetic and the change in the parameter sets. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional range for K₄-free graphs at H(n) = 13 begins at 65. Tranche 89 is partial. Lean is UNVERIFIED and both PDFs await coordinator rebuilds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

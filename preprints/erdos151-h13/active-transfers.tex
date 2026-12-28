@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--641}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--653}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -118,7 +118,9 @@ Sections 618--631 force two trees on five triples and remove
 six more combinations at the same edge count. Sections 632--641
 give fifteen distinct neighbors for three independent sixes
 and exclude all fifteen remaining cases at excess five and
-$126$ edges.
+$126$ edges. Sections 642--653 exclude the entire $126$-edge
+case by testing six rows on graphs of order $26$ and give
+further conditions for the short and endpoint tests.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -9128,4 +9130,174 @@ Both searches of Section 255 remain external. All four formal
 tests and general Erd\H{o}s \#151 remain open. Tranche 88 is
 partial. Lean is UNVERIFIED. Both PDFs await coordinator
 rebuilds through Section 641.
+
+\section*{The unmarked obstruction (Sections 642--643)}
+
+Let $Q$ be triangle-free of order $34$ and independence number
+at most eight. For a vertex of degree $d$ let $c$ count edges
+after deleting its closed neighborhood. We have $5\le d\le8$
+by the order bound at cap seven and triangle freedom. Form
+\[
+   \sigma=2c+2d^2-10d-178.
+\]
+The floors of Section 246 give
+\[
+\begin{array}{c|rrrr}
+d &5&6&7&8\\ \hline
+\text{floor for }c&93&83&74&65\\
+\text{lower bound for }\sigma&8&0&-2&0
+\end{array}
+\]
+By Section 22 the sum of $\sigma$ is $24\cdot 2e(Q)-34\cdot178$.
+At $126$ edges it is $-4$. There must be at least two sevens
+leaving exactly $74$ edges. We exclude even one.
+
+Write $H$ for the graph left by such a deletion. It has order $26$
+and cap seven. Each neighbor of the deleted vertex sees an independent
+row in $H$. Any two of these rows together meet every independent
+seven in $H$, since otherwise we could adjoin both neighbors to that
+seven. The pair condition will fail already for six rows.
+
+\section*{Choosing the smaller families (Sections 644--645)}
+
+At order $n$ with $e$ edges, if $(n-a)2e<nb$, Section 22 supplies a
+root with $2c+2d^2<ad+b$. Write $q=n-d-1$. For $(n,e)=(26,74)$
+take $(a,b)=(6,114)$, with $2960<2964$. The cap falls to six.
+For $q=18,\ldots,23$ the floors of Sections 22 and 143 are
+$30,37,44,51,57,66$. Larger orders are impossible. The only
+possibilities below the line are
+\[
+ (21,51),(21,52),(20,44),(20,45),(20,46),(19,37),(19,38).
+\]
+For the missing family $(20,46)$ take $(a,b)=(7,60)$,
+with $1196<1200$. At cap five the floors for $q=13,\ldots,17$
+are $15,20,25,32,38$ by Sections 22--23 and 137. This leaves
+$(15,25)$ through $(15,27)$ and $(14,20)$ through $(14,22)$.
+
+For every smaller numbering restore $d$ independent neighbors of
+the root. Their rows are independent sets in the smaller graph
+with total size $e-c-d$. Sort first by size and then by mask,
+permitting repetition. For the desired cap $k$, require every
+independent $j$-set of the smaller graph to be missed by at most
+$k-j$ rows. This is necessary and sufficient, by considering an
+independent set avoiding the root and then one containing it.
+The replay computes independence numbers on induced subsets by
+omitting or taking a vertex. For each subset of rows it adds the
+number of rows to the independence number on the common missed
+vertices and compares the result to $k$.
+
+\section*{Numberings with a further condition (Sections 646--647)}
+
+Here are the counts at order $20$. Inputs are the smaller numberings,
+used inputs admit a restoration, lists are the surviving row tuples
+and images count distinct renumbered adjacency tables in each branch.
+\[
+\begin{array}{rr|rrrr}
+q&c&\text{Inputs}&\text{Used}&\text{Lists}&\text{Images}\\ \hline
+15&25&1&1&2060&206\\
+15&26&7&7&16820&5820\\
+15&27&101&100&72097&9936\\
+14&20&1&1&12064&1431\\
+14&21&16&14&76758&7873\\
+14&22&177&156&67604&9997
+\end{array}
+\]
+The $247\,403$ lists give $10\,119$ tables in the union. Each
+numbering carries the next search with five rows of total size
+$74-46-5=23$.
+
+For intervals of the first mask use separate lists of targets.
+The low ten bits of a code index the local list. Successive five-bit
+fields specify the source position of each target vertex. The
+checks require the right order, distinct positions, agreement
+of adjacency on every ordered pair and one code per returned
+tuple in search order. Join adjacent intervals from zero to the
+last interval with no upper bound. The source requires coverage
+and a proof of the indicated property on each target. No uniqueness
+of representatives or correctness of a canonical form is needed.
+
+\section*{The six-row obstruction (Sections 648--649)}
+
+At order $26$ the corresponding table is
+\[
+\begin{array}{rr|rrrr}
+q&c&\text{Inputs}&\text{Used}&\text{Lists}&\text{Images}\\ \hline
+21&51&4&4&1153&659\\
+21&52&70&66&1108&909\\
+20&44&15&12&3403&1452\\
+20&45&479&262&5531&1618\\
+20&46&10119&358&4967&1330\\
+19&37&11&0&0&0\\
+19&38&417&28&5951&1545
+\end{array}
+\]
+The $22\,113$ lists give $1625$ tables in the union. Enlarge
+each row in $H$ to a maximal independent set. This preserves
+the pair condition of Section 643. A signature records the
+independent sevens missed by the enlarged row. All signatures
+are nonempty in the replay. In particular repetitions cannot
+occur in a family with pairwise disjoint signatures.
+
+The maximum size of such a family is four on $1382$ tables and
+five on the other $243$. The Lean source tests just the exclusion
+of six. With Section 161 this gives $c\ge75$ at order $26$ when
+the root has at least six neighbors. Every $\sigma$ is therefore
+nonnegative. Since $24\cdot2e(Q)\ge34\cdot178$, we obtain
+\[
+ \boxed{e(Q)\ge127\qquad (|Q|=34,\ Q\text{ triangle-free},\
+                              \alpha(Q)\le8).}
+\]
+
+\section*{The short and endpoint tests (Sections 650--651)}
+
+The short test now requires at least $127$ edges in $Q$.
+The smaller cut in Section 255 has $75$ through $79$ edges.
+In the special case with $80$ edges, the four independent centers
+send $28$ edges to the $22$ outsiders, who therefore span $52$.
+Take the independent seven $I$ containing all six pair vertices
+and let $D$ be the other fifteen outsiders. Every vertex of $D$
+sees $I$. Two with the same sole neighbor in $I$ would be
+nonadjacent by triangle freedom and could replace that neighbor.
+Thus at most seven have a single contact, so at least
+$2\cdot15-7=23$ edges join $D$ to $I$. At most $29$ remain in $D$.
+The seventh member of $I$ sees a center and has degree at most
+seven in the cut. Hence the six pair vertices send at least
+$23-6=17$ edges to $D$.
+
+At the endpoints set $u=d+\max(1,i)$ for a vertex of degree $d$
+carrying $i$ marks. We have $d\le8$ and $d+i\le9$, so
+\[
+ u\le9,\qquad \sum(9-u)=306-2e-s-t.
+\]
+Each $u$ is nine when $s+t=44$ at $131$ edges or $42$ at $132$
+edges. All three entries at $132$ satisfy equality. Since
+$E=s+2t+p-68$ counts marks beyond two per label, the first two
+entries have only blanks, singletons and doubles. The last has
+one triple. This forces the degree counts
+\[
+\begin{array}{c|c}
+ (t,p,s)&(\#6,\#7,\#8)\\ \hline
+ (2,24,40)&(0,8,26)\\
+ (3,23,39)&(0,8,26)\\
+ (3,24,39)&(1,6,27)
+\end{array}
+\]
+
+\section*{Remaining scope (Sections 652--653)}
+
+The $313$ entries at $126$ edges in Section 641 are removed,
+with counts $70,67,64,59,53$ at excess zero through four. Of
+these, $312$ passed Sections 263--264. The source counts at
+$127$ through $130$ edges are $369,293,194,91$, totaling $947$.
+With Sections 263--264 the counts are $367,291,193,91$, totaling
+$942$. The endpoint lists retain $30$ and three entries, or
+$28$ and three with Sections 192--195. These are necessary
+conditions only.
+
+The replay \texttt{cut74.py} uses \texttt{replay74.cpp} for both
+searches and the signature test. The check \texttt{floor127.py}
+reproduces the numerical reduction. Both searches of Section 255
+remain external. All four formal tests and general Erd\H{o}s
+\#151 remain open. Tranche 89 is partial. Lean is UNVERIFIED.
+Both PDFs await coordinator rebuilds through Section 653.
 \end{document}
