@@ -34,6 +34,17 @@ theorem separate (A : SimpleGraph Point) (L : Point → Label) :
   have zero : (L x).card = 0 := (mem_filter.mp (mem_sdiff.mp j).1).2
   omega
 
+private theorem outside_four {V : Type*} [Fintype V] {G : SimpleGraph V}
+    {S U I : Finset V} (h : Thin G S 8) (sub : U ⊆ S) (inc : I ⊆ U)
+    (ind : Independent G I) (four : I.card = 4) :
+    S.card - U.card + links G I U < 14 + links G I S := by
+  have cap := h.outside_incidence (by decide) sub inc ind
+  rw [card_sdiff_of_subset sub,four] at cap
+  change S.card - U.card < 14 + links G I (S \ U) at cap
+  have part := links_split (G := G) (U := I) (show Disjoint (S \ U) U from sdiff_disjoint)
+  rw [sdiff_union_of_subset sub] at part
+  omega
+
 theorem Data.large (p : Data A L) : ∃ y, 2 ≤ spare A L y := by
   by_contra! small
   let S := univ.filter fun y => 0 < spare A L y
@@ -49,10 +60,9 @@ theorem Data.large (p : Data A L) : ∃ y, 2 ≤ spare A L y := by
   obtain ⟨x,_,adj⟩ := p.isolated
   have ind : Independent A S := (neighbors_independent p.base.thin.tf (mem_univ x)).subset
     (fun y j => mem_neighbors.mpr ⟨mem_univ _,adj y (paid y j)⟩)
-  have cap := p.base.thin.outside_incidence (by decide) (subset_univ U)
-    (show S ⊆ U from subset_union_left) ind
-  rw [card_sdiff_of_subset (subset_univ U),card_univ,Fintype.card_fin,size] at cap
-  change 34 - U.card < 14 + links A S (univ \ U) at cap
+  have cap := outside_four p.base.thin (subset_univ U)
+    (show S ⊆ U from subset_union_left) ind size
+  rw [card_univ,Fintype.card_fin] at cap
   have high := sum_le_sum (s := S) fun y j =>
     show (neighborsIn A univ y).card ≤ 7 by have := (p.low (paid y j)).2; have := paid y j; omega
   have left := sum_le_sum (s := S) fun y j => p.sees_four (paid y j)
@@ -71,8 +81,6 @@ theorem Data.large (p : Data A L) : ∃ y, 2 ≤ spare A L y := by
   rw [sum_const,smul_eq_mul] at right
   change O.card * 2 ≤ links A O S at right
   rw [links_flip] at right
-  have part := links_split (G := A) (U := S) (show Disjoint (univ \ U) U from sdiff_disjoint)
-  rw [sdiff_union_of_subset (subset_univ U)] at part
   have inc := links_mono (G := A) (U := S) (show triples L ∪ O ⊆ U from subset_union_right)
   rw [links_flip A U S,links_flip A _ S,links_split (separate A L)] at inc
   have num : U.card ≤ S.card + ((triples L).card + O.card) :=

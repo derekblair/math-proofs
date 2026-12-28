@@ -22,7 +22,7 @@ theorem impossible (h : Rows A L) (p : (once L).card = 21)
       weighted A (fun v => extra (L v).card) + 108) : False := by
   let U := supportOf fun v => extra (L v).card
   have small := small_labels h p weight (by omega)
-  obtain ⟨T,sub,shape,count,low,deg,one,three⟩ := support_profile h small weight
+  obtain ⟨T,sub,shape,count,low,deg,_,three⟩ := support_profile h small weight
   obtain ⟨x,y,ne,pair⟩ := card_eq_two.mp (show T.card = 2 by omega)
   have mx : x ∈ T := by rw [pair]; simp
   have my : y ∈ T := by rw [pair]; simp
@@ -46,7 +46,7 @@ theorem impossible (h : Rows A L) (p : (once L).card = 21)
   by_cases e : A.Adj x y
   · obtain ⟨edge,slots⟩ := joined_slots h sub shape p (three x mx) (three y my) e pair
     have := support_degrees h sub size (three x mx) (three y my) ne pair
-    exact SixJoined.joined h.thin six lo out out' (deg x mx) (deg y my) (one x mx) (one y my)
+    exact SixJoined.joined h.thin six lo out out' (deg x mx) (deg y my)
       e (by omega) (by omega) (by omega)
   have empty : mass A T = 0 := by rw [pair,DoubleSides.nonedge_mass e]
   have := DoubleSides.six_separate h.thin six lo ne out out' (deg x mx) (deg y my)

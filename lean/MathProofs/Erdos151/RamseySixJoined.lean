@@ -123,7 +123,7 @@ theorem joined (h : Thin A univ 8) (size : D.card = 6)
     (low : ∀ z ∈ D, (neighborsIn A univ z).card ≤ 7)
     (out : x ∉ D) (out' : y ∉ D)
     (dx : (neighborsIn A univ x).card ≤ 5+i) (dy : (neighborsIn A univ y).card ≤ 5+j)
-    (ix : i ≤ 1) (iy : j ≤ 1) (e : A.Adj x y)
+    (e : A.Adj x y)
     (slots : (neighborsIn A D x).card + (neighborsIn A D y).card ≤ 4)
     (need : 38+4*(i+j) ≤ 4*((neighborsIn A D x).card+(neighborsIn A D y).card+2)+mass A D)
     (budget : 12+4*(i+j)+3*(∑ z ∈ D, ((neighborsIn A univ z).card - 5)) ≤
