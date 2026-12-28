@@ -1,4 +1,4 @@
-import MathProofs.Erdos151.RamseyThree127
+import MathProofs.Erdos151.RamseySpareSix
 import MathProofs.Erdos151.RamseyEndpointGainTests
 import MathProofs.Erdos151.RamseyPocketSum
 
@@ -19,7 +19,7 @@ structure JointLimits (A : SimpleGraph Point) (L : Point → Label) (m t p s : �
   at127 : m = 254 →
     (∀ x, 6 ≤ (neighborsIn A univ x).card) ∧ (sixes A).card ≤ 3 ∧
     40 ≤ s ∧ s+2*t+p = 68+(triples L).card ∧ (triples L).card ≤ 3 ∧
-    (s = 40 → 12*t+13*(triples L).card ≤ 55) ∧
+    (s = 40 → t ≤ 3 ∧ (t = 3 → (triples L).card = 0) ∧ 12*t+13*(triples L).card ≤ 55) ∧
     (s = 41 → 24*t+13*(triples L).card ≤ 213)
 
 def SparseJoint : Prop :=
@@ -50,9 +50,19 @@ theorem SparseJoint.reduce (test : SparseJoint) : SparseFrom127 := by
     intro eq
     have m := r.mass_eq.trans eq
     have u := triple_limit127 h m
-    exact ⟨no_fives127 h.thin m (no_refund h.thin),three_sixes127 h.thin m,
+    refine ⟨no_fives127 h.thin m (no_refund h.thin),three_sixes127 h.thin m,
       floor40_127 long ok (residual_of_layer ok) m (no_refund h.thin),u.1,u.2,
-      joint_forty127 h p (covers_blanks ok) long m,forty_one127 h p (covers_blanks ok) long m⟩
+      ?_,forty_one127 h p (covers_blanks ok) long m⟩
+    intro s
+    have high := joint_forty127 h p (covers_blanks ok) long m s
+    have three := three_spare127 h p long m s
+    have four := four_spare127 h p long m s
+    refine ⟨?_,?_,high⟩
+    · by_contra! many
+      exact four (by omega) (by omega)
+    intro t
+    have := three t
+    omega
 
 end MarkSums
 open MarkSums

@@ -1,4 +1,4 @@
-"""External exclusions of (3,23,39) and (3,24,39) at both endpoints.
+"""External exclusions of (3,23,39) and (3,24,39) at 128 through 132 edges.
 
 Use §§182–195 for private rows, §469 for distance at a five, and the
 new restoration floors in endpoint_gain. This search is independent
@@ -101,7 +101,10 @@ def search(p, e):
                             assert not compatible(groups, labels, rows, adj, ds, d, h, c, mins, surplus)
     counts = tuple(stats[key] for key in ('profiles', 'graphs', 'd', 'assignments'))
     print(e, p, *counts, flush=True)
-    assert counts == {(132, 24): (38, 45, 0, 0), (131, 24): (38, 45, 11, 35),
+    assert counts == {(128, 24): (38, 45, 0, 0), (128, 23): (20, 261, 110, 0),
+                      (129, 24): (38, 45, 0, 0), (129, 23): (20, 261, 5940, 322),
+                      (130, 24): (38, 45, 7, 0), (130, 23): (20, 261, 19898, 7472),
+                      (132, 24): (38, 45, 0, 0), (131, 24): (38, 45, 11, 35),
                       (132, 23): (20, 261, 342, 1512), (131, 23): (20, 261, 9240, 10668)}[e, p]
 
 
@@ -110,6 +113,6 @@ if __name__ == '__main__':
         raise SystemExit('checks require assertions')
     print('edges, private, orbits, graphs, degree/blank choices, private assignments')
     for private in (24, 23):
-        for edges in (132, 131):
+        for edges in range(128, 133):
             search(private, edges)
-    print('No compatible private rows for either three-blank endpoint at 39 incidences.')
+    print('No compatible private rows for either three-blank profile at 39 incidences.')
