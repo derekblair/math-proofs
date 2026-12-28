@@ -980,6 +980,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMSieveInvoice \
         URMDecisionUniform \
         URMRosterMask \
+        URMRosterSide \
         URMFeedTag \
         URMFeedRow \
         URMFeedPair \
