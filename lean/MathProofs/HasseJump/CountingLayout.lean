@@ -75,8 +75,11 @@ theorem genuine (rows : List Row) :
     Bool.eq_iff_iff.mpr ((target.answer_eq_true p).trans decide_eq_true_iff.symm)
   have answers : (questions rows).map target.answer = (rows.map results).flatten := by
     rw [questions,List.map_flatten,List.map_map]
-    simp only [Function.comp_def,results,show target.answer =
-      (fun p => decide (digit 2 (countFour p.1) p.2 = 1)) from funext eq]
+    apply congrArg List.flatten
+    apply List.map_congr_left
+    intro z _
+    change z.2.map target.answer = z.2.map (fun p => decide (digit 2 (countFour p.1) p.2 = 1))
+    exact List.map_congr_left fun p _ => eq p
   have shape : lengths rows = (rows.map results).map List.length := by
     simp only [lengths,List.map_map,results,Function.comp_def,List.length_map]
   rw [answers,shape,restore_flatten]

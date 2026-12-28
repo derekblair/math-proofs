@@ -52,8 +52,9 @@ theorem evaluate_time :
   have step : PTS M R.combine := PTS.of_bool ⟨_,run,c,e,fun y =>
     Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.succ_le_succ (length_le_csize y)) _)⟩
   obtain ⟨_,finish,pf⟩ := (PTS.map' step).1
-  have layoutBound := PolyIn.comp (f := fun z : List Bool × List (List U.I) => z.2)
-    (shape.comp layout_time).2 PolyIn.self
+  have input : PolyIn (fun z : List Bool × List (List U.I) => csize z.2)
+      (fun z => csize z.2) := PolyIn.self
+  have layoutBound := PolyIn.comp (f := Prod.snd) (shape.comp layout_time).2 input
   have bounded : PolyIn
       (fun z : List Bool × List (List U.I) => csize (restore (z.2.map List.length) z.1))
       (fun z => csize z.2) :=

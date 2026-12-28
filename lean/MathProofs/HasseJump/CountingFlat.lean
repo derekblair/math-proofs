@@ -18,22 +18,22 @@ private theorem lift {t : B.I → ℕ} (h : FPTBound B t) :
 
 /-- Pay for a second construction of the questions when decoding. -/
 theorem recover {Y : Type} [Code Y] {data : B.I → A}
-    {convert : List Bool × A → Y}
-    (step : ∃ s, M.Runs convert s ∧ PolyIn s (fun z => csize z.2))
+    {decodeRows : List Bool × A → Y}
+    (step : ∃ s, M.Runs decodeRows s ∧ PolyIn s (fun z => csize z.2))
     (make : FPTComputable M B data) (size : FPTBound B (fun x => csize (data x)))
     {read : B.I × Y → List ℕ} {u : B.I × Y → ℕ}
     (finish : M.Runs read u)
     (hu : FPTBound (withList B Y) (fun z => u z + csize (read z))) :
     ∃ v, M.Runs (fun z : B.I × List Bool =>
-      read (z.1,convert (z.2,data z.1))) v ∧
+      read (z.1,decodeRows (z.2,data z.1))) v ∧
       FPTBound (withList B (List Bool)) (fun z =>
-        v z + csize (read (z.1,convert (z.2,data z.1)))) := by
+        v z + csize (read (z.1,decodeRows (z.2,data z.1)))) := by
   obtain ⟨_,ask,ht⟩ := make
-  obtain ⟨_,split,p⟩ := step
+  obtain ⟨_,sampleRows,p⟩ := step
   obtain ⟨a,first⟩ := M.fst (α := B.I) (β := List Bool)
   obtain ⟨b,last⟩ := M.snd (α := B.I) (β := List Bool)
   let D := withList B (List Bool)
-  let pair := fun z : B.I × List Bool => (z.1,convert (z.2,data z.1))
+  let pair := fun z : B.I × List Bool => (z.1,decodeRows (z.2,data z.1))
   obtain ⟨f,d,bd⟩ := hu
   have extra : FPTBound D (fun z => u (pair z) + csize (read (pair z))) :=
     ⟨f,d,fun z => bd (pair z)⟩
@@ -41,8 +41,8 @@ theorem recover {Y : Type} [Code Y] {data : B.I → A}
   have prep := sum_time (fixed D a)
     (sum_time (sum_time (fixed D b) (sum_time (fixed D a) (lift ht))) sampling)
   obtain ⟨g,e,lim⟩ := sum_time prep extra
-  have bind := M.pair first (M.comp (M.pair last (M.comp first ask)) split)
-  refine ⟨_,M.comp bind finish,g,e,fun z => le_trans ?_ (lim z)⟩
+  have stage := M.pair first (M.comp (M.pair last (M.comp first ask)) sampleRows)
+  refine ⟨_,M.comp stage finish,g,e,fun z => le_trans ?_ (lim z)⟩
   exact (Nat.add_assoc _ _ _).le
 
 end HasseJump.WeightedCNF.WordTable
