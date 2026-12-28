@@ -1,4 +1,5 @@
 import URMRoomDeck
+import URMRelaySpace
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Room.Span
 open Routing
@@ -7,9 +8,11 @@ open Memory.Frame (marks)
 variable {n m j A R p : ℕ} {v : Files} {b s : List Bool}
 
 /-- An arbitrary prefix of the selector on the actual incoming
-pack, including the free sides left by earlier calls. -/
+pack, including the free sides left by earlier calls. Allow a
+grouped boundary or any interior elementary pause. -/
 def Seen (v : Pack) (xs : List Bool) (p : ℕ) : Prop :=
-  ∃ y q, Path (beginPick xs [] v) v.work y q ∧ physical y = p
+  (∃ y q, Path (beginPick xs [] v) v.work y q ∧ physical y = p) ∨
+    ∃ i, Relay.physical (Relay.after i (Relay.entry (beginPick xs [] v))) = p
 
 def PairSeen (v : Files) (x : Wire) (p : ℕ) : Prop :=
   ∃ a c, Seen v.bank x.edges a ∧ Seen v.regs x.regs c ∧ a+c = p
@@ -27,7 +30,7 @@ def FiveSeen (u : List Bool) (v : Files) (w : Raw.Op) (p : ℕ) : Prop :=
   ∃ i k t, PairSeen v z i ∧ PairSeen x.files w.right k ∧ Seen y.files.bank e.made t ∧ i+k+t = p
 
 theorem seen_end (v : Pack) (xs : List Bool) : ∃ p, Seen v xs p :=
-  ⟨_,_,_,capture_path xs [] v,rfl⟩
+  ⟨_,Or.inl ⟨_,_,capture_path xs [] v,rfl⟩⟩
 
 theorem pair_end (v : Files) (x : Wire) : ∃ p, PairSeen v x p := by
   obtain ⟨a,h⟩ := seen_end v.bank x.edges
@@ -47,8 +50,9 @@ theorem five_end (u : List Bool) (v : Files) (w : Raw.Op) : ∃ p, FiveSeen u v 
 theorem seen_le {L d : ℕ} {a : Pack} {xs : List Bool}
     (ok : linked a d ⟨[],s⟩ []) (h : Bounded L d a) (cut : Seen a xs p) :
     p ≤ xs.length+2*L+6*d := by
-  obtain ⟨y,q,tr,rfl⟩ := cut
-  simpa only [List.length_nil,add_zero] using pick_prefix h ok xs [] tr
+  rcases cut with ⟨y,q,tr,rfl⟩ | ⟨i,rfl⟩
+  · simpa only [List.length_nil,add_zero] using pick_prefix h ok xs [] tr
+  · simpa only [List.length_nil,add_zero] using Relay.pick_prefix h ok xs [] i
 
 def bank (n m A : ℕ) := m+2*A+6*(2+(n+1))
 def regs (n m j R : ℕ) := j+2*R+6*cellBits n m

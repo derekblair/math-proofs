@@ -952,6 +952,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMRoomFiles \
         URMRoomDeck \
         URMSpanReader \
+        URMRelaySpace \
         URMSpanPicks \
         URMSpanInterior \
         URMRoomSolve \
@@ -976,6 +977,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMSieveWalk \
         URMSieveScreen \
         URMSieveSession \
+        URMSpanRetain \
         URMRoomCall \
         URMRoomWalk \
         URMRoomSession \
@@ -991,7 +993,6 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMFeedRow \
         URMFeedPair \
         URMFeedTree \
-        URMRelaySpace \
         URMRelayPin \
         URMDecisionJoin \
         URMDecisionSolver \

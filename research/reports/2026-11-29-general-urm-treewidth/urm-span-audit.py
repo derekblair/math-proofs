@@ -20,7 +20,8 @@ def load(name):
     return module
 
 
-room, needle = load("room"), load("needle")
+relay = load("relay")
+room, needle = relay.room, relay.needle
 files, control = room.files, room.control
 raw, Head, cells = room.raw, room.Head, room.cells
 
@@ -72,8 +73,9 @@ def run(m, s, r, mode, rng, stats):
             heads = (*shadow.heads, machine.rows, machine.dst)
             peak = cells(*heads)
             while machine.pc != control.HALT:
-                machine.step()
-                peak = max(peak, cells(*heads))
+                for _ in relay.actions(machine):
+                    peak = max(peak, cells(*heads))
+                    stats["selector_actions"] += 1
                 stats["selector_steps"] += 1
             assert peak <= len(flags)+2*len(self.source.live)+6*self.width
             picks.append(peak)
@@ -105,6 +107,8 @@ def run(m, s, r, mode, rng, stats):
     assert not rest and j == r+1
     retained += sum(cells(*p.heads) for p in packs)
     assert retained <= (r+2)*(limit+extra) <= reserve**2
+    session = reserve+m*(reserve+64*(a+1))
+    assert (m+1)*(r+2)*(limit+extra) <= session**2
     stats["max_retained"] = max(stats["max_retained"], retained)
     reference = raw.seq.Interpreter(m, s, bits[:t], r, Counter())
     assert reference.run(bits[t:], 1, trace.__getitem__) == trace[-1]

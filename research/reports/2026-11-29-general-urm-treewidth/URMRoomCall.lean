@@ -1,4 +1,4 @@
-import URMRoomSolve
+import URMSpanRetain
 import URMSieveRun
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Room
@@ -13,13 +13,13 @@ variable {n m r : ℕ}
 extracting the target or answering the probe. -/
 def initialCall (n m r : ℕ) (u : Sizes) (t b : List Bool) :=
   let x := Extent.recover u.exponent u.recoverEdges t
-  Solve n m r ⟨u.cell,u.edges,u.socket,x.steps⟩ x.code b
+  Span.Full n m r ⟨u.cell,u.edges,u.socket,x.steps⟩ x.code b
 
 def probeCall (n m r : ℕ) (c : Context) (q d : List Bool) :=
   let s := c.tapes
   let x := walkLoad s.timers.socket s.bank q
   let a := conditionRead s.bankTimer d x
-  Solve n m r (renewSocket s.timers a.socket) s.code a.bits
+  Span.Full n m r (renewSocket s.timers a.socket) s.code a.bits
 
 def roundCall (n m r : ℕ) (c : Context) (s q d : List Bool) :=
   let a := Decision.advance s c.tapes
@@ -29,7 +29,7 @@ def roundCall (n m r : ℕ) (c : Context) (s q d : List Bool) :=
 theorem initial_ok {t b : List Bool} (tc : t.length = tapeBits n m r)
     (bc : b.length = bankSize n m) : initialCall n m r (sizes n m) t b := by
   simp only [initialCall,sizes,Extent.recover_eq t tc]
-  exact solve tc bc
+  exact Span.full tc bc
 
 theorem probe_ok (w : Bus (n+1)) (k : Bus (m+1)) (t b : List Bool) (p : ℕ) (q d : Bus m)
     (tc : t.length = tapeBits n m r) :
@@ -40,9 +40,9 @@ theorem probe_ok (w : Bus (n+1)) (k : Bus (m+1)) (t b : List Bool) (p : ℕ) (q 
   have clock : renewSocket (kit n m r) a.socket = kit n m r := by
     simp only [a,patchBits_eq,patch_eq,renew_eq]
   simp only [probeCall,walkLoad_eq]
-  change Solve n m r (renewSocket (kit n m r) a.socket) t a.bits
+  change Span.Full n m r (renewSocket (kit n m r) a.socket) t a.bits
   rw [clock]
-  exact solve tc width
+  exact Span.full tc width
 
 theorem round_ok (w : Bus (n+1)) (k : Bus (m+1)) (t b : List Bool) (p : ℕ) (s : List Bool)
     (q d : Bus m) (tc : t.length = tapeBits n m r) :
