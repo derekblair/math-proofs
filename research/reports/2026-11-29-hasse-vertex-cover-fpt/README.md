@@ -210,7 +210,7 @@ claimed.
 answers ordered queries about any positions in the paired execution.
 On the empty input, [Python](#indexing-the-full-paired-run) checked
 1,355,588 individual positions, including replays from calculated
-rows in all 4,999 wide arithmetic calls. A complete Lean run and
+rows in 4,949 products and 50 divisions. A complete Lean run and
 direct observation of every individual step remain open.
 The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
