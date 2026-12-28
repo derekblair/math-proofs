@@ -49,6 +49,12 @@ private theorem frame (c : Code K L) (s : Store K) (v : List Bool)
     simp only [execute, actions, Function.update_of_ne (Ne.symm fresh.1),
       Function.update_comm fresh.1, a, b', d, Function.update_of_ne fresh.1, and_self]
 
+theorem Effect.untouched (h : Effect c s t pc ds) (fresh : k ∉ ds.map Prod.fst) :
+    t k = s k := by
+  have fixed := (frame c s [] (k := k) (by rw [h.2]; exact fresh)).2.2
+  rw [h.1] at fixed
+  exact fixed
+
 private theorem extend (v : ℕ → List Bool) (start : v 0 = s k)
     (fresh : k ∉ ds.map Prod.fst)
     (h : Frames c (Function.update s k (v n)) t pc ds n)

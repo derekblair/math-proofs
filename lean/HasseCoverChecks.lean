@@ -2170,16 +2170,20 @@ def checkFronts : IO Unit := do
           let ds := Replay.Actions.actions c s
           let f := Replay.Batch.front ds
           let r := frontStep prog false ds
+          let v : File Bool := [(false,x.map (fun b => (b,Span.one))),(true,y.map (fun b => (b,Span.one)))]
+          let shot := expose prog false v
           let some full := Turing.TM2.step (fun i => compile (prog i)) (cfg (some false) s)
             | throw <| IO.userError "missing compiled step"
           let ⟨_,smallValue,_⟩ := r
           let ⟨_,fullValue,_⟩ := full
-          unless r.l == full.l && smallValue == fullValue && Replay.Actions.actions c f == ds do
+          unless r.l == full.l && smallValue == fullValue && Replay.Actions.actions c f == ds &&
+              shot.result.1 == full.l && shot.result.2.2 == ds do
             throw <| IO.userError "trimmed instruction changed branch"
           for k in [false,true] do
             let tail := (s k).drop (f k).length
             let smaller := Function.update f k (f k).dropLast
             unless f k ++ tail == s k && r.stk k ++ tail == full.stk k &&
+                memory shot.result.2.1 0 k == full.stk k &&
                 ((f k).isEmpty || Replay.Actions.actions c smaller != ds) do
               throw <| IO.userError "incorrect stack frontier"
           paths := paths.insert ds ()

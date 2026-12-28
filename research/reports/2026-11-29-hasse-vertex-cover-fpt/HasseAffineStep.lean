@@ -1,4 +1,5 @@
 import HasseAffineSuffix
+import HasseFrontWrite
 
 /-! A direct observation retains the label, both compressed files
 and the addressed actions in execution order. Only the specification
@@ -23,18 +24,17 @@ def Shot.edge (x : Shot K L) : Edge K L :=
   (cfg (some x.label) (memory x.source 0), cfg x.result.1 (memory x.result.2.1 0))
 
 def expose (P : Program K L) (l : L) (v : File K) : Shot K L :=
-  ⟨l,v,compiledLiteral P l v⟩
+  ⟨l,v,compiledWrite P l v⟩
 
 theorem expose_step (P : Program K L) (l : L) (v : File K) :
     let x := expose P l v
     Turing.TM2.step (fun i => compile (P i)) x.edge.1 = some x.edge.2 ∧
     Actions.actions (P l) x.edge.1.stk = x.result.2.2 ∧
     Actions.edgeStamp P x.edge = x.code := by
-  rw [expose,compiledLiteral_eq]
-  have h := literal_effect (P l) v
+  have h := compiledWrite_effect P l v
   refine ⟨?_,h.2,?_⟩
   · change some (Turing.TM2.stepAux (compile (P l)) none (memory v 0)) =
-      some (cfg (literal (P l) v).1 (memory (literal (P l) v).2.1 0))
+      some (expose P l v).edge.2
     rw [compile_exact,h.1] <;> rfl
   · change Actions.stamp (P l) (memory v 0) = _
     rw [Actions.stamp,h.2] <;> rfl
@@ -50,8 +50,9 @@ theorem OnLog.expose {l : L} {v : File K} {a : Tally}
     let x := Batch.expose P l v
     OnLog P es t (x.commit a) ∧ es.drop a.steps = x.edge :: es.drop (x.commit a).acc.steps := by
   let x := Batch.expose P l v
-  have next : OnLog P es t (deposit a (single P l v)) :=
-    h.deposit (r := single P l v) (single_ok P l v)
+  have next : OnLog P es t (x.commit a) :=
+    h.deposit (r := (x.result.1,x.result.2.1,⟨[(Span.one,x.code)],1⟩))
+      (follows_one (compiledWrite_effect P l v))
   refine ⟨next,?_⟩
   have links : Linked P (cfg (some l) (memory v 0)) (es.drop a.steps) (cfg none t) :=
     h.remaining
