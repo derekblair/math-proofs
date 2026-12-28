@@ -147,6 +147,69 @@ def restoration(rng):
     print('restore', dict(stats))
 
 
+def universal_rows(rng):
+    """Reuse one mark bank and clear it even on rejected rows."""
+    from check_separator import discovery
+
+    stats = Counter()
+
+    def equal(h, x, y):
+        lo, hi = before(h, x, y), before(h, y, x)
+        assert (lo, hi) == (x < y, x > y)
+        return not (lo or hi)
+
+    def scan(raw):
+        n, e = len(raw), sum(map(len, raw))
+        h = n.bit_length()
+        marks = [False]*n
+        probes, columns = n, 0
+        result = []
+        for x, row in enumerate(raw):
+            c = 0
+            for y in reversed(row):
+                assert 0 <= y < n < 1 << h
+                seen = marks[y]
+                marks[y] = True
+                probes += 2
+                c = adc(h, c, 0, int(not seen))
+                columns += h
+                stats['duplicates' if seen else 'first'] += 1
+            assert c == len(set(row)) < 1 << h
+            for y in row:
+                marks[y] = False
+                probes += 1
+            assert not any(marks)
+            if equal(h, c, n-1):
+                result.append(x)
+            columns += 2*h
+        labels = discovery(raw)
+        assert result == [x for x, label in enumerate(labels) if label == S]
+        assert result == [x for x, row in enumerate(raw) if set(row) == set(range(n))-{x}]
+        assert probes == n+3*e and columns == h*(e+2*n)
+        charge = probes*(h+2)+columns
+        assert charge <= (n+1+e)*(4*h+6)
+        stats.update(hosts=1, empty=n == 0, rows=n, hubs=len(result), occurrences=e,
+                     unsorted=any(row != sorted(row) for row in raw), probes=probes,
+                     columns=columns, charge=charge)
+        stats['none' if not result else 'one' if len(result) == 1 else 'many'] += 1
+        return result
+
+    for limit, symmetric in ((4, False), (5, True)):
+        for raw in hosts(limit, symmetric, rng):
+            scan(raw)
+    # Row 1 has length n-1 but just one target. Row 2 omits vertex 0
+    # despite its length. Both true hubs must still be returned in order.
+    long = [[8, 2, 1, 4, 5, 3, 7, 6]*1024, [0]*8, [3, 6, 5, 4, 1, 7, 8]*2048,
+            [2, 8, 5, 7, 4, 0, 1, 6], [], [], [], [], []]
+    assert scan(long) == [0, 3]
+    # A greater count cannot occur on a loopless row. Exercise the
+    # reverse comparison separately at every tested nonzero width.
+    for h in range(1, 5):
+        assert not equal(h, (1 << h)-1, (1 << h)-2)
+    assert all(stats[k] for k in ('empty', 'unsorted', 'first', 'duplicates', 'none', 'one', 'many'))
+    print('universal rows', dict(stats))
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Run with assertions enabled')
@@ -154,3 +217,4 @@ if __name__ == '__main__':
     arithmetic(stream)
     prefixes(stream)
     restoration(stream)
+    universal_rows(stream)
