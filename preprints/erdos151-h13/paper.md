@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–449 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–467 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -4895,6 +4895,184 @@ Thus at least three contacts go to T. The three full groups require at least 24 
 ### 449   Remaining tests
 
 Remove (5,20,39), (5,21,39) and (6,21,42) at 127 edges and (5,21,39) at 128 edges. The long test now lists 401, 389, 308, 201 and 94 combinations at 126 through 130 edges. The total is 1,393 in source or 1,387 with §§263–264. At 128 edges the list still permits (5,20,39) and (6,21,41). These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# Five blanks at 128 edges
+
+## Delete the triple before counting common neighbors
+
+### 450   Eleven choices of edge counts
+
+Take e = 128 and (t,p,s) = (5,20,39). Keep the notation of §442, call the triple x and put K = H − J. The deficit off U is now S − 56. Section 438 gives
+
+> w = 4a + M ≥ max(38 + 4i, 2 + 5i + 3H).
+
+Repeat §443 with this change, taking N even and K ≤ 2z. Trying J after both weight bounds and 6M ≤ 120 + 4H gives 706 comparisons. The 33 remaining tuples (i,a,M,N,F,J,H) have eleven distinct choices of (i,a,N,F). Write f(v) for the number of neighbors of v in B, for v in Z. Thus f(v) ≤ h(v) + i.
+
+### 451   A cycle on four doubles
+
+Seventeen tuples have i = 0, z = 4 or 5 and N ≥ 2z. In each,
+
+> F > a(z − 3),     2K + 2z < 2F + N + 4.
+
+Some member of B sees an independent set I of size z − 2 in Z. The two remaining vertices in Z are nonadjacent, since otherwise there are at most 1 + |I| edges. They share at least r = N/2 − |I| ≥ 2 neighbors in I.
+
+Delete x and its neighbors. The remaining 28 vertices include Z and have independence cap seven. Deleting two nonadjacent vertices and their neighbors leaves at most seventeen by independence cap five. Thus a nonadjacent pair with c common neighbors has degree sum at least 9 + c. On Z the remaining degrees are at most 5 + h(v) − f(v). Apply the bound first to the pair outside I and then to two of their common neighbors in I. In the sum of h − f they give at least r − 1 and one respectively. All other terms are nonnegative. Thus K ≥ F + r, impossible.
+
+---
+
+# The path and the stars
+
+## Count the common neighbors on the other side
+
+### 452   Two complementary pairs
+
+The last tuple with i = 0 has a = z = 4, N = 6, F = 8 and J = 4. Each vertex of Z sees two in B. Since N > z there is a path of length two in Z. Its ends see the same pair in B, complementary to the pair seen by the middle vertex. The first pair shares x and the two ends, the second x and the middle vertex. Section 391 gives J ≥ 3 + 2.
+
+### 453   When the triple has degree six
+
+The fifteen tuples with i = 1 have z = 3 twice and z = 4 thirteen times. In each F ≥ 9, F > a(z − 2) and N ≥ 2(z − 1). Some member of B sees z − 1 independent vertices in Z, forcing a star with N = 2(z − 1). At z = 3 the center and one leaf see at most five members of B between them, the other leaf at most three.
+
+At z = 4 the tuples with N = 6 give F ≥ 10 and J ≤ 5. If the center sees d in B, each leaf sees at most min(3,4 − d). Thus d = 1 and all leaves see the same three. Each pair among the three shares x and the three leaves. Summing §391 gives 2J ≥ 12. This completes the exclusion. By §§166, 304 and 441 five or more blanks at 128 edges require at least forty incidences.
+
+The check eight128.py tries the eleven choices with all labeled triangle-free graphs on Z, giving 155 cases. It lists 754 ways for members of B to see independent sets with total F and f(v) ≤ 2 + i. Of 29,124 assignments on B tested against §391, the passing ones give 7,404 extensions to Z with the required sums and f(v) ≤ h(v) + i. All fail the pair test of §451 after deleting x and its neighbors.
+
+---
+
+# Six blanks exclude a double
+
+## A restriction on shared private neighbors
+
+### 454   Two independence bounds
+
+Suppose t = 6 and p = 21. We show that no vertex d carries exactly two marks a,b. Write A,B for their private groups. Call d silent if it misses every blank. By §35 any independent three blanks see at least two distinct vertices of each small group and at least three of each full group. Otherwise adjoining two missed members gives an independent five.
+
+The blanks missed by d together with A and B also have independence cap four, by adjoining d in §35. Thus if a blank sees both r in A and w in B, any independent three blanks missed by d must see r or w. Indeed r,w are nonadjacent by triangle freedom.
+
+As in §§412–415, any free blank forces an adjacent free pair. With three blank edges some small group then costs five and misses an edge. With more edges some group costs four and misses two adjacent blanks of degree at least two. Five edges would force all three groups to cost four and miss the same two free blanks, requiring 10 + 12 + 2 + 2 ≤ 24 in §412. With no free blank every group meets every blank and at most three edges fit. No blank is isolated by §414.
+
+### 455   A matching with two free blanks
+
+With three edges the blanks form a matching. If two are free, the small groups cost at most sixteen in all and each costs at least five. All three cannot cost five, since both free blanks would miss all three, violating §412. Thus the costs are 5,5,6 and each free blank has one place left.
+
+A silent d requires two small groups costing at least twelve together by §§60 and 63. If d meets a blank, the two missed groups of cost five must give its marks. The other free blank is then isolated among the five missed blanks and A,B. Removing it leaves ten vertices of independence cap three, impossible.
+
+---
+
+# Three colors on six blanks
+
+## The matching and the path
+
+### 456   A matching with no free blank
+
+All six blanks now meet every small group exactly once, since the three full groups need 24 contacts. Both A and B are small by §63. Color each blank by its neighbor in A, and separately in B. Adjacent blanks have different colors in each group. No independent three have the same color by §454.
+
+Name the blank edges xf, yl and uv. Applying §454 at u to the triple f,l,v shows, up to symmetry, that f,u have the same A color. They then force f,v to have the same B color. Indeed at f try the triples x,l,v and x,y,v. Both miss its A neighbor. Its B neighbor misses x and cannot see both l and y, so it must see v.
+
+Apply the same rule at v to this B color shared with f. Now v,x share an A color. Thus y,l avoid both A colors used by f,u and v,x, leaving just one for this edge.
+
+### 457   A path and a separate edge
+
+With four edges there are two adjacent free blanks x,y of degree two and four of degree one. Write f,x,y,l for the path and uv for the other edge. Each blank meets the full groups at most four times. At a leaf reserve one place for its blank neighbor and three for the small groups. At a center reserve two for blank neighbors and one free place, plus either a small group contact or a second free place by §412.
+
+Thus each blank meets the full groups four times and each full group costs eight. Each leaf meets every small group exactly once. Each center has at most one contact in all with the small groups.
+
+---
+
+# The separate edge
+
+## Both ends must share a private neighbor with a path leaf
+
+### 458   The full groups
+
+In each full group four blanks have distinct single contacts and two have two each by §35. For a blank seeing two members, the blanks seeing just one of these apiece must be adjacent. Otherwise the three blanks violate §454.
+
+If f has two contacts, those single contacts occur at y,l or u,v since f is adjacent to x. In the latter case the other blank with two contacts must also repeat u,v, since no edge on x,y,l avoids both that blank and its neighbors. The two blanks with two contacts and u then violate §454. Hence f,l together see at most two members. Each of u,v sees a member they miss.
+
+Thus u shares a neighbor with f or l in a small group among A,B. Otherwise choose neighbors of u in both groups missed by f,l. Both miss v, violating §454. The same holds for v.
+
+### 459   The two centers
+
+Sharing at f,u in a small group forces y to meet that group by §454. Sharing at l,u forces x to do so. If d sees x, then x misses each small group among A,B. Indeed if x has a small group contact it has just one place left, so d must supply both other small marks. Hence u,v must both share at f, in different groups. This requires two small group contacts at y.
+
+Thus d is silent, so A,B are small. Suppose f,u share in A. Then y meets A and misses B. At f the triple l,x,v misses its A neighbor. Its B neighbor misses x and cannot see v since that would force y to meet B. Hence f,l share in B. Now v cannot share there, so l,v share in A. The adjacent centers both need the third member of A by triangle freedom and §454 applied to f,y,u and l,x,v. This contradiction excludes d. In particular 41 incidences are impossible since the seven positive vertices must carry at least 21 marks.
+
+---
+
+# The six-blank limit
+
+## A parity obstruction on seven triples
+
+### 460   At most twenty private vertices
+
+For 126 ≤ e ≤ 130 a passing layer with six blanks has p ≤ 21 by §56. At equality §§454–459 leave seven vertices with at least three marks each. Write r for the number of four-mark labels. Then s = 42 + r. The deficit bound of §228 gives
+
+> r(264 − 2e) + 4e + 4(75 + r) ≤ 816.
+
+Already r = 1 requires 568 + 2e ≤ 816. Thus all seven are triples. At 126 edges this contradicts §§342–346, and at 127 edges §448 applies. At 128 or more edges every triple sees another by §371. Each sees at most one by §416, giving odd degree sum seven. Hence p ≤ 20 throughout the interval, independently of the incidence count.
+
+### 461   Return to five blanks
+
+Now take (t,p,s) = (5,21,39) in the long test. Use P,R,G,q,w from §§307–308. Put C = P + R and let δ be the deficit off the eight positive vertices. We have C ≥ 33 since P ≥ p + 12. The second weight inequality of §308 uses only s = 39 and the blank degree bound, so it still gives
+
+> w ≥ C − 2 + 2G ≥ C − 2 + 4q + 6δ.
+
+A four-mark label costs three in q and forces w ≤ 36 as in §438, impossible. Thus there are two triples x,y and six doubles D. We prove w < C + 2 + 4q. This will force δ = 0. Suppose to the contrary that w ≥ C + 2 + 4q. Since w is even we have w ≥ 36 + 4q.
+
+---
+
+# Two triples and six doubles
+
+## What fits on three marks
+
+### 462   Two costs at the blanks
+
+For the label of a triple let g count private vertices on its marks and k count doubles in D with both marks there. Each of the three rows has at most six entries supported on these marks by §35. Counting as in §282 gives g + 2k ≤ 15 after reserving three places for the triple. We claim g + k ≤ 12 if C ≤ 36.
+
+Otherwise g ≥ 11, so at least two of the three private groups are full. Some triple with these marks must see a blank. Indeed, if all its copies miss the blanks, then the five blanks, the g private vertices and the k doubles admit no independent six by adjoining a copy in §35. This gives at most seventeen vertices, too few. A contact adds one to P above the baseline on each full group there, since each already needs six private contacts. It also adds two to R. Hence C ≥ 33 + 2 + 2.
+
+If C ≤ 34 all six doubles have distinct labels. A repeated label has at least five private vertices on its two marks, since the other four have at most sixteen. By §182 its copies together need at least 5 + 5 − 8 = 2 contacts with blanks.
+
+### 463   Nonadjacent triples
+
+Write B,E for the neighborhoods in D of x,y, of sizes a,b. Let i,j be the degrees of x,y above five, so q = i + j. Write M for twice the edges in D. If x,y are nonadjacent, §439 gives w = 4(a + b) + M < 38 + 4q. Thus w = 36 + 4q and C ≤ 34.
+
+Put z = 6 − |B ∪ E|. Since |B ∩ E| ≤ q we have M ≥ 12 + 4z. If z = 0, all edges cross from B to D outside B. At least two vertices there see two or more in B, since otherwise at most a + (6 − a) − 1 edges fit. Each such vertex must use two marks of x, since two distinct labels in B cover the three opposite marks. Both vertices belong to E, so their labels together force y complementary to x. Now the two slot bounds give 21 + 2 · 6 ≤ 30.
+
+---
+
+# The doubles missed by both triples
+
+## When the two sides are complementary
+
+### 464   A matching on four vertices
+
+If z > 0 in §463, a common neighbor would see only the z missed vertices in D and deletion gives M ≤ 12 + 2z. Thus B,E are disjoint. Then M = 12 + 4(z + q) ≤ 18 forces z = 1, q = 0 and M ≥ 16. Say a ≥ 3. Each vertex outside B in D sees at most two in B by §391. At most two edges fit among those outside, so all three must see two in B. Their labels fit the three marks of x, making them independent, impossible.
+
+Hence x,y are adjacent and their labels complementary. Now w = 4(a + b + 2) + M. Write k,l for the two counts of fitting doubles. Then a + b ≤ k + l ≤ 4 by §462 since the private counts add to 21. At a + b = 4 we need C ≥ 37, forcing q = 0 and M ≥ 16. Every fitting double lies in S = B ∪ E. At least one side has g ≥ 11. Its fitting doubles are distinct in label, since a repeated pair permits at most six private vertices on its marks by §282. Thus each vertex outside S sees at most one on this side and at most two on the other.
+
+Each vertex of S sees at most one within S by §391, since it already shares its triple with the opposite triple. If the other two doubles are adjacent, they have at most four contacts into S together, giving M ≤ 14. Otherwise a double seeing n ≤ 3 in S leaves at most 4 − n edges there. Thus twice the edges on S plus 4n is at most fourteen. Average over the two doubles to get M ≤ 14 again.
+
+### 465   Three contacts
+
+We are left with a + b = 3, q = 0 and M = 16 or 18. Say a ≥ 2. At M = 16 we have C ≤ 34. The labels of two members of B intersect. We show in §466 that they have two common neighbors in D. Both labels there fit the marks of x. Thus k + l ≥ 4, contradicting §462.
+
+---
+
+# Eight or nine edges on six doubles
+
+## A restriction on the two remaining layers
+
+### 466   The last graph cases
+
+At M = 16 remove the two members of B. If they have one common neighbor, let u count the four remaining vertices missed by both. The two removed vertices send 5 − u edges to the four. Their common neighbor sees at most u of the four, with at most two edges among the other three. This gives at most seven edges. With no common neighbor equality requires two neighbors each and all four edges between the neighborhoods. Each neighborhood uses at least three marks by distinctness. These sets of marks are disjoint, hence exhaustive, forcing the original two labels disjoint as well.
+
+At M = 18 every double has degree at least three within D by deletion. Thus 3a ≤ 2(6 − a) by §391, so a = 2 and b = 1. Inside B ∪ E there is at most one edge as in §464. An edge would require its ends to see at least two each among the other three doubles, impossible. Thus all nine edges cross. A label in B and one in E use four marks, leaving only two for the three opposite doubles. Section 282 permits at most four private vertices on this pair, against at least five. This proves §461.
+
+### 467   Remaining tests
+
+Remove (5,20,39) at 128 edges and (6,21,41) at 128 and 129. The counts at 126 through 130 edges are 401, 389, 306, 200 and 94, totaling 1,390 in source or 1,384 with §§263–264. The lists still allow (5,21,39) at 129 and 130, now with degree eight on all 26 blanks and private vertices. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
