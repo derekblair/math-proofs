@@ -49,7 +49,7 @@ theorem watch_one (I : Input) (j : ℕ) :
       Replay.store r.2.2 = slots [] [] [] (encodeCount (count I)) := by
   obtain ⟨time, halt, final⟩ := walk_paired I Replay.selectEdge (j+1, none)
   have fold := Replay.select_fold (pairedLog I) j
-  rw [paired_log_fold] at fold
+  rw [paired_log_fold I Replay.selectEdge (j+1, none)] at fold
   exact ⟨time, fold, halt, final⟩
 
 end HasseCounting.Stack.SampleSweep.Segment

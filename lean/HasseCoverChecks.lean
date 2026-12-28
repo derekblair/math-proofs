@@ -40,8 +40,7 @@ import HasseAntichainDrain
 import HasseEntryResult
 import HasseEntrySquare
 import HasseHeaderWalk
-import HasseForkWindow
-import HassePairedMinimum
+import HassePairedPath
 import HasseEdgeMinors
 import HasseEdgeMasks
 import HasseEdgeVisitData
@@ -1717,6 +1716,25 @@ def checkRecordWindows : IO Unit := do
     let r := Segment.recordWindow I (W-8) 17
     unless checkCopyState I W (W+9) r do
       throw <| IO.userError "bounded packed replay disagrees at restoration"
+    -- Query the same states by absolute rank. Only unpack the small
+    -- header and halt states. Check both sides of the last transition.
+    let atRank := Segment.locate I
+    let T := Segment.antichainPaired n
+    let some first := Segment.cursorEdge (atRank 0)
+      | throw <| IO.userError "missing paired header"
+    let some last := Segment.cursorEdge (atRank (T-1))
+      | throw <| IO.userError "missing paired halt transition"
+    unless (decide (∀ x, first.1.stk x = slots (encodeInput I) [] [] [] x)) &&
+        atInterpolation pairedSite (atRank (Segment.entryDistance n)).1 &&
+        marksAre ((atRank (Segment.drainBoundary n)).2 (lag .kn)) G &&
+        last.1.l.isSome && last.2.l.isNone &&
+        (decide (∀ x, last.2.stk x = slots [] [] [] (encodeCount n.factorial) x)) &&
+        (Segment.cursorEdge (atRank T)).isNone &&
+        (Segment.cursorEdge (atRank (T+7))).isNone do
+      throw <| IO.userError s!"absolute paired endpoints on {n} labels"
+    for j in [0, W/2, W-8, W, W+1, W+9] do
+      unless checkCopyState I W j (atRank (start+j)) do
+        throw <| IO.userError s!"absolute paired copy at {start+j}"
     let size (x : Lagrange.Reg) := tapeSize (r.2 (lag x))
     IO.println s!"Packed n {n} records {G} blocks {table.length} start {start} empty {start+W} restored {size .pw},{size .qw},{size .t1}."
 

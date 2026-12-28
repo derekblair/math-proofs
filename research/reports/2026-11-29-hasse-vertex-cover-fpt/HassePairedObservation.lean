@@ -28,10 +28,10 @@ theorem drain_boundary (I : Input) (h : (Exec.core I).length = 0) :
     zero_interpolation I h, antichain_interpolation] at front
   exact (first_entry I h).append front
 
-def fromHeader (I : Input) (j : ℕ) : Cursor :=
+def headerCursor (I : Input) (j : ℕ) : Cursor :=
   sparseCursor (some .header) (Replay.initial Private (encodeInput I)) j
 
-private theorem from_header (I : Input) (j : ℕ) : Located I j (fromHeader I j) := by
+private theorem from_header (I : Input) (j : ℕ) : Located I j (headerCursor I j) := by
   have start : Trace pairedCode (some .header) (slots (encodeInput I) [] [] [])
       (some .header) (Replay.store (Replay.initial Private (encodeInput I))) 0 := by
     rw [Replay.initial_eq]
@@ -47,8 +47,8 @@ def locate (I : Input) (j : ℕ) : Cursor :=
     else if recordBoundary I.n ≤ j then
       let i := min (j - recordBoundary I.n) (Reader.pairWidth 0 I.n)
       recordWindow I i (j - (recordBoundary I.n + i))
-    else fromHeader I j
-  else fromHeader I j
+    else headerCursor I j
+  else headerCursor I j
 
 theorem locate_spec (I : Input) (j : ℕ) : Located I j (locate I j) := by
   unfold locate
@@ -79,11 +79,6 @@ theorem locate_walk (I : Input) (j : ℕ) :
   obtain ⟨time, saved, halt, final⟩ := watch_one I j
   refine ⟨time, saved.trans (locate_spec I j).log, ?_, halt, final⟩
   rw [saved, ← (paired_log I).2]
-  constructor
-  · intro miss
-    by_contra! lt
-    rw [List.getElem?_eq_getElem lt] at miss
-    contradiction
-  · exact List.getElem?_eq_none
+  exact List.getElem?_eq_none_iff
 
 end HasseCounting.Stack.SampleSweep.Segment

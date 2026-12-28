@@ -317,6 +317,7 @@ import HasseEntrySquare
 import HasseHeaderWalk
 import HasseStepIndex
 import HasseEntryIndex
+import HassePairedPath
 import HassePairedObservation
 import HassePairedCursor
 import HasseStepSelect
@@ -575,6 +576,7 @@ open Lean
     `HasseHeaderWalk,
     `HasseStepIndex,
     `HasseEntryIndex,
+    `HassePairedPath,
     `HassePairedObservation,
     `HassePairedCursor,
     `HasseStepSelect,
@@ -4022,6 +4024,9 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_step
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_distinct
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_pause
+#print axioms HasseCounting.Stack.SampleSweep.Segment.frame_step
+#print axioms HasseCounting.Stack.SampleSweep.Segment.full_path
+#print axioms HasseCounting.Stack.SampleSweep.Segment.full_path_zero
 #print axioms HasseCounting.Stack.SampleSweep.Segment.drain_boundary
 #print axioms HasseCounting.Stack.SampleSweep.Segment.locate_spec
 #print axioms HasseCounting.Stack.SampleSweep.Segment.locate_walk
