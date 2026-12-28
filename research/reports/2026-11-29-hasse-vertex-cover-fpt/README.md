@@ -206,16 +206,16 @@ claimed.
 
 ## Formalization status
 
-**Tranche 80 is PARTIAL, UNVERIFIED.** For every empty greedy core,
-the proposed [width proof](HasseWidthAcceptance.lean) derives the
-instruction at each offset from twelve packets fixed by the input
-size. The [index](HasseIndexedHalt.lean) would recover the complete
-step at each position of an accepted submission, even if a guide fails.
-On the empty input [Python and Node](#indexed-execution-and-width-coverage)
-checked 307,688,728,558 distinct positions individually, some from
-calculated states. The first 289,975,032,610 steps have no gap in
-coverage. There are 73,037 gaps left. Full Lean execution and
-individual observation of every step remain open.
+**Tranche 81 is PARTIAL, UNVERIFIED.** The proposed [strict reader
+proof](HasseStrictIndex.lean) gives indexed access to every compiled
+step of a regenerated submission. On an antichain this would recover
+the words of all twelve width packets. Strict acceptance of the
+unchanged guides remains open. On the empty input [Python, Node and
+C](#strict-slices-and-cube-coverage) checked 582,451,144,267,308
+distinct positions, some in parallel from calculated states. There
+is no gap in the first 582,446,611,078,478 steps. There are 73,036
+gaps left. Full Lean execution and individual observation of every
+step remain open.
 The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
 before these changes.
@@ -2529,6 +2529,86 @@ Only the first gap shrank.
 The [verification record](../../../VERIFY-187.md#tranche-80-indexed-execution-and-width-coverage)
 gives the exact missing intervals in this stage and the outstanding
 Lean and PDF checks on bakkie.
+
+## Strict slices and cube coverage
+
+**Tranche 81 is PARTIAL, UNVERIFIED.** A packet specifies an action
+sequence, together with a guide for the reader. The previous index
+could fall back to seeking from the start of the interval when the
+strict reader could not follow a guide. The new [producer](HasseBoundedOffer.lean)
+chooses a packet that fits the remaining instruction budget before it
+sends the guide. If the usual jump crosses the cut, it tries fewer
+whole rows, a shorter band and finally one instruction.
+
+### Checking an interval without a retry
+
+The proposed [strict slice](HasseStrictSlice.lean) stops after the
+requested number of steps or at first halt. Its proof applies at an
+arbitrary live file. [Repacking](HasseStrictRepack.lean) uses the
+duration of a submission and this file. An exact comparison of the
+new and old words would succeed precisely when the previous reader
+with retries accepts. This comparison can still take one lookup per
+position. The [new index](HasseStrictIndex.lean) would recover every
+compiled step using the saved bands of the regenerated packets.
+
+For an [empty greedy core](HasseStrictWidth.lean) the new packets
+would give exactly the words of the twelve packets fixed by $n$.
+The [Python calculation](check_width_polynomials.py) checks the local
+unary guards of those original packets at $n=0$, $n=1$ and $n=2+t$
+for arbitrary natural $t$. Within each cycle each register height is
+affine in the row index. At the first and last rows each tested height
+must be identically zero or have nonnegative coefficients in $t$ and
+a positive constant term. The support must agree after each band.
+All three cycles returned to their own labels after five bands.
+The duration polynomial matched the parsed width cost. This leaves
+strict acceptance of all twelve unchanged guides on the live Lean
+files open.
+
+### Independent intervals
+
+The proposed [streaming checker](HasseStreamWindows.lean) starts at
+the header for each window. It counts a position once in the union
+even if multiple windows check it. [Checking the complement](HasseStreamGaps.lean)
+would reject a wrong prediction anywhere before the stop.
+[observeRanges](HasseStrictObservation.lean) obtains the stop and the
+predictions from grouped runs, then compares each individual action
+in the union and in each gap. This can require a large packet index.
+The proof concerns what the checker would return. Individual observation
+through halt remains open.
+
+### Closing the first gap
+
+On the empty input the two earlier cube windows left rows
+$2{,}121{,}056$ through $4{,}393{,}369{,}805$ unchecked. Each row
+starts with a transfer from the counter. It copies 66,283 true bits
+and restores them, with a failed read at the end of each loop. Thus
+the 4,391,248,750 rows contain 582,143,455,538,750 instructions.
+
+[Python](check_cube_rows.py) divided that interval into 256 adjacent
+slices. It gave the [C interpreter](check_cube_rows.c) three parsed
+instructions and the entry label and heights for each slice. One bit
+of an AVX2 register represents one row. The interpreter checks the
+counter by height. For every copy and restore it reads and checks
+a bit per live row, then writes it to the other stack. It checks all
+ten heights at the entry and exit of every row. Only live rows count
+in a short final group. These observations start from calculated
+states. The earlier Node execution ran from width entry at 1,092,163
+to position 289,975,032,610.
+
+The [proposed interval proof](HasseAdjacentChecks.lean) gives the
+unique slice at each covered position. [Cube.checked](HasseCubeCoverage.lean)
+specializes Lean's individual comparison to the same boundaries.
+It does not verify the native program. The only gap left in the width
+stage comprises the three doublings, from 582,446,611,078,478 up to
+but excluding 10,774,800,961,130,038.
+
+| Stop | New positions | Distinct positions | First missing position | Gaps left |
+| --- | ---: | ---: | ---: | ---: |
+| Two terms | 582,143,455,538,750 | 582,451,012,804,533 | 582,446,611,078,478 | 6,837 |
+| First halt | 582,143,455,538,750 | 582,451,144,267,308 | 582,446,611,078,478 | 73,036 |
+
+The second row includes the first. The [verification record](../../../VERIFY-187.md#tranche-81-strict-slices-and-cube-coverage)
+describes the tests, the outstanding Lean run and the pending PDF rebuild.
 
 ## Near-optimal jump score histograms
 
