@@ -688,6 +688,10 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMExtentDrive \
         URMExtentPlay \
         URMExtentSession \
+        URMExtentReuse \
+        URMExtentDown \
+        URMExtentUp \
+        URMExtentWalk \
         URMExtentNamed \
         URMExtentSolver \
         URMExtentPrice \
