@@ -1018,6 +1018,10 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMRosterPassCost \
         URMRosterRoute \
         URMPeakHeader \
+        URMPeakCollect \
+        URMPeakStamp \
+        URMSlotMachine \
+        URMOfferWord \
         URMDecisionAdmission \
         URMDecisionSolver \
         URMSerialExact \
