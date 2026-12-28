@@ -1,4 +1,4 @@
-import URMJobTree
+import URMJobTrace
 import URMOperandInput
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.JobTape
@@ -11,15 +11,14 @@ theorem multiplier_poly : PolyCost multiplier := by
   have word := cellPoly.add (((fixed 1).add pairPoly).add ((fixed 1).add addressPoly))
   exact (((fixed 73).add ((fixed 11).times keyPoly)).add ((fixed 12).times word)).add (fixed 7)
 
-/-- This is the account for local gathers on the decoded description.
-The description is used to identify the calls in the proof. No second
-traversal is required to reserve the bound. -/
+/-- Use the job meter on the released bits. Its state projection
+is the traversal used for the program and the waiting operands. -/
 def charged (t B N q m : ℕ) (xs : List Bool) :=
   let k := Nat.log 2 q
   let n := Nat.log 2 m + 1 + B
   let o := (readOutline t k N (slotInput t N q xs).1).value
   let buf := emptyBuffer ((k+1)+(k+1)) (Selector.addrWidth N (t+1)) n m
-  treeWork (description n m o) buf
+  fee (t+1) (2*N) (Returns.boot buf (Spool.generate n m o []).out [] [] ⟨[],[]⟩,[])
 
 theorem charged_bound (t B N q m : ℕ) (xs : List Bool) (le : enoughNodes t B N q m xs) :
     let p : Dims := ⟨t,B,N,q,m⟩
@@ -28,7 +27,8 @@ theorem charged_bound (t B N q m : ℕ) (xs : List Bool) (le : enoughNodes t B N
   let n := Nat.log 2 m + 1 + B
   let o := (readOutline t k N (slotInput t N q xs).1).value
   let buf := emptyBuffer ((k+1)+(k+1)) (Selector.addrWidth N (t+1)) n m
-  exact (tree_bound n m o buf).trans (Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ le))
+  exact (fee_release n m N o le buf).le.trans
+    ((tree_bound n m o buf).trans (Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ le)))
 
 def jobs (t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 V)) :=
   charged t B td.nodeCount (Fintype.card V) td.introEdges.card (Allocation.namedInput B td a Q D)

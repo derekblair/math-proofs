@@ -35,7 +35,7 @@ theorem march_prefix (data : Script b w n m) (ok : Frames.Fits data)
     intro ok buf tail l r saved a f
     have pos := nodes_pos c
     simp only [span,march_add,march_one,tape,List.cons_append,List.append_assoc,
-      advanceTape,step,put_pair,ih ok.1,get_pair,route,dispatch,
+      advanceTape,meteredStep,step,put_pair,ih ok.1,get_pair,route,dispatch,
       Marks.Head.drive_eq,Marks.payloads_eq us ok.2,one,JobTape.gather_eq,assemble,residue,
       billed,accrued,spent,dirt,Bill.fields,Bill.pay,scriptPrice,scriptCharge,headers,nodes,
       List.length_cons,List.length_append]
@@ -45,7 +45,7 @@ theorem march_prefix (data : Script b w n m) (ok : Frames.Fits data)
     have px := nodes_pos x
     have py := nodes_pos y
     simp only [span,march_add,march_one,tape,List.cons_append,List.append_assoc,
-      advanceTape,step,put_pair,ix ok.1,iy ok.2.1,get_pair,route,List.tail_cons,List.headD,
+      advanceTape,meteredStep,step,put_pair,ix ok.1,iy ok.2.1,get_pair,route,List.tail_cons,List.headD,
       storeBlock_eq,restore_block,binary_unpack,Bill.charge,
       Marks.Head.drive_eq,Marks.payloads_eq us ok.2.2,two,JobTape.gather_eq,assemble,residue,
       billed,accrued,spent,dirt,Bill.fields,Bill.pay,scriptPrice,scriptCharge,headers,nodes,
@@ -62,7 +62,7 @@ theorem march_tape (data : Script b w n m) (ok : Frames.Fits data)
   have pos := nodes_pos data
   have ticks := span_eq data
   rw [← ticks,march_add]
-  simp only [boot,put_pair,march_prefix data ok,march_one,advanceTape,get_pair,route,dispatch,
+  simp only [boot,put_pair,march_prefix data ok,march_one,advanceTape,meteredStep,get_pair,route,dispatch,
     billed,accrued,zero_add]
     <;> congr 1 <;> congr 1 <;> congr 1 <;> omega
 

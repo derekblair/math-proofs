@@ -460,6 +460,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMJobArity \
         URMJobSpace \
         URMJobTree \
+        URMJobMeter \
+        URMJobTrace \
         URMJobInput \
         URMJobUniform \
         URMBestOracle; do

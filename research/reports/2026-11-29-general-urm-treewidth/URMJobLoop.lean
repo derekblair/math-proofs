@@ -59,12 +59,12 @@ theorem play_task (j : Linker.Task w h n m) (p : Code) (keys : List Bool)
   | use y =>
     simp only [pushTask,pushArg_eq,perform,words,one_mul,unit]
     rw [play,if_pos (by decide : (true || false) = true)]
-    simp only [get_record,decode_arg,executeArg,if_true,Bool.false_eq_true,if_false]
+    simp only [get_record,decode_arg,executeArg,if_pos (rfl : true = true),if_true,Bool.false_eq_true,if_false]
     congr 1 <;> omega
   | skip e y =>
     simp only [pushTask,pushArg_eq,perform,words,one_mul,unit]
     rw [play,if_pos (by decide : (true || true) = true)]
-    simp only [get_record,decode_arg,executeArg,if_true]
+    simp only [get_record,decode_arg,executeArg,if_pos (rfl : true = true),if_true]
     congr 1 <;> omega
   | times y j ih =>
     simp only [pushTask,ih,perform,words,Nat.succ_mul,pushArg_eq]
