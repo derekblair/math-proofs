@@ -800,6 +800,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMSpindleForkFan \
         URMSpindleFork \
         URMForkStep \
+        URMForkStepFan \
+        URMForkStepPath \
         URMSpindleSplitRead \
         URMSpindleSplitClip \
         URMSpindleSplit \
@@ -816,6 +818,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStorageControlDecrease \
         URMStorageControlRun \
         URMStorageControlPick \
+        URMRoomField \
         URMStoragePorts \
         URMStorageArithmetic \
         URMDecisionMode \
@@ -851,6 +854,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMShuttlePath \
         URMShuttleOrder \
         URMShuttleRun \
+        URMDrainStep \
+        URMDrainStepRun \
         URMShuttleCatalog \
         URMShuttleListed \
         URMMillPasses \

@@ -1,4 +1,5 @@
 import URMMillPasses
+import URMDrainStepRun
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.Mill
 open Forest.Stream.Returns (Head putBit getBit)
@@ -8,15 +9,13 @@ variable {n : ℕ}
 /-- Keep the carry only. The difference is drained through
 the failed test, including when all its bits are zero. -/
 def compareBits (xs ys : List Bool) : Bool × ℕ :=
-  let u := Shuttle.word .subtract xs ys true
-  let z := Spindle.drain ⟨u.bits,[]⟩
-  (u.carry,u.work+z.2)
+  DrainStep.word xs ys
 
 theorem compareBits_eq (x y : Bus (n+1)) :
     compareBits (List.ofFn x) (List.ofFn y) =
       ((wins n x y).value,23*(n+1)+3) := by
   have h (v : List Bool) := (Spindle.drain_eq ⟨v,[]⟩).2.1
-  simp only [compareBits,Shuttle.word_eq,pair_eq,h,expected,List.length_ofFn,wins,pairFee,Decision.gates]
+  simp only [compareBits,DrainStep.word_eq,Shuttle.word_eq,pair_eq,h,expected,List.length_ofFn,wins,pairFee,Decision.gates]
   congr 1 <;> omega
 
 def bias (xs : List Bool) :=
