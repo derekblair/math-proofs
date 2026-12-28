@@ -22,7 +22,7 @@ theorem saved (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p)
     let D := MomentFive.request o (half o N true) M w
     request o N M w + min (C-answerBits n M p) D = C+D := by
   rw [request,if_pos h]
-  exact saving (answer_le o _ M w) _
+  exact saving (answer_le o (half o N false) M w) (MomentFive.request o (half o N true) M w)
 
 set_option maxHeartbeats 1200000 in
 theorem route_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
@@ -34,7 +34,8 @@ theorem route_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
   by_cases h : test N (side o) = true
   · have hh := MomentIsland.loopless hn (side o)
     rw [request,boundary,units,route,if_pos h,if_pos h,if_pos h,if_pos h,Nat.add_mul]
-    exact pair_spec ((MomentIsland.test_iff _ _).mp h) hp (answer_le o _ M w)
+    exact pair_spec ((MomentIsland.test_iff N (side o)).mp h) hp
+      (answer_le o (part N (side o) false) M w)
       (five o _ (hh false) M w hm hw hp s) (five o _ (hh true) M w hm hw hp)
   · rw [request,boundary,units,route,if_neg h,if_neg h,if_neg h,if_neg h]
     obtain ⟨ha,hb,hc⟩ := five o N hn M w hm hw hp s

@@ -39,7 +39,7 @@ theorem combine (hn : ∀ x, x ∉ N x) (h : Separate o N d) (M : ℕ) (w : Rows
     units o N M w ≤ 3*n+2+3*Arena.entries N+z := by
   have hl := left_units hn h M w
   have he : Arena.entries (half o N false) + Arena.entries (half o N true) = Arena.entries N :=
-    MomentIsland.entries _ _
+    MomentIsland.entries N (side o)
   rw [units,if_pos ((MomentIsland.test_iff _ _).mpr h.1)]
   omega
 

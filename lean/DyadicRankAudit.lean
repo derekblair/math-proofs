@@ -5601,6 +5601,19 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 
 #print axioms DyadicRank.MomentDuo.reordered
 
+#print axioms DyadicRank.MomentDuo.five_request
+#print axioms DyadicRank.MomentDuo.reach
+#print axioms DyadicRank.MomentDuo.short_pair
+#print axioms DyadicRank.MomentDuo.tail
+
+#print axioms DyadicRank.MomentDuo.batch_le
+#print axioms DyadicRank.MomentDuo.records_sum
+#print axioms DyadicRank.MomentDuo.walks_sum
+
+#print axioms DyadicRank.MomentDuo.local_units
+#print axioms DyadicRank.MomentDuo.sum_min
+#print axioms DyadicRank.MomentDuo.additive
+
 open Lean
 
 #eval show CoreM Unit from do
@@ -5622,7 +5635,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 1106 && checked > 0 do
+  unless modules == 1109 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

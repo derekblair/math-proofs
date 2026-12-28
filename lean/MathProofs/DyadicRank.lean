@@ -995,6 +995,9 @@ import MathProofs.DyadicRank.MomentDuoStair
 import MathProofs.DyadicRank.MomentDuoHalf
 import MathProofs.DyadicRank.MomentDuoGap
 import MathProofs.DyadicRank.MomentDuoOrder
+import MathProofs.DyadicRank.MomentDuoPrefix
+import MathProofs.DyadicRank.MomentDuoAdd
+import MathProofs.DyadicRank.MomentDuoBudget
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

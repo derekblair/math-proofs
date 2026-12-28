@@ -20,9 +20,10 @@ theorem previous_le (o : Order (Fin n)) (hc : Closed N f) (b : Bool) (M : ℕ) (
       previous o N (reduced N M w) p := by
   rw [filtered hc,previous,previous,MomentRediscover.volume,MomentRediscover.volume,
     MomentFusion.volume,MomentFusion.volume,mixed_part hc b]
+  unfold MomentChoice.jobs
   exact min_le_min (rectangle (closed_reduced hc M w) b)
     (min_le_min (rectangle (closed_aug hc _) b)
-      (min_le_min (walks_le _ _ _) (MomentShelter.root_part o _ _ _ p)))
+      (min_le_min (walks_le (reduced N M w) f b) (MomentShelter.root_part o (reduced N M w) f b p)))
 
 theorem compare (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) :
     units o N M w + Arena.entries N ≤ 2*MomentFive.units o N M w := by

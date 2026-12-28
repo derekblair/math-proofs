@@ -34,7 +34,7 @@ theorem copy_eq (c : Bool) (k : Pass) (x y s t : Cells) (h : x.length = y.length
 def weave (b : ℕ) : List Bool → Pass
   | [], s, _ => (s,0)
   | c :: cs, s, t =>
-    let z := copy c (weave b cs) b s t
+    let z := copy c (fun u v => weave b cs u v) b s t
     (z.1,z.2+1)
 
 end DyadicRank.MomentSplice

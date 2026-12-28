@@ -55,7 +55,7 @@ theorem pair_spec (hc : Closed N f) (hp : 0 < p) (h : answerBits n M p ≤ C)
       refine ⟨iff_of_false (fun g => g rfl) hn,fun g => (hn g).elim,?_⟩
       rw [price]
       omega
-  · have hn : ¬ capacity C D (answerBits n M p) ≤ s.length := fun g => a ((fits h _).mp g).1
+  · have hn : ¬ capacity C D (answerBits n M p) ≤ s.length := fun g => a ((fits (D := D) h s.length).mp g).1
     have hy := (hr s).2.2
     simp only [Spec,pair,decline hl a]
     refine ⟨iff_of_false (fun g => g rfl) hn,fun g => (hn g).elim,?_⟩

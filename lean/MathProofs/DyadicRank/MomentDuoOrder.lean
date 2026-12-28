@@ -24,11 +24,12 @@ theorem reordered (o : Order (Fin n)) (hw : ∀ j, Sieve.small M (w j)) (hn : 1 
     r*quota n (Arena.entries N) r 3 < request o N M w ∧
       ∀ s : Cells, space o (reduced N M w) 3 ≤ s.length →
         r*quota n (Arena.entries N) r 3 < (run o N M w s).2 := by
+  have hh : 8 ≤ r := le_trans (by decide : 8 ≤ (2:ℕ)^23) hr
   have hc : 3^14 < r := lt_of_lt_of_le (by decide : 3^14 < (2:ℕ)^23) hr
   have hk : root o (reduced N M w) 3 < n*r^6 := by
     have hz : 0 < n*r^5 := Nat.mul_pos hn (pow_pos (by omega) _)
     exact hu.trans_lt ((Nat.mul_lt_mul_of_pos_right hc hz).trans_eq (by ring))
-  exact crossing o hw hn (by omega) he
+  exact crossing o hw hn hh he
     ⟨hl,hk.trans_le hy,hk.trans_le ha,hk.trans_le hb,hk.trans_le hx⟩ ht
 
 end DyadicRank.MomentDuo
