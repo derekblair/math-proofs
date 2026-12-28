@@ -146,8 +146,31 @@ def check(term, stats):
     return best
 
 
+def register_controls():
+    """In the no-pair branch, only the two capacity tests can discard choices."""
+    total = 0
+    for k, m in product(range(1, 4), range(5)):
+        vacant = (None,)*(2*k)
+        rows = {vacant}
+        for j, i in product(reversed(range(m)), reversed(range(k))):
+            fresh = set()
+            for row in rows:
+                for flags in product(BITS, repeat=2):
+                    out = list(row)
+                    positions = [2*i+d for d in range(2) if flags[d]]
+                    if all(out[p] is None for p in positions):
+                        for p in positions:
+                            out[p] = j
+                        fresh.add(tuple(out))
+            rows = fresh
+        assert rows == set(product([None, *range(m)], repeat=2*k))
+        total += len(rows)
+    return total
+
+
 def main():
     stats = Counter()
+    stats['register patterns'] = register_controls()
     a, b, c = [('leaf', i, i) for i in range(3)]
     ab = ('fork', a, b)
     check(('empty',), stats)
@@ -161,6 +184,7 @@ def main():
     twins = ('paint', 1, 0, ab)
     twin_rows = table(twins, [{(i, j): 0 for i, j in product(range(2), repeat=2)}],
                       Counter(), False)
+    assert len({slots for data, slots in twin_rows if not unpack(data)[0][3]}) == 3**2
     for d in BITS:
         exposed = {(data, x) for (data, slots) in twin_rows for i, side, x in slots
                    if len(slots) == 1 and i == 0 and side == d and not unpack(data)[0][3]}
