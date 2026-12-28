@@ -19,6 +19,9 @@ def number(t):
 
 
 class Tapes:
+    # Observers may require selected instructions to run individually.
+    single = frozenset()
+
     def __init__(self, state=None):
         self.s = defaultdict(list, {k: list(v) for k, v in (state or {}).items()})
         self.hist = Counter()
@@ -47,13 +50,19 @@ class Tapes:
         else:
             t.insert(0, (int(b), n))
 
+    def emit(self, z, n=1):
+        self.hist[z] += n
+
+    def can_pair(self, test, step):
+        return True
+
     def issue(self, tree, n=1):
         z, b = 1, None
         used = set()
         while True:
             op, k, *rest = tree
             if op == ".jump":
-                self.hist[z] += n
+                self.emit(z, n)
                 return b if k == "b" else k
             if n > 1:
                 assert k not in used
@@ -91,7 +100,8 @@ class Tapes:
                             if code[1] not in keys:
                                 keys.add(code[1])
                                 code = code[2][self.top(code[1])]
-                        if code[0] == ".put" and code[1] not in keys and code[3] == (".jump", None):
+                        if (code[0] == ".put" and code[1] not in keys and code[3] == (".jump", None)
+                                and self.can_pair(test, body[1])):
                             n = length
             if not self.issue(test, n):
                 return
@@ -122,14 +132,20 @@ class Tapes:
             a, i = self.s[x][0]
             b, j = self.s[y][0]
             carry, digit = divmod(a+(b ^ subtract)+c, 2)
-            n = min(i, j) if carry == c else 1
+            z = stamp(1+a, 1+b, 3+digit)
+            n = min(i, j) if carry == c and z not in self.single else 1
             self.pop(x, n)
             self.pop(y, n)
             self.push(save, digit, n)
-            self.hist[stamp(1+a, 1+b, 3+digit)] += n
+            self.emit(z, n)
             c = carry
         assert not self.s[y]
-        self.hist[5] += 1
+        self.emit(5)
+
+    def columns(self, div, w, a, b):
+        if div:
+            return divide(self.hist, w, a, b)
+        return None, multiply(self.hist, w, a, b)
 
     def arithmetic(self, op, u):
         x, y, out, f, s, r, q = (u[k] for k in "lhs rhs out factor saved result quo".split())
@@ -152,17 +168,16 @@ class Tapes:
             self.pop(y, n)
             self.push(s, b, n)
             self.push(out, 0, n)
-            self.hist[stamp(1+b, 3+b, 3)] += n
-        self.hist[5] += 1
+            self.emit(stamp(1+b, 3+b, 3), n)
+        self.emit(5)
         self.run(primitive("moveAll", s, y))
         a, b = number(self.s[f][::-1]), number(self.s[y])
         assert self.s[out] == [(0, w)]
         self.s[f] = []
-        if op == "mulFlow":
-            self.s[out] = tape(multiply(self.hist, w, a, b), w)
-        else:
-            quotient, rem = divide(self.hist, w, a, b)
-            self.s[q], self.s[out] = tape(quotient, w), tape(rem, w)
+        quotient, value = self.columns(op == "divFlow", w, a, b)
+        self.s[out] = tape(value, w)
+        if quotient is not None:
+            self.s[q] = tape(quotient, w)
         self.run(primitive("dropAll", y))
         if op == "divFlow":
             self.run(primitive("dropAll", out))

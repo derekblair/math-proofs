@@ -51,7 +51,7 @@ class GridWitness(Witness, GridMinorMachine):
         assert not any(self.stacks[k] for k in registers[3:6])
 
 
-def width_words(start):
+def width_words(start, observe=None):
     """Index checks every loop's translation and branch on the whole box.
 
     Sample the first instruction of each family on the resulting path.
@@ -70,6 +70,8 @@ def width_words(start):
         assert machine.issue(code) is branch
         assert tuple(machine.stacks[k].count for k in KEYS) == dest
         hist[machine.codes[-1]] += copies
+        if observe is not None:
+            observe(pos, machine.codes[-1], copies)
 
     def visit(node, pos, copies):
         op, *args = node
@@ -99,7 +101,7 @@ def runs(bits):
     return [(int(b), sum(1 for _ in group)) for b, group in groupby(bits)]
 
 
-def front():
+def front(observe=None):
     if not __debug__:
         raise RuntimeError("enable assertions for the paired path")
     check_primitives()
@@ -119,7 +121,12 @@ def front():
     m.run(scale)
     assert m.clock == len(m.codes)
     assert all(all(m.stacks[k]) for k in KEYS)
-    hist, end = width_words(tuple(len(m.stacks.pop(k)) for k in KEYS))
+    width_observer = None
+    if observe is not None:
+        for pos, word in enumerate(m.codes):
+            observe(pos, word, 1)
+        width_observer = lambda j, z, n: observe(m.clock+j, z, n)
+    hist, end = width_words(tuple(len(m.stacks.pop(k)) for k in KEYS), width_observer)
     hist.update(m.codes)
     state = {k: runs(v) for k, v in m.contents().items()}
     state.update({k: [(1, n)] for k, n in zip(KEYS, end, strict=True) if n})
