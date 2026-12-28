@@ -405,6 +405,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStreamMarkHead \
         URMStreamFrameRows \
         URMStreamMarkFields \
+        URMStreamMarkDevice \
         URMStreamFrameCost \
         URMStreamMarkCost \
         URMStreamMarkGroups \
