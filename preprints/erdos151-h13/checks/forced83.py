@@ -222,6 +222,9 @@ def main():
     assert stats['surviving cores'] == 10 and counts == {40: 22, 41: 40, 42: 12}
     assert stats['screens'] == 15 and stats['tuples'] == 16709
     assert stats['comparisons'] == 1_018_680_882
+    assert stats['decisions'] == 6392 and len(files) == 154
+    assert stats['peak cost'] <= LIMIT and stats['peak tuples'] <= 24
+    assert stats['peak module'] <= BATCH and stats['depth'] == 6
     for stem, source in files.items():
         path = (args.write or FAMILY)/f'Ramsey{stem}.lean'
         if args.write:
@@ -235,4 +238,6 @@ def main():
 
 
 if __name__ == '__main__':
+    if not __debug__:
+        raise SystemExit('checks require assertions')
     main()
