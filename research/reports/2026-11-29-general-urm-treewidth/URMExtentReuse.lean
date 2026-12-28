@@ -28,9 +28,7 @@ theorem ask_eq (r : ℕ) (t b : List Bool) (w : Bus (n+1)) (k : Bus (m+1))
   simp only [ask,probe_eq,fixedTest,Serial.trial_eq]
 
 theorem step_paid (p j r : ℕ) :
-    p+(5*r+1+3)+j*(5*r+1+3)+1 = p+(j+1)*(5*r+1+3)+1 := by
-  rw [Nat.succ_mul]
-  omega
+    p+(5*r+1+3)+j*(5*r+1+3)+1 = p+(j+1)*(5*r+1+3)+1 := by ring
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Extent
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Extent.ask_eq

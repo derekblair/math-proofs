@@ -33,7 +33,7 @@ theorem chain {a b c x y : List Bool} {s t : List Access}
     (h : Trace a s b x) (g : Trace b t c y) : Trace a (s ++ t) c (x ++ y) := by
   induction h with
   | done => exact g
-  | step l bit r op addr next ih =>
+  | @step l bit r op ops dst out addr next ih =>
     exact Trace.step l bit r op addr (ih g)
 
 /-- Start at the end of an arbitrary occupied prefix. An entire
