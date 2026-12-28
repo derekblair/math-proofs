@@ -41,7 +41,7 @@ theorem Cut.receipt (hc : Cut A blank (.put w x :: front) rest)
     change price (drive (beginAt #[]) (.put w x :: front)).1.data.size *
       headContacts (drive (beginAt #[]) (.put w x :: front)).1.slots
         (drive (beginAt #[]) (.put w x :: front)).1.bits w ≤ _
-    exact Eq.le (by rw [hl,hm,hd])
+    exact le_of_eq (by rw [hl,hm,hd])
   · rw [hv]
     exact ⟨q,g,f,hx⟩
 

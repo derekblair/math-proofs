@@ -31,6 +31,6 @@ theorem checkout_iff (ha : B+1 = 2^A) (hw : 0 < w) (x : Word w)
   · obtain ⟨_,_,_,h⟩ := capped_word ha hw x hs ho hi
     exact iff_of_true h.release_first.1 hs
   · rw [first_refused ha x ops (Nat.lt_of_not_ge hs)]
-    exact iff_of_false (by change none ≠ some x; exact fun h => by cases h) hs
+    exact iff_of_false (show none ≠ some x from fun h => by cases h) hs
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool
