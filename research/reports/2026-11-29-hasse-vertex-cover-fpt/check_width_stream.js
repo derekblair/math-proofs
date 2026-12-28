@@ -5,11 +5,14 @@
 // of this stage already exceeds the exact integer range of Number.
 const {readFileSync} = require("node:fs");
 const assert = require("node:assert/strict");
-const {code, entry, m, rows, resume, drain, prefixOnly} = JSON.parse(readFileSync(0, "utf8"));
+const {code, entry, m, rows, resume, drain, prefixOnly, cuts = []} = JSON.parse(readFileSync(0, "utf8"));
 const square = m*m, cube = square*m;
 assert(Number.isSafeInteger(8*cube) && 0 < rows && 2*rows <= square);
 const height = new Float64Array(10);
 let pc = entry, steps = 0;
+const checkpoints = [];
+assert(cuts.every((j, i) => prefixOnly && Number.isSafeInteger(j) &&
+    (i ? cuts[i-1] : 0) < j && j < rows));
 height[1] = m;
 
 // Keep the registers of a transfer in locals until its next empty test.
@@ -18,29 +21,25 @@ height[1] = m;
 // checks its word. No row length is used to infer a stack update.
 function transfer(word) {
     const label = pc;
-    const [src, dst, extra, yes, no] = code[label];
+    const [src, dst, extra, yes] = code[label];
     assert(src >= 0 && dst >= 0 && src !== dst && src !== extra && dst !== extra);
     assert.equal(yes, label);
     let a = height[src], b = height[dst], c = extra === -1 ? 0 : height[extra];
+    // The jump on each successful take is back to label. Keep that
+    // PC implicit while it stays unchanged. Stop on the live height,
+    // then check the number of transfers against the independent m.
     let issued = 0;
-    do {
-        let actual;
-        if (a === 0) {
-            actual = 5;
-            pc = no;
-        } else {
-            --a;
-            ++b;
-            actual = 39;
-            if (extra !== -1) {
-                ++c;
-                actual = 5*actual + 4;
-            }
-            pc = yes;
+    while (a > 0) {
+        --a;
+        ++b;
+        let actual = 39;
+        if (extra !== -1) {
+            ++c;
+            actual = 5*actual + 4;
         }
         if (actual !== word) throw new Error(`word ${actual}, expected ${word}`);
         ++issued;
-    } while (issued < m && pc === label);
+    }
     assert.equal(issued, m);
     steps += issued;
     height[src] = a;
@@ -101,6 +100,7 @@ function product(isCube, first, end) {
             ? [0, m, 1, m, m, square-j, m*j, j, 0, 0]
             : [0, m, 1, m-j, m, m*j, 0, j, 0, 0];
         assert.deepEqual(Array.from(height), expected);
+        if (isCube && j === cuts[checkpoints.length]) checkpoints.push(stop());
         if (j === end) return;
         expect(39);
         copy();
@@ -134,7 +134,7 @@ const boundary = stop();
 product(true, 0, rows);
 const front = stop();
 if (prefixOnly) {
-    console.log(JSON.stringify([boundary, front]));
+    console.log(JSON.stringify([boundary, ...checkpoints, front]));
     return;
 }
 

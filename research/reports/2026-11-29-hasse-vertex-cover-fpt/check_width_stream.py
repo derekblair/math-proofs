@@ -20,6 +20,7 @@ from check_width_route import KEYS
 
 SCRIPT = Path(__file__).with_suffix(".js")
 PREFIX_ROWS = 16*66283
+LONG_ROWS = 32*66283
 
 
 def decode(tree):
@@ -80,11 +81,12 @@ def run(path, rows):
     return windows
 
 
-def run_prefix(path, rows):
-    """Issue one continuous window from entry without either restart state."""
+def run_prefix(path, rows, cuts=()):
+    """Issue one continuous window. Only row numbers go to the interpreter."""
     data, windows, expected = schedule(path, rows)
     del data["resume"], data["drain"]
-    assert issue(dict(data, prefixOnly=True)) == expected[:2]
+    checkpoints = [schedule(path, j)[2][1] for j in cuts]
+    assert issue(dict(data, prefixOnly=True, cuts=cuts)) == [expected[0], *checkpoints, expected[1]]
     return windows[0]
 
 
@@ -120,10 +122,10 @@ def predictions(full):
         yield f"PairedTandem tail {halt-94} short {halt-1} halt {halt}."
 
 
-def extended_windows(path, base, front_window):
+def extended_windows(path, base, front_window, rows=PREFIX_ROWS):
     """Combine the live prefix with the two previously checked restarts."""
     _, old, _ = schedule(path, 66283)
-    _, expected, _ = schedule(path, PREFIX_ROWS)
+    _, expected, _ = schedule(path, rows)
     assert front_window == expected[0] and old[0][1] < front_window[1] < old[1][0]
     return [(base+a, base+b) for a, b in [front_window, *old[1:]]]
 
@@ -132,21 +134,27 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
     parser = argparse.ArgumentParser()
-    parser.add_argument("--prefix", action="store_true", help="extend the continuous prefix only")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--prefix", action="store_true", help="repeat the tranche 79 prefix")
+    mode.add_argument("--long", action="store_true", help="check both earlier stops and continue")
     args = parser.parse_args()
     paths = []
     hist, _, _ = front(on_width=paths.append)
     path, = paths
     base = sum(hist.values())-path.ticks
     assert base == prefix()[0]
-    if args.prefix:
-        windows = extended_windows(path, base, run_prefix(path, PREFIX_ROWS))
+    if args.prefix or args.long:
+        rows = LONG_ROWS if args.long else PREFIX_ROWS
+        cuts = (66283, PREFIX_ROWS) if args.long else ()
+        windows = extended_windows(path, base, run_prefix(path, rows, cuts), rows)
     else:
         windows = [(base+a, base+b) for a, b in run(path, 66283)]
-    for a, b in windows[:1] if args.prefix else windows:
+    for a, b in windows[:1] if args.prefix or args.long else windows:
         print("Checked", a, b, b-a, flush=True)
     if args.prefix:
         print("Added since tranche 78", (PREFIX_ROWS-66283)*boundaries(0, 66283)[1], flush=True)
+    if args.long:
+        print("Added since tranche 79", (LONG_ROWS-PREFIX_ROWS)*boundaries(0, 66283)[1], flush=True)
     for full in (False, True):
         print("Terms", 49 if full else 2, "added since tranche 77, distinct, missing, gaps",
               coverage(full, windows), flush=True)

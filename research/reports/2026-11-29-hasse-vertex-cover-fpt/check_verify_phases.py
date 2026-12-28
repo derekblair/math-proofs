@@ -1495,6 +1495,33 @@ class ReceiptTests(TestCase):
         with self.assertRaises(AssertionError):
             extended_windows(path, base, (0, offsets[0][1]-1))
 
+    @skipUnless(which("node"), "Node interpreter")
+    def test_width_live_cuts(self):
+        from check_width_stream import run_prefix, schedule, SCRIPT
+        from check_width_route import route
+        path = route(128, 0)
+        self.assertEqual(run_prefix(path, 4096, [1, 128, 2048, 4095]),
+                         schedule(path, 4096)[1][0])
+        for cuts in ([0], [4096], [128, 1], [128, 128], [0.5]):
+            data, _, _ = schedule(path, 4096)
+            proc = subprocess.run(["node", str(SCRIPT)], text=True, capture_output=True,
+                                  input=json.dumps(dict(data, prefixOnly=True, cuts=cuts)))
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("AssertionError", proc.stderr)
+
+    def test_long_width_union(self):
+        from check_width_route import route
+        from check_width_stream import extended_windows, coverage, schedule, LONG_ROWS
+        path = route(66283, 0)
+        _, offsets, _ = schedule(path, LONG_ROWS)
+        windows = extended_windows(path, 1092163, offsets[0], LONG_ROWS)
+        self.assertEqual(windows[0], (1092163, 289975032610))
+        self.assertEqual(windows[0][1]-149381896178, 140593136432)
+        self.assertEqual(coverage(False, windows),
+                         (307530583406, 307557265783, 3256448121114689258627586800333649, 6838))
+        self.assertEqual(coverage(True, windows),
+                         (307530583406, 307688728558, 54806021878359603266699173897109327, 73037))
+
     def test_width_packets(self):
         from check_width_packets import dense_check, packets, replay
         from check_width_route import route
