@@ -30,10 +30,10 @@ theorem double_count (p : Five A L) :
   have := p.size
   omega
 
-private theorem union_price (p : Five A L) {a b : Fin 6} (U : Finset Point)
+theorem union_price (p : Five A L) {a b : Fin 6} (U S : Finset Point) (disjoint : Disjoint U S)
     (eq : U = row L a ∪ row L b) (ten : U.card = 10) (few : mass A U ≤ 18)
     (floor : 186 ≤ mass A (univ \ U) + 2 * ∑ x ∈ univ \ U, (L x).card) :
-    (blank L).card ≤ 6 := by
+    (blank L).card + (∑ x ∈ S, weight A L x) ≤ 6 + (S ∩ twice L).card := by
   have dis : Disjoint (univ \ U) U := sdiff_disjoint
   have whole := sdiff_union_of_subset (subset_univ U)
   have both := links_join (G := A) dis
@@ -42,9 +42,15 @@ private theorem union_price (p : Five A L) {a b : Fin 6} (U : Finset Point)
   rw [whole,p.edges] at both
   rw [whole,links_self,links_flip A U (univ \ U)] at left
   have each (y : Point) (_ : y ∈ univ) :
-      (if y ∈ twice L then 1 else 0) + 9*(if y ∈ U then 1 else 0) ≤
+      (if y ∈ S then weight A L y else 0) + (if y ∈ twice L then 1 else 0) +
+        9*(if y ∈ U then 1 else 0) ≤ (if y ∈ S ∩ twice L then 1 else 0) +
       weight A L y + (if y ∈ U then (neighborsIn A univ y).card + (L y).card else 0) := by
     have := p.rows.degree y
+    by_cases j : y ∈ S
+    · have i : y ∉ U := fun m => disjoint_left.mp disjoint m j
+      simp only [mem_inter,j,true_and,if_true,if_neg i]
+      omega
+    simp only [mem_inter,j,false_and,if_false]
     by_cases i : y ∈ U
     · have pos : 0 < (L y).card := by
         rcases mem_union.mp (eq.subset i) with u|u
@@ -56,9 +62,8 @@ private theorem union_price (p : Five A L) {a b : Fin 6} (U : Finset Point)
     simp only [weight,loss,mem_two,mem_triple,if_neg i]
     split_ifs <;> omega
   have total := sum_le_sum each
-  rw [sum_add_distrib,← card_filter,filter_mem_eq_inter,univ_inter,← mul_sum,
-    ← card_filter,filter_mem_eq_inter,univ_inter,ten,sum_add_distrib,p.ten,← sum_filter,
-    filter_mem_eq_inter,univ_inter,sum_add_distrib] at total
+  simp only [sum_add_distrib,← mul_sum,← card_filter,← sum_filter,filter_mem_eq_inter,
+    univ_inter,ten,p.ten] at total
   have := p.double_count
   unfold links at left both
   omega
@@ -71,7 +76,8 @@ theorem common_three {X : Point → Finset Point}
     (row L a ∩ row L b).card ≤ 3 := by
   by_contra! high
   obtain ⟨ten,few,low⟩ := ten_cut ok r ne left right high
-  have := p.union_price _ (a := a) (b := b) rfl ten few low
+  have cost := p.union_price (row L a ∪ row L b) ∅ (by simp) (a := a) (b := b) rfl ten few low
+  simp only [sum_empty,empty_inter,card_empty] at cost
   omega
 
 end Erdos151.MarkSums.WalkDeficit.Five

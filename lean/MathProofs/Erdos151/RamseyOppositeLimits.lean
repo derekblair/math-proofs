@@ -1,7 +1,7 @@
-import MathProofs.Erdos151.RamseyOppositeCount
+import MathProofs.Erdos151.RamseyOppositeTransfer
 import MathProofs.Erdos151.RamseyWalkLimits
 
-/-! Retain the five-triple structure in the long test. At seven
+/-! Retain the five-triple structure in the long test. At six
 or more blanks, 44 incidences can no longer coexist with excess five. -/
 noncomputable section
 open Finset
@@ -19,7 +19,7 @@ def oppositeLimits (A : SimpleGraph Point) (L : Point → Label) (m t p s : ℕ)
       SideCover L K J ∧ ((twice L).card ≤ 4 + (HighSix.Full.fit L K ∩ HighSix.Full.fit L J).card ∨
         (s ≤ 43 ∧ (twice L).card ≤ 6 + (HighSix.Full.fit L K ∩ HighSix.Full.fit L J).card ∧
           ((sixes A).card = 5 → s ≤ 41)))) ∧
-    (7 ≤ t → Five.ShortPairs L ∧ s ≤ 43 ∧ t+s ≤ 51))
+    (6 ≤ t → s ≤ 43) ∧ (7 ≤ t → Five.ShortPairs L ∧ t+s ≤ 51))
 
 def SparseAfterOpposite : Prop := SparseWithLayer oppositeLimits
 
@@ -35,12 +35,13 @@ theorem SparseAfterOpposite.reduce (test : SparseAfterOpposite) : SparseAfterWal
     have q := WalkDeficit.five (of_layer g ok) (g.mass_eq.trans m) e
     obtain ⟨K,J,grid,sep⟩ := q.grid
     refine ⟨q.three_edges,fun x i => q.hit x (HighSix.mem_two.mp i),
-      fun _ k => q.copies k,⟨K,J,grid,sep,q.cover grid.cover,q.tree_counts grid sep⟩,?_⟩
+      fun _ k => q.copies k,⟨K,J,grid,sep,q.cover grid.cover,q.tree_counts grid sep⟩,
+      Five.six_blanks ok g q,?_⟩
     intro many
     have short : Five.ShortPairs L := Five.common_three ok g q many
     have := q.double_count
     have := q.high_blanks short
-    exact ⟨short,by omega,by omega⟩
+    exact ⟨short,by omega⟩
 
 end MarkSums
 open MarkSums

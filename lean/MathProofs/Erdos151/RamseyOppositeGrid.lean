@@ -34,8 +34,9 @@ def ShortPairs (L : Point → Label) : Prop :=
   ∀ a b : Fin 6, a ≠ b → (row L a).card ≤ 7 → (row L b).card ≤ 7 →
     (row L a ∩ row L b).card ≤ 3
 
-private theorem cell_three (p : Five A L) (g : Grid L K J) (short : ShortPairs L) :
-    (cls L K).card + (cls L J).card + (pool L (K ∩ J)).card ≤ 3 := by
+theorem cell_places (g : Grid L K J) :
+    ∃ a b : Fin 6, a ≠ b ∧ a ∈ K ∩ J ∧ b ∈ K ∩ J ∧
+      (cls L K).card + (cls L J).card + (pool L (K ∩ J)).card ≤ (row L a ∩ row L b).card := by
   obtain ⟨a,b,ne,eq⟩ := card_eq_two.mp g.size
   have sub : cls L K ∪ cls L J ∪ pool L (K ∩ J) ⊆ row L a ∩ row L b := by
     intro z i
@@ -63,14 +64,19 @@ private theorem cell_three (p : Five A L) (g : Grid L K J) (short : ShortPairs L
     rw [mem_cls.mp m,g.j] at two; omega
   have bound := card_le_card sub
   rw [card_union_of_disjoint dis,card_union_of_disjoint (cls_disjoint diff)] at bound
-  have row_le (v) (i : v ∈ ({a,b} : Label)) : (row L v).card ≤ 7 := by
-    have := cell_row p.rows g.k g.j (p.cover g.cover) v (eq.symm.subset i)
+  exact ⟨a,b,ne,by rw [eq]; simp,by rw [eq]; simp,bound⟩
+
+private theorem cell_three (p : Five A L) (g : Grid L K J) (short : ShortPairs L) :
+    (cls L K).card + (cls L J).card + (pool L (K ∩ J)).card ≤ 3 := by
+  obtain ⟨a,b,ne,u,v,bound⟩ := cell_places g
+  have row_le (w) (i : w ∈ K ∩ J) : (row L w).card ≤ 7 := by
+    have := cell_row p.rows g.k g.j (p.cover g.cover) w i
     have := g.size
     omega
-  exact bound.trans (short a b ne (row_le _ (mem_insert_self _ _)) (row_le _ (by simp)))
+  exact bound.trans (short a b ne (row_le _ u) (row_le _ v))
 
-theorem overlap (p : Five A L) (g : Grid L K J) (short : ShortPairs L) :
-    (fit L K ∩ fit L J).card ≤ 1 := by
+theorem cell_pools (g : Grid L K J) :
+    (fit L K ∩ fit L J).card ≤ (pool L (K ∩ J)).card + (pool L (other K ∩ other J)).card := by
   have sub : fit L K ∩ fit L J ⊆ pool L (K ∩ J) ∪ pool L (other K ∩ other J) := by
     intro z i
     obtain ⟨l,r⟩ := mem_inter.mp i
@@ -79,7 +85,11 @@ theorem overlap (p : Five A L) (g : Grid L K J) (short : ShortPairs L) :
     rcases (mem_filter.mp l).2 with u|u
     · exact mem_union_left _ (mem_filter.mpr ⟨d,(g.cell (mem_two.mp d) u s).subset⟩)
     exact mem_union_right _ (mem_filter.mpr ⟨d,(g.flip.cell (mem_two.mp d) u s.flip).subset⟩)
-  have := (card_le_card sub).trans (card_union_le _ _)
+  exact (card_le_card sub).trans (card_union_le _ _)
+
+theorem overlap (p : Five A L) (g : Grid L K J) (short : ShortPairs L) :
+    (fit L K ∩ fit L J).card ≤ 1 := by
+  have := cell_pools g
   have sz := card_union_le (block L K) (block L J)
   rw [g.cover,p.size,block_size,block_size] at sz
   have := p.cell_three g short
