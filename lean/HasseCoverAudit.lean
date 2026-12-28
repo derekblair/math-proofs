@@ -317,6 +317,9 @@ import HasseEntrySquare
 import HasseHeaderWalk
 import HasseStepIndex
 import HasseEntryIndex
+import HassePairedObservation
+import HassePairedCursor
+import HasseStepSelect
 import HasseForkWindow
 import HasseRecordBoundary
 import HassePackedRecords
@@ -572,6 +575,9 @@ open Lean
     `HasseHeaderWalk,
     `HasseStepIndex,
     `HasseEntryIndex,
+    `HassePairedObservation,
+    `HassePairedCursor,
+    `HasseStepSelect,
     `HasseForkWindow,
     `HasseRecordBoundary,
     `HassePackedRecords,
@@ -4016,6 +4022,15 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_step
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_distinct
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_pause
+#print axioms HasseCounting.Stack.SampleSweep.Segment.drain_boundary
+#print axioms HasseCounting.Stack.SampleSweep.Segment.locate_spec
+#print axioms HasseCounting.Stack.SampleSweep.Segment.locate_walk
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Located.log
+#print axioms HasseCounting.Stack.SampleSweep.Segment.sparse_cursor
+#print axioms HasseCounting.Stack.SampleSweep.Segment.packed_cursor
+#print axioms HasseCounting.Stack.Replay.select_fold
+#print axioms HasseCounting.Stack.Packed.advance_trace
+#print axioms HasseCounting.Stack.SampleSweep.Segment.watch_one
 #print axioms HasseCounting.Stack.SampleSweep.Segment.fork_trace
 #print axioms HasseCounting.Stack.SampleSweep.Segment.window_edge
 #print axioms HasseCounting.Stack.SampleSweep.Segment.first_two
