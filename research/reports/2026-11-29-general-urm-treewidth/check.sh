@@ -1095,6 +1095,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDirectTree \
         URMDirectArchive \
         URMDirectSave \
+        URMDirectControl \
+        URMDirectPrefix \
         URMDirectInput \
         URMDirectSettlement \
         URMDirectSettlementTree \
