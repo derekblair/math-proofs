@@ -37,6 +37,10 @@ private theorem pts_budget : PTS M fun y : WithSpace => Q (universeIndex y.val.1
       (min_le_right j (2*i+4))).trans y.property)
   exact run.of_eq fun _ => (powF_eq _ _).symm
 
+theorem pts_budget_power (d : ℕ) :
+    PTS M fun y : WithSpace => Q (universeIndex y.val.1.val.2.1)^d :=
+  (pts_budget (M := M)).pow d
+
 theorem pts_improve : PTS M fun y : WithSpace => improve y.val.1 := by
   have v : PTS M fun y : WithSpace => y.val := PTS.ident.recode fun _ => rfl
   have x : PTS M fun y : WithSpace => y.val.1.val := v.fst'.recode fun _ => rfl
