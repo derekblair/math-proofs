@@ -22,32 +22,7 @@ structure Balance (A : SimpleGraph Point) : Prop where
   exact_row : ∀ x, (neighborsIn A univ x).card + 2*(neighborsIn A (sixes A) x).card +
     (neighborsIn A (sevens A) x).card = 11 + (if x ∈ sixes A then 1 else 0)
 
-private theorem demand (h : Thin A univ 8) (m : mass A univ = 252)
-    (few : (sevens A).card ≤ 8) (x : Point) :
-    11 + (if x ∈ low A then 1 else 0) ≤
-      (neighborsIn A univ x).card + ∑ y ∈ neighborsIn A univ x, loss A y := by
-  have := around h x
-  have := deficit_line h x
-  split
-  next i =>
-    have bound := mem_low.mp i
-    have := min_five h x
-    have eq := h.mass_split (mem_univ x)
-    by_cases six : (neighborsIn A univ x).card = 6
-    · have ne : mass A (dual A univ x) ≠ 166 := by
-        intro cut
-        have := sevens_needed h six cut
-        omega
-      omega
-    have size : (dual A univ x).card = 28 := by
-      have n := dual_size (G := A) (mem_univ x)
-      rw [card_univ,Fintype.card_fin] at n
-      omega
-    have := (active_inputs (V := Point)).at28 (h.away (mem_univ x)) size
-    omega
-  omega
-
-private theorem counts (h : Thin A univ 8) (m : mass A univ = 252) :
+theorem counts (h : Thin A univ 8) (m : mass A univ = 252) :
     3*(low A).card + (sevens A).card = 20 + (sixes A).card := by
   have eq (d : ℕ) (lo : 5 ≤ d) (hi : d ≤ 8) :
       3*(if d ≤ 6 then 1 else 0) + (if d = 7 then 1 else 0) + d =
@@ -59,7 +34,7 @@ private theorem counts (h : Thin A univ 8) (m : mass A univ = 252) :
   unfold low sixes sevens
   omega
 
-private theorem supply (h : Thin A univ 8) (m : mass A univ = 252) :
+theorem supply (h : Thin A univ 8) (m : mass A univ = 252) :
     (∑ x, ((neighborsIn A univ x).card + ∑ y ∈ neighborsIn A univ x, loss A y)) +
       6*(low A).card = 392 + 4*(sixes A).card := by
   have eq (d : ℕ) (lo : 5 ≤ d) (hi : d ≤ 8) :
@@ -73,12 +48,28 @@ private theorem supply (h : Thin A univ 8) (m : mass A univ = 252) :
   unfold loss low sixes
   omega
 
-private theorem restrict_count (S : Finset Point) (x : Point) :
+theorem restrict_count (S : Finset Point) (x : Point) :
     (∑ y ∈ neighborsIn A univ x, if y ∈ S then 1 else 0) = (neighborsIn A S x).card := by
   rw [← card_filter]
   congr 1
   ext y
   simp only [mem_filter,mem_neighbors,mem_univ,true_and,and_comm]
+
+set_option maxHeartbeats 800000 in
+theorem demand (h : Thin A univ 8) (m : mass A univ = 252)
+    (no : ∀ x, ¬ tight A x) (x : Point) (_ : x ∈ univ) :
+    11 + (if x ∈ low A then 1 else 0) ≤
+      (neighborsIn A univ x).card + ∑ y ∈ neighborsIn A univ x, loss A y := by
+  have t := stronger_line h x
+  have := around h x
+  simp only [bonus,no x,not_false_eq_true,and_true] at t
+  simp only [mem_low]
+  omega
+
+theorem charge (A : SimpleGraph Point) :
+    (∑ x : Point, (11 + if x ∈ low A then 1 else 0)) = 374 + (low A).card := by
+  rw [sum_add_distrib,sum_const,smul_eq_mul,card_univ,Fintype.card_fin,← card_filter,
+    filter_mem_eq_inter,univ_inter]
 
 set_option maxHeartbeats 800000 in
 theorem balance (h : Thin A univ 8) (m : mass A univ = 252)
@@ -87,11 +78,12 @@ theorem balance (h : Thin A univ 8) (m : mass A univ = 252)
   have := card_le_card sub
   have := counts h m
   have few : (sevens A).card ≤ 8 := by omega
-  have each := fun (x : Point) (_ : x ∈ univ) => demand h m few x
+  have no (x) : ¬ tight A x := by
+    intro t
+    have := sevens_needed h t.1 t.2
+    omega
+  have each := demand h m no
   have total := sum_le_sum each
-  have charge : (∑ x : Point, (11 + if x ∈ low A then 1 else 0)) = 374 + (low A).card := by
-    rw [sum_add_distrib,sum_const,smul_eq_mul,card_univ,Fintype.card_fin,← card_filter,
-      filter_mem_eq_inter,univ_inter]
   rw [charge] at total
   have := supply h m
   have eq : sixes A = low A := eq_of_subset_of_card_le sub (by omega)
