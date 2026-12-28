@@ -9,7 +9,8 @@ attain the optimum.
 -/
 
 namespace HasseJump.Frontier.Exact.Power
-open HasseTreedepth Param Transfer.Traversal
+open HasseTreedepth Param
+open Transfer.Traversal hiding solve solve_eq solve_time fpt_solve
 
 def gate (d n t : ℕ) := decide (1 ≤ thirds (Q (universeIndex t)^d) n)
 

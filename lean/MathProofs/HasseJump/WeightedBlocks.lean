@@ -99,6 +99,6 @@ theorem distinct (i : K) (all : ∀ x, x ∈ xs) :
   | none =>
     cases f : v d j with
     | none => rfl
-    | some a => exact (Option.noConfusion (e.symm.trans ((agree d j a).mpr f)))
+    | some a => exact e.symm.trans ((agree d j a).mpr f)
 
 end HasseJump.Clique.Verifier.Weighted.Blocks

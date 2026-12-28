@@ -67,8 +67,8 @@ theorem fork_eq (w : V × V → ℕ) (all : ∀ x, x ∈ xs) (ctx : (fork l r).C
   · change save xs (fork l r) _ = save xs (fork l r) (ports (fork l r) S)
     apply congrArg (save xs (fork l r))
     funext d
-    rw [remaining_eq (t := fork l r) all ctx.left reach ok rfl lr rl d,
-      remaining_eq (t := fork l r) all ctx.right reach ok (union_comm _ _) rl lr d,
+    rw [remaining_eq (t := fork l r) (r := r) all ctx.left reach ok rfl lr rl d,
+      remaining_eq (t := fork l r) (r := l) all ctx.right reach ok (union_comm _ _) rl lr d,
       ← union_inter_distrib_right]
     exact inter_eq_right.mpr fun _ h => (mem_filter.mp h).1
   · change _ + toll w l r a b p q = _

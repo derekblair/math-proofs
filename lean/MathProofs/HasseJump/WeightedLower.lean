@@ -14,6 +14,7 @@ variable {K A : Type} [DecidableEq K] [DecidableEq A]
 
 private theorem vacant (i : K) (u : Bank A K) :
     load (.empty i) (start (K × A) K).1.2 = marks (.empty i) u := by
+  funext d
   simp [load,marks,verts]
 
 private theorem opening (all : ∀ x, x ∈ xs) (v : K × A) (u : Bank A K) :

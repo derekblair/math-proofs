@@ -3,7 +3,8 @@ import MathProofs.HasseJump.BagPowerRange
 /-! # Paying for both branches, with the exponent fixed outside the input -/
 
 namespace HasseJump.Frontier.Exact.Power
-open HasseTreedepth Param Transfer.Traversal
+open HasseTreedepth Param
+open Transfer.Traversal hiding solve solve_eq solve_time fpt_solve
 
 theorem pts_output {M : CostModel} (d : ℕ) : PTS M fun y : WithSpace => output d y.val.1 := by
   have v : PTS M fun y : WithSpace => y.val := PTS.ident.recode fun _ => rfl

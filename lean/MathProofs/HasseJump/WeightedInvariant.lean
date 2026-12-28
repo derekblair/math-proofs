@@ -53,16 +53,18 @@ theorem Draw.payload (h : Draw xs w t X f s z) (all : ∀ x, x ∈ xs)
   | leaf v i a b =>
     have no : ¬ S v v = true := fun e => (inside () ()).mpr e
     exact ⟨leaf_bank xs v i a b flags,by simp [single,bill,verts,no]⟩
-  | paint i j _ ih =>
+  | @paint t _ _ _ z i j _ ih =>
     obtain ⟨e,m⟩ := ih ctx.paint legal.1
       ((unary_inside _ _ (recode i j) (fun _ _ => False) _).mp inside) flags
     refine ⟨?_,m⟩
-    simp only [paintRow,liftRow,e,load_bank all ctx.paint reach ok] <;> rfl
-  | link i j _ ih =>
+    change save xs (.paint i j t) (load t z.1.2) = save xs (.paint i j t) (ports t S)
+    rw [e,load_bank all ctx.paint reach ok]
+  | @link t _ _ _ z i j _ ih =>
     obtain ⟨e,m⟩ := ih ctx.link legal.1
       ((unary_inside _ _ id (rect true i j) _).mp inside) flags
     refine ⟨?_,m⟩
-    simp only [linkRow,liftRow,e,load_bank all ctx.link reach ok] <;> rfl
+    change save xs (.link i j t) (load t z.1.2) = save xs (.link i j t) (ports t S)
+    rw [e,load_bank all ctx.link reach ok]
   | fork p q dl dr il ir =>
     have left := dl.parse.choose_spec.named ctx.left.valid
     have right := dr.parse.choose_spec.named ctx.right.valid

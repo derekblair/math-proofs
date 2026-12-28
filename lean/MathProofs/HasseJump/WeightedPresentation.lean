@@ -40,7 +40,7 @@ theorem independent {D E : V → V → Prop} {a : Term V K} {b : Term V L}
     recover xs w a = recover xs w b ∧ vertices lt xs w a = vertices lt xs w b := by
   have eq : recover xs w a = recover xs w b := by
     have score := (value_eq (refineWeights w (xs.product xs)) all ha da).trans
-      (value_eq _ all hb db).symm
+      (value_eq (refineWeights w (xs.product xs)) all hb db).symm
     simp only [recover,score]
   exact ⟨eq,by simp only [vertices,eq]⟩
 

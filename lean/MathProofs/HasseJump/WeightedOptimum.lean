@@ -61,6 +61,7 @@ variable [Fintype V] {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V 
 theorem value_eq (w : V × V → ℕ) (all : ∀ x, x ∈ xs) (term : t.Presents true D)
     (reach : ∀ x y, lt x y ↔ Relation.TransGen D x y) :
     value xs w t = maxSel w (coversB lt) := by
+  unfold value
   apply le_antisymm
   · refine Finset.sup_le ?_
     intro z hz
