@@ -8276,7 +8276,9 @@ The search on maximal rows charges zero for every row, so its
 result is independent of the budget. This reuses $490$ exclusions
 from Section 154. The remaining $75$ cores give $66$ further
 maximal-row exclusions and nine searches with the actual budget.
-No list survives. The replay \texttt{cut83.py} checks all $565$
+At order $20$, subdividing $91$ first-mask intervals by the
+second mask gives $210$ parts. Thus $1062+210=1272$ decisions
+cover the nine searches. No list survives. The replay \texttt{cut83.py} checks all $565$
 cores and reproduces the finite proof sources. Lean verification
 is pending.
 
@@ -8451,8 +8453,10 @@ Hence $s\ge45$, the required contradiction.
 
 \section*{The remaining tests (Sections 588--589)}
 
-At excess seven we have $t+p\ge26$ for $127$ edges and
-$s\ge40$, and for $128$ through $130$ edges and $s\ge39$.
+At excess seven we have $t+p\ge26$ from $127$ edges on.
+Indeed $t+p\le25$ would imply $s+t\ge50$. As $t\le8$ and
+$2e+s+t\le306$, this gives $s\ge42$ and $e\le128$, so the
+previous arguments apply without any extra incidence condition.
 The newly excluded $(t,p,s)$ are
 \[
 \begin{array}{c|c|c}

@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 285 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 293 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 83 · PARTIAL · Lean UNVERIFIED.** There are **1,376** scalar combinations at 126–130 edges in the long-row source, or **1,370** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-83) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §573.
+**Tranche 84 · PARTIAL · Lean UNVERIFIED.** There are **1,363** scalar combinations at 126–130 edges in the long-row source, or **1,357** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-84) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §589.
+
+## At most one double at excess seven
+
+[Sections 574–589](paper.md) remove nine combinations at 127 edges and four at 128. The key [degree bound](../../lean/MathProofs/Erdos151/RamseyOrder83.lean) concerns a triangle-free graph on 27 vertices with 83 edges and independence number at most seven. If it has a vertex of degree four, every vertex outside that closed neighborhood has degree at least six. Applying the bound to the graph left by deleting a triple restricts which other triples can share neighbors with it.
+
+In the long test, excess seven means s + 2t + p = 75. From 127 edges on, [the new reduction](../../lean/MathProofs/Erdos151/RamseyCutLimits.lean) forces t + p ≥ 26. The [Python checks](checks/README.md#deletions-at-83-edges) cover 565 cores, the local configurations and the change from the previous lists. See the [verification record](../../VERIFY-179.md#tranche-84-2026-12-28) for the pending bakkie audit.
 
 ## The last four-double case at 127 edges
 

@@ -6215,7 +6215,7 @@ By §§143 and 243–244 it suffices to exclude the five lines below and (d,c) =
 
 Apply §153. The d independent rows must miss each independent set I at most 7 − |I| times. Enlarging rows preserves this condition. In that test row lengths cost zero, so a failure persists at every budget. This reuses 490 tests from §154. Of the 70 graphs at (21,52), 66 also fail with maximal rows.
 
-For the remaining nine graphs test all rows with the stated budget. Splitting by the first mask takes 37 intervals at order 22, 321 at order 21 and 795 at order 20. No list passes. The program cut83.py checks the five families and reproduces the source for the finite proof. Its Lean verification is pending.
+For the remaining nine graphs test all rows with the stated budget. Splitting by the first mask takes 37 intervals at order 22, 321 at order 21 and 795 at order 20. Subdividing 91 of the latter by the second mask gives 1,272 tests in all. No list passes. The program cut83.py checks the five families and reproduces the source for the finite proof. Its Lean verification is pending.
 
 ---
 
@@ -6341,7 +6341,7 @@ This contradiction finishes the two-double case.
 
 ### 588   At most one double
 
-At 127 edges with s ≥ 40 and at 128 through 130 edges with s ≥ 39, excess seven now requires t + p ≥ 26. At 127 edges the nine removed combinations consist of two families.
+From 127 edges on, excess seven requires t + p ≥ 26. Indeed t + p ≤ 25 would give s + t ≥ 50. With t ≤ 8 and 2e + s + t ≤ 306 this gives s ≥ 42 and e ≤ 128, so the preceding arguments apply. At 127 edges the nine removed combinations consist of two families.
 
 | Doubles | Range of t | (t,p,s) |
 | 3 | 4 through 7 | (t,24 − t,51 − t) |

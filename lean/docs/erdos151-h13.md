@@ -2,6 +2,31 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 84 · PARTIAL · Lean UNVERIFIED
+
+[Sections 574–589](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) exclude thirteen combinations at excess seven. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs still cover §403 and await coordinator rebuilds.
+
+### Four Lean hypotheses after tranche 84
+
+[RamseyCutLimits](../MathProofs/Erdos151/RamseyCutLimits.lean) states `Erdos151.bound_from_cut_limits` for K₄-free hosts of order at least 63 satisfying H13. All four formal tests and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches of §255 remain external. |
+| 126–130, long | `MarkSums.SparseAfterCuts` | 1,363 combinations in source, 1,357 with §§263–264. |
+| 131 | `MarkSums.EndpointAfterQuadReach` | 30 entries in `reach131` with `Full39Shape`, or 28 with §§192–195. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three entries. |
+
+### From a degree-four vertex to the long test
+
+1. [GrowBudget](../MathProofs/Erdos151/RamseyGrowBudget.lean) transfers 490 exclusions using maximal rows. [Cut83](../MathProofs/Erdos151/RamseyCut83.lean) adds 66 maximal-row checks and nine searches with all rows. [BudgetPair](../MathProofs/Erdos151/RamseyBudgetPair.lean) subdivides 91 expensive intervals by the second row. [Order83](../MathProofs/Erdos151/RamseyOrder83.lean) combines these with the earlier NoSix exclusion. At 83 edges a degree-four vertex and its neighbors spend the entire allowance of fourteen above the deletion line. The theorem `Thin.low83` is independent of the layer.
+2. [CutMissTriple](../MathProofs/Erdos151/RamseyCutMissTriple.lean) transfers this to three pairwise nonadjacent degree-six vertices. [CutFork](../MathProofs/Erdos151/RamseyCutFork.lean) then forces every payer to meet a leaf. By [CutForkLimit](../MathProofs/Erdos151/RamseyCutForkLimit.lean) two doubles would have to meet the same two isolated ends. The deletion at either end rules this out. This gives `cut_dense` via `dense_fork`.
+3. At 127 edges assume at least forty incidences and two or more doubles. A [missed double](../MathProofs/Erdos151/RamseyCutMissDouble.lean) forces a [shared two-unit payment](../MathProofs/Erdos151/RamseyCutDoubleLeaves.lean) and a [second square](../MathProofs/Erdos151/RamseyCutDoubleSquare.lean). The [two squares](../MathProofs/Erdos151/RamseyCutSquares.lean) require 28 exterior neighbors in 26 places. A missed triple with at least three doubles forces both leaves to use the same double, contradicting the cut at a leaf.
+4. With exactly two doubles a [missed triple](../MathProofs/Erdos151/RamseyCutMissTripleCap.lean) shares at most one neighbor with every other triple. Otherwise a [block of at most five](../MathProofs/Erdos151/RamseyCutSmallBlock.lean) forces a [square disjoint from three closed neighborhoods](../MathProofs/Erdos151/RamseyCutMissTripleSquare.lean), requiring 35 vertices. The [two paths](../MathProofs/Erdos151/RamseyCutMissTriplePaths.lean) use [both doubles](../MathProofs/Erdos151/RamseyCutMissTriplePayer.lean). They repeat the same pair of marks. The [shared rows](../MathProofs/Erdos151/RamseyCutMissTripleRows.lean) force [at least 45 incidences](../MathProofs/Erdos151/RamseyCutMissTripleLayer.lean) after restoring four marks. The [private bound](../MathProofs/Erdos151/RamseyCutMissTripleTwo.lean) permits only 44.
+5. `cut_seven` combines `cut127` and `cut_dense`. At excess seven, t + p ≤ 25 would force s ≥ 42 and e ≤ 128. Thus the conclusion t + p ≥ 26 holds from 127 edges on without a separate lower bound on s. `SparseAfterCuts.reduce` supplies the new test with the previous conditions, the new scalar bound and the degree restriction for every degree-six deletion leaving 83 edges. The [previous theorem](../MathProofs/Erdos151/RamseyLeafExclusion.lean) then gives the conditional result.
+
+See the [replays](../../preprints/erdos151-h13/checks/README.md#deletions-at-83-edges) and the pending [coordinator audit](../../VERIFY-179.md#pending-coordinator-verification-for-tranche-84).
+
 ## Tranche 83 · PARTIAL · Lean UNVERIFIED
 
 [Sections 564–573](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) exclude (6,17,46) at 127 edges. This removes the last four-double case at excess seven there. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs still cover §403. Coordinator builds through §573 are pending.
