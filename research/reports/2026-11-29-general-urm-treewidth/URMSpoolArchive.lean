@@ -32,8 +32,8 @@ theorem arity_adds (x y : Bool) (a : Archive) : Adds a [x,y] (arity x y a) := by
 /-- Both headers go on their own body before either body moves.
 The reversed pile goes to a plain tape for the raw word reader. -/
 def settle (a : Archive) (z : Bank) (tail : List Bool) : List Bool × Archive :=
-  let k := seal z.rows z.keys z.cost
-  let u := seal z.items z.acts k.cost
+  let k := sealMarks z.rows z.keys z.cost
+  let u := sealMarks z.items z.acts k.cost
   let r := turn true k.out a.bits u.cost
   let s := turn true u.out r.out r.cost
   let t := turn false z.pile (false::tail) (s.cost+2)
@@ -52,7 +52,7 @@ theorem rawFrame_eq (xs : List (State b)) :
   simp only [rawFrame,series,List.length_map,eq]
 
 theorem seal_body (i : ℕ) (xs s t : List Bool) (n : ℕ) :
-    seal (tag i s) (cells xs t) n = ⟨cells (tag i xs) t,s,n+7*i+7⟩ := by
+    sealMarks (tag i s) (cells xs t) n = ⟨cells (tag i xs) t,s,n+7*i+7⟩ := by
   rw [seal_eq,← cells_append,tag_tail]
 
 theorem settle_spec (p : Codec α) (xs : List (State b)) (ys : List α)

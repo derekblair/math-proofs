@@ -18,15 +18,14 @@ def fresh : Bank := ⟨[false],[false],[false],[false],[false],10⟩
 /-- The pile receives the marked key in delivery order, whereas
 both bodies use a temporary reversal. A rejected trial does nothing. -/
 def accept (keyBits seedBits : List Bool) (z : Bank) : Bank :=
-  let r := put (true::keyBits) z.pile z.cost
-  let k := field keyBits z.keys r.2
-  let a := field seedBits z.acts k.cost
-  ⟨r.1,true::z.rows,k.out,true::z.items,a.out,a.cost+4⟩
+  let r := copyKey keyBits z.pile z.keys z.cost
+  let a := prependField seedBits z.acts r.2.2
+  ⟨r.1,true::z.rows,r.2.1,true::z.items,a.out,a.cost+4⟩
 
 def enter (z : Bank) : Bank := {z with items := false::z.items, cost := z.cost+2}
 
 def leave (z : Bank) : Bank :=
-  let a := seal z.items z.acts z.cost
+  let a := sealMarks z.items z.acts z.cost
   {z with items := true::a.rest, acts := a.out, cost := a.cost+2}
 
 variable {b w n m : ℕ} {α : Type}
@@ -73,7 +72,7 @@ def painted (p : Codec α) (xs : List (State b)) (ys : List α) (z : Bank) (c : 
   ⟨cells (flipped xs) z.pile, ones xs.length z.rows, cells (bodies xs) z.keys,
     ones ys.length z.items, cells (ys.flatMap p.write) z.acts,z.cost+c⟩
 
-/-- Leave seven units per pending mark for the future seal.
+/-- Leave seven units per pending mark for the future header transfer.
 The two coefficients include the temporary and the pile pushes. -/
 def budget (p : Codec α) (xs : List (State b)) (ys : List α) :=
   17*(bodies xs).length + 16*(ys.flatMap p.write).length + 9*(xs.length+ys.length)
@@ -95,7 +94,7 @@ theorem deliver_spec (u : State b) (a : Linker.Seed w n m) :
     Acts (seedField w n m) [u] [a] (deliver u a) := by
   intro z
   refine ⟨17*(encodeKey u).length + 13*((seedField w n m).write a).length + 18,?_,?_⟩
-  · simp only [deliver,TableTape.Tags.raw_eq,accept,put_eq,field_eq,painted,flipped,bodies,
+  · simp only [deliver,TableTape.Tags.raw_eq,accept,copyKey_eq,prependField_eq,painted,flipped,bodies,
       List.flatMap_cons,List.flatMap_nil,List.append_nil,List.length_cons,List.length_nil,ones]
     congr 1 <;> omega
   · simp only [budget,bodies,List.flatMap_cons,List.flatMap_nil,List.append_nil,

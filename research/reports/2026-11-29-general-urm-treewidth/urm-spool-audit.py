@@ -89,9 +89,11 @@ def spool(tree, tail):
                 else:
                     key, seed = item
                     pile.tag(1)
+                    temp = fresh()
                     for bit in key:
                         pile.tag(bit)
-                    prepend(key, raw)
+                        temp.tag(bit)
+                    temp.pump(raw.tag)
                     prepend(seed, actions)
                     count.push(1)
                 marks.push(1)
