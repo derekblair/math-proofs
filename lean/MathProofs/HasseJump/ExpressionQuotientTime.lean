@@ -1,4 +1,4 @@
-import MathProofs.HasseJump.ExpressionQuotient
+import MathProofs.HasseJump.ExpressionQuotientClasses
 import MathProofs.HasseJump.CertificateCost
 
 /-! # Building the class indices and the restricted order in polynomial time
