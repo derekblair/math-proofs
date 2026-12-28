@@ -1087,11 +1087,13 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDirectPair \
         URMDirectLayers \
         URMDirectPark \
+        URMDirectMoves \
         URMDirectTrail \
         URMDirectDelay \
         URMDirectClose \
         URMDirectTree \
         URMDirectArchive \
+        URMDirectSave \
         URMDirectInput \
         URMDirectSpace \
         URMDirectObserve \

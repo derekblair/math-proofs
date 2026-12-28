@@ -63,7 +63,7 @@ def build (a : Param b) (n m : ℕ) : (o : Outline b k) → (s : Archive) →
       (join_ready w n m (openTree l) (openTree r) p.rows q.rows)
       (by simp only [description,tape,List.cons_append,List.nil_append,List.append_assoc])
       (by rw [p.paid,q.paid,total])
-      (finishTrail m (openTree l) (openTree r) p.trail saved q.trail back)
+      (finishTrail m (openTree l) (openTree r) p.trail saved q.trail back q.rows)
 
 theorem build_spec (a : Param b) (n m : ℕ) (o : Outline b k) (s : Archive) (c d : Clock b)
     (stack : List Bool) :
