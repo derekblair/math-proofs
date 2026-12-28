@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--419}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--425}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -69,6 +69,10 @@ with a matching on five triples.
 Sections 412--419 limit the blanks that can meet a vertex
 with multiple marks and remove three further combinations
 at $127$, $128$ and $129$ edges.
+Sections 420--425 combine the deficits seen from the two
+ends of an edge. At $126$ edges and $40$ incidences there
+are at most seven blanks, with exactly fourteen private
+vertices if there are seven.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -5696,9 +5700,124 @@ These are necessary conditions only. For $t=6$ and $p=21$,
 the remaining entries have $s=42$ at $127$ edges or $s=41$
 at $128$ or $129$ edges.
 
+\section*{Seven blanks at forty incidences (Sections 420--425)}
+
+\begin{proposition}
+Take a passing long layer with $126$ residual edges and $s\le41$.
+Let $M$ count ordered edges between vertices with three marks.
+Then
+\[
+ 96074+1479t+312p\le2777s+68M.
+\]
+At $s=40$ either $t\le6$ or $(t,p)=(7,14)$.
+\end{proposition}
+
+\begin{proof}
+At $x$ write $i,d$ for the label size and degree. Use $j,k$
+at a neighbor $y$. For $d=5,6,7,8$ put $N(d)=7,5,4,3$ respectively.
+The closed deletion at $x$ leaves $126-\sum_{y\sim x}k$ edges.
+The four floors $93,83,74,65$ from Section 246 therefore give
+the first of the following bounds.
+\[
+ \sum_{y\sim x}(8-k)\ge N(d),\qquad
+ \sum_{y\sim x}j\ge6-i,\qquad
+ \sum_{y\sim x}[j=0]\le3.
+\]
+The second counts every missing mark at least once by the layer
+condition. The blank neighbors form an independent set, giving
+the third by Section 35.
+
+Assign four integers to each of the fourteen types allowed by
+$5\le d\le8$ and $0\le i\le9-d$.
+\[
+\begin{array}{cc|rrrr@{\qquad}cc|rrrr}
+ i&d&h&z&c&b&i&d&h&z&c&b\\ \hline
+ 0&5&620&0&0&0     &1&8&0&104&0&0\\
+ 0&6&442&0&0&0     &2&5&386&100&0&0\\
+ 0&7&104&5&0&160   &2&6&208&61&0&0\\
+ 0&8&24&178&24&62  &2&7&104&18&0&0\\
+ 1&5&312&19&0&222  &3&5&319&0&0&0\\
+ 1&6&208&80&0&148  &3&6&276&0&0&0\\
+ 1&7&147&104&43&31 &4&5&491&0&0&0
+\end{array}
+\]
+Write $D_{xy}=z(8-k)+cj$ and $B_{xy}=h+b[j=0]$, using
+the multipliers at $x$. Let $D,B$ be the sums over ordered
+edges. The gain $g$ from Section 238 takes the values
+$7(8-d),3(8-d),0,2(d-5),6$ in increasing order of $i$.
+Let $G=\sum_x g$. Substitution in the table gives
+\[
+\begin{aligned}
+ &dh+3b+287d+312[i=1]\\
+ &\quad\le zN(d)+c(6-i)+172g+1927+69[i=0]+369i.
+\end{aligned}
+\]
+Use the three neighborhood bounds and sum over vertices to get
+\[
+ B+287\cdot252+312p\le D+172G+34\cdot1927+69t+369s.
+\]
+
+Put $f_{xy}=(i-1)(j-1)$ and sum it over ordered edges to get $F$.
+Adjacent labels are disjoint. Checking the $191$ ordered pairs
+of types with $i+j\le6$ gives
+\[
+ 172f_{xy}+D_{xy}+D_{yx}
+ \le B_{xy}+B_{yx}+136[i=j=3].
+\]
+Summing this time over unordered edges gives
+$86F+D\le B+68M$. To bound $F$ below, use Section 102 with
+the fifteen restorations of Section 165 and the possible loss
+of one edge from Section 278. With $C(i)=\binom{6-i}{2}$ and
+$a(i)=i(9-i)/2$ this reads
+\[
+ \sum_x\big((9-i)C(i)+da(i)\big)
+ \le 14\cdot126+1861+F/2.
+\]
+By Section 166 the left side is
+$34\cdot70+9t-14s+7\cdot252+G$. Hence
+\[
+ 1038+18t+2G\le F+28s.
+\]
+Multiplying by $86$ cancels the gain and the signed sum
+when we add the two preceding bounds involving $B,D$.
+This proves the stated inequality.
+
+Now let $s=40$. The excess $E=2t+p-28$ counts triples plus
+twice the number of four-mark vertices. By Section 246,
+$0\le E\le8$. The graph on the triples is triangle-free,
+so $2M\le E^2$. The inequality becomes
+\[
+ 855t+312E\le6270+68M.
+\]
+For $E=0,1$ we have $M=0$, giving $t\le7,6$ respectively.
+For $2\le E\le8$ use $E^2\le10E-16$ to obtain
+$855t\le5726+28E\le5950<855\cdot7$.
+Thus seven blanks require $E=0$ and $p=14$.
+\end{proof}
+
+\noindent\textbf{Section 425.}
+Section 272 now gives $s\ge41$ at $126$ edges with eight blanks.
+The replay \texttt{local\_prices.py} checks the table and compares
+the last two lists. At $126$ edges and $40$ incidences remove
+$t=7$ with $15\le p\le17$ and $t=8$ with $12\le p\le15$.
+Only $(8,15,40)$ overlaps the external exclusions of
+Sections 263--264, included in the last column.
+\[
+\begin{array}{c|r|r|r}
+ e&\text{Section 419}&\text{Section 425}&\text{external}\\ \hline
+ 126&410&403&402\\
+ 127&392&392&390\\
+ 128&310&310&308\\
+ 129&201&201&200\\
+ 130&94&94&94\\ \hline
+ &1407&1400&1394
+\end{array}
+\]
+These are necessary conditions only.
+
 \medskip
-\noindent Tranche 70 is partial and Lean is UNVERIFIED.
+\noindent Tranche 71 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 419.
+coordinator builds through Section 425.
 \end{document}
