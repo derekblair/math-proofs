@@ -1,4 +1,5 @@
 import URMStorageWalkProbe
+import URMSpindleSplitBoot
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
 open Routing
@@ -29,11 +30,9 @@ def walkBoot (u : Sizes) (t b k : List Bool) (p : ℕ) : Boot × ℕ :=
   let x := Extent.recover u.exponent u.recoverEdges t
   let v := Storage.play ⟨u.cell,u.edges,u.socket,x.steps⟩ x.code b
   let y := v.1
-  let l := duplicate y.bits
-  let j := duplicate y.next.socket
-  let w := parts j.made l.made
-  let s : Supply := ⟨renewSocket y.next j.kept,u.bank,y.code,y.bank,p+allowance y⟩
-  (⟨l.kept,⟨w.key,k,s⟩⟩,p+v.2)
+  let z := Spindle.targetHeads ⟨y.next.socket,[]⟩ ⟨y.bits,[]⟩
+  let s : Supply := ⟨renewSocket y.next z.timer.live,u.bank,y.code,y.bank,p+allowance y⟩
+  (⟨z.answer.live,⟨z.key.live,k,s⟩⟩,p+v.2)
 
 theorem walkBoot_spec {r : ℕ} (t b : List Bool) (k : Bus (m+1)) (p : ℕ)
     (len : t.length = tapeBits n m r) :
@@ -42,7 +41,9 @@ theorem walkBoot_spec {r : ℕ} (t b : List Bool) (k : Bus (m+1)) (p : ℕ)
   have u : Kit.mk (marks (cellBits n m)) (marks m) (marks (2+(n+1))) (marks r) =
       kit n m r := rfl
   obtain ⟨out,cost⟩ := Storage.play_spec n m r t b
-  simp only [walkBoot,boot,sizes,Extent.recover_eq t len,u,out]
+  dsimp only
+  rw [← Spindle.bootHeads_eq]
+  simp only [walkBoot,Spindle.bootHeads,sizes,Extent.recover_eq t len,u,out]
   exact ⟨rfl,Nat.add_le_add_left cost p⟩
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage

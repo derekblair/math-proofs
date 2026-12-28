@@ -1,4 +1,5 @@
 import URMStoragePlay
+import URMSpindleSplitProbe
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
 open Routing
@@ -23,14 +24,16 @@ def conditionRead (timer d : List Bool) (x : FileRead) : Patched :=
   let y := HeadTape.restore a.1.saved [] a.1.work
   ⟨y.1,x.original,a.2,timer,x.data.length,a.1.gates⟩
 
+/-- Extract and retain the objective and selector on physical
+heads. Their fees belong to the separate local allowance. -/
 def filteredReply (c : Context) (a : Patched) (y : PlayedBits) : ReplyBits :=
-  let u := duplicate y.next.socket
-  let w := duplicate c.objective
-  let k := duplicate c.selector
-  let z := filterCore w.made k.made (parts u.made y.bits)
+  let u := Spindle.scoreHeads ⟨y.next.socket,[]⟩ ⟨y.bits,[]⟩
+  let w := Spindle.copyHead ⟨c.objective,[]⟩ [] [] []
+  let k := Spindle.copyHead ⟨c.selector,[]⟩ [] [] []
+  let z := filterCore w.made.live k.made.live (Spindle.strips u.output)
   let p := c.tapes.paid+(allowance y+64*(a.reads+1))
-  let t : Supply := ⟨renewSocket y.next u.kept,a.timer,y.code,a.original,p⟩
-  ⟨z.bits,⟨w.kept,k.kept,t⟩,clearTape y.bank⟩
+  let t : Supply := ⟨renewSocket y.next u.socket.live,a.timer,y.code,a.original,p⟩
+  ⟨z.bits,⟨w.kept.live,k.kept.live,t⟩,clearTape y.bank⟩
 
 /-- One load and one play. The first projection carries the
 original allowance and the second accounts for the work done. -/
@@ -52,6 +55,8 @@ theorem walkProbe_spec (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b : List Boo
   let u := renewSocket (kit n m r) a.socket
   have clock : u = kit n m r := by
     simp only [u,a,patchBits_eq,patch_eq,renew_eq]
+  dsimp only
+  rw [← Spindle.probeHeads_eq]
   change filteredReply c a (Storage.play u t a.bits).1 = filteredReply c a (playBits u t a.bits) ∧
     (Storage.play u t a.bits).2+bankWork x ≤ probeReserve n m r
   obtain ⟨out,cost⟩ := Storage.play_spec n m r t a.bits
