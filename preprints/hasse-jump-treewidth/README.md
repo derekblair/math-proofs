@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 57 is PARTIAL and UNVERIFIED.** The [draft](#tranche-57-drafts) checks a proposed annotation of a directed expression, including presentations with shortcuts. The [handoff](../../VERIFY-196.md#tranche-57) records the failed tranche 56 build and source repairs awaiting bakkie. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 57. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
+**Tranche 58 is PARTIAL and UNVERIFIED.** The [draft](#tranche-58-drafts) identifies accepted annotation words with feasible selections and counts them by prefix and size. The [handoff](../../VERIFY-196.md#tranche-58) lists the pending bakkie checks. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 58. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -398,3 +398,11 @@ The chain $a<b<c$ can be presented with the extra arc $ac$. Selecting $ab$ and $
 The [finite verifier](../../lean/MathProofs/HasseJump/AnnotationScript.lean) processes one annotated expression. It tests whether the requested matrix entries have actual endpoints, clears the consumed slots and checks the remaining capacity. The [proposed final equivalence](../../lean/MathProofs/HasseJump/AnnotationRealized.lean) allows additional bumps. Acceptance requires all local checks, closed slots at the root and a single linear extension realizing every selection.
 
 **PARTIAL and UNVERIFIED.** The draft uses classical predicates. Generating executable tables, relating accepted scripts bijectively to the earlier named annotation words and charging a counter in that order remain open. See the [proof map](../../lean/docs/hasse-jump.md#tranche-57-drafts), [finite tests](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-57-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-57-checks).
+
+## Tranche 58 drafts
+
+If two differently named leaves have the same label before a union, either might supply the tail of a selected arc into the other child. The verifier can give both choices the same report. The [new table](../../lean/MathProofs/HasseJump/AnnotationTable.lean) adds their multiplicities. A prefix fixing the flags of one leaf may distinguish these choices.
+
+The [proposed bijection](../../lean/MathProofs/HasseJump/AnnotationWords.lean) uses the original postorder questions on a supplied directed expression, including a DAG with shortcuts. Every label must occur in the palette list. Repeated occurrences read the same cell. Each accepted word identifies a feasible required subset, and its true outgoing leaf flags count the selected pairs. The [binary walks](../../lean/MathProofs/HasseJump/AnnotationIndex.lean) rank and recover these words at any specified size. The largest nonempty size is the maximum bump count.
+
+**PARTIAL and UNVERIFIED.** These are classical finite tables. The transition implementation and machine running time for this order remain open. The [proof map](../../lean/docs/hasse-jump.md#tranche-58-drafts) and [finite tests](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-58-replays) describe the scope. The updated source needs a [coordinator build and render](../../VERIFY-196.md#tranche-58-checks).

@@ -440,3 +440,20 @@ Run `python3 -B jump_annotation_cuts_replay.py` here with assertions enabled. Th
 The probe on the square forces a return path only after selected arcs are reversed. In the three-chain the unused shortcut has a return path after reversal, yet the selection is legal. The verifier therefore tests return paths only on unused covers. The port tests check a single operation. Passing its guards does not imply root feasibility.
 
 **PARTIAL and UNVERIFIED.** These finite comparisons do not establish the Lean claims or a running time. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-57-drafts) and [bakkie handoff](../../../VERIFY-196.md#tranche-57-checks).
+
+## Tranche 58 replays
+
+Run `python3 -B jump_annotation_words_replay.py` here with assertions enabled. The [replay](jump_annotation_words_replay.py) enumerates permutations on the named vertices. For each extension it takes every subset of its consecutive presentation arcs and deduplicates the selections across extensions. It then answers the leaf and matrix questions in postorder. The competing calculation uses anonymous positions and guarded matrix choices, then applies the direct root predicate from the [cuts replay](jump_annotation_cuts_replay.py). It checks name transport, exact words, sizes from outgoing flags, uniqueness and all nonzero prefix counts at each size.
+
+| Comparison | Instances | Accepted words | Nonzero prefix and size pairs |
+|---|---:|---:|---:|
+| Every forward DAG on one through four vertices with two leaf and palette orders | 150 | 684 | 67,134 |
+| All raw words on eight single-fork controls | 8 | 10 | 142 |
+| Recolouring, empty children, a shortcut, repeated links, a cycle, a square and equal labels | 6 | 19 | 1,819 |
+| Total across instances | 164 | 713 | 69,095 |
+
+The raw controls exhaust 4,212,992 words. Inconsistent repeated cells reject 4,190,208, unsupported requests reject 22,650, open slots reject 111 and the root test rejects 13. The other groups enumerate supported requests and discard capacity failures. They do not visit every raw bit string.
+
+A second comparison evaluates four-layer reports on five small terms. It groups by report and outgoing count, multiplies multiplicities and passes the suffix after each block to the next. It discards permanent local failures and open slots after the final fork. All 99 requested histograms agreed with permutation enumeration. Six were zero, including three overlong prefixes, two inconsistent repeats and a cycle. There were 98 accepted rows across the queries. One had multiplicity two. Recolouring $a,b$ to the same label before joining $c$ merged the options $ac$ and $bc$. Fixing both flags at $a$ to zero left only $bc$ in the size-one column.
+
+**PARTIAL and UNVERIFIED.** These finite tests use the earlier state implementation. They do not run Lean or verify the binary walks or asymptotic bounds. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-58-drafts) and [handoff](../../../VERIFY-196.md#tranche-58-checks).
