@@ -682,3 +682,41 @@ The 12 terms use zero to four vertices. Cases include delayed links, both direct
 The two original directions made 466 walks and 31,260 calls. Ranking the returned matrices made 15,630 additional calls. Testing 75 singletons yielded 370 masks and 148 addresses. The 27 diagonal entries were ignored. All 31 feasible words across the terms agreed even with the diagonal forced on. The recovered list had extra negative bumps in 46 cases and extra zero bumps in 46 cases, including six with both. None had extra positive bumps.
 
 The finite transition generator skips unsupported panels, failed capacities and open terminal forks. On three and four vertices it restricts requests to presentation arcs. It samples long prefixes along feasible words and their siblings. It does not run Lean, its compiler or the encoded packet machine. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-66-drafts), [paper](../../../preprints/hasse-jump-treewidth/paper.tex) and [bakkie handoff](../../../VERIFY-196.md#tranche-66-checks).
+
+## Tranche 67 replays
+
+**PARTIAL and UNVERIFIED.** Run these in this report directory with Python assertions enabled.
+
+```sh
+python3 -B jump_annotation_routes_replay.py
+python3 -B jump_output_cost_replay.py
+```
+
+### Named expression to matrix
+
+[The first replay](jump_annotation_routes_replay.py) compares a postorder traversal with singleton selection probes and a separate recursive computation of leaf positions. Its 22 terms include empty children, repeated links and paints, child-local paints, duplicate colour cells and 14 nontrivial leaf orders. The matrix tests use every bit string of lengths zero through $n^2+1$ for $n\le3$ and two patterns per length for $n=4$. Missing bits read as false. Loops and suffix bits beyond the square have no effect.
+
+| Comparison | Count |
+|---|---:|
+| Singleton probes | 155 |
+| Masks and offsets | 1,006 and 106 |
+| Masks with several addresses | 116 |
+| Matrix scans | 24,852 |
+| Short and overlong matrices | 6,244 and 12,404 |
+| Matrices with an active diagonal | 20,834 |
+| Signed inputs | 228 |
+| Size and signed round trips | 62 and 401 |
+| Binary walks and prefix queries | 926 and 90,704 |
+| Slot squares | 2,031 |
+
+For each term the prefix counter enumerates feasible subsets of bumps in extensions. Signed weights range over $-3,0,2$ on the covers. Each walk compares the index with sorted annotation words, decodes the selected slots and checks that the resulting list realizes the selection. At the largest size the bumps agree exactly. Nonzero ranks occur in 17 size tests and 173 signed tests. This isolates the interface from the numerical packet.
+
+### Lists, digits and directory witnesses
+
+[The second replay](jump_output_cost_replay.py) keeps every ternary key at the least width on the 51 increasing-label Hasse graphs through four vertices. It checks the list depth, decodes each successful tape and reruns its cell test. Among 3,451 cells, 493 store failure. In 9,016 arithmetic cases the premise of the absorption estimate holds 1,427 times. These checks include the intermediate bound after squaring and cancellation.
+
+The exact reply test uses directly computed optimum counts on small lifts. Empty, singleton and repeated batches give 23 answer occurrences. All saved question codes, digits and repeated entries are charged in the size comparison. A separate 1,028 integer tests reach 1,684 bits and include padded lists and zero.
+
+For 15 lines with one through three colours and zero through four vertices per colour the script checks the named code size. It witnesses 21,549 distinct register assignments using empty panels and recovers them from leaf flags. Of these assignments 21,534 still have open slots. The witnesses check the source of the length bound. The script does not assemble the actual Lean directory or simulate a tree program.
+
+See the [proof map](../../../lean/docs/hasse-jump.md#tranche-67-drafts), [paper](../../../preprints/hasse-jump-treewidth/paper.tex) and [bakkie handoff](../../../VERIFY-196.md#tranche-67-checks).

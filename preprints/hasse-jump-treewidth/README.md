@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 66 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-66-draft) counts and indexes distinct maximum-weight required subsets for signed weights on a supplied expression. It includes a matrix decoder and list recovery. The query bound assumes a prepared numerical program. See the [bakkie handoff](../../VERIFY-196.md#tranche-66-checks). The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 66. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
+**Tranche 67 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-67-draft) gives machine bounds for explicit tables, binary oracle replies and selection matrices. See the [bakkie handoff](../../VERIFY-196.md#tranche-67-checks). The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 67. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -480,3 +480,16 @@ On a two-element chain with cover weight $-1$, clipping makes both the empty set
 Each index identifies one maximum-weight **required subset** in the annotation order of a supplied expression. The program returns its matrix and one list realizing it. The list may have extra negative bumps. Ranking reads the selected matrix. The count at the empty prefix is independent of the presentation, while the ordering of indices can change.
 
 For each fixed palette the proposed numerical query bound is polynomial. The exponent may grow with the palette size. The proof assumes the packet and the relevant auxiliary lists have been prepared. The machine time for generating them from the expression and binary weights remains open.
+
+## Tranche 67 draft
+
+**PARTIAL and UNVERIFIED.** The [TeX](paper.tex) includes four new statements. The [proof map](../../lean/docs/hasse-jump.md#tranche-67-drafts) links each to its source. The [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-67-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-67-checks) record the evidence and remaining work.
+
+| Paper label | Scope |
+|---|---|
+| `thm:bank-time` | A fixed power activates exact search on a family exactly when a tree program can write the full ternary table in time polynomial in $(w+2)^{w+1}+n$ on that family. A single witness may cost less. |
+| `thm:binary-replies` | For exact counts supplied as binary digits, the caller pays for the whole tagged transcript and its decoding. Oracle evaluation is separate. |
+| `thm:matrix-routes` | The named expression generates both auxiliary lists. On a supplied cardinality packet, a single polynomial degree covers all palettes. A palette-dependent factor remains. The largest size yields a minimum-jump list with exactly the selected bumps. |
+| `thm:directory-time` | Even at zero weights the full signed directory can be too long for fixed-parameter emission on the tree machine. This result leaves other representations open. |
+
+The numerical packet is still supplied for the matrix queries. The signed bound is polynomial for each fixed palette. Generation in that time and an FPT algorithm for arbitrary weights remain open. The coordinator still needs to render and inspect all changes since tranche 42.

@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 66.** The [new draft](#tranche-66-drafts) counts signed winners on a supplied expression and gives both directions of indexing on selection matrices. Running times start with a prepared packet. The [handoff](../../VERIFY-196.md#tranche-66-checks) separates the solver, joint and full library audits. The last completed library audit covers tranche 21. The TeX includes tranche 66. The PDF still covers tranche 42.
+**PARTIAL and UNVERIFIED, tranche 67.** The [current drafts](#tranche-67-drafts) cover the full ternary table, exact binary reply costs, generation of the two matrix lookup lists and a lower bound for emitting the full signed directory. See the [bakkie handoff](../../VERIFY-196.md#tranche-67-checks). The last completed library audit covers tranche 21. The TeX includes tranche 67. The PDF remains at tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -1150,3 +1150,38 @@ For $n$ vertices, $s$ nodes, $k$ colours and a palette listing of length $b$, pu
 [WeightedPacketTime](../MathProofs/HasseJump/WeightedPacketTime.lean) provides `prefix_time`, `index_time` and `After.fixed_palette`. The same bound applies to `output_time` and `number_time` with their extra inputs. Each machine is uniform. For each fixed $k$ the time is polynomial in $n+s+b+1$ and the additional request size. Its degree may depend on $k$. Generation of the packet, offsets and masks from coded inputs and fixed-parameter bounds for arbitrary weights remain open.
 
 The [full audit](../HasseJumpAudit.lean) expects 627 project imports. `WeightedIndexAudit` adds 94 pairs of statement and axiom queries, seven examples and two execution blocks.
+
+## Tranche 67 drafts
+
+**PARTIAL and UNVERIFIED.** See the [three audits and coordinator checks](../../VERIFY-196.md#tranche-67-checks) and the [two replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-67-replays).
+
+### Output depth and exact width
+
+[PacketDepth](../MathProofs/HasseJump/PacketDepth.lean) bounds output depth by $|x|+a+c(\tau(x)+1)$ on the tree machine. Here $a$ covers all literals of the program. A list has a path at least as long as its length. This estimate handles sharing of subtrees and arbitrarily large arithmetic leaves.
+
+[BagBankTime](../MathProofs/HasseJump/BagBankTime.lean) defines `Frontier.Exact.Power.finalTable` at the least width, after $n+1$ rounds. It has $3^n$ entries even when many cells fail. For Hasse treewidth $w$ put $U=(w+2)^{w+1}$. The predicate `Affordable` requires a run on all orders with time polynomial in $U+n$ on the specified family. On the tree machine `affordable_iff` characterizes this property for the full table by a single fixed exponent activating the cutoff on the whole family.
+
+* `region_of_affordable` applies to any writer of at least that many cells. [BagPowerGrowth](../MathProofs/HasseJump/BagPowerGrowth.lean) turns $3^n\le C(U+n+1)^e$ into $3^n\le U^d$ for one $d$ depending only on $C,e$.
+* `affordable_of_region` uses the least-width and final-bank machines with generated padding in every cost model. The existing gate equivalence supplies the region. Finding exact width or a single optimal tape within the same bound on unrestricted inputs remains open.
+
+### Exact reply lists
+
+[CountingBinary](../MathProofs/HasseJump/CountingBinary.lean) pairs each retained tagged question with a least-significant-first list of natural digits in base two. The empty list denotes zero. `Batch.bits_spec` gives length and digit range. `bits_size` charges the full list of pairs. The weighted sum of the digits uses charged powers and arithmetic, yielding `unpack_time` and `unbox_time` without bounding the decoded leaf by its unary size.
+
+[CountingBinaryCost](../MathProofs/HasseJump/CountingBinaryCost.lean) proves `JumpReduction.readBits_eq` and `binary_cost`. They bound question generation, the sizes of both lists, decoding and the original reader on genuine replies. [JumpStarCounting](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarCounting.lean) applies this to every source in `SharpW1` as `Matrix.sharp_binary`. The oracle supplies the digits. Executing the counter still requires a separate time hypothesis.
+
+### Matrix operations on named tapes
+
+| Source | What is charged or proved |
+|---|---|
+| [AnnotationRoutes](../MathProofs/HasseJump/AnnotationRoutes.lean) and [AnnotationTags](../MathProofs/HasseJump/AnnotationTags.lean) | Leaf rows omit loops. Both directed panels use the child frames at the fork. Tag $v+1$ locates vertex $v$ even with permuted leaves and repeated colours. |
+| [AnnotationRouteTape](../MathProofs/HasseJump/AnnotationRouteTape.lean), [AnnotationRouteCost](../MathProofs/HasseJump/AnnotationRouteCost.lean) and [AnnotationRouteTime](../MathProofs/HasseJump/AnnotationRouteTime.lean) | `Routes.generate_eq` identifies the two lists on valid full terms. `pts_generate` charges the scan and lookup in every cost model. Each new block depends only on the stack and current instruction with the fixed environment. |
+| [AnnotationMatrix](../MathProofs/HasseJump/AnnotationMatrix.lean) and [AnnotationMatrixSpec](../MathProofs/HasseJump/AnnotationMatrixSpec.lean) | `Routes.rank` and `seek` generate the lists from the tape. `sizes` and `signed` prove both directions of `RoundTrips` on the corresponding prepared packets. The index is numerical and the selection is a relation. |
+| [AnnotationMaximum](../MathProofs/HasseJump/AnnotationMaximum.lean) | `optimal_spec` locates the last occupied size, recovers the rank, and gives a minimum-jump list whose actual bumps equal the selected pairs. Signed winners in general imply only containment. |
+| [AnnotationUniform](../MathProofs/HasseJump/AnnotationUniform.lean) | `Sparse.Circuit.matrix_times` gives one degree for all palettes after cardinality packet preparation. Apply `Weighted.Ties.After.fixed_palette` to `Routes.signed_times` for a polynomial whose degree can grow with the palette. |
+
+### Cost of the full signed directory
+
+[WeightedLayout](../MathProofs/HasseJump/WeightedLayout.lean) embeds every retained row in the directory at zero debit. [WeightedLineInput](../MathProofs/HasseJump/WeightedLineInput.lean) gives a link-free named tape with $k+1$ colours, $m$ vertices per colour and two empty weight lists. Its code size is at most $6(k+12)^2(m+1)^2$. The directory has at least $(m+1)^{2(k+1)}$ entries before applying the acceptance bits.
+
+[PacketObstruction](../MathProofs/HasseJump/PacketObstruction.lean) turns this growth into a contradiction for any fixed time exponent. [WeightedLineTime](../MathProofs/HasseJump/WeightedLineTime.lean) specializes it in `Weighted.Lines.Full.no_fpt` and `exact_writer`. Even matching the directory length on just these inputs excludes a palette-parameterized FPT writer on the tree machine. A fixed-palette construction time, a smaller signed representation and a uniform algorithm for arbitrary weights are separate open questions.
