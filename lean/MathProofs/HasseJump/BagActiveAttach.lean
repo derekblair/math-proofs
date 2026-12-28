@@ -20,7 +20,7 @@ private theorem addOne {D : Finset (Fin P.code.N)} (sub : support P ⊆ D)
     (h : CoversRegion (HasseAdj P.code.rel) T D) {x : Fin P.code.N} (fresh : x ∉ D) :
     CoversRegion (HasseAdj P.code.rel) (.fork [] T (.tip [x])) (insert x D) := by
   refine CoversRegion.fork (X := ∅) (L := D) (R := {x})
-    List.nodup_nil (by simp) (by simp) (by simp [union_comm]) ?_ ?_
+    List.nodup_nil (by simp) (by simp) (by rw [union_comm,singleton_union]) ?_ ?_
     h (by simp) (CoversRegion.tip (by simp) (by simp)) (by simp)
   · intro y hy
     obtain ⟨m,e⟩ := mem_inter.mp hy
@@ -70,7 +70,7 @@ private theorem grow (xs : List (Fin P.code.N)) (nd : xs.Nodup)
     have size : (write Fin.val U).length = 2*(insert x D).card+1 := by
       simp only [U,write,List.length_append,List.length_singleton,len,card_insert_of_notMem no]
       omega
-    have pass := ih (T := U) nd' (insert x D)
+    have pass := ih (T := U) (D := insert x D) nd'
       (fun y m => mem_insert_of_mem (sub m)) rest total cover bound size
     simpa only [U,write,List.map_cons,List.map_nil,extra,List.flatMap_cons,
       List.append_assoc,List.singleton_append,List.cons_append,List.nil_append] using pass
@@ -78,7 +78,7 @@ private theorem grow (xs : List (Fin P.code.N)) (nd : xs.Nodup)
 theorem expand_pass (h : Witness P k (support P) ∅ T) :
     shortBit P k (expand P (write Fin.val T)) = true := by
   rw [expand,isolates_eq]
-  refine grow (T := T) (row (univ \ support P)) (row_nd _) (support P)
+  refine grow (P := P) (k := k) (T := T) (row (univ \ support P)) (row_nd _) (support P)
     (fun _ m => m) ?_ ?_ ?_ h.small h.length
   · intro x hx
     rw [← List.mem_toFinset,row_set] at hx
