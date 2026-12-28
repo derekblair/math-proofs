@@ -19,8 +19,8 @@ theorem pts_branchRule (b : Bool) :
 
 theorem pts_taggedPair :
     PTS M fun z : StoreData (Ports K) × StoreData (Ports K) => taggedPair z.1 z.2 :=
-  ((PTS.fst.comp (pts_branchRule false)).pair (PTS.snd.comp (pts_branchRule true))).comp
-    pts_mergeData
+  ((PTS.fst.comp (pts_branchRule (K := K) false)).pair
+    (PTS.snd.comp (pts_branchRule (K := K) true))).comp (pts_mergeData (K := Bool × Ports K))
 
 abbrev TaggedPort := Bool × Ports ℕ
 
@@ -64,7 +64,7 @@ theorem pts_connectData :
       connectData z.1 z.2.1 z.2.2.1 z.2.2.2.1 z.2.2.2.2 := by
   have r : PTS M fun z : ℕ × Mask × Mask × StoreData (Ports ℕ) × StoreData (Ports ℕ) =>
       z := PTS.ident
-  have u := r.snd'.snd'.snd'.comp pts_taggedPair
+  have u := r.snd'.snd'.snd'.comp (pts_taggedPair (K := ℕ))
   have env := r.fst'.pair (r.snd'.fst'.pair (r.snd'.snd'.fst'.pair u.fst'))
   exact (env.pair u).comp time_spliceRule.store
 

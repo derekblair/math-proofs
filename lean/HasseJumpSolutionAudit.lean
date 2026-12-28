@@ -5,6 +5,7 @@ import MathProofs.HasseJump.BagWidths
 import MathProofs.HasseJump.BagPowerCost
 import MathProofs.HasseJump.BagBankTime
 import MathProofs.HasseJump.BagActiveMatching
+import MathProofs.HasseJump.BagBlocksMatching
 import MathProofs.HasseJump.BagBankFPT
 
 /-! # Focused audit for the automatic solver and its two numerical reports
@@ -727,6 +728,164 @@ end BankTimeAudit
 #print axioms HasseJump.Frontier.Exact.Active.discrete_length
 #print axioms HasseJump.Frontier.Exact.Active.discrete_exact
 
+#check HasseJump.Frontier.Exact.Blocks.pts_reached
+#check HasseJump.Frontier.Exact.Blocks.pts_label
+#check HasseJump.Frontier.Exact.Blocks.pts_members
+#check HasseJump.Frontier.Exact.Blocks.pts_remaining
+#check HasseJump.Frontier.Exact.Blocks.pts_largest
+#check HasseJump.Frontier.Exact.Blocks.table_length
+#check HasseJump.Frontier.Exact.Blocks.table_size
+#check HasseJump.Frontier.Exact.Blocks.pts_keys
+#check HasseJump.Frontier.Exact.Blocks.pts_table
+#check HasseJump.Frontier.Exact.Blocks.finalTable
+#check HasseJump.Frontier.Exact.Blocks.final_length
+#check HasseJump.Frontier.Exact.Blocks.final_bounds
+#check HasseJump.Frontier.Exact.Blocks.final_time
+#check HasseJump.Frontier.Exact.Blocks.smallTable
+#check HasseJump.Frontier.Exact.Blocks.small_of_writer
+#check HasseJump.Frontier.Exact.Blocks.writer_of_small
+#check HasseJump.Frontier.Exact.Blocks.writer_iff
+#check HasseJump.Frontier.Exact.Blocks.joint_of_small
+#check HasseJump.Frontier.Exact.Blocks.members
+#check HasseJump.Frontier.Exact.Blocks.remaining
+#check HasseJump.Frontier.Exact.Blocks.largest
+#check HasseJump.Frontier.Exact.Blocks.keys
+#check HasseJump.Frontier.Exact.Blocks.table
+#check HasseJump.Frontier.Exact.Blocks.members_eq
+#check HasseJump.Frontier.Exact.Blocks.members_length
+#check HasseJump.Frontier.Exact.Blocks.le_largest
+#check HasseJump.Frontier.Exact.Blocks.largest_le_iff
+#check HasseJump.Frontier.Exact.Blocks.suffix_key
+#check HasseJump.Frontier.Exact.Blocks.local_key
+#check HasseJump.Frontier.Exact.Blocks.keep
+#check HasseJump.Frontier.Exact.Blocks.present
+#check HasseJump.Frontier.Exact.Blocks.matching_largest
+#check HasseJump.Frontier.Exact.Blocks.matching_bound
+#check HasseJump.Frontier.Exact.Blocks.matching_small
+#check HasseJump.Frontier.Exact.Blocks.matching_writer
+#check HasseJump.Frontier.Exact.Blocks.searchAt
+#check HasseJump.Frontier.Exact.Blocks.reject
+#check HasseJump.Frontier.Exact.Blocks.least
+#check HasseJump.Frontier.Exact.Blocks.bestTape
+#check HasseJump.Frontier.Exact.Blocks.searchAt_iff
+#check HasseJump.Frontier.Exact.Blocks.least_eq
+#check HasseJump.Frontier.Exact.Blocks.bestTape_spec
+#check HasseJump.Frontier.Exact.Blocks.joint
+#check HasseJump.Frontier.Exact.Blocks.joint_spec
+#check HasseJump.Frontier.Exact.Blocks.step
+#check HasseJump.Frontier.Exact.Blocks.reached
+#check HasseJump.Frontier.Exact.Blocks.label
+#check HasseJump.Frontier.Exact.Blocks.group
+#check HasseJump.Frontier.Exact.Blocks.suffix
+#check HasseJump.Frontier.Exact.Blocks.mem_group
+#check HasseJump.Frontier.Exact.Blocks.mem_suffix
+#check HasseJump.Frontier.Exact.Blocks.reached_iff
+#check HasseJump.Frontier.Exact.Blocks.label_mem
+#check HasseJump.Frontier.Exact.Blocks.label_lt
+#check HasseJump.Frontier.Exact.Blocks.label_edge
+#check HasseJump.Frontier.Exact.Blocks.closed_eq
+#check HasseJump.Frontier.Exact.Blocks.separate
+#check HasseJump.Frontier.Exact.Blocks.entrance
+#check HasseJump.Frontier.Exact.Blocks.partition
+#check HasseJump.Frontier.Exact.Blocks.suffix_present
+#check HasseJump.Frontier.Exact.Blocks.pts_searchAt
+#check HasseJump.Frontier.Exact.Blocks.pts_least
+#check HasseJump.Frontier.Exact.Blocks.pts_bestTape
+#check HasseJump.Frontier.Exact.Blocks.BlockPad
+#check HasseJump.Frontier.Exact.Blocks.pts_padded
+#check HasseJump.Frontier.Exact.Blocks.bestTape_time
+#check HasseJump.Frontier.Exact.Blocks.joint_time
+
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_reached
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_label
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_members
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_remaining
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_largest
+#print axioms HasseJump.Frontier.Exact.Blocks.table_length
+#print axioms HasseJump.Frontier.Exact.Blocks.table_size
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_keys
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_table
+#print axioms HasseJump.Frontier.Exact.Blocks.finalTable
+#print axioms HasseJump.Frontier.Exact.Blocks.final_length
+#print axioms HasseJump.Frontier.Exact.Blocks.final_bounds
+#print axioms HasseJump.Frontier.Exact.Blocks.final_time
+#print axioms HasseJump.Frontier.Exact.Blocks.smallTable
+#print axioms HasseJump.Frontier.Exact.Blocks.small_of_writer
+#print axioms HasseJump.Frontier.Exact.Blocks.writer_of_small
+#print axioms HasseJump.Frontier.Exact.Blocks.writer_iff
+#print axioms HasseJump.Frontier.Exact.Blocks.joint_of_small
+#print axioms HasseJump.Frontier.Exact.Blocks.members
+#print axioms HasseJump.Frontier.Exact.Blocks.remaining
+#print axioms HasseJump.Frontier.Exact.Blocks.largest
+#print axioms HasseJump.Frontier.Exact.Blocks.keys
+#print axioms HasseJump.Frontier.Exact.Blocks.table
+#print axioms HasseJump.Frontier.Exact.Blocks.members_eq
+#print axioms HasseJump.Frontier.Exact.Blocks.members_length
+#print axioms HasseJump.Frontier.Exact.Blocks.le_largest
+#print axioms HasseJump.Frontier.Exact.Blocks.largest_le_iff
+#print axioms HasseJump.Frontier.Exact.Blocks.suffix_key
+#print axioms HasseJump.Frontier.Exact.Blocks.local_key
+#print axioms HasseJump.Frontier.Exact.Blocks.keep
+#print axioms HasseJump.Frontier.Exact.Blocks.present
+#print axioms HasseJump.Frontier.Exact.Blocks.matching_largest
+#print axioms HasseJump.Frontier.Exact.Blocks.matching_bound
+#print axioms HasseJump.Frontier.Exact.Blocks.matching_small
+#print axioms HasseJump.Frontier.Exact.Blocks.matching_writer
+#print axioms HasseJump.Frontier.Exact.Blocks.searchAt
+#print axioms HasseJump.Frontier.Exact.Blocks.reject
+#print axioms HasseJump.Frontier.Exact.Blocks.least
+#print axioms HasseJump.Frontier.Exact.Blocks.bestTape
+#print axioms HasseJump.Frontier.Exact.Blocks.searchAt_iff
+#print axioms HasseJump.Frontier.Exact.Blocks.least_eq
+#print axioms HasseJump.Frontier.Exact.Blocks.bestTape_spec
+#print axioms HasseJump.Frontier.Exact.Blocks.joint
+#print axioms HasseJump.Frontier.Exact.Blocks.joint_spec
+#print axioms HasseJump.Frontier.Exact.Blocks.step
+#print axioms HasseJump.Frontier.Exact.Blocks.reached
+#print axioms HasseJump.Frontier.Exact.Blocks.label
+#print axioms HasseJump.Frontier.Exact.Blocks.group
+#print axioms HasseJump.Frontier.Exact.Blocks.suffix
+#print axioms HasseJump.Frontier.Exact.Blocks.mem_group
+#print axioms HasseJump.Frontier.Exact.Blocks.mem_suffix
+#print axioms HasseJump.Frontier.Exact.Blocks.reached_iff
+#print axioms HasseJump.Frontier.Exact.Blocks.label_mem
+#print axioms HasseJump.Frontier.Exact.Blocks.label_lt
+#print axioms HasseJump.Frontier.Exact.Blocks.label_edge
+#print axioms HasseJump.Frontier.Exact.Blocks.closed_eq
+#print axioms HasseJump.Frontier.Exact.Blocks.separate
+#print axioms HasseJump.Frontier.Exact.Blocks.entrance
+#print axioms HasseJump.Frontier.Exact.Blocks.partition
+#print axioms HasseJump.Frontier.Exact.Blocks.suffix_present
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_searchAt
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_least
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_bestTape
+#print axioms HasseJump.Frontier.Exact.Blocks.BlockPad
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_padded
+#print axioms HasseJump.Frontier.Exact.Blocks.bestTape_time
+#print axioms HasseJump.Frontier.Exact.Blocks.joint_time
+
+section ComponentWidthAudit
+open HasseJump.Frontier.Exact HasseTreedepth Param
+
+example (M : CostModel) (n : ℕ) :
+    Power.FPTOn M (fun P => ∃ i, P = Active.matching i) Blocks.finalTable ∧
+      (Blocks.finalTable (Active.matching n)).length ≤ 20*n+1 :=
+  ⟨Blocks.matching_writer M,Blocks.matching_bound n⟩
+
+example (P : Poset) :
+    (Blocks.bestTape P).1 = HasseJump.treewidth (HasseAdj P.code.rel) ∧
+      (Blocks.bestTape P).2.length = 2*P.code.N+1 :=
+  ⟨Blocks.least_eq P,(Blocks.bestTape_spec P).2.1⟩
+
+#eval show IO Unit from do
+  let p := Power.discrete 3
+  unless (Blocks.keys (Power.discrete 0)).length == 1 &&
+      Blocks.largest p == 1 && (Blocks.finalTable p).length == 13 &&
+      (Blocks.bestTape p).1 == 0 && (Blocks.bestTape p).2.length == 7 do
+    throw (IO.userError "component keys, empty suffix or width on isolated vertices")
+
+end ComponentWidthAudit
+
 section ActiveWidthAudit
 open HasseJump.Frontier.Exact HasseTreedepth Param
 
@@ -783,6 +942,6 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if modules != 201 || declarations == 0 then
-    throwError "Expected 201 project modules, found {modules}"
+  if modules != 212 || declarations == 0 then
+    throwError "Expected 212 project modules, found {modules}"
   IO.println s!"modules={modules} declarations={declarations}"

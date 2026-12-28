@@ -1,5 +1,6 @@
 import Lean.Util.CollectAxioms
 import JumpStarEncode
+import JumpStarPosition
 import JumpStarTruthTable
 import JumpStarResidueCost
 import JumpStarFormula
@@ -128,6 +129,94 @@ open Lean
 #print axioms HasseJump.CountingEncode.panel_time
 #print axioms HasseJump.CountingEncode.write_time
 
+#check HasseJump.WeightedCNF.JumpReduction.bitRows
+#check HasseJump.WeightedCNF.JumpReduction.bit_deletions
+#check HasseJump.WeightedCNF.JumpReduction.bit_size
+#check HasseJump.WeightedCNF.JumpReduction.bit_reply_size
+#check HasseJump.WeightedCNF.JumpReduction.bit_correct
+#check HasseJump.WeightedCNF.JumpReduction.PositionCost
+#check HasseJump.WeightedCNF.JumpReduction.position_cost
+#check HasseJump.CountingPosition.Row
+#check HasseJump.CountingPosition.width
+#check HasseJump.CountingPosition.expand
+#check HasseJump.CountingPosition.reply
+#check HasseJump.CountingPosition.expand_time
+#check HasseJump.CountingPosition.reply_eq
+#check HasseJump.CountingPosition.replies_eq
+#check HasseJump.CountingPosition.width_le
+#check HasseJump.CountingPosition.calls_le
+#check HasseJump.CountingPosition.replies_le
+#check HasseJump.CountingPosition.questions_le
+#check HasseJump.WeightedCNF.JumpReduction.position_replies
+#check HasseJump.WeightedCNF.JumpReduction.PositionRun
+#check HasseJump.WeightedCNF.JumpReduction.position_run
+#check HasseJump.CountingPosition.problem
+#check HasseJump.CountingPosition.lookupSize
+#check HasseJump.CountingPosition.lookup_time
+#check HasseJump.CountingPosition.digit_code
+#check HasseJump.CountingPosition.charge
+#check HasseJump.CountingPosition.of_counter
+#check HasseJump.CountingPosition.row_eq
+#check HasseJump.CountingPosition.digit_time
+#check HasseJump.CountingPosition.scan_time
+#check HasseJump.CountingPosition.counter_iff
+#check HasseJump.CountingPosition.four_iff
+#check HasseJump.CountingPosition.source_iff
+#check JumpStar.Matrix.sharp_position
+
+#print axioms HasseJump.WeightedCNF.JumpReduction.bitRows
+#print axioms HasseJump.WeightedCNF.JumpReduction.bit_deletions
+#print axioms HasseJump.WeightedCNF.JumpReduction.bit_size
+#print axioms HasseJump.WeightedCNF.JumpReduction.bit_reply_size
+#print axioms HasseJump.WeightedCNF.JumpReduction.bit_correct
+#print axioms HasseJump.WeightedCNF.JumpReduction.PositionCost
+#print axioms HasseJump.WeightedCNF.JumpReduction.position_cost
+#print axioms HasseJump.CountingPosition.Row
+#print axioms HasseJump.CountingPosition.width
+#print axioms HasseJump.CountingPosition.expand
+#print axioms HasseJump.CountingPosition.reply
+#print axioms HasseJump.CountingPosition.expand_time
+#print axioms HasseJump.CountingPosition.reply_eq
+#print axioms HasseJump.CountingPosition.replies_eq
+#print axioms HasseJump.CountingPosition.width_le
+#print axioms HasseJump.CountingPosition.calls_le
+#print axioms HasseJump.CountingPosition.replies_le
+#print axioms HasseJump.CountingPosition.questions_le
+#print axioms HasseJump.WeightedCNF.JumpReduction.position_replies
+#print axioms HasseJump.WeightedCNF.JumpReduction.PositionRun
+#print axioms HasseJump.WeightedCNF.JumpReduction.position_run
+#print axioms HasseJump.CountingPosition.problem
+#print axioms HasseJump.CountingPosition.lookupSize
+#print axioms HasseJump.CountingPosition.lookup_time
+#print axioms HasseJump.CountingPosition.digit_code
+#print axioms HasseJump.CountingPosition.charge
+#print axioms HasseJump.CountingPosition.of_counter
+#print axioms HasseJump.CountingPosition.row_eq
+#print axioms HasseJump.CountingPosition.digit_time
+#print axioms HasseJump.CountingPosition.scan_time
+#print axioms HasseJump.CountingPosition.counter_iff
+#print axioms HasseJump.CountingPosition.four_iff
+#print axioms HasseJump.CountingPosition.source_iff
+#print axioms JumpStar.Matrix.sharp_position
+
+section PositionAudit
+open HasseJump HasseJump.AnchorOrder HasseTreedepth Param
+
+example (M : CostModel) :
+    FPT M (CountingPosition.problem fours countFour) ↔ FPTComputable M fours countFour :=
+  CountingPosition.four_iff
+
+example (qs : List Batch.Tagged) :
+    csize ((qs.map CountingPosition.expand).map CountingPosition.reply) ≤ 4 * csize qs :=
+  CountingPosition.replies_le qs
+
+#eval show IO Unit from do
+  unless ((List.range 7).map fun i => digit 2 18 i) == [0,1,0,0,1,0,0] &&
+      CountingPosition.lookupSize ([1,0,1],2^100) == 104 do
+    throw (IO.userError "zero padding or binary index size")
+
+end PositionAudit
+
 section WordOutputAudit
 open HasseTreedepth Param HasseJump.AnchorOrder
 
@@ -163,7 +252,7 @@ end BinaryMailAudit
   let joint := [`JumpStarOracle, `JumpStarClique, `JumpStarBatch, `JumpStarRecovery,
     `JumpStarGraph, `JumpStarLists, `JumpStarNames, `JumpStarEmit, `JumpStarCost, `JumpStarReduction,
     `JumpStarDecision, `JumpStarDivisor, `JumpStarTests, `JumpStarTruthTable, `JumpStarTranscript, `JumpStarShared,
-    `JumpStarCounting, `JumpStarEncode, `JumpStarFormula, `JumpStarResidues, `JumpStarResidueCost]
+    `JumpStarCounting, `JumpStarEncode, `JumpStarPosition, `JumpStarFormula, `JumpStarResidues, `JumpStarResidueCost]
   let mut companion := 0
   let mut current := 0
   let mut proofs := 0
@@ -186,8 +275,8 @@ end BinaryMailAudit
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if current != 129 || companion != 30 || proofs != joint.length || declarations == 0 then
-    throwError "Expected 129 local, 30 companion and 21 joint modules, found {current}, {companion}, {proofs}"
+  if current != 134 || companion != 30 || proofs != joint.length || declarations == 0 then
+    throwError "Expected 134 local, 30 companion and 22 joint modules, found {current}, {companion}, {proofs}"
   IO.println s!"local={current} companion={companion} joint={proofs} declarations={declarations}"
 
 open HasseJump.WeightedCNF in

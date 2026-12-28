@@ -9119,6 +9119,748 @@ end WordOutputAudit
 #print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.tint_eq
 #print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Describes.propose
 
+#check HasseJump.Frontier.Exact.Blocks.pts_reached
+#check HasseJump.Frontier.Exact.Blocks.pts_label
+#check HasseJump.Frontier.Exact.Blocks.pts_members
+#check HasseJump.Frontier.Exact.Blocks.pts_remaining
+#check HasseJump.Frontier.Exact.Blocks.pts_largest
+#check HasseJump.Frontier.Exact.Blocks.table_length
+#check HasseJump.Frontier.Exact.Blocks.table_size
+#check HasseJump.Frontier.Exact.Blocks.pts_keys
+#check HasseJump.Frontier.Exact.Blocks.pts_table
+#check HasseJump.Frontier.Exact.Blocks.finalTable
+#check HasseJump.Frontier.Exact.Blocks.final_length
+#check HasseJump.Frontier.Exact.Blocks.final_bounds
+#check HasseJump.Frontier.Exact.Blocks.final_time
+#check HasseJump.Frontier.Exact.Blocks.smallTable
+#check HasseJump.Frontier.Exact.Blocks.small_of_writer
+#check HasseJump.Frontier.Exact.Blocks.writer_of_small
+#check HasseJump.Frontier.Exact.Blocks.writer_iff
+#check HasseJump.Frontier.Exact.Blocks.joint_of_small
+#check HasseJump.Frontier.Exact.Blocks.members
+#check HasseJump.Frontier.Exact.Blocks.remaining
+#check HasseJump.Frontier.Exact.Blocks.largest
+#check HasseJump.Frontier.Exact.Blocks.keys
+#check HasseJump.Frontier.Exact.Blocks.table
+#check HasseJump.Frontier.Exact.Blocks.members_eq
+#check HasseJump.Frontier.Exact.Blocks.members_length
+#check HasseJump.Frontier.Exact.Blocks.le_largest
+#check HasseJump.Frontier.Exact.Blocks.largest_le_iff
+#check HasseJump.Frontier.Exact.Blocks.suffix_key
+#check HasseJump.Frontier.Exact.Blocks.local_key
+#check HasseJump.Frontier.Exact.Blocks.keep
+#check HasseJump.Frontier.Exact.Blocks.present
+#check HasseJump.Frontier.Exact.Blocks.matching_largest
+#check HasseJump.Frontier.Exact.Blocks.matching_bound
+#check HasseJump.Frontier.Exact.Blocks.matching_small
+#check HasseJump.Frontier.Exact.Blocks.matching_writer
+#check HasseJump.Frontier.Exact.Blocks.searchAt
+#check HasseJump.Frontier.Exact.Blocks.reject
+#check HasseJump.Frontier.Exact.Blocks.least
+#check HasseJump.Frontier.Exact.Blocks.bestTape
+#check HasseJump.Frontier.Exact.Blocks.searchAt_iff
+#check HasseJump.Frontier.Exact.Blocks.least_eq
+#check HasseJump.Frontier.Exact.Blocks.bestTape_spec
+#check HasseJump.Frontier.Exact.Blocks.joint
+#check HasseJump.Frontier.Exact.Blocks.joint_spec
+#check HasseJump.Frontier.Exact.Blocks.step
+#check HasseJump.Frontier.Exact.Blocks.reached
+#check HasseJump.Frontier.Exact.Blocks.label
+#check HasseJump.Frontier.Exact.Blocks.group
+#check HasseJump.Frontier.Exact.Blocks.suffix
+#check HasseJump.Frontier.Exact.Blocks.mem_group
+#check HasseJump.Frontier.Exact.Blocks.mem_suffix
+#check HasseJump.Frontier.Exact.Blocks.reached_iff
+#check HasseJump.Frontier.Exact.Blocks.label_mem
+#check HasseJump.Frontier.Exact.Blocks.label_lt
+#check HasseJump.Frontier.Exact.Blocks.label_edge
+#check HasseJump.Frontier.Exact.Blocks.closed_eq
+#check HasseJump.Frontier.Exact.Blocks.separate
+#check HasseJump.Frontier.Exact.Blocks.entrance
+#check HasseJump.Frontier.Exact.Blocks.partition
+#check HasseJump.Frontier.Exact.Blocks.suffix_present
+#check HasseJump.Frontier.Exact.Blocks.pts_searchAt
+#check HasseJump.Frontier.Exact.Blocks.pts_least
+#check HasseJump.Frontier.Exact.Blocks.pts_bestTape
+#check HasseJump.Frontier.Exact.Blocks.BlockPad
+#check HasseJump.Frontier.Exact.Blocks.pts_padded
+#check HasseJump.Frontier.Exact.Blocks.bestTape_time
+#check HasseJump.Frontier.Exact.Blocks.joint_time
+#check HasseJump.WeightedCNF.JumpReduction.bitRows
+#check HasseJump.WeightedCNF.JumpReduction.bit_deletions
+#check HasseJump.WeightedCNF.JumpReduction.bit_size
+#check HasseJump.WeightedCNF.JumpReduction.bit_reply_size
+#check HasseJump.WeightedCNF.JumpReduction.bit_correct
+#check HasseJump.WeightedCNF.JumpReduction.PositionCost
+#check HasseJump.WeightedCNF.JumpReduction.position_cost
+#check HasseJump.CountingPosition.Row
+#check HasseJump.CountingPosition.width
+#check HasseJump.CountingPosition.expand
+#check HasseJump.CountingPosition.reply
+#check HasseJump.CountingPosition.expand_time
+#check HasseJump.CountingPosition.reply_eq
+#check HasseJump.CountingPosition.replies_eq
+#check HasseJump.CountingPosition.width_le
+#check HasseJump.CountingPosition.calls_le
+#check HasseJump.CountingPosition.replies_le
+#check HasseJump.CountingPosition.questions_le
+#check HasseJump.WeightedCNF.JumpReduction.position_replies
+#check HasseJump.WeightedCNF.JumpReduction.PositionRun
+#check HasseJump.WeightedCNF.JumpReduction.position_run
+#check HasseJump.CountingPosition.problem
+#check HasseJump.CountingPosition.lookupSize
+#check HasseJump.CountingPosition.lookup_time
+#check HasseJump.CountingPosition.digit_code
+#check HasseJump.CountingPosition.charge
+#check HasseJump.CountingPosition.of_counter
+#check HasseJump.CountingPosition.row_eq
+#check HasseJump.CountingPosition.digit_time
+#check HasseJump.CountingPosition.scan_time
+#check HasseJump.CountingPosition.counter_iff
+#check HasseJump.CountingPosition.four_iff
+#check HasseJump.CountingPosition.source_iff
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.locate
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.locate_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.TestTime.locateTime
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Pool
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pool
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.can_pool
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pool_entries
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pool_masks
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.address
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.panelId
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.address_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.panelId_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Test
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.together
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.contained
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.equalSet
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.equalRaw
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.sameColour
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.sameBit
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.sameMask
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.sameEntry
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pair
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.contained_iff
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.sets
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.raw
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.tests_bit
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.tests_colour
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.tests_entry
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.tests_mask
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.TestTime
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.TestTime.use
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.TestTime.pair
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.TestTime.sub
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.TestTime.sets
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.TestTime.raw
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.time_bit
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.time_colour
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.time_mask
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.time_entry
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.TestTime.keepList
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.BaseData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.More
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.StoreData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.marked
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.baseRead
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.moreRead
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.readOne
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.readTwo
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.readThree
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.storeRead
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Entry
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.portMap
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.entryRead
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.extendLists
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.choicesOf
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.rawLists
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.entries
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Mask
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.masks
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Can
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.can_pts
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Can.comp
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Can.pair
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Can.cross
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Can.expand
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Can.raw
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.can_entries
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.can_masks
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Writes
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.setRead
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Writes.pair
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Writes.bits
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Writes.mark
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Writes.sets
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Writes.raw
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Writes.layer
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.colour
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.colour_val
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.writes_colours
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.entries_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.maskRead
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.masks_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.flagsData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.cellsData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.changes
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.unions
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.fill
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.flagsData_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.cellsData_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.paints_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.links_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.unions_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.fill_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_address
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_flagsData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_cellsData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_changes
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_unions
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_fill
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.hasPair
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.collision
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.roomTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.slotTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.backedTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.guardTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.mask_iff
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.hasPair_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.collision_iff
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.roomTest_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.slotTest_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.backedTest_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.guardTest_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_hasPair
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_collision
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_roomTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_slotTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_backedTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_guardTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.mergeData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.mergeData_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_mergeData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.startData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.startData_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_startData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Rule
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Rule.up
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Rule.extra
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Rule.base
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Rule.liftMap
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Rule.applyStore
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Matches
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Matches.up
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.mapped_image
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Matches.extra
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Matches.pairMap
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Matches.arcs
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Matches.base
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.readPair
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.movePair
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Matches.liftMap
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Matches.store
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.RuleTime
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.RuleTime.up
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.RuleTime.pairMap
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.RuleTime.rows
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.RuleTime.extra
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.RuleTime.base
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.RuleTime.liftMap
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.RuleTime.store
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.branchRule
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.branchRead
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.taggedPair
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.branchRule_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.taggedPair_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.crossData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.clearData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.spliceRule
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.connectData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.forkData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.crossData_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.clearData_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.connectData_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.forkData_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_branchRule
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_taggedPair
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.TaggedPort
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_crossData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.SpliceEnv
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_clearData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.time_spliceRule
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_connectData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_forkData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_implies
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_hits
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_meets
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_one
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_atPoints
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_inside
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_escapes
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_reachesTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_prior
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_project
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_degreeTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_coverTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_pairTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_rootTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_closedTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_finalTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.implies
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.implies_iff
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.hits
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.meets
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.one
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.atPoints
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.inside
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.escapes
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.reachesTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.prior
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.project
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.any_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.hits_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.meets_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.one_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.atPoints_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.inside_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.escapes_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.reachesTest_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.prior_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.project_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.degreeTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.coverTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pairTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.rootTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.closedTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.degreeTest_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.coverTest_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pairTest_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.rootTest_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.closedTest_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.finalTest
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.finalTest_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.initData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.endBit
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Change
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.unary
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.changeData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.time_unary
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_changeData
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.initData_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.endBit_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.operation
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.changeData_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.paint_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.link_eq
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.generate_runs
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.uniform_queries
+#check HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.uniform_solver
+
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_reached
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_label
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_members
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_remaining
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_largest
+#print axioms HasseJump.Frontier.Exact.Blocks.table_length
+#print axioms HasseJump.Frontier.Exact.Blocks.table_size
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_keys
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_table
+#print axioms HasseJump.Frontier.Exact.Blocks.finalTable
+#print axioms HasseJump.Frontier.Exact.Blocks.final_length
+#print axioms HasseJump.Frontier.Exact.Blocks.final_bounds
+#print axioms HasseJump.Frontier.Exact.Blocks.final_time
+#print axioms HasseJump.Frontier.Exact.Blocks.smallTable
+#print axioms HasseJump.Frontier.Exact.Blocks.small_of_writer
+#print axioms HasseJump.Frontier.Exact.Blocks.writer_of_small
+#print axioms HasseJump.Frontier.Exact.Blocks.writer_iff
+#print axioms HasseJump.Frontier.Exact.Blocks.joint_of_small
+#print axioms HasseJump.Frontier.Exact.Blocks.members
+#print axioms HasseJump.Frontier.Exact.Blocks.remaining
+#print axioms HasseJump.Frontier.Exact.Blocks.largest
+#print axioms HasseJump.Frontier.Exact.Blocks.keys
+#print axioms HasseJump.Frontier.Exact.Blocks.table
+#print axioms HasseJump.Frontier.Exact.Blocks.members_eq
+#print axioms HasseJump.Frontier.Exact.Blocks.members_length
+#print axioms HasseJump.Frontier.Exact.Blocks.le_largest
+#print axioms HasseJump.Frontier.Exact.Blocks.largest_le_iff
+#print axioms HasseJump.Frontier.Exact.Blocks.suffix_key
+#print axioms HasseJump.Frontier.Exact.Blocks.local_key
+#print axioms HasseJump.Frontier.Exact.Blocks.keep
+#print axioms HasseJump.Frontier.Exact.Blocks.present
+#print axioms HasseJump.Frontier.Exact.Blocks.matching_largest
+#print axioms HasseJump.Frontier.Exact.Blocks.matching_bound
+#print axioms HasseJump.Frontier.Exact.Blocks.matching_small
+#print axioms HasseJump.Frontier.Exact.Blocks.matching_writer
+#print axioms HasseJump.Frontier.Exact.Blocks.searchAt
+#print axioms HasseJump.Frontier.Exact.Blocks.reject
+#print axioms HasseJump.Frontier.Exact.Blocks.least
+#print axioms HasseJump.Frontier.Exact.Blocks.bestTape
+#print axioms HasseJump.Frontier.Exact.Blocks.searchAt_iff
+#print axioms HasseJump.Frontier.Exact.Blocks.least_eq
+#print axioms HasseJump.Frontier.Exact.Blocks.bestTape_spec
+#print axioms HasseJump.Frontier.Exact.Blocks.joint
+#print axioms HasseJump.Frontier.Exact.Blocks.joint_spec
+#print axioms HasseJump.Frontier.Exact.Blocks.step
+#print axioms HasseJump.Frontier.Exact.Blocks.reached
+#print axioms HasseJump.Frontier.Exact.Blocks.label
+#print axioms HasseJump.Frontier.Exact.Blocks.group
+#print axioms HasseJump.Frontier.Exact.Blocks.suffix
+#print axioms HasseJump.Frontier.Exact.Blocks.mem_group
+#print axioms HasseJump.Frontier.Exact.Blocks.mem_suffix
+#print axioms HasseJump.Frontier.Exact.Blocks.reached_iff
+#print axioms HasseJump.Frontier.Exact.Blocks.label_mem
+#print axioms HasseJump.Frontier.Exact.Blocks.label_lt
+#print axioms HasseJump.Frontier.Exact.Blocks.label_edge
+#print axioms HasseJump.Frontier.Exact.Blocks.closed_eq
+#print axioms HasseJump.Frontier.Exact.Blocks.separate
+#print axioms HasseJump.Frontier.Exact.Blocks.entrance
+#print axioms HasseJump.Frontier.Exact.Blocks.partition
+#print axioms HasseJump.Frontier.Exact.Blocks.suffix_present
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_searchAt
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_least
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_bestTape
+#print axioms HasseJump.Frontier.Exact.Blocks.BlockPad
+#print axioms HasseJump.Frontier.Exact.Blocks.pts_padded
+#print axioms HasseJump.Frontier.Exact.Blocks.bestTape_time
+#print axioms HasseJump.Frontier.Exact.Blocks.joint_time
+#print axioms HasseJump.WeightedCNF.JumpReduction.bitRows
+#print axioms HasseJump.WeightedCNF.JumpReduction.bit_deletions
+#print axioms HasseJump.WeightedCNF.JumpReduction.bit_size
+#print axioms HasseJump.WeightedCNF.JumpReduction.bit_reply_size
+#print axioms HasseJump.WeightedCNF.JumpReduction.bit_correct
+#print axioms HasseJump.WeightedCNF.JumpReduction.PositionCost
+#print axioms HasseJump.WeightedCNF.JumpReduction.position_cost
+#print axioms HasseJump.CountingPosition.Row
+#print axioms HasseJump.CountingPosition.width
+#print axioms HasseJump.CountingPosition.expand
+#print axioms HasseJump.CountingPosition.reply
+#print axioms HasseJump.CountingPosition.expand_time
+#print axioms HasseJump.CountingPosition.reply_eq
+#print axioms HasseJump.CountingPosition.replies_eq
+#print axioms HasseJump.CountingPosition.width_le
+#print axioms HasseJump.CountingPosition.calls_le
+#print axioms HasseJump.CountingPosition.replies_le
+#print axioms HasseJump.CountingPosition.questions_le
+#print axioms HasseJump.WeightedCNF.JumpReduction.position_replies
+#print axioms HasseJump.WeightedCNF.JumpReduction.PositionRun
+#print axioms HasseJump.WeightedCNF.JumpReduction.position_run
+#print axioms HasseJump.CountingPosition.problem
+#print axioms HasseJump.CountingPosition.lookupSize
+#print axioms HasseJump.CountingPosition.lookup_time
+#print axioms HasseJump.CountingPosition.digit_code
+#print axioms HasseJump.CountingPosition.charge
+#print axioms HasseJump.CountingPosition.of_counter
+#print axioms HasseJump.CountingPosition.row_eq
+#print axioms HasseJump.CountingPosition.digit_time
+#print axioms HasseJump.CountingPosition.scan_time
+#print axioms HasseJump.CountingPosition.counter_iff
+#print axioms HasseJump.CountingPosition.four_iff
+#print axioms HasseJump.CountingPosition.source_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.locate
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.locate_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.TestTime.locateTime
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Pool
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pool
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.can_pool
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pool_entries
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pool_masks
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.address
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.panelId
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.address_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.panelId_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Test
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.together
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.contained
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.equalSet
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.equalRaw
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.sameColour
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.sameBit
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.sameMask
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.sameEntry
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pair
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.contained_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.sets
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.raw
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.tests_bit
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.tests_colour
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.tests_entry
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.tests_mask
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.TestTime
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.TestTime.use
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.TestTime.pair
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.TestTime.sub
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.TestTime.sets
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.TestTime.raw
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.time_bit
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.time_colour
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.time_mask
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.time_entry
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.TestTime.keepList
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.BaseData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.More
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.StoreData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.marked
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.baseRead
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.moreRead
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.readOne
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.readTwo
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.readThree
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.storeRead
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Entry
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.portMap
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.entryRead
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.extendLists
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.choicesOf
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.rawLists
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.entries
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Mask
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.masks
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Can
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.can_pts
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Can.comp
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Can.pair
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Can.cross
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Can.expand
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Can.raw
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.can_entries
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.can_masks
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Writes
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.setRead
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Writes.pair
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Writes.bits
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Writes.mark
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Writes.sets
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Writes.raw
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Writes.layer
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.colour
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.colour_val
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.writes_colours
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.entries_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.maskRead
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.masks_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.flagsData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.cellsData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.changes
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.unions
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.fill
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.flagsData_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.cellsData_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.paints_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.links_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.unions_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.fill_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_address
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_flagsData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_cellsData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_changes
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_unions
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_fill
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.hasPair
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.collision
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.roomTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.slotTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.backedTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.guardTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.mask_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.hasPair_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.collision_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.roomTest_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.slotTest_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.backedTest_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.guardTest_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_hasPair
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_collision
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_roomTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_slotTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_backedTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_guardTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.mergeData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.mergeData_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_mergeData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.startData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.startData_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_startData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Rule
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Rule.up
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Rule.extra
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Rule.base
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Rule.liftMap
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Rule.applyStore
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Matches
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Matches.up
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.mapped_image
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Matches.extra
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Matches.pairMap
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Matches.arcs
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Matches.base
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.readPair
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.movePair
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Matches.liftMap
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Matches.store
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.RuleTime
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.RuleTime.up
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.RuleTime.pairMap
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.RuleTime.rows
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.RuleTime.extra
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.RuleTime.base
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.RuleTime.liftMap
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.RuleTime.store
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.branchRule
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.branchRead
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.taggedPair
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.branchRule_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.taggedPair_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.crossData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.clearData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.spliceRule
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.connectData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.forkData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.crossData_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.clearData_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.connectData_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.forkData_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_branchRule
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_taggedPair
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.TaggedPort
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_crossData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.SpliceEnv
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_clearData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.time_spliceRule
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_connectData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_forkData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_implies
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_hits
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_meets
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_one
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_atPoints
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_inside
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_escapes
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_reachesTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_prior
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_project
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_degreeTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_coverTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_pairTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_rootTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pts_closedTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_finalTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.implies
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.implies_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.hits
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.meets
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.one
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.atPoints
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.inside
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.escapes
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.reachesTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.prior
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.project
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.any_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.hits_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.meets_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.one_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.atPoints_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.inside_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.escapes_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.reachesTest_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.prior_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.project_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.degreeTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.coverTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pairTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.rootTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.closedTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.degreeTest_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.coverTest_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.pairTest_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.rootTest_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Tests.closedTest_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.finalTest
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.finalTest_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.initData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.endBit
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.Change
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.unary
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.changeData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.time_unary
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.pts_changeData
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.initData_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.endBit_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.operation
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.changeData_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.paint_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.link_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.generate_runs
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.uniform_queries
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire.uniform_solver
+
+section ComponentWidthAudit
+open HasseJump.Frontier.Exact HasseTreedepth Param
+
+example (M : CostModel) (n : ℕ) :
+    Power.FPTOn M (fun P => ∃ i, P = Active.matching i) Blocks.finalTable ∧
+      (Blocks.finalTable (Active.matching n)).length ≤ 20*n+1 :=
+  ⟨Blocks.matching_writer M,Blocks.matching_bound n⟩
+
+example (P : Poset) :
+    (Blocks.bestTape P).1 = HasseJump.treewidth (HasseAdj P.code.rel) ∧
+      (Blocks.bestTape P).2.length = 2*P.code.N+1 :=
+  ⟨Blocks.least_eq P,(Blocks.bestTape_spec P).2.1⟩
+
+#eval show IO Unit from do
+  let p := Power.discrete 3
+  unless (Blocks.keys (Power.discrete 0)).length == 1 &&
+      Blocks.largest p == 1 && (Blocks.finalTable p).length == 13 &&
+      (Blocks.bestTape p).1 == 0 && (Blocks.bestTape p).2.length == 7 do
+    throw (IO.userError "component keys, empty suffix or width on isolated vertices")
+
+end ComponentWidthAudit
+
+section PositionAudit
+open HasseJump HasseJump.AnchorOrder HasseTreedepth Param
+
+example (M : CostModel) :
+    FPT M (CountingPosition.problem fours countFour) ↔ FPTComputable M fours countFour :=
+  CountingPosition.four_iff
+
+example (qs : List Batch.Tagged) :
+    csize ((qs.map CountingPosition.expand).map CountingPosition.reply) ≤ 4 * csize qs :=
+  CountingPosition.replies_le qs
+
+#eval show IO Unit from do
+  unless ((List.range 7).map fun i => digit 2 18 i) == [0,1,0,0,1,0,0] &&
+      CountingPosition.lookupSize ([1,0,1],2^100) == 104 do
+    throw (IO.userError "zero padding or binary index size")
+
+end PositionAudit
+
+section GeneratedPaletteAudit
+open HasseJump.Clique.Verifier.Sparse HasseTreedepth Param
+
+example (M : CostModel) : ∃ t, M.Runs Dense.Reader.generate t :=
+  Dense.Reader.Wire.generate_runs M
+
+example (M : CostModel) :
+    FPTComputable M (Dense.Reader.byPalette HasseJump.Binary.Word)
+      (Dense.Reader.supplied Dense.Reader.generate Dense.Reader.solve) :=
+  (Dense.Reader.Wire.uniform_queries M).2.2.2
+
+open HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire in
+#eval show IO Unit from do
+  let xs : List Mask := [[],[(0,1)],[(1,0)]]
+  let a := initData (some (0,false,true))
+  let b := initData (some (1,true,false))
+  let c := forkData 2 [(0,1)] [] a b
+  unless (masks 2).length == 16 && locate sameMask 2 xs [(2,3),(0,1)] == 1 &&
+      locate sameMask 2 xs [(0,0)] == 3 && c.2 && !(endBit a) &&
+      !(endBit c) && endBit (changeData true (2,0,1) c) do
+    throw (IO.userError "decoded addresses, open slots or a selected pair before and after linking")
+
+end GeneratedPaletteAudit
+
 section PaletteReaderAudit
 open HasseJump.Clique.Verifier.Sparse HasseTreedepth Param
 
@@ -9329,5 +10071,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 687 || decls == 0 then throwError "Expected 687 project modules, found {mods}"
+  if mods != 723 || decls == 0 then throwError "Expected 723 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
