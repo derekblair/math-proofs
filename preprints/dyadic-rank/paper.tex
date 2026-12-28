@@ -9725,11 +9725,204 @@ At $n=m=5$, $B=949$, the store uses $4\,763$ bits,
 setup costs $14\,243$ and $L=4\,792$.
 
 Sections 189--192 are \textbf{PARTIAL} and
-\textbf{UNVERIFIED}. The arrays still require
-underlying storage. Obtaining and retiring that
-storage, pricing encoding and decoding, temporary
-buffers, wiring, suspended inputs, accounting,
-template construction and decoding, fast rank-dependent
-bounds and end-to-end bit time remain open.
+\textbf{UNVERIFIED}. The arrays here require underlying
+storage. Section 193 starts with a supplied bank of bits.
+\endgroup
+
+\page{Reserving a region in a bit array}
+\begingroup\small
+Let the caller supply a bank of $C$ individually addressable
+bits and its current allocation frontier $k\le C$.
+Bits below $k$ may belong to other users. No initial
+value is required at or above $k$. For $m$ pages of
+width $B$ from Section 191, put
+\[
+ d=\lceil\log_2(m+1)\rceil,\qquad
+ f=k+mB,\qquad c=f+md,\qquad z=c+d .
+\]
+The reservation tests $z\le C$ before initialization.
+On failure it returns the original bank with no new
+frontier. On success the caller records $z$. The fields
+occupy the following half-open intervals.
+\[
+\begin{array}{lcc}
+ \text{field} & \text{first bit} & \text{exclusive end}\\
+ \hline
+ \text{page }i & k+iB & k+(i+1)B\\
+ \text{free number }j & f+jd & f+(j+1)d\\
+ \text{live count} & c & z
+\end{array}
+\qquad 0\le i,j<m .
+\]
+For $m=0$ the count has width zero, so $z=k$ and
+there is no page number to return.
+
+\head{One field.}
+Store the low bit at the first address. Split it off
+and write the quotient into the remaining positions.
+The reader concatenates the high part with the first bit.
+For a width of zero there is only one possible word.
+For the induction step, division by two gives
+$x=(x\bmod 2)+2\lfloor x/2\rfloor$.
+Writing the high part leaves the first bit alone.
+Thus a write within capacity preserves the bank length
+and all bits outside its field, and the reader recovers
+the word (\code{store\_spec}, \code{Window.read}).
+
+\head{Initialization.}
+Form the Section 192 store, copy the page words in order,
+then the free numbers and finally the cursor. After each
+field the earlier fields are disjoint from the remaining
+writes. The two copies and the cursor write together use
+exactly $m(B+d)+d$ bit writes to the bank
+(\code{reserve\_spec}, \code{meterPlace\_eq}).
+The source store is temporary. Its construction has
+the separate startup charge of Section 192.
+\endgroup
+
+\page{Editing the page store in place}
+\begingroup\small
+At a command boundary compare the bit array to a
+Section 191 word store. Require that loading each
+field yields its corresponding word, that $z$ fits
+and that both exterior regions agree with the bank
+before reservation. Call this relation \code{Mirror}.
+The word store need only occur in the proof after
+initialization. The operations take the bank, its
+base and the dimensions.
+
+\head{Claim.}
+Read the count $j$. If $j=m$, stop with no write.
+Otherwise read the number at $f+jd$. The live suffix
+invariant makes it a vacant page $i$. The number is
+strictly less than $m$ and decoding succeeds.
+Load that page at $k+iB$ and perform the local
+acquisition. Write back its new word and the count
+$j+1$. The free-number array is unchanged. In
+particular the skipped number can become stale.
+
+\head{Release.}
+Load page $i$ first. An absent record gives an
+immediate refusal, including on a repeated release.
+For a live page, Section 190 gives $j>0$.
+Clear the local flags and record, leaving the old
+payloads intact. Write the page, put $i$ into the
+field beginning at $f+(j-1)d$, and set the count
+to $j-1$. This permits any order of page releases.
+
+\head{Preservation.}
+For two indices $i<j$ in an array of field width $w$,
+the end of field $i$ is at most the start of field $j$
+since $(i+1)w\le jw$. The same argument applies
+to the two arrays separately. Each ends before or at
+the start of its successor. It follows that updating
+one field preserves every other field. Applying the
+single-field result twice or three times gives both
+command replies and the updated relation
+(\code{Mirror.claim}, \code{Mirror.drop}).
+Induction on commands preserves the exterior regions,
+and the count still equals the number of occupied
+pages (\code{reserve\_run}). This includes failed
+attempts. No check enumerates the occupied pages.
+\endgroup
+
+\page{Returning and reusing whole regions}
+\begingroup\small
+The frontier belongs to the caller. Keep the base and
+dimensions of each outstanding region. Before returning
+the region starting at $k$, compare the current frontier
+with its end $z$ from Section 193. A mismatch refuses
+the return without consulting the bank. On equality,
+read the count and return $k$ as the new frontier
+only if the count is zero.
+
+\head{Exact test.}
+In a valid store the count is the cardinality of its
+occupied set. A finite set has cardinality zero exactly
+when empty. Hence the test succeeds precisely when
+the two frontiers agree and no page is live
+(\code{Mirror.reclaim\_iff}). In particular a live
+query with no jobs prevents return. Its record has
+the presence bit set even though its payloads have
+length zero.
+
+\head{Nesting.}
+Start a second region at $z$ with a possibly different
+number of vertices and pages. Suppose its end fits.
+Initialize it, then run any command sequence there.
+No changed bit has address less than $z$. The first
+region therefore has the same count, free numbers
+and page words as before. It can take the resulting
+bank as the reference for its next sequence of edits
+(\code{Mirror.below}, \code{Mirror.nested}).
+The second region can return to $z$ as soon as all
+its pages are vacant and it is at the frontier.
+
+\head{Reuse.}
+Returning a region writes no bits. After a successful
+return, any new layout beginning at $k$ with end at
+most the old $z$ fits, and its initialization gives
+an empty occupied set (\code{Mirror.reuse}). It may
+also grow past the old end if the bank has room.
+Residual data outside the new region are left alone.
+
+Whole regions follow a stack discipline. A zero-size
+region consumes no space and leaves the frontier
+unchanged. The caller must supply the current frontier
+and valid descriptors. The test provides neither
+authentication of stale indices nor data erasure.
+\endgroup
+
+\page{Bit probes for a suspended signed call}
+\begingroup\small
+Charge one probe for each access to a bit of the
+supplied bank. The two transfer recursions of
+Section 193 count one access at each positive width.
+For a successful edit, put $P=2B+3d$. The metered
+commands return the same results as Section 194
+(\code{Mirror.meterClaim}, \code{meterDrop\_eq}).
+\[
+\begin{array}{lrrr}
+\text{operation}&\text{reads}&\text{writes}&\text{probes}\\
+\hline
+\text{full claim}&d&0&d\\
+\text{successful claim}&B+2d&B+d&P\\
+\text{resume}&B&0&B\\
+\text{idle release}&B&0&B\\
+\text{live release}&B+d&B+2d&P
+\end{array}
+\]
+The claim shares the count between the stop test,
+the index address and the increment. The release
+uses its own page read, even immediately after a resume.
+
+\head{Intervening commands.}
+Assume at least one page is free. Claim a page $i$,
+keep its number and accounting pair and run any commands
+on the same region that omit release of $i$. Section 190
+preserves its reader, so its final release succeeds.
+The probes of this call alone total
+\[
+            2P+B=5B+6d
+\]
+(\code{Mirror.session}). Under the hypotheses of
+Section 128, \code{sendSlab\_spec} gives all $(2+p)n$
+signed entries, preserves both exterior intervals and
+makes $i$ the next available page. The separate logical
+charge $L$ in Section 192 exceeds the probe count by
+$6d+11$. This arithmetic comparison does not price
+address computation or other work between probes.
+
+At $n=m=5$ a successful edit uses $1\,907$ probes.
+One complete call uses $4\,763$, coincidentally equal
+to the region length in bits. The bounded model checked
+$91$ traces and $108$ nested examples.
+
+Sections 193--196 are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. Supplying the initial bank,
+unrestricted provisioning, bounded address arithmetic,
+temporary storage, page and template processing,
+wiring, suspended inputs, accounting and fast
+rank-dependent bit time remain open.
 \endgroup
 \end{document}
