@@ -21,10 +21,12 @@ theorem receive_ok {s : Option (Position K L)}
   | cons b bs ih =>
     rw [List.foldl_cons] at ok
     obtain ⟨pos,u,next,rest⟩ := ih ok
-    rcases s with _ | ⟨_ | j,w⟩
+    rcases s with _ | ⟨pc,w⟩
     · contradiction
-    · contradiction
-    · obtain ⟨good,first⟩ := readBand_ok (P := P) (eq := eq) (m := m) (l := j) (v := w)
+    cases pc with
+    | none => contradiction
+    | some j =>
+      obtain ⟨good,first⟩ := readBand_ok (P := P) (eq := eq) (m := m) (l := j) (v := w)
         (b := b) next
       refine ⟨by rw [List.all_cons,good,pos] <;> rfl,_,rfl,?_⟩
       intro i le

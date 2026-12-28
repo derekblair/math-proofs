@@ -406,6 +406,8 @@ import HasseGuidedBand
 import HasseGuidedRow
 import HasseGuidedTile
 import HasseGuidedOffer
+import HasseGuidedStream
+import HasseGuidedWatch
 import HassePairedTileReplay
 import HasseTileReplay
 import HasseWordReplay
@@ -772,6 +774,8 @@ open Lean
     `HasseGuidedRow,
     `HasseGuidedTile,
     `HasseGuidedOffer,
+    `HasseGuidedStream,
+    `HasseGuidedWatch,
     `HassePairedTileReplay,
     `HasseTileReplay,
     `HasseWordReplay,
@@ -4405,6 +4409,11 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.offer_eq
 #print axioms HasseCounting.Stack.Replay.Batch.offer_read
 #print axioms HasseCounting.Stack.Replay.Batch.advance_solid
+#print axioms HasseCounting.Stack.Replay.Batch.offer_accept
+#print axioms HasseCounting.Stack.Replay.Batch.packets_ok
+#print axioms HasseCounting.Stack.Replay.Batch.Tile.Solid.formulas
+#print axioms HasseCounting.Stack.Replay.Batch.watchSupply_forget
+#print axioms HasseCounting.Stack.Replay.Batch.packets_watch
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.replay_tiles
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.empty_tile_replay
 #print axioms HasseCounting.Stack.Replay.Batch.frontStep_eq
