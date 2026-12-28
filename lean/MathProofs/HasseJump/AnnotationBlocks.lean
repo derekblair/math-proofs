@@ -51,6 +51,7 @@ variable {A B : Type}
 structure Correct (b : Block A) (s : Sheet A) : Prop where
   len : ∀ x ∈ s, x.1.length = b.width
   unique : Set.InjOn Prod.fst ↑s
+  stored : ∀ p y, y ∈ (b.query p).keys → ∃ w, (w,y) ∈ s
   eval : ∀ p f, (b.query p).eval f = ∑ x ∈ s, if agrees p x.1 then f x.2 else 0
 
 /-- Only the local choices at a single node are materialized as words. -/
@@ -59,7 +60,13 @@ def literal (n : ℕ) (s : Sheet A) : Block A :=
 
 theorem literal_correct {n : ℕ} {s : Sheet A} (len : ∀ x ∈ s, x.1.length = n)
     (unique : Set.InjOn Prod.fst ↑s) : (literal n s).Correct s := by
-  refine ⟨len,unique,?_⟩
+  refine ⟨len,unique,?_,?_⟩
+  · intro p y hy
+    simp only [literal,Bins.push,Bins.unit] at hy
+    obtain ⟨⟨w,a⟩,ha,eq⟩ := mem_image.mp hy
+    change a = y at eq
+    subst y
+    exact ⟨w,(mem_filter.mp ha).1⟩
   intro p f
   simp only [literal,Bins.eval_push,Bins.eval_unit,sum_filter]
 
@@ -82,6 +89,12 @@ theorem Correct.map (h : b.Correct s) (g : A → B) :
     obtain ⟨v,hv,rfl⟩ := mem_image.mp hz
     have same := h.unique hu hv eq
     rw [same]
+  · intro p y hy
+    simp only [map,Bins.push] at hy
+    obtain ⟨a,ha,rfl⟩ := mem_image.mp hy
+    obtain ⟨w,hw⟩ := h.stored p a ha
+    rw [relabel]
+    exact ⟨w,mem_image.mpr ⟨(w,a),hw,rfl⟩⟩
   · intro p f
     have inj : Set.InjOn (fun x : List Bool × A => (x.1,g x.2)) ↑s :=
       fun _ hx _ hy eq => h.unique hx hy (congrArg Prod.fst eq)
@@ -115,6 +128,12 @@ theorem Correct.prod (h : b.Correct s) (k : c.Correct t) :
     obtain ⟨u,hu,rfl⟩ := mem_image.mp hy
     obtain ⟨v,hv,rfl⟩ := mem_image.mp hz
     exact congrArg pack (split_word h k hu hv eq)
+  · rintro p ⟨u,v⟩ huv
+    simp only [prod,Bins.times,mem_product] at huv
+    obtain ⟨x,hx⟩ := h.stored p u huv.1
+    obtain ⟨y,hy⟩ := k.stored (p.drop b.width) v huv.2
+    rw [concat]
+    exact ⟨x ++ y,mem_image.mpr ⟨((x,u),(y,v)),mem_product.mpr ⟨hx,hy⟩,rfl⟩⟩
   · intro p f
     have inj : Set.InjOn pack ↑(s ×ˢ t) :=
       fun _ hx _ hy eq => split_word h k hx hy (congrArg Prod.fst eq)

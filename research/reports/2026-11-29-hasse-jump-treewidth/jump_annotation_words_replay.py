@@ -1,14 +1,14 @@
 """Compare named postorder answers with guarded runs on anonymous leaves.
 
-The named side enumerates permutations. The anonymous side uses the direct
-closed-set predicate from the cuts replay at the root. It skips unsupported
-requests except in the small raw-word controls.
+The named side enumerates permutations. The word comparisons use the direct
+closed-set predicate from the cuts replay. The smaller table tests use its
+four-layer reports throughout, with multiplicities in place of words.
 """
 
 from collections import Counter
 from itertools import permutations, product
 
-from jump_annotation_cuts_replay import root, subsets
+from jump_annotation_cuts_replay import accept, capacity, root, splice, subsets, summary, update
 
 
 def named(t, palette, selected):
@@ -227,8 +227,122 @@ def controls():
     print('special terms', dict(sorted(stats.items())))
 
 
+def agrees(p, word):
+    return p[:len(word)] == word[:len(p)]
+
+
+def panels(palette, side, p):
+    cells = tuple(product((side,), palette, palette))
+    return [m for m in subsets(set(cells)) if agrees(p, tuple(c in m for c in cells))]
+
+
+def table(t, palette, p, terminal):
+    """Return the width and a tally keyed by (four-layer state, outgoing count).
+
+    Discard failed local checks since the validity bit can never recover.
+    At the last fork, also discard open results before allocating the larger
+    states. Subsequent unary steps leave every slot unchanged.
+    """
+    rows = Counter()
+    match t:
+        case ('empty',):
+            rows[summary(4, (), set(), set()), 0] = 1
+            return 0, rows
+        case ('leaf', _, i):
+            for a, b in product((False, True), repeat=2):
+                if agrees(p, (a, b)):
+                    state = summary(4, (4*i + 2*a + b,), set(), set())
+                    rows[state, int(b)] += 1
+            return 2, rows
+        case ('fork', left, right):
+            n, l = table(left, palette, p, False)
+            m, r = table(right, palette, p[n:], False)
+            k = len(palette)**2
+            lr = panels(palette, 0, p[n+m:])
+            rl = panels(palette, 1, p[n+m+k:])
+            matrices = []
+            for x, y in product(lr, rl):
+                req = x | y
+                used = {(s, i, 1) for s, i, _ in req} | {(1-s, j, 2) for s, _, j in req}
+                matrices.append((req, used))
+            for ((a, i), u), ((b, j), v) in product(l.items(), r.items()):
+                slots = {(side, c >> 2, bit) for side, state in enumerate((a, b))
+                         for c in state[0][0] for bit in (1, 2) if c & bit}
+                for req, used in matrices:
+                    if not used <= slots or (terminal and used != slots):
+                        continue
+                    state, live = splice(a, b, req)
+                    assert live
+                    if capacity(state):
+                        rows[state, i+j] += u*v
+            return n + m + 2*k, rows
+        case (op, i, j, child):
+            n, source = table(child, palette, p, terminal)
+            for (state, size), count in source.items():
+                colours = state[0][0]
+                rename = {c: 4*j + (c & 3) if op == 'paint' and c >> 2 == i else c
+                          for c in colours}
+                arcs = {(a, b) for a, b in product(colours, repeat=2)
+                        if op == 'link' and a >> 2 == i and b >> 2 == j}
+                result = update(state, rename, arcs, set())
+                if capacity(result):
+                    rows[result, size] += count
+            return n, rows
+
+
+def histogram(t, palette, p, stats):
+    width, rows = table(t, palette, p, True)
+    counts = Counter()
+    if len(p) > width:
+        stats['overlong'] += 1
+        return counts
+    for (state, size), n in rows.items():
+        if not any(c & 3 for c in state[0][0]) and accept(state):
+            stats['accepted rows'] += 1
+            stats['merged accepted rows'] += n > 1
+            counts[size] += n
+    return counts
+
+
+def check_tables():
+    stats = Counter()
+
+    def compare(t, palette, probes=None):
+        labels, arcs, blank = named(t, palette, set())
+        answers = [(named(t, palette, s)[2], len(s)) for s in feasible(labels, arcs)]
+        if probes is None:
+            probes = {w[:i] for w, _ in answers for i in range(len(w)+1)}
+            probes.add(blank + (False,))
+            # Flip the second occurrence of a requested cell of a repeated row or column.
+            word = next(w for w, size in answers if size == 1)
+            first, second = [i for i in range(4, len(word)) if word[i]]
+            assert first < second
+            probes.add(word[:second] + (False,))
+        for p in probes:
+            expected = Counter(size for w, size in answers if w[:len(p)] == p)
+            actual = histogram(t, palette, p, stats)
+            assert actual == expected, (t, p, actual, expected)
+            stats['histograms'] += 1
+            stats['zero'] += not actual
+
+    a, b, c = [('leaf', name, i) for name, i in zip('abc', (0, 1, 1))]
+    ab = ('fork', a, b)
+    for i, j in ((0, 1), (1, 0)):
+        compare(('link', i, j, ab), (0, 1, 0))
+    compare(('link', 1, 0, ('link', 0, 1, ab)), (0, 1), [()])
+    compare(('fork', ('empty',), ('empty',)), (0,), [(), (False,)*2, (False,)*3])
+    # Painting makes the two possible tails indistinguishable before meeting c.
+    twins = ('paint', 1, 0, ab)
+    fork = ('link', 0, 1, ('fork', twins, c))
+    assert not stats['merged accepted rows']
+    compare(fork, (0, 1), [(), (False, False)])
+    assert stats['merged accepted rows'] == 1
+    print('four-layer tables', dict(sorted(stats.items())))
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Enable assertions for this replay')
     forward()
     controls()
+    check_tables()
