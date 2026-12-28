@@ -59,9 +59,9 @@ theorem triple_limit (p : SixBudget A L) (x : Point) (m : x ∈ triples L) :
   have singles : once L ⊆ S ∪ T := by
     intro z u
     have one := mem_once.mp u
-    have keep := kept_nonblank (x := z) p.toRows (by omega) (by omega) (K := K)
-    exact mem_union.mpr ((side_small K one.le).imp keep
-      (kept_nonblank (x := z) p.toRows (by omega) (by omega)))
+    have keep (H : Label) (sub : L z ⊆ H) : z ∈ kept A L H :=
+      kept_nonblank p.toRows (by omega) (by omega) sub
+    exact mem_union.mpr ((side_small K one.le).imp (keep K) (keep J))
   have dis : Disjoint (blank L) (once L) := (disjoint_union_left.mp (Frozen.parts L).2).1
   have unique : cls L K = {x} := by
     symm
@@ -83,7 +83,9 @@ theorem triple_limit (p : SixBudget A L) (x : Point) (m : x ∈ triples L) :
       rw [← full] at v
       exact p.thin.tf (mem_univ z) (mem_univ x) (mem_univ y) adj e (mem_neighbors.mp v).2
     refine mem_union_left _ (kept_blank (K := K) u ?_)
-    rwa [unique,forall_mem_singleton]
+    intro y v
+    rw [unique,mem_singleton] at v
+    rwa [v]
   have lower := card_le_card (union_subset cover singles)
   rw [card_union_of_disjoint dis,p.six,p.count] at lower
   have five := adjoin_class (U := S) (n := 5) p.toRows k (by omega)
