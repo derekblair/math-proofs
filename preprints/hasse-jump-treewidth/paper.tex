@@ -953,9 +953,49 @@ Charge both searches and both output computations. With
 $B=(Q(5(w+1)+2)+1)(n+1)\ge1$, the two costs sum to at most
 $A B^i+D B^h\le(A+D)B^{i+h}$. The earlier width estimate gives
 the displayed bound (\lean{solution\_time}, \lean{solution\_bound}).
-This charges production only. Checking an arbitrary received message
-has no formal machine bound here.
+This charges production only.
 \end{proof}
+
+\begin{corollary}[checking the extension and the guess, unverified]
+On arbitrary numerical input $(P,j,L)$, verifying that $L$ is an
+extension with $j$ jumps has polynomial cost in its code size $s$.
+Verifying in addition that $L$ is optimal has proposed cost at most
+\[
+       C\bigl((Q(5(w+1)+2)+1)(s+1)\bigr)^E .
+\]
+The same form of bound holds for checking whether a received $t$
+is the first successful guess, with $s$ the size of $(P,t)$.
+\end{corollary}
+\begin{proof}
+Reject indices outside the vertex range. For each position $h$,
+test every position $i<h$ for an equal entry or a comparison from
+the later entry to the earlier one. Neither lookup can use a default.
+For each vertex, search the whole list for an occurrence. These tests
+give exactly distinctness, order and coverage
+(\lean{avoids\_iff}, \lean{coversAll\_iff}, \lean{ordered\_iff}).
+On lists in range, the adjacent-row scan of Section~\ref{sec:automatic}
+returns the jump count of the decoded list (\lean{report\_count}).
+Thus the numerical test agrees with the typed check, including on
+rejected inputs (\lean{inspectList\_eq}). Bounded list operations,
+matrix lookups and the earlier scan have polynomial cost
+(\lean{pts\_witnessBit}).
+
+For either remaining comparison, allow a complete paired run on
+the submitted order. Its code size is polynomial in that of the
+order by Theorem~\ref{thm:solution-check} and \lean{solution\_checked}.
+Any polynomial pass over this output and the original input therefore
+fits the displayed bound (\lean{solution\_sizePoly}, \lean{review\_time}).
+For optimality use the list test and compare the two counts
+(\lean{optimalBit\_iff}, \lean{optimalBit\_time}). For the guess,
+\lean{firstBit\_iff} permits a comparison with the computed guess
+(\lean{firstBit\_time}). A large incorrect claim need never be used
+as the parameter of a separator search. The latter bound is for
+computing the Boolean answer by this comparison. It gives no bound
+on replaying every probe through an arbitrary claimed index.
+\end{proof}
+
+The machine cost of checking an arbitrary supplied tree of bags
+remains open here.
 
 \subsection{Signed counting and partial assignments}
 
