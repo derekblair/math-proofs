@@ -67,16 +67,17 @@ theorem extend_iff (c : Code K L) (same : SplitAt s p t) :
     constructor
     · rintro ⟨digit,rest⟩
       have eq : popDigit (s k).head? = popDigit (p k).head? := congrArg Prod.snd digit
+      have nz (b : Bool) : popDigit (some b) ≠ 0 := by cases b <;> decide
       have safe : popDigit (p k).head? = 0 → t k = [] := by
         intro zero
         rw [same k] at eq
         cases e : p k with
-        | cons b xs => rw [e] at zero; cases b <;> simp [popDigit] at zero
+        | cons b xs => rw [e] at zero; exact (nz b zero).elim
         | nil =>
           rw [e,List.nil_append] at eq
           cases h : t k with
           | nil => rfl
-          | cons b xs => rw [h] at eq; cases b <;> simp [popDigit] at eq
+          | cons b xs => rw [h] at eq; exact (nz b eq).elim
       obtain ⟨bit,next⟩ := read_more same k safe
       rw [bit] at rest
       exact ⟨safe,(@ih (p k).head? _ _ next).mp rest⟩

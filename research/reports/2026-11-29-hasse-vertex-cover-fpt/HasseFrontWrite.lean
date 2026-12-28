@@ -46,11 +46,15 @@ private theorem install_eq (f : K → Tape) (ks : List K) (v : File K) (j : K) :
       simp
     · simp [eq]
 
-def compiledWrite (P : Program K L) (l : L) (v : File K) : Exit K L :=
-  let ds := (literal (P l) v).2.2
+/-- The caller supplies a path, either discovered on the live file or
+decoded from a claimed word. Its validity is checked separately. -/
+def writePath (P : Program K L) (l : L) (v : File K) (ds : Path K) : Exit K L :=
   let r := frontStep P l ds
   let patch := fun k => putBits (r.stk k) (discardBits (front ds k).length (read k v))
   (r.l,install patch (ds.map Prod.fst) v,ds)
+
+def compiledWrite (P : Program K L) (l : L) (v : File K) : Exit K L :=
+  writePath P l v (literal (P l) v).2.2
 
 theorem compiledWrite_effect (P : Program K L) (l : L) (v : File K) :
     let r := compiledWrite P l v

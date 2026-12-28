@@ -743,6 +743,17 @@ def check_scans(output, *, full):
     check_formulas(output, "PairedScan", predictions(full), count=10098 if full else 600)
 
 
+def check_approaches(output, *, full):
+    from check_paired_scans import approaches
+    check_formulas(output, "PairedApproach", approaches(full), count=10098 if full else 600)
+
+
+def check_guards(output):
+    from check_word_path import check
+    a, b, c = check()
+    check_formulas(output, "StepGuard", [f"StepGuard accepted {a} rejected {b} mutations {c}."], count=1)
+
+
 def check_fronts(output):
     from check_step_front import exhaustive
     cases, paths = exhaustive()
@@ -813,11 +824,13 @@ def check_replays(output):
     check_formulas(output, "CopyActions", witness["copy_rows"](), count=6)
     full = os.environ.get("HASSE_AFFINE_FULL") == "1"
     check_fronts(output)
+    check_guards(output)
     check_affine(output, full=full)
     check_paired_actions(output, full=full)
     check_focus(output, full=full)
     check_events(output, full=full)
     check_scans(output, full=full)
+    check_approaches(output, full=full)
     check_word_runs(output, full=full)
     check_last_rows(output, full=full)
     steps = run_path(str(REPORT / "check_steps.py"))
@@ -980,7 +993,7 @@ def source_state():
         "check_packed.py", "check_projection.py", "check_width_route.py", "check_step_witness.py", "check_affine.py",
         "check_affine_focus.py", "check_paired_focus.py", "check_paired_events.py",
         "check_column_index.py", "check_paired_index.py", "check_scan_replay.py", "check_paired_scans.py",
-        "check_step_front.py", "check_last_rows.py", "check_word_runs.py",
+        "check_step_front.py", "check_last_rows.py", "check_word_runs.py", "check_word_path.py",
         "check_paired_columns.py", "check_paired_front.py", "check_paired_full.py",
         "check_paired_samples.py", "check_paired_tape.py",
         "check_interpolation.py", "check_lagrange.py", "check-time-bounds.py",

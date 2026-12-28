@@ -11,6 +11,8 @@ from check_affine import W
 from check_paired_index import paired_index
 from check_scan_replay import replay
 
+APPROACH = 256
+
 
 @lru_cache(maxsize=2)
 def observations(full):
@@ -30,7 +32,7 @@ def observations(full):
             end = pos+W-col
             assert i < W and offset > 0 and 4096 <= col <= W-9
             assert end+8 < start+c.steps and end+8 < pos+period-4096
-            z, words = replay(c, pos-start, lookahead=4096, interior=True)
+            z, words = replay(c, pos-start, lookahead=4096, interior=True, approach=APPROACH)
             assert z == trace.word(pos)
             assert words == [trace.word(j) for j in range(end-8, end+9)]
             assert words[8] == (28 if c.div and scan == 0 else 5)
@@ -47,6 +49,29 @@ def observations(full):
 def predictions(full):
     for pos, direction, z, end, start, i, scan, words in observations(full):
         yield f"PairedScan {pos} {direction} {z} {end} {start} {i} {scan} {','.join(map(str, words))}."
+
+
+def approaches(full):
+    """One individually checked stretch immediately before each probe."""
+    for pos, _, z, *_ in observations(full):
+        yield f"PairedApproach {pos-APPROACH} {APPROACH} {z} {pos}."
+
+
+def approach_coverage(full):
+    from check_paired_events import SELECTED, observation
+    from check_last_rows import rows
+    _, _, _, spans = observation(full)
+    last_rows = {int(line.split()[1]): int(line.split()[2]) for line, _, _ in rows(full)}
+    counts = Counter()
+    previous = -1
+    for pos, _, z, end, start, *_ in observations(full):
+        a = pos-APPROACH
+        assert previous < a and start <= a < pos < end-8 < last_rows[start]
+        assert all(pos <= offset or offset+n <= a for offset, n in spans)
+        counts[z] += APPROACH
+        previous = end+8
+    assert not SELECTED.intersection(counts)
+    return counts
 
 
 def coverage(full):
@@ -68,6 +93,7 @@ def coverage(full):
 if __name__ == "__main__":
     for full in (False, True):
         counts = coverage(full)
+        print("Additional instructions before probes", sum(approach_coverage(full).values()), flush=True)
         print("Halt" if full else "Two terms", len(observations(full)), "scans,",
               sum(counts.values()), "additional positions", counts, flush=True)
     assert observations(True)[:600] == observations(False)

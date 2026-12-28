@@ -57,7 +57,7 @@ def check_address(w, end, forward, left, q, words):
     assert i*(4*w+5 if div else 2*w+3)+(scan+1)*(w+1) == end
 
 
-def replay(c, pos, lookahead=0, *, interior=False):
+def replay(c, pos, lookahead=0, *, interior=False, approach=0):
     """Issue the probe and a 17-step window centered on its failed read.
 
     pos is relative to the first factor dispatch. Require at least
@@ -73,15 +73,22 @@ def replay(c, pos, lookahead=0, *, interior=False):
     assert gap >= 8 and pos+gap+8 < c.steps
     # Issue dispatch separately so seek never speculates across rows.
     pc, tapes, _ = band(c.div, START, row_start(c, i), 0, dense=True)
-    assert 0 <= lookahead <= col
+    assert 0 <= approach <= lookahead <= col
     pc, tapes, spare = seek(c.div, pc, tapes, offset-1-lookahead)
     assert not spare
     if lookahead:
         # The Lean probe asks the uncut band for this same position.
         _, _, (predicted, count, _) = band(c.div, pc, tapes, 0, dense=False)
         assert lookahead < count
-        pc, tapes, spare = seek(c.div, pc, tapes, lookahead)
+        grouped = seek(c.div, pc, tapes, lookahead)
+        pc, tapes, spare = seek(c.div, pc, tapes, lookahead-approach)
         assert not spare
+        # Start from this live position. Each single instruction must
+        # agree with the proposed word and with its own indexed column.
+        for j in range(pos-approach, pos):
+            pc, tapes, (z, n, _) = band(c.div, pc, tapes, 0, dense=True)
+            assert n == 1 and z == predicted == c.word(j)
+        assert grouped == (pc, tapes, 0)
     src = 3 if pc[0] == "restore" else 1
     assert sum(n for _, n, _ in tapes[src]) == gap
     left, q = (sum(n for _, n, _ in tapes[k]) for k in (0, 5))

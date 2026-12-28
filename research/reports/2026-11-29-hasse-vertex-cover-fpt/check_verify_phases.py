@@ -330,7 +330,7 @@ class InputTests(TestCase):
                      driver["LEAN"] / "lake-manifest.json", driver["REPORT"] / "check_empty_clock.py",
                      driver["REPORT"] / "check_column_index.py", driver["REPORT"] / "check_scan_replay.py",
                      driver["REPORT"] / "check_step_front.py", driver["REPORT"] / "check_last_rows.py",
-                     driver["REPORT"] / "check_word_runs.py",
+                     driver["REPORT"] / "check_word_runs.py", driver["REPORT"] / "check_word_path.py",
                      *driver["REPORT"].glob("check_paired*.py"),
                      *driver["REPORT"].glob("check_edge*.py"), *driver["REPORT"].glob("check_grid*.py"),
                      *(p for tree in driver["TREES"] for p in tree.glob("*.lean"))]:
@@ -1163,6 +1163,41 @@ class ReceiptTests(TestCase):
                     bad[j] = str(int(bad[j])+1)
                     with self.assertRaises(ValueError):
                         check(data.replace(line, " ".join(bad)+"."), full=full)
+
+    def test_step_guards(self):
+        from check_word_path import check, dense_check
+        self.assertEqual(check(), (29204, 7096, 36300))
+        self.assertEqual(dense_check(), (36, 58536))
+        validate = driver["check_guards"]
+        msg = "StepGuard accepted 29204 rejected 7096 mutations 36300."
+        validate(msg)
+        for wrong in ("", msg+"\n"+msg, *(msg.replace(n, "0") for n in ("29204", "7096", "36300"))):
+            with self.assertRaises(ValueError):
+                validate(wrong)
+
+    def test_approach_coverage(self):
+        from check_paired_scans import approaches, approach_coverage
+        self.assertEqual(sum(approach_coverage(False).values()), 153600)
+        self.assertEqual(sum(approach_coverage(True).values()), 2585088)
+        self.assertEqual(list(approaches(False)), list(approaches(True))[:600])
+
+    def test_approach_receipts(self):
+        from check_paired_scans import approaches
+        check = driver["check_approaches"]
+        for full in (False, True):
+            rows = list(approaches(full))
+            data = "\n".join(rows)
+            check(data, full=full)
+            with self.assertRaises(ValueError):
+                check(data, full=not full)
+            for bad in (rows[:-1], rows+[rows[0]], [rows[1], rows[0], *rows[2:]]):
+                with self.assertRaises(ValueError):
+                    check("\n".join(bad), full=full)
+            for i in range(1, 5):
+                fields = rows[-1][:-1].split()
+                fields[i] = str(int(fields[i])+1)
+                with self.assertRaises(ValueError):
+                    check(data.replace(rows[-1], " ".join(fields)+"."), full=full)
 
     def test_step_fronts(self):
         from check_step_front import check

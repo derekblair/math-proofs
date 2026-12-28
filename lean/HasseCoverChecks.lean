@@ -56,6 +56,7 @@ import HasseConstantSpan
 import HasseEventStop
 import HasseEventHalt
 import HassePairedWordRuns
+import HassePairedSupply
 import HasseColumnMasks
 import HasseMultiplyActions
 import HasseDivideActions
@@ -2160,6 +2161,9 @@ def checkFronts : IO Unit := do
   let letters : List Op := [false,true].flatMap fun k =>
     [(k,none),(k,some false),(k,some true)]
   let mut tests := 0
+  let mut accepted := 0
+  let mut rejected := 0
+  let mut mutations := 0
   let mut paths : Std.HashMap (Replay.Batch.Path Bool) Unit := {}
   for size in List.range 5 do
     for ops in sequences letters size do
@@ -2180,7 +2184,31 @@ def checkFronts : IO Unit := do
           unless r.l == full.l && smallValue == fullValue && Replay.Actions.actions c f == ds &&
               shot.result.1 == full.l && shot.result.2.2 == ds do
             throw <| IO.userError "trimmed instruction changed branch"
+          let some decoded := reissue prog false v shot.code
+            | throw <| IO.userError "valid encoded path rejected"
+          unless decoded.result == shot.result do
+            throw <| IO.userError "word replay changed the compiled exit"
+          for bad in [0,shot.code+1,5*shot.code,shot.code/5] do
+            unless (reissue prog false v bad).isNone do
+              throw <| IO.userError "accepted an altered action word"
+            mutations := mutations+1
           for k in [false,true] do
+            for b in [false,true] do
+              let extended := Function.update f k (f k ++ [b])
+              let file := [false,true].map fun j => (j,(extended j).map fun x => (x,Span.one))
+              let extra := reissue prog false file shot.code
+              let blocked := ds.contains (k,0)
+              unless extra.isNone == blocked &&
+                  (Replay.Actions.actions c extended == ds) == !blocked do
+                throw <| IO.userError "failed read did not guard its own suffix"
+              match extra with
+              | none => rejected := rejected+1
+              | some passed =>
+                let dst := execute c extended
+                unless passed.result.1 == dst.1 && passed.result.2.2 == ds &&
+                    [false,true].all (fun j => memory passed.result.2.1 0 j == dst.2 j) do
+                  throw <| IO.userError "incorrect suffix after a guarded step"
+                accepted := accepted+1
             let tail := (s k).drop (f k).length
             let smaller := Function.update f k (f k).dropLast
             unless f k ++ tail == s k && r.stk k ++ tail == full.stk k &&
@@ -2190,6 +2218,7 @@ def checkFronts : IO Unit := do
           paths := paths.insert ds ()
           tests := tests+1
   IO.println s!"StepFront {tests} paths {paths.size}."
+  IO.println s!"StepGuard accepted {accepted} rejected {rejected} mutations {mutations}."
 
 def checkIndex (ts : List Tile) (words : List ℕ) : IO Unit := do
   -- Include the first two requests past the end. A missing last
@@ -2457,8 +2486,19 @@ def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ) : IO (Observed 
     let pre := cur.seek depth (pos-4096-cur.state.acc.steps)
     let tile := pre.preview depth
     let q := (Queries.mk [4096] []).visit tile
-    let point := pre.seek depth 4096
+    let [predicted] := q.rev | throw <| IO.userError "missing lookahead word"
+    -- Decode and issue each of the last 256 preceding instructions.
+    -- A forecast is only a proposal. Each file must pass its own guard.
+    let before := pre.seek depth (4096-256)
+    let some point := before.feed (List.replicate 256 predicted)
+      | throw <| IO.userError s!"guarded replay failed before {pos}"
     let some l := point.state.pc | throw <| IO.userError "halt inside column pass"
+    let grouped := pre.seek depth 4096
+    unless before.state.acc.steps + 256 == pos && grouped.state.pc.any (Segment.pairedMatch.same l) &&
+        grouped.state.stacks == point.state.stacks && grouped.state.acc.runs == point.state.acc.runs &&
+        grouped.state.acc.steps == pos do
+      throw <| IO.userError s!"guarded and grouped states disagree at {pos}"
+    IO.println s!"PairedApproach {before.state.acc.steps} 256 {predicted} {pos}."
     let .take key _ := pairedCode l | throw <| IO.userError "expected a column read"
     let forward := key == slot .b || key == lag .rhs
     let rewind := key == slot .e || key == lag .saved
@@ -2575,6 +2615,12 @@ def paired : IO Unit := do
     unless clipped.2.length == 94 && clipped.1.state.pc.isNone &&
         (clipped.1.observe 1).2.isEmpty do
       throw <| IO.userError "literal window did not stop at the first halt"
+    let some supplied := tail.feed clipped.2
+      | throw <| IO.userError "word replay rejected the final 94 steps"
+    unless supplied.state.pc.isNone && supplied.state.stacks == clipped.1.state.stacks &&
+        supplied.state.acc.runs == clipped.1.state.acc.runs && supplied.rev == clipped.1.rev &&
+        (tail.feed (clipped.2 ++ [5])).isNone && (tail.feed clipped.2.reverse).isNone do
+      throw <| IO.userError "word replay disagreed at halt"
     let doneRun := tail.finish
     let u := doneRun.1
     let out : Bus → Tape := fun k => if k = .output then signed 1 1 else []
