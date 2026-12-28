@@ -47,6 +47,8 @@ import HasseWitnessChunks
 import HasseWitnessCompact
 import HasseCopyWitness
 import HasseActionRun
+import HasseMultiplyActions
+import HasseDivideActions
 import HasseWidthCursor
 import HasseEdgeMinors
 import HasseEdgeMasks
@@ -2141,9 +2143,14 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
     throw <| IO.userError s!"affine arithmetic on {x}, {y} at {w} bits"
   if w ≤ 128 then
     let one := walk P .skip 0 keep stop (steps+1) ⟨some start,s,[]⟩
+    let xs := (enc w x).reverse
+    let ys := enc w y
+    let zero := List.replicate w false
+    let words := if div then Replay.Columns.divWords xs ys zero else Replay.Columns.mulWords xs ys zero
     unless one.pc == some finish && one.stacks == run.stacks &&
-        one.acc.reverse.flatMap Tile.expand == run.acc.reverse.flatMap Tile.expand do
-      throw <| IO.userError "compressed and single-step traces differ"
+        one.acc.reverse.flatMap Tile.expand == words &&
+        run.acc.reverse.flatMap Tile.expand == words do
+      throw <| IO.userError "column, compressed and single-step traces differ"
   else
     let zs := ((run.acc.flatMap (fun t => t.runs.map Prod.snd)).eraseDups).mergeSort (fun a b => decide (a ≤ b))
     let counts := zs.map (fun z => s!"{z}*{tally run.acc z}")

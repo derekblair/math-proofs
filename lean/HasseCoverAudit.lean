@@ -353,6 +353,9 @@ import HasseWitnessWindow
 import HasseWitnessChunks
 import HasseCopyActions
 import HasseCopyWitness
+import HasseColumnActions
+import HasseMultiplyActions
+import HasseDivideActions
 import HasseActionTally
 import HasseActionResume
 import HasseActionRun
@@ -670,6 +673,9 @@ open Lean
     `HasseWitnessChunks,
     `HasseCopyActions,
     `HasseCopyWitness,
+    `HasseColumnActions,
+    `HasseMultiplyActions,
+    `HasseDivideActions,
     `HasseActionTally,
     `HasseActionResume,
     `HasseActionRun,
@@ -4229,6 +4235,18 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.copy_actions
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.copy_bands
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.copy_window
+#print axioms HasseCounting.Stack.Replay.Columns.atLabel
+#print axioms HasseCounting.Stack.Replay.Columns.beforeRest
+#print axioms HasseCounting.Stack.Replay.Columns.backward
+#print axioms HasseCounting.Stack.Replay.Columns.rewind_words
+#print axioms HasseCounting.Stack.Replay.Columns.addRow_eq
+#print axioms HasseCounting.Stack.Replay.Columns.feed_words
+#print axioms HasseCounting.Stack.Replay.Columns.mul_words
+#print axioms HasseCounting.Stack.Replay.Columns.trialBit_eq
+#print axioms HasseCounting.Stack.Replay.Columns.subRow_eq
+#print axioms HasseCounting.Stack.Replay.Columns.compare_words
+#print axioms HasseCounting.Stack.Replay.Columns.subtract_words
+#print axioms HasseCounting.Stack.Replay.Columns.div_words
 #print axioms HasseCounting.Stack.Replay.Batch.Tally.hits_add
 #print axioms HasseCounting.Stack.Replay.Batch.Tally.visit_spec
 #print axioms HasseCounting.Stack.Replay.Batch.Tally.fold_spec
