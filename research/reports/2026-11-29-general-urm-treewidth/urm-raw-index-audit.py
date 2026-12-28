@@ -88,6 +88,130 @@ def filter_core(w, k, parts):
     return result
 
 
+def cells(*heads):
+    return sum(len(h.live)+len(h.free) for h in heads)
+
+
+def turn(src, dst):
+    work = 1
+    while (bit := src.get()) is not None:
+        dst.put(bit)
+        work += 5
+    return work
+
+
+def replay(rows, timer, source, dst, *, stale=False):
+    """Batch fields using the same heads, then settle both stacks."""
+    saved, fresh, held, ordered, stack = (raw.Head() for _ in range(5))
+    pack = timer, source, saved, fresh, held, ordered, stack
+    if stale:
+        for i, head in enumerate((*pack, dst, rows)):
+            head.free.extend([i % 2]*(i+1))
+    start, row_space = cells(*pack, dst), cells(rows)
+    original, tail = list(source.live), list(dst.live)
+    m, width = len(rows.live), len(timer.live)
+    work = 0
+    # Both zero and one on the row head start a new cycle.
+    while rows.get() is not None:
+        before, space = work, cells(*pack)
+        work += 3
+        while timer.get() is not None:
+            bit = source.get()
+            if bit is None:
+                bit = 0
+                work += 8
+            else:
+                saved.put(bit)
+                work += 12
+            fresh.put(1)
+            held.put(bit)
+        work += 1
+        work += turn(held, ordered)
+        work += turn(ordered, stack)
+        timer, fresh = fresh, timer
+        assert timer.live == raw.marks(width)
+        assert not (held.live or ordered.live or fresh.live)
+        assert work-before <= 22*width+6 and cells(*pack) <= space+5*width
+    work += 1
+    work += turn(saved, source)
+    work += turn(stack, dst)
+    h = m*width
+    assert not (rows.live or saved.live or stack.live) and cells(rows) == row_space
+    assert cells(*pack, dst) <= start+7*h
+    assert list(source.live) == original and list(dst.live) == (original+[0]*h)[:h]+tail
+    assert work == 32*h+6*m+3-9*max(0, h-len(original))
+    return timer, dst, work
+
+
+def patch_bits(socket, bank, q, d, totals):
+    """Spend the copied force tape as a row timer. Park the bank clock."""
+    t = Tapes()
+    m, width = len(q), len(socket)
+    kept, rows = t.fork(q)
+    assert t.extra == 18*m+3
+    timer, out, work = replay(raw.Head(rows), raw.Head(socket), raw.Head(bank.src), raw.Head())
+    h = len(out.live)
+    assert h == m*width and t.extra+work <= 32*h+24*m+6
+    assert 32*h+24*m+6+5*h+(3*h+1) <= 64*(h+1)
+    # Reuse the returned socket timer, copying the score unchanged.
+    stack, fresh = raw.Head(), raw.Head()
+    renewal = 0
+    while kept:
+        for _ in range(2):
+            mark = timer.get()
+            assert mark == 1
+            fresh.put(1)
+            renewal += 4
+        stack.put(out.get() | kept.popleft())
+        stack.put(out.get() & d.popleft())
+        while timer.get() is not None:
+            fresh.put(1)
+            stack.put(out.get())
+            renewal += 4
+        timer, fresh = fresh, timer
+    assert not (d or out.live or fresh.live) and timer.live == raw.marks(width)
+    assert renewal == 4*h <= 5*h
+    turn(stack, out)
+    totals.update(replays=1, bank_reads=h, fork_replay=t.extra+work, bank_reserve=64*(h+1))
+    return out.live, timer.live, h
+
+
+def release(trial, h):
+    head = raw.Head(trial.src)
+    work = 1
+    while head.get() is not None:
+        work += 3
+    assert work == 3*h+1 and cells(head) == h and not trial.saved
+
+
+def small_replays():
+    z = Counter()
+    for m, width, length in product(range(4), range(4), range(7)):
+        for word in product((0, 1), repeat=m+length):
+            for suffix in ((), (1, 0)):
+                rows, src = raw.Head(deque(word[:m])), raw.Head(deque(word[m:]))
+                timer, _, work = replay(rows, raw.Head(raw.marks(width)), src,
+                                        raw.Head(deque(suffix)), stale=True)
+                assert timer.live == raw.marks(width) and work <= m*(32*width+6)+3
+                z.update(cases=1, padded=length < m*width, excess=length > m*width,
+                         zero_width=not width, no_rows=not m, suffix=bool(suffix))
+    print("Physical replay with stale heads", z)
+    z = Counter()
+    for m, s in product(range(3), (1, 2)):
+        h = m*(s+2)
+        for length in range(h+1):
+            for word in product((0, 1), repeat=length+2*m):
+                data, q, d = word[:length], word[length:length+m], word[length+m:]
+                bank = raw.Tape(data)
+                bits, timer, reads = patch_bits(raw.marks(s+2), bank, deque(q), deque(d), z)
+                ref = ribbon.index.changed(s, list(data)+[0]*(h-length), list(q), list(d), Counter())
+                assert list(bits) == ref and timer == raw.marks(s+2) and reads == h
+                assert tuple(bank.src) == data and not bank.saved
+                release(raw.Tape(bits), reads)
+                z.update(short=length < h, full=length == h)
+    print("Physical bank conditioning", z)
+
+
 class Supply:
     """A returned kit, restored program and original bank survive each probe."""
 
@@ -121,15 +245,12 @@ class Supply:
         return list(answer)
 
     def probe(self, q, d, totals):
-        t, z = Tapes(), Counter()
+        t = Tapes()
         original = list(self.bank.src)
-        bits, self.bank_timer = self.bank.field(self.bank_timer, z)
         expected = ribbon.index.changed(len(self.objective), original, list(q), list(d), Counter())
-        patched, timer = ribbon.patch(bits, self.socket, q, d, z)
-        self.socket = deque(timer)
-        self.bank.rewind()
+        patched, self.socket, h = patch_bits(self.socket, self.bank, q, d, totals)
         assert list(patched) == expected and list(self.bank.src) == original
-        assert self.bank_timer == raw.marks(len(original))
+        assert self.bank_timer == raw.marks(h)
         trial = raw.Tape(patched)
         word = self.solve(trial, totals)
         self.socket, timer = t.fork(self.socket)
@@ -139,9 +260,8 @@ class Supply:
         totals.update(probes=1, disabled=not fields[0],
                       lower_score=fields[0] and fields[1] != w)
         result = filter_core(w, k, fields)
-        self.paid += 64*(z["reads"]+1)
-        t.drop(trial.src)
-        assert not trial.src and not trial.saved
+        self.paid += 64*(h+1)
+        release(trial, h)
         return result
 
 
@@ -344,10 +464,12 @@ def assembled():
     assert z["rank"] == z["unrank"] == z["round_trips"]
     assert z["channels"] == 6*(z["accepted"]+z["rejections"])
     assert z["solves"] == z["accepted"]+z["probes"] and z["decisions"] == z["probes"]
+    assert z["replays"] == z["probes"] and z["bank_reserve"] == 64*(z["bank_reads"]+z["probes"])
     assert z["negative"] and z["empty"] and z["disabled"] and z["lower_score"]
     print("Named raw sessions with restricted inverse checks", z)
 
 
 if __name__ == "__main__":
     exhaustive()
+    small_replays()
     assembled()
