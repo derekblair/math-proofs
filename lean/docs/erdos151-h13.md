@@ -2,6 +2,27 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 77 · PARTIAL · Lean UNVERIFIED
+
+[Sections 496–507](../../preprints/erdos151-h13/paper.md) and the [supplement](../../preprints/erdos151-h13/active-transfers.tex) exclude (5,23,41) at 127 and 128 edges. They also remove the four-mark inventory at (4,24,39). Both PDFs still cover §403. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
+
+### Four Lean hypotheses after tranche 77
+
+[RamseyFive41Limits](../MathProofs/Erdos151/RamseyFive41Limits.lean) gives `Erdos151.bound_from_five41_limits` for K₄-free hosts of order at least 63 satisfying H13. All four hypotheses and general Erdős #151 remain open. The [coordinator audit](../../VERIFY-179.md#pending-coordinator-verification-for-tranche-77) and the [independent replays](../../preprints/erdos151-h13/checks/README.md#five-blanks-through-128-edges) have separate roles.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches of §255 remain external. |
+| 126–130, long | `MarkSums.SparseAfterFive41Limits` | 1,385 combinations in source, 1,379 with §§263–264. |
+| 131 | `MarkSums.EndpointAfterQuadReach` | The 30 entries of `reach131` with `Full39Shape`, or 28 with §§192–195. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three entries. |
+
+### Five blanks and the four-mark inventory
+
+* At 127 edges the [gain estimate](../MathProofs/Erdos151/RamseyFive127Gain.lean) distinguishes degree-five vertices carrying at least three marks. Two of them would exceed the [spare degree budget](../MathProofs/Erdos151/RamseyFive127Spare.lean) when the blank load is below six. [Both bounds on ordered weight](../MathProofs/Erdos151/RamseyFive127Weight.lean) contradict the corresponding restoration requirements in [`five127_private`](../MathProofs/Erdos151/RamseyFive127Limits.lean).
+* At (4,24,39) the [distance bound](../MathProofs/Erdos151/RamseyQuadReach.lean) and [two deletions](../MathProofs/Erdos151/RamseyQuadReachWeight.lean) would give weight at most 22 against a required 24. [`full39_shape`](../MathProofs/Erdos151/RamseyQuadReachLimits.lean) keeps three triples and three doubles in both tests. The external search at 131 edges still handles this inventory.
+* At 128 edges [at most one triple](../MathProofs/Erdos151/RamseyFiveCenter.lean) sees two triples. [Distant vertices](../MathProofs/Erdos151/RamseyFiveFar.lean) force any degree-five triple to be such a center. Its gain discount is smaller than its cost at the blanks. The [matching on six triples](../MathProofs/Erdos151/RamseyFiveMatch41.lean) then makes [every row short enough](../MathProofs/Erdos151/RamseyFiveRows41.lean) for restoration without loss. The combined result `five_through41` bounds the private count by 22 at five blanks, at most 128 edges and at most 41 incidences.
+
 ## Tranche 76 · PARTIAL · Lean UNVERIFIED
 
 [Sections 480–495](../../preprints/erdos151-h13/paper.md) exclude (5,21,39) at 131 edges and (4,23,39) at 127 edges. They also force the two double labels in the three-double fork at 47 incidences. The [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) covers the same arguments. Both PDFs cover §403 and await coordinator rebuilds. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.

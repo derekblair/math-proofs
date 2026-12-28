@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 246 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 252 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 76 · PARTIAL · Lean UNVERIFIED.** There are **1,387** scalar combinations at 126–130 edges in the long-row source, or **1,381** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-76) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §495.
+**Tranche 77 · PARTIAL · Lean UNVERIFIED.** There are **1,385** scalar combinations at 126–130 edges in the long-row source, or **1,379** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-77) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §507.
+
+## Five blanks through 128 edges
+
+In the long test, five blanks with at most 128 edges and at most 41 incidences now allow at most 22 private vertices. [Sections 496–499](paper.md) use two gain inequalities and disjoint neighborhoods at 127 edges. [Sections 502–505](active-transfers.tex) show that at 128 edges the last possible matching shortens every row enough for all fifteen restorations. Both exclude (5,23,41).
+
+With four blanks, 24 private vertices and 39 incidences, [the distance argument](../../lean/MathProofs/Erdos151/RamseyQuadReach.lean) excludes a four-mark vertex. Only three triples and three doubles remain. This restriction enters the sparse test and the 131-edge test without removing a scalar combination. See the [conditional theorem](../../lean/MathProofs/Erdos151/RamseyFive41Limits.lean), [finite checks](checks/README.md#five-blanks-through-128-edges) and [verification record](../../VERIFY-179.md#tranche-77-2026-12-28).
 
 ## Two exclusions and the three-double fork
 
