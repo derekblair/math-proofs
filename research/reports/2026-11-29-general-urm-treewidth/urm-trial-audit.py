@@ -347,6 +347,10 @@ def replay(lex):
     assert stats["script controls"] == (stats["script framing"]+stats["script carry tests"]
                                         +stats["header tests"]+stats["return tests"]) == 103310
     assert stats["script gates"] == stats["stack gates"] == 3122135
+    assert stats["waiting blocks"] == 4 and stats["waiting rows"] == 21
+    assert stats["waiting reads"] == stats["waiting writes"] == 11785
+    assert stats["waiting moves"] == stats["waiting scratch transfers"] == stats["waiting tests"] == 50
+    assert stats["waiting work"] == 23720
     for name in ("controls", "gates", "rows"):
         charges = [stats[kind+" writer "+name] for kind in ("raw", "collection", "link")]
         assert len(set(charges)) == 1
@@ -372,6 +376,9 @@ def replay(lex):
                               +stats["header moves"]+stats["return moves"])
     assert stats["total traffic"] == (37267220 if lex else 37275340)
     assert stats["total controls"] == (17201087 if lex else 17206085)
+    # The operand meter is the other projection of the same traversal.
+    stats["with waiting"] = stats["total traffic"]+stats["total controls"]+stats["waiting work"]
+    assert stats["with waiting"] == (54492027 if lex else 54505145)
     assert all(stats[k] for k in ("edge", "drop", "join", "add", "unused scans", "failed scans"))
     assert stats["emissions"] == 2042 and stats["different raw rows"] == 520
     assert all(stats[k] for k in ("raw ranks", "raw order", "raw both"))
@@ -429,7 +436,7 @@ def main():
     changed = {name for name in set(lex) | set(legacy) if lex[name] != legacy[name]}
     assert changed == {"insert "+k for k in ("probes", "comparison gates", "width gates", "markers", "tags",
                                             "reads", "writes", "controls", "held bits", "paired bits")} | {
-        "outer gates", "total reads", "total writes", "total traffic", "total controls"}
+        "outer gates", "total reads", "total writes", "total traffic", "total controls", "with waiting"}
 
 
 if __name__ == "__main__":

@@ -352,6 +352,12 @@ def check(edges, bags, totals, storage=None):
     assert counts["return reads"] == counts["return writes"] == 2*depth
     assert counts["return tests"] == counts["return steps"] == 2*depth
     assert counts["return moves"] == 4*depth
+    joins = [node for node in tree if len(node.children) == 2]
+    left_rows = sum(len(expected[node.children[0]]) for node in joins)
+    assert counts["waiting blocks"] == len(joins) and counts["waiting rows"] == left_rows
+    arg_width = 1+s+(m+1)**2+1+2*v+1+len(writer.clock)
+    assert counts["waiting writes"] == len(joins)+left_rows*(1+arg_width)
+    assert counts["waiting work"] <= (16+2*arg_width)*(depth << exponent)
     assert counts["script nodes"] == 2*depth
     assert counts["script counts"] == depth+stats["raw rows"]
     assert counts["script flags"] == 2*stats["raw rows"]

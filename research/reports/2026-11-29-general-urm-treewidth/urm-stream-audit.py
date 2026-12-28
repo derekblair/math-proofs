@@ -139,6 +139,60 @@ def traverse(marker, close, tape, saved):
                 result = close([saved.pop(), result])
 
 
+class Waiting:
+    """One stack for the delayed operands. Keys never reach this tape."""
+
+    def __init__(self, api, writer):
+        self.source = api.Source
+        self.base = 1+writer.s+writer.k
+        self.edge = 2*writer.v
+        self.reg = len(writer.clock)
+        self.width = self.base+1+self.edge+1+self.reg
+        self.stack = bytearray()
+        self.header = HeaderTape()
+        self.stats = Counter()
+
+    def append(self, rows):
+        block = bytearray(MARK*len(rows)+STOP)
+        for _, _, ref in rows:
+            assert len(ref.base) == self.base
+            block.extend(ref.base)
+            for word, size in ((ref.edge, self.edge), (ref.reg, self.reg)):
+                block.append(word is not None)
+                block.extend([0]*size if word is None else word)
+        assert len(block) == len(rows)*(1+self.width)+1
+        self.stack.extend(reversed(block))
+        self.stats["writes"] += len(block)
+        self.stats["rows"] += len(rows)
+        self.stats["blocks"] += 1
+
+    def pop(self):
+        def pull(n, field=None):
+            self.stats["reads"] += n
+            return [self.stack.pop() for _ in range(n)]
+
+        def operand():
+            base = pull(self.base)
+            use_edge, edge = pull(1)[0], pull(self.edge)
+            use_reg, reg = pull(1)[0], pull(self.reg)
+            return b"", None, self.source(base, edge if use_edge else None, reg if use_reg else None)
+
+        return read_list(pull, None, operand, self.header)
+
+    def check(self, totals):
+        assert not self.stack and self.stats["writes"] == self.stats["reads"]
+        header = self.stats["rows"]+self.stats["blocks"]
+        self.header.check(header)
+        assert self.stats["writes"] == header+self.stats["rows"]*self.width
+        self.stats["scratch transfers"] = self.header.stats["reads"]+self.header.stats["writes"]
+        self.stats["moves"] = self.header.stats["left"]+self.header.stats["right"]
+        self.stats["tests"] = header+self.header.stats["tests"]
+        self.stats["work"] = sum(self.stats[k] for k in
+                                 ("reads", "writes", "scratch transfers", "moves", "tests"))
+        assert self.stats["work"] == 2*self.stats["writes"]+6*header
+        totals.update({"waiting "+k: v for k, v in self.stats.items()})
+
+
 def link_from_bits(api, writer, canonical_fields, b, data, depth, suffix, totals, encode, fetch):
     """Compile a node as soon as its two fields arrive, carrying the
     left child's clock into the right. No graph or schedule is consulted.
@@ -204,9 +258,10 @@ def link_from_bits(api, writer, canonical_fields, b, data, depth, suffix, totals
                 rows[i] = tag, old, writer.write("alt", x, y)
         return rows
 
-    returns, saved = HeaderTape(), []
+    returns, saved = HeaderTape(), Waiting(api, writer)
     root, steps = traverse(lambda: pull(2, "nodes"), close, returns, saved)
-    assert not saved and steps == 2*depth == stats["nodes"]
+    saved.check(totals)
+    assert steps == 2*depth == stats["nodes"]
     returns.check(steps)
     assert len(returns.cells) == returns.peak
     initial = (api.radix.slots.OFF,)*b, ()
@@ -340,7 +395,31 @@ def check_returns():
     print("Return tape and suffix cases", cases, "plus three 4097-node trees")
 
 
+def check_waiting():
+    from types import SimpleNamespace
+    api = SimpleNamespace(Source=lambda *fields: fields)
+    writer = SimpleNamespace(s=2, k=2, v=1, clock=[0]*3)
+    refs = [SimpleNamespace(base=[1, 0, 1, 0, 1], edge=e, reg=r)
+            for e, r in product((None, [1, 0]), (None, [0, 0, 0], [1, 1, 0]))]
+    cases = 0
+    for lengths in product(range(4), repeat=3):
+        tape = Waiting(api, writer)
+        expected = []
+        for i, n in enumerate(lengths):
+            rows = [(object(), object(), refs[(j+2*i) % len(refs)]) for j in range(n)]
+            tape.append(rows)
+            expected.append((tape.stack[:], [(x.base, x.edge, x.reg) for _, _, x in rows]))
+        while expected:
+            snapshot, args = expected.pop()
+            assert tape.stack == snapshot
+            assert [ref for _, _, ref in tape.pop()] == args
+        tape.check(Counter())
+        cases += 1
+    print("Nested operand stacks", cases)
+
+
 def main():
+    check_waiting()
     check_returns()
     check_nested()
     # Different shapes, empty groups, repeated keys, and arbitrary tails.
