@@ -18,6 +18,11 @@ from check_width_stream import decode
 def packets(m, size=0):
     """A row contains (length, action) pairs. Isolate changes of support."""
     assert m >= 3 and size >= 0
+    yield from width_plan(m, size)
+
+
+def width_plan(m, size):
+    """Also used over nonnegative polynomials with constant zero/nonzero tests."""
     empty = (1, 5)
 
     def copy(n):

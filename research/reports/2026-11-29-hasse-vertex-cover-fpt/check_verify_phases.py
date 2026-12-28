@@ -366,6 +366,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_issued_ranges.py", driver["REPORT"] / "check_gap_replay.py",
                      driver["REPORT"] / "check_width_ledger.py", driver["REPORT"] / "check_width_packets.py",
                      driver["REPORT"] / "check_width_stream.py", driver["REPORT"] / "check_width_stream.js",
+                     driver["REPORT"] / "check_width_polynomials.py",
                      driver["REPORT"] / "check_cube_rows.py", driver["REPORT"] / "check_cube_rows.c",
                      driver["REPORT"] / "check_word_runs.py", driver["REPORT"] / "check_word_path.py",
                      *driver["REPORT"].glob("check_paired*.py"),
@@ -1622,6 +1623,30 @@ class ReceiptTests(TestCase):
                     [*rows[:-1], rows[-1].replace("199,9", "9,199", 1), view]):
             with self.assertRaises(ValueError):
                 check("\n".join(bad))
+
+    def test_symbolic_width(self):
+        from check_width_polynomials import M, cases, present, reader, verify
+        from check_width_route import route
+        from copy import deepcopy
+        sizes = list(cases())
+        for n, plan in sizes:
+            ticks = verify(n, plan)
+            for t in [0, 1, 3, 37, 66283]:
+                evaluate = lambda p: sum(c*t**len(k) for k, c in p.items())
+                self.assertEqual(evaluate(ticks), route(M, evaluate(n)).ticks)
+            for j in (2, 6, 9):
+                count, bands = plan[j]
+                bad = deepcopy(plan)
+                bad[j] = count, [*bands[:-1], (1, 39)]
+                with self.assertRaises(AssertionError):
+                    verify(n, bad)
+                bad[j] = count+1, bands
+                with self.assertRaises((AssertionError, ValueError)):
+                    verify(n, bad)
+        t = reader["var"]("t")
+        for bad in [t, 1+(-1)*t]:
+            with self.assertRaises(AssertionError):
+                present(bad)
 
     def test_strict_width_receipt(self):
         from check_width_packets import strict_predictions

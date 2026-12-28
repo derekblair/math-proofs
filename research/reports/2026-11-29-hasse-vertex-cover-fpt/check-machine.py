@@ -781,6 +781,9 @@ def check_width_indexes(output):
 
 def check_strict_width(output):
     from check_width_packets import strict_predictions
+    from check_width_polynomials import cases, verify
+    for n, plan in cases():
+        verify(n, plan)
     check_formulas(output, "StrictWidth", list(strict_predictions()), count=6)
 
 
@@ -1122,7 +1125,7 @@ def source_state():
         "check_guided.py", "check_first_rows.py", "check_penultimate_rows.py", "check_band_states.py",
         "check_address_tags.py", "check_tag_pattern.py", "check_issued_ranges.py", "check_gap_replay.py",
         "check_width_ledger.py", "check_width_stream.py", "check_width_stream.js", "check_width_packets.py",
-        "check_cube_rows.py", "check_cube_rows.c",
+        "check_cube_rows.py", "check_cube_rows.c", "check_width_polynomials.py",
         "check_step_front.py", "check_last_rows.py", "check_word_runs.py", "check_word_path.py",
         "check_paired_columns.py", "check_paired_front.py", "check_paired_full.py",
         "check_paired_samples.py", "check_paired_tape.py",
