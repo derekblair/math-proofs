@@ -21,9 +21,13 @@ theorem consume_eq (k : Bus (m+1)) (x : Bus (width m)) (j : ℕ)
       ⟨region (paddedBits x) 0 ((m+1)*j) ++ t,List.ofFn (zero (m+1)),0,p⟩ =
       ⟨t,List.ofFn (accumulate (m+1) (paddedBits k) (fields m x) j).value,
         6*(m+1)*j,p+j*(3+passFee (m+1))⟩ := by
-  induction j generalizing t with
-  | zero => simp [region,consume,accumulate]
+  revert h t
+  induction j with
+  | zero =>
+    intro h t
+    simp [region,consume,accumulate]
   | succ j ih =>
+    intro h t
     rw [region_flag,region_field m x j h,List.append_assoc,consume_last,
       ih (by omega),countStep_eq,accumulate]
     congr 1 <;> ring

@@ -24,7 +24,8 @@ theorem include_input {k t L Z : ℕ} (two : 2 ≤ L) (paid : Z ≤ ceiling k t 
     calc
       L = L^1 := by rw [pow_one]
       _ ≤ L^(k+5) := Nat.pow_le_pow_right (by omega) (by omega)
-      _ ≤ _ := le_mul_of_one_le_right (Nat.zero_le _) (by positivity)
+      _ ≤ _ := le_mul_of_one_le_right (Nat.zero_le _)
+        (pow_pos (by decide : 0 < (2 : ℕ)) _)
   have a := Spool.amplify k t L two
   have b := Spool.amplify (k+5) t L two
   omega

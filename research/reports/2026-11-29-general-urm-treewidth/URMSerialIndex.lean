@@ -34,7 +34,7 @@ def addOffset (a : Bool) (x y : Bus d) : Output (Bus d) × ℕ :=
 theorem addOffset_eq (a : Bool) (x y : Bus d) :
     addOffset a x y = (offset a x y,18*d+2) := by
   simp only [addOffset,emit_spec,List.append_nil,List.length_ofFn,
-    sumPass_eq,outputWord_eq,offset,mask,add, ripple_gates,id,passFee]
+    sumPass_eq,outputWord_eq,offset,mask,add,ripple_gates,id,passFee]
   congr 1
   · congr 1 <;> omega
   · omega
