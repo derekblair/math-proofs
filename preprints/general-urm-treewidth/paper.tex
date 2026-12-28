@@ -84,10 +84,11 @@ description. Its row reader uses the same dimension counters and
 fixed-field countdown as the raw stack. A scratch tape holds the
 unary list counts, including the three nested levels at a join.
 A second tape holds a two-bit return code per active node. During
-a join the linker saves just the left operands on a bit stack.
-The counts include the scratch transfers, head movements and pop
-tests, the saved operand transfers, carry tests, framing bits and
-action flags.
+a join the linker saves just the left operands on a tape, with
+one stop per table and a marker after each word. Two further
+stacks hold canonical keys and local jobs for reverse execution.
+The counts include scratch transfers, head movements, operand
+and job transfers, opcode tests, carries, framing and action flags.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
 $2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
@@ -3459,8 +3460,75 @@ Summed over the joins, the separate operand charge satisfies
 \[
  S_{\rm op}\le(16+2W_{\rm op})D2^A.
 \]
-The bound prices stack transfers. It leaves the construction of
-the lists, their buffers and physical access to the operand stack open.
+This gives a comparison price for the following implementation.
+
+\paragraph{A single head for the waiting operands (unverified Lean draft).}
+Start the block with zero. For each left row write its operand
+in forward bit order and then a one. Move right after writing
+each bit. On returning from the right subtree, move left before
+reading. Test a marker. On one, take exactly $W_{\rm op}$ bits,
+prepending each to the field register, and prepend the decoded
+operand to the result list. On zero, return. Thus the last row
+supplies the first word read. Induction on the rows restores both
+the order within each word and the table order. A zero inside a
+word cannot end the block. An empty table uses just the stop.
+
+Charge one input test per row and one at the end. There are also
+$j+1$ marker tests on return. Reads, writes and head movements
+cost $4P$ in all. Thus the replacement bill satisfies
+\[
+ S_{\rm tape}=\sum_{\rm joins}\bigl(4P+2(j+1)\bigr)\le 2S_{\rm op}.
+\]
+The bound starts at delivery of the fixed fields. It excludes
+building the decoded lists. Let $H$ be the extra tape extent.
+It is zero at a leaf and unchanged at a unary node. At a join
+it is $\max\{H_l,P+H_r\}$, with the right child starting from
+the left child's register buffer. Indeed the head returns to its
+initial position after each subtree. If $f$ cells were available
+there initially, the left child leaves $\max\{f,H_l\}$, the block
+consumes up to $P$ of them and popping it releases $P$. This
+gives $\max\{f,H\}$ free cells at return, irrespective of their
+contents. If $\rho$ is the maximum number of right turns at joins
+on a path, then $H\le \rho(1+2^A(1+W_{\rm op}))$. With this head
+the first halt is still on transition $2D$.
+
+\paragraph{Local jobs on two bit stacks (unverified Lean draft).}
+Pair the incoming payload and task streams until either ends.
+For each pair, render a canonical key and push a zero on the key
+stack, then each key bit followed by one. Start the instruction
+stack with a zero for the entire node. Push an insertion opcode
+for the pair, then the multiplier words from outermost to innermost
+and finally the terminal word. Each word is followed by its opcode.
+In pop order the codes are $100$ for insertion, $101$ for a
+product, $110$ for a load and $111$ for a skip.
+
+Popping a load sets the current operand. A skip appends its
+instruction with two copies of the edge operand. A product appends
+an instruction with its stored operand on the left and the current
+result on the right. Insertion reverses the next marked key into a
+plain buffer and uses the current result in the table. By induction
+on the task the buffer and current operand agree with recursive
+execution before insertion. Induction on the paired prefix then
+gives the original right fold, including the clock, gate count
+and order of equal-key competitions. These inductions work with
+an arbitrary pending program below the newly delivered records.
+
+For $u$ key bits and $r$ operand words the additional price is
+\[
+ 22+11u+(17+4W_{\rm op})r.
+\]
+The key costs $4u+2$ to store and $7u+3$ to recover. Each opcode
+costs six to write and nine to read, move and test. Charge two
+input tests per pair and two constructor tests per operand. Each
+word also costs $4W_{\rm op}$ to store and read with the moves.
+Add seven per node for the instruction stop and two final input
+tests. Each pair occupies $4+2u+(3+W_{\rm op})r$ cells across
+the two stacks. A seed supplies one word and each attachment adds
+one, so $r\le 3$. There are at most $2^A$ payloads per node and
+$u\le K_b$. The total job charge therefore satisfies
+\[
+ S_{\rm job}\le(80+11K_b+12W_{\rm op})D2^A.
+\]
 
 \paragraph{Reading a group (unverified Lean draft).}
 Use the dimensions recovered by the scan. At insertion write the child row
@@ -3806,12 +3874,17 @@ for $b\ge1$, giving the claim before adding $W_{\rm put}$.
 
 The released bits give the same program, guard and unread suffix.
 Keep the previous ledger, including its writes, as a conservative
-allowance. If it costs $Z$, then $2L_{\rm desc}\le Z$, so the
-new sum is at most $21Z+5$. Since $R\ge2$, increasing $k$ by
-five absorbs this sum in the displayed bound for both walks.
+allowance. If it costs $Z$ including $S_{\rm op}$, then
+$2L_{\rm desc}+S_{\rm op}\le Z$. Adding $W_{\rm put}$ and replacing
+$S_{\rm op}$ by $S_{\rm tape}$ gives at most $21Z+5$. Since
+$R\ge2$, five extra powers absorb this sum. The coefficient of
+$D2^A$ in $S_{\rm job}$ is polynomial in $S_0$. Bound that term
+separately by the same displayed form, take the larger of the two
+degrees and add five to cover the sum for both walks.
 The unit per visit leaves work unmeasured. The circuits assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
-delivery of the fields, local linker lists,
+delivery of fields, construction of local payload and action lists,
+attachment of tasks to child rows, access to the linker's insertion table,
 remaining call stacks, buffers in all three readers, physical operations
 on the other stacks, routing dimension words to writers, dispatch on
 decoded counts, indexed buffer access,
@@ -4326,6 +4399,16 @@ The separate stack replay matched 81,499 raw pile bits and all
 $5{,}287{,}671$ was below $40(152{,}043)+5(13)=6{,}081{,}785$.
 The replay also checked 4,032 nested cases with suffixes and
 58,212 transfers between two heads with varying free cells.
+The operand tape passed 10,479 nested cases and used
+$4(11{,}785)+2(25)=47{,}190$ operations per order with a peak
+of 9,171 cells. The job stacks passed 10,899 small examples.
+In each order the 2,042 pairs used 79,328 key bits and 4,098
+operand words. The stacks reached 381,733 cells together and cost
+12,606,929 operations including the plain key output. The keys,
+instructions, clock and all 2,535,957 program bits matched the
+reference. Replacing the earlier operand charge and adding the
+job charge gives 72,410,097 operations in array order and
+72,423,215 in gap order before gates.
 These are model charges. Python buffers decoded rows and trial
 outputs for the forward comparison and may move suffix bytes internally.
 In 96 insertion groups
@@ -4388,7 +4471,8 @@ are unverified drafts, as are the schedule-wide incidence maps and
 the fixed circuits, register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
 selector generation, branch description generation and reading,
-the scratch tapes for list counts and returns, saved left operands,
+the scratch tapes for list counts and returns, the waiting operand
+tape and the two local job stacks,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
 admission, stack space, arithmetic and loop control for raw pops,
