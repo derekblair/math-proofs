@@ -32,7 +32,7 @@ theorem space_le (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
     (M : ℕ) (w : Rows n p) (hm : 1 ≤ M) (hw : ∀ j, small M (w j)) (hp : 0 < p) :
     3*demand o N M w+1 ≤ units o N M w * totalRate (bits n) (bits M) p := by
   let s : Cells := List.replicate (demand o N M w) (Arena.narrow 1 0)
-  have ht : s.length = demand o N M w := List.length_replicate
+  have ht : s.length = demand o N M w := by simp [s]
   have hl := probe_le o (reduced N M w) M w s
   rw [(probe_eq _ _).2,ht,demand,min_self] at hl
   have hc := (run_spec o N hn M w hm hw hp s).2

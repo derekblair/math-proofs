@@ -48,7 +48,7 @@ theorem walk_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
     · rw [hv,hz]
       unfold MomentTail.charge port MomentWire.answerBits
       omega
-  · simp only [walk,ht,decide_eq_false h,Bool.false_eq_true,ite_false,hc]
+  · simp only [walk,ht,decide_eq_true_eq,if_neg h,hc]
     exact ⟨fun hh => (h hh).elim,by omega⟩
 
 end DyadicRank.MomentChoice
