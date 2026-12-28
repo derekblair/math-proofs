@@ -5,12 +5,48 @@
 // of this stage already exceeds the exact integer range of Number.
 const {readFileSync} = require("node:fs");
 const assert = require("node:assert/strict");
-const {code, entry, m, rows, resume, drain} = JSON.parse(readFileSync(0, "utf8"));
+const {code, entry, m, rows, resume, drain, prefixOnly} = JSON.parse(readFileSync(0, "utf8"));
 const square = m*m, cube = square*m;
 assert(Number.isSafeInteger(8*cube) && 0 < rows && 2*rows <= square);
 const height = new Float64Array(10);
 let pc = entry, steps = 0;
 height[1] = m;
+
+// Keep the registers of a transfer in locals until its next empty test.
+// Only specialize a true-bit self-loop on distinct registers. Each
+// dispatch tests the live source, updates each register by one and
+// checks its word. No row length is used to infer a stack update.
+function transfer(word) {
+    const label = pc;
+    const [src, dst, extra, yes, no] = code[label];
+    assert(src >= 0 && dst >= 0 && src !== dst && src !== extra && dst !== extra);
+    assert.equal(yes, label);
+    let a = height[src], b = height[dst], c = extra === -1 ? 0 : height[extra];
+    let issued = 0;
+    do {
+        let actual;
+        if (a === 0) {
+            actual = 5;
+            pc = no;
+        } else {
+            --a;
+            ++b;
+            actual = 39;
+            if (extra !== -1) {
+                ++c;
+                actual = 5*actual + 4;
+            }
+            pc = yes;
+        }
+        if (actual !== word) throw new Error(`word ${actual}, expected ${word}`);
+        ++issued;
+    } while (issued < m && pc === label);
+    assert.equal(issued, m);
+    steps += issued;
+    height[src] = a;
+    height[dst] = b;
+    if (extra !== -1) height[extra] = c;
+}
 
 function expect(word, count = 1) {
     for (let i = 0; i < count; ++i) {
@@ -49,9 +85,11 @@ function restore(n) {
 }
 
 function copy() {
-    expect(199, m);
+    if (prefixOnly) transfer(199);
+    else expect(199, m);
     expect(5);
-    expect(39, m);
+    if (prefixOnly) transfer(39);
+    else expect(39, m);
     expect(5);
 }
 
@@ -95,6 +133,10 @@ restore(m);
 const boundary = stop();
 product(true, 0, rows);
 const front = stop();
+if (prefixOnly) {
+    console.log(JSON.stringify([boundary, front]));
+    return;
+}
 
 restart(resume);
 assert.equal(pc, boundary[1]);

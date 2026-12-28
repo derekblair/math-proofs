@@ -1399,6 +1399,28 @@ class ReceiptTests(TestCase):
             self.assertIn("word 1, expected 9" if change == "instruction" else "AssertionError",
                           proc.stderr)
 
+    @skipUnless(which("node"), "Node interpreter")
+    def test_width_prefix_dispatch(self):
+        from check_width_stream import run, run_prefix, schedule, SCRIPT
+        from check_width_route import route
+        for m, rows in ((2, 2), (9, 40), (128, 2048), (512, 8192)):
+            path = route(m, 0)
+            self.assertEqual(run_prefix(path, rows), run(path, rows)[0])
+        for change in ("alias", "jump", "word"):
+            data, _, _ = schedule(route(8, 0), 13)
+            data["prefixOnly"] = True
+            # Remove the second push or break the inner cube loop.
+            put, = (ins for ins in data["code"] if ins[:3] == [3, 8, 6])
+            if change == "jump":
+                put[3] = put[4]
+            else:
+                put[2] = put[0] if change == "alias" else -1
+            proc = subprocess.run(["node", str(SCRIPT)], input=json.dumps(data),
+                                  text=True, capture_output=True)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("word 39, expected 199" if change == "word" else "AssertionError",
+                          proc.stderr)
+
     def test_width_stream_union(self):
         # Audit the placement of the three windows. This test does not
         # substitute for running the large individual dispatches.

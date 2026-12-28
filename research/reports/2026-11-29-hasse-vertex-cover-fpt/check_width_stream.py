@@ -5,6 +5,7 @@ Keep the absolute positions in Python. Two windows start at calculated
 states, after the middle cube rows and after the three doublings.
 """
 import json
+import argparse
 from pathlib import Path
 import subprocess
 
@@ -18,6 +19,7 @@ from check_width_ledger import extend, prefix
 from check_width_route import KEYS
 
 SCRIPT = Path(__file__).with_suffix(".js")
+PREFIX_ROWS = 16*66283
 
 
 def decode(tree):
@@ -78,6 +80,14 @@ def run(path, rows):
     return windows
 
 
+def run_prefix(path, rows):
+    """Issue one continuous window from entry without either restart state."""
+    data, windows, expected = schedule(path, rows)
+    del data["resume"], data["drain"]
+    assert issue(dict(data, prefixOnly=True)) == expected[:2]
+    return windows[0]
+
+
 def coverage(full, windows):
     steps = paired_index(full).steps
     spans = [*intervals(full), *((i, i+len(ws)) for i, ws in result(full))]
@@ -110,17 +120,33 @@ def predictions(full):
         yield f"PairedTandem tail {halt-94} short {halt-1} halt {halt}."
 
 
+def extended_windows(path, base, front_window):
+    """Combine the live prefix with the two previously checked restarts."""
+    _, old, _ = schedule(path, 66283)
+    _, expected, _ = schedule(path, PREFIX_ROWS)
+    assert front_window == expected[0] and old[0][1] < front_window[1] < old[1][0]
+    return [(base+a, base+b) for a, b in [front_window, *old[1:]]]
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--prefix", action="store_true", help="extend the continuous prefix only")
+    args = parser.parse_args()
     paths = []
     hist, _, _ = front(on_width=paths.append)
     path, = paths
     base = sum(hist.values())-path.ticks
     assert base == prefix()[0]
-    windows = [(base+a, base+b) for a, b in run(path, 66283)]
-    for a, b in windows:
+    if args.prefix:
+        windows = extended_windows(path, base, run_prefix(path, PREFIX_ROWS))
+    else:
+        windows = [(base+a, base+b) for a, b in run(path, 66283)]
+    for a, b in windows[:1] if args.prefix else windows:
         print("Checked", a, b, b-a, flush=True)
+    if args.prefix:
+        print("Added since tranche 78", (PREFIX_ROWS-66283)*boundaries(0, 66283)[1], flush=True)
     for full in (False, True):
-        print("Terms", 49 if full else 2, "added, distinct, missing, gaps",
+        print("Terms", 49 if full else 2, "added since tranche 77, distinct, missing, gaps",
               coverage(full, windows), flush=True)
