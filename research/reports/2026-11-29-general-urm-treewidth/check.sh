@@ -839,6 +839,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMMillCapacity \
         URMMillPeak \
         URMMillBounds \
+        URMMillFuture \
+        URMMillInterpreter \
         URMMillPasses \
         URMMillScores \
         URMMillCore \

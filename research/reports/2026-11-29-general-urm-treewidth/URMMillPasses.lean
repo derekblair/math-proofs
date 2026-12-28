@@ -1,4 +1,4 @@
-import URMMillBounds
+import URMMillInterpreter
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.Mill
 open Forest.Stream.Returns (Head putBit getBit)
@@ -8,13 +8,13 @@ variable {n d : ℕ}
 /-- Count the dispatches returned by the same loop that supplies
 the result. Widths are only needed for its specification. -/
 def multiplyBits (xs ys : List Bool) : List Bool × ℕ :=
-  let z := run (start xs ys empty) 0 0
-  (z.1.acc.live,z.2.2+z.2.1)
+  let z := runAtoms (.dispatch (start xs ys empty)) 0
+  (z.1.acc.live,z.2)
 
 theorem multiplyBits_eq (x y : Bus d) :
     multiplyBits (List.ofFn x) (List.ofFn y) =
       (List.ofFn (multiply d x d y).value,cost d d) := by
-  obtain ⟨_,_,eq⟩ := run_spec x y empty
+  obtain ⟨_,eq,_⟩ := runAtoms_product x y empty
   rw [multiplyBits,eq] <;> rfl
 
 def sumBits (xs ys : List Bool) : List Bool × ℕ :=
