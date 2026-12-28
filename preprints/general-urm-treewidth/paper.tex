@@ -29,7 +29,10 @@ of that program gives gate counts through both index maps for a
 fixed list of edge positions. A further draft constructs the actual
 instruction sequence from the nice tree, orders the edge inputs and
 serializes the records. A list interpreter reads those bits, scans
-the input and register strings, and writes the answer. The drafts
+the input and register strings, and writes the answer.
+A forward version restores the program and data tapes, operates
+serial cell switches and releases the register stack. A moving
+selector gives both index walks in sorted edge order. The drafts
 count these transfers through both index maps and charge gates for
 detecting requirements outside the graph. Starting with the fields
 of each raw row, a further circuit constructs the canonical key.
@@ -2204,6 +2207,90 @@ the program. Otherwise the suffix is the ordinary bank. This test
 is needed only once for the initial query when the subsequent
 requirements are confined to introduced edges.
 
+\paragraph{Returning the program and data tapes (unverified Lean draft).}
+The recursive switch order above specifies which record wins.
+Here is a forward implementation. Carry a bit $l$ indicating
+whether an earlier selector was set. For selector $a$, switch
+the candidate to the current offer under $a\land\neg l$, then
+replace $l$ by $l\lor a$. Continue even after a hit. An induction
+on the remaining positions gives two cases. With the bit set the
+candidate is unchanged. With it clear the result is the recursive
+switch output with the incoming candidate as default. Reset $l$
+between sockets and registers. Thus a register hit overrides any
+socket hit. The argument applies to arbitrary selector strings.
+
+On a read, also push the bit onto a second tape. The reversed
+saved prefix followed by the unread suffix is invariant. For a
+pass over $k$ records of $d$ bits, at most $kd$ bits are saved.
+Return them by reversing the moves. The total reader supplies
+zero on underflow without pushing it, so rewinding restores even
+a short source. On complete frames these moves have fixed extents.
+In addition to the original read, charge one advance, a write
+and move to save the bit, and four operations to return it.
+Each selector costs two operations to supply and three gates for
+the lock. Apply the same saving rule to each program bit, taking
+the unread suffix at the final pin before restoring the program.
+
+For a switch on two $c$-bit cells load the selector once. At
+each bit compute $y\oplus(a\land(x\oplus y))$ and push the
+result onto scratch. Reverse this stack for delivery. Besides the
+original $3c$ gates the charge is
+\[
+ \delta_c=2+4c+(7c+1)+(5c+1)+2c=18c+4 .
+\]
+These terms pay for the selector, ordered inputs, paired pass,
+reversal and ordered output. The two passes include their final
+end tests. This counts all cell bits even on a disabled result.
+
+Let $J_r=(3r+1)m+r^2$ count offers. Each block uses two more
+switches for its opcode. Charge a move per written bit and release
+the $rc$ register bits by popping them once after the last pin.
+The additional allowance for one evaluation is
+\[
+ E_r=7R(r)+T(r)+2rc+5J_r+(J_r+2r)\delta_c .
+\]
+For a probe, saving and returning the original bank adds $7h$.
+Moving after each write and releasing the temporary bank adds
+$3h$. Fold the outside guard into one flag during the original
+$g$ reads. Reserve a move per bit and a branch. With one test
+per block and a final test, and $\ell+1$ tests of the decision
+loop, the total addition is
+\[
+ g+1+(\ell+1)(E_r+r+2)+10\ell h .
+\]
+On rejection this reserves the entire unused walk. A zero-block
+program still reads its output pin.
+
+\paragraph{Forward index decisions (unverified Lean draft).}
+For ranking, add the masked exclusion count to a running word
+before advancing. For fixed input bits the mask updates do not
+depend on this sum. Moving one contribution across the split
+between visited and unvisited decisions preserves the total
+modulo $2^{m+1}$ by associativity and commutativity. Thus the
+new loop agrees even if an intermediate sum wraps. Unranking
+already passes its new index forward. The gate and transfer
+counters can also be carried forward. These identities hold for
+arbitrary decision lists, including repeated positions.
+
+For the sorted walk on all $m$ positions, dispense with the
+position list. Start a tape with $1\,0^m$. Before decision $j$,
+it holds $0^j1\,0^m$. Read and return the first $m$ bits to
+supply the mask with its sole one at $j$, then prepend zero.
+Form the exclusion mask by AND with the complement and reuse it
+as one input of the update. OR the mask into the required bits
+to obtain the other candidate. The original selection circuits
+choose between these candidates and the old words. For ranking
+consume the target bits in order. This costs
+\[
+ P_m=2(m+1)+m(8m+2+3m)+2(2m+1)
+\]
+for the initial tape, passes with shifts and mask gates, and
+release. Ranking adds $4m$ to supply and read the target.
+Both formulas include construction and release at $m=0$.
+They assume ordered ports and supplied loop extents. The costs
+of generating the layouts and wiring the remaining circuits
+are still open.
+
 \paragraph{Bit comparisons during assembly (unverified Lean draft).}
 For a key with $b$ bag slots, $u$ private names and $v$ occurrences,
 write $u$ ones and a zero, then $v$ ones and a zero. Follow these
@@ -4299,6 +4386,18 @@ polynomial in $S_0$, so supplying both length words on every
 read preserves the displayed form with one common enlarged
 degree. These charges apply once during preparation for either walk.
 
+For the forward evaluator let $G$, $R_\ell$ and $T_\ell$ be
+the old walk gates, reads and writes. Each offer reads at least
+one bit and $\delta_c\le 8(3c)$ since $c\ge1$. Thus the extra
+evaluation and probe charges are at most
+$12R_\ell+8G+3T_\ell$. The loop tests fit another $2T_\ell$,
+since $r+2\le2(r+1)c$. The previous total $Z$ includes $2g$.
+Consequently adding these charges and the guard movements and
+branch gives at most $13Z+1$. For the sorted walk,
+$P_m+4m\le4G+4$ by the $6m$ mask selection gates per decision
+and $m\le m^2$. Each increase fits five further powers of the
+input factor, for both directions.
+
 The unit per visit leaves work unmeasured. The circuits assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
 other field transfers, remaining call stacks and reader buffers, physical operations
@@ -4579,6 +4678,17 @@ rows tested. It matched the order of every collected table on
 the thirteen trees and charged 7,339,603 comparison gates across
 81,990 insertion tests and thirteen root tests. These finite checks
 share the Python assembler and slot transitions.
+
+The forward pass agreed on 37,477 small sweeps, including 18,061
+with multiple set bits. Separate checks covered 43,690 switches
+and 38,864 masked offset sequences. A serial replay compared 1,764
+register writes and 588 answers, including short sources against
+explicit padding. Its additional charges were 6,746,418 for the
+evaluations and 21,420 for the 252 bank changes. This comparison
+shares the arithmetic of the list interpreter. The moving selector
+matched 7,980 arbitrary walks and 1,064 round trips on four routed
+programs. The latter share the routed probes and also compare to
+the sorted matching families. These are finite Python comparisons.
 
 A further replay evaluated the canonicalization circuit on all
 27,386 raw rows of fourteen nonempty small dimension triples.
@@ -4967,6 +5077,8 @@ tape, the two local job stacks, the insertion tape, terminal scan,
 child attachment, group lengths, the two field passes, port delivery,
 direct transfers from the completed table stack, row selection,
 serial table counters and generation of both length words,
+forward evaluation with tape restoration, serial cell switches,
+position generation and forward ranking,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
