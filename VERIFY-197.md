@@ -10,6 +10,131 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 95c30ec55b53 (math-formalize58-197)
+
+**PARTIAL. Lean UNVERIFIED. PDF pending.** The fetched head of
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197)
+was `95c30ec55b5391804a2f5d44393fa40ce07126a8`. The xanthe
+worktree still had 43 changed or untracked paths from the preceding
+tranche. All 43 matched the fetched blobs before the requested hard
+reset. The reset left a clean tree. All pushes went to
+`research/general-urm-treewidth-ethtight`. No previous Lean
+file changed.
+
+### Scope of the 103 proof drafts
+
+The 34 serial modules contain 90 proof drafts. The
+[solver](research/reports/2026-11-29-general-urm-treewidth/URMSerialSolver.lean)
+retains the optimum, size histogram and restricted inverse laws
+on a valid nice decomposition with bounded weights. The
+[measured estimate](research/reports/2026-11-29-general-urm-treewidth/URMSerialUniform.lean)
+covers the shared initial evaluation and either sorted walk.
+The extra charges fit fifteen times the old walk gates plus
+twice the previous evaluator surcharge. The total grows by at
+most a factor of sixteen. The [exact formula](research/reports/2026-11-29-general-urm-treewidth/URMSerialExact.lean)
+adds nothing on guard rejection. On a passing guard, with $m$
+introduced edges and $r$ instructions, it adds
+$(m+1)rC+m(J+S+M)$.
+
+* $C$ charges [both outputs](research/reports/2026-11-29-general-urm-treewidth/URMSerialCells.lean)
+  on every instruction. The high-bit bias and zero words are
+  generated from end tests or constants on a copy pass. The
+  [product](research/reports/2026-11-29-general-urm-treewidth/URMSerialMultiply.lean)
+  consumes the multiplier high bit first. The masked sum keeps
+  both inputs on a tie. The [program](research/reports/2026-11-29-general-urm-treewidth/URMSerialReplay.lean)
+  returns its code and bank after the last pin.
+* $J$ is the [net bank charge](research/reports/2026-11-29-general-urm-treewidth/URMSerialChange.lean).
+  It credits the previous write and movement per bit. $S$ covers
+  [score comparison and counting](research/reports/2026-11-29-general-urm-treewidth/URMSerialScalar.lean).
+  One accumulator delimits the [packed fields](research/reports/2026-11-29-general-urm-treewidth/URMSerialCount.lean)
+  in order. $M$ covers the pending masks and the
+  [serial index arithmetic](research/reports/2026-11-29-general-urm-treewidth/URMSerialIndex.lean)
+  of the chosen direction.
+
+The five memory modules contain 13 more proof drafts. The
+[interpreter](research/reports/2026-11-29-general-urm-treewidth/URMMemoryScan.lean)
+returns the old bit on each read or write. Its [total](research/reports/2026-11-29-general-urm-treewidth/URMMemoryPass.lean)
+is $15D+31N+4H+2$ for $N$ valid accesses, address sum $D$ and
+$H$ memory bits, including delivery and answer reversal.
+[The uniform result](research/reports/2026-11-29-general-urm-treewidth/URMMemoryUniform.lean)
+is conditional. The interpreter receives a trace. For each fixed
+$p$ the estimate allows both $N$ and $H$ up to $(R+Z)^{p+1}$,
+with $R$ the input factor and $Z$ the measured bill for that
+direction. It does not generate a trace from a gate count.
+
+| Pushed checkpoints | Work |
+|---|---|
+| `3961c83e6`, `659ff689f`, `1365c05b4`, `fbbc54169` | Word generation, arithmetic, both results and program execution |
+| `502fc4bdc`, `8967e4b56`, `7a329369d` | Packed scan, trial filter and arithmetic replay |
+| `9340c1130`, `7275dd636`, `1da297642`, `fa9be2ffe` | Copies, decisions, solver, measured bound and inspection fixes |
+| `2a6dfcb7e`, `7034b3d31`, `3bbe81ee6` | Log checker, walk replay and bank transfers |
+| `7248778c8`, `2e2307fae` | Bank checks, paper and reports |
+| `023e1cc58`, `cb2c44571`, `373347c46`, `4f6f8f8dd`, `6b3312334` | Memory bound, exact increment, replay, documentation and final source inspection |
+
+### Checks on xanthe
+
+All 56 Python entries in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+exited zero with bytecode disabled. The first 54 ran in one loop
+and the last two separately. No Lean command, build, installation
+or PDF render ran on xanthe.
+
+| Python replay | Observations |
+|---|---|
+| [Arithmetic](research/reports/2026-11-29-general-urm-treewidth/urm-serial-audit.py) | 3,969 products, 21,824 cell pairs, 525 arbitrary program runs and eight assembled solves on four trees |
+| [Fields and masks](research/reports/2026-11-29-general-urm-treewidth/urm-serial-index-audit.py) | 21,731 bank changes with suffixes, 16,848 scalar probes, 2,400 arbitrary walks including 954 rank carries |
+| Complete serial walks | 34 round trips against literal families on four trees, 196 solves, 27,168 blocks, 128 probes including four infeasible and twelve lower scores |
+| [Supplied traces](research/reports/2026-11-29-general-urm-treewidth/urm-memory-audit.py) | 87,495 exhaustive traces and 600 longer ones, 294,472 accesses against a direct array |
+
+The complete walks added 469,457,336 units, including 24,592
+for the changed banks. They reuse the assembler, cursor and
+switch implementations. The memory replay is independent of the
+solver and does not test a compiler for the remaining accesses.
+
+Static checks counted 754 Lean files, 1,062 local imports in driver
+order and 3,190 distinct axiom queries. The earlier 3,087 queries
+remain and each added proof has a query. No whole-word `sorry`,
+`sorryAx`, `admit`, `native_decide` or `axiom` token was found
+in the dossier Lean files. The new Lean delimiter check, Python
+and shell syntax, TeX structure, added links and whitespace checks
+passed. These checks do not establish elaboration or kernel acceptance.
+
+### Earlier repairs and coordinator handoff
+
+The [rank-loss source](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+matches `4f1c64c3f`. Its index map counts below the value on
+the entire token type before restricting the image. The
+[Program source](research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean)
+differs from `7f1910082` only by the axiom queries on `enumerate`
+and `solve`. It retains the sorted attachment argument and the
+two dimension tests before comparing rows. All 25 focused queries
+occur once across nine modules. The [log checker](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py)
+now detects partially written dependency headings and prefixed
+duplicate reports. Six positive and 58 negative synthetic fixtures
+passed. **The earlier reported sorryAx dependencies still require
+a fresh log.**
+
+**Lean UNVERIFIED.** The last Lean change is
+`6b33123349a1a858f464b59d58953a147b524a73`. On bakkie use one
+fresh trust-zero build per worktree at `-M 49152`. Record the
+tested head, exit status and log. Review all diagnostics and kernel
+replay. In the dossier run `python3 -B urm-repair-log.py LOG` for
+the focused reports and `python3 -B urm-repair-log.py --all LOG`
+for all 3,190, allowing only subsets of `propext`,
+`Classical.choice` and `Quot.sound`. Inspect in particular
+`high_bit`, `operate_eq`, `consume_eq`, `sendAll_eq`, `trial_eq`,
+`ascend_eq`, `serial_solver`, `invoice_exact`, `uniform_serial`,
+`Memory.execute_eq` and `uniform_memory`.
+
+The [paper source](preprints/general-urm-treewidth/paper.tex)
+and both reports are updated. The [PDF](preprints/general-urm-treewidth/paper.pdf)
+is unchanged at SHA-256
+`ccca7106de8f8721fef1ac83b13df87357154de1a9528b0515a5d1c56ca07233`
+pending the coordinator render. Full bit-time closure remains
+written only. Open costs include generating the remaining control,
+circuits, constants and ordered ports, routing other inputs,
+remaining stacks and buffers, storage and the construction and
+size bounds of the required access traces.
+
 ## Successor from 94e1bd3ad166 (math-formalize57-197)
 
 **PARTIAL. Lean UNVERIFIED. PDF pending.** The PR ref and source
@@ -6192,6 +6317,9 @@ row, seed and child operand bits. The forward interpreter adds
 tape restoration, serial cell switches, register release, a single
 shared guarded solve and the sorted decision tape. The table readers
 also have separate port selection, counter and width charges.
+The serial arithmetic adds copying, both block outputs, bank
+changes, the packed field pass and both decision paths. A separate
+conditional bound covers a supplied unary memory trace.
 Full bit costs remain open for remaining dimension routing and
 controller generation, other field transfers and lists,
 physical access to remaining stacks,
