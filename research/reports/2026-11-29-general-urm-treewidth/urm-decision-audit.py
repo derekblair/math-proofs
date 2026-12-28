@@ -6,15 +6,17 @@ The third meter runs only after acceptance. Its head operations and gates
 can overlap older charges. The tests make no peak space claim for a walk.
 """
 from collections import Counter, deque
+from functools import partial
 from importlib.util import module_from_spec, spec_from_file_location
 from itertools import product
 from pathlib import Path
 from unittest.mock import patch
 
 
-spec = spec_from_file_location("files", Path(__file__).with_name("urm-spindle-register-audit.py"))
-files = module_from_spec(spec)
-spec.loader.exec_module(files)
+spec = spec_from_file_location("control", Path(__file__).with_name("urm-spindle-control-audit.py"))
+control = module_from_spec(spec)
+spec.loader.exec_module(control)
+files = control.files
 index, raw, ports = files.index, files.raw, files.ports
 gate, cells, turn = index.gate, files.cells, files.turn
 GATES = {"set": 1, "clear": 2, "mux": 3, "subtract": 6, "accumulate": 6}
@@ -206,8 +208,17 @@ def walk(src, choices, q, d, rank, value, selected, totals):
     machine, request = Controller(), head(value)
     word, todo, marker = machine.seed(head(choices), rank, request)
     q, d = head(q), head(d)
+
+    def subtotal():
+        files_and_bank = totals["file_work"]+totals["fork_replay"]
+        files_and_bank += 8*totals["bank_reads"]+totals["replays"]
+        ports = totals["port_work"]+totals["target_work"]+totals["filter_work"]
+        return files_and_bank+ports+machine.work
+
+    totals["initial"] = subtotal()
     i = 0
     while todo.get() is not None:
+        start = subtotal()
         before = machine.work
         machine.work += 3
         hot, src.edges = machine.advance(marker, src.edges)
@@ -227,6 +238,9 @@ def walk(src, choices, q, d, rank, value, selected, totals):
         common = 3+22*m+5+5*(18*m+3)+31*m+4+2*(17*m+2)
         branch = 3+20*(m+1)+2 if rank else 55*(m+1)+7
         assert machine.work-before == common+branch
+        increase = subtotal()-start
+        assert increase >= common+branch
+        totals.update(round_cost=increase, walk_ticks=1)
         i += 1
     assert i == m and src.edges == raw.marks(m)
     assert list(marker.live) == [0]*m+[1]+[0]*m
@@ -234,7 +248,10 @@ def walk(src, choices, q, d, rank, value, selected, totals):
         assert not request.live
     else:
         assert gate.value(word.live) == 0
+    last = subtotal()
     machine.finish(marker, d, q if rank else word)
+    assert subtotal()-last == 12*m+7+(0 if rank else 3)
+    totals.update(exit_cost=subtotal()-last, walk_ticks=1)
     expected = 197*m*m+93*m+16 if rank else 232*m*m+112*m+14
     assert machine.work == expected <= src.paid
     totals.update(rank=rank, unrank=not rank, decisions=i, decision_work=machine.work)
@@ -248,13 +265,25 @@ def session(channels, rank, value, selected, totals):
     work = z["decision_work"]
     assert bool(work) == bool(z["accepted"]) and work <= z["paid"]
     assert z["both"]+work+z["additional"] <= 19*z["paid"]
+    # The producer has an external account. Charge a tick each for the
+    # build, delivery and check, then one per round and the walk stop.
+    ticks = 3+z["walk_ticks"]
+    assert ticks == (len(channels[3])+4 if z["accepted"] else 3)
+    assert ticks <= work+3
+    check = z["setup_work"]+z["marker_work"]+z["disabled_work"]+z["initial"]
+    trace = z["delivery"]+check+z["round_cost"]+z["exit_cost"]
+    assert trace == z["delivery"]+z["both"]+work
+    assert trace+ticks+z["additional"] <= z["delivery"]+20*z["paid"]+3
     totals.update(z)
-    totals.update(three=z["both"]+work)
+    totals.update(three=z["both"]+work, trace_work=trace, trace_ticks=ticks, check_cost=check)
     return result
 
 
 if __name__ == "__main__":
     passes()
     small()
-    with patch.object(index, "walk", walk), patch.object(index, "session", session):
+    stats = Counter()
+    with patch.object(files, "Pack", partial(control.SteppedPack, stats=stats)), \
+            patch.object(index, "walk", walk), patch.object(index, "session", session):
         index.assembled()
+    print("Selector steps within the decision traces", stats)
