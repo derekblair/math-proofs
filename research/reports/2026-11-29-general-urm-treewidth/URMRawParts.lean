@@ -26,7 +26,8 @@ def pack (x : Strips) : List Bool :=
 
 theorem pack_eq (x : Cell n m) :
     pack (splitCell x) = record (cellLayout n m) x := by
-  simp only [pack,push_eq,emit_spec,cell_record]
+  rw [← cell_record]
+  simp only [pack,push_eq,emit_spec]
 
 /-- An edge replaces the live bit and score, preserving the seed's
 histogram. The bypass only replaces the live bit before inversion. -/

@@ -105,6 +105,9 @@ class Tape:
         z["spindles"] += 1
         z["steps"] += steps
         z["field_work"] += work
+        if not scratch:
+            z["measured"] += work
+            z["missing"] += width-actual
         z["padded_bits"] += width-actual
         return ordered.live, fresh.live
 
@@ -254,6 +257,9 @@ def evaluate(m, s, r, code, raw, totals, kit=None):
     slots = z["reads"]+z["scratch_reads"]
     assert z["steps"] == 2*(slots+z["spindles"])
     assert z["field_work"] == 17*slots+2*z["spindles"]-4*z["padded_bits"]
+    field_cap = 17*z["reads"]+2*(7*r+3+z["offers"])
+    assert z["measured"]+4*z["missing"] == field_cap
+    assert field_cap <= 64*(z["reads"]+z["writes"]+r+2)
     totals.update(z)
     totals.update(solves=1, empty=not r, short_code=len(code) < h,
                   short_bank=len(raw) < b, suffix=len(code) > h)

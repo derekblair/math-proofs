@@ -233,6 +233,8 @@ class Supply:
         oracle = raw.seq.Interpreter(m, s, code, r, Counter())
         assert oracle.run(data, 1, trace.__getitem__) == trace[-1]
         assert (z["reads"], z["writes"], z["cores"]) == (oracle.reads, oracle.writes, r)
+        assert z["measured"] == 17*z["reads"]+2*(7*r+3+z["offers"])
+        totals.update(measured=z["measured"], scratch=z["field_work"]-z["measured"])
         self.paid += 64*(z["reads"]+z["writes"]+z["cores"]+2)
         totals.update(solves=1, blocks=r, reads=z["reads"], writes=z["writes"])
         return deque(trace[-1])
@@ -362,6 +364,18 @@ def disabled(ns, cell):
     return list(fill(clock, out))
 
 
+def routing_allowance(m, s, c, r, reads, reserve):
+    """One allowance per evaluation, including the terminal pin."""
+    socket = s+2
+    split = (18*socket+3)+4+(17*socket+2)+3*(3*socket+1)+6
+    local = 5*split+5*(18*c+3)+6*(12*c+4)+8*(3*c+1)+20
+    offers = (3*r+1)*m+r*r
+    assert local <= 512*(c+1) and offers <= reads
+    overhead = (r+1)*local+3*reads+2*offers
+    assert overhead <= 9*reserve
+    return overhead
+
+
 def session(channels, rank, value, selected, totals):
     delivery_stats = Counter()
     bs, code, data, q, d, selector = (
@@ -391,7 +405,9 @@ def session(channels, rank, value, selected, totals):
     reads = len(code)+(3*r+1)*h+r*r*c
     reserve = 64*(reads+(r+1)*c+r+2)
     assert src.paid == setup+marker+reserve+m*(reserve+64*(h+1))
-    totals.update(accepted=1, paid=src.paid, empty=not m)
+    extra = (m+1)*routing_allowance(m, s, c, r, reads, reserve)
+    assert extra <= 9*src.paid
+    totals.update(accepted=1, paid=src.paid, additional=extra, empty=not m)
     return root, result
 
 

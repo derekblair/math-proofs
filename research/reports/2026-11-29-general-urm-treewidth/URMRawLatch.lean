@@ -34,7 +34,7 @@ theorem gather_spec (k d : ℕ) (a : Bus k) (h : Cursor) (old : Option (List Boo
     let z := gather (List.ofFn a) (marks d) h old r
     home z.head = home h ∧ z.timer = marks d ∧ z.reads = r+k*d := by
   induction k generalizing h old r with
-  | zero => simp only [List.ofFn_zero,gather,zero_mul,add_zero,and_self]
+  | zero => simp [gather]
   | succ k ih =>
     have t := ih (fun i => a i.succ) (draw d h).2
       (keep (a 0) old (List.ofFn (draw d h).1)) (r+d)
