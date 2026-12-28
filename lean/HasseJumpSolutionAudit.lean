@@ -7,6 +7,7 @@ import MathProofs.HasseJump.BagBankTime
 import MathProofs.HasseJump.BagActiveMatching
 import MathProofs.HasseJump.BagBlocksGuardCost
 import MathProofs.HasseJump.BagSlicesWriter
+import MathProofs.HasseJump.BagDistrictFPT
 import MathProofs.HasseJump.BagBankFPT
 
 /-! # Focused audit for the automatic solver and its two numerical reports
@@ -1076,6 +1077,190 @@ end BankTimeAudit
 #check HasseJump.Frontier.Exact.Slices.exact_of_writer
 #print axioms HasseJump.Frontier.Exact.Slices.exact_of_writer
 
+#check HasseJump.Frontier.Exact.Slices.parts
+#print axioms HasseJump.Frontier.Exact.Slices.parts
+#check HasseJump.Frontier.Exact.District.words
+#print axioms HasseJump.Frontier.Exact.District.words
+#check HasseJump.Frontier.Exact.District.words_mem
+#print axioms HasseJump.Frontier.Exact.District.words_mem
+#check HasseJump.Frontier.Exact.District.panel
+#print axioms HasseJump.Frontier.Exact.District.panel
+#check HasseJump.Frontier.Exact.District.keys
+#print axioms HasseJump.Frontier.Exact.District.keys
+#check HasseJump.Frontier.Exact.District.table
+#print axioms HasseJump.Frontier.Exact.District.table
+#check HasseJump.Frontier.Exact.District.Located
+#print axioms HasseJump.Frontier.Exact.District.Located
+#check HasseJump.Frontier.Exact.District.located_univ
+#print axioms HasseJump.Frontier.Exact.District.located_univ
+#check HasseJump.Frontier.Exact.District.located_key
+#print axioms HasseJump.Frontier.Exact.District.located_key
+#check HasseJump.Frontier.Exact.District.first_part
+#print axioms HasseJump.Frontier.Exact.District.first_part
+#check HasseJump.Frontier.Exact.District.locate_left
+#print axioms HasseJump.Frontier.Exact.District.locate_left
+#check HasseJump.Frontier.Exact.District.present
+#print axioms HasseJump.Frontier.Exact.District.present
+#check HasseJump.Frontier.Exact.District.searchAt
+#print axioms HasseJump.Frontier.Exact.District.searchAt
+#check HasseJump.Frontier.Exact.District.reject
+#print axioms HasseJump.Frontier.Exact.District.reject
+#check HasseJump.Frontier.Exact.District.least
+#print axioms HasseJump.Frontier.Exact.District.least
+#check HasseJump.Frontier.Exact.District.bestTape
+#print axioms HasseJump.Frontier.Exact.District.bestTape
+#check HasseJump.Frontier.Exact.District.searchAt_iff
+#print axioms HasseJump.Frontier.Exact.District.searchAt_iff
+#check HasseJump.Frontier.Exact.District.least_eq
+#print axioms HasseJump.Frontier.Exact.District.least_eq
+#check HasseJump.Frontier.Exact.District.enabled_iff
+#print axioms HasseJump.Frontier.Exact.District.enabled_iff
+#check HasseJump.Frontier.Exact.District.bestTape_spec
+#print axioms HasseJump.Frontier.Exact.District.bestTape_spec
+#check HasseJump.Frontier.Exact.District.joint
+#print axioms HasseJump.Frontier.Exact.District.joint
+#check HasseJump.Frontier.Exact.District.joint_spec
+#print axioms HasseJump.Frontier.Exact.District.joint_spec
+#check HasseJump.Frontier.Exact.District.pts_words
+#print axioms HasseJump.Frontier.Exact.District.pts_words
+#check HasseJump.Frontier.Exact.District.pts_panel
+#print axioms HasseJump.Frontier.Exact.District.pts_panel
+#check HasseJump.Frontier.Exact.District.pts_keys
+#print axioms HasseJump.Frontier.Exact.District.pts_keys
+#check HasseJump.Frontier.Exact.District.table_length
+#print axioms HasseJump.Frontier.Exact.District.table_length
+#check HasseJump.Frontier.Exact.District.table_size
+#print axioms HasseJump.Frontier.Exact.District.table_size
+#check HasseJump.Frontier.Exact.District.pts_table
+#print axioms HasseJump.Frontier.Exact.District.pts_table
+#check HasseJump.Frontier.Exact.District.pts_searchAt
+#print axioms HasseJump.Frontier.Exact.District.pts_searchAt
+#check HasseJump.Frontier.Exact.District.pts_least
+#print axioms HasseJump.Frontier.Exact.District.pts_least
+#check HasseJump.Frontier.Exact.District.pts_bestTape
+#print axioms HasseJump.Frontier.Exact.District.pts_bestTape
+#check HasseJump.Frontier.Exact.District.cutoff_time
+#print axioms HasseJump.Frontier.Exact.District.cutoff_time
+#check HasseJump.Frontier.Exact.District.automaticJoint
+#print axioms HasseJump.Frontier.Exact.District.automaticJoint
+#check HasseJump.Frontier.Exact.District.automaticJoint_spec
+#print axioms HasseJump.Frontier.Exact.District.automaticJoint_spec
+#check HasseJump.Frontier.Exact.District.scale
+#print axioms HasseJump.Frontier.Exact.District.scale
+#check HasseJump.Frontier.Exact.District.with_guess
+#print axioms HasseJump.Frontier.Exact.District.with_guess
+#check HasseJump.Frontier.Exact.District.automaticJoint_time
+#print axioms HasseJump.Frontier.Exact.District.automaticJoint_time
+#check HasseJump.Frontier.Exact.District.shrink
+#print axioms HasseJump.Frontier.Exact.District.shrink
+#check HasseJump.Frontier.Exact.District.shrink_eq
+#print axioms HasseJump.Frontier.Exact.District.shrink_eq
+#check HasseJump.Frontier.Exact.District.budget
+#print axioms HasseJump.Frontier.Exact.District.budget
+#check HasseJump.Frontier.Exact.District.check
+#print axioms HasseJump.Frontier.Exact.District.check
+#check HasseJump.Frontier.Exact.District.check_iff
+#print axioms HasseJump.Frontier.Exact.District.check_iff
+#check HasseJump.Frontier.Exact.District.bounded
+#print axioms HasseJump.Frontier.Exact.District.bounded
+#check HasseJump.Frontier.Exact.District.bounded_power
+#print axioms HasseJump.Frontier.Exact.District.bounded_power
+#check HasseJump.Frontier.Exact.District.report
+#print axioms HasseJump.Frontier.Exact.District.report
+#check HasseJump.Frontier.Exact.District.guarded
+#print axioms HasseJump.Frontier.Exact.District.guarded
+#check HasseJump.Frontier.Exact.District.active
+#print axioms HasseJump.Frontier.Exact.District.active
+#check HasseJump.Frontier.Exact.District.guarded_eq
+#print axioms HasseJump.Frontier.Exact.District.guarded_eq
+#check HasseJump.Frontier.Exact.District.guarded_spec
+#print axioms HasseJump.Frontier.Exact.District.guarded_spec
+#check HasseJump.Frontier.Exact.District.preserves_exact
+#print axioms HasseJump.Frontier.Exact.District.preserves_exact
+#check HasseJump.Frontier.Exact.District.pts_shrink
+#print axioms HasseJump.Frontier.Exact.District.pts_shrink
+#check HasseJump.Frontier.Exact.District.pts_report
+#print axioms HasseJump.Frontier.Exact.District.pts_report
+#check HasseJump.Frontier.Exact.District.report_time
+#print axioms HasseJump.Frontier.Exact.District.report_time
+#check HasseJump.Frontier.Exact.District.guarded_time
+#print axioms HasseJump.Frontier.Exact.District.guarded_time
+#check HasseJump.Frontier.Exact.District.fpt_guarded
+#print axioms HasseJump.Frontier.Exact.District.fpt_guarded
+#check HasseJump.Frontier.Exact.District.demand
+#print axioms HasseJump.Frontier.Exact.District.demand
+#check HasseJump.Frontier.Exact.District.Fits
+#print axioms HasseJump.Frontier.Exact.District.Fits
+#check HasseJump.Frontier.Exact.District.lift_power
+#print axioms HasseJump.Frontier.Exact.District.lift_power
+#check HasseJump.Frontier.Exact.District.active_of_small_components
+#print axioms HasseJump.Frontier.Exact.District.active_of_small_components
+#check HasseJump.Frontier.Exact.District.guarded_exact
+#print axioms HasseJump.Frontier.Exact.District.guarded_exact
+#check HasseJump.Frontier.Exact.District.region_exact
+#print axioms HasseJump.Frontier.Exact.District.region_exact
+#check HasseJump.Frontier.Exact.District.active_of_fits
+#print axioms HasseJump.Frontier.Exact.District.active_of_fits
+#check HasseJump.Frontier.Exact.District.power_poly
+#print axioms HasseJump.Frontier.Exact.District.power_poly
+#check HasseJump.Frontier.Exact.District.width_poly
+#print axioms HasseJump.Frontier.Exact.District.width_poly
+#check HasseJump.Frontier.Exact.District.uniform_iff
+#print axioms HasseJump.Frontier.Exact.District.uniform_iff
+#check HasseJump.Frontier.Exact.District.finalTable
+#print axioms HasseJump.Frontier.Exact.District.finalTable
+#check HasseJump.Frontier.Exact.District.final_wide
+#print axioms HasseJump.Frontier.Exact.District.final_wide
+#check HasseJump.Frontier.Exact.District.final_time
+#print axioms HasseJump.Frontier.Exact.District.final_time
+#check HasseJump.Frontier.Exact.District.fits_of_writer
+#print axioms HasseJump.Frontier.Exact.District.fits_of_writer
+#check HasseJump.Frontier.Exact.District.writer_of_fits
+#print axioms HasseJump.Frontier.Exact.District.writer_of_fits
+#check HasseJump.Frontier.Exact.District.writer_iff
+#print axioms HasseJump.Frontier.Exact.District.writer_iff
+#check HasseJump.Frontier.Exact.District.exact_of_writer
+#print axioms HasseJump.Frontier.Exact.District.exact_of_writer
+#check HasseJump.Frontier.Exact.District.scale_bound
+#print axioms HasseJump.Frontier.Exact.District.scale_bound
+#check HasseJump.Frontier.Exact.District.demand_of_output
+#print axioms HasseJump.Frontier.Exact.District.demand_of_output
+#check HasseJump.Frontier.Exact.District.output_of_demand
+#print axioms HasseJump.Frontier.Exact.District.output_of_demand
+#check HasseJump.Frontier.Exact.District.fpt_iff
+#print axioms HasseJump.Frontier.Exact.District.fpt_iff
+#check HasseJump.Frontier.Exact.District.joint_of_demand
+#print axioms HasseJump.Frontier.Exact.District.joint_of_demand
+#check HasseJump.Frontier.Exact.District.slices_poly
+#print axioms HasseJump.Frontier.Exact.District.slices_poly
+
+section DistrictWidthAudit
+open HasseJump HasseJump.Frontier.Exact HasseTreedepth Param
+
+example (P : Poset) (K d : ℕ)
+    (h : Blocks.largest P+1 ≤ (treewidth (HasseAdj P.code.rel)+6)^d) :
+    (District.guarded K d P).2.2.1 = treewidth (HasseAdj P.code.rel) :=
+  (District.guarded_exact K d P (.inr h)).1
+
+example (A : Poset → Prop) :
+    Power.Affordable treeModel A District.finalTable ↔
+      ∃ d, ∀ P, A P → District.active d P = true :=
+  (District.writer_iff A).trans (District.uniform_iff A).symm
+
+example (M : CostModel) (A : Poset → Prop)
+    (h : Power.FPTOn treeModel A District.finalTable) :
+    ∃ t, M.Runs District.automaticJoint t ∧ Active.OnFamily A t :=
+  District.joint_of_demand M ((District.fpt_iff A).mp h)
+
+#eval show IO Unit from do
+  unless (District.keys (Power.discrete 0) 0).length == 1 &&
+      (District.keys (Power.discrete 1) 0).length == 20 &&
+      (District.keys (Power.discrete 2) 0).length == 81 &&
+      District.shrink 26 3 3 == 0 && District.shrink 27 3 3 == 1 do
+    throw (IO.userError "component alphabets or equality at power cutoff")
+
+end DistrictWidthAudit
+
 section BoundaryWidthAudit
 open HasseJump HasseJump.Frontier.Exact HasseTreedepth Param
 
@@ -1180,6 +1365,6 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if modules != 227 || declarations == 0 then
-    throwError "Expected 227 project modules, found {modules}"
+  if modules != 240 || declarations == 0 then
+    throwError "Expected 240 project modules, found {modules}"
   IO.println s!"modules={modules} declarations={declarations}"
