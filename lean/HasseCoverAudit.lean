@@ -364,6 +364,7 @@ import HasseActionResume
 import HasseActionRun
 import HassePairedCuts
 import HasseActionRank
+import HasseActionEvents
 import HassePairedDirect
 import HassePairedFocus
 import HasseAffineWindow
@@ -696,6 +697,7 @@ open Lean
     `HasseActionRun,
     `HassePairedCuts,
     `HasseActionRank,
+    `HasseActionEvents,
     `HassePairedDirect,
     `HassePairedFocus,
     `HasseAffineWindow,
@@ -4315,6 +4317,9 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.covers_hits
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Checkpoint.hit_rank
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Checkpoint.complete_index
+#print axioms HasseCounting.Stack.Replay.Batch.marked_append
+#print axioms HasseCounting.Stack.Replay.Batch.mem_marked
+#print axioms HasseCounting.Stack.Replay.Batch.Tile.quiet_spec
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.run_actions
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.run_time
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.run_eq
