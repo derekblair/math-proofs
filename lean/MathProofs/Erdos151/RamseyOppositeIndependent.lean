@@ -61,7 +61,7 @@ theorem no_four (p : Five A L) {I : Finset Point} (sub : I ⊆ triples L)
     card_univ,Fintype.card_fin,show U.card = _ from card_union_of_disjoint dis] at count
   have prod : (∑ x ∈ I, (neighborsIn A (univ \ U) x).card) ≤ links A I (sixes A) :=
     sum_le_sum each
-  have sep : Disjoint I (sixes A \ I) := sdiff_disjoint.symm
+  have sep : Disjoint I (sixes A \ I) := Disjoint.symm sdiff_disjoint
   have eq : I ∪ (sixes A \ I) = sixes A := by rw [union_comm,sdiff_union_of_subset inc]
   have split := links_join (G := A) sep
   rw [eq] at split

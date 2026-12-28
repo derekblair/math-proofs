@@ -57,7 +57,7 @@ theorem no_square (p : Five A L) (k : K.card = 3)
     omega
   have total := sum_le_sum each
   simp only [sum_add_distrib,← mul_sum,← card_filter,filter_mem_eq_inter,univ_inter,
-    sum_const,smul_eq_mul,mul_one,p.size,show B.card = 4 from four] at total
+    p.size,show B.card = 4 from four] at total
   have need := sum_le_sum (s := B) fun _ i => p.triple (sub i)
   rw [sum_const,smul_eq_mul,show B.card = 4 from four,TripleWalks.by_middle] at need
   have eq := sum_congr (s₁ := univ) rfl fun z j => Nat.sub_add_cancel (p.rows.thin.deg j)
