@@ -79,8 +79,12 @@ The accounting sums are observers.
 
 ### Finite checks on nibbles
 
-All seven added Python audits exited zero with bytecode disabled.
-The 69 earlier driver entries are running serially in their original order.
+All 76 Python programs in the driver exited zero on nibbles with
+bytecode disabled. The 69 earlier programs ran serially in their
+original driver order. The seven new audits ran separately. The
+earlier programs are unchanged from `6cb37f7a0a64`. The last
+combined replay again reported 30,404 selections in 92,266,812
+transitions and 27,472 units for 40 filters.
 
 | Audit | Coverage |
 |---|---|
@@ -113,6 +117,10 @@ All 25 repair queries occur once in nine files. The 363 modules
 with 1,785 queries in their joint dependency set are unchanged
 from `6cb37f7a0a64` and `6b7887b84e00`. The [log checker](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py)
 accepted seven and rejected 64 synthetic fixtures as expected.
+The diff passed `git diff --check`. Added local links resolve in
+the two reports and this record. The paper source preserves the
+previous brace, math delimiter and environment balances. These
+checks do not establish compilation or typesetting.
 
 **No fresh Lean log exists for this tranche.** No Lean build,
 install or PDF render ran on nibbles. The earlier repairs and all
