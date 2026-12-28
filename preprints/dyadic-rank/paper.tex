@@ -19993,6 +19993,15 @@ columns, saving 6,281,015 before 6,013 complement steps.
 The index maps, guard bits, signed answers and query charges
 agree in every case.
 
+\head{A full run of the walk branch.}
+\code{check\_cut\_dispatch.py} uses four hosts, including the
+empty one. It carries the emitted program through both banks,
+the shifted reconstruction and queries in shuffled order.
+All 66 answers match literal enumeration. The 48 prime runs
+execute 113,844 gates. On the complete loopless digraph of
+order five with one duplicate per list, $W=80>Q_1=31$.
+The 4,621 instructions still fit at all 18 primes.
+
 These are bounded Python checks. The Lean declarations,
 their dependencies and the full printed axiom list still
 await a fresh build and kernel replay.
