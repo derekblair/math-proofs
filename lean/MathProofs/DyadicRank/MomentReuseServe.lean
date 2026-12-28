@@ -1,4 +1,5 @@
 import MathProofs.DyadicRank.MomentReuseStage
+import MathProofs.DyadicRank.MomentWireServe
 
 /-! Read the initial prime word, use the tape for all work images,
 then write the signed answer onto the last such image. -/
