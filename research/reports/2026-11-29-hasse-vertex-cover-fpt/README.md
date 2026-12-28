@@ -206,12 +206,12 @@ claimed.
 
 ## Formalization status
 
-**Tranche 70 is PARTIAL, UNVERIFIED.** The [observer](HassePairedEvents.lean)
-can interleave literal ranges with a search for every occurrence of
-selected action words. On the empty input the [Python run](#observing-every-occurrence-of-selected-words)
-logged 1,173,824 distinct positions individually, including all 50
-quotient-one writes. A complete Lean run and direct observation of
-every individual step remain open.
+**Tranche 70 is PARTIAL, UNVERIFIED.** The [proposed observer](HassePairedQueries.lean)
+answers ordered queries about any positions in the paired execution.
+On the empty input, [Python](#indexing-the-full-paired-run) checked
+1,355,588 individual positions, including replays from calculated
+rows in all 4,999 wide arithmetic calls. A complete Lean run and
+direct observation of every individual step remain open.
 The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
 before these changes.
@@ -1835,6 +1835,66 @@ The 13-step suffix from tranche 69 lies inside the last range.
 Most of the 54,806,021,878,359,603,266,699,481,585,837,885 steps
 remain grouped. The [verification record](../../../VERIFY-187.md#tranche-70-observing-every-occurrence-of-selected-words)
 specifies the ordered comparisons and pending bakkie checks.
+
+## Indexing the full paired run
+
+The continuation of tranche 70 asks for the action word at any
+absolute position, even if it occurs many times in the same scan.
+The [Lean source](HasseTileIndex.lean) bisects on the number of
+instructions before a row. If that number equals the requested
+position, the search moves right. This skips empty rows. Once the
+row is known, a search through its runs recovers the word. The
+formula for each run sums an arithmetic progression when both
+lengths at the endpoints are nonnegative.
+
+[Queries](HasseTileQueries.lean) records how many steps to skip
+before each answer. It carries unfinished requests into the next
+group. The [proposed correspondence](HassePairedQueries.lean)
+identifies its final answers and unserved requests with those of
+a callback on every instruction from header to halt. A single
+request agrees with the word obtained by issuing the instruction
+at that position. Asking for consecutive positions through halt
+would require storage for the entire output.
+
+The [Python index](check_paired_index.py) keeps short stretches
+literally, alternates grouped loop tests and bodies, and retains
+the width builder's own index. A [column query](check_column_index.py)
+uses the live operands. It obtains the current row from the factor
+prefix and counts backward on a rewind. The index matched all
+1,173,824 positions of the earlier check.
+
+For the empty input, let $W=2{,}329{,}680{,}994{,}297{,}496$. The
+[scan check](check_paired_scans.py) takes the positions
+
+$$
+\left\lfloor W^2/3\right\rfloor+\left\lfloor W/5\right\rfloor+jW^2
+$$
+
+from the header until halt. Python checked the following coverage
+against the recorded first dispatch of each pass. A pass includes
+$W$ rows. Probes of different scans can lie on different rows.
+
+| Wide arithmetic after the width builder | Calls | Probes per call | Positions issued individually |
+| --- | ---: | ---: | ---: |
+| Sample division | 49 | 4 | 3,528 |
+| Reconstruction product | 4,949 | 2 | 178,164 |
+| Final division | 1 | 4 | 72 |
+
+At each probe the [replay](check_scan_replay.py) starts from
+a calculated row. It issues one instruction inside the scan and
+17 around its failed read. These 181,764 positions are disjoint
+from the earlier ranges and selected events. All match the index.
+The combined coverage is 1,355,588 individual instructions.
+
+The [Lean driver](../../../lean/HasseCoverChecks.lean) uses the
+live checkpoint throughout. It [compares](HasseRecorderIndex.lean)
+a lookup 4,096 steps inside a proposed group with a literal issue,
+then uses the tape height to position the [17-step window](HasseScanWindow.lean).
+At phase changes it [moves the arithmetic registers](HasseRecorderFile.lean)
+to the front of the file to shorten repeated lookups. The
+[verification record](../../../VERIFY-187.md#tranche-70-continuation-indexing-the-paired-run)
+describes the checks still pending on bakkie. Even a successful
+run would leave most individual positions unobserved.
 
 ## Near-optimal jump score histograms
 

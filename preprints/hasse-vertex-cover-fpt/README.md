@@ -124,7 +124,11 @@ Tranche 70 selects eleven action words and [checks every proposed group](../../r
 
 On the empty input the [Python run](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_paired_events.py) issued 76,949 selected instructions individually, including all 50 quotient-one writes. Counting the literal ranges as well, it recorded 1,173,824 distinct positions. These include every instruction through the scale builder and the entire 94-step return to halt. Most of the roughly $5.48\cdot10^{34}$ steps still ran in groups.
 
-The [verification record](../../VERIFY-187.md#tranche-70-observing-every-occurrence-of-selected-words) scopes the **VERIFIED PARTIAL** bakkie receipt to `b711e49c4796`. The [PDF](paper.pdf) is the coordinator's rebuild at `7da6eae82cfe`. The [tranche 70 source](paper.tex) awaits a rebuild. The full Lean build, axiom audit, kernel replay and executable checks are pending on bakkie.
+The [positional index](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_paired_index.py) can return an action word at any step of the compressed empty-input run. The [proposed Lean observer](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePairedQueries.lean) answers a sequence of such requests while running to the first halt. Its specification compares the answers with those from the full single-step log.
+
+Python [replayed](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_paired_scans.py) 10,098 probes from calculated arithmetic rows. Each probe covers one interior instruction and 17 around the next failed read. These include both scan directions in each of the 4,949 wide products, and both directions of comparison and subtraction in each of the 50 divisions. The 181,764 new positions bring the total to 1,355,588. Most instructions still run in groups.
+
+The [verification record](../../VERIFY-187.md#tranche-70-continuation-indexing-the-paired-run) scopes the **VERIFIED PARTIAL** bakkie receipt to `b711e49c4796`. The [PDF](paper.pdf) is the coordinator's rebuild at `7da6eae82cfe`. The [tranche 70 source](paper.tex) awaits a rebuild. The full Lean build, axiom audit, kernel replay and executable checks are pending on bakkie.
 
 ## Reproduction
 
