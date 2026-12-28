@@ -12,7 +12,7 @@ private theorem within_zero (d : ℕ) (pool : List Pick) (t b : ℕ)
     rw [within,within]
     apply List.flatMap_congr
     intro x i
-    simp only [zero x i,Nat.mul_zero,Nat.zero_le,if_true,Nat.sub_zero]
+    simp only [zero x i,Nat.mul_zero,Nat.zero_le,ite_true,Nat.sub_zero]
     rw [ih (pool.filter (follows x)) t b (fun y m => zero y (List.mem_filter.mp m).1)]
 
 theorem grow_budget83 {g : List ℕ} {d t b : ℕ} (ok : survivors g 6 d t true = []) :
