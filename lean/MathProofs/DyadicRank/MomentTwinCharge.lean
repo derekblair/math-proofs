@@ -25,7 +25,7 @@ def common (n M p : ℕ) :=
   opening n p b + feedLimit PrimeTable.framedTree n M p
     (initFee n (p+2) b+1) (segmentPoint n (p+2) b M) + sendFee (outputBits n M p+1) ((2+p)*n)
 
-theorem common_bound (n M p : ℕ) : common n M p ≤ fixed n (bits n) (bits M) p :=
+theorem fixed_bound (n M p : ℕ) : common n M p ≤ fixed n (bits n) (bits M) p :=
   Nat.add_le_add (Nat.add_le_add (load_bound n M p) (Nat.add_le_add (framed_bound n M p)
     (joint_bound ((2+p)*n) (prime_digits n M p) (store_digits n M p) (trial_bound n M p)
       (file_bound n M p) (scale_bound n M p)))) (dense_bound n M p)
@@ -35,14 +35,14 @@ theorem Plan.affine (P : Plan n) (M p : ℕ) :
     P.charge M p = common n M p + P.volume * (maskRate (bits n) +
       Radix.requests (WordSieve.bound n M p)*workRate p b (regWidth n (p+2)) (stackWidth n (p+2))) := by
   have ha (a z : ℕ) : a+(z+1) = (a+1)+z := by omega
-  dsimp only [charge,limit,cap,common]
+  dsimp only [Plan.charge,Plan.limit,Plan.cap,common]
   rw [ha (initFee _ _ _),feed_add]
   ring
 
 theorem Plan.charge_bound (P : Plan n) (M p : ℕ) :
     P.charge M p ≤ fixed n (bits n) (bits M) p + P.volume*rate (bits n) (bits M) p := by
   rw [P.affine]
-  exact Nat.add_le_add (common_bound n M p) (Nat.mul_le_mul_left _
+  exact Nat.add_le_add (fixed_bound n M p) (Nat.mul_le_mul_left _
     (Nat.add_le_add_left (Nat.mul_le_mul (trial_bound n M p) (unit_bound n M p)) _))
 
 end DyadicRank.MomentTwin

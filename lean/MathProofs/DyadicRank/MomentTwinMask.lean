@@ -46,7 +46,7 @@ theorem Plan.off_key (P : Plan n) (z : Role p × Fin n → R) (t : Pair n)
     P.piece z t x y f = 0 := by
   by_cases hx : P.left x = t.1
   · have hy : P.right y ≠ t.2 := fun he => h (Prod.ext hx.symm he.symm)
-    simp [piece,contribution,last,hy,value]
-  · simp [piece,contribution,first,hx,value]
+    simp [Plan.piece,contribution,Plan.last,hy,value]
+  · simp [Plan.piece,contribution,Plan.first,hx,value]
 
 end DyadicRank.MomentTwin

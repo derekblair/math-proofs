@@ -12,8 +12,12 @@ variable {P : Plan n} {N : Fin n → List (Fin n)}
 theorem Plan.Sound.mid_eq (h : P.Sound N) (z : Role p × Fin n → R) (x y a : Fin n)
     (hx : a ≠ x) (hy : a ≠ y) (i : Fin p) :
     value z (P.mid p (P.key x y) i a) = if a ∈ allowed N x y then z (.inr i,a) else 0 := by
-  simp only [Plan.mid,Plan.key,Bool.and_eq_true,h.1 x a hx,h.2 y a hy,mem_allowed,hx,hy,true_and]
-  split <;> simp [value]
+  have hm : (P.arc (P.left x) a && P.arc a (P.right y)) = true ↔ a ∈ allowed N x y := by
+    rw [Bool.and_eq_true,h.1 x a hx,h.2 y a hy,mem_allowed]
+    exact ⟨fun u => ⟨hx,hy,u⟩,fun u => u.2.2⟩
+  by_cases ha : a ∈ allowed N x y
+  · simp only [Plan.mid,Plan.key,if_pos (hm.mpr ha),if_pos ha,value]
+  · simp [Plan.mid,Plan.key,hm,ha,value]
 
 theorem Plan.Sound.on_key (h : P.Sound N) (z : Role p × Fin n → R)
     (x y : Fin n) (f : Fin p → Fin n) :
@@ -22,13 +26,17 @@ theorem Plan.Sound.on_key (h : P.Sound N) (z : Role p × Fin n → R)
   · have ha (i : Fin p) := h.mid_eq z x y (f i) (hs.2.2 i).1 (hs.2.2 i).2 i
     rw [Plan.piece,contribution,if_pos hs,term,if_pos hs.1]
     by_cases hf : ∀ i, f i ∈ allowed N x y
-    · rw [if_pos ⟨hs.2.1,hf⟩]
+    · rw [if_pos (And.intro hs.2.1 hf)]
       have he (i : Fin p) : value z (P.mid p (P.key x y) i (f i)) = z (.inr i,f i) :=
         (ha i).trans (if_pos (hf i))
-      simp only [he,Plan.first,Plan.last,Plan.key,ite_true,value]
+      simp only [he]
+      simp [Plan.first,Plan.last,Plan.key,value]
     · obtain ⟨i,hi⟩ := not_forall.mp hf
       have hz : value z (P.mid p (P.key x y) i (f i)) = 0 := (ha i).trans (if_neg hi)
-      rw [if_neg (fun hu => hi (hu.2 i)),prod_eq_zero (mem_univ i) hz,mul_zero]
+      have hbad : ¬ (Function.Injective f ∧ ∀ j, f j ∈ allowed N x y) := fun hu => hi (hu.2 i)
+      have hprod : (∏ j, value z (P.mid p (P.key x y) j (f j))) = 0 :=
+        prod_eq_zero (mem_univ i) hz
+      rw [if_neg hbad,hprod,mul_zero]
   · rw [Plan.piece,contribution,if_neg hs,term]
     split
     · rename_i hxy

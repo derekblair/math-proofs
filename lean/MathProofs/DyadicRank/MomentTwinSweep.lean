@@ -31,9 +31,10 @@ theorem Plan.part_fee (P : Plan n) (p b a L : ℕ) (t : Pair n) :
 
 theorem Plan.sum_fee (P : Plan n) (p b : ℕ) :
     sumFee b (regWidth n (p+2)) (stackWidth n (p+2)) (P.part p) P.jobs ≤ P.cap p b := by
+  unfold sumFee Plan.cap
   refine Nat.succ_le_succ ((sum_le_sum (fun t (_ : t ∈ P.jobs) =>
     P.part_fee p b (regWidth n (p+2)) (stackWidth n (p+2)) t)).trans_eq ?_)
-  rw [sum_const,Nat.nsmul_eq_mul,volume,Nat.mul_assoc]
+  rw [sum_const,Nat.nsmul_eq_mul,Plan.volume,Nat.mul_assoc]
 
 def Plan.run (P : Plan n) (p q : ℕ) (x : Role p × Fin n → ℕ) (m : Bank n p b) :=
   series q (regWidth n (p+2)) (stackWidth n (p+2)) (P.part p) P.jobs.toList (beginRun x m)

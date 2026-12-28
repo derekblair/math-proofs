@@ -27,7 +27,7 @@ def Maps.choose (C : Maps n) (B U : Input n) :=
 
 theorem Maps.choose_iff (C : Maps n) (B U : Input n) :
     C.choose B U = true ↔ C.Valid B ∧ C.volume ≤ walks U := by
-  rw [choose,Bool.and_eq_true,C.test_iff,counted,decide_eq_true_eq]
+  rw [Maps.choose,Bool.and_eq_true,C.test_iff,counted,decide_eq_true_eq]
 
 def checkArc (h : ℕ) := 2*transfer h h + 4*(h+1) + h+4
 

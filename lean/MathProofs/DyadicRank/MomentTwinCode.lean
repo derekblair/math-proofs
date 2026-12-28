@@ -49,6 +49,7 @@ theorem code_length (xs : List (Fin n)) : (code xs).length = xs.length * bits n 
 
 theorem code_ne_nil (x : Fin n) (xs : List (Fin n)) : code (x::xs) ≠ [] := by
   have hb : 0 < bits n := by
+    have hx := x.isLt
     have h := lt_two_pow n
     by_contra! e
     rw [Nat.eq_zero_of_le_zero e,pow_zero] at h

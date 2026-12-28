@@ -14,15 +14,15 @@ theorem Plan.row_bound (P : Plan n) (p : ℕ) (t : Pair n) (i : Fin (p+2)) (a : 
     f.peak ≤ 0 ∧ f.size ≤ 2 := by
   cases i using Fin.cases with
   | zero =>
-    simp only [rows,Fin.cons_zero,first]
+    simp only [rows,Fin.cons_zero,Plan.first]
     split <;> simp [peak,size]
   | succ i =>
     cases i using Fin.cases with
     | zero =>
-      simp only [rows,Fin.cons_succ,Fin.cons_zero,last]
+      simp only [rows,Fin.cons_succ,Fin.cons_zero,Plan.last]
       split <;> simp [peak,size]
     | succ j =>
-      simp only [rows,Fin.cons_succ,mid]
+      simp only [rows,Fin.cons_succ,Plan.mid]
       split <;> simp [peak,size]
 
 theorem Plan.part_bound (P : Plan n) (p : ℕ) (t : Pair n) :
@@ -38,6 +38,7 @@ abbrev Bank (n p b : ℕ) := Store (File (Role p × Fin n) (3*(p+2))) b
 
 theorem address_le (n p : ℕ) :
     addrBits (File (Role p × Fin n) (3*(p+2))) ≤ regWidth n (p+2) := by
+  unfold addrBits regWidth
   apply Nat.clog_mono_right
   simp only [File,Role,Fintype.card_sum,Fintype.card_prod,Fintype.card_bool,
     Fintype.card_fin,cells]

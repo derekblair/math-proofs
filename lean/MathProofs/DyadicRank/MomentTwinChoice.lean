@@ -19,7 +19,7 @@ def Maps.score (C : Maps n) (B U : Input n) :=
   if C.choose B U then C.volume else walks U
 
 theorem Maps.score_le (C : Maps n) (B U : Input n) : C.score B U ≤ walks U := by
-  unfold score
+  unfold Maps.score
   split
   · rename_i h
     exact ((C.choose_iff B U).mp h).2
@@ -28,8 +28,8 @@ theorem Maps.score_le (C : Maps n) (B U : Input n) : C.score B U ≤ walks U := 
 theorem Maps.score_eq (C : Maps n) {B : Input n} (U : Input n) (h : C.Valid B) :
     C.score B U = min C.volume (walks U) := by
   by_cases hv : C.volume ≤ walks U
-  · rw [score,if_pos ((C.choose_iff B U).mpr ⟨h,hv⟩),min_eq_left hv]
-  · rw [score,if_neg (fun he => hv ((C.choose_iff B U).mp he).2),min_eq_right (le_of_not_ge hv)]
+  · rw [Maps.score,if_pos ((C.choose_iff B U).mpr ⟨h,hv⟩),min_eq_left hv]
+  · rw [Maps.score,if_neg (fun he : C.choose B U = true => hv ((C.choose_iff B U).mp he).2),min_eq_right (le_of_not_ge hv)]
 
 def Maps.solve (C : Maps n) (B U : Input n) (M : ℕ) (w : Rows n p)
     (old : InitialBank (WordSieve.bound n M p)) :=
@@ -57,7 +57,7 @@ theorem Maps.solve_spec (C : Maps n) (N : Input n) (D : Fin n → Bool)
     readInts (Role p) (Fin n) y.1 = Matrix.of (Pinned.entry N w) ∧ y.1.size = (2+p)*n ∧
       y.2 ≤ both n (Arena.entries N) (bits n) (bits M) p (C.score B U) := by
   intro B U
-  dsimp only [solve,score,both]
+  dsimp only [Maps.solve,Maps.score,both]
   split
   · rename_i hc
     have hv := ((C.choose_iff B U).mp hc).1
@@ -67,7 +67,7 @@ theorem Maps.solve_spec (C : Maps n) (N : Input n) (D : Fin n → Bool)
     rw [C.volume_eq] at hz
     exact ⟨he,hl,hz.trans (Nat.add_le_add (Nat.le_add_left _ _)
       (Nat.mul_le_mul_left _ (Nat.le_add_left _ _)))⟩
-  · obtain ⟨he,hl,hf⟩ := writeTemplate_spec PrimeTable.framedTree o U (loopless _ hn)
+  · obtain ⟨he,hl,hf⟩ := writeTemplate_spec PrimeTable.framedTree o U (loopless (selected N M w) hn)
       M w hm hw old
     have hu : Pinned.entry U w = Pinned.entry N w := entry_eq N hw
     rw [hu] at he

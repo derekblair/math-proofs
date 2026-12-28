@@ -45,7 +45,7 @@ theorem Maps.writer_tail (C : Maps n) (N : Input n) (D : Fin n → Bool)
           (walkPrice (bits n) (bits M) p + rate (bits n) (bits M) p) := by
   obtain ⟨ha,hb⟩ := build_spec N hw
   obtain ⟨he,hs,hc⟩ := C.solve_spec N D o hn w hm hw hp old
-  dsimp only [writer,price]
+  dsimp only [Maps.writer,price]
   rw [ha,Nat.add_assoc (buildPrice _ _ _ _ _ + selectPrice _ _ _)]
   exact ⟨he,hs,Nat.add_le_add (Nat.add_le_add hb (select_bound N D (selected N M w)))
     (hc.trans (both_le _ _ _ _ r _ _))⟩

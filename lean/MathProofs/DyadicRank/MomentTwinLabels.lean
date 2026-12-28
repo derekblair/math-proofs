@@ -40,7 +40,6 @@ theorem names_iff (A : Input n) (x y : Fin n) : names A x = names A y ↔ A x = 
     exact (names_hit A x).symm.trans ((congrArg A h).trans (names_hit A y))
   · intro h
     obtain ⟨z,he,_⟩ := dictionary_hit A _ y (List.mem_finRange y)
-    rw [names,names,h,he]
-    rfl
+    simp [names,h,he]
 
 end DyadicRank.MomentTwin
