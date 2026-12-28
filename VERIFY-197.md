@@ -10,6 +10,136 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from fb7116e9b0ac (math-formalize50-197)
+
+**PARTIAL. Lean UNVERIFIED.** The clean worktree started at
+`fb7116e9b0ac1111481dc79009940bd817d2cf81`. It had no configured
+origin. A command-scoped origin for [math-proofs](https://github.com/derekblair/math-proofs)
+fetched the PR branch. The fast-forward check found no newer
+commit. All pushes went to the existing draft [PR #197](https://github.com/derekblair/math-proofs/pull/197).
+The last Lean source commit in this increment is
+`463047b73f8a87b75cf496ae9158342ccf8b1b4d`.
+
+### Description traversal and saved left operands
+
+The [loop](research/reports/2026-11-29-general-urm-treewidth/URMStreamReturnStep.lean) reads an arity on descent
+and a two-bit tag on return. The tags select the stop, unary
+assembly, descent on the right or join assembly. The [head](research/reports/2026-11-29-general-urm-treewidth/URMStreamReturnTape.lean)
+writes the second bit first and moves left before reading a bit.
+A unary return leaves $10$ in physical order for pop code $01$.
+The free cell order was corrected during the tranche.
+
+* The [subtree proof](research/reports/2026-11-29-general-urm-treewidth/URMStreamReturnRun.lean) compares the
+  machine after $2d-1$ transitions on a $d$-node subtree with the
+  recursive assembler. The caller's tag, live prefix, waiting
+  operands and input suffix survive. The [first halt](research/reports/2026-11-29-general-urm-treewidth/URMStreamReturnStop.lean)
+  is at $2D$ transitions. The bounded observation needs the supplied
+  count to cover all decoded nodes. Height alone sufficed for the
+  previous recursive reader. The [named input proof](research/reports/2026-11-29-general-urm-treewidth/URMForestFramePrepare.lean)
+  supplies the count even with an arbitrary suffix.
+* For height $\delta$ counting the leaf, the [return tape](research/reports/2026-11-29-general-urm-treewidth/URMStreamReturnSpace.lean)
+  ends with $\max(r,2\delta)$ free cells given $r$ initially.
+  It adds $2D$ reads, $2D$ writes, $4D$ moves and $2D$ tests.
+  The [linker](research/reports/2026-11-29-general-urm-treewidth/URMStreamReturnLink.lean) uses
+  $C_{\rm desc}+H_{\rm desc}+2D\le L_{\rm desc}$. The main
+  decision allowance is unchanged. Combined scratch traffic is
+  at most $16D+24J_{\rm vis}\le40D2^A$ before waiting operands.
+* The [waiting stack](research/reports/2026-11-29-general-urm-treewidth/URMStreamSavedFields.lean) stores only
+  the left operands. The right child receives the register buffer
+  directly. Blank keys preserve every attached job. For $j$ operands
+  of width $W_{\rm op}$ the block has $P=j+1+jW_{\rm op}$ bits.
+  Its [extra charge](research/reports/2026-11-29-general-urm-treewidth/URMStreamSavedCost.lean) is $2P+6(j+1)$
+  for two transfers, scratch traffic and tests. Each table has at
+  most as many entries as its raw list. The sum is bounded by
+  $(16+2W_{\rm op})D2^A$. Gate annotations affect only accounting.
+* The [operand meter](research/reports/2026-11-29-general-urm-treewidth/URMForestSavedInput.lean) is the second
+  projection of the same run. It is separate from the three totals
+  in `framedPrepare`. Both [uniform bounds](research/reports/2026-11-29-general-urm-treewidth/URMForestUniform.lean)
+  include it once. The operand coefficient is polynomial in the
+  five dimensions. The exponent in the walk bound is unchanged.
+
+| Pushed checkpoints | Work |
+|---|---|
+| `d19eaada7`, `8c7c9b269`, `2043af54d` | Tape extent, prefix execution, first halt and linker |
+| `68e9d3fba`, `1b45e4176`, `8940668e4` | Named inputs, walk charges, individual tape moves and replay |
+| `4dc8902ad`, `746ec7ef1`, `2c5f1ad30` | Operand codec, nested blocks, measured cost and uniform bounds |
+| `ea9eba2e5`, `f57f1c314` | Operand replay, paper source and both reports |
+| `463047b73` | Retain the span equality for the final decision total |
+
+### Evidence on xanthe
+
+All 41 Python audits listed in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh) passed in
+separate Python 3.14.4 processes using `-B`. The three other audits
+importing the producer passed again after the operand changes.
+No Lean command, build, installation or PDF render ran here.
+
+* The [stream replay](research/reports/2026-11-29-general-urm-treewidth/urm-stream-audit.py) passed 13,608
+  return cases on 216 ordered tree shapes with 63 suffixes each.
+  It checked the entire returned tape with dirty cells. A chain
+  and two combs, each of 4,097 nodes, passed as well. It checked
+  64 three-block operand stacks, 11,592 nested list cases and
+  4,032 paired writer cases.
+* For each enumeration order the [producer](research/reports/2026-11-29-general-urm-treewidth/urm-producer-audit.py)
+  and [trial replay](research/reports/2026-11-29-general-urm-treewidth/urm-trial-audit.py) agreed with separate
+  assembly on all 2,535,957 linked bits. The 13 trees had 129 nodes,
+  2,042 emissions and 2,164 child occurrences. The return stack
+  took 258 reads, writes and tests apiece and 516 moves. Its peak
+  was 24 cells. The list counter peak was 211. Description decisions
+  were $18735+75647+8670+258=103310$. Four joins saved 21 operands,
+  costing $2(11785)+6(25)=23720$ in either order.
+* The [projection audit](research/reports/2026-11-29-general-urm-treewidth/urm-projection-audit.py) checked 31,183
+  restricted rank images, 3,511 small masks and 180 boundary masks.
+  The [class audit](research/reports/2026-11-29-general-urm-treewidth/urm-class-audit.py) checked 82,018 cells
+  and 81,706 local sums.
+
+Traffic counts reads, writes and 17,856 scratch moves. The last
+column adds traffic, tests and the separate waiting operand charge.
+It omits gates. Outer gates exclude comparisons and normalization.
+
+| Order | Outer gates | Reads | Writes | Tests | Traffic | With tests and operands |
+|---|---:|---:|---:|---:|---:|---:|
+| Array | 356,563,002 | 18,584,795 | 18,664,569 | 17,201,087 | 37,267,220 | 54,492,027 |
+| Gap | 356,622,482 | 18,588,855 | 18,668,629 | 17,206,085 | 37,275,340 | 54,505,145 |
+
+Static checks found 526 modules and 700 local imports in driver
+order. All 2,442 previous axiom queries remain. The 39 new proofs
+bring the total to 2,481 distinct queries. All 69 proofs in the
+nine new and four edited modules have queries. The dossier Lean
+files had no whole-word `sorry`, `sorryAx`, `admit`, `native_decide`
+or `axiom` tokens. Python syntax, `bash -n`, edited Lean delimiters,
+TeX braces, displays and environments, report links, ledger sums
+and `git diff --check` passed.
+
+### Coordinator handoff
+
+**PARTIAL. Lean UNVERIFIED.** No new build log was available.
+On bakkie record the exact head and run one fresh trust-zero
+build per worktree with `-M 49152`. Check exit status, inspect
+the actual axiom output for subsets of `propext`, `Classical.choice`
+and `Quot.sound`, exclude generated placeholders and replay the
+kernel checks. Source inspection cannot rule out `sorryAx`.
+
+1. Recheck the earlier `verify-20261227a` failure. Inspect
+   [Program](research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean) at `sorted_attach`,
+   `instDecidableEqState`, `enumerate`, `enumeration`, `solve` and `solve_spec`.
+2. Inspect [rank loss](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean) at `indexed_count`,
+   `row_count`, `entry_loss`, `combine_loss` and [projection](research/reports/2026-11-29-general-urm-treewidth/URMClassProjection.lean)
+   at `projected_mass`. No new source defect was found in these
+   proofs or the earlier Program repairs.
+3. Check `reload_eq`, `binary_unpack`, `assembled_rows`, `waiting_limit`,
+   `run_prefix`, `run_tape`, `before_stop`, `measured_eq` and
+   `Returns.link_script`. Follow both cost projections through
+   `framedPrepare_bounds`, `savedPrepare_bound`, `scan_solver`,
+   `uniform_scans` and `uniform_metered`.
+
+The [TeX](preprints/general-urm-treewidth/paper.tex),
+[forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) and [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+include the new loop and operand charges. Full bit complexity is
+still written only. The inherited [PDF](preprints/general-urm-treewidth/paper.pdf)
+is unchanged at SHA-256
+`ccca7106de8f8721fef1ac83b13df87357154de1a9528b0515a5d1c56ca07233`.
+The coordinator's PDF rebuild is pending.
+
 ## Successor from eefe359f057e (math-formalize49-197)
 
 **PARTIAL. Lean UNVERIFIED.** After fetching the PR branch, the
@@ -5144,10 +5274,12 @@ the control bits of the code loops, the two child passes, raw
 collection, single-pass insertion probes, dimension counters,
 fixed-field countdowns for raw pops and both child passes,
 generation of unary output tags, dimension arithmetic on description
-rows and the unary list counters, including their head movements.
-The source bounds scratch space for these counters. Full bit costs
+rows, the unary list counters and return tags including their head
+movements, and the waiting left operands. The source bounds scratch
+space for the list counters and return tags. Full bit costs
 remain open for dimension routing and dispatch, writer storage,
-decoded lists and other stacks, reader buffers, remaining loops and
+decoded lists, physical access to the operand and other stacks,
+reader buffers, remaining loops and
 branches, other input routing, local values, circuit and constant
 bank construction, wire access and other head movements and storage.
 Generating uniform random bits, finding and normalizing a decomposition, linear witness recovery
