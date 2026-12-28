@@ -44,7 +44,7 @@ theorem forced_point (h : Thin G S (k+1)) (m : v ∈ S)
     intro a
     have := (info w a).2
     rw [eq] at this
-    exact (by positivity : 0 < (2:ℕ)^i).ne' this
+    exact (Nat.pow_pos (n := i) (by decide : 0 < (2:ℕ))).ne' this
   by_contra no
   have upper := missed h m sub ind (W := insert w ys.toFinset)
     (insert_subset j (fun _ a => (info _ a).1)) (by
