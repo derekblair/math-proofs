@@ -538,6 +538,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMHandoffRoot \
         URMHandoffStop \
         URMHandoffReserve \
+        URMHandoffUnary \
+        URMHandoffRestore \
+        URMHandoffJoin \
         URMBestOracle; do
       lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
     done
@@ -556,6 +559,6 @@ for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundar
     urm-projection-audit.py urm-matching-audit.py urm-reindex-audit.py \
     urm-gather-audit.py urm-compression-audit.py urm-code-audit.py urm-table-scan-audit.py \
     urm-stream-audit.py urm-trial-audit.py urm-spool-audit.py urm-operand-audit.py urm-job-audit.py \
-    urm-index-tape-audit.py urm-attach-audit.py urm-fused-audit.py; do
+    urm-index-tape-audit.py urm-attach-audit.py urm-fused-audit.py urm-handoff-audit.py; do
   python3 "$dir/$file"
 done
