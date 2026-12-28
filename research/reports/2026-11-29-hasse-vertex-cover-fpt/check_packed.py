@@ -1,7 +1,7 @@
 """Probe the first Lagrange copy on the unshortened paired trace.
 
-Use a calculated address. Only the instructions in the windows are
-issued. Each includes all of its pushes and pops, with no collapsed loop.
+Use a calculated address. Issue the instructions in short windows.
+Separately check each affine family of moves with the parsed code.
 """
 from check_empty_clock import prices
 from check_entry import entry_charges, sample
@@ -69,11 +69,76 @@ def window(width, start, length):
     return actual
 
 
+class AffineMarks:
+    """Lengths are affine in the loop index. Store the two endpoint values.
+
+    Push and pop add constants. A branch must be uniform over the
+    interval, so an empty/nonempty disagreement invalidates the check.
+    """
+
+    def __init__(self, lo, hi):
+        assert min(lo, hi) >= 0
+        self.lo, self.hi = lo, hi
+
+    def __bool__(self):
+        assert (self.lo == 0) == (self.hi == 0)
+        return self.lo > 0
+
+    def pop(self):
+        assert self
+        self.lo -= 1
+        self.hi -= 1
+        return True
+
+    def append(self, bit):
+        assert bit is True
+        self.lo += 1
+        self.hi += 1
+
+
+def check_copy(width, tree):
+    """Check all 2W+2 copy indices symbolically, including the failed pops."""
+    assert width >= 0
+    seq, fork, restore = tree
+    assert seq == ".seq" and fork[0] == restore[0] == ".loop"
+    assert fork[2] == restore[2] == (".nop",)
+
+    def family(code, state, a, b, success):
+        m = Machine([], 1)
+        keys = ("pw", "qw", "t1")
+        m.stacks = dict(zip(keys, map(AffineMarks, state(a), state(b)), strict=True))
+        assert m.issue(code) is success
+        assert tuple(m.stacks[k].lo for k in keys) == state(a+int(success))
+        assert tuple(m.stacks[k].hi for k in keys) == state(b+int(success))
+
+    def spreading(i):
+        return width-i, i, i
+
+    def returning(i):
+        return i, width, width-i
+
+    assert spreading(width) == returning(0)
+    for loop, state in [(fork, spreading), (restore, returning)]:
+        if width:
+            family(loop[1], state, 0, width-1, True)
+        family(loop[1], state, width, width, False)
+
+    # Independently issue the final moves, the empty test and drop.
+    moves = min(8, width)
+    m = Machine([], moves+2)
+    m.stacks.update(pw=Marks(width-moves), qw=Marks(width), t1=Marks(moves))
+    m.run(restore)
+    assert m.clock == moves+1
+    assert (m.stacks["pw"].count, m.stacks["qw"].count, m.stacks["t1"].count) == returning(width)
+    m.run(primitive("drop", "qw"))
+    assert m.clock == moves+2 and m.stacks["qw"].count == max(0, width-1)
+
+
 def predictions():
     if not __debug__:
         raise RuntimeError("enable assertions for packed replay")
     assert reader["body"]("Lagrange", "Lag.setup")[1].startswith(
-        ".seq (copyAll (l .pw) (l .qw) (l .t1))")
+        ".seq (copyAll (l .pw) (l .qw) (l .t1)) (.seq (drop (l .qw))")
     for n in range(6):
         points, _, width = dimensions(0, n)
         tape, solves = table(n, width, points)
@@ -82,6 +147,7 @@ def predictions():
         start = first + front + cost("Builder.finishCost", 66283, n) + sweep + solves
         outside = (4*n**5 + 5*n**4 + 67*n**3 + 84*n**2 + 274*n + 314)//2
         assert start + positive(points, width, n*n+2) + outside-first == prices(n)[0]
+        check_copy(width, primitive("copyAll", "pw", "qw", "t1"))
         window(width, 0, 8)
         window(width, width//2, 8)
         pw, qw, tmp = window(width, width-8, 17)

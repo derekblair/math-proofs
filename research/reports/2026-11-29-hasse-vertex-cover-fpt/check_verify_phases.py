@@ -758,6 +758,22 @@ class ReceiptTests(TestCase):
             with self.assertRaises(ValueError):
                 driver["check_formulas"]("\n".join(rows).replace(old, new), "Packed", rows, count=6)
 
+    def test_symbolic_copy(self):
+        model = run_path(str(Path(__file__).with_name("check_packed.py")))
+        check, primitive = model["check_copy"], model["primitive"]
+        tree = primitive("copyAll", "pw", "qw", "t1")
+        for width in [*range(10), 2_329_680_994_297_496]:
+            check(width, tree)
+        with self.assertRaises(AssertionError):
+            bool(model["AffineMarks"](0, 1))
+        with self.assertRaises(AssertionError):
+            check(12, primitive("copyAll", "pw", "t1", "qw"))
+        with self.assertRaises(AssertionError):
+            check(12, (".seq", tree[1], tree[1]))
+        bad = (".take", "t1", {**tree[2][1][2], None: (".jump", True)})
+        with self.assertRaises(AssertionError):
+            check(12, (".seq", tree[1], (".loop", bad, (".nop",))))
+
     def test_packed_zero_and_crossing(self):
         model = run_path(str(Path(__file__).with_name("check_packed.py")))
         for width in range(10):
