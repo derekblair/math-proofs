@@ -44,8 +44,7 @@ noncomputable def guardAt (q : Question) : Valid :=
 
 theorem guardAt_correct (q : Question) : target.Yes q ↔ restricted.Yes (guardAt q) := by
   by_cases h : relevant q = true
-  · rw [guardAt,dif_pos h]
-    exact Iff.rfl
+  · rw [guardAt,dif_pos h] <;> exact Iff.rfl
   · rw [guardAt,dif_neg h]
     have no : ¬ target.Yes q := by
       rw [← target.answer_eq_true,irrelevant q h]
@@ -69,13 +68,12 @@ theorem guarded_time {M : CostModel} :
 noncomputable def toRestricted (M : CostModel) : FPTReduction M target restricted where
   map q := guardAt (clip q)
   correct q := by
-    rw [← guardAt_correct,← target.answer_eq_true,← target.answer_eq_true (clip q),clip_answer]
+    rw [← guardAt_correct,← target.answer_eq_true q,← target.answer_eq_true (clip q),clip_answer]
   computable := guarded_time
   paramBound := id
   param_le q := by
     by_cases h : relevant (clip q) = true
-    · rw [guardAt,dif_pos h]
-      exact le_rfl
+    · rw [guardAt,dif_pos h] <;> exact le_rfl
     · rw [guardAt,dif_neg h,negative.choose_spec.2.1]
       exact Nat.zero_le _
   size_le := by
@@ -91,7 +89,9 @@ noncomputable def toRestricted (M : CostModel) : FPTReduction M target restricte
 noncomputable def forgetBound (M : CostModel) : FPTReduction M restricted target where
   map q := q.val
   correct _ := Iff.rfl
-  computable := FPTComputable.of_pt (PT.ident.recode fun _ => rfl) ⟨16,2,valid_code⟩
+  computable := by
+    have erase : PT M fun q : Valid => q.val := PT.ident.recode fun _ => rfl
+    exact FPTComputable.of_pt erase ⟨16,2,valid_code⟩
   paramBound := id
   param_le _ := le_rfl
   size_le := ⟨fun _ => 16,2,fun q => (target_size q.val).trans (valid_code q)⟩
