@@ -92,7 +92,7 @@ abbrev State (K : Type) := Layer (Layer (Layer (Layer Base))) K
 
 def machine : Transitions State := tests.layer.layer.layer.layer
 
-private theorem finite_prop : Finite Prop := by
+theorem finite_prop : Finite Prop := by
   classical
   apply Finite.of_injective (fun p : Prop => decide p)
   intro p q h

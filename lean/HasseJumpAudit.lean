@@ -2103,6 +2103,234 @@ example (h : ThreeSAT.ETH treeModel) :
 
 end ThinSourceChecks
 
+section AnnotationChecks
+open HasseJump.Clique.Verifier
+
+#check HasseJump.Clique.Verifier.Graph
+#check HasseJump.Clique.Verifier.Graph.join
+#check HasseJump.Clique.Verifier.Graph.rewrite
+#check HasseJump.Clique.Verifier.Graph.mark
+#check HasseJump.Clique.Verifier.Base
+#check HasseJump.Clique.Verifier.base
+#check HasseJump.Clique.Verifier.mergeBase
+#check HasseJump.Clique.Verifier.rewriteBase
+#check HasseJump.Clique.Verifier.base_join
+#check HasseJump.Clique.Verifier.base_rewrite
+#print axioms HasseJump.Clique.Verifier.Graph
+#print axioms HasseJump.Clique.Verifier.Graph.join
+#print axioms HasseJump.Clique.Verifier.Graph.rewrite
+#print axioms HasseJump.Clique.Verifier.Graph.mark
+#print axioms HasseJump.Clique.Verifier.Base
+#print axioms HasseJump.Clique.Verifier.base
+#print axioms HasseJump.Clique.Verifier.mergeBase
+#print axioms HasseJump.Clique.Verifier.rewriteBase
+#print axioms HasseJump.Clique.Verifier.base_join
+#print axioms HasseJump.Clique.Verifier.base_rewrite
+
+#check HasseJump.Clique.Verifier.Transitions
+#check HasseJump.Clique.Verifier.tests
+#check HasseJump.Clique.Verifier.Layer
+#check HasseJump.Clique.Verifier.extensions
+#check HasseJump.Clique.Verifier.mergeLayer
+#check HasseJump.Clique.Verifier.updateLayer
+#check HasseJump.Clique.Verifier.extensions_join
+#check HasseJump.Clique.Verifier.extensions_rewrite
+#check HasseJump.Clique.Verifier.Transitions.layer
+#check HasseJump.Clique.Verifier.State
+#check HasseJump.Clique.Verifier.machine
+#check HasseJump.Clique.Verifier.finite_prop
+#check HasseJump.Clique.Verifier.finite_state
+#print axioms HasseJump.Clique.Verifier.Transitions
+#print axioms HasseJump.Clique.Verifier.tests
+#print axioms HasseJump.Clique.Verifier.Layer
+#print axioms HasseJump.Clique.Verifier.extensions
+#print axioms HasseJump.Clique.Verifier.mergeLayer
+#print axioms HasseJump.Clique.Verifier.updateLayer
+#print axioms HasseJump.Clique.Verifier.extensions_join
+#print axioms HasseJump.Clique.Verifier.extensions_rewrite
+#print axioms HasseJump.Clique.Verifier.Transitions.layer
+#print axioms HasseJump.Clique.Verifier.State
+#print axioms HasseJump.Clique.Verifier.machine
+#print axioms HasseJump.Clique.Verifier.finite_prop
+#print axioms HasseJump.Clique.Verifier.finite_state
+
+#check HasseJump.Clique.Verifier.CutPath
+#check HasseJump.Clique.Verifier.StrictPath
+#check HasseJump.Clique.Verifier.Sound
+#check HasseJump.Clique.Verifier.cutPath_iff
+#check HasseJump.Clique.Verifier.strictPath_eq
+#check HasseJump.Clique.Verifier.sound_iff
+#print axioms HasseJump.Clique.Verifier.CutPath
+#print axioms HasseJump.Clique.Verifier.StrictPath
+#print axioms HasseJump.Clique.Verifier.Sound
+#print axioms HasseJump.Clique.Verifier.cutPath_iff
+#print axioms HasseJump.Clique.Verifier.strictPath_eq
+#print axioms HasseJump.Clique.Verifier.sound_iff
+
+#check HasseJump.Clique.Verifier.point
+#check HasseJump.Clique.Verifier.single
+#check HasseJump.Clique.Verifier.single_iff
+#check HasseJump.Clique.Verifier.allPoints
+#check HasseJump.Clique.Verifier.allPoints_iff
+#check HasseJump.Clique.Verifier.oneCut
+#check HasseJump.Clique.Verifier.oneCut_view
+#check HasseJump.Clique.Verifier.same
+#check HasseJump.Clique.Verifier.here
+#check HasseJump.Clique.Verifier.across
+#check HasseJump.Clique.Verifier.reaches
+#check HasseJump.Clique.Verifier.precedes
+#check HasseJump.Clique.Verifier.Names
+#check HasseJump.Clique.Verifier.same_iff
+#check HasseJump.Clique.Verifier.edge_iff
+#check HasseJump.Clique.Verifier.here_iff
+#print axioms HasseJump.Clique.Verifier.point
+#print axioms HasseJump.Clique.Verifier.single
+#print axioms HasseJump.Clique.Verifier.single_iff
+#print axioms HasseJump.Clique.Verifier.allPoints
+#print axioms HasseJump.Clique.Verifier.allPoints_iff
+#print axioms HasseJump.Clique.Verifier.oneCut
+#print axioms HasseJump.Clique.Verifier.oneCut_view
+#print axioms HasseJump.Clique.Verifier.same
+#print axioms HasseJump.Clique.Verifier.here
+#print axioms HasseJump.Clique.Verifier.across
+#print axioms HasseJump.Clique.Verifier.reaches
+#print axioms HasseJump.Clique.Verifier.precedes
+#print axioms HasseJump.Clique.Verifier.Names
+#print axioms HasseJump.Clique.Verifier.same_iff
+#print axioms HasseJump.Clique.Verifier.edge_iff
+#print axioms HasseJump.Clique.Verifier.here_iff
+
+#check HasseJump.Clique.Verifier.reaches_iff
+#check HasseJump.Clique.Verifier.reverse_iff
+#check HasseJump.Clique.Verifier.precedes_iff
+#print axioms HasseJump.Clique.Verifier.reaches_iff
+#print axioms HasseJump.Clique.Verifier.reverse_iff
+#print axioms HasseJump.Clique.Verifier.precedes_iff
+
+#check HasseJump.Clique.Verifier.coverAt
+#check HasseJump.Clique.Verifier.degrees
+#check HasseJump.Clique.Verifier.Names.keep
+#check HasseJump.Clique.Verifier.newest
+#check HasseJump.Clique.Verifier.coverAt_iff
+#check HasseJump.Clique.Verifier.degrees_iff
+#check HasseJump.Clique.Verifier.checkPair
+#check HasseJump.Clique.Verifier.PairRule
+#check HasseJump.Clique.Verifier.checkPair_iff
+#print axioms HasseJump.Clique.Verifier.coverAt
+#print axioms HasseJump.Clique.Verifier.degrees
+#print axioms HasseJump.Clique.Verifier.Names.keep
+#print axioms HasseJump.Clique.Verifier.newest
+#print axioms HasseJump.Clique.Verifier.coverAt_iff
+#print axioms HasseJump.Clique.Verifier.degrees_iff
+#print axioms HasseJump.Clique.Verifier.checkPair
+#print axioms HasseJump.Clique.Verifier.PairRule
+#print axioms HasseJump.Clique.Verifier.checkPair_iff
+
+#check HasseJump.Clique.Verifier.Accept
+#check HasseJump.Clique.Verifier.accept_pairs
+#check HasseJump.Clique.Verifier.Acyclic
+#check HasseJump.Clique.Verifier.acyclic_iff
+#check HasseJump.Clique.Verifier.accept_sound
+#check HasseJump.Clique.Verifier.accept_iff
+#print axioms HasseJump.Clique.Verifier.Accept
+#print axioms HasseJump.Clique.Verifier.accept_pairs
+#print axioms HasseJump.Clique.Verifier.Acyclic
+#print axioms HasseJump.Clique.Verifier.acyclic_iff
+#print axioms HasseJump.Clique.Verifier.accept_sound
+#print axioms HasseJump.Clique.Verifier.accept_iff
+
+#check HasseJump.Clique.Verifier.Ports
+#check HasseJump.Clique.Verifier.slot
+#check HasseJump.Clique.Verifier.Capacity
+#check HasseJump.Clique.Verifier.Closed
+#check HasseJump.Clique.Verifier.capacity_iff
+#check HasseJump.Clique.Verifier.closed_iff
+#check HasseJump.Clique.Verifier.pairing
+#check HasseJump.Clique.Verifier.consume
+#check HasseJump.Clique.Verifier.consume_iff
+#check HasseJump.Clique.Verifier.Graph.tagged
+#check HasseJump.Clique.Verifier.Graph.splice
+#check HasseJump.Clique.Verifier.splice
+#check HasseJump.Clique.Verifier.splice_ok
+#check HasseJump.Clique.Verifier.splice_right
+#check HasseJump.Clique.Verifier.splice_left
+#check HasseJump.Clique.Verifier.Supported
+#check HasseJump.Clique.Verifier.Guard
+#check HasseJump.Clique.Verifier.Fills
+#check HasseJump.Clique.Verifier.guard_iff
+#check HasseJump.Clique.Verifier.guard_unique
+#print axioms HasseJump.Clique.Verifier.Ports
+#print axioms HasseJump.Clique.Verifier.slot
+#print axioms HasseJump.Clique.Verifier.Capacity
+#print axioms HasseJump.Clique.Verifier.Closed
+#print axioms HasseJump.Clique.Verifier.capacity_iff
+#print axioms HasseJump.Clique.Verifier.closed_iff
+#print axioms HasseJump.Clique.Verifier.pairing
+#print axioms HasseJump.Clique.Verifier.consume
+#print axioms HasseJump.Clique.Verifier.consume_iff
+#print axioms HasseJump.Clique.Verifier.Graph.tagged
+#print axioms HasseJump.Clique.Verifier.Graph.splice
+#print axioms HasseJump.Clique.Verifier.splice
+#print axioms HasseJump.Clique.Verifier.splice_ok
+#print axioms HasseJump.Clique.Verifier.splice_right
+#print axioms HasseJump.Clique.Verifier.splice_left
+#print axioms HasseJump.Clique.Verifier.Supported
+#print axioms HasseJump.Clique.Verifier.Guard
+#print axioms HasseJump.Clique.Verifier.Fills
+#print axioms HasseJump.Clique.Verifier.guard_iff
+#print axioms HasseJump.Clique.Verifier.guard_unique
+
+#check HasseJump.Clique.Verifier.Script
+#check HasseJump.Clique.Verifier.Script.blank
+#check HasseJump.Clique.Verifier.Script.atom
+#check HasseJump.Clique.Verifier.Script.rename
+#check HasseJump.Clique.Verifier.Script.add
+#check HasseJump.Clique.Verifier.Script.graph
+#check HasseJump.Clique.Verifier.Script.Room
+#check HasseJump.Clique.Verifier.Script.Recorded
+#check HasseJump.Clique.Verifier.Script.Legal
+#check HasseJump.Clique.Verifier.Script.Report
+#check HasseJump.Clique.Verifier.Script.finite_report
+#check HasseJump.Clique.Verifier.Script.step
+#check HasseJump.Clique.Verifier.Script.combine
+#check HasseJump.Clique.Verifier.Script.run
+#check HasseJump.Clique.Verifier.Script.run_spec
+#check HasseJump.Clique.Verifier.Script.Pass
+#check HasseJump.Clique.Verifier.Script.pass_iff
+#print axioms HasseJump.Clique.Verifier.Script
+#print axioms HasseJump.Clique.Verifier.Script.blank
+#print axioms HasseJump.Clique.Verifier.Script.atom
+#print axioms HasseJump.Clique.Verifier.Script.rename
+#print axioms HasseJump.Clique.Verifier.Script.add
+#print axioms HasseJump.Clique.Verifier.Script.graph
+#print axioms HasseJump.Clique.Verifier.Script.Room
+#print axioms HasseJump.Clique.Verifier.Script.Recorded
+#print axioms HasseJump.Clique.Verifier.Script.Legal
+#print axioms HasseJump.Clique.Verifier.Script.Report
+#print axioms HasseJump.Clique.Verifier.Script.finite_report
+#print axioms HasseJump.Clique.Verifier.Script.step
+#print axioms HasseJump.Clique.Verifier.Script.combine
+#print axioms HasseJump.Clique.Verifier.Script.run
+#print axioms HasseJump.Clique.Verifier.Script.run_spec
+#print axioms HasseJump.Clique.Verifier.Script.Pass
+#print axioms HasseJump.Clique.Verifier.Script.pass_iff
+
+example (k : ℕ) : Finite (Script.Report (Fin k)) :=
+  Script.finite_report _
+
+example {V K : Type} (t : Script K V) :
+    (Script.run t).1 = machine.view (Script.graph t) :=
+  (Script.run_spec t).1
+
+example {V K : Type} [Fintype V] {lt : V → V → Prop} [DecidableRel lt]
+    [IsStrictOrder V lt] (t : Script K V) (S : V → V → Bool)
+    (sel : ∀ x y, (Script.graph t).edge true x y ↔ S x y = true)
+    (reach : ∀ x y, lt x y ↔ Relation.TransGen ((Script.graph t).edge false) x y)
+    (pass : Script.Pass (Script.run t)) : Feasible (coversB lt) S :=
+  ((Script.pass_iff t sel reach).mp pass).2.2
+
+end AnnotationChecks
+
 section ModulatorChecks
 open HasseJump.Modulator
 
@@ -5213,5 +5441,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 464 || decls == 0 then throwError "Expected 464 project modules, found {mods}"
+  if mods != 473 || decls == 0 then throwError "Expected 473 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
