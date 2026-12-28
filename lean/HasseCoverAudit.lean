@@ -478,6 +478,7 @@ import HasseGuideRun
 import HasseGuideEntry
 import HasseGuideAcceptance
 import HasseOfferStride
+import HasseGuideStream
 import HasseWidthMatch
 import HasseCubeCoverage
 import HasseAdjacentChecks
@@ -941,6 +942,7 @@ open Lean
     `HasseGuideEntry,
     `HasseGuideAcceptance,
     `HasseOfferStride,
+    `HasseGuideStream,
     `HasseWidthMatch,
     `HasseCubeCoverage,
     `HasseAdjacentChecks,
@@ -4773,6 +4775,9 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.unchanged
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.unchanged_index
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.unchanged_plan
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.through_width
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.with_width
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.with_width_index
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.width_match
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.width_return
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.strict_returns
