@@ -1,7 +1,7 @@
 """Split one unary prefix, then reuse its two slot tapes for an entire tree.
 
-The earlier Python producer takes a slotted outline as the suffix.
-The Lean named corollary passes its suffix to the earlier named decoder.
+Pass the actual suffix to the earlier vertex-name translator and decode
+the resulting outline. The dense input and table tails are preserved.
 """
 from collections import Counter
 from importlib.util import module_from_spec, spec_from_file_location
@@ -12,6 +12,10 @@ from pathlib import Path
 spec = spec_from_file_location("loads", Path(__file__).with_name("urm-feed-load-audit.py"))
 loads = module_from_spec(spec)
 spec.loader.exec_module(loads)
+spec = spec_from_file_location("allocation", Path(__file__).with_name("urm-allocation-audit.py"))
+allocation = module_from_spec(spec)
+spec.loader.exec_module(allocation)
+TAIL = bytes([1, 1, 0, 1])
 producer, feed = loads.producer, loads.feed
 head, snapshot = loads.head, loads.snapshot
 
@@ -103,7 +107,7 @@ def sweep(tree, tables, tag, left, right, totals):
         subs = [visit(child) for child in children]
         if op[0] in ("add", "join"):
             expected = iter(product(*(reversed(xs) for xs in subs)))
-            tails = (b"\0\1", b"\1\0\1")
+            tails = (TAIL,)*len(subs)
             tapes = [producer.frames.write(b, xs)+tails[i] for i, xs in enumerate(subs)]
             initial = tapes.copy()
 
@@ -139,19 +143,32 @@ def sweep(tree, tables, tag, left, right, totals):
     totals.update(trees=1, nodes=len(tables))
 
 
-def replay():
-    splits, totals = Counter(), Counter()
+def supplied(splits, decoder):
     for edges, bags in loads.fixtures():
         q = max((x for bag in bags for x in bag), default=-1)+1
         tree = producer.link.radix.normalize(q, edges, bags, [None]+[0]*(len(bags)-1))
         b = max(1, max(len(node.bag) for node in tree))
-        maps = producer.link.radix.fiber.schedule(tree, b)
         m, v, s = len(edges), max(1, q.bit_length()), max(1, len(edges).bit_length())+8
-        suffix = producer.outline(tree, maps, v, len(tree)-1)+bytes(q*(q+1)//2*(4+s))
-        bits, tag, left, right = split(producer.unary(b-1)+suffix, (0, 1), splits)
-        parsed, _, _, rest = producer.read(bits, q, b, v, s, len(tree))
-        assert not rest and bits == suffix
+        names = allocation.named(tree, v, len(tree)-1)
+        dense = bytes(q*(q+1)//2*(4+s))
+        bits, tag, left, right = split(producer.unary(b-1)+names+dense, (0, 1), splits)
+        assert bits == names+dense
+        outline, data, count = allocation.translate(bits, v, b, len(tree))
+        assert count["inputs"] == len(names) and count["nodes"] == len(tree)
+        assert data == dense
+        maps = producer.link.radix.fiber.schedule(tree, b)
+        assert outline == producer.outline(tree, maps, v, len(tree)-1)
+        parsed, _, _, rest = producer.read(bytes(outline)+data, q, b, v, s, len(tree))
+        assert not rest
+        decoder.update(count)
+        decoder["dense"] += len(data)
         _, tables = producer.produce(parsed, b, v, s, m, Counter())
+        yield bits, tag, left, right, parsed, tables
+
+
+def replay():
+    splits, decoder, totals = Counter(), Counter(), Counter()
+    for _, tag, left, right, parsed, tables in supplied(splits, decoder):
         sweep(parsed, tables, tag, left, right, totals)
     assert totals["trees"] == splits["splits"] == 13 and totals["nodes"] == 129
     assert totals["trips"] == 69 and totals["groups"] == 355
@@ -160,6 +177,7 @@ def replay():
                                                    "dimensions", "inspect_work"))
     assert work == 18027756
     print("Slot prefix on producer input", splits)
+    print("Named decoder, separate account", decoder)
     print("Clock reuse in postorder", totals)
     print("Setup plus table delivery", work)
     return work, totals

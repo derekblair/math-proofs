@@ -4363,8 +4363,11 @@ PDF rebuild are pending with the coordinator on bakkie.
 
 The [prefix replay](urm-slot-supply-audit.py) checked 2,029
 complete inputs and 23 truncations. Its 13 producer fixtures
-used slotted outlines as the suffix. Across 129 nodes the split
-cost 360 and the frame calls cost 17,095,174. Including marker
+passed the actual suffix to the [vertex name translator](urm-allocation-audit.py).
+The translator consumed 666 tree bits, preserved 1,218 dense
+bits and matched the 726 reference outline bits. Its 7,866 gates
+and 264 slot probes have a separate account. Across 129 nodes
+the split cost 360 and the frame calls cost 17,095,174. Including marker
 writes, dimensions, inspection and loads gives 18,027,756.
 The [packet replay](urm-offer-audit.py) used 13,071 synthetic
 packets and 925,763 producer proposal bits. The [combined
@@ -4395,7 +4398,7 @@ including 2,196 stamps and 102,122 field actions. With four
 suffix bits per table the largest selected reader sample used
 5,820 cells with two stale tag cells. Keeping all supplied
 tables and using a fresh tag gave a largest tree sample of
-46,852 cells.
+46,838 cells.
 
 The [elementary selector replay](urm-relay-audit.py) matched
 all nine heads at grouped boundaries on 15,240 scans, including

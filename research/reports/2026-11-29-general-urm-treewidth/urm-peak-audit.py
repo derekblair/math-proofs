@@ -9,9 +9,10 @@ from functools import cache
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
-spec = spec_from_file_location("load", Path(__file__).with_name("urm-feed-load-audit.py"))
-load = module_from_spec(spec)
-spec.loader.exec_module(load)
+spec = spec_from_file_location("slot", Path(__file__).with_name("urm-slot-supply-audit.py"))
+slot = module_from_spec(spec)
+spec.loader.exec_module(slot)
+load = slot.loads
 producer, frame, needle, fork = load.producer, load.frame, load.needle, load.fork
 head, snapshot, size = load.head, load.snapshot, needle.size
 
@@ -171,19 +172,11 @@ def main():
             body = bytes(i % 2 for i in range(b*(2+w)+m*(1+3*w)))
             observe(producer.frames.tagged(n, m, body), b, small, (1, 1), (0, 1, 0))
     print("Synthetic cuts", small)
-    for edges, bags in load.fixtures():
-        q = max((x for bag in bags for x in bag), default=-1)+1
-        tree = producer.link.radix.normalize(q, edges, bags, [None]+[0]*(len(bags)-1))
-        b = max(1, max(len(node.bag) for node in tree))
-        maps = producer.link.radix.fiber.schedule(tree, b)
-        v, s = max(1, q.bit_length()), max(1, len(edges).bit_length())+8
-        bits = producer.outline(tree, maps, v, len(tree)-1)+bytes(q*(q+1)//2*(4+s))
-        parsed, _, _, rest = producer.read(bits, q, b, v, s, len(tree))
-        assert not rest
-        _, tables = producer.produce(parsed, b, v, s, len(edges), Counter())
+    for bits, tag, _, _, parsed, tables in slot.supplied(Counter(), Counter()):
+        b = len(tag.live)
         rows = iter(tables)
         active = 3*b
-        tail = b"\1\1\0\1"
+        tail = slot.TAIL
         r = len(tail)
         k = producer.frames.keys.key_limit(b)
         states = (4*b+2)**(15*b+2)
@@ -205,7 +198,7 @@ def main():
         visit(parsed)
         assert next(rows, None) is None
         stats["trees"] += 1
-        source = len(bits)+2  # old suffix and two stale input cells
+        source = len(bits)+2  # named input and two stale cells
         observed = resident+max(source+4*b, source+b+active)
         assert observed <= source+allowance+4*b+2*(r+table_limit+load_limit)+1
         retained.update(tables=len(tables), packed_and_tails=resident)

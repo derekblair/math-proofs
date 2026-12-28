@@ -2436,8 +2436,11 @@ with the coordinator on bakkie.
 
 The [prefix replay](urm-slot-supply-audit.py) accepted 2,029
 complete inputs and rejected 23 truncations. On the 13 producer
-trees it used slotted outlines as suffixes. Setup and delivery
-cost 18,027,756. The [packet replay](urm-offer-audit.py) checked
+trees it passed the suffix to the [vertex name
+translator](urm-allocation-audit.py). All 726 slotted outline
+bits matched the reference and the 1,218 dense bits survived
+unchanged. Excluding translation, setup and delivery cost
+18,027,756. The [packet replay](urm-offer-audit.py) checked
 13,071 synthetic packets and all 925,763 producer proposal bits.
 The [combined filter](urm-align-audit.py) matched all 38,541
 verdicts and the accepted pop order, including 2,350 join visits
@@ -2451,7 +2454,7 @@ and shares the producer,
 bank and word cost routines. The [storage replay](urm-peak-audit.py)
 checked 48 producer schedules and 570 loads. With four suffix
 bits per packed table the largest selected tree sample was
-46,852 cells. These are finite model checks.
+46,838 cells. These are finite model checks.
 
 The [marked row replay](urm-feed-audit.py) inspected 215 pairs
 at four joins, restoring the tagged heads and generating the clock

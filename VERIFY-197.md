@@ -113,7 +113,7 @@ sequential replay is in progress.
 
 For four suffix bits per table the largest reader sample was
 5,820 cells with two stale tag cells. With a fresh tag, retained
-input and all supplied tables, the largest tree sample was 46,852.
+input and all supplied tables, the largest tree sample was 46,838.
 The combined replay compared verdicts and each accepted record
 in pop order, including the untouched suffix. All 38,080 discards
 left the stack unchanged. The fork and exits used 19,664,029 of
@@ -126,10 +126,14 @@ The packet replay initially reversed a restored word in Python.
 The combined oracle initially lacked count width for oversize
 synthetic layouts. After correcting the restore order and using
 a width that fits both the bag bound and the full synthetic
-layout, both replays passed. The producer fixtures use the earlier
-slotted outline as suffix. These comparisons share the producer,
-bank and serial word routines. They do not check the full named
-decoder or all head movements in a single execution.
+layout, both replays passed. The final prefix, storage and
+combined runs start from the same named inputs and use the
+same four-bit table suffix. The [translator](research/reports/2026-11-29-general-urm-treewidth/urm-allocation-audit.py)
+consumed 666 tree bits and preserved 1,218 dense bits. All
+726 slotted bits matched the bag maps. Translation is outside
+the sweep tally. These comparisons share the translator, producer,
+bank and serial word routines. They do not trace all head
+movements in a single execution.
 
 ### Static checks and coordinator handoff
 
