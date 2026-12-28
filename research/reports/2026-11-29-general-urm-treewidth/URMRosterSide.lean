@@ -46,8 +46,10 @@ theorem low (x : Bus d) :
 theorem pairTest_eq (i j : Token b m) :
     pairTest (slot a p w i) (slot a p w j) =
       ((paddedPair p w i j).value,pairFee (fieldWidth b n m) d) := by
+  have old := Mill.compareBits_eq (n := Nat.log 2 (max (7*b+1) (b+n+m+1)))
+    (Canon.rankBus p j) (Canon.rankBus p i)
   simp only [pairTest,slot,portCopy_eq,duplicate_eq,List.length_ofFn,low,
-    fieldWidth,Mill.compareBits_eq,paddedPair,Canon.ordered,forkFee,pairFee]
+    old,fieldWidth,Mill.compareBits_eq,paddedPair,Canon.ordered,forkFee,pairFee]
   congr 1 <;> omega
 
 theorem side_eq (u : Fin m → Fin q) (z : Fin (b+q) → Bus d) :

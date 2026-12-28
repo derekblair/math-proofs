@@ -1000,6 +1000,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMRosterPump \
         URMRosterPacked \
         URMDecisionJoin \
+        URMRosterSpool \
         URMRosterTree \
         URMDecisionAdmission \
         URMDecisionSolver \
