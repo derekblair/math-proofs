@@ -76,14 +76,15 @@ decreasing_by
 
 theorem Path.run_eq {s u : State} {j w : ℕ} (tr : Path s j w u) (stop : move u = none)
     (k p : ℕ) : run s k p = (u,k+j,p+w) := by
+  revert k p
   revert stop
-  induction tr generalizing k p with
+  induction tr with
   | nil =>
-    intro stop
+    intro stop k p
     rw [run]
     simp only [stop,add_zero]
   | cons go _ ih =>
-    intro stop
+    intro stop k p
     rw [run]
     simp only [go]
     rw [ih stop]
