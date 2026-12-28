@@ -37,7 +37,7 @@ theorem serialAdd_eq (w n m : ℕ) (i : Fin b) (u : State b) :
     serialAdd w n m i u = emitAdd w n m i u := by
   funext z
   by_cases h : u.2.2.1 i = true
-  · simp only [serialAdd,emitAdd,h,if_true]
+  · simp only [serialAdd,emitAdd,if_pos h]
   · simp only [serialAdd,emitAdd,if_neg h]
     apply congrArg (emitFixed w n (m := m) (u,0,1))
     apply feed_value

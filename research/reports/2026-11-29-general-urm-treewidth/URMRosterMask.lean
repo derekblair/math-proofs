@@ -58,7 +58,7 @@ theorem written (xs : List α) (t : List Bool) (p : ℕ) :
     (write enable test xs t p).1.length = t.length + 2*xs.length := by
   induction xs generalizing t p with
   | nil => simp [write]
-  | cons x xs ih => rw [write,ih,List.length_cons,List.length_cons,List.length_cons]; omega
+  | cons x xs ih => simp only [write,ih,List.length_cons] <;> omega
 
 variable (encode : I → α) (mask : I → Bool) (ref : I → Output Bool) (fee : ℕ)
     (en : ∀ i, enable (encode i) = mask i)
@@ -82,9 +82,8 @@ include en ok in
 theorem folded (xs : List I) :
     fold enable test (xs.map encode) =
       ((checkAll (guardTest mask ref) xs).value,xs.length*(fee+13)+2) := by
-  unfold fold
-  rw [Step.read_eq,suffix enable test encode mask ref fee en ok xs [] 0]
-  simp only [play,zero_add,add_assoc]
+  simp only [fold,Step.read_eq,suffix enable test encode mask ref fee en ok xs [] 0,
+    play,zero_add,add_assoc] <;> rfl
 
 theorem masked {b q : ℕ} (a : Fin b → Bool) (encode : Token b q → α)
     (ref : Token b q → Output Bool) (fee : ℕ)
