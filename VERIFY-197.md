@@ -17,7 +17,7 @@ On nibbles, fetch and the requested hard reset to
 [e1bf79c81e0666fd3a6c65a3103c944c33faf71e](https://github.com/derekblair/math-proofs/commit/e1bf79c81e0666fd3a6c65a3103c944c33faf71e)
 left the worktree clean. Checkpoints went to `research/general-urm-treewidth-ethtight`.
 GitHub reported [PR #197](https://github.com/derekblair/math-proofs/pull/197)
-open and draft at `261bcb40a2f9a36eff5d19dbdadc3ab04f249fff`.
+open and draft at the last Lean edit `3e748b8e2eaccb7f367cf731f986cceed944abaa`.
 
 ### New proof drafts
 
@@ -105,6 +105,7 @@ physical machine.
 | `2d4011daf1`, `051c9e1673` | Revised paper and both reports |
 | `ea6296fa0b`, `1d3ca6fd32` | Verification notes and explicit payload port names |
 | `4dd2875342`, `261bcb40a2` | Restored table passes, callback order, scheduled work and replay |
+| `eca141b0ef`, `16a03bb84a`, `3e748b8e2e` | Reports, combined producer check and simplification of the pulse proof |
 
 ### Finite checks on nibbles
 
@@ -118,8 +119,13 @@ physical machine.
 
 The complete reader also checked 69 round trips on the producer
 tables, including 752 frame calls and 1,140 units of marker work.
-Six additional schedules included empty tables. Callback and tape
-handoffs remain grouped.
+Six additional schedules included empty tables. The combined replay
+used the returned words and cached compatibility bits for the
+serial tests. It matched group and visit counts, all verdicts and
+retained code order against the producer and reference circuit.
+After a stale right-child variable in the first combined run was
+corrected, every group also passed the setup and test cost bound.
+Callback and tape handoffs remain grouped.
 
 The first integer oracle failed on oversize synthetic rows.
 The corrected reference checks the circuit's $(d+1)$-bit count

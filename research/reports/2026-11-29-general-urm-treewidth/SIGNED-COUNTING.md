@@ -4302,9 +4302,16 @@ cases with $h<2^d$. In 37 oversized cases a counter wrapped.
 | Join | 27,271 | 37 | 27,234 | 103,129,815 | 933,374,174 |
 | Total | 38,541 | 461 | 38,080 | 131,967,490 | 1,198,118,034 |
 
-The serial results and retained code order agreed with the
-earlier circuit. The work column excludes inspection, loads and
-dimension setup. These replays share the producer and encodings.
+The serial tests took their payloads and cached bits from the
+scheduled passes. The reference circuit used separate encodings
+of the same child rows. Every verdict and the retained code order
+agreed. Group multiplicities and proposal counts matched the
+producer on each fixture. The work column excludes inspection,
+loads, dimension setup and markers. Loads, dimensions and markers
+added 197,850 units for insertion and 598,243 for joins. The
+serial tests plus these three items fit 224 times the earlier
+gate count in every group. Pair inspection was counted separately.
+These replays share the producer and encodings.
 The serial comparison uses the word cost formulas for copies,
 turns and addition. The individual mask transitions have their
 own finite check. No single replay traces all head movements.

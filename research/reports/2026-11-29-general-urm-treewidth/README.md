@@ -2362,8 +2362,9 @@ payload bits for 637,890 units, plus 157,063 for generating both
 dimensions and 1,140 for the marker writes.
 The [serial
 admission replay](urm-roster-audit.py) checked 32,764 mask runs,
-including 10,920 truncated tapes. Against the earlier circuit it
-matched all 11,270 insertion and 27,271 join proposals, accepting
+including 10,920 truncated tapes. It used the payloads and
+compatibility bits delivered by the table passes. Against the
+earlier circuit it matched all 11,270 insertion and 27,271 join proposals, accepting
 424 and 37 respectively. The tests cost 1,198,118,034 units
 excluding inspection, loads and setup. The replay shares the earlier producer
 and uses word cost formulas. Separately, 9,000 synthetic rows
