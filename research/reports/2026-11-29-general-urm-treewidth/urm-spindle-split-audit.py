@@ -59,7 +59,7 @@ def pop_zero(h):
     return (0, 1) if bit is None else (bit, 3)
 
 
-def split(timer, word, z, totals):
+def split(timer, word, z, totals, *, saved=None):
     """Consume one socket copy and place the three outputs on separate heads."""
     t, x = tuple(timer.live), tuple(word.live)
     d, a = len(t), len(x)
@@ -67,7 +67,9 @@ def split(timer, word, z, totals):
     _, p = pop_zero(timer)
     _, q = pop_zero(timer)
     bit, r = pop_zero(word)
-    flag, saved, fresh, held, ordered = (Head() for _ in range(5))
+    saved = Head() if saved is None else saved
+    assert not saved.live and not saved.free
+    flag, fresh, held, ordered = (Head() for _ in range(4))
     flag.put(bit)
     work = p+q+r+2
     assert work == 11-2*(2-min(2, d))-2*(a == 0)
@@ -92,6 +94,50 @@ def split(timer, word, z, totals):
     totals.update(splits=1, slice_work=work, empty=not a, short_clock=d < 2,
                   missing=missing, residues=bool(word.live))
     return flag, ordered, word, work, cells(flag, *heads)
+
+
+class Ports:
+    """Accumulate the scope of the second Lean counter on one play."""
+
+    def __init__(self, c, d):
+        self.work = 0
+        self.stats = Counter()
+        self.cap = 5*(18*d+3+4+17*d+2+3*(3*d+1)+6)+5*(18*c+3)+6*(12*c+4)+8*(3*c+1)+20
+        self.edge = 18*d+3+4+17*d+2+3*(3*d+1)+6+(12*c+4)+2*(3*c+1)
+        assert d <= c and self.cap <= 512*(c+1)
+
+    def copy(self, word):
+        x = Head(word)
+        y, fee = fork(x, lambda last, bit: bit, self.stats)
+        self.work += fee
+        return x.live, y.live
+
+    def cut(self, timer, word, z):
+        bit, key, mass, fee, _ = split(Head(timer), Head(word), z, self.stats)
+        self.work += fee
+        return bit.live.popleft(), key.live, mass.live
+
+    def edge_word(self, timer, base, offer, z):
+        if offer is None:
+            self.work += drain(Head(timer))
+            return base
+        scratch = Head()
+        bit, key, mass, fee, _ = split(Head(timer), Head(base), z, self.stats, saved=scratch)
+        row = Head(offer)
+        _, pop = pop_zero(row)
+        self.work += fee+pop+turn(row, scratch)+turn(scratch, mass)
+        self.work += drain(bit)+drain(key)
+        assert not scratch.live
+        z["edge_updates"] += 1
+        return mass.live
+
+    def assemble(self, flag, key, coeff):
+        x, tmp, dst = Head(key), Head(), Head(coeff)
+        price = turn(x, tmp)+turn(tmp, dst)
+        price += turn(Head(deque([flag])), tmp)+turn(tmp, dst)
+        assert not tmp.live and price == 10*(len(x.free)+1)+4
+        self.work += price
+        return dst.live
 
 
 def exhaustive():

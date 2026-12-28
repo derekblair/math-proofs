@@ -2,8 +2,8 @@
 
 Reuse the raw arithmetic, program reader and index walks. Check each physical
 capture against the first selected slice, and each solve against the sequential
-interpreter. The meter covers file access and control, excluding arithmetic,
-score splits and the observation of an unread program suffix.
+interpreter. Separate meters cover file access and control, then score
+splits, copies and assembly. Arithmetic and suffix observation are excluded.
 """
 from collections import Counter, deque
 from functools import partial
@@ -19,6 +19,9 @@ spec.loader.exec_module(pick)
 raw, index, turn, cells = pick.raw, pick.index, pick.turn, pick.cells
 Head = raw.Head
 session = index.session
+spec = spec_from_file_location("ports", Path(__file__).with_name("urm-spindle-split-audit.py"))
+ports = module_from_spec(spec)
+spec.loader.exec_module(ports)
 
 
 class Pack:
@@ -129,16 +132,17 @@ def small():
 def play(program, bank, kit, z, *, report=None):
     cell, edges, socket, steps = kit
     c, m, d, r = map(len, kit)
-    timers = raw.serial.Tapes()
-    cell, cell_scan = timers.fork(cell)
-    socket, socket_scan = timers.fork(socket)
-    assert timers.extra == 18*(c+d)+6
+    clocks = ports.Ports(c, d)
+    cell, cell_scan = clocks.copy(cell)
+    socket, socket_scan = clocks.copy(socket)
+    assert clocks.work == 18*(c+d)+6
     registers, sockets = Pack(cell_scan, deque()), Pack(socket_scan, bank.src)
     heads = registers.heads+sockets.heads
     initial = cells(*heads)
     source, saved = Head(program.src), Head(program.saved)
     future, past, trace = Head(steps), Head(), []
-    fork = raw.serial.Tapes().fork
+    meter = ports.Ports(c, d)
+    fork = meter.copy
 
     def field(timer):
         return program.field(timer, z, free=([], source.free, saved.free, [], [], []))
@@ -153,12 +157,11 @@ def play(program, bank, kit, z, *, report=None):
 
     def lookup(base, flags, regs):
         nonlocal socket
+        start = meter.work
         socket, copy = fork(socket)
         offer = sockets.capture(flags, z)
-        if offer is not None:
-            offer.popleft()
-            base = raw.prepend(offer, raw.parts(copy, base, z)[2])
-            z["edge_updates"] += 1
+        base = meter.edge_word(copy, base, offer, z)
+        assert meter.work-start <= meter.edge
         assert len(registers.source.live) == len(regs)*c
         hit = registers.capture(regs, z)
         if hit is not None:
@@ -168,6 +171,7 @@ def play(program, bank, kit, z, *, report=None):
 
     ticks = 1
     while future.get() is not None:
+        start = meter.work
         j = len(trace)
         assert cells(*heads) <= initial+7*(3*j*m*d+j*(j-1)*c)+2*j*c
         (skip, alt), _ = field(raw.marks(2))
@@ -177,7 +181,9 @@ def play(program, bank, kit, z, *, report=None):
         x, y = lookup(base, mask, regs), lookup(*right)
         socket, left_clock = fork(socket)
         socket, right_clock = fork(socket)
-        prod, best = raw.operate(raw.parts(left_clock, x, z), raw.parts(right_clock, y, z), z)
+        with patch.object(raw, "pack", meter.assemble):
+            prod, best = raw.operate(meter.cut(left_clock, x, z), meter.cut(right_clock, y, z), z)
+        assert meter.work-start <= meter.cap
         value = raw.mix_words(alt, best, prod)
         bypass = sockets.capture(again, z)
         live = seed.popleft()
@@ -203,24 +209,62 @@ def play(program, bank, kit, z, *, report=None):
     assert registers.work+sockets.work == z["pick_work"]
     assert ticks == 5*r+1 and rewind == 5*consumed+1 and release == 3*r*c+1
     assert z["push_work"] == (10*c+2)*(r+1)
+    assert meter.work <= r*meter.cap+meter.edge
+    z.update(port_work=meter.work, port_limit=(r+1)*meter.cap)
     readers = raw.reader_bill(z, m, r)
-    used = readers["reader_work"]+timers.extra+z["push_work"]+ticks+rewind+release
-    limit = (readers["reader_limit"]+timers.extra+(10*c+2)*(r+1)
+    used = readers["reader_work"]+clocks.work+z["push_work"]+ticks+rewind+release
+    limit = (readers["reader_limit"]+clocks.work+(10*c+2)*(r+1)
              +5*r+1+5*z["reads"]+1+3*r*c+1)
     reserve = 64*(z["reads"]+z["writes"]+r+2)
     assert used <= limit <= reserve
-    z.update(file_work=used, file_limit=limit, file_reserve=reserve, timer_forks=timers.extra,
+    z.update(file_work=used, file_limit=limit, file_reserve=reserve, timer_forks=clocks.work,
              tick_work=ticks, rewind_work=rewind, release_work=release)
     if report is not None:
         report.update({key: z[key] for key in ("file_work", "file_limit", "file_reserve", "timer_forks",
-                      "tick_work", "rewind_work", "release_work", "push_work", "repeat_picks")})
+                      "tick_work", "rewind_work", "release_work", "push_work", "repeat_picks",
+                      "port_work", "port_limit")})
     return trace, suffix, (cell, edges, socket, past.live)
+
+
+class Supply(index.Supply):
+    """Use the same play for the answer and both meters."""
+
+    def start(self, selector, totals):
+        p = ports.Ports(len(self.cell), len(self.socket))
+        answer, data = p.copy(self.solve(self.bank, totals))
+        self.socket, timer = p.copy(self.socket)
+        bit, key, mass, fee, _ = ports.split(Head(timer), Head(data), Counter(), p.stats)
+        p.work += fee+ports.drain(bit)+ports.drain(mass)
+        assert p.edge+p.work <= p.cap
+        self.objective, self.selector = key.live, deque(selector)
+        totals.update(target_work=p.work)
+        return list(answer)
+
+    def probe(self, q, d, totals):
+        p = ports.Ports(len(self.cell), len(self.socket))
+        expected = raw.ribbon.index.changed(len(self.objective), list(self.bank.src),
+                                            list(q), list(d), Counter())
+        bits, self.socket, h = index.patch_bits(self.socket, self.bank, q, d, totals)
+        assert list(bits) == expected and self.bank_timer == raw.marks(h)
+        trial = raw.Tape(bits)
+        word = self.solve(trial, totals)
+        self.socket, timer = p.copy(self.socket)
+        fields = p.cut(timer, word, Counter())
+        self.objective, w = p.copy(self.objective)
+        self.selector, k = p.copy(self.selector)
+        assert p.edge+p.work <= p.cap
+        totals.update(probes=1, filter_work=p.work, disabled=not fields[0],
+                      lower_score=fields[0] and fields[1] != w)
+        result = index.filter_core(w, k, fields)
+        self.paid += 64*(h+1)
+        index.release(trial, h)
+        return result
 
 
 def checked_session(channels, rank, value, selected, totals):
     """Check the sum separately on each query, including guard failures."""
     z = Counter()
-    with patch.object(raw, "play", partial(play, report=z)):
+    with patch.object(raw, "play", partial(play, report=z)), patch.object(index, "Supply", Supply):
         result = session(channels, rank, value, selected, z)
     bank = z["fork_replay"]+8*z["bank_reads"]+z["replays"]
     used = z["file_work"]+bank
@@ -238,7 +282,11 @@ def checked_session(channels, rank, value, selected, totals):
         z["marker_work"] = 7*m+3+m*(24*m+5)+3*(2*m+1)+1
     control = setup+z["marker_work"]+z["disabled_work"]
     assert control+used <= control+z["file_reserve"]+z["bank_reserve"] == z["paid"]
+    second = z["port_work"]+z["target_work"]+z["filter_work"]
+    assert second <= z["port_limit"] <= 8*z["file_reserve"]
+    assert control+used+second+z["additional"] <= 18*z["paid"]
     totals.update(z)
+    totals.update(all_ports=second, both=control+used+second)
     totals.update(file_bank=used, bank_work=bank, setup_work=setup, session_work=control+used)
     return result
 
