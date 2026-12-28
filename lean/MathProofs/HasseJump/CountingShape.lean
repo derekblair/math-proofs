@@ -20,7 +20,8 @@ def merge (z : List Bool × List ℕ) := (restore z.2 z.1).map R.combine
 
 theorem merge_correct (xs : List T.I) :
     merge R (((xs.map R.queries).flatten).map U.answer,shape R xs) = xs.map T.answer := by
-  have eq : shape R xs = (xs.map R.queries).map List.length := by rw [List.map_map]; rfl
+  have eq : shape R xs = (xs.map R.queries).map List.length := by
+    simp only [shape,List.map_map,Function.comp_def]
   rw [eq]
   exact WordTable.evaluate_correct R xs
 
