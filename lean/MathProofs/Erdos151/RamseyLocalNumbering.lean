@@ -35,8 +35,11 @@ theorem full (gs : List (Good P)) (codes : List ℕ)
 theorem part (gs : List (Good P)) (codes : List ℕ)
     (ok : aligned g n (gs.map Subtype.val) (chunk g k d t lo hi (allRows g)) codes = true) :
     Part P k (d+1) t n g lo hi := by
-  have sub : validTests g (allRows g) = true :=
-    List.all_eq_true.mpr fun _ i => decide_eq_true i
+  have sub : validTests g (allRows g) = true := by
+    unfold validTests
+    apply List.all_eq_true.mpr
+    intro z i
+    exact decide_eq_true i
   exact fun ys i l r => from_list (gs := gs)
     (lookup ok (mem_chunk (lo := lo) (hi := hi) sub ys i l r))
 

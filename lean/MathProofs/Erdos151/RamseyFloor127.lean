@@ -18,7 +18,8 @@ theorem Thin.cut26_at_six (h : Thin A S 8) (i : v ∈ S)
   obtain ⟨_,even⟩ := mass_even A (dual A S v)
   by_contra! small
   obtain ⟨g,u,f,r⟩ := window74 (h.away i) q (by omega)
-  exact (not_lt_of_ge d) (r.spoke_bound h i (d := 6) u)
+  change ActiveCuts.RowMasks.spokeCheck 7 6 g = true at u
+  exact (not_lt_of_ge d) (r.spoke_bound h i u)
 
 theorem Thin.bound127 (h : Thin A S 8) (n : S.card = 34) : 254 ≤ mass A S := by
   have low := h.bound126 n
@@ -26,7 +27,9 @@ theorem Thin.bound127 (h : Thin A S 8) (n : S.card = 34) : 254 ≤ mass A S := b
   by_contra! small
   have two := h.two_cuts74 n (by omega)
   obtain ⟨x,m⟩ := card_pos.mp (show 0 < (S.filter (cut74 A S)).card by omega)
-  obtain ⟨i,d,c⟩ := mem_filter.mp m
+  obtain ⟨i,cut⟩ := mem_filter.mp m
+  unfold cut74 at cut
+  obtain ⟨d,c⟩ := cut
   have := dual_size (G := A) i
   have := h.cut26_at_six i (by omega) (by omega)
   omega
