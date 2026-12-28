@@ -12311,4 +12311,190 @@ The charge assumes a supplied capacity word and bias.
 It leaves the other controller arithmetic and storage,
 page conversion, temporary page and solver memory open.
 \endgroup
+
+\page{Pruning both steps before discovering walks}
+\begingroup\small
+We now return to the separate profile schedule of
+Sections 239--242. The host is a loopless directed graph
+on $n$ vertices with raw length $e$. Repetitions count
+toward $e$, but degrees and walks use distinct arcs.
+The two endpoints have roles $s,t$. Each of the $p$
+middle roles needs an arc from the source and an arc
+to the sink. All weights are signed integers of
+magnitude at most $M\ge1$.
+
+Use the degree survey of Section 221. Let $X$ contain
+vertices of outdegree at least $p$ with nonzero source
+weight. Define $Y$ by indegree at least $p$ and nonzero
+sink weight. Let $U$ contain vertices of positive degree
+in both directions with at least one nonzero middle
+weight. Keep the listed occurrences in
+\[
+                   (X\times U)\cup(U\times Y).
+\]
+Every nonzero injection term survives. Deleting edges
+cannot create a new term. This argument holds assignment
+by assignment, so it applies to every pin even if the
+signed total vanishes (\code{entry\_eq}).
+
+\head{Counting the remaining walks.}
+For a fixed triple of masks write $[P]S$ for $S$ if
+$P$ holds and the empty set otherwise. At vertex $a$ set
+\[
+ \begin{aligned}
+ I_a&=([a\in U]X\cup[a\in Y]U)\setminus\{a\},\\
+ O_a&=([a\in X]U\cup[a\in U]Y)\setminus\{a\}.
+ \end{aligned}
+\]
+The remaining count $W'$ is at most both $W$ and
+$\sum_a|I_a||O_a|$. With the masks held fixed the complete
+loopless host attains the latter bound. For disjoint masks
+it reduces to $|X||U||Y|$.
+
+Let $H=\ell(n)$ and $f$ be the retained raw length.
+After the survey and mask construction, the filter costs
+\[
+          n+e\bigl(H+4(H+2)+5\bigr)+f(H+1).
+\]
+This includes four flag reads per occurrence. The new
+template estimate uses $W'$ with the original allowance
+$2er+nT$ (\code{writePruned\_tail}).
+\endgroup
+
+\page{A single formula for an endpoint rectangle}
+\begingroup\small
+A second route keeps the original graph. Choose arbitrary
+bits $D_x$ and let $B$ be the adjacency matrix with
+diagonal $D$. Label each vertex $x$ by a representative
+$Lx$ of its row in $B$ and independently by a
+representative $Rx$ of its column. Equal rows can carry
+different weights. Row and column classes may cross.
+
+For a pair $(i,j)$ in the product of the two label images,
+form the following rows of variables, with zero outside
+each displayed mask.
+\[
+ \begin{array}{ll}
+  z_{s,x} & Lx=i,\\
+  z_{t,y} & Ry=j,\\
+  z_{k,a} & B_{ia}B_{aj}=1\quad(1\le k\le p).
+ \end{array}
+\]
+Run the collision recurrence on \emph{all} $p+2$ rows
+over the entire vertex set. Sum these formulas over the
+label pairs.
+
+\head{Identity.}
+Fix an assignment with endpoints $x,y$ and middle
+images $a_k$. If any two images coincide the recurrence
+excludes the assignment. Otherwise the endpoint masks
+leave only the pair $(Lx,Ry)$. At this pair,
+\[
+      B_{Lx,a_k}=B_{x,a_k}=A_{x,a_k},\qquad
+      B_{a_k,Ry}=B_{a_k,y}=A_{a_k,y}.
+\]
+The last equality in each chain uses distinct images,
+so the changed diagonal cannot alter the term. This proves
+the polynomial identity \code{Plan.Sound.value\_eq}
+over any commutative ring. The augmented matrix is used
+only for the masks.
+
+Apply the same identity in the square-zero extension
+marking a single input coordinate. Its first-order
+coefficient gives the corresponding scaled derivative,
+hence the pinned sum. The reverse sweeps compute all
+these coordinates together. They require neither
+division by a weight nor invariance of the weights under
+a vertex permutation.
+\endgroup
+
+\page{One stack for the rectangle sweeps}
+\begingroup\small
+Let $l,r'$ be the numbers of row and column labels.
+The volume for this schedule is
+\[
+                        V=(n+1)lr'.
+\]
+Write $q=p+2$ and $c_q=\code{coefficient}(q)$.
+A masked entry is a literal zero or a leaf. Its emitted
+length is at most two and its highest scratch offset
+is zero. The bounds for the collision recurrence give a
+highest offset at most $3q$ and length at most
+$(n+1)(c_q-7)$ per pair. Allocate $(n+1)c_q$ frames.
+Only one pair needs them at a time.
+
+\head{One residue.}
+Take the register and frame widths $a,L$ of Section 239
+at arity $q$. These cover the two files with $(2+p)n$
+input coordinates and $3q+1$ scratch registers each.
+The prime width $b$ and the reconstruction bound still
+use the original arity $p$. Let
+\[
+ R=a+b+1,\qquad E=L+2+3a+2b+1,\qquad
+ P_b=2(b+1)+4(b+1)b .
+\]
+The price for one forward and reverse instruction is
+$S=3P_b+9R+2E+2(L+1)$. A segment adds $R+L+2$ for
+the boundary and seed, and one more unit for the series
+loop. Since $R+L+3\le S$, the segment charges together
+fit $Vc_qS+1$ (\code{Plan.sum\_fee}). Scale each input
+adjoint only after finishing all segments.
+
+\head{Over all primes.}
+Charge the three masks once at
+\[
+       J_H=2(2H+1)+4(H+1)+2H+3(H+2)+2
+\]
+per volume unit. With $t$ prime requests the resulting
+budget is exactly a common term plus $V(J_H+tc_qS)$
+by \code{Plan.affine}. The common term includes frame
+initialization, screening, register setup, conversion,
+reconstruction and dense delivery. The signed writer
+returns the original $(2+p)n$ entries.
+\endgroup
+
+\page{Discovering and checking the label maps}
+\begingroup\small
+For any chosen diagonal the augmented lists have at
+most $e+n$ entries. Their order and multiplicities need
+no promises. First prepare the distinct outgoing keys.
+Traverse the sources in decreasing order and prepend the
+source to the incoming list at every distinct target.
+Each resulting column lists its sources once in increasing
+order. Transposing again gives canonical row lists.
+Each scatter visits only the distinct neighbors of the
+current source. The filter over all possible identifiers
+in \code{transpose\_eq} specifies the result.
+
+\head{Interning.}
+Encode a list by concatenating the $H$ low-bit-first bits
+of each identifier. For $n>0$, $H>0$ and the bit blocks
+determine the entries uniquely. At order zero there are no
+vertices to name. A binary trie stores a terminal label
+even at an internal node. This distinguishes a list from
+any proper extension, including when the list is empty.
+Insert in reverse vertex order, then look up each key.
+For lists with $a$ entries in total the two passes cost
+\[
+                  2(aH+n)+2aH+n(H+1).
+\]
+The terms count node visits, traversal of the key bits
+and writing the labels. Use separate tries for the two
+orientations. Equal supports now have exactly the same
+label. Any valid alternative must preserve the canonical
+label at each representative, so its image in either
+orientation is at least as large (\code{canonical\_min}).
+
+\head{Validation and choice.}
+For proposed maps, check the distinct degrees against
+those at the representatives. For each augmented arc
+$(x,y)$ probe $(Lx,y)$ and $(x,Ry)$. These inclusions
+and equal sizes are necessary and sufficient for valid
+maps. Count $W'$ from the filtered degrees. Use the
+rectangle sweep exactly when validation succeeds and
+$V\le W'$. Otherwise use the filtered template.
+The comparison precedes job construction. It minimizes
+the two volume measures on valid maps. The per-unit
+prices of the routes can differ.
+\endgroup
 \end{document}
