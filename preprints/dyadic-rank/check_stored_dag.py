@@ -9,6 +9,7 @@ from collections import Counter
 from itertools import permutations
 from random import Random
 
+from check_archive import bank
 from check_pair import factor
 from check_segments import pack, restore, unpack
 from check_stored_jet import hosts, literal
@@ -75,10 +76,18 @@ def compile_pairs(graph, p, stats):
     assert all(("mul", x, n+y) in table for x, y in eligible)
     if p == 3:
         for r, scale in ((1, 1), (2, 7)):
-            if all(pairs[x]+load[x] <= scale for x in range(n)):
-                quota = r*sum(map(len, graph))+(n+1)*scale
-                assert bound <= quota*(3+factor(p, 2))
+            quota = r*sum(map(len, graph))+(n+1)*scale
+            paid = [pairs[x]+load[x] for x in range(n)]
+            excess = sum(max(0, paid[x]-r*len(graph[x])) for x in range(n))
+            if all(z <= scale for z in paid):
+                assert excess <= n*scale
                 stats["local"] += 1
+            if excess <= n*scale:
+                assert sum(paid) < quota
+                stats["excess"] += 1
+            if sum(paid) < quota:
+                assert bound <= quota*(3+factor(p, 2))
+                stats["aggregate"] += 1
     stats.update(programs=1, instructions=len(code), eligible=len(eligible),
                  sets=len(sets), mass=mass, repeated_sets=len(eligible)-len(sets))
     return code, bound
@@ -132,8 +141,26 @@ def sweep(code, inputs, q, stats):
     return file[base], [v*adj[i] % q for i, v in enumerate(inputs)]
 
 
+def reconstruct(code, inputs, radius, pins, stats):
+    """One shared mixed radix with a signed shift, including radius zero."""
+    t = (2*radius).bit_length()
+    primes = bank(max(1, t))[:t]
+    assert len(primes) == t
+    modulus, values = 1, [0]*len(inputs)
+    for q in reversed(primes):
+        _, residues = sweep(code, inputs, q, stats)
+        inverse = pow(modulus, -1, q)
+        for i, v in enumerate(residues):
+            values[i] += modulus*((v+radius-values[i])*inverse % q)
+        modulus *= q
+        assert values == [(v+radius) % modulus for v in pins]
+    assert modulus > 2*radius and [v-radius for v in values] == pins
+    stats.update(profiles=1, outputs=len(pins), empty=t == 0)
+
+
 def main():
     rng, stats = Random(92182), Counter()
+    crt = Counter()
     for graph in hosts(rng):
         n = len(graph)
         for row in graph:
@@ -143,6 +170,7 @@ def main():
             rows = [[rng.randrange(-2, 3) for _ in graph] for _ in range(p+2)]
             total, pins = literal(graph, rows, stats)
             inputs = sum(rows, [])
+            reconstruct(code, inputs, (2*n)**(p+2), pins, crt)
             for q in (2, 3, 17):
                 y, v = sweep(code, inputs, q, stats)
                 assert y == total % q and v == [x % q for x in pins]
@@ -150,6 +178,7 @@ def main():
                 assert fee(b, len(inputs)+len(code)-1, len(code)) <= fee(b, len(inputs)+limit, limit)
     assert all(stats[k] for k in ("negative", "cancelled", "local", "repeated_sets", "reused"))
     print("Interned pair programs:", dict(stats))
+    print("Signed reconstruction:", dict(crt))
     for c in (1, 2, 3):
         p, m = 3, 26*c+2
         graph = [list(range(p, p+m)) for _ in range(p)]+[list(range(p)) for _ in range(m)]
