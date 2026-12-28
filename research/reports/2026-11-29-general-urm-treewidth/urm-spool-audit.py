@@ -159,6 +159,46 @@ def compare(tree, tail, totals, expected=None):
     totals.update(trees=1, work=work, description=len(script), pile=sum(map(len, piles)))
 
 
+def check_heads():
+    """Start each head at its first free cell. Popping leaves the old data intact."""
+    def words(n):
+        return [bytes(xs) for k in range(n+1) for xs in product(range(2), repeat=k)]
+
+    def tagged(bits):
+        return bytes(b for x in bits for b in (1, x))
+
+    tails = words(2)
+    dirt = (b"", b"\0\1\1", b"\1\0"*6)
+    counts = Counter()
+    for mode in ("plain", "marked", "marks"):
+        unary = mode == "marks"
+        fields = [b"\1"*n for n in range(6)] if unary else words(5)
+        for xs in fields:
+            packet = (xs if unary else tagged(xs))+b"\0"
+            output = xs[::-1] if mode == "plain" else tagged(xs[::-1])
+            for a, b, garbage, scratch in product(tails, tails, dirt, dirt):
+                src = stream.HeaderTape(b"", (packet+a)[::-1]+garbage)
+                src.head = len(packet)+len(a)
+                dst = stream.HeaderTape(b[::-1], scratch)
+                while True:
+                    flag = src.pop()
+                    src.stats["tests"] += 1
+                    if not flag:
+                        break
+                    dst.push(1 if unary else src.pop())
+                    if mode != "plain":
+                        dst.push(1)
+                assert src.head == len(a) and src.cells == (packet+a)[::-1]+garbage
+                assert dst.head == len(output)+len(b)
+                assert dst.cells == (output+b)[::-1]+scratch[len(output):]
+                assert src.stats == Counter(reads=len(packet), left=len(packet), tests=len(xs)+1)
+                assert dst.stats == Counter(writes=len(output), right=len(output))
+                work = sum(src.stats.values())+sum(dst.stats.values())
+                assert work == (9 if mode == "marked" else 7)*len(xs)+3
+                counts[mode] += 1
+    print("Two-head transfers", counts)
+
+
 def synthetic():
     leaf = ([], [])
     totals = Counter()
@@ -246,6 +286,7 @@ def replay(lex):
 
 
 if __name__ == "__main__":
+    check_heads()
     synthetic()
     array = replay(True)
     gap = replay(False)

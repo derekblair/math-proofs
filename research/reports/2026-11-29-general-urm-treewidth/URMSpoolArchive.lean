@@ -47,8 +47,7 @@ theorem rawFrame_eq (xs : List (State b)) :
     induction xs with
     | nil => rfl
     | cons u us ih =>
-      rw [List.map_cons,List.flatMap_cons,ih]
-      rfl
+      rw [List.map_cons,List.flatMap_cons,ih] <;> rfl
   simp only [rawFrame,series,List.length_map,eq]
 
 theorem seal_body (i : ℕ) (xs s t : List Bool) (n : ℕ) :
