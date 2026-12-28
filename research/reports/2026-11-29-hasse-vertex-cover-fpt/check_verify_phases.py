@@ -341,6 +341,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_guided.py", driver["REPORT"] / "check_first_rows.py",
                      driver["REPORT"] / "check_band_states.py", driver["REPORT"] / "check_penultimate_rows.py",
                      driver["REPORT"] / "check_address_tags.py", driver["REPORT"] / "check_tag_pattern.py",
+                     driver["REPORT"] / "check_issued_ranges.py",
                      driver["REPORT"] / "check_word_runs.py", driver["REPORT"] / "check_word_path.py",
                      *driver["REPORT"].glob("check_paired*.py"),
                      *driver["REPORT"].glob("check_edge*.py"), *driver["REPORT"].glob("check_grid*.py"),
@@ -1292,6 +1293,35 @@ class ReceiptTests(TestCase):
         self.assertEqual(boundary_coverage(False), 4905600)
         self.assertEqual(boundary_coverage(True), 82561248)
         self.assertEqual(boundaries(False), boundaries(True)[:600])
+
+    def test_union_of_issued_ranges(self):
+        from check_issued_ranges import uncovered
+        from itertools import product
+        for n in range(6):
+            ranges = [(a, b) for a in range(n+1) for b in range(a, n+1)]
+            for xs in product(ranges, repeat=3):
+                missing = list(uncovered(n, xs))
+                self.assertTrue(all(b < c for (_, b), (c, _) in zip(missing, missing[1:])))
+                self.assertEqual([k for a, b in missing for k in range(a, b)],
+                                 [i for i in range(n) if not any(a <= i < b for a, b in xs)])
+        for span in [(-1, 3), (4, 2), (4, 7)]:
+            with self.assertRaises(AssertionError):
+                list(uncovered(6, [span]))
+
+    def test_issued_range_receipts(self):
+        from check_issued_ranges import predictions, result
+        check = driver["check_issued_ranges"]
+        self.assertEqual(result(False)[1:5:2], (9182843, 7037))
+        self.assertEqual(result(True)[1:5:2], (140540384, 113347))
+        self.assertEqual(result(True)[4:], (1092163, result(True)[0]-95))
+        for full in (False, True):
+            data = "\n".join(predictions(full))
+            check(data, full=full)
+            with self.assertRaises(ValueError):
+                check(data, full=not full)
+            for field in ("terms", "steps", "distinct", "missing"):
+                with self.assertRaises(ValueError):
+                    check(data.replace(f" {field} ", f" {field} 9", 1), full=full)
 
     def test_boundary_receipts(self):
         from check_paired_scans import boundaries

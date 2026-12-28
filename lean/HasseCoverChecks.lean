@@ -53,6 +53,7 @@ import HasseRecorderFile
 import HasseRecorderIndex
 import HasseScanWindow
 import HasseScanBoundary
+import HassePairedCoverage
 import HasseConstantSpan
 import HasseEventStop
 import HasseEventHalt
@@ -2560,15 +2561,36 @@ def runString (xs : List ℕ) : String :=
 def reportLiteral (offset : ℕ) (xs : List ℕ) : IO Unit := do
   IO.println s!"PairedLiteral {offset} {runString xs}."
 
+abbrev Windows := IO.Ref Issued.Ranges
+
+/-- Record only actions actually issued. A repeated strip moves
+the clock but contributes no interval to the individual total. -/
+def issuedStrips (windows : Windows) (start : ℕ) (parts : List Strip) : IO Unit := do
+  let mut pos := start
+  for part in parts do
+    match part with
+    | .issued xs =>
+      let stop := pos+xs.length
+      windows.modify fun ws => (pos,stop) :: ws
+      pos := stop
+    | .repeated n _ => pos := pos+n
+
+def reportCoverage (windows : Windows) (events : Events) (terms steps : ℕ) : IO Unit := do
+  let ranges := Issued.includeEvents (← windows.get) events
+  let some n := Issued.count steps ranges
+    | throw <| IO.userError "invalid individual observation interval"
+  IO.println s!"PairedCoverage terms {terms} steps {steps} distinct {n} missing {steps-n}."
+
 /-- Run every label separately. Split the output into bounded pieces
 so even the entire prefix through buildScale fits the observer. -/
-def literalRange {I : Input} (p : Observed I) (len : ℕ) : IO (Observed I) := do
+def literalRange {I : Input} (windows : Windows) (p : Observed I) (len : ℕ) : IO (Observed I) := do
   let mut cur := p
   for i in List.range ((len+1023)/1024) do
     let n := min 1024 (len-1024*i)
     let r := cur.observe n
     unless r.2.length == n && r.1.state.acc.steps == cur.state.acc.steps+n do
       throw <| IO.userError s!"short literal range at {cur.state.acc.steps}"
+    windows.modify fun ws => (cur.state.acc.steps,r.1.state.acc.steps) :: ws
     reportLiteral cur.state.acc.steps r.2
     cur := r.1
   return cur
@@ -2605,7 +2627,7 @@ def beforePadding (w : ℕ) : Tape → ℕ
 /-- Start from the checkpoint preceding the first probe of this pass.
 The probe supplied only the dispatch position and register selection.
 Inspect all significant operand columns, rounded up in groups of 1024. -/
-def firstPass {I : Input} (p : Observed I) (w depth start : ℕ)
+def firstPass {I : Input} (windows : Windows) (p : Observed I) (w depth start : ℕ)
     (sample div : Bool) : IO (Observed I) := do
   let row := p.seek depth (start-p.state.acc.steps)
   let some l := row.state.pc | throw <| IO.userError "halt before factor dispatch"
@@ -2640,13 +2662,14 @@ def firstPass {I : Input} (p : Observed I) (w depth start : ℕ)
         throw <| IO.userError "incorrect first row interior length"
       fields := toString z :: fields
   let words := String.intercalate " " fields.reverse
+  issuedStrips windows start r.parts
   IO.println s!"PairedFirst {start} {low} {words}."
   return r.next
 
 /-- Two factor bits remain. A negative factor can affect both high
 bits of the accumulator. Issue those columns on both scans and feed
 the returned file directly to the last dispatch. -/
-def penultimatePass {I : Input} (p : Observed I) (w depth start : ℕ)
+def penultimatePass {I : Input} (windows : Windows) (p : Observed I) (w depth start : ℕ)
     (sample div : Bool) : IO (Observed I) := do
   let stride := if div then 4*w+5 else 2*w+3
   let pos := start+(w-2)*stride
@@ -2683,10 +2706,11 @@ def penultimatePass {I : Input} (p : Observed I) (w depth start : ℕ)
         throw <| IO.userError "incorrect penultimate padding length"
       fields := toString z :: fields
   let words := String.intercalate " " fields.reverse
+  issuedStrips windows pos r.parts
   IO.println s!"PairedPenult {start} {pos} {low} {words}."
   return r.next
 
-def lastPass {I : Input} (p : Observed I) (w depth start : ℕ)
+def lastPass {I : Input} (windows : Windows) (p : Observed I) (w depth start : ℕ)
     (sample div : Bool) : IO (Observed I) := do
   let stride := if div then 4*w+5 else 2*w+3
   let pos := start+(w-1)*stride
@@ -2721,12 +2745,13 @@ def lastPass {I : Input} (p : Observed I) (w depth start : ℕ)
         throw <| IO.userError "incorrect padding length"
       fields := toString z :: fields
   let words := String.intercalate " " fields.reverse
+  issuedStrips windows pos r.parts
   IO.println s!"PairedLast {start} {pos} {low} {words}."
   return r.next
 
 /-- A speculative seek locates the first dispatch. Continue from the
 observed first row and check that it reaches the same live stacks. -/
-def enterPass {I : Input} (p peek : Observed I) (w depth : ℕ) : IO (Observed I) := do
+def enterPass {I : Input} (windows : Windows) (p peek : Observed I) (w depth : ℕ) : IO (Observed I) := do
   let some l := peek.state.pc | throw <| IO.userError "halt before a scan"
   let .take key _ := pairedCode l | throw <| IO.userError "expected a scan label"
   let forward := key == slot .b || key == lag .rhs
@@ -2736,7 +2761,7 @@ def enterPass {I : Input} (p peek : Observed I) (w depth : ℕ) : IO (Observed I
   let (_,_,words) := peek.scanWindow depth height
   let (start,_,_) ← scanAddress peek.state w failAt sample forward words
   let div := !(read (if sample then slot .g else lag .quo) peek.state.stacks).isEmpty
-  let first ← firstPass p w depth start sample div
+  let first ← firstPass windows p w depth start sample div
   let pre := first.seek depth (peek.state.acc.steps-first.state.acc.steps)
   unless pre.state.pc.any (Segment.pairedMatch.same l) &&
       pre.state.acc.steps == peek.state.acc.steps && pre.state.stacks == peek.state.stacks &&
@@ -2789,7 +2814,7 @@ instructions into an uncut band, then actually issue that instruction.
 The first read tells us which tape will be exhausted. Its current
 height locates the failed read without using a predicted row start. -/
 def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ)
-    (passes : IO.Ref (List ColumnPass)) : IO (Observed I) := do
+    (passes : IO.Ref (List ColumnPass)) (windows : Windows) : IO (Observed I) := do
   let period := w*w
   let offset := period/3+w/5
   let first := (p.state.acc.steps+period-1-offset)/period
@@ -2799,7 +2824,7 @@ def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ)
   for k in [first:last] do
     let pos := offset+k*period
     let peek := cur.seek depth (pos-4096-cur.state.acc.steps)
-    let pre ← if entering then enterPass cur peek w depth else pure peek
+    let pre ← if entering then enterPass windows cur peek w depth else pure peek
     let tile := pre.preview depth
     let view := pre.previewView depth
     let q := (Queries.mk [4096] []).visit tile
@@ -2839,6 +2864,8 @@ def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ)
     unless window.length == 2*radius+1 && words.length == 17 &&
         next.state.acc.steps == failAt+radius+1 do
       throw <| IO.userError s!"short scan end at {failAt}"
+    windows.modify fun ws =>
+      (pre.state.acc.steps,pos+1) :: (failAt-radius,next.state.acc.steps) :: ws
     IO.println s!"PairedBoundary {failAt} {radius} {runString window}."
     let sample := key == slot .b || key == slot .e
     let (start,i,scan) ← scanAddress point.state w failAt sample forward words
@@ -2854,32 +2881,34 @@ def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ)
     else
       unless decide (past ≤ stop) do
         throw <| IO.userError "column pass straddles stop"
-      let last ← penultimatePass next w depth start sample div
-      cur ← lastPass last w depth start sample div
+      let last ← penultimatePass windows next w depth start sample div
+      cur ← lastPass windows last w depth start sample div
   return cur
 
-def throughSamples (I : Input) (passes : IO.Ref (List ColumnPass)) : IO (Observed I) := do
-  let start ← literalRange (Recorder.start I selected) (Segment.widthBoundary 0)
+def throughSamples (I : Input) (passes : IO.Ref (List ColumnPass)) (windows : Windows) :
+    IO (Observed I) := do
+  let start ← literalRange windows (Recorder.start I selected) (Segment.widthBoundary 0)
   let mask := start.seek 256 (finishCost 66283 0)
   unless read (slot .pw) mask.state.stacks == pack (Packed.block true (Reader.pairWidth 0 0)) do
     throw <| IO.userError "wrong width before mask"
   -- Reader, transfer, first point, zeroWord test and first digit.
-  let ready ← literalRange mask 5494
+  let ready ← literalRange windows mask 5494
   unless read (slot .z) ready.state.stacks == signed 1 0 &&
       read (slot .base) ready.state.stacks == signed 1 1 &&
       read (slot .pw) ready.state.stacks == pack (Packed.block true (Reader.pairWidth 0 0-1)) do
     throw <| IO.userError "wrong first point"
   let hot := ready.prioritizeFile [slot .b,slot .c,slot .e,slot .f,slot .d,slot .g,slot .a]
-  let probed ← scanProbes hot (Reader.pairWidth 0 0) 256 (Segment.recordBoundary 0) passes
+  let probed ← scanProbes hot (Reader.pairWidth 0 0) 256 (Segment.recordBoundary 0) passes windows
   return probed.pause 256 2500000 atRecords
 
 def reportFocus (offset : ℕ) (xs : List ℕ) : IO Unit := do
   IO.println s!"PairedFocus n 0 at {offset} words {csv xs}."
 
-def sample19 {I : Input} (p : Observed I) : IO (Observed I) := do
+def sample19 {I : Input} (windows : Windows) (p : Observed I) : IO (Observed I) := do
   let r := p.observe 19
   unless r.2.length == 19 && r.1.state.acc.steps == p.state.acc.steps+19 do
     throw <| IO.userError s!"short observation at {p.state.acc.steps}"
+  windows.modify fun ws => (p.state.acc.steps,r.1.state.acc.steps) :: ws
   reportFocus p.state.acc.steps r.2
   return r.1
 
@@ -2918,7 +2947,8 @@ def paired : IO Unit := do
   let I := antichainInput 0
   let w := Reader.pairWidth 0 0
   let passes ← IO.mkRef ([] : List ColumnPass)
-  let records ← throughSamples I passes
+  let windows ← IO.mkRef ([] : Issued.Ranges)
+  let records ← throughSamples I passes windows
   let r := records.state
   let expected := Segment.packedRecords I
   unless r.pc.any (fun l => atRecords l r.stacks) && r.acc.steps == Segment.recordBoundary 0 &&
@@ -2932,17 +2962,17 @@ def paired : IO Unit := do
   let table := pack (expected (lag .tab))
   let hot := records.prioritizeFile [lag .rhs,lag .aout,lag .saved,lag .result,
     lag .factor,lag .quo,lag .lhs]
-  let setup ← sample19 hot
+  let setup ← sample19 windows hot
   let mut clock := r.acc.steps + Lagrange.lagSetupCost 49 w
   let mut p := setup.seek 1024 (clock - setup.state.acc.steps)
   let mut reported := records.rev.length
   let mut d : ℤ := 1
   checkTerm p.state w 0 clock d table
   for i in List.range (if full then 49 else 2) do
-    let next ← sample19 p
+    let next ← sample19 windows p
     clock := clock + (Lagrange.outerStepTicks 49 w i + 1)
     let depth := if i < 2 then 1024 else 65536
-    let probed ← scanProbes next w depth clock passes
+    let probed ← scanProbes next w depth clock passes windows
     p := probed.seek depth (clock - probed.state.acc.steps)
     let factor := ((Nat.factorial i * Nat.factorial (48-i) : ℕ) : ℤ)
     d := d * (if i % 2 == 0 then factor else -factor)
@@ -2951,11 +2981,12 @@ def paired : IO Unit := do
       IO.println s!"Affine paired records 49 terms 2 steps {p.state.acc.steps}."
       reportActions 2 p.state.acc
       reportEvents p.state.acc p.rev.reverse reported
+      reportCoverage windows p.rev 2 p.state.acc.steps
       reported := p.rev.length
   if full then
-    let cleanup ← sample19 p
+    let cleanup ← sample19 windows p
     let tailPos := Segment.pairedMinimum - 94
-    let probed ← scanProbes cleanup w 65536 tailPos passes
+    let probed ← scanProbes cleanup w 65536 tailPos passes windows
     let tail := probed.seek 65536 (tailPos - probed.state.acc.steps)
     unless tail.state.acc.steps == tailPos && tail.state.acc.hits 29 == 50 do
       throw <| IO.userError "missing last quotient or caller suffix"
@@ -2983,10 +3014,12 @@ def paired : IO Unit := do
         u.pc.isNone && u.acc.steps == Segment.pairedMinimum &&
         decide (∀ k, read k u.stacks = out k) do
       throw <| IO.userError s!"affine continuation stopped after {u.acc.steps} transitions"
+    windows.modify fun ws => (tailPos,u.acc.steps) :: ws
     reportLiteral tailPos doneRun.2.1
     reportFocus (tailPos+81) (doneRun.2.1.drop 81)
     reportEvents u.acc doneRun.2.2 reported
     reportActions 49 u.acc
+    reportCoverage windows doneRun.2.2 49 u.acc.steps
     IO.println s!"AffineHalt n 0 count 1 steps {u.acc.steps}."
     -- The saved pass positions constrain only the observer. A fresh
     -- producer and a separate packet reader start at the delimiter.
@@ -3015,6 +3048,10 @@ def paired : IO Unit := do
     reportOrder ps w u.acc.steps
 
 def run : IO Unit := do
+  let ranges := Issued.includeEvents [(5,9),(2,2),(0,3),(6,8),(1,4)] [(2,9),(9,7)]
+  unless Issued.count 10 ranges == some 9 && Issued.count 9 ranges == none &&
+      Issued.count 10 ((4,5) :: ranges) == some 10 && Issued.count 10 [(3,2)] == none do
+    throw <| IO.userError "invalid coverage of overlapping observations"
   checkFronts
   checkRows
   for w in [1,31,32,33,80,127,128,129] do
