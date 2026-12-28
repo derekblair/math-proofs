@@ -28,19 +28,33 @@ def deficits():
     assert limits == {126: 9, 127: 2, 128: 0, 129: 0, 130: 0}
     print('minimum sevens at a tight six', limits)
 
-    kept = []
+    # Check possible neighbors of one tight six at 126 edges. Count
+    # the sevens that cannot be endpoints and the extra units demanded
+    # by fives and non-tight sixes in the middle.
+    kept, tight = [], set()
     for a, b, c in product(range(7), range(11), range(21)):
         hist = (a, b, c, 34-a-b-c)
-        if a+b < 6 or sum(i*d for i, d in zip(hist, degrees)) != 252:
+        if a+b < 5 or sum(i*d for i, d in zip(hist, degrees)) != 252:
             continue
-        assert c < limits[126]
-        # No six leaves 83 edges. Sum the local demands and compare
+        for row in combinations_with_replacement(degrees, 6):
+            if sum(row) != 43 or any(row.count(d)+(d == 6) > i
+                                     for d, i in zip(degrees, hist)):
+                continue
+            for k in range(row.count(6)+1):
+                need = sum(floors[d]+8*d-128 for d in row)+row.count(6)-k
+                if need <= c-row.count(7)+2:
+                    assert k >= 2
+                    tight.add((hist, row, k))
+        # Two tight neighbors each give a continuation with a different
+        # middle vertex, violating the unique-walk bound of Section 595.
+        # So no six leaves 83 edges. Sum the local demands and compare
         # with the exact supply from the degree histogram.
         demand = sum(i*(floors[d]+(d == 6)+8*d-126) for i, d in zip(hist, degrees))
         supply = sum(i*d*(8-d) for i, d in zip(hist, degrees))
         if demand <= supply:
             kept.append((hist, supply-demand))
-    assert kept == [((0, 6, 8, 20), 0)]
+    assert tight == {((0, 5, 10, 19), (6, 6, 7, 8, 8, 8), 2)}
+    assert kept == [((0, 5, 10, 19), 3), ((0, 6, 8, 20), 0)]
     print('degree counts (5,6,7,8) and slack', kept)
 
 
@@ -72,6 +86,7 @@ def sixes():
             assert m == 10 and singles == 10 and singles > 8
             continue
         assert m in (12, 14)
+        assert all(m-2*d >= 6 for d in deg)
         # Check the one-block conclusion directly, without the block bound.
         seen = 1
         for _ in range(5):
@@ -113,9 +128,70 @@ def sevens():
         print('graphs on sevens with', edges, 'edges by misses', dict(sorted(counts.items())))
 
 
+def five():
+    for d in range(5, 9):
+        for i in range(10-d):
+            small = max(0, 7-d) if i <= 2 else 0
+            assert 2*max(2, i)+small <= 4+2*(d <= 6)+2*(i == 4)
+    assert 7*5-(126-93) == 2  # Deficit forced by a four-mark label.
+    # Verify the local weighted price for all possible demands.
+    for d, triple, load in product(range(6, 9), range(2), range(17)):
+        if (triple and d != 6) or load+d < 11+(d == 6):
+            continue
+        w = 0 if triple else 8-d
+        if w == 2 and load != 6:
+            continue  # A sixth six forces equality everywhere.
+        assert w*load+11+4*triple <= d+load+4*w+3*(d == 6)
+    for b, m in product((5, 6), (6, 8, 10)):
+        cap = 38+b-2*(30-2*m)
+        assert cap < 2*5*4-2*(5*5//4)
+        if m == 6:
+            # In the balanced case each positive neighbor of a missed
+            # double has even remaining load, hence contributes at least
+            # twice its weight.
+            assert cap < (4+4 if b == 5 else 4+2*4)
+
+    # Enumerate the graphs on five triples without even requiring
+    # complementary labels. If disconnected with four edges there
+    # must be a square. Test every possible outside neighborhood.
+    pairs = list(combinations(range(5), 2))
+    counts = Counter()
+    for mask in range(1 << len(pairs)):
+        edges = mask.bit_count()
+        if edges < 3:
+            continue
+        adj = [set() for _ in range(5)]
+        for bit, (u, v) in enumerate(pairs):
+            if mask >> bit & 1:
+                adj[u].add(v)
+                adj[v].add(u)
+        if any(len(adj[u] & adj[v]) > (0 if u in adj[v] else 2) for u, v in pairs):
+            continue
+        remaining, parts = set(range(5)), []
+        while remaining:
+            block = {min(remaining)}
+            for _ in range(4):
+                block |= set().union(*(adj[v] for v in block))
+            remaining -= block
+            parts.append(block)
+        assert edges <= 5 and len(parts) <= 2
+        counts[edges, len(parts)] += 1
+        if edges >= 4 and len(parts) == 2:
+            square = max(parts, key=len)
+            assert len(square) == 4 and all(len(adj[v]) == 2 for v in square)
+            for bits in range(1 << 4):
+                hit = [v for i, v in enumerate(sorted(square)) if bits >> i & 1]
+                if all(v not in adj[u] and len(adj[u] & adj[v]) < 2
+                       for u, v in combinations(hit, 2)):
+                    assert len(hit) <= 1
+            assert 36+2*(20-(4*6-4*2)) == 44
+    assert counts == {(3, 2): 110, (4, 1): 125, (4, 2): 15, (5, 1): 72}
+    print('graphs on triples by edges and components', dict(sorted(counts.items())))
+
+
 def current(e):
     for t, p, s in before(e):
-        if e != 126 or s+2*t+p <= 73:
+        if e != 126 or s+2*t+p <= (72 if s >= 45 else 73):
             yield t, p, s
 
 
@@ -126,6 +202,11 @@ def census():
                for s in range(lo, hi+1)}
     assert len(removed) == 37 and all(map(external_pass, removed))
     assert all(s > 36+2*2 or 2*t+p > 32 for t, p, s in removed)
+    more = {(t, 73-2*t-s, s) for t in range(1, 9)
+            for s in range(47 if t == 1 else 45, min(48, 54-t)+1)}
+    assert len(more) == 27 and all(map(external_pass, more))
+    removed |= more
+    assert len(removed) == 64
     source, external = [], []
     for e in range(126, 131):
         old, new = set(before(e)), set(current(e))
@@ -134,8 +215,8 @@ def census():
             assert old-new == removed
         source.append(len(new))
         external.append(sum(map(external_pass, new)))
-    assert source == [361, 369, 293, 194, 91] and sum(source) == 1308
-    assert external == [360, 367, 291, 193, 91] and sum(external) == 1302
+    assert source == [334, 369, 293, 194, 91] and sum(source) == 1281
+    assert external == [333, 367, 291, 193, 91] and sum(external) == 1275
     print('source', source, sum(source), 'external', external, sum(external))
 
 
@@ -145,4 +226,5 @@ if __name__ == '__main__':
     deficits()
     sixes()
     sevens()
+    five()
     census()
