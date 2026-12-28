@@ -4,7 +4,8 @@ import MathProofs.DyadicRank.StoredPivotColumn
 A column already passed stays zero under each row update. -/
 noncomputable section
 namespace DyadicRank.StoredPivot
-open Matrix Finset Pivot
+open Matrix Finset
+open Pivot (rows space row_mem)
 variable {I J K : Type} [Field K] [LinearOrder I] [LinearOrder J]
   [Fintype I] [Fintype J] [DecidableEq K]
 
@@ -34,8 +35,7 @@ theorem scan_spec (R : I → Finset J) (js : List J) (P : Matrix I I K)
     rintro _ ⟨i,rfl⟩
     exact Submodule.zero_mem _
   | cons j js ih =>
-    rw [scan]
-    dsimp only
+    simp only [scan]
     split
     next h =>
       apply ih

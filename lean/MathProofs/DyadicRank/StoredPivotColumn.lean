@@ -1,4 +1,5 @@
 import MathProofs.DyadicRank.MergeTree
+import Mathlib.Algebra.BigOperators.Field
 
 /-! A column scan on a short list of sparse binary rows. Keep the row
 transform P. Only the current column of P A is formed, by adding the

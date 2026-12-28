@@ -24,11 +24,11 @@ theorem replay_spec (R : I → Finset J) (js : List J) (P : Matrix I I K)
     rw [ht] at h
     exact (sub_eq_zero.mp h).symm
   | cons j js ih =>
-    rw [scan]
-    dsimp only
+    intro z
+    simp only [scan]
     split
     next h =>
-      refine ih (P := P) (c := c) ?_ he
+      refine ih (P := P) (c := c) ?_ he z
       intro y hy x
       by_cases hyj : y = j
       · subst y
@@ -40,7 +40,7 @@ theorem replay_spec (R : I → Finset J) (js : List J) (P : Matrix I I K)
       let Q := update P (sample R P j) (fun k => P i k / sample R P j i)
       have hb : Q * mat K R = residual (P * mat K R) i j := update_eq R P i j
       refine ih (P := Q) (c := correct (mat K R) v c j (fun k => P i k / sample R P j i))
-        (by rw [hb]; exact clear_column hp hz) ?_
+        (by rw [hb]; exact clear_column hp hz) ?_ z
       rw [hb]
       exact correct_step R P v c d i j he
 
