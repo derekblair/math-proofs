@@ -1,4 +1,5 @@
 import URMRoomSolve
+import URMRelaySolve
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Room.Span
 open Routing
@@ -41,9 +42,11 @@ def Samples (u : Kit) (t b : List Bool) (f : ℕ → ℕ) :=
 
 /-- Retain every observed footprint, including repeated copies
 of the persistent packs. Include release of the answer as well.
-No reclamation across blocks is needed for this bound. -/
+No reclamation across blocks is needed for this bound. Separately
+count elementary selector actions against the same solve's bill. -/
 def Full (n m r : ℕ) (u : Kit) (t b : List Bool) :=
   Solve n m r u t b ∧ u.steps.length = r ∧ (∃ f, Samples u t b f) ∧
+    Relay.Accounted n m r u t b ∧
     ∀ f, Samples u t b f →
       let z := finalFiles u t b
       addCuts f (u.steps.length+1)+(z.files.space+cells z.out) ≤
@@ -54,7 +57,7 @@ theorem full (tc : t.length = tapeBits n m r) (bc : b.length = bankSize n m) :
   let u := kit n m r
   have len : u.steps.length = r := Extent.marks_length r
   have sol : Solve n m r u t b := solve tc bc
-  refine ⟨sol,len,?_,?_⟩
+  refine ⟨sol,len,?_,Relay.accounted n m r t b,?_⟩
   · let h := fun j => possible (cut u t b j) u.steps.length j
     exact ⟨fun j => Classical.choose (h j),fun j _ => Classical.choose_spec (h j)⟩
   · intro f samples

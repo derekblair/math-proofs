@@ -977,6 +977,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMSieveWalk \
         URMSieveScreen \
         URMSieveSession \
+        URMRelayPin \
+        URMRelayBlock \
+        URMRelaySolve \
         URMSpanRetain \
         URMRoomCall \
         URMRoomWalk \
@@ -995,7 +998,6 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMFeedPair \
         URMFeedRestore \
         URMFeedTree \
-        URMRelayPin \
         URMRosterAdmission \
         URMRosterPump \
         URMRosterPacked \
