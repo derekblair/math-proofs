@@ -5398,7 +5398,7 @@ Hence b ≤ 1. Now w ≥ 26 + 8q, again impossible. This excludes (5,23,41) at 1
 
 ---
 
-# Four full marks at one vertex
+# A four-mark vertex
 
 ## The full private groups at 39 incidences
 
@@ -5406,7 +5406,7 @@ Hence b ≤ 1. Now w ≥ 26 + 8q, again impossible. This excludes (5,23,41) at 1
 
 Temporarily take (t,p,s) = (4,24,39). The degree budget gives 2e ≤ 263, hence e ≤ 131. Suppose x carries four marks. The remaining positive vertices must be one triple and four doubles. By §309 we have w ≤ 24. Indeed only one double can meet x since its two missing marks have eight private vertices in ten places. Removing x leaves weight six and ordered weight at most eighteen.
 
-By §308, counting all six rows at each blank gives w ≥ 12 + 2G. The gain at x is six. Thus w = 24, x meets one double y, and every other gain vanishes. In particular the triple has degree five, like x, and every vertex outside the six positive vertices has degree eight.
+Counting all six rows at each blank in §§165–166 as in §308 gives w ≥ 12 + 2G. The gain at x is six. Thus w = 24, x meets one double y, and every other gain vanishes. In particular the triple has degree five, like x, and every vertex outside the six positive vertices has degree eight.
 
 ### 501   Removing the neighbor as well
 

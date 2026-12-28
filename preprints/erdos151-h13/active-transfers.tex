@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--495}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--507}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -91,7 +91,9 @@ Sections 482--489 compare the degree deficit with the gain
 in restoration at $127$ edges. Sections 490--495 force a path
 and two isolated edges at $47$ incidences with seven triples
 and at least three doubles, and determine the positions of
-the two distinct double labels.
+the two distinct double labels. Sections 496--507 exclude
+$(5,23,41)$ at both $127$ and $128$ edges. At $(4,24,39)$
+they leave three triples and three doubles.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -7065,9 +7067,179 @@ necessary conditions. The totals of Section 489 are unchanged.
 With only two doubles at $(3,22,47)$ the alternative in Section
 403 remains open.
 
+\section*{Five blanks and 41 incidences (Sections 496--499)}
+
+\begin{proposition}
+In a passing long layer with $127$ or $128$ edges,
+$(t,p,s)=(5,23,41)$ is impossible.
+\end{proposition}
+
+We first prove the case $e=127$. The following setup applies
+to both edge counts. There are six positive vertices with
+eighteen marks. Write $T$ for the triples, $r=|T|$ and $q$
+for the number of four-mark vertices. Then $r+2q=6$ and the
+number of doubles is $q$. By Section 228 the triples and the
+four-mark vertices, including the latter's disjoint neighbor
+requirements, cost
+\[
+ 2r+(136-e)q\le272-2e.
+\]
+Thus $q\le1$. The blank internal degree sum is four, since the
+five full groups need at least thirty contacts in total and
+the sixth row needs five. The sum is even and at least four.
+
+Write $w$ for the ordered positive weight, $R$ for the weight
+seen from the blanks and $G$ for the sum of the gains $g$ of
+Section 238. Retain at most one lost edge as in Section 434.
+The restoration inequality is
+\[
+ 1038+18t+2G\le w+4-2R+28s,\qquad 2(R+G)\le w+24. \tag{*}
+\]
+
+\begin{proof}[Proof at 127 edges]
+Let $K$ consist of the vertices of degree below eight. Let $f$
+count the vertices of degree five and $B$ be those among them
+with at least three marks. Put $b=|B|$. For a vertex $x$ of
+degree $d$ and label size $i$, write
+\[
+ u=[i\ge2],\quad v=2(i+2[i=0]+[i=1])+4[i=4],
+ \quad a=g+2[x\in B].
+\]
+For $5\le d\le8$, $0\le i\le9-d$, the fourteen substitutions give
+\[
+ 20+v\le a+3d+6u+3[d=5],\qquad
+ 3[d<8]+v\le a+3u+4.
+\]
+Here $\sum v=148+4q$, $\sum d=254$ and $\sum u=6$. Hence
+\[
+ G+2b\ge\max(30+4q-3f,\,3|K|+4q-6)\ge27+4q.
+\]
+The last step uses $f\le1$ for $|K|\le10$ by Section 484.
+
+Delete the four-mark vertex if present. It can meet only the
+double among the positive vertices, so this costs at most $6q$.
+In the remaining set $V$ let $\ell$ sum the degrees into $V$
+over $T$. There is at most one double, so $w\le4\ell+6q$.
+On a triple edge the degrees in $V$ sum to at most $3+q$,
+improving to $2+q$ if $R<6$, by Sections 359--361.
+Consequently $2\ell\le r(3+q)$ or $r(2+q)$ respectively.
+At $q=0$ use evenness of $\ell$ since $V=T$. At $q=1$
+use $r=4$. Thus
+\[
+ w\le32+6q,\qquad R<6\ \Longrightarrow\ w\le24+6q.
+\]
+If $R\ge6$, Section 306 gives $b\le2$, so $(*)$ requires
+$w\ge34+8q$. This is impossible.
+
+For $R<6$ reserve two units of deficit per triple, leaving
+$18-2r=6+4q$ spare units. Every member of $B$ needs six
+units of deficit among its neighbors. It meets at most one
+triple by Section 360, so at least four units must be spare.
+Two such neighborhoods are disjoint by Section 391. They cannot
+contain a four-mark vertex. Counting its own three spare units
+would give $8+3q\le6+4q$. Hence $b\le1$ and $(*)$ forces
+$w\ge26+8q$, again impossible.
+\end{proof}
+
+\section*{The four-mark inventory (Sections 500--501)}
+
+\begin{lemma}
+In a passing long layer at $(4,24,39)$ the six positive
+vertices consist of three triples and three doubles.
+\end{lemma}
+\begin{proof}
+The degree budget gives $2e\le263$ and hence $e\le131$.
+If $x$ carries four marks, the other five positive vertices
+are one triple and four doubles. The two marks outside the
+label of $x$ have eight private vertices in ten places.
+At most one double meets $x$. The remaining weight is six,
+so $w\le6+6^2/2=24$.
+
+The restoration inequality of Sections 165--166 with the
+blank contacts retained as in Section 308 gives
+$w\ge40-52+24+2G=12+2G$, since every blank meets every row.
+The gain at $x$ is six. Equality holds, $x$ meets a double $y$,
+and all other gains vanish. Thus the triple has degree five
+and all vertices outside the positive support have degree eight.
+
+Let $S$ be the degree sum on the neighbors of $x$. Deletion
+leaves at least $93$ edges, so $S\le38$. The private count
+at this center is at most twenty. Thus $61\le38+20+2f$
+for the number $f$ of vertices beyond distance two. At least
+two of the remaining four positive vertices are distant,
+since every distant vertex has degree at most seven.
+They miss $y$. Also $y$ misses the triple by the common
+neighbor bound for two fives. Erasing $x$ and then $y$
+costs at most $6+4$. The remaining weight is five, so
+$w\le6+4+\lfloor25/2\rfloor=22$, a contradiction.
+\end{proof}
+
+\section*{A single center (Sections 502--505)}
+
+\begin{proof}[Proof of the proposition at 128 edges]
+Return to the notation of $(*)$. A center is a triple with at
+least two triple neighbors. Its block contains $k\ge3$ copies
+across two complementary labels. Section 318 charges at least
+$33+4k-42$ contacts from blanks to that block. At most three
+contacts go from blanks to all triples by Section 359. Hence
+$k=3$, with one copy of the center label and two of the other
+label. There is at most one center in all, since distinct blocks
+are disjoint. The internal degree sum $M$ of $T$ is at most
+$r+1$ and hence at most $r$ by parity.
+
+Put $z(v)=8-d(v)-2[v\in T]$ and let $n(v)$ count triple
+neighbors. A five $x$ has neighbor degree sum at most
+$128-93=35$. It therefore needs at least $5-2n(x)$ spare
+units on its neighbors. Moreover $61\le35+20+2f$ gives at
+least three distant vertices.
+
+If all spare lies in the closed neighborhood of $x$, a distant
+vertex $y$ and all its neighbors have zero spare. As $d(y)\le7$,
+we must have $y\in T$. Section 368 gives
+$3\le2n(y)+\sum_{v\sim y}z(v)=2n(y)$, making $y$ a center.
+Uniqueness therefore gives the strict inequality
+\[
+ z(x)+5<\sum_v z(v)+2n(x).
+\]
+A four-mark vertex would have degree five, $z(x)=3$ and
+$n(x)=0$, with $r=4$ and $\sum z=8$, impossible. Hence
+$r=6$ and $\sum z=4$. Any triple of degree five has $z(x)=1$,
+so must be a center.
+
+Let $b$ count these degree-five triples. Then $b\le1$ and
+the deficit outside $T$ is $16-(12+b)=4-b$. Thus
+\[
+ G\ge2(6-b)+3(4-b)=24-5b,\qquad w=4M\le24.
+\]
+By $(*)$, $R\le5b\le5$. A center requires three contacts
+to triples, costing six in $R$. Hence there is none, $b=0$,
+$G\ge24$ and $M=6$. The six triples form three disjoint
+edges. Every row takes at most one end of each edge and at most
+four private vertices. With all rows of length at most seven,
+Section 164 restores every pair without losing an edge, as in
+Section 436. Now $2(R+G)\le w+22$, which is impossible.
+\end{proof}
+
+\section*{The remaining tests (Sections 506--507)}
+
+Through $128$ edges and $41$ incidences, five blanks now
+permit at most $22$ private vertices. The earlier lower bounds
+give $e\ge126$ and $s\ge40$. At $s=40$ use Sections 289,
+367 and 436. At $s=41$ use Section 367 and the proposition.
+
+The scripts \texttt{five127.py}, \texttt{quad\_reach.py} and
+\texttt{five128\_41.py} use all $5789$ triangle-free graphs on
+six labeled vertices. At $128$ edges the final restoration
+eliminates the $15$ remaining perfect matchings. The sparse
+lists at $126$ through $130$ edges contain $401,387,305,199,93$
+combinations, totaling $1385$, or $1379$ with Sections 263--264.
+The inventory restriction at $(4,24,39)$ leaves these counts
+unchanged. The lists at $131$ and $132$ edges have $30$ and
+three entries, or $28$ and three with Sections 192--195.
+
 \medskip
-\noindent Tranche 76 is partial and Lean is UNVERIFIED.
+\noindent Tranche 77 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 495.
+coordinator builds through Section 507.
 \end{document}
