@@ -693,6 +693,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMExtentUp \
         URMExtentWalk \
         URMExtentNamed \
+        URMExtentThread \
         URMExtentSolver \
         URMExtentPrice \
         URMExtentUniform \

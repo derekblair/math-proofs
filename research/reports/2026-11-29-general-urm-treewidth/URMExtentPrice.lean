@@ -1,21 +1,28 @@
-import URMExtentNamed
+import URMExtentThread
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Extent
 open Routing Dense Linker
 variable {m : ℕ} {α : Type}
 
 /-- Both directions have m probes in the successful branch.
-The clock is rebuilt on every evaluation. -/
+Include the decision tape split, its pops and its end test. -/
 def increment (n g : ℕ) (x : Streams m) :=
   if (HeadTape.screen g x.input false).1 then 0
-  else cost n m x.steps+(m+1)*(5*x.steps+1)
+  else cost n m x.steps+(m+1)*(5*x.steps+1)+(10*m+2)
+
+/-- At the start of either walk the running charge contains the
+edge split, recovery and first block loop. The final supply in
+runDown_eq and runUp_eq has exactly this combined increment. -/
+theorem paid_eq (n m r : ℕ) :
+    (0+7*m+1)+cost n m r+(5*r+1)+m*(5*r+1+3)+1 =
+      cost n m r+(m+1)*(5*r+1)+(10*m+2) := by ring
 
 theorem spent (n m r : ℕ) :
-    cost n m r+(m+1)*(5*r+1) ≤
+    cost n m r+(m+1)*(5*r+1)+(10*m+2) ≤
       39*(tapeBits n m r+HeadTape.control r m)+3 := by
   have c := cost_le n m r
-  have h := Nat.mul_le_mul_left (m+1) (show 5*r+1 ≤ 39*(r+2) by omega)
-  rw [mul_left_comm (m+1) 39] at h
+  have h := Nat.mul_le_mul_left (m+1) (show 5*r+1+10 ≤ 39*(r+2) by omega)
+  rw [mul_left_comm (m+1) 39,mul_add (m+1) (5*r+1) 10] at h
   unfold HeadTape.control
   omega
 
@@ -42,6 +49,7 @@ theorem increment_le (x : Allocation.Run m) (n g : ℕ) (s : Streams m) (k : Bus
     exact (spent n m s.steps).trans (Nat.add_le_add_right (Nat.mul_le_mul_left _ a) _)
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Extent
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Extent.paid_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Extent.spent
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Extent.invoice_room
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Extent.increment_le

@@ -1,4 +1,4 @@
-import URMExtentNamed
+import URMExtentThread
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Extent
 open URMTreewidth Dense Routing Assembly URMUnrank Forest.Stream
@@ -12,7 +12,7 @@ theorem extent_solver (valid : td.RootValid G t) (B : ℕ)
     let n := Nat.log 2 m + 1 + B
     let p := (Handoff.named t B td a Q D).1.previous.result
     let x := p.program.value
-    let z := launch n p.guard (Memory.Frame.marks n) (Memory.Frame.marks m)
+    let z := threaded n p.guard (Memory.Frame.marks n) (Memory.Frame.marks m)
       x.tape x.input x.force x.permit (sizeBits m k)
     let y := z.answer.out.value
     (y.live = false ↔ ∀ u, ¬ (uniqueAt G a u).Nonempty) ∧
@@ -23,7 +23,7 @@ theorem extent_solver (valid : td.RootValid G t) (B : ℕ)
         ((uniqueAt G a u).filter (fun M => M.card = i.val)).card) ∧
       ∃ v, z.maps = some v ∧ (Q ⊆ E → D ⊆ E →
         InverseOn (numbering E) v.project (fiber (bySize (uniqueAt G a u) k) Q D))) := by
-  simpa only [named_launch valid B a Q D] using serial_solver valid B a hw Q D k
+  simpa only [named_threaded valid B a Q D] using serial_solver valid B a hw Q D k
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Extent
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Extent.extent_solver

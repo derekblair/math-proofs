@@ -17,8 +17,8 @@ theorem add_clock {k t L a b : ℕ} (two : 2 ≤ L)
   have i := Spool.amplify (k+5) t L two
   omega
 
-/-- One recovery only, followed by the returned unary clock on
-every conditioned probe. Both walks include all frame charges. -/
+/-- One recovery, one edge split and the two nested unary loops.
+Both walks include all frame charges. -/
 theorem uniform_extent :
     ∃ k : ℕ, ∀ {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V}
       {G : SimpleGraph V}, td.RootValid G t → ∀ (B : ℕ) (a : Input V)
