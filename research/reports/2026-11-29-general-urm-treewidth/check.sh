@@ -879,6 +879,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDecisionSession \
         URMDecisionCost \
         URMDecisionInput \
+        URMMillObserve \
+        URMMillTotal \
+        URMMillInvoice \
         URMDecisionUniform \
         URMDecisionMachine \
         URMDecisionTrace \

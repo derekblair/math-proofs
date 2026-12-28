@@ -1,4 +1,4 @@
-import URMDecisionInput
+import URMMillInvoice
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
 open Routing
@@ -8,7 +8,8 @@ open Forest.Stream.Returns (Head putBit getBit)
 open URMTreewidth Forest Forest.Stream Linker Linker.Allocation.Growth
 
 /-- Keep the earlier charges even if they overlap. This is a
-mathematical account evaluated on the named input. -/
+mathematical account evaluated on the named input. The last
+term includes both cell outputs on every executed block. -/
 def earlier {V : Type} [LinearOrder V] [Fintype V] (t B : ℕ) (td : NiceTD V)
     (a : Input V) (Q D : Finset (Sym2 V)) (selector : Bus (td.introEdges.card+1))
     (v : Question td.introEdges.card) :=
@@ -23,14 +24,14 @@ def earlier {V : Type} [LinearOrder V] [Fintype V] (t B : ℕ) (td : NiceTD V)
   let fee := match v with
     | .unrank i => invoice x n p.guard s selector (Pulse.cost m) (downFee m) (fun u => u.unrank i)
     | .rank M => invoice x n p.guard s selector (Pulse.cost m+4*m) (upFee m) (fun u => u.rank M)
-  additional n p.guard s+(clock+(added+(old+fee)))
+  additional n p.guard s+((clock+(added+(old+fee)))+Mill.sessionCost n p.guard s)
 
 def Account.charge (z : Account) (rest : ℕ) := z.receipt.transfer+(z.total+rest)
 
-theorem include_decisions {k t R a p extra rest : ℕ} (z : Account)
+theorem include_decisions {k t R a p extra rest core : ℕ} (z : Account)
     (sent : z.receipt.transfer = a) (two : 2 ≤ R) (ok : within z p) (cost : extra ≤ 9*p)
-    (h : a+(p+rest) ≤ ceiling k t R) :
-    z.charge (extra+rest)+(z.decisions+3) ≤ ceiling (k+5) t R := by
+    (h : a+(p+rest) ≤ ceiling k t R) (hc : core ≤ 2*rest) :
+    z.charge (extra+(rest+core))+(z.decisions+3) ≤ ceiling (k+5) t R := by
   have bound := Spool.amplify k t R two
   have h' := total_le z p extra ok cost
   have ticks := ok.2
@@ -58,8 +59,12 @@ theorem uniform_decision :
   obtain ⟨sent,ok⟩ := receive_spec valid B a Q D selector v
   have amount := congrArg Receipt.transfer sent
   cases v with
-  | unrank i => exact include_decisions (k:=k) (t:=t) _ amount two ok cost (lo i)
-  | rank M => exact include_decisions (k:=k) (t:=t) _ amount two ok cost (hi M)
+  | unrank i =>
+    refine include_decisions (k:=k) (t:=t) _ amount two ok cost (lo i) ?_
+    exact Mill.rest_le _ _ _ _ _ _ _ _ _ _ _
+  | rank M =>
+    refine include_decisions (k:=k) (t:=t) _ amount two ok cost (hi M) ?_
+    exact Mill.rest_le _ _ _ _ _ _ _ _ _ _ _
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.include_decisions
