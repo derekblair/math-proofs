@@ -50,11 +50,13 @@ variable {p : Test A} {q : Test B} {e : A → I} {f : B → J} {k : ℕ}
 theorem Tests.pair (h : Tests k p e) (g : Tests k q f) :
     Tests k (together p q) (Prod.map e f) := by
   intro x y
+  unfold Tests at h g
   rw [together,Bool.and_eq_true,h,g]
   exact Prod.ext_iff.symm
 
 theorem contained_iff [DecidableEq I] (h : Tests k p e) (xs ys : List A) :
     contained p k xs ys = true ↔ setRead e xs ⊆ setRead e ys := by
+  unfold Tests at h
   simp only [contained,List.all_eq_true,List.any_eq_true,h]
   constructor
   · intro H i hi
@@ -77,7 +79,7 @@ theorem Tests.raw [DecidableEq I] (h : Tests k p e) :
   have t := (h.pair h).sets
   intro x y
   refine ((h.sets.pair (t.pair (t.pair t))) x y).trans ?_
-  simp only [baseRead,Raw.mk.injEq,Prod.map,Prod.mk.injEq,setRead,Raw.relabel]
+  simp only [baseRead,Raw.mk.injEq,Prod.map,Prod.mk.injEq,setRead,Raw.relabel] <;> rfl
 
 theorem tests_bit : Tests k sameBit id := fun _ _ => decide_eq_true_iff
 

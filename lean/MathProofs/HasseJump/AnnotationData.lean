@@ -34,16 +34,17 @@ def moreRead {G F : Type → Type} [DecidableEq (F (I × Bool))]
   (baseRead e s.1,(s.2.map d).toFinset)
 
 def readOne (e : K → I) : More BaseData K → Next Raw I :=
-  moreRead e (baseRead (marked e))
+  moreRead (G := BaseData) (F := Raw) e (baseRead (marked e))
 
 def readTwo (e : K → I) : More (More BaseData) K → Next (Next Raw) I :=
-  moreRead e (readOne (marked e))
+  moreRead (G := More BaseData) (F := Next Raw) e (readOne (marked e))
 
 def readThree (e : K → I) : More (More (More BaseData)) K → Next (Next (Next Raw)) I :=
-  moreRead e (readTwo (marked e))
+  moreRead (G := More (More BaseData)) (F := Next (Next Raw)) e (readTwo (marked e))
 
 def storeRead (e : K → I) : StoreData K → Store I :=
-  moreRead e (readThree (marked e))
+  moreRead (G := More (More (More BaseData))) (F := Next (Next (Next Raw)))
+    e (readThree (marked e))
 
 abbrev Entry (K : Type) := StoreData (Ports K) × Bool
 

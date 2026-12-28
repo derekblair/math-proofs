@@ -65,7 +65,9 @@ theorem TestTime.keepList (h : TestTime M p) {l : ℕ → List A} (r : Can M l) 
     PTS.cond' (pts_anyB PTS.snd.fst' cmp) PTS.snd.fst' (PTS.cons' PTS.snd.snd' PTS.snd.fst')
   obtain ⟨_,run⟩ := can_pts step
   have rev : PTS M fun xs : List A => xs.reverse := Frontier.pts_reverse PTS.ident
-  exact ((can_pts PTS.ident).pair ((can_pts (PTS.const ([] : List A))).pair
-    (r.comp (can_pts rev)))).comp ⟨_,M.foldl run⟩
+  have prep : Can M fun k => (k,([] : List A),(l k).reverse) :=
+    (can_pts PTS.ident).pair ((can_pts (PTS.const [])).pair (r.comp (can_pts rev)))
+  obtain ⟨_,a⟩ := prep
+  exact ⟨_,M.comp a (M.foldl run)⟩
 
 end HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire

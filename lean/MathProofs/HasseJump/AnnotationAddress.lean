@@ -6,7 +6,7 @@ import MathProofs.HasseJump.AnnotationCompareTime
 namespace HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire
 open HasseTreedepth Param
 
-open CountProgram.Distinct (keep decode)
+open CountProgram.Distinct (keep)
 
 variable {A I : Type} {k : ℕ} {p : Test A} {e : A → I}
 
@@ -46,11 +46,11 @@ variable [NeZero k]
 
 theorem pool_entries (k : ℕ) [NeZero k] :
     (pool k).2.1.map (entryRead (colour k)) = (reports k).unique := by
-  rw [pool,CountProgram.Distinct.decode _ _ tests_entry,entries_eq,Domain.unique]
+  rw [pool,CountProgram.Distinct.decode _ _ (tests_entry (k := k)),entries_eq,Domain.unique]
 
 theorem pool_masks (k : ℕ) [NeZero k] :
     (pool k).2.2.map (maskRead k) = (matrices k).unique := by
-  rw [pool,CountProgram.Distinct.decode _ _ tests_mask,masks_eq,Domain.unique]
+  rw [pool,CountProgram.Distinct.decode _ _ (tests_mask (k := k)),masks_eq,Domain.unique]
 
 def address (u : Pool) (s : Entry ℕ) := locate sameEntry u.1 u.2.1 s
 def panelId (u : Pool) (p : Mask) := locate sameMask u.1 u.2.2 p
@@ -58,11 +58,11 @@ def panelId (u : Pool) (p : Mask) := locate sameMask u.1 u.2.2 p
 theorem address_eq (x : Entry ℕ) :
     address (pool k) x = (reports k).addr (entryRead (colour k) x) := by
   change locate sameEntry k _ _ = _
-  rw [locate_eq tests_entry,pool_entries,Domain.addr]
+  rw [locate_eq (tests_entry (k := k)),pool_entries,Domain.addr]
 
 theorem panelId_eq (p : Mask) :
     panelId (pool k) p = (matrices k).addr (maskRead k p) := by
   change locate sameMask k _ _ = _
-  rw [locate_eq tests_mask,pool_masks,Domain.addr]
+  rw [locate_eq (tests_mask (k := k)),pool_masks,Domain.addr]
 
 end HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire

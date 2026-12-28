@@ -92,7 +92,7 @@ theorem link_eq (i j : Fin k) (s : Entry ℕ) :
   change (!b && (sameColour k x.1 i.val && sameColour k y.1 j.val)) =
     (!b && decide (colour k x.1 = i ∧ colour k y.1 = j))
   apply Bool.eq_iff_iff.mpr
-  rw [Bool.and_eq_true,Bool.and_eq_true,Bool.and_eq_true,tests_colour x.1 i.val,
-    tests_colour y.1 j.val,colour_val,colour_val,decide_eq_true_eq]
+  rw [Bool.and_eq_true,Bool.and_eq_true,Bool.and_eq_true,tests_colour (k := k) x.1 i.val,
+    tests_colour (k := k) y.1 j.val,colour_val,colour_val,decide_eq_true_eq]
 
 end HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire

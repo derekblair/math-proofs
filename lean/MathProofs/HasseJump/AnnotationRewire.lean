@@ -104,9 +104,25 @@ theorem Matches.liftMap {C D : Type} [DecidableEq C] [DecidableEq D]
 
 theorem Matches.store (h : Matches e d r t) (s : StoreData K) :
     storeRead d (r.applyStore s) = engine.remap t.send t.add (storeRead e s) := by
-  have z := h.up.up.up.liftMap h.up.up.up.up.base
-  have y := h.up.up.liftMap z
-  have x := h.up.liftMap y
-  exact h.liftMap x s
+  let a := marked e
+  let b := marked a
+  let c := marked b
+  let u := marked d
+  let v := marked u
+  let w := marked v
+  have z := h.up.up.up.liftMap (a := r.up.up.up.up.base)
+    (c := baseRead (marked c)) (g := baseRead (marked w))
+    (f := Raw.remap t.up.up.up.up.send t.up.up.up.up.add) h.up.up.up.up.base
+  have y := h.up.up.liftMap (a := r.up.up.up.liftMap r.up.up.up.up.base)
+    (c := readOne c) (g := readOne w)
+    (f := ground.lift.remap t.up.up.up.send t.up.up.up.add) z
+  have x := h.up.liftMap
+    (a := r.up.up.liftMap (r.up.up.up.liftMap r.up.up.up.up.base))
+    (c := readTwo b) (g := readTwo v)
+    (f := ground.lift.lift.remap t.up.up.send t.up.up.add) y
+  exact h.liftMap
+    (a := r.up.liftMap (r.up.up.liftMap (r.up.up.up.liftMap r.up.up.up.up.base)))
+    (c := readThree a) (g := readThree u)
+    (f := ground.lift.lift.lift.remap t.up.send t.up.add) x s
 
 end HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire

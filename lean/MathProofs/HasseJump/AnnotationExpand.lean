@@ -68,8 +68,10 @@ theorem Can.expand {f : X → List A} (p : Can M f) :
       (PTS.map₂ (F := fun q y => q.2.2 :: y) PTS.snd.fst' (PTS.cons' PTS.fst.snd'.snd' PTS.snd))
   obtain ⟨_,r⟩ := can_pts step
   have rev : PTS M fun xs : List A => xs.reverse := Frontier.pts_reverse PTS.ident
-  exact (can_pts (PTS.const ())).pair ((can_pts (PTS.const ([[]] : List (List A)))).pair
-    (p.comp (can_pts rev))) |>.comp ⟨_,M.foldl r⟩
+  have prep : Can M fun x => ((),([[]] : List (List A)),(f x).reverse) :=
+    (can_pts (PTS.const ())).pair ((can_pts (PTS.const [[]])).pair (p.comp (can_pts rev)))
+  obtain ⟨_,a⟩ := prep
+  exact ⟨_,M.comp a (M.foldl r)⟩
 
 theorem Can.raw {f : X → List A} (p : Can M f) :
     Can M fun x => rawLists (f x) := by
