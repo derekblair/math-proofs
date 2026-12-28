@@ -35,8 +35,11 @@ theorem agrees_prefix (p w : List Bool) :
     cases w with
     | nil => simp
     | cons b w =>
-      simp only [List.length_cons,Nat.succ_le_succ_iff,agrees,List.take_succ_cons,
-        List.cons.injEq,← ih]
+      have len : (a :: p).length ≤ (b :: w).length ↔ p.length ≤ w.length :=
+        ⟨Nat.le_of_succ_le_succ,Nat.succ_le_succ⟩
+      rw [len,agrees]
+      change _ ↔ a :: p = (b :: w).take (Nat.succ p.length)
+      rw [List.take_succ_cons,List.cons.injEq,← ih w]
       tauto
 
 abbrev Sheet (A : Type) := Finset (List Bool × A)

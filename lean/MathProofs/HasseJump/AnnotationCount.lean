@@ -35,7 +35,7 @@ theorem count_words (all : ∀ i, i ∈ ks) (t : Term V K) (p : List Bool) (j : 
   simp only [count,h.eval]
   apply sum_congr rfl
   intro x hx
-  rw [← agrees_prefix,h.len x hx]
+  simp only [← agrees_prefix,h.len x hx]
   by_cases a : agrees p x.1
   · simp [a]
   · simp [a]
