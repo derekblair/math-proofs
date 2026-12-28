@@ -12497,4 +12497,195 @@ The comparison precedes job construction. It minimizes
 the two volume measures on valid maps. The per-unit
 prices of the routes can differ.
 \endgroup
+
+\page{Choosing the diagonal on a symmetric host}
+\begingroup\small
+The general directed solver tries two constant diagonals.
+Write $V(D)$ for the volume at the canonical maps for
+$D$. Compute both sets of labels, retain the smaller
+volume and use Section 250. This gives
+$\min(W',V(0),V(1))$ in \code{jointWrite}.
+
+On a host with symmetric support, two label discoveries
+also suffice to minimize over \emph{all} diagonals.
+The first uses the all-one diagonal. Mark $x$ if one
+of its original neighbors has the same closed row label
+as $x$. Let $D_*$ be this vector of marks. Use it for
+the second discovery. Comparing the stored labels over
+the raw lists costs exactly
+\[
+                    n(3H+4)+e(4H+4)
+\]
+in \code{mark\_eq}. Repeated neighbors cost repeated
+comparisons and leave the flag unchanged.
+
+\begin{theorem}
+For a loopless host with symmetric support, every pair
+of rows equal under any choice of diagonal is equal
+under $D_*$. The same holds for columns.
+\end{theorem}
+\begin{proof}
+Take distinct $x,y$ with equal rows for some diagonal.
+Looking at positions $x,y$ forces both bits to be the
+common adjacency bit between them. If adjacent, they
+have equal closed rows, hence mark each other.
+
+If nonadjacent, their open rows agree. Suppose $x$
+has a neighbor $z$ with the same closed row as $x$.
+Then $z$ is also adjacent to $y$. By symmetry the
+closed row of $z$ contains $y$, while that of $x$
+does not. This contradiction rules out marking $x$.
+The same argument applies to $y$. In both cases the
+marks retain the two bits forced by equality. Changes
+elsewhere leave the two rows alone. Symmetry identifies
+columns with rows.
+\end{proof}
+
+Thus \code{Undirected.optimal} minimizes the product of
+label counts. The signed computation \code{mixedWrite}
+is still correct on asymmetric hosts, with no optimality
+claim there.
+\endgroup
+
+\page{Separating the bit charges for both policies}
+\begingroup\small
+Take $p\ge3$, $r\ge1$, $U=\ell(M)$ and
+$T=\lceil r^{p-\lfloor p/2\rfloor/5}\rceil$.
+For the two constant diagonals let
+$v=\min(W',V(0),V(1))$. For the partner scan let
+$v=\min(W',V(D_*))$. Put
+\[
+        \Lambda=2er+nT,\qquad Z=(v-\Lambda)_+ .
+\]
+Use the per-walk price $\mathcal J$ of Section 240.
+Let $\mathcal R$ be $J_H+tc_qS$ from Section 249
+with the upper widths of Section 240 at $q$ for
+$a,L$ and at $p$ for $b,t$. Put $s=\mathcal J+\mathcal R$.
+
+\head{Counting the work outside the volume term.}
+Fix the policy and $H,U,p$. Write $f(n,e)$ for
+\code{overhead}. It includes two label discoveries
+with augmented length allowance $e+n$ each, the policy
+comparison or scan, the support filter, the degree
+and validation passes, and the constant parts of both
+solver budgets. Paying for both gives a common upper
+bound while only the selected solver runs.
+The transpose and dictionary charges are affine in the
+two counts. The same holds for the surveys, register
+files, frame initialization and reconstruction. The
+identity \code{overhead\_affine} is
+\[
+ f(n,e)+(n+e)f(0,0)=f(0,0)+nf(1,0)+ef(0,1).
+\]
+These evaluations keep the digit parameters fixed,
+even at zero. Set $C=f(0,0)$, $A=(f(0,1)-C)_+$
+and $D=(f(1,0)-C)_+$.
+
+\head{The resulting charge.}
+The chosen route fits $f(n,e)+vs$. Using $r,T\ge1$
+and $v\le\Lambda+Z$ gives the allowance
+\[
+              er(A+2s)+nT(D+s)+C+Zs .
+\]
+The first three terms are \code{bitPrice}.
+See \code{joint\_bits}, \code{mixed\_tail} and
+\code{window\_bound}. At fixed arity the coefficients
+depend polynomially on $H,U$. Selection uses neither
+$r$ nor a real power.
+\endgroup
+
+\page{When the class product fits}
+\begingroup\small
+A sufficient condition for $Z=0$ is a valid pair of
+label maps with image sizes $l,r'$ satisfying
+\[
+                          lr'\le T .
+\]
+For the general directed policy the witness must use
+one of the two constant diagonals. For the partner scan
+on a symmetric host any diagonal suffices. The maps are
+witnesses for the estimate only. Neither solver receives
+them. In particular it suffices that both counts be at
+most $r$, since $r^2\le T$.
+
+\head{Paying for the extra unit.}
+From the minimum property and the filtered walk bound
+we have $v\le\min((n+1)T,W)$. The term $nT$ alone
+would leave one unit per class pair unpaid.
+If $T\le 2er$, the incidence term pays the difference.
+Otherwise the distinct arc count $a$ satisfies
+$a\le e\le 2er<T$. In that case $W\le na\le nT$
+and the walk option suffices. This is
+\code{product\_window}. It includes the empty host.
+The signed bounds \code{joint\_product} and
+\code{mixed\_bits} require no extra $T$ term.
+
+\head{Two examples.}
+On a complete loopless graph the closed rows and columns
+are all equal at positive order. The cubic walk excess
+of Section 242 disappears even for weights that distinguish
+all vertices.
+
+For a second example join a clique of three vertices to
+an independent set of three, including every cross edge.
+With both arc orientations listed once, $e=24$.
+For $p=3,r=1$ the allowance is $54$. With full supports
+the degrees are $5,5,5,3,3,3$ and $W'=102$. Each
+constant diagonal gives four classes and volume $112$.
+Marking just the clique gives two classes and volume $28$.
+Here the volume test succeeds even though $lr'>T$.
+Restricting the endpoints to two distinct prescribed
+independent vertices and the middles to the clique
+leaves only three walks. The same selector then chooses
+the filtered route.
+\endgroup
+
+\page{A limit of the diagonal test}
+\begingroup\small
+Let $n=2^k$ with $k\ge3$. Partition the vertices into
+consecutive pairs and join exactly the vertices in
+different pairs. List each directed arc once.
+Every dyadic split above a pair has an all-one sibling
+rectangle. Within a pair it is zero. Thus the rational
+sibling ranks are at most one in this order.
+
+Take $p=3$ and all weights one. Every vertex passes
+every support test. Two rows from different pairs
+disagree at the mate of the first vertex, whatever
+their diagonal bits. There are at least $n/2$ classes,
+and the open rows attain that number. Consequently
+\[
+ e=n(n-2),\qquad W'=n(n-2)^2,\qquad
+ V(D_*)=(n+1)n^2/4 .
+\]
+At $n=8$ the smaller volume is $144$, against
+$2e+n=104$. As $n$ grows both alternatives are
+cubic while the rank-one allowance is quadratic.
+This family separates the sufficient test from the
+sibling-rank hypothesis. It gives no lower bound on
+other schedules. The rank calculation here is a paper
+argument.
+
+\head{Finite comparisons.}
+Through order three the validation test agreed with
+$373\,507$ trials of both representative maps on directed
+hosts with modified diagonals. On $1\,100$ undirected
+hosts through order five the partner scan preserved
+every attainable equality across $33\,867$ diagonals.
+It used fewer classes than either constant diagonal
+on $172$ hosts. The two examples of Section 253 on six
+vertices and the paired example on eight gave $100$
+signed entries and $15$ row sums agreeing with direct
+enumeration. The cost check tested $5\,120$ choices of
+policy, parameters and volumes.
+
+Sections 247--254 are \textbf{PARTIAL} and \textbf{UNVERIFIED}.
+The charges use logical transfers, trie operations and
+the stated arithmetic schedules. They assume sharing
+of tables and masks. Physical trie and program storage,
+job enumeration, formula generation, remaining address
+and control costs and the unrestricted fast bit-time
+theorem remain open. The finite pool in Section 246
+does not supply this separate solver's workspace.
+\endgroup
 \end{document}
