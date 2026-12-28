@@ -32,8 +32,8 @@ theorem escape (p : Full A L) (k : K.card = 3) (j : J.card = 3) (x : Point) :
 
 def fit (L : Point → Label) (K : Label) := (twice L).filter fun z => OnSide (L z) K
 
-theorem fit_bound (p : Full A L) (k : K.card = 3) :
-    3*(block L K).card + 2*(fit L K).card ≤ 22 := by
+theorem fit_cost (p : HighSix.Profile A L) (k : K.card = 3) :
+    (∑ z, (L z).card) + 3*(block L K).card + 2*(fit L K).card ≤ 70 := by
   let T := triples L \ block L K
   let D := twice L \ fit L K
   have three (v) (i : v ∈ T) := mem_triple.mp (mem_sdiff.mp i).1
@@ -54,11 +54,17 @@ theorem fit_bound (p : Full A L) (k : K.card = 3) :
       by_contra no
       exact out (mem_union_left _ (mem_sdiff.mpr ⟨t,no⟩)))
   have bound := one_partition p.rows k _ side
-  rw [p.sum_eq,sum_union dis,sum_congr rfl three,sum_congr rfl two,
+  rw [sum_union dis,sum_congr rfl three,sum_congr rfl two,
     sum_const,sum_const,smul_eq_mul,smul_eq_mul] at bound
   have t : T.card + (block L K).card = 6 := (card_sdiff_add_card_eq_card (block_sub k)).trans p.six
   have d : D.card + (fit L K).card = 8 :=
     (card_sdiff_add_card_eq_card (filter_subset _ _)).trans p.eight
+  omega
+
+theorem fit_bound (p : Full A L) (k : K.card = 3) :
+    3*(block L K).card + 2*(fit L K).card ≤ 22 := by
+  have := fit_cost p.toProfile k
+  rw [p.sum_eq] at this
   omega
 
 theorem hit_fit (p : Full A L) (i : x ∈ block L K) :

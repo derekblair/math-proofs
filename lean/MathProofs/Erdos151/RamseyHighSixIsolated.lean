@@ -31,11 +31,11 @@ theorem isolated (p : Full A L) (k : K.card = 3) (a : 2 ≤ (pool L K).card)
   let C := neighborsIn A (twice L) y
   have i : x ∈ triples L := (mem_sdiff.mp (show x ∈ triples L \ block L K by rw [rest]; simp)).1
   have j : y ∈ triples L := (mem_sdiff.mp (show y ∈ triples L \ block L K by rw [rest]; simp)).1
-  have l : 5 ≤ B.card := (p.end_need k rest).2 no
-  have r : 5 ≤ C.card := (p.end_need k (rest.trans (pair_comm _ _))).2 (fun e => no e.symm)
+  have l : 5 ≤ B.card := (end_need p.toProfile k rest).2 no
+  have r : 5 ≤ C.card := (end_need p.toProfile k (rest.trans (pair_comm _ _))).2 (fun e => no e.symm)
   have sub : B ∪ C ⊆ twice L := union_subset (filter_subset _ _) (filter_subset _ _)
   have bound : (B ∩ C).card ≤ 2 := by
-    have h := p.joint i j ne
+    have h := joint p.toProfile i j ne
     exact (Nat.le_add_left _ _).trans h
   have := card_union_add_card_inter B C
   have := card_le_card sub

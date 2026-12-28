@@ -19,10 +19,10 @@ theorem fit_both (p : Full A L) (k : K.card = 3) (j : J.card = 3)
     intro z m
     rcases mem_insert.mp m with e|e
     · subst z
-      exact mem_sdiff.mpr ⟨(p.off_double k j cover a b).1,fun u => b (mem_filter.mp u).2⟩
+      exact mem_sdiff.mpr ⟨(off_double p.toProfile k j cover a b).1,fun u => b (mem_filter.mp u).2⟩
     have h := mem_singleton.mp e
     subst z
-    exact mem_sdiff.mpr ⟨(p.off_double k j cover l r).1,fun u => r (mem_filter.mp u).2⟩
+    exact mem_sdiff.mpr ⟨(off_double p.toProfile k j cover l r).1,fun u => r (mem_filter.mp u).2⟩
   have eq := eq_of_subset_of_card_le sub (by
     rw [card_pair_eq_two_iff.mpr ne,card_sdiff_of_subset (filter_subset _ _),p.eight]
     omega)

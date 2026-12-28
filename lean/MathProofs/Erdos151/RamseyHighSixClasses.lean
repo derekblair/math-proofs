@@ -26,14 +26,14 @@ theorem pool_split (L : Point → Label) (K : Label) :
   obtain ⟨a,u⟩ := card_pos.mp (show 0 < (L z).card by rw [mem_two.mp (mem_filter.mp i).1]; decide)
   exact mem_other.mp ((mem_filter.mp j).2 u) ((mem_filter.mp i).2 u)
 
-theorem pool_sub (p : Full A L) (i : x ∈ cls L K) :
+theorem pool_sub (p : HighSix.Profile A L) (i : x ∈ cls L K) :
     neighborsIn A (twice L) x ⊆ pool L (other K) := by
   intro z m
   exact mem_filter.mpr ⟨(mem_neighbors.mp m).1,by
     rw [← mem_cls.mp i]
     exact near_triple p.rows (mem_neighbors.mp m).2⟩
 
-theorem joint (p : Full A L) (i : x ∈ triples L) (j : y ∈ triples L) (ne : x ≠ y) :
+theorem joint (p : HighSix.Profile A L) (i : x ∈ triples L) (j : y ∈ triples L) (ne : x ≠ y) :
     (neighborsIn A (triples L) x ∩ neighborsIn A (triples L) y).card +
     (neighborsIn A (twice L) x ∩ neighborsIn A (twice L) y).card ≤ 2 := by
   let C := fun S => neighborsIn A S x ∩ neighborsIn A S y
@@ -48,32 +48,32 @@ theorem joint (p : Full A L) (i : x ∈ triples L) (j : y ∈ triples L) (ne : x
     omega
   have bound := card_le_card (union_subset (sub (triples L)) (sub (twice L)))
   rw [card_union_of_disjoint sep] at bound
-  exact bound.trans (by have := LowPairs.common p.rows.thin ne (p.toProfile.low i) (p.toProfile.low j) (by decide); omega)
+  exact bound.trans (by have := LowPairs.common p.rows.thin ne (p.low i) (p.low j) (by decide); omega)
 
-theorem pair_need (p : Full A L) (k : K.card = 3) (two : 2 ≤ (cls L K).card) :
+theorem pair_need (p : HighSix.Profile A L) (k : K.card = 3) (two : 2 ≤ (cls L K).card) :
     6 ≤ 2*(cls L (other K)).card + (pool L (other K)).card := by
   obtain ⟨x,i,y,j,ne⟩ := one_lt_card.mp (show 1 < (cls L K).card by omega)
   have a : x ∈ triples L := block_sub k (mem_union_left _ i)
   have b : y ∈ triples L := block_sub k (mem_union_left _ j)
-  have := p.joint a b ne
-  have := p.toProfile.demand a
-  have := p.toProfile.demand b
+  have := joint p a b ne
+  have := p.demand a
+  have := p.demand b
   have := card_le_card (union_subset (opposite_class p.rows k i) (opposite_class p.rows k j))
-  have := card_le_card (union_subset (p.pool_sub i) (p.pool_sub j))
+  have := card_le_card (union_subset (pool_sub p i) (pool_sub p j))
   have := card_union_add_card_inter (neighborsIn A (triples L) x) (neighborsIn A (triples L) y)
   have := card_union_add_card_inter (neighborsIn A (twice L) x) (neighborsIn A (twice L) y)
   omega
 
-theorem two_against_three (p : Full A L) (k : K.card = 3) (two : 2 ≤ (cls L K).card)
+theorem two_against_three (p : HighSix.Profile A L) (k : K.card = 3) (two : 2 ≤ (cls L K).card)
     (three : (cls L (other K)).card = 3) : 1 ≤ (pool L (other K)).card := by
   obtain ⟨x,i,y,j,ne⟩ := one_lt_card.mp (show 1 < (cls L K).card by omega)
   have a : x ∈ triples L := block_sub k (mem_union_left _ i)
   have b : y ∈ triples L := block_sub k (mem_union_left _ j)
-  have := p.joint a b ne
-  have := p.toProfile.demand a
-  have := p.toProfile.demand b
-  have := card_le_card (p.pool_sub i)
-  have := card_le_card (p.pool_sub j)
+  have := joint p a b ne
+  have := p.demand a
+  have := p.demand b
+  have := card_le_card (pool_sub p i)
+  have := card_le_card (pool_sub p j)
   have := card_le_card (union_subset (opposite_class p.rows k i) (opposite_class p.rows k j))
   have := card_union_add_card_inter (neighborsIn A (triples L) x) (neighborsIn A (triples L) y)
   omega

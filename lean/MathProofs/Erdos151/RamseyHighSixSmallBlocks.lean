@@ -10,7 +10,7 @@ open Frozen TripleBlocks
 variable {A : SimpleGraph Point} {L : Point → Label} {x y z : Point} {K J : Label}
 
 namespace Full
-theorem off_double (p : Full A L) (k : K.card = 3) (j : J.card = 3)
+theorem off_double (p : HighSix.Profile A L) (k : K.card = 3) (j : J.card = 3)
     (cover : block L K ∪ block L J = triples L)
     (l : ¬ OnSide (L x) K) (r : ¬ OnSide (L x) J) :
     x ∈ twice L ∧ (neighborsIn A (triples L) x).card = 0 := by
@@ -31,8 +31,8 @@ theorem cover_mass (p : Full A L) (k : K.card = 3) (j : J.card = 3)
     (cover : block L K ∪ block L J = triples L) : 9 ≤ mass A (triples L) := by
   obtain ⟨x,_,l,r⟩ := p.escape k j 0
   obtain ⟨y,ne,a,b⟩ := p.escape k j x
-  obtain ⟨u,z⟩ := p.off_double k j cover l r
-  obtain ⟨v,w⟩ := p.off_double k j cover a b
+  obtain ⟨u,z⟩ := off_double p.toProfile k j cover l r
+  obtain ⟨v,w⟩ := off_double p.toProfile k j cover a b
   have drop : neighborsIn A (twice L) y ⊆ insert x (neighborsIn A ((twice L).erase x) y) := by
     intro t n
     by_cases h : t = x

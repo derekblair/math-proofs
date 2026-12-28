@@ -21,7 +21,7 @@ theorem two_cells (p : Full A L) (k : K.card = 3) (j : J.card = 3)
     have := other_three k
     omega
   obtain ⟨z,l,r,a,b⟩ := p.diagonal k j size
-  obtain ⟨d,zero⟩ := p.off_double k j cover l r
+  obtain ⟨d,zero⟩ := off_double p.toProfile k j cover l r
   have need := p.need z
   rw [mem_two.mp d,zero] at need
   have sub : neighborsIn A (twice L) z ⊆ (twice L \ fit L K).erase z := by
@@ -61,8 +61,8 @@ theorem edge (p : Full A L) (k : K.card = 3) (a : 2 ≤ (pool L K).card)
       rw [mem_singleton.mp g]; exact mem_union_right _ h)
   have four : 4 ≤ (fit L K).card := by rw [pool_split]; omega
   have many : 6 ≤ (fit L (L x)).card := by
-    have l := (p.end_need k rest).1.trans (card_le_card (p.pool_sub c))
-    have r := (p.end_need k (rest.trans (pair_comm _ _))).1.trans (card_le_card (p.pool_sub h))
+    have l := (end_need p.toProfile k rest).1.trans (card_le_card (pool_sub p.toProfile c))
+    have r := (end_need p.toProfile k (rest.trans (pair_comm _ _))).1.trans (card_le_card (pool_sub p.toProfile h))
     rw [other_other] at r
     rw [pool_split]
     omega
