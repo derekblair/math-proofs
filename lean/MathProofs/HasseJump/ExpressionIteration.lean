@@ -39,7 +39,8 @@ theorem advance_eq {k : ℕ} (g : Reflects d P G) (b : Bank (Fin P.N) (Fin k)) :
     advance d P k (rows P.N k) (b.map named) =
       (step d G (List.finRange P.N) (List.finRange k) b).map named := by
   simp only [advance,candidates_eq]
-  rw [collect g _ _ (fun _ h => h),rows_eq]
+  rw [collect g (pool (List.finRange P.N) (List.finRange k) b)
+    (rows P.N k) (fun _ h => h),rows_eq]
   simp only [step,List.length_finRange]
 
 theorem iterate_eq (g : Reflects d P G) (k j : ℕ) :

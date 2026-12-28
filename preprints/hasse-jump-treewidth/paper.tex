@@ -5012,7 +5012,11 @@ $(4r+1)4r\le 600(k^2+1)$. The factor $2^{k^2}$ already occurs
 in $M(n,k)$ (\lean{Search.allowance\_bound},
 \lean{Search.allowance\_poly}). Composition gives the bounds
 (\lean{Search.automatic\_report}, \lean{Search.automatic\_first},
-\lean{Search.automatic\_indexing}). The actual bumps of the list
+\lean{Search.automatic\_indexing}). At every size from zero through
+$n$, ranking a feasible set and seeking that rank recovers the set.
+Starting with an in-range index recovers its numerical value
+in the reverse direction (\lean{Search.rank\_seek},
+\lean{Search.seek\_rank}). The actual bumps of the list
 at a valid optimal index have that same rank. The representative
 agrees with that from any supplied undirected presentation
 (\lean{Search.report\_spec}, \lean{Search.conditioned\_spec},

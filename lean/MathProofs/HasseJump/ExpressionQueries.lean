@@ -36,6 +36,29 @@ theorem conditioned_spec (w : Word) :
   rw [e]
   exact Orientation.conditioned_eq (P := P) p w
 
+theorem rank_seek {j : ℕ} (hj : j ≤ P.code.N) {S : Fin P.code.N → Fin P.code.N → Bool}
+    (mem : S ∈ Slots.atSize (coversB P.code.rel) j) :
+    let bits := (Slots.questions (List.finRange P.code.N)).map fun q => Slots.bit q S
+    let i := (Orientation.indexWalk (prepare P,(false,j),false,bits)).2
+    Binary.value i < (Slots.atSize (coversB P.code.rel) j).card ∧
+      Slots.Machine.relation P.code.N (Slots.Machine.run (P.code,
+        (Orientation.indexWalk (prepare P,(false,j),true,i)).1)) = S := by
+  obtain ⟨t,p,e,_⟩ := prepare_spec P
+  rw [e]
+  exact Orientation.rank_seek (P := P) p hj mem
+
+theorem seek_rank {j : ℕ} (hj : j ≤ P.code.N) (i : Word)
+    (hi : Binary.value i < (Slots.atSize (coversB P.code.rel) j).card) :
+    let bits := (Orientation.indexWalk (prepare P,(false,j),true,i)).1
+    let S := Slots.Machine.relation P.code.N (Slots.Machine.run (P.code,bits))
+    S ∈ Slots.atSize (coversB P.code.rel) j ∧
+      Binary.value (Orientation.indexWalk (prepare P,(false,j),false,
+        (Slots.questions (List.finRange P.code.N)).map fun q => Slots.bit q S)).2 =
+          Binary.value i := by
+  obtain ⟨t,p,e,_⟩ := prepare_spec P
+  rw [e]
+  exact Orientation.seek_rank (P := P) p hj i hi
+
 theorem vertices_spec (i : Word) (hi : Binary.value i < (Orientation.optima P).card) :
     ∃ w ∈ minJumpExts (R := P.code.rel) Finset.univ,
       Orientation.vertices (prepare P,i) = w.map Fin.val ∧

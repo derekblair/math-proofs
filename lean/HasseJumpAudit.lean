@@ -6932,6 +6932,8 @@ open HasseJump.Clique
 #check Search.prepare_spec
 #check Search.report_spec
 #check Search.conditioned_spec
+#check Search.rank_seek
+#check Search.seek_rank
 #check Search.vertices_spec
 #check Search.presentation_independent
 #check Search.tapeBudget
@@ -7053,6 +7055,8 @@ open HasseJump.Clique
 #print axioms Search.prepare_spec
 #print axioms Search.report_spec
 #print axioms Search.conditioned_spec
+#print axioms Search.rank_seek
+#print axioms Search.seek_rank
 #print axioms Search.vertices_spec
 #print axioms Search.presentation_independent
 #print axioms Search.tapeBudget
