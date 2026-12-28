@@ -206,12 +206,13 @@ claimed.
 
 ## Formalization status
 
-**Tranche 71 is PARTIAL, UNVERIFIED.** The [proposed interpreter](HasseFrontWrite.lean)
-uses Mathlib's compiled step on the stack prefixes exposed at a label.
-On the empty input, [Python](#compiled-steps-and-final-arithmetic-rows)
-checked 3,602,318 individual positions, including replays from
-calculated rows in 4,949 wide products and 50 divisions. A complete
-Lean run and direct observation of every individual step remain open.
+**Tranche 72 is PARTIAL, UNVERIFIED.** The proposed [single-step
+replay](HassePairedTileReplay.lean) starts at the header with its own
+stacks. It checks every word in a stream of compressed instructions.
+On the empty input [Python](#replaying-words-on-independent-stacks)
+counted 625,957,327,019,178,971,757 maximal runs of equal action words
+and checked 6,187,406 individual positions. A complete Lean run and
+individual observation of every step remain open.
 The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
 before these changes.
@@ -1960,6 +1961,77 @@ The [Lean driver](../../../lean/HasseCoverChecks.lean) would reach
 each final row on the live stacks after the earlier scan probes.
 The [verification record](../../../VERIFY-187.md#tranche-71-compiled-steps-and-final-arithmetic-rows)
 lists the pending bakkie checks.
+
+## Replaying words on independent stacks
+
+Suppose an instruction reads the same stack twice and its first read
+gets a one. For the second read to fail, the stack must contain exactly
+that one bit. Cutting a longer stack to one bit would make the second
+read fail spuriously. In contrast, if both reads succeed, the rest of
+the stack can be arbitrary.
+
+The proposed [guard](HasseStepGuard.lean) works for any mixture of
+pushes and reads, including several on the same stack. At the current
+label the [decoder](HasseWordPath.lean) uses the digits of a proposed
+word to recover the stack addresses. It requires that re-encoding the
+path yields the original word and that the instruction actually takes
+that path on its minimal prefixes. The [live check](HassePackedGuard.lean)
+then compares the prefixes against the compressed stacks. Every stack
+with a failed read must end at its prefix. All other tails are preserved.
+
+[Reissue](HasseWordReplay.lean) applies the compiled step on those
+prefixes and installs its result above the untouched tails. The
+proposed [acceptance theorem](HassePairedSupply.lean) says that a
+sequence takes the machine from a reached checkpoint to its first halt
+exactly when it is the whole remaining sequence of action words.
+It applies at the input header as well.
+
+The [streaming version](HasseTileReplay.lean) walks the bands of each
+row with two counters. It checks each copy separately, even inside a
+constant run. The [two executions](HassePairedTileReplay.lean) start
+from the same input. Only the compressed words pass from one to the
+other. The second interpreter obtains no stack, label, subtotal or
+clock from the first. The proposed conclusion includes both halts,
+equality of the full terminal stores, the count, elapsed steps, word
+frequencies and the result of counting runs one transition at a time.
+The second interpreter avoids storing the full log. The number of
+instructions it must issue remains prohibitive even on zero labels.
+
+### Counting changes of word
+
+The sequences `6 6 7 7 6` and `6 7 6 7 6` have equal lengths,
+endpoints and frequencies but have three and five runs respectively.
+The [counter](HasseWordRuns.lean) starts a run at the first word and
+at each change thereafter. In an [affine tile](HasseTileRuns.lean)
+whose bands have positive lengths throughout, one copy of each band
+word suffices to count changes inside a row. For the first row the
+incoming word is the previous tile’s last word. For every further row
+it is the last word of this row pattern. The [tally](HassePairedWordRuns.lean)
+carries that information through literal steps, grouped steps and pauses.
+
+[Python](check_word_runs.py) instead compares neighboring bits of the
+operand, old accumulator and new accumulator. A change of any of the
+three bits changes the forward word. On a rewind only the operand and
+new accumulator matter. A split in a negative product requires a
+separate comparison across the split. The final failed dispatch and
+the last failed rewind both give 5 and belong to one run.
+
+| Empty-input stop | Maximal runs | First word | Last word | Additional individual positions | Distinct positions |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All 49 records | 4,000,062,289,176,847,217 | 6 | 9 | — | — |
+| Two terms | 13,908,195,557,925,668,380 | 6 | 5 | 153,600 | 1,311,017 |
+| First halt | 625,957,327,019,178,971,757 | 6 | 5 | 2,585,088 | 6,187,406 |
+
+The [new ranges](check_paired_scans.py) start 256 steps before each
+of the earlier interior scan probes and end just before the probe.
+Python starts from calculated row states, issues the instructions
+individually and compares all six tapes and the label with a grouped
+seek. The [Lean driver](../../../lean/HasseCoverChecks.lean) would
+start from the live file, check each predicted word and resume from
+the resulting stacks. It exercises a complete streamed replay only
+on small arithmetic examples. The [verification record](../../../VERIFY-187.md#tranche-72-replaying-words-on-independent-stacks)
+lists the pending checks. A run count alone cannot identify the
+entire ordered sequence.
 
 ## Near-optimal jump score histograms
 
