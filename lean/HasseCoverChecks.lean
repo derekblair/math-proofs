@@ -61,9 +61,7 @@ import HassePairedTileReplay
 import HassePairedGuided
 import HassePacketRecord
 import HasseRecorderView
-import HasseTagSurvey
-import HassePairedSelect
-import HassePairedTags
+import HasseColumnTags
 import HasseColumnMasks
 import HasseMultiplyActions
 import HasseDivideActions
@@ -2340,6 +2338,58 @@ def checkViews {L : Type} [DecidableEq L] (P : Program Alu L)
     let _ ← matchShot (findShot P views j) l s.stacks
   return probes.length+1
 
+/-- Query late, interior, first and absent occurrences. Repeating
+the first request checks that the search preserves request order. -/
+def surveyRequests (w : ℕ) (sizes : List ℕ) : List (ℕ × ℕ) :=
+  (sizes.zipIdx.flatMap fun p =>
+    [p.1-1,p.1/2+w/3,0,p.1,0].map fun j => (p.2+1,j)) ++ [(5,0)]
+
+/-- Positions on this one line are shifted by one so zero denotes a miss. -/
+def surveyReport (s : Survey) (steps w : ℕ) (sizes : List ℕ) : IO String := do
+  let counts := (List.range 6).map s.1.hits
+  let qs := surveyRequests w sizes
+  unless s.1.steps == steps && counts.sum == steps && s.1.hits 5 == 0 &&
+      sizes.zipIdx.all (fun p => s.1.hits (p.2+1) == p.1) &&
+      s.1.runs.first == some 0 && s.1.runs.last == some 0 &&
+      s.1.runs.count == 1+2*(sizes.sum/w) && qs.length == s.2.length do
+    throw <| IO.userError "incorrect addressed transfer survey"
+  let mut positions : List ℕ := []
+  for ((z,j),(key,h)) in qs.zip s.2 do
+    unless key == z && h.result.isSome == decide (j < s.1.hits z) do
+      throw <| IO.userError "incorrect transfer rank cutoff"
+    match h.result with
+    | none => positions := 0 :: positions
+    | some (i,v) =>
+      unless v == z && decide (i < steps) do
+        throw <| IO.userError "wrong selected transfer or clock"
+      positions := (i+1) :: positions
+  return s!"steps {steps} runs {s.1.runs.count} counts {csv counts} picks {csv positions.reverse}."
+
+def arithmeticSurvey {L : Type} [DecidableEq L] (P : Program Alu L)
+    (views : List (TileView Alu L)) (div : Bool) (w steps : ℕ) : IO String := do
+  let f : PathTag Alu L := fun _ => columnTag (K := Alu) .operand .acc .saved .result 1
+  let ts := views.map fun x => x.recode P f
+  let n := if div then 2*w*w else w*w
+  let sizes := [n,n]
+  let qs := surveyRequests w sizes
+  let s := ts.foldl surveyStep (surveyStart qs)
+  for ((z,j),(_,h)) in qs.zip s.2 do
+    unless h.result == selectEvent z ts 0 j do
+      throw <| IO.userError "retained and streaming selection disagree"
+    if let some (i,v) := h.result then
+      let some x := findShot P views i | throw <| IO.userError "missing selected column"
+      unless f x.label x.result.2.2 == v do
+        throw <| IO.userError "selected column has the wrong address sequence"
+  if w ≤ 128 then
+    let mut tags : List ℕ := []
+    for x in views do
+      for i in [:x.tile.ticks] do
+        let some y := x.lookup P i | throw <| IO.userError "missing column tag"
+        tags := f y.label y.result.2.2 :: tags
+    unless tags.reverse == ts.flatMap Tile.expand do
+      throw <| IO.userError "tag sequence disagrees with the indexed configurations"
+  surveyReport s steps w sizes
+
 def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
     (div : Bool) (w : ℕ) (x y : ℤ) : IO Unit := do
   let s := wires w x y
@@ -2370,6 +2420,7 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
       resumed.acc.bins.toList.all (fun p => tally run.acc p.1 == p.2) do
     throw <| IO.userError s!"arithmetic window at {offset}"
   let (checked,views) ← guidedArithmetic P start finish s run.acc.reverse
+  let survey ← arithmeticSurvey P views div w steps
   let probes ← checkViews P start finish s views w (if div then 4*w+5 else 2*w+3) steps
   unless checked.acc.steps == steps && checked.acc.runs == resumed.acc.runs &&
       checked.stacks == run.stacks &&
@@ -2416,6 +2467,7 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
     let counts := zs.map (fun z => s!"{z}*{tally run.acc z}")
     let words := String.intercalate " " counts
     let name := if div then "div" else "mul"
+    IO.println s!"ColumnSurvey {name} {x} {y} {survey}"
     IO.println s!"BandStates {name} {x} {y} steps {steps} probes {probes}."
     IO.println s!"Guided {name} {x} {y} steps {checked.acc.steps}."
     IO.println s!"Affine {name} {x} {y} steps {steps} words {words}."
@@ -2905,6 +2957,16 @@ def paired : IO Unit := do
         checked.acc.bins.toList.all (fun b => u.acc.hits b.1 == b.2) do
       throw <| IO.userError "guided reader disagreed with the checkpointed run"
     IO.println s!"GuidedHalt n 0 count 1 steps {checked.acc.steps} runs {checked.acc.runs.count}."
+    -- A streaming pass from the delimiter with no retained index.
+    -- The predicted counts choose requests and check the result only.
+    let a := 98*w*w
+    let b := 4951*w*w
+    let sizes := [a,a,b,b]
+    let survey := surveyTags I 65536 transferTag (surveyRequests w sizes)
+    unless survey.pc.isNone && decide (∀ k, read k survey.stacks = out k) do
+      throw <| IO.userError "addressed survey missed the paired halt"
+    let report ← surveyReport survey.acc u.acc.steps w sizes
+    IO.println s!"PairedSurvey n 0 {report}"
 
 def run : IO Unit := do
   checkFronts

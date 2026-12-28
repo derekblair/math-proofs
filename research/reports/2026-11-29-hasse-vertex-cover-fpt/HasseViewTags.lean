@@ -47,8 +47,7 @@ private theorem visits_labels (xs : List (TileView K L)) (P : Program K L) :
     (visits xs).map (fun b => some b.label) =
       (xs.flatMap fun x => x.edges P).map (fun e => e.1.l) := by
   simp only [visits,TileView.edges,rowEdges,BandView.edges,List.map_flatMap,
-    List.map_map,Function.comp_def]
-  <;> rfl
+    List.map_map,Function.comp_def] <;> rfl
 
 private theorem align (P : Program K L) (f : PathTag K L)
     (bs : List (BandView K L)) (es : List (Edge K L))

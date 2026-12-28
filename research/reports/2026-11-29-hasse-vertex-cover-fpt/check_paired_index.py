@@ -44,6 +44,7 @@ class Index:
     def __init__(self):
         self.steps = 0
         self.columns = []
+        self.column_keys = {}
         self._ends = []
         self._offsets = array('I')
         self._first = array('H')
@@ -123,8 +124,14 @@ class Indexed(Paired):
             self.pending = None
         super().emit(z, n)
 
+    def arithmetic(self, op, u):
+        if op in ("mulFlow", "divFlow"):
+            self.keys = tuple(u[k] for k in ("rhs", "out", "saved", "result"))
+        super().arithmetic(op, u)
+
     def columns(self, div, w, x, y):
         assert self.pending is None
+        self.trace.column_keys[self.trace.steps] = self.keys
         self.trace.local(Columns(div, w, x, y))
         return super().columns(div, w, x, y)
 

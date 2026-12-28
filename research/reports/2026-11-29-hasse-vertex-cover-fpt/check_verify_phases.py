@@ -340,6 +340,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_step_front.py", driver["REPORT"] / "check_last_rows.py",
                      driver["REPORT"] / "check_guided.py", driver["REPORT"] / "check_first_rows.py",
                      driver["REPORT"] / "check_band_states.py", driver["REPORT"] / "check_penultimate_rows.py",
+                     driver["REPORT"] / "check_address_tags.py",
                      driver["REPORT"] / "check_word_runs.py", driver["REPORT"] / "check_word_path.py",
                      *driver["REPORT"].glob("check_paired*.py"),
                      *driver["REPORT"].glob("check_edge*.py"), *driver["REPORT"].glob("check_grid*.py"),
@@ -858,6 +859,41 @@ class ReceiptTests(TestCase):
         self.assertEqual(sum(lead_coverage(False).values()), 2304000)
         self.assertEqual(sum(lead_coverage(True).values()), 38776320)
         self.assertEqual(list(leads(False)), list(leads(True))[:600])
+
+    def test_address_tags(self):
+        from check_address_tags import dense_check, pick
+        from check_affine import expand
+        self.assertEqual(dense_check(), (488, 264664, 26488))
+        # Ties on empty rows, repeated matches, unequal slopes and nonzero base.
+        tiles = [(0, [(1, 9, 0)]), (5, []), (4, [(1, 0, 1), (2, 4, -1), (1, 2, 0)]),
+                 (3, [(2, 0, 0)]), (3, [(1, 5, -2), (0, 0, 1)])]
+        for tag in range(4):
+            hits = [i+17 for i, z in enumerate(expand(tiles)) if z == tag]
+            for j, expected in enumerate(hits + [None, None]):
+                self.assertEqual(pick(tiles, tag, j, 17), expected)
+
+    def test_address_receipts(self):
+        from check_address_tags import predictions
+        check = driver["check_address_tags"]
+        rows = list(predictions(True))
+        self.assertEqual(rows[:4], list(predictions(False)))
+        for full in (False, True):
+            lines = rows if full else rows[:4]
+            data = "\n".join(lines)
+            check(data, full=full)
+            with self.assertRaises(ValueError):
+                check(data, full=not full)
+            for bad in (lines[:-1], lines+[lines[-1]], [lines[1], lines[0], *lines[2:]]):
+                with self.assertRaises(ValueError):
+                    check("\n".join(bad), full=full)
+            fields = lines[-1][:-1].split()
+            for i in (-1, -3, -5, -7):
+                vals = fields[i].split(",")
+                for j, val in enumerate(vals):
+                    altered = fields.copy()
+                    altered[i] = ",".join(vals[:j]+[str(int(val)+1)]+vals[j+1:])
+                    with self.assertRaises(ValueError):
+                        check(data.replace(lines[-1], " ".join(altered)+"."), full=full)
 
     def test_band_state_receipts(self):
         from check_band_states import predictions

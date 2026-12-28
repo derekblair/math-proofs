@@ -723,6 +723,13 @@ def check_first_rows(output, *, full):
     check_formulas(output, "PairedFirst", predictions(full), count=4999 if full else 251)
 
 
+def check_address_tags(output, *, full):
+    from check_address_tags import predictions
+    rows = list(predictions(full))
+    check_formulas(output, "ColumnSurvey", rows[:4], count=4)
+    check_formulas(output, "PairedSurvey", rows[4:], count=int(full))
+
+
 def check_band_states(output, *, full):
     from check_band_states import predictions
     from check_paired_scans import leads
@@ -861,6 +868,7 @@ def check_replays(output):
     check_guards(output)
     check_affine(output, full=full)
     check_guided(output, full=full)
+    check_address_tags(output, full=full)
     check_band_states(output, full=full)
     check_first_rows(output, full=full)
     check_paired_actions(output, full=full)
@@ -1031,7 +1039,7 @@ def source_state():
         "check_packed.py", "check_projection.py", "check_width_route.py", "check_step_witness.py", "check_affine.py",
         "check_affine_focus.py", "check_paired_focus.py", "check_paired_events.py",
         "check_column_index.py", "check_paired_index.py", "check_scan_replay.py", "check_paired_scans.py",
-        "check_guided.py", "check_first_rows.py", "check_penultimate_rows.py", "check_band_states.py",
+        "check_guided.py", "check_first_rows.py", "check_penultimate_rows.py", "check_band_states.py", "check_address_tags.py",
         "check_step_front.py", "check_last_rows.py", "check_word_runs.py", "check_word_path.py",
         "check_paired_columns.py", "check_paired_front.py", "check_paired_full.py",
         "check_paired_samples.py", "check_paired_tape.py",
