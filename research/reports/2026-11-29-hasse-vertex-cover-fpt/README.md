@@ -206,14 +206,13 @@ claimed.
 
 ## Formalization status
 
-**Tranche 83 is PARTIAL, UNVERIFIED.** The [division checks](#sample-division-gaps)
-filled four intervals on the empty input, using a separate bit
-test on each of two sources per position with shared control.
-The union with earlier checks covers 12,405,842,653,844,335
-distinct positions. There are 73,031 gaps through first halt.
-The [build driver](check-machine.py) now checks the headline
-dependencies before compiling the remaining modules. Full Lean
-verification and individual observation through halt remain open.
+**Tranche 84 is PARTIAL, UNVERIFIED.** [Four further bit-tested gaps](#all-scan-interiors)
+bring the empty-input total to 14,036,742,374,419,494 distinct
+positions with 73,027 gaps. Two grouped calculations agreed inside
+all 10,098 probed scans. The [build driver](check-machine.py) now
+requires ten typed headline checks and accounts for exclusions from
+kernel replay. Full Lean verification and individual observation
+through halt remain open.
 The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
 before these changes.
@@ -2737,6 +2736,46 @@ gives the commands and pending checks. The proposed headline audit
 now covers every declaration owned by the 264 dependencies, including
 the roots. Kernel replay of these modules would precede compilation
 of the remaining 528. The PDF rebuild is pending on bakkie.
+
+## All scan interiors
+
+**Tranche 84 is PARTIAL, UNVERIFIED.** The [bit checker](check_div_gap.c)
+ran on the first probe intervals of sample divisions 4 through 7,
+numbered from zero. It read two bits per position from calculated
+states and shared control and height updates within each slice.
+The [combined audit](check_div_receipts.py) checked 256 ordered
+slices across eight gaps. The first unobserved position remains
+10,774,942,793,723,948.
+
+| Stop | New positions in tranche 84 | Distinct positions | Gaps left |
+| --- | ---: | ---: | ---: |
+| Two terms | 1,630,899,720,575,159 | 14,036,742,242,956,719 | 6,828 |
+| First halt | 1,630,899,720,575,159 | 14,036,742,374,419,494 | 73,027 |
+
+The [grouped replay](check_scan_interiors.py) covered the interiors
+between all 10,098 periodic probes and their failed-read windows.
+It partitioned signed products and remainders at possible digit
+changes. A second calculation ran the column code on six tapes.
+The ordered lists agreed on 51,181 runs across 11,978,326,578,675,854,860
+positions. Only 8,272 interiors were constant. This comparison
+includes the eight bit-tested intervals and adds no individual
+positions to the table.
+
+The proposed [Lean reader](HasseScanInterior.lean) checks each
+repeated band and the exact ending clock. [Expansion](HasseInteriorRuns.lean)
+would recover the word at every compiled step of an accepted
+interval. The [sample schedule](HasseDivisionProbes.lean) gives
+196 intervals with word 793. The [two-source criterion](HasseZeroPair.lean)
+reduces first-probe acceptance to the live branch, clock, selector
+and zero runs. The [remaining list](HasseGapRemainder.lean) would
+retain the exact order and endpoints of the other gaps.
+
+The [verification record](../../../VERIFY-187.md#tranche-84-scan-interiors-and-replay-exclusions)
+lists the open checks. The two named machines and their multipliers
+now have explicit checks at the headline checkpoint. The
+[declaration audit](../../../lean/HasseCoverAudit.lean) would list
+recursive companions skipped by kernel replay. Full Lean verification,
+execution through halt and the PDF rebuild await bakkie.
 
 ## Near-optimal jump score histograms
 
