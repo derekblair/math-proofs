@@ -1,5 +1,5 @@
 import URMDecisionUniform
-import URMDecisionTransport
+import URMDecisionInterpret
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
 open Routing
@@ -22,11 +22,13 @@ theorem decision_solver :
       let xs := Allocation.namedInput B td a Q D
       let ask := fun v : Question m => receive t B td.nodeCount (Fintype.card V) m
         xs (marks B) (sizeBits m k) (request v)
+      let entry := fun v : Question m => Machine.build t B td.nodeCount (Fintype.card V)
+        xs (marks B) (sizeBits m k) (request v)
       ∃ y : Cell n m,
         (∀ v, (ask v).receipt.answer.cell = record (cellLayout n m) y ∧
           within (ask v) (ask v).receipt.answer.paid ∧
-          ∃ j, Trace (.build t B td.nodeCount (Fintype.card V) xs (marks B)
-            (sizeBits m k) (request v)) j ((ask v).receipt.transfer+(ask v).total) (ask v) ∧
+          ∃ j, Trace (entry v) j ((ask v).receipt.transfer+(ask v).total) (ask v) ∧
+            interpret (entry v) 0 0 = (.halt (ask v),j,(ask v).receipt.transfer+(ask v).total) ∧
             (ask v).charge (earlier t B td a Q D (sizeBits m k) v)+j ≤
               ceiling degree t (xs.length+B+2)) ∧
         (y.live = false ↔ ∀ u, ¬ (uniqueAt G a u).Nonempty) ∧
@@ -40,7 +42,7 @@ theorem decision_solver :
               InverseOn (numbering E) z.project (fiber (bySize (uniqueAt G a u) k) Q D))) := by
   obtain ⟨degree,bound⟩ := uniform_decision
   refine ⟨degree,?_⟩
-  intro V ord fin t td G valid B a hw Q D k E m n xs ask
+  intro V ord fin t td G valid B a hw Q D k E m n xs ask entry
   obtain ⟨y,out,no,yes⟩ := storage_solver valid B a hw Q D k
   let prev := fun v : Question m => Storage.receiveBits t B td.nodeCount (Fintype.card V) m
     xs (marks B) (sizeBits m k) (request v)
@@ -54,9 +56,9 @@ theorem decision_solver :
     change (ask v).receipt = _ at ans
     rw [ans]
     exact bill
-  · obtain ⟨j,tr,ticks⟩ := receive_trace t B td.nodeCount (Fintype.card V) m xs
+  · obtain ⟨j,tr,halt,ticks⟩ := interpret_input t B td.nodeCount (Fintype.card V) m xs
       (marks B) (sizeBits m k) (request v)
-    exact ⟨j,tr,(Nat.add_le_add_left ticks _).trans (bound valid B a Q D (sizeBits m k) v)⟩
+    exact ⟨j,tr,halt,(Nat.add_le_add_left ticks _).trans (bound valid B a Q D (sizeBits m k) v)⟩
   · obtain ⟨ok,best,counts,z,seen,inv⟩ := yes live
     refine ⟨ok,best,counts,z,fun v => ?_,inv⟩
     rw [same]
