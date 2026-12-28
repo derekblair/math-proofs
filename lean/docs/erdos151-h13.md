@@ -2,6 +2,32 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 76 · PARTIAL · Lean UNVERIFIED
+
+[Sections 480–495](../../preprints/erdos151-h13/paper.md) exclude (5,21,39) at 131 edges and (4,23,39) at 127 edges. They also force the two double labels in the three-double fork at 47 incidences. The [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) covers the same arguments. Both PDFs cover §403 and await coordinator rebuilds. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
+
+### Four Lean hypotheses after tranche 76
+
+[RamseyForkPairLimits](../MathProofs/Erdos151/RamseyForkPairLimits.lean) gives `Erdos151.bound_from_fork_pair_limits` for K₄-free hosts of order at least 63 satisfying H13. All four hypotheses and general Erdős #151 remain open. See the [audit list](../../VERIFY-179.md#pending-coordinator-verification-for-tranche-76) and the [independent replays](../../preprints/erdos151-h13/checks/README.md#two-exclusions-and-the-three-double-fork).
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches of §255 remain external. |
+| 126–130, long | `MarkSums.SparseAfterForkPairLimits` | 1,387 combinations in source, 1,381 with §§263–264. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.reach131` | 30 entries in source, 28 with §§192–195. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three entries. |
+
+### Two exclusions at 39 incidences
+
+* At 131 edges the degree caps at (5,21,39) sum to 262. A triple of degree five would force at most 130 edges. [The degree split](../MathProofs/Erdos151/RamseySixReachSplit.lean) now uses that upper bound only in the branches with a five. [`SixPairs.exclude39`](../MathProofs/Erdos151/RamseySixReachBound.lean) applies at the endpoint too. [`five39_shapes`](../MathProofs/Erdos151/RamseyReachLimits.lean) permits 129, 130 or 131 edges, exactly five blanks and either ten doubles or eight doubles and one triple when there are at least five blanks and 39 incidences. [`reduce_reach131`](../MathProofs/Erdos151/RamseyReachEndpoint.lean) removes the two-triple entry from `pairLoad131`.
+* At 127 edges [neighbor deficits](../MathProofs/Erdos151/RamseyLowNeighbors.lean) for two [separated](../MathProofs/Erdos151/RamseyLowApart.lean) or [adjacent](../MathProofs/Erdos151/RamseyLowJoined.lean) vertices of degree five force more than ten vertices below degree eight. At (4,23,39) this gives [gain at least eleven](../MathProofs/Erdos151/RamseyLowGain.lean) and weight at least 34, contradicting the [upper bound of 32](../MathProofs/Erdos151/RamseyLowWeight.lean). [`shapes127`](../MathProofs/Erdos151/RamseyLowLimits.lean) leaves the four inventories of §488, each with at most one triple and no quad.
+
+### The fork at 47 incidences
+
+At 127 edges let s + 2t + p = 75 and t + p ≤ 24. There are seven triples and at least three doubles. If a triple x misses all triples and s ≥ 47, [`MissedCenters`](../MathProofs/Erdos151/RamseyMissedCenters.lean) gives two blocks of size three. Each center label contains a pair avoiding the label of x. [`Seven127.missed_limit`](../MathProofs/Erdos151/RamseyMissedRows.lean) finds two distinct rows of length at most seven, a contradiction.
+
+The [missed-double bound](../MathProofs/Erdos151/RamseyMissedDoubleLimit.lean) then forces every vertex carrying two or more marks to meet a triple. [`Seven127.fork_pairs`](../MathProofs/Erdos151/RamseyForkPairs.lean) proves that the doubles use two disjoint pairs, one inside the path center and one meeting it in exactly one mark. [`fork47`](../MathProofs/Erdos151/RamseyForkPairLimits.lean) fixes (t,p,s) = (4,20,47) with three doubles. The predicate `forkPairLimits` retains `lowLimits` and adds this restriction. The two-double case (3,22,47) still permits the alternatives of §403. These are necessary conditions only.
+
 ## Tranche 75 · PARTIAL · Lean UNVERIFIED
 
 [Sections 468–479](../../preprints/erdos151-h13/paper.md) exclude (5,21,39) at 129 and 130 edges. Both PDFs still cover §403. The [coordinator audit](../../VERIFY-179.md#tranche-75-2026-12-28) and rebuilds through §479 are pending. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.

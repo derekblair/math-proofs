@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 238 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 246 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 75 · PARTIAL · Lean UNVERIFIED.** The long-row inventory has **1,388** combinations in source, or **1,382** with §§263–264. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-75) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator builds through §479.
+**Tranche 76 · PARTIAL · Lean UNVERIFIED.** There are **1,387** scalar combinations at 126–130 edges in the long-row source, or **1,381** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-76) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §495.
+
+## Two exclusions and the three-double fork
+
+[Sections 480–489](paper.md) exclude (5,21,39) at 131 edges by equality in the degree budget and (4,23,39) at 127 edges by opposing bounds of 34 and 32 on the same weight. The [first exclusion](../../lean/MathProofs/Erdos151/RamseyReachEndpoint.lean) replaces an external calculation. The [second](../../lean/MathProofs/Erdos151/RamseyLowLimits.lean) leaves four inventories at 127 edges and 39 incidences.
+
+[Sections 490–495](active-transfers.tex) treat seven triples and at least three doubles at 127 edges. At 47 incidences the triples form a path on three vertices and two isolated edges. The doubles use two disjoint pairs, one inside the center label and one crossing it. The [conditional bound](../../lean/MathProofs/Erdos151/RamseyForkPairLimits.lean) incorporates this restriction. See the [finite checks](checks/README.md#two-exclusions-and-the-three-double-fork) and [verification record](../../VERIFY-179.md#tranche-76-2026-12-28).
 
 ## Five blanks at 39 incidences
 
