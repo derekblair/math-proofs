@@ -17,7 +17,8 @@ theorem Plan.Sound.mid_eq (h : P.Sound N) (z : Role p × Fin n → R) (x y a : F
     exact ⟨fun u => ⟨hx,hy,u⟩,fun u => u.2.2⟩
   by_cases ha : a ∈ allowed N x y
   · simp only [Plan.mid,Plan.key,if_pos (hm.mpr ha),if_pos ha,value]
-  · simp [Plan.mid,Plan.key,hm,ha,value]
+  · have hno : (P.arc (P.left x) a && P.arc a (P.right y)) ≠ true := fun e => ha (hm.mp e)
+    simp only [Plan.mid,Plan.key,if_neg hno,if_neg ha,value,Int.cast_zero]
 
 theorem Plan.Sound.on_key (h : P.Sound N) (z : Role p × Fin n → R)
     (x y : Fin n) (f : Fin p → Fin n) :
