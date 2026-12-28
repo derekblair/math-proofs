@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–529 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–539 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -5733,6 +5733,114 @@ Five blanks now allow at most 22 private vertices throughout the sparse long tes
 | Total | 1,381 | 1,375 |
 
 The endpoints retain 30 and three entries, or 28 and three with §§192–195. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# Deletions at excess seven
+
+## Every triple has degree six
+
+### 530   Accounting for a closed neighborhood
+
+Take the sparse long test with excess E = s + 2t + p − 68 = 7. By §§346 and 370 we have 127 ≤ e ≤ 129, seven triples T and no larger labels. Recall n(v), the number of triple neighbors, and z(v) = 8 − d(v) − 2[v in T] from §368. Write Z(v) for the sum of z on the neighbors of v. Deleting v and those neighbors leaves
+
+> e − 8d(v) + 2n(v) + Z(v) edges.
+
+Indeed the neighbors are independent, so the number of edges removed is the sum of their degrees.
+
+If some positive vertex v misses T then e = 127 by §371. The calculation of §396 needs no lower bound on the number of doubles. For i marks on v it gives z(v) = 3 − i and Z(v) = 1 + i. All spare units lie here, so no triple pays any, including v if it is a triple. Every triple has degree six. A missed double has degree seven and leaves 74 edges on 26 vertices. A missed triple leaves 83 edges on 27 vertices.
+
+### 531   The isolated edges
+
+Otherwise §370 gives a path and two isolated edges on T. At each end of an isolated edge §368 requires Z ≥ 129 − e. The two neighborhoods are disjoint and the total spare is 258 − 2e, so both attain equality.
+
+Every vertex paying spare therefore meets one end of each isolated edge. Its label lies in each opposite label. These are distinct triples since the two edges occupy different blocks. No triple can pay spare. Again every triple has degree six. The deletion in §530 at any of the four ends leaves 27 vertices and e − 48 + 2 + 129 − e = 83 edges. Also z ≤ 129 − e at every vertex. At 128 edges exactly two vertices outside T have degree seven and the others outside T have degree eight.
+
+---
+
+# Two doubles at 128 edges
+
+## A pair of marks needs seven private vertices
+
+### 532   The two rows
+
+Suppose (t,p,s) = (7,18,43) and e = 128. There are two doubles. By §§371–372 and 531 each has degree seven, and the other 25 vertices outside T have degree eight. Write u for the double meeting the two path leaves and {a,b} for its label. The leaves have the same label, complementary to the center label, so the center contains a and b.
+
+On each isolated edge the end missed by u also contains a and b. Four vertices thus lie in both rows, counting u. The four triple neighbors of u and the other double avoid both marks by §372. This accounts for all nine positive vertices. If g and h count the private vertices of a and b, the union U of the two rows has order 4 + g + h.
+
+### 533   Restore the other four marks
+
+Restoration gives a graph of independence number at most seven on 38 − |U| vertices. Thus |U| ≥ 10. At equality, the four shared vertices are isolated in U since each row is independent. The other six span at most nine edges by triangle freedom. Each vertex of U has degree plus label size exactly nine, so the restored graph has at most
+
+> 128 + 43 − 9·10 + 9 = 90 edges.
+
+The minimum at order 28 is 93. Hence g + h ≥ 7. Each group has size at most four. Name the full group a, so b has size at least three.
+
+Every blank sees a positive vertex. Otherwise all eight of its neighbors have degree eight and deletion leaves 128 − 64 = 64 edges at order 25, below 65. We next count the places available to the private groups at the seven blanks.
+
+---
+
+# Seven blanks and eighteen private vertices
+
+## At most seven blank or private neighbors per blank
+
+### 534   Counting contacts by group
+
+Let d and f count a blank's neighbors in D and among private vertices. We have d + f ≤ 7. Write x for the degree sum in D and C for the number of contacts from D to a private group of size g. Then x ≥ 12 by §320 and x + ΣC ≤ 49. The full group a costs at least ten by §55. The other five sizes sum to fourteen, so at least one is at most two.
+
+As in §351, 1 ≤ d ≤ 3. A leaf (d = 1) misses at most two members of each group by §332. It therefore needs at least 18 − 12 = 6 private neighbors. Equality holds, and the leaf misses exactly two in each group. Thus in the presence of a leaf every group has size at least two. A group of two costs at least three. Otherwise it misses at least five blanks including the leaf. These blanks have independence number at most two by §35, so there are exactly five and each has internal degree at least two, impossible for the leaf.
+
+### 535   If the blanks span at least eight edges
+
+Suppose x ≥ 16. Each group costs at least 3g − 4. For sizes two and three at most five and two blanks respectively can miss the group by §55. For size four use the bound ten. The five groups outside a thus cost at least 42 − 20 = 22. Since 16 + 10 + 22 = 48, at most one unit beyond their lower bounds is available. No second group is full.
+
+Call a blank repeated if it meets a at least twice. A blank has at most 4 − d contacts with any group by §35. A leaf meets a exactly twice by §534. Thus no blank meets a more than twice. The ten contacts require at least three repeated blanks.
+
+---
+
+# Where the repeated contacts occur
+
+## One unit beyond the group bounds
+
+### 536   The repeated blanks cannot coexist at x ≥ 16
+
+A repeated leaf forces the group of size at most two to have size two and cost at least three. It uses the extra unit of §535. A repeated blank with d ≥ 2 has d = 2 and at most three private neighbors outside a. If it missed at most two members of each of those five groups, their total size would be at most 3 + 10 = 13. So it misses an entire group of three. Such a group costs at least 14 − d − 6 = 6 by §55, again using the extra unit.
+
+Consequently all repeated blanks are leaves or they all miss the same group of three. Two leaves are adjacent by §351. Two blanks missing the same group of three are adjacent by §35. In either case three repeated blanks would form a triangle.
+
+### 537   All seven places are used
+
+Now x < 16. By §320 each group costs at least 4g − 6. Thus ΣC ≥ 36 and x ≤ 13. By parity x = 12, so some blank is a leaf. By §534 one group has size two and costs at least three, one more than its lower bound.
+
+It follows that ΣC = 37 and d + f = 7 at every blank. Exactly one group has size two. The full group a costs ten and the remaining four groups have size three and cost six each, since their sizes sum to twelve. In particular b has size three.
+
+Let a blank meet u. Its only positive neighbor is u, so it needs private neighbors in all four groups outside a and b to see the other marks. A leaf misses the group of two, so d ≥ 2. Every blank meets the full group by §35. Thus d = 2 and the blank misses b.
+
+---
+
+# The last blank contact
+
+## Six vertices need twenty-four degrees
+
+### 538   Delete the blank meeting the double
+
+The blank neighbors of u are independent and miss b, so at most one exists by §35. The blanks missing u together with the two private groups a and b have independence number at most four. Indeed an independent five there could be extended by u, and every label in the six would lie in {a,b}, contrary to §35. Thus there are at most thirteen vertices. Since 7 + 4 + 3 = 14, exactly one blank meets u.
+
+The thirteen remaining vertices have minimum degree four since the other nonneighbors of any vertex have independence number at most three and order at most eight. The six remaining blanks therefore need degree sum at least 24. Before removing the blank meeting u the sum was 12 + 10 + 6. Removing it costs four internal incidences and at least one contact with a by §537. Only 23 remain. This excludes (7,18,43) at 128 edges.
+
+### 539   Remaining combinations
+
+The check seven_room.py counts three arrangements after fixing the center and the pair. Of 84 lists of blank degrees, group sizes and costs, two pass the individual contact bounds. Both give §537 and fail §538. The last column includes §§263–264.
+
+| Edges | Source | With external exclusions |
+| 126 | 401 | 400 |
+| 127 | 387 | 385 |
+| 128 | 304 | 302 |
+| 129 | 197 | 196 |
+| 130 | 91 | 91 |
+| Total | 1,380 | 1,374 |
+
+At 131 and 132 edges the counts remain 30 and three, or 28 and three with §§192–195. Both searches of §255 remain external. All four tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--529}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--539}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -98,6 +98,9 @@ exclude $(5,23,40)$ at $129$ edges and force a perfect matching
 among the triples at $(5,23,41)$ and $130$ edges.
 Sections 520--529 exclude all three remaining cases with five
 blanks and $23$ private vertices in the sparse interval.
+Sections 530--539 determine deletion counts at excess seven
+and exclude $(7,18,43)$ at $128$ edges by counting contacts
+with private groups.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -7538,4 +7541,170 @@ three with Sections 192--195.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
 coordinator builds through Section 529.
+
+\section*{Exact deletion counts at excess seven (Sections 530--531)}
+
+Write $Q$ for the residual graph and $T$ for its triples. Suppose
+$s+2t+p=75$ in the sparse long test. Sections 346 and 370 give
+$127\le e\le129$, seven triples and no larger labels.
+Write $n(v)=|N(v)\cap T|$ and
+\[
+ z(v)=8-d(v)-2[v\in T],\qquad Z(v)=\sum_{w\in N(v)}z(w).
+\]
+The sum of $z$ is $258-2e$. Since $N(v)$ is independent, the
+number of edges after deleting the closed neighborhood of $v$ is
+\[
+ e-\sum_{w\in N(v)}d(w)=e-8d(v)+2n(v)+Z(v).
+\]
+
+\begin{lemma}
+Every triple has degree six. If a vertex with at least two marks
+misses $T$, then $e=127$. Deleting its closed neighborhood leaves
+$74$ edges on $26$ vertices for a double and $83$ edges on $27$
+vertices for a triple. Otherwise the triples form a path on three
+vertices and two isolated edges. Deletion at each end of either
+isolated edge leaves $83$ edges on $27$ vertices.
+\end{lemma}
+\begin{proof}
+For $i\ge2$ marks and $n(v)=0$, Section 368 gives
+$Z(v)\ge128+i-e$, and $z(v)\ge3-i$. Their sum is at most
+$258-2e$, so $e=127$ and equality holds throughout. No triple
+lies in $N(v)$, and if $v$ is a triple then $z(v)=0$.
+Thus all triples have degree six. A missed double has degree
+seven. Substitution gives the two counts.
+
+In the other case apply Section 370. Each end of an isolated edge
+needs $Z\ge129-e$. The two neighborhoods are disjoint, so both
+attain equality and together contain every vertex paying spare.
+Such a vertex meets one end of each isolated edge. Its label is
+contained in both opposite labels, which are distinct triples
+because the edges occupy different blocks. Hence no triple pays
+spare. Substitution gives $e-48+2+129-e=83$. Also $z(v)\le129-e$
+for every $v$. At $e=128$ precisely two vertices outside $T$
+have degree seven and the rest outside $T$ have degree eight.
+\end{proof}
+
+\section*{Seven blanks at 128 edges (Sections 532--538)}
+
+\begin{proposition}
+The sparse long test at $128$ edges excludes $(t,p,s)=(7,18,43)$.
+\end{proposition}
+\begin{proof}
+\textit{The shared pair (Sections 532--533).}
+There are two doubles. Each uses one of the two spare units.
+By Sections 371--372 one double $u$, with label $\{a,b\}$,
+meets both path leaves and one end of each isolated edge.
+The center and both opposite ends contain $\{a,b\}$. The four
+triple neighbors of $u$ and the second double avoid both marks.
+Thus the union $U$ of the two rows contains four shared vertices
+and the private groups of $a,b$.
+
+Restoring the other four marks gives independence number at most
+seven on $38-|U|$ vertices, so $|U|\ge10$. At equality the four
+shared vertices are isolated in $U$ and the other six span at
+most nine edges. Each vertex in $U$ has degree plus label size
+nine. The restored graph would have at most
+$128+43-9\cdot10+9=90$ edges, below the minimum $93$ at order
+$28$. Thus the two groups have at least seven members in all.
+We may take $a$ full and $b$ of size at least three.
+
+\medskip
+\noindent\textit{A leaf among the blanks (Section 534).}
+All blanks and private vertices have degree eight. Every blank
+sees a positive vertex, since eight neighbors of degree eight
+would leave $64$ edges at order $25$, below $65$. Write $d,f$
+for a blank's numbers of blank and private neighbors. Write
+$x$ for the degree sum among blanks and $g_i,C_i$ for private
+group sizes and their numbers of contacts with blanks. Then
+\[
+ 1\le d\le3,\quad d+f\le7,\quad x\ge12,\quad
+ x+\sum_i C_i\le49,\quad C_a\ge10 .
+\]
+Here we use Sections 35, 320 and 351. The five groups other
+than $a$ sum to fourteen, so some group has size at most two.
+
+A leaf, with $d=1$, misses at most two members of each group by
+the five nonneighbors argument of Section 332. This requires
+$f\ge18-12=6$, forcing equality for each group. Thus if there
+is a leaf all groups have size at least two. A group of two
+then costs at least three. Otherwise at least five blanks miss
+it, including the leaf. They have independence number at most
+two by Section 35, so there are exactly five and their minimum
+degree is two, a contradiction.
+
+\medskip
+\noindent\textit{Repeated contacts (Sections 535--536).}
+Suppose $x\ge16$. Section 55 gives $C_i\ge3g_i-4$ for all
+sizes, since groups of two and three miss at most five and two
+blanks respectively. The five groups other than $a$ cost at least
+$3\cdot14-20=22$. Since $16+10+22=48$, at most one unit beyond
+these bounds remains. A second full group would need two.
+
+Call a blank repeated if it meets $a$ at least twice. A leaf
+meets $a$ exactly twice. For any blank, at most $4-d$ contacts
+with a group are possible by Section 35. Hence no blank meets
+$a$ more than twice, and $C_a\ge10$ forces at least three
+repeated blanks.
+
+A repeated leaf uses the extra unit at a group of size two.
+Any other repeated blank has $d=2$ and at most three private
+neighbors outside $a$. If it missed at most two members in each
+of the other groups, these would total at most $3+10=13$.
+So it misses an entire group of three. This costs at least
+$14-6-d=6$ by Section 55 and consumes the extra unit.
+Thus all repeated blanks are leaves or all miss the same group
+of three. Both sets are pairwise adjacent by Sections 351 and
+35 respectively. Three repeated blanks give a triangle.
+
+\medskip
+\noindent\textit{The unique contact (Sections 537--538).}
+Now $x<16$. Section 320 gives $C_i\ge4g_i-6$, so
+$\sum_i C_i\ge36$. Thus $12\le x\le13$, and parity gives
+$x=12$. A leaf exists and forces a group of two to cost at
+least three. This uses the only extra unit. Hence $d+f=7$
+everywhere. There is just one group of two. The four remaining
+groups outside it and $a$ each have size at least three and
+sum to twelve. The sizes and costs are therefore
+\[
+ (g_i)=(2,3,3,3,3,4),\qquad (C_i)=(3,6,6,6,6,10)
+\]
+after sorting. In particular $g_b=3$.
+
+A blank meeting $u$ has no other positive neighbor. To see
+all marks it must meet each of the four groups outside $a,b$.
+A leaf misses the group of two, so $d\ge2$. Every blank meets
+$a$. Hence $d=2$ and the blank misses $b$. Such neighbors of
+$u$ are independent and miss a group of three, so there is at
+most one.
+
+The blanks missing $u$ together with the private groups of
+$a,b$ have independence number at most four. An independent
+five there could be extended by $u$, violating Section 35.
+Thus at most thirteen vertices remain of the $7+4+3=14$.
+Exactly one blank meets $u$. After removing it, minimum degree
+is at least four since the other nonneighbors of a vertex
+have independence number at most three and order at most
+eight. The six remaining blanks need degree sum at least $24$.
+Removing the blank costs four internal incidences and at least
+one contact with $a$, leaving at most $12+10+6-4-1=23$.
+\end{proof}
+
+\section*{Independent check and remaining tests (Section 539)}
+
+Fix the center label and the pair on $u$. The program
+\texttt{seven\_room.py} finds three arrangements of the
+isolated edges and second double up to the order of the edges.
+For the contact check it considers $63$ lists of degrees, sizes
+and costs at $x=12$ and $21$ at $x=16$. Only two pass the
+individual group constraints. Both give the sizes and costs
+of Section 537, even allowing a sequence with three leaves.
+
+The sparse lists at $126$ through $130$ edges now have
+$401,387,304,197,91$ entries, totaling $1380$, or $1374$ with
+Sections 263--264. At $131$ and $132$ edges the counts remain
+$30$ and three, or $28$ and three with Sections 192--195.
+Both searches of Section 255 remain external. Tranche 80 is
+partial and Lean is UNVERIFIED. All four formal tests and the
+general problem remain open. Both PDFs await coordinator builds
+through Section 539.
 \end{document}
