@@ -4,9 +4,10 @@ This is an independent accounting check. It never invokes the C binary
 or the route, and contributes no additional positions. Real log lines
 are emitted only after the other harness checks a returned slice.
 """
+from argparse import ArgumentParser
+from ast import literal_eval
 from collections import Counter
 from pathlib import Path
-import sys
 
 from check_entry import entry_charges
 from check_width_packets import packets, read_word
@@ -60,6 +61,42 @@ def audit(lines):
     return pages, vectors, scalar, dict(sorted(counts.items()))
 
 
+def combine(words, union, scalar):
+    """Add the scalar interval only if it lies in the first residual gap.
+
+    The union rows must come from check_double_steps.py --logs. None of
+    these consistency checks can establish that the executables ran.
+    """
+    begin = 10774805354764982 + 5494
+    width, steps = 8*66283**3, 2**37
+    end = begin+steps
+    assert scalar == [
+        f"First zero loop, begin, remaining marks, words {begin} {width-1} (39, 8)",
+        (f"Scalar end, steps, PC, pw, base, z {end} {steps} 0 "
+         f"{width-1-steps//2} {1+steps//2} {1+steps//2}"),
+    ]
+    assert len(union) == 2
+    for line, terms, old, expected_gaps in zip(union, [2, 49], [582451012804533, 582451144267308],
+                                               [6836, 73035], strict=True):
+        prefix = f"Terms {terms} added, distinct, missing, gaps, first gap "
+        assert line.startswith(prefix)
+        added, distinct, missing, gaps, (a, b) = literal_eval(line[len(prefix):])
+        assert added == sum(words.values()) and distinct == old+added
+        assert gaps == expected_gaps and a == begin < end < b and missing >= b-a
+        yield terms, old+steps, distinct+steps, missing-steps, gaps, (end, b)
+
+
 if __name__ == "__main__":
-    records = (line for filename in sys.argv[1:] for line in Path(filename).read_text().splitlines())
-    print("Pages, tail vectors, scalar bits, word counts", audit(records))
+    parser = ArgumentParser()
+    parser.add_argument("logs", type=Path, nargs="+")
+    parser.add_argument("--union", type=Path)
+    parser.add_argument("--scalar", type=Path)
+    args = parser.parse_args()
+    records = (line for filename in args.logs for line in filename.read_text().splitlines())
+    summary = audit(records)
+    print("Pages, tail vectors, scalar bits, word counts", summary)
+    if args.union or args.scalar:
+        assert args.union and args.scalar
+        for row in combine(summary[-1], args.union.read_text().splitlines(),
+                           args.scalar.read_text().splitlines()):
+            print("Terms, prior plus scalar, combined, missing, gaps, first gap", row)

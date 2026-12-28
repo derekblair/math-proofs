@@ -368,6 +368,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_width_stream.py", driver["REPORT"] / "check_width_stream.js",
                      driver["REPORT"] / "check_width_polynomials.py", driver["REPORT"] / "check_guide_files.py",
                      driver["REPORT"] / "check_double_lanes.py",
+                     driver["REPORT"] / "check_zero_prefix.py", driver["REPORT"] / "check_zero_prefix.c",
                      driver["REPORT"] / "check_double_steps.py", driver["REPORT"] / "check_double_steps.c",
                      driver["REPORT"] / "check_cube_rows.py", driver["REPORT"] / "check_cube_rows.c",
                      driver["REPORT"] / "check_word_runs.py", driver["REPORT"] / "check_word_path.py",
@@ -1642,6 +1643,58 @@ class ReceiptTests(TestCase):
                        [*rows[:-1], rows[-1].replace("issued", "skipped")]):
             with self.assertRaises(AssertionError):
                 audit(broken)
+
+    @skipUnless(os.environ.get("HASSE_ZERO_EXE"), "scalar zeroWord executable")
+    def test_zero_prefix(self):
+        from check_zero_prefix import Witness, loop, message, scalar
+        exe = os.environ["HASSE_ZERO_EXE"]
+        tree = loop()[-1]
+        for live in (1, 2, 8, 31, 128):
+            m = Witness([])
+            m.stacks.update(pw=[True]*live, base=[True], z=[False])
+            for steps in sorted({0, 1, 2, 2*live-1, 2*live}):
+                while m.clock < steps:
+                    if m.clock % 2:
+                        m.run(tree[2])
+                    else:
+                        self.assertTrue(m.issue(tree[1]))
+                    self.assertEqual(m.codes[-1], (8, 39)[m.clock % 2])
+                self.assertEqual(scalar(exe, live, steps, (39, 8)),
+                                 (steps, steps % 2, *(len(m.stacks[k]) for k in ("pw", "base", "z"))))
+        raw = message(9, 18, (39, 8))
+        for i, j in [(0, 0), (0, 1), (0, 3), (1, 0), (1, 1), (1, 2), (1, 3),
+                     (1, 4), (2, 0), (2, 1), (2, 2), (2, 3), (2, 4)]:
+            data = raw.splitlines()
+            row = data[i].split()
+            row[j] = str(int(row[j])+1)
+            data[i] = " ".join(row)
+            result = subprocess.run([exe], input=chr(10).join(data), text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Assertion", result.stderr)
+
+    def test_combine_width_receipts(self):
+        from check_double_lanes import combine
+        start = 10774805354770476
+        end = start+2**37
+        scalar = ["First zero loop, begin, remaining marks, words 10774805354770476 2329680994297495 (39, 8)",
+                  "Scalar end, steps, PC, pw, base, z 10774942793723948 137438953472 0 2329612274820759 "
+                  "68719476737 68719476737"]
+        words = {5: 15, 7: 2038470870010309, 39: 4076941740020618, 199: 4076941740020618}
+
+        def simulated(a, b):
+            return [f"Terms {t} added, distinct, missing, gaps, first gap "
+                    f"({sum(words.values())}, {n}, {10**25}, {g}, ({a}, {b}))"
+                    for t, n, g in [(2, 10774805362856093, 6836), (49, 10774805494318868, 73035)]]
+
+        rows = simulated(start, end+1)
+        final = list(combine(words, rows, scalar))
+        self.assertEqual(final[-1], (49, 582588583220780, 10774942933272340, 10**25-2**37,
+                                     73035, (end, end+1)))
+        for bad in (rows[::-1], rows[1:], simulated(start+1, end+1), simulated(start, end)):
+            with self.assertRaises(AssertionError):
+                list(combine(words, bad, scalar))
+        with self.assertRaises(AssertionError):
+            list(combine(words, rows, [scalar[0], scalar[1]+"0"]))
 
     def test_guide_files(self):
         from check_guide_files import self_check
