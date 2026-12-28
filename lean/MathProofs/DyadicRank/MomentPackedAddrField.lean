@@ -11,31 +11,31 @@ open Batch (bits)
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank field_end)
 variable {n k w A p : ℕ}
 
-def get (A k w : ℕ) (i : Fin n) (a : Bank) :=
+def readAt (A k w : ℕ) (i : Fin n) (a : Bank) :=
   let u := seek A k w i
   let z := pull w u.1 a
   (z.1,z.2.1,u.2+z.2.2)
 
-def set (A k : ℕ) (i : Fin n) (v : Word w) (a : Bank) :=
+def writeAt (A k : ℕ) (i : Fin n) (v : Word w) (a : Bank) :=
   let u := seek A k w i
   let z := push w u.1 v a
   (z.1,z.2.1,u.2+z.2.2)
 
 theorem get_eq (i : Fin n) (a : Bank) (hk : k+n*w < 2^A) :
-    get A k w i a = (view k n w a i,w,columns A (bits n) w) := by
+    readAt A k w i a = (view k n w a i,w,columns A (bits n) w) := by
   have hi := (field_end k w i.isLt).trans_lt hk
-  simp only [get,seek_eq,pull_eq a hi,columns,view]
+  simp only [readAt,seek_eq,pull_eq a hi,columns,view]
 
 theorem set_eq (i : Fin n) (v : Word w) (a : Bank) (hk : k+n*w < 2^A) :
-    set A k i v a = (edit k i v a,w,columns A (bits n) w) := by
+    writeAt A k i v a = (edit k i v a,w,columns A (bits n) w) := by
   have hi := (field_end k w i.isLt).trans_lt hk
-  simp only [set,seek_eq,push_eq v a hi,columns,edit]
+  simp only [writeAt,seek_eq,push_eq v a hi,columns,edit]
 
 theorem access (i : Fin n) (v : Word w) (a : Bank)
     (hk : k+n*w ≤ limit (room n p) n) (hw : bits n ≤ w) :
     let b := addr (bits n) p
-    get b k w i a = (view k n w a i,w,columns b (bits n) w) ∧
-    set b k i v a = (edit k i v a,w,columns b (bits n) w) ∧
+    readAt b k w i a = (view k n w a i,w,columns b (bits n) w) ∧
+    writeAt b k i v a = (edit k i v a,w,columns b (bits n) w) ∧
     columns b (bits n) w ≤ w*(4*b) := by
   have ht := address_lt n p _ hk
   have he := Batch.lt_two_pow n
