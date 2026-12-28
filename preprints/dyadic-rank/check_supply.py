@@ -1,8 +1,11 @@
-"""Bounded bit-bank checks with synthetic empty and full page records."""
+"""Bounded bit-bank checks with synthetic records and packed graph jobs."""
 from collections import Counter
 from itertools import product
 
 from check_pages import costs, decode, encode, fill, width
+from check_destination import expected
+from check_pool import signed
+from check_reservation import Sweep
 from check_slab import Slab, bits
 
 
@@ -203,6 +206,60 @@ def mixed(stream, stats):
     stats['traces'] += 1
 
 
+def pack_graph(rows, p):
+    n = len(rows)
+    g = n.bit_length()
+    sweep = Sweep(n, rows if p else None, p)
+    count = sweep.measure()
+    headers, data = [0]*(n*n), [0]*(n**3)
+    e, u, peak = sweep.replay(headers, data)
+    assert (e, u) == count
+    fields = []
+    for word in headers:
+        pair, end = divmod(word, 1 << (3*g))
+        fields.append((*divmod(pair, 1 << g), end))
+    return encode(n, (fields, data, (1 << e)-1, (1 << u)-1, ((0, 0), count, count, peak)))
+
+
+def signed_calls():
+    """Hold graphs of different orders through growth and non-stack reuse."""
+    directory, pending, stats = [], {}, Counter()
+
+    def finish(n, i):
+        rows, p = pending.pop((n, i))
+        bank = lookup(directory, n)
+        headers, data, h, d, ticket = decode(n, bank.read(i))
+        start, stop, (e, u), peak = ticket
+        assert start == (0, 0) and stop == (e, u)
+        assert h == (1 << e)-1 and d == (1 << u)-1
+        lo, jobs = 0, []
+        for x, y, hi in headers[:e]:
+            assert lo <= hi <= u
+            jobs.append((x, y, list(reversed(data[lo:hi]))))
+            lo = hi
+        assert lo == u and jobs == expected(n, rows, p)
+        assert peak == max((1+len(xs) for _, _, xs in jobs), default=0)
+        signed(rows, p, jobs, stats)
+        assert bank.drop(i) and bank.read(i) is None
+        stats.update(calls=1, empty=int(not jobs))
+        return save(directory, n, bank)
+
+    for p, sparse, n in product(range(5), (False, True), range(7)):
+        rows = [[y for y in reversed(range(n)) if y != x and
+                 (not sparse or (x+2*y) % 3)]*2 for x in range(n)]
+        bank = lookup(directory, n)
+        i = bank.claim(pack_graph(rows, p))
+        assert (n, i) not in pending
+        pending[n, i] = rows, p
+        directory = save(directory, n, bank)
+        if sparse:
+            directory = finish(n, p)
+    for n, i in reversed(list(pending)):
+        directory = finish(n, i)
+    assert not pending
+    return stats
+
+
 if __name__ == '__main__':
     assert __debug__
     stats = Counter()
@@ -223,3 +280,4 @@ if __name__ == '__main__':
            (5, 0), (2, 0), (5, 'empty'), (2, 'full'), (2, 1), (0, 0), (5, 0),
            (2, 0), (7, 0)], directory_stats)
     print('mixed', dict(directory_stats))
+    print('signed', dict(signed_calls()))
