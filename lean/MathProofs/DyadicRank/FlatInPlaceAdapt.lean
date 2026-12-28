@@ -20,7 +20,7 @@ theorem adapt_spec (h : Image 0 a b) (g : Matches a t) (hm : m ≤ s) (hc : c �
         Matches q t ∧ ∀ i w, q.read i w = a.read i w := by
   by_cases he : s = m ∧ d = c
   · rw [adapt,if_pos he]
-    obtain ⟨rfl,rfl⟩ := he
+    rw [he.1,he.2]
     have hz : extend (stop 0 m c) b = b := by
       rw [extend,Nat.sub_eq_zero_of_le h.space,Elastic.pad]
     exact ⟨Nat.zero_le _,a,by rw [hz]; exact h.idle,g,fun _ _ => rfl⟩
