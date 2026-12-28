@@ -353,6 +353,7 @@ import HasseWitnessWindow
 import HasseWitnessChunks
 import HasseCopyActions
 import HasseCopyWitness
+import HasseColumnMasks
 import HasseColumnActions
 import HasseMultiplyActions
 import HasseDivideActions
@@ -673,6 +674,7 @@ open Lean
     `HasseWitnessChunks,
     `HasseCopyActions,
     `HasseCopyWitness,
+    `HasseColumnMasks,
     `HasseColumnActions,
     `HasseMultiplyActions,
     `HasseDivideActions,
@@ -4235,6 +4237,7 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.copy_actions
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.copy_bands
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.copy_window
+#print axioms HasseCounting.Stack.Replay.Columns.maskCount_eq
 #print axioms HasseCounting.Stack.Replay.Columns.atLabel
 #print axioms HasseCounting.Stack.Replay.Columns.beforeRest
 #print axioms HasseCounting.Stack.Replay.Columns.backward

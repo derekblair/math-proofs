@@ -5,6 +5,7 @@ Only the postconditions use independent values or clocks. This is a compressed
 Python observation, with no claim of kernel verification or chronological
 recovery from the histogram.
 """
+from collections import Counter
 from functools import lru_cache
 import re
 
@@ -12,8 +13,8 @@ import check_flow as flow
 from check_affine import checkpoints
 from check_empty_clock import prices
 from check_lagrange import reader
-from check_paired_front import front, read_program
-from check_paired_samples import sweep
+from check_paired_front import front, read_program, runs
+from check_paired_samples import Literal, program, sweep
 from check_paired_tape import Tapes, number
 
 
@@ -85,6 +86,49 @@ class Paired(Tapes):
             self.record(tree[1])
         else:
             super().run(tree)
+
+
+class LiteralReconstruction(Literal):
+    """Issue each read, subtraction and signed product at small widths."""
+
+    def run(self, tree):
+        if tree[0] == "readFlow":
+            code = read_program(tree[1])
+            pc = ".next"
+            while pc:
+                pc = self.issue(code[pc])
+        elif tree[0] == "subFlow":
+            x, y, out, _, saved, _, _ = (self.stacks[k] for k in tree[1].values())
+            carry = 1
+            while (a := self.read(x)) is not None:
+                carry, d = divmod(a+(not self.take(y))+carry, 2)
+                self.put(saved, bool(d))
+            while (d := self.read(saved)) is not None:
+                self.put(out, d)
+        else:
+            super().run(tree)
+
+
+def check_reconstruction():
+    # Use 0 or 1 mod 4 terms so the unreduced final denominator is positive,
+    # as in the full run. Include an internal gap in the mask.
+    steps = 0
+    for width, mask in [(4, "1"), (16, "1111"), (24, "110111"), (49, "11111111")]:
+        literal = LiteralReconstruction([])
+        literal.stacks.update(mask=[v == "1" for v in mask], grid=[True]*len(mask),
+                              pw=[True]*width)
+        literal.stacks[".work.wd"] = [True]*2
+        m = Paired({k: runs(bits) for k, bits in literal.contents().items()})
+        literal.run(program())
+        sweep(m)
+        literal.run(reconstruction())
+        m.run(reconstruction())
+        assert m.hist == Counter(literal.codes)
+        assert literal.contents() == {".work.wd": [True]*2, ".work.out": [True, False]}
+        assert {k: t for k, t in m.s.items() if t} == {
+            k: runs(bits) for k, bits in literal.contents().items()}
+        steps += literal.clock
+    return steps
 
 
 def observe():

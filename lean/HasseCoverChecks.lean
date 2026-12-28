@@ -47,6 +47,7 @@ import HasseWitnessChunks
 import HasseWitnessCompact
 import HasseCopyWitness
 import HasseActionRun
+import HasseColumnMasks
 import HasseMultiplyActions
 import HasseDivideActions
 import HasseWidthCursor
@@ -2158,6 +2159,19 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
     let name := if div then "div" else "mul"
     IO.println s!"Affine {name} {x} {y} steps {steps} words {words}."
 
+open Replay.Columns in
+def checkMasks (w : ℕ) : IO Unit := do
+  let y := enc w (-179)
+  let z := enc w 311
+  let r := addRow true y z
+  for (ys,zs,rs) in [(y,z,r),(y.reverse,r.reverse,r.reverse)] do
+    let words := forward ys zs rs
+    for b in [false,true] do
+      for d in [false,true] do
+        for v in [false,true] do
+          unless maskCount b d v ys zs rs == (words.filter (· == cell b d v)).length do
+            throw <| IO.userError s!"column mask at width {w}"
+
 def reportActions (terms : ℕ) (h : Tally) : IO Unit := do
   let rows := h.bins.toList.mergeSort (fun a b => decide (a.1 ≤ b.1))
   unless rows.all (fun p => decide (0 < p.2)) && (rows.map Prod.snd).sum == h.steps do
@@ -2209,6 +2223,8 @@ def paired : IO Unit := do
     IO.println s!"AffineHalt n 0 count 1 steps {u.acc.steps}."
 
 def run : IO Unit := do
+  for w in [1,31,32,33,80,127,128,129] do
+    checkMasks w
   for w in [80,127,Reader.pairWidth 0 0] do
     for (x,y) in ([(-1,1),(-3,-5),(49,-48)] : List (ℤ × ℤ)) do
       arithmetic mulPass.prog (.inl (.run .start)) (.inl .clean) false w x y

@@ -6,7 +6,7 @@ import HasseTwos
 Its final failed read and its quotient push belong to a single label.
 Subtraction has its own pair of scans, even when the quotient bit is zero. -/
 namespace HasseCounting.Stack.Replay.Columns
-open Batch Mul
+open Batch HasseCounting.Stack.Mul
 
 def verdict (q : Bool) := Actions.number [putDigit q,0]
 

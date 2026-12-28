@@ -846,6 +846,10 @@ class ReceiptTests(TestCase):
         import check_paired_samples as samples
         self.assertEqual(samples.check(), (31, 307383))
 
+    def test_paired_reconstruction(self):
+        import check_paired_full as paired
+        self.assertEqual(paired.check_reconstruction(), 1381188)
+
     def test_paired_action_receipts(self):
         import check_paired_full as paired
         rows = list(paired.predictions(True))

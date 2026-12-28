@@ -4,7 +4,7 @@ import HasseTwos
 /-! A whole ripple by one shift and addition. Read both chronological
 scans from the three words, without executing the carry state machine. -/
 namespace HasseCounting.Stack.Replay.Columns
-open Batch Mul
+open Batch HasseCounting.Stack.Mul
 
 def addRow (e : Bool) (y z : List Bool) :=
   bits y.length (bit e * value y + 2 * value z)

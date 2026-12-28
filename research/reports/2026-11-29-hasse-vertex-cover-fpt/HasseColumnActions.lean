@@ -5,7 +5,7 @@ import HasseTimesTrace
 accumulator determine a forward instruction and its matching rewind.
 The rewind visits the columns in the opposite order. -/
 namespace HasseCounting.Stack.Replay.Columns
-open Actions Batch Mul
+open Actions Batch HasseCounting.Stack.Mul
 
 def putDigit (b : Bool) : Fin 5 := if b then 4 else 3
 
@@ -33,7 +33,7 @@ theorem beforeRest {p : Program K L} {a b c : L} {s t u : Store K} {n : ℕ} {ns
     (step : execute (p a) s = (some b,t)) (mark : stamp (p a) s = n)
     (rest : Follows p (some b) t (some c) u ns) :
     Follows p (some a) s (some c) u (n :: ns) :=
-  (atLabel step mark).append rest
+  (atLabel (p := p) (a := a) step mark).append rest
 
 variable (s : Store K) (p : Program (Wire K) L) (start rewind : L)
 
