@@ -8,7 +8,7 @@ open HasseTreedepth Param Slots.Syntax Frontier.Transfer
 
 variable {n k : ℕ}
 
-private theorem instruction {t : Term (Fin n) (Fin k)} {p : OpCode}
+theorem instruction {t : Term (Fin n) (Fin k)} {p : OpCode}
     (h : p ∈ encode Fin.val Fin.val t) : csize p ≤ 2*k+n+9 := by
   induction t with
   | empty i =>
