@@ -12129,4 +12129,186 @@ on program construction, storage, addressing and control.
 Removing the excess on unrestricted inputs and proving
 end-to-end bit time remain open.
 \endgroup
+
+\page{Charging only the prefix served}
+\begingroup\small
+Return to the finite tape of Section 237. It can stop
+before serving most of the input. We first describe the
+state it leaves behind. As before, all insertions have
+positive width and releases can refer to vacant handles.
+
+Write $F(X)$ for the footprint from Section 236 evaluated
+on a command list $X$. Split the input at the first
+refusal as $XY$, putting the failed command in $Y$.
+The split is characterized by the two conditions
+\[
+ F(X)\le B,\qquad
+ Y=aY'\ \Longrightarrow\ B<F(Xa).
+\]
+Indeed, the prefix lengths in the extending run never
+decrease. Each successful command leaves the same tape as
+in that run. A failed insertion does its surveys and
+reservation before any write. Releases cannot fail this
+capacity test. Thus the deck after termination is exactly
+the one obtained by extending on $X$, including all stale
+bits. Completion is equivalent to $Y$ being empty.
+See \code{cut\_iff} and \code{finite\_prefix}.
+
+\head{A price with no suffix length.}
+Let $h,J,C$ be the number of commands, peak handle
+count and peak live bits of $X$. Put $d=d_C$,
+$F=Jd+C$, $P=3Jd+2C$ and $G_A(j)=(2d_j+2)A$.
+For $Q(F)=3F+2$, set
+\[
+ \begin{aligned}
+ L_X&=Q(F)h(4F+P)+3hF+F,\\
+ K(X,Y)&=L_X+hG_A(h)\\
+ &\quad+\mathbf 1_{\{Y\ne\varnothing\}}
+              \bigl(2Jd\,Q(F)+G_A(J+1)\bigr).
+ \end{aligned}
+\]
+The first line charges the tape work on $X$. Each of
+its proposed handle counts is at most $h$. At refusal
+the two surveys read at most $Jd$ bits each. Only the
+guard can refer to a new handle. Hence $K$ bounds the
+cost through termination even when $h=0$. No operation
+reads a command after the first failure.
+\endgroup
+
+\page{Recovering a word after refusal}
+\begingroup\small
+Insert a word of width $w>0$ on the initially blank
+tape. Forbid a release of handle zero in the subsequent
+commands. The capacity tests are
+\[
+ \begin{array}{ll}
+ d_w+w\le B & \text{the reader recovers the first word},\\
+ F(XY)\le B & \text{the entire history completes}.
+ \end{array}
+\]
+The first layout has one field and exactly $w$ payload
+bits. If it fails, the tape remains blank and the only
+charge is $G_A(1)$. Otherwise the protected word remains
+live throughout $X$. Section 243 identifies the state
+at refusal with that after $X$ alone. Hence the reader
+can still recover the word (\code{checkout\_iff}).
+
+\head{Exact contacts at zero.}
+Write $l$ for the live payload length after $X$. The
+read probes the first field and then the $w$ bits. The
+release reads that field again, tallies the directory,
+moves the remaining $l-w$ bits down and clears one
+field. There are no preceding fields to tally. The two
+operations together use
+\[
+       d+w+d+Jd+2(l-w)+d=Jd+3d+2l-w
+\]
+array contacts. Bounding $l$ by $C$ gives the combined
+tape and reservation allowance
+\[
+       K(X,Y)+Q(F)(Jd+3d+2C-w).
+\]
+The release preserves the written length $F$, subtracts
+$w$ from the live length and leaves every other guarded
+read unchanged. Every read of handle zero now misses.
+These statements are collected in \code{release\_first}.
+
+\head{Example.}
+With $B=15$, insert widths two and five, release handle
+one and insert width four. The new word reuses handle
+one. The peaks are $J=2$ and $C=7$, hence $F=13$.
+Another two bits would raise the peaks to three and eight
+and require twenty cells. The tape refuses this insertion.
+The stored two-bit word at handle zero is still readable.
+The finite check used $1\,269$ units before readback
+and $347$ for the read and release.
+\endgroup
+
+\page{Using an arbitrary number of tape cells}
+\begingroup\small
+The capacity $B$ may now be any integer with
+$0\le B<2^A$. The usable cells are $0,\ldots,B-1$,
+with a turnaround at $B$. Rounding $B$ down to the
+next smaller full port could lose almost half the cells.
+Instead give the existing reservation circuit the base
+\[
+                         k=2^A-1-B .
+\]
+For proposed handle and payload capacities $j,c$, the
+carry test succeeds precisely when
+\[
+            k+j d_c+c<2^A
+            \quad\Longleftrightarrow\quad j d_c+c\le B .
+\]
+The circuit already has a base input. Its count of adder
+columns is independent of that input. This gives
+\code{biased\_guard}, including $A=B=0$. Use only the
+success bit of the result. All surveys, shifts, directory
+writes and payload accesses keep their original positions
+relative to zero. No cells are allocated for the bias.
+
+\head{The returned tape.}
+Define $X,Y$ by the two footprint tests in Section 243.
+Starting with any valid state that fits, each step of
+$X$ has the same effect as its extending counterpart.
+Its extra charge is precisely the reservation on a put,
+zero on a release. Induction on $X$ gives this statement
+with any continuation. For the particular continuation
+$Y$, only the first failed proposal, if any, runs.
+The result \code{biased\_exact} gives the extending deck
+after $X$ and the completion flag $[Y=\varnothing]$.
+
+In particular \code{limited\_iff} tests $F(XY)\le B$.
+When the final footprint is known, take $B=F(XY)$
+and $A=d_B$. This choice uses exactly the required
+written cells and returns the extending result
+(\code{exact\_size}). The footprint calculation is a
+sizing specification. Online operation uses just the
+given capacity and checks each proposed end as it arises.
+\endgroup
+
+\page{The price of a wider port}
+\begingroup\small
+At fixed $B$ the prefix $X$ and first refusal are
+independent of $A$ for $A\ge d_B$. Let $R$ be the sum
+of $2d_j+2$ over all attempted puts, with $j$ the
+proposed handle count at each attempt. Include a rejected
+put once. Let $E_X$ be the actual tape work on $X$
+without the carry circuits and $S_Y$ the cost of the
+last two surveys, zero for an empty $Y$. The exact cost
+of the bounded run is
+\[
+                        E_X+S_Y+AR .
+\]
+Indeed \code{guard\_linear} factors out $A$ from the
+guard for a single command. Adding the equations gives
+the displayed identity. From $d_B$ to $d_B+s$ address
+bits the extra charge is exactly $sR$ and both runs
+return the same deck and flag (\code{limited\_width}).
+The bound $K(X,Y)$ of Section 243 still applies.
+
+\head{Signed service.}
+Use $A=d_B$ and first put the encoded page of Section 238.
+Both tests and the combined allowance of Section 244
+hold unchanged. In particular \code{provisioned\_profile}
+gives all $(2+p)n$ signed entries whenever $d_w+w\le B$,
+even if a later command fails. It keeps the page setup,
+solver, saving and output terms of Section 230. On failure
+of the first put, \code{provisioned\_refusal} gives an
+empty tape and no output.
+
+\head{Checks and scope.}
+At widths zero through six the check compared $13\,208$
+carry decisions with the proposed sizes. Another $10\,752$
+runs compared protected words at the shortest port and
+at three extra bits. All cost differences agreed with
+$3R$. Of $32$ signed page runs, eight refused the page
+and sixteen refused a later put. The check enumerated
+the decoded jobs, bypassing the modular solver.
+
+Sections 243--246 are \textbf{PARTIAL} and \textbf{UNVERIFIED}.
+The charge assumes a supplied capacity word and bias.
+It leaves the other controller arithmetic and storage,
+page conversion, temporary page and solver memory open.
+\endgroup
 \end{document}
