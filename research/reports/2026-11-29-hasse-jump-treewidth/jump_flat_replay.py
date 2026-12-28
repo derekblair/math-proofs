@@ -100,6 +100,14 @@ def check(qs, counts, stats):
     lengths = list(map(len, nested))
     stats['empty sublists'] += lengths.count(0)
     stats['triples'] += lengths.count(3)
+    # The same code-size identity holds with empty rows and repetitions.
+    costs = [[sizes[id(t)] + j + 2 for t, j in row] for row in nested]
+    row_code = 1+sum(2+sum(n+1 for n in row) for row in costs)
+    flat_code = 1+sum(n+1 for n in chain.from_iterable(costs))
+    assert row_code == flat_code + 2*len(positions)
+    if len(positions) < 1000:
+        assert row_code == csize(nested)
+        assert flat_code == csize(list(chain.from_iterable(nested)))
     flat = list(map(answer, chain.from_iterable(nested)))
     stats['subqueries'] += len(flat)
     for y in (flat, flat+[True]*100, flat[:-5], [], [not b for b in flat]):

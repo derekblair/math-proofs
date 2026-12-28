@@ -63,24 +63,15 @@ theorem evaluate_time :
     pf bounded)⟩
 
 include r in
-theorem sublists (codes : FPTBound T.toParameterized (fun q => csize (R.queries q))) :
-    FPTComputable M P.base (fun x => (qs x).map R.queries) ∧
-    FPTBound P.base (fun x => csize ((qs x).map R.queries)) := by
+theorem sublists : FPTComputable M P.base (fun x => (qs x).map R.queries) := by
   obtain ⟨_,ask,ht⟩ := r.1
   obtain ⟨_,emit,hv⟩ := r.map_cost R.computable
-  refine ⟨⟨_,M.comp ask emit,sum_time ht hv⟩,?_⟩
-  obtain ⟨g,e,lim⟩ := sum_time (sum_time (r.sum_cost codes) r.letters) (fixed _ 1)
-  refine ⟨g,e,fun x => ?_⟩
-  rw [csize_list,List.length_map,List.map_map]
-  exact lim x
+  exact ⟨_,M.comp ask emit,sum_time ht hv⟩
 
 include r in
-/-- A parameterized decision reduction controls question size but
-may use a size measure distinct from code size. Charge the written
-inner list explicitly. -/
-theorem substitute (codes : FPTBound T.toParameterized (fun q => csize (R.queries q))) :
+theorem substitute_rows (size : FPTBound P.base (fun x => csize ((qs x).map R.queries))) :
     WordTable M P U (fun x => ((qs x).map R.queries).flatten) := by
-  obtain ⟨make,size⟩ := r.sublists R codes
+  have make := r.sublists R
   obtain ⟨read,_,correct,finish,hu⟩ := r.2.2.2.2
   obtain ⟨v,decode,hv⟩ := recover (evaluate_time R) make size finish hu
   obtain ⟨_,emit,ht⟩ := make
