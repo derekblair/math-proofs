@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–437 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–449 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -4769,6 +4769,132 @@ Section 164 now restores every pair without losing an edge, raising the lower bo
 ### 437   Remaining long rows
 
 At forty incidences remove (6,19,40) and (7,14,40) at 126 edges and (5,23,40) at 128 edges. This leaves 401, 392, 309, 201 and 94 combinations at 126 through 130 edges, totaling 1,397 in source. With §§263–264 the total is 1,391. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# Five blanks at 39 incidences
+
+## What the degrees on the support cost
+
+### 438   Two lower bounds on the weight
+
+In the long test let e ≤ 128, t = 5 and s = 39. Sections 272 and 314 leave p = 20 or 21. Use the notation of §308 and let S be the sum of ambient degrees on the positive support U. Put u = |U| = 29 − p. The total positive weight is ten. We have x ≤ 10, R + G ≥ 5 + 2q and P ≥ p + 12 by counting at least p − 18 full groups as in §188. Thus
+
+> w ≥ 38 + 4q,     w ≥ p + 15 + 2q + G,     G ≥ 3(8(34 − u) − 2e + S).
+
+The last bound counts the deficit outside U by §307. At p = 21 a four-mark vertex has at most two positive neighbors by §365, forcing 2w ≤ 49 + 24. At p = 20 the nine positive vertices share just one unit above weight one. Thus all positive labels are doubles or triples. Put h(v) = d(v) − 5. By §§189 and 391 two distinct vertices have at most the sum of their h values in common neighbors.
+
+### 439   Two nonadjacent triples
+
+Take p = 21. There are two triples with h values i,j in {0,1}, so q = i + j. Their neighborhoods B,C among the six doubles D are independent. Put a = |B|, b = |C|, z = 6 − |B ∪ C| and let M be twice the edges on D. For nonadjacent triples w = 4(a + b) + M, with M ≤ 18 and a + b + z ≤ 6 + q.
+
+A double in both sides sees only the z untouched doubles within D. Its deletion gives M ≤ 12 + 2z, too small. Hence a + b ≤ 6. If M < 18 then q = 0 and a + b = 6. Each vertex outside B in D sees at most two in B by the common-neighbor bound with the first triple. Likewise for C. Thus M ≤ 2(6 − a) + 2(6 − b) = 12, again too small.
+
+At M = 18 deletion gives minimum degree three on D. Thus 3a ≤ (6 − a)(2 + i), giving a ≤ 2 + i. Similarly b ≤ 2 + j, whereas a + b ≥ 5 + q.
+
+---
+
+# Two adjacent triples
+
+## Count common neighbors at both ends
+
+### 440   Exactly four doubles meet the triples
+
+Keep p = 21. Write H for the sum of h over D. Then S = 40 + q + H, so §438 gives w ≥ 12 + 5q + 3H. For adjacent triples §282 gives 2(a + b) + 6 + 21 ≤ 36 since the labels are complementary. The sides are disjoint. Thus
+
+> a + b ≤ 4,     w = 4(a + b + 2) + M.
+
+Unless a + b = 4 and q = 0, the first bound of §438 forces M = 18 and w = 38 + 4q. Then H ≤ 8. But every degree on D is three by deletion and the degree sum. The 36 ordered walks of length two with distinct ends have nonadjacent ends. Each endpoint has only two possible other ends. Section 189 therefore gives 36 ≤ 4H.
+
+### 441   The two untouched doubles
+
+Let Z be the two doubles outside B and C. Write J,K for the sums of h on B ∪ C and Z. Let E count edges between B and C, F edges from Z to their union and N twice the edges on Z. Then
+
+> 14 ≤ M = N + 2E + 2F,     3(J + K) ≤ 12 + M.
+
+Each member of B shares its triple with the opposite triple, in addition to any neighbors in C. Counting both ways gives J ≥ 4 + 2E. A member of Z sees at most its h value in each side, so F ≤ 2K. Together these imply 8E ≤ 2N + F. If N = 2 then F ≤ 4 by triangle freedom, forcing M ≤ 12. If N = 0 and E > 0 then F ≤ 6, impossible.
+
+Hence M = 2F and F ≥ 7. The number of edges from Z to either side is at most one plus the sum of h on that side. For size at most one or at least three use h ≥ 1 on the side and at most four contacts. For size two, both vertices share their triple, and every contact beyond the first two costs another common neighbor. Thus F ≤ 2 + J. At F = 7 this gives J + K ≥ 9 and at F = 8 at least ten. Both contradict the displayed bound. This proves p = 20 whenever e ≤ 128, t = 5 and s = 39.
+
+---
+
+# One triple and eight doubles
+
+## Equality leaves no deficit outside the support
+
+### 442   The two ends of a contact
+
+Take e = 127 and p = 20. Let i be h at the only triple, B its neighbors among the eight doubles D, and Z the other doubles. Put a = |B| and z = 8 − a. Write H,J for the sums of h over D,B respectively. Write M,N for twice the edges on D,Z respectively and F for edges between B and Z. Since S ≥ 45 + i + H, §438 gives
+
+> 38 + 4i ≤ w = 4a + M,     8 + 5i + 3H ≤ w.
+
+Section 311 applied to eight doubles gives 6M + 256 ≤ 216 + 4(40 + H). Also M = N + 2F and 2N ≤ z². Count common neighbors with the triple at each vertex of Z. Then count ordered walks between distinct members of B via the triple or Z. A vertex seeing n members supplies n(n − 1) ≥ 2n − 2 walks. Hence
+
+> F ≤ (2 + i)z,     F + J ≤ H + iz,     a(a − 1) + 2F ≤ 2z + 2(a − 1)J.
+
+### 443   Three numerical possibilities
+
+For i = 0,1 and 0 ≤ a ≤ 5 + i, try 0 ≤ N ≤ z²/2 and 0 ≤ F ≤ (2 + i)z. Keep the two bounds on w with 6M ≤ 120 + 4H and try 0 ≤ J ≤ H in the last two tests. The remaining tuples (i,a,M,N,F,J,H) are
+
+> (0,3,26,12,7,3,10),   (0,4,22,8,7,3,10),   (1,4,26,8,9,4,9).
+
+In each case w = 38 + 4i. Thus R + G ≤ 5 + 2i. If the deficit off U is positive, §307 gives G ≥ 3 + 2i. Then R ≤ 2 and some blank misses U. Its neighbors need at least two units of deficit by §417, forcing G ≥ 6 + 2i. Hence all 25 vertices outside U have degree eight. This gives S = 54, but every tuple has i + H = 10. Thus at 127 edges five or more blanks require forty incidences, using §§166 and 304 for six or more.
+
+---
+
+# Six blanks at 127 edges
+
+## Where four units of deficit can occur
+
+### 444   The triple matching
+
+Take t = 6, p = 21, e = 127. Sections 304, 366 and 419 give s ≥ 42. If there are r four-mark vertices, §228 gives 5r + s − 42 ≤ 46 − s. Thus r = 0. The seven positive vertices carry at most 21 marks, forcing s = 42 and seven triples T. They induce a matching with possible isolated vertices by §416.
+
+Let B be the free blanks of §412 and O the others. Then |O| ≥ 4. The four spare units of §368 all lie off T by §417, whose two disjoint neighborhoods need only the absence of positive neighbors. Every member of O sees at least two units. An isolated triple sees at least four units. Every other triple sees at least two. The two ends of a matching edge therefore split the four units equally.
+
+### 445   A vertex carrying two units
+
+Each vertex carrying units sees all isolated triples and one end of each edge, hence at least four triples. There is an isolated triple since seven is odd, so these vertices are independent.
+
+Suppose four vertices carry one unit each. They have total degree 28. At least sixteen contacts go to T and at least 2|O| to O. Outside the union of these three sets at least
+
+> 34 − (4 + 7 + |O|) − (28 − 16 − 2|O|) = 11 + |O|
+
+vertices miss all four. This is at least fifteen, whereas independence cap four permits at most thirteen. Thus some vertex y carries at least two units. It has degree at most six, leaving at most two neighbors in O. A member of O missing y needs two units, so y carries exactly two and that member sees every other vertex carrying units.
+
+---
+
+# Two vertices of degree six
+
+## Coverage forces edges among the blanks
+
+### 446   The remaining two units
+
+If the remaining units lie at distinct vertices, both vertices must see the same end of each matching edge, opposite the end seen by y. They share at least four triples and the member of O found in §445. Two vertices of degree seven can share at most four neighbors by §189.
+
+Thus a second vertex carries both units. The two vertices have degree six. Together they see all of T and O. Each must see exactly four triples and two members of O. They share a single triple, their neighbors in O are disjoint and |O| = 4. These lists exhaust both neighborhoods. The two members of B are adjacent by §415, so neither can be a vertex carrying units.
+
+### 447   The cost of the three small groups
+
+A blank and any distinct nonneighbor have a common neighbor by coverage. Each member of O misses one of the two vertices carrying units. It cannot see a triple, so it needs a neighbor in O. Thus the internal degree sum on O is at least four. The edge in B gives two more.
+
+Use x for the degree sum on all six blanks. By §412 the three small group costs total at most 22 − x. Each is at least four. If x > 6, parity gives x ≥ 8 and one group costs four. By §413 both free blanks then miss it and have internal degree at least two. This requires two edges to O, hence x ≥ 10. Now all three costs are four. Both free blanks miss all three groups, requiring at least 10 + 12 + 2 + 2 places against the 24 in §412.
+
+---
+
+# The last blank contacts
+
+## Three contacts are necessary and only two fit
+
+### 448   A contradiction at the matching
+
+We have x = 6 with no edge between B and O. Each free blank misses both vertices carrying units. Coverage against each must use a triple. If the free blanks together see only two triples counting multiplicity, each must see the unique shared triple. This is impossible since they are adjacent.
+
+Thus at least three contacts go to T. The three full groups require at least 24 contacts and the three small ones at least fifteen by §320. Since 6 + 3 + 24 + 15 = 48, every small group costs five. Each misses both free blanks by §413, since a missed blank must be free and has internal degree one. Section 412 now requires 6 + 15 + 2 + 2 ≤ 24. This contradiction excludes 21 private vertices at six blanks and 127 edges for every incidence count.
+
+### 449   Remaining tests
+
+Remove (5,20,39), (5,21,39) and (6,21,42) at 127 edges and (5,21,39) at 128 edges. The long test now lists 401, 389, 308, 201 and 94 combinations at 126 through 130 edges. The total is 1,393 in source or 1,387 with §§263–264. At 128 edges the list still permits (5,20,39) and (6,21,41). These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
