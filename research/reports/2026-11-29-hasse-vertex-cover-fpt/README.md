@@ -206,13 +206,13 @@ claimed.
 
 ## Formalization status
 
-**Tranche 67 is PARTIAL, UNVERIFIED.** The proposed
-[interpreter](#running-the-paired-code-in-groups) starts at the input
-header and checks repeated instructions in groups. Its output would
-expand to the entire ordered list of stack actions through halt.
-Python matched 498,648 individual instructions on small arithmetic
-examples and checked four isolated loops at the original width.
-The full paired run remains unobserved. The coordinator's
+**Tranche 68 is PARTIAL, UNVERIFIED.** A [compressed Python
+run](#paired-action-counts-through-halt) on the empty input reached
+halt with output one. It counted 36 different action words across
+all 49 samples, reconstruction and the surrounding code. The proposed
+[Lean tally](HasseActionRun.lean) would tie each frequency to the
+single-step log. Lean execution and direct observation of each
+individual step remain open. The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
 before these changes.
 The [one-edge clock proofs](HasseEdgeExact.lean) still require large
@@ -1707,6 +1707,44 @@ records and then two reconstruction terms. The [verification
 record](../../../VERIFY-187.md#tranche-67-running-the-paired-code-in-groups)
 gives the expected values and the optional continuation through
 halt. The arithmetic tests alone cannot establish either checkpoint.
+
+## Paired action counts through halt
+
+The empty poset has a single linear extension. Even here the original
+paired program builds words of width $W=8\cdot66283^3$ and visits all
+49 points. Tranche 68 follows that program in a [Python model](check_paired_full.py).
+The [front end](check_paired_front.py) starts with the false delimiter.
+It saves the paused caller and carries the constructed grid, mask
+and unary width into the [sample loop](check_paired_samples.py).
+Reconstruction reads the resulting records, uses each point in turn
+and restores the table between terms. After division and cleanup the
+caller resumes. The model reached halt with only the output bit one.
+
+Each instruction contributes one word. Start with 1 and append one
+base-five digit per action. Digit 0 marks a failed read, 1 and 2 read
+zero and one, and 3 and 4 write zero and one. For example, word 29
+records a failed read followed by a push of one. It occurred 50 times.
+The [verification record](../../../VERIFY-187.md#tranche-68-paired-action-counts-through-halt)
+gives the cumulative totals at the two stops and at halt, including
+the check against the actual populations of zeros and ones.
+
+The proposed Lean [tally](HasseActionTally.lean) sums each band's
+lengths over the rows that repeat it. The [invariant](HasseActionResume.lean)
+retains the exact suffix at a stop. In particular the second pass can
+change its search depth without restarting or counting an instruction
+twice. At halt, [continue_exact](HasseActionRun.lean) would identify
+each count with the length of the corresponding filtered single-step
+list. This does not recover the order from the counts.
+
+For the arithmetic loops the [forward scan](HasseColumnActions.lean)
+uses one bit from each of the operand, old accumulator and new
+accumulator. The return scan reads the saved bits in reverse order.
+The proposed [product](HasseMultiplyActions.lean) and
+[division](HasseDivideActions.lean) proofs retain this order. The
+[mask calculation](HasseColumnMasks.lean) counts a word by intersecting
+three bit masks. Python also [groups long sign extensions](check_paired_columns.py).
+That additional grouping still needs a Lean proof. The paired Lean
+driver continues to use the [affine interpreter](HasseAffineRun.lean).
 
 ## Near-optimal jump score histograms
 
