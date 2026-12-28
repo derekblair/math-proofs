@@ -206,11 +206,12 @@ claimed.
 
 ## Formalization status
 
-**Tranche 77 is PARTIAL, UNVERIFIED.** The proposed [two-pass observer](HasseSplitObservation.lean)
-splits the instructions through halt between complementary schedules.
-On the empty input [Python](#replaying-missing-intervals) checked 158,145,152
-distinct positions individually, some from calculated row states.
-The first 18,591,266 steps have no gap in coverage. There are 73,036 gaps left.
+**Tranche 78 is PARTIAL, UNVERIFIED.** The proposed [streaming checker](HasseTandemRun.lean)
+compares each grouped instruction with an individual execution.
+On the empty input [Python and Node](#streaming-individual-observations)
+checked 35,289,526,721 distinct positions individually, some from
+calculated states. The first 17,575,830,773 steps have no gap in
+coverage. There are 73,037 gaps left.
 A complete Lean run and individual observation of every step remain open.
 The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
@@ -2321,9 +2322,69 @@ This extended the continuous prefix from 1,092,166 to 18,591,266 steps.
 
 The second row includes the first. These are unions of individually
 checked positions, including earlier windows from calculated states.
-The first remaining gap is $[18591266,10774805354764982)$, counting
+After tranche 77 the first gap was $[18591266,10774805354764982)$, counting
 from zero. The [verification record](../../../VERIFY-187.md#tranche-77-replaying-missing-intervals)
 gives the full residual counts and pending Lean checks.
+
+## Streaming individual observations
+
+[Two live cursors](HasseTandem.lean) start at the header. One issues
+the instructions in the next block individually and the other advances
+in groups. At the boundary they swap roles and pass on one accumulator.
+The proposed [continuation](HasseTandemHalt.lean) allows the observer
+to choose the next block size from earlier results. It stops at the
+first halt, even inside a block. Its specification includes callbacks
+that depend on both configurations and the entire order of the steps.
+
+For a proposed word at each position, the [comparison](HasseFirstMismatch.lean)
+keeps a counter and a flag. On the first discrepancy the counter freezes
+at that address. Both executions still advance. The proposed [acceptance
+criterion](HasseTandemCheck.lean) requires the correct stopping time and
+the exact word of every compiled transition. For the unary width builder
+on antichains, [an independent index](HasseTandemWidth.lean) supplies
+predictions for any subinterval.
+
+A [tile](HasseTandemTile.lean) describes a sequence of rows whose run
+lengths are affine functions of the row index. The proposed [online
+check](HasseTandemRun.lean) takes each tile from a separate grouped
+execution. One cursor issues the instructions in the tile and checks
+their words by position. The other executes across the same distance.
+The proposed theorem says that all three executions halt with the count.
+The check needs no stored log or advance knowledge of the halt time.
+It still takes at least one individual dispatch per transition.
+The [Lean driver](../../../lean/HasseCoverChecks.lean) exercises short
+sections only. All these Lean claims await verification.
+
+### Empty-input width instructions
+
+[Python](check_width_stream.py) reads the unary program and passes its
+label table to [Node](check_width_stream.js). The interpreter follows
+the current label and the ten register heights. It compares each word
+as it executes and checks the heights at every product row boundary.
+Python checks the returned counts, control labels and heights against
+the [width index](check_width_route.py). With $m=66283$ the square
+has $m$ rows and the cube has $m^2$ rows. Each row costs $2m+3$ steps.
+
+| Section | First position | Exclusive end | Individual steps |
+| --- | ---: | ---: | ---: |
+| Setup, square, restoration and first $m$ cube rows | 1,092,163 | 17,575,830,773 | 17,574,738,610 |
+| Last $m$ cube rows and restoration | 582,433,430,571,360 | 582,446,611,078,478 | 13,180,507,118 |
+| Five final drains | 10,774,800,961,130,038 | 10,774,805,354,764,982 | 4,393,634,944 |
+
+The first section uses the state reached after scale preparation.
+The other two use calculated states. The earlier checks overlap the
+first section by 17,499,103 positions. The union gains 35,131,381,569
+distinct positions. Two gaps replace the previous first gap, covering
+the middle cube rows and the three doublings. Every later gap is unchanged.
+
+| Stop | Distinct individual total | First missing position | Gaps left |
+| --- | ---: | ---: | ---: |
+| Two terms | 35,158,063,946 | 17,575,830,773 | 6,838 |
+| First halt | 35,289,526,721 | 17,575,830,773 | 73,037 |
+
+The second row includes the first. The [verification record](../../../VERIFY-187.md#tranche-78-streaming-individual-observations)
+separates the standalone width observations from the smaller Lean driver
+checks and lists the remaining obligations.
 
 ## Near-optimal jump score histograms
 
