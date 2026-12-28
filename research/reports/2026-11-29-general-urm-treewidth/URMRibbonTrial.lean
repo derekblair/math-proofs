@@ -10,12 +10,12 @@ theorem ask_eq (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b : List Bool)
     (p : ℕ) (q d : Bus m) :
     ask w k (ready n m r t b p) q d =
       ⟨query n m r t b w k q d,ready n m r t b (p+probeReserve n m r),[]⟩ := by
-  let z := (streamBank (fetch (bankLayout n m) b).value q d).bits
+  let z := frames (socketLayout n) (condition (fetch (bankLayout n m) b).value q d).value
   have price := debit_eq n m r t z
   dsimp only [z] at price
-  simp only [ask,ready,getBank_eq]
+  simp only [ask,ready,socket_eq,patch_eq,renew_eq]
   rw [price]
-  simp only [play_eq,countProbe_eq,streamBank_eq,clear_eq,query,HeadTape.read_size,
+  simp only [play_eq,countProbe_eq,clear_eq,query,HeadTape.read_size,
     spanBits_eq,emit_spec,List.append_nil,frames_length,probeReserve,bankSize]
 
 theorem pay_step (p j k : ℕ) : p+k+j*k = p+(j+1)*k := by ring

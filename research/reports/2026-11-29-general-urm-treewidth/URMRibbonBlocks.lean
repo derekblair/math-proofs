@@ -33,7 +33,7 @@ theorem start_eq (n m r : ℕ) (t b : List Bool) :
     startBlocks n m (kit n m r) t b =
       ⟨Serial.execute n m r t b,control n m r,r⟩ := by
   have h := blocks_eq n m r 0 ⟨⟨[],t,0,0,0⟩,b,[],0⟩ 0
-  rw [zero_add] at h
+  simp only [zero_add] at h
   exact h
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon

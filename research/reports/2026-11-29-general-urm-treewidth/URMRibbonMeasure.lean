@@ -37,8 +37,7 @@ def scoreWork (B m : ℕ) := (scoreMarks (marks B) (marks m)).cost
 
 theorem score_zero (B : ℕ) :
     scoreMarks (marks B) (marks 0) = ⟨marks (B+1),marks 0,4⟩ := by
-  rw [marks_succ B]
-  rfl
+  rw [marks_succ B] <;> rfl
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.measure_eq

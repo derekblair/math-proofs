@@ -258,6 +258,44 @@ def fields():
     print("Selector lists including repeated hits", z)
 
 
+def patch(bits, socket, q, d, z):
+    """Pop the two flag marks and use the rest to time the score copy."""
+    need, permit, rev = deque(q), deque(d), []
+    while need:
+        socket.pop()
+        socket.pop()
+        rev.append(bits.popleft() | need.popleft())
+        rev.append(bits.popleft() & permit.popleft())
+        renewed = bytearray([1, 1])
+        z["work"] += 8
+        while socket:
+            socket.pop()
+            renewed.append(1)
+            rev.append(bits.popleft())
+            z["work"] += 4
+        socket = renewed
+    assert not bits and not permit
+    out = deque()
+    while rev:
+        out.appendleft(rev.pop())
+    return out, socket
+
+
+def relay_cases():
+    z = Counter()
+    for s, m in product((1, 2, 3), range(3)):
+        width = s+2
+        h = m*width
+        for row in product((0, 1), repeat=h+2*m):
+            q, d = row[h:h+m], row[h+m:]
+            raw = list(row[:h])
+            before = z["work"]
+            out, timer = patch(deque(raw), marks(width), q, d, z)
+            assert timer == marks(width) and z["work"] == before+4*h
+            assert list(out) == index.changed(s, raw, q, d, z)
+    print("Conditioning with renewed socket timers", z)
+
+
 class Machine:
     def __init__(self, m, s, steps, code, bank, timers):
         self.m, self.s = m, s
@@ -347,14 +385,17 @@ class Machine:
         bits, self.bank_timer = self.bank.field(self.bank_timer, z)
         assert list(bits) == (raw+[0]*b)[:b]
         z["work"] += 2*len(bits)
-        trial = Cursor(index.changed(self.s, list(bits), q, d, totals))
+        expected = index.changed(self.s, list(bits), q, d, totals)
+        conditioned, self.socket = patch(bits, self.socket, q, d, z)
+        assert self.socket == marks(self.s+2) and list(conditioned) == expected
+        trial = Cursor(conditioned)
         self.bank.home(z)
         assert list(self.bank.src) == raw and self.bank_timer == marks(b)
         result = self.evaluate(trial, totals)
         trial.clear(z)
         assert not trial.src
         reserve = 64*(b+1)
-        assert z["work"] <= 17*b+2+2*b+(5*b+1)+(3*b+1) <= reserve
+        assert z["work"] <= 17*b+2+2*b+(5*b+1)+(3*b+1)+5*b <= reserve
         totals.update(bank_work=z["work"], bank_reserve=reserve)
         return result
 
@@ -464,5 +505,6 @@ def walks():
 if __name__ == "__main__":
     boundaries()
     fields()
+    relay_cases()
     arbitrary()
     walks()
