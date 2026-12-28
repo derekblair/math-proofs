@@ -2864,8 +2864,13 @@ checked 47,050 cases and 56,034 table additions with 2,102,730
 gates and 11,494,536 extra operations. The [width replay](urm-width-bank-audit.py)
 tested 1,950 literals including 964 with a positive residual
 quotient. On 952 bounded rows the unshared cost was 615,014
-against 2,487,342 allowed. These tests reuse the producer or
-table routines and are separate from Lean verification.
+against 2,487,342 allowed. In the combined replay the 81,990
+insertion probes raised the number of width initializations
+to 90,402. Charging each use of a cached trace gave 47,166,729
+for generation and 944,836,600 beyond the adder gates for
+4,344,026 additions. Including selection and ports gives
+992,752,341 extra operations. These tests reuse the producer
+or table routines and are separate from Lean verification.
 
 The [projection tests](urm-projection-audit.py) compared both
 images on 31,183 restrictions and the sign on 3,511 small and 180

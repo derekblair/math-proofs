@@ -1833,8 +1833,10 @@ The [counter replay](urm-counter-tape-audit.py) passed 47,050
 cases and matched 56,034 additions during table reads, probes
 and tag writes. The [width audit](urm-width-bank-audit.py)
 checked 1,950 literals at 71 capacities and both suppliers on
-952 bounded rows. These Python tests share the producer or
-table code and give no Lean verification.
+952 bounded rows. The combined dispatch replay charged 90,402
+initializations and 4,344,026 serial additions across the same
+13 trees. All 2,535,957 program bits agreed. These Python tests
+share the producer or table code and give no Lean verification.
 
 The [projection](urm-projection-audit.py), [guard and score](urm-matching-audit.py)
 and [rank](urm-reindex-audit.py) tests include tied values, repeated

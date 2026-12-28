@@ -4872,7 +4872,7 @@ separately from the field reader.
 The row selector agreed with a buffered comparison on 10,578
 frames, including 3,891 short inputs and 3,009 with a wrapped
 register. On 13 trees in gap order the two readers shared the
-producer and adder. The 2,042 raw, 2,042 description and 4,328
+producer. The 2,042 raw, 2,042 description and 4,328
 child reads used 83,216 tests. With 44,006 sites and 455,358
 port operations, the total was 749,012. Each tree met its
 bound. A separate empty right table still incurred 16 tests.
@@ -4884,6 +4884,14 @@ Unary conversion passed 1,950 tests over 71 capacities, including
 964 nonempty final quotients. Supplying the two words afresh
 on 952 bounded rows costs 615,014 against an allowance of
 2,487,342. These finite comparisons share the table routines.
+
+In the combined replay, 81,990 insertion probes brought the
+number of calls for both width words to 90,402. The replay
+cached identical bit traces and charged every use. Generation
+cost 47,166,729 and the 4,344,026 serial additions cost
+944,836,600 beyond the existing 173,345,450 adder gates.
+With selection and port traffic the three new charges totalled
+992,752,341. The 2,535,957 program bits still matched.
 
 In a separate sign check, 338 synthetic child pairs with parallel
 occurrences or empty edge sets gave 2,450 codes. Of 552 successes,

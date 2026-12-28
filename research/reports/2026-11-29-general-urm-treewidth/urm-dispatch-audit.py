@@ -2,7 +2,8 @@
 
 The standalone cases include malformed tags and inconsistent lane counts.
 On producer inputs replace the payload fetch in the raw drain, both table
-passes and the script reader. Share the ripple adder and producer routines.
+passes and the script reader. Supply generated width words and serial
+additions. Share the producer, scans, insertion and linker routines.
 """
 from collections import Counter
 from functools import cache
@@ -12,9 +13,16 @@ from pathlib import Path
 from unittest.mock import patch
 
 
-spec = spec_from_file_location("producer", Path(__file__).with_name("urm-producer-audit.py"))
-producer = module_from_spec(spec)
-spec.loader.exec_module(producer)
+def audit(name):
+    spec = spec_from_file_location(name, Path(__file__).with_name(f"urm-{name}-audit.py"))
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+producer = audit("producer")
+counter = audit("counter-tape")
+widths = audit("width-bank")
 frames = producer.frames
 
 
@@ -40,13 +48,13 @@ def bank(b):
     return root
 
 
-def dispatch(b, tape, pos, stats):
+def dispatch(b, tape, pos, stats, words=None):
     d, h = (7*b+1).bit_length(), frames.keys.key_limit(b).bit_length()
     def word(n, x):
         return tuple(producer.gate.wires(n, x))
 
     unit, ones = word(d, 1), (1,)*h
-    width, stride = word(h, b*(2+d)), word(h, 1+3*d)
+    width, stride = words if words is not None else (word(h, b*(2+d)), word(h, 1+3*d))
     saved = bytearray()
     gates = tests = 0
 
@@ -128,13 +136,57 @@ def cases():
 
 def replay():
     original, run = frames.raw_row, producer.check
+    probe, ripple = frames.probe_record, frames.ripple
     stats = Counter()
+    charges = Counter()
+
+    # Memoize the bit traces, charging each invocation separately.
+    @cache
+    def transition(x, y):
+        result = counter.execute(x, y, 0, ((), (), (), ()))
+        assert result[:3] == ripple(x, y)
+        return result
+
+    def serial(x, y):
+        low, carry, gates, extra = transition(x, y)
+        charges["adds"] += 1
+        charges["gates"] += gates
+        charges["serial"] += extra
+        return low, carry, gates
+
+    @cache
+    def generate(b):
+        cost = Counter()
+        x, y = widths.bank(b, frames.keys.key_limit(b).bit_length(), cost)
+        return (tuple(x), tuple(y)), cost["work"], cost["limit"]
+
+    def supply(b):
+        words, work, limit = generate(b)
+        charges.update(calls=1, generation=work, allowance=limit)
+        return words
+
+    def inspect(b, tape, pos, held, query, counts):
+        if not tape[pos]:
+            return probe(b, tape, pos, held, query, counts)
+        d = (7*b+1).bit_length()
+        supplied = dict(zip((b*(2+d), 1+3*d), supply(b), strict=True))
+
+        def wires(w, n):
+            word = supplied.pop(n)
+            assert len(word) == w
+            return word
+
+        with patch.object(frames.admission, "wires", wires):
+            got = probe(b, tape, pos, held, query, counts)
+        assert not supplied
+        return got
 
     def via(site):
         def fetch(b, data, pos, counts):
-            got, saved, gates, tests = dispatch(b, data, pos, stats)
+            got, saved, gates, tests = dispatch(b, data, pos, stats, supply(b))
             old = Counter()
-            assert got == original(b, data, pos, old)
+            with patch.object(frames, "ripple", ripple):
+                assert got == original(b, data, pos, old)
             assert saved == data[pos:got[3]]
             assert gates == old["tag gates"]+old["length gates"] and tests == old["carry tests"]
             counts.update(old)
@@ -154,6 +206,7 @@ def replay():
 
     def tree(edges, bags, totals, storage):
         before, initial = stats.copy(), storage.totals.copy()
+        paid = charges.copy()
         start = totals.copy()
         run(edges, bags, totals, storage)
         local = totals-start
@@ -172,14 +225,23 @@ def replay():
         work = sites+3*delta["tests"]+ports
         limit = 4*(2*(7*b+1))**2+(36*d+10*row_limit)*visits
         assert work <= limit
+        bill = charges-paid
+        assert bill["calls"] == 2*delta["raw"]+delta["relay"]+rows["insert probes"]
+        assert bill["generation"] <= bill["allowance"]
+        assert bill["gates"] == (rows["stack gates"]+rows["table gates"]+local["script gates"]
+                                +rows["insert width gates"]+3*local["raw writer gates"])
+        assert bill["serial"] <= 8*bill["gates"]
+        charges.update(probes=rows["insert probes"], combined=work+bill["generation"]+bill["serial"])
         stats.update(trees=1, nodes=local["nodes"], visits=visits, allowance=12*d*visits,
                      ports=ports, sites=sites, work=work, limit=limit,
                      hits=rows["insert hits"], left=rows["left rows"], pairs=rows["right rows"])
 
-    with patch.object(frames, "raw_row", via("script")), patch.object(producer, "check", tree):
+    with (patch.object(frames, "raw_row", via("script")), patch.object(producer, "check", tree),
+          patch.object(frames, "probe_record", inspect), patch.object(frames, "ripple", serial)):
         producer.main(Tables(Counter()))
     assert (stats["raw"], stats["hits"], stats["left"], stats["pairs"]) == (2042, 59, 21, 215)
     print("Dispatch traversal", stats)
+    print("Combined table charges", charges)
 
     # A join can spend tests on the left even when no pair is visited.
     before = stats.copy()
