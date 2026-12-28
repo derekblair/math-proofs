@@ -54,7 +54,7 @@ theorem extra_time (j : ℕ) (hj : j ≤ 2) :
   rw [e]
   change Compiler.allowance (4*width false p+j) ≤
     Compiler.allowance (4*width false (quotient p)+j)
-  rw [width_eq]
+  exact (congrArg (fun k => Compiler.allowance (4*k+j)) (width_eq false p)).symm.le
 
 theorem report_time (M : CostModel) :
     Within M (budget false) (fun p => Orientation.report (data p)) ∧

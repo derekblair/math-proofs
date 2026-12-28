@@ -33,7 +33,7 @@ theorem scatter_eq (i : Fin k) (xs : List (Fin n)) :
       have step (a b : ℕ) (bs : List ℕ) :
           scatter i.val (a :: b :: bs) =
             [(1,i.val,a)] ++ scatter i.val (b :: bs) ++ [(2,0,0)] := by
-        simp [scatter,List.range_succ]
+        simp [scatter,List.range_succ,List.append_assoc]
       rw [List.map_cons,List.map_cons,step,← List.map_cons,ih,cluster]
       rfl
 

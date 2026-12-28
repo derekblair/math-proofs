@@ -58,7 +58,7 @@ theorem palette_power (h : Within M (budget d) f) :
     rw [budget,capacity,Nat.add_assoc,Nat.add_mul,Nat.one_mul,
       Nat.mul_right_comm (g k) (2^(k*k))]
     exact Nat.add_le_add (Nat.mul_le_mul_right _ hi) hn
-  rw [pow_mul,Nat.mul_assoc,← mul_pow]
+  rw [pow_mul n (a+1) e,Nat.mul_assoc,← mul_pow]
   exact (le p).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left lim _))
 
 end HasseJump.Clique.Search.Profiles
