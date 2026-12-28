@@ -2615,6 +2615,380 @@ include term reach all in
 example : Counter.best ks t = maxBumps (R := lt) univ :=
   Counter.best_eq term reach all
 
+#check HasseJump.Clique.Verifier.Sparse.Raw
+#check HasseJump.Clique.Verifier.Sparse.Raw.edges
+#check HasseJump.Clique.Verifier.Sparse.Raw.hit
+#check HasseJump.Clique.Verifier.Sparse.Raw.read
+#check HasseJump.Clique.Verifier.Sparse.Raw.start
+#check HasseJump.Clique.Verifier.Sparse.Raw.mix
+#check HasseJump.Clique.Verifier.Sparse.Raw.read_mix
+#check HasseJump.Clique.Verifier.Sparse.Raw.relabel
+#check HasseJump.Clique.Verifier.Sparse.Raw.insertArcs
+#check HasseJump.Clique.Verifier.Sparse.Raw.remap
+#check HasseJump.Clique.Verifier.Sparse.Raw.read_remap
+#print axioms HasseJump.Clique.Verifier.Sparse.Raw
+#print axioms HasseJump.Clique.Verifier.Sparse.Raw.edges
+#print axioms HasseJump.Clique.Verifier.Sparse.Raw.hit
+#print axioms HasseJump.Clique.Verifier.Sparse.Raw.read
+#print axioms HasseJump.Clique.Verifier.Sparse.Raw.start
+#print axioms HasseJump.Clique.Verifier.Sparse.Raw.mix
+#print axioms HasseJump.Clique.Verifier.Sparse.Raw.read_mix
+#print axioms HasseJump.Clique.Verifier.Sparse.Raw.relabel
+#print axioms HasseJump.Clique.Verifier.Sparse.Raw.insertArcs
+#print axioms HasseJump.Clique.Verifier.Sparse.Raw.remap
+#print axioms HasseJump.Clique.Verifier.Sparse.Raw.read_remap
+
+#check HasseJump.Clique.Verifier.Sparse.Next
+#check HasseJump.Clique.Verifier.Sparse.Store
+#check HasseJump.Clique.Verifier.Sparse.Ops
+#check HasseJump.Clique.Verifier.Sparse.ground
+#check HasseJump.Clique.Verifier.Sparse.Ops.lift
+#check HasseJump.Clique.Verifier.Sparse.engine
+#check HasseJump.Clique.Verifier.Sparse.Reader
+#check HasseJump.Clique.Verifier.Sparse.markKey
+#check HasseJump.Clique.Verifier.Sparse.extend
+#check HasseJump.Clique.Verifier.Sparse.decode
+#check HasseJump.Clique.Verifier.Sparse.emptyGraph
+#check HasseJump.Clique.Verifier.Sparse.oneGraph
+#check HasseJump.Clique.Verifier.Sparse.Correct
+#check HasseJump.Clique.Verifier.Sparse.ground_correct
+#print axioms HasseJump.Clique.Verifier.Sparse.Next
+#print axioms HasseJump.Clique.Verifier.Sparse.Store
+#print axioms HasseJump.Clique.Verifier.Sparse.Ops
+#print axioms HasseJump.Clique.Verifier.Sparse.ground
+#print axioms HasseJump.Clique.Verifier.Sparse.Ops.lift
+#print axioms HasseJump.Clique.Verifier.Sparse.engine
+#print axioms HasseJump.Clique.Verifier.Sparse.Reader
+#print axioms HasseJump.Clique.Verifier.Sparse.markKey
+#print axioms HasseJump.Clique.Verifier.Sparse.extend
+#print axioms HasseJump.Clique.Verifier.Sparse.decode
+#print axioms HasseJump.Clique.Verifier.Sparse.emptyGraph
+#print axioms HasseJump.Clique.Verifier.Sparse.oneGraph
+#print axioms HasseJump.Clique.Verifier.Sparse.Correct
+#print axioms HasseJump.Clique.Verifier.Sparse.ground_correct
+
+#check HasseJump.Clique.Verifier.Sparse.Correct.lift
+#check HasseJump.Clique.Verifier.Sparse.engine_correct
+#print axioms HasseJump.Clique.Verifier.Sparse.Correct.lift
+#print axioms HasseJump.Clique.Verifier.Sparse.engine_correct
+
+#check HasseJump.Clique.Verifier.Sparse.Reads
+#check HasseJump.Clique.Verifier.Sparse.Reads.keep
+#check HasseJump.Clique.Verifier.Sparse.lastBit
+#check HasseJump.Clique.Verifier.Sparse.Reads.both
+#check HasseJump.Clique.Verifier.Sparse.Reads.neg
+#check HasseJump.Clique.Verifier.Sparse.occupied
+#check HasseJump.Clique.Verifier.Sparse.incident
+#check HasseJump.Clique.Verifier.Sparse.occupied_iff
+#check HasseJump.Clique.Verifier.Sparse.incident_iff
+#check HasseJump.Clique.Verifier.Sparse.edge_read
+#check HasseJump.Clique.Verifier.Sparse.singletonBit
+#check HasseJump.Clique.Verifier.Sparse.singletonBit_iff
+#check HasseJump.Clique.Verifier.Sparse.points
+#check HasseJump.Clique.Verifier.Sparse.points_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.Reads
+#print axioms HasseJump.Clique.Verifier.Sparse.Reads.keep
+#print axioms HasseJump.Clique.Verifier.Sparse.lastBit
+#print axioms HasseJump.Clique.Verifier.Sparse.Reads.both
+#print axioms HasseJump.Clique.Verifier.Sparse.Reads.neg
+#print axioms HasseJump.Clique.Verifier.Sparse.occupied
+#print axioms HasseJump.Clique.Verifier.Sparse.incident
+#print axioms HasseJump.Clique.Verifier.Sparse.occupied_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.incident_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.edge_read
+#print axioms HasseJump.Clique.Verifier.Sparse.singletonBit
+#print axioms HasseJump.Clique.Verifier.Sparse.singletonBit_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.points
+#print axioms HasseJump.Clique.Verifier.Sparse.points_iff
+
+#check HasseJump.Clique.Verifier.Sparse.overlap
+#check HasseJump.Clique.Verifier.Sparse.overlap_iff
+#check HasseJump.Clique.Verifier.Sparse.insideCut
+#check HasseJump.Clique.Verifier.Sparse.insideCut_iff
+#check HasseJump.Clique.Verifier.Sparse.escapeBit
+#check HasseJump.Clique.Verifier.Sparse.escapeBit_iff
+#check HasseJump.Clique.Verifier.Sparse.path
+#check HasseJump.Clique.Verifier.Sparse.path_iff
+#check HasseJump.Clique.Verifier.Sparse.beforeBit
+#check HasseJump.Clique.Verifier.Sparse.beforeBit_iff
+#check HasseJump.Clique.Verifier.Sparse.cut
+#check HasseJump.Clique.Verifier.Sparse.read_cut
+#print axioms HasseJump.Clique.Verifier.Sparse.overlap
+#print axioms HasseJump.Clique.Verifier.Sparse.overlap_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.insideCut
+#print axioms HasseJump.Clique.Verifier.Sparse.insideCut_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.escapeBit
+#print axioms HasseJump.Clique.Verifier.Sparse.escapeBit_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.path
+#print axioms HasseJump.Clique.Verifier.Sparse.path_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.beforeBit
+#print axioms HasseJump.Clique.Verifier.Sparse.beforeBit_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.cut
+#print axioms HasseJump.Clique.Verifier.Sparse.read_cut
+
+#check HasseJump.Clique.Verifier.Sparse.degreeBit
+#check HasseJump.Clique.Verifier.Sparse.degreeBit_iff
+#check HasseJump.Clique.Verifier.Sparse.coverBit
+#check HasseJump.Clique.Verifier.Sparse.coverBit_iff
+#check HasseJump.Clique.Verifier.Sparse.pairBit
+#check HasseJump.Clique.Verifier.Sparse.pairBit_iff
+#check HasseJump.Clique.Verifier.Sparse.acceptBit
+#check HasseJump.Clique.Verifier.Sparse.acceptBit_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.degreeBit
+#print axioms HasseJump.Clique.Verifier.Sparse.degreeBit_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.coverBit
+#print axioms HasseJump.Clique.Verifier.Sparse.coverBit_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.pairBit
+#print axioms HasseJump.Clique.Verifier.Sparse.pairBit_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.acceptBit
+#print axioms HasseJump.Clique.Verifier.Sparse.acceptBit_iff
+
+#check HasseJump.Clique.Verifier.Sparse.shut
+#check HasseJump.Clique.Verifier.Sparse.shut_iff
+#check HasseJump.Clique.Verifier.Sparse.flagAt
+#check HasseJump.Clique.Verifier.Sparse.flagAt_spec
+#check HasseJump.Clique.Verifier.Sparse.room
+#check HasseJump.Clique.Verifier.Sparse.room_iff
+#check HasseJump.Clique.Verifier.Sparse.backed
+#check HasseJump.Clique.Verifier.Sparse.backed_iff
+#check HasseJump.Clique.Verifier.Sparse.guardBit
+#check HasseJump.Clique.Verifier.Sparse.guardBit_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.shut
+#print axioms HasseJump.Clique.Verifier.Sparse.shut_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.flagAt
+#print axioms HasseJump.Clique.Verifier.Sparse.flagAt_spec
+#print axioms HasseJump.Clique.Verifier.Sparse.room
+#print axioms HasseJump.Clique.Verifier.Sparse.room_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.backed
+#print axioms HasseJump.Clique.Verifier.Sparse.backed_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.guardBit
+#print axioms HasseJump.Clique.Verifier.Sparse.guardBit_iff
+
+#check HasseJump.Clique.Verifier.Sparse.crossBit
+#check HasseJump.Clique.Verifier.Sparse.crossBit_iff
+#check HasseJump.Clique.Verifier.Sparse.remaining
+#check HasseJump.Clique.Verifier.Sparse.remaining_eq
+#check HasseJump.Clique.Verifier.Sparse.tag
+#check HasseJump.Clique.Verifier.Sparse.read_tag
+#check HasseJump.Clique.Verifier.Sparse.connect
+#check HasseJump.Clique.Verifier.Sparse.read_connect
+#print axioms HasseJump.Clique.Verifier.Sparse.crossBit
+#print axioms HasseJump.Clique.Verifier.Sparse.crossBit_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.remaining
+#print axioms HasseJump.Clique.Verifier.Sparse.remaining_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.tag
+#print axioms HasseJump.Clique.Verifier.Sparse.read_tag
+#print axioms HasseJump.Clique.Verifier.Sparse.connect
+#print axioms HasseJump.Clique.Verifier.Sparse.read_connect
+
+#check HasseJump.Clique.Verifier.Sparse.Report
+#check HasseJump.Clique.Verifier.Sparse.read
+#check HasseJump.Clique.Verifier.Sparse.pass
+#check HasseJump.Clique.Verifier.Sparse.pass_iff
+#check HasseJump.Clique.Verifier.Sparse.blank
+#check HasseJump.Clique.Verifier.Sparse.read_blank
+#check HasseJump.Clique.Verifier.Sparse.atom
+#check HasseJump.Clique.Verifier.Sparse.read_atom
+#check HasseJump.Clique.Verifier.Sparse.step
+#check HasseJump.Clique.Verifier.Sparse.read_step
+#check HasseJump.Clique.Verifier.Sparse.combine
+#check HasseJump.Clique.Verifier.Sparse.read_combine
+#print axioms HasseJump.Clique.Verifier.Sparse.Report
+#print axioms HasseJump.Clique.Verifier.Sparse.read
+#print axioms HasseJump.Clique.Verifier.Sparse.pass
+#print axioms HasseJump.Clique.Verifier.Sparse.pass_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.blank
+#print axioms HasseJump.Clique.Verifier.Sparse.read_blank
+#print axioms HasseJump.Clique.Verifier.Sparse.atom
+#print axioms HasseJump.Clique.Verifier.Sparse.read_atom
+#print axioms HasseJump.Clique.Verifier.Sparse.step
+#print axioms HasseJump.Clique.Verifier.Sparse.read_step
+#print axioms HasseJump.Clique.Verifier.Sparse.combine
+#print axioms HasseJump.Clique.Verifier.Sparse.read_combine
+
+#check HasseJump.Clique.Verifier.Sparse.Input
+#check HasseJump.Clique.Verifier.Sparse.Input.script
+#check HasseJump.Clique.Verifier.Sparse.Input.run
+#check HasseJump.Clique.Verifier.Sparse.Input.read_run
+#check HasseJump.Clique.Verifier.Sparse.Input.check
+#check HasseJump.Clique.Verifier.Sparse.Input.check_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.Input
+#print axioms HasseJump.Clique.Verifier.Sparse.Input.script
+#print axioms HasseJump.Clique.Verifier.Sparse.Input.run
+#print axioms HasseJump.Clique.Verifier.Sparse.Input.read_run
+#print axioms HasseJump.Clique.Verifier.Sparse.Input.check
+#print axioms HasseJump.Clique.Verifier.Sparse.Input.check_iff
+
+#check HasseJump.Clique.Verifier.Sparse.Ledger
+#check HasseJump.Clique.Verifier.Sparse.Ledger.eval
+#check HasseJump.Clique.Verifier.Sparse.Ledger.fits
+#check HasseJump.Clique.Verifier.Sparse.Ledger.fits_iff
+#check HasseJump.Clique.Verifier.Sparse.Ledger.literal
+#check HasseJump.Clique.Verifier.Sparse.Ledger.map
+#check HasseJump.Clique.Verifier.Sparse.Ledger.prod
+#check HasseJump.Clique.Verifier.Sparse.Ledger.eval_literal
+#check HasseJump.Clique.Verifier.Sparse.Ledger.eval_map
+#check HasseJump.Clique.Verifier.Sparse.Ledger.eval_prod
+#check HasseJump.Clique.Verifier.Sparse.Ledger.card_literal
+#check HasseJump.Clique.Verifier.Sparse.Ledger.card_prod
+#print axioms HasseJump.Clique.Verifier.Sparse.Ledger
+#print axioms HasseJump.Clique.Verifier.Sparse.Ledger.eval
+#print axioms HasseJump.Clique.Verifier.Sparse.Ledger.fits
+#print axioms HasseJump.Clique.Verifier.Sparse.Ledger.fits_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.Ledger.literal
+#print axioms HasseJump.Clique.Verifier.Sparse.Ledger.map
+#print axioms HasseJump.Clique.Verifier.Sparse.Ledger.prod
+#print axioms HasseJump.Clique.Verifier.Sparse.Ledger.eval_literal
+#print axioms HasseJump.Clique.Verifier.Sparse.Ledger.eval_map
+#print axioms HasseJump.Clique.Verifier.Sparse.Ledger.eval_prod
+#print axioms HasseJump.Clique.Verifier.Sparse.Ledger.card_literal
+#print axioms HasseJump.Clique.Verifier.Sparse.Ledger.card_prod
+
+#check HasseJump.Clique.Verifier.Sparse.Ledger.Matches
+#check HasseJump.Clique.Verifier.Sparse.Ledger.literal_matches
+#check HasseJump.Clique.Verifier.Sparse.Ledger.nil_matches
+#check HasseJump.Clique.Verifier.Sparse.Ledger.Matches.map
+#check HasseJump.Clique.Verifier.Sparse.Ledger.Matches.prod
+#check HasseJump.Clique.Verifier.Sparse.Ledger.Matches.stored
+#print axioms HasseJump.Clique.Verifier.Sparse.Ledger.Matches
+#print axioms HasseJump.Clique.Verifier.Sparse.Ledger.literal_matches
+#print axioms HasseJump.Clique.Verifier.Sparse.Ledger.nil_matches
+#print axioms HasseJump.Clique.Verifier.Sparse.Ledger.Matches.map
+#print axioms HasseJump.Clique.Verifier.Sparse.Ledger.Matches.prod
+#print axioms HasseJump.Clique.Verifier.Sparse.Ledger.Matches.stored
+
+#check HasseJump.Clique.Verifier.Sparse.Row
+#check HasseJump.Clique.Verifier.Sparse.readRow
+#check HasseJump.Clique.Verifier.Sparse.leaf
+#check HasseJump.Clique.Verifier.Sparse.advance
+#check HasseJump.Clique.Verifier.Sparse.joinRows
+#check HasseJump.Clique.Verifier.Sparse.panel
+#check HasseJump.Clique.Verifier.Sparse.table
+#check HasseJump.Clique.Verifier.Sparse.table_matches
+#print axioms HasseJump.Clique.Verifier.Sparse.Row
+#print axioms HasseJump.Clique.Verifier.Sparse.readRow
+#print axioms HasseJump.Clique.Verifier.Sparse.leaf
+#print axioms HasseJump.Clique.Verifier.Sparse.advance
+#print axioms HasseJump.Clique.Verifier.Sparse.joinRows
+#print axioms HasseJump.Clique.Verifier.Sparse.panel
+#print axioms HasseJump.Clique.Verifier.Sparse.table
+#print axioms HasseJump.Clique.Verifier.Sparse.table_matches
+
+#check HasseJump.Clique.Verifier.Sparse.count
+#check HasseJump.Clique.Verifier.Sparse.count_spec
+#check HasseJump.Clique.Verifier.Sparse.mass
+#check HasseJump.Clique.Verifier.Sparse.multiplicity
+#check HasseJump.Clique.Verifier.Sparse.count_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.count
+#print axioms HasseJump.Clique.Verifier.Sparse.count_spec
+#print axioms HasseJump.Clique.Verifier.Sparse.mass
+#print axioms HasseJump.Clique.Verifier.Sparse.multiplicity
+#print axioms HasseJump.Clique.Verifier.Sparse.count_eq
+
+#check HasseJump.Clique.Verifier.Sparse.bucket
+#check HasseJump.Clique.Verifier.Sparse.histogram
+#check HasseJump.Clique.Verifier.Sparse.column
+#check HasseJump.Clique.Verifier.Sparse.column_eq
+#check HasseJump.Clique.Verifier.Sparse.histogram_unique
+#check HasseJump.Clique.Verifier.Sparse.histogram_positive
+#check HasseJump.Clique.Verifier.Sparse.histogram_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.bucket
+#print axioms HasseJump.Clique.Verifier.Sparse.histogram
+#print axioms HasseJump.Clique.Verifier.Sparse.column
+#print axioms HasseJump.Clique.Verifier.Sparse.column_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.histogram_unique
+#print axioms HasseJump.Clique.Verifier.Sparse.histogram_positive
+#print axioms HasseJump.Clique.Verifier.Sparse.histogram_eq
+
+#check HasseJump.Clique.Verifier.Sparse.best
+#check HasseJump.Clique.Verifier.Sparse.reply
+#check HasseJump.Clique.Verifier.Sparse.walk
+#check HasseJump.Clique.Verifier.Sparse.walk_spec
+#check HasseJump.Clique.Verifier.Sparse.best_eq
+#check HasseJump.Clique.Verifier.Sparse.inverse
+#print axioms HasseJump.Clique.Verifier.Sparse.best
+#print axioms HasseJump.Clique.Verifier.Sparse.reply
+#print axioms HasseJump.Clique.Verifier.Sparse.walk
+#print axioms HasseJump.Clique.Verifier.Sparse.walk_spec
+#print axioms HasseJump.Clique.Verifier.Sparse.best_eq
+#print axioms HasseJump.Clique.Verifier.Sparse.inverse
+
+#check HasseJump.Clique.Verifier.Sparse.rawSize
+#check HasseJump.Clique.Verifier.Sparse.size
+#check HasseJump.Clique.Verifier.Sparse.reportSize
+#check HasseJump.Clique.Verifier.Sparse.card_store
+#check HasseJump.Clique.Verifier.Sparse.card_report
+#check HasseJump.Clique.Verifier.Sparse.stored_size
+#check HasseJump.Clique.Verifier.Sparse.keys_bound
+#print axioms HasseJump.Clique.Verifier.Sparse.rawSize
+#print axioms HasseJump.Clique.Verifier.Sparse.size
+#print axioms HasseJump.Clique.Verifier.Sparse.reportSize
+#print axioms HasseJump.Clique.Verifier.Sparse.card_store
+#print axioms HasseJump.Clique.Verifier.Sparse.card_report
+#print axioms HasseJump.Clique.Verifier.Sparse.stored_size
+#print axioms HasseJump.Clique.Verifier.Sparse.keys_bound
+
+#check HasseJump.Clique.Verifier.Sparse.panel_bound
+#check HasseJump.Clique.Verifier.Sparse.panels_bound
+#check HasseJump.Clique.Verifier.Sparse.fork_bound
+#check HasseJump.Clique.Verifier.Sparse.width_bound
+#print axioms HasseJump.Clique.Verifier.Sparse.panel_bound
+#print axioms HasseJump.Clique.Verifier.Sparse.panels_bound
+#print axioms HasseJump.Clique.Verifier.Sparse.fork_bound
+#print axioms HasseJump.Clique.Verifier.Sparse.width_bound
+
+#check HasseJump.Clique.Verifier.Sparse.factor
+#check HasseJump.Clique.Verifier.Sparse.trials
+#check HasseJump.Clique.Verifier.Sparse.trials_bound
+#print axioms HasseJump.Clique.Verifier.Sparse.factor
+#print axioms HasseJump.Clique.Verifier.Sparse.trials
+#print axioms HasseJump.Clique.Verifier.Sparse.trials_bound
+
+example {A X : Type} [DecidableEq A] [Fintype A] [Fintype X] (u : Sparse.Input A X) :
+    u.check = true ↔ u.script.Legal ∧
+      (∀ b x, slot b (u.script.graph.color x) = false) ∧ Realized u.script.graph :=
+  Sparse.Input.check_iff u
+
+include term reach all in
+example (p : List Bool) (j : ℕ) :
+    Sparse.count ks t p j = (Counter.family ks t lt p j).card :=
+  Sparse.count_eq term reach all p j
+
+include term reach all in
+example (p : List Bool) (j : ℕ) :
+    Sparse.column (Sparse.histogram ks t p) j = (Counter.family ks t lt p j).card :=
+  Sparse.histogram_eq term reach all p j
+
+include term reach all in
+example : Sparse.best ks t = maxBumps (R := lt) univ :=
+  Sparse.best_eq term reach all
+
+include term reach all in
+example (j : ℕ) (i : Binary.Word) (hi : Binary.value i < Sparse.count ks t [] j) :
+    ∃ S ∈ Counter.family ks t lt [] j, (Sparse.walk ks t j true i).1 = answers ks t S := by
+  obtain ⟨S,mem,_,bits⟩ := (Sparse.inverse term reach all j).2 i hi
+  exact ⟨S,mem,bits⟩
+
+#eval show IO Unit from do
+  let leaf : Sparse.Input Bool Unit := .leaf (false,false,false)
+  let loop := Sparse.Input.unary id (fun _ _ => true) leaf
+  unless leaf.check && !loop.check do throw (IO.userError "singleton or self-loop")
+  let solo : HasseJump.Clique.Term Unit Bool := .leaf () false
+  let ks := [false,true]
+  let h := Sparse.histogram ks solo []
+  unless Sparse.column h 0 == 1 && Sparse.column h 1 == 0 &&
+      Sparse.count ks solo [false,false,false] 0 == 0 &&
+      Sparse.best ks solo == 0 && (Sparse.walk ks solo 0 true []).1 == [false,false] do
+    throw (IO.userError "singleton histogram, overlong prefix or index zero")
+  let t : HasseJump.Clique.Term Bool Bool := .link false true
+    (.fork (.leaf false false) (.leaf true true))
+  let panels := [false,true,false,false,false,false,false,false]
+  let good := [false,true,true,false] ++ panels
+  let missing := [false,false,true,false] ++ panels
+  unless Sparse.count ks t good 1 == 1 && Sparse.count ks t missing 1 == 0 do
+    throw (IO.userError "selected pair before a link or missing tail")
+  IO.println "sparse annotation tests passed"
+
 end AnnotationChecks
 
 section ModulatorChecks
@@ -5727,5 +6101,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 492 || decls == 0 then throwError "Expected 492 project modules, found {mods}"
+  if mods != 511 || decls == 0 then throwError "Expected 511 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
