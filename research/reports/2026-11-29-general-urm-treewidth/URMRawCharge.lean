@@ -22,10 +22,11 @@ theorem local_le (n m : ℕ) : localFee n m ≤ 512*(cellBits n m+1) := by
   simp only [localFee,splitFee,forkFee]
   omega
 
-/-- Release unselected fields and test the latch. The program
-suffix on a full tape is empty, as in no_suffix. -/
+/-- Retain the previous drains and tests and allow for all the
+physical selections again. The final term includes each rewind. -/
 def overhead (n m r : ℕ) :=
-  (r+1)*localFee n m+3*readCost n m r+2*HeadTape.offers m r
+  (r+1)*localFee n m+3*readCost n m r+2*HeadTape.offers m r+
+    (32*readCost n m r+9*HeadTape.offers m r+3*(5*r+2))
 
 theorem overhead_le (n m r : ℕ) :
     overhead n m r ≤ 9*reserve n m r := by

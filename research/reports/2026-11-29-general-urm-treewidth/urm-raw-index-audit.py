@@ -372,6 +372,7 @@ def routing_allowance(m, s, c, r, reads, reserve):
     offers = (3*r+1)*m+r*r
     assert local <= 512*(c+1) and offers <= reads
     overhead = (r+1)*local+3*reads+2*offers
+    overhead += 32*reads+9*offers+3*(5*r+2)
     assert overhead <= 9*reserve
     return overhead
 

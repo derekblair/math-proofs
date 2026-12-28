@@ -1,4 +1,4 @@
-import URMRawLatch
+import URMRawFind
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw
 open Routing
@@ -36,8 +36,8 @@ structure Selection where
 
 def selectWord (base : List Bool) (f : List Bool → List Bool)
     (bs u xs : List Bool) : Selection :=
-  let z := gather bs u ⟨[],xs⟩ none 0
-  ⟨resolve base f z.hit,home z.head,z.timer,z.reads⟩
+  let z := loadPick bs u xs
+  ⟨resolve base f z.hit,z.data.field.source.live,z.data.field.timer.live,bs.length*u.length⟩
 
 theorem select_eq {p : Layout α d} (loss : Lossless p)
     (offer : α → Cell n m) (base : Cell n m) (f : List Bool → List Bool)
@@ -46,9 +46,9 @@ theorem select_eq {p : Layout α d} (loss : Lossless p)
     selectWord (record (cellLayout n m) base) f (List.ofFn a) (marks d) xs =
       ⟨record (cellLayout n m) (sweep p offer base k a xs).out.value,
         xs,marks d,(sweep p offer base k a xs).reads⟩ := by
-  obtain ⟨back,timer,reads⟩ := gather_spec k d a ⟨[],xs⟩ none 0
-  simp only [selectWord,hit_eq loss offer base f ok,back,timer,reads,zero_add,sweep_reads]
-  <;> rfl
+  obtain ⟨hit,back,timer,_⟩ := loadPick_spec k d a xs
+  simp only [selectWord,hit,hit_eq loss offer base f ok,back,timer,List.length_ofFn,
+    Extent.marks_length,sweep_reads]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.hit_eq
