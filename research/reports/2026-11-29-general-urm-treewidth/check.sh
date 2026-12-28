@@ -839,6 +839,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMMillCapacity \
         URMMillPeak \
         URMMillBounds \
+        URMMillPasses \
+        URMMillScores \
+        URMMillCore \
         URMDecisionSwitch \
         URMStorageChoice \
         URMStorageRetire \
@@ -907,6 +910,6 @@ for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundar
     urm-serial-audit.py urm-serial-index-audit.py urm-memory-audit.py urm-frame-audit.py urm-extent-audit.py urm-ribbon-audit.py \
     urm-delivery-audit.py urm-raw-audit.py urm-raw-index-audit.py urm-spindle-pick-audit.py \
     urm-spindle-split-audit.py urm-spindle-register-audit.py urm-spindle-control-audit.py \
-    urm-decision-audit.py; do
+    urm-decision-audit.py urm-mill-audit.py; do
   python3 "$dir/$file"
 done

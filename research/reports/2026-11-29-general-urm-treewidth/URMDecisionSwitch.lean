@@ -1,4 +1,4 @@
-import URMDecisionPadding
+import URMMillCore
 import URMStorageArithmetic
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
@@ -20,12 +20,12 @@ theorem switchCell_eq (a : Bool) (x y : Cell n m) :
   simp only [switchCell,record,pair_eq,expected,same,Serial.choose_eq,pairFee,gates] <;> rfl
 
 /-- Both assembled cells are consumed by a serial switch. The
-older charge for the core is kept separately in the invoice. -/
+port counter excludes the core, charged separately per block. -/
 def selectArithmetic (u : List Bool) (a : Bool) (xs ys : List Bool) :
     (List Bool × List Bool) × ℕ :=
   let x := Spindle.scoreHeads ⟨u,[]⟩ ⟨xs,[]⟩
   let y := Spindle.scoreHeads x.socket ⟨ys,[]⟩
-  let z := operate (Spindle.strips x.output) (Spindle.strips y.output)
+  let z := Mill.compute (Spindle.strips x.output) (Spindle.strips y.output)
   let b := assemble z.best
   let p := assemble z.prod
   let v := switchCell a b.1.live p.1.live
@@ -42,7 +42,7 @@ theorem selectArithmetic_eq (a : Bool) (x y : Cell n m) :
   obtain ⟨_,r,_⟩ := Spindle.scoreHeads_spec h ⟨record (cellLayout n m) y,[]⟩
   have built (s : Strips) := (assemble_spec s).1
   unfold h at tx l r
-  simp only [selectArithmetic,arithmetic,tx,l,r,parts_eq,operate_eq,built,pack_eq,switchCell_eq]
+  simp only [selectArithmetic,arithmetic,tx,l,r,parts_eq,Mill.compute_eq,operate_eq,built,pack_eq,switchCell_eq]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.switchCell_eq
