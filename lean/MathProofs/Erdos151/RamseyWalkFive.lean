@@ -36,8 +36,7 @@ private theorem two_tight (h : Thin A univ 8) (m : mass A univ = 252)
         rw [← eq,mem_sixes] at j
         omega
       omega
-    have t : tight A y → (neighborsIn A univ y).card = 6 := fun j => j.1
-    simp only [loss,bonus,mem_sevens]
+    simp only [loss,bonus,mem_sevens,tight]
     split_ifs <;> simp only [mul_zero,mul_one] <;> omega
   have bound := sum_le_sum each
   rw [sum_add_distrib,sum_add_distrib,← mul_sum,← card_filter,restrict_count,← mul_sum] at bound

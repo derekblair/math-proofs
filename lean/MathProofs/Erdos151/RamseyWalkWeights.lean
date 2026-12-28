@@ -19,24 +19,34 @@ structure Five (A : SimpleGraph Point) (L : Point → Label) : Prop where
   floor : ∀ y, 6 ≤ (neighborsIn A univ y).card
   cases : (sixes A).card = 5 ∨ Balance A
 
-theorem five (h : Rows A L) (m : mass A univ = 252)
-    (e : (∑ x, (L x).card) + 2*(blank L).card + (once L).card = 73) : Five A L := by
-  have cost := deletion_charge h
-  rw [m] at cost
-  have small (y) : (L y).card ≤ 3 := by
-    by_contra! big
+set_option maxHeartbeats 800000 in
+theorem excess_low (h : Rows A L) (m : mass A univ = 252) :
+    (∑ x, (L x).card) + 2*(blank L).card + (once L).card ≤ 68 + (low A).card := by
+  have each (y : Point) (_ : y ∈ univ) :
+      2*((L y).card + 2*zeroWt (L y).card + (if y ∈ once L then 1 else 0)) +
+        smallDeficit 7 (L y).card (neighborsIn A univ y).card ≤
+      4 + 2*(if y ∈ low A then 1 else 0) + 2*(if (L y).card = 4 then 1 else 0) := by
     have := h.degree y
     have := min_five h.thin y
-    have := card_pos.mpr (show (quads L).Nonempty from
-      ⟨y,mem_filter.mpr ⟨mem_univ _,by omega⟩⟩)
+    simp only [zeroWt,mem_once,mem_low,smallDeficit]
+    split_ifs <;> omega
+  have total := sum_le_sum each
+  simp only [sum_add_distrib,← mul_sum,empty_weight,← card_filter,filter_mem_eq_inter,
+    univ_inter,sum_const,smul_eq_mul,card_univ,Fintype.card_fin] at total
+  have packed := quad_deficit h 7
+  rw [m] at packed
+  unfold quads at packed
+  omega
+
+theorem five (h : Rows A L) (m : mass A univ = 252)
+    (e : (∑ x, (L x).card) + 2*(blank L).card + (once L).card = 73) : Five A L := by
+  have := excess_low h m
+  obtain ⟨lo,c⟩ := five_or_six h.thin m (by omega)
+  have small (y) : (L y).card ≤ 3 := by
+    have := h.degree y
+    have := lo y
     omega
   have size : (triples L).card = 5 := by have := count_triples small; omega
-  have sub : triples L ⊆ low A := by
-    intro y i
-    have := h.degree y
-    have := mem_triple.mp i
-    exact mem_low.mpr (by omega)
-  obtain ⟨lo,c⟩ := five_or_six h.thin m (size.ge.trans (card_le_card sub))
   exact ⟨h,m,size,lo,c.imp_left And.left⟩
 
 def weight (A : SimpleGraph Point) (L : Point → Label) (y : Point) :=

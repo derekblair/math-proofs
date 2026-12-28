@@ -17,7 +17,8 @@ def outside (L : Point → Label) (K : Label) := univ.filter fun y => ¬ OnSide 
 theorem off (p : Five A L) (i : x ∈ outside L K) :
     x ∉ block L K ∧ (neighborsIn A (block L K) x).card = 0 ∧ 2 ≤ (L x).card := by
   have n := (mem_filter.mp i).2
-  refine ⟨fun j => n (side_of_block j),?_,lt_of_not_ge fun u => n (side_small K u)⟩
+  refine ⟨fun j => n (side_of_block j),?_,
+    show 1 < (L x).card from lt_of_not_ge fun u => n (side_small K u)⟩
   rw [card_eq_zero,eq_empty_iff_forall_notMem]
   intro y j
   obtain ⟨m,e⟩ := mem_neighbors.mp j

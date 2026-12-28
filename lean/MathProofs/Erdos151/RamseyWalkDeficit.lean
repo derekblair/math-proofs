@@ -44,7 +44,8 @@ theorem stronger_line (h : Thin A univ 8) (y : Point) :
     have := min_five h y
     have := h.mass_split (mem_univ y)
     by_cases six : (neighborsIn A univ y).card = 6
-    · omega
+    · obtain ⟨_,even⟩ := mass_even A (dual A univ y)
+      omega
     have size : (dual A univ y).card = 28 := by
       have n := dual_size (G := A) (mem_univ y)
       rw [card_univ,Fintype.card_fin] at n
