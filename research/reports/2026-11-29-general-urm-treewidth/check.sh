@@ -1022,6 +1022,15 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPeakStamp \
         URMSlotMachine \
         URMOfferWord \
+        URMPeakWalk \
+        URMPeakClock \
+        URMSlotPrefix \
+        URMSlotBudget \
+        URMOfferRoute \
+        URMOfferPacket \
+        URMOfferPorts \
+        URMAlignLayout \
+        URMAlignRead \
         URMDecisionAdmission \
         URMDecisionSolver \
         URMSerialExact \
