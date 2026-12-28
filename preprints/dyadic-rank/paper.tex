@@ -16648,4 +16648,178 @@ $16Q_r\rho$. The neighbourhood rank and VC
 hypotheses are additional restrictions. They
 do not follow here from the given sibling ranks.
 \endgroup
+
+\page{Returning to the three-part example}
+\begingroup\small
+Consider a closed first side made up of complete
+multipartite graphs with at most $d+1$ parts each.
+For $x$ in this side, every neighbour lies in
+the same component with a part label different
+from that of $x$. Each remaining label determines
+one full open row. Erasing the label of $x$ leaves
+at most $d$ possibilities. This proves eligibility
+in \code{MomentDensity.multipartite}, for arbitrary
+interleaving and with no part labels in the input.
+
+\head{Section 331.}
+Take the complete tripartite blocks as first side.
+Here $p=3$, $s=8r^3$, $n=4rs$, $e=n(7r^3+1)$
+and $r$ is a power of two. The trial at $j=1$
+allows six records per distinct arc. It suffices
+to price the witness residual, even if the trial
+also takes some staircases. The swapped order
+leaves blank cuts at the first two levels of
+that residual. In Section 330 take
+$a_z=(1+(z+1)^{14})/2$. Then
+\[
+ Z\le2(n+1)+7e+na_z\le er
+\]
+whenever $r\ge t\ge7$ and
+$(7t^3+1)(t-7)\ge a_z+4$.
+Indeed $e(r-7)\ge n(a_z+4)$ and $2(n+1)\le4n$.
+Use $t=27$ for unchanged filtering ($z=2$)
+or $t=471$ for general bounded weights ($z=6$).
+
+\head{Previous request.}
+Under the additional local obstruction and count
+inequalities of Section 331, \code{MomentDensity.bypass}
+puts $rZ$ strictly below the request of Section 326,
+before multiplying by rates. The geometry and counts
+of this family are written arguments. The source
+takes the partition, quarter, order and numerical
+conditions as hypotheses.
+\endgroup
+
+\page{A connected limitation}
+\begingroup\small
+If every closed colouring is constant, no trial
+has two live sides. Both $Z$ and $C$ then equal
+the original values. A vertex incident in either
+direction to every other vertex suffices.
+
+\head{Written construction.}
+In Section 331 choose one vertex of a size-$s/2$
+part in the first quarter and join it to all missing
+neighbours in both directions. Keep unit weights.
+Its former degree was $3s/2$, so
+$e'=e+2(n-1-3s/2)\le8nr^3$ for $r\ge8$.
+Each directed sibling matrix changes in at most
+one row or column. The root retains all $r$ disjoint
+row patterns and acquires a full row reaching
+the staircase vertices, so its rank is $R=r+1$.
+In the reverse direction the formerly empty rows
+now see the chosen vertex. The root alphabet
+has size $2r+3$. Below it, changing one row or
+column adds at most one nonempty trace per direction,
+giving size at most five.
+
+No arc is filtered. Adjacent closed rows remain
+distinct, since only the chosen vertex is universal
+and all other vertices see it. The staircase row
+distinctions persist. As in Sections 310 and 321,
+for powers of two $r\ge2^{33}$,
+\[
+ 16nr^5\le n(2r+3)^5\le\mathcal R
+ \le5^{14}nr^5<nr^6\le\min(I,U,V,W).
+\]
+The split term has at most nine further powers of
+five below the root and the unsplit term at most
+fourteen.
+
+\head{Scope.}
+With $e'$ in the quota, $RQ_R\le15nr^5$ follows
+from $8R^2\le11r^2$, $T_R\le R^3$ and $R\le2r$.
+Given connectedness and the displayed count bounds,
+\code{MomentDensity.gap} puts $C$ above $RQ_R$,
+and the charge above it once $Y$ fits.
+This limits the particular component algorithm.
+\endgroup
+
+\page{Checking component choices}
+\begingroup\small
+The Python model in \code{check\_component.py}
+compares the smaller-list algorithm with a search
+using the union of incoming and outgoing neighbours.
+It reconstructs the five counts on the padded sides
+and enumerates competing colourings.
+
+\head{Small supports.}
+The $4\,166$ directed supports through order four
+and $1\,100$ symmetric supports through order five
+gave $67\,669$ raw occurrences, $16\,018$ joins
+and $16\,623$ changes of name. Among $99\,934$
+colourings, $12\,226$ were closed. The model made
+$44\,708$ comparisons with eligible witnesses.
+The empty host is included in both grids.
+
+\head{Mixed directed inputs.}
+On 160 larger examples with three weak components,
+repetitions and signed weights, 283 of 956 threshold
+trials had two live sides. There were $5\,903$
+eligible comparisons. Of 104 strict improvements
+over the unsplit coefficient, 35 required a winning
+index above zero.
+
+\head{A tie and two gains.}
+Take a clique of size five followed by a path of
+four vertices at $p=1$. Give the first role weight
+$-1$ on the clique and all other entries weight one.
+The unsplit minimum is 75. At $j=0$ the two minima
+are 40 and 10, with an extra row allowance of 10,
+saving 15. Ten additional isolates give a live tie
+which leaves the original writer selected.
+
+Twelve small hosts used the quarter exchange.
+With $r=2$ blocks and eight groups per staircase
+there are 256 vertices. The two-part version
+saved $1\,638$ at $j=0$. The three-part version
+saved $8\,142$ at $j=1$. These small instances
+use independent block sizes and do not assume
+the large thresholds of Section 341.
+\endgroup
+
+\page{Checking the tape and rank estimates}
+\begingroup\small
+\head{Transfers.}
+The linked model decoded $5\,274$ bank images.
+It visited $68\,171$ arcs and made $18\,404$
+changes of name, using $103\,948$ comparison and
+addition columns. The indexed sums used $509\,004$
+columns. Bank and total transfers took $4\,730\,040$
+operations. In 66 selections the model tested 398
+thresholds and ran 603 resident surveys. There
+were 60 splits, 28 at positive indices, with
+$13\,852\,644$ tape operations excluding probes.
+
+\head{Signed delivery.}
+Of 32 attempts, 12 refused early, two refused
+in the first writer and four in the second.
+Of 14 successes, seven fit exactly and four used
+the merge. Short examples exercised 196 prime
+sweeps and compared 204 signed pins, including
+124 negative entries. The keyed route was
+tested at selection only.
+
+\head{Rank conditions.}
+On $1\,100$ small symmetric supports, $5\,325$
+neighbourhood families passed the VC test and
+80 were excluded. The model tested $3\,261$
+covers, including $1\,686$ unchanged residuals,
+and $9\,783$ quota inequalities. Six hosts with
+$1\,344$ vertices in total acquired $2\,340$ extra
+directed arcs at universal vertices. All 57
+threshold trials left the original writer selected.
+The large examples used only integer arithmetic,
+including $2\,036$ threshold tests and $1\,079$
+scale tests with 32 strict gap comparisons.
+
+\head{Status.}
+Sections 333--344 are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. The bounded Python checks
+are independent of Lean. The unrestricted fast
+profile bound and full physical costs of staging,
+indexing, formulas, arithmetic, wiring and control
+remain open. The coordinator's build, axiom audit,
+kernel replay and PDF regeneration are pending.
+\endgroup
 \end{document}
