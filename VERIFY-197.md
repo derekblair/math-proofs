@@ -10,6 +10,146 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 18265741997b (math-formalize54-197)
+
+**PARTIAL. Lean UNVERIFIED.** The xanthe worktree initially
+reported HEAD `4373faf21719` with 14 modified files and 86
+untracked files. After fetching the PR branch, every one of
+these files matched a tracked file at the fetched head.
+A separate Git index confirmed the complete worktree matched
+`18265741997b96936f8074263ed907e386634295`. Advancing the
+index and fast-forwarding the lane left a clean worktree.
+The files were from the intervening PR commits. No predecessor
+content was discarded or recommitted. The new commits went to
+`research/general-urm-treewidth-ethtight` on the existing draft
+[PR #197](https://github.com/derekblair/math-proofs/pull/197).
+
+### Rank loss at circuit outputs
+
+The [new check](research/reports/2026-11-29-general-urm-treewidth/URMForestRankCheck.lean)
+uses [joinTrial_eq](research/reports/2026-11-29-general-urm-treewidth/URMForestJoin.lean)
+and the [canonical pin bijection](research/reports/2026-11-29-general-urm-treewidth/URMPinTransport.lean)
+to carry [rank loss](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+and the [labelled sum](research/reports/2026-11-29-general-urm-treewidth/URMClassProjection.lean)
+to the final key. Recomputing the sign from the number of merged
+classes and the live ranks in that key gives the whole ordered
+join list over any commutative ring. This retains repeated keys
+and all their coefficients. The earlier rank-loss and Program
+repairs are unchanged. No fresh bakkie log was available to
+resolve their reported `sorryAx` dependencies.
+
+### Child attachment in the linker
+
+* The [cursor](research/reports/2026-11-29-general-urm-treewidth/URMAttachFeed.lean)
+  delivers pairs to the job stacks without building a task list.
+  [Unary groups](research/reports/2026-11-29-general-urm-treewidth/URMAttachSeeds.lean)
+  and restored left groups read one fixed operand each. At joins
+  [stage](research/reports/2026-11-29-general-urm-treewidth/URMAttachStage.lean)
+  the right operands once. The [inner scan](research/reports/2026-11-29-general-urm-treewidth/URMAttachScan.lean)
+  rewinds only the matched prefix. The [outer loop](research/reports/2026-11-29-general-urm-treewidth/URMAttachJoin.lean)
+  receives the original bits for each left operand. [Space](research/reports/2026-11-29-general-urm-treewidth/URMAttachSpace.lean)
+  on the two right stacks fits the right table extent.
+* On arbitrary streams the result agrees with the earlier
+  paired prefix. The [key induction](research/reports/2026-11-29-general-urm-treewidth/URMAttachKeys.lean)
+  and the [action counts](research/reports/2026-11-29-general-urm-treewidth/URMAttachGroups.lean)
+  give a stronger [invariant](research/reports/2026-11-29-general-urm-treewidth/URMAttachFull.lean)
+  for [generated descriptions](research/reports/2026-11-29-general-urm-treewidth/URMAttachAligned.lean).
+  Every child stream has the right number of groups, every
+  payload has a task, and every cursor ends empty. The
+  [released bits](research/reports/2026-11-29-general-urm-treewidth/URMAttachReleased.lean)
+  recover the producer's ordered keys with arbitrary trailing data.
+* The [step](research/reports/2026-11-29-general-urm-treewidth/URMAttachStep.lean)
+  and [run](research/reports/2026-11-29-general-urm-treewidth/URMAttachRun.lean)
+  preserve all previous charges. The [new counter](research/reports/2026-11-29-general-urm-treewidth/URMAttachTrace.lean)
+  uses [action headers](research/reports/2026-11-29-general-urm-treewidth/URMAttachAllowance.lean)
+  and a [subtree reserve](research/reports/2026-11-29-general-urm-treewidth/URMAttachBound.lean).
+  The draft inequality is
+  $S_{\rm attach}+8E_{\rm out}\le(12+9W_{\rm op})L_{\rm desc}+8S_{\rm job}$.
+  The [link](research/reports/2026-11-29-general-urm-treewidth/URMAttachLink.lean)
+  and [reader](research/reports/2026-11-29-general-urm-treewidth/URMAttachInput.lean)
+  feed the [solver](research/reports/2026-11-29-general-urm-treewidth/URMAttachSolver.lean)
+  under the same hypotheses. The [extra allowance](research/reports/2026-11-29-general-urm-treewidth/URMAttachBudget.lean)
+  is polynomial times $2^A$ for [both directions](research/reports/2026-11-29-general-urm-treewidth/URMAttachUniform.lean).
+
+| Pushed checkpoints | Change |
+|---|---|
+| `0c23e4eac` | Canonical sign recount and focused log checks |
+| `f650cbdf1`, `3db578d72`, `3d53312cb` | Cursor, right operand stack, scans and replay |
+| `1845e7c57`, `39e23a9b7` | Subtree bound, measured traversal and head rewrite |
+| `497c832d6`, `28e77b198` | Input, signed solver and both walks |
+| `0e183ad05`, `8a56e6222` | Ordered keys, group lengths and exhaustion |
+| `4e4f5c88f`, `c83005afd` | Recount replay, suffix on hits, fixed reads and space |
+| `4ff6d5f36`, `5515de108` | TeX and both reports |
+
+### Evidence from xanthe
+
+All 46 Python audits listed in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+exited zero in separate Python 3.14.4 processes with bytecode
+writes disabled. The [projection audit](research/reports/2026-11-29-general-urm-treewidth/urm-projection-audit.py)
+was rerun after extending it. Its 338 synthetic child pairs
+gave 2,450 distinct codes counted within pairs, 1,898 rejections
+and 552 successes. There were 224 negative signs, 256 losses of
+multiple values and 110 keys reached with both signs within a
+pair. Both enumerators share the numbered scan. The 31,183
+restricted images and the class audit's 82,018 cells also passed.
+
+The [attachment replay](research/reports/2026-11-29-general-urm-treewidth/urm-attach-audit.py)
+passed 3,175 synthetic cases including 590 partial passes.
+Each order on 13 trees and 129 nodes matched 2,042 delivered
+pairs, the register trace and all 2,535,957 program bits.
+The replay shares the earlier producer and register routines.
+There were 1,928 unary groups and four joins with 21 right
+operands, 21 left operands and 215 pairs. Right storage peaked
+at 9,170 bits.
+
+| Order | Reads | Writes | Moves | Tests | Added | Total before gates |
+|---|---:|---:|---:|---:|---:|---:|
+| Array | 1,671,432 | 294,520 | 1,965,952 | 162,232 | 4,094,136 | 802,215,140 |
+| Gap | 1,671,432 | 294,520 | 1,965,952 | 162,232 | 4,094,136 | 802,352,978 |
+
+Static checks found 604 modules, 823 local imports in driver
+order and 2,752 distinct axiom queries. The 22 new modules add
+66 proof drafts with one query each. All 2,686 earlier queries
+remain. No whole-word `sorry`, `sorryAx`, `admit`, `native_decide` or `axiom`
+tokens were found in dossier Lean sources. New Lean delimiters,
+Python syntax, shell syntax, TeX structure, added local links,
+cost arithmetic and whitespace checks passed. The log filter
+accepted four synthetic fixtures and rejected 40. None of these
+checks establishes Lean elaboration or kernel acceptance.
+
+### Coordinator handoff
+
+**PARTIAL. Lean UNVERIFIED.** No Lean command, build, install
+or render ran on xanthe. The last Lean edit was
+`c83005afde318ffc91204fdef0845df31f2b54d6`. On bakkie record
+the exact head and exit status of one fresh trust-zero build
+per worktree with `-M 49152`. Check every diagnostic and replay
+the kernel checks separately. From the dossier at the built head
+use [the log filter](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py)
+on the plain build log.
+
+1. Run `python3 -B urm-repair-log.py LOG` for 17 focused reports.
+   Six checks join the eleven predecessor queries. They cover
+   resize, canonical counts, trial loss, trial
+   mass, recount of one action and the full ordered join.
+2. Run `python3 -B urm-repair-log.py --all LOG` and require only
+   subsets of `propext`, `Classical.choice` and `Quot.sound`.
+   In addition to the predecessor checks inspect
+   `scan_eq`, `tree_balance`, `sample_eq`, `fee_prefix`, `link_bound`,
+   `generated`, `released`, `named_bound`, `uniform_attach` and `attach_solver`.
+
+The [TeX](preprints/general-urm-treewidth/paper.tex),
+[forest report](research/reports/2026-11-29-general-urm-treewidth/README.md)
+and [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+are updated. The [PDF](preprints/general-urm-treewidth/paper.pdf)
+is unchanged at SHA-256
+`ccca7106de8f8721fef1ac83b13df87357154de1a9528b0515a5d1c56ca07233`.
+Coordinator rebuild pending. The full bit-time proof remains
+written only. Open costs include field delivery to ports,
+materializing payloads and actions, storing released entries,
+remaining readers, buffers and stacks, dispatch on dimensions,
+constructing circuits and constants, wiring and fan-out.
+
 ## Successor from 47b2f5fa0145 (math-formalize53-197)
 
 **PARTIAL. Lean UNVERIFIED.** The worktree was clean at
