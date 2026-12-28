@@ -47,6 +47,7 @@ import HasseWitnessChunks
 import HasseWitnessCompact
 import HasseCopyWitness
 import HassePairedBalance
+import HassePairedCuts
 import HasseColumnMasks
 import HasseMultiplyActions
 import HasseDivideActions

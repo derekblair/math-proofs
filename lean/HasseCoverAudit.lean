@@ -362,6 +362,14 @@ import HassePairedBalance
 import HasseActionTally
 import HasseActionResume
 import HasseActionRun
+import HassePairedCuts
+import HassePairedDirect
+import HassePairedFocus
+import HasseAffineWindow
+import HasseAffineStep
+import HasseAffineSeek
+import HasseAffineSuffix
+import HasseAffineLimit
 import HasseAffineRun
 import HasseAffineDrive
 import HasseAffineComplete
@@ -685,6 +693,14 @@ open Lean
     `HasseActionTally,
     `HasseActionResume,
     `HasseActionRun,
+    `HassePairedCuts,
+    `HassePairedDirect,
+    `HassePairedFocus,
+    `HasseAffineWindow,
+    `HasseAffineStep,
+    `HasseAffineSeek,
+    `HasseAffineSuffix,
+    `HasseAffineLimit,
     `HasseAffineRun,
     `HasseAffineDrive,
     `HasseAffineComplete,
@@ -4270,6 +4286,28 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.count_first
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.count_next
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.continue_exact
+#print axioms HasseCounting.Stack.Replay.Batch.Stride.decreases
+#print axioms HasseCounting.Stack.Replay.Batch.OnLog.le
+#print axioms HasseCounting.Stack.Replay.Batch.OnLog.halt_iff
+#print axioms HasseCounting.Stack.Replay.Batch.OnLog.resume
+#print axioms HasseCounting.Stack.Replay.Batch.deposit_time
+#print axioms HasseCounting.Stack.Replay.Batch.OnLog.deposit
+#print axioms HasseCounting.Stack.Replay.Batch.OnLog.travel
+#print axioms HasseCounting.Stack.Replay.Batch.OnLog.after_travel
+#print axioms HasseCounting.Stack.Replay.Batch.expose_step
+#print axioms HasseCounting.Stack.Replay.Batch.Shot.time
+#print axioms HasseCounting.Stack.Replay.Batch.OnLog.expose
+#print axioms HasseCounting.Stack.Replay.Batch.OnLog.direct
+#print axioms HasseCounting.Stack.Replay.Batch.OnLog.focus
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.aligned_start
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.inspect_range
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.inspect_at
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.direct_rest_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.direct_rest
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.direct_all
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Checkpoint.seek_time
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Checkpoint.observe_spec
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Checkpoint.ending_spec
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.run_actions
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.run_time
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.run_eq
