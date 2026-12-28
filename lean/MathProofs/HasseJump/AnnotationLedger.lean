@@ -116,5 +116,25 @@ theorem eval_prod [DecidableEq A] [DecidableEq B] (a : Ledger A) (b : Ledger B)
   rw [prod,build_eval]
   simp only [eval,sum_product,mul_sum,mul_assoc]
 
+private theorem card_build [DecidableEq A] (n : ℕ) (s : List Bool → Finset I) (key : I → A)
+    (w : I → ℕ) (pos : ∀ p x, x ∈ s p → 0 < w x) (p : List Bool) :
+    ((build n s key w pos).query p).card ≤ (s p).card := by
+  simp only [build,group,card_map]
+  apply card_image_le.trans_eq
+  rw [card_map]
+
+theorem card_literal [Fintype I] [DecidableEq A] (n : ℕ) (bits : I → List Bool)
+    (val : I → A) (p : List Bool) : ((literal n bits val).query p).card ≤ Fintype.card I := by
+  unfold literal
+  refine (card_build _ _ _ _ _ p).trans ?_
+  exact card_le_univ _
+
+theorem card_prod [DecidableEq A] [DecidableEq B] (a : Ledger A) (b : Ledger B)
+    (p : List Bool) : ((a.prod b).query p).card ≤
+      (a.query p).card * (b.query (p.drop a.width)).card := by
+  unfold prod
+  refine (card_build _ _ _ _ _ p).trans_eq ?_
+  rw [card_product]
+
 end Ledger
 end HasseJump.Clique.Verifier.Sparse
