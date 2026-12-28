@@ -27,6 +27,7 @@ TREES = (REPORT, REPORT.parent / "hasse-vertex-integrity-gkz")
 LEAN = REPORT.parents[2] / "lean"
 AUDIT = LEAN / "HasseCoverAudit.lean"
 CHECKS = LEAN / "HasseCoverChecks.lean"
+HALT = LEAN / "HasseCoverHalt.lean"
 SWEEP = "HasseCounting.Stack.SampleSweep"
 # Check that each proof inhabits the stated target with no remaining
 # arguments. Keep each root independent of failures in later modules.
@@ -547,13 +548,14 @@ def plan():
         graph[name] = imports(code)
         proofs.update(sweep_theorems(code))
     audit = source(AUDIT)
-    checks = source(CHECKS)
+    checks = [source(driver) for driver in (CHECKS, HALT)]
     seen = dependency_closure(graph, imports(audit))
     owners = re.findall(r"`(\w+)", audit.split("let names : List Name := [", 1)[1].split("]", 1)[0])
     if len(owners) != len(set(owners)) or set(owners) != seen or seen != paths.keys():
         raise ValueError(f"audit mismatch, owners {set(owners) ^ seen}, files {paths.keys() ^ seen}")
-    if missing := set(imports(checks)) - seen:
-        raise ValueError(f"unaudited check imports {missing}")
+    for code in checks:
+        if missing := set(imports(code)) - seen:
+            raise ValueError(f"unaudited check imports {missing}")
     if missing := HEADLINES.keys() - seen:
         raise ValueError(f"unaudited headline roots {missing}")
     requests = re.findall(r"^#print axioms (\S+)", audit, re.M)
@@ -562,7 +564,7 @@ def plan():
     if missing := (proofs | COST_PROOFS | {f"{SWEEP}.{key}" for key in TARGETS}) - set(requests):
         raise ValueError(f"missing axiom requests for {sorted(missing)}")
     order = compile_order(graph)
-    print(f"Static checks passed for {len(order)} report modules and both drivers. "
+    print(f"Static checks passed for {len(order)} report modules and three drivers. "
           f"{len(requests)} distinct axiom requests including {len(proofs)} public sample proofs.",
           flush=True)
     return [paths[name] for name in order], graph, requests
@@ -764,6 +766,23 @@ def check_width_ledger(output, *, full):
 def check_tandem(output, *, full):
     from check_width_stream import predictions
     check_formulas(output, "PairedTandem", predictions(full), count=2 if full else 1)
+
+
+def solo_predictions():
+    """The halt phase has no dependency on the individual probe logs."""
+    from check_empty_clock import prices
+    from check_paired_full import predictions as actions
+    from check_word_runs import predictions as runs
+    return [f"SoloHalt n 0 count 1 steps {prices(0)[0]}.",
+            list(actions(True))[-1].replace("PairedActions", "SoloActions", 1),
+            list(runs(True))[-1].replace("PairedRuns", "SoloRuns", 1)]
+
+
+def check_solo(output):
+    names = [f"{SWEEP}.Segment.Witness.{name}" for name in ("solo_pair", "solo_halt", "empty_solo")]
+    check_named_axioms(output, names)
+    if [line for line in output.splitlines() if line.startswith("Solo")] != solo_predictions():
+        raise ValueError("missing or inconsistent standalone paired halt")
 
 
 def check_band_states(output, *, full):
@@ -1074,7 +1093,7 @@ def git_head(root):
 def source_state():
     """Hash the same scope before planning and again after the last phase."""
     paths = [path for tree in TREES for path in tree.glob("*.lean")]
-    paths.extend([AUDIT, CHECKS, LEAN / "lean-toolchain", LEAN / "lakefile.lean",
+    paths.extend([AUDIT, CHECKS, HALT, LEAN / "lean-toolchain", LEAN / "lakefile.lean",
                   LEAN / "lake-manifest.json"])
     paths.extend(REPORT / name for name in (
         "check.sh", "check-machine.py", "check_flow.py", "check_segments.py", "check_drain.py", "check_entry.py", "check_steps.py",
@@ -1192,11 +1211,12 @@ def run_phases(order, graph, requests, work, env, logs, status):
     flags = ["lean", "-M49152", "-j2", "--trust=0", "-DwarningAsError=true"]
     scopes = {root: dependency_closure(graph, [root]) for root in HEADLINES}
     executable = dependency_closure(graph, imports(source(CHECKS)))
+    halt = dependency_closure(graph, imports(source(HALT)))
 
     compile_log = logs / "compile.log"
     if (LEAN.parent / ".git").exists():
         run_logged(["git", "rev-parse", "HEAD"], env, compile_log)
-        run_logged(["git", "status", "--short", "--", *TREES, AUDIT, CHECKS], env, compile_log)
+        run_logged(["git", "status", "--short", "--", *TREES, AUDIT, CHECKS, HALT], env, compile_log)
     run_logged(["lean", "--version"], env, compile_log)
 
     def compile_one(file):
@@ -1258,6 +1278,10 @@ def run_phases(order, graph, requests, work, env, logs, status):
     def audit(log):
         check_audit(run_logged([*flags, AUDIT], env, log, capture=True), requests, len(order))
 
+    def solo(log):
+        check_solo(run_logged([*flags, HALT], env, log, capture=True))
+        status("Matched standalone grouped halt, all word frequencies and maximal runs.")
+
     def execute(log):
         check_replays(run_logged([*flags, CHECKS], env, log, capture=True))
         scope = ("through halt" if env.get("HASSE_AFFINE_FULL") == "1"
@@ -1279,6 +1303,14 @@ def run_phases(order, graph, requests, work, env, logs, status):
     if compiled:
         partial = f"{len(compiled)} compiled modules replayed" if errors else None
         run_phase("kernel", kernel, partial=partial)
+    # Keep a separate through-halt receipt even if a probe dependency
+    # failed to compile or the much longer individual checks stall.
+    if env.get("HASSE_AFFINE_FULL") == "1":
+        if missing := halt - ready:
+            status(f"solo SKIPPED (missing {sorted(missing)})")
+        else:
+            status(f"solo eligible ({len(halt)} modules)")
+            run_phase("solo", solo)
     if missing := executable - ready:
         status(f"execution SKIPPED (missing {sorted(missing)})")
     else:

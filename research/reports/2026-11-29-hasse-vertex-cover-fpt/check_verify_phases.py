@@ -21,7 +21,8 @@ build = driver["build"]
 
 class PhaseTests(TestCase):
     def simulate(self, failures=(), *, invalid=(), drift=None, bad_pin=False, replay=None,
-                 axiom="propext", checks="import M1", extra_imports=None, fatal=None):
+                 axiom="propext", checks="import M1", extra_imports=None, fatal=None,
+                 full=False, solo="import M0"):
 
         order = [Path(f"M{i}.lean") for i in range(17)]
         graph = {file.stem: [] for file in order}
@@ -77,12 +78,12 @@ class PhaseTests(TestCase):
         # Even the environment query is mocked. No Lean tools, dependency
         # checkout, or fake compiled files are needed for these tests.
         with TemporaryDirectory(prefix="hasse-check-") as tmp, \
-                patch.dict(os.environ, LEAN_PATH="/ambient"), \
+                patch.dict(os.environ, LEAN_PATH="/ambient", HASSE_AFFINE_FULL="1" if full else "0"), \
                 patch("subprocess.check_output", side_effect=lake), \
                 patch("subprocess.Popen") as popen, patch.object(Path, "is_file", return_value=True), \
-                patch.dict(build.__globals__, check_audit=validate, check_replays=validate,
+                patch.dict(build.__globals__, check_audit=validate, check_replays=validate, check_solo=validate,
                            source_state=inputs, package_state=packages,
-                           HEADLINES=headlines, source=lambda _: checks), \
+                           HEADLINES=headlines, source=lambda path: solo if path == driver["HALT"] else checks), \
                 redirect_stdout(StringIO()):
             popen.side_effect = process
             work = Path(tmp) / "objects"
@@ -117,12 +118,32 @@ class PhaseTests(TestCase):
         self.assertIn("kernel replay passed.", logs["summary"])
 
     def test_paired_execution_scope(self):
-        for value, scope in [("1", "through halt"), ("0", "through two terms only")]:
-            with patch.dict(os.environ, HASSE_AFFINE_FULL=value):
-                _, logs = self.simulate()
-                for prefix in ("Requested", "Matched"):
-                    self.assertIn(f"{prefix} paired execution {scope} (grouped, with individual windows).",
-                                  logs["summary"])
+        for full, scope in [(True, "through halt"), (False, "through two terms only")]:
+            calls, logs = self.simulate(full=full)
+            self.assertEqual("solo" in logs, full)
+            self.assertEqual("HasseCoverHalt" in calls, full)
+            for prefix in ("Requested", "Matched"):
+                self.assertIn(f"{prefix} paired execution {scope} (grouped, with individual windows).",
+                              logs["summary"])
+
+    def test_independent_grouped_halt(self):
+        calls, logs = self.simulate(["M1"], full=True)
+        self.assertIn("execution SKIPPED", logs["summary"])
+        self.assertIn("solo PASSED", logs["summary"])
+        self.assertEqual(calls[-1], "HasseCoverHalt")
+        calls, logs = self.simulate(["M2"], full=True, solo="import M2")
+        self.assertNotIn("HasseCoverHalt", calls)
+        self.assertIn("solo SKIPPED (missing ['M2'])", logs["summary"])
+        self.assertIn("execution PASSED", logs["summary"])
+        for failure in (dict(failures=["HasseCoverHalt"]), dict(invalid=["fixture HasseCoverHalt"])):
+            calls, logs = self.simulate(full=True, **failure)
+            self.assertEqual(calls[-3:], ["kernel-M16", "HasseCoverHalt", "HasseCoverChecks"])
+            self.assertIn("solo FAILED", logs["summary"])
+            self.assertIn("execution PASSED", logs["summary"])
+            self.assertNotIn("kernel replay passed.", logs["summary"])
+        _, logs = self.simulate(full=True, failures=["HasseCoverChecks"])
+        self.assertIn("solo PASSED", logs["summary"])
+        self.assertIn("execution FAILED", logs["summary"])
 
     def test_unrelated_failure_preserves_headline_and_execution(self):
         calls, logs = self.simulate(["M16"])
@@ -334,7 +355,7 @@ class InputTests(TestCase):
             state = driver["source_state"]()
         self.assertEqual(state["HEAD"], "commit")
         sources = state["sources"]
-        for path in [driver["AUDIT"], driver["CHECKS"], driver["REPORT"] / "check-machine.py",
+        for path in [driver["AUDIT"], driver["CHECKS"], driver["HALT"], driver["REPORT"] / "check-machine.py",
                      driver["REPORT"] / "check_drain.py", driver["REPORT"] / "check_entry.py",
                      driver["LEAN"] / "lake-manifest.json", driver["REPORT"] / "check_empty_clock.py",
                      driver["REPORT"] / "check_column_index.py", driver["REPORT"] / "check_scan_replay.py",
@@ -1063,6 +1084,25 @@ class ReceiptTests(TestCase):
                     check("\n".join(bad), full=True)
             with self.assertRaises(ValueError):
                 check("\n".join(rows), full=False)
+
+    def test_solo_receipt(self):
+        check = driver["check_solo"]
+        rows = driver["solo_predictions"]()
+        self.assertEqual(rows[0], "SoloHalt n 0 count 1 steps 54806021878359603266699481585837885.")
+        self.assertIn(" 29*50 ", rows[1])
+        self.assertIn(" runs 625957327019178971757 ", rows[2])
+        names = re.findall(r"^#print axioms (\S+)", driver["HALT"].read_text(), re.M)
+        axioms = [f"'{name}' depends on axioms: [propext]" for name in names]
+        receipt = "\n".join(axioms+rows)
+        with patch.dict(check.__globals__, solo_predictions=lambda: rows):
+            check(receipt)
+            for bad in (rows, axioms+rows[:2], axioms+rows[::-1], axioms+rows+rows[1:],
+                        axioms[1:]+rows, axioms+axioms+rows):
+                with self.assertRaises(ValueError):
+                    check("\n".join(bad))
+            for key in ("propext", "count 1", "steps ", " 29*50 ", "runs ", "first ", "last "):
+                with self.assertRaises(ValueError):
+                    check(receipt.replace(key, key+"9", 1))
 
     def test_affine_focus(self):
         import check_affine_focus as model
