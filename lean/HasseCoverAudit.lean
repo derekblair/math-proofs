@@ -469,6 +469,9 @@ import HasseGuideCycle
 import HasseIssuedBounds
 import HasseDoubleCoverage
 import HasseDoubleUnion
+import HasseGuideProduct
+import HasseGuideRestore
+import HasseGuideSetup
 import HasseWidthMatch
 import HasseCubeCoverage
 import HasseAdjacentChecks
@@ -923,6 +926,9 @@ open Lean
     `HasseIssuedBounds,
     `HasseDoubleCoverage,
     `HasseDoubleUnion,
+    `HasseGuideProduct,
+    `HasseGuideRestore,
+    `HasseGuideSetup,
     `HasseWidthMatch,
     `HasseCubeCoverage,
     `HasseAdjacentChecks,
@@ -4732,6 +4738,13 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Doubling.closed
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Doubling.prediction
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Doubling.credited
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.ProductSite.product_pass
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Accepts.append
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.accepts_tile
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.FlatPass.packet
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.ProductSite.restore
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.CopySite.initial_pass
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.setup_pass
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.width_match
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.width_return
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.strict_returns
