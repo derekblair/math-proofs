@@ -51,10 +51,10 @@ theorem Covers.children (h : Covers N P (d+1) vs) (hn : vs.Nodup) :
     exact subset_union_right
   constructor
   · intro j hj x hx
-    rw [h _ (Nat.succ_lt_succ hj) x (hl hx),opposite,if_pos hx]
+    rw [h _ (Nat.succ_lt_succ hj) x (hl hx),opposite,ite_eq_left hx]
   · intro j hj x hx
     rw [h _ (Nat.succ_lt_succ hj) x (hr hx),opposite,
-      if_neg (disjoint_left.mp (shores hn).2.2.symm hx)]
+      ite_eq_right (disjoint_left.mp (shores hn).2.2.symm hx)]
 
 def Same (N B : Input n) (s t : Finset (Fin n)) :=
   ∀ x ∈ s, (B x).toFinset ∩ t = (N x).toFinset ∩ t
@@ -66,9 +66,9 @@ theorem Covers.current (h : Covers N P (d+1) vs) (hn : vs.Nodup) :
   rw [← halves_union vs] at he
   constructor
   · intro x hx
-    rw [he x (mem_union_left _ hx),opposite,if_pos hx,inter_assoc,inter_self]
+    rw [he x (mem_union_left _ hx),opposite,ite_eq_left hx,inter_assoc,inter_self]
   · intro x hx
     rw [he x (mem_union_right _ hx),opposite,
-      if_neg (disjoint_left.mp (shores hn).2.2.symm hx),inter_assoc,inter_self]
+      ite_eq_right (disjoint_left.mp (shores hn).2.2.symm hx),inter_assoc,inter_self]
 
 end DyadicRank.MomentLevel

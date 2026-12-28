@@ -21,7 +21,7 @@ theorem write_spec {a : Bank} (x : Word w) (hf : start w i+1+w ≤ a.size) :
   have hr : load w (start w i+1) (write a i x) = x := (f.read (Or.inr le_rfl)).trans r
   refine ⟨(e.widen (Nat.le_succ _) le_rfl).trans (f.widen le_rfl (Nat.le_add_right _ _)),?_⟩
   have ht : flag w (write a i x) i = 1 := congrArg Fin.val t
-  rw [view,if_pos ht,hr]
+  rw [view,ite_eq_left ht,hr]
 
 def Store.room (s : Store w) (i : ℕ) := if i = s.count then s.grow else s
 
@@ -31,9 +31,9 @@ theorem room_spec (h : s.Fits) (hi : i ≤ s.count) :
       (s.room i).count = if i = s.count then s.count+1 else s.count := by
   by_cases he : i = s.count
   · subst i
-    rw [Store.room,if_pos rfl,if_pos rfl]
+    rw [Store.room,ite_eq_left rfl,ite_eq_left rfl]
     exact ⟨grow_fits h,Nat.lt_succ_self _,fun _ hn => grow_away h hn,rfl⟩
-  · rw [Store.room,if_neg he,if_neg he]
+  · rw [Store.room,ite_eq_right he,ite_eq_right he]
     exact ⟨h,by omega,fun _ _ => rfl,rfl⟩
 
 def Store.insert (s : Store w) (x : Word w) : Store w :=
@@ -51,7 +51,7 @@ theorem insert_spec (h : s.Fits) (x : Word w) :
   obtain ⟨e,r⟩ := write_spec x ((separated w hi).trans_eq hs.symm)
   refine ⟨e.size.trans hs,?_,?_,hc⟩
   · change (if s.next < t.count then view w (write t.bits s.next x) s.next else none) = _
-    rw [if_pos hi,r]
+    rw [ite_eq_left hi,r]
   · intro j hn
     rw [← ha j hn]
     change (if j < t.count then view w (write t.bits s.next x) j else none) = t.read j

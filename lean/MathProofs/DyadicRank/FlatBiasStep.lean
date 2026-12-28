@@ -20,7 +20,7 @@ theorem biased_step (h : Valid v t) (hb : v.data.size ≤ B) (ha : k+B+1 = 2^A)
   | drop i =>
     obtain ⟨_,g,_⟩ := h
     have hz : span (edit v (.drop i)).1.2 ≤ B := g.space.trans hb
-    simp only [biasedStep,preflight,if_pos hz,guarded,Nat.add_zero]
+    simp only [biasedStep,preflight,ite_eq_left hz,guarded,Nat.add_zero]
   | put w x =>
     have hi := (vacancy_spec v.bits v.data v.slots 0).1
     have hl := (total_spec v.bits v.data v.slots).1

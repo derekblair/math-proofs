@@ -26,8 +26,8 @@ theorem addAddr_eq (A x y : ℕ) :
   refine Prod.ext ?_ (addAddr_fee (addr A x) (addr A y))
   by_cases hx : x < 2^A
   · by_cases hy : y < 2^A
-    · have ex : addr A x = some (narrow A x) := by rw [addr,if_pos hx]
-      have ey : addr A y = some (narrow A y) := by rw [addr,if_pos hy]
+    · have ex : addr A x = some (narrow A x) := by rw [addr,ite_eq_left hx]
+      have ey : addr A y = some (narrow A y) := by rw [addr,ite_eq_left hy]
       rw [ex,ey]
       change addr A (Bits.adc A (narrow A x).val (narrow A y).val 0).1 = addr A (x+y)
       rw [narrow_ok _ _ hx,narrow_ok _ _ hy,Bits.adc_spec A x y 0 hx hy (by decide)]

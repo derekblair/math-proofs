@@ -44,10 +44,10 @@ theorem peek_spec (h : Image k n d m) (ha : stop k n (stride b (addrBits I)) < 2
   have hs : k+n*stride b (addrBits I) < 2^A := ha
   by_cases hi : i.val < n
   · let j : Fin n := ⟨i.val,hi⟩
-    simp only [peek,guard_eq,MomentLink.pointer,dif_pos hi,get_eq ⟨i.val,hi⟩ d hs]
+    simp only [peek,guard_eq,MomentLink.pointer,dite_eq_left hi,get_eq ⟨i.val,hi⟩ d hs]
     exact ⟨(h.atSlot j).symm,le_rfl⟩
   · have ht : m.size ≤ i.val := h.size.trans_le (le_of_not_gt hi)
-    simp only [peek,guard_eq,MomentLink.pointer,dif_neg hi,Array.getElem?_eq_none ht]
+    simp only [peek,guard_eq,MomentLink.pointer,dite_eq_right hi,Array.getElem?_eq_none ht]
     exact ⟨rfl,Nat.le_add_right _ _⟩
 
 theorem replace_spec (h : Image k n d m) (ha : stop k n (stride b (addrBits I)) < 2^A)
@@ -59,7 +59,7 @@ theorem replace_spec (h : Image k n d m) (ha : stop k n (stride b (addrBits I)) 
   by_cases hi : i.val < n
   · let j : Fin n := ⟨i.val,hi⟩
     obtain ⟨hw,hv⟩ := edit_spec (a := d) (k := k) j (encode v) h.room
-    simp only [replace,guard_eq,MomentLink.pointer,dif_pos hi,set_eq ⟨i.val,hi⟩ (encode v) d hs]
+    simp only [replace,guard_eq,MomentLink.pointer,dite_eq_left hi,set_eq ⟨i.val,hi⟩ (encode v) d hs]
     refine ⟨⟨by rw [Array.size_setIfInBounds,h.size],h.room.trans_eq hw.size.symm,?_⟩,hw,le_rfl⟩
     intro l
     rw [hv]
@@ -71,7 +71,7 @@ theorem replace_spec (h : Image k n d m) (ha : stop k n (stride b (addrBits I)) 
       rw [Function.update_of_ne e,Array.getElem?_setIfInBounds_ne hne]
       exact h.atSlot l
   · have ht : m.size ≤ i.val := h.size.trans_le (le_of_not_gt hi)
-    simp only [replace,guard_eq,MomentLink.pointer,dif_neg hi,Array.setIfInBounds_eq_of_size_le ht]
+    simp only [replace,guard_eq,MomentLink.pointer,dite_eq_right hi,Array.setIfInBounds_eq_of_size_le ht]
     exact ⟨h,Window.refl _ _ _,Nat.le_add_right _ _⟩
 
 end DyadicRank.StoredBatch.Packed

@@ -44,7 +44,7 @@ theorem solve_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
     have he := selected o N M w h
     have hf := setup_bound o N hw hu hv
     have ht := variable_le N M p hu he
-    rw [request,boundary,if_pos h,if_pos h,local_eq o N M w s h,solverRate]
+    rw [request,boundary,ite_eq_left h,ite_eq_left h,local_eq o N M w s h,solverRate]
     refine ⟨ha,le_trans ?_ (Nat.mul_le_mul_left _ (le_max_left _ _))⟩
     rw [localRate,Nat.mul_add (units o N M w),Nat.mul_add (units o N M w)]
     refine (Nat.add_le_add_left (Nat.add_le_add_right hc
@@ -52,7 +52,7 @@ theorem solve_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
     rw [← Nat.add_assoc,← Nat.add_assoc]
     exact Nat.add_le_add (Nat.add_le_add hf ht) (Nat.mul_le_mul_right _ he)
   · obtain ⟨ha,hc⟩ := MomentRediscover.solve_spec o N hn M w hm hw hp s
-    rw [request,boundary,if_neg h,if_neg h,old_eq o N M w s h,fallback o N M w h]
+    rw [request,boundary,ite_eq_right h,ite_eq_right h,old_eq o N M w s h,fallback o N M w h]
     exact ⟨ha,hc.trans (Nat.mul_le_mul_left _ (le_max_right _ _))⟩
 
 def requestRate (h u p : ℕ) := MomentLocal.ioRate h u p + MomentChoice.totalRate h u p

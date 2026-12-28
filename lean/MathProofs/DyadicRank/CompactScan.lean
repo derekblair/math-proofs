@@ -42,11 +42,11 @@ theorem search_spec (a : Pool m c) (k i : ℕ) :
     have he : (fetch (cursorWidth c) (i*cursorWidth c) a.table).1.val = a.len i := rfl
     simp only [search,he,fetch_probes]
     by_cases hl : a.len i = 0
-    · rw [if_pos hl]
+    · rw [ite_eq_left hl]
       refine ⟨le_rfl,by omega,fun _ => hl,fun _ _ _ => by omega,?_⟩
       change cursorWidth c = min (i-i+1) (k+1) * cursorWidth c
       rw [show min (i-i+1) (k+1) = 1 by omega,one_mul]
-    · rw [if_neg hl]
+    · rw [ite_eq_right hl]
       obtain ⟨hb,hu,hg,hp,hc⟩ := ih (i+1)
       refine ⟨by omega,by omega,fun h => hg (by omega),?_,?_⟩
       · intro j hj ht

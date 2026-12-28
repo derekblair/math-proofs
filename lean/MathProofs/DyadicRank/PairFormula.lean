@@ -73,7 +73,7 @@ private theorem value_pair (N : Fin n → List (Fin n)) (v : Role p × Fin n →
     unfold term
     split
     · rename_i hxy
-      exact if_neg fun hf => h ⟨hxy,enough_images hf.1 hf.2⟩
+      exact ite_eq_right fun hf => h ⟨hxy,enough_images hf.1 hf.2⟩
     · rfl
 
 theorem value_circuit (N : Fin n → List (Fin n)) (v : Role p × Fin n → R) :

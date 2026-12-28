@@ -41,8 +41,8 @@ theorem adds_of (N : Input n) (l r w : Rows n p)
   rw [← sum_add_distrib]
   refine sum_congr rfl fun g _ => ?_
   by_cases he : imageOf x y g i = v
-  · simp only [if_pos he,h]
-  · simp only [if_neg he,add_zero]
+  · simp only [ite_eq_left he,h]
+  · simp only [ite_eq_right he,add_zero]
 
 theorem split_source (N : Input n) (w : Rows n p) (d : Flag n) (h : Partition a b c) :
     Adds N (box w a d) (box w b d) (box w c d) := by

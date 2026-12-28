@@ -18,7 +18,7 @@ theorem active_count (N : V → List V) (s t : Finset V) (B C : Finset I) :
     intro u v he
     funext i
     have hx := congrFun he i.val
-    simp only [pad,dif_pos i.property] at hx
+    simp only [pad,dite_eq_left i.property] at hx
     exact Subtype.ext hx
   have hsub : univ.image pad ⊆ slates N s t B C := by
     intro x hx
@@ -31,8 +31,8 @@ theorem active_count (N : V → List V) (s t : Finset V) (B C : Finset I) :
     refine mem_image.mpr ⟨fun i => ⟨_,hm i⟩,mem_univ _,?_⟩
     funext i
     by_cases hi : i ∈ B ∪ C
-    · exact if_pos hi
-    · simp only [if_neg hi,pad,dif_neg hi]
+    · exact ite_eq_left hi
+    · simp only [ite_eq_right hi,pad,dite_eq_right hi]
   have h := card_le_card hsub
   rw [card_image_of_injective _ hinj,card_univ,Fintype.card_fun,Fintype.card_coe,
     Fintype.card_coe] at h

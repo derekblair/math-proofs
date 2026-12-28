@@ -32,7 +32,7 @@ theorem fold_spec (b : ℕ) (g : Fin n → Fin n) (v : Fin n → ℕ)
     intro hd s hs
     obtain ⟨hx,ht⟩ := List.nodup_cons.mp hd
     have ha := (hs (g x)).trans_lt (hb (g x))
-    rw [pending_cons g v hx,if_pos rfl,← Nat.add_assoc] at ha
+    rw [pending_cons g v hx,ite_eq_left rfl,← Nat.add_assoc] at ha
     obtain ⟨he,hc⟩ := push_spec b g v s x ((Nat.le_add_right _ _).trans_lt ha)
     have hu (i : Fin n) : ((push b g v s x).1 i).val + pending g v xs i = total g v i := by
       rw [he,Nat.add_assoc,← pending_cons g v hx,hs]

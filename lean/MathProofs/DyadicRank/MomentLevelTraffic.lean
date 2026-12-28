@@ -17,10 +17,10 @@ theorem different (h : vs.Nodup) (hx : x ∈ vs.toFinset) {j k : ℕ} (hj : j < 
     | succ k =>
       have hd := (shores h).2.2
       by_cases he : x ∈ (left vs).toFinset
-      · rw [opposite,opposite,if_pos he,if_pos he]
+      · rw [opposite,opposite,ite_eq_left he,ite_eq_left he]
         exact disjoint_left.mpr fun _ ha hb =>
           disjoint_left.mp hd (opposite_subset _ _ _ hb) ha
-      · rw [opposite,opposite,if_neg he,if_neg he]
+      · rw [opposite,opposite,ite_eq_right he,ite_eq_right he]
         exact disjoint_left.mpr fun _ ha hb =>
           disjoint_left.mp hd ha (opposite_subset _ _ _ hb)
   | succ j ih =>
@@ -29,9 +29,9 @@ theorem different (h : vs.Nodup) (hx : x ∈ vs.toFinset) {j k : ℕ} (hj : j < 
     | succ k =>
       obtain ⟨hl,hr,_⟩ := shores h
       rcases half_cases h hx with ⟨ha,_⟩|⟨ha,hb⟩
-      · simp only [opposite,if_pos ha]
+      · simp only [opposite,ite_eq_left ha]
         exact ih hl ha (Nat.lt_of_succ_lt_succ hj)
-      · simp only [opposite,if_neg ha]
+      · simp only [opposite,ite_eq_right ha]
         exact ih hr hb (Nat.lt_of_succ_lt_succ hj)
 
 def keeps (o : Order (Fin n)) (x y : Fin n) (j : ℕ) :=

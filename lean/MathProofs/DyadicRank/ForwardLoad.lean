@@ -45,15 +45,15 @@ theorem load_spec (N : Input n) (p : ℕ) :
       (close r).table.images.size (close r).table.headers.size) = (z,price N p)
   rw [hz,price]
   by_cases hp : p = 0
-  · rw [if_pos hp,if_pos hp]
+  · rw [ite_eq_left hp,ite_eq_left hp]
   have hm : a.2 = rawCount N := (source_spec N hp).2
   have hd : a.1.data.size = Linked.arcs N := (ha hp).data.trans (arcs_eq N)
   have h := covers N p
   have htble := (write_empty h 0 1 (width n) (high_fit h)).1
   have hu : z.table.images.size = imageCount N p := htble.used.trans (contents_eq h)
   have he : z.table.headers.size = (eligible N p).card := htble.jobs.trans h.count
-  simp only [host,if_neg hp,events_total,walks_eq,nodes_eq,touches_eq] at hv hc ht
-  rw [if_neg hp,if_neg hp,hm,hd,hu,he,hv,hc,ht]
+  simp only [host,ite_eq_right hp,events_total,walks_eq,nodes_eq,touches_eq] at hv hc ht
+  rw [ite_eq_right hp,ite_eq_right hp,hm,hd,hu,he,hv,hc,ht]
 
 theorem loaded (N : Input n) (p : ℕ) :
     let a := load N p

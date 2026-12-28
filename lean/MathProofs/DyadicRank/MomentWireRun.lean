@@ -49,7 +49,7 @@ theorem run_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
   obtain ⟨ha,hb,hc,hd,hy⟩ := serve_spec o N hn M _ (MomentKey.agrees o N p)
     (MomentKey.simple o N p) hp hk he.ge w hm hw hs ht
   have htst := (test_eq _ _ _ _).mpr ⟨hs,ht⟩
-  simp only [run,if_pos htst,test_cost,min_eq_left hs,min_eq_left ht]
+  simp only [run,ite_eq_left htst,test_cost,min_eq_left hs,min_eq_left ht]
   refine ⟨⟨_,rfl,ha,hb,hc,hd⟩,?_⟩
   refine (Nat.add_le_add_left hy _).trans (le_trans ?_ (Nat.add_le_add hf hu))
   unfold passes need

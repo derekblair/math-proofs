@@ -40,7 +40,7 @@ theorem combine (hn : ∀ x, x ∉ N x) (h : Separate o N d) (M : ℕ) (w : Rows
   have hl := left_units hn h M w
   have he : Arena.entries (half o N false) + Arena.entries (half o N true) = Arena.entries N :=
     MomentIsland.entries N (side o)
-  rw [units,if_pos ((MomentIsland.test_iff _ _).mpr h.1)]
+  rw [units,ite_eq_left ((MomentIsland.test_iff _ _).mpr h.1)]
   omega
 
 theorem separated (hn : ∀ x, x ∉ N x) (h : Separate o N d) (M : ℕ) (w : Rows n p) :

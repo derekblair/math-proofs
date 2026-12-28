@@ -73,11 +73,11 @@ theorem one_mass (z : I × V → R) (v : V) (i : I) :
     · exact (hf.idle j (by simp [hj])).trans (hg.idle j (by simp [hj])).symm
   · intro x hx
     obtain ⟨hs,hm,ha⟩ := mem_filter.mp hx
-    refine ⟨fun j => if j = i then x else v,?_,if_pos rfl⟩
+    refine ⟨fun j => if j = i then x else v,?_,ite_eq_left rfl⟩
     rw [mem_placements]
     refine ⟨?_,?_,?_,?_,?_⟩
     · intro j hj
-      exact if_neg (fun e => hj (mem_singleton.mpr e))
+      exact ite_eq_right (fun e => hj (mem_singleton.mpr e))
     · simpa using hs
     · simpa using hm
     · simp

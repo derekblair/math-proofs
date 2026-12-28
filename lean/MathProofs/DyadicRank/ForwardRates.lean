@@ -34,12 +34,12 @@ def budget (N : Input n) (p : ℕ) :=
 
 theorem price_le (N : Input n) (p : ℕ) : price N p ≤ budget N p := by
   by_cases hp : p = 0
-  · simp only [price,budget,if_pos hp,le_refl]
+  · simp only [price,budget,ite_eq_left hp,le_refl]
   have hd := Linked.arcs_le N
   have hc := Linked.nodes_le N
   have ht := touched_le N
   obtain ⟨he,hu⟩ := Packed.counts_degree N (Nat.pos_of_ne_zero hp)
-  simp only [price,budget,if_neg hp,cost,withIndex,makeFee,Neighbor.scanFee]
+  simp only [price,budget,ite_eq_right hp,cost,withIndex,makeFee,Neighbor.scanFee]
   gcongr
 
 def spoolFee (n R m : ℕ) :=
@@ -47,7 +47,7 @@ def spoolFee (n R m : ℕ) :=
 
 theorem price_gap (N : Input n) (hp : 0 < p) (R : ℕ) :
     Neighbor.price N p R = price N p + spoolFee n R (rawCount N) := by
-  simp only [Neighbor.price,price,if_neg hp.ne',Neighbor.cost,cost,withIndex,
+  simp only [Neighbor.price,price,ite_eq_right hp.ne',Neighbor.cost,cost,withIndex,
     Neighbor.makeFee,Neighbor.rawRate,makeFee,spoolFee]
   ring
 

@@ -27,9 +27,9 @@ theorem square_tail (r : ℕ)
   unfold total
   refine sum_le_sum fun x _ => ?_
   by_cases hx : x ∈ X
-  · rw [extraRows,if_pos hx,if_pos hx,sq]
+  · rw [extraRows,ite_eq_left hx,ite_eq_left hx,sq]
     exact Nat.mul_le_mul_right _ (Nat.sub_le _ _)
-  · simp only [extraRows,if_neg hx,Nat.zero_mul,le_refl]
+  · simp only [extraRows,ite_eq_right hx,Nat.zero_mul,le_refl]
 
 theorem exceptions (hn : ∀ x, x ∉ N x) (hu : Undirected N) (hc : Closed N f)
     (hr : ∀ x, f x = false → x ∉ X → r < degree N x →
@@ -42,9 +42,9 @@ theorem exceptions (hn : ∀ x, x ∉ N x) (hu : Undirected N) (hc : Closed N f)
       unfold rows degree
       exact card_image_le
     by_cases he : x ∈ X
-    · rw [extraRows,if_pos he]
+    · rw [extraRows,ite_eq_left he]
       omega
-    · rw [extraRows,if_neg he,Nat.add_zero]
+    · rw [extraRows,ite_eq_right he,Nat.add_zero]
       by_cases hl : r < degree N x
       · exact neighbour_linear hu x (hr x hx he hl) (hv x hx he hl)
       · exact hd.trans (le_of_not_gt hl)

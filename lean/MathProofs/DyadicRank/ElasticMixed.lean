@@ -29,8 +29,8 @@ theorem mixed_eq (d : Directory) (xs : List Event) (n : ℕ) :
     rw [ih,project]
     by_cases h : m = n
     · subst m
-      simp only [dif_pos rfl,lookup_save,run,List.foldl_cons]
-    · rw [dif_neg h,lookup_other d h]
+      simp only [dite_eq_left rfl,lookup_save,run,List.foldl_cons]
+    · rw [dite_eq_right h,lookup_other d h]
 
 theorem project_protect (n i : ℕ) (xs : List Event) (h : (⟨n,.drop i⟩ : Event) ∉ xs) :
     Op.drop i ∉ project n xs := by
@@ -42,12 +42,12 @@ theorem project_protect (n i : ℕ) (xs : List Event) (h : (⟨n,.drop i⟩ : Ev
     rw [project]
     by_cases he : m = n
     · subst m
-      rw [dif_pos rfl]
+      rw [dite_eq_left rfl]
       intro hl
       rcases List.mem_cons.mp hl with ho | ho
       · exact h (List.mem_cons.mpr (Or.inl (congrArg (Event.mk n) ho)))
       · exact ht ho
-    · rw [dif_neg he]
+    · rw [dite_eq_right he]
       exact ht
 
 theorem mixed_size (xs : List Event) (n : ℕ) :

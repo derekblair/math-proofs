@@ -23,7 +23,7 @@ theorem frontierCheck_eq (k m c : ℕ) (top : Word A) :
   by_cases hs : stop k m c < 2^A
   · have hr : reserve A k m c = (some (narrow A (stop k m c)),reserveFee A k m c) := by
       unfold stop base at hs ⊢
-      rw [reserve_eq,if_pos hs]
+      rw [reserve_eq,ite_eq_left hs]
     simp only [frontierCheck,hr,Option.getD_some,before_spec,narrow_ok _ _ hs]
     refine Prod.ext (Bool.eq_iff_iff.mpr ?_) rfl
     have he : (¬ stop k m c < top.val ∧ ¬ top.val < stop k m c) ↔
@@ -31,7 +31,7 @@ theorem frontierCheck_eq (k m c : ℕ) (top : Word A) :
     simpa using he
   · have hr : reserve A k m c = (none,reserveFee A k m c) := by
       unfold stop base at hs
-      rw [reserve_eq,if_neg hs]
+      rw [reserve_eq,ite_eq_right hs]
     have he : stop k m c ≠ top.val := fun e => hs (e.trans_lt top.isLt)
     simp [frontierCheck,hr,before_spec,he]
 
@@ -45,14 +45,14 @@ def giveBack (k m c : ℕ) (top : Word A) (b : Bank) : (Bool × Word A) × ℕ �
 
 theorem giveBack_miss (top : Word A) (b : Bank) (he : stop k m c ≠ top.val) :
     giveBack k m c top b = ((false,top),0,reserveFee A k m c+A+A) := by
-  simp only [giveBack,frontierCheck_eq,decide_eq_true_eq,if_neg he]
+  simp only [giveBack,frontierCheck_eq,decide_eq_true_eq,ite_eq_right he]
 
 theorem Image.giveBack_eq (h : Image k a b) (top : Word A) (he : stop k m c = top.val) :
     giveBack k m c top b = (if a.pos m = 0 then (true,narrow A k) else (false,top),
       m*cursorWidth c,reserveFee A k m c+A+A+cursorWidth c) := by
   have hz := narrow_ok (cursorWidth c) 0 (by positivity)
   have ht := narrow_ok _ _ (h.fits.bound.trans_lt (Packed.vertex_fit c))
-  simp only [giveBack,frontierCheck_eq,decide_eq_true_eq,if_pos he,h.tally_eq le_rfl,
+  simp only [giveBack,frontierCheck_eq,decide_eq_true_eq,ite_eq_left he,h.tally_eq le_rfl,
     before_spec,hz,ht]
   split_ifs <;> first | rfl | omega
 

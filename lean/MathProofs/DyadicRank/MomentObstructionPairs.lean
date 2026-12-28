@@ -20,9 +20,9 @@ theorem partners (hu : s ∪ t = univ) (hd : Disjoint s t) (he : s.card = t.card
   have hr (x : V) (hx : x ∉ s) : x ∈ t :=
     (mem_union.mp (show x ∈ s ∪ t by rw [hu]; exact mem_univ x)).resolve_left hx
   let f (x : V) := if h : x ∈ s then (e ⟨x,h⟩).val else (e.symm ⟨x,hr x h⟩).val
-  have hl (x : V) (hx : x ∈ s) : f x = (e ⟨x,hx⟩).val := dif_pos hx
+  have hl (x : V) (hx : x ∈ s) : f x = (e ⟨x,hx⟩).val := dite_eq_left hx
   have ht (x : V) (hx : x ∈ t) : f x = (e.symm ⟨x,hx⟩).val :=
-    dif_neg (disjoint_left.mp hd.symm hx)
+    dite_eq_right (disjoint_left.mp hd.symm hx)
   have ha (x : V) (hx : x ∈ s) : f x ∈ t := by rw [hl x hx]; exact Subtype.property _
   have hb (x : V) (hx : x ∈ t) : f x ∈ s := by rw [ht x hx]; exact Subtype.property _
   refine ⟨f,?_,?_,ha,hb⟩

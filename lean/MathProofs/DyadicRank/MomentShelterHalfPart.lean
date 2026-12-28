@@ -17,7 +17,7 @@ theorem trace_part (N : Input n) (f : Fin n → Bool) (b : Bool)
     u = ∅ ∨ u ∈ rows N s t := by
   obtain ⟨x,hx,rfl⟩ := mem_image.mp hu
   by_cases he : f x = b
-  · exact Or.inr (mem_image.mpr ⟨x,hx,by rw [part,if_pos he]⟩)
+  · exact Or.inr (mem_image.mpr ⟨x,hx,by rw [part,ite_eq_left he]⟩)
   · left
     simp [part,he]
 

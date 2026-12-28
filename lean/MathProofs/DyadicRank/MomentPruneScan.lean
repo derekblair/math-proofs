@@ -28,12 +28,12 @@ theorem scan_spec (s : Masks n) (x : Fin n) (ys : List (Fin n)) :
   | cons y ys ih =>
     by_cases h : keep s x y = true
     · constructor
-      · simp only [scan,List.filter_cons,if_pos h,ih.1]
-      · simp only [scan,List.filter_cons,if_pos h,List.length_cons,ih.2,Nat.succ_mul]
+      · simp only [scan,List.filter_cons,ite_eq_left h,ih.1]
+      · simp only [scan,List.filter_cons,ite_eq_left h,List.length_cons,ih.2,Nat.succ_mul]
         omega
     · constructor
-      · simp only [scan,List.filter_cons,if_neg h,ih.1]
-      · simp only [scan,List.filter_cons,if_neg h,List.length_cons,ih.2,Nat.succ_mul]
+      · simp only [scan,List.filter_cons,ite_eq_right h,ih.1]
+      · simp only [scan,List.filter_cons,ite_eq_right h,List.length_cons,ih.2,Nat.succ_mul]
         omega
 
 def pass (s : Masks n) (N : Input n) : Input n × ℕ :=

@@ -61,6 +61,6 @@ theorem refused (o : Order (Fin n)) (N : Route.Input n) (M : ℕ) (w : Rows n p)
     (h : ¬ (need o N M p ≤ s.length ∧ port n M p ≤ t.length)) :
     run o N M w s t = (none,prepare o N M p +
       (3*min (need o N M p) s.length+3*min (port n M p) t.length+2)) := by
-  simp only [run,if_neg (mt (test_eq _ _ _ _).mp h),test_cost]
+  simp only [run,ite_eq_right (mt (test_eq _ _ _ _).mp h),test_cost]
 
 end DyadicRank.MomentWire

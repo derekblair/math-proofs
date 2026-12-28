@@ -27,7 +27,7 @@ def slates (N : V → List V) (s t : Finset V) (B C : Finset I) :=
 theorem inactive {u : I → Finset V} (hu : u ∈ slates N s t B C) {i : I}
     (hi : i ∉ B ∪ C) : u i = ∅ := by
   obtain ⟨a,_,rfl⟩ := mem_image.mp hu
-  exact if_neg hi
+  exact ite_eq_right hi
 
 theorem listed {f : I → V} (hl : ∀ i ∈ B, f i ∈ s) (hr : ∀ i ∈ C, f i ∈ t) :
     report N s t B C f ∈ slates N s t B C := by
@@ -36,24 +36,24 @@ theorem listed {f : I → V} (hl : ∀ i ∈ B, f i ∈ s) (hr : ∀ i ∈ C, f 
     · have hn : B ≠ ∅ := nonempty_iff_ne_empty.mp ⟨i,hb⟩
       by_cases hc : C = ∅
       · simp [report,hb,tint,colors,hc]
-      · rw [report,if_pos hb,tint,if_neg hc,colors,if_neg (not_or.mpr ⟨hn,hc⟩)]
+      · rw [report,ite_eq_left hb,tint,ite_eq_right hc,colors,ite_eq_right (not_or.mpr ⟨hn,hc⟩)]
         exact mem_insert_of_mem (mem_union_left _ (mem_image_of_mem _ (hl i hb)))
-    · rw [report,if_neg hb]
+    · rw [report,ite_eq_right hb]
       by_cases hc : i ∈ C
       · have hn : C ≠ ∅ := nonempty_iff_ne_empty.mp ⟨i,hc⟩
         by_cases he : B = ∅
         · simp [hc,tint,colors,he]
-        · rw [if_pos hc,tint,if_neg he,colors,if_neg (not_or.mpr ⟨he,hn⟩)]
+        · rw [ite_eq_left hc,tint,ite_eq_right he,colors,ite_eq_right (not_or.mpr ⟨he,hn⟩)]
           exact mem_insert_of_mem (mem_union_right _ (mem_image_of_mem _ (hr i hc)))
-      · rw [if_neg hc]
+      · rw [ite_eq_right hc]
         exact blank _ _ _ _ _
   refine mem_image.mpr ⟨fun i => ⟨_,h i⟩,mem_univ _,?_⟩
   funext i
   by_cases hi : i ∈ B ∪ C
-  · exact if_pos hi
+  · exact ite_eq_left hi
   · have hb : i ∉ B := fun he => hi (mem_union_left _ he)
     have hc : i ∉ C := fun he => hi (mem_union_right _ he)
-    rw [if_neg hi,report,if_neg hb,if_neg hc]
+    rw [ite_eq_right hi,report,ite_eq_right hb,ite_eq_right hc]
 
 theorem slate_bound (N : V → List V) (s t : Finset V) (B C : Finset I) :
     (slates N s t B C).card ≤ (colors N s t B C).card ^ Fintype.card I := by
@@ -63,7 +63,7 @@ theorem slate_bound (N : V → List V) (s t : Finset V) (B C : Finset I) :
 
 theorem only_blank (N : V → List V) (s t : Finset V) (h : B = ∅ ∨ C = ∅) :
     (slates N s t B C).card ≤ 1 := by
-  simpa only [colors,if_pos h,card_singleton,one_pow] using slate_bound N s t B C
+  simpa only [colors,ite_eq_left h,card_singleton,one_pow] using slate_bound N s t B C
 
 def fan (k r : ℕ) := (2^r + 2^r + 1)^k
 

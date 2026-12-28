@@ -41,7 +41,7 @@ theorem mixed_part (hc : Closed N f) (b : Bool) :
   · have hn : ¬ mixed (part N f b) x = true := by
       rw [mixed_iff]
       simp [part,hx]
-    rw [if_neg hn]
+    rw [ite_eq_right hn]
     simp [part,hx]
 
 end DyadicRank.MomentIsland

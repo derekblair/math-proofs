@@ -35,7 +35,7 @@ theorem step_spec (N : Input n) (hp : p ≠ 0) (fixed stride : ℕ) (s : State n
   refine ⟨⟨hm.sized,?_⟩,?_⟩
   · simp only [step,he]
     exact hb
-  · simp only [step,Neighbor.step,if_neg hp,he,hm.visits,hm.nodes.cursor,hm.live.cursor]
+  · simp only [step,Neighbor.step,ite_eq_right hp,he,hm.visits,hm.nodes.cursor,hm.live.cursor]
 
 theorem loop_spec (N : Input n) (hp : p ≠ 0) (fixed stride : ℕ) (s : State n L)
     (xs : List (Fin n)) (hs : Ready (padded N p) s) :

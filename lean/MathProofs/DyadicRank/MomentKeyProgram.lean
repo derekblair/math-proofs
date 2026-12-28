@@ -19,9 +19,9 @@ theorem program_same {R : Type} [CommRing R] (z : Role p × Fin n → R) :
     Same z (program o N p) (MomentShore.program o N p) := by
   rw [program,MomentShore.program]
   by_cases hn : n = 0
-  · rw [if_pos hn,if_pos hn]
+  · rw [ite_eq_left hn,ite_eq_left hn]
     exact ⟨rfl,rfl⟩
-  rw [if_neg hn,if_neg hn]
+  rw [ite_eq_right hn,ite_eq_right hn]
   exact draw_correct N (need p) (no_loops p) z (depth o) o.vertices (books o N)
     univ [] (fun _ _ => True)
     (ready o N) o.nodup (fun _ _ _ => Iff.rfl)

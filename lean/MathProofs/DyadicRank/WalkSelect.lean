@@ -83,10 +83,10 @@ theorem mem_ends (N : Input n) (p : ℕ) (x y : Fin n) :
   have hl : (images u y).length = (allowed N x y).card :=
     (List.toFinset_card_of_nodup hd).symm.trans (congrArg Finset.card he)
   have hc : candidates (host N p).1 p x = u := by
-    simp only [host,candidates,if_neg hp,u]
+    simp only [host,candidates,ite_eq_right hp,u]
   have hpay : payload p u = images u := by
     funext z
-    simp only [payload,if_neg hp]
+    simp only [payload,ite_eq_right hp]
   have hm : y ∈ ends (host N p).1 p x ↔
       y ∈ u.touched ∧ (x ≠ y ∧ p ≤ (images u y).length) := by
     simp only [ends,hc,hpay,targets,List.mem_filter,decide_eq_true_eq,enough_iff]
@@ -102,6 +102,6 @@ theorem payload_spec (N : Input n) (p : ℕ) (x y : Fin n) :
     l.Nodup ∧ (if p = 0 then l = [] else l.toFinset = allowed N x y) := by
   by_cases hp : p = 0
   · simp [payload,hp]
-  · simpa only [payload,candidates,host,if_neg hp] using bucket_spec N x y
+  · simpa only [payload,candidates,host,ite_eq_right hp] using bucket_spec N x y
 
 end DyadicRank.Sieve.Pinned.Discovery

@@ -54,7 +54,7 @@ theorem ties (cost : Colour n → ℕ) (f : ℕ → Colour n) (k : ℕ)
     have hl := h.trans (min_le_left _ _)
     have hr := h.trans (min_le_right _ _)
     have hx := (baseline cost f k).trans hr
-    rw [best,choose,if_neg (not_lt.mpr hx)]
+    rw [best,choose,ite_eq_right (not_lt.mpr hx)]
     exact ih hl
 
 end DyadicRank.MomentTrial

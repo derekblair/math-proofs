@@ -23,8 +23,8 @@ theorem whole (hn : ∀ x, x ∉ N x) (hc : Closed N u f)
   apply decide_eq_true
   by_cases hx : x = u
   · have hz : y ≠ u := fun he => hn x ((he.trans hx.symm) ▸ hy)
-    rw [edge,if_pos hx,same y hz]
-  · rw [edge,if_neg hx,same x hx]
+    rw [edge,ite_eq_left hx,same y hz]
+  · rw [edge,ite_eq_right hx,same x hx]
 
 theorem rival (hn : ∀ x, x ∉ N x) (hv : Universal N v) (hne : v ≠ u)
     (o : Order (Fin n)) (M : ℕ) (w : Rows n p) : choice o N u M w = none := by
@@ -32,7 +32,7 @@ theorem rival (hn : ∀ x, x ∉ N x) (hv : Universal N v) (hne : v ≠ u)
   have hb : score o N M w ≤ bid o N u (colour N u 2) M w := by
     unfold bid
     cases h : colour N u 2 v <;> rw [h] at he <;> rw [he] <;> omega
-  simp only [choice,if_neg (not_lt.mpr hb)]
+  simp only [choice,ite_eq_right (not_lt.mpr hb)]
 
 def Two (N : Input n) := ∃ x y, x ≠ y ∧ Universal N x ∧ Universal N y
 

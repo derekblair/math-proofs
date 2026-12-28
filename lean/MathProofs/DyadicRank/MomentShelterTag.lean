@@ -23,7 +23,7 @@ theorem detects_zero {I : Type} [DecidableEq I] [Fintype I]
   rw [he,Matrix.smul_apply,smul_eq_mul] at hm
   intro hx
   apply plan_det R o
-  simpa only [binary,of_apply,if_pos hx,mul_one] using hm
+  simpa only [binary,of_apply,ite_eq_left hx,mul_one] using hm
 
 theorem tag_ne (N : V → List V) (s t : Finset V) {u : Finset V}
     (h : u ∈ (rows N s t).erase ∅) : tag N s t u ≠ ∅ := by

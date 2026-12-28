@@ -94,7 +94,7 @@ theorem Covers.image_count {N : Input n} {p : ℕ} {js : List (Job n)} (h : Cove
   apply h.sum
   intro j hj
   obtain ⟨hd,he⟩ := h.data j hj
-  rw [if_neg hp.ne'] at he
+  rw [ite_eq_right hp.ne'] at he
   rw [← List.toFinset_card_of_nodup hd,he]
 
 end DyadicRank.Sieve.Pinned.Discovery

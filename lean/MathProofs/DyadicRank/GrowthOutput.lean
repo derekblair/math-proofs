@@ -11,7 +11,7 @@ variable {n p : ℕ}
 theorem growthLimit_degree (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (hp : 0 < p) :
     forwardLimit σ N M p + Discovery.Growth.limit N p ≤
       forwardBudget σ N M p + (30*cursorWidth n+11)*Discovery.rawCount N := by
-  rw [Discovery.Growth.limit,Discovery.Growth.length,if_neg hp.ne']
+  rw [Discovery.Growth.limit,Discovery.Growth.length,ite_eq_right hp.ne']
   exact Nat.add_le_add (forwardLimit_degree σ N M hp)
     (Nat.mul_le_mul_left _ (Discovery.Linked.arcs_le N))
 

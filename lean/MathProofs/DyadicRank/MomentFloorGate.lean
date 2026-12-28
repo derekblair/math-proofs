@@ -32,7 +32,7 @@ theorem charge_lower (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) 
   cases he : (probe (capacity o N M p) s).1
   · simp only [run,he,Bool.false_eq_true,ite_false]
     exact h.trans (Nat.le_add_right _ _)
-  · simp only [run,he,if_pos rfl]
+  · simp only [run,he,ite_eq_left rfl]
     exact h.trans ((Nat.le_add_right _ _).trans (Nat.le_add_right _ _))
 
 end DyadicRank.MomentFloor

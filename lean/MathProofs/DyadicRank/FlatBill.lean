@@ -33,24 +33,24 @@ theorem retireCost_le (h : a.Fits) {i : ℕ} (hi : i < m) :
 theorem insert_le (h : a.Fits) (x : Word w) : (a.insert x).2 ≤ editLimit m c := by
   rw [Compaction.insert_eq h]
   by_cases hr : a.Room w
-  · rw [if_pos hr]
+  · rw [ite_eq_left hr]
     exact insertCost_le hr
-  · rw [if_neg hr]
+  · rw [ite_eq_right hr]
     exact (scan_le a).trans (by unfold editLimit; omega)
 
 theorem retire_le (h : a.Fits) (i : ℕ) : (a.retire i).2 ≤ editLimit m c := by
   rw [Compaction.retire_eq h]
   by_cases hi : i < m
-  · rw [if_pos hi]
+  · rw [ite_eq_left hi]
     by_cases hz : a.len i = 0
-    · rw [if_pos hz]
+    · rw [ite_eq_left hz]
       have hs := cell_end (cursorWidth c) hi
       change cursorWidth c ≤ _
       unfold editLimit
       omega
-    · rw [if_neg hz]
+    · rw [ite_eq_right hz]
       exact retireCost_le h hi
-  · rw [if_neg hi]
+  · rw [ite_eq_right hi]
     exact Nat.zero_le _
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat

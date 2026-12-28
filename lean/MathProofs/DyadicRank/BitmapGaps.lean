@@ -64,7 +64,7 @@ theorem Ledger.gap (h : Ledger u (slot a) lo hi) {k : ℕ}
     apply hfree
     refine mem_biUnion.mpr ⟨i,mem_range.mpr (slot_bound hs),?_⟩
     have hp : (lo t).val < (hi t).val ∧ 0 < k := by omega
-    simp only [bad,hs,blocked,if_pos hp,mem_Ico]
+    simp only [bad,hs,blocked,ite_eq_left hp,mem_Ico]
     omega
 
 theorem Ledger.reads_le (h : Ledger u (slot a) lo hi) (k : Word D) (hu : u.size < 2^D) :

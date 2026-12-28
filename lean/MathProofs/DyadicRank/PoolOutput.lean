@@ -16,7 +16,7 @@ theorem limit_degree (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (hp : 0
       ((8*g+7) + n*(20*g+5) + m*(51*g+15)) +
       Reservation.extra n p m u u u (u/p) + (20*g+2) := by
   unfold reservationLimit Reservation.limit
-  rw [if_neg hp.ne']
+  rw [ite_eq_right hp.ne']
   exact Nat.add_le_add_right (Nat.add_le_add_right (scratchLimit_degree σ N M hp) _) _
 
 end DyadicRank.Sieve.Pinned.Discovery.Pool

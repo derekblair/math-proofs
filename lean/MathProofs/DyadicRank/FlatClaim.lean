@@ -34,7 +34,7 @@ def claimHere (k m c : ℕ) (b : Bank) (N : Input n) (p : ℕ) :
 
 theorem Image.refused (h : Image k a b) (hr : ¬ a.Room (pageWidth n))
     (N : Input n) (p : ℕ) : claimHere k m c b N p = ((none,b),a.scanCost) := by
-  simp only [claimHere,h.gate_eq,Compaction.gate_eq,decide_eq_true_eq,if_neg hr]
+  simp only [claimHere,h.gate_eq,Compaction.gate_eq,decide_eq_true_eq,ite_eq_right hr]
 
 theorem Image.claim_eq (h : Image k a b) (hr : a.Room (pageWidth n))
     (N : Input n) (p : ℕ) :
@@ -45,7 +45,7 @@ theorem Image.claim_eq (h : Image k a b) (hr : a.Room (pageWidth n))
   have hz := (page_empty hu).mpr (hv 0 (by change 0 < 1; decide))
   obtain ⟨v,_,ha,_⟩ := page_acquire hu hz N p
   obtain ⟨hi,hp,e⟩ := h.insert_eq (encodePage v)
-  simp only [claimHere,claim,h.gate_eq,Compaction.gate_eq,decide_eq_true_eq,if_pos hr,
+  simp only [claimHere,claim,h.gate_eq,Compaction.gate_eq,decide_eq_true_eq,ite_eq_left hr,
     he,ha,hi,hp]
   exact ⟨rfl,rfl,e⟩
 

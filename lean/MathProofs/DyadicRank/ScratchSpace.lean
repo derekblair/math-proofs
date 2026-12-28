@@ -24,13 +24,13 @@ theorem loopless_cursor (N : Input n) (hp : p ≠ 0) (hn : ∀ x, x ∉ N x)
 theorem slots_iff (N : Input n) (hp : p ≠ 0) (hn : ∀ x, x ∉ N x)
     (hh : Blank n h) (hs : Sized s (survey (padded N p))) (k : ℕ) :
     slots N p ≤ k ↔ ∀ x, (collect (padded N p) x s h).nodes.pos.val ≤ k := by
-  simp only [slots,if_neg hp,survey_iff N hp,loopless_cursor N hp hn hh hs]
+  simp only [slots,ite_eq_right hp,survey_iff N hp,loopless_cursor N hp hn hh hs]
 
 theorem payload (N : Input n) (hp : p ≠ 0) (hs : Sized s (survey (padded N p))) :
     let b := slots N p
     scratchBits n s.nodes.size s.live.size =
       cursorWidth n * (3*n + 3*b + min n b) := by
-  simp only [slots,if_neg hp,scratchBits,hs.1,hs.2,clip_spec]
+  simp only [slots,ite_eq_right hp,scratchBits,hs.1,hs.2,clip_spec]
   ring
 
 theorem payload_le (N : Input n) (hp : p ≠ 0) (hs : Sized s (survey (padded N p))) :
@@ -46,7 +46,7 @@ theorem sweep_space (N : Input n) (hp : 0 < p) (hs : Sized s (survey (padded N p
     storedBits (padded N p) + (scratchBits n s.nodes.size s.live.size + Forward.destination N p) ≤
       Growth.allowance N p := by
   have hi := Growth.stored_le N hp
-  rw [Growth.allowance,if_neg hp.ne',Forward.destination_eq]
+  rw [Growth.allowance,ite_eq_right hp.ne',Forward.destination_eq]
   exact (Nat.add_le_add hi (Nat.add_le_add (payload_le N hp.ne' hs)
     (Packed.payload_degree N hp))).trans (le_max_right _ (Growth.sweepLimit N p))
 

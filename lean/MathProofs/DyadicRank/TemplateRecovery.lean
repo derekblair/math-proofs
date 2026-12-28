@@ -70,7 +70,7 @@ theorem templateLimit_degree (σ : PrimeTable.Screening) (N : Input n) (M : ℕ)
   have hr : records (program p) ≤ 3*coefficient p :=
     (Nat.le_add_right _ 2).trans (records_le p)
   have hv : Discovery.payloadSize N p ≤ 2*walks N := by
-    rw [Discovery.payloadSize,if_neg hp.ne']
+    rw [Discovery.payloadSize,ite_eq_right hp.ne']
     exact volume_degree N hp
   have hs : (eligible N p).card + 2*steps N p ≤ 2*(2*walks N*coefficient p) := by
     have h := steps_degree N hp

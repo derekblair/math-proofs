@@ -72,7 +72,7 @@ theorem reserve_spec (h : Holds b xs) (i : Word D) (x : α) (hi : i.val = xs.siz
       rw [hm,hv]
       exact h.stats.next
     · intro t ht
-      exact (hr t).trans ((if_pos (ht.trans_eq he)).trans (h.read t ht))
+      exact (hr t).trans ((ite_eq_left (ht.trans_eq he)).trans (h.read t ht))
 
 theorem store_spec (h : Holds b xs) (i : Word D) (x : α) (hi : i.val = xs.size)
     (hf : xs.size+1 < 2^D) : Holds (store b i x) (xs.push x) := by
@@ -86,7 +86,7 @@ theorem store_spec (h : Holds b xs) (i : Word D) (x : α) (hi : i.val = xs.size)
   · intro t ht
     rw [Array.size_push] at ht
     change (v.data.setIfInBounds i.val x)[t]? = _
-    rw [hi,Array.getElem?_setIfInBounds,if_pos hd,Array.getElem?_push]
+    rw [hi,Array.getElem?_setIfInBounds,ite_eq_left hd,Array.getElem?_push]
     by_cases he : t = xs.size
     · subst t
       simp

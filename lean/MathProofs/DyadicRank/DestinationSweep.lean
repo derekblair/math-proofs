@@ -43,7 +43,7 @@ def initial (a : Index n) (p : ℕ) (w : S) : State n S × ℕ × ℕ :=
 theorem initial_ready (N : Input n) (p : ℕ) (w : S) :
     Ready (padded N p) p (initial (padded N p) p w).1 := by
   intro hp
-  simp only [initial,if_neg hp,Scratch.counted_spec N hp]
+  simp only [initial,ite_eq_right hp,Scratch.counted_spec N hp]
   exact ⟨Scratch.reserve_spec N hp,Linked.blank_start n⟩
 
 def dispatch (port : Port n S) (a : Index n) (p : ℕ) (w : S) :=

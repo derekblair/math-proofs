@@ -61,15 +61,15 @@ def payloadSize (N : Input n) (p : ℕ) :=
 theorem Covers.space_eq (h : Covers N p js) : jobSpace (js.map turn) = payloadSize N p := by
   rw [jobSpace_turn,h.count,payloadSize]
   by_cases hp : p = 0
-  · rw [if_pos hp]
+  · rw [ite_eq_left hp]
     have he : (js.map fun j => j.2.length).sum = ∑ _t ∈ eligible N p, (0 : ℕ) := by
       refine h.sum _ _ ?_
       intro j hj
       have hz := (h.data j hj).2
-      rw [if_pos hp] at hz
+      rw [ite_eq_left hp] at hz
       rw [hz,List.length_nil]
     rw [he,Finset.sum_const_zero,add_zero]
-  · rw [if_neg hp,h.image_count (Nat.pos_of_ne_zero hp),volume,
+  · rw [ite_eq_right hp,h.image_count (Nat.pos_of_ne_zero hp),volume,
       Finset.sum_add_distrib,Finset.sum_const,Nat.nsmul_eq_mul,mul_one,add_comm]
 
 theorem Covers.instructions (h : Covers N p js) :
@@ -91,7 +91,7 @@ theorem Covers.reads_le (h : Covers N p js) :
 theorem resident_le (N : Input n) {p : ℕ} (hp : 0 < p) :
     records (program p) + jobSpace ((discover N p).1.map turn) ≤
       3*coefficient p + 2*walks N := by
-  rw [(discover_spec N p).space_eq,payloadSize,if_neg hp.ne']
+  rw [(discover_spec N p).space_eq,payloadSize,ite_eq_right hp.ne']
   exact Nat.add_le_add ((Nat.le_add_right _ 2).trans (records_le p)) (volume_degree N hp)
 
 end DyadicRank.Sieve.Pinned.Discovery

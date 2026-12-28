@@ -63,7 +63,7 @@ theorem selected (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hr : 1 ≤ r) (hp 
     intro v
     rw [StoredDag.program_eq,he]
   unfold family
-  rw [select,dif_pos hex]
+  rw [select,dite_eq_left hex]
   exact Classical.choose_spec hex
 
 end DyadicRank.StoredFast

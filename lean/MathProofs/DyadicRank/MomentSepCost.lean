@@ -27,7 +27,7 @@ theorem star_row (hu : Undirected N) (hh : ∀ x ∈ S, Universal N x) (x : Fin 
     · simp [augment,diagonal,hx,mem_star,hh x hx y hy]
   · have he (hy : y ∈ S) : y ∈ N x :=
       (hu y x).mp (hh y hy x (fun e => hx (e.symm ▸ hy)))
-    simp only [augment,diagonal,decide_eq_true_eq,if_neg hx,List.mem_toFinset,mem_star]
+    simp only [augment,diagonal,decide_eq_true_eq,ite_eq_right hx,List.mem_toFinset,mem_star]
     exact ⟨fun h => h.2.resolve_left hx,fun hy => ⟨he hy,Or.inr hy⟩⟩
 
 theorem star_volume (hu : Undirected N) (hn : ∀ x, x ∉ N x)

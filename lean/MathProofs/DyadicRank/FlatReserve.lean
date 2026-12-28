@@ -27,10 +27,10 @@ theorem timesAddr_eq (A d b m : ℕ) (hm : m < 2^b) :
     by_cases he : m%2 = 0
     · have hs : m/2*d+m/2*d+0 = m*d := by
         rw [Nat.add_zero,← Nat.add_mul,show m/2+m/2 = m by omega]
-      simp only [timesAddr,ih _ hh,if_pos he,addAddr_eq,hs,Nat.succ_mul]
+      simp only [timesAddr,ih _ hh,ite_eq_left he,addAddr_eq,hs,Nat.succ_mul]
     · have hs : m/2*d+m/2*d+d = m*d := by
         rw [← Nat.add_mul,← Nat.succ_mul,show (m/2+m/2).succ = m by omega]
-      simp only [timesAddr,ih _ hh,if_neg he,addAddr_eq,hs,Nat.succ_mul]
+      simp only [timesAddr,ih _ hh,ite_eq_right he,addAddr_eq,hs,Nat.succ_mul]
 
 def reserveFee (A _k m _c : ℕ) := cursorWidth m*(A+A)+A+A
 

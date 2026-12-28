@@ -47,12 +47,12 @@ theorem inspectSlots_spec (a : Heap n) (z : Word D) (hz : z.val = a.book.size)
   | succ f ih =>
     simp only [inspectSlots,before_spec,decide_eq_true_eq]
     by_cases h : i.val < z.val
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       by_cases hv : vacant a i.val = true
-      · rw [if_pos hv]
+      · rw [ite_eq_left hv]
         refine ⟨⟨le_rfl,fun _ => (vacant_iff _ _).mp hv,fun _ hj _ => ⟨rfl,hj⟩,by simp⟩,?_⟩
         simp [lastFee]
-      · rw [if_neg hv]
+      · rw [ite_eq_right hv]
         obtain ⟨he,hj⟩ := advance_spec (L := D) (x := i.val) (y := 1)
           ((Nat.succ_le_of_lt h).trans_lt z.isLt)
         have hc : (advance D i.val 1).2 = D := congrArg Prod.snd he
@@ -70,7 +70,7 @@ theorem inspectSlots_spec (a : Heap n) (z : Word D) (hz : z.val = a.book.size)
           change r.cost = _ at hu
           rw [hu]
           exact Nat.add_right_comm _ _ _
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       refine ⟨⟨le_rfl,by simp,?_,fun _ => (le_antisymm hi (le_of_not_gt h)).trans hz⟩,?_⟩
       · intro j hj hs
         have := vacancy_bound hs

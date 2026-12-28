@@ -25,7 +25,7 @@ theorem Splice.read (e : Splice a b i w) (hj : j ≠ i) (v : ℕ) :
     b.read j v = a.read j v := by
   rw [Pool.read,Pool.read,e.edit.away j hj]
   by_cases hv : j < m ∧ 0 < v ∧ a.len j = v
-  · rw [if_pos hv,if_pos hv]
+  · rw [ite_eq_left hv,ite_eq_left hv]
     apply congrArg some
     have hl := hv.2.2
     rcases lt_or_gt_of_ne hj with hlt | hgt
@@ -41,6 +41,6 @@ theorem Splice.read (e : Splice a b i w) (hj : j ≠ i) (v : ℕ) :
       have hz := e.high u v (by unfold u Pool.tailSize; omega)
       rw [h₁,h₂] at hz
       exact hz
-  · rw [if_neg hv,if_neg hv]
+  · rw [ite_eq_right hv,ite_eq_right hv]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction

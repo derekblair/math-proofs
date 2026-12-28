@@ -28,14 +28,14 @@ theorem pump_spec (hk : k+n ≤ b.size) (hl : l+n ≤ u.size) :
     refine ⟨⟨?_,?_⟩,?_,?_⟩
     · simp only [Array.size_setIfInBounds,e.size]
     · intro i ht
-      simp only [Array.getElem?_setIfInBounds,if_pos hi,e.same i (by omega)]
+      simp only [Array.getElem?_setIfInBounds,ite_eq_left hi,e.same i (by omega)]
       split_ifs <;> first | rfl | omega
     · change (pump k l b u n).2 + 2 = _
       rw [hp,Nat.mul_succ]
     · intro j ht
       rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ ht) with rfl | hlt
       · simp [Array.getElem?_setIfInBounds,hi,Array.getElem?_eq_getElem hj]
-      · simp only [Array.getElem?_setIfInBounds,if_pos hi,hz j hlt]
+      · simp only [Array.getElem?_setIfInBounds,ite_eq_left hi,hz j hlt]
         split_ifs <;> first | rfl | omega
 
 theorem prefix_load (h : ∀ j < n, v[j]? = b[j]?) (w i : ℕ) (hi : i+w ≤ n) :

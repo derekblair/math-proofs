@@ -40,7 +40,7 @@ def Pool.claimCost (a : Pool m c) (n : ℕ) :=
 
 theorem claim_reject (hr : ¬ a.Room (pageWidth n)) (N : Input n) (p : ℕ) :
     claim a N p = ((none,a),a.scanCost) := by
-  simp only [claim,gate_eq,decide_eq_true_eq,if_neg hr]
+  simp only [claim,gate_eq,decide_eq_true_eq,ite_eq_right hr]
 
 theorem claim_spec (h : a.Fits) (hr : a.Room (pageWidth n)) (N : Input n) (p : ℕ) :
     let q := claim a N p
@@ -53,7 +53,7 @@ theorem claim_spec (h : a.Fits) (hr : a.Room (pageWidth n)) (N : Input n) (p : �
   have hz := (page_empty hb).mpr (hv 0 (by change 0 < 1; decide))
   obtain ⟨u,t,hu,hf,ht,hl,hd⟩ := page_acquire hb hz N p
   obtain ⟨hi,hc,hs,hp,hx,ha⟩ := insert_spec h hr (encodePage u)
-  simp only [claim,gate_eq,decide_eq_true_eq,if_pos hr,he,hu,hi,Option.map_some,hc]
+  simp only [claim,gate_eq,decide_eq_true_eq,ite_eq_left hr,he,hu,hi,Option.map_some,hc]
   exact ⟨rfl,rfl,hs,hp,ha,u,t,hx,hf,ht,hl,hd⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction

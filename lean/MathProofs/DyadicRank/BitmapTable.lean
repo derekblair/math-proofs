@@ -69,7 +69,7 @@ theorem edit_slot {x y : Option (Ticket n)} (hx : slot a i = x)
   refine ⟨hx,?_,?_⟩
   · simp [slot,hb,Array.getElem?_setIfInBounds,hi]
   · intro l hl
-    simp only [slot,hb,Array.getElem?_setIfInBounds,if_pos hi]
+    simp only [slot,hb,Array.getElem?_setIfInBounds,ite_eq_left hi]
     split_ifs <;> first | rfl | omega
 
 /-- The same handles refer to the same word ranges throughout a

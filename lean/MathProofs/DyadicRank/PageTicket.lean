@@ -49,9 +49,9 @@ def decodeSlot (n : ℕ) (z : Word (1 + recordBits n)) : Option (Ticket n) :=
 theorem decodeSlot_encode (x : Option (Ticket n)) : decodeSlot n (encodeSlot x) = x := by
   cases x with
   | none => simp only [decodeSlot,encodeSlot,split_concat,show (narrow 1 0).val = 0 by rfl,
-      if_neg (by decide : (0 : ℕ) ≠ 1)]
+      ite_eq_right (by decide : (0 : ℕ) ≠ 1)]
   | some t => simp only [decodeSlot,encodeSlot,split_concat,
-      if_pos (show (narrow 1 1).val = 1 by rfl),decodeTicket_encode]
+      ite_eq_left (show (narrow 1 1).val = 1 by rfl),decodeTicket_encode]
 
 theorem slot_width (n : ℕ) : 1 + recordBits n = ticketBits n := by
   unfold recordBits pairBits ticketBits

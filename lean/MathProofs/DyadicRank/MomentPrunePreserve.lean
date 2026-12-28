@@ -25,7 +25,7 @@ theorem summand_eq (N : Input n) {w : Rows n p} (hw : ∀ j, small M (w j))
     rw [hz]
     unfold summand
     split
-    · exact if_neg fun hf => h fun i => ⟨((mem_prune _ _ _ _).mp (hf.2 i).2.2.1).2,
+    · exact ite_eq_right fun hf => h fun i => ⟨((mem_prune _ _ _ _).mp (hf.2 i).2.2.1).2,
         ((mem_prune _ _ _ _).mp (hf.2 i).2.2.2).2⟩
     · rfl
 

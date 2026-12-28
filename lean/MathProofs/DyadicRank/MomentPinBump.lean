@@ -27,7 +27,7 @@ theorem bumpPins_spec (a : Fin n → ℕ) (ha : ∀ y, a y < n)
   | cons x xs ih =>
     obtain ⟨hn,ht⟩ := List.nodup_cons.mp hx
     obtain ⟨he,hf⟩ := ih ht
-    have hu : (bumpPins a xs).1 x = a x := by rw [he,if_neg hn,Nat.add_zero]
+    have hu : (bumpPins a xs).1 x = a x := by rw [he,ite_eq_right hn,Nat.add_zero]
     have hb : n+1 ≤ 2^cursorWidth n := Nat.le_pow_clog (by decide : 1 < 2) (n+1)
     have hs : (bumpPins a xs).1 x+1 < 2^cursorWidth n :=
       (Nat.succ_lt_succ (hu.trans_lt (ha x))).trans_le hb
@@ -37,7 +37,7 @@ theorem bumpPins_spec (a : Fin n → ℕ) (ha : ∀ y, a y < n)
       rw [bumpPins]
       by_cases hy : y = x
       · subst y
-        simp only [Function.update_self,hv.2,List.mem_cons_self,if_true]
+        simp only [Function.update_self,hv.2,List.mem_cons_self,ite_true]
         exact congrArg (· + 1) hu
       · simp only [Function.update_of_ne hy,he,List.mem_cons,hy,false_or]
     · simp only [bumpPins,hf,hv.1,List.length_cons,Nat.succ_mul,pinArcFee,two_mul]

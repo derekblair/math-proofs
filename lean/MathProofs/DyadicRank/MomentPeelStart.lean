@@ -34,7 +34,7 @@ theorem short (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p)
     (s : Cells) (h : s.length < space n) :
     run o N M w s = (none,3*s.length+1) := by
   obtain ⟨ht,hc⟩ := probe_eq (space n) s
-  simp only [run,ht,decide_eq_true_eq,if_neg (not_le.mpr h),hc,min_eq_right h.le]
+  simp only [run,ht,decide_eq_true_eq,ite_eq_right (not_le.mpr h),hc,min_eq_right h.le]
 
 theorem proceed (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p)
     (s : Cells) (h : space n ≤ s.length) :
@@ -42,6 +42,6 @@ theorem proceed (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p)
     run o N M w s = (y.1,setup N p + moves n + y.2) := by
   obtain ⟨ht,hc⟩ := probe_eq (space n) s
   obtain ⟨hr,_,hv⟩ := scan_spec N h
-  simp only [run,ht,decide_eq_true h,if_pos rfl,hc,min_eq_left h,hr,hv,moves]
+  simp only [run,ht,decide_eq_true h,ite_eq_left rfl,hc,min_eq_left h,hr,hv,moves]
 
 end DyadicRank.MomentPeel

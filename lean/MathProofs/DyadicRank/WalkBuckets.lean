@@ -78,10 +78,10 @@ theorem mem_group (x : Fin n) (es : List (Key n)) (a y : Fin n) :
       · simp [group,h,read_record,hy,ih]
     · by_cases ht : (a,y) = (b,z)
       · cases ht
-        rw [group,if_neg h,ih]
+        rw [group,ite_eq_right h,ih]
         exact ⟨fun hu => False.elim (h ⟨hu.1,hu.2.1⟩),
           fun hu => False.elim (h ⟨hu.1,hu.2.1⟩)⟩
-      · simp only [group,if_neg h,ih,List.mem_cons,ht,false_or]
+      · simp only [group,ite_eq_right h,ih,List.mem_cons,ht,false_or]
 
 theorem group_nodup (x : Fin n) (es : List (Key n)) (hd : es.Nodup) (y : Fin n) :
     (images (group x es) y).Nodup := by
@@ -91,13 +91,13 @@ theorem group_nodup (x : Fin n) (es : List (Key n)) (hd : es.Nodup) (y : Fin n) 
     obtain ⟨a,z⟩ := t
     obtain ⟨ha,ht⟩ := List.nodup_cons.mp hd
     by_cases h : a ≠ x ∧ a ≠ z
-    · rw [group,if_pos h,read_record]
+    · rw [group,ite_eq_left h,read_record]
       split
       next hy =>
         subst z
         exact List.nodup_cons.mpr ⟨fun he => ha ((mem_group x es a y).mp he).2.2,ih ht⟩
       next => exact ih ht
-    · simpa only [group,if_neg h] using ih ht
+    · simpa only [group,ite_eq_right h] using ih ht
 
 theorem bucket_spec (N : Input n) (x y : Fin n) :
     let l := images (group x (events (prepare N).1 x)) y

@@ -30,7 +30,7 @@ theorem short (o : Order (Fin n)) (N : Input n) (w : Rows n p)
     run o N M w s = (none,extra (reduced N M w) + (3*s.length+1) + MomentFusion.fee o N M w) := by
   have hg : (MomentPrune.build N M w).1 = reduced N M w := (MomentPrune.build_spec N hw).1
   obtain ⟨ht,hc⟩ := probe_eq (space o (reduced N M w) p) s
-  simp only [run,hg,ht,decide_eq_true_eq,if_neg (not_le.mpr h),hc,min_eq_right h.le]
+  simp only [run,hg,ht,decide_eq_true_eq,ite_eq_right (not_le.mpr h),hc,min_eq_right h.le]
 
 theorem proceed (o : Order (Fin n)) (N : Input n) (w : Rows n p)
     (hw : ∀ j, small M (w j)) (s : Cells) (h : space o (reduced N M w) p ≤ s.length) :
@@ -40,7 +40,7 @@ theorem proceed (o : Order (Fin n)) (N : Input n) (w : Rows n p)
   have hg : (MomentPrune.build N M w).1 = reduced N M w := (MomentPrune.build_spec N hw).1
   obtain ⟨ht,hc⟩ := probe_eq (space o (reduced N M w) p) s
   obtain ⟨hr,_,hv⟩ := scan_spec o (reduced N M w) p h
-  simp only [run,hg,ht,decide_eq_true h,if_pos rfl,hc,min_eq_left h,hr,hv,moves,solve]
+  simp only [run,hg,ht,decide_eq_true h,ite_eq_left rfl,hc,min_eq_left h,hr,hv,moves,solve]
 
 theorem stack_le (o : Order (Fin n)) (N : Input n) (w : Rows n p) (hm : 1 ≤ M) (hp : 0 < p) :
     space o (reduced N M w) p ≤ request o N M w :=

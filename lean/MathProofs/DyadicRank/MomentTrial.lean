@@ -35,7 +35,7 @@ theorem single (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) :
     intro he
     obtain ⟨_,hx,_⟩ := (MomentPeel.live_iff _ _ _).mp ((MomentPeel.both_iff _ _).mp he).2.2
     cases hx
-  rw [charge,if_neg h]
+  rw [charge,ite_eq_right h]
 
 theorem charge_le (o : Order (Fin n)) {N : Input n} (M : ℕ) (w : Rows n p)
     {f : Colour n} (hc : Closed N f) :

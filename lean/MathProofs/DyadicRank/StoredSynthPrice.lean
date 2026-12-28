@@ -20,7 +20,7 @@ def setupRate (n p : ℕ) := surveyRate n p + 5*(1+2*coefficient p) + 1
 
 theorem survey_bound (hp : 0 < p) (hn : n+1 ≤ U) (he : rawCount N ≤ U) (hw : walks N ≤ U) :
     limit N p ≤ U*surveyRate n p := by
-  rw [limit,if_neg hp.ne']
+  rw [limit,ite_eq_right hp.ne']
   have ha : n ≤ U := by omega
   have hb : 1 ≤ U := by omega
   have hs := Nat.mul_le_mul_right (Route.step n) (Nat.add_le_add ha he)

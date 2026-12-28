@@ -42,8 +42,8 @@ theorem Image.checkedGate_eq (h : Image k a b) (hs : stop k m c < 2^A) (w : ℕ)
     checkedGate A k m c b w = (gate k m c b w,testColumns A m c a.gap) := by
   rw [checkedGate,h.testWord_eq hs,h.gate_eq,addr]
   by_cases hw : w < 2^cursorWidth c
-  · simp only [if_pos hw,Option.getD_some,narrow_ok _ _ hw]
-  · rw [if_neg hw,oversize a (le_of_not_gt hw)]
+  · simp only [ite_eq_left hw,Option.getD_some,narrow_ok _ _ hw]
+  · rw [ite_eq_right hw,oversize a (le_of_not_gt hw)]
     have hz := narrow_ok (cursorWidth c) 0 (by positivity)
     simp [Compaction.gate_eq,Pool.Room,hz]
 

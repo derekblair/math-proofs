@@ -14,7 +14,7 @@ theorem execute_iff (A k m c : ℕ) (ops : List Op) :
   by_cases hs : stop k m c < 2^A
   · have hr : (reserve A k m c).1 ≠ none := by
       unfold stop base at hs
-      rw [reserve_eq,if_pos hs]
+      rw [reserve_eq,ite_eq_left hs]
       exact fun e => by cases e
     rw [and_iff_right hr]
     exact (execute_spec hs ops).1

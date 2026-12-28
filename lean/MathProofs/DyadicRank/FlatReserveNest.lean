@@ -43,7 +43,7 @@ theorem Image.restored (h : Image k a b) {q : Pool s d}
     Image k a u ∧ t.1.1 = true ∧ t.1.2.val = l ∧
       t.2 = (s*cursorWidth d,reserveFee A l s d+A+A+cursorWidth d) := by
   have hr := hg.giveBack_eq top he
-  rw [if_pos ((vacant_iff q).mpr hz)] at hr
+  rw [ite_eq_left ((vacant_iff q).mpr hz)] at hr
   have hl : stop k m c ≤ stop (stop k m c) s d :=
     (Nat.le_add_right _ (s*cursorWidth d)).trans (Nat.le_add_right _ d)
   dsimp only

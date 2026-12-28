@@ -19,7 +19,7 @@ theorem gather_sum (A : Finset I) (L R Z : ℕ) (hz : 1 ≤ Z)
   have hs : ∑ B ∈ A.powerset, cost B ≤ R+L+A.powerset.card*(6*Z) := by
     refine (sum_le_sum h).trans_eq ?_
     rw [sum_add_distrib,sum_add_distrib,sum_ite_eq' A.powerset ∅,sum_ite_eq' A.powerset A,
-      if_pos (mem_powerset.mpr (empty_subset A)),if_pos (mem_powerset.mpr (Subset.refl A)),
+      ite_eq_left (mem_powerset.mpr (empty_subset A)),ite_eq_left (mem_powerset.mpr (Subset.refl A)),
       sum_const,Nat.nsmul_eq_mul]
   refine (Nat.add_le_add hz (hs.trans (Nat.add_le_add_left (Nat.mul_le_mul_right _ hu) _))).trans_eq ?_
   unfold scale
@@ -59,7 +59,7 @@ theorem build_size (d : ℕ) (vs : List V) (A : Finset I) (M : I → V → Prop)
       (budget_pos N k d (left vs) a).trans (Nat.le_add_right _ _)
     have hz : 1 ≤ letters N vs ^ extra a * total N k d vs a :=
       Nat.mul_pos (pow_pos (letters_pos N vs) _) hy
-    rw [build,if_neg he,size_gather,ha]
+    rw [build,ite_eq_right he,size_gather,ha]
     refine le_trans ?_ (budget_step N k d vs a)
     refine gather_sum A _ _ _ hz _ fun B hb => ?_
     refine branch N vs ha B hb (budget N k d (left vs)) (budget N k d (right vs))

@@ -48,7 +48,7 @@ theorem orientation [Fact q.Prime] {s t : Finset (Fin n)} {c : Fin n → ℕ}
     apply sum_congr rfl
     intro y hy
     have hn : x ≠ y := fun e => disjoint_left.mp hj hx (e ▸ hy)
-    rw [summand,if_pos hn,he x hx y hy]
+    rw [summand,ite_eq_left hn,he x hx y hy]
   rw [eq]
   exact rectangle hq ho a u v hu hv hr hp (ha.trans_le hl) hw
 

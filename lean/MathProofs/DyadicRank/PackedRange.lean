@@ -57,7 +57,7 @@ theorem descend_spec (step : S → Fin n → S) (src : Array (Fin n)) (lo : Word
       have he : src[lo.val+xs.length]? = some x := hx.2 0 (by simp)
       have h := ih ht fuel (narrow D (lo.val+xs.length)) (step w x)
         (c+(D+D+transfer D (cursorWidth n)+2)) hj (Nat.lt_of_succ_lt_succ hf)
-      simp only [descend,before_spec,decide_eq_true_eq,if_pos hpos,hr,hj,he]
+      simp only [descend,before_spec,decide_eq_true_eq,ite_eq_left hpos,hr,hj,he]
       refine h.trans ?_
       rw [List.foldl_cons,List.length_cons,rangeFee,rangeFee,
         Nat.succ_mul xs.length (reverseRate n D)]

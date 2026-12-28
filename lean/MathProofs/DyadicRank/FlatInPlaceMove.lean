@@ -43,11 +43,11 @@ theorem reshape_spec (h : Image 0 a b) (hm : m ≤ s) (hc : c ≤ d)
     · have hz : j*cursorWidth c+cursorWidth c ≤ base 0 s d :=
         (cell_end _ hj').trans ((Nat.le_add_left _ _).trans hb)
       rw [lengthAt_keep g.frame hz]
-      simp only [lengthAt,if_pos hj']
+      simp only [lengthAt,ite_eq_left hj']
       have ht := h.table.read (h.fits.addresses hj').1
       rw [Nat.zero_add] at ht
       exact congrArg Fin.val ht
-    · simp only [lengthAt,if_neg hj']
+    · simp only [lengthAt,ite_eq_right hj']
   obtain ⟨q,e,r,p⟩ := recover hm hd (hs.trans_eq hw.size.symm) ht (by
     intro j hj
     exact (f.same _ (Or.inr (hv.trans (Nat.le_add_right _ _)))).trans

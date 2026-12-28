@@ -30,9 +30,9 @@ theorem bit_forced (hn : ∀ a, a ∉ N a) (hne : x ≠ y)
     D x = true ↔ x ∈ N y := by
   have hx : x ∈ augment N D x ↔ D x = true := by
     by_cases e : D x = true
-    · rw [augment,if_pos e]
+    · rw [augment,ite_eq_left e]
       exact iff_of_true List.mem_cons_self e
-    · rw [augment,if_neg e]
+    · rw [augment,ite_eq_right e]
       exact iff_of_false (hn x) e
   rw [← hx,← List.mem_toFinset,he,List.mem_toFinset,off_diag N D hne]
 

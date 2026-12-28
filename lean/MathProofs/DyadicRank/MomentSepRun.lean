@@ -36,7 +36,7 @@ theorem short (o : Order (Fin n)) (N : Input n) (S : Finset (Fin n))
     (M : ℕ) (w : Rows n p) (s : Cells) (h : s.length < answerBits n M p) :
     execute o N S M w s = (none,3*s.length+1) := by
   obtain ⟨ht,hc⟩ := probe_eq (answerBits n M p) s
-  simp only [execute,ht,decide_eq_true_eq,if_neg (not_le.mpr h),hc,min_eq_right h.le]
+  simp only [execute,ht,decide_eq_true_eq,ite_eq_right (not_le.mpr h),hc,min_eq_right h.le]
 
 set_option maxHeartbeats 1500000 in
 theorem exact_run (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (S : Finset (Fin n))
@@ -49,7 +49,7 @@ theorem exact_run (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (S : Finset (Fin n
   · obtain ⟨he,hk,hv⟩ := select_spec o N S hm hw hp s h
     obtain ⟨ha,hb,hc⟩ := hg.2 (select o N S M w s).2.1
     obtain ⟨ht,hd⟩ := probe_eq (answerBits n M p) s
-    simp only [execute,ht,decide_eq_true h,if_pos rfl,hd,min_eq_left h,he]
+    simp only [execute,ht,decide_eq_true h,ite_eq_left rfl,hd,min_eq_left h,he]
     refine ⟨ha.trans (by rw [hk.size]),fun hr => MomentRediscover.carry hk le_rfl
       (hb (hr.trans_eq hk.size.symm)),?_⟩
     rw [Nat.add_assoc _ ((winner o N S M w).run _).2]

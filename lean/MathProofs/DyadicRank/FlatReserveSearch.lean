@@ -32,12 +32,12 @@ theorem Image.absFind_eq (h : Image k a b) (hs : stop k m c < 2^A)
     have hy : (fetch (cursorWidth c) (i*cursorWidth c) a.table).1.val = a.len i := rfl
     rw [absFind,search]
     simp only [before_spec,ha,narrow_ok _ _ (Packed.vertex_fit m),hj,hz,hx,hy,
-      fetch_probes,decide_eq_true_eq,if_pos hf]
+      fetch_probes,decide_eq_true_eq,ite_eq_left hf]
     by_cases he : a.len i = 0
     · simp [he,vacancyFee]
     · have hj' : k+i*cursorWidth c+cursorWidth c = k+(i+1)*cursorWidth c := by
         rw [Nat.succ_mul,Nat.add_assoc]
-      simp only [if_pos (Nat.pos_of_ne_zero he),if_neg he,(advance_spec hu).1,
+      simp only [ite_eq_left (Nat.pos_of_ne_zero he),ite_eq_right he,(advance_spec hu).1,
         (advance_spec hv).1,hj',ih (i+1) (by omega)]
       refine Prod.ext rfl (Prod.ext rfl ?_)
       have hlo := (search_spec a t (i+1)).1

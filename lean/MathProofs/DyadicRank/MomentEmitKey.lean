@@ -53,8 +53,8 @@ theorem keyed_peak (N : Route.Input n) (E : I → I → Prop) (he : ∀ i, ¬E i
       exact hm i x (by rw [← halves_union vs]; exact mem_union_right _ hi)
     simp only [plan,draw,build]
     by_cases ha : A = ∅
-    · simp only [if_pos ha]
-    rw [if_neg ha,if_neg ha]
+    · simp only [ite_eq_left ha]
+    rw [ite_eq_right ha,ite_eq_right ha]
     have hp := splits_perm A
     refine loop_image id (fun _ hB => mem_toList.mp (hp.mem_iff.mp hB))
       (fun B hB => ⟨B,hp.mem_iff.mpr (mem_toList.mpr hB),rfl⟩) _ _ fun B => ?_
@@ -75,8 +75,8 @@ theorem key_eq (o : Order (Fin n)) (N : Route.Input n) (p : ℕ) :
     (MomentKey.program o N p).expr.peak = (MomentShore.program o N p).peak := by
   rw [MomentKey.program,MomentShore.program]
   by_cases hn : n = 0
-  · simp only [if_pos hn]
-  rw [if_neg hn,if_neg hn]
+  · simp only [ite_eq_left hn]
+  rw [ite_eq_right hn,ite_eq_right hn]
   exact keyed_peak N (need p) (no_loops p) (depth o) o.vertices (books o N) univ []
     (fun _ _ => True) (ready o N) o.nodup (fun _ _ _ => Iff.rfl)
 

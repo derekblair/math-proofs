@@ -19,7 +19,7 @@ def checkedMove (A k m c l s d : ℕ) (b u : Bank) : (Bool × Bank) × ℕ × �
 theorem Image.move_refused (h : Image k a b) (hs : stop k m c < 2^A) (l : ℕ) (u : Bank)
     (hr : ¬ (m ≤ s ∧ a.pos m ≤ d)) :
     checkedMove A k m c l s d b u = ((false,u),gateBill A m c s d) := by
-  simp only [checkedMove,h.moveGate_eq hs,decide_eq_true_eq,if_neg hr]
+  simp only [checkedMove,h.moveGate_eq hs,decide_eq_true_eq,ite_eq_right hr]
 
 theorem Image.move_checked (h : Image k a b) (hs : stop k m c < 2^A)
     (g : Image l (boot s d).1 u) (hm : m ≤ s) (hd : a.pos m ≤ d) :
@@ -30,7 +30,7 @@ theorem Image.move_checked (h : Image k a b) (hs : stop k m c < 2^A)
         ∀ i w, q.read i w = a.read i w := by
   have hv : m ≤ s ∧ a.pos m ≤ d := ⟨hm,hd⟩
   obtain ⟨q,v,e,hr,hp⟩ := h.relocated g hm hd
-  simp only [checkedMove,h.moveGate_eq hs,decide_eq_true_eq,if_pos hv,hp]
+  simp only [checkedMove,h.moveGate_eq hs,decide_eq_true_eq,ite_eq_left hv,hp]
   exact ⟨rfl,rfl,q,v,e.total,e.gap_eq hm,hr⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat

@@ -59,7 +59,7 @@ theorem bypass (o : Order (Fin (2*r))) (hp : 3 ≤ p) (hu : p ≤ 2*r-2) :
   refine ⟨f,hb,fun M w hm hw hz => ?_⟩
   obtain ⟨he,ht⟩ := hg M w hw hz
   refine ⟨?_,half o hn hm hw (by omega) hp (by omega),ht⟩
-  rw [demand,he,request,work,if_pos (dense_choice o hf (by omega) (by omega)),
+  rw [demand,he,request,work,ite_eq_left (dense_choice o hf (by omega) (by omega)),
     max_eq_right (Nat.zero_le _)]
 
 end DyadicRank.MomentChoice

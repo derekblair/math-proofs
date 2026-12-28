@@ -34,7 +34,7 @@ theorem launch_iff (hb : b.size+1 = 2^A) (k m c : ℕ) (ops : List Op) :
   by_cases hs : stop k m c < 2^A
   · have hr : (reserve A k m c).1 ≠ none := by
       unfold stop base at hs
-      rw [reserve_eq,if_pos hs]
+      rw [reserve_eq,ite_eq_left hs]
       exact fun h => by cases h
     rw [and_iff_right hr]
     exact (launch_spec hb hs ops).1

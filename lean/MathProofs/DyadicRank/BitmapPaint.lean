@@ -38,7 +38,7 @@ private theorem paint_spec (v : Bool) (z : Word D) (fuel : ℕ) (i : Word D) (a 
   | succ fuel ih =>
     simp only [paint,before_spec,decide_eq_true_eq]
     by_cases h : i.val < z.val
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       have hi := h.trans_le hz
       have hs : i.val+1 < 2^D := (Nat.succ_le_of_lt h).trans_lt z.isLt
       obtain ⟨he,hj⟩ := advance_spec hs
@@ -53,12 +53,12 @@ private theorem paint_spec (v : Bool) (z : Word D) (fuel : ℕ) (i : Word D) (a 
           simp [Array.getElem?_setIfInBounds,hi]
         exact ht.inside j (by omega) hr
       · intro j hj'
-        rw [ht.outside j (by omega),Array.getElem?_setIfInBounds,if_pos hi]
+        rw [ht.outside j (by omega),Array.getElem?_setIfInBounds,ite_eq_left hi]
         split_ifs <;> first | rfl | omega
       · have hn : z.val-i.val = z.val-(advance D i.val 1).1.val+1 := by omega
         simp only [hu,hc,hn,writeFee,transfer]
         ring
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       refine ⟨⟨rfl,fun _ _ _ => by omega,fun _ _ => rfl⟩,?_⟩
       simp [writeFee,Nat.sub_eq_zero_of_le (le_of_not_gt h)]
 

@@ -19,11 +19,11 @@ theorem accepted_sum (x : Fin n) (ts : List (Key n)) :
           (images (record a y (group x ts)) z).length =
           (images (group x ts) z).length + if z = y then 1 else 0 := by
         by_cases hz : z = y <;> simp [read_record,hz]
-      rw [accepted,group,if_pos h,if_pos h,ih]
+      rw [accepted,group,ite_eq_left h,ite_eq_left h,ih]
       simp_rw [he]
       rw [sum_add_distrib]
       simp
-    · rw [accepted,group,if_neg h,if_neg h,ih]
+    · rw [accepted,group,ite_eq_right h,ite_eq_right h,ih]
 
 theorem nodeCount_eq (N : Input n) :
     nodeCount (prepare N).1 = ∑ t : Key n, (allowed N t.1 t.2).card := by
@@ -40,7 +40,7 @@ def skipped (N : Input n) (p : ℕ) :=
 
 theorem partition (N : Input n) (hp : 0 < p) :
     imageCount N p + skipped N p = nodeCount (prepare N).1 := by
-  rw [imageCount,if_neg hp.ne',eligible,sum_filter,skipped,← sum_add_distrib,nodeCount_eq]
+  rw [imageCount,ite_eq_right hp.ne',eligible,sum_filter,skipped,← sum_add_distrib,nodeCount_eq]
   refine sum_congr rfl fun t _ => ?_
   by_cases h : t.1 ≠ t.2 ∧ p ≤ (allowed N t.1 t.2).card <;> simp [h]
 
@@ -52,11 +52,11 @@ theorem touched_nodes (b : Panel n) : touchedCount b ≤ nodeCount b := by
   | cons t ts ih =>
     obtain ⟨a,y⟩ := t
     by_cases he : a ≠ x ∧ a ≠ y
-    · simp only [group,accepted,if_pos he,record]
+    · simp only [group,accepted,ite_eq_left he,record]
       split
       · exact Nat.succ_le_succ ih
       · exact ih.trans (Nat.le_succ _)
-    · simpa only [group,accepted,if_neg he] using ih
+    · simpa only [group,accepted,ite_eq_right he] using ih
 
 private theorem accept_all (x : Fin n) (ts : List (Key n))
     (h : ∀ t ∈ ts, t.1 ≠ x ∧ t.1 ≠ t.2) : accepted x ts = ts.length := by
@@ -65,7 +65,7 @@ private theorem accept_all (x : Fin n) (ts : List (Key n))
   | cons t ts ih =>
     obtain ⟨a,y⟩ := t
     have he : a ≠ x ∧ a ≠ y := h (a,y) (by simp)
-    rw [accepted,if_pos he,List.length_cons,ih (fun t ht => h t (List.mem_cons_of_mem _ ht))]
+    rw [accepted,ite_eq_left he,List.length_cons,ih (fun t ht => h t (List.mem_cons_of_mem _ ht))]
 
 theorem loopless_row (N : Input n) (hn : ∀ x, x ∉ N x) (x : Fin n) :
     accepted x (events (prepare N).1 x) = (events (prepare N).1 x).length := by

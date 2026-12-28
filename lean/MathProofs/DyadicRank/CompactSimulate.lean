@@ -14,11 +14,11 @@ theorem Matches.edit (h : Matches a b) {u : Pool m c} (hf : u.Fits)
   · intro j hj
     by_cases he : j = i
     · subst j
-      simp only [Demand.edit,if_pos rfl,e.here]
-    · simp only [Demand.edit,if_neg he,h.inside j hj,e.away j he]
+      simp only [Demand.edit,ite_eq_left rfl,e.here]
+    · simp only [Demand.edit,ite_eq_right he,h.inside j hj,e.away j he]
   · intro j hj
     have he : j ≠ i := by omega
-    simp only [Demand.edit,if_neg he,h.outside j hj]
+    simp only [Demand.edit,ite_eq_right he,h.outside j hj]
 
 theorem Matches.put (h : Matches a b) (hr : a.Room w) (x : Word w) :
     Matches (step a (.put w x)) (b.next (.put w x)) := by
@@ -27,25 +27,25 @@ theorem Matches.put (h : Matches a b) (hr : a.Room w) (x : Word w) :
   have hf := e.fits h.fits hr.2.1 (hr.2.2.trans (Nat.le_add_right _ _))
   have hp := e.edit.after hr.2.1
   rw [hg,add_zero] at hp
-  rw [step,insert_eq h.fits,if_pos hr,Demand.next,h.gap,h.size,← hp]
+  rw [step,insert_eq h.fits,ite_eq_left hr,Demand.next,h.gap,h.size,← hp]
   exact h.edit hf hr.2.1 e.edit
 
 theorem Matches.drop (h : Matches a b) (i : ℕ) :
     Matches (step a (.drop i)) (b.next (.drop i)) := by
   rw [step,retire_eq h.fits]
   by_cases hi : i < m
-  · rw [if_pos hi]
+  · rw [ite_eq_left hi]
     by_cases hz : a.len i = 0
-    · rw [if_pos hz]
+    · rw [ite_eq_left hz]
       exact h.idle ((h.inside i hi).trans hz)
-    · rw [if_neg hz]
+    · rw [ite_eq_right hz]
       obtain ⟨e,hp,_⟩ := close_spec h.fits hi
       have hs : b.used-b.len i = (a.close i).pos m := by
         rw [h.size,h.inside i hi]
         omega
       rw [Demand.next,hs]
       exact h.edit (close_fits h.fits hi) hi e.edit
-  · rw [if_neg hi]
+  · rw [ite_eq_right hi]
     exact h.idle (h.outside i (le_of_not_gt hi))
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction

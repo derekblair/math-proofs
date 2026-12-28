@@ -22,12 +22,12 @@ theorem group (N : Input n) (u : Colour n) (v : Fin n → ℕ) :
   refine sum_congr rfl fun i _ => ?_
   unfold total
   by_cases h : u i = false
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     refine sum_congr rfl fun x hx => ?_
-    rw [(mem_filter.mp hx).2,if_pos h]
-  · rw [if_neg h]
+    rw [(mem_filter.mp hx).2,ite_eq_left h]
+  · rw [ite_eq_right h]
     refine sum_eq_zero fun x hx => ?_
-    rw [(mem_filter.mp hx).2,if_neg h]
+    rw [(mem_filter.mp hx).2,ite_eq_right h]
 
 theorem spent (N : Input n) (d : ℕ) :
     MomentFive.records (part N (side N d) false) ≤ 3*d*arcCount (part N (side N d) false) := by
@@ -44,9 +44,9 @@ theorem spent (N : Input n) (d : ℕ) :
   rw [group,group,mul_sum]
   refine sum_le_sum fun i _ => ?_
   by_cases h : cutOff N d i = false
-  · rw [if_pos h,if_pos h]
+  · rw [ite_eq_left h,ite_eq_left h]
     exact le_of_not_gt (fun he => Bool.false_ne_true (h.symm.trans (decide_eq_true he)))
-  · simp only [if_neg h,Nat.mul_zero,le_refl]
+  · simp only [ite_eq_right h,Nat.mul_zero,le_refl]
 
 theorem residual_score (o : Order (Fin n)) (M : ℕ) {p : ℕ} (w : Sieve.Pinned.Rows n p)
     (hf : Eligible N d f) :

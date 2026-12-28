@@ -53,13 +53,13 @@ theorem lane_spec (i : Role p) : lane (row i) (row_lt i) = (i,bits (2+p)) := by
     have hc : (lower p (row (.inl j : Role p))).1 < 2^bits (2+p) := by
       rw [he]
       cases j <;> simp only [row] <;> omega
-    simp only [lane,dif_pos hc]
+    simp only [lane,dite_eq_left hc]
     rw [he]
     cases j <;> rfl
   | inr j =>
     have hc : ¬ (lower p (row (.inr j : Role p))).1 < 2^bits (2+p) := by
       rw [he]; simp only [row]; omega
-    simp only [lane,dif_neg hc]
+    simp only [lane,dite_eq_right hc]
     refine Prod.ext (congrArg Sum.inr (Fin.ext ?_)) (congrArg Prod.snd he)
     change (lower p (row (.inr j : Role p))).1 % 2^bits (2+p) = j.val
     have hv : (lower p (row (.inr j : Role p))).1 - 2^bits (2+p) = j.val := by

@@ -70,6 +70,6 @@ theorem bypass (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hm : 1 ≤ M)
     (prefer_iff o N (reduced N M w) p).mpr
       (le_min (hl.trans hg).le (le_min (hl.trans hv).le (le_min (hl.trans ha).le hl.le)))
   have hd := (MomentRediscover.keyed o N hw ha hv hg).1
-  exact ⟨hc,by rw [request,if_pos hc],by omega,blocks o hn hm hw (by omega) hu hb⟩
+  exact ⟨hc,by rw [request,ite_eq_left hc],by omega,blocks o hn hm hw (by omega) hu hb⟩
 
 end DyadicRank.MomentFive

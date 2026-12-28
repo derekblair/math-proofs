@@ -24,12 +24,12 @@ theorem route_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
   let f := pick o N M w
   by_cases h : both N (pick o N M w) = true
   · have hh := MomentIsland.loopless hn f
-    simp only [request,boundary,budget,units_eq,route,if_pos h,MomentPeel.splitCost,
+    simp only [request,boundary,budget,units_eq,route,ite_eq_left h,MomentPeel.splitCost,
       Nat.add_mul]
     exact pair_spec ((both_iff N _).mp h).1 hp
       (answer_le o (part N f false) M w)
       (five o _ (hh false) M w hm hw hp s) (five o _ (hh true) M w hm hw hp)
-  · simp only [request,boundary,budget,units_eq,route,if_neg h]
+  · simp only [request,boundary,budget,units_eq,route,ite_eq_right h]
     obtain ⟨ha,hb,hc⟩ := five o N hn M w hm hw hp s
     exact ⟨ha,hb,hc.trans (Nat.le_add_right _ _)⟩
 

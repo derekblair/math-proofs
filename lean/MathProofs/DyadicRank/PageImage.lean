@@ -14,7 +14,7 @@ variable {n : ℕ} {a : Heap n}
 def headerCode (n : ℕ) : CellCode (HeadCell n) (headBits n) where
   write x := x.val
   read z := if h : (fields n z).1 < n ∧ (fields n z).2.1 < n then some ⟨z,h⟩ else none
-  law x := by rw [dif_pos x.property]
+  law x := by rw [dite_eq_left x.property]
 
 def indexCode (n : ℕ) : CellCode (Fin n) (cursorWidth n) where
   write i := narrow _ i.val
@@ -22,7 +22,7 @@ def indexCode (n : ℕ) : CellCode (Fin n) (cursorWidth n) where
   law i := by
     have he := narrow_ok (cursorWidth n) i.val (i.isLt.trans (vertex_fit n))
     have hi := he.trans_lt i.isLt
-    rw [dif_pos hi]
+    rw [dite_eq_left hi]
     exact congrArg some (Fin.ext he)
 
 def flagCode : CellCode Bool 1 where

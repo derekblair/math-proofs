@@ -43,7 +43,7 @@ theorem reservedLimit_degree (σ : PrimeTable.Screening) (N : Input n) (M : ℕ)
       ((8*g+7) + n*(20*g+5) + m*(51*g+15)) +
       Discovery.Reservation.extra n p m u u u (u/p) + provision n (u/p) u := by
   unfold reservedLimit reservationLimit Discovery.Reservation.limit
-  rw [if_neg hp.ne']
+  rw [ite_eq_right hp.ne']
   exact Nat.add_le_add (Nat.add_le_add_right (scratchLimit_degree σ N M hp) _)
     (Discovery.Reservation.provision_le N hp)
 

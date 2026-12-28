@@ -32,10 +32,10 @@ structure Agrees (a : Source n) (s : Index n × ℕ) : Prop where
 
 theorem source_spec (N : Input n) (p : ℕ) : Agrees (source N p) (Forward.source N p) := by
   by_cases hp : p = 0
-  · rw [source,Forward.source,if_pos hp,if_pos hp]
+  · rw [source,Forward.source,ite_eq_left hp,ite_eq_left hp]
     exact ⟨rfl,start_holds _ _,narrow_ok _ 0 (by positivity),rfl⟩
   · have h := build_spec N
-    rw [source,Forward.source,if_neg hp,if_neg hp]
+    rw [source,Forward.source,ite_eq_right hp,ite_eq_right hp]
     exact ⟨h.dir,h.row.block,h.row.cursor,h.row.count⟩
 
 theorem read_eq (N : Input n) (hp : p ≠ 0) (x : Fin n) {S : Type}

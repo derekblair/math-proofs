@@ -29,7 +29,7 @@ theorem paint_fee (d : ℕ) (vs : List (Fin n)) (p : List Bool) (t : Fin n → A
       _ ≤ _ := Nat.mul_le_mul_left _ (by omega)
   | succ d ih =>
     by_cases he : vs = []
-    · rw [paint,if_pos he]
+    · rw [paint,ite_eq_left he]
       exact Nat.zero_le _
     have hk : (left vs).length+(right vs).length = vs.length := by
       rw [← List.length_append,join]
@@ -39,7 +39,7 @@ theorem paint_fee (d : ℕ) (vs : List (Fin n)) (p : List Bool) (t : Fin n → A
     have hc := Nat.add_le_add hl hr
     simp only [List.length_append,List.length_cons,List.length_nil] at hc
     rw [← Nat.add_mul,hk] at hc
-    rw [paint,if_neg he]
+    rw [paint,ite_eq_right he]
     dsimp only
     rw [Nat.add_assoc _ (2*vs.length)]
     exact (Nat.add_le_add hc (split_fee hm d p.length)).trans_eq (by ring)

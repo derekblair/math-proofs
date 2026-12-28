@@ -53,10 +53,10 @@ theorem gain (ht : Good t) (hs : t.size i ≤ t.size j) (x : Fin n) :
   · have hp : 0 < t.size i := by
       rw [← ht.length i]
       exact List.length_pos_of_mem ((ht.mem i x).mpr hi)
-    rw [if_pos hi,if_pos hi,hi]
+    rw [ite_eq_left hi,ite_eq_left hi,hi]
     simp only [splice,Function.update_self]
     exact doubles hp hs
-  · rw [if_neg hi,if_neg hi,Nat.add_zero]
+  · rw [ite_eq_right hi,ite_eq_right hi,Nat.add_zero]
     by_cases hj : t.tag x = j
     · rw [hj]
       simp only [splice,Function.update_self]

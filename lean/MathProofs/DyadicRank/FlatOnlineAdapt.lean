@@ -25,10 +25,10 @@ theorem Present.adapt_spec (h : Present b a t) (hm : m ≤ s) (hc : c ≤ d) :
     v.2.1 ≤ adaptLimit m c s d ∧ v.2.2 ≤ 2*stop 0 m c+3*stop 0 s d ∧
       ∃ q : Pool s d, Present v.1 q t ∧ ∀ i w, q.read i w = a.read i w := by
   by_cases he : s = m ∧ d = c
-  · rw [adapt,if_pos he]
+  · rw [adapt,ite_eq_left he]
     obtain ⟨rfl,rfl⟩ := he
     exact ⟨Nat.zero_le _,h.bound.trans (Nat.le_add_right _ _),a,h,fun _ _ => rfl⟩
-  rw [adapt,if_neg he]
+  rw [adapt,ite_eq_right he]
   obtain ⟨_,hu,hi,_,hf⟩ := supply (Packed.vertex_fit (stop 0 s d))
   obtain ⟨q,g,e,hr,hp⟩ := h.image.relocated hi hm (h.image.fits.bound.trans hc)
   have hl : Matches q t := by

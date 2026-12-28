@@ -42,29 +42,29 @@ theorem across_finset (d : ℕ) (h : vs.Nodup) (hx : x ∈ vs.toFinset) (hy : y 
   | zero =>
     by_cases hu : x ∈ (left vs).toFinset
     · rcases half_cases h hy with ⟨hk,hr⟩ | ⟨hk,hr⟩
-      · simp only [address,opposite,if_pos hu,if_pos hk]
+      · simp only [address,opposite,ite_eq_left hu,ite_eq_left hk]
         exact iff_of_false (by decide) hr
-      · simp only [address,opposite,if_pos hu,if_neg hk]
+      · simp only [address,opposite,ite_eq_left hu,ite_eq_right hk]
         exact iff_of_true rfl hr
     · rcases half_cases h hy with ⟨hk,_⟩ | ⟨hk,_⟩
-      · simp only [address,opposite,if_neg hu,if_pos hk]
+      · simp only [address,opposite,ite_eq_right hu,ite_eq_left hk]
         exact iff_of_true rfl hk
-      · simp only [address,opposite,if_neg hu,if_neg hk]
+      · simp only [address,opposite,ite_eq_right hu,ite_eq_right hk]
         exact iff_of_false (by decide) hk
   | succ d ih =>
     obtain ⟨hl,hr,_⟩ := shores h
     rcases half_cases h hx with ⟨hu,_⟩ | ⟨hu,hv⟩
     · rcases half_cases h hy with ⟨hy',_⟩ | ⟨hy',_⟩
-      · simp only [address,opposite,if_pos hu,if_pos hy',across_extend]
+      · simp only [address,opposite,ite_eq_left hu,ite_eq_left hy',across_extend]
         exact ih hl hu hy'
       · have hn : y ∉ opposite d (left vs) x := fun e => hy' (opposite_subset _ _ _ e)
-        simp only [address,opposite,if_pos hu,if_neg hy']
+        simp only [address,opposite,ite_eq_left hu,ite_eq_right hy']
         exact iff_of_false (by simp [across,extend]) hn
     · rcases half_cases h hy with ⟨hy',hn⟩ | ⟨hy',hz⟩
       · have he : y ∉ opposite d (right vs) x := fun e => hn (opposite_subset _ _ _ e)
-        simp only [address,opposite,if_neg hu,if_pos hy']
+        simp only [address,opposite,ite_eq_right hu,ite_eq_left hy']
         exact iff_of_false (by simp [across,extend]) he
-      · simp only [address,opposite,if_neg hu,if_neg hy',across_extend]
+      · simp only [address,opposite,ite_eq_right hu,ite_eq_right hy',across_extend]
         exact ih hr hv hz
 
 theorem across_iff (d : ℕ) (h : vs.Nodup) (hx : x ∈ vs) (hy : y ∈ vs) :

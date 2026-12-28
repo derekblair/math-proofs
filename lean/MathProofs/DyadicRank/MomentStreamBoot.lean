@@ -22,7 +22,7 @@ theorem fill_cost (ha : n*bits n < 2^A) (a : Bank) (hm : m ≤ n) :
   | succ j ih =>
     have hj : j < n := hm
     have h := ih (by omega)
-    rw [fill,dif_pos hj]
+    rw [fill,dite_eq_left hj]
     unfold price at h ⊢
     simp only [MomentPacked.Cursor.bind,set_eq _ _ _ hk]
     rw [Nat.succ_mul,← h,fieldCost]

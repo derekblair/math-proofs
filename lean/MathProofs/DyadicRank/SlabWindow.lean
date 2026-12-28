@@ -49,7 +49,7 @@ theorem store_spec (z : Word w) (hk : k+w ≤ a.size) :
     refine ⟨⟨e.size.trans hb,?_⟩,?_⟩
     · intro i h
       rw [e.same i (by omega)]
-      simp only [b,Array.getElem?_setIfInBounds,if_pos hi]
+      simp only [b,Array.getElem?_setIfInBounds,ite_eq_left hi]
       split_ifs <;> first | rfl | omega
     · have here : b[k]? = some p.2 := by simp [b,Array.getElem?_setIfInBounds,hi]
       rw [r,e.same k (by omega),here]

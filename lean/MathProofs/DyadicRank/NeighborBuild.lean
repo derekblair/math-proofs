@@ -77,9 +77,9 @@ theorem Pending.next {x : Fin n} {xs : List (Fin n)} {w : Writer n}
     simp only [Ready,view,place,bounds_set h.dir]
     by_cases e : z = x
     · subst z
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       exact hw.stores h.cursor
-    · rw [if_neg e]
+    · rw [ite_eq_right e]
       have hold := h.done z (by simp [e,hz])
       exact Stores.extend hold hw.order
 

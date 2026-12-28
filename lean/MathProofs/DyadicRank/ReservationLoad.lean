@@ -20,15 +20,15 @@ theorem bill_eq (N : Input n) (p : ℕ) :
       (Forward.price N p,surcharge N p) := by
   obtain ⟨_,he,hu,_⟩ := measure_spec N p
   by_cases hp : p = 0
-  · simp only [bill,he,Forward.price,surcharge,extra,if_pos hp]
+  · simp only [bill,he,Forward.price,surcharge,extra,ite_eq_left hp]
   obtain ⟨_,_,hv,hc,ht,_⟩ := Destination.dispatch_spec (counter n) N p (zero n)
   have hr := (Growth.source_spec N p).raw.trans (Forward.source_spec N hp).2
   have hd := (Growth.totals N p).1
-  rw [Growth.length,if_neg hp] at hd
-  simp only [host,if_neg hp,events_total,Forward.walks_eq,Forward.nodes_eq,
+  rw [Growth.length,ite_eq_right hp] at hd
+  simp only [host,ite_eq_right hp,events_total,Forward.walks_eq,Forward.nodes_eq,
     Forward.touches_eq] at hv hc ht
   unfold measure at he hu ⊢
-  simp only [bill,Forward.price,surcharge,if_neg hp,he,hu,hr,hd,hv,hc,ht]
+  simp only [bill,Forward.price,surcharge,ite_eq_right hp,he,hu,hr,hd,hv,hc,ht]
 
 def request (N : Input n) (p : ℕ) := (measure (padded N p) p).1.sink.out
 
@@ -70,7 +70,7 @@ theorem load_eq (provide : Lengths n → Banks n)
       Growth.surcharge N p + Scratch.surcharge N p + surcharge N p) := by
   have hf := (fits_iff _ N p).mpr ha
   unfold request at hf
-  simp only [load,stage_eq,request,output,replay,if_pos hf]
+  simp only [load,stage_eq,request,output,replay,ite_eq_left hf]
 
 theorem load_none_iff (provide : Lengths n → Banks n) (N : Input n) (p : ℕ) :
     load provide N p = none ↔ ¬ Enough (provide (request N p)) N p := by
@@ -78,6 +78,6 @@ theorem load_none_iff (provide : Lengths n → Banks n) (N : Input n) (p : ℕ) 
   · simp [load_eq provide h,h]
   · have hf := mt (fits_iff (provide (request N p)) N p).mp h
     unfold request at hf
-    exact ⟨fun _ => h,fun _ => by simp only [load,stage_eq,request,if_neg hf]⟩
+    exact ⟨fun _ => h,fun _ => by simp only [load,stage_eq,request,ite_eq_right hf]⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Reservation

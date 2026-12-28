@@ -34,13 +34,13 @@ theorem local_eq (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p)
     let y := MomentDomain.deliver (plan N) N M w s
     solve o N M w s = (y.1,fee o N M w + (y.2 + records N*recordRate (bits n))) := by
   unfold choose at h
-  simp only [solve,route,if_pos h,MomentTicket.meter_eq,records]
+  simp only [solve,route,ite_eq_left h,MomentTicket.meter_eq,records]
 
 theorem old_eq (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p)
     (s : Cells) (h : ¬ choose o N M w = true) :
     solve o N M w s = MomentRediscover.solve o N M w s := by
   unfold choose at h
-  simp only [solve,route,if_neg h,MomentRediscover.solve]
+  simp only [solve,route,ite_eq_right h,MomentRediscover.solve]
 
 theorem solve_iff (o : Order (Fin n)) (N : Input n) (w : Rows n p)
     (hw : ∀ j, small M (w j)) (s : Cells) :

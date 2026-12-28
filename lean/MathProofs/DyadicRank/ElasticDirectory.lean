@@ -43,14 +43,14 @@ theorem lookup_save (d : Directory) (n : ℕ) (s : Store (pageWidth n)) :
     · obtain ⟨rfl,rfl⟩ := h
       simp [save,lookup_omit,empty]
     · dsimp only [save]
-      rw [if_neg h,lookup,if_pos rfl]
+      rw [ite_eq_right h,lookup,ite_eq_left rfl]
 
 theorem lookup_other (d : Directory) (h : n ≠ m) (s : Store (pageWidth n)) :
     lookup m (save d n s) = lookup m d := by
-  have ht : lookup m (omitKey n d) = lookup m d := by rw [lookup_omit,if_neg h]
+  have ht : lookup m (omitKey n d) = lookup m d := by rw [lookup_omit,ite_eq_right h]
   dsimp only [save]
   split
   · exact ht
-  · rw [lookup,if_neg h,ht]
+  · rw [lookup,ite_eq_right h,ht]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic

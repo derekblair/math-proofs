@@ -44,7 +44,7 @@ theorem call_probes (N : Input n) (p : ℕ) (i : Fin m) (b : Bank)
     (ha : (claim m k a N p).1 ≠ none) (hb : (drop n k b i).1 = true) :
     (meterClaim m k a N p).2 + (fetch (pageWidth n) (k+i.val*pageWidth n) b).2 +
       (meterDrop n k b i).2 = 5*pageBits n + 6*cursorWidth m := by
-  rw [meterClaim_accept N p ha,fetch_probes,meterDrop_eq,hb,if_pos rfl]
+  rw [meterClaim_accept N p ha,fetch_probes,meterDrop_eq,hb,ite_eq_left rfl]
   change editProbes n m + pageWidth n + editProbes n m = _
   rw [editProbes,pageWidth_eq]
   omega

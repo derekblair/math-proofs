@@ -54,9 +54,9 @@ theorem branch (h : (rows N s t).card ≤ q) (g : (rows N t s).card ≤ q)
         exact Nat.add_le_add_left hz _
     have hx : X ≤ (if B = ∅ then X else 0) + (if B = A then X else 0) := by
       rcases hh with e|e
-      · rw [if_pos e]
+      · rw [ite_eq_left e]
         exact Nat.le_add_right _ _
-      · rw [if_pos e]
+      · rw [ite_eq_left e]
         exact Nat.le_add_left _ _
     have hm : Y ≤ factor q a * Y := by
       simpa only [Nat.one_mul] using Nat.mul_le_mul_right Y (factor_pos q a)
@@ -73,7 +73,7 @@ theorem branch (h : (rows N s t).card ≤ q) (g : (rows N t s).card ≤ q)
       (cap_mono k q d (show (A \ B).card ≤ a by omega))
     have hf := active_fan (a := a) h g B (A \ B) (by rw [he.1,ha])
       (show 0 < a by omega)
-    simp only [if_neg hn,if_neg hn',Nat.zero_add]
+    simp only [ite_eq_right hn,ite_eq_right hn',Nat.zero_add]
     exact ht.trans ((Nat.succ_le_succ (Nat.add_le_add_left
       (Nat.mul_le_mul hf (Nat.succ_le_succ (Nat.succ_le_succ hw))) _)).trans
         (proper (factor_pos q a) hy))

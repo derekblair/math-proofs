@@ -50,7 +50,7 @@ theorem forced (o : Order (Fin n)) (N : Input n) {w : Rows n p}
   have ht : ¬ choose o N M w = true := fun h => (not_le.mpr hi)
     (((prefer_iff o N (reduced N M w) p).mp h).trans
       ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))))
-  rw [request,if_neg ht]
+  rw [request,ite_eq_right ht]
   exact (MomentRediscover.keyed o N hw ha hb hu).1
 
 end DyadicRank.MomentFive

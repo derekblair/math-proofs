@@ -40,8 +40,8 @@ theorem bump_reserve (i k cap : Word D) :
   dsimp only
   rw [BufferStack.reserve_spec cap.isLt i.isLt k.isLt]
   by_cases h : i.val+k.val ≤ cap.val
-  · rw [if_pos h,if_pos (ht.mpr h),hv h,hc,two_mul]
-  · rw [if_neg h,if_neg (mt ht.mp h)]
+  · rw [ite_eq_left h,ite_eq_left (ht.mpr h),hv h,hc,two_mul]
+  · rw [ite_eq_right h,ite_eq_right (mt ht.mp h)]
 
 structure Store (n : ℕ) where
   mem : Table n

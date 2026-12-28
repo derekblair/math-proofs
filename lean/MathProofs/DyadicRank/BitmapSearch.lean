@@ -48,13 +48,13 @@ private theorem step {a : Array Bool} {k : ℕ} {b i j : Word D}
     Trail a k (if a[i.val]? = some false then b else j).val j.val := by
   have hl := h.lo
   by_cases he : a[i.val]? = some false
-  · rw [if_pos he]
+  · rw [ite_eq_left he]
     refine ⟨by omega,by omega,?_,h.pending⟩
     intro t ht hu
     by_cases e : t = i.val
     · rw [e]; exact he
     exact h.clear t ht (by omega)
-  · rw [if_neg he]
+  · rw [ite_eq_right he]
     refine ⟨le_rfl,by omega,fun _ _ _ => by omega,?_⟩
     intro t ht
     have hp := h.pending t ht
@@ -78,17 +78,17 @@ private theorem scan_spec (a : Array Bool) (k : Word D) (ha : a.size < 2^D)
     rw [narrow_ok _ _ ha] at ht he
     simp only [scan,ht,before_spec,decide_eq_true_eq]
     by_cases hr : b.val+k.val ≤ a.size
-    · rw [if_pos hr,he hr]
+    · rw [ite_eq_left hr,he hr]
       by_cases hc : i.val < b.val+k.val
-      · rw [if_pos hc]
+      · rw [ite_eq_left hc]
         let j := (advance D i.val 1).1
         have hj : j.val = i.val+1 := (advance_spec (L := D) (x := i.val) (y := 1) (by omega)).2
         exact back (ih _ j (step h hc hj) (by omega) (by omega)) hj
-      · rw [if_neg hc]
+      · rw [ite_eq_right hc]
         have eq := le_antisymm h.hi (le_of_not_gt hc)
         rw [eq] at h
         exact ⟨hi,fun _ => ⟨⟨hr,h.clear⟩,eq⟩,fun t ht' => ⟨rfl,h.pending t ht'⟩⟩
-    · rw [if_neg hr]
+    · rw [ite_eq_right hr]
       refine ⟨hi,by simp,?_⟩
       intro t ht'
       exact (hr ((Nat.add_le_add_right (h.pending t ht') _).trans ht'.1)).elim

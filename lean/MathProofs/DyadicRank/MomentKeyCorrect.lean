@@ -33,9 +33,9 @@ theorem draw_correct (N : Input n) (E : I → I → Prop) (he : ∀ i, ¬E i i)
       exact hm i x (by rw [← halves_union vs]; exact mem_union_right _ hi)
     simp only [plan,draw,build]
     by_cases ha : A = ∅
-    · rw [if_pos ha,if_pos ha]
+    · rw [ite_eq_left ha,ite_eq_left ha]
       exact ⟨rfl,rfl⟩
-    rw [if_neg ha,if_neg ha]
+    rw [ite_eq_right ha,ite_eq_right ha]
     refine same_loop (splits_perm A) _ _ fun B => ?_
     obtain ⟨hs,hv,hc⟩ := palette_spec hl hr (halves_union vs) B (A \ B)
     refine same_tuples hu hs hv hc _ _ fun a => ?_

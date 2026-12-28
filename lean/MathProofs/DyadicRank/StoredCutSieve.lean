@@ -64,9 +64,9 @@ theorem eliminate (w : Fin p → V → Scalar I K) (F : List (V → Scalar I K) 
       refine ih (a := a+a+1) (mergeRole w i) F ?_ hg (fun zs hl => hf zs (by omega))
       intro k x
       by_cases he : i = k
-      · rw [mergeRole,if_pos he]
+      · rw [mergeRole,ite_eq_left he]
         exact (hw 0 x).mul (hw k.succ x)
-      · rw [mergeRole,if_neg he,one_mul]
+      · rw [mergeRole,ite_eq_right he,one_mul]
         exact (hw k.succ x).raise (by omega)
     have hm := total univ (fun i => StoredJet.eliminate j (mergeRole w i) F) (fun i _ => tail i)
     rw [card_univ,Fintype.card_fin] at hm

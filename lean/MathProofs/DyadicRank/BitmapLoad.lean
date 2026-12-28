@@ -27,7 +27,7 @@ theorem acquire_reject (ha : Valid a) (i : ℕ) (N : Input n) (p : ℕ) :
   · have ht := (test_iff ha i _).mpr h
     simp [acquire,load,Reservation.stage_eq,ht,h]
   · have hf := mt (test_iff ha i (request N p)).mp h
-    exact ⟨fun _ => h,fun _ => by simp only [acquire,load,Reservation.stage_eq,if_neg hf]⟩
+    exact ⟨fun _ => h,fun _ => by simp only [acquire,load,Reservation.stage_eq,ite_eq_right hf]⟩
 
 theorem acquire_spec (ha : Valid a) (h : Available a i (request N p)) :
     ∃ b t, acquire a i N p = (some (fees N p),b) ∧ Placed a b i t N p ∧
@@ -35,7 +35,7 @@ theorem acquire_spec (ha : Valid a) (h : Available a i (request N p)) :
   have hs := found ha h
   obtain ⟨hv,hr⟩ := hs.room ha
   have hw := Pool.fill_spec hv hr
-  simp only [acquire,load,Reservation.stage_eq,if_pos ((test_iff ha i _).mpr h)]
+  simp only [acquire,load,Reservation.stage_eq,ite_eq_left ((test_iff ha i _).mpr h)]
   exact ⟨_,_,rfl,placed ha hs hw,rfl⟩
 
 theorem acquire_iff (ha : Valid a) (i : ℕ) (N : Input n) (p : ℕ) :

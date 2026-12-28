@@ -33,21 +33,21 @@ theorem step_spec (h : a.Fits) (op : Op) :
         rw [eq,hg] at hl
         omega
       exact (ha j hn v).trans he
-    · rw [step,insert_eq h,if_neg hr]
+    · rw [step,insert_eq h,ite_eq_right hr]
       exact ⟨h,fun _ _ _ he _ => he⟩
   | drop k =>
     rw [step,retire_eq h]
     by_cases hk : k < m
-    · rw [if_pos hk]
+    · rw [ite_eq_left hk]
       by_cases hz : a.len k = 0
-      · rw [if_pos hz]
+      · rw [ite_eq_left hz]
         exact ⟨h,fun _ _ _ he _ => he⟩
-      · rw [if_neg hz]
+      · rw [ite_eq_right hz]
         refine ⟨close_fits h hk,?_⟩
         intro j v x he hn
         have hj : j ≠ k := fun e => hn (by rw [e])
         exact ((close_spec h hk).1.read hj v).trans he
-    · rw [if_neg hk]
+    · rw [ite_eq_right hk]
       exact ⟨h,fun _ _ _ he _ => he⟩
 
 theorem held (h : a.Fits) {x : Word w} (he : a.read i w = some x)

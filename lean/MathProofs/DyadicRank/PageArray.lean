@@ -38,7 +38,7 @@ theorem Inventory.away (h : Inventory s xs) (ne : j ≠ i) (a : Heap n) (u : Fre
     (s.edit i a u).atPage j = s.atPage j := by
   have hi := i.isLt.trans_eq h.size.symm
   have hn : j.val ≠ i.val := fun e => ne (Fin.ext e)
-  simp only [Pages.edit,Pages.atPage,Array.getElem?_setIfInBounds,if_pos hi]
+  simp only [Pages.edit,Pages.atPage,Array.getElem?_setIfInBounds,ite_eq_left hi]
   split_ifs <;> first | rfl | omega
 
 theorem Inventory.edit (h : Inventory s xs) {ys : List (Fin m)} {u : FreeStack m}

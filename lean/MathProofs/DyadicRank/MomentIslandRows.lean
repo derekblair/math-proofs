@@ -25,7 +25,7 @@ theorem row_of_mem {X : Finset (Fin n)} {a : Fin n}
     X ∈ rows N (univ.filter fun x => f x = b) univ := by
   obtain ⟨x,_,rfl⟩ := mem_image.mp hx
   have he := ((mem_part N f b x a).mp (List.mem_toFinset.mp (mem_inter.mp ha).1)).2
-  exact mem_image.mpr ⟨x,mem_filter.mpr ⟨mem_univ _,he⟩,by rw [part,if_pos he]⟩
+  exact mem_image.mpr ⟨x,mem_filter.mpr ⟨mem_univ _,he⟩,by rw [part,ite_eq_left he]⟩
 
 theorem blocks (hb : Blocks (rows N (univ.filter fun x => f x = b) univ)) :
     Blocks (rows (part N f b) univ univ) := by

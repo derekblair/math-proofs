@@ -31,11 +31,11 @@ theorem placeWord_spec {w : ℕ} (m c : ℕ) (b : Bank) (x : Word w) :
   · obtain ⟨hp,hc⟩ := total_spec c b i
     obtain ⟨hr,hs,hd⟩ := openGap_spec m c i (tally 0 c b i).1 z b x
     unfold i z at he
-    simp only [if_pos he]
+    simp only [ite_eq_left he]
     rw [hp]
     exact ⟨rfl,hr,hs,add_cost (add_cost (add_cost ha hb) hc) hd⟩
   · unfold i z at he
-    simp only [if_neg he]
+    simp only [ite_eq_right he]
     exact ⟨rfl,rfl,rfl,add_cost ha hb⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool

@@ -31,7 +31,7 @@ theorem build_size (d : ℕ) (vs : List V) (A : Finset I) (M : I → V → Prop)
     have h₂ : (right vs).length ≤ 2^d := by simp only [right,List.length_drop]; omega
     have hp := card_pos.mpr (nonempty_iff_ne_empty.mpr he)
     have ha : A.card = A.card-1+1 := by omega
-    rw [build,if_neg he,size_gather,ha]
+    rw [build,ite_eq_right he,size_gather,ha]
     refine sum_jobs A r d (A.card-1) _ fun B hb => ?_
     refine branch hx hy d ha B hb _ fun u => ?_
     rw [size]

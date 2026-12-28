@@ -48,6 +48,6 @@ theorem keep (o : Order (Fin n)) (N : Input n) (S : Finset (Fin n)) (M : ℕ) (w
     winner o N S M w = call o N M w := by
   have he := hs.trans (Nat.le_add_right _ (scores o N S (colour N S) M w))
   have h := mt (price_iff (closed N S) o M w).mp (not_lt.mpr he)
-  rw [winner,best,pick,if_neg h]
+  rw [winner,best,pick,ite_eq_right h]
 
 end DyadicRank.MomentSep

@@ -43,23 +43,23 @@ theorem scan_eq (n p d w c t : ℕ) :
   ring
 
 theorem extra_zero (n p d w c t : ℕ) : extra n p d w c t 0 = 17*cursorWidth n+3 := by
-  simp only [extra,if_neg (Nat.lt_irrefl 0),headWidth,dataWidth]
+  simp only [extra,ite_eq_right (Nat.lt_irrefl 0),headWidth,dataWidth]
   ring
 
 theorem surcharge_le (N : Input n) (p : ℕ) : surcharge N p ≤ limit N p := by
   by_cases hp : p = 0
-  · simp only [limit,if_pos hp,le_refl]
+  · simp only [limit,ite_eq_left hp,le_refl]
   have he := (Packed.counts_degree N (Nat.pos_of_ne_zero hp)).1
   have hd := Linked.arcs_le N
   have hc := Linked.nodes_le N
   have ht := touched_le N
-  simp only [limit,surcharge,extra,if_neg hp]
+  simp only [limit,surcharge,extra,ite_eq_right hp]
   refine Nat.add_le_add (Nat.add_le_add_left (Nat.mul_le_mul_right _ he) _) ?_
   by_cases h : 0 < (eligible N p).card
-  · rw [if_pos h,if_pos (h.trans_le he)]
+  · rw [ite_eq_left h,ite_eq_left (h.trans_le he)]
     simp only [scanFeeExtra,scanFee]
     gcongr
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     exact Nat.zero_le _
 
 end DyadicRank.Sieve.Pinned.Discovery.Reservation

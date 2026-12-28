@@ -41,7 +41,7 @@ theorem Tracks.put (h : Tracks w xs c) (x : α) (hs : (xs.push x).size ≤ c.val
     rw [Array.size_push] at hs hi
     have ha : xs.size < w.data.size := by rw [h.size]; exact hs
     change (w.data.setIfInBounds w.pos.val x)[i]? = _
-    rw [h.cursor,Array.getElem?_setIfInBounds,if_pos ha,Array.getElem?_push]
+    rw [h.cursor,Array.getElem?_setIfInBounds,ite_eq_left ha,Array.getElem?_push]
     by_cases he : i = xs.size
     · subst i
       simp

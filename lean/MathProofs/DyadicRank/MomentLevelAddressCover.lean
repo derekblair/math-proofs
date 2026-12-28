@@ -23,19 +23,19 @@ theorem separating_level (d : ℕ) (vs : List (Fin n)) (h : vs.Nodup)
       · have ht : (left vs).length ≤ 2^d := by simp only [left,List.length_take]; omega
         obtain ⟨j,hj,he⟩ := ih (left vs) hl ht hu hw
         refine ⟨j+1,Nat.succ_lt_succ hj,?_⟩
-        rw [opposite,if_pos hu]
+        rw [opposite,ite_eq_left hu]
         exact he
       · refine ⟨0,Nat.succ_pos _,?_⟩
-        rw [opposite,if_pos hu]
+        rw [opposite,ite_eq_left hu]
         exact hw
     · rcases half_cases h hy with ⟨hw,_⟩ | ⟨_,hw⟩
       · refine ⟨0,Nat.succ_pos _,?_⟩
-        rw [opposite,if_neg hu]
+        rw [opposite,ite_eq_right hu]
         exact hw
       · have ht : (right vs).length ≤ 2^d := by simp only [right,List.length_drop]; omega
         obtain ⟨j,hj,he⟩ := ih (right vs) hr ht hv hw
         refine ⟨j+1,Nat.succ_lt_succ hj,?_⟩
-        rw [opposite,if_neg hu]
+        rw [opposite,ite_eq_right hu]
         exact he
 
 theorem address_match (o : Order (Fin n)) (hne : x ≠ y) :

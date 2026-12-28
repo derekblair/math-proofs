@@ -37,17 +37,17 @@ theorem follow_spec (b : Ptr n) (j : Fin n) (m : ℕ) (p : Ptr n) (ha : stop k n
       obtain ⟨e,r⟩ := putTag_spec x j ha
       by_cases h : m = 0
       · obtain ⟨u,v⟩ := putLink_spec x b (ha.trans_eq e.size.symm)
-        simp only [follow,if_pos h]
+        simp only [follow,ite_eq_left h]
         refine ⟨e.trans u,?_,?_⟩
         · rw [v,r]
-          simp only [walked,trail,if_pos h]
-        · simp only [walked,trail,if_pos h,Nat.one_mul]
+          simp only [walked,trail,ite_eq_left h]
+        · simp only [walked,trail,ite_eq_left h,Nat.one_mul]
       · obtain ⟨u,v,c⟩ := ih ((see k n (putTag k x j a)).link x) (ha.trans_eq e.size.symm)
-        simp only [follow,if_neg h]
+        simp only [follow,ite_eq_right h]
         refine ⟨e.trans u,?_,?_⟩
         · rw [v,r]
-          simp only [walked,trail,if_neg h]
+          simp only [walked,trail,ite_eq_right h]
         · rw [c,r]
-          simp only [walked,trail,if_neg h,Nat.succ_mul]
+          simp only [walked,trail,ite_eq_right h,Nat.succ_mul]
 
 end DyadicRank.MomentPacked

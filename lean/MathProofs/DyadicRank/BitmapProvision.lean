@@ -67,7 +67,7 @@ theorem provision_spec (h : Ports n P) :
   obtain ⟨hl,hr,hf⟩ := stock_spec h
   let b : Reservation.Banks n := ⟨(stock n P).1,hl.trans_lt h.1,hr.trans_lt h.2⟩
   refine ⟨init b P.slots,?_,⟨init_valid _ _,?_,?_,?_,?_⟩,?_⟩
-  · simp only [provision,if_pos h,fill_eq false _ 1 _ h.1,fill_eq false _ 1 _ h.2,
+  · simp only [provision,ite_eq_left h,fill_eq false _ 1 _ h.1,fill_eq false _ 1 _ h.2,
       fill_eq (none : Option (Ticket n)) _ (ticketBits n) _ (vertex_fit P.slots),
       init,b,hl,hr,hf,setupFee]
   · simp [init]

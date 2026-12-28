@@ -56,7 +56,7 @@ theorem inherited (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (M : ℕ) (w : Row
 theorem plan_stair (hu : MomentTwin.Undirected N) (hn : ∀ x, x ∉ N x)
     (ht : Two N) (h : Stair o N f r) (M : ℕ) (w : Rows n 3) :
     (plan o N M w).units ≤ 8*Arena.entries N := by
-  rw [plan,if_pos ((two_iff hn).mpr ht)]
+  rw [plan,ite_eq_left ((two_iff hn).mpr ht)]
   obtain ⟨he,hz⟩ := staircase hu hn h M w
   have hr := h.large
   have hv := h.nonempty

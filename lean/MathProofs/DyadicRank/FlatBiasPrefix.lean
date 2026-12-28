@@ -23,7 +23,7 @@ theorem biased_prefix (h : Valid v t) (ha : k+B+1 = 2^A) (hf : positive front)
     have hu : v.data.size ≤ B := (le_max_left _ _).trans (f.size.symm.trans_le hs)
     have he := biased_action h hu hx hs
     have hi := ih e hy hb
-    simp only [List.cons_append,biasedRun,biased_step h hu ha hx,if_pos hs,he,hi,
+    simp only [List.cons_append,biasedRun,biased_step h hu ha hx,ite_eq_left hs,he,hi,
       execute,drive,rowsUsed,Nat.add_mul,← guard_linear v op A]
     congr 1
     omega
@@ -44,6 +44,6 @@ theorem biased_stop (h : Valid v t) (ha : k+B+1 = 2^A) (hb : v.data.size ≤ B)
   | cons op os =>
     have hx := (Online.split_step (t := t) hr).1
     have hz : ¬(edit v op).1.2.data.size ≤ B := Nat.not_le_of_lt hs
-    simp only [biasedRun,biased_step h hb ha hx,if_neg hz,lastScans,lastRows,← guard_linear,ranAll]
+    simp only [biasedRun,biased_step h hb ha hx,ite_eq_right hz,lastScans,lastRows,← guard_linear,ranAll]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool

@@ -59,7 +59,7 @@ on how often a new key survives the stamps. -/
 theorem staged_comparison (N : Input n) (hp : 0 < p) (R : ℕ) :
     Forward.price N p + surcharge N p ≤ Neighbor.price N p R ↔
       fee n (Linked.arcs N) (counts (Linked.arcs N)) ≤ Forward.spoolFee n R (rawCount N) := by
-  rw [Forward.price_gap N hp R,surcharge_eq,length,if_neg hp.ne']
+  rw [Forward.price_gap N hp R,surcharge_eq,length,ite_eq_right hp.ne']
   omega
 
 end DyadicRank.Sieve.Pinned.Discovery.Growth

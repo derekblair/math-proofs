@@ -21,9 +21,9 @@ theorem biased_guard (ha : k+B+1 = 2^A) (m c : ℕ) :
   refine ⟨?_,rfl⟩
   unfold stop base
   by_cases he : k+m*cursorWidth c+c < 2^A
-  · rw [if_pos he]
+  · rw [ite_eq_left he]
     exact iff_of_true (fun e => by cases e) (by omega)
-  · rw [if_neg he]
+  · rw [ite_eq_right he]
     exact iff_of_false (fun h => h rfl) (by omega)
 
 def biasedStep (A k : ℕ) (v : Deck) : Op → (Bool × Deck) × ℕ

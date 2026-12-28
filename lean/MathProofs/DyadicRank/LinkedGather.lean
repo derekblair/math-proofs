@@ -77,13 +77,13 @@ theorem fold_spec (x : Fin n) (ts : List (Key n)) (hd : ts.Nodup)
       ⟨ih.1.width,ih.1.order,ih.1.count,ih.1.links,ih.1.back⟩
     by_cases he : a ≠ x ∧ a ≠ y
     · have hd' := (ids_le (group_nodup x ((a,y)::ts) hd y)).trans_lt (Packed.vertex_fit n)
-      rw [group,if_pos he,read_record,if_pos rfl,List.length_cons] at hd'
+      rw [group,ite_eq_left he,read_record,ite_eq_left rfl,List.length_cons] at hd'
       have hi : s.nodes.size < 2^Packed.headWidth n :=
         ih.2.2.trans_lt ((accepted_le x ts).trans_lt (pairs_fit ht))
-      simp only [List.foldr_cons,visit,if_pos he,group,accepted,List.length_cons]
+      simp only [List.foldr_cons,visit,ite_eq_left he,group,accepted,List.length_cons]
       refine ⟨hs.insert a y hd' hi,congrArg Nat.succ ih.2.1,?_⟩
       simp only [insertNode,Array.size_push,ih.2.2]
-    · simp only [List.foldr_cons,visit,if_neg he,group,accepted,List.length_cons]
+    · simp only [List.foldr_cons,visit,ite_eq_right he,group,accepted,List.length_cons]
       exact ⟨hs,congrArg Nat.succ ih.2.1,ih.2.2⟩
 
 theorem gather_spec (b : Panel n) (x : Fin n) (hd : (events b x).Nodup)

@@ -92,31 +92,31 @@ theorem take_spec (x : Fin n) (ys : List (Fin n)) (a : Buffer n)
   | cons y ys ih =>
     let b := ys.foldr (takeKey x) a
     by_cases hy : y ∈ ys
-    · rw [keep,if_pos hy] at hp
+    · rw [keep,ite_eq_left hy] at hp
       have hb : Written x ys a b := ih hp
-      have eq : mark b.marks y = tag x := by rw [hb.stamps,if_pos hy]
+      have eq : mark b.marks y = tag x := by rw [hb.stamps,ite_eq_left hy]
       change Written x (y::ys) a (takeKey x y b)
-      rw [takeKey,if_pos eq]
+      rw [takeKey,ite_eq_left eq]
       refine ⟨hb.size,?_,?_,?_⟩
       · intro z
         by_cases hz : z = y
         · subst z
           simp [eq]
         · simp [hb.stamps,hz]
-      · rw [keep,if_pos hy,hb.order]
-      · rw [keep,if_pos hy,hb.endPos]
-    · rw [keep,if_neg hy,List.length_cons,← add_assoc] at hp
+      · rw [keep,ite_eq_left hy,hb.order]
+      · rw [keep,ite_eq_left hy,hb.endPos]
+    · rw [keep,ite_eq_right hy,List.length_cons,← add_assoc] at hp
       have hb : Written x ys a b := ih (by omega)
-      have eq : mark b.marks y ≠ tag x := by rw [hb.stamps,if_neg hy]; exact hf y
+      have eq : mark b.marks y ≠ tag x := by rw [hb.stamps,ite_eq_right hy]; exact hf y
       have hi : b.pos.val+1 < 2^headWidth n := by rw [hb.endPos]; exact hp
       change Written x (y::ys) a (takeKey x y b)
-      rw [takeKey,if_neg eq]
+      rw [takeKey,ite_eq_right eq]
       refine ⟨by simp [hb.size],?_,?_,?_⟩
       · intro z
         simp only [mark_set hb.size,hb.stamps,List.mem_cons]
         by_cases hz : z = y <;> simp [hz]
       · simp [keep,hy,hb.order]
       · change (advance (headWidth n) b.pos.val 1).1.val = _
-        rw [(advance_spec hi).2,hb.endPos,keep,if_neg hy,List.length_cons,add_assoc]
+        rw [(advance_spec hi).2,hb.endPos,keep,ite_eq_right hy,List.length_cons,add_assoc]
 
 end DyadicRank.Sieve.Pinned.Discovery.Neighbor

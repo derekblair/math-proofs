@@ -32,7 +32,7 @@ def zeroFee (n : ℕ) := 1+n*2+n*n*(height n+5)
 
 theorem discover_zero (N : Input n) : (discover N 0).2 = zeroFee n := by
   rw [discover_cost]
-  simp only [host,stage,if_true,sum_const,card_univ,Fintype.card_fin,Nat.nsmul_eq_mul,
+  simp only [host,stage,ite_true,sum_const,card_univ,Fintype.card_fin,Nat.nsmul_eq_mul,
     zero_add,zeroFee]
   ring
 
@@ -48,7 +48,7 @@ theorem discover_positive (N : Input n) {p : ℕ} (hp : 0 < p) :
       (∑ x, (keys b.1 x).length)*(height n+4) +
       walks N * walkRate n + touchedCount b.1 * testRate n p := by
   rw [discover_cost,← events_total]
-  simp only [host,stage,if_neg hp.ne',touchedCount,events]
+  simp only [host,stage,ite_eq_right hp.ne',touchedCount,events]
   rw [sum_rates]
   simp only [add_assoc]
 
@@ -60,8 +60,8 @@ def limit (N : Input n) (p : ℕ) :=
 theorem discover_le (N : Input n) (p : ℕ) : (discover N p).2 ≤ limit N p := by
   by_cases h : p = 0
   · subst p
-    simpa only [limit,if_true] using (discover_zero N).le
-  rw [discover_positive N (Nat.pos_of_ne_zero h),limit,if_neg h]
+    simpa only [limit,ite_true] using (discover_zero N).le
+  rw [discover_positive N (Nat.pos_of_ne_zero h),limit,ite_eq_right h]
   refine Nat.add_le_add ?_ (Nat.mul_le_mul_right _ (touched_le N))
   apply Nat.add_le_add_right
   refine Nat.add_le_add ?_ (Nat.mul_le_mul_right _ (keys_bound N))

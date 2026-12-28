@@ -39,7 +39,7 @@ theorem Ready.reach_spec (h : Ready b) (e : Word A) (fuel : ℕ)
   | succ fuel ih =>
     simp only [reach,before_spec,decide_eq_true_eq]
     by_cases hc : b.cap.val < e.val
-    · rw [if_pos hc]
+    · rw [ite_eq_left hc]
       obtain ⟨hv,g,hd,hj⟩ := h.expand_spec ((Nat.succ_le_of_lt hc).trans_lt e.isLt)
       have r := ih hv (by rw [hj]; omega)
       refine ⟨r.ready,g.trans r.ext,r.fits,r.bound.trans ?_,?_,?_⟩
@@ -51,7 +51,7 @@ theorem Ready.reach_spec (h : Ready b) (e : Word A) (fuel : ℕ)
         rw [hj,Nat.succ_mul b.meter.requests] at ht
         change A+1+(reach e fuel (expand b)).2+b.meter.requests*(A+1) = _
         omega
-    · rw [if_neg hc]
+    · rw [ite_eq_right hc]
       exact ⟨h,Extension.refl b,le_of_not_gt hc,le_max_left _ _,le_rfl,by ring⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical

@@ -37,10 +37,10 @@ theorem compare (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) :
       MomentIsland.entries N (side o)
     have hl := ha false
     have hr := ha true
-    rw [units,if_pos ht]
+    rw [units,ite_eq_left ht]
     unfold MomentFive.units
     omega
-  · rw [units,if_neg ht]
+  · rw [units,ite_eq_right ht]
     have he := (MomentFive.base o N M w).2
     omega
 

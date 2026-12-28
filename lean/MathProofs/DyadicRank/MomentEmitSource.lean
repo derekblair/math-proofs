@@ -24,7 +24,7 @@ theorem tip_attained {i : I} (he : ∀ j, ¬E j i) {s : Finset V} {x : V} (hx : 
   have hu : x ∈ eligibleAt N E s M i :=
     mem_filter.mpr ⟨hx,hm,fun h => (he i h).elim⟩
   have hs : ({i} : Finset I) ≠ ∅ := nonempty_iff_ne_empty.mp ⟨i,mem_singleton_self i⟩
-  rw [tip,if_neg hs,if_pos (card_singleton i)]
+  rw [tip,ite_eq_right hs,ite_eq_left (card_singleton i)]
   refine le_trans ?_ (member_peak (mem_singleton_self i) _)
   exact Nat.succ_le_succ (member_peak hu (fun y => Tape.Formula.leaf (i,y)))
 
@@ -36,13 +36,13 @@ theorem source_slate {s t : Finset V} {B C : Finset I} {i : I} {x : V}
   have hc : C ≠ ∅ := nonempty_iff_ne_empty.mp ⟨i,hi⟩
   have hu : tint N s B x ∈ colors N s t B C := by
     by_cases hb : B = ∅
-    · rw [tint,if_pos hb]
+    · rw [tint,ite_eq_left hb]
       exact MomentShore.blank _ _ _ _ _
-    rw [tint,if_neg hb,colors,if_neg (not_or.mpr ⟨hb,hc⟩)]
+    rw [tint,ite_eq_right hb,colors,ite_eq_right (not_or.mpr ⟨hb,hc⟩)]
     exact mem_insert_of_mem (mem_union_right _ (mem_image_of_mem _ hx))
   let a : I → ↥(colors N s t B C) := fun _ => ⟨_,hu⟩
   unfold slates
   refine ⟨_,mem_image_of_mem _ (mem_univ a),?_⟩
-  exact (if_pos (mem_union_right B hi)).symm
+  exact (ite_eq_left (mem_union_right B hi)).symm
 
 end DyadicRank.MomentEmit

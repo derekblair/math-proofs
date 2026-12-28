@@ -41,11 +41,11 @@ theorem dispatch_spec (hn : ∀ x, x ∉ N x) (hm : 1 ≤ M)
   unfold Served dispatch
   unfold plan at hz ⊢
   by_cases h : 1 < (hubs N).card
-  · simp only [if_pos h] at hz ⊢
+  · simp only [ite_eq_left h] at hz ⊢
     have hb : base N ≤ z := (le_max_left _ _).trans hz
     obtain ⟨ha,ht,hc⟩ := priced hn hm hw hp hz s
     exact ⟨ha,ht,include_search (M := M) (p := p) hb hc (le_max_left _ _)⟩
-  · simp only [if_neg h] at hz ⊢
+  · simp only [ite_eq_right h] at hz ⊢
     cases he : findHub N with
     | none =>
       rw [he] at hz

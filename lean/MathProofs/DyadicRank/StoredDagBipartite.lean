@@ -20,12 +20,12 @@ theorem entries (S : Finset (Fin n)) :
   rw [Arena.entries,← sum_add_sum_compl S]
   have h₁ : (∑ x ∈ S, (across S x).length) = S.card*Sᶜ.card := by
     calc
-      _ = ∑ _x ∈ S, Sᶜ.card := sum_congr rfl fun x hx => by rw [across,if_pos hx,length_toList]
+      _ = ∑ _x ∈ S, Sᶜ.card := sum_congr rfl fun x hx => by rw [across,ite_eq_left hx,length_toList]
       _ = _ := by rw [sum_const,Nat.nsmul_eq_mul]
   have h₂ : (∑ x ∈ Sᶜ, (across S x).length) = Sᶜ.card*S.card := by
     calc
       _ = ∑ _x ∈ Sᶜ, S.card := sum_congr rfl fun x hx => by
-        rw [across,if_neg (mem_compl.mp hx),length_toList]
+        rw [across,ite_eq_right (mem_compl.mp hx),length_toList]
       _ = _ := by rw [sum_const,Nat.nsmul_eq_mul]
   rw [h₁,h₂]
   ring

@@ -53,7 +53,7 @@ theorem sendElastic_spec (h : s.Fits)
   refine ⟨(Elastic.claim_spec h N p).1,sendProfile M (pay extra y),(b.retire s.next).2,
     ?_,hz,hs,hf,ht,Elastic.retire_live hb _,hk⟩
   obtain ⟨hv',hd'⟩ := Elastic.meters b s.next
-  rw [if_pos hne] at hv' hd'
+  rw [ite_eq_left hne] at hv' hd'
   rw [he] at hv'
   change sendElastic b s.next σ M w (fees N p) fee = _
   simp only [sendElastic,hv',hd']

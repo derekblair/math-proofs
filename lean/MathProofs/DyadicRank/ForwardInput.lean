@@ -57,7 +57,7 @@ def source (N : Input n) (p : ℕ) : Index n × ℕ :=
 
 theorem source_spec (N : Input n) {p : ℕ} (hp : p ≠ 0) :
     Installed (mirror N) (source N p).1 ∧ (source N p).2 = rawCount N := by
-  rw [source,if_neg hp]
+  rw [source,ite_eq_right hp]
   exact index_spec N
 
 end DyadicRank.Sieve.Pinned.Discovery.Forward

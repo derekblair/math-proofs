@@ -50,7 +50,7 @@ theorem read_eq (t : ℕ) (P : Plan n) (hk : 1 ≤ k) {i : ℕ} (hi : i ≤ k) :
   have h : i-1 < (pack k t (table k t P)).size := by
     rw [pack,Array.size_ofFn]
     exact hj
-  rw [read,field,dif_pos h]
+  rw [read,field,dite_eq_left h]
   simp only [pack,Array.getElem_ofFn]
   rw [Arena.narrow_ok _ _ ((entry_le t k P hj).trans_lt (Batch.lt_two_pow t))]
   cases i with

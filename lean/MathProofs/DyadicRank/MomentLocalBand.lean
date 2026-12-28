@@ -46,10 +46,10 @@ theorem mass_band (h : band N d vs) (k : ℕ) (hk : 2 ≤ k) :
     rw [band] at h
     rw [tax]
     by_cases he : letters N vs = 1
-    · rw [if_pos he] at h ⊢
+    · rw [ite_eq_left he] at h ⊢
       rw [mass_blank he,ih h.1,ih h.2,pow_succ 2 d]
       omega
-    · rw [if_neg he] at h ⊢
+    · rw [ite_eq_right he] at h ⊢
       have hx : extra (k-1) = k := by unfold extra; split <;> omega
       have hb : 1 ≤ letters N vs ^ k := pow_pos (letters_pos N vs) _
       simp only [mass,hx,mass_quiet h.1,mass_quiet h.2]

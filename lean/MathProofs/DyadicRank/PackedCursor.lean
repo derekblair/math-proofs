@@ -93,7 +93,7 @@ theorem walk_spec (q L : ℕ) (neg : Word b) (code : List (Block p)) (a : Table 
         (by rw [ha.2,hv]; exact hs) (by rw [hv]; exact hy)
         (by rw [ha.2]; omega) (Nat.lt_of_succ_lt_succ hf)
       have hz : (advance (headWidth n) i.val 1).2 = headWidth n := congrArg Prod.snd ha.1
-      simp only [walk,before_spec,decide_eq_true_eq,if_pos ht,fetch,unpack_packHead,hz,
+      simp only [walk,before_spec,decide_eq_true_eq,ite_eq_left ht,fetch,unpack_packHead,hz,
         issue_spec q L neg code (j := j) hx hv]
       refine hn.trans ?_
       simp only [List.map_cons,runParts,List.length_cons,contents,List.length_append,

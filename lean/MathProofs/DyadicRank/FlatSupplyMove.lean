@@ -22,7 +22,7 @@ theorem migrate_ok (hb : Ready b) (h : Image k a b.data)
   obtain ⟨he,hu,hi,_⟩ := supply hz
   obtain ⟨q,e,f,hr,hp⟩ := h.relocated hi hm hd
   have hf : m ≤ s ∧ a.pos m ≤ d := ⟨hm,hd⟩
-  simp only [migrate,h.moveGate_eq (hb.stop_lt h),decide_eq_true_eq,if_pos hf,he,hp]
+  simp only [migrate,h.moveGate_eq (hb.stop_lt h),decide_eq_true_eq,ite_eq_left hf,he,hp]
   exact ⟨rfl,hu.update _ e.frame.size,rfl,q,e.image,f.total,f.gap_eq hm,hr⟩
 
 theorem migrate_iff (hb : Ready b) (h : Image k a b.data) (B s d : ℕ) :

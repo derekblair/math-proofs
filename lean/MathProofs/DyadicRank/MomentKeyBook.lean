@@ -45,7 +45,7 @@ theorem index_read (D : Input n) (x : Fin n) :
   rw [Book.mem,List.mem_toFinset]
   by_cases he : D x = []
   · simp [indexRows,he,Book.hit]
-  · simp only [indexRows,if_neg he,Book.hit]
+  · simp only [indexRows,ite_eq_right he,Book.hit]
     exact hit_pack D x y
 
 theorem index_empty (D : Input n) (x : Fin n)
@@ -59,7 +59,7 @@ theorem index_empty (D : Input n) (x : Fin n)
       have hy : y ∈ (D x).toFinset := List.mem_toFinset.mpr (by rw [e]; exact List.mem_cons_self)
       rw [h] at hy
       exact (notMem_empty _ hy).elim
-  simp only [indexRows,if_pos he]
+  simp only [indexRows,ite_eq_left he]
 
 theorem index_unique (D : Input n) : (indexRows D).Unique := by
   rintro a (rfl|⟨x,rfl⟩) b (rfl|⟨y,rfl⟩) he
@@ -67,15 +67,15 @@ theorem index_unique (D : Input n) : (indexRows D).Unique := by
   · exact (index_empty D y (he.symm.trans (Book.blank _))).symm
   · exact index_empty D x (he.trans (Book.blank _))
   · by_cases hx : D x = []
-    · have h : (indexRows D).key x = none := by simp only [indexRows,if_pos hx]
+    · have h : (indexRows D).key x = none := by simp only [indexRows,ite_eq_left hx]
       rw [h]
       exact (index_empty D y (he.symm.trans (by rw [h,Book.blank]))).symm
     by_cases hy : D y = []
-    · have h : (indexRows D).key y = none := by simp only [indexRows,if_pos hy]
+    · have h : (indexRows D).key y = none := by simp only [indexRows,ite_eq_left hy]
       rw [h]
       exact index_empty D x (he.trans (by rw [h,Book.blank]))
     rw [index_read,index_read] at he
     have hr := (label_pack D x y).mpr (by rw [read_pack,read_pack,he])
-    simp only [indexRows,if_neg hx,if_neg hy,hr]
+    simp only [indexRows,ite_eq_right hx,ite_eq_right hy,hr]
 
 end DyadicRank.MomentKey

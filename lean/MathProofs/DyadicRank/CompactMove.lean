@@ -28,7 +28,7 @@ theorem transfer_spec (hs : s < a.size) (hd : d < a.size) :
     Window d (d+1) a (transfer s d a) ∧ (transfer s d a)[d]? = a[s]? := by
   refine ⟨⟨by simp [transfer],?_⟩,?_⟩
   · intro i hi
-    simp only [transfer,Array.getElem?_setIfInBounds,if_pos hd]
+    simp only [transfer,Array.getElem?_setIfInBounds,ite_eq_left hd]
     split_ifs <;> first | rfl | omega
   · simp [transfer,Array.getElem?_setIfInBounds,hd,Array.getElem?_eq_getElem hs]
 

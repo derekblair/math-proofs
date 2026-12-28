@@ -44,14 +44,14 @@ theorem Image.retire_eq (h : Image k a b) (i : ℕ) :
   · have hv : (cell k c b i).1.val = a.len i := congrArg Prod.fst (h.cell_eq hi)
     have hw : (cell k c b i).2 = cursorWidth c :=
       Slab.fetch_probes (cursorWidth c) (k+i*cursorWidth c) b
-    simp only [retire,Compaction.retire_eq h.fits,if_pos hi,hv,hw,h.tally_eq hi.le,h.tally_eq le_rfl]
+    simp only [retire,Compaction.retire_eq h.fits,ite_eq_left hi,hv,hw,h.tally_eq hi.le,h.tally_eq le_rfl]
     by_cases hz : a.len i = 0
-    · simp only [if_pos hz]
+    · simp only [ite_eq_left hz]
       exact ⟨rfl,rfl,h.idle⟩
     · obtain ⟨e,hp⟩ := h.shrink hi
-      simp only [if_neg hz,hp]
+      simp only [ite_eq_right hz,hp]
       exact ⟨rfl,(Nat.add_assoc _ _ _).symm,e⟩
-  · simp only [retire,Compaction.retire_eq h.fits,if_neg hi]
+  · simp only [retire,Compaction.retire_eq h.fits,ite_eq_right hi]
     exact ⟨rfl,rfl,h.idle⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat

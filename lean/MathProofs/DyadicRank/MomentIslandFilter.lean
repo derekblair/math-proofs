@@ -24,7 +24,7 @@ theorem masks_part (hc : Closed N f) (M : ℕ) (w : Rows n p) (hx : f x = b) :
     (x ∈ (selected (part N f b) M w).src ↔ x ∈ (selected N M w).src) ∧
     (x ∈ (selected (part N f b) M w).mid ↔ x ∈ (selected N M w).mid) ∧
     (x ∈ (selected (part N f b) M w).dst ↔ x ∈ (selected N M w).dst) := by
-  have ho : part N f b x = N x := by rw [part,if_pos hx]
+  have ho : part N f b x = N x := by rw [part,ite_eq_left hx]
   simp [selected,masks,PinDegrees.sites,PinDegrees.mid,aboveCount,pinDegrees,ho,sources_part hc hx]
 
 theorem keep_part (hc : Closed N f) (M : ℕ) (w : Rows n p) (hx : f x = b) (hy : f y = b) :
@@ -37,8 +37,8 @@ theorem filtered (hc : Closed N f) (b : Bool) (M : ℕ) (w : Rows n p) :
     reduced (part N f b) M w = part (reduced N M w) f b := by
   funext x
   by_cases hx : f x = b
-  · have ho : part N f b x = N x := by rw [part,if_pos hx]
-    have ht : part (reduced N M w) f b x = reduced N M w x := by rw [part,if_pos hx]
+  · have ho : part N f b x = N x := by rw [part,ite_eq_left hx]
+    have ht : part (reduced N M w) f b x = reduced N M w x := by rw [part,ite_eq_left hx]
     rw [ht]
     simp only [reduced,prune,ho]
     exact List.filter_congr fun y hy => keep_part hc M w hx ((hc x y hy).symm.trans hx)

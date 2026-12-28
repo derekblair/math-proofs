@@ -31,9 +31,9 @@ theorem guarded_eq (hb : v.data.size+1 = 2^A) (op : Op) :
       rw [reserve_eq,← hb]
       unfold stop base
       by_cases hs : 0+s*cursorWidth d+d < v.data.size+1
-      · rw [if_pos hs]
+      · rw [ite_eq_left hs]
         exact iff_of_true (fun e => by cases e) (Nat.le_of_lt_succ hs)
-      · rw [if_neg hs]
+      · rw [ite_eq_right hs]
         exact iff_of_false (fun h => h rfl) (fun h => hs (Nat.lt_succ_of_le h))
     simp only [guarded,he,attempt]
 

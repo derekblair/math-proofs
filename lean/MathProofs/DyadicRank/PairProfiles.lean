@@ -23,7 +23,7 @@ theorem term_jet (N : Fin n → List (Fin n)) (v : Role p × Fin n → R)
   simp only [Raw.labels_mem,labels_product] at h
   by_cases hxy : x ≠ y
   · by_cases hf : Function.Injective f ∧ ∀ i, f i ∈ allowed N x y
-    · simpa only [term,if_pos hxy,if_pos hf] using h
+    · simpa only [term,ite_eq_left hxy,ite_eq_left hf] using h
     · simp [term,hxy,hf]
   · simp [term,hxy]
 

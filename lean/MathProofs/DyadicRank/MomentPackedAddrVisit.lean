@@ -55,9 +55,9 @@ theorem compare_bill (hk : stop k n < 2^A) (a : Bank) (i j : Fin n) :
   have hs : sizes k n+n*bits n < 2^A := hk
   rw [compareSizes,chooseMerge]
   by_cases he : i = j
-  · simp only [if_pos he]
+  · simp only [ite_eq_left he]
     exact free A a
-  · simp only [if_neg he,two_mul,Nat.add_assoc]
+  · simp only [ite_eq_right he,two_mul,Nat.add_assoc]
     apply Bill.next (read_bill hs le_rfl j a)
     apply Bill.next (read_bill hs le_rfl i a)
     let s := see k n a
@@ -86,9 +86,9 @@ theorem arc_bill (hk : stop k n < 2^A) (a : Bank) (x y : Fin n) :
   dsimp only [s,chooseMerge] at r
   dsimp only [visit]
   by_cases he : (see k n a).tag x = (see k n a).tag y
-  · simp only [if_pos he] at r ⊢
+  · simp only [ite_eq_left he] at r ⊢
     exact r.cost (by ring)
-  · simp only [if_neg he] at r ⊢
+  · simp only [ite_eq_right he] at r ⊢
     exact r.cost (by ring)
 
 end DyadicRank.MomentPacked.Cursor

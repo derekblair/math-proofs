@@ -26,20 +26,20 @@ theorem splice_joined (ht : Good t) (h : t.tag x ≠ t.tag y)
     (hs : t.size (t.tag x) ≤ t.size (t.tag y)) :
     Joined t x y (splice t (t.tag x) (t.tag y)) := by
   refine ⟨splice_good ht h,splice_paid ht hs,?_,?_,?_⟩
-  · rw [splice_tag ht,splice_tag ht,if_pos rfl,if_neg (Ne.symm h)]
+  · rw [splice_tag ht,splice_tag ht,ite_eq_left rfl,ite_eq_right (Ne.symm h)]
   · intro a b e
     rw [splice_tag ht,splice_tag ht,e]
   · intro f hf he a
     rw [splice_tag ht]
     by_cases ha : t.tag a = t.tag x
-    · rw [if_pos ha,hf y,← he,← hf x,← ha,hf a]
-    · rw [if_neg ha,hf a]
+    · rw [ite_eq_left ha,hf y,← he,← hf x,← ha,hf a]
+    · rw [ite_eq_right ha,hf a]
 
 theorem step_joined (ht : Good t) (x y : Fin n) : Joined t x y (step t x y) := by
   by_cases h : t.tag x = t.tag y
-  · simp only [step,if_pos h]
+  · simp only [step,ite_eq_left h]
     exact ⟨ht,le_rfl,h,fun _ _ he => he,fun _ hf _ => hf⟩
-  · simp only [step,if_neg h]
+  · simp only [step,ite_eq_right h]
     split
     next hs => exact splice_joined ht h hs
     next hs =>

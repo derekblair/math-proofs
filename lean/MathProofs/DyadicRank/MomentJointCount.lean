@@ -28,9 +28,9 @@ theorem records (hu : Undirected N) (hn : ∀ x, x ∉ N x) (hl : Light N u d) :
       batchSize N x ≤ 3*d*degree N x + (if x = u then 3*(degree N u)^2 else 0) := by
     by_cases hx : x = u
     · subst x
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       exact (exception hu hn u).trans (Nat.le_add_left _ _)
-    · rw [if_neg hx,Nat.add_zero]
+    · rw [ite_eq_right hx,Nat.add_zero]
       exact MomentDensity.local_bound hu hn (hl x hx)
   change (∑ x, batchSize N x) ≤ 3*d*(∑ x, degree N x) + 3*(degree N u)^2
   refine (sum_le_sum (s := univ) (fun x _ => h x)).trans_eq ?_

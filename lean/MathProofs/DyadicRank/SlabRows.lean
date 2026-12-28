@@ -40,7 +40,7 @@ theorem Tracks.edit (t : Tracks k m f xs a) (hs : xs.size = m)
     · exact Or.inl (field_end k w hlt)
     · exact Or.inr (field_end k w hgt)
   rw [e.read hd,t j hj]
-  simp only [cell,Array.getElem?_setIfInBounds,if_pos hx]
+  simp only [cell,Array.getElem?_setIfInBounds,ite_eq_left hx]
   split_ifs <;> first | rfl | omega
 
 def copy (k : ℕ) (f : α → Word w) (xs : Array α) (a : Bank) : ℕ → Bank

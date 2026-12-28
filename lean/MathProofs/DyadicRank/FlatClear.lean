@@ -27,13 +27,13 @@ theorem clear_spec (hs : k+n ≤ b.size) :
     refine ⟨⟨?_,?_⟩,?_,?_⟩
     · simp only [Array.size_setIfInBounds,e.size]
     · intro j hj
-      simp only [Array.getElem?_setIfInBounds,if_pos hi,e.same j (by omega)]
+      simp only [Array.getElem?_setIfInBounds,ite_eq_left hi,e.same j (by omega)]
       split_ifs <;> first | rfl | omega
     · exact congrArg Nat.succ hp
     · intro j hj
       rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ hj) with rfl | hlt
       · simp [Array.getElem?_setIfInBounds,hi]
-      · simp only [Array.getElem?_setIfInBounds,if_pos hi,hz j hlt,ite_self]
+      · simp only [Array.getElem?_setIfInBounds,ite_eq_left hi,hz j hlt,ite_self]
 
 theorem clear_slice (hs : k+n ≤ b.size) :
     Slice k (blank n).1 (clear k b n).1 := by

@@ -20,7 +20,7 @@ theorem empty_fold (fixed stride : ℕ) (x : Fin n) (ys : List (Fin n)) (w : Bui
   | nil => rfl
   | cons y ys ih =>
     rw [List.foldl_cons,ih,offer]
-    by_cases h : x ≠ y <;> simp only [emptyPair,enough,h,and_true,if_true,if_false,List.foldl_cons]
+    by_cases h : x ≠ y <;> simp only [emptyPair,enough,h,and_true,ite_true,ite_false,List.foldl_cons]
 
 def process (b : Panel n) (p fixed stride : ℕ) (x : Fin n) (s : Sink n L) :
     Sink n L × ℕ :=
@@ -46,7 +46,7 @@ theorem process_spec (b : Panel n) (p fixed stride : ℕ) (x : Fin n) (s : Sink 
     exact ⟨hs,empty_fold fixed stride x (List.finRange n) s.out,rfl⟩
   obtain ⟨hr,hv,hm⟩ := gather_spec b x (hd hp x) (hs hp)
   obtain ⟨hc,ho,hf⟩ := drain_spec p fixed stride x hr (group_indexed x _).1 s.out
-  simp only [process,batch,stage_eq,payload,candidates,rowFee,if_neg hp]
+  simp only [process,batch,stage_eq,payload,candidates,rowFee,ite_eq_right hp]
   refine ⟨fun _ => hc,ho,?_⟩
   change rowCost n p (keys b x).length (gather b x s.heads).visits (gather b x s.heads).nodes.size
     (gather b x s.heads).live.size (drain p fixed stride x (gather b x s.heads) s.out).2 = _
@@ -93,7 +93,7 @@ theorem load_spec (N : Input n) (p : ℕ) :
   let h : Heads n := if p = 0 then #[] else Array.replicate n (cell n 0 0)
   have hh : p ≠ 0 → Blank n h := by
     intro hp
-    simp only [h,if_neg hp]
+    simp only [h,ite_eq_right hp]
     exact blank_start n
   have ha := (packJobs_spec (discover_spec N p)).1
   have hs := ha.used.trans (contents_eq (discover_spec N p))
@@ -103,7 +103,7 @@ theorem load_spec (N : Input n) (p : ℕ) :
   let s := Sink.mk h (emptyBuilder n (stackWidth n p))
   have hd : p ≠ 0 → ∀ x, (events b.1 x).Nodup := by
     intro hp x
-    simp only [b,host,if_neg hp]
+    simp only [b,host,ite_eq_right hp]
     exact (events_spec N x).1
   have hz := stream_spec b.1 p t.length (slope t) (List.finRange n) s (b.2+headInit n p) hd hh
   rw [← List.sum_toFinset _ (List.nodup_finRange n),ids] at hz

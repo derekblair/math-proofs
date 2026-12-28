@@ -36,7 +36,7 @@ theorem extend (ha : stop k n (stride b (addrBits I)) < 2^A)
   have hs : k+n*stride b (addrBits I) < 2^A := ha
   have he : source n m ⟨i.val,hi⟩ = encode v := by
     simp only [source,hv,Option.getD_some]
-  simp only [replace,guard_eq,MomentLink.pointer,dif_pos hi,prefixBank,fill,bind,he,
+  simp only [replace,guard_eq,MomentLink.pointer,dite_eq_left hi,prefixBank,fill,bind,he,
     set_eq _ _ _ hs]
   <;> rfl
 

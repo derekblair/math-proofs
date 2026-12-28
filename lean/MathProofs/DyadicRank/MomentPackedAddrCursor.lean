@@ -15,7 +15,7 @@ variable {n A k : ℕ}
 def index (c : Option (Word A)) := (c.getD (narrow A 0)).val
 
 theorem index_eq (hk : k < 2^A) : index (addr A k) = k := by
-  simp only [index,addr,if_pos hk,Option.getD_some,narrow_ok _ _ hk]
+  simp only [index,addr,ite_eq_left hk,Option.getD_some,narrow_ok _ _ hk]
 
 def setup (A h : ℕ) := h*(A+A)+A
 

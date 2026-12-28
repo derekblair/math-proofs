@@ -52,7 +52,7 @@ theorem sum_piece (h : P.Sound N) (hp : 0 < p) (z : Role p × Fin n → R)
   · obtain ⟨hj,hs⟩ := present P hp hz
     rw [sum_eq_single_of_mem _ hj (fun t _ ht => ho t ht)]
     dsimp only [piece]
-    rw [if_pos hs,h.on_key]
+    rw [ite_eq_left hs,h.on_key]
 
 theorem value_eq (h : P.Sound N) (hp : 0 < p) (z : Role p × Fin n → R) :
     value z (gather (jobs P N) (part P N p)) = value z (circuit N p) := by

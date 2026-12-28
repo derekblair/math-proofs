@@ -26,15 +26,15 @@ theorem Image.reader_eq (h : Image k a b) (i w : ℕ) :
     have hw : (cell k c b i).2 = cursorWidth c :=
       fetch_probes (cursorWidth c) (k+i*cursorWidth c) b
     have hu : (fetch (cursorWidth c) (i*cursorWidth c) a.table).1.val = a.len i := rfl
-    simp only [reader,Pool.reader,if_pos hi,hv,hw,hu,h.tally_eq hi.le,Compaction.tally_eq,
+    simp only [reader,Pool.reader,ite_eq_left hi,hv,hw,hu,h.tally_eq hi.le,Compaction.tally_eq,
       fetch_probes]
     by_cases ht : 0 < w ∧ a.len i = w
     · have hs := (h.fits.addresses hi).2.2.1
       rw [ht.2] at hs
       have he := h.data.read hs
       unfold Slab.load at he
-      simp only [if_pos ht,he]
-    · simp only [if_neg ht]
-  · simp only [reader,Pool.reader,if_neg hi]
+      simp only [ite_eq_left ht,he]
+    · simp only [ite_eq_right ht]
+  · simp only [reader,Pool.reader,ite_eq_right hi]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat

@@ -44,8 +44,8 @@ theorem prepare_eq (A k m c : ℕ) (b : Bank) :
     | succ z ih => exact congrArg Nat.succ ih
   by_cases hs : k+m*cursorWidth c+c < 2^A
   · have hk : k+m*cursorWidth c < 2^A := by omega
-    simp only [prepare,init,reserve_eq,if_pos hs,erase_eq b hk,narrow_ok _ _ hk,
+    simp only [prepare,init,reserve_eq,ite_eq_left hs,erase_eq b hk,narrow_ok _ _ hk,
       erase_eq (clear k b (m*cursorWidth c)).1 hs,wipe,base,hp,Nat.add_mul]
-  · simp only [prepare,init,reserve_eq,if_neg hs,Nat.zero_mul,Nat.add_zero]
+  · simp only [prepare,init,reserve_eq,ite_eq_right hs,Nat.zero_mul,Nat.add_zero]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat

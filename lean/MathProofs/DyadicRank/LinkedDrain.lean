@@ -36,7 +36,7 @@ theorem Pending.next {h : Heads n} (hp : Pending a f (y::ys) h) (hn : y ∉ ys) 
   refine ⟨by rw [Array.size_setIfInBounds,hp.width],?_,?_⟩
   · intro z hz
     have ne : z ≠ y := fun he => hn (he ▸ hz)
-    rw [lookup_set hp.width,if_neg ne]
+    rw [lookup_set hp.width,ite_eq_right ne]
     exact hp.ready z (List.mem_cons_of_mem _ hz)
   · intro z hz
     rw [lookup_set hp.width]
@@ -67,7 +67,7 @@ theorem flush_fold (p fixed stride : ℕ) (x : Fin n) (s : Sink n L)
     refine ⟨hb,ho.trans ?_⟩
     rw [flush_out (s := s) p fixed stride x hp]
     by_cases he : x ≠ y ∧ enough p (f y) = true
-    · simp only [offer,if_pos he,List.foldl_cons]
-    · simp only [offer,if_neg he]
+    · simp only [offer,ite_eq_left he,List.foldl_cons]
+    · simp only [offer,ite_eq_right he]
 
 end DyadicRank.Sieve.Pinned.Discovery.Linked

@@ -35,14 +35,14 @@ def issued (a : Store n) (N : Input n) (p : ℕ) :=
 theorem load_eq (ha : Valid a) (hr : Room a (request N p)) :
     load a N p = some (issued a N p,Forward.price N p,
       Growth.surcharge N p + Scratch.surcharge N p + Reservation.surcharge N p) := by
-  simp only [load,Reservation.stage_eq,if_pos ((claim_iff ha _).mpr hr),issued,fill]
+  simp only [load,Reservation.stage_eq,ite_eq_left ((claim_iff ha _).mpr hr),issued,fill]
 
 theorem load_none_iff (ha : Valid a) (N : Input n) (p : ℕ) :
     load a N p = none ↔ ¬ Room a (request N p) := by
   by_cases h : Room a (request N p)
   · simp [load_eq ha h,h]
   · have hf := mt (claim_iff ha (request N p)).mp h
-    exact ⟨fun _ => h,fun _ => by simp only [load,Reservation.stage_eq,if_neg hf]⟩
+    exact ⟨fun _ => h,fun _ => by simp only [load,Reservation.stage_eq,ite_eq_right hf]⟩
 
 theorem issued_valid (ha : Valid a) (hr : Room a (request N p)) :
     Valid (issued a N p).bank := by

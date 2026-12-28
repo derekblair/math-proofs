@@ -17,7 +17,7 @@ theorem Ready.obtain_spec (h : Ready b) (hs : stop k m c < 2^A) :
       ∃ t, r.2 = reserveFee A k m c+t ∧ Reached b (stop k m c) r.1.2 t := by
   have hr : reserve A k m c = (some (narrow A (stop k m c)),reserveFee A k m c) := by
     unfold stop base at hs ⊢
-    rw [reserve_eq,if_pos hs]
+    rw [reserve_eq,ite_eq_left hs]
   have he := h.reach_spec (narrow A (stop k m c)) (A+1) (by omega)
   rw [narrow_ok _ _ hs] at he
   simp only [obtainBank,hr]

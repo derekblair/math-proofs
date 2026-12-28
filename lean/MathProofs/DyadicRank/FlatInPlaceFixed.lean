@@ -37,13 +37,13 @@ theorem Valid.fixed_eq (h : Valid v t) (ho : positive ops) :
       have hs := (f.fixed (ha.mp he)).size
       obtain ⟨hg,hu⟩ := ih e hy
       rw [hs] at hg
-      simp only [fixed,if_pos he,hr,hp,drive]
+      simp only [fixed,ite_eq_left he,hr,hp,drive]
       exact ⟨hg,fun ht => ⟨(hu ht).1,congrArg ((edit v op).2.1 + ·) (hu ht).2⟩⟩
     · obtain ⟨_,hm,hc,_⟩ := e.run hy
       have hz : span (edit v op).1.2 ≤ span (drive (edit v op).1.2 ops).1 :=
         Online.span_mono ((le_max_left _ _).trans_eq hm.symm)
           ((le_max_left _ _).trans_eq hc.symm)
-      simp only [fixed,if_neg he,drive]
+      simp only [fixed,ite_eq_right he,drive]
       exact ⟨iff_of_false he (fun hs => he (ha.mpr (hz.trans hs))),fun h' => (he h').elim⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace

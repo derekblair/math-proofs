@@ -23,7 +23,7 @@ theorem uniform_of_block (hu : Undirected N) (hf : Eligible N f) (hx : f x = fal
   have row (a : Fin n) (ha : a ∈ N x) :
       (N a).toFinset ∈ rows (part N f false) univ univ := by
     have he := (hf.1 x a ha).symm.trans hx
-    exact mem_image.mpr ⟨a,mem_univ _,by rw [part,if_pos he,inter_univ]⟩
+    exact mem_image.mpr ⟨a,mem_univ _,by rw [part,ite_eq_left he,inter_univ]⟩
   intro y hy z hz
   exact hf.2 _ (row y hy) _ (row z hz) x (List.mem_toFinset.mpr ((hu x y).mp hy))
     (List.mem_toFinset.mpr ((hu x z).mp hz))

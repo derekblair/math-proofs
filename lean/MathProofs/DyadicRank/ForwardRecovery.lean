@@ -65,7 +65,7 @@ theorem forwardProfile_spec (σ : PrimeTable.Screening) (o : Order (Fin n))
   by_cases h : (eligible N p).card = 0
   · have hz : forwardSaving N p = 0 := by
       simp [forwardSaving,Discovery.Forward.empty_images h,h]
-    simp only [forwardProfile_empty σ N M w old h,forwardLimit,if_pos h,hz,add_zero]
+    simp only [forwardProfile_empty σ N M w old h,forwardLimit,ite_eq_left h,hz,add_zero]
     exact ⟨funext fun j => (Discovery.Forward.empty_entry h w j.1 j.2).symm,
       Nat.add_le_add_right (Nat.add_le_add_right hc _) _⟩
   let a := Discovery.Forward.load N p
@@ -86,7 +86,7 @@ theorem forwardProfile_spec (σ : PrimeTable.Screening) (o : Order (Fin n))
       (hf.trans_le (Nat.add_le_add_right (Nat.mul_le_mul_right _ hl) _))
   have hr := retreat_succ a.1.peak k hk
   change retreat (Discovery.Forward.load N p).1.peak = _ at hr
-  simp only [forwardProfile,finishForward,finishSized,hr,forwardLimit,if_neg h]
+  simp only [forwardProfile,finishForward,finishSized,hr,forwardLimit,ite_eq_right h]
   exact runTable_from σ o N hn M w hm hw old (Discovery.Forward.covers N p)
     t.1 ha ht hb hs
 

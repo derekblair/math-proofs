@@ -64,8 +64,8 @@ theorem flush_fold (p : ℕ) (x : Fin n) (s : Sink n S)
     refine ⟨hb,ho.trans ?_⟩
     rw [flush_out port p x y s hp]
     by_cases he : x ≠ y ∧ enough p (f y) = true
-    · simp only [offer,if_pos he,List.foldl_cons]
-    · simp only [offer,if_neg he]
+    · simp only [offer,ite_eq_left he,List.foldl_cons]
+    · simp only [offer,ite_eq_right he]
 
 def release (p : ℕ) (x : Fin n) (r : Scratch.Row n) (w : S) :=
   Neighbor.descend r.live.data (fun y s => flush port p x r.nodes.data s y)

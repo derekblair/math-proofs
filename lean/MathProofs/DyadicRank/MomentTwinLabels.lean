@@ -21,9 +21,9 @@ theorem dictionary_hit (A : Input n) (xs : List (Fin n)) (x : Fin n) (hx : x ∈
   | cons z xs ih =>
     simp only [dictionary,Dict.lookup_label]
     by_cases h : code (A x) = code (A z)
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       exact ⟨z,rfl,(code_injective h).symm⟩
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       exact ih ((List.mem_cons.mp hx).resolve_left (fun e => h (congrArg (fun i => code (A i)) e)))
 
 def names (A : Input n) (x : Fin n) :=

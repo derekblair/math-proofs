@@ -39,15 +39,15 @@ theorem preflight_eq (h : Valid v t) (hb : v.data.size ≤ B) (ha : B+1 = 2^A) (
   | drop i =>
     obtain ⟨_,g,_⟩ := h
     have hz : span (edit v (.drop i)).1.2 ≤ B := g.space.trans hb
-    simp only [preflight,if_pos hz,guarded,Nat.add_zero]
+    simp only [preflight,ite_eq_left hz,guarded,Nat.add_zero]
   | put w x =>
     have he (j d : ℕ) : (reserve A 0 j d).1 ≠ none ↔ stop 0 j d ≤ B := by
       rw [reserve_eq,← ha]
       unfold stop base
       by_cases hs : 0+j*Cache.Slots.Deferred.cursorWidth d+d < B+1
-      · rw [if_pos hs]
+      · rw [ite_eq_left hs]
         exact iff_of_true (fun e => by cases e) (Nat.le_of_lt_succ hs)
-      · rw [if_neg hs]
+      · rw [ite_eq_right hs]
         exact iff_of_false (fun h' => h' rfl) (fun h' => hs (Nat.lt_succ_of_le h'))
     have hi := (vacancy_spec v.bits v.data v.slots 0).1
     have hl := (total_spec v.bits v.data v.slots).1

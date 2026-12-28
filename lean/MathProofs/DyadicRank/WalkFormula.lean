@@ -46,7 +46,7 @@ theorem Covers.tree (h : Covers N p js) (j : Job n) (hj : j ∈ js) :
   by_cases hp : p = 0
   · subst p
     exact Reorders.refl _
-  · rw [if_neg hp] at he
+  · rw [ite_eq_right hp] at he
     exact Reorders.binary true (Reorders.refl _)
       (injectList_spec j.2 _ hd he p (middleInputs n p))
 

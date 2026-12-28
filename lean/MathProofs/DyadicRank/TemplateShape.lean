@@ -50,9 +50,9 @@ theorem fuse_eq (w : Fin (r+1) → Formula (Fin p)) (i : Fin r) :
     (fun k => atVertex (n := n) (fuse w i k)) = combine (fun k => atVertex (w k)) i := by
   funext k a
   by_cases h : i = k
-  · rw [fuse,if_pos h,combine,if_pos h]
+  · rw [fuse,ite_eq_left h,combine,ite_eq_left h]
     rfl
-  · rw [fuse,if_neg h,combine,if_neg h]
+  · rw [fuse,ite_eq_right h,combine,ite_eq_right h]
 
 def pattern : (r : ℕ) → (Fin r → Formula (Fin p)) → Shape p
   | 0, _ => .lit 1

@@ -19,7 +19,7 @@ theorem words_some (a : List I) (m : ℕ) (f : List I → Bool)
   induction m generalizing c f with
   | zero =>
     by_cases e : f [] = true
-    · simp only [words,e,if_true,Option.some.injEq] at h
+    · simp only [words,e,ite_true,Option.some.injEq] at h
       subst c
       exact ⟨rfl,by simp,e⟩
     · simp [words,e] at h

@@ -44,7 +44,7 @@ theorem insert_peak (h : s.Fits) (x : Word w) :
   have hc := (insert_spec h x).2.2.2
   have hu := live_le (s.insert x)
   by_cases he : s.next = s.count
-  · rw [if_pos he] at hc
+  · rw [ite_eq_left he] at hc
     have hs : range s.count ⊆ s.live := by
       intro i hi
       exact (mem_live s i).mpr ((next_spec s).2.2.1 i ((mem_range.mp hi).trans_eq he.symm))
@@ -54,7 +54,7 @@ theorem insert_peak (h : s.Fits) (x : Word w) :
     have ha := congrArg Finset.card (insert_live h x)
     rw [card_insert_of_notMem hn] at ha
     omega
-  · rw [if_neg he] at hc
+  · rw [ite_eq_right he] at hc
     omega
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic

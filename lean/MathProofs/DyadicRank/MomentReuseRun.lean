@@ -37,7 +37,7 @@ theorem run_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
     (MomentKey.simple o N p) hp hk he.ge w hm hw hF hJ
   have ht := (probe_eq (capacity o N M p) s).1.trans (decide_eq_true hs)
   have hz := probe_saving o N M p s hs
-  simp only [run,if_pos ht]
+  simp only [run,ite_eq_left ht]
   refine ⟨⟨_,rfl,ha,hb,hc⟩,?_⟩
   refine (Nat.add_le_add_right (Nat.add_le_add_left hd _) _).trans
     (le_trans ?_ (Nat.add_le_add hf hu))

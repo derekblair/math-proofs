@@ -18,15 +18,15 @@ def price (p : ℕ) (a : Growth.Source n) (s : State n (Writer n)) :=
 theorem price_eq (N : Input n) (p : ℕ) :
     price p (Growth.source N p) (sweep (padded N p) p).1 = Forward.price N p := by
   by_cases hp : p = 0
-  · simp only [price,Forward.price,if_pos hp]
+  · simp only [price,Forward.price,ite_eq_left hp]
   obtain ⟨_,hw,hv,hc,ht,_,_⟩ := sweep_spec N p
   obtain ⟨he,hu⟩ := hw.lengths
   have hr := (Growth.source_spec N p).raw.trans (Forward.source_spec N hp).2
   have hd := (Growth.totals N p).1
-  rw [Growth.length,if_neg hp] at hd
-  simp only [host,if_neg hp,events_total,Forward.walks_eq,Forward.nodes_eq,
+  rw [Growth.length,ite_eq_right hp] at hd
+  simp only [host,ite_eq_right hp,events_total,Forward.walks_eq,Forward.nodes_eq,
     Forward.touches_eq] at hv hc ht
-  rw [price,Forward.price,if_neg hp,if_neg hp,hr,hd,hv,hc,ht,hu,he]
+  rw [price,Forward.price,ite_eq_right hp,ite_eq_right hp,hr,hd,hv,hc,ht,hu,he]
 
 def packing (w : Writer n) :=
   Packed.packCost n (width n) w.heads.pos.val w.data.pos.val

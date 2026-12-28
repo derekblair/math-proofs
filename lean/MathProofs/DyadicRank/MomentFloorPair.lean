@@ -33,7 +33,7 @@ theorem lower_sum (ha : A ≠ ∅) (b : ℕ) (L R : ℕ → ℕ)
   have h := (Nat.add_le_add h₁ h₂).trans (pair_le cost (Subset.refl A) (empty_subset A) ha)
   refine max_le h ?_
   by_cases hz : A.card-1 = 0
-  · rw [extra,if_pos hz,pow_zero,one_mul]
+  · rw [extra,ite_eq_left hz,pow_zero,one_mul]
     exact (Nat.add_le_add (hl (Nat.sub_le _ _)) (hr (Nat.sub_le _ _))).trans h
   obtain ⟨i,hi⟩ := nonempty_iff_ne_empty.mpr ha
   have he : A.erase i ≠ ∅ := nonempty_iff_ne_empty.mp
@@ -50,9 +50,9 @@ theorem lower_sum (ha : A ≠ ∅) (b : ℕ) (L R : ℕ → ℕ)
     exact (mem_erase.mp hm).1 rfl
   have hx := hL (A.erase i) (erase_subset _ _) he
   have hy := hR {i} (singleton_subset_iff.mpr hi) (by rw [hs]; exact he)
-  rw [mult,if_neg (not_or.mpr ⟨he,hd⟩),card_erase_of_mem hi] at hx
-  rw [mult,hs,if_neg (not_or.mpr ⟨singleton_ne_empty _,he⟩),card_erase_of_mem hi] at hy
-  rw [extra,if_neg hz,show A.card-1+1 = A.card by omega,Nat.mul_add]
+  rw [mult,ite_eq_right (not_or.mpr ⟨he,hd⟩),card_erase_of_mem hi] at hx
+  rw [mult,hs,ite_eq_right (not_or.mpr ⟨singleton_ne_empty _,he⟩),card_erase_of_mem hi] at hy
+  rw [extra,ite_eq_right hz,show A.card-1+1 = A.card by omega,Nat.mul_add]
   exact (Nat.add_le_add hx hy).trans
     (pair_le cost (erase_subset _ _) (singleton_subset_iff.mpr hi) hn)
 

@@ -19,12 +19,12 @@ theorem adapt_spec (h : Image 0 a b) (g : Matches a t) (hm : m ≤ s) (hc : c �
       ∃ q : Pool s d, Changed 0 (extend (stop 0 s d) b) r.1 q ∧
         Matches q t ∧ ∀ i w, q.read i w = a.read i w := by
   by_cases he : s = m ∧ d = c
-  · rw [adapt,if_pos he]
+  · rw [adapt,ite_eq_left he]
     rw [he.1,he.2]
     have hz : extend (stop 0 m c) b = b := by
       rw [extend,Nat.sub_eq_zero_of_le h.space,Elastic.pad]
     exact ⟨Nat.zero_le _,a,by rw [hz]; exact h.idle,g,fun _ _ => rfl⟩
-  rw [adapt,if_neg he,g.size]
+  rw [adapt,ite_eq_right he,g.size]
   have hs : stop 0 s d ≤ (extend (stop 0 s d) b).size := by
     rw [extend_size]
     exact le_max_right _ _

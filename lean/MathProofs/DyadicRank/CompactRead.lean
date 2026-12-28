@@ -52,8 +52,8 @@ theorem retire_eq (h : a.Fits) (i : ℕ) :
   · have hm := (close_spec h hi).2.2
     have he : (fetch (cursorWidth c) (i*cursorWidth c) a.table).1.val = a.len i := rfl
     unfold Pool.tailSize at hm
-    simp only [Pool.retire,if_pos hi,he,tally_eq,fetch_probes,put_probes,hm,
+    simp only [Pool.retire,ite_eq_left hi,he,tally_eq,fetch_probes,put_probes,hm,
       Pool.retireCost,Pool.tailSize,Pool.close,Pool.replace,Slab.store]
-  · simp only [Pool.retire,if_neg hi]
+  · simp only [Pool.retire,ite_eq_right hi]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction

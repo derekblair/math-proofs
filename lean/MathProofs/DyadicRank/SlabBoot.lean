@@ -44,7 +44,7 @@ def reserve (n m k : ℕ) (a : Bank) : Option ℕ × Bank :=
   else (none,a)
 
 theorem reserve_short (hf : a.size < stop n m k) : reserve n m k a = (none,a) := by
-  rw [reserve,if_neg (not_le_of_gt hf)]
+  rw [reserve,ite_eq_right (not_le_of_gt hf)]
 
 theorem reserve_spec (hf : stop n m k ≤ a.size) :
     ∃ r s, boot n m = some (r,startup n m) ∧ Inventory s (List.finRange m) ∧
@@ -52,7 +52,7 @@ theorem reserve_spec (hf : stop n m k ≤ a.size) :
       Mirror k a (reserve n m k a).2 r := by
   obtain ⟨r,s,he,_,hx,h⟩ := boot_spec n m
   refine ⟨r,s,he,hx,h,?_⟩
-  rw [reserve,if_pos hf,he]
+  rw [reserve,ite_eq_left hf,he]
   exact ⟨rfl,place_spec h hf⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab

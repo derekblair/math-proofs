@@ -41,7 +41,7 @@ theorem entry_box (h : Paths N G a c) (w : Rows n p) :
   refine sum_congr rfl fun x _ => sum_congr rfl fun y _ => sum_congr rfl fun g _ => ?_
   rw [on_box,on_box]
   by_cases ht : a x = true ∧ c y = true
-  · simp only [if_pos ht,summand,h x y ht.1 ht.2]
-  · simp only [if_neg ht]
+  · simp only [ite_eq_left ht,summand,h x y ht.1 ht.2]
+  · simp only [ite_eq_right ht]
 
 end DyadicRank.MomentSep

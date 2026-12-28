@@ -34,9 +34,9 @@ theorem collect (hu : Undirected N) (hn : ∀ x, x ∉ N x)
   have h (x : Fin n) :
       batchSize N x ≤ 3*d*degree N x + (if x ∈ S then 3*(degree N x)^2 else 0) := by
     by_cases hx : x ∈ S
-    · rw [if_pos hx]
+    · rw [ite_eq_left hx]
       exact (MomentJoint.exception hu hn x).trans (Nat.le_add_left _ _)
-    · rw [if_neg hx,Nat.add_zero]
+    · rw [ite_eq_right hx,Nat.add_zero]
       exact hl x hx
   change (∑ x, batchSize N x) ≤ 3*d*(∑ x, degree N x) + penalty N S
   refine (sum_le_sum (s := univ) (fun x _ => h x)).trans_eq ?_

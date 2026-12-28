@@ -44,7 +44,7 @@ theorem allocate_spec (ha : Ready P a) (hw : Within P N p) (hf : ¬ Full a) :
   have hu := ha.available (hs.hit he) hw
   obtain ⟨b,t,hb,hp,ht⟩ := acquire_spec ha.valid hu
   refine ⟨(selectSlot a).index,b,t,?_,ha.place hw hp,hp,hu,?_,ht⟩
-  · simp only [allocate,if_pos he,hb,Option.map_some]
+  · simp only [allocate,ite_eq_left he,hb,Option.map_some]
   · exact fun j hj => (hs.least j (Nat.zero_le _) hj).2
 
 theorem allocate_none (ha : Ready P a) (hw : Within P N p) :

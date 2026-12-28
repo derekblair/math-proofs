@@ -39,7 +39,7 @@ theorem drive_prefix (next : Entry → S → S) (h : ∀ q ∈ qs, q.Prime)
     have hn : (sense b (atPrefix b L qs 0)).1 ≠ true := by
       rw [PrimeTape.Shift.empty]
       exact (by decide : false ≠ true)
-    rw [drive,dif_neg hn,List.take_zero,List.foldr_nil]
+    rw [drive,dite_eq_right hn,List.take_zero,List.foldr_nil]
   | succ i ih =>
     intro u hu s g
     subst u
@@ -49,7 +49,7 @@ theorem drive_prefix (next : Entry → S → S) (h : ∀ q ∈ qs, q.Prime)
     have hp := h _ (List.getElem_mem hj)
     have hq : (⟨(PrimeTape.Shift.recover b (atPrefix b L qs (i+1))).1,(nextCell g ht).1⟩ : Entry) =
         ⟨qs[i],hp⟩ := Subtype.ext (congrArg Prod.fst hr)
-    rw [drive,dif_pos ht,hq,List.take_succ_eq_append_getElem hj,List.foldr_append]
+    rw [drive,dite_eq_left ht,hq,List.take_succ_eq_append_getElem hj,List.foldr_append]
     simp only [List.foldr_cons,List.foldr_nil,dispatch_prime next _ hp]
     exact ih (Nat.le_of_lt hj) ((Nat.mul_le_mul_left b (Nat.le_succ i)).trans hl)
       _ he _ (nextCell g ht).2.2

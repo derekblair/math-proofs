@@ -26,21 +26,21 @@ theorem Fits.restrict (h : Fits v N E (s ∪ t) A M f) (hb : B ⊆ A) (hc : C �
     (hs : ∀ i ∈ B, f i ∈ s)
     (hl : ∀ i ∈ B, tint N t C (f i) = u i) (hr : ∀ i ∈ C, tint N s B (f i) = u i) :
     Fits v N E s B (child N E M t C u) (trim v B f) := by
-  refine ⟨fun _ hi => if_neg hi,?_,?_,?_,?_⟩
+  refine ⟨fun _ hi => ite_eq_right hi,?_,?_,?_,?_⟩
   · intro i hi
-    rw [trim,if_pos hi]
+    rw [trim,ite_eq_left hi]
     exact hs i hi
   · intro i hi
-    rw [trim,if_pos hi]
+    rw [trim,ite_eq_left hi]
     refine ⟨h.test i (hb hi),hl i hi,?_⟩
     intro j hj he
     rw [← hr j hj]
     exact (tint_iff hi (hs i hi)).mpr (h.arc j (hc hj) i (hb hi) he)
   · intro i hi j hj
-    simp only [trim,if_pos hi,if_pos hj]
+    simp only [trim,ite_eq_left hi,ite_eq_left hj]
     exact h.unique i (hb hi) j (hb hj)
   · intro i hi j hj he
-    simp only [trim,if_pos hi,if_pos hj]
+    simp only [trim,ite_eq_left hi,ite_eq_left hj]
     exact h.arc i (hb hi) j (hb hj) he
 
 theorem cut_pair (h : Fits v N E (s ∪ t) A M f) (hb : side A s f = B)
@@ -50,9 +50,9 @@ theorem cut_pair (h : Fits v N E (s ∪ t) A M f) (hb : side A s f = B)
   have he : B ⊆ A := hb ▸ (show side A s f ⊆ A from filter_subset _ _)
   obtain ⟨hs,ht⟩ := sites h hb
   have hl (i : I) (hi : i ∈ B) : tint N t (A \ B) (f i) = u i := by
-    rw [← hu,report,if_pos hi]
+    rw [← hu,report,ite_eq_left hi]
   have hr (i : I) (hi : i ∈ A \ B) : tint N s B (f i) = u i := by
-    rw [← hu,report,if_neg (mem_sdiff.mp hi).2,if_pos hi]
+    rw [← hu,report,ite_eq_right (mem_sdiff.mp hi).2,ite_eq_left hi]
   have hg : Fits v N E (t ∪ s) A M f := by rw [union_comm]; exact h
   exact ⟨h.restrict he sdiff_subset hs hl hr,hg.restrict sdiff_subset he ht hr hl⟩
 

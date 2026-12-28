@@ -55,7 +55,7 @@ theorem step_spec (N : Input n) (p : ℕ) (s : State n S) (x : Fin n)
   · subst p
     have he : events (host (Forward.mirror N) 0).1 x = [] := by
       simp [events,expand,keys,host,Route.row,Route.empty]
-    simp only [step,if_true,Neighbor.vertices_spec,he]
+    simp only [step,ite_true,Neighbor.vertices_spec,he]
     exact ⟨fun h => (h rfl).elim,pair_fold port x (List.finRange n) s.sink.out,rfl,rfl,rfl⟩
   obtain ⟨hw,hh⟩ := hs hp
   have hm := Scratch.collect_spec N hp x hh hw
@@ -66,7 +66,7 @@ theorem step_spec (N : Input n) (p : ℕ) (s : State n S) (x : Fin n)
   have hc := hm.nodes.cursor
   rw [padded,Growth.collect_eq N hp,Neighbor.collect_eq (Forward.source_spec N hp).1] at hv hc
   obtain ⟨_,hv',hc'⟩ := Linked.gather_spec _ x (events_spec (Forward.mirror N) x).1 hh
-  simp only [step,host,batch,stage_eq,candidates,payload,if_neg hp]
+  simp only [step,host,batch,stage_eq,candidates,payload,ite_eq_right hp]
   exact ⟨fun _ => ⟨hm.sized,hb⟩,ho,congrArg (s.visits + ·) (hv.trans hv'),
     congrArg (s.pushes + ·) (hc.trans hc'),congrArg (s.touches + ·) (hm.live.cursor.trans hr.live_size)⟩
 

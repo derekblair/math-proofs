@@ -47,8 +47,8 @@ theorem entry_eq (hc : Closed N f) (hp : 0 < p) (w : Rows n p) (i : Role p) (a :
   unfold entry
   refine sum_congr rfl fun x _ => sum_congr rfl fun y _ => sum_congr rfl fun g _ => ?_
   by_cases h : imageOf x y g i = a
-  · rw [if_pos h,if_pos h,← h]
+  · rw [ite_eq_left h,ite_eq_left h,← h]
     exact summand_eq hc hp w i x y g
-  · rw [if_neg h,if_neg h]
+  · rw [ite_eq_right h,ite_eq_right h]
 
 end DyadicRank.MomentIsland

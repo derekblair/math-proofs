@@ -17,9 +17,9 @@ theorem recode_spec (m u v : ℕ) (b : Bank) (i : ℕ) :
   by_cases hi : i < m
   · obtain ⟨he,hc⟩ := getWord_spec u (i*u) b
     obtain ⟨hr,hs,hp⟩ := setWord_spec v (i*v) (narrow v (Slab.fetch u (i*u) b).1.val) b
-    simp only [recode,rewriteCell,if_pos hi,he]
+    simp only [recode,rewriteCell,ite_eq_left hi,he]
     exact ⟨hr,hs,add_cost hc hp⟩
-  · simp only [recode,rewriteCell,if_neg hi,Nat.zero_add]
+  · simp only [recode,rewriteCell,ite_eq_right hi,Nat.zero_add]
     exact setWord_spec _ _ _ _
 
 def widen (m u v : ℕ) (s : Strip) : ℕ → ℕ → Strip × ℕ

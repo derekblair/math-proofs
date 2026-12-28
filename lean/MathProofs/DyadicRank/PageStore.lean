@@ -54,7 +54,7 @@ theorem Backed.put (h : Backed r s) (hs : Sound (s.edit i a u)) :
       simp [PageStore.read,PageStore.put,Array.getElem?_setIfInBounds,hi,decodePage_encode ha]
     · rw [hx.away e,← h.read j]
       have hn : j.val ≠ i.val := fun he => e (Fin.ext he)
-      simp only [PageStore.read,PageStore.put,Array.getElem?_setIfInBounds,if_pos hi]
+      simp only [PageStore.read,PageStore.put,Array.getElem?_setIfInBounds,ite_eq_left hi]
       split_ifs <;> first | rfl | omega
 
 def PageStore.bits (r : PageStore n m) :=

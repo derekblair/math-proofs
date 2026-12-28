@@ -57,6 +57,6 @@ theorem bypass (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hm : 1 ≤ M)
   have hd := (MomentFusion.key_lower o N hw ha hb).1
   have hz := open_units (N := N) (M := M) (w := w) (c := 1) o hr hp
     (by rw [Nat.one_mul]; exact hu)
-  exact ⟨by rw [request,if_pos he],by omega,fun s => of_units hn hm hw hp hz s⟩
+  exact ⟨by rw [request,ite_eq_left he],by omega,fun s => of_units hn hm hw hp hz s⟩
 
 end DyadicRank.MomentRediscover

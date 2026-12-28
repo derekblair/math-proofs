@@ -18,9 +18,9 @@ theorem keys_save (h : (d.map Prod.fst).Nodup) (s : Store (pageWidth n)) :
   have ht : ((omitKey n d).map Prod.fst).Nodup := by rw [keys_omit]; exact h.filter _
   have hn : n ∉ (omitKey n d).map Prod.fst := by simp [keys_omit]
   by_cases he : s.count = 0 ∧ s.bits = #[]
-  · rw [save,if_pos he]
+  · rw [save,ite_eq_left he]
     exact ht
-  · rw [save,if_neg he]
+  · rw [save,ite_eq_right he]
     exact List.nodup_cons.mpr ⟨hn,ht⟩
 
 theorem keys_mixed (h : (d.map Prod.fst).Nodup) (xs : List Event) :
@@ -42,9 +42,9 @@ theorem lookup_mem (h : (d.map Prod.fst).Nodup) (he : (n,c,b) ∈ d) :
     rcases List.mem_cons.mp he with eq | hm
     · simp only [Prod.mk.injEq] at eq
       obtain ⟨rfl,rfl,rfl⟩ := eq
-      rw [lookup,if_pos rfl]
+      rw [lookup,ite_eq_left rfl]
     · have hk : k ≠ n := fun e => hn (List.mem_map.mpr ⟨(n,c,b),hm,e.symm⟩)
-      rw [lookup,if_neg hk]
+      rw [lookup,ite_eq_right hk]
       exact ih ht hm
 
 theorem mixed_space (xs : List Event) :

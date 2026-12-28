@@ -28,8 +28,8 @@ theorem Maps.score_le (C : Maps n) (B U : Input n) : C.score B U ≤ walks U := 
 theorem Maps.score_eq (C : Maps n) {B : Input n} (U : Input n) (h : C.Valid B) :
     C.score B U = min C.volume (walks U) := by
   by_cases hv : C.volume ≤ walks U
-  · rw [Maps.score,if_pos ((C.choose_iff B U).mpr ⟨h,hv⟩),min_eq_left hv]
-  · rw [Maps.score,if_neg (fun he : C.choose B U = true => hv ((C.choose_iff B U).mp he).2),min_eq_right (le_of_not_ge hv)]
+  · rw [Maps.score,ite_eq_left ((C.choose_iff B U).mpr ⟨h,hv⟩),min_eq_left hv]
+  · rw [Maps.score,ite_eq_right (fun he : C.choose B U = true => hv ((C.choose_iff B U).mp he).2),min_eq_right (le_of_not_ge hv)]
 
 def Maps.solve (C : Maps n) (B U : Input n) (M : ℕ) (w : Rows n p)
     (old : InitialBank (WordSieve.bound n M p)) :=

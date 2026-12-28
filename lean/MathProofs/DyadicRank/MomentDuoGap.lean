@@ -54,10 +54,10 @@ theorem crossing (o : Order (Fin n)) (hw : ∀ j, small M (w j)) (hn : 1 ≤ n) 
       ∀ s : Cells, space o (reduced N M w) 3 ≤ s.length →
         r*quota n (Arena.entries N) r 3 < (run o N M w s).2 := by
   obtain ⟨ha,hb⟩ := old o hw hn hr he hg
-  rw [request,if_neg ht]
+  rw [request,ite_eq_right ht]
   refine ⟨ha,fun s hs => ?_⟩
   change _ < (route o N M w (side o) s).2 + front o N 3
-  rw [route,if_neg ht]
+  rw [route,ite_eq_right ht]
   exact (hb s hs).trans_le (Nat.le_add_right _ _)
 
 end DyadicRank.MomentDuo

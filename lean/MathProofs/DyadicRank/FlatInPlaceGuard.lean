@@ -25,7 +25,7 @@ def attempt (v : State) : Op → (Bool × State) × ℕ
 theorem rejected (v : State) (x : Word w)
     (h : ¬(0 < w ∧ stop 0 (survey v w).slots (survey v w).bits ≤ v.data.size)) :
     attempt v (.put w x) = ((false,v),(survey v w).probes) := by
-  simp only [attempt,if_neg h]
+  simp only [attempt,ite_eq_right h]
 
 theorem Valid.attempt_eq (h : Valid v t) (op : Op) (ho : positive [op]) :
     let r := edit v op
@@ -39,7 +39,7 @@ theorem Valid.attempt_eq (h : Valid v t) (op : Op) (ho : positive [op]) :
   | put w x =>
     have hw := ho.1
     by_cases hs : stop 0 (survey v w).slots (survey v w).bits ≤ v.data.size
-    · simp only [attempt,if_pos (And.intro hw hs)]
+    · simp only [attempt,ite_eq_left (And.intro hw hs)]
       exact ⟨iff_of_true rfl hs,fun _ => ⟨rfl,rfl⟩⟩
     · rw [rejected v x (fun he => hs he.2)]
       exact ⟨iff_of_false (fun he => by cases he) hs,fun he => by cases he⟩

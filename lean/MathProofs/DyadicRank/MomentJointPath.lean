@@ -28,16 +28,16 @@ theorem colours (hc : Closed N u f) (hp : 2 ≤ p) (hxy : x ≠ y)
   · have hj : g j ≠ u := fun he => hxj (he.trans hx.symm)
     have hy : y ≠ u := fun he => hxy (hx.trans he.symm)
     have he := hc _ _ hr hj hy
-    simp only [edge,if_pos hx,if_neg hj]
+    simp only [edge,ite_eq_left hx,ite_eq_right hj]
     exact ⟨he,he⟩
-  · refine ⟨by simp only [edge,if_neg hx],?_⟩
+  · refine ⟨by simp only [edge,ite_eq_right hx],?_⟩
     by_cases hj : g j = u
     · have hy : y ≠ u := fun he => hyj (hj.trans he.symm)
       obtain ⟨k,hk⟩ := avoids hp hv.1 u
       obtain ⟨_,_,ha,hb⟩ := hv.2 k
-      rw [edge,edge,if_pos hj,if_neg hx]
+      rw [edge,edge,ite_eq_left hj,ite_eq_right hx]
       exact ((hc _ _ ha hx hk).trans (hc _ _ hb hk hy)).symm
-    · rw [edge,edge,if_neg hj,if_neg hx]
+    · rw [edge,edge,ite_eq_right hj,ite_eq_right hx]
       exact (hc _ _ hl hx hj).symm
 
 theorem valid_iff (hc : Closed N u f) (hp : 2 ≤ p) (hxy : x ≠ y) (b : Bool) :

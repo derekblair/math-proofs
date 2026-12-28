@@ -18,13 +18,13 @@ theorem insert_spec (h : a.Fits) (hr : a.Room w) (x : Word w) :
   have hp := e.edit.after hr.2.1
   rw [hg,add_zero] at hp
   have hf := e.fits h hr.2.1 (hr.2.2.trans (Nat.le_add_right _ _))
-  rw [insert_eq h,if_pos hr]
+  rw [insert_eq h,ite_eq_left hr]
   exact ⟨rfl,rfl,hf,hp,r,fun _ hj => e.read hj⟩
 
 theorem hit {x : Word w} (he : a.read i w = some x) :
     i < m ∧ 0 < w ∧ a.len i = w := by
   by_contra hn
-  rw [Pool.read,if_neg hn] at he
+  rw [Pool.read,ite_eq_right hn] at he
   cases he
 
 theorem session (h : a.Fits) {x : Word w} (he : a.read i w = some x) :
@@ -36,9 +36,9 @@ theorem session (h : a.Fits) {x : Word w} (he : a.read i w = some x) :
   obtain ⟨hi,hw,hl⟩ := hit he
   have hr := reader_eq a i w
   have hv : 0 < w ∧ a.len i = w := ⟨hw,hl⟩
-  rw [he,if_pos hi,if_pos hv] at hr
+  rw [he,ite_eq_left hi,ite_eq_left hv] at hr
   have ht := retire_eq h i
-  rw [if_pos hi,if_neg (by omega : a.len i ≠ 0)] at ht
+  rw [ite_eq_left hi,ite_eq_right (by omega : a.len i ≠ 0)] at ht
   obtain ⟨e,hp,_⟩ := close_spec h hi
   rw [hl] at hp
   exact ⟨hr,ht,close_fits h hi,hp,close_empty h hi,fun _ hj => e.read hj⟩

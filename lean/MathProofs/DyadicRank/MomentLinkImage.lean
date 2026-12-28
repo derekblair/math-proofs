@@ -24,10 +24,10 @@ theorem pointer_address (a : Ptr n) : pointer n (address a) = a := by
     have h : ¬ (address (n := n) none).val < n := by
       rw [address,narrow_ok _ _ (lt_two_pow n)]
       exact lt_irrefl _
-    rw [pointer,dif_neg h]
+    rw [pointer,dite_eq_right h]
   | some x =>
     have h : (address (some x)).val = x.val := narrow_ok _ _ (x.isLt.trans (lt_two_pow n))
-    rw [pointer,dif_pos (h.trans_lt x.isLt)]
+    rw [pointer,dite_eq_left (h.trans_lt x.isLt)]
     exact congrArg some (Fin.ext h)
 
 abbrev Duo (n : ℕ) := Word (bits n) × Word (bits n)

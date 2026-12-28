@@ -38,7 +38,7 @@ theorem run_spec (N : Input n) (hp : p ≠ 0) (fixed stride : ℕ) (w : Builder 
     let z := run a p fixed stride w s
     Ready a z ∧ z.run = Neighbor.sweep a p fixed stride w := by
   have hb : Linked.Blank n (beginRun p w).sink.heads := by
-    simp only [beginRun,if_neg hp]
+    simp only [beginRun,ite_eq_right hp]
     exact Linked.blank_start n
   simp only [run,Neighbor.sweep,Neighbor.vertices_spec]
   exact loop_spec N hp fixed stride (State.mk s (beginRun p w)) (List.finRange n) ⟨hs,hb⟩
@@ -57,8 +57,8 @@ theorem sweep_eq (N : Input n) (p fixed stride : ℕ) (w : Builder n L) :
       (Neighbor.sweep (padded N p) p fixed stride w,slots N p,
         if p = 0 then 0 else Linked.arcs N) := by
   by_cases hp : p = 0
-  · simp only [sweep,slots,if_pos hp]
+  · simp only [sweep,slots,ite_eq_left hp]
   · have he := (run_spec N hp fixed stride w (reserve_spec N hp)).2
-    simp only [sweep,slots,if_neg hp,counted_spec N hp,he]
+    simp only [sweep,slots,ite_eq_right hp,counted_spec N hp,he]
 
 end DyadicRank.Sieve.Pinned.Discovery.Scratch

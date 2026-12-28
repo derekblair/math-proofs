@@ -71,6 +71,6 @@ theorem tie (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p)
     intro ht
     obtain ⟨_,hx,_⟩ := (MomentPeel.live_iff _ _ _).mp ((MomentPeel.both_iff _ _).mp ht).2.2
     cases hx
-  exact ⟨ha,by simp only [request,if_neg he]⟩
+  exact ⟨ha,by simp only [request,ite_eq_right he]⟩
 
 end DyadicRank.MomentDensity

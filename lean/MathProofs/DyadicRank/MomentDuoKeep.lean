@@ -44,7 +44,7 @@ theorem unchanged (h : Separate o N d) (hw : ∀ j, small M (w j)) (hv : Live o 
   obtain ⟨hd,hs,_⟩ := hv x ((MomentIsland.side_iff o x).mp hx) ⟨y,hxy⟩
   have hm := (hv y ((MomentIsland.side_iff o y).mp ht) ⟨x,(h.2.1 x y).mp hxy⟩).2.2
   refine kept (MomentIsland.undirected h.1 h.2.1 true) hw hy ?_ hs hm
-  rw [MomentIsland.part,if_pos hx]
+  rw [MomentIsland.part,ite_eq_left hx]
   exact hd
 
 end DyadicRank.MomentDuo

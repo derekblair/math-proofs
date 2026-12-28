@@ -54,7 +54,7 @@ def costAt (n p prep d w m t u e : ℕ) :=
     u*pullRate n + e*(cursorWidth n+1)
 
 theorem price_zero (N : Input n) : price N 0 = zeroFee n := by
-  simp only [price,terminal,headInit,host,rowFee,imageCount,if_true,sum_const,card_univ,
+  simp only [price,terminal,headInit,host,rowFee,imageCount,ite_true,sum_const,card_univ,
     Fintype.card_fin,Nat.nsmul_eq_mul,zeroFee]
   ring
 
@@ -63,7 +63,7 @@ theorem price_positive (N : Input n) (hp : 0 < p) :
     price N p = costAt n p b.2 (arcs N) (walks N) (nodeCount b.1)
       (touchedCount b.1) (imageCount N p) (eligible N p).card := by
   rw [← events_total]
-  simp only [price,terminal,headInit,host,rowFee,if_neg hp.ne',costAt,rowCost,rangeFee,
+  simp only [price,terminal,headInit,host,rowFee,ite_eq_right hp.ne',costAt,rowCost,rangeFee,
     arcs,nodeCount,touchedCount,sum_add_distrib,sum_const,card_univ,
     Fintype.card_fin,Nat.nsmul_eq_mul,← Finset.sum_mul]
   ring
@@ -76,10 +76,10 @@ def budget (N : Input n) (p : ℕ) :=
 theorem price_le (N : Input n) (p : ℕ) : price N p ≤ budget N p := by
   by_cases h : p = 0
   · subst p
-    simpa only [budget,if_true] using (price_zero N).le
+    simpa only [budget,ite_true] using (price_zero N).le
   have hp := Nat.pos_of_ne_zero h
   rw [price_positive N hp]
-  simp only [budget,if_neg h,costAt]
+  simp only [budget,ite_eq_right h,costAt]
   have hd := arcs_le N
   have hw := prepare_cost N
   have hm := nodes_le N

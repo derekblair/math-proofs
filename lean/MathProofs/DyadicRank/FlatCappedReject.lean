@@ -26,9 +26,9 @@ theorem preflight_refused (h : Valid v t) (hb : v.data.size ≤ B) (ha : B+1 = 2
     let u := preflight A (view v) op
     u.1.2 = view v ∧ u.2 ≤ rejectPrice A v.data.size v.slots v.bits := by
   by_cases hz : span (edit v op).1.2 ≤ B
-  · rw [preflight_eq h hb ha,if_pos hz] at hf
+  · rw [preflight_eq h hb ha,ite_eq_left hz] at hf
     cases hf
-  · simp only [preflight_eq h hb ha,if_neg hz]
+  · simp only [preflight_eq h hb ha,ite_eq_right hz]
     exact ⟨rfl,Nat.add_le_add (scans_live h) (guarded_columns h op A _ le_rfl)⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool

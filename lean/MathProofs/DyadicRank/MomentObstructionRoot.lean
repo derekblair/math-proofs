@@ -40,12 +40,12 @@ theorem full_slates (N : V → List V) (s t : Finset V) {B C : Finset I}
     (hb : B ≠ ∅) (hc : C ≠ ∅) (hu : B ∪ C = univ) :
     (slates N s t B C).card = (alphabet N s t).card ^ Fintype.card I := by
   rw [slates,card_image_of_injective]
-  · simp only [card_univ,Fintype.card_fun,Fintype.card_coe,colors,if_neg (not_or.mpr ⟨hb,hc⟩),
+  · simp only [card_univ,Fintype.card_fun,Fintype.card_coe,colors,ite_eq_right (not_or.mpr ⟨hb,hc⟩),
       alphabet,rows]
   · intro a b he
     funext i
     have hi : i ∈ B ∪ C := by rw [hu]; exact mem_univ _
-    exact Subtype.ext (by simpa only [if_pos hi] using congrFun he i)
+    exact Subtype.ext (by simpa only [ite_eq_left hi] using congrFun he i)
 
 set_option maxHeartbeats 800000 in
 theorem root_split (N : V → List V) (E : I → I → Prop) (vs : List V)
@@ -56,7 +56,7 @@ theorem root_split (N : V → List V) (E : I → I → Prop) (vs : List V)
   have hu : (univ : Finset I) ≠ ∅ := by
     obtain ⟨i,_⟩ := nonempty_iff_ne_empty.mpr hb
     exact nonempty_iff_ne_empty.mp ⟨i,mem_univ _⟩
-  rw [build,if_neg hu]
+  rw [build,ite_eq_right hu]
   refine le_trans ?_ (member_length (mem_powerset.mpr (subset_univ B)) _)
   refine le_trans ?_ (gather_length _ _)
   exact (full_slates N _ _ hb hc (MomentShore.partition (subset_univ B)).1).ge
@@ -72,7 +72,7 @@ theorem root_length {n : ℕ} (o : Order (Fin n)) (N : Route.Input n) (p : ℕ) 
   let B : Finset (Role p) := {.inl false}
   have hb : B ≠ ∅ := nonempty_iff_ne_empty.mp ⟨.inl false,mem_singleton_self _⟩
   have hc : univ \ B ≠ ∅ := nonempty_iff_ne_empty.mp ⟨.inl true,by simp [B]⟩
-  rw [MomentKey.length_eq,MomentShore.program,if_neg (show n ≠ 0 by omega),MomentShore.formula]
+  rw [MomentKey.length_eq,MomentShore.program,ite_eq_right (show n ≠ 0 by omega),MomentShore.formula]
   cases he : depth o with
   | zero => exact (hd he).elim
   | succ d =>

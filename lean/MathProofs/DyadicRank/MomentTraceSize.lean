@@ -23,7 +23,7 @@ theorem split_sum (A : Finset I) (q d a : ℕ) (cost : Finset I → ℕ)
   have hs : ∑ B ∈ A.powerset, cost B ≤ X+X+A.powerset.card*(6*Z) := by
     refine (sum_le_sum h).trans_eq ?_
     rw [sum_add_distrib,sum_add_distrib,sum_ite_eq' A.powerset ∅,sum_ite_eq' A.powerset A,
-      if_pos (mem_powerset.mpr (empty_subset A)),if_pos (mem_powerset.mpr (Subset.refl A)),
+      ite_eq_left (mem_powerset.mpr (empty_subset A)),ite_eq_left (mem_powerset.mpr (Subset.refl A)),
       sum_const,Nat.nsmul_eq_mul]
   have hz : 1 ≤ Z := Nat.mul_le_mul (factor_pos q a) (cap_pos k q d a)
   refine (Nat.add_le_add hz hs).trans (le_trans ?_ (cap_step k q d a))
@@ -58,7 +58,7 @@ theorem build_size (d : ℕ) (vs : List V) (A : Finset I) (M : I → V → Prop)
     have h₂ : (right vs).length ≤ 2^d := by simp only [right,List.length_drop]; omega
     have hp := card_pos.mpr (nonempty_iff_ne_empty.mpr he)
     have ha : A.card = A.card-1+1 := by omega
-    rw [build,if_neg he,size_gather,ha]
+    rw [build,ite_eq_right he,size_gather,ha]
     refine split_sum A q d (A.card-1) _ fun B hb => ?_
     refine branch hx hy d ha B hb _ fun u => ?_
     rw [size]

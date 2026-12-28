@@ -27,11 +27,11 @@ theorem Image.insert_eq (h : Image k a b) (x : Word w) :
   by_cases hr : a.Room w
   · obtain ⟨e,hp⟩ := h.grow hr x
     unfold Pool.Room at hr
-    simp only [insert,h.gap_eq,hm,hi,Compaction.insert_eq h.fits,Pool.Room,if_pos hr,hp]
+    simp only [insert,h.gap_eq,hm,hi,Compaction.insert_eq h.fits,Pool.Room,ite_eq_left hr,hp]
     refine ⟨rfl,?_,e⟩
     simp only [Pool.insertCost,Pool.scanCost,Nat.add_assoc]
   · unfold Pool.Room at hr
-    simp only [insert,h.gap_eq,hm,Compaction.insert_eq h.fits,Pool.Room,if_neg hr]
+    simp only [insert,h.gap_eq,hm,Compaction.insert_eq h.fits,Pool.Room,ite_eq_right hr]
     exact ⟨rfl,rfl,h.idle⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat

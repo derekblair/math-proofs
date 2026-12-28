@@ -37,7 +37,7 @@ theorem short (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p)
     (s : Cells) (h : s.length < answerBits n M p) :
     run o N M w s = (none,3*s.length+1) := by
   obtain ⟨ht,hc⟩ := probe_eq (answerBits n M p) s
-  simp only [run,ht,decide_eq_true_eq,if_neg (not_le.mpr h),hc,min_eq_right h.le]
+  simp only [run,ht,decide_eq_true_eq,ite_eq_right (not_le.mpr h),hc,min_eq_right h.le]
 
 set_option maxHeartbeats 1500000 in
 theorem exact_run (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
@@ -49,7 +49,7 @@ theorem exact_run (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
   · obtain ⟨he,hk,hv⟩ := select_spec o N hn w hm hw hp s h
     obtain ⟨ha,hb,hc⟩ := MomentDensity.route_spec o N hn M w hm hw hpos (select o N M w s).2.1
     obtain ⟨ht,hd⟩ := probe_eq (answerBits n M p) s
-    simp only [run,ht,decide_eq_true h,if_pos rfl,hd,min_eq_left h,he]
+    simp only [run,ht,decide_eq_true h,ite_eq_left rfl,hd,min_eq_left h,he]
     refine ⟨ha.trans (by rw [hk.size]),fun hr => MomentRediscover.carry hk le_rfl
       (hb (hr.trans_eq hk.size.symm)),?_⟩
     rw [Nat.add_assoc _ (MomentPeel.route _ _ _ _ _ _).2]

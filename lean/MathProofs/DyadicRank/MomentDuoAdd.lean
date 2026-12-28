@@ -21,12 +21,12 @@ def batchSize (N : Input n) (a : Fin n) :=
 theorem batch_le (hc : Closed N f) (b : Bool) (a : Fin n) :
     batchSize (part N f b) a ≤ if f a = b then batchSize N a else 0 := by
   by_cases h : f a = b
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     obtain ⟨hl,hr⟩ := local_counts hc b a
     exact Nat.add_le_add (Nat.add_le_add (Nat.mul_le_mul hl hr)
       (Nat.mul_le_mul (card_le_card (sources_le N f b a)) hr))
       (Nat.mul_le_mul (card_le_card (targets_le N f b a)) hl)
-  · have he : part N f b a = [] := by rw [part,if_neg h]
+  · have he : part N f b a = [] := by rw [part,ite_eq_right h]
     simp [batchSize,outgoing,he]
 
 theorem records_sum (hc : Closed N f) :

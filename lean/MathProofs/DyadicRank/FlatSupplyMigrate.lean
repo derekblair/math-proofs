@@ -30,12 +30,12 @@ theorem Ready.stop_lt (hb : Ready b) (h : Image k a b.data) : stop k m c < 2^A :
 theorem migrate_skip (hb : Ready b) (h : Image k a b.data)
     (hf : ¬ (m ≤ s ∧ a.pos m ≤ d)) (B : ℕ) :
     migrate B k m c s d b = ((false,empty B),gateBill A m c s d) := by
-  simp only [migrate,h.moveGate_eq (hb.stop_lt h),decide_eq_true_eq,if_neg hf]
+  simp only [migrate,h.moveGate_eq (hb.stop_lt h),decide_eq_true_eq,ite_eq_right hf]
 
 theorem migrate_overflow (hb : Ready b) (h : Image k a b.data)
     (hf : m ≤ s ∧ a.pos m ≤ d) (hz : 2^B ≤ stop 0 s d) :
     let g := gateBill A m c s d
     migrate B k m c s d b = ((false,empty B),g.1,g.2+reserveFee B 0 s d) := by
-  simp only [migrate,h.moveGate_eq (hb.stop_lt h),decide_eq_true_eq,if_pos hf,reject _ hz]
+  simp only [migrate,h.moveGate_eq (hb.stop_lt h),decide_eq_true_eq,ite_eq_left hf,reject _ hz]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical

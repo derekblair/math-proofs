@@ -17,13 +17,13 @@ theorem Mirror.reclaim_iff (h : Mirror k orig a r) (hr : Backed r s) :
   have eq := h.top_eq.trans hr.occupancy.symm
   rw [reclaim,eq,← Finset.card_eq_zero]
   by_cases hz : z = stop n m k
-  · rw [if_pos hz]
+  · rw [ite_eq_left hz]
     by_cases hc : (occupiedPages r).card = 0
-    · rw [if_pos hc]
+    · rw [ite_eq_left hc]
       exact iff_of_true rfl ⟨hz,hc⟩
-    · rw [if_neg hc]
+    · rw [ite_eq_right hc]
       exact iff_of_false (by simp) (fun hp => hc hp.2)
-  · rw [if_neg hz]
+  · rw [ite_eq_right hz]
     exact iff_of_false (by simp) (fun hp => hz hp.1)
 
 theorem Mirror.reuse (h : Mirror k orig a r) (hr : Backed r s)

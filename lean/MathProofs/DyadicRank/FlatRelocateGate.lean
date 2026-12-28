@@ -44,15 +44,15 @@ theorem Image.moveGate_eq (h : Image k a b) (hs : stop k m c < 2^A) (s d : ℕ) 
   simp only [moveGate,shorter_eq,decide_eq_true_eq,gateBill]
   by_cases hm : s < m
   · have he : ¬ (m ≤ s ∧ a.pos m ≤ d) := by omega
-    simp only [if_pos hm,decide_eq_false_iff_not.mpr he]
-  simp only [if_neg hm]
+    simp only [ite_eq_left hm,decide_eq_false_iff_not.mpr he]
+  simp only [ite_eq_right hm]
   by_cases hd : d < c
   · have hu := h.fits.bound.trans_lt (Packed.vertex_fit c)
     have hv := hd.trans (Packed.vertex_fit c)
-    simp only [if_pos hd,h.absWalk_eq hs le_rfl,before_spec,narrow_ok _ _ hv,narrow_ok _ _ hu]
+    simp only [ite_eq_left hd,h.absWalk_eq hs le_rfl,before_spec,narrow_ok _ _ hv,narrow_ok _ _ hu]
     refine Prod.ext (Bool.eq_iff_iff.mpr ?_) rfl
     simp [le_of_not_gt hm]
   · have hz : m ≤ s ∧ a.pos m ≤ d := ⟨le_of_not_gt hm,h.fits.bound.trans (le_of_not_gt hd)⟩
-    simp only [if_neg hd,decide_eq_true_eq.mpr hz]
+    simp only [ite_eq_right hd,decide_eq_true_eq.mpr hz]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat

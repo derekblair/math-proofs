@@ -35,11 +35,11 @@ theorem route_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
       (route o N M w (colour N) s) := by
   by_cases h : both N (colour N) = true
   · have hh := MomentIsland.loopless hn (colour N)
-    rw [request,boundary,units,route,if_pos h,if_pos h,if_pos h,if_pos h,splitCost,Nat.add_mul]
+    rw [request,boundary,units,route,ite_eq_left h,ite_eq_left h,ite_eq_left h,ite_eq_left h,splitCost,Nat.add_mul]
     exact pair_spec ((both_iff N _).mp h).1 hp
       (answer_le o (part N (colour N) false) M w)
       (five o _ (hh false) M w hm hw hp s) (five o _ (hh true) M w hm hw hp)
-  · rw [request,boundary,units,route,if_neg h,if_neg h,if_neg h,if_neg h]
+  · rw [request,boundary,units,route,ite_eq_right h,ite_eq_right h,ite_eq_right h,ite_eq_right h]
     obtain ⟨ha,hb,hc⟩ := five o N hn M w hm hw hp s
     exact ⟨ha,hb,hc.trans (Nat.le_add_right _ _)⟩
 

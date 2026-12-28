@@ -12,12 +12,12 @@ theorem paint_read (d : ℕ) (h : vs.Nodup) (p : List Bool) (t : Fin n → Addr)
   | zero =>
     by_cases hx : x ∈ vs.toFinset
     · rcases half_cases h hx with ⟨hl,hr⟩ | ⟨hl,hr⟩
-      · simp only [paint,stamp_read,if_pos hx,if_pos hl,if_neg hr,address,prepend,List.append_nil]
-      · simp only [paint,stamp_read,if_pos hx,if_neg hl,if_pos hr,address,prepend,List.append_nil]
+      · simp only [paint,stamp_read,ite_eq_left hx,ite_eq_left hl,ite_eq_right hr,address,prepend,List.append_nil]
+      · simp only [paint,stamp_read,ite_eq_left hx,ite_eq_right hl,ite_eq_left hr,address,prepend,List.append_nil]
     · have he := hx
       rw [← halves_union vs,Finset.mem_union] at he
       obtain ⟨hl,hr⟩ := not_or.mp he
-      simp only [paint,stamp_read,if_neg hx,if_neg hl,if_neg hr]
+      simp only [paint,stamp_read,ite_eq_right hx,ite_eq_right hl,ite_eq_right hr]
   | succ d ih =>
     by_cases he : vs = []
     · subst vs
@@ -29,19 +29,19 @@ theorem paint_read (d : ℕ) (h : vs.Nodup) (p : List Bool) (t : Fin n → Addr)
       exact hw
     by_cases hx : x ∈ vs.toFinset
     · rcases half_cases h hx with ⟨hl,hr⟩ | ⟨hl,hr⟩
-      · simp only [paint,if_neg he,child hv,child hu,if_pos hx,if_pos hl,if_neg hr,
+      · simp only [paint,ite_eq_right he,child hv,child hu,ite_eq_left hx,ite_eq_left hl,ite_eq_right hr,
           address,prepend_extend]
-      · simp only [paint,if_neg he,child hv,if_pos hx,if_neg hl,if_pos hr,
+      · simp only [paint,ite_eq_right he,child hv,ite_eq_left hx,ite_eq_right hl,ite_eq_left hr,
           address,prepend_extend]
     · have hj := hx
       rw [← halves_union vs,Finset.mem_union] at hj
       obtain ⟨hl,hr⟩ := not_or.mp hj
-      simp only [paint,if_neg he,child hv,child hu,if_neg hx,if_neg hl,if_neg hr]
+      simp only [paint,ite_eq_right he,child hv,child hu,ite_eq_right hx,ite_eq_right hl,ite_eq_right hr]
 
 def addresses (d : ℕ) (vs : List (Fin n)) := paint d vs [] (fun _ => ([],false))
 
 theorem addresses_read (d : ℕ) (h : vs.Nodup) (hx : x ∈ vs) :
     (addresses d vs).1 x = address d vs x := by
-  simp only [addresses,paint_read d h,if_pos (List.mem_toFinset.mpr hx),prepend,List.nil_append]
+  simp only [addresses,paint_read d h,ite_eq_left (List.mem_toFinset.mpr hx),prepend,List.nil_append]
 
 end DyadicRank.MomentLevel

@@ -37,6 +37,6 @@ theorem no_search (d b : ℕ) (hr : 1 ≤ r) (hp : 3 ≤ p)
     chooseCode (baseline N p) L = fun _ => (baseline N p,0) := by
   have hQ := (MomentLocal.quota_base n (Arena.entries N) hr hp).1
   dsimp only [chooseCode]
-  rw [if_pos (bypass d b (by omega : 0 < p) ((Nat.succ_pos n).trans hQ) hw)]
+  rw [ite_eq_left (bypass d b (by omega : 0 < p) ((Nat.succ_pos n).trans hQ) hw)]
 
 end DyadicRank.StoredSynth

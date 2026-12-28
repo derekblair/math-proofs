@@ -23,15 +23,15 @@ theorem bottom_ok (s : Finset (Fin n)) (A : Finset I) (M : I → Fin n → Prop)
     Built (bottom N E s A M) (MomentShore.tip N E s A M) := by
   unfold bottom MomentShore.tip
   by_cases ha : A = ∅
-  · rw [if_pos ha,if_pos ha]
+  · rw [ite_eq_left ha,ite_eq_left ha]
     exact lit_ok 1
-  rw [if_neg ha,if_neg ha]
+  rw [ite_eq_right ha,ite_eq_right ha]
   by_cases hc : A.card = 1
-  · rw [if_pos hc,if_pos hc]
+  · rw [ite_eq_left hc,ite_eq_left hc]
     refine total_ok A fun i => ?_
     refine total_ok _ fun x => ?_
     exact input_ok (i,x)
-  rw [if_neg hc,if_neg hc]
+  rw [ite_eq_right hc,ite_eq_right hc]
   exact lit_ok 0
 
 variable [Fintype I]
@@ -59,9 +59,9 @@ theorem grow_ok (d : ℕ) (vs : List (Fin n)) (P : ℕ → Sheet n)
   | succ d ih =>
     rw [grow,MomentLevel.assemble]
     by_cases ha : A = ∅
-    · rw [if_pos ha,if_pos ha]
+    · rw [ite_eq_left ha,ite_eq_left ha]
       exact lit_ok 1
-    · rw [if_neg ha,if_neg ha]
+    · rw [ite_eq_right ha,ite_eq_right ha]
       refine total_ok A.powerset fun B => ?_
       refine total_ok _ fun u => ?_
       exact pair_ok true (ih _ _ _ _) (ih _ _ _ _)
@@ -77,9 +77,9 @@ theorem make_ok (o : Order (Fin n)) (p : ℕ) {P : ℕ → Sheet n}
   rw [← MomentLevel.compile_eq N o p h]
   unfold make MomentLevel.compile
   by_cases hn : n = 0
-  · rw [if_pos hn,if_pos hn]
+  · rw [ite_eq_left hn,ite_eq_left hn]
     exact lit_ok 0
-  rw [if_neg hn,if_neg hn]
+  rw [ite_eq_right hn,ite_eq_right hn]
   exact grow_ok _ _ _ _ _ _ _
 
 end DyadicRank.MomentEmit

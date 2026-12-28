@@ -68,7 +68,7 @@ theorem imageWalk_spec (step : S → Fin n → S) (src : Array (Fin n))
       have he := ih (advance L i.val 1).1 (step v src[i.val])
         (c+(L+(advance L i.val 1).2+2*L+1)) (by rw [ha.2]; omega) (by rw [ha.2]; omega)
       have hi' : i.val < src.toList.length := by simpa using h
-      rw [if_pos h,Array.getElem?_eq_getElem h]
+      rw [ite_eq_left h,Array.getElem?_eq_getElem h]
       refine he.trans ?_
       rw [ha.2,List.drop_eq_getElem_cons hi',List.foldl_cons]
       have hl : src.size-i.val = src.size-(i.val+1)+1 := by omega
@@ -78,7 +78,7 @@ theorem imageWalk_spec (step : S → Fin n → S) (src : Array (Fin n))
         unfold readRate
         omega
     · have ht : src.toList.drop i.val = [] := List.drop_eq_nil_of_le (by simpa using le_of_not_gt h)
-      rw [if_neg h,ht,show i.val = src.size by omega]
+      rw [ite_eq_right h,ht,show i.val = src.size by omega]
       simp [scanCost]
 
 def readImages (step : S → Fin n → S) (src : Array (Fin n)) (v : S) :=

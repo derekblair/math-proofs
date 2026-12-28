@@ -26,12 +26,12 @@ theorem cell_spec (hu : u ≤ v) (hs : i*v+v ≤ b.size) (m : ℕ) :
   obtain ⟨e,r⟩ := Slab.store_spec (narrow v x.1.val) hs
   have he : x.1.val = lengthAt m u b i := by
     by_cases hi : i < m
-    · simp only [x,lengthAt,if_pos hi,Slab.load]
-    · simp only [x,lengthAt,if_neg hi,narrow_ok u 0 (by positivity)]
+    · simp only [x,lengthAt,ite_eq_left hi,Slab.load]
+    · simp only [x,lengthAt,ite_eq_right hi,narrow_ok u 0 (by positivity)]
   have hp : x.2 = if i < m then u else 0 := by
     by_cases hi : i < m
-    · simp only [x,if_pos hi,Slab.fetch_probes]
-    · simp only [x,if_neg hi]
+    · simp only [x,ite_eq_left hi,Slab.fetch_probes]
+    · simp only [x,ite_eq_right hi]
   refine ⟨e,?_,?_⟩
   · change (load v (i*v) (store (i*v) (narrow v x.1.val) b)).val = _
     rw [r,narrow_ok _ _ hx,he]

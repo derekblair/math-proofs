@@ -40,11 +40,11 @@ theorem step_spec (fixed stride : ℕ) (s : Run n L) (x : Fin n)
   · subst p
     have he : events (host N 0).1 x = [] := by
       simp [events,expand,keys,host,Route.row,Route.empty]
-    simp only [step,if_true,vertices_spec,he]
+    simp only [step,ite_true,vertices_spec,he]
     exact ⟨hs,empty_fold fixed stride x (List.finRange n) s.sink.out,rfl,rfl,rfl⟩
   obtain ⟨hr,hv,hm⟩ := gather_spec (prepare N).1 x (events_spec N x).1 (hs hp)
   obtain ⟨hb,ho⟩ := release_spec p fixed stride x hr (group_indexed x _).1 s.sink.out
-  simp only [step,host,batch,stage_eq,candidates,payload,if_neg hp,collect_eq (ha hp)]
+  simp only [step,host,batch,stage_eq,candidates,payload,ite_eq_right hp,collect_eq (ha hp)]
   exact ⟨fun _ => hb,ho,congrArg (s.visits + ·) hv,congrArg (s.pushes + ·) hm,
     congrArg (s.touches + ·) hr.live_size⟩
 
@@ -88,7 +88,7 @@ theorem sweep_spec (fixed stride : ℕ) (w : Builder n L) (ha : p ≠ 0 → Inst
       z.touches = touchedCount b := by
   have hh : p ≠ 0 → Blank n (beginRun p w).sink.heads := by
     intro hp
-    simp only [beginRun,if_neg hp]
+    simp only [beginRun,ite_eq_right hp]
     exact blank_start n
   have h := loop_spec fixed stride (beginRun p w) (List.finRange n) ha hh
   simp only [sweep,vertices_spec]

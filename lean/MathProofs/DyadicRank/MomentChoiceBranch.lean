@@ -43,13 +43,13 @@ theorem branch_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
   · have ht := (choose_iff o N p).mp h
     rw [jobs,min_eq_left ht] at hz
     obtain ⟨ha,hc⟩ := walk_spec o N hn M w hm hw s
-    simp only [branch,request,work,if_pos h,max_eq_right (Nat.zero_le (port n M p))]
+    simp only [branch,request,work,ite_eq_left h,max_eq_right (Nat.zero_le (port n M p))]
     exact ⟨ha,(hc.trans (walk_bound N M hp (by omega) he (by omega))).trans
       (Nat.mul_le_mul_left _ (le_max_left _ _))⟩
   · have ht := le_of_not_ge (mt (choose_iff o N p).mpr h)
     rw [jobs,min_eq_right ht] at hz
     obtain ⟨ha,hc⟩ := key_spec o N hn M w hm hw (perRow_size o N p) s
-    simp only [branch,request,work,if_neg h]
+    simp only [branch,request,work,ite_eq_right h]
     exact ⟨ha,(hc.trans (key_bound_price o N M ht he hz)).trans
       (Nat.mul_le_mul_left _ (le_max_right _ _))⟩
 

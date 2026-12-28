@@ -68,12 +68,12 @@ theorem splice_good (ht : Good t) (h : i ≠ j) : Good (splice t i j).1 := by
       · subst b
         simp only [splice,Function.update_of_ne h,Function.update_self,List.not_mem_nil]
         by_cases e : t.tag x = i
-        · rw [if_pos e]; exact iff_of_false id (Ne.symm h)
-        · rw [if_neg e]; exact iff_of_false id e
+        · rw [ite_eq_left e]; exact iff_of_false id (Ne.symm h)
+        · rw [ite_eq_right e]; exact iff_of_false id e
       · simp only [splice,Function.update_of_ne hj,Function.update_of_ne hi,ht.mem]
         by_cases e : t.tag x = i
-        · rw [if_pos e,e]; exact iff_of_false (Ne.symm hi) (Ne.symm hj)
-        · rw [if_neg e]
+        · rw [ite_eq_left e,e]; exact iff_of_false (Ne.symm hi) (Ne.symm hj)
+        · rw [ite_eq_right e]
   · intro b
     by_cases hj : b = j
     · subst b

@@ -13,13 +13,13 @@ theorem reserve_width (A k m c : ℕ) :
   · intro h
     have he : k+m*cursorWidth c+c < 2^A := by
       by_contra hn
-      rw [if_neg hn] at h
+      rw [ite_eq_right hn] at h
       exact h rfl
     exact Nat.clog_le_of_le_pow he
   · intro h
     have he := (Packed.vertex_fit (k+m*cursorWidth c+c)).trans_le
       (Nat.pow_le_pow_right (by decide) h)
-    rw [if_pos he]
+    rw [ite_eq_left he]
     exact fun e => by cases e
 
 theorem trace_width (A k : ℕ) (ops : List Op) :

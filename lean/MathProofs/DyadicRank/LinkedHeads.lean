@@ -47,7 +47,7 @@ theorem Chain.push {a : Nodes n} {i : ℕ} {xs : List (Fin n)}
     rw [Chain] at hc ⊢
     obtain ⟨hi,j,he,ht⟩ := hc
     refine ⟨by rw [Array.size_push]; omega,j,?_,ih ht⟩
-    rw [nodeAt_push,if_neg hi.ne,he]
+    rw [nodeAt_push,ite_eq_right hi.ne,he]
 
 structure Bin (n : ℕ) where
   heads : Heads n
@@ -89,10 +89,10 @@ theorem Represents.insert {r : Bin n} {u : Buckets n} (hr : Represents r u)
     simp only [insertNode,lookup_set hr.width,(advance_spec hh).2,unpack_cell hh hi,read_record]
     by_cases he : z = y
     · subst z
-      rw [if_pos rfl,if_pos rfl,Chain]
+      rw [ite_eq_left rfl,ite_eq_left rfl,Chain]
       exact ⟨by simp,(lookup r.heads y).2,by simp [nodeAt_push,decode_node a hp],
         (hr.links y).push _⟩
-    · rw [if_neg he,if_neg he]
+    · rw [ite_eq_right he,ite_eq_right he]
       exact (hr.links z).push _
   · intro i v hv
     change nodeAt (r.nodes.push (node a (lookup r.heads y).2)) i = some v at hv

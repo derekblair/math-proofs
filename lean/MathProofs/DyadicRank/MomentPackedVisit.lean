@@ -41,11 +41,11 @@ theorem joined (i j : Fin n) (ha : stop k n ≤ a.size) :
 theorem visit_spec (x y : Fin n) (ha : stop k n ≤ a.size) :
     Matches k n 1 a (visit k a x y) (MomentLink.visit (see k n a) x y) := by
   by_cases h : (see k n a).tag x = (see k n a).tag y
-  · simp only [visit,MomentLink.visit,if_pos h]
+  · simp only [visit,MomentLink.visit,ite_eq_left h]
     exact ⟨Window.refl _ _ _,rfl,by simp,rfl⟩
   · have he := below_spec _ _ _ ((see k n a).size ((see k n a).tag y)).isLt
       ((see k n a).size ((see k n a).tag x)).isLt
-    simp only [visit,MomentLink.visit,if_neg h,he]
+    simp only [visit,MomentLink.visit,ite_eq_right h,he]
     split
     · exact joined _ _ ha
     · exact joined _ _ ha

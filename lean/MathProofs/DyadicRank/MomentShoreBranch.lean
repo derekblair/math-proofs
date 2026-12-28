@@ -52,9 +52,9 @@ theorem branch (h : (cut (Sparse.host N) s t).rank ≤ r)
       rw [Nat.one_mul]
       omega
     · rcases he₀ with e|e
-      · rw [if_pos e]
+      · rw [ite_eq_left e]
         exact (Nat.le_add_right _ _).trans (Nat.le_add_right _ _)
-      · rw [if_pos e]
+      · rw [ite_eq_left e]
         exact (Nat.le_add_left _ _).trans (Nat.le_add_right _ _)
   · obtain ⟨hn,hn'⟩ := not_or.mp he₀
     have hc : A \ B ≠ ∅ := fun e => hn' (by rw [e,union_empty] at he; exact he.1)
@@ -62,7 +62,7 @@ theorem branch (h : (cut (Sparse.host N) s t).rank ≤ r)
     have h₂ := card_pos.mpr (nonempty_iff_ne_empty.mpr hc)
     have hw := Nat.add_le_add (allowance_mono k r d (show B.card ≤ a by omega))
       (allowance_mono k r d (show (A \ B).card ≤ a by omega))
-    simp only [if_neg hn,if_neg hn',Nat.zero_add]
+    simp only [ite_eq_right hn,ite_eq_right hn',Nat.zero_add]
     exact ht.trans ((Nat.succ_le_succ (Nat.add_le_add_left
       (Nat.mul_le_mul (fan_le h g B (A \ B)) (Nat.succ_le_succ (Nat.succ_le_succ hw))) _)).trans
         (proper_cost hy))

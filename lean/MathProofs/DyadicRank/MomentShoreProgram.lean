@@ -21,7 +21,7 @@ theorem program_agrees (o : Order (Fin n)) (N : Route.Input n) (p : ℕ) :
   · subst n
     simp [program,value,value_circuit]
   · let v : Fin n := ⟨0,Nat.pos_of_ne_zero he⟩
-    rw [program,if_neg he,formula_value N (need p) z v,root_mass]
+    rw [program,ite_eq_right he,formula_value N (need p) z v,root_mass]
 
 theorem program_simple (o : Order (Fin n)) (N : Route.Input n) (p : ℕ) :
     Tape.Ram.SimpleFormula (program o N p) := by

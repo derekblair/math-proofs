@@ -26,6 +26,6 @@ theorem close_fits (h : a.Fits) (hi : i < m) : (a.close i).Fits :=
 
 theorem close_empty (h : a.Fits) (hi : i < m) (v : ℕ) : (a.close i).read i v = none := by
   have hz := (close_spec h hi).1.edit.here
-  rw [Pool.read,hz,if_neg (by omega : ¬ (i < m ∧ 0 < v ∧ 0 = v))]
+  rw [Pool.read,hz,ite_eq_right (by omega : ¬ (i < m ∧ 0 < v ∧ 0 = v))]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction

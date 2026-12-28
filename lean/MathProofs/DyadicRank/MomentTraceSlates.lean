@@ -22,7 +22,7 @@ theorem active_bound (N : V → List V) (s t : Finset V) (B C : Finset I) :
         obtain ⟨g,_,rfl⟩ := mem_image.mp hu
         refine mem_image.mpr ⟨fun i => g i.val,mem_univ _,?_⟩
         funext i
-        simp only [f,if_pos i.property]
+        simp only [f,ite_eq_left i.property]
       · intro u hu w hw he
         funext i
         by_cases hi : i ∈ B ∪ C
@@ -35,7 +35,7 @@ theorem active_fan (h : (rows N s t).card ≤ q) (g : (rows N t s).card ≤ q)
     (B C : Finset I) (ha : (B ∪ C).card = a+1) (hp : 0 < a) :
     (slates N s t B C).card ≤ factor q a := by
   refine (active_bound _ _ _ _ _).trans ?_
-  rw [ha,factor,extra,if_neg (Nat.ne_of_gt hp)]
+  rw [ha,factor,extra,ite_eq_right (Nat.ne_of_gt hp)]
   refine Nat.pow_le_pow_left ?_ _
   unfold colors
   split

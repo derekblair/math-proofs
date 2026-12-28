@@ -17,7 +17,7 @@ theorem same_both {a b : Ticket J} {f g : Tape.Formula J} (ha : Same z a f)
     (hb : Same z b g) : Same z (both a b) (.node true f g) := by
   constructor
   · simp only [both,size,ha.1,hb.1]
-  · simp only [both,value,if_pos rfl,ha.2,hb.2]
+  · simp only [both,value,ite_eq_left rfl,ha.2,hb.2]
 
 theorem loop_size {xs : List V} {s : Finset V} (hp : xs.Perm s.toList) (f : V → Ticket J) :
     (loop xs f).expr.size = 1+∑ a ∈ s, ((f a).expr.size+1) := by

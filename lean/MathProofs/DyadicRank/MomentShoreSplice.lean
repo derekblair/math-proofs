@@ -23,7 +23,7 @@ theorem splice_fits (hd : Disjoint s t) (hb : B ⊆ A)
   have hn (i : I) (hi : i ∈ A) (h : i ∉ B) : i ∈ A \ B := mem_sdiff.mpr ⟨hi,h⟩
   refine ⟨?_,?_,?_,?_,?_⟩
   · intro i hi
-    rw [splice,if_neg (show i ∉ B from fun e => hi (hb e))]
+    rw [splice,ite_eq_right (show i ∉ B from fun e => hi (hb e))]
     exact hr.idle i (fun e => hi (mem_sdiff.mp e).1)
   · intro i hi
     unfold splice
@@ -57,9 +57,9 @@ theorem splice_side (hd : Disjoint s t) (hb : B ⊆ A)
   ext i
   rw [side,mem_filter,splice]
   by_cases hi : i ∈ B
-  · rw [if_pos hi]
+  · rw [ite_eq_left hi]
     exact iff_of_true ⟨hb hi,hl.site i hi⟩ hi
-  · rw [if_neg hi]
+  · rw [ite_eq_right hi]
     exact ⟨fun h => (disjoint_left.mp hd h.2 (hr.site i (mem_sdiff.mpr ⟨h.1,hi⟩))).elim,
       fun h => (hi h).elim⟩
 
@@ -69,13 +69,13 @@ theorem splice_report [Fintype I] (hu : u ∈ slates N s t B C)
     report N s t B C (splice B f g) = u := by
   funext i
   by_cases hi : i ∈ B
-  · rw [report,if_pos hi,splice,if_pos hi]
+  · rw [report,ite_eq_left hi,splice,ite_eq_left hi]
     exact (hl.test i hi).2.1
-  · rw [report,if_neg hi]
+  · rw [report,ite_eq_right hi]
     by_cases hj : i ∈ C
-    · rw [if_pos hj,splice,if_neg hi]
+    · rw [ite_eq_left hj,splice,ite_eq_right hi]
       exact (hr.test i hj).2.1
-    · rw [if_neg hj]
+    · rw [ite_eq_right hj]
       exact (inactive hu (fun h => (mem_union.mp h).elim hi hj)).symm
 
 end DyadicRank.MomentShore

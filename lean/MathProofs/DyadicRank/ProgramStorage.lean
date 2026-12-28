@@ -35,12 +35,12 @@ theorem provision_spec (d : Word L) (fuel : ℕ) (i : Word L) (m : Store I b)
       obtain ⟨hu,hc⟩ := ih (narrow L (i.val+1)) (m.push (halt I b))
         (by rw [hj,Array.size_push,hm]) (by rw [hj]; omega) (by rw [hj]; omega)
       rw [hj] at hc
-      rw [if_pos h,ha.1]
+      rw [ite_eq_left h,ha.1]
       refine ⟨hu,?_⟩
       have he : d.val-i.val = d.val-(i.val+1)+1 := by omega
       rw [he,Nat.succ_mul (d.val-(i.val+1)) (initRate b (addrBits I) L)]
       exact (congrArg (· + initRate b (addrBits I) L) hc).trans (Nat.add_right_comm _ _ _)
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       have he : i.val = d.val := by omega
       exact ⟨hm.trans he,by simp [he]⟩
 

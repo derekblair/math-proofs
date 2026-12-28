@@ -30,7 +30,7 @@ def source (U : Finset (Formula I)) : Formula I → Space U
 
 theorem distinct {U : Finset (Formula I)} {a b : Formula I}
     (ha : a ∈ U) (hb : b ∈ U) (he : cell U a = cell U b) : a = b := by
-  rw [cell,cell,dif_pos ha,dif_pos hb] at he
+  rw [cell,cell,dite_eq_left ha,dite_eq_left hb] at he
   have h : number U ⟨a,ha⟩ = number U ⟨b,hb⟩ := by
     apply Fin.ext
     exact Nat.succ.inj (congrArg Fin.val (Sum.inr.inj he))
@@ -43,7 +43,7 @@ theorem input_ne (U : Finset (Formula I)) (t : Formula I) (i : I) :
 
 theorem cell_ne {U : Finset (Formula I)} {a : Formula I} (ha : a ∈ U) :
     cell U a ≠ slot I U.card 0 := by
-  rw [cell,dif_pos ha]
+  rw [cell,dite_eq_left ha]
   intro e
   have h := congrArg Fin.val (Sum.inr.inj e)
   change (number U ⟨a,ha⟩).val + 1 = 0 % (U.card+1) at h

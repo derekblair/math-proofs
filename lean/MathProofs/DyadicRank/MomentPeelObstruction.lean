@@ -38,7 +38,7 @@ theorem single (h : Blocked N) : ¬ both N (colour N) = true := by
 
 theorem unchanged (o : Order (Fin n)) (M : ℕ) (w : Rows n p) (h : Blocked N) :
     units o N M w = MomentFive.units o N M w ∧ request o N M w = MomentFive.request o N M w := by
-  rw [units,request,if_neg (single h),if_neg (single h)]
+  rw [units,request,ite_eq_right (single h),ite_eq_right (single h)]
   exact ⟨rfl,rfl⟩
 
 theorem charged (o : Order (Fin n)) {w : Rows n p} (hw : ∀ j, Sieve.small M (w j))
@@ -49,7 +49,7 @@ theorem charged (o : Order (Fin n)) {w : Rows n p} (hw : ∀ j, Sieve.small M (w
     min (MomentFive.records N) (root o (reduced N M w) p) ≤ (run o N M w s).2 := by
   obtain ⟨hl,hr⟩ := max_le_iff.mp hs
   have hk := (scan_spec N hl).2.1
-  rw [proceed o N M w s hl,route,if_neg (single h)]
+  rw [proceed o N M w s hl,route,ite_eq_right (single h)]
   exact (MomentFive.floor o N hw ha hb hc _ (hr.trans_eq hk.size.symm)).trans (Nat.le_add_left _ _)
 
 end DyadicRank.MomentPeel

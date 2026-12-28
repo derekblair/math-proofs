@@ -44,7 +44,7 @@ theorem finiteRun_spec (h : Valid v t) (ho : positive ops) (hb : v.data.size ≤
       obtain ⟨hl,hq,ht,hr⟩ := ih e hy hs (by omega)
       have hp : (action (view v) op).2+(guarded A v op).2 ≤ capRate B A M :=
         Nat.add_le_add hc hg
-      simp only [finiteRun,preflight_eq h hb ha,if_pos hz,he,drive,execute,
+      simp only [finiteRun,preflight_eq h hb ha,ite_eq_left hz,he,drive,execute,
         List.length_cons,Nat.succ_mul]
       refine ⟨hl,(Nat.add_le_add hp hq).trans_eq (Nat.add_comm _ _),ht,?_⟩
       intro ha'
@@ -57,7 +57,7 @@ theorem finiteRun_spec (h : Valid v t) (ho : positive ops) (hb : v.data.size ≤
           ((le_max_left _ _).trans (g.size.symm.trans_le hs))))
       have hp : scans (view v)+(guarded A v op).2 ≤ capRate B A M :=
         Nat.add_le_add (scans_le h hb) hg
-      simp only [finiteRun,preflight_eq h hb ha,if_neg hz,drive,List.length_cons,Nat.succ_mul]
+      simp only [finiteRun,preflight_eq h hb ha,ite_eq_right hz,drive,List.length_cons,Nat.succ_mul]
       exact ⟨hb,hp.trans (Nat.le_add_left _ _),iff_of_false (fun h' => by cases h') hn,
         fun h' => by cases h'⟩
 

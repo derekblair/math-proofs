@@ -47,7 +47,7 @@ theorem witness (N : V → List V) (E : I → I → Prop) (i : I) (he : ∀ j, �
     have hm' : child N E M (left vs).toFinset B u i x :=
       ⟨hm,ht,fun j _ h => (he j h).elim⟩
     have ha : A ≠ ∅ := nonempty_iff_ne_empty.mp ⟨i,hi⟩
-    rw [build,if_neg ha,show 3*(d+1)+2 = 3*d+2+1+1+1 by omega]
+    rw [build,ite_eq_right ha,show 3*(d+1)+2 = 3*d+2+1+1+1 by omega]
     refine le_trans ?_ (member_peak hb _)
     refine Nat.succ_le_succ (le_trans ?_ (member_peak hu _))
     exact Nat.succ_le_succ ((Nat.succ_le_succ (hp _ hm')).trans (le_max_right _ _))
@@ -65,7 +65,7 @@ theorem program_tight {n : ℕ} (o : Order (Fin n)) (N : Route.Input n) (p : ℕ
   obtain ⟨_,_,h⟩ := witness N (need p) i he (depth o) o.vertices univ hv (mem_univ i)
     (fun e => (hd e).elim)
   refine Nat.le_antisymm (program_peak o N p) ?_
-  rw [program,if_neg (show n ≠ 0 by omega)]
+  rw [program,ite_eq_right (show n ≠ 0 by omega)]
   exact h (fun _ _ => True) trivial
 
 theorem program_tiny {n : ℕ} (o : Order (Fin n)) (N : Route.Input n) (p : ℕ) (hn : n ≤ 1) :
@@ -79,6 +79,6 @@ theorem program_tiny {n : ℕ} (o : Order (Fin n)) (N : Route.Input n) (p : ℕ)
   unfold program
   split
   · rfl
-  · simp only [MomentShore.formula,hd,build,MomentShore.tip,if_neg hu,if_neg hc,Tape.Formula.peak]
+  · simp only [MomentShore.formula,hd,build,MomentShore.tip,ite_eq_right hu,ite_eq_right hc,Tape.Formula.peak]
 
 end DyadicRank.MomentEmit

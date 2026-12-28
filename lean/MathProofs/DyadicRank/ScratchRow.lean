@@ -63,9 +63,9 @@ theorem Models.link (h : Models r u b) (a y : Fin n)
   · simp only [Scratch.link,Linked.insertNode,h.heads]
     exact h.nodes.put _ hn
   · by_cases he : (lookup u.heads y).1 = 0
-    · simp only [Scratch.link,Linked.insertNode,h.heads,if_pos he] at ht ⊢
+    · simp only [Scratch.link,Linked.insertNode,h.heads,ite_eq_left he] at ht ⊢
       exact h.live.put _ ht
-    · simp only [Scratch.link,Linked.insertNode,h.heads,if_neg he]
+    · simp only [Scratch.link,Linked.insertNode,h.heads,ite_eq_right he]
       exact h.live
 
 theorem Models.visit (h : Models r u b) (x : Fin n) (t : Key n)
@@ -75,9 +75,9 @@ theorem Models.visit (h : Models r u b) (x : Fin n) (t : Key n)
   have hs : Models {r with visits := r.visits+1} {u with visits := u.visits+1} b :=
     ⟨h.heads,h.nodes,h.live,congrArg Nat.succ h.visits⟩
   by_cases he : t.1 ≠ x ∧ t.1 ≠ t.2
-  · simp only [Scratch.visit,Linked.visit,if_pos he] at hn ht ⊢
+  · simp only [Scratch.visit,Linked.visit,ite_eq_left he] at hn ht ⊢
     exact hs.link _ _ hn ht
-  · simp only [Scratch.visit,Linked.visit,if_neg he]
+  · simp only [Scratch.visit,Linked.visit,ite_eq_right he]
     exact hs
 
 end DyadicRank.Sieve.Pinned.Discovery.Scratch

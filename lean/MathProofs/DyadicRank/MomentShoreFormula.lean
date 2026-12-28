@@ -61,7 +61,7 @@ theorem build_value [Fintype V] [CommRing R] (z : I × V → R) (v : V)
       refine sum_congr rfl fun B _ => ?_
       rw [value_gather]
       refine sum_congr rfl fun u _ => ?_
-      rw [value,if_pos rfl,ih _ _ _ hl h₁,ih _ _ _ hr h₂]
+      rw [value,ite_eq_left rfl,ih _ _ _ hl h₁,ih _ _ _ hr h₂]
 
 def formula [Fintype V] (o : Order V) :=
   build N E (depth o) o.vertices univ (fun _ _ => True)

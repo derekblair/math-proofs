@@ -26,9 +26,9 @@ theorem measured_refusal
   by_cases ha : s.length < 2^a.length
   · have hb := Nat.lt_of_not_ge (fun h => hs ⟨ha,h⟩)
     rw [runMeasured_ok ha,limited_refused (Packed.vertex_fit s.length) (encodePage u) ops hb,
-      measure_ok a s ha,if_pos ha]
+      measure_ok a s ha,ite_eq_left ha]
     exact ⟨rfl,rfl,rfl⟩
-  · rw [runMeasured_full (le_of_not_gt ha),if_neg ha,Nat.add_zero]
+  · rw [runMeasured_full (le_of_not_gt ha),ite_eq_right ha,Nat.add_zero]
     exact ⟨rfl,rfl,rfl⟩
 
 set_option maxHeartbeats 1200000 in

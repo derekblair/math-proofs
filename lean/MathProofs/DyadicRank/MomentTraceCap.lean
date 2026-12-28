@@ -19,7 +19,7 @@ theorem degree_succ (a : ℕ) : degree (a+1) = degree a + extra a := by
   cases a with
   | zero => decide
   | succ b =>
-    rw [extra,if_neg (Nat.succ_ne_zero _)]
+    rw [extra,ite_eq_right (Nat.succ_ne_zero _)]
     unfold degree
     have h : (b+1)*(b+1+1) ≥ 2 := Nat.mul_le_mul (Nat.succ_pos b)
       (Nat.succ_le_succ (Nat.succ_pos b))

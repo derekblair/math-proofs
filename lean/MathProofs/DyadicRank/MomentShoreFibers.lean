@@ -32,12 +32,12 @@ theorem fiber (z : I × V → R) (hd : Disjoint s t) (hb : B ⊆ A)
     rw [mem_product,mem_placements,mem_placements] at h h'
     refine Prod.ext (funext fun i => ?_) (funext fun i => ?_)
     · by_cases hi : i ∈ B
-      · simpa only [splice,if_pos hi] using congrFun he i
+      · simpa only [splice,ite_eq_left hi] using congrFun he i
       · exact (h.1.idle i hi).trans (h'.1.idle i hi).symm
     · by_cases hi : i ∈ B
       · have hi' : i ∉ A \ B := fun e => (mem_sdiff.mp e).2 hi
         exact (h.2.idle i hi').trans (h'.2.idle i hi').symm
-      · simpa only [splice,if_neg hi] using congrFun he i
+      · simpa only [splice,ite_eq_right hi] using congrFun he i
   · intro f hf
     rw [mem_filter,mem_filter,mem_placements] at hf
     obtain ⟨hl,hr⟩ := cut_pair hf.1.1 hf.1.2 hf.2
@@ -45,9 +45,9 @@ theorem fiber (z : I × V → R) (hd : Disjoint s t) (hb : B ⊆ A)
       ⟨(mem_placements _ _ _ _ _ _ _).mpr hl,(mem_placements _ _ _ _ _ _ _).mpr hr⟩,?_⟩
     funext i
     by_cases hi : i ∈ B
-    · simp only [splice,trim,if_pos hi]
+    · simp only [splice,trim,ite_eq_left hi]
     · by_cases ha : i ∈ A
-      · simp only [splice,trim,if_neg hi,if_pos (mem_sdiff.mpr ⟨ha,hi⟩)]
+      · simp only [splice,trim,ite_eq_right hi,ite_eq_left (mem_sdiff.mpr ⟨ha,hi⟩)]
       · simp [splice,trim,hi,ha,hf.1.1.idle i ha]
   · rintro ⟨f,g⟩ _
     obtain ⟨he,hd'⟩ := partition hb
@@ -57,8 +57,8 @@ theorem fiber (z : I × V → R) (hd : Disjoint s t) (hb : B ⊆ A)
       _ = _ := by
         rw [prod_union hd']
         exact congrArg₂ (· * ·)
-          (prod_congr rfl fun i hi => by simp only [splice,if_pos hi])
-          (prod_congr rfl fun i hi => by simp only [splice,if_neg (mem_sdiff.mp hi).2])
+          (prod_congr rfl fun i hi => by simp only [splice,ite_eq_left hi])
+          (prod_congr rfl fun i hi => by simp only [splice,ite_eq_right (mem_sdiff.mp hi).2])
 
 theorem split_mass (z : I × V → R) (v : V) (N : V → List V) (E : I → I → Prop)
     (A : Finset I) (M : I → V → Prop) (hd : Disjoint s t) :

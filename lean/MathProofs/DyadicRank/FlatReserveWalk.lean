@@ -49,8 +49,8 @@ theorem Image.checkedReturn_eq (h : Image k a b) (top : Word A) :
     checkedReturn k m c top b =
       (t.1,t.2.1,t.2.2 + if stop k m c = top.val then m*(A+cursorWidth c) else 0) := by
   by_cases he : stop k m c = top.val
-  · simp only [checkedReturn,giveBack,frontierCheck_eq,decide_eq_true_eq,if_pos he,
+  · simp only [checkedReturn,giveBack,frontierCheck_eq,decide_eq_true_eq,ite_eq_left he,
       h.absWalk_eq (he.trans_lt top.isLt) le_rfl,h.tally_eq le_rfl]
-  · simp only [checkedReturn,giveBack,frontierCheck_eq,decide_eq_true_eq,if_neg he,Nat.add_zero]
+  · simp only [checkedReturn,giveBack,frontierCheck_eq,decide_eq_true_eq,ite_eq_right he,Nat.add_zero]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat

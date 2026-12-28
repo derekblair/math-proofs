@@ -40,7 +40,7 @@ def init (A k m c : ℕ) (b : Bank) : (Option (Word A) × Bank) × ℕ × ℕ :=
 theorem init_reject (b : Bank) (hs : 2^A ≤ stop k m c) :
     init A k m c b = ((none,b),0,reserveFee A k m c) := by
   unfold stop base at hs
-  simp only [init,reserve_eq,if_neg (not_lt.mpr hs)]
+  simp only [init,reserve_eq,ite_eq_right (not_lt.mpr hs)]
 
 theorem init_spec (hb : b.size+1 = 2^A) (hs : stop k m c < 2^A) :
     let t := init A k m c b
@@ -48,7 +48,7 @@ theorem init_spec (hb : b.size+1 = 2^A) (hs : stop k m c < 2^A) :
       Window k (stop k m c) b t.1.2 ∧ t.2 = (m*cursorWidth c+c,reserveFee A k m c) := by
   obtain ⟨hi,he,hp⟩ := wipe_spec (show stop k m c ≤ b.size by omega)
   unfold stop base at hs
-  simp only [init,reserve_eq,if_pos hs]
+  simp only [init,reserve_eq,ite_eq_left hs]
   exact ⟨rfl,hi,he,Prod.ext hp rfl⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat

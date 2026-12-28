@@ -34,7 +34,7 @@ theorem build_space (hp : 0 < p) {x : Fin n} {xs : List (Fin n)} {w : Writer n}
   have hk := hr.block.stats.overlap
   have hb := hr.block.bound
   have hl : (ys.foldl (accept x) w.row).block.meter.peak ≤ 3*arcs N := by omega
-  simp only [h.dir,hv.dir,hr.stamps,hm,allowance,if_neg hp.ne']
+  simp only [h.dir,hv.dir,hr.stamps,hm,allowance,ite_eq_right hp.ne']
   exact le_trans (Nat.add_le_add_right
     (Nat.add_le_add_left (Nat.mul_le_mul_right _ hl) _) _) (le_max_left (buildLimit N) _)
 
@@ -45,7 +45,7 @@ theorem stored_le (N : Input n) (hp : 0 < p) :
     change (source N p).dir.size = n
     rw [(source_spec N p).dir,h.dir]
   have hc := (totals N p).2.2.1
-  rw [length,if_neg hp.ne'] at hc
+  rw [length,ite_eq_right hp.ne'] at hc
   rw [storedBits,hd]
   exact Nat.add_le_add_left (Nat.mul_le_mul_right _ hc) _
 
@@ -59,7 +59,7 @@ theorem sweep_space (N : Input n) (hp : 0 < p) (x : Fin n)
   have hi := stored_le N hp
   obtain ⟨hf,hm,_⟩ := Neighbor.collect_space h x hh
   rw [Forward.arcs_eq,Forward.walks_eq] at hm
-  simp only [allowance,if_neg hp.ne',collect_eq N hp.ne',Forward.destination_eq]
+  simp only [allowance,ite_eq_right hp.ne',collect_eq N hp.ne',Forward.destination_eq]
   refine le_trans ?_ (le_max_right _ (sweepLimit N p))
   exact Nat.add_le_add hi (Nat.add_le_add
     (Nat.add_le_add (Nat.add_le_add_left (Nat.mul_le_mul_right _ hm) _)

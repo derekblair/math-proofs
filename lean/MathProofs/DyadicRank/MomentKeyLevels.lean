@@ -20,7 +20,7 @@ def Ready (N : Input n) (P : ℕ → Book n) (d : ℕ) (vs : List (Fin n)) :=
 theorem ready (o : Order (Fin n)) (N : Input n) :
     Ready N (books o N) (depth o) o.vertices := by
   intro j hj
-  rw [books,if_pos hj,(addresses_spec j o).1]
+  rw [books,ite_eq_left hj,(addresses_spec j o).1]
   refine ⟨index_unique _,fun x _ => ?_⟩
   rw [index_read]
   ext y
@@ -34,13 +34,13 @@ theorem Ready.children (h : Ready N P (d+1) vs) (hn : vs.Nodup) :
     obtain ⟨hu,he⟩ := h _ (Nat.succ_lt_succ hj)
     rw [← halves_union vs] at he
     refine ⟨hu,fun x hx => ?_⟩
-    rw [he x (mem_union_left _ hx),opposite,if_pos hx]
+    rw [he x (mem_union_left _ hx),opposite,ite_eq_left hx]
   · intro j hj
     obtain ⟨hu,he⟩ := h _ (Nat.succ_lt_succ hj)
     rw [← halves_union vs] at he
     refine ⟨hu,fun x hx => ?_⟩
     rw [he x (mem_union_right _ hx),opposite,
-      if_neg (disjoint_left.mp (shores hn).2.2.symm hx)]
+      ite_eq_right (disjoint_left.mp (shores hn).2.2.symm hx)]
 
 def Local (N : Input n) (D : Book n) (s t : Finset (Fin n)) :=
   ∀ x ∈ s, D.read (D.key x) = (N x).toFinset ∩ t
@@ -52,9 +52,9 @@ theorem Ready.split (h : Ready N P (d+1) vs) (hn : vs.Nodup) :
   rw [← halves_union vs] at he
   constructor
   · intro x hx
-    rw [he x (mem_union_left _ hx),opposite,if_pos hx]
+    rw [he x (mem_union_left _ hx),opposite,ite_eq_left hx]
   · intro x hx
     rw [he x (mem_union_right _ hx),opposite,
-      if_neg (disjoint_left.mp (shores hn).2.2.symm hx)]
+      ite_eq_right (disjoint_left.mp (shores hn).2.2.symm hx)]
 
 end DyadicRank.MomentKey

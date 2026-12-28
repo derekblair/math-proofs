@@ -60,7 +60,7 @@ theorem drain_more (B : ℕ) (ask : Query W) (v : Live W 0 k)
     drainBank b B ask u v g =
       drainBank b B ask (popCell b u) (updateLive b B ask q (narrow 0 0) v) gt := by
   have he : (⟨(recover b u).1,(nextCell g ht).1⟩ : Entry) = q := Subtype.ext hq
-  rw [drainBank,dif_pos ht,he]
+  rw [drainBank,dite_eq_left ht,he]
 
 def leftUnits (b L k i : ℕ) := i*(7*L+4*k+2*b+2) + k+5*b+2
 

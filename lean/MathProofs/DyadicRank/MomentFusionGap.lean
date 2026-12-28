@@ -25,10 +25,10 @@ theorem key_lower (o : Order (Fin n)) (N : Input n) {w : Rows n p}
     (not_le.mpr ha) ((MomentChoice.choose_iff _ _ _).mp h)
   constructor
   · change _ ≤ if test o N G p then MomentWire.port n M p else MomentChoice.request o G M p
-    rw [if_neg ht,MomentChoice.request,MomentChoice.work,if_neg hs]
+    rw [ite_eq_right ht,MomentChoice.request,MomentChoice.work,ite_eq_right hs]
     exact MomentFloor.request_lower o G M p
   · intro s
-    simp only [run,hg,if_neg ht,MomentChoice.branch,if_neg hs]
+    simp only [run,hg,ite_eq_right ht,MomentChoice.branch,ite_eq_right hs]
     exact (MomentFloor.charge_lower o G M w s).trans (Nat.le_add_left _ _)
 
 theorem gap (o : Order (Fin n)) (N : Input n) {w : Rows n p}

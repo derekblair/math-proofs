@@ -45,7 +45,7 @@ theorem orient (hj : Disjoint s t) (u v : Fin n → Scalar I K)
     apply sum_congr rfl
     intro y hy
     have hn : x ≠ y := fun e => disjoint_left.mp hj hx (e ▸ hy)
-    rw [summand,if_pos hn,he x hx y hy]
+    rw [summand,ite_eq_left hn,he x hx y hy]
   rw [eq]
   exact hybrid a u v hu hv (Nat.succ_pos _) (ha.trans_le hl)
     (fun w hm => ⟨(hw w hm).1.trans (Nat.le_succ _),(hw w hm).2⟩)

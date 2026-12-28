@@ -39,6 +39,6 @@ def obtainBank (b : Memory A) (k m c : ℕ) : (Option (Word A) × Memory A) × �
 theorem reject (b : Memory A) (hs : 2^A ≤ stop k m c) :
     obtainBank b k m c = ((none,b),reserveFee A k m c) := by
   unfold stop base at hs
-  simp only [obtainBank,reserve_eq,if_neg (not_lt.mpr hs)]
+  simp only [obtainBank,reserve_eq,ite_eq_right (not_lt.mpr hs)]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical

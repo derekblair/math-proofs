@@ -74,6 +74,6 @@ theorem sweep_space (N : Input n) (hp : 0 < p) {s : Scratch.Store n}
 
 theorem zero_space (N : Input n) :
     envelope (output N 0) ≤ 3*payloadBits n (eligible N 0).card 0 := by
-  simpa only [imageCount,if_true] using (space N 0).2.2
+  simpa only [imageCount,ite_true] using (space N 0).2.2
 
 end DyadicRank.Sieve.Pinned.Discovery.Destination

@@ -36,12 +36,12 @@ theorem accept_spec (h : Aligned r s) (x y : Fin n)
     Aligned (accept x r y) (Forward.accept x s y) := by
   by_cases he : mark s.1.marks y = tag x
   · have hr : mark r.marks y = tag x := by rw [h.stamps]; exact he
-    simp only [accept,if_pos hr,Forward.accept,Neighbor.takeKey,if_pos he]
+    simp only [accept,ite_eq_left hr,Forward.accept,Neighbor.takeKey,ite_eq_left he]
     exact ⟨h.stamps,h.block,h.pos,h.cursor,congrArg (· + 1) h.count⟩
-  · simp only [Forward.accept,Neighbor.takeKey,if_neg he,Array.size_push] at hf
+  · simp only [Forward.accept,Neighbor.takeKey,ite_eq_right he,Array.size_push] at hf
     have ha : r.pos.val+1 < 2^headWidth n := by rw [h.cursor]; exact hf
     have hs := store_spec h.block r.pos y h.cursor hf
-    simp only [accept,h.stamps,Forward.accept,Neighbor.takeKey,if_neg he]
+    simp only [accept,h.stamps,Forward.accept,Neighbor.takeKey,ite_eq_right he]
     refine ⟨rfl,hs,?_,?_,congrArg (· + 1) h.count⟩
     · change (advance (headWidth n) r.pos.val 1).1 = (advance (headWidth n) s.1.pos.val 1).1
       rw [h.pos]

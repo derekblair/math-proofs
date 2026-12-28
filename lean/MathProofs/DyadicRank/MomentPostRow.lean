@@ -29,7 +29,7 @@ theorem pack_field (k t : ℕ) (P : Plan n) {i : ℕ} (hi : i ≤ k) :
   have h : i < (pack k t (table k t P)).size := by
     rw [pack,Array.size_ofFn]
     exact Nat.lt_succ_of_le hi
-  rw [field,dif_pos h]
+  rw [field,dite_eq_left h]
   simp only [pack,Array.getElem_ofFn]
   exact Arena.narrow_ok _ _ ((entry_le t k P hi).trans_lt (Batch.lt_two_pow t))
 

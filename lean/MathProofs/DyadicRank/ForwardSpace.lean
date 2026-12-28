@@ -40,7 +40,7 @@ theorem build_space (hp : 0 < p) {x : Fin n} {xs : List (Fin n)} {w : Neighbor.W
     w.dir.size*(2*headWidth n) + b.1.data.size*cursorWidth n +
       b.1.marks.size*cursorWidth n ≤ allowance N p := by
   obtain ⟨hm,hd⟩ := prefix_sizes h hx ys zs he
-  simp only [h.dir,hm,allowance,if_neg hp.ne']
+  simp only [h.dir,hm,allowance,ite_eq_right hp.ne']
   exact Nat.add_le_add (Nat.add_le_add_left (Nat.mul_le_mul_right _ hd) _)
     ((Nat.le_add_left _ _).trans (Nat.le_add_right _ _))
 
@@ -53,7 +53,7 @@ theorem sweep_space (N : Input n) (hp : 0 < p) (x : Fin n)
   have h := (source_spec N hp.ne').1
   obtain ⟨hf,hm,_⟩ := Neighbor.collect_space h x hh
   rw [arcs_eq,walks_eq] at hm
-  simp only [allowance,if_neg hp.ne',h.bits,arcs_eq,destination_eq]
+  simp only [allowance,ite_eq_right hp.ne',h.bits,arcs_eq,destination_eq]
   exact Nat.add_le_add_left (Nat.add_le_add
     (Nat.add_le_add (Nat.add_le_add_left (Nat.mul_le_mul_right _ hm) _)
       (Nat.mul_le_mul_right _ hf.endpoints)) (Packed.payload_degree N hp)) _
@@ -61,7 +61,7 @@ theorem sweep_space (N : Input n) (hp : 0 < p) (x : Fin n)
 theorem allowance_le (N : Input n) (p R : ℕ) :
     allowance N p ≤ Neighbor.allowance N p R := by
   by_cases hp : p = 0
-  · simp only [allowance,Neighbor.allowance,if_pos hp,le_refl]
+  · simp only [allowance,Neighbor.allowance,ite_eq_left hp,le_refl]
   have hd := Linked.arcs_le N
   have hs : scratchBits n (min (arcs N) (walks N)) n ≤ Linked.scratchLimit N := by
     calc
@@ -69,7 +69,7 @@ theorem allowance_le (N : Input n) (p R : ℕ) :
         Nat.add_le_add_right (Nat.add_le_add_left
           (Nat.mul_le_mul_right _ (min_le_min hd le_rfl)) _) _
       _ = _ := by unfold scratchBits Linked.scratchLimit; ring
-  simp only [allowance,Neighbor.allowance,if_neg hp]
+  simp only [allowance,Neighbor.allowance,ite_eq_right hp]
   exact Nat.add_le_add (Nat.add_le_add_left (Nat.mul_le_mul_right _ hd) _)
     ((Nat.add_le_add_right hs _).trans (le_max_right _ _))
 

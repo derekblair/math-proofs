@@ -19,10 +19,10 @@ def expandPeak (fixed stride k : ℕ) :=
 private theorem expand_mono (fixed stride : ℕ) {a b : ℕ} (h : a ≤ b) :
     expandPeak fixed stride a ≤ expandPeak fixed stride b := by
   by_cases ha : a = 0
-  · rw [expandPeak,if_pos ha]
+  · rw [expandPeak,ite_eq_left ha]
     exact Nat.zero_le _
   have hb : b ≠ 0 := by omega
-  simp only [expandPeak,if_neg ha,if_neg hb]
+  simp only [expandPeak,ite_eq_right ha,ite_eq_right hb]
   exact Nat.succ_le_succ (Nat.add_le_add_left (Nat.mul_le_mul_left _ (Nat.sub_le_sub_right h 1)) _)
 
 private theorem expand_max (fixed stride a b : ℕ) :
@@ -72,6 +72,6 @@ theorem depth_eq (h : Covers N p js) {d : ℕ} (hd : high 0 1 js = d+1) :
     (program p).length+slope (program p)*d+1 = programDepth N p := by
   have he := (Packed.high_program p js).trans h.depth
   rw [high_eq,hd] at he
-  simpa only [expandPeak,if_neg (show d+1 ≠ 0 by omega),Nat.add_sub_cancel] using he
+  simpa only [expandPeak,ite_eq_right (show d+1 ≠ 0 by omega),Nat.add_sub_cancel] using he
 
 end DyadicRank.Sieve.Pinned.Discovery.Forward

@@ -32,7 +32,7 @@ theorem short_pair (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p)
     (hr : MomentFive.boundary o (half o N true) M w = 0) :
     request o N M w = answerBits n M p + port n M p ∧
       boundary o N M w = 2*answerBits n M p := by
-  simp only [request,boundary,if_pos ht,five_request,hl,hr,capacity,edge]
+  simp only [request,boundary,ite_eq_left ht,five_request,hl,hr,capacity,edge]
   omega
 
 theorem tail (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)

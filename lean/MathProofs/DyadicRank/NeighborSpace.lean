@@ -41,7 +41,7 @@ raw row. The mark for an unseen vertex is n, which also fits. -/
 theorem build_space (hp : 0 < p) (hr : FitsInput N R) (x : Fin n) :
     storedBits (build R N).1 + (n+(spool R (N x)).data.size)*cursorWidth n ≤
       allowance N p R := by
-  rw [allowance,if_neg hp.ne']
+  rw [allowance,ite_eq_right hp.ne']
   exact Nat.add_le_add (index_le (build_spec hr).1)
     ((Nat.mul_le_mul_right _ (Nat.add_le_add_left (spool_le hr x) n)).trans (le_max_left _ _))
 
@@ -68,7 +68,7 @@ theorem sweep_space (hp : 0 < p) (hr : FitsInput N R) (x : Fin n)
       allowance N p R := by
   have h := (source_spec hp.ne' hr).1
   have hd := (destination_eq p (fun _ => hr)).trans_le (Packed.payload_degree N hp)
-  rw [allowance,if_neg hp.ne']
+  rw [allowance,ite_eq_right hp.ne']
   exact Nat.add_le_add (index_le h)
     ((Nat.add_le_add (collect_space h x hh).2.2 hd).trans (le_max_right _ _))
 

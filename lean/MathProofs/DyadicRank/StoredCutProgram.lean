@@ -44,7 +44,7 @@ theorem ready (σ : PrimeTable.Screening) (o : Order (Fin n)) (hn : ∀ x, x ∉
   intro q hq
   have hex := exists_formula o hn M p q (StoredJet.screen_fit σ o N M p _ hq)
     ((StoredJet.screen_spec σ o N M p).2.2.2 _ hq)
-  rw [select,dif_pos hex]
+  rw [select,dite_eq_left hex]
   obtain ⟨hi,hs,hc⟩ := Classical.choose_spec hex
   exact ⟨hi,hs,hc.trans hl⟩
 

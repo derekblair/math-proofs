@@ -51,10 +51,10 @@ theorem opposite (hc : Closed N u f) {x y : Fin n} (h : y ∈ N x) :
   · subst x
     by_cases hy : y = u
     · rw [hy]
-    · rw [edge,edge,if_pos rfl,if_neg hy]
+    · rw [edge,edge,ite_eq_left rfl,ite_eq_right hy]
   · by_cases hy : y = u
-    · rw [edge,edge,if_neg hx,if_pos hy]
-    · rw [edge,edge,if_neg hx,if_neg hy]
+    · rw [edge,edge,ite_eq_right hx,ite_eq_left hy]
+    · rw [edge,edge,ite_eq_right hx,ite_eq_right hy]
       exact hc x y h hx hy
 
 theorem undirected (hc : Closed N u f) (hu : Undirected N) (b : Bool) :

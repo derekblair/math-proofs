@@ -43,7 +43,7 @@ theorem ascend_spec (get : ℕ → Option (Fin n)) (step : S → Fin n → S)
     have ha := (advance_spec (show i.val+1 < 2^D from Nat.lt_of_le_of_lt ht stop.isLt)).2
     have hx : get i.val = some x := hr 0 (by simp)
     have hb : (before i stop).1 = true := by simp [before_spec,ht]
-    rw [ascend,dif_pos hb,hx,List.foldl_cons]
+    rw [ascend,dite_eq_left hb,hx,List.foldl_cons]
     apply ih
     · rw [ha]; omega
     · intro j hj
@@ -63,7 +63,7 @@ theorem vertices_spec (step : S → Fin n → S) (s : S) :
   · intro j hj
     have hj' := hj
     rw [List.length_finRange] at hj'
-    rw [narrow_ok (cursorWidth n) 0 (by positivity),zero_add,dif_pos hj',
+    rw [narrow_ok (cursorWidth n) 0 (by positivity),zero_add,dite_eq_left hj',
       List.getElem?_eq_getElem hj,List.getElem_finRange]
 
 def descend (a : Array (Fin n)) (step : Fin n → S → S) (i : Word D) (s : S) : S :=

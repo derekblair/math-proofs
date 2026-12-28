@@ -21,7 +21,7 @@ theorem size_run (o : Order (Fin n)) (N : Route.Input n) (M : ℕ)
   cases he : (test (need o N M p) (port n M p) s t).1
   · simp only [run,he,Bool.false_eq_true,ite_false]
     exact h.trans (Nat.le_add_right _ _)
-  · simp only [run,he,if_pos rfl]
+  · simp only [run,he,ite_eq_left rfl]
     exact h.trans ((Nat.le_add_right _ _).trans (Nat.le_add_right _ _))
 
 theorem gap (hr : 1 ≤ r) (hp : 3 ≤ p) :

@@ -18,7 +18,7 @@ theorem length_eq (N : Input n) (p : ℕ) : (Forward.source N p).1.data.size = l
   by_cases hp : p = 0
   · subst p
     rfl
-  · rw [length,if_neg hp]
+  · rw [length,ite_eq_right hp]
     exact (Forward.source_spec N hp).1.data.trans (Forward.arcs_eq N)
 
 theorem totals (N : Input n) (p : ℕ) :
@@ -87,6 +87,6 @@ theorem surcharge_le (N : Input n) (p : ℕ) : surcharge N p ≤ limit N p := by
 
 theorem zero_fee (N : Input n) : surcharge N 0 = 0 := by
   apply Nat.eq_zero_of_le_zero
-  simpa only [limit,length,if_true,mul_zero] using surcharge_le N 0
+  simpa only [limit,length,ite_true,mul_zero] using surcharge_le N 0
 
 end DyadicRank.Sieve.Pinned.Discovery.Growth

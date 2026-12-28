@@ -56,7 +56,7 @@ theorem run_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
   · have hv := (test_iff o N G p).mp h
     have hx : (plan N).volume ≤ z := by unfold z count; rw [hr,min_eq_left hv]; omega
     obtain ⟨ha,hc⟩ := rectangle_spec o N hn M w hm hw s
-    simp only [if_pos h]
+    simp only [ite_eq_left h]
     refine ⟨ha,(Nat.add_le_add_left hc _).trans ?_⟩
     rw [← Nat.add_assoc]
     exact Nat.add_le_add hf ((rectangle_bound N M hnz hx).trans
@@ -69,7 +69,7 @@ theorem run_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
       (he.trans hez) hx
     unfold Answer at ha
     rw [ht] at ha
-    simp only [if_neg h]
+    simp only [ite_eq_right h]
     exact ⟨ha,Nat.add_le_add ((Nat.le_add_right _ _).trans hf)
       (hc.trans (Nat.mul_le_mul_left _ (le_max_right _ _)))⟩
 

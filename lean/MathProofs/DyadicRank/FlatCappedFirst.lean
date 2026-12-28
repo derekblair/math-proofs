@@ -21,9 +21,9 @@ theorem first_test (ha : B+1 = 2^A) (x : Word w) :
   dsimp only [preflight,blank,vacancy,total]
   rw [hm,hc,he]
   by_cases hs : cursorWidth w+w ≤ B
-  · rw [if_pos (Nat.lt_succ_of_le hs)]
+  · rw [ite_eq_left (Nat.lt_succ_of_le hs)]
     exact ⟨iff_of_true (by simp) hs,fun h => (Nat.not_lt_of_ge hs h).elim⟩
-  · rw [if_neg (fun ht => hs (Nat.le_of_lt_succ ht))]
+  · rw [ite_eq_right (fun ht => hs (Nat.le_of_lt_succ ht))]
     simp [hs]
 
 theorem first_refused (ha : B+1 = 2^A) (x : Word w) (ops : List Op)

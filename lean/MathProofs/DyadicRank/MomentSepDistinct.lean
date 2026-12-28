@@ -24,10 +24,10 @@ theorem bump (xs : List (Fin n)) (x : Fin n) (h : Image xs a) :
   rw [h.2,List.toFinset_cons]
   by_cases he : x ∈ xs
   · have hm := List.mem_toFinset.mpr he
-    rw [decide_eq_true he,if_pos rfl,insert_eq_of_mem hm,
+    rw [decide_eq_true he,ite_eq_left rfl,insert_eq_of_mem hm,
       Bits.adc_spec (bits n) xs.toFinset.card 0 0 (count_lt xs) (by positivity) (by decide),Nat.add_zero,Nat.add_zero]
   · have hm : x ∉ xs.toFinset := fun ht => he (List.mem_toFinset.mp ht)
-    rw [if_neg (mt of_decide_eq_true he),card_insert_of_notMem hm,
+    rw [ite_eq_right (mt of_decide_eq_true he),card_insert_of_notMem hm,
       Bits.adc_spec (bits n) xs.toFinset.card 0 1 (count_lt xs) (by positivity) (by decide),Nat.add_zero]
 
 theorem distinct (xs : List (Fin n)) (ha : Image ([] : List (Fin n)) a) :

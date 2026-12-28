@@ -48,9 +48,9 @@ theorem Valid.attempt_bound (h : Valid v t) (op : Op) (ho : positive [op]) :
     unfold stop base at hs
     simp only [attempt,survey_eq f g] at he ⊢
     by_cases hn : 0 < w ∧ stop 0 (max m (t.gap+1)) (max c (t.used+w)) ≤ b.size
-    · rw [if_pos hn] at he
+    · rw [ite_eq_left hn] at he
       exact (he rfl).elim
-    · rw [if_neg hn]
+    · rw [ite_eq_right hn]
       change a.scanCost ≤ 7*b.size
       omega
 

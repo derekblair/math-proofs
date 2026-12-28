@@ -30,10 +30,10 @@ theorem walk_bill (hk : stop k n < 2^A) (b : Ptr n) (j : Fin n)
     | some x =>
       rw [walk,follow]
       by_cases he : m = 0
-      · simp only [if_pos he,two_mul]
+      · simp only [ite_eq_left he,two_mul]
         apply Bill.next (write_bill ht le_rfl _ _ _)
         exact write_bill hl le_rfl _ _ _
-      · simp only [if_neg he]
+      · simp only [ite_eq_right he]
         let u := putTag k x j a
         let q := (see k n u).link x
         refine Bill.cost (c := bits n+(bits n+(follow k b j m q u).2)) ?_ (by ring)

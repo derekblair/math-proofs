@@ -43,7 +43,7 @@ theorem Matches.gap (h : Matches a b) : b.gap = a.gap := by
     · exact (h.inside _ hi).trans (hg hi)
     · exact h.outside _ (le_of_not_gt hi)
   have hx : ∃ i, b.len i = 0 := ⟨_,hz⟩
-  rw [Demand.gap,dif_pos hx]
+  rw [Demand.gap,dite_eq_left hx]
   refine le_antisymm (Nat.find_min' hx hz) (le_of_not_gt ?_)
   intro hs
   have hi := hs.trans_le (gap_spec a).1
@@ -56,8 +56,8 @@ theorem Matches.idle (h : Matches a b) (hz : b.len i = 0) :
       funext j
       by_cases hj : j = i
       · subst j
-        rw [if_pos rfl,hz]
-      · rw [if_neg hj]
+        rw [ite_eq_left rfl,hz]
+      · rw [ite_eq_right hj]
     change Demand.mk (fun j => if j = i then 0 else b.len j) (b.used-b.len i) = b
     rw [hl,hz,Nat.sub_zero]
   rw [he]

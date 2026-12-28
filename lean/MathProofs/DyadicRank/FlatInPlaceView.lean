@@ -21,9 +21,9 @@ theorem view_exists (h : k+n ≤ b.size) : ∃ u : Bank, u.size = n ∧ Slice k 
 theorem retabled_of (hm : m ≤ s) (h : ∀ j < s, q.len j = if j < m then a.len j else 0) :
     Retabled a q m := by
   have ho (j : ℕ) (hj : j < m) : q.len j = a.len j :=
-    (h j (hj.trans_le hm)).trans (if_pos hj)
+    (h j (hj.trans_le hm)).trans (ite_eq_left hj)
   have hf (j : ℕ) (hj : j < s) (ht : m ≤ j) : q.len j = 0 :=
-    (h j hj).trans (if_neg (not_lt.mpr ht))
+    (h j hj).trans (ite_eq_right (not_lt.mpr ht))
   have he (j : ℕ) (hj : j ≤ s) : q.pos j = a.pos (min j m) := by
     induction j with
     | zero => exact congrArg a.pos (min_eq_left (Nat.zero_le m)).symm

@@ -50,9 +50,9 @@ theorem vacancy_spec (c : ℕ) (b : Bank) (k i : ℕ) :
     obtain ⟨he,hp⟩ := field_spec c b i
     obtain ⟨hx,hc⟩ := ih (i+1)
     by_cases hz : (cell 0 c b i).1.val = 0
-    · simp only [vacancy,findGap,he,if_pos hz]
+    · simp only [vacancy,findGap,he,ite_eq_left hz]
       exact ⟨rfl,hp⟩
-    · simp only [vacancy,findGap,he,if_neg hz,hx]
+    · simp only [vacancy,findGap,he,ite_eq_right hz,hx]
       exact ⟨rfl,add_cost hc hp⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool

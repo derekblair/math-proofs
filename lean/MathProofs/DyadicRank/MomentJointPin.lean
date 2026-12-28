@@ -18,9 +18,9 @@ theorem summand_part (hc : Closed N u f) (hp : 2 ≤ p) (w : Rows n p)
   by_cases hxy : x ≠ y
   · have he := valid_iff (g := g) hc hp hxy b
     unfold Valid at he
-    simp only [summand,if_pos hxy,he]
+    simp only [summand,ite_eq_left hxy,he]
     by_cases h : edge u f x y = b <;> simp [h]
-  · simp only [summand,if_neg hxy,ite_self]
+  · simp only [summand,ite_eq_right hxy,ite_self]
 
 theorem summand_eq (hc : Closed N u f) (hp : 2 ≤ p) (w : Rows n p)
     (x y : Fin n) (g : Fin p → Fin n) :
@@ -39,8 +39,8 @@ theorem entry_eq (hc : Closed N u f) (hp : 2 ≤ p) (w : Rows n p) (i : Role p) 
   rw [← sum_add_distrib]
   refine sum_congr rfl fun g _ => ?_
   by_cases h : imageOf x y g i = a
-  · rw [if_pos h,if_pos h,if_pos h]
+  · rw [ite_eq_left h,ite_eq_left h,ite_eq_left h]
     exact summand_eq hc hp w x y g
-  · simp only [if_neg h,add_zero]
+  · simp only [ite_eq_right h,add_zero]
 
 end DyadicRank.MomentJoint

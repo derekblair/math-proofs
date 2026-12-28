@@ -60,11 +60,11 @@ theorem Ready.expand_spec (h : Ready b) (hf : b.cap.val+1 < 2^A) :
     rw [hm,he]
     exact h.stats.next
   · intro i hi
-    exact (hr i).trans (if_pos (hi.trans_eq h.size))
+    exact (hr i).trans (ite_eq_left (hi.trans_eq h.size))
   · intro i hl hh
     rw [h.size] at hl
     have hi : i < d.val := hh.trans_eq hu
-    exact (hr i).trans ((if_neg (not_lt.mpr hl)).trans (by
+    exact (hr i).trans ((ite_eq_right (not_lt.mpr hl)).trans (by
       simp [dst,Array.getElem?_replicate,hi]))
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical

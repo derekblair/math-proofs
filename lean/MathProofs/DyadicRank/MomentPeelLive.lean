@@ -31,7 +31,7 @@ theorem idle (b : Bool) (h : ¬ live N f b = true) : part N f (!b) = N := by
       exact h ((live_iff N f b).mpr ⟨x,e,hx⟩)
     simp [part,hz]
   · have ht : f x = (!b) := by revert e; cases f x <;> cases b <;> simp
-    rw [part,if_pos ht]
+    rw [part,ite_eq_left ht]
 
 theorem unsplit (hc : Closed N f) (h : ¬ both N f = true) :
     part N f false = N ∨ part N f true = N := by

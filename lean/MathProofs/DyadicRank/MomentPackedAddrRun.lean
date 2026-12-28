@@ -35,10 +35,10 @@ theorem execute_eq (o : Order (Fin n)) (N : Input n) (w : Rows n p)
     have he := (trial_bill o N M w s ha).1
     have hc := (prepare_spec N ha).2.2
     refine ⟨_,trial_le o N M w s ha,?_⟩
-    simp only [execute,run,ht,decide_eq_true h,if_pos rfl,he,select,hc,
+    simp only [execute,run,ht,decide_eq_true h,ite_eq_left rfl,he,select,hc,
       fee,probesAll,columnsAll]
   · refine ⟨0,Nat.zero_le _,?_⟩
-    simp only [execute,run,ht,decide_eq_true_eq,if_neg h,Nat.add_zero]
+    simp only [execute,run,ht,decide_eq_true_eq,ite_eq_right h,Nat.add_zero]
 
 def fullRate (h u p : ℕ) := rate h u p+surcharge h p
 

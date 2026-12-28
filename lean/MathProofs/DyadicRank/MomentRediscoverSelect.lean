@@ -40,7 +40,7 @@ theorem on_open (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p)
     let y := deliver (panel (reduced N M w)) M w s
     solve o N M w s = (y.1,fee o N M w+y.2) := by
   unfold choose at h
-  simp only [solve,route,if_pos h]
+  simp only [solve,route,ite_eq_left h]
 
 theorem fallback (o : Order (Fin n)) (N : Input n) (w : Rows n p)
     (hw : ∀ j, small M (w j)) (s : Cells) (h : ¬ choose o N M w = true) :
@@ -51,7 +51,7 @@ theorem fallback (o : Order (Fin n)) (N : Input n) (w : Rows n p)
       decide (score o G p = MomentTwin.walkCount (surveyPins G).1) := rfl
   change ¬ prefer N G (score o G p) = true at h
   have he : reduced N M w = G := rfl
-  simp only [solve,route,he,if_neg h,MomentFusion.run,hg,MomentFusion.test,
+  simp only [solve,route,he,ite_eq_right h,MomentFusion.run,hg,MomentFusion.test,
     MomentChoice.branch,hs,decide_eq_true_eq]
 
 theorem solve_iff (o : Order (Fin n)) (N : Input n) (w : Rows n p)

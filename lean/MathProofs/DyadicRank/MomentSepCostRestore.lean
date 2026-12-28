@@ -26,13 +26,13 @@ theorem restored_batch (hu : Undirected N) (hn : ∀ x, x ∉ N x)
   have ha : A.card ≤ d := by
     by_cases hf : f x = b
     · unfold A
-      rw [if_pos hf]
+      rw [ite_eq_left hf]
       exact hr hf
     · simp [A,hf]
   have he (y : Fin n) (hy : y ∈ erase N S x) (hf : f x = b) :
       (erase N S y).toFinset ∈ A := by
     unfold A
-    rw [if_pos hf]
+    rw [ite_eq_left hf]
     exact mem_image.mpr ⟨y,List.mem_toFinset.mpr hy,by rw [inter_univ]⟩
   exact augmented_batch (side_symm hu S f b) (side_loopless hn S f b)
     (row_pool hu hh hc hx he)

@@ -18,7 +18,7 @@ theorem limited_refused (ha : B < 2^A) (x : Word w) (ops : List Op)
     limited A B (.put w x :: ops) = ((false,blank),reserveFee A 0 1 w) := by
   have he := reserve_eq A (bias A B) 1 w
   have ht := bias_eq ha
-  rw [Nat.one_mul,if_neg (show ¬ bias A B + cursorWidth w + w < 2^A by omega)] at he
+  rw [Nat.one_mul,ite_eq_right (show ¬ bias A B + cursorWidth w + w < 2^A by omega)] at he
   have hm : max 0 (0+1) = 1 := by decide
   have hc : max 0 (0+w) = w := by rw [Nat.zero_add,max_eq_right (Nat.zero_le _)]
   rw [limited,biasedRun]

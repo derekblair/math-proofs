@@ -57,7 +57,7 @@ def directory (o : Order (Fin n)) (N : Input n) : (ℕ → Sheet n) × ℕ :=
 theorem directory_ok (o : Order (Fin n)) (N : Input n) :
     Covers N (directory o N).1 (depth o) o.vertices := by
   intro j hj x _
-  simp only [directory,if_pos hj,pass_eq,read_sheet]
+  simp only [directory,ite_eq_left hj,pass_eq,read_sheet]
 
 def charge (n e h : ℕ) :=
   h*(scan n e h + n*packPrice 1 0 h) + e*packPrice 0 1 h

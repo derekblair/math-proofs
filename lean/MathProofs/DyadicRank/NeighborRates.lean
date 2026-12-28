@@ -59,19 +59,19 @@ def budget (N : Input n) (p R : ℕ) :=
 
 theorem price_le (N : Input n) (p R : ℕ) : price N p R ≤ budget N p R := by
   by_cases h : p = 0
-  · simp only [price,budget,if_pos h,le_refl]
+  · simp only [price,budget,ite_eq_left h,le_refl]
   have hd := arcs_le N
   have hc := Linked.nodes_le N
   have ht := touched_le N
   obtain ⟨he,hu⟩ := counts_degree N (Nat.pos_of_ne_zero h)
-  simp only [price,budget,if_neg h,cost,withIndex,makeFee,scanFee]
+  simp only [price,budget,ite_eq_right h,cost,withIndex,makeFee,scanFee]
   gcongr
 
 /-- Each extra raw bit affects two transfers, two cursor operations
 and the last borrow of each row. All later widths are unchanged. -/
 theorem price_width (N : Input n) (hp : 0 < p) (R k : ℕ) :
     price N p (R+k) = price N p R + k*(n+4*rawCount N) := by
-  simp only [price,if_neg hp.ne',cost,withIndex,makeFee,rawRate,transfer]
+  simp only [price,ite_eq_right hp.ne',cost,withIndex,makeFee,rawRate,transfer]
   ring
 
 end DyadicRank.Sieve.Pinned.Discovery.Neighbor

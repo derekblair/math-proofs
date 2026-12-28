@@ -91,15 +91,15 @@ def imageCount (N : Input n) (p : ℕ) :=
 theorem contents_eq (h : Covers N p js) : (contents js).length = imageCount N p := by
   rw [contents_length,imageCount]
   by_cases hp : p = 0
-  · rw [if_pos hp]
+  · rw [ite_eq_left hp]
     have he : (js.map fun j => j.2.length).sum = ∑ _t ∈ eligible N p, (0 : ℕ) := by
       refine h.sum _ _ ?_
       intro j hj
       have hz := (h.data j hj).2
-      rw [if_pos hp] at hz
+      rw [ite_eq_left hp] at hz
       rw [hz,List.length_nil]
     rw [he,Finset.sum_const_zero]
-  · rw [if_neg hp]
+  · rw [ite_eq_right hp]
     exact h.image_count (Nat.pos_of_ne_zero hp)
 
 theorem counts_order (N : Input n) (p : ℕ) :
@@ -133,7 +133,7 @@ theorem lengths_fit (N : Input n) (p : ℕ) :
 
 theorem counts_degree (N : Input n) (hp : 0 < p) :
     (eligible N p).card ≤ walks N / p ∧ imageCount N p ≤ walks N := by
-  rw [imageCount,if_neg hp.ne']
+  rw [imageCount,ite_eq_right hp.ne']
   refine ⟨(Nat.le_div_iff_mul_le hp).mpr ?_,images_le_walks N p⟩
   calc
     _ = ∑ _t ∈ eligible N p, p := by rw [sum_const,Nat.nsmul_eq_mul]

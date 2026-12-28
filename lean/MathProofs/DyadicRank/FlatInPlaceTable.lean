@@ -45,10 +45,10 @@ theorem spread_spec (hu : u ≤ v) (hs : (i+n)*v ≤ b.size) (m : ℕ) :
       · rw [f.read (Or.inr (cell_end v h))]
         exact r j h ht
     · by_cases hi : i < m
-      · rw [if_pos hi,show min (n+1) (m-i) = min n (m-(i+1))+1 by omega,
+      · rw [ite_eq_left hi,show min (n+1) (m-i) = min n (m-(i+1))+1 by omega,
           Nat.succ_mul,Nat.succ_mul]
         omega
-      · rw [if_neg hi,show min (n+1) (m-i) = min n (m-(i+1)) by omega,Nat.succ_mul]
+      · rw [ite_eq_right hi,show min (n+1) (m-i) = min n (m-(i+1)) by omega,Nat.succ_mul]
         omega
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace

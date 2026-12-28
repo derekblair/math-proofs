@@ -24,7 +24,7 @@ theorem keyed (o : Order (Fin n)) (N : Input n) {w : Rows n p}
       ((min_le_right _ _).trans (min_le_right _ _)))
   obtain ⟨hd,hc⟩ := MomentFusion.key_lower o N hw ha hb
   constructor
-  · rw [request,if_neg ht]
+  · rw [request,ite_eq_right ht]
     exact hd
   · intro s hs
     rw [proceed o N w hw s hs,fallback o N w hw _ ht]

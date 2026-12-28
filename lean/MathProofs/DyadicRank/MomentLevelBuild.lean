@@ -45,8 +45,8 @@ theorem assemble_eq (d : ℕ) (vs : List (Fin n)) (P : ℕ → Sheet n) (A : Fin
       exact hm i x (by rw [← halves_union vs]; exact mem_union_right _ hxi)
     rw [assemble,MomentShore.build]
     by_cases ha : A = ∅
-    · rw [if_pos ha,if_pos ha]
-    rw [if_neg ha,if_neg ha]
+    · rw [ite_eq_left ha,ite_eq_left ha]
+    rw [ite_eq_right ha,ite_eq_right ha]
     refine congrArg (gather A.powerset) (funext fun B => ?_)
     rw [hl.slate hr B (A \ B)]
     refine congrArg (gather _) (funext fun u => ?_)
@@ -63,8 +63,8 @@ theorem compile_eq (o : Order (Fin n)) (p : ℕ) {P : ℕ → Sheet n}
     compile N o p P = MomentShore.program o N p := by
   rw [compile,MomentShore.program]
   by_cases he : n = 0
-  · rw [if_pos he,if_pos he]
-  rw [if_neg he,if_neg he]
+  · rw [ite_eq_left he,ite_eq_left he]
+  rw [ite_eq_right he,ite_eq_right he]
   exact assemble_eq N (MomentShore.need p) (depth o) o.vertices P univ
     (fun _ _ => True) (fun _ _ => True) h o.nodup (fun _ _ _ => Iff.rfl)
 

@@ -24,15 +24,15 @@ theorem release_spec (m c : ℕ) (b : Bank) (i : ℕ) :
   by_cases hi : i < m
   · obtain ⟨hr,ha⟩ := field_spec c b i
     by_cases hw : (cell 0 c b i).1.val = 0
-    · simp only [release,retire,if_pos hi,hr,if_pos hw]
+    · simp only [release,retire,ite_eq_left hi,hr,ite_eq_left hw]
       exact ⟨rfl,rfl,ha⟩
     · obtain ⟨hp,hb⟩ := total_spec c b i
       obtain ⟨hz,hc⟩ := total_spec c b m
       obtain ⟨he,hs,hd⟩ := closeGap_spec m c i (tally 0 c b i).1
         (cell 0 c b i).1.val (tally 0 c b m).1 b
-      simp only [release,retire,if_pos hi,hr,if_neg hw,hp,hz]
+      simp only [release,retire,ite_eq_left hi,hr,ite_eq_right hw,hp,hz]
       exact ⟨he,hs,add_cost (add_cost (add_cost ha hb) hc) hd⟩
-  · simp only [release,retire,if_neg hi]
+  · simp only [release,retire,ite_eq_right hi]
     exact ⟨rfl,rfl,Nat.zero_le _⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool

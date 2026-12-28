@@ -13,8 +13,8 @@ variable {n : ℕ} {N : Input n} {f : Fin n → Bool} {x : Fin n}
 theorem uniform_part (hc : Closed N f) (hx : f x = true) :
     Uniform (part N f true) x ↔ Uniform N x := by
   have hr (a : Fin n) (ha : a ∈ N x) : part N f true a = N a := by
-    rw [part,if_pos ((hc x a ha).symm.trans hx)]
-  have he : part N f true x = N x := by rw [part,if_pos hx]
+    rw [part,ite_eq_left ((hc x a ha).symm.trans hx)]
+  have he : part N f true x = N x := by rw [part,ite_eq_left hx]
   unfold Uniform
   rw [he]
   constructor
@@ -26,7 +26,7 @@ theorem uniform_part (hc : Closed N f) (hx : f x = true) :
 
 theorem retained (hc : Closed N f) (hx : f x = true) :
     colour (part N f true) x = false ↔ colour N x = false := by
-  have he : part N f true x = N x := by rw [part,if_pos hx]
+  have he : part N f true x = N x := by rw [part,ite_eq_left hx]
   rw [peel_iff,peel_iff,uniform_part hc hx,he]
   exact and_congr_right fun _ => forall_congr' fun y =>
     forall_congr' fun hy => uniform_part hc ((hc x y hy).symm.trans hx)

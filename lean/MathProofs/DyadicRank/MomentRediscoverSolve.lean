@@ -43,11 +43,11 @@ theorem solve_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
     obtain ⟨hu,hv⟩ := base o N M w
     have hf := MomentFusion.setup_bound o N hw hu hv
     have ht := variable_bound G M p hu (open_le o N M w h)
-    rw [request,boundary,if_pos h,if_pos h,on_open o N M w s h,MomentFusion.rate,Nat.mul_add]
+    rw [request,boundary,ite_eq_left h,ite_eq_left h,on_open o N M w s h,MomentFusion.rate,Nat.mul_add]
     refine ⟨ha,(Nat.add_le_add_left hc _).trans ?_⟩
     rw [← Nat.add_assoc]
     exact Nat.add_le_add hf (ht.trans (Nat.mul_le_mul_left _ (le_max_left _ _)))
-  · rw [request,boundary,if_neg h,if_neg h,fallback o N w hw s h,fallback_eq o N M w h]
+  · rw [request,boundary,ite_eq_right h,ite_eq_right h,fallback o N w hw s h,fallback_eq o N M w h]
     exact MomentFusion.run_spec o N hn M w hm hw hp s
 
 theorem request_le (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)

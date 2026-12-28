@@ -34,7 +34,7 @@ private theorem fillLoop_spec (x : α) (B : ℕ) (z : Word D) (fuel : ℕ)
   | succ f ih =>
     simp only [fillLoop,before_spec,decide_eq_true_eq]
     by_cases h : i.val < z.val
-    · simp only [if_pos h]
+    · simp only [ite_eq_left h]
       obtain ⟨he,hj⟩ := advance_spec (L := D) (x := i.val) (y := 1)
         ((Nat.succ_le_of_lt h).trans_lt z.isLt)
       have hc : (advance D i.val 1).2 = D := congrArg Prod.snd he
@@ -45,7 +45,7 @@ private theorem fillLoop_spec (x : α) (B : ℕ) (z : Word D) (fuel : ℕ)
       · simp [List.replicate_succ]
       · rw [Nat.succ_mul,fillRate]
         omega
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       simp [Nat.sub_eq_zero_of_le (le_of_not_gt h)]
 
 def fill (x : α) (D B m : ℕ) :=

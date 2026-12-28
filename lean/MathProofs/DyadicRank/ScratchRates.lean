@@ -37,12 +37,12 @@ def limit (N : Input n) (p : ℕ) :=
   if p = 0 then 0 else ceiling n (Linked.arcs N)
 
 theorem zero_fee (N : Input n) : surcharge N 0 = 0 := by
-  simp only [surcharge,fee,if_true]
+  simp only [surcharge,fee,ite_true]
 
 theorem fee_eq (n d b : ℕ) (hp : p ≠ 0) :
     let g := cursorWidth n
     fee n p d b = (8*g+7) + n*(18*g+4) + d*(16*g+3) + b*(5*g+1) + min n b*(2*g+1) := by
-  simp only [fee,if_neg hp,surveyFee,setupFee,vertexFee,spanPort,keyPort,
+  simp only [fee,ite_eq_right hp,surveyFee,setupFee,vertexFee,spanPort,keyPort,
     Linked.nodePort,stampPort,headWidth,Cache.Slots.transfer]
   ring
 
@@ -58,13 +58,13 @@ theorem fee_le (n d b : ℕ) (hp : p ≠ 0) (hb : b ≤ d) : fee n p d b ≤ cei
 theorem surcharge_le (N : Input n) (p : ℕ) : surcharge N p ≤ limit N p := by
   by_cases hp : p = 0
   · subst p
-    simp only [zero_fee,limit,if_true,le_refl]
-  · simp only [surcharge,limit,Growth.length,slots,if_neg hp]
+    simp only [zero_fee,limit,ite_true,le_refl]
+  · simp only [surcharge,limit,Growth.length,slots,ite_eq_right hp]
     exact fee_le _ _ _ hp ((survey_le N hp).trans (min_le_left _ _))
 
 theorem limit_le (N : Input n) (hp : 0 < p) :
     limit N p ≤ ceiling n (rawCount N) := by
-  rw [limit,if_neg hp.ne']
+  rw [limit,ite_eq_right hp.ne']
   exact Nat.add_le_add_left (Nat.mul_le_mul_right _ (Linked.arcs_le N)) _
 
 end DyadicRank.Sieve.Pinned.Discovery.Scratch

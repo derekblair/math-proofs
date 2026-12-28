@@ -48,7 +48,7 @@ theorem trail_spec {l : Links n} {a b : Ptr n} {xs ys : List (Fin n)}
     obtain ⟨hnot,hn'⟩ := List.nodup_cons.mp hn
     by_cases hnil : xs = []
     · subst xs
-      simp only [List.length_cons,List.length_nil,trail,if_pos rfl]
+      simp only [List.length_cons,List.length_nil,trail,ite_eq_left rfl]
       refine ⟨rfl,?_,fun _ => ?_⟩
       · intro z hz
         exact Function.update_of_ne (fun h => hz (List.mem_cons.mpr (Or.inl h))) _ _
@@ -60,7 +60,7 @@ theorem trail_spec {l : Links n} {a b : Ptr n} {xs ys : List (Fin n)}
     · have hk : xs.length ≠ 0 := fun h => hnil (List.length_eq_zero_iff.mp h)
       have hd' : ∀ z ∈ xs, z ∉ ys := fun z hz => hd z (List.mem_cons_of_mem _ hz)
       obtain ⟨hw,hu,hp⟩ := ih (u := Function.update u x j) ht hn' hd'
-      simp only [List.length_cons,trail,if_neg hk]
+      simp only [List.length_cons,trail,ite_eq_right hk]
       refine ⟨?_,?_,fun _ => ?_⟩
       · exact congrArg (fun z : Tags n × ℕ => (z.1,z.2+1)) hw
       · exact fun z hz => hu z (fun h => hz (List.mem_cons_of_mem _ h))

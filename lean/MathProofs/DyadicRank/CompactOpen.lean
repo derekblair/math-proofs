@@ -32,7 +32,7 @@ theorem place_spec (h : a.Fits) (hi : i < m) (hg : a.len i = 0)
     rw [hg,add_zero]
     exact (f.read (Or.inr (Nat.le_add_right _ _))).trans (mv.read v u hu)
   · have hit : i < m ∧ 0 < w ∧ (a.place i x).len i = w := ⟨hi,hw,e.here⟩
-    rw [Pool.read,if_pos hit,e.before le_rfl]
+    rw [Pool.read,ite_eq_left hit,e.before le_rfl]
     exact congrArg some r
   · rw [Pool.tailSize,hg,add_zero]
     exact hm

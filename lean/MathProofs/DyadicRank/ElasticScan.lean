@@ -26,13 +26,13 @@ theorem scan_spec (w : ℕ) (a : Bank) (k i : ℕ) :
   | succ k ih =>
     by_cases hf : flag w a i = 1
     · obtain ⟨hl,hu,hf',hp,hc⟩ := ih (i+1)
-      simp only [scan,if_pos hf]
+      simp only [scan,ite_eq_left hf]
       refine ⟨by omega,by omega,fun h => hf' (by omega),?_,by omega⟩
       intro j hj ht
       rcases Nat.eq_or_lt_of_le hj with he | he
       · rw [← he]; exact hf
       · exact hp j he ht
-    · simp only [scan,if_neg hf]
+    · simp only [scan,ite_eq_right hf]
       exact ⟨le_rfl,by omega,fun _ => hf,fun _ _ _ => by omega,by omega⟩
 
 def Store.next (s : Store w) := (scan w s.bits s.count 0).1
@@ -47,7 +47,7 @@ theorem next_spec (s : Store w) :
     ⟨hj.trans_le hu,hp j (Nat.zero_le _) hj⟩,hc⟩
   by_cases hi : s.next < s.count
   · have h : flag w s.bits s.next ≠ 1 := hf hi
-    rw [Store.read,if_pos hi,view,if_neg h]
-  · rw [Store.read,if_neg hi]
+    rw [Store.read,ite_eq_left hi,view,ite_eq_right h]
+  · rw [Store.read,ite_eq_right hi]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic

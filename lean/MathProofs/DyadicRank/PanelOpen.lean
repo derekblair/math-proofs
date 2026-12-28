@@ -90,8 +90,8 @@ theorem openPanel_spec (hb : q ≤ 2^b) (w α : ℕ) (h : Heap n) (p : ℕ)
     apply Prod.ext
     · funext x
       by_cases hx : x ∈ xs.toFinset
-      · simp only [dif_pos hx,hr,readBoard,Matrix.map_apply]
-      · simp only [dif_neg hx]
+      · simp only [dite_eq_left hx,hr,readBoard,Matrix.map_apply]
+      · simp only [dite_eq_right hx]
     · funext y
       simp only [wordProbe_spec,indicator]
   · simp only [openPanel,hi,hr,wordProbe_spec,sum_const,card_univ,Fintype.card_coe,

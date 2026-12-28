@@ -55,8 +55,8 @@ theorem insert_eq (h : a.Fits) (x : Word w) :
   by_cases hr : 0 < w ∧ a.gap < m ∧ a.pos m+w ≤ c
   · have hg := (gap_spec a).2.1 hr.2.1
     have hm := (place_spec h hr.2.1 hg x hr.1 hr.2.2).2.2
-    simp only [Pool.insert,hs,tally_eq,if_pos hr,hm,put_probes,Pool.insertCost,Pool.scanCost,
+    simp only [Pool.insert,hs,tally_eq,ite_eq_left hr,hm,put_probes,Pool.insertCost,Pool.scanCost,
       Pool.place,Pool.replace,Slab.store]
-  · simp only [Pool.insert,hs,tally_eq,if_neg hr,Pool.scanCost]
+  · simp only [Pool.insert,hs,tally_eq,ite_eq_right hr,Pool.scanCost]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction

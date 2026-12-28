@@ -26,7 +26,7 @@ theorem copy_eq (ha : stop k n w < 2^A) (f : Fin n → Word w)
       rw [cell,Array.getElem?_eq_getElem hi,Option.map_some,Option.getD_some,
         Array.getElem_ofFn] <;> rfl
     have hs : k+n*w < 2^A := ha
-    rw [fill,dif_pos h,meterCopy,he,ih (Nat.le_of_lt h)]
+    rw [fill,dite_eq_left h,meterCopy,he,ih (Nat.le_of_lt h)]
     simp only [bind,set_eq _ _ _ hs,Nat.succ_mul,MomentPacked.edit,store]
 
 def source (n : ℕ) (m : Store I b) (i : Fin n) :=

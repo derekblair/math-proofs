@@ -17,7 +17,7 @@ theorem build_lower (N : V → List V) (E : I → I → Prop) (d : ℕ) (vs : Li
   induction d generalizing vs A M with
   | zero => exact MomentKey.size_one _
   | succ d ih =>
-    rw [mass,build,if_neg ha,size_gather]
+    rw [mass,build,ite_eq_right ha,size_gather]
     refine lower_sum ha (letters N vs) (mass N d (left vs)) (mass N d (right vs))
       (fun _ _ h => mass_mono _ _ _ h) (fun _ _ h => mass_mono _ _ _ h) _ ?_ ?_
     · intro B hb hn

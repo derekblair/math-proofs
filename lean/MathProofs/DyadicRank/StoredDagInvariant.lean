@@ -29,9 +29,9 @@ theorem Valid.push (h : Valid U x s y) {t : Formula I} (ht : t ∈ U)
     {g : Gate (Space U)} (he : eval g y = value x t) :
     Valid U x (insert t s) (run (once U s t g) y) := by
   by_cases hm : t ∈ s
-  · rw [once,if_pos hm,insert_eq_of_mem hm,run]
+  · rw [once,ite_eq_left hm,insert_eq_of_mem hm,run]
     exact h
-  rw [once,if_neg hm,run,run]
+  rw [once,ite_eq_right hm,run,run]
   refine ⟨?_,fun i => ?_,fun z hz => ?_⟩
   · intro z hz
     rcases mem_insert.mp hz with rfl | hz

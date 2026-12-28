@@ -19,7 +19,7 @@ theorem Undirected.forced (h : Undirected N) (hn : ∀ a, a ∉ N a) (hne : x �
     refine Eq.trans ((mixed_iff N x).mpr ⟨y,(h y x).mp (hx.mp e),?_⟩) e.symm
     simpa only [uniform,augment,e,f] using he
   · have f : D y ≠ true := fun ht => e (hd.mpr ht)
-    simp only [augment,if_neg e,if_neg f] at he
+    simp only [augment,ite_eq_right e,ite_eq_right f] at he
     have hm := incompatible h hn hne he
     cases hl : mixed N x <;> cases hr : D x
     · rfl

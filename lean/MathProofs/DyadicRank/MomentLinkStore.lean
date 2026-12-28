@@ -29,17 +29,17 @@ theorem visit_spec (ht : Good t) (hs : Holds s t) (x y : Fin n) :
     Holds (visit s x y).1 (step t x y).1 ∧ (visit s x y).2.1 = (step t x y).2 ∧
       (visit s x y).2.2 ≤ 2*bits n := by
   by_cases h : t.tag x = t.tag y
-  · simp only [visit,step,hs.tags,if_pos h]
+  · simp only [visit,step,hs.tags,ite_eq_left h]
     exact ⟨hs,rfl,Nat.zero_le _⟩
   · have hc := below_spec _ _ _ (s.size (t.tag y)).isLt (s.size (t.tag x)).isLt
-    simp only [visit,step,hs.tags,if_neg h,hc,decide_eq_true_eq]
+    simp only [visit,step,hs.tags,ite_eq_right h,hc,decide_eq_true_eq]
     simp only [hs.sizes]
     by_cases he : t.size (t.tag x) ≤ t.size (t.tag y)
     · obtain ⟨ha,hb,hv⟩ := patch_spec ht hs h (occupied ht x)
-      simp only [if_neg (not_lt.mpr he),if_pos he]
+      simp only [ite_eq_right (not_lt.mpr he),ite_eq_left he]
       exact ⟨ha,hb,by rw [hv,two_mul]⟩
     · obtain ⟨ha,hb,hv⟩ := patch_spec ht hs (Ne.symm h) (occupied ht y)
-      simp only [if_pos (lt_of_not_ge he),if_neg he]
+      simp only [ite_eq_left (lt_of_not_ge he),ite_eq_right he]
       exact ⟨ha,hb,by rw [hv,two_mul]⟩
 
 def sweep : Banks n → List (Key n) → Work n

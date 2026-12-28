@@ -42,7 +42,7 @@ theorem template_affine (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (hp 
   have he : Discovery.rawCount N = Arena.entries N := rfl
   have ha (i b k : ℕ) : i + (b+2+(k+1)) = i + (b+2+1) + k := by omega
   dsimp only [templateBudget,programBudget]
-  rw [Discovery.limit,if_neg hp.ne',he,ha (initFee _ _ _),feed_add]
+  rw [Discovery.limit,ite_eq_right hp.ne',he,ha (initFee _ _ _),feed_add]
   dsimp only [base,perWalk,scanBase,slope,Discovery.walkRate,Discovery.testRate,
     Route.step,templatePasses]
   ring
