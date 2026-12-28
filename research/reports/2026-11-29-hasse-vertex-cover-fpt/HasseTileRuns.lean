@@ -10,8 +10,7 @@ private theorem positive_rows (bs : Row) (s : WordRuns) (m : ℕ)
   induction m with
   | zero =>
     change (expand 0 bs ++ []).foldl one s = _
-    rw [List.append_nil,row bs 0 s (pos 0 le_rfl)]
-    simp [rows]
+    rw [List.append_nil,row bs 0 s (pos 0 le_rfl)] <;> rfl
   | succ m ih =>
     have prev := ih (fun i le => pos i (Nat.le_succ_of_le le))
     have split : (Tile.mk bs (m+1+1)).expand =

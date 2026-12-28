@@ -57,6 +57,7 @@ import HasseEventStop
 import HasseEventHalt
 import HassePairedWordRuns
 import HassePairedSupply
+import HassePairedTileReplay
 import HasseColumnMasks
 import HasseMultiplyActions
 import HasseDivideActions
@@ -2241,6 +2242,16 @@ def checkRows : IO Unit := do
   let b := [6,7,6,7,6].foldl WordRuns.one WordRuns.start
   unless a.count == 3 && b.count == 5 do
     throw <| IO.userError "equal word totals obscured a change of order"
+  -- The failed read goes to halt. Empty rows and clipped zero counts
+  -- must contribute no instruction, including after that halt.
+  let machine : Program Bool Bool := fun _ => .take false (fun _ => .halt)
+  let init := some (Replay.Batch.State.mk (some false) ([] : File Bool) Tally.start)
+  let tile : Tile := ⟨[(⟨-1,1⟩,5)],3⟩
+  let endRun := ReaderState.visit machine init tile
+  unless endRun.any (fun u => u.pc.isNone && u.acc.steps == 1) &&
+      (ReaderState.visit machine endRun tile).isNone &&
+      (ReaderState.visit machine init ⟨[(Span.one,6)],1⟩).isNone do
+    throw <| IO.userError "accepted a wrong word or an instruction past halt"
   let n := Reader.pairWidth 0 0
   let huge : Tile := ⟨[(Span.one,6),(⟨1,1⟩,7),(⟨n,-1⟩,6)],n⟩
   let across := (WordRuns.start.one 6).visit huge
@@ -2288,6 +2299,13 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
     let zero := List.replicate w false
     let words := if div then Replay.Columns.divWords xs ys zero else Replay.Columns.mulWords xs ys zero
     checkIndex run.acc.reverse words
+    let source := some (Replay.Batch.State.mk (some start) s Tally.start)
+    let some replayed := run.acc.reverse.foldl (ReaderState.visit P) source
+      | throw <| IO.userError "guarded single-step replay failed"
+    unless replayed.pc == some finish && replayed.stacks == run.stacks &&
+        replayed.acc.steps == steps && replayed.acc.runs == resumed.acc.runs &&
+        replayed.acc.bins.toList.all (fun p => tally run.acc p.1 == p.2) do
+      throw <| IO.userError "word replay and grouped arithmetic disagree"
     unless one.pc == some finish && one.stacks == run.stacks &&
         selected == (words.drop offset).take 19 &&
         resumed.acc.runs == words.foldl WordRuns.one WordRuns.start &&

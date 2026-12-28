@@ -402,6 +402,8 @@ import HasseAffineFrame
 import HasseStepFront
 import HasseWordPath
 import HassePairedSupply
+import HassePairedTileReplay
+import HasseTileReplay
 import HasseWordReplay
 import HassePackedGuard
 import HasseStepGuard
@@ -762,6 +764,8 @@ open Lean
     `HasseStepFront,
     `HasseWordPath,
     `HassePairedSupply,
+    `HassePairedTileReplay,
+    `HasseTileReplay,
     `HasseWordReplay,
     `HassePackedGuard,
     `HasseStepGuard,
@@ -4377,6 +4381,11 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.feed_spec
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.through_halt
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.paired_supply
+#print axioms HasseCounting.Stack.Replay.Batch.ReaderState.feed_append
+#print axioms HasseCounting.Stack.Replay.Batch.ReaderState.visit_eq
+#print axioms HasseCounting.Stack.Replay.Batch.ReaderState.fold_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.replay_tiles
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.empty_tile_replay
 #print axioms HasseCounting.Stack.Replay.Batch.frontStep_eq
 #print axioms HasseCounting.Stack.Replay.Batch.Effect.compiled
 #print axioms HasseCounting.Stack.Replay.Batch.Frames.compiled
