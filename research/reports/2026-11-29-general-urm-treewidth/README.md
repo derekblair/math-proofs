@@ -2123,14 +2123,42 @@ pauses inside an addition. No step limit is supplied.
 
 Write $k=(m+1)^2$ for the histogram width and $s=n+1$ for the
 score width. Both outputs together cost $C=33k^2+164k+297s+83$.
-The [separate sum](URMMillTotal.lean) counts $rC$ for $r$ blocks
-on any bank, including skipped blocks. The solver bound now
-includes $(m+1)rC$ on acceptance and zero on rejection. This
-[fits twice the old serial invoice](URMMillInvoice.lean), which
-is also retained. Only the multiplier has this new elementary
-trace. Other passes use the earlier grouped charges.
+The [sum](URMMillTotal.lean) counts $rC$ for $r$ blocks on
+any bank, even when the bypass wins.
 
-The full bit-time proof remains written only. Open costs include
+### Paired arithmetic and exclusion counts (PARTIAL, Lean UNVERIFIED)
+
+The [paired interpreter](URMShuttleRun.lean) splits the earlier
+reader into individual gate, dispatch, pop and push actions.
+It handles all twelve settings, including the whole-cell switches.
+For $a$ left bits, $b$ right bits and $g$ binary gates per
+position, the [path](URMShuttlePath.lean) takes $(6+g)a+2$
+actions at cost $(14+g)a+2-2\max(0,a-b)$. At every [prefix](URMShuttlePrefix.lean)
+the control belongs to a list of 1,070 entries and scratch needs
+at most the greater of $a$ and its initial capacity. The other
+two heads keep their initial capacities.
+
+Put $w=m+1$. A [four-head loop](URMSieveLoopRun.lean) consumes
+one selector bit per packed field. It adds the enabled fields
+modulo $2^w$, reusing the accumulator and scratch at each step.
+The scan takes $w(13w+3)+1$ actions and on fresh heads occupies
+[at most $w^2+3w$ cells](URMSieveLoopSpace.lean), excluding the
+initial fork. Including that fork, both score comparisons and
+the output mask, each [filter](URMSieveFilter.lean) costs
+$Q_{\rm filter}=82s+21w^2+45w+25$.
+
+The [joint traversal](URMSievePlay.lean) returns the updated
+files and charges from the same solve. The [interpreter](URMSieveRun.lean)
+adds a fourth charge to the previous trace. Its [call sequence](URMSieveSession.lean)
+follows from screening and the remaining marks. Rejection costs
+zero for arithmetic. Acceptance costs $(m+1)rC+mQ_{\rm filter}$
+for the initial solve and $m$ exclusion probes, including their
+filters. This [fits twice the earlier serial invoice](URMSieveInvoice.lean).
+The uniform estimate retains that invoice in full.
+
+The full bit-time proof remains written only. The local space
+bounds do not cover the whole session. Forks, drains and other
+subroutines still use grouped transitions. Open costs include
 other field transfers, physical access to other stacks and remaining reader buffers,
 routing dimension words to writers, generating the port layouts
 and controllers, other list and call stack operations, constructing circuits for decoded dimensions,
@@ -2147,8 +2175,9 @@ indexing, the full-plan sign comparison, generated row transfers
 and instruction count recovery, followed by input-derived timers,
 marker moves, storage bounds at instruction boundaries, six
 delivery traces, the raw word session, persistent file access,
-selector control, paired passes, three session counters, the
-outer interpreter and the separate arithmetic account. The
+selector control, elementary multiplication and paired passes,
+the four-head field scan and all four charges through the outer
+interpreter. The
 coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending.
 
@@ -2172,6 +2201,13 @@ six against integers. Both cell outputs matched in 2,534 program
 blocks and 6,056 named blocks. In the named sessions the
 arithmetic cores cost 59,129,456, including 40,835,632 for
 multiplication. This excludes the three counters above.
+The [combined replay](urm-shuttle-audit.py) checked 23,064
+paired words, 3,375 four-head scans and 3,232 filters against
+integers. The 26 named sessions used 73,100 paired passes,
+including both switches per block. The 62 solves and 40 filters
+occurred in the expected order and cost 59,156,928 for arithmetic.
+This brought delivery and the four charges to 483,610,788,378
+before outer transitions and separate allowances.
 The [verification record](../../../VERIFY-197.md) lists checks
 and limits, including the shared arithmetic and references.
 

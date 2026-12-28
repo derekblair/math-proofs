@@ -3808,14 +3808,116 @@ clocks. The terminal pin uses no core. For any sequence of
 $m+1$ banks this gives $(m+1)rC$ on acceptance, and the
 empty sequence costs zero on rejection.
 
-This is a separate account in the [uniform bound](URMDecisionUniform.lean).
-The three counters remain unchanged. The [comparison](URMMillInvoice.lean)
-uses $C\le2(60k^2+155k+260s+83)$, giving at most twice the earlier
-serial invoice. Retain the entire previous sum $R$ of recovery,
-preparation and invoice terms. The charge before delivery fits
-$20p+3+3R\le21(p+R)+5$, with the previous amplification.
-The other core passes are still grouped. Their interfaces hand
-off live words and make no global claim about reusable storage.
+### From paired gates to packed fields (PARTIAL, Lean UNVERIFIED)
+
+The [generator](URMShuttleLogic.lean) uses the following numbers
+of binary gates per position. Retain the mode separately.
+
+| Operation | Settings | Gates $g$ |
+|---|---:|---:|
+| Set | 1 | 1 |
+| Clear | 1 | 2 |
+| Switch | 2 | 3 |
+| Subtract | 1 | 6 |
+| Masked credit | 2 | 6 |
+| Add | 1 | 5 |
+| Gate both summands and add | 4 | 7 |
+
+The [interpreter](URMShuttleRun.lean) pops the left bit and
+dispatches on the mode, bit and carry. Each root pops the right
+bit. Both an exhausted head and a zero bit supply zero. Perform
+one gate per action, push the result to scratch and retain the
+carry. After the left stop, alternate a scratch pop and a left
+push until the failed scratch test. For $a$ left and $b$ right
+bits the [path](URMShuttlePath.lean) has $(6+g)a+2$ actions.
+Its cost is $(14+g)a+2-2\max(0,a-b)$. The two failed tests
+contribute two even if $a=0$.
+
+For each setting the [catalog](URMShuttleCatalog.lean) includes
+four roots. Each right pop has three responses, each with
+$g$ gates, a push and a destination label. The sum of $28+12g$
+over the settings is 1,056. Adding 14 outer controls gives 1,070
+entries including duplicates. The [termination measure](URMShuttleOrder.lean)
+uses the maximum remaining branch length before a right pop.
+It does not guide execution. At [every prefix](URMShuttlePrefix.lean)
+the control occurs on the list. The two input capacities stay
+fixed and scratch needs at most the larger of its initial
+vacant capacity and $a$. This follows from monotone occupancy
+and the [final scratch size](URMSieveReuse.lean). The two
+whole-cell switches and the mask and index operations also
+use this interpreter.
+
+Put $w=m+1$, so $k=w^2$. [Fork the selector](URMSieveTally.lean)
+to create a zero accumulator. Its live width delimits every
+pass through the packed head. A [selector pop](URMSieveLoop.lean)
+giving $b$ starts a paired addition with zero carry, the
+accumulator enabled and the right operand enabled by $b$.
+One pass leaves the [suffix](URMSieveField.lean) intact.
+After $i$ fields the accumulator is the sum of the enabled
+fields among the first $i$, modulo $2^w$. The [induction](URMSieveRead.lean)
+retains the unused suffix and tracks the vacated cells.
+
+At a stopped pair the next action pops a selector. A failed
+pop halts the scan. Order the states by remaining selector
+length plus one, zero on halt, breaking ties by the paired
+rank. With $j$ selectors the [trace](URMSieveLoopTrace.lean)
+takes $j(13w+3)+1$ actions, including short right inputs.
+If $jw$ packed bits are available the charge is $j(21w+5)+1$.
+The [control list](URMSieveLoopControl.lean) needs at most
+$2\cdot1070+1$ entries, allowing both enable values and halt.
+Throughout a full scan, [physical space](URMSieveLoopSpace.lean)
+fits the initial selector, accumulator and packed capacities
+plus the larger of $w$ and the initial scratch capacity.
+Fresh heads need at most $w^2+3w$ cells for the scan alone.
+With $j=w$ the initial fork and scan cost $21w^2+23w+4$.
+
+The [filter](URMSieveFilter.lean) always reads the live bit,
+forks both scores, compares in both directions, drains the
+differences and combines the carries and live bit with two
+ANDs. The output fork masks the tally with $w$ ANDs and drains
+the original. Missing and suboptimal cells undergo the same work.
+
+$$
+\begin{aligned}
+Q_{\rm filter}
+ &= 3+2F(s)+2(23s+3)+2+(21w^2+23w+4)+(22w+4)\\
+ &= 82s+21w^2+45w+25 \le 2(70s+14w^2+48w+24).
+\end{aligned}
+$$
+
+### The arithmetic charge of the actual walk (PARTIAL, Lean UNVERIFIED)
+
+A [block step](URMSieveDeck.lean) produces the file update,
+port charges and core cost together. Induction on the remaining
+marks identifies both projections of a [single traversal](URMSievePlay.lean)
+with the old evaluation and its core sum. The [probe](URMSieveProbe.lean)
+runs this traversal on the conditioned bank and uses the filter
+to return the exclusion count. The earlier probe specifies
+the same reply and file and port charges.
+
+The [outer step](URMSieveTick.lean) adds the opening or exclusion
+cost to the old step price and preserves the next state. Its
+[event list](URMSieveEvents.lean) is a proof device. The
+[interpreter](URMSieveRun.lean) takes neither a bank sequence
+nor an event list as input. A [rejection](URMSieveScreen.lean)
+has no arithmetic events. On acceptance the initial solve pays
+$rC$. Each [successful mark test](URMSieveWalk.lean) pays
+$rC+Q_{\rm filter}$ and the failed test adds nothing. The
+[named sequence](URMSieveSession.lean) therefore gives
+$(m+1)rC+mQ_{\rm filter}$, with just the opening when $m=0$.
+
+The [solver](URMDecisionSolver.lean) includes this fourth
+contribution with delivery and the previous three counters.
+Since $C\le2(60k^2+155k+260s+83)$, the filter inequality above
+gives [at most twice the earlier serial invoice](URMSieveInvoice.lean)
+for the whole arithmetic contribution. The [uniform bound](URMDecisionUniform.lean)
+retains the previous sum $R$ of recovery, preparation and invoice
+terms in full. Before delivery, including one unit per outer
+transition, the estimate is $20p+3+3R\le21(p+R)+5$.
+
+These are mathematical cost sums. Forks, drains and other
+subroutines still use grouped operations. Interfaces hand off
+live lists and the local space estimates leave global storage open.
 
 A unit per visit remains. The counts assume free constants,
 fixed port layouts and wiring. Open costs include other field
@@ -3835,9 +3937,9 @@ forward evaluation, position generation, serial cell arithmetic,
 the conditioned bank and packed field pass through indexing,
 generated frame commands, recovery of the program extent,
 renewable timers, bank updates, instruction boundary storage,
-persistent file access, selector control, paired passes, three
-session counters, the outer interpreter, the elementary product
-and the separate arithmetic charge.
+persistent file access, selector control, the elementary product
+and paired passes, the four-head scan and all four contributions
+through the outer interpreter.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
@@ -3984,6 +4086,44 @@ registers against the integer interpreter. The named runs shared the
 producer, file operations, decision logic and enumeration oracle.
 They used the grouped selector. The 22 acceptances made 62 solves
 including 40 probes. Four rejections issued no core calls.
+
+The [combined replay](urm-shuttle-audit.py) visited all 1,070
+paired control occurrences, counting destination labels. It
+checked the following cases against integers at independent
+widths, with stale cells and a space check at each paired action.
+
+| Sample | Cases | Actions | Work |
+|---|---:|---:|---:|
+| Paired words, widths 0 through 4 | 23,064 | 848,160 | 1,406,400 |
+| Four-head scans, widths 0 through 3 | 3,375 | 251,745 | 383,997 |
+| Filters on five score and field width combinations | 3,232 | 162,464 in scans | 1,098,016 overall |
+
+There were 7,440 padded pairs and 7,440 leaving a suffix.
+The four-head tests included 2,436 padded reads, 582 trailing
+suffixes and 225 empty selectors. The filters covered 5,792
+fields, 1,616 absent cells, 1,176 live unequal scores and
+240 sums exceeding the accumulator range.
+
+In the same 26 named sessions the combined replay stepped
+30,404 selections in 92,266,812 transitions. It checked the
+order of solves and filters, the four rejections and all 11
+rank and unrank round trips. The file interpreter, producer
+and enumeration oracle are shared. Long transfers use logical
+addresses. The action counts below are included in the charges.
+
+| Paired passes | Calls | Paired actions |
+|---|---:|---:|
+| Cores in 6,056 blocks | 60,560 | 4,491,640 |
+| Whole-cell switches | 12,112 | 2,041,376 |
+| Mask and index changes | 220 | 5,456 |
+| Comparisons and fields in 40 filters | 208 | 9,384 |
+| Total | 73,100 | 6,547,856 |
+
+The filters read 128 fields. Six cells were absent and four
+had lower scores. The 62 solves and 40 filters contributed
+$59{,}129{,}456+27{,}472=59{,}156{,}928$. Adding this to
+483,551,631,450 gives 483,610,788,378 before the 140 outer
+transitions and separate allowances.
 
 The [controller replay](urm-ribbon-audit.py) tested 1,890
 setups with edge counts through 129 and precision through
