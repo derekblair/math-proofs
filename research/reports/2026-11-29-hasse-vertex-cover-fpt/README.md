@@ -206,10 +206,9 @@ claimed.
 
 ## Formalization status
 
-**Tranche 75 is PARTIAL, UNVERIFIED.** The proposed [search](HassePairedSelect.lean)
-locates any occurrence of a chosen sequence of stack operations
-and links it to the [two configurations](HassePairedViews.lean) of that step.
-On the empty input [Python](#joining-the-last-two-arithmetic-rows) checked 57,979,136
+**Tranche 76 is PARTIAL, UNVERIFIED.** The proposed [order check](HasseOrderedSurvey.lean)
+compares the transfer class at every step with a schedule of repeated rows.
+On the empty input [Python](#individual-coverage-at-scan-boundaries) checked 140,540,384
 distinct positions individually, some from calculated row states.
 A complete Lean run and individual observation of every step remain open.
 The coordinator's
@@ -2223,6 +2222,62 @@ The [Lean driver](../../../lean/HasseCoverChecks.lean) would reach
 the penultimate dispatch on the live stacks and continue into the
 last row. The [verification record](../../../VERIFY-187.md#tranche-75-selecting-stack-operations-by-rank)
 distinguishes these pending checks from the Python replays.
+
+### Checking transfer order
+
+The four transfer classes distinguish sample and Lagrange scans in
+each direction. Let $z$ be 1 for the sample unit and 3 for the
+Lagrange unit. Write $a^m$ for $m$ copies of tag $a$. After the
+initial dispatch tagged 0, a row contains the sequence
+$z^W,0,(z+1)^W,0$ once for multiplication and twice for division.
+The zeros after scans are failed reads. Each pass has $W$ rows.
+The failed dispatch at its end begins the gap before the next pass.
+
+The [matcher](HasseTagMatch.lean) can consume part of a run or
+several copies of a complete row. The length of a run of equal
+bits can change between rows even though the transfer always uses
+the same stacks. [Adding lengths](HasseTagPattern.lean) of adjacent
+bands with the same tag can cancel these changes. A mixed row must
+then have constant lengths and match the schedule exactly. An
+unsupported grouping fails the check. On success the proposed
+[correspondence](HasseOrderedSurvey.lean) identifies every tag with
+the class of the compiled step at that position. It leaves the
+digits and unexamined stack suffixes unspecified within each class.
+
+In full mode the [driver](../../../lean/HasseCoverChecks.lean)
+derives the pass boundaries and directions from the first probe of
+each pass. A [fresh producer](HasseGuidedViews.lean) supplies both
+the independent packet reader and the survey from the header.
+[Python](check_tag_pattern.py) predicts the 4,999 passes and final
+gap from the dispatch clocks and register wiring. The paired match
+still awaits execution on bakkie.
+
+### Individual coverage at scan boundaries
+
+The [Python replay](check_scan_replay.py) issues 4,096 instructions
+on each side of a sampled failed read and the read itself. It
+checks each action by position and compares the control and six
+tapes at the end with a separate grouped execution. Some starting
+states are calculated. The [Lean observer](HasseScanBoundary.lean)
+would reach each window from the live stacks. The earlier 17 central
+positions count only once, leaving 8,176 new positions per window.
+
+| Stop | Windows | New positions | Distinct individual total | Gaps |
+| --- | ---: | ---: | ---: | ---: |
+| Two terms | 600 | 4,905,600 | 9,182,843 | 7,037 |
+| First halt | 10,098 | 82,561,248 | 140,540,384 | 113,347 |
+
+The second row includes the first. The [proposed counter](HasseIssuedRanges.lean)
+sorts the observed intervals and selected single steps by starting
+position. It adds only the part of each interval beyond the largest
+previous endpoint. The [coverage criterion](HassePairedCoverage.lean)
+relates equality with the halt time to membership of every compiled
+step in this union. It assumes the observer supplies the actual
+intervals. A [separate Python sweep](check_issued_ranges.py) counts
+the gaps by tracking the number of active intervals. The first gap
+starts at position 1,092,163, counting from zero. The
+[verification record](../../../VERIFY-187.md#tranche-76-transfer-order-and-individual-coverage)
+lists the remaining checks.
 
 ## Near-optimal jump score histograms
 
