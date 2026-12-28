@@ -448,6 +448,8 @@ import HasseProductWords
 import HasseWidthWords
 import HasseWidthSubmission
 import HasseWidthAcceptance
+import HasseWindowIndex
+import HasseIndexedHalt
 import HasseSplitObservation
 import HasseWindowLedger
 import HassePairedGaps
@@ -870,6 +872,8 @@ open Lean
     `HasseWidthWords,
     `HasseWidthSubmission,
     `HasseWidthAcceptance,
+    `HasseWindowIndex,
+    `HasseIndexedHalt,
     `HasseSplitObservation,
     `HasseWindowLedger,
     `HassePairedGaps,
@@ -4552,6 +4556,10 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.receive_width
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.checked_width
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.checked_plan
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.indexWindow_state
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.indexWindow_ok
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.indexed_halt_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.indexed_width
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.duration
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.window
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.plan_iff

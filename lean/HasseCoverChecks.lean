@@ -60,7 +60,7 @@ import HasseTandemWidth
 import HasseTandemRun
 import HasseWidthPackets
 import HasseWidthAcceptance
-import HassePacketLookup
+import HasseWindowIndex
 import HasseConstantSpan
 import HasseEventStop
 import HasseEventHalt
@@ -3074,6 +3074,15 @@ def checkWidthPackets {I : Input} (start mask : Observed I) : IO Unit := do
       retry.acc.steps == p.time+3 && retry.acc.runs == setup.acc.runs &&
       (p.receive [clipped,wrong,head]).isNone do
     throw <| IO.userError "incorrect handling of unsupported width packets"
+  let some (same,get) := p.indexWindow [clipped,pair] 128
+    | throw <| IO.userError "failed retry index"
+  let some (cut,empty) := p.indexWindow [] 0
+    | throw <| IO.userError "failed empty index"
+  unless same.stacks == retry.stacks && same.acc.steps == retry.acc.steps &&
+      (List.range 3).map (fun j => (get j).map Shot.code) == [some 5,some 5,some 9] &&
+      (get 3).isNone && (p.indexWindow [clipped,wrong,head] 128).isNone &&
+      cut.acc.steps == p.time && (empty 0).isNone do
+    throw <| IO.userError "incorrect bounds or partial index on retry"
   let some v := WidthPackets.check start.state
     | throw <| IO.userError "rejected full width submission"
   let index := indexPackets pairedCode Segment.pairedMatch start.state

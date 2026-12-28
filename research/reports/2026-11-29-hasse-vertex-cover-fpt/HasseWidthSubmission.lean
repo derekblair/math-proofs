@@ -70,8 +70,8 @@ theorem product_eq (n m : ℕ) (hn : 2 ≤ n) :
     have one : Packed.turns 1 zs = zs := List.append_nil _
     rwa [one] at eq
   simp only [product,List.flatMap_cons,List.flatMap_nil,List.append_nil,flat_eq,
-    cycle_eq,expand_add,row_eq,strip_cons,Packed.productWords,split,Packed.runWords,
-    List.append_assoc] <;> rfl
+    cycle_eq,expand_add,row_eq]
+  simp only [strip_cons,Packed.productWords,split,Packed.runWords,List.append_assoc] <;> rfl
 
 private theorem drains_eq (m n x : ℕ) :
     expand 0 (drains [x*x,x,x,n+1,m]) = Packed.runWords (x*x) 7 ++

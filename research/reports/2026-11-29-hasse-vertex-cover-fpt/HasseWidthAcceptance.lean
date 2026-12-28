@@ -30,7 +30,7 @@ theorem readWord_eq (xs : List Packet) (j : ℕ) :
 
 theorem submission_size (n : ℕ) :
     ((submission 66283 n).flatMap Packet.words).length = finishCost 66283 n := by
-  rw [submission_words _ _ (by decide)]
+  rw [submission_words 66283 _ (by decide)]
   exact (width_words 66283 n (fun _ => [])).1
 
 variable {I : Input}
@@ -47,7 +47,7 @@ theorem read_compiled (I : Input) (h : (Exec.core I).length = 0) (depth j : ℕ)
   rw [(capture_all I).2] at bound
   obtain ⟨x,hit,ok,word⟩ := inspect_compiled I depth _ bound
   refine ⟨x,hit,ok,?_⟩
-  rw [readWord_eq,submission_words _ _ (by decide),Tandem.predict_list I j lt,← step,word]
+  rw [readWord_eq,submission_words 66283 _ (by decide),Tandem.predict_list I j lt,← step,word]
 
 theorem receive_width (p : Tandem I) (h : (Exec.core I).length = 0)
     (start : p.time = widthBoundary I.n) :
@@ -59,7 +59,7 @@ theorem receive_width (p : Tandem I) (h : (Exec.core I).length = 0)
   rw [submission_size] at pass
   apply pass.mpr
   intro j lt
-  rw [submission_words _ _ (by decide),start]
+  rw [submission_words 66283 _ (by decide),start]
   exact Tandem.predict_list I j lt
 
 /-- The entry is obtained by two searches from the header. The third
