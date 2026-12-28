@@ -14414,4 +14414,424 @@ physical cost proof. The fast bound requires additional
 conditions. A fresh Lean build, axiom audit, kernel
 replay and PDF regeneration remain with the coordinator.
 \endgroup
+\page{Saving the left row on a finite tape}
+\begingroup\small
+Section 287 computes a row for each subtree. During a
+left-first traversal only the left rows waiting for
+right children have to survive a recursive call.
+Let $k=2+p$, $t$ be the clipping threshold and
+$d_x=\lceil\log_2(x+1)\rceil$. Serialize the $k+1$
+fields in increasing arity, low bit first within each
+field, using
+\[
+                       B=(k+1)d_t
+\]
+cells. Every field lies in $[0,t]$, so narrowing
+preserves it. For $t=0$ the empty string supplies
+$k+1$ zero fields. The count comes from the layout.
+
+\head{One fork.}
+Visit the left child at the current head. Write its
+result into the first $B$ cells of the returned tape.
+Move to the suffix and visit the right child, which
+cannot access the saved prefix. Move back, sample the
+prefix of the reunited tape, decode the left fields
+and use the right result to form the parent. For
+$a=0,\ldots,k$, put $j=\max(0,a-1)$ and set $m=1$
+for $a<2$, $m=b^a$ otherwise, where $b$ counts the
+IDs at the fork. The new field is
+\[
+       \min\{t,\max(x_a+y_a,m(x_j+y_j))\}.
+\]
+Here $x$ comes from the sampled bits. Section 287 gives
+the correct field even when the children clipped.
+
+\head{Exact space for this traversal.}
+Let a tip have $s=0$ and put
+$s=\max(s_l,1+s_r)$ at a fork. A region of length
+$u$ suffices exactly when $u\ge sB$. Indeed the left
+call has $u$ cells, parking needs $B$ and the right
+call has $u-B$. This is \code{MomentPost.fits\_iff}.
+Induction also gives the original length and all
+suffixes starting at or beyond the reserved length.
+
+The stamp and sample each cost $3B$ including return.
+The two additional moves between the original head
+and the free suffix cost $2B$ together. Thus
+\code{visit\_spec} charges exactly $8B$ per fork.
+This accounts for saved rows. Current arithmetic
+registers and traversal control remain logical.
+\endgroup
+
+\page{Why the selector fits inside the answer}
+\begingroup\small
+Let $G$ be the filtered lists, $W$ their distinct
+two-step walk count, $H=\lceil\log_2 n\rceil$ with
+$H=0$ at $n=0$, and $h=d_n$. Take $t=W$ in Section 292.
+The padded tree has $2^H-1$ forks and $s=H$. Thus
+$S=HB$ cells are necessary and sufficient for the
+parked rows. The gate probes $S$ cells before the
+first write. The tape charge on a fit is
+\[
+                    3S+1+8B(2^H-1).
+\]
+A short tape of length $u$ costs $3u+1$ for the
+probe and remains unchanged. The root value read by
+the selector on a fit is $v=\min(W,R(G))$.
+
+\head{No extra request.}
+For $M\ge1$, $p>0$, the final signed array has length
+$Y=kn(d_{(nM)^k}+1)$. Then
+\[
+           3H\le2n,\qquad H(k+1)\le kn,\qquad
+           d_W\le d_{(nM)^k},\qquad S\le Y .
+\]
+For $n>1$ use $2^{H-1}<n$ and
+$3(j+1)\le2(2^j+1)$ at $j=H-1$. The latter holds
+at zero and one, then follows by doubling. The small
+orders have $H=0$. The field inequality follows from
+$W\le n^3\le(nM)^k$. See \code{MomentPost.overlay}.
+
+\head{Two possible refusals.}
+After the first probe succeeds, use the tape returned
+by the traversal as the initial bank for the chosen
+solver. Its seed may have changed. Correctness for
+an arbitrary bank allows this. Every solver requests
+at least $Y$, so the first probe never rejects a tape
+that would fit the selected solver. The second probe
+may refuse after stack writes. On success the answer
+overwrites the entire stack. The original suffix
+survives from $Y$ on the short routes and from
+$\max(F,Y)$ on the keyed route, with $F$ as in
+Section 284. No restoration of the seed is required.
+\endgroup
+
+\page{Rediscovering classes on the surviving lists}
+\begingroup\small
+Keep the original mixed rectangle of Section 289,
+of volume $V$. Also run the two transposes and
+dictionary passes on $G$ without adding loops. If
+$a$ and $b$ count its distinct outgoing and incoming
+supports, put
+\[
+             U=(n+1)ab,\qquad
+             Z_4=n+1+e+\min(U,V,W,R(G)).
+\]
+The order of ties in this minimum is the order of
+execution preference. Compare $U$ with $\min(V,v)$
+using the scalar $v$ returned by Section 293. On a
+loss compare $V$ with $v$, then test $v=W$ if needed.
+None of the comparisons needs the rank. The keyed
+formula is sized only if it wins.
+
+\head{Signed delivery.}
+The new rectangle uses the open panel on $G$ with
+its own representatives and the short port
+$J=\max(P,Y)$ of Section 284. The two dictionaries
+need not agree. Their validity gives the correct
+off-diagonal probes, and filtering preserves every
+signed pinned sum. On a loss the other three choices
+agree with Section 289. Denote the winning request
+by $C_4$. For a tape of length $u$, admission is
+equivalent to $C_4\le u$. In particular $C_4\le C_3$.
+
+\head{The price including failures.}
+Write $D=(k+1)3h$. The extra tape charge fits within
+$Z_4(3hD+1+16D)$ since $B\le D$ and $2^H\le2(n+1)$.
+Charge discovery, panel setup and comparison on $G$
+even on a loss, using the affine bound $f(n,e)$ of
+\code{MomentRediscover.price} at fixed $h$. Allow
+$Z_4(f(0,0)+f(1,0)+f(0,1))$. The original setup
+also covers the fixed part of the new rectangle.
+On a fallback $Z_4=Z_3$. On a win the variable
+part scales with $U\le Z_4$. Combining these,
+\[
+    \text{charge}+C_4\le Z_4\,\rho,\qquad
+    \rho=\code{MomentRediscover.jointRate}(h,d_M,p).
+\]
+This includes the setup allowance on a short tape.
+The solver and rate still contain logical operations.
+\endgroup
+
+\page{A pool of original traces for both dictionaries}
+\begingroup\small
+Assume the original support $N$ is symmetric.
+The filtered support $G$ can be directed. Write
+$X,I,Y'$ for the source, middle and destination masks
+of Section 247. The outgoing support at $x$ is blank
+or the original row restricted to one of
+\[
+                      I,\quad Y',\quad I\cup Y'.
+\]
+The incoming support has the same description after
+interchanging $X$ and $Y'$. This follows by reversing
+the two arcs allowed by the masks and using symmetry
+only on $N$.
+
+\head{Witnesses for entire rows.}
+Let $\mathcal A$ contain the empty set. For each
+nonempty outgoing support at $x$, suppose there is
+a set $T$ containing that support with
+$N(x)\cap T\in\mathcal A$. Require the same for
+incoming supports, allowing different witnesses.
+Intersecting with $T$ before restriction preserves
+all survivors. For either dictionary a nonempty
+member of $\mathcal A$ supplies at most three
+restrictions. There is one blank. Thus
+\[
+                   a,b\le3|\mathcal A|-2.
+\]
+For instance the outgoing representatives inject
+into the resulting family by reading their supports.
+Each representative has the row it represents, and
+canonical naming assigns equal rows the same ID.
+The incoming proof uses the reversed masks.
+
+\head{Multiple rectangles.}
+For a finite family $\mathcal D$ of ordered pairs
+$(L_i,T_i)$ take the union of all original row
+families on $L_i\times T_i$ and add the blank.
+A witness for $x$ needs $x\in L_i$ and its whole
+surviving support in $T_i$. Merely covering each
+arc separately would not give the proof. If the
+original rectangles have rational ranks at most $r_i$
+and row VC dimensions at most $v_i$, Section 267
+gives
+\[
+      |\mathcal A|\le1+\sum_{i\in\mathcal D}
+        \sum_{j=0}^{v_i}\binom{r_i}{j}.
+\]
+These witnesses are for the estimate. The program
+computes ordinary class labels directly from $G$.
+\endgroup
+
+\page{A rank bound from complete surviving rows}
+\begingroup\small
+Let $p\ge3$, $r\ge1$ and retain $Q=er+(n+1)T$ with
+$T=\lceil r^{p-\lfloor p/2\rfloor/5}\rceil$.
+Choose integers $v,c\ge0$. Suppose the pool of
+Section 295 satisfies
+\[
+          |\mathcal A|\le 1+cr^v,\qquad
+          10v+\lfloor p/2\rfloor\le5p .
+\]
+The second inequality gives $r^{2v}\le T$ by
+monotonicity of real powers at base at least one.
+Then $a,b\le3cr^v+1\le(3c+1)r^v$, so
+\[
+       U\le(3c+1)^2Q,\qquad
+       \text{charge}+C_4\le(2+(3c+1)^2)Q\rho .
+\]
+Indeed $n+1$ and $e$ each fit within $Q$.
+The theorem \code{covered} uses the binomial sum
+of Section 295 as the test against $cr^v$. It
+allows the individual dimension and rank bounds
+to depend on the rectangle.
+
+\head{A single cut.}
+Suppose all surviving arcs cross between two parts.
+Use the two orientations of this original cut, both
+of rank at most $r$ and row VC dimension at most $v$.
+Then each directed family has size at most
+$(r+1)^v\le2^v r^v$. Taking $c=2\cdot2^v$ gives
+the coefficient
+\[
+                       2+(6\cdot2^v+1)^2 .
+\]
+For example $v=1$ works at every $p\ge3$ and $v=2$
+at every $p\ge5$. This argument does not use the
+ranks of internal arcs that disappear during filtering.
+The solver may use any supplied vertex order.
+
+\head{Previously covered inputs.}
+Theorem \code{inherited} also retains every sufficient
+condition of Section 289 with its previous coefficient
+$2+3\lambda_k$ and the new rate $\rho$. This follows
+directly from $Z_4\le Z_3$ and includes nonsymmetric
+inputs meeting one of those conditions.
+\endgroup
+
+\page{A sharper estimate for disjoint blocks}
+\begingroup\small
+Suppose any two original rows on the first orientation
+of the cut are disjoint or equal. This holds for
+complete bipartite blocks on disjoint shores with
+arbitrary additional edges inside the parts.
+The reverse orientation has the property too.
+If two columns meet in row $a$, every row meeting
+either column agrees with row $a$, so the column
+supports coincide. Symmetry identifies these columns
+with the reverse rows.
+
+\head{A minor.}
+In each direction choose one source and one occupied
+column for every distinct nonempty row. Order the
+chosen sources and columns by those rows. Each
+diagonal entry is one. An off-diagonal one would put
+the column in two distinct rows. Thus this minor
+is the identity. Its rank bounds the number of
+nonempty rows by $r$. This is \code{Blocks.minor}.
+Disjointness also gives VC dimension at most one,
+since a row witnessing the whole of a shattered set
+would have to agree with each witness of a singleton.
+
+\head{Charge.}
+Adding the blank just once gives an original pool
+of size at most $2r+1$. When all surviving arcs
+cross the cut, even with asymmetric masks,
+\[
+            a,b\le6r+1,\qquad U\le49Q,\qquad
+            \text{charge}+C_4\le51Q\rho .
+\]
+Apply Section 296 with $v=1$ and $c=2$.
+The constant is independent of the block sizes.
+This is \code{MomentRediscover.blocks}.
+
+\head{The class counts can be tight.}
+The construction of Section 286 gives three different
+nonempty surviving rows per original block in each
+orientation. Include an isolated vertex to supply the
+blank. Both dictionaries then have $6r+1$ labels.
+This is a written example of equality in the class
+bounds. It gives no optimality claim for the rate.
+\endgroup
+
+\page{The block and matching family revisited}
+\begingroup\small
+For symmetric survivors supported across one cut, let
+$b_G$ count the distinct crossing rows in either
+direction, together with the blank. The full support
+of every vertex occurs in this alphabet. Each column
+support is its own vertex's row. Without any further
+restriction argument we have
+\[
+                           U\le(n+1)b_G^2 .
+\]
+This is \code{symmetric\_volume}. In particular,
+suppose $n\ge1$, $r\ge1$, $p\ge3$ and
+\[
+              b_G\le2r+1,\qquad e\ge n(2r+1)^p .
+\]
+Since $2(2r+1)^2\le(2r+1)^p$ and $n+1\le2n$,
+\code{block\_budget} gives $U\le e\le Q$.
+
+\head{A strict change of route.}
+Assume $U\le Q$ and
+\[
+                     rQ<R(G)<\min(W,V).
+\]
+Section 289 must choose the keyed formula. Its
+sizing pass alone exceeds $rQ$ and its request is
+at least $2(R(G)+1)$. The new comparison instead
+selects the open rectangle. Thus
+\[
+                     C_4=J,\qquad
+                     \text{charge}+C_4\le3Q\rho .
+\]
+Theorem \code{bypass} also gives exact admission and
+signed readback on a fit.
+
+For the host of Section 290, filtering deletes the
+matching and leaves every crossing block. Both
+dictionaries see the $2r$ distinct parts and one
+class of isolates. With $m=(2r+1)^p$ we have
+$e=n(2m+1)/2\ge nm$, meeting the hypotheses above.
+The large raw dictionary is still paid for during
+setup, but its rectangle formula is never expanded.
+The identification of the family with the hypotheses
+is a written argument.
+\endgroup
+
+\page{A limitation when small blocks survive}
+\begingroup\small
+Take $p=3$, $r$ a power of two with $r\ge2$,
+$s=8r^3$ and $n=4rs$. Split the order in half and
+leave the root cut blank. Across the split of the
+first half place $r$ disjoint copies of $K_{s,s}$.
+Tile the second half by consecutive groups of eight,
+each supporting $K_{4,4}$ across its central split.
+Use both directions once and all weights one.
+This construction and the following counts are
+written arguments.
+
+The sibling ranks are bounded by $r$, attained
+inside the first half. Every degree is at least
+four. All arcs survive and no adjacent vertices
+have equal closed rows. The two halves give
+\[
+\begin{aligned}
+ e&=n(s+4)/2,& W&=n(s^2+16)/2,\\
+ U&=V=(n+1)(2r+n/8)^2,&
+ R(G)&=\tfrac n2\big((2r+1)^5+3^5\big).
+\end{aligned}
+\]
+For the local recurrence use the incomparable
+nonblank cuts of Section 280. On the second half
+each block contributes $8\cdot3^5$.
+
+\head{Separation.}
+Here $e\le5nr^3$ and $T\le r^3$, giving
+$rQ\le7nr^5<16nr^5\le R(G)$. Also
+$(2r+1)^5+3^5\le106r^5<64r^6=s^2$, while
+$n/8=rs/2\ge s$. Thus $R(G)<W<U=V$.
+
+Theorem \code{MomentRediscover.gap} assumes the
+incidence bound, the lower bound on $R(G)$ and
+the strict losses of the three other counts.
+The request exceeds $rQ$. On every tape that fits
+the selector stack the charge also exceeds $rQ$,
+including a refusal at the solver probe. Shorter
+tapes may refuse before sizing. This limits this
+particular choice among four counts. The general
+profile problem remains open.
+\endgroup
+
+\page{Checks of the selector and signed readback}
+\begingroup\small
+Three independent Python models exercise finite cases.
+All counts refer to runs with assertions enabled.
+
+\head{Postorder.}
+In $4\,500$ tests there were $9\,000$ admissions,
+half at exact fit, and $12\,939$ short probes. These
+included 135 zero-width rows and 57 trees of depth
+zero among the initial cases. On admitted runs the
+head returned to the start and reached exactly $HB$
+at its furthest stack write. The checks compared
+$36\,154$ root fields and $32\,510$ fork visits
+with the unbounded recurrence and the movement formula.
+
+\head{Classes.}
+Among $4\,352$ choices there were four open rectangles,
+36 mixed rectangles, $4\,311$ walk templates and
+one keyed winner. The checks compared $66\,299$
+signed coordinates including $3\,134$ negative ones.
+Of 180 masked cuts, 165 had asymmetric survivors
+and 62 had unequal dictionary sizes. Both sides
+attained $6r+1$ on 15 cuts. Section 298 was tested
+arithmetically at 384 parameter pairs and Section 299
+at 32 powers of two. Only the smallest host of each
+family was built, of order 216 and 512 respectively.
+These two large examples tested the counts and route.
+
+\head{Reuse of the stack.}
+The short routes ran after the actual stack writes.
+There were 16 early and 20 later refusals. Sixteen
+later refusals occurred after a change to the tape.
+Of 24 admissions, 16 read a changed seed. The 220
+prime sweeps gave 352 signed entries, 264 negative,
+with the original suffix intact from $Y$ on.
+Separate grids tested $45\,012$ width bounds and
+$38\,400$ exponent comparisons.
+
+\head{Status.}
+Sections 292--300 are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. The saved rows have tape costs.
+The current rows, arithmetic, plan, dictionaries,
+solver scratch, addressing, wiring and control still
+lack a full physical implementation and cost proof.
+The rank result is conditional. A fresh Lean build,
+axiom audit, kernel replay and PDF regeneration
+remain with the coordinator.
+\endgroup
 \end{document}
