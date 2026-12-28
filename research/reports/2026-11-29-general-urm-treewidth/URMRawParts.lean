@@ -10,7 +10,7 @@ variable {n m : ℕ}
 Split off a copy, remove those two marks and read the score
 after the live bit. The residual source is the histogram. -/
 def parts (socket xs : List Bool) : Strips :=
-  let w := takeField socket.tail.tail ⟨[],xs.tail⟩
+  let w := Spindle.read socket.tail.tail ⟨[],xs.tail⟩
   ⟨[xs.headD false],w.bits,w.head.src⟩
 
 theorem parts_eq (x : Cell n m) :
@@ -19,7 +19,7 @@ theorem parts_eq (x : Cell n m) :
   obtain ⟨a,b,_⟩ := HeadTape.draw_spec (n+1) h
   simp only [h,pull_spec] at a b
   have first (b : Bool) (xs : List Bool) : (b::xs).headD false = b := rfl
-  simp only [parts,cell_word,first,List.tail_cons,score_timer,field_eq,a,b,splitCell]
+  simp only [parts,cell_word,first,List.tail_cons,score_timer,Spindle.read_eq,field_eq,a,b,splitCell]
 
 def pack (x : Strips) : List Bool :=
   (pushBits (pushBits x.coeff x.key).1 x.flag).1

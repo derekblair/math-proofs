@@ -23,9 +23,9 @@ theorem hit_eq {p : Layout α d} (loss : Lossless p)
   | zero => rw [List.ofFn_zero] <;> rfl
   | succ k ih =>
     cases e : a 0
-    · simp only [List.ofFn_succ,gather,field_eq,e,keep,ih,port_rest p h,
+    · simp only [List.ofFn_succ,gather,Spindle.read_eq,field_eq,e,keep,ih,port_rest p h,
         sweep,blend_value,Bool.false_eq_true,if_false]
-    · simp only [List.ofFn_succ,gather,field_eq,e,keep,locked,resolve,drawn loss h,ok,
+    · simp only [List.ofFn_succ,gather,Spindle.read_eq,field_eq,e,keep,locked,resolve,drawn loss h,ok,
         sweep,blend_value,if_true]
 
 structure Selection where

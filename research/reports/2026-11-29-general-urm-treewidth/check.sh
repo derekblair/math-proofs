@@ -747,6 +747,10 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDeliveryBounds \
         URMDeliveryLedger \
         URMDeliveryUniform \
+        URMSpindleHead \
+        URMSpindleTrace \
+        URMSpindleRead \
+        URMSpindleSpace \
         URMRawRecord \
         URMRawLatch \
         URMRawSelect \

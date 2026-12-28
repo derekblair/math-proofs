@@ -1,4 +1,5 @@
 import URMRawRecord
+import URMSpindleSpace
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw
 open Routing
@@ -20,7 +21,7 @@ read and discarded. No row is decoded during the pass. -/
 def gather : List Bool → List Bool → Cursor → Option (List Bool) → ℕ → Latch
   | [], u, h, old, r => ⟨old,h,u,r⟩
   | b::bs, u, h, old, r =>
-    let w := takeField u h
+    let w := Spindle.read u h
     gather bs w.timer w.head (keep b old w.bits) (r+w.reads)
 
 theorem locked (bs u : List Bool) (h : Cursor) (xs : List Bool) (r : ℕ) :
@@ -39,7 +40,7 @@ theorem gather_spec (k d : ℕ) (a : Bus k) (h : Cursor) (old : Option (List Boo
       (keep (a 0) old (List.ofFn (draw d h).1)) (r+d)
     have back : home (draw d h).2 = home h := by
       rw [home_eq,home_eq,(HeadTape.draw_spec d h).2.2.1]
-    simp only [List.ofFn_succ,gather,field_eq]
+    simp only [List.ofFn_succ,gather,Spindle.read_eq,field_eq]
     exact ⟨t.1.trans back,t.2.1,t.2.2.trans (by rw [Nat.succ_mul]; omega)⟩
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw
