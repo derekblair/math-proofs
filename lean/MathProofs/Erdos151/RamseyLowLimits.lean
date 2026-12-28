@@ -8,7 +8,7 @@ the shorter endpoint list. -/
 open Finset
 namespace Erdos151
 namespace MarkSums
-open Frozen
+open Frozen TripleBlocks
 
 set_option synthInstance.maxSize 2048 in
 theorem four127_private {X : Point → Finset Point} {L : Point → Label}
@@ -18,6 +18,46 @@ theorem four127_private {X : Point → Finset Point} {L : Point → Label}
   have := four_full39 long ok (by omega) s t
   have := Low127.exclude long ok m t s
   omega
+
+set_option synthInstance.maxSize 2048 in
+/-- In the first possible edge count at 39 incidences only four
+inventories remain. All have at most one triple and no quad. -/
+theorem shapes127 {X : Point → Finset Point} {L : Point → Label}
+    (long : ∀ a, 6 ≤ (row L a).card) (ok : layerTest 9 6 30 118 134 X L false = true)
+    (m : (∑ x, (X x).card) = 254) (s : (∑ x, (L x).card) = 39) :
+    (quads L).card = 0 ∧
+    (((blank L).card = 3 ∧
+      (((once L).card = 23 ∧ (twice L).card = 8 ∧ (triples L).card = 0) ∨
+       ((once L).card = 24 ∧ (twice L).card = 6 ∧ (triples L).card = 1))) ∨
+     ((blank L).card = 4 ∧
+      (((once L).card = 21 ∧ (twice L).card = 9 ∧ (triples L).card = 0) ∨
+       ((once L).card = 22 ∧ (twice L).card = 7 ∧ (triples L).card = 1)))) := by
+  have h := of_layer (residual_of_layer ok) ok
+  obtain ⟨lo,hi⟩ := h.singleton_count
+  have few : (blank L).card ≤ 4 := by
+    by_contra! many
+    have := five127_floor long ok m many
+    omega
+  have cap (t : (blank L).card = 4) := four127_private long ok m t s
+  have total : 2*(blank L).card + (once L).card ≤ 30 := by
+    by_cases t : (blank L).card = 4
+    · have := cap t
+      omega
+    omega
+  have small (v) : (L v).card ≤ 3 := by have := label_limit L v; omega
+  have zero : (quads L).card = 0 := by
+    apply card_eq_zero.mpr
+    apply eq_empty_iff_forall_notMem.mpr
+    intro v i
+    have eq : (L v).card = 4 := (mem_filter.mp i).2
+    have := small v
+    omega
+  have := count_triples small
+  have := exact_doubles h
+  refine ⟨zero,?_⟩
+  by_cases t : (blank L).card = 4
+  · exact .inr ⟨t,by omega⟩
+  exact .inl ⟨by omega,by omega⟩
 
 def lowLimits (A : SimpleGraph Point) (L : Point → Label) (m t p s : ℕ) : Prop :=
   reachLimits A L m t p s ∧ (m = 254 → t = 4 → s = 39 → p ≤ 22)

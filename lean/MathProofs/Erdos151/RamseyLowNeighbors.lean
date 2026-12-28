@@ -28,9 +28,10 @@ theorem balance (h : Thin A univ 8) (S : Finset Point) :
 
 theorem five_needs (h : Thin A univ 8) (m : mass A univ = 254)
     (dx : (neighborsIn A univ x).card = 5) :
-    6 ≤ ∑ v ∈ side A x, debt A v ∧ 4 ≤ (distant A univ x).card := by
+    6 ≤ (∑ v ∈ side A x, debt A v) ∧ 4 ≤ (distant A univ x).card := by
   have eq : ∑ v ∈ side A x, debt A v = ∑ v ∈ neighborsIn A univ x, debt A v := by
-    apply sum_subset (filter_subset_filter _ (subset_univ (low A)))
+    apply sum_subset (show side A x ⊆ neighborsIn A univ x from
+      filter_subset_filter _ (subset_univ (low A)))
     intro v i miss
     unfold debt
     by_contra! big
