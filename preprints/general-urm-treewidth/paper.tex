@@ -87,6 +87,9 @@ A second tape holds a two-bit return code per active node. During
 a join the linker saves just the left operands on a tape, with
 one stop per table and a marker after each word. Two further
 stacks hold canonical keys and local jobs for reverse execution.
+A cursor pairs payloads with actions as it reads the child operands.
+At joins a stack holds the right operands for repeated scans.
+The draft proves that the generated streams end together.
 A marked table stack supports insertion and competition. Its
 final scan delivers plain keys for the root lookup.
 The counts include scratch transfers, head movements, operand
@@ -1395,6 +1398,17 @@ not change the image. Hence $k$ is the cardinality of the
 surviving value set. It is a subset of the exposed values, so $k\le a$.
 The hidden steps contribute $(-1)^{g-a}$ and the emitted factor is
 $(-1)^{a-k}$. Their product is the direct cell sign $(-1)^{g-k}$.
+
+The same test can use the final canonical key. Canonicalization
+bijects the live pins and preserves comparisons both ways, hence
+preserves $k$. In the circuit draft, take the successful output of
+each numbered join trial and form its key. Recompute the coefficient
+from $a$ and this key alone, ignoring the sign bit. The resulting
+ordered list equals the join list over any commutative coefficient
+ring. Indeed rejection contributes no item, and the preceding loss
+identity gives the original coefficient on success. This comparison
+precedes collection. Two trials may give the same key with opposite
+signs when their merged codes have different lengths.
 
 \paragraph{All levels of one numbered history (unverified Lean draft).}
 For the signed calculation we can discard class labels. Keep a list
@@ -3612,6 +3626,70 @@ These prices start at delivered keys and fixed operand ports.
 They exclude constructing or storing the lists used at the
 interface between nodes.
 
+\paragraph{Attaching child operands (unverified Lean draft).}
+Keep the next payload and the two job stacks available as each
+action arrives. A leaf sends the literal or edge task directly.
+A unary node reads one operand per child group, including an empty
+group, and supplies it as the outer multiplier for each action in
+that group. A join reads one restored left operand per outer group
+and one right operand per inner group. The left multiplier is
+outermost. Each action consumes one available payload and sends
+the pair immediately to the job stacks. No list of tasks is needed.
+
+For a join, push a marker and the $W$ bits of each delivered
+right operand onto a temporary stack. Transfer all the bits to a
+second stack. In pop order the first marker and word now belong to
+the first right row. For each left operand, move one marked word
+to scratch per matched inner group. At the end move just the saved
+prefix back, even when the groups end before the right operands.
+The two stacks together hold $r(1+W)$ live bits for $r$ right rows,
+apart from fixed ports. The marker also allows a zero-width word.
+
+For arbitrary streams this gives the same paired prefix as the
+list operations. Induct on actions, then on paired right groups
+with an arbitrary saved prefix, and then on the left groups.
+For a generated description all these lengths agree. Each producer
+group has one action per emission, and concatenation adds the
+counts. For equal input lengths the linker returns precisely the
+producer's ordered keys. In reverse insertion order, equal keys
+give the same first hit on both sides. A competition changes only
+the operand, and a miss appends the same key. Induction on the
+description now gives the required child lengths at the next node,
+including each inner group at a join. The cursor has no residual
+payload anywhere in the tree. This argument works from any initial
+buffer and is independent of the register clock.
+
+Write $a$ for actions visited, $u$ for matched unary groups, $l$
+for matched left groups and $p$ for matched pairs of child rows.
+The extra prices, in order of increasing arity, are
+\[
+\begin{aligned}
+ &1+4a,\\
+ &2+(3+2W)u+4a,\\
+ &4+(8+7W)r+(5+2W)l+(12+9W)p+4a.
+\end{aligned}
+\]
+Each action has two constructor tests and two availability tests.
+Each action list has one last test. The unary and outer loops test
+both inputs at every step and at the end, with $2W$ per loaded
+word. Staging costs $3+2W$ per row and one final test, then
+$5r(1+W)+1$ for reversal. A right pass uses two tests per pair and
+two last tests, four units per marked bit going out and five coming
+back, with one last scratch test.
+
+Let $C=12+9W$. Each list of length $j$ contributes $j+1$ unary
+header bits. At $C$ per bit these cover all visits and end tests
+apart from staging. The two node bits cover the last two staging
+tests. A right row contributes at least $2+W$ to its table extent
+and $8+7W\le 8(2+W)$. On every subtree the draft proves
+\[
+ S_{\rm attach}+8E_{\rm out}\le C L_{\rm desc}+8S_{\rm job}.
+\]
+Use the right child's reserved extent once for staging, and bound
+the new output extent by the local job price. The measured run
+recovers this attachment sum together with the previous charges,
+guard, program and unread suffix.
+
 \paragraph{Reading a group (unverified Lean draft).}
 Use the dimensions recovered by the scan. At insertion write the child row
 without its dimension tags. At a join concatenate both such rows,
@@ -3971,10 +4049,17 @@ The added allowance is
 The coefficient of each power of two is polynomial in $S_0$.
 Apply the same degree argument once more to include this term
 for both walks. The comparison gates are counted only once.
+For attachment, if $d$ is the seed width, the description length
+is at most $D(K_b+d+10)2^A$. Thus it suffices to add
+\[
+ \bigl((12+9W_{\rm op})D(K_b+d+10)+8F\bigr)2^A.
+\]
+The coefficient is polynomial in $S_0$, so the same bound with
+a common enlarged degree covers both directions.
 The unit per visit leaves work unmeasured. The circuits assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
 delivery of fields, construction of local payload and action lists,
-attachment of tasks to child rows, storage of the released entries,
+storage of the released entries and delivery to operand ports,
 remaining call stacks, buffers in all three readers, physical operations
 on the other stacks, routing dimension words to writers, dispatch on
 decoded counts, indexed buffer access,
@@ -4507,9 +4592,23 @@ With insertions these totals reached 725,704,251 in array order
 and 725,828,971 in gap order. The separate table and scratch
 peaks were 204,493 and 204,492 bits. Each of the 13 terminal
 queries hit its first row, with 6,656 operations in total.
-The revised sums before gates are 798,121,004 and 798,258,842.
+Before attachment the sums are 798,121,004 and 798,258,842.
 The insertion replay runs the paired jobs backwards and shares
 the producer and register routines with the earlier checks.
+The attachment replay passed 3,175 synthetic cases, including
+590 partial right scans. In each order the 13 trees used 1,928
+unary groups and 215 pairs at four joins. All 2,042 delivered
+pairs agreed with the list reference. The peak right stack held
+9,170 bits. The extra 4,094,136 operations bring the sums before
+gates to 802,215,140 and 802,352,978.
+
+In a separate sign check, 338 synthetic child pairs with parallel
+occurrences or empty edge sets gave 2,450 codes. Of 552 successes,
+256 lost multiple ranks and 224 had negative sign. In 110 instances
+a key within one child pair occurred with both signs. Recounting
+from the canonical keys agreed with the projection gates on every
+success. The two enumerators share the numbered forest scan.
+
 These are model charges. Python buffers decoded rows and trial
 outputs for the forward comparison and may move suffix bytes internally.
 In 96 insertion groups
@@ -4573,7 +4672,8 @@ the fixed circuits, register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
 selector generation, branch description generation and reading,
 the scratch tapes for list counts and returns, the waiting operand
-tape, the two local job stacks, the insertion tape and terminal scan,
+tape, the two local job stacks, the insertion tape, terminal scan,
+child attachment, group lengths and canonical sign recount,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
 admission, stack space, arithmetic and loop control for raw pops,
