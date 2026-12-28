@@ -206,10 +206,11 @@ claimed.
 
 ## Formalization status
 
-**Tranche 76 is PARTIAL, UNVERIFIED.** The proposed [order check](HasseOrderedSurvey.lean)
-compares the transfer class at every step with a schedule of repeated rows.
-On the empty input [Python](#individual-coverage-at-scan-boundaries) checked 140,540,384
+**Tranche 77 is PARTIAL, UNVERIFIED.** The proposed [two-pass observer](HasseSplitObservation.lean)
+splits the instructions through halt between complementary schedules.
+On the empty input [Python](#replaying-missing-intervals) checked 158,145,152
 distinct positions individually, some from calculated row states.
+The first 18,591,266 steps have no gap in coverage. There are 73,036 gaps left.
 A complete Lean run and individual observation of every step remain open.
 The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
@@ -2278,6 +2279,51 @@ the gaps by tracking the number of active intervals. The first gap
 starts at position 1,092,163, counting from zero. The
 [verification record](../../../VERIFY-187.md#tranche-76-transfer-order-and-individual-coverage)
 lists the remaining checks.
+
+## Replaying missing intervals
+
+Two adjacent windows can be merged. An empty window inside a gap
+must leave that gap intact. The proposed [complement](HasseMissingRanges.lean)
+sorts the intervals, ignores empty ones and emits the maximal uncovered
+intervals in order. The [selection rule](HasseGapSelection.lean)
+can keep any subset. A [fresh cursor](HasseGapReplay.lean) starts
+at the header, travels in groups between selected intervals and
+issues each instruction within them separately. The recorded starts
+and lengths determine the intervals it actually visited.
+
+The [prefix check](HassePairedGaps.lean) uses only the events recorded
+by the stop. It describes which positions remain outside the supplied
+windows, selected events and newly issued intervals. A supplied window
+alone gives no evidence that an instruction was executed. To check the
+windows themselves, [another pass](HasseWindowLedger.lean) issues every
+instruction between gaps. The proposed [split_complete](HasseSplitObservation.lean)
+first obtains the time by running to halt, then divides complete pairs of
+equal-length blocks between two passes. The first pass also takes any
+trailing partial pair. The statement requires both runs to halt with
+the count and assigns the word of each compiled step to exactly one
+pass. Storing all those words would take space linear in the run length.
+The [driver](../../../lean/HasseCoverChecks.lean) uses this division on
+a finite prefix only.
+
+On the empty input [Python](check_gap_replay.py) filled every gap of
+length at most 1,024 and checked the words against the indexed path.
+The first such gap contained two reads with code 5. The following
+code 9 was already covered. The [width interpreter](check_width_ledger.py)
+checked those three steps again as part of the 530,271-step setup.
+It then issued 128 square rows of 132,569 steps each, comparing every
+action word and checking ten register heights at all 129 row boundaries.
+This extended the continuous prefix from 1,092,166 to 18,591,266 steps.
+
+| Stop | Short gaps filled | Steps in short gaps | Further width steps | Distinct individual total | Gaps left |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Two terms | 200 | 434 | 17,499,100 | 26,682,377 | 6,837 |
+| First halt | 40,311 | 105,668 | 17,499,100 | 158,145,152 | 73,036 |
+
+The second row includes the first. These are unions of individually
+checked positions, including earlier windows from calculated states.
+The first remaining gap is $[18591266,10774805354764982)$, counting
+from zero. The [verification record](../../../VERIFY-187.md#tranche-77-replaying-missing-intervals)
+gives the full residual counts and pending Lean checks.
 
 ## Near-optimal jump score histograms
 
