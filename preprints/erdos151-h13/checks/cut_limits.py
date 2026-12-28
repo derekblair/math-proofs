@@ -107,11 +107,15 @@ def squares():
 
 
 def missed_double():
-    # x pays one of four units, leaving at least two other doubles
-    # among the payers. They and every other payer are adjacent to x.
+    # x pays one of four units. All other payers are adjacent
+    # to x. A sole payer of three would share both leaves with
+    # the center, impossible at degrees five and six.
     tried = forced = 0
-    for weights in payments(3, 2):
+    for weights in payments(3, 1):
         for y, z in leaves(weights, 2):
+            if amount(weights, y & z) == 3:
+                assert 8-3+6 < 10+2
+                continue
             tried += 1
             assert y & z
             if amount(weights, y) > amount(weights, z):
@@ -144,7 +148,10 @@ def paths(weights):
         # At a leaf receiving exactly two units, the other leaf
         # cannot lose both its center and the same payer. Otherwise
         # x would retain at most five in the leaf cut.
-        if y & z and amount(weights, y) == 2:
+        if y & z:
+            if amount(weights, y) > 2:
+                # The center and payer have both leaves in common.
+                assert (8-amount(weights, y))+6 < 10+2
             continue
         yield y, z
 
@@ -159,13 +166,22 @@ def missed_triple():
     assert tried == 99
     print('missed triple, at least three doubles, leaf choices excluded', tried)
 
-    # At (3,22,47) all doubles meet x. Two occupied partitions
-    # would cover all labels and permit only 44 marks. If any y
-    # lost two neighbors on deleting x, an entire third block
-    # would see no spare, requiring at least two neighbors per
-    # vertex in that block. Three copies of one label would leave
-    # only 21 private places. Hence each side has exactly two copies.
-    assert 3*(3+3-3)+3*4 < 22
+    # All doubles meet x. Two occupied partitions would cover
+    # every label, contrary to the seven-triple cover bound.
+    # If y lost two neighbors on deleting x, a block outside
+    # both would see no spare. Its internal minimum degree
+    # would be two. Try all such bipartite blocks of order <= 5.
+    blocks = []
+    for a, b in ((2, 2), (2, 3), (3, 2)):
+        for bits in range(1 << (a*b)):
+            left = [(bits >> (i*b)) & ((1 << b)-1) for i in range(a)]
+            right = [sum(((r >> j) & 1) << i for i, r in enumerate(left)) for j in range(b)]
+            if min(r.bit_count() for r in left+right) < 2:
+                continue
+            if all((u & v).bit_count() <= 2 for side in (left, right)
+                   for u, v in combinations(side, 2)):
+                blocks.append((a, b, bits))
+    assert blocks == [(2, 2, 15)]
     # Every vertex of this square leaves 83 edges. The other three
     # triples have closed neighborhoods of size seven, intersecting
     # pairwise in at most two vertices. The whole union is disjoint
@@ -184,31 +200,43 @@ def missed_triple():
             if amount(weights, a) == 2 and (a & 3) in (0, 3):
                 assert max(a.bit_count(), (full ^ a).bit_count()) >= 2
         # The two other blocks are therefore paths of order three.
-        # Some double sees at least one leaf in each, so both pairs
-        # of equal leaf labels avoid that double's marks, as does x.
+        # Both doubles fit both center labels. Thus they repeat
+        # the same pair P. The four leaves and x avoid P.
         for (y, z), (u, v) in product(paths(weights), repeat=2):
             choices += 1
-            assert (y | z) & (u | v) & 3
-            assert 5*3+(22-2*4) > 4*(3+4)
-    assert choices == 6
-    print('missed triple at 47, path choices excluded by row lengths', choices)
+            assert weights == (2, 2) and (y | z) == (u | v) == 3
+            pair = 2*(3+2)-2*2
+            rest = 4*(3+4)-5*3
+            assert (pair, rest, pair+rest) == (6, 13, 19)
+    assert choices == 4
+    # The two rows on P have length at most seven and share two
+    # centers and two doubles. Ten vertices are required in their
+    # union by restoration. Each double adds one to the charge.
+    for r, s, common in product(range(8), range(8), range(4, 8)):
+        if r+s-common >= 10:
+            assert (r, s, common) == (7, 7, 4)
+    charge = 186-18+2*(10*9+2)
+    # Seven triples and two doubles give 25 non-private marks.
+    lower = (charge-2*127-2*4)//2
+    assert charge == 352 and lower == 45 and 25+pair+rest == 44
+    print('missed triple, two doubles, path choices', choices,
+          'incidence lower bound', lower, 'upper bound', 25+pair+rest)
 
 
 def current(e):
     for t, p, s in before(e):
         if s+2*t+p == 75:
             doubles = 27-t-p
-            if e == 128 and doubles >= 2:
+            if e >= 128 and doubles >= 2:
                 continue
-            # For two doubles the previous missed-double bound
-            # (section 397) permits at most 44+2 incidences.
-            if e == 127 and (doubles >= 3 or (doubles == 2 and s >= 47)):
+            if e == 127 and s >= 40 and doubles >= 2:
                 continue
         yield t, p, s
 
 
 def census():
-    lost = {127: {(3, 22, 47), (4, 20, 47), (5, 19, 46), (6, 18, 45), (7, 17, 44)},
+    lost = {127: {(3, 22, 47), (4, 21, 46), (5, 20, 45), (6, 19, 44), (7, 18, 43),
+                  (4, 20, 47), (5, 19, 46), (6, 18, 45), (7, 17, 44)},
             128: {(3, 22, 47), (4, 21, 46), (5, 20, 45), (6, 19, 44)}}
     source, external = [], []
     for e in range(126, 131):
@@ -217,8 +245,8 @@ def census():
         assert all(map(external_pass, old-new))
         source.append(len(new))
         external.append(sum(map(external_pass, new)))
-    assert source == [398, 381, 300, 197, 91] and sum(source) == 1367
-    assert external == [397, 379, 298, 196, 91] and sum(external) == 1361
+    assert source == [398, 377, 300, 197, 91] and sum(source) == 1363
+    assert external == [397, 375, 298, 196, 91] and sum(external) == 1357
     print('source', source, sum(source), 'external', external, sum(external))
 
 
