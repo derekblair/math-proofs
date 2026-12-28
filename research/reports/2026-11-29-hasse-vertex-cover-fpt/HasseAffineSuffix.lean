@@ -44,6 +44,7 @@ theorem OnLog.resume (h : OnLog P es t s) (run : Report P Tally.visit s u) :
 def deposit (a : Tally) (r : Jump K L) : State K L Tally :=
   ⟨r.1,r.2.1,a.visit r.2.2⟩
 
+omit [DecidableEq K] in
 theorem deposit_time (a : Tally) (r : Jump K L) :
     (deposit a r).acc.steps = a.steps + r.2.2.ticks := by
   change (a.visit r.2.2).steps = _
