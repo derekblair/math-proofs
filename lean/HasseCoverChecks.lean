@@ -41,6 +41,7 @@ import HasseEntryResult
 import HasseEntrySquare
 import HasseHeaderWalk
 import HassePairedSlice
+import HassePortObservation
 import HasseEdgeMinors
 import HasseEdgeMasks
 import HasseEdgeVisitData
@@ -1752,11 +1753,62 @@ def checkRecordWindows : IO Unit := do
         (Segment.cursorEdge (atRank T)).isNone &&
         (Segment.cursorEdge (atRank (T+7))).isNone do
       throw <| IO.userError s!"absolute paired endpoints on {n} labels"
-    for j in [0, W/2, W-8, W, W+1, W+9] do
+    for j in [0, W/2, W-8, W, W+1, W+9, W+1+W/2, 2*W, 2*W+1] do
       unless checkCopyState I W j (atRank (start+j)) do
         throw <| IO.userError s!"absolute paired copy at {start+j}"
+    -- Include the second failed pop and the first operation of the
+    -- next flow, with the entire record table still on its stack.
+    let after := atRank (start+2*W+2)
+    let consumer := pairedSite.right.right.left.right.left
+    unless (after.1.bind consumer.read).isSome && marksAre (after.2 (lag .pw)) W &&
+        marksAre (after.2 (lag .qw)) W && (after.2 (lag .t1)).isEmpty do
+      throw <| IO.userError "missing drop after width restoration"
+    let next := atRank (start+2*W+3)
+    unless marksAre (next.2 (lag .qw)) (W-1) && next.2 (lag .tab) == table do
+      throw <| IO.userError "incorrect restored word width"
     let size (x : Lagrange.Reg) := tapeSize (r.2 (lag x))
     IO.println s!"Packed n {n} records {G} blocks {table.length} start {start} empty {start+W} restored {size .pw},{size .qw},{size .t1}."
+
+/-- Check all stored blocks without expanding the three long ones. -/
+def outsideBlock : ℕ × Segment.Event → Bool
+  | (1, .direct e) => e.1.l.isSome
+  | _ => false
+
+def checkPhase (expected : Store Bus) (stage : Segment.Phase) : Segment.Event → Bool
+  | .inside name src dst =>
+    decide (name = stage) && decide (∀ k, src k = expected k ∧ dst k = expected k)
+  | .direct _ => false
+
+def checkProjection : IO Unit := do
+  for n in List.range 6 do
+    let I := antichainInput n
+    let first := Segment.entryDistance n
+    let bs := Segment.pairedBlocks I
+    let (g,a) :: (p,b) :: (r,c) :: tail := bs.drop first
+      | throw <| IO.userError "missing interpolation spans"
+    let expected := Segment.caller (Replay.store (Segment.callCells I ⟨0,0,0⟩))
+    let total := Replay.Projection.ticks bs
+    let atTime := Replay.Projection.lookup bs
+    unless (bs.take first).all outsideBlock && tail.all outsideBlock &&
+        checkPhase expected .grid a && checkPhase expected .production b &&
+        checkPhase expected .reconstruction c && g == Segment.entryGridTicks n &&
+        first+g+p == Segment.recordBoundary n && total == Segment.antichainPaired n &&
+        bs.length == Segment.zeroOutside n + 3 && (atTime total).isNone do
+      throw <| IO.userError s!"paired projection on {n} labels"
+    for (t,stage) in [(first, Segment.Phase.grid), (first+g, .production),
+        (first+g+p, .reconstruction)] do
+      let len := if stage = .grid then g else if stage = .production then p else r
+      for j in [t, t+len/2, t+len-1] do
+        unless (atTime j).any (checkPhase expected stage) do
+          throw <| IO.userError s!"projected event at {j}"
+    let some (.direct start) := atTime 0 | throw <| IO.userError "missing header edge"
+    let some (.direct stop) := atTime (total-1) | throw <| IO.userError "missing halt edge"
+    unless stop.2.l.isNone &&
+        (decide (∀ k, start.1.stk k = slots (encodeInput I) [] [] [] k ∧
+          stop.2.stk k = slots [] [] [] (encodeCount n.factorial) k)) do
+      throw <| IO.userError "projected endpoints"
+    let area (k : Bus) := Replay.Projection.total (Segment.portCost k (fun x _ => x.length)) bs
+    IO.println s!"Projection n {n} first {first} grid {g} production {p} reconstruction {r} last {tail.length} blocks {bs.length} steps {total} count {value (stop.2.stk .output)} areas {area .source},{area (.work .acc)},{area .value},{area .output}."
 
 /-- Run the actual prefix once per input. Read back its scale and mask,
 then check every sample in record order against the independent log.
@@ -1834,6 +1886,7 @@ def checkDrains : IO Unit := do
 def compareSegments : IO Unit := do
   checkSingleSteps
   checkRecordWindows
+  checkProjection
   checkEntries
   checkDrains
   checkEdgeInspections

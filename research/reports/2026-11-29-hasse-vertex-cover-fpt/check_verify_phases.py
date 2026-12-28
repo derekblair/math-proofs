@@ -724,6 +724,29 @@ class ReceiptTests(TestCase):
         with self.assertRaises(ValueError):
             check("", [])
 
+    def test_projection(self):
+        model = run_path(str(Path(__file__).with_name("check_projection.py")))
+        rows = list(model["predictions"]())
+        self.check_formula_rows("Projection", rows, count=6)
+        self.assertEqual(rows[0], "Projection n 0 first 63 grid 758147 production "
+                         "1063773052897491358313679453478261 reconstruction "
+                         "53742248825462111908385802131601320 last 94 blocks 160 steps "
+                         "54806021878359603266699481585837885 count 1 areas "
+                         "1,109612043756719206533398963171675697,6,1.")
+        self.assertIn("last 11239 blocks 13895", rows[-1])
+        self.assertTrue(rows[-1].endswith(",756,28."))
+        for row in rows:
+            fields = row.removeprefix("Projection ").removesuffix(".").split()
+            parts = dict(zip(fields[::2], fields[1::2], strict=True))
+            self.assertEqual(sum(int(parts[key]) for key in
+                                 ("first", "grid", "production", "reconstruction", "last")),
+                             int(parts["steps"]))
+            self.assertEqual(int(parts["first"])+int(parts["last"])+3, int(parts["blocks"]))
+        for old, new in [("grid 758147", "grid 758148"), ("blocks 160 ", "blocks 161 "),
+                         ("697,6,1.", "697,5,1."), ("count 120 areas", "count 119 areas")]:
+            with self.assertRaises(ValueError):
+                driver["check_formulas"]("\n".join(rows).replace(old, new), "Projection", rows, count=6)
+
     def test_packed_windows(self):
         model = run_path(str(Path(__file__).with_name("check_packed.py")))
         rows = list(model["predictions"]())

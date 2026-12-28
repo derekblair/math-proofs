@@ -23,7 +23,7 @@ theorem paired_blocks (I : Input) :
   have time := (check_trace pairedSite I _ 0 w.last w.cuts (interpolation_clock I) ok).halt_length
     (paired_exact I)
   have mapped := congrArg (List.map (interpolationTicks I)) idx
-  rw [List.map_map] at mapped
+  simp only [List.map_map, Function.comp_def] at mapped
   rw [Nat.mul_zero, Nat.add_zero, pairedTicks, ← mapped] at time
   have price : outside w.last w.cuts = outsideTicks I := Nat.add_right_cancel time
   have size := congrArg List.length idx

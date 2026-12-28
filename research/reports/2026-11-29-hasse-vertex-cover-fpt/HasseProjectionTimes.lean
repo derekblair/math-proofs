@@ -2,7 +2,8 @@ import HasseEntryScale
 
 /-! Compute the durations of three consecutive *placed* subflows.
 The empty-core branch uses only scalar arithmetic. No run of a point
-solver or construction of a wide word is needed for any branch. -/
+solver or construction of a pair-width word is needed. Nonempty
+cores can still require large grid computations. -/
 namespace HasseCounting.Stack.SampleSweep.Segment
 open HasseVertexCoverFPT
 set_option maxRecDepth 6000
