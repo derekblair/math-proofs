@@ -20,6 +20,7 @@ theorem field_end (b : ℕ) (x : Head) :
   have h := getField_space (b := b) (timer b) x blank rfl (Spindle.remaining s)
   change Spindle.footprint (Spindle.after (Spindle.remaining s) s) ≤ _ at h
   rw [Spindle.trace_end (Spindle.run_trace s)] at h
+  rw [getField_eq]
   change Spindle.footprint (Spindle.run s).1 ≤ _
   have ht : cells (timer b) = b := by simp [cells,timer,marks]
   rw [ht,show cells blank = 0 from rfl] at h
@@ -46,6 +47,7 @@ theorem field_both (b : ℕ) (x : Head) :
   change parked a + Spindle.footprint
     (Spindle.after (Spindle.remaining (secondStart a)) (secondStart a)) ≤ _ at h
   rw [Spindle.trace_end (Spindle.run_trace (secondStart a))] at h
+  simp only [nextField,getField_eq]
   exact h
 
 def pendingReturn (a c : Spindle.State) :=

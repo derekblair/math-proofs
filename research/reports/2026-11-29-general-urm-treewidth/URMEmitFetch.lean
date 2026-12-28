@@ -1,5 +1,6 @@
 import URMEmitPorts
 import URMSpindleTurn
+import URMNeedleSpace
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Emit
 open Stream.Returns (Head getBit putBit)
@@ -33,7 +34,10 @@ def blank : Head := ⟨[],[]⟩
 
 def startField (t x y : Head) : Spindle.State := ⟨.gather,t,x,y,blank,blank,blank⟩
 
-def getField (t x y : Head) := Spindle.run (startField t x y)
+def getField (t x y : Head) := Spindle.Needle.execute (startField t x y)
+
+theorem getField_eq (t x y : Head) : getField t x y = Spindle.run (startField t x y) :=
+  Spindle.Needle.execute_eq _
 
 theorem same_head (h : Head) (xs : List Bool) (a : h.live = xs) (b : h.free = []) :
     h = ⟨xs,[]⟩ := by
@@ -52,6 +56,7 @@ theorem getField_spec {b : ℕ} (t x y : Head) (ht : t.live = marks b) :
   obtain ⟨a,c⟩ := fresh_end (Spindle.run_trace s) ⟨rfl,rfl⟩
   rw [timer,Sequential.Serial.Ribbon.field_eq] at val
   rw [timer,marks,List.length_replicate] at fee
+  simp only [getField_eq]
   exact ⟨same_head (Spindle.run s).1.renewed _ (congrArg Slice.timer val) a,
     same_head (Spindle.run s).1.ordered _ (congrArg Slice.bits val) c,
     congrArg Slice.head val,fee⟩

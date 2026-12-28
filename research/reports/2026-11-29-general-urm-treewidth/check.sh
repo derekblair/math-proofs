@@ -758,16 +758,10 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMEmitJoin \
         URMSpindleExact \
         URMSpindleReuse \
+        URMNeedle \
+        URMNeedleRun \
+        URMNeedleSpace \
         URMSpindleTurn \
-        URMEmitPorts \
-        URMEmitFetch \
-        URMEmitStage \
-        URMEmitInput \
-        URMEmitAdmission \
-        URMEmitStageRoom \
-        URMEmitParked \
-        URMEmitChild \
-        URMEmitSpool \
         URMSpindleCycle \
         URMSpindleBatch \
         URMSpindleSettle \
@@ -828,6 +822,15 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMSpindleSplitProbe \
         URMStoragePush \
         URMForkStepTurn \
+        URMEmitPorts \
+        URMEmitFetch \
+        URMEmitStage \
+        URMEmitInput \
+        URMEmitAdmission \
+        URMEmitStageRoom \
+        URMEmitParked \
+        URMEmitChild \
+        URMEmitSpool \
         URMForkStepTurnPair \
         URMForkStepTurnRun \
         URMForkStepTurnSpace \
@@ -995,6 +998,6 @@ for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundar
     urm-spindle-split-audit.py urm-spindle-register-audit.py urm-spindle-control-audit.py \
     urm-decision-audit.py urm-mill-audit.py urm-shuttle-audit.py \
     urm-emit-audit.py urm-emit-stage-audit.py urm-drain-step-audit.py urm-fork-step-audit.py \
-    urm-room-audit.py; do
+    urm-room-audit.py urm-needle-audit.py; do
   python3 "$dir/$file"
 done

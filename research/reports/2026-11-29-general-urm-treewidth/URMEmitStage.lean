@@ -1,4 +1,5 @@
 import URMEmitFetch
+import URMForkStepTurn
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Emit
 open Stream.Returns (Head getBit putBit)
@@ -22,7 +23,7 @@ The reverse transfer goes directly back onto the vacated source. -/
 def stage (t x : Head) : Staged :=
   let a := getField t x blank
   let c := nextField a.1
-  let r := Spindle.turn c.1.saved c.1.source
+  let r := Spindle.ForkStep.Turn.transfer c.1.saved c.1.source
   ⟨c.1.renewed,a.1.ordered,c.1.ordered,r.dst,a.2+c.2+r.work⟩
 
 theorem second_field {b : ℕ} (t x : Head) (ht : t.live = marks b) :
@@ -68,6 +69,7 @@ theorem stage_spec {b : ℕ} (t x : Head) (ht : t.live = marks b) :
   have full : contents (Spindle.cursor c.1) = x.live := by
     change Spindle.cursor c.1 = (draw b (draw b h).2).2 at pos
     rw [pos,(draw_spec b (draw b h).2).2.2.1,(draw_spec b h).2.2.1] <;> rfl
+  simp only [stage,Spindle.ForkStep.Turn.transfer_eq]
   refine ⟨timer,first,second,back.trans full,?_⟩
   have le : c.1.saved.live.length ≤ 2*b := saved_size t x ht
   change a.2 ≤ 17*b+2 at p
