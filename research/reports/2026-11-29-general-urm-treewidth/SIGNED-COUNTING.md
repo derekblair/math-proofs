@@ -203,7 +203,23 @@ $k$. Replacing the sign by $(-1)^{a-k}$ computed from that key
 and the code gives the same ordered list over any commutative
 ring. Rejected trials contribute no row. Equal keys can have
 different signs, so this comparison takes place before collection.
-The next construction uses their ordered positions instead.
+
+For a [unary projection](URMForestRecountUnary.lean) count the
+distinct live ranks of the child. At a forget count the old
+terminal, and at an edge use the fact that the new occurrence
+can only copy an endpoint rank. If the count drops from $a$ to
+$k$ use $(-1)^{a-k}$. Retain the factor $-X$ and the score
+increment on the selected branch, and apply both masks as before.
+The [instruction induction](URMForestRecountPlan.lean) leaves
+the leaf and introduction unchanged and substitutes equal
+functions in the other three cases. Equality of plans gives
+equality of histories and collected tables even on a zero sum.
+The [root comparison](URMForestRecountRoot.lean) uses both
+polynomials and packed digits. The [restricted comparison](URMForestRecountIndex.lean)
+preserves the fiber count, so the same exclusion-first bijection
+and its inverse apply. It checks the signs independently of the
+sign field but shares the trial rows and success tests. The
+recount is a specification and adds no gates to the implementation.
 
 ### Visibility at every level (UNVERIFIED Lean draft)
 
@@ -1934,8 +1950,8 @@ invariant](URMStreamMarkDevice.lean) allows any live prefix and
 any contents to the right. The inner list restores the head
 position and the live prefix. A list of zero items also restores
 them, with one push and one pop of its stop. Only the scratch
-tape is modeled here. Returned lists of rows and actions still
-need storage.
+tape is modeled here. The later streaming pass uses this same
+header discipline without returning lists of payloads or actions.
 
 Write $H_{\rm desc}$ for the number of list header bits in a
 description, including all stops. Each mark and stop contributes
@@ -2260,6 +2276,77 @@ preserves the previous state and charges on every [prefix](URMAttachRun.lean).
 The new [counter](URMAttachTrace.lean) sums these visits in the
 same traversal used by the [linker](URMAttachLink.lean).
 
+### Writing the two stacks directly from the fields (PARTIAL, Lean UNVERIFIED)
+
+The payload field precedes the action field. The [first pass](URMFusedBank.lean)
+pushes normalized keys. The second pushes an insertion opcode
+and the words of each task. For a key of length $u$ the first
+pass keeps the old $4+4u$ allowance, including both input tests.
+The second pass uses $6+(8+2W)r$ for a task of $r$ words.
+Increasing the initial work reading by $d$ increases the final
+one by precisely $d$, by induction over the task. A key push
+therefore commutes with a job push including the work reading.
+Move the first job push through the later key pushes. Equal
+lengths let us remove the first pair and induct. Both tapes
+grow monotonically, so [every completed prefix](URMFusedSpace.lean)
+of either field uses at most one quarter of the whole node's
+job allowance for the two stacks.
+
+A [field consumer](URMFusedSink.lean) updates an accumulator
+without retaining the decoded item. The [header loop](URMFusedFold.lean)
+applies these updates in input order. Induct on the remaining
+live marks, allowing arbitrary free cells on the right. On a one,
+the item restores the live prefix and returns the actual free
+cells for the next iteration. On a zero, return the accumulator.
+The result agrees with a left fold, down to the read suffix,
+scratch, moves, gates and decisions.
+
+Use the [seed writer](URMFusedSeeds.lean) at the innermost level.
+At a [unary node](URMFusedUnary.lean) load the operand before
+starting the group. At a join carry the unread right bits, saved
+bits and job bank through the [inner loop](URMFusedRight.lean).
+At its end rewind the saved bits. The [outer loop](URMFusedJoin.lean)
+uses the restored right tape and the next left operand. Thus
+the [completed bank](URMFusedReady.lean) has exactly the code,
+keys and meters of paired delivery. The previous upper charges
+still include the availability tests.
+
+The [new transition](URMFusedStep.lean) replaces just the three
+cases executing a node. Split the [trace](URMFusedTrace.lean)
+before and after each child. The [subtree induction](URMFusedPrefix.lean)
+uses the equal group lengths from the generated script. This
+restriction matters because a truncated zip need not agree
+with the two independent passes. A short observation is a prefix
+of a longer one, and repeated observations after halt are stable.
+Thus [every observation](URMFusedExecute.lean) agrees on generated
+bits with arbitrary suffix. Any outside input goes through the
+producer, so the [input equality](URMFusedInput.lean) does not
+need a validity hypothesis. The [solver](URMFusedSolver.lean)
+retains its graph, weight and mask hypotheses.
+
+The [port loop](URMFusedPorts.lean) decrements the remaining
+length before reading each bit, with one final failed carry.
+Every successful read supplies the next available lane.
+Discard excess bits if the declared width is too small and pad
+unused lanes with zeroes. Induction on the input proves agreement
+with indexing the consumed prefix for every countdown. On a
+bounded [payload](URMFusedPayload.lean) the dimensions give exactly
+the available width. The key writer takes this bus directly.
+At a seed the fixed reader supplies both flags and all data bits.
+
+Let $P$ be the total number of these data and seed bits, and
+$T_{\rm dim}$ the dimension bits including both stops on every
+row. [Split each list](URMFusedWidth.lean) into its header and
+items, including on empty groups. The [delivery charge](URMFusedDelivery.lean)
+counts one input advance per bit in addition to the earlier read,
+then a write and an advance per port. On completion the reader
+reports exactly the length used here.
+
+$$
+L_{\rm desc}=2D+H_{\rm desc}+T_{\rm dim}+P,\qquad
+S_{\rm ports}=L_{\rm desc}+2P\le 3L_{\rm desc}.
+$$
+
 ### Generating and testing rank codes (PARTIAL, Lean UNVERIFIED)
 
 Let $p$ count the pins of a proposal, $h$ its padded length and
@@ -2563,11 +2650,15 @@ counter. [Both directions](URMAttachUniform.lean) have a common
 degree, and the [solver and suffix](URMAttachSolver.lean) keep
 their specifications.
 
-A unit per visit remains. The counts assume free constants and
-wiring. Open costs include field delivery and its control,
-materializing local payload and action lists, delivery of
-operands to ports, storage of released entries, buffers in
-all three readers, physical access to the remaining stacks,
+The [two field passes](URMFusedUniform.lean) preserve the measured
+sum. The [delivery allowance](URMFusedBudget.lean) is at most
+$3D(K_b+d+10)2^A$. Its coefficient uses the same five dimensions.
+[Both walks](URMFusedTotal.lean) pay this additional term just once.
+
+A unit per visit remains. The counts assume free constants,
+fixed port layouts and wiring. Open costs include other field
+transfers, delivery of operands to ports, storage of released
+entries, remaining reader buffers, physical access to the other stacks,
 routing dimension words to writers, dispatch and circuit construction for decoded dimensions,
 implementing the remaining lists and call stacks, other branches and recursion bounds,
 routing other inputs, local values, the remaining constant banks,
@@ -2575,8 +2666,8 @@ other variable-length transfers, storage and wire access. The
 full bit-time proof remains written only. The
 [paper source](../../../preprints/general-urm-treewidth/paper.tex)
 includes the stack writer, return loop, waiting tape, local job stacks,
-insertion tape, terminal scan, child attachment, canonical sign
-recount and revised indexing bounds.
+insertion tape, terminal scan, child attachment, streaming field
+readers, port charges and canonical sign recount through indexing.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
@@ -2871,6 +2962,26 @@ program bits agreed with the reference. Including attachment
 gives 802,215,140 in array order and 802,352,978 in gap order
 before gates.
 
+The [streaming replay](urm-fused-audit.py) consumed one payload
+or action at a time on shared header scratch. The oracle parsed
+lists and wrote paired jobs. Every pre-drain bank agreed in both
+orders, including 669 empty action groups and 59 repeated keys.
+The 6,180,188 units before the drain comprised 258 for the code
+stops, 325,480 for keys, 12,252 for insertion opcodes and
+5,842,198 for 4,098 operand instructions. These charges are
+already in the job total. All register events and 2,535,957
+program bits agreed. The replay shares the minimizer, unary
+dimension reader, bit adder, tag writer, right scan and register
+operations. Normalization uses the closed gate formula.
+
+The port reader matched the old buffer on 4,032 cases, including
+1,464 truncated inputs, 2,166 with padding and 1,362 with bits
+discarded. These categories can overlap. In each order
+$152{,}043=258+8{,}670+5{,}723+73{,}605+63{,}787$ counts arity,
+header, dimension, row data and seed bits. Thus $S_{\rm ports}$
+adds 426,827 to give 802,641,967 in array order and 802,779,805
+in gap order before gates.
+
 The [canonical sign replay](urm-projection-audit.py) uses 338
 synthetic child pairs with and without an inactive slot. It
 compares two enumerators after sorting by code. Both use the
@@ -3140,8 +3251,11 @@ addition and product. On 163 inputs it compared 9,612 node tables
 calculation. It checked 493 feasible initial histograms against
 literal families, then checked 2,294 all-size and size-filtered
 index round trips. The 10,390 solves included 1,681 infeasible
-calls and 426 lower optima during indexing. The two evaluators
-share branch generation and the slot routines. These are finite
+calls and 426 lower optima during indexing. The modular path
+also recomputed 1,833,261 edge, 274,751 forget and 26,917 join
+coefficients from the live counts. All agreed, with 29,702
+negative projections and 124,331 selected branches. The two
+evaluators share branch generation and the slot routines. These are finite
 Python checks. Lean remains **UNVERIFIED**.
 
 The companion Python replay implements the signed merge and projection on the same canonical, join-capable tree-decomposition states as the optimizer. It directly compares cardinality histograms, rank/unrank branches, and nonbipartite witnesses against literal induced-perfect-matching enumeration. The independent signed audit checks the tied-cohort equivalence and cancellation separately. The canonical replay verifies 137 cardinality histograms and 113 cardinality unrank queries, plus 32 binary-weight optimal histograms and 62 weighted-optimum unrank queries. The independent signed replay checks 4,241 endpoint graphs and 250 path-order histograms; a separate glue replay checks 120 two-child histograms and 3,913 compatible merged weak orders.

@@ -948,10 +948,22 @@ these draft statements to the join circuit. For a successful
 trial, count distinct live ranks in its final key. Subtract this
 count from the merged code length and use the parity of the
 difference in place of the emitted sign. The draft gives equality
-of the entire ordered join list, with multiplicities. The
-[focused log check](urm-repair-log.py) includes the resize,
-canonicalization and four new conclusions. These remain
-**UNVERIFIED**.
+of the entire ordered join list, with multiplicities.
+
+For [forget and edge](URMForestRecountUnary.lean) use the
+child's distinct live rank count in place of the merged length.
+Forgetting starts with the old terminal still live. An edge adds
+at most a copy of an existing rank. Keep the selected edge factor
+separate. Substituting these functions gives [equality of plans](URMForestRecountPlan.lean)
+over every commutative ring, even with cancellation at collected
+keys. The [root results](URMForestRecountRoot.lean) cover the
+optimum and histogram, both as a polynomial and in packed digits.
+The [restricted counts and index maps](URMForestRecountIndex.lean)
+use the same target score at every probe. These proofs compare
+coefficients using common trial rows and success tests. The
+implementation retains the original sign circuit. The [focused
+log check](urm-repair-log.py) requires 25 reports, including
+the earlier repairs. Lean remains **UNVERIFIED**.
 
 [Producer.readProgram](URMProducerInput.lean) takes the width,
 weight bound exponent, node, vertex and edge counts and one bit list.
@@ -1247,8 +1259,8 @@ of $j$ items needs $j+1$ cells. While reading the first item, $j$
 of those cells are still live. Its scratch is then available to the
 remaining items. Taking the maximum over fields gives the
 [width bound](URMStreamMarkBudget.lean) $5\cdot 2^A+1$ cells for
-this tape, independent of the number of nodes. Lists of decoded
-items have a separate storage cost.
+this tape, independent of the number of nodes. The later
+[streaming loop](URMFusedFold.lean) consumes each item on delivery.
 
 ### Returning from the description reader (PARTIAL, Lean UNVERIFIED)
 
@@ -1386,6 +1398,39 @@ staging just once. The [linker](URMAttachLink.lean) and
 [input reader](URMAttachInput.lean) feed the [signed solver](URMAttachSolver.lean).
 The [new allowance](URMAttachBudget.lean) fits the same exponent
 in [both walks](URMAttachUniform.lean).
+
+### From the description directly to the job stacks (PARTIAL, Lean UNVERIFIED)
+
+The description puts payloads first. As each arrives, normalize
+the row and put the key on the key stack. Read the actions next
+and push the jobs on the other stack. The [commutation proof](URMFusedBank.lean)
+moves the first job push past all later key pushes. Induct on
+the pairs using the equal lengths above. The two passes recover
+the previous stacks, gate count and work reading. At every item
+boundary [four times the occupied cells](URMFusedSpace.lean)
+fits the node's job charge.
+
+The [reader](URMFusedSink.lean) updates an accumulator instead
+of saving decoded items. The [header loop](URMFusedFold.lean)
+recovers input order and preserves the previous scratch contents
+and counters. A [seed](URMFusedSeeds.lean) writes a task using
+the current ports. A [unary group](URMFusedUnary.lean) loads the
+child once. At joins the [inner pass](URMFusedRight.lean) moves
+one marked word per group and the [outer pass](URMFusedJoin.lean)
+uses the restored tape for the next left operand. On a generated
+description [each transition](URMFusedPrefix.lean) agrees with
+the paired reader. This includes [short observations](URMFusedExecute.lean).
+No claim of agreement is made for mismatched internal streams.
+
+The [countdown](URMFusedPorts.lean) feeds one row bit per
+available port. Its [payload reader](URMFusedPayload.lean) needs
+no indexed buffer for the row data. For $P$ data and seed bits
+including both action flags, the [extra charge](URMFusedDelivery.lean)
+is $L_{\rm desc}+2P\le3L_{\rm desc}$. Count one input move per
+bit and one write and advance per port. The [named reader](URMFusedInput.lean)
+and [solver](URMFusedSolver.lean) keep the suffix, optimum,
+histogram and index maps. The [two bounds](URMFusedTotal.lean)
+pay for port delivery once, assuming the layout for each field.
 
 ### Generating rank codes in order (PARTIAL, Lean UNVERIFIED)
 
@@ -1665,9 +1710,8 @@ for both walks. The [signed report](SIGNED-COUNTING.md)
 gives the formulas.
 
 The full bit-time proof remains written only. Open costs include
-routing and controlling the delivery of fields to the stacks, building
-payload and action lists, storing released entries, delivering
-operand words to ports, physical access to other stacks, buffers in all three readers,
+other field transfers, storing released entries, delivering
+operand words to ports, physical access to other stacks and remaining reader buffers,
 routing dimension words, dispatch on decoded counts,
 indexed buffer access, other list and call stack operations, constructing circuits for decoded dimensions,
 wiring and fan-out. Other loops, routing inputs, local values,
@@ -1675,8 +1719,8 @@ remaining constant banks, variable-length transfers and storage
 also need bit implementations and bounds.
 The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
 includes the stack writer, scratch tapes, waiting tape, local job
-stacks, insertion tape, terminal scan, child attachment, canonical
-sign recount and revised walk bounds. The
+stacks, insertion tape, terminal scan, child attachment, streaming
+field passes, port costs and the full-plan sign comparison. The
 coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending.
 
@@ -1863,6 +1907,17 @@ checked the program and register trace. The four joins staged
 Peak right storage was 9,170 bits. Adding 4,094,136 operations
 gives 802,215,140 in array order and 802,352,978 in gap order
 before gates.
+
+The [two-pass replay](urm-fused-audit.py) agreed on both live
+job stacks at every node in each order, including 669 empty
+action groups and 59 repeated keys. The program still agreed
+in all 2,535,957 bits. A port test passed 4,032 small cases.
+Including 152,043 input advances and two units for each of 137,392 port
+bits gives 802,641,967 and 802,779,805 before gates. The
+[modular replay](urm-radix-audit.py) recomputed 2,134,929
+coefficients. They all matched, including 29,702 negative
+projections. The [signed report](SIGNED-COUNTING.md) details
+the operations shared with the reference.
 
 Each run of 2,160 groups used 183,277,032 gates. Counting the
 enables took 33,935, advancing the counter 10,368,854, admission
