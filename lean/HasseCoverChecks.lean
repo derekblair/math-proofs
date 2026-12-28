@@ -2128,6 +2128,8 @@ def tally (xs : List Tile) (z : ℕ) :=
   xs.foldl (fun acc t => t.runs.foldl (fun a b =>
     if b.2 == z then a + area b.1 (t.count-1) else a) acc) 0
 
+def csv (xs : List ℕ) := String.intercalate "," (xs.map toString)
+
 def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
     (div : Bool) (w : ℕ) (x y : ℤ) : IO Unit := do
   let s := wires w x y
@@ -2143,6 +2145,17 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
       read Routines.quo run.stacks == answer && read Routines.lhs run.stacks == [] &&
       steps == (if div then HasseCounting.Stack.Div.ticks w w else Mul.ticks w w) do
     throw <| IO.userError s!"affine arithmetic on {x}, {y} at {w} bits"
+  -- Cut the middle row inside its first scan, cross the failed read,
+  -- then resume the compressed pass on the actual resulting stacks.
+  let offset := (w/2)*(if div then 4*w+5 else 2*w+3) + w - 7
+  let middle := focusRange P (.known L) 128 offset 19 (fun xs x => x.code :: xs)
+    ⟨some start,s,Tally.start⟩ ([] : List ℕ)
+  let selected := middle.2.reverse
+  let resumed := travel P (.known L) 128 (steps-offset-19) middle.1
+  unless middle.1.acc.steps == offset+19 && selected.length == 19 &&
+      resumed.pc == some finish && resumed.stacks == run.stacks && resumed.acc.steps == steps &&
+      resumed.acc.bins.toList.all (fun p => tally run.acc p.1 == p.2) do
+    throw <| IO.userError s!"arithmetic window at {offset}"
   if w ≤ 128 then
     let one := walk P .skip 0 keep stop (steps+1) ⟨some start,s,[]⟩
     let xs := (enc w x).reverse
@@ -2150,6 +2163,7 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
     let zero := List.replicate w false
     let words := if div then Replay.Columns.divWords xs ys zero else Replay.Columns.mulWords xs ys zero
     unless one.pc == some finish && one.stacks == run.stacks &&
+        selected == (words.drop offset).take 19 &&
         one.acc.reverse.flatMap Tile.expand == words &&
         run.acc.reverse.flatMap Tile.expand == words do
       throw <| IO.userError "column, compressed and single-step traces differ"
@@ -2159,6 +2173,7 @@ def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
     let words := String.intercalate " " counts
     let name := if div then "div" else "mul"
     IO.println s!"Affine {name} {x} {y} steps {steps} words {words}."
+    IO.println s!"AffineFocus {name} {x} {y} at {offset} words {csv selected}."
 
 open Replay.Columns in
 def checkMasks (w : ℕ) : IO Unit := do
@@ -2187,43 +2202,70 @@ def reportActions (terms : ℕ) (h : Tally) : IO Unit := do
 def atRecords (l : Label pairedBody.Lbl) (_ : File Bus) : Bool :=
   pairedSite.right.right.left.left.left.atTest (some l)
 
-def afterTwo (l : Label pairedBody.Lbl) (s : File Bus) : Bool :=
-  pairedSite.right.right.right.left.left.atTest (some l) &&
-    read (lag .c2) s == pack (Packed.block true 2)
+def reportFocus (offset : ℕ) (xs : List ℕ) : IO Unit := do
+  IO.println s!"PairedFocus n 0 at {offset} words {csv xs}."
 
-/-- A contiguous run. Test the table only after reaching the label.
-Continue from the resulting state without injecting any words. -/
+def sample19 {I : Input} (p : Checkpoint I) : IO (Checkpoint I) := do
+  let r := p.observe 19
+  unless r.2.length == 19 && r.1.state.acc.steps == p.state.acc.steps+19 do
+    throw <| IO.userError s!"short observation at {p.state.acc.steps}"
+  reportFocus p.state.acc.steps r.2
+  return r.1
+
+/-- At test i, exactly i terms have been added. Check both unreduced
+components before the instruction moves a cell from cnt to c2. -/
+def checkTerm (s : Active) (w i time : ℕ) (d : ℤ) (table : Tape) : IO Unit := do
+  let binom := if i > 48 then 0 else Nat.factorial 48 / (Nat.factorial i * Nat.factorial (48-i))
+  let num := d * (1 - (if i % 2 == 0 then (binom : ℤ) else -(binom : ℤ)))
+  unless pairedSite.right.right.right.left.left.atTest s.pc && s.acc.steps == time &&
+      read (lag .c2) s.stacks == pack (Packed.block true i) &&
+      read (lag .cnt) s.stacks == pack (Packed.block true (49-i)) &&
+      read (lag .an) s.stacks == signed w num && read (lag .ad) s.stacks == signed w d &&
+      read (lag .tab) s.stacks == table do
+    throw <| IO.userError s!"affine partial sum {i} after {s.acc.steps} transitions"
+
+/-- One contiguous run. Prices select observation positions. A jump
+still executes the program, with no injected record, return or stack. -/
 def paired : IO Unit := do
   let I := antichainInput 0
   let w := Reader.pairWidth 0 0
-  let r := inspectFirst I atRecords
+  let records := Checkpoint.first I atRecords
+  let r := records.state
   let expected := Segment.packedRecords I
   unless r.pc.any (fun l => atRecords l r.stacks) && r.acc.steps == Segment.recordBoundary 0 &&
       decide (∀ k, read k r.stacks = pack (expected k)) do
     throw <| IO.userError s!"affine record boundary after {r.acc.steps} transitions"
   IO.println s!"Affine paired records 49 terms 0 steps {r.acc.steps}."
   reportActions 0 r.acc
-  let t := walk pairedCode Segment.pairedMatch 1024 Tally.visit afterTwo 12000000 r
-  let d := -((Nat.factorial 48 * Nat.factorial 47 : ℕ) : ℤ)
-  let clock := r.acc.steps + Lagrange.lagSetupCost 49 w +
-    (Lagrange.outerStepTicks 49 w 0 + 1) + (Lagrange.outerStepTicks 49 w 1 + 1)
-  unless t.pc.any (fun l => afterTwo l t.stacks) && t.acc.steps == clock &&
-      read (lag .cnt) t.stacks == pack (Packed.block true 47) &&
-      read (lag .an) t.stacks == signed w (-1127*d) &&
-      read (lag .ad) t.stacks == signed w d &&
-      read (lag .tab) t.stacks == pack (expected (lag .tab)) do
-    throw <| IO.userError s!"affine second partial sum after {t.acc.steps} transitions"
-  IO.println s!"Affine paired records 49 terms 2 steps {t.acc.steps}."
-  reportActions 2 t.acc
-  -- The large continuation has its own receipt, separate from the prefix.
-  if (← IO.getEnv "HASSE_AFFINE_FULL") == some "1" then
-    have ht : Finishes pairedCode t.pc t.stacks :=
-      Accounted.finishes (count_next I atRecords afterTwo)
-    let u := finishTally pairedCode Segment.pairedMatch 65536 t ht
+  let full := (← IO.getEnv "HASSE_AFFINE_FULL") == some "1"
+  let table := pack (expected (lag .tab))
+  let setup ← sample19 records
+  let mut clock := r.acc.steps + Lagrange.lagSetupCost 49 w
+  let mut p := setup.seek 1024 (clock - setup.state.acc.steps)
+  let mut d : ℤ := 1
+  checkTerm p.state w 0 clock d table
+  for i in List.range (if full then 49 else 2) do
+    let next ← sample19 p
+    clock := clock + (Lagrange.outerStepTicks 49 w i + 1)
+    p := next.seek (if i < 2 then 1024 else 65536) (clock - next.state.acc.steps)
+    let factor := ((Nat.factorial i * Nat.factorial (48-i) : ℕ) : ℤ)
+    d := d * (if i % 2 == 0 then factor else -factor)
+    checkTerm p.state w (i+1) clock d table
+    if i == 1 then
+      IO.println s!"Affine paired records 49 terms 2 steps {p.state.acc.steps}."
+      reportActions 2 p.state.acc
+  if full then
+    let cleanup ← sample19 p
+    let tailPos := Segment.pairedMinimum - 13
+    let tail := cleanup.seek 65536 (tailPos - cleanup.state.acc.steps)
+    let doneRun := tail.ending
+    let u := doneRun.1
     let out : Bus → Tape := fun k => if k = .output then signed 1 1 else []
-    unless u.pc.isNone && u.acc.steps == Segment.pairedMinimum &&
+    unless tail.state.acc.steps == tailPos && doneRun.2.length == 13 &&
+        u.pc.isNone && u.acc.steps == Segment.pairedMinimum &&
         decide (∀ k, read k u.stacks = out k) do
       throw <| IO.userError s!"affine continuation stopped after {u.acc.steps} transitions"
+    reportFocus tail.state.acc.steps doneRun.2
     reportActions 49 u.acc
     IO.println s!"AffineHalt n 0 count 1 steps {u.acc.steps}."
 

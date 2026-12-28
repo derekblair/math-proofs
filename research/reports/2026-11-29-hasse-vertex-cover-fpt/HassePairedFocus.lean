@@ -26,7 +26,7 @@ theorem aligned_start (I : Input) : Aligned I (origin I) := by
 variable {A : Type}
 
 def inspectRange (I : Input) (depth start len : ℕ) (see : A → PairedShot → A) (a : A) :=
-  focus pairedCode pairedMatch depth start len see (origin I) a
+  focusRange pairedCode pairedMatch depth start len see (origin I) a
 
 theorem inspect_range (I : Input) (depth start len : ℕ)
     (see : A → PairedShot → A) (f : A → PairedEdge → A)
@@ -35,7 +35,7 @@ theorem inspect_range (I : Input) (depth start len : ℕ)
     let r := inspectRange I depth start len see a
     Aligned I r.1 ∧ r.1.acc.steps = min (start+len) (pairedTicks I) ∧
       r.2 = (((pairedLog I).drop start).take len).foldl f a := by
-  obtain ⟨ok,time,out⟩ := (aligned_start I).focus pairedMatch depth start len see f agree a
+  obtain ⟨ok,time,out⟩ := (aligned_start I).focusRange pairedMatch depth start len see f agree a
   have zero : (origin I).acc.steps = 0 := rfl
   rw [zero,Nat.zero_add,(paired_log I).2] at time
   rw [zero,Nat.zero_add] at out

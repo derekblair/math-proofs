@@ -879,6 +879,48 @@ class ReceiptTests(TestCase):
             with self.assertRaises(ValueError):
                 check("\n".join(rows), full=False)
 
+    def test_affine_focus(self):
+        import check_affine_focus as model
+        self.assertEqual(model.dense_check(), (618, 8627))
+        rows = list(model.predictions())
+        self.assertEqual(len(rows), 4)
+        self.assertIn("at 5427413535190975414273037613749 words ", rows[0])
+        self.assertIn("at 10854827070381947334024583781261 words ", rows[-1])
+        self.assertIn(",793,28,793,", rows[-1])
+
+    def test_paired_focus(self):
+        import check_paired_focus as model
+        self.assertEqual(model.dense_check(), (26, 1381188))
+        rows = list(model.observe(True))
+        self.assertEqual(len(rows), 52)
+        self.assertEqual(rows[:3], list(model.observe(False)))
+        self.assertEqual(rows[0], (1063773052897491358313679454236471, [199]*19))
+        self.assertEqual(rows[3][0], 3256448121114689258627894357599432)
+        self.assertEqual(rows[-2], (54784312224218839094799394096873042, [5]+[39]*18))
+        self.assertEqual(rows[-1], (54806021878359603266699481585837872,
+                                   [5, 5, 7, 7, 5, 5, 5, 39, 33, 5, 6, 39, 5]))
+        self.assertEqual(sum(len(xs) for _, xs in rows), 982)
+
+    def test_focus_receipts(self):
+        import check_affine_focus as alu
+        import check_paired_focus as model
+        arith = list(alu.predictions())
+        rows = list(model.predictions(True))
+        check = driver["check_focus"]
+        with patch.object(alu, "predictions", lambda: arith), \
+                patch.object(model, "predictions", lambda full: rows if full else rows[:3]):
+            check("\n".join(arith + rows), full=True)
+            check("\n".join(arith + rows[:3]), full=False)
+            # Swap the last two words, preserving even the entire histogram.
+            changed = rows[-1].replace(",6,39,5.", ",6,5,39.")
+            for bad in (arith[1:] + rows, arith + rows[:3], arith + rows[::-1],
+                        arith + rows + rows[-1:], arith + rows[:-1] + [changed],
+                        arith + [rows[0].replace("6471 words", "6472 words")] + rows[1:]):
+                with self.assertRaises(ValueError):
+                    check("\n".join(bad), full=True)
+            with self.assertRaises(ValueError):
+                check("\n".join(arith + rows), full=False)
+
     def test_affine_reject_crossing(self):
         model = run_path(str(Path(__file__).with_name("check_affine.py")))
         # The top run disappears on only one of the two endpoints.

@@ -16,7 +16,7 @@ def direct (P : Program K L) (see : A → Shot K L → A) :
     let x := expose P l v
     direct P see n (x.commit a) (see b x)
 
-def focus (P : Program K L) (eq : MatchPC L) (depth start len : ℕ)
+def focusRange (P : Program K L) (eq : MatchPC L) (depth start len : ℕ)
     (see : A → Shot K L → A) (s : State K L Tally) (b : A) :=
   direct P see len (travel P eq depth start s) b
 
@@ -49,10 +49,10 @@ theorem OnLog.direct (h : OnLog P es t s) (see : A → Shot K L → A)
           ((es.drop a.steps).take (n+1)).foldl f b
         rw [out,cut,List.take_succ_cons,List.foldl_cons,agree b l v]
 
-theorem OnLog.focus (h : OnLog P es t s) (eq : MatchPC L) (depth start len : ℕ)
+theorem OnLog.focusRange (h : OnLog P es t s) (eq : MatchPC L) (depth start len : ℕ)
     (see : A → Shot K L → A) (f : A → Edge K L → A)
     (agree : ∀ b l v, see b (expose P l v) = f b (expose P l v).edge) (b : A) :
-    let r := Batch.focus P eq depth start len see s b
+    let r := Batch.focusRange P eq depth start len see s b
     OnLog P es t r.1 ∧ r.1.acc.steps = min (s.acc.steps+start+len) es.length ∧
       r.2 = ((es.drop (s.acc.steps+start)).take len).foldl f b := by
   obtain ⟨arrived,used⟩ := h.travel eq depth start

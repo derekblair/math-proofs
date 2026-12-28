@@ -4298,7 +4298,7 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.Shot.time
 #print axioms HasseCounting.Stack.Replay.Batch.OnLog.expose
 #print axioms HasseCounting.Stack.Replay.Batch.OnLog.direct
-#print axioms HasseCounting.Stack.Replay.Batch.OnLog.focus
+#print axioms HasseCounting.Stack.Replay.Batch.OnLog.focusRange
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.aligned_start
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.inspect_range
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.inspect_at

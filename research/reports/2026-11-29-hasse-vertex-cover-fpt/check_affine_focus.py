@@ -23,8 +23,11 @@ def rows_before(div, s, budget):
     line = tuple(tuple((b, a, u-a) for (b, a, _), (_, u, _) in zip(src, dst, strict=True))
                  for src, dst in zip(s, t, strict=True))
     assert at(line, 0) == s and at(line, 1) == t
-    while n > 1:
-        n //= 2
+    # As in stride, use the mean length only for a proposal.
+    cap = budget // (size // n)
+    if cap < 3:
+        return None
+    for n in (cap, cap//2):
         hit = row(div, line, n-1)
         if hit and hit[0] == at(line, 1, False):
             size = ticks(n, hit[1])
