@@ -410,6 +410,8 @@ import HasseGuidedStream
 import HasseGuidedWatch
 import HassePairedPackets
 import HassePairedGuided
+import HassePathPower
+import HassePackedPower
 import HassePacketRecord
 import HassePairedTileReplay
 import HasseTileReplay
@@ -781,6 +783,8 @@ open Lean
     `HasseGuidedWatch,
     `HassePairedPackets,
     `HassePairedGuided,
+    `HassePathPower,
+    `HassePackedPower,
     `HassePacketRecord,
     `HassePairedTileReplay,
     `HasseTileReplay,
@@ -4426,6 +4430,13 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.guided_observation
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.empty_guided
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.recorded_packets
+#print axioms HasseCounting.Stack.Replay.Batch.issue_distinct
+#print axioms HasseCounting.Stack.Replay.Batch.power_zero
+#print axioms HasseCounting.Stack.Replay.Batch.power_succ
+#print axioms HasseCounting.Stack.Replay.Batch.power_frames
+#print axioms HasseCounting.Stack.Replay.Batch.cutTape_bits
+#print axioms HasseCounting.Stack.Replay.Batch.powerFile_eq
+#print axioms HasseCounting.Stack.Replay.Batch.columnFile_eq
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.packets_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.replay_tiles
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.empty_tile_replay

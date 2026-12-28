@@ -68,6 +68,27 @@ private theorem unpack_prepend {n : Span} {k : K} {d : Fin 5} {x : Option (Exit 
     · exact Or.inr h
   · contradiction
 
+/-- In a row with more than one copy we may group all the edits to
+each key. A single copy can still revisit a key within the instruction. -/
+theorem issue_distinct {m i : ℕ} {n : Span} (more : n.size i ≠ 1)
+    (c : Code K L) {s t : File K} {pc : Option L} {ds : Path K}
+    (ok : issue m n c s = some (pc,t,ds)) : (ds.map Prod.fst).Nodup := by
+  induction c generalizing s ds with
+  | jump | halt => cases ok; exact List.nodup_nil
+  | put k b q ih =>
+    rw [issue] at ok
+    obtain ⟨r,rfl,pass,fresh⟩ := unpack_prepend ok i
+    exact List.nodup_cons.mpr ⟨fresh.resolve_left more,@ih _ _ pass⟩
+  | take k f ih =>
+    rw [issue] at ok
+    cases eq : pull m n (read k s) with
+    | none => rw [eq] at ok; contradiction
+    | some x =>
+      obtain ⟨o,u⟩ := x
+      rw [eq] at ok
+      obtain ⟨r,rfl,pass,fresh⟩ := unpack_prepend ok i
+      exact List.nodup_cons.mpr ⟨fresh.resolve_left more,@ih o _ _ pass⟩
+
 theorem issue_frames {m i : ℕ} {n : Span} (le : i ≤ m) (pos : 0 < n.val i)
     (c : Code K L) {s t : File K} {pc : Option L} {ds : Path K}
     (ok : issue m n c s = some (pc,t,ds)) :
