@@ -206,13 +206,12 @@ claimed.
 
 ## Formalization status
 
-**Tranche 84 is PARTIAL, UNVERIFIED.** [Four further bit-tested gaps](#all-scan-interiors)
-bring the empty-input total to 14,036,742,374,419,494 distinct
-positions with 73,027 gaps. Two grouped calculations agreed inside
-all 10,098 probed scans. The [build driver](check-machine.py) now
-requires ten typed headline checks and accounts for exclusions from
-kernel replay. Full Lean verification and individual observation
-through halt remain open.
+**Tranche 85 is PARTIAL, UNVERIFIED.** [Four additional gaps](#complete-sample-divisions)
+bring the empty-input total to 15,667,642,094,997,529 distinct
+positions with 73,023 gaps. Grouped replay matched all 49 sample
+divisions. A proposed [common bound](HasseCommonTime.lean)
+relates both named machines to the executable count. Full Lean
+verification and individual observation through halt remain open.
 The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
 before these changes.
@@ -2776,6 +2775,46 @@ now have explicit checks at the headline checkpoint. The
 [declaration audit](../../../lean/HasseCoverAudit.lean) would list
 recursive companions skipped by kernel replay. Full Lean verification,
 execution through halt and the PDF rebuild await bakkie.
+
+## Complete sample divisions
+
+**Tranche 85 is PARTIAL, UNVERIFIED.** The [bit checker](check_div_gap.c)
+read both source bits at each of 1,630,899,720,578,035 new positions
+in the first probe intervals of samples 8 through 11. It used calculated
+starting states and shared control and height updates within a slice.
+The [audit](check_gap_partition.py) checked 384 slices spanning twelve
+maximal gaps and classified every remaining gap at each stop.
+
+| Remaining maximal gaps | Two terms | First halt |
+| --- | ---: | ---: |
+| Padding in the first and last two rows | 1,800 | 30,294 |
+| After a probe and before the failed-read window | 588 | 10,086 |
+| Between windows in the middle rows | 851 | 15,097 |
+| Outside column passes | 3,585 | 17,546 |
+| Total | 6,824 | 73,023 |
+
+At the two stops the individual checks reach 15,667,641,963,534,754
+and 15,667,642,094,997,529 distinct positions respectively. The first
+gap still begins at 10,774,942,793,723,948. Of the remaining gaps,
+1,017 lie within the 49 sample divisions at either stop.
+
+The sample operands are both one, padded to width $W=2329680994297496$.
+The [packet comparison](check_unit_packets.py) matched the six-tape
+calculation from first dispatch through failed dispatch. It uses
+one packet for each of the first row, the $W-3$ repeated rows, the
+penultimate row, the last row and the failed dispatch. This grouped
+check adds no individual positions. The [seven-register trace](HasseUnitPacketRun.lean)
+would produce quotient one and remainder zero for every width at
+least four. The proposed [strict checks](HasseUnitAcceptance.lean)
+specialize to the actual width on the isolated registers. On the
+live file the clock and word claims require alignment and successful
+packet checks.
+
+The [common bound](HasseCommonTime.lean) uses twice the adaptive
+factor times $(L+1)^4$ for both named controllers. The [build driver](check-machine.py)
+checks twelve headline types and would recheck the fresh object hashes
+at each replay batch. The [verification record](../../../VERIFY-187.md#tranche-85-complete-sample-divisions-and-replay-evidence)
+gives the receipts and the pending checks on bakkie.
 
 ## Near-optimal jump score histograms
 
