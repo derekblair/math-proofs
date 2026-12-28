@@ -751,6 +751,12 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMSpindleTrace \
         URMSpindleRead \
         URMSpindleSpace \
+        URMSpindleReuse \
+        URMSpindleTurn \
+        URMSpindleCycle \
+        URMSpindleBatch \
+        URMSpindleSettle \
+        URMSpindleReplay \
         URMRawRecord \
         URMRawLatch \
         URMRawSelect \
@@ -765,6 +771,10 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMRawMasks \
         URMRawIndex \
         URMRawShift \
+        URMRawBank \
+        URMRawProbe \
+        URMRawDown \
+        URMRawUp \
         URMSerialExact \
         URMBestOracle; do
       lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
