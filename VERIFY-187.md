@@ -1,22 +1,21 @@
 # Verification of PR #187
 
-**Tranche 73 is PARTIAL, UNVERIFIED.** The [new Lean source](#tranche-73-checking-whole-rows-on-separate-stacks)
-checks the original recorder’s groups of instructions on separate
-stacks. The proposed proof relates every accepted stream through
-halt to the ordered configurations seen by any single-step observer.
-On the empty input Python checked **16,970,319 distinct positions**
-individually, including 10,782,913 new positions in first arithmetic
-rows. Some replays start from calculated states. **Full Lean execution
-and individual observation of the entire paired run remain open.**
-The headline theorem and the [one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
+**Tranche 74 is PARTIAL, UNVERIFIED.** The [new Lean source](#tranche-74-direct-access-to-both-configurations)
+indexes both configurations and the action path of any paired step.
+Once built, the index accepts queries in any order. On the empty input
+Python checked **55,746,639 distinct positions** individually, including
+38,776,320 new positions before scan probes. Some replays start from
+calculated arithmetic rows. **Full Lean execution and individual
+observation of the entire paired run remain open.** The headline
+theorem and the [one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
 still lack a full verification receipt.
 
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261227a` at `b711e49c4796` with `-M49152`, return code 0,
 207 axiom dependency lines, zero errors and zero `sorryAx`.
 That receipt precedes the [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf)
-rebuild at `7da6eae82cfe` and all changes in tranches 63 through 73.
-The full 689-module check and the [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
+rebuild at `7da6eae82cfe` and all changes in tranches 63 through 74.
+The full 698-module check and the [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
 rebuild are pending. Earlier status statements concern their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
@@ -404,6 +403,159 @@ The open question is whether the complete proofs check.
 3. The consumer is built from a term stage ([HasseConsumer](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseConsumer.lean)), the term stage from an interpolation stage ([HasseStage](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStage.lean)), the interpolation stage from a points stage ([points stages](#points-stages-and-the-grid-stage-in-a-round)), and the points stage from an evaluation stage and the Lagrange stage ([evaluation stage](#pairs-the-lagrange-stage-and-the-evaluation-stage)). The remaining witness is exactly one **bounded evaluation stage** (`EvalStageBounded` in [HasseEvaluation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEvaluation.lean)). It is an evaluation stage: a flow that, in a round `j < rounds I` with `valid I j = true` on the core order `c = pick (Exec.core I) (tuple I j)`, starts from the store `gridded r ρ I j Wd (interpWidth I.n) b`: the round's store with the grid's bits, sizes, counts and tables of `c` on the layout stacks `ρ`, the bit length `n²+2` on `Wd`, and `Out` and the scratch stacks empty. It ends in the evaluated store within `cost I`: on the Lagrange stage's four input stacks, the number of retained points, a record per point holding the point and the numerator of its value over a common denominator, the denominator's word and the pair width; the grid's stacks empty again and every other stack restored. Its points must be the retained grid points of the order, and its pairs the evaluator's point values `Exec.point (perturb D B t) 1 (signed census)`, with `D` and `B` the round's tables. Its count, pair width and cost must be bounded by primitive-recursive factors of the cover bound times one power of the input length and one, as `bcount k (L+1)^e`, `bpwidth k (L+1)^e` and `bcost k (L+1)^e`. The [point reader](#the-point-reader) provides its points and their count on stacks, with `hinj`, `hpos` and `himage` and the bound on the count. The empty-core branch now has a concrete preparation, frame, width, magnitude estimates and uniform bound. For larger alphabets, supply a `PositiveSolver`. Supply the continuation from the completed initial bank in `positiveOfBanks`. It must compute the active base value, update successor levels, construct the scaled rows and determinant tables on stacks, and feed the bounded divider. Restore the suspended state with the numerator on `total`. The wrapper returns it to the sample traversal. Width preparation is proved. Bound the intermediate arithmetic and supply the uniform cost proof for one solver call. The general sweep uses denominator one even for empty cores. The empty branch now supplies that normalization on the shared bank. The Leibniz flow works on prepared tables. The recursive solves can normalize after each cell, while the Lagrange stage uses unreduced pairs. Its widths must come from the input, with every intermediate value bounded. The Lagrange stage, the points stage from the two stages, and the headline from a bounded evaluation stage are done.
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
+
+## Tranche 74 direct access to both configurations
+
+**PARTIAL, UNVERIFIED.** Fetch and hard reset to `385af51d51b5`
+left the worktree clean. The Lean and test sources through `f37b2b6a21e1`
+have source review, static checks and Python evidence only. Xanthe
+ran no Lean, build, install or PDF command.
+
+### Recovering one step from a saved band
+
+The [collector](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseRowView.lean)
+saves the label, the affine stack file and the band at each band
+entrance. One file describes every row in that family. For row $i$
+and column $j$ the [packed operation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePackedPower.lean)
+first evaluates the file at $i$. It drops $j$ bits by skipping whole
+blocks, or pushes a block of $j$ equal bits, for each addressed tape.
+A failed pop leaves an empty tape empty. The [path argument](research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePathPower.lean)
+uses [distinct addresses](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseAffineIssue.lean)
+to commute the edits across repeated copies. A singleton can visit
+the same tape twice. Its only column is zero.
+
+[BandView.shot](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseBandView.lean)
+decodes the path, reconstructs the source and issues one compiled
+instruction. The proposed proofs link the resulting configurations
+within each band, across bands and between successive rows. The
+[tile check](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseTileView.lean)
+includes the single-instruction fallback and the return condition
+on the entire affine file.
+
+The [query](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseViewIndex.lean)
+skips tiles by their lengths and bisects the row range. A band of
+length $a+di$ contributes $r(2a+(r-1)d)/2$ steps before row $r$.
+`Tile.Solid.before_eq` justifies the formula for every nonempty
+prefix used in the search. Subtracting the preceding band lengths
+gives $j$. Once the files are saved, this lookup needs no replay
+of earlier steps.
+
+### Scope of the proposed Lean results
+
+* [driveViews_spec](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseViewDrive.lean)
+  permits either streaming one tile at a time or retaining the index.
+  The program counter controls termination. The expanded list of
+  edges occurs in the specification.
+* [paired_views and view_fold](research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePairedViews.lean)
+  identify the tile list after erasing the saved files with
+  `recordAll`, and the expanded sequence with `pairedLog`. Folding
+  any observer over those edges gives its single-step result.
+  The [guided observer](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGuidedWatch.lean)
+  now rewrites the fold seed before unfolding the next instruction.
+* For every input and search depth, `view_compiled` specifies the
+  transition, addressed digits and minimal stack prefixes at every
+  position below `pairedTicks`. The first miss is exactly at that
+  length, and all later queries miss. The result agrees with a fresh
+  seek even at another depth. For the empty input the proposed
+  cutoff is 54,806,021,878,359,603,266,699,481,585,837,885.
+* [Checkpoint queries](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseRecorderView.lean)
+  address the next tile relative to a live recorder. `Recorder.indexRest_spec`
+  covers the remaining suffix through halt. Both recover the absolute
+  positions in the same log, even when the grouping changes.
+
+Storage for a retained index of the entire paired run is unmeasured.
+The driver uses local queries and a short suffix. Neither a pointwise
+specification nor a grouped run supplies a receipt for observing every
+individual transition.
+
+### Individual positions checked in Python
+
+For each scan probe $p$, the [replay](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_scan_replay.py)
+starts from a calculated arithmetic row and advances in groups to
+$p-4096$. It issues each of the next 3,840 instructions individually
+and compares its word with the indexed column. At $p-257$ the
+[direct query](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_band_states.py)
+checks both configurations and joins the target to the source at
+$p-256$. The previous 256 instructions leading up to $p$, the probe
+itself and the 17 positions around the failed read remain required.
+Both configurations at $p$ also agree with the direct query.
+
+The [coverage check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_paired_scans.py)
+places every new interval $[p-4096,p-256)$ strictly inside an
+intermediate row. It excludes overlaps with prior windows, selected
+events, the first and last rows, and the other probes and approaches.
+The two-term count is a prefix of the count through halt.
+
+| Stop | Probes | Previously checked | Added individually | Distinct total |
+| --- | ---: | ---: | ---: | ---: |
+| Two terms | 600 | 1,928,668 | 2,304,000 | 4,232,668 |
+| Halt | 10,098 | 16,970,319 | 38,776,320 | 55,746,639 |
+
+Separately, the arithmetic tests compared the label, word and six
+compressed tapes on both sides of 627,794 instructions in 2,004
+small multiplication and division cases with uninterrupted literal
+execution. Each case also checked the first miss. At width
+2,329,680,994,297,496, four passes gave 40 matching hits and four
+correct misses. These isolated tests add no positions to the table.
+
+### Pending execution and handoff for tranche 74
+
+The [Lean driver](lean/HasseCoverChecks.lean) would continue from
+each observed first row and check that it rejoins the speculative
+seek with the same label, stacks and tally. It would compare both
+indexed configurations at offsets 3,839 and 4,096 with the live
+execution. Full mode also reads the 94 caller steps backwards from
+the index and compares the files, actions and halt flag with forward
+execution, including the first miss at 94.
+
+The [receipt checker](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
+requires four `BandStates` lines and 600 or 10,098 `PairedLead`
+lines in addition to the previous evidence. Only the full run can
+supply `GuidedHalt`. The summary distinguishes the requested and
+matched scope. From the [report directory](research/reports/2026-11-29-hasse-vertex-cover-fpt/),
+the local checks are
+
+```bash
+bash -n check.sh
+python3 -B check-machine.py
+python3 -B check-time-bounds.py
+python3 -B check_verify_phases.py
+git diff --check 385af51d51b5
+```
+
+All **108 Python tests passed** in 315.257 seconds. Driver simulations
+use mocked build results. The static checks and 19 targeted phase and
+input tests also passed on the final sources. The scan found no proof
+placeholders, native decision calls or new axiom declarations outside
+comments and strings. The plan covers 698 report modules and both
+drivers, with 3,713 distinct axiom requests including 1,250 public
+sample proofs. The polynomial check covered 94 size bindings and
+fields, 229 definitions and 50 differences with 11,316 nonzero
+coefficients. The headline closure has 264 modules, the executable
+driver 580 and `HasseRecorderView` 441. The last 66 modules concern
+one-edge reductions and follow the first 632.
+
+For one fresh build on bakkie the coordinator can use the repository
+root and a new output directory under `work`. Without the environment
+setting, `--full` checks only the two-term prefix of the paired run.
+
+```bash
+HASSE_AFFINE_FULL=1 bash research/reports/2026-11-29-hasse-vertex-cover-fpt/check.sh --full "$work/objects"
+```
+
+Keep `-M49152 -j2 --trust=0 -DwarningAsError=true`, both 769-input
+snapshots and all logs. The headline, [axiom audit](lean/HasseCoverAudit.lean),
+44 kernel batches, executable checks, runtime and peak memory remain
+pending. Require zero `sorry`, `admit` and `native_decide` and only
+`propext`, `Classical.choice` and `Quot.sound` as axioms.
+
+The [paper source](preprints/hasse-vertex-cover-fpt/paper.tex) at
+`24abdf7e8df4` has SHA-256
+`8818462aa380c3f77b431f34ce9d42752840e74f143834a0d6539c1d094c3b35`.
+The [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) remains at
+`7da6eae82cfe` with SHA-256
+`40eab44c57e742cfe3ce5d6d035761e586ea1378486206b9d0f085b52207ee34`.
+The coordinator rebuild is pending.
 
 ## Tranche 73 checking whole rows on separate stacks
 
