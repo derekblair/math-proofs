@@ -2,23 +2,23 @@ import URMStreamMarkDevice
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Fused
 open Marks Marks.Head Sequential
-variable {α σ τ ρ : Type} {f : Marks.Field α} {d : Device f}
+variable {α σ τ ρ : Type} {f : Marks.Field α} {d : Marks.Head.Device f}
 
 def replace (g : α → σ) (v : Tally (Readout α)) : Tally (Readout σ) :=
   ⟨⟨g v.value.value,v.value.rest,v.value.reads⟩,v.gates,v.traffic,v.control⟩
 
-def update (g : α → σ) (a : Trip α) : Trip σ :=
+def update (g : α → σ) (a : Marks.Head.Trip α) : Marks.Head.Trip σ :=
   ⟨replace g a.result,a.left,a.right,a.moves⟩
 
 /-- The reader returns an accumulator instead of a decoded field.
 The simulation includes dirty scratch and every counter. -/
-structure Sink (d : Device f) (σ : Type) where
+structure Sink (d : Marks.Head.Device f) (σ : Type) where
   send : σ → α → σ
-  run : σ → List Bool → List Bool → List Bool → Trip σ
+  run : σ → List Bool → List Bool → List Bool → Marks.Head.Trip σ
   agrees : ∀ a l r s, run a l r s = update (send a) (d.run l r s)
 
 /-- Only used on a single payload or seed. -/
-def atom (d : Device f) (send : σ → α → σ) : Sink d σ where
+def atom (d : Marks.Head.Device f) (send : σ → α → σ) : Sink d σ where
   send := send
   run a l r s := update (send a) (d.run l r s)
   agrees _ _ _ _ := rfl

@@ -17,7 +17,7 @@ theorem ready_eq (us : List (Payload b)) (js : List (Linker.Task w h n m))
   have empty := Attach.pump_empty us js initial len
   have bank := Attach.pump_bank js us initial
   rw [split_feed us js initial len]
-  change (⟨[],JobTape.feed us js initial⟩,d) =
+  change ((⟨[],JobTape.feed us js initial⟩ : Attach.Cursor b),d) =
     (Attach.pump js ⟨us,initial⟩,d)
   rw [← empty,← bank]
 

@@ -4,19 +4,19 @@ namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Fore
 open JobTape Linker KeyBits.Canon
 variable {w h n m b : ℕ}
 
-theorem size_job (p : Bank) (j : Linker.Task w h n m) :
-    size p ≤ size (jobStep p j) := by
-  simp only [size,jobStep,pushTask_size,place,List.length_cons]
+theorem size_job (p : JobTape.Bank) (j : Linker.Task w h n m) :
+    JobTape.size p ≤ JobTape.size (jobStep p j) := by
+  simp only [JobTape.size,jobStep,pushTask_size,JobTape.place,List.length_cons]
   omega
 
-theorem size_key (p : Bank) (u : Payload b) :
-    size p ≤ size (keyStep p u) := by
-  simp only [size,keyStep,Spool.put_eq,Spool.cells_length,List.length_cons]
+theorem size_key (p : JobTape.Bank) (u : Payload b) :
+    JobTape.size p ≤ JobTape.size (keyStep p u) := by
+  simp only [JobTape.size,keyStep,Spool.put_eq,Spool.cells_length,List.length_cons]
   omega
 
-theorem size_fold {α : Type} (step : Bank → α → Bank)
-    (inc : ∀ p a, size p ≤ size (step p a)) (p : Bank) (xs : List α) :
-    size p ≤ size (xs.foldl step p) := by
+theorem size_fold {α : Type} (step : JobTape.Bank → α → JobTape.Bank)
+    (inc : ∀ p a, JobTape.size p ≤ JobTape.size (step p a)) (p : JobTape.Bank) (xs : List α) :
+    JobTape.size p ≤ JobTape.size (xs.foldl step p) := by
   induction xs generalizing p with
   | nil => exact le_rfl
   | cons x xs ih => exact (inc p x).trans (ih (step p x))
@@ -27,7 +27,7 @@ theorem split_space (buf : Buffer w h n m) (us vs : List (Payload b))
     (js ks : List (Linker.Task w h n m)) (len : (js++ks).length = (us++vs).length) :
     let a := us.foldl keyStep initial
     let z := js.foldl jobStep (vs.foldl keyStep a)
-    size a ≤ size z ∧ 4*size z ≤ (gather buf (us++vs) (js++ks)).work := by
+    JobTape.size a ≤ JobTape.size z ∧ 4*JobTape.size z ≤ (JobTape.gather buf (us++vs) (js++ks)).work := by
   intro a z
   have before := size_fold keyStep size_key a vs
   have after := size_fold jobStep size_job (vs.foldl keyStep a) js

@@ -31,7 +31,7 @@ theorem matches_prefix (data : Script b w n m) (ok : Frames.Fits data)
     intro ok buf full tail l r saved a f
     have pay := one_ready (assemble c buf).value.rows us xs full.2.1 full.2.2.1
     simp only [span,matches_add,matches_one,march_add,march_one,tape,List.cons_append,
-      List.append_assoc,advanceTape,meteredStep,step,put_pair,ih ok.1 buf full.1,
+      List.append_assoc,advanceTape,meteredStep,Returns.step,put_pair,ih ok.1 buf full.1,
       march_prefix c ok.1,advance,Attach.advance,get_pair,onReturn,Attach.onReturn,
       fields_eq,Marks.Head.drive_eq,Marks.payloads_eq us ok.2,one,pay,true_and,and_true]
       <;> repeat' constructor
@@ -43,7 +43,7 @@ theorem matches_prefix (data : Script b w n m) (ok : Frames.Fits data)
     have sub := iy ok.2.1 left.buf full.2.1
     dsimp only [left] at pay sub
     simp only [span,matches_add,matches_one,march_add,march_one,tape,List.cons_append,
-      List.append_assoc,advanceTape,meteredStep,step,put_pair,ix ok.1 buf full.1,sub,
+      List.append_assoc,advanceTape,meteredStep,Returns.step,put_pair,ix ok.1 buf full.1,sub,
       march_prefix x ok.1,march_prefix y ok.2.1,advance,Attach.advance,get_pair,
       onReturn,Attach.onReturn,OperandTape.route,storeBlock_eq,restore_block,
       fields_eq,Marks.Head.drive_eq,Marks.payloads_eq us ok.2.2,two,pay,true_and,and_true]

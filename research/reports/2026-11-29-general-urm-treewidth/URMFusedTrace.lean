@@ -42,8 +42,7 @@ theorem sample_eq (b i : ℕ) (z : Device w h n m) (ok : Matches b i z) :
     rw [Matches] at ok
     obtain ⟨same,more⟩ := ok
     have state : (Attach.advance b z).1.1.1 = advanceTape b z := by
-      rw [Attach.advance_eq,(IndexTape.advance_agrees b z).1]
-      rfl
+      rw [Attach.advance_eq,(IndexTape.advance_agrees b z).1] <;> rfl
     simp only [sample,Attach.sample,same,state,ih _ more]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Fused
