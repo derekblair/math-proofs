@@ -57,7 +57,7 @@ def move : State α → ℕ × State α
   | .pop h xs (true::x::s) c d z => (7,.pop h xs s c (x::d) z)
   | .pop h xs (false::s) c d z => (3,issue f xs s c d z h)
   | .done xs s c z => (0,.done xs s c z)
-  | _ => (0,.invalid)
+  | _ => (1,.invalid)
 
 inductive Path (f : Ports α) : State α → ℕ → State α → Prop where
   | refl (s) : Path s 0 s
@@ -65,7 +65,8 @@ inductive Path (f : Ports α) : State α → ℕ → State α → Prop where
       Path s (p+q) v
 
 theorem single (s : State α) : Path f s (move f s).1 (move f s).2 := by
-  have h : Path f s ((move f s).1+0) (move f s).2 := .cons rfl (.refl _)
+  have h : Path f s ((move f s).1+0) (move f s).2 :=
+    Path.cons (p := (move f s).1) (u := (move f s).2) (q := 0) rfl (.refl _)
   simpa only [add_zero] using h
 
 theorem append {s u v : State α} {p q : ℕ} (h : Path f s p u) (g : Path f u q v) :

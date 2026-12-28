@@ -1108,6 +1108,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDirectFine \
         URMDirectFineFields \
         URMDirectFineEdge \
+        URMDirectFineRun \
+        URMDirectFineSpace \
+        URMDirectFineResult \
         URMDirectSettlement \
         URMDirectSettlementPause \
         URMDirectSettlementDrive \

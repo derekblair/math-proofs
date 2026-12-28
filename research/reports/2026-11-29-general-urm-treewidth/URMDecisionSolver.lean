@@ -64,6 +64,8 @@ theorem decision_solver :
                 (Spool.Direct.prefixed t xs f) (marks B) (sizeBits m k) (request v) =
                   some (.halt (ask v),j+2*td.nodeCount,w) ∧
               w+(j+2*td.nodeCount) ≤ ceiling degree t (xs.length+B+2)) ∧
+            (∀ f, Spool.Direct.Control.Fine.agrees t B td.nodeCount (Fintype.card V) m
+              (Spool.Direct.prefixed t xs f)) ∧
             (∀ f c i h l u,
               combinedSpace t B td.nodeCount (Fintype.card V) m xs f c i h l u ≤
                 ceiling degree t (xs.length+B+2)+f.length)) ∧
@@ -138,6 +140,7 @@ theorem decision_solver :
       direct_named valid B a Q D (sizeBits m k) v,
       cost,through_named valid B a Q D (sizeBits m k) v j _ (Sieve.exact_run paid) cost,
       controlled_named valid B a Q D (sizeBits m k) v j d (Sieve.exact_run paid) base,
+      Spool.Direct.Control.Fine.agrees_named valid B a Q D,
       combined_le valid B a Q D (sizeBits m k) v d old storage⟩
   · obtain ⟨ok,best,counts,z,seen,inv⟩ := yes live
     refine ⟨ok,best,counts,z,fun v => ?_,inv⟩

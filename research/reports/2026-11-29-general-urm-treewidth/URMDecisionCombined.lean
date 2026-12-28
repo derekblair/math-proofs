@@ -1,4 +1,5 @@
 import URMDecisionController
+import URMDirectFineResult
 import URMDirectObserve
 import URMDirectSettlementInput
 
@@ -63,7 +64,8 @@ their individual maxima can occur at different nodes. -/
 def combinedSpace (t B N q m : ℕ) (xs f : List Bool) (c : Tree (t+1)) (i h l j : ℕ) :=
   let x := prefixed t xs f
   Spool.Direct.observe t B N q m xs f c i h l + Spool.Direct.settlement t B N q m x +
-    Spool.Direct.Control.room (Spool.Direct.Control.dispatch t B N q m x j).1
+    max (Spool.Direct.Control.room (Spool.Direct.Control.dispatch t B N q m x j).1)
+      (Spool.Direct.Control.Fine.sample t B N q m x j)
 
 theorem combined_le (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     (Q D : Finset (Sym2 V)) (k : Bus (td.introEdges.card+1))
@@ -82,6 +84,8 @@ theorem combined_le (valid : td.RootValid G t) (B : ℕ) (a : Input V)
   have fee := direct_le valid B a Q D k v
   have alloc := (allocation_le valid B a Q D k v).trans old
   have control := Spool.Direct.Control.dispatch_room valid B a Q D f j
+  have sample := (Spool.Direct.Control.Fine.sample_le t B td.nodeCount (Fintype.card V) m
+    (prefixed t xs f) j).trans (Spool.Direct.Control.dispatch_room valid B a Q D f 0)
   have vertices := dimensions_le B td a Q D
   have width : vertexLog V ≤ Fintype.card V := Nat.log_le_self _ _
   have len : (Producer.input t B td a Q D).length ≤ Allocation.overheadCost t td+xs.length := by
