@@ -79,7 +79,8 @@ theorem refill_residual (p : Recorder I keep) (xs : Issued.Ranges) (depth other 
   have out := (p.refill_spec xs depth f ok).2.2.2
   refine ⟨x,hit,step,?_⟩
   rw [out,Reissue.reads_slices,missing,order.deferred,mem,p.covered_iff xs lt word]
-  simp only [lt,true_and,word,and_true,not_or,and_assoc]
+  rw [and_iff_right lt,and_iff_left word]
+  simp only [not_or,and_assoc]
 
 /-- Select every gap. A returned word occurs precisely at an earlier
 position outside the supplied windows and not selected by the journal. -/

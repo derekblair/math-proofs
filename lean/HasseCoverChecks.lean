@@ -55,7 +55,7 @@ import HasseScanWindow
 import HasseScanBoundary
 import HassePairedCoverage
 import HassePairedGaps
-import HasseWindowLedger
+import HasseSplitObservation
 import HasseConstantSpan
 import HasseEventStop
 import HasseEventHalt
@@ -2587,9 +2587,7 @@ def squarePartition (I : Input) : IO (ℕ × Issued.Ranges) := do
   let rows := 128
   let stride := 2*m+3
   let stop := start+Segment.squareTicks m 0 rows
-  let odd : Issued.Ranges := (List.range (rows/2)).map fun j =>
-    let a := start+setup+(2*j+1)*stride
-    (a,a+stride)
+  let odd := Reissue.alternate (start+setup) stride (rows/2)
   let (a,evenBlocks) := Reissue.ledger I 256 stop odd
   let (b,oddBlocks) := Reissue.replay I 128 stop odd
   let some l := a.state.pc | throw <| IO.userError "halt before square dispatch"

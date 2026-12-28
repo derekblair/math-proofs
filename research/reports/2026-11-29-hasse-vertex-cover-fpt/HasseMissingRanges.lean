@@ -54,14 +54,14 @@ private theorem holes_aux {limit n : ℕ} (xs : Ranges) {lo last total : ℕ}
     rw [sweep] at ok
     split at ok
     · rename_i h
-      have lower := (ih ok hi).1
+      have lower := (ih (hi := hi) ok).1
       constructor
       · intro i mem
         rcases (contains_cons a b xs i).mp mem with front | tail
         · exact h.1.trans front.1
         · exact h.1.trans (lower i tail)
       by_cases empty : a = b
-      · obtain ⟨ys,run,space,mem⟩ := (ih ok hi).2
+      · obtain ⟨ys,run,space,mem⟩ := (ih (hi := hi) ok).2
         refine ⟨ys,?_,space,?_⟩
         · intro rev
           rw [holes,ite_eq_left empty,run]
@@ -69,7 +69,7 @@ private theorem holes_aux {limit n : ℕ} (xs : Ranges) {lo last total : ℕ}
           rw [mem,contains_cons]
           have bad : ¬ (a ≤ i ∧ i < b) := by omega
           rw [or_iff_right bad]
-      obtain ⟨ys,run,space,mem⟩ := (ih ok (max hi b)).2
+      obtain ⟨ys,run,space,mem⟩ := (ih (hi := max hi b) ok).2
       by_cases lt : hi < a
       · refine ⟨(hi,a) :: ys,?_,⟨le_rfl,lt,h.2.1.trans h.2.2,space.weaken (by omega)⟩,?_⟩
         · intro rev

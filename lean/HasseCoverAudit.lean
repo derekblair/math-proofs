@@ -426,6 +426,7 @@ import HasseOrderedSurvey
 import HasseScanBoundary
 import HasseIssuedRanges
 import HassePairedCoverage
+import HasseSplitObservation
 import HasseWindowLedger
 import HassePairedGaps
 import HasseGapSelection
@@ -825,6 +826,7 @@ open Lean
     `HasseScanBoundary,
     `HasseIssuedRanges,
     `HassePairedCoverage,
+    `HasseSplitObservation,
     `HasseWindowLedger,
     `HassePairedGaps,
     `HasseGapSelection,
@@ -4543,6 +4545,8 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.Issued.include_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.coverage_exact
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.coverage_full
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Reissue.alternate_spaced
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Reissue.split_complete
 #print axioms HasseCounting.Stack.Replay.Batch.Issued.Spaced.between_exact
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Reissue.ledger_spec
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Reissue.ledger_count
