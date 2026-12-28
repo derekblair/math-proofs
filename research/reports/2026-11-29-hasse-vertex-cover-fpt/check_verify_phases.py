@@ -367,6 +367,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_width_ledger.py", driver["REPORT"] / "check_width_packets.py",
                      driver["REPORT"] / "check_width_stream.py", driver["REPORT"] / "check_width_stream.js",
                      driver["REPORT"] / "check_width_polynomials.py", driver["REPORT"] / "check_guide_files.py",
+                     driver["REPORT"] / "check_double_lanes.py",
                      driver["REPORT"] / "check_double_steps.py", driver["REPORT"] / "check_double_steps.c",
                      driver["REPORT"] / "check_cube_rows.py", driver["REPORT"] / "check_cube_rows.c",
                      driver["REPORT"] / "check_word_runs.py", driver["REPORT"] / "check_word_path.py",
@@ -1626,6 +1627,21 @@ class ReceiptTests(TestCase):
             data[line] = " ".join(row)
             result = subprocess.run([exe], input=chr(10).join(data), text=True, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
+
+    def test_double_lanes(self):
+        from check_double_lanes import audit
+        from check_double_steps import M, request, route, slices
+        path = route(M, 0)
+        rows = []
+        for j, cut in enumerate(slices(M)):
+            _, (a, b), _ = request(path, *cut)
+            rows.append(" ".join(map(str, ("Slice", j, *cut, "local", a, b, "issued", b-a))))
+        self.assertEqual(audit(rows), (622091940050, 16450, 61145,
+                         {5: 15, 7: 2038470870010309, 39: 4076941740020618, 199: 4076941740020618}))
+        for broken in (rows[1:], rows[:-1], rows*2, rows[::-1], rows[:149]+rows[150:],
+                       [*rows[:-1], rows[-1].replace("issued", "skipped")]):
+            with self.assertRaises(AssertionError):
+                audit(broken)
 
     def test_guide_files(self):
         from check_guide_files import self_check

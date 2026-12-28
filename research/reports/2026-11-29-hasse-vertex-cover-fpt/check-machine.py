@@ -1125,7 +1125,7 @@ def source_state():
         "check_guided.py", "check_first_rows.py", "check_penultimate_rows.py", "check_band_states.py",
         "check_address_tags.py", "check_tag_pattern.py", "check_issued_ranges.py", "check_gap_replay.py",
         "check_width_ledger.py", "check_width_stream.py", "check_width_stream.js", "check_width_packets.py",
-        "check_guide_files.py",
+        "check_guide_files.py", "check_double_lanes.py",
         "check_cube_rows.py", "check_cube_rows.c", "check_width_polynomials.py",
         "check_double_steps.py", "check_double_steps.c",
         "check_step_front.py", "check_last_rows.py", "check_word_runs.py", "check_word_path.py",

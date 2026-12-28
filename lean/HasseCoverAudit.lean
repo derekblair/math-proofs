@@ -482,6 +482,8 @@ import HasseGuideStream
 import HassePacketObserver
 import HasseObserveGaps
 import HasseGuideObservation
+import HasseDoubleWords
+import HasseDoubleLanes
 import HasseWidthMatch
 import HasseCubeCoverage
 import HasseAdjacentChecks
@@ -949,6 +951,8 @@ open Lean
     `HassePacketObserver,
     `HasseObserveGaps,
     `HasseGuideObservation,
+    `HasseDoubleWords,
+    `HasseDoubleLanes,
     `HasseWidthMatch,
     `HasseCubeCoverage,
     `HasseAdjacentChecks,
@@ -4794,6 +4798,10 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.PacketObserver.run_eq
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.PacketObserver.configurations
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.PacketObserver.width_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Doubling.twice_at
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Doubling.loop_word
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Doubling.bit_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Doubling.slice_word
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.width_match
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.width_return
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.strict_returns
