@@ -32,7 +32,10 @@ serializes the records. A list interpreter reads those bits, scans
 the input and register strings, and writes the answer.
 A forward version restores the program and data tapes, operates
 serial cell switches and releases the register stack. A moving
-selector gives both index walks in sorted edge order. The drafts
+selector gives both index walks in sorted edge order. A serial
+arithmetic draft computes both block outputs on bit stacks,
+conditions the input bank and sums the requested histogram fields
+in one pass through the residue. The drafts
 count these transfers through both index maps and charge gates for
 detecting requirements outside the graph. Starting with the fields
 of each raw row, a further circuit constructs the canonical key.
@@ -2301,6 +2304,95 @@ This fits the full reservation since $R(r)\ge c$ even for an
 empty program. The inverse laws require a live answer and the
 stated restrictions on the extra masks.
 
+\paragraph{Serial arithmetic on the two index walks (unverified Lean draft).}
+Write $s=n+1$ for the score width, $d=m+1$ for the index width,
+$k=d^2$ for the residue width, $c=1+s+k$ and $h=m(2+s)$.
+In this paragraph all prices are in addition to the earlier
+gates and tape charges. Each pop or push includes a head movement.
+The arithmetic starts and ends at ordered ports. Delivering two
+inputs to a pass requires separate copies whenever a subsequent
+pass will still need an operand.
+
+For a word of length $a$ a fork saves the source and a second
+word. The second bit can be a copy, a zero or the end test on
+the unread suffix. The last choice generates the bias $2^{a-1}$
+in low-bit order for $a>0$. Each step tests twice, pops once
+and pushes twice. Restore both reversed words at the end.
+An addition or switch consumes equal lengths with one common
+end test, two pops and one push per step, followed by one
+restoration. The respective costs are
+\[
+ F(a)=8a+1+2(5a+1)=18a+3,\qquad
+ A(a)=7a+1+5a+1=12a+2.
+\]
+To compare, complement the second bit before the full adder,
+start the carry at one, keep the final carry and release the
+sum for another $3a+1$.
+
+Reverse the multiplier to read its high bit first. Initialize
+an accumulator of zeros by forking the multiplicand. For each
+bit $b$, duplicate the accumulator to double it by addition.
+Fork the multiplicand, mask one copy by $b$ and add to the double.
+The retained copy is available at the next step. Each addition
+discards its own final carry. For multiplicand width $a$ and
+multiplier width $u$ the price is
+\[
+ 5u+1+F(a)+u(3+2F(a)+2A(a))+1+3a+1
+ =60au+21a+18u+6.
+\]
+The presence bits and comparison flags fit in finite control.
+For each score make five copies in total, for addition, two
+comparisons, selection of a maximum and a presence bypass.
+The product score uses a second addition with the generated bias.
+For each residue make three copies for multiplication, addition
+under the comparison flags and a bypass. Ties contribute both
+residues. If both cells are absent the last bypass still returns
+the left payload. The score and residue passes cost $252s+43$
+and $60k^2+147k+24$. Add eight for handling both input and both
+output flags and $8c$ for the ports. Thus every instruction,
+including a skip, adds
+\[
+ C=60k^2+155k+260s+83 .
+\]
+The last pin uses no arithmetic block.
+
+For a probe, supply the $h$ input bits and both $m$-bit masks.
+OR the required bit and AND the allowed bit with their respective
+mask bits, copy the $s$ score bits, and reverse the accumulated
+stack directly into the conditioned bank. The cost including the
+exit tests is $2h+4m+m(5s+14)+1+5h+1$. The earlier accounting
+already includes $2h$ for the write and move, leaving $J=10h+8m+2$.
+The original bank still returns to its starting position.
+
+Use the $d$ selector bits to initialize a zero accumulator by a
+fork. Each selector controls the next field of the packed residue.
+While the accumulator has a bit, consume one residue bit and add
+it under this selector. Restore the accumulator before advancing
+to the next field. After $j$ fields the accumulator is the low
+$d$ bits of their selected sum and exactly $dj$ residue bits have
+been consumed. Any further suffix is untouched. This costs
+$F(d)+d(3+A(d))+1=12d^2+23d+4$. Including both score comparisons,
+the final presence and equality mask, release and port traffic
+gives $S=70s+14d^2+48d+24$ per probe.
+
+Five forks supply the marker, required, allowed and cleared
+words to all their users, including the exclusion probe.
+Preparing the candidates and supplying the probe costs $124m+19$.
+Committing the two switches costs $28m+4$.
+On unranking keep a copy of the index until the carry chooses
+between the difference and that copy, for $48d+7$. On ranking
+just add the masked offset, for $18d+2$.
+For $r$ instructions the additional charge on a passing guard is
+\[
+ (m+1)rC+m(J+S+M),\qquad
+ M=\begin{cases}200m+78&\text{unranking},\\
+                 170m+43&\text{ranking}.\end{cases}
+\]
+Guard rejection runs none of these passes. The scalar result,
+both directions and the unselected payload bits agree with the
+earlier interface. The port order, outer loop extents and score
+copy width remain supplied.
+
 \paragraph{Bit comparisons during assembly (unverified Lean draft).}
 For a key with $b$ bag slots, $u$ private names and $v$ occurrences,
 write $u$ ones and a zero, then $v$ ones and a zero. Follow these
@@ -4408,7 +4500,19 @@ $P_m+4m\le4G+4$ by the $6m$ mask selection gates per decision
 and $m\le m^2$. Each increase fits five further powers of the
 input factor, for both directions.
 
-The unit per visit leaves work unmeasured. The circuits assume fixed positions, free wiring and fan-out.
+For the serial arithmetic, $C$ and $S$ are each at most thirteen
+times their respective gate counts $31s+11k^2+13k+2$ and
+$12s+2+6d^2+d$. The decision cost $M$ fits fifteen times
+$6m+9d$ for unranking or $6m+6d$ for ranking.
+Thus all additions except the bank change fit $15G$.
+The bank change costs at most twice the previous probe
+surcharge, since $h\ge m$ and each evaluation has a positive
+charge. These two allowances use separate terms of the earlier
+sum. The total increases by at most a factor of sixteen.
+Five more powers of $R$ suffice for either direction.
+
+The unit per visit leaves work unmeasured. Outside the serial
+passes the circuits still assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
 other field transfers, remaining call stacks and reader buffers, physical operations
 on the other stacks, routing dimension words to writers,
@@ -4699,6 +4803,20 @@ shares the arithmetic of the list interpreter. The moving selector
 matched 7,980 arbitrary walks and 1,064 round trips on four routed
 programs. The latter share the routed probes and also compare to
 the sorted matching families. These are finite Python comparisons.
+
+The arithmetic replay checked 3,969 products, including 2,604
+unequal operand widths, and 21,824 complete cell pairs against
+integer arithmetic. Both results were checked even on skips.
+The 525 arbitrary program runs included 210 short programs and
+158 short banks. Eight assembled solves on four trees agreed with
+the optimum and all size fields from direct matching enumeration.
+A further check covered 21,731 bank changes with a suffix,
+16,848 scalar probes and 2,400 arbitrary walks. The four trees
+gave 34 rank and unrank round trips with 196 solves, including
+128 exclusion probes. Four probes were infeasible and twelve
+gave lower scores. The new operations cost 469,457,336 units
+over the 68 walks. These Python runs share the assembler, tape
+cursors and cell switches with the earlier checks.
 
 A further replay evaluated the canonicalization circuit on all
 27,386 raw rows of fourteen nonempty small dimension triples.
@@ -5089,6 +5207,7 @@ direct transfers from the completed table stack, row selection,
 serial table counters and generation of both length words,
 forward evaluation with tape restoration, serial cell switches,
 position generation, forward ranking and the shared guarded solve,
+serial arithmetic, conditioned bank changes and the packed field pass,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,

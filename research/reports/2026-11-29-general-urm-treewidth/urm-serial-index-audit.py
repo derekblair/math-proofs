@@ -115,6 +115,44 @@ def checked_scalar(w, k, cell, stats):
     return result
 
 
+def changed(s, raw, q, d, stats, tail=()):
+    m, h = len(q), len(raw)
+    assert h == m*(s+2)
+    t = IndexTapes()
+    data, need, permit = t.supply(raw), t.supply(q), t.supply(d)
+    data.extend(tail)
+    out = deque()
+    while need:
+        out.appendleft(data.popleft() | need.popleft())
+        out.appendleft(data.popleft() & permit.popleft())
+        t.gates += 2
+        t.extra += 13
+        for _ in range(s):
+            out.appendleft(data.popleft())
+            t.extra += 5
+        t.extra += 1
+    t.extra += 1
+    result = list(t.reverse(out))
+    assert list(data) == list(tail) and not permit and not out
+    expected = raw.copy()
+    for i in range(m):
+        expected[i*(s+2)] |= q[i]
+        expected[i*(s+2)+1] &= d[i]
+    assert result == expected
+    assert t.gates == 2*m and t.extra == 12*h+8*m+2
+    stats.update(banks=1, bank_extra=t.extra-2*h)
+    return result
+
+
+def banks():
+    stats = Counter()
+    for s, m in product((1, 2, 3), range(3)):
+        h = m*(s+2)
+        for row in product((0, 1), repeat=h+2*m):
+            changed(s, list(row[:h]), row[h:h+m], row[h+m:], stats, (1, 0, 1))
+    print("Bank changes with suffix", stats)
+
+
 def fields():
     rng, stats = Random(580197), Counter()
     for d in (1, 2, 3, 4, 9, 16):
@@ -221,18 +259,18 @@ def routed():
             def session(rank, value, size, chosen):
                 z = Counter()
 
-                def solve(q, d):
-                    bank = [bit for i in range(m) for bit in (q[i] | int(required and i == 0), d[i], *words[i])]
-                    return serial.evaluate(m, s, r, tape, bank, z)
-
+                bank = [bit for i in range(m) for bit in
+                        (int(required and i == 0), 1, *words[i])]
                 q, d = [0]*m, [1]*m
-                y = solve(q, d)
+                y = serial.evaluate(m, s, r, tape, bank, z)
                 w = y[1:1+s]
                 assert y[0] and gate.value(w) == top+(1 << (s-1))
                 k = [int(size is None or i == size) for i in range(m+1)]
 
                 def probe(u, v):
-                    bits = checked_scalar(w, k, solve(u, v), z)
+                    conditioned = changed(s, bank, u, v, z)
+                    result = serial.evaluate(m, s, r, tape, conditioned, z)
+                    bits = checked_scalar(w, k, result, z)
                     assert gate.value(bits) == sum(
                         all(l <= b <= h for l, b, h in zip(u, x, v, strict=True))
                         for x in chosen)
@@ -245,7 +283,8 @@ def routed():
                 assert extra == (m+1)*r*serial.fee(s, (m+1)**2)+m*(scalar_fee(s, m+1)+move)
                 old_gates = z["gates"]+z["scalar_gates"]+m*(2*m+6*m+(6 if rank else 9)*(m+1))
                 assert extra <= 15*old_gates
-                z.update(serial_extra=extra, walk_gates=old_gates)
+                assert z["banks"] == m and z["bank_extra"] == m*(10*len(bank)+8*m+2)
+                z.update(serial_extra=extra+z["bank_extra"], walk_gates=old_gates)
                 totals.update(z)
                 return result
 
@@ -261,6 +300,7 @@ def routed():
 
 
 if __name__ == "__main__":
+    banks()
     fields()
     arbitrary()
     routed()
