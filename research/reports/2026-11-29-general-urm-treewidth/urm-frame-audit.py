@@ -80,9 +80,11 @@ def transfer(bits):
 
 def depth_marks(slots):
     """Halve on unary stacks until the remaining word is just its stop."""
+    b = len(slots)
     seed, fuel, retained = [0, 1], [1], []
     work = 7
-    for mark in slots:
+    while slots:
+        mark = slots.pop()
         seed.extend((1,)*7)
         fuel.extend((1,)*7)
         retained.append(mark)
@@ -105,7 +107,6 @@ def depth_marks(slots):
         fuel.pop()
         work += 3
     work += 4
-    b = len(slots)
     n = 7*b+1
     d = n.bit_length()
     assert len(depth) == d and len(retained) == b
@@ -116,6 +117,7 @@ def depth_marks(slots):
 
 def capture(slots, tape, pos):
     """Only the second tag extends the field clock."""
+    b = len(slots)
     retained, depth, work = depth_marks(slots)
     start, saved, edges = work, [], []
     for second in (False, True):
@@ -173,22 +175,36 @@ def capture(slots, tape, pos):
         restored.appendleft(saved.pop())
         work += 5
     work += 1
-    assert work-start == (5*tags+2*v+len(slots)*(7*d+8)+1+v*(3*(7*d+1)+5)+1
+    assert work-start == (5*tags+2*v+b*(7*d+8)+1+v*(3*(7*d+1)+5)+1
                           +3*d+1+7*width+1+5*len(restored)+1)
     return bytes(restored), pos, work
 
 
-def reader(b, tape, pos, stats, site):
-    key, end, front = capture((1,)*b, tape, pos)
+def reader(slots, tape, pos, stats, site):
+    b = len(slots)
+    consumed, retained = [], []
+    renewal = 1
+    while slots:
+        mark = slots.pop()
+        consumed.append(mark)
+        retained.append(mark)
+        renewal += 7
+    key, end, front = capture(consumed, tape, pos)
+    assert not consumed and retained == [1]*b and renewal == 7*b+1
+    slots[:] = retained
     memory, copy, work = transfer(key)
     assert copy == tape[pos:end]
     n = len(key)
     limit = frames.keys.key_limit(b)
     budget = 64*limit*limit+224*limit+32
+    allowance = budget+7*b+1
+    payment = front+work+renewal
     assert n <= limit and front+work <= budget
+    assert payment <= allowance
     stats[site] += 1
     stats.update(calls=1, bits=n, accesses=2*n, front=front, transfer=work,
-                 total=front+work, budget=budget)
+                 total=front+work, budget=budget, renewal=renewal,
+                 payment=payment, allowance=allowance)
     u, stop, rest = memory.partition(b"\0")
     v, final, payload = rest.partition(b"\0")
     assert stop and final and max(len(u), len(v)) <= 3*b
@@ -203,6 +219,7 @@ def cases():
     stats = Counter()
     rng = Random(59197)
     for b in range(5):
+        slots = [1]*b
         for u, v in product(range(3*b+1), repeat=2):
             # Derive the width independently from two masks, endpoint pairs,
             # selection flags and the rank fields.
@@ -215,25 +232,26 @@ def cases():
             tape = prefix+key+key+suffix
             pos = len(prefix)
             for _ in range(2):
-                got, copy = reader(b, tape, pos, stats, "adjacent")
+                got, copy = reader(slots, tape, pos, stats, "adjacent")
                 assert got == frames.raw_row(b, tape, pos, Counter())
                 assert got == (u, v, payload, pos+len(key)) and copy == key
                 pos = got[3]
             assert tape[pos:] == suffix
+        assert slots == [1]*b
     print("Complete frames with repetitions", stats)
     # Cross 64, 128 and 256 in 7*b+1. Also check the depth routine alone
     # around larger powers of two without allocating a quadratic command tape.
     for i in range(9, 16):
         b = ((1 << i)-2)//7
-        depth_marks((1,)*b)
-        depth_marks((1,)*(b+1))
+        depth_marks([1]*b)
+        depth_marks([1]*(b+1))
     larger = Counter()
     for b in (5, 8, 9, 18, 19, 36, 37):
         u, v = 3*b, 1
         k = 2*b+v+(b+3*v)*(7*b+1).bit_length()
         payload = bytes(i % 2 for i in range(k))
         key = frames.tagged(u, v, payload)
-        got, copy = reader(b, key+b"\1\1", 0, larger, "boundaries")
+        got, copy = reader([1]*b, key+b"\1\1", 0, larger, "boundaries")
         assert got == (u, v, payload, len(key)) and copy == key
     print("Depth boundary frames", larger)
 
@@ -241,10 +259,12 @@ def cases():
 def replay():
     original, run, probe = frames.raw_row, producer.check, frames.probe_record
     stats = Counter()
+    slots = []
 
     def via(site):
         def fetch(b, data, pos, counts):
-            got, _ = reader(b, data, pos, stats, site)
+            assert len(slots) == b
+            got, _ = reader(slots, data, pos, stats, site)
             expected = original(b, data, pos, counts)
             assert got == expected
             return got
@@ -253,7 +273,8 @@ def replay():
     def inspect(b, tape, pos, held, query, counts):
         if not tape[pos]:
             return probe(b, tape, pos, held, query, counts)
-        (_, _, _, end), copy = reader(b, tape, pos+1, stats, "probes")
+        assert len(slots) == b
+        (_, _, _, end), copy = reader(slots, tape, pos+1, stats, "probes")
         expected = bytes(query)
         result = probe(b, tape, pos, held, query, counts)
         assert result == (int(copy == expected), end)
@@ -272,13 +293,19 @@ def replay():
     def tree(edges, bags, totals, storage):
         before, initial = stats.copy(), storage.totals.copy()
         start = totals.copy()
+        b = max(1, max(map(len, bags)))
+        slots[:] = [1]*b
         run(edges, bags, totals, storage)
+        assert slots == [1]*b
         local = totals-start
         delta, rows = stats-before, storage.totals-initial
         assert delta["raw"] == delta["script"] == local["raw rows"]
         assert delta["relay"] == 2*rows["table rows"]
         assert delta["probes"] == rows["insert probes"]
         assert delta["calls"] == 2*(local["raw rows"]+rows["table rows"])+rows["insert probes"]
+        assert delta["renewal"] == delta["calls"]*(7*b+1)
+        assert delta["payment"] == delta["total"]+delta["renewal"] <= delta["allowance"]
+        assert delta["allowance"] == delta["budget"]+delta["renewal"]
         stats.update(trees=1, nodes=local["nodes"], hits=rows["insert hits"])
 
     with (patch.object(frames, "raw_row", via("script")), patch.object(producer, "check", tree),
