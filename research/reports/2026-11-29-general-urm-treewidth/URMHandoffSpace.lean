@@ -17,11 +17,13 @@ theorem packed_length (xs : List (Operand w h n m)) :
 /-- Each recovered word takes the space of its previous word and
 marker. The waiting block had a further one-bit stop. -/
 theorem recover_block (xs : Entries w h n m) (l r : List Bool) :
-    let z := recover w h n m ((block xs).reverse ++ l) r [] 0
-    z.bits = packed (xs.map Prod.snd) ∧ z.pos = ⟨l,block xs ++ r⟩ ∧
-      z.cost = charge xs ∧ z.bits.length+1 = (block xs).length := by
-  refine ⟨?_,?_,?_,?_⟩ <;> simp only [recover_empty,restore_block,flatten,packed_length,List.length_map,block_length,
-    mul_add,mul_one] <;> omega
+    let z := recover w h n m ((OperandTape.block xs).reverse ++ l) r [] 0
+    z.bits = packed (xs.map Prod.snd) ∧ z.pos = ⟨l,OperandTape.block xs ++ r⟩ ∧
+      z.cost = OperandTape.charge xs ∧ z.bits.length+1 = (OperandTape.block xs).length := by
+  refine ⟨?_,?_,?_,?_⟩ <;>
+    simp only [recover_empty,restore_block,flatten,packed_length,List.length_map,
+      OperandTape.block_length,
+      mul_add,mul_one] <;> omega
 
 theorem stack_le (xs : Entries w h n m) :
     (packed (xs.map Prod.snd)).length ≤ IndexTape.extent xs := by

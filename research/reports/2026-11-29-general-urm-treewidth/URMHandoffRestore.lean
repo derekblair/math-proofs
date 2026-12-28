@@ -31,35 +31,35 @@ decreasing_by
 def flatten (v : Restored w h n m) : Stack := ⟨packed v.args,v.pos,v.cost⟩
 
 theorem recover_eq (l r : List Bool) (a : List (Operand w h n m)) (c : ℕ) :
-    recover w h n m l r (packed a) c = flatten (restore w h n m l r a c) := by
+    recover w h n m l r (packed a) c = flatten (OperandTape.restore w h n m l r a c) := by
   suffices ∀ d : ℕ, ∀ (s t : List Bool) (v : List (Operand w h n m)) (u : ℕ),
-      s.length ≤ d → recover w h n m s t (packed v) u = flatten (restore w h n m s t v u) from
+      s.length ≤ d → recover w h n m s t (packed v) u = flatten (OperandTape.restore w h n m s t v u) from
     this l.length l r a c le_rfl
   intro d
   induction d with
   | zero =>
     intro s t v u le
     cases s with
-    | nil => rw [recover,restore] <;> rfl
+    | nil => rw [recover,OperandTape.restore] <;> rfl
     | cons x s => simp at le
   | succ d ih =>
     intro s t v u le
     rcases s with _ | ⟨x,s⟩
-    · rw [recover,restore] <;> rfl
+    · rw [recover,OperandTape.restore] <;> rfl
     cases x with
-    | false => rw [recover,restore] <;> rfl
+    | false => rw [recover,OperandTape.restore] <;> rfl
     | true =>
       let z := getWord (argWidth w h n m) s (true::t) [] (u+3)
       let y := (Sequential.fetch (argLayout w h n m) z.bits).value
       have len : z.pos.live.length ≤ d :=
         (getWord_shorter (argWidth w h n m) s (true::t) [] (u+3)).trans (Nat.le_of_succ_le_succ le)
       have more := ih _ z.pos.free (y::v) z.cost len
-      rw [recover,restore]
+      rw [recover,OperandTape.restore]
       simp only [Sequential.emit_spec]
       exact more
 
 theorem recover_empty (w h n m : ℕ) (s t : List Bool) :
-    recover w h n m s t [] 0 = flatten (restore w h n m s t [] 0) :=
+    recover w h n m s t [] 0 = flatten (OperandTape.restore w h n m s t [] 0) :=
   recover_eq s t ([] : List (Operand w h n m)) 0
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Handoff

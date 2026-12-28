@@ -4,7 +4,7 @@ import URMFusedJoin
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Handoff
 open Returns Linker Selector
-open Fused (Loaded Sink frame batchSink rightSink Inner)
+open Fused (Loaded Sink batchSink rightSink Inner)
 variable {w h n m : ℕ}
 
 abbrev PairState := List Bool × List Bool × Loaded
@@ -16,7 +16,7 @@ def enterLeft (w h n m : ℕ) (v : PairState) : Operand w h n m × List Bool × 
   (t.value,t.rest,⟨v.2.1,[],⟨v.2.2.bank,v.2.2.cost+2+2*t.reads⟩⟩)
 
 def left (w h n m : ℕ) : Sink (Marks.Head.nested (Marks.Head.actions w n m)) PairState :=
-  frame (enterLeft w h n m) (fun z => z.2.2) (fun z => batchSink (rightSink z.1))
+  Fused.frame (enterLeft w h n m) (fun z => z.2.2) (fun z => batchSink (rightSink z.1))
     (fun z p => (z.2.1,Fused.rewind p))
 
 def flattenOuter (v : Fused.Outer w h n m) : PairState := (packed v.1,v.2)
@@ -26,7 +26,7 @@ theorem left_eq (v : Fused.Outer w h n m) (gs : List (List (Seed w n m))) :
       (left w h n m).send (flattenOuter v) gs := by
   obtain ⟨xs,t,p⟩ := v
   cases xs <;>
-    simp only [flattenOuter,Fused.leftSink,Fused.nextLeft,left,enterLeft,frame,packed,
+    simp only [flattenOuter,Fused.leftSink,Fused.nextLeft,left,enterLeft,Fused.frame,packed,
       List.headD,List.tail,List.tail_cons,Attach.readPort_eq,Sequential.fetch_record]
 
 def beginJoin (w h n m : ℕ) (l r : List Bool) (p : Loaded) : PairState :=
@@ -35,7 +35,7 @@ def beginJoin (w h n m : ℕ) (l r : List Bool) (p : Loaded) : PairState :=
 
 def pair (w h n m : ℕ) (l r : List Bool) :
     Sink (Marks.Head.nested (Marks.Head.nested (Marks.Head.actions w n m))) Loaded :=
-  frame (beginJoin w h n m l r) id (fun _ => batchSink (left w h n m)) (fun _ v => v.2.2)
+  Fused.frame (beginJoin w h n m l r) id (fun _ => batchSink (left w h n m)) (fun _ v => v.2.2)
 
 theorem pair_eq (xs : List (Operand w h n m)) (r : List Bool) :
     (pair w h n m (packed xs) r).send =
@@ -46,7 +46,7 @@ theorem pair_eq (xs : List (Operand w h n m)) (r : List Bool) :
     flattenOuter left_eq gs (Fused.startJoin xs ys p)
   have start : beginJoin w h n m (packed xs) r p = flattenOuter (Fused.startJoin xs ys p) := by
     simp only [beginJoin,stage_eq,flattenOuter,Fused.startJoin,ys]
-  simp only [pair,Fused.joinSink,frame,id_eq,batchSink,start]
+  simp only [pair,Fused.joinSink,Fused.frame,id_eq,batchSink,start]
   exact congrArg (fun v : PairState => v.2.2) eq.symm
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Handoff

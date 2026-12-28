@@ -3,7 +3,7 @@ import URMFusedUnary
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Handoff
 open Returns Linker Selector
-open Fused (Loaded Sink frame seedSink batchSink)
+open Fused (Loaded Sink seedSink batchSink)
 variable {w h n m : ℕ}
 
 def readChild (w h n m : ℕ) : List Bool → Operand w h n m × List Bool
@@ -13,7 +13,7 @@ def readChild (w h n m : ℕ) : List Bool → Operand w h n m × List Bool
   | _ => (JobTape.blank w h n m,[])
 
 def child (w h n m : ℕ) : Sink (Marks.Head.actions w n m) (List Bool × Loaded) :=
-  frame (fun v : List Bool × Loaded => (readChild w h n m v.1,v.2))
+  Fused.frame (fun v : List Bool × Loaded => (readChild w h n m v.1,v.2))
     (fun z => (⟨z.2.bank,z.2.cost+2+2*argWidth w h n m⟩ : Loaded))
     (fun z => seedSink (Linker.Task.times z.1.1)) (fun z p => (z.1.2,p))
 
@@ -24,12 +24,12 @@ theorem child_eq (h : ℕ) (v : List Bool × Loaded) (g : List (Seed w n m)) :
     view w h n m ((child w h n m).send v g) = (Fused.childSink w h n m).send (view w h n m v) g := by
   obtain ⟨s,p⟩ := v
   rcases s with _ | ⟨b,s⟩
-  · simp only [view,child,frame,readChild,IndexTape.drain,Fused.childSink,Fused.nextChild,
+  · simp only [view,child,Fused.frame,readChild,IndexTape.drain,Fused.childSink,Fused.nextChild,
       List.headD,List.tail,Attach.readPort_eq]
   cases b
-  · simp only [view,child,frame,readChild,IndexTape.drain,Fused.childSink,Fused.nextChild,
+  · simp only [view,child,Fused.frame,readChild,IndexTape.drain,Fused.childSink,Fused.nextChild,
       List.headD,List.tail,Attach.readPort_eq]
-  · simp only [view,child,frame,readChild,drain_cons,Fused.childSink,Fused.nextChild,
+  · simp only [view,child,Fused.frame,readChild,drain_cons,Fused.childSink,Fused.nextChild,
       List.headD,List.tail_cons,Attach.readPort_eq]
 
 theorem fold_view {α β γ : Type} (f : α → γ → α) (g : β → γ → β) (v : α → β)
@@ -41,7 +41,7 @@ theorem fold_view {α β γ : Type} (f : α → γ → α) (g : β → γ → β
 
 def single (w h n m : ℕ) (s : List Bool) :
     Sink (Marks.Head.nested (Marks.Head.actions w n m)) Loaded :=
-  frame (fun p : Loaded => (s,(⟨p.bank,p.cost+2⟩ : Loaded))) id
+  Fused.frame (fun p : Loaded => (s,(⟨p.bank,p.cost+2⟩ : Loaded))) id
     (fun _ => batchSink (child w h n m)) (fun _ v => v.2)
 
 theorem single_eq (w h n m : ℕ) (s : List Bool) :
