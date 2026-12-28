@@ -24,8 +24,9 @@ theorem slot_spec (s : Frame I W) (i : I) (hb : B < 2^h) (hk : h+1 ≤ k)
   have hy : (s.slots i).value ≤ 2*B := by
     have hu : ((s.slots i).value : ℤ)-B ≤ (B : ℤ) := (abs_le.mp hz).2
     omega
-  simp only [he,encode_spec hb hy]
-  omega
+  dsimp only
+  rw [he,encode_spec hb hy]
+  exact ⟨rfl,by omega⟩
 
 variable [Fintype I]
 
