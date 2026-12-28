@@ -1,8 +1,9 @@
 """Finite tests of pin sharing under a supplied vertex permutation.
 
 Compare the doubling table with literal orbit walks and restore every signed
-entry against injective enumeration. Two cases use the archived modular
-solver on the selected pins. The rest use independent pinned sums.
+entry against injective enumeration. Test the separate one-pin gate even on
+hosts rejected by the degree pass. Two orbit profiles and one single pin
+use the archived modular solver. The other solves use pinned sums.
 """
 from collections import Counter
 from functools import lru_cache
@@ -80,15 +81,71 @@ def prices(n, e, M, r, p, alpha):
     input_cap = (2+p)*(M.bit_length()+1+addr+1+residue+addr+1)
     front, send, front_cap, dense = profile_io(n, e, M, alpha, p, trials)
     shared, each, shared_cap, each_cap = transport(b, t, residue, trials)
-    fixed = front+e*r*E+(n+1)*T*(H+S+t*O)+shared+send
+    fixed = e*r*E+(n+1)*T*(H+S+t*O)+shared+send
     unit = (n+1)*T*t*(I+Q)+each
-    fixed_cap = front_cap+e*r*incidence+(n+1)*T*(host_cap+screen_cap+trials*open_cap)+shared_cap+dense
+    fixed_cap = e*r*incidence+(n+1)*T*(host_cap+screen_cap+trials*open_cap)+shared_cap+dense
     unit_cap = (n+1)*T*trials*(input_cap+query_cap)+each_cap
-    assert fixed <= fixed_cap and 0 < unit <= unit_cap
-    return fixed, unit, fixed_cap, unit_cap
+    q = c(2*(n*M)**(2+p)+1)
+    _, common, private = crt(b, b*t+1, q, 1)
+    actual = e*r*E+(n+1)*T*(H+S+q*O)+common+send
+    marginal = (n+1)*T*q*(I+Q)+private
+    assert front <= front_cap and actual <= fixed <= fixed_cap and 0 < marginal <= unit <= unit_cap
+    return front, fixed, unit, front_cap, fixed_cap, unit_cap
 
 
-def check(graph, rows, phi, stats, tensor=None):
+def check_one(graph, rows, phi, M, alpha, pi, fee, fee_cap, total, exact, passed, stats, tensor):
+    """The checked single-pin solver skips the survey and row comparisons."""
+    n, p = len(graph), len(rows)-2
+    order, h, d = tuple(range(n)), n.bit_length(), c(n)
+    e, a = sum(map(len, graph)), sum(len(set(row)) for row in graph)
+    # A repeated neighbor costs the mask and presence tests, with no insertion.
+    panel = n*(3*(d+1)+1)+n*(d+2)+e*(2*(d+1)+1)+a*(d+1)
+    panel_cap = (n+e)*(3*(h+1)+1)+n*(h+2)
+    T = 2*h+1
+    scan, ok = T+1, True
+    for key in pi:
+        ok &= key == pi[0]
+        scan += T+h+1
+    assert all(ok == all(key == pi[x] for key in pi) for x in order)
+    # Compare the gate to a walk on the original permutation, independently
+    # of the table. An invalid single-cycle candidate must be rejected too.
+    seen, x = set(), 0
+    for _ in order:
+        seen.add(x)
+        x = phi[x]
+    preserves = (all({phi[y] for y in graph[x]} == set(graph[phi[x]]) for x in order)
+                 and all([row[phi[x]] for x in order] == row for row in rows))
+    assert ok == (preserves and len(seen) == n)
+    guard = panel+fee+scan
+    bound = panel_cap+fee_cap+T+n*(T+h+1)+1
+    assert guard <= bound
+    stats.update(one_tests=1, one_refused=not ok)
+    if not ok:
+        return
+    key, radius = (0, 0), (n*M)**(p+2)
+    if tensor is None:
+        value = pinned_sum(graph, rows, key)
+    else:
+        b, k, qs, reader = opening_reader(graph, order, rows, M, radius, tensor, Counter())
+        bill = Counter()
+        value = solve(b, k, qs, reader, radius, [key], exact, bill)[key]
+        assert bill['queries'] == bill['openings'] == len(qs)
+        assert bill['crt_columns']+bill['copies']+bill['transport'] == crt(b, k, len(qs), 1)[0]
+        stats.update(one_modular=1, one_residues=bill['queries'])
+    dense = dict.fromkeys(product(range(p+2), order), value)
+    assert all(entry == exact[k] for k, entry in dense.items())
+    assert n*value == total
+    check_output(dense, radius, Counter())
+    stats.update(one_accepted=1, one_early_reject=not passed, one_entries=len(dense),
+                 one_nonzero=value != 0)
+    for r in sorted({max(1, n//2), n}):
+        _, base, unit, _, enlarged, price = prices(n, e, M, r, p, alpha)
+        assert base+unit <= enlarged+price < enlarged+3*price
+        assert guard+base+unit <= bound+enlarged+price
+        stats.update(one_budgets=1)
+
+
+def check(graph, rows, phi, stats, tensor=None, one_tensor=None):
     n, p, e = len(graph), len(rows)-2, sum(map(len, graph))
     order, roles, alpha = tuple(range(n)), range(2+p), 16
     assert p >= 3 and all(x not in graph[x] for x in order)
@@ -100,10 +157,12 @@ def check(graph, rows, phi, stats, tensor=None):
               and all(any(rows[j][x] for x in sites[j]) for j in roles))
     stats.update(graphs=1, duplicates=e-a, entries=(p+2)*n, sums=p+2, rejected=not passed)
     radius = (n*M)**(p+2)
+    if n:
+        pi, fee, fee_cap = table(phi, graph, rows, M, alpha, stats)
+        check_one(graph, rows, phi, M, alpha, pi, fee, fee_cap, total, exact, passed, stats, one_tensor)
     if not passed:
         answer = dict.fromkeys(product(roles, order), 0)
     else:
-        pi, fee, fee_cap = table(phi, graph, rows, M, alpha, stats)
         fixed = sum(x == pi[x] for x in order)
         active, leader, keys = plan(rows, order, M.bit_length(), Counter())
         heads = len(set(leader.values()))-2
@@ -133,7 +192,9 @@ def check(graph, rows, phi, stats, tensor=None):
         stats.update(lifted=sum(x != pi[x] and v != 0 for (_, x), v in answer.items()))
         # Each sibling block has a smaller side of size at most floor(n/2).
         for r in (n//2, n):
-            base, unit, enlarged, price = prices(n, e, M, r, p, alpha)
+            front, base, unit, front_cap, enlarged, price = prices(n, e, M, r, p, alpha)
+            base += front
+            enlarged += front_cap
             assert fee+base+s*unit <= fee_cap+enlarged+z*price <= fee_cap+enlarged+raw*price
             assert (fee+base+s*unit)+(v-s)*unit == base+v*unit+fee
             stats.update(budgets=1, cheaper=fee+s*unit < v*unit)
@@ -183,9 +244,31 @@ def power_fees():
     assert stats['fallback'] == stats['bad_weights'] == 8
 
 
+def one_examples():
+    # A singleton and a vanishing weight row both give a certified zero.
+    extra = Counter()
+    check([[]], [[1]]*5, (0,), extra)
+    check([[y for y in range(5) if x != y] for x in range(5)],
+          [[1]*5]*4+[[0]*5], (1, 2, 3, 4, 0), extra)
+    assert extra['one_accepted'] == extra['one_early_reject'] == 2 and not extra['one_nonzero']
+    # All XOR translations preserve the host. One supplied translation has
+    # four cycles, so the gate declines even though the promise applies.
+    order = tuple(range(8))
+    graph = [[x ^ d for d in (1, 2, 3, 4, 5)] for x in order]
+    rows = [[-1]*8]+[[1]*8]*4
+    for d in order:
+        assert all({y ^ d for y in graph[x]} == set(graph[x ^ d]) for x in order)
+    check(graph, rows, tuple(x ^ 1 for x in order), extra)
+    total, exact = literal(graph, order, rows)
+    value = pinned_sum(graph, rows, (0, 0))
+    assert extra['one_refused'] == 1 and total == 8*value < 0
+    assert all(exact[key] == value for key in product(range(5), order))
+
+
 def main():
     stats, tensor = Counter(), coefficients()
     power_fees()
+    one_examples()
     for n in range(8):
         for phi in permutations(range(n)):
             representatives(phi)
@@ -194,7 +277,8 @@ def main():
         phi = tuple(range(1, n))+(0,)
         for graph in invariant_graphs(phi):
             for p in range(3, n-1):
-                check(graph, [[-1]*n]+[[1]*n]*(1+p), phi, stats)
+                modular = n == 5 and all(len(row) == n-1 for row in graph)
+                check(graph, [[-1]*n]+[[1]*n]*(1+p), phi, stats, one_tensor=tensor if modular else None)
     for k, phi in ((3, (1, 2, 0, 4, 5, 3)), (2, (1, 0, 3, 4, 5, 2))):
         rows = [[x]*k+[y]*(6-k) for x, y in ((1, -1), (2, 1), (2, 2), (-3, -3), (0, 1))]
         for graph in invariant_graphs(phi):
@@ -212,6 +296,9 @@ def main():
     check([], [[]]*5, (), stats)
     assert stats['bad_weights'] == stats['bad_arcs'] == 1 and stats['fallback'] == 2
     assert stats['graphs'] == stats['accepted']+stats['rejected']
+    assert stats['one_tests'] == stats['graphs']-1 == stats['one_refused']+stats['one_accepted']
+    assert stats['one_accepted'] == stats['transitive']+stats['one_early_reject']
+    assert stats['one_early_reject'] and stats['one_modular'] == 1 and stats['one_nonzero']
     assert all(stats[k] for k in ('strict', 'partial', 'transitive', 'cancellation', 'negative', 'lifted'))
     print('pin orbits', dict(stats))
 
