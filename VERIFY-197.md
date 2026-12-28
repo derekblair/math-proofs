@@ -1,4 +1,4 @@
-# PR 197 verification, updated 27 December 2026
+# PR 197 verification, updated 28 December 2026
 
 **PARTIAL.** The starting head was `831441d671e54197eec6c94b83e96ee97e0da404`.
 It contained two Markdown reports, seven Lean files, six Python programs
@@ -9,6 +9,127 @@ The new proofs use that development. The [paper](preprints/general-urm-treewidth
 and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
+
+## Successor from e37729abd600 (math-formalize48-197)
+
+**PARTIAL. Lean UNVERIFIED.** The clean worktree fast-forwarded
+from `4373faf21719` to `e37729abd60023a39f3f8f3fb4e3104544e23864`.
+Only the coordinator's PDF changed. The last Lean source commit
+for this tranche is `aa79133c6e3c9e1ca66bc14c7affe5a133a8fd30`.
+
+### First repair
+
+The coordinator reported that bakkie run `verify-20261227a` on
+`4373faf21719` exited 1 with 364 axiom lines, two occurrences of
+`sorryAx` and a `DecidableEq` synthesis error near line 130 of
+[URMProgram](research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean).
+The first push, `7f1910082`, addresses those diagnostics by inspection.
+
+| Query under `URMForestLift.Reduction.Summary.Bits.Program` | Source change | Kernel status |
+|---|---|---|
+| `enumeration` | Specialize `sorted_attach` to the explicit array order. The membership variable has the attached subtype. | UNVERIFIED |
+| `solve_spec` | Compare both dimensions, then use the row order for equality. Fix both types in the application of `URMChoice.readout`. | UNVERIFIED |
+
+Neither theorem needs a new hypothesis. The driver retains both
+queries and adds `sorted_attach` and `instDecidableEqState`. A clean
+text scan alone cannot rule out an elaborator-generated placeholder.
+The four pending [rank-loss proofs](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+and [projection](research/reports/2026-11-29-general-urm-treewidth/URMClassProjection.lean)
+are unchanged. The coordinator's line count gives no individual
+axiom reports for them.
+
+### Description reader
+
+* [Row lists](research/reports/2026-11-29-general-urm-treewidth/URMStreamFrameRows.lean)
+  start immediately after the unary list count. The reader takes
+  the two dimensions and fixed bits from `Raw.fetch`. The
+  [tree traversal](research/reports/2026-11-29-general-urm-treewidth/URMStreamFrameNode.lean)
+  preserves the suffix, assembled pool, inner gates and reads on
+  bounded descriptions with sufficient depth.
+* The [cost identity](research/reports/2026-11-29-general-urm-treewidth/URMStreamFrameCost.lean)
+  uses the raw emissions before collection. Every row in the forward
+  list also appears in the reverse raw stack. The gate and carry sums
+  agree, including duplicates. The [linker](research/reports/2026-11-29-general-urm-treewidth/URMStreamFrameLink.lean)
+  charges $k+1$ carries for $k$ fixed bits, including the last failed
+  carry. Each of framing and carries costs at most one description length.
+* [Preparation](research/reports/2026-11-29-general-urm-treewidth/URMForestFrameInput.lean)
+  adds one raw gate allowance per visit. The
+  [named input proof](research/reports/2026-11-29-general-urm-treewidth/URMForestFramePrepare.lean)
+  supplies the depth condition even with an arbitrary suffix. On other
+  inputs the comparison needs enough depth for the decoded description.
+  With $J_{\rm vis}$ visits the additional gate bound is
+  $J_{\rm vis}(\Gamma_b+\Xi_b+6\sigma_b+\theta_b)+D2^{2A}\rho_b$.
+  All measured decisions together with the two description transfers
+  cost at most $7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+4T$.
+  The [solver](research/reports/2026-11-29-general-urm-treewidth/URMForestSolver.lean)
+  and [both uniform walk bounds](research/reports/2026-11-29-general-urm-treewidth/URMForestUniform.lean)
+  use `framedPrepare`. The exponent is unchanged.
+
+| Pushed checkpoints | Work |
+|---|---|
+| `7f1910082` | Enumeration and solver equality |
+| `5285ff558`, `df565fe4a`, `767d64346` | Payload lists, tree traversal and linker |
+| `7689ab174` | Finite replay with the word reader |
+| `a530cdf8b`, `002163d04`, `229b44871` | Measured preparation, named input, solver and bounds |
+| `63088bf28`, `aa79133c6` | TeX and both reports, then explicit writer reduction |
+
+### Evidence on xanthe
+
+All 41 Python programs in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+exited zero in separate Python 3.14.4 processes with `-B`. Only
+the Python portion ran. No Lean command, build, installation or
+PDF render ran on xanthe.
+
+* On 2,061 bounded tag pairs the [unmarked reader](research/reports/2026-11-29-general-urm-treewidth/urm-table-scan-audit.py)
+  consumed 507,998 bits and preserved every suffix. It used
+  23,799,370 gates, 42,894 tag tests and 467,165 carry tests.
+* For each order the [producer](research/reports/2026-11-29-general-urm-treewidth/urm-producer-audit.py)
+  and [linker](research/reports/2026-11-29-general-urm-treewidth/urm-stream-audit.py)
+  replayed 13 trees, 129 nodes and 2,042 payloads. Of 152,043
+  description bits, 79,328 belonged to the payloads. Each tree
+  matched the stack charges. In total 40,875 dimension gates and
+  3,081,260 length gates gave 3,122,135 gates. The 18,735 framing
+  tests and 75,647 carries gave 94,382 decisions. The linked output
+  matched separate parsing and assembly on all 2,535,957 bits.
+* The [trial audit](research/reports/2026-11-29-general-urm-treewidth/urm-trial-audit.py)
+  checked the revised allowance per tree. The outer counts below
+  exclude the separately charged comparison and normalization gates.
+
+| Order | Probes | Outer gates | Reads | Writes | Tests |
+|---|---:|---:|---:|---:|---:|
+| Array | 81,978 | 356,563,002 | 18,575,867 | 18,655,641 | 17,192,159 |
+| Gap | 81,990 | 356,622,482 | 18,579,927 | 18,659,701 | 17,197,157 |
+
+Static checks found 507 dossier modules and 670 local imports in
+driver order. All 2,376 earlier axiom queries remain. The 23 new
+queries give 2,399 distinct queries. All 48 named proofs in the
+six new and three modified modules have queries. Whole-word scans
+of the Lean sources found no `sorry`, `sorryAx`, `admit`,
+`native_decide` or `axiom`. Python syntax, `bash -n`, edited Lean
+delimiters, TeX braces and environments, local report links, replay
+sums and `git diff --check` passed.
+
+### Coordinator handoff
+
+**PARTIAL. Lean UNVERIFIED.** On bakkie, record the precise head and
+use one fresh trust-zero build per worktree with `-M 49152`. Check the
+exit status, inspect the actual axiom output for only subsets of
+`propext`, `Classical.choice` and `Quot.sound`, exclude placeholders
+and perform kernel replay. Check both reported failures and the new
+equality and ordering queries. Also inspect `indexed_count`, `row_count`,
+`entry_loss`, `combine_loss`, `projected_mass`, all six new modules,
+`scan_solver`, `uniform_scans` and `uniform_metered`.
+
+The [paper source](preprints/general-urm-treewidth/paper.tex),
+[forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) and
+[counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+are updated. The coordinator's next PDF rebuild is pending.
+The inherited PDF has SHA-256
+`ccca7106de8f8721fef1ac83b13df87357154de1a9528b0515a5d1c56ca07233`.
+Full bit complexity remains written only. The counts still leave
+one unit per visit, including unpriced list-length arithmetic,
+dispatch and routing of decoded dimensions, writer storage, stacks,
+indexed buffers, circuit construction, wire access and other control.
 
 ## Successor from ec7390fee372 (math-formalize47-197)
 
@@ -4896,8 +5017,9 @@ positions, transfers of the child record and both framed streams,
 the control bits of the code loops, the two child passes, raw
 collection, single-pass insertion probes, dimension counters,
 fixed-field countdowns for raw pops and both child passes,
-and generation of unary output tags. Pricing description reader
-arithmetic, routing dimension words, dispatching on decoded
+generation of unary output tags and dimension arithmetic on
+description rows. Pricing list length arithmetic in the description,
+routing dimension words, dispatching on decoded
 dimensions, implementing lists and stacks, other loops
 and branches, routing other input fields, forming local values,
 generating the remaining constant banks and implementing wire access,
