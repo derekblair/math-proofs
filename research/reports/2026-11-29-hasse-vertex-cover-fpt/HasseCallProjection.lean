@@ -20,7 +20,8 @@ private theorem read_at (x : pairedInterpolation.Lbl) (u : Store Bus)
     (j : Option (Label pairedBody.Lbl)) (v : Store Bus) (eq : caller v = caller u) :
     observeEdge (cfg (some (pairedSite.addr x)) u, cfg j v) =
       constantEvent (phaseOf x) (caller u) := by
-  change eventAt _ (pairedSite.read (pairedSite.addr x)) = _
+  change eventAt (cfg (some (pairedSite.addr x)) u, cfg j v)
+    (pairedSite.read (pairedSite.addr x)) = _
   rw [(pairedSite.read_eq _ x).mpr rfl]
   change Event.inside (phaseOf x) (caller u) (caller v) = _
   rw [eq] <;> rfl

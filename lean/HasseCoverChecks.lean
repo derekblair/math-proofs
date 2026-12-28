@@ -1683,8 +1683,8 @@ def checkCopyState (I : Input) (W j : ℕ)
   (if j ≤ W then copy.left.atTest r.1 else copy.right.atTest r.1) &&
     decide (∀ x, ok x = true)
 
-/-- Three short windows in the original code after *all* samples.
-The longest crosses the last fork, the empty test and eight restores. -/
+/-- Four short windows in the original code after *all* samples.
+The last two cross the failed pops of the two loops. -/
 def checkRecordWindows : IO Unit := do
   -- The adaptive shortcut is small enough to exercise the actual
   -- log and selector, including a miss, without a supplied budget.
@@ -1758,13 +1758,27 @@ def checkRecordWindows : IO Unit := do
         throw <| IO.userError s!"absolute paired copy at {start+j}"
     -- Include the second failed pop and the first operation of the
     -- next flow, with the entire record table still on its stack.
-    let after := atRank (start+2*W+2)
+    let j := 2*W+1-8
+    let mut after := atRank (start+j)
+    for k in List.range 9 do
+      unless checkCopyState I W (j+k) after do
+        throw <| IO.userError s!"bad restore state at {start+j+k}"
+      let some l := after.1 | throw <| IO.userError "halt inside restore"
+      after := Packed.issue (pairedCode l) after.2
     let consumer := pairedSite.right.right.left.right.left
-    unless (after.1.bind consumer.read).isSome && marksAre (after.2 (lag .pw)) W &&
-        marksAre (after.2 (lag .qw)) W && (after.2 (lag .t1)).isEmpty do
+    let some dropLabel := after.1 | throw <| IO.userError "halt after restore"
+    unless (consumer.read dropLabel).isSome && marksAre (after.2 (lag .pw)) W &&
+        marksAre (after.2 (lag .qw)) W && (after.2 (lag .t1)).isEmpty &&
+        after.2 (lag .tab) == table do
       throw <| IO.userError "missing drop after width restoration"
+    let issued := Packed.issue (pairedCode dropLabel) after.2
     let next := atRank (start+2*W+3)
-    unless marksAre (next.2 (lag .qw)) (W-1) && next.2 (lag .tab) == table do
+    let fill := pairedSite.right.right.left.right.right.left
+    unless (issued.1.bind fill.read).isSome && (next.1.bind fill.read).isSome &&
+        marksAre (issued.2 (lag .pw)) W && marksAre (issued.2 (lag .qw)) (W-1) &&
+        marksAre (next.2 (lag .pw)) W && marksAre (next.2 (lag .qw)) (W-1) &&
+        (decide (∀ k, k ≠ lag .pw → k ≠ lag .qw → issued.2 k = next.2 k)) &&
+        next.2 (lag .tab) == table do
       throw <| IO.userError "incorrect restored word width"
     let size (x : Lagrange.Reg) := tapeSize (r.2 (lag x))
     IO.println s!"Packed n {n} records {G} blocks {table.length} start {start} empty {start+W} restored {size .pw},{size .qw},{size .t1}."
@@ -1795,8 +1809,8 @@ def checkProjection : IO Unit := do
         first+g+p == Segment.recordBoundary n && total == Segment.antichainPaired n &&
         bs.length == Segment.zeroOutside n + 3 && (atTime total).isNone do
       throw <| IO.userError s!"paired projection on {n} labels"
-    for (t,stage) in [(first, Segment.Phase.grid), (first+g, .production),
-        (first+g+p, .reconstruction)] do
+    for (t,stage) in [(first, Segment.Phase.grid), (first+g, Segment.Phase.production),
+        (first+g+p, Segment.Phase.reconstruction)] do
       let len := if stage = .grid then g else if stage = .production then p else r
       for j in [t, t+len/2, t+len-1] do
         unless (atTime j).any (checkPhase expected stage) do

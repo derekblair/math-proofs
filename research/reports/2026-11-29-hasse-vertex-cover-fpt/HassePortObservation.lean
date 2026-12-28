@@ -52,8 +52,8 @@ theorem paired_port_total (I : Input) (k : Bus) (off : activePort k = false)
     (f : List Bool → List Bool → ℕ) :
     total (portCost k f) (pairedBlocks I) =
       (walkPaired I (fun z c d => z + f (c.stk k) (d.stk k)) 0).1.2 := by
-  have eq := paired_block_fold I (fun z e => z + portCost k f e) 0
-  rw [total_spec, Nat.zero_add] at eq
+  have eq := paired_block_fold (A := ℕ) I (fun z e => z + portCost k f e) 0
+  rw [total_spec (portCost k f), Nat.zero_add] at eq
   have same : (fun (z : ℕ) (c d : Config Bus (Label pairedBody.Lbl)) =>
       z + portCost k f (observeEdge (c,d))) =
       (fun z c d => z + f (c.stk k) (d.stk k)) := by

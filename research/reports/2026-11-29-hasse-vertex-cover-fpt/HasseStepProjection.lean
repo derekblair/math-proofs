@@ -67,7 +67,7 @@ theorem singles_spec {i j : Option L} {v : Cells K} {t : Store K} {n : ℕ}
       (singles P see n i v).length = n := by
   obtain ⟨es, links, len, eq⟩ := scan_log tr v rfl
   rw [singles, eq, List.append_nil, List.reverse_reverse]
-  refine ⟨⟨es, links, ?_⟩, (List.length_map ..).trans len⟩
+  refine ⟨⟨es, links, ?_⟩, by rw [List.length_map, len]⟩
   suffices ∀ l : List (Edge K L), l.map see = decode (l.map fun e => (1, see e)) from this es
   intro l
   induction l with
