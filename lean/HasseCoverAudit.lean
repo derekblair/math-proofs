@@ -397,6 +397,7 @@ import HasseAffineLog
 import HasseAffineIssue
 import HasseAffineFrame
 import HasseStepFront
+import HasseFrontIssue
 import HasseFrontStep
 import HasseStepSuffix
 import HasseAffineTape
@@ -744,6 +745,7 @@ open Lean
     `HasseAffineIssue,
     `HasseAffineFrame,
     `HasseStepFront,
+    `HasseFrontIssue,
     `HasseFrontStep,
     `HasseStepSuffix,
     `HasseAffineTape,
@@ -4333,6 +4335,10 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.frontStep_eq
 #print axioms HasseCounting.Stack.Replay.Batch.Effect.compiled
 #print axioms HasseCounting.Stack.Replay.Batch.Frames.compiled
+#print axioms HasseCounting.Stack.Replay.Batch.compiledIssue_eq
+#print axioms HasseCounting.Stack.Replay.Batch.issue_columns
+#print axioms HasseCounting.Stack.Replay.Batch.compiledLiteral_eq
+#print axioms HasseCounting.Stack.Replay.Batch.single_ok
 #print axioms HasseCounting.Stack.Replay.Batch.expose_step
 #print axioms HasseCounting.Stack.Replay.Batch.Shot.time
 #print axioms HasseCounting.Stack.Replay.Batch.OnLog.expose

@@ -1,4 +1,4 @@
-import HasseAffineIssue
+import HasseFrontIssue
 import HasseStepProjection
 
 /-! From the stack operations of a band to its complete chronological
@@ -77,14 +77,14 @@ family separately, including the label to which control returns. -/
 def many (P : Program K L) (eq : MatchPC L) (m : ℕ) (l : L)
     (s : File K) (n : Span) : Option (Chunk K L) :=
   if n.positive m then
-    match issue m n (P l) s with
+    match compiledIssue P l m n s with
     | some (j,t,ds) => if back eq l j then some (some l,t,n,word ds) else none
     | none => none
   else none
 
 def band (P : Program K L) (eq : MatchPC L) (m : ℕ) (l : L) (s : File K) :
     Option (Chunk K L) :=
-  match issue m Span.one (P l) s with
+  match compiledIssue P l m Span.one s with
   | none => none
   | some (j,t,ds) =>
     let n := capacity s ds
@@ -104,6 +104,7 @@ theorem many_ok {eq : MatchPC L} {m : ℕ} {l : L} {v : File K} {n : Span} {r : 
   unfold many at ok
   split at ok
   · rename_i pos
+    rw [compiledIssue_eq P l m n v (Span.pos pos (Nat.zero_le m))] at ok
     cases h : issue m n (P l) v with
     | none => rw [h] at ok; contradiction
     | some x =>
@@ -121,6 +122,7 @@ theorem many_ok {eq : MatchPC L} {m : ℕ} {l : L} {v : File K} {n : Span} {r : 
 theorem band_ok {eq : MatchPC L} {m : ℕ} {l : L} {v : File K} {r : Chunk K L}
     (ok : band P eq m l v = some r) : BandOK P m l v r := by
   unfold band at ok
+  rw [compiledIssue_eq P l m Span.one v (by decide)] at ok
   cases h : issue m Span.one (P l) v with
   | none => rw [h] at ok; contradiction
   | some x =>

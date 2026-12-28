@@ -66,9 +66,24 @@ theorem literal_effect (c : Code K L) (s : File K) :
     rw [Effect,execute,actions,head,tail]
     exact ⟨e.1,congrArg ((k,popDigit x.1) :: ·) e.2⟩
 
+def compiledLiteral (P : Program K L) (l : L) (v : File K) :=
+  stepExit P l (literal (P l) v)
+
+theorem compiledLiteral_eq (P : Program K L) (l : L) (v : File K) :
+    compiledLiteral P l v = literal (P l) v := by
+  have step := (literal_effect (P l) v).compiled (P := P) (l := l)
+  unfold compiledLiteral stepExit
+  rw [step.1]
+
 def single (P : Program K L) (l : L) (v : File K) : Jump K L :=
-  let x := literal (P l) v
+  let x := compiledLiteral P l v
   (x.1,x.2.1,⟨[(Span.one,word x.2.2)],1⟩)
+
+theorem single_ok (P : Program K L) (l : L) (v : File K) :
+    Follows P (some l) (memory v 0) (single P l v).1
+      (memory (single P l v).2.1 0) (single P l v).2.2.expand := by
+  rw [single,compiledLiteral_eq]
+  exact follows_one (literal_effect (P l) v)
 
 def advance (P : Program K L) (eq : MatchPC L) (depth : ℕ) (l : L) (v : File K) : Jump K L :=
   match jump P eq depth l v with
@@ -97,7 +112,7 @@ theorem advance_ok (P : Program K L) (eq : MatchPC L) (depth : ℕ) (l : L) (v :
   have base : Follows P (some l) (memory v 0) (single P l v).1
       (memory (single P l v).2.1 0) (single P l v).2.2.expand ∧
       0 < (single P l v).2.2.expand.length :=
-    ⟨follows_one (literal_effect (P l) v), Nat.zero_lt_one⟩
+    ⟨single_ok P l v, Nat.zero_lt_one⟩
   unfold advance
   cases h : jump P eq depth l v with
   | none => exact base
