@@ -26,6 +26,7 @@ theorem price_le {m : ℕ} {α : Type} (B : ℕ) (x : Allocation.Run m) (n g : �
   have a := setup_le B n m g
   cases h : (HeadTape.screen g s.input false).1 with
   | true =>
+    have c := reject_le n m
     simp only [price,invoice,Pulse.sessionBill,Pulse.session_eq,h,if_true]
     omega
   | false =>

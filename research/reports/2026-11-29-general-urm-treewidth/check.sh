@@ -731,6 +731,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMRibbonGate \
         URMRibbonSetup \
         URMRibbonLaunch \
+        URMRibbonZero \
+        URMRibbonReject \
         URMRibbonSession \
         URMRibbonNamed \
         URMRibbonSolver \

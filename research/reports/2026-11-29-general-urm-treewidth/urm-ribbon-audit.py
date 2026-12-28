@@ -113,6 +113,37 @@ def inspect(bs, force, data):
     return (bad, list(src), restored, exponent, recover, decisions, clocks), score, widths, work+1
 
 
+def disabled(ns, cell, n, m, z):
+    """Emit the inactive bit, biased zero and the empty histogram."""
+    ns.extend((1, 1))
+    clock, out, work = bytearray(), deque(), 4
+    while ns:
+        ns.pop()
+        cell.pop()
+        clock.append(1)
+        work += 7
+    clock.pop()
+    work += 3
+    for timer in (cell, clock):
+        if timer is clock:
+            out.appendleft(1)
+            work += 2
+        while timer:
+            timer.pop()
+            out.appendleft(0)
+            work += 5
+        work += 1
+    t = serial.Tapes()
+    first, second = t.fork(out)
+    x = t.deliver(first)
+    assert x == list(second) == [0, *gate.wires(n+1, 1 << n), *gate.wires((m+1)**2, 0)]
+    c = n+2+(m+1)**2
+    work += t.extra
+    assert work == 4+(7*(n+2)+1)+2+(5*(m+1)**2+1)+2+(5*(n+1)+1)+20*c+3
+    assert work <= 36*c
+    z.update(disabled_work=work, disabled_limit=36*c, disabled_cells=1)
+
+
 def setup(B, force, guard, bank, z):
     result, score, widths, work = inspect(marks(B), force, guard+bank)
     bad, raw, mask, ns, ms, choices, timers = result
@@ -135,6 +166,8 @@ def setup(B, force, guard, bank, z):
     assert work == expected <= limit
     z.update(setups=1, zero_edges=not m, empty_guard=not g, guard_reads=g,
              rejected=bad, accepted=not bad, setup_work=work, setup_limit=limit)
+    if bad:
+        disabled(ns, timers[0], n, m, z)
     return result
 
 

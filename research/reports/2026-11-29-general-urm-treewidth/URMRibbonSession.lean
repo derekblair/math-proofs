@@ -1,4 +1,4 @@
-import URMRibbonLaunch
+import URMRibbonReject
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon
 open Routing Dense
@@ -18,9 +18,8 @@ def session (n : ℕ) (bs t input : List Bool) (force permit : Bus m)
   let u := inspect bs input force
   let g := u.check.reads
   if u.check.bad then
-    let y : Cell n m := ⟨false,loadValue n (0,0)⟩
-    let w := emit [] (record (cellLayout n m) y)
-    ⟨⟨⟨⟨y,g⟩,w.1,t,g,w.2⟩,none⟩,fun _ => u.work,fun _ => u.work⟩
+    let c := u.work+rejectWork n m
+    ⟨⟨reject n m g t u.info,none⟩,fun _ => c,fun _ => c⟩
   else
     let x := launch n m u.info t u.check.bank (u.work+markerWork m)
     let z := x.answer
@@ -34,7 +33,7 @@ def session (n : ℕ) (bs t input : List Bool) (force permit : Bus m)
 
 def price (B n g : ℕ) (x : Streams m) :=
   let p := setup B n m g
-  if (HeadTape.screen g x.input false).1 then p
+  if (HeadTape.screen g x.input false).1 then p+rejectWork n m
   else p+markerWork m+reserve n m x.steps+m*probeReserve n m x.steps
 
 theorem decisions_eq (n m : ℕ) : (sizes n m).decisions = marks m := rfl
@@ -51,7 +50,7 @@ theorem session_eq (B g : ℕ) (x : Streams m) (k : Bus (m+1))
   cases h : (HeadTape.screen g x.input false).1 with
   | true =>
     simp only [session,inspect_eq B g x.input x.force input,Serial.session,
-      price,h,if_true]
+      price,h,if_true,reject_eq]
   | false =>
     have start_ok := launch_eq x.tape (HeadTape.screen g x.input false).2
       (setup B (Nat.log 2 m+1+B) m g+markerWork m) code
