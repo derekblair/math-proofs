@@ -28,8 +28,9 @@ theorem from_list {gs : List (Good P)}
   exact ⟨a,eq ▸ u.property,len,ord⟩
 
 theorem full (gs : List (Good P)) (codes : List ℕ)
-    (ok : verify g k d t n (gs.map Subtype.val) codes = true) : Step P k d t n g :=
-  fun _ i => from_list (gs := gs) (lookup ok i)
+    (ok : verify g k d t n (gs.map Subtype.val) codes = true) : Step P k d t n g := by
+  unfold verify at ok
+  exact fun _ i => from_list (gs := gs) (lookup ok i)
 
 theorem part (gs : List (Good P)) (codes : List ℕ)
     (ok : aligned g n (gs.map Subtype.val) (chunk g k d t lo hi (allRows g)) codes = true) :

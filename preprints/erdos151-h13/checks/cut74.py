@@ -237,7 +237,7 @@ class Modules:
         t = e - c - d
         tag = f'Q{q}E{c}'
         files = {14: ['PackFourteen'], 15: ['PackFifteen'],
-                 19: ['PackNineteen'], 20: ['PackTwenty', 'BudgetCatalogue'], 21: ['Cut83']}
+                 19: ['PackFirst' if c == 37 else 'PackNineteen'], 20: ['PackTwenty', 'BudgetCatalogue'], 21: ['Cut83']}
         self.stage(tag, [dep] + files[q])
         names, proofs = [], []
         for i, (name, g) in enumerate(source(q, c).items()):

@@ -35,6 +35,7 @@ theorem SparseFrom127.reduce (test : SparseFrom127) : SparseAfterLeafFive := by
     ext y
     rw [mem_neighbors]
     exact ⟨And.right,fun i => ⟨mem_univ _,i⟩⟩
+  have seven : (neighborsIn u.graph univ x).card = 7 := (congrArg Finset.card eq).trans d
   have := dual_size (G := u.graph) (mem_univ x)
   rw [card_univ,Fintype.card_fin] at this
   exact u.thin34.cut26_at_six (mem_univ x) (by omega) (by omega)
