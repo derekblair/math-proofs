@@ -3,9 +3,10 @@ import URMEmitStore
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Emit.Feed
 open Stream.Returns (Head)
-open Sequential.Serial.Ribbon
+open Sequential.Serial.Ribbon hiding inspect
 open Sequential.Serial.Memory.Frame (marks)
-open KeyBits Routing
+open KeyBits
+open Routing hiding route
 
 /-- Any live word with one cell per slot works. In particular the
 unary parameter t together with its stop supplies t+1 slots. -/
@@ -18,7 +19,7 @@ theorem clock_eq (w : Head) :
   rw [measure_eq] at copy
   refine ⟨?_,?_,Spindle.ForkStep.execute_fee .one w [] [] []⟩
   · simp only [clock,Spindle.ForkStep.execute_eq]
-    exact (Spindle.forkHeads_spec _ _ _ _ _).1
+    exact (Spindle.forkHeads_spec (fun _ _ => true) w [] [] []).1
   · simp only [clock,Spindle.ForkStep.execute_eq]
     exact congrArg Sequential.Serial.Copies.made copy
 

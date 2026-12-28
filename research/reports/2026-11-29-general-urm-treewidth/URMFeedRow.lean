@@ -7,7 +7,8 @@ open Sequential.Serial.Memory.Frame (marks)
 open Sequential.HeadTape (Cursor draw draw_spec)
 open Sequential.Serial.Ribbon (split_draw)
 open Sequential.Serial.Ribbon.Spindle (turn turn_eq)
-open KeyBits Routing
+open KeyBits
+open Routing hiding route
 
 /-- The full payload is present, so the two prefix draws are
 insensitive to an arbitrary following table and its tail. -/
@@ -39,7 +40,7 @@ theorem row_ports (b n m : ℕ) (x : Bus (rowWidth b n m)) (xs : List Bool) :
   rw [one,two,mask_parse,mask_parse,left,right] <;> exact ⟨rfl,rfl⟩
 
 /-- Leave the tagged row in its original place. The tag stack is
-parked while the four field and rewind heads operate on the payload. -/
+parked during the two field reads and the payload rewind. -/
 def route (t s : Head) : Staged :=
   let h := header s
   let r := stage t h.1.source
@@ -58,7 +59,8 @@ theorem marked_eq (u : State b) (xs f : List Bool) :
     induction i with
     | zero => rfl
     | succ i ih => rw [tag,List.cons_append,ih,tag]
-  simp only [marked,encodeKey,headBits,List.append_assoc,append_tag,push,tag]
+  simp only [marked,encodeKey,headBits,List.append_assoc]
+  rw [push,push,append_tag,append_tag] <;> rfl
 
 def rowPins (u : State b) :=
   (Canon.layout b u.1 u.2.1).parse ((rowField b u.1 u.2.1).bits u.2.2)

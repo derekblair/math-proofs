@@ -92,9 +92,10 @@ theorem header_eq (n m : ℕ) (xs f : List Bool) :
     let w := (headBits n m).reverse
     header ⟨headBits n m ++ xs,f⟩ =
       (⟨.done,⟨xs,w ++ f⟩,⟨w,[]⟩⟩,6*(n+m+2)) := by
-  unfold headBits
-  rw [List.reverse_append]
-  simp only [header,List.append_assoc,append_tag,blank,peel_tag,
+  intro w
+  unfold w headBits
+  rw [List.reverse_append,List.append_assoc,append_tag,append_tag]
+  simp only [header,List.append_assoc,blank,peel_tag,
     List.append_nil,zero_add,show 6*(n+1)+6*(m+1) = 6*(n+m+2) by omega]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Emit.Feed
