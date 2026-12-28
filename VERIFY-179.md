@@ -1,8 +1,61 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 89 · PARTIAL · Lean UNVERIFIED.** The 34-vertex edge floor in source rises to **127** without marks. This removes all **313** remaining combinations at 126 edges. The sparse long test retains **947** combinations, or **942** with §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The order-free proof and two-small-vertex extension remain written.
+**Tranche 90 · PARTIAL · Lean UNVERIFIED.** The new source excludes **152 of 369** combinations at 127 edges and **15** more at 128–130. The sparse long test retains **780** combinations, or **771** with external exclusions. At 131 and 132 edges the lists have 24 and three entries in source, or 22 and one externally. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The order-free proof and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-89) · [Checks](preprints/erdos151-h13/checks/README.md#six-rows-at-74-edges)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-90) · [Checks](preprints/erdos151-h13/checks/README.md#two-uses-of-the-19-vertex-family)
+
+## Tranche 90 (2026-12-28)
+
+The initial fetch and hard reset on nibbles reached `3361c0f7c12e` with a clean worktree before edits. The successor uses the same checkout and the existing draft PR branch.
+
+### Checkpoints and scope
+
+* `fbf62d4e7b` adds the [slope-twelve line](lean/MathProofs/Erdos151/RamseyCut65Budget.lean). `64443a83fb` sums the [four pocket gaps](lean/MathProofs/Erdos151/RamseyPocketSumGaps.lean) and lists their [first three values](lean/MathProofs/Erdos151/RamseyPocketSumOrder.lean). `f019efecf1` derives restrictions conditional on the degree-eight cuts and introduces restoration bonuses.
+* `2d73a8d924` supplies [the two searches](preprints/erdos151-h13/checks/cut65.py), [the joint cover](lean/MathProofs/Erdos151/RamseyCover65.lean) and [the two improved floors](lean/MathProofs/Erdos151/RamseyFloor84.lean). At cap eight, deletion of a vertex of degree at least seven and its neighbors leaving 25 vertices must leave at least 66 edges. Every triangle-free graph on 27 vertices of cap seven has at least 84 edges in source.
+* `a5eda0e53e` counts [net bonuses](lean/MathProofs/Erdos151/RamseyRowBonus.lean) and prices [mixed products](lean/MathProofs/Erdos151/RamseyBudget127Price.lean). `92081f0eda` connects [the three-six bound](lean/MathProofs/Erdos151/RamseyThree127.lean), caps the [blanks at 39 incidences](lean/MathProofs/Erdos151/RamseyEndpointGainTests.lean), makes the degree-seven rewrite explicit and passes the conditions to the four tests. `2b79d7ec3b` [moves one unit at each double on a six](lean/MathProofs/Erdos151/RamseySpareSix.lean) and extends the external search over all five edge totals.
+* `bd26f16731` extends both manuscript sources through §677. The main source has 337 page blocks. The title and blocks 325–337 fit at 11.4 points in the in-memory Pycairo check. TeX braces and all 295 environments balance. `be5922ae54` updates both READMEs and the proof map. Both PDFs still cover §403.
+
+### Remaining formal tests in tranche 90
+
+For K₄-free hosts of order at least 63 satisfying H13, [Erdos151.bound_from_joint_limits](lean/MathProofs/Erdos151/RamseyJointLimits.lean) assumes the following tests.
+
+1. [PocketSumTest](lean/MathProofs/Erdos151/RamseyPocketSum.lean) requires a cut with 76–79 edges or the special shape at 80, with the gap sum and lists in §675. Both searches of §255 remain external.
+2. `MarkSums.SparseJoint` adds pair floors and their total, both cut exclusions, at most three blanks when s = 39 and the restrictions of §§660–669 at 127 edges.
+3. [MarkSums.EndpointGainTest](lean/MathProofs/Erdos151/RamseyEndpointGainTests.lean) at 131 with `gain131` retains the degree and shape conditions, adds the restored pair bounds and drops (4,p,39) for 21 ≤ p ≤ 24 and (5,p,39) for p = 19,20.
+4. The same predicate at 132 with `deep132` retains all three entries of §651. Only (2,24,40) remains after the external search.
+
+| Edges | Tranche 89 | Removed in source | Tranche 90 | With external exclusions |
+| ---: | ---: | ---: | ---: | ---: |
+| 127 | 369 | 152 | 217 | 217 |
+| 128 | 293 | 3 | 290 | 286 |
+| 129 | 194 | 6 | 188 | 185 |
+| 130 | 91 | 6 | 85 | 83 |
+| Sparse total | 947 | 167 | 780 | 771 |
+| 131 | 30 | 6 | 24 | 22 |
+| 132 | 3 | 0 | 3 | 1 |
+
+At 127 edges apply the filters in order. Excess at most three removes 124, the floor of 40 incidences removes four, and the bounds at 40 and 41 remove twenty and two. The last two exclusions are (3,23,40) and (4,20,40). The final column also applies §§263–264 and 672–674. Both earlier external exclusions at 131 edges already disappear in the source count. The numbers count necessary scalar conditions, without asserting realizability.
+
+### Tranche 90 replay evidence
+
+From `preprints/erdos151-h13/checks` with Python 3.12.3 and C++ 13.3.0 on nibbles, the following six checks passed. Use the [build and replay instructions](preprints/erdos151-h13/checks/README.md#two-uses-of-the-19-vertex-family) with private scratch. The [45 earlier checks](#tranche-89-replay-evidence) also exited zero and matched their recorded stdout digests, including the full 74-edge comparison and decoder with the shared helper changes.
+
+| Command | SHA-256 of stdout |
+| --- | --- |
+| [`python3 -IB cut65.py "$scratch/replay65"`](preprints/erdos151-h13/checks/cut65.py) | `a36d3c987511f045b4e941b356e6f21c588d9b03818eb4c5fec063a6b8dc0c5d` |
+| [`python3 -IB decode65.py`](preprints/erdos151-h13/checks/decode65.py) | `0b38731d390b535c27959a34df70a9d181a6a193ccbdb093d07910ad47eb2658` |
+| [`python3 -IB pocket_sum.py`](preprints/erdos151-h13/checks/pocket_sum.py) | `adfbb58828e8b93d38e214df96b7fddd0bf5fc871872ac4dd9224c9294b0cdfb` |
+| [`python3 -IB endpoint_gain.py`](preprints/erdos151-h13/checks/endpoint_gain.py) | `02392caa5f6fab938e0afedd9172e2b1fec05340f5534fbc02d47f1053c86d37` |
+| [`python3 -IB endpoint_gain_three.py`](preprints/erdos151-h13/checks/endpoint_gain_three.py) | `91a2b71dd0945d1e15f5076d7983230aa6eeeec7195220a12aa1937409d83fe4` |
+| [`python3 -IB joint_limits.py`](preprints/erdos151-h13/checks/joint_limits.py) | `43487133475275168e0ffb0ef5de7b6e0ee5fbb0eae3e5227314d8fef1ebf8d0` |
+
+The generator reproduced all 1,592 generated modules byte for byte. On 19 vertices, 278,466 tuples led to 10,447 tables. Of these, 224 admit any surviving seven-row lists. All 800 such lists force at least 40 entries. On 25 vertices, 7,866 tuples led to 396 tables, with maximum compatible families of size four, five or six on 5, 339 or 52 respectively. The separate decoder reconstructed all 286,332 numberings and checked the boundaries of 4,736 intervals. The scalar check includes 928 local price evaluations. The external private-row replay found zero matches for (3,23,39) and (3,24,39) at each edge count from 128 to 132. These searches are independent of the pending Lean build.
+
+### Pending coordinator verification for tranche 90
+
+**Lean UNVERIFIED.** No Lean invocation, installation or PDF build ran here. The required `-M24576` exceeds half the physical memory on nibbles. On bakkie use the project pins, `-M49152` and one build per worktree. Build `MathProofs.Erdos151.RamseyJointLimits` with fresh transitive logs. Include the [preceding audit](#pending-coordinator-verification-for-tranche-89) and [earlier targets](#pending-coordinator-verification-for-tranche-54). Record timings, peak memory and exit codes. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms` including private dependencies. Allow only `propext`, `Classical.choice` and `Quot.sound`. Rebuild both PDFs through §677.
+
+The static scan covered 5,433 family modules and 13,376 local imports. It found no missing local imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. All 1,619 additions have balanced delimiters and at most 200 lines each. The closure of RamseyJointLimits contains the 3,771 modules reached by RamseyFloor127Limits and all additions, totaling 5,390. All 141 local links on added Markdown lines resolve, including 66 section anchors. Elaboration, resource use and kernel acceptance remain unchecked.
 
 ## Tranche 89 (2026-12-28)
 
