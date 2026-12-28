@@ -42,8 +42,40 @@ def siblings(order, level):
         yield from siblings(right, level-1)
 
 
+def paint_fee(size, level, prefix=0):
+    """Count the two stamps at the bottom and prefix copies above them."""
+    if not level:
+        return size*(2*prefix+4)
+    if not size:
+        return 0
+    half = size//2
+    return (2*size+4*prefix+2 + paint_fee(half, level-1, prefix+1)
+            + paint_fee(size-half, level-1, prefix+1))
+
+
+def pack_price(n, e, h):
+    panel = (n+e)*(3*(h+1)+1)+n*(h+2)
+    trans = panel+e*(2*(h+1)+2*h+3)+n*(h+1+h+2)+n*(h+2)
+    name = 2*(e*h+n)+2*e*h+n*(h+1)
+    return 2*trans+2*name+panel
+
+
+def directory_price(n, e, h):
+    transfer = 2*h+1
+    rate = 2*transfer+2*(2*h+2)+(h+1)+1
+    scan = 4*(h+1)**2*n*transfer+(n+e)*rate
+    charge = h*(scan+n*pack_price(1, 0, h))+e*pack_price(0, 1, h)
+    raw = h*rate+pack_price(0, 1, h)
+    vertex = h*(4*(h+1)**2*transfer+rate+pack_price(1, 0, h))
+    assert charge == e*raw+n*vertex
+    return charge, raw, vertex, rate
+
+
 def panels(raw, order, stats):
     n, e = len(raw), sum(map(len, raw))
+    h = n.bit_length()
+    cap, _, _, rate = directory_price(n, e, h)
+    spent = 0
     rows = list(map(frozenset, raw))
     seen = Counter()
     for level in range(c(n)):
@@ -55,6 +87,12 @@ def panels(raw, order, stats):
             return a[:-1] == b[:-1] and a[-1] != b[-1]
 
         panel = [[y for y in row if across(x, y)] for x, row in enumerate(raw)]
+        moves = paint_fee(n, level)
+        assert moves <= 4*(level+1)**2*n
+        kept = sum(map(len, panel))
+        pack = pack_price(n, kept, h)
+        assert pack == n*pack_price(1, 0, h)+kept*pack_price(0, 1, h)
+        spent += moves*(2*h+1)+(n+e)*rate+pack
         seen.update((x, y) for x, row in enumerate(panel) for y in row)
         work = Counter()
         canonical = transpose(transpose(panel, work), work)
@@ -95,6 +133,7 @@ def panels(raw, order, stats):
 
     assert seen == Counter((x, y) for x, row in enumerate(raw) for y in row if x != y)
     assert seen.total() <= e
+    assert spent <= cap
     stats.update(hosts=1, raw=e, survivors=seen.total())
 
 
@@ -164,6 +203,10 @@ def row_prices():
                 once = price(0, 0, digits)[0]
                 assert price(n, L, L.bit_length())[0] <= upper
                 assert upper == n*(g*gate+vertex)+(g*gate+once)
+                for e in (0, n, 3*n*n):
+                    charge, raw, per_vertex, _ = directory_price(n, e, h)
+                    assert charge+upper == e*raw+n*(per_vertex+g*gate+vertex)+g*gate+once
+                    stats['combined'] += 1
                 stats['exact_rank' if exponent is None else 'small_rank'] += 1
     return stats
 
