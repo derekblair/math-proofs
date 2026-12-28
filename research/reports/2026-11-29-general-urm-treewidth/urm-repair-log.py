@@ -30,8 +30,12 @@ ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 ERROR = re.compile(
     r"^[ \t]*(?:[^\n]*\.lean(?::\d+){0,2}:[ \t]*)?error(?:\([^\n)]*\))?:", re.M
 )
+# Recognize the start of a report independently of the complete body.
+# Lean may include the source location and an info label in either order.
+LOCATION = r"[^\n]*?\.lean(?::\d+){0,2}:[ \t]*"
 HEADER = re.compile(
-    r"^[ \t]*'([^\n]+?)'\s+(?=does not depend on any axioms\b|depends on axioms\b)", re.M
+    rf"^[ \t]*(?:info:[ \t]*)?(?:{LOCATION})?(?:info:[ \t]*)?"
+    r"'(\S+?)'\s+(?=does not depend\b|depends\b)", re.M
 )
 BODY = re.compile(
     r"(?:does not depend on any axioms|"
@@ -96,6 +100,8 @@ def self_test():
         (good, REPAIRS),
         (good.replace(good.split("]\n")[0] + "]", first), REPAIRS),
         (full, names),
+        ("info: URMRankLoss.lean:100:0: " + good, REPAIRS),
+        ("URMRankLoss.lean:100:0: info: " + full, names),
         ("warning: sample error: in a comment\n  " + full.replace("axioms: [", "axioms:\n ["), names),
     )
     for log, required in valid:
@@ -116,6 +122,11 @@ def self_test():
     for name in REPAIRS:
         invalid.append((good.replace(f"'{name}'", "'Other.missing'"), REPAIRS))
     for suffix in (
+        f"'{REPAIRS[0]}' depends on axio",
+        f"'{REPAIRS[0]}' does not depend on",
+        f"info: '{REPAIRS[0]}' depends on axioms: [unexpected]",
+        "URMRankLoss.lean:100:0: info: " + first,
+        "info: URMRankLoss.lean:100:0: " + first,
         f"'{REPAIRS[0]}' depends on axioms: [unexpected",
         f"'{REPAIRS[0]}' depends on axioms: [extra] (incomplete)",
         "warning: declaration uses 'sorry'",
