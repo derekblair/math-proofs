@@ -18,11 +18,21 @@ private theorem marks_first (m : ℕ) (hn : 0 < n) :
     ∃ r, pull m Span.one (unitMarks n) = some (some true,r) := by
   by_cases h : n = 1
   · subst n
-    exact ⟨[],marks_pull m le_rfl⟩
-  · have pos : 0 < (n : ℤ)-1 := by omega
-    refine ⟨[(true,⟨(n : ℤ)-1,0⟩)],?_⟩
-    simp [unitMarks,hn.ne',pull,Span.one,Span.sub,Span.empty,Span.positive,Span.val,
-      pos,pos.ne']
+    exact ⟨[],marks_pull m hn⟩
+  · let rest := (Span.mk n 0).sub Span.one
+    have live : rest.empty m ≠ true := by
+      intro bad
+      simp only [Span.empty,decide_eq_true_eq] at bad
+      have zero : (n : ℤ) - 1 = 0 := bad.1
+      omega
+    have pos : rest.positive m = true := by
+      simp only [rest,Span.sub,Span.one,Span.positive,Span.val,decide_eq_true_eq,
+        sub_zero,mul_zero,add_zero]
+      omega
+    refine ⟨[(true,rest)],?_⟩
+    rw [unitMarks,ite_eq_right hn.ne',pull]
+    dsimp only
+    rw [ite_eq_right live,ite_eq_left pos]
 
 private theorem repeated {ds : Path K} {u w : File K}
     (same : eq.same l l = true) (hn : 0 < n) (cap : capacity v ds = ⟨n,0⟩)
@@ -69,10 +79,10 @@ theorem band_fork (code : P l = .take X f)
   have first := fork_issue code go ne (v := v) (r := r) (m := m) (a := Span.one)
     (by rw [hx,hr]) ht
   have cap : capacity v [(X,2),(T,4),(Y,4)] = ⟨n,0⟩ := by
-    simp only [capacity,List.filterMap_cons,List.filterMap_nil,hx,unitMarks,if_neg hn.ne'] <;> rfl
+    simp only [capacity,List.filterMap_cons,List.filterMap_nil,hx,unitMarks,ite_eq_right hn.ne'] <;> rfl
   have full := fork_issue code go ne (v := v) (r := []) (m := m) (a := ⟨n,0⟩)
     (by rw [hx,marks_pull m hn]) ht
-  rw [unitMarks,if_neg hn.ne']
+  rw [unitMarks,ite_eq_right hn.ne']
   exact repeated same hn cap first full
 
 theorem read_fork (code : P l = .take X f)
@@ -103,10 +113,10 @@ theorem band_move (code : P l = .take X f)
   have first := move_issue code go ne (v := v) (r := r) (m := m) (a := Span.one)
     (by rw [hx,hr]) hy
   have cap : capacity v [(X,2),(Y,4)] = ⟨n,0⟩ := by
-    simp only [capacity,List.filterMap_cons,List.filterMap_nil,hx,unitMarks,if_neg hn.ne'] <;> rfl
+    simp only [capacity,List.filterMap_cons,List.filterMap_nil,hx,unitMarks,ite_eq_right hn.ne'] <;> rfl
   have full := move_issue code go ne (v := v) (r := []) (m := m) (a := ⟨n,0⟩)
     (by rw [hx,marks_pull m hn]) hy
-  rw [unitMarks,if_neg hn.ne']
+  rw [unitMarks,ite_eq_right hn.ne']
   exact repeated same hn cap first full
 
 theorem read_move (code : P l = .take X f)

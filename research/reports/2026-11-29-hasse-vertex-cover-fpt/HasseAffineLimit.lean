@@ -70,4 +70,52 @@ def stride (P : Program K L) (eq : MatchPC L) (depth : ℕ) (l : L)
 theorem Stride.decreases {n : ℕ} (a : Stride P l v n) : n+1-a.result.2.2.ticks < n+1 :=
   Nat.sub_lt (Nat.succ_pos n) a.positive
 
+private theorem accepted_file {n : ℕ} {r : Jump K L}
+    {path : Follows P (some l) (memory v 0) r.1 (memory r.2.1 0) r.2.2.expand}
+    {a : Stride P l v n} (h : acceptJump n r path = some a) :
+    a.result.2.1 = r.2.1 := by
+  unfold acceptJump at h
+  split at h
+  · cases h; rfl
+  · contradiction
+
+/-- Lift a property of the four possible output files through the budget
+test. In particular a horizontal cut always uses a constant span. -/
+theorem stride_cases (P : Program K L) (eq : MatchPC L) (depth : ℕ) (l : L)
+    (v : File K) (n : ℕ) (good : File K → Prop)
+    (full : good (advance P eq depth l v).2.1)
+    (rows : ∀ cap r, trial P eq depth l v cap = some r → good r.1)
+    (part : ∀ r, many P eq 0 l v ⟨(n : ℤ)+1,0⟩ = some r → good r.2.1)
+    (one : good (single P l v).2.1) :
+    good (stride P eq depth l v n).result.2.1 := by
+  have short {cap : ℕ} {a : Stride P l v n}
+      (ok : shorter P eq depth l v n cap = some a) : good a.result.2.1 := by
+    unfold shorter at ok
+    split at ok
+    · contradiction
+    · split at ok
+      · contradiction
+      · rename_i r hit
+        rw [accepted_file ok]
+        exact rows cap r hit
+  have across : good (horizontal P eq l v n).result.2.1 := by
+    dsimp only [horizontal]
+    split
+    · rename_i r hit
+      split
+      · rename_i a ok
+        rw [accepted_file ok]
+        exact part r hit
+      · exact one
+    · exact one
+  dsimp only [stride]
+  split
+  · rename_i a ok
+    rw [accepted_file ok]
+    exact full
+  · split
+    · rename_i a ok
+      exact short ok
+    · exact across
+
 end HasseCounting.Stack.Replay.Batch

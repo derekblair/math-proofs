@@ -453,6 +453,14 @@ import HasseIndexedHalt
 import HasseGuideFile
 import HasseStripTest
 import HasseStripBands
+import HasseFrozenCycle
+import HasseFrozenFile
+import HasseFrozenReach
+import HasseFrozenStride
+import HasseFrozenTape
+import HasseGuideCopy
+import HasseGuideTail
+import HasseGuideTailDouble
 import HasseWidthMatch
 import HasseCubeCoverage
 import HasseAdjacentChecks
@@ -891,6 +899,14 @@ open Lean
     `HasseGuideFile,
     `HasseStripTest,
     `HasseStripBands,
+    `HasseFrozenCycle,
+    `HasseFrozenFile,
+    `HasseFrozenReach,
+    `HasseFrozenStride,
+    `HasseFrozenTape,
+    `HasseGuideCopy,
+    `HasseGuideTail,
+    `HasseGuideTailDouble,
     `HasseWidthMatch,
     `HasseCubeCoverage,
     `HasseAdjacentChecks,
@@ -4538,6 +4554,22 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.ReaderState.fold_eq
 #print axioms HasseCounting.Stack.Replay.Batch.loop_fold
 #print axioms HasseCounting.Stack.Replay.Batch.loop_five
+#print axioms HasseCounting.Stack.Replay.Batch.stride_cases
+#print axioms HasseCounting.Stack.Replay.Batch.Frozen.trial_good
+#print axioms HasseCounting.Stack.Replay.Batch.Frozen.good_cons
+#print axioms HasseCounting.Stack.Replay.Batch.Frozen.frozen
+#print axioms HasseCounting.Stack.Replay.Batch.Frozen.tape
+#print axioms HasseCounting.Stack.Replay.Batch.Frozen.write
+#print axioms HasseCounting.Stack.Replay.Batch.Frozen.issued
+#print axioms HasseCounting.Stack.Replay.Batch.Frozen.single_good
+#print axioms HasseCounting.Stack.Replay.Batch.Frozen.stride_good
+#print axioms HasseCounting.Stack.Replay.Batch.Frozen.travel_good
+#print axioms HasseCounting.Stack.Replay.Batch.Frozen.nil
+#print axioms HasseCounting.Stack.Replay.Batch.Frozen.cons_iff
+#print axioms HasseCounting.Stack.Replay.Batch.Frozen.pushed
+#print axioms HasseCounting.Stack.Replay.Batch.Frozen.pulled
+#print axioms HasseCounting.Stack.Replay.Batch.Frozen.popped
+#print axioms HasseCounting.Stack.Replay.Batch.Frozen.unary_runs
 #print axioms HasseCounting.Stack.Replay.Batch.accept_band
 #print axioms HasseCounting.Stack.Replay.Batch.readBand_ok
 #print axioms HasseCounting.Stack.Replay.Batch.read_produced_band
@@ -4639,6 +4671,19 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.band_move
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.read_move
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.read_drain
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.reach_frozen
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.FlatPass.append
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.CopySite.four
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.CopySite.row
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.marks_fixed
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Stable.marks
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Stable.empty
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Stable.copyOut
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.push_marks
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.CopySite.flat
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.tail_pass
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.DrainSite.flat
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.DoubleAt.flat
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.width_match
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.width_return
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.strict_returns
