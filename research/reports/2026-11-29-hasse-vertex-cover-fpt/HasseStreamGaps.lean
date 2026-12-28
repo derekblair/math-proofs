@@ -42,8 +42,11 @@ theorem complete_ranges (I : Input) (a b stop n : ℕ) (want : ℕ → ℕ) (xs 
         exact ⟨fun i h => ok i ((kept i).mp h).1,fun i h => ok i ((mem i).mp h).1⟩
     change (if (checkRanges I a b want (Issued.between stop holes) &&
       checkRanges I b a want holes) = true then some m else none) = some n ↔ _
-    rw [both]
-    split <;> rename_i pass <;> simp [pass]
+    split
+    · rename_i pass
+      exact (and_iff_left (both.mp pass)).symm
+    · rename_i miss
+      exact iff_of_false (by simp) (fun h => miss (both.mpr h.2))
 
 /-- A single whole-run stream and any valid decomposition into
 independently checked intervals agree on every proposed word function,
