@@ -904,7 +904,6 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDecisionCost \
         URMDecisionInput \
         URMMillInvoice \
-        URMDecisionUniform \
         URMDecisionMachine \
         URMDecisionTrace \
         URMDecisionTransport \
@@ -914,6 +913,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMSieveWalk \
         URMSieveScreen \
         URMSieveSession \
+        URMSieveInvoice \
+        URMDecisionUniform \
         URMDecisionSolver \
         URMSerialExact \
         URMBestOracle; do

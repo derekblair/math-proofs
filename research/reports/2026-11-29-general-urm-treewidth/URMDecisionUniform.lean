@@ -1,4 +1,4 @@
-import URMMillInvoice
+import URMSieveInvoice
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
 open Routing
@@ -9,7 +9,7 @@ open URMTreewidth Forest Forest.Stream Linker Linker.Allocation.Growth
 
 /-- Keep the earlier charges even if they overlap. This is a
 mathematical account evaluated on the named input. The last
-term includes both cell outputs on every executed block. -/
+term includes both cell outputs and every probe filter. -/
 def earlier {V : Type} [LinearOrder V] [Fintype V] (t B : ℕ) (td : NiceTD V)
     (a : Input V) (Q D : Finset (Sym2 V)) (selector : Bus (td.introEdges.card+1))
     (v : Question td.introEdges.card) :=
@@ -24,7 +24,7 @@ def earlier {V : Type} [LinearOrder V] [Fintype V] (t B : ℕ) (td : NiceTD V)
   let fee := match v with
     | .unrank i => invoice x n p.guard s selector (Pulse.cost m) (downFee m) (fun u => u.unrank i)
     | .rank M => invoice x n p.guard s selector (Pulse.cost m+4*m) (upFee m) (fun u => u.rank M)
-  additional n p.guard s+((clock+(added+(old+fee)))+Mill.sessionCost n p.guard s)
+  additional n p.guard s+((clock+(added+(old+fee)))+Sieve.session n p.guard s)
 
 def Account.charge (z : Account) (rest : ℕ) := z.receipt.transfer+(z.total+rest)
 
@@ -61,10 +61,10 @@ theorem uniform_decision :
   cases v with
   | unrank i =>
     refine include_decisions (k:=k) (t:=t) _ amount two ok cost (lo i) ?_
-    exact Mill.rest_le _ _ _ _ _ _ _ _ _ _ _
+    exact Sieve.rest_le _ _ _ _ _ _ _ _ _ _ _
   | rank M =>
     refine include_decisions (k:=k) (t:=t) _ amount two ok cost (hi M) ?_
-    exact Mill.rest_le _ _ _ _ _ _ _ _ _ _ _
+    exact Sieve.rest_le _ _ _ _ _ _ _ _ _ _ _
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.include_decisions

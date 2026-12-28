@@ -20,6 +20,7 @@ theorem decision_solver :
       let m := E.card
       let n := Nat.log 2 m+1+B
       let xs := Allocation.namedInput B td a Q D
+      let produced := (Handoff.named t B td a Q D).1.previous.result
       let ask := fun v : Question m => receive t B td.nodeCount (Fintype.card V) m
         xs (marks B) (sizeBits m k) (request v)
       let entry := fun v : Question m => Machine.build t B td.nodeCount (Fintype.card V)
@@ -28,6 +29,9 @@ theorem decision_solver :
         (∀ v, (ask v).receipt.answer.cell = record (cellLayout n m) y ∧
           within (ask v) (ask v).receipt.answer.paid ∧
           ∃ j, Trace (entry v) j ((ask v).receipt.transfer+(ask v).total) (ask v) ∧
+            Sieve.events (entry v) = Sieve.plan n produced.guard produced.program.value ∧
+            Sieve.Charged (entry v) j ((ask v).receipt.transfer+(ask v).total+
+              Sieve.session n produced.guard produced.program.value) (ask v) ∧
             interpret (entry v) 0 0 = (.halt (ask v),j,(ask v).receipt.transfer+(ask v).total) ∧
             (ask v).charge (earlier t B td a Q D (sizeBits m k) v)+j ≤
               ceiling degree t (xs.length+B+2)) ∧
@@ -42,7 +46,7 @@ theorem decision_solver :
               InverseOn (numbering E) z.project (fiber (bySize (uniqueAt G a u) k) Q D))) := by
   obtain ⟨degree,bound⟩ := uniform_decision
   refine ⟨degree,?_⟩
-  intro V ord fin t td G valid B a hw Q D k E m n xs ask entry
+  intro V ord fin t td G valid B a hw Q D k E m n xs produced ask entry
   obtain ⟨y,out,no,yes⟩ := storage_solver valid B a hw Q D k
   let prev := fun v : Question m => Storage.receiveBits t B td.nodeCount (Fintype.card V) m
     xs (marks B) (sizeBits m k) (request v)
@@ -58,7 +62,12 @@ theorem decision_solver :
     exact bill
   · obtain ⟨j,tr,halt,ticks⟩ := interpret_input t B td.nodeCount (Fintype.card V) m xs
       (marks B) (sizeBits m k) (request v)
-    exact ⟨j,tr,halt,(Nat.add_le_add_left ticks _).trans (bound valid B a Q D (sizeBits m k) v)⟩
+    have log : Sieve.events (entry v) = Sieve.plan n produced.guard produced.program.value :=
+      Sieve.named_events valid B a Q D (sizeBits m k) (request v)
+    have paid := Sieve.charged tr
+    unfold entry at log
+    rw [log] at paid
+    exact ⟨j,tr,log,paid,halt,(Nat.add_le_add_left ticks _).trans (bound valid B a Q D (sizeBits m k) v)⟩
   · obtain ⟨ok,best,counts,z,seen,inv⟩ := yes live
     refine ⟨ok,best,counts,z,fun v => ?_,inv⟩
     rw [same]
