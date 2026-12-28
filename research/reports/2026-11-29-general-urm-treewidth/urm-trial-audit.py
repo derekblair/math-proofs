@@ -338,7 +338,10 @@ def replay(lex):
     assert stats["script dimensions"] == stats["stack tags"] == 5723
     assert stats["script framing"] == 18735
     assert stats["script carry tests"] == stats["stack carry tests"] == 75647
-    assert stats["script controls"] == stats["script framing"]+stats["script carry tests"] == 94382
+    assert stats["script counts"] == 2171 and stats["script groups"] == 6499
+    assert stats["header reads"] == stats["header writes"] == stats["header tests"] == 8670
+    assert stats["script controls"]-stats["header tests"] == stats["script framing"]+stats["script carry tests"]
+    assert stats["script controls"] == 103052
     assert stats["script gates"] == stats["stack gates"] == 3122135
     for name in ("controls", "gates", "rows"):
         charges = [stats[kind+" writer "+name] for kind in ("raw", "collection", "link")]
@@ -350,15 +353,19 @@ def replay(lex):
     for name in ("reads", "writes", "controls"):
         stats["total "+name] = sum(stats[prefix+name] for prefix in
                                     ("", "table ", "stack ", "insert ", "script ", "writer "))
+    # The pop tests are already in script controls. The bit stack has
+    # its own transfers in addition to writing and reading the script.
+    for name in ("reads", "writes"):
+        stats["total "+name] += stats["header "+name]
     assert stats["bank reads"] == stats["bank writes"] == 1352374
     assert stats["peak bank bits"] == 36
     assert stats["peak raw bits"] == 26 and stats["peak code bits"] == 209
     assert stats["reads"]+stats["table reads"] == 2512644
     assert stats["controls"]+stats["table controls"] == 133807+stats["table carry tests"]
-    assert stats["total reads"] == (18575867 if lex else 18579927)
-    assert stats["total writes"] == (18655641 if lex else 18659701)
-    assert stats["total controls"]-stats["script carry tests"] == (17116512 if lex else 17121510)
-    assert stats["total controls"] == (17192159 if lex else 17197157)
+    assert stats["total reads"] == (18584537 if lex else 18588597)
+    assert stats["total writes"] == (18664311 if lex else 18668371)
+    assert stats["total writes"]-stats["total reads"] == stats["stored bits"]
+    assert stats["total controls"] == (17200829 if lex else 17205827)
     assert all(stats[k] for k in ("edge", "drop", "join", "add", "unused scans", "failed scans"))
     assert stats["emissions"] == 2042 and stats["different raw rows"] == 520
     assert all(stats[k] for k in ("raw ranks", "raw order", "raw both"))

@@ -55,11 +55,28 @@ class Block(NamedTuple):
                 self.raw.seal(), self.actions.seal())
 
 
+def read_list(pull, field, item, header):
+    """Save the unary marks above a stop bit. Nested items have their own stack."""
+    stack = [False]
+    header["writes"] += 1
+    while pull(1, field)[0]:
+        stack.append(True)
+        header["writes"] += 1
+    result = []
+    while True:
+        more = stack.pop()
+        header["reads"] += 1
+        header["tests"] += 1
+        if not more:
+            return result
+        result.append(item())
+
+
 def link_from_bits(api, writer, canonical_fields, b, data, depth, suffix, totals, encode, fetch):
     """Compile a node as soon as its two fields arrive, carrying the
     left child's clock into the right. No graph or schedule is consulted.
     """
-    pos, stats, payloads = 0, Counter(), Counter()
+    pos, stats, payloads, header = 0, Counter(), Counter(), Counter()
     d, h = (7*b+1).bit_length(), api.keys.key_limit(b).bit_length()
 
     def pull(n, field=None):
@@ -70,12 +87,6 @@ def link_from_bits(api, writer, canonical_fields, b, data, depth, suffix, totals
         if field:
             stats[field] += n
         return data[start:pos]
-
-    def unary(field):
-        count = 0
-        while pull(1, field)[0]:
-            count += 1
-        return count
 
     def row():
         nonlocal pos
@@ -95,7 +106,7 @@ def link_from_bits(api, writer, canonical_fields, b, data, depth, suffix, totals
 
     def actions(level):
         if level:
-            return [actions(level-1) for _ in range(unary("groups"))]
+            return read_list(pull, "groups", lambda: actions(level-1), header)
         edge, take = pull(2, "flags")
         code = list(pull(2*writer.v))
         assert edge or not (take or any(code))
@@ -106,7 +117,7 @@ def link_from_bits(api, writer, canonical_fields, b, data, depth, suffix, totals
         assert fuel > 0
         arity = {(0, 0): 0, (1, 0): 1, (1, 1): 2}[tuple(pull(2, "nodes"))]
         children = [visit(fuel-1) for _ in range(arity)]
-        raw = [row() for _ in range(unary("counts"))]
+        raw = read_list(pull, "counts", row, header)
         groups = actions(arity+1)
         jobs = []
         for refs, seeds in api.attach(children, groups):
@@ -135,19 +146,60 @@ def link_from_bits(api, writer, canonical_fields, b, data, depth, suffix, totals
     writer.pin(root[i][2] if i < len(root) else writer.off)
     assert data[pos:] == suffix
     framing = sum(stats.values())
-    assert framing <= pos and payloads["carry tests"] <= payloads["reads"] <= pos
+    marks = stats["counts"]+stats["groups"]
+    assert header["reads"] == header["writes"] == header["tests"] == marks
+    assert framing <= pos and payloads["carry tests"] <= payloads["reads"] <= pos-marks
     totals["script reads"] += pos
     totals["script framing"] += framing
     totals["script payload reads"] += payloads["reads"]
-    totals["script controls"] += framing+payloads["carry tests"]
+    totals["script controls"] += framing+payloads["carry tests"]+header["tests"]
     totals["script gates"] += payloads["tag gates"]+payloads["length gates"]
+    for key, amount in header.items():
+        totals["header "+key] += amount
     for key in ("tag gates", "length gates", "carry tests"):
         totals["script "+key] += payloads[key]
     for key, amount in stats.items():
         totals["script "+key] += amount
 
 
+def check_nested():
+    """Exercise all three join levels, including empty lists and long unary runs."""
+    groups = [g for k in range(3) for g in product(range(3), repeat=k)]
+    shapes = [s for k in range(3) for s in product(groups, repeat=k)]
+    shapes.append(((), (0,)*1024, (1024, 0), ()))
+    cases = 0
+    for shape in shapes:
+        expected = [[bytes((i+j+k) % 2 for k in range(n)) for j, n in enumerate(group)]
+                    for i, group in enumerate(shape)]
+        wire = MARK*len(shape)+STOP
+        for group in expected:
+            wire += MARK*len(group)+STOP+b"".join(MARK*len(xs)+STOP+xs for xs in group)
+        marks = 1+len(shape)+sum(1+len(g)+sum(n+1 for n in g) for g in shape)
+        assert marks+sum(map(sum, shape)) == len(wire)
+        for length in range(6):
+            for suffix in product(range(2), repeat=length):
+                bits = iter(wire+bytes(suffix))
+                header = Counter()
+
+                def pull(n, field):
+                    assert n == 1 and field == "groups"
+                    return bytes([next(bits)])
+
+                def read(level):
+                    if level:
+                        return read_list(pull, "groups", lambda: read(level-1), header)
+                    return next(bits)
+
+                assert read(3) == [[list(xs) for xs in g] for g in expected]
+                assert tuple(bits) == suffix
+                assert header == Counter(reads=marks, writes=marks, tests=marks)
+                cases += 1
+    assert cases == 11592
+    print("Nested header and suffix cases", cases)
+
+
 def main():
+    check_nested()
     # Different shapes, empty groups, repeated keys, and arbitrary tails.
     cases = 0
     for sizes in product(range(4), repeat=3):

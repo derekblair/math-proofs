@@ -336,8 +336,13 @@ def check(edges, bags, totals, storage=None):
     framing = sum(counts["script "+name] for name in
                   ("nodes", "counts", "dimensions", "groups", "flags"))
     assert counts["script framing"] == framing <= len(tape)
-    assert counts["script carry tests"] <= len(tape)
-    assert counts["script controls"] == framing+counts["script carry tests"] <= 2*len(tape)
+    # At each node the raw list and action list each contribute a stop
+    # and one mark per emission. Each nested group adds a mark and a stop.
+    headers = 2*(depth+stats["raw rows"]+nested)
+    assert counts["header reads"] == counts["header writes"] == counts["header tests"] == headers
+    assert headers+counts["script carry tests"] <= len(tape)
+    assert counts["header reads"]+counts["header writes"] <= 2*len(tape)
+    assert counts["script controls"] == framing+counts["script carry tests"]+headers <= 2*len(tape)
     assert counts["script gates"] <= stats["raw rows"]*frames.raw_price(b)
     counts["script writes"] = len(tape)
     if storage is not None:
