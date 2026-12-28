@@ -1,8 +1,73 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 72 · PARTIAL · Lean UNVERIFIED.** At 126 edges and forty incidences the written argument and Lean source allow at most six blanks, with at most eighteen private vertices for six blanks. At 128 edges and forty incidences five blanks allow at most twenty-two private vertices. Three fewer long-row combinations remain, giving 1,397 in source and 1,391 with §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
+**Tranche 73 · PARTIAL · Lean UNVERIFIED.** At 127 edges five or more blanks require at least forty incidences. Six blanks allow at most twenty private vertices for every incidence count. At 128 edges five blanks and 39 incidences require exactly twenty private vertices. Four fewer long-row combinations remain, giving 1,393 in source and 1,387 with §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-72) · [Checks](preprints/erdos151-h13/checks/README.md#three-exclusions-at-forty-incidences)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-73) · [Checks](preprints/erdos151-h13/checks/README.md#five-and-six-blanks-at-127-edges)
+
+## Tranche 73 (2026-12-28)
+
+The initial fetch of the PR branch matched the clean HEAD at `5d40a43164ce`. The fast-forward check found no intervening commits. No Lean invocation, build, installation or PDF render ran on xanthe. RamseyBlock19E37, RamseyBlock19E38 and the Pack modules are unchanged.
+
+### Four long-row exclusions
+
+Write t for blanks, p for private vertices and s for incidences. Each removed combination passed the external filter.
+
+* At 127 and 128 edges exclude (5,21,39). In `1100f4daa` and `331c23074`, [RamseySixDoubleBudget](lean/MathProofs/Erdos151/RamseySixDoubleBudget.lean) retains two weight bounds. On the six doubles, [nonadjacent triples](lean/MathProofs/Erdos151/RamseySixSeparate.lean) need too many contacts. For [adjacent triples](lean/MathProofs/Erdos151/RamseySixJoined.lean) count [walks through each side](lean/MathProofs/Erdos151/RamseySixJoinedCosts.lean) with the actual degree of every double. [RamseySixDoubles](lean/MathProofs/Erdos151/RamseySixDoubles.lean) combines the cases.
+* At 127 edges exclude (5,20,39). In `e4baa9924` and `8501c5a6a`, [RamseyEightDoubleSides](lean/MathProofs/Erdos151/RamseyEightDoubleSides.lean) counts contacts at both ends. [RamseyEightDoubleBudget](lean/MathProofs/Erdos151/RamseyEightDoubleBudget.lean) forces equality in the weight bound. [RamseyEightGain](lean/MathProofs/Erdos151/RamseyEightGain.lean) then requires degree eight outside the nine positive vertices. [RamseyOneTriple127](lean/MathProofs/Erdos151/RamseyOneTriple127.lean) obtains a degree sum of at least 55 on them against at most 54.
+* At 127 edges exclude (6,21,42). The [spare degrees](lean/MathProofs/Erdos151/RamseySixSpareRows.lean) in `8daae53c2`, [outside incidence](lean/MathProofs/Erdos151/RamseySixSpareCount.lean) in `20150a49a` and [common neighbors](lean/MathProofs/Erdos151/RamseySixSparePair.lean) in `1100f4daa` force two degree-six vertices. In `331c23074` their [neighborhoods](lean/MathProofs/Erdos151/RamseySixSpareFrame.lean) cover the seven triples and four closed blanks. [Coverage](lean/MathProofs/Erdos151/RamseySixSpareCoverage.lean) and the [remaining places](lean/MathProofs/Erdos151/RamseySixSpare.lean) in `8c78c465c` require three contacts where at most two fit.
+
+[RamseyBlankLimits](lean/MathProofs/Erdos151/RamseyBlankLimits.lean) in `0ca94be8e` states `five39_limit`, `five127_floor` and `six127_limit` for passing long layers independently of the open tests. The predicate `blankLimits` retains `fortyLimits`. For K₄-free hosts of order at least 63 satisfying H13, `Erdos151.bound_from_blank_limits` assumes `GapPocketTest`, `MarkSums.SparseAfterBlankLimits`, `MarkSums.EndpointTest 131 MarkSums.pairLoad131` and `MarkSums.EndpointTest 132 MarkSums.deep132`. Source adjustments in `e4baa9924`, `3bd328f56` and `ebd639328` share the deletion bound, separate the equality case and keep the outside incidence calculation polymorphic.
+
+| Edges | Tranche 72 | Removed (t,p,s) | Tranche 73 | With §§263–264 |
+| ---: | ---: | --- | ---: | ---: |
+| 126 | 401 | None | 401 | 400 |
+| 127 | 392 | (5,20,39), (5,21,39), (6,21,42) | 389 | 387 |
+| 128 | 309 | (5,21,39) | 308 | 306 |
+| 129 | 201 | None | 201 | 200 |
+| 130 | 94 | None | 94 | 94 |
+| Total | 1,397 | Four combinations | 1,393 | 1,387 |
+
+These are necessary conditions. The list still permits (5,20,39) and (6,21,41) at 128 edges. The six external exclusions have (t,p) = (8,15) with s = 41 at 126 edges, s = 40 or 41 at 127 and 128, and s = 40 at 129. Both searches of §255 remain external and the group calculation of §386 remains written only. At 131 and 132 edges the endpoint lists retain 31 and three combinations in source, or 28 and three with external exclusions.
+
+### Tranche 73 replay evidence
+
+All thirteen commands passed in the [checks directory](preprints/erdos151-h13/checks/README.md#five-and-six-blanks-at-127-edges) on xanthe with Python 3.14.4 and assertions enabled. Digests are SHA-256 of stdout. The last eleven match tranche 72. Lean imports no replay data.
+
+| Command | Digest |
+| --- | --- |
+| `python3 -IB blank_limits.py` | `8d7dca637ffc7d1d90bf87fe0d91e3954c0381f33d97078e965d3f2591a2aacd` |
+| `python3 -IB spare_pair.py` | `b88eb4b401dee0c69e963d40f102a873c12a772251cf9999c68a346653735007` |
+| `python3 -IB contact_prices.py` | `9a34f262c8b1c9696ecae1cbc9972a30a3a28a4b88fd52ddffbba64cb884bd5f` |
+| `python3 -IB seven_prices.py` | `499e4537d33fa2bce73d73682e52b7fcee2338373ae173954e2680915eb087a0` |
+| `python3 -IB forty_limits.py` | `83f4d08ebb07cecd571a866c04768302dddfbdd6e9cf199a62e2dfe2792c5b0c` |
+| `python3 -IB local_prices.py` | `c109b1869be639962284b3463932de725c51f18c876de85314185d8ce8d0f130` |
+| `python3 -IB six_places.py` | `f67edf7fd2d23790c94a9d99135e82c65fec67b14f41405fc8159c56ca9dd4fd` |
+| `python3 -IB six_matching.py` | `58ae1baa9a9f319dcc254f3352686f171ec2214d41df506f91d59dd84eee0213` |
+| `python3 -IB spare_rows.py` | `38d3a4dc5375656790927955bd24ca544195074ebcaf512ebd5190b92bec7532` |
+| `python3 -IB repeat_contacts.py` | `f2d96e0f62fd88b80f536f0b600d39ae3c0332af204f09c389187707badae215` |
+| `python3 -IB missed_pair.py` | `5e8b7e815602af16ec08d236e577c4b4d0a6e23cd61869303013d5ded9569f89` |
+| `python3 -IB seven_fork.py` | `820539fa106d3ebd3f16a032980fbf189310c3fdd315c83a151bcdfeae8c1725` |
+| `python3 -IB low_pairs.py` | `4293c4d2a192fbb1f2809a6743d56c2ee5c1b98e89a7df6f8f0b36da756c8893` |
+
+* [blank_limits.py](preprints/erdos151-h13/checks/blank_limits.py) in `3bd328f56` and `995ab1fd6` checks fourteen gain comparisons and 389 cases for one triple. The three cases reaching equality all fail the outside degree bound. For two triples it tests 160 nonadjacent cases, 39 adjacent ones and 21 choices of edge counts for four touched doubles. Separately it enumerates 5,789 labeled triangle-free graphs on six doubles with 84 pairs of neighborhoods up to permutation. Thirteen degree assignments require the final common-neighbor test and all fail. The inventory comparison with [forty_limits.py](preprints/erdos151-h13/checks/forty_limits.py) gives exactly the four removals in the table.
+* [spare_pair.py](preprints/erdos151-h13/checks/spare_pair.py) in `3bd328f56` checks 290 assignments of four units to the matching on seven triples. Eight survive the closed blank requirements. The 866 disjoint pairs of triple neighborhoods meeting both degree-six vertices use at least three contacts. Of the small-group profiles from [six_places.py](preprints/erdos151-h13/checks/six_places.py), 451 reach the last tests on places and coverage. None survives.
+
+### Pending coordinator verification for tranche 73
+
+**Lean UNVERIFIED.** The supplied status for the earlier `vb-179` build on bakkie had no verdict. That build predates this increment.
+
+The static scan of 2,100 family modules found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. Delimiters balance in the sixteen new modules. Two finite comparisons use `decide +kernel`. The import closure of `MathProofs.Erdos151.RamseyBlankLimits` contains the 2,039 family modules reached by RamseyFortyLimits and the sixteen additions, totaling 2,055.
+
+On bakkie use one fresh build per worktree at the project pins with Lean `-M49152`. Include `MathProofs.Erdos151.RamseyBlankLimits`, the [earlier targets](#pending-coordinator-verification-for-tranche-54) and the [preceding audit](#pending-coordinator-verification-for-tranche-72). Retain logs, timings, peak memory and exit codes. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms`, including private dependencies. Only `propext`, `Classical.choice` and `Quot.sound` are admissible.
+
+* Under `Erdos151.MarkSums.DoubleSides` check `six_delete` and `six_separate`. Under `SixJoined` check `charge`, `degree`, `cross`, `from_pair`, `two_side`, `to_pair`, `full`, `pair_limit`, `side_limit`, `arithmetic`, `four_sides` and `joined`. Under `SixDoubles` check `budgets`, `small_labels`, `joined_slots`, `support_degrees`, `impossible` and `exclude39`.
+* Under `Erdos151.MarkSums.EightDoubles` check `contact_cost`, `degrees`, `arithmetic`, `side_moment`, `charged_links`, `reserve`, `side_costs`, `gain_line`, `missed_two`, `outside_cost`, `impossible` and `exclude39`.
+* Under `Erdos151.MarkSums.SixBlanks.Spare42` check `closedSet`, `Data`, `separate`, `outside_four`, `Frame`, `Covered` and `covered`. Check the Data lemmas `four`, `low`, `need`, `partner`, `sees_four`, `isolated`, `large`, `room`, `force`, `shared`, `pair`, `full_row` and `frame`, and the Frame lemmas `nonfree`, `internal`, `contacts`, `matching` and `impossible`. Check `Erdos151.MarkSums.SixBlanks.exclude42`.
+* Under `Erdos151.MarkSums` check `five39_limit`, `five127_floor`, `six127_limit`, `blankLimits`, `SparseAfterBlankLimits` and `SparseAfterBlankLimits.reduce`. Check `Erdos151.bound_from_blank_limits` with all four hypotheses.
+
+### Tranche 73 manuscripts
+
+`5ffd431f2` adds §§438–449 to the main manuscript `paper.md`, `aa8f24096` updates the TeX supplement `active-transfers.tex` and `0dc857005` updates the index, proof map and replay instructions. Static checks found 223 page blocks, consecutive §§1–449, 35 consistent tables and seven references. The supplement has balanced braces, environments and math delimiters with 25 references resolving among eleven labels. All 114 local links on added lines resolve, including 49 section anchors. Both PDFs still cover §403. Coordinator builds through §449 and visual checks of page fit and glyphs remain pending.
 
 ## Tranche 72 (2026-12-28)
 
