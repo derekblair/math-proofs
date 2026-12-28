@@ -658,3 +658,27 @@ The independent calculation lists the linear extensions and all subsets of their
 A separate no-pair calculation opens flags one vertex at a time. On $k=1,2,3$ colours with $m=0,\ldots,4$ vertices apiece it recovers the Cartesian product of the $2k$ sets of register choices, 21,549 distinct assignments summed over the 15 cases. In the full finite verifier the twin subterm also retains all nine no-pair patterns. These are rows before root acceptance. Only the empty selection passes on the edgeless graph.
 
 **PARTIAL and UNVERIFIED.** See the [proof map](../../../lean/docs/hasse-jump.md#tranche-65-drafts), [paper](../../../preprints/hasse-jump-treewidth/paper.tex) and [bakkie handoff](../../../VERIFY-196.md#tranche-65-checks). The finite calculations do not establish the Lean statements or the proposed running times.
+
+## Tranche 66 replay
+
+**PARTIAL and UNVERIFIED.** Run `python3 -B jump_weighted_index_replay.py` here with assertions enabled. The [replay](jump_weighted_index_replay.py) compares signed optimum counts at annotation prefixes with an independent enumeration of permutations and all subsets of their bumps. It prepares named transitions once per term, keeps all ties for the unconditional clipped maximum at each key and rejects a negative charge at the fork that creates the pair. Child counts multiply and alternatives add. A separate two-by-three product checks all 127 prefixes through length six, including all one-bit overruns.
+
+The 12 terms use zero to four vertices. Cases include delayed links, both directions at a fork, twins, a repeated palette entry, a chain with and without a shortcut and a forced slot deletion. Each cover weight ranges over $-7,0,2,2^{96}+3$. Other entries have weight $2^{128}$. The four-vertex control has edges $0\to2$, $0\to3$, $1\to3$. If both sources and both sinks are used, the match from 1 forces deletion of $0\to3$.
+
+| Observation | Count |
+|---|---:|
+| Signed matrices | 156 |
+| Stored rows and incoming alternatives | 412 and 415 |
+| Dominated transitions and negative transitions at the clipped maximum | 20 and 223 |
+| Ties at zero and at positive optimum | 24 and 34 |
+| Optima above 64 bits | 74 |
+| Distinct matrix and prefix comparisons | 81,422 |
+| In-range zero replies and overlong prefixes | 64,959 and 1,256 |
+| Winning words decoded and ranked back from the matrix | 233 |
+| Nonzero ranks | 77 |
+| Slot squares checked | 1,014 |
+| Realizations containing extra bumps | 86 |
+
+The two original directions made 466 walks and 31,260 calls. Ranking the returned matrices made 15,630 additional calls. Testing 75 singletons yielded 370 masks and 148 addresses. The 27 diagonal entries were ignored. All 31 feasible words across the terms agreed even with the diagonal forced on. The recovered list had extra negative bumps in 46 cases and extra zero bumps in 46 cases, including six with both. None had extra positive bumps.
+
+The finite transition generator skips unsupported panels, failed capacities and open terminal forks. On three and four vertices it restricts requests to presentation arcs. It samples long prefixes along feasible words and their siblings. It does not run Lean, its compiler or the encoded packet machine. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-66-drafts), [paper](../../../preprints/hasse-jump-treewidth/paper.tex) and [bakkie handoff](../../../VERIFY-196.md#tranche-66-checks).

@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 65 is PARTIAL and UNVERIFIED.** The [new drafts](#tranche-65-drafts) describe which families always receive a minimum-width decomposition from a fixed cutoff rule. They also optimize arbitrary nonnegative edge weights on a supplied expression. The number of rows can grow as the vertex count to twice the palette size. See the [bakkie handoff](../../VERIFY-196.md#tranche-65-checks). The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 65. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
+**Tranche 66 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-66-draft) counts and indexes distinct maximum-weight required subsets for signed weights on a supplied expression. It includes a matrix decoder and list recovery. The query bound assumes a prepared numerical program. See the [bakkie handoff](../../VERIFY-196.md#tranche-66-checks). The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 66. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 65 draft) | `1d04e6a438aeb5511791fb86c32b6a694ec0a8c8eabf7bb1db9aefcd2810bec4` |
+| [paper.tex](paper.tex) (tranche 66 draft) | `72fc3b3f99004afd39018789370ae36fcbdb3b2746fefa722db1a9ff2595f9ce` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 28 December 2026, tranche 65 draft, math-proofs PR \#196},
+  note = {Preprint, 28 December 2026, tranche 66 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -470,3 +470,13 @@ The [machine bound](../../lean/MathProofs/HasseJump/ExpressionSynthesisTime.lean
 **Weighted search.** A colour can contain two vertices that have identical outside neighbours and different edge weights to them. Store the name of the exposed vertex in each direction. Charge a selected pair at the fork that first brings its endpoints together. Keeping the maximum per report and register assignment suffices for the optimum. With the listing fixed, the same pair bits break ties across presentations. For signed inputs the output is an optimal required subset. A realizing list can have additional negative bumps.
 
 **Limits.** The weighted bound counts candidates. It leaves arithmetic, record operations and pruning time uncharged. Even an edgeless term with $m$ vertices in each of $k$ colours can produce at least $(m+1)^{2k}$ stored rows before the root test. Only the empty selection passes there. This lower bound is specific to the table. The all-input exact-width problem within the stated time and fixed-parameter expression algorithms for general weights remain open.
+
+## Tranche 66 draft
+
+**PARTIAL and UNVERIFIED.** The [TeX](paper.tex) adds `sec:weighted-index` and `thm:weighted-index`. The PDF remains at tranche 42 pending the coordinator’s render. See the [proof map](../../lean/docs/hasse-jump.md#tranche-66-drafts), [finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-66-replay) and [verification plan](../../VERIFY-196.md#tranche-66-checks).
+
+On a two-element chain with cover weight $-1$, clipping makes both the empty set and the single edge optimal. Trimming after counting would count the empty set twice. The new table rejects negative edges as soon as their endpoints meet. It counts all ties for the original maximum, including alternatives using zero-weight edges.
+
+Each index identifies one maximum-weight **required subset** in the annotation order of a supplied expression. The program returns its matrix and one list realizing it. The list may have extra negative bumps. Ranking reads the selected matrix. The count at the empty prefix is independent of the presentation, while the ordering of indices can change.
+
+For each fixed palette the proposed numerical query bound is polynomial. The exponent may grow with the palette size. The proof assumes the packet and the relevant auxiliary lists have been prepared. The machine time for generating them from the expression and binary weights remains open.

@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 65.** The [new drafts](#tranche-65-drafts) characterize a family of tests for exact width recovery and bound a weighted expression table from above and below. The [handoff](../../VERIFY-196.md#tranche-65-checks) separates the solver, joint and full library audits. The last completed library audit covers tranche 21. The TeX includes tranche 65. The PDF still covers tranche 42.
+**PARTIAL and UNVERIFIED, tranche 66.** The [new draft](#tranche-66-drafts) counts signed winners on a supplied expression and gives both directions of indexing on selection matrices. Running times start with a prepared packet. The [handoff](../../VERIFY-196.md#tranche-66-checks) separates the solver, joint and full library audits. The last completed library audit covers tranche 21. The TeX includes tranche 66. The PDF still covers tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -1120,3 +1120,33 @@ In `HasseJump.Clique.Verifier.Weighted`, each key adds $2k$ optional vertex name
 | [WeightedBlocks](../MathProofs/HasseJump/WeightedBlocks.lean), [WeightedLower](../MathProofs/HasseJump/WeightedLower.lean) | `Blocks.presents` builds an edgeless term. `Blocks.realize_marks` pairs nothing and preserves every admissible register assignment. `Blocks.lower` gives at least $(m+1)^{2k}$ rows before acceptance when each colour occurs $m$ times. |
 
 [HasseJumpAudit](../HasseJumpAudit.lean) expects 612 project imports. Its `WeightedPortAudit` checks 69 declarations, five examples and one execution block. The bounds exclude machine costs, and the weighted pruning discards multiplicities. Fixed-parameter running time in the palette alone, weighted indexing, efficient generation of the earlier shared annotation program and the rank-width construction remain open.
+
+## Tranche 66 drafts
+
+**G4 · PARTIAL and UNVERIFIED.** In `HasseJump.Clique.Verifier.Weighted.Ties`, a winner is a feasible required subset maximizing the sum of its integer weights. The input expression presents a directed graph whose reachability is a strict order. The vertex and palette lists cover their types. An undirected Hasse expression can first be oriented with the order supplied. See the [paper](../../preprints/hasse-jump-treewidth/paper.tex), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-66-replay) and [bakkie checks](../../VERIFY-196.md#tranche-66-checks).
+
+### Keeping all ties
+
+Let $g(e)=\max(w(e),0)$ and $d(e)=\max(-w(e),0)$. For each prefix, count only selections that reach the global maximum for $g$ and have zero total debit. A best selection under the prefix alone can have too little gain.
+
+| Source | Draft result |
+|---|---|
+| [WeightedTight](../MathProofs/HasseJump/WeightedTight.lean), [WeightedDebits](../MathProofs/HasseJump/WeightedDebits.lean) | `Weighted.Draw.at_value` retains a passing maximum. `unary_child` and `fork_children` propagate retention to every child. `Charges.winner` evaluates gain and debit on the same parse and characterizes signed winners. |
+| [WeightedLedger](../MathProofs/HasseJump/WeightedLedger.lean), [WeightedSheet](../MathProofs/HasseJump/WeightedSheet.lean) | `book` uses unconditional maximum tables as filters. A single rejection cell absorbs failed comparisons and positive debits. `accounts` compares grouped multiplicities with a sheet of complete words. `Accounts.mass` bounds the total by two to the power of the local word length. |
+| [WeightedCompleteness](../MathProofs/HasseJump/WeightedCompleteness.lean), [WeightedSoundness](../MathProofs/HasseJump/WeightedSoundness.lean) | `survives` stores the word of each tight zero-debit derivation. `trace_cell` reconstructs such a derivation for every live word. `rows_bound` allows one more entry than the maximum table, independently of the weight range. |
+| [WeightedCount](../MathProofs/HasseJump/WeightedCount.lean), [WeightedProgram](../MathProofs/HasseJump/WeightedProgram.lean) | `count_eq` identifies the multiplicity with the number of distinct signed winners extending the prefix. `compile_works` and `ask_eq` implement all prefixes with one column and one acceptance bit per root cell. The whole-word sheet is only used in the proof. |
+| [WeightedIndex](../MathProofs/HasseJump/WeightedIndex.lean), [AnnotationIndex](../MathProofs/HasseJump/AnnotationIndex.lean) | `query`, `total` and `oriented_total` give the prefix and unconditional counts. The now public `Counter.zip_agrees` identifies a bit prefix with its decisions. `inverse` gives the two binary walks in the word order of the chosen term and palette list. |
+
+### From words to matrices and back
+
+The [leaf positions](../MathProofs/HasseJump/AnnotationProjection.lean) skip both panels at each earlier fork. `Verifier.project_eq` obtains the flags in numerical vertex order. [WeightedOutput](../MathProofs/HasseJump/WeightedOutput.lean) uses them to recover the selected matrix and a realizing extension in `output_spec`. Extra bumps are permitted. A signed winner can even force a list whose actual bump weight is negative.
+
+[AnnotationMasks](../MathProofs/HasseJump/AnnotationMasks.lean) goes in the opposite direction. Each question is the disjunction of fixed matrix entries. Testing singleton matrices gives the addresses. `Verifier.scan_eq` reads the whole word. [WeightedMatrix](../MathProofs/HasseJump/WeightedMatrix.lean) proves `number_output` at each valid index and `output_number` for every winning matrix. Equality concerns numerical index values and the represented relation. The order of annotations can vary across presentations.
+
+### Query costs after preparation
+
+For $n$ vertices, $s$ nodes, $k$ colours and a palette listing of length $b$, put $P=2^{k^2}$, $Z=4+R'(k)(n+1)^{2k}+1+P$, $A=Z^2P^2$ and $D=s(2b^2+2)$. [WeightedPacketSize](../MathProofs/HasseJump/WeightedPacketSize.lean) gives at most $12sA$ instructions and the explicit code bound `budget`. The offset list has $2n$ entries below $D$. There are at most $D$ masks with at most $n^2$ addresses apiece below $n^2$.
+
+[WeightedPacketTime](../MathProofs/HasseJump/WeightedPacketTime.lean) provides `prefix_time`, `index_time` and `After.fixed_palette`. The same bound applies to `output_time` and `number_time` with their extra inputs. Each machine is uniform. For each fixed $k$ the time is polynomial in $n+s+b+1$ and the additional request size. Its degree may depend on $k$. Generation of the packet, offsets and masks from coded inputs and fixed-parameter bounds for arbitrary weights remain open.
+
+The [full audit](../HasseJumpAudit.lean) expects 627 project imports. `WeightedIndexAudit` adds 94 pairs of statement and axiom queries, seven examples and two execution blocks.
