@@ -65,7 +65,8 @@ theorem Can.expand {f : X → List A} (p : Can M f) :
     Can M fun x => choicesOf (f x) := by
   have step : PTS M fun q : Unit × List (List A) × A => extendLists q.2.1 q.2.2 :=
     PTS.append' PTS.snd.fst'
-      (PTS.map₂ (F := fun q y => q.2.2 :: y) PTS.snd.fst' (PTS.cons' PTS.fst.snd'.snd' PTS.snd))
+      (PTS.map₂ (F := fun (q : Unit × List (List A) × A) y => q.2.2 :: y) PTS.snd.fst'
+        (PTS.cons' PTS.fst.snd'.snd' PTS.snd))
   obtain ⟨_,r⟩ := can_pts step
   have rev : PTS M fun xs : List A => xs.reverse := Frontier.pts_reverse PTS.ident
   have prep : Can M fun x => ((),([[]] : List (List A)),(f x).reverse) :=

@@ -6,7 +6,6 @@ import MathProofs.HasseJump.AnnotationCompare
 namespace HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire
 open HasseTreedepth Param
 
-open CountProgram.Distinct (keep)
 variable {M : CostModel} {A B X : Type} [Code A] [Code B] [Code X]
 
 def TestTime (M : CostModel) (p : Test A) :=
@@ -57,7 +56,7 @@ theorem time_entry : TestTime M sameEntry := by
 
 /-- The palette is carried as an environment throughout the reverse fold. -/
 theorem TestTime.keepList (h : TestTime M p) {l : ℕ → List A} (r : Can M l) :
-    Can M fun k => keep (p k) (l k) := by
+    Can M fun k => CountProgram.Distinct.keep (p k) (l k) := by
   have cmp : PTS M fun z : (ℕ × List A × A) × A => p z.1.1 z.1.2.2 z.2 :=
     h.use PTS.fst.fst' PTS.fst.snd'.snd' PTS.snd
   have step : PTS M fun z : ℕ × List A × A =>

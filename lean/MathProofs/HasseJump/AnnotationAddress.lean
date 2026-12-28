@@ -6,8 +6,6 @@ import MathProofs.HasseJump.AnnotationCompareTime
 namespace HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire
 open HasseTreedepth Param
 
-open CountProgram.Distinct (keep)
-
 variable {A I : Type} {k : ℕ} {p : Test A} {e : A → I}
 
 def locate (p : Test A) (k : ℕ) (xs : List A) (a : A) :=
@@ -30,13 +28,14 @@ theorem TestTime.locateTime [Code A] {M : CostModel} (h : TestTime M p) :
   have bit : PTS M fun z : (ℕ × List A × A) × A => p z.1.1 z.2 z.1.2.2 :=
     h.use PTS.fst.fst' PTS.snd PTS.fst.snd'.snd'
   have num : PTS M Bool.toNat := PTS.ident.recode fun _ => rfl
-  exact Certificate.pts_idx (PTS.map₂ (F := fun z x => (p z.1 x z.2.2).toNat)
+  exact Certificate.pts_idx (PTS.map₂ (F := fun (z : ℕ × List A × A) x => (p z.1 x z.2.2).toNat)
     PTS.snd.fst' (bit.comp num)) (PTS.const 1)
 
 abbrev Pool := ℕ × List (Entry ℕ) × List Mask
 
 def pool (k : ℕ) : Pool :=
-  (k,keep (sameEntry k) (entries k),keep (sameMask k) (masks k))
+  (k,CountProgram.Distinct.keep (sameEntry k) (entries k),
+    CountProgram.Distinct.keep (sameMask k) (masks k))
 
 theorem can_pool (M : CostModel) : Can M pool :=
   (can_pts PTS.ident).pair ((time_entry.keepList (can_entries M)).pair
@@ -57,12 +56,12 @@ def panelId (u : Pool) (p : Mask) := locate sameMask u.1 u.2.2 p
 
 theorem address_eq (x : Entry ℕ) :
     address (pool k) x = (reports k).addr (entryRead (colour k) x) := by
-  change locate sameEntry k _ _ = _
+  change locate sameEntry k (pool k).2.1 x = _
   rw [locate_eq (tests_entry (k := k)),pool_entries,Domain.addr]
 
 theorem panelId_eq (p : Mask) :
     panelId (pool k) p = (matrices k).addr (maskRead k p) := by
-  change locate sameMask k _ _ = _
+  change locate sameMask k (pool k).2.2 p = _
   rw [locate_eq (tests_mask (k := k)),pool_masks,Domain.addr]
 
 end HasseJump.Clique.Verifier.Sparse.Dense.Reader.Wire

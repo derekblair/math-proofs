@@ -25,17 +25,17 @@ theorem pairMap (h : RuleTime M r) :
 
 theorem rows (h : RuleTime M r) {xs : X × BaseData K → List (K × K)} (u : PTS M xs) :
     PTS M fun z => (xs z).map (Raw.relabel (r z.1).send) :=
-  PTS.map₂ (F := fun z => Raw.relabel (r z.1).send) u ((PTS.fst.fst'.pair PTS.snd).comp h.pairMap)
+  PTS.map₂ (F := fun z : X × BaseData K => Raw.relabel (r z.1).send) u ((PTS.fst.fst'.pair PTS.snd).comp h.pairMap)
 
 theorem extra (h : RuleTime M r) (b : Bool) :
     PTS M fun z : X × BaseData K => (r z.1).extra b z.2.1 :=
-  PTS.filter₂ (P := fun z ij => (r z.1).add b ij.1 ij.2)
+  PTS.filter₂ (P := fun (z : X × BaseData K) (ij : K × K) => (r z.1).add b ij.1 ij.2)
     (PTS.product' PTS.snd.fst' PTS.snd.fst') ((PTS.fst.fst'.pair PTS.snd).comp (h.add b))
 
 theorem base (h : RuleTime M r) :
     PTS M fun z : X × BaseData K => (r z.1).base z.2 := by
   have used : PTS M fun z : X × BaseData K => z.2.1.map (r z.1).send :=
-    PTS.map₂ (F := fun z => (r z.1).send) PTS.snd.fst' ((PTS.fst.fst'.pair PTS.snd).comp h.send)
+    PTS.map₂ (F := fun z : X × BaseData K => (r z.1).send) PTS.snd.fst' ((PTS.fst.fst'.pair PTS.snd).comp h.send)
   exact used.pair ((h.rows PTS.snd.snd'.fst').pair
     ((h.rows (PTS.append' PTS.snd.snd'.snd'.fst' (h.extra false))).pair
       (h.rows (PTS.append' PTS.snd.snd'.snd'.snd' (h.extra true)))))

@@ -56,7 +56,8 @@ private theorem combineMore_eq [DecidableEq I] (e : K → I) (o : Ops F)
     (f : G (K × Bool) → G (K × Bool) → G (K × Bool))
     (ih : ∀ s t, d (f s t) = o.mix (d s) (d t)) (s t : More G K) :
     letI := o.eq (I × Bool)
-    moreRead e d (combineMore f s t) = o.lift.mix (moreRead e d s) (moreRead e d t) := by
+    moreRead (G := G) (F := F) e d (combineMore (G := G) f s t) =
+      o.lift.mix (moreRead (G := G) (F := F) e d s) (moreRead (G := G) (F := F) e d t) := by
   letI := o.eq (I × Bool)
   refine Prod.ext (combineBase_eq e s.1 t.1) ?_
   change (((s.2 ×ˢ t.2).map fun z => f z.1 z.2).map d).toFinset =

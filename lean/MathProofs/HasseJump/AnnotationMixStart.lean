@@ -38,7 +38,7 @@ private theorem initialMore_eq [DecidableEq I] (e : K → I) (o : Ops F)
     (d : G (K × Bool) → F (I × Bool)) (f : Option (K × Bool) → G (K × Bool))
     (ih : ∀ a, d (f a) = o.start (a.map (marked e))) (a : Option K) :
     letI := o.eq (I × Bool)
-    moreRead e d (initialMore f a) = o.lift.start (a.map e) := by
+    moreRead (G := G) (F := F) e d (initialMore (G := G) f a) = o.lift.start (a.map e) := by
   letI := o.eq (I × Bool)
   refine Prod.ext (initialBase_eq e a) ?_
   let add := fun b : Bool => o.start ((a.map e).map fun i => (i,b))
