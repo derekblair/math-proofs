@@ -89,6 +89,17 @@ private theorem argument_size :
     self.mono fun _ => Nat.le_add_left _ _
   exact ((PolyIn.comp (f := Prod.fst) input_size first).add second).add (PolyIn.const 1)
 
+/-- One shared template even when the postprocessor makes several
+different queries. The postprocessor also has the source order. -/
+theorem post_time {f : (PosetCode × Guarded.Template) × A → B} (h : PTS M f) :
+    ∃ (t : Source × A → ℕ) (C e : ℕ),
+      M.Runs (fun x : Source × A => f ((x.1.1.code,template x.1.1 x.1.2),x.2)) t ∧
+      ∀ x, t x ≤ C * (Guarded.factor x.1.1 * (extent x.1 + csize x.2 + 1))^e :=
+  pipeline (P := fun x : Source × A => x.1.1) (W := fun x => x.1.2)
+    (post := fun q => f ((q.1.1.1.code,q.2),q.1.2)) PTS.fst.fst' PTS.fst.snd'
+    argument_size ((((PTS.fst.fst'.fst'.comp pts_posetCode).pair PTS.snd).pair
+      PTS.fst.snd').comp h)
+
 def prefixCount (src : Source) (bits : Word) :=
   Guarded.count (template src.1 src.2) bits
 
