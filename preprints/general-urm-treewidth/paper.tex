@@ -4832,6 +4832,129 @@ and the returned counters. The per-operation interpretation
 above is a written argument. A proof connecting a complete
 physical execution trace to these counters remains open.
 
+\paragraph{Delivering six words (unverified Lean draft).}
+The program producer has already emitted the program, guarded
+bank and two masks. Use four separate transfers for them and
+two more for the unary word for $B$ and the histogram selector.
+In each transfer generate the two tracks described above, run
+the memory scanner and discard its spare copy. On a word of
+length $d$ the charge becomes
+\[
+ D(d)=49\binom{d}{2}+126d+7.
+\]
+Indeed, dropping the spare costs $3d+1$. Reserve a further $4d$
+on each mask and on the selector for their two ordered endpoints.
+The receiver keeps the ordered readback. Its remaining input is
+one request, either an index word or a matching word.
+
+Let $R$ be the named input length plus $B+2$ and $Y$ the sum
+of the earlier charges, including the preceding controller
+allowance. The program and guard together fit the serial invoice
+on either branch. In particular the program is already written
+when the guard fails. The dense input covers $H\ge m$, so all
+six lengths are at most $u=R+Y$. The total transfer charge is
+at most $150u^2+768u+42$, using
+$\binom{d}{2}\le d^2/2$. This estimate includes construction
+of the unary memory commands for these six transfers.
+
+\paragraph{Reading fields on six heads (unverified Lean draft).}
+For one field use heads for the timer, unread source, saved
+prefix, renewed timer, reversed word and ordered word.
+The top of the live stack is the next bit popped. A pop leaves
+a cell on the free side and a push reuses that cell if present.
+Exhausting the timer changes the control from gathering to
+delivery. Exhausting the reversed word halts it. During gathering
+the number of remaining transitions is twice the remaining
+timer length plus the reversed length plus two. During delivery
+it is the reversed length plus one. Each transition decreases
+this quantity by one. Thus a field of width $d$ on $a$ available
+source bits takes $2d+2$ transitions and costs exactly
+\[
+ 17d+2-4\max(0,d-a).
+\]
+Each missing position saves the difference between a pop followed
+by a push and a failed test. Padding still produces a bit and
+a renewed mark. Count even the cells on the free sides. Adding
+four times the remaining timer length and once the reversed
+length to that count gives a nonincreasing quantity. From
+fresh heads the footprint at each pause is therefore at most
+the length of the saved and unread source together plus $5d$.
+
+For a probe copy the required mask. Use each copied bit,
+regardless of its value, to start one socket read. Exchange
+the timer heads after each field and turn its ordered word onto
+a common stack. The same heads work with arbitrary old bits on
+their free sides. Turning the saved source back restores the
+original bank. Turning the stack onto the destination gives
+the complete padded prefix in order. For $k$ rows the batch costs
+at most $k(32d+6)+3$ and uses at most $7kd$ additional cells
+at exit. Each row costs at most $22d+6$ before the two final
+turns. Its new cells number at most $5d$, and the two turns
+add at most $2kd$ in total. With $k=m$ and $d=n+3$ the copy
+and batch cost at most $32H+24m+6$. Even adding $5H$ for
+timer renewal during conditioning and $3H+1$ for release
+fits $64(H+1)$. The mask update itself retains its serial charge.
+
+\paragraph{A session on bit strings (unverified Lean draft).}
+After delivery the session takes no numeric dimensions. In
+particular, the widths of the operands, selectors, register
+file and arithmetic fields are absent from its interface.
+It measures the force word and uses the same guard and length
+recovery as before. On rejection it emits the disabled word
+and returns no index result. On success it reads the flags
+and both triples of fields directly. During a sweep retain
+the first selected row as a complete bit string and continue
+to the end of the selectors. The first hit determines the
+answer by the switch recurrence. A fresh register sweep
+gives register hits priority. A socket hit replaces the live
+bit and score, preserving the seed histogram. A bypass reads
+the required bit, retaining both data fields before inverting
+the live bit. These rules apply to arbitrary selector patterns.
+
+For arithmetic remove two marks from a copy of the socket
+timer. Read that many score positions following the live bit.
+The remaining suffix is the histogram. The serial operations
+on these three strings produce both alternatives. Assemble
+the chosen word and push it in register order. Induction on
+the block timer gives the earlier answer bits, unread suffix,
+restored tapes and original read and write counts, even for
+short inputs. On a program of the assembled length the suffix
+is empty. Keep a copy of the answer while extracting the target
+score. For every subsequent decision retain copies of the
+target and selector, read the marker, prepare the exclusion
+masks, run a conditioned evaluation, and filter its answer.
+The subtraction carry or the next matching bit selects the
+mask update. Induction on the decision tape gives the earlier
+index result in either direction. Thus the raw outputs satisfy
+the optimum, size histogram and restricted inverse statements
+under the same hypotheses.
+
+Sum the six-head costs of the program and file reads along
+the block states. Before the terminal pin, the first $j$
+blocks use $7j+3jm+j(j-1)$ fields. With the pin the sum of
+these charges is at most $17A'+2(7r+3+O)$, already within $U$.
+For additional routing use $F(d)=18d+3$ and
+\[
+\begin{aligned}
+ L(d)&=F(d)+4+(17d+2)+3(3d+1)+6,\\
+ J&=5L(n+3)+5F(c)+6(12c+4)+8(3c+1)+20.
+\end{aligned}
+\]
+Here $L$ allows a timer copy, two removed marks, a score read,
+three drains and flag handling. Per block allow two socket
+conversions and two arithmetic splits. The terminal allowance
+also covers extracting the target or probe score. The other
+terms provide copies, assembly passes, releases and control,
+including the extra rank initialization. Since $n+3\le c$,
+$J\le512(c+1)$. With disposal and latch tests the extra
+allowance per evaluation is $(r+1)J+3A'+2O\le9U$.
+It is used $m+1$ times on acceptance and zero on rejection.
+If the earlier sum has common degree $k$, the six transfers
+and this allowance fit degree $2(k+280)+20$ by the square
+and constant factor estimates above. This last comparison
+bounds allowances. Generating and charging a single execution
+trace through all the stages remains open.
+
 The unit per visit leaves work unmeasured. Outside the serial
 passes the circuits still assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
@@ -5174,6 +5297,27 @@ controller loops used 540,464,634 operations against an
 allowance of 1,426,671,104, excluding the separate bank,
 marker and earlier charges. These tests reuse the assembler,
 serial arithmetic, switches and mask routines.
+
+A separate check delivered all 511 words of lengths zero
+through eight in both modes. On 18 named sessions it tested
+108 channels. For 96 short channels it compared with the
+bit scanner. For the 12 longer programs it replayed logical
+accesses using unary lengths. A field check exercised 7,154
+reads with stale cells and 10,108 selector cases including
+4,850 with several hits. In 630 arbitrary programs and eight
+assembled evaluations the raw words agreed with the integer
+interpreter at every register and at the final pin.
+
+The physical batch replay passed 15,240 cases, including
+3,844 with padding and 7,620 with a nonempty destination.
+Another 10,394 cases checked conditioning. On nine named
+inputs the raw session made four guard rejections and 22
+accepted walks in eleven round trips. These included a
+negative optimum and six round trips with strict restrictions.
+All 40 probe counts agreed with enumeration. Their bank copy,
+replay, renewal allowance and release totalled 22,872 against
+35,328 reserved. These replays share the producer, arithmetic
+and earlier references. They give finite evidence only.
 
 A further replay evaluated the canonicalization circuit on all
 27,386 raw rows of fourteen nonempty small dimension triples.
@@ -5567,7 +5711,8 @@ position generation, forward ranking and the shared guarded solve,
 serial arithmetic, conditioned bank changes and the packed field pass,
 generation and replay of bounded row traces, instruction count recovery,
 guard inference, timer renewal, block boundary storage,
-raw bank updates and marker retirement,
+raw bank updates, marker retirement, generated delivery of six words,
+six-head field reads, physical bank replay and both bit-string walks,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
