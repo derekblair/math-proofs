@@ -1698,6 +1698,16 @@ class ReceiptTests(TestCase):
             result = subprocess.run([exe], input=chr(10).join(data), text=True, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
 
+    def test_live_div_gaps(self):
+        from check_div_receipts import predictions
+        check = driver["check_div_gaps"]
+        rows = list(predictions())
+        check("\n".join(rows))
+        for broken in (rows[:-1], rows[::-1], rows + rows[:1],
+                       [rows[0].replace("793.", "794."), *rows[1:]]):
+            with self.assertRaises(ValueError):
+                check("\n".join(broken))
+
     def test_div_receipts(self):
         from check_div_receipts import coordinates, record, schedule, slices, validate
         plan = list(schedule())

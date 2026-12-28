@@ -484,6 +484,9 @@ import HasseObserveGaps
 import HasseGuideObservation
 import HasseDoubleWords
 import HasseDoubleLanes
+import HasseUnitDivision
+import HasseDivisionSchedule
+import HasseDivisionGap
 import HasseWidthMatch
 import HasseCubeCoverage
 import HasseAdjacentChecks
@@ -953,6 +956,9 @@ open Lean
     `HasseGuideObservation,
     `HasseDoubleWords,
     `HasseDoubleLanes,
+    `HasseUnitDivision,
+    `HasseDivisionSchedule,
+    `HasseDivisionGap,
     `HasseWidthMatch,
     `HasseCubeCoverage,
     `HasseAdjacentChecks,
@@ -5210,3 +5216,12 @@ end
 #print axioms HasseCounting.Stack.Minor.ParallelBits.loop_eq
 #print axioms HasseCounting.Stack.Minor.ParallelBits.run_eq
 #print axioms HasseCounting.Stack.Minor.ParallelBits.combine_fields
+
+#print axioms HasseCounting.Stack.Replay.Columns.unit_div_word
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.address
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.local_word
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.totals
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.live
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.increasing
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.endpoints
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.checked

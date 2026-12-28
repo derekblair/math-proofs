@@ -65,6 +65,7 @@ import HasseStrictWidth
 import HasseStrictObservation
 import HasseGuideObservation
 import HasseConstantSpan
+import HasseDivisionGap
 import HasseEventStop
 import HasseEventHalt
 import HassePairedWordRuns
@@ -3101,6 +3102,19 @@ def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ)
     let dir := if forward then "F" else "R"
     IO.println s!"PairedScan {pos} {dir} {z} {failAt} {start} {i} {scan} {csv words}."
     let div := !(read (if sample then slot .g else lag .quo) point.state.stacks).isEmpty
+    if entering && sample then
+      -- Test the entire interior on the live file. This grouped test
+      -- makes no change to the list of individually issued positions.
+      let t := k/4
+      let lo := pos+1
+      let hi := failAt-radius
+      let post := (point.observe 1).1
+      unless div && k%4 == 0 && decide (t < 49) && w == DivisionGaps.width &&
+          start == DivisionGaps.entry t && i == DivisionGaps.row t && scan == DivisionGaps.scan t &&
+          lo == DivisionGaps.left t && hi == DivisionGaps.right t &&
+          DivisionGaps.accepts post t do
+        throw <| IO.userError s!"sample division gap failed after {pos}"
+      IO.println s!"PairedDivGap {t} {lo} {hi} {start} {i} {scan} 793."
     if entering then
       passes.modify fun ps => ⟨start,if sample then 1 else 3,div⟩ :: ps
     let past := start + w*(if div then 4*w+5 else 2*w+3) + 1

@@ -855,6 +855,12 @@ def check_events(output, *, full):
     check_formulas(output, "PairedEvents", event_rows(full), count=1203 if full else 88)
 
 
+def check_div_gaps(output):
+    """All 49 sample divisions precede both stopping times."""
+    from check_div_receipts import predictions
+    check_formulas(output, "PairedDivGap", predictions(), count=49)
+
+
 def check_scans(output, *, full):
     """Each pass must have one ordered window per scan direction and stage."""
     from check_paired_scans import predictions
@@ -964,6 +970,7 @@ def check_replays(output):
     check_focus(output, full=full)
     check_events(output, full=full)
     check_scans(output, full=full)
+    check_div_gaps(output)
     check_boundaries(output, full=full)
     check_issued_ranges(output, full=full)
     check_gap_replay(output, full=full)
