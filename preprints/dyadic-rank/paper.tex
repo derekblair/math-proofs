@@ -18733,4 +18733,761 @@ schedule resolves the unrestricted fast profile bound.
 All sources in Sections 376--389 await a fresh Lean build
 and audit.
 \endgroup
+
+\page{A short program for every odd prime}
+\begingroup\small
+Sections 390--407 give a partial result. The Lean sources
+await a fresh build and audit. We separate the length of an
+available program, the cost of running it and the cost of
+constructing it. The last cost remains open.
+
+\head{Setting.}
+Use loopless lists $N$ on $n$ vertices and count their raw
+entries with multiplicity in $e$. The matrix $A$ records
+membership, so a repeated entry does not change an edge.
+Use a fixed order of depth $d$ as in Section 1, and suppose
+that both directed sibling ranks over $\Q$ are at most
+$r\ge1$. For $p\ge3$ put
+\[
+ w=14/5,\quad a=\lfloor p/2\rfloor,\quad
+ T_r=\left\lceil r^{p-a/5}\right\rceil,\qquad
+ Q_r=er+(n+1)T_r .
+\]
+There are $s=(2+p)n$ input sites, one for each role and
+vertex. The polynomial is the sum over injections with
+two endpoints and $p$ distinct labelled middles. Its terms
+are products of the corresponding site variables.
+
+\head{Length and playback.}
+For every odd prime $q\le2^b$ there exists a simple register
+program of length at most $Q_r C(d,p,b)$ for this polynomial
+on arbitrary dual inputs over the prime field. Section 400
+gives $C$ explicitly. For fixed $p$ it is polynomial in $d,b$.
+There is no incidence test. Given such programs the stacked
+machine recovers all signed entries with one forward and
+one reverse pass per prime. Sections 401--405 price these
+passes, screening, joint reconstruction and a packed output.
+
+The key difference from Section 384 is the order of summation.
+At a cut we sum over each shore before pairing the results.
+When the product of the feature dimensions is too large for
+a direct expansion, a fast matrix product forms the tables
+of shore sums. The proof selects programs by existence.
+It gives no time estimate for finding or numbering them.
+\endgroup
+
+\page{Paying once for a family of expressions}
+\begingroup\small
+Fix a set $I$ of input sites and a commutative ring $K$.
+Use the ring of functions $(I\to K)\to K$ with pointwise
+operations. A single formula now describes the same result
+at every input. Call the literals and ordered binary nodes of
+a formula its keys, as in Section 382. Inputs need no keys.
+
+\head{Relative price.}
+Given a finite set $U$ of keys, a function $f$ has price
+at most $c$ over $U$ if a formula for $f$ using only the
+literals $-1,0,1$ has all keys in $U\cup W$ for some
+$|W|\le c$. In particular a zero price still requires a
+formula for the function. When the pool starts empty every
+key of the final formula must be accounted for.
+
+Two functions of prices $c_1,c_2$ over the same pool can be
+added or multiplied for $c_1+c_2+1$, by taking the union of
+the two extra sets and inserting one node. Subtraction
+uses multiplication by $-1$ and addition. A sum or product
+of $l$ terms of price $c$ costs at most $1+l(c+1)$ including
+the initial zero or one.
+
+\head{Reuse.}
+Suppose that a finite family indexed by $j$ can be made
+available over $U$ by purchasing $W_j$ of size at most $c_j$
+for each $j$. The union has size at most $\sum_j c_j$.
+Each member is then available at zero additional price.
+This argument also applies when a member is itself a whole
+table. Release the union after pricing the consuming formula
+by adding its cardinality to the latter price.
+
+\head{Field constants.}
+For $0\le z<2^b$, start at zero, multiply the prefix by
+$1+1$ at each binary digit and add one at an odd digit.
+At most $4b+1$ keys suffice. This prices the constant lift of
+each field element into dual numbers, including coefficients
+formed by division in the field. Finding those digits is
+separate from evaluating the formula.
+\endgroup
+
+\page{Two contributions from a directed cut}
+\begingroup\small
+For a middle row $z$ and a vertex set $D$ write
+$P_D(x,y)=\sum_{v\in D} A_{xv}z_v A_{vy}$. At an interval
+$I=X\cup Y$ suppose a sum of $k$ outer products represents
+$P_{I^c}$ on $I\times I$. The root starts with $k=0$.
+
+\head{Factoring the adjacency block.}
+Let $i=\rk_{\Q} A[X,Y]$. The screened host of Section 379
+supplies $i$ terms at its good primes. Alternatively, mask
+the integer adjacency matrix to $X\times Y$ and scan the rows
+directly modulo $q$. At pivot $(u,v)$ of a residual $B$,
+subtract $B_{\cdot v}(B_{u\cdot}/B_{uv})$. This clears the
+pivot row, preserves cleared rows and decreases rank. The
+residual vanishes at the end. Every nonzero minor modulo $q$
+lifts to a nonzero rational minor, so at most $i$ terms are
+needed, even if a rational pivot disappears.
+
+\head{Location of the middle vertex.}
+Write the field factors as $u_j v_j^T$, lifted to the
+function ring. For $x\in X,y\in Y$ the two new contributions are
+\[
+\begin{aligned}
+ P_X(x,y)&=\sum_j
+ \left(\sum_{t\in X\cap N(x)}u_j(t)z_t\right)v_j(y),\\
+ P_Y(x,y)&=\sum_j u_j(x)
+ \left(\sum_{t\in Y:\,y\in N(t)}v_j(t)z_t\right).
+\end{aligned}
+\]
+Together with the inherited terms these give the full walk
+with at most $k+2i$ terms. The second display for $P_Y$
+also holds for $y\in X$. Restrict it and the inherited terms
+to $X\times X$ to descend with width at most $k+i$.
+Interchange $X,Y$ and factor the opposite block separately
+to descend into $Y$. No symmetry is used.
+
+If a middle value costs $h$ keys, each side coordinate at $x$
+costs at most
+$c_x=(1+\deg^+(x)+\deg^-(x))(4b+1+h+3)$, also after
+restriction. Both degrees count support. Thus $\sum_x c_x$
+is at most $(n+2e)(4b+1+h+3)$.
+\endgroup
+
+\page{Two elementary ways to contract a rectangle}
+\begingroup\small
+At one oriented split let $S=|X|+|Y|$ and
+$m=\sum_{x\in X\cup Y} c_x$. Suppose the collision leaf has
+$l\le p$ middle rows. For each row write its walk as a sum
+of at most $R$ products on this rectangle, $R\ge1$. Buy all
+side coordinates once for at most $mpR$ keys. Write $u,v$
+for the two endpoint inputs.
+
+\head{Tuple expansion.}
+A tuple $j$ chooses one product from each row. Let $f_j(x)$
+and $g_j(y)$ be the products of the chosen side coordinates.
+The desired sum is
+\[
+ \sum_j \left(\sum_{x\in X}u_x f_j(x)\right)
+        \left(\sum_{y\in Y}v_y g_j(y)\right).
+\]
+An empty list of rows has one tuple. An empty strip in a
+nonempty list gives no tuples. There are at most $R^p$ in
+all cases. After the coordinate purchase the price is at most
+$SR^p(p+3)+4R^p+1$. This formula avoids an explicit product
+$u_xv_y$ for each pair.
+
+\head{Dot products.}
+Alternatively compute every walk entry by its dot product
+of length at most $R$, multiply these entries and the two
+endpoint inputs, then sum over the two shores. The additional
+price is at most
+\[
+  1+|X|\bigl(2+|Y|(4+p(2R+2))\bigr)
+  \le (S+1)^2R(4p+10).
+\]
+Hence with $V(S,R)=\min(R^p,(S+1)R)$ a uniform price is
+\[
+                   mpR+(S+1)V(S,R)(4p+10).
+\]
+The choice depends only on dimensions. At each split the
+two oriented rectangles and the two diagonal subproblems
+partition the sum. Three additions suffice. A terminal
+interval of size at most one contributes zero because equal
+endpoints are forbidden.
+\endgroup
+
+\page{A condition using the ranks along a branch}
+\begingroup\small
+First use the screened host and Section 393 without a fast
+product. Let $i,j$ be the rational ranks in the directions
+$X\times Y$ and $Y\times X$. Start with $k=0$ and assign
+$\lambda(I,k)=1$ at remaining depth zero. At every split put
+\[
+\begin{aligned}
+ \lambda(I,k)={}&\lambda(X,k+i)+\lambda(Y,k+j)+3\\
+ &+(S+1)\bigl(V(S,k+2i+1)+V(S,k+2j+1)\bigr).
+\end{aligned}
+\]
+The extra unit in each width admits zero ranks. Continue to
+the full prescribed depth even for empty intervals.
+Write $\lambda$ for the root value, $R=(d+2)r$ and
+$J=(2d+12)(d+2)^p$. Each width is at most $R$. The price
+of a single terminal contraction in the collision recursion is
+at most
+\[
+     2d\Bigl(\sum_x c_x\Bigr)pR + (4p+10)\lambda.
+\]
+Indeed the two directions at a level together pay at most
+twice the coordinate price of the full vertex set.
+
+\head{Uniform estimate.}
+If every local volume is at most $H\ge1$, a subtree of
+remaining depth $u$ has
+\[
+ \lambda(I,k)+5H\le(2uS+6\cdot2^u)H.
+\]
+For the step sum the child inequalities and use
+$3+2(S+1)H+5H\le 2SH+10H$. At depth zero use $1\le H$.
+Taking $H=V(n,R)$, using $2^d\le2(n+1)$ and
+$V(n,R)\le(d+2)^p V(n,r)$ for $p\ge1$, gives
+$\lambda\le(n+1)V(n,r)J$.
+
+\head{A smaller test.}
+For $p\ge3$ it suffices for $\lambda\le Q_rJ$ that every
+split with $(S+1)R>(d+2)^pT_r$ have both ranks at most
+$a_0\ge1$ with $a_0^p\le T_r$. Such a split has only
+ancestors subject to the same restriction. Below the cutoff
+the direct estimate suffices for the entire subtree.
+\endgroup
+
+\page{The collision recursion and the elementary bound}
+\begingroup\small
+Use Section 379 in the function ring. At a stage with $j+1$
+remaining internal roles, first keep the head row and recurse
+on the tail. Subtract the sum of $j$ calls in which the head
+row is multiplied into one remaining row. The tail images
+are distinct, so a collision with the head selects a unique
+tail image. Looplessness rules out middle images equal to
+either endpoint. This gives the injection polynomial.
+
+\head{Cost of the recursion.}
+A merge replaces a coordinate price $h$ by at most $2h+1$.
+Starting from input leaves take $h=2^p-1$ in Section 392.
+For terminal price $U$ the price after collision removal is
+at most $(U+1)f_p$, where
+\[
+             f_0=1,\qquad f_{j+1}=(j+1)f_j+j+4 .
+\]
+This allows a zero seed, additions, a minus-one literal and
+the operations for subtraction. It requires no sharing across
+different terminal calls.
+
+\head{Result for the elementary program.}
+Let $g=4b+1+h+3$ and $D_0=4dp(d+2)g$. For $p\ge1$ put
+$Q'=er+(n+1)V(n,r)$. Since $r\le V(n,r)$,
+$(n+2e)r\le2Q'$. Section 394 and the final two instructions
+of Section 382 give length at most
+\[
+             Q'\bigl((D_0+J(4p+10)+1)f_p+2\bigr).
+\]
+For $p\ge3$ replace $Q'$ by $Q_r$ whenever
+$\lambda\le Q_r J$. This includes $(n+1)r\le T_r$.
+The same substitutions work in the packed profile price
+below using the screened widths and divisor of Section 381.
+
+For the bipartite family of Section 384 we may use
+$Q'=4pm+(n+1)2^p$ as an upper bound, in any order.
+For fixed $p$ the quadratic list of endpoint keys is no
+longer necessary. Section 406 gives a different family on
+which the local test is too expensive.
+\endgroup
+
+\page{All outputs of a rank-48 product}
+\begingroup\small
+Now work directly over each odd prime with the factors of
+Section 392. Use the rank-48 identity of Section 41.
+For each of the 48 products there is a left and right
+linear form in the sixteen input blocks. Divide every
+output coefficient by sixteen in the field, then lift all
+coefficients to the constant functions on dual inputs.
+The integer tensor identity gives coefficient one for
+$A_{ik}B_{kj}$ in output $(i,j)$ and zero for every other
+pair of input cells. The lifted identity needs only addition
+and multiplication in the function ring.
+
+\head{One square.}
+Assume the two input tables are available in the pool of
+Section 391. For side $4^m$ let $F_m$ bound the extra keys
+needed to make every entry of the product available in one
+enlarged pool. A scalar product costs one key. For side
+$4^{m+1}$ each mixture of sixteen inputs costs at most
+$1+16(4b+3)\le64(b+1)$ per cell. Buy the two mixtures
+and one child square for each of the 48 children. Each parent
+cell then costs at most $1+48(4b+3)\le192(b+1)$. Thus
+the nonrecursive part is at most
+\[
+ (48\cdot2\cdot64+16\cdot192)(b+1)16^m
+ =9216(b+1)16^m .
+\]
+Every output block can reuse the same child entry. Charging
+the child once per output would destroy this recurrence.
+
+\head{An explicit allowance.}
+Set $F_0=1$ and $F_{m+1}=48F_m+20000(b+1)16^m$.
+Induction gives
+\[
+       F_m+625(b+1)16^m=48^m(1+625(b+1)).
+\]
+We use the looser $F_m\le48^m\,10000(b+1)$ throughout.
+The construction counts distinct expression keys, including
+all field constants. It does not require a gate for division.
+\endgroup
+
+\page{A rectangular grid of purchased squares}
+\begingroup\small
+For a side $D\ge1$ write $c_D(x)=\lceil x/D\rceil$ and
+$m=\lceil\log_4 D\rceil$. A product of an $x$ by $z$ table
+and a $z$ by $y$ table admits the simultaneous price
+\[
+\begin{aligned}
+ K_b(D)&=48^m\,10000(b+1)+2D^2,\\
+ G_b(D,x,z,y)&=c_D(x)c_D(z)c_D(y)K_b(D)+1 .
+\end{aligned}
+\]
+Here the two input tables are already in the shared pool.
+The products may have arbitrary finite index types.
+
+\head{Boundaries.}
+Inject each index type into its slots consisting of a block
+number and a position in a block. Fill unused slots with
+zero. One purchased zero suffices for all padding and for
+every empty contraction. Conversely a sum over the contracted
+slots has terms zero off the image of the injection and gives
+the original product on occupied outer slots. This proves
+the cropping rule also when an index type is empty.
+
+\head{Buying the grid.}
+For each triple of block numbers pad the two squares of
+side $D$ again to side $4^m$. Apply Section 396 and retain
+the leading $D$ by $D$ part. The union of the resulting
+pools contains every partial product. Starting with zero,
+accumulate over the contracted block number in each lane.
+There are $D^2$ additions per triple. The displayed price
+allows twice that many. The extra one lies outside the
+triple count, which can vanish.
+
+\head{Rounded square price.}
+Since $D^2\le16^m\le48^m$ and $4^m\le4D$, the estimate
+$48\le4^w$ gives
+\[
+              K_b(D)\le 4^w(10000(b+1)+2)D^w.
+\]
+This leaves a single rounding factor independent of
+the number of blocks and of the recursion depth.
+\endgroup
+
+\page{Forming the two moment tables}
+\begingroup\small
+Keep $R=(d+2)r$ and put $D=R^a$, $E=R^{p-a}$. Split the
+surviving list of walks after its first $a$ rows, or at its
+end if it has fewer. Write $i$ for a tuple of choices from
+the first group of strips and $j$ for a tuple from the rest.
+There are at most $D$ choices for $i$ and $E$ for $j$ even
+after any sequence of collisions. A group with no rows
+has the empty product as its one feature.
+
+Write $f_i,g_j$ for the feature products on $X$ and
+$f'_i,g'_j$ for those on $Y$. Compute the two tables
+\[
+   B_{ij}=\sum_{x\in X}u_x f_i(x)g_j(x),\qquad
+   C_{ij}=\sum_{y\in Y}v_y f'_i(y)g'_j(y).
+\]
+Pairing them by $\sum_i\sum_j B_{ij} C_{ij}$ gives exactly
+the tuple expansion of Section 393 by distributivity.
+
+\head{Table inputs.}
+Buy all side coordinates for at most $mpR$ as before.
+On $X$ put $u_x$ into the first feature table, so each cell
+of either input costs at most $p+2$. The $Y$ construction
+uses $v_y$ in the same position. Across both shores there
+are at most $S(D+E)$ input cells. They are purchased before
+the grid so each can feed many square products.
+
+\head{Producing and pairing the results.}
+Use a grid of side $D$ on each shore and upper bound each
+contracted dimension by $S$. The price including inputs is
+\[
+\begin{aligned}
+ mpR &+ S(D+E)(p+2) + 2G_b(D,D,S,E)\\
+     &+ 1+D(2+2E).
+\end{aligned}
+\]
+The last term includes the multiplication and addition for
+each pair of entries, an inner zero and an outer addition
+for each first index, and the outer zero. The product tables
+are simultaneously available in the union of their pools.
+\endgroup
+
+\page{Choosing the formula by interval size}
+\begingroup\small
+For $p\ge3$ and $a=\lfloor p/2\rfloor$ we have
+$6a+5\le5p$. Consequently
+\[
+      DR\le T_R,\qquad E\le T_R,\qquad
+      T_R\le(d+2)^p T_r .
+\]
+For the last inequality separate the factor $(d+2)$ in the
+real power and use the integral upper bound on the right.
+Define
+\[
+ \gamma_b=\left\lceil4\cdot4^w(10000(b+1)+2)\right\rceil,
+ \qquad \rho=4p+10+2\gamma_b .
+\]
+We claim an oriented price $mpR+(S+1)T_R\rho$.
+
+\head{Short interval.}
+If $S<D$, the direct term in $V(S,R)$ is at most
+$(S+1)R\le DR\le T_R$. Use Section 393. No assumption on
+the actual ranks beyond the common cap is needed.
+
+\head{Long interval.}
+If $S\ge D$, then $E\ge D$ as well. The two ceilings in
+the grid give
+\[
+ c_D(S)c_D(E)D^w\le4SE D^{w-2}
+             =4S R^{p-a/5}\le 4S T_R .
+\]
+Section 397 now gives $G_b(D,D,S,E)\le S T_R\gamma_b+1$.
+The feature term of Section 398 is at most $2S T_R(p+2)$,
+and $D(2+2E)\le4S T_R$. These bounds and the three
+remaining units fit $(S+1)T_R\rho$.
+
+This argument applies unchanged at collision leaves of arity
+zero, one or two. Reducing the exponent parameter to the
+surviving arity would invalidate the short-interval estimate
+at some of those leaves. The split and the price both use
+the original arity.
+\endgroup
+
+\page{Length without an incidence or volume test}
+\begingroup\small
+Let $U=T_R\rho$. At a node of remaining depth $u$ the
+inherited width $k$ satisfies $k+(u+1)r+1\le R$.
+The root satisfies this since $r\ge1$. Descending adds
+at most $r$ and reduces $u$ by one. Thus at every split
+the strips in Section 392 fit the cap of Section 399.
+
+\head{Induction on remaining depth.}
+For $S$ vertices of total coordinate price $m$ use
+\[
+                2um pR+(2uS+6\cdot2^u)U-5U .
+\]
+At depth zero this permits a literal zero. The two children
+partition both $S$ and $m$. Add their prices, two oriented
+prices of Section 399 and three gates. The parent allowance
+exceeds the resulting sum by $3U-3\ge0$. This also prices
+the work on empty shores.
+
+\head{At the root.}
+Use $\sum_x c_x\le(n+2e)g$, $(n+2e)r\le2Q_r$ and
+$2dn+6\cdot2^d\le(n+1)(2d+12)$. With $D_0,f_p$ as in
+Section 395 and $J$ as in Section 394 the terminal price
+is at most $Q_r(D_0+J\rho)$. The entire simple program
+therefore has length at most $L=Q_r C$ with
+\[
+              C=C(d,p,b)=(D_0+J\rho+1)f_p+2 .
+\]
+The final two instructions and the additive unit of the
+collision estimate fit because $Q_r\ge1$. The separate
+scratch bound, including a result cell, is at most $L$.
+
+\head{Quantifiers.}
+For each odd prime, host and sufficient allowance choose a
+formula witnessing this bound and equality on the full dual
+input space. Section 382 turns that formula into a program.
+This is a noncomputable selection in the Lean source. The
+same program works for all weights, all input marks and
+all signs. Its length bound charges no traversal of the
+possibly much larger unfolded formula during generation.
+\endgroup
+
+\page{A prime list determined by the answer radius}
+\begingroup\small
+Assume integer site weights of absolute value at most
+$M\ge1$. For the entire profile take
+\[
+ B=(nM)^{2+p},\quad t=\lceil\log_2(2B+1)\rceil,\quad
+ N_0=8(t+2)(\lceil\log_2(t+2)\rceil+1).
+\]
+Use the first $t$ odd primes. They are at most $N_0$ by
+the prime bound for exclusion integer two. Take
+$b=\lceil\log_2 N_0\rceil$ and $k=bt+1$ for residue and
+reconstruction widths. The pairwise coprime product exceeds
+$2B$ and is below $2^k$. For $n=0$ the list is empty and
+the product is one. The prime bank has $bt$ bits.
+
+\head{Why no host exclusion is needed.}
+For each of these primes, the field scan of Section 392
+gives the required rank cap. The inverse of sixteen exists.
+Neither the choice of rational rows nor any determinant
+product is an input to this screening step. With
+$u=8(\lceil\log_2(t+2)\rceil+1)$ one has $N_0=(t+2)u$.
+The marking and division implementation gives screening
+charge at most
+\[
+ (t+2)\bigl(2\,\code{PrimeTable.width}(N_0)(b+2)u
+                 +(u+1)2(b+1)\bigr).
+\]
+Here the divided integer two has two bits.
+
+\head{All signed entries.}
+At any site mark the input by its own value in the tangent
+coordinate. The tangent of a monomial equals its value if
+it uses that site and zero otherwise. This follows because
+each role occurs once. By Section 400 the compiled output
+has exactly these tangents. The reverse identity computes
+all of them by scaling the input adjoints once, including
+when a weight vanishes. The common product bound and
+$|z|\le B$ then give unique signed recovery for every entry
+$z$ of the profile.
+\endgroup
+
+\page{An instruction and frame bank on bits}
+\begingroup\small
+Write $c(x)=\lceil\log_2(x+1)\rceil$. For $l$ instructions
+reserve $m=l+1$ records including the stop. Let $\alpha$
+be the address width of the actual register file. The stride
+and position width are
+\[
+             v=2+3\alpha+2b,\qquad H=c(m).
+\]
+Each record consists, from low bits to high, of the second
+word, first word, right address, left address, destination
+and two-bit tag. Concatenation followed by the five splits
+returns all six fields. The two words can therefore carry
+old operands even when a gate overwrites a source.
+
+\head{Address generation.}
+Use the bit interval $[j,j+mv)$ in an arbitrary bank, with
+the excluded end representable in $A$ bits. For a field
+of width $v$ in a family of $m$ define
+\[
+ V(A,m,v)=v(A+2)+c(m)(2A)+A+vA .
+\]
+The first term charges the individual bit accesses with
+addresses. The next two terms form $j+iv$ from the bounded
+index $i$ and the provided stride. The final term increments
+the cursor on all $v$ bits, including the last. There is no
+ordering assumption between the stride and index width.
+
+\head{A guarded port.}
+A position is a word of width $H$. Compare it with $m$
+before converting it to a record index. A read outside
+the range returns no record and a write there leaves the
+entire bank unchanged. Each guarded access costs at most
+$U=H+V(A,m,v)$.
+
+An image of the logical store asserts its size, the available
+room and equality of the decoded record at every live
+index. A successful write preserves the image for the
+updated logical store. All reads and writes preserve the
+bank outside the reserved interval. Initialization needs
+no assumption on the previous contents of the interval.
+\endgroup
+
+\page{Running the passes in the same bit interval}
+\begingroup\small
+Keep the logical staging and word-file fees of Section 385.
+Write $F=H+v+1$ and abbreviate $V=V(A,m,v)$. Copy each
+staged record including the stop into the bit interval of
+Section 402. This adds exactly $m(V+F)$, including the
+source transfers. The destination is a valid image before
+the first fetch.
+
+\head{Forward pass.}
+Fetch and decode a record at the current position. A stop
+ends the pass. For a gate, capture its old operands, perform
+the update and replace that same record by the frame.
+Advance the bounded position. Relative to the logical pass,
+the file and position agree, and the new interval represents
+the updated frame store. At most $m$ iterations each need
+one guarded read and at most one guarded write.
+
+\head{Reverse pass.}
+Decrement before reading. Failure at zero ends the pass
+without a read. Otherwise decode the frame and apply the
+adjoint update of Section 385. The interval is read only
+during this pass. With fuel $m+1$ its extra cost is at most
+$(m+1)U$. The combined additional allowance is
+\[
+      m(V+F)+2mU+(m+1)U=mX+U,\qquad X=V+F+3U.
+\]
+These charges retain the previous logical record fees.
+
+\head{Reusing the slice.}
+Programs at different primes can have different lengths
+and scratch counts. Use $m=L+1$ and
+$\alpha=\lceil\log_2(s+L)\rceil$ for the common bounds,
+with $s=(2+p)n$. Take $j=0$, $A=c(mv)$ and supply at least
+$mv$ bits. Each actual length and stride fits. The fees
+increase monotonically to the common bounds. Reinitialize
+only the next program's records, with no clearing of the
+unused suffix. A separate prime bank is shared by all sites.
+\endgroup
+
+\page{Collecting the packed profile charge}
+\begingroup\small
+Use the widths of Sections 401 and 403 at $L=Q_r C$.
+Use $F_0,F_g,F_s$ of Section 387 at those widths, with its
+screening term replaced by the returned cost of screening
+against two. Its register port is now $\alpha+b+1$ and its
+record position width is $H$. The packed rates are
+\[
+    P_0=F_0+t(X+U),\qquad P_g=F_g+tX,\qquad P_s=F_s.
+\]
+The $t(X+U)$ pays for the stop allowance and the additional
+reverse access in every round. The coefficient of $L$
+absorbs the remaining $tLX$. The common execution is paid
+once per prime.
+
+\head{An exact comparison of allowances.}
+Let $Y$ be the returned screening cost plus
+\code{Joint.limit} at the enlarged opening fee of Section 403
+and the site fee of Section 386. The bus sends to the next
+site only when one follows. Consequently
+\[
+ Y+t(k+3b+1)\min(s,1)=P_0+LP_g+sP_s .
+\]
+This equality compares two price formulas. A run can
+use less than the allotted fuel. Replacing $n$ by $Q_r$ in the site count
+adds exactly $(2+p)(Q_r-n)P_s$. In particular
+\[
+          Y\le P_0+Q_r\bigl(CP_g+(2+p)P_s\bigr).
+\]
+The inequality includes the empty profile without dividing
+by the number of sites. All address widths are evaluated at
+the stated allowance. They still depend on its magnitude.
+
+\head{Two screening choices.}
+For the concrete search, replace the screening term in
+$P_0$ by the upper bound of Section 401, giving $P'_0$.
+The elementary programs of Section 395 instead use the
+host exclusion product and prime widths of Section 381.
+Their corresponding packed bound uses the same per-record
+increase with those parameters.
+\endgroup
+
+\page{Writing every signed entry to a bit array}
+\begingroup\small
+Let $h=c(B)$, $v'=h+1$, and number the $s$ sites by a
+given equivalence with the first $s$ natural numbers.
+Represent a signed entry $z$ by $z+2^h$ in $v'$ bits.
+Since $|z|\le B<2^h$, there is no wraparound. In a separate
+caller-supplied bank write the entries in order starting at
+offset $j$. Put $A'=c(j+sv')$. The price per site is
+\[
+               Z=V(A',s,v')+c(s)+v'+1 .
+\]
+The second part is a transfer from the staged signed words.
+The same bounded address loop as in Section 402 writes
+the bits. Exactly $sZ$ is added, and every bit outside
+$[j,j+sv')$ retains its original value. Reading the field of
+a site and subtracting the bias recovers its signed entry.
+
+\head{Combined statement.}
+With enough room for both slices and the prime bank,
+\code{StoredFast.write\_spec} gives the decoded result
+at every site and the allowance
+\[
+     P'_0+Q_r\bigl(CP_g+(2+p)(P_s+Z)\bigr).
+\]
+It uses the direct marking and division search, the selected
+program family and the shared packed reverse machine.
+For fixed $p$ the length coefficient contains only powers
+of the tree depth and the field width, with constants
+depending on $p$. The numerical allowances can be very
+large even on small graphs.
+
+\head{What is still missing.}
+The field scan proves existence of factors. A dense scan
+can cost too much for sparse inputs. We have no matching
+cost for constructing the factors, choosing or interning
+the formulas, numbering cells and laying out code.
+The logical stage and file transfers still need complete
+physical implementations. Allocation, input and order access,
+bias and constant formation, wiring, site numbering and the
+remaining control costs are separate. The staged estimate
+therefore leaves open the end-to-end bit-time claim from
+raw lists. All new Lean statements are unverified.
+\endgroup
+
+\page{Finite checks of the cut formulas and their prices}
+\begingroup\small
+The five new Python models are independent of Lean.
+They count operations in the stated finite models.
+
+\head{Shared programs.}
+\code{check\_cut\_program.py} pivots in each field.
+Across 91 hosts, 1,101 programs have 864,748 instructions.
+The signed reconstructions agree with enumeration on 734
+profiles. Single-middle tests check 16,884 entries including
+1,668 walks through a vertex outside the current interval.
+On the ordered bipartite example with $p=3,m=640$ the
+expanded program has 286,282 instructions, below the
+408,960 mandatory endpoint keys of Section 384.
+
+\head{Screened hybrid.}
+\code{check\_cut\_load.py} uses exact rational row bases,
+including an example with half-integral coordinates.
+Across 92 hosts the test discards 47 host and prime
+combinations. The 1,657 programs exercise both choices
+of Section 393. All 736 signed profiles agree with literal
+injections. The sufficient test of Section 394 holds in
+all 184 tested cases with $p=3,4$.
+
+That test need not hold in general. Put $p=3$, $r=2^{5j}$
+and $n=2^{10j+3}$. Place a bidirected matching of size $r$
+across the root and isolate all remaining vertices.
+The root ranks are $r$ and all descendant ranks are zero.
+For 90 of the 120 integers $1\le j\le120$, first at $31$,
+the root term $2(n+1)V(n,2r+1)$ alone exceeds $Q_r J$.
+This is an integer size comparison, with no graph allocated.
+It rules out the sufficient test on those inputs only.
+
+\head{Moment arithmetic.}
+\code{check\_cut\_fast.py} uses the rank-48 coefficients
+at primes $3,5,17,257$. All 7,640 entries of 1,272 grids
+match direct dual arithmetic. Among 600 collision leaves,
+120 end before the split index. The checks include 4,056
+literal injections and 8,256 short or paired price tests
+at arities three through eighteen.
+\endgroup
+
+\page{Finite checks through signed readback}
+\begingroup\small
+\head{Bit records.}
+\code{check\_cut\_records.py} checks encoding, dirty
+slices, boundaries, bad positions and aliasing. The 6,743
+synthetic runs include 630 with all three gate addresses
+equal. A further 36 prime runs use a shared dirty workspace
+to recover 12 profiles. For a successful pass of length $l$
+the measured bit probes are $(4l+2)v$. There are $3l+1$
+guarded accesses. The added allowance of Section 403 leaves
+three guarded ports unused.
+
+\head{A disappearing pivot.}
+\code{check\_cut\_odd.py} uses $M=2,p=3$. On eight vertices
+make the two halves complete loopless digraphs and put all
+cross edges except a matching in both directions. Each root
+block is the all-ones matrix minus the identity of order
+four, with absolute determinant three. Both ranks drop from
+four to three at the first prime. All 22 requested odd primes
+from three through 83 are used, with $b=11$ and $Q_r=633$.
+Program lengths range from 5,252 to 6,530. All 40 entries
+match enumeration over 2,112 injections, including twelve
+negative entries and a cancellation.
+
+\head{A moment product at the cutoff.}
+On the complete loopless digraph of order five the root has
+$S=D=5$. The 18 primes through 67 use $b=10$, $Q_1=26$
+and lengths from 3,871 to 9,612. At three the model runs
+24 full padded squares of side sixteen. For the other primes
+it omits unused outer blocks, giving 408 squares of side four.
+All 25 entries agree with the 120 literal injections.
+
+Both checks evaluate the price identities at the full
+allowance, allocating only the touched record prefix and
+guard bits. The output starts at bit 13. The two copy
+charges are 25,720 and 12,075 with widths 22 and 18.
+The guards and the signed readback agree. These bounded
+examples give no verification of elaboration or of the
+remaining program construction time.
+\endgroup
 \end{document}
