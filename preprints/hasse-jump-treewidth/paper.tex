@@ -1473,6 +1473,17 @@ of the two actual relations and the bit with the local conditions.
 Testing the bit, closed slots and the root predicate gives the
 claim (\lean{Script.finite\_report}, \lean{Script.run\_spec},
 \lean{Script.pass\_iff}).
+
+The final statement needs no separate input order. A realizing
+permutation has a dense position map $\pi$ respecting every nonempty
+$D$-path. Each selected $xy$ has such a path and satisfies
+$\pi(y)=\pi(x)+1$. For an acyclic input the path-block lemma gives
+exactly this condition. A directed cycle would force some
+$\pi(x)<\pi(x)$, so in that case both the root test and the existence
+condition fail. Thus a script passes exactly when the local checks
+hold, the root slots are closed and one permutation realizes all
+selected bumps (\lean{accept\_realized}, \lean{Script.pass\_realized}).
+Additional bumps are allowed.
 \end{proof}
 
 For scale, a written upper bound for $m$ colours is

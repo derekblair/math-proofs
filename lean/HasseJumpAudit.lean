@@ -2315,6 +2315,17 @@ open HasseJump.Clique.Verifier
 #print axioms HasseJump.Clique.Verifier.Script.Pass
 #print axioms HasseJump.Clique.Verifier.Script.pass_iff
 
+#check HasseJump.Clique.Verifier.Realized
+#check HasseJump.Clique.Verifier.accept_realized
+#check HasseJump.Clique.Verifier.Script.pass_realized
+#print axioms HasseJump.Clique.Verifier.Realized
+#print axioms HasseJump.Clique.Verifier.accept_realized
+#print axioms HasseJump.Clique.Verifier.Script.pass_realized
+
+example {V K : Type} [Fintype V] (t : Script K V) (h : Script.Pass (Script.run t)) :
+    HasseJump.Clique.Verifier.Realized (Script.graph t) :=
+  ((Script.pass_realized t).mp h).2.2
+
 example (k : ℕ) : Finite (Script.Report (Fin k)) :=
   Script.finite_report _
 
@@ -5441,5 +5452,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 473 || decls == 0 then throwError "Expected 473 project modules, found {mods}"
+  if mods != 474 || decls == 0 then throwError "Expected 474 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
