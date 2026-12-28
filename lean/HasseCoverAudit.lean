@@ -450,6 +450,8 @@ import HasseWidthSubmission
 import HasseWidthAcceptance
 import HasseWindowIndex
 import HasseIndexedHalt
+import HasseStrictSlice
+import HasseBoundedOffer
 import HasseSplitObservation
 import HasseWindowLedger
 import HassePairedGaps
@@ -874,6 +876,8 @@ open Lean
     `HasseWidthAcceptance,
     `HasseWindowIndex,
     `HasseIndexedHalt,
+    `HasseStrictSlice,
+    `HasseBoundedOffer,
     `HasseSplitObservation,
     `HasseWindowLedger,
     `HassePairedGaps,
@@ -4560,6 +4564,9 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.indexWindow_ok
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.indexed_halt_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.indexed_width
+#print axioms HasseCounting.Stack.Replay.Batch.read_many
+#print axioms HasseCounting.Stack.Replay.Batch.BoundedOffer.accept
+#print axioms HasseCounting.Stack.Replay.Batch.OnLog.strictSlice
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.duration
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.window
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.plan_iff

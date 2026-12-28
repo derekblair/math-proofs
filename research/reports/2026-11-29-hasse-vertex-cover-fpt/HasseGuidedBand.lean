@@ -77,7 +77,7 @@ theorem readBand_ok {b : Band} {r : Position K L}
       · contradiction
   · contradiction
 
-private theorem read_many {r : Chunk K L} (ok : many P eq m l v n = some r) :
+theorem read_many {r : Chunk K L} (ok : many P eq m l v n = some r) :
     readBand P eq m l v r.2.2 = some (r.1,r.2.1) := by
   unfold many at ok
   split at ok

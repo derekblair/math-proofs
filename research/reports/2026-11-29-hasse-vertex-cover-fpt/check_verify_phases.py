@@ -1523,6 +1523,49 @@ class ReceiptTests(TestCase):
         self.assertEqual(coverage(True, windows),
                          (307530583406, 307688728558, 54806021878359603266699173897109327, 73037))
 
+    def test_cube_seams(self):
+        from check_cube_rows import LONG_ROWS, M, STOP, request, route, union
+        path = route(M, 0)
+        _, whole, want = request(path, LONG_ROWS, STOP)
+        mid = (LONG_ROWS+STOP)//2
+        _, left, _ = request(path, LONG_ROWS, mid)
+        _, right, _ = request(path, mid, STOP)
+        self.assertEqual(whole, (left[0], right[1]))
+        self.assertEqual(left[1], right[0])
+        self.assertEqual(want[0], 582143455538750)
+        self.assertEqual(union(False, path, [left, right])[:2], (want[0], 307557265783+want[0]))
+        self.assertEqual(union(True, path, [whole])[3:], (73036, (582446611078478, 10774800961130038)))
+        self.assertEqual(union(True, path, [left])[3], 73037)
+        for bad in ([], [right], [left, left], [left, (right[0]+1, right[1])],
+                    [left, (right[0], right[1]+1)]):
+            with self.assertRaises(AssertionError):
+                union(False, path, bad)
+
+    @skipUnless(which("node") and os.environ.get("HASSE_CUBE_EXE"), "Node and cube executable")
+    def test_cube_lanes(self):
+        from check_cube_rows import request, route, run
+        from check_width_stream import run_prefix
+        exe = os.environ["HASSE_CUBE_EXE"]
+        for m in (4, 17, 33, 64, 128):
+            path = route(m, 0)
+            end = m*m//2
+            self.assertEqual(run(exe, path, 0, end)[1], run_prefix(path, end)[1])
+            self.assertEqual(run(exe, path, end-1, m*m)[0], run(exe, path, 0, end-1)[1])
+        path = route(32, 0)
+        for bit in (0, 1, 63, 127, 128, 193, 255):
+            message, _, _ = request(path, 0, 257, bit)
+            result = subprocess.run([exe], input=message, text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("testc", result.stderr)
+        message, _, _ = request(path, 42, 300)
+        for line, field in [(1, 4), (2, 2), (3, 5), (4, 7)]:
+            lines = message.splitlines()
+            row = lines[line].split()
+            row[field] = str(int(row[field])+1)
+            lines[line] = " ".join(row)
+            result = subprocess.run([exe], input=chr(10).join(lines), text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+
     def test_width_packets(self):
         from check_width_packets import dense_check, packets, replay
         from check_width_route import route
