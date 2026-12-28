@@ -2,7 +2,7 @@ import MathProofs.Erdos151.RamseyContactLimits
 import MathProofs.Erdos151.RamseySixReachBound
 import MathProofs.Erdos151.RamseyThreeObstruction
 
-/-! In the sparse interval a long layer with five blanks and 39
+/-! A long layer with five blanks and 39
 incidences has at most twenty private vertices. -/
 noncomputable section
 open Finset
@@ -14,23 +14,23 @@ open Frozen TripleBlocks
 set_option synthInstance.maxSize 2048 in
 theorem five39_private {X : Point → Finset Point} {L : Point → Label}
     (long : ∀ a, 6 ≤ (row L a).card) (ok : layerTest 9 6 30 118 134 X L false = true)
-    (upper : (∑ x, (X x).card) ≤ 260) (t : (blank L).card = 5)
+    (t : (blank L).card = 5)
     (s : (∑ x, (L x).card) = 39) : (once L).card ≤ 20 := by
   by_contra! many
   have cap := (private39 long ok s).1 t
   by_cases last : (once L).card = 22
   · obtain ⟨_,_,p⟩ := three_charges long ok (residual_of_layer ok) t last s
     exact p.impossible
-  exact SixPairs.exclude39 long ok upper t (by omega) s
+  exact SixPairs.exclude39 long ok t (by omega) s
 
 set_option synthInstance.maxSize 2048 in
 /-- At 39 incidences, five or more blanks leave two possible label
-inventories, each confined to the top two sparse edge counts. -/
+inventories. Both require 129, 130 or 131 edges. -/
 theorem five39_shapes {X : Point → Finset Point} {L : Point → Label}
     (long : ∀ a, 6 ≤ (row L a).card) (ok : layerTest 9 6 30 118 134 X L false = true)
-    (r : ResidualGraph 126 130 X) (many : 5 ≤ (blank L).card)
+    (many : 5 ≤ (blank L).card)
     (s : (∑ x, (L x).card) = 39) :
-    ((∑ x, (X x).card) = 258 ∨ (∑ x, (X x).card) = 260) ∧
+    ((∑ x, (X x).card) = 258 ∨ (∑ x, (X x).card) = 260 ∨ (∑ x, (X x).card) = 262) ∧
     (blank L).card = 5 ∧ (quads L).card = 0 ∧
     (((once L).card = 19 ∧ (twice L).card = 10 ∧ (triples L).card = 0) ∨
      ((once L).card = 20 ∧ (twice L).card = 8 ∧ (triples L).card = 1)) := by
@@ -40,7 +40,7 @@ theorem five39_shapes {X : Point → Finset Point} {L : Point → Label}
     by_contra ne
     have := long40_of_six long ok (by omega)
     omega
-  have cap := five39_private long ok r.upper t s
+  have cap := five39_private long ok t s
   have small (v) : (L v).card ≤ 3 := by have := label_limit L v; omega
   have zero : (quads L).card = 0 := by
     apply card_eq_zero.mpr
@@ -52,8 +52,9 @@ theorem five39_shapes {X : Point → Finset Point} {L : Point → Label}
   refine ⟨?_,t,zero,?_⟩
   · obtain ⟨_,even⟩ := mass_even g.graph univ
     rw [g.mass_eq] at even
-    have := r.lower
-    have := r.upper
+    have := g.at126.lower
+    have capMass := h.budget
+    rw [g.mass_eq] at capMass
     by_cases first : (∑ x, (X x).card) = 252
     · have := long40_at126 long ok first
       omega
@@ -82,7 +83,7 @@ theorem SparseAfterReachLimits.reduce (test : SparseAfterReachLimits) :
   | true =>
     have long (a) := (inv.1.1.1.1.1 a).1
     exact ok.symm.trans (test X r out L inv pass contacts floor nine
-      ⟨previous,five39_private long ok r.upper⟩)
+      ⟨previous,five39_private long ok⟩)
 
 end MarkSums
 open MarkSums

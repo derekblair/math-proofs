@@ -1,7 +1,8 @@
 import MathProofs.Erdos151.RamseySixReachSplit
+import MathProofs.Erdos151.RamseySharedCut
 
 /-! The actual weight budget now excludes the entire two-triple
-case, including its last two edge counts. -/
+case, including the endpoint with no spare degree. -/
 noncomputable section
 open Finset
 open scoped Classical
@@ -13,10 +14,17 @@ variable {A : SimpleGraph Point} {L : Point → Label}
 set_option maxHeartbeats 800000 in
 theorem impossible (h : Rows A L) (c : CoversBlanks A L)
     (t : (blank L).card = 5) (p : (once L).card = 21)
-    (hi : mass A univ ≤ 260) (tight : Tight A L)
+    (tight : Tight A L)
     (weight : (∑ v, extra (L v).card) = 10)
     (need : bill A L + 4*(∑ v, extraCost A L v) ≤
       weighted A (fun v => extra (L v).card) + 2) : False := by
+  have hi (z) (three : (L z).card = 3) (five : (neighborsIn A univ z).card = 5) :
+      mass A univ ≤ 260 := by
+    obtain ⟨_,even⟩ := mass_even A univ
+    have sum := extra_weight L
+    by_contra! big
+    have full := tight_entry h (by omega) (x := z) (by omega)
+    omega
   let U := supportOf fun v => extra (L v).card
   have size : U.card = 8 := by unfold U; rw [LowPairs.extra_support,t,p]
   obtain ⟨T,sub,shape,count,_,_,_,three⟩ := support_profile h tight.1 weight
@@ -58,7 +66,6 @@ theorem impossible (h : Rows A L) (c : CoversBlanks A L)
 set_option synthInstance.maxSize 2048 in
 theorem exclude39 {X : Point → Finset Point} (long : ∀ a, 6 ≤ (row L a).card)
     (ok : layerTest 9 6 30 118 134 X L false = true)
-    (upper : (∑ x, (X x).card) ≤ 260)
     (t : (blank L).card = 5) (p : (once L).card = 21) (s : (∑ x, (L x).card) = 39) :
     False := by
   let g := residual_of_layer ok
@@ -66,7 +73,7 @@ theorem exclude39 {X : Point → Finset Point} (long : ∀ a, 6 ≤ (row L a).ca
   have tight := tight39 long ok g t p s
   have low := gain39 long ok g s
   have gain := outer_gain h
-  apply impossible h (covers_blanks ok) t p (g.mass_eq.le.trans upper) tight
+  apply impossible h (covers_blanks ok) t p tight
   · rw [extra_weight,s,t]
   unfold bill
   omega
