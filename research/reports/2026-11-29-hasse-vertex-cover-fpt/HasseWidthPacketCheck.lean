@@ -68,7 +68,7 @@ theorem window (p : Tandem I) (xs : List Packet) (h : (Exec.core I).length = 0)
     have left := p.lead.valid.le
     have right := valid.le
     refine ⟨v,ok,?_⟩
-    unfold Tandem.time
+    change v.acc.steps = p.lead.state.acc.steps + (xs.flatMap Packet.words).length
     omega
 
 theorem plan_iff (p : Tandem (Points.antichain 0)) (start : p.time = widthBoundary 0) :

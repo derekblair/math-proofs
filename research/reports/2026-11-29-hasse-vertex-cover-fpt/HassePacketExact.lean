@@ -67,6 +67,6 @@ theorem OnLog.retry_exact (h : OnLog P es t s) (eq : MatchPC L) (xs : List Packe
     have last := (h.retry_sound ok).1
     have size := congrArg List.length done
     rw [unread,List.length_map,List.length_drop,List.length_nil] at size
-    exact ⟨v,ok,last.halt_iff.mpr (le_antisymm last.le (Nat.sub_eq_zero_iff_le.mp size))⟩
+    exact ⟨v,ok,last.halt_iff.mpr (le_antisymm last.le (by omega))⟩
 
 end HasseCounting.Stack.Replay.Batch
