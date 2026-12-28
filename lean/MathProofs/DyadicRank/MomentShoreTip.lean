@@ -22,7 +22,10 @@ theorem tip_simple : SimpleFormula (tip N E s A M) := by
   split
   · exact Or.inr (Or.inl rfl)
   split
-  · exact simple_gather _ _ fun i => simple_gather _ _ fun _ => True.intro
+  · apply simple_gather
+    intro i
+    apply simple_gather
+    exact fun _ => True.intro
   · exact Or.inl rfl
 
 theorem tip_size (hs : s.card ≤ 1) : (tip N E s A M).size ≤ 6 := by

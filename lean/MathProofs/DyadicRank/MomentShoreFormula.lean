@@ -28,8 +28,11 @@ theorem build_simple (d : ℕ) (vs : List V) (A : Finset I) (M : I → V → Pro
     rw [build]
     split
     · exact Or.inr (Or.inl rfl)
-    · exact simple_gather _ _ fun _ => simple_gather _ _ fun _ =>
-        ⟨ih _ _ _,ih _ _ _⟩
+    · apply simple_gather
+      intro B
+      apply simple_gather
+      intro u
+      exact ⟨ih _ _ _,ih _ _ _⟩
 
 theorem build_empty (d : ℕ) (vs : List V) (M : I → V → Prop) :
     build N E d vs ∅ M = .lit 1 := by

@@ -63,7 +63,9 @@ theorem sum_jobs (A : Finset I) (r d a : ℕ) (cost : Finset I → ℕ)
     exact Nat.pow_le_pow_right (by decide) (card_le_univ A)
   have hs : ∑ B ∈ A.powerset, cost B ≤ X+5*Y + (X+5*Y) + A.powerset.card*(T*Y) := by
     refine (sum_le_sum h).trans_eq ?_
-    simp [sum_add_distrib,mem_powerset,X,Y,T,k]
+    rw [sum_add_distrib,sum_add_distrib,sum_ite_eq' A.powerset ∅,sum_ite_eq' A.powerset A,
+      if_pos (mem_powerset.mpr (empty_subset A)),if_pos (mem_powerset.mpr (Subset.refl A)),
+      sum_const,Nat.nsmul_eq_mul]
   have hy : 1 ≤ Y := allowance_pos _ _ _ _
   refine le_trans (Nat.add_le_add_left hs 1) (le_trans ?_ (allowance_step k r d a))
   calc

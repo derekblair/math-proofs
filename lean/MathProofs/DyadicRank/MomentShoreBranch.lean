@@ -59,7 +59,7 @@ theorem branch (h : (cut (Sparse.host N) s t).rank ≤ r)
     have h₂ := card_pos.mpr (nonempty_iff_ne_empty.mpr hc)
     have hw := Nat.add_le_add (allowance_mono k r d (show B.card ≤ a by omega))
       (allowance_mono k r d (show (A \ B).card ≤ a by omega))
-    rw [if_neg hn,if_neg hn',Nat.zero_add,Nat.zero_add]
+    simp only [if_neg hn,if_neg hn',Nat.zero_add]
     exact ht.trans ((Nat.succ_le_succ (Nat.add_le_add_left
       (Nat.mul_le_mul (fan_le h g B (A \ B)) (Nat.succ_le_succ (Nat.succ_le_succ hw))) _)).trans
         (proper_cost hy))
