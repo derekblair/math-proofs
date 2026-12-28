@@ -1,5 +1,7 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
+**PARTIAL, tranche 71. UNVERIFIED.** [Tranche 71](#tranche-71) drafts exact width search by two boundaries, a recovery bound on arbitrary Boolean rows and a reusable program for cardinality queries. [All 78 Python replays passed](#tranche-71-checks). The [bakkie handoff](#tranche-71-checks) covers the fresh build, three audits, kernel replays and paper render. The last completed library audit covers tranche 21. The [TeX](preprints/hasse-jump-treewidth/paper.tex) includes tranche 71. The [PDF](preprints/hasse-jump-treewidth/paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
+
 **PARTIAL, tranche 70. UNVERIFIED.** [Tranche 70](#tranche-70) drafts a machine generating the palette directory, exact component search within the automatic solver’s time allowance and a nonadaptive reduction to individual binary digits. [All 75 Python replays passed](#tranche-70-checks). The [bakkie handoff](#tranche-70-checks) covers the fresh build, three audits, kernel replays and paper render. The last completed library audit covers tranche 21. The [TeX](preprints/hasse-jump-treewidth/paper.tex) includes tranche 70. The [PDF](preprints/hasse-jump-treewidth/paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
 
 **PARTIAL, tranche 69. UNVERIFIED.** [Tranche 69](#tranche-69) removes isolated vertices from the width search, charges exact binary output at both counting interfaces and gives a numerical interpreter with one polynomial degree across palettes. Uniform FPT evaluation still requires a machine generating the palette tables. [All 72 Python replays passed](#tranche-69-checks). The [bakkie handoff](#tranche-69-checks) covers the fresh build, three audits, kernel replays and paper render. The last completed library audit covers tranche 21. The [TeX](preprints/hasse-jump-treewidth/paper.tex) includes tranche 69. The [PDF](preprints/hasse-jump-treewidth/paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
@@ -3229,3 +3231,73 @@ The source import walk reached **780 distinct Lean files**, including the three 
 
 4. Run `HasseJumpAudit` and `leanchecker --fresh -v HasseJumpAudit`. Inspect `GeneratedPaletteAudit`, nested `Ops.lift` and `Matches.store`, comparison and deduplication, `fill_eq`, `generate_runs` at zero and positive palettes, `uniform_queries` and `uniform_solver`. Exercise small masks and the selected pair before and after linking. Avoid materializing the entire directory.
 5. [Render twice and inspect the paper](preprints/hasse-jump-treewidth/README.md#rebuilding-the-paper), including `sec:component-width`, `cor:component-guard`, `sec:count-position`, `sec:palette-machine` and all other changes since tranche 42. Refresh the PDF and digests together.
+
+## Tranche 71
+
+**28 December 2026 UTC · PARTIAL and UNVERIFIED.** Fetched `research/hasse-jump-treewidth`, reset the designated worktree to `c9d0e598addd5e6859e0d931c86db2a727bb116d` and confirmed clean status before editing. Pushed the checkpoints to draft PR #196. See the [proof map](lean/docs/hasse-jump.md#tranche-71-drafts), [paper notes](preprints/hasse-jump-treewidth/README.md#tranche-71-draft) and [finite controls](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-71-replays).
+
+| Gap | Status | Result and remaining work |
+|---|---|---|
+| G1 | Partial | Exact width in XP time and more exact cases at the earlier automatic time bound. Finding one minimum-width decomposition within that bound on every order remains open. |
+| G2 | Open for joint verification | The caller has a proposed cost bound on every Boolean reply tape. Correctness requires genuine answers. A full FPT run assumes an FPT target digit solver. |
+| G3 | Closed earlier | Counting implication at Hasse treewidth, unchanged. |
+| G4 | Partial | The cost of preparing a reusable dense grid program includes generating the directory. Efficient compilation of the previous sparse and signed formats, FPT discovery of minimum expressions and arbitrary signed weights remain open. |
+| G5 | Closed earlier | Height-two counting with known optimum and forced private bump set, unchanged. |
+
+**G1.** [Two boundaries](lean/MathProofs/HasseJump/BagSlicesKeys.lean) specify an interior by one component after the earlier deletion and a suffix of component labels after the current deletion. The [split](lean/MathProofs/HasseJump/BagSlicesSplit.lean) takes the first remaining component, removes its forest maximum and provides both child keys. One passing tape per key suffices over $n+1$ rounds. With cutoff $L$ the failed trials count $\min(w,L+1)$. When $w\le L$ the tape has $2n+1$ records at minimum width. The [unconditional search](lean/MathProofs/HasseJump/BagSlicesTime.lean) uses $L=5(t_*+1)$ from the automatic guess. The [adaptive solver](lean/MathProofs/HasseJump/BagSlicesAdaptive.lean) chooses this limit or $K$ for fixed $K,d$, retaining the earlier exact cases and time bound. It is exact if $w\le K$ or $n+1\le(w+6)^d$. On the tree machine [`writer_iff`](lean/MathProofs/HasseJump/BagSlicesWriter.lean) characterizes families on which writing the entire final table, repetitions included, fits a polynomial in $(w+2)^{w+1}+n$. The criterion is $w\le K$ or $n+1\le(w+2)^d$ throughout the family for some fixed $K,d$. It applies only to this output.
+
+**G2.** [Tagged replies](lean/MathProofs/HasseJump/CountingMail.lean) are reduced immediately after decoding each digit list. This charges arbitrary mail with its actual size, avoiding unary storage of a large decoded value. For [untagged rows](lean/MathProofs/HasseJump/CountingTapeCost.lean) the caller regenerates each address from the source and samples with two index-bounded reads. Missing bits default to false. No supplied length enters this bound. For source question code size $Q$, [`JumpStar.Matrix.sharp_tape`](research/reports/2026-11-29-hasse-jump-treewidth/JumpStarTape.lean) gives at most $Q$ nonadaptive bit questions, position code size at most $Q(2Q+5)$ and internal mail size at most $4Q$ for every tape. [`tape_run`](lean/MathProofs/HasseJump/CountingTapeSolve.lean) supplies the conditional execution.
+
+**G4.** [Gate emission](lean/MathProofs/HasseJump/AnnotationGates.lean) resolves transitions and both panel words while the directory is available. [Stack simulation](lean/MathProofs/HasseJump/AnnotationGateSpec.lean) includes repeated keys and missing frames. The [packet](lean/MathProofs/HasseJump/AnnotationGatePacket.lean) retains the grid, panel area, program, root tests, both address lists, path matrix and cycle test. [`build_time` and `all_batches`](lean/MathProofs/HasseJump/AnnotationGateBatch.lean) charge preparation including output size and one compilation per list of queries of one kind. The interpretation uses a positive palette, a covering colour list and a supplied named expression. A prefix evaluation serves many requested sizes. The indices distinguish selections, each of which may have several realizing extensions.
+
+| Pushed commits | Contents |
+|---|---|
+| `ea7de758a7`, `6553f35a67`, `9599e30042` | Numerical gates, tagged digit recovery, stack simulation and finite gate replay |
+| `fd45467c92`, `ff7e70bd33`, `4bff3539b5` | Boundary keys, gate generation and execution costs, exact tape and sampling |
+| `d2878ef126`, `c1289e9eb8`, `a85e5451d9` | Total caller cost, automatic report, shared packet and conditional digit run |
+| `c21500295b`, `b511849d11`, `dd25849f66` | XP and adaptive search, cutoff and tape controls, full table output criterion |
+| `9a2ffb8aae`, `aee724b884`, `87a90af5fa` | Audit integration, TeX, proof map and replay notes |
+
+### Tranche 71 checks
+
+**UNVERIFIED.** No Lean command, build, installation or PDF render ran on xanthe. The Lean, Python, TeX and proof map are at `87a90af5fa46e15fdb0a458317547b309a3ce17d`. The last completed library audit covers tranche 21. The [repairs following the failed `verify-20261227a` run](#tranche-57) still await a fresh build.
+
+| Audit root | Project imports from source | Pending Lean checks |
+|---|---|---|
+| [HasseJumpSolutionAudit](lean/HasseJumpSolutionAudit.lean) | 227 with 176 HasseJump, 43 HasseTreedepth and eight URMTreewidth | 474 explicit axiom queries, 33 examples, nine execution blocks and the sweep |
+| [JumpStarAudit](research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) | 194 with 97 HasseJump, 43 HasseTreedepth, 30 HasseStarForest and 24 joint proofs | 131 explicit axiom queries, 19 examples, four execution blocks and the sweep |
+| [HasseJumpAudit](lean/HasseJumpAudit.lean) | 751 with 699 HasseJump including the umbrella, 43 HasseTreedepth and nine URMTreewidth | 4,175 explicit axiom queries, 261 examples, 76 execution blocks and the sweep |
+
+**Source checks.** The import walk reached 808 distinct Lean files across the three roots including the pinned companion, with no cycles. All 32 changed Lean files were reachable and had balanced delimiters. Outside comments and strings the scan found no `sorry`, `sorryAx`, `admit`, `native_decide`, `unsafe` or `axiom`. Toolchain and manifest matched the companion pin. The full audit pairs `#check` and `#print axioms` for 208 new public declarations across 26 library modules. The focused audit covers all 88 G1 additions. The joint audit covers the 35 G2 library additions and four joint additions. The other 85 library additions are G4. These are counts of queries in source. No audit command has run here. The TeX source had balanced braces and environments, 146 distinct labels and 320 resolved references. All 66 distinct declarations cited in the three new subsections have paired queries.
+
+**Finite controls on xanthe.** All 78 Python replays exited zero under Python 3.14.4 with `python3 -B`, default arguments and assertions enabled. A sequential run covered the previous 75 scripts and the gate replay. The width and reply replays passed separately. These checks exercise finite models and do not validate the Lean proofs or asymptotic costs.
+
+* The [width replay](research/reports/2026-11-29-hasse-jump-treewidth/jump_slices_replay.py) checked 417 orders against elimination, 70 bank probes and 24 literal round comparisons. It counted 227,183 keys with 225,689 duplicates and checked 2,512 fixed and 3,753 adaptive cutoffs. Of the adaptive probes 3,268 took the exact branch and 485 fell back.
+* The [reply replay](research/reports/2026-11-29-hasse-jump-treewidth/jump_tape_replay.py) checked 63 tapes and 794,169 sampled cells, as well as 3,905 arbitrary digit rows. In 27 quotient controls, 18 altered replies changed the output.
+* The [gate replay](research/reports/2026-11-29-hasse-jump-treewidth/jump_gate_replay.py) checked 38,556 gates in 84 small packets over 3,404 comparisons and 16,869 frames. The star cases used a four-state directory, with 2,196 permutation comparisons and 36 rank round trips. No full palette was materialized.
+
+| File | SHA-256 |
+|---|---|
+| Width replay | `beb965ed5035b5dfd97ff40eedfc54976880e93c668f9223e7e127ce55307b2c` |
+| Reply replay | `64bbd7d8e12328cf8c2c317adb6bad1992c299b1d353c419d3cce610e50ff1b5` |
+| Gate replay | `f48c56d850090f4bd061918ed4f87076411ba7b969a77378f0ff9a17e72c3d71` |
+| [TeX](preprints/hasse-jump-treewidth/paper.tex), tranche 71 | `35857f3647992632e277cff0f779efc4716ce0123e967dadcee973fc76d7925d` |
+| [PDF](preprints/hasse-jump-treewidth/paper.pdf), coordinator tranche 42 | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
+
+**Coordinator handoff on bakkie.** Use the [build and audit commands](#tranche-64-checks) with Lean 4.35.0, `-M49152` throughout, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` and the new joint order below. Retain [earlier checks](#tranche-70-checks). Keep separate build, audit and kernel logs. Run the audits with `--trust=0 -DwarningAsError=true`, repeat the prohibited-marker scan and inspect every explicit axiom report and imported-declaration sweep. Only `propext`, `Classical.choice` and `Quot.sound` are allowed.
+
+1. Build `MathProofs.HasseJump` from fresh objects at the pushed head, once per worktree. Retain the diagnostics from `verify-20261227a` and compare each with the new log. Record any focused result separately from the full build.
+2. Run `HasseJumpSolutionAudit` and `leanchecker --fresh -v HasseJumpSolutionAudit`. Inspect `BoundaryWidthAudit`, including seven words, 16 singleton keys and the cutoff dropping from five to one at the tested threshold. Check the child boundaries, strict decrease, exact tape size, fallback and full table depth argument.
+3. Use the [joint setup](#tranche-55-checks) with PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`, fresh joint scratch and current #196 objects first. Compile the 24 joint proofs and the audit in this order, then run `leanchecker --fresh -v JumpStarAudit`. Inspect `UntaggedTapeAudit`, dependent rewrites in `read_row` and `fill_tape`, both index charges and the solver hypothesis in `tape_run`.
+
+   ```text
+   JumpStarOracle JumpStarClique JumpStarBatch JumpStarRecovery
+   JumpStarGraph JumpStarLists JumpStarNames JumpStarEmit JumpStarCost
+   JumpStarReduction JumpStarDecision JumpStarDivisor JumpStarTests
+   JumpStarTruthTable JumpStarTranscript JumpStarShared JumpStarCounting
+   JumpStarEncode JumpStarPosition JumpStarMail JumpStarTape
+   JumpStarFormula JumpStarResidues JumpStarResidueCost JumpStarAudit
+   ```
+
+4. Run `HasseJumpAudit` and `leanchecker --fresh -v HasseJumpAudit`. Check both focused sections again and `GatePacketAudit` for repeated keys, distinct panel offsets and missing frames. Inspect `scan`, the offset and sheet size bounds, `build_time` and the single preparation in `all_batches`.
+5. [Render twice and inspect the paper](preprints/hasse-jump-treewidth/README.md#rebuilding-the-paper). Check `sec:boundary-width`, `thm:boundary-writer`, `sec:count-mail`, `sec:gate-packet` and all other changes since tranche 42. Refresh the PDF, page count, digests and status only after checking the results.
