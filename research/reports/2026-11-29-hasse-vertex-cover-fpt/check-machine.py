@@ -754,6 +754,13 @@ def check_gap_replay(output, *, full):
         raise ValueError("missing or inconsistent individual gap replay")
 
 
+def check_width_ledger(output, *, full):
+    from check_width_ledger import predictions
+    actual = [line for line in output.splitlines() if line.startswith(("PairedSquare ", "PairedPrefix "))]
+    if len(actual) != (3 if full else 2) or actual != list(predictions(full)):
+        raise ValueError("missing or inconsistent coverage of the square prefix")
+
+
 def check_band_states(output, *, full):
     from check_band_states import predictions
     from check_paired_scans import leads
@@ -903,6 +910,7 @@ def check_replays(output):
     check_boundaries(output, full=full)
     check_issued_ranges(output, full=full)
     check_gap_replay(output, full=full)
+    check_width_ledger(output, full=full)
     check_approaches(output, full=full)
     check_word_runs(output, full=full)
     check_penultimate_rows(output, full=full)
@@ -1069,6 +1077,7 @@ def source_state():
         "check_column_index.py", "check_paired_index.py", "check_scan_replay.py", "check_paired_scans.py",
         "check_guided.py", "check_first_rows.py", "check_penultimate_rows.py", "check_band_states.py",
         "check_address_tags.py", "check_tag_pattern.py", "check_issued_ranges.py", "check_gap_replay.py",
+        "check_width_ledger.py",
         "check_step_front.py", "check_last_rows.py", "check_word_runs.py", "check_word_path.py",
         "check_paired_columns.py", "check_paired_front.py", "check_paired_full.py",
         "check_paired_samples.py", "check_paired_tape.py",

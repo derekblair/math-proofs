@@ -342,6 +342,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_band_states.py", driver["REPORT"] / "check_penultimate_rows.py",
                      driver["REPORT"] / "check_address_tags.py", driver["REPORT"] / "check_tag_pattern.py",
                      driver["REPORT"] / "check_issued_ranges.py", driver["REPORT"] / "check_gap_replay.py",
+                     driver["REPORT"] / "check_width_ledger.py",
                      driver["REPORT"] / "check_word_runs.py", driver["REPORT"] / "check_word_path.py",
                      *driver["REPORT"].glob("check_paired*.py"),
                      *driver["REPORT"].glob("check_edge*.py"), *driver["REPORT"].glob("check_grid*.py"),
@@ -1362,6 +1363,28 @@ class ReceiptTests(TestCase):
             for field in ("1092163 ", "5,5.", "distinct ", "missing ", "gaps ", "shortest "):
                 with self.assertRaises(ValueError):
                     check(data.replace(field, field+"9", 1), full=full)
+
+    def test_width_ledger(self):
+        from check_width_ledger import prefix, extend
+        self.assertEqual(prefix(), (1092163, 530271, 132569, 18591266))
+        self.assertEqual(extend(False), (17499100, 26682377, 3256448121114689258627894330917055, 6837))
+        self.assertEqual(extend(True), (17499100, 158145152, 54806021878359603266699481427692733, 73036))
+
+    def test_width_ledger_receipts(self):
+        from check_width_ledger import predictions
+        check = driver["check_width_ledger"]
+        for full in (False, True):
+            rows = list(predictions(full))
+            data = "\n".join(rows)
+            check(data, full=full)
+            with self.assertRaises(ValueError):
+                check(data, full=not full)
+            for bad in [rows[:-1], rows[1:], rows+rows[:1], rows[::-1]]:
+                with self.assertRaises(ValueError):
+                    check("\n".join(bad), full=full)
+            for field in ("setup", "rows", "stride", "stop", "added", "through", "distinct", "gaps"):
+                with self.assertRaises(ValueError):
+                    check(data.replace(f" {field} ", f" {field} 9", 1), full=full)
 
     def test_boundary_receipts(self):
         from check_paired_scans import boundaries

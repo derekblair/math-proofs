@@ -55,6 +55,7 @@ import HasseScanWindow
 import HasseScanBoundary
 import HassePairedCoverage
 import HassePairedGaps
+import HasseWindowLedger
 import HasseConstantSpan
 import HasseEventStop
 import HasseEventHalt
@@ -2576,10 +2577,50 @@ def issuedStrips (windows : Windows) (start : ℕ) (parts : List Strip) : IO Uni
       pos := stop
     | .repeated n _ => pos := pos+n
 
+/-- Two independent passes from the delimiter. One issues the header,
+width setup and even square rows. The other issues the odd rows.
+Both must reach the next dispatch with identical tapes and counters. -/
+def squarePartition (I : Input) : IO (ℕ × Issued.Ranges) := do
+  let start := Segment.widthBoundary 0
+  let m := 66283
+  let setup := widthSetupTicks m 0
+  let rows := 128
+  let stride := 2*m+3
+  let stop := start+Segment.squareTicks m 0 rows
+  let odd : Issued.Ranges := (List.range (rows/2)).map fun j =>
+    let a := start+setup+(2*j+1)*stride
+    (a,a+stride)
+  let (a,evenBlocks) := Reissue.ledger I 256 stop odd
+  let (b,oddBlocks) := Reissue.replay I 128 stop odd
+  let some l := a.state.pc | throw <| IO.userError "halt before square dispatch"
+  let u := a.state
+  let v := b.state
+  let heights := [0,m,1,m-rows,m,m*rows,0,rows,0,0]
+  unless v.pc.any (Segment.pairedMatch.same l) && u.acc.steps == stop &&
+      v.acc.steps == stop && u.acc.runs == v.acc.runs &&
+      decide (∀ k, read k u.stacks = read k v.stacks) &&
+      widthRegisters.map (fun k => tapeHeight (read k u.stacks)) == heights do
+    throw <| IO.userError "complementary square runs failed to rejoin"
+  let move := List.replicate m 39 ++ [5]
+  let copy := List.replicate m 199 ++ [5] ++ move
+  let first := [5,5,9] ++ (List.replicate m [39,199,5,39,5]).flatten ++ [5] ++ move ++ copy
+  let row := 39 :: copy
+  let (0,initial) :: rest := evenBlocks | throw <| IO.userError "missing header"
+  unless first.length == setup && row.length == stride && initial.drop start == first ++ row &&
+      rest.all (fun r => r.2 == row) && oddBlocks.all (fun r => r.2 == row) &&
+      Reissue.spans oddBlocks == odd && Reissue.spans evenBlocks == Issued.between stop odd do
+    throw <| IO.userError "incomplete square observations"
+  let spans := Reissue.spans evenBlocks ++ Reissue.spans oddBlocks
+  unless Issued.count stop spans == some stop && (Issued.gaps stop spans).isEmpty do
+    throw <| IO.userError "missing position in square prefix"
+  IO.println s!"PairedSquare start {start} setup {setup} rows {rows} stride {stride} stop {stop}."
+  return (stop,spans)
+
 /-- Independently return to the same stop from the header. Issue all
 short gaps, comparing the actual positions and lengths before crediting
 the additional steps. A long gap must remain completely unchanged. -/
-def reportCoverage {I : Input} (windows : Windows) (p : Observed I) (terms depth : ℕ) : IO Unit := do
+def reportCoverage {I : Input} (windows : Windows) (p : Observed I) (terms depth : ℕ)
+    (square : ℕ × Issued.Ranges) : IO Unit := do
   let steps := p.state.acc.steps
   let xs ← windows.get
   let ranges := p.covered xs
@@ -2616,6 +2657,15 @@ def reportCoverage {I : Input} (windows : Windows) (p : Observed I) (terms depth
   for (pos,words) in blocks do
     IO.println s!"PairedGap {terms} {pos} {csv words}."
   IO.println s!"PairedResidual terms {terms} cap {cap} filled {blocks.length} issued {issued} distinct {total} missing {steps-total} gaps {left.length} first {first.1} last {last.2-1} shortest {least}."
+  let through := square.1
+  let union := square.2 ++ extended
+  let some finalCount := Issued.count steps union
+    | throw <| IO.userError "invalid square coverage"
+  let added := through-first.1
+  unless decide (first.1 < through ∧ through < first.2) && finalCount == total+added &&
+      Issued.gaps steps union == ((through,first.2) :: left.tail) do
+    throw <| IO.userError "wrong residual after extending square prefix"
+  IO.println s!"PairedPrefix terms {terms} through {through} added {added} distinct {finalCount} missing {steps-finalCount} gaps {left.length}."
 
 /-- Run every label separately. Split the output into bounded pieces
 so even the entire prefix through buildScale fits the observer. -/
@@ -2984,6 +3034,7 @@ def paired : IO Unit := do
   let w := Reader.pairWidth 0 0
   let passes ← IO.mkRef ([] : List ColumnPass)
   let windows ← IO.mkRef ([] : Issued.Ranges)
+  let square ← squarePartition I
   let records ← throughSamples I passes windows
   let r := records.state
   let expected := Segment.packedRecords I
@@ -3017,7 +3068,7 @@ def paired : IO Unit := do
       IO.println s!"Affine paired records 49 terms 2 steps {p.state.acc.steps}."
       reportActions 2 p.state.acc
       reportEvents p.state.acc p.rev.reverse reported
-      reportCoverage windows p 2 1024
+      reportCoverage windows p 2 1024 square
       reported := p.rev.length
   if full then
     let cleanup ← sample19 windows p
@@ -3055,7 +3106,7 @@ def paired : IO Unit := do
     reportFocus (tailPos+81) (doneRun.2.1.drop 81)
     reportEvents u.acc doneRun.2.2 reported
     reportActions 49 u.acc
-    reportCoverage windows clipped.1 49 65536
+    reportCoverage windows clipped.1 49 65536 square
     IO.println s!"AffineHalt n 0 count 1 steps {u.acc.steps}."
     -- The saved pass positions constrain only the observer. A fresh
     -- producer and a separate packet reader start at the delimiter.
