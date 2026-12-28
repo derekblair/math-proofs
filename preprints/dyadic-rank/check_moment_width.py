@@ -11,6 +11,7 @@ from math import factorial
 
 from check_archive import c, divisor_costs, search, setup, width
 from check_fast_rank import field, host, open_row, panel, screening, setup_row
+from check_pin_filter import crt
 from check_rank_scale import branches, leaf, scale, walk
 
 
@@ -215,6 +216,44 @@ def query(n, b, M, alpha, m, p, residue, B, inject, stats):
     return row, cost
 
 
+def transport(b, t, B, T):
+    """Restore the first bus in the shared fee before widening."""
+    k, K = b*t+1, B*T+1
+    _, shared, each = crt(b, k, t, 1)
+    bank = T*(14*B*T+4*B+6)+5*B+6
+    mul, bus = 4*(B+1)*B, K+3*B+1
+    common = 8*(B+1)*K+2*B*mul+2*K*(B+1)
+    local = 4*(B+1)*K+4*(B+1)+2*mul+2*K*B+K
+    shared_cap = T*common+bank+K+T*2*K
+    each_cap = T*local+3*K+T*2*K+T*bus
+    _, net, unit = crt(B, K, T, 2)
+    assert net+T*bus == shared_cap and unit == each_cap
+    assert shared <= shared_cap and each <= each_cap
+    return shared, each, shared_cap, each_cap
+
+
+def profile_io(n, e, M, alpha, p, trials):
+    h, d, u, cells = bits(n), c(n), bits(M), (p+2)*n
+    transfer = 2*h+1
+    survey = ((n+e)*(3*(d+1)+1)+n*(d+2)+n*(3*transfer+d+2)
+              +e*(3*transfer+2*h+1))
+    survey_cap = (n+e)*(3*(h+1)+1)+n*(h+2)+n*(3*transfer+h+2)+e*(3*transfer+2*h+1)
+    probe = cells*(alpha+u+2+u+1)+1
+    guard = (p+2)*(n+1)+1
+    site = n*(2*transfer+5*h+4)+h+1+(p+2)*(5*n+1)
+    tests = p*p*n*(2*(2*(u+u)*u+(u+u))+2*(u+u))
+    assert tests == p*p*n*8*u*(u+1)
+    cursor, port = bits(cells), bits(p+2)+h
+    front = probe+guard+survey+site+tests+cells*(2*cursor+1)
+    front_cap = probe+guard+survey_cap+site+tests+cells*(2*port+1)
+    out = bits((n*M)**(p+2))
+    send = cells*(2*(cursor+out+2)+3*cursor+1)+cursor+1
+    dense = cells*(2*(port+trials+2)+3*port+1)+port+1
+    assert survey <= survey_cap and cursor <= port and front <= front_cap
+    assert out <= trials and send <= dense
+    return front, send, front_cap, dense
+
+
 def compare(n, e, M, alpha, A, p, m, ranks, stats):
     h, d = bits(n), c(n)
     a, addr = max(alpha, bits(1+(d+256)*n*n)), max(alpha, 9+3*h)
@@ -227,6 +266,9 @@ def compare(n, e, M, alpha, A, p, m, ranks, stats):
     prices = [query(n, b, M, alpha, m, p, residue, B, False, stats)]
     if m == p and M:
         prices.append(query(n, b, M, alpha, m, p, residue, B, True, stats))
+        shared, each, shared_cap, each_cap = transport(b, t, residue, trials)
+        front, send, front_cap, dense = profile_io(n, e, M, alpha, p, trials)
+        stats['profile_widths'] += 1
     for r in ranks:
         T = scale(r, p)
         E, H, incidence, host_cap, w, W = preparation(n, e, r, T, A, a, b, addr, B)
@@ -248,6 +290,27 @@ def compare(n, e, M, alpha, A, p, m, ranks, stats):
             if inject and (n, e, M, r, p) == (5, 20, 3, 2, 3):
                 print('injection example', dict(fast=total, estimate=estimate, host=host_cap,
                                                  screen=screen_cap, query=query_cap))
+            if inject:
+                fixed = e*r*E+(n+1)*T*(H+S+t*O)+shared
+                unit = (n+1)*T*t*(inputs+Q)+each
+                fixed_cap = e*r*incidence+(n+1)*T*(host_cap+screen_cap+trials*open_cap)+shared_cap
+                unit_cap = (n+1)*T*trials*(input_cap+query_cap)+each_cap
+                assert fixed <= fixed_cap and unit <= unit_cap
+                stats['pin_coefficients'] += 1
+                # Synthetic support caps and arbitrary affine arguments, including
+                # zero where the actual joint solver would be bypassed.
+                arcs = min(e, n*(n-1))
+                filtered = 2*min(n, arcs//p)+(p//2)*min(n, arcs)
+                raw = 2*min(n, e//p)+p*min(n, e)
+                assert filtered <= raw <= (2+p)*n
+                for z in sorted({0, 1, filtered, raw, (2+p)*n}):
+                    previous = front+fixed+z*unit+send
+                    bound = front_cap+fixed_cap+z*unit_cap+dense
+                    assert previous <= bound
+                    stats['profile_budgets'] += 1
+                    if (n, e, M, r, p, z) == (5, 20, 3, 2, 3, raw):
+                        print('profile example', dict(pins=z, previous=previous, estimate=bound,
+                                                      fixed=fixed_cap, marginal=unit_cap))
 
 
 def main():
