@@ -14,7 +14,7 @@ open Frozen TripleBlocks
 
 variable {A : SimpleGraph Point} {L : Point → Label}
 
-theorem exclude (h : Rows A L) (m : mass A univ = 258)
+theorem exclude40 (h : Rows A L) (m : mass A univ = 258)
     (t : (blank L).card = 5) (p : (once L).card = 23) (s : (∑ z, (L z).card) = 40)
     (need : 4 + 2*(blankLoad A L + gains A L) ≤ weighted A (fun z => extra (L z).card)) :
     False := by
@@ -66,6 +66,6 @@ theorem private40 {X : Point → Finset Point} (long : ∀ a, 6 ≤ (row L a).ca
   have balance := blank_load_sum g.graph L
   have fee := gain_fee h
   have first := sum_nine_through41 ok g long (by omega)
-  exact exclude h (g.mass_eq.trans m) t p s (by omega)
+  exact exclude40 h (g.mass_eq.trans m) t p s (by omega)
 
 end Erdos151.MarkSums.Five129

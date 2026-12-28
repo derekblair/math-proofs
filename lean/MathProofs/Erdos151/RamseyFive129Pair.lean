@@ -17,7 +17,7 @@ def fives (A : SimpleGraph Point) (L : Point → Label) :=
 private theorem remote_eq (h : Rows A L) (m : mass A univ = 258)
     (size : (triples L).card = 5) (tx : x ∈ triples L) (ty : y ∈ triples L)
     (dx : (neighborsIn A univ x).card = 5) (e : A.Adj x y)
-    (zero : ∀ v ∉ neighborsIn A univ x ∪ neighborsIn A univ y, spare A L v = 0) :
+    (zero : ∀ v, v ∉ neighborsIn A univ x ∪ neighborsIn A univ y → spare A L v = 0) :
     distant A univ x = triples L \ {x,y} := by
   let N := neighborsIn A univ x ∪ neighborsIn A univ y
   have far (z) (u : z ∈ distant A univ x) : z ∉ N := by
@@ -76,7 +76,9 @@ theorem one_five (h : Rows A L) (m : mass A univ = 258)
     have := zero y out
     simp [spare,ty,dy] at this
   have allFar := remote_eq h m size tx ty dx e zero
-  have allFarY := remote_eq h m size ty tx dy e.symm (by rw [union_comm]; exact zero)
+  have allFarY := remote_eq h m size ty tx dy e.symm (by
+    intro v out
+    exact zero v (by unfold N; rwa [union_comm]))
   rw [pair_comm y x] at allFarY
   have full (z) (u : z ∈ triples L) : (neighborsIn A (triples L) z).card = 1 := by
     refine le_antisymm (deg z u) ?_
