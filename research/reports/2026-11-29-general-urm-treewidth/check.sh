@@ -1083,6 +1083,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMWireCost \
         URMWireSpool \
         URMWireTree \
+        URMDirectSingle \
+        URMDirectPair \
+        URMDirectLayers \
         URMDecisionSweep \
         URMDecisionSolver \
         URMSerialExact \
