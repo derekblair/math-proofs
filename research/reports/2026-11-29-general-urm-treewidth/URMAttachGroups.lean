@@ -50,7 +50,7 @@ theorem binary_length (xs ys : Entries w h n m) (us vs : List (State b))
   intro u
   apply unary_length ys vs (joinGroup w n m u) right
   intro v
-  exact fixed_parallel _ _ _ _
+  exact fixed_parallel w n (joinVisits u.2.2 v.2.2) (rawJoin (R := Word m) u v)
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Attach
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Attach.across_length
