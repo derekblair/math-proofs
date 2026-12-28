@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--437}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--449}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -74,6 +74,10 @@ edge. At $126$ edges and $40$ incidences at most six blanks
 are possible, with at most eighteen private vertices at six.
 Sections 434--437 exclude five blanks with $23$ private vertices
 at $128$ edges and $40$ incidences.
+Sections 438--449 show that at $127$ edges five or more blanks
+require forty incidences and six blanks allow at most twenty
+private vertices. At $128$ edges five blanks and $39$ incidences
+require exactly twenty private vertices.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -6034,9 +6038,227 @@ also uses the external exclusions in Sections 263--264.
 \]
 These are necessary conditions only.
 
+\section*{Two triples and six doubles (Sections 438--441)}
+
+\begin{proposition}
+In a passing long layer with $e\le128$, $t=5$ and $s=39$,
+there are exactly twenty private vertices.
+\end{proposition}
+
+\begin{proof}
+Sections 272 and 314 leave $p=20,21$. Let $U$ consist of the
+$u=29-p$ vertices with at least two marks and let $S$ sum their
+ambient degrees. The total positive weight is ten. Use $q$ for
+the total charge of Section 220 and $w,R,P,G,x$ as in Section 308.
+By Sections 188 and 310 we have $P\ge p+12$ and $x\le10$.
+Since $R+G\ge5+2q$, Sections 307--308 imply
+\[
+ w\ge38+4q,\quad w\ge p+15+2q+G,\quad
+ G\ge3\big(8(34-u)-2e+S\big).
+\]
+For a vertex $v$ write $h(v)=d(v)-5$. Distinct vertices $v,v'$
+have at most $h(v)+h(v')$ common neighbors by Section 391.
+
+Suppose $p=21$. Section 365 permits at most two positive neighbors
+of a four-mark vertex. Its deletion gives $2w\le7^2+24$, impossible.
+Thus we have two triples with $h$ values $i,j\in\{0,1\}$ and six
+doubles $D$. Then $q=i+j$. Let the two triples see the independent
+sets $B,C$ of sizes $a,b$ in $D$, leaving $z$ doubles untouched.
+Write $M$ for twice the edges on $D$ and $H=\sum_{v\in D}h(v)$.
+Since $S=40+q+H$, the bounds above give $w\ge12+5q+3H$.
+
+Suppose first the triples are nonadjacent. Then
+\[
+ w=4(a+b)+M,\qquad M\le18,\qquad a+b+z\le6+q.
+\]
+Any vertex in both sides sees at most $z$ doubles. Deleting it gives
+$M\le12+2z$, too small. Hence $a+b\le6$. At $M<18$ this requires
+$q=0$ and $a+b=6$. The sum of degrees in $D$ over $B$ is at most
+$(6-a)(2+i)$ by counting common neighbors with the first triple.
+Adding the analogous bound for $C$ gives $M\le12$, impossible.
+At $M=18$, deletion gives minimum degree three on $D$. Thus
+$3a\le(6-a)(2+i)$, so $a\le2+i$. Likewise $b\le2+j$, contrary
+to $a+b\ge5+q$.
+
+For adjacent triples the labels are complementary and $B,C$ are
+disjoint. Summing the two bounds of Section 282 gives
+$2(a+b)+6+21\le36$. Thus $a+b\le4$ and $w=4(a+b+2)+M$.
+If $a+b<4$ or $q>0$, the lower bound $38+4q$ forces $M=18$
+and $w=38+4q$. Thus $H\le8$. All degrees on $D$ are three by
+deletion. There are $36$ ordered walks of length two with distinct
+ends on $D$. Each endpoint has only two possible other ends, since
+these must be nonadjacent. The common-neighbor bound gives
+$36\le4H$, a contradiction.
+
+It remains that $a+b=4$ and $q=0$. Let $Z=D\setminus(B\cup C)$,
+let $J,K$ sum $h$ over $B\cup C,Z$ respectively, let $E$ count the
+edges between $B,C$, and let $F$ count the edges from $Z$ to
+$B\cup C$. Put $N$ equal to twice the edges in $Z$. Then
+\[
+ 14\le M=N+2E+2F,\qquad 3(J+K)\le12+M.
+\]
+Each vertex of $B$ shares its own triple with the opposite triple,
+as well as its neighbors in $C$. Counting both ways gives
+$4+2E\le J$. Each vertex of $Z$ sees at most its $h$ value in
+each side, so $F\le2K$. Consequently $8E\le2N+F$. If $N=2$
+then $F\le4$ by triangle freedom, forcing $M\le12$.
+If $N=0$ and $E>0$ then $F\le6$, again impossible.
+
+Thus $N=E=0$ and $F\ge7$. Each side receives at most one plus
+its sum of $h$ in edges from $Z$. For sizes other than two
+use $h\ge1$ on that side and the bounds of two per member and
+four in total. For a pair, the triple is already a common neighbor,
+and each contact beyond two contributes another. Hence $F\le2+J$.
+For $F=7,8$ we get $J+K\ge9,10$ respectively, contradicting
+$3(J+K)\le12+2F$.
+\end{proof}
+
+\section*{One triple and eight doubles (Sections 442--443)}
+
+\begin{proposition}
+At $127$ edges five or more blanks require at least forty incidences
+in a passing long layer.
+\end{proposition}
+
+\begin{proof}
+Sections 166 and 304 and the preceding proposition leave only
+$(t,p,s)=(5,20,39)$. The nine vertices in $U$ have weight ten,
+so there is one triple with $h$ value $i\le1$. Write $D$ for the
+eight doubles, $B$ for the triple's neighbors in $D$ and
+$Z=D\setminus B$. Let $a=|B|$, $z=8-a$, and let $H,J$ sum $h$
+over $D,B$ respectively. With $M,N$ twice the edges in $D,Z$
+and $F$ the edges between $Z$ and $B$, we have
+\[
+ M=N+2F,\quad 2N\le z^2,\quad
+ w=4a+M\ge\max(38+4i,8+5i+3H).
+\]
+Here $S\ge45+i+H$ in Section 438. The argument of Section 311
+on eight doubles gives $6M+256\le216+4(40+H)$.
+
+A vertex $v\in Z$ sees at most $i+h(v)\le i+2$ members of $B$.
+Count the ordered walks between distinct members of $B$ through
+the triple and through $Z$. Each vertex of $Z$ with $n$ contacts
+contributes $n(n-1)\ge2n-2$. We obtain
+\[
+ F\le z(2+i),\qquad F+J\le H+zi,\qquad
+ a(a-1)+2F\le2z+2(a-1)J.
+\]
+For each $i=0,1$ try $0\le a\le5+i$, $0\le N\le z^2/2$,
+$0\le F\le z(2+i)$ and $0\le J\le H\le(w-8-5i)/3$.
+The inequalities leave the following rows.
+\[
+\begin{array}{c|rrrrrr}
+ i&a&M&N&F&J&H\\ \hline
+ 0&3&26&12&7&3&10\\
+ 0&4&22&8&7&3&10\\
+ 1&4&26&8&9&4&9
+\end{array}
+\]
+In every row $w=38+4i$, so $R+G\le5+2i$ by Section 308.
+Any deficit outside $U$ gives $G\ge3+2i$, leaving $R\le2$.
+A blank missing $U$ then needs at least two units of deficit
+outside $U$ by Section 417. This gives $G\ge6+2i$, impossible.
+Thus $S=254-25\cdot8=54$, whereas $i+H=10$ in all three rows.
+\end{proof}
+
+\section*{All incidence counts at six blanks (Sections 444--449)}
+
+\begin{proposition}
+At $127$ edges a passing long layer with six blanks has at most
+twenty private vertices.
+\end{proposition}
+
+\begin{proof}
+By the earlier bound it suffices to exclude $p=21$.
+Sections 304, 366 and 419 imply $s\ge42$. For $r$ four-mark
+vertices, Section 228 gives $5r+s-42\le46-s$, so $r=0$.
+The seven positive vertices must therefore all be triples and
+$s=42$. They form a matching with possible isolated vertices
+by Section 416. Denote this set by $T$. Let $B$ be the blanks
+with a free place as in Section 412 and $O$ the other blanks.
+By Section 414 we have $|O|\ge4$.
+
+Put $\sigma(v)=8-d(v)-2[v\in T]$. These values sum to four.
+Two adjacent vertices in $O$ have disjoint neighborhoods missing
+$T$. Each needs at least two units of deficit among its neighbors
+as in Section 417. Thus all four units lie outside $T$, and every
+member of $O$ sees at least two. Section 368 requires four units
+at the neighbors of an isolated triple and at least two at the
+neighbors of any other triple. The ends of every matching edge
+therefore split the four units equally.
+
+Every vertex with positive $\sigma$ sees all isolated triples and
+one end of every matching edge, hence at least four triples.
+There is an isolated triple since seven is odd, so these vertices
+are independent. If there were four of them, they would have
+total degree $28$ and at least $16+2|O|$ contacts with $T\cup O$.
+Outside the union of these four vertices with $T\cup O$ at least
+\[
+ 34-(4+7+|O|)-(28-16-2|O|)=11+|O|
+\]
+vertices would miss all four. Independence cap four allows only
+thirteen.
+
+Hence some $y$ has $\sigma(y)\ge2$, leaving at most two neighbors
+in $O$. A member of $O$ missing $y$ needs two units, so $\sigma(y)=2$
+and this member sees all other vertices of positive $\sigma$.
+If there were two others, both would see the same end of each
+matching edge, opposite the end seen by $y$. They would share
+at least four triples and this member of $O$, too many for two
+vertices of degree seven by Section 391.
+
+Thus two vertices of degree six carry two units each. Their
+neighborhoods cover $T\cup O$. Each must see exactly four triples
+and two members of $O$. Their lists share just one triple and
+partition $O$ into pairs. This exhausts both neighborhoods.
+The two members of $B$ are adjacent by Section 415, so neither
+carries units. A blank and any distinct nonneighbor must have
+a common neighbor by coverage. Each member of $O$ misses one
+of the two vertices carrying units and cannot see a triple.
+It therefore has a neighbor in $O$.
+
+Let $x$ be twice the edges on the blanks. We have $x\ge6$ and
+the three small private groups cost at most $22-x$ in total by
+Section 412. Each costs at least four. If $x>6$, parity gives
+$x\ge8$ and some group costs four. Section 413 then forces both
+members of $B$ to miss it and have degree at least two on the
+blanks. This requires at least two edges from $B$ to $O$, giving
+$x\ge10$. Now all three groups cost four and miss both members
+of $B$, requiring $10+12+2+2\le24$ in Section 412.
+
+Consequently $x=6$ and no edge joins $B$ to $O$. Each member
+of $B$ must have a common neighbor in $T$ with each vertex
+carrying units. Two contacts altogether would force both members
+to see the unique shared triple, contradicting their adjacency.
+At least three contacts go to $T$. The full groups cost at least
+$24$ and the small groups at least $15$ by Section 320.
+Since $6+3+24+15=48$, each small group costs five. Each misses
+both members of $B$ by Section 413, since any missed blank is
+free and has degree one on the blanks. Section 412 would require
+$6+15+2+2\le24$, the final contradiction.
+\end{proof}
+
+The checks \texttt{blank\_limits.py} and \texttt{spare\_pair.py}
+accompany these arguments. Remove $(5,20,39)$, $(5,21,39)$ and
+$(6,21,42)$ at $127$ edges and $(5,21,39)$ at $128$ edges.
+The last column also uses Sections 263--264.
+\[
+\begin{array}{c|r|r|r}
+ e&\text{Section 437}&\text{Section 449}&\text{external}\\ \hline
+ 126&401&401&400\\
+ 127&392&389&387\\
+ 128&309&308&306\\
+ 129&201&201&200\\
+ 130&94&94&94\\ \hline
+ &1397&1393&1387
+\end{array}
+\]
+These are necessary conditions only. At $128$ edges the list
+still permits $(5,20,39)$ and $(6,21,41)$.
+
 \medskip
-\noindent Tranche 72 is partial and Lean is UNVERIFIED.
+\noindent Tranche 73 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 437.
+coordinator builds through Section 449.
 \end{document}
