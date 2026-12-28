@@ -16,10 +16,10 @@ theorem batch {α : Type} (xs : List (State b)) (cost : State b → ℕ)
     simp only [batches,List.map_cons,List.sum_cons,Nat.mul_add] at ih ⊢
     exact Nat.add_le_add (ok x) ih
 
-def oneRow (x : State b) := unaryWork x.2.2 + loadFee b x.1 x.2.1 + dimensionFee b
+def oneRow (x : State b) := unaryWork x.2.2 + loadFee b x.1 x.2.1 + dimensionFee b + 2
 
 def twoRows (x y : State b) :=
-  binaryWork x.2.2 y.2.2 + loadFee b x.1 x.2.1 + loadFee b y.1 y.2.1 + dimensionFee b
+  binaryWork x.2.2 y.2.2 + loadFee b x.1 x.2.1 + loadFee b y.1 y.2.1 + dimensionFee b + 4
 
 def onAdd (xs : List (State b)) :=
   (xs.map oneRow).sum

@@ -28,7 +28,7 @@ theorem dimensions_eq (a : Head) (b : ℕ) (ha : a.live.length = b) :
   simp only [dimensions,kept,made,fee,ha,capacity_eq,Emit.timer,dimensionFee]
 
 theorem dimension_le (b m w d : ℕ) :
-    dimensionFee b ≤ 64*(sideCost (b+m) w d+1) := by
+    dimensionFee b + 4 ≤ 64*(sideCost (b+m) w d+1) := by
   have small : b*(b*13+3) ≤ sideCost (b+m) w d := by
     unfold sideCost
     have h := Nat.mul_le_mul (show b ≤ b+m by omega)
@@ -47,7 +47,7 @@ theorem dimension_le (b m w d : ℕ) :
 variable {b n k m j : ℕ}
 
 theorem seeded_single (s : Row b n m) :
-    unaryWork s + loadFee b n m + dimensionFee b ≤ 224*insertCharge s := by
+    unaryWork s + loadFee b n m + dimensionFee b + 2 ≤ 224*insertCharge s := by
   have pos : 1 ≤ Fintype.card (Code (Introduce.Domain s)) := by
     rw [← Finset.card_univ]
     exact Finset.card_pos.mpr ⟨fun _ => 0,Finset.mem_univ _⟩
@@ -60,7 +60,7 @@ theorem seeded_single (s : Row b n m) :
   omega
 
 theorem seeded_joint (s : Row b n m) (t : Row b k j) :
-    binaryWork s t + loadFee b n m + loadFee b k j + dimensionFee b ≤ 224*joinCharge s t := by
+    binaryWork s t + loadFee b n m + loadFee b k j + dimensionFee b + 4 ≤ 224*joinCharge s t := by
   have prev : CodeGen.joinPrice b n k m j ≤ joinCharge s t := by
     unfold joinCharge
     exact (le_mul_of_one_le_left (Nat.zero_le _) (join_pos s t)).trans (Nat.le_add_left _ _)
