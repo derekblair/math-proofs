@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 325 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 337 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 89 · PARTIAL · Lean UNVERIFIED.** The sparse long test now starts at **127 edges**. It retains **947** scalar combinations in source, or **942** with §§263–264. The endpoint lists retain 30 and three entries, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-89) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §653.
+**Tranche 90 · PARTIAL · Lean UNVERIFIED.** The sparse long test retains **780** scalar combinations, or **771** including external exclusions. Of the 369 entries at 127 edges, 217 remain. The 131- and 132-edge lists retain 24 and three entries in source, or 22 and one externally. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-90) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §677.
+
+## Three sixes at 127 edges
+
+[Sections 654–677](paper.md) use [one family of 10,447 numbered tables](../../lean/MathProofs/Erdos151/RamseyCover65.lean) to obtain two [improved floors](../../lean/MathProofs/Erdos151/RamseyFloor84.lean). A triangle-free graph on 27 vertices with independence number at most seven needs 84 edges. A 25-vertex cut in a triangle-free graph of cap eight needs 66 edges when the deleted vertex has degree at least seven. At 127 edges in the 34-set, every degree is at least six and [at most three vertices have degree six](../../lean/MathProofs/Erdos151/RamseyThree127.lean).
+
+The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyJointLimits.lean) restricts the first three pocket gaps, charges the restored pairs and requires [at most three blanks at 39 incidences](../../lean/MathProofs/Erdos151/RamseyEndpointGainTests.lean). The [external search](checks/endpoint_gain_three.py) leaves no compatible private rows at 39 incidences. At 132 edges the remaining external case has two blanks, 24 singletons and 40 incidences. See the [replays](checks/README.md#two-uses-of-the-19-vertex-family) and the [verification record](../../VERIFY-179.md#tranche-90-2026-12-28).
 
 ## A floor of 127 without marks
 
