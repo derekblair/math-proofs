@@ -1,6 +1,6 @@
 import Lean.Util.CollectAxioms
 import JumpStarTruthTable
-import JumpStarShared
+import JumpStarResidueCost
 import JumpStarFormula
 
 /-! # Project imports for the joint check
@@ -22,6 +22,12 @@ open Lean
 #check JumpStar.Formula.correct
 #check JumpStar.Matrix.sharp_transcript
 #print axioms JumpStar.Matrix.sharp_transcript
+#check JumpStar.Matrix.residueReduction
+#check JumpStar.Matrix.sharp_residues
+#check JumpStar.Matrix.sharp_of_residues
+#print axioms JumpStar.Matrix.residueReduction
+#print axioms JumpStar.Matrix.sharp_residues
+#print axioms JumpStar.Matrix.sharp_of_residues
 #print axioms JumpStar.Formula.parameters
 #print axioms JumpStar.Formula.polynomial
 #print axioms JumpStar.Formula.correct
@@ -31,7 +37,7 @@ open Lean
   let joint := [`JumpStarOracle, `JumpStarClique, `JumpStarBatch, `JumpStarRecovery,
     `JumpStarGraph, `JumpStarLists, `JumpStarNames, `JumpStarEmit, `JumpStarCost, `JumpStarReduction,
     `JumpStarDecision, `JumpStarDivisor, `JumpStarTests, `JumpStarTruthTable, `JumpStarTranscript, `JumpStarShared,
-    `JumpStarCounting, `JumpStarFormula]
+    `JumpStarCounting, `JumpStarFormula, `JumpStarResidues, `JumpStarResidueCost]
   let mut companion := 0
   let mut current := 0
   let mut proofs := 0
@@ -52,8 +58,8 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if current != 119 || companion != 30 || proofs != joint.length || declarations == 0 then
-    throwError "Expected 119 local, 30 companion and 18 joint modules, found {current}, {companion}, {proofs}"
+  if current != 121 || companion != 30 || proofs != joint.length || declarations == 0 then
+    throwError "Expected 121 local, 30 companion and 20 joint modules, found {current}, {companion}, {proofs}"
   IO.println s!"local={current} companion={companion} joint={proofs} declarations={declarations}"
 
 open HasseJump.WeightedCNF in
@@ -98,3 +104,13 @@ open HasseTreedepth Param HasseJump.WeightedCNF JumpStar.Matrix HasseJump.Anchor
 example (h : FPTComputable treeModel fours countFour) :
     ∀ P, SharpW1 treeModel P → FPTComputable treeModel P.base P.value :=
   sharp_of_four h
+
+open HasseTreedepth Param HasseJump.WeightedCNF JumpStar.Matrix HasseJump.AnchorOrder in
+example (h : FPTComputable treeModel divFour.toParameterized residue) :
+    ∀ P, SharpW1 treeModel P → FPTComputable treeModel P.base P.value :=
+  sharp_of_residues h
+
+open HasseTreedepth Param JumpStar.Matrix HasseJump.AnchorOrder in
+example (x : JumpStar.Matrix.Input) :
+    readPrimes (x,(primeJobs x).map returned) = JumpStar.Matrix.answer x :=
+  readPrimes_eq x
