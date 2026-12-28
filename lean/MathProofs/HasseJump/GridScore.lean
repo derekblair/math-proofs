@@ -3,8 +3,8 @@ import MathProofs.HasseJump.GridScoreBuild
 /-! # Hitting the block quota
 
 The proof uses the positive part of a feasible selection, so zero-cost
-cross arcs do not change the threshold. Counting below will require
-strictly negative weights on unwanted pairs.
+cross arcs do not change the threshold. The saturation argument later
+excludes even free pairs at full score.
 -/
 
 namespace HasseJump.Clique.Grid

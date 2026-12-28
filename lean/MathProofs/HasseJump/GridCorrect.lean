@@ -42,11 +42,11 @@ theorem known : best (query true neg (g,k)) = blocks k :=
   (optimal g k true neg).mpr ⟨fill _ (sentinel g k)⟩
 
 theorem full_count :
-    count (query true true (g,k)) = Nat.card (Cliques g.graph k) + (if k = 0 then 0 else 1) := by
+    count (query true neg (g,k)) = Nat.card (Cliques g.graph k) + (if k = 0 then 0 else 1) := by
   have : IsStrictOrder _ (order k g.m).code.rel := (order k g.m).isPoset
-  have h := winner_count block val side forward (order k g.m).code.rel (weight g k true true)
-    (test (rule g k true)) (wiring k g.m) (rewards g k true true) onto (forward_rank k)
-    joint (penalty g k true) (available g k)
+  have h := winner_count block val side forward (order k g.m).code.rel (weight g k true neg)
+    (test (rule g k true)) (wiring k g.m) (rewards g k true neg) onto (forward_rank k)
+    joint (available g k)
   exact h.trans ((Nat.card_congr (boardEquiv _ (diagonal g k true)).symm).trans (word_count g k))
 
 theorem empty_prefix (x : Source) :

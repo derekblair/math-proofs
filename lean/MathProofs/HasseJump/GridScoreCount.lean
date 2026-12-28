@@ -1,10 +1,10 @@
-import MathProofs.HasseJump.GridScore
+import MathProofs.HasseJump.GridSaturation
 import MathProofs.HasseJump.SignedTransferLegal
 import Mathlib.SetTheory.Cardinal.Finite
 
 /-! # Counting assignments with a guaranteed full score
 
-Strict penalties exclude all extra pairs at an optimum. If each
+Saturation excludes all extra pairs at a full optimum. If each
 endpoint name is unique and the quota can be attained, recording the
 two values in each block is a bijection on winning matrices.
 -/
@@ -35,17 +35,16 @@ theorem records_unique (ok : Feasible (coversB R) S)
   exact ⟨funext fun i => (point i).1,funext fun i => (point i).2⟩
 
 theorem recorded_winner_unique
+    (rank : ∃ f : B → ℕ, ∀ i j, F i j → f i < f j)
     (inj : ∀ a c, b a = b c → v a = v c → up a = up c → a = c)
-    (neg : ∀ a c, ¬ Prize b v up good a c → w (a,c) < 0)
     (win : S ∈ winners w R) (other : T ∈ winners w R)
     (x : Records b v w S l r) (y : Records b v w T l r) : S = T := by
   have same {A D : Selection V} (wa : A ∈ winners w R)
       (p : Records b v w A l r) (q : Records b v w D l r)
       (a c : V) (hit : A a c = true) : D a c = true := by
     have ok := Active.winner_legal wa
-    have goodAC : Prize b v up good a c :=
-      Classical.byContradiction fun no => (neg a c no).not_ge (ok.2 a c hit)
-    have positive : (a,c) ∈ paid w A := (paid_iff hw).mpr ⟨hit,goodAC⟩
+    have positive := all_paid h hw rank ok.1 p a c hit
+    have goodAC := ((paid_iff hw).mp positive).2
     obtain ⟨d,t,m,e,j,k⟩ := p (b a)
     have eq : (d,t) = (a,c) := paid_inj h hw ok.1 m positive e
     have start : v d = v a := congrArg v (congrArg Prod.fst eq)
@@ -71,7 +70,6 @@ theorem winner_count (b : V → B) (v : V → X) (up : V → Bool) (F : B → B 
     (onto : ∀ i x d, ∃ a, b a = i ∧ v a = x ∧ up a = d)
     (rank : ∃ f : B → ℕ, ∀ i j, F i j → f i < f j)
     (inj : ∀ a c, b a = b c → v a = v c → up a = up c → a = c)
-    (neg : ∀ a c, ¬ Prize b v up good a c → w (a,c) < 0)
     (exists_pair : ∃ l r, Compatible F good l r) :
     (winners w R).card = Nat.card {p : (B → X) × (B → X) // Compatible F good p.1 p.2} := by
   let A := {p : (B → X) × (B → X) // Compatible F good p.1 p.2}
@@ -85,7 +83,7 @@ theorem winner_count (b : V → B) (v : V → X) (up : V → Bool) (F : B → B 
     · intro S T eq
       have same := save S
       rw [eq] at same
-      exact Subtype.ext (recorded_winner_unique h hw inj neg S.property T.property same (save T))
+      exact Subtype.ext (recorded_winner_unique h hw rank inj S.property T.property same (save T))
     · intro p
       obtain ⟨S,ok,eq,out⟩ := encode_quota h hw onto rank p.property
       have win : S ∈ winners w R := (mem_winners w R S).mpr

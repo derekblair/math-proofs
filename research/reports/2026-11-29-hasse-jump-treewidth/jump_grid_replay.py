@@ -191,12 +191,20 @@ def check(n, k, graph, stats):
         assert len(found) == len(expected)
         assert {tuple(v//2 % size for v, _ in sorted(s)[:k]) for s in found} == expected
         stats['padded full' if padded else 'unpadded full'] += len(found)
+        # At a tight score even a zero-price extra arc must be impossible.
+        for chosen in found:
+            starts, ends = set(dict(chosen)), set(dict(chosen).values())
+            for a, b in edges:
+                if a not in starts and b not in ends:
+                    assert any((a, y) in edges and (x, b) in edges for x, y in chosen)
+                    stats['extra pairs excluded'] += 1
         if 2*size*blocks(k) <= 18:
             family = matchings(n, k)
             signed = {s: 2*len(s & good)-len(s) for s in family}
             best = max(signed.values())
             assert best == max(len(s & good) for s in family) <= blocks(k)
             assert found == {s for s, value in signed.items() if value == blocks(k)}
+            assert found == {s for s in family if len(s & good) == blocks(k)}
             assert (best == blocks(k)) == bool(expected)
             stats['matching comparisons'] += len(family)
             stats['optima checked'] += 1
