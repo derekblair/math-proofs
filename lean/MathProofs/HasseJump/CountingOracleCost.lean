@@ -37,17 +37,19 @@ theorem answer_bits :
   exact (sum_map_le_of_mem (v := fun q : Batch.Tagged => (countFour q.2).size)
     single).trans (Nat.mul_le_mul_right _ (r.calls x))
 
-/-- Bound the time of mapping the counter on the lists actually asked.
-The counter's parameter factor need not be monotone. -/
-theorem reply_time (h : FPTComputable M fours countFour) :
-    ∃ v, M.Runs (List.map Batch.answered) v ∧
+/-- Bound the time of mapping a counter on the lists actually asked.
+The reply can use any code. The parameter factor need not be monotone. -/
+theorem tagged_time {A : Type} [Code A] {answer : Four → A}
+    (h : FPTComputable M fours answer) :
+    ∃ v, M.Runs (List.map fun q : Batch.Tagged => (q,answer q.2)) v ∧
       FPTBound P.base fun x => v (r.ask x) := by
   obtain ⟨f,d,size⟩ := r.question_size
   obtain ⟨u,run,g,e,cost⟩ := h
   obtain ⟨a,keep⟩ := M.ident (α := Batch.Tagged)
   obtain ⟨b,target⟩ := M.snd (α := ℕ) (β := Four)
   let time := fun q : Batch.Tagged => a + (b + u q.2)
-  have step : M.Runs Batch.answered time := M.pair keep (M.comp target run)
+  have step : M.Runs (fun q : Batch.Tagged => (q,answer q.2)) time :=
+    M.pair keep (M.comp target run)
   obtain ⟨c,mapped⟩ := M.mapList step
   let factor := fun k => Param.sup g (2*((r.bound k)^2+1)) * (f k+1)^e
   let each := fun k => a+b+factor k
@@ -68,6 +70,11 @@ theorem reply_time (h : FPTComputable M fours countFour) :
   exact Nat.mul_le_mul_left _ (Nat.add_le_add (Nat.add_le_add
     ((sum_map_le_of_mem (v := time) single).trans (Nat.mul_le_mul_right _ (r.calls x)))
     ((r.calls x).trans (Nat.le_mul_of_pos_right _ pos))) pos)
+
+theorem reply_time (h : FPTComputable M fours countFour) :
+    ∃ v, M.Runs (List.map Batch.answered) v ∧
+      FPTBound P.base fun x => v (r.ask x) :=
+  r.tagged_time (answer := countFour) h
 
 theorem transcript (h : FPTComputable M fours countFour) :
     FPTComputable M P.base fun x => (r.ask x).map Batch.answered := by
