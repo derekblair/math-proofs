@@ -5,7 +5,7 @@ import MathProofs.DyadicRank.MomentLevelSheet
 level. An atlas covers the remaining splits in a subtree. -/
 noncomputable section
 namespace DyadicRank.MomentLevel
-open Finset Route
+open Finset Route (Input)
 variable {n d : ℕ} {vs : List (Fin n)} {N : Input n}
 
 def layer (N : Input n) (a : Fin n → Addr) : Input n :=
@@ -42,10 +42,12 @@ variable {P : ℕ → Sheet n}
 theorem Covers.children (h : Covers N P (d+1) vs) (hn : vs.Nodup) :
     Covers N (fun j => P (j+1)) d (left vs) ∧
     Covers N (fun j => P (j+1)) d (right vs) := by
-  have hl : (left vs).toFinset ⊆ vs.toFinset := (halves_union vs) ▸
-    (show (left vs).toFinset ⊆ (left vs).toFinset ∪ (right vs).toFinset from subset_union_left)
-  have hr : (right vs).toFinset ⊆ vs.toFinset := (halves_union vs) ▸
-    (show (right vs).toFinset ⊆ (left vs).toFinset ∪ (right vs).toFinset from subset_union_right)
+  have hl : (left vs).toFinset ⊆ vs.toFinset := by
+    rw [← halves_union vs]
+    exact subset_union_left
+  have hr : (right vs).toFinset ⊆ vs.toFinset := by
+    rw [← halves_union vs]
+    exact subset_union_right
   constructor
   · intro j hj x hx
     rw [h _ (Nat.succ_lt_succ hj) x (hl hx),opposite,if_pos hx]
