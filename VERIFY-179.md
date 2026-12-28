@@ -1,8 +1,61 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 83 · PARTIAL · Lean UNVERIFIED.** The source excludes (t,p,s) = (6,17,46) at 127 edges. This removes the last four-double case at excess seven there. The long sparse test has **1,376** scalar combinations in source and **1,370** with the external exclusions of §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
+**Tranche 84 · PARTIAL · Lean UNVERIFIED.** At excess seven, the new source forces t + p ≥ 26 from 127 edges on. The sparse long test loses nine combinations at 127 edges and four at 128. It retains **1,363** scalar combinations in source or **1,357** with §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-83) · [Checks](preprints/erdos151-h13/checks/README.md#four-rows-on-22-vertices)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-84) · [Checks](preprints/erdos151-h13/checks/README.md#deletions-at-83-edges)
+
+## Tranche 84 (2026-12-28)
+
+The initial fetch and hard reset reached the requested PR head `e0cd21e832f6`. The worktree was clean before edits. No Lean invocation, build, installation or PDF render ran on xanthe. All Lean modules in the increment are additions. RamseyBlock19E37, RamseyBlock19E38 and Pack modules are unchanged. Work was pushed to the existing PR branch. Draft status is unchanged.
+
+### Thirteen exclusions from the long test
+
+* `095825c93c`, `7970cf92df` and `123e4d6d49` give the [five families](lean/MathProofs/Erdos151/RamseyCut83.lean) and [degree bound](lean/MathProofs/Erdos151/RamseyOrder83.lean) of §§574–577. In a triangle-free graph of order 27 with independence cap seven and 83 edges, a degree-four vertex and its neighbors consume all fourteen units above the deletion line. All other vertices have degree at least six. The [budget transfer](lean/MathProofs/Erdos151/RamseyGrowBudget.lean) reuses earlier proofs for 490 graphs.
+* `39dbb5fc44` excludes a [missed triple with at least three doubles](lean/MathProofs/Erdos151/RamseyCutMissTriple.lean) at 127 edges. `e2b58ec3f1` bounds the [path and two isolated edges](lean/MathProofs/Erdos151/RamseyCutForkLimit.lean) by one double and supplies the [count for two squares](lean/MathProofs/Erdos151/RamseyCutSquares.lean).
+* `91783e115b` and `f55e683bcb` exclude a [missed double](lean/MathProofs/Erdos151/RamseyCutMissDouble.lean) when there are at least two doubles and forty incidences. Two leaves force a common payer of two units. The resulting squares need 28 distinct exterior neighbors in 26 places.
+* `46328f0330` and `5cc3bf29f3` handle a [missed triple with two doubles](lean/MathProofs/Erdos151/RamseyCutMissTripleTwo.lean) at 45 incidences or more. Two paths force both doubles to have the same pair of marks. The private count is at most nineteen. `bc3d0e3883` extends the argument down to forty incidences. The [restoration bound](lean/MathProofs/Erdos151/RamseyCutMissTripleLayer.lean) on the two rows containing both doubles forces at least 45 incidences.
+* `1a89406c5a`, `4db071c2fd`, `f62623a766` and `eeecee02e7` give the [replay](preprints/erdos151-h13/checks/cut_limits.py) and [reduction](lean/MathProofs/Erdos151/RamseyCutLimits.lean). If t + p ≤ 25 at excess seven then s + t ≥ 50. The blank and degree bounds give s ≥ 42 and e ≤ 128, so no extra incidence assumption is needed.
+* `dd53ef535f` splits 91 first-mask intervals by the [second mask](lean/MathProofs/Erdos151/RamseyBudgetPair.lean). `c5adc0d828` and `103e929c08` update both manuscript sources through §589, the index, proof map and replay notes. The main manuscript is maintained in Markdown with 293 page blocks. The supplement is maintained in TeX. Both PDFs cover §403 and await coordinator rebuilds.
+
+### Remaining formal tests in tranche 84
+
+For K₄-free hosts of order at least 63 satisfying H13, `Erdos151.bound_from_cut_limits` requires `GapPocketTest`, `MarkSums.SparseAfterCuts`, `MarkSums.EndpointAfterQuadReach` and `MarkSums.EndpointTest 132 MarkSums.deep132`. Both searches of §255 remain external. The sparse test retains the degree restriction after any degree-six deletion leaving 83 edges.
+
+| Edges | Tranche 83 | Removed (t,p,s) | Tranche 84 | With external exclusions |
+| ---: | ---: | --- | ---: | ---: |
+| 126 | 398 | None | 398 | 397 |
+| 127 | 386 | (t,24 − t,51 − t) for t = 4 to 7 and (t,25 − t,50 − t) for t = 3 to 7 | 377 | 375 |
+| 128 | 304 | (t,25 − t,50 − t) for t = 3 to 6 | 300 | 298 |
+| 129 | 197 | None | 197 | 196 |
+| 130 | 91 | None | 91 | 91 |
+| Sparse total | 1,376 | Thirteen combinations | 1,363 | 1,357 |
+| 131 | 30 | None | 30 | 28 |
+| 132 | 3 | None | 3 | 3 |
+
+The counts describe scalar combinations passing necessary conditions. The last column includes six separate exclusions at eight blanks from §§263–264 and two endpoint exclusions from §§192–195.
+
+### Tranche 84 replay evidence
+
+All 36 commands passed with assertions enabled under Python 3.14.4. The [preceding 34 commands](#tranche-83-replay-evidence) matched their recorded SHA-256 digests. Run the [two additions](preprints/erdos151-h13/checks/README.md#deletions-at-83-edges) from `preprints/erdos151-h13/checks`.
+
+| Command | SHA-256 of stdout |
+| --- | --- |
+| [`python3 -IB cut83.py`](preprints/erdos151-h13/checks/cut83.py) | `328b6be6e5765a56928f42740efaafa17d5a7e156515ef988660d42f61ff683d` |
+| [`python3 -IB cut_limits.py`](preprints/erdos151-h13/checks/cut_limits.py) | `655505cd8cd9bff7480281fa22f1bfb3b3d3038e7d2cd97bd80ff58387173ccd` |
+
+Two searches agreed on all 565 cores. The first command reproduced all 47 generated Lean modules in memory. Nine cores require all rows. Their 1,153 first-mask intervals include 91 with more than 220,000 modeled comparisons in a single first choice. The heaviest first choice had 826,365. The 91 intervals were subdivided into 210 parts with a peak of 219,999, including the repeated first filter. A separate parse checked the interval endpoints in the emitted source, all 1,272 distinct private declarations and their uses. These are modeled comparisons, with no measurement of Lean memory or runtime.
+
+The second command assumes the degree bound and checks local possibilities. It compares 2,156 and 32 choices of payments at isolated ends and leaves at 127 and 128 edges. With a missed double it checks the second square at three and four tight vertices. With a missed triple and two doubles it compares the bounds 44 and 45 for the four surviving path choices. The census starts from the preceding lists and checks all thirteen differences, including their survival under the separate external filters.
+
+### Pending coordinator verification for tranche 84
+
+**Lean UNVERIFIED.** On bakkie use the project pins and Lean `-M49152`, one build per worktree. Include `MathProofs.Erdos151.RamseyCutLimits`, the [preceding audit](#pending-coordinator-verification-for-tranche-83) and [earlier targets](#pending-coordinator-verification-for-tranche-54). Retain fresh build logs, timings, peak memory and exit codes. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms` including private dependencies. Only `propext`, `Classical.choice` and `Quot.sound` are admissible.
+
+The static scan of 2,350 family modules found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. Delimiters balance in all 68 additions. The 2,307 family modules reached from RamseyCutLimits comprise all 2,239 previously reached from RamseyLeafExclusion and all 68 additions. Elaboration, kernel acceptance, peak memory and the axiom audit remain pending.
+
+* Under `Erdos151.ActiveCuts.RowMasks.CutSearch` audit `empty_pair_chunk`, `SecondRange.join`, `SecondRange.finish`, `PackedCuts.grow_budget83`, `PackedCuts.covered21_52` and the five `PackedCuts.block83_` results. The 1,339 new `decide +kernel` calls comprise 1,272 intervals, 66 maximal-row checks and one catalogue selection.
+* Include `Erdos151.Order83.cuts`, `Order83.budget` and `Thin.low83`. Under `Erdos151.MarkSums.TripleBlocks` include `CutMissTriple.at_most_one`, `Fork.cover_spare`, `Fork.cut_limit`, `Seven127.no_cut_missed_triple`, `no_cut_squares`, `CutDouble.payer`, `Seven127.no_cut_missed_double`, `CutMissTriple.common_cap`, `Seven127.two_cut_private` and `no_two_cut_layer`.
+* Include `Erdos151.MarkSums.cut127`, `cut_dense`, `cut_seven`, `SparseAfterCuts.reduce` and `Erdos151.bound_from_cut_limits` with all four hypotheses. Rebuild both PDFs after coordinator verification.
 
 ## Tranche 83 (2026-12-28)
 
