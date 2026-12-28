@@ -13,7 +13,7 @@ open Targets (Source template)
 open Binary (Word value pairs)
 open SignedDecisions (bit)
 
-private theorem equal_word {u v : Word} (len : u.length = v.length)
+theorem equal_word {u v : Word} (len : u.length = v.length)
     (h : value u = value v) : u = v := by
   induction u generalizing v with
   | nil => cases v <;> simp_all
@@ -36,7 +36,7 @@ theorem count_eq (x : Source) (z : Word) (h : z.length ≤ x.1.code.N*x.1.code.N
       (PrefixRank.fiber bit (opt x) ((pairs x.1.code.N).zip z).reverse).card
     rw [winners_eq]
 
-private theorem cursor_steps {m : ℕ} {f g : Word → Word}
+theorem cursor_steps {m : ℕ} {f g : Word → Word}
     (same : ∀ w : Word, w.length ≤ m → f w = g w)
     (mode : Bool) (arg : Word) (ticks : List ℕ) (s : BinaryIndex.Cursor)
     (h : s.1.length + ticks.length ≤ m) :
