@@ -16,7 +16,9 @@ variable (x : Source)
 def old (i : ℕ) := (retained x).getD i 0
 
 def original (i : Fin (retained x).length) : Fin x.1.code.N :=
-  ⟨old x i.val,in_range x _ (by rw [old,getD_of_lt _ i.isLt]; exact List.getElem_mem i.isLt)⟩
+  ⟨old x i.val,in_range x (old x i.val) (by
+    rw [old,getD_of_lt _ i.isLt]
+    exact List.getElem_mem i.isLt)⟩
 
 def suborder : Poset where
   code := ⟨(retained x).length,fun i j => x.1.code.lt (original x i) (original x j)⟩
@@ -72,6 +74,9 @@ theorem witness (a b z : Fin x.1.code.N) (ha : active x a) (hb : active x b)
   exact ⟨i,(choices_iff x a b (name x i)).mp (e.symm ▸ h)⟩
 
 theorem size : (reduce x).1.code.N ≤ amount x + amount x * amount x := retained_le x
+
+theorem size_le_input : (reduce x).1.code.N ≤ x.1.code.N := by
+  simpa only [Fintype.card_fin] using Fintype.card_le_of_injective (name x) (inj x)
 
 theorem grid_cell {A : Type} (f : ℕ → ℕ → A) (d : A) (i j : Fin (reduce x).1.code.N) :
     ((grid x f).getD i.val []).getD j.val d = f (name x i).val (name x j).val := by

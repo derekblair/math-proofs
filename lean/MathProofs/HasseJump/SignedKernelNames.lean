@@ -54,6 +54,17 @@ def amount := (endpoints x).length
 theorem mem_endpoints (a : Fin x.1.code.N) : a.val ∈ endpoints x ↔ active x a := by
   rw [endpoints,List.mem_filter,List.mem_range,and_iff_right a.isLt,active]
 
+open scoped Classical in
+theorem amount_eq :
+    amount x = (Finset.univ.filter (active x)).card := by
+  let l := (List.finRange x.1.code.N).filter fun i => incident x i.val
+  have nd : l.Nodup := (List.nodup_finRange _).filter _
+  have eq : Finset.univ.filter (active x) = l.toFinset := by
+    ext a
+    simp [l,active]
+  rw [eq,List.toFinset_card_of_nodup nd,amount,endpoints,← List.map_coe_finRange_eq_range,
+    List.filter_map,List.length_map] <;> rfl
+
 theorem amount_le : amount x ≤ x.1.code.N := by
   unfold amount endpoints
   exact (List.length_filter_le _ _).trans_eq List.length_range
@@ -94,7 +105,9 @@ theorem retained_le : (retained x).length ≤ amount x + amount x * amount x := 
   rw [List.length_append]
   unfold amount
   apply Nat.add_le_add_left
-  refine (length_flatMap_le_one _ _ (fun _ _ => length_cond_le_one _ _)).trans_eq ?_
+  refine (length_flatMap_le_one _ (fun e => takeFirst (choices x e))
+    (fun e _ => length_cond_le_one (decide (0 < (choices x e).length))
+      ((choices x e).getD 0 0))).trans_eq ?_
   rw [List.length_product]
 
 theorem in_range (i : ℕ) (h : i ∈ retained x) : i < x.1.code.N := by
