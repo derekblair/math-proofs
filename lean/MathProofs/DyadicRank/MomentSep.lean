@@ -42,7 +42,7 @@ theorem star_symm (hu : Undirected N) (S : Finset (Fin n)) : Undirected (star N 
 theorem side_symm (hu : Undirected N) (S : Finset (Fin n)) (f : Fin n → Bool) (b : Bool) :
     Undirected (side N S f b) := by
   intro x y
-  rw [mem_side,mem_side,hu x y,and_comm (x ∈ S ∨ f x = b)]
+  rw [mem_side,mem_side,hu x y,@and_comm (x ∈ S ∨ f x = b) (y ∈ S ∨ f y = b)]
 
 def erase (N : Input n) (S : Finset (Fin n)) : Input n :=
   fun x => (N x).filter fun y => decide (x ∉ S ∧ y ∉ S)

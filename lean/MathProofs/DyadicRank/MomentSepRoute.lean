@@ -24,7 +24,7 @@ theorem two_iff (hn : ∀ x, x ∉ N x) : 1 < (hubs N).card ↔ Two N := by
       exact ht ⟨x,y,he,(mem_hubs hn x).mp hx,(mem_hubs hn y).mp hy⟩
   · rintro ⟨x,y,he,hx,hy⟩
     exact lt_of_not_ge fun h => he
-      (Finset.card_le_one.mp h ((mem_hubs hn _).mpr hx) ((mem_hubs hn _).mpr hy))
+      (Finset.card_le_one.mp h x ((mem_hubs hn x).mpr hx) y ((mem_hubs hn y).mpr hy))
 
 structure RoutePlan (n M p : ℕ) where
   run : Cells → MomentChoice.Reply n M p

@@ -40,11 +40,11 @@ theorem panel_bill (hk : limit k n < 2^A) (j : ℕ) (a : Bank) :
   · change (∑ x : Fin n, (flag A k j a x).2.1) = _
     have e : (∑ x : Fin n, (flag A k j a x).2.1) = ∑ _x : Fin n, (6*bits n+2) :=
       Finset.sum_congr rfl (fun x _ => (h x).2.1)
-    rw [e,Finset.sum_const,Finset.card_univ,Fintype.card_fin,smul_eq_mul]
+    rw [e,Finset.sum_const,Finset.card_univ,Fintype.card_fin,Nat.nsmul_eq_mul]
   · change (∑ x : Fin n, (flag A k j a x).2.2) ≤ _
     have e : (∑ x : Fin n, (flag A k j a x).2.2) ≤ ∑ _x : Fin n, ((6*bits n+2)*(4*A)) :=
       Finset.sum_le_sum (fun x _ => (h x).2.2)
     refine e.trans_eq ?_
-    rw [Finset.sum_const,Finset.card_univ,Fintype.card_fin,smul_eq_mul,Nat.mul_assoc]
+    rw [Finset.sum_const,Finset.card_univ,Fintype.card_fin,Nat.nsmul_eq_mul,Nat.mul_assoc]
 
 end DyadicRank.MomentPacked.Cursor

@@ -21,7 +21,7 @@ theorem hub_row (hh : ∀ u ∈ S, Universal N u) (hx : x ∈ S) (f : Fin n → 
   by_cases hy : y = x
   · subst y
     simp [augment,diagonal,hx,covered]
-  · simp [augment,diagonal,hx,covered,mem_side,hh x hx y hy]
+  · simp [augment,diagonal,hx,hy,covered,mem_side,hh x hx y hy]
 
 theorem ordinary_row (hu : Undirected N) (hh : ∀ u ∈ S, Universal N u) (hc : Closed N S f)
     (hx : x ∉ S) (hf : f x = b) :

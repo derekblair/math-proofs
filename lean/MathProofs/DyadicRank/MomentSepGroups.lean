@@ -13,7 +13,8 @@ variable {n k d : ℕ} {N : Input n} {S : Finset (Fin n)} {f : Flag n}
 
 theorem erased_symm (hu : Undirected N) (S : Finset (Fin n)) : Undirected (erase N S) := by
   intro x y
-  simp only [MomentSep.erase,List.mem_filter,decide_eq_true_eq,hu x y,and_comm (x ∉ S)]
+  simp only [MomentSep.erase,List.mem_filter,decide_eq_true_eq]
+  rw [hu x y,@and_comm (x ∉ S) (y ∉ S)]
 
 theorem group_local (hg : Groups N S f false k (d+1)) (x : Fin n) (hx : f x = false) :
     (rows (erase N S) (erase N S x).toFinset univ).card ≤ d := by

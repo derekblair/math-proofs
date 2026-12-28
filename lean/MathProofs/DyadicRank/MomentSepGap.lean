@@ -34,7 +34,8 @@ theorem bypass (hu : Undirected N) (hn : ∀ x, x ∉ N x) (h : Stair o N f r)
     rw [MomentScout.units_eq,old_score hl]
     omega
   constructor
-  · rw [winner,hf,best,pick,if_pos hb]
+  · change (seven o N (hubs N) f M w).units < (call o N M w).units at hb
+    rw [winner,hf,best,pick,if_pos hb]
   · rw [(MomentJoint.unchanged hn ht o M w).2]
     obtain ⟨_,ha',hb',hc',hi'⟩ := hl
     have ht' := MomentFive.forced o N hw ha' hb' hc' hi'
