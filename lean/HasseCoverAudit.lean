@@ -461,6 +461,14 @@ import HasseFrozenTape
 import HasseGuideCopy
 import HasseGuideTail
 import HasseGuideTailDouble
+import HasseGuideTurn
+import HasseGuideDeck
+import HasseGuideLine
+import HasseGuideShift
+import HasseGuideCycle
+import HasseIssuedBounds
+import HasseDoubleCoverage
+import HasseDoubleUnion
 import HasseWidthMatch
 import HasseCubeCoverage
 import HasseAdjacentChecks
@@ -907,6 +915,14 @@ open Lean
     `HasseGuideCopy,
     `HasseGuideTail,
     `HasseGuideTailDouble,
+    `HasseGuideTurn,
+    `HasseGuideDeck,
+    `HasseGuideLine,
+    `HasseGuideShift,
+    `HasseGuideCycle,
+    `HasseIssuedBounds,
+    `HasseDoubleCoverage,
+    `HasseDoubleUnion,
     `HasseWidthMatch,
     `HasseCubeCoverage,
     `HasseAdjacentChecks,
@@ -4554,6 +4570,10 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.ReaderState.fold_eq
 #print axioms HasseCounting.Stack.Replay.Batch.loop_fold
 #print axioms HasseCounting.Stack.Replay.Batch.loop_five
+#print axioms HasseCounting.Stack.Replay.Batch.Issued.contains_append
+#print axioms HasseCounting.Stack.Replay.Batch.Issued.count_bounded
+#print axioms HasseCounting.Stack.Replay.Batch.Issued.count_without
+#print axioms HasseCounting.Stack.Replay.Batch.Issued.gaps_none
 #print axioms HasseCounting.Stack.Replay.Batch.stride_cases
 #print axioms HasseCounting.Stack.Replay.Batch.Frozen.trial_good
 #print axioms HasseCounting.Stack.Replay.Batch.Frozen.good_cons
@@ -4684,6 +4704,34 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.tail_pass
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.DrainSite.flat
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.DoubleAt.flat
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.ProductSite.turn
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.pull_mark
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.ProductSite.fixed
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.deck_turn
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.turn_other
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Deck.order
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Deck.map
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Deck.agree
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Stable.turn
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Stable.tape
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Stable.parked
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.predict_turn
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Family.seed
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Family.shifted
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.Family.end_deck
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.stable_at
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.ProductSite.cycle
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Doubling.increasing
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Doubling.request
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Doubling.alignment
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Doubling.endpoints
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Doubling.coverage
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Doubling.predicted
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Doubling.checked
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Doubling.prefix_count
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Doubling.closed
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Doubling.prediction
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Doubling.credited
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.width_match
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.width_return
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.strict_returns
