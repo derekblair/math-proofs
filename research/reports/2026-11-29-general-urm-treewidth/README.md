@@ -865,6 +865,18 @@ The [signed report](SIGNED-COUNTING.md) details the additional
 costs from ordered input ports to ordered output ports. These
 drafts still require supplied field layouts and outer loop extents.
 
+### Supplied memory traces (conditional, Lean UNVERIFIED)
+
+The [bit interpreter](URMMemoryScan.lean) reads a unary address,
+a write flag and a data bit. It returns to the first memory bit
+after each access. The [replay specification](URMMemoryPass.lean)
+includes earlier writes, the final memory, all old bits in order
+and the full input and output transfers. For either [index walk](URMMemoryUniform.lean)
+one such replay preserves the parameter bound if the memory and
+access count are polynomially bounded in the input and measured
+total. Supplying the trace is a hypothesis. Generating traces for
+the remaining circuits and controllers is open.
+
 ### Constructing canonical keys (PARTIAL, Lean UNVERIFIED)
 
 The coordinator reported one error in bakkie run
@@ -1900,6 +1912,8 @@ replay](urm-serial-index-audit.py) compared 21,731 bank changes,
 16,848 scalar probes and 2,400 arbitrary walks. The same four
 trees gave 34 round trips against sorted optimum families.
 These finite checks share the assembler and earlier cursors.
+The [memory replay](urm-memory-audit.py) compared 88,095 supplied
+traces with direct array accesses.
 
 The [forward audit](urm-forward-audit.py) compared 37,477
 sweeps, 38,864 offset sequences and 43,690 serial switches.

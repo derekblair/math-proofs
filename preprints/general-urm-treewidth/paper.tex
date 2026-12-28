@@ -4511,6 +4511,37 @@ charge. These two allowances use separate terms of the earlier
 sum. The total increases by at most a factor of sixteen.
 Five more powers of $R$ suffice for either direction.
 
+\paragraph{Scanning a supplied memory trace (conditional, unverified Lean draft).}
+Let $Z$ denote the resulting measured total in one direction.
+Consider a separate trace of $N$ accesses to $H$ memory bits.
+Each valid address $i$ specifies a split into a prefix of length
+$i$, the addressed bit and a suffix. Encode it by $1^i0$ followed
+by a write flag and a data bit. A read leaves the old bit in place.
+Both modes report the old bit. Thus the specification includes the
+effects of earlier writes when an address recurs.
+
+For each one on the command tape transfer the next memory bit to
+scratch. On the zero, consume both controls, push the old bit onto
+the answer stack and use a three-gate switch for the replacement.
+Restore scratch before reading the next command. Induction on
+the valid trace gives the specified final memory, empty scratch
+and all answers in reverse order. Put $D$ equal to the sum of
+the addresses. Each advance costs eight, each return costs five,
+and each command ends with seventeen operations plus the return
+stop test. The loop costs $13D+18N+1$. Include delivery of the
+initial memory and $D+3N$ instruction bits, reversal of the
+answers and delivery of both final tapes. The total is
+\[
+ 15D+31N+4H+2\le 52U^2,\qquad U\ge\max(1,H,N).
+\]
+For any fixed $p\ge0$, if $H,N\le U=(R+Z)^{p+1}$, the sum with
+$Z$ is at most $53U^2$. Raising the earlier bound to a fixed
+power multiplies the polynomial degree and the coefficient of
+$b(\ell+1)$ by fixed factors. Hence a single enlarged degree
+works in both directions. This statement assumes a valid trace
+and charges for receiving its encoding. Constructing such traces
+for the remaining wiring and control is open.
+
 The unit per visit leaves work unmeasured. Outside the serial
 passes the circuits still assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
@@ -4817,6 +4848,9 @@ gave 34 rank and unrank round trips with 196 solves, including
 gave lower scores. The new operations cost 469,457,336 units
 over the 68 walks. These Python runs share the assembler, tape
 cursors and cell switches with the earlier checks.
+The separate memory interpreter agreed with direct array
+updates on 87,495 exhaustive traces and 600 longer traces,
+including the final memory, all old values and the exact price.
 
 A further replay evaluated the canonicalization circuit on all
 27,386 raw rows of fourteen nonempty small dimension triples.

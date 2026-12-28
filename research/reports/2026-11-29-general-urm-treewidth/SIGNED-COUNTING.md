@@ -978,7 +978,7 @@ The extra per decision outside its trial is $M=200m+78$ for
 unranking and $M=170m+43$ for ranking.
 
 The [serial session](URMSerialSession.lean) keeps the shared
-solve and [solver laws](URMSerialSolver.lean). Its [extra charge](URMSerialBill.lean)
+solve and [solver laws](URMSerialSolver.lean). Its [extra charge](URMSerialExact.lean)
 is zero on guard rejection and $(m+1)rC+m(J+S+M)$ otherwise.
 The arithmetic uses the same ordered ports, score width and
 outer loop extents as the earlier interface.
@@ -3040,6 +3040,24 @@ These bounds draw on separate terms. The [combined estimate](URMSerialUniform.le
 increases the previous total by at most a factor of sixteen.
 Five more powers of $L+B+2$ cover this in either direction.
 
+**Conditional memory bound.** Let $Z$ be the measured total after
+the serial charges and $R=L+B+2$. For a [valid trace](URMMemoryTrace.lean)
+of $N$ accesses on $H$ bits put $D=\sum i$ over the addresses.
+Encode each access as $1^i0$ followed by the write flag and data.
+The [interpreter](URMMemoryScan.lean) saves the prefix, pushes the old
+bit for either mode, switches in the new bit on writes and restores
+the prefix. Its price is $13D+18N+1$. The [total](URMMemoryPass.lean)
+adds $2H+2(D+3N)$ to supply the input, $5N+1$ to put the old
+bits in chronological order and $2H+2N$ for both output tapes.
+For $H,N\le U=(R+Z)^{p+1}$ it is at most $52U^2$, using $D\le HN$.
+The sum including $Z$ fits $53U^2$. The [degree calculation](URMMemoryGrowth.lean)
+first absorbs $R+Z$ by increasing the previous degree $k$ by ten.
+The power $2(p+1)$ and the constant give degree
+$(k+10+270)2(p+1)+10$ in the [common estimate](URMMemoryUniform.lean).
+This covers a supplied trace alongside either walk. The correspondence
+between any remaining solver operations and such a trace, the size
+hypotheses and the generation cost still need proofs.
+
 A unit per visit remains. The counts assume free constants,
 fixed port layouts and wiring. Open costs include other field
 transfers, remaining reader buffers, physical access to the other stacks,
@@ -3059,6 +3077,13 @@ the conditioned bank and packed field pass through indexing.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
+
+The [memory replay](urm-memory-audit.py) tested every initial word
+of up to four bits and every valid sequence of up to three accesses,
+including either data bit on reads. The 87,495 cases contained
+256,072 accesses. A further 600 traces of length 64 stressed
+repeated and end addresses. All final memories, answer sequences
+and costs agreed with the direct array model and formula.
 
 The [arithmetic replay](urm-serial-audit.py) used the previous
 cursor and switch code. Against integer operations it compared
