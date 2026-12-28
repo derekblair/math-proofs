@@ -72,10 +72,10 @@ theorem scan_reset (D : Book n) (vs : List (Fin n)) :
     clear b.marked b.items = fun _ => false := by
   obtain ⟨_,hm,_⟩ := scan_spec D vs
   funext a
-  have hf : clear (scan D vs).marked (scan D vs).items a ≠ true := by
-    rw [clear_read,hm]
-    exact fun h => h.2 h.1
-  exact Bool.eq_false_iff.mpr hf
+  apply Bool.eq_false_iff.mpr
+  intro he
+  have hx := (clear_read _ _ _).mp he
+  exact hx.2 ((hm a).mp hx.1)
 
 theorem scan_length (D : Book n) (vs : List (Fin n)) :
     (scan D vs).items.length ≤ vs.length+1 := by
@@ -92,7 +92,14 @@ variable {N : Input n} {D : Book n} {s t : Finset (Fin n)}
 theorem Local.image (h : Local N D s t) :
     (s.image D.key).image D.read = s.image fun x => (N x).toFinset ∩ t := by
   rw [image_image]
-  exact image_congr h
+  ext z
+  constructor
+  · intro hz
+    obtain ⟨x,hx,he⟩ := mem_image.mp hz
+    exact mem_image.mpr ⟨x,hx,(h x hx).symm.trans he⟩
+  · intro hz
+    obtain ⟨x,hx,he⟩ := mem_image.mp hz
+    exact mem_image.mpr ⟨x,hx,(h x hx).trans he⟩
 
 theorem palette_spec (hl : Local N D s t) (hr : Local N D t s)
     {vs : List (Fin n)} (hv : s ∪ t = vs.toFinset) (B C : Finset I) :
