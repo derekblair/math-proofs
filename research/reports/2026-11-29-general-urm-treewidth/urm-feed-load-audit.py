@@ -28,7 +28,7 @@ def dimensions(parameter, counts):
     slots, digits, cost = frame.depth_marks(list(out[1][0]))
     b = len(source[0])
     assert slots == [1]*b and digits == [1]*(7*b+1).bit_length()
-    assert paid == 18*b+3 and paid+cost <= 64*(b*(b*13+3)+1)
+    assert paid == 18*b+3 and paid+cost+4 <= 64*(b*(b*13+3)+1)
     counts["dimensions"] += paid+cost
     return head(slots), head(digits)
 
@@ -146,6 +146,7 @@ def deliver(b, parameter, rows, sources, counts):
         x, y = recovered
         counts["compatible"] += x.active == y.active and not any(
             a and c for a, c in zip(x.covered, y.covered, strict=True))
+    return recovered
 
 
 def round_trip(slots, tape, table, suffix, callback, meter):
@@ -185,7 +186,7 @@ def round_trip(slots, tape, table, suffix, callback, meter):
     return restored
 
 
-def schedule(b, parameter, tables, meter):
+def schedule(b, parameter, tables, meter, client=None):
     counts = Counter()
     oracle = iter(product(*(reversed(table) for table in tables)))
     tails = (b"\1\0\0", b"\1\1\0")
@@ -203,7 +204,16 @@ def schedule(b, parameter, tables, meter):
             source.put(1)
             meter["marker_work"] += 2
             sources.append(source)
-        deliver(b, parameter, rows, sources, counts)
+        before = counts["work"]+counts["dimensions"]
+        cached = None
+        if client is not None and len(sources) == 2:
+            expected = all((r >= 0) == (s >= 0) and not (u and v)
+                           for (r, u), (s, v) in zip(rows[0][0], rows[1][0], strict=True))
+            cached = feed.pair(b, *(bytes(x.live) for x in sources), expected, meter)
+        fields = deliver(b, parameter, rows, sources, counts)
+        if client is not None:
+            setup = counts["work"]+counts["dimensions"]-before+2*len(sources)
+            client(b, rows, fields, cached, setup)
 
     def outer(key):
         if len(tables) == 1:
@@ -245,7 +255,7 @@ def empty_sides():
     print("Synthetic table schedules", meter, counts)
 
 
-def replay(tree, b, tables, totals, meters):
+def replay(tree, b, tables, totals, meters, client=None):
     rows = iter(tables)
     parameter = head(producer.unary(b-1), (1, 0))
 
@@ -261,7 +271,7 @@ def replay(tree, b, tables, totals, meters):
                     keys.append(table[i])
                     sources.append(head(tape, (side, 0, 1)))
                 deliver(b, parameter, keys, sources, counts)
-            scheduled = schedule(b, parameter, subs, meters[op[0]])
+            scheduled = schedule(b, parameter, subs, meters[op[0]], client)
             assert scheduled == counts
             totals[op[0]].update(scheduled)
             totals[op[0]]["nodes"] += 1

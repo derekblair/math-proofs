@@ -2,7 +2,7 @@
 
 The producer, child representation and slot trials come from the existing
 audits. The comparator, counters and numerical oracle below are local.
-Copies, turns and summation use the proved-in-source word price formulas.
+Copies, turns and summation use the word prices in the Lean drafts.
 """
 from collections import Counter
 from importlib.util import module_from_spec, spec_from_file_location
@@ -19,7 +19,7 @@ def load(name):
     return obj
 
 
-producer, code = map(load, ("producer", "code"))
+producer, code, reader = map(load, ("producer", "code", "feed-load"))
 
 
 def bits(d, x):
@@ -187,19 +187,18 @@ def arbitrary():
     print("Independent padded rows", counts)
 
 
-def screen(b, states, totals):
+def screen(b, states, data, cached, setup, totals):
     d = (7*b+1).bit_length()
     join = len(states) == 2
-    data = [code.parse_child(b, len(s[1]), d, code.write_child(b, d, s))[0] for s in states]
+    # Only the reference circuit uses separately re-encoded child words.
+    reference_data = [code.parse_child(b, len(s[1]), d, code.write_child(b, d, s))[0]
+                      for s in states]
     left = data[0]
     split = len(left.ranks)
     live = left.active+[1]*(split-b+(len(states[1][1]) if join else 1))
     pins = sum(live)
     assert pins < 2**d
-    if join:
-        right = data[1]
-        cached = int(left.active == right.active and
-                     not any(u and v for u, v in zip(left.covered, right.covered, strict=True)))
+    assert join == (cached is not None)
 
     def restricted(old, positions):
         own = old.active+[1]*(len(positions)-b)
@@ -215,14 +214,15 @@ def screen(b, states, totals):
         a, p = restricted(left, list(range(split)) if join else
                           [i for i in range(split+1) if i != b])
         if join:
-            t, q = restricted(right, [*range(b), *range(split, len(live))])
+            t, q = restricted(data[1], [*range(b), *range(split, len(live))])
             latch = [cached]
             ok &= a & t & latch.pop()
             fee += p+q+5+3
         else:
             ok &= a
             fee += p+1
-        expected, _, cost = code.test_words(d, live, data, [list(x) for x in words], Counter())
+        expected, _, cost = code.test_words(d, live, reference_data,
+                                            [list(x) for x in words], Counter())
         assert ok == expected and fee <= 32*cost
         if expected:
             reference.append(digits)
@@ -233,8 +233,9 @@ def screen(b, states, totals):
         kept += ok
         visits += 1
     assert visits == (pins+1)**pins and out[::-1] == reference[::-1]
+    assert paid+setup <= 224*gates
     totals.update(groups=1, proposals=visits, admitted=kept, rejected=visits-kept,
-                  work=paid, gates=gates)
+                  work=paid, gates=gates, setup=setup)
     return visits
 
 
@@ -242,19 +243,36 @@ if __name__ == "__main__":
     check_interpreter()
     arbitrary()
     totals = {"add": Counter(), "join": Counter()}
+    supplied, meters = ({key: Counter() for key in totals} for _ in range(2))
+    expected_groups, actual_groups = Counter(), Counter()
     original = producer.trials
+    build = producer.produce
 
     def audit(b, op, states, stats):
         if op[0] not in totals:
             yield from original(b, op, states, stats)
             return
-        visits = screen(b, states, totals[op[0]])
         start = stats["candidate allowance"]
         yield from original(b, op, states, stats)
-        assert stats["candidate allowance"]-start == visits+int(op[0] == "add")
+        visits = stats["candidate allowance"]-start-int(op[0] == "add")
+        expected_groups[b, tuple(states), visits] += 1
 
-    with patch.object(producer, "trials", audit):
+    def client(b, states, fields, cached, setup):
+        group = totals["add" if len(states) == 1 else "join"]
+        visits = screen(b, states, fields, cached, setup, group)
+        actual_groups[b, tuple(states), visits] += 1
+
+    def audited_build(tree, b, *args, **kwargs):
+        tape, tables = build(tree, b, *args, **kwargs)
+        reader.replay(tree, b, tables, supplied, meters, client)
+        assert expected_groups == actual_groups
+        return tape, tables
+
+    with patch.object(producer, "trials", audit), patch.object(producer, "produce", audited_build):
         producer.main()
+    assert meters["join"]["work"] == 136129
     for op, counts in totals.items():
         assert counts["admitted"] and counts["rejected"]
+        assert counts["setup"] == (supplied[op]["work"] + supplied[op]["dimensions"]
+                                   + meters[op]["marker_work"])
         print(op, counts)

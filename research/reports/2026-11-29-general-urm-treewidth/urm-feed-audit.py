@@ -79,6 +79,7 @@ def pair(b, x, y, expected, stats):
     paid = fee+left+right+test["work"]
     assert paid <= 318*b+83 <= 5*(80*b+2)
     stats.update(pairs=1, passed=ok, rejected=1-ok, work=paid)
+    return ok
 
 
 def replay(tree, b, tables, stats):
