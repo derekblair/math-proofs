@@ -12688,4 +12688,144 @@ and control costs and the unrestricted fast bit-time
 theorem remain open. The finite pool in Section 246
 does not supply this separate solver's workspace.
 \endgroup
+
+\page{Measuring the tape and forming the bias}
+\begingroup\small
+Start with a blank main tape ending in a marker. Let
+$B$ denote the number of cells before it. The controller
+does not receive $B$ as a word. A second head maintains a
+binary counter, initially empty, in the cells of another
+tape. Blank differs from either bit. As before write
+$d_x=\lceil\log_2(x+1)\rceil$.
+
+\head{Complemented digits.}
+After counting $x$ cells let the low bit come first and
+let zero represent a set bit of $x$. If the bit string
+has length $l$ and ordinary value $b$, its invariant is
+\[
+                 b+x+1=2^l,\qquad 2^l\le 2x+1.
+\]
+The first relation follows by reading the digits. For the
+second, increment by changing the initial zeros to ones,
+then turning the first one into a zero, or appending zero
+at the first blank. The length increases only when the
+old value of $x$ is $2^l-1$. The relations force
+$l=d_x$ including $x=0$. Thus the digits already hold
+the bias $2^{d_x}-1-x$ for Section 245.
+
+\head{Cost of a carry.}
+Each initial zero costs four units for reading, moving
+out, returning and writing. The terminal bit or blank
+costs two. Let $z,z'$ count zeros before and after the
+increment and let $c$ be its cost. If $i$ zeros propagate
+the carry then $z'=z-i+1$ and
+\[
+                      c+4z'=6+4z .
+\]
+The counter head returns to its origin. Move the main
+head to the marker and then home, counting on the way
+back. Each cell adds an inspection and two moves. The
+marker adds one inspection. With enough counter space
+the cost of setup is exactly
+\[
+                  9B+1-4z_B ,
+\]
+where $z_B$ counts set bits of $B$. See
+\code{ripple\_eq}, \code{sweep\_eq} and \code{port\_eq}
+in the \code{Gauge} namespace.
+\endgroup
+
+\page{Stopping the measurement early}
+\begingroup\small
+Give the counter $a$ cells followed by a marker.
+Put $k=2^a-1$. This is the largest count the counter
+can store. The main tape is read only during setup.
+
+\head{A failed excursion.}
+Delay each carried write until the return to that cell.
+If an increment reaches the counter marker, all $a$
+bits were zero. Return with failure and leave them
+unchanged. The failed increment costs $3a+1$.
+It is attempted precisely when $B>k$.
+In the return-trip algorithm the main head continues
+home on failure but makes no further increments.
+The first $k$ increments used $6k-4a$ units.
+Counting the main head and the failure gives
+\[
+                   3B+6k+2-a \qquad (B>k).
+\]
+With $a=0$ the very first increment fails if any is
+attempted.
+
+\head{Count on the outward trip.}
+Instead inspect the next cell and try to increment
+before moving past it. On failure turn home immediately.
+When $B\le k$ the returned code and the cost are unchanged.
+When $B>k$, the head passes exactly $k$ cells, inspects one
+more and returns. The cost is $9k+2-a$ independently
+of the length still ahead. With $S$ the forward cost and
+$R$ the return-trip cost, \code{scout\_eq} gives
+\[
+                     S+3(B-k)_+=R .
+\]
+The proof keeps the digits for the already traversed
+prefix as an accumulator. On a successful step the
+increment is the next step of the same counter recurrence,
+regardless of traversal direction.
+
+One policy requires a complete measurement before running
+any command. A short counter under this policy returns
+failure with the editor blank. Otherwise the whole history
+finishes exactly when its footprint is at most $B$.
+The next policy still permits work on failure.
+\endgroup
+
+\page{Serving the largest addressable prefix}
+\begingroup\small
+On overflow, use the $a$ available bits with bias zero.
+On success, use the returned string and its length.
+The controller need not calculate the minimum
+\[
+                     U=\min(B,2^a-1)
+\]
+as a separate integer. In the first case $d_U=a$,
+in the second $d_U=d_B$. Both choices run exactly the
+editor of Section 246 with capacity $U$ and port $d_U$.
+The additional cost $S$ of Section 256 is at most
+$9U+2$. This is \code{runPrefix\_eq} with
+\code{scout\_bound}.
+
+\head{Two capacity tests.}
+For positive requested widths, a history of footprint
+$F$ finishes precisely when
+\[
+                        F\le B,\qquad d_F\le a .
+\]
+If the first put stores a word of width $w>0$ and
+handle zero is never dropped, checkout of that word
+succeeds precisely when
+\[
+                 d_w+w\le B,\qquad d_{d_w+w}\le a .
+\]
+Both follow by applying $x\le U\iff x\le B\ \land\
+d_x\le a$ to the two different thresholds. In particular
+a short counter need not prevent a signed answer.
+
+\head{Signed service.}
+On first refusal pay the setup and reservation with
+no output. After admission, add $S$ to the Section 246
+allowance evaluated on the prefix served at capacity $U$.
+The result \code{prefix\_profile} gives all signed roles
+and the release guarantee, including a later refusal.
+Of $6\,016$ tested histories with counter overflow, $325$
+finished, $1\,339$ recovered the first word after a later
+refusal and $4\,352$ refused its initial put. Across the
+two policies the page checks compared $448$ signed entries
+and $136$ sums by enumerating decoded jobs.
+
+Sections 255--257 are \textbf{PARTIAL} and \textbf{UNVERIFIED}.
+They assume two marked tapes and access to the resulting
+digits at the guard. Wiring, other controller storage,
+page conversion and the rest of the solver remain separate.
+\endgroup
 \end{document}
