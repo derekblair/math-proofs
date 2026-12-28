@@ -7,7 +7,7 @@ namespace DyadicRank.Cache.Slots.Deferred.Direct
 open Finset Route Sieve.Pinned.Discovery
 variable {n : ℕ}
 
-def buildPins (b : Panel n) : List (Fin n) → (Fin n → ℕ) × ℕ
+def buildPins (b : Route.Panel n) : List (Fin n) → (Fin n → ℕ) × ℕ
   | [] => (fun _ => 0,0)
   | x::xs =>
     let t := buildPins b xs

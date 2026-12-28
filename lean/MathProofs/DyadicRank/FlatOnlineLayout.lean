@@ -30,9 +30,7 @@ theorem initial_valid : Valid initialState start := by
   have hs : stop 0 0 0 ≤ (#[] : Bank).size := by simp [stop,base]
   have hz : ∀ i < (#[] : Bank).size, (#[] : Bank)[i]? = some (narrow 1 0) :=
     fun i hi => (Nat.not_lt_zero i hi).elim
-  have he : width 0 0 = 0 := by
-    simp only [width,stop,base,Nat.zero_mul,Nat.add_zero]
-    decide
+  have he : width 0 0 = 0 := by decide
   refine ⟨(boot 0 0).1,⟨⟨(boot_spec 0 0).1,?_,?_⟩,initial 0 0,?_⟩⟩
   · exact zero_slice (k := 0) (n := 0*cursorWidth 0) (by simp) hz
   · exact zero_slice (k := base 0 0 0) (n := 0) hs hz
