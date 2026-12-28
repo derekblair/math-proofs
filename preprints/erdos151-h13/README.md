@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 307 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 314 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 86 · PARTIAL · Lean UNVERIFIED.** There are **1,281** scalar combinations at 126–130 edges in the long-row source, or **1,275** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-86) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §617.
+**Tranche 87 · PARTIAL · Lean UNVERIFIED.** There are **1,275** scalar combinations at 126–130 edges in the long-row source, or **1,269** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-87) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §631.
+
+## Two trees on five triples at 126 edges
+
+[Sections 618–631](paper.md) exclude six more combinations at excess five. The triples form [two trees](../../lean/MathProofs/Erdos151/RamseyOppositeShape.lean). In the split of orders three and two, [restoring four marks](../../lean/MathProofs/Erdos151/RamseyOppositeTransfer.lean) at six or more blanks bounds the number of doubles by five. With an isolated triple, [two crossing doubles](../../lean/MathProofs/Erdos151/RamseyOppositeContacts.lean) control the other contacts at 42 or more incidences.
+
+At excess five, six or more blanks require s ≤ 43, and seven or more require s + t ≤ 49. The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyOppositeLimits.lean) retains the four tests. The [replay](checks/README.md#two-trees-on-five-triples) checks the six differences and leaves fifteen combinations at this excess. See the [verification record](../../VERIFY-179.md#tranche-87-2026-12-28) for checks and the pending bakkie audit.
 
 ## Five or six triples at 126 edges
 

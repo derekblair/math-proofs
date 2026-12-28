@@ -2,6 +2,29 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 87 · PARTIAL · Lean UNVERIFIED
+
+[Sections 618–631](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) remove six more scalar combinations from the 126-edge long test. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs await coordinator rebuilds.
+
+### Four Lean hypotheses after tranche 87
+
+[RamseyOppositeLimits](../MathProofs/Erdos151/RamseyOppositeLimits.lean) states `Erdos151.bound_from_opposite_limits` for K₄-free hosts of order at least 63 satisfying H13. All four tests and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches of §255 remain external. |
+| 126–130, long | `MarkSums.SparseAfterOpposite` | 1,275 scalar combinations in source, 1,269 with §§263–264. |
+| 131 | `MarkSums.EndpointAfterQuadReach` | 30 entries in `reach131` with `Full39Shape`, or 28 with §§192–195. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three entries. |
+
+### The two tree shapes at 126 edges and excess five
+
+* [RamseyOppositePairs](../MathProofs/Erdos151/RamseyOppositePairs.lean) counts blanks meeting both sides against missing opposite pairs. [RamseyOppositePlaces](../MathProofs/Erdos151/RamseyOppositePlaces.lean) bounds the internal degree sum of a block of order four or five by four plus the number of crossing labels. This excludes [one block](../MathProofs/Erdos151/RamseyOppositeFive.lean) and a [separate square](../MathProofs/Erdos151/RamseyOppositeSquare.lean). [RamseyOppositeShape](../MathProofs/Erdos151/RamseyOppositeShape.lean) gives three edges, two blocks and a triple contact for every double.
+* [RamseyOppositeIndependent](../MathProofs/Erdos151/RamseyOppositeIndependent.lean) rules out an independent four of triples. The [copies](../MathProofs/Erdos151/RamseyOppositeCopies.lean) and [repeat count](../MathProofs/Erdos151/RamseyOppositeRepeats.lean) limit each repeated label to one common double. [RamseyOppositeSingles](../MathProofs/Erdos151/RamseyOppositeSingles.lean) bounds independent sets of doubles with one triple neighbor by two.
+* For the paths of orders three and two, [RamseyOppositeSixth](../MathProofs/Erdos151/RamseyOppositeSixth.lean) and [RamseyOppositeDistinct](../MathProofs/Erdos151/RamseyOppositeDistinct.lean) account for the sixth six when present. [RamseyOppositeCount](../MathProofs/Erdos151/RamseyOppositeCount.lean) bounds the doubles by four plus the number fitting both partitions. [RamseyOppositeUnion](../MathProofs/Erdos151/RamseyOppositeUnion.lean) charges any set outside two rows. At six blanks the [endpoint count](../MathProofs/Erdos151/RamseyOppositeEndpoint.lean) forces two doubles in the [opposite cell](../MathProofs/Erdos151/RamseyOppositeTransfer.lean) whenever one cell holds four entries.
+* With an [isolated triple](../MathProofs/Erdos151/RamseyOppositeIsolated.lean), at most two doubles cross the larger partition. At s ≥ 42 their [labels cover three marks](../MathProofs/Erdos151/RamseyOppositeCrossing.lean). [RamseyOppositeContacts](../MathProofs/Erdos151/RamseyOppositeContacts.lean) gives the same bound on doubles as for the two smaller paths.
+* [RamseyOppositeLimits](../MathProofs/Erdos151/RamseyOppositeLimits.lean) reduces `SparseAfterWalks` to the new hypothesis. For s + 2t + p = 73 at 126 edges it gives s ≤ 43 from six blanks and t + s ≤ 49 from seven. The [replay](../../preprints/erdos151-h13/checks/opposite_limits.py) finds six removals and leaves fifteen combinations in that case.
+
 ## Tranche 86 · PARTIAL · Lean UNVERIFIED
 
 [Sections 602–617](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) remove 64 scalar combinations from the 126-edge long test. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs await coordinator rebuilds.
