@@ -89,8 +89,7 @@ theorem same_iff (hx : Names g p x) (hy : Names g q y) :
   constructor
   · rintro ⟨v,a,b⟩
     exact ((hx v).mp a).symm.trans ((hy v).mp b)
-  · rintro rfl
-    exact ⟨x,(hx x).mpr rfl,(hy x).mpr rfl⟩
+  · exact fun eq => ⟨x,(hx x).mpr rfl,(hy x).mpr eq⟩
 
 theorem edge_iff (b : Bool) (hx : Names g p x) (hy : Names g q y) :
     (base g).2.2 b p q ↔ g.edge b x y := by

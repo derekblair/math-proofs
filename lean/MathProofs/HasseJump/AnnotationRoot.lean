@@ -39,8 +39,8 @@ theorem acyclic_iff (D : V → V → Prop) :
     obtain ⟨y,first,rest⟩ := first_arc walk
     exact h x y first rest
   · intro h x y e back
-    rcases cutPath_iff.mp back with rfl | path
-    · exact h x (.single e)
+    rcases cutPath_iff.mp back with eq | path
+    · exact h x (.single (eq ▸ e))
     · exact h x (TransGen.trans (.single e) path)
 
 /-- No promise on either relation is needed to read the state. -/

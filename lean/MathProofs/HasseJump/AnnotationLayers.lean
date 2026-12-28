@@ -37,7 +37,11 @@ private theorem mark_join (g : Graph V K) (h : Graph W K) (p : V ⊕ W → Prop)
       Sum.elim (fun x => (g.color x,p (.inl x))) (fun y => (h.color y,p (.inr y))) := by
     funext z
     cases z <;> rfl
-  exact congrArg (fun c => Graph.mk c (g.join h).edge) colors
+  have edges : (g.join h).edge =
+      ((g.mark (fun x => p (.inl x))).join (h.mark (fun y => p (.inr y)))).edge := by
+    funext b x y
+    cases x <;> cases y <;> rfl
+  exact congrArg₂ (@Graph.mk (V ⊕ W) (K × Prop)) colors edges
 
 def extensions (a : Transitions F) (g : Graph V K) : Layer F K :=
   (base g,Set.range fun p : V → Prop => a.view (g.mark p))
@@ -102,6 +106,8 @@ theorem finite_prop : Finite Prop := by
 private theorem finite_base (K : Type) [Finite K] : Finite (Base K) := by
   classical
   letI : Finite Prop := finite_prop
+  letI := Fintype.ofFinite K
+  letI := Fintype.ofFinite Prop
   infer_instance
 
 private theorem finite_layer (F : Type → Type) (h : ∀ (K : Type) [Finite K], Finite (F K))
@@ -110,6 +116,8 @@ private theorem finite_layer (F : Type → Type) (h : ∀ (K : Type) [Finite K],
   letI : Finite Prop := finite_prop
   letI : Finite (Base K) := finite_base K
   letI : Finite (F (K × Prop)) := h _
+  letI := Fintype.ofFinite (Base K)
+  letI := Fintype.ofFinite (F (K × Prop))
   infer_instance
 
 theorem finite_state (K : Type) [Finite K] : Finite (State K) :=
