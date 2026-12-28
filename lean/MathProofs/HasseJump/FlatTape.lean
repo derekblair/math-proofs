@@ -10,7 +10,7 @@ No check is required at leaves, paints or disjoint unions.
 
 namespace HasseJump.Clique.Flat
 open HasseTreedepth Param Slots.Syntax
-open Slots.Syntax.Orientation (Frame Stack Data Displays writeBlock advance annotate_named)
+open Slots.Syntax.Orientation (Frame Stack Data Displays writeBlock annotate_named)
 open Slots.Syntax.Compiler (Node annotate)
 
 def flipBit (P : PosetCode) (us : Frame) (i j : ℕ) :=
@@ -40,7 +40,8 @@ theorem flip_eq {us : Frame} (h : Displays Fin.val t us) (i j : Fin k) :
       coversB_eq_true] at r
     exact ⟨x,hx,y,hy,r.1,r.2⟩
   · rintro ⟨x,hx,y,hy,a,b,r⟩
-    refine ⟨_,List.mem_product.mpr ⟨h.has x hx,h.has y hy⟩,?_⟩
+    refine ⟨((x.val,(t.color x).val),(y.val,(t.color y).val)),
+      List.mem_product.mpr ⟨h.has x hx,h.has y hy⟩,?_⟩
     simp only [Bool.and_eq_true,decide_eq_true_eq,Fin.val_inj,entry_coverRows P y x,
       coversB_eq_true]
     exact ⟨a,b,r⟩
@@ -74,7 +75,7 @@ theorem scan (ok : t.Valid) (b : Bool) (fs : Stack) (xs : Tape) :
     refine ⟨us,⟨h.has,h.origin⟩,?_⟩
     rw [Orientation.nodes,List.foldl_append,eq,direct,encode,← List.append_assoc]
     simp only [List.foldl_cons,List.foldl_nil,writeBlock,block,List.getD_cons_zero,
-      decide_true,Bool.true_and,flip_eq (P := P) h]
+      flip_eq (P := P) h]
     cases backwards (Covers P.rel) t i j <;> rfl
 
 theorem translate_eq (ok : t.Valid) :

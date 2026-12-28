@@ -38,15 +38,16 @@ theorem presents (short : Shallow D) (h : t.Presents false (und D)) :
   have e := (undirected D t x y).mpr ((h.2.2 x y).mpr (.inl xy))
   exact ((symmetric_read _ x y).mp e).resolve_right fun yx => short x y x xy (sub y x yx)
 
+omit [DecidableRel D] in
 theorem forget (h : t.Presents true D) : t.Presents false (und D) :=
   ⟨h.1,h.2.1,fun x y => (symmetric_read t x y).trans (or_congr (h.2.2 x y) (h.2.2 y x))⟩
 
 variable {p : Poset} {k : ℕ}
 
 theorem shallow (h : p.code.height ≤ 2) : Shallow (Covers p.code.rel) := by
-  have cap : HeightLE p.code.rel p.code.height := by
-    apply csInf_mem (s := {n | HeightLE p.code.rel n})
-    exact ⟨p.code.N,fun s _ => (card_le_univ s).trans_eq (Fintype.card_fin _)⟩
+  have cap : HeightLE p.code.rel p.code.height :=
+    csInf_mem (s := {n | HeightLE p.code.rel n})
+      ⟨p.code.N,fun s _ => (card_le_univ s).trans_eq (Fintype.card_fin _)⟩
   intro x y z a b
   have xy := a.1
   have yz := b.1
@@ -57,7 +58,7 @@ theorem shallow (h : p.code.height ≤ 2) : Shallow (Covers p.code.rel) := by
   have size : ({x,y,z} : Finset _).card = 3 := by
     simp [ne x y xy,ne y z yz,ne x z xz]
   have bound : ({x,y,z} : Finset _).card ≤ 2 := by
-    refine (cap _ ?_).trans h
+    refine (cap {x,y,z} ?_).trans h
     intro u hu v hv diff
     simp only [mem_insert,mem_singleton] at hu hv
     rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl <;>

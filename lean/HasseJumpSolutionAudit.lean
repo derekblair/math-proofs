@@ -10,6 +10,7 @@ import MathProofs.HasseJump.BagSlicesWriter
 import MathProofs.HasseJump.BagDistrictFPT
 import MathProofs.HasseJump.BagPairsWriter
 import MathProofs.HasseJump.BagAtomWriter
+import MathProofs.HasseJump.BagAtomLocalCost
 import MathProofs.HasseJump.BagBankFPT
 
 /-! # Focused audit for the automatic solver and its two numerical reports
@@ -1547,6 +1548,119 @@ end BankTimeAudit
 #check HasseJump.Frontier.Exact.Atoms.joint_of_demand
 #print axioms HasseJump.Frontier.Exact.Atoms.joint_of_demand
 
+section IncidentAudit
+open HasseJump HasseJump.Frontier.Exact HasseTreedepth Param
+
+#check HasseJump.Frontier.Exact.Atoms.Incident.Covers
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.Covers
+#check HasseJump.Frontier.Exact.Atoms.Incident.Bounded
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.Bounded
+#check HasseJump.Frontier.Exact.Atoms.Incident.number
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.number
+#check HasseJump.Frontier.Exact.Atoms.Incident.spec
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.spec
+#check HasseJump.Frontier.Exact.Atoms.Incident.number_le
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.number_le
+#check HasseJump.Frontier.Exact.Atoms.Incident.le_order
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.le_order
+#check HasseJump.Frontier.Exact.Atoms.Incident.le_component
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.le_component
+#check HasseJump.Frontier.Exact.Atoms.Incident.largest_bound
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.largest_bound
+#check HasseJump.Frontier.Exact.Atoms.Incident.base_bound
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.base_bound
+#check HasseJump.Frontier.Exact.Atoms.Incident.active_of_bound
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.active_of_bound
+#check HasseJump.Frontier.Exact.Atoms.Incident.exact_range
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.exact_range
+#check HasseJump.Frontier.Exact.Atoms.Incident.cut_card
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.cut_card
+#check HasseJump.Frontier.Exact.Atoms.Incident.subcut
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.subcut
+#check HasseJump.Frontier.Exact.Atoms.Incident.exits
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.exits
+#check HasseJump.Frontier.Exact.Atoms.Incident.reroute
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.reroute
+#check HasseJump.Frontier.Exact.Atoms.Incident.number_bound
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.number_bound
+#check HasseJump.Frontier.Exact.Atoms.Incident.le_population
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.le_population
+#check HasseJump.Frontier.Exact.Atoms.Incident.Survives
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.Survives
+#check HasseJump.Frontier.Exact.Atoms.Incident.Tight
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.Tight
+#check HasseJump.Frontier.Exact.Atoms.Incident.Almost
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.Almost
+#check HasseJump.Frontier.Exact.Atoms.Incident.Ready
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.Ready
+#check HasseJump.Frontier.Exact.Atoms.Incident.tight_exists
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.tight_exists
+#check HasseJump.Frontier.Exact.Atoms.Incident.restrict_tight
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.restrict_tight
+#check HasseJump.Frontier.Exact.Atoms.Incident.miss_one
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.miss_one
+#check HasseJump.Frontier.Exact.Atoms.Incident.Ready.small
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.Ready.small
+#check HasseJump.Frontier.Exact.Atoms.Incident.prepare
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.prepare
+#check HasseJump.Frontier.Exact.Atoms.Incident.joint_contact
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.joint_contact
+#check HasseJump.Frontier.Exact.Atoms.Incident.advance
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.advance
+#check HasseJump.Frontier.Exact.Atoms.Incident.Border
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.Border
+#check HasseJump.Frontier.Exact.Atoms.Incident.divide
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.divide
+#check HasseJump.Frontier.Exact.Atoms.Incident.witness
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.witness
+#check HasseJump.Frontier.Exact.Atoms.Incident.width_le_number
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.width_le_number
+#check HasseJump.Frontier.Exact.Atoms.Incident.cube
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.cube
+#check HasseJump.Frontier.Exact.Atoms.Incident.measure
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.measure
+#check HasseJump.Frontier.Exact.Atoms.Incident.demand_le
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.demand_le
+#check HasseJump.Frontier.Exact.Atoms.Incident.measure_le
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.measure_le
+#check HasseJump.Frontier.Exact.Atoms.Incident.Fits
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.Fits
+#check HasseJump.Frontier.Exact.Atoms.Incident.fits_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.fits_iff
+#check HasseJump.Frontier.Exact.Atoms.Incident.uniform_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.uniform_iff
+#check HasseJump.Frontier.Exact.Atoms.Incident.writer_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.writer_iff
+#check HasseJump.Frontier.Exact.Atoms.Incident.family_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.family_iff
+#check HasseJump.Frontier.Exact.Atoms.Incident.fpt_iff
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.fpt_iff
+#check HasseJump.Frontier.Exact.Atoms.Incident.cover_time
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.cover_time
+#check HasseJump.Frontier.Exact.Atoms.Incident.problem
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.problem
+#check HasseJump.Frontier.Exact.Atoms.Incident.fpt
+#print axioms HasseJump.Frontier.Exact.Atoms.Incident.fpt
+
+example (P : Poset) :
+    treewidth (HasseAdj P.code.rel) ≤ Atoms.Incident.number P ∧
+      Atoms.Incident.number P ≤ Pairs.coverNumber P :=
+  ⟨Atoms.Incident.width_le_number P,Atoms.Incident.le_component P⟩
+
+example (P : Poset) (h : 2 ≤ treewidth (HasseAdj P.code.rel)) :
+    Atoms.Incident.number P ≤ Atoms.population P ∧
+      Atoms.demand P ≤ Atoms.Incident.measure P ^ 3 :=
+  ⟨Atoms.Incident.le_population P h,Atoms.Incident.demand_le P⟩
+
+example (A : Poset → Prop) :
+    Power.Affordable treeModel A Atoms.finalTable ↔ Atoms.Incident.Fits A :=
+  Atoms.Incident.writer_iff A
+
+example (M : CostModel) :
+    FPTComputable M Atoms.Incident.problem Atoms.automaticJoint := Atoms.Incident.fpt M
+
+end IncidentAudit
+
 section AtomAudit
 open HasseJump HasseJump.Frontier.Exact HasseTreedepth Param
 
@@ -1889,6 +2003,6 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if modules != 277 || declarations == 0 then
-    throwError "Expected 277 project modules, found {modules}"
+  if modules != 283 || declarations == 0 then
+    throwError "Expected 283 project modules, found {modules}"
   IO.println s!"modules={modules} declarations={declarations}"

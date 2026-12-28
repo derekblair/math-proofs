@@ -70,6 +70,7 @@ theorem valid (D : V → V → Prop) [DecidableRel D] (ok : t.Valid) : (direct D
     · exact ok.2
     · exact ok.2.symm
 
+omit [DecidableRel D] in
 theorem rectangle (ctx : (link i j t).Context false (und D))
     {x y : V} (hx : x ∈ t.verts) (hy : y ∈ t.verts) (a : t.color x = i) (b : t.color y = j) :
     und D x y := by
