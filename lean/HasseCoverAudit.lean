@@ -435,6 +435,9 @@ import HasseTandemCheck
 import HasseTandemWidth
 import HasseTandemTile
 import HasseTandemRun
+import HasseSoloRun
+import HassePacketTandem
+import HasseSoloObservation
 import HasseSplitObservation
 import HasseWindowLedger
 import HassePairedGaps
@@ -844,6 +847,9 @@ open Lean
     `HasseTandemWidth,
     `HasseTandemTile,
     `HasseTandemRun,
+    `HasseSoloRun,
+    `HassePacketTandem,
+    `HasseSoloObservation,
     `HasseSplitObservation,
     `HasseWindowLedger,
     `HassePairedGaps,
@@ -4493,6 +4499,14 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.advance_solid
 #print axioms HasseCounting.Stack.Replay.Batch.offer_accept
 #print axioms HasseCounting.Stack.Replay.Batch.packets_ok
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.receive_stream
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.receive_exact
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.receive_state
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.solo_pair
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.solo_halt
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.empty_solo
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.strict_cut
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.solo_observation
 #print axioms HasseCounting.Stack.Replay.Batch.strict_retry
 #print axioms HasseCounting.Stack.Replay.Batch.OnLog.retry
 #print axioms HasseCounting.Stack.Replay.Batch.OnLog.retry_prefix
