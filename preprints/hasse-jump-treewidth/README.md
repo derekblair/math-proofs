@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 64 is PARTIAL and UNVERIFIED.** The [new drafts](#tranche-64-drafts) find a shortest expression on a minimum palette and charge the jump queries starting from the order. The search bound is exponential in the number of vertices even at fixed positive width. The [handoff](../../VERIFY-196.md#tranche-64-checks) lists the pending bakkie checks. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 64. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
+**Tranche 65 is PARTIAL and UNVERIFIED.** The [new drafts](#tranche-65-drafts) describe which families always receive a minimum-width decomposition from a fixed cutoff rule. They also optimize arbitrary nonnegative edge weights on a supplied expression. The number of rows can grow as the vertex count to twice the palette size. See the [bakkie handoff](../../VERIFY-196.md#tranche-65-checks). The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 65. The [PDF](paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 64 draft) | `c4a879dfea6f9fb5fba0e6102132dc517f7b1e28f3700b4164353744d0fa814f` |
+| [paper.tex](paper.tex) (tranche 65 draft) | `1d04e6a438aeb5511791fb86c32b6a694ec0a8c8eabf7bb1db9aefcd2810bec4` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 28 December 2026, tranche 64 draft, math-proofs PR \#196},
+  note = {Preprint, 28 December 2026, tranche 65 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -460,3 +460,13 @@ The [search](../../lean/MathProofs/HasseJump/ExpressionSearch.lean) records the 
 The [machine bound](../../lean/MathProofs/HasseJump/ExpressionSynthesisTime.lean) for either search is polynomial in $(k+1)^n2^{k^2}+n$ at its own minimum $k$. With $k=k_U$, the [same bound](../../lean/MathProofs/HasseJump/ExpressionFromOrder.lean) covers the histogram, jump number and a first optimal list. Add the request size for conditioned counts, ranking, unranking and indexed list output. Indices distinguish feasible sets of required arcs. Several extensions may realize one such set. The exponential factor in $n$ leaves the fixed-parameter expression search problem open in the formalization.
 
 **PARTIAL and UNVERIFIED.** The [TeX](paper.tex) adds `sec:expression-search`, `thm:expression-search` and `cor:expression-queries`. See the [proof map](../../lean/docs/hasse-jump.md#tranche-64-drafts), [finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-64-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-64-checks). The PDF remains at tranche 42 pending coordinator regeneration.
+
+## Tranche 65 drafts
+
+**PARTIAL and UNVERIFIED.** The [TeX](paper.tex) adds `sec:power-cutoff` and `sec:weighted-ports`. See the [proof map](../../lean/docs/hasse-jump.md#tranche-65-drafts), [finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-65-replays) and [verification plan](../../VERIFY-196.md#tranche-65-checks). The PDF still covers tranche 42.
+
+**Exact search.** The fixed exponent is chosen once for the algorithm. A family of orders always takes the exact branch for some such choice precisely when there is a constant $c$ with $3^n\le(w+2)^{c(w+1)}$ throughout the family. Here $w$ is Hasse treewidth. At degree one every order with at most 39 vertices qualifies, including width zero. The test uses the first successful guess. A rejected input still gets the original valid decomposition, which may itself have minimum width.
+
+**Weighted search.** A colour can contain two vertices that have identical outside neighbours and different edge weights to them. Store the name of the exposed vertex in each direction. Charge a selected pair at the fork that first brings its endpoints together. Keeping the maximum per report and register assignment suffices for the optimum. With the listing fixed, the same pair bits break ties across presentations. For signed inputs the output is an optimal required subset. A realizing list can have additional negative bumps.
+
+**Limits.** The weighted bound counts candidates. It leaves arithmetic, record operations and pruning time uncharged. Even an edgeless term with $m$ vertices in each of $k$ colours can produce at least $(m+1)^{2k}$ stored rows before the root test. Only the empty selection passes there. This lower bound is specific to the table. The all-input exact-width problem within the stated time and fixed-parameter expression algorithms for general weights remain open.

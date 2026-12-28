@@ -626,3 +626,35 @@ For the three-element chain the search uses the two cover arcs. A dash denotes f
 | Directed | — | — | — | 7 | 7,576 of 33,217 |
 
 **PARTIAL and UNVERIFIED.** These Python checks cover finite examples. The draft exact search has a factor exponential in the vertex count. The [written fixed-parameter argument](DIRECTED-CLIQUE-WIDTH-JUMP.md) instead obtains a possibly wider expression via rank-width. Formalizing that step remains open. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-64-drafts) and [bakkie handoff](../../../VERIFY-196.md#tranche-64-checks).
+
+## Tranche 65 replays
+
+From this directory, run the following checks with Python 3.10 or later and assertions enabled.
+
+```bash
+python3 -B jump_bag_table_replay.py
+python3 -B jump_network_replay.py
+python3 -B jump_weighted_ports_replay.py
+```
+
+**G1.** The [ternary table replay](jump_bag_table_replay.py) still checks 56 orders and 27,952 final keys. For guesses $t=0,\ldots,11$ and each integer $t\le w\le5(t+1)$, it enumerates the smallest compatible guess and compares both bounds on the allowance. For each degree in $0,1,2,4$, multiplication by three locates the last accepted size. Repeated integer division must accept that size, reject the next and retain acceptance when the degree increases. All 1,344 boundaries passed. In 672 of them the last accepted size exceeds the degree-one cutoff. These are numerical comparisons. They do not construct exponential tables at the boundary sizes.
+
+**G2.** The [network replay](jump_network_replay.py) checks the seven rows used in [JumpStarAudit](JumpStarAudit.lean) for three ordered colour pairs and synthetic fields $(5,7,11,13,17)$. The two carry rows route to the next pair and to the sink, respectively. This checks arithmetic on the supplied fields. The original network checks use the generated fields and still cover 42 packets and 20,592 balanced choices.
+
+**G4.** The [weighted port replay](jump_weighted_ports_replay.py) groups candidates by the four-layer finite record and the owners of the exposed slots. It maximizes each weight column independently. A fork computes both directed charges from the child registers before clearing the paired slots. The replay skips unsupported panels, failed capacities and open root flags. On three vertices it also restricts the requests to final presentation arcs, retaining the shortcut on the three-chain. The Lean table permits rejected candidates through the final test.
+
+The independent calculation lists the linear extensions and all subsets of their bumps. On 11 terms with zero to three vertices it checks 92 signed matrices. Each cover takes values in $\{-7,0,2,2^{96}+3\}$ and off-cover weights are $2^{128}$. The clipped optimum, tie-breaking bits for every ordered pair, actual bumps after stable refinement and signed score after trimming must agree. The replay also compares the same chain with and without a shortcut and tests two twins with interchanged weights in each direction.
+
+| Observation | Count |
+|---|---:|
+| Stored rows summed over nodes and terms | 306 |
+| Additional keys distinguished by names | 8 |
+| Same-key merges with different score vectors | 3 |
+| Candidates using both panels | 4 |
+| Passing root rows | 24 |
+| Optimum values requiring more than 64 bits | 37 |
+| Proper subsets after trimming negative weights | 27 |
+
+A separate no-pair calculation opens flags one vertex at a time. On $k=1,2,3$ colours with $m=0,\ldots,4$ vertices apiece it recovers the Cartesian product of the $2k$ sets of register choices, 21,549 distinct assignments summed over the 15 cases. In the full finite verifier the twin subterm also retains all nine no-pair patterns. These are rows before root acceptance. Only the empty selection passes on the edgeless graph.
+
+**PARTIAL and UNVERIFIED.** See the [proof map](../../../lean/docs/hasse-jump.md#tranche-65-drafts), [paper](../../../preprints/hasse-jump-treewidth/paper.tex) and [bakkie handoff](../../../VERIFY-196.md#tranche-65-checks). The finite calculations do not establish the Lean statements or the proposed running times.

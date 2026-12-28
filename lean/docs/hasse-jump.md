@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 64.** The [new drafts](#tranche-64-drafts) search for a shortest expression of minimum width and charge the jump queries from the order. The search bound remains exponential in the vertex count for fixed positive width. The [handoff](../../VERIFY-196.md#tranche-64-checks) separates the solver, joint and full library audits. The last completed library audit covers tranche 21. The TeX includes tranche 64. The PDF still covers tranche 42.
+**PARTIAL and UNVERIFIED, tranche 65.** The [new drafts](#tranche-65-drafts) characterize a family of tests for exact width recovery and bound a weighted expression table from above and below. The [handoff](../../VERIFY-196.md#tranche-65-checks) separates the solver, joint and full library audits. The last completed library audit covers tranche 21. The TeX includes tranche 65. The PDF still covers tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -1085,3 +1085,38 @@ The proposed time and encoded output bounds are polynomial in $M(n,k_U)+n$ for t
 The factor $(k_U+1)^n$ prevents this estimate from giving a fixed-parameter bound in $k_U$. The [written route via rank-width](../../research/reports/2026-11-29-hasse-jump-treewidth/DIRECTED-CLIQUE-WIDTH-JUMP.md) allows a wider expression and still needs formalization. Generating the separate shared annotation program with a machine bound also remains open.
 
 The [full audit](../HasseJumpAudit.lean) now expects 598 project imports. `ExpressionSearchAudit` contains statement and axiom queries for 212 declarations, eleven examples and two execution blocks. See the [finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-64-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-64-checks).
+
+## Tranche 65 drafts
+
+**PARTIAL and UNVERIFIED.** All new modules await the [bakkie checks](../../VERIFY-196.md#tranche-65-checks). The [paper](../../preprints/hasse-jump-treewidth/paper.tex) and [finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-65-replays) cover both bounds.
+
+### G1. Fixed powers of the allowance
+
+In `HasseJump.Frontier.Exact.Power`, the degree $d$ is fixed before receiving an order. The decision uses $Q(5(t+1)+2)^d$ at the first successful guess $t$. The cost constants can depend on $d$.
+
+| Source | Result |
+|---|---|
+| [BagPowers](../MathProofs/HasseJump/BagPowers.lean) | `gate_iff` tests the power by truncated division. `target_bound` charges even the unused branch. `solve_one` recovers the old adaptive solver. `solve_spec` preserves the jump output and never increases width. `exact_of_width` uses the least possible guess consistent with $w\le5(t+1)$. `small` covers all orders through 39 vertices. |
+| [BagPowerRange](../MathProofs/HasseJump/BagPowerRange.lean) | `uniform_iff` characterizes families on which some fixed degree always activates exact search. The sufficient region is $3^n\le(w+2)^{d(w+1)}$. Activation implies the same inequality with $73d$ in place of $d$. `monotone` keeps the entire result after increasing an already sufficient degree. |
+| [BagCutoffCost](../MathProofs/HasseJump/BagCutoffCost.lean), [BagPowerCost](../MathProofs/HasseJump/BagPowerCost.lean) | `pts_budget_power` raises the padded allowance to a fixed power. `pts_output` uses its output size to pay for the ternary table. `solve_time` includes the guess, both outputs and the fallback. `exact_family` combines the time and width conclusions. |
+
+A valid fallback may already attain the minimum. The equivalence concerns activation alone. [HasseJumpSolutionAudit](../HasseJumpSolutionAudit.lean) and the full audit each include 25 new pairs of statement and axiom queries, three examples and the degree and rounding checks. The focused import guard is 186.
+
+### G2. Joint audit
+
+[JumpStarAudit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) rejects imported `JumpStar` modules outside the list of 20. It checks the decision and counting consequences under the diameter-five promise. Seven synthetic keys exercise the six emitter families, including both carry destinations. The separate joint proof still requires PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`.
+
+### G4. Optimizing weighted selections
+
+In `HasseJump.Clique.Verifier.Weighted`, each key adds $2k$ optional vertex names to the finite report. No register or table row needs a selection matrix.
+
+| Source | Result |
+|---|---|
+| [WeightedPorts](../MathProofs/HasseJump/WeightedPorts.lean), [WeightedCrossing](../MathProofs/HasseJump/WeightedCrossing.lean) | `load_bank` recovers the exposed sets of a feasible selection. `crossing_eq` and `remaining_eq` identify the pairs and unused slots. `fork_eq` partitions the score into the child squares and both ordered cross rectangles. |
+| [WeightedRows](../MathProofs/HasseJump/WeightedRows.lean), [WeightedInvariant](../MathProofs/HasseJump/WeightedInvariant.lean) | `Draw` relates a pre-pruning row to an anonymous script with a name map. `Draw.report` reads its verifier result. `Draw.payload` computes the internal weight and ports of the global feasible selection. `Draw.accepted` and `attainable` give both directions at the root. |
+| [WeightedTable](../MathProofs/HasseJump/WeightedTable.lean), [WeightedOptimum](../MathProofs/HasseJump/WeightedOptimum.lean) | `table_sound` supplies a derivation for each retained row. `Draw.dominated` preserves a row with the same key and at least the original score. `value_eq` identifies the greatest passing score with `maxSel` on the covers of the reachability order. |
+| [WeightedRecovery](../MathProofs/HasseJump/WeightedRecovery.lean), [WeightedPresentation](../MathProofs/HasseJump/WeightedPresentation.lean) | `vertices_eq` reads a refined optimum and realizes exactly those bumps. `independent` fixes the listing and varies the directed presentation. `oriented` uses the $4k$ conversion. `signed_winner` clips and trims for a required subset. |
+| [WeightedBounds](../MathProofs/HasseJump/WeightedBounds.lean) | `table_bound` gives $L=R'(k)(n+1)^{2k}$ rows. `trials_bound` gives $s(4+L+L^2 2^{2k^2})$ candidates on $s$ nodes. `Draw.bound` uses a quadratic bound even on rejected rows. `refined_bound` in WeightedPresentation adds the pair bits. |
+| [WeightedBlocks](../MathProofs/HasseJump/WeightedBlocks.lean), [WeightedLower](../MathProofs/HasseJump/WeightedLower.lean) | `Blocks.presents` builds an edgeless term. `Blocks.realize_marks` pairs nothing and preserves every admissible register assignment. `Blocks.lower` gives at least $(m+1)^{2k}$ rows before acceptance when each colour occurs $m$ times. |
+
+[HasseJumpAudit](../HasseJumpAudit.lean) expects 612 project imports. Its `WeightedPortAudit` checks 69 declarations, five examples and one execution block. The bounds exclude machine costs, and the weighted pruning discards multiplicities. Fixed-parameter running time in the palette alone, weighted indexing, efficient generation of the earlier shared annotation program and the rank-width construction remain open.
