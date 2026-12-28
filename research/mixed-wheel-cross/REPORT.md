@@ -1,0 +1,102 @@
+# Mixed WA/WB wheel cone
+
+**COMPUTATIONAL PASS.** The independently generated cone matches the 14-bundle list in Euler's reply 452. All 617,918 nontrivial closure targets have exact nonnegative combinations. Every required rim pair and hub case has nonnegative score.
+
+| Check | Published | Independent run |
+|---|---:|---:|
+| Full primitive rows | 111,881 | 111,881 |
+| Classes under the two swaps | 28,493 | 28,493 |
+| Largest entry | 1,787 | 1,787 |
+| Closure round | 14 | 14 |
+| Distinct nontrivial targets | 617,918 | 617,918 |
+| Uncertified targets | 0 | 0 |
+| Rim pairs | 3,187,825,333 | 3,187,825,333 |
+| Hub cases | 111,881 | 111,881 |
+| Negative scores in either sweep | 0 | 0 |
+
+The published and computed SHA-256 are both
+`3f235b27e65b68ace2833dc299254565d66c47f1eed3910cc6c5f46739568da0`.
+This hashes the full set in numeric lexicographic order on the 465 integer coordinates. Entries are decimal with comma separators and an LF between rows. There is no final LF.
+
+## Scope and inputs
+
+The rim admits missing, N, X, A, B, AX, BX, ABX, AA, BB, NAA, NBB, NNA and NNB in any order. Spokes admit arbitrary permitted bundles, with arbitrary permitted vertex marks and wheel size. This checks the stated wheel inequality (W) for those inputs. NN, NX, NA and NB on the rim are excluded. The computation makes no claim about minimum cone size, unrestricted W, Question 1.1, priority or Lean verification.
+
+I used the written specification in the R-D research thread `msg_fe95b878`, particularly replies 368 and 422 for the states and maps, 448 and 526 for the bundle identities, 452 for the target, and 503 and 517 for serialization. Reply 505 concerns the smaller mixed family. The connected reader returned the root and messages 32–531. Replies 2–31 were outside its limit. The board CLI required login. The local math worktrees had no matching mixed-cone source. The local repository's `preprints/klausen-q51-double-current/README.md` at `b37253eeb` concerns a different question. No author or peer implementation, ray file or certificate packet was used as input. This checker and report were written by an AI research agent.
+
+## Reproduction
+
+Run in this directory with GCC, OpenMP and the OpenSSL development library for SHA-256. With GCC 15.2.0 on x86-64 Linux and four threads, the complete run took 101 seconds and peaked at 293,964 KiB resident memory. No Lean or external solver is involved.
+
+```sh
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/wheel.XXXXXXXX")
+g++ -std=c++20 -O3 -march=native -fopenmp -Wall -Wextra cross.cpp -lcrypto -o "$scratch/cross"
+export OMP_NUM_THREADS=4
+"$scratch/cross" grow "$scratch/rows"
+```
+
+`grow` starts from the one-link seeds and runs the complete final audit. It replaces a single sparse checkpoint after each round. To recover an interrupted growth run use `"$scratch/cross" resume "$scratch/rows"`. To run the final audit alone use `"$scratch/cross" audit "$scratch/rows"`. A successful audit prints `COMPUTATIONAL PASS` and exits zero. An unresolved identity is a hold. A negative score prints its sparse witness with zero-based column indices.
+
+## Construction
+
+[wheel.hpp](wheel.hpp) generates states on hub h and rim endpoints s,t. U and O each carry a partition. Each U block carries one mark from 0,A,B and has even total parity. The column order is lexicographic on the U restricted-growth string, its marks in block order, the three parity bits and the O restricted-growth string. The census is
+`5 × (3 × 4 + 3 × 9 × 2 + 27) = 465`.
+
+Gluing joins both partitions, XORs parity and rejects any U block carrying both marks. Forgetting requires even parity and multiplies by two for each U or O block losing its last terminal. Each ordinary path chooses either O or U. The U choice toggles both endpoint parities and brings its mark. X can only choose O. The contracted letter U joins both partitions and sums the two possible parities.
+
+One rim letter with an isolated hub gives each of 11 seeds. The 20 maps consist of five spoke additions (N,X,A,B,U), four single marks (A or B on h or t) and eleven right extensions (missing,N,X,U,WA,WB,AX,BX,ABX,AA,BB). An extension attaches a fresh vertex and forgets the previous t. Reversal supplies steps at the left end.
+
+For m in A,B the synthetic Wm has four unit terms. These are O alone, both joins with odd parity and no mark, U alone with odd parity and mark m, and both joins with even parity and mark m. Write Um for contraction followed by marking the new end. The checker verifies three identities per mark, on each seed construction and each of the 465 input columns before normalization.
+
+- `Nmm = 2 Um + Wm`
+- `NNm = U + Um + Wm`
+- `N — marked vertex m without a spoke — N = 2 m`
+
+Thus all six remaining real letters follow by nonnegative sums or subdivision. Arbitrary spokes follow by repeating individual additions. All-zero images are harmless.
+
+## Growth and direct closure
+
+[cross.cpp](cross.cpp) divides nonzero rows by their gcd and uses the group generated by exchanging s,t and exchanging A,B. Each round expands every distinct orientation of each new class. The old list stays in the candidate pool. A proposed omission is accepted only by the integer test below. Simultaneous pruning is safe here. After unit-mass normalization the distinct primitive rays become distinct points. A point represented by other points cannot be a vertex of their convex hull. The surviving set therefore contains all vertices. Previously covered images stay covered, so only new classes have to be expanded during growth.
+
+| Round | Full rows | Classes | New classes retained | Maximum coordinate |
+|---:|---:|---:|---:|---:|
+| 0 | 11 | 8 | 8 | 2 |
+| 1 | 171 | 66 | 58 | 4 |
+| 2 | 1,132 | 354 | 293 | 6 |
+| 3 | 4,573 | 1,275 | 966 | 8 |
+| 4 | 14,103 | 3,755 | 2,715 | 18 |
+| 5 | 33,090 | 8,578 | 5,728 | 48 |
+| 6 | 58,922 | 15,131 | 8,809 | 74 |
+| 7 | 86,222 | 22,011 | 10,473 | 146 |
+| 8 | 105,324 | 26,834 | 9,247 | 312 |
+| 9 | 112,064 | 28,530 | 5,635 | 656 |
+| 10 | 112,295 | 28,596 | 2,283 | 976 |
+| 11 | 111,969 | 28,515 | 642 | 1,832 |
+| 12 | 111,921 | 28,503 | 132 | 1,536 |
+| 13 | 111,889 | 28,495 | 14 | 1,787 |
+| 14 | 111,881 | 28,493 | 1 | 1,787 |
+| 15 | 111,881 | 28,493 | 0 | 1,787 |
+
+The 8,809 new classes in round 6 agree with the intermediate count for step 5 in reply 452. The round-15 sparse checkpoint was 4,220,347 bytes with SHA-256 `3b2e9f27f538cc2f4ac15809d5ff7dc75293c0cf53385c5833f552cd5b7c7b16`. Two growth runs agreed byte for byte. Checkpoints and binaries are generated locally.
+
+The final audit starts over from the list. All 11 seeds are literal members up to symmetry. Applying the 20 maps to **every** full row gives 2,237,620 images. Of these, 19,888 vanish and 368,311 normalize to list members. The remaining 1,849,421 images reduce by symmetry and repetition to **617,918** targets. Each has a checked combination using only final rows.
+
+[membership.hpp](membership.hpp) filters by support inclusion and uses floating-point nonnegative least squares with QR updates to propose combinations. Continued fractions propose rational weights. [reconstruct.hpp](reconstruct.hpp) can instead solve for weights modulo `2^61 − 1` and lift them. Both paths require a positive denominator d, nonnegative integer numerators and an exact comparison of `d y = Σ nᵢ rᵢ` in **all 465 coordinates**. Neither a numerical tolerance nor a modular equality can authorize a discard. With at most 465 summands, signed 32-bit entries and signed 64-bit weights, signed 128-bit intermediates suffice. Step counts accumulate in signed 64-bit integers and the primitive entries are range-checked.
+
+An initial search using only continued fractions retained six extra classes at round 14. Modular recovery resolved that discrepancy. In the final direct audit 111 accepted identities used the modular route, one target required a rescaled search, and the largest accepted denominator was 94,884,730. These diagnostics depend on the search and can vary with compiler and hardware. The search uses different proposals from the author's, so the comparison is on the full target count and the exact list digest.
+
+## Scoring and controls
+
+For the two remaining terminals the score is 2 for separate U blocks and 1 for even joined U when O joins them, and zero in both cases when O separates them. For odd joined U the score is −1 with O joined and −2 otherwise.
+
+- For two rim terminals glue two arcs at the same h,s,t and forget h. The checker verifies invariance under each simultaneous symmetry on the entire coefficient table. Moving the left row to a representative therefore leaves the right row ranging over the full list. [results.hpp](results.hpp) evaluates 16 left rows at a time and streams the right rows without storing a pair table.
+- For hub and rim identify the rim ends by a contracted link and forget t. Evaluate every full row.
+
+| Sweep | Evaluations | Minimum | Maximum | Zeros | Negatives |
+|---|---:|---:|---:|---:|---:|
+| Rim × rim | 28,493 × 111,881 = 3,187,825,333 | 0 | 4,870,938 | 66,265,734 | 0 |
+| Hub × rim | 111,881 | 0 | 709 | 11,197 | 0 |
+
+The maximum row mass is 7,468. Absolute table coefficients are at most 8 for pairs and 2 for the hub. The absolute pair sum is bounded by `8 × 7,468² = 446,168,192 < 2³¹`, covering every partial sum. The hub bound is 14,936. Evaluation counts use 64 bits.
+
+[controls.hpp](controls.hpp) independently recomputes all 216,225 bilinear and 465 hub coefficients using paths of length at most two and direct endpoint identification. All agree. On the N,N pair the ordinary score is zero. Lowering the separate-U, joined-O coefficient by one gives −4. Four malformed certificates were rejected, including an identity with a negative weight. A separate checkpoint-only audit reproduced both sweeps.
