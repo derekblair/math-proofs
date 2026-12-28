@@ -364,6 +364,9 @@ import HasseActionResume
 import HasseActionRun
 import HassePairedCuts
 import HasseActionRank
+import HasseEventStop
+import HasseEventHalt
+import HassePairedEvents
 import HasseEventScan
 import HasseEventJournal
 import HasseActionEvents
@@ -699,6 +702,9 @@ open Lean
     `HasseActionRun,
     `HassePairedCuts,
     `HasseActionRank,
+    `HasseEventStop,
+    `HasseEventHalt,
+    `HassePairedEvents,
     `HasseEventScan,
     `HasseEventJournal,
     `HasseActionEvents,
@@ -4321,6 +4327,14 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.covers_hits
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Checkpoint.hit_rank
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Checkpoint.complete_index
+#print axioms HasseCounting.Stack.Replay.Batch.Tracks.poll
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.seek_time
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.recorded
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.remainder
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.observe_spec
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.finish_spec
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.finish_mem
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.run_spec
 #print axioms HasseCounting.Stack.Replay.Batch.Tracks.monitor
 #print axioms HasseCounting.Stack.Replay.Batch.Tracks.prefix
 #print axioms HasseCounting.Stack.Replay.Batch.Tracks.skip
