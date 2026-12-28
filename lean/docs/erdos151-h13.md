@@ -2,6 +2,28 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 80 · PARTIAL · Lean UNVERIFIED
+
+[Sections 530–539](../../preprints/erdos151-h13/paper.md) and the [supplement](../../preprints/erdos151-h13/active-transfers.tex) exclude (7,18,43) at 128 edges and give exact deletion counts at excess seven. Both PDFs cover §403 and await coordinator rebuilds. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
+
+### Four Lean hypotheses after tranche 80
+
+[RamseySevenRoomLimits](../MathProofs/Erdos151/RamseySevenRoomLimits.lean) states `Erdos151.bound_from_seven_room_limits` for K₄-free hosts of order at least 63 satisfying H13. All four tests and general Erdős #151 remain open. The [finite check](../../preprints/erdos151-h13/checks/README.md#seven-blanks-at-128-edges) passed. The [coordinator audit](../../VERIFY-179.md#pending-coordinator-verification-for-tranche-80) is pending.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches of §255 remain external. |
+| 126–130, long | `MarkSums.SparseAfterSevenRoom` | 1,380 combinations in source, 1,374 with §§263–264. |
+| 131 | `MarkSums.EndpointAfterQuadReach` | 30 entries in `reach131` with `Full39Shape`, or 28 with §§192–195. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three entries. |
+
+### From the fork to the private groups
+
+1. [SevenCutMass](../MathProofs/Erdos151/RamseySevenCutMass.lean) expresses the edge count after deleting a closed neighborhood in terms of degree, triple neighbors and spare units. [SevenCuts](../MathProofs/Erdos151/RamseySevenCuts.lean) gives degree six at every triple and records both possibilities from §§530–531. The restriction applies to 18, 11 and three remaining combinations at 127, 128 and 129 edges.
+2. [SevenRoomFork](../MathProofs/Erdos151/RamseySevenRoomFork.lean) orients the two doubles and bounds each blank's number of blank or private neighbors by seven. [SevenRoomUnion](../MathProofs/Erdos151/RamseySevenRoomUnion.lean) finds four entries shared by the two rows on one double. Restoring the other marks excludes a union of size ten or less.
+3. [SevenRoom](../MathProofs/Erdos151/RamseySevenRoom.lean) counts private neighbors at a leaf. [SevenRoomCost](../MathProofs/Erdos151/RamseySevenRoomCost.lean) bounds the excess over the five group costs after reserving a full group. [SevenRoomDense](../MathProofs/Erdos151/RamseySevenRoomDense.lean) excludes eight or more edges among the blanks by finding an independent pair with repeated contacts.
+4. [SevenRoomSparse](../MathProofs/Erdos151/RamseySevenRoomSparse.lean) forces six blank edges and seven places used at every blank. [SevenRoomDouble](../MathProofs/Erdos151/RamseySevenRoomDouble.lean) bounds the number of private vertices on the two marks by six. This contradicts the union bound in `SevenRoom.impossible`. The [reduction](../MathProofs/Erdos151/RamseySevenRoomLimits.lean) retains `fullSideLimits` and adds both new conclusions.
+
 ## Tranche 79 · PARTIAL · Lean UNVERIFIED
 
 [Sections 520–529](../../preprints/erdos151-h13/paper.md) and the [supplement](../../preprints/erdos151-h13/active-transfers.tex) exclude the last three sparse combinations with five blanks and 23 private vertices. Both PDFs cover §403 and await coordinator rebuilds. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and the two-small-vertex extension remain written.

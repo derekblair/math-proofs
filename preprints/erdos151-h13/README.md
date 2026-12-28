@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 263 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 268 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 79 · PARTIAL · Lean UNVERIFIED.** There are **1,381** scalar combinations at 126–130 edges in the long-row source, or **1,375** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-79) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §529.
+**Tranche 80 · PARTIAL · Lean UNVERIFIED.** There are **1,380** scalar combinations at 126–130 edges in the long-row source, or **1,374** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-80) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §539.
+
+## Seven blanks at 128 edges
+
+[Sections 530–539](paper.md) exclude (t,p,s) = (7,18,43) at 128 edges. The two marks on a double meeting the path leaves need at least seven private vertices by [restoration](../../lean/MathProofs/Erdos151/RamseySevenRoomUnion.lean). A [count at the blanks](../../lean/MathProofs/Erdos151/RamseySevenRoomDouble.lean) allows at most six. The [independent replay](checks/README.md#seven-blanks-at-128-edges) checks three label arrangements and 84 lists of degrees, group sizes and contact counts.
+
+The [new sparse test](../../lean/MathProofs/Erdos151/RamseySevenRoomLimits.lean) retains [exact deletion counts](../../lean/MathProofs/Erdos151/RamseySevenCuts.lean) in all 32 remaining combinations with seven excess marks. Every triple has degree six. Deleting an end of an isolated edge among the triples and its neighbors leaves 83 edges on 27 vertices. The [verification record](../../VERIFY-179.md#tranche-80-2026-12-28) separates the Python checks from the pending Lean audit.
 
 ## Five blanks in the sparse long test
 
