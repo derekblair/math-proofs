@@ -796,6 +796,102 @@ uses the sorted edge order with no initial subset premise. The
 additional masks are subsets of the introduced edges. All the
 graph conclusions assume the supplied valid nice tree and weight bound.
 
+### Returning the tapes and advancing the decision (PARTIAL, Lean UNVERIFIED)
+
+[HeadTape.first_set](URMHeadSweep.lean) replaces the return-time
+switches. Keep a lock $l$ initially false and switch to the
+current offer under $a\land\neg l$ for selector $a$. Set the
+lock to $l\lor a$. All remaining records are still scanned.
+Inductively a locked scan keeps the current cell and an unlocked
+scan agrees with the old recursion on the unread records. A
+[fresh register lock](URMHeadPlug.lean) gives register hits
+priority over socket hits. The [second operand and skip](URMHeadBlock.lean)
+use the banks and stack returned by the preceding passes.
+
+At each [read](URMHeadRead.lean), push the consumed bit on a
+second tape. Its reversed contents followed by the unread bits
+recover the original source. After $k$ records of $d$ bits the
+saved extent is at most $kd$. [Rewind](URMHeadPick.lean) restores
+the original order, including arbitrary trailing bits. The
+totalized reader pads an exhausted source with false without
+storing that padding. Prices reserve the complete extents.
+Each original read adds a move, a two-operation push and four
+operations to reverse that transfer. Each selector adds a read,
+a move and three lock gates.
+
+The [serial switch](URMHeadMux.lean) runs the original three
+gates per bit, including for disabled cells. Write both inputs
+to ordered tapes, read them together, push the chosen bits onto
+scratch and reverse them for the output ports. Including the
+selector, the input writes, the paired pass, the return pass and
+the delivery read gives
+$$
+ \delta_c=2+4c+(7c+1)+(5c+1)+2c=18c+4.
+$$
+For $c\ge1$ this is at most eight times the switch gates. The
+paired pass assumes a common end test on equal-length tapes.
+
+The [block loop](URMHeadCycle.lean) reads instructions in order.
+Its [induction](URMHeadProgram.lean) recovers the original
+registers and the unread program at every prefix. [Evaluation](URMHeadEval.lean)
+exposes the final suffix before it restores the entire program.
+[Release](URMHeadRelease.lean) pops the $rc$ register bits. The
+following [closed charge](URMHeadFormula.lean) adds one move per
+write, the return traffic, the selector operations and all
+$J_r+2r$ serial switches, including the two opcode switches
+per block. Here $J_r$ counts the offers and $h=m(2+s)$ as above.
+$$
+ J_r=(3r+1)m+r^2,\qquad
+ E_r=7R(r)+T(r)+2rc+5J_r+(J_r+2r)\delta_c.
+$$
+A [conditioned call](URMHeadQuery.lean) restores the original
+bank and releases the conditioned bank. This adds $7h+3h$ above
+the earlier transfers. For $\ell$ decisions the additional charge
+including [block and decision loop tests](URMHeadControl.lean)
+is $(\ell+1)(E_r+r+2)+10\ell h$. The [guard](URMHeadGuard.lean)
+adds $g$ head movements and one branch to its $g$ reads and OR
+gates. The [estimate](URMHeadTotal.lean) follows from
+$\delta_c\le8(3c)$, at least one bit per offered record and
+$r+2\le2T(r)$. In terms of the old walk gates $G$, reads
+$R_\ell$ and writes $T_\ell$, the sum beyond the guard fits
+$12R_\ell+8G+5T_\ell$.
+
+[Move one offset](URMForwardOffset.lean) from a suffix sum to a
+running prefix word modulo $2^{m+1}$. Each side discards its
+own carries. Neither mask update uses the sum. This permits
+[ranking](URMForwardRank.lean) in forward order with no stack of
+pending offsets. [Unranking](URMForwardWalk.lean) also updates
+all counters on entry. [Agreement](URMHeadWalk.lean) covers every
+decision list, including repeated positions.
+
+For the [sorted list](URMPulsePositions.lean) use a [marker tape](URMPulseSource.lean)
+holding $0^j1\,0^m$ before decision $j$. Draw and return its
+first $m$ bits and prepend zero. AND the [complement of this
+one-hot mask](URMPulseMask.lean) with the allowed bits. Reuse
+the result for both exclusion and the mask update. OR the
+one-hot mask with the required bits for the inclusion candidate.
+The two existing switches select the next masks.
+[Unranking](URMPulseDown.lean) therefore pays
+$$
+ P_m=2(m+1)+m(8m+2+3m)+2(2m+1)
+$$
+for construction, read and return, shifts, mask gates and release.
+[Ranking](URMPulseUp.lean) adds $4m$ for writing and consuming the
+target bits in order. The [terminal states](URMPulseRun.lean)
+have no live marker or target bits. The [bound](URMPulseBudget.lean)
+$P_m+4m\le4G+4$ follows from $G\ge 6m^2$ and $m\le m^2$.
+
+The [shared evaluation](URMPulseSession.lean) scans the guard
+once. On success, the first answer supplies the objective and
+the restored tapes for the chosen direction. Its counters occur
+once in that direction. On failure, the [bill](URMPulseBill.lean)
+beyond preparation is $3g+1+2c$, including the disabled answer.
+The [solver](URMPulseResult.lean) retains the same weight, validity
+and mask hypotheses. The [combined bound](URMPulseUniform.lean)
+uses this branch-specific bill. The marker replaces the position
+list only for the full sorted walk. The extents of the block and
+port layouts and the number of rounds are still supplied.
+
 ### Comparing encoded keys (PARTIAL, Lean UNVERIFIED)
 
 The [fields](URMKeyBitsFields.lean) preserve endpoint orientations
@@ -2836,6 +2932,13 @@ $7DU_b^*2^{2A}$. Its coefficient is polynomial in the same
 dimensions. The [common bound](URMWidthTotal.lean) includes
 all three charges once before either walk on a valid named input.
 
+The [returning interpreter](URMHeadTotal.lean) increases the
+previous total $Z$ to at most $13Z+1$. The [position tape](URMPulseTotal.lean)
+then adds at most four times the walk gates plus four. Each
+step fits five more powers of the input factor. The [joint
+solver](URMPulseUniform.lean) uses that same degree on both guard
+branches and both walks.
+
 A unit per visit remains. The counts assume free constants,
 fixed port layouts and wiring. Open costs include other field
 transfers, remaining reader buffers, physical access to the other stacks,
@@ -2849,10 +2952,35 @@ full bit-time proof remains written only. The
 includes the stack writer, return loop, waiting tape, local job stacks,
 insertion tape, terminal scan, child attachment, streaming field
 readers, direct table transfers, port selection and delivery,
-serial counters, width generation and canonical sign recount through indexing.
+serial counters, width generation, canonical sign recount,
+forward evaluation and position generation through indexing.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
+
+The [forward replay](urm-forward-audit.py) exhausted 37,477
+small sweep cases, including 18,061 with multiple selectors set.
+It checked 38,864 offset sequences with 21,826 wraps and 43,690
+switches at widths zero through seven. Its serial interpreter
+matched 1,764 register writes and 588 final cells, including
+84 short program and 63 short bank cases compared with explicit
+padding. The 19,992 switches cost 5,119,716 beyond their 839,958
+gates. Including that traffic, the evaluation additions were
+6,746,418 plus 21,420 for 252 bank changes. This replay shares
+the list interpreter's arithmetic. A separate batched check
+replaced only the sweeps. Across six trees it charged 23,864,868,230
+extra operations for 3,341,508,680 bits and 94,861,494 selectors.
+A further 450 arbitrary tapes cost 17,877,000 extra. These last
+two figures exclude the serial switches.
+
+The [marker replay](urm-pulse-audit.py) checked 6,141 complete
+guard cases and 4,072 short ones. On 7,980 arbitrary walks
+there were 33,744 decisions, 1,252 rank carries and 752 equality
+branches. Marker, patch and target charges were 4,292,608 against
+4,382,592 reserved. Four programs shared the routed probes with
+the reference. All 1,064 round trips agreed with sorted literal
+families. The 5,848 decisions cost 249,944 against 261,640 reserved.
+The difference in both checks is $4m$ per unrank walk.
 
 The [dispatch comparison](urm-dispatch-audit.py) included
 3,891 short frames, 3,009 wrapped registers and 112 overruns

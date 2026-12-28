@@ -800,6 +800,39 @@ the final root lookup, the initial test, the tape and one index walk.
 The [signed report](SIGNED-COUNTING.md) gives the separate counters.
 The bound starts with key strings already available.
 
+### Forward evaluation and decisions (PARTIAL, Lean UNVERIFIED)
+
+The [combined evaluator](URMPulseSession.lean) starts with a
+[one-bit guard](URMHeadGuard.lean). A hit writes a disabled answer
+and leaves the program unread. Otherwise the answer and either
+index walk use the same initial evaluation. The [solver draft](URMPulseResult.lean)
+retains the optimum, histogram and restricted inverse laws on a
+supplied valid nice decomposition with bounded weights. The
+[measured bound](URMPulseUniform.lean) includes the earlier
+preparation charges and treats guard rejection separately.
+
+* [Forward selection](URMHeadSweep.lean) locks on the first set
+  bit of each pass. A separate register pass can override the
+  bank choice. [Serial switches](URMHeadMux.lean) operate on all
+  bits of the cell. Each [block](URMHeadBlock.lean) uses the
+  sources returned by its earlier passes.
+* [Program execution](URMHeadProgram.lean) advances in block
+  order. [Evaluation](URMHeadEval.lean) returns the program and
+  bank and releases the registers. A [conditioned query](URMHeadQuery.lean)
+  also returns the original bank and releases the changed one.
+  The [closed expression](URMHeadFormula.lean) covers empty
+  programs and arbitrary selector bits.
+* [Ranking](URMForwardRank.lean) adds masked contributions to
+  one running word. [Unranking](URMForwardWalk.lean) updates
+  the remaining index on the way in. For the sorted walk on
+  every edge, a [moving selector](URMPulseSource.lean) supplies
+  the next position. The [two loops](URMPulseRun.lean) consume
+  no position list and release the selector tape.
+
+The [signed report](SIGNED-COUNTING.md) details the remaining
+assumptions, including ordered ports, block widths and loop
+extents. The full bit-time theorem remains written only.
+
 ### Constructing canonical keys (PARTIAL, Lean UNVERIFIED)
 
 The coordinator reported one error in bakkie run
@@ -1820,11 +1853,21 @@ The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
 includes the stack writer, scratch tapes, waiting tape, local job
 stacks, insertion tape, terminal scan, child attachment, streaming
 field passes, direct table transfers, port selection and delivery,
-serial table counters, width generation and the full-plan sign comparison. The
+serial table counters, width generation, forward evaluation and
+indexing, and the full-plan sign comparison. The
 coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending.
 
 ### Finite checks
+
+The [forward audit](urm-forward-audit.py) compared 37,477
+sweeps, 38,864 offset sequences and 43,690 serial switches.
+A separate metered pass checked 1,764 register writes and 588
+answers against the list interpreter, sharing its arithmetic.
+The [decision audit](urm-pulse-audit.py) checked 10,213 guard
+cases and 7,980 walks with synthetic probes. On four routed
+programs all 1,064 round trips matched the sorted families.
+These tests do not establish Lean elaboration or kernel acceptance.
 
 The [dispatch audit](urm-dispatch-audit.py) compared 10,578
 frames with a buffered reader. On 13 trees the 83,216 tests,

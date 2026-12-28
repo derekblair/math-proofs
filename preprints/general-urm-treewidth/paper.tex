@@ -2291,6 +2291,16 @@ They assume ordered ports and supplied loop extents. The costs
 of generating the layouts and wiring the remaining circuits
 are still open.
 
+The combined interface first scans the guard. If it passes,
+one evaluation supplies both the reported answer and the score
+used by every later probe. The cost for a direction includes that
+evaluation once. If the guard fails, no index maps are supplied.
+Besides preparation, charge $3g+1+2c$ for reading, advancing
+and ORing the flags, branching and emitting the disabled answer.
+This fits the full reservation since $R(r)\ge c$ even for an
+empty program. The inverse laws require a live answer and the
+stated restrictions on the extra masks.
+
 \paragraph{Bit comparisons during assembly (unverified Lean draft).}
 For a key with $b$ bag slots, $u$ private names and $v$ occurrences,
 write $u$ ones and a zero, then $v$ ones and a zero. Follow these
@@ -5078,7 +5088,7 @@ child attachment, group lengths, the two field passes, port delivery,
 direct transfers from the completed table stack, row selection,
 serial table counters and generation of both length words,
 forward evaluation with tape restoration, serial cell switches,
-position generation and forward ranking,
+position generation, forward ranking and the shared guarded solve,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
