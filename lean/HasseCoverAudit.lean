@@ -350,6 +350,7 @@ import HasseWitnessCompact
 import HasseWitnessLiteral
 import HassePackedActions
 import HasseWitnessWindow
+import HasseWitnessChunks
 import HassePortObservation
 import HassePairedSlice
 import HassePairedPath
@@ -647,6 +648,7 @@ open Lean
     `HasseWitnessLiteral,
     `HassePackedActions,
     `HasseWitnessWindow,
+    `HasseWitnessChunks,
     `HassePortObservation,
     `HassePairedSlice,
     `HassePairedPath,
@@ -4183,6 +4185,9 @@ end
 #print axioms HasseCounting.Stack.Packed.check_words_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.window_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.audit_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.parts_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.check_all_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.complete_chunks
 #print axioms HasseCounting.Stack.SampleSweep.Segment.paired_port_total
 #print axioms HasseCounting.Stack.SampleSweep.Segment.slice_linked
 #print axioms HasseCounting.Stack.SampleSweep.Segment.paired_log_slice

@@ -31,7 +31,7 @@ theorem window_iff (I : Input) (j : ℕ) (le : j ≤ pairedTicks I) (zs : List �
     window I j zs = true ↔ ∃ tail, (allCodes I).drop j = zs ++ tail := by
   have links := suffix I j le
   unfold frameAt at links
-  rw [allCodes, codes, List.drop_map]
+  rw [allCodes, codes, ← List.map_drop]
   exact Packed.check_words_iff (pc := (locate I j).1) (s := (locate I j).2) links zs
 
 abbrev Probe := ℕ × List ℕ
