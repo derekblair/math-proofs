@@ -1,5 +1,7 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
+**PARTIAL, tranche 58. UNVERIFIED.** [Tranche 58](#tranche-58) drafts a bijection between accepted annotations and feasible selections, prefix counts by size and binary indices in that order. [All 55 Python replays passed](#tranche-58-checks). A fresh library build, both audits and kernel replays await bakkie. The last completed library audit covers tranche 21. The [TeX](preprints/hasse-jump-treewidth/paper.tex) includes tranche 58. The [PDF](preprints/hasse-jump-treewidth/paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
+
 **PARTIAL, tranche 57. UNVERIFIED.** [Tranche 57](#tranche-57) addresses the listed locations in the failed bakkie build by source inspection. The new G4 draft checks one annotated expression for a common realizing permutation. The [checks and handoff](#tranche-57-checks) distinguish static and Python evidence from the pending coordinator build, audits and kernel replays. The last completed library audit covers tranche 21. The [TeX](preprints/hasse-jump-treewidth/paper.tex) includes tranche 57. The [PDF](preprints/hasse-jump-treewidth/paper.pdf) remains the coordinator’s 56-page tranche 42 render at `498db6e48144`.
 
 **PARTIAL, tranche 56. UNVERIFIED.** [Tranche 56](#tranche-56) drafts the implication from Boolean 3-SAT ETH to the thin Hitting Set premise. The coordinator reported a [failed build](#tranche-56-checks) at `3acf7a1ee548`.
@@ -2431,3 +2433,55 @@ Static TeX checks found balanced braces and environments and 203 resolved refere
 1. Build `MathProofs.HasseJump` once on the pushed head. Compare to all diagnostics in the original `verify-20261227a` log, including any repeated or unlisted site. In the Lake environment with a fresh absolute scratch directory on `LEAN_PATH`, check `lean -M49152 --trust=0 -DwarningAsError=true -o "$scratch/HasseJumpAudit.olean" HasseJumpAudit.lean` and replay `leanchecker --fresh -v HasseJumpAudit`. Inspect the finite-instance arguments, slot decoder, grouped SAT reduction, marked-set operations, state finiteness, port guards and the cyclic and acyclic branches of the realization proof.
 2. Follow the [joint procedure and module order from tranche 55](#tranche-55-checks) against the pin above with current #196 objects first. Use fresh joint scratch objects, `lean -M49152 --trust=0 -DwarningAsError=true` and `leanchecker --fresh -v JumpStarAudit`. Record the result separately, including the outstanding #194 checks.
 3. [Render the TeX](preprints/hasse-jump-treewidth/README.md#rebuilding-the-paper) and inspect the two new subsections since tranche 55, including the shortcut example, report bound and the two sublinear exponents. Refresh PDF and digests together.
+
+## Tranche 58
+
+**28 December 2026 UTC · PARTIAL and UNVERIFIED.** The lane on xanthe already had a clean worktree at `d11e4691e506903fc839339eeeb2da0a86ca971a`. The checkout had no configured remote. With a command-scoped `origin` for `https://github.com/derekblair/math-proofs.git`, fetching `research/hasse-jump-treewidth` returned exactly that commit. The fast-forward check was already up to date. No reset was necessary. The draft branch received the checkpoints below. No previous repair was reverted.
+
+### G4 counting in annotation order
+
+The [proof map](lean/docs/hasse-jump.md#tranche-58-drafts) covers 18 new modules. The [paper source](preprints/hasse-jump-treewidth/paper.tex) adds the subsection labelled `sec:annotation-count`. The assumptions are a valid directed term presenting a DAG on the named vertices and a list covering its palette. The theorem uses the reachability order in the specification. The query reads the term, palette list, chronological prefix and requested size.
+
+| Checkpoints | Proposed result |
+|---|---|
+| `24a29be03`, `9862b0bd9`, `0828f4c26` | Transport the four marked layers along the name bijection. Count the full report and temporary state types. Reconstruct both child flags from the crossings and the remaining flags. The guard forces both matrices to be exact. |
+| `646da923d` | `accepted_unique` identifies the accepted words with feasible selections. Choosing one realizing permutation is unnecessary. The ascending and descending arguments allow shortcuts and future links. |
+| `3a616090a`, `a2642630e`, `3cbe53141` | Multiply choices at products and sum coincident keys. Read the selection size once per outgoing leaf flag. `Counter.count_eq` gives the size of the feasible family at each prefix, including zero for an overlong request. |
+| `bfaf8191d`, `c90b57de2`, `7bf9d7051`, `186d63499` | Bound the stored keys and total multiplicity, identify the maximum bump column and draft both binary index walks. The existing `Slots.Machine.value_digits` proof is unchanged and now public. The final proof edits make the prefix length and conditional rewrites explicit. |
+| `398b8d876`, `bfaf8191d`, `b6d12a1c6`, `4722b65bc` | Python comparisons, TeX, proof map and reading notes. |
+
+| Gap | Status after tranche 58 |
+|---|---|
+| G1 | Open. The automatic algorithm and decomposition output await verification. Exact width in the proposed time remains open. |
+| G2 | Open. Verification of the library and the joint reduction with PR #194 remains pending. |
+| G3 | Previously closed. No change to the Hasse treewidth counting implication. |
+| G4 | Partial. The word correspondence, report counts and binary walks are drafts. The transitions use classical predicates. Effective transition generation and the machine cost of the annotation tables, expression finding and fast arbitrary-weight expression queries remain open. Earlier signed, expression and conditional ETH drafts still require verification. |
+| G5 | Previously closed. No change to height-two hardness, the known optimum or the forced optimal bump set. |
+
+### Tranche 58 checks
+
+**No Lean invocation, build, installation or PDF render on xanthe.** The last completed library audit covers tranche 21. The [failure and repair history](#tranche-57) still needs comparison against the original bakkie log. No successful build of the tranche 57 or tranche 58 sources is claimed.
+
+A static walk from [HasseJumpAudit](lean/HasseJumpAudit.lean) reached 492 project modules, comprising 440 HasseJump including the umbrella, 43 HasseTreedepth and nine URMTreewidth. The [joint audit](research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) adds 18 joint proofs and 30 HasseStarForest modules from PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. The toolchain and manifest match. Including the two audit roots gives 542 sources. All 21 changed Lean files were covered and their delimiters balanced. The walk found no cycles and no `sorry`, `sorryAx`, `admit`, `native_decide`, `unsafe` or explicit axiom declarations. The library audit queues 109 new names plus the reused digit theorem for both `#check` and `#print axioms`, and adds six examples. These are source checks only.
+
+**All 55 Python replays exited zero.** The 54 earlier scripts ran sequentially with default arguments from the [research directory](research/reports/2026-11-29-hasse-jump-treewidth). The [new replay](research/reports/2026-11-29-hasse-jump-treewidth/jump_annotation_words_replay.py) ran separately and passed again after the four-layer checks were added. Runs used Python 3.14.4, `python3 -B` and assertions enabled.
+
+| Comparison | Observations |
+|---|---|
+| Anonymous positions versus permutations of named vertices | 164 instances, 713 accepted words and 69,095 nonzero prefix and size pairs summed over the instances. |
+| Exhaustive raw words on eight single-fork controls | 4,212,992 trials. Inconsistent repeated cells accounted for 4,190,208, unsupported requests for 22,650, open slots for 111 and failed root tests for 13. Ten passed. The larger cases pruned unsupported and overcapacity choices. |
+| Grouped four-layer reports | 99 histograms across five terms, including six zero answers. Of 98 accepted rows, one carried two selections. Pinning both flags of the first leaf to zero removed one of them. |
+
+The [test notes](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-58-replays) distinguish direct root tests from grouped reports. The tests do not establish the Lean proofs or running time. The TeX source has balanced braces and environments and 210 resolved references among 87 labels. The 32 Lean mentions in the new subsection have corresponding axiom queries.
+
+| File | SHA-256 |
+|---|---|
+| [Word and table replay](research/reports/2026-11-29-hasse-jump-treewidth/jump_annotation_words_replay.py) | `813b6fa433780f54e603635a360ab4da7a92e3744cd618b303071cc9ca6a1b60` |
+| [TeX](preprints/hasse-jump-treewidth/paper.tex), tranche 58 | `7cb598579d90f3ffeacb9de3e1967aee81d796171e8390c0c208f8a69c081642` |
+| [PDF](preprints/hasse-jump-treewidth/paper.pdf), coordinator tranche 42 | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
+
+**Coordinator handoff on bakkie.** Keep one fresh build per worktree, Lean 4.35.0 with `-M49152`, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` and separate logs for the two audits. Repeat the source checks and retain both the explicit axiom outputs and the `collectAxioms` sweeps. Only `propext`, `Classical.choice` and `Quot.sound` are allowed.
+
+1. Build `MathProofs.HasseJump` once on the pushed head. Compare against all original `verify-20261227a` diagnostics. In the Lake environment with fresh absolute scratch on `LEAN_PATH`, check `lean -M49152 --trust=0 -DwarningAsError=true -o "$scratch/HasseJumpAudit.olean" HasseJumpAudit.lean` and replay `leanchecker --fresh -v HasseJumpAudit`. Inspect the marked graph transport, tower arithmetic, consumption in each direction, matrix serialization with repetitions, products and sums over images, the table bound and both inverse laws.
+2. Repeat the [joint check and module order](#tranche-55-checks) with the pinned companion above and current #196 objects first. Use fresh joint scratch objects, `lean -M49152 --trust=0 -DwarningAsError=true` and `leanchecker --fresh -v JumpStarAudit`. Record each result separately.
+3. [Render the TeX](preprints/hasse-jump-treewidth/README.md#rebuilding-the-paper) and inspect the grouped SAT proof, shortcut example, two boundary equivalences and report sizes. Refresh the PDF and digests together.
