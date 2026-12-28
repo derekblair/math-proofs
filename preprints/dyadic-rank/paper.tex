@@ -10407,4 +10407,193 @@ Host preparation retains its dependence on $r$. A field
 query per retained pin remains. The full fast bit bound
 from raw lists, including all profiles, is open.
 \endgroup
+
+\page{Reserving space before the first write}
+\begingroup\small
+Consider a bit memory with $2^A-1$ cells, initially
+arbitrary. An $A$-bit cursor can represent the excluded
+end as well as every address. At the caller's frontier
+$k$ we want $m$ handles and $C$ payload bits. Put
+\[
+ d_x=\lceil\log_2(x+1)\rceil,\qquad D=d_C,\qquad
+ q=k+mD,\qquad z=q+C .
+\]
+Use $[k,q)$ for the directory and $[q,z)$ for the data.
+The bank is supplied once. There is no separate allocation
+of the two arrays of Section 201.
+
+\head{Overflow.}
+Represent a natural number by its $A$-bit word when
+it fits and by an absent word otherwise. Add two such
+values with $A$ adder columns. Keep the result exactly
+when both inputs are present and the carry is zero.
+This represents their mathematical sum even on failure.
+An unavailable input contributes zero to the adder
+and still invalidates the output.
+
+Start at zero and read the $d_m$ bits of $m$ from high
+to low. At each bit double the running product and add
+either zero or $D$. Induction on the bits gives the
+representation of $mD$. Adding $k$ and then $C$ gives
+the representation of $z$ at a total of
+\[
+                      R=(2d_m+2)A
+\]
+columns (\code{reserve\_eq}). This construction allows
+$m$ to exceed the address range when $D=0$.
+
+\head{Initialization.}
+Reject an absent end without any probe. On success
+start at $k$ and clear $mD$ bits, then pass the returned
+cursor to a second loop clearing $C$ bits. Every increment
+fits because its result is at most $z$. The final cursor
+is $z$, the two slices agree with the logical zero fills,
+and all other bits survive. For $Z=mD+C$ the two loops
+use $Z$ writes and $AZ$ further columns
+(\code{prepare\_eq}, \code{init\_spec}).
+This count excludes input lengths, high-bit tests,
+wiring and iteration control. At $A=0$ only the empty
+interval at zero is available.
+\endgroup
+
+\page{Editing the two slices at absolute addresses}
+\begingroup\small
+For a logical array $a$ and bank $b$, agreement at
+offset $k$ means that the entire slice fits and
+$b[k+j]=a[j]$ for every $j<|a|$. Agreement with a pool
+requires its invariant and both slice agreements.
+The array $a$ is used in the proof. The physical routines
+act directly on $b$.
+
+\head{Transfers.}
+Reading or writing a word preserves the correspondence
+by induction on the width. For a move from $s$ to $t$
+within the payload, run the same loop at $q+s$ and
+$q+t$. The direction rule of Section 201 is unchanged.
+Inside the destination both loops read the same original
+bit. Outside it both leave the previous bit untouched.
+Thus the entire payload, even its unused tail, agrees
+after the move. The directory lies below the move.
+Changing its one length leaves the data untouched.
+
+Read cell $i$ at $k+iD$ and read the corresponding word
+at $q+P_i$. The scans return the same first vacancy,
+prefix sums and probe counts as Section 202. The absolute
+operations preserve both slice agreements and every bit
+outside $[k,z)$. This includes unsuccessful edits.
+
+\head{Histories.}
+Keep going after a refusal and conjoin the success flags
+of puts only. The final flag, all probes and both slices
+agree with the two-array execution (\code{Image.play\_spec}).
+For the index and payload demands $J,Y$ of Section 203,
+some capacities allow initialization and every put
+exactly when every requested width is positive and
+\[
+                         A\ge d_{k+Jd_Y+Y}.
+\]
+Indeed, every such pair must have $m\ge J$ and $C\ge Y$.
+The end increases weakly in both parameters and equality
+is attained at $(J,Y)$ (\code{launch\_width}).
+
+In Section 203's example with $m=3$, $C=9$, $A=5$ and
+$k=10$, the end is 31. The five-bit word at handle one
+starts at 24, then 22, then 26. Moving the initial
+frontier to 11 causes refusal before the first write.
+\endgroup
+
+\page{Bounded scans and a return at the frontier}
+\begingroup\small
+Write $d=d_m$ and let $i$ be the first vacant index,
+or $m$ if there is none. Put $u=\min(i+1,m)$.
+The vacancy loop compares its handle with $m$ before
+reading a cell, tests each length against zero and
+advances the absolute cursor and handle only for a
+nonempty cell. It uses $uD$ probes and
+\[
+                   V=(i+1)d+uD+i(A+d)
+\]
+columns. The final comparison is necessary on a full
+table. In a separate pass add each length into a $D$-bit
+accumulator while advancing the $A$-bit address by $D$.
+Every partial sum is at most $C$ and the address ends
+at $q$.
+
+\head{Preflight.}
+Replace a request at least $2^D$ by zero at the input
+port. Either value forces rejection. Use the carry test
+of Section 202 on the bounded sum. The decision and
+$(u+m)D$ probes agree with the original test. The
+adder count, now including vacancy control, is
+\[
+              V+m(A+D)+D+d+D+(D+1)
+\]
+(\code{Image.checkedGate\_spec}).
+
+\head{Return.}
+The owner recomputes the proposed end and compares it
+both ways with the current frontier. Absence or mismatch
+costs $R+2A$ columns and no probes. On a match use the
+bounded total pass and a final zero test, adding $mD$
+probes and $m(A+D)+D$ columns. The sum is zero exactly
+when all cells are vacant. Only then return $k$ as the
+new frontier. A refusal keeps the old frontier.
+Neither case writes memory.
+
+An upper reservation starting at $z$ preserves the lower
+pool. Every sequence of changes confined to that upper
+interval does the same, so a successful return permits
+immediate reuse without restoring old bits
+(\code{Image.restored}, \code{Image.checkedReturn\_eq}).
+The owner supplies the layout. Two empty intervals can
+have the same end. The end comparison alone does not
+authenticate ownership.
+\endgroup
+
+\page{Charging a fresh call through retirement}
+\begingroup\small
+For a uniform bound on one word operation put
+\[
+                             P=3mD+2C .
+\]
+On insertion the first two scans use at most $2mD$
+probes. The prefix and the directory write together use
+at most $mD$. If $t$ live bits move up by $w$, then
+$t+w\le C$, so their move and the word write use
+$2t+w\le2C$ probes. On release the length test,
+two sums and final clear fit in $3mD$, since $i<m$
+implies $(i+1)D\le mD$. At most $C$ bits move down.
+Refusals satisfy the same bound. A launch with $h$
+commands uses at most $Z+hP$ probes including the
+initial writes (\code{launch\_le}).
+
+\head{Signed service.}
+Assume $m\ge1$, $C\ge B(n)$ and $z<2^A$. Starting
+from dirty memory, the first page claim returns handle
+zero. Its preflight, insertion, later read and release
+use at most
+\[
+                       2mD+P+(mD+C)+P\le3P
+\]
+probes. Interleave $h$ word operations omitting release
+of handle zero, with no success premise for those edits.
+The physical reader and retirement agree with Section 204.
+Under the signed hypotheses there, every one of the
+$(2+p)n$ entries is recovered. The final directory has
+handle zero vacant and every bit outside the region
+still agrees with the initial bank.
+
+In Section 204's signed estimate keep one local setup
+and replace its array terms by $Z+(h+3)P$ to cover the
+initial writes and all intervening traffic as well
+(\code{fresh\_profile}). Initialization returns $R+AZ$
+columns separately. Section 209's bounded tests are
+separate refinements. The profile charge does not
+include those columns.
+
+Sections 207--210 are \textbf{PARTIAL} and \textbf{UNVERIFIED}.
+They assume a finite random-access bit memory. Its
+supply, temporary and suspended state, page conversion,
+and the remaining addressing and control costs are open.
+\endgroup
 \end{document}
