@@ -7626,6 +7626,270 @@ example (i : K) (ys : List (K × V)) (all : ∀ x, x ∈ ys) :
 
 end WeightedPortAudit
 
+section WeightedIndexAudit
+open HasseJump.Clique HasseJump.Clique.Verifier
+
+#check Counter.zip_agrees
+#check Weighted.Draw.retained
+#check Weighted.Draw.at_value
+#check Weighted.Draw.unary_child
+#check Weighted.Draw.fork_children
+#check Weighted.Ties.debit
+#check Weighted.Ties.score_split
+#check Weighted.Ties.Charges
+#check Weighted.Ties.winner_iff
+#check Weighted.Ties.Charges.winner
+#check Weighted.Ties.Cell
+#check Weighted.Ties.Inputs
+#check Weighted.Ties.advance
+#check Weighted.Ties.merge
+#check Weighted.Ties.flags
+#check Weighted.Ties.book
+#check Weighted.Ties.finalBit
+#check Weighted.Ties.count
+#check Weighted.Ties.width_eq
+#check Weighted.Ties.Accounts
+#check Weighted.Ties.Accounts.literal
+#check Weighted.Ties.Accounts.map
+#check Weighted.Ties.Accounts.prod
+#check Weighted.Ties.Accounts.mass
+#check Weighted.Ties.Accounts.stored
+#check Weighted.Ties.sheet
+#check Weighted.Ties.accounts
+#check Weighted.Ties.survives
+#check Weighted.Ties.trace_cell
+#check Weighted.Ties.rows_bound
+#check Weighted.Ties.hits
+#check Weighted.Ties.count_words
+#check Weighted.Ties.accepted_word
+#check Weighted.Ties.winning_word
+#check Weighted.Ties.family
+#check Weighted.Ties.hit_image
+#check Weighted.Ties.count_eq
+#check Weighted.Ties.compile
+#check Weighted.Ties.compile_works
+#check Weighted.Ties.directory
+#check Weighted.Ties.prepare
+#check Weighted.Ties.root_eq
+#check Weighted.Ties.ask_eq
+#check Weighted.Ties.query
+#check Weighted.Ties.total
+#check Weighted.Ties.answers_spec
+#check Weighted.Ties.inverse
+#check Weighted.Ties.oriented_total
+#check Weighted.Ties.scale
+#check Weighted.Ties.capacity
+#check Weighted.Ties.instructions
+#check Weighted.Ties.budget
+#check Weighted.Ties.row_bound
+#check Weighted.Ties.compile_limits
+#check Weighted.Ties.directory_size
+#check Weighted.Ties.packet_size
+#check Weighted.Ties.pts_prefix
+#check Weighted.Ties.pts_index
+#check Weighted.Ties.After
+#check Weighted.Ties.after_packet
+#check Weighted.Ties.prefix_time
+#check Weighted.Ties.index_time
+#check Weighted.Ties.budget_poly
+#check Weighted.Ties.After.fixed_palette
+#check HasseJump.Clique.Verifier.position
+#check HasseJump.Clique.Verifier.position_lt
+#check HasseJump.Clique.Verifier.offsets
+#check HasseJump.Clique.Verifier.project
+#check HasseJump.Clique.Verifier.answer_length
+#check HasseJump.Clique.Verifier.read_position
+#check HasseJump.Clique.Verifier.project_eq
+#check HasseJump.Clique.Verifier.Disjunctive
+#check HasseJump.Clique.Verifier.flag_disjunctive
+#check HasseJump.Clique.Verifier.panel_disjunctive
+#check HasseJump.Clique.Verifier.question_disjunctive
+#check HasseJump.Clique.Verifier.probe
+#check HasseJump.Clique.Verifier.addresses
+#check HasseJump.Clique.Verifier.masks
+#check HasseJump.Clique.Verifier.scan
+#check HasseJump.Clique.Verifier.scan_row
+#check HasseJump.Clique.Verifier.scan_eq
+#check HasseJump.Clique.Verifier.masks_size
+#check HasseJump.Clique.Verifier.pts_scan
+#check Weighted.Ties.Request
+#check Weighted.Ties.output
+#check Weighted.Ties.pts_output
+#check Weighted.Ties.output_time
+#check Weighted.Ties.offset_size
+#check Weighted.Ties.output_spec
+#check Weighted.Ties.number
+#check Weighted.Ties.pts_number
+#check Weighted.Ties.number_time
+#check Weighted.Ties.number_output
+#check Weighted.Ties.output_number
+
+#print axioms Counter.zip_agrees
+#print axioms Weighted.Draw.retained
+#print axioms Weighted.Draw.at_value
+#print axioms Weighted.Draw.unary_child
+#print axioms Weighted.Draw.fork_children
+#print axioms Weighted.Ties.debit
+#print axioms Weighted.Ties.score_split
+#print axioms Weighted.Ties.Charges
+#print axioms Weighted.Ties.winner_iff
+#print axioms Weighted.Ties.Charges.winner
+#print axioms Weighted.Ties.Cell
+#print axioms Weighted.Ties.Inputs
+#print axioms Weighted.Ties.advance
+#print axioms Weighted.Ties.merge
+#print axioms Weighted.Ties.flags
+#print axioms Weighted.Ties.book
+#print axioms Weighted.Ties.finalBit
+#print axioms Weighted.Ties.count
+#print axioms Weighted.Ties.width_eq
+#print axioms Weighted.Ties.Accounts
+#print axioms Weighted.Ties.Accounts.literal
+#print axioms Weighted.Ties.Accounts.map
+#print axioms Weighted.Ties.Accounts.prod
+#print axioms Weighted.Ties.Accounts.mass
+#print axioms Weighted.Ties.Accounts.stored
+#print axioms Weighted.Ties.sheet
+#print axioms Weighted.Ties.accounts
+#print axioms Weighted.Ties.survives
+#print axioms Weighted.Ties.trace_cell
+#print axioms Weighted.Ties.rows_bound
+#print axioms Weighted.Ties.hits
+#print axioms Weighted.Ties.count_words
+#print axioms Weighted.Ties.accepted_word
+#print axioms Weighted.Ties.winning_word
+#print axioms Weighted.Ties.family
+#print axioms Weighted.Ties.hit_image
+#print axioms Weighted.Ties.count_eq
+#print axioms Weighted.Ties.compile
+#print axioms Weighted.Ties.compile_works
+#print axioms Weighted.Ties.directory
+#print axioms Weighted.Ties.prepare
+#print axioms Weighted.Ties.root_eq
+#print axioms Weighted.Ties.ask_eq
+#print axioms Weighted.Ties.query
+#print axioms Weighted.Ties.total
+#print axioms Weighted.Ties.answers_spec
+#print axioms Weighted.Ties.inverse
+#print axioms Weighted.Ties.oriented_total
+#print axioms Weighted.Ties.scale
+#print axioms Weighted.Ties.capacity
+#print axioms Weighted.Ties.instructions
+#print axioms Weighted.Ties.budget
+#print axioms Weighted.Ties.row_bound
+#print axioms Weighted.Ties.compile_limits
+#print axioms Weighted.Ties.directory_size
+#print axioms Weighted.Ties.packet_size
+#print axioms Weighted.Ties.pts_prefix
+#print axioms Weighted.Ties.pts_index
+#print axioms Weighted.Ties.After
+#print axioms Weighted.Ties.after_packet
+#print axioms Weighted.Ties.prefix_time
+#print axioms Weighted.Ties.index_time
+#print axioms Weighted.Ties.budget_poly
+#print axioms Weighted.Ties.After.fixed_palette
+#print axioms HasseJump.Clique.Verifier.position
+#print axioms HasseJump.Clique.Verifier.position_lt
+#print axioms HasseJump.Clique.Verifier.offsets
+#print axioms HasseJump.Clique.Verifier.project
+#print axioms HasseJump.Clique.Verifier.answer_length
+#print axioms HasseJump.Clique.Verifier.read_position
+#print axioms HasseJump.Clique.Verifier.project_eq
+#print axioms HasseJump.Clique.Verifier.Disjunctive
+#print axioms HasseJump.Clique.Verifier.flag_disjunctive
+#print axioms HasseJump.Clique.Verifier.panel_disjunctive
+#print axioms HasseJump.Clique.Verifier.question_disjunctive
+#print axioms HasseJump.Clique.Verifier.probe
+#print axioms HasseJump.Clique.Verifier.addresses
+#print axioms HasseJump.Clique.Verifier.masks
+#print axioms HasseJump.Clique.Verifier.scan
+#print axioms HasseJump.Clique.Verifier.scan_row
+#print axioms HasseJump.Clique.Verifier.scan_eq
+#print axioms HasseJump.Clique.Verifier.masks_size
+#print axioms HasseJump.Clique.Verifier.pts_scan
+#print axioms Weighted.Ties.Request
+#print axioms Weighted.Ties.output
+#print axioms Weighted.Ties.pts_output
+#print axioms Weighted.Ties.output_time
+#print axioms Weighted.Ties.offset_size
+#print axioms Weighted.Ties.output_spec
+#print axioms Weighted.Ties.number
+#print axioms Weighted.Ties.pts_number
+#print axioms Weighted.Ties.number_time
+#print axioms Weighted.Ties.number_output
+#print axioms Weighted.Ties.output_number
+
+variable {V K : Type} [DecidableEq V] [Fintype V] [DecidableEq K] [Fintype K]
+  {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V lt]
+  {t : Term V K} {D : V → V → Prop} {xs : List V} {ks : List K}
+
+example (all : ∀ x, x ∈ xs) (colors : ∀ i, i ∈ ks)
+    (term : t.Presents true D) (reach : ∀ x y, lt x y ↔ Relation.TransGen D x y)
+    (w : V × V → ℤ) :
+    Binary.value (Sparse.Circuit.ask (Weighted.Ties.prepare xs ks w t) 0 []) =
+      (SignedDecisions.winners w lt).card :=
+  Weighted.Ties.total all colors term reach w
+
+example (all : ∀ x, x ∈ xs) (colors : ∀ i, i ∈ ks)
+    (term : t.Presents true D) (reach : ∀ x y, lt x y ↔ Relation.TransGen D x y)
+    (w : V × V → ℤ) (p : Binary.Word) :
+    Weighted.Ties.count xs ks w t p =
+      ((SignedDecisions.winners w lt).filter fun S => p <+: answers ks t S).card :=
+  Weighted.Ties.count_eq all colors term reach w p
+
+example (w : V × V → ℤ) (colors : ∀ i, i ∈ ks) (p : Binary.Word) :
+    ((Weighted.Ties.book xs ks w t).query p).card ≤
+      Weighted.limit (Fintype.card V) (Fintype.card K) + 1 :=
+  Weighted.Ties.rows_bound xs w t colors p
+
+example (w : V × V → ℤ) (colors : ∀ i, i ∈ ks) :
+    csize (Weighted.Ties.prepare xs ks w t) ≤
+      Weighted.Ties.budget (Fintype.card K) (Fintype.card V) t.nodes ks.length :=
+  Weighted.Ties.packet_size xs w t colors
+
+example : PTS treeModel Weighted.Ties.output := Weighted.Ties.pts_output
+example : PTS treeModel Weighted.Ties.number := Weighted.Ties.pts_number
+
+example {p : Poset} {u : Term (Fin p.code.N) K} {E : Fin p.code.N → Fin p.code.N → Prop}
+    (colors : ∀ i, i ∈ ks) (term : u.Presents true E)
+    (reach : ∀ x y, p.code.rel x y ↔ Relation.TransGen E x y)
+    (w : Fin p.code.N × Fin p.code.N → ℤ) (i : Binary.Word)
+    (hi : Binary.value i < (SignedDecisions.winners w p.code.rel).card) :
+    let vs := List.finRange p.code.N
+    let q := Weighted.Ties.prepare vs ks w u
+    let bits := (Weighted.Ties.output (q,p.code,offsets vs ks.length u,i)).1
+    Binary.value (Weighted.Ties.number (q,masks ks u,bits)) = Binary.value i :=
+  (Weighted.Ties.number_output (p := p) (xs := List.finRange p.code.N)
+    (by simp) colors term reach w i hi).2
+
+#eval show IO Unit from do
+  let leaf : Term Unit Unit := .leaf () ()
+  let w : Unit × Unit → ℤ := fun _ => -7
+  unless Weighted.Ties.count [()] [()] w leaf [] == 1 &&
+      Weighted.Ties.count [()] [()] w leaf [true] == 0 &&
+      Weighted.Ties.count [()] [()] w leaf [false,false,false] == 0 &&
+      Weighted.Ties.debit w ((),()) == 7 do
+    throw (IO.userError "signed singleton, impossible prefix or overlong prefix")
+  let ties := Sparse.Ledger.literal 2 Counter.leafBits (fun _ => true)
+  let mass := fun p => ties.eval p (fun _ => 1)
+  unless mass [] == 4 && mass [true] == 2 && mass [false,true] == 1 do
+    throw (IO.userError "tied multiplicities at a fixed key")
+
+#eval show IO Unit from do
+  let t : Term (Fin 3) Bool := .fork (.fork (.leaf 2 true) (.leaf 0 false)) (.leaf 1 false)
+  let ks := [false,true]
+  let pos := offsets [0,1,2] ks.length t
+  let chosen := [false,false,false,false,false,true,false,false,false]
+  let bits := scan (masks ks t) chosen
+  unless pos == [2,3,12,13,0,1] && bits.length == 22 &&
+      HasseJump.Clique.Verifier.project pos bits == [false,false,false,true,true,false] &&
+      bits.getD 19 false do
+    throw (IO.userError "right-to-left panel, vertex permutation or flag projection")
+  unless scan (masks ks t) [true,false,false,false,true,true,false,false,true] == bits do
+    throw (IO.userError "diagonal entries should be ignored on disjoint cuts")
+
+end WeightedIndexAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -7775,5 +8039,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 612 || decls == 0 then throwError "Expected 612 project modules, found {mods}"
+  if mods != 627 || decls == 0 then throwError "Expected 627 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
