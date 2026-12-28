@@ -234,6 +234,9 @@ class Supply:
         assert oracle.run(data, 1, trace.__getitem__) == trace[-1]
         assert (z["reads"], z["writes"], z["cores"]) == (oracle.reads, oracle.writes, r)
         assert z["measured"] == 17*z["reads"]+2*(7*r+3+z["offers"])
+        if z["picks"]:
+            totals.update(raw.reader_bill(z, m, r))
+            totals.update(picks=z["picks"], pick_work=z["pick_work"], offers=z["offers"])
         totals.update(measured=z["measured"], scratch=z["field_work"]-z["measured"])
         self.paid += 64*(z["reads"]+z["writes"]+z["cores"]+2)
         totals.update(solves=1, blocks=r, reads=z["reads"], writes=z["writes"])

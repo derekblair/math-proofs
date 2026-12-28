@@ -39,6 +39,7 @@ def pick(src, timer, selectors, z, *, stale=False, suffix=()):
             head.free.extend([i % 2]*(i+1))
     initial, row_space = cells(*pack, dst), cells(rows)
     available = len(source.live)
+    start = z["measured"]
     locked, work = False, 0
     while (flag := rows.get()) is not None:
         before, space = work, cells(*pack)
@@ -72,6 +73,7 @@ def pick(src, timer, selectors, z, *, stale=False, suffix=()):
     assert work == 25*slots+7*kept+9*k+3-9*max(0, slots-available)
     assert work <= k*(32*width+9)+3
     z.update(picks=1, hits=locked, hit_empty=locked and not width, pick_work=work,
+             pick_fields=z["measured"]-start,
              pick_limit=k*(32*width+9)+3, padded=slots > available, excess=slots < available)
     return (dst.live if locked else None), active.live
 
@@ -100,3 +102,4 @@ if __name__ == "__main__":
     with patch.object(raw, "select", pick):
         raw.arbitrary()
         raw.assembled()
+        index.assembled()

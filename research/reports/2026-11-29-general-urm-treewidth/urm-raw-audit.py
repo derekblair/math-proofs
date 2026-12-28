@@ -234,6 +234,16 @@ def play(program, bank, kit, z):
     return trace, suffix, (cell, edges, socket, past)
 
 
+def reader_bill(z, m, r):
+    """Count program fields once and charge each physical pick in full."""
+    assert z["picks"] == 5*r+2 and z["offers"] == (3*r+1)*m+r*r
+    assert z["pick_fields"] <= z["measured"]
+    amount = z["measured"]-z["pick_fields"]+z["pick_work"]
+    limit = 32*z["reads"]+9*z["offers"]+29*r+12
+    assert amount <= limit <= 64*(z["reads"]+z["writes"]+r+2)
+    return Counter(reader_work=amount, reader_limit=limit)
+
+
 def evaluate(m, s, r, code, raw, totals, kit=None):
     c, b = 1+s+(m+1)**2, m*(s+2)
     h = r*r+2*r+(2*r+1)*(c+m)
@@ -260,6 +270,8 @@ def evaluate(m, s, r, code, raw, totals, kit=None):
     field_cap = 17*z["reads"]+2*(7*r+3+z["offers"])
     assert z["measured"]+4*z["missing"] == field_cap
     assert field_cap <= 64*(z["reads"]+z["writes"]+r+2)
+    if z["picks"]:
+        totals.update(reader_bill(z, m, r))
     totals.update(z)
     totals.update(solves=1, empty=not r, short_code=len(code) < h,
                   short_bank=len(raw) < b, suffix=len(code) > h)
