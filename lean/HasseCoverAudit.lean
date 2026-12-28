@@ -415,6 +415,9 @@ import HassePackedPower
 import HasseBandView
 import HasseRowView
 import HasseTileView
+import HasseViewIndex
+import HasseViewDrive
+import HassePairedViews
 import HassePacketRecord
 import HassePairedTileReplay
 import HasseTileReplay
@@ -791,6 +794,9 @@ open Lean
     `HasseBandView,
     `HasseRowView,
     `HasseTileView,
+    `HasseViewIndex,
+    `HasseViewDrive,
+    `HassePairedViews,
     `HassePacketRecord,
     `HassePairedTileReplay,
     `HasseTileReplay,
@@ -4450,6 +4456,19 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.viewCycle_ok
 #print axioms HasseCounting.Stack.Replay.Batch.viewTile_ok
 #print axioms HasseCounting.Stack.Replay.Batch.nextView_ok
+#print axioms HasseCounting.Stack.Replay.Batch.Tile.rowIndex_bounds
+#print axioms HasseCounting.Stack.Replay.Batch.rowShot_eq
+#print axioms HasseCounting.Stack.Replay.Batch.TileView.length
+#print axioms HasseCounting.Stack.Replay.Batch.TileView.lookup_eq
+#print axioms HasseCounting.Stack.Replay.Batch.findShot_eq
+#print axioms HasseCounting.Stack.Replay.Batch.Finishes.smaller
+#print axioms HasseCounting.Stack.Replay.Batch.driveViews_spec
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.paired_views
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.view_at
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.view_miss
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.view_agrees
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.view_fold
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.empty_views
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.packets_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.replay_tiles
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.empty_tile_replay

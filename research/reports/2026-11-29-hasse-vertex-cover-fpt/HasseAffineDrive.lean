@@ -17,7 +17,7 @@ theorem Finishes.after {j : Option L} {w : File K} {zs : List ℕ}
   obtain ⟨tail,_,more⟩ := path.cut full
   exact ⟨tail,t,more⟩
 
-private theorem smaller {l : L} (h : Finishes P (some l) v)
+theorem Finishes.smaller {l : L} (h : Finishes P (some l) v)
     (q : Finishes P (advance P eq depth l v).1 (advance P eq depth l v).2.1) :
     (Classical.choose q).length < (Classical.choose h).length := by
   obtain ⟨_,full⟩ := Classical.choose_spec h
@@ -38,7 +38,7 @@ def drive (P : Program K L) (eq : MatchPC L) (depth : ℕ) (observe : A → Tile
     drive P eq depth observe (observe a r.2.2) r.1 r.2.1
       (h.after (advance_ok P eq depth l w).1)
 termination_by _ _ _ h => (Classical.choose h).length
-decreasing_by exact smaller (eq := eq) (depth := depth) h (h.after (advance_ok P eq depth l w).1)
+decreasing_by exact Finishes.smaller (eq := eq) (depth := depth) h (h.after (advance_ok P eq depth l w).1)
 
 theorem drive_eq (observe : A → Tile → A) (fuel : ℕ) (s : State K L A)
     (fin : Finishes P s.pc s.stacks)

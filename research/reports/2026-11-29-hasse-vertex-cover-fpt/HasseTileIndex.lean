@@ -40,6 +40,18 @@ namespace Tile
 
 def before (bs : Row) (i : ℕ) := (Tile.mk bs i).ticks
 
+def rowIndex (t : Tile) (j : ℕ) := bisect (before t.runs) j 0 t.count
+
+theorem rowIndex_bounds (t : Tile) (j : ℕ) (hit : j < t.ticks) :
+    let i := t.rowIndex j
+    i < t.count ∧ before t.runs i ≤ j ∧ j < before t.runs (i+1) := by
+  obtain ⟨bs,n⟩ := t
+  have pos : 0 < n := by
+    cases n with
+    | zero => exact (Nat.not_lt_zero j hit).elim
+    | succ k => exact Nat.succ_pos k
+  exact bracket (before bs) j 0 n pos (Nat.zero_le _) hit
+
 def wordAt (t : Tile) (j : ℕ) : Option ℕ :=
   if j < t.ticks then
     let i := bisect (before t.runs) j 0 t.count
