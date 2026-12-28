@@ -5308,7 +5308,7 @@ Section 401 supplies two blocks with centers a and b whose partitions cover ever
 
 ### 491   A pair in each center label
 
-Write K and J for the labels of a and b. All doubles see x by §396, so their pairs avoid X. Each leaf needs two spare units. At most one of the four units can come from outside the doubles. Thus a double sees a leaf in each block, allowing different doubles for the two blocks. Its pair lies in the corresponding center label.
+Write K and J for the labels of a and b. All doubles see x by §396, so their pairs avoid X. Each leaf needs two spare units. At most one of the four units can come from outside the doubles. Hence every leaf sees a double. The two marks of that double lie in the label of the corresponding center.
 
 In particular both K and J contain at least two marks outside X. We show that two rows have length at most seven. Since the other four have length at most eight, this contradicts s ≥ 47.
 
@@ -5326,7 +5326,7 @@ If r lies in X, no double carries it. Neither of the two complementary leaf labe
 
 ### 493   At most one common mark
 
-The pair inside K from §491 contains a mark r outside J. Since r also lies outside X, apply §317 to the cell K ∖ J, which has at least two marks. This gives a row of length at most seven. Interchanging K and J gives another such row in J ∖ K. The two marks are distinct.
+The pair inside K from §491 contains a mark r outside J. Since r also lies outside X, apply §317 to the cell inside K and outside J, which has at least two marks. This gives a row of length at most seven. Interchanging K and J gives another such row for a mark in J outside K. The two marks are distinct.
 
 This proves s ≤ 46 whenever a triple misses T under the hypotheses of §490. The same bound for a missed double follows from §397.
 
