@@ -2267,16 +2267,88 @@ cached compatibility bit. Each charge fits 32 times the corresponding
 circuit price. The [raw writer](URMRosterSpool.lean) receives
 the same admitted tape with unchanged traffic and control counts.
 
+### From an input prefix to an admitted tape (PARTIAL, Lean UNVERIFIED)
+
+Give the [splitter](URMSlotMachine.lean) one extra prefix
+$1^t0$ on the old named input $x$. It writes an isolated tag
+and two tapes of $b=t+1$ marks in [five actions per bit](URMSlotPrefix.lean),
+costing $10b$ and adding $3b$ cells. The consumed prefix stays
+in reverse on the vacated side of the source, in front of any
+earlier stale cells. The [decoder](URMSlotNamed.lean) gets $x$
+and still takes its typed dimensions. The [postorder sweep](URMSlotSweep.lean)
+threads the same pair of slot tapes through every insertion and
+join. A [nested scan](URMSlotTables.lean) reuses the right tape
+for every left key. Even when there are no groups the two raw
+passes on a leaf [cover the split](URMSlotBudget.lean).
+
+The [new filter](URMAlignAuto.lean) takes the bag size, the
+delivered payloads and, on a join, the cached compatibility bit.
+To recover $m$, [copy the payload](URMAlignMeter.lean), save its
+$b$ activity bits in reverse and discard another $b(1+w)$ bits.
+Only length matters at this cut. Count the remaining bits in
+[strides](URMAlignCount.lean) of $1+3w$. Process both children.
+For $q=m+1$ at insertion and $q=m+j$ with $j$ occurrences on
+the right at a join, [extend the left mask](URMAlignStart.lean)
+with $q$ true entries for the counter.
+
+On every proposal the [reader](URMAlignChild.lean) preserves
+the payload, fans the activity to three masks and skips the
+$b+2mw+m$ coverage, endpoint and sign bits. It reads all $b+m$
+old ranks. The [packet router](URMOfferPorts.lean) reads the bag,
+optional new pin and two occurrence blocks. For $h=b+q$ words
+of width $d$ it charges $h(25d+5)+4$. Density sees all positions.
+Each restriction sees the bag and its own occurrences. In
+[assembling the records](URMAlignMerge.lean), use the left
+mask for both folds and the tested child's own mask for the
+old comparison. This applies even to incompatible children.
+
+The [packet loop](URMOfferFilter.lean) tests the fetched bits.
+The [filter equalities](URMAlignFilter.lean) preserve admitted
+bits, traffic and control counts, adding work to the gate field.
+The [execution](URMAlignRun.lean) returns the reference nested
+folds to any consumer of the admitted tapes, along with the
+prefix, delivery and complete filter charges. A [local writer
+comparison](URMAlignSpool.lean) uses the same typed trial
+context as before. The consumer's own work is separate.
+
 The [tree sum](URMRosterTree.lean) includes rejected proposals
-and allows insertion work even at occupied slots. [Loading and
-testing](URMRosterLoadFee.lean) fit 160 times the original group
-charge. Generating both dimensions and writing markers per group brings the factor
-to 224 against the producer gate tally. The [named estimate](URMDecisionAdmission.lean)
-keeps the original cost and separately includes compatibility,
-packed inspection, full loads, dimensions and serial admission.
-Even counting compatibility twice gives a factor at most
-$1+34+5\cdot34+224=429$. Two applications
-of the earlier amplification bound raise the common degree by ten.
+and occupied insertion slots. [Loads and tests](URMRosterLoadFee.lean)
+fit 132 times the old group price. Add 43 for [dimensions and
+markers](URMRosterDimensions.lean), 16 for [measurement and
+seeding](URMAlignSetup.lean), 32 for [routing](URMAlignPrice.lean)
+and one for the original bank and gate charge. The [group
+factor](URMAlignCost.lean) remains 224. The [named estimate](URMDecisionAdmission.lean)
+retains the original account, separate compatibility, prefix
+setup and packed inspection. Its factor is
+$1+34+(1+5\cdot34+224)=430\le21^2$. Two amplifications add ten
+to the degree for measured work.
+
+### Storage in the table sweep (PARTIAL, Lean UNVERIFIED)
+
+A [marked load](URMPeakClock.lean) needs at most
+$2H+b+3w+5W$ additional cells beyond the source and two dimension
+heads, with $H=n+m+3$. This counts stale cells, both tag scans,
+clock construction, the field reader and its return. For
+$K=11b+2+10bw$ and $S_b=(4b+2)^{15b+2}$, put
+$$
+F=2+S_b(K+1)+2b+K^2+14K,\qquad U=7(K+1)+2b+4w .
+$$
+The [frame allowance](URMPeakTrip.lean) $F$ includes the
+[copy interfaces](URMPeakFrame.lean) and slots. The [load
+allowance](URMPeakServe.lean) $U$ retains a delivered word.
+A [nested pass](URMPeakNest.lean) allows both sides and the
+compatibility bit. Retain every packed table from $D$ nodes,
+each with at most $r$ suffix bits, and let $f$ be the initial
+stale input. The [selected observations](URMPeakNamed.lean)
+over setup and the [whole tree](URMPeakTree.lean) fit
+$$
+|x|+|f|+D(1+S_b(K+1)+r)+4b+2(r+F+U)+1 .
+$$
+[Separating](URMPeakGrowth.lean) $|f|+(D+2)r$ leaves a bound
+of the same form as measured work. The [solver](URMDecisionSolver.lean)
+takes the larger of the work and space degrees. The [sweep
+statement](URMDecisionSweep.lean) uses the same supplied tables
+for both conclusions.
 
 ### Selector actions and storage inside a solve (PARTIAL, Lean UNVERIFIED)
 
@@ -2321,10 +2393,13 @@ the square of that price.
 
 The full bit-time proof remains **written only**. These estimates
 cover the specified heads. Global peak storage remains open.
-The producer still needs to supply the tagged parameter and slot
-tapes and route the ranks and enables into aligned records. Some
-operations still pass whole lists, and the unit per candidate
-visit leaves work unmeasured. Open costs include
+The prefix and packed tables are supplied. Generating the tree
+walk and table accesses, implementing countdown reloads, linking
+lists, reusing the preserved payloads and handing the packet to
+successful copying remain open. The selected storage observations
+omit interiors of frame transfers, compatibility, dimension
+generation and filtering, the consumer and traversal stack.
+A unit per candidate visit leaves work unmeasured. Other open costs include
 other field transfers, physical access to other stacks and remaining reader buffers,
 routing dimension words to writers, generating the port layouts
 and controllers, other list and call stack operations, constructing circuits for decoded dimensions,
@@ -2345,12 +2420,30 @@ selector control, elementary multiplication and paired passes,
 the four-head field scan, all four charges through the outer
 interpreter, elementary transfers, file capacity under reuse and
 the generated join test. It now covers marked row inspection,
-serial admission and storage at selected interior pauses.
+serial admission, reuse of slot tapes, recovery and alignment
+of the fields, the filtered sweep and selected storage with
+all supplied tables retained.
 The coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending
 with the coordinator on bakkie.
 
 ### Finite checks
+
+The [prefix replay](urm-slot-supply-audit.py) accepted 2,029
+complete inputs and rejected 23 truncations. On the 13 producer
+trees it used slotted outlines as suffixes. Setup and delivery
+cost 18,027,756. The [packet replay](urm-offer-audit.py) checked
+13,071 synthetic packets and all 925,763 producer proposal bits.
+The [combined filter](urm-align-audit.py) matched all 38,541
+verdicts and the accepted pop order, including 2,350 join visits
+with different masks. Its 1,600 synthetic cases included 650
+with different masks. The full modeled sweep totaled 1,471,663,196
+units, including 336,516 for measurement and seeding and
+112,810,611 for routing. These comparisons share the producer,
+bank and word cost routines. The [storage replay](urm-peak-audit.py)
+checked 48 producer schedules and 570 loads. With four suffix
+bits per packed table the largest selected tree sample was
+46,852 cells. These are finite model checks.
 
 The [marked row replay](urm-feed-audit.py) inspected 215 pairs
 at four joins, restoring the tagged heads and generating the clock

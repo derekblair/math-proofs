@@ -4127,8 +4127,9 @@ $$
 $$
 The [filters](URMRosterLoaded.lean) receive one such word at
 insertion and two at a join after the compatibility inspection.
-Projection onto the old fixed ports and alignment of the ranks
-and activity bits remain grouped.
+This version uses fixed ports. The filter below recovers the
+occurrence counts and builds the serial test inputs from the
+delivered words.
 
 ### Scheduling the row calls (PARTIAL, Lean UNVERIFIED)
 
@@ -4201,26 +4202,130 @@ old charges and add their work for every proposal. The [raw
 writer](URMRosterSpool.lean) receives the same admitted tape.
 Traffic and control counts agree with the earlier ones.
 
-For $\ell=b+m$ the earlier side price $C$ is at least
-$\ell(\ell(6w+13)+3)$. A full load fits $64C+100$, and dimension
-generation with up to four units for markers fits $64(C+1)$.
-Each group budgets at least one
-proposal. Its price includes one final gate at insertion and three
-at a join. Thus [loading and screening](URMRosterLoadFee.lean)
-fit 160 times the group charge. With dimensions and markers the factor is 224.
-The [tree induction](URMRosterTree.lean) includes every proposal,
-also reserving the insertion budget at occupied slots. The
-[named estimate](URMDecisionAdmission.lean) adds the packed pair
-inspections and these group allowances, together at most
-$(5\cdot34+224)=394$ times the earlier account. It also keeps
-the separate compatibility allowance. The factor $1+34+394=429$
-fits $21^2$, so two applications of the earlier amplification
-inequality still add just ten to the common degree.
+### Building the test inputs (PARTIAL, Lean UNVERIFIED)
 
-These are mathematical cost sums. Other transitions still
-group operations and pass live lists between subroutines.
-Supplying the tagged parameter and scan slot tapes and aligning
-the enabled rank records remain open.
+Add $1^t0$ before the old named input $x$. The [splitter](URMSlotMachine.lean)
+seeds a stop and reads until the first zero. Each bit gives
+one mark on each of two tapes. Each one also extends the new
+parameter head. The result has [cost](URMSlotPrefix.lean) $10b$
+in $5b$ actions and uses $3b$ new cells for $b=t+1$. The input
+head retains the consumed prefix in reverse on its vacated side.
+The [earlier decoder](URMSlotNamed.lean) gets the remaining input.
+A [postorder traversal](URMSlotSweep.lean) passes both tapes
+from left to right to parent. It supplies the same slot tapes
+to all table scans and retains the tag for dimension generation.
+
+For a valid child, $w=\lfloor\log_2(7b+1)\rfloor+1$ independently
+of the private count. [Measure](URMAlignMeter.lean) the delivered
+word by making a preserving copy, saving the first $b$ bits in
+reverse and discarding another $b(1+w)$ bits. We need only the
+length of the remainder. It contains $m$ strides of $1+3w$ bits.
+The [countdown](URMAlignCount.lean) includes an allowance for
+writing a mark at every step. The full charge is
+$$
+18W+3+(6b+1)+(4b(1+w)+1)+(6m(1+3w)+1).
+$$
+Measure both words at a join. Put $q=m+1$ at insertion or $m+j$
+at a join with $j$ occurrences on the right. Push $q$ ones
+and restore the reversed left mask in front of them. For
+$3q+5b+2$ units the [generator](URMAlignStart.lean) gets all
+$h=b+q$ enables for counting pins and initializing the bank.
+
+For each proposal, [fan out and turn](URMOfferWord.lean) every
+word of width $d$ three ways for $25d+4$ units. Include a word
+test and four phase exits. The [packet reader](URMOfferPacket.lean)
+costs $h(25d+5)+4$ even when parts of the output go unused.
+The [density input](URMOfferPorts.lean) receives every word.
+Each side gets the bag and its occurrences. The extra insertion
+pin follows the bag and goes only to density.
+
+For each child make another preserving copy. [Read](URMAlignChild.lean)
+the activity three ways and skip $G=b+2mw+m$ bits for coverage,
+endpoints and signs. Read $\ell=b+m$ old rank words, including
+disabled ones. Restore each activity copy onto a block of ones.
+With extensions $(q,m,j)$ on the left, taking $j=0$ for insertion,
+the [charge](URMAlignPrice.lean) is
+$$
+\begin{aligned}
+ &18W+3+(10b+1)+(4G+1)+\ell(25w+5)+1\\
+ &\qquad{}+3(q+m+j)+15b+6 \le 16C+3(q+j)+12,
+\end{aligned}
+$$
+where $C$ is the old side price. On the right substitute that
+row's dimensions and use extensions $(0,j,0)$. Copy the left
+restriction mask for $18\ell+3$. [Pair the words and enables](URMAlignMerge.lean)
+for $4h+1$ at density and $8\ell+2$ per side at its own length.
+For the right restriction take the fold mask from the left
+and the old comparison mask from the right.
+
+The [gate comparison](URMAlignGate.lean) applies to arbitrary
+payload buses of the prescribed widths. The [packet loop](URMOfferFilter.lean)
+tests the fetched bits and passes successful packets to the same
+stack write. On good rows the [two filters](URMAlignFilter.lean)
+preserve the old admitted tapes, traffic and control counts.
+The [sweep](URMAlignRun.lean) supplies the admitted tapes in
+nested right-fold order to an arbitrary consumer. Its tally is
+the prefix cost plus the sum of frame, inspection, dimension,
+marker, payload and full filter charges on the decoded tree.
+Consumer work is separate. The [raw writer](URMAlignSpool.lean)
+has a local output equality with the old writer when given
+the typed trial context.
+
+### Charging the sweep and retaining the tables (PARTIAL, Lean UNVERIFIED)
+
+For $\ell=b+m$ the old side price $C$ is at least
+$\ell(\ell(6w+13)+3)$. A full load fits $64C+100$, and [dimensions
+and markers](URMRosterDimensions.lean) fit $43(C+1)$. Each group
+budgets at least one proposal and the price includes one final
+gate at insertion or three at a join. Thus [loads and serial
+tests](URMRosterLoadFee.lean) fit 132 times the group price.
+Add 43 for dimensions and markers, 16 for [measurement and
+seeding](URMAlignSetup.lean), 32 for routing and one for the
+original bank and gate tally. The [total factor](URMAlignCost.lean)
+is 224. The [tree sum](URMRosterTree.lean) includes rejected
+proposals and occupied insertion slots. The [frame account](URMSlotBudget.lean)
+covers the round trips and split. Even reserving the prefix
+separately beside inspection and groups, the [named allowance](URMDecisionAdmission.lean)
+fits $1+5\cdot34+224=395$ times the earlier account. Including
+the original work and compatibility gives $1+34+395=430\le21^2$.
+Two amplifications add ten to the work degree.
+
+The [load bound](URMPeakClock.lean) includes both tag scans,
+clock writing and the field pass with return. Add $2H+b+3w+5W$
+to the incoming source and dimension cells for $H=n+m+3$,
+including stale cells. For $K=11b+2+10bw$ and $S_b=(4b+2)^{15b+2}$,
+write
+$$
+F=2+S_b(K+1)+2b+K^2+14K,\qquad U=7(K+1)+2b+4w .
+$$
+Here $F$ includes the [live frame tapes](URMPeakTrip.lean)
+without suffixes and the [copy interface](URMPeakFrame.lean).
+The [reader](URMPeakServe.lean) keeps a spare delivered word
+within $U$. For suffixes $X,Y$ and parameter head $a$ the
+[unary and nested allowances](URMPeakNest.lean) are
+$$
+\operatorname{cells}(a)+|X|+F+U,\qquad
+\operatorname{cells}(a)+|X|+|Y|+2(F+U)+1 .
+$$
+Keep all supplied tables for the $D$ nodes and allow an extra
+copy of the active tables. For initial stale cells $f$ and at
+most $r$ bits per suffix, the [observed cuts](URMPeakNamed.lean)
+over the split and the tree fit
+$$
+|x|+|f|+D(1+S_b(K+1)+r)+4b+2(r+F+U)+1 .
+$$
+The [growth bound](URMPeakGrowth.lean) separates $|f|+(D+2)r$.
+The [solver](URMDecisionSolver.lean) uses the maximum of the
+work and storage degrees for the [same supplied tables](URMDecisionSweep.lean).
+Global peak storage remains open, including interiors of the
+frame transfers, dimension and compatibility passes, filter,
+consumer and traversal stack.
+
+The prefix, packed tables and decoder dimensions are supplied.
+Table access and tree traversal still need a physical controller.
+Countdown reloads, list construction and linking, repeated use
+of preserved words and the handoff to successful copying remain
+grouped.
 
 A unit per visit remains. The counts assume free constants,
 fixed port layouts and wiring. Open costs include other field
@@ -4244,10 +4349,43 @@ persistent file access, selector control, the elementary product
 and paired passes, the four-head scan and all four contributions
 through the outer interpreter, elementary copies, releases and
 field reads, boundary and sampled interior storage, elementary
-selection, marked row loading and serial admission.
-The coordinator's PDF rebuild and fresh Lean verification are pending.
+selection, marked row loading, slot reuse, measurement of the
+payloads, serial admission from fetched packets and selected
+storage for the table sweep. Fresh Lean verification and a
+PDF rebuild are pending with the coordinator on bakkie.
 
 ## 6. Checks and limits
+
+The [prefix replay](urm-slot-supply-audit.py) checked 2,029
+complete inputs and 23 truncations. Its 13 producer fixtures
+used slotted outlines as the suffix. Across 129 nodes the split
+cost 360 and the frame calls cost 17,095,174. Including marker
+writes, dimensions, inspection and loads gives 18,027,756.
+The [packet replay](urm-offer-audit.py) used 13,071 synthetic
+packets and 925,763 producer proposal bits. The [combined
+run](urm-align-audit.py) matched the earlier circuit and pop
+order on all 38,541 proposals, including 2,350 join visits with
+different activity masks. Of 1,600 additional synthetic cases,
+650 had differing masks. These checks share the bank, producer
+and serial comparison routines.
+
+| Filter charge | Insertion | Join |
+|---|---:|---:|
+| Measurement and initial enables | 71,720 | 264,796 |
+| Packet and child alignment | 20,782,965 | 92,027,646 |
+| Serial tests | 264,743,860 | 933,374,174 |
+| Original admission gates | 28,837,675 | 103,129,815 |
+| Mask and counter gates | 3,034,645 | 7,368,144 |
+| Total | 317,470,865 | 1,136,164,575 |
+
+Adding setup and delivery once gives 1,471,663,196 modeled units.
+The [storage replay](urm-peak-audit.py) checked six synthetic
+schedules and 27 synthetic loads, then 48 producer schedules,
+including 2,196 stamps and 102,122 field actions. With four
+suffix bits per table the largest selected reader sample used
+5,820 cells with two stale tag cells. Keeping all supplied
+tables and using a fresh tag gave a largest tree sample of
+46,852 cells.
 
 The [elementary selector replay](urm-relay-audit.py) matched
 all nine heads at grouped boundaries on 15,240 scans, including

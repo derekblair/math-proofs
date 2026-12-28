@@ -5541,8 +5541,8 @@ costs at most
  L=86W+11(3b+m+3)+67 .
 \]
 An insertion reads one row. A join reads both rows after the
-compatibility inspection. The loaded words supply the fixed
-input ports. Their projection to individual records is grouped.
+compatibility inspection. Below we give a second filter that reads
+the delivered words in order and recovers its own row dimensions.
 
 \paragraph{Supplying marked rows (unverified Lean drafts).}
 Use the earlier round trip on each packed table with its unary
@@ -5605,28 +5605,140 @@ one push and one pop of the cached compatibility bit and three
 conjunctions for every proposal. Each price fits $32$ times the
 corresponding circuit price.
 
-Both filters can supply the raw writer with the same admitted
-tape and unchanged traffic and control counts. For $\ell=b+m$,
-the old side price $C$ is at least $\ell(\ell(6w+13)+3)$.
-Hence $L\le64C+100$. Generating both dimensions and pushing up
-to two markers costs at most $64(C+1)$. Every group has at least one proposal in its
-allowance. The original insertion and join prices include one
-and three final gates respectively. Thus loading and testing
-fit $160$ times the group charge. Dimensions and markers bring
-the factor to at most $224$. The earlier frame account covers
-the round trips. Sum over the child scans,
-including failed proposals and allowing the insertion budget
-even at occupied slots. Induction over the decoded tree gives
-the same factor against the producer gate tally. Retaining the
-original account and the separate compatibility sum, even though
-inspection includes compatibility, gives a factor at most
-$1+34+5\cdot34+224=429$. Two applications of the earlier
-amplification inequality suffice since $21^2\ge429$.
-This raises the common exponent by ten.
+\paragraph{From one prefix to both scan tapes (unverified Lean drafts).}
+Prefix the earlier named input $x$ with $1^t0$, of length $b=t+1$.
+Seed a separate parameter head with a stop. Read one bit, push
+a mark on each of two slot tapes and test the bit. For a one,
+extend the parameter by one and repeat. The final zero supplies
+the last pair of marks. Exhaustion before the stop fails.
+There are $5b$ actions costing $10b$. The three new heads use
+$3b$ cells. The source retains $x$ with the reversed prefix on
+its vacated side, ahead of any initial stale string $f$.
 
-Supplying the tagged parameter and the scan slot tapes, implementing
-the grouped handoffs and routing the rank and enable fields into
-aligned records remain open.
+Decode the actual suffix with the earlier dimension arguments.
+Visit the left subtree before the right, then the parent.
+Thread both slot tapes through all calls, parking one during
+a unary scan. Supply each subtree's packed table with an arbitrary
+suffix. The frame passes return both slot tapes unchanged.
+The parameter supplies the dimensions at each group. The setup
+charge $10b$ fits the two raw passes in the frame allowance,
+since each pays for renewing the slots on an initial leaf row.
+
+\paragraph{Recovering the generator mask (unverified Lean drafts).}
+For a valid row, $w$ depends only on $b$. The delivered payload
+no longer contains the two unary counts. Make a preserving copy,
+save the first $b$ activity bits in reverse, then discard $b(1+w)$
+bits from the copy. This cut is by length and may cross field
+boundaries. The remaining length is $m(1+3w)$. Count full strides
+of $1+3w$ by a countdown, reserving the mark write even on
+a step inside a stride. This recovers $m$ without using an
+endpoint value. The charge is
+\[
+ 18W+3+(6b+1)+(4b(1+w)+1)+(6m(1+3w)+1).
+\]
+Measure both children at a join, writing $j$ for the second
+occurrence count. Let $q=m+1$ at insertion and $q=m+j$ at a
+join. Push $q$ ones and restore the reversed left activity onto
+them, paying $3q+5b+2$. This mask drives the initial count and
+counter reset. Put $h=b+q$.
+
+\paragraph{Routing the tested words (unverified Lean drafts).}
+On every proposal read the fetched packet of $h$ words of width
+$d$. Its four blocks are the bag, the new pin if present, the
+left occurrences and the right occurrences. For every word,
+fan its bits onto three reversed copies and turn all three,
+including unused copies. Send the entire packet to density.
+Each restriction gets the bag followed by its own occurrences.
+The new pin goes only to density. The charge, including four
+block exits, is $h(25d+5)+4$.
+
+Copy the child payload again, preserving it. Distribute the
+$b$ activity bits onto three reversed masks. Skip $G=b+2mw+m$
+coverage, endpoint and sign bits. Read $\ell=b+m$ old ranks
+of width $w$, including disabled positions, by the same word
+routine. Extend the masks by $q,m,j$ ones respectively before
+restoring the bag bits, with $j=0$ at insertion. This costs
+\[
+ \begin{aligned}
+ &18W+3+(10b+1)+(4G+1)+\ell(25w+5)+1\\
+ &\qquad{}+3(q+m+j)+15b+6 .
+ \end{aligned}
+\]
+For the right child use its own occurrence count and extensions
+$0,j,0$. Duplicate the left restriction mask for $18\ell+3$.
+Form density records for $4h+1$ and restriction records for
+$8\ell+2$ per side with its respective length. On the right,
+take the fold enable from the left and the old comparison enable
+from the right. Thus the same circuit verdict is recovered even
+when the masks differ.
+
+\paragraph{Work of the sweep (unverified Lean drafts).}
+On valid child tables the filter delivers the same admitted tape,
+traffic and control counts as before. The raw writer can use that
+tape given the typed trial context. For any consumer of admitted
+tapes the sweep returns the nested folds of the reference
+filters, with a meter for the prefix, frames, markers, dimension
+generation, inspection, loads and filter work. The consumer has a
+separate account. Count every proposal, even on a failed pair,
+and run the insertion filter even at an occupied slot.
+
+The old side price $C$ is at least $\ell(\ell(6w+13)+3)$.
+Thus $L\le64C+100$ and dimension generation with up to four
+units for markers fits $43(C+1)$. Each group budgets at least
+one proposal and its price includes one final gate at insertion
+and three at a join. Loads and serial tests together therefore
+fit $132$ times the old group price. Measurement and seeding
+fit another $16$ times that price. The child routing charge
+above is at most $16C+3(q+j)+12$. Packet routing fits four
+times the density price plus four. Including mask duplication
+and record assembly, routing fits $32$ times the proposal price.
+Retain the original bank and gate charge as well. In all,
+\[
+ 132+43+16+32+1=224 .
+\]
+Use the earlier frame allowance for the round trips. In the
+solver estimate also reserve $10b$ separately. Together with
+inspection this gives $1+5\cdot34+224=395$ times the earlier
+account. Retaining that account and the separate compatibility
+sum gives $1+34+395=430\le21^2$. Two amplifications add ten
+to the degree for measured work.
+
+\paragraph{Storage during the sweep (unverified Lean drafts).}
+Count live and stale cells of the marked source and the two
+dimension heads. For a header of length $H=n+m+3$, add at most
+$2H+b+3w+5W$ cells for the two tag scans, clock generation,
+field pass and return. For a key of length $k$, the simultaneous
+copy interfaces, including both command tapes, memory and answers,
+use $k^2+14k$ cells. Write
+\[
+ \begin{aligned}
+ K&=11b+2+10bw, & S_b&=(4b+2)^{15b+2},\\
+ F&=2+S_b(K+1)+2b+K^2+14K, & U&=7(K+1)+2b+4w .
+ \end{aligned}
+\]
+Here $F$ covers a round trip apart from the table suffix, and
+$U$ covers the marked load with a spare delivered word. A join
+retains both sides and a compatibility bit. For $D$ nodes, keep
+every packed table throughout, with suffix lengths at most $r$.
+Allow another copy of each active table. The maximum over prefix
+pauses and the selected reader observations throughout the tree
+is at most
+\[
+ |x|+|f|+D(1+S_b(K+1)+r)+4b+2(r+F+U)+1 .
+\]
+The suffix contribution is exactly $(D+2)r$ in this allowance.
+Since $S_b$ fits the earlier attempt bound and $K,w$ are
+polynomial in $b$, the part excluding $|f|+(D+2)r$ fits the
+same form of bound as measured work. Take the larger of the
+two degrees. The observations omit interiors of grouped frame
+operations, dimension generation, compatibility, filtering,
+consumption and the traversal stack. Global peak space remains open.
+
+The extra prefix and packed tables are supplied. The decoder
+still takes dimensions. The tree walk, table access, countdown
+reloads, list construction and links, repeated access to the
+preserved words and the handoff to successful copying still
+need a physical implementation.
 
 The unit per visit leaves work unmeasured. Outside the serial
 passes the circuits still assume fixed positions, free wiring and fan-out.
@@ -6084,6 +6196,18 @@ cost 1,198,118,034 units excluding the preceding reads and setup. The replay
 uses the earlier producer and word cost formulas. An additional
 9,000 synthetic rows included 37 with counter wraparound.
 
+The prefix replay accepted 2,029 complete inputs and rejected
+23 truncations. With the slotted outlines as suffixes, thirteen
+splits and all table deliveries cost 18,027,756. The packet
+router read 925,763 proposal bits. The combined filter matched
+every verdict and the admitted order. Measurement and seeding
+cost 336,516 units and routing cost 112,810,611. Including
+the original bank and gate charges, filters and delivery totaled
+1,471,663,196. Of 1,600 additional trials, 650 used differing
+masks. With four suffix bits per table, the largest sampled
+allowance using the actual retained tables and reader observations
+was 46,852 cells. These finite checks share earlier routines.
+
 A further replay evaluated the canonicalization circuit on all
 27,386 raw rows of fourteen nonempty small dimension triples.
 For a separate minimum calculation, sort each endpoint pair,
@@ -6487,7 +6611,9 @@ both arithmetic outputs and the fourth charge through both walks,
 elementary forks, turns, comparison cleanup and six-head reads,
 persistent file bounds at solve boundaries and selected interior pauses,
 elementary selectors, marked row inspection, generation and replay
-of join compatibility, serial admission on aligned records,
+of join compatibility, prefix splitting and slot reuse,
+measurement and routing of ranks for serial admission,
+the filtered sweep and selected storage with retained tables,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
