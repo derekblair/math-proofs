@@ -46,7 +46,7 @@ theorem spent (N : Input n) (d : ℕ) :
   by_cases h : cutOff N d i = false
   · rw [if_pos h,if_pos h]
     exact le_of_not_gt (fun he => Bool.false_ne_true (h.symm.trans (decide_eq_true he)))
-  · rw [if_neg h,if_neg h,Nat.mul_zero]
+  · simp only [if_neg h,Nat.mul_zero,le_refl]
 
 theorem residual_score (o : Order (Fin n)) (M : ℕ) {p : ℕ} (w : Sieve.Pinned.Rows n p)
     (hf : Eligible N d f) :

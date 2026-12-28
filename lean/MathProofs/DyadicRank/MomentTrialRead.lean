@@ -35,8 +35,8 @@ theorem quote_spec (o : Order (Fin n)) (N : Input n) (w : Rows n p)
   rw [quotePair,charge]
   split
   · refine Runs.raise (c := survey (part N f false) M p + (survey (part N f true) M p + 0)) ?_ ?_
-    · apply Runs.next (read o _ w hm hw hp)
-      apply Runs.next (read o _ w hm hw hp)
+    · apply Runs.next (read o (part N f false) w hm hw hp)
+      apply Runs.next (read o (part N f true) w hm hw hp)
       exact sends _ _ _
     · unfold survey
       rw [Nat.add_zero,← Nat.add_mul,← Nat.mul_assoc]

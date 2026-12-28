@@ -35,7 +35,7 @@ theorem closed (N : Input n) (d : ℕ) : Closed N (side N d) :=
 
 theorem side_iff (N : Input n) (d : ℕ) (x : Fin n) :
     side N d x = true ↔ 3*d*arcs N (name N x) < tickets N (name N x) :=
-  decide_eq_true_eq
+  decide_eq_true_iff
 
 theorem contains (hf : Eligible N d f) (x : Fin n) (hx : side N d x = true) :
     f x = true := by

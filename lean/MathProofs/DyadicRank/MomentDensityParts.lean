@@ -33,8 +33,7 @@ theorem part_rows (hc : Closed N f) (hp : Parts N f d) (x : Fin n) (hx : f x = f
     simp only [B,mem_filter,mem_univ,true_and,mem_inter,and_true,List.mem_toFinset,he y hf,hg]
   refine ((card_le_card hs).trans card_image_le).trans_eq ?_
   unfold A
-  rw [card_erase_of_mem (mem_univ _),card_univ,Fintype.card_fin]
-  omega
+  rw [card_erase_of_mem (mem_univ _),card_univ,Fintype.card_fin,Nat.add_sub_cancel]
 
 theorem multipartite (hn : ∀ x, x ∉ N x) (hu : Undirected N) (hc : Closed N f)
     (hp : Parts N f d) : Eligible N d f :=
