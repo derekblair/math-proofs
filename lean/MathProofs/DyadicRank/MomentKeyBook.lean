@@ -5,7 +5,8 @@ one more code for the empty row. The denotation is for the proof.
 The compiler uses only the ID table and membership probes. -/
 noncomputable section
 namespace DyadicRank.MomentKey
-open Finset MomentLevel Route (Input)
+open Finset MomentLevel
+open Route (Input)
 variable {n : ℕ}
 
 abbrev Key (n : ℕ) := Option (Fin n)

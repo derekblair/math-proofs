@@ -31,7 +31,7 @@ theorem all_updates [Fintype I] [Fintype V] (v : V) :
   exact hx
 
 def pick (A : Finset I) (f : ↥A → Bool) :=
-  A.filter fun i => if hi : i ∈ A then f ⟨i,hi⟩ = true else False
+  A.filter fun i => (if hi : i ∈ A then f ⟨i,hi⟩ else false) = true
 
 def splits (A : Finset I) := (allVectors (I := ↥A) false).1.map (pick A)
 

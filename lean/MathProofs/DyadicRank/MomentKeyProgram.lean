@@ -5,7 +5,8 @@ import MathProofs.DyadicRank.MomentKeyEvents
 known. No ordering assumption on the finite sums enters the proof. -/
 noncomputable section
 namespace DyadicRank.MomentKey
-open Sieve.Pinned MomentShore (need)
+open Sieve.Pinned
+open MomentShore (need)
 open Route (Input)
 open Finset
 variable {n : ℕ} (o : Order (Fin n)) (N : Input n) (p : ℕ)

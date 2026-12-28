@@ -5,7 +5,8 @@ import MathProofs.DyadicRank.MomentLevelTraffic
 pass through the dictionaries and the final membership panel. -/
 noncomputable section
 namespace DyadicRank.MomentLevel
-open Finset Route (Input)
+open Finset
+open Route (Input)
 open Batch (bits)
 open Cache.Slots (transfer)
 variable {n : ℕ}

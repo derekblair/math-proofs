@@ -4,7 +4,8 @@ import MathProofs.DyadicRank.MomentLevelAtlas
 level, regardless of repetitions in a list. Loops never survive. -/
 noncomputable section
 namespace DyadicRank.MomentLevel
-open Finset Route (Input)
+open Finset
+open Route (Input)
 variable {n : ℕ} {vs : List (Fin n)} {x y : Fin n}
 
 theorem different (h : vs.Nodup) (hx : x ∈ vs.toFinset) {j k : ℕ} (hj : j < k) :

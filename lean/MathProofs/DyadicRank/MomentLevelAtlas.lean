@@ -5,7 +5,8 @@ import MathProofs.DyadicRank.MomentLevelSheet
 level. An atlas covers the remaining splits in a subtree. -/
 noncomputable section
 namespace DyadicRank.MomentLevel
-open Finset Route (Input)
+open Finset
+open Route (Input)
 variable {n d : ℕ} {vs : List (Fin n)} {N : Input n}
 
 def layer (N : Input n) (a : Fin n → Addr) : Input n :=

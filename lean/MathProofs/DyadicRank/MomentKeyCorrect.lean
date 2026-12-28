@@ -5,7 +5,8 @@ respective domains. A single check of one more frame implements
 the new requirements at every point of that domain. -/
 noncomputable section
 namespace DyadicRank.MomentKey
-open Finset MomentShore Route (Input)
+open Finset MomentShore
+open Route (Input)
 open MomentLevel (EqualOn halves_union)
 variable {n : ℕ} {I R : Type} [DecidableEq I] [Fintype I] [CommRing R]
 

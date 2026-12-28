@@ -4,7 +4,8 @@ import MathProofs.DyadicRank.MomentKeyBook
 filtered list before inserting its representative into the table. -/
 noncomputable section
 namespace DyadicRank.MomentKey
-open Finset MomentLevel Route (Input)
+open Finset MomentLevel
+open Route (Input)
 variable {n d : ℕ} {vs : List (Fin n)} {P : ℕ → Book n} {N : Input n}
 
 def books (o : Order (Fin n)) (N : Input n) (j : ℕ) : Book n :=

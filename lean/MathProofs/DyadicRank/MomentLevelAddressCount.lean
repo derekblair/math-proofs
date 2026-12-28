@@ -5,7 +5,8 @@ import MathProofs.DyadicRank.MomentLevelTraffic
 inputs. A repeated neighbor contributes once per occurrence. -/
 noncomputable section
 namespace DyadicRank.MomentLevel
-open Finset Route (Input)
+open Finset
+open Route (Input)
 variable {n : ℕ}
 
 theorem kept_once (o : Order (Fin n)) (x y : Fin n) (hne : x ≠ y) :

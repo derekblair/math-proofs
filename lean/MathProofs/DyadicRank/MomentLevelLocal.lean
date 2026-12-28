@@ -5,7 +5,8 @@ import MathProofs.DyadicRank.MomentShoreFormula
 the current sheet gives the same two palettes and tests there. -/
 noncomputable section
 namespace DyadicRank.MomentLevel
-open Finset MomentShore Route (Input)
+open Finset MomentShore
+open Route (Input)
 variable {n : ℕ} {I : Type} [DecidableEq I] {N D : Input n}
 variable {s t : Finset (Fin n)} {M M' : I → Fin n → Prop}
 

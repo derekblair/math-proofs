@@ -4,7 +4,8 @@ import MathProofs.DyadicRank.MomentKeyLevels
 just the marked locations, including the mandatory blank marker. -/
 noncomputable section
 namespace DyadicRank.MomentKey
-open Finset MomentShore Route (Input)
+open Finset MomentShore
+open Route (Input)
 variable {n : ℕ} {I : Type} [DecidableEq I]
 
 structure Bucket (n : ℕ) where
@@ -72,10 +73,12 @@ theorem scan_reset (D : Book n) (vs : List (Fin n)) :
     clear b.marked b.items = fun _ => false := by
   obtain ⟨_,hm,_⟩ := scan_spec D vs
   funext a
-  apply Bool.eq_false_iff.mpr
-  intro he
-  have hx := (clear_read _ _ _).mp he
-  exact hx.2 ((hm a).mp hx.1)
+  change clear (scan D vs).marked (scan D vs).items a = false
+  cases he : clear (scan D vs).marked (scan D vs).items a with
+  | false => rfl
+  | true =>
+    have hx := (clear_read _ _ _).mp he
+    exact (hx.2 ((hm a).mp hx.1)).elim
 
 theorem scan_length (D : Book n) (vs : List (Fin n)) :
     (scan D vs).items.length ≤ vs.length+1 := by

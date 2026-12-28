@@ -5,7 +5,8 @@ to the level table. A leaf checks this stack on its single candidate.
 There is no vertex-indexed mask in a recursive call. -/
 noncomputable section
 namespace DyadicRank.MomentKey
-open Finset MomentShore MomentLevel Route (Input)
+open Finset MomentShore MomentLevel
+open Route (Input)
 variable {n : ℕ} {I : Type} [DecidableEq I]
 variable {D : Book n} {N : Input n} {s t : Finset (Fin n)}
 

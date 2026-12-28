@@ -4,7 +4,8 @@ import MathProofs.DyadicRank.MomentKeyDraw
 its value on arbitrary ring inputs, including dual inputs. -/
 noncomputable section
 namespace DyadicRank.MomentKey
-open Finset Tape.Formula MomentShore Route (Input)
+open Finset Tape.Formula MomentShore
+open Route (Input)
 variable {n : ℕ} {I V J R : Type} [CommRing R]
 
 def Same (z : J → R) (x : Ticket J) (y : Tape.Formula J) :=

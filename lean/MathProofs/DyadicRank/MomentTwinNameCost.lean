@@ -5,7 +5,8 @@ import MathProofs.DyadicRank.MomentTwinTranspose
 Include two traversals of the key bits and one label write per row. -/
 noncomputable section
 namespace DyadicRank.MomentTwin
-open Finset Batch (bits)
+open Finset
+open Batch (bits)
 open Route (Input)
 variable {n : ℕ}
 

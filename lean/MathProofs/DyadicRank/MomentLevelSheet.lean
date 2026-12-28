@@ -5,7 +5,8 @@ retained arcs. A row can then be read at its representative, even
 if that representative was chosen in another interval. -/
 noncomputable section
 namespace DyadicRank.MomentLevel
-open Finset Sieve.Pinned Route (Input Panel height)
+open Finset Sieve.Pinned
+open Route (Input Panel height)
 open MomentTwin (canonical_left canonical_valid findPrice probe probe_iff)
 variable {n : ℕ}
 

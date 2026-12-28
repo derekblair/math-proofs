@@ -5,7 +5,8 @@ both for the ring value and for the instruction count, since a
 gather over IDs can have a different order from one over sets. -/
 noncomputable section
 namespace DyadicRank.MomentKey
-open Finset MomentShore Route (Input)
+open Finset MomentShore
+open Route (Input)
 variable {n : ℕ} {I : Type} [DecidableEq I]
 variable {D : Book n} {S : Finset (Key n)} {B C : Finset I}
 

@@ -6,7 +6,8 @@ recursive calls share the remaining sheets. The leaf alone retains
 the original input for possible self arcs of a general pattern. -/
 noncomputable section
 namespace DyadicRank.MomentLevel
-open Finset Tape.Formula Route (Input)
+open Finset Tape.Formula
+open Route (Input)
 open MomentShore (slates child tip)
 variable {n : ℕ} {I : Type} [Fintype I] [DecidableEq I]
 variable (N : Input n) (E : I → I → Prop)
