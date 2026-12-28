@@ -134,6 +134,8 @@ def play(program, bank, kit, z, *, report=None):
     socket, socket_scan = timers.fork(socket)
     assert timers.extra == 18*(c+d)+6
     registers, sockets = Pack(cell_scan, deque()), Pack(socket_scan, bank.src)
+    heads = registers.heads+sockets.heads
+    initial = cells(*heads)
     source, saved = Head(program.src), Head(program.saved)
     future, past, trace = Head(steps), Head(), []
     fork = raw.serial.Tapes().fork
@@ -166,6 +168,8 @@ def play(program, bank, kit, z, *, report=None):
 
     ticks = 1
     while future.get() is not None:
+        j = len(trace)
+        assert cells(*heads) <= initial+7*(3*j*m*d+j*(j-1)*c)+2*j*c
         (skip, alt), _ = field(raw.marks(2))
         (base, mask, regs), right = pin(), pin()
         base, seed = fork(base)
@@ -186,7 +190,9 @@ def play(program, bank, kit, z, *, report=None):
         past.put(1)
         ticks += 5
     out = Head()
+    assert cells(*heads) <= initial+7*(3*r*m*d+r*(r-1)*c)+2*r*c
     write(lookup(*pin()), registers.stack, out, z)
+    assert cells(*heads, out) <= initial+7*((3*r+1)*m*d+r*r*c)+2*(r+1)*c
     trace.append(list(out.live))
     suffix, consumed = list(source.live), len(saved.live)
     rewind = turn(saved, source)
@@ -197,14 +203,16 @@ def play(program, bank, kit, z, *, report=None):
     assert registers.work+sockets.work == z["pick_work"]
     assert ticks == 5*r+1 and rewind == 5*consumed+1 and release == 3*r*c+1
     assert z["push_work"] == (10*c+2)*(r+1)
-    readers = raw.reader_bill(z, m, r)["reader_work"]
-    used = readers+timers.extra+z["push_work"]+ticks+rewind+release
+    readers = raw.reader_bill(z, m, r)
+    used = readers["reader_work"]+timers.extra+z["push_work"]+ticks+rewind+release
+    limit = (readers["reader_limit"]+timers.extra+(10*c+2)*(r+1)
+             +5*r+1+5*z["reads"]+1+3*r*c+1)
     reserve = 64*(z["reads"]+z["writes"]+r+2)
-    assert used <= reserve
-    z.update(file_work=used, file_reserve=reserve, timer_forks=timers.extra,
+    assert used <= limit <= reserve
+    z.update(file_work=used, file_limit=limit, file_reserve=reserve, timer_forks=timers.extra,
              tick_work=ticks, rewind_work=rewind, release_work=release)
     if report is not None:
-        report.update({key: z[key] for key in ("file_work", "file_reserve", "timer_forks",
+        report.update({key: z[key] for key in ("file_work", "file_limit", "file_reserve", "timer_forks",
                       "tick_work", "rewind_work", "release_work", "push_work", "repeat_picks")})
     return trace, suffix, (cell, edges, socket, past.live)
 
@@ -217,12 +225,21 @@ def checked_session(channels, rank, value, selected, totals):
     bank = z["fork_replay"]+8*z["bank_reads"]+z["replays"]
     used = z["file_work"]+bank
     assert used <= z["file_reserve"]+z["bank_reserve"] <= z["paid"]
+    bs, _, data, force, _, _ = channels
+    state, _, _, setup = raw.ribbon.inspect(bs.copy(), force, data)
+    bad, _, _, ns, _, _, timers = state
+    m = len(force)
+    assert bad == z["rejections"]
     if z["rejections"]:
         assert not (used or z["solves"] or z["probes"])
+        raw.ribbon.disabled(ns, timers[0], len(ns), m, z)
     else:
         assert z["solves"] == 1+z["probes"] and z["probes"] == z["replays"]
+        z["marker_work"] = 7*m+3+m*(24*m+5)+3*(2*m+1)+1
+    control = setup+z["marker_work"]+z["disabled_work"]
+    assert control+used <= control+z["file_reserve"]+z["bank_reserve"] == z["paid"]
     totals.update(z)
-    totals.update(session_work=used, bank_work=bank)
+    totals.update(file_bank=used, bank_work=bank, setup_work=setup, session_work=control+used)
     return result
 
 
