@@ -1,6 +1,6 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
-**PARTIAL · Tranches 37–81 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. [Tranche 81](#tranche-81-handoff) adds finite counter provisioning, a rank-dependent bound on a single signed profile formula and a shared directory for the sibling cuts. The [21 bounded checks](#tranche-81-checks) passed. The [tranche 73 repairs](#repairs-before-new-modules) and subsequent work still need a fresh build, full axiom audit and kernel replay on bakkie. TeX reaches Section 264. The PDF ends at Section 192 and awaits coordinator regeneration. The unrestricted fast profile bound and implementation costs remain open.
+**PARTIAL · Tranches 37–82 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. [Tranche 82](#tranche-82-handoff) fits the guard and pool on one tape, charges a signed formula with active row IDs and gives a conditional polynomial rank bound. All [25 bounded checks](#tranche-82-checks) passed. The [tranche 73 repairs](#repairs-before-new-modules) and subsequent work need a fresh build, full axiom audit and kernel replay on bakkie. TeX reaches Section 274. The PDF ends at Section 192 and awaits coordinator regeneration. The unrestricted fast profile bound and remaining physical implementation costs are open.
 
 **Through tranche 35.** Section 40 computes exact rank, a reflexive generalized inverse and original pivot indices for arbitrary rectangles on canonical prime-field words. At two it also returns the determinant and adjugate of every square without a pivot promise. Section 41 computes determinants and adjugates at every order over odd prime fields with a rank-48 arithmetic schedule. Section 42 selects rational row bases from integer squares. Section 43 counts ordering and sign operations, integrates the ballot overhead and stores its winners in signed boards. Section 44 counts index movement and supplies uniform coefficients. Section 45 screens the determinants of those boards and uses them for signed paths, injections and normalized copies. Section 46 computes board determinants on words and forms the exclusion product with framed multiplication before screening. The end-to-end bit-time theorem remains open.
 
@@ -1453,6 +1453,41 @@ Static traversal from 780 direct imports reaches all 888 family modules. Each of
 
 **Paper.** `997576539`, `a24de0b2c` and `76dbcc3e2` extend the [TeX source](preprints/dyadic-rank/paper.tex) through Section 264, SHA-256 `cd406617bcac77e06cda5147618ca9afdadf6fb95dacbffca5c85ba1175ab035`. Groups, braces, math delimiters and environments balance in Sections 255–264. The unchanged 196-page [PDF](preprints/dyadic-rank/paper.pdf) ends at Section 192, SHA-256 `7af1b6be3e4c7a64a978d17e57ecf635a037040a5a13e0fdd442812f1b102a60`. Regeneration and visual review remain with the coordinator.
 
+## Tranche 82 · A shared tape and active row IDs
+
+**PARTIAL · UNVERIFIED.** Fetched the PR branch, reset the authorized worktree to `ec7c67e8d7d0568869acbb74e97124e63d28db71` and confirmed clean status before writing. No Lean, builds, installs or paper renders ran on xanthe. The [proof map](lean/docs/dyadic-rank.md) links all 49 additional modules to Sections 265–274.
+
+**Provisioning, Sections 265–266.** Checkpoints `d6062b84e`, `3771d3e31` and `560b8a913` use two heads on one blank tape with $B$ usable cells and an end marker. Put $d_x=\lceil\log_2(x+1)\rceil$. Delay carried writes until a digit increment can be completed. Advance the frontier one extra cell only on digit growth. [The survey](lean/MathProofs/DyadicRank/FlatSurveyCapacity.lean) returns the largest payload $U$ with $U+d_U\le B$. Even an independent choice of binary port width cannot enlarge this payload in the same layout. [Setup](lean/MathProofs/DyadicRank/FlatSurveyPrice.lean) including the final scan costs at most $9B+2$ symbol operations and moves.
+
+For positive widths the [editor](lean/MathProofs/DyadicRank/FlatSurveyRun.lean) completes a history of footprint $F$ iff $F+d_F\le B$. If the first word of width $w>0$ remains live, put $P=w+d_w$. Readback succeeds iff $P+d_P\le B$, including after later refusal. [Signed page delivery](lean/MathProofs/DyadicRank/FlatSurveyService.lean) includes recovery and release after admission. This solver still assumes storage outside the pool and access to the guard digits.
+
+**Profile length, Sections 267–269.** Checkpoints `2d00de0f1`, `3771d3e31`, `94c621580`, `560b8a913` and `6733bd880` count distinct outgoing rows separately on every directed sibling rectangle. With width bound $q$, $k=2+p$ and $h=d_n$, [the new estimate](lean/MathProofs/DyadicRank/MomentTraceProgram.lean) gives
+$$
+L\le(n+1)g,\qquad
+g=2\big((1+6\cdot2^k)(h+1)\big)^k(2q+1)^{k(k+1)/2-1}.
+$$
+At arity $a$ only $a$ reports vary and a proper split reduces the arity on both sides. One role never splits properly. The exponent on $2q+1$ was $k^2$ in Section 263.
+
+Rank alone gives $q=2^r$. [Restriction to distinguishing columns](lean/MathProofs/DyadicRank/MomentTraceVC.lean) preserves the row count and cannot create a shattered set. VC dimension at most $v$ on every directed rectangle gives $q=Q(r,v)=\sum_{i=0}^v\binom ri\le(r+1)^v$. The [cover versions](lean/MathProofs/DyadicRank/MomentTraceWriters.lean) allow $m_0 Q(r,v)$ for at most $m_0$ possibly overlapping families of dimension at most $v$. Nested supports allow $r+1$ rows. Rows with at most $v$ ones or at most $v$ zeros allow $2Q(r,v)$. These assumptions apply in both directions throughout the tree.
+
+**Sizing and registers, Section 270.** Checkpoints `d0c89468a`, `d6062b84e`, `94c621580`, `560b8a913`, `8b9fe1e41` and `92da5f9dd` add [metered constructors](lean/MathProofs/DyadicRank/MomentEmitDraft.lean), including carry-in one and carry-out retention at a binary node. Allow $Ld_L$ sizing columns and at most $L$ syntax records. The [capped writer](lean/MathProofs/DyadicRank/MomentEmitRun.lean) reserves $L+1$ frames and uses last scratch index $\min(L,3H+2)$ in both register files. For $n\ge2$ the [highest index](lean/MathProofs/DyadicRank/MomentEmitTight.lean) is exactly $3H+2$ in this evaluation order, even if the polynomial vanishes. It is zero for $n\le1$. The [reordered formula](lean/MathProofs/DyadicRank/MomentEmitKey.lean) has the same peak.
+
+**Generating reports and testing the leaves, Sections 271–274.** Checkpoints `d0c89468a`, `2d00de0f1`, `3e0c3712e`, `e6c833847`, `7ac6d3e3b`, `8b9fe1e41` and `27bb5c11f` replace support sets in the recursive calls by representative IDs with a reserved blank. [The palette](lean/MathProofs/DyadicRank/MomentKeyPalette.lean) lists distinct codes, then clears only touched marks. The [list generator](lean/MathProofs/DyadicRank/MomentKeyChoices.lean) enumerates each binary split and active tuple once. It takes at most $ab^a$ updates for $a$ roles on $b\ge1$ letters. Each child pushes one report vector, a partner set and a reference to the current table. [Testing the pending frames](lean/MathProofs/DyadicRank/MomentKeyCorrect.lean) at a candidate leaf gives the same ring value and length as the support formula.
+
+[The combined charge](lean/MathProofs/DyadicRank/MomentKeyPrice.lean) includes one shared directory, palette construction, at most $L(h+1)$ loop, branch and test events, syntax and signed delivery. [The writer](lean/MathProofs/DyadicRank/MomentKeyOutput.lean) takes a supplied order, loopless lists, signed weights bounded by $M\ge1$ and an initial bank. It does not test rank or shattering. For fixed $p,v,c$ with the VC hypothesis and $r\le(h+1)^c$, the stated charges are linear in the raw length and $n+1$ up to factors polynomial in $h,d_M$.
+
+**Limits.** The one-tape page solver does not allocate the profile writer. The writer uses logical access and assumes sharing of the tables, lists and updated vectors. Its event rates are assigned allowances. Physical placement and sharing, primitive listings and digit extraction, record conversion, addresses, wiring and controller costs still require proofs. The general rank estimate is exponential. Neither the unrestricted fast profile theorem nor the end-to-end bit-time theorem follows.
+
+### Tranche 82 handoff
+
+Lean inputs at `c459547726211e125d076ca6bb0ebe2c17ea5319` have family tree `e5eeef685f01faf36859dce831985552b98f69fa`, aggregate blob `3f0d09610e4e7f4ae6f466e493c029ed66ab5ef5` and audit blob `3625ba89f5449c91e27e722c1f4828f20da6f88d`. That checkpoint separates selective namespace opens in the new code and eight earlier files, registers the modules and updates the [reproduction order](#reproduction-and-evidence). `674ff68e1` updates the proof map and paper instructions.
+
+Static traversal from 829 direct imports reaches all 937 family modules. All 1,394 internal import edges respect the listed order. The audit expects 938 modules including the aggregate. Its 3,879 print commands name 3,845 distinct declarations. Each of the 163 new theorem statements has one print command. The whole-word scan of 940 Lean files including the audit, aggregate and preserved research proof found no `sorry`, `admit`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `axiom` or `@[csimp]` attribute.
+
+**UNVERIFIED.** The coordinator on bakkie still needs a fresh build with `-M49152 -DElab.async=false --trust=0 -DwarningAsError=true`, one build per worktree, including the [tranche 73 repairs](#repairs-before-new-modules). Check every axiom report and the full declaration traversal for only `propext`, `Classical.choice` and `Quot.sound`. Run the missing-module negative control and compare kernel replay coverage with the full module list. Tranche 36 at `4cd2936def4a` remains the last coordinator-confirmed build.
+
+**Paper.** `d8aabb928`, `92da5f9dd` and `457c57a28` extend the [TeX source](preprints/dyadic-rank/paper.tex) through Section 274, SHA-256 `d161911efd3ebf468098c611fe3812b17330b251336f509a5c7247f0672b00be`. Groups, braces, math delimiters and environments balance in the ten new sections. The unchanged 196-page [PDF](preprints/dyadic-rank/paper.pdf) ends at Section 192, SHA-256 `7af1b6be3e4c7a64a978d17e57ecf635a037040a5a13e0fdd442812f1b102a60`. Regeneration and visual review remain with the coordinator.
+
 ## Remaining proof obligations
 
 The front claim in [parallel paths](research/rational-parallel-path-homs/PROOF.md) is deterministic $\widetilde O(mr+nr^E)$ bit time for fixed $p\ge3$, including true $K_{2,p}$ injections, signed/list weights and role profiles. For theta this is $\widetilde O(mr+nr^w)$. Here $w\in[2,3]$ must be a realizable uniform exact square multiplication exponent for the required fields, allowing any stipulated exponent slack. To obtain this conclusion all of the following are still needed.
@@ -1479,6 +1514,27 @@ The other packets add distinct claims. In this table $\Delta$ is maximum degree 
 The explicit separation families, numerical matrix-multiplication coefficients and comparisons with other algorithms in these packets have no Lean validation here. No unrestricted speedup, timing result or end-to-end implementation follows from this verification.
 
 ## Independent checks
+
+### Tranche 82 checks
+
+All 25 bounded Python checks passed with assertions enabled on xanthe. The four new checks exercise finite models. The remaining 21 repeat the [tranche 81 checks](#tranche-81-checks). They do not run Lean or check the proofs.
+
+```bash
+set -e
+cd preprints/dyadic-rank
+for check in check_{survey,trace,emit,keys,gauge,shores,single,levels,capped,bias,prune,twins,mixed,twin_prices,spool,walk_tail,inplace,pin_orbits,online_bank,pin_filter,moment_width,relocate,bank_growth,flat,fast_rank}.py; do
+  python3 -B "$check"
+done
+```
+
+| Check | Coverage | Result |
+|---|---|---|
+| [Shared tape](preprints/dyadic-rank/check_survey.py) | 2,084 tape sizes, 30,546 candidate ports, 41,656 guards | Exact setup costs including 16 failed carries. Among 8,856 histories there were 4,157 completions, 1,728 initial refusals and 2,971 later refusals. |
+| [Signed pages](preprints/dyadic-rank/check_survey.py) | 20 runs including 10 later refusals | 162 signed entries and 48 sums for decoded jobs matched enumeration. |
+| [Row families](preprints/dyadic-rank/check_trace.py) | All 65,814 families on zero through four columns, 656,843 shattered sets | $Q<2^r$ in 65,734 cases, with 1,594 cases attaining $Q$. Separate examples attained the chain and mixed bounds on 33 and 36 rectangles. |
+| [Growth and prices](preprints/dyadic-rank/check_trace.py) | 19,250 branches, 3,850 full steps, 4,200 coefficient choices | 12,600 price substitutions passed. |
+| [Syntax and registers](preprints/dyadic-rank/check_emit.py) | 148 unpruned programs, 1,647,932 instructions, 1,628,340 records, 2,298,033 sizing columns | Exact peaks matched in every case. Residues modulo 2 and 7 matched 296 totals and 2,522 entries. Of 296 layouts, 288 had smaller files and narrower addresses. |
+| [Active report IDs](preprints/dyadic-rank/check_keys.py) | 147 programs, 283 level tables, 433 mark resets, 293,650 updates, 118,964 reports | All 929,667 instructions counted by the reference, all 147 peaks and 441 price comparisons matched. Counts included 447,576 reserved frame tests among 1,084,187 events. Direct enumeration matched 1,099 signed entries and 367 role sums. |
 
 ### Tranche 81 checks
 
@@ -2532,7 +2588,7 @@ In an earlier separate Lean evaluation, duplicate neighbor lists on a three-vert
 
 ## Reproduction and evidence
 
-The [tranche 81 handoff](#tranche-81-handoff) identifies the current sources and pending checks. The build and replay records below apply to the revisions named in each entry.
+The [tranche 82 handoff](#tranche-82-handoff) identifies the current sources and pending checks. The build and replay records below apply to the revisions named in each entry.
 
 Tranche 33 verified the Lean sources through `ab23a45fc1d0fced05f773aae7801873a4d0f43e` on nibbles on 2026-12-22. Master `0129199622` was already included. PanelFeed, PanelArchive, PanelSolve, PanelInject and PanelProduct compiled with `--trust=0 -DElab.async=false -DwarningAsError=true` using existing dependency objects and passed direct kernel replay. The first aggregate replay covered 165 names before adding PanelProduct. Nine direct replays including PanelProduct completed the exact 174-name source set. The final import-only aggregate and audit compiled under the same flags. The audit counted 7,469 declarations, 4,703 theorems and 1,206 explicit axiom reports. Only propext, Classical.choice and Quot.sound occurred. All 177 Lean files changed against master passed the sorry/admit/native_decide scan. Builds used the shared lock and a 102 GB decimal stop threshold.
 
