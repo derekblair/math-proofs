@@ -7,36 +7,40 @@ open TableTape.Tags (linkRows)
 variable {w h n m : ℕ}
 
 /-- Instrumentation only. Neither the next transition nor the choice
-of an operand depends on these four counters. -/
+of an operand depends on these counters. -/
 structure Bill where
   reads : ℕ
   gates : ℕ
   traffic : ℕ
   tests : ℕ
+  extra : ℕ
 
 def Bill.pay (a : Bill) (reads gates traffic tests : ℕ) : Bill :=
-  ⟨a.reads+reads,a.gates+gates,a.traffic+traffic,a.tests+tests⟩
+  ⟨a.reads+reads,a.gates+gates,a.traffic+traffic,a.tests+tests,a.extra⟩
+
+def Bill.charge (a : Bill) (v : ℕ) : Bill := {a with extra := a.extra+v}
 
 def Bill.fields {α β : Type} (a : Bill) (u : Tally (Readout α)) (x : Tally (Readout β)) :=
   a.pay (u.value.reads+x.value.reads) (u.gates+x.gates)
     (u.traffic+x.traffic) (u.control+x.control)
 
-/-- The left buffer is threaded directly into the right subtree.
-Only rows and their accounting annotation wait for a right return.
-This separate data stack has no bit representation here. -/
-abbrev Saved (w h n m : ℕ) := List (Entries w h n m × ℕ)
+/-- Only the bit string is read to obtain operands. The parallel
+list of gate annotations only contributes to the reported cost. -/
+structure Saved where
+  bits : List Bool
+  counts : List ℕ
 
 inductive Machine (w h n m : ℕ) where
   | down (buf : Buffer w h n m) (input live free : List Bool)
-      (saved : Saved w h n m) (bill : Bill)
+      (saved : Saved) (bill : Bill)
   | up (out : Output (Pool w h n m)) (input live free : List Bool)
-      (saved : Saved w h n m) (bill : Bill)
+      (saved : Saved) (bill : Bill)
   | done (out : Tally (Readout (Output (Pool w h n m))))
-      (live free : List Bool) (saved : Saved w h n m)
+      (live free : List Bool) (saved : Saved) (extra : ℕ)
   | invalid
 
 def dispatch (b : ℕ) (child : Output (Pool w h n m)) (s : List Bool) (a : Bill) :
-    Option (Bool × Bool × Head) → Saved w h n m → Machine w h n m
+    Option (Bool × Bool × Head) → Saved → Machine w h n m
   | some (false,true,p), saved =>
     let u := Marks.Head.drive (Marks.Head.payloads b) [] [] s
     let x := Marks.Head.drive (Marks.Head.nested (Marks.Head.actions w n m)) [] [] u.value.rest
@@ -46,17 +50,20 @@ def dispatch (b : ℕ) (child : Output (Pool w h n m)) (s : List Bool) (a : Bill
   | some (true,false,p), saved =>
     -- Pop 10 and immediately overwrite its two cells with 11.
     let q := putPair true true p
-    .down child.value.buf s q.live q.free ((child.value.rows,child.gates)::saved)
-      (a.pay 0 0 8 2)
-  | some (true,true,p), (rows,g)::saved =>
+    let z := stash child.value.rows saved.bits
+    .down child.value.buf s q.live q.free ⟨z.1,child.gates::saved.counts⟩
+      ((a.pay 0 0 8 2).charge z.2)
+  | some (true,true,p), saved =>
+    let y := reload w h n m saved.bits
     let u := Marks.Head.drive (Marks.Head.payloads b) [] [] s
     let x := Marks.Head.drive (Marks.Head.nested (Marks.Head.nested
       (Marks.Head.actions w n m))) [] [] u.value.rest
-    let z := linkRows child.value.buf u.value.value (binary rows child.value.rows x.value.value)
-    .up (chargeEarlier (g+child.gates) z) x.value.rest p.live p.free saved
-      ((a.pay 0 0 4 2).fields u x)
+    let z := linkRows child.value.buf u.value.value (binary (unpack y.value.value) child.value.rows x.value.value)
+    .up (chargeEarlier (saved.counts.headD 0+child.gates) z) x.value.rest p.live p.free
+      ⟨y.value.rest,saved.counts.tail⟩
+      (((a.pay 0 0 4 2).fields u x).charge (y.value.reads+y.traffic+y.control))
   | some (false,false,p), saved =>
-    .done ⟨⟨child,s,a.reads⟩,a.gates,a.traffic+4,a.tests+2⟩ p.live p.free saved
+    .done ⟨⟨child,s,a.reads⟩,a.gates,a.traffic+4,a.tests+2⟩ p.live p.free saved a.extra
   | _, _ => .invalid
 
 /-- The live bits are nearest first. A push writes the second bit,
@@ -77,7 +84,7 @@ def step (b : ℕ) : Machine w h n m → Machine w h n m
     let p := putPair true false ⟨l,r⟩
     .down buf s p.live p.free saved (a.pay 2 0 4 2)
   | .up child s l r saved a => dispatch b child s a (getPair ⟨l,r⟩) saved
-  | .done out l r saved => .done out l r saved
+  | .done out l r saved extra => .done out l r saved extra
   | _ => .invalid
 
 /-- Observe a fixed number of transitions. A halted state is stable.
@@ -97,8 +104,8 @@ theorem run_add (b i j : ℕ) (z : Machine w h n m) :
 theorem run_one (b : ℕ) (z : Machine w h n m) : run b 1 z = step b z := rfl
 
 theorem run_done (b j : ℕ) (out : Tally (Readout (Output (Pool w h n m))))
-    (l r : List Bool) (saved : Saved w h n m) :
-    run b j (.done out l r saved) = .done out l r saved := by
+    (l r : List Bool) (saved : Saved) (extra : ℕ) :
+    run b j (.done out l r saved extra) = .done out l r saved extra := by
   induction j <;> simp_all only [run,step]
 
 /-- One down step per node, with a return for each proper descendant.
