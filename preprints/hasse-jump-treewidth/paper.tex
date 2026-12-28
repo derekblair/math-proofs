@@ -3875,10 +3875,30 @@ and bound the sum of the time and output polynomials by one power
 \end{proof}
 
 The packet uses a different question order from
-Theorem~\ref{thm:weighted-index}. The bound gives fixed-parameter
-time in the palette alone on any family excluding one fixed
-balanced biclique. Removing the biclique dependence for arbitrary
-signed weights remains open here.
+Theorem~\ref{thm:weighted-index}.
+
+\begin{corollary}[palette-dependent exclusions, unverified]\label{cor:biclique-palette}
+On a family, treewidth is bounded by a function of $k$ if and only if
+there is a function $h$ such that every member of palette $k$
+excludes $K_{h(k)+1,h(k)+1}$ as a subgraph. One machine and one
+degree $e$ suffice for all such families. For each $h$ there is a
+factor $f_h$ giving the time plus written size bound
+$f_h(k)(D+1)^e$ for the signed packet and answers.
+\end{corollary}
+
+\begin{proof}
+A width bound also bounds $s$ by Lemma~\ref{lem:biclique-side}.
+In the other direction substitute $s\le h(k)$ to bound $p$ by
+$k\max(1,h(k))$ and hence $w$ by $3k\max(1,h(k))$
+(\lean{parameter\_le}, \lean{bounded\_iff}).
+For the machine in Theorem~\ref{thm:biclique-batch} sum its
+parameter factor over all integers from zero to $k\max(1,h(k))$.
+This gives $f_h(k)$ without any change of machine or degree (\lean{palette\_time}). The machine never evaluates $h$.
+\end{proof}
+
+A fixed excluded balanced biclique is the constant case. The
+equivalence concerns the structural width bound. Removing the
+biclique dependence for arbitrary signed weights remains open here.
 
 \subsection{Two extrema per colour (tranche 30, unverified)}\label{sec:extrema}
 

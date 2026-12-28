@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 72 draft) | `ffb4b67440a756e3c38c61bb41c765b9ff1376132dc7d3fe6b83e98b07261617` |
+| [paper.tex](paper.tex) (tranche 72 draft) | `e30c08143876504d3273ceffe2b37e568fcd514bc13bf0cc842d7e34f563b908` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -552,4 +552,4 @@ This program specializes a dense grid. Efficient production of the older sparse 
 | `thm:count-flat` and `cor:count-flat` | One nonadaptive list of digit questions has one Boolean reply list. Recovery costs depend only on the source even for malformed replies. Correctness needs genuine replies. Substitution by a decision truth table is characterized by the written size of the resulting list. Executing the reduction in FPT time still assumes an FPT target decider. |
 | `lem:biclique-side` and `thm:biclique-batch` | For least undirected Hasse palette $k$ and largest balanced biclique side $s$, the draft combines the [Gurski–Wanke width bound](https://doi.org/10.1007/3-540-40064-8_19) with signed separator programs. The order, weights and a mixed batch suffice to obtain both a reusable packet and the answers in FPT time in $k\max(1,s)$. |
 
-The signed indices distinguish optimal required subsets. A realizing linear extension can have extra negatively weighted bumps. The result gives a palette-only bound when one fixed balanced biclique is excluded. General signed weights with the palette as sole parameter and FPT expression discovery remain open.
+The signed indices distinguish optimal required subsets. A realizing linear extension can have extra negatively weighted bumps. In `cor:biclique-palette` one machine and one polynomial degree give a palette-only bound whenever the excluded balanced biclique size is a function of the palette. This is equivalent to a treewidth bound in terms of the palette on that family. General signed weights with the palette as sole parameter and FPT expression discovery remain open.
