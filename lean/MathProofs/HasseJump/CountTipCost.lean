@@ -17,7 +17,7 @@ theorem pts_probes : PTS M fun q : ℕ × Word => probes q.1 q.2 := by
   exact PTS.map₂ (PTS.range' (PTS.length' PTS.snd))
     ((PTS.getD' (pts_up es) PTS.snd (0,0)).pair (PTS.getD' PTS.fst.snd' PTS.snd false))
 
-private theorem pts_nonneg : PTS M fun q : Weights × (ℕ × ℕ) => nonneg q.1 q.2 := by
+theorem pts_nonneg : PTS M fun q : Weights × (ℕ × ℕ) => nonneg q.1 q.2 := by
   have bit : PTS M fun q : Weights × (ℕ × ℕ) => entry q.1.1 q.2.1 q.2.2 :=
     pts_entry PTS.fst.fst' PTS.snd.fst' PTS.snd.snd'
   have mag : PTS M fun q : Weights × (ℕ × ℕ) => Binary.weight q.1.2 q.2 :=

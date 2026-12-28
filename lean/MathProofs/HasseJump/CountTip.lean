@@ -48,7 +48,7 @@ theorem probes_eq :
     getD_of_lt (0,0) (show j < ((pairs n).map indices).length by simpa using lt),
     getD_of_lt false (show j < ((pairs n).map fun e => E e.1 e.2).length by simpa using lt)]
 
-private theorem nonneg_eq (e : Fin n × Fin n) :
+theorem nonneg_eq (e : Fin n × Fin n) :
     nonneg w (indices e) = true ↔ 0 ≤ signed n w e := by
   simp only [nonneg,Bool.or_eq_true,Bool.not_eq_true',numericEq_iff,Binary.value,signed,indices]
   cases entry w.1 e.1.val e.2.val with
