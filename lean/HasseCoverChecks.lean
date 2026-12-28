@@ -46,6 +46,7 @@ import HassePairedStream
 import HasseWitnessChunks
 import HasseWitnessCompact
 import HasseCopyWitness
+import HasseAffinePaired
 import HasseWidthCursor
 import HasseEdgeMinors
 import HasseEdgeMasks
@@ -2104,11 +2105,106 @@ def checkWitnesses : IO Unit := do
     IO.println s!"ActionWindows n {n} {windows}."
     IO.println s!"CopyActions n {n} {runs}."
 
+namespace AffineChecks
+open Replay.Batch Routines Segment.Witness
+set_option maxRecDepth 8000
+set_option maxHeartbeats 5000000
+
+def pack (xs : Packed.Tape) : Tape :=
+  xs.foldr (fun p t => push 0 ⟨(p.2 : ℤ)+1,0⟩ p.1 t) []
+
+def signed (w : ℕ) (z : ℤ) : Tape :=
+  if z < 0 then pack ((Packed.word w (-z-1).toNat).map fun p => (!p.1,p.2))
+  else pack (Packed.word w z.toNat)
+
+def wires (w : ℕ) (x y : ℤ) : File Alu :=
+  [(.factor,(signed w x).reverse),(.operand,signed w y),(.acc,signed w 0)]
+
+def tally (xs : List Tile) (z : ℕ) :=
+  xs.foldl (fun acc t => t.runs.foldl (fun a b =>
+    if b.2 == z then a + area b.1 (t.count-1) else a) acc) 0
+
+def arithmetic {L : Type} [DecidableEq L] (P : Program Alu L) (start finish : L)
+    (div : Bool) (w : ℕ) (x y : ℤ) : IO Unit := do
+  let s := wires w x y
+  let keep (xs : List Tile) (t : Tile) := t :: xs
+  let stop := fun i (_ : File Alu) => decide (i = finish)
+  let run := walk P (.known L) 128 keep stop 20000 ⟨some start,s,[]⟩
+  let target := if div then 0 else x*y
+  let answer := if div then signed w 1 else []
+  let steps := run.acc.foldl charge 0
+  unless run.pc == some finish && read .factor run.stacks == [] &&
+      read .operand run.stacks == signed w y && read .acc run.stacks == signed w target &&
+      read .saved run.stacks == [] && read .result run.stacks == [] &&
+      read Routines.quo run.stacks == answer && read Routines.lhs run.stacks == [] &&
+      steps == (if div then HasseCounting.Stack.Div.ticks w w else Mul.ticks w w) do
+    throw <| IO.userError s!"affine arithmetic on {x}, {y} at {w} bits"
+  if w ≤ 128 then
+    let one := walk P .skip 0 keep stop (steps+1) ⟨some start,s,[]⟩
+    unless one.pc == some finish && one.stacks == run.stacks &&
+        one.acc.reverse.flatMap Tile.expand == run.acc.reverse.flatMap Tile.expand do
+      throw <| IO.userError "compressed and single-step traces differ"
+  else
+    let zs := ((run.acc.flatMap (fun t => t.runs.map Prod.snd)).eraseDups).mergeSort
+    let counts := zs.map (fun z => s!"{z}*{tally run.acc z}")
+    let words := String.intercalate " " counts
+    let name := if div then "div" else "mul"
+    IO.println s!"Affine {name} {x} {y} steps {steps} words {words}."
+
+def atRecords (l : Label pairedBody.Lbl) (_ : File Bus) : Bool :=
+  pairedSite.right.right.left.left.left.atTest (some l)
+
+def afterTwo (l : Label pairedBody.Lbl) (s : File Bus) : Bool :=
+  pairedSite.right.right.right.left.left.atTest (some l) &&
+    read (lag .c2) s == pack (Packed.block true 2)
+
+/-- A contiguous run. Test the table only after reaching the label.
+Continue from the resulting state without injecting any words. -/
+def paired : IO Unit := do
+  let I := antichainInput 0
+  let w := Reader.pairWidth 0 0
+  let r := executeTiles I 256 2500000 atRecords charge 0
+  let expected := Segment.packedRecords I
+  unless r.pc.any (fun l => atRecords l r.stacks) && r.acc == Segment.recordBoundary 0 &&
+      decide (∀ k, read k r.stacks = pack (expected k)) do
+    throw <| IO.userError s!"affine record boundary after {r.acc} transitions"
+  IO.println s!"Affine paired records 49 terms 0 steps {r.acc}."
+  let t := walk pairedCode Segment.pairedMatch 1024 charge afterTwo 12000000 r
+  let d := -((Nat.factorial 48 * Nat.factorial 47 : ℕ) : ℤ)
+  let clock := r.acc + Lagrange.lagSetupCost 49 w +
+    (Lagrange.outerStepTicks 49 w 0 + 1) + (Lagrange.outerStepTicks 49 w 1 + 1)
+  unless t.pc.any (fun l => afterTwo l t.stacks) && t.acc == clock &&
+      read (lag .cnt) t.stacks == pack (Packed.block true 47) &&
+      read (lag .an) t.stacks == signed w (-1127*d) &&
+      read (lag .ad) t.stacks == signed w d &&
+      read (lag .tab) t.stacks == pack (expected (lag .tab)) do
+    throw <| IO.userError s!"affine second partial sum after {t.acc} transitions"
+  IO.println s!"Affine paired records 49 terms 2 steps {t.acc}."
+  -- The large continuation has its own receipt, separate from the prefix.
+  if (← IO.getEnv "HASSE_AFFINE_FULL") == some "1" then
+    let u := walk pairedCode Segment.pairedMatch 65536 charge (fun _ _ => false) 20000000000 t
+    let out : Bus → Tape := fun k => if k = .output then signed 1 1 else []
+    unless u.pc.isNone && u.acc == Segment.pairedMinimum &&
+        decide (∀ k, read k u.stacks = out k) do
+      throw <| IO.userError s!"affine continuation stopped after {u.acc} transitions"
+    IO.println s!"AffineHalt n 0 count 1 steps {u.acc}."
+
+def run : IO Unit := do
+  for w in [80,127,Reader.pairWidth 0 0] do
+    for (x,y) in ([(-1,1),(-3,-5),(49,-48)] : List (ℤ × ℤ)) do
+      arithmetic mulPass.prog (.inl (.run .start)) (.inl .clean) false w x y
+    arithmetic divPass.prog (.inl (.run false false .start)) (.inl (.dropR false false))
+      true w 1 1
+  paired
+
+end AffineChecks
+
 def compareSegments : IO Unit := do
   checkSingleSteps
   checkRecordWindows
   checkProjection
   checkWitnesses
+  AffineChecks.run
   checkEntries
   checkDrains
   checkEdgeInspections

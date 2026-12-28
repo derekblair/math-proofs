@@ -802,6 +802,44 @@ class ReceiptTests(TestCase):
             self.assertEqual(m.codes, [z for length, z in runs for _ in range(length)])
             self.assertEqual(m.contents(), {"pw": [True]*w, "qw": [True]*w})
 
+    def test_affine_arithmetic(self):
+        model = run_path(str(Path(__file__).with_name("check_affine.py")))
+        self.assertEqual(model["dense_check"](), (48, 498648))
+        for div, x, y, hist in model["wide"]():
+            w = model["W"]
+            self.assertEqual(hist[5], (3 if div else 2)*w+1)
+            self.assertEqual(hist[6]+hist[7], w)
+            if div:
+                self.assertEqual((hist[28], hist[29]), (w-1, 1))
+            elif x == -1 and y == 1:
+                self.assertEqual((hist[793], hist[819]), (w*(w-1), (w-1)**2))
+
+    def test_affine_boundaries(self):
+        model = run_path(str(Path(__file__).with_name("check_affine.py")))
+        rows = list(model["predictions"]())
+        self.check_formula_rows("Affine", rows, count=6)
+        self.assertEqual(rows[-2:], [
+            "Affine paired records 49 terms 0 steps 1063773052897491358313679454236471.",
+            "Affine paired records 49 terms 2 steps 3256448121114689258627894357599432."])
+        check = driver["check_affine"]
+        halt = "AffineHalt n 0 count 1 steps 54806021878359603266699481585837885."
+        data = "\n".join(rows)
+        check(data, full=False)
+        check(data+"\n"+halt, full=True)
+        for extra in ["", halt[:-2]+"4.", halt.replace("count 1", "count 0"), halt+"\n"+halt]:
+            with self.assertRaises(ValueError):
+                check(data+"\n"+extra, full=True)
+        with self.assertRaises(ValueError):
+            check(data+"\n"+halt, full=False)
+
+    def test_affine_reject_crossing(self):
+        model = run_path(str(Path(__file__).with_name("check_affine.py")))
+        # The top run disappears on only one of the two endpoints.
+        self.assertIsNone(model["band"](False, ("start",), [((0, 2, -1),)], 1, False))
+        # The two operand runs exchange order; the proposed batch overruns one.
+        r = [(), ((1, 3, 2),), ((0, 4, 0),), (), (), ()]
+        self.assertIsNone(model["band"](False, ("mul", 0, 0, 0), r, 1, False))
+
     def test_width_index(self):
         model = run_path(str(Path(__file__).with_name("check_width_route.py")))
         rows = list(model["predictions"]())

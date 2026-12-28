@@ -697,6 +697,16 @@ def check_formulas(output, label, predictions, *, count=10):
         raise ValueError(f"missing or inconsistent {label.lower()} clocks")
 
 
+def check_affine(output, *, full):
+    """A prefix result alone cannot certify the optional continuation."""
+    model = run_path(str(REPORT / "check_affine.py"))
+    check_formulas(output, "Affine", model["predictions"](), count=6)
+    terminal = [line for line in output.splitlines() if line.startswith("AffineHalt ")]
+    expected = [f"AffineHalt n 0 count 1 steps {model['prices'](0)[0]}."] if full else []
+    if terminal != expected:
+        raise ValueError("missing or inconsistent accelerated paired halt receipt")
+
+
 def check_short_solves(output, prefix, charge):
     """Only the shortened run uses the three literal pushes in place of the builders."""
     rows = re.findall(r"^Short point solves by subtraction (\d+)\.$", output, re.M)
@@ -753,6 +763,7 @@ def check_replays(output):
     check_formulas(output, "Witness", witness["predictions"](), count=6)
     check_formulas(output, "ActionWindows", witness["window_rows"](), count=6)
     check_formulas(output, "CopyActions", witness["copy_rows"](), count=6)
+    check_affine(output, full=os.environ.get("HASSE_AFFINE_FULL") == "1")
     steps = run_path(str(REPORT / "check_steps.py"))
     check_formulas(output, "Steps", steps["predictions"](), count=6)
     entry = run_path(str(REPORT / "check_entry.py"))
