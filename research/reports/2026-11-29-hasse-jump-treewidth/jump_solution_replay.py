@@ -79,7 +79,7 @@ def reference(n, edges, tape):
         while todo:
             i = todo.pop()
             seen.add(i)
-            todo.extend(neighbors[i] & nodes - seen)
+            todo.extend((neighbors[i] & nodes) - seen)
         if seen != nodes:
             return "gap"
     if any(occurrences[x].isdisjoint(occurrences[y]) for x, y in edges):
@@ -133,6 +133,21 @@ def witness_bit(n, order, j, word):
     return j == sum(pair not in order for pair in zip(word, word[1:]))
 
 
+def inspect_list(rows, j, word):
+    """The numerical test has two triangular scans and an adjacent scan."""
+    n = len(rows)
+    if not all(x < n for x in word):
+        return False
+    if not all(word[i] != word[k] for k in range(len(word)) for i in range(k)):
+        return False
+    if not all(any(x == i for x in word) for i in range(n)):
+        return False
+    if not all(not rows[word[k]][word[i]] for k in range(len(word)) for i in range(k)):
+        return False
+    bumps = sum(rows[word[i]][word[i+1]] for i in range(len(word)-1))
+    return j == max(0, len(word)-1-bumps)
+
+
 def report_bit(n, edges, t, k, tape):
     graph = set(edges) | {(y, x) for x, y in edges}
     return (bags_bit(n, edges, k, tape) and t <= k <= 5*(t+1) and len(tape) <= 2*n+1
@@ -145,6 +160,7 @@ def list_cases():
         if n > 5:
             break
         order = closure(n, edges)
+        rows = [[(x, y) in order for y in range(n)] for x in range(n)]
         valid = {}
         for word in permutations(range(n)):
             pos = {x: i for i, x in enumerate(word)}
@@ -164,7 +180,7 @@ def list_cases():
         for word in words if n <= 4 else permutations(range(n)):
             for j in range(n+1):
                 ok = witness_bit(n, order, j, word)
-                assert ok == (valid.get(word) == j)
+                assert ok == inspect_list(rows, j, word) == (valid.get(word) == j)
                 stats["list trials"] += 1
                 if ok:
                     assert best <= j
