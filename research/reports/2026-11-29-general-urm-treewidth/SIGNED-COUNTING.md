@@ -3994,6 +3994,8 @@ delivery. An absent bit skips the save, supplying zero. The
 [result and work](URMNeedleRun.lean) agree with the earlier
 synchronous reader, including the vacated cells. Each [prefix](URMNeedleSpace.lean)
 fits the initial space plus $4b$ cells for a field of width $b$.
+The same reader handles [block and terminal fields](URMStorageParser.lean)
+and [score extraction](URMSpindleSplitRead.lean).
 Two fields per child [supply activity and coverage](URMEmitPorts.lean).
 A single renewed unary clock drives all four reads. Each child
 costs at most $2(17b+2)+10b+1=44b+5$ including restoration.
@@ -4017,7 +4019,21 @@ proposals of the pair. The component costs at most $168b+12$,
 within 34 times the pair's gate tally since that tally is at
 least $5b+1$. The [loaded pair](URMEmitChild.lean) keeps both
 traffic charges. The [join writer](URMEmitSpool.lean) can use
-this tape in the nested scan with unchanged output. Supplying
+this tape in the nested scan with unchanged output.
+
+The [two scans](URMEmitStore.lean) count every pair occurrence,
+including rejects. The [tree induction](URMEmitTree.lean) adds
+both child sums and the local contribution. If the decoded tree
+has $D$ nodes and the state bound is $S_b=(4b+2)^{15b+2}$, this
+costs at most $D S_b^2(168b+12)$ overall. The sum also fits 34
+times the gate tally of the original producer. On named inputs
+that tally is included in the framed charge and hence in the
+earlier preparation. The [solver estimate](URMDecisionJoin.lean)
+adds the full sum, retaining even the original compatibility
+gates. A factor of 35 suffices. Two applications of the earlier
+amplification inequality raise the common degree by ten.
+
+Supplying
 separate payload heads and unary width, wiring the cached bit,
 density and the two padded side tests still need bit costs.
 
@@ -4072,7 +4088,14 @@ The generated test accepted 1,555 mask quadruples through width
 four. The replay counted 3,299,520 written bits and 1,374,800
 gates. A separate check made 12,288 calls on 4,096 cached pairs.
 [Staging](urm-emit-stage-audit.py) restored 9,298 words on
-4,369 full and 280 padded pairs.
+4,369 full and 280 padded pairs. The [producer replay](urm-emit-tree-audit.py)
+checked 13 inputs with 129 nodes. The four joins made 215 pair
+calls in exactly the order given by the two child tables.
+Compatibility accepted 79 and rejected 136. The component used
+107,748 units. The 27,271 proposal visits gave a lower bound
+of 490,723 gates using just the five gates per slot and the
+three final conjunctions. The producer, trial generator and
+assembly oracle are shared with the earlier checks.
 
 The [capacity replay](urm-room-audit.py) checked every transition
 of 15,240 short selections, 396,548 transitions in all. Its larger

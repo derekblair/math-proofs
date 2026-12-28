@@ -5407,7 +5407,9 @@ renewing the clock and saving only actual input bits. Each mark
 costs a pop and a renewal, a source observation, a save on success,
 a push to the held stack and two operations to deliver that bit.
 An empty source supplies zero. Thus a field takes at most $7b+2$
-actions and $17b+2$ work. Turning back the at most $2b$ saved
+actions and $17b+2$ work. The same reader implements instruction
+and terminal fields and the score extraction. Turning back the
+at most $2b$ saved
 bits restores the child. Two reads and the return cost at most
 $44b+5$ per child.
 
@@ -5434,6 +5436,23 @@ work for this component is at most $168b+12$. The earlier gate
 bill for the pair is at least $5b+1$, so $34$ times that bill
 suffices even at $b=0$. The draft substitutes the staged result
 at the join writer and preserves the admitted tape and its tally.
+
+For each join sum this component over the Cartesian product of
+the actual child tables, including rejected pairs. The outer
+scan visits each left row once and its inner scan visits each
+right row once. Both passes preserve the gate sum. A unary node
+adds a nonnegative charge to its child's tally, and a join adds
+the two child tallies and the scan tally. Induction therefore
+bounds the component summed over the decoded tree by $34$ times
+the producer gate tally. Independently, for $D$ nodes and at
+most $S_b=(4b+2)^{15b+2}$ states per table, the same sum is at
+most $D S_b^2(168b+12)$. The named input fixes $D$ to the supplied
+node count. The solver draft adds this sum to the previous
+estimate in full. The gate tally was already included in
+preparation, so a factor of $35$ suffices for the enlarged
+estimate. Applying the previous amplification inequality twice
+raises the common exponent by ten.
+
 Density and the two padded side tests still use the circuit
 model. Supplying the two heads and clock from the decoded input
 and routing the result to the tests remain open.
@@ -5870,6 +5889,9 @@ The compatibility machine replayed all 69,905 quadruples of masks
 at widths zero through four. It accepted 1,555. A separate check
 reused 4,096 pair results for 12,288 test calls. Staging restored
 both payloads on 4,649 pairs, including 280 padded cases.
+On 13 producer inputs with 129 nodes, the four joins made 215
+pair calls in table order. Of these, 79 passed compatibility.
+The component cost 107,748 units over 27,271 candidate visits.
 
 A further replay evaluated the canonicalization circuit on all
 27,386 raw rows of fourteen nonempty small dimension triples.

@@ -2176,8 +2176,11 @@ this [costs at most $168b+12$](URMEmitAdmission.lean) per pair
 and fits 34 times the existing gate charge. During generation
 and replay, even the [parked heads](URMEmitParked.lean) fit in
 the two payload widths plus $33b$ cells. The [child tally](URMEmitChild.lean)
-is unchanged. The proof concerns a replacement at the join
-layer. The remaining admission tests, supplying the two heads
+is unchanged. The [two scans](URMEmitStore.lean) include every
+pair, even if it rejects all proposals. On the [decoded tree](URMEmitTree.lean)
+the sum fits 34 times the producer gate tally. The [named
+estimate](URMDecisionJoin.lean) charges this sum on top of all
+earlier terms. The remaining admission tests, supplying the two heads
 and clock, and distributing the result still need bit costs.
 
 The [fork](URMForkStepRun.lean), [ordered prepend](URMForkStepTurnRun.lean),
@@ -2225,7 +2228,9 @@ at `e37729abd600` before these edits. A new render is pending.
 The [generated program](urm-emit-audit.py) matched the predicate
 on all 69,905 quadruples of masks through width four and reused
 4,096 pair results over 12,288 test calls. The [staging replay](urm-emit-stage-audit.py)
-restored both payloads on 4,649 pairs. The [reader replay](urm-needle-audit.py)
+restored both payloads on 4,649 pairs. The [producer check](urm-emit-tree-audit.py)
+matched all 215 pair calls on four joins with the two child tables.
+The [reader replay](urm-needle-audit.py)
 matched all six heads and the charge on 36,792 fields. The
 [transfer replay](urm-fork-step-audit.py) covered 201,168 cases.
 The [drain replay](urm-drain-step-audit.py) covered 11,907 short
