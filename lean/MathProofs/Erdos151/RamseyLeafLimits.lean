@@ -1,4 +1,5 @@
 import MathProofs.Erdos151.RamseyLeafReduction
+import MathProofs.Erdos151.RamseyLeafBound
 import MathProofs.Erdos151.RamseyTwinSquare
 import MathProofs.Erdos151.RamseyTwinFork
 import MathProofs.Erdos151.RamseySixTightLimits
@@ -78,15 +79,21 @@ theorem SparseAfterLeaves.reduce (test : SparseAfterLeaves) : SparseAfterSixTigh
     exact leaf127 ok g (g.mass_eq.trans m)
 
 def SparseWithoutLeaves : Prop := SparseWithLayer fun A L m t p s =>
-  leafLimits A L m t p s ∧ (m = 254 → t = 6 → p = 17 → s ≠ 46)
+  leafLimits A L m t p s ∧ LeafBound A ∧ (m = 254 → t = 6 → p = 17 → s ≠ 46)
 
+set_option synthInstance.maxSize 2048 in
 theorem SparseWithoutLeaves.reduce (test : SparseWithoutLeaves) (finite : NoLeafRows) :
     SparseAfterLeaves := by
   intro X r out L inv pass contacts floor nine previous
-  refine test X r out L inv pass contacts floor nine ⟨previous,?_⟩
-  intro m t p s
-  obtain ⟨_,x,a,b,_,_,y,_,z,_,_,rows⟩ := previous.2.2 m t p s
-  exact finite rows
+  cases ok : layerTest 9 6 30 118 134 X L false with
+  | false => rfl
+  | true =>
+    have h := of_layer (residual_of_layer ok) ok
+    refine ok.symm.trans (test X r out L inv pass contacts floor nine
+      ⟨previous,finite.bound h.thin,?_⟩)
+    intro m t p s
+    obtain ⟨_,x,a,b,_,_,y,_,z,_,_,rows⟩ := previous.2.2 m t p s
+    exact finite rows
 
 end MarkSums
 open MarkSums
