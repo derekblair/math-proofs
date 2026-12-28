@@ -6365,6 +6365,240 @@ example (P : Poset) :
 
 end BagScanAudit
 
+section ResidueAndCircuitAudit
+open HasseJump.Clique.Verifier.Sparse
+
+#check AnchorOrder.residue
+#check AnchorOrder.returned
+#check AnchorOrder.Replies
+#check AnchorOrder.residue_lt
+#check AnchorOrder.residue_zero
+#check AnchorOrder.replies_size
+#check WeightedCNF.ResiduePlan
+#check WeightedCNF.ResiduePlan.precompose
+#check WeightedCNF.ResiduePlan.transcript_size
+#check WeightedCNF.ResiduePlan.replies_time
+#check WeightedCNF.ResiduePlan.fpt
+#check Ledger.Dominated
+#check Ledger.dominated_literal
+#check Ledger.Dominated.map
+#check Ledger.Dominated.prod
+#check Ledger.layout
+#check Ledger.layout_length
+#check Ledger.coeff
+#check Ledger.coeff_pos
+#check Ledger.mem_layout
+#check Ledger.Dominated.covers
+#check Ledger.Dominated.expand
+#check Ledger.coeff_prod
+#check Ledger.prod_layout
+#check Circuit.Writer
+#check Circuit.Works
+#check Circuit.emit_spec
+#check Circuit.one_cell
+#check Circuit.sum_lines
+#check Circuit.wire
+#check Circuit.read_sum
+#check Circuit.guardBits
+#check Circuit.guard_length
+#check Circuit.guard_eq
+#check Circuit.choices
+#check Circuit.literal
+#check Circuit.literal_works
+#check Circuit.gather
+#check Circuit.transfer
+#check Circuit.Works.transfer
+#check Circuit.crossLine
+#check Circuit.cross
+#check Circuit.Works.cross
+#check Circuit.Directory
+#check Circuit.Packet
+#check Circuit.selectCells
+#check Circuit.ask
+#check Circuit.index
+#check Circuit.ask_length
+#check Circuit.matrix
+#check Circuit.fork
+#check Circuit.compile
+#check Circuit.compile_works
+#check Circuit.directory
+#check Circuit.prepare
+#check Circuit.root_eq
+#check Circuit.ask_eq
+#check Circuit.columns
+#check Circuit.columns_eq
+#check Circuit.columns_spec
+#check Circuit.answers_spec
+#check Circuit.inverse
+#check Circuit.pts_selectCells
+#check Circuit.pts_relative
+#check Circuit.pts_ask
+#check Circuit.pts_columns
+#check Circuit.Request
+#check Circuit.pts_index
+#check Circuit.Growth
+#check Circuit.Growth.append
+#check Circuit.Limits
+#check Circuit.Limits.weaken
+#check Circuit.emit_growth
+#check Circuit.singles
+#check Circuit.literal_limits
+#check Circuit.Limits.transfer
+#check Circuit.Limits.cross
+#check Circuit.pair_rows
+#check Circuit.scale
+#check Circuit.capacity
+#check Circuit.row_bound
+#check Circuit.compile_limits
+#check Circuit.instructions
+#check Circuit.budget
+#check Circuit.directory_size
+#check Circuit.packet_size
+#check Circuit.report
+#check Circuit.pts_report
+#check Circuit.top_eq
+#check Circuit.report_spec
+#check Circuit.After
+#check Circuit.after_packet
+#check Circuit.columns_time
+#check Circuit.report_time
+#check Circuit.index_time
+#check Circuit.After.compose
+
+#print axioms AnchorOrder.residue
+#print axioms AnchorOrder.returned
+#print axioms AnchorOrder.Replies
+#print axioms AnchorOrder.residue_lt
+#print axioms AnchorOrder.residue_zero
+#print axioms AnchorOrder.replies_size
+#print axioms WeightedCNF.ResiduePlan
+#print axioms WeightedCNF.ResiduePlan.precompose
+#print axioms WeightedCNF.ResiduePlan.transcript_size
+#print axioms WeightedCNF.ResiduePlan.replies_time
+#print axioms WeightedCNF.ResiduePlan.fpt
+#print axioms Ledger.Dominated
+#print axioms Ledger.dominated_literal
+#print axioms Ledger.Dominated.map
+#print axioms Ledger.Dominated.prod
+#print axioms Ledger.layout
+#print axioms Ledger.layout_length
+#print axioms Ledger.coeff
+#print axioms Ledger.coeff_pos
+#print axioms Ledger.mem_layout
+#print axioms Ledger.Dominated.covers
+#print axioms Ledger.Dominated.expand
+#print axioms Ledger.coeff_prod
+#print axioms Ledger.prod_layout
+#print axioms Circuit.Writer
+#print axioms Circuit.Works
+#print axioms Circuit.emit_spec
+#print axioms Circuit.one_cell
+#print axioms Circuit.sum_lines
+#print axioms Circuit.wire
+#print axioms Circuit.read_sum
+#print axioms Circuit.guardBits
+#print axioms Circuit.guard_length
+#print axioms Circuit.guard_eq
+#print axioms Circuit.choices
+#print axioms Circuit.literal
+#print axioms Circuit.literal_works
+#print axioms Circuit.gather
+#print axioms Circuit.transfer
+#print axioms Circuit.Works.transfer
+#print axioms Circuit.crossLine
+#print axioms Circuit.cross
+#print axioms Circuit.Works.cross
+#print axioms Circuit.Directory
+#print axioms Circuit.Packet
+#print axioms Circuit.selectCells
+#print axioms Circuit.ask
+#print axioms Circuit.index
+#print axioms Circuit.ask_length
+#print axioms Circuit.matrix
+#print axioms Circuit.fork
+#print axioms Circuit.compile
+#print axioms Circuit.compile_works
+#print axioms Circuit.directory
+#print axioms Circuit.prepare
+#print axioms Circuit.root_eq
+#print axioms Circuit.ask_eq
+#print axioms Circuit.columns
+#print axioms Circuit.columns_eq
+#print axioms Circuit.columns_spec
+#print axioms Circuit.answers_spec
+#print axioms Circuit.inverse
+#print axioms Circuit.pts_selectCells
+#print axioms Circuit.pts_relative
+#print axioms Circuit.pts_ask
+#print axioms Circuit.pts_columns
+#print axioms Circuit.Request
+#print axioms Circuit.pts_index
+#print axioms Circuit.Growth
+#print axioms Circuit.Growth.append
+#print axioms Circuit.Limits
+#print axioms Circuit.Limits.weaken
+#print axioms Circuit.emit_growth
+#print axioms Circuit.singles
+#print axioms Circuit.literal_limits
+#print axioms Circuit.Limits.transfer
+#print axioms Circuit.Limits.cross
+#print axioms Circuit.pair_rows
+#print axioms Circuit.scale
+#print axioms Circuit.capacity
+#print axioms Circuit.row_bound
+#print axioms Circuit.compile_limits
+#print axioms Circuit.instructions
+#print axioms Circuit.budget
+#print axioms Circuit.directory_size
+#print axioms Circuit.packet_size
+#print axioms Circuit.report
+#print axioms Circuit.pts_report
+#print axioms Circuit.top_eq
+#print axioms Circuit.report_spec
+#print axioms Circuit.After
+#print axioms Circuit.after_packet
+#print axioms Circuit.columns_time
+#print axioms Circuit.report_time
+#print axioms Circuit.index_time
+#print axioms Circuit.After.compose
+
+example (P : WeightedCNF.Problem) (r : WeightedCNF.ResiduePlan treeModel P)
+    (h : FPTComputable treeModel AnchorOrder.divFour.toParameterized AnchorOrder.residue) :
+    FPTComputable treeModel P.base P.value := r.fpt h
+
+example (l : List AnchorOrder.PrimeQuery) :
+    csize (l.map AnchorOrder.returned) ≤ 2 * csize l := AnchorOrder.replies_size l
+
+example {V K : Type} [DecidableEq V] [Fintype V] [DecidableEq K] [Fintype K]
+    (ks : List K) (all : ∀ i, i ∈ ks) (t : Clique.Term V K) (valid : t.Valid) :
+    csize (Circuit.prepare ks t) ≤
+      Circuit.budget (Fintype.card K) (Fintype.card V) t.nodes ks.length :=
+  Circuit.packet_size all valid
+
+example : PTS treeModel fun x : Circuit.Request =>
+    Circuit.index x.1 x.2.1 x.2.2.1 x.2.2.2 := Circuit.pts_index
+
+open HasseJump.CountProgram.Guarded in
+#eval show IO Unit from do
+  let a := storePair [] (mark (Circuit.guardBits 0 [false]) [(1,1)])
+  let b := storePair a (mark (Circuit.guardBits 0 [true]) [(1,1)])
+  let p := storePair b (mark [] [(2,1),(4,1)])
+  let q : Circuit.Packet := (1,p,[(6,true,1),(2,false,0)])
+  unless (Circuit.columns q [] [1,0,1]).map Binary.value == [2,0,2] &&
+      Binary.value (Circuit.ask q 1 [false]) == 1 &&
+      Binary.value (Circuit.ask q 1 [true]) == 1 &&
+      Binary.value (Circuit.ask q 1 [true,false]) == 0 &&
+      Binary.value (Circuit.index q 1 false [true]).2 == 1 &&
+      (Circuit.index q 1 true [true]).1 == [true] do
+    throw (IO.userError "masked sum, stable names, overlong prefix or inverse walk")
+  let empty : Circuit.Packet := (0,[],[(1,true,0)])
+  unless (Circuit.report empty 0).1.map Binary.value == [1] &&
+      (Circuit.report empty 0).2 == 0 &&
+      Binary.value (Circuit.ask empty 0 [false]) == 0 do
+    throw (IO.userError "zero questions")
+
+end ResidueAndCircuitAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -6514,5 +6748,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 539 || decls == 0 then throwError "Expected 539 project modules, found {mods}"
+  if mods != 554 || decls == 0 then throwError "Expected 554 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

@@ -42,7 +42,7 @@ theorem Dominated.prod [DecidableEq A] [DecidableEq B] (h : a.Dominated) (k : b.
 
 variable [DecidableEq A]
 
-def layout (a : Ledger A) : List A := ((a.query []).image Prod.fst).toList
+noncomputable def layout (a : Ledger A) : List A := ((a.query []).image Prod.fst).toList
 
 theorem layout_length (a : Ledger A) : a.layout.length = (a.query []).card := by
   rw [layout,length_toList,card_image_of_injOn (a.unique [])]
