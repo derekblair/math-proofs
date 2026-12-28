@@ -33,7 +33,7 @@ theorem all_updates [Fintype I] [Fintype V] (v : V) :
 def pick (A : Finset I) (f : ↥A → Bool) :=
   A.filter fun i => if hi : i ∈ A then f ⟨i,hi⟩ = true else False
 
-def splits (A : Finset I) := (allVectors false).1.map (pick A)
+def splits (A : Finset I) := (allVectors (I := ↥A) false).1.map (pick A)
 
 theorem splits_perm (A : Finset I) : (splits A).Perm A.powerset.toList := by
   refine list_exact _ _ ?_ ?_
@@ -48,7 +48,7 @@ theorem splits_perm (A : Finset I) : (splits A).Perm A.powerset.toList := by
   · rw [splits,List.length_map,all_length,Fintype.card_bool,Fintype.card_coe,card_powerset]
 
 def tuples (S : Finset (Key n)) (B C : Finset I) : List (Tuple S B C) :=
-  if h : none ∈ S then (allVectors (⟨none,h⟩ : ↥S)).1 else []
+  if h : none ∈ S then (allVectors (I := ↥(B ∪ C)) (⟨none,h⟩ : ↥S)).1 else []
 
 theorem tuples_perm {S : Finset (Key n)} (hs : none ∈ S) (B C : Finset I) :
     (tuples S B C).Perm (univ : Finset (Tuple S B C)).toList := by

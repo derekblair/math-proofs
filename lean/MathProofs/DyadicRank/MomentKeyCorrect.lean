@@ -35,9 +35,9 @@ theorem draw_correct (N : Input n) (E : I → I → Prop) (he : ∀ i, ¬E i i)
     · rw [if_pos ha,if_pos ha]
       exact ⟨rfl,rfl⟩
     rw [if_neg ha,if_neg ha]
-    refine same_loop _ _ _ fun B => ?_
+    refine same_loop (splits_perm A) _ _ fun B => ?_
     obtain ⟨hs,hv,hc⟩ := palette_spec hl hr (halves_union vs) B (A \ B)
-    refine same_tuples hu hv hc _ _ fun a => ?_
+    refine same_tuples hu hs hv hc _ _ fun a => ?_
     have hvalid := get_valid hs hv a
     exact same_both (ih _ _ _ _ _ hx nl (push h₁ hl hu (A \ B) (get a) hvalid))
       (ih _ _ _ _ _ hy nr (push h₂ hr hu B (get a) hvalid))

@@ -17,11 +17,21 @@ theorem size_one (x : Tape.Formula J) : 1 ≤ x.size := by
   | leaf _ => exact Nat.le_succ _
   | node _ _ _ => exact Nat.succ_pos _
 
-theorem loop_budget (s : Finset V) (f : V → Ticket J)
-    (hf : ∀ a, FitsBudget h (f a)) : FitsBudget h (loop s f) := by
-  simp only [FitsBudget,loop,size_gather,Nat.add_mul,Finset.sum_mul,Nat.one_mul]
-  refine Nat.add_le_add (Nat.succ_pos _) (sum_le_sum fun a _ => ?_)
-  exact Nat.add_le_add (hf a) (Nat.succ_pos _)
+theorem loop_budget (xs : List V) (f : V → Ticket J)
+    (hf : ∀ a, FitsBudget h (f a)) : FitsBudget h (loop xs f) := by
+  simp only [FitsBudget,loop,size_collect,Nat.add_mul,Nat.one_mul]
+  refine Nat.add_le_add (Nat.succ_pos _) ?_
+  induction xs with
+  | nil => exact Nat.zero_le _
+  | cons x xs ih =>
+    rw [List.map_cons,List.sum_cons,List.map_cons,List.sum_cons,Nat.add_mul,Nat.add_mul,Nat.one_mul]
+    exact Nat.add_le_add (Nat.add_le_add (hf x) (Nat.succ_pos _)) ih
+
+theorem loop_peak (xs : List V) (f : V → Ticket J)
+    (hf : ∀ a, (f a).expr.peak ≤ h) : (loop xs f).expr.peak ≤ h+1 := by
+  induction xs with
+  | nil => exact Nat.zero_le _
+  | cons x xs ih => exact max_le ih (Nat.succ_le_succ (hf x))
 
 theorem both_budget {a b : Ticket J} (ha : FitsBudget h a) (hb : FitsBudget h b) :
     FitsBudget h (both a b) := by
@@ -57,8 +67,8 @@ theorem draw_peak (d : ℕ) (vs : List (Fin n)) (P : ℕ → Book n)
     split
     · exact Nat.zero_le _
     · rw [show 3*(d+1)+2 = 3*d+2+1+1+1 by omega]
-      refine peak_gather _ _ _ fun _ => ?_
-      refine peak_gather _ _ _ fun _ => ?_
+      refine loop_peak _ _ fun _ => ?_
+      refine loop_peak _ _ fun _ => ?_
       exact MomentEmit.product_peak (ih _ _ _ _) (ih _ _ _ _)
 
 end DyadicRank.MomentKey

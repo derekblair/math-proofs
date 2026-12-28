@@ -2,8 +2,8 @@ import MathProofs.DyadicRank.MomentKeyProgram
 import MathProofs.DyadicRank.MomentEmitDirectory
 
 /-! Logical transfers in local tables. A frame check allows a row
-and a membership path per partner. The enumeration allowance assumes
-a finite-product iterator with one digit per active role. -/
+and a membership path per partner. The enumeration allowance uses
+one digit per active role and assumes shared suffixes. -/
 noncomputable section
 namespace DyadicRank.MomentKey
 open Batch (bits)
