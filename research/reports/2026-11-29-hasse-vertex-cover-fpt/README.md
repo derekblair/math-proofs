@@ -206,13 +206,13 @@ claimed.
 
 ## Formalization status
 
-**Tranche 68 is PARTIAL, UNVERIFIED.** A [compressed Python
-run](#paired-action-counts-through-halt) on the empty input reached
-halt with output one. It counted 36 different action words across
-all 49 samples, reconstruction and the surrounding code. The proposed
-[Lean tally](HasseActionRun.lean) would tie each frequency to the
-single-step log. Lean execution and direct observation of each
-individual step remain open. The coordinator's
+**Tranche 69 is PARTIAL, UNVERIFIED.** The [single-step loop](HassePairedDirect.lean)
+can start at the header or resume at a selected instruction. A
+[compressed Python run](#literal-windows-and-quotient-bits) recorded
+982 individual instructions on the empty input and calculated the
+positions of all 50 quotient-one writes. A complete Lean run and
+direct observation of every individual step remain open.
+The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
 before these changes.
 The [one-edge clock proofs](HasseEdgeExact.lean) still require large
@@ -1745,6 +1745,48 @@ The proposed [product](HasseMultiplyActions.lean) and
 three bit masks. Python also [groups long sign extensions](check_paired_columns.py).
 That additional grouping still needs a Lean proof. The paired Lean
 driver continues to use the [affine interpreter](HasseAffineRun.lean).
+
+## Literal windows and quotient bits
+
+A window starts at a zero-based transition number. For example,
+on the empty input the last 13 instructions start at
+54,806,021,878,359,603,266,699,481,585,837,872. Their action words
+in the [Python run](check_paired_focus.py) were
+
+```text
+5 5 7 7 5 5 5 39 33 5 6 39 5
+```
+
+Swapping the last two words preserves the duration, every frequency
+and both bit balances. The new [receipt check](check-machine.py)
+rejects the swap. It compares the position and the ordered words
+of each window.
+
+The [seek operation](HasseAffineSeek.lean) charges original instructions.
+If a proposed group would cross the cut, the interpreter [rechecks a
+shorter group](HasseAffineLimit.lean) or issues one instruction. At the
+cut the [remaining log](HasseAffineSuffix.lean) starts with the live
+label and every live stack. A [literal step](HasseAffineStep.lean)
+records the source, destination and each addressed push or pop.
+The [window](HasseAffineWindow.lean) stops at the requested length or
+at halt. Between windows the same compressed stacks and cumulative
+counts continue. A [suffix run](HassePairedDirect.lean) dispenses with
+the length and stops on the first absent label.
+
+Each sample divides one by one. The last division uses two equal
+8,414-bit positive integers. Each of these divisions emits action
+word 29 once, when the comparison reads an empty operand and pushes
+one. The [rank argument](HasseActionRank.lean) uses the number of
+earlier occurrences to identify the instruction. If a group hid
+one hit, the next rank or the final count would disagree. Python
+calculates the positions from the live operands and scan lengths.
+The proposed Lean [driver](../../../lean/HasseCoverChecks.lean) looks
+for the action on the actual instruction tree.
+
+The [verification record](../../../VERIFY-187.md#tranche-69-literal-windows-and-quotient-bits)
+lists the checks for the two-term prefix and the optional continuation.
+Even a successful grouped run leaves the full individual traversal
+unobserved.
 
 ## Near-optimal jump score histograms
 
