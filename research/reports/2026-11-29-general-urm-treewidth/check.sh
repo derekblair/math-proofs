@@ -1021,6 +1021,10 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMAlignMerge \
         URMAlignGate \
         URMAlignPrice \
+        URMAlignCount \
+        URMAlignMeter \
+        URMAlignStart \
+        URMAlignSetup \
         URMAlignCost \
         URMRosterTree \
         URMFeedPass \
