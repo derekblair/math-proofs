@@ -1,8 +1,57 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 86 · PARTIAL · Lean UNVERIFIED.** The new source removes 64 combinations at 126 edges. It gives s + 2t + p ≤ 73 there, and at most 72 for s ≥ 45. The sparse long test retains **1,281** combinations in source or **1,275** with §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The order-free proof and two-small-vertex extension remain written.
+**Tranche 87 · PARTIAL · Lean UNVERIFIED.** The source excludes six more combinations at 126 edges. Fifteen remain there at excess five. The sparse long test retains **1,275** combinations in source or **1,269** with §§263–264. All four tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The order-free proof and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-86) · [Checks](preprints/erdos151-h13/checks/README.md#weighted-walks-at-126-edges)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-87) · [Checks](preprints/erdos151-h13/checks/README.md#two-trees-on-five-triples)
+
+## Tranche 87 (2026-12-28)
+
+On nibbles the initial fetch and hard reset reached the requested head `2af2146cc832` with a clean worktree before edits. The checkpoints went to the existing draft PR branch. All 22 Lean modules are additions. RamseyBlock19E37, RamseyBlock19E38 and Pack modules are unchanged.
+
+### Two trees on five triples
+
+* `1768852fea` and `8c0cf5bff1` count each blank seeing both sides of a complementary block against a [missing opposite pair](lean/MathProofs/Erdos151/RamseyOppositePairs.lean). At order four or five the internal degree sum is at most four plus the number of vertices fitting neither side. `5ff34a3e77` excludes a [separate square](lean/MathProofs/Erdos151/RamseyOppositeSquare.lean). It would require 21 units of loss when only twenty are available. All doubles must see a triple.
+* `e55f0f45a2` excludes [four independent triples](lean/MathProofs/Erdos151/RamseyOppositeIndependent.lean) by counting their contacts with the eights. `aad0b5453c` charges doubles seeing [a repeated pair](lean/MathProofs/Erdos151/RamseyOppositeRepeats.lean) or [just one triple](lean/MathProofs/Erdos151/RamseyOppositeSingles.lean). The only tree orders are four and one, or three and two.
+* `b8ebdbdab9`, `5782a49493` and `0992558713` bound the [overlap](lean/MathProofs/Erdos151/RamseyOppositeGrid.lean) between partitions and account for a sixth vertex of degree six. `42050be82a` extends the bound to six blanks in the split of orders three and two. A cell with four entries would [force two doubles](lean/MathProofs/Erdos151/RamseyOppositeTransfer.lean) in the opposite cell and then two back.
+* `7dbc492c7d` uses the [two crossing doubles](lean/MathProofs/Erdos151/RamseyOppositeContacts.lean) when a triple is isolated and s ≥ 42. Every further double seeing just one triple sees both of these doubles. `d143d3feb3` makes the counts and small-order bounds explicit.
+* `58e382f941` adds the replay. `d3323da562` and `7c57adf275` bring the main Markdown manuscript and the TeX supplement through §631. `fbbecdd743` updates the indices and proof map. The main source has 314 page blocks. The title and blocks 307–314 fit at 11.4 points in the in-memory Pycairo check. TeX braces and environments balance. Both PDFs still cover §403 and await coordinator rebuilds.
+
+### Remaining formal tests in tranche 87
+
+For K₄-free hosts of order at least 63 satisfying H13, [`Erdos151.bound_from_opposite_limits`](lean/MathProofs/Erdos151/RamseyOppositeLimits.lean) requires `GapPocketTest`, `MarkSums.SparseAfterOpposite`, `MarkSums.EndpointAfterQuadReach` and `MarkSums.EndpointTest 132 MarkSums.deep132`. Both searches of §255 remain external. The long test retains the earlier graph restrictions.
+
+| Edges | Tranche 86 | Removed (t,p,s) at E = 5 | Tranche 87 | With external exclusions |
+| ---: | ---: | --- | ---: | ---: |
+| 126 | 334 | (6,17,44), (7,16,43), (7,15,44), (8,15,42), (8,14,43), (8,13,44) | 328 | 327 |
+| 127 | 369 | None | 369 | 367 |
+| 128 | 293 | None | 293 | 291 |
+| 129 | 194 | None | 194 | 193 |
+| 130 | 91 | None | 91 | 91 |
+| Sparse total | 1,281 | Six | 1,275 | 1,269 |
+| 131 | 30 | None | 30 | 28 |
+| 132 | 3 | None | 3 | 3 |
+
+At 126 edges with s + 2t + p = 73, six or more blanks require s ≤ 43 and seven or more require t + s ≤ 49. These are necessary conditions. The final column includes §§263–264 at 126 through 130 edges and §§192–195 at 131 edges.
+
+### Tranche 87 replay evidence
+
+All 41 checks passed with assertions enabled on nibbles under Python 3.12.3. The [preceding 40](#tranche-86-replay-evidence) matched their recorded stdout SHA-256 digests. Run the new check from `preprints/erdos151-h13/checks`.
+
+| Command | SHA-256 of stdout |
+| --- | --- |
+| [`python3 -IB opposite_limits.py`](preprints/erdos151-h13/checks/opposite_limits.py) | `69802ae8a3d74c3e4cb95441602e93cf05aa2cae1357d05949c2b4f9d70587b9` |
+
+The replay checks the side and deficit inequalities, 60 labeled forests of orders four and one and 30 of orders three and two. These admit 180 and 60 choices of independent neighbors for a sixth six. It also checks 180 oriented grids and 360 ordered distinct crossings. All six removed combinations passed the external filters. Lean imports no replay results. An exploratory enumeration at order 25 was stopped after the direct argument superseded it. No conclusion depends on it.
+
+### Pending coordinator verification for tranche 87
+
+**Lean UNVERIFIED.** No Lean invocation, installation or PDF build ran here. The required nibbles cap of `-M24576` exceeds half the physical RAM. On bakkie use the project pins with `-M49152`, one build per worktree. Build `MathProofs.Erdos151.RamseyOppositeLimits` and include the [preceding audit](#pending-coordinator-verification-for-tranche-86) and [earlier targets](#pending-coordinator-verification-for-tranche-54). Keep fresh logs, timings, peak memory and exit codes. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms` including private dependencies. Allow only `propext`, `Classical.choice` and `Quot.sound`. Rebuild both PDFs after verification.
+
+The static scan of 2,551 family modules and 5,887 local imports found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. Delimiters balance in the 22 additions, each at most 99 lines. RamseyOppositeLimits reaches the 2,486 family modules reached by RamseyWalkLimits plus all 22 additions, totaling 2,508. The added Markdown lines have 111 valid local links including 60 section anchors. Elaboration, resource use and kernel acceptance remain unchecked.
+
+* Under `Erdos151.MarkSums.TripleBlocks` include `bridge_bound`, `block_bridges`, `side_union` and `outside_cost`.
+* Under `Erdos151.MarkSums.WalkDeficit.Five` include `no_five_block`, `no_square`, `three_edges`, `hit`, `no_four`, `common_copy`, `repeat_cost`, `single_subset`, `four_block`, `union_price`, `overlap`, `both_copies`, `distinct_small`, `tree_counts`, `endpoint_pool`, `transfer`, `six_blanks`, `crossing_marks`, `see_pair`, `path_doubles` and `five_doubles`.
+* Include `Erdos151.MarkSums.SparseAfterOpposite.reduce` and `Erdos151.bound_from_opposite_limits` with all four hypotheses.
 
 ## Tranche 86 (2026-12-28)
 
