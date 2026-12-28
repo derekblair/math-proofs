@@ -17,8 +17,7 @@ variable {M : CostModel} {P : Problem} {T U : ParamProblem} {qs : P.base.I → L
 def expand (xs : List T.I) := (xs.map R.queries).flatten
 
 theorem expand_length (xs : List T.I) : (expand R xs).length = (shape R xs).sum := by
-  rw [expand,List.length_flatten,List.map_map]
-  rfl
+  simp only [expand,List.length_flatten,List.map_map,Function.comp_def,shape]
 
 include r in
 theorem expand_count : FPTBound P.base (fun x => (expand R (qs x)).length) := by
