@@ -85,7 +85,7 @@ theorem third (h : Thin A univ 8) (m : mass A univ = 254) (ne : x ≠ y)
     simp only [mem_insert,mem_singleton] at i
     rcases i with rfl|rfl|rfl <;> omega
   have cap := FivePacking.at_most_two h (by omega) all
-  rw [card_insert_of_notMem (by simp [a,b]),card_pair_eq_two_iff.mpr ne] at cap
+  rw [triple_card a b ne] at cap
   omega
 
 end Erdos151.MarkSums.Low127

@@ -50,8 +50,8 @@ theorem joined (h : Thin A univ 8) (m : mass A univ = 254) (e : A.Adj x y)
     exact distant_apart i y e (mem_neighbors.mp a).2.symm
   have size : Z.card = (low A).card - ((side A x).card + (side A y).card) := by
     unfold Z
-    rw [card_sdiff_of_subset (union_subset (filter_subset _ _) (filter_subset _ _)),
-      card_union_of_disjoint (separate h e.ne dx dy)]
+    have inc : side A x ∪ side A y ⊆ low A := union_subset (filter_subset _ _) (filter_subset _ _)
+    rw [card_sdiff_of_subset inc,card_union_of_disjoint (separate h e.ne dx dy)]
   have := three h m e dx dy
   have := three h m e.symm dy dx
   have := (five_needs h m dx).2

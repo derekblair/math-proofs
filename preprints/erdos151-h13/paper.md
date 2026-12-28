@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–479 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–489 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -5185,6 +5185,114 @@ Give every vertex beyond the blanks and private vertices two marks. This leaves 
 ### 479   Remaining tests
 
 Remove one combination at each of 129 and 130 edges. The lists at 126 through 130 now have 401, 389, 306, 199 and 93 combinations, totaling 1,388 in source or 1,382 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# Five blanks at the endpoint
+
+## The case with no spare degree
+
+### 480   Two triples at 131 edges
+
+Consider (t,p,s) = (5,21,39) at e = 131. Section 461 leaves six doubles and two triples. The sum of the degree caps is
+
+> 26 · 8 + 6 · 7 + 2 · 6 = 262 = 2e.
+
+Both triples therefore have degree six. This matters because the bound e ≤ 130 in §469 was needed only at a vertex of degree five. The weight bound of §468 follows from §461 throughout this range. Here q = 2, so w ≥ 40.
+
+For adjacent triples §470 uses the complementary labels and the bound on contacts, without a deletion at degree five. For nonadjacent triples §§473–474 exclude both a shared double and disjoint sides. This replaces the external exclusion of p = 21 in §183.
+
+### 481   The entire range at 39 incidences
+
+When t ≥ 5 and s = 39, §305 gives t = 5. The degree budget 2e + s + t ≤ 306 gives e ≤ 131. Section 478 now applies with §480 at the new endpoint. The possibilities are e = 129, 130 or 131, with either ten doubles and 19 private vertices or eight doubles, one triple and 20 private vertices.
+
+These are necessary conditions in the source. The second inventory at 131 edges is excluded separately by the external search of §§192–195.
+
+---
+
+# Two vertices of degree five
+
+## Where the eighteen units of deficit can lie
+
+### 482   The low vertices at 127 edges
+
+Let K consist of the vertices of Q of degree less than eight. We use only the residual graph in §§482–484. Set e = 127. Write D(v) = 8 − d(v), so the total deficit is eighteen. By §229 the sum of D over the neighbors of a vertex of degree d is at least 8d plus the deletion floor minus 127.
+
+> d = 5, 6, 7, 8    gives at least    6, 4, 3, 2.
+
+A vertex of degree at most six must therefore have at least two neighbors in K, since each contributes at most three. At a five the neighbor sum S in §469 is at most 34. Thus at least four vertices are distant from that five, since 61 ≤ 34 + 20 + 2f for the distant count f. All four belong to K.
+
+### 483   Nonadjacent fives
+
+Let x,y have degree five. By §306 these are the only fives. Their sets B,E of neighbors in K are disjoint. If x and y are nonadjacent, B and E use at least six units each, and x and y use the remaining six. Thus they account for all of K.
+
+At least three vertices distant from y lie in B, since only x could be elsewhere. Each sees just x in K by triangle freedom and distance from y. Hence each has degree seven. All other members of B have deficit at most two. This gives 6 ≤ 2|B| − 3, so |B| = 5. Likewise |E| = 5 and |K| = 12.
+
+---
+
+# Charging the low vertices
+
+## Two bounds for the same gain
+
+### 484   Adjacent fives
+
+Now y belongs to B and x to E. Either side needs at least three members to supply six units, since only the other five can supply three. The four vertices distant from x lie outside both sides, since y is adjacent to x.
+
+Suppose |K| ≤ 10. Then each side has size three and all remaining low vertices are distant from x. Take v in B other than y. If v has degree six, it needs another low neighbor z besides x. This z cannot be in B by triangle freedom. It cannot be distant from x because of v. But z in E gives v and y two common neighbors x,z, whereas §391 allows only 6 + 5 − 10 = 1.
+
+Thus B supplies at most 3 + 1 + 1 = 5. This contradiction and §483 show that |K| ≤ 10 permits at most one five.
+
+### 485   A gain of at least eleven
+
+Take (t,p,s) = (4,23,39) at 127 edges. Write g for the vertex gain of §238 and G for its sum. Let i denote label size, b the indicator of a blank, j of a private vertex and u of a label of size at least two. For 5 ≤ d ≤ 8 and i + d ≤ 9, substitution gives
+
+> 3[d < 8] ≤ g + 3u,
+
+> 20 + 2(i + 2b + j) ≤ g + 3d + 6u + 5[d = 5].
+
+There are seven vertices with u = 1. Writing f for the number of fives and using total degree 254 gives G ≥ 3|K| − 21 and G ≥ 16 − 5f. If |K| ≥ 11 use the first. Otherwise f ≤ 1 and the second gives G ≥ 11.
+
+---
+
+# Five doubles and two triples
+
+## The required weight exceeds the available weight
+
+### 486   The lower bound and the quad
+
+Keep (4,23,39) at 127 edges. Each blank meets each of the six rows. Thus P ≥ 24 and §308 gives
+
+> w ≥ 40 − 52 + P + R + 2G ≥ 34.
+
+The seven positive vertices have weight nine, leaving two units after assigning one to each. A four-mark vertex would leave six doubles. On its two missing marks there are at least 23 − 16 = 7 private vertices and ten places by §282. Each neighboring double needs two places, so at most one fits. The six doubles span at most nine edges, giving w ≤ 18 + 6 = 24.
+
+### 487   The upper bound with two triples
+
+The other possibility has two triples and five doubles. Let h count their edges to the doubles plus twice the edge between the triples if present. Write M for twice the edge count on the doubles. Triangle freedom gives M ≤ 12, so w = 4h + M ≥ 34 needs h ≥ 6.
+
+Each triple has eighteen places on its missing marks, with at least eleven used by private vertices. Each positive neighbor needs at least two more. If the triples are adjacent their missing sets partition the marks, so 23 + 2h + 2 ≤ 36, impossible. Otherwise each must see exactly three doubles.
+
+The sides share c = 1 or 2 doubles by §391. A shared double can meet only the c − 1 doubles on neither side. Deleting the shared doubles leaves at most four edges when c = 1 and two when c = 2. In either case there were at most four edges in all. This gives w ≤ 24 + 8 = 32, a contradiction.
+
+---
+
+# Four inventories at 127 edges
+
+## The remaining possibilities at 39 incidences
+
+### 488   At most one triple
+
+At e = 127 and s = 39, §443 gives t ≤ 4. Since p ≤ 24 and 2t + p ≥ 29 we have t ≥ 3. At t = 4 the bound p ≤ 23 of §§347–348 improves to p ≤ 22 by §§482–487. Thus 2t + p is 29 or 30. After giving two marks to each of the 34 − t − p positive vertices at most one extra mark remains. In particular there is no quad.
+
+| Blanks | Private | Doubles | Triples |
+| 3 | 23 | 8 | 0 |
+| 3 | 24 | 6 | 1 |
+| 4 | 21 | 9 | 0 |
+| 4 | 22 | 7 | 1 |
+
+### 489   The four tests
+
+The counts for 126 through 130 edges are now 401, 388, 306, 199 and 93. The total is 1,387 in source or 1,381 with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
