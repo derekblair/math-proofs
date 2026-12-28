@@ -1,5 +1,6 @@
 import JumpStarFlat
 import MathProofs.HasseJump.CountingDepth
+import MathProofs.HasseJump.CountingNormalize
 
 /-! # Decision substitution after the counting reduction
 
@@ -11,7 +12,7 @@ required for the machine running time.
 namespace JumpStar.Matrix
 open HasseTreedepth Param
 open HasseJump.WeightedCNF (Problem SharpW1 JumpReduction WordTable CallTable DepthTable DepthCode)
-open HasseJump.CountingPosition.Flat (target)
+open HasseJump.CountingPosition.Flat (target clip)
 open HasseJump.CountingEncode (word)
 
 theorem sharp_calls (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
@@ -42,6 +43,18 @@ theorem sharp_depth (P : Problem) (hP : SharpW1 treeModel P) :
   have inner := table.depths.substitute R
   exact ⟨inner,fun h => (inner.substitute S).written h⟩
 
+/-- Return to the original position target via any intermediate
+problem. Keep every occurrence and clip only the excess indices. -/
+theorem sharp_normalized (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
+    ∃ r : JumpReduction M P, WordTable M P target r.positions ∧
+      ∀ (U : ParamProblem) (R : TTReduction M target U) (S : TTReduction M U target),
+        WordTable M P target (fun x =>
+          (CallTable.expand S (CallTable.expand R (r.positions x))).map clip) := by
+  obtain ⟨r,table,_⟩ := sharp_flat M P hP
+  exact ⟨r,table,fun _ R S => ((table.calls.substitute R).substitute S).normalize⟩
+
+#check sharp_normalized
+#print axioms sharp_normalized
 #check sharp_calls
 #print axioms sharp_calls
 #check sharp_depth

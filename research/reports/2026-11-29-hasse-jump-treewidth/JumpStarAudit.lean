@@ -455,12 +455,36 @@ open Lean
 #check HasseJump.WeightedCNF.Leaf.separation
 #print axioms HasseJump.WeightedCNF.Leaf.separation
 
+#check JumpStar.Matrix.sharp_normalized
+#print axioms JumpStar.Matrix.sharp_normalized
+#check HasseJump.CountingPosition.Flat.limit
+#print axioms HasseJump.CountingPosition.Flat.limit
+#check HasseJump.CountingPosition.Flat.clip
+#print axioms HasseJump.CountingPosition.Flat.clip
+#check HasseJump.CountingPosition.Flat.clip_answer
+#print axioms HasseJump.CountingPosition.Flat.clip_answer
+#check HasseJump.CountingPosition.Flat.four_code
+#print axioms HasseJump.CountingPosition.Flat.four_code
+#check HasseJump.CountingPosition.Flat.clip_code
+#print axioms HasseJump.CountingPosition.Flat.clip_code
+#check HasseJump.CountingPosition.Flat.clip_time
+#print axioms HasseJump.CountingPosition.Flat.clip_time
+#check HasseJump.WeightedCNF.CallTable.normalize
+#print axioms HasseJump.WeightedCNF.CallTable.normalize
+#check HasseJump.WeightedCNF.CallTable.positions_iff
+#print axioms HasseJump.WeightedCNF.CallTable.positions_iff
+
 section CallTableAudit
 open HasseTreedepth Param HasseJump.WeightedCNF
 
 example {M : CostModel} {P : Problem} {T U : ParamProblem}
     {qs : P.base.I → List T.I} (r : CallTable M P T qs) (R : TTReduction M T U) :
     CallTable M P U (fun x => ((qs x).map R.queries).flatten) := r.substitute R
+
+open HasseJump.CountingPosition.Flat in
+example (q : HasseJump.AnchorOrder.Four × ℕ) :
+    target.answer (clip q) = target.answer q ∧ csize (clip q) ≤ 16*(target.size q+1)^2 :=
+  ⟨clip_answer q,clip_code q⟩
 
 example (k : ℕ) : DepthCode (Fin k × List (List Bool)) :=
   (DepthCode.fin k).pair DepthCode.bool.list.list
@@ -593,8 +617,8 @@ end BinaryMailAudit
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if current != 154 || companion != 30 || proofs != joint.length || declarations == 0 then
-    throwError "Expected 154 local, 30 companion and 26 joint modules, found {current}, {companion}, {proofs}"
+  if current != 156 || companion != 30 || proofs != joint.length || declarations == 0 then
+    throwError "Expected 156 local, 30 companion and 26 joint modules, found {current}, {companion}, {proofs}"
   IO.println s!"local={current} companion={companion} joint={proofs} declarations={declarations}"
 
 open HasseJump.WeightedCNF in

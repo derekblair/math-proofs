@@ -52,6 +52,14 @@ def vote(rows):
 def sample(target, count, stats):
     n, mat = target[0]
     qs = [(target, j) for j in range(n*n+3)] + [(target, 0)]
+    # The supplied vertex order, deletion list and optimum are retained.
+    assert measure(target)[0] <= 12*(n+1)**2
+    for j in [0, n*n, n*n+1, n*n+2, 1 << 64, 1 << 4096]:
+        clipped = min(j, n*n+1)
+        assert (count >> j) & 1 == (count >> clipped) & 1
+        assert measure((target, clipped))[0] <= 16*(n+1)**2
+        stats['position tests'] += 1
+        stats['clipped'] += j != clipped
     mid, ns = expand(qs, transformed, stats)
     last, ms = expand(mid, recoded, stats)
     assert measure(mid)[0] > 2**64
