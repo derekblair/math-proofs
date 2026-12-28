@@ -28,7 +28,7 @@ theorem spread_spec (hu : u ≤ v) (hs : (i+n)*v ≤ b.size) (m : ℕ) :
   | succ n ih =>
     have ha : i+(n+1) = i+1+n := by omega
     rw [ha] at hs
-    obtain ⟨e,r,hp⟩ := ih hs
+    obtain ⟨e,r,hp⟩ := ih (i := i+1) hs
     have hl : i*v+v ≤ (i+1+n)*v := cell_end v (by omega)
     have hb := (hl.trans hs).trans_eq e.size.symm
     obtain ⟨f,hx,hq⟩ := cell_spec hu hb m

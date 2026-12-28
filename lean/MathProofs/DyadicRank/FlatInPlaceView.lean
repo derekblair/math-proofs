@@ -16,7 +16,7 @@ theorem view_exists (h : k+n ≤ b.size) : ∃ u : Bank, u.size = n ∧ Slice k 
   intro j hj
   rw [hu] at hj
   have hb : k+j < b.size := by omega
-  simp [u,Array.getElem?_ofFn,hj,Array.getElem?_eq_getElem hb]
+  simp only [u,Array.getElem?_ofFn,dite_eq_left hj,Array.getElem?_eq_getElem hb,Option.getD_some]
 
 theorem retabled_of (hm : m ≤ s) (h : ∀ j < s, q.len j = if j < m then a.len j else 0) :
     Retabled a q m := by
