@@ -43,7 +43,7 @@ theorem Data.mixed_cubic (p : Data A L D) (b : (L y).card = 3) (no : ¬ A.Adj x 
     have e := (mem_neighbors.mp k).2
     split
     · exact Nat.succ_le_succ (high u (mem_neighbors.mpr ⟨‹u ∈ D›,e⟩))
-    rw [out u ‹u ∉ D› e.ne.symm (fun eq => no (eq ▸ e)),add_zero]
+    simpa only [add_zero] using (out u ‹u ∉ D› e.ne.symm (fun eq => no (eq ▸ e))).ge
   have eq : (neighborsIn A univ x).filter (· ∈ D) = neighborsIn A D x := by
     ext u
     simp only [mem_filter,mem_neighbors,mem_univ,true_and,and_comm]
