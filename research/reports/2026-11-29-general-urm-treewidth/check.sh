@@ -1031,6 +1031,16 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMOfferPorts \
         URMAlignLayout \
         URMAlignRead \
+        URMSlotTables \
+        URMSlotSweep \
+        URMSlotNamed \
+        URMOfferFilter \
+        URMPeakFrame \
+        URMPeakTrip \
+        URMPeakServe \
+        URMPeakNest \
+        URMAlignChild \
+        URMAlignMerge \
         URMDecisionAdmission \
         URMDecisionSolver \
         URMSerialExact \
