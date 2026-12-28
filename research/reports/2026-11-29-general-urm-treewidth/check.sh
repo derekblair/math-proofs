@@ -1048,6 +1048,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPeakFrame \
         URMPeakTrip \
         URMPeakServe \
+        URMInsideStage \
+        URMInsideRoute \
+        URMInsidePair \
         URMPeakNest \
         URMAlignAuto \
         URMAlignFilter \
@@ -1061,6 +1064,13 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPeakGrowth \
         URMDirectKey \
         URMDirectBack \
+        URMReloadPorts \
+        URMReloadRead \
+        URMReloadPacket \
+        URMReloadStart \
+        URMReloadGroup \
+        URMReloadSweep \
+        URMDirectTrip \
         URMDecisionSweep \
         URMDecisionSolver \
         URMSerialExact \

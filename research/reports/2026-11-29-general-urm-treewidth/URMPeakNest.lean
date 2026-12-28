@@ -1,5 +1,5 @@
 import URMPeakTrip
-import URMPeakServe
+import URMInsidePair
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Emit.Feed.Peak
 open Stream.Returns (Head)
@@ -17,7 +17,7 @@ pass again. Feeder.metered_eq gives exactly the same right input back.
 The current left copy stays in the enclosing passCut charge. -/
 def nestedCut (i j : ℕ) (bs cs xs ys : List Bool) :=
   cells a + tripCut (cs.length+ys.length)
-    (fun k => tripCut 0 (pairCells a i j k) cs ys) bs xs
+    (fun k => tripCut 0 (checkedCells a i j k) cs ys) bs xs
 
 include ha in
 theorem unaryCut_le (i : ℕ) (us : List (Program.State b))
@@ -38,13 +38,13 @@ theorem nestedCut_le (i j : ℕ) (us vs : List (Program.State b))
         (TableTape.pack us ++ xs) (TableTape.pack vs ++ ys) ≤
       cells a+xs.length+ys.length+2*(tableLimit b+loadLimit b)+1 := by
   let Y := TableTape.pack vs ++ ys
-  let inner := fun k => tripCut 0 (pairCells a i j k) (Frame.marks b) Y
+  let inner := fun k => tripCut 0 (checkedCells a i j k) (Frame.marks b) Y
   let r := frameLimit b Y.length + (2*loadLimit b+1)
   have parked : (Frame.marks b).length+Y.length ≤ r :=
     (frameLimit_live vs ys).trans (Nat.le_add_right _ _)
   have visit (u : Program.State b) (h : u ∈ us) : inner (encodeKey u) ≤ r :=
-    tripCut_le 0 (2*loadLimit b+1) (pairCells a i j (encodeKey u)) vs hv (Nat.zero_le _)
-      (fun v g => pairCells_le a ha i j u v (hu u h) (hv v g)) ys
+    tripCut_le 0 (2*loadLimit b+1) (checkedCells a i j (encodeKey u)) vs hv (Nat.zero_le _)
+      (fun v g => checkedCells_le a ha i j u v (hu u h) (hv v g)) ys
   have tr := tripCut_le _ r inner us hu parked visit xs
   have left := frameLimit_le us hu lu xs
   have right := frameLimit_le vs hv lv ys
