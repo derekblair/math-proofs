@@ -233,13 +233,14 @@ class Replay(seq.Interpreter):
         return self.answer
 
 
-def evaluate(m, s, r, code, bank, stats, *, positions=None):
+def evaluate(m, s, r, code, bank, stats, *, positions=None, return_tapes=False):
     k = (m+1)**2
     c, b = 1+s+k, m*(s+2)
     h = r*r+2*r+(2*r+1)*(c+m)
     ref = Replay(m, s, (code+[0]*h)[:h], r)
     head = Counter()
-    forward.evaluate(ref, forward.Cursor(code), forward.Cursor(bank), head, positions=positions)
+    program, sockets = forward.Cursor(code), forward.Cursor(bank)
+    forward.evaluate(ref, program, sockets, head, positions=positions)
     assert ref.blocks == r and ref.pending is None
     rows = (3*r+1)*m+r*r
     gates = ref.gates+head["blend_gates"]+r  # one skip inversion per block
@@ -251,6 +252,8 @@ def evaluate(m, s, r, code, bank, stats, *, positions=None):
     stats.update(solves=1, blocks=r, empty=r == 0, short_code=len(code) < h,
                  short_bank=len(bank) < b, gates=gates, arithmetic_extra=ref.extra,
                  total_extra=total, reads=head["reads"], writes=head["writes"])
+    if return_tapes:
+        return ref.answer, list(program.src), list(sockets.src)
     return ref.answer
 
 

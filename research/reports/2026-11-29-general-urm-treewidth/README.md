@@ -912,9 +912,11 @@ the same task.
   [program scan](URMExtentRead.lean) recovers the instruction count
   in unary, with at most $39T+3$ operations on a complete $T$-bit
   program. It restores all bits. The [block loop](URMExtentDrive.lean)
-  moves one mark per instruction. The [session](URMExtentSession.lean)
-  gives the initial solve's returned clock to every conditioned
-  probe. Each [probe](URMExtentPlay.lean) returns an equal clock.
+  moves one mark per instruction. The [session](URMExtentThread.lean)
+  splits the edge marks once on guard success. Each step of the
+  chosen [decision loop](URMExtentWalk.lean) consumes one of
+  these marks and passes the returned clock, program and original
+  bank to the next [probe](URMExtentPlay.lean).
   The [named program](URMExtentNamed.lean) supplies the exact
   length identity used in the proof. The [solver statement](URMExtentSolver.lean)
   retains the optimum, size histogram and restricted inverse laws.

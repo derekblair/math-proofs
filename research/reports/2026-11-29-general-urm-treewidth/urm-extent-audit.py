@@ -165,21 +165,24 @@ def walks():
     spec = spec_from_file_location("index", Path(__file__).with_name("urm-serial-index-audit.py"))
     index = module_from_spec(spec)
     spec.loader.exec_module(index)
-    evaluate = index.serial.evaluate
+    evaluate, walk, changed = index.serial.evaluate, index.walk, index.changed
+    cursor = index.serial.forward.Cursor
     totals = Counter()
-    current, clock, restored = None, None, None
+    current, clock, restored, sockets = None, None, None, None
+    choices = bytearray()
 
     def solve(m, s, expected, program, bank, stats):
-        nonlocal current, clock, restored
+        nonlocal current, clock, restored, sockets
         if current is not stats:
-            assert not stats["solves"]
+            assert not stats["solves"] and not choices
             current = stats
-            clock, pending, saved, _, work = measure(
-                bytearray([1])*(s-1), bytearray([1])*m, program)
+            edges, split = spread(bytearray([1])*m, choices)
+            clock, pending, saved, _, work = measure(bytearray([1])*(s-1), edges, program)
             restored = list(reversed(saved))
             assert not pending and restored == program
             assert work <= 39*len(program)+3
-            totals.update(walks=1, recovery=work)
+            totals.update(walks=1, recovery=work, split=split)
+            stats.update(split=split, recovery=work)
         assert len(clock) == expected and restored == program
         before = totals["tick"]
 
@@ -187,20 +190,63 @@ def walks():
             nonlocal clock
             past = bytearray()
             while clock:
-                assert clock.pop() == 1
+                mark = clock.pop()
+                assert mark == 1
                 totals["tick"] += 5
                 yield len(past)
                 past.append(1)
             totals["tick"] += 1
             clock = past
 
-        result = evaluate(m, s, len(clock), restored, bank, stats, positions=positions())
+        result, restored, back = evaluate(m, s, len(clock), restored, bank, stats,
+                                          positions=positions(), return_tapes=True)
+        assert restored == program and back == bank
+        if stats["solves"] == 1:
+            sockets = back
+        else:
+            release = cursor(back)
+            release.release(m*(s+2))
         assert clock == b"\1"*expected
         assert totals["tick"]-before == 5*expected+1
+        stats.update(tick=totals["tick"]-before)
         totals.update(solves=1, steps=expected)
         return result
 
-    with patch.object(index.serial, "evaluate", solve):
+    def condition(s, raw, q, d, stats):
+        nonlocal sockets
+        assert current is stats and sockets == raw
+        src = cursor(sockets)
+        width = len(q)*(s+2)
+        conditioned = changed(s, src.draw(width), q, d, stats)
+        src.rewind(width)
+        sockets = list(src.src)
+        assert sockets == raw
+        return conditioned
+
+    def decide(q, d, rank, value, probe, stats):
+        assert current is stats
+        m = len(q)
+
+        def positions():
+            i = 0
+            while choices:
+                mark = choices.pop()
+                assert mark == 1
+                stats["pops"] += 3
+                yield i
+                i += 1
+            stats["pops"] += 1
+
+        result = walk(q, d, rank, value, probe, stats, positions=positions())
+        r = len(clock)
+        extra = stats["split"]+stats["recovery"]+stats["tick"]+stats["pops"]
+        assert extra == stats["recovery"]+(m+1)*(5*r+1)+10*m+2
+        assert extra <= 39*(len(restored)+(m+1)*(r+2))+3
+        totals.update(pops=stats["pops"], increment=extra)
+        return result
+
+    with (patch.object(index.serial, "evaluate", solve),
+          patch.object(index, "walk", decide), patch.object(index, "changed", condition)):
         index.routed()
     assert totals["walks"] == 68 and totals["solves"] == 196
     print("Recovered clocks in both directions", totals)

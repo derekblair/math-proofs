@@ -3167,16 +3167,21 @@ $$
 
 Here the sum fits $7(T-P)$ and $P+r\le T$. The
 [named handoff](URMExtentNamed.lean) supplies the exact length
-identity. On guard rejection the [session](URMExtentSession.lean)
-skips the scan. Otherwise one mark moves per [block](URMExtentDrive.lean),
-rebuilding the instruction tape of marks for $5r+1$ per solve.
-Each [probe](URMExtentPlay.lean) takes the initial solve's
-returned marks and returns equal marks. The functional session
-shares that argument across probes. Physical reuse between
-calls is a separate wiring obligation.
+identity. On guard rejection the [session](URMExtentThread.lean)
+skips the scan. Otherwise split the $m$ edge marks for $7m+1$.
+Use one copy for recovery. The other controls the chosen
+[decision loop](URMExtentWalk.lean) for $3m+1$, including
+the final stop test. One mark moves per [block](URMExtentDrive.lean),
+rebuilding the instruction counter for $5r+1$ per solve.
+The [probe](URMExtentReuse.lean) returns the clock, program
+and original bank. Both [unranking](URMExtentDown.lean) and
+[ranking](URMExtentUp.lean) pass those three results to the
+next step. Induction on the remaining decision marks gives
+the earlier serial trace, the three restored input tapes and
+an increase of $j(5r+1+3)+1$ for $j$ remaining probes.
 
 The [increment](URMExtentPrice.lean) for the passing branch
-is $C_T+(m+1)(5r+1)$. It fits 39 times the old serial invoice
+is $C_T+(m+1)(5r+1)+10m+2$. It fits 39 times the old serial invoice
 plus three, since that invoice includes $T$ and $(m+1)(r+2)$.
 Two further increases of five in the common degree cover the
 increment [in either direction](URMExtentUniform.lean).
@@ -3228,8 +3233,10 @@ one-bit neighbours of each. Thirteen assembled programs had
 50,690,289 against 98,902,362. On the four serial test trees
 the restored code and returned marks drove 68 walks, 196 solves
 and 27,168 blocks with 34 round trips. Recovery cost 35,845,712
-and the block clocks cost 136,036. This replay passes the
-returned counter on to the next evaluation and uses the earlier
+and the block clocks cost 136,036. Edge splits cost 964 and
+decision pops with end tests cost 452, giving 35,983,164 in
+total. This replay passes the returned clock, program and
+original bank on to the next evaluation and uses the earlier
 serial arithmetic and family oracle.
 
 The [memory replay](urm-memory-audit.py) tested every initial word

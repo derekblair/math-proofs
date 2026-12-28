@@ -4660,19 +4660,22 @@ program. Writing $T=T(r)$, the charge is
 since the sum fits $7(T-P)$ and $P+r\le T$.
 
 The assembled program has exactly the required length. Guard
-rejection skips the scan. Otherwise each instruction moves one
-mark, returning the unary counter for $5r+1$ per solve. The
-initial solve's returned counter is the common input to all
-conditioned probes. Each probe returns an equal counter. This
-gives the earlier serial session, hence the same optimum,
-histogram and restricted inverse laws under the same hypotheses.
-The added charge for either direction is
-$C_T+(m+1)(5r+1)$. It is at most 39 times the old serial
+rejection skips the scan. Otherwise split the $m$ edge marks
+for $7m+1$. Supply one copy to recovery and the other to the
+chosen decision loop. Each instruction moves one mark, returning
+the unary instruction counter for $5r+1$ per solve. Each
+decision consumes one edge mark and uses the counter, program
+and original bank returned by the preceding solve. Induction
+on the remaining edge marks gives the same serial trace in
+both directions, with all three input tapes restored. The
+decision marks cost $3m+1$ including the final stop test.
+This preserves the optimum, histogram and restricted inverse
+laws under the earlier hypotheses. The added charge is
+$C_T+(m+1)(5r+1)+10m+2$. It is at most 39 times the old serial
 invoice plus three because that invoice contains $T$ and
 $(m+1)(r+2)$. Ten further powers of $R$ suffice. The typed
 pin layout, rewind and release still use natural lengths.
-Physical routing of the unary inputs and reuse between probes
-remain open.
+Physical routing of the unary inputs and returned tapes remains open.
 
 The unit per visit leaves work unmeasured. Outside the serial
 passes the circuits still assume fixed positions, free wiring and fan-out.
@@ -4998,7 +5001,8 @@ neighbours of each. On thirteen assembled programs the scan
 restored 2,535,957 bits and recovered 3,099 instructions for
 50,690,289 units. The returned counters then drove a separate
 replay of the 68 serial walks above, covering 27,168 blocks
-and all 34 round trips. These checks reuse the earlier
+and all 34 round trips. Recovery and both unary loops in
+these walks cost 35,983,164 units. These checks reuse the earlier
 producer, serial arithmetic and family comparisons.
 
 A further replay evaluated the canonicalization circuit on all

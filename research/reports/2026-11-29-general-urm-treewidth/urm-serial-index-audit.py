@@ -176,7 +176,7 @@ def fields():
     print("Packed fields", stats)
 
 
-def walk(q, d, rank, value, probe, stats):
+def walk(q, d, rank, value, probe, stats, *, positions=None):
     m = len(q)
     marker = pulse.Tape(())
     for _ in range(m):
@@ -188,7 +188,7 @@ def walk(q, d, rank, value, probe, stats):
             target.put(b)
     word = gate.wires(m+1, 0 if rank else value)
     before = stats["move_extra"]
-    for i in range(m):
+    for i in (range(m) if positions is None else positions):
         t = IndexTapes()
         hot = marker.advance(m)
         u, v, held = t.prepare(hot, q, d)
