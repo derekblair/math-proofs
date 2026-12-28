@@ -106,4 +106,33 @@ theorem gaps_exact {limit n : ℕ} {xs : Ranges} (ok : count limit xs = some n) 
   rw [mem]
   simp only [Nat.zero_le,true_and,Contains,perm.mem_iff]
 
+/-- A separated schedule needs no further sort to obtain the other
+half of the run. In particular we can recover the union of the original
+windows in chronological order by complementing the gaps. -/
+def between (limit : ℕ) (xs : Ranges) := holes limit xs 0 []
+
+private theorem sweep_spaced {lo limit : ℕ} {xs : Ranges} (h : Spaced lo limit xs)
+    (hi total : ℕ) : ∃ n, sweep limit xs lo hi total = some n := by
+  induction xs generalizing lo hi total with
+  | nil => exact ⟨total,rfl⟩
+  | cons x xs ih =>
+    obtain ⟨a,b⟩ := x
+    rw [Spaced] at h
+    have next : Spaced a limit xs := h.2.2.2.weaken (by omega)
+    have valid : lo ≤ a ∧ a ≤ b ∧ b ≤ limit := ⟨h.1,h.2.1.le,h.2.2.1⟩
+    obtain ⟨n,ok⟩ := ih (lo := a) (hi := max hi b) (total := total + (b - max hi a)) next
+    refine ⟨n,?_⟩
+    rw [sweep,ite_eq_left valid,ok]
+
+theorem Spaced.between_exact {limit : ℕ} {xs : Ranges} (h : Spaced 0 limit xs) :
+    Spaced 0 limit (between limit xs) ∧
+      ∀ i, Contains (between limit xs) i ↔ i < limit ∧ ¬ Contains xs i := by
+  obtain ⟨_,ok⟩ := sweep_spaced h 0 0
+  obtain ⟨ys,run,space,mem⟩ := (holes_aux xs ok 0).2
+  have eq : between limit xs = ys := run []
+  rw [eq]
+  refine ⟨space,?_⟩
+  intro i
+  rw [mem,and_iff_right (Nat.zero_le i)]
+
 end HasseCounting.Stack.Replay.Batch.Issued
