@@ -825,3 +825,23 @@ The 2,512 fixed cutoffs produced 488 fallbacks. The 3,753 adaptive probes produc
 ### Reusable gates
 
 [The gate replay](jump_gate_replay.py) compares a direct numerical reader with separately compiled lines. Its 84 packets include 72 synthetic directories and 12 small directed star cases. It checks 38,556 gates in 3,404 comparisons over 16,869 frames, with 192 low-precision and 84 overlong-prefix tests. The stars use a custom four-state directory. Their 2,196 prefix histograms agree with permutation enumeration. There are 36 matrix index round trips including 12 nonzero ranks. The full palette domain is never materialized.
+
+## Tranche 72 replays
+
+**PARTIAL and UNVERIFIED.** Run the linked scripts with `python3 -B`, default arguments and assertions enabled. The [proof map](../../../lean/docs/hasse-jump.md#tranche-72-drafts) describes the Lean drafts. The [handoff](../../../VERIFY-196.md#tranche-72-checks) records the checks pending on bakkie. The Python comparisons exercise finite mathematical models independently of Lean elaboration and the cost proofs.
+
+### Component boundaries
+
+[The district replay](jump_district_replay.py) compares the local table with elimination on 140 orders including 116 disconnected ones. It counts all 1,699,039 key occurrences including 1,681,836 repeats, then updates equal keys together. The 283 width probes take 1,572 rounds. Six tiny rounds are checked against the full ordered product and 18 against literal products on distinct keys. On guard failure the replay checks the initial report. Preservation of every success of the earlier adaptive procedure is a separate Lean claim.
+
+Including arithmetic controls, 253 of 780 power tests failed. Of the 413 cases meeting the sufficient component condition, 64 were outside the corresponding order-size condition. The script also checks 386 instances of the family bound and 135 division thresholds. The large numerical controls construct no decompositions.
+
+### One answer list
+
+[The flat replay](jump_flat_replay.py) checks 341 shapes, 162,723 replies and 1,449,012 sampled cells, including missing and surplus entries. Seven counting batches supply 433 question occurrences and 49,621 positions. The second reduction uses 98,388 subqueries with 429 empty rows and 24,598 triples. Altered answers changed six of the 15 arithmetic quotients. These comparisons test layout and recovery, with genuine answers supplied independently.
+
+### Bicliques and mixed signed batches
+
+[The biclique replay](jump_biclique_replay.py) checks the two width inequalities on 408 naturally numbered orders up to five vertices. Elimination width equals the maximum balanced biclique side in 397 of them. The upper bound uses the displayed expression palette. The replay checks 426 decompositions over 7,470 cuts, including 274 cuts with outside contacts and 43 forks where both interiors are nonempty. Ten path and star controls reach 96 edges. Four complete bipartite examples show what can fail if the threshold is one too small.
+
+The signed control uses a schedule from the test expression. The Lean draft constructs its own schedule from the order. Across 184 orders and 736 templates the replay checks 53,967 distinct prefixes against permutation enumeration, including 23,871 zero counts, and 1,719 index round trips. The 44 mixed batches on at most three vertices include 14,560 matrix requests with 14,503 rejections and 202 index requests with 88 rejections. They cover short and long matrices and high zero padding. Each winning required set is counted once, regardless of the number of realizing permutations.

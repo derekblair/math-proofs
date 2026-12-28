@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 71 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-71-draft) covers exact width by two boundaries, recovery on arbitrary Boolean replies and generation of reusable cardinality programs. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 71. The [PDF](paper.pdf) is the 56-page tranche 42 render at `498db6e48144`. Verification and regeneration are [pending on bakkie](../../VERIFY-196.md#tranche-71-checks).
+**Tranche 72 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-72-draft) covers component boundaries, flat counting queries and signed batches with a biclique parameter. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 72. The [PDF](paper.pdf) is the 56-page tranche 42 render at `498db6e48144`. Verification and regeneration are [pending on bakkie](../../VERIFY-196.md#tranche-72-checks).
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 70 draft) | `a26966bc1729a4cc8f73400e7e84dc884d59d504a1705b7159e4c54ee0bbbaa5` |
+| [paper.tex](paper.tex) (tranche 72 draft) | `ffb4b67440a756e3c38c61bb41c765b9ff1376132dc7d3fe6b83e98b07261617` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 28 December 2026, tranche 70 draft, math-proofs PR \#196},
+  note = {Preprint, 28 December 2026, tranche 72 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -540,3 +540,16 @@ The matching obstruction applies to writing an entire table. Finding a single mi
 | `thm:gate-packet` | One compilation of the supplied named expression serves lists of cardinality, ranking, unranking and checked optimum queries. Each list uses one operation. Uniform FPT time includes the palette directory, gates, path matrix and address lists. |
 
 This program specializes a dense grid. Efficient production of the older sparse layout and of the signed packet, FPT expression finding and arbitrary signed weights remain open here. Indices distinguish feasible selections, which can have multiple realizing extensions.
+
+## Tranche 72 draft
+
+**PARTIAL and UNVERIFIED.** The [proof map](../../lean/docs/hasse-jump.md#tranche-72-drafts) lists the Lean modules. See the [finite controls](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-72-replays) and [coordinator checks](../../VERIFY-196.md#tranche-72-checks). The new sections appear in the TeX only.
+
+| Paper label | Scope |
+|---|---|
+| `thm:district-width` | Let $m$ be the largest Hasse component size. With fixed $K,d$, the automatic time bound now covers exact width when $w\le K$ or $m+1\le(w+6)^d$, while retaining the earlier exact cases. The unconditional search has a width-dependent polynomial degree. |
+| `thm:district-writer` | For the whole final list with repetitions, the tree machine has an FPT writer on a family exactly when $(m+1)^{w+1}\le f(w)(n+1)^e$ there. With the specified width factor, the criterion becomes a polynomial bound in $(w+2)^{w+1}+n$. This leaves open the cost of a single minimum-width tape on unrestricted inputs. |
+| `thm:count-flat` and `cor:count-flat` | One nonadaptive list of digit questions has one Boolean reply list. Recovery costs depend only on the source even for malformed replies. Correctness needs genuine replies. Substitution by a decision truth table is characterized by the written size of the resulting list. Executing the reduction in FPT time still assumes an FPT target decider. |
+| `lem:biclique-side` and `thm:biclique-batch` | For least undirected Hasse palette $k$ and largest balanced biclique side $s$, the draft combines the [Gurski–Wanke width bound](https://doi.org/10.1007/3-540-40064-8_19) with signed separator programs. The order, weights and a mixed batch suffice to obtain both a reusable packet and the answers in FPT time in $k\max(1,s)$. |
+
+The signed indices distinguish optimal required subsets. A realizing linear extension can have extra negatively weighted bumps. The result gives a palette-only bound when one fixed balanced biclique is excluded. General signed weights with the palette as sole parameter and FPT expression discovery remain open.

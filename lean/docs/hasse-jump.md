@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 71.** The [current drafts](#tranche-71-drafts) cover two-boundary width search, total recovery costs for Boolean replies and a compiler for reusable cardinality queries. See the [coordinator handoff](../../VERIFY-196.md#tranche-71-checks). The last completed library audit covers tranche 21. The TeX includes tranche 71 and the PDF remains at tranche 42.
+**PARTIAL and UNVERIFIED, tranche 72.** The [current drafts](#tranche-72-drafts) cover width search by component, one list of counting queries and signed batches with a biclique parameter. See the [coordinator handoff](../../VERIFY-196.md#tranche-72-checks). The last completed library audit covers tranche 21. The TeX includes tranche 72 and the PDF remains at tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -1350,3 +1350,44 @@ The namespace is `HasseJump.Clique.Verifier.Sparse.Dense.Reader.Gates`. This is 
 | [AnnotationGateBatch](../MathProofs/HasseJump/AnnotationGateBatch.lean) | `build_time` charges generation and packet size. `all_batches` gives one compilation per query list. `histogram`, `indices` and `answers_eq` transfer the earlier interpretation to positive palettes, with validity and coverage required for the semantic claims. |
 
 Efficient generation of the earlier sparse and signed packet formats, fixed-parameter discovery of a minimum palette and arbitrary signed weights remain open.
+
+## Tranche 72 drafts
+
+**PARTIAL and UNVERIFIED.** See [the three audits](../../VERIFY-196.md#tranche-72-checks), [finite replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-72-replays) and [paper labels](../../preprints/hasse-jump-treewidth/README.md#tranche-72-draft). All machine bounds below await a fresh build.
+
+### Boundary words in one component
+
+In `HasseJump.Frontier.Exact.District`, let $m$ be the largest Hasse component size, $w$ the treewidth and $n$ the order size. Both words come from one original component. The active interior may still extend over more than one component.
+
+| Sources | Argument |
+|---|---|
+| [BagDistrictKeys](../MathProofs/HasseJump/BagDistrictKeys.lean), [BagDistrictSplit](../MathProofs/HasseJump/BagDistrictSplit.lean) and [BagDistrictTable](../MathProofs/HasseJump/BagDistrictTable.lean) | `Located` relates a region to a key. The split reuses [`Slices.parts`](../MathProofs/HasseJump/BagSlicesTable.lean). When the old boundary is empty the left child can start in a different component. The right child advances its threshold. `present` gives the table invariant. |
+| [BagDistrictMinimum](../MathProofs/HasseJump/BagDistrictMinimum.lean), [BagDistrictCost](../MathProofs/HasseJump/BagDistrictCost.lean) and [BagDistrictRun](../MathProofs/HasseJump/BagDistrictRun.lean) | `least_eq` and `bestTape_spec` give the cutoff result. `cutoff_time` accounts for enumeration, both local indices and the rounds of the table. |
+| [BagDistrictTime](../MathProofs/HasseJump/BagDistrictTime.lean) | `automaticJoint_spec` gives the jump result and a minimum-width decomposition with $2n+1$ records. In `automaticJoint_time` the component term is $(m+1)^{5(w+1)+1}$. |
+| [BagDistrictGuard](../MathProofs/HasseJump/BagDistrictGuard.lean), [BagDistrictGuardCost](../MathProofs/HasseJump/BagDistrictGuardCost.lean) and [BagDistrictRange](../MathProofs/HasseJump/BagDistrictRange.lean) | `shrink_eq` implements a power test by division. `guarded_time` keeps the automatic time bound. For fixed $K,d$, `guarded_exact` gives exact width if $w\le K$ or $m+1\le(w+6)^d$. `preserves_exact` covers all earlier successes via the adaptive fallback. |
+| [BagDistrictBank](../MathProofs/HasseJump/BagDistrictBank.lean), [BagDistrictWriter](../MathProofs/HasseJump/BagDistrictWriter.lean) and [BagDistrictFPT](../MathProofs/HasseJump/BagDistrictFPT.lean) | Put $D=(m+1)^{w+1}$. On a family, `uniform_iff` and `writer_iff` relate activation at one fixed degree and writing the full table on the tree machine to polynomial growth of $D$ in $(w+2)^{w+1}+n$. With arbitrary width factors `fpt_iff` requires $D\le f(w)(n+1)^e$. `joint_of_demand` gives sufficiency for the joint report in every model. `slices_poly` allows a separate degree at each width. |
+
+The lower bounds charge the complete list with repetitions. The automatic time bound for a single minimum-width tape on all orders remains open.
+
+### One list of binary decisions
+
+| Sources | Argument |
+|---|---|
+| [CountingLayout](../MathProofs/HasseJump/CountingLayout.lean) and [CountingLayoutCost](../MathProofs/HasseJump/CountingLayoutCost.lean) | `CountingPosition.Flat.layout_flatten` and `restore_flatten` recover the row boundaries by prefix sums. `restore_time` charges reads by the generated indices. Absent bits give false and trailing bits are unused. |
+| [CountingWordTable](../MathProofs/HasseJump/CountingWordTable.lean) and [CountingFlat](../MathProofs/HasseJump/CountingFlat.lean) | `WeightedCNF.WordTable` charges written question code separately from target size and parameter. `JumpReduction.flat_table` supplies this interface with at most $Q$ questions of total code size at most $Q(2Q+5)$ for original question code size $Q$. Caller time and written result size are bounded on every reply list. Genuine replies give the count. |
+| [CountingSubstitute](../MathProofs/HasseJump/CountingSubstitute.lean) and [CountingReplace](../MathProofs/HasseJump/CountingReplace.lean) | `WordTable.evaluate_correct` and `evaluate_time` restore the rows for a second truth table. `row_overhead` counts two units per row including empty rows. `substitute_iff` requires an FPT bound on the written concatenation on actual source inputs. `substitute_of_size` supplies it from a bound in the new target's measure. |
+| [JumpStarFlat](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarFlat.lean) | Joint with the pinned PR #194, `JumpStar.Matrix.sharp_flat` gives the same list for every guarantee. The execution in `WordTable.run` retains the answers and the source word and assumes an FPT target decider. |
+
+### Signed queries from the order
+
+In `HasseJump.Clique.Biclique`, $k$ is the least undirected Hasse palette and $s$ the largest balanced biclique side, zero for an edgeless graph. The machine receives the numbered order, signed binary weights and queries. The proof alone uses a minimum expression.
+
+| Sources | Argument |
+|---|---|
+| [CliqueBagJoin](../MathProofs/HasseJump/CliqueBagJoin.lean) and [CliqueBagCut](../MathProofs/HasseJump/CliqueBagCut.lean) | `attach` and `combine` join covered regions with copies of a root bag. At threshold $d=\max(1,s)$, each colour contributes at most $d$ local vertices or at most $d$ outside neighbours. `rim_small` bounds the interface by $kd$. |
+| [CliqueBagStep](../MathProofs/HasseJump/CliqueBagStep.lean) and [CliqueBagWidth](../MathProofs/HasseJump/CliqueBagWidth.lean) | Sibling interiors have no cross edge. `step` combines at most three interfaces. `build` follows the expression and `hasse` applies the Gurski–Wanke bound at the least palette. |
+| [CliqueBagSide](../MathProofs/HasseJump/CliqueBagSide.lean) | `companions` puts all opposite vertices into a deepest home bag. With $p=k\max(1,s)$, `sandwich` gives $s\le w\le 3p-1$. |
+| [CliqueSignedBatch](../MathProofs/HasseJump/CliqueSignedBatch.lean) and [CliqueSignedRead](../MathProofs/HasseJump/CliqueSignedRead.lean) | `ask_value` counts winning required sets in row-major order. `member_iff` checks a full matrix and `valid_iff` checks a binary index. `round_trip` and `output_spec` recover a matrix and a realizing extension. |
+| [CountPreparationTime](../MathProofs/HasseJump/CountPreparationTime.lean), [CliqueSignedCost](../MathProofs/HasseJump/CliqueSignedCost.lean) and [CliqueSignedExport](../MathProofs/HasseJump/CliqueSignedExport.lean) | `Targets.post_time` and `prepared_size` charge shared preparation. `signed_fpt` runs a mixed batch. `deliver_time` and `deliver_fpt` also return the packet, charging running time and written size together. `pts_reply` permits reuse. |
+
+Each index represents a distinct optimal required set. Several extensions can realize one set and extra bumps can have negative weights. The bound gives palette FPT on families excluding a fixed balanced biclique. The general palette-only signed bound, efficient generation of the earlier sparse and signed formats and FPT discovery of a minimum expression remain open.
