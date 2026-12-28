@@ -943,6 +943,16 @@ remaining proofs specialize this result to live pins, compression
 and a resized join. All four statements and queries remain. The
 effect on the dependency report awaits a fresh bakkie run.
 
+The [canonical sign recount](URMForestRankCheck.lean) connects
+these draft statements to the join circuit. For a successful
+trial, count distinct live ranks in its final key. Subtract this
+count from the merged code length and use the parity of the
+difference in place of the emitted sign. The draft gives equality
+of the entire ordered join list, with multiplicities. The
+[focused log check](urm-repair-log.py) includes the resize,
+canonicalization and four new conclusions. These remain
+**UNVERIFIED**.
+
 [Producer.readProgram](URMProducerInput.lean) takes the width,
 weight bound exponent, node, vertex and edge counts and one bit list.
 The [tree reader](URMProducerReader.lean) reads the operations, slot
@@ -1343,6 +1353,40 @@ The [measured input reader](URMIndexInput.lean) supplies the
 The [counting report](SIGNED-COUNTING.md) gives the access prices.
 Comparison gates remain in the earlier charge.
 
+### Attaching child operands (PARTIAL, Lean UNVERIFIED)
+
+The [cursor](URMAttachFeed.lean) advances one payload for each
+available action and writes directly to the job stacks. At unary
+nodes the [field reader](URMAttachSeeds.lean) loads a child
+operand once per group, even when there are no actions. At joins
+[stage](URMAttachStage.lean) the right operands with one marker
+per word. For each restored left operand, [scan](URMAttachScan.lean)
+one word per inner group and rewind the consumed prefix. The
+[outer loop](URMAttachJoin.lean) uses that restored stack for
+the next left operand. The [live bits](URMAttachSpace.lean)
+on the two right stacks together fit the right child's table
+extent, apart from fixed ports.
+
+On arbitrary inputs the cursor still charges for visited actions
+after the last payload. For generated descriptions the [ordered keys](URMAttachKeys.lean)
+agree with the producer after every collection. The
+[group counts](URMAttachGroups.lean) therefore match the child
+row counts. [Induction on the outline](URMAttachAligned.lean)
+gives [exhaustion](URMAttachFull.lean) of every payload stream,
+including at joins. This holds on [released descriptions](URMAttachReleased.lean)
+with an arbitrary suffix.
+
+The [transition](URMAttachStep.lean) and [run](URMAttachRun.lean)
+return the same state and prior counters. The [added work](URMAttachTrace.lean)
+is at most $(12+9W_{\rm op})L_{\rm desc}+8S_{\rm job}$. The
+[local allowance](URMAttachAllowance.lean) uses the action
+headers. The [subtree inequality](URMAttachBound.lean) reserves
+eight units per returned table bit, so each right child pays for
+staging just once. The [linker](URMAttachLink.lean) and
+[input reader](URMAttachInput.lean) feed the [signed solver](URMAttachSolver.lean).
+The [new allowance](URMAttachBudget.lean) fits the same exponent
+in [both walks](URMAttachUniform.lean).
+
 ### Generating rank codes in order (PARTIAL, Lean UNVERIFIED)
 
 At an insertion or join the [layout](URMCodeLayout.lean) keeps
@@ -1622,8 +1666,8 @@ gives the formulas.
 
 The full bit-time proof remains written only. Open costs include
 routing and controlling the delivery of fields to the stacks, building
-payload and action lists, attaching tasks to child rows, storing the
-delivered entries, physical access to other stacks, buffers in all three readers,
+payload and action lists, storing released entries, delivering
+operand words to ports, physical access to other stacks, buffers in all three readers,
 routing dimension words, dispatch on decoded counts,
 indexed buffer access, other list and call stack operations, constructing circuits for decoded dimensions,
 wiring and fan-out. Other loops, routing inputs, local values,
@@ -1631,7 +1675,8 @@ remaining constant banks, variable-length transfers and storage
 also need bit implementations and bounds.
 The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
 includes the stack writer, scratch tapes, waiting tape, local job
-stacks, insertion tape, terminal scan and revised walk bounds. The
+stacks, insertion tape, terminal scan, child attachment, canonical
+sign recount and revised walk bounds. The
 coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending.
 
@@ -1639,7 +1684,11 @@ at `e37729abd600` before these edits. A new render is pending.
 
 The [projection](urm-projection-audit.py), [guard and score](urm-matching-audit.py)
 and [rank](urm-reindex-audit.py) tests include tied values, repeated
-pins, disabled positions and counter boundaries. The [compression
+pins, disabled positions and counter boundaries. The additional
+join recount compared 2,450 codes on 338 synthetic child pairs.
+Of 552 successes, 224 had negative sign and 256 lost multiple
+values. In 110 cases the same key within a pair had both signs.
+The two enumerators share the numbered scan. The [compression
 audit](urm-compression-audit.py) compared the generated commands
 with an independent adjacency map on 449 cases. All 1,283 removals
 and 1,055 idle rounds agreed. It also checked scalar substitution
@@ -1801,10 +1850,19 @@ small insertions and 2,800 root queries. In each order 2,042
 insertions produced 59 competitions, and the 129 drains returned
 1,983 rows. The node totals were 725,704,251 operations in array
 order and 725,828,971 in gap order. All 13 root queries hit on
-the first probe for a further 6,656 in either order. The revised
-pre-gate sums are 798,121,004 and 798,258,842. The replay shares
+the first probe for a further 6,656 in either order. Before
+attachment the sums are 798,121,004 and 798,258,842. The replay shares
 the producer and register routines and compares each insertion
 with a list scan.
+
+The [attachment replay](urm-attach-audit.py) passed 3,175
+synthetic cases including 590 partial scans. In each order it
+matched all 2,042 delivered pairs against the list oracle and
+checked the program and register trace. The four joins staged
+21 right operands, used 21 left operands and matched 215 pairs.
+Peak right storage was 9,170 bits. Adding 4,094,136 operations
+gives 802,215,140 in array order and 802,352,978 in gap order
+before gates.
 
 Each run of 2,160 groups used 183,277,032 gates. Counting the
 enables took 33,935, advancing the counter 10,368,854, admission

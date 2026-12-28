@@ -196,6 +196,13 @@ preserves equality even with padding. [URMClassProjection](URMClassProjection.le
 combines this with the $g-a$ hidden steps of a full chain of length
 $g$. Thus the left side of `projected_mass` uses the direct sign
 $(-1)^{g-k}$. This labelled calculation assumes the two pin lists.
+The [circuit recount](URMForestRankCheck.lean) moves both the
+loss and the labelled sum to the canonical key of each successful
+join trial. The [pin bijection](URMPinTransport.lean) preserves
+$k$. Replacing the sign by $(-1)^{a-k}$ computed from that key
+and the code gives the same ordered list over any commutative
+ring. Rejected trials contribute no row. Equal keys can have
+different signs, so this comparison takes place before collection.
 The next construction uses their ordered positions instead.
 
 ### Visibility at every level (UNVERIFIED Lean draft)
@@ -2187,6 +2194,72 @@ operand and clock. The root extent is bounded by $S_{\rm job}$.
 The [execution](URMIndexExecute.lean) and [link](URMIndexLink.lean)
 give both prices on the same run as the program and guard.
 
+### Feeding jobs from child operands (PARTIAL, Lean UNVERIFIED)
+
+The [cursor](URMAttachFeed.lean) stores the unconsumed payloads
+and the two job stacks. At each visited action it sends the next
+available pair to the stacks. For any initial cursor, handling a
+concatenation is equivalent to handling the first part and passing
+the resulting cursor to the second. A [single group](URMAttachSeeds.lean)
+uses zero, one or two operand ports. In the last case the right
+operand multiplies the seed and the left multiplies their product.
+Taking the projections of the resulting bank gives the previous
+job and table run without building a task list.
+
+At a join [push](URMAttachStage.lean) a marker followed by each
+right word and reverse the stack once. Match the restored left
+operands with the outer groups. Each [inner pass](URMAttachScan.lean)
+reads one right word per matched group and saves its marker and
+bits on scratch. Rewind scratch upon exhausting either stream.
+With an arbitrary initial scratch prefix, the result is that prefix
+reversed followed by the original stack. Thus the [outer pass](URMAttachJoin.lean)
+can reuse the right stack without consulting a child list again.
+For $r$ right rows the [live contents](URMAttachSpace.lean) have
+$r(1+W)$ bits across the two stacks, excluding the ports.
+
+An [insertion](URMAttachKeys.lean) changes the ordered key list
+exactly as the producer does. A hit keeps the suffix and a miss
+appends. The [group lengths](URMAttachGroups.lean) add under
+concatenation. Thus the generated descriptions have the same
+number of child rows and groups at both levels of every join,
+even for empty groups. Each action has a payload and the
+[cursor ends empty](URMAttachFull.lean). The [induction](URMAttachAligned.lean)
+applies to any initial buffer. The [released bits](URMAttachReleased.lean)
+recover these keys with arbitrary trailing data.
+
+Let $a$ count actions visited, $u$ matched unary groups, $l$
+matched outer groups and $p$ matched inner groups. On unequal
+inputs an action still costs four tests after the payloads run
+out. Each action list adds a final test. A unary or left load
+costs $2W$ plus two input tests, with two last tests per loop.
+Staging costs $(3+2W)r+1+5r(1+W)+1$. On a right pass pay two
+tests per matched pair, $4(1+W)$ to save the word and marker and
+$5(1+W)$ to restore them. The final two input tests and the last
+scratch test cost three. The totals are
+
+| Node | Added work |
+|---|---:|
+| Leaf | $1+4a$ |
+| Unary | $2+(3+2W)u+4a$ |
+| Join | $4+(8+7W)r+(5+2W)l+(12+9W)p+4a$ |
+
+The [local bound](URMAttachAllowance.lean) uses $12+9W$ per
+action field bit. Each unary header already has one bit per
+item and a stop. Staging additionally needs two tests covered
+by the node marker, and at most eight times the right table
+extent. Reserve this amount for every returned table. The
+[subtree induction](URMAttachBound.lean) gives
+
+$$
+S_{\rm attach}+8E_{\rm out}\le (12+9W)L_{\rm desc}+8S_{\rm job}.
+$$
+
+The right reserve pays for staging once. The local job price
+covers the new output extent. The [transition](URMAttachStep.lean)
+preserves the previous state and charges on every [prefix](URMAttachRun.lean).
+The new [counter](URMAttachTrace.lean) sums these visits in the
+same traversal used by the [linker](URMAttachLink.lean).
+
 ### Generating and testing rank codes (PARTIAL, Lean UNVERIFIED)
 
 Let $p$ count the pins of a proposal, $h$ its padded length and
@@ -2481,10 +2554,19 @@ guard, suffix and previous charges. The [solver](URMIndexSolver.lean)
 retains the optimum, size histogram and inverse maps under the
 same input assumptions.
 
+For seed width $d$ use $L_{\rm desc}\le D(K_b+d+10)2^A$.
+The [attachment allowance](URMAttachBudget.lean) adds at most
+$((12+9W_{\rm op})D(K_b+d+10)+8F)2^A$. The coefficient is
+polynomial in the same five dimensions. The [reader](URMAttachInput.lean)
+returns the previous program and charges together with this
+counter. [Both directions](URMAttachUniform.lean) have a common
+degree, and the [solver and suffix](URMAttachSolver.lean) keep
+their specifications.
+
 A unit per visit remains. The counts assume free constants and
 wiring. Open costs include field delivery and its control,
-materializing local payload and action lists, attaching tasks
-to the child rows, storage of released entries, buffers in
+materializing local payload and action lists, delivery of
+operands to ports, storage of released entries, buffers in
 all three readers, physical access to the remaining stacks,
 routing dimension words to writers, dispatch and circuit construction for decoded dimensions,
 implementing the remaining lists and call stacks, other branches and recursion bounds,
@@ -2493,7 +2575,8 @@ other variable-length transfers, storage and wire access. The
 full bit-time proof remains written only. The
 [paper source](../../../preprints/general-urm-treewidth/paper.tex)
 includes the stack writer, return loop, waiting tape, local job stacks,
-insertion tape, terminal scan and revised indexing bounds.
+insertion tape, terminal scan, child attachment, canonical sign
+recount and revised indexing bounds.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
@@ -2769,12 +2852,33 @@ and 204,492 bits.
 | Table, array | 159,328,675 | 159,327,009 | 318,655,684 | 88,392,883 | 725,704,251 |
 | Table, gap | 159,355,731 | 159,354,065 | 318,709,796 | 88,409,379 | 725,828,971 |
 | Terminal scan, either | 1,365 | 1,092 | 2,457 | 1,742 | 6,656 |
+| Attachment, either | 1,671,432 | 294,520 | 1,965,952 | 162,232 | 4,094,136 |
 
 The table totals include 258 for initialization and 3,762,068
 for drains. Each root query hit the first row. The 559 terminal
 comparison gates are already in the circuit charge. Adding each
 order's table and terminal work gives 798,121,004 and 798,258,842
 before gates. These replays share the producer and register routines.
+
+The [attachment replay](urm-attach-audit.py) checked 3,175
+synthetic cases with widths 0, 1, 2, 8 and 257, including 590
+strictly partial right scans. It checked the residual payloads
+and the exact restored bits. On each order of the 13 trees it
+matched 1,928 unary groups. The four joins staged 21 right
+operands and used 21 left operands for 215 pairs. Peak right
+storage was 9,170 bits. All 2,042 job pairs, register events and
+program bits agreed with the reference. Including attachment
+gives 802,215,140 in array order and 802,352,978 in gap order
+before gates.
+
+The [canonical sign replay](urm-projection-audit.py) uses 338
+synthetic child pairs with and without an inactive slot. It
+compares two enumerators after sorting by code. Both use the
+numbered forest scan. One reads the original occurrence mask
+and projection gates. The other recounts from the canonical row.
+Of 2,450 codes, 1,898 were rejected. The 552 successes included
+256 losses of multiple values and 224 negative signs. Counting
+within each child pair gave 110 keys reached with both signs.
 
 Only the table insertion costs changed between orders. In 96 insertion groups the array
 and gap orders differed. The array replay sorted only the reference
