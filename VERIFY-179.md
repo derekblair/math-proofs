@@ -1,8 +1,60 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 82 · PARTIAL · Lean UNVERIFIED.** The new source excludes (7,13,47) and (8,12,46) at 126 edges. Together with tranche 81 this removes tight excess six at that edge count. The long sparse test has **1,377** scalar combinations in source and **1,371** with the external exclusions of §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
+**Tranche 83 · PARTIAL · Lean UNVERIFIED.** The source excludes (t,p,s) = (6,17,46) at 127 edges. This removes the last four-double case at excess seven there. The long sparse test has **1,376** scalar combinations in source and **1,370** with the external exclusions of §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-82) · [Checks](preprints/erdos151-h13/checks/README.md#the-last-two-tight-cases-at-126-edges)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-83) · [Checks](preprints/erdos151-h13/checks/README.md#four-rows-on-22-vertices)
+
+## Tranche 83 (2026-12-28)
+
+The initial fetch and hard reset reached the requested PR head `0d9de52ac534`. The worktree was clean before edits. No Lean invocation, build, installation or PDF render ran on xanthe. RamseyBlock19E37, RamseyBlock19E38 and Pack modules are unchanged. All work was pushed to the existing PR branch. No change was made to the draft status.
+
+### Four rows on 22 vertices
+
+* `ba6c453f44` and `a52e4c461d` give a [source proof of the private counts in §386](lean/MathProofs/Erdos151/RamseyMissedGroups.lean). The six upper bounds 1, 2, 3, 3, 4, 4 sum to seventeen. The exclusion itself uses the two leaves.
+* `ba6c453f44`, `d44dd73cc2` and `f81194a348` give the [two-deletion bound](lean/MathProofs/Erdos151/RamseyTwinCut.lean). For either side of the square at 127 edges or the two leaves at 128 edges with two doubles, the eight exclusive neighbors have independence cap four and at least nine edges. The latter applies at (3,22,47), (4,21,46), (5,20,45) and (6,19,44).
+* `f81194a348`, `1e44e2ffa4` and `b1579736a5` reduce (6,17,46) to [four rows](lean/MathProofs/Erdos151/RamseyLeafRows.lean) in a cap-six graph H on 22 vertices. The missed double x has degree four in H. At most one row contains x and each independent six meets at least three rows.
+* `d0b1fb8f0a` and `3a39c22f86` classify the [cores on 17 vertices](lean/MathProofs/Erdos151/RamseyLeafCore.lean), cover the extensions and test all ten possible positions of x in [six layouts](lean/MathProofs/Erdos151/RamseyLeafRowsLayouts.lean). Each row can be enlarged while preserving membership of x. A bit for that membership and a bit for every missed six would give four nonzero codes with disjoint supports. The search finds none.
+* `18dd6188ad` supplies the [coverage proof](lean/MathProofs/Erdos151/RamseyLeafCoverage.lean) and [exclusion](lean/MathProofs/Erdos151/RamseyLeafExclusion.lean). `b3d5b53268` applies the resulting [degree restriction](lean/MathProofs/Erdos151/RamseyLeafBound.lean) throughout the long test. After deleting the closed neighborhoods of nonadjacent degree-six vertices sharing two neighbors, any vertex retaining degree four has ambient degree eight and two neighbors exclusive to each side. `19b860ab09` makes the row pool and maximal set explicit.
+* `03922b9288` updates both manuscript sources through §573. `d5ce2bee68` updates the index, proof map and replay instructions. The main manuscript is maintained in Markdown and the supplement in TeX. Both PDFs still cover §403 and await coordinator rebuilds.
+
+### Remaining formal tests in tranche 83
+
+For K₄-free hosts of order at least 63 satisfying H13, `Erdos151.bound_from_leaf_exclusion` requires `GapPocketTest`, `MarkSums.SparseWithoutLeaves`, `MarkSums.EndpointAfterQuadReach` and `MarkSums.EndpointTest 132 MarkSums.deep132`. The source supplies `TripleBlocks.no_leaf_rows` internally. Both searches of §255 remain external.
+
+| Edges | Tranche 82 | Removed (t,p,s) | Tranche 83 | With external exclusions |
+| ---: | ---: | --- | ---: | ---: |
+| 126 | 398 | None | 398 | 397 |
+| 127 | 387 | (6,17,46) | 386 | 384 |
+| 128 | 304 | None | 304 | 302 |
+| 129 | 197 | None | 197 | 196 |
+| 130 | 91 | None | 91 | 91 |
+| Sparse total | 1,377 | One combination | 1,376 | 1,370 |
+| 131 | 30 | None | 30 | 28 |
+| 132 | 3 | None | 3 | 3 |
+
+These are counts of scalar combinations satisfying necessary conditions. The last column uses six sparse exclusions from §§263–264 and two at 131 edges from §§192–195.
+
+### Tranche 83 replay evidence
+
+All 34 commands passed under Python 3.14.4 with assertions enabled. The [preceding 31 commands](#tranche-82-replay-evidence) matched their recorded SHA-256 digests. Run the [three new checks](preprints/erdos151-h13/checks/README.md#four-rows-on-22-vertices) from `preprints/erdos151-h13/checks`.
+
+| Command | SHA-256 of stdout |
+| --- | --- |
+| [`python3 -IB leaf_cores.py`](preprints/erdos151-h13/checks/leaf_cores.py) | `69fbd2452f67bc02c9601805e37f030196b3de8b64cc814d085ad8ab1d9248ed` |
+| [`python3 -IB leaf_extensions.py`](preprints/erdos151-h13/checks/leaf_extensions.py) | `58b2d37a5131cbeacc71bb62171d81d7f90782dcaf52cc9941f14a139c63d32f` |
+| [`python3 -IB missed_leaves.py`](preprints/erdos151-h13/checks/missed_leaves.py) | `8204575494d1b202f50b16068a2360243b096ac5d6a1e3989b7602d8d96b2089` |
+
+The first two checks reproduced the generated Lean files in memory. The first checked 281 numberings at order eleven and 73 at order seventeen. At 38 through 42 edges the core counts are 0, 0, 2, 3 and 2. The second checked 71 lists surviving the pair test and six surviving all tests across 43 intervals. The third reconstructed the six extensions by minimum-degree deletion and tested each possible degree-four position. With x fixed to the extension root, an alternative enumeration tried 428, 178 or 261 compatible triples per layout, with no extension to a fourth row.
+
+### Pending coordinator verification for tranche 83
+
+**Lean UNVERIFIED.** On bakkie use the project pins and Lean `-M49152`, one build per worktree. Include `MathProofs.Erdos151.RamseyLeafExclusion`, the [preceding audit](#pending-coordinator-verification-for-tranche-82) and [earlier targets](#pending-coordinator-verification-for-tranche-54). Retain fresh build logs, timings, peak memory and exit codes. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms` including private dependencies. Only `propext`, `Classical.choice` and `Quot.sound` are admissible.
+
+The static scan of 2,282 family modules found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. Delimiters balance in all 32 new Lean modules. The 2,239 family modules reached from RamseyLeafExclusion include the 2,205 reached from RamseySixTightLimits, all 32 additions, RamseyExact22 and RamseyTwentyTwo. Elaboration, kernel acceptance, memory use and the axiom audit remain pending.
+
+* In `Erdos151.ActiveCuts.RowMasks.CutSearch` include `known11_17`, `known17_38` through `known17_42`, `leaf_slice`, `LeafRecords.exact_cost`, `number_leaf` and all seven extension proofs with their interval checks.
+* In `Erdos151.MarkSums.TripleBlocks` include `MissedPair.private_counts`, `twin_cut`, `TwinCut.cap`, `ElevenCut.twin_square`, `Fork.twin_fork`, `leaf_rows`, `MissedPair.leaf_rows`, `LeafRows.core`, `LeafRows.reject`, `leafLayouts_ok`, `leaf_coverage`, `no_leaf_rows` and `NoLeafRows.bound`.
+* Audit `Erdos151.MarkSums.leaf127`, `leaf128`, `no_leaf127`, `SparseAfterLeaves.reduce`, `SparseWithoutLeaves.reduce`, `SparseWithoutLeaves.toSixTight` and `Erdos151.bound_from_leaf_exclusion` with all four hypotheses.
 
 ## Tranche 82 (2026-12-28)
 
