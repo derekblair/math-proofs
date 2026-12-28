@@ -1,7 +1,7 @@
 import MathProofs.DyadicRank.MomentDuo
 
-/-! The extra length above the sum of the two requests is bounded
-by one answer. Positioning for the second call costs two crossings
+/-! Keep one answer and reclaim the remainder of the first prefix.
+Positioning for the second call costs two crossings
 even if its selector or its own writer refuses. -/
 noncomputable section
 namespace DyadicRank.MomentDuo
@@ -19,6 +19,11 @@ theorem fits {Y : ℕ} (h : Y ≤ C) (l : ℕ) :
   unfold capacity
   omega
 
+theorem saving {Y : ℕ} (h : Y ≤ C) (D : ℕ) :
+    capacity C D Y + min (C-Y) D = C+D := by
+  unfold capacity
+  omega
+
 set_option maxHeartbeats 1200000 in
 theorem pair_spec (hc : Closed N f) (hp : 0 < p) (h : answerBits n M p ≤ C)
     (hl : Spec (part N f false) M w s C F P x)
@@ -26,9 +31,8 @@ theorem pair_spec (hc : Closed N f) (hp : 0 < p) (h : answerBits n M p ≤ C)
     Spec N M w s (capacity C D (answerBits n M p)) (edge F G (answerBits n M p))
       (P+Q+price n M p) (pair f x next) := by
   have hx := hl.2.2
-  have hd : capacity C D (answerBits n M p) ≤ C+D+answerBits n M p := by
-    unfold capacity
-    omega
+  have hd : capacity C D (answerBits n M p) ≤ C+D :=
+    (Nat.le_add_right _ _).trans_eq (saving h D)
   by_cases a : C ≤ s.length
   · obtain ⟨l,el,al,sl⟩ := accept hl a
     let t := l.tape.drop (answerBits n M p)

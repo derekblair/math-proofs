@@ -27,7 +27,7 @@ theorem accept {N : Input n} {w : Rows n p} {s : Cells} {x : Reply n M p}
   obtain ⟨z,he,ha,hb,hc⟩ := h.2.1 hs
   exact ⟨z,he,⟨z,rfl,ha,hb,hc⟩,hc.2.size⟩
 
-def price (n M p : ℕ) := 16*answerBits n M p+(2+p)*n
+def price (n M p : ℕ) := 15*answerBits n M p+(2+p)*n
 
 def capacity (C D Y : ℕ) := max C (Y+D)
 
