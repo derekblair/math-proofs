@@ -67,7 +67,8 @@ theorem boundary_step (ok : Feasible C S) (union : t.verts = u.verts ∪ v.verts
   · obtain ⟨y,e⟩ := c
     have exposed : x ∈ ports u S b :=
       mem_filter.mpr ⟨hx,h y,sep _ (mem y),(read y).mp e⟩
-    simp only [uses y e,exposed,iff_self]
+    have both := iff_of_true (uses y e) exposed
+    exact iff_of_true (and_congr both Iff.rfl) both
   · simp [c]
 
 variable [DecidableEq K] {f : X → V} {g : Graph X (Ports K)}
