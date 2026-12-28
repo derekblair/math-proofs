@@ -26,7 +26,7 @@ def git(repo, *args):
 
 
 def plan():
-    for name in ("lean-toolchain", "lake-manifest.json"):
+    for name in ("lean-toolchain", "lakefile.lean", "lake-manifest.json"):
         if (ROOT / "lean" / name).read_text() != git(ROOT, "show", f"{PIN}:lean/{name}"):
             raise SystemExit(f"Companion mismatch in {name}")
 
@@ -50,6 +50,8 @@ def plan():
             code = git(ROOT, "show", f"{PIN}:{path}")
         elif mod.startswith("MathProofs."):
             code = (ROOT / path).read_text()
+            if mod.startswith("MathProofs.HasseTreedepth.") and code != git(ROOT, "show", f"{PIN}:{path}"):
+                raise SystemExit(f"Shared source differs from the companion: {mod}")
         else:
             code = (REPORT / f"{mod}.lean").read_text()
         for dep in re.findall(r"^import ((?:MathProofs\.|JumpStar)[.\w]+)", code, re.M):
@@ -68,6 +70,7 @@ def plan():
     if f"current != {local} || companion != {star}" not in audit:
         raise SystemExit("Audit module counts disagree with the source graph")
     print(f"Static plan only. Local {local}, companion {star}, joint {len(order)-1}.")
+    print("Matching shared sources:", sum(m.startswith("MathProofs.HasseTreedepth.") for m in seen))
     print(" ".join(order))
     return order, seen
 
