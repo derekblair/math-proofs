@@ -37,21 +37,26 @@ theorem final_bounds (P : Poset) :
   rw [final_length]
   constructor
   · by_cases h : P.code.N = 0
-    · simp [largest,h,maxList]
+    · have e : largest P = 0 := by simp [largest,h,maxList]
+      rw [e,pow_zero]
+      omega
     have ne : ((List.range P.code.N).map fun i => (members P i).length) ≠ [] := by
       intro e
       have len := congrArg List.length e
       simp only [List.length_map,List.length_range,List.length_nil] at len
       exact h len
     obtain ⟨i,m,eq⟩ := List.mem_map.mp (maxList_mem ne)
-    refine (sum_ge (List.mem_map.mpr ⟨i,m,?_⟩)).trans (Nat.le_add_right _ _)
-    rw [← members_length,eq]
-    rfl
+    have hit : 3^largest P ∈ (List.range P.code.N).map (fun i => 3^(group P i).card) := by
+      refine List.mem_map.mpr ⟨i,m,?_⟩
+      change 3^(group P i).card = 3^largest P
+      rw [← members_length]
+      exact congrArg (fun a : ℕ => (3 : ℕ)^a) eq
+    exact (sum_ge hit).trans (Nat.le_add_right _ _)
   · have cap : ∀ i ∈ List.range P.code.N, 3^(group P i).card ≤ 3^largest P := by
       intro i _
       rw [← members_length]
       exact Nat.pow_le_pow_right (by decide) (le_largest P i)
-    have le := sum_map_le_of_mem cap
+    have le := sum_map_le_of_mem (v := fun i => 3^(group P i).card) cap
     rw [List.length_range] at le
     exact Nat.add_le_add_right le _
 

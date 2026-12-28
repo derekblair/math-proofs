@@ -39,7 +39,7 @@ theorem replies_eq (qs : List Batch.Tagged) :
   induction qs with
   | nil => rfl
   | cons q qs ih =>
-    rw [List.map_cons,List.map_cons,List.map_cons,List.map_cons,ih,reply_eq]
+    simp only [List.map_cons,ih,reply_eq]
     exact congrArg (fun a => (q,a) :: qs.map Batch.answered)
       (Batch.unpack_digits _ _ (Nat.size_le.mp (Batch.answer_bits q.2)))
 
@@ -67,8 +67,8 @@ theorem calls_le (qs : List Batch.Tagged) :
   | nil => simp
   | cons q qs ih =>
     have len : (expand q).2.length = width q := by
-      rw [expand,List.length_map,List.length_range]
-    rw [List.map_cons,List.map_cons,List.sum_cons,len,csize_cons]
+      simp only [expand,List.length_map,List.length_range]
+    simp only [List.map_cons,List.sum_cons,len,csize_cons]
     have := width_le q
     omega
 
@@ -77,7 +77,7 @@ theorem replies_le (qs : List Batch.Tagged) :
   induction qs with
   | nil => simp
   | cons q qs ih =>
-    rw [List.map_cons,List.map_cons,reply_eq,csize_cons,csize_cons,csize_prod]
+    simp only [List.map_cons,reply_eq,csize_cons,csize_prod]
     have small := width_le q
     have ds := Batch.digit_size (width q) (countFour q.2)
     omega
@@ -93,7 +93,7 @@ private theorem row_le (q : Batch.Tagged) {s : ℕ} (h : csize q ≤ s) :
     rw [csize_prod,csize_nat]
     omega
   have len : (expand q).2.length = width q := by
-    rw [expand,List.length_map,List.length_range]
+    simp only [expand,List.length_map,List.length_range]
   have total := sum_map_le_of_mem (v := csize) size
   rw [len] at total
   have bound := total.trans (Nat.mul_le_mul_right _ (show width q ≤ csize q by omega))
@@ -109,8 +109,7 @@ theorem questions_le (qs : List Batch.Tagged) :
   induction qs with
   | nil =>
     intro s _
-    rw [List.map_nil,csize_nil,one_mul]
-    omega
+    simp only [List.map_nil,csize_nil,one_mul] <;> omega
   | cons q qs ih =>
     intro s h
     rw [csize_cons] at h

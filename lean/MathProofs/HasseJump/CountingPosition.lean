@@ -49,14 +49,15 @@ theorem lookup_time :
   have tc := ((((PolyIn.const b).add time).add cmp).add (PolyIn.const b)).add time
   have access : PolyIn (fun z => d * (cap z + 1)^j) lookupSize :=
     ⟨d,j,fun z => Nat.mul_le_mul_left _
-      (Nat.pow_le_pow_left (Nat.succ_le_succ ((min_le_right _ _).trans (short z))) _)⟩
+      (Nat.pow_le_pow_left (Nat.succ_le_succ ((min_le_right z.2 z.1.length).trans (short z))) _)⟩
   refine ⟨_,M.of_eq (M.comp (M.pair first clip) read) ?_,((PolyIn.const a).add tc).add access⟩
   intro z
   change z.1.getD z.2 0 = z.1.getD (min z.2 z.1.length) 0
   by_cases h : z.2 ≤ z.1.length
   · rw [min_eq_left h]
   · have le := le_of_not_ge h
-    rw [min_eq_right le,List.getD_eq_default 0 le,List.getD_eq_default 0 le_rfl]
+    rw [min_eq_right le, HasseTreedepth.Param.List.getD_eq_default 0 le,
+      HasseTreedepth.Param.List.getD_eq_default 0 (l := z.1) le_rfl]
 
 theorem digit_code (a i : ℕ) :
     enc (decide (digit 2 a i = 1)) = enc (digit 2 a i) := by
@@ -102,6 +103,7 @@ theorem of_counter (h : HasWidth M B f) (run : FPTComputable M B f) :
     _,M.recode (M.comp (M.pair (M.comp first make) last) read) ?_,time⟩
   intro z
   change enc (decide (digit 2 (f z.1) z.2 = 1)) = enc ((word (f z.1)).getD z.2 0)
-  rw [digit_code,word,digits_getD_eq_digit (Nat.size_le.mp le_rfl)]
+  have short : f z.1 < 2^(f z.1).size := Nat.size_le.mp le_rfl
+  rw [digit_code,word,digits_getD_eq_digit short]
 
 end HasseJump.CountingPosition

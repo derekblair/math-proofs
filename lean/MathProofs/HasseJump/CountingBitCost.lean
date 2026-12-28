@@ -18,6 +18,7 @@ def bitRows (x : P.base.I) := (r.ask x).map expand
 theorem bit_deletions (x : P.base.I) (z : Row) (hz : z ∈ r.bitRows x)
     (p : AnchorOrder.Four × ℕ) (hp : p ∈ z.2) :
     (problem fours countFour).param p ≤ 2*((r.bound (P.base.param x))^2+1) := by
+  unfold bitRows at hz
   obtain ⟨q,hq,rfl⟩ := List.mem_map.mp hz
   change p ∈ (List.range (width q)).map (fun i => (q.2,i)) at hp
   obtain ⟨_,_,rfl⟩ := List.mem_map.mp hp
@@ -35,7 +36,7 @@ theorem bit_reply_size : FPTBound P.base fun x => csize ((r.bitRows x).map reply
 
 theorem bit_correct (x : P.base.I) :
     r.readBits (x,(r.bitRows x).map reply) = P.value x := by
-  unfold readBits bitRows
+  change r.read (x,(((r.ask x).map expand).map reply).map Batch.unbox) = P.value x
   rw [replies_eq,r.correct]
 
 private theorem caller :
