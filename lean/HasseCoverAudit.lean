@@ -353,6 +353,7 @@ import HasseWitnessWindow
 import HasseWitnessChunks
 import HasseCopyActions
 import HasseCopyWitness
+import HasseAffineControl
 import HasseAffineRows
 import HasseAffineLog
 import HasseAffineIssue
@@ -658,6 +659,7 @@ open Lean
     `HasseWitnessChunks,
     `HasseCopyActions,
     `HasseCopyWitness,
+    `HasseAffineControl,
     `HasseAffineRows,
     `HasseAffineLog,
     `HasseAffineIssue,
