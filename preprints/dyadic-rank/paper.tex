@@ -19490,4 +19490,511 @@ The guards and the signed readback agree. These bounded
 examples give no verification of elaboration or of the
 remaining program construction time.
 \endgroup
+
+\page{Finding the modular rows on active columns}
+\begingroup\small
+Sections 408--418 describe new Lean source awaiting verification.
+There are two separate questions. How can the rank argument find
+its factors at the evaluation prime? How can one specify the short
+program without a choice of formulas? We start with the first.
+
+\head{One batch.}
+Let $A$ have $k$ binary rows, with support sets $R_i$ in a finite
+ordered column set. Work in the target field. Start with $P=I_k$.
+Visit the sorted union of the supports. At column $j$ form
+\[
+ v_x=\sum_{i:\,j\in R_i}P_{xi}=(PA)_{xj}.
+\]
+If $v=0$, continue. Otherwise take the first $i$ with $v_i\ne0$,
+save $(i,j,u)$ for $u=P_{i,*}/v_i$ and replace $P$ by $P-vu$.
+The transform has only $k$ columns even when the cut is wide.
+
+\head{Invariant.}
+All columns outside the remaining list vanish in $PA$.
+Initially this holds by the support test. The update subtracts
+$v_x$ times the normalized pivot row from row $x$ of $PA$.
+It clears the current column and preserves every earlier zero.
+Each success strictly decreases rank. If the later selected row
+identifiers span the residual rows, adjoining $i$ gives a spanning
+set of the current rows. Indeed each residual row differs from
+the current one by a multiple of row $i$. At the empty suffix
+the residual matrix vanishes, so backward induction gives
+\[
+ |\text{transcript}|\le\rk A,\qquad
+ \operatorname{rowspan}(A)
+ =\operatorname{rowspan}(A_{U,*}),
+\]
+where $U$ is the set of saved identifiers. They identify original
+rows even though the search uses transformed rows.
+\code{StoredPivot.run\_spec} covers empty supports as well.
+\endgroup
+
+\page{One interpolation transcript for a whole cut}
+\begingroup\small
+Split the ordered list in halves for $\lceil\log_2 |I|\rceil$
+levels on row set $I$, taking zero levels for the empty set. At a leaf run the batch on that leaf. At a parent run
+it on the union of the two retained sets. Each child spans its
+part, so compression preserves the span at the parent. With
+rank bound $r\ge1$ every batch has at most $2r$ candidates.
+The root retains at most $r$ rows.
+
+\head{Recovering coordinates.}
+Let $D=A_{U,*}$ be the retained matrix. Run the column scan once
+more on $D$. For each original row $w$, replay this last transcript
+with $c=0$. At a saved triple $(i,j,u)$ set
+\[
+                 c\gets c+\bigl(w_j-(cD)_j\bigr)u .
+\]
+The replay needs only the pivot column of $D$, one entry of $w$
+and the saved normalized row. It never searches for new pivots.
+
+To see why this works, fix any $a$ with $w=aD$. This witness is
+used only in the proof. At every step the error is
+$w-cD=aPD$. If $v$ is the current column of $PD$, then
+$w_j-(cD)_j=av$. Hence the new error is
+$aPD-(av)uD=a(P-vu)D$. At the end it is zero. Stacking the
+computed $c$ gives a matrix $X$ with $XD=A$.
+
+\head{Use in the tree.}
+For the directed support restricted to a sibling rectangle,
+reduction of the integer matrix bounds its modular rank by
+the rational rank. Zero extension on the source shore gives
+the desired strip. The proof of Section 400 now uses
+\code{StoredPivot.field\_low} in both directions after lifting
+the factors to constant dual values. Different primes can
+retain different numbers of rows.
+\endgroup
+
+\page{A separate charge for modular elimination}
+\begingroup\small
+Count a field operation, including division, a zero test,
+a support probe or a cell initialization as one unit on shared
+tables. Write $m=\sum_i|R_i|$ for a batch and $h_j$ for the
+number of hits at $j$. With $l$ successes its charge is
+\[
+ k^2+\sum_{j\in\bigcup_i R_i}(2k+kh_j)+l(k+2k^2)
+ \ \le\ 3km+4k^3 .
+\]
+There are at most $m$ active columns, at most $m$ hits in total
+and at most $k$ successes. With candidates from a row interval
+$S$ the charge is at most $6r\sum_{i\in S}|R_i|+16r^2|S|$.
+This expression adds exactly across disjoint halves. The tree
+and final scan take at most $d+2$ such allowances for depth $d$.
+
+\head{Replay.}
+With $k\le r$ retained rows each target pays $k$ initial cells.
+A step takes $k+1$ support probes, $2k$ operations for the dot
+product, a subtraction and $2k$ operations for the correction.
+The total per target is at most $8r^2$.
+
+\head{Across the host.}
+Use the notation of Section 400 with $e$ raw entries. Each
+directed arc crosses at most one split and the sum of the shore
+sizes at each level is at most $n$. Including the strip copies,
+the per-prime allowance is
+\[
+ 6(d+2)re+\bigl((16(d+2)+8)r^2+2r\bigr)nd .
+\]
+Since $er,nr^2,nr\le Q_r$ for $p\ge3$, the $t$ screened
+primes together cost at most
+$Q_rt[6(d+2)+(16(d+2)+10)d]$. This estimate assumes the
+support sets and orders. It leaves their construction, sorting,
+addresses, storage and bit costs open. It concerns the factors
+in the short-program argument. The search below uses a
+different way to find a program.
+\endgroup
+
+\page{An ordered reference program from walks}
+\begingroup\small
+Fix lists $N$ on $n$ vertices and $p$ middle roles. Number the
+$s=(2+p)n$ inputs by role and vertex. We need a reference
+program independent of the weights, the order and the rank
+promise. Walk discovery already provides lists of eligible
+endpoint pairs with the allowed middle vertices in a definite
+order. Use its trees for the collision recursion and collect
+the resulting list by addition starting with zero. The discovery
+identities preserve both the value and the sum of the individual
+formula sizes plus their addition charges.
+
+\head{One traversal to emit code.}
+Compute the peak scratch index of the expression. To emit a
+node into a supplied suffix, prepend its combining operation,
+emit the right subtree into that suffix one register higher,
+then emit the left subtree at the original register. A literal
+takes one instruction. To copy an input, put one in the
+destination and multiply it by the input. The resulting list
+equals ordinary emission followed by the suffix. Each instruction
+is prepended once. There is no concatenation of finished lists
+in this procedure.
+
+\head{Size.}
+Let $W=\sum_x |\{y:x\in N_y\}|\,|\operatorname{set}(N_x)|$.
+It counts distinct two-step walks before the exclusions on
+endpoints and middle vertices. Repeated list entries do not
+multiply this count. Write
+\[
+ \begin{aligned}
+ F(0,u)&=1,\\
+ F(i+1,u)&=u+2+F(i,u)+i\bigl(F(i,2u+1)+1\bigr)+5,\\
+ a_p&=F(p,2)+7 .
+ \end{aligned}
+\]
+The emitted reference has simple literals and length equal
+to the size of the pair circuit. Its number of scratch cells is
+at most its length. For $p>0$ that length is at most $1+2Wa_p$.
+This construction can be expensive on dense lists.
+\endgroup
+
+\page{Testing the dual specification at ordinary points}
+\begingroup\small
+At a fixed prime $q$ compare two programs that may have
+different scratch sizes. Initialize scratch to zero. For each
+$x\in\mathbb F_q^s$ evaluate a program $T$ by the stack
+interpreter, then reverse it from a unit seed at the result.
+Keep the value $y_T(x)$ and the vector $g_T(x)$ of
+\emph{unscaled} adjoints at input sites. The sweep identity
+and the zero scratch direction give
+\[
+ T(x+\epsilon v)=y_T(x)+\epsilon\sum_i v_i g_T(x)_i,
+ \qquad \epsilon^2=0 .
+\]
+The identity allows overwrites. It applies to the executed
+instructions even when distinct polynomials agree on all
+ordinary points of the field.
+
+\head{Equivalence.}
+Equality of these pairs at every $x$ implies equality on every
+dual input. Conversely use the zero direction for values and
+each coordinate direction for the adjoints. In particular,
+multiplying the adjoint by its input before comparison would
+lose information at a zero coordinate. Neither the test nor
+the argument divides by an input.
+
+\head{Finite test.}
+Visit the two endpoint roles, then the middle roles, using
+increasing vertex order within each role. Recursively extend
+the assignments on the tail with each of the $q$ residues at
+the first site. There are $q^s$ rows, including one empty
+assignment when $s=0$. The reference table stores a point
+and its pair on each row. A candidate passes if its value
+and every input adjoint match on all rows. By the previous
+section the reference computes the desired injection
+polynomial over the dual ring. Thus
+\code{StoredSynth.accepts\_iff} identifies this finite test
+with the full literal specification of Section 401.
+\endgroup
+
+\page{Uniform synthesis with a finite stopping bound}
+\begingroup\small
+\head{The searched class.}
+For $i\ge0$ take $i+1$ scratch registers, result in scratch
+register zero and exactly $i+2$ instructions, as in Section 382.
+All $u_i=s+i+1$ registers are possible destinations. Permit the
+three literals $0,1,-1$ and addition or multiplication of any
+ordered pair. This gives
+\[
+ D_i=u_i(3+2u_i^2),\qquad
+ T(s,k)=\sum_{i=0}^k D_i^{\,i+2}.
+\]
+Input overwrites and repeated addresses are allowed. At a fixed
+length try the words in depth-first order. Extend the test on
+the suffix by prepending the current letter. Stop the first
+time the completed word passes. The traversal does not need a
+list of all the words.
+
+\head{Termination and minimality.}
+Search successive $i$ up to the integer
+$K=1+n^2(n+1)a_p$. The pair circuit has size at most $K$.
+Its number of distinct expression keys is at most its size.
+Its compiled program therefore witnesses success in this
+range, regardless of the rank. Failure at a given $i$ excludes
+every passing word of that length. Once a word passes, increasing
+the upper bound leaves both the answer and counter unchanged.
+Thus if $i_*$ wins, at most $T(s,i_*)$ complete candidates
+were tested. The minimum is relative to the stated class.
+
+\head{Using the rank bound.}
+\code{StoredSynth.generate} takes $N,p,q$ alone. For a loopless
+host, $p\ge3$, $r\ge1$ and the two rational sibling rank bounds,
+the program of Section 400 is a competitor at every odd prime
+$q\le2^b$. Its existence gives $i_*+2\le L=Q_r C$, even if
+the competitor lies beyond $K$. The selected formula occurs
+only in this comparison proof. The finite search gives no
+comparable time bound.
+\endgroup
+
+\page{When the walk program fits}
+\begingroup\small
+Given the allowance $L$, build the reference once. If its
+length is at most $L$, use the same instruction list in every
+field. Otherwise use the preceding search at each prime, with
+that program as the source of the reference table. The first
+branch need not minimize length. Both branches meet the same
+length and scratch bounds.
+
+\head{A sufficient condition.}
+With $f_0=1$ and $f_{i+1}=(i+1)f_i+i+4$, induction in the
+recurrence of Section 411 gives
+\[
+ F(i,u)\le 2^i(u+2)f_i .
+\]
+In the longer recursive call use $2u+3\le2(u+2)$. The factor
+multiplying $f_p$ in Section 400 includes
+$(2d+12)(d+2)^p\rho$ with $\rho\ge10$. Consequently
+$1+2a_p\le C$. Since $Q_r\ge1$, the condition $W\le Q_r$
+implies $1+2Wa_p\le L$. No table or candidate test is then
+needed. The actual branch test uses the emitted length, so a
+larger $W$ need not cause a search.
+
+\head{Logical setup.}
+Put $U=\max(Q_r,W)$ and $d=\lceil\log_2 n\rceil$, with depth
+zero for the empty host. The discovery allowance uses
+$n+1,e,W\le U$. Substitution in its routing, walk and test
+terms gives $U(15d+41+p)$. Add three visits per expression
+node for construction, peak and emission, two units per
+instruction for list creation and the length pass, and one
+fit test. The node count is at most the emitted length.
+The resulting schedule is bounded by $U G$, where
+\[
+             G=15d+41+p+5(1+2a_p)+1 .
+\]
+These are logical charges. Storage, access and traversal of
+the search tree require further work. Across the screened list
+the candidate count is at most $tT(s,K)$. Each candidate
+can require all $q^s$ comparisons in its field.
+\endgroup
+
+\page{A packed register bank for both passes}
+\begingroup\small
+In addition to the record bank of Section 402, supply a dirty
+interval of $Nb$ bits for $N=s+L$ registers of $b$ bits each.
+Here $N$ denotes the register count. Fix a numbering for the
+file of each program. Write $c(x)=\lceil\log_2(x+1)\rceil$,
+$A=c(Nb)$ and
+\[
+ V_f=V(A,N,b)=b(A+2)+2Ac(N)+A+bA .
+\]
+The address width accommodates the exclusive end. A smaller
+program uses only its own prefix. The image invariant identifies
+every word there with its logical register. A write updates
+the selected word and preserves all bits outside the interval.
+
+\head{Aliasing.}
+Initialize the file, then fetch both operands of a binary
+gate before writing the destination. A product frame saves
+the two old values. After the forward pass initialize the
+same bank with the adjoint seed. On reversal of a binary
+gate, read the old destination adjoint once, clear it, then
+perform two successive read-modify-write operations. Even if
+both source addresses equal the destination, the second
+increment sees the result of the first. Literal reversal
+needs only the clear.
+
+\head{Extra ports.}
+Let $m=L+1$. The two initializations, forward steps and reverse
+steps allow respectively $2N$, $3m$ and $6(m+1)$ ports.
+Allow one further read per site for the scaled reply. Across
+all primes the additional charge is at most
+\[
+                 t(15+11L+3s)V_f .
+\]
+The estimate keeps the earlier logical charges. It does not
+derive a physical numbering of every program register or
+price the supply of the input values.
+\endgroup
+
+\page{Writing instructions directly into the record bank}
+\begingroup\small
+Fix an actual program of length $\ell\le L$. Use $m=\ell+1$
+records, position width $H=c(m)$, register address width
+$\alpha$ for its own file and record width $v=2+3\alpha+2b$.
+The bank has the full reserved capacity from Section 403.
+Prepare the residue for minus one and start the cursor at zero.
+For each instruction, encode the gate, write one guarded record
+at the cursor and advance by one. At the end write the stop at
+position $\ell$. Its position satisfies $\ell<m$ even when
+the program is empty.
+
+\head{Prefix invariant.}
+For comparison only, let $Y$ be the logical store from the
+earlier staging procedure. After $i$ gates the bank equals
+the initial bank with precisely the first $i$ records of $Y$
+copied in. The guarded replacement at $i$ extends this
+prefix by one. Applying the same argument to the stop yields
+equality of the entire bank, including untouched bits. The
+direct route needs no intermediate array of staged records.
+
+\head{Savings.}
+Charge the transfer and guarded replacement for each record.
+Each nonfinal record also pays for the cursor increment and
+two control units. If $I$ denotes the earlier initialization
+rate per record at widths $b,\alpha,H$, the old opening
+charge exceeds the new one by exactly
+\[
+                  m(I+v+1)+H+1 .
+\]
+The comparison includes the guard on every destination.
+\code{StoredStage.feed\_eq} propagates the equality to the
+two final workspaces and all point replies. We retain the
+larger allowance in the combined bound. This local comparison
+starts from a supplied list with a known length and does
+not price physical reads of its instructions.
+\endgroup
+
+\page{Writing and querying the signed profile}
+\begingroup\small
+\head{Form the output bias directly.}
+Let $B=(nM)^{2+p}$, $h=c(B)$, $k=bt+1$. The final shifted
+CRT slot for $z$ holds $x=z+B$ with $0\le x\le 2B$.
+Complement the $h$ bits of $B$ once. For each slot, add the
+result with carry-in one in $h+1$ columns. The sum
+\[
+                x+(2^h-1-B)+1=z+2^h
+\]
+lies strictly below $2^{h+1}$ and already has the output
+encoding. Since $2B<2^k$, we have $h+1\le k$. Relative to
+the previous final adder charge this saves $s(k-h-1)$
+columns before the one-time $h$ complement steps.
+
+\head{Sequential positions.}
+Use rows zero and one for the endpoints and row $2+i$ for
+middle role $i$. The position of vertex $v$ in row $a$ is
+$v+na$. At each output position use restoring division by $n$.
+Subtract two from the quotient with a carry test to recover
+the role. The remainder gives the vertex. The charge is
+\[
+                  J=c(s)(c(n)+1)+c(2+p).
+\]
+If $n=0$, there is no position and no division. The two maps
+are mutual inverses. Add $J$ to the transfer and write price
+$Z$ of Section 405.
+
+\head{A later query.}
+Form the row label, multiply by $n$ and add the vertex.
+For output offset $j$ put $A'=c(j+s(h+1))$. The address
+arithmetic and a single read cost
+\[
+ c(2+p)+2c(s)c(2+p)+c(s)+V(A',s,h+1).
+\]
+The mathematical signed interpretation subtracts the bias.
+This query charge is separate from production of the bank.
+\endgroup
+
+\page{From the generator to an addressed signed reply}
+\begingroup\small
+Use the hypotheses of Sections 400--405. The lists are
+loopless, the two directed rational sibling ranks are at
+most $r\ge1$, $p\ge3$, and $M\ge1$ bounds the absolute
+weights. Supply both workspaces, the prime bank and a separate
+output bank large enough for the interval $[j,j+s(h+1))$.
+Let $Q=Q_r$, $L=QC$, $U=\max(Q,W)$. The length allowance
+and bank sizes are supplied to execution.
+
+\head{Combined statement.}
+\code{StoredSynth.run\_spec} uses the dispatch of Section 414,
+direct staging and one register bank for the two passes.
+At every site the query of Section 417 gives the signed
+injection sum with that role fixed to that vertex. Output
+bits outside the interval are unchanged. Define
+\[
+ \begin{aligned}
+ D_0'&=P'_0+15tV_f+h,\\
+ D_1'&=CP_g+(2+p)P_s+(11C+3(2+p))tV_f\\
+     &\qquad +(2+p)(Z+J).
+ \end{aligned}
+\]
+The execution charge plus logical setup satisfies
+\[
+      \mathrm{charge}+s(k-h-1)\le D_0'+QD_1'+UG .
+\]
+The separate count of complete candidate tests is at most
+$tT(s,K)$. If $W\le Q$, this count is zero and the right
+side becomes $D_0'+Q(D_1'+G)$.
+
+\head{Limits.}
+The charge omits search and reference table costs. Even
+building the walk reference can exceed the target when
+$W$ is large. A fast uniform compiler still needs to share
+keys without expanding large trees. Physical input and order
+access, register numbering, code and CRT storage, allocation,
+some constants, routing and control remain open. This is
+a partial cost statement. The unrestricted end-to-end
+bit-time theorem remains open.
+\endgroup
+
+\page{Finite checks of elimination and synthesis}
+\begingroup\small
+\head{Rectangles and hosts.}
+\code{check\_cut\_pivot.py} tests all binary rectangles of
+both dimensions zero through three at primes two, three
+and five. The 2,067 cases include 48 with an empty shore
+and six rank drops. The model checks 16,518 entries using
+15,174 scans and 17,592 successful steps. A further 290
+directed host runs include loops, repeated entries and
+rank drops. They cover 5,996 directed cuts and 26,300
+entries. The separate schedule charges are 539,685 and
+591,692 units respectively.
+
+\head{Why unscaled adjoints matter.}
+Over $\mathbb F_q$, take
+\[
+                (x-x^q)(1-x^{q-1}).
+\]
+Its ordinary values and all scaled derivatives vanish.
+Its derivative at zero is one. The model
+\code{check\_cut\_synth.py} checks this at $q=2,3,5,7$.
+It also exhausts two-instruction programs with one scratch
+cell for $(s,q)=(0,3),(1,3),(2,2)$. Across 4,478 tapes,
+17,353 ordinary samples and 67,885 dual evaluations yield
+the same partitions into 39 classes in total.
+
+\head{Two kinds of test.}
+At two and three the search for $xy$ succeeds on test 371.
+For $xy+1$ all 3,969 first-round words fail and the longer
+search succeeds after 401,084 tests in total. Raising the
+limit by one leaves the answer and count unchanged.
+Separately, 160 walk programs have 47,904 instructions.
+Their 640 evaluations agree with the signed enumeration
+over 2,792 injections. The 80 cases with $p\ge3$ use
+$r=\max(1,n)$ and satisfy the sufficient condition of
+Section 414. These graph examples exercise direct emission.
+The exhaustive search examples use the two small targets.
+\endgroup
+
+\page{Finite checks of the banks and signed queries}
+\begingroup\small
+\head{Overlapping operands.}
+\code{check\_cut\_file.py} checks 1,890 accesses on 50
+slices, including empty and zero-width cases. The reverse
+results agree with forward Jacobians in all 4,486 synthetic
+runs. These include eight empty programs and 486 cases with
+both source addresses equal to the destination. Direct staging
+writes 15,426 records and saves 570,848 scheduled units.
+
+\head{Two dirty banks.}
+On the six-vertex complete digraph remove both orientations
+of a perfect matching. Use $p=3$, $M=2$ and $r=3$. A single
+pair of banks serves 19 primes. Their programs have lengths
+from 2,895 to 3,048. Across 57,712 gates there are 6,354,020
+register bit probes. Including site reads the file charge is
+1,558,131,400. Direct staging of 57,731 records costs
+484,420,783 units and saves 8,948,552. All 30 signed pins
+agree with the enumeration of 144 injections. The example
+includes negative entries, zero weights and cancellation.
+The price checks use the full allowance while the model
+allocates just the accessed prefixes and guards.
+
+\head{Output order and encoding.}
+\code{check\_bias\_readback.py} tests 65,536 small words and
+264 wider ones. It writes and queries 432 profiles, including
+24 empty profiles. Across 27,540 sites the inverse positions
+cost 1,076,460 columns. The short decoder uses 587,938
+columns, saving 6,281,015 before 6,013 complement steps.
+The index maps, guard bits, signed answers and query charges
+agree in every case.
+
+These are bounded Python checks. The Lean declarations,
+their dependencies and the full printed axiom list still
+await a fresh build and kernel replay.
+\endgroup
 \end{document}
