@@ -1,4 +1,5 @@
 import URMAlignSpool
+import URMReloadSweep
 import URMPeakGrowth
 import URMDecisionAdmission
 
@@ -16,7 +17,7 @@ def tableSweep (k : ℕ) {V : Type} [LinearOrder V] [Fintype V] (t B : ℕ) (td 
   let u := Forest.decoded t td.nodeCount d xs
   ∀ {α : Type} (c : Align.Sink α) (f : List Bool) (tape tail : Tree (t+1) → List Bool),
     (∀ y, tape y = TableTape.pack (keys m y) ++ tail y) → ∀ z,
-    Align.execute t td.nodeCount d c tape ⟨KeyBits.tag t xs,f⟩ z =
+    Reload.execute t td.nodeCount d c tape ⟨KeyBits.tag t xs,f⟩ z =
       some (⟨xs,(KeyBits.tag t []).reverse ++ f⟩,
         Slots.synced (t+1) (Align.expected m c u z) (scheduledWork t B td a Q D)) ∧
     ∀ r, (∀ y, (tail y).length ≤ r) → ∀ i j l,
@@ -33,7 +34,7 @@ theorem tableSweep_spec {k : ℕ} {V : Type} [LinearOrder V] [Fintype V] {t : �
     tableSweep k t B td a Q D := by
   unfold tableSweep
   intro m xs d u α c f tape tail packed z
-  refine ⟨Align.named t B td a Q D c f tape tail packed z,?_⟩
+  refine ⟨(Reload.execute_eq _ _ _ _ _ _ _).trans (Align.named t B td a Q D c f tape tail packed z),?_⟩
   intro r short i j l
   have cap : Resident.sample t xs f tape u i j l ≤
       xs.length+f.length+Resident.reserve (t+1) td.nodeCount r :=

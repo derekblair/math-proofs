@@ -69,7 +69,7 @@ theorem admission_le (valid : td.RootValid G t) (B : ℕ) (a : Input V)
 
 theorem include_admission {k t R j compat tests rest : ℕ} {z : Account}
     (two : 2 ≤ R) (prev : z.charge rest + j ≤ ceiling k t R)
-    (first : compat ≤ 34*rest) (second : tests ≤ 395*rest) :
+    (first : compat ≤ 34*rest) (second : tests ≤ 396*rest) :
     z.charge rest + j + compat + tests ≤ ceiling (k+10) t R := by
   have one := Spool.amplify k t R two
   have nextBound := Spool.amplify (k+5) t R two

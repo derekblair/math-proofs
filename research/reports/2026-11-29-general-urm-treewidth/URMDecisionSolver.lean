@@ -1,4 +1,4 @@
-import URMDecisionSweep
+import URMDecisionDirect
 import URMJobUniform
 import URMSieveRun
 import URMRoomReserve
@@ -44,8 +44,13 @@ theorem decision_solver :
             tableSweep degree t B td a Q D ∧
             scheduledWork t B td a Q D ≤ earlier t B td a Q D (sizeBits m k) v +
                 admissionWork t B td a Q D ∧
+            (∀ f,
+              let z := Spool.Direct.run t B td.nodeCount (Fintype.card V) m
+                (Spool.Direct.prefixed t xs f)
+              z.1 = produced ∧ z.1.work + z.2 ≤ earlier t B td a Q D (sizeBits m k) v +
+                directCharge t B td a Q D) ∧
             (ask v).charge (earlier t B td a Q D (sizeBits m k) v)+j+
-                compatibilityWork t B td a Q D + admissionWork t B td a Q D ≤
+                compatibilityWork t B td a Q D + directCharge t B td a Q D ≤
               ceiling degree t (xs.length+B+2)) ∧
         (y.live = false ↔ ∀ u, ¬ (uniqueAt G a u).Nonempty) ∧
         (y.live = true →
@@ -94,10 +99,11 @@ theorem decision_solver :
       tableSweep_spec valid B a Q D ((limit t B td a Q D).trans
         (JobTape.ceiling_mono (le_max_right (degree+10) space) (by omega))),
       scheduled_le t B td a Q D (sizeBits m k) v,
+      direct_named valid B a Q D (sizeBits m k) v,
       (include_admission (k := degree) (t := t) (R := xs.length+B+2) (z := ask v) (by omega)
         ((Nat.add_le_add_left ticks _).trans (bound valid B a Q D (sizeBits m k) v))
         (compatibility_le valid B a Q D (sizeBits m k) v)
-        (admission_le valid B a Q D (sizeBits m k) v)).trans
+        (direct_le valid B a Q D (sizeBits m k) v)).trans
         (JobTape.ceiling_mono (le_max_left (degree+10) space) (by omega))⟩
   · obtain ⟨ok,best,counts,z,seen,inv⟩ := yes live
     refine ⟨ok,best,counts,z,fun v => ?_,inv⟩
