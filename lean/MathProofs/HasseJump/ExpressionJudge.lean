@@ -65,8 +65,9 @@ theorem matchesGraph_iff (g : Reflects d P G) (a : Row) :
     have one (x y : Fin P.N) (hx : x ∈ t.verts) (hy : y ∈ t.verts) :
         pairOK d P a (read (named t)) x.val y.val = true ↔
           (G x y ↔ t.edge d x y ∨ (decode P.N k a).2 (t.color x,t.color y) = true) := by
+      have live (v : ℕ) : decide (v+1 = 0) = false := decide_eq_false (Nat.succ_ne_zero v)
       simp only [pairOK,col,stamp,if_pos hx,if_pos hy,Option.map_some,Option.getD_some,
-        Nat.succ_ne_zero,decide_false,Bool.false_or,agree_iff,g x y,Bool.or_eq_true,
+        live,Bool.false_or,agree_iff,g x y,Bool.or_eq_true,
         arc d x hx y hy,Nat.add_sub_cancel]
       <;> rfl
     constructor
@@ -89,7 +90,7 @@ theorem judge_eq (g : Reflects d P G) {a : Row} (ha : a ∈ rows P.N k)
     (t : Term (Fin P.N) (Fin k)) :
     judge d P a (named t) = test d G P.N (decode P.N k a) t := by
   apply Bool.eq_iff_iff.mpr
-  have len : (named t).length = t.nodes := encode_length _ _ _
+  have len : (named t).length = t.nodes := encode_length Fin.val Fin.val t
   simp only [judge,Bool.and_eq_true,decide_eq_true_eq,all_iff,matchesGraph_iff g,test_iff,len]
   by_cases ok : t.Valid
   · simp only [(read_spec ok).1,shade_eq ha,same_digit,funext_iff]

@@ -41,7 +41,8 @@ private theorem origin (t : Term (Fin n) (Fin k)) (i : ℕ) :
     have e : leaves (named (.fork l r)) = leaves (named l) ++ leaves (named r) := by
       simp [leaves,named,encode]
     rw [e,List.mem_append,il,ir,Term.verts]
-    simp only [Finset.mem_union,or_and_right,exists_or]
+    have distrib (a b c : Prop) : (a ∨ b) ∧ c ↔ (a ∧ c) ∨ (b ∧ c) := by tauto
+    simp only [Finset.mem_union,distrib,exists_or]
   | paint i j t ih => simpa [leaves,named,encode,Term.verts] using ih
   | link i j t ih => simpa [leaves,named,encode,Term.verts] using ih
 

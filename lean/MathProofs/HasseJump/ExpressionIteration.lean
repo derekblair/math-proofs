@@ -29,7 +29,7 @@ private theorem collect {k : ℕ} (g : Reflects d P G) (ps : Bank (Fin P.N) (Fin
   induction rs with
   | nil => rfl
   | cons a rs ih =>
-    have e : judge d P a ∘ (@named P.N k) = test d G P.N (decode P.N k a) :=
+    have e : judge d P a ∘ (named (n := P.N) (k := k)) = test d G P.N (decode P.N k a) :=
       funext (judge_eq g (sub List.mem_cons_self))
     rw [List.flatMap_cons,List.filter_map,e,pick_eq,ih (fun _ h => sub (List.mem_cons_of_mem a h)),
       List.map_cons,List.filterMap_cons]
@@ -51,7 +51,7 @@ theorem iterate_eq (g : Reflects d P G) (k j : ℕ) :
 
 theorem probe_eq (g : Reflects d P G) (k : ℕ) :
     probe d P k = ((search d G k).map named).toList := by
-  have e : finish d P ∘ (@named P.N k) = finalBit d G := funext (finish_eq g)
+  have e : finish d P ∘ (named (n := P.N) (k := k)) = finalBit d G := funext (finish_eq g)
   rw [probe,iterate_eq g,List.filter_map,e,pick_eq,search]
 
 variable {M : CostModel}
