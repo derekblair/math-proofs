@@ -206,13 +206,13 @@ claimed.
 
 ## Formalization status
 
-**Tranche 66 is PARTIAL, UNVERIFIED.** The proposed
-[checker](#checking-a-supplied-execution) accepts a supplied record
-exactly when it describes the complete log of compiled instructions.
-The [generator](HasseWitnessCompact.lean) uses one item per caller
-step and one per visit, giving 158 items on the empty input. Python generated action
-words for 24,142 caller steps and tested 30 windows on six antichains.
-A complete single-step run remains unobserved. The coordinator's
+**Tranche 67 is PARTIAL, UNVERIFIED.** The proposed
+[interpreter](#running-the-paired-code-in-groups) starts at the input
+header and checks repeated instructions in groups. Its output would
+expand to the entire ordered list of stack actions through halt.
+Python matched 498,648 individual instructions on small arithmetic
+examples and checked four isolated loops at the original width.
+The full paired run remains unobserved. The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
 before these changes.
 The [one-edge clock proofs](HasseEdgeExact.lean) still require large
@@ -1662,6 +1662,51 @@ affine stack heights at six original widths and by direct expansion
 at widths 1 through 128. The [verification record](../../../VERIFY-187.md#tranche-66-checking-supplied-instructions)
 separates these checks from the pending Lean runs and the unobserved
 full paired pass.
+
+## Running the paired code in groups
+
+Tranche 67 starts with the encoded matrix on the source stack and
+the original program at the header. The [interpreter](HasseAffineRun.lean)
+gets no call schedule, sample records, arithmetic result or duration.
+Its depth parameter limits the search for a repeated loop. The
+only stopping test in `runToHalt` is the halt label.
+
+* At one label, [issue](HasseAffineIssue.lean) follows the code tree
+  and records each stack operation. Repeating an instruction requires
+  a return to the same label and distinct stacks for its operations.
+  A failed pop has its own digit. An instruction that touches the
+  same stack twice can still run once.
+* Across loop iterations the [search](HasseAffineSearch.lean) guesses
+  a constant change in the length of each run of equal bits. If a
+  run has length $a+bi$ in iteration $i$, testing both endpoints
+  suffices to decide whether it stays positive or vanishes throughout.
+  The [check](HasseAffineRows.lean) issues the body for this family,
+  requires the same return label and compares the entire resulting
+  store to the proposed store for iteration $i+1$.
+* The [fallback](HasseAffineProgress.lean) issues a single instruction
+  if compression fails. Each advance would therefore remove a
+  nonempty prefix of the remaining log. The [termination argument](HasseAffineDrive.lean)
+  uses the length of that log only in the proof.
+
+The proposed `run_actions` equates the expansion of `recordAll`
+with the words observed by `walkPaired`, in order. The [streaming
+counter](HasseAffineLength.lean) can instead sum the lengths of the
+runs by arithmetic progression without storing the transcript.
+Neither statement bounds the work required to find these groups.
+
+The [Python model](check_affine.py) compares compressed and literal
+arithmetic at eight small widths. At $W=8\cdot66283^3$ the negative
+factor in $(-1)\cdot 1$ makes the low run of ones grow on each
+iteration. The model used 675 instruction groups across 69 blocks
+of rows for $W(2W+3)+1$ transitions. This example begins at the
+factor test and ends just after its failed read.
+
+The [pending Lean checks](../../../lean/HasseCoverChecks.lean)
+would run from the empty poset's header through all 49 sample
+records and then two reconstruction terms. The [verification
+record](../../../VERIFY-187.md#tranche-67-running-the-paired-code-in-groups)
+gives the expected values and the optional continuation through
+halt. The arithmetic tests alone cannot establish either checkpoint.
 
 ## Near-optimal jump score histograms
 
