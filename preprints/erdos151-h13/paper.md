@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–573 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–589 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -6191,6 +6191,167 @@ Write M for the edges from Y to Z. The neighbors of either leaf are independent,
 ### 573   Scope of the exclusion
 
 Section 567 removes (6,17,46) at 127 edges. The long counts from 126 through 130 edges are now 398, 386, 304, 197 and 91. They total 1,376 in Lean source and 1,370 with §§263–264. The endpoints are unchanged. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# Deleting a vertex at 83 edges
+
+## Five families at independence cap six
+
+### 574   One more edge
+
+Let H be triangle-free on 27 vertices with independence cap seven and 83 edges. At a vertex of degree d let c count the edges after deleting the vertex and its neighbors. The remaining graph has cap six and order 26 − d, so 4 ≤ d ≤ 7. We claim that the lower bounds for c at degrees 4, 5, 6 and 7 are respectively 61, 53, 46 and 38.
+
+By §§143 and 243–244 it suffices to exclude the five lines below and (d,c) = (6,44). The latter is §147. The budget for edges from the d neighbors to the remaining graph is 83 − c − d.
+
+| d | c | Order, budget | Graphs |
+| 4 | 60 | 22, 19 | 1 |
+| 5 | 51 | 21, 27 | 4 |
+| 5 | 52 | 21, 26 | 70 |
+| 6 | 45 | 20, 32 | 479 |
+| 7 | 37 | 19, 39 | 11 |
+
+### 575   Reusing the tests on maximal rows
+
+Apply §153. The d independent rows must miss each independent set I at most 7 − |I| times. Enlarging rows preserves this condition. In that test row lengths cost zero, so a failure persists at every budget. This reuses 490 tests from §154. Of the 70 graphs at (21,52), 66 also fail with maximal rows.
+
+For the remaining nine graphs test all rows with the stated budget. Splitting by the first mask takes 37 intervals at order 22, 321 at order 21 and 795 at order 20. No list passes. The program cut83.py checks the five families and reproduces the source for the finite proof. Its Lean verification is pending.
+
+---
+
+# Fourteen units above the line
+
+## A constraint on the nonneighbors of a vertex of degree four
+
+### 576   Spending the entire allowance
+
+With H as in §574, subtract 10d + 104 from 2c + 2d² at each vertex. The differences sum to 17 × 166 − 27 × 104 = 14. Indeed 83 − c is the sum of the degrees of the neighbors, so summing 83 − c gives the sum of the squared degrees.
+
+Section 574 charges at least 10, 2, 0 and 0 respectively at degrees 4 through 7. Take a vertex of degree four. Its four neighbors have degree sum at most 83 − 61 = 22. Each neighbor of degree j costs at least 12 − 2j, so together they cost at least four more.
+
+> Every vertex outside this closed neighborhood has degree at least six.
+
+### 577   Three vertices in Q
+
+Return to the graph Q of order 34 in the long test. Call a vertex tight here if it has degree six and deleting its closed neighborhood leaves 83 edges. This deletion gives precisely the setting of §576.
+
+Let u,v,w be pairwise nonadjacent, with u tight and v of degree six. If u and v share two neighbors, v retains at most four. Hence w must retain at least six. When w has degree six it cannot share even one neighbor with u. At degree seven it can share at most one. We also use §189 in degree form. Vertices of degrees i and j have at most i + j − 10 common neighbors.
+
+---
+
+# A path and two isolated edges
+
+## Every vertex paying spare meets a leaf
+
+### 578   A shared payment
+
+Use §531 with path center a and leaves y,z. Put h = 129 − e. The total spare is 2h. Each leaf needs at least h on its neighbors, with equality exactly when tight. Each vertex paying spare meets one end of each isolated edge and pays at most h.
+
+If a payer meets both leaves then neither leaf is tight. For if y were tight, z would share a and the payer with y, and an end of an isolated edge would also share the payer with y, contrary to §577. The same holds with the leaves exchanged.
+
+Suppose some payer meets neither leaf. The leaves must then share a payer. By §189 they can share only one besides a. They now need at least 2h + 2 in total, with at most h counted twice. Since h ≤ 2 this uses at least 2h on their union, leaving nothing for the omitted payer.
+
+### 579   Two doubles cannot fit
+
+Every double pays spare, so its label fits inside the center label, opposite the leaves. Any two such pairs intersect. They cannot see different ends of an isolated edge, since the ends have complementary labels.
+
+Thus two doubles would meet the same two ends u and v, one on each edge. The end u is tight. The end v shares both doubles with u, and a leaf shares at least one with u. These three triples are pairwise nonadjacent, contradicting §577. This proves D ≤ 1 whenever every positive vertex sees T. It covers the entire case e ≥ 128 at excess seven.
+
+---
+
+# A positive vertex missing the triples
+
+## The two leaves of a block of size three
+
+### 580   Finding the path
+
+It remains to consider e = 127, s ≥ 40 and D ≥ 2. Let x have at least two marks and miss T. By §§396 and 530 all triples have degree six, all spare outside x is on its neighbors, and a leaf needs at least two units. A leaf receiving exactly two is tight.
+
+If T has no isolated edge and each positive vertex other than x sees a triple different from x, the argument of §376 applies. Every label except possibly that of x fits one of the center partitions. One partition would give s ≤ 36 + 3. Each center block uses at least three places, so there are two, and at least one is a path of order three.
+
+For a missed double the hypotheses follow from §397. For a missed triple and D ≥ 3, each leaf sees a double since at most one spare unit is outside the doubles. An isolated edge would need two disjoint double labels, both inside the three marks opposite x. Every double sees x and another triple by §396. A second missed triple would share at least three doubles with x, contrary to §189.
+
+### 581   A missed triple with three or more doubles
+
+Let y,z be the path leaves. Each sees a payer adjacent to x. As x is tight, §577 applied at x says neither leaf shares two neighbors with x. Each therefore sees just one payer, a double paying two. There is room for only one such double among at least three. But y is tight, z shares the center and that double with y, and x shares the double with y. Section 577 again gives a contradiction.
+
+---
+
+# Two separate squares
+
+## Excluding a missed double at 127 edges
+
+### 582   One leaf is tight
+
+Now x is a missed double. It pays one, leaving three for the leaves y,z of §580. They share a payer d besides their center a. By §189 there is only one such payer, and d has degree at least six because it shares both leaves with a. Hence d pays at most two and the two leaf sums add to at most five. Say y receives two.
+
+Then y is tight and z shares a and d with y. The degree-seven x can share at most one neighbor with y by §577. Every payer seen by y is adjacent to x, so d pays both units. The vertices a,y,z,d form a square of degree-six vertices. The other four triples B miss a,y,z by the path description. They also miss d by §577 applied at y with z and any member of B.
+
+### 583   Twenty-eight exterior neighbors
+
+Only one unit remains outside x and d. Each vertex of B needs at least two triple neighbors by §396. Thus B is another square. Any exterior vertex sees at most one vertex of either square, since an opposite pair already shares two neighbors. In particular at least three vertices of B see no spare. By §530 all three are tight.
+
+Each of these three has four neighbors outside the squares. None can be adjacent to a vertex of the first square, by §577 at the tight vertex with its opposite and that vertex of the first square. Thus the three vertices of B and the four vertices of the first square need 7 × 4 = 28 distinct exterior neighbors. Only 26 places remain. This excludes a missed double.
+
+---
+
+# A missed triple with two doubles
+
+## Every other triple shares at most one neighbor with x
+
+### 584   A block receiving no spare
+
+Suppose a triple y different from the missed triple x shares two neighbors with x. Every double sees x. Hence some block lies outside the blocks of x and y, since otherwise all labels would fit one or two partitions, contrary to §§317 and 369. Let B be such a block. Every member of B misses x and y. A payer meeting B would also meet x, contradicting §577 at x.
+
+By §396 the minimum degree within B is at least two. Its two complementary classes have at least two members each. There are at most five places. A split into two and three would give three common neighbors to the smaller pair. Therefore B is a square, and §530 makes all four vertices tight.
+
+### 585   Thirty-five places
+
+The three remaining triples have degree six. Their closed neighborhoods each have size seven, with intersections of size at most two. For adjacent triples only the two ends lie in the intersection. For nonadjacent triples use §189. Thus the union has size at least 21 − 6 = 15.
+
+This union misses B. It also misses all exterior neighbors of B, by §577 applied to a tight vertex in B, its opposite and any of the three remaining triples. Each exterior neighbor sees only one vertex of B. Thus B and its exterior neighbors require 4 + 16 further places. This gives at least 35 vertices, a contradiction.
+
+---
+
+# Two paths and a repeated pair
+
+## The private count and the restored graph give opposite bounds
+
+### 586   Both doubles pay two
+
+No second triple can miss T, since it would share both doubles with x. On an isolated edge in T, the ends would need all four units between them. Both doubles must meet the same end since their labels overlap. This also contradicts §§584–585. Section 580 gives two center blocks. By §369 neither contains x, so both are paths on three vertices.
+
+Each leaf sees just one payer by §§584–585. Siblings cannot share it. A common payer has degree at least six by §189, so would pay exactly two. A tight leaf, its sibling and x would then violate §577. Thus each path uses two different payers of two units each. These must be the doubles. Their labels fit both centers and hence equal the same pair P, the intersection of the center labels.
+
+### 587   Six private vertices and thirteen more
+
+On P the two doubles leave at most 2 × 5 − 4 = 6 private places by §35. On its complement the four leaves and x leave at most 4 × 7 − 15 = 13. Thus p ≤ 19 and s = 25 + p ≤ 44.
+
+The rows on P miss x and have length at most seven by §317. They share both centers and both doubles. As in §369 their union U has size ten and at most nine edges. Each vertex of U has d + i + z ≥ 9, with at least ten for each double. There are only four spare units. Restoration gives
+
+> 93 ≤ 127 + s − (90 + 2 − 4) + 9, hence s ≥ 45.
+
+This contradiction finishes the two-double case.
+
+---
+
+# Thirteen fewer combinations
+
+## Excess seven in the long test
+
+### 588   At most one double
+
+At 127 edges with s ≥ 40 and at 128 through 130 edges with s ≥ 39, excess seven now requires t + p ≥ 26. At 127 edges the nine removed combinations consist of two families.
+
+| Doubles | Range of t | (t,p,s) |
+| 3 | 4 through 7 | (t,24 − t,51 − t) |
+| 2 | 3 through 7 | (t,25 − t,50 − t) |
+
+At 128 edges the second family loses its four remaining members, for t from 3 through 6. Section 539 had removed the case t = 7. The replay cut_limits.py checks the local counts and compares the lists with §573.
+
+### 589   Scope of the reduction
+
+The long counts from 126 through 130 edges are 398, 377, 300, 197 and 91. The total is 1,363 in source or 1,357 with §§263–264. These are necessary conditions. The endpoints are unchanged. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

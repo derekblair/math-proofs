@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--573}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--589}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -106,6 +106,9 @@ exclude the remaining two cases of tight excess six at $126$
 edges by restoring four marks and bounding the overlap between
 two partitions. Sections 564--573 exclude $(6,17,46)$ at
 $127$ edges by testing four rows on a graph of order $22$.
+Sections 574--589 use a degree bound at order $27$ and $83$
+edges to remove nine combinations at $127$ edges and four
+at $128$ edges from the long test.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -8237,4 +8240,233 @@ Both searches of Section 255 remain external. Tranche 83 is
 partial and Lean is UNVERIFIED. All four tests and general
 Erd\H{o}s \#151 remain open. Both PDFs await coordinator
 builds through Section 573.
+
+\section*{A deletion at 83 edges (Sections 574--575)}
+
+Let $H$ be triangle-free of order $27$, independence number at
+most seven and size $83$. For each vertex write $d$ for its
+degree and $c$ for the number of edges outside its closed
+neighborhood. The remaining graph has order $26-d$ and
+independence number at most six. In particular $4\le d\le7$.
+We claim
+\[
+\begin{array}{c|rrrr}
+ d&4&5&6&7\\\hline
+ \text{lower bound for }c&61&53&46&38 .
+\end{array}
+\]
+By Sections 143 and 243--244, and the exclusion of $(6,44)$
+by \NS{} in Section 147, it suffices to exclude these cuts.
+The budget $b=83-c-d$ bounds the sum of the $d$ row lengths.
+\[
+\begin{array}{cc|rr|rrr}
+ d&c&26-d&b&\text{cores}&\text{all rows}&\text{intervals}\\\hline
+ 4&60&22&19&1&1&37\\
+ 5&51&21&27&4&0&0\\
+ 5&52&21&26&70&4&321\\
+ 6&45&20&32&479&4&795\\
+ 7&37&19&39&11&0&0
+\end{array}
+\]
+The last two columns count the cores requiring all independent
+rows and the corresponding first-mask intervals. In Section 153
+an independent set $I$ in the core must be missed by at most
+$7-|I|$ rows. This condition persists on enlarging rows.
+The search on maximal rows charges zero for every row, so its
+result is independent of the budget. This reuses $490$ exclusions
+from Section 154. The remaining $75$ cores give $66$ further
+maximal-row exclusions and nine searches with the actual budget.
+No list survives. The replay \texttt{cut83.py} checks all $565$
+cores and reproduces the finite proof sources. Lean verification
+is pending.
+
+\section*{The degree bound (Sections 576--577)}
+
+The neighbors of each vertex are independent, so $83-c$ is
+their degree sum. Summing over the vertices gives
+\[
+ \sum_v (2c_v+2d_v^2-10d_v-104)
+ = (27-10)166-27\cdot104=14.
+\]
+By Section 574 each summand is at least $10,2,0,0$ for
+$d=4,5,6,7$, respectively. If $v$ has degree four, its
+neighbors have degree sum at most $22$. A neighbor of degree $j$
+costs at least $12-2j$, so the four neighbors use at least
+$48-44=4$ more units. Every vertex outside the closed
+neighborhood of $v$ therefore has degree at least six.
+
+In the graph $Q$ of order $34$, call $u$ tight if it has degree
+six and deletion of its closed neighborhood leaves $83$ edges.
+If $u,v,w$ are pairwise nonadjacent, $u$ is tight, and $v$ has
+degree six and shares two neighbors with $u$, then $w$ retains
+at least six neighbors after deletion at $u$. Indeed $v$ retains
+at most four. Thus $u,w$ share at most $d(w)-6$ neighbors.
+We also use the bound $d(u)+d(v)-10$ of Section 189 for the
+number of common neighbors of distinct vertices.
+
+\section*{The path and two isolated edges (Sections 578--579)}
+
+Assume excess seven. Use $T,n,z,Z$ as in Section 530 and
+write $D=27-t-p$ for the number of doubles. Suppose every
+vertex with at least two marks meets $T$. By Sections 370 and
+531 the triples form a path $y,a,z'$ and two isolated edges.
+All have degree six. Put $h=129-e$. There are $2h$ spare units
+in total. Each vertex paying spare meets one end of each
+isolated edge and pays at most $h$. The four ends are tight.
+Each leaf requires at least $h$ units on its neighbors,
+with equality exactly when tight.
+
+If a payer meets both leaves, neither is tight. Otherwise
+the other leaf shares the center and the payer with a tight
+leaf, and an end of an isolated edge also shares the payer
+with it, contrary to Section 577. Now suppose a payer misses
+both leaves. The two leaves must share a payer, and can
+share only one besides $a$ by Section 189. Their two sums
+are at least $2h+2$ in total and count at most $h$ twice.
+Since $h\le2$, the union accounts for all the spare units,
+a contradiction.
+
+Every double pays spare. Its label therefore fits in the three
+marks of $a$ opposite the leaves. Any two doubles have
+intersecting labels and must meet the same end of each isolated
+edge. The two chosen ends share both doubles. A leaf shares
+at least one of those doubles with the first end. Section 577
+at that end again gives a contradiction. This proves $D\le1$,
+including all cases with $e\ge128$ by Section 371.
+
+\section*{A vertex missing the triples (Sections 580--581)}
+
+Suppose now $e=127$, $s\ge40$, $D\ge2$ and $x$ has at least
+two marks and misses $T$. By Sections 396 and 530 all triples
+have degree six and all spare outside $x$ is on its neighbors.
+Each leaf requires two units and is tight at equality.
+
+Suppose there is no isolated edge among the triples and each
+vertex other than $x$ with at least two marks sees a triple
+different from $x$. Every occupied block with an edge then
+has a center of triple degree at least two. These blocks
+cover the labels other than that of $x$ by their sides.
+One partition would give at most $36+3$ incidences by
+Section 317. Each such block needs three places, so there are
+two, and one is a path of order three.
+
+For a missed double the hypotheses follow from Section 397.
+For a missed triple with $D\ge3$, every leaf meets a double
+as at most one unit is available elsewhere. An isolated edge
+would require disjoint double labels in the three marks
+opposite $x$. All doubles meet $x$ and another triple by
+Section 396. A second missed triple would share at least
+three neighbors with $x$, contrary to Section 189.
+
+In the latter case take the two path leaves $y,z'$. Each
+shares a payer with $x$, so by Section 577 at $x$ neither
+shares two neighbors with $x$. Each therefore sees just
+one payer, a double paying two. Among three or more doubles
+there is room for only one such payer. But $y$ is tight,
+$z'$ shares the center and this double with $y$, and $x$
+shares the double with $y$. This contradicts Section 577.
+
+\section*{A missed double and two squares (Sections 582--583)}
+
+A missed double $x$ has degree seven and pays one, leaving
+three units for the two path leaves. They must share a payer
+$d$ in addition to their center $a$. This payer is unique
+and has degree at least six by Section 189, since it shares
+both leaves with $a$. Thus the two leaf sums add to at most
+five. Let $y$ be a leaf receiving exactly two units.
+The other leaf shares $a,d$ with $y$. By Section 577 the
+vertex $x$ can share only one neighbor with $y$. As every
+payer seen by $y$ is adjacent to $x$, the vertex $d$ pays
+two and has degree six.
+
+The path together with $d$ gives a square $U$ of degree-six
+vertices. The other four triples $B$ miss the path, and by
+Section 577 at $y$ they also miss $d$. At most one spare
+unit can reach $B$. Section 396 now forces minimum degree
+two in $B$, making it another square. Every exterior vertex
+meets at most one member of each square by Section 189
+applied to opposite vertices. At least three vertices of $B$
+therefore see no spare and are tight by Section 530.
+For each such vertex, Section 577 with its opposite and any
+vertex of $U$ forbids a shared exterior neighbor with $U$.
+The four vertices of $U$ and three tight vertices of $B$
+need $7\cdot4=28$ distinct exterior neighbors in $26$ places.
+
+\section*{A missed triple and two doubles (Sections 584--585)}
+
+Let $x$ be a missed triple and $D=2$. Suppose some other
+triple $y$ shares two neighbors with $x$. Every double
+sees $x$, so by Sections 317 and 369 a block $B$ exists
+outside the blocks of $x,y$. Every member of $B$ misses
+$x$ and $y$. Since $x$ is tight, Section 577 forbids any
+member of $B$ from meeting a payer. By Section 396 the
+minimum degree in $B$ is at least two. The two complementary
+classes each have at least two members and at most five in
+total. A split into two and three would give three common
+neighbors to the smaller pair. Thus $B$ is a square and
+all four members are tight.
+
+The three remaining triples have closed neighborhoods of
+size seven with pairwise intersections of size at most two,
+by triangle freedom for an edge and Section 189 otherwise.
+Their union occupies at least $21-6=15$ places. It misses
+$B$ and its exterior neighbors, by Section 577 at each
+vertex of $B$ with its opposite and any remaining triple.
+The square needs another $4+4\cdot4=20$ places, impossible.
+Thus every other triple shares at most one neighbor with $x$.
+
+\section*{The common pair (Sections 586--587)}
+
+A second missed triple would share both doubles with $x$.
+An isolated edge in $T$ would need all four spare units on
+its ends' neighborhoods. Both doubles would meet the same
+end since their labels intersect, again impossible.
+Section 580 gives two center blocks, and Section 369
+excludes $x$ from both. Each is a path of order three.
+
+Each leaf sees a unique payer. If two siblings share that
+payer, its degree is at least six by Section 189 applied
+with their center. It pays exactly two. Section 577 at a
+tight leaf with its sibling and $x$ forbids this. Thus
+each path uses two distinct payers, each paying two.
+These are the two doubles. Both fit both centers, so their
+labels are the same pair $P$, the intersection of the two
+center labels.
+
+The two doubles leave at most $2\cdot5-4=6$ private places
+on $P$ by Section 35. The four leaves and $x$ leave at
+most $4\cdot7-15=13$ private places on its complement.
+Consequently $p\le19$ and $s=25+p\le44$.
+The rows on $P$ miss $x$ and have length at most seven by
+Section 317. They share both centers and both doubles.
+Their union $U$ has size ten and spans at most nine edges
+by the restoration in Section 369. Each vertex of $U$
+contributes at least nine to $d+i+z$, and each double
+contributes ten. As there are four spare units,
+\[
+ 93\le127+s-\sum_{v\in U}(d(v)+i(v))+9
+ \le127+s-(90+2-4)+9.
+\]
+Hence $s\ge45$, the required contradiction.
+
+\section*{The remaining tests (Sections 588--589)}
+
+At excess seven we have $t+p\ge26$ for $127$ edges and
+$s\ge40$, and for $128$ through $130$ edges and $s\ge39$.
+The newly excluded $(t,p,s)$ are
+\[
+\begin{array}{c|c|c}
+ e&(t,p,s)&t\\\hline
+ 127&(t,24-t,51-t)&4,\ldots,7\\
+ 127&(t,25-t,50-t)&3,\ldots,7\\
+ 128&(t,25-t,50-t)&3,\ldots,6 .
+\end{array}
+\]
+The replay \texttt{cut\_limits.py} gives $398,377,300,197,91$
+combinations in the long test, totaling $1363$ in source
+or $1357$ with Sections 263--264. Both endpoint lists are
+unchanged. The two searches of Section 255 remain external.
+All four formal tests and general Erd\H{o}s \#151 remain open.
+Tranche 84 is partial. Lean is UNVERIFIED. Both PDFs await
+coordinator builds through Section 589.
 \end{document}
