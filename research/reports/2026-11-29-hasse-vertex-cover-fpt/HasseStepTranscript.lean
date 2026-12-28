@@ -17,9 +17,9 @@ theorem Linked.fold (links : Linked P c xs d) (f : Watch K L A) (a : A) :
     rfl
   | cons e es ih =>
     obtain ⟨src, step, tail⟩ := links
-    rw [List.length_cons, Function.iterate_succ_apply, List.foldl_cons, src]
-    simp only [pulse, step]
-    exact ih tail _
+    rw [List.length_cons, Function.iterate_succ_apply]
+    simp only [List.foldl_cons, src, pulse, step]
+    exact ih (c := e.2) (a := f a c e.2) tail
 
 variable {i : Option L} {v : Cells K} {t : Store K} {n : ℕ}
 

@@ -724,6 +724,28 @@ class ReceiptTests(TestCase):
         with self.assertRaises(ValueError):
             check("", [])
 
+    def test_packed_windows(self):
+        model = run_path(str(Path(__file__).with_name("check_packed.py")))
+        rows = list(model["predictions"]())
+        self.check_formula_rows("Packed", rows, count=6)
+        self.assertEqual(rows[0], "Packed n 0 records 49 blocks 384 start 1063773052897491358313679454236471 "
+                                  "empty 1063773052897491360643360448533967 restored 8,2329680994297496,2329680994297488.")
+        self.assertIn("records 54 blocks 1924", rows[-1])
+        for old, new in [("384 start", "383 start"), ("448533967 ", "448533966 "), ("restored 8,", "restored 7,")]:
+            with self.assertRaises(ValueError):
+                driver["check_formulas"]("\n".join(rows).replace(old, new), "Packed", rows, count=6)
+
+    def test_packed_zero_and_crossing(self):
+        model = run_path(str(Path(__file__).with_name("check_packed.py")))
+        for width in range(10):
+            for i in range(width+1):
+                self.assertEqual(model["window"](width, i, width-i), (0, width, width))
+                self.assertEqual(model["window"](width, i, 2*width+1-i), (width, width, 0))
+        with self.assertRaises(AssertionError):
+            model["window"](8, 9, 0)
+        with self.assertRaises(AssertionError):
+            model["Marks"](1).append(False)
+
     def test_step_predictions(self):
         model = run_path(str(Path(__file__).with_name("check_steps.py")))
         rows = list(model["predictions"]())

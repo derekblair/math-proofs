@@ -58,7 +58,7 @@ theorem packed_records (I : Input) (h : (Exec.core I).length = 0) :
   have wide : Reader.pairWidth 0 I.n = width I := by rw [width, h]
   have tab := packed_table I h 0 (width I) (Reader.retained I) (fun _ ht => ht)
   rw [records_eq] at tab
-  unfold Packed.unpack packedRecords
+  dsimp only [Packed.unpack, packedRecords]
   rw [all_points I h, wide, callCells_eq]
   funext x
   cases x with

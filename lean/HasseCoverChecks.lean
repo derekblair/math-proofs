@@ -40,6 +40,8 @@ import HasseAntichainDrain
 import HasseEntryResult
 import HasseEntrySquare
 import HasseHeaderWalk
+import HasseForkWindow
+import HassePairedMinimum
 import HasseEdgeMinors
 import HasseEdgeMasks
 import HasseEdgeVisitData
@@ -1655,6 +1657,69 @@ def checkSingleSteps : IO Unit := do
       throw <| IO.userError s!"single-pass adaptive halt on {n} labels"
     IO.println s!"Steps n {n} setup {setup} empty {i},{j} live {r.1.1} product {(s (slot .d)).length} adaptive {a.1.1} count {n.factorial}."
 
+/-- The high zeros are never expanded at the original pair width.
+Derive the low digits independently from the magnitude. -/
+def paddedLow (W x : ℕ) : Packed.Tape :=
+  let len := if x = 0 then 0 else x.log2 + 1
+  Packed.plain (Stack.bits len x) ++ Packed.block false (W-len)
+
+def tapeSize (xs : Packed.Tape) := (xs.map (fun p => p.2+1)).sum
+
+def marksAre (xs : Packed.Tape) (n : ℕ) : Bool :=
+  tapeSize xs == n && xs.all (fun p => p.1)
+
+/-- The label changes only on the empty test. Compare the three
+moving stacks by length and bit, every other stack including tab by
+its entire list of blocks. -/
+def checkCopyState (I : Input) (W j : ℕ)
+    (r : Option (Label pairedBody.Lbl) × Packed.Memory Bus) : Bool :=
+  let copy := pairedSite.right.right.left.left
+  let back := j - (W+1)
+  let ok (x : Bus) :=
+    if x == lag .pw then marksAre (r.2 x) (W-j+back)
+    else if x == lag .qw then marksAre (r.2 x) (min j W)
+    else if x == lag .t1 then marksAre (r.2 x) (min j W - back)
+    else r.2 x == Segment.packedRecords I x
+  (if j ≤ W then copy.left.atTest r.1 else copy.right.atTest r.1) &&
+    decide (∀ x, ok x = true)
+
+/-- Three short windows in the original code after *all* samples.
+The longest crosses the last fork, the empty test and eight restores. -/
+def checkRecordWindows : IO Unit := do
+  for w in List.range 10 do
+    for v in List.range 65 do
+      unless Packed.expand (Packed.word w v) == enc w v do
+        throw <| IO.userError "packed word truncation"
+  for n in List.range 6 do
+    let I := antichainInput n
+    let W := Reader.pairWidth 0 n
+    let G := n+49
+    let start := Segment.recordBoundary n
+    let mem := Segment.packedRecords I
+    let table := mem (lag .tab)
+    let expected := ((List.range G).map fun i =>
+      let t := i+1
+      let v := ((List.range (n+1)).map (fun j => t^j * (2*t+1)^(n-j))).sum
+      paddedLow W t ++ paddedLow W v).flatten
+    unless table == expected && tapeSize table == 2*G*W &&
+        mem (lag .den) == paddedLow W 1 && marksAre (mem (lag .cnt)) G &&
+        (n != 0 || Segment.antichainPaired n == Segment.pairedMinimum) do
+      throw <| IO.userError s!"packed original sample table on {n} labels"
+    for (i,len) in [(0,8), (W/2,8), (W-8,17)] do
+      let mut r := Segment.recordWindow I i 0
+      for k in List.range len do
+        unless checkCopyState I W (i+k) r do
+          throw <| IO.userError s!"bad packed state at {start+i+k}"
+        let some l := r.1 | throw <| IO.userError "halt inside the width copy"
+        r := Packed.issue (pairedCode l) r.2
+      unless checkCopyState I W (i+len) r do
+        throw <| IO.userError s!"bad packed endpoint at {start+i+len}"
+    let r := Segment.recordWindow I (W-8) 17
+    unless checkCopyState I W (W+9) r do
+      throw <| IO.userError "bounded packed replay disagrees at restoration"
+    let size (x : Lagrange.Reg) := tapeSize (r.2 (lag x))
+    IO.println s!"Packed n {n} records {G} blocks {table.length} start {start} empty {start+W} restored {size .pw},{size .qw},{size .t1}."
+
 /-- Run the actual prefix once per input. Read back its scale and mask,
 then check every sample in record order against the independent log.
 Repeat only the short continuation for the three boundary probes. -/
@@ -1730,6 +1795,7 @@ def checkDrains : IO Unit := do
 
 def compareSegments : IO Unit := do
   checkSingleSteps
+  checkRecordWindows
   checkEntries
   checkDrains
   checkEdgeInspections

@@ -55,7 +55,7 @@ theorem advance_live (P : Program K L) (n : ℕ) (i : Option L) (s : Memory K)
   | succ n ih =>
     cases i with
     | none => exact (live rfl).elim
-    | some j => exact .step (issue_eq (P j) s) (ih _ _ live)
+    | some j => exact .step (issue_eq (P j) s) (ih (issue (P j) s).1 (issue (P j) s).2 live)
 
 /-- At a live cursor return the actual next pair, even on the
 last instruction. Expansion is for the statement only. -/
