@@ -48,8 +48,8 @@ theorem arithmetic_le {n m : ℕ} (a : Bool) (x y : Cell n m) :
   have d := cell_ge n m
   unfold u at tx l r f g
   simp only [Extent.marks_length] at f g
-  simp only [arithmetic,tx,l,r,parts_eq,operate_eq,h,splitCell,
-    List.length_cons,List.length_nil,List.length_ofFn]
+  simp only [arithmetic,tx,l,r,parts_eq,operate_eq,h]
+  simp only [splitCell,List.length_cons,List.length_nil,List.length_ofFn]
   omega
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
