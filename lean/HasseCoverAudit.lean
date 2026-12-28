@@ -440,6 +440,11 @@ import HassePacketTandem
 import HasseSoloObservation
 import HasseWidthPackets
 import HasseWidthPacketCheck
+import HassePacketViews
+import HassePacketLookup
+import HasseRouteWords
+import HasseRowWords
+import HasseProductWords
 import HasseSplitObservation
 import HasseWindowLedger
 import HassePairedGaps
@@ -854,6 +859,11 @@ open Lean
     `HasseSoloObservation,
     `HasseWidthPackets,
     `HasseWidthPacketCheck,
+    `HassePacketViews,
+    `HassePacketLookup,
+    `HasseRouteWords,
+    `HasseRowWords,
+    `HasseProductWords,
     `HasseSplitObservation,
     `HasseWindowLedger,
     `HassePairedGaps,
@@ -4503,6 +4513,26 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.advance_solid
 #print axioms HasseCounting.Stack.Replay.Batch.offer_accept
 #print axioms HasseCounting.Stack.Replay.Batch.packets_ok
+#print axioms HasseCounting.Stack.Replay.Batch.indexPackets_eq
+#print axioms HasseCounting.Stack.Replay.Batch.indexPackets_ok
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.packet_slice
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.packet_miss
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.packet_lookup
+#print axioms HasseCounting.Stack.Packed.mount_stamp
+#print axioms HasseCounting.Stack.Packed.jump_stamp
+#print axioms HasseCounting.Stack.Packed.Route.Spells.join
+#print axioms HasseCounting.Stack.Packed.Route.Spells.repack
+#print axioms HasseCounting.Stack.Packed.drop_words
+#print axioms HasseCounting.Stack.Packed.move_words
+#print axioms HasseCounting.Stack.Packed.fork_words
+#print axioms HasseCounting.Stack.Packed.push_words
+#print axioms HasseCounting.Stack.Packed.turns_succ
+#print axioms HasseCounting.Stack.Packed.turns_add
+#print axioms HasseCounting.Stack.Packed.turns_length
+#print axioms HasseCounting.Stack.Packed.row_words
+#print axioms HasseCounting.Stack.Packed.copy_words
+#print axioms HasseCounting.Stack.Packed.twice_words
+#print axioms HasseCounting.Stack.Packed.product_words
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.duration
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.window
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.plan_iff
