@@ -68,7 +68,7 @@ def covered (P : Poset) (w : Tape) : Bool :=
     !(entry g i j || entry g j i) ||
       w.any fun e => decide (i ∈ e.2) && decide (j ∈ e.2)
 
-private theorem together {n : ℕ} (T : BagTree (Fin n)) (x y : Fin n) :
+theorem together {n : ℕ} (T : BagTree (Fin n)) (x y : Fin n) :
     ((write Fin.val T).any fun e => decide (x.val ∈ e.2) && decide (y.val ∈ e.2)) = true ↔
       ∃ p, x ∈ T.look p ∧ y ∈ T.look p := by
   have mem (a : Fin n) (b : List (Fin n)) : a.val ∈ b.map Fin.val ↔ a ∈ b := by

@@ -16,7 +16,7 @@ structure CoversRegion (G : V → V → Prop) (T : BagTree V) (D : Finset V) : P
   home : ∀ x ∈ D, ∃ p, Home T x p
   edge : ∀ x ∈ D, ∀ y ∈ D, G x y → ∃ p, x ∈ T.look p ∧ y ∈ T.look p
 
-private theorem leaf (nd : b.Nodup) (eq : b.toFinset = D) :
+theorem CoversRegion.tip (nd : b.Nodup) (eq : b.toFinset = D) :
     CoversRegion G (.tip b) D := by
   subst D
   constructor
@@ -61,7 +61,7 @@ private theorem join_home (bx : b.toFinset = X) (cover : L ∪ R = D) (meet : L 
     · exact (h (meet (mem_inter.mpr ⟨il.inside x q hq,hr⟩))).elim
     · exact ⟨q,rfl⟩
 
-private theorem join (nd : b.Nodup) (bx : b.toFinset = X) (xd : X ⊆ D)
+theorem CoversRegion.fork (nd : b.Nodup) (bx : b.toFinset = X) (xd : X ⊆ D)
     (cover : L ∪ R = D) (meet : L ∩ R ⊆ X)
     (edge : ∀ x ∈ D, ∀ y ∈ D, G x y → (x ∈ L ∧ y ∈ L) ∨ (x ∈ R ∧ y ∈ R))
     (il : CoversRegion G l L) (bl : ∀ x ∈ L ∩ X, x ∈ l.look [])
@@ -90,9 +90,9 @@ private theorem join (nd : b.Nodup) (bx : b.toFinset = X) (xd : X ⊆ D)
 
 theorem coverage {s : Schedule V} (h : Regions G s D) : CoversRegion G s.bags D := by
   induction h with
-  | leaf nd eq => exact leaf nd eq
+  | leaf nd eq => exact CoversRegion.tip nd eq
   | join nd bx _ xd cover meet edge _ bl _ br il ir =>
-    exact join nd bx xd cover meet edge il (by rw [look_root]; exact bl)
+    exact CoversRegion.fork nd bx xd cover meet edge il (by rw [look_root]; exact bl)
       ir (by rw [look_root]; exact br)
 
 omit [DecidableEq V] in
