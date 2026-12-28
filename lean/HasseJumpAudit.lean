@@ -12396,6 +12396,532 @@ example (M : CostModel) :
 
 end IncidentAudit
 
+section SaturationAudit
+open HasseJump.Clique HasseTreedepth Param
+
+#check HasseJump.Clique.Search.Coded.paintRows
+#print axioms HasseJump.Clique.Search.Coded.paintRows
+#check HasseJump.Clique.Search.Coded.paintKey
+#print axioms HasseJump.Clique.Search.Coded.paintKey
+#check HasseJump.Clique.Search.Coded.paintRows_eq
+#print axioms HasseJump.Clique.Search.Coded.paintRows_eq
+#check HasseJump.Clique.Search.Coded.shade_first
+#print axioms HasseJump.Clique.Search.Coded.shade_first
+#check HasseJump.Clique.Search.Coded.paintRows_length
+#print axioms HasseJump.Clique.Search.Coded.paintRows_length
+#check HasseJump.Clique.Search.Coded.pts_paintRows
+#print axioms HasseJump.Clique.Search.Coded.pts_paintRows
+#check HasseJump.Clique.Search.Woods.Tree
+#print axioms HasseJump.Clique.Search.Woods.Tree
+#check HasseJump.Clique.Search.Woods.Quiet
+#print axioms HasseJump.Clique.Search.Woods.Quiet
+#check HasseJump.Clique.Search.Woods.twig
+#print axioms HasseJump.Clique.Search.Woods.twig
+#check HasseJump.Clique.Search.Woods.graft
+#print axioms HasseJump.Clique.Search.Woods.graft
+#check HasseJump.Clique.Search.Woods.unchanged
+#print axioms HasseJump.Clique.Search.Woods.unchanged
+#check HasseJump.Clique.Search.Woods.Sprout
+#print axioms HasseJump.Clique.Search.Woods.Sprout
+#check HasseJump.Clique.Search.Woods.twig_spec
+#print axioms HasseJump.Clique.Search.Woods.twig_spec
+#check HasseJump.Clique.Search.Woods.Sprout.paint
+#print axioms HasseJump.Clique.Search.Woods.Sprout.paint
+#check HasseJump.Clique.Search.Woods.Sprout.link
+#print axioms HasseJump.Clique.Search.Woods.Sprout.link
+#check HasseJump.Clique.Search.Woods.Sprout.left
+#print axioms HasseJump.Clique.Search.Woods.Sprout.left
+#check HasseJump.Clique.Search.Woods.Sprout.right
+#print axioms HasseJump.Clique.Search.Woods.Sprout.right
+#check HasseJump.Clique.Search.Woods.graft_spec
+#print axioms HasseJump.Clique.Search.Woods.graft_spec
+#check HasseJump.Clique.Search.Woods.Sparse
+#print axioms HasseJump.Clique.Search.Woods.Sparse
+#check HasseJump.Clique.Search.Woods.live
+#print axioms HasseJump.Clique.Search.Woods.live
+#check HasseJump.Clique.Search.Woods.leaf
+#print axioms HasseJump.Clique.Search.Woods.leaf
+#check HasseJump.Clique.Search.Woods.choices
+#print axioms HasseJump.Clique.Search.Woods.choices
+#check HasseJump.Clique.Search.Woods.advance
+#print axioms HasseJump.Clique.Search.Woods.advance
+#check HasseJump.Clique.Search.Woods.order
+#print axioms HasseJump.Clique.Search.Woods.order
+#check HasseJump.Clique.Search.Woods.passes
+#print axioms HasseJump.Clique.Search.Woods.passes
+#check HasseJump.Clique.Search.Woods.mem_live
+#print axioms HasseJump.Clique.Search.Woods.mem_live
+#check HasseJump.Clique.Search.Woods.leaf_iff
+#print axioms HasseJump.Clique.Search.Woods.leaf_iff
+#check HasseJump.Clique.Search.Woods.choices_ne_nil
+#print axioms HasseJump.Clique.Search.Woods.choices_ne_nil
+#check HasseJump.Clique.Search.Woods.expand
+#print axioms HasseJump.Clique.Search.Woods.expand
+#check HasseJump.Clique.Search.Woods.expand_eq
+#print axioms HasseJump.Clique.Search.Woods.expand_eq
+#check HasseJump.Clique.Search.Woods.State
+#print axioms HasseJump.Clique.Search.Woods.State
+#check HasseJump.Clique.Search.Woods.seed
+#print axioms HasseJump.Clique.Search.Woods.seed
+#check HasseJump.Clique.Search.Woods.near
+#print axioms HasseJump.Clique.Search.Woods.near
+#check HasseJump.Clique.Search.Woods.put
+#print axioms HasseJump.Clique.Search.Woods.put
+#check HasseJump.Clique.Search.Woods.build
+#print axioms HasseJump.Clique.Search.Woods.build
+#check HasseJump.Clique.Search.Woods.near_iff
+#print axioms HasseJump.Clique.Search.Woods.near_iff
+#check HasseJump.Clique.Search.Woods.near_one
+#print axioms HasseJump.Clique.Search.Woods.near_one
+#check HasseJump.Clique.Search.Woods.suffix
+#print axioms HasseJump.Clique.Search.Woods.suffix
+#check HasseJump.Clique.Search.Woods.order_nodup
+#print axioms HasseJump.Clique.Search.Woods.order_nodup
+#check HasseJump.Clique.Search.Woods.order_range
+#print axioms HasseJump.Clique.Search.Woods.order_range
+#check HasseJump.Clique.Search.Woods.listed
+#print axioms HasseJump.Clique.Search.Woods.listed
+#check HasseJump.Clique.Search.Woods.passes_iff
+#print axioms HasseJump.Clique.Search.Woods.passes_iff
+#check HasseJump.Clique.Search.Woods.Built
+#print axioms HasseJump.Clique.Search.Woods.Built
+#check HasseJump.Clique.Search.Woods.Built.isolate
+#print axioms HasseJump.Clique.Search.Woods.Built.isolate
+#check HasseJump.Clique.Search.Woods.Built.attach
+#print axioms HasseJump.Clique.Search.Woods.Built.attach
+#check HasseJump.Clique.Search.Woods.rebuild
+#print axioms HasseJump.Clique.Search.Woods.rebuild
+#check HasseJump.Clique.Search.Woods.pts_live
+#print axioms HasseJump.Clique.Search.Woods.pts_live
+#check HasseJump.Clique.Search.Woods.pts_leaf
+#print axioms HasseJump.Clique.Search.Woods.pts_leaf
+#check HasseJump.Clique.Search.Woods.pts_choices
+#print axioms HasseJump.Clique.Search.Woods.pts_choices
+#check HasseJump.Clique.Search.Woods.pts_advance
+#print axioms HasseJump.Clique.Search.Woods.pts_advance
+#check HasseJump.Clique.Search.Woods.space
+#print axioms HasseJump.Clique.Search.Woods.space
+#check HasseJump.Clique.Search.Woods.pts_order
+#print axioms HasseJump.Clique.Search.Woods.pts_order
+#check HasseJump.Clique.Search.Woods.pts_passes
+#print axioms HasseJump.Clique.Search.Woods.pts_passes
+#check HasseJump.Clique.Search.Woods.pts_put
+#print axioms HasseJump.Clique.Search.Woods.pts_put
+#check HasseJump.Clique.Search.Woods.bound
+#print axioms HasseJump.Clique.Search.Woods.bound
+#check HasseJump.Clique.Search.Woods.build_size
+#print axioms HasseJump.Clique.Search.Woods.build_size
+#check HasseJump.Clique.Search.Woods.pts_build
+#print axioms HasseJump.Clique.Search.Woods.pts_build
+#check HasseJump.Clique.Search.Woods.raw
+#print axioms HasseJump.Clique.Search.Woods.raw
+#check HasseJump.Clique.Search.Woods.raw_spec
+#print axioms HasseJump.Clique.Search.Woods.raw_spec
+#check HasseJump.Clique.Search.Woods.eligible
+#print axioms HasseJump.Clique.Search.Woods.eligible
+#check HasseJump.Clique.Search.Woods.forestTape
+#print axioms HasseJump.Clique.Search.Woods.forestTape
+#check HasseJump.Clique.Search.Woods.forest_eligible
+#print axioms HasseJump.Clique.Search.Woods.forest_eligible
+#check HasseJump.Clique.Search.Woods.forest_spec
+#print axioms HasseJump.Clique.Search.Woods.forest_spec
+#check HasseJump.Clique.Search.Woods.three
+#print axioms HasseJump.Clique.Search.Woods.three
+#check HasseJump.Clique.Search.Woods.pts_raw
+#print axioms HasseJump.Clique.Search.Woods.pts_raw
+#check HasseJump.Clique.Search.Woods.pts_eligible
+#print axioms HasseJump.Clique.Search.Woods.pts_eligible
+#check HasseJump.Clique.Search.Woods.pts_forestTape
+#print axioms HasseJump.Clique.Search.Woods.pts_forestTape
+#check HasseJump.Clique.Search.Woods.ready
+#print axioms HasseJump.Clique.Search.Woods.ready
+#check HasseJump.Clique.Search.Woods.choose
+#print axioms HasseJump.Clique.Search.Woods.choose
+#check HasseJump.Clique.Search.Woods.choose_spec
+#print axioms HasseJump.Clique.Search.Woods.choose_spec
+#check HasseJump.Clique.Search.Woods.palette
+#print axioms HasseJump.Clique.Search.Woods.palette
+#check HasseJump.Clique.Search.Woods.minimum
+#print axioms HasseJump.Clique.Search.Woods.minimum
+#check HasseJump.Clique.Search.Woods.ready_of_forest
+#print axioms HasseJump.Clique.Search.Woods.ready_of_forest
+#check HasseJump.Clique.Search.Woods.ready_of_band
+#print axioms HasseJump.Clique.Search.Woods.ready_of_band
+#check HasseJump.Clique.Search.Woods.pts_ready
+#print axioms HasseJump.Clique.Search.Woods.pts_ready
+#check HasseJump.Clique.Search.Woods.pts_choose
+#print axioms HasseJump.Clique.Search.Woods.pts_choose
+#check HasseJump.Clique.Search.Saturated.PaintMap
+#print axioms HasseJump.Clique.Search.Saturated.PaintMap
+#check HasseJump.Clique.Search.Saturated.safe
+#print axioms HasseJump.Clique.Search.Saturated.safe
+#check HasseJump.Clique.Search.Saturated.pairs
+#print axioms HasseJump.Clique.Search.Saturated.pairs
+#check HasseJump.Clique.Search.Saturated.pair_iff
+#print axioms HasseJump.Clique.Search.Saturated.pair_iff
+#check HasseJump.Clique.Search.Saturated.pairs_bound
+#print axioms HasseJump.Clique.Search.Saturated.pairs_bound
+#check HasseJump.Clique.Search.Saturated.complete
+#print axioms HasseJump.Clique.Search.Saturated.complete
+#check HasseJump.Clique.Search.Saturated.reuse
+#print axioms HasseJump.Clique.Search.Saturated.reuse
+#check HasseJump.Clique.Search.Saturated.colourings
+#print axioms HasseJump.Clique.Search.Saturated.colourings
+#check HasseJump.Clique.Search.Saturated.covered
+#print axioms HasseJump.Clique.Search.Saturated.covered
+#check HasseJump.Clique.Search.Saturated.charge
+#print axioms HasseJump.Clique.Search.Saturated.charge
+#check HasseJump.Clique.Search.Saturated.limit
+#print axioms HasseJump.Clique.Search.Saturated.limit
+#check HasseJump.Clique.Search.Saturated.check
+#print axioms HasseJump.Clique.Search.Saturated.check
+#check HasseJump.Clique.Search.Saturated.check_iff
+#print axioms HasseJump.Clique.Search.Saturated.check_iff
+#check HasseJump.Clique.Search.Saturated.select
+#print axioms HasseJump.Clique.Search.Saturated.select
+#check HasseJump.Clique.Search.Saturated.round
+#print axioms HasseJump.Clique.Search.Saturated.round
+#check HasseJump.Clique.Search.Saturated.table
+#print axioms HasseJump.Clique.Search.Saturated.table
+#check HasseJump.Clique.Search.Saturated.succ
+#print axioms HasseJump.Clique.Search.Saturated.succ
+#check HasseJump.Clique.Search.Saturated.width_bound
+#print axioms HasseJump.Clique.Search.Saturated.width_bound
+#check HasseJump.Clique.Search.Saturated.entry
+#print axioms HasseJump.Clique.Search.Saturated.entry
+#check HasseJump.Clique.Search.Saturated.store
+#print axioms HasseJump.Clique.Search.Saturated.store
+#check HasseJump.Clique.Search.Saturated.simulate
+#print axioms HasseJump.Clique.Search.Saturated.simulate
+#check HasseJump.Clique.Search.Saturated.find
+#print axioms HasseJump.Clique.Search.Saturated.find
+#check HasseJump.Clique.Search.Saturated.found
+#print axioms HasseJump.Clique.Search.Saturated.found
+#check HasseJump.Clique.Search.Saturated.attain
+#print axioms HasseJump.Clique.Search.Saturated.attain
+#check HasseJump.Clique.Search.Saturated.exact_iff
+#print axioms HasseJump.Clique.Search.Saturated.exact_iff
+#check HasseJump.Clique.Search.Saturated.Numeric.Digits
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.Digits
+#check HasseJump.Clique.Search.Saturated.Numeric.permits
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.permits
+#check HasseJump.Clique.Search.Saturated.Numeric.allowed
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.allowed
+#check HasseJump.Clique.Search.Saturated.Numeric.block
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.block
+#check HasseJump.Clique.Search.Saturated.Numeric.all_range
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.all_range
+#check HasseJump.Clique.Search.Saturated.Numeric.allowed_eq
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.allowed_eq
+#check HasseJump.Clique.Search.Saturated.Numeric.append_eq
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.append_eq
+#check HasseJump.Clique.Search.Saturated.Numeric.accept
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.accept
+#check HasseJump.Clique.Search.Saturated.Numeric.keep
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.keep
+#check HasseJump.Clique.Search.Saturated.Numeric.stepList
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.stepList
+#check HasseJump.Clique.Search.Saturated.Numeric.run
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.run
+#check HasseJump.Clique.Search.Saturated.Numeric.trial
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.trial
+#check HasseJump.Clique.Search.Saturated.Numeric.accept_eq
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.accept_eq
+#check HasseJump.Clique.Search.Saturated.Numeric.keep_eq
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.keep_eq
+#check HasseJump.Clique.Search.Saturated.Numeric.step_eq
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.step_eq
+#check HasseJump.Clique.Search.Saturated.Numeric.run_eq
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.run_eq
+#check HasseJump.Clique.Search.Saturated.Numeric.trial_eq
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.trial_eq
+#check HasseJump.Clique.Search.Saturated.Numeric.pts_allowed
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.pts_allowed
+#check HasseJump.Clique.Search.Saturated.Numeric.pts_block
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.pts_block
+#check HasseJump.Clique.Search.Saturated.Numeric.pts_accept
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.pts_accept
+#check HasseJump.Clique.Search.Saturated.Numeric.pts_keep
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.pts_keep
+#check HasseJump.Clique.Search.Saturated.Numeric.pts_step
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.pts_step
+#check HasseJump.Clique.Search.Saturated.volume
+#print axioms HasseJump.Clique.Search.Saturated.volume
+#check HasseJump.Clique.Search.Saturated.count
+#print axioms HasseJump.Clique.Search.Saturated.count
+#check HasseJump.Clique.Search.Saturated.Numeric.spaceBound
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.spaceBound
+#check HasseJump.Clique.Search.Saturated.Numeric.run_size
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.run_size
+#check HasseJump.Clique.Search.Saturated.Numeric.pts_run
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.pts_run
+#check HasseJump.Clique.Search.Saturated.Numeric.pts_trial
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.pts_trial
+#check HasseJump.Clique.Search.Saturated.Numeric.trial_time
+#print axioms HasseJump.Clique.Search.Saturated.Numeric.trial_time
+#check HasseJump.Clique.Search.Saturated.wins
+#print axioms HasseJump.Clique.Search.Saturated.wins
+#check HasseJump.Clique.Search.Saturated.winner
+#print axioms HasseJump.Clique.Search.Saturated.winner
+#check HasseJump.Clique.Search.Saturated.synthesize
+#print axioms HasseJump.Clique.Search.Saturated.synthesize
+#check HasseJump.Clique.Search.Saturated.reflects
+#print axioms HasseJump.Clique.Search.Saturated.reflects
+#check HasseJump.Clique.Search.Saturated.wins_iff
+#print axioms HasseJump.Clique.Search.Saturated.wins_iff
+#check HasseJump.Clique.Search.Saturated.winner_eq
+#print axioms HasseJump.Clique.Search.Saturated.winner_eq
+#check HasseJump.Clique.Search.Saturated.spec
+#print axioms HasseJump.Clique.Search.Saturated.spec
+#check HasseJump.Clique.Search.Saturated.effort
+#print axioms HasseJump.Clique.Search.Saturated.effort
+#check HasseJump.Clique.Search.Saturated.tick_time
+#print axioms HasseJump.Clique.Search.Saturated.tick_time
+#check HasseJump.Clique.Search.Saturated.input_time
+#print axioms HasseJump.Clique.Search.Saturated.input_time
+#check HasseJump.Clique.Search.Saturated.time
+#print axioms HasseJump.Clique.Search.Saturated.time
+#check HasseJump.Clique.Search.Saturated.Local.request
+#print axioms HasseJump.Clique.Search.Saturated.Local.request
+#check HasseJump.Clique.Search.Saturated.Local.solve
+#print axioms HasseJump.Clique.Search.Saturated.Local.solve
+#check HasseJump.Clique.Search.Saturated.Local.solve_spec
+#print axioms HasseJump.Clique.Search.Saturated.Local.solve_spec
+#check HasseJump.Clique.Search.Saturated.Local.work
+#print axioms HasseJump.Clique.Search.Saturated.Local.work
+#check HasseJump.Clique.Search.Saturated.Local.work_eq
+#print axioms HasseJump.Clique.Search.Saturated.Local.work_eq
+#check HasseJump.Clique.Search.Saturated.Local.work_le
+#print axioms HasseJump.Clique.Search.Saturated.Local.work_le
+#check HasseJump.Clique.Search.Saturated.Local.request_size
+#print axioms HasseJump.Clique.Search.Saturated.Local.request_size
+#check HasseJump.Clique.Search.Saturated.Local.pts_request
+#print axioms HasseJump.Clique.Search.Saturated.Local.pts_request
+#check HasseJump.Clique.Search.Saturated.Local.cost
+#print axioms HasseJump.Clique.Search.Saturated.Local.cost
+#check HasseJump.Clique.Search.Saturated.Local.solve_time
+#print axioms HasseJump.Clique.Search.Saturated.Local.solve_time
+#check HasseJump.Clique.Search.Saturated.Local.piece
+#print axioms HasseJump.Clique.Search.Saturated.Local.piece
+#check HasseJump.Clique.Search.Saturated.Local.pieces
+#print axioms HasseJump.Clique.Search.Saturated.Local.pieces
+#check HasseJump.Clique.Search.Saturated.Local.assemble
+#print axioms HasseJump.Clique.Search.Saturated.Local.assemble
+#check HasseJump.Clique.Search.Saturated.Local.piece_width
+#print axioms HasseJump.Clique.Search.Saturated.Local.piece_width
+#check HasseJump.Clique.Search.Saturated.Local.colours_eq
+#print axioms HasseJump.Clique.Search.Saturated.Local.colours_eq
+#check HasseJump.Clique.Search.Saturated.Local.spec
+#print axioms HasseJump.Clique.Search.Saturated.Local.spec
+#check HasseJump.Clique.Search.Saturated.Local.peak
+#print axioms HasseJump.Clique.Search.Saturated.Local.peak
+#check HasseJump.Clique.Search.Saturated.Local.budget
+#print axioms HasseJump.Clique.Search.Saturated.Local.budget
+#check HasseJump.Clique.Search.Saturated.Local.fee
+#print axioms HasseJump.Clique.Search.Saturated.Local.fee
+#check HasseJump.Clique.Search.Saturated.Local.work_bound
+#print axioms HasseJump.Clique.Search.Saturated.Local.work_bound
+#check HasseJump.Clique.Search.Saturated.Local.peak_le
+#print axioms HasseJump.Clique.Search.Saturated.Local.peak_le
+#check HasseJump.Clique.Search.Saturated.Local.piece_time
+#print axioms HasseJump.Clique.Search.Saturated.Local.piece_time
+#check HasseJump.Clique.Search.Saturated.Local.collect
+#print axioms HasseJump.Clique.Search.Saturated.Local.collect
+#check HasseJump.Clique.Search.Saturated.Local.time
+#print axioms HasseJump.Clique.Search.Saturated.Local.time
+#check HasseJump.Clique.Search.Saturated.Local.by_palette
+#print axioms HasseJump.Clique.Search.Saturated.Local.by_palette
+#check HasseJump.Clique.Search.Saturated.Local.residual
+#print axioms HasseJump.Clique.Search.Saturated.Local.residual
+#check HasseJump.Clique.Search.Saturated.Local.residual_bound
+#print axioms HasseJump.Clique.Search.Saturated.Local.residual_bound
+#check HasseJump.Clique.Search.Saturated.Local.parameter
+#print axioms HasseJump.Clique.Search.Saturated.Local.parameter
+#check HasseJump.Clique.Search.Saturated.Local.fpt
+#print axioms HasseJump.Clique.Search.Saturated.Local.fpt
+#check HasseJump.Clique.Search.Saturated.Local.bulk
+#print axioms HasseJump.Clique.Search.Saturated.Local.bulk
+#check HasseJump.Clique.Search.Saturated.Local.bulk_le
+#print axioms HasseJump.Clique.Search.Saturated.Local.bulk_le
+#check HasseJump.Clique.Search.Saturated.Local.certified
+#print axioms HasseJump.Clique.Search.Saturated.Local.certified
+#check HasseJump.Clique.Search.Saturated.Local.global_bulk
+#print axioms HasseJump.Clique.Search.Saturated.Local.global_bulk
+#check HasseJump.Clique.Search.Saturated.Local.compiler_bound
+#print axioms HasseJump.Clique.Search.Saturated.Local.compiler_bound
+#check HasseJump.Clique.Search.Saturated.Local.compiler_time
+#print axioms HasseJump.Clique.Search.Saturated.Local.compiler_time
+#check HasseJump.Clique.Search.Saturated.Local.includeClass
+#print axioms HasseJump.Clique.Search.Saturated.Local.includeClass
+#check HasseJump.Clique.Search.Saturated.Local.include_injective
+#print axioms HasseJump.Clique.Search.Saturated.Local.include_injective
+#check HasseJump.Clique.Search.Saturated.Local.include_edge
+#print axioms HasseJump.Clique.Search.Saturated.Local.include_edge
+#check HasseJump.Clique.Search.Saturated.Local.eligible_part
+#print axioms HasseJump.Clique.Search.Saturated.Local.eligible_part
+#check HasseJump.Clique.Search.Saturated.Local.no_requests
+#print axioms HasseJump.Clique.Search.Saturated.Local.no_requests
+#check HasseJump.Clique.Search.Saturated.Local.eligible_peak
+#print axioms HasseJump.Clique.Search.Saturated.Local.eligible_peak
+#check HasseJump.Clique.Search.Saturated.Local.chain_forest
+#print axioms HasseJump.Clique.Search.Saturated.Local.chain_forest
+#check HasseJump.Clique.Search.Saturated.Local.chain_peak
+#print axioms HasseJump.Clique.Search.Saturated.Local.chain_peak
+#check HasseJump.Clique.Search.Saturated.Local.on_eligible
+#print axioms HasseJump.Clique.Search.Saturated.Local.on_eligible
+#check HasseJump.Clique.Search.Saturated.Local.narrow
+#print axioms HasseJump.Clique.Search.Saturated.Local.narrow
+#check HasseJump.Clique.Search.Saturated.Local.ready_eq
+#print axioms HasseJump.Clique.Search.Saturated.Local.ready_eq
+#check HasseJump.Clique.Search.Saturated.Local.same_residual
+#print axioms HasseJump.Clique.Search.Saturated.Local.same_residual
+#check HasseJump.Clique.Search.Saturated.Local.bounds
+#print axioms HasseJump.Clique.Search.Saturated.Local.bounds
+#check HasseJump.Clique.Search.Saturated.Pentagon.less
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.less
+#check HasseJump.Clique.Search.Saturated.Pentagon.lessDecidable
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.lessDecidable
+#check HasseJump.Clique.Search.Saturated.Pentagon.tail
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.tail
+#check HasseJump.Clique.Search.Saturated.Pentagon.rel
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.rel
+#check HasseJump.Clique.Search.Saturated.Pentagon.bounded
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.bounded
+#check HasseJump.Clique.Search.Saturated.Pentagon.distinct
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.distinct
+#check HasseJump.Clique.Search.Saturated.Pentagon.size
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.size
+#check HasseJump.Clique.Search.Saturated.Pentagon.whole
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.whole
+#check HasseJump.Clique.Search.Saturated.Pentagon.cyclic
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.cyclic
+#check HasseJump.Clique.Search.Saturated.Pentagon.large
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.large
+#check HasseJump.Clique.Search.Saturated.Pentagon.unresolved
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.unresolved
+#check HasseJump.Clique.Search.Saturated.Local.shape
+#print axioms HasseJump.Clique.Search.Saturated.Local.shape
+#check HasseJump.Clique.Search.Saturated.Local.rows
+#print axioms HasseJump.Clique.Search.Saturated.Local.rows
+#check HasseJump.Clique.Search.Saturated.Local.directory
+#print axioms HasseJump.Clique.Search.Saturated.Local.directory
+#check HasseJump.Clique.Search.Saturated.Local.shape_volume
+#print axioms HasseJump.Clique.Search.Saturated.Local.shape_volume
+#check HasseJump.Clique.Search.Saturated.Local.rows_length
+#print axioms HasseJump.Clique.Search.Saturated.Local.rows_length
+#check HasseJump.Clique.Search.Saturated.Local.directory_length
+#print axioms HasseJump.Clique.Search.Saturated.Local.directory_length
+#check HasseJump.Clique.Search.Saturated.Local.peak_length
+#print axioms HasseJump.Clique.Search.Saturated.Local.peak_length
+#check HasseJump.Clique.Search.Saturated.Local.shape_time
+#print axioms HasseJump.Clique.Search.Saturated.Local.shape_time
+#check HasseJump.Clique.Search.Saturated.Local.paint_time
+#print axioms HasseJump.Clique.Search.Saturated.Local.paint_time
+#check HasseJump.Clique.Search.Saturated.Local.rows_time
+#print axioms HasseJump.Clique.Search.Saturated.Local.rows_time
+#check HasseJump.Clique.Search.Saturated.Local.directory_time
+#print axioms HasseJump.Clique.Search.Saturated.Local.directory_time
+#check HasseJump.Clique.Search.Saturated.Local.Writer
+#print axioms HasseJump.Clique.Search.Saturated.Local.Writer
+#check HasseJump.Clique.Search.Saturated.Local.peak_of_writer
+#print axioms HasseJump.Clique.Search.Saturated.Local.peak_of_writer
+#check HasseJump.Clique.Search.Saturated.Local.writer_of_peak
+#print axioms HasseJump.Clique.Search.Saturated.Local.writer_of_peak
+#check HasseJump.Clique.Search.Saturated.Local.writer_iff
+#print axioms HasseJump.Clique.Search.Saturated.Local.writer_iff
+#check HasseJump.Clique.Search.Saturated.Local.of_full
+#print axioms HasseJump.Clique.Search.Saturated.Local.of_full
+#check HasseJump.Clique.Search.Saturated.Local.strict
+#print axioms HasseJump.Clique.Search.Saturated.Local.strict
+#check HasseJump.Clique.Search.Saturated.Pentagon.expensive
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.expensive
+#check HasseJump.Clique.Search.Saturated.Pentagon.long
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.long
+#check HasseJump.Clique.Search.Saturated.Pentagon.obstruction
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.obstruction
+#check HasseJump.Clique.Search.Saturated.Pentagon.no_writer
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.no_writer
+#check HasseJump.Clique.Search.Saturated.Local.data
+#print axioms HasseJump.Clique.Search.Saturated.Local.data
+#check HasseJump.Clique.Search.Saturated.Local.data_spec
+#print axioms HasseJump.Clique.Search.Saturated.Local.data_spec
+#check HasseJump.Clique.Search.Saturated.Local.report_spec
+#print axioms HasseJump.Clique.Search.Saturated.Local.report_spec
+#check HasseJump.Clique.Search.Saturated.Local.same_list
+#print axioms HasseJump.Clique.Search.Saturated.Local.same_list
+#check HasseJump.Clique.Search.Saturated.Local.copy_time
+#print axioms HasseJump.Clique.Search.Saturated.Local.copy_time
+#check HasseJump.Clique.Search.Saturated.Local.data_time
+#print axioms HasseJump.Clique.Search.Saturated.Local.data_time
+#check HasseJump.Clique.Search.Saturated.Local.extra_time
+#print axioms HasseJump.Clique.Search.Saturated.Local.extra_time
+#check HasseJump.Clique.Search.Saturated.Local.report_time
+#print axioms HasseJump.Clique.Search.Saturated.Local.report_time
+#check HasseJump.Clique.Search.Saturated.Local.QueryCost
+#print axioms HasseJump.Clique.Search.Saturated.Local.QueryCost
+#check HasseJump.Clique.Search.Saturated.Local.query_time
+#print axioms HasseJump.Clique.Search.Saturated.Local.query_time
+#check HasseJump.Clique.Search.Saturated.Local.indexing_time
+#print axioms HasseJump.Clique.Search.Saturated.Local.indexing_time
+
+example (p : Poset) (d : Bool) (k : ℕ) :
+    Search.Saturated.wins d p k = true ↔ Search.Profiles.width d p ≤ k :=
+  Search.Saturated.wins_iff d p k
+
+example (M : CostModel) (d : Bool) :
+    Slots.Syntax.Within M
+      (fun p => (Search.Profiles.width d p+1)^p.code.N + p.code.N)
+      (Search.Saturated.synthesize d) :=
+  Search.Saturated.time M d
+
+example (p : Poset) (h : HasseJump.ForestAfter (HasseAdj p.code.rel) ∅) (d : Bool) :
+    (Search.Woods.choose d p).1 = Search.Profiles.width d p ∧
+      Search.Saturated.Local.residual d p = 0 :=
+  ⟨Search.Woods.palette d p (Search.Woods.ready_of_forest d p (Search.Woods.forest_eligible p h)),
+    Search.Saturated.Local.no_requests p d (Search.Woods.forest_eligible p h)⟩
+
+example (p : Poset) (d : Bool) :
+    ∃ t : Term (Fin p.code.N) (Fin (Search.Profiles.width d p)),
+      t.Presents d (Search.Profiles.target d p) ∧
+      Search.Saturated.Local.assemble d p = Slots.Syntax.source t :=
+  Search.Saturated.Local.spec d p
+
+example (M : CostModel) (d : Bool) (F : Poset → Prop)
+    (h : Search.Saturated.Local.Writer treeModel d F) :
+    ∃ t, M.Runs (Search.Saturated.Local.assemble d) t ∧ Search.Parts.ByPalette d F
+      (fun p => t p + csize (Search.Saturated.Local.assemble d p)) :=
+  Search.Saturated.Local.by_palette d M (Search.Saturated.Local.peak_of_writer h)
+
+example (M : CostModel) :
+    Slots.Syntax.Within M (Search.Saturated.Local.budget false)
+      (fun p => Slots.Syntax.Orientation.firstList (Search.Saturated.Local.data p)) :=
+  (Search.Saturated.Local.report_time M).2
+
+example (n : ℕ) (d : Bool) :
+    let p := Search.Saturated.Pentagon.tail n
+    Search.Profiles.width d p ≤ 5 ∧ 4^(n+5) ≤ (Search.Saturated.Local.directory d p).length :=
+  ⟨Search.Saturated.Pentagon.bounded n d,Search.Saturated.Pentagon.long d n⟩
+
+#eval show IO Unit from do
+  let p := Search.Parts.chain 3
+  let row := [(0,1),(1,2),(2,1)]
+  unless (Search.Coded.paintRows 3 2).length == 27 &&
+      Search.Saturated.Numeric.block true p.code 2 row == [] &&
+      Search.Saturated.Numeric.block false p.code 2 row == [(4,1,0),(4,0,1)] &&
+      Search.Saturated.Numeric.trial true PosetCode.empty 2 == [[(0,0,0),(4,1,0),(4,0,1)]] do
+    throw (IO.userError "shared colours or empty rectangles")
+
+#eval show IO Unit from do
+  let p := Search.Parts.chain 3
+  let q := Search.Saturated.Pentagon.tail 2
+  unless Search.Woods.passes (Search.Parts.chain 0) &&
+      Search.Woods.order p == [0,1,2] && (Search.Woods.raw p).2.2.length == 13 &&
+      !Search.Woods.eligible q && Search.Woods.order q == [6,5] &&
+      (Search.Profiles.quotient q).code.N == 7 && Search.Band.spread q == 3 do
+    throw (IO.userError "peeling, reconstruction or pentagon obstruction")
+
+end SaturationAudit
+
 section CutPaletteAudit
 open HasseJump.Clique HasseTreedepth Param
 
@@ -14187,5 +14713,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 965 || decls == 0 then throwError "Expected 965 project modules, found {mods}"
+  if mods != 996 || decls == 0 then throwError "Expected 996 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
