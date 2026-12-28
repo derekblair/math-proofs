@@ -239,6 +239,49 @@ def check_ports():
     print('explicit graph and earlier four-layer record', dict(stats))
 
 
+def check_unpruned():
+    """Keep failures in the key and apply the link to the grouped fork rows."""
+    palette = (0, 1, 0)
+    term = ('link', 0, 1, ('fork', ('leaf', 'a', 0), ('leaf', 'b', 1)))
+    labels, arcs, blank = named(term, palette, set())
+    answers = [(named(term, palette, s)[2], len(s)) for s in feasible(labels, arcs)]
+    selected = named(term, palette, {('a', 'b')})[2]
+    assert len(answers) == 2 and len(blank) == 22
+    # Positions 4 and 6 refer to the same cell. An inconsistent prefix
+    # has no parses. An overlong prefix excludes all parses at the root.
+    probes = [(), blank[:2], selected[:2], selected, blank[:6] + (True,), blank + (False,)]
+    grouped = {p: Counter() for p in probes}
+    ordered = list(product(BITS, palette, palette))
+    for flags in product(BITS, repeat=4):
+        x, y = (0, *flags[:2]), (1, *flags[2:])
+        tagged = merge(tag(initial(x), False), tag(initial(y), True))
+        for requests in subsets(set(ordered)):
+            word = flags + tuple(cell in requests for cell in ordered)
+            result, guard = splice(tagged, requests)
+            key = (result, guard and capacity(result), flags[1] + flags[3])
+            for p in probes:
+                if p[:len(word)] == word[:len(p)]:
+                    grouped[p][key] += 1
+    assert sum(grouped[()].values()) == 2**12
+    assert not grouped[probes[-2]]
+    assert sum(grouped[probes[-1]].values()) == 1
+    for p, rows in grouped.items():
+        root = Counter()
+        for (state, valid, j), count in rows.items():
+            used = state[0][0]
+            link = {(a, b) for a, b in product(used, repeat=2) if a[0] == 0 and b[0] == 1}
+            result = update(state, {a: a for a in used}, insert_d=link)
+            passed = (len(p) <= len(blank) and valid and capacity(result)
+                      and closed(result) and accept(result))
+            root[j if passed else None] += count
+        assert sum(root.values()) == sum(rows.values())
+        failures = root.pop(None, 0)
+        assert root == Counter(j for w, j in answers if w[:len(p)] == p)
+        if not p:
+            assert failures == 4094 and root == Counter({0: 1, 1: 1})
+            print('unpruned fork', len(rows), 'rows,', failures, 'failures,', len(probes), 'queries')
+
+
 def check_indices():
     """Use 2n+1 reply bits. Order each column independently by the full words."""
     stats = Counter()
@@ -352,5 +395,6 @@ if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Enable assertions for this replay')
     check_ports()
+    check_unpruned()
     check_tables()
     check_indices()
