@@ -10087,6 +10087,10 @@ the slot. Under the signed hypotheses of Section 128
 the output recovers every one of the $(2+p)n$ entries.
 Every other order sees exactly the effects of the
 intervening commands (\code{mixedCall\_spec}).
+The resulting directory is the one obtained by inserting
+the page word, running the intervening trace and releasing
+the slot (\code{mixedCall\_history}). It can therefore
+start another call.
 
 \head{Accounting.}
 Let $B=B(n)$ and let $q$ be the slot count just before

@@ -42,10 +42,15 @@ theorem lookup_save (d : Directory) (n : ℕ) (s : Store (pageWidth n)) :
     by_cases h : c = 0 ∧ b = #[]
     · obtain ⟨rfl,rfl⟩ := h
       simp [save,lookup_omit,empty]
-    · simp [save,h,lookup]
+    · dsimp only [save]
+      rw [if_neg h,lookup,if_pos rfl]
 
 theorem lookup_other (d : Directory) (h : n ≠ m) (s : Store (pageWidth n)) :
     lookup m (save d n s) = lookup m d := by
-  by_cases he : s.count = 0 ∧ s.bits = #[] <;> simp [save,he,lookup,lookup_omit,h]
+  have ht : lookup m (omitKey n d) = lookup m d := by rw [lookup_omit,if_neg h]
+  dsimp only [save]
+  split
+  · exact ht
+  · rw [lookup,if_neg h,ht]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic

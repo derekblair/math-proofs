@@ -797,6 +797,10 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.lookup_mem
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.mixed_space
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.mixedCall_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.claim_step
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.mixed_append
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.sendElastic_state
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.mixedCall_history
 #print axioms DyadicRank.Sieve.Pinned.runTable_from
 #print axioms DyadicRank.Sieve.Pinned.runTable_spec
 #print axioms DyadicRank.Sieve.Pinned.tableLimit_degree
@@ -3829,7 +3833,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 538 && checked > 0 do
+  unless modules == 539 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

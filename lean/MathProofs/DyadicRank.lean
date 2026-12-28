@@ -427,6 +427,7 @@ import MathProofs.DyadicRank.ElasticDirectory
 import MathProofs.DyadicRank.ElasticMixed
 import MathProofs.DyadicRank.ElasticSpace
 import MathProofs.DyadicRank.ElasticService
+import MathProofs.DyadicRank.ElasticHistory
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
