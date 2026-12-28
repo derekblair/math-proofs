@@ -39,7 +39,7 @@ theorem draw_spec (d : ℕ) (p : Cursor) :
     obtain ⟨same,tail,space⟩ := step_spec p
     obtain ⟨bits,rest,inv,bound⟩ := ih (step p)
     rw [tail] at bits rest
-    simp only [draw,pull,bits,rest,inv,same]
+    simp only [draw,pull,bits,rest,inv,same,true_and]
     <;> omega
 
 /-- A fixed number of reverse moves. Only the totalized short
@@ -67,8 +67,7 @@ theorem rewind_spec (k : ℕ) (p : Cursor) (h : p.saved.length ≤ k) :
 theorem read_home (d : ℕ) (xs : List Bool) :
     rewind d (draw d ⟨[],xs⟩).2 = ⟨[],xs⟩ := by
   obtain ⟨_,_,inv,space⟩ := draw_spec d ⟨[],xs⟩
-  rw [rewind_spec d (draw d ⟨[],xs⟩).2 (by simpa using space),inv]
-  rfl
+  rw [rewind_spec d (draw d ⟨[],xs⟩).2 (by simpa using space),inv] <;> rfl
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.HeadTape
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.HeadTape.step_spec
