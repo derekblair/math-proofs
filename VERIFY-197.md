@@ -10,6 +10,142 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 1bb880ab7f43 (math-formalize52-197)
+
+**PARTIAL. Lean UNVERIFIED.** The worktree was clean at
+`1bb880ab7f4330bd23cdacc4415f0fa00045c954`. It had no configured
+origin. With a command-scoped origin for [math-proofs](https://github.com/derekblair/math-proofs),
+the fetch and fast-forward check found the requested PR branch
+already at that head. Checkpoints went to `research/general-urm-treewidth-ethtight`
+on the existing draft [PR #197](https://github.com/derekblair/math-proofs/pull/197).
+The last Lean edit is `08f10ebb338fb3e15b63a8b8e34054dcaaac802a`.
+
+### Rank loss and the previous build failure
+
+The first inspection covered [rank loss](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean),
+[projection](research/reports/2026-11-29-general-urm-treewidth/URMClassProjection.lean) and the
+[program](research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean). The lower count ranges over
+all tokens. Only the witnesses for the two images are restricted.
+The join removes the resize before applying the subset result to
+the emitted entry. The program specializes the sort to the array
+order and supplies equality for both dependent pairs before
+readout. I found no further source defect at these sites. No fresh
+bakkie log was available. The repairs for `verify-20261227a` and
+the earlier rank-loss findings remain **UNVERIFIED**.
+
+[The log checker](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py) retains the focused
+check for `indexed_count`, `row_count`, `entry_loss`, `combine_loss`,
+`projected_mass`, `sorted_attach`, `instDecidableEqState`, `enumerate`,
+`enumeration`, `solve` and `solve_spec`. The new `--all` option
+requires a report for every query in the checked-out dossier.
+It expands the short queries in six early files by their file
+namespace. Synthetic tests accepted three fixtures and rejected
+eleven, including truncated, malformed, duplicate, missing and
+nonstandard reports. This checks the filter only.
+
+### Waiting operands and local jobs
+
+* The [writer](research/reports/2026-11-29-general-urm-treewidth/URMOperandWrite.lean) and
+  [reader](research/reports/2026-11-29-general-urm-treewidth/URMOperandRead.lean) implement a block with a
+  leading zero and one marker after every fixed word. From field
+  delivery, $P=j+1+jW_{\rm op}$ cells cost $4P+2(j+1)$ including
+  head moves and tests. This replaces the earlier $2P+6(j+1)$.
+  The [free cells](research/reports/2026-11-29-general-urm-treewidth/URMOperandSpace.lean) at return give
+  the exact extent above the caller. The [path bound](research/reports/2026-11-29-general-urm-treewidth/URMOperandDepth.lean)
+  uses the number of right descents at joins.
+* The [dispatcher](research/reports/2026-11-29-general-urm-treewidth/URMOperandStep.lean) uses the recovered
+  words and the job stacks. The [subtree proof](research/reports/2026-11-29-general-urm-treewidth/URMOperandRun.lean)
+  and [first halt](research/reports/2026-11-29-general-urm-treewidth/URMOperandStop.lean) retain the caller's
+  live contents, input suffix, program and other counters. The
+  [solver](research/reports/2026-11-29-general-urm-treewidth/URMOperandSolver.lean) still gives the signed
+  optimum, histogram and inverse maps under the same hypotheses.
+* [Local assembly](research/reports/2026-11-29-general-urm-treewidth/URMJobPairs.lean) consumes the paired
+  prefix and pushes code and marked keys. The [loop](research/reports/2026-11-29-general-urm-treewidth/URMJobLoop.lean)
+  replays the jobs in reverse order. Each pair with $u$ key bits
+  and $r$ operand words costs $22+11u+(17+4W_{\rm op})r$. Each
+  node adds seven. There are [at most three words](research/reports/2026-11-29-general-urm-treewidth/URMJobArity.lean)
+  per pair. The [two stacks](research/reports/2026-11-29-general-urm-treewidth/URMJobSpace.lean) use
+  $4+2u+(3+W_{\rm op})r$ cells per pair and one node stop.
+* The [meter](research/reports/2026-11-29-general-urm-treewidth/URMJobMeter.lean) returns the state and
+  cumulative job work in one traversal. The [trace](research/reports/2026-11-29-general-urm-treewidth/URMJobTrace.lean)
+  identifies this work on the released bits with the sum of local
+  gather prices. The [bound](research/reports/2026-11-29-general-urm-treewidth/URMJobTree.lean) is
+  $(80+11K_b+12W_{\rm op})D2^A$. The [two walk estimates](research/reports/2026-11-29-general-urm-treewidth/URMJobUniform.lean)
+  include that charge alongside the earlier ledger with the
+  waiting charge replaced and the writer charge retained.
+
+| Pushed checkpoints | Change |
+|---|---|
+| `86309bc31` | Full coverage option for the axiom log |
+| `274dd3994`, `b333951bd`, `f22e355e3` | Operand tape, traversal, replay and solver |
+| `2221fa21b`, `688c6d62e`, `60389d63e` | Job code, local execution, replay and price |
+| `deaa7e43e`, `77b72a14d` | Paper and both reports |
+| `a4e0ca261` | Job meter and trace on the released description |
+| `89e06ba0c`, `08f10ebb3` | Proof reductions and explicit multiplication order |
+
+### Evidence on xanthe
+
+All 44 Python audits listed by [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh) exited
+zero with Python 3.14.4 and `-B`. The first 43 ran sequentially
+in separate processes and the new job audit ran separately.
+The projection checks included 31,183 restricted rank images,
+3,511 small masks and 180 boundary masks. The class replay
+checked 82,018 cells and 81,706 local sums.
+
+The [operand audit](research/reports/2026-11-29-general-urm-treewidth/urm-operand-audit.py) passed 10,479
+nested cases. On 13 trees per order its four joins held 21
+operands. The [job audit](research/reports/2026-11-29-general-urm-treewidth/urm-job-audit.py) passed 10,899
+small examples. In both orders it checked 129 nodes, 2,042
+pairs, 79,328 key bits, 4,098 operand words and 59 competitions.
+The keys, operands, clocks, events and all 2,535,957 program
+bits matched. These replays share producer and register code.
+
+| Per order | Reads | Writes | Moves | Tests | Work | Peak cells |
+|---|---:|---:|---:|---:|---:|---:|
+| Waiting tape | 11,785 | 11,785 | 23,570 | 50 | 47,190 | 9,171 |
+| Job stacks, including plain key output in work | 3,083,954 | 3,163,282 | 6,247,236 | 112,457 | 12,606,929 | 381,733 |
+
+The job peak counts just the two stacks. The allowance using
+observed key lengths and three words per pair was 18,399,837.
+Replacing 23,720 in the preceding writer totals by 47,190 and
+adding 12,606,929 gives 72,410,097 in array order and 72,423,215
+in gap order before gates.
+
+Static checks found 562 Lean modules, 757 local imports in driver
+order and 2,616 distinct axiom queries. All 2,544 previous queries
+remain. The 22 new modules contain 72 theorem drafts with one
+query each. The dossier Lean files contain no whole-word `sorry`,
+`sorryAx`, `admit`, `native_decide` or `axiom` tokens. Python syntax,
+`bash -n`, new Lean delimiters, TeX structure, changed local links,
+ledger arithmetic and `git diff --check` passed. These checks
+cannot detect elaborator-generated placeholders.
+
+### Coordinator handoff
+
+**PARTIAL. Lean UNVERIFIED.** No Lean command, build, install or
+PDF render ran on xanthe. On bakkie record the exact head and
+run one fresh trust-zero build per worktree with `-M 49152`.
+Check the exit status, all diagnostics, and every axiom set for
+dependencies outside `propext`, `Classical.choice` and `Quot.sound`.
+From the dossier at the built head run `python3 -B urm-repair-log.py --all LOG`
+on the plain log. The focused mode without `--all` can isolate the
+eleven earlier queries. Perform kernel replay separately. In
+addition to the pending predecessor checks inspect `restore_body`,
+`peak_bound`, `play_task`, `resume_pair`, `gather_eq`, `march_prefix`,
+`first_halt`, `tape_solver`, `fee_prefix`, `fee_release` and `uniform_jobs`.
+
+The [paper source](preprints/general-urm-treewidth/paper.tex),
+[forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) and [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+are updated. The [PDF](preprints/general-urm-treewidth/paper.pdf)
+is unchanged at SHA-256
+`ccca7106de8f8721fef1ac83b13df87357154de1a9528b0515a5d1c56ca07233`.
+Coordinator rebuild pending. Full bit time remains a written
+argument. The current prices start with delivered fields and
+paired streams. Open costs include producing those streams,
+materializing lists, attaching tasks, accessing the insertion
+table, remaining buffers and stacks, dimension routing and
+dispatch, circuit and constant construction, wiring and fan-out.
+
 ## Successor from cefd50e0a811 (math-formalize51-197)
 
 **PARTIAL. Lean UNVERIFIED.** The worktree was clean at
@@ -5419,12 +5555,14 @@ collection, single-pass insertion probes, dimension counters,
 fixed-field countdowns for raw pops and both child passes,
 generation of unary output tags, dimension arithmetic on description
 rows, the unary list counters and return tags including their head
-movements, and the waiting left operands. The source bounds scratch
-space for the list counters and return tags. Full bit costs
-remain open for dimension routing and dispatch, writer storage,
-decoded lists, physical access to the operand and other stacks,
-reader buffers, remaining loops and
-branches, other input routing, local values, circuit and constant
+movements, the writer stacks from delivery, the physical waiting
+tape and the two stacks for local job execution. The source bounds
+scratch space for the list counters, return tags, waiting operands
+and local job stacks. Full bit costs remain open for dimension
+routing and dispatch, field delivery, decoded lists, task attachment,
+physical access to the linker's insertion table and remaining stacks,
+reader buffers, remaining loops and branches, other input routing,
+local values, circuit and constant
 bank construction, wire access and other head movements and storage.
 Generating uniform random bits, finding and normalizing a decomposition, linear witness recovery
 and ETH transfer also remain outside this proof. The external lower bound
