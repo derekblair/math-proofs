@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--553}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--563}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -101,7 +101,10 @@ blanks and $23$ private vertices in the sparse interval.
 Sections 530--539 determine deletion counts at excess seven
 and exclude $(7,18,43)$ at $128$ edges by counting contacts
 with private groups. Sections 540--553 use the six-triple profile
-at $126$ edges to exclude $(6,14,48)$.
+at $126$ edges to exclude $(6,14,48)$. Sections 554--563
+exclude the remaining two cases of tight excess six at $126$
+edges by restoring four marks and bounding the overlap between
+two partitions.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -7883,4 +7886,206 @@ Both searches of Section 255 remain external. Tranche 81 is
 partial and Lean is UNVERIFIED. All four formal tests and the
 general problem remain open. Both PDFs await coordinator builds
 through Section 553.
+
+\section*{Tight excess six at 126 edges (Sections 554--555)}
+
+\begin{proposition}
+In the long test, $e=126$ and $s+t=54$ imply $s+2t+p\ne74$.
+\end{proposition}
+\begin{proof}
+Suppose equality holds. Work with $T,D,M,N,h,n,j$ as in
+Sections 540--541. Since $t\le8$ and $s\le48$, the preceding
+proposition leaves $(t,p,s)=(7,13,47)$ or $(8,12,46)$.
+
+If two rows have at least five common entries, their union has
+size $u\le11$. Only the edges between the exclusive parts can
+occur in the union. Each part has at most three vertices. As
+in Section 345, restoring the four remaining marks gives order
+$38-u\le28$. Each vertex removed has degree plus label size nine,
+so the restored edge count is at most
+\[
+  126+s-9u+9.
+\]
+At $u=10$ this gives at most $92$, below the floor $93$.
+At $u=11$ the floor $83$ forces $s=47$. Thus the two rows must
+both have length eight, and this overlap is impossible at $s=46$.
+
+Consider a partition with $b$ triples and $f$ doubles fitting it.
+All private vertices fit. Section 317 gives $p+3b+2f\le36$.
+For a side with $r$ copies and $o$ triples and $q$ doubles on
+the opposite side, the demands of Sections 540--543 give
+\[
+\begin{aligned}
+ r\ge1&\implies 2o+q\ge5,\\
+ r\ge2&\implies 2o+q\ge6,\qquad
+ r\ge2,\ o=3\implies q\ge1,\\
+ r\ge3&\implies 3o+q\ge9.
+\end{aligned}
+\]
+Applying these inequalities to both sides gives the following
+bounds. At $b=3$ one needs $f\ge5$. At $b=4$ one needs $f\ge4$
+and both sides have copies. At $b=5$ one has $f\le4$, so the
+only possibility is $3+2$ with one double on the side with
+three copies and three on the other. At $b=6$ each side has
+at least two copies and $2\le f\le3$.
+
+\subsection*{Two partitions and the small blocks (Sections 556--557)}
+
+When two distinct blocks cover $T$, choose sides $K,J$ with
+$|K\cap J|=|K^c\cap J^c|=2$. Write $c$ for the number of doubles
+fitting both partitions and $w$ for the number fitting neither.
+The sum of the two fit counts is $8-w+c$. There are at most
+$48-s$ rows of length less than eight. By Section 551 a full
+row on either large cell contains a double joining the two
+large cells. Such a double fits neither partition, sees no
+triple, and misses all $c$ common fits. Thus $w\ge1$.
+
+When $s=46$, each large cell occurs in at most four labels by
+the restoration bound. Together they account for all six
+triples and the $c$ doubles, so $c\le2$. When $s=47$, at least
+three marks of the large cells have full rows. This requires
+two distinct joining doubles, giving $w\ge2$. If $c\ge3$,
+these two doubles need four neighbors apiece among at most
+five doubles including themselves. If nonadjacent they have
+at most three neighbors each. If adjacent their neighborhoods
+are disjoint by triangle freeness, again impossible. Thus
+\[
+  8-w+c\le9,
+  \qquad\text{with equality only if }s=46,\ w=1,\ c=2.
+\]
+
+If every block has size at most two, $M\ge6$ forces three edges
+with six distinct labels. As in Section 546, some pair $P$ is
+omitted by three triples and contained in the other three.
+Take two of the former. Each needs three double neighbors and
+they share at most two, requiring at least four distinct doubles.
+Each of these has a label meeting $P$, since the label and $P$
+are pairs in the same three-set. Hence at most four doubles can
+see the three triples containing $P$. Each double that sees any
+of them is disjoint from $P$, leaving just two choices for the
+third mark of the triple. The required nine edges exceed eight.
+
+A block of three accounts for at most two edges. Since $M\ge6$,
+there is an edge on the other three triples. If they form a block
+of three, the two fit counts sum to at least ten. Otherwise
+these three induce an isolated edge and a singleton. The singleton
+needs five double neighbors and each end needs three. The ends
+have disjoint neighborhoods. If the singleton shared no double
+neighbor with one end, the other end could share at most two
+with the singleton, requiring at least $5+3+3-2=9$ doubles.
+So each end shares a double neighbor with the singleton. These
+two doubles have disjoint labels because the ends have complementary
+labels, yet both pairs lie in the three marks omitted by the singleton.
+
+\subsection*{Blocks of six and four (Sections 558--559)}
+
+Suppose first that one block covers $T$. Its $a=8-f$ crossing
+doubles miss $T$ and need four double neighbors each. They span
+at most $\lfloor a^2/4\rfloor$ edges, giving
+\[
+ N\ge 2(4a-\lfloor a^2/4\rfloor)\ge28
+ \quad (a=5,6).
+\]
+Thus $M\ge14$ by $4M\ge22+N$ and parity.
+
+On each side keep the nontriples with labels contained in that
+side which miss all its copies, as in Section 318. Let $k$ count
+both lists with multiplicity. At each nontriple, add the number
+of lists containing it to $2n+j$. A private vertex or fitting
+double belongs to a list. A blank on neither list sees at least
+one triple on each side. The resulting count is at least four
+everywhere and at least five on fitting doubles. Hence
+\[
+ 112+f\le 2(36-M)+56-h+k,\qquad 2M+h+f\le16+k.
+\]
+For $3+3$ we have $k\le8+8$ and hence $2M+h\le30$. But $M\ge14$
+forces some triple to have at least three triple neighbors, so
+its demand is exceeded and $2M+h>30$. For $4+2$ the bound
+$k\le5+13$ gives $2M+h\le34-f$. The four copies contribute at
+least twenty to $2M+h$, and the other two contribute at least
+$M$ since every internal edge joins the two sides. This too
+is impossible.
+
+Now take a block of four. If the outside triples $x,y$ are
+adjacent, they require six doubles fitting their partition,
+giving at least ten fits in total. If nonadjacent and the split
+is $3+1$, only three edges are possible, so $M=6$ and all
+three edges of the star occur. The bounds $2M+h\ge30$ and
+$2M+3h+N\le68$ force $h=18$, whereas the center exceeds its demand.
+
+For a split $2+2$ each side contains at least two doubles. Use
+$B,C,U,V,H$ from Sections 548--549. Thus $B,C$ have size five,
+cover $D$ and intersect in two vertices. Also $|H\cap U|\le1$.
+Every double in $B\setminus C$ has its label in $U$, so it
+cannot lie in $H$. If it crosses the partition, the argument
+of Section 549 needs nine doubles. Thus the three labels all
+equal $P=U\cap H^c$, a pair since $x$ is outside the block.
+
+The pair $P$ occurs in five labels including the two copies
+of $H^c$. But the doubles in $H$ lie in $C$, so $|H\cap V|\ge2$.
+Consequently $|H^c\cap L(y)|\ge2$ and some mark of $P$ lies
+in this intersection. Omitting $x$ leaves that row intact.
+All remaining labels fit the partition of $H$ or that of
+$L(y)$, since every double outside $C$ lies in $H^c$. The
+cell bound of Section 317 gives row length at most seven,
+contradicting restoration.
+
+\subsection*{The lone triple (Sections 560--561)}
+
+Finally suppose a block contains five triples. Let $J$ be the
+complement of the label of the remaining triple $x$, and choose
+the block side $K$ with $|K\cap J|=2$. Since $x$ misses $T$,
+it needs five double neighbors in $J$. Thus the fit counts
+are four and five. Equality forces $s=46$, one double fitting
+neither and two fitting both. Every double fitting the partition
+of $J$ lies in $J$, so both common fits have label $K\cap J$.
+
+There must therefore be three doubles in $K$ and one in $K^c$,
+with two and three triple copies respectively. The opposite
+large cell $K^c\cap J^c$ occurs in four triples including $x$.
+The sole double $d$ in $K^c$ cannot use this pair by restoration.
+It must contain the unique mark of $J\setminus K$.
+
+The third double in $K$ lies outside the five in $J$ and uses
+a mark $a\in K\cap J$. Remove the double fitting neither
+partition. The remaining $44$ incidences attain the bound
+of Section 317, namely $4\cdot7+2\cdot8$. Each of the four rows
+on the large cells has length seven. The row at $a$ thus uses
+at least four marks by Section 35. Some entry of this row
+crosses the partition of $K$. It cannot be $x$, which omits
+$a$. It is a double in $J$ using $a$ and the unique mark of
+$J\setminus K$.
+
+This double has no neighbor among the five in $J$, as two
+pairs in $J$ intersect. It also misses $d$ and the third
+double in $K$. At most one double neighbor remains, but with
+at most one triple neighbor it needs two. This finishes the proof.
+\end{proof}
+
+\section*{Independent enumeration and scope (Sections 562--563)}
+
+The program \texttt{six\_tight.py} starts with the $410$ triple
+orbits of Section 552 and chooses the triple edges first.
+For each graph it bounds $h$ below by the sum of the individual
+double demands of the triples. Common neighbors and
+$N\le68-2M-3h$ leave $778$ graphs across $25$ representatives.
+Each double needs at most $N/2$ double neighbors. Allowing
+every disjoint triple and the largest upper bound on $N$ for
+the orbit yields $4186921$ lists. Individual capacities and
+the sum of the double demands leave $30740$.
+
+Restricted row bounds leave $21$ lists at $s=47$ and $936$ at
+$s=46$. Of the $105$ and $37372$ choices of triple edges across
+these lists, respectively zero and eight satisfy the neighbor
+bounds. All eight have two rows sharing five entries and fail
+the restoration test.
+
+Removing $(7,13,47)$ and $(8,12,46)$ leaves $398,387,304,197,91$
+combinations at $126$ through $130$ edges, totaling $1377$ in
+source or $1371$ with Sections 263--264. The counts at $131,132$
+edges remain $30$ and three, or $28$ and three with Sections
+192--195. Both searches of Section 255 remain external. Tranche
+82 is partial and Lean is UNVERIFIED. All four tests and the
+general problem remain open. Both PDFs await coordinator builds
+through Section 563.
 \end{document}

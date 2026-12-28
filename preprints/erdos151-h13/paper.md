@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–553 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–563 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -5981,6 +5981,116 @@ At 126 edges §540 still applies to (7,13,47) and (8,12,46). The long-row counts
 | Total | 1,379 | 1,373 |
 
 At 131 and 132 edges the counts remain 30 and three, or 28 and three with §§192–195. Both searches of §255 remain external. All four tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# Five entries in common
+
+## Tight excess six at 126 edges
+
+### 554   Restore the other four marks
+
+Keep the hypotheses of §540. Since t ≤ 8 and s ≤ 48, §551 leaves (t,p,s) = (7,13,47) or (8,12,46). We use T, D, M, N and h as in §§540–541.
+
+Suppose two rows share at least five entries. Their union has size u ≤ 11. Each exclusive part has at most three vertices, so there are at most nine edges in the union. Restoring four marks as in §345 gives order 38 − u ≤ 28 and at most
+
+> 126 + s − 9u + 9 edges.
+
+For u = 10 this gives at most 92, below 93. For u = 11 the floor of 83 forces s = 47. Thus sharing five entries requires two rows of length eight at 47 incidences.
+
+### 555   The least number of fitting doubles
+
+For a block of b triples let f count the doubles fitting its partition. The private vertices all fit, so §317 gives p + 3b + 2f ≤ 36. For a side with r copies and opposite counts o and q of triples and doubles, §§540–543 give
+
+> 2o + q ≥ 5 for r ≥ 1, ≥ 6 for r ≥ 2. For r ≥ 3, 3o + q ≥ 9.
+
+Also r ≥ 2 and o = 3 require q ≥ 1. Applying these bounds on both sides gives f ≥ 5 at b = 3 and f ≥ 4 at b = 4. A block of four uses both sides. A block of five splits 3 + 2 with exactly four fitting doubles, one on the side with three copies and three on the other. A block of six uses each side at least twice and has 2 ≤ f ≤ 3.
+
+---
+
+# Two partitions cover the triples
+
+## At most nine fits counted with multiplicity
+
+### 556   Crossing the two large cells
+
+Suppose two distinct blocks cover T. Orient their sides K and J as in §550. A full row on either cell of size two requires a double joining the two large cells by §551. There are four such marks and at most two short rows. Thus at least one double fits neither partition. At s = 47 at least two such doubles join the cells.
+
+At s = 46 each large cell belongs to at most four labels by §554. Together they count the six triples and every double fitting both partitions. At s = 47 each of the two joining doubles misses T and all common fits. If three doubles fit both, the joining doubles need four neighbors apiece among five vertices including themselves. Nonadjacent vertices have at most three choices each, and adjacent vertices need disjoint neighborhoods. Thus at most two fit both in either case. The two fit counts sum to at most 8 − 1 + 2 = 9, with equality only at s = 46.
+
+### 557   Small blocks
+
+If all blocks have size at most two, M ≥ 6 forces a matching. As in §546 three triples omit a fixed pair P and the others contain P. Any two of the first three need at least four distinct doubles in all. Each such double shares a mark with P since both pairs lie in the same three-set. The other three triples need nine contacts from at most four doubles. Each double can supply at most two, since their distinct third marks must avoid both pairs.
+
+A block of three leaves an edge by M ≥ 6. Two blocks of three require ten fits. If the edge forms a block of two, the isolated triple needs five doubles. It must share one with each end, since the ends need three apiece and share none, and any two triples share at most two. These shared doubles have disjoint labels inside a three-set, impossible.
+
+---
+
+# Six or four triples in a block
+
+## Counting the available neighbors
+
+### 558   A single block
+
+If one block covers T, the 8 − f crossing doubles miss T and need four double neighbors each. Five or six such doubles span at most six or nine edges respectively. Thus N ≥ 28 and M ≥ 14 by parity and §541.
+
+On each side keep the nontriples of §318, with labels contained in the side and missing every copy. Let c count both lists with multiplicity. For each nontriple, 2n + j plus the number of lists containing it is at least four, and at least five for a fitting double. Indeed a private vertex or fitting double is kept, and a blank kept nowhere sees both sides. Summing over 28 vertices gives
+
+> 112 + f ≤ 2(36 − M) + 56 − h + c.
+
+For 3 + 3, c ≤ 16 so 2M + h ≤ 30. Yet M ≥ 14 forces some triple to see at least three triples, making §541 strict. For 4 + 2, c ≤ 18. The four copies need twenty units and the other two contribute at least M, above the available 34 − f.
+
+### 559   Two outside triples
+
+For a block of four, adjacent outside triples need six fits by §550, contradicting §§555–556. If nonadjacent, a split 3 + 1 forces a star with M = 6. Then §541 gives h = 18, impossible since the center exceeds its demand.
+
+For 2 + 2 use B, C, U, V and H of §§548–549. Each of the three doubles in B outside C lies in the complement of H, since crossing is impossible by §549. Their common label is the pair there in U. Together with two triple copies it occurs in five labels. But V contains two marks of H, so the label of y shares at least one mark of this pair. Omitting x leaves that row intact. Every remaining label fits H or the partition of y, so §317 bounds this row by seven, contrary to §554.
+
+---
+
+# A block of five and a lone triple
+
+## Equality in the count for two partitions
+
+### 560   The forced placement
+
+Let J be the complement of the lone triple label. Choose the side K of the block meeting J in two marks. The lone triple needs five doubles in J. By §§555–556 the fit counts must be four and five. We have s = 46, two doubles fitting both and one fitting neither. Every double fitting the partition of J lies in J.
+
+Both common fits therefore have label K ∩ J. This forces three doubles in K and one in its complement, with two and three triple copies respectively. The opposite large cell already lies in four triple labels, including the lone triple. By §554 the sole double d in the complement of K must use the unique mark of J outside K.
+
+### 561   The double with one choice
+
+Take the third double in K. It misses the list of five doubles in J, but uses a mark a of K ∩ J. Set aside the double fitting neither partition. The remaining labels have 44 incidences. By §317 the four rows on the large cells have at most seven entries each, and the other two at most eight. Equality holds throughout.
+
+The seven entries at a must use at least four marks by §35. Hence some entry crosses the partition of K. It cannot be the lone triple since that triple omits a. It is a double in J using a and the unique mark of J outside K.
+
+This double misses the entire list of five since pairs in J intersect. It also misses d and the third double in K. That leaves at most one double neighbor. Only the lone triple is available in T, so §540 requires at least two double neighbors. This excludes both remaining cases.
+
+---
+
+# The remaining sparse combinations
+
+## An independent check at 46 and 47 incidences
+
+### 562   Choose the triple edges first
+
+The program six_tight.py starts with the 410 orbits of §552. For each graph on the triples it bounds h below by the sum of the six individual double demands. Common neighbors and 2M + 3h + N ≤ 68 leave 778 graphs on 25 representatives. Bounding each double demand by half the largest allowed N for its orbit gives 4,186,921 lists. Possible contacts and the sum of the double demands leave 30,740.
+
+Restricted row lengths as in §552 leave 21 lists at 47 incidences and 936 at 46. Among 105 and 37,372 choices of triple edges respectively, zero and eight pass the neighbor bounds. All eight have two rows sharing five entries and fail §554.
+
+### 563   Scope of the reduction
+
+At 126 edges the long test now excludes s + 2t + p = 74 whenever s + t = 54.
+
+| Edges | In source | With §§263–264 |
+| 126 | 398 | 397 |
+| 127 | 387 | 385 |
+| 128 | 304 | 302 |
+| 129 | 197 | 196 |
+| 130 | 91 | 91 |
+| Total | 1,377 | 1,371 |
+
+The endpoint counts remain as in §553. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
