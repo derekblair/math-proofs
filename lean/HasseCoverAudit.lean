@@ -360,6 +360,8 @@ import HasseDivideActions
 import HasseActionBalance
 import HassePairedBalance
 import HasseActionTally
+import HasseWordRuns
+import HasseTileRuns
 import HasseActionResume
 import HasseActionRun
 import HassePairedCuts
@@ -712,6 +714,8 @@ open Lean
     `HasseActionBalance,
     `HassePairedBalance,
     `HasseActionTally,
+    `HasseWordRuns,
+    `HasseTileRuns,
     `HasseActionResume,
     `HasseActionRun,
     `HassePairedCuts,
@@ -4316,6 +4320,10 @@ end
 #print axioms HasseCounting.Stack.Replay.Actions.net_step
 #print axioms HasseCounting.Stack.Replay.Actions.net_log
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.word_balance
+#print axioms HasseCounting.Stack.Replay.Batch.WordRuns.row
+#print axioms HasseCounting.Stack.Replay.Batch.WordRuns.rows_succ
+#print axioms HasseCounting.Stack.Replay.Batch.WordRuns.visit_eq
+#print axioms HasseCounting.Stack.Replay.Batch.WordRuns.fold_eq
 #print axioms HasseCounting.Stack.Replay.Batch.Tally.hits_add
 #print axioms HasseCounting.Stack.Replay.Batch.Tally.visit_spec
 #print axioms HasseCounting.Stack.Replay.Batch.Tally.fold_spec
