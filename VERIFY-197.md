@@ -10,6 +10,111 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 94e1bd3ad166 (math-formalize57-197)
+
+**PARTIAL. Lean UNVERIFIED. PDF pending.** The PR ref and source
+branch both fetched at `94e1bd3ad16626b2b347c928f5f8ffe9105fd438`.
+The hard reset to that commit left the xanthe worktree clean.
+This checkout had no configured origin. Fetch used the repository
+URL and pushes used a command-local origin for
+`research/general-urm-treewidth-ethtight` on draft
+[PR #197](https://github.com/derekblair/math-proofs/pull/197).
+No existing Lean file changed.
+
+### New source
+
+The 36 new modules contain 104 proof drafts. The
+[shared interface](research/reports/2026-11-29-general-urm-treewidth/URMPulseSession.lean) checks the outside
+requirements and returns the initial answer. When the guard passes,
+the two index functions use the score and restored tapes from that
+same evaluation. The [solver](research/reports/2026-11-29-general-urm-treewidth/URMPulseResult.lean) states the optimum,
+the size histogram and the restricted inverse laws on a valid nice
+decomposition with bounded weights. The [measured bound](research/reports/2026-11-29-general-urm-treewidth/URMPulseUniform.lean)
+uses the actual guard outcome in each direction. A failed guard leaves
+the program unread and adds $3g+1+2c$ after preparation for $g$ outside
+bits and a $c$-bit disabled answer.
+
+* [First-set selection](research/reports/2026-11-29-general-urm-treewidth/URMHeadSweep.lean) replaces the recursive
+  stack of pending switches. Each scan retains one candidate and
+  one lock. Registers have a fresh lock after the bank pass.
+  The [serial mux](research/reports/2026-11-29-general-urm-treewidth/URMHeadMux.lean) adds $18c+4$ to the original
+  $3c$ gates, including the payload of a disabled cell.
+* [Execution](research/reports/2026-11-29-general-urm-treewidth/URMHeadEval.lean) returns the program and bank,
+  releases the registers and preserves the original answer bits and
+  suffix. Each [probe](research/reports/2026-11-29-general-urm-treewidth/URMHeadQuery.lean) also restores the
+  original bank and releases its conditioned copy. The
+  [closed formula](research/reports/2026-11-29-general-urm-treewidth/URMHeadFormula.lean) includes all five block
+  scans, both opcode switches and the final pin, even at zero blocks.
+* [Forward rank](research/reports/2026-11-29-general-urm-treewidth/URMForwardRank.lean) preserves the accumulated
+  sum modulo $2^{m+1}$. The general loops allow repeated
+  decisions. For sorted order a [moving bit](research/reports/2026-11-29-general-urm-treewidth/URMPulseSource.lean)
+  supplies each next position. The [two loops](research/reports/2026-11-29-general-urm-treewidth/URMPulseRun.lean)
+  return empty marker and target tapes. Unranking adds
+  $(11m+2)m+6m+4$ for $m$ introduced edges. Ranking adds another
+  $4m$ for target delivery and consumption.
+
+| Pushed checkpoints | Scope |
+|---|---|
+| `9692fec09`, `20b2e891e`, `9ae49c89d` | Forward accumulators, reversible reads, switches and block passes |
+| `62a0376e4`, `2f1e457ac`, `1d24fbd14` | Program return, release, conditioned walks and replay |
+| `df9b0eca3`, `390a9bb16` | Guard, loops, solver and closed charges |
+| `dad62b096`, `d8b2a4675`, `e5d5dc8a6` | Marker, target, mask updates, replay and both bounds |
+| `d636e0c19`, `9f5745a6a`, `257f62d84` | Paper, shared solve, branch costs and reports |
+
+### Checks on xanthe
+
+All 53 Python entries in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh) exited zero
+with bytecode disabled. The first 52 ran together and the last
+one ran separately. No Lean command, build, install or render ran.
+
+| Finite comparison | Observations |
+|---|---|
+| [Forward sweeps](research/reports/2026-11-29-general-urm-treewidth/urm-forward-audit.py) | 37,477 cases including 18,061 with multiple selectors, 43,690 serial mixes and 38,864 offset sequences |
+| Serial evaluator | 1,764 register writes and 588 answers including short sources, 6,746,418 additional units plus 21,420 for 252 bank changes |
+| Batched sweeps only | 1,056 logical solves on six trees, 94,861,494 offers, 3,341,508,680 swept bits and 23,864,868,230 additional units excluding serial switches |
+| [Outside guard and decision positions](research/reports/2026-11-29-general-urm-treewidth/urm-pulse-audit.py) | 6,141 complete and 4,072 short guard cases, 7,980 arbitrary walks with 1,252 rank carries, 1,064 round trips on four routed programs |
+
+The serial evaluator shares arithmetic with the list reference.
+The marker comparison shares the routed probes and checks sorted
+literal families. The [signed report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+gives the separate measurements and formulas.
+
+Static checks counted 715 dossier Lean files, 1,009 local imports
+in driver order and 3,087 distinct axiom queries. Each new proof
+has its own query and the previous 2,983 remain. A whole-word scan
+found no `sorry`, `sorryAx`, `admit`, `native_decide` or `axiom`
+token in the dossier Lean files. The log filter accepted four
+synthetic fixtures and rejected 48. New Lean delimiter checks,
+Python and shell syntax, TeX structure, added local links and
+whitespace checks passed. None of this checks Lean elaboration,
+compiled dependencies or kernel acceptance.
+
+### Coordinator handoff
+
+**Lean UNVERIFIED.** The last Lean edit is
+`9f5745a6abb75289aae8f180e4c648c27ae56066`.
+On bakkie use a single fresh trust-zero build per worktree with
+`-M 49152`. Record the tested head, exit status and log. Review
+diagnostics, inspect the axiom reports and check kernel replay.
+In the dossier run `python3 -B urm-repair-log.py LOG` for the
+25 focused reports and `python3 -B urm-repair-log.py --all LOG`
+for all 3,087. Require only subsets of `propext`, `Classical.choice`
+and `Quot.sound`. Check especially `first_set`, `replay_eq`,
+`eval_closed`, `trial_eq`, `uniform_head`, `ascend_eq`,
+`session_solver` and `uniform_session`. Confirmation of earlier
+`sorryAx` repairs in [rank loss](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+and [Program](research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean) still needs a fresh log.
+
+The [paper source](preprints/general-urm-treewidth/paper.tex)
+and both dossier reports are updated. The unchanged
+[PDF](preprints/general-urm-treewidth/paper.pdf) has SHA-256
+`ccca7106de8f8721fef1ac83b13df87357154de1a9528b0515a5d1c56ca07233`.
+The coordinator render is pending. The uniform bit-time theorem
+remains written only. The measurements assume supplied extents,
+ordered ports and fixed layouts. Generating the remaining controllers,
+circuits and constants, wiring, fan-out, routing, other stack access,
+buffers, loop implementations and storage still require bit bounds.
+
 ## Successor from b4ac9dde4ab8 (math-formalize56-197)
 
 **PARTIAL. Lean UNVERIFIED.** On xanthe the fetched PR head
@@ -6083,8 +6188,12 @@ and local job stacks, and the extent of the insertion table above
 its stop. The latest drafts stream payloads and actions into the
 job stacks and pass the completed table to the next consumer on
 its insertion stack. They add structural charges for delivering
-row, seed and child operand bits. Full bit costs remain open for
-dimension routing and dispatch, other field transfers and lists,
+row, seed and child operand bits. The forward interpreter adds
+tape restoration, serial cell switches, register release, a single
+shared guarded solve and the sorted decision tape. The table readers
+also have separate port selection, counter and width charges.
+Full bit costs remain open for remaining dimension routing and
+controller generation, other field transfers and lists,
 physical access to remaining stacks,
 reader buffers, remaining loops and branches, other input routing,
 local values, circuit and constant
