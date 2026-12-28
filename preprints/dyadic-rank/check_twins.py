@@ -6,6 +6,7 @@ from random import Random
 from check_joint import literal
 from check_overlay import emit
 from check_pair import factor
+from check_prune import masks, scan, verify
 from check_rank_scale import scale
 from check_segments import Schedule
 from check_walk_tail import census
@@ -32,6 +33,91 @@ def test_maps(data, left, right):
     return degree, arcs
 
 
+def transpose(rows, stats):
+    """Increasing source order makes repeated hits consecutive in a bucket."""
+    buckets = [[] for _ in rows]
+    for x, row in enumerate(rows):
+        for y in row:
+            stats['visits'] += 1
+            bucket = buckets[y]
+            if not bucket or bucket[-1] != x:
+                bucket.append(x)
+                stats['writes'] += 1
+    return buckets
+
+
+def intern(signatures, stats):
+    """Insert backwards, overwriting the terminal label even at a branch."""
+    h = len(signatures).bit_length()
+    trie, labels = [[None, None, None]], []
+
+    def visit(row, insert):
+        node = 0
+        for y in row:
+            assert 0 <= y < 1 << h
+            for k in range(h):
+                bit = (y >> k) & 1
+                if trie[node][bit] is None:
+                    assert insert
+                    trie[node][bit] = len(trie)
+                    trie.append([None, None, None])
+                node = trie[node][bit]
+                stats['insert' if insert else 'lookup'] += 1
+        stats['terminals'] += 1
+        return node
+
+    for x in reversed(range(len(signatures))):
+        trie[visit(signatures[x], True)][2] = x
+    for row in signatures:
+        node = visit(row, False)
+        assert trie[node][2] is not None
+        labels.append(trie[node][2])
+    stats.update(nodes=len(trie),
+                 prefixes=sum(z is not None and (a is not None or b is not None)
+                              for a, b, z in trie))
+    return labels
+
+
+def automatic(data, stats):
+    raw, out, inc = data
+    n = len(raw)
+    e, distinct = sum(map(len, raw)), sum(map(len, out))
+    work = Counter()
+    incoming = transpose(raw, work)
+    outgoing = transpose(incoming, work)
+    left, right = intern(outgoing, work), intern(incoming, work)
+    assert work['visits'] == e+distinct and work['writes'] == 2*distinct
+    h = n.bit_length()
+    assert work['insert'] == work['lookup'] == 2*distinct*h <= 2*e*h
+    assert work['nodes'] <= 2+work['insert'] and work['terminals'] == 4*n
+    # Each pass visits the trie edges and constructs the bit strings once.
+    fee = 2*(work['insert']+work['lookup'])+work['terminals']+2*n*(h+1)
+    assert fee == 2*(2*(distinct*h+n)+2*distinct*h+n*(h+1))
+
+    # Oracle only. Equal signatures must share the least original ID.
+    for sets, rows, reps in ((out, outgoing, left), (inc, incoming, right)):
+        first = {}
+        for i, neighbors in enumerate(sets):
+            assert rows[i] == sorted(neighbors)
+            assert reps[i] == first.setdefault(frozenset(neighbors), i)
+        assert len(set(reps)) == len(first)
+    assert all(test_maps(data, left, right))
+    stats.update(work)
+    stats.update(hosts=1, raw_augmented=e, distinct=distinct, name_fee=fee)
+    return left, right
+
+
+def boundaries():
+    """Stress long common prefixes, noisy unsorted lists and power-of-two widths."""
+    stats = Counter()
+    for n in sorted({2**k+i for k in range(1, 9) for i in (-1, 0, 1)}):
+        graph = [[y for y in reversed(range(min(n, x % 11))) if y != x]*3
+                 for x in range(n)]
+        automatic(augment(graph, [x % 5 == 0 for x in range(n)]), stats)
+    assert stats['prefixes'] and stats['distinct'] < stats['raw_augmented']
+    return stats
+
+
 def exhaustive():
     """Test every diagonal and every pair of maps through order three."""
     stats = Counter()
@@ -47,12 +133,16 @@ def exhaustive():
             for diagonal in product((False, True), repeat=n):
                 data = augment(graph, diagonal)
                 _, out, inc = data
+                auto_left, auto_right = automatic(data, stats)
+                rows, cols = len(set(auto_left)), len(set(auto_right))
                 stats['augmented'] += 1
                 for left, right in product(maps, repeat=2):
                     degree, arcs = test_maps(data, left, right)
                     valid = all(out[x] == out[left[x]] and inc[x] == inc[right[x]]
                                 for x in vertices)
                     assert (degree and arcs) == valid
+                    if valid:
+                        assert rows <= len(set(left)) and cols <= len(set(right))
                     stats.update(trials=1, accepted=valid, rejected=not valid,
                                  degree_only=degree and not arcs, arcs_only=arcs and not degree)
     assert stats['degree_only'] and stats['arcs_only']
@@ -127,6 +217,18 @@ def cases():
     yield [[] for _ in range(5)], [False]*5, [0]*5, [3]*5, 3
 
 
+def compare(plan, weights, primes, total, exact, stats):
+    n = len(weights[0])
+    z, values = plan.run(weights)
+    assert z == total and len(values) == n*len(weights)
+    assert all(v == exact[key] for key, v in values.items())
+    assert all(sum(values[j, x] for x in range(n)) == total for j in range(len(weights)))
+    for q in primes:
+        z, residues = plan.run(weights, q, stats=stats)
+        assert z == total % q and residues == {k: v % q for k, v in values.items()}
+    return values
+
+
 def signed():
     stats = Counter()
     rng = Random(18280)
@@ -147,13 +249,7 @@ def signed():
             weights[0][0] = 0
             weights[1][-1] = -(2**65+3)
         total, exact = literal(graph, range(n), weights)
-        z, values = plan.run(weights)
-        assert z == total and len(values) == n*h
-        assert all(v == exact[key] for key, v in values.items())
-        assert all(sum(values[j, x] for x in range(n)) == total for j in range(h))
-        for q in (2, 3, 17):
-            z, residues = plan.run(weights, q, stats=stats)
-            assert z == total % q and residues == {k: v % q for k, v in values.items()}
+        values = compare(plan, weights, (2, 3, 17), total, exact, stats)
         stats.update(profiles=1, entries=n*h, sums=h,
                      negative=sum(v < 0 for v in values.values()),
                      positive=sum(v > 0 for v in values.values()))
@@ -162,8 +258,73 @@ def signed():
     return stats
 
 
+def selection_cases():
+    for graph, diagonal, _, _, p in cases():
+        if p != 3:
+            continue
+        n = len(graph)
+        dense = [[(1, -2, 3)[(x+i*i) % 3] for x in range(n)] for i in range(p+2)]
+        disjoint = [[v if (x == i if i < 2 else x >= 2) else 0
+                     for x, v in enumerate(row)] for i, row in enumerate(dense)]
+        for weights in (dense, disjoint):
+            yield graph, diagonal, weights, None
+        if n == 5 and all(diagonal):
+            # Suppress the loops but retain the one-pair proposal. Its volume
+            # wins the comparison, so the certificate must force the fallback.
+            bad = [0]*n
+            yield graph, [False]*n, dense, (bad, range(n))
+            yield graph, [False]*n, dense, (range(n), bad)
+            yield graph, [False]*n, dense, (bad, bad)
+            yield graph, [False]*n, dense, None
+    # A nonempty tie with six contributing assignments. The three middle
+    # roles must cover {2,3,4}, so the sink can only take vertex 1.
+    graph = [[y for y in range(6) if y != x] for x in range(6)]
+    supports = [{0}, {1, 2}] + [{2, 3, 4}]*3
+    yield graph, [True]*6, [[int(x in s) for x in range(6)] for s in supports], None
+
+
+def combined():
+    """Choose before compilation. Check the chosen output on the original host."""
+    stats = Counter()
+    for graph, diagonal, weights, supplied in selection_cases():
+        n, p = len(graph), len(weights)-2
+        data = augment(graph, diagonal)
+        left, right = supplied if supplied else automatic(data, Counter())
+        valid = all(test_maps(data, left, right))
+        assert valid == (supplied is None)
+        kept, _ = scan(graph, masks(graph, weights))
+        _, _, walks, degrees = census(kept)
+        score = sum(a*b for a, b in degrees)
+        volume = (n+1)*len(set(left))*len(set(right))
+        assert score == walks <= census(graph)[2]
+        if not valid:
+            assert volume < score
+        total, exact = literal(graph, range(n), weights)
+        local = Counter()
+        if valid and volume <= score:
+            plan = TwinSchedule(data, left, right, p, local)
+            compare(plan, weights, (2, 17, 257, 65537), total, exact, local)
+            route, score = 'twin', volume
+        else:
+            verify(kept, weights, range(n), (total, exact), local)
+            route = 'pruned' if valid else 'fallback'
+        assert score == (min(volume, walks) if valid else walks)
+        if volume == walks and valid:
+            assert route == 'twin'
+            stats['nonzero_ties'] += bool(total)
+        assert all(sum(exact[j, x] for x in range(n)) == total for j in range(p+2))
+        stats[route] += 1
+        stats[route+'_nonzero'] += bool(total)
+        stats.update(entries=n*(p+2), sums=p+2, sweeps=local['sweeps'], ties=volume == walks)
+    assert stats['nonzero_ties']
+    assert all(stats[route+'_nonzero'] for route in ('twin', 'pruned', 'fallback'))
+    return stats
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Run with assertions enabled')
     print('map certificates', dict(exhaustive()))
+    print('sparse boundaries', dict(boundaries()))
     print('signed profiles', dict(signed()))
+    print('selection', dict(combined()))
