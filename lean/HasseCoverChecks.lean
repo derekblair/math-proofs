@@ -58,6 +58,7 @@ import HassePairedGaps
 import HasseSplitObservation
 import HasseTandemWidth
 import HasseTandemRun
+import HasseWidthPackets
 import HasseConstantSpan
 import HasseEventStop
 import HasseEventHalt
@@ -3011,10 +3012,41 @@ def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ)
       cur ← lastPass windows last w depth start sample div
   return cur
 
+/-- Check the full width submission from the live entry. A strict
+failure stops this test before a long individual retry is possible.
+Exercise the retry separately on the three setup instructions. -/
+def checkWidthPackets {I : Input} (start mask : Observed I) : IO Unit := do
+  let p : Tandem I := ⟨start.checkpoint,start.checkpoint,rfl⟩
+  let accept := acceptPacket pairedCode Segment.pairedMatch
+  let a := some start.state
+  let xs := WidthPackets.plan 66283
+  let some head := xs.head? | throw <| IO.userError "missing width setup"
+  let some setup := accept a head | throw <| IO.userError "rejected width setup"
+  let clipped : Packet := (.flat,⟨[(⟨-1,2⟩,5)],2⟩)
+  let pair : Packet := (.literal,⟨[(Span.one,5),(Span.one,9)],1⟩)
+  let wrong : Packet := (.literal,⟨[(Span.one,5),(Span.one,7)],1⟩)
+  let some retry := p.receive [clipped,pair] | throw <| IO.userError "failed width retry"
+  unless (accept a clipped).isNone && retry.stacks == setup.stacks &&
+      retry.acc.steps == p.time+3 && retry.acc.runs == setup.acc.runs &&
+      (p.receive [clipped,wrong,head]).isNone do
+    throw <| IO.userError "incorrect handling of unsupported width packets"
+  let some v := WidthPackets.check start.state
+    | throw <| IO.userError "rejected full width submission"
+  let bands := (xs.map fun x => x.2.runs.length).sum
+  let w := tapeHeight (read (slot .pw) v.stacks)
+  unless v.pc.isSome && v.acc.steps == mask.state.acc.steps &&
+      v.acc.steps == p.time + finishCost 66283 0 && v.acc.runs == mask.state.acc.runs &&
+      decide (∀ k, read k v.stacks = read k mask.state.stacks) &&
+      v.acc.bins.toList.all (fun b => mask.state.acc.hits b.1 == b.2) &&
+      mask.state.acc.bins.toList.all (fun b => v.acc.hits b.1 == b.2) do
+    throw <| IO.userError "different width results at the mask reader"
+  IO.println s!"WidthPackets start {p.time} packets {xs.length} bands {bands} stop {v.acc.steps} width {w}."
+
 def throughSamples (I : Input) (passes : IO.Ref (List ColumnPass)) (windows : Windows) :
     IO (Observed I) := do
   let start ← literalRange windows (Recorder.start I selected) (Segment.widthBoundary 0)
   let mask := start.seek 256 (finishCost 66283 0)
+  checkWidthPackets start mask
   unless read (slot .pw) mask.state.stacks == pack (Packed.block true (Reader.pairWidth 0 0)) do
     throw <| IO.userError "wrong width before mask"
   -- Reader, transfer, first point, zeroWord test and first digit.
@@ -3081,6 +3113,11 @@ def tandemTail {I : Input} (tail : Observed I) (words : List ℕ) : IO Unit := d
   let policy := fun (i : ℕ) => (i-p.time)%11
   let want := fun (i : ℕ) => (words[i-p.time]?).getD 0
   let good := p.checkRest 128 policy want
+  let post : Packet := (.literal,single 5)
+  let empty : Packet := (.flat,⟨[],0⟩)
+  let some atHalt := q.receive [empty] | throw <| IO.userError "rejected empty tile at halt"
+  unless atHalt.pc.isNone && atHalt.acc.steps == q.time && (q.receive [empty,post]).isNone do
+    throw <| IO.userError "packet retry crossed halt"
   unless words.length == 94 && supply.pc.isNone && q.lead.state.pc.isNone &&
       q.follow.state.pc.isNone && q.time == p.time+94 && short.time+1 == q.time &&
       short.lead.state.pc.isSome && (Tandem.consume 128 (some q) (single 5)).isNone &&

@@ -364,7 +364,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_band_states.py", driver["REPORT"] / "check_penultimate_rows.py",
                      driver["REPORT"] / "check_address_tags.py", driver["REPORT"] / "check_tag_pattern.py",
                      driver["REPORT"] / "check_issued_ranges.py", driver["REPORT"] / "check_gap_replay.py",
-                     driver["REPORT"] / "check_width_ledger.py",
+                     driver["REPORT"] / "check_width_ledger.py", driver["REPORT"] / "check_width_packets.py",
                      driver["REPORT"] / "check_width_stream.py", driver["REPORT"] / "check_width_stream.js",
                      driver["REPORT"] / "check_word_runs.py", driver["REPORT"] / "check_word_path.py",
                      *driver["REPORT"].glob("check_paired*.py"),
@@ -1477,6 +1477,53 @@ class ReceiptTests(TestCase):
                          (35131381569, 35158063946, 3256448121114689258627859199535486, 6838))
         self.assertEqual(coverage(True, windows),
                          (35131381569, 35289526721, 54806021878359603266699446296311164, 73037))
+
+    def test_extended_width_union(self):
+        from check_width_ledger import prefix
+        from check_width_route import route
+        from check_width_stream import extended_windows, coverage, schedule, PREFIX_ROWS
+        path = route(66283, 0)
+        base = prefix()[0]
+        _, offsets, _ = schedule(path, PREFIX_ROWS)
+        windows = extended_windows(path, base, offsets[0])
+        self.assertEqual(windows[0], (1092163, 149381896178))
+        self.assertEqual(windows[0][1]-17575830773, 131806065405)
+        self.assertEqual(coverage(False, windows),
+                         (166937446974, 166964129351, 3256448121114689258627727393470081, 6838))
+        self.assertEqual(coverage(True, windows),
+                         (166937446974, 167095592126, 54806021878359603266699314490245759, 73037))
+        with self.assertRaises(AssertionError):
+            extended_windows(path, base, (0, offsets[0][1]-1))
+
+    def test_width_packets(self):
+        from check_width_packets import dense_check, packets, replay
+        from check_width_route import route
+        self.assertEqual(dense_check(), 230735)
+        path = route(66283, 0)
+        xs = list(packets(66283))
+        self.assertEqual(replay(path, xs)[0], 10774805353672819)
+        for j, (rows, bands) in enumerate(xs):
+            def changed(n, bs):
+                return xs[:j]+[(n, bs)]+xs[j+1:]
+            for k, (count, word) in enumerate(bands):
+                # Include the final failed pop and every product interior.
+                for b in ((count+1, word), (count, word+1)):
+                    with self.assertRaises(AssertionError):
+                        replay(path, changed(rows, bands[:k]+[b]+bands[k+1:]))
+            for n in (rows-1, rows+1):
+                with self.assertRaises(AssertionError):
+                    replay(path, changed(n, bands))
+
+    def test_width_packet_receipt(self):
+        from check_width_packets import prediction
+        row = prediction()
+        check = driver["check_width_packets"]
+        self.assertEqual(row, "WidthPackets start 1092163 packets 12 bands 101 "
+                              "stop 10774805354764982 width 2329680994297496.")
+        check(row)
+        for wrong in ("", row+"\n"+row, *(row.replace(n, "0") for n in row[:-1].split()[2::2])):
+            with self.assertRaises(ValueError):
+                check(wrong)
 
     def test_tandem_receipts(self):
         from check_width_stream import predictions

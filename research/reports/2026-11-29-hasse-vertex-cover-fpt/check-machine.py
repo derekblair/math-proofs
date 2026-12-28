@@ -768,6 +768,11 @@ def check_tandem(output, *, full):
     check_formulas(output, "PairedTandem", predictions(full), count=2 if full else 1)
 
 
+def check_width_packets(output):
+    from check_width_packets import prediction
+    check_formulas(output, "WidthPackets", [prediction()], count=1)
+
+
 def solo_predictions():
     """The halt phase has no dependency on the individual probe logs."""
     from check_empty_clock import prices
@@ -936,6 +941,7 @@ def check_replays(output):
     check_gap_replay(output, full=full)
     check_width_ledger(output, full=full)
     check_tandem(output, full=full)
+    check_width_packets(output)
     check_approaches(output, full=full)
     check_word_runs(output, full=full)
     check_penultimate_rows(output, full=full)
@@ -1102,7 +1108,7 @@ def source_state():
         "check_column_index.py", "check_paired_index.py", "check_scan_replay.py", "check_paired_scans.py",
         "check_guided.py", "check_first_rows.py", "check_penultimate_rows.py", "check_band_states.py",
         "check_address_tags.py", "check_tag_pattern.py", "check_issued_ranges.py", "check_gap_replay.py",
-        "check_width_ledger.py", "check_width_stream.py", "check_width_stream.js",
+        "check_width_ledger.py", "check_width_stream.py", "check_width_stream.js", "check_width_packets.py",
         "check_step_front.py", "check_last_rows.py", "check_word_runs.py", "check_word_path.py",
         "check_paired_columns.py", "check_paired_front.py", "check_paired_full.py",
         "check_paired_samples.py", "check_paired_tape.py",
