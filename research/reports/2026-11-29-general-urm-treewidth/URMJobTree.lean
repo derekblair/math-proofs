@@ -29,7 +29,8 @@ theorem local_bound {d : ℕ} (hd : d ≤ 3) (t : Tree b) (s : Buffer w h n m)
     exact TableTape.Raw.raw_length m t
   have z := a.trans (Nat.mul_le_mul_right _ len)
   have pos : 0 < (2 : ℕ)^attemptBits b := by positivity
-  simp only [gather_eq,factor,add_mul,mul_comm (pairLimit b w h n m)]
+  simp only [gather_eq,factor,add_mul]
+  rw [mul_comm (pairLimit b w h n m)]
   omega
 
 theorem tree_bound (n m : ℕ) (o : Outline b k) (buf : Buffer ((k+1)+(k+1)) h n m) :
