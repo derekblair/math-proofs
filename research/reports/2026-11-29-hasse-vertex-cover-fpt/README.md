@@ -206,12 +206,12 @@ claimed.
 
 ## Formalization status
 
-**Tranche 69 is PARTIAL, UNVERIFIED.** The [single-step loop](HassePairedDirect.lean)
-can start at the header or resume at a selected instruction. A
-[compressed Python run](#literal-windows-and-quotient-bits) recorded
-982 individual instructions on the empty input and calculated the
-positions of all 50 quotient-one writes. A complete Lean run and
-direct observation of every individual step remain open.
+**Tranche 70 is PARTIAL, UNVERIFIED.** The [observer](HassePairedEvents.lean)
+can interleave literal ranges with a search for every occurrence of
+selected action words. On the empty input the [Python run](#observing-every-occurrence-of-selected-words)
+logged 1,173,824 distinct positions individually, including all 50
+quotient-one writes. A complete Lean run and direct observation of
+every individual step remain open.
 The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
 before these changes.
@@ -1787,6 +1787,54 @@ The [verification record](../../../VERIFY-187.md#tranche-69-literal-windows-and-
 lists the checks for the two-term prefix and the optional continuation.
 Even a successful grouped run leaves the full individual traversal
 unobserved.
+
+## Observing every occurrence of selected words
+
+Tranche 70 addresses a limitation of polling at group boundaries.
+For example, a division row starts by reading a factor bit. Its
+quotient write occurs only after the comparison scan. Testing just
+the first word of a group of rows could miss every such write.
+
+The new [test](HasseActionEvents.lean) looks at the word of every
+band in the proposed group. The lengths may change from row to row.
+The words do not. A group passes only if all its bands fail the
+selection predicate. Otherwise the [observer](HasseEventScan.lean)
+discards the proposal, executes one instruction on the original
+stacks and tests the word of that instruction. It records each hit
+with its zero-based position. This also works at [stops chosen by
+the live label](HasseEventStop.lean).
+
+The [invariant](HasseEventJournal.lean) concatenates the events so
+far with the selection from the remaining list of compiled steps.
+This gives the same list as selecting from the entire single-step
+run. [Recorder.observe](HassePairedEvents.lean) can interleave
+literal ranges without losing hits or recording one twice.
+[Recorder.finish](HasseEventHalt.lean) issues each remaining
+instruction through the first halt. The proposed equality covers
+arbitrary inputs and predicates. It assumes no expected positions,
+counts or output bits.
+
+The [Python run](check_paired_events.py) selected the eleven words
+occurring fewer than 100,000 times each in the previous full tally.
+It issued all 76,949 occurrences individually. In each division
+the proper dividend prefixes are smaller than the divisor. Python
+groups those rows, then executes the last row on the remaining
+dividend bit and current remainder. It recorded the failed operand
+read and the push of one together, at all 50 predicted positions.
+
+| Literal range on the empty input | Instructions |
+| --- | ---: |
+| Header through the scale builder | 1,092,163 |
+| Mask reader through the first zero digit | 5,494 |
+| Reconstruction setup and 50 outer tests, 19 steps each | 969 |
+| Return to the caller through halt | 94 |
+
+The ranges include 1,845 selected events. The union therefore has
+$1{,}098{,}720+76{,}949-1{,}845=1{,}173{,}824$ distinct positions.
+The 13-step suffix from tranche 69 lies inside the last range.
+Most of the 54,806,021,878,359,603,266,699,481,585,837,885 steps
+remain grouped. The [verification record](../../../VERIFY-187.md#tranche-70-observing-every-occurrence-of-selected-words)
+specifies the ordered comparisons and pending bakkie checks.
 
 ## Near-optimal jump score histograms
 
