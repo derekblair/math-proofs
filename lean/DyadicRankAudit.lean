@@ -801,6 +801,77 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.mixed_append
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.sendElastic_state
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.mixedCall_history
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Moved.read
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.transfer_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.left_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.right_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.pos_mono
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.pos_sep
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.cell_end
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Pool.Fits.addresses
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.zero_load
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.boot_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.replace_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Edit.before
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Edit.after
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.tally_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.search_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Splice.fits
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Splice.read
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.place_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.close_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.close_fits
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.close_empty
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.gap_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.gap_lt
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.insert_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.reader_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.retire_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.insert_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.hit
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.session
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.step_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.held
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.gate_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.room_page
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.claim_reject
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.claim_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.sendCompact_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.initial
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Matches.gap
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Matches.idle
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Matches.edit
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Matches.put
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Matches.drop
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Matches.capacity
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.capacity_iff
+#print axioms DyadicRank.MomentGrid.width_scale
+#print axioms DyadicRank.MomentGrid.size_scale
+#print axioms DyadicRank.MomentGrid.selectFee_scale
+#print axioms DyadicRank.MomentGrid.pathRate_scale
+#print axioms DyadicRank.MomentGrid.rankScale_theta
+#print axioms DyadicRank.MomentGrid.square_le_scale
+#print axioms DyadicRank.MomentGrid.scale_pos
+#print axioms DyadicRank.MomentGrid.traversalRate_scale
+#print axioms DyadicRank.MomentGrid.walk_scale
+#print axioms DyadicRank.MomentGrid.leafBound_scale
+#print axioms DyadicRank.MomentGrid.leafSum_scale
+#print axioms DyadicRank.MomentGrid.branches_scale
+#print axioms DyadicRank.MomentGrid.pathsBound_scale
+#print axioms DyadicRank.MomentGrid.injectBound_scale
+#print axioms DyadicRank.MomentGrid.pathsAt_rank
+#print axioms DyadicRank.MomentGrid.injectAt_rank
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.growth_scale
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.opening_scale
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.budget_scale
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.injectLimit_scale
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.runPaths_rank
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.runInject_rank
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.runCopies_rank
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.jointBudget_scale
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.runPins_rank
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.compactProfile_rank
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeCompact_rank
 #print axioms DyadicRank.Sieve.Pinned.runTable_from
 #print axioms DyadicRank.Sieve.Pinned.runTable_spec
 #print axioms DyadicRank.Sieve.Pinned.tableLimit_degree
@@ -3833,7 +3904,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 539 && checked > 0 do
+  unless modules == 567 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

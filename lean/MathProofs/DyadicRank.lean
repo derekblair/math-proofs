@@ -428,6 +428,34 @@ import MathProofs.DyadicRank.ElasticMixed
 import MathProofs.DyadicRank.ElasticSpace
 import MathProofs.DyadicRank.ElasticService
 import MathProofs.DyadicRank.ElasticHistory
+import MathProofs.DyadicRank.CompactMove
+import MathProofs.DyadicRank.CompactShift
+import MathProofs.DyadicRank.CompactLayout
+import MathProofs.DyadicRank.CompactBoot
+import MathProofs.DyadicRank.CompactEdit
+import MathProofs.DyadicRank.CompactScan
+import MathProofs.DyadicRank.CompactSplice
+import MathProofs.DyadicRank.CompactOpen
+import MathProofs.DyadicRank.CompactClose
+import MathProofs.DyadicRank.CompactInsert
+import MathProofs.DyadicRank.CompactRead
+import MathProofs.DyadicRank.CompactActions
+import MathProofs.DyadicRank.CompactTrace
+import MathProofs.DyadicRank.CompactClaim
+import MathProofs.DyadicRank.CompactOutput
+import MathProofs.DyadicRank.CompactDemand
+import MathProofs.DyadicRank.CompactSimulate
+import MathProofs.DyadicRank.CompactSize
+import MathProofs.DyadicRank.MomentScaleControl
+import MathProofs.DyadicRank.MomentScalePath
+import MathProofs.DyadicRank.MomentScaleLeaf
+import MathProofs.DyadicRank.MomentScaleQuery
+import MathProofs.DyadicRank.MomentScaleField
+import MathProofs.DyadicRank.MomentScaleOpening
+import MathProofs.DyadicRank.MomentScaleBudget
+import MathProofs.DyadicRank.MomentScaleSigned
+import MathProofs.DyadicRank.MomentScalePins
+import MathProofs.DyadicRank.MomentScaleProfile
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

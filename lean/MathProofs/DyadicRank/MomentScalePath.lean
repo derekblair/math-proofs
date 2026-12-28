@@ -44,6 +44,6 @@ theorem square_le_scale {r p : ℕ} (hr : 1 ≤ r) (hp : 3 ≤ p) :
 
 theorem scale_pos {r p : ℕ} (hr : 1 ≤ r) (hp : 3 ≤ p) :
     1 ≤ rankScale r p :=
-  (pow_pos hr 2).trans_le (square_le_scale hr hp)
+  (pow_pos (show 0 < r from hr) 2).trans_le (square_le_scale hr hp)
 
 end DyadicRank.MomentGrid
