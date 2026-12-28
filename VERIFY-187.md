@@ -490,7 +490,7 @@ independently calculated states. The last column gives the number of word compar
 | 1 | 12 | 103 | 86,198,319,806,874,954 | 68 |
 | 2 | 12 | 103 | 290,919,190,951,693,363 | 68 |
 | 3 | 12 | 103 | 689,586,066,379,883,560 | 68 |
-| 4 | 12 | 103 | 1,346,847,596,683,201,059 | 68 |
+| 4 | 12 | 103 | 1,346,847,593,683,201,059 | 68 |
 | 5 | 12 | 103 | 2,327,352,420,453,401,374 | 68 |
 
 At smaller scales Python compared every word and all final heights
