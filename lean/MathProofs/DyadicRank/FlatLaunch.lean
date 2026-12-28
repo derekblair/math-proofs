@@ -1,5 +1,5 @@
 import MathProofs.DyadicRank.FlatTrace
-import MathProofs.DyadicRank.FlatBoot
+import MathProofs.DyadicRank.FlatErase
 import MathProofs.DyadicRank.FlatReserveWidth
 
 /-! The least possible cursor width is attained by the machine run,
@@ -11,7 +11,7 @@ open Slab (Bank Window)
 variable {A k m c : ℕ} {b : Bank}
 
 def launch (A k m c : ℕ) (b : Bank) (ops : List Op) : (Bool × Bank) × ℕ × ℕ :=
-  let t := init A k m c b
+  let t := prepare A k m c b
   match t.1.1 with
   | none => ((false,b),0,t.2.2)
   | some _ =>
@@ -22,10 +22,10 @@ theorem launch_spec (hb : b.size+1 = 2^A) (hs : stop k m c < 2^A) (ops : List Op
     let t := launch A k m c b ops
     let a := (boot m c).1
     (t.1.1 = true ↔ accepts a ops) ∧ Changed k b t.1.2 (run a ops) ∧
-      t.2 = (m*cursorWidth c+c+probes a ops,reserveFee A k m c) := by
+      t.2 = (m*cursorWidth c+c+probes a ops,reserveFee A k m c+(m*cursorWidth c+c)*A) := by
   obtain ⟨hr,h,e,hf⟩ := init_spec hb hs
   obtain ⟨ha,hp,g⟩ := h.play_spec ops
-  simp only [launch,hr,hf,hp]
+  simp only [launch,prepare_eq,hr,hf,hp]
   exact ⟨ha,⟨g.image,e.trans g.frame⟩,rfl⟩
 
 theorem launch_iff (hb : b.size+1 = 2^A) (k m c : ℕ) (ops : List Op) :
@@ -40,7 +40,7 @@ theorem launch_iff (hb : b.size+1 = 2^A) (k m c : ℕ) (ops : List Op) :
     exact (launch_spec hb hs ops).1
   · have he := init_reject b (le_of_not_gt hs)
     unfold stop base at hs
-    simp [launch,he,reserve_eq,hs]
+    simp [launch,prepare_eq,he,reserve_eq,hs]
 
 theorem launch_width (hb : b.size+1 = 2^A) (k : ℕ) (ops : List Op) :
     (∃ m c, (launch A k m c b ops).1.1 = true) ↔ positive ops ∧ cursorWidth
