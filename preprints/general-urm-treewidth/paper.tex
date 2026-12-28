@@ -64,6 +64,10 @@ and counting it down through the last test.
 On a raw pop and on both passes over a child table, two further
 words count the dimensions. A count of stored rows and join
 pairs bounds this arithmetic in terms of candidate visits.
+Two bit paths select the row ports before the first fixed bit.
+The new drafts include the selected branches, the port writes,
+the serial carry and return passes for table counters and the
+generation of the initial length and stride at each read.
 The writer generates unary row dimensions by decrementing
 these words. Child passes retain the tags as they read them.
 All additional carry tests fit the existing table budget.
@@ -3095,7 +3099,8 @@ $x+2^h-1=2^h+(x-1)$ has carry one. Consume a bit and keep the
 low word. At zero the carry is zero. Discard the low word and
 stop without touching the suffix. This also handles $k=0$.
 One mutable word suffices for the length, alongside the
-difference flag. The fixed buses and wiring are free in this model.
+difference flag. The gate count alone omits the cost of supplying
+these words. We account for the two length constants below.
 
 Every call uses $h$ full adders of five gates each. The exact
 additional charge on a marked record is
@@ -3131,7 +3136,7 @@ The tag counters never exceed $3b<2^d$, and the previous length
 argument applies unchanged. Each delimiter consumes one bit
 without changing any register.
 
-Use the carry loop to read the fixed bits into a buffer.
+For comparison, use the carry loop to read the fixed bits into a buffer.
 After $i$ increments of the second counter, the length word
 represents $b(2+d)+i(1+3d)$. After the second delimiter each
 successful carry consumes one bit and reduces that value by one.
@@ -3143,8 +3148,8 @@ $k=2b+v+(b+3v)d\le5b+10bd$ bits. The bound is strict for
 $v<3b$ because the coefficient of $v$ is positive. Even on
 a short source the fixed loop returns a prefix, with one more
 carry test than bits read. This last fact gives no decoding
-guarantee on malformed input. Dispatch on the counts and
-indexed access to the buffer remain outside the gate count.
+guarantee on malformed input. The implementation below selects
+the ports first and uses this buffer only in its specification.
 
 The additional arithmetic per raw record costs
 \[
@@ -3233,7 +3238,7 @@ An encoded table alone gives no upper bound on the tags.
 The producer guarantees $u,v\le3b$ for every stored row.
 On both passes retain a one on the same transition that
 increments a dimension word. Close each tag with its delimiter
-and reuse the fixed buffer. Induction on the two tags gives
+and copy each fixed bit while supplying its port. Induction on the two tags gives
 the original bits in order and the same dimensions, suffix
 and charges as the raw word reader. No tag countdown is needed.
 The bound holds for
@@ -4110,6 +4115,106 @@ loop bound requires that the supplied count cover the number
 of nodes in the generated description. Use the decoded count for the tables
 and the actual description transfers for framing, carries and pop tests.
 
+\paragraph{Selecting the row ports (unverified Lean draft).}
+Return to $d=1+\lfloor\log_2(7b+1)\rfloor$ and
+$h=1+\lfloor\log_2 K_b\rfloor$. Given a family of continuations
+$f$, split it into $i\mapsto f(2i)$ and $i\mapsto f(1+2i)$.
+At depth zero use $f(0)$. At a fork take the branch specified
+by the low bit and continue with the tail. Induction on the
+depth gives $f(x)$ for the unsigned value $x$ of the word.
+The labels use arithmetic only when building the tree.
+Nest a second depth-$d$ tree at each leaf of the first.
+Exactly $2d$ tests select a continuation for the two dimension
+words before it receives the length register and unread bits.
+One tree serves raw pops and description rows. A second serves
+both child passes, copying each consumed bit to the opposite stack.
+
+Induct on the source. Each successful carry and available bit
+fills the next port if present. Exhausted inputs leave the
+remaining ports zero. After the last port, any further bits
+consumed still enter the child copy. Thus on arbitrary strings
+the ports, suffix, arithmetic and carry tests agree with the
+buffered reader, even when a count wraps. Incomplete tags can
+acquire a delimiter in the copy. Exact copying of the input
+record uses the complete bounded frame hypothesis.
+
+Write $E$ for raw emissions with multiplicity and $S$ for
+child rows counted once before the two passes. A join contributes
+$|X|+|X||Y|$ to $S$, including the left scan if $Y$ is empty.
+The earlier subtree bounds give $E\le J_{\rm vis}$ and
+$S+|\mathrm{root}|\le 2J_{\rm vis}$, counting rows at the root.
+The description visits the same emissions as the raw stack.
+Summing the tests over the marked stacks and the description
+headers gives $T_{\rm sel}=4d(E+S)\le12dJ_{\rm vis}$.
+Allow one read and one advance in addition to each test.
+The description ports are already paid. The remaining writes
+and advances cost $P_{\rm row}$, twice the sum of the fixed
+widths on raw pops and both child passes. Hence
+\[
+ P_{\rm row}\le 2W_*(E+2S)\le10W_*J_{\rm vis},
+ \qquad W_*=5b+10bd.
+\]
+Count one site per fork or entry point. Each of the two
+trees has $F_d=2\cdot 2^{2d}-1$ sites. Since $2^d\le 2(7b+1)$,
+\[
+ 2F_d+3T_{\rm sel}+P_{\rm row}
+ \le 4[2(7b+1)]^2 + D(36d+10W_*)2^A .
+\]
+The site count excludes the bodies of the continuations.
+
+\paragraph{Serial table counters (unverified Lean draft).}
+For a $w$-bit addition supply the left input as marked bits
+$1x_i$ followed by a zero, and the right as plain bits, both
+low end first. Seed a scratch stack with zero. At each one
+marker, read the two data bits and apply the five-gate full
+adder with the carry in finite control. Push the marked sum
+bit to scratch. This costs three reads, two writes, five moves
+and one decision. The return pass reads two bits, writes one,
+moves three times and tests the marker. The two stop tests
+with reads and moves cost six together. Induction on the
+input width gives the ripple sum and final carry. Popping the
+reversed sum leaves it in low-bit order over any destination
+suffix and restores the scratch suffix. Both input tails survive.
+
+The two passes with scratch initialization cost $18w+8$
+beyond the gates. Loading from ordered ports costs $6w+2$
+and reading out the sum costs $2w$. Bypass both tapes at
+width zero. Thus the extra charge is $e(0)=0$ and
+$e(w)=26w+10\le 8(5w)$ for $w>0$. For an insertion probe
+charge $e(h)(v+k+1)$ per record through the first hit, where
+$k$ is its fixed width. For each raw, child or description
+read add $e(d)(u+v)$ to that amount. Reserve
+$3e(d)(u+v+2)$ per emission for the three tag writers.
+Induction over the same scans and collections bounds the sum
+by eight times the gate count of the framed preparation.
+
+\paragraph{Supplying the length words (unverified Lean draft).}
+With the block extents fixed by $b,d,h$, push a stop and
+$b$ blocks of $2+d$ ones for the initial length. For the
+stride push a stop, one extra one and three blocks of $d$ ones.
+To convert a unary word with $n$ ones, seed the opposite
+stack with a stop. Consume pairs of ones, pushing one per pair.
+On reading the delimiter emit the parity bit and exchange
+the stack roles. The source suffix survives and the new word
+has $\lfloor n/2\rfloor$ ones. Repeating $h$ times gives the
+low $h$ bits even when the quotient is still positive. At
+$b=0$ the stride four becomes two zero bits and is never used
+on a valid row.
+
+Allow two units per seeded bit. Each pass costs
+$3(n+1)+2\lfloor n/2\rfloor+4$ at its current length,
+including the new stop and the output port. Since the length
+never grows, put
+\[
+ U_h(n)=2(n+1)+h(5n+7),\qquad
+ U_b^*=U_h(b(2+d))+U_h(1+3d).
+\]
+Charge both words afresh at each read. In addition to
+$2(E+S)$ reads there is one per record inspected during
+collection. The latter count is at most $D2^{2A}$, by the
+comparison bound. As $J_{\rm vis}\le D2^A$, the resulting
+charge is at most $7DU_b^*2^{2A}$.
+
 \paragraph{One bound for the measured work (unverified Lean draft).}
 Let $L$ be the length of this unslotted string including dense
 records, $R=L+B+2$, and $\ell=\lfloor\log_2(b+1)\rfloor$.
@@ -4186,13 +4291,20 @@ The coefficients are polynomial in $S_0$, so the same bound with
 a common enlarged degree covers both directions. Adding
 $S_{\rm hand}$ increases the previous total by at most a factor
 of nine including the original charges. Five more powers of
-$R\ge2$ suffice for both walks.
+$R\ge2$ suffice for both walks. The two trees, selected paths
+and remaining row ports add a polynomial plus a polynomial
+times $2^A$. Including serial table counters then increases
+the sum by at most a factor of nine. Finally $7DU_b^*$ is
+polynomial in $S_0$, so supplying both length words on every
+read preserves the displayed form with one common enlarged
+degree. These charges apply once during preparation for either walk.
+
 The unit per visit leaves work unmeasured. The circuits assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
 other field transfers, remaining call stacks and reader buffers, physical operations
-on the other stacks, routing dimension words to writers, dispatch on
-decoded counts, indexed buffer access,
-other loop bounds, constructing the circuits for the decoded
+on the other stacks, routing dimension words to writers,
+generating the controller and its port layouts, other loop bounds,
+constructing the circuits for the decoded
 dimensions, routing other inputs, constructing local
 values and the remaining constant banks,
 and implementing other variable-length transfers, storage and wire
@@ -4757,6 +4869,22 @@ This replay shares the insertion and comparison routines and
 uses parsed groups and a job list. It tests the table interface
 separately from the field reader.
 
+The row selector agreed with a buffered comparison on 10,578
+frames, including 3,891 short inputs and 3,009 with a wrapped
+register. On 13 trees in gap order the two readers shared the
+producer and adder. The 2,042 raw, 2,042 description and 4,328
+child reads used 83,216 tests. With 44,006 sites and 455,358
+port operations, the total was 749,012. Each tree met its
+bound. A separate empty right table still incurred 16 tests.
+
+The serial adder passed 47,050 cases with varying suffixes.
+On 332 table records and 332 probes it matched 56,034 additions,
+using 2,102,730 gates and 11,494,536 further operations.
+Unary conversion passed 1,950 tests over 71 capacities, including
+964 nonempty final quotients. Supplying the two words afresh
+on 952 bounded rows costs 615,014 against an allowance of
+2,487,342. These finite comparisons share the table routines.
+
 In a separate sign check, 338 synthetic child pairs with parallel
 occurrences or empty edge sets gave 2,450 codes. Of 552 successes,
 256 lost multiple ranks and 224 had negative sign. In 110 instances
@@ -4829,7 +4957,8 @@ selector generation, branch description generation and reading,
 the scratch tapes for list counts and returns, the waiting operand
 tape, the two local job stacks, the insertion tape, terminal scan,
 child attachment, group lengths, the two field passes, port delivery,
-direct transfers from the completed table stack,
+direct transfers from the completed table stack, row selection,
+serial table counters and generation of both length words,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
