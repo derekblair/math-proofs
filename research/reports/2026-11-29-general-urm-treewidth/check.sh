@@ -1101,6 +1101,10 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDirectEngine \
         URMDirectCallbacks \
         URMDirectInput \
+        URMDirectStack \
+        URMDirectReturn \
+        URMDirectDispatch \
+        URMDirectControlled \
         URMDirectSettlement \
         URMDirectSettlementPause \
         URMDirectSettlementDrive \
