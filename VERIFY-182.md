@@ -1,6 +1,6 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
-**PARTIAL · Tranches 37–88 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. [Tranche 88](#tranche-88-handoff) finds the largest closed block side in the given order and transfers the names, flags and colours through the future answer. All [78 bounded checks](#tranche-88-checks) passed independently of Lean. The [tranche 73 repairs](#repairs-before-new-modules) and later work await a fresh build, axiom audit and kernel replay on bakkie. TeX reaches Section 332. The PDF ends at Section 192 and awaits coordinator regeneration. The unrestricted fast profile bound and complete physical implementation costs remain open.
+**PARTIAL · Tranches 37–89 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. [Tranche 89](#tranche-89-handoff) finds weak components and compares the original signed profile writer with splits at dyadic thresholds on records per distinct arc. The new rank estimates are conditional. All [81 bounded checks](#tranche-89-checks) passed independently of Lean. The [tranche 73 repairs](#repairs-before-new-modules) and subsequent work await a fresh build, axiom audit and kernel replay on bakkie. TeX reaches Section 344. The PDF ends at Section 192 and awaits coordinator regeneration. The unrestricted fast profile bound and complete physical implementation costs remain open.
 
 **Through tranche 35.** Section 40 computes exact rank, a reflexive generalized inverse and original pivot indices for arbitrary rectangles on canonical prime-field words. At two it also returns the determinant and adjugate of every square without a pivot promise. Section 41 computes determinants and adjugates at every order over odd prime fields with a rank-48 arithmetic schedule. Section 42 selects rational row bases from integer squares. Section 43 counts ordering and sign operations, integrates the ballot overhead and stores its winners in signed boards. Section 44 counts index movement and supplies uniform coefficients. Section 45 screens the determinants of those boards and uses them for signed paths, injections and normalized copies. Section 46 computes board determinants on words and forms the exclusion product with framed multiplication before screening. The end-to-end bit-time theorem remains open.
 
@@ -1701,6 +1701,50 @@ Static traversal from 1,025 aggregate imports reached 1,133 family modules. The 
 
 **Paper.** Checkpoints `894a7709ee` and `7cb8e6d78e` extend the [TeX](preprints/dyadic-rank/paper.tex) through Section 332, SHA-256 `fedb5fcb8a57a856ed2c97c6f781abdd9798a20980b477b9f83d3209412064f2`. Static group, environment and delimiter checks passed for all ten sections. At `9aff439dea` the proof map and command table cover the additions. The unchanged 196-page [PDF](preprints/dyadic-rank/paper.pdf) ends at Section 192, SHA-256 `7af1b6be3e4c7a64a978d17e57ecf635a037040a5a13e0fdd442812f1b102a60`. Coordinator regeneration and visual inspection are pending.
 
+## Tranche 89 · Comparing component costs before choosing a writer
+
+**PARTIAL · UNVERIFIED.** Fetched the PR branch and reset the authorized worktree to `80288ae0ad92aac5adedaefbecfe59cc62bf897a` before writing. The starting worktree was clean. No Lean, builds, installs or rendering ran on xanthe. See the [proof map](lean/docs/dyadic-rank.md) and [finite checks](#tranche-89-checks).
+
+**Component names and linked banks, Sections 333–334.** Write $e$ for raw list length, $E$ for distinct directed arcs and $h=\lceil\log_2(n+1)\rceil$. At `d61e303a24` unequal tags trigger a [splice](lean/MathProofs/DyadicRank/MomentLink.lean) of two disjoint lists. The shorter list changes names, with the target winning ties. Checkpoint `3e08609f26` pays each change from the increase in binary length of the list size at that vertex. The [arc sweep](lean/MathProofs/DyadicRank/MomentLinkRun.lean) at `fc592384e9` gives $n+m\le nh$ for $m$ name changes, including all repeated arcs in the scan. Final names $\nu$ agree across every arc and every closed colouring $g$ has $g(\nu(x))=g(x)$. These properties characterize weak components on directed input.
+
+At `18a6b16121` the [four banks](lean/MathProofs/DyadicRank/MomentLinkStore.lean) hold tags, heads, links and sizes at width $h$. Only the last losing link needs redirection. The sweep agrees with the lists and uses at most $2he$ columns for size comparisons and additions. [Transmission](lean/MathProofs/DyadicRank/MomentLinkSend.lean) stamps and samples the full $4nh$-bit snapshot, decodes all four banks and returns the reloaded tags for $24nh$ operations. The indexed updates themselves still use logical storage.
+
+**Counters and scoring, Sections 335–337.** For the original mixed plan collect records and distinct outdegrees by name into $I_i,E_i$. The [grouped additions](lean/MathProofs/DyadicRank/MomentScatterRun.lean) at `9986b49c62` maintain the equality of each word plus pending contributions with its final total. At `5ff53fca2c` both [columns](lean/MathProofs/DyadicRank/MomentDensityPanel.lean) use the same $nb$ cells for $b=2+3h$. Together they take $2nb$ adder columns and $12nb$ transfer operations. For $0\le j\le h$, [multiplication and carry comparison](lean/MathProofs/DyadicRank/MomentDensityWord.lean) set $f_j(x)=[3\cdot 2^j E_{\nu(x)}<I_{\nu(x)}]$ using $2b(h+2)+b$ columns per vertex. Both part inputs retain all row positions and the original order.
+
+Let $B=n+1+e$ and $L$ be the least of the original records, filtered open volume, original mixed volume, filtered walks and filtered keyed mass. The [survey](lean/MathProofs/DyadicRank/MomentScoutRead.lean) at `fe3b658abb` reads the resident stack and obtains $L$ without expanding the winning solver. At `fa2e335294` the [loop](lean/MathProofs/DyadicRank/MomentTrialLoop.lean) starts with $L(N)$, transfers each $n$-bit colouring and tests closure and liveness. For two live closed sides $P_j,R_j$ the bid is $n+1+L(P_j)+L(R_j)$. Otherwise it remeasures $L(N)$. Removing $B$ keeps raw repetitions out of the comparison words. Strict improvement selects the earliest minimum. Adding $B$ back gives $Z\le Z_5(N)$, with the original request on equality. This compares coefficients only.
+
+**Tape and charge, Section 338.** At `d762b99d43`, take loopless support, $p>0$ and signed inputs bounded by $M\ge1$. A probe for the $Y$ answer bits refuses at length $v<Y$ for $3v+1$ operations. On a fit it costs $3Y+1$. The snapshot, each grouped column, each switch column and every survey stack fit individually in $Y$. Each stage passes on its changed tape. The selected route uses $C=C_5(N)$ or $C=\max(C_5(P),Y+C_5(R))$. The [writer](lean/MathProofs/DyadicRank/MomentDensityRun.lean) succeeds exactly when $C$ fits, gives the signed pins and preserves the suffix from $C$. Later refusals can change the prefix.
+
+For $k=2+p$ the [fixed costs](lean/MathProofs/DyadicRank/MomentDensityPrice.lean) of setup and surveys use a separate rate $\rho_0$ on $B$. With $\rho=\rho_0+\rho_5+\rho_{\rm merge}$ the two estimates give
+
+$$
+ \mathrm{charge}+C\le B\rho_0+Z\rho_5+15Y+kn\le Z\rho .
+$$
+
+The solver rate appears once. Staged values, dictionaries, indexing, temporary storage, arithmetic, formula construction, wiring and control still require a full physical implementation and cost proof.
+
+**Comparison and ranks, Sections 339–340.** Call $g$ eligible at $d$ if it is closed and each name $i$ on its zero side satisfies $I_i\le3dE_i$. Write $T$ for its padded one side. At the same threshold the computed first side contains every eligible first side. The [residual equivalences](lean/MathProofs/DyadicRank/MomentDensityOptimal.lean) at `5c6d87cccf` minimize the residual sibling rank bound and residual score separately. At `c37e43894e` the [first writer](lean/MathProofs/DyadicRank/MomentDensityCount.lean) pays at most $3dE(P_j)$ records at $d=2^j$. At `2839101c9f` [rounding](lean/MathProofs/DyadicRank/MomentDensityBound.lean) gives, for every integer $d\ge1$ and eligible witness,
+
+$$
+ Z\le 2(n+1)+e+6dE+L(T).
+$$
+
+On symmetric support, at most $d$ full open rows among the neighbours of each first-side vertex suffice. At `141a0cd29f` take $r\ge1$, $p\ge3$, $T_r=\lceil r^{p-\lfloor p/2\rfloor/5}\rceil$, $Q_r=er+(n+1)T_r$. A threshold $d\le cr$ and residual cover of cost at most $c'Q_r$ with multiplier six give $(2+6c+c')Q_r\rho$. In [two_ranks](lean/MathProofs/DyadicRank/MomentDensityLocal.lean) assume neighbourhood rank at most $r$ and VC dimension at most one on the first side, and sibling rank at most $\ell$ on $T$ with $(6(2^\ell-1)+1)^{k(k+1)/2-1}\le T_r$. Then $d=r+1\le2r$, the cover costs at most $2Q_r$ and the joint bound is $16Q_r\rho$. Neither the ranks nor the colouring need be supplied to the writer.
+
+**Examples and scope, Sections 341–342.** Checkpoint `be39b738fb` allows complete multipartite components with at most $d+1$ parts in any order. For the three-part example of Section 331 the [quarter bounds](lean/MathProofs/DyadicRank/MomentDensityThree.lean) give $Z\le er$ at $r\ge471$ or $r\ge27$ with unchanged filtering on the witness residual. With the prior obstruction and count hypotheses, $rZ$ is below the previous request before rate factors.
+
+At `64edc3e520` a [universal vertex](lean/MathProofs/DyadicRank/MomentDensityHub.lean) forces constant closed colourings. The selected coefficient and request then equal those of the original writer. In the written example, making one vertex of a small part universal increases the largest sibling rank to $R=r+1$. For powers of two $r\ge2^{33}$ the keyed mass lies between $16nr^5$ and $5^{14}nr^5$ while $RQ_R\le15nr^5$. The [gap statement](lean/MathProofs/DyadicRank/MomentDensityGap.lean) takes explicit connectedness and count assumptions. It puts the request above $RQ_R$ and the charge above it after the outer probe fits. Both graph constructions and the passage to the numerical hypotheses are written. The limitation applies to this writer.
+
+### Tranche 89 handoff
+
+The last Lean source checkpoint `5c6d87cccfbc809c8b3253a11481b7db7651af11` registers 36 modules and 144 theorem statements in [reproduction order](#reproduction-and-evidence). The family tree is `b1c8cb6701a31596848707fdbd60b27b4466766d`, the aggregate blob is `6229a472b9ae73217b93827fedc59cef9505eb60` and the audit blob is `6bd36ff660d45df2f84d4d1ce7970aed990c0055`. The earlier checkpoint `05684e0544` includes source inspection repairs and the rank model.
+
+Static traversal from 1,061 aggregate imports reached 1,169 family modules. The order respects all 1,758 internal imports. The audit expects 1,170 modules including the aggregate. Its 4,645 print queries name 4,611 distinct declarations with exactly one query per new theorem. Delimiters balanced in all new modules. A whole-word scan of 1,172 Lean files including the aggregate, audit and research proof found no `sorry`, `admit`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `axiom` or `@[csimp]` attribute.
+
+**UNVERIFIED.** The last coordinator-confirmed build is tranche 36 at `4cd2936def4a`. Bakkie run `verify-20261227a` failed at `50ecde02b0ed`. The [tranche 73 repairs](#repairs-before-new-modules) and all later work need a fresh coordinator build on bakkie using `-M49152 -DElab.async=false --trust=0 -DwarningAsError=true` with one build per worktree. Check both the print reports and all declarations for only `propext`, `Classical.choice` and `Quot.sound`. The missing-module negative control and kernel replay against the expected module set remain pending.
+
+**Paper.** Checkpoints `26c956d2a6`, `fb35f1e6cc` and `b30c85b8e0` extend the [TeX](preprints/dyadic-rank/paper.tex) through Section 344, SHA-256 `df42d46b3c16879662e9c6789c2a6dcf6e0d7127e38826663dce45f0293f6b4d`. Static group, environment and delimiter checks passed for the twelve sections. Checkpoint `61074f820e` maps the proofs and commands. The unchanged 196-page [PDF](preprints/dyadic-rank/paper.pdf) ends at Section 192, SHA-256 `7af1b6be3e4c7a64a978d17e57ecf635a037040a5a13e0fdd442812f1b102a60`. Regeneration and visual inspection await the coordinator.
+
 ## Remaining proof obligations
 
 The front claim in [parallel paths](research/rational-parallel-path-homs/PROOF.md) is deterministic $\widetilde O(mr+nr^E)$ bit time for fixed $p\ge3$, including true $K_{2,p}$ injections, signed/list weights and role profiles. For theta this is $\widetilde O(mr+nr^w)$. Here $w\in[2,3]$ must be a realizable uniform exact square multiplication exponent for the required fields, allowing any stipulated exponent slack. To obtain this conclusion all of the following are still needed.
@@ -1727,6 +1771,19 @@ The other packets add distinct claims. In this table $\Delta$ is maximum degree 
 The explicit separation families, numerical matrix-multiplication coefficients and comparisons with other algorithms in these packets have no Lean validation here. No unrestricted speedup, timing result or end-to-end implementation follows from this verification.
 
 ## Independent checks
+
+### Tranche 89 checks
+
+All 81 bounded Python models passed independently of Lean on xanthe with Python 3.14.4 and assertions enabled. The sequential loop covered 78 earlier scripts and `check_component.py`. The tape and rank scripts passed separately. A repeat of all three new scripts together also passed. The [tranche 86 shell loop](#tranche-86-checks) includes the `--small` option for `check_neighbors.py` and now runs all 81 [documented commands](preprints/dyadic-rank/README.md).
+
+| Check | Coverage | Result |
+|---|---|---|
+| [Component names](preprints/dyadic-rank/check_component.py) | All 4,166 directed loopless supports through order four and 1,100 symmetric supports through order five. Compared names with undirected flood fill. | 67,669 raw occurrences, 16,018 joins and 16,623 changes of name. Among 99,934 colourings, 12,226 were closed. Of 44,708 comparisons, 11,636 strictly reduced the residual score. |
+| [Bidding](preprints/dyadic-rank/check_component.py) | 160 larger directed mixtures, 956 threshold trials, 283 live splits and 5,903 eligible comparisons. Also tested a clique and path, ten added isolates and twelve swapped hosts. | 104 wins including 35 at positive indices. The clique and path saved 15 before the isolates and tied afterwards. At order 256 the two-part and three-part savings were 1,638 and 8,142. |
+| [Linked banks and surveys](preprints/dyadic-rank/check_component_tape.py) | 5,274 bank images, 68,171 arcs, 18,404 name changes, 103,948 size columns, 509,004 grouped addition columns and 4,730,040 panel operations. | 66 selections, 398 trials and 603 surveys gave 60 splits, 28 at positive indices. Counted 13,852,644 tape operations excluding probes. |
+| [Delivery](preprints/dyadic-rank/check_component_tape.py) | 32 attempts and 196 prime sweeps. The keyed route was covered at selection only. | 12 early, two first and four second refusals. Of 14 answers, seven fit exactly and four used the merge. All 204 signed pins matched, including 124 negative. |
+| [Rank certificates](preprints/dyadic-rank/check_component_rank.py) | 1,100 symmetric inputs with 5,325 local VC cases and 80 exclusions. | 3,261 covers including 1,686 unchanged residuals and 9,783 quota checks. |
+| [Connected limitation](preprints/dyadic-rank/check_component_rank.py) | Six universal-vertex examples, 1,344 vertices, 2,340 extra directed arcs and 57 thresholds. Large parameters used integer arithmetic only. | Each maximum sibling rank rose by one. All six kept the original writer. The arithmetic grid covered 2,036 threshold tests, 1,079 scale estimates and 32 strict gap comparisons. |
 
 ### Tranche 88 checks
 
@@ -2912,7 +2969,7 @@ In an earlier separate Lean evaluation, duplicate neighbor lists on a three-vert
 
 ## Reproduction and evidence
 
-The [tranche 88 handoff](#tranche-88-handoff) identifies the current sources and pending checks. The build and replay records below apply to the revisions named in each entry.
+The [tranche 89 handoff](#tranche-89-handoff) identifies the current sources and pending checks. The build and replay records below apply to the revisions named in each entry.
 
 Tranche 33 verified the Lean sources through `ab23a45fc1d0fced05f773aae7801873a4d0f43e` on nibbles on 2026-12-22. Master `0129199622` was already included. PanelFeed, PanelArchive, PanelSolve, PanelInject and PanelProduct compiled with `--trust=0 -DElab.async=false -DwarningAsError=true` using existing dependency objects and passed direct kernel replay. The first aggregate replay covered 165 names before adding PanelProduct. Nine direct replays including PanelProduct completed the exact 174-name source set. The final import-only aggregate and audit compiled under the same flags. The audit counted 7,469 declarations, 4,703 theorems and 1,206 explicit axiom reports. Only propext, Classical.choice and Quot.sound occurred. All 177 Lean files changed against master passed the sorry/admit/native_decide scan. Builds used the shared lock and a 102 GB decimal stop threshold.
 
