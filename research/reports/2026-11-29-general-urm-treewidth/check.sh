@@ -759,6 +759,13 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMSpindleExact \
         URMSpindleReuse \
         URMSpindleTurn \
+        URMEmitPorts \
+        URMEmitFetch \
+        URMEmitStage \
+        URMEmitInput \
+        URMEmitAdmission \
+        URMEmitStageRoom \
+        URMEmitParked \
         URMSpindleCycle \
         URMSpindleBatch \
         URMSpindleSettle \
@@ -984,6 +991,6 @@ for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundar
     urm-delivery-audit.py urm-raw-audit.py urm-raw-index-audit.py urm-spindle-pick-audit.py \
     urm-spindle-split-audit.py urm-spindle-register-audit.py urm-spindle-control-audit.py \
     urm-decision-audit.py urm-mill-audit.py urm-shuttle-audit.py \
-    urm-emit-audit.py urm-drain-step-audit.py urm-fork-step-audit.py; do
+    urm-emit-audit.py urm-emit-stage-audit.py urm-drain-step-audit.py urm-fork-step-audit.py; do
   python3 "$dir/$file"
 done

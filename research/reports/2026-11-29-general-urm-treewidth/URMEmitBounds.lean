@@ -35,34 +35,44 @@ theorem decreases (s : Frame) (h : s.pc ≠ .done) :
   | done => exact False.elim (h rfl)
   | build =>
     cases t <;> simp only [tick,fetch,write,move,gate,getBit,putBit,rank,pending,level,budget,
+        if_true,Bool.false_eq_true,if_false,
         space,cells,List.length_cons,List.length_nil,List.length_tail] <;> constructor <;> omega
   | liveL =>
     cases l <;> simp only [tick,fetch,write,move,gate,getBit,putBit,rank,pending,level,budget,
+        if_true,Bool.false_eq_true,if_false,
         space,cells,List.length_cons,List.length_nil,List.length_tail] <;> constructor <;> omega
   | liveR =>
     cases r <;> simp only [tick,fetch,write,move,gate,getBit,putBit,rank,pending,level,budget,
+        if_true,Bool.false_eq_true,if_false,
         space,cells,List.length_cons,List.length_nil,List.length_tail] <;> constructor <;> omega
   | usedL =>
     cases u <;> simp only [tick,fetch,write,move,gate,getBit,putBit,rank,pending,level,budget,
+        if_true,Bool.false_eq_true,if_false,
         space,cells,List.length_cons,List.length_nil,List.length_tail] <;> constructor <;> omega
   | usedR =>
     cases v <;> simp only [tick,fetch,write,move,gate,getBit,putBit,rank,pending,level,budget,
+        if_true,Bool.false_eq_true,if_false,
         space,cells,List.length_cons,List.length_nil,List.length_tail] <;> constructor <;> omega
   | first | third =>
     cases z with
     | nil => simp only [tick,fetch,write,move,gate,getBit,putBit,rank,pending,level,budget,
+        if_true,Bool.false_eq_true,if_false,
         space,cells,List.length_cons,List.length_nil,List.length_tail] <;> constructor <;> omega
     | cons b z => cases b <;> simp only [tick,fetch,write,move,gate,getBit,putBit,rank,pending,level,budget,
+        if_true,Bool.false_eq_true,if_false,
         space,cells,List.length_cons,List.length_nil,List.length_tail] <;> constructor <;> omega
   | second a' =>
     cases z with
     | nil => cases a' <;> simp only [tick,fetch,write,move,gate,getBit,putBit,rank,pending,level,budget,
+        if_true,Bool.false_eq_true,if_false,
         space,cells,List.length_cons,List.length_nil,List.length_tail] <;> constructor <;> omega
     | cons b z => cases a' <;> cases b <;> simp only [tick,fetch,write,move,gate,getBit,putBit,rank,pending,level,budget,
+        if_true,Bool.false_eq_true,if_false,
         space,cells,List.length_cons,List.length_nil,List.length_tail] <;> constructor <;> omega
   | w12 | w11 | w10 | w9 | w8 | w7 | w6 | w5 | w4 | w3 | w2 | w1
   | differ | overlap | combine | invert | collect =>
     simp only [tick,fetch,write,move,gate,getBit,putBit,rank,pending,level,budget,
+        if_true,Bool.false_eq_true,if_false,
         space,cells,List.length_cons,List.length_nil,List.length_tail] <;> constructor <;> omega
 
 theorem peak (s : Frame) (i : ℕ) : space (after i s) ≤ budget s := by
