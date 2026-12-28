@@ -47,10 +47,58 @@ def module(imports, body):
     return '\n'.join(lines + body + [f'end {PACKED}', ''])
 
 
+LIMIT = 220_000
+
+
+def second_ranges(sets, d, budget, work):
+    """Repeat the outer compatibility filter only for overweight first masks."""
+    heavy = {m for m, cost in work.items() if cost > LIMIT}
+    if not heavy:
+        return {}, 0
+    masks = sorted((m for group in sets for m in group), key=lambda m: (m.bit_count(), m))
+    hits = [sum(1 << i for i, six in enumerate(sets[6]) if not six & m) for m in masks]
+    tails = [sum(1 << j for j in range(i, len(masks)) if not a & hits[j])
+             for i, a in enumerate(hits)]
+
+    def entries(pool, left, spare):
+        width = pool.bit_count()
+        while pool:
+            bit = pool & -pool
+            j = bit.bit_length()-1
+            m = masks[j]
+            cost = m.bit_count()
+            if left*cost > spare:
+                break
+            count = width
+            if left > 1:
+                count += sum(v for _, v in entries(pool & tails[j], left-1, spare-cost))
+            yield m, count
+            pool ^= bit
+
+    result, peak = {}, 0
+    for i, m in enumerate(masks):
+        if m not in heavy:
+            continue
+        counts = dict(entries(tails[i], d-1, budget-m.bit_count()))
+        assert sum(counts.values())+len(masks) == work[m]
+        parts = list(intervals(counts, LIMIT-len(masks)))
+        # Include the repeated first compatibility pass in every part.
+        for a, b in parts:
+            cost = len(masks)+sum(v for k, v in counts.items() if a <= k and (not b or k < b))
+            assert cost <= LIMIT
+            peak = max(peak, cost)
+        result[m] = parts
+    assert result.keys() == heavy
+    return result, peak
+
+
 def full_tests(files, name, graph, d, budget):
-    """Partition the outer loop by comparisons, retaining each first mask intact."""
-    work = workloads(independent_sets(graph, 6), 6, d, budget, upper=True)
-    ranges = list(intervals(work, 220_000))
+    """Keep the original first intervals and subdivide only costly singletons."""
+    sets = independent_sets(graph, 6)
+    work = workloads(sets, 6, d, budget, upper=True)
+    ranges = list(intervals(work, LIMIT))
+    split, peak = second_ranges(sets, d, budget, work)
+    assert split.keys() <= {lo for lo, _ in ranges}
     source = {4: 'TwentyTwo', 5: 'BudgetCatalogue', 6: 'PackTwenty'}[d]
     prefix = 'Cut83' + name.capitalize().replace('_', 'X')
     imports, proofs = [], []
@@ -60,6 +108,18 @@ def full_tests(files, name, graph, d, budget):
         lines, parts = [], []
         for j, (lo, hi) in enumerate(batch, start=pos):
             label = f'{check}_{j}'
+            if lo in split:
+                assert [m for m in work if lo <= m and (not hi or m < hi)] == [lo]
+                checks = []
+                for idx, (a, b) in enumerate(split[lo]):
+                    sub = f'{label}_next{idx}'
+                    lines += [f'private theorem {sub} :',
+                              f'    pairChunk {name} 6 {d-2} {budget} {lo} {hi} {a} {b} = [] :=',
+                              '  by decide +kernel', '']
+                    checks.append(f'(empty_pair_chunk {sub})')
+                term = join_parts(checks).replace('Between.join', 'SecondRange.join')
+                parts.append(f'(SecondRange.finish {term})')
+                continue
             lines += [f'private theorem {label} :',
                       f'    budgetChunk {name} 6 {d-1} {budget} false {lo} {hi} = [] :=',
                       '  by decide +kernel', '']
@@ -70,9 +130,11 @@ def full_tests(files, name, graph, d, budget):
                   f' {batch[0][0]} {batch[-1][1]} :=', '  '+join_parts(parts), '']
         proofs.append(proof)
         imports.append(f'{prefix}Part{pos}')
-        files[imports[-1]] = module(['BudgetRows', source], lines)
+        base = 'BudgetPair' if any(lo in split for lo, _ in batch) else 'BudgetRows'
+        files[imports[-1]] = module([base, source], lines)
     print(name, 'comparisons', sum(work.values()), 'intervals', len(ranges),
-          'largest first mask', max(work.values()), flush=True)
+          'largest first mask', max(work.values()), 'subdivided', len(split),
+          'second intervals', sum(map(len, split.values())), 'second peak', peak, flush=True)
     return imports, f'(Between.empty {join_parts(proofs)})', len(ranges)
 
 
@@ -166,13 +228,16 @@ def main():
         slices += n
     files['Cut83'] = module(imports, lines)
     assert slices == 1153
+    first = sum(src.count('    budgetChunk ') for src in files.values())
+    second = sum(src.count('    pairChunk ') for src in files.values())
+    assert (first, second) == (1062, 210)
     for name, data in files.items():
         path = (args.write or FAMILY)/f'Ramsey{name}.lean'
         if args.write:
             path.write_text(data, encoding='utf-8')
         else:
             assert path.read_bytes() == data.encode('utf-8'), path
-    print('all-row intervals', slices, 'modules', len(files))
+    print('first intervals', slices, 'all-row decisions', first+second, 'modules', len(files))
 
 
 if __name__ == '__main__':
