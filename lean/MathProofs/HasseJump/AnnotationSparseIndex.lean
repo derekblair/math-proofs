@@ -1,4 +1,4 @@
-import MathProofs.HasseJump.AnnotationSparseCount
+import MathProofs.HasseJump.AnnotationSparseHistogram
 
 /-! # Optimization, ranking and recovery with the finite counter -/
 
@@ -9,7 +9,8 @@ open HasseTreedepth Param Finset
 variable {V K : Type} [DecidableEq K] [Fintype K] [Fintype V]
 
 def best (ks : List K) (t : Term V K) :=
-  ((range (Fintype.card V + 1)).filter fun j => 0 < count ks t [] j).sup id
+  let h := histogram ks t []
+  ((range (Fintype.card V + 1)).filter fun j => 0 < column h j).sup id
 
 def reply (ks : List K) (t : Term V K) (j : ℕ) (p : Word) : Word :=
   (digits (2 * Fintype.card V + 1) 2 (count ks t p j)).map fun a => decide (a = 1)
@@ -32,7 +33,7 @@ variable [DecidableEq V] {D : V → V → Prop} {lt : V → V → Prop}
 theorem best_eq (term : t.Presents true D) (reach : ∀ x y, lt x y ↔ Relation.TransGen D x y)
     (all : ∀ i, i ∈ ks) : best ks t = maxBumps (R := lt) univ := by
   rw [← Counter.best_eq term reach all]
-  simp only [best,Counter.best,count_spec all]
+  simp only [best,Counter.best,column_eq,count_spec all]
 
 theorem inverse (term : t.Presents true D) (reach : ∀ x y, lt x y ↔ Relation.TransGen D x y)
     (all : ∀ i, i ∈ ks) (j : ℕ) :
