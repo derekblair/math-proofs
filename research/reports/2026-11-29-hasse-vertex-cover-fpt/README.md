@@ -206,15 +206,16 @@ claimed.
 
 ## Formalization status
 
-**Tranche 79 is PARTIAL, UNVERIFIED.** A [standalone grouped run](HasseSoloRun.lean)
-would give the producer's complete file and tally at the first halt.
-The proposed [packet checker](HassePacketTandem.lean) agrees with the
-individual checker at every handoff, including for externally supplied
-packets. On the empty input [Python and Node](#grouped-execution-and-individual-checks)
-checked 167,095,592,126 distinct positions individually, some from
-calculated states. The first 149,381,896,178 steps have no gap in
-coverage. There are 73,037 gaps left.
-A complete Lean run and individual observation of every step remain open.
+**Tranche 80 is PARTIAL, UNVERIFIED.** For every empty greedy core,
+the proposed [width proof](HasseWidthAcceptance.lean) derives the
+instruction at each offset from twelve packets fixed by the input
+size. The [index](HasseIndexedHalt.lean) would recover the complete
+step at each position of an accepted submission, even if a guide fails.
+On the empty input [Python and Node](#indexed-execution-and-width-coverage)
+checked 307,688,728,558 distinct positions individually, some from
+calculated states. The first 289,975,032,610 steps have no gap in
+coverage. There are 73,037 gaps left. Full Lean execution and
+individual observation of every step remain open.
 The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
 before these changes.
@@ -2455,6 +2456,79 @@ to this total.
 The [verification record](../../../VERIFY-187.md#tranche-79-grouped-execution-and-individual-checks)
 gives the remaining intervals and coordinator checks. All new Lean
 results and the updated paper source await verification on bakkie.
+
+## Indexed execution and width coverage
+
+**Tranche 80 is PARTIAL, UNVERIFIED.** Consider the original controller
+when the greedy core is empty. Put $m=66283$ and $x=m(n+1)$.
+The [submission](HasseWidthSubmission.lean) uses only $n$. It copies
+$n$ marks, pushes one and builds $x$, $x^2$ and $x^3$. The three
+products have $m,x,x^2$ rows of widths $n+1,x,x$. Three doublings
+give the final width $8x^3$. Five drains clear the scratch registers.
+At $n=0$ the first copy consists of two failed reads and the submission
+reduces to the previous twelve packets.
+
+### From the packed route to a word
+
+The proposed [local proof](HasseRouteWords.lean) tracks the action
+word at each instruction under renaming, changes of jump address and
+sequential composition. The [row calculation](HasseRowWords.lean)
+uses division by the row duration to locate the test or body step.
+Each [product](HasseProductWords.lean) includes the last failed test
+and restoration of the counter. The [embedding](HasseWidthWords.lean)
+keeps the live caller's other stacks. Comparing this list with the
+packet expansion would discharge the word equality left in
+[plan_iff](HasseWidthPacketCheck.lean).
+
+The proposed [checked_width](HasseWidthAcceptance.lean) starts two
+cursors at the header and seeks the width boundary. Both the reader
+with retries and the individual checker would accept the prescribed
+packets and reach the same configuration, time and run count. A
+single word request skips whole packets and locates a row by bisection.
+It needs no live file. Strict acceptance without retries for every
+input size is still open.
+
+### An index for a submitted interval
+
+On strict success the [reader](HassePacketViews.lean) saves the inputs
+of the submitted bands. A [lookup](HassePacketLookup.lean) recovers a
+compiled step using these inputs. If a guide fails, the [fallback](HasseWindowIndex.lean)
+checks the entire submission with retries before releasing an index.
+A request on this path can require a new search from the interval entry.
+A bad continuation invalidates the entire index, including earlier
+offsets. An accepted empty submission misses everywhere.
+
+The proposed [indexed_halt_iff](HasseIndexedHalt.lean) characterizes
+the submissions that yield an index through the first halt. Their
+expanded words must equal the ordered actions of the original execution.
+The result includes the count, all bin frequencies, the number of runs,
+the clock and the compiled step at every valid offset. This statement
+does not assert that anyone issued all those instructions individually.
+
+### Checks on the original width program
+
+[Python](check_width_packets.py) checked the twelve packets in groups
+for $0\le n\le5$ at the original scale. It compared 405 word lookups
+with instructions at calculated states. The [Lean driver](../../../lean/HasseCoverChecks.lean)
+would also compare the saved index at 74 positions on the empty input,
+including both sides and the interior of each remaining width gap.
+Neither grouped checks nor isolated probes enter the coverage table.
+
+[Node](check_width_stream.js) issued 289,973,940,447 instructions from
+width entry at 1,092,163 through the first 2,121,056 cube rows. It
+saved the two earlier stopping states in the same execution.
+[Python](check_width_stream.py) compared their labels, clocks and
+all ten heights, then counted the union with the earlier intervals.
+Only the first gap shrank.
+
+| Stop | Added since tranche 79 | Distinct individual positions | First missing position | Gaps left |
+| --- | ---: | ---: | ---: | ---: |
+| Two terms | 140,593,136,432 | 307,557,265,783 | 289,975,032,610 | 6,838 |
+| First halt | 140,593,136,432 | 307,688,728,558 | 289,975,032,610 | 73,037 |
+
+The [verification record](../../../VERIFY-187.md#tranche-80-indexed-execution-and-width-coverage)
+gives the exact missing intervals in this stage and the outstanding
+Lean and PDF checks on bakkie.
 
 ## Near-optimal jump score histograms
 
