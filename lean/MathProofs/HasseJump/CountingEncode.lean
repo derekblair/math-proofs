@@ -30,9 +30,10 @@ private theorem significant (a w : ℕ) (h : a.size ≤ w) :
     by_cases small : a.size ≤ w
     · rw [List.range_succ,List.filter_append,ih small]
       simp [not_le.mpr (Nat.size_le.mp small)]
-    · rw [show w+1 = a.size by omega]
-      refine List.filter_eq_self.mpr fun i hi => decide_eq_true_iff.mpr ?_
-      exact le_of_not_gt fun lt => (Nat.not_le_of_lt (List.mem_range.mp hi)) (Nat.size_le.mpr lt)
+    · rw [show w.succ = a.size by omega]
+      refine List.filter_eq_self.mpr fun i hi => ?_
+      rw [decide_eq_true_eq]
+      exact le_of_not_gt fun lt => (not_le.mpr (List.mem_range.mp hi)) (Nat.size_le.mpr lt)
 
 theorem write_eq (a w : ℕ) (h : a.size ≤ w) :
     write (a,w) = digits a.size 2 a := by
