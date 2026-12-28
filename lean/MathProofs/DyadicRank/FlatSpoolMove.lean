@@ -18,7 +18,7 @@ theorem copyBit_spec (i j : ℕ) (b : Bank) :
   obtain ⟨hw,hp⟩ := poke_spec (b[i]?.getD (narrow 1 0)) j b
   unfold copyBit transfer
   rw [hr]
-  refine ⟨hw,Array.size_setIfInBounds,?_⟩
+  refine ⟨hw,by simp,?_⟩
   exact (Nat.add_le_add hc hp).trans_eq (Nat.mul_two _).symm
 
 def down (i j : ℕ) (s : Strip) : ℕ → Strip × ℕ

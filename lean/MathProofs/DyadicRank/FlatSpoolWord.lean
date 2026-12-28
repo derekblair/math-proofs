@@ -52,7 +52,8 @@ theorem setWord_spec (w i : ℕ) (x : Word w) (b : Bank) :
     obtain ⟨he,hp⟩ := poke_spec p.2 i b
     obtain ⟨hy,hs,hc⟩ := ih (i+1) p.1 (b.setIfInBounds i p.2)
     rw [Array.size_setIfInBounds] at hs hc
-    simp only [setWord,Slab.put,he]
+    dsimp only [setWord,Slab.put]
+    rw [he]
     exact ⟨hy,hs,add_cost hc (hp.trans_eq (Nat.mul_one _).symm)⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool
