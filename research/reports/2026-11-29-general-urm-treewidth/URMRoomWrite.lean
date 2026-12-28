@@ -31,13 +31,13 @@ theorem grow (h : Bounded L d v) (ok : linked v d ⟨[],s⟩ []) (xs : List Bool
 
 theorem release (h : Bounded L d v) (ok : linked v d ⟨[],s⟩ []) (xs : List Bool)
     (len : xs.length = d) :
-    let z := prepend ⟨xs,[]⟩ v.stack ⟨[],[]⟩
+    let z := Spindle.ForkStep.Turn.prepend ⟨xs,[]⟩ v.stack ⟨[],[]⟩
     let q := Decision.DrainStep.emptyHead v.field.source
     Field L d {v.field with source := q.1} ∧ cells z.1 ≤ d ∧ cells z.2.1 = d := by
   obtain ⟨⟨u,w,z,t,k,x,y⟩,stack⟩ := h
   obtain ⟨tmp,dst⟩ := prepend_cap ⟨xs,[]⟩ v.stack ⟨[],[]⟩ ok.2.2.2
   obtain ⟨done,_,cap⟩ := Spindle.drain_eq v.field.source
-  simp only [Decision.DrainStep.emptyHead_eq]
+  simp only [Decision.DrainStep.emptyHead_eq,Spindle.ForkStep.Turn.prepend_eq]
   refine ⟨⟨cap.le.trans u,w,?_,t,k,x,y⟩,?_,?_⟩
   · simp only [done,List.length_nil]; omega
   · simp only [tmp,len]; omega

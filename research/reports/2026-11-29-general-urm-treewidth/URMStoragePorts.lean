@@ -1,5 +1,5 @@
 import URMStoragePush
-import URMForkStepSpace
+import URMForkStepTurnControl
 import URMSpindleSplit
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
@@ -12,8 +12,8 @@ open Spindle (Pack linked size cells)
 /-- The flag, key and histogram ports are at their tops in
 reading order. Use the same turning head twice. -/
 def assemble (x : Strips) : Head × ℕ :=
-  let a := prepend ⟨x.key,[]⟩ ⟨[],[]⟩ ⟨x.coeff,[]⟩
-  let b := prepend ⟨x.flag,[]⟩ a.1 a.2.1
+  let a := Spindle.ForkStep.Turn.prepend ⟨x.key,[]⟩ ⟨[],[]⟩ ⟨x.coeff,[]⟩
+  let b := Spindle.ForkStep.Turn.prepend ⟨x.flag,[]⟩ a.1 a.2.1
   (b.2.1,a.2.2+b.2.2)
 
 theorem assemble_spec (x : Strips) :
@@ -24,8 +24,8 @@ theorem assemble_spec (x : Strips) :
   obtain ⟨_,out,paid,_⟩ := prepend_spec ⟨x.flag,[]⟩ a.1 a.2.1 empty
   unfold a at out paid
   constructor
-  · simp only [assemble,out,key,pack,push_eq,emit_spec]
-  · simp only [assemble,fee,paid]
+  · simp only [assemble,Spindle.ForkStep.Turn.prepend_eq,out,key,pack,push_eq,emit_spec]
+  · simp only [assemble,Spindle.ForkStep.Turn.prepend_eq,fee,paid]
     omega
 
 def portCopy (xs : List Bool) :=
@@ -41,7 +41,7 @@ the rest of the socket via the vacated saved head. -/
 def replaceScore (u base row : List Bool) : Head × ℕ :=
   let x := Spindle.sliceHead ⟨u,[]⟩ ⟨base,[]⟩
   let a := Spindle.popZero ⟨row,[]⟩
-  let z := prepend a.head x.field.saved x.field.source
+  let z := Spindle.ForkStep.Turn.prepend a.head x.field.saved x.field.source
   let l := Spindle.drain x.flag
   let k := Spindle.drain x.field.ordered
   (z.2.1,x.work+a.work+z.2.2+l.2+k.2)
@@ -65,8 +65,8 @@ theorem replaceScore_spec (u base row : List Bool) :
   rw [c] at out
   unfold w at out paid a b data
   constructor
-  · simp only [replaceScore,out,applyEdge,push_eq,emit_spec]
-  · simp only [replaceScore,a,b,paid,← data,Spindle.strips]
+  · simp only [replaceScore,Spindle.ForkStep.Turn.prepend_eq,out,applyEdge,push_eq,emit_spec]
+  · simp only [replaceScore,Spindle.ForkStep.Turn.prepend_eq,a,b,paid,← data,Spindle.strips]
     omega
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage

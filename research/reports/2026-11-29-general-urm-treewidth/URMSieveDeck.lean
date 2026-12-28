@@ -35,6 +35,15 @@ theorem issueBoth_eq (u : List Bool) (v : Files) (w : Raw.Op) :
     issueBoth u v w = (issue u v w,Mill.atIssue u v w) := by
   simp only [issueBoth,selectBoth_eq,issue,Mill.atIssue]
 
+/-- Write via the two-turn controller with the hit stack as scratch. -/
+def insertBits (v : Files) (xs : List Bool) : Files :=
+  let q := v.regs
+  let a := Spindle.ForkStep.Turn.prepend ⟨xs,[]⟩ q.stack q.field.source
+  ⟨v.bank,⟨{q.field with source := a.2.1},a.1,q.work+a.2.2⟩⟩
+
+theorem insertBits_eq (v : Files) (xs : List Bool) : insertBits v xs = Storage.commit v xs := by
+  simp only [insertBits,Spindle.ForkStep.Turn.prepend_eq,Storage.commit,Storage.store]
+
 def stepBoth (u : Deck) : Deck × ℕ :=
   let x := instruction u.clocks u.program
   let z := issueBoth u.socket u.files x.1.value
@@ -42,13 +51,14 @@ def stepBoth (u : Deck) : Deck × ℕ :=
   let t := x.1.clocks
   let h := 3*(t.edges.length*u.socket.length)+2*t.past.length*t.cell.length
   let c := {t with past := (putBit true ⟨t.past,[]⟩).live}
-  (⟨x.1.head,c,y.2,Storage.commit y.1.files y.1.bits,u.reads+x.1.reads+h,
+  (⟨x.1.head,c,y.2,insertBits y.1.files y.1.bits,u.reads+x.1.reads+h,
     u.spent+x.2+5,u.ports+y.1.ports⟩,z.2)
 
 theorem stepBoth_eq (u : Deck) : stepBoth u = (stepDeck u,Mill.atDeck u) := by
-  simp only [stepBoth,issueBoth_eq,stepDeck,Mill.atDeck]
+  simp only [stepBoth,insertBits_eq,issueBoth_eq,stepDeck,Mill.atDeck]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.Sieve
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.Sieve.selectBoth_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.Sieve.issueBoth_eq
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.Sieve.insertBits_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.Sieve.stepBoth_eq

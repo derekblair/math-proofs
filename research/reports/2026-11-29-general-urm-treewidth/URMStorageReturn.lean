@@ -7,7 +7,7 @@ open Memory.Frame (marks marks_succ)
 open Forest.Stream.Returns (Head putBit getBit)
 open Spindle (Pack linked size cells)
 
-def back (h : Cursor) := Spindle.turn ⟨h.saved,[]⟩ ⟨h.src,[]⟩
+def back (h : Cursor) := Spindle.ForkStep.Turn.transfer ⟨h.saved,[]⟩ ⟨h.src,[]⟩
 
 theorem back_spec (n m r : ℕ) (t b : List Bool) :
     let s := HeadTape.execute n m r t b
@@ -22,6 +22,7 @@ theorem back_spec (n m r : ℕ) (t b : List Bool) :
   have len : h.saved.length ≤ s.saved.length+pinBits n m r :=
     (HeadTape.draw_spec (pinBits n m r) ⟨s.saved,s.pass.rest⟩).2.2.2
   have cap : s.saved.length ≤ codeBits n m r := (HeadTape.execute_space n m r t b).2
+  simp only [back,Spindle.ForkStep.Turn.transfer_eq]
   refine ⟨done,out.trans orig,price.le.trans ?_⟩
   change 5*h.saved.length+1 ≤ _
   unfold readCost tapeBits

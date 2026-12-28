@@ -1,7 +1,7 @@
 import URMDecisionUniform
 import URMSieveRun
 import URMEmitJoin
-import URMRoomWrite
+import URMRoomDeck
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
 open Routing
