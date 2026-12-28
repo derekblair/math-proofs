@@ -6017,6 +6017,26 @@ section SolutionAudit
 #check Frontier.Transfer.Traversal.fpt_solution
 #check Frontier.Transfer.Traversal.pts_report
 #check Frontier.Transfer.Traversal.minimumJumps_size
+#check Frontier.Transfer.Traversal.WitnessRows.avoids
+#check Frontier.Transfer.Traversal.WitnessRows.avoids_iff
+#check Frontier.Transfer.Traversal.WitnessRows.coversAll
+#check Frontier.Transfer.Traversal.WitnessRows.coversAll_iff
+#check Frontier.Transfer.Traversal.WitnessRows.ordered
+#check Frontier.Transfer.Traversal.WitnessRows.ordered_iff
+#check Frontier.Transfer.Traversal.WitnessRows.report_count
+#check Frontier.Transfer.Traversal.WitnessRows.inspectList
+#check Frontier.Transfer.Traversal.WitnessRows.inspectList_eq
+#check Frontier.Transfer.Traversal.WitnessRows.pts_avoids
+#check Frontier.Transfer.Traversal.WitnessRows.pts_coversAll
+#check Frontier.Transfer.Traversal.WitnessRows.pts_ordered
+#check Frontier.Transfer.Traversal.WitnessRows.pts_inspectList
+#check Frontier.Transfer.Traversal.pts_witnessBit
+#check Frontier.Transfer.Traversal.solution_sizePoly
+#check Frontier.Transfer.Traversal.review_time
+#check Frontier.Transfer.Traversal.optimalBit
+#check Frontier.Transfer.Traversal.optimalBit_iff
+#check Frontier.Transfer.Traversal.optimalBit_time
+#check Frontier.Transfer.Traversal.firstBit_time
 
 #print axioms Frontier.BagTree.indices
 #print axioms Frontier.BagTree.indices_map
@@ -6077,6 +6097,26 @@ section SolutionAudit
 #print axioms Frontier.Transfer.Traversal.fpt_solution
 #print axioms Frontier.Transfer.Traversal.pts_report
 #print axioms Frontier.Transfer.Traversal.minimumJumps_size
+#print axioms Frontier.Transfer.Traversal.WitnessRows.avoids
+#print axioms Frontier.Transfer.Traversal.WitnessRows.avoids_iff
+#print axioms Frontier.Transfer.Traversal.WitnessRows.coversAll
+#print axioms Frontier.Transfer.Traversal.WitnessRows.coversAll_iff
+#print axioms Frontier.Transfer.Traversal.WitnessRows.ordered
+#print axioms Frontier.Transfer.Traversal.WitnessRows.ordered_iff
+#print axioms Frontier.Transfer.Traversal.WitnessRows.report_count
+#print axioms Frontier.Transfer.Traversal.WitnessRows.inspectList
+#print axioms Frontier.Transfer.Traversal.WitnessRows.inspectList_eq
+#print axioms Frontier.Transfer.Traversal.WitnessRows.pts_avoids
+#print axioms Frontier.Transfer.Traversal.WitnessRows.pts_coversAll
+#print axioms Frontier.Transfer.Traversal.WitnessRows.pts_ordered
+#print axioms Frontier.Transfer.Traversal.WitnessRows.pts_inspectList
+#print axioms Frontier.Transfer.Traversal.pts_witnessBit
+#print axioms Frontier.Transfer.Traversal.solution_sizePoly
+#print axioms Frontier.Transfer.Traversal.review_time
+#print axioms Frontier.Transfer.Traversal.optimalBit
+#print axioms Frontier.Transfer.Traversal.optimalBit_iff
+#print axioms Frontier.Transfer.Traversal.optimalBit_time
+#print axioms Frontier.Transfer.Traversal.firstBit_time
 
 open HasseJump.Frontier.Transfer.Traversal
 
@@ -6251,5 +6291,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 518 || decls == 0 then throwError "Expected 518 project modules, found {mods}"
+  if mods != 521 || decls == 0 then throwError "Expected 521 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

@@ -391,3 +391,6 @@ import MathProofs.HasseJump.BagReportCheck
 import MathProofs.HasseJump.JumpWitnessCheck
 import MathProofs.HasseJump.SolutionCheck
 import MathProofs.HasseJump.SolutionCost
+import MathProofs.HasseJump.WitnessRows
+import MathProofs.HasseJump.WitnessRowsCost
+import MathProofs.HasseJump.SolutionReview

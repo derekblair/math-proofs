@@ -1,5 +1,5 @@
 import Lean.Util.CollectAxioms
-import MathProofs.HasseJump.SolutionCost
+import MathProofs.HasseJump.SolutionReview
 
 /-! # Focused audit for the automatic solver and its two numerical reports
 
@@ -36,6 +36,12 @@ open HasseTreedepth Param Finset
 #print axioms solutionBit_size
 #print axioms solution_bound
 #print axioms fpt_solution
+#print axioms WitnessRows.inspectList_eq
+#print axioms pts_witnessBit
+#print axioms review_time
+#print axioms firstBit_time
+#print axioms optimalBit_time
+#print axioms optimalBit_iff
 
 example (P : Poset) :
     let s := solution P
@@ -61,6 +67,14 @@ example (P : Poset) (q : ℕ × List ℕ) (h : witnessBit P q = true) :
 example (P : Poset) (a : BagReport) (h : reportBit P a = true) (e : a.1 = a.2.1) :
     treewidth (HasseAdj P.code.rel) = a.1 := width_of_match P h e
 
+example (M : CostModel) : PTS M fun x : Poset × ℕ × List ℕ => witnessBit x.1 x.2 :=
+  pts_witnessBit
+
+example (P : Poset) (q : ℕ × List ℕ) :
+    optimalBit P q = true ↔ ∃ v ∈ minJumpExts (R := P.code.rel) univ,
+      q.2 = v.map Fin.val ∧ q.1 = jumps (R := P.code.rel) v :=
+  optimalBit_iff P q
+
 private def two : Poset :=
   ⟨⟨2, fun i j => decide (i < j)⟩, by
     show IsStrictOrder (Fin 2) (fun i j => decide (i < j) = true)
@@ -79,6 +93,10 @@ private def two : Poset :=
   unless !witnessBit two (1,[0,1]) && !witnessBit two (1,[1,0]) &&
       !witnessBit two (0,[0]) && !witnessBit two (0,[0,0]) && !witnessBit two (0,[0,2]) do
     throw (IO.userError "incorrect count, inversion, missing, duplicate or unknown vertex")
+  unless WitnessRows.inspectList two (0,[0,1]) && optimalBit two (0,[0,1]) &&
+      !WitnessRows.inspectList two (1,[1,0]) && !WitnessRows.inspectList two (0,[0,2]) &&
+      !WitnessRows.inspectList two (0,[0]) && !WitnessRows.inspectList two (1,[0,0,1]) do
+    throw (IO.userError "numerical list checker")
   let gap : BagTree.Tape := [(true,[0]),(true,[]),(false,[]),(true,[]),(false,[0,1])]
   unless !bagsBit two 1 gap && !bagsBit two 0 [(true,[0]),(true,[1]),(false,[])] &&
       !bagsBit two 1 [(true,[0,1]),(true,[2]),(false,[])] &&
@@ -104,6 +122,6 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if modules != 151 || declarations == 0 then
-    throwError "Expected 151 project modules, found {modules}"
+  if modules != 154 || declarations == 0 then
+    throwError "Expected 154 project modules, found {modules}"
   IO.println s!"modules={modules} declarations={declarations}"
