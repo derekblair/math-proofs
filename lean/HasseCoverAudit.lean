@@ -345,6 +345,8 @@ import HasseWitnessCheck
 import HasseWitnessLog
 import HasseWitnessPhases
 import HasseWitnessExact
+import HasseWitnessBuild
+import HasseWitnessCompact
 import HassePortObservation
 import HassePairedSlice
 import HassePairedPath
@@ -637,6 +639,8 @@ open Lean
     `HasseWitnessLog,
     `HasseWitnessPhases,
     `HasseWitnessExact,
+    `HasseWitnessBuild,
+    `HasseWitnessCompact,
     `HassePortObservation,
     `HassePairedSlice,
     `HassePairedPath,
@@ -4162,6 +4166,10 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.complete
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.validate_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.validate_exact
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.write_steps
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.record_valid
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.compact_valid
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.compact_zero
 #print axioms HasseCounting.Stack.SampleSweep.Segment.paired_port_total
 #print axioms HasseCounting.Stack.SampleSweep.Segment.slice_linked
 #print axioms HasseCounting.Stack.SampleSweep.Segment.paired_log_slice
