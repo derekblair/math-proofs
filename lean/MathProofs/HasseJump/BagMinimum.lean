@@ -47,7 +47,7 @@ theorem minimum_spec :
   obtain ⟨len,T,code,valid⟩ := ok
   have le : width a.2 ≤ a.1 := by rw [code,width_le]; exact valid.small
   have valid' : BagTree.Valid (HasseAdj P.code.rel) T (width a.2) :=
-    ⟨valid.full,(width_le Fin.val T _).mp (congrArg width code).le⟩
+    ⟨valid.full,(width_le Fin.val T _).mp (congrArg width code).ge⟩
   have lo : a.1 ≤ width a.2 := eq.le.trans
     (Nat.sInf_le (s := {t | TreewidthLE (HasseAdj P.code.rel) t}) valid'.treewidth)
   exact ⟨eq,len,le_antisymm le lo,T,(readFin_iff _ T).mpr code,valid⟩

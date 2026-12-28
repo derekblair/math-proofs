@@ -2,6 +2,7 @@ import Lean.Util.CollectAxioms
 import MathProofs.HasseJump.SolutionVerdictCost
 import MathProofs.HasseJump.SolutionLeast
 import MathProofs.HasseJump.BagWidths
+import MathProofs.HasseJump.BagAdaptiveTime
 
 /-! # Focused audit for the automatic solver and its two numerical reports
 
@@ -229,6 +230,147 @@ private def singleComparison : Poset :=
     throw (IO.userError "increasing the measured width preserves the optimal list")
   IO.println "three-bit scans, short width witnesses, paired verdicts and larger bags"
 
+section TernaryWidthAudit
+open HasseJump.Frontier.Transfer.Traversal
+
+#print axioms Frontier.BagTree.CoversRegion.tip
+#print axioms Frontier.BagTree.CoversRegion.fork
+#print axioms Frontier.BagTree.together
+#print axioms Frontier.Exact.insideRows
+#print axioms Frontier.Exact.homes
+#print axioms Frontier.Exact.induced
+#print axioms Frontier.Exact.regionBit
+#print axioms Frontier.Exact.regionBit_iff
+#print axioms Frontier.Exact.pts_insideRows
+#print axioms Frontier.Exact.pts_homes
+#print axioms Frontier.Exact.RegionInput
+#print axioms Frontier.Exact.pts_induced
+#print axioms Frontier.Exact.pts_regionBit
+#print axioms Frontier.Exact.cellBit
+#print axioms Frontier.Exact.row
+#print axioms Frontier.Exact.row_nd
+#print axioms Frontier.Exact.row_set
+#print axioms Frontier.Exact.row_length
+#print axioms Frontier.Exact.key
+#print axioms Frontier.Exact.key_mem
+#print axioms Frontier.Exact.Witness
+#print axioms Frontier.Exact.cellBit_iff
+#print axioms Frontier.Exact.Bank
+#print axioms Frontier.Exact.pool
+#print axioms Frontier.Exact.pick
+#print axioms Frontier.Exact.pick_pass
+#print axioms Frontier.Exact.nextBank
+#print axioms Frontier.Exact.bank
+#print axioms Frontier.Exact.bank_length
+#print axioms Frontier.Exact.pool_tip
+#print axioms Frontier.Exact.pool_fork
+#print axioms Frontier.Exact.retain
+#print axioms Frontier.Exact.zone_present
+#print axioms Frontier.Exact.probe
+#print axioms Frontier.Exact.probe_pass
+#print axioms Frontier.Exact.probe_iff
+#print axioms Frontier.Exact.tapeSpace
+#print axioms Frontier.Exact.bankSpace
+#print axioms Frontier.Exact.cell_size
+#print axioms Frontier.Exact.bank_size
+#print axioms Frontier.Exact.bankSpace_poly
+#print axioms Frontier.Exact.CellInput
+#print axioms Frontier.Exact.pts_cellBit
+#print axioms Frontier.Exact.pts_pool
+#print axioms Frontier.Exact.pts_pick
+#print axioms Frontier.Exact.RoundInput
+#print axioms Frontier.Exact.pts_nextBank
+#print axioms Frontier.Exact.fails
+#print axioms Frontier.Exact.leastWidth
+#print axioms Frontier.Exact.minimum
+#print axioms Frontier.Exact.fails_iff
+#print axioms Frontier.Exact.leastWidth_eq
+#print axioms Frontier.Exact.minimum_spec
+#print axioms Frontier.Exact.optimal
+#print axioms Frontier.Exact.optimal_checked
+#print axioms Frontier.Exact.optimal_spec
+#print axioms Frontier.Exact.pts_finalBank
+#print axioms Frontier.Exact.pts_probe
+#print axioms Frontier.Exact.pts_leastWidth
+#print axioms Frontier.Exact.pts_minimum_of_power
+#print axioms Frontier.Exact.Pad
+#print axioms Frontier.Exact.pts_minimum
+#print axioms Frontier.Exact.minimum_time
+#print axioms Frontier.Exact.thirds
+#print axioms Frontier.Exact.thirds_eq
+#print axioms Frontier.Exact.enough
+#print axioms Frontier.Exact.enough_iff
+#print axioms Frontier.Exact.boundedOrder
+#print axioms Frontier.Exact.boundedOrder_power
+#print axioms Frontier.Exact.improve
+#print axioms Frontier.Exact.enabled
+#print axioms Frontier.Exact.adaptive
+#print axioms Frontier.Exact.adaptive_eq
+#print axioms Frontier.Exact.adaptive_spec
+#print axioms Frontier.Exact.adaptive_exact
+#print axioms Frontier.Exact.pts_thirds
+#print axioms Frontier.Exact.pts_improve
+#print axioms Frontier.Exact.improve_time
+#print axioms Frontier.Exact.optimal_time
+#print axioms Frontier.Exact.adaptive_time
+#print axioms Frontier.Exact.adaptive_bound
+#print axioms Frontier.Exact.fpt_adaptive
+
+example (P : Poset) (k : ℕ) :
+    Frontier.BagTree.shortBit P k (Frontier.Exact.probe P k) = true ↔
+      treewidth (HasseAdj P.code.rel) ≤ k := Frontier.Exact.probe_iff P k
+
+example (P : Poset) :
+    let a := Frontier.Exact.minimum P
+    a.1 = treewidth (HasseAdj P.code.rel) ∧ a.2.length = 2*P.code.N+1 ∧
+      Frontier.BagTree.width a.2 = a.1 ∧ ∃ T : Frontier.BagTree (Fin P.code.N),
+        Frontier.BagTree.readFin P.code.N a.2 = some T ∧
+        Frontier.BagTree.Valid (HasseAdj P.code.rel) T a.1 :=
+  Frontier.Exact.minimum_spec P
+
+example (M : CostModel) :
+    ∃ t, M.Runs Frontier.Exact.minimum t ∧ PolyIn t (fun P => 3^P.code.N + P.code.N) :=
+  Frontier.Exact.minimum_time M
+
+example (P : Poset) :
+    let s := Frontier.Exact.adaptive P
+    verdict P s = (true,true) ∧ s.1 = jumpResult P ∧
+      s.2.1 = guess P.code ∧ s.2.2.1 ≤ (decompose P).2.1 :=
+  Frontier.Exact.adaptive_spec P
+
+example (P : Poset) (h : 3^P.code.N ≤ (treewidth (HasseAdj P.code.rel)+2)^
+    (2*(treewidth (HasseAdj P.code.rel)+1))) :
+    Frontier.Exact.enabled P = true ∧ Frontier.Exact.adaptive P = Frontier.Exact.optimal P :=
+  Frontier.Exact.adaptive_exact P h
+
+example (M : CostModel) :
+    ∃ (time : Poset → ℕ) (C E : ℕ), M.Runs Frontier.Exact.adaptive time ∧
+      ∀ P,
+        let w := treewidth (HasseAdj P.code.rel)
+        time P ≤ C * ((w+2)^(73*(w+1)) * (P.code.N+1))^E :=
+  Frontier.Exact.adaptive_bound M
+
+#eval show IO Unit from do
+  let empty : Poset := ⟨PosetCode.empty,PosetCode.isPoset_empty⟩
+  unless Frontier.Exact.minimum empty == (0,[(true,[])]) &&
+      Frontier.Exact.fails two 0 && !Frontier.Exact.fails two 1 do
+    throw (IO.userError "empty table or failed width allowances")
+  let a := Frontier.Exact.adaptive two
+  unless (Frontier.Exact.bank two 1 3).length == 9 &&
+      a.2.2.1 == 1 && a.2.2.2.length == 5 && verdict two a == (true,true) do
+    throw (IO.userError "ternary table, minimum width or jump verdict")
+  let w : Frontier.BagTree.Tape := [(true,[0]),(true,[]),(false,[])]
+  unless Frontier.Exact.cellBit two 0 ([0],[]) w &&
+      !Frontier.Exact.cellBit two 0 ([0],[1]) w &&
+      !Frontier.Exact.regionBit two [0,1] [(true,[0]),(true,[1]),(false,[])] &&
+      !Frontier.Exact.regionBit two [0] [(true,[0,1])] do
+    throw (IO.userError "wrong root, missing induced edge or extra vertex")
+  unless Frontier.Exact.enough 39 0 && !Frontier.Exact.enough 40 0 &&
+      Frontier.Exact.thirds 81 4 == 1 && Frontier.Exact.thirds 80 4 == 0 do
+    throw (IO.userError "cutoff and truncated division")
+
+end TernaryWidthAudit
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -245,6 +387,6 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if modules != 171 || declarations == 0 then
-    throwError "Expected 171 project modules, found {modules}"
+  if modules != 183 || declarations == 0 then
+    throwError "Expected 183 project modules, found {modules}"
   IO.println s!"modules={modules} declarations={declarations}"

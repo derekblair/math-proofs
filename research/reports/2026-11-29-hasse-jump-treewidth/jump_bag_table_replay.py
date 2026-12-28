@@ -9,8 +9,9 @@ from functools import cache
 from itertools import combinations, product
 
 from jump_bag_signals_replay import check, scan
-from jump_decomposition_replay import cases, exact_width
-from jump_solution_replay import reference, width
+from jump_decomposition_replay import cases, exact_width, record
+from jump_probe_cost_replay import probe
+from jump_solution_replay import reference, report_bit, width
 
 
 def accepts(n, edges, k, key, tape):
@@ -81,11 +82,33 @@ def local_width(edges, key):
     return exact_width(len(names), graph | {(y, x) for x, y in graph})
 
 
+def enough(n, guess):
+    index = 5*(guess+1)+2
+    budget = (index+4)**(2*index+4)
+    quotient = budget
+    for _ in range(n):
+        quotient //= 3
+    assert (quotient >= 1) == (3**n <= budget)
+    return quotient >= 1
+
+
+def automatic(n, edges):
+    graph = set(edges) | {(y, x) for x, y in edges}
+    guess = next(t for t in range(n+1) if probe(n, graph, t)[0])
+    tape = record(n, graph, guess+1)
+    assert report_bit(n, edges, guess, width(tape), tape)
+    return guess, tape
+
+
 def compare(n, edges, stats):
     assert len(set(keys(n))) == 3**n
     graph = set(edges) | {(y, x) for x, y in edges}
     optimum = exact_width(n, graph)
     expected = {key: local_width(edges, key) for key in keys(n)}
+    guess, original = automatic(n, edges)
+    assert enough(n, guess)
+    assert guess <= optimum <= width(original) <= 5*(guess+1)
+    stats["improved"] += optimum < width(original)
     passing = []
     for k in range(n+1):
         table = {}
@@ -104,6 +127,7 @@ def compare(n, edges, stats):
             assert reference(n, edges, first) == width(first) <= k
             if not passing:
                 assert width(first) == optimum
+                assert report_bit(n, edges, guess, optimum, first)
                 # Check the full interval of measured widths separately.
                 # Enlarging a tape is independent of the table's choice
                 # at larger allowances and need not keep an empty root.
@@ -122,6 +146,24 @@ def compare(n, edges, stats):
     stats["passing"] += len(passing)
     stats[f"optimum {optimum}"] += 1
     stats["orders"] += 1
+
+
+def cutoff_controls():
+    assert enough(39, 0) and not enough(40, 0)
+    # At the first rejected order size for guess zero, keep the
+    # original tape. Only the unused exact call gets the empty order.
+    for edges in ((), tuple((i, i+1) for i in range(39))):
+        guess, tape = automatic(40, edges)
+        assert guess == 0 and not enough(40, guess)
+        assert reference(40, edges, tape) == width(tape)
+    count = 0
+    for guess in range(12):
+        for n in range(1201):
+            enabled = enough(n, guess)
+            w = 5*(guess+1)
+            assert enabled or 3**n > (w+2)**(2*(w+1))
+            count += 1
+    print("cutoff comparisons", count, "fallback orders", 2)
 
 
 def controls():
@@ -143,6 +185,7 @@ def controls():
 
 if __name__ == "__main__":
     controls()
+    cutoff_controls()
     stats = Counter()
     for n, edges in cases():
         if n > 4:

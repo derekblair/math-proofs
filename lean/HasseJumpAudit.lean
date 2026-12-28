@@ -6599,6 +6599,230 @@ open HasseJump.CountProgram.Guarded in
 
 end ResidueAndCircuitAudit
 
+section TernaryWidthAudit
+open HasseJump.Frontier.Transfer.Traversal
+
+#check Frontier.BagTree.CoversRegion.tip
+#check Frontier.BagTree.CoversRegion.fork
+#check Frontier.BagTree.together
+#check Frontier.Exact.insideRows
+#check Frontier.Exact.homes
+#check Frontier.Exact.induced
+#check Frontier.Exact.regionBit
+#check Frontier.Exact.regionBit_iff
+#check Frontier.Exact.pts_insideRows
+#check Frontier.Exact.pts_homes
+#check Frontier.Exact.RegionInput
+#check Frontier.Exact.pts_induced
+#check Frontier.Exact.pts_regionBit
+#check Frontier.Exact.cellBit
+#check Frontier.Exact.row
+#check Frontier.Exact.row_nd
+#check Frontier.Exact.row_set
+#check Frontier.Exact.row_length
+#check Frontier.Exact.key
+#check Frontier.Exact.key_mem
+#check Frontier.Exact.Witness
+#check Frontier.Exact.cellBit_iff
+#check Frontier.Exact.Bank
+#check Frontier.Exact.pool
+#check Frontier.Exact.pick
+#check Frontier.Exact.pick_pass
+#check Frontier.Exact.nextBank
+#check Frontier.Exact.bank
+#check Frontier.Exact.bank_length
+#check Frontier.Exact.pool_tip
+#check Frontier.Exact.pool_fork
+#check Frontier.Exact.retain
+#check Frontier.Exact.zone_present
+#check Frontier.Exact.probe
+#check Frontier.Exact.probe_pass
+#check Frontier.Exact.probe_iff
+#check Frontier.Exact.tapeSpace
+#check Frontier.Exact.bankSpace
+#check Frontier.Exact.cell_size
+#check Frontier.Exact.bank_size
+#check Frontier.Exact.bankSpace_poly
+#check Frontier.Exact.CellInput
+#check Frontier.Exact.pts_cellBit
+#check Frontier.Exact.pts_pool
+#check Frontier.Exact.pts_pick
+#check Frontier.Exact.RoundInput
+#check Frontier.Exact.pts_nextBank
+#check Frontier.Exact.fails
+#check Frontier.Exact.leastWidth
+#check Frontier.Exact.minimum
+#check Frontier.Exact.fails_iff
+#check Frontier.Exact.leastWidth_eq
+#check Frontier.Exact.minimum_spec
+#check Frontier.Exact.optimal
+#check Frontier.Exact.optimal_checked
+#check Frontier.Exact.optimal_spec
+#check Frontier.Exact.pts_finalBank
+#check Frontier.Exact.pts_probe
+#check Frontier.Exact.pts_leastWidth
+#check Frontier.Exact.pts_minimum_of_power
+#check Frontier.Exact.Pad
+#check Frontier.Exact.pts_minimum
+#check Frontier.Exact.minimum_time
+#check Frontier.Exact.thirds
+#check Frontier.Exact.thirds_eq
+#check Frontier.Exact.enough
+#check Frontier.Exact.enough_iff
+#check Frontier.Exact.boundedOrder
+#check Frontier.Exact.boundedOrder_power
+#check Frontier.Exact.improve
+#check Frontier.Exact.enabled
+#check Frontier.Exact.adaptive
+#check Frontier.Exact.adaptive_eq
+#check Frontier.Exact.adaptive_spec
+#check Frontier.Exact.adaptive_exact
+#check Frontier.Exact.pts_thirds
+#check Frontier.Exact.pts_improve
+#check Frontier.Exact.improve_time
+#check Frontier.Exact.optimal_time
+#check Frontier.Exact.adaptive_time
+#check Frontier.Exact.adaptive_bound
+#check Frontier.Exact.fpt_adaptive
+
+#print axioms Frontier.BagTree.CoversRegion.tip
+#print axioms Frontier.BagTree.CoversRegion.fork
+#print axioms Frontier.BagTree.together
+#print axioms Frontier.Exact.insideRows
+#print axioms Frontier.Exact.homes
+#print axioms Frontier.Exact.induced
+#print axioms Frontier.Exact.regionBit
+#print axioms Frontier.Exact.regionBit_iff
+#print axioms Frontier.Exact.pts_insideRows
+#print axioms Frontier.Exact.pts_homes
+#print axioms Frontier.Exact.RegionInput
+#print axioms Frontier.Exact.pts_induced
+#print axioms Frontier.Exact.pts_regionBit
+#print axioms Frontier.Exact.cellBit
+#print axioms Frontier.Exact.row
+#print axioms Frontier.Exact.row_nd
+#print axioms Frontier.Exact.row_set
+#print axioms Frontier.Exact.row_length
+#print axioms Frontier.Exact.key
+#print axioms Frontier.Exact.key_mem
+#print axioms Frontier.Exact.Witness
+#print axioms Frontier.Exact.cellBit_iff
+#print axioms Frontier.Exact.Bank
+#print axioms Frontier.Exact.pool
+#print axioms Frontier.Exact.pick
+#print axioms Frontier.Exact.pick_pass
+#print axioms Frontier.Exact.nextBank
+#print axioms Frontier.Exact.bank
+#print axioms Frontier.Exact.bank_length
+#print axioms Frontier.Exact.pool_tip
+#print axioms Frontier.Exact.pool_fork
+#print axioms Frontier.Exact.retain
+#print axioms Frontier.Exact.zone_present
+#print axioms Frontier.Exact.probe
+#print axioms Frontier.Exact.probe_pass
+#print axioms Frontier.Exact.probe_iff
+#print axioms Frontier.Exact.tapeSpace
+#print axioms Frontier.Exact.bankSpace
+#print axioms Frontier.Exact.cell_size
+#print axioms Frontier.Exact.bank_size
+#print axioms Frontier.Exact.bankSpace_poly
+#print axioms Frontier.Exact.CellInput
+#print axioms Frontier.Exact.pts_cellBit
+#print axioms Frontier.Exact.pts_pool
+#print axioms Frontier.Exact.pts_pick
+#print axioms Frontier.Exact.RoundInput
+#print axioms Frontier.Exact.pts_nextBank
+#print axioms Frontier.Exact.fails
+#print axioms Frontier.Exact.leastWidth
+#print axioms Frontier.Exact.minimum
+#print axioms Frontier.Exact.fails_iff
+#print axioms Frontier.Exact.leastWidth_eq
+#print axioms Frontier.Exact.minimum_spec
+#print axioms Frontier.Exact.optimal
+#print axioms Frontier.Exact.optimal_checked
+#print axioms Frontier.Exact.optimal_spec
+#print axioms Frontier.Exact.pts_finalBank
+#print axioms Frontier.Exact.pts_probe
+#print axioms Frontier.Exact.pts_leastWidth
+#print axioms Frontier.Exact.pts_minimum_of_power
+#print axioms Frontier.Exact.Pad
+#print axioms Frontier.Exact.pts_minimum
+#print axioms Frontier.Exact.minimum_time
+#print axioms Frontier.Exact.thirds
+#print axioms Frontier.Exact.thirds_eq
+#print axioms Frontier.Exact.enough
+#print axioms Frontier.Exact.enough_iff
+#print axioms Frontier.Exact.boundedOrder
+#print axioms Frontier.Exact.boundedOrder_power
+#print axioms Frontier.Exact.improve
+#print axioms Frontier.Exact.enabled
+#print axioms Frontier.Exact.adaptive
+#print axioms Frontier.Exact.adaptive_eq
+#print axioms Frontier.Exact.adaptive_spec
+#print axioms Frontier.Exact.adaptive_exact
+#print axioms Frontier.Exact.pts_thirds
+#print axioms Frontier.Exact.pts_improve
+#print axioms Frontier.Exact.improve_time
+#print axioms Frontier.Exact.optimal_time
+#print axioms Frontier.Exact.adaptive_time
+#print axioms Frontier.Exact.adaptive_bound
+#print axioms Frontier.Exact.fpt_adaptive
+
+example (P : Poset) (k : ℕ) :
+    Frontier.BagTree.shortBit P k (Frontier.Exact.probe P k) = true ↔
+      treewidth (HasseAdj P.code.rel) ≤ k := Frontier.Exact.probe_iff P k
+
+example (P : Poset) :
+    let a := Frontier.Exact.minimum P
+    a.1 = treewidth (HasseAdj P.code.rel) ∧ a.2.length = 2*P.code.N+1 ∧
+      Frontier.BagTree.width a.2 = a.1 ∧ ∃ T : Frontier.BagTree (Fin P.code.N),
+        Frontier.BagTree.readFin P.code.N a.2 = some T ∧
+        Frontier.BagTree.Valid (HasseAdj P.code.rel) T a.1 :=
+  Frontier.Exact.minimum_spec P
+
+example (M : CostModel) :
+    ∃ t, M.Runs Frontier.Exact.minimum t ∧ PolyIn t (fun P => 3^P.code.N + P.code.N) :=
+  Frontier.Exact.minimum_time M
+
+example (P : Poset) :
+    let s := Frontier.Exact.adaptive P
+    verdict P s = (true,true) ∧ s.1 = jumpResult P ∧
+      s.2.1 = guess P.code ∧ s.2.2.1 ≤ (decompose P).2.1 :=
+  Frontier.Exact.adaptive_spec P
+
+example (P : Poset) (h : 3^P.code.N ≤ (treewidth (HasseAdj P.code.rel)+2)^
+    (2*(treewidth (HasseAdj P.code.rel)+1))) :
+    Frontier.Exact.enabled P = true ∧ Frontier.Exact.adaptive P = Frontier.Exact.optimal P :=
+  Frontier.Exact.adaptive_exact P h
+
+example (M : CostModel) :
+    ∃ (time : Poset → ℕ) (C E : ℕ), M.Runs Frontier.Exact.adaptive time ∧
+      ∀ P,
+        let w := treewidth (HasseAdj P.code.rel)
+        time P ≤ C * ((w+2)^(73*(w+1)) * (P.code.N+1))^E :=
+  Frontier.Exact.adaptive_bound M
+
+#eval show IO Unit from do
+  let empty : Poset := ⟨PosetCode.empty,PosetCode.isPoset_empty⟩
+  unless Frontier.Exact.minimum empty == (0,[(true,[])]) &&
+      Frontier.Exact.fails twoChainWindow 0 && !Frontier.Exact.fails twoChainWindow 1 do
+    throw (IO.userError "empty table or failed width allowances")
+  let a := Frontier.Exact.adaptive twoChainWindow
+  unless (Frontier.Exact.bank twoChainWindow 1 3).length == 9 &&
+      a.2.2.1 == 1 && a.2.2.2.length == 5 && verdict twoChainWindow a == (true,true) do
+    throw (IO.userError "ternary table, minimum width or jump verdict")
+  let w : Frontier.BagTree.Tape := [(true,[0]),(true,[]),(false,[])]
+  unless Frontier.Exact.cellBit twoChainWindow 0 ([0],[]) w &&
+      !Frontier.Exact.cellBit twoChainWindow 0 ([0],[1]) w &&
+      !Frontier.Exact.regionBit twoChainWindow [0,1] [(true,[0]),(true,[1]),(false,[])] &&
+      !Frontier.Exact.regionBit twoChainWindow [0] [(true,[0,1])] do
+    throw (IO.userError "wrong root, missing induced edge or extra vertex")
+  unless Frontier.Exact.enough 39 0 && !Frontier.Exact.enough 40 0 &&
+      Frontier.Exact.thirds 81 4 == 1 && Frontier.Exact.thirds 80 4 == 0 do
+    throw (IO.userError "cutoff and truncated division")
+
+end TernaryWidthAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -6748,5 +6972,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 554 || decls == 0 then throwError "Expected 554 project modules, found {mods}"
+  if mods != 566 || decls == 0 then throwError "Expected 566 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

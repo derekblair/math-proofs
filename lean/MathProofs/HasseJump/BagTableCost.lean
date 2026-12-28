@@ -43,7 +43,7 @@ theorem pts_pool : PTS M fun x : List ℕ × Bank => pool x.1 x.2 := by
 theorem pts_pick {d : A → Bank} {p : A → Tape → Bool}
     (l : PTS M d) (test : PTS M fun q : A × Tape => p q.1 q.2) :
     PTS M fun x => pick (p x) (d x) :=
-  (pts_first (P := p) l test []).snd'
+  (Residual.pts_first (P := p) l test []).snd'
 
 abbrev RoundInput := Poset × ℕ × List (Pattern ℕ) × Bank
 

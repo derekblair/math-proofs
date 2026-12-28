@@ -427,3 +427,15 @@ import MathProofs.HasseJump.AnnotationProgramBounds
 import MathProofs.HasseJump.AnnotationPacketSize
 import MathProofs.HasseJump.AnnotationOptimum
 import MathProofs.HasseJump.AnnotationPreparedTime
+import MathProofs.HasseJump.BagRegion
+import MathProofs.HasseJump.BagRegionCost
+import MathProofs.HasseJump.BagCell
+import MathProofs.HasseJump.BagTable
+import MathProofs.HasseJump.BagTableProof
+import MathProofs.HasseJump.BagTableSize
+import MathProofs.HasseJump.BagTableCost
+import MathProofs.HasseJump.BagMinimum
+import MathProofs.HasseJump.BagMinimumCost
+import MathProofs.HasseJump.BagCutoff
+import MathProofs.HasseJump.BagCutoffCost
+import MathProofs.HasseJump.BagAdaptiveTime
