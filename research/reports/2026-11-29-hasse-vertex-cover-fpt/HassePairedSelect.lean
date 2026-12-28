@@ -21,6 +21,26 @@ theorem pick_miss (I : Input) (depth other : ℕ) (f : PairedTag) (z j : ℕ) :
     pickTag I depth f z j = none ↔ (tagCount I other f).acc.hits z ≤ j := by
   rw [pick_tag,List.getElem?_eq_none_iff,occurrences_length,(tag_count I other f).2.2.2.2]
 
+/-- Every matching absolute position occurs at exactly one rank.
+The converse excludes a wrong tag and any position past the end. -/
+theorem pick_once (I : Input) (depth : ℕ) (f : PairedTag) (z pos : ℕ) :
+    (∃! j, pickTag I depth f z j = some (pos,z)) ↔ (tagLog I f)[pos]? = some z := by
+  have atPos := mem_marked (· == z) 0 pos z (tagLog I f)
+  rw [Nat.zero_add] at atPos
+  constructor
+  · rintro ⟨j,hit,_⟩
+    rw [pick_tag] at hit
+    exact (atPos.mp (List.mem_of_getElem? hit)).1
+  · intro code
+    have mem := atPos.mpr ⟨code,by simp⟩
+    obtain ⟨j,lt,hj⟩ := List.mem_iff_getElem.mp mem
+    refine ⟨j,?_,?_⟩
+    · rw [pick_tag,occurrences,List.getElem?_eq_getElem lt,hj]
+    · intro k other
+      rw [pick_tag,occurrences] at other
+      obtain ⟨_,hk⟩ := List.getElem?_eq_some_iff.mp other
+      exact (marked_nodup (· == z) 0 (tagLog I f)).getElem_inj_iff.mp (hk.trans hj.symm)
+
 theorem pick_compiled (I : Input) (depth other : ℕ) (f : PairedTag) (z j pos v : ℕ)
     (hit : pickTag I depth f z j = some (pos,v)) :
     v = z ∧ pos < pairedTicks I ∧ ∃ x,

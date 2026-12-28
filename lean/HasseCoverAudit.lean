@@ -4495,9 +4495,11 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.Tile.Solid.before_eq
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.survey_absent
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.empty_transfer_survey
+#print axioms HasseCounting.Stack.Replay.Batch.Picker.counted_eq
 #print axioms HasseCounting.Stack.Replay.Batch.survey_fold
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.survey_tags
 #print axioms HasseCounting.Stack.Replay.Batch.Tally.select_tile
+#print axioms HasseCounting.Stack.Replay.Batch.marked_nodup
 #print axioms HasseCounting.Stack.Replay.Batch.occurrences_append
 #print axioms HasseCounting.Stack.Replay.Batch.occurrences_length
 #print axioms HasseCounting.Stack.Replay.Batch.selectRow_eq
@@ -4506,6 +4508,7 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.selectEvent_eq
 #print axioms HasseCounting.Stack.Replay.Batch.Picker.fold_eq
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.pick_tag
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.pick_once
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.pick_miss
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.pick_compiled
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.pick_absent

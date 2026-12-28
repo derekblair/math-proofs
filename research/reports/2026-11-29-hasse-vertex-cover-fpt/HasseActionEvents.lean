@@ -32,6 +32,16 @@ private theorem lower {keep : ℕ → Bool} {i k z : ℕ} {xs : List ℕ}
       · exact Nat.le_of_succ_le (ih mem)
     · exact Nat.le_of_succ_le (ih h)
 
+theorem marked_nodup (keep : ℕ → Bool) (i : ℕ) (xs : List ℕ) :
+    (marked keep i xs).Nodup := by
+  induction xs generalizing i with
+  | nil => exact List.nodup_nil
+  | cons z zs ih =>
+    rw [marked]
+    split
+    · exact List.nodup_cons.mpr ⟨fun h => Nat.not_succ_le_self i (lower h),ih (i+1)⟩
+    · exact ih (i+1)
+
 theorem mem_marked (keep : ℕ → Bool) (i j z : ℕ) (xs : List ℕ) :
     (i+j,z) ∈ marked keep i xs ↔ xs[j]? = some z ∧ keep z = true := by
   induction xs generalizing i j with

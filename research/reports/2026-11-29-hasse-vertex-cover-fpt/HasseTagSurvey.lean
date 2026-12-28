@@ -9,8 +9,31 @@ abbrev Survey := Tally × List (ℕ × Picker)
 def surveyStart (qs : List (ℕ × ℕ)) : Survey :=
   (Tally.start,qs.map fun q => (q.1,Picker.waiting 0 q.2))
 
+/-- The tally already computed the area of each class. Reuse its
+increments for every outstanding request. Only a hit needs to filter
+the row and search for the requested occurrence. -/
+def Picker.counted (h u : Tally) (t : Tile) (z : ℕ) : Picker → Picker
+  | .done r => .done r
+  | .waiting base j =>
+    let m := u.hits z - h.hits z
+    if j < m then .done (t.eventAt z base j)
+    else .waiting (base + (u.steps - h.steps)) (j-m)
+
+theorem Picker.counted_eq (h : Tally) (t : Tile) (z : ℕ) (p : Picker) :
+    Picker.counted h (h.visit t) t z p = Picker.visit z p t := by
+  cases p with
+  | done => rfl
+  | waiting base j =>
+    obtain ⟨steps,hits⟩ := Tally.visit_spec h t z
+    have kept : (h.visit t).hits z - h.hits z = (t.kept z).ticks := by
+      rw [hits,Nat.add_sub_cancel_left,← occurrences_length z base,Tile.kept_ticks]
+    have size : (h.visit t).steps - h.steps = t.ticks := by
+      rw [steps,Nat.add_sub_cancel_left,Tile.length]
+    simp only [Picker.counted,Picker.visit,kept,size]
+
 def surveyStep (s : Survey) (t : Tile) : Survey :=
-  (s.1.visit t,s.2.map fun q => (q.1,Picker.visit q.1 q.2 t))
+  let u := s.1.visit t
+  (u,s.2.map fun q => (q.1,Picker.counted s.1 u t q.1 q.2))
 
 theorem survey_fold (ts : List Tile) (s : Survey) :
     ts.foldl surveyStep s =
@@ -21,7 +44,7 @@ theorem survey_fold (ts : List Tile) (s : Survey) :
     simp
   | cons t ts ih =>
     rw [List.foldl_cons,ih]
-    simp only [surveyStep,List.foldl_cons,List.map_map,Function.comp_def]
+    simp only [surveyStep,Picker.counted_eq,List.foldl_cons,List.map_map,Function.comp_def]
 
 end HasseCounting.Stack.Replay.Batch
 
