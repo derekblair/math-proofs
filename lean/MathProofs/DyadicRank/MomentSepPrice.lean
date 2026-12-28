@@ -14,7 +14,7 @@ variable {n p M : ℕ}
 
 def pollRate (h i u p : ℕ) :=
   (MomentPacked.extra h p + 6 + MomentPacked.Cursor.surcharge h p) +
-    (8*MomentScout.rate h u p + width h i)
+    (8*MomentScout.rate h u p + 23*width h i)
 
 theorem traffic_le (N : Input n) (S : Finset (Fin n)) (M p : ℕ) :
     traffic N S M p ≤ base N*pollRate (bits n) (bits (Arena.entries N)) (bits M) p := by
@@ -23,8 +23,8 @@ theorem traffic_le (N : Input n) (S : Finset (Fin n)) (M p : ℕ) :
   have hb : base (erase N S) ≤ base N := Nat.add_le_add_left he _
   have hn : n ≤ base N := by unfold base; omega
   have hf := (MomentPacked.fee_le (erase N S) p).trans (Nat.mul_le_mul_right _ hb)
-  have hw := Nat.le_mul_of_pos_left (width (bits n) (bits (Arena.entries N)))
-    (show 0 < base N by unfold base; omega)
+  have hw := Nat.mul_le_mul_right (width (bits n) (bits (Arena.entries N)))
+    (show 8*Arena.entries N+23 ≤ 23*base N by unfold base; omega)
   refine (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add hf (Nat.mul_le_mul_left 6 hn))
     (Nat.mul_le_mul_right (MomentPacked.Cursor.surcharge (bits n) p) hb))
     (Nat.add_le_add (le_refl (8*survey N M p)) hw)).trans_eq ?_
@@ -32,7 +32,7 @@ theorem traffic_le (N : Input n) (S : Finset (Fin n)) (M p : ℕ) :
   ring
 
 def fixedRate (h i u p : ℕ) :=
-  MomentDensity.firstRate h u p + front h i u p + pollRate h i u p + 132*MomentLocal.ioRate h u p
+  MomentDensity.firstRate h u p + front h u p + pollRate h i u p + 132*MomentLocal.ioRate h u p
 
 theorem fixed_le (N : Input n) (S : Finset (Fin n)) (M p : ℕ) :
     fixed N S M p + 6*(22*answerBits n M p) ≤
@@ -44,9 +44,9 @@ theorem fixed_le (N : Input n) (S : Finset (Fin n)) (M p : ℕ) :
       base N*MomentDensity.firstRate (bits n) (bits M) p :=
     ((Nat.add_le_add_left (MomentPacked.rest_le N M p) _).trans
       (Nat.le_add_right _ (MomentDensity.traffic N M p))).trans (MomentDensity.fixed_le N M p)
-  rw [fixed,setup,Nat.add_comm (base N * front _ _ _ _),← Nat.add_assoc _ (MomentPacked.rest _ _ _)]
+  rw [fixed,setup,Nat.add_comm (base N * front _ _ _),← Nat.add_assoc _ (MomentPacked.rest _ _ _)]
   refine (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add_right ht
-    (base N * front (bits n) (bits (Arena.entries N)) (bits M) p)) (traffic_le N S M p))
+    (base N * front (bits n) (bits M) p)) (traffic_le N S M p))
     (Nat.mul_le_mul_left 6 (Nat.mul_le_mul_left 22 hy))).trans_eq ?_
   unfold fixedRate
   ring

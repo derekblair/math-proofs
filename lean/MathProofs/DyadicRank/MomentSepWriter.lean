@@ -1,6 +1,6 @@
 import MathProofs.DyadicRank.MomentSepPair
 import MathProofs.DyadicRank.MomentDuoPrefix
-import MathProofs.DyadicRank.MomentTrialRead
+import MathProofs.DyadicRank.MomentSepCounter
 
 /-! The price and space fields describe a writer. The action itself
 does not take a size, a price or a proof of admission as input. -/
@@ -20,7 +20,7 @@ structure Writer (n M p : ℕ) where
   reach : ℕ
   units : ℕ
   joins : ℕ
-  poll : MomentTrial.Stage ℕ
+  poll : ℕ → MomentTrial.Stage ℕ
 
 def bill (z : Writer n M p) :=
   z.units*MomentFive.jointRate (bits n) (bits M) p + z.joins*(22*answerBits n M p)
@@ -32,8 +32,7 @@ def Good (N : Input n) (w : Rows n p) (z : Writer n M p) : Prop :=
 def call (o : Order (Fin n)) (G : Input n) (M : ℕ) (w : Rows n p) : Writer n M p :=
   ⟨MomentFive.run o G M w,MomentFive.request o G M w,MomentFive.boundary o G M w,
     MomentFive.units o G M w,0,
-    MomentTrial.bind (MomentScout.read o G M w) fun x =>
-      MomentTrial.send (MomentTrial.base G+x) 0⟩
+    fun B => MomentTrial.bind (MomentScout.read o G M w) (quoteLeaf B G)⟩
 
 theorem call_good (o : Order (Fin n)) (hn : ∀ x, x ∉ G x)
     (hm : 1 ≤ M) (hw : ∀ j, small M (w j)) (hp : 0 < p) :
@@ -56,8 +55,7 @@ theorem restrict_good (o : Order (Fin n)) (hn : ∀ x, x ∉ G x)
 def join (l r : Writer n M p) : Writer n M p :=
   ⟨fun s => MomentJoint.pair (l.run s) r.run,capacity l.need r.need (answerBits n M p),
     MomentSplice.edge l.reach r.reach (answerBits n M p),l.units+r.units,l.joins+r.joins+1,
-    MomentTrial.bind l.poll fun x => MomentTrial.bind r.poll fun y =>
-      MomentTrial.send (x+y) 0⟩
+    fun B => MomentTrial.bind (l.poll B) fun x => MomentTrial.bind (r.poll B) (combine B x)⟩
 
 theorem join_bill (l r : Writer n M p) :
     bill (join l r) = bill l + bill r + 22*answerBits n M p := by

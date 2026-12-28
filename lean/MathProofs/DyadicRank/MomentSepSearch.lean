@@ -46,7 +46,7 @@ def select (o : Order (Fin n)) (N : Input n) (S : Finset (Fin n)) (M : ℕ) (w :
 
 def traffic (N : Input n) (S : Finset (Fin n)) (M p : ℕ) :=
   (MomentPacked.fee (erase N S) p + 6*n + base (erase N S)*surcharge (bits n) p) +
-    (8*survey N M p + width (bits n) (bits (Arena.entries N)))
+    (8*survey N M p + (8*Arena.entries N+23)*width (bits n) (bits (Arena.entries N)))
 
 theorem select_spec (o : Order (Fin n)) (N : Input n) (S : Finset (Fin n))
     (hm : 1 ≤ M) (hw : ∀ j, small M (w j)) (hp : 3 ≤ p) :

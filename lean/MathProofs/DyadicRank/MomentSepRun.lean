@@ -14,11 +14,11 @@ open Route (Input)
 open Sieve Sieve.Pinned
 variable {n M p : ℕ} {N : Input n} {w : Rows n p}
 
-def front (h i u p : ℕ) :=
-  MomentJoint.searchRate h u p + 8*MomentDuo.lookupRate h p + 24*width h i
+def front (h u p : ℕ) :=
+  MomentJoint.searchRate h u p + 8*MomentDuo.lookupRate h p
 
 def setup (N : Input n) (M p : ℕ) :=
-  base N * front (bits n) (bits (Arena.entries N)) (bits M) p + MomentPacked.rest N M p
+  base N * front (bits n) (bits M) p + MomentPacked.rest N M p
 
 def execute (o : Order (Fin n)) (N : Input n) (S : Finset (Fin n))
     (M : ℕ) (w : Rows n p) (s : Cells) : MomentChoice.Reply n M p :=

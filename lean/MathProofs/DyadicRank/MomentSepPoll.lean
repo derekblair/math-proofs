@@ -1,7 +1,7 @@
 import MathProofs.DyadicRank.MomentSepLedger
 
 /-! Poll every leaf on the tape returned by its predecessor.
-The counter additions are paid separately at the comparison width. -/
+The same width works down the tree because all prices are nonnegative. -/
 noncomputable section
 namespace DyadicRank.MomentSep
 open MomentTrial (Runs survey base sends)
@@ -10,31 +10,37 @@ open Route (Input)
 open Sieve Sieve.Pinned
 variable {n M p : ℕ} {N G : Input n} {w : Rows n p}
 
+def pollFee (N : Input n) (M p B j : ℕ) :=
+  (j+1)*(survey N M p+(Arena.entries N+2)*B)+j*B
+
 def Polled (N : Input n) (z : Writer n M p) :=
-  Runs (answerBits n M p) z.poll z.units ((z.joins+1)*survey N M p)
+  ∀ B, z.units < 2^B →
+    Runs (answerBits n M p) (z.poll B) z.units (pollFee N M p B z.joins)
 
 theorem poll_call (o : Order (Fin n)) (he : Arena.entries G ≤ Arena.entries N)
     (hm : 1 ≤ M) (hw : ∀ j, small M (w j)) (hp : 0 < p) :
     Polled N (call o G M w) := by
-  refine Runs.raise (c := survey G M p+0) ?_ ?_
-  · dsimp only [call]
-    apply Runs.next (MomentTrial.read o G w hm hw hp)
-    exact sends _ _ _
-  · simp only [call,Nat.zero_add,Nat.one_mul,Nat.add_zero]
-    exact Nat.mul_le_mul_right _ (Nat.add_le_add_left he _)
+  intro B h
+  have ht : base G + MomentScout.score o G M w < 2^B := h
+  refine Runs.raise (c := survey G M p+(Arena.entries G+2)*B) ?_ ?_
+  · exact Runs.next (b := quoteLeaf B G) (MomentTrial.read o G w hm hw hp) (quote_leaf G ht)
+  · simp only [pollFee,call,Nat.zero_add,Nat.one_mul,Nat.zero_mul,Nat.add_zero]
+    exact Nat.add_le_add (Nat.mul_le_mul_right _ (Nat.add_le_add_left he _))
+      (Nat.mul_le_mul_right _ (Nat.add_le_add_right he 2))
 
 theorem poll_join {l r : Writer n M p} (hl : Polled N l) (hr : Polled N r) :
     Polled N (join l r) := by
-  have he : ((join l r).joins+1)*survey N M p =
-      (l.joins+1)*survey N M p + ((r.joins+1)*survey N M p+0) := by
-    dsimp only [join]
+  intro B h
+  change l.units+r.units < 2^B at h
+  have he : pollFee N M p B (join l r).joins =
+      pollFee N M p B l.joins + (pollFee N M p B r.joins+B) := by
+    dsimp only [join,pollFee]
     ring
-  unfold Polled at hl hr ⊢
   rw [he]
   dsimp only [join]
-  apply Runs.next hl
-  apply Runs.next hr
-  exact sends _ _ _
+  apply Runs.next (hl B (by omega))
+  apply Runs.next (hr B (by omega))
+  exact combine_eq h
 
 theorem poll_seven (o : Order (Fin n)) (N : Input n) (S : Finset (Fin n)) (f : Flag n)
     (hm : 1 ≤ M) (hw : ∀ j, small M (w j)) (hp : 0 < p) :
