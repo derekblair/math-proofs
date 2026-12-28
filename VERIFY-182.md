@@ -1574,7 +1574,7 @@ At `651332bc2d`, equal or disjoint original rows across a cut give an [identity 
 
 ### Tranche 85 handoff
 
-Checkpoint `e8c0627254` registers the modules, axiom queries and [reproduction order](#reproduction-and-evidence). Checkpoint `b7b152fc18` makes recursive arguments, trace pools and minor substitutions explicit. The family tree is `d8ea9d8c91f9b697c544fd3b0c65da6786ced549`, the aggregate blob is `312a875b1518d45fc41b83757e3b1a537a41b632` and the audit blob is `ab91aa14eb1c6cf9980cfa93b548bcfbea1a8d42`. Checkpoint `797366199f` updates the proof map and paper instructions.
+Checkpoint `e8c0627254` registers the modules, axiom queries and [reproduction order](#reproduction-and-evidence). Checkpoint `b7b152fc18` makes recursive arguments, trace pools and minor substitutions explicit. Checkpoint `53de267f28` makes the successor exponent explicit in the selector depth estimate. The family tree is `ae7202a131ae5a2bb94fb608943f5ffc5649a81e`, the aggregate blob is `312a875b1518d45fc41b83757e3b1a537a41b632` and the audit blob is `ab91aa14eb1c6cf9980cfa93b548bcfbea1a8d42`. Checkpoint `797366199f` updates the proof map and paper instructions.
 
 Static traversal from 927 aggregate imports reached all 1,035 family modules. All 1,533 internal edges respect the reproduction order. The audit expects 1,036 modules including the aggregate. Its 4,179 print commands name 4,145 distinct declarations. Each of the 77 new theorem statements has one query. A whole-word scan of 1,038 Lean files including the research proof, aggregate and audit found no `sorry`, `admit`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `axiom` or `@[csimp]` attribute. These checks inspect source only.
 
