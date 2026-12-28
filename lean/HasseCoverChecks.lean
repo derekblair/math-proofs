@@ -40,7 +40,7 @@ import HasseAntichainDrain
 import HasseEntryResult
 import HasseEntrySquare
 import HasseHeaderWalk
-import HassePairedPath
+import HassePairedSlice
 import HasseEdgeMinors
 import HasseEdgeMasks
 import HasseEdgeVisitData
@@ -1685,6 +1685,22 @@ def checkCopyState (I : Input) (W j : ℕ)
 /-- Three short windows in the original code after *all* samples.
 The longest crosses the last fork, the empty test and eight restores. -/
 def checkRecordWindows : IO Unit := do
+  -- The adaptive shortcut is small enough to exercise the actual
+  -- log and selector, including a miss, without a supplied budget.
+  let small := antichainInput 0
+  let events := (Segment.walkAdaptive small Replay.recordEdge []).1.2.reverse
+  unless events.length == 168 do
+    throw <| IO.userError "adaptive log length"
+  for j in [0, 83, 167, 168] do
+    let selected := (Segment.walkAdaptive small Replay.selectEdge (j+1, none)).1.2.2
+    match events[j]?, selected with
+    | none, none => pure ()
+    | some e, some f =>
+      unless e.1.l.isSome && f.1.l.isSome && e.2.l.isNone == (j == 167) &&
+          f.2.l.isNone == (j == 167) &&
+          (decide (∀ k, e.1.stk k = f.1.stk k ∧ e.2.stk k = f.2.stk k)) do
+        throw <| IO.userError "adaptive log selection"
+    | _, _ => throw <| IO.userError "adaptive log bounds"
   for w in List.range 10 do
     for v in List.range 65 do
       unless Packed.expand (Packed.word w v) == enc w v do
@@ -1724,7 +1740,11 @@ def checkRecordWindows : IO Unit := do
       | throw <| IO.userError "missing paired header"
     let some last := Segment.cursorEdge (atRank (T-1))
       | throw <| IO.userError "missing paired halt transition"
-    unless (decide (∀ x, first.1.stk x = slots (encodeInput I) [] [] [] x)) &&
+    let [penultimate, final] := Segment.pairedSlice I (T-2) 2
+      | throw <| IO.userError "short paired slice"
+    unless penultimate.2.l.isSome && final.2.l.isNone &&
+        (decide (∀ x, penultimate.2.stk x = final.1.stk x ∧ final.2.stk x = last.2.stk x)) &&
+        (decide (∀ x, first.1.stk x = slots (encodeInput I) [] [] [] x)) &&
         atInterpolation pairedSite (atRank (Segment.entryDistance n)).1 &&
         marksAre ((atRank (Segment.drainBoundary n)).2 (lag .kn)) G &&
         last.1.l.isSome && last.2.l.isNone &&
