@@ -175,7 +175,14 @@ def draw(root, n, k, stats):
     last, size = visit(root, tuple(range(k)), [])
     assert last == n*k+size-1 and size == len(code)
     assert events == event_count(root, k) <= size*(bits(n)+1)
-    stats.update(events=events, instructions=size)
+    peaks = []
+    for op, x, y in code:
+        if op == 'lit' or y < n*k:
+            peaks.append(0)
+        else:
+            peaks.append(max(peaks[x-n*k], 1+peaks[y-n*k]))
+    assert peaks[-1] == (3*c(n)+2 if n >= 2 else 0)
+    stats.update(events=events, instructions=size, exact_peaks=1)
     return code, size-leaves, columns, events
 
 

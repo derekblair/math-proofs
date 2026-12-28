@@ -13363,4 +13363,232 @@ $k(k+1)/2-1$. For $q=Q(r,v)$ the degree in $r$ of this
 length coefficient is at most $vT(k)$. With $q=2^r$
 the dependence on $r$ is still exponential.
 \endgroup
+
+\page{Sized syntax and the scratch index}
+\begingroup\small
+A literal contributes one instruction, a variable two.
+At a binary node with child lengths $x,y$ run the adder
+at width $\max(d_x,d_y)$ with carry-in one and retain its
+carry-out. The resulting length is $x+y+1$. Each syntax
+record contributes at least one instruction, and every
+child length is at most the root length $L$. Thus there
+are at most $L$ records and $Ld_L$ sizing columns.
+\code{MomentEmit.make\_ok} fuses the count with the two
+nested sums and the product. The same constructors can
+size an existing expression by \code{sizeUp}.
+
+\head{Exact scratch index.}
+Compute a binary node by evaluating the left operand
+at the current offset, then the right one slot higher.
+The running sum stays on the left. Regardless of the
+list length, a sum needs at most one more slot than its
+largest summand. Two sums and a product add at most
+three to the highest offset at each split. There are
+two final sums at a singleton. Hence the peak index
+is at most $3H+2$.
+
+For $n\ge2$ this is attained. At the root put the source
+alone on the right. Keep it on the right at every lower
+split and choose the report of the eventual rightmost
+vertex. There is no incoming requirement at the source.
+The full formula includes this branch even if the other
+factor vanishes. We gain three offsets at every split
+and both final sums reach the variable. At $n=0,1$ the
+root emits a literal. See \code{program\_tight} and
+\code{program\_tiny}. This argument concerns the stated
+order of operands in the unpruned formula.
+
+\head{Two register files.}
+Use $J=\min(L,3H+2)$ in place of $L$ as the last scratch
+index, retaining $L+1$ frames. For residue width $b$
+and $a_i=\lceil\log_2(kn+i+1)\rceil$, the saving in bits
+of the files and frames is exactly
+\[
+              2(L-J)b+3(L+1)(a_L-a_J).
+\]
+The two files lose the extra slots, and three register
+addresses per frame use the shorter width.
+\endgroup
+
+\page{Local lists of representative IDs}
+\begingroup\small
+Use the level tables of Section 262. Keep a flag from
+each filtered row recording whether it is empty.
+Give it the blank code if so, and its representative
+vertex ID otherwise. Interpret a nonblank ID by probing
+the membership panel at that representative. This
+returns the exact row support. By the dictionary property,
+two used IDs with equal meanings agree. In particular,
+a blank already present among the rows cannot duplicate
+the extra blank included in each list. This is
+\code{MomentKey.index\_unique}.
+
+\head{One list per split.}
+Start with blank marked and listed. Scan the vertices
+of the interval in reverse, prepending each unmarked
+code and marking it. At the end a mark is set exactly
+for a listed code and the list is duplicate free.
+Clear the table by the list alone. The resulting
+table is everywhere false by \code{scan\_reset}.
+At a node with $m$ vertices and $a$ listed codes,
+$a\le m+1$. By the opposite-shore test, decoding the
+list yields precisely the union of the two directed
+row families and the blank. The same list serves all
+role partitions with both sides active. If one side is
+empty use just the blank.
+
+\head{Preparation charge.}
+Allow $3m+4a+1$ logical transfers at an internal node.
+For each vertex read its ID, its code and the mark.
+For each listed code set the mark, store the code,
+read it back and clear the mark. Allow one more transfer
+to record the node. At a terminal call allow $m+1$.
+Adding the two children gives a bound
+\[
+              (7d+1)m+10\cdot2^d-5
+\]
+at remaining depth $d$, since the children have $m$
+vertices in total and the local charge is at most
+$7m+5$. Empty subintervals are included.
+At the root use $P=(7h+1)n+20(n+1)$.
+This counts operations on local lists and tables.
+The recursion stack and placement of the tables in
+physical memory remain separate.
+\endgroup
+
+\page{Enumerating reports and deferring tests}
+\begingroup\small
+Take an ordered list of $a$ active roles and a nonempty
+alphabet of $b$ letters. Begin with one constant vector.
+From the last role to the first, extend every current
+vector once for each letter by updating that coordinate.
+After $j$ coordinates the list has $b^j$ entries.
+The total number of updates, including all intermediate
+lists, is $\sum_{j=1}^a b^j\le ab^a$. The empty role
+list costs zero updates.
+
+Every prescribed vector occurs. Inductively match the
+suffix, then choose the prescribed letter at the current
+role. On a listing of all coordinates without repetition
+the final length equals the number of functions, so
+there are no duplicates. A Boolean alphabet enumerates
+all splits. Use the list from Section 271 for the
+second enumeration. Extend the resulting tuple by blank
+on inactive roles. The representation is unique on
+the active set, and all section reports occur by
+choosing a code for each prescribed support.
+See \code{splits\_perm}, \code{tuples\_perm} and
+\code{decode\_onto}.
+
+\head{Saving a test for the leaf.}
+For each child push the opposite role set, the report
+vector and a reference to the level table. When a leaf
+has one role $i$ and one candidate $x$, check every
+saved frame. The outgoing code at $x$ must equal the
+report at $i$, using blank when the opposite role set
+is empty. For each opposite $j$ with a required arc
+$j\to i$, probe the report at $j$ for membership of $x$.
+Each check agrees with the corresponding mask on the
+child's own interval. The pattern has no self arcs.
+
+Induction now gives equal ring values and equal lengths
+for the ID formula and Section 260. At the two sums
+use the bijections above. At the product apply the
+induction hypotheses with the extended stacks.
+\code{draw\_correct} works for arbitrary ring inputs,
+including the dual inputs. The maximum-offset rule
+for sums also preserves the peak under this reordering
+(\code{MomentEmit.key\_eq}).
+\endgroup
+
+\page{The combined logical charge}
+\begingroup\small
+For a fixed pattern take $g$ from Section 269 and put
+$L_0=(n+1)g$, $D=h+1+d_g$, $u=d_M$ for weight bound
+$M\ge1$. Let $t$ be the prime count allowance
+$2+k(h+u)$, and write $\tau(a,b)=a+b+1$,
+$W=\tau(h+1,h+1)$. Use the directory and program
+charge of Section 263 evaluated at this $g$. The
+additional charge in \code{MomentKey.price} is
+\[
+\begin{aligned}
+ &L_0\bigl(D+(3+t)\tau(D,3+d_k+h+3D)\bigr)\\
+ &\quad +(n+1+3nh+P)W\\
+ &\quad +L_0(h+1)(k+1)\bigl(8W+2(h+1)+k+2\bigr).
+\end{aligned}
+\]
+The first line prices the sizing columns and syntax.
+A record holds a tag, an input coordinate, two child
+links and a length. Allow one write and two reads in
+construction and one read per prime. The second line
+includes the initial presence table, three transfers
+per row per level for the flag, representative and new
+code, and $P$ from Section 271.
+
+\head{Counting events.}
+Charge one event per loop opening, per enumerated item,
+per product and per terminal call. Reserve an additional
+event per pending frame at a leaf. An opening corresponds
+to the initial zero, an item to its addition. A terminal
+call has at least one instruction and at most $h$ pending
+frames. Induction gives at most $L(h+1)$ events. The
+last line uses a common allowance per event for vector
+updates, frame access, role tests and membership paths.
+The allowance assumes shared suffixes and logical tables.
+It does not implement a memory controller.
+
+\code{write\_width} gives all $kn$ signed entries under
+the local row bound. For fixed $p,v,c$ and $r\le(h+1)^c$,
+\code{write\_polylog} permits $q=((h+1)^c+1)^v$ under
+the VC hypothesis. The charge is linear in $n+1$ and
+the raw length up to polynomial factors in $h,u$.
+Neither $v$ nor $r$ is an input to the writer.
+\endgroup
+
+\page{Finite checks and scope of the bounds}
+\begingroup\small
+The following checks use independent finite models.
+They do not run Lean.
+
+\head{A single marked tape.}
+Across $2\,084$ sizes the two-head procedure met the
+exact setup formula, including $16$ failed carries.
+Among $8\,856$ histories with a protected first word,
+$4\,157$ finished, $1\,728$ refused the first put and
+$2\,971$ refused later. Twenty page runs included ten
+later refusals. On admission the decoded jobs gave
+$162$ signed entries and $48$ sums matching enumeration.
+
+\head{Row families.}
+The $65\,814$ set families on zero through four columns
+gave $656\,843$ shattered sets in total. Using the actual
+rank and shattering dimension, $Q$ was strictly smaller
+than $2^r$ in $65\,734$ cases. In $1\,594$ cases it equalled
+the number of rows. Separate examples attained the
+chain and mixed-family bounds on $33$ and $36$ rectangles.
+The recurrence check covered $19\,250$ branches and
+$3\,850$ full steps.
+
+\head{Formula and report order.}
+On $148$ full programs the sizing pass counted $1\,647\,932$
+instructions and $2\,298\,033$ adder columns. Replaying
+the two register files modulo two and seven gave $296$
+totals and $2\,522$ entries agreeing with direct injections.
+A separate run with deferred tests compared $147$ ID
+programs with the set-based construction. Every length
+and peak matched the predictions. Across $929\,667$
+instructions the schedule charged $1\,084\,187$ events,
+including $447\,576$ reserved frame tests. The $1\,099$
+signed entries and $367$ role sums agreed with enumeration.
+
+Sections 265--274 are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. The measured tape serves the page
+algorithm. The keyed program assumes shared level tables,
+finite listings of roles and codes, a signed initial bank
+and logical transfers. Physical allocation, translating
+local addresses, digit extraction, wiring, list and
+recursion control and a complete cost for storage remain
+open. The unrestricted fast profile and end-to-end
+bit-time bounds remain open.
+\endgroup
 \end{document}
