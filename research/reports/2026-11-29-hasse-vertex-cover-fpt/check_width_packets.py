@@ -11,13 +11,13 @@ from check_flow import unary_labels
 from check_paired_front import front
 from check_step_witness import Witness
 from check_steps import width_program
-from check_width_route import KEYS, add, difference, route
+from check_width_route import KEYS, Uniform, add, difference, probes, route
 from check_width_stream import decode
 
 
-def packets(m):
+def packets(m, size=0):
     """A row contains (length, action) pairs. Isolate changes of support."""
-    assert m >= 3
+    assert m >= 3 and size >= 0
     empty = (1, 5)
 
     def copy(n):
@@ -29,15 +29,16 @@ def packets(m):
         yield n-2, row
         yield 1, [*row, empty, (n, 39), empty]
 
-    yield 1, [empty, empty, (1, 9)]
-    yield from product(m, 1)
-    yield 1, copy(m)
-    yield from product(m, m)
-    yield from product(m*m, m)
+    x = m*(size+1)
+    yield 1, [*(copy(size) if size else [empty, empty]), (1, 9)]
+    yield from product(m, size+1)
+    yield 1, copy(x)
+    yield from product(x, x)
+    yield from product(x*x, x)
     final = []
-    for n in (m**3, 2*m**3, 4*m**3):
+    for n in (x**3, 2*x**3, 4*x**3):
         final.extend(copy(n)*2 + [(n, 7), empty])
-    for n in (m*m, m, m, 1, m):
+    for n in (x*x, x, x, size+1, m):
         final.extend([(n, 7), empty])
     yield 1, final
 
@@ -107,13 +108,16 @@ def replay(path, submission):
     return pos, heights
 
 
-def dense_check():
+def dense_check(cases=None):
     """Compare every action and every final register for small inputs."""
     total = 0
-    for m in range(3, 13):
-        plan = list(packets(m))
-        ticks, heights = replay(route(m, 0), plan)
+    if cases is None:
+        cases = ((m, 0) for m in range(3, 13))
+    for m, size in cases:
+        plan = list(packets(m, size))
+        ticks, heights = replay(route(m, size), plan)
         literal = Witness([])
+        literal.stacks["size"] = [True]*size
         literal.stacks["base"] = [True]*m
         literal.run(width_program())
         assert tuple(len(literal.stacks[k]) for k in KEYS) == heights
@@ -136,6 +140,77 @@ def prediction():
             f"bands {sum(len(b) for _, b in plan)} stop {end} width {state[6]}.")
 
 
+def read_word(plan, j):
+    """A random access check using only the repetition counts and bands."""
+    if j < 0:
+        return None
+    for count, bands in plan:
+        stride = sum(n for n, _ in bands)
+        if j < count*stride:
+            col = j % stride
+            for length, word in bands:
+                if col < length:
+                    return word
+                col -= length
+            raise AssertionError("missing column")
+        j -= count*stride
+    return None
+
+
+def observe(path, plan, ranks):
+    """Run each requested instruction on the independently indexed stacks."""
+    assert read_word(plan, path.ticks) is None
+    machine = Witness([])
+    for j in ranks:
+        code, src, branch, dst = path.edge(j)
+        machine.stacks = dict(zip(KEYS, map(Uniform, src), strict=True))
+        assert machine.issue(code) is branch
+        assert tuple(machine.stacks[k].count for k in KEYS) == dst
+        assert read_word(plan, j) == machine.codes[-1]
+    return ",".join(map(str, machine.codes))
+
+
+@lru_cache(maxsize=1)
+def index_predictions():
+    if not __debug__:
+        raise RuntimeError("enable assertions")
+    rows = []
+    m = 66283
+    for n in range(6):
+        path = route(m, n)
+        plan = list(packets(m, n))
+        ticks, _ = replay(path, plan)
+        ranks = probes(m, n, ticks)
+        bands = sum(len(bs) for _, bs in plan)
+        words = observe(path, plan, ranks)
+        rows.append(f"WidthSubmission n {n} packets {len(plan)} bands {bands} "
+                    f"ticks {ticks} probes {len(ranks)} words {words}.")
+    return tuple(rows)
+
+
+@lru_cache(maxsize=1)
+def view_prediction():
+    from check_entry import entry_charges
+    from check_width_stream import LONG_ROWS, extended_windows, schedule
+    if not __debug__:
+        raise RuntimeError("enable assertions")
+    m = 66283
+    path = route(m, 0)
+    first, _, scale = entry_charges(0)
+    base = first + scale
+    _, windows, _ = schedule(path, LONG_ROWS)
+    (_, a), (b, c), (d, _) = extended_windows(path, base, windows[0], LONG_ROWS)
+    ranks = probes(m, 0, path.ticks)
+    for left, right in [(a, b), (c, d)]:
+        ranks.extend(j-base for j in [left-1, left, (left+right)//2, right-1, right])
+    ranks = list(dict.fromkeys(ranks))
+    words = observe(path, list(packets(m)), ranks)
+    return f"WidthViews start {base} probes {len(ranks)} words {words}."
+
+
 if __name__ == "__main__":
     print("Dense steps", dense_check())
+    print("Nonempty dense steps", dense_check((m, n) for m in (3, 4) for n in range(1, 5)))
     print(prediction())
+    print(*index_predictions(), sep="\n")
+    print(view_prediction())

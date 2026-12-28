@@ -59,6 +59,8 @@ import HasseSplitObservation
 import HasseTandemWidth
 import HasseTandemRun
 import HasseWidthPackets
+import HasseWidthAcceptance
+import HassePacketLookup
 import HasseConstantSpan
 import HasseEventStop
 import HasseEventHalt
@@ -1883,15 +1885,23 @@ def checkWidthRoute (n readerSteps : ℕ) (stacks : Store Bus) : IO Unit := do
   let get (j : ℕ) := Segment.packWidth stacks (route.point j).2
   let probes := widthProbes n route.ticks
   let start := Segment.widthBoundary n
+  let xs := Segment.Witness.WidthPackets.submission 66283 n
+  let query := Segment.Witness.WidthPackets.readWord xs
   unless route.ticks == finishCost 66283 n &&
+      xs.length == 12 && (query route.ticks).isNone &&
       (decide (∀ k, Packed.unpack (get 0) k = stacks k)) &&
       marksAre (route.finish .pw) (Reader.pairWidth 0 n) do
     throw <| IO.userError "width route endpoints"
   let mut totals := widthRegisters.map (fun _ => (0 : ℕ))
+  let mut words : List ℕ := []
   for j in probes do
     let pc := Segment.widthLabel pairedSite (route.point j).1
     let src := get j
     let dst := Packed.issue (pairedCode pc) src
+    let some z := query j | throw <| IO.userError "missing width packet word"
+    unless z == Packed.actionWord (pairedCode pc) src do
+      throw <| IO.userError s!"width packet mismatch at {start+j}"
+    words := z :: words
     let next := if j+1 == route.ticks then Segment.packWidth stacks route.finish else get (j+1)
     let ok (k : Bus) :=
       if widthRegisters.contains k then marksAre (src k) (tapeSize (src k)) &&
@@ -1904,6 +1914,9 @@ def checkWidthRoute (n readerSteps : ℕ) (stacks : Store Bus) : IO Unit := do
       totals widthRegisters
   let heights := String.intercalate "," (totals.map toString)
   IO.println s!"WidthRoute n {n} start {start} ticks {route.ticks} end {start+route.ticks} reader {readerSteps} probes {probes.length} heights {heights}."
+  let bands := (xs.map fun x => x.2.runs.length).sum
+  let codes := String.intercalate "," (words.reverse.map toString)
+  IO.println s!"WidthSubmission n {n} packets {xs.length} bands {bands} ticks {route.ticks} probes {probes.length} words {codes}."
 
 /-- Use the first saved edge as the sole seed. Decode across both
 private phase boundaries up to finishWidth. Test the final saved
@@ -3012,6 +3025,37 @@ def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ)
       cur ← lastPass windows last w depth start sample div
   return cur
 
+/-- Recover complete steps from the submitted bands. Check both ends
+of each gap in the individual width coverage and interior positions.
+Use the original ten registers for the route and keep all parked
+stacks from the live file. These probes add no dispatch intervals. -/
+def checkPacketViews (s : Active) (vs : List PairedView) : IO Unit := do
+  let route := widthRoute 66283 0 (fun _ => [])
+  let pos := s.acc.steps
+  let gaps : List (ℕ × ℕ) := [(289975032610,582433430571360),(582446611078478,10774800961130038)]
+  let js := gaps.flatMap fun (a,b) => [a-1,a,(a+b)/2,b-1,b].map (· - pos)
+  let ranks := (widthProbes 0 route.ticks ++ js).eraseDups
+  let lookup := findShot pairedCode vs
+  unless vs.length == 12 && (lookup route.ticks).isNone do
+    throw <| IO.userError "incorrect packet index extent"
+  let agrees (v : File Bus) (u : Packed.Memory SampleSweep.Reg) (k : Bus) :=
+    if widthRegisters.contains k then
+      match wire.inv k with
+      | some r => read k v == pack (u r)
+      | none => false
+    else read k v == read k s.stacks
+  let mut words : List ℕ := []
+  for j in ranks do
+    let some x := lookup j | throw <| IO.userError "missing packet view"
+    let y := route.point j
+    let dst := if j+1 == route.ticks then route.finish else (route.point (j+1)).2
+    unless Segment.pairedMatch.same x.label (Segment.widthLabel pairedSite y.1) &&
+        decide (∀ k, agrees x.source y.2 k = true ∧ agrees x.result.2.1 dst k = true) &&
+        WidthPackets.readWord (WidthPackets.plan 66283) j == some x.code do
+      throw <| IO.userError s!"incorrect packet view at {pos+j}"
+    words := x.code :: words
+  IO.println s!"WidthViews start {pos} probes {ranks.length} words {csv words.reverse}."
+
 /-- Check the full width submission from the live entry. A strict
 failure stops this test before a long individual retry is possible.
 Exercise the retry separately on the three setup instructions. -/
@@ -3032,6 +3076,13 @@ def checkWidthPackets {I : Input} (start mask : Observed I) : IO Unit := do
     throw <| IO.userError "incorrect handling of unsupported width packets"
   let some v := WidthPackets.check start.state
     | throw <| IO.userError "rejected full width submission"
+  let index := indexPackets pairedCode Segment.pairedMatch start.state
+  let some (u,vs) := index xs | throw <| IO.userError "rejected width index"
+  unless u.acc.steps == v.acc.steps && u.stacks == v.stacks &&
+      u.acc.runs == v.acc.runs && (index (xs ++ [wrong])).isNone &&
+      (index [head,clipped]).isNone do
+    throw <| IO.userError "packet index accepted an invalid continuation"
+  checkPacketViews start.state vs
   let bands := (xs.map fun x => x.2.runs.length).sum
   let w := tapeHeight (read (slot .pw) v.stacks)
   unless v.pc.isSome && v.acc.steps == mask.state.acc.steps &&

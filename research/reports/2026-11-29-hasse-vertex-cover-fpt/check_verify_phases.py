@@ -1541,6 +1541,44 @@ class ReceiptTests(TestCase):
                 with self.assertRaises(AssertionError):
                     replay(path, changed(n, bands))
 
+    def test_nonempty_packets(self):
+        from check_width_packets import dense_check, packets, read_word, replay
+        from check_width_route import route
+        cases = [(m, n) for m in (3, 4) for n in range(1, 5)]
+        self.assertEqual(dense_check(cases), 765094)
+        for m, n in cases:
+            path = route(m, n)
+            xs = list(packets(m, n))
+            self.assertEqual(len(xs), 12)
+            self.assertEqual(sum(len(bs) for _, bs in xs), 103)
+            self.assertIsNone(read_word(xs, -1))
+            self.assertEqual(read_word(xs, 0), 199)
+            self.assertEqual(read_word(xs, n), 5)
+            self.assertEqual(read_word(xs, 2*n+2), 9)
+            self.assertEqual(read_word(xs, path.ticks-1), 5)
+            self.assertIsNone(read_word(xs, path.ticks))
+            with self.assertRaises(AssertionError):
+                replay(path, list(packets(m, n-1)))
+            with self.assertRaises(AssertionError):
+                replay(path, xs[:-1])
+
+    def test_width_index_receipts(self):
+        from check_width_packets import index_predictions, view_prediction
+        rows = list(index_predictions())
+        view = view_prediction()
+        self.assertEqual(len(rows), 6)
+        self.assertTrue(view.startswith("WidthViews start 1092163 probes 74 words 5,9,199,"))
+        self.assertTrue(view.endswith(",5,39,39,5,39,199,199,5,7."))
+        self.assertEqual([len(row.split()[-1].split(",")) for row in rows], [65]+[68]*5)
+        check = driver["check_width_indexes"]
+        check("\n".join([*rows, view]))
+        for bad in (rows, [*rows, view, view], [*rows[1:], view], [*rows[::-1], view],
+                    [*rows, view.replace(",7.", ",5.")],
+                    [rows[0].replace("bands 101", "bands 103"), *rows[1:], view],
+                    [*rows[:-1], rows[-1].replace("199,9", "9,199", 1), view]):
+            with self.assertRaises(ValueError):
+                check("\n".join(bad))
+
     def test_width_packet_receipt(self):
         from check_width_packets import prediction
         row = prediction()
