@@ -40,8 +40,8 @@ theorem sum_replicate (j : ℕ) (x : Event) :
   induction j with
   | zero => exact (zero_mul _).symm
   | succ j ih =>
-    rw [List.replicate_succ,Nat.succ_mul,add_comm (j*x.price),← ih]
-    simp only [sumWork,List.map_cons,List.sum_cons]
+    rw [List.replicate_succ,Nat.succ_mul,add_comm (j*x.price),← ih] <;>
+      simp only [sumWork,List.map_cons,List.sum_cons]
 
 theorem session_eq (n g : ℕ) (s : Dense.Streams m) :
     session n g s = if (HeadTape.screen g s.input false).1 then 0

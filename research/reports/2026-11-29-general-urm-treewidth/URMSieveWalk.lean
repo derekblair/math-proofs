@@ -39,7 +39,7 @@ theorem walk_events (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b : List Bool)
     congr 1
     simp only [v,round,prepare_eq w k r t b p s q d long,probe,attempt_eq,
       commit_eq,commitMasks_eq]
-    apply ih
+    apply ih (p:=p+probeReserve n m r) (s:=(Pulse.shift m s).2) (f:=true::f)
     exact next
 
 theorem installed_events (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b out : List Bool)

@@ -1,5 +1,5 @@
 import URMDecisionUniform
-import URMDecisionInterpret
+import URMSieveRun
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
 open Routing
@@ -32,6 +32,8 @@ theorem decision_solver :
             Sieve.events (entry v) = Sieve.plan n produced.guard produced.program.value ∧
             Sieve.Charged (entry v) j ((ask v).receipt.transfer+(ask v).total+
               Sieve.session n produced.guard produced.program.value) (ask v) ∧
+            Sieve.run (entry v) 0 0 = (.halt (ask v),j,(ask v).receipt.transfer+
+              (ask v).total+Sieve.session n produced.guard produced.program.value) ∧
             interpret (entry v) 0 0 = (.halt (ask v),j,(ask v).receipt.transfer+(ask v).total) ∧
             (ask v).charge (earlier t B td a Q D (sizeBits m k) v)+j ≤
               ceiling degree t (xs.length+B+2)) ∧
@@ -67,7 +69,8 @@ theorem decision_solver :
     have paid := Sieve.charged tr
     unfold entry at log
     rw [log] at paid
-    exact ⟨j,tr,log,paid,halt,(Nat.add_le_add_left ticks _).trans (bound valid B a Q D (sizeBits m k) v)⟩
+    exact ⟨j,tr,log,paid,Sieve.exact_run paid,halt,
+      (Nat.add_le_add_left ticks _).trans (bound valid B a Q D (sizeBits m k) v)⟩
   · obtain ⟨ok,best,counts,z,seen,inv⟩ := yes live
     refine ⟨ok,best,counts,z,fun v => ?_,inv⟩
     rw [same]

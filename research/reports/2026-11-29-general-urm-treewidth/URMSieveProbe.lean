@@ -1,4 +1,5 @@
 import URMSieveReply
+import URMSievePlay
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.Sieve
 open Forest.Stream.Returns (Head putBit getBit)
@@ -15,9 +16,10 @@ def probe (c : Context) (q d : List Bool) : (ReplyBits × Bill) × ℕ :=
   let x := walkLoad s.timers.socket s.bank q
   let a := conditionRead s.bankTimer d x
   let u := renewSocket s.timers a.socket
-  let y := measuredPlay u s.code a.bits
+  let both := play u s.code a.bits
+  let y := both.1
   let z := respond c a y.1 (walkDrain y.1.bank)
-  ((z.1.1,⟨y.2.storage+bankWork x,y.2.ports+z.1.2⟩),Mill.onPlay u s.code a.bits+z.2)
+  ((z.1.1,⟨y.2.storage+bankWork x,y.2.ports+z.1.2⟩),both.2+z.2)
 
 def perProbe (n m r : ℕ) := r*Mill.coreCost n m+cost n m
 
@@ -42,6 +44,7 @@ theorem probe_eq (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b : List Bool)
     (z.1,Bill.mk (y.2.storage+bankWork x) (y.2.ports+z.2))
   let y := fun h : Kit => measuredPlay h t a.bits
   let f := fun h : Kit => walkDrain (y h).1.bank
+  simp only [probe,play_eq]
   change (join (y u) (respond c a (y u).1 (f u)).1,
       Mill.onPlay u t a.bits+(respond c a (y u).1 (f u)).2) =
     (join (y u) (filteredReply c a (y u).1 (f u)),perProbe n m r)
