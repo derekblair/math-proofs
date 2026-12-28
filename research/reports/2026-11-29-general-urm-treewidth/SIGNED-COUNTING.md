@@ -892,6 +892,97 @@ uses this branch-specific bill. The marker replaces the position
 list only for the full sorted walk. The extents of the block and
 port layouts and the number of rounds are still supplied.
 
+### Serial products, probes and decisions (PARTIAL, Lean UNVERIFIED)
+
+Use $s=n+1$, $d=m+1$, $k=d^2$, $c=1+s+k$ and $h=m(2+s)$.
+Count each push and pop as two operations, including movement.
+The following costs add to the existing gates. The passes between
+the ordered ports use end tests, local bits and separate stacks.
+Only the counters in the specification accumulate work.
+
+| Pass on $a$ bits | Construction | Added operations |
+|---|---|---:|
+| [Fork](URMSerialFork.lean) | Two tests, pop once, push twice and return both stacks | $F(a)=18a+3$ |
+| [Add](URMSerialAdd.lean) or [select](URMSerialWords.lean) | Common end test, pop twice, push once and return one stack | $A(a)=12a+2$ |
+| Compare | Add with complemented second input and carry one, keep the carry, release the low bits | $A(a)+3a+1$ |
+| [Score sum](URMSerialWords.lean) | Add, fork with the last-bit flag as the [bias word](URMSerialConstants.lean), add again | $2A(a)+F(a)$ |
+
+For the [multiplier](URMSerialMultiply.lean) reverse the $u$ bits
+of the multiplier. A fork of the multiplicand makes a zero word
+without changing the source. At each [step](URMSerialRound.lean)
+read a bit $b$, fork the current word to double it by addition
+and add the masked copy of the multiplicand. Both carries are
+discarded. Reading the bits high first implements the original
+recursion on the little-endian bus. Releasing the retained copy
+gives $11au$ gates and
+$$
+ 5u+1+F(a)+u(3+2F(a)+2A(a))+1+3a+1
+ =60au+21a+18u+6
+$$
+additional operations. The formulas also cover empty words.
+
+Each [score](URMSerialScores.lean) has five uses, one each for
+addition, the two comparisons, selection of the winning score
+and a presence bypass. Each [residue](URMSerialResidues.lean)
+has three, for multiplication, the masked sum and a bypass.
+The two comparisons are independent, so both masks pass on a
+tie. The score and residue costs are $252s+43$ and
+$60k^2+147k+24$. The [two outputs](URMSerialCells.lean) add
+eight for the presence bits. Charging $8c$ for [input and output
+transfers](URMSerialPorts.lean) gives
+$$
+ C=60k^2+155k+260s+83
+$$
+per [block](URMSerialBlock.lean). All four presence patterns
+retain the exact output bits, including the left payload if both
+arguments are absent in the competition. The [forward loop](URMSerialProgram.lean)
+uses $r$ copies of this charge. The [final pin](URMSerialReplay.lean)
+adds none.
+
+The [bank pass](URMSerialBank.lean) writes the two changed flags
+and the untouched [score bits](URMSerialSocket.lean) to scratch
+while consuming a pair of mask bits per record. It leaves any
+further input untouched. Restore the reversed bits directly into
+the new bank. Including [port delivery](URMSerialChange.lean)
+the price is $2h+4m+m(5s+14)+1+5h+1=12h+8m+2$ above the $2m$
+gates. The previous bill already charges $h$ writes and $h$
+moves for this output. The net increase is $J=10h+8m+2$.
+
+The [field reader](URMSerialField.lean) uses the end of the
+accumulator to stop at the next field. It consumes one residue
+bit per accumulator bit. [Successive prefixes](URMSerialRegions.lean)
+therefore supply the fields in low-to-high order. For any suffix
+the [sum](URMSerialCount.lean) after $j$ fields agrees with the
+first $j$ selected contributions modulo $2^d$. A fork of the
+selector initializes the accumulator. The pass costs $6d^2$
+gates and $F(d)+d(3+A(d))+1=12d^2+23d+4$ additional units.
+[Compare both scores](URMSerialFilter.lean) in both directions.
+Only a live answer with two successful comparisons passes the
+output mask. The [scalar result](URMSerialScalar.lean) adds
+$S=70s+14d^2+48d+24$ including the transfers of score, selector,
+input cell and answer word. Thus one [trial](URMSerialTrial.lean)
+adds $rC+J+S$ and returns the same code and original bank.
+
+The marker and allowed mask each require a fork, the required
+mask two, and the cleared mask one. Two [paired passes](URMSerialZip.lean)
+prepare the candidates. Use separate copies for the probe so
+the [pending words](URMSerialMasks.lean) survive to the two
+output switches. These phases add $124m+19$ and $28m+4$.
+For [subtraction](URMSerialIndex.lean) retain a copy of the
+original index to select it on a borrow. This costs
+$6d+F(d)+2A(d)=48d+7$. A masked offset addition instead uses
+$6d+A(d)=18d+2$. The [downward](URMSerialDown.lean) and
+[upward](URMSerialUp.lean) loops preserve the earlier patch
+gate count. Both [return empty marker and target tapes](URMSerialWalk.lean).
+The extra per decision outside its trial is $M=200m+78$ for
+unranking and $M=170m+43$ for ranking.
+
+The [serial session](URMSerialSession.lean) keeps the shared
+solve and [solver laws](URMSerialSolver.lean). Its [extra charge](URMSerialBill.lean)
+is zero on guard rejection and $(m+1)rC+m(J+S+M)$ otherwise.
+The arithmetic uses the same ordered ports, score width and
+outer loop extents as the earlier interface.
+
 ### Comparing encoded keys (PARTIAL, Lean UNVERIFIED)
 
 The [fields](URMKeyBitsFields.lean) preserve endpoint orientations
@@ -2939,6 +3030,16 @@ step fits five more powers of the input factor. The [joint
 solver](URMPulseUniform.lean) uses that same degree on both guard
 branches and both walks.
 
+The serial costs $C$ and $S$ fit thirteen times their original
+gate counts. The [walk bound](URMSerialBudget.lean) uses
+$M\le15(6m+9d)$ for unranking and $M\le15(6m+6d)$ for ranking.
+Consequently the arithmetic and mask additions fit $15G$.
+The net bank increase $mJ$ fits twice the earlier evaluator
+surcharge by $h\ge m$ and positivity of the evaluation charge.
+These bounds draw on separate terms. The [combined estimate](URMSerialUniform.lean)
+increases the previous total by at most a factor of sixteen.
+Five more powers of $L+B+2$ cover this in either direction.
+
 A unit per visit remains. The counts assume free constants,
 fixed port layouts and wiring. Open costs include other field
 transfers, remaining reader buffers, physical access to the other stacks,
@@ -2953,10 +3054,37 @@ includes the stack writer, return loop, waiting tape, local job stacks,
 insertion tape, terminal scan, child attachment, streaming field
 readers, direct table transfers, port selection and delivery,
 serial counters, width generation, canonical sign recount,
-forward evaluation and position generation through indexing.
+forward evaluation, position generation, serial cell arithmetic,
+the conditioned bank and packed field pass through indexing.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
+
+The [arithmetic replay](urm-serial-audit.py) used the previous
+cursor and switch code. Against integer operations it compared
+3,969 products at widths zero through five and 21,824 complete
+cell pairs, including 5,456 pairs with both cells disabled and
+734 wrapped live ties. In 525 arbitrary runs it checked both
+alternatives, all 1,575 register writes and every final answer.
+There were 210 short programs and 158 short banks. The new
+arithmetic cost 22,957,200 units. Eight assembled solves on
+four trees checked another 644 blocks and cost 10,371,492
+additional units. The optimum and every size field agreed with
+direct enumeration.
+
+The [serial index replay](urm-serial-index-audit.py) retained
+trailing bits in 21,731 bank changes and 5,616 field scans.
+It compared 16,848 scalar probes with integer sums. On 2,400
+arbitrary walks it checked 10,800 decisions with 954 rank
+carries against an indexed reference. The four assembled trees
+gave 34 round trips against sorted families, including a required
+negative edge. Across 68 walks there were 196 solves and 128
+conditioned probes. Of these probes four were infeasible and
+twelve returned a lower optimum. The 27,168 arithmetic blocks,
+128 bank changes, filters and decisions added respectively
+469,276,224, 24,592, 91,056 and 65,464 units, totaling
+469,457,336. These Python replays reuse the assembler and
+the program checks above. Lean remains **UNVERIFIED**.
 
 The [forward replay](urm-forward-audit.py) exhausted 37,477
 small sweep cases, including 18,061 with multiple selectors set.

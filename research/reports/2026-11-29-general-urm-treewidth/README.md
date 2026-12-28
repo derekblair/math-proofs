@@ -833,6 +833,38 @@ The [signed report](SIGNED-COUNTING.md) details the remaining
 assumptions, including ordered ports, block widths and loop
 extents. The full bit-time theorem remains written only.
 
+### Serial arithmetic and conditioned queries (PARTIAL, Lean UNVERIFIED)
+
+The [serial session](URMSerialSession.lean) uses the same guard and
+the same one initial solve. The [solver draft](URMSerialSolver.lean)
+preserves the optimum, all size fields and both restricted inverse
+laws. On rejection the extra charge is zero.
+
+* [Forking a word](URMSerialFork.lean) retains the source and
+  produces a second tape. The last-position test supplies the
+  [high bias bit](URMSerialConstants.lean). The [multiplier](URMSerialMultiply.lean)
+  processes the high bit first and copies the accumulator for
+  doubling. The [cell operation](URMSerialCells.lean) computes
+  both alternatives, including both bypasses on disabled data.
+  [Evaluation](URMSerialReplay.lean) still returns both sources
+  and releases every register.
+* Each [probe](URMSerialTrial.lean) copies the weights and changes
+  the two mask bits [in record order](URMSerialBank.lean).
+  The [field pass](URMSerialCount.lean) reads one packed residue.
+  The accumulator end test separates consecutive fields.
+  [Score comparisons](URMSerialFilter.lean) and the presence bit
+  disable the result on an infeasible or suboptimal branch.
+* [Mask copies](URMSerialMasks.lean) separate the probe inputs
+  from the pending candidates. The [two walks](URMSerialWalk.lean)
+  use serial subtraction and addition. The [branch charges](URMSerialBill.lean)
+  increase the previous total by at most a factor of sixteen.
+  The [uniform estimate](URMSerialUniform.lean) includes preparation
+  once under the same validity assumptions.
+
+The [signed report](SIGNED-COUNTING.md) details the additional
+costs from ordered input ports to ordered output ports. These
+drafts still require supplied field layouts and outer loop extents.
+
 ### Constructing canonical keys (PARTIAL, Lean UNVERIFIED)
 
 The coordinator reported one error in bakkie run
@@ -1853,12 +1885,21 @@ The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
 includes the stack writer, scratch tapes, waiting tape, local job
 stacks, insertion tape, terminal scan, child attachment, streaming
 field passes, direct table transfers, port selection and delivery,
-serial table counters, width generation, forward evaluation and
-indexing, and the full-plan sign comparison. The
+serial table counters, width generation, forward evaluation,
+serial arithmetic, conditioned banks, packed field scans,
+indexing and the full-plan sign comparison. The
 coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending.
 
 ### Finite checks
+
+The [stack arithmetic replay](urm-serial-audit.py) compared 3,969
+products and 21,824 cell pairs to integer calculations. It checked
+525 arbitrary programs and eight assembled solves. The [index
+replay](urm-serial-index-audit.py) compared 21,731 bank changes,
+16,848 scalar probes and 2,400 arbitrary walks. The same four
+trees gave 34 round trips against sorted optimum families.
+These finite checks share the assembler and earlier cursors.
 
 The [forward audit](urm-forward-audit.py) compared 37,477
 sweeps, 38,864 offset sequences and 43,690 serial switches.
