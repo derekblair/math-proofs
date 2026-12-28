@@ -43,10 +43,11 @@ theorem uniform_extent :
   have two : 2 ≤ (Allocation.namedInput B td a Q D).length+B+2 := by omega
   have same : p.program.value = x.result.value.program.value :=
     congrArg Output.value (named_program valid B a Q D)
-  have len := named_length valid B a Q D
-  exact ⟨fun i => add_clock two x n p.guard p.program.value selector (Pulse.cost m) (downFee m)
+  have len : p.program.value.tape.length = Routing.tapeBits n m p.program.value.steps :=
+    named_length valid B a Q D
+  exact ⟨fun i => add_clock (k:=k) (t:=t) (a:=added) (b:=old) two x n p.guard p.program.value selector (Pulse.cost m) (downFee m)
       (fun z => z.unrank i) same len (lo i),
-    fun M => add_clock two x n p.guard p.program.value selector (Pulse.cost m+4*m) (upFee m)
+    fun M => add_clock (k:=k) (t:=t) (a:=added) (b:=old) two x n p.guard p.program.value selector (Pulse.cost m+4*m) (upFee m)
       (fun z => z.rank M) same len (hi M)⟩
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Extent

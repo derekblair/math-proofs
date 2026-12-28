@@ -42,7 +42,7 @@ theorem boundary (x : Bool) (xs : List Bool) (d j : ℕ) (s : List Bool) (p : �
 theorem split_at {xs : List Bool} {n k : ℕ} (len : xs.length = n+k) :
     ∃ us vs : List Bool, xs = us ++ vs ∧ us.length = n ∧ vs.length = k := by
   refine ⟨xs.take n,xs.drop n,(List.take_append_drop n xs).symm,?_,?_⟩
-  · rw [List.length_take,min_eq_left (by omega)]
+  · rw [List.length_take,min_eq_left (show n ≤ xs.length by omega)]
   · rw [List.length_drop]; omega
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Extent

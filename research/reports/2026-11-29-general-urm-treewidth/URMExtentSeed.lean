@@ -6,7 +6,7 @@ open Routing Memory.Frame
 /-- Two copies of the edge count. Use one as the repeated
 width and the other, extended by one, as the outer counter.
 The initial pin occupies n+1+(m+1)(m+2) positions. -/
-def initial (ns ms : List Bool) : Pair :=
+def initial (ns ms : List Bool) : Memory.Frame.Pair :=
   let a := spread ms ⟨[],[],0⟩
   let s := masks (true::a.first) ⟨a.second,true::ns,a.cost+4⟩
   spread s.second ⟨[],[],discard s.first s.cost⟩

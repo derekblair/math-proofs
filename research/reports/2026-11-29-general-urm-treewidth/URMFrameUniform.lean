@@ -14,7 +14,7 @@ theorem limit_measured : MeasuredCost (fun p => limit p.b p.N) := by
 
 def price {V : Type} [LinearOrder V] [Fintype V] (t B : ℕ)
     (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 V)) :=
-  let tree := decoded t td.nodeCount (Nat.log 2 (Fintype.card V)) (Allocation.namedInput B td a Q D)
+  let tree := Forest.decoded t td.nodeCount (Nat.log 2 (Fintype.card V)) (Allocation.namedInput B td a Q D)
   work td.introEdges.card tree
 
 theorem price_le {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V}

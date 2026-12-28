@@ -28,8 +28,9 @@ theorem named_launch (valid : td.RootValid G t) (B : ℕ)
     let p := (Handoff.named t B td a Q D).1.previous.result
     let x := p.program.value
     launch n p.guard (Memory.Frame.marks n) (Memory.Frame.marks m)
-      x.tape x.input x.force x.permit k = Serial.session n p.guard x k :=
-  launch_eq _ _ _ _ (named_length valid B a Q D)
+      x.tape x.input x.force x.permit k = Serial.session n p.guard x k := by
+  intro m n p x
+  exact launch_eq n p.guard x k (named_length valid B a Q D)
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Extent
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Extent.named_program
