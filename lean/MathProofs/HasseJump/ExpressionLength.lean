@@ -47,6 +47,7 @@ theorem Shortest.charge (ok : t.Valid) (h : Shortest d t) (live : t.verts.Nonemp
 
 def horizon (n : ℕ) := n*n + 3*n + 1
 
+omit [DecidableEq V] [DecidableEq K] in
 private theorem hasColour (t : Term V K) : Nonempty K := by
   induction t with
   | empty i => exact ⟨i⟩
