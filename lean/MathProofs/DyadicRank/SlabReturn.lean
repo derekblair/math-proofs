@@ -28,7 +28,7 @@ theorem Mirror.reclaim_iff (h : Mirror k orig a r) (hr : Backed r s) :
 
 theorem Mirror.reuse (h : Mirror k orig a r) (hr : Backed r s)
     (he : reclaim n m k z a = some k) {u v : ℕ} (hf : stop u v k ≤ z) :
-    ∃ q t, (reserve u v k a).1 = some (stop u v k) ∧
+    ∃ (q : PageStore u v) (t : Pages u v), (reserve u v k a).1 = some (stop u v k) ∧
       Mirror k a (reserve u v k a).2 q ∧ Backed q t ∧ occupiedPages q = ∅ := by
   have hz := ((h.reclaim_iff hr).mp he).1
   obtain ⟨q,t,_,hx,hq,hs,hm⟩ := reserve_spec ((hf.trans_eq hz).trans h.fits)

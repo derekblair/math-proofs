@@ -40,8 +40,9 @@ theorem Mirror.idle (h : Mirror k orig a r) (i : Fin m) :
 theorem reserve_run (hf : stop n m k ≤ a.size) (ops : List (PageOp n m)) :
     let b := run k (reserve n m k a).2 ops
     (reserve n m k a).1 = some (stop n m k) ∧ Window k (stop n m k) a b ∧
-      ∃ r s, Mirror k a b r ∧ Backed r s ∧ top n m k b = (occupiedPages r).card ∧
-        ∀ N p, claim m k b N p = (none,b) ↔ top n m k b = m := by
+      ∃ (r : PageStore n m) (s : Pages n m), Mirror k a b r ∧ Backed r s ∧
+        top n m k b = (occupiedPages r).card ∧
+        ∀ (N : Input n) (p : ℕ), claim m k b N p = (none,b) ↔ top n m k b = m := by
   obtain ⟨r,s,_,_,hr,he,h⟩ := reserve_spec hf
   have hb := h.run hr ops
   have hu := hr.run ops

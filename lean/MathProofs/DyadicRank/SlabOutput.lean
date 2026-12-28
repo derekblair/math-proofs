@@ -29,7 +29,7 @@ theorem sendSlab_spec (h : Slab.Mirror k orig a r) (hr : Backed r s)
           z.2 + reservationSaving N p ≤ reservationLimit σ N M p + pageFee N p +
             pageTraffic n m + sendFee (outputBits n M p+1) ((2+p)*n) ∧
           Slab.Window k (Slab.stop n m k) orig d ∧
-          (∃ q u, Slab.Mirror k orig d q ∧ Backed q u) ∧
+          (∃ (q : PageStore n m) (u : Pages n m), Slab.Mirror k orig d q ∧ Backed q u) ∧
           ∀ (G : Input n) (j : ℕ), (Slab.claim m k d G j).1 = some (i,fees G j) := by
   rw [h.top_eq] at hf
   obtain ⟨i,c,he,hu⟩ := sendPage_spec hr hf σ o N hn M w hm hw old

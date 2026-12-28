@@ -21,7 +21,8 @@ theorem Mirror.nested (h : Mirror k orig a r) {u v : ℕ}
     (hf : stop u v (stop n m k) ≤ a.size) (ops : List (PageOp u v)) :
     let endOfParent := stop n m k
     let b := run endOfParent (reserve u v endOfParent a).2 ops
-    Mirror k b b r ∧ ∃ q t, Mirror endOfParent a b q ∧ Backed q t ∧
+    Mirror k b b r ∧ ∃ (q : PageStore u v) (t : Pages u v),
+      Mirror endOfParent a b q ∧ Backed q t ∧
       (reclaim u v endOfParent (stop u v endOfParent) b = some endOfParent ↔
         occupiedPages q = ∅) := by
   obtain ⟨_,e,q,t,hq,ht,_,_⟩ := reserve_run hf ops
