@@ -7,8 +7,13 @@ machine chooses its own schedule from the order. Lean is UNVERIFIED.
 """
 
 from collections import Counter
+from functools import cache
 from itertools import combinations, product
 
+from jump_automatic_replay import closure, realize
+from jump_binary_index_replay import encode, scan, value, walk
+from jump_decomposition_replay import exact_width
+from jump_prefix_template_replay import check_size, evaluate, specialize, template
 from jump_prefix_replay import extensions
 from jump_prefix_template_replay import check as signed_check
 from jump_rank_tables_replay import pair
@@ -110,6 +115,7 @@ def bags(nodes, adj, k, d, stats):
             stats['forks with both interiors'] += bool(a and b)
         promoted = interior - set().union(*(regions[c][0] for c in children))
         bag = boundary | promoted
+        assert bag == boundary.union(*(regions[c][1] for c in children))
         assert len(bag) <= 3*k*d
         for c in children:
             old, margin, root = regions[c]
@@ -154,6 +160,59 @@ def schedule(nodes, regions, covers):
     return visit(len(nodes)-1, covers)
 
 
+def batch(n, tree, pairs, weights, choices, stats):
+    """One packet, including invalid matrices, prefixes and binary indices."""
+    internal = Counter()
+    data = template(tree, pairs, weights, internal)
+    budget = check_size(n, tree, data, internal)
+    scores = {s: sum(weights[e] for e in s) for s in choices}
+    best = max(scores.values())
+    winners = sorted(tuple(e in s for e in pairs) for s in choices if scores[s] == best)
+    m = len(pairs)
+
+    @cache
+    def ask(p):
+        if len(p) > m:
+            return 0
+        return evaluate(n, *specialize(data, p), budget, internal)
+
+    def rank(z):
+        if len(z) != m or scan(encode(ask(z)), ())[1]:
+            return None
+        return walk(m, ask, z, True, True, internal)[1]
+
+    def seek(i):
+        if scan(encode(ask(())), i)[1]:
+            return None
+        z, _ = walk(m, ask, i, False, True, internal)
+        selected = {e for e, b in zip(pairs, z) if b}
+        u = realize(n, closure(n, weights), set(weights), selected)
+        assert sorted(u) == list(range(n))
+        assert all(u.index(x) < u.index(y) for x, y in weights)
+        assert selected <= set(zip(u, u[1:]))
+        return z
+
+    assert ask(()) == len(winners) and ask(winners[0]+(False,)) == 0
+    tests = list(product((False, True), repeat=m)) + [winners[0]+(False,)]
+    if m:
+        tests.append(winners[0][:-1])
+    for z in tests:
+        r = rank(z)
+        assert r == (winners.index(z) if z in winners else None)
+        stats['matrix tests'] += 1
+        stats['matrix rejections'] += r is None
+    for i in range(len(winners)+1):
+        for arg in (encode(i), encode(i, 72)):
+            z = seek(arg)
+            assert z == (winners[i] if i < len(winners) else None)
+            if z is not None:
+                assert rank(z) == value(arg)
+            stats['seek tests'] += 1
+            stats['seek rejections'] += z is None
+    assert internal['templates'] == 1
+    stats['mixed batches'] += 1
+
+
 def signed(n, covers, tree, stats, cursor):
     choices = {frozenset(e for e, b in zip(covers, bits) if b)
                for bumps in extensions(n, covers)
@@ -163,6 +222,8 @@ def signed(n, covers, tree, stats, cursor):
     for values in ([0]*m, [1]*m, [-1]*m, [(2**103+1, -2**101, 0)[i % 3] for i in range(m)]):
         weights = dict(zip(covers, values))
         signed_check(n, tree, pairs, weights, choices, stats, cursor)
+        if n <= 3:
+            batch(n, tree, pairs, weights, choices, stats)
     pair.cache_clear()
     stats['signed orders'] += 1
 
@@ -177,7 +238,11 @@ def orders(stats, cursor):
             nodes, adj = interpret(natural(n, covers), k)
             assert set(adj) == set(range(n))
             assert {(x, y) for x in adj for y in adj[x] if x < y} == set(covers)
-            d = next(i for i in range(1, n+2) if not contains(adj, i+1))
+            side = next(i for i in range(n+1) if not contains(adj, i+1))
+            d = max(1, side)
+            width = exact_width(n, {(x, y) for x in adj for y in adj[x]})
+            assert side <= width <= 3*k*d-1
+            stats['width equal to side'] += width == side
             regions = bags(nodes, adj, k, d, stats)
             tree = schedule(nodes, regions, covers)
             if n <= 4 or max(len(r[2]) for r in regions) <= 3:
