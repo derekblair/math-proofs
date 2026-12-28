@@ -5,7 +5,7 @@ import MathProofs.HasseJump.AnnotationTags
 namespace HasseJump.Clique.Verifier.Routes
 open Slots.Syntax (Tape named)
 open Slots.Syntax.Compiler (Node annotate)
-open Slots.Syntax.Orientation (Stack Displays advance nodes annotate_named repaint)
+open Slots.Syntax.Orientation (Frame Stack Displays advance nodes annotate_named repaint)
 
 abbrev Env := ℕ × List ℕ
 abbrev Input := Env × Tape
@@ -32,7 +32,7 @@ def input (ks : List (Fin k)) (t : Term (Fin n) (Fin k)) : Input :=
   ((n,ks.map Fin.val),named t)
 
 theorem scan_rows (ks : List (Fin k)) (ok : t.Valid) (b : Bool) (fs : Stack) (xs : Rows) :
-    ∃ us ys, Displays Fin.val t us ∧
+    ∃ (us : Frame) (ys : Rows), Displays Fin.val t us ∧
       (nodes t b).foldl (step (n,ks.map Fin.val)) (fs,xs) = (us :: fs,xs ++ ys) ∧
       ys.map Prod.fst = tags (ks.map Fin.val) t ∧ ys.map Prod.snd = masks ks t := by
   induction t generalizing b fs xs with

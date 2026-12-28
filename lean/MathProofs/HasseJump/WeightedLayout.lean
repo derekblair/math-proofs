@@ -30,6 +30,7 @@ private theorem map_entry {A B : Type} [DecidableEq A] [DecidableEq B]
   rw [Ledger.mem_layout,Ledger.coeff] at hx
   rw [Ledger.mem_layout,Ledger.coeff,Ledger.eval_map]
   refine hx.trans_le ?_
+  unfold Ledger.eval
   apply sum_le_sum
   intro e _
   apply Nat.mul_le_mul_left
