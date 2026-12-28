@@ -180,6 +180,24 @@ def sizing():
     return stats
 
 
+def carries():
+    """Check the D-bit addition followed by a D+1-bit comparison."""
+    stats = Counter()
+    for cap in range(64):
+        d = cap.bit_length()
+        for used, w in product(range(cap+1), range(1 << d)):
+            carry, word = 0, 0
+            for j in range(d):
+                carry, bit = divmod((used >> j & 1) + (w >> j & 1) + carry, 2)
+                word |= bit << j
+            total = word + (carry << d)
+            assert total == used+w
+            test = cap + ((1 << (d+1))-1-total) + 1
+            assert (test >= 1 << (d+1)) == (used+w <= cap)
+            stats.update(pairs=1, carry=carry, wrap_error=int(word <= cap < total))
+    return stats
+
+
 def graph_calls():
     """Hold slot 1 while slot 0 first disappears and then changes graph order."""
     stats = Counter()
@@ -240,4 +258,5 @@ if __name__ == '__main__':
                                    'right_overlap', 'left_overlap', 'right_adjacent', 'left_adjacent'))
     print('reachable', dict(counts))
     print('sizing', dict(sizing()))
+    print('capacity comparison', dict(carries()))
     print('signed', dict(graph_calls()))

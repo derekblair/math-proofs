@@ -446,6 +446,8 @@ import MathProofs.DyadicRank.CompactOutput
 import MathProofs.DyadicRank.CompactDemand
 import MathProofs.DyadicRank.CompactSimulate
 import MathProofs.DyadicRank.CompactSize
+import MathProofs.DyadicRank.CompactCursor
+import MathProofs.DyadicRank.CompactGuard
 import MathProofs.DyadicRank.MomentScaleControl
 import MathProofs.DyadicRank.MomentScalePath
 import MathProofs.DyadicRank.MomentScaleLeaf

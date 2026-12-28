@@ -845,6 +845,11 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Matches.drop
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Matches.capacity
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.capacity_iff
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.walk_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.walk_tally
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.within_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.checked_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.oversize
 #print axioms DyadicRank.MomentGrid.width_scale
 #print axioms DyadicRank.MomentGrid.size_scale
 #print axioms DyadicRank.MomentGrid.selectFee_scale
@@ -3904,7 +3909,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 567 && checked > 0 do
+  unless modules == 569 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

@@ -10147,6 +10147,10 @@ $(i+1)D$ and $P_i+\ell_i$ are at most $mD$ and $C$.
 They therefore fit in $d_{mD}$ and $D$ bits respectively.
 This includes $C=0$, when no positive word can enter.
 The size of the directory can exceed the payload capacity.
+To sum the first $k\le m$ lengths, advance a directory
+cursor by $D$ and a payload cursor by the length read.
+They reach $kD$ and $P_k$ with $kD$ probes and
+$k(d_{mD}+D)$ adder columns (\code{walk\_eq}).
 
 \head{Overlapping moves.}
 To move $t$ bits from $s$ to $d$ within the payload array,
@@ -10179,6 +10183,16 @@ $\ell_i=w$. The total probe count on success is
                    A_i+iD+2t+w+D .
 \]
 This includes writing the new length (\code{insert\_eq}).
+
+\head{Capacity comparison.}
+For a $D$-bit request retain the carry of $U+w$ and
+compare with $C$ in $D+1$ bits. A wider request with
+$w\ge2^D$ cannot fit. The bounded preflight
+(\code{checked\_eq}) gives the same decision and $A_i$
+probes. Its total pass, tests for $w>0$ and $i<m$,
+addition and comparison use
+$m(d_{mD}+D)+D+d_m+D+(D+1)$ adder columns.
+This separate count excludes the vacancy scan's control.
 
 \head{Reading and releasing.}
 An out-of-range handle costs zero probes. A read
