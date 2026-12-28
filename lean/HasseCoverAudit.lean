@@ -325,6 +325,8 @@ import HasseProjectionTimes
 import HasseCallProjection
 import HasseProjectionReplay
 import HassePairedProjection
+import HasseStepRestore
+import HassePairedRestore
 import HassePortObservation
 import HassePairedSlice
 import HassePairedPath
@@ -597,6 +599,8 @@ open Lean
     `HasseCallProjection,
     `HasseProjectionReplay,
     `HassePairedProjection,
+    `HasseStepRestore,
+    `HassePairedRestore,
     `HassePortObservation,
     `HassePairedSlice,
     `HassePairedPath,
@@ -4069,6 +4073,11 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.paired_block_fold
 #print axioms HasseCounting.Stack.SampleSweep.Segment.antichain_blocks
 #print axioms HasseCounting.Stack.SampleSweep.Segment.paired_blocks_zero
+#print axioms HasseCounting.Stack.Replay.Restore.seek_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.direct_edge
+#print axioms HasseCounting.Stack.SampleSweep.Segment.restore_at
+#print axioms HasseCounting.Stack.SampleSweep.Segment.restore_watch
+#print axioms HasseCounting.Stack.SampleSweep.Segment.paired_blocks_injective_log
 #print axioms HasseCounting.Stack.Replay.Projection.total_spec
 #print axioms HasseCounting.Stack.SampleSweep.Segment.paired_port_total
 #print axioms HasseCounting.Stack.SampleSweep.Segment.slice_linked
