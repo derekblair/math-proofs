@@ -628,6 +628,41 @@ import MathProofs.DyadicRank.MomentOrbitVerifyGate
 import MathProofs.DyadicRank.MomentOrbitVerifyCycle
 import MathProofs.DyadicRank.MomentOrbitVerifyTest
 import MathProofs.DyadicRank.MomentOrbitVerifyOutput
+import MathProofs.DyadicRank.FlatSpoolHead
+import MathProofs.DyadicRank.FlatSpoolGrow
+import MathProofs.DyadicRank.FlatSpoolWord
+import MathProofs.DyadicRank.FlatSpoolMove
+import MathProofs.DyadicRank.FlatSpoolSpread
+import MathProofs.DyadicRank.FlatSpoolAdapt
+import MathProofs.DyadicRank.FlatSpoolScan
+import MathProofs.DyadicRank.FlatSpoolShift
+import MathProofs.DyadicRank.FlatSpoolInsert
+import MathProofs.DyadicRank.FlatSpoolPut
+import MathProofs.DyadicRank.FlatSpoolRelease
+import MathProofs.DyadicRank.FlatSpoolStep
+import MathProofs.DyadicRank.FlatSpoolRun
+import MathProofs.DyadicRank.FlatSpoolGuard
+import MathProofs.DyadicRank.FlatSpoolCap
+import MathProofs.DyadicRank.FlatSpoolRead
+import MathProofs.DyadicRank.FlatSpoolClose
+import MathProofs.DyadicRank.FlatSpoolFinite
+import MathProofs.DyadicRank.FlatSpoolResume
+import MathProofs.DyadicRank.FlatSpoolService
+import MathProofs.DyadicRank.FlatSpoolWidth
+import MathProofs.DyadicRank.MomentTailAffine
+import MathProofs.DyadicRank.MomentTailWidth
+import MathProofs.DyadicRank.MomentTailJoint
+import MathProofs.DyadicRank.MomentTailRate
+import MathProofs.DyadicRank.MomentTailBase
+import MathProofs.DyadicRank.MomentTailMixed
+import MathProofs.DyadicRank.MomentTailWindow
+import MathProofs.DyadicRank.MomentTailRows
+import MathProofs.DyadicRank.MomentTailRemainder
+import MathProofs.DyadicRank.MomentTailCharge
+import MathProofs.DyadicRank.MomentTailMaximum
+import MathProofs.DyadicRank.MomentTailOutput
+import MathProofs.DyadicRank.MomentTailSharp
+import MathProofs.DyadicRank.MomentTailUniversal
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
