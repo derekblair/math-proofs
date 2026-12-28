@@ -15389,4 +15389,238 @@ generation, wiring and control remain incomplete.
 The coordinator still needs a fresh Lean build, axiom
 audit, kernel replay and PDF regeneration.
 \endgroup
+
+\page{Two choices at a blank root}
+\begingroup\small
+Section 310 combined two obstructions on disjoint
+sets of vertices. The blocks and the staircases
+need not use the same formula. In this section and
+the next ones keep the supplied order, put $k=2+p$
+and take $p>0$. Use the original raw lists $N$,
+of total length $e$, and the signed weights $w$.
+The new source statements are \textbf{unverified}.
+
+\head{The test.}
+Build the membership trie of the right half of
+the order. Write $f(x)$ for its bit. Check
+$f(x)=f(y)$ for every occurrence of $y$ in $N(x)$.
+This tests both directions of the root cut.
+On a failure keep the single call of Section 306.
+On success give the two calls the lists
+\[
+ N_b(x)=
+ \begin{cases}
+ N(x)& f(x)=b,\\
+ [\,]& f(x)\ne b
+ \end{cases}
+ \qquad (b=0,1).
+\]
+Both have order $n$. The left call goes first.
+The two lengths sum to $e$ with all multiplicities.
+Each call filters its own lists and makes its own
+five-way choice. No test of the rank is made.
+
+\head{Which answer to use.}
+For every role $i$ and pinned vertex $v$ we have
+\[
+      \operatorname{entry}_{N,w}(i,v)
+       =\operatorname{entry}_{N_{f(v)},w}(i,v).
+\]
+Indeed an assignment surviving the incidence tests
+has a middle vertex on a two-step path between the
+endpoints. Those three vertices have one colour,
+and every further middle has the same colour by
+its first arc. Conversely every arc of the
+restricted input was present before restriction.
+The distinctness tests and the monomial are unchanged.
+This proves the equality term by term even when a
+signed sum vanishes. The argument in
+\code{MomentIsland.entry\_eq} applies to any closed
+two-colouring and allows directed lists. At $p=0$
+the two endpoints would have no such connecting path.
+\endgroup
+
+\page{Merging two adjacent signed images}
+\begingroup\small
+Let $m=kn$, $b=1+\lceil\log_2((nM)^k+1)\rceil$
+and $Y=mb$. Use the signed code of the existing
+writer with $M\ge1$. Suppose the first two panels
+of $Y$ cells each hold the two answers from
+Section 313. For each slot use the inverse of the
+writer's index equivalence to find its vertex $v$.
+The control bit for that word is $f(v)$.
+
+\head{Two heads.}
+Start the first head at zero and move the second
+to $Y$. Read both bits, choose the second for a
+one and the first for a zero, and write only at
+the first head. Advance both heads. After $b$
+steps switch to the next control. Return both
+heads along the same intervals. All reads of the
+second panel are therefore independent of the writes.
+There is no third panel on this tape.
+
+One pair of reads, one choice, one write and two
+moves in each direction cost eight operations per
+bit, with one further control read per word.
+On lists of $m$ control bits and $m$ words from
+each side, \code{MomentSplice.weave\_eq} gives
+$m(8b+1)$ by induction. The output is the wordwise
+choice followed by the original tail of the first
+stream. Instantiating that tail by the entire
+second stream preserves the latter.
+
+\head{Readback.}
+Move the second head home. The two positioning
+trips cost $2Y$. Sampling the first panel at
+$3Y$ and decoding it returns the selected array.
+Thus \code{read\_eq} gives exactly $13Y+m$,
+including readback. The merge takes the two
+tape images as inputs. It has no argument for
+either array of earlier values. The common width
+allows copying even a negative signed entry without
+addition or a new bound on its magnitude.
+Control generation and index lookup still require
+a physical implementation.
+\endgroup
+
+\page{Reusing the first workspace}
+\begingroup\small
+Write $S$ for the prime seed length and
+$J=\max(S,Y)$ for the short port. For the two calls
+of Section 313 let $F_b$ be the keyed work length,
+zero on a short route. Put
+\[
+ B_b=\max(F_b,Y),\qquad C_b=\max(B_b,S).
+\]
+The number $C_b$ is the exact request of the
+individual writer. These lengths are used in the
+analysis. There is no advance sizing of both programs.
+
+\head{Admission.}
+Give the whole tape to the first call. If it succeeds,
+keep its first $Y$ cells and run the second on the
+actual suffix, including any stale work cells.
+Every initial seed pattern is allowed.
+For initial length $u$, the tests are $C_0\le u$
+and $C_1\le u-Y$. Since $Y\le C_0$, the combined
+request and saving satisfy
+\[
+ C=\max(C_0,Y+C_1),\qquad
+ C+\min(C_0-Y,C_1)=C_0+C_1 .
+\]
+This is \code{MomentDuo.saved}. Failure at either
+call stops the computation. Earlier writes need
+not be undone. Moving to the suffix and back costs
+$2Y$ whenever the second call starts.
+
+\head{The original suffix.}
+On success the second output immediately follows
+the first. Section 314 replaces the first panel.
+The final tape has length $u$, and its suffix
+starting at $B$ agrees with the original, where
+\[
+       B=\max(B_0,Y+B_1),\qquad C=\max(B,Y+S).
+\]
+Indeed every offset $j\ge B$ is protected by the
+first call, and $j-Y\ge B_1$ protects it during
+the second. The merge does not write there.
+In particular the original suffix from $C$ survives.
+For two short routes $C=Y+J$ and $B=2Y$.
+Even when both individual requests are $J$,
+the pair can require more tape than the old call.
+\endgroup
+
+\page{The price of two independent choices}
+\begingroup\small
+Use loopless raw lists and signed weights of
+magnitude at most $M$, with $M\ge1$, $p>0$.
+For any list input $A$, write $L(A)$ for the
+minimum of the five counts of Section 306 with
+the given order, weights and arity. Put
+\[
+ Z=\begin{cases}
+  2(n+1)+e+L(N_0)+L(N_1)&\text{on a blank root},\\
+  n+1+e+L(N)&\text{otherwise}.
+ \end{cases}
+\]
+Use the request $C$ of Section 315 in the first
+case and $C_5$ in the second. Admission is exactly
+$C\le u$ and gives all $kn$ signed pins on the
+same tape. On every tape the new charge satisfies
+\[
+                  \text{charge}+C\le Z\rho .
+\]
+This is \code{MomentDuo.run\_spec}.
+
+\head{Rate.}
+Write $h=\lceil\log_2(n+1)\rceil$,
+$d_M=\lceil\log_2(M+1)\rceil$ and
+$P=\code{MomentLocal.ioRate}(h,d_M,p)$.
+The rate in the statement is
+\[
+      \rho=\rho_5+15P+k+3(h+1)+1+(6+k)(3h+3).
+\]
+The two calls together cost at most $Z\rho_5$
+including their requests, which cover $C$.
+Even if the first refuses, the other budget
+covers the second request. Positioning, merging
+and readback add at most $15Y+kn$. Use $Y\le ZP$.
+On a crossing just one old call is needed.
+
+The right-half trie costs at most $n(3(h+1)+1)$
+on the list schedule. Reserve $(6+k)(3h+3)$ per
+unit of $n+1+e$ for row heads, testing the lists
+and looking up controls. This includes a full
+scan allowance on an early crossing. These logical
+allowances leave the physical dictionaries, index
+arithmetic, wiring and control costs open.
+\endgroup
+
+\page{Comparing the five counts before selection}
+\begingroup\small
+On a blank root fix one colour $b$. For each
+vertex of that colour the incoming and outgoing
+lists retain their supports. The degree and weight
+tests therefore agree at both ends of every retained
+arc. Filtering $N_b$ gives precisely the restriction
+of the filtered lists, in order with repeats.
+Closed-row comparisons at adjacent vertices agree
+for the same reason. An empty row has no peer
+to mark its diagonal. Hence the mixed augmentation
+also commutes with restriction.
+
+\head{Each count.}
+Restricting the rows of a closed colour also
+restricts columns to that colour. Equal original
+rows remain equal after intersection, and so do
+equal columns. Thus old representatives remain
+valid for the two new rectangle dictionaries.
+The canonical volumes cannot increase. The same
+comparison on each incident set bounds the label
+counts of Section 303. Records and walks cannot
+increase. On any directed sibling rectangle a
+deleted row contributes only the shared blank.
+The keyed recurrence is monotone in these alphabet
+sizes. Each of the five new counts is therefore at
+most its old counterpart, also on directed inputs.
+
+\head{Together.}
+Summing after taking the two minima gives
+$Z+e\le2Z_5$. Furthermore only one call can
+contribute records or walks at each middle.
+The walk counts add exactly. Theorems
+\code{compare} and \code{additive} give
+\[
+ Z\le\min\bigl(2Z_5-e,\ 2(n+1)+e+\min(I,W)\bigr).
+\]
+These bounds hold on a crossing as well.
+
+The two minima can sum to more than $L(N)$.
+Put a copy of $K_{16,16}$ in each half at $n=64$,
+$p=1$ with all weights one. The rectangle counts
+are $65\cdot4^2=1040$ together and
+$65\cdot3^2=585$ in each padded call. They win
+in the tested order, giving $1170>1040$.
+\endgroup
 \end{document}
