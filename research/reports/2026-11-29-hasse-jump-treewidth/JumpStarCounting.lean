@@ -1,7 +1,7 @@
 import JumpStarTranscript
 import JumpStarDecision
 import MathProofs.HasseJump.ClauseReduction
-import MathProofs.HasseJump.CountingOracleCost
+import MathProofs.HasseJump.CountingBinaryCost
 
 /-! # From the bounded-width counting class to minimum-jump extensions
 
@@ -58,6 +58,14 @@ theorem sharp_transcript (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
   obtain ⟨r⟩ := sharp_hard M P hP
   exact ⟨r,r.answer_bits,fun h => ⟨r.transcript h,r.fpt h⟩⟩
 
+/-- The caller can receive full answers in binary and pay for the entire
+tagged list and the decoding run without a time hypothesis on the oracle. -/
+theorem sharp_binary (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
+    ∃ r : JumpReduction M P, r.BinaryCost ∧
+      ∀ x, r.readBits (x,(r.ask x).map Batch.bits) = P.value x := by
+  obtain ⟨r⟩ := sharp_hard M P hP
+  exact ⟨r,r.binary_cost,r.readBits_eq⟩
+
 theorem sharp_of_four {M : CostModel} (h : FPTComputable M fours countFour)
     (P : Problem) (hP : SharpW1 M P) : FPTComputable M P.base P.value := by
   obtain ⟨f⟩ := cliques_hard hP
@@ -73,6 +81,7 @@ theorem sharp_of_five {M : CostModel}
 
 #check sharp_hard
 #check sharp_transcript
+#check sharp_binary
 #check sharp_of_four
 #check sharp_of_five
 #print axioms counts
@@ -80,6 +89,7 @@ theorem sharp_of_five {M : CostModel}
 #print axioms oracle
 #print axioms sharp_hard
 #print axioms sharp_transcript
+#print axioms sharp_binary
 #print axioms sharp_of_four
 #print axioms sharp_of_five
 

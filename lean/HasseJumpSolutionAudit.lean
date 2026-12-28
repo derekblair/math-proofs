@@ -3,6 +3,7 @@ import MathProofs.HasseJump.SolutionVerdictCost
 import MathProofs.HasseJump.SolutionLeast
 import MathProofs.HasseJump.BagWidths
 import MathProofs.HasseJump.BagPowerCost
+import MathProofs.HasseJump.BagBankTime
 
 /-! # Focused audit for the automatic solver and its two numerical reports
 
@@ -451,6 +452,81 @@ open HasseJump.Frontier.Exact.Power in
 
 end PowerCutoffAudit
 
+section BankTimeAudit
+
+#check HasseJump.Clique.Verifier.PacketDepth.depth
+#check HasseJump.Clique.Verifier.PacketDepth.literalBudget
+#check HasseJump.Clique.Verifier.PacketDepth.left
+#check HasseJump.Clique.Verifier.PacketDepth.right
+#check HasseJump.Clique.Verifier.PacketDepth.depth_le_size
+#check HasseJump.Clique.Verifier.PacketDepth.eval_bound
+#check HasseJump.Clique.Verifier.PacketDepth.list_depth
+#check HasseJump.Clique.Verifier.PacketDepth.machine
+#check HasseJump.Frontier.Exact.Power.factor
+#check HasseJump.Frontier.Exact.Power.absorb
+#check HasseJump.Frontier.Exact.Power.base
+#check HasseJump.Frontier.Exact.Power.base_ge
+#check HasseJump.Frontier.Exact.Power.region_iff_base
+#check HasseJump.Frontier.Exact.Power.finalTable
+#check HasseJump.Frontier.Exact.Power.final_length
+#check HasseJump.Frontier.Exact.Power.pts_final
+#check HasseJump.Frontier.Exact.Power.final_time
+#check HasseJump.Frontier.Exact.Power.scale
+#check HasseJump.Frontier.Exact.Power.Affordable
+#check HasseJump.Frontier.Exact.Power.affordable_of_region
+#check HasseJump.Frontier.Exact.Power.region_of_affordable
+#check HasseJump.Frontier.Exact.Power.affordable_iff
+
+#print axioms HasseJump.Clique.Verifier.PacketDepth.depth
+#print axioms HasseJump.Clique.Verifier.PacketDepth.literalBudget
+#print axioms HasseJump.Clique.Verifier.PacketDepth.left
+#print axioms HasseJump.Clique.Verifier.PacketDepth.right
+#print axioms HasseJump.Clique.Verifier.PacketDepth.depth_le_size
+#print axioms HasseJump.Clique.Verifier.PacketDepth.eval_bound
+#print axioms HasseJump.Clique.Verifier.PacketDepth.list_depth
+#print axioms HasseJump.Clique.Verifier.PacketDepth.machine
+#print axioms HasseJump.Frontier.Exact.Power.factor
+#print axioms HasseJump.Frontier.Exact.Power.absorb
+#print axioms HasseJump.Frontier.Exact.Power.base
+#print axioms HasseJump.Frontier.Exact.Power.base_ge
+#print axioms HasseJump.Frontier.Exact.Power.region_iff_base
+#print axioms HasseJump.Frontier.Exact.Power.finalTable
+#print axioms HasseJump.Frontier.Exact.Power.final_length
+#print axioms HasseJump.Frontier.Exact.Power.pts_final
+#print axioms HasseJump.Frontier.Exact.Power.final_time
+#print axioms HasseJump.Frontier.Exact.Power.scale
+#print axioms HasseJump.Frontier.Exact.Power.Affordable
+#print axioms HasseJump.Frontier.Exact.Power.affordable_of_region
+#print axioms HasseJump.Frontier.Exact.Power.region_of_affordable
+#print axioms HasseJump.Frontier.Exact.Power.affordable_iff
+
+open HasseJump.Frontier.Exact.Power
+
+section FullBankDepth
+example (τ : Poset → ℕ) (run : treeModel.Runs finalTable τ) :
+    ∃ a c : ℕ, ∀ P : Poset, 3^P.code.N ≤ csize P + a + c * (τ P + 1) := by
+  obtain ⟨a,c,h⟩ := HasseJump.Clique.Verifier.PacketDepth.machine run
+  refine ⟨a,c,fun P => ?_⟩
+  rw [← final_length P]
+  exact (HasseJump.Clique.Verifier.PacketDepth.list_depth (finalTable P)).trans (h P)
+end FullBankDepth
+
+section BankSubstitution
+example (M : CostModel) (A : Poset → Prop) (f : Poset → Frontier.Exact.Bank)
+    (cost : Affordable treeModel A f)
+    (wide : ∀ P, A P → 3^P.code.N ≤ (f P).length) :
+    Affordable M A finalTable := by
+  obtain ⟨d,h⟩ := region_of_affordable cost wide
+  exact affordable_of_region M d h
+end BankSubstitution
+
+#eval show IO Unit from do
+  let empty : Poset := ⟨PosetCode.empty,PosetCode.isPoset_empty⟩
+  unless (finalTable empty).length == 1 && (finalTable two).length == 9 do
+    throw (IO.userError "wrong number of ternary cells at the least width")
+
+end BankTimeAudit
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -467,6 +543,6 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if modules != 186 || declarations == 0 then
-    throwError "Expected 186 project modules, found {modules}"
+  if modules != 189 || declarations == 0 then
+    throwError "Expected 189 project modules, found {modules}"
   IO.println s!"modules={modules} declarations={declarations}"
