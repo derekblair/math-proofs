@@ -1,4 +1,4 @@
-import URMDecisionJoin
+import URMDecisionAdmission
 import URMSieveRun
 import URMRoomReserve
 
@@ -30,6 +30,8 @@ theorem decision_solver :
         (∀ v, (ask v).receipt.answer.cell = record (cellLayout n m) y ∧
           within (ask v) (ask v).receipt.answer.paid ∧
           Room.sessionLimit n produced.guard produced.program.value ≤ (ask v).receipt.answer.paid ∧
+          (produced.program.value.steps+2)*((m+1)*Room.sessionLimit n produced.guard
+            produced.program.value) ≤ (ask v).receipt.answer.paid^2 ∧
           ∃ j, Trace (entry v) j ((ask v).receipt.transfer+(ask v).total) (ask v) ∧
             Room.throughout n produced.program.value.steps (entry v) ∧
             Sieve.events (entry v) = Sieve.plan n produced.guard produced.program.value ∧
@@ -39,7 +41,7 @@ theorem decision_solver :
               (ask v).total+Sieve.session n produced.guard produced.program.value) ∧
             interpret (entry v) 0 0 = (.halt (ask v),j,(ask v).receipt.transfer+(ask v).total) ∧
             (ask v).charge (earlier t B td a Q D (sizeBits m k) v)+j+
-                compatibilityWork t B td a Q D ≤
+                compatibilityWork t B td a Q D + admissionWork t B td a Q D ≤
               ceiling degree t (xs.length+B+2)) ∧
         (y.live = false ↔ ∀ u, ¬ (uniqueAt G a u).Nonempty) ∧
         (y.live = true →
@@ -58,7 +60,7 @@ theorem decision_solver :
     xs (marks B) (sizeBits m k) (request v)
   have same (v : Question m) : (ask v).receipt = (prev v).1 :=
     congrArg Account.receipt (receive_eq valid B a Q D (sizeBits m k) v)
-  refine ⟨y,fun v => ⟨?_,?_,?_,?_⟩,no,fun live => ?_⟩
+  refine ⟨y,fun v => ⟨?_,?_,?_,?_,?_⟩,no,fun live => ?_⟩
   · rw [same]
     exact (out v).1
   · obtain ⟨ans,bill⟩ := receive_spec valid B a Q D (sizeBits m k) v
@@ -70,6 +72,10 @@ theorem decision_solver :
     change (ask v).receipt = _ at ans
     rw [ans]
     exact Room.session_le B n produced.guard produced.program.value
+  · have ans := (receive_spec valid B a Q D (sizeBits m k) v).1
+    change (ask v).receipt = _ at ans
+    rw [ans]
+    exact Room.keep_all_le B n produced.guard produced.program.value
   · obtain ⟨j,tr,halt,ticks⟩ := interpret_input t B td.nodeCount (Fintype.card V) m xs
       (marks B) (sizeBits m k) (request v)
     have log : Sieve.events (entry v) = Sieve.plan n produced.guard produced.program.value :=
@@ -80,9 +86,10 @@ theorem decision_solver :
     have room : Room.throughout n produced.program.value.steps (entry v) :=
       Room.named valid B a Q D (sizeBits m k) (request v)
     exact ⟨j,tr,room,log,paid,Sieve.exact_run paid,halt,
-      include_join (k := degree) (t := t) (R := xs.length+B+2) (z := ask v) (by omega)
+      include_admission (k := degree) (t := t) (R := xs.length+B+2) (z := ask v) (by omega)
         ((Nat.add_le_add_left ticks _).trans (bound valid B a Q D (sizeBits m k) v))
-        (compatibility_le valid B a Q D (sizeBits m k) v)⟩
+        (compatibility_le valid B a Q D (sizeBits m k) v)
+        (admission_le valid B a Q D (sizeBits m k) v)⟩
   · obtain ⟨ok,best,counts,z,seen,inv⟩ := yes live
     refine ⟨ok,best,counts,z,fun v => ?_,inv⟩
     rw [same]

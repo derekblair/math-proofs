@@ -999,6 +999,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMRosterPump \
         URMRosterPacked \
         URMDecisionJoin \
+        URMRosterTree \
+        URMDecisionAdmission \
         URMDecisionSolver \
         URMSerialExact \
         URMBestOracle; do
