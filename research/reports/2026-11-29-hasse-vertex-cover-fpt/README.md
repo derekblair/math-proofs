@@ -206,10 +206,10 @@ claimed.
 
 ## Formalization status
 
-**Tranche 74 is PARTIAL, UNVERIFIED.** The proposed [index](HassePairedViews.lean)
-recovers the configurations before and after any paired instruction,
-including the transition to halt. On the empty input
-[Python](#direct-access-to-both-configurations) checked 55,746,639
+**Tranche 75 is PARTIAL, UNVERIFIED.** The proposed [search](HassePairedSelect.lean)
+locates any occurrence of a chosen sequence of stack operations
+and links it to the [two configurations](HassePairedViews.lean) of that step.
+On the empty input [Python](#joining-the-last-two-arithmetic-rows) checked 57,979,136
 distinct positions individually, some from calculated row states.
 A complete Lean run and individual observation of every step remain open.
 The coordinator's
@@ -2159,6 +2159,70 @@ and $p$. In full mode it would also read the 94 caller steps in
 reverse order. The [verification record](../../../VERIFY-187.md#tranche-74-direct-access-to-both-configurations)
 lists pending checks. A pointwise specification alone gives no
 execution receipt for issuing every instruction individually.
+
+## Selecting stack operations by rank
+
+An action word records which bits a step reads and writes. It omits
+the stack names. A forward column and a rewind can have identical
+words. To tell them apart, [pair each word with its control label](HasseViewTags.lean)
+and follow the branches of the instruction tree. This recovers the
+ordered addresses, including keys on which a read failed. The
+[proposed observer](HassePairedTags.lean) assigns a natural number
+to each label and addressed path. It preserves the affine lengths
+of the bands and counts even the steps to which it assigns zero.
+
+Suppose we want occurrence $j$ of a particular tag, numbered from
+zero. Filter the bands by that tag. The [vertical search](HasseTileSelect.lean)
+bisects the row range using the areas of the filtered bands.
+Within the row, the [horizontal search](HasseRowSelect.lean) skips
+every band that fails the test and subtracts matching lengths from
+the remaining rank. To obtain the original step number it adds the
+lengths of **all** preceding bands and rows. A missing tag has no
+occurrence even at rank zero.
+
+The proposed [correspondence](HassePairedSelect.lean) gives a unique
+rank for every matching absolute position and identifies the compiled
+transition there. A [streaming survey](HasseTagSurvey.lean) keeps
+one tally and one search state per request. It uses the increase
+in each tag count to skip whole tiles. Only a hit needs a row search.
+A zero count for a violation tag would exclude that violation at
+every step of the single-step log.
+
+The [transfer check](HasseColumnTags.lean) distinguishes the sample
+unit and the Lagrange unit. Each uses one set of four stack addresses
+in the forward direction and the reverse transfer on rewind. The
+operand bit must survive both directions. The rewind must also copy
+the result bit. The [Python predictions](check_address_tags.py)
+use the recorded wiring and dispatch positions. At width
+$W=2{,}329{,}680{,}994{,}297{,}496$, the 49 sample divisions give
+$98W^2$ columns in each direction. The 4,949 products and one final
+division give $4951W^2$ per direction. Failed reads separate successive
+scans, so the predicted number of runs of equal tags, including the
+other steps, is $1+2\cdot10098W$. The Lean execution of this check
+is pending.
+
+### Joining the last two arithmetic rows
+
+For a negative factor $x$, after consuming all but two bits, the
+unsigned prefix is $2^{W-2}+\lfloor x/4\rfloor$. Multiplying by
+$y$ changes only the two highest bits relative to
+$\lfloor x/4\rfloor y$ modulo $2^W$. The [Python replay](check_penultimate_rows.py)
+starts with this calculated accumulator. In a division of $x$ by
+itself the prefix is still smaller than the divisor, so the quotient
+stack contains $W-2$ zeros. The reader issues the significant low
+columns, the four high columns and the boundary tests individually.
+It checks the constant interiors in groups. On return, all six tapes
+must equal the calculated last-row inputs.
+
+| Stop | Penultimate rows | New individual positions | Distinct individual positions to date |
+| --- | ---: | ---: | ---: |
+| Two terms | 251 | 44,575 | 4,277,243 |
+| First halt | 4,999 | 2,232,497 | 57,979,136 |
+
+The [Lean driver](../../../lean/HasseCoverChecks.lean) would reach
+the penultimate dispatch on the live stacks and continue into the
+last row. The [verification record](../../../VERIFY-187.md#tranche-75-selecting-stack-operations-by-rank)
+distinguishes these pending checks from the Python replays.
 
 ## Near-optimal jump score histograms
 
