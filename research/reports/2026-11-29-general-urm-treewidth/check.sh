@@ -984,6 +984,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDecisionUniform \
         URMRosterMask \
         URMRosterSide \
+        URMRosterPulse \
+        URMRosterTarget \
+        URMRosterDensity \
         URMFeedTag \
         URMFeedRow \
         URMFeedPair \
