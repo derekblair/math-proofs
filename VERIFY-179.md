@@ -1,8 +1,59 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 80 · PARTIAL · Lean UNVERIFIED.** The long-row source excludes (7,18,43) at 128 edges. The sparse lists now have **1,380** scalar combinations at 126–130 edges, or **1,374** with §§263–264. Exact deletion counts apply to all 32 remaining combinations with seven excess marks. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
+**Tranche 81 · PARTIAL · Lean UNVERIFIED.** The new source excludes (6,14,48) at 126 edges. The sparse test has **1,379** scalar combinations at 126–130 edges, or **1,373** with §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-80) · [Checks](preprints/erdos151-h13/checks/README.md#seven-blanks-at-128-edges)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-81) · [Checks](preprints/erdos151-h13/checks/README.md#six-triples-at-126-edges)
+
+## Tranche 81 (2026-12-28)
+
+The initial fetch and hard reset reached PR head `4e910753228f` and the worktree was clean before edits. No Lean invocation, build, installation or PDF render ran on xanthe. RamseyBlock19E37, RamseyBlock19E38 and Pack modules are unchanged. PR #179 remains a draft.
+
+### Six triples and eight doubles
+
+* In `41cb513205` the [profile](lean/MathProofs/Erdos151/RamseyHighSixProfile.lean) uses equality of degree caps at 126 edges when s + t = 54 and s + 2t + p = 74. Closed deletions require 2n + j ≥ 5 on triples, ≥ 4 on doubles and ≥ 3 elsewhere, where n and j count triple and double neighbors. The [degree sums](lean/MathProofs/Erdos151/RamseyHighSixMass.lean) M on triples and N on doubles satisfy 22 + N ≤ 4M. The profile still applies at (7,13,47) and (8,12,46).
+* At 48 incidences every row has eight entries. In `5e4665038d` the [two-partition bound](lean/MathProofs/Erdos151/RamseyHighSixRows.lean) forces at least two vertices outside any two partitions. In `157a9d1b5f` the [bounds for repeated sides](lean/MathProofs/Erdos151/RamseyHighSixSides.lean) leave blocks of size four or six among the large blocks. In the [single block](lean/MathProofs/Erdos151/RamseyHighSixOneBlock.lean) case six edges would be needed between crossing and fitting doubles, with room for four.
+* In `813c580aa9`, blocks of size at most three force a [matching](lean/MathProofs/Erdos151/RamseyHighSixMatching.lean) of triples with distinct labels. A double seeing at least three triples [separates all doubles](lean/MathProofs/Erdos151/RamseyHighSixDoubleSplit.lean) into a pair of marks and its complement. The [restricted rows](lean/MathProofs/Erdos151/RamseyHighSixSlots.lean) need 39 entries but allow only 38.
+* In `cd3d3d4b3d` the two triples outside the four-vertex block would [need nine doubles](lean/MathProofs/Erdos151/RamseyHighSixIsolated.lean) if nonadjacent. In `113d8bf562` an [edge between them](lean/MathProofs/Erdos151/RamseyHighSixEdge.lean) forces a double missing all triples and at least four other doubles. It needs four double neighbors but has at most three. The [reduction](lean/MathProofs/Erdos151/RamseyHighSixLimits.lean) includes this exclusion and the tight profile. Commit `11a74b1a08` qualifies names and scopes proof budgets for the larger counts.
+
+### Remaining formal tests in tranche 81
+
+For K₄-free hosts of order at least 63 satisfying H13, `Erdos151.bound_from_high_six_limits` requires `GapPocketTest`, `MarkSums.SparseAfterHighSix`, `MarkSums.EndpointAfterQuadReach` and `MarkSums.EndpointTest 132 MarkSums.deep132`. Both searches of §255 remain external. The group argument of §386 remains written only.
+
+| Edges | Tranche 80 | Removed (t,p,s) | Tranche 81 | With external exclusions |
+| ---: | ---: | --- | ---: | ---: |
+| 126 | 401 | (6,14,48) | 400 | 399 |
+| 127 | 387 | None | 387 | 385 |
+| 128 | 304 | None | 304 | 302 |
+| 129 | 197 | None | 197 | 196 |
+| 130 | 91 | None | 91 | 91 |
+| Sparse total | 1,380 | One combination | 1,379 | 1,373 |
+| 131 | 30 | None | 30 | 28 |
+| 132 | 3 | None | 3 | 3 |
+
+These are counts of combinations satisfying necessary conditions. The last column includes six sparse exclusions from §§263–264 and two at 131 edges from §§192–195.
+
+### Tranche 81 replay evidence
+
+With Python 3.14.4 and assertions enabled, the [preceding 29 commands](#tranche-80-replay-evidence) reproduced their recorded SHA-256 digests of stdout. The new [independent check](preprints/erdos151-h13/checks/README.md#six-triples-at-126-edges) in `7d5c0e31a7` also passed. Lean imports no replay results.
+
+| Command | SHA-256 of stdout |
+| --- | --- |
+| [`python3 -IB high_six.py`](preprints/erdos151-h13/checks/high_six.py) | `82c2a7a6e29898486588a5dd6d4f477b432229a4a3cc7e46bf12f39322364a9e` |
+
+The check enumerates 177,100 triple multisets in 410 orbits. Only 36 representatives allow three or more edges. Adjoining eight doubles gives 11,511,720 lists. Potential neighbors suffice at every triple for 686,396 lists. Of these, 1,380 pass the row tests. Across those lists there are 390,425 choices of triple edges. None passes all local demands, pair bounds and the bound on N. This count of lists is independent of the count of sparse scalar combinations.
+
+### Pending coordinator verification for tranche 81
+
+**Lean UNVERIFIED.** On bakkie use the project pins and Lean `-M49152`, one build per worktree. Include `MathProofs.Erdos151.RamseyHighSixLimits`, the [preceding audit](#pending-coordinator-verification-for-tranche-80) and [earlier targets](#pending-coordinator-verification-for-tranche-54). Retain the fresh build log, timings, peak memory and exit codes. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms` with private dependencies. Only `propext`, `Classical.choice` and `Quot.sound` are admissible.
+
+The static scan of 2,229 family modules found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. The 16 new modules have balanced delimiters. The family import closure of RamseyHighSixLimits includes all 16 and the 2,168 modules reached by RamseySevenRoomLimits. Elaboration, resource use, kernel acceptance and the axiom audit remain pending.
+
+* In `Erdos151.MarkSums.HighSix` include `profile`, `Profile.costs` and `Profile.two_hits`. In `Full` audit `escape`, `fit_bound`, `joint`, `three_need`, `shapes`, `cross_count`, `no_one`, `cover_mass`, `small_mass`, `matching`, `missing`, `double_split`, `large_block`, `off_rest`, `isolated`, `fit_both`, `diagonal`, `two_cells`, `edge` and `impossible`, including their dependencies.
+* Audit `Erdos151.MarkSums.SparseAfterHighSix.reduce` and `Erdos151.bound_from_high_six_limits` with all four hypotheses.
+
+### Tranche 81 manuscripts
+
+Commit `f3a5033cff` extends the [main manuscript](preprints/erdos151-h13/paper.md) and [TeX supplement](preprints/erdos151-h13/active-transfers.tex) through §553. The main paper uses [render.py](preprints/erdos151-h13/render.py) and the supplement is the only tracked TeX file for this preprint. Commit `c1f21f9f22` updates the index, proof map, README and checks. The main source has 275 page blocks, consecutive §§1–553, 42 tables and seven references. The supplement has balanced braces, environments and math delimiters, with 25 references resolving among eleven labels. All 122 local Markdown links on added lines resolve, including 58 section anchors. Both PDFs still cover §403. Coordinator rebuilds through §553 and visual checks of page fit and glyphs remain pending.
 
 ## Tranche 80 (2026-12-28)
 
