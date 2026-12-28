@@ -13,6 +13,35 @@ namespace Erdos151
 namespace MarkSums
 open Frozen TripleBlocks
 
+variable {X : Point → Finset Point} {L : Point → Label}
+
+set_option synthInstance.maxSize 2048 in
+/-- A passing long layer at the floor with at most forty incidences
+has exactly forty. In particular seven or more blanks require 41. -/
+theorem limits126 (long : ∀ a, 6 ≤ (row L a).card)
+    (ok : layerTest 9 6 30 118 134 X L false = true)
+    (m : (∑ x, (X x).card) = 252) (s : (∑ x, (L x).card) ≤ 40) :
+    (∑ x, (L x).card) = 40 ∧ (blank L).card ≤ 6 ∧
+      ((blank L).card = 6 → (once L).card ≤ 18) := by
+  let g := residual_of_layer ok
+  have edge := g.mass_eq.trans m
+  have eq := le_antisymm s (long40_at126 long ok m)
+  refine ⟨eq,?_,ContactPrices.six_nineteen long ok g edge eq⟩
+  have bound := LocalPrices.price_bound long ok g edge (by omega)
+  rcases LocalPrices.forty (of_layer g ok) edge eq bound with small|⟨t,p⟩
+  · exact small
+  exact (SevenPrices.exclude_seven long ok g edge eq t p).elim
+
+set_option synthInstance.maxSize 2048 in
+theorem limits128 (long : ∀ a, 6 ≤ (row L a).card)
+    (ok : layerTest 9 6 30 118 134 X L false = true)
+    (m : (∑ x, (X x).card) = 256) (s : (∑ x, (L x).card) = 40)
+    (t : (blank L).card = 5) : (once L).card ≤ 22 := by
+  by_contra! large
+  let g := residual_of_layer ok
+  have := five_private long ok t
+  exact Five128.exclude40 long ok g (g.mass_eq.trans m) t (by omega) s
+
 def fortyLimits (A : SimpleGraph Point) (L : Point → Label) (m t p s : ℕ) : Prop :=
   pricePass A L m t p s ∧
     (m = 252 → s ≤ 41 →
@@ -35,15 +64,8 @@ theorem SparseAfterFortyLimits.reduce (test : SparseAfterFortyLimits) : SparseAf
     · intro m s
       exact ContactPrices.contact_bound long ok g (g.mass_eq.trans m) s
     · intro m s
-      have edge := g.mass_eq.trans m
-      refine ⟨?_,ContactPrices.six_nineteen long ok g edge s⟩
-      rcases (previous.2 m s.le).2 s with small|⟨t,p⟩
-      · exact small
-      exact (SevenPrices.exclude_seven long ok g edge s t p).elim
-    intro m s t
-    by_contra! large
-    have := five_private long ok t
-    exact Five128.exclude40 long ok g (g.mass_eq.trans m) t (by omega) s
+      exact (limits126 long ok m s.le).2
+    exact limits128 long ok
 
 end MarkSums
 open MarkSums
