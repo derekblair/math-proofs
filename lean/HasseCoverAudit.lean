@@ -487,6 +487,8 @@ import HasseDoubleLanes
 import HasseUnitDivision
 import HasseDivisionSchedule
 import HasseDivisionProbes
+import HasseInteriorRuns
+import HasseScanInterior
 import HasseDivisionGap
 import HasseDivisionUnion
 import HasseDivisionLanes
@@ -962,6 +964,8 @@ open Lean
     `HasseUnitDivision,
     `HasseDivisionSchedule,
     `HasseDivisionProbes,
+    `HasseInteriorRuns,
+    `HasseScanInterior,
     `HasseDivisionGap,
     `HasseDivisionUnion,
     `HasseDivisionLanes,
@@ -5239,3 +5243,9 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Probes.prediction
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Probes.first
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Probes.sizes
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Interior.unpack_encode
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Interior.at_step
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Interior.compiled
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Interior.individual
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Interior.complete
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Interior.sample_compiled

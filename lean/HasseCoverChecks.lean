@@ -66,6 +66,7 @@ import HasseStrictObservation
 import HasseGuideObservation
 import HasseConstantSpan
 import HasseDivisionGap
+import HasseScanInterior
 import HasseEventStop
 import HasseEventHalt
 import HassePairedWordRuns
@@ -3039,6 +3040,31 @@ def reportOrder (ps : List ColumnPass) (w steps : ℕ) : IO Unit := do
     base := p.stop w
   IO.println s!"PairedOrder halt {steps} gap {steps-base}."
 
+/-- Recheck the entire interval after each probe. Its right endpoint
+is the first instruction of the failed-read window. This run does not
+extend the individual ledger. -/
+def reportInterior {I : Input} (post : Observed I) (k lo hi depth start i scan : ℕ)
+    (sample : Bool) : IO Unit := do
+  let some gap := Interior.readGap post lo hi 65536
+    | throw <| IO.userError s!"scan interior failed at {lo}"
+  let runs := Interior.encode gap.parts
+  let direct := (post.seek depth (hi-lo)).state
+  let reached := gap.next.state
+  let some l := direct.pc | throw <| IO.userError s!"halt inside scan at {hi}"
+  unless reached.pc.any (Segment.pairedMatch.same l) && direct.acc.steps == hi &&
+      reached.acc.runs == direct.acc.runs &&
+      decide (∀ key, read key reached.stacks = read key direct.stacks) do
+    throw <| IO.userError s!"scan did not rejoin the window at {hi}"
+  unless sample == decide (k < 196) do
+    throw <| IO.userError s!"wrong division sample phase at {lo}"
+  if sample then
+    unless lo == DivisionGaps.Probes.lo k && hi == DivisionGaps.Probes.hi k &&
+        start == DivisionGaps.Probes.start k && i == DivisionGaps.Probes.index k &&
+        scan == DivisionGaps.Probes.phase k && runs == [(793,hi-lo)] do
+      throw <| IO.userError s!"sample interior disagrees with the local row at {lo}"
+  let words := String.intercalate "," (runs.map fun (z,n) => s!"{z}*{n}")
+  IO.println s!"PairedInterior {k} {lo} {hi} {words}."
+
 /-- The same progression from the header for all phases. Peek 4096
 instructions into an uncut band, then actually issue that instruction.
 The first read tells us which tape will be exhausted. Its current
@@ -3102,13 +3128,14 @@ def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ)
     let dir := if forward then "F" else "R"
     IO.println s!"PairedScan {pos} {dir} {z} {failAt} {start} {i} {scan} {csv words}."
     let div := !(read (if sample then slot .g else lag .quo) point.state.stacks).isEmpty
+    let post := (point.observe 1).1
+    reportInterior post k (pos+1) (failAt-radius) depth start i scan sample
     if entering && sample then
       -- Test the entire interior on the live file. This grouped test
       -- makes no change to the list of individually issued positions.
       let t := k/4
       let lo := pos+1
       let hi := failAt-radius
-      let post := (point.observe 1).1
       unless div && k%4 == 0 && decide (t < 49) && w == DivisionGaps.width &&
           start == DivisionGaps.entry t && i == DivisionGaps.row t && scan == DivisionGaps.scan t &&
           lo == DivisionGaps.left t && hi == DivisionGaps.right t &&

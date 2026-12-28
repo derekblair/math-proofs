@@ -1698,6 +1698,48 @@ class ReceiptTests(TestCase):
             result = subprocess.run([exe], input=chr(10).join(data), text=True, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
 
+    def test_interior_digits(self):
+        from itertools import groupby
+        from check_affine import row, seed
+        from check_column_index import Columns
+        from check_scan_interiors import arithmetic, replay
+        count = 0
+        for w in (5, 9, 33):
+            for div, x, y in [(False, x, y) for x in (-7, -1, 0, 5) for y in (-6, -1, 0, 7)] + [
+                    (True, 1, 1), (True, 13, 7), (True, 9, 2)]:
+                c = Columns(div, w, x, y)
+                state = seed(x, y, w)
+                for i in range(w):
+                    state, dense = row(div, state, dense=True)
+                    self.assertEqual(len(dense), c.stride)
+                    for scan in range(4 if div else 2):
+                        base = 1+scan*(w+1)
+                        for a, b in ((0, w), (1, w-1), (w//2, w//2+1)):
+                            digits = [z for z, n, _ in dense[base+a:base+b]]
+                            want = tuple((z, len(list(g))) for z, g in groupby(digits))
+                            self.assertEqual(arithmetic(c, i, scan, a, b), want)
+                            if x >> (w-i) in ((0,) if div else (0, -1)):
+                                self.assertEqual(replay(c, i, scan, a, b), want)
+                            count += len(digits)
+        self.assertEqual(count, 44*sum(w*(2*w-1) for w in (5, 9, 33)))
+
+    def test_interior_receipts(self):
+        from check_scan_interiors import predictions, records
+        check = driver["check_interiors"]
+        rows = list(predictions(False))
+        self.assertEqual(len(rows), 600)
+        self.assertEqual(sum(b-a for a, b, _ in records(False)), 729596885063165445)
+        check("\n".join(rows), full=False)
+        index = next(i for i, row in enumerate(rows) if "," in row)
+        head, runs = rows[index][:-1].rsplit(" ", 1)
+        parts = runs.split(",")
+        parts[0], parts[1] = parts[1], parts[0]
+        reordered = [*rows[:index], head+" "+",".join(parts)+".", *rows[index+1:]]
+        for bad in (rows[1:], rows+rows[:1], rows[::-1], reordered,
+                    [rows[0].replace("793*", "794*"), *rows[1:]]):
+            with self.assertRaises(ValueError):
+                check("\n".join(bad), full=False)
+
     def test_live_div_gaps(self):
         from check_div_receipts import predictions
         check = driver["check_div_gaps"]
