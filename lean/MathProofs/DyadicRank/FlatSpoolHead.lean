@@ -66,14 +66,10 @@ theorem poke_spec (x : Word 1) (i : ℕ) (b : Bank) :
     (poke x i b.toList).1 = (b.setIfInBounds i x).toList ∧
       (poke x i b.toList).2 ≤ price b.size := by
   obtain ⟨he,hc⟩ := poke_list x i b.toList
-  refine ⟨he.trans ?_,?_⟩
-  · by_cases hi : i < b.size
-    · simp [Array.setIfInBounds,hi]
-    · have hl : b.toList.length ≤ i := by simpa using not_lt.mp hi
-      rw [List.set_eq_of_length_le hl]
-      simp [Array.setIfInBounds,hi]
-  · rw [hc]
-    simp only [Array.length_toList,price]
-    split <;> omega
+  rw [Array.toList_setIfInBounds]
+  refine ⟨he,?_⟩
+  rw [hc]
+  simp only [Array.length_toList,price]
+  split <;> omega
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool

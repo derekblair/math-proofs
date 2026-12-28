@@ -1,9 +1,9 @@
-"""Bounded one-head tape checks. Only symbol tests, writes and moves are priced."""
+"""Bounded one-head tape checks. Count symbol tests, writes, moves and guard columns."""
 from collections import Counter, deque
 from itertools import product
 
-from check_flat import need
-from check_inplace import InPlace
+from check_flat import need, reserve
+from check_inplace import InPlace, span
 from check_pages import width
 from check_relocate import check_page
 from check_slab import bits
@@ -90,8 +90,9 @@ def primitives():
 
 class Spool:
     """Run the two surveys, overlapping moves and edits using tape operations."""
-    def __init__(self):
+    def __init__(self, port=None):
         self.tape = Tape()
+        self.port, self.columns = port, 0
         self.m = self.c = self.d = self.base = 0
 
     def length(self, i):
@@ -113,6 +114,13 @@ class Spool:
         t = self.tape
         gap, live = self.survey()
         m, c = max(self.m, gap+1), max(self.c, live+w)
+        if self.port is not None:
+            end, columns = reserve(self.port, 0, m, c)
+            self.columns += columns
+            assert columns == (2*m.bit_length()+2)*self.port
+            if end is None:
+                return None
+            assert end == span(m, c)
         if (m, c) != (self.m, self.c):
             d = c.bit_length()
             t.grow(m*d+c)
@@ -171,12 +179,45 @@ def history(ops, stats):
         image = b''.join(bits(w, d) for w, _ in words)+b''.join(bits(x, w) for w, x in words)
         assert ref.ram[:len(image)] == image
         allowance = h*(4*f+3*m*d+2*c)
-        bound = (3*f+2)*allowance+4*f*h
-        assert ref.probes <= allowance and t.growth <= 4*f*h
+        bound = (3*f+2)*allowance+3*f*h+f
+        assert ref.probes <= allowance and t.growth <= 3*f*h+f
         assert t.work <= (3*f+2)*ref.probes+t.growth <= bound
         stats['prefixes'] += 1
     stats.update(histories=1, probes=ref.probes, growth=t.growth, work=t.work, bound=bound)
     return pool
+
+
+def finite():
+    """Compare the capped tape against each successful prefix of the uncapped tape."""
+    stats = Counter()
+    for ops in product(((1, 1), (4, 10), (8, 233), 0, 1, 2**64), repeat=4):
+        f = span(*need(ops))
+        for a in range(7):
+            cap = (1 << a)-1
+            pool, ref = Spool(a), Spool()
+            t, h = pool.tape, len(ops)
+            ok = True
+            for j, op in enumerate(ops, 1):
+                z = span(*need(ops[:j]))
+                if isinstance(op, tuple):
+                    before = bytes(t.right), t.writes, t.growth, pool.m, pool.c
+                    got = pool.insert(*op)
+                    assert (got is None) == (z > cap)
+                    if got is None:
+                        assert before == (bytes(t.right), t.writes, t.growth, pool.m, pool.c)
+                        ok = False
+                        break
+                    assert got == ref.insert(*op)
+                else:
+                    assert pool.drop(op) == ref.drop(op)
+                assert len(t.right) == z <= cap and t.right == ref.tape.right
+                assert t.work == ref.tape.work
+            assert ok == (f.bit_length() <= a) and not t.left
+            limit = h*(2*h.bit_length()+2)*a
+            assert pool.columns <= limit
+            assert t.work+pool.columns <= h*((3*cap+2)*7*cap+4*cap)+limit
+            stats.update(successes=ok, refusals=not ok, columns=pool.columns)
+    return stats
 
 
 def signed():
@@ -208,6 +249,7 @@ def main():
                  2, (2, 3), 0, 1, 2, 2**64+1, (2*w+3, 7)], stats)
     assert stats['reuse'] and stats['widen'] and stats['missed_drops']
     print('tape histories', dict(stats))
+    print('capped runs', dict(finite()))
     example = Counter()
     pool = history([(2, 1), (5, 21), 0, (4, 12)], example)
     assert len(pool.tape.right) == 17 and example['probes'] == 134
