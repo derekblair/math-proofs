@@ -26,9 +26,8 @@ private theorem first_saved (I : Input) :
   cases he : pairedLog I with
   | nil =>
     rw [he] at links
-    change cfg (some .header) (slots (encodeInput I) [] [] []) =
-      cfg none (slots [] [] [] (encodeCount (count I))) at links
-    cases links
+    have dead := congrArg (fun c : Config Bus (Label pairedBody.Lbl) => c.l) links
+    cases dead
   | cons e es =>
     rw [he] at links
     exact ⟨e, rfl, links.1⟩

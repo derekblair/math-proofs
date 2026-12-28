@@ -6,7 +6,7 @@ destination to a requested hidden edge has to be executed. -/
 namespace HasseCounting.Stack.Replay.Restore
 open Projection
 
-variable {K L E : Type} [DecidableEq K]
+variable {K L E : Type}
 
 abbrev Origin (K L : Type) := Option (Config K L) × ℕ
 
@@ -27,7 +27,7 @@ private theorem skip_more (a : Origin K L) (s : Option (Edge K L)) (n : ℕ) :
       change (a.1, a.2 + 1 + (n+1)) = (a.1, a.2 + (n+1+1))
       rw [show a.2 + 1 + (n+1) = a.2 + (n+1+1) by omega]
 
-variable (P : Program K L) (keep : E → Option (Edge K L))
+variable [DecidableEq K] (P : Program K L) (keep : E → Option (Edge K L))
 
 def resolve (a : Origin K L) : Option (Config K L) :=
   (flip bind (Turing.TM2.step (fun i => compile (P i))))^[a.2] a.1
