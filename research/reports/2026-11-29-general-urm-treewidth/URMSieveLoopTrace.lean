@@ -26,7 +26,7 @@ theorem scan (h : Head) (u : Reader) (a c : Bool) :
     have tr := Path.cons go (part.join tail)
     have num : 1+(13*u.acc.live.length+2+(bs.length*(13*u.acc.live.length+3)+1)) =
         (b::bs).length*(13*u.acc.live.length+3)+1 := by
-      rw [List.length_cons,Nat.succ_mul]
+      rw [List.length_cons,Nat.succ_mul bs.length]
       omega
     rw [num] at tr
     refine ⟨3+(p+q),tr,?_⟩
