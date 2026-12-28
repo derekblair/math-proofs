@@ -20,7 +20,9 @@ theorem subtract_eq (x y : Bus d) :
   simp only [subtract,emit_spec,List.append_nil,List.length_ofFn,
     duplicate_eq,sumPass_eq,choose_eq,outputWord_eq,balance,invert,
     ripple_gates,selectBus,id,passFee,forkFee]
-  congr 2 <;> omega
+  congr 1
+  · congr 1 <;> omega
+  · omega
 
 def addOffset (a : Bool) (x y : Bus d) : Output (Bus d) × ℕ :=
   let u := emit [] (List.ofFn x)
@@ -33,7 +35,9 @@ theorem addOffset_eq (a : Bool) (x y : Bus d) :
     addOffset a x y = (offset a x y,18*d+2) := by
   simp only [addOffset,emit_spec,List.append_nil,List.length_ofFn,
     sumPass_eq,outputWord_eq,offset,mask,add, ripple_gates,id,passFee]
-  congr 2 <;> omega
+  congr 1
+  · congr 1 <;> omega
+  · omega
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.subtract_eq

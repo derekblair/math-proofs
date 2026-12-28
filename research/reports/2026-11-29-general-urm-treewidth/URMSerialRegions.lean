@@ -37,7 +37,7 @@ theorem region_flag (k : ℕ → Bool) (j : ℕ) :
 theorem region_field (m : ℕ) (x : Bus (width m)) (j : ℕ) (h : j < m+1) :
     region (paddedBits x) 0 ((m+1)*(j+1)) =
       region (paddedBits x) 0 ((m+1)*j) ++ List.ofFn (fields m x j) := by
-  rw [Nat.mul_succ,region_add,fields,dif_pos h] <;> rfl
+  rw [Nat.mul_succ (m+1) j,region_add,fields,dif_pos h] <;> rfl
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.region_add
