@@ -2103,6 +2103,33 @@ laws and a [uniform bound](URMDecisionUniform.lean) on these
 accounts. Each outer transition still invokes subroutines.
 The production cost is in the separate earlier account.
 
+### Cell arithmetic on tape heads (PARTIAL, Lean UNVERIFIED)
+
+The [evaluator](URMDecisionSwitch.lean) now computes the product
+and competing cell on the split input heads before either switch.
+The [score passes](URMMillScores.lean) generate the bias, compare in
+both directions, drain the difference words and apply the bypasses.
+The [histogram passes](URMMillCore.lean) multiply, add independently
+gated inputs and apply both bypasses. A tie admits both contributions.
+
+The [multiplier](URMMillInterpreter.lean) uses six heads. Each
+[action](URMMillAtom.lean) is one dispatch, pop, push or two-input
+gate. A [fixed list](URMMillTable.lean) of 749 command occurrences
+covers every prefix, independently of the two widths. On $u$ and
+$v$ bits the result is the low $u$ bits of the product, at cost
+$33uv+23u+14v+10$. The [peak](URMMillBounds.lean) counts live and
+vacated cells. It fits the initial cells plus $3u+v$, including
+pauses inside an addition. No step limit is supplied.
+
+Write $k=(m+1)^2$ for the histogram width and $s=n+1$ for the
+score width. Both outputs together cost $C=33k^2+164k+297s+83$.
+The [separate sum](URMMillTotal.lean) counts $rC$ for $r$ blocks
+on any bank, including skipped blocks. The solver bound now
+includes $(m+1)rC$ on acceptance and zero on rejection. This
+[fits twice the old serial invoice](URMMillInvoice.lean), which
+is also retained. Only the multiplier has this new elementary
+trace. Other passes use the earlier grouped charges.
+
 The full bit-time proof remains written only. Open costs include
 other field transfers, physical access to other stacks and remaining reader buffers,
 routing dimension words to writers, generating the port layouts
@@ -2120,8 +2147,8 @@ indexing, the full-plan sign comparison, generated row transfers
 and instruction count recovery, followed by input-derived timers,
 marker moves, storage bounds at instruction boundaries, six
 delivery traces, the raw word session, persistent file access,
-selector control, paired passes, three session counters and
-the outer interpreter. The
+selector control, paired passes, three session counters, the
+outer interpreter and the separate arithmetic account. The
 coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending.
 
@@ -2139,6 +2166,12 @@ same 26 named sessions with stepped selections. The counters
 totalled 589,314,516, 12,431,784 and 23,306 against
 $p=1{,}494{,}251{,}170$. Adding the delivery charges gave
 483,551,631,450 before the 140 outer transitions.
+The [multiplier audit](urm-mill-audit.py) generated the command
+table and checked 16,129 products at independent widths through
+six against integers. Both cell outputs matched in 2,534 program
+blocks and 6,056 named blocks. In the named sessions the
+arithmetic cores cost 59,129,456, including 40,835,632 for
+multiplication. This excludes the three counters above.
 The [verification record](../../../VERIFY-197.md) lists checks
 and limits, including the shared arithmetic and references.
 

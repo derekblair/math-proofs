@@ -3616,7 +3616,7 @@ $$
 Allow six for the pops, two for a push, one for dispatch
 and five for the return. Each failed right observation saves
 two units. A zero enters the same logic at that position.
-The [seven settings](URMDecisionMode.lean) cover set, clear,
+The [seven decision and switch settings](URMDecisionMode.lean) cover set, clear,
 both switch settings, subtraction and both masked additions,
 with gate costs $1,2,3,3,6,6,6$.
 
@@ -3697,6 +3697,126 @@ weight and mask hypotheses are unchanged. These transitions
 invoke entire subroutines. A complete trace of individual bit
 operations for the whole solver remains open.
 
+### The six-head product (PARTIAL, Lean UNVERIFIED)
+
+The [controller](URMMillControl.lean) begins with a $u$-bit base $X$
+and a $v$-bit multiplier $Y$, both low bit first. Four heads have
+empty live sides. All six free sides may contain stale bits.
+[Reverse the multiplier](URMMillSegment.lean) onto a digit head.
+[Seed the accumulator](URMMillReturn.lean) by moving each base bit
+to the saved head and pushing a zero on the output scratch head.
+Turn both back together, restoring the base and giving $Z=0$.
+
+For each high-first digit $b$, sweep the base and accumulator
+low bit first. Keep two carries $h,l$, initially zero. A column
+reads $x,z$ and evaluates
+
+$$
+(a,h')=\operatorname{adder}(z,z,h),\qquad
+(t,l')=\operatorname{adder}(a,b\land x,l).
+$$
+
+Push $x,t$ to scratch. The [row induction](URMMillRow.lean)
+matches the two ripple sums with arbitrary initial carries.
+Discard final carries and turn both heads back. This gives
+$Z'=(2Z+bX)\bmod 2^u$. The [product induction](URMMillProduct.lean)
+leaves an arbitrary suffix on the digit tape, so the low bit
+can wait there throughout the high part. After the last test
+drain the base. Only the accumulator remains live. The result
+agrees with the packed histogram product at width $(m+1)^2$.
+
+| Phase | Dispatches | Work before dispatch |
+|---|---:|---:|
+| Reverse the multiplier | $v+1$ | $5v+1$ |
+| Seed and return | $2u+2$ | $17u+2$ |
+| Pick a digit, add and return, per digit | $2u+3$ | $31u+5$ |
+| Last digit test and base release | $u+2$ | $3u+2$ |
+
+The [command generator](URMMillCode.lean) emits a pop, push,
+gate or exit to a dispatch state. [An action](URMMillAtom.lean)
+costs three for a successful pop, one for an empty test, two
+for a push and one for a gate or dispatch. Exits identify the
+next dispatch. Each column uses two pops, two pushes and eleven
+gates. Each return position uses two pops and two pushes.
+The [trace](URMMillTrace.lean) adds $2uv+3u+4v+5$ dispatches
+to $31uv+20u+10v+5$, for
+$P(u,v)=33uv+23u+14v+10$. At equal positive widths this fits
+the earlier product transfer allowance.
+
+[Enumerate](URMMillCatalog.lean) all three outcomes of a pop.
+Both gate operands are already fixed at a command, so the
+gate has one successor. Counting repeated exits and branches
+gives 6 commands for reversal, 8 for seeding, 22 for return,
+4 each for digit selection and cleanup, 1 for halt and 88
+for each of eight digit and carry settings. This [list of 749
+occurrences](URMMillTable.lean) contains the [current command
+at every prefix](URMMillFinite.lean). The interpreter dispatches
+directly. It never scans this certificate or reads a width.
+
+For [termination](URMMillOrder.lean), let $i,j$ be the remaining
+source and digit lengths. The first rank is $3i+2j+4$ during
+reversal, $2j+3$ during seed, addition and return, $2j+2$ at
+the digit test, one during cleanup and zero at halt. Break ties
+in a forward pass by twice the unread base length plus the saved
+length plus one. Use the saved length on return and the remaining
+base length during cleanup. For an elementary command use
+[the next dispatch](URMMillFuture.lean) to read this rank pair
+and append the work to reach it. The pair drops on dispatch.
+Inside a group the pair stays fixed and the work drops.
+The [elementary interpreter](URMMillInterpreter.lean) agrees
+with the [grouped run](URMMillRun.lean) on the final state and
+returns the combined price. Both ranks are confined to proofs.
+
+[Reserve](URMMillCapacity.lean) $v$ cells on each multiplier
+head and $u$ on each other head, retaining larger existing
+capacities. The multiplier live lengths sum to at most $v$.
+The base and saved lengths sum to at most $u$, the pending
+output length is at most the saved length, and the accumulator
+length is at most the live base length until cleanup.
+These [invariants](URMMillSpace.lean) keep each push within the
+reserve. Occupied cells, including the free sides, [never
+decrease](URMMillPeak.lean). Thus the [peak](URMMillBounds.lean)
+at every elementary action fits the starting cells plus $3u+v$,
+or $4u+2v$ on fresh heads. This is local to one multiplication.
+
+### Both cell outputs (PARTIAL, Lean UNVERIFIED)
+
+The [paired reader](URMMillPasses.lean) also performs plain
+addition for $19s+2$ on $s$ bits and addition with two independent
+enables for $21k+2$ on $k$ bits. The [score computation](URMMillScores.lean)
+uses $s=n+1$. Each operand has four forks. Two additions with
+a last-position fork between them supply the biased sum.
+Two comparisons retain the carries and drain the differences.
+Three switches select the larger score and apply both bypasses.
+With $k=(m+1)^2$ these [costs](URMMillCore.lean) are
+
+$$
+\begin{aligned}
+9F(s)+2(19s+2)+2(23s+3)+3(17s+2)&=297s+43,\\
+4F(k)+P(k,k)+(21k+2)+2(17k+2)&=33k^2+164k+28.
+\end{aligned}
+$$
+
+The second line covers both histogram results. A tie enables
+both summands. Two flag pops, two gates and two pushes add
+twelve. Thus $C=33k^2+164k+297s+83$ is the cost of both
+outputs on the split ports, even when the bypass wins.
+The [block observation](URMMillObserve.lean) uses the actual
+input pins after the preceding steps. The [sum](URMMillTotal.lean)
+over $r$ blocks is $rC$ on any program and bank with these
+clocks. The terminal pin uses no core. For any sequence of
+$m+1$ banks this gives $(m+1)rC$ on acceptance, and the
+empty sequence costs zero on rejection.
+
+This is a separate account in the [uniform bound](URMDecisionUniform.lean).
+The three counters remain unchanged. The [comparison](URMMillInvoice.lean)
+uses $C\le2(60k^2+155k+260s+83)$, giving at most twice the earlier
+serial invoice. Retain the entire previous sum $R$ of recovery,
+preparation and invoice terms. The charge before delivery fits
+$20p+3+3R\le21(p+R)+5$, with the previous amplification.
+The other core passes are still grouped. Their interfaces hand
+off live words and make no global claim about reusable storage.
+
 A unit per visit remains. The counts assume free constants,
 fixed port layouts and wiring. Open costs include other field
 transfers, remaining reader buffers, physical access to the other stacks,
@@ -3716,7 +3836,8 @@ the conditioned bank and packed field pass through indexing,
 generated frame commands, recovery of the program extent,
 renewable timers, bank updates, instruction boundary storage,
 persistent file access, selector control, paired passes, three
-session counters and the outer interpreter.
+session counters, the outer interpreter, the elementary product
+and the separate arithmetic charge.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
@@ -3817,7 +3938,7 @@ bypass and 3,834,400 for 12,112 switches.
 
 The [decision replay](urm-decision-audit.py) checked 13,454
 paired passes with independent lengths through four in all
-seven settings and both initial carries. There were 4,340
+seven decision and switch settings and both initial carries. There were 4,340
 short right words and 4,340 with suffixes. Separate tests
 included 889 marker moves, 120 with padding, 9,362 mask
 updates, 5,461 subtractions with 127 equal pairs and 10,922
@@ -3843,6 +3964,26 @@ The final three work entries before the total sum to 601,769,606,
 the sum of all three counters. The audit shares the assembler,
 probe arithmetic and reference answers. Long transfers still
 use logical addresses.
+
+The [product replay](urm-mill-audit.py) generated the 14 roots
+and 749 command occurrences. All 16,129 products through six
+bits on each input agreed with integer arithmetic modulo the
+output range. These included 10,668 unequal widths, 253 empty
+operand cases and 12,525 overflows. The test checked occupancy
+at every action with stale cells, retaining scratch across calls.
+
+| Sample | Products | Dispatches | Gates | Actions including dispatch | Product work | Core work |
+|---|---:|---:|---:|---:|---:|---:|
+| Independent widths | 16,129 | 1,475,711 | 4,533,804 | 10,447,414 | 16,779,460 | — |
+| Arbitrary and assembled programs | 2,534 | 1,225,036 | 5,526,026 | 11,168,266 | 17,700,912 | 24,854,628 |
+| Named sessions | 6,056 | 2,883,016 | 12,602,656 | 25,724,016 | 40,835,632 | 59,129,456 |
+
+Product work is included in core work. The enclosing tests compared
+both outputs against the older serial arithmetic before checking the
+registers against the integer interpreter. The named runs shared the
+producer, file operations, decision logic and enumeration oracle.
+They used the grouped selector. The 22 acceptances made 62 solves
+including 40 probes. Four rejections issued no core calls.
 
 The [controller replay](urm-ribbon-audit.py) tested 1,890
 setups with edge counts through 129 and precision through
