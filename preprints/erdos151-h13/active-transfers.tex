@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--563}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--573}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -104,7 +104,8 @@ with private groups. Sections 540--553 use the six-triple profile
 at $126$ edges to exclude $(6,14,48)$. Sections 554--563
 exclude the remaining two cases of tight excess six at $126$
 edges by restoring four marks and bounding the overlap between
-two partitions.
+two partitions. Sections 564--573 exclude $(6,17,46)$ at
+$127$ edges by testing four rows on a graph of order $22$.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -5117,7 +5118,7 @@ four common vertices, giving $u=11$. Substitution gives
 $83$ edges and $(t,p)=(6,17)$.
 \end{proof}
 
-\noindent\textbf{Section 386, written consequence.}
+\noindent\textbf{Section 386.} See also Section 564.
 The rows indexed by $P$ each contain the four common entries
 and two vertices of $B$, leaving one and two private entries.
 Write $K=P\cup\{a\}$ and $X=\{a,b\}$. Now orient the partition
@@ -8088,4 +8089,152 @@ edges remain $30$ and three, or $28$ and three with Sections
 82 is partial and Lean is UNVERIFIED. All four tests and the
 general problem remain open. Both PDFs await coordinator builds
 through Section 563.
+
+\section*{A pair of vertices of degree six (Sections 564--567)}
+
+In the configuration of Section 385 the two marks of $P$ have
+four common entries and two entries each in the square $B$.
+This bounds the corresponding private groups by one and two.
+Choose two marks of the leaf label on a common side of $B$.
+The union of that side and the leaf label has size at most four.
+For either mark, its private vertices together with the two
+leaves and the two copies of the chosen side form an independent
+set on these marks. Section 35 allows at most three private
+vertices there. With the bound of four at each remaining mark
+these bounds sum to $17$, proving equality throughout as in
+Section 386.
+
+\begin{lemma}
+Let $Q$ be triangle-free of order $34$ with independence number
+at most eight. Let $y,z$ be nonadjacent vertices of degree six
+with two common neighbors. Write $Y,Z$ for the sets of neighbors
+exclusive to $y,z$, respectively, and put
+\[
+ H=Q-(N[y]\cup N[z]).
+\]
+A vertex of degree four in $H$ has degree eight in $Q$ and
+meets exactly two members of each of $Y,Z$.
+\end{lemma}
+
+\begin{proof}
+We have $|Y|=|Z|=4$, and $H$ has order $22$ and independence
+number at most six by adjoining $y,z$. Every vertex of $H$ has
+degree at least four there, since a smaller degree would leave
+at least $18$ vertices of independence number at most five.
+
+Take the four rows $N(w)\cap V(H)$ for $w\in Y$. Each is
+independent. Any independent six in $H$ meets at least three
+rows, counting their indices. Otherwise two vertices of $Y$
+and the vertex $z$ extend it to an independent nine.
+The finite calculation in Sections 568--571 shows that each
+vertex of degree four in $H$ must occur in at least two of
+the rows. Applying the same calculation to $Z$ proves the claim,
+since the degree bound in $Q$ is eight.
+\end{proof}
+
+\begin{proposition}
+The long test excludes $(t,p,s)=(6,17,46)$ at $127$ edges.
+\end{proposition}
+
+\begin{proof}
+Take the two leaves $y,z$ of the smaller block in Section 381.
+Each needs at least two double neighbors. The missed double
+$x$ sees neither leaf, leaving three available doubles.
+Thus the leaves share their center and at least one double.
+Section 189 allows just two common neighbors. Hence all three
+available doubles occur in the union of the two neighborhoods.
+
+Now $x$ survives in $H$ and has degree seven in $Q$. It sees
+all three of these doubles by Section 374, so it has degree at
+most four in $H$. The lemma and the minimum degree bound
+exclude this. The private counts of Section 564 are not
+needed for this step.
+\end{proof}
+
+\section*{The finite calculation (Sections 568--571)}
+
+Delete a vertex $x$ of degree four and its neighbors from $H$.
+The resulting core has order $17$ and independence number at
+most five. Its edge count $c$ is at least $38$ by Section 22
+and at most $\lfloor 17\cdot5/2\rfloor=42$. Use the slope
+$a$ of Section 94 to select a further deletion. The pairs give
+the order and edge count after that deletion.
+\[
+\begin{array}{c|c|l|r|r}
+c&a&\text{cuts}&\text{numberings}&\text{cores}\\\hline
+38&5 &(12,20)&0&0\\
+39&7 &(12,20),(11,15)&0&0\\
+40&12&(11,15),(11,16)&30&2\\
+41&10&(12,20),(11,15),(11,16)&29&3\\
+42&13&(11,15),(11,16),(11,17)&14&2
+\end{array}
+\]
+The additional family at $(11,17)$ uses slope four and
+the cuts $(8,10),(7,6),(7,7)$ at independence cap three.
+Here $281$ numberings give $19$ graphs. The script
+\texttt{leaf\_cores.py} reproduces the certificates using
+the extension rule of Section 92.
+
+To recover $H$, the four independent neighbors of $x$ each
+choose an independent set in the core. Their sizes sum to
+at most $20$. Put the four sets in order by size and then
+by mask, allowing equal masks. For each independent set $I$
+of the core, at most $6-|I|$ of the four sets can miss $I$.
+Checking this first on all independent five-sets leaves $71$
+lists. Checking the remaining sets leaves six lists, all on
+the second $40$-edge core. The certificates reproduced by
+\texttt{leaf\_extensions.py} split the first mask into $43$
+intervals across the seven cores. They check the actual
+numbering of each surviving extension.
+
+Now suppose at most one of the four rows from $Y$ contains $x$.
+Extend each row to a maximal independent set of $H$ and remove
+$x$ if newly added. The resulting sets still contain the original
+rows. Encode a set by one bit indicating membership of $x$
+and one bit for each independent six it misses. The four codes
+must have pairwise disjoint supports. For every maximal set
+try its full mask and, when it contains $x$, the mask with $x$
+removed. Check that no code is zero, so repeated codes cannot
+help. Searching successive suffixes yields no four disjoint
+codes, for every degree-four position in each numbering.
+There are ten such positions in all.
+
+The separate replay \texttt{missed\_leaves.py} also chooses
+three rows avoiding the original $x$ before trying every
+maximal set for the fourth row. No triple extends.
+\[
+\begin{array}{c|r|r|r|r}
+e(H)&\text{layouts}&\text{maximal sets}&\text{sixes}&\text{triples}\\\hline
+63&2&246&242&428\\
+64&2&225&221&178\\
+64&2&232&230&261
+\end{array}
+\]
+The last three columns are counts for each layout.
+
+\section*{The two exclusive sets (Sections 572--573)}
+
+Consider the two leaves at $128$ edges with seven triples and
+two doubles as in Section 372. Their common neighbors have
+degrees six and seven. Alternatively take two copies on one
+side of $B$ in Section 384. Their common neighbors have
+degrees six and six. In either case each exclusive neighbor
+has degree eight. The only edges counted twice in the sum of
+the degrees of the ten neighbors are those between $Y$ and $Z$.
+If there are $M$ such edges, then
+\[
+ e(H)=128-13-64+M=127-12-64+M=51+M.
+\]
+Sections 243--244 give $M\ge9$. Adjoining the common neighbors
+to an independent set in $Y\cup Z$ uses only the three marks
+outside the repeated triple. Section 35 bounds the enlarged
+set by six and the original set by four.
+
+After Section 567 the counts for $126$ through $130$ edges
+are $398,386,304,197,91$, totaling $1376$ in source or $1370$
+with Sections 263--264. The endpoint counts are unchanged.
+Both searches of Section 255 remain external. Tranche 83 is
+partial and Lean is UNVERIFIED. All four tests and general
+Erd\H{o}s \#151 remain open. Both PDFs await coordinator
+builds through Section 573.
 \end{document}

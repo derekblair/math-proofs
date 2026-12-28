@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–563 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–573 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -4171,7 +4171,7 @@ Thus s = 46 and M = 9. Equality requires all seven exclusive entries. The two ro
 
 ### 386   The six private counts
 
-Here is a further written consequence. The two rows indexed by P already contain four common entries and two vertices of B each. The remaining entries must be private, giving group sizes one and two. Four marks remain to be counted.
+The two rows indexed by P already contain four common entries and two vertices of B each. The remaining entries must be private, giving group sizes one and two. Four marks remain to be counted. Section 564 gives a second derivation.
 
 Write K as P together with a, and let X = {a,b}. Now reverse the orientation and take J to contain a and one mark of P. The other two cells outside K have sizes one and two, with b in the latter. At a the row contains the center, x and two copies in B, leaving at most four private places. At b the two leaves, x and two copies in B leave at most three. The other two marks outside K occur at both leaves and two copies each in B. Section 317 allows at most four and three private places respectively. These bounds sum with the first two to seventeen, so all are attained.
 
@@ -6091,6 +6091,106 @@ At 126 edges the long test now excludes s + 2t + p = 74 whenever s + t = 54.
 | Total | 1,377 | 1,371 |
 
 The endpoint counts remain as in §553. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# Two vertices of degree six
+
+## The four exclusive neighbors on each side
+
+### 564   The private groups revisited
+
+Here is another derivation of §386. In the configuration of §385 the two marks in P have four common entries and two copies apiece in B. The rows have lengths seven and eight, so their private groups have sizes at most one and two.
+
+Of the three marks carried by the two leaves, two lie together on one side of B. The union of that side and the leaf label has at most four marks. At either of the two marks the private group, both leaves and two copies in B are independent. By §35 these four entries leave at most three private places. The two remaining groups have at most four places each. These six bounds sum to seventeen. Thus every bound is attained.
+
+### 565   Deleting a pair
+
+In a triangle-free graph Q on 34 vertices with independence cap eight, take two nonadjacent vertices y,z of degree six with two common neighbors. Write Y and Z for their respective sets of four exclusive neighbors. Deleting both closed neighborhoods leaves a graph H on 22 vertices of cap six, since y and z can be adjoined to any independent set left.
+
+For each w in Y take its neighbors in H as a row. These four rows are independent sets. Every independent six in H meets at least three of the four rows, counting equal rows separately. Otherwise the six, two vertices of Y and z give an independent nine. The same holds with Y and Z interchanged.
+
+---
+
+# A restriction on the remaining degrees
+
+## The missed double would violate the four-row test
+
+### 566   A necessary condition on H
+
+Every vertex x of H has degree at least four there. A smaller degree would leave at least eighteen vertices of cap five by §22. We prove in §§568–571 that if x has degree four in H, at least two of the four rows in §565 contain x.
+
+Apply this conclusion to Y and Z separately. Since the degree in Q is at most eight, x has degree eight in Q and sees exactly two vertices on each side. In particular, every vertex of H with degree at most seven in Q retains at least five neighbors in H.
+
+### 567   The leaves of the smaller block
+
+Take (t,p,s) = (6,17,46) at 127 edges. Use y and z for the two leaves in §381 and x for the missed double. Each leaf has just one triple neighbor, the center, and needs at least two of the three other doubles by §373. The two leaves therefore share the center and at least one double. By §189 these are their only common neighbors. Thus the leaves together see all three other doubles.
+
+The vertex x survives in H. It has degree seven and sees all three of those doubles by §374. It therefore retains at most four neighbors in H, contrary to §566. This excludes the last four-double case of §380. The six group sizes in §564 are unnecessary for the contradiction.
+
+---
+
+# Seven cores at order seventeen
+
+## Extending each core by a vertex and its four neighbors
+
+### 568   The small graphs
+
+Delete x of degree four and its neighbors in H. The remaining core has order 17 and cap five. Its edge count c is at least 38 by §22 and at most 42 since every degree is at most five. For these five values of c, use the slopes of §94 below. The cuts list the order and edge count after one more deletion.
+
+| Edges | Slope | Cuts | Cores |
+| 38 | 5 | (12,20) | 0 |
+| 39 | 7 | (12,20), (11,15) | 0 |
+| 40 | 12 | (11,15), (11,16) | 2 |
+| 41 | 10 | (12,20), (11,15), (11,16) | 3 |
+| 42 | 13 | (11,15), (11,16), (11,17) | 2 |
+
+For (11,17) at cap four, slope four gives (8,10), (7,6), (7,7). The extension test of §92 numbers 281 surviving lists by 19 graphs there. The five lines above use 73 numberings in all.
+
+### 569   Reconstruct H
+
+The four neighbors of x form an independent set. Each sees an independent set of at most five core vertices. List the four sets by increasing size, breaking ties by mask and permitting repetitions. For each independent set I in the core, its size plus the number of rows missing it is at most six. First test this on all five-sets and then on every independent set.
+
+Using the seven numberings of §568, the first test leaves 71 lists. Six survive the second, all from one core with forty edges. Two have 63 edges in H and four have 64. The search splits the first mask into intervals, with 43 intervals across the seven cores.
+
+---
+
+# Four rows at a vertex of degree four
+
+## A bit for the vertex and one for each independent six
+
+### 570   Preserving membership
+
+For each numbering of H test every vertex x of degree four. Enlarge each of the four rows from Y in §565 to a maximal independent set. If this adds x, remove x again. No row loses an original entry. Thus every independent six still misses at most one row and membership of x stays unchanged.
+
+Give each resulting row one bit for membership of x and one bit for each independent six it misses. If at most one row contains x, the four bit sets are pairwise disjoint. The computation first checks that no available bit set is empty. Equal bit sets therefore cannot both be chosen. Searching successive suffixes for four disjoint choices finds none.
+
+### 571   Two checks of the obstruction
+
+There are ten positions of degree four across the six numberings. The program missed_leaves.py tests them all. A separate search takes x to be the vertex used in the extension. It first chooses three rows avoiding x, allowing every maximal set with x removed. It then tries every maximal set for the fourth row.
+
+| Edges | Graphs | Maximal sets, sixes | Triples |
+| 63 | 2 | 246, 242 | 428 |
+| 64 | 2 | 225, 221 | 178 |
+| 64 | 2 | 232, 230 | 261 |
+
+The counts in the last two columns are per numbering. No triple extends. This proves the assertion in §566, subject to checking the finite calculations.
+
+---
+
+# Nine edges between the two sides
+
+## A restriction at 128 edges and a smaller long test
+
+### 572   The two doubles at 128 edges
+
+At excess seven with two doubles and 128 edges, use the leaves of §372 as y and z. Their common neighbors are the center and one double. Their eight exclusive neighbors have degree eight by §531. The analogous pair on either side of B in §384 has two common neighbors of degree six and again eight exclusive neighbors of degree eight.
+
+Write M for the edges from Y to Z. The neighbors of either leaf are independent, so the only edges counted twice in the sum of degrees of all ten neighbors are these M edges. Thus H has 128 − 13 − 64 + M or 127 − 12 − 64 + M edges. Both expressions equal 51 + M. Sections 243–244 give M ≥ 9. Adjoin the common pair to any independent set in Y and Z. Its labels use only the three marks outside the repeated triple, so §35 bounds the original set by four.
+
+### 573   Scope of the exclusion
+
+Section 567 removes (6,17,46) at 127 edges. The long counts from 126 through 130 edges are now 398, 386, 304, 197 and 91. They total 1,376 in Lean source and 1,370 with §§263–264. The endpoints are unchanged. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
