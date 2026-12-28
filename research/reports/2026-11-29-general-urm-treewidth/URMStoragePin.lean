@@ -1,4 +1,4 @@
-import URMStorageControlPick
+import URMStorageChoice
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
 open Routing
@@ -13,9 +13,9 @@ variable {n m j : ℕ} {b s : List Bool} {v : Files}
 settling the hit stays with its pack for the next pass. -/
 def readPin (u : List Bool) (v : Files) (x : Wire) : Value :=
   let a := stepped x.edges [] v.bank
-  let y := resolve x.base (applyEdge u x.base) a.hit
+  let y := chooseEdge u x.base a.hit
   let c := stepped x.regs [] v.regs
-  ⟨resolve y id c.hit,⟨a.data,c.data⟩⟩
+  ⟨resolve y.1 id c.hit,⟨a.data,c.data⟩,y.2⟩
 
 theorem readPin_spec (ok : readyFiles v n m b s) (x : PinWord n m j) :
     let z := readPin (marks (2+(n+1))) v (wire x)
@@ -31,7 +31,7 @@ theorem readPin_spec (ok : readyFiles v n m b s) (x : PinWord n m j) :
     (applyEdge (marks (2+(n+1))) (record (cellLayout n m) x.base)) (edge_eq x.base)
     m x.edges ⟨[],b⟩ 0
   refine ⟨?_,⟨bank,regs⟩,?_,?_⟩
-  · simp only [readPin,wire,hit,seen,edge,plug]
+  · simp only [readPin,wire,hit,seen,chooseEdge_eq,edge,plug]
     exact hit_eq (cell_lossless n m) id _ id (fun _ => rfl) j x.regs ⟨[],s⟩ 0
   · simp only [readPin,wire,Files.work,bankSize]
     exact (Nat.add_le_add fee paid).trans (le_of_eq (by ring))
@@ -40,7 +40,7 @@ theorem readPin_spec (ok : readyFiles v n m b s) (x : PinWord n m j) :
 
 def bypassPin (v : Files) (base edges : List Bool) : Value :=
   let a := stepped edges [] v.bank
-  ⟨invert (resolve base (applySkip base) a.hit),⟨a.data,v.regs⟩⟩
+  ⟨invert (resolve base (applySkip base) a.hit),⟨a.data,v.regs⟩,0⟩
 
 theorem bypassPin_spec (ok : readyFiles v n m b s) (x : PinWord n m j) :
     let z := bypassPin v (wire x).base (wire x).edges

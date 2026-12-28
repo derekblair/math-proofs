@@ -13,7 +13,7 @@ def stepDeck (u : Deck) : Deck :=
   let t := x.1.clocks
   let h := 3*(t.edges.length*u.socket.length)+2*t.past.length*t.cell.length
   let c := {t with past := (putBit true ⟨t.past,[]⟩).live}
-  ⟨x.1.head,c,y.2,commit y.1.files y.1.bits,u.reads+x.1.reads+h,u.spent+x.2+5⟩
+  ⟨x.1.head,c,y.2,commit y.1.files y.1.bits,u.reads+x.1.reads+h,u.spent+x.2+5,u.ports+y.1.ports⟩
 
 def scans (n m j : ℕ) := 3*bankSize n m+2*j*cellBits n m
 

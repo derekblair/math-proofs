@@ -14,6 +14,7 @@ structure Deck where
   files : Files
   reads : ℕ
   spent : ℕ
+  ports : ℕ
 
 def Deck.work (u : Deck) := u.spent+u.files.work
 
@@ -25,7 +26,7 @@ def startDeck (u : Kit) (t b : List Bool) : Deck :=
   let y := Spindle.copyHead ⟨u.cell,[]⟩ [] [] []
   let bank := Spindle.load ⟨x.made.live,[]⟩ ⟨b,[]⟩ [] [] [] [] []
   let regs := Spindle.load ⟨y.made.live,[]⟩ ⟨[],[]⟩ [] [] [] [] []
-  ⟨⟨[],t⟩,⟨y.kept.live,u.edges,[]⟩,x.kept.live,⟨bank,regs⟩,0,x.work+y.work⟩
+  ⟨⟨[],t⟩,⟨y.kept.live,u.edges,[]⟩,x.kept.live,⟨bank,regs⟩,0,x.work+y.work,0⟩
 
 structure Fits (u : Deck) (n m j : ℕ) (s : HeadTape.Stage) : Prop where
   code : u.program = ⟨s.saved,s.pass.rest⟩

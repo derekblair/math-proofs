@@ -9,18 +9,18 @@ open Spindle (Pack linked size cells)
 
 /-- The first bank and register sweeps hand their heads to the
 second. The bypass then takes the returned bank a third time.
-The other copies, score splits and arithmetic use the raw serial
-operators and their separate allowances. -/
+The copies, splits and assembly passes have their own meter. -/
 def issue (u : List Bool) (v : Files) (w : Op) : Value × List Bool :=
-  let a := duplicate w.left.base
-  let e := duplicate w.left.edges
-  let l := duplicate u
-  let r := duplicate l.kept
+  let a := portCopy w.left.base
+  let e := portCopy w.left.edges
+  let l := portCopy u
+  let r := portCopy l.kept
   let x := readPin l.made v ⟨a.kept,e.kept,w.left.regs⟩
   let y := readPin r.made x.files w.right
-  let c := combine r.kept w.alt x.bits y.bits
+  let c := arithmetic r.kept w.alt x.bits y.bits
   let z := bypassPin y.files a.made e.made
-  (⟨mixWords w.skip z.bits c.1,z.files⟩,c.2)
+  let p := a.extra+e.extra+(l.extra+x.ports)+(r.extra+y.ports)+c.2
+  (⟨mixWords w.skip z.bits c.1.1,z.files,p⟩,c.1.2)
 
 theorem issue_spec {v : Files} {n m j : ℕ} {b s : List Bool}
     (ok : readyFiles v n m b s) (w : Block n m j) :
@@ -34,7 +34,7 @@ theorem issue_spec {v : Files} {n m j : ℕ} {b s : List Bool}
   obtain ⟨right,two,h,i⟩ := readPin_spec one w.right
   obtain ⟨skip,three,k,l⟩ := bypassPin_spec two w.left
   have eta (x : Wire) : Wire.mk x.base x.edges x.regs = x := by rfl
-  simp only [issue,encode,duplicate_eq,eta,left,right,combine_eq,skip,mixWords_eq]
+  simp only [issue,encode,portCopy_eq,duplicate_eq,eta,left,right,arithmetic_eq,combine_eq,skip,mixWords_eq]
   refine ⟨rfl,rfl,three,?_,?_⟩
   · refine k.trans ((Nat.add_le_add_right (h.trans (Nat.add_le_add_right f _)) _).trans ?_)
     exact le_of_eq (by ring)

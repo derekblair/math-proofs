@@ -815,6 +815,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStorageControlDecrease \
         URMStorageControlRun \
         URMStorageControlPick \
+        URMStoragePorts \
+        URMStorageArithmetic \
+        URMStorageChoice \
         URMStoragePin \
         URMStorageIssue \
         URMStorageParser \

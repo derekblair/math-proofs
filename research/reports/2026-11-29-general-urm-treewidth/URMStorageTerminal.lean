@@ -13,6 +13,7 @@ structure Exit where
   next : Kit
   reads : ℕ
   spent : ℕ
+  ports : ℕ
 
 def Exit.work (z : Exit) := z.spent+z.result.files.work
 
@@ -20,12 +21,13 @@ def Exit.work (z : Exit) := z.spent+z.result.files.work
 step word comes from the returned past timer. -/
 def terminal (u : Deck) : Exit :=
   let p := pin u.clocks u.program
-  let a := duplicate u.socket
+  let a := portCopy u.socket
   let x := readPin a.made u.files p.1.value
   let r := closeFiles x.files x.bits
   let c := p.1.clocks
   let h := c.edges.length*a.kept.length+c.past.length*c.cell.length
-  ⟨r,p.1.head,⟨c.cell,c.edges,a.kept,c.past⟩,u.reads+p.1.reads+h,u.spent+p.2+1⟩
+  ⟨r,p.1.head,⟨c.cell,c.edges,a.kept,c.past⟩,u.reads+p.1.reads+h,u.spent+p.2+1,
+    u.ports+(a.extra+x.ports)⟩
 
 def endPos (n m j : ℕ) (s : HeadTape.Stage) :=
   (draw (pinBits n m j) ⟨s.saved,s.pass.rest⟩).2
@@ -57,7 +59,7 @@ theorem terminal_spec {u : Deck} {n m j : ℕ} {s : HeadTape.Stage} (ok : Fits u
   have len : (endWord n m j s).length = cellBits n m := record_length _ _
   rw [len] at writes fee space
   change _ = endWord n m j s at data
-  simp only [terminal,ok.time,ok.code,ok.socket,p,duplicate_eq,data]
+  simp only [terminal,ok.time,ok.code,ok.socket,p,portCopy_eq,duplicate_eq,data]
   refine ⟨⟨rfl,rfl,files,out,?_,writes⟩,?_,?_⟩
   · simp only [timers,Extent.marks_length,ok.traffic]
     exact reads_eq n m j

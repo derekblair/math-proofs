@@ -49,6 +49,7 @@ theorem commit_spec {v : Files} (ok : readyFiles v n m b s) (x : Cell n m) :
 structure Value where
   bits : List Bool
   files : Files
+  ports : ℕ
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.reuse_pick
