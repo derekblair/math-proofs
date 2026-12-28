@@ -26,10 +26,26 @@ theorem walkReply_spec (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b : List Boo
     refine ⟨?_,cost⟩
     simp only [walkReply,request,Raw.reply,saved]
 
+/-- Both length measurements use forks whose second output
+is unary. The retained force bits initialize either walk. -/
+def walkScreen (bs input force : List Bool) : Screen :=
+  let b := Spindle.projectFork (Spindle.forkHeads (fun _ _ => true) ⟨force,[]⟩ [] [] [])
+  let c := scoreMarks bs b.made
+  let d := expand c.first c.second
+  let e := Spindle.projectFork (Spindle.forkHeads (fun _ _ => true) ⟨input,[]⟩ [] [] [])
+  let f := cancel d.bank e.made [] 0
+  let u := checkGuard f.first e.kept false 0
+  let p := 4*b.kept.length+b.extra+c.cost+d.work+e.extra+f.cost+(5*u.reads+1)
+  ⟨b.kept,{d with bank := f.second},u,p⟩
+
+theorem walkScreen_eq (bs input force : List Bool) :
+    walkScreen bs input force = screenBits bs input force := by
+  simp only [walkScreen,Spindle.fork_measure,screenBits]
+
 /-- Rejection pays only for screening and the disabled cell.
 Otherwise carry the setup and marker charges into the first play. -/
 def runBits (bs t input force permit k : List Bool) (a : Request) : Answer × ℕ :=
-  let u := screenBits bs input force
+  let u := walkScreen bs input force
   if u.check.bad then
     let p := u.work+rejectWork u.info.exponent.length u.info.edges.length
     (⟨disabled u.info,none,p⟩,p)
@@ -46,7 +62,7 @@ theorem runBits_spec (B g : ℕ) (x : Dense.Streams m) (k : Bus (m+1)) (a : Ques
         (List.ofFn k) (request a) ∧ z.2 ≤ z.1.paid := by
   cases h : (HeadTape.screen g x.input false).1 with
   | true =>
-    simp [Storage.runBits,Raw.runBits,screenBits_eq B g x.input x.force input,h]
+    simp [Storage.runBits,walkScreen_eq,Raw.runBits,screenBits_eq B g x.input x.force input,h]
   | false =>
     let n := Nat.log 2 m+1+B
     let b := (HeadTape.screen g x.input false).2
@@ -55,11 +71,12 @@ theorem runBits_spec (B g : ℕ) (x : Dense.Streams m) (k : Bus (m+1)) (a : Ques
     have first := walkBoot_spec x.tape b k p code
     have result := boot_eq x.tape b k p code
     dsimp only [p,n,b] at first result
-    simp only [Storage.runBits,Raw.runBits,screenBits_eq B g x.input x.force input,h,
+    simp only [Storage.runBits,walkScreen_eq,Raw.runBits,screenBits_eq B g x.input x.force input,h,
       Bool.false_eq_true,if_false,masks,decisions_eq,first.1,result]
     exact walkReply_spec y.data.objective k x.steps x.tape b (p+reserve n m x.steps)
       (record (cellLayout n m) y) x.force x.permit a _ first.2
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.walkReply_spec
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.walkScreen_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.runBits_spec

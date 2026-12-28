@@ -6,9 +6,23 @@ open Routing
 open Memory.Frame (marks marks_succ)
 variable {n m : ℕ}
 
+/-- Supply disjoint copies to the probe and commitment. -/
+def walkMasks (a q d : List Bool) : Pending :=
+  let i := walkCopy a
+  let j := walkCopy q
+  let k := walkCopy d
+  let h := walkCopy j.kept
+  let u := zipPass (fun bit v => v || bit) 1 i.kept j.made
+  let v := zipPass (fun bit w => w && !bit) 2 i.made k.made
+  let w := walkCopy v.bits
+  ⟨h.made,w.made,u.bits,w.kept,h.kept,k.kept⟩
+
+theorem walkMasks_eq (a q d : List Bool) : walkMasks a q d = stageMasks a q d := by
+  simp only [walkMasks,walkCopy_eq,stageMasks]
+
 def walkAttempt (c : Context) (s q d : List Bool) : Progress × ℕ :=
   let a := shiftMarker s c.tapes
-  let h := stageMasks a.1 q d
+  let h := walkMasks a.1 q d
   let v := walkProbe {c with tapes := a.2.2} h.required h.allowed
   (⟨h,v.1,a.2.1⟩,v.2)
 
@@ -21,7 +35,7 @@ theorem walkAttempt_spec (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b : List B
       context w k r t b p := rfl
   have tapes : (context w k r t b p).tapes = ready n m r t b p := rfl
   have h := walkProbe_spec w k r t b p q (Pulse.clearAt (Pulse.shift m s).1 d)
-  simp only [walkAttempt,attempt,tapes,shiftMarker_eq,same,required_eq,allowed_eq,h.1]
+  simp only [walkAttempt,walkMasks_eq,attempt,tapes,shiftMarker_eq,same,required_eq,allowed_eq,h.1]
   exact ⟨rfl,h.2⟩
 
 /-- Recover the instruction count once. The initial cell and
@@ -47,5 +61,6 @@ theorem walkBoot_spec {r : ℕ} (t b : List Bool) (k : Bus (m+1)) (p : ℕ)
   exact ⟨rfl,Nat.add_le_add_left cost p⟩
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.walkMasks_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.walkAttempt_spec
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.walkBoot_spec

@@ -8,7 +8,7 @@ variable {n m : ℕ}
 def walkUp :
     List Bool → Context → List Bool → List Bool → List Bool → List Bool → List Bool →
       ℕ → Walk × ℕ
-  | [], c, s, _, _, _, acc, e => (⟨acc,c.tapes.paid,clearTape s⟩,e)
+  | [], c, s, _, _, _, acc, e => (⟨acc,c.tapes.paid,walkDrain s⟩,e)
   | _::js, c, s, xs, q, d, acc, e =>
     let u := walkAttempt c s q d
     let bit := xs.headD false
@@ -23,7 +23,9 @@ theorem walkUp_spec (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b : List Bool)
     z.1 = rankLoop (marks j) c s xs (List.ofFn q) (List.ofFn d) (List.ofFn acc) ∧
       z.2 ≤ z.1.paid := by
   induction j generalizing p s xs q d acc e with
-  | zero => exact ⟨rfl,ok⟩
+  | zero =>
+    refine ⟨?_,ok⟩
+    simp only [show marks 0 = [] from rfl,walkUp,rankLoop,walkDrain_eq]
   | succ j ih =>
     let u := Pulse.shift m s
     let a := query n m r t b w k q (Pulse.clearAt u.1 d)
@@ -37,7 +39,7 @@ theorem walkUp_spec (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b : List Bool)
     exact h
 
 def walkRank (js : List Bool) (c : Context) (q d xs : List Bool) (e : ℕ) :=
-  let v := duplicate js
+  let v := walkCopy js
   let h := marker v.kept
   walkUp h.1 c h.2 xs q d (fill (true::v.made) []) e
 
@@ -47,7 +49,8 @@ theorem walkRank_spec (w : Bus (n+1)) (k : Bus (m+1)) (r : ℕ) (t b : List Bool
     let z := walkRank (marks m) c (List.ofFn q) (List.ofFn d) (List.ofFn x) e
     z.1 = rankBits (marks m) c (List.ofFn q) (List.ofFn d) (List.ofFn x) ∧
       z.2 ≤ z.1.paid := by
-  simp only [walkRank,rankBits,duplicate_eq,marker_eq,← marks_succ m,fill_eq,← zero_bits]
+  simp only [walkRank,rankBits,walkCopy_eq,duplicate_eq,marker_eq,← marks_succ m,fill_eq,
+    ← zero_bits]
   exact walkUp_spec w k r t b m p (Pulse.tape m 0) (List.ofFn x) q d (zero (m+1)) e ok
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
