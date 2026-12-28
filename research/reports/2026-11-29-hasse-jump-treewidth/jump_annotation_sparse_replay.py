@@ -9,6 +9,7 @@ from itertools import product
 
 from jump_annotation_cuts_replay import explicit_splice, subsets, summary
 from jump_annotation_words_replay import feasible, named
+from jump_binary_index_replay import encode, scan, value
 
 
 EMPTY = frozenset()
@@ -232,7 +233,61 @@ def check_ports():
             stats['splices'] += 1
             stats['unsupported'] += not guard
             stats['capacity failures after guard'] += guard and not fits
+            passed = supported and capacity(result) and closed(result) and accept(result)
+            assert passed == (not req and not any((a, b, c, d)))
+            stats['passed'] += passed
     print('explicit graph and earlier four-layer record', dict(stats))
+
+
+def check_indices():
+    """Use 2n+1 reply bits. Order each column independently by the full words."""
+    stats = Counter()
+    a, b = ('leaf', 'a', 0), ('leaf', 'b', 1)
+    twins = ('paint', 1, 0, ('fork', a, b))
+    for t in (('link', 0, 1, ('fork', a, b)),
+              ('link', 0, 1, ('fork', twins, ('leaf', 'c', 1)))):
+        palette = (0, 1)
+        labels, arcs, blank = named(t, palette, set())
+        columns = {}
+        for selection in feasible(labels, arcs):
+            word = named(t, palette, selection)[2]
+            columns.setdefault(len(selection), []).append(word)
+        cache = {}
+
+        def reply(prefix, j):
+            if prefix not in cache:
+                width, rows = table(t, palette, prefix)
+                assert width == len(blank)
+                bins = Counter()
+                for (state, size), count in rows.items():
+                    if closed(state) and accept(state):
+                        bins[size] += count
+                cache[prefix] = bins
+                stats['distinct term-prefix pairs'] += 1
+            bits = encode(cache[prefix][j], 2*len(labels)+1)
+            assert len(bits) == 2*len(labels)+1
+            return bits
+
+        def walk(j, payload, seek):
+            prefix, lower = (), ()
+            for i in range(len(blank)):
+                boundary, _ = scan(lower, reply(prefix + (False,), j))
+                right = scan(boundary, payload)[1] if seek else payload[i]
+                if right:
+                    lower = boundary
+                prefix += (right,)
+                stats['zero-branch calls'] += 1
+            return prefix, value(lower)
+
+        for j, words in columns.items():
+            assert len(words) == len(set(words)) == value(reply((), j))
+            for index, word in enumerate(sorted(words)):
+                assert walk(j, word, False) == (word, index)
+                assert walk(j, encode(index), True) == (word, index)
+                stats['round trips'] += 1
+                stats['nonzero indices'] += index != 0
+    assert stats['nonzero indices']
+    print('binary indexing', dict(stats))
 
 
 def check_tables():
@@ -298,3 +353,4 @@ if __name__ == '__main__':
         raise RuntimeError('Enable assertions for this replay')
     check_ports()
     check_tables()
+    check_indices()
