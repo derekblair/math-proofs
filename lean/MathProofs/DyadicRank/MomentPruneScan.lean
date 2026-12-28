@@ -28,9 +28,9 @@ theorem scan_spec (s : Masks n) (x : Fin n) (ys : List (Fin n)) :
   | cons y ys ih =>
     by_cases h : keep s x y = true
     · simp only [scan,List.filter_cons,if_pos h,List.length_cons,ih.1,ih.2,Nat.succ_mul]
-      exact ⟨rfl,by omega⟩
+      exact ⟨by trivial,by omega⟩
     · simp only [scan,List.filter_cons,if_neg h,List.length_cons,ih.1,ih.2,Nat.succ_mul]
-      exact ⟨rfl,by omega⟩
+      exact ⟨by trivial,by omega⟩
 
 def pass (s : Masks n) (N : Input n) : Input n × ℕ :=
   (fun x => (scan s x (N x)).1,∑ x, (scan s x (N x)).2)
