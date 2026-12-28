@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--653}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--677}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -121,6 +121,10 @@ and exclude all fifteen remaining cases at excess five and
 $126$ edges. Sections 642--653 exclude the entire $126$-edge
 case by testing six rows on graphs of order $26$ and give
 further conditions for the short and endpoint tests.
+Sections 654--677 raise two cut floors, restrict the degrees
+at $127$ edges and reduce the sparse list to $780$ entries in
+source. At $39$ incidences a separate search excludes all
+remaining entries externally.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -9300,4 +9304,322 @@ reproduces the numerical reduction. Both searches of Section 255
 remain external. All four formal tests and general Erd\H{o}s
 \#151 remain open. Tranche 89 is partial. Lean is UNVERIFIED.
 Both PDFs await coordinator rebuilds through Section 653.
+
+\section*{Two restorations of the same tables (Sections 654--655)}
+
+For each degree $d$ let $c$ count edges on the $q=n-1-d$ vertices
+left after closed neighborhood deletion. Since
+$\sum(2c+2d^2)=2ne$, the inequality $(n-a)2e<nb$ requires
+a vertex with $2c+2d^2<ad+b$. At $(n,e)=(19,39)$ with cap six
+use $(a,b)=(4,62)$, giving $1170<1178$. With the cap-five
+bounds this leaves the following branches. Restore $d$ rows
+totaling $39-c-d$ as in Sections 645--647.
+\[
+\begin{array}{rr|rrrr}
+q&c&\text{Inputs}&\text{Used}&\text{Lists}&\text{Images}\\ \hline
+15&25&1&1&6680&669\\
+15&26&7&7&14847&5958\\
+15&27&101&101&27226&9506\\
+14&20&1&1&22108&2442\\
+14&21&16&15&97480&9643\\
+14&22&177&166&78105&10341\\
+13&15&1&1&32020&383
+\end{array}
+\]
+The $278\,466$ lists give $10\,447$ numbered tables in the
+union. Each table carries both an exact five-row search with
+$21$ entries and a forced-entry test on seven enlarged rows.
+The two uses share the numberings. Coverage suffices even if
+different numberings describe isomorphic graphs.
+
+\section*{A cut on 25 vertices (Sections 656--657)}
+
+At $(n,e)=(25,65)$ with cap seven take $(a,b)=(7,94)$,
+giving $2340<2350$. The improved cap-six floors remove
+$(19,36),(20,42),(20,43)$. For $(19,39)$ we need precisely
+$65-39-5=21$ entries. The complete counts are
+\[
+\begin{array}{rr|rrrr}
+q&c&\text{Inputs}&\text{Used}&\text{Lists}&\text{Images}\\ \hline
+20&44&15&15&1126&280\\
+19&37&11&10&809&360\\
+19&38&417&77&2664&393\\
+19&39&10447&143&2655&390\\
+18&30&1&0&0&0\\
+18&31&15&6&612&146
+\end{array}
+\]
+The $7866$ lists give $396$ tables. By Section 649 maximal
+neighbor rows of a root in a graph of cap eight must have
+pairwise disjoint sets of missed independent sevens. The
+largest such families have sizes four, five and six on $5,339$
+and $52$ tables respectively. The Lean source tests exclusion
+of seven. Hence a cut of order $25$ left by a vertex of degree
+at least seven in a triangle-free graph of cap eight has at
+least $66$ edges. The degree hypothesis matters here.
+
+\section*{Order 27 without an extension hypothesis (Sections 658--659)}
+
+Suppose a graph of cap seven and order $27$ has at most $85$
+edges. A degree-seven vertex leaving $39$ edges gives a table
+of Section 655 with at most $85-39-7=39$ entries on seven rows.
+Enlarge them to maximal rows. For any independent $j$-set
+missed by $7-j$ enlarged rows, a row meeting it once must have
+retained that entry from the original row by Section 590.
+Take the union of the forced points in each row. Only $224$
+tables admit any surviving lists. The $800$ lists force $40,41,42$
+entries with frequencies $200,450,150$. This excludes the cut.
+
+At $83$ edges the cut bounds at degrees four through seven
+are therefore $61,53,46,40$ by Section 594. They give
+\[
+ 2c+2d^2\ge14d+80,\qquad (27-14)166=2158<2160=27\cdot80.
+\]
+This contradiction raises the floor to $84$ for all
+triangle-free graphs of order $27$ and cap seven. The replay
+\texttt{cut65.py} regenerates the certificates. Separately
+\texttt{decode65.py} checks $286\,332$ numberings on $11\,210$
+inputs, including $4736$ intervals in $695$ split searches.
+Decoding witnesses alone does not establish exhaustiveness.
+
+\section*{The degree distribution at 127 edges (Sections 660--661)}
+
+Let $Q$ have order $34$, cap eight and $127$ edges. Use
+Sections 649, 657 and 659 and the floor on $28$ vertices:
+\[
+\begin{array}{c|rrrr}
+d&5&6&7&8\\ \hline
+\text{lower bound on }c&93&84&75&66\\
+\text{lower bound on }2c+2d^2-12d-164&12&4&0&0
+\end{array}
+\]
+The available total is $(34-12)254-34\cdot164=12$.
+Set $L=8-d$ and let $u$ be the sum of $L$ on the neighbors.
+Then $u=8d+c-127\ge11-d$. A five would consume the entire
+allowance and have only sevens and eights for neighbors, with
+$u\le5<6$. Thus the number $b$ of sixes is at most three.
+There are $18-2b$ sevens and $\sum u=\sum dL=126-2b$.
+For a label size $i$ we have $d+i\le9$, so only sixes can
+carry triples and no larger label occurs. Thus
+\[
+ E=s+2t+p-68=\#\{\text{triples}\}\le b\le3.
+\]
+This alone removes $124$ of the $369$ combinations.
+
+\section*{The pair gains (Sections 662--663)}
+
+For a pair of omitted marks compare the floor at restored
+order $n$ with $9n-160$. At $22$ through $28$ take
+$42,49,56,65,74,84,93$, allowing a loss of one at $26$
+if both omitted rows have length eight. Below $22$ use the
+earlier floors. When a six is present delete its mark first,
+leaving order $33$. At $25,26$ the second deleted degree
+is $7,6$ respectively. The two improved floors are $66,75$.
+Write $B$ for the sum of the bonuses before losses and $C$
+for the number of losses.
+
+Let $s=36+j$, $j\le5$. Of the six rows let $a$ have length
+at least seven and $v$ length eight. Then $a+v\le j$ and
+$2v\le j$. A pair containing a six earns a bonus unless the
+restored order is at most $24$. As this order equals $38$
+minus the union size, such a miss needs a disjoint eight.
+By Section 35 each eight sees at least five marks, so it
+misses at most one six. Consequently
+\[
+ 15-B+C\le\binom a2+v+\binom v2\le\binom j2.
+\]
+The last inequality follows by checking $0\le j\le5$.
+The net bonuses at $39,40,41$ are at least $12,9,5$.
+
+\section*{Two counts of the marks (Sections 664--665)}
+
+Write $q=(i-1)_+$, $W=\sum q=s+t-34$, and $z$ for the sum
+of $q$ over the neighbors. Put $w=\sum qz$, $R=\sum_{\rm blank}z$
+and let $P$ count contacts of blanks with all rows including
+multiplicity. With $C(i),a(i)$ from Section 165 put
+\[
+ g=(9-i)C(i)+da(i)+14i-70-9[i=0]-7d,\qquad G=\sum g .
+\]
+Sum the fifteen pair bounds, retaining the blank contacts.
+With $m$ twice the number of blank edges, the contact inequality
+and the exact count give respectively
+\begin{align*}
+ 1040+10t+P+R+2G+2(B-C)&\le28s+w,\\
+ 1040+18t+2(G+B-C+R)&\le28s+w+m.
+\end{align*}
+At $127$ edges we have $0\le z\le u$ since $q\le L$. For
+$6\le d\le8$, $0\le i\le9-d$ check
+\begin{align*}
+ 108+4[d=7]+13[i=3]+2qz+qu
+ &\le Lz+4u+20q+4g+[d=6]+12d .
+\end{align*}
+Take $z=0,u$ in turn and $u=11-d$, since the right slope
+is at least the left. Reverse the ordered edges to cancel
+$\sum qu=\sum Lz$. Sections 660--661 now give
+\[
+ 2w+13E+192\le20W+4G+b.
+\]
+Double the contact inequality and use $P\ge6t$. For $3\le j\le5$
+this yields
+\[
+ 12t+2R+13E\le76j+4\binom j2-273.
+\]
+The right sides are $-33,55,147$. Hence $s\ge40$.
+Each vertex sees at most three blanks. Summing $u\ge3$ over
+blanks gives $3t\le R+3(18-W)$, whence $24t+13E\le213$ at $41$.
+
+\section*{Two borderline cases (Sections 666--669)}
+
+Let $r=[i=2,\ d=6]$, $D=\sum r$, and let $V$ count ordered
+edges between these vertices. Then $D+E\le b$, $2V\le D^2$,
+$r\le q$ and $q+r\le L$. Summing the product of $q-r$ at
+one end with $q+r$ at the other gives $w-V\le\sum(q-r)u$.
+Let $k=2$, or take $k=1$ when $E=0$. Direct substitution gives
+\[
+ (q-r)(11-d)+48+2[i=3]\le10q+6d+2g+2r .
+\]
+Changing $11-d$ to $u$ costs at most $k(u+d-11)$, totaling
+$k(6-2b)$. We obtain
+\[
+ w+108+2E+2kb\le10W+2G+2D+V+6k .
+\]
+
+At $(s,t,E)=(40,3,1)$ we have $W=9$, $w\le40$, $m\le4$.
+The exact count implies $2G\le w+12$, so $4b\le4+2D+V$.
+Also $g+3[d=6]+3q+3d\ge24+5[i=3]$ by substitution.
+Thus $G+3b+27\ge59$ and $b\ge2$. For $b=2$ we have $D\le1$,
+$V=0$, and for $b=3$ we have $D\le2$, $V\le2$. Both fail.
+
+At $(40,4,0)$ take $W=10$, $k=1$. Then
+$12+2b+2R\le2D+V+m$. As $D\le b\le3$, $V\le4$ and $m\le8$,
+we need $D=b=3$, $V=4$, $m=8$ and $R=0$.
+The four blanks induce a four-cycle, so every vertex sees at
+most two blanks. Split $L$ into $q+r$ and the remainder.
+The total loss seen by blanks must satisfy
+$12\le2R+2(18-W-D)=10$, impossible.
+At $127$ edges this leaves $369-124-4-20-2-2=217$ entries.
+
+\section*{Three blanks at 39 incidences (Sections 670--671)}
+
+At any edge count write $F$ for triples of degree six plus
+three times the number of four-mark labels. Checking the table
+in Section 166 gives $G\ge2F$. Apply the contact inequality
+at $s=39$ to find $16t+4F+R\le28+w$. Since $2w\le(5+t)^2$
+and $t\le8$, this gives $t\le4$. At $t=4$ we would need
+$w\ge36+4F+R$. The possible private counts are $21$ through
+$24$. The earlier bounds at $23,24$ give respectively
+$w\le32$ and $w\le28+4F$.
+
+At $21$ there are nine doubles. If their maximum internal
+degree $a$ is at most four, then $w\le36$. Otherwise split
+off a neighborhood of size $a$. By Section 189 each other
+vertex apart from its center sees at most four of this set.
+Thus $w\le(9-a)a+a+4(8-a)\le37$ and $w$ is even.
+Equality at $36$ forces $R=0$. A repeated double would leave
+cap three on four blanks and at least $21-16=5$ private
+vertices, impossible. With distinct labels Section 301 gives
+$w\le30$.
+
+At $22$ the triple of degree $5+i$ sees $a\le4$ of the
+seven doubles, since its three opposite marks have at least
+ten private entries and eighteen slots in total for these
+entries and the contacts counted twice. Let $l$ count edges
+from the $a$ doubles to the others and $c$ count ordered edges
+among the others. We have $i\in\{0,1\}$ and
+\[
+ l\le(7-a)(2+i),\quad 2c\le(7-a)^2,\quad 2(c+2l)\le49.
+\]
+The first bound uses Section 189. For $4a+c+2l\ge36+4i$
+these ranges allow only $(a,i,l,c)=(3,0,8,8)$. Each outside
+vertex sees two of the three. Any two share a neighbor, so
+$c=0$, a contradiction.
+
+\section*{An external test on three blanks (Sections 672--674)}
+
+At $s=39$ the singleton bounds now require $t=3$ and
+$p=23$ or $24$. At $131$ edges the source list has lost six
+entries, leaving $24$. At $132$ all three remain. We apply
+Sections 192--195 externally to $128$ through $132$ edges.
+
+The private groups have sizes $(3,4,4,4,4,4)$ or all four.
+In the first case there are eight doubles, in the second
+one triple and six doubles. Apply Section 183 to the $31-p$
+positive labels, identifying copies by permutations preserving
+the group sizes. The respective orbit counts are $20,38$.
+With $H=w/2$, $J=m/2$ and $C=0$ we need
+\[
+ H+J-R\ge1+B+G .
+\]
+Enumerate triangle-free positive graphs with disjoint labels
+on edges, the common-neighbor bounds and $H\ge B-1$ since
+$J\le2$. The respective counts are $261,45$. In each graph
+$H+2-(1+B)\le1$. A degree lost at a blank or singleton costs
+at least three in $G$. Thus place all $264-2e$ missing degrees
+on positive vertices, keeping degrees at least five. Charge
+two for a triple still of degree six.
+
+For union $U$ of two rows with bonus $b'$ the floor for
+$M$ in Section 192 becomes
+\[
+ 143-e+b'-(\text{missing degrees on }U).
+\]
+Test Section 189 with actual degrees. At a five apply
+$2f\ge41-S$ from Section 469. A distant vertex shares a mark
+by coverage and has degree at most seven. Bound $f$ above
+using the positive labels and $S$ above by allowing degree
+eight on all neighbors outside those labels.
+
+Let $h$ be the blank contacts of positive vertices and
+$c$ the blank contacts of private groups. We have $R$ equal
+to the weighted sum of $h$, and $\sum c=24-2J-\sum h$.
+Each full group meets each blank and each row has at least
+three contacts. Use the incident surplus bounds of Section 194
+and the matching test of Section 195. The first pair of
+columns counts choices of degrees, $h,J$ after the preliminary
+tests and the second counts assignments of $c$ tested.
+\[
+\begin{array}{r|rr|rr}
+e &p=23&p=24&p=23&p=24\\ \hline
+128&110&0&0&0\\
+129&5940&0&322&0\\
+130&19898&7&7472&0\\
+131&9240&11&10668&35\\
+132&342&0&1512&0
+\end{array}
+\]
+No match survives in \texttt{endpoint\_gain\_three.py}.
+At $132$ edges only $(2,24,40)$ remains externally.
+
+\section*{Pocket gaps and the remaining tests (Sections 675--677)}
+
+In Sections 254--255 each edge between pockets enters two
+triples, a contact with a pair vertex enters one with weight
+two, and an edge among pair vertices enters none. The four
+nonnegative gaps therefore sum to $2(e(H)-76-k)$. The cut
+has at least $76+k$ edges. The least gap is at most one
+through $79$ edges and at most two at $80$. For the three
+smallest gaps $a\le b\le c$ we have $a+b+2c\le6$ or
+$a+b+2c\le8$ respectively. The formal test now includes
+the lists of nine and fifteen triples. Both graph searches
+of Section 255 remain external.
+
+The sparse test loses $152,3,6,6$ entries in increasing
+edge order. The last column also uses Sections 263--264
+and 672--674. These are necessary conditions only.
+\[
+\begin{array}{r|rr}
+e&\text{In source}&\text{With external exclusions}\\ \hline
+127&217&217\\
+128&290&286\\
+129&188&185\\
+130&85&83\\
+\text{Sparse}&780&771\\
+131&24&22\\
+132&3&1
+\end{array}
+\]
+The result \texttt{bound\_from\_joint\_limits} assumes all
+four tests. They and general Erd\H{o}s \#151 remain open.
+Tranche 90 is partial. Lean is UNVERIFIED. Both PDFs await
+coordinator rebuilds through Section 677.
 \end{document}

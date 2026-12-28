@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–653 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–677 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -7092,6 +7092,279 @@ The last column uses §§263–264 through 130 edges and §§192–195 at 131 ed
 ### 653   Verification scope
 
 The replay cut74.py uses replay74.cpp for the two searches and the signature test. The check floor127.py reproduces the arithmetic and the change in the parameter sets. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional range for K₄-free graphs at H(n) = 13 begins at 65. Tranche 89 is partial. Lean is UNVERIFIED and both PDFs await coordinator rebuilds.
+
+---
+# Two uses of the same deletion
+
+## A common family on nineteen vertices
+
+### 654   Looking below a line
+
+Write d for a vertex degree, c for the edges left after deleting its closed neighborhood, and q for the order left. In a triangle-free graph of order n and size e, the sum of 2c + 2d² over the vertices is 2ne by §22. If (n − a)2e < nb, some vertex satisfies 2c + 2d² < ad + b.
+
+First take n = 19, e = 39 and cap six. Use a = 4 and b = 62, giving 1,170 < 1,178. The order and edge floors at cap five leave the seven branches below. As in §646, restore d = 18 − q rows with 39 − c − d entries in total.
+
+| Vertices | Edges | Inputs | Used | Lists | Images |
+| 15 | 25 | 1 | 1 | 6,680 | 669 |
+| 15 | 26 | 7 | 7 | 14,847 | 5,958 |
+| 15 | 27 | 101 | 101 | 27,226 | 9,506 |
+| 14 | 20 | 1 | 1 | 22,108 | 2,442 |
+| 14 | 21 | 16 | 15 | 97,480 | 9,643 |
+| 14 | 22 | 177 | 166 | 78,105 | 10,341 |
+| 13 | 15 | 1 | 1 | 32,020 | 383 |
+
+### 655   Two further tests on every image
+
+The 278,466 lists give 10,447 different numbered tables in the union. Keep on each table both the test of five rows totaling 21 for §656 and the test of seven enlarged rows for §658. This permits using the same numbering certificates for both conclusions. Neither use needs a claim that the tables are pairwise nonisomorphic.
+
+---
+# The smaller cut at degree eight
+
+## Seven neighbors cannot be restored
+
+### 656   A second use of the line test
+
+At n = 25, e = 65 and cap seven use a = 7 and b = 94. Here 2,340 < 2,350. The improved cap-six floors at orders nineteen and twenty remove the branches (19,36), (20,42) and (20,43). In the branch (19,39) the degree is five and there are 65 − 39 − 5 = 21 row entries. Use §655.
+
+| Vertices | Edges | Inputs | Used | Lists | Images |
+| 20 | 44 | 15 | 15 | 1,126 | 280 |
+| 19 | 37 | 11 | 10 | 809 | 360 |
+| 19 | 38 | 417 | 77 | 2,664 | 393 |
+| 19 | 39 | 10,447 | 143 | 2,655 | 390 |
+| 18 | 30 | 1 | 0 | 0 | 0 |
+| 18 | 31 | 15 | 6 | 612 | 146 |
+
+### 657   The extension condition matters
+
+The 7,866 lists give 396 numbered tables. As in §649 enlarge each neighbor row to a maximal independent set. Two rows missing the same independent seven would give an independent nine after adjoining the two neighbors. The replay gives maximum compatible family sizes four, five and six on 5, 339 and 52 tables respectively. The Lean source tests the exclusion of seven.
+
+Consequently a vertex of degree at least seven in a triangle-free graph of cap eight cannot leave a 25-vertex cut with 65 edges. Combining this with the old floor gives at least 66 edges. We use this conclusion only for cuts with the stated extension.
+
+---
+# An edge gained on twenty-seven vertices
+
+## A bound without any extension assumption
+
+### 658   A seven leaving 39 edges
+
+Suppose a triangle-free graph on 27 vertices has cap seven and at most 85 edges. If a degree-seven vertex leaves 39 edges, it leaves a table from §655. Its seven rows have at most 85 − 39 − 7 = 39 entries.
+
+Enlarge the rows and apply §590. For each independent j-set missed by 7 − j enlarged rows, any row meeting the set just once must retain that entry. Take the union of the forced entries separately in each row. Only 224 of the 10,447 tables admit any surviving lists of seven maximal rows. The forced totals are 40 on 200 lists, 41 on 450 and 42 on 150. This rules out the proposed cut.
+
+### 659   The floor of 84
+
+At exactly 83 edges, §594 and §658 give cut floors 61, 53, 46 and 40 for degrees four through seven. All satisfy
+
+> 2c + 2d² ≥ 14d + 80.
+
+But (27 − 14) · 166 = 2,158 < 2,160 = 27 · 80. This contradiction raises the floor from 83 to 84 for every triangle-free graph of order 27 and cap seven.
+
+The replay cut65.py reconstructs the Lean files of §§654–658. A separate decoder checks 286,332 numberings across 11,210 input tables. The 695 split searches have 4,736 intervals. The decoder checks the endpoints of these intervals, the tuples, their sizes and order, and the adjacency tables under the recorded permutations. Coverage of all possible tuples still depends on the search.
+
+---
+# Degrees at 127 edges
+
+## Three vertices of degree six at most
+
+### 660   A line with twelve units left
+
+For Q of order 34 and cap eight, the possible degrees run from five to eight. Sections 649, 657 and 659 give the following table with the order-28 floor.
+
+| Degree | Cut floor | Minimum of 2c + 2d² − 12d − 164 |
+| 5 | 93 | 12 |
+| 6 | 84 | 4 |
+| 7 | 75 | 0 |
+| 8 | 66 | 0 |
+
+At e = 127 the last column has only (34 − 12) · 254 − 34 · 164 = 12 units available. Write L = 8 − d and u for the sum of L over the neighbors. The deletion identity gives u = 8d + c − 127 ≥ 11 − d. A five would use the entire allowance, so every neighbor would have degree at least seven. They would supply at most five units against a demand of six.
+
+### 661   Consequences for marks
+
+Thus there are b ≤ 3 sixes and 18 − 2b sevens. Also Σu = ΣdL = 126 − 2b. If i counts marks on a vertex, d + i ≤ 9 gives i ≤ 3. Only a six can carry three, so
+
+> E = s + 2t + p − 68 = number of triples ≤ b ≤ 3.
+
+Here t counts blanks, p counts singletons and s counts all marks with multiplicity. This removes 124 of the 369 combinations at 127 edges in §652 before we use the individual row lengths.
+
+---
+# Counting the gains on fifteen pairs
+
+## A bonus on a row of length six
+
+### 662   Restoring four marks
+
+In the notation of §164 let n be the restored order, at most 28. Compare the edge floor with 9n − 160. At orders 22, 23, 24, 25, 26, 27 and 28 use 42, 49, 56, 65, 74, 84 and 93, allowing a loss of one at order 26 if both omitted rows have length eight. In that case the older floor of 73 suffices. At smaller orders use the earlier floors.
+
+When one omitted row has length six, delete its mark first. This leaves 33 vertices. At restored order 25 or 26 the second deleted degree is seven or six. Sections 657 and 649 give 66 or 75 edges, respectively. Write B for the total nonnegative bonus over 9n − 160 before the allowed losses and C for their number.
+
+### 663   How many pairs can miss?
+
+Write s = 36 + j with j ≤ 5. Let a count rows of length at least seven and v rows of length eight. We have a + v ≤ j and 2v ≤ j. A pair with a six can miss its bonus only at order at most 24. Since the order is 38 minus the size of the row union, the other row must have length eight and miss that six. An independent eight sees at least five marks by §35. Hence each eight accounts for at most one such miss.
+
+There are at most a(a − 1)/2 further misses and at most v(v − 1)/2 losses. For 0 ≤ j ≤ 5 the sum of these two bounds and v is at most j(j − 1)/2. Thus B − C is at least 12, 9 and 5 at 39, 40 and 41 incidences.
+
+---
+# Combining the two sums
+
+## A constraint on blanks and triples
+
+### 664   A mixed product
+
+Put q = max(i − 1,0), W = Σq = s + t − 34, and write z for the sum of q over the neighbors. Write w = Σqz, R for the sum of z on blanks, and P for all contacts from blanks to the six rows, counted with multiplicity. Use the gain
+
+> g = (9 − i)C(i) + da(i) + 14i − 70 − 9[i = 0] − 7d,
+
+where C(i) and a(i) are as in §165. Write G = Σg. The sum over restored pairs, with the blank contacts retained as in §103, gives
+
+> 1040 + 10t + P + R + 2G + 2(B − C) ≤ 28s + w.
+
+At 127 edges we have 0 ≤ z ≤ u since q ≤ L. Check the following for 6 ≤ d ≤ 8 and 0 ≤ i ≤ 9 − d.
+
+> 108 + 4[d=7] + 13[i=3] + 2qz + qu ≤ Lz + 4u + 20q + 4g + [d=6] + 12d.
+
+It suffices to take z = 0 or u and then u = 11 − d, since the left slope in u is at most the right slope. Reverse the edges to cancel Σqu with ΣLz. By §§660–661 this gives 2w + 13E + 192 ≤ 20W + 4G + b.
+
+### 665   Eliminate the mixed product
+
+Double the first bound, use P ≥ 6t and apply §663. For j = s − 36 from three to five,
+
+> 12t + 2R + 13E ≤ 76j + 2j(j − 1) − 273.
+
+The right sides are −33, 55 and 147. Hence s ≥ 40. At 41, sum u ≥ 3 over the blanks. Each vertex sees at most three blanks, so 3t ≤ R + 3(18 − W). Substitution gives 24t + 13E ≤ 213.
+
+---
+# A second weight at a six
+
+## The two borderline cases at forty incidences
+
+### 666   Move one unit across each edge
+
+Let r indicate a double at degree six, D = Σr and V count ordered edges between such vertices. Then D + E ≤ b, 2V ≤ D², r ≤ q and q + r ≤ L. Sum (q − r) at one end times (q + r) at the other over ordered edges. The cross terms cancel, so w − V ≤ Σ(q − r)u.
+
+Take k = 2, or k = 1 when E = 0. In each allowed pair (i,d), direct substitution gives
+
+> (q − r)(11 − d) + 48 + 2[i = 3] ≤ 10q + 6d + 2g + 2r.
+
+Replacing 11 − d by u on the left costs at most k(u + d − 11). This expression sums to k(6 − 2b). Consequently
+
+> w + 108 + 2E + 2kb ≤ 10W + 2G + 2D + V + 6k.
+
+For the blanks use the exact count of §192, writing m for twice the edges among blanks. It gives 1040 + 18t + 2(G + B − C + R) ≤ 28s + w + m.
+
+### 667   Three blanks and one triple
+
+Take s = 40, t = 3 and E = 1. Then W = 9, w ≤ 40 and m ≤ 4 by the triangle-free bounds. Section 666 gives 2G ≤ w + 12 and 4b ≤ 4 + 2D + V. Also g + 3[d = 6] + 3q + 3d ≥ 24 + 5[i = 3] by the same small table. Hence G + 3b + 27 ≥ 59, forcing b ≥ 2.
+
+For b = 2 we have D ≤ 1 and V = 0. For b = 3 we have D ≤ 2 and V ≤ 2. Both violate the bound on 4b.
+
+---
+# The last four-blank case at 127 edges
+
+## Forty incidences and no triples
+
+### 668   Four edges would be necessary
+
+Now s = 40, t = 4, E = 0 and W = 10. With k = 1 the two bounds in §666 imply
+
+> 12 + 2b + 2R ≤ 2D + V + m.
+
+Since D ≤ b ≤ 3, V ≤ 4 and m ≤ 8, this forces D = b = 3, V = 4, m = 8 and R = 0. A triangle-free graph on four vertices with four edges has no independent three. Each vertex of Q therefore sees at most two blanks.
+
+The blanks require total neighbor loss at least twelve. Split L into q + r and the remainder. The first two terms contribute at most 2R since r ≤ q. The remainder contributes at most 2(18 − W − D). Thus twelve is at most ten, a contradiction.
+
+### 669   The reduction at 127 edges
+
+Apply the bounds in order. Section 661 removes 124 combinations. Section 665 removes four at s = 39, twenty at s = 40 and two at s = 41. Sections 667–668 remove (3,23,40) and (4,20,40) in the order (t,p,s).
+
+This leaves 217 of 369. At s = 40 only (2,24,40) and (3,22,40) remain. At s = 41 the inequality of §665 matters when t = 8. The replay joint_limits.py checks these counts against §652.
+
+---
+# Thirty-nine incidences at any edge count
+
+## Why at most three blanks remain
+
+### 670   Four blanks would need weight 36
+
+Let F count triples at degree six plus three times the number of four-mark labels. For 5 ≤ d ≤ 8 we have G ≥ 2F by §166. At s = 39, §§663–664 and P ≥ 6t give
+
+> 16t + 4F + R ≤ 28 + w.
+
+Since 2w ≤ (5 + t)² and t ≤ 8, this rules out t ≥ 5. If t = 4 we need w ≥ 36 + 4F + R. The singleton count gives 21 ≤ p ≤ 24. At p = 23 the earlier bound is w ≤ 32. At p = 24 the three units of excess give w ≤ 28 + 4F.
+
+### 671   Nine doubles or seven
+
+If p = 21, all nine positive labels are doubles. Let a be the maximum degree on them. For a ≤ 4 we have w ≤ 36. For a ≥ 5 split off a neighborhood of that size. The other vertices outside this neighborhood each see at most four inside by §189, apart from its center. Thus w ≤ (9 − a)a + a + 4(8 − a) ≤ 37. Evenness gives w ≤ 36. Equality requires R = 0. A repeated double would leave cap three on four blanks and at least five private vertices, impossible. Distinctness gives w ≤ 30 by §301.
+
+If p = 22 the one triple has degree 5 + i, i = 0 or 1. It sees a ≤ 4 of the seven doubles since its opposite three marks have at least ten private entries and only eighteen slots including these contacts. Among the doubles let l count edges across this split and c twice the edges outside the a neighbors. Then l ≤ (7 − a)(2 + i) by §189, 2c ≤ (7 − a)² and 2(c + 2l) ≤ 49. To have 4a + c + 2l ≥ 36 + 4i requires (a,i,l,c) = (3,0,8,8). Each outside vertex sees two of three, so any two share a neighbor, forcing c = 0.
+
+---
+# Three blanks at thirty-nine incidences
+
+## An external search on the positive labels
+
+### 672   Two possible inventories
+
+By §671 and the singleton count, t = 3 and p = 23 or 24. Hence there are eight doubles or one triple and six doubles. At 131 edges §671 removes six entries of the previous list, leaving 24 in source. At 132 edges all three entries remain in source.
+
+For each of 128 through 132 edges use §§192–195 externally. The private groups have sizes 3,4,4,4,4,4 or all four. Apply the enumeration of §183 to the 31 − p positive labels, identifying copies under permutations preserving the group sizes. This gives 20 or 38 orbits respectively. Write H = w/2 and J = m/2. The exact inequality of §666 requires
+
+> H + J − R ≥ 1 + B + G.
+
+Here C = 0. Enumerate triangle-free positive graphs with disjoint labels on edges, the common-neighbor bounds and H ≥ B − 1 since J ≤ 2. This leaves 261 or 45 graphs, all with H + 2 − (1 + B) ≤ 1.
+
+### 673   Placing the missing degrees
+
+Losing a degree at a blank or singleton would cost at least three in G. Thus the 264 − 2e units missing from the degree caps all occur on positive labels. Place them as a multiset, keeping degrees at least five and charging two for a triple still of degree six. For U the union of two rows and b the pair bonus, the lower bound on M in §192 becomes
+
+> 143 − e + b − (missing degrees on U).
+
+Test §189 again with actual degrees. At a five use 2f ≥ 41 − S from §469. A distant vertex must share a mark by coverage and have degree at most seven. Count possible distant vertices among the positive labels, and bound S above by taking all other neighbors at degree eight.
+
+---
+# Private rows and short rows
+
+## The remaining graph searches
+
+### 674   Matching private contacts
+
+Use h for the vector of blank contacts of positive vertices. Its scalar product with their weights is R. Let c give the blank contacts of each private group. Their sum is 24 − 2J − Σh. Each full private group must meet each blank, and each row must have at least three contacts. Apply the incident surplus bounds and match the private rows by §§193–195.
+
+In the following table the first pair counts choices of degrees, h and J after the preliminary tests. The second counts the assignments of c sent to the matching test. Within each pair p = 23 precedes p = 24.
+
+| Edges | Choices | Assignments |
+| 128 | 110, 0 | 0, 0 |
+| 129 | 5,940, 0 | 322, 0 |
+| 130 | 19,898, 7 | 7,472, 0 |
+| 131 | 9,240, 11 | 10,668, 35 |
+| 132 | 342, 0 | 1,512, 0 |
+
+No match exists in endpoint_gain_three.py. This excludes the remaining cases at s = 39 externally. At 132 edges only (2,24,40) remains after this search.
+
+### 675   The pocket budget in source
+
+Return to §§254–255. The new source counts edges by the labels of their ends. Among outsiders an edge between pockets enters two triples, a contact with a pair vertex enters one with coefficient two, and an edge between pair vertices enters none. Thus the four nonnegative gaps sum to 2(e(H) − 76 − k). This rules out 75 edges. The least gap is at most one through 79 edges and at most two at 80. If the first three in increasing order are a,b,c then a + b + 2c is at most six or eight respectively. The two lists of nine and fifteen triples now appear in the formal hypothesis. Both graph searches of §255 remain external.
+
+---
+# The remaining tests
+
+## What changed after Section 653
+
+### 676   Counts by edge number
+
+The sparse long test loses 152 combinations at 127 edges and three, six and six at 128, 129 and 130 respectively. The first count uses §§660–669. The others use §§670–671. The external column additionally uses §§263–264 and §§672–674. These are necessary conditions only.
+
+| Edges | In source | With the external exclusions |
+| 127 | 217 | 217 |
+| 128 | 290 | 286 |
+| 129 | 188 | 185 |
+| 130 | 85 | 83 |
+| Sparse | 780 | 771 |
+| 131 | 24 | 22 |
+| 132 | 3 | 1 |
+
+### 677   Verification scope
+
+The theorem bound_from_joint_limits assumes the short test, the sparse long test and the two endpoint tests. All four and general Erdős #151 remain open. The last kernel-checked unconditional range for K₄-free graphs at H(n) = 13 begins at 65. Tranche 90 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
