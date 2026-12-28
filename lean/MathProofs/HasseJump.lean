@@ -530,3 +530,4 @@ import MathProofs.HasseJump.AnnotationDenseTime
 import MathProofs.HasseJump.AnnotationDenseQuery
 import MathProofs.HasseJump.AnnotationDenseMatrix
 import MathProofs.HasseJump.AnnotationDenseSpec
+import MathProofs.HasseJump.AnnotationDenseAnswer

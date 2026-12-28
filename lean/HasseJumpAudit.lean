@@ -8556,6 +8556,46 @@ end BinaryMailAudit
 #print axioms HasseJump.Clique.Verifier.Sparse.Dense.first_optimum
 #print axioms HasseJump.Clique.Verifier.Sparse.Dense.fixed_palette
 
+#check HasseJump.Clique.Verifier.Sparse.Dense.Answer
+#check HasseJump.Clique.Verifier.Sparse.Dense.failure
+#check HasseJump.Clique.Verifier.Sparse.Dense.raw
+#check HasseJump.Clique.Verifier.Sparse.Dense.accept
+#check HasseJump.Clique.Verifier.Sparse.Dense.solve
+#check HasseJump.Clique.Verifier.Sparse.Dense.pts_raw
+#check HasseJump.Clique.Verifier.Sparse.Dense.pts_accept
+#check HasseJump.Clique.Verifier.Sparse.Dense.pts_solve
+#check HasseJump.Clique.Verifier.Sparse.Dense.cycle
+#check HasseJump.Clique.Verifier.Sparse.Dense.total
+#check HasseJump.Clique.Verifier.Sparse.Dense.accept_iff
+#check HasseJump.Clique.Verifier.Sparse.Dense.reject
+#check HasseJump.Clique.Verifier.Sparse.Dense.solve_spec
+#check HasseJump.Clique.Verifier.Sparse.Dense.zero_valid
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.Answer
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.failure
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.raw
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.accept
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.solve
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.pts_raw
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.pts_accept
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.pts_solve
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.cycle
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.total
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.accept_iff
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.reject
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.solve_spec
+#print axioms HasseJump.Clique.Verifier.Sparse.Dense.zero_valid
+
+section TapeOnlyAudit
+open HasseJump.Clique HasseJump.Clique.Verifier HasseTreedepth Param
+example (M : CostModel) :
+    PTS M (Sparse.Dense.solve (k := 1)) := Sparse.Dense.pts_solve
+
+example {n : ℕ} {t : Term (Fin n) (Fin 2)} (h : Slots.Syntax.Shortcut.Valid t) :
+    Sparse.Dense.accept (Sparse.Dense.input (List.finRange 2) t) [false,false] = true := by
+  have all : ∀ i : Fin 2, i ∈ List.finRange 2 := by simp
+  exact (Sparse.Dense.accept_iff all h [false,false]).mpr (Sparse.Dense.zero_valid all h)
+end TapeOnlyAudit
+
 section DenseTapeAudit
 open HasseJump.Clique HasseJump.Clique.Verifier HasseTreedepth Param
 
@@ -8732,5 +8772,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 657 || decls == 0 then throwError "Expected 657 project modules, found {mods}"
+  if mods != 658 || decls == 0 then throwError "Expected 658 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
