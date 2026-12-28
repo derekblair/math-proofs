@@ -4381,6 +4381,16 @@ A [single edge pass](URMWireCost.lean) costs at most $108W+51$.
 Both passes with the tag fork fit $234W+105$. Forget fits
 $80W+27$.
 
+In the direct loop, [reload](URMDirectTags.lean) the recovered
+field at each child row. This fork precedes the take and skip
+fork. The loop carries the restored field and both reversal
+heads including stale bits. For $T$ tag bits the outer fork
+uses at most $4T$ cells at any pause and costs $18T+3$ per
+call. Since $T\le b$ for forget and $T\le2b\le W$ for an edge,
+the [charges including reload](URMWireTree.lean) are bounded by
+$89W+30$ and $252W+108$, respectively. Each still fits twice
+the frame payment.
+
 [Settle the bank](URMDirectClose.lean) once. This extends
 the description archive and supplies the raw pile. Renew the
 first slot tape through each pop and each insertion probe.
@@ -4396,8 +4406,13 @@ For a [direct storage observation](URMDirectObserve.lean),
 add the returned waiting maximum to the selected active reader
 costs on the exact tables specified by the decoded tree. Include
 the [two frame passes](URMDirectSpace.lean) up to the deposited
-key for any edge or forget child. Taking the maximum with prefix
-setup gives $|x|+|f|+d(1+S_b(K+1))+4b+2(F+U)+1$.
+key for any edge or forget child. Also sample [both transfers](URMDirectMoves.lean)
+at joins. With old suffix $s$, left table $L$ and right table
+$R$, the moving heads use at most
+$|s|+b+\mathrm{frameLimit}(b,|L|)+|R|$. This includes the
+unused slot tape and keeps $R$ during recovery. Retain the
+input and parameter heads. Taking the maximum across these
+cases and prefix setup gives $|x|+|f|+d(1+S_b(K+1))+4b+2(F+U)+1$.
 There is no external table argument. Since $d\le D$, the
 solver can use the previous degree. The observation ends at
 key delivery for the new guards and excludes their scratch.
@@ -4416,8 +4431,8 @@ including the guard, unread suffix and program. The earlier
 account contains the writer and one frame allowance. Use that
 allowance alongside admission for the sweep and [guards](URMWireTree.lean),
 a second for [edge and forget scans and raw collection](URMDirectBudget.lean),
-and two for the waiting stack. The solver now reserves
-$1+34+(395+3)=433\le21^2$. The work degree increase stays ten.
+and two for the waiting stack. This gives the subtotal factor
+$1+34+(395+3)=433$.
 The [combined interpreter](URMDecisionThrough.lean) uses the
 program streams from this invocation of the tape linker. Start
 at the six transfers with one transition already counted. The
@@ -4430,13 +4445,87 @@ session arithmetic fit the allowances above. The solver bounds
 the resulting meter plus the transition count for either walk.
 This still treats production as one grouped transition.
 
-The separate sweep observation still uses supplied tables.
-The direct run takes typed dimensions and the extra prefix.
-The physical traversal controller, tags and countdown reloads,
-remaining list links, distribution of delivered copies and the
-typed continuations still need implementation or bounds. Global
-peak storage remains open, including frame interiors, scratch
-across phases, filtering, consumption and the control stack.
+### From preorder bits to a signed program (PARTIAL, Lean UNVERIFIED)
+
+Use the [return controller](URMDirectControl.lean) on the
+allocator's slotted prefix followed by the dense suffix. The
+stack starts with `00`. A join writes `01`. On this return,
+park the completed left table, write `10` and descend on the
+remaining input. The second return recovers and merges the
+tables. An insertion or forget saves its tag behind `111d`,
+where $d$ selects forget. An edge saves the two tags and
+the endpoint words as two [separately stopped segments](URMDirectSave.lean)
+behind `110`. Each saved bit, including a tag terminator,
+has its own marker. Save the words using a unary clock with
+$v=1+\operatorname{Nat.log}_2 q$ marks. Transfer the marks
+out during the first word and back during the second.
+
+The [prefix induction](URMDirectPrefix.lean) is for an arbitrary
+caller stack, initial bill, client state and suffix. It gives
+$2N-1$ dispatches up to the return of an $N$-node outline.
+One more reads the stop. The [writer callbacks](URMDirectCallbacks.lean)
+consume the returned fields, including their order, and thread
+the actual waiting suffix. The [fold identity](URMDirectReturn.lean)
+recovers the signed archive and its charge, the root table,
+both clocks and the bill including the two waiting moves.
+[Read the dense data](URMDirectDispatch.lean) at the returned
+suffix and use the reconstructed labels for endpoint order.
+The [named comparison](URMDirectControlled.lean) preserves the
+entire linker result.
+
+| Local operation | Units excluding callbacks |
+|---|---:|
+| Initial stop and final return | $4+6$ |
+| Leaf | $6$ |
+| Join excluding children | $26$ |
+| Insertion or forget with $T$ tag bits | $14T+34$ |
+| Edge with $T$ tag bits and two $v$-bit words | $14T+38v+33$ |
+
+The total is at most 19 times the slotted outline length.
+[Expand each scan](URMDirectFine.lean) into transitions of
+at most 15 local units. Their [complete path](URMDirectFineRun.lean)
+has the same bill after adding the four initial units. The
+[final sample](URMDirectFineResult.lean) uses 19 times the full
+slotted input length $I$ as an external observation index.
+The [storage potential](URMDirectFineSpace.lean) counts the
+stack, both clock sides, partially restored fields, saved names
+and three cells per unread bit. Reserve four cells on a single
+tag, two and three on the two edge tags and three during the
+words. No step increases the potential, initially $2+3I+v$.
+
+For a [writer settlement](URMDirectSettlement.lean) sum the
+incoming archive, five bank lengths, two sealed lengths, both
+successive archive lengths and the plain pile length. Let $H$
+be the running maximum and $A$ the current archive length.
+[Maintain](URMDirectSettlementTree.lean) $2H\le11A$ and
+$2A\le\mathrm{cost}$. A description of $L$ bits has $A=2L+1$
+and release adds $7L+3$. Integrality gives $H$ at most the
+[released writer bill](URMDirectSettlementInput.lean). On a
+single close, [thread seven heads](URMDirectSettlementChain.lean)
+through five transfers. At marker tests the local sum plus
+the incoming free lengths also covers stale cells, including
+those of idle heads. The tree estimate uses the live sum.
+
+The [controlled interpreter](URMDecisionController.lean) keeps
+the grouped handoff and adds the $2N$ dispatches. Slot
+allocation occurs in either branch of the earlier invoice.
+It dominates both the slotted outline length and $N$. Hence
+allocation, local work and dispatches together need at most
+22 earlier bills. The [solver](URMDecisionSolver.lean) includes
+both the final-state comparison and the new count for either
+question. With $R=|x|+B+2\ge2$, [ten extra degrees](URMDecisionCombined.lean)
+above the larger prior degree absorb $433+22=455$ and the
+additive slack. The same ceiling plus $|f|$ bounds the sum of
+the direct reader observation, $H$ and the larger of the
+grouped and expanded controller samples.
+
+The sweep still uses supplied tables. Direct production needs
+the unary prefix and typed dimensions. Slot translation,
+initializing the endpoint clock, typed labels and their stack,
+slot and word decoding, endpoint lists, trial continuations and
+some copy routing remain open. Global peak storage still needs
+bounds for other frame interiors, guards, filtering, writing
+before settlement, stale cells between closes and shared scratch.
 
 A unit per visit remains. The counts assume free constants,
 fixed port layouts and wiring. Open costs include other field
@@ -4463,7 +4552,8 @@ field reads, boundary and sampled interior storage, elementary
 selection, marked row loading, slot reuse, measurement of the
 payloads, serial admission from fetched packets and selected
 storage for the table sweep. It also describes the direct
-traversal, waiting stack and serial matching guards.
+traversal, waiting transfers, guard reloads, bounded control steps,
+writer settlements and combined storage samples.
 Fresh Lean verification and a PDF rebuild are pending with the coordinator on bakkie.
 
 ## 6. Checks and limits
@@ -4487,7 +4577,23 @@ tables and tables with distinguishable rows.
 | Raw pop and insertion probe frame calls | 6,361,272,445 |
 | Waiting stack including handling | 895,618 |
 | Writer | 5,287,671 |
-| Total | 8,065,266,588 |
+| Subtotal before the controller and tag refresh | 8,065,266,588 |
+| Repeated tag supply | 137,214 |
+| Slot allocation | 9,522 |
+| Controller excluding clients | 9,960 |
+| Grouped dispatch count | 258 |
+| Total for these observations | 8,065,423,542 |
+
+The [controller](urm-control-audit.py) consumed 726 outline
+bits and used at most 169 stack bits. The 1,788 outer forks
+included 1,724 repeat uses. The [step replay](urm-fine-audit.py)
+matched all events, suffixes and charges with 1,206 steps on
+these trees and 621,000 steps on 9,252 synthetic traversals.
+The maximum local cost was 15. The [settlement check](urm-settlement-audit.py)
+found maxima of 3,048 cells during waiting passes and 470,009
+in the live settlement sum on the fixtures. Another 837
+synthetic trees gave 4,185 closes and 3,348 passes including
+1,116 empty passes.
 
 On a separate set of nine named inputs the [combined replay](urm-through-audit.py)
 sent 18,831 description bits to the tape linker. The resulting
@@ -4497,7 +4603,11 @@ including 40 exclusion probes. Four requests were rejected.
 The interpreter counted 140 transitions and 483,610,788,378
 units including session arithmetic, excluding production.
 The replay shares the interpreter and reuses each fixture's
-streams across requests.
+streams across requests. Running the controller once per
+fixture reproduced these outcomes with 156 dispatches, 5,249
+local units, 3,862 allocation units and 15,744 units for 298
+outer tag forks. This count of dispatches belongs to nine
+builds. The 140 interpreter transitions belong to 26 requests.
 
 The [head replay](urm-reload-audit.py) exercised 5,760 synthetic
 forks and 66,382 producer forks on 570 sources. The latter used

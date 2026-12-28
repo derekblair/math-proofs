@@ -2398,8 +2398,13 @@ the enclosing group even when the right table is empty.
   skip. At a [forget node](URMWireForget.lean) clear the two
   selected mask bits. The [serial guard costs](URMWireCost.lean)
   are at most $234W+105$ per edge pair and $80W+27$ per forget.
-  The [continuations](URMWireSpool.lean) still operate on typed
-  values.
+  For the direct pass, [refresh](URMDirectTags.lean) the saved
+  field of length $T$ at every row. Carry both reversal heads
+  and the restored source into the next call. This outer fork
+  costs $18T+3$ and uses at most $4T$ cells at any fork pause.
+  The [inclusive bounds](URMWireTree.lean) are $252W+108$ per
+  edge pair and $89W+30$ per forget. Both fit two frame payments.
+  The [continuations](URMWireSpool.lean) still use typed values.
 
 A join [parks](URMDirectPark.lean) its completed left table
 in reverse row order above a fresh stop on a shared bit stack.
@@ -2413,7 +2418,12 @@ $d(1+S_b(K+1))$. This counts only the waiting bits.
 The [direct storage observation](URMDirectObserve.lean) uses that
 returned maximum with the reader samples on the tables determined
 by the decoded tree. Include a [frame scan](URMDirectSpace.lean)
-through key delivery at edge or forget. The estimate is
+through key delivery at edge or forget. Also take the maximum
+with [both waiting transfers](URMDirectMoves.lean) retaining
+the input and parameter. The outward pass writes over the old
+stack. The return pass keeps the finished right table live.
+With the spare slot tape these fit the same active allowance
+above the old stack. The estimate is
 $$
  |x|+|f|+d(1+S_b(K+1))+4b+2(F+U)+1 .
 $$
@@ -2428,16 +2438,61 @@ charge. One frame account covers the earlier scans and guards
 alongside the admission allowance. [Another](URMDirectBudget.lean)
 covers the actual edge and forget scans and raw collection.
 [Two more](URMDirectDelay.lean) cover the waiting stack.
-One account is already in the earlier estimate. The new
-[solver bound](URMDecisionSolver.lean) uses
-$1+34+(395+3)=433\le21^2$, with the same ten added degrees.
-The [combined run](URMDecisionThrough.lean) sends the resulting
-program directly to the six transfers. It starts the interpreter
-at one transition for the producer, keeps its halt state and adds
-the returned writer, linker and traversal counters. For either
-direction the draft solver identifies the same answer and
-transition count as before and bounds the combined meter plus
-that count. The initial transition represents a grouped call.
+One account is already in the earlier estimate. The
+[combined run](URMDecisionThrough.lean) sends the linked
+streams to the six transfers and includes a grouped handoff
+transition. Its factor is $1+34+(395+3)=433$.
+
+### Controlling descent and return (PARTIAL, Lean UNVERIFIED)
+
+The [controller](URMDirectControl.lean) reads the actual slotted
+preorder bits returned by the allocator. Its bit stack has
+five codes in pop order. `00` stops, `01` parks a left result
+and descends right, `10` merges, `110` returns an edge and
+`111d` returns an insertion or a forget. The last two recover
+[marked fields](URMDirectSave.lean) saved before descent. An
+edge saves both slots together, then both endpoint words. A
+unary clock of length $v=\lfloor\log_2 q\rfloor+1$ for $q>0$
+($v=1$ at zero) travels out and back, once per word.
+
+The [prefix calculation](URMDirectPrefix.lean) restores an
+arbitrary caller stack and leaves the exact suffix. Including
+the final stop takes $2N$ dispatches for $N$ nodes. The
+[callbacks](URMDirectCallbacks.lean) write the arities, park
+and recover the tables and run the layers on the returned
+fields. The [result](URMDirectReturn.lean) includes the actual
+packed rows, writer charge, traversal bill and restored slot
+tapes. The [linker](URMDirectControlled.lean) receives the
+same archive output and reads the dense data at that suffix.
+
+The [smaller steps](URMDirectFine.lean) use at most 15 local
+units apiece, excluding client operations. They [agree](URMDirectFineResult.lean)
+with the dispatch result and charge. Count four to seed the
+stop, six to remove it, six per leaf, 26 per join, $14T+34$
+per single tag and $14T+38v+33$ per edge with $T$ tag bits.
+This fits 19 times the slotted outline length. At [every pause](URMDirectFineSpace.lean)
+the stack, partial fields, two clock sides and three credits
+per unread bit fit $2+3I+v$ with $I$ the entire slotted input
+length. The field reserves pay for the pending return codes.
+
+At each writer close [count](URMDirectSettlement.lean) the
+incoming archive, five bank tapes, both sealed bodies, both
+archive outputs and the plain pile. The [largest such sum](URMDirectSettlementInput.lean)
+fits the released writer charge. The [five transfers](URMDirectSettlementChain.lean)
+pass seven heads along, including stale cells. At each marker
+boundary add the seven incoming free lengths to the local
+bound. The combined estimate uses the live sum alone.
+
+The [controlled run](URMDecisionController.lean) keeps the
+handoff and counts $2N$ more dispatches beside the interpreter
+count. Either walk halts with the same answer. Allocation,
+local work and these dispatches add at most 22 times the
+earlier bill. The [solver](URMDecisionSolver.lean) therefore
+uses $433+22=455$. [Ten more degrees](URMDecisionCombined.lean)
+above the maximum of the prior time and space degrees cover
+this factor. They also bound the sum of the direct observation,
+largest settlement and controller sample, with $|f|$ extra
+cells for the initial free side.
 
 ### Selector actions and storage inside a solve (PARTIAL, Lean UNVERIFIED)
 
@@ -2484,10 +2539,11 @@ The full bit-time proof remains **written only**. These estimates
 cover the specified heads. Global peak storage remains open.
 The storage observer uses supplied tables. The direct producer
 still takes the unary prefix and typed dimensions. It needs a
-physical tree controller, countdown and tag generation or reload,
-list links, and a uniform implementation of the typed continuations.
-The estimates omit parts of frame transfers, filtering and writing,
-reuse of delivered copies, scratch across stages and the call stack.
+physical slot translation and endpoint clock initialization.
+Typed label stacks, field decoding, endpoint lists and trial
+continuations remain. The estimates omit parts of frame transfers,
+guard and filter scratch, writing before settlement, reuse of free
+sides across closes, routing of copies and the remaining call stacks.
 A unit per candidate visit leaves work unmeasured. Other open costs include
 other field transfers, physical access to other stacks and remaining reader buffers,
 routing dimension words to writers, generating the port layouts
@@ -2512,12 +2568,28 @@ the generated join test. It now covers marked row inspection,
 serial admission, reuse of slot tapes, recovery and alignment
 of the fields, the filtered sweep and selected storage with
 all supplied tables retained. It also describes the direct
-producer, the shared waiting stack and serial matching guards.
+producer, waiting transfers, guard reloads, return controller,
+writer settlements and combined observations.
 The coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending
 with the coordinator on bakkie.
 
 ### Finite checks
+
+The [controller replay](urm-control-audit.py) compared 9,252
+synthetic traversals, then drove the producer on 13 fixtures
+and the two walks on nine named inputs. The [step comparison](urm-fine-audit.py)
+matched the callback sequence, suffix and bill over 621,000
+synthetic steps and 1,206 steps on the 13 allocated inputs.
+The latter used 258 dispatches, 9,960 local units and 9,522
+allocation units. Another 137,214 units covered 1,788 outer
+tag forks. Including those four additions brings the producer
+sample below to 8,065,423,542 units.
+
+The [settlement replay](urm-settlement-audit.py) exercised 837
+nested joins and 4,185 closes. On the 13 fixtures the largest
+waiting transfer observation was 3,048 cells and the largest
+settlement sum was 470,009. These are separate measurements.
 
 The [direct replay](urm-direct-audit.py) built all 129 tables
 on 13 fixtures before comparing with the older producer. All
