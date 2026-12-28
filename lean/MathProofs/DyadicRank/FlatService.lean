@@ -34,7 +34,7 @@ theorem fresh_profile (hb : b.size+1 = 2^A) (hs : stop k m c < 2^A)
   obtain ⟨hg,hr⟩ := first_page hm hc
   have hi' : Op.drop (boot m c).1.gap ∉ ops := by rw [hg]; exact hi
   have hl := history_le h.fits hr N p ops hi'
-  obtain ⟨ht,_,hu,z,d,hz,e,hy,he,hn',hv,_,hd,_⟩ := h.profile hr σ o N hn M w hM hw ops hi'
+  obtain ⟨ht,_,hu,z,d,hz,e,hy,he,hv,_,hd,_⟩ := h.profile hr σ o N hn M w hM hw ops hi'
   rw [hg] at ht hz e hd
   simp only [prepare_eq,hp]
   refine ⟨rfl,ht,z,d,hz,⟨e.image,f.trans e.frame⟩,hd,hy,he,?_⟩

@@ -2,7 +2,11 @@
 from collections import Counter
 from functools import lru_cache
 from itertools import product
+from math import prod
+from random import Random
 
+from check_archive import check as archive_check
+from check_archive import check_streams
 from check_archive import c, divisor_costs, marking, search, setup, vote, width
 from check_opening import opening_bound
 from check_rank_scale import branches, leaf, scale, walk
@@ -189,6 +193,35 @@ def check(n, e, M, alpha, A, p, r, m, stats):
                 stats['pins'] += 1
 
 
+def graph_sample():
+    """Check the screen at actual board divisors and compare signed values separately."""
+    rng, totals, checks, ranks = Random(76182), Counter(), Counter(), Counter()
+    for n, symmetric, density in product(range(9), (False, True), range(4)):
+        graph = [[] for _ in range(n)]
+        for x, y in product(range(n), repeat=2):
+            if x == y or (symmetric and x > y):
+                continue
+            if rng.randrange(3) < density:
+                graph[x].extend([y]*rng.randint(1, 3))
+                if symmetric:
+                    graph[y].append(x)
+        order, boards = rng.sample(range(n), n), []
+        archive_check(graph, order, 16, boards)
+        totals.update(check_streams(graph, order, rng, symmetric))
+        r = max([1]+[len(item[3][0]) for item in boards])
+        ranks[r] += 1
+        D = prod(item[2] for item in boards)
+        L = 2*c(n)**2
+        assert c(D) <= L*n
+        q, t = c(2*(3*n)**5+1), 2+(c(n)+c(3))*5
+        N = search(q+c(D))
+        X = c(D+1)+2*((N+1)*c(N+1)+1)
+        fee = marking(N)+(8*c(N+1)+43)*(187200*X*(c(36*X)+2)**2+3044*X)
+        assert fee <= screening(n, L, t, q, checks)[0]
+        check(n, sum(map(len, graph)), 3, 16, 12, 3, r, 3, checks)
+    print('graph sample', dict(totals), 'ranks', dict(ranks))
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Run with assertions enabled')
@@ -202,3 +235,4 @@ if __name__ == '__main__':
                 check(n, e, M, alpha, A, p, r, m, shows)
                 shows['host_budgets'] += 1
     print(dict(shows))
+    graph_sample()
