@@ -450,6 +450,8 @@ import HasseWidthSubmission
 import HasseWidthAcceptance
 import HasseWindowIndex
 import HasseIndexedHalt
+import HasseCubeCoverage
+import HasseAdjacentChecks
 import HasseStrictObservation
 import HasseStreamGaps
 import HasseStreamWindows
@@ -882,6 +884,8 @@ open Lean
     `HasseWidthAcceptance,
     `HasseWindowIndex,
     `HasseIndexedHalt,
+    `HasseCubeCoverage,
+    `HasseAdjacentChecks,
     `HasseStrictObservation,
     `HasseStreamGaps,
     `HasseStreamWindows,
@@ -4595,6 +4599,14 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.strict_predict
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.observe_ranges
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.observed_full
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.adjacent_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.adjacent_unique
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Tandem.check_adjacent
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Cube.increasing
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Cube.endpoints
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Cube.coverage
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Cube.checked
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Cube.residual
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.duration
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.window
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets.plan_iff
