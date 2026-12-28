@@ -163,7 +163,42 @@ def collect(b, clock, pile, stats):
     return bytes(data)
 
 
-def direct(tree, param, clocks, v, s, m, stats, scans, writer, tail):
+def shift(clock, tape, suffix, waits):
+    """Transfer to the shared waiting stack or read one table back from it."""
+    out, pos, bill = bytes([0])+suffix, 0, 5
+    before = waits["payment"]
+    while tape[pos]:
+        (n, m, bits, pos), copy = frame.reader(clock, tape, pos+1, waits, "moves")
+        assert copy == table.tagged(n, m, bits)
+        bill += 12*(len(copy)+1)
+        out = bytes([1])+copy+out
+    assert bill-5 <= waits["payment"]-before
+    waits.update(turns=1, handling=bill, empty=pos == 0)
+    return out, tape[pos+1:]
+
+
+def stress():
+    from itertools import product
+    tests, clock = Counter(), [1]
+    field = table.tagged(0, 0, bytes(2+(7+1).bit_length()))
+    rows = [bytes([0]), bytes([1])+field+bytes([0]),
+            bytes([1])+field+bytes([1])+field[:-1]+bytes([1, 0])]
+    for size in range(6):
+        for bits in product((0, 1), repeat=size):
+            for i, j in product(rows, repeat=2):
+                a, rest = shift(clock, i, bytes(bits), tests)
+                b, other = shift(clock, j, a, tests)
+                y, restored = shift(clock, b, b"", tests)
+                x, end = shift(clock, restored, b"", tests)
+                assert not rest and not other and restored == a
+                assert (x, y, end, clock) == (i, j, bytes(bits), [1])
+                assert len(b) == size+len(i)+len(j)
+                tests["cases"] += 1
+    assert tests["cases"] == 567
+    print("Nested stack", tests)
+
+
+def direct(tree, param, clocks, v, s, m, stats, scans, writer, waits, tail):
     b = len(param.live)
     built, accounting = [], Counter()
 
@@ -180,12 +215,26 @@ def direct(tree, param, clocks, v, s, m, stats, scans, writer, tail):
 
     archive = fresh()
 
-    def visit(node):
+    def visit(node, stack):
         op, children = node
         kind = op[0]
         archive.tag(bool(children))
         archive.tag(len(children) == 2)
-        tapes = [visit(c) for c in children]
+        if kind == "join":
+            first, initial = visit(children[0], stack)
+            parked, rest = shift(clocks[0], first, initial, waits)
+            assert len(parked) == len(first)+len(stack) and not rest
+            waits["high"] = max(waits["high"], len(parked))
+            second, returned = visit(children[1], parked)
+            left, suffix = shift(clocks[0], returned, b"", waits)
+            assert left == first and suffix == stack
+            tapes = [left, second]
+        elif children:
+            child, suffix = visit(children[0], stack)
+            tapes = [child]
+        else:
+            suffix, tapes = stack, []
+        assert suffix == stack
         rows, items, pile, raw, acts = (fresh() for _ in range(5))
         edge = kind == "edge"
         bus = prod.layout.orient(gate.Gates(), v, op[3]) if edge else [0]*(2*v)
@@ -249,9 +298,10 @@ def direct(tree, param, clocks, v, s, m, stats, scans, writer, tail):
         stored = collect(b, clocks[0], out.cells[::-1], stats)
         assert clocks[0] == clocks[1] == [1]*b
         built.append(stored)
-        return stored
+        return stored, suffix
 
-    visit(tree)
+    _, end = visit(tree, b"")
+    assert not end
     result = spool.Stack(writer, tail)
     archive.pump(result.push)
     return result.cells[::-1], built
@@ -259,7 +309,7 @@ def direct(tree, param, clocks, v, s, m, stats, scans, writer, tail):
 
 def replay():
     stats, prefix, writer = Counter(), Counter(), Counter()
-    scans = [Counter(), Counter()]
+    scans, waits = [Counter(), Counter()], Counter()
     for edges, bags in slot.loads.fixtures():
         q = max((x for bag in bags for x in bag), default=-1)+1
         tree = prod.link.radix.normalize(q, edges, bags, [None]+[0]*(len(bags)-1))
@@ -271,7 +321,7 @@ def replay():
         outline, data, _ = slot.allocation.translate(src, v, b, len(tree))
         parsed, _, _, rest = prod.read(bytes(outline)+data, q, b, v, s, len(tree))
         assert src == names+dense and data == dense and not rest
-        script, stored = direct(parsed, param, (left, right), v, s, m, stats, scans, writer, slot.TAIL)
+        script, stored = direct(parsed, param, (left, right), v, s, m, stats, scans, writer, waits, slot.TAIL)
         with patch.object(prod, "trials", lambda *args: trial.measured(*args, True)):
             expected, tables = prod.produce(parsed, b, v, s, m, Counter())
         assert script == expected+slot.TAIL
@@ -284,7 +334,10 @@ def replay():
         "marker_work", "inspect_work", "work", "dimensions", "filters"))
     assert scheduled == 1497854347 and stats["guard"] == 4953615
     measured = scheduled+scans[0]["frame_work"]+stats["guard"]+stats["payment"]
+    assert measured == 8059083299 and waits["turns"] == 8
+    measured += waits["payment"]+waits["handling"]
     archive = sum(writer.values())
+    print("Waiting stack", waits)
     assert archive <= 40*stats["script"]+5*stats["trees"]
     print("Direct traversal", stats)
     print("Add and join", scans[1], "edge and forget", scans[0])
@@ -292,4 +345,5 @@ def replay():
 
 
 if __name__ == "__main__":
+    stress()
     replay()

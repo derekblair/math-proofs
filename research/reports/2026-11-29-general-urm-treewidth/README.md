@@ -2355,6 +2355,74 @@ takes the larger of the work and space degrees. The [sweep
 statement](URMDecisionSweep.lean) uses the same supplied tables
 for both conclusions.
 
+The revised [dimension observation](URMInsideSetup.lean) keeps
+the marked sources during setup. It reserves $39b+6$ other cells,
+including [spent quotient bits](URMInsideDims.lean). A separate
+[inspection observation](URMInsidePair.lean) retains the width
+fork, both routes and the compatibility circuit during both
+loads. For good rows the slack in each $U$ pays for its header
+and $18b$ cells. Both observations fit the displayed estimate.
+This takes a maximum across setup and later phases. It does
+not establish reuse of all scratch between them.
+
+### From the prefixed input to the writer (PARTIAL, Lean UNVERIFIED)
+
+The [direct run](URMDirectInput.lean) takes the prefixed input
+and typed dimensions. It builds the tables itself. The prefix
+split supplies the parameter, two slot tapes and the actual
+decoder suffix. A [postorder traversal](URMDirectTree.lean)
+uses a single writer bank per node. At the end of each node
+[settle the bank](URMDirectClose.lean) into the archive and
+the raw pile. Run the renewed first slot tape through the pile
+and insertion probes to obtain the next packed table.
+
+A [return scan](URMDirectBack.lean) gives the callback the
+deposited key with an erased validity proof. Recover the
+[typed trial state](URMDirectKey.lean) by reading that key.
+The [second pass](URMDirectTrip.lean) returns the actual
+restored table and slot tape. At a join, [nest the right
+scan](URMDirectPair.lean) once for each left key, retaining
+the enclosing group even when the right table is empty.
+
+- At insertion and join, stamp the deposited bits, [run the
+  filters](URMDirectServe.lean) and [pop their actual output](URMDirectPop.lean)
+  into the trial loop. Measurement and proposal routing now
+  [reuse the source and two reversal heads](URMReloadPorts.lean)
+  within a group, carrying their stale bits through success,
+  failure and termination. The fork already charged at $18W+3$
+  fits the source plus $3W$ cells. The [sweep equality](URMReloadSweep.lean)
+  preserves the earlier complete tally.
+- At an [edge](URMWireEdge.lean) use two unary slot tags to
+  test original masks and read the two ranks, including equal
+  slots. Fork the tags and use the payload returned by take for
+  skip. At a [forget node](URMWireForget.lean) clear the two
+  selected mask bits. The [serial guard costs](URMWireCost.lean)
+  are at most $234W+105$ per edge pair and $80W+27$ per forget.
+  The [continuations](URMWireSpool.lean) still operate on typed
+  values.
+
+A join [parks](URMDirectPark.lean) its completed left table
+in reverse row order above a fresh stop on a shared bit stack.
+The right subtree returns this stack. Reading to the first
+stop restores the left table in order and exposes the original
+suffix. For a path with at most $d$ right descents at joins,
+the [maximum live waiting length](URMDirectTrail.lean) at calls
+and returns is bounded by the incoming length plus
+$d(1+S_b(K+1))$. This counts only the waiting bits.
+
+The [archive equality](URMDirectArchive.lean) includes writer
+work. The [named result](URMDecisionDirect.lean) agrees with
+the earlier linked program, guard, unread tail and writer
+charge. One frame account covers the earlier scans and guards
+alongside the admission allowance. [Another](URMDirectBudget.lean)
+covers the actual edge and forget scans and raw collection.
+[Two more](URMDirectDelay.lean) cover the waiting stack.
+One account is already in the earlier estimate. The new
+[solver bound](URMDecisionSolver.lean) uses
+$1+34+(395+3)=433\le21^2$, with the same ten added degrees.
+This is an equality of results and a bound on named sums.
+The interpreter trace still runs the earlier machine.
+
 ### Selector actions and storage inside a solve (PARTIAL, Lean UNVERIFIED)
 
 Return to the file notation, with $m$ edges, bank length $A=md$,
@@ -2398,12 +2466,12 @@ the square of that price.
 
 The full bit-time proof remains **written only**. These estimates
 cover the specified heads. Global peak storage remains open.
-The prefix and packed tables are supplied. Generating the tree
-walk and table accesses, implementing countdown reloads, linking
-lists, reusing the preserved child payloads and connecting the
-grouped calls remain open. The selected storage observations
-omit interiors of frame transfers, compatibility, dimension
-generation and filtering, the consumer and traversal stack.
+The storage observer uses supplied tables. The direct producer
+still takes the unary prefix and typed dimensions. It needs a
+physical tree controller, countdown and tag generation or reload,
+list links, and a uniform implementation of the typed continuations.
+The estimates omit parts of frame transfers, filtering and writing,
+reuse of delivered copies, scratch across stages and the call stack.
 A unit per candidate visit leaves work unmeasured. Other open costs include
 other field transfers, physical access to other stacks and remaining reader buffers,
 routing dimension words to writers, generating the port layouts
@@ -2427,12 +2495,32 @@ interpreter, elementary transfers, file capacity under reuse and
 the generated join test. It now covers marked row inspection,
 serial admission, reuse of slot tapes, recovery and alignment
 of the fields, the filtered sweep and selected storage with
-all supplied tables retained.
+all supplied tables retained. It also describes the direct
+producer, the shared waiting stack and serial matching guards.
 The coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending
 with the coordinator on bakkie.
 
 ### Finite checks
+
+The [direct replay](urm-direct-audit.py) built all 129 tables
+on 13 fixtures before comparing with the older producer. All
+79,774 packed bits and 152,043 description bits agreed. The
+replay popped 461 admitted packets, handled 669 empty groups
+and made 81,978 insertion probes. Eight waiting-stack passes
+cost 895,618 units, with a maximum of 439 live waiting bits.
+Another 567 nested cases tested nonempty suffixes and empty
+tables. The modeled direct total including writer work was
+8,065,266,588. The replay shares framing, circuit, trial and
+normalization routines.
+
+The [reuse check](urm-reload-audit.py) ran 66,382 forks on 570
+sources, including 65,812 repeat uses. The [guard replay](urm-wire-audit.py)
+checked 8,544 synthetic groups and 1,788 producer groups.
+The [additional storage checks](urm-inside-audit.py) covered 355
+dimension setups and 215 compatibility circuits on the fixtures.
+The largest selected observation with all tables retained remained
+46,838 cells. All these checks concern finite models.
 
 The [prefix replay](urm-slot-supply-audit.py) accepted 2,029
 complete inputs and rejected 23 truncations. On the 13 producer
