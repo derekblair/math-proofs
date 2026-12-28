@@ -97,12 +97,17 @@ The full bit-time proof remains written only.
 | `6e779726af`, `d962c7209c` | Exact sweep meter, retained tables and solver statement |
 | `e058167afe`, `801786035a` | Raw writer comparison, replay totals and common growth bound |
 | `1e6b7bef6a`, `1e18ca83b9`, `1d36d0f1f5` | Paper and reports, retained packet write or discard, updated totals |
+| `c48beb9cd2`, `a8e79cd022`, `11a2127df6` | Verification notes, named input replay and polynomial coefficient checks |
 
 ### Finite checks on nibbles
 
-All five new driver programs exited zero with bytecode disabled.
-The 81 previous scripts and helpers are unchanged. Their separate
-sequential replay is in progress.
+**All 86 Python driver programs exited zero with bytecode disabled.**
+The 81 earlier scripts ran sequentially in driver order. These
+scripts and their helpers are unchanged from `9b0a2e0fbd2c`.
+The five new checks ran separately. After switching to the named
+inputs, the final prefix, storage and combined filter runs passed
+again. GitHub reported the PR open and draft at the last audit
+edit `11a2127df6a8a25ea6cb077f4e80ff284fca0623`.
 
 | Replay | Observations |
 |---|---|
