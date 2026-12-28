@@ -3,38 +3,55 @@ import URMRosterSpool
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster
 open URMTreewidth Linker Linker.Producer
 
+open Emit.Feed (loadFee)
 variable {b k : ℕ}
 
+theorem batch {α : Type} (xs : List (State b)) (cost : State b → ℕ)
+    (step : State b → Tally (BranchGroup b α))
+    (ok : ∀ x, cost x ≤ 160*(step x).gates) :
+    (xs.map cost).sum ≤ 160*(batches xs step).gates := by
+  induction xs with
+  | nil => simp [batches]
+  | cons x xs ih =>
+    simp only [batches,List.map_cons,List.sum_cons,Nat.mul_add] at ih ⊢
+    exact Nat.add_le_add (ok x) ih
+
+def oneRow (x : State b) := unaryWork x.2.2 + loadFee b x.1 x.2.1
+
+def twoRows (x y : State b) :=
+  binaryWork x.2.2 y.2.2 + loadFee b x.1 x.2.1 + loadFee b y.1 y.2.1
+
 def onAdd (xs : List (State b)) :=
-  (xs.map fun x => unaryWork x.2.2).sum
+  (xs.map oneRow).sum
 
 def onJoin (xs ys : List (State b)) :=
-  (xs.map fun x => (ys.map fun y => binaryWork x.2.2 y.2.2).sum).sum
+  (xs.map fun x => (ys.map (twoRows x)).sum).sum
 
 theorem add_bound (w n m : ℕ) (i : Fin b) (xs : List (State b)) :
-    onAdd xs ≤ 34*(TableTape.readStore (TableTape.packed xs) (insertBatch w n m i)).gates := by
+    onAdd xs ≤ 160*(TableTape.readStore (TableTape.packed xs) (insertBatch w n m i)).gates := by
   rw [TableTape.readStore_eq]
   simp only [TableTape.extra,onAdd]
-  apply Emit.batch_bound
+  apply batch
   intro x
   rw [insertBatch_eq]
-  have h := unary_le x.2.2
-  change unaryWork x.2.2 ≤ 34*(insertCharge x.2.2 + _)
+  have h := loaded_single x.2.2
+  change oneRow x ≤ 160*(insertCharge x.2.2 + _)
+  unfold oneRow
   omega
 
 theorem join_bound (w n m : ℕ) (xs ys : List (State b)) :
-    onJoin xs ys ≤ 34*(TableTape.readStore (TableTape.packed xs) fun x =>
+    onJoin xs ys ≤ 160*(TableTape.readStore (TableTape.packed xs) fun x =>
       TableTape.readStore (TableTape.packed ys) (joinBatch w n m x)).gates := by
   rw [TableTape.readStore_pair]
   simp only [TableTape.extra,onJoin]
-  apply Emit.batch_bound
+  apply batch
   intro x
-  apply Emit.batch_bound
+  apply batch
   intro y
   rw [joinBatch_eq]
-  have h := binary_le x.2.2 y.2.2
-  change binaryWork x.2.2 y.2.2 ≤ 34*Forest.joinPrice x y
-  unfold Forest.joinPrice
+  have h := loaded_joint x.2.2 y.2.2
+  change twoRows x y ≤ 160*Forest.joinPrice x y
+  unfold twoRows Forest.joinPrice
   omega
 
 /-- Reserve even an occupied insertion slot's entire proposal stream.
@@ -45,7 +62,7 @@ def localWork (m : ℕ) : Tree b → ℕ
   | _ => 0
 
 theorem tree_bound (n m : ℕ) (o : Outline b k) :
-    total (localWork m) (openTree o) ≤ 34*(Forest.build n m o).gates := by
+    total (localWork m) (openTree o) ≤ 160*(Forest.build n m o).gates := by
   induction o with
   | leaf =>
     simp only [openTree,total,localWork]
@@ -66,18 +83,19 @@ theorem tree_bound (n m : ℕ) (o : Outline b k) :
     omega
 
 theorem stream_bound (n m : ℕ) (o : Outline b k) :
-    total (localWork m) (openTree o) ≤ 34*(Stream.produce n m o).gates := by
+    total (localWork m) (openTree o) ≤ 160*(Stream.produce n m o).gates := by
   rw [Stream.produce_eq]
   exact tree_bound n m o
 
 theorem decoded_bound (t B N q m : ℕ) (xs : List Bool) :
     total (localWork m) (decoded t N (Nat.log 2 q) xs) ≤
-      34*(Forest.read t B N q m xs).gates := by
+      160*(Forest.read t B N q m xs).gates := by
   let z := slotInput t N q xs
   let c := readOutline t (Nat.log 2 q) N z.1
   exact stream_bound (Nat.log 2 m + 1 + B) m c.value
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.batch
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.add_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.join_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.tree_bound

@@ -1,4 +1,4 @@
-import URMRosterPacked
+import URMRosterLoaded
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool
 open Linker Linker.Template Linker.Producer
@@ -21,61 +21,63 @@ theorem feed_value {q d : ℕ} {E : Type} [Fintype E] [DecidableEq E]
   subst ys
   rfl
 
-def serialAdd (w n m : ℕ) (i : Fin b) (u : State b) (z : Bank) : Bank :=
+variable (width digit : Head) (hw : width.live.length = b) (hd : digit.live.length = Forest.depth b)
+    (xs ys f g : List Bool)
+
+/-- Read the marked child only if the insertion slot is available.
+All admitted codes go through the existing pop loop. -/
+def serialAdd (width digit : Head) (hw : width.live.length = b) (hd : digit.live.length = Forest.depth b)
+    (xs f : List Bool) (w n m : ℕ) (i : Fin b) (u : State b) (hu : Good u) (z : Bank) : Bank :=
   let s := u.2.2
   if s.1 i then z else
     let y := feedCodes s.1 (insertion u.2.1) (Introduce.cells s) (insert_room s)
-      (Roster.insertRun s)
+      (Roster.loadAdd u width digit xs f)
       (by
-        rw [Roster.insertRun_eq]
+        rw [(Roster.loadAdd_eq u width digit hw hd xs f hu).1]
         exact source_ok s.1 (insertion u.2.1) (Introduce.cells s) (insertTest s)
           (insertTest_iff s) (insert_room s) _ _ (insertInput_eq s (insert_room s)))
       (fun c => emitFixed w n (m := m) (⟨u.1,u.2.1,(insertTrial s i c).value⟩,0,1)) z
     emitFixed w n (m := m) (u,0,1) y
 
-theorem serialAdd_eq (w n m : ℕ) (i : Fin b) (u : State b) :
-    serialAdd w n m i u = emitAdd w n m i u := by
+theorem serialAdd_eq (w n m : ℕ) (i : Fin b) (u : State b) (hu : Good u) :
+    serialAdd width digit hw hd xs f w n m i u hu = emitAdd w n m i u := by
   funext z
   by_cases h : u.2.2.1 i = true
   · simp only [serialAdd,emitAdd,if_pos h]
   · simp only [serialAdd,emitAdd,if_neg h]
     apply congrArg (emitFixed w n (m := m) (u,0,1))
     apply feed_value
-    rw [Roster.insertRun_eq] <;> rfl
+    rw [(Roster.loadAdd_eq u width digit hw hd xs f hu).1] <;> rfl
 
-/-- Start at the two row markers. Suffixes and stale cells can
-vary between calls. Slot and rank alignment remain separate. -/
-def serialJoin (w n m : ℕ) (width : Head) (hw : width.live.length = b)
-    (xs ys f g : List Bool) (u v : State b) (z : Bank) : Bank :=
+/-- Use the full words read after compatibility testing. The
+projection to aligned rank and mask fields is still grouped. -/
+def serialJoin (width digit : Head) (hw : width.live.length = b) (hd : digit.live.length = Forest.depth b)
+    (xs ys f g : List Bool) (w n m : ℕ) (u v : State b) (hu : Good u) (hv : Good v) (z : Bank) : Bank :=
   let s := u.2.2
   let t := v.2.2
-  let a := Roster.packedRun u v width xs ys f g
   feedCodes s.1 finSumFinEquiv.symm (RowJoin.orders s t) (join_room s v.2.1)
-    a.1
+    (Roster.loadJoin u v width digit xs ys f g)
     (by
-      have out := (Roster.packedRun_spec u v width hw xs ys f g).1
-      unfold a
-      rw [out]
+      rw [(Roster.loadJoin_eq u v width digit hw hd xs ys f g hu hv).1]
       exact source_ok s.1 finSumFinEquiv.symm (RowJoin.orders s t) (joinTest s t)
         (joinTest_iff s t) (join_room s v.2.1) _ _ (joinInput_eq s t (join_room s v.2.1)))
     (fun c => maybeRow w n (KeyBits.Canon.rawFinish 0 (1 : Word m)) (joinTrial s t c).value) z
 
-theorem serialJoin_eq (w n m : ℕ) (width : Head) (hw : width.live.length = b)
-    (xs ys f g : List Bool) (u v : State b) :
-    serialJoin w n m width hw xs ys f g u v = emitJoin w n m u v := by
+theorem serialJoin_eq (w n m : ℕ) (u v : State b) (hu : Good u) (hv : Good v) :
+    serialJoin width digit hw hd xs ys f g w n m u v hu hv = emitJoin w n m u v := by
   funext z
   unfold serialJoin emitJoin
   apply feed_value
-  rw [(Roster.packedRun_spec u v width hw xs ys f g).1] <;> rfl
+  rw [(Roster.loadJoin_eq u v width digit hw hd xs ys f g hu hv).1] <;> rfl
 
-theorem serial_layers (w n m : ℕ) (width : Head) (hw : width.live.length = b)
-    (xs ys f g : List Bool) :
-    (∀ (i : Fin b) (u : State b),
-      Handles (seedField w n m) (addGroup w n m i u) (serialAdd w n m i u)) ∧
-    (∀ (u v : State b), Handles (seedField w n m) (joinGroup w n m u v)
-      (serialJoin w n m width hw xs ys f g u v)) := by
+theorem serial_layers (w n m : ℕ) :
+    (∀ (i : Fin b) (u : State b) (hu : Good u),
+      Handles (seedField w n m) (addGroup w n m i u) (serialAdd width digit hw hd xs f w n m i u hu)) ∧
+    (∀ (u v : State b) (hu : Good u) (hv : Good v),
+      Handles (seedField w n m) (joinGroup w n m u v)
+        (serialJoin width digit hw hd xs ys f g w n m u v hu hv)) := by
   simp only [serialAdd_eq,serialJoin_eq]
-  exact ⟨emitAdd_spec w n m,emitJoin_spec w n m⟩
+  exact ⟨fun i u _ => emitAdd_spec w n m i u, fun u v _ _ => emitJoin_spec w n m u v⟩
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.feed_value
