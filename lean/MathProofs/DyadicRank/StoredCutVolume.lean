@@ -53,11 +53,9 @@ theorem spend_bound (c : Fin n → ℕ) (d : ℕ) (vs : List (Fin n))
     have ha := ih (vs := left vs) (k := _) hnl hl hx
     have hb := ih (vs := right vs) (k := _) hnr ht hy
     have hc := bills (left vs).toFinset (right vs).toFinset c p _ _ h₁ h₂
-    rw [spend,load,Hier.partition vs,sum_union hd]
-    try dsimp only
+    simp only [spend,load,Hier.partition vs,sum_union hd,rank]
     have hu : 3 ≤ 3*(4*p+10) := by omega
     have he := Nat.add_le_add (Nat.add_le_add ha hb) (Nat.add_le_add hc hu)
-    ring_nf at he ⊢
-    exact he
+    refine le_trans ?_ (le_trans he ?_) <;> apply le_of_eq <;> ring
 
 end DyadicRank.StoredCut

@@ -21,7 +21,8 @@ theorem tail_walk (N : Fin n → List (Fin n)) (z : Fin n → Scalar I K) (hj : 
   have he : walk N univ z x y = walk N s z x y + walk N sᶜ z x y := by
     unfold walk
     exact (sum_add_sum_compl s _).symm
-  rw [split_walk N z hj,Pi.add_apply,Pi.add_apply] at he
+  rw [split_walk N z hj] at he
+  simp only [Pi.add_apply] at he
   apply add_left_cancel (a := walk N s z x y)
   rw [← he]
   abel

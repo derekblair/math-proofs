@@ -68,7 +68,9 @@ theorem load_root (o : Order (Fin n)) (hr : bounded (Sparse.host N) r (depth o) 
   have hy : volume n p D ≤ volume n p r*(d+2)^p := by
     unfold volume
     rcases Nat.eq_zero_or_pos p with h | h
-    · simp [h]
+    · subst p
+      simp only [pow_zero,mul_one]
+      exact (min_le_left _ _).trans (le_min le_rfl (Nat.mul_pos (Nat.succ_pos n) hp))
     rcases le_total (r^p) ((n+1)*r) with hc | hc
     · rw [min_eq_left hc]
       exact (min_le_left _ _).trans_eq (by unfold D; rw [mul_pow,mul_comm])

@@ -44,7 +44,7 @@ theorem sparse_sum (N : Fin n → List (Fin n)) (x : Fin n) (s : Finset (Fin n))
     (hs : s.card ≤ (outSet N x).card+(inSet N x).card) :
     Can ∅ (price N b h x) (∑ i ∈ s, f i * g i) := by
   refine (total s _ (fun i hi => (hf i hi).mul (hg i))).raise ?_
-  rw [price,add_assoc,add_mul,one_mul]
+  rw [price,Nat.add_assoc 1 (outSet N x).card (inSet N x).card,add_mul,one_mul]
   exact Nat.add_le_add (by unfold unit; omega) (Nat.mul_le_mul hs (by unfold unit; omega))
 
 end DyadicRank.StoredCut

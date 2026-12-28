@@ -54,6 +54,7 @@ theorem Can.binary (hf : Can U a f) (hg : Can U b g) (m : Bool) :
     · have := hl h
       simp only [mem_union,mem_insert] at this ⊢
       tauto
+
 theorem Can.add (hf : Can U a f) (hg : Can U b g) : Can U (a+b+1) (f+g) :=
   hf.binary hg false
 
