@@ -39,6 +39,10 @@ def test(n, m, w, t, d, stats):
     ok = shrink(budget, m+1, exp) > 0
     assert ok == (size <= budget)
     assert ((m if ok else 0)+1)**exp <= budget
+    if m+1 <= (w+6)**d:
+        assert ok
+        stats['component checks'] += 1
+        stats['component only'] += n+1 > (w+6)**d
     if need <= (b+n+1)**d:
         assert shrink((q+n+1)**(6*d), m+1, exp) > 0
         stats['region checks'] += 1
@@ -108,7 +112,11 @@ def compare(n, edges, stats):
     for k in range(cutoff+1):
         state, full = [()] * len(distinct), []
         for _ in range(n+1):
-            state = [step(k, state, q, pairs) for q, pairs in zip(distinct, choices)]
+            old = state
+            state = [step(k, old, q, pairs) for q, pairs in zip(distinct, choices)]
+            if len(distinct) <= 16:
+                assert state == list(literal(n, edges, k, distinct, old))
+                stats['distinct literal rounds'] += 1
             if len(bank) <= 125:
                 after = [state[index[q]] for q in bank]
                 assert after == list(literal(n, edges, k, bank, full))

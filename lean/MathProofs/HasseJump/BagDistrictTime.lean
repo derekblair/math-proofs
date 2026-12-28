@@ -28,7 +28,15 @@ private theorem size_bounds :
     PolyIn (fun P : Poset => Q (universeIndex (treewidth (HasseAdj P.code.rel)))) scale ∧
     PolyIn (fun P : Poset => (Blocks.largest P+1)^(ceiling (treewidth (HasseAdj P.code.rel))+1)) scale := by
   have self : PolyIn scale scale := PolyIn.self
-  refine ⟨self.mono ?_,self.mono ?_,self.mono ?_⟩ <;> intro P <;> simp only [scale,ceiling] <;> omega
+  refine ⟨self.mono ?_,self.mono ?_,self.mono ?_⟩
+  · intro P
+    exact Nat.le_add_left _ _
+  · intro P
+    unfold scale
+    omega
+  · intro P
+    unfold scale ceiling
+    omega
 
 private theorem guess_bound (M : CostModel) :
     ∃ v, M.Runs (fun P : Poset => guess P.code) v ∧ PolyIn v scale := by

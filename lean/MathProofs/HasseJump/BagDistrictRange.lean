@@ -22,6 +22,39 @@ theorem lift_power (P : Poset) :
   rw [demand,← pow_mul]
   exact Nat.pow_le_pow_right (Nat.succ_pos _) (by unfold ceiling; omega)
 
+/-- The degree in the original order-size test suffices for the largest
+component test as well. The overall order size can be arbitrary. -/
+theorem active_of_small_components (d : ℕ) (P : Poset)
+    (h : Blocks.largest P+1 ≤ (treewidth (HasseAdj P.code.rel)+6)^d) :
+    active d P = true := by
+  let t := guess P.code
+  have upper : treewidth (HasseAdj P.code.rel) ≤ 5*(t+1) :=
+    (decompose_bounds P).2.1.trans (decompose_bounds P).2.2.1
+  have le : treewidth (HasseAdj P.code.rel)+6 ≤ universeIndex t+4 := by
+    unfold universeIndex
+    omega
+  refine (check_iff d t P).mpr ?_
+  have step : (Blocks.largest P+1)^(ceiling t+1) ≤ Q (universeIndex t)^d := by
+    refine (Nat.pow_le_pow_left (h.trans (Nat.pow_le_pow_left le d)) _).trans ?_
+    rw [Q,← pow_mul,← pow_mul,Nat.mul_comm d]
+    apply Nat.pow_le_pow_right (by omega : 0 < universeIndex t + 4)
+    exact Nat.mul_le_mul_right d (by unfold ceiling universeIndex; omega)
+  exact step.trans (Nat.pow_le_pow_left
+    ((Nat.le_add_right _ P.code.N).trans (Nat.le_succ _)) d)
+
+theorem guarded_exact (K d : ℕ) (P : Poset)
+    (h : treewidth (HasseAdj P.code.rel) ≤ K ∨
+      Blocks.largest P+1 ≤ (treewidth (HasseAdj P.code.rel)+6)^d) :
+    (guarded K d P).2.2.1 = treewidth (HasseAdj P.code.rel) ∧
+      (guarded K d P).2.2.2.length = 2*P.code.N+1 := by
+  rw [guarded_eq]
+  cases e : active d P with
+  | true => exact (automaticJoint_spec P).2.2.2
+  | false =>
+    have le := h.resolve_right fun small => Bool.false_ne_true (e.symm.trans
+      (active_of_small_components d P small))
+    exact Slices.adaptive_exact K d P (.inl le)
+
 theorem region_exact (K d : ℕ) (P : Poset)
     (h : demand P ≤ (Power.base P + P.code.N + 1)^d) :
     active (6*d) P = true ∧ guarded K (6*d) P = automaticJoint P := by
