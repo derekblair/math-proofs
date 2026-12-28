@@ -1,8 +1,64 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 75 · PARTIAL · Lean UNVERIFIED.** The new source excludes (5,21,39) at both 129 and 130 edges. At 39 incidences with at least five blanks the sparse long test has two possible inventories at each of these edge counts. The full lists now contain **1,388** combinations in source or **1,382** with §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and the two-small-vertex extension remain written.
+**Tranche 76 · PARTIAL · Lean UNVERIFIED.** The source excludes (5,21,39) at 131 edges and (4,23,39) at 127 edges. With seven triples and three doubles at 127 edges and 47 incidences, only the fork with two disjoint pairs remains. The long-row lists at 126–130 edges contain **1,387** scalar combinations in source or **1,381** with §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and the two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-75) · [Checks](preprints/erdos151-h13/checks/README.md#five-blanks-at-39-incidences)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-76) · [Checks](preprints/erdos151-h13/checks/README.md#two-exclusions-and-the-three-double-fork)
+
+## Tranche 76 (2026-12-28)
+
+The supplied base was `bb4219590840`. The initial fetch and fast-forward check found the clean checkout already at `76b6984d3c03`, five commits ahead. The following record includes the fetched work. No Lean invocation, build, installation or PDF render ran on xanthe. No RamseyBlock19E37, RamseyBlock19E38 or Pack module changed.
+
+### Two exclusions and one structural restriction
+
+Write t for blanks, p for private vertices and s for incidences.
+
+* `12698de0f` extends [the two-triple argument](lean/MathProofs/Erdos151/RamseySixReachBound.lean) to 131 edges. At (5,21,39) the degree caps sum to 262. Only branches with a triple of degree five needed the upper bound of 130 edges. [The new endpoint predicate](lean/MathProofs/Erdos151/RamseyReachEndpoint.lean) removes the entry previously excluded externally in §183. [The five-blank classification](lean/MathProofs/Erdos151/RamseyReachLimits.lean) now covers the whole long test.
+* `100e8ea69`, `d4ad2a3cc`, `ee3c16f62` and `76b6984d3` count the [low-degree neighbors](lean/MathProofs/Erdos151/RamseyLowNeighbors.lean) of two fives at 127 edges. A [gain of at least eleven](lean/MathProofs/Erdos151/RamseyLowGain.lean) at (4,23,39) requires weight at least 34. The [upper bound](lean/MathProofs/Erdos151/RamseyLowWeight.lean) is 32. [The four remaining inventories](lean/MathProofs/Erdos151/RamseyLowLimits.lean) at 39 incidences have at most one triple and no quad.
+* `401e49ad2` treats a missed triple at 127 edges with seven triples and at least three doubles. The [two centers](lean/MathProofs/Erdos151/RamseyMissedCenters.lean) and [their row bounds](lean/MathProofs/Erdos151/RamseyMissedRows.lean) force s ≤ 46. At s ≥ 47 the earlier missed-double bound then gives a path on three triples and two isolated edges.
+* `046bd8753` proves [the two-pair restriction](lean/MathProofs/Erdos151/RamseyForkPairs.lean). One pair lies in the center label and the other crosses it. [The new sparse test](lean/MathProofs/Erdos151/RamseyForkPairLimits.lean) adds this restriction at (4,20,47). The two-double alternative at (3,22,47) remains as in §403. Neither structural statement removes another scalar combination.
+
+### Remaining formal tests in tranche 76
+
+For K₄-free hosts of order at least 63 satisfying H13, `Erdos151.bound_from_fork_pair_limits` requires `GapPocketTest`, `MarkSums.SparseAfterForkPairLimits`, `MarkSums.EndpointTest 131 MarkSums.reach131` and `MarkSums.EndpointTest 132 MarkSums.deep132`. Both searches in §255 remain external and the group calculation in §386 remains written only.
+
+| Edges | Tranche 75 | Removed (t,p,s) | Tranche 76 | With external exclusions |
+| ---: | ---: | --- | ---: | ---: |
+| 126 | 401 | None | 401 | 400 |
+| 127 | 389 | (4,23,39) | 388 | 386 |
+| 128 | 306 | None | 306 | 304 |
+| 129 | 199 | None | 199 | 198 |
+| 130 | 93 | None | 93 | 93 |
+| Sparse total | 1,388 | One combination | 1,387 | 1,381 |
+| 131 | 31 | (5,21,39) | 30 | 28 |
+| 132 | 3 | None | 3 | 3 |
+
+The six additional sparse exclusions come from §§263–264. The remaining two external exclusions at 131 edges are (4,24,39) and (5,20,39) from §§192–195. All lists give necessary conditions only.
+
+### Tranche 76 replay evidence
+
+All 22 commands passed in the [checks directory](preprints/erdos151-h13/checks/README.md#two-exclusions-and-the-three-double-fork) on xanthe with Python 3.14.4 and assertions enabled. The [nineteen preceding commands](#tranche-75-replay-evidence) reproduced their recorded SHA-256 digests of stdout exactly. The three new digests follow. Lean imports no replay results.
+
+| Command | SHA-256 of stdout |
+| --- | --- |
+| `python3 -IB low127.py` | `a8bc8ecb10ef8afd400e1a1266039edba1d9d600edb3efebae6875cc9fb2670d` |
+| `python3 -IB low_limits.py` | `717afbab9b98a17d7576bbe047886fff4ef113183cde922370d19b9078598cd8` |
+| `python3 -IB missed_centers.py` | `38e0e73f5b6fc54fb4082fad03348ed254b9812b89f203a5f9700107de57dbbc` |
+
+In `ee3c16f62` [low127.py](preprints/erdos151-h13/checks/low127.py) checks 153 degree assignments and 388 triangle-free graphs on five labeled doubles. [low_limits.py](preprints/erdos151-h13/checks/low_limits.py) checks the list differences and all 14 surviving 131-edge degree assignments before the label test. In `ff0741331` [missed_centers.py](preprints/erdos151-h13/checks/missed_centers.py) checks 63 missed-triple layouts with three doubles. None permits 47 incidences. The fork check retains 144 of 195,840 ordered and oriented trials after the label conditions, 72 for each choice of repeated pair.
+
+### Pending coordinator verification for tranche 76
+
+**Lean UNVERIFIED.** The supplied bakkie status for the earlier `vb-179` build gave no verdict. A fresh coordinator build at the project pins is pending. Use Lean `-M49152` and one build per worktree, including `MathProofs.Erdos151.RamseyForkPairLimits`, the [preceding audit](#pending-coordinator-verification-for-tranche-75) and [earlier targets](#pending-coordinator-verification-for-tranche-54). Retain logs, timings, peak memory and exit codes. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms`, including private dependencies. Only `propext`, `Classical.choice` and `Quot.sound` are admissible.
+
+The static scan of 2,167 family modules found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. Delimiters balance in all 14 Lean files changed since the supplied base. The family import closure of RamseyForkPairLimits includes all 2,111 modules reached by RamseyReachLimits and the eleven new modules, totaling 2,122. Elaboration and kernel acceptance remain open.
+
+* Audit the changed `SixPairs` arguments in RamseySixReachSplit and RamseySixReachBound, including `impossible` and `exclude39`. Include `five39_private`, `five39_shapes`, `SparseAfterReachLimits.reduce`, `reach131_size`, `reduce_reach131` and `bound_from_reach_endpoint`.
+* Audit all six new RamseyLow modules. Include `Low127.few_fives`, `gain_bounds`, `lower`, `upper`, `exclude`, `four127_private`, `shapes127`, `SparseAfterLowLimits.reduce` and `bound_from_low_limits`.
+* Audit RamseyMissedCenters, RamseyMissedRows, RamseyForkPairs and RamseyForkPairLimits. Include `Seven127.missed_limit`, `Seven127.fork_pairs`, `fork47`, `forkPairLimits`, `SparseAfterForkPairLimits.reduce` and `Erdos151.bound_from_fork_pair_limits` with all four hypotheses.
+
+### Tranche 76 manuscripts
+
+`76b6984d3` and `092861039` add §§480–489 to the main manuscript and supplement respectively. `221772db7` extends both through §495. `c3856fa51` updates the index, proof map and replay instructions. `fb8abea9e` replaces a symbol missing from DejaVu Serif in §493. Static checks found 246 page blocks, consecutive §§1–495, 36 tables and seven references. The supplement has balanced braces, environments and math delimiters with 25 references resolving among eleven labels. All 116 local Markdown links on added lines resolve, including 53 section anchors. Both PDFs still cover §403. Coordinator rebuilds through §495 and visual checks of page fit and glyphs remain pending.
 
 ## Tranche 75 (2026-12-28)
 
