@@ -14,7 +14,7 @@ theorem large_block (p : Full A L) (singles : (once L).card = 14) :
     ∃ x ∈ triples L, 4 ≤ (block L (L x)).card := by
   by_contra! no
   have small (x) (i : x ∈ triples L) : (block L (L x)).card ≤ 3 := Nat.le_of_lt_succ (no x i)
-  obtain ⟨x,i,three⟩ := p.popular (p.small_mass small)
+  obtain ⟨x,i,three⟩ := popular p.toProfile (p.small_mass small)
   let K := L x
   let T := neighborsIn A (triples L) x
   have two : K.card = 2 := mem_two.mp i

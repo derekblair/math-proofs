@@ -53,7 +53,7 @@ theorem matching (p : Full A L) (small : ∀ x ∈ triples L, (block L (L x)).ca
   rw [block_size] at t
   exact card_le_one_iff.mp (show (cls L (L x)).card ≤ 1 by omega) a (mem_cls.mpr eq.symm)
 
-theorem missing (p : Full A L) (one : ∀ x ∈ triples L, (neighborsIn A (triples L) x).card = 1)
+theorem missing (p : HighSix.Profile A L) (one : ∀ x ∈ triples L, (neighborsIn A (triples L) x).card = 1)
     (a : Fin 6) : ((triples L).filter fun x => a ∉ L x).card ≤ 3 := by
   let S := (triples L).filter fun x => a ∉ L x
   let R := triples L \ S

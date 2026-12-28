@@ -10,14 +10,14 @@ open Frozen TripleBlocks
 variable {A : SimpleGraph Point} {L : Point → Label} {x y z : Point} {K J : Label}
 
 namespace Full
-theorem popular (p : Full A L) (few : mass A (triples L) ≤ 6) :
+theorem popular (p : HighSix.Profile A L) (few : mass A (triples L) ≤ 6) :
     ∃ x ∈ twice L, 3 ≤ (neighborsIn A (triples L) x).card := by
   by_contra! no
   have t := sum_le_sum (s := twice L) fun x i => Nat.le_of_lt_succ (no x i)
   rw [sum_const,smul_eq_mul,p.eight] at t
   change links A (twice L) (triples L) ≤ 8*2 at t
   rw [links_flip] at t
-  have := p.toProfile.costs.1
+  have := p.costs.1
   omega
 
 theorem double_split (p : Full A L) (small : ∀ x ∈ triples L, (block L (L x)).card ≤ 3)
@@ -33,7 +33,7 @@ theorem double_split (p : Full A L) (small : ∀ x ∈ triples L, (block L (L x)
     intro z m
     obtain ⟨t,e⟩ := mem_neighbors.mp m
     exact mem_filter.mpr ⟨t,fun b => disjoint_left.mp (p.rows.apart _ _ e) h b⟩
-  have eq := eq_of_subset_of_card_le (inc u) ((p.missing one a).trans three)
+  have eq := eq_of_subset_of_card_le (inc u) ((missing p.toProfile one a).trans three)
   let U := other (L x ∪ L y)
   have both (z) (m : z ∈ neighborsIn A (triples L) y) : L z ⊆ U := by
     have n : z ∈ neighborsIn A (triples L) x := by rw [eq]; exact inc v m
