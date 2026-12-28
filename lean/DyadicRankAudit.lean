@@ -5614,6 +5614,111 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.MomentDuo.sum_min
 #print axioms DyadicRank.MomentDuo.additive
 
+#print axioms DyadicRank.MomentPeel.labels_eq
+#print axioms DyadicRank.MomentPeel.same_iff
+#print axioms DyadicRank.MomentPeel.flags_iff
+#print axioms DyadicRank.MomentPeel.peel_iff
+
+#print axioms DyadicRank.MomentPeel.copy
+#print axioms DyadicRank.MomentPeel.propagate
+#print axioms DyadicRank.MomentPeel.closed
+#print axioms DyadicRank.MomentPeel.peeled
+
+#print axioms DyadicRank.MomentPeel.eligible
+#print axioms DyadicRank.MomentPeel.uniform_of_block
+#print axioms DyadicRank.MomentPeel.maximum
+#print axioms DyadicRank.MomentPeel.residual
+
+#print axioms DyadicRank.MomentPeel.nested
+#print axioms DyadicRank.MomentPeel.residual_cut
+#print axioms DyadicRank.MomentPeel.residual_rank
+
+#print axioms DyadicRank.MomentPeel.residual_slack
+#print axioms DyadicRank.MomentPeel.residual_units
+#print axioms DyadicRank.MomentPeel.competitive
+
+#print axioms DyadicRank.MomentPeel.decode
+#print axioms DyadicRank.MomentPeel.transfer_spec
+
+#print axioms DyadicRank.MomentPeel.read_digit
+#print axioms DyadicRank.MomentPeel.switches_spec
+#print axioms DyadicRank.MomentPeel.flags_fit
+#print axioms DyadicRank.MomentPeel.overlay
+
+#print axioms DyadicRank.MomentPeel.within
+#print axioms DyadicRank.MomentPeel.scan_spec
+
+#print axioms DyadicRank.MomentPeel.live_iff
+#print axioms DyadicRank.MomentPeel.both_iff
+#print axioms DyadicRank.MomentPeel.idle
+#print axioms DyadicRank.MomentPeel.unsplit
+
+#print axioms DyadicRank.MomentPeel.base
+#print axioms DyadicRank.MomentPeel.split_le
+
+#print axioms DyadicRank.MomentPeel.reach
+#print axioms DyadicRank.MomentPeel.span_le
+#print axioms DyadicRank.MomentPeel.route_spec
+
+#print axioms DyadicRank.MomentPeel.short
+#print axioms DyadicRank.MomentPeel.proceed
+
+#print axioms DyadicRank.MomentPeel.moves_le
+#print axioms DyadicRank.MomentPeel.front_le
+#print axioms DyadicRank.MomentPeel.total_le
+
+#print axioms DyadicRank.MomentPeel.priced
+#print axioms DyadicRank.MomentPeel.run_spec
+#print axioms DyadicRank.MomentPeel.tail
+
+#print axioms DyadicRank.MomentPeel.optimal_rank
+#print axioms DyadicRank.MomentPeel.optimal_units
+#print axioms DyadicRank.MomentPeel.compete
+#print axioms DyadicRank.MomentPeel.triple
+#print axioms DyadicRank.MomentPeel.witness
+
+#print axioms DyadicRank.MomentPeel.compare
+#print axioms DyadicRank.MomentPeel.additive
+
+#print axioms DyadicRank.MomentPeel.uniform_part
+#print axioms DyadicRank.MomentPeel.retained
+#print axioms DyadicRank.MomentPeel.same_colour
+#print axioms DyadicRank.MomentPeel.same_residual
+
+#print axioms DyadicRank.MomentPeel.triangle
+#print axioms DyadicRank.MomentPeel.differs
+#print axioms DyadicRank.MomentPeel.single
+#print axioms DyadicRank.MomentPeel.unchanged
+#print axioms DyadicRank.MomentPeel.charged
+
+#print axioms DyadicRank.MomentPeel.no_diff
+#print axioms DyadicRank.MomentPeel.blocked_iff
+#print axioms DyadicRank.MomentPeel.exhausted
+
+#print axioms DyadicRank.MomentPeel.ranked
+#print axioms DyadicRank.MomentPeel.blank
+#print axioms DyadicRank.MomentPeel.junction
+#print axioms DyadicRank.MomentPeel.covered
+
+#print axioms DyadicRank.MomentPeel.estimate
+#print axioms DyadicRank.MomentPeel.filtered_bound
+#print axioms DyadicRank.MomentPeel.unchanged_bound
+
+#print axioms DyadicRank.MomentPeel.absorbed
+#print axioms DyadicRank.MomentPeel.fixed_rank
+#print axioms DyadicRank.MomentPeel.variable_rank
+
+#print axioms DyadicRank.MomentPeel.strip
+#print axioms DyadicRank.MomentPeel.quarters
+#print axioms DyadicRank.MomentPeel.quarter_cost
+
+#print axioms DyadicRank.MomentPeel.stair
+#print axioms DyadicRank.MomentPeel.stair_unchanged
+#print axioms DyadicRank.MomentPeel.bypass
+
+#print axioms DyadicRank.MomentPeel.scale
+#print axioms DyadicRank.MomentPeel.gap
+
 open Lean
 
 #eval show CoreM Unit from do
@@ -5635,7 +5740,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 1109 && checked > 0 do
+  unless modules == 1134 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

@@ -998,6 +998,31 @@ import MathProofs.DyadicRank.MomentDuoOrder
 import MathProofs.DyadicRank.MomentDuoPrefix
 import MathProofs.DyadicRank.MomentDuoAdd
 import MathProofs.DyadicRank.MomentDuoBudget
+import MathProofs.DyadicRank.MomentPeel
+import MathProofs.DyadicRank.MomentPeelClosed
+import MathProofs.DyadicRank.MomentPeelMaximum
+import MathProofs.DyadicRank.MomentPeelRank
+import MathProofs.DyadicRank.MomentPeelRankCounts
+import MathProofs.DyadicRank.MomentPeelPanel
+import MathProofs.DyadicRank.MomentPeelBit
+import MathProofs.DyadicRank.MomentPeelScan
+import MathProofs.DyadicRank.MomentPeelLive
+import MathProofs.DyadicRank.MomentPeelGate
+import MathProofs.DyadicRank.MomentPeelRoute
+import MathProofs.DyadicRank.MomentPeelStart
+import MathProofs.DyadicRank.MomentPeelPrice
+import MathProofs.DyadicRank.MomentPeelRun
+import MathProofs.DyadicRank.MomentPeelMin
+import MathProofs.DyadicRank.MomentPeelCompare
+import MathProofs.DyadicRank.MomentPeelRepeat
+import MathProofs.DyadicRank.MomentPeelObstruction
+import MathProofs.DyadicRank.MomentPeelFixed
+import MathProofs.DyadicRank.MomentPeelCover
+import MathProofs.DyadicRank.MomentPeelBound
+import MathProofs.DyadicRank.MomentPeelQuota
+import MathProofs.DyadicRank.MomentPeelQuarters
+import MathProofs.DyadicRank.MomentPeelStair
+import MathProofs.DyadicRank.MomentPeelGap
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
