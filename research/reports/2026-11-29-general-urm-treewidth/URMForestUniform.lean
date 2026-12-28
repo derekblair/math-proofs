@@ -121,7 +121,7 @@ theorem traffic_poly : PolyCost (fun p => CodeGen.trafficLimit p.b) := by
 def tablePrice (b : ℕ) := 4 * (TableTape.transfers b + TableTape.insertTests b)
 
 def scanPrice (b : ℕ) :=
-  visitLimit b + CodeGen.trafficLimit b + 7 + tablePrice b + framedLimit b
+  visitLimit b + CodeGen.trafficLimit b + 7 + tablePrice b + framedLimit b + 16
 
 theorem tablePrice_poly : PolyCost (fun p => tablePrice p.b) := by
   have marked := keyPoly.add (fixed 1)
@@ -149,22 +149,26 @@ theorem arithmeticLimit_poly : PolyCost (fun p => Stream.arithmeticLimit p.b) :=
   exact ((fixed 5).times rawLimit_poly).add tags
 
 theorem scanPrice_poly : PolyCost (fun p => scanPrice p.b) :=
-  (((visit_poly.add traffic_poly).add (fixed 7)).add tablePrice_poly).add
-    (arithmeticLimit_poly.add rawLimit_poly)
+  ((((visit_poly.add traffic_poly).add (fixed 7)).add tablePrice_poly).add
+    (arithmeticLimit_poly.add rawLimit_poly)).add (fixed 16)
 
 theorem scanPrice_bound {b N visits gates : ℕ}
     (cost : gates ≤ visits * (visitLimit b + framedLimit b) +
       TableTape.widthLimit b * (N * 2^(attemptBits b + attemptBits b)))
     (cap : visits ≤ N * 2^attemptBits b) :
-    gates + (visits * CodeGen.trafficLimit b + N * TableTape.layerLimit b * TableTape.transfers b) +
+    gates + (visits * CodeGen.trafficLimit b + N * TableTape.layerLimit b * TableTape.transfers b +
+        (4*N + 12*visits)) +
       (visits * 7 + N * TableTape.layerLimit b * TableTape.insertTests b) ≤
       scanPrice b * (N * 2^attemptBits b) +
         (tablePrice b + TableTape.widthLimit b) * (N * 2^(attemptBits b + attemptBits b)) := by
+  have pos : 0 < (2 : ℕ)^attemptBits b := by positivity
+  have nodes : N ≤ N * 2^attemptBits b := le_mul_of_one_le_right (Nat.zero_le _) pos
+  have headers := Nat.add_le_add (Nat.mul_le_mul_left 4 nodes) (Nat.mul_le_mul_left 12 cap)
   apply le_trans (Nat.add_le_add
     (Nat.add_le_add (cost.trans (Nat.add_le_add_right
       (Nat.mul_le_mul_right (visitLimit b + framedLimit b) cap) _))
-      (Nat.add_le_add (Nat.mul_le_mul_right (CodeGen.trafficLimit b) cap)
-        (le_refl (N * TableTape.layerLimit b * TableTape.transfers b))))
+      (Nat.add_le_add (Nat.add_le_add (Nat.mul_le_mul_right (CodeGen.trafficLimit b) cap)
+        (le_refl (N * TableTape.layerLimit b * TableTape.transfers b))) headers))
     (Nat.add_le_add (Nat.mul_le_mul_right 7 cap)
       (le_refl (N * TableTape.layerLimit b * TableTape.insertTests b))))
   exact le_of_eq (by
@@ -173,7 +177,7 @@ theorem scanPrice_bound {b N visits gates : ℕ}
 
 /-- Each directional allowance already pays for the temporary tape.
 Use the other direction's transfer allowance to cover framing and
-payload carry tests when bounding one walk. No second traversal is needed. -/
+payload carry and header pop tests for one walk. No second traversal is needed. -/
 theorem transfer_reserve {m cap : ℕ} {α : Type} {x : Allocation.Run m}
     {z : Sequential.Measured α} (h : Allocation.cost x z ≤ cap) (visits : ℕ) :
     x.result.value.transfers ≤ visits + cap := by
@@ -196,7 +200,8 @@ theorem uniform_scans :
       let z := walk n p.guard p.program.value selector
       let slots := td.nodeCount * TableTape.layerLimit (t+1)
       let paid := x.gates +
-        (p.visits * CodeGen.trafficLimit (t+1) + slots * TableTape.transfers (t+1)) +
+        (p.visits * CodeGen.trafficLimit (t+1) + slots * TableTape.transfers (t+1) +
+          (4*td.nodeCount + 12*p.visits)) +
         (p.visits * 7 + slots * TableTape.insertTests (t+1) + p.transfers)
       let upper := ceiling k t ((Allocation.namedInput B td a Q D).length+B+2)
       (∀ i, paid + (p.visits + Allocation.cost x.value (z.unrank i)) ≤ upper) ∧

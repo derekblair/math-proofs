@@ -16,7 +16,8 @@ theorem rest_eq (valid : td.RootValid G t) (B : ℕ)
 
 /-- Apply the solver and index laws with the Boolean forest circuit
 in each trial and word readers for child scans, raw pops, insertion
-probes and the payloads in the temporary description. -/
+probes and description payloads. Bit stacks drive all payload and
+action lists, including the three levels at a join. -/
 theorem scan_solver (valid : td.RootValid G t) (B : ℕ)
     (a : Input V) (hw : ∀ e ∈ td.introEdges, (a.weight e).natAbs ≤ 2^B)
     (Q D : Finset (Sym2 V)) :

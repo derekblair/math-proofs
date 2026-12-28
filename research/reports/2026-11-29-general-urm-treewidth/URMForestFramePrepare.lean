@@ -12,9 +12,11 @@ def enoughDepth (t B N q m : ℕ) (xs : List Bool) :=
 theorem framedRead_eq (t B N q m : ℕ) (xs : List Bool) (le : enoughDepth t B N q m xs) :
     let w := wordRead t B N q m xs
     let tree := decoded t N (Nat.log 2 q) xs
+    let o := (readOutline t (Nat.log 2 q) N (slotInput t N q xs).1).value
+    let H := Stream.Frames.headers (description (Nat.log 2 m + 1 + B) m o)
     framedRead t B N q m xs =
-      ⟨w.value,w.gates+total (TableTape.Raw.nodeCost m) tree,w.traffic,
-        w.control+total (TableTape.Raw.nodeTests m) tree⟩ := by
+      ⟨w.value,w.gates+total (TableTape.Raw.nodeCost m) tree,w.traffic+2*H,
+        w.control+total (TableTape.Raw.nodeTests m) tree+H⟩ := by
   let c := readOutline t (Nat.log 2 q) N (slotInput t N q xs).1
   have h := framedAt_eq t B N q m (Nat.log 2 q) c le
   dsimp only [c] at h
@@ -28,7 +30,8 @@ theorem framedRead_bound (t B N q m : ℕ) (xs : List Bool) (le : enoughDepth t 
     let slots := D * TableTape.layerLimit b
     z.gates ≤ p.visits * (visitLimit b + framedLimit b) +
       TableTape.widthLimit b * (D * 2^(attemptBits b+attemptBits b)) ∧
-    z.traffic ≤ p.visits * CodeGen.trafficLimit b + slots * TableTape.transfers b ∧
+    z.traffic ≤ p.visits * CodeGen.trafficLimit b + slots * TableTape.transfers b +
+      (4*D + 12*p.visits) ∧
     z.control ≤ p.visits * 7 + slots * TableTape.insertTests b + p.transfers :=
   framedAt_bound t B N q m (Nat.log 2 q) (readOutline t (Nat.log 2 q) N (slotInput t N q xs).1) le
 
@@ -69,13 +72,14 @@ theorem framedPrepare_bounds (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     let slots := td.nodeCount * TableTape.layerLimit b
     z.gates ≤ p.visits * (visitLimit b + framedLimit b) +
       TableTape.widthLimit b * (td.nodeCount * 2^(attemptBits b+attemptBits b)) ∧
-    z.traffic ≤ p.visits * CodeGen.trafficLimit b + slots * TableTape.transfers b ∧
+    z.traffic ≤ p.visits * CodeGen.trafficLimit b + slots * TableTape.transfers b +
+      (4*td.nodeCount + 12*p.visits) ∧
     z.control ≤ p.visits * 7 + slots * TableTape.insertTests b + p.transfers := by
   simpa only [framedPrepare,decoded_nodes valid B a Q D] using
     framedRead_bound _ _ _ _ _ _ (prepare_depth valid B a Q D)
 
 /-- Add the two description transfers to all measured decisions.
-One length allowance covers framing and another covers carries. -/
+Framing uses one length. Carries and pop decisions share the other. -/
 theorem framedPrepare_total (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     (Q D : Finset (Sym2 V)) :
     let z := framedPrepare t B td a Q D

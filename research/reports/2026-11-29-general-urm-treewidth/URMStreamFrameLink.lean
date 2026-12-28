@@ -7,13 +7,13 @@ variable {k n : ℕ}
 
 def link (t N g m : ℕ) (ps : List (Bus (k+1) × Bus (k+1)))
     (ds : List (PairData ((k+1)+(k+1)) n)) (s : List Bool) :
-    TableTape.Raw.Meter (Readout (Output (Streams m))) :=
+    Tally (Readout (Output (Streams m))) :=
   let h := Selector.addrWidth N (t+1)
   let a := readNode (t+1) N s (emptyBuffer ((k+1)+(k+1)) h n m)
   let p := sealCatalog t a.value.value.value
   let z := layoutWith g ps ds p.value
   ⟨⟨⟨z.value,(p.gates+a.value.value.gates)+z.gates⟩,a.value.rest,a.value.reads⟩,
-    a.gates,a.tests⟩
+    a.gates,a.traffic,a.control⟩
 
 theorem link_tape (t N g m : ℕ) (ps : List (Bus (k+1) × Bus (k+1)))
     (ds : List (PairData ((k+1)+(k+1)) n))
@@ -21,13 +21,14 @@ theorem link_tape (t N g m : ℕ) (ps : List (Bus (k+1) × Bus (k+1)))
     (le : Template.depth data ≤ N) (tail : List Bool) :
     let a := Stream.link t N g m ps ds (tape data ++ tail)
     link t N g m ps ds (tape data ++ tail) =
-      ⟨a.out,scriptCharge gates data,a.tests+scriptCharge carries data⟩ := by
+      ⟨a.out,scriptCharge gates data,2*headers data,
+        a.tests+scriptCharge carries data+headers data⟩ := by
   simp only [link,Stream.link,readNode_eq data ok N le,linkNode_prefix data N le,
     linkNode_tests data N le]
 
 /-- One write and one read already occur in the transfer bound.
-The write count bounds all carries. The read count bounds framing,
-including the dimensions, action flags and empty list delimiters. -/
+The two transfers bound the stack traffic. They also bound the
+decisions since the pop tests and carries share one length. -/
 theorem link_script (t N g m : ℕ) (o : Outline (t+1) k)
     (ds : List (PairData ((k+1)+(k+1)) n))
     (le : Template.depth (description n m o) ≤ N) (tail : List Bool) :
@@ -35,16 +36,22 @@ theorem link_script (t N g m : ℕ) (o : Outline (t+1) k)
     let a := Stream.link t N g m (pairs o) ds w.1
     let z := link t N g m (pairs o) ds w.1
     z = ⟨a.out,total (TableTape.Raw.nodeCost m) (openTree o),
-      a.tests+total (TableTape.Raw.nodeTests m) (openTree o)⟩ ∧
-    z.tests ≤ w.2+z.value.reads := by
+      2*headers (description n m o),
+      a.tests+total (TableTape.Raw.nodeTests m) (openTree o)+headers (description n m o)⟩ ∧
+    z.traffic ≤ w.2+z.value.reads ∧ z.control ≤ w.2+z.value.reads := by
   let data := description n m o
   have h := (Stream.link t N g m (pairs o) ds (tape data ++ tail)).small
-  have c := script_carries data
+  have c := headers_carries data
+  have reads : (Stream.link t N g m (pairs o) ds (tape data ++ tail)).out.reads =
+      (tape data).length := by
+    simp only [Stream.link,linkNode_prefix data N le]
   simp only [Stream.write_eq]
   rw [link_tape t N g m (pairs o) ds (description n m o) (description_fits n m o) le tail]
   constructor
   · simp only [description_gates,description_carries]
-  · exact (Nat.add_le_add h c).trans (le_of_eq (add_comm _ _))
+  · have allowance {f r l u v : ℕ} (hf : f ≤ r) (hc : u+v ≤ l) (hr : r = l) :
+        2*v ≤ l+r ∧ f+u+v ≤ l+r := by constructor <;> omega
+    exact allowance h c reads
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Frames
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Frames.link_tape
