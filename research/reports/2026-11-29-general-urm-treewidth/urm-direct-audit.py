@@ -98,13 +98,19 @@ def filtered(b, param, keys, rows, stats):
     return pop(), charge
 
 
-def guarded(b, op, k, stats):
+def guarded(b, op, k, stats, source=None):
     """Replace trial decisions by those read on the deposited payload."""
     n, m, bits, end = table.raw_row(b, k, 0, Counter())
     assert end == len(k)
     w, x = (7*b+1).bit_length(), op[1]
+    if source is None:
+        field = deque(tag(x) if op[0] == "drop" else tag(x)+tag(op[2]))
+        extra = 0
+    else:
+        field, extra = source()
     if op[0] == "drop":
-        kept, (active, allowed, covered), fee = wire.run(b, m, w, deque(bits), deque(tag(x)), None)
+        kept, (active, allowed, covered), fee = wire.run(b, m, w, deque(bits), field, None)
+        assert not field and fee+extra <= 89*len(bits)+30
         assert bytes(kept) == bits
         stats.update(guard=fee, drops=1)
         original = trial.matching.drop_guard
@@ -115,13 +121,14 @@ def guarded(b, op, k, stats):
             return allowed
 
         return patch.object(trial.matching, "drop_guard", drop)
-    y = op[2]
-    l, r, work = wire.fork(deque(tag(x)+tag(y)))
+    l, r, work = wire.fork(field)
+    assert not field
     answers, kept = {}, deque(bits)
     for take, index in ((1, l), (0, r)):
         kept, answers[take], fee = wire.run(b, m, w, kept, index, take)
         work += fee
         assert bytes(kept) == bits and not index
+    assert work+extra <= 252*len(bits)+108
     stats.update(guard=work, edges=1)
     original = trial.matching.edge_guard
 
@@ -198,7 +205,7 @@ def stress():
     print("Nested stack", tests)
 
 
-def direct(tree, param, clocks, v, s, m, stats, scans, writer, waits, tail):
+def direct(tree, param, clocks, v, s, m, stats, scans, writer, waits, tail, driver=None):
     b = len(param.live)
     built, accounting = [], Counter()
 
@@ -235,6 +242,10 @@ def direct(tree, param, clocks, v, s, m, stats, scans, writer, waits, tail):
         else:
             suffix, tapes = stack, []
         assert suffix == stack
+        return close(op, tapes, None), suffix
+
+    def close(op, tapes, source):
+        kind = op[0]
         rows, items, pile, raw, acts = (fresh() for _ in range(5))
         edge = kind == "edge"
         bus = prod.layout.orient(gate.Gates(), v, op[3]) if edge else [0]*(2*v)
@@ -253,7 +264,7 @@ def direct(tree, param, clocks, v, s, m, stats, scans, writer, waits, tail):
             elif kind == "leaf":
                 outputs = trials()
             else:
-                with guarded(b, op, keys[0], stats):
+                with guarded(b, op, keys[0], stats, source):
                     outputs = trials()
             stats["empty"] += not outputs
             for row, take, sign in reversed(outputs):
@@ -298,10 +309,13 @@ def direct(tree, param, clocks, v, s, m, stats, scans, writer, waits, tail):
         stored = collect(b, clocks[0], out.cells[::-1], stats)
         assert clocks[0] == clocks[1] == [1]*b
         built.append(stored)
-        return stored, suffix
+        return stored
 
-    _, end = visit(tree, b"")
-    assert not end
+    if driver is None:
+        _, end = visit(tree, b"")
+        assert not end
+    else:
+        driver(archive, close)
     result = spool.Stack(writer, tail)
     archive.pump(result.push)
     return result.cells[::-1], built

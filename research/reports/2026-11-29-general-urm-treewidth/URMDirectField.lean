@@ -42,7 +42,7 @@ theorem slot_eq (i : Fin (t+1)) (ys : List Bool) (fallback : α)
     subst j
     subst zs
     rfl
-  apply ext
+  exact ext _ _ (complete_tag _ good.1)
 
 def endpoints (k : ℕ) (xs : List Bool) :=
   let x := pull (k+1) xs

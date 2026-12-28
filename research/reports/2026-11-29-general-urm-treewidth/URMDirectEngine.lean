@@ -76,7 +76,7 @@ theorem finish_eq {α : Type} {codec : Codec α} {ys : List α}
         (z.work+nodeFee a m (openTree o)) := by
   have h := finish_spec (p := codec) (xs := rawStates m (openTree o)) (ys := ys)
     (f := spec) fits z.archive []
-  unfold finish
+  dsimp only [finish]
   rw [normalize (u := z.first) (v := z.second)]
   simp only [eq fresh,(publish m (openTree o) (f fresh).2.1 _ h.1).2.2,nodeFee]
 

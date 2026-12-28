@@ -18,14 +18,14 @@ theorem left_eq (o : Label t k) (s : Archive) (c d : Clock (t+1))
     atLeft (readyAt m o s c d os p) =
       idle m s c d (o::os) (p+oneWay (keys m (openTree o))) := by
   let y := park c (standard m o) (rows_good m (openTree o)) (pending m os)
-  change Engine.mk s y.clock d (o::os) y.tape y.stored (p+y.work) none = _
+  change Engine.mk (m := m) s y.clock d (o::os) y.tape y.stored (p+y.work) none = _
   have aux (xs : List Bool) (h : xs = pending m (o::os)) :
       Engine.mk s c d (o::os) xs h (p+oneWay (keys m (openTree o))) none =
         idle m s c d (o::os) (p+oneWay (keys m (openTree o))) := by
     subst xs
     rfl
   rw [clock_eq y.clock c,y.paid]
-  exact aux _ _
+  exact aux y.tape y.stored
 
 theorem right_eq (l r : Label t k) (s : Archive) (c d : Clock (t+1))
     (os : List (Label t k)) (p : ℕ) :
