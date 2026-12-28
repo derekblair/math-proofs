@@ -34,8 +34,8 @@ theorem down (S : Selection (Fin x.1.code.N)) (h : Legal x.1.code.rel (wt x) S) 
 theorem up (U : Selection (Fin (reduce x).1.code.N))
     (h : Legal (reduce x).1.code.rel (wt (reduce x)) U) :
     ∃ S, Legal x.1.code.rel (wt x) S ∧ readback (name x) S = U := by
-  have : IsStrictOrder _ x.1.code.rel := x.1.isPoset
-  have : IsStrictOrder _ (reduce x).1.code.rel := (reduce x).1.isPoset
+  have oldOrder : IsStrictOrder _ x.1.code.rel := x.1.isPoset
+  have newOrder : IsStrictOrder _ (reduce x).1.code.rel := (reduce x).1.isPoset
   refine ascend (active x) (inj x) (rel x) (included x) (witness x) h ?_
   intro i j hit
   have le := h.2 i j hit

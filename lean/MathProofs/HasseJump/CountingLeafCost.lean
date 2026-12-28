@@ -22,7 +22,7 @@ theorem long (c d : ℕ) : ∃ n : ℕ, c*(n+1)^d < 2^n := by
   refine ⟨n,(Nat.mul_le_mul_left c (Nat.pow_le_pow_left small d)).trans_lt ?_⟩
   rw [mul_pow,← Nat.mul_assoc]
   have exp : 2^n = 2^k * (2^k)^d := by
-    rw [show n = k + k*d by unfold n; ring,pow_add,pow_mul]
+    rw [show n = k + k*d by unfold n; ring,pow_add,pow_mul (2 : ℕ) k d]
   rw [exp]
   exact Nat.mul_lt_mul_of_pos_right Nat.lt_two_pow_self (by positivity)
 

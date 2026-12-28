@@ -11280,7 +11280,8 @@ example (M : CostModel) (d : Bool) :
 
 #eval show IO Unit from do
   let p := Frontier.Exact.Power.discrete 3
-  unless roots p == [0] && labels p == [0,0,0] && roots chainOrder == [0,1,2,3] &&
+  unless Clique.Search.Profiles.roots p == [0] && labels p == [0,0,0] &&
+      Clique.Search.Profiles.roots chainOrder == [0,1,2,3] &&
       (quotient (Frontier.Exact.Power.discrete 0)).code.N == 0 &&
       inflate p (1,1,[(1,0,0)]) == (1,3,[(1,0,0),(1,0,1),(1,0,2),(2,0,0),(2,0,0)]) do
     throw (IO.userError "profile representatives or right-associated expansion")

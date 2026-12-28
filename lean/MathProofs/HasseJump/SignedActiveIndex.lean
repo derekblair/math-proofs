@@ -22,6 +22,7 @@ theorem round_trip {S : Selection (Fin x.1.code.N)} (h : S ∈ opt x) :
       recover (build x) r.2 = (true,square S,Refinement.finish x.1.code (square S)) := by
   have win : readback (name x) S ∈ opt (reduce x) := (bijection x).1 h
   obtain ⟨yes,small,e⟩ := Biclique.round_trip (reduce x).1 (reduce x).2 _ win
+  dsimp only
   rw [test_eq x h,count_eq x]
   exact ⟨yes,small,returned x h e⟩
 
