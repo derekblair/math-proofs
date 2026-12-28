@@ -32,6 +32,7 @@ SWEEP = "HasseCounting.Stack.SampleSweep"
 # Check that each proof inhabits the stated target with no remaining
 # arguments. Keep each root independent of failures in later modules.
 HEADLINES = {
+    "HasseCommonTime": {},
     "HassePairedEntry": {"countingFPT": "HasseCoverCountingFPT"},
     "HassePairedRun": {"countingTime_four": "BooleanTime 4", "finiteCountingFPT": "FiniteAlphabetFPT"},
     "HassePairedTime": {"pairedCountingTime": "BooleanTime 4"},
@@ -647,6 +648,23 @@ def headline_driver(roots, scope):
             lines.extend(["", f"example : HasseVertexCoverFPT.{target} := {proof}",
                           f"#print axioms {proof}"])
             requests.append(proof)
+        if root == "HasseCommonTime":
+            # Spell out the fixed machine and factor independently of the proof.
+            for proof, target in [
+                ("commonTime", [
+                    "  (∀ i, Nonempty (M.tm.Γ i ≃ Bool)) ∧ Nat.Primrec (fun k => adaptiveFactor k * 2) ∧",
+                    "  ∀ (I : Input) (k : ℕ), hasCoverAtMost I k →",
+                    "    Nonempty (Turing.TM2OutputsInTime M.tm ((encodeInput I).map M.inputAlphabet.symm)",
+                    "      (some ((HasseCounting.Exec.countBits (encodeInput I)).map M.outputAlphabet.symm))",
+                    "      (adaptiveFactor k * 2 * ((encodeInput I).length+1)^4))"]),
+                ("commonCountingFPT", ["  HasseCoverCountingFPT"]),
+            ]:
+                name = f"{SWEEP}.{proof}"
+                lines.extend(["", f"open HasseVertexCoverFPT {SWEEP} in",
+                              "example : ∀ M : Turing.TM2ComputableAux Bool Bool,",
+                              "  (M = pairedMachine ∨ M = adaptiveMachine) →",
+                              *target, f"  := {name}", f"#print axioms {name}"])
+                requests.append(name)
         if root in RAW_MACHINES:
             prefix = SWEEP + "." + RAW_MACHINES[root]
             factor, machine = prefix + "Factor", prefix + "Machine"
@@ -1192,6 +1210,7 @@ def source_state():
         "check_cube_rows.py", "check_cube_rows.c", "check_width_polynomials.py",
         "check_double_steps.py", "check_double_steps.c",
         "check_div_gap.c", "check_div_gaps.py", "check_div_receipts.py", "check_scan_interiors.py", "check_unit_packets.py",
+        "check_gap_partition.py",
         "check_step_front.py", "check_last_rows.py", "check_word_runs.py", "check_word_path.py",
         "check_paired_columns.py", "check_paired_front.py", "check_paired_full.py",
         "check_paired_samples.py", "check_paired_tape.py",

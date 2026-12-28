@@ -493,6 +493,7 @@ import HasseDivisionGap
 import HasseDivisionUnion
 import HasseGapRemainder
 import HasseZeroPair
+import HasseCommonTime
 import HasseUnitPackets
 import HasseUnitPacketRun
 import HasseDivisionLanes
@@ -974,6 +975,7 @@ open Lean
     `HasseDivisionUnion,
     `HasseGapRemainder,
     `HasseZeroPair,
+    `HasseCommonTime,
     `HasseUnitPackets,
     `HasseUnitPacketRun,
     `HasseDivisionLanes,
@@ -5288,3 +5290,6 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.routine
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.live
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.individual
+#print axioms HasseCounting.Stack.SampleSweep.factor_difference
+#print axioms HasseCounting.Stack.SampleSweep.commonTime
+#print axioms HasseCounting.Stack.SampleSweep.commonCountingFPT

@@ -429,7 +429,11 @@ class InputTests(TestCase):
         self.assertTrue(set(names) <= set(requests))
         self.assertEqual(names, re.findall(r"^#print axioms (\S+)", code, re.M))
         self.assertEqual(len(names), code.count("example : "))
-        self.assertEqual(len(names), 10)
+        self.assertEqual(len(names), 12)
+        self.assertEqual(code.count("(M = pairedMachine ∨ M = adaptiveMachine) →"), 2)
+        self.assertIn("(adaptiveFactor k * 2 * ((encodeInput I).length+1)^4)", code)
+        self.assertIn("HasseCounting.Exec.countBits (encodeInput I)", code)
+        self.assertIn("Nonempty (M.tm.Γ i ≃ Bool)", code)
         self.assertIn("if ci.isUnsafe then throwError", code)
         self.assertIn("if ci.isPartial then", code)
         self.assertIn("original.safety == .safe && env.getModuleIdxFor? base == some idx", code)
@@ -462,6 +466,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_column_index.py", driver["REPORT"] / "check_scan_replay.py",
                      driver["REPORT"] / "check_scan_interiors.py",
                      driver["REPORT"] / "check_unit_packets.py",
+                     driver["REPORT"] / "check_gap_partition.py",
                      driver["REPORT"] / "check_step_front.py", driver["REPORT"] / "check_last_rows.py",
                      driver["REPORT"] / "check_guided.py", driver["REPORT"] / "check_first_rows.py",
                      driver["REPORT"] / "check_band_states.py", driver["REPORT"] / "check_penultimate_rows.py",
@@ -1759,6 +1764,39 @@ class ReceiptTests(TestCase):
                 for j, (z, a, d) in enumerate(row):
                     altered = row[:j]+[(z+1, a, d)]+row[j+1:]
                     self.assertIsNone(guided(True, w, 1, 1, xs[:i]+[(n, altered)]+xs[i+1:]))
+
+    def test_unit_cuts(self):
+        from collections import Counter
+        from check_affine import expand
+        from check_column_index import Columns
+        from check_gap_partition import cuts, prefix
+        from check_issued_ranges import arithmetic, uncovered
+        from check_paired_scans import LOOKAHEAD, RADIUS
+        from check_unit_packets import packets
+
+        for w in (4, 8, 16):
+            items = packets(w)
+            seen = Counter()
+            for i, z in enumerate(expand(items)):
+                self.assertEqual(prefix(items, i), seen)
+                seen[z] += 1
+            self.assertEqual(prefix(items, i+1), seen)
+            with self.assertRaises(AssertionError):
+                prefix(items, i+2)
+
+        from check_affine import W
+        for div in (False, True):
+            c = Columns(div, W, 1, 1)
+            first = W*W//3+W//5
+            old = list(arithmetic(0, div, 1024, False))
+            for i in range(4 if div else 2):
+                p = first+i*W*W
+                fail = p+W-((p%c.stride-1)%(W+1))
+                old.extend([(p-LOOKAHEAD, p+1), (fail-RADIUS, fail+RADIUS+1)])
+            for i in (2, 1):
+                old.extend(arithmetic((W-i)*c.stride, div, 5, i == 1))
+            self.assertEqual(sorted((a, b) for _, a, b in cuts(0, c, first)),
+                             list(uncovered(c.steps, old)))
 
     def test_unit_receipts(self):
         from check_unit_packets import predictions
