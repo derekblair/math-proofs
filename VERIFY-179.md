@@ -1,8 +1,57 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 87 · PARTIAL · Lean UNVERIFIED.** The source excludes six more combinations at 126 edges. Fifteen remain there at excess five. The sparse long test retains **1,275** combinations in source or **1,269** with §§263–264. All four tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The order-free proof and two-small-vertex extension remain written.
+**Tranche 88 · PARTIAL · Lean UNVERIFIED.** The source excludes the remaining fifteen combinations at 126 edges and excess five. The sparse long test retains **1,260** combinations in source or **1,254** with §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The order-free proof and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-87) · [Checks](preprints/erdos151-h13/checks/README.md#two-trees-on-five-triples)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-88) · [Checks](preprints/erdos151-h13/checks/README.md#fifteen-neighbors-for-three-sixes)
+
+## Tranche 88 (2026-12-28)
+
+The initial fetch and hard reset on nibbles reached the requested PR head `ac3ced945d7a` with a clean worktree before edits. Checkpoints went to the existing draft PR branch. All thirteen Lean modules are additions. The RamseyBlock19E37, RamseyBlock19E38 and Pack modules are unchanged.
+
+### Fifteen neighbors at the 126-edge floor
+
+* `ca7ab3b9ba` and `98b8865d89` apply [the deletion bound of §566](lean/MathProofs/Erdos151/RamseyLeafOverlap.lean) to a third six. If a pair shares two neighbors, the third retains at least five after the deletion. [Three independent sixes therefore have at least fifteen distinct neighbors](lean/MathProofs/Erdos151/RamseyLeafFifteen.lean), without any label or edge-count hypothesis.
+* `e76e55514c` bounds [repeated contacts with sevens](lean/MathProofs/Erdos151/RamseyLeafReach.lean). Two independent triples missing both ends of an edge require at least four contacts with sixes at the two ends together. The [split into paths of orders three and two](lean/MathProofs/Erdos151/RamseyLeafSplit.lean) permits only three.
+* `8790fabbd6` forces [a path x,b,c,y and an isolated z](lean/MathProofs/Erdos151/RamseyLeafChain.lean). A sixth six is necessary. Adding [three bounds on unions of sevens](lean/MathProofs/Erdos151/RamseyLeafDegrees.lean) forces that sixth six to meet b,y,z after orienting the path.
+* `72f15b72fb` shows that the [two sevens at c](lean/MathProofs/Erdos151/RamseyLeafSevens.lean) miss the four at x and see z. Together with b these give [seven independent vertices on three marks](lean/MathProofs/Erdos151/RamseyLeafSevenMarks.lean), contradicting §35. `aa77b8325a` and `66f0c7bf3d` disambiguate the disjointness lemma and specify the finite sets in the proofs.
+* `a4e1c04b0e` adds the replay. `1673f03541` and `5ebb0313b9` take the main manuscript and TeX supplement through §641. `f551d4ee41` updates the indices and proof map. The main source has 319 page blocks. The title and blocks 314–319 fit at 11.4 points in the in-memory Pycairo check. TeX braces and all 284 environments balance. Both PDFs still cover §403 and await coordinator rebuilds.
+
+### Remaining formal tests in tranche 88
+
+For K₄-free hosts of order at least 63 satisfying H13, [`Erdos151.bound_from_leaf_five_limits`](lean/MathProofs/Erdos151/RamseyLeafFiveLimits.lean) requires `GapPocketTest`, `MarkSums.SparseAfterLeafFive`, `MarkSums.EndpointAfterQuadReach` and `MarkSums.EndpointTest 132 MarkSums.deep132`. Both searches of §255 remain external. The long test retains all earlier conditions, adds the fifteen-neighbor inequality throughout and requires s + 2t + p ≤ 72 at 126 edges.
+
+| Edges | Tranche 87 | Removed at excess five | Tranche 88 | With external exclusions |
+| ---: | ---: | ---: | ---: | ---: |
+| 126 | 328 | 15 | 313 | 312 |
+| 127 | 369 | 0 | 369 | 367 |
+| 128 | 293 | 0 | 293 | 291 |
+| 129 | 194 | 0 | 194 | 193 |
+| 130 | 91 | 0 | 91 | 91 |
+| Sparse total | 1,275 | 15 | 1,260 | 1,254 |
+| 131 | 30 | 0 | 30 | 28 |
+| 132 | 3 | 0 | 3 | 3 |
+
+The differences have p = 73 − 2t − s. For t = 3, 4, 5, 6 and 7 respectively the removed values of s are 43–44, 41–44, 41–44, 41–43 and 41–42. All fifteen passed §§263–264. The last column applies those sections at 126–130 edges and §§192–195 at 131 edges. These are necessary conditions.
+
+### Tranche 88 replay evidence
+
+All 42 checks passed with assertions enabled on nibbles under Python 3.12.3. The [preceding 41](#tranche-87-replay-evidence) exited zero and matched their recorded stdout SHA-256 digests. Run the new check from `preprints/erdos151-h13/checks`.
+
+| Command | SHA-256 of stdout |
+| --- | --- |
+| [`python3 -IB leaf_five.py`](preprints/erdos151-h13/checks/leaf_five.py) | `96669df3c50ae408010e8d7e449e45dee3b20785ebba9325bfa21f54fca12568` |
+
+The new replay gave identical stdout on two runs. It checks 21 overlap patterns and enumerates multisets of the neighborhoods of sevens among the sixes. None of 12,191 multisets for paths of orders three and two passes the bound of fifteen. Just two of 25,033 for a path of order four and an isolated vertex pass. Both force the independent seven of §640. The replay checks the exact set difference at every sparse edge count. Lean imports no replay results.
+
+### Pending coordinator verification for tranche 88
+
+**Lean UNVERIFIED.** No Lean invocation, installation or PDF build ran here. The required nibbles cap of `-M24576` exceeds half the physical RAM. On bakkie use the project pins with `-M49152`, one build per worktree. Build `MathProofs.Erdos151.RamseyLeafFiveLimits` and include the [preceding audit](#pending-coordinator-verification-for-tranche-87) and [earlier targets](#pending-coordinator-verification-for-tranche-54). Preserve fresh logs, timings, peak memory and exit codes. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms` including private dependencies. Allow only `propext`, `Classical.choice` and `Quot.sound`. Rebuild both PDFs through §641.
+
+The static scan of 2,564 family modules and 5,904 local imports found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. Delimiters balance in the thirteen additions, each at most 92 lines. RamseyLeafFiveLimits reaches all 2,508 family modules reached by RamseyOppositeLimits and all thirteen additions, totaling 2,521. All 104 local links on added Markdown lines resolve, including 61 section anchors. Elaboration, resource use and kernel acceptance remain unchecked.
+
+* Under `Erdos151.MarkSums.WalkDeficit` include `third_six`, `adjacent_free_symm`, `common_eq_inter`, `union_count` and `fifteen`.
+* Under `Erdos151.MarkSums.WalkDeficit.Five` include `six_contacts`, `apart_neighbors`, `more`, `extra_one`, `extra_edge`, `seen_sub`, `reach`, `apart_edge`, `avoid_block`, `pair_free`, `no_small_split`, `large_block`, `missing_edge`, `end_middle`, `middle_two`, `orient`, `chain`, `need_six`, `remaining_six`, `nine`, `three_unions`, `end_bound`, `chain_degrees`, `chain_sevens_disjoint`, `second_hit`, `quiet`, `common_side`, `seven_free` and `impossible`.
+* Include `Erdos151.MarkSums.no_five126`, `Erdos151.MarkSums.SparseAfterLeafFive.reduce` and `Erdos151.bound_from_leaf_five_limits` with all four hypotheses.
 
 ## Tranche 87 (2026-12-28)
 
