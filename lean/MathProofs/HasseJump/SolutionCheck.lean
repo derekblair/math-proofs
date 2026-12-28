@@ -19,6 +19,18 @@ def solution : Solution := (jumpResult P,decompose P)
 
 def solutionBit (s : Solution) : Bool := witnessBit P s.1 && reportBit P s.2
 
+/-- The received message is specified without the producer or the
+internal schedule. In particular, the last clause records every failure. -/
+theorem solutionBit_iff (j : ℕ) (l : List ℕ) (t b : ℕ) (w : BagTree.Tape) :
+    solutionBit P ((j,l),(t,b,w)) = true ↔
+      (∃ v ∈ exts P.code.rel univ, l = v.map Fin.val ∧ j = jumps (R := P.code.rel) v) ∧
+      (BagTree.width w = b ∧ ∃ T : BagTree (Fin P.code.N), w = BagTree.write Fin.val T ∧
+        BagTree.Valid (HasseAdj P.code.rel) T b) ∧
+      (t ≤ b ∧ b ≤ 5*(t+1) ∧ w.length ≤ 2*P.code.N+1) ∧
+      probeAt P t = true ∧ ∀ i < t, probeAt P i ≠ true := by
+  simp only [solutionBit,Bool.and_eq_true,witnessBit_iff,reportBit,bagsBit_iff,
+    decide_eq_true_eq,firstBit,List.mem_range]
+
 theorem solution_checked : solutionBit P (solution P) = true := by
   rw [solutionBit,Bool.and_eq_true]
   exact ⟨jumpResult_checked P,decompose_checked P⟩

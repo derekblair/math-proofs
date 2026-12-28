@@ -30,6 +30,7 @@ open HasseTreedepth Param Finset
 #print axioms witnessBit_iff
 #print axioms optimal_witness_iff
 #print axioms solution_checked
+#print axioms solutionBit_iff
 #print axioms solution_spec
 #print axioms solutionBit_bounds
 #print axioms solutionBit_optimal
@@ -81,6 +82,11 @@ private def two : Poset :=
     simp only [decide_eq_true_eq]
     infer_instance⟩
 
+private def singleComparison : Poset :=
+  ⟨⟨3, fun i j => decide (i.val = 0 ∧ j.val = 2)⟩, by
+    show IsStrictOrder (Fin 3) (fun i j => decide (i.val = 0 ∧ j.val = 2) = true)
+    exact { irrefl := by decide, trans := by decide }⟩
+
 #eval show IO Unit from do
   let empty : Poset := ⟨PosetCode.empty,PosetCode.isPoset_empty⟩
   unless solution empty == ((0,[]),(0,0,[(true,[])])) && solutionBit empty (solution empty) &&
@@ -97,6 +103,10 @@ private def two : Poset :=
       !WitnessRows.inspectList two (1,[1,0]) && !WitnessRows.inspectList two (0,[0,2]) &&
       !WitnessRows.inspectList two (0,[0]) && !WitnessRows.inspectList two (1,[0,0,1]) do
     throw (IO.userError "numerical list checker")
+  unless witnessBit singleComparison (2,[0,1,2]) &&
+      !optimalBit singleComparison (2,[0,1,2]) &&
+      optimalBit singleComparison (1,[0,2,1]) && optimalBit singleComparison (1,[1,0,2]) do
+    throw (IO.userError "feasible suboptimal extension or tied optima")
   let gap : BagTree.Tape := [(true,[0]),(true,[]),(false,[]),(true,[]),(false,[0,1])]
   unless !bagsBit two 1 gap && !bagsBit two 0 [(true,[0]),(true,[1]),(false,[])] &&
       !bagsBit two 1 [(true,[0,1]),(true,[2]),(false,[])] &&

@@ -6005,6 +6005,7 @@ section SolutionAudit
 #check Frontier.Transfer.Traversal.Solution
 #check Frontier.Transfer.Traversal.solution
 #check Frontier.Transfer.Traversal.solutionBit
+#check Frontier.Transfer.Traversal.solutionBit_iff
 #check Frontier.Transfer.Traversal.solution_checked
 #check Frontier.Transfer.Traversal.solutionBit_bounds
 #check Frontier.Transfer.Traversal.solutionBit_optimal
@@ -6085,6 +6086,7 @@ section SolutionAudit
 #print axioms Frontier.Transfer.Traversal.Solution
 #print axioms Frontier.Transfer.Traversal.solution
 #print axioms Frontier.Transfer.Traversal.solutionBit
+#print axioms Frontier.Transfer.Traversal.solutionBit_iff
 #print axioms Frontier.Transfer.Traversal.solution_checked
 #print axioms Frontier.Transfer.Traversal.solutionBit_bounds
 #print axioms Frontier.Transfer.Traversal.solutionBit_optimal
