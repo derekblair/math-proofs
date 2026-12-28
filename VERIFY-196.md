@@ -1,6 +1,6 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**PARTIAL, tranche 78. UNVERIFIED.** [Tranche 78](#tranche-78) drafts exact minimum-palette search with one term per partial colouring, polynomial discovery on forest quotients and an explicit-list obstruction at palette three. [Four new Python replays and the joint preflight passed](#tranche-78-checks). The fresh Lean build, three audits, kernel replays and paper render remain due on bakkie. The last completed library audit covers tranche 21. The TeX includes tranche 78 and the PDF remains at tranche 42.
+**PARTIAL, tranche 78. UNVERIFIED.** [Tranche 78](#tranche-78) drafts exact minimum-palette search with one term per partial colouring, polynomial discovery on forest quotients and an explicit-list obstruction at palette three. [All 102 Python replays and the joint preflight passed](#tranche-78-checks). The fresh Lean build, three audits, kernel replays and paper render remain due on bakkie. The last completed library audit covers tranche 21. The TeX includes tranche 78 and the PDF remains at tranche 42.
 
 **PARTIAL, tranche 77. UNVERIFIED.** [Tranche 77](#tranche-77) drafts incident covers for exact width search, numerical bounds on both Hasse palettes and a length-preserving orientation at height at most two. [All 98 Python replays passed](#tranche-77-checks). The fresh Lean build, audits and kernel checks remain due on bakkie. The last completed library audit covers tranche 21. TeX is at tranche 77 and the PDF remains at tranche 42.
 
@@ -3783,9 +3783,18 @@ done
 | [JumpStarAudit](research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) | 238 including 138 HasseJump, 43 HasseTreedepth, 30 HasseStarForest and 27 joint proofs | 294 axiom queries, 28 examples, seven execution blocks and the sweep |
 | [HasseJumpAudit](lean/HasseJumpAudit.lean) | 998 including 946 HasseJump with the umbrella, 43 HasseTreedepth and nine URMTreewidth | 5,973 axiom queries, 328 examples, 94 execution blocks and the sweep |
 
-**Static evidence.** The committed source walk reached 1,058 distinct sources including the three audit roots without cycles. It found no `sorry`, `sorryAx`, `admit`, `native_decide`, `unsafe` or `axiom` outside comments and strings. All 37 changed Lean files were reachable with balanced delimiters. The umbrella directly imports all 33 new modules. All 242 new named public declarations have fully qualified `#check` and `#print axioms` pairs in the full audit. These commands have not run. TeX had balanced braces and environments, 211 unique labels, 440 resolved references and 65 new Lean name occurrences matching the source.
+**Static evidence.** The committed source walk reached 1,058 distinct sources including the three audit roots without cycles. It found no `sorry`, `sorryAx`, `admit`, `native_decide`, `unsafe` or `axiom` outside comments and strings. All 37 changed Lean files were reachable with balanced delimiters. The umbrella directly imports all 33 new modules. All 242 new named public declarations have fully qualified `#check` and `#print axioms` pairs in the full audit. These commands have not run. The documentation check resolved all 102 added links, checked the seven hashes below and covered all 35 changed library source paths. TeX had balanced braces and environments, 211 unique labels, 440 resolved references and 65 new Lean name occurrences matching the source.
 
-**Finite evidence.** All [four new mathematical replays](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-78-replays) passed on nibbles, using Python 3.12.3 and assertions enabled. The checks include 486 exact minimum comparisons through four vertices, 109,048 partial-colouring keys, 7,988 restored readings of eligible orders through five vertices, six mixed component cases, 17 pentagon tails through 128 vertices and 384 compiler bounds. These checks test mathematical predictions and algorithm implementations in Python.
+**Finite evidence.** All 102 mathematical replays passed on nibbles with Python 3.12.3, default inputs and assertions enabled. The earlier run exited zero, with exactly one start and pass for each of the 98 scripts tracked at `c747948ec06d` and no changed predecessor scripts. The separator program compared 48,440 queries over 408 orders. The solution replay checked 1,048,044 list trials. The [four new mathematical replays](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-78-replays) passed separately. The new checks include 486 exact minimum comparisons through four vertices, 109,048 partial-colouring keys, 7,988 restored readings of eligible orders through five vertices, six mixed component cases, 17 pentagon tails through 128 vertices and 384 compiler bounds. These checks test mathematical predictions and algorithm implementations in Python.
+
+To reproduce all 102 replays and the separate static preflight from the research directory, make the pinned #194 commit available to Git and run the following loop. The joint helper defaults to source inspection.
+
+```bash
+for f in *.py
+do
+  python3 -B -u "$f" || exit 1
+done
+```
 
 | Source | SHA-256 |
 |---|---|
