@@ -17,8 +17,8 @@ theorem reissue_eq (P : Program K L) (l : L) (v : File K) (z : ℕ) :
   have code : (expose P l v).code = stamp (P l) (memory v 0) := (expose_step P l v).2.2.symm
   rw [reissue,checked_path,code]
   by_cases hit : z = stamp (P l) (memory v 0)
-  · rw [if_pos hit,if_pos hit,(literal_effect (P l) v).2] <;> rfl
-  · rw [if_neg hit,if_neg hit] <;> rfl
+  · rw [ite_eq_left hit,ite_eq_left hit,(literal_effect (P l) v).2] <;> rfl
+  · rw [ite_eq_right hit,ite_eq_right hit] <;> rfl
 
 def supply (P : Program K L) : List ℕ → State K L Tally → Option (State K L Tally)
   | [], s => some s
@@ -46,7 +46,7 @@ theorem OnLog.supply (h : OnLog P es t s) (ok : Batch.supply P zs s = some u) :
     | some l =>
       rw [Batch.supply,reissue_eq] at ok
       by_cases hit : z = (expose P l v).code
-      · rw [if_pos hit] at ok
+      · rw [ite_eq_left hit] at ok
         obtain ⟨next,cut⟩ := h.expose
         obtain ⟨last,time,words⟩ := @ih _ next ok
         refine ⟨last,?_,?_⟩
@@ -56,7 +56,7 @@ theorem OnLog.supply (h : OnLog P es t s) (ok : Batch.supply P zs s = some u) :
           omega
         · change (es.drop a.steps).map (edgeStamp P) = _
           rw [cut,List.map_cons,(expose_step P l v).2.2,words,hit,List.cons_append]
-      · rw [if_neg hit] at ok
+      · rw [ite_eq_right hit] at ok
         contradiction
 
 /-- Every suffix of the real execution is accepted through the first
@@ -84,7 +84,7 @@ theorem OnLog.supply_all (h : OnLog P es t s) :
     | some l =>
       obtain ⟨next,cut⟩ := valid.expose
       obtain ⟨head,rest⟩ := List.cons.inj (eq.symm.trans cut)
-      rw [head,List.map_cons,(expose_step P l v).2.2,Batch.supply,reissue_eq,if_pos rfl]
+      rw [head,List.map_cons,(expose_step P l v).2.2,Batch.supply,reissue_eq,ite_eq_left rfl]
       exact ih _ next rest.symm
 
 end HasseCounting.Stack.Replay.Batch

@@ -39,7 +39,7 @@ private theorem block_at (z base n j : ℕ) (lt : j < n) :
   induction n generalizing base j with
   | zero => omega
   | succ n ih =>
-    rw [List.replicate_succ,marked,if_pos (show (z == z) = true by simp)]
+    rw [List.replicate_succ,marked,ite_eq_left (show (z == z) = true by simp)]
     cases j with
     | zero => rfl
     | succ j =>
@@ -65,15 +65,15 @@ theorem selectRow_eq (z i : ℕ) (bs : Row) (base j : ℕ) :
     simp only [selectRow]
     by_cases hit : j < m
     · have fits : j < (occurrences z base (List.replicate n b.2)).length := by rw [len]; exact hit
-      rw [if_pos hit,List.getElem?_append_left fits]
+      rw [ite_eq_left hit,List.getElem?_append_left fits]
       by_cases same : b.2 = z
       · rw [same] at fits ⊢
-        rw [block_size,if_pos rfl] at fits
+        rw [block_size,ite_eq_left rfl] at fits
         exact (block_at z base n j fits).symm
       · simp [m,same] at hit
     · have past : (occurrences z base (List.replicate n b.2)).length ≤ j := by
         rw [len]; exact not_lt.mp hit
-      rw [if_neg hit,List.getElem?_append_right past,len]
+      rw [ite_eq_right hit,List.getElem?_append_right past,len]
       exact ih _ _
 
 end HasseCounting.Stack.Replay.Batch

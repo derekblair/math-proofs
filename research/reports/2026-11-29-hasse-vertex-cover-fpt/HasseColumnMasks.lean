@@ -53,9 +53,9 @@ private theorem frequency (b d v : Bool) (y z r : List Bool)
         unfold intersection at tail
         rw [tail,forward,List.filter_cons,beq_iff_eq]
         by_cases same : cell a c e = cell b d v
-        · rw [if_pos same,if_pos same,one_bit,List.length_cons,Nat.add_comm]
+        · rw [ite_eq_left same,ite_eq_left same,one_bit,List.length_cons,Nat.add_comm]
         · have zero : ones 0 = 0 := by simp [ones,encodeCount]
-          rw [if_neg same,if_neg same,zero,zero_add]
+          rw [ite_eq_right same,ite_eq_right same,zero,zero_add]
 
 def maskCount (b d v : Bool) (y z r : List Bool) :=
   ParallelBits.count ((y.length+31)/32) (intersection b d v y z r)

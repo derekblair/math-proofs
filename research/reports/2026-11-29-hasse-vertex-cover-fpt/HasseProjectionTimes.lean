@@ -37,11 +37,11 @@ private theorem prices (I : Input) (d : Cut) (valid : Valid I d) :
       rw [suffixTicks, reconstructionTicks, zero, Reader.zero_node_count] <;> rfl
     rw [literalCost_eq (empty_clock I zero) valid, zero_interpolation I zero,
       antichain_interpolation] at split
-    simp only [if_pos zero]
+    simp only [ite_eq_left zero]
     rw [← grid, ← back, split, Nat.add_sub_cancel]
   · rw [literalCost_eq (interpolation_clock I) valid] at split
     change interpolationTicks I d.index = _ at split
-    simp only [if_neg zero]
+    simp only [ite_eq_right zero]
     rw [split, Nat.add_sub_cancel, gridDuration_eq,
       gridTicks_compact]
 

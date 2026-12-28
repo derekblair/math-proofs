@@ -102,7 +102,7 @@ private theorem phase_product (t : ℕ) (ht : 2 ≤ t) :
   · decide +kernel
   · decide +kernel
   · decide +kernel
-  · rw [min_eq_right late, if_neg (by omega : ¬ (t = 2 ∨ t = 4))]
+  · rw [min_eq_right late, ite_eq_right (by omega : ¬ (t = 2 ∨ t = 4))]
     decide +kernel
 
 theorem signed_det (t : ℕ) (ht : 2 ≤ t) :
@@ -121,9 +121,9 @@ theorem edge_det_negative (t : ℕ) (ht : 2 ≤ t) :
     edgeDet t < 0 ↔ ¬ (t = 2 ∨ t = 4) := by
   have signed := Pivot.signed_det t ht
   by_cases h : t = 2 ∨ t = 4
-  · rw [if_pos h, one_mul] at signed
+  · rw [ite_eq_left h, one_mul] at signed
     exact iff_of_false (not_lt.mpr signed.le) (not_not.mpr h)
-  · rw [if_neg h, neg_one_mul, neg_pos] at signed
+  · rw [ite_eq_right h, neg_one_mul, neg_pos] at signed
     exact iff_of_true signed h
 
 theorem edge_prices {m g b : ℕ}

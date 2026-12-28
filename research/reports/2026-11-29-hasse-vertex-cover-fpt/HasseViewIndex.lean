@@ -18,7 +18,7 @@ theorem Tile.Solid.before_eq {t : Tile} (ok : t.Solid) (i : ℕ) (lt : i < t.cou
   have good := List.all_eq_true.mp ok b mem
   have last := Span.pos good (show i ≤ t.count-1 by omega)
   simp only [Span.positive,decide_eq_true_eq] at good
-  rw [area,if_pos ⟨good.1.le,last.le⟩]
+  rw [area,ite_eq_left ⟨good.1.le,last.le⟩]
 
 def rowShot (i : ℕ) : List (BandView K L) → ℕ → Option (Shot K L)
   | [], _ => none
@@ -38,10 +38,10 @@ theorem rowShot_eq (i : ℕ) (xs : List (BandView K L)) (j : ℕ) :
     by_cases hit : j < x.band.1.size i
     · have fits : j < (x.edges P i).length := by rw [len]; exact hit
       have col : j < (List.range (x.band.1.size i)).length := by rw [List.length_range]; exact hit
-      rw [if_pos hit,List.getElem?_append_left fits,BandView.edges,List.getElem?_map,
+      rw [ite_eq_left hit,List.getElem?_append_left fits,BandView.edges,List.getElem?_map,
         List.getElem?_eq_getElem col,List.getElem_range] <;> rfl
     · have past : (x.edges P i).length ≤ j := by rw [len]; exact not_lt.mp hit
-      rw [if_neg hit,List.getElem?_append_right past,len,ih]
+      rw [ite_eq_right hit,List.getElem?_append_right past,len,ih]
 
 private theorem row_length (xs : List (BandView K L)) (i : ℕ) :
     (rowEdges P xs i).length = (expand i (xs.map BandView.band)).length := by
@@ -84,7 +84,7 @@ theorem TileView.lookup_eq (x : TileView K L) (j : ℕ) :
   let t := (TileView.mk xs n).tile
   simp only [TileView.lookup]
   by_cases hit : j < t.ticks
-  · rw [if_pos hit]
+  · rw [ite_eq_left hit]
     let i := t.rowIndex j
     obtain ⟨lt,left,right⟩ := t.rowIndex_bounds j hit
     have pre := prefix_edge P xs (i+1) (n-(i+1)) j right
@@ -96,7 +96,7 @@ theorem TileView.lookup_eq (x : TileView K L) (j : ℕ) :
     have past : ((TileView.mk xs i).edges P).length ≤ j := by rw [TileView.length]; exact left
     rw [pre,step,List.getElem?_append_right past,TileView.length]
     exact rowShot_eq P i xs (j-Tile.before t.runs i)
-  · rw [if_neg hit,List.getElem?_eq_none (by rw [TileView.length]; exact not_lt.mp hit)] <;> rfl
+  · rw [ite_eq_right hit,List.getElem?_eq_none (by rw [TileView.length]; exact not_lt.mp hit)] <;> rfl
 
 def findShot : List (TileView K L) → ℕ → Option (Shot K L)
   | [], _ => none
@@ -111,9 +111,9 @@ theorem findShot_eq (xs : List (TileView K L)) (j : ℕ) :
     rw [findShot,List.flatMap_cons]
     by_cases hit : j < x.tile.ticks
     · have fits : j < (x.edges P).length := by rw [TileView.length]; exact hit
-      rw [if_pos hit,TileView.lookup_eq,List.getElem?_append_left fits]
+      rw [ite_eq_left hit,TileView.lookup_eq,List.getElem?_append_left fits]
     · have past : (x.edges P).length ≤ j := by rw [TileView.length]; exact not_lt.mp hit
-      rw [if_neg hit,ih,List.getElem?_append_right past,TileView.length]
+      rw [ite_eq_right hit,ih,List.getElem?_append_right past,TileView.length]
 
 private theorem rowShot_exposed {xs : List (BandView K L)} {i j : ℕ} {x : Shot K L}
     (ok : rowShot P i xs j = some x) : ∃ l v, x = expose P l v := by

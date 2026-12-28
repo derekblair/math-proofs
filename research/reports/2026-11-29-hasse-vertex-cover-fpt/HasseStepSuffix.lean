@@ -24,7 +24,7 @@ private theorem push_cover {b : Bool}
       rw [e,List.cons_append] at src
       rw [e] at h
       exact ⟨tail,congrArg₂ List.cons (List.cons.inj src).1 h⟩
-  · rw [front,if_neg eq] at h
+  · rw [front,ite_eq_right eq] at h
     rw [Function.update_of_ne eq]
     exact ⟨tail,h⟩
 
@@ -71,7 +71,7 @@ private theorem pull_cover (same : SplitAt s p t)
       rw [Function.update_self]
       exact ⟨tail,localEq.2.2⟩
     · have e := short j
-      rw [front,if_neg eq] at e
+      rw [front,ite_eq_right eq] at e
       rw [Function.update_of_ne eq]
       exact e
 

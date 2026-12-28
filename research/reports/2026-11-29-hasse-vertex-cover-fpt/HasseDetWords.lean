@@ -96,7 +96,7 @@ private theorem extra_sum {b : ℕ} (hb : 0 < b) (n : ℕ) :
         extra b (d :: w) = if d = 0 then extra b w + (2*b+4) else 0 := by
       cases d with
       | zero =>
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         simp only [extra, decrementTicks, borrows, wraps, Nat.add_mul, Nat.one_mul]
         split <;> omega
       | succ d => simp [extra, decrementTicks, borrows, wraps]

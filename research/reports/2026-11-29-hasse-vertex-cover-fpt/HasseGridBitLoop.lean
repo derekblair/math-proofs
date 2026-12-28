@@ -22,7 +22,7 @@ private theorem shift (r : ℕ → ℤ) (a m : ℕ) :
   | zero => simp [window, update, advance]
   | succ m ih =>
     have atHead : advance (a+(m+1)) r a = r a + r (a+1) := by
-      rw [advance, if_pos (by omega)]
+      rw [advance, ite_eq_left (by omega)]
     have step := ih (a+1)
     rw [show a+1+m = a+(m+1) by omega] at step
     rw [window, update, step]

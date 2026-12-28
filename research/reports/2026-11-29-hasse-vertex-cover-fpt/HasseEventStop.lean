@@ -38,9 +38,9 @@ theorem Tracks.poll {P : Program K L} {es : List (Edge K L)} {t : Store K}
       split
       · exact h
       · by_cases ok : r.2.2.quiet keep = true
-        · rw [if_pos ok]
+        · rw [ite_eq_left ok]
           exact ih (h.skip (r := r) (advance_ok P eq depth l v).1 ok)
-        · rw [if_neg ok]
+        · rw [ite_eq_right ok]
           exact ih h.one
 
 end HasseCounting.Stack.Replay.Batch

@@ -55,9 +55,9 @@ private theorem at_index (c : Cell ≃ Fin 168) (j : Fin 168) (x : Cell) (b : �
     · intro h
       rw [h, Equiv.apply_symm_apply]
   by_cases h : x = c.symm j
-  · rw [if_pos (hit.mpr h), h]
+  · rw [ite_eq_left (hit.mpr h), h]
     simp [Pi.single_apply]
-  · rw [if_neg (mt hit.mp h)]
+  · rw [ite_eq_right (mt hit.mp h)]
     simp [Pi.single_apply, h, Ne.symm h]
 
 private theorem row_entry (t : ℕ) (c : Cell ≃ Fin 168) (e : Equation) (j : Fin 168) :

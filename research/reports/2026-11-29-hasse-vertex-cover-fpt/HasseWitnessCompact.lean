@@ -29,7 +29,7 @@ theorem compact_valid (I : Input) :
   rw [word] at ok
   obtain ⟨test, len⟩ := record_valid I (encodeCount (count I)) w.last w.cuts (some .header)
     (Replay.initial Private (encodeInput I)) sums ok
-  rw [compact, found (outsideTicks I), if_pos (le_refl (outsideTicks I))]
+  rw [compact, found (outsideTicks I), ite_eq_left (le_refl (outsideTicks I))]
   rw [outside_eq, size] at len
   exact ⟨test, len⟩
 

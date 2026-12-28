@@ -25,13 +25,13 @@ theorem copy_readings (I : Input) (h : (Exec.core I).length = 0)
   constructor
   · rw [copyReading, copy_edge I h i (by omega)]
     dsimp only [copyPoint]
-    rw [if_pos hi]
+    rw [ite_eq_left hi]
     change f (Packed.expand (Packed.block true (W-i))) (Packed.expand (Packed.block true i))
       (Packed.expand (Packed.block true i)) = _
     rw [Packed.expand_block, Packed.expand_block] <;> rfl
   · rw [copyReading, copy_edge I h (W+1+i) (by omega)]
     dsimp only [copyPoint]
-    rw [if_neg (show ¬ W+1+i ≤ W by omega), Nat.add_sub_cancel_left]
+    rw [ite_eq_right (show ¬ W+1+i ≤ W by omega), Nat.add_sub_cancel_left]
     change f (Packed.expand (Packed.block true i)) (Packed.expand (Packed.block true W))
       (Packed.expand (Packed.block true (W-i))) = _
     rw [Packed.expand_block, Packed.expand_block, Packed.expand_block] <;> rfl

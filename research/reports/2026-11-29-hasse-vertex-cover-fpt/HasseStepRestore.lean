@@ -60,7 +60,7 @@ private theorem run_linear (n : ℕ) (e : E) (xs : List E) (j : ℕ) (a : Origin
   | succ n ih =>
     rw [List.replicate_succ, List.cons_append]
     cases j with
-    | zero => rw [if_pos (Nat.succ_pos n)] <;> rfl
+    | zero => rw [ite_eq_left (Nat.succ_pos n)] <;> rfl
     | succ j =>
       rw [linear, ih, skip_more, skip_more, Nat.succ_sub_succ_eq_sub]
       simp only [Nat.succ_lt_succ_iff]

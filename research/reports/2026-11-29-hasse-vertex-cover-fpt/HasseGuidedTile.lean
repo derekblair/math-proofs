@@ -69,11 +69,11 @@ theorem read_literal (P : Program K L) (eq : MatchPC L) (l : L) (v : File K) :
     readTile P eq l v y.2.2 .literal = some (y.1,y.2.1) := by
   dsimp only
   rw [readTile]
-  exact if_pos ⟨rfl,rfl⟩
+  exact ite_eq_left ⟨rfl,rfl⟩
 
 theorem read_flat {x : Chunk K L} (ok : band P eq 0 l v = some x) :
     readTile P eq l v ⟨[x.2.2],1⟩ .flat = some (x.1,x.2.1) := by
-  rw [readTile,if_pos rfl]
+  rw [readTile,ite_eq_left rfl]
   exact read_produced_band ok
 
 private theorem read_checked {m : ℕ} {x : File K × Tile} {w : Turn K}

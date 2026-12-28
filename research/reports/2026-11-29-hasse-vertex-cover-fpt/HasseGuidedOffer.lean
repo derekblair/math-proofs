@@ -30,11 +30,11 @@ private theorem tagged_eq :
     dsimp only
     by_cases gate : b.1.base = 1 ∧ (b.2 = 6 ∨ b.2 = 7 ∨ b.2 = 39) ∧
         32 < allowance (P l) v ∧ eq.same l l = true
-    · simp only [if_pos gate]
+    · simp only [ite_eq_left gate]
       cases trial P eq (rowDepth depth b.2) l v (allowance (P l) v) with
       | none => rfl
       | some y => obtain ⟨w,x⟩ := y; rfl
-    · simp only [if_neg gate,Option.map_some]
+    · simp only [ite_eq_right gate,Option.map_some]
 
 private theorem tagged_ok {y : Offer K L} (ok : tagged P eq depth l v = some y) :
     readTile P eq l v y.2.2.2 y.1 = some (y.2.1,y.2.2.1) := by
@@ -71,8 +71,8 @@ theorem offer_eq : (offer P eq depth l v).2 = advance P eq depth l v := by
     simp only [Option.map_some]
     by_cases good : 0 < r.2.2.count ∧
         0 < (r.2.2.runs.head?.map (fun b => b.1.size 0)).getD 0
-    · simp only [if_pos good]
-    · simp only [if_neg good]
+    · simp only [ite_eq_left good]
+    · simp only [ite_eq_right good]
 
 theorem offer_read :
     let y := offer P eq depth l v

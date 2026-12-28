@@ -36,7 +36,7 @@ private theorem unmentioned (k : K) (ds : Path K) (h : k ∉ ds.map Prod.fst) :
   | cons e ds ih =>
     obtain ⟨j,d⟩ := e
     simp only [List.map_cons,List.mem_cons,not_or] at h
-    rw [front,if_neg h.1,ih h.2]
+    rw [front,ite_eq_right h.1,ih h.2]
 
 def fitsPath (ds : Path K) (v : File K) : Bool :=
   (ds.map Prod.fst).all fun k =>

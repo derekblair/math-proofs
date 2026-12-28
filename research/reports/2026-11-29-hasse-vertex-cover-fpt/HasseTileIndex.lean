@@ -19,19 +19,19 @@ private theorem bracket (cost : ℕ → ℕ) (j lo hi : ℕ)
     i < hi ∧ cost i ≤ j ∧ j < cost (i+1) := by
   rw [bisect]
   by_cases more : lo+1 < hi
-  · rw [if_pos more]
+  · rw [ite_eq_left more]
     let m := (lo+hi)/2
     have a : lo < m := by omega
     have b : m < hi := by omega
     change (let i := if j < cost m then bisect cost j lo m else bisect cost j m hi
             i < hi ∧ cost i ≤ j ∧ j < cost (i+1))
     by_cases test : j < cost m
-    · rw [if_pos test]
+    · rw [ite_eq_left test]
       obtain ⟨before,bounds⟩ := bracket cost j lo m a left test
       exact ⟨before.trans b,bounds⟩
-    · rw [if_neg test]
+    · rw [ite_eq_right test]
       exact bracket cost j m hi b (not_lt.mp test) right
-  · rw [if_neg more]
+  · rw [ite_eq_right more]
     exact ⟨lt,left,by rwa [show lo+1 = hi by omega]⟩
 termination_by hi-lo
 decreasing_by all_goals omega
@@ -72,7 +72,7 @@ theorem wordAt_eq (t : Tile) (j : ℕ) : t.wordAt j = t.expand[j]? := by
   obtain ⟨bs,n⟩ := t
   rw [wordAt]
   by_cases hit : j < (Tile.mk bs n).ticks
-  · rw [if_pos hit]
+  · rw [ite_eq_left hit]
     have pos : 0 < n := by
       cases n with
       | zero => exact (Nat.not_lt_zero j hit).elim
@@ -88,7 +88,7 @@ theorem wordAt_eq (t : Tile) (j : ℕ) : t.wordAt j = t.expand[j]? := by
     have past : (Tile.mk bs i).expand.length ≤ j := by rw [Tile.length]; exact left
     rw [pre,step,List.getElem?_append_right past,Tile.length]
     exact row_at bs i (j-before bs i)
-  · rw [if_neg hit,List.getElem?_eq_none (by rw [Tile.length]; exact not_lt.mp hit)]
+  · rw [ite_eq_right hit,List.getElem?_eq_none (by rw [Tile.length]; exact not_lt.mp hit)]
 
 end Tile
 end HasseCounting.Stack.Replay.Batch

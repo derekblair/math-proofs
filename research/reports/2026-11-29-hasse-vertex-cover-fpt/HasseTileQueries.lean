@@ -80,8 +80,8 @@ theorem single_eq (xs : List ℕ) (j : ℕ) :
   change (scan xs 0 [j] []).rev.head? = _
   rw [scan,gather,Nat.zero_add]
   by_cases h : j < xs.length
-  · rw [if_pos h,List.getElem?_eq_getElem h] <;> rfl
-  · rw [if_neg h,List.getElem?_eq_none (not_lt.mp h)] <;> rfl
+  · rw [ite_eq_left h,List.getElem?_eq_getElem h] <;> rfl
+  · rw [ite_eq_right h,List.getElem?_eq_none (not_lt.mp h)] <;> rfl
 
 /-- Requesting every position through the end leaves all later
 requests unanswered, even when the last word is a failed read. -/

@@ -48,12 +48,12 @@ theorem Tracks.monitor (h : Tracks P es t keep s rev) (eq : MatchPC L)
         let r := stride P eq depth l v n
         rw [Batch.monitor]
         by_cases ok : depth ≠ 0 ∧ r.result.2.2.quiet keep = true
-        · rw [if_pos ok]
+        · rw [ite_eq_left ok]
           have next := h.skip (r := r.result) r.path ok.2
           obtain ⟨valid,time⟩ := ih _ r.decreases next
           rw [deposit_time,Nat.add_assoc,Nat.add_sub_of_le r.fits] at time
           exact ⟨valid,time⟩
-        · rw [if_neg ok]
+        · rw [ite_eq_right ok]
           obtain ⟨valid,time⟩ := ih n (Nat.lt_succ_self n) h.one
           rw [Shot.time,show a.steps+1+n = a.steps+(n+1) by omega] at time
           exact ⟨valid,time⟩

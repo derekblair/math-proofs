@@ -57,11 +57,11 @@ theorem row_valid {n w : ℕ} {head enter : ℕ → Memory K} {body : ℕ → Ro
     have front := reach i le
     dsimp only [rowRoute]
     by_cases test : k = 0
-    · rw [if_pos test]
+    · rw [ite_eq_left test]
       rw [test, Nat.zero_add] at div
       rw [div] at front
       exact front
-    · rw [if_neg test]
+    · rw [ite_eq_right test]
       have more : i < n := by
         by_contra! bad
         have big := Nat.mul_le_mul_right (w+1) bad

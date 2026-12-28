@@ -23,7 +23,7 @@ private theorem unpack_number (ds : List (Fin 5)) :
     have div : (5 * number ds + d.val)/5 = number ds := by omega
     have digit : (⟨(5 * number ds + d.val)%5,Nat.mod_lt _ (by decide)⟩ : Fin 5) = d :=
       Fin.ext (by change (5 * number ds + d.val)%5 = d.val; omega)
-    rw [unpackWord,if_neg ge,div,digit,ih.1]
+    rw [unpackWord,ite_eq_right ge,div,digit,ih.1]
     exact ⟨rfl,by omega⟩
 
 private def choiceBit (d : Fin 5) : Option Bool :=
@@ -66,13 +66,13 @@ theorem checked_path (c : Code K L) (v : File K) (z : ℕ) :
       if z = stamp c (memory v 0) then some (actions c (memory v 0)) else none := by
   by_cases eq : z = stamp c (memory v 0)
   · subst z
-    rw [if_pos rfl,checkedPath,word_path]
-    exact if_pos ⟨rfl,(accepts_path _ _ _).mpr rfl⟩
-  · rw [if_neg eq]
+    rw [ite_eq_left rfl,checkedPath,word_path]
+    exact ite_eq_left ⟨rfl,(accepts_path _ _ _).mpr rfl⟩
+  · rw [ite_eq_right eq]
     have bad : ¬ (word (wordPath c z) = z ∧ acceptsPath c v (wordPath c z) = true) := by
       rintro ⟨numbered,ok⟩
       rw [← (accepts_path _ _ _).mp ok] at numbered
       exact eq numbered.symm
-    exact if_neg bad
+    exact ite_eq_right bad
 
 end HasseCounting.Stack.Replay.Batch

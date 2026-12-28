@@ -46,12 +46,12 @@ private theorem edit_tape (d : Fin 5) (n : ℕ) (t : Tape) :
     bitsAt 0 (editTape d n t) = editBits d n (bitsAt 0 t) := by
   rw [editTape,editBits]
   by_cases pop : d.val < 3
-  · rw [if_pos pop,if_pos pop,cutTape_bits]
-  · rw [if_neg pop,if_neg pop]
+  · rw [ite_eq_left pop,ite_eq_left pop,cutTape_bits]
+  · rw [ite_eq_right pop,ite_eq_right pop]
     by_cases z : n = 0
-    · subst n; rw [if_pos rfl] <;> rfl
+    · subst n; rw [ite_eq_left rfl] <;> rfl
     · have pos : 0 < (fixedSpan n).val 0 := by simp [fixedSpan,Span.val]; omega
-      rw [if_neg z,push_bits le_rfl pos,fixed_size]
+      rw [ite_eq_right z,push_bits le_rfl pos,fixed_size]
 
 variable {K : Type} [DecidableEq K]
 

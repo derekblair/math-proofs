@@ -44,7 +44,7 @@ theorem copy_actions (I : Input) (h : (Exec.core I).length = 0)
   constructor
   · rw [allCodes, codes, List.getElem?_map, copy_edge I h i (by omega)]
     dsimp only [copyPoint]
-    rw [if_pos hi]
+    rw [ite_eq_left hi]
     let site : Site pairedCode (forkAll (lag .pw) (lag .t1) (lag .qw)) :=
       pairedSite.right.right.left.left.left
     change some (stamp (pairedCode site.beginAt) (Packed.unpack (forkMemory I i))) = _
@@ -54,7 +54,7 @@ theorem copy_actions (I : Input) (h : (Exec.core I).length = 0)
     simp only [zero]
   · rw [allCodes, codes, List.getElem?_map, Nat.add_assoc, copy_edge I h (W+1+i) (by omega)]
     dsimp only [copyPoint]
-    rw [if_neg (show ¬ W+1+i ≤ W by omega), Nat.add_sub_cancel_left]
+    rw [ite_eq_right (show ¬ W+1+i ≤ W by omega), Nat.add_sub_cancel_left]
     let site : Site pairedCode (moveAll (lag .t1) (lag .pw)) :=
       pairedSite.right.right.left.left.right
     change some (stamp (pairedCode site.beginAt) (Packed.unpack (restoreMemory I i))) = _

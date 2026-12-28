@@ -49,10 +49,10 @@ theorem Tracks.one {l : L} {v : File K} {a : Tally}
   refine ⟨next,?_⟩
   rw [remember,Shot.time]
   by_cases test : keep (expose P l v).code = true
-  · rw [if_pos test] at eq
-    rw [if_pos test,List.reverse_cons,List.append_assoc,List.singleton_append]
+  · rw [ite_eq_left test] at eq
+    rw [ite_eq_left test,List.reverse_cons,List.append_assoc,List.singleton_append]
     exact eq
-  · rw [if_neg test] at eq ⊢
+  · rw [ite_eq_right test] at eq ⊢
     exact eq
 
 end HasseCounting.Stack.Replay.Batch

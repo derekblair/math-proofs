@@ -16,11 +16,11 @@ def front : Path K → Store K
 
 theorem front_put (k : K) (b : Bool) (ds : Path K) :
     front ((k,if b then 4 else 3) :: ds) k = (front ds k).tail := by
-  cases b <;> rw [front,if_pos rfl] <;> rfl
+  cases b <;> rw [front,ite_eq_left rfl] <;> rfl
 
 theorem front_pop (k : K) (o : Option Bool) (ds : Path K) :
     front ((k,popDigit o) :: ds) k = o.toList ++ front ds k := by
-  rw [front,if_pos rfl]
+  rw [front,ite_eq_left rfl]
   cases o with
   | none => rfl
   | some b => cases b <;> rfl
@@ -48,7 +48,7 @@ theorem covers_actions (c : Code K L) (s : Store K) : Covers s (actions c s) := 
         rw [e,List.cons_append] at eq
         exact ⟨tail,(List.cons.inj eq).2⟩
     · refine ⟨tail,?_⟩
-      rw [front,if_neg h]
+      rw [front,ite_eq_right h]
       simpa only [v,Function.update_of_ne h] using eq
   | take k f ih =>
     let v := Function.update s k (s k).tail
@@ -63,7 +63,7 @@ theorem covers_actions (c : Code K L) (s : Store K) : Covers s (actions c s) := 
       rw [front_pop,List.append_assoc,← eq]
       cases s k <;> rfl
     · refine ⟨tail,?_⟩
-      rw [front,if_neg h]
+      rw [front,ite_eq_right h]
       simpa only [v,Function.update_of_ne h] using eq
 
 end HasseCounting.Stack.Replay.Batch

@@ -28,7 +28,7 @@ theorem paired_blocks (I : Input) :
   have price : outside w.last w.cuts = outsideTicks I := Nat.add_right_cancel time
   have size := congrArg List.length idx
   rw [List.length_map] at size
-  rw [pairedBlocks, found (outsideTicks I), if_pos (le_refl (outsideTicks I))]
+  rw [pairedBlocks, found (outsideTicks I), ite_eq_left (le_refl (outsideTicks I))]
   have result := project_schedule I w ok
   rw [price, size] at result
   exact result

@@ -21,10 +21,10 @@ private theorem sentinel (ds : List (Fin 5)) : 0 < number ds := by
 private theorem decode (b : Bool) (ds : List (Fin 5)) :
     net b (number ds) = (ds.map fun d => changeAt b d.val).sum := by
   induction ds with
-  | nil => rw [number,net,if_pos (by decide)] <;> rfl
+  | nil => rw [number,net,ite_eq_left (by decide)] <;> rfl
   | cons d ds ih =>
     have pos := sentinel ds
-    rw [number,net,if_neg (by omega),show (5*number ds + d.val) % 5 = d.val by omega,
+    rw [number,net,ite_eq_right (by omega),show (5*number ds + d.val) % 5 = d.val by omega,
       show (5*number ds + d.val) / 5 = number ds by omega,ih,List.map_cons,List.sum_cons]
 
 variable {K L : Type} [DecidableEq K] [Fintype K]
@@ -38,9 +38,9 @@ theorem write_stock (b : Bool) (s : Store K) (k : K) (w : List Bool) :
       ((s j).count b : ℤ) + if j = k then (w.count b : ℤ) - ((s k).count b : ℤ) else 0 := by
     by_cases e : j = k
     · subst j
-      rw [Function.update_self,if_pos rfl]
+      rw [Function.update_self,ite_eq_left rfl]
       omega
-    · rw [Function.update_of_ne e,if_neg e,add_zero]
+    · rw [Function.update_of_ne e,ite_eq_right e,add_zero]
   simp only [stock,atKey,Finset.sum_add_distrib]
   simp
 

@@ -30,15 +30,15 @@ private theorem guard_band (pos : n.positive m = true)
   rw [checked_path,Actions.stamp,act]
   change (if z = word ds then some ds else none) = some ds ↔ z = word ds
   by_cases e : z = word ds
-  · rw [if_pos e]; exact iff_of_true rfl e
-  · rw [if_neg e]; exact iff_of_false (by intro h; cases h) e
+  · rw [ite_eq_left e]; exact iff_of_true rfl e
+  · rw [ite_eq_right e]; exact iff_of_false (by intro h; cases h) e
 
 private theorem accept_band (pos : n.positive m = true)
     (ok : compiledIssue P l m n v = some (pc,w,ds))
     (ret : n = Span.one ∨ back eq l pc = true) :
     readBand P eq m l v (n,word ds) = some (pc,w) := by
-  rw [readBand,if_pos pos,ok]
-  exact if_pos ⟨(guard_band pos ok _).mpr rfl,ret⟩
+  rw [readBand,ite_eq_left pos,ok]
+  exact ite_eq_left ⟨(guard_band pos ok _).mpr rfl,ret⟩
 
 theorem readBand_ok {b : Band} {r : Position K L}
     (ok : readBand P eq m l v b = some r) :
@@ -72,8 +72,8 @@ theorem readBand_ok {b : Band} {r : Position K L}
         · have looped := back_eq ret
           subst j
           apply many_ok (n := a) (eq := eq)
-          rw [many,if_pos pos,h]
-          exact if_pos ret
+          rw [many,ite_eq_left pos,h]
+          exact ite_eq_left ret
       · contradiction
   · contradiction
 

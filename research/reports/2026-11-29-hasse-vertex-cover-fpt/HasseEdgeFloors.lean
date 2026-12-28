@@ -14,9 +14,9 @@ private theorem count_lt {x n : ℕ} (h : x ≤ n) :
   rw [Finset.sum_range_add]
   have left : (∑ i ∈ Finset.range x, if i < x then 1 else 0) =
       ∑ _i ∈ Finset.range x, (1:ℕ) :=
-    Finset.sum_congr rfl fun i hi => if_pos (Finset.mem_range.mp hi)
+    Finset.sum_congr rfl fun i hi => ite_eq_left (Finset.mem_range.mp hi)
   have right : (∑ i ∈ Finset.range k, if x+i < x then 1 else 0) = 0 :=
-    Finset.sum_eq_zero fun i _ => if_neg (by omega)
+    Finset.sum_eq_zero fun i _ => ite_eq_right (by omega)
   rw [left, right]
   simp
 

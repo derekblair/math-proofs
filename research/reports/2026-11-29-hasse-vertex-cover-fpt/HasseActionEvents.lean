@@ -97,7 +97,7 @@ theorem Tile.quiet_spec (t : Tile) (keep : ℕ → Bool) (h : t.quiet keep = tru
   | nil => intro; rfl
   | cons z zs ih =>
     intro all
-    rw [marked,all z List.mem_cons_self,if_neg (by decide)]
+    rw [marked,all z List.mem_cons_self,ite_eq_right (by decide)]
     exact ih _ fun y hy => all y (List.mem_cons_of_mem _ hy)
 
 end HasseCounting.Stack.Replay.Batch

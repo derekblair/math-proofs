@@ -59,7 +59,7 @@ theorem filter_total (m : ℕ) :
         ∑ i ∈ Finset.range m, (13*i + (7*m+36)) := by
       refine Finset.sum_congr rfl fun i hi => ?_
       have lt := Finset.mem_range.mp hi
-      simp only [filterFee, if_neg lt.ne, if_neg lt.ne', min_eq_left lt.le, min_eq_right lt.le]
+      simp only [filterFee, ite_eq_right lt.ne, ite_eq_right lt.ne', min_eq_left lt.le, min_eq_right lt.le]
       ring
     have diag : filterFee m m = 10*m+20 := by simp [filterFee] <;> omega
     rw [square_step, ih, diag, h, Finset.sum_add_distrib, ← Finset.mul_sum,
@@ -78,8 +78,8 @@ theorem sign_total (m W : ℕ) :
         ∑ i ∈ Finset.range m, (19*i + (7*m+56+6*W)) := by
       refine Finset.sum_congr rfl fun i hi => ?_
       have lt := Finset.mem_range.mp hi
-      simp only [offFee, signFee, if_neg lt.ne, if_neg lt.ne', if_pos lt,
-        if_neg (not_lt_of_ge lt.le), min_eq_left lt.le, min_eq_right lt.le]
+      simp only [offFee, signFee, ite_eq_right lt.ne, ite_eq_right lt.ne', ite_eq_left lt,
+        ite_eq_right (not_lt_of_ge lt.le), min_eq_left lt.le, min_eq_right lt.le]
       ring
     have diag : offFee (signFee W) m m = 0 := by simp [offFee]
     rw [square_step, ih, diag, h, Finset.sum_add_distrib, ← Finset.mul_sum,

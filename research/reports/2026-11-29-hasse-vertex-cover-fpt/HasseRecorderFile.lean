@@ -12,7 +12,7 @@ private theorem read_promote (x k : K) (v : File K) :
     read x (promote k v) = read x v := by
   by_cases same : x = k
   · simp [promote,read,same]
-  simp only [promote,read,if_neg same]
+  simp only [promote,read,ite_eq_right same]
   induction v with
   | nil => rfl
   | cons p v ih =>

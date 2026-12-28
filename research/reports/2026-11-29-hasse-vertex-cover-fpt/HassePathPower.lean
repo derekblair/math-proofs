@@ -11,8 +11,8 @@ def editBits (d : Fin 5) (n : ℕ) (xs : List Bool) :=
 private theorem edit_succ (d : Fin 5) (n : ℕ) (xs : List Bool) :
     editBits d 1 (editBits d n xs) = editBits d (n+1) xs := by
   by_cases h : d.val < 3
-  · simp only [editBits,if_pos h,List.drop_drop]
-  · simp only [editBits,if_neg h,List.replicate_succ,List.replicate_zero,
+  · simp only [editBits,ite_eq_left h,List.drop_drop]
+  · simp only [editBits,ite_eq_right h,List.replicate_succ,List.replicate_zero,
       List.cons_append,List.nil_append]
 
 variable {K L : Type} [DecidableEq K]

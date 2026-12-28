@@ -36,7 +36,7 @@ theorem eventAt_eq (t : Tile) (z base j : ℕ) :
   let u := (Tile.mk bs n).kept z
   simp only [eventAt]
   by_cases hit : j < u.ticks
-  · rw [if_pos hit]
+  · rw [ite_eq_left hit]
     let i := u.rowIndex j
     obtain ⟨lt,left,right⟩ := u.rowIndex_bounds j hit
     have pre := prefix_event bs z base (i+1) (n-(i+1)) j right
@@ -49,7 +49,7 @@ theorem eventAt_eq (t : Tile) (z base j : ℕ) :
       rw [kept_ticks]; exact left
     rw [pre,step,occurrences_append,List.getElem?_append_right past,kept_ticks,Tile.length]
     exact selectRow_eq z i bs (base + before bs i) (j - before u.runs i)
-  · rw [if_neg hit,List.getElem?_eq_none (by rw [kept_ticks]; exact not_lt.mp hit)]
+  · rw [ite_eq_right hit,List.getElem?_eq_none (by rw [kept_ticks]; exact not_lt.mp hit)]
 
 end Tile
 
@@ -68,10 +68,10 @@ theorem selectEvent_eq (z : ℕ) (ts : List Tile) (base j : ℕ) :
     simp only [selectEvent,List.flatMap_cons,occurrences_append]
     by_cases hit : j < (t.kept z).ticks
     · have fits : j < (occurrences z base t.expand).length := by rw [Tile.kept_ticks]; exact hit
-      rw [if_pos hit,Tile.eventAt_eq,List.getElem?_append_left fits]
+      rw [ite_eq_left hit,Tile.eventAt_eq,List.getElem?_append_left fits]
     · have past : (occurrences z base t.expand).length ≤ j := by
         rw [Tile.kept_ticks]; exact not_lt.mp hit
-      rw [if_neg hit,ih,List.getElem?_append_right past,Tile.kept_ticks,Tile.length]
+      rw [ite_eq_right hit,ih,List.getElem?_append_right past,Tile.kept_ticks,Tile.length]
 
 end HasseCounting.Stack.Replay.Batch
 
@@ -110,8 +110,8 @@ theorem fold_eq (z : ℕ) (ts : List Tile) (base j : ℕ) :
   | cons t ts ih =>
     simp only [List.foldl_cons,visit,selectEvent]
     by_cases hit : j < (t.kept z).ticks
-    · rw [if_pos hit,if_pos hit,locked] <;> rfl
-    · rw [if_neg hit,if_neg hit,ih]
+    · rw [ite_eq_left hit,ite_eq_left hit,locked] <;> rfl
+    · rw [ite_eq_right hit,ite_eq_right hit,ih]
 
 end Picker
 end HasseCounting.Stack.Replay.Batch

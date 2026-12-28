@@ -72,10 +72,10 @@ theorem Tile.Solid.formulas {bs : Row} {m : ℕ} (h : (Tile.mk bs (m+1)).Solid)
   have pos : bs.all (fun b => b.1.positive m) = true := h
   constructor
   · rw [WordRuns.visit]
-    exact if_pos pos
+    exact ite_eq_left pos
   · intro b mem
     have p := List.all_eq_true.mp pos b mem
     simp only [Span.positive,decide_eq_true_eq] at p
-    rw [area,if_pos ⟨p.1.le,p.2.le⟩]
+    rw [area,ite_eq_left ⟨p.1.le,p.2.le⟩]
 
 end HasseCounting.Stack.Replay.Batch

@@ -99,9 +99,9 @@ theorem read_produced_cycle {x : File K × Tile}
         have pass := loop_fold (receive P eq m) (fun a => read_produced_band a) h
         refine ⟨rfl,?_⟩
         change readCycle P eq l v line rs m = _
-        rw [readCycle,if_pos seed,show rs.foldl (receive P eq m) (some (some l,line)) =
+        rw [readCycle,ite_eq_left seed,show rs.foldl (receive P eq m) (some (some l,line)) =
           some (some l,t) from pass.1]
-        exact if_pos ⟨pass.2,slope⟩
+        exact ite_eq_left ⟨pass.2,slope⟩
       · contradiction
   · contradiction
 

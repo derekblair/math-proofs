@@ -97,8 +97,8 @@ theorem entry_clear (z : ℤ) (keep : Fin n → Prop) [DecidablePred keep] (xs :
     · subst k
       have zero := ok.1
       simp only [Bool.or_eq_true, decide_eq_true_eq, h, false_or] at zero
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       exact value_zero z p zero
-    · exact if_neg hit
+    · exact ite_eq_right hit
 
 end HasseCounting.Stack.Pivot

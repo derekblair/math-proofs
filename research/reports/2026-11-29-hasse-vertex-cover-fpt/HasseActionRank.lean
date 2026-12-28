@@ -23,7 +23,7 @@ theorem prior_lt {xs : List ℕ} {z j : ℕ} (hit : xs[j]? = some z) :
     cases j with
     | zero =>
       have same : x = z := Option.some.inj hit
-      rw [List.filter_cons,if_pos (beq_iff_eq.mpr same),List.length_cons]
+      rw [List.filter_cons,ite_eq_left (beq_iff_eq.mpr same),List.length_cons]
       exact Nat.succ_pos _
     | succ j =>
       rw [List.getElem?_cons_succ] at hit
@@ -31,10 +31,10 @@ theorem prior_lt {xs : List ℕ} {z j : ℕ} (hit : xs[j]? = some z) :
       rw [prior_succ]
       rw [List.filter_cons]
       by_cases h : x = z
-      · rw [if_pos h,if_pos (beq_iff_eq.mpr h),List.length_cons]
+      · rw [ite_eq_left h,ite_eq_left (beq_iff_eq.mpr h),List.length_cons]
         exact Nat.succ_lt_succ lt
       · have miss : ¬ (x == z) = true := fun e => h (beq_iff_eq.mp e)
-        rw [if_neg h,if_neg miss,Nat.add_zero]
+        rw [ite_eq_right h,ite_eq_right miss,Nat.add_zero]
         exact lt
 
 theorem prior_unique {xs : List ℕ} {z i j : ℕ} (a : xs[i]? = some z) (b : xs[j]? = some z)
@@ -48,14 +48,14 @@ theorem prior_unique {xs : List ℕ} {z i j : ℕ} (a : xs[i]? = some z) (b : xs
       | zero => rfl
       | succ j =>
         have eq : x = z := Option.some.inj a
-        rw [prior_succ,if_pos eq] at same
+        rw [prior_succ,ite_eq_left eq] at same
         change 0 = _ + 1 at same
         omega
     | succ i =>
       cases j with
       | zero =>
         have eq : x = z := Option.some.inj b
-        rw [prior_succ,if_pos eq] at same
+        rw [prior_succ,ite_eq_left eq] at same
         change _ + 1 = 0 at same
         omega
       | succ j =>
