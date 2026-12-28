@@ -90,6 +90,51 @@ theorem loop_ok {eq : MatchPC L} {m : ℕ} {start l : L} {v : File K} {r : Turn 
   rw [same]
   exact path
 
+/-- Replay a successful loop with any consumer accepting each produced
+band. The consumer receives the bands in chronological order. -/
+theorem loop_fold {eq : MatchPC L} {m : ℕ} {start l : L} {v : File K}
+    {r : Turn K} {fuel : ℕ}
+    (step : Option (Option L × File K) → Band → Option (Option L × File K))
+    (agree : ∀ {j s y}, band P eq m j s = some y →
+      step (some (some j,s)) y.2.2 = some (y.1,y.2.1))
+    (ok : loop P eq m start fuel l v = some r) :
+    r.2.foldl step (some (some l,v)) = some (some start,r.1) ∧
+      eq.same start start = true := by
+  suffices aux : ∀ (n : ℕ) (j : L) (s : File K) (acc : Row),
+      collect P eq m start n j s acc = some r →
+      ∃ bs, r.2 = acc.reverse ++ bs ∧
+        bs.foldl step (some (some j,s)) = some (some start,r.1) ∧
+        eq.same start start = true by
+    obtain ⟨bs,same,out⟩ := aux fuel l v [] ok
+    rw [same]
+    exact out
+  intro n
+  induction n with
+  | zero => intros; contradiction
+  | succ n ih =>
+    intro j s acc h
+    rw [collect] at h
+    cases a : band P eq m j s with
+    | none => rw [a] at h; contradiction
+    | some p =>
+      obtain ⟨pc,t,b⟩ := p
+      cases pc with
+      | none => rw [a] at h; contradiction
+      | some k =>
+        have first : step (some (some j,s)) b = some (some k,t) := agree a
+        rw [a] at h
+        dsimp only at h
+        split at h
+        · rename_i hit
+          cases h
+          have same := eq.sound hit
+          subst k
+          exact ⟨[b],by simp only [List.reverse_cons],first,hit⟩
+        · obtain ⟨bs,words,rest,hit⟩ := ih k t (b :: acc) h
+          refine ⟨b :: bs,?_,?_,hit⟩
+          · rw [words,List.reverse_cons,List.append_assoc,List.singleton_append]
+          · rw [List.foldl_cons,first,rest]
+
 structure Tile where
   runs : Row
   count : ℕ
