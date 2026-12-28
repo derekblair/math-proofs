@@ -57,12 +57,12 @@ private theorem pts_advance
   have right := PTS.getD' data (PTS.const 0) d
   have forkVal := (PTS.fst.pair (row.pair (left.pair right))).comp forkCost
   have tail := pts_tail (pts_tail data d) d
-  have fail : PTS M fun _ : I × Stack A × Bool × List ℕ => ((false,[]) : Stack A) :=
+  have failed : PTS M fun _ : I × Stack A × Bool × List ℕ => ((false,[]) : Stack A) :=
     PTS.const _
   exact PTS.cond' PTS.snd.fst'.fst' (PTS.cond' PTS.snd.snd'.fst'
     ((PTS.const true).pair (PTS.cons' leafVal data))
     (PTS.cond' (PTS.le' (PTS.const 2) (PTS.length' data))
-      ((PTS.const true).pair (PTS.cons' forkVal tail)) fail)) fail
+      ((PTS.const true).pair (PTS.cons' forkVal tail)) failed)) failed
 
 theorem pts_reduceTape {k : ℕ} (small : ∀ a : A, csize a ≤ k)
     (tipCost : PTS M fun q : I × List ℕ => tipOp q.1 q.2)
@@ -71,8 +71,7 @@ theorem pts_reduceTape {k : ℕ} (small : ∀ a : A, csize a ≤ k)
   have len : PolyIn (fun q : I × Tape => q.2.length) csize :=
     PolyIn.self.mono fun q => (length_le_csize q.2).trans (csize_snd_le q)
   refine pts_foldl_gen (pts_advance (tipOp := tipOp) (forkOp := forkOp) d tipCost forkCost)
-    PTS.fst (PTS.const (true,[]))
-    PTS.snd (((len.mul (PolyIn.const k)).add len).add (PolyIn.const 4)) ?_
+    PTS.fst (PTS.const (true,[])) PTS.snd (((len.mul (PolyIn.const k)).add len).add (PolyIn.const 4)) ?_
   intro q i _
   have le : (q.2.take i).length ≤ q.2.length := by rw [List.length_take]; exact min_le_right _ _
   exact (reduceTape_size (tipOp q.1) (forkOp q.1) d small (q.2.take i)).trans

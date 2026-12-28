@@ -2,8 +2,8 @@ import MathProofs.HasseJump.BagTape
 
 /-! # Computing summaries directly on postorder tapes
 
-The Boolean records whether the stack has ever underflowed. Once a
-pop fails, later leaves cannot repair the tape. The stack contents on
+The Boolean stays true until the first stack underflow. Once a pop
+fails, later leaves cannot repair the tape. The stack contents on
 a successful prefix are the summaries of exactly the pending trees.
 -/
 

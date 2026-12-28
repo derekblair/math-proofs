@@ -15,7 +15,7 @@ abbrev Signal := Bool × Bool × Bool
 def tipSignal (b : Bool) : Signal := (b,b,true)
 
 def joinSignal (b : Bool) (l r : Signal) : Signal :=
-  (b,b || l.2.1 || r.2.1,
+  (b,(b || l.2.1) || r.2.1,
     (l.2.2 && r.2.2) &&
       (bif b then ((!l.2.1 || l.1) && (!r.2.1 || r.1)) else !(l.2.1 && r.2.1)))
 

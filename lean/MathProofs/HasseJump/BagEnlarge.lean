@@ -100,7 +100,7 @@ theorem enlarge_valid [Fintype V] {G : V → V → Prop} {T : BagTree V} {k : �
 theorem enlarge_exact [Fintype V] {G : V → V → Prop} {T : BagTree V} {k : ℕ}
     (h : Valid G T k) (p : Path) (full : (T.look p).length = k+1) (missing : x ∉ T.look p)
     (f : V → ℕ) : width (write f (enlarge x T)) = k+1 := by
-  refine le_antisymm ((width_le _ _ _).mpr (enlarge_valid x h).small) ?_
+  refine le_antisymm ((width_le f (enlarge x T) (k+1)).mpr (enlarge_valid x h).small) ?_
   by_contra! lt
   have small := (width_le f (enlarge x T) k).mp (by omega) p
   rcases enlarge_rows x T p with ⟨empty,_⟩ | eq

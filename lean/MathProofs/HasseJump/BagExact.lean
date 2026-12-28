@@ -23,16 +23,18 @@ private theorem buildZone [DecidableRel G] {r : V → V → Bool}
   | zero => omega
   | succ fuel ih =>
     have small : B.toList.length ≤ t+1 := by rw [length_toList]; exact z.small
+    have setB : B.toList.toFinset = B := by rw [toList_toFinset]
     rcases S.eq_empty_or_nonempty with e | hn
     · subst S
       rw [empty_union]
-      exact ⟨.tip B.toList,Regions.leaf (nodup_toList B) (toList_toFinset B),⟨small,rfl⟩,rfl⟩
+      exact ⟨.tip B.toList,Regions.leaf (nodup_toList B) setB,⟨small,rfl⟩,rfl⟩
     obtain ⟨A,R,C,za,zr,count,cover,meet,atLeft,edges⟩ := Exact.split h z hn
     obtain ⟨l,hl,fl,bl⟩ := ih A C za (by omega)
     obtain ⟨u,hu,fu,bu⟩ := ih R B zr (by omega)
     refine ⟨.fork B.toList (A ∪ C).toList l u,?_,⟨small,A.card,R.card,count,fl,fu⟩,rfl⟩
     refine Regions.join (X := B) (L := A ∪ C) (R := R ∪ B)
-      (nodup_toList B) (toList_toFinset B) (fun _ => mem_toList) subset_union_right cover meet edges hl ?_ hu ?_
+      (nodup_toList B) setB (fun _ => mem_toList) subset_union_right
+      cover meet edges hl ?_ hu ?_
     · intro x hx
       rw [bl]
       exact mem_toList.mpr (atLeft x hx)
