@@ -10596,4 +10596,193 @@ They assume a finite random-access bit memory. Its
 supply, temporary and suspended state, page conversion,
 and the remaining addressing and control costs are open.
 \endgroup
+
+\page{Separating incidences from host rows}
+\begingroup\small
+Return to the blocked algorithm of Sections 205--206.
+Let $e$ count raw list entries including repetitions.
+For $p\ge3$ paths, sibling rank bound $r\ge1$ and host
+order $n$, put
+\[
+ h=\lceil\log_2 n\rceil,\qquad
+ T=\lceil r^{p-\lfloor p/2\rfloor/5}\rceil .
+\]
+Here and below use zero for the ceiling logarithm at
+zero. The preparation bound now has the form
+\[
+                         erE+(n+1)TH
+\]
+(\code{hostBudget\_rows}). Both coefficients retain the
+actual bit widths. In particular the arena word depends
+on $e$ as well as $n$.
+
+\head{One list entry.}
+Let $w$ be the arena width, $v=1+3w$ its traffic
+price and $d=\lceil\log_2(\max(1,n)+1)\rceil$.
+Routing one entry contributes $(h+1)(4h+2)v$.
+Its overlap term is exactly $r$ times the rank-one
+rate $(2h+3)(h+1)(v+d+1)$. The sum of the two
+coefficients gives $E$ after using $r\ge1$ on routing.
+No ballot is charged per raw incidence.
+
+\head{One host row.}
+The rank-48 determinant and ballot schedules use
+dimensions $r$ and $2r$. For either dimension $x$
+the recursion factor is at most $(2x)^{14/5}$.
+Since $2^{14/5}<7$ and $r^{14/5}\le T$, the two
+factors are at most $7T$ and $49T$ respectively
+(\code{panels\_scale}). Reduction and index checks
+quadratic in $r$ also fit the common factor.
+The row coefficient keeps the logarithms of the
+dimensions, the number of levels and the word prices.
+
+The definition \code{hostRow} adds the routed rows,
+shared prime bank, tree, framed exclusion product,
+count writer, reservation and workspace fill. The
+directory has at most $4(n+1)$ cells. The product
+weight $h^2n+3\cdot2^h-2$ is at most $(n+1)(h^2+6)$.
+The count and scratch reservation $hnr+1+256nr$
+fits $(n+1)T(h+257)$, including the extra word at zero.
+\endgroup
+
+\page{A screening coefficient independent of the divisors}
+\begingroup\small
+Let $c(x)=\lceil\log_2 x\rceil$, $\ell(x)=c(x+1)$
+and $f(x)=8(x+1)(c(x+1)+1)$. The exclusion product
+$D_0$ from the actual boards satisfies $c(D_0)\le Ln$
+with $L=h\,\code{perRow}(\mathrm{Fin}\ n)=2h^2$.
+For $m$ internal roles and integer weight bound $M$ put
+\[
+ q=c(2(nM)^{2+m}+1),\qquad
+ t=2+(h+c(M))(2+m).
+\]
+The signed run requests $q\le t$ primes. Write
+\[
+ \begin{aligned}
+ N&=f(t+Ln),&
+ U&=8(t+L+1)(c(t+Ln+1)+1),\\
+ X&=L+1+2((U+1)\ell(N)+1).
+ \end{aligned}
+\]
+The actual search limit $N'=f(q+c(D_0))$ is at most
+$N\le(n+1)U$. The operand length used to price the
+framed screen is at most
+\[
+ \ell(D_0)+2((N'+1)\ell(N')+1)\le(n+1)X.
+\]
+Indeed $\ell(D_0)\le Ln+1$. In the table term bound
+$N'+1$ by $(n+1)(U+1)$ and keep the bit width at $N$.
+
+\head{One marking pass and two trees.}
+Use the framed multiplication and division of Section 27.
+Monotonicity of the division rate and the two size
+inequalities bound the entire screen by $(n+1)S$
+(\code{boards\_screen\_rows}), where
+\[
+ \begin{aligned}
+ Y&=187200X\bigl(c(36(n+1)X)+2\bigr)^2+3044X,\\
+ S&=2c(2N+3)(c(N)+2)U+(8c(N+1)+43)Y .
+ \end{aligned}
+\]
+This replaces dependence on the unknown board product
+in the charge. The screen itself still uses the actual
+product and the actual request count. The estimate
+specializes the choice of screening routine to
+\code{PrimeTable.framedTree}.
+\endgroup
+
+\page{Dividing the query budget by the host factor}
+\begingroup\small
+Section 205 left the complete rank-one field budget
+as a coefficient. We now separate a factor $n+1$ from
+it. Use the same host depth and address prices.
+With residue width $b=c(N)$ from Section 212, the
+blocked field query uses width
+$B=\max(b,c(f(n+18)))$.
+
+\head{Search and leaves.}
+For the auxiliary prime search use
+$8(n+19)\le152(n+1)$. Thus $f(n+18)$ costs at most
+$152(c(n+19)+1)$ candidates per row. Keep the actual
+marking width and the coefficient setup at $B$.
+The opening has its own search on the padded side
+$2^h$, with 168 in place of 152.
+
+For a leaf with $j$ paths, $a$ internal roles in all
+and at most $k$ on any path, put $x=1+kh$. Use
+Section 205's path rate at rank one and strip bound $x$.
+Remove $n$ from the $an$ copies of that rate. In the
+traversal use
+\[
+                \lceil ny\rceil\le(n+1)\lceil y\rceil
+\]
+for its nonnegative rate $y$ including the column price.
+The traffic multiplier stays unchanged. For the selector
+replace the directory length $2(2^h-1)$ by four after
+dividing out $n+1$. Its fee per visit still uses the
+actual host and strip widths. This is \code{leafRow}.
+
+\head{Field coefficients.}
+For paths use $a=k=m$ as an upper bound and $j=p$.
+For injections use $a=j$, $k=1$ at each surviving
+arity and sum by Section 205's recurrence.
+Row conversion is linear in the host count.
+The scalar sieve and its overhead are bounded by
+$n+1$ times their respective values at host count one,
+by induction on arity. This retains scalar work even
+on an empty host.
+Together with the auxiliary search these give
+$Q=\code{pathsRow}$ or $\code{injectRow}$.
+Both field budgets are at most $(n+1)TQ$
+(\code{pathsBound\_fast}, \code{injectBound\_fast}).
+\endgroup
+
+\page{The factored signed charge}
+\begingroup\small
+Combine the preceding three sections. Let $O$ be
+$F_0+L_0+4P$ from Section 206 and $I$ the input
+traffic at host count one. Use the widths of the
+original run throughout. Put $K=bt+1$ and
+\[
+ F=t\,\code{Radix.fee}(b,K)+K+
+                         \code{PrimeTape.fee}(b,t).
+\]
+The prime tape price increases weakly with its length
+since both the length and its cursor width do.
+Under the signed path or injection hypotheses, with
+the framed tree screen, the returned charge is at most
+\[
+          erE+(n+1)T\bigl(H+t(O+I+Q)+S\bigr)+F
+\]
+(\code{runPaths\_fast}, \code{runInject\_fast}).
+For labeled injections $m=p$. Normalizing unit weights
+on a symmetric loopless input adds the final division
+by $2p!$ with zero remainder (\code{runCopies\_fast}).
+At three paths $T=\lceil r^{14/5}\rceil$.
+
+\head{Representative pins.}
+For $s$ retained pins, the corresponding successful
+joint solve costs at most
+\[
+ erE+(n+1)T\bigl(H+S+q(O+s(I+Q))\bigr)
+       +\code{Joint.limit}(b,K,q,0,0,s).
+\]
+The last term keeps the shared and individual recovery
+and delivery fees at the actual length $q$. Add the
+front pass and dense copy. If the guard fails only
+those two charges remain (\code{writeCompact\_fast}).
+
+The finite comparison tested $12\,168$ host and path
+budgets and $3\,042$ injection budgets. The coefficients
+are explicit but can be loose. For $n=5$, $e=20$,
+$p=3$, $r=2$, $M=3$ and width parameters 12 and 16,
+the example gives about $3.82\cdot10^{15}$ before
+factoring and $6.13\cdot10^{16}$ afterward.
+
+Sections 211--214 are \textbf{PARTIAL} and \textbf{UNVERIFIED}.
+These bounds concern the charges returned by the
+schedules. A full machine bit-time theorem still needs
+the remaining implementation costs, uniform width
+bounds and a fast way to share work across pins.
+\endgroup
 \end{document}
