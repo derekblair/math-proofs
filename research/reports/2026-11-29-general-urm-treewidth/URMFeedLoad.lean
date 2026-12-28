@@ -37,8 +37,7 @@ theorem loadRow_eq (good : Good u) (a d : Head) (ha : a.live.length = b)
   let W := rowWidth b u.1 u.2.1
   have timerSpec := rowClock_eq a d ha hd u.1 u.2.1 []
   have len : b*(2+depth b)+u.2.1*(1+3*depth b) = W := by
-    unfold W
-    rw [row_span,CodeGen.field_eq good.2.1 good.2.2.1]
+    simp only [W,row_span,CodeGen.field_eq good.2.1 good.2.2.1]
   rw [len] at timerSpec
   have count : p.length = u.1+u.2.1+3 := by
     simp only [p,headBits,List.length_append,tag_length,List.length_nil]

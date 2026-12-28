@@ -15,7 +15,7 @@ theorem reverse_header (n m : ℕ) :
     | succ j ih => rw [tag,ih,marks_succ,List.cons_append]
   rw [headBits,List.reverse_append,← append_tag m (marks n)]
   simp only [form,List.reverse_append,rev_marks,List.reverse_singleton,
-    List.singleton_append,List.append_assoc]
+    List.singleton_append,List.cons_append,List.append_assoc]
 
 structure RowClockRun where
   bag : Head
@@ -55,8 +55,8 @@ theorem rowClockRun_eq :
       zero_add,add_zero] using Stride.bag_walk a.live a.free [] d 0 0
   have right := Stride.edge_walk m (marks (n+1)) (false::g) [] d (b*(2+w))
     (b*(23*w+21)+2+3)
-  simp only [hd,List.nil_append,List.reverse_nil,List.length_nil,mul_zero,add_zero,
-    Nat.add_comm (m*(1+3*w)) (b*(2+w))] at right
+  simp only [hd,List.nil_append,List.reverse_nil,List.length_nil,mul_zero,add_zero] at right
+  rw [Nat.add_comm (m*(1+3*w)) (b*(2+w))] at right
   simp only [rowClockRun,left,reverse_header,getBit,right,putBit,List.tail_cons,timer]
   congr 1 <;> omega
 

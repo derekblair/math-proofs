@@ -13,7 +13,7 @@ variable (a d : Head) (ha : a.live.length = b) (hd : d.live.length = depth b)
 returned by the reader. Keep the actual transfer charge. -/
 def loadAdd :=
   let t := loadRow a d (marked u xs f)
-  extraWork t.work (insertOn u.2.2 (ports (rowWidth b u.1 u.2.1) t.word))
+  extraWork t.work (insertOn u.2.2 (Emit.Feed.ports (rowWidth b u.1 u.2.1) t.word))
 
 include ha hd in
 theorem loadAdd_eq (good : Good u) :
@@ -24,7 +24,7 @@ theorem loadAdd_eq (good : Good u) :
   refine ⟨?_,back,cost⟩
   have eq := insertRun_eq u.2.2
   unfold insertRun at eq
-  simp only [loadAdd,bits,ports_eq,eq,extraWork,Nat.add_assoc]
+  simp only [loadAdd,bits,Emit.Feed.ports_eq,eq,extraWork,Nat.add_assoc]
 
 /-- Reuse the two heads returned by compatibility inspection,
 including their arbitrary unread tails and previously spent cells. -/
@@ -32,8 +32,8 @@ def loadJoin :=
   let z := Emit.Feed.inspect a (marked u xs f) (marked v ys g)
   let l := loadRow z.width d z.left
   let r := loadRow z.width d z.right
-  let t := joinOn u v z.reply.ok (ports (rowWidth b u.1 u.2.1) l.word)
-    (ports (rowWidth b v.1 v.2.1) r.word)
+  let t := joinOn u v z.reply.ok (Emit.Feed.ports (rowWidth b u.1 u.2.1) l.word)
+    (Emit.Feed.ports (rowWidth b v.1 v.2.1) r.word)
   extraWork (l.work+r.work+z.work) t
 
 include ha hd in
@@ -52,8 +52,8 @@ theorem loadJoin_eq (hu : Good u) (hv : Good v) :
   simp only [width,left,right]
   refine ⟨?_,p,q,k,h,fee⟩
   have eq := fromPair_eq u v
-  unfold fromPair at eq
-  simp only [loadJoin,width,left,right,x,y,ports_eq,reply,(child_reply u v).1,
+  simp only [fromPair] at eq
+  simp only [loadJoin,width,left,right,x,y,Emit.Feed.ports_eq,reply,(child_reply u v).1,
     eq,extraWork,Nat.add_assoc]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster
