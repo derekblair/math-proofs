@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–507 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–517 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -5479,6 +5479,130 @@ Sections 499 and 505 each remove (5,23,41). Section 501 restricts an inventory w
 | 129 | 199 | 198 |
 | 130 | 93 | 93 |
 | Total | 1,385 | 1,379 |
+
+The endpoints retain 30 and three entries, or 28 and three with §§192–195. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# The cost of one double
+
+## Five blanks and 23 private vertices
+
+### 508   Two contacts suffice to force a matching
+
+Let T consist of the triples, c count their contacts from blanks and n(x) count the neighbors of x in T. Suppose there is a double. If it meets a blank, §359 leaves c ≤ 2.
+
+Otherwise let g be the combined size of its two private groups. The other four groups have at most sixteen vertices, so g ≥ 7. By §60 the internal degree sum of the blanks and their contacts with the two groups total at least 5(g − 4). The remaining groups cost at least 3(23 − g) − 24 by §320. Thus
+
+> c ≤ 40 − 5(g − 4) − 3(23 − g) + 24 = 15 − 2g ≤ 1.
+
+In either case §360 gives 33 + 4(n(x) + n(y)) ≤ 44 on every edge xy in T. Both ends have degree one in T.
+
+### 509   One possible four-mark vertex
+
+Take e = 129 and s = 40 in the long test. The six positive vertices have total weight eleven. If q carry four marks, then r = 5 − 2q are triples and 1 + q are doubles. Thus §508 applies. As in §496, 2r + 7q ≤ 14, giving q ≤ 1. By §434 the ordered weight satisfies
+
+> w ≥ 4 + 2(R + G).
+
+Suppose q = 1. The four-mark vertex sees at most one positive vertex by §365. Its five neighbors have total deficit at least four by §228. Summing the prices in §435 with at most two vertices of degree five gives G + 4 + 7 ≥ 2(5 + 2) + 12. Hence G ≥ 15.
+
+---
+
+# A bound after one deletion
+
+## Weights and low degrees at 129 edges
+
+### 510   Each double misses an end
+
+Write M for the degree sum inside T. Each double sees at most one end of each matching edge. If it has j neighbors in T then M + 2j ≤ 2r.
+
+In §509 with q = 1, deleting the four-mark vertex costs at most six in w. Three triples and two doubles remain. For their two contact counts j and k we have M + j + k ≤ 6. Thus w ≤ 6 + 4(M + j + k) + 2 ≤ 32. Section 509 requires at least 34.
+
+Consequently there are five triples and a single double u. Now M is even and at most five, so M ≤ 4. Combining this with M + 2j ≤ 10 gives
+
+> w = 4(M + j) ≤ 28,     G ≤ 12.
+
+### 511   The low neighbors of a five
+
+Call a vertex low if it has degree below eight. Write K for the set of low vertices and k(y) for the number of low neighbors of y. If x has degree five, its neighbors have degree sum S ≤ 129 − 93 = 36, hence total deficit at least four. Each contributes at most three, so k(x) ≥ 2.
+
+By §469 at least three vertices lie beyond distance two from x, since 61 ≤ S + 20 + 2f. Each is low. For any neighbor y of x these vertices miss both open neighborhoods, which are disjoint. Therefore
+
+> |K| ≥ 3 + k(x) + k(y) ≥ 5 + k(y).
+
+---
+
+# Two fives spend all the spare
+
+## Why the other three triples cannot pair up
+
+### 512   The two vertices would be adjacent
+
+As in §368 put z(v) = 8 − d(v) − 2[v in T]. The five triples reserve ten of the fourteen units of deficit, leaving four spare units.
+
+Suppose two triples x and y have degree five. Each contributes one spare unit. By §§508 and 511 the neighbors of each require at least four units of deficit and include at most one triple. They therefore need at least two spare units.
+
+The open neighborhoods of x and y are disjoint by §306. Hence all spare lies in their union. In particular x lies in the neighborhood of y.
+
+### 513   All five would have degree one in T
+
+A vertex beyond distance two from x lies outside both neighborhoods. It is low with zero spare and must therefore be a triple. It differs from x and y. Since at least three such vertices exist, they are exactly the remaining triples. Interchanging x and y shows that these same three are beyond distance two from both.
+
+None of their neighbors lies in either open neighborhood. Thus for each remaining triple v, §368 gives
+
+> 2n(v) ≥ 128 + 3 − 129 = 2.
+
+By §508 each has degree one in T. So do x and y. This gives odd degree sum five in T, a contradiction. At most one triple has degree five.
+
+---
+
+# The double must meet a five
+
+## Two estimates for the same gain
+
+### 514   Counting the low vertices
+
+Let b count the triples of degree five and let δ = 8 − d(u) be the deficit of the double. By §513 we have b ≤ 1. The other triples have degree six, so the five triples contribute 2(5 − b) to the gain. The double contributes zero.
+
+The deficit outside the six positive vertices is 4 − b − δ. All six are low, so this deficit is also at least |K| − 6. Each missing degree outside costs at least three by §238. Thus
+
+> G ≥ 22 − 5b − 3δ,     G ≥ 3|K| − 8 − 2b.
+
+Since G ≤ 12 and δ ≤ 3, we obtain b = 1, δ ≥ 2 and |K| ≤ 7.
+
+### 515   At most two triple neighbors
+
+Let x be the unique triple of degree five. Its neighbors spend at least two spare units and x spends one. If u missed x, its δ units would bring the total to at least five. Hence x and u are adjacent.
+
+Now j ≤ k(u) ≤ |K| − 5 ≤ 2 by §511. If δ = 2 the first inequality of §514 gives G ≥ 11. If δ = 3 then u also has degree five, so k(u) ≥ 2 and |K| ≥ 7. The second inequality again gives G ≥ 11. This contradicts
+
+> 26 ≤ 4 + 2G ≤ w = 4(M + j) ≤ 24.
+
+Thus with five blanks and at most forty incidences, p ≤ 22 through 129 edges. Use §506 through 128 edges and the 39-incidence bound of §§232–235 at 129 edges.
+
+---
+
+# The surviving inventories
+
+## Returning to 41 incidences
+
+### 516   No four-mark vertex at the upper boundary
+
+More generally let p ≥ 23 and e + s + t ≥ 175. A four-mark vertex sees at most one positive neighbor by §365. If it sees h, all h are doubles. Its neighbors need deficit at least 133 − e by §228. The remaining vertices need at least their total positive weight s + t − 34 − h. Thus e + s + t ≤ 173 + h, impossible.
+
+At (t,p) = (5,23) this leaves five triples and a double at 130 edges and forty incidences. At 41 incidences and either 129 or 130 edges all six are triples. At 130 they exhaust the twelve units of deficit. Section 368 forces a triple neighbor at each triple, and §502 bounds the degree sum in T by six. The triples form three disjoint edges.
+
+### 517   Remaining combinations
+
+Section 515 removes (5,23,40) at 129 edges. The last column also uses §§263–264.
+
+| Edges | Source | With external exclusions |
+| 126 | 401 | 400 |
+| 127 | 387 | 385 |
+| 128 | 305 | 303 |
+| 129 | 198 | 197 |
+| 130 | 93 | 93 |
+| Total | 1,384 | 1,378 |
 
 The endpoints retain 30 and three entries, or 28 and three with §§192–195. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
