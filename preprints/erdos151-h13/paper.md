@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–631 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–641 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -6826,6 +6826,128 @@ With p = 73 − 2t − s the exact differences from §617 are
 The replay opposite_limits.py checks the small graphs, the label counts and the differences. The long test at 126 through 130 edges retains 328, 369, 293, 194 and 91 combinations, giving 1,275 in source or 1,269 with §§263–264. These are necessary conditions. The endpoint counts are unchanged.
 
 Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Tranche 87 is partial. Lean is UNVERIFIED and both PDFs await coordinator rebuilds.
+
+---
+
+# Three independent sixes
+
+## A second use of the four-row test
+
+### 632   Fifteen distinct neighbors
+
+In a triangle-free graph Q of order 34 and independence cap eight, let x,y,z be independent vertices of degree six. Each pair has at most two common neighbors by §189. If each pair has at most one, the union of the three neighborhoods has size at least 18 − 3.
+
+Otherwise suppose x and y share two neighbors. Delete x,y and their neighborhoods. The vertex z survives. By §566 it retains at least five neighbors, since retaining four would require original degree eight. Thus z adds at least five vertices to the ten in the union for x and y.
+
+> Three independent sixes in Q have at least fifteen distinct neighbors.
+
+This bound needs neither labels nor the edge count of Q.
+
+### 633   Separating the sevens
+
+Now take 126 edges and excess five. Let S be the set of all sixes, R the set of sevens and B = |S|. By §§605–606, B is five or six, |R| = 20 − 2B, and the five triples T lie in S. For v in S write k(v) for its number of neighbors in S, R(v) for its neighbors in R, r(v) = |R(v)| and h(v) for its number of neighbors of degree eight. Then
+
+> k(v) + r(v) + h(v) = 6,     2k(v) + r(v) ≥ 6.
+
+The inequality follows from §605. It gives h(v) ≤ k(v) and is an equality when B = 6.
+
+---
+
+# How many sevens can be shared?
+
+## The split into paths of orders three and two
+
+### 634   Two inequalities for a union
+
+For I ⊆ S, write K(I) and r(I) for the sums of k and r on I. Let U(I) be the union of R(v) over I. When I is an independent three, count its neighbors by degree. At most B − 3 are sixes, exactly |U(I)| are sevens, and the eights number at most the sum of h on I. By §632 this gives
+
+> 18 ≤ B + |U(I)| + K(I),     r(I) + K(I) ≤ B + |U(I)|.
+
+For the first inequality use h ≤ k. For the second use the exact sum 18 − K(I) − r(I). Thus there are at most B − K(I) repeated contacts with the sevens.
+
+### 635   An edge missed by a pair
+
+Suppose independent triples x,y miss both ends a,d of an edge in T. Apply the second inequality to xya and xyd, writing a list of letters for a set. The two unions have intersection R(x) ∪ R(y), since a,d have no common neighbor. Their sizes sum to at most |R| + r(x) + r(y). Canceling one copy each of r(x),r(y) gives
+
+> r(xyad) + 2K(xy) + K(ad) ≤ 2B + |R| = 20.
+
+But r(xyad) ≥ 24 − 2K(xyad), so K(ad) ≥ 4. In the smaller paths of §621 take x,y to be the two leaves and a,d the isolated edge. Each end has just one neighbor in T. At most one can meet the extra six, so K(ad) ≤ 3. This excludes that split.
+
+---
+
+# The path and the isolated triple
+
+## Counting three unions together
+
+### 636   The extra six is necessary
+
+The only remaining shape from §621 is a path x,b,c,y in that order and an isolated triple z. Orient the path so that k(x) ≤ k(y). For xyz the first inequality of §634 gives K(xyz) ≥ B − 2. If B = 5 we would have K(xyz) = 2. Hence B = 6, K(xyz) ≥ 4 and |R| = 8.
+
+The sixth six v meets three triples by §621. Therefore K(T) = 6 + 3 = 9 and r(T) = 30 − 2K(T) = 12. Along any edge at most one end meets v.
+
+### 637   The three independent sets
+
+Apply §634 to xcz, byz and xyz. The intersection of the first two unions lies in R(z) ∪ (R(x) ∩ R(y)). Indeed, away from R(z) a member of both unions must meet one of x,c and one of b,y. Three of these four pairs are edges.
+
+Add the size of U(xyz), at most r(x) + r(y) − |R(x) ∩ R(y)| + r(z). The three union sizes therefore sum to at most
+
+> 8 + r(x) + r(y) + 2r(z).
+
+Summing the second inequality of §634 and canceling the extra copies of r gives
+
+> 12 + 9 + k(x) + k(y) + 2k(z) ≤ 18 + 8.
+
+---
+
+# Where the sixth six attaches
+
+## Two uses of equality
+
+### 638   The five internal degrees
+
+We have K(xb) ≤ 4 and K(cy) ≤ 4, since at most one end of each edge meets v. As K(T) = 9, the isolated z meets v. The bounds K(xyz) ≥ 4 and k(x) + k(y) + 2k(z) ≤ 5 now force k(x) + k(y) = 3. Each endpoint has at most two neighbors in S. The orientation fixes k(x) = 1 and k(y) = 2. Both edge bounds must be equalities.
+
+| Vertex | k | r |
+| x | 1 | 4 |
+| b | 3 | 0 |
+| c | 2 | 2 |
+| y | 2 | 2 |
+| z | 1 | 4 |
+
+Thus v meets b,y,z and misses x,c. In the last column use r = 6 − 2k.
+
+### 639   The two sevens at c
+
+The independent set xcv has K = 6. By the second inequality of §634 no seven is counted twice. In particular R(x) and R(c) are disjoint. For xyz we have K = 4. By the first inequality its union contains all eight sevens.
+
+A member of R(c) misses y by triangle freedom. It misses x by the disjointness just proved. Thus it meets z. Having two neighbors of degree six, it sees no seven by the equality at sevens in §607.
+
+---
+
+# Excess at most four at 126 edges
+
+## The last fifteen combinations at excess five
+
+### 640   Seven vertices using three marks
+
+Take b, the four members of R(x) and the two of R(c). The sets are disjoint. The first four sevens are independent because they see x. The last two see no sevens. The middle triple b sees none of the six by triangle freedom.
+
+Both x and c have the label complementary to that of b. Every neighbor of either has a label contained in the label of b. Hence the seven independent vertices use only three marks, contradicting §35. Together with §609 this proves
+
+> At 126 edges in the long test, s + 2t + p ≤ 72.
+
+### 641   The remaining scope
+
+Here are the differences from §631, with p = 73 − 2t − s.
+
+| Blanks t | Removed s | Removed p in the same order |
+| 3 | 43, 44 | 24, 23 |
+| 4 | 41 to 44 | 24 to 21 descending |
+| 5 | 41 to 44 | 22 to 19 descending |
+| 6 | 41 to 43 | 20 to 18 descending |
+| 7 | 41, 42 | 18, 17 |
+
+The replay leaf_five.py checks 37,224 multisets of contacts from sevens to sixes. Only two pass the test of fifteen neighbors, and both force the independent set of §640. The long test retains 313, 369, 293, 194 and 91 combinations at 126 through 130 edges, totaling 1,260 or 1,254 with §§263–264. Both searches of §255 remain external. The endpoint counts are unchanged. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED and both PDFs await coordinator rebuilds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
