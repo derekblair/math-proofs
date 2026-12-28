@@ -353,6 +353,9 @@ import HasseWitnessWindow
 import HasseWitnessChunks
 import HasseCopyActions
 import HasseCopyWitness
+import HasseAffineLength
+import HasseAffinePass
+import HasseAffineSearch
 import HasseAffineControl
 import HasseAffineRows
 import HasseAffineLog
@@ -659,6 +662,9 @@ open Lean
     `HasseWitnessChunks,
     `HasseCopyActions,
     `HasseCopyWitness,
+    `HasseAffineLength,
+    `HasseAffinePass,
+    `HasseAffineSearch,
     `HasseAffineControl,
     `HasseAffineRows,
     `HasseAffineLog,
@@ -4207,6 +4213,14 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.copy_actions
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.copy_bands
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.copy_window
+#print axioms HasseCounting.Stack.Replay.Batch.charge_eq
+#print axioms HasseCounting.Stack.Replay.Batch.Tile.length
+#print axioms HasseCounting.Stack.Replay.Batch.area_eq
+#print axioms HasseCounting.Stack.Replay.Batch.Follows.cut
+#print axioms HasseCounting.Stack.Replay.Batch.walk_ok
+#print axioms HasseCounting.Stack.Replay.Batch.Report.refl
+#print axioms HasseCounting.Stack.Replay.Batch.jump_ok
+#print axioms HasseCounting.Stack.Replay.Batch.trial_ok
 #print axioms HasseCounting.Stack.Replay.Batch.check_ok
 #print axioms HasseCounting.Stack.Replay.Batch.loop_ok
 #print axioms HasseCounting.Stack.Replay.Batch.specialize
