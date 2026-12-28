@@ -54,7 +54,7 @@ theorem move_valid {X Y : K} {x y : ℕ} {s : Memory K}
       rw [show x-i = x-(i+1)+1 by omega, unary_succ]
     simp only [unpack_marks, allCode, execute, Function.update_of_ne ne,
       Function.update_of_ne rev, Function.update_self, dec, List.head?_cons, List.tail_cons]
-    rw [← unary_succ, Nat.add_assoc y i 1]
+    rw [← unary_succ (y+i), Nat.add_assoc y i 1]
     congr 1
     funext k
     chain_at k [X,Y]
@@ -83,7 +83,7 @@ theorem fork_valid {X T Y : K} {x y : ℕ} {s : Memory K}
       Function.update_of_ne (show T ≠ Y by assumption), Function.update_of_ne (show Y ≠ X by assumption),
       Function.update_of_ne (show Y ≠ T by assumption), Function.update_self,
       dec, List.head?_cons, List.tail_cons]
-    rw [← unary_succ, ← unary_succ, Nat.add_assoc y i 1]
+    rw [← unary_succ i, ← unary_succ (y+i), Nat.add_assoc y i 1]
     congr 1
     funext k
     chain_at k [X,T,Y]
