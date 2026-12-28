@@ -32,7 +32,7 @@ theorem active_count (N : V → List V) (s t : Finset V) (B C : Finset I) :
     funext i
     by_cases hi : i ∈ B ∪ C
     · exact if_pos hi
-    · rw [if_neg hi,pad,dif_neg hi]
+    · simp only [if_neg hi,pad,dif_neg hi]
   have h := card_le_card hsub
   rw [card_image_of_injective _ hinj,card_univ,Fintype.card_fun,Fintype.card_coe,
     Fintype.card_coe] at h

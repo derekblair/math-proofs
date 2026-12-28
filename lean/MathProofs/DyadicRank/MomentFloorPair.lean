@@ -40,7 +40,10 @@ theorem lower_sum (ha : A ≠ ∅) (b : ℕ) (L R : ℕ → ℕ)
     (card_pos.mp (by rw [card_erase_of_mem hi]; omega))
   have hd : A \ A.erase i ≠ ∅ :=
     nonempty_iff_ne_empty.mp ⟨i,mem_sdiff.mpr ⟨hi,by simp⟩⟩
-  have hs : A \ {i} = A.erase i := by ext j; simp [and_comm]
+  have hs : A \ {i} = A.erase i := by
+    ext j
+    rw [mem_sdiff,mem_singleton,mem_erase]
+    exact and_comm
   have hn : A.erase i ≠ {i} := by
     intro e
     have hm : i ∈ A.erase i := by rw [e]; exact mem_singleton_self i
