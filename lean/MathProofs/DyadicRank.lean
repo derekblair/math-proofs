@@ -711,6 +711,25 @@ import MathProofs.DyadicRank.MomentTwinComplete
 import MathProofs.DyadicRank.MomentTwinPolarity
 import MathProofs.DyadicRank.MomentTwinJoint
 import MathProofs.DyadicRank.MomentTwinClasses
+import MathProofs.DyadicRank.FlatBiasGuard
+import MathProofs.DyadicRank.FlatBiasStep
+import MathProofs.DyadicRank.FlatBiasBoundary
+import MathProofs.DyadicRank.FlatBiasColumns
+import MathProofs.DyadicRank.FlatBiasPrefix
+import MathProofs.DyadicRank.FlatBiasExact
+import MathProofs.DyadicRank.FlatBiasWidth
+import MathProofs.DyadicRank.FlatBiasFirst
+import MathProofs.DyadicRank.FlatBiasReceipt
+import MathProofs.DyadicRank.FlatBiasService
+import MathProofs.DyadicRank.MomentTwinPartners
+import MathProofs.DyadicRank.MomentTwinSymmetric
+import MathProofs.DyadicRank.MomentTwinOptimal
+import MathProofs.DyadicRank.MomentTwinWindow
+import MathProofs.DyadicRank.MomentTwinMixed
+import MathProofs.DyadicRank.MomentTwinMixedRank
+import MathProofs.DyadicRank.MomentTwinAffine
+import MathProofs.DyadicRank.MomentTwinCoefficients
+import MathProofs.DyadicRank.MomentTwinBits
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

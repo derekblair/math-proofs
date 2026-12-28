@@ -1467,6 +1467,60 @@ open scoped Classical
 #print axioms DyadicRank.MomentTwin.joint_complete
 #print axioms DyadicRank.MomentTwin.class_excess
 #print axioms DyadicRank.MomentTwin.joint_classes
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.bias_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.biased_guard
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.biased_step
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.biased_action
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.size_split
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.spills_iff
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.capacity_split
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.guard_linear
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.rows_bound
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.last_bound
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.biased_prefix
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.ranAll_iff
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.biased_stop
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.drive_join
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.spills_after
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.biased_exact
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.exactFee_bound
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.limited_width
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.limited_iff
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.exact_size
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.first_size
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.limited_refused
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.admitted_split
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.limited_word
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.limited_checkout
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.provisioned_refusal
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.provisioned_profile
+#print axioms DyadicRank.MomentTwin.peers_spec
+#print axioms DyadicRank.MomentTwin.mark_eq
+#print axioms DyadicRank.MomentTwin.mixed_iff
+#print axioms DyadicRank.MomentTwin.Undirected.aug
+#print axioms DyadicRank.MomentTwin.Undirected.column
+#print axioms DyadicRank.MomentTwin.bit_forced
+#print axioms DyadicRank.MomentTwin.incompatible
+#print axioms DyadicRank.MomentTwin.Undirected.forced
+#print axioms DyadicRank.MomentTwin.Undirected.retains
+#print axioms DyadicRank.MomentTwin.Undirected.optimal
+#print axioms DyadicRank.MomentTwin.product_window
+#print axioms DyadicRank.MomentTwin.joint_product
+#print axioms DyadicRank.MomentTwin.mixed_tail
+#print axioms DyadicRank.MomentTwin.Undirected.units_min
+#print axioms DyadicRank.MomentTwin.mixed_rank
+#print axioms DyadicRank.MomentTwin.mixed_product
+#print axioms DyadicRank.MomentTwin.AffineCounts.add
+#print axioms DyadicRank.MomentTwin.AffineCounts.bound
+#print axioms DyadicRank.MomentTwin.scan_affine
+#print axioms DyadicRank.MomentTwin.recovery_affine
+#print axioms DyadicRank.MomentTwin.surveys_affine
+#print axioms DyadicRank.MomentTwin.overhead_affine
+#print axioms DyadicRank.MomentTwin.joint_eq
+#print axioms DyadicRank.MomentTwin.mixed_eq
+#print axioms DyadicRank.MomentTwin.window_bound
+#print axioms DyadicRank.MomentTwin.joint_bits
+#print axioms DyadicRank.MomentTwin.mixed_bits
 
 #print axioms DyadicRank.Sieve.Pinned.Preserves.move
 #print axioms DyadicRank.Sieve.Pinned.Preserves.entry_eq
@@ -4541,7 +4595,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 822 && checked > 0 do
+  unless modules == 841 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
