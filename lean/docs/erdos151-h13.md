@@ -2,6 +2,31 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 85 · PARTIAL · Lean UNVERIFIED
+
+[Sections 590–601](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) give an excess bound of six across the sparse long test. At 127, 128 and 129 edges the counts fall by eight, seven and three. The last kernel-checked unconditional K₄-free result at H(n) = 13 starts at order 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds.
+
+### Four Lean hypotheses after tranche 85
+
+[RamseyRareLimits](../MathProofs/Erdos151/RamseyRareLimits.lean) states `Erdos151.bound_from_rare_limits` for K₄-free hosts of order at least 63 satisfying H13. All four tests and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches of §255 remain external. |
+| 126–130, long | `MarkSums.SparseAfterRare` | 1,345 combinations in source, 1,339 with §§263–264. |
+| 131 | `MarkSums.EndpointAfterQuadReach` | 30 entries in `reach131` with `Full39Shape`, or 28 with §§192–195. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three entries. |
+
+### From rows of a cut to a unique walk
+
+1. [ForceRows](../MathProofs/Erdos151/RamseyForceRows.lean) tests independent sets attaining equality in the bound on misses. [ForcePoint](../MathProofs/Erdos151/RamseyForcePoint.lean) proves that any singleton intersection with such a set must lie in the original row. [ForceBudget](../MathProofs/Erdos151/RamseyForceBudget.lean) sums the distinct entries with row multiplicities. `Forced.exclude` transfers a catalogue certificate to the graph.
+2. [ForcedScreen](../MathProofs/Erdos151/RamseyForcedScreen.lean) deals with a row meeting every independent six. [ForcedRanges](../MathProofs/Erdos151/RamseyForcedRanges.lean) joins intervals through successive choices. [Forced83](../MathProofs/Erdos151/RamseyForced83.lean) supplies `PackedCuts.forced83_19_38` for the 417 graphs covered by `covered19_38`.
+3. [Tight83](../MathProofs/Erdos151/RamseyTight83.lean) raises the degree-seven deletion floor to 39 in a triangle-free graph on 27 vertices with 83 edges and independence cap seven. The sum of 2c + 2d² − 12d − 92 is six. Thus `Thin.rare83` excludes degree four and allows at most one degree five. [Rare83](../MathProofs/Erdos151/RamseyRare83.lean) proves `Thin.unique_walk83` at a tight degree-six vertex of the 34-vertex residual. At most one walk of length two can end at another vertex of degree six.
+4. [RareSevenFork](../MathProofs/Erdos151/RamseyRareSevenFork.lean) rules out the path and two isolated edges. When a positive vertex misses the triples, [RareSevenPath](../MathProofs/Erdos151/RamseyRareSevenPath.lean) gives a block on three vertices even with at most one double. [RareSevenMiss](../MathProofs/Erdos151/RamseyRareSevenMiss.lean) uses the two leaves to contradict uniqueness, by two different destinations at a missed triple or two middle vertices at a tight leaf with a missed double.
+5. [RareSeven](../MathProofs/Erdos151/RamseyRareSeven.lean) rules out excess seven from 127 edges on. `MarkSums.sparse_six` combines this with `rounded126`, `no_seven126`, `quad_charge`, `not_extreme` and `no_eight127`. The resulting bound s + 2t + p ≤ 74 needs a passing layer at 126–130 edges and at least 39 incidences. `SparseAfterRare.reduce` also supplies the two degree conditions after each tight deletion.
+
+See the [three new replays](../../preprints/erdos151-h13/checks/README.md#forced-entries-at-83-edges) and the [pending coordinator audit](../../VERIFY-179.md#pending-coordinator-verification-for-tranche-85).
+
 ## Tranche 84 · PARTIAL · Lean UNVERIFIED
 
 [Sections 574–589](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) exclude thirteen combinations at excess seven. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs still cover §403 and await coordinator rebuilds.
