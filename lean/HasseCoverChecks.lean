@@ -45,6 +45,7 @@ import HassePortObservation
 import HassePairedStream
 import HasseWitnessChunks
 import HasseWitnessCompact
+import HasseCopyWitness
 import HasseWidthCursor
 import HasseEdgeMinors
 import HasseEdgeMasks
@@ -2098,8 +2099,10 @@ def checkWitnesses : IO Unit := do
     let words (zs : List ℕ) := String.intercalate "," (zs.map toString)
     let rows := tests.map fun x => s!"{x.1}={words x.2}"
     let windows := String.intercalate " " rows
+    let runs := String.intercalate " " ((copyRuns w).map fun x => s!"{x.1}*{x.2}")
     IO.println s!"Witness n {n} before {words left} after {words right}."
     IO.println s!"ActionWindows n {n} {windows}."
+    IO.println s!"CopyActions n {n} {runs}."
 
 def compareSegments : IO Unit := do
   checkSingleSteps

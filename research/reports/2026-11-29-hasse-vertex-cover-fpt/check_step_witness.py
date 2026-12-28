@@ -16,7 +16,7 @@ from check_empty_clock import prices
 from check_entry import entry_charges
 from check_interpolation import dimensions
 from check_lagrange import positive
-from check_packed import Marks
+from check_packed import AffineMarks, Marks
 from check_width import primitive
 from check_width_route import KEYS, route
 
@@ -238,6 +238,40 @@ def window_rows():
         yield f"ActionWindows n {n} {data}."
 
 
+def copy_runs(width):
+    """Read the actions on the entire affine family of successful tests.
+
+    At each stack operation the endpoint heights must agree on emptiness.
+    All updates are constant translations, so the intermediate branches
+    and action digits are uniform throughout the interval.
+    """
+    assert width > 0
+    _, fork, restore = primitive("copyAll", "pw", "qw", "t1")
+    keys = ("pw", "qw", "t1")
+    blocks = []
+    for tree, state in ((fork, lambda i: (width-i, i, i)),
+                        (restore, lambda i: (i, width, width-i))):
+        assert tree[0] == ".loop" and tree[2] == (".nop",)
+        for lo, hi, success in ((0, width-1, True), (width, width, False)):
+            m = Witness([])
+            m.stacks = dict(zip(keys, map(AffineMarks, state(lo), state(hi)), strict=True))
+            assert m.issue(tree[1]) is success
+            assert tuple(m.stacks[k].lo for k in keys) == state(lo+int(success))
+            assert tuple(m.stacks[k].hi for k in keys) == state(hi+int(success))
+            code, = m.codes
+            blocks.append((hi-lo+1, code))
+    return blocks
+
+
+def copy_rows():
+    for n in range(6):
+        w = dimensions(0, n)[2]
+        runs = copy_runs(w)
+        data = " ".join(f"{length}*{code}" for length, code in runs)
+        yield f"CopyActions n {n} {data}."
+
+
 if __name__ == "__main__":
     print(*predictions(), sep="\n")
     print(*window_rows(), sep="\n")
+    print(*copy_rows(), sep="\n")

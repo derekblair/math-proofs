@@ -789,6 +789,19 @@ class ReceiptTests(TestCase):
             self.assertEqual(probes[4][0]+n+50+len(model["caller_codes"](n)[1]), model["prices"](n)[0])
             self.assertTrue(all(j+len(zs) < k for (j, zs), (k, _) in zip(probes, probes[1:])))
 
+    def test_copy_actions(self):
+        model = run_path(str(Path(__file__).with_name("check_step_witness.py")))
+        self.check_formula_rows("CopyActions", list(model["copy_rows"]()), count=6)
+        tree = model["primitive"]("copyAll", "pw", "qw", "t1")
+        for w in range(1, 129):
+            runs = model["copy_runs"](w)
+            self.assertEqual(runs, [(w, 199), (1, 5), (w, 39), (1, 5)])
+            m = model["Witness"]([])
+            m.stacks["pw"] = [True]*w
+            m.run(tree)
+            self.assertEqual(m.codes, [z for length, z in runs for _ in range(length)])
+            self.assertEqual(m.contents(), {"pw": [True]*w, "qw": [True]*w})
+
     def test_width_index(self):
         model = run_path(str(Path(__file__).with_name("check_width_route.py")))
         rows = list(model["predictions"]())

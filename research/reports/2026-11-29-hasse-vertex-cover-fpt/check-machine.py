@@ -752,6 +752,7 @@ def check_replays(output):
     witness = run_path(str(REPORT / "check_step_witness.py"))
     check_formulas(output, "Witness", witness["predictions"](), count=6)
     check_formulas(output, "ActionWindows", witness["window_rows"](), count=6)
+    check_formulas(output, "CopyActions", witness["copy_rows"](), count=6)
     steps = run_path(str(REPORT / "check_steps.py"))
     check_formulas(output, "Steps", steps["predictions"](), count=6)
     entry = run_path(str(REPORT / "check_entry.py"))
