@@ -3,7 +3,8 @@ import URMHeadMux
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial
 /-- Two separate stacks for the source and its image. The map sees
 the end test on the tail, so it can also emit a single high bit.
-All maps used below are projections or constants. -/
+Copy and initialization use projections or constants. A caller
+using a nontrivial map also charges its gates. -/
 structure Copies where
   kept : List Bool
   made : List Bool

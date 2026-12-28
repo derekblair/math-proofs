@@ -25,11 +25,12 @@ theorem downward_eq (p : Test m) (q d : Bus m) (x : Bus (m+1)) :
 theorem upward_eq (p : Test m) (q d x : Bus m) :
     upward p q d x =
       ⟨up p (List.finRange m) q d x,[],[],Pulse.cost m+4*m+m*upFee m⟩ := by
-  have h := Pulse.upward_eq p q d x
-  unfold Pulse.upward at h
-  unfold upward
-  dsimp only at h ⊢
-  rw [ascend_eq,retire_boost,h,zero_add] <;> rfl
+  let bits := emit [] (List.ofFn x)
+  change Pulse.retire m (ascend p m (Pulse.tape m 0) bits.1 q d ⟨⟨zero (m+1),0⟩,0,0⟩
+    (2*(m+1)+2*bits.2+0)) = _
+  rw [ascend_eq,retire_boost]
+  change boost (Pulse.upward p q d x) (0+m*upFee m) = _
+  rw [Pulse.upward_eq,zero_add] <;> rfl
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.retire_boost

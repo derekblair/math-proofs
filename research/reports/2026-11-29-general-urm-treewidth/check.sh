@@ -635,6 +635,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMSerialCount \
         URMSerialFilter \
         URMSerialScalar \
+        URMSerialSocket \
+        URMSerialBank \
+        URMSerialChange \
         URMSerialTrial \
         URMSerialIndex \
         URMSerialZip \

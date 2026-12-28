@@ -24,7 +24,7 @@ theorem high_bit (n : ℕ) (x : Bus (n+1)) :
       simp
     have half : (2:ℕ)^(n+1) / 2 = 2^n := by rw [pow_succ]; omega
     have tail : (List.ofFn (fun i : Fin (n+1) => x i.succ)).isEmpty = false := by
-      rw [List.ofFn_succ]; rfl
+      rw [List.ofFn_succ] <;> rfl
     rw [List.ofFn_succ,image,tail,ih]
     conv =>
       rhs

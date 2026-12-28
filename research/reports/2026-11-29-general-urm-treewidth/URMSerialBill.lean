@@ -8,7 +8,7 @@ variable {m : ℕ} {α : Type}
 unmodified guard still emits the same disabled answer on rejection. -/
 def invoice (x : Allocation.Run m) (n g : ℕ) (s : Streams m) (k : Bus (m+1))
     (marker move : ℕ) (select : Maps m → Measured α) :=
-  Pulse.sessionBill x n g s k (marker+extra n m s.steps move) select
+  Pulse.sessionBill x n g s k (marker+extra n m s.steps move+m*bankExtra n m) select
 
 theorem reject (x : Allocation.Run m) (n g : ℕ) (s : Streams m) (k : Bus (m+1))
     (marker move : ℕ) (select : Maps m → Measured α)
@@ -21,7 +21,7 @@ theorem accept (x : Allocation.Run m) (n g : ℕ) (s : Streams m) (k : Bus (m+1)
     (marker move : ℕ) (select : Maps m → Measured α)
     (ok : (HeadTape.screen g s.input false).1 = false) :
     invoice x n g s k marker move select =
-      Pulse.sessionBill x n g s k marker select+extra n m s.steps move := by
+      Pulse.sessionBill x n g s k marker select+extra n m s.steps move+m*bankExtra n m := by
   simp only [invoice,Pulse.sessionBill,Pulse.session_eq,ok,Bool.false_eq_true,if_false]
   omega
 
@@ -34,6 +34,7 @@ theorem invoice_le (x : Allocation.Run m) (n g : ℕ) (s : Streams m) (k : Bus (
     rw [reject x n g s k marker move select e]
     omega
   | false =>
+    have banks := all_banks_le n g s
     rw [accept x n g s k marker move select e]
     simp only [Pulse.sessionBill,Pulse.session_eq,e,Bool.false_eq_true,if_false,
       Allocation.cost,Producer.walkBill,Linker.bill]
