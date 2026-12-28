@@ -741,6 +741,12 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMRibbonSpace \
         URMRibbonBoundary \
         URMRibbonCapacity \
+        URMDeliveryRelay \
+        URMDeliveryRun \
+        URMDeliverySolver \
+        URMDeliveryBounds \
+        URMDeliveryLedger \
+        URMDeliveryUniform \
         URMRawRecord \
         URMRawLatch \
         URMRawSelect \
