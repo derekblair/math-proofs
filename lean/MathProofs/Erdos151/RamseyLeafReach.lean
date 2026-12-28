@@ -30,7 +30,8 @@ theorem reach (p : Five A L) (a : x ∈ sixes A) (b : y ∈ sixes A) (c : z ∈ 
     have sub : ({x,y,z} : Finset Point) ⊆ sixes A :=
       insert_subset a (insert_subset b (singleton_subset_iff.mpr c))
     have n := card_sdiff_add_card_eq_card sub
-    rwa [card_insert_of_notMem (by simp [xy,xz]),card_pair_eq_two_iff.mpr yz] at n
+    have out : x ∉ ({y,z} : Finset Point) := by simp [xy,xz]
+    rwa [card_insert_of_notMem out,card_pair_eq_two_iff.mpr yz] at n
   have cover : neighborsIn A univ x ∪ neighborsIn A univ y ∪ neighborsIn A univ z ⊆
       S ∪ seen A x y z ∪ E := by
     intro v m

@@ -1,7 +1,7 @@
 import MathProofs.Erdos151.RamseyLeafSix
 
-/-! Charge repeated contacts on the sevens to the three independent
-triples. The two endpoints cannot both gain a sixth neighbor of degree six. -/
+/-! Count repeated contacts with the sevens across three independent
+sets. The two endpoints cannot both meet the extra six. -/
 noncomputable section
 open Finset
 open scoped Classical
@@ -36,6 +36,7 @@ theorem three_unions (p : Five A L) (t : Chain A L x b c y z) :
     card_union_le _ _
   omega
 
+set_option maxHeartbeats 800000 in
 theorem end_bound (p : Five A L) (t : Chain A L x b c y z) :
     ns A x + ns A y + 2*ns A z ≤ 5 := by
   have q := (p.need_six t).1

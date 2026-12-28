@@ -24,7 +24,7 @@ theorem no_small_split (p : Five A L) (k : K.card = 3) (j : J.card = 3)
     ext w
     simp only [mem_sdiff,mem_union]
     exact ⟨fun t => t.1.resolve_left t.2,fun t => ⟨.inr t,fun u => disjoint_left.mp sep u t⟩⟩
-  have split := block_split p.rows k _ (Subset.refl _) (block_sub k)
+  have split := block_split p.rows k (triples L) (Subset.refl _) (block_sub k)
   rw [p.three_edges,rest] at split
   have ab : A.Adj a b := by
     by_contra out

@@ -32,10 +32,10 @@ theorem apart_edge (p : Five A L) (i : x ∈ triples L) (j : y ∈ triples L)
     (xa : a ∈ dual A univ x) (ya : a ∈ dual A univ y)
     (xb : b ∈ dual A univ x) (yb : b ∈ dual A univ y) :
     4 ≤ ns A a + ns A b := by
+  have sub (w) : hitsR A w ⊆ sevens A := filter_subset _ _
   have both : (seen A x y a).card + (seen A x y b).card ≤
       (sevens A).card + (hitsR A x).card + (hitsR A y).card :=
-    union_pair (filter_subset _ _) (filter_subset _ _) (filter_subset _ _)
-      (filter_subset _ _) (apart_neighbors p.rows.thin e _)
+    union_pair (sub x) (sub y) (sub a) (sub b) (apart_neighbors p.rows.thin e (sevens A))
   have := (p.reach (p.sub i) (p.sub j) (p.sub u) xy xa ya).2
   have := (p.reach (p.sub i) (p.sub j) (p.sub v) xy xb yb).2
   have := (p.six_contacts (p.sub i)).2

@@ -1,7 +1,7 @@
 import MathProofs.Erdos151.RamseyLeafChain
 
-/-! There must be a sixth six. Its three neighbors in the path
-and the isolated vertex raise the sum of the five degrees to nine. -/
+/-! There must be a sixth six. Its three contacts with the five
+triples raise the sum of their degrees among the sixes to nine. -/
 noncomputable section
 open Finset
 open scoped Classical

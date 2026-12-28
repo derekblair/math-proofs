@@ -32,7 +32,7 @@ theorem six_contacts (p : Five A L) (i : x ∈ sixes A) :
   have t := p.row x
   rw [if_pos (mem_low.mpr (mem_sixes.mp i).le),mem_sixes.mp i,
     sum_congr rfl cost,sum_add_distrib,← mul_sum,restrict_count,restrict_count] at t
-  have eq := sum_congr rfl per
+  have eq := sum_congr (s₁ := neighborsIn A univ x) rfl per
   rw [sum_add_distrib,sum_add_distrib,restrict_count,restrict_count,restrict_count,
     sum_const,smul_eq_mul,mul_one,mem_sixes.mp i] at eq
   exact ⟨eq,by unfold ns hitsR; omega⟩
