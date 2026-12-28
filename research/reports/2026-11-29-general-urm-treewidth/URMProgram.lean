@@ -150,6 +150,8 @@ end URMForestLift.Reduction.Summary.Bits.Program
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.initial_good
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.array_injective
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.sorted_attach
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.enumerate
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.enumeration
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.finish_good
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.solve
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.solve_spec
