@@ -4392,6 +4392,16 @@ suffix. For $d$ the largest number of right descents through
 joins on any path, [waiting bits](URMDirectTrail.lean) at calls
 and returns add at most $d(1+S_b(K+1))$ to that suffix.
 
+For a [direct storage observation](URMDirectObserve.lean),
+add the returned waiting maximum to the selected active reader
+costs on the exact tables specified by the decoded tree. Include
+the [two frame passes](URMDirectSpace.lean) up to the deposited
+key for any edge or forget child. Taking the maximum with prefix
+setup gives $|x|+|f|+d(1+S_b(K+1))+4b+2(F+U)+1$.
+There is no external table argument. Since $d\le D$, the
+solver can use the previous degree. The observation ends at
+key delivery for the new guards and excludes their scratch.
+
 Charge each move five units for the stop and for each key of
 length $k$ its frame payment plus $12(k+1)$. The surcharge per
 key fits its frame payment. Thus both moves fit ten plus twice
@@ -4408,7 +4418,17 @@ allowance alongside admission for the sweep and [guards](URMWireTree.lean),
 a second for [edge and forget scans and raw collection](URMDirectBudget.lean),
 and two for the waiting stack. The solver now reserves
 $1+34+(395+3)=433\le21^2$. The work degree increase stays ten.
-This comparison leaves the original interpreter trace in place.
+The [combined interpreter](URMDecisionThrough.lean) uses the
+program streams from this invocation of the tape linker. Start
+at the six transfers with one transition already counted. The
+old build transition sent the same streams for zero internal
+charge. This gives the same halt state and transition count.
+Add the traversal meter and the [returned counters](URMDecisionDirect.lean)
+for the writer, waiting operands, jobs, tables, terminal and
+handoff to the interpreter's own bill. These charges and the
+session arithmetic fit the allowances above. The solver bounds
+the resulting meter plus the transition count for either walk.
+This still treats production as one grouped transition.
 
 The separate sweep observation still uses supplied tables.
 The direct run takes typed dimensions and the extra prefix.
@@ -4468,6 +4488,16 @@ tables and tables with distinguishable rows.
 | Waiting stack including handling | 895,618 |
 | Writer | 5,287,671 |
 | Total | 8,065,266,588 |
+
+On a separate set of nine named inputs the [combined replay](urm-through-audit.py)
+sent 18,831 description bits to the tape linker. The resulting
+91,949 program bits drove 26 requests across 156 channels.
+The 11 rank and unrank round trips matched direct enumeration,
+including 40 exclusion probes. Four requests were rejected.
+The interpreter counted 140 transitions and 483,610,788,378
+units including session arithmetic, excluding production.
+The replay shares the interpreter and reuses each fixture's
+streams across requests.
 
 The [head replay](urm-reload-audit.py) exercised 5,760 synthetic
 forks and 66,382 producer forks on 570 sources. The latter used

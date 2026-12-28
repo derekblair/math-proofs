@@ -5816,6 +5816,18 @@ on any path, the maximum live waiting length at calls and
 returns exceeds the initial length by at most
 $d(1+S_b(K+1))$. This counts just the waiting bits.
 
+For the direct storage observation add the returned waiting
+maximum to the active reader samples, using the packed rows
+specified by the decoded tree. Include the frame interfaces
+and deposited key at an edge or forget scan. Taking the maximum
+with prefix setup now gives
+\[
+ |x|+|f|+d(1+S_b(K+1))+4b+2(F+U)+1 .
+\]
+No external table family is needed for this estimate. Since
+$d\le D$, the earlier space degree suffices. The observation
+does not include the working storage of the guards.
+
 Each move reserves five units for the stop and the frame
 payment plus $12(k+1)$ per key of length $k$. The latter
 surcharge fits the frame payment. Both moves therefore cost
@@ -5837,8 +5849,19 @@ more for the waiting stack. The combined factor becomes
 \[
  1+34+(395+3)=433\le21^2 .
 \]
-The degree increase stays ten. The solver compares this result
-with its existing producer. Its interpreter trace is unchanged.
+The degree increase stays ten.
+
+Pass the actual linked streams to the interpreter at the six
+transfers. Start the transition counter at one for production.
+The previous build transition sent the same streams and added
+zero to the interpreter's internal meter. Thus the halt state
+and transition count agree. Add the traversal charge and the
+returned writer, operand, job, table, terminal and handoff
+counters to the meter for the walk. The earlier allowance
+includes those linker counters and the session arithmetic.
+The combined solver estimate therefore bounds the new meter
+plus the transition count in both directions. The producer
+still runs as one grouped transition.
 
 The retained-table observation still takes supplied tables.
 The direct execution uses the extra prefix and typed dimensions.
@@ -6339,6 +6362,13 @@ Including 355 dimension setups and 215 compatibility circuits
 left the maximum retained-table sample at 46,838 cells. The
 runs share framing, circuit, trial and normalization routines.
 They give no evidence of Lean elaboration.
+
+A replay on nine named inputs passed 18,831 description bits
+from the direct producer to the tape linker. It used the
+resulting 91,949 program bits for eleven rank and unrank
+round trips and four rejections. The answers and all forty
+exclusion probes agreed with enumeration. The checks shared
+the earlier interpreter and reused each fixture's streams.
 
 A separate integer polynomial check expanded the group bounds,
 splitting the bag and each occurrence count into zero or one

@@ -2410,6 +2410,17 @@ the [maximum live waiting length](URMDirectTrail.lean) at calls
 and returns is bounded by the incoming length plus
 $d(1+S_b(K+1))$. This counts only the waiting bits.
 
+The [direct storage observation](URMDirectObserve.lean) uses that
+returned maximum with the reader samples on the tables determined
+by the decoded tree. Include a [frame scan](URMDirectSpace.lean)
+through key delivery at edge or forget. The estimate is
+$$
+ |x|+|f|+d(1+S_b(K+1))+4b+2(F+U)+1 .
+$$
+Since $d\le D$, the same space degree works without a supplied
+table family. This is a separate observation. It excludes the
+working storage of the matching guards.
+
 The [archive equality](URMDirectArchive.lean) includes writer
 work. The [named result](URMDecisionDirect.lean) agrees with
 the earlier linked program, guard, unread tail and writer
@@ -2420,8 +2431,13 @@ covers the actual edge and forget scans and raw collection.
 One account is already in the earlier estimate. The new
 [solver bound](URMDecisionSolver.lean) uses
 $1+34+(395+3)=433\le21^2$, with the same ten added degrees.
-This is an equality of results and a bound on named sums.
-The interpreter trace still runs the earlier machine.
+The [combined run](URMDecisionThrough.lean) sends the resulting
+program directly to the six transfers. It starts the interpreter
+at one transition for the producer, keeps its halt state and adds
+the returned writer, linker and traversal counters. For either
+direction the draft solver identifies the same answer and
+transition count as before and bounds the combined meter plus
+that count. The initial transition represents a grouped call.
 
 ### Selector actions and storage inside a solve (PARTIAL, Lean UNVERIFIED)
 
@@ -2513,6 +2529,12 @@ Another 567 nested cases tested nonempty suffixes and empty
 tables. The modeled direct total including writer work was
 8,065,266,588. The replay shares framing, circuit, trial and
 normalization routines.
+
+A [combined replay](urm-through-audit.py) passed the direct
+descriptions to the tape linker on nine named inputs. The 22
+accepted walks matched enumeration in both directions, including
+all 40 probes. Four requests were rejected. Each fixture used
+the same linked streams for its requests.
 
 The [reuse check](urm-reload-audit.py) ran 66,382 forks on 570
 sources, including 65,812 repeat uses. The [guard replay](urm-wire-audit.py)
