@@ -82,9 +82,11 @@ theorem scan (e : Context) (xs : Tape) :
   induction xs using List.reverseRecOn with
   | nil => exact ⟨rfl,by simp [Packed]⟩
   | append_singleton xs a ih =>
-    rw [List.map_append,List.foldl_append,List.foldl_append,ih.1]
+    simp only [List.map_append,List.map_cons,List.map_nil,List.foldl_append,
+      List.foldl_cons,List.foldl_nil,ih.1]
     refine ⟨step_eq e _ a ih.2,?_⟩
     intro x hx
+    dsimp only [push] at hx
     rcases List.mem_cons.mp hx with eq | mem
     · subst x
       exact pack_realizes _ _ _

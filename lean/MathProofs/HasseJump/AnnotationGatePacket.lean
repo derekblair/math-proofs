@@ -72,7 +72,12 @@ theorem ask_length (p : Packet) (j : ℕ) (w : Word) :
 
 theorem root_eq (q : Arg) (w : Word) :
     root (prepare q) w = ((q.2.2.2.foldl (push (env q w)) (0,[])).2.getD 0 []) := by
-  exact congrArg (fun s : Pile => s.2.getD 0 []) (scan (env q w) q.2.2.2).1
+  have same : emit (env q []) = emit (env q w) := by
+    funext a
+    rfl
+  change (((q.2.2.2.map (emit (env q []))).foldl (step (config (env q w))) (0,[])).2.getD
+    0 []) = _
+  rw [same,(scan (env q w) q.2.2.2).1]
 
 theorem ask_eq (q : Arg) (j : ℕ) (w : Word) :
     ask (prepare q) j w = Reader.ask q j w := by

@@ -25,8 +25,7 @@ theorem limit_power (K d t n : ℕ) :
     refine (Nat.pow_le_pow_left (of_decide_eq_true e) _).trans ?_
     rw [Q,← pow_mul,← pow_mul,Nat.mul_comm d]
     apply Nat.pow_le_pow_right (by omega : 0 < universeIndex t + 4)
-    unfold ceiling universeIndex
-    omega
+    exact Nat.mul_le_mul_right d (by unfold ceiling universeIndex; omega)
 
 def adaptive (K d : ℕ) (P : Poset) :=
   guarded (limit K d (guess P.code) P.code.N) d P
