@@ -662,6 +662,7 @@ def check_markers(output):
         "Checked 56 small and 792 large column selections on six rows and the 3623-step level control.",
         "Matched the exact Lagrange clocks for one to three pairs, including zero over a negative denominator.",
         "Rejected nine altered segment witnesses.",
+        "Checked the supplied 158 items, altered submissions and the split final drain.",
         "Matched all seven cutoff pairs and the first call with zero and spare fuel.",
         "Matched both search budgets and rejected the accumulator alias at width eleven.",
         "Matched twelve intermediate returns to the next call in both controllers.",
@@ -748,6 +749,9 @@ def check_replays(output):
     check_formulas(output, "Packed", packed["predictions"](), count=6)
     route = run_path(str(REPORT / "check_width_route.py"))
     check_formulas(output, "WidthRoute", route["predictions"](), count=6)
+    witness = run_path(str(REPORT / "check_step_witness.py"))
+    check_formulas(output, "Witness", witness["predictions"](), count=6)
+    check_formulas(output, "ActionWindows", witness["window_rows"](), count=6)
     steps = run_path(str(REPORT / "check_steps.py"))
     check_formulas(output, "Steps", steps["predictions"](), count=6)
     entry = run_path(str(REPORT / "check_entry.py"))
@@ -905,7 +909,7 @@ def source_state():
                   LEAN / "lake-manifest.json"])
     paths.extend(REPORT / name for name in (
         "check.sh", "check-machine.py", "check_flow.py", "check_segments.py", "check_drain.py", "check_entry.py", "check_steps.py",
-        "check_packed.py", "check_projection.py", "check_width_route.py",
+        "check_packed.py", "check_projection.py", "check_width_route.py", "check_step_witness.py",
         "check_interpolation.py", "check_lagrange.py", "check-time-bounds.py",
         "check_production.py", "check_width.py", "check_root.py",
         "check_grid.py", "check_grid_setup.py", "check_grid_det.py", "check_grid_minors.py",

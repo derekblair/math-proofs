@@ -43,6 +43,8 @@ import HasseHeaderWalk
 import HassePairedSlice
 import HassePortObservation
 import HassePairedStream
+import HasseWitnessChunks
+import HasseWitnessCompact
 import HasseWidthCursor
 import HasseEdgeMinors
 import HasseEdgeMasks
@@ -2019,10 +2021,91 @@ def checkDrains : IO Unit := do
       throw <| IO.userError s!"full-core drain on {I.n} labels"
     IO.println s!"FullDrain n {I.n} outside {price} visits {w.cuts.length} index {d.index} subtotal {d.acc} last {w.last} count {answer}."
 
+/-- A supplied witness from the Python interpreter. Neither the
+schedule finder nor the generator is used in this acceptance test. -/
+def suppliedFront : List ℕ :=
+  [6,5,5,5,5,9,9,5,39,8,39,8,5,39,39,5,5,5,5,
+    5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,
+    5,5,5,5,5,5,5,5,5,5,5,5,5,9,39,8,5,39,5,
+    7,5,5,5,5,5]
+
+def suppliedBack : List ℕ :=
+  [168,5,33,5,33,5,39,8,39,8,5,39,39,5,6,9,39,8,39,
+    8,5,39,39,5,33,6,5,5,5,6,6,5,39,8,39,8,5,39,
+    39,5,5,7,6,5,6,6,5,33,33,5,33,33,5,39,33,5,33,
+    39,5,164,158,5,33,39,5,39,33,5,33,39,5,6,5,5,5,5,
+    9,5,7,5,5,5,5,7,7,5,5,5,39,33,5,6,39,5]
+
+open Segment.Witness in
+def checkSupplied : IO Unit := do
+  let I := antichainInput 0
+  let y := encodeCount 1
+  let g := 758147
+  let p := 1063773052897491358313679453478261
+  let r := 53742248825462111908385802131601320
+  let call := Item.visit 0 0 g p r
+  let front := suppliedFront.map Item.one
+  let back := suppliedBack.map Item.one
+  let submit (item : Item) := front ++ item :: back
+  let xs := submit call
+  let ok := validate I y
+  unless ok xs && ticks xs == Segment.pairedMinimum &&
+      !ok xs.tail && !ok (xs ++ [.one 5]) && !ok xs.dropLast &&
+      !ok (.one 7 :: xs.tail) && !ok (front ++ back) &&
+      !ok (front ++ call :: .one 169 :: back.tail) &&
+      !ok (submit (.visit 1 0 g p r)) && !ok (submit (.visit 0 4 g p r)) &&
+      !ok (submit (.visit 0 0 (g+1) (p-1) r)) &&
+      !ok (submit (.visit 0 0 g (p-1) (r+1))) &&
+      !validate I (encodeCount 2) xs && !checkAll I y xs [suppliedFront, []] do
+    throw <| IO.userError "supplied step witness or altered submission"
+  -- Read the whole drain and suffix from successive packed cursors.
+  let last := Segment.drainBoundary 0
+  let chunks := [List.replicate 49 7, [], [5], suppliedBack.take 17, suppliedBack.drop 17, []]
+  unless parts I (ticks xs) last chunks &&
+      !parts I (ticks xs) last (chunks ++ [[5]]) &&
+      !audit I y xs [(last, [6])] && !audit I y xs [(ticks xs + 1, [])] do
+    throw <| IO.userError "split final drain and halt"
+  IO.println "Checked the supplied 158 items, altered submissions and the split final drain."
+
+open Segment.Witness in
+def checkWitnesses : IO Unit := do
+  checkSupplied
+  for n in List.range 6 do
+    let I := antichainInput n
+    let xs := compact I
+    let first := Segment.entryDistance n
+    let .visit 0 0 g p r :: tail := xs.drop first
+      | throw <| IO.userError "expected a single visit"
+    let literal := fun x : Item => match x with
+      | .one z => some z
+      | .visit .. => none
+    let left := (xs.take first).filterMap literal
+    let right := tail.filterMap literal
+    let w := Reader.pairWidth 0 n
+    let start := Segment.recordBoundary n
+    let tests : List Probe := [
+      (first, [5,5,9,5,5,9,39,199,5,39,5,5,39,5,5]),
+      (Segment.widthBoundary n + finishCost 66283 n - 9,
+        List.replicate 8 7 ++ [5,39,7,8] ++ List.replicate 20 199),
+      (start+w-8, List.replicate 8 199 ++ [5] ++ List.replicate 8 39),
+      (start+2*w+1-8, List.replicate 8 39 ++ [5,7] ++ (List.replicate 32 [39,8]).flatten),
+      (Segment.drainBoundary n, List.replicate (n+49) 7 ++ [5] ++ right.take 8)]
+    unless left.length == first && right.length == tail.length &&
+        first+g+p == start && start+r+tail.length == Segment.antichainPaired n &&
+        audit I (encodeCount n.factorial) xs tests &&
+        !window I (start+w-1) [199,39] && !window I (ticks xs) [5] do
+      throw <| IO.userError s!"step witness on {n} labels"
+    let words (zs : List ℕ) := String.intercalate "," (zs.map toString)
+    let rows := tests.map fun x => s!"{x.1}={words x.2}"
+    let windows := String.intercalate " " rows
+    IO.println s!"Witness n {n} before {words left} after {words right}."
+    IO.println s!"ActionWindows n {n} {windows}."
+
 def compareSegments : IO Unit := do
   checkSingleSteps
   checkRecordWindows
   checkProjection
+  checkWitnesses
   checkEntries
   checkDrains
   checkEdgeInspections

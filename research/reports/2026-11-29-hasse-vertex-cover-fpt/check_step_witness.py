@@ -1,9 +1,9 @@
-"""Record one base-five action word per caller instruction on antichains.
+"""Record one base-five action word per observed instruction on antichains.
 
 The parsed controller stops at its unique interpolation entry. Only the
-coefficient word is supplied on return. No instruction inside that call is
-represented here. Within an instruction, record every pop (even a failed
-one) and every push in program order, including actions that cancel.
+coefficient word is supplied on return. Separate windows probe the inside
+of that call. Record every pop (even a failed one) and every push in program
+order, including actions that cancel.
 """
 from math import factorial
 import re
@@ -11,6 +11,14 @@ import re
 import check_flow as flow
 from check_outside_clock import timing
 from check_segments import controllers, entry_store, sparse, word
+from check_drain import last_loop
+from check_empty_clock import prices
+from check_entry import entry_charges
+from check_interpolation import dimensions
+from check_lagrange import positive
+from check_packed import Marks
+from check_width import primitive
+from check_width_route import KEYS, route
 
 
 def check_primitives():
@@ -169,5 +177,67 @@ def predictions():
                f"after {','.join(map(str, after))}.")
 
 
+def windows(n):
+    """Five absolute windows. Execute each instruction on parsed code."""
+    before, after = caller_codes(n)
+    first, _, front = entry_charges(n)
+    g, _, width = dimensions(0, n)
+    halt = prices(n)[0]
+    copy = halt - len(after) - positive(g, width, n*n+2)
+    assert first == len(before)
+    grid = Witness([])
+    code, _, pc, _ = flow.unary_labels(flow.program("pairedInterpolation"),
+                                      "pairedInterpolation")
+    for _ in range(15):
+        op, yes, no = code[pc]
+        pc = yes if grid.issue(op) else no
+    yield first, grid.codes
+
+    path = route(66283, n)
+    m = Witness([])
+    for j in range(path.ticks-9, path.ticks):
+        op, src, branch, dst = path.edge(j)
+        if not m.clock:
+            m.stacks.update(zip(KEYS, map(Marks, src), strict=True))
+        assert m.issue(op) is branch and tuple(m.stacks[k].count for k in KEYS) == dst
+    assert m.stacks["pw"].count == width
+    m.stacks.update(grid=[True]*g, mask=[True]*g)
+    m.run(primitive("reader", "mask", "grid", "save", "source", "idx", "aux"))
+    yield first+front+path.ticks-9, m.codes[:32]
+
+    _, fork, restore = primitive("copyAll", "pw", "qw", "t1")
+    m = Witness([])
+    m.stacks.update(pw=Marks(8), qw=Marks(width-8), t1=Marks(width-8))
+    m.run(fork)
+    for _ in range(8):
+        assert m.issue(restore[1])
+    assert m.stacks["t1"].count == width-8
+    yield copy+width-8, m.codes
+
+    m = Witness([])
+    m.stacks.update(pw=Marks(width-8), qw=Marks(width), t1=Marks(8))
+    m.run(restore)
+    m.run(primitive("drop", "qw"))
+    _, loop, _ = primitive("zeroWord", "pw", "t2", "an")
+    for _ in range(32):
+        assert m.issue(loop[1])
+        m.run(loop[2])
+    assert m.stacks["an"] == [False]*32 and m.stacks["pw"].count == width-32
+    yield copy+2*width+1-8, m.codes
+
+    m = Witness([])
+    m.stacks["lag.kn"] = [True]*g
+    m.run(last_loop())
+    assert m.clock == g+1 and not m.contents()
+    yield halt-len(after)-m.clock, m.codes + after[:8]
+
+
+def window_rows():
+    for n in range(6):
+        data = " ".join(f"{j}={','.join(map(str, zs))}" for j, zs in windows(n))
+        yield f"ActionWindows n {n} {data}."
+
+
 if __name__ == "__main__":
     print(*predictions(), sep="\n")
+    print(*window_rows(), sep="\n")

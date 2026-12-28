@@ -424,7 +424,7 @@ class ReceiptTests(TestCase):
 
     def test_missing_or_duplicate_check(self):
         messages = re.findall(r'^  IO[.]println "([^"]+)"$', driver["CHECKS"].read_text(), re.M)
-        self.assertEqual(len(messages), 36)
+        self.assertEqual(len(messages), 37)
         check = driver["check_markers"]
         check("\n".join(messages))
         for i, message in enumerate(messages):
@@ -746,6 +746,48 @@ class ReceiptTests(TestCase):
                          ("697,6,1.", "697,5,1."), ("count 120 areas", "count 119 areas")]:
             with self.assertRaises(ValueError):
                 driver["check_formulas"]("\n".join(rows).replace(old, new), "Projection", rows, count=6)
+
+    def test_caller_witnesses(self):
+        model = run_path(str(Path(__file__).with_name("check_step_witness.py")))
+        rows = list(model["predictions"]())
+        self.check_formula_rows("Witness", rows, count=6)
+        codes = [model["caller_codes"](n) for n in range(6)]
+        self.assertEqual([(len(a), len(b)) for a, b in codes],
+                         [(63, 94), (139, 235), (301, 670), (654, 1885),
+                          (1363, 4846), (2653, 11239)])
+        digits = []
+        for left, right in codes:
+            for z in left + right:
+                while z > 1:
+                    z, d = divmod(z, 5)
+                    digits.append(d)
+                self.assertEqual(z, 1)
+        self.assertEqual((len(digits), digits.count(0)), (67998, 2462))
+        text = driver["CHECKS"].read_text()
+        for side, expected in zip(("Front", "Back"), codes[0], strict=True):
+            raw, = re.findall(rf"def supplied{side} : List ℕ :=\s*\[([\d,\s]+)\]", text)
+            self.assertEqual(list(map(int, raw.split(","))), expected)
+        g, p, r = (int(re.search(rf"let {k} := (\d+)", text.split("def checkSupplied", 1)[1])[1])
+                   for k in "gpr")
+        self.assertEqual(g + p + r + 157, 54806021878359603266699481585837885)
+        for old, new in (("before 6,", "before 7,"), ("after 168,", "after 169,"),
+                         ("5,5,5,", "5,5,")):
+            with self.assertRaises(ValueError):
+                driver["check_formulas"]("\n".join(rows).replace(old, new, 1), "Witness", rows, count=6)
+
+    def test_action_windows(self):
+        model = run_path(str(Path(__file__).with_name("check_step_witness.py")))
+        rows = list(model["window_rows"]())
+        self.check_formula_rows("ActionWindows", rows, count=6)
+        for n in range(6):
+            probes = list(model["windows"](n))
+            self.assertEqual([len(zs) for j, zs in probes], [15, 32, 17, 74, 58+n])
+            self.assertEqual(probes[1][1], [7]*8 + [5, 39, 7, 8] + [199]*20)
+            self.assertEqual(probes[2][1], [199]*8 + [5] + [39]*8)
+            self.assertEqual(probes[3][1], [39]*8 + [5, 7] + [39, 8]*32)
+            self.assertEqual(probes[4][1][:50+n], [7]*(49+n) + [5])
+            self.assertEqual(probes[4][0]+n+50+len(model["caller_codes"](n)[1]), model["prices"](n)[0])
+            self.assertTrue(all(j+len(zs) < k for (j, zs), (k, _) in zip(probes, probes[1:])))
 
     def test_width_index(self):
         model = run_path(str(Path(__file__).with_name("check_width_route.py")))

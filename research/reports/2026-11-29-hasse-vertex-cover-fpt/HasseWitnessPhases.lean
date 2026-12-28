@@ -19,7 +19,7 @@ private theorem count_span (I : Input) (d : Cut) (g p r : ℕ) (q : Phase) :
       | .grid => g
       | .production => p
       | .reconstruction => r := by
-  rw [total_spec]
+  rw [total_spec (indicator q)]
   cases q <;> simp [spans, total, constantEvent, indicator]
 
 theorem spans_injective (I : Input) (d : Cut) {g p r u v w : ℕ}

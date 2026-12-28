@@ -69,7 +69,7 @@ theorem check_words_iff {P : Program K L} {pc : Option L} {s : Memory K}
       | cons z zs =>
         simp only [checkWords, Bool.and_eq_true, beq_iff_eq, List.map_cons, head,
           List.cons_append, List.cons.injEq]
-        rw [ih more zs]
+        rw [ih (zs := zs) more]
         constructor
         · rintro ⟨eq, tail, same⟩
           exact ⟨tail, eq.symm, same⟩
