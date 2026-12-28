@@ -47,10 +47,10 @@ theorem Valid.attempt_bound (h : Valid v t) (op : Op) (ho : positive [op]) :
     have hs := f.space
     unfold stop base at hs
     simp only [attempt,survey_eq f g] at he ⊢
-    split at he
-    · exact (he rfl).elim
-    · rename_i hn
-      rw [if_neg hn]
+    by_cases hn : 0 < w ∧ stop 0 (max m (t.gap+1)) (max c (t.used+w)) ≤ b.size
+    · rw [if_pos hn] at he
+      exact (he rfl).elim
+    · rw [if_neg hn]
       change a.scanCost ≤ 7*b.size
       omega
 

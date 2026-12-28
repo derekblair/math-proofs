@@ -14,10 +14,11 @@ def guarded (A : ℕ) (v : State) : Op → ((Bool × State) × ℕ) × ℕ
   | .put w x =>
     let p := survey v w
     let test := reserve A 0 p.slots p.bits
-    let r := if 0 < w ∧ test.1 ≠ none then
-      let u := issue v p x
-      ((true,u.1.2),u.2.1)
-    else ((false,v),p.probes)
+    let r :=
+      if 0 < w ∧ test.1 ≠ none then
+        let u := issue v p x
+        ((true,u.1.2),u.2.1)
+      else ((false,v),p.probes)
     (r,test.2)
   | .drop i => (attempt v (.drop i),0)
 

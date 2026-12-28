@@ -11429,4 +11429,337 @@ It retains a field query for each surviving pin at every
 prime, so a linear number of pins can still make the
 charged query work quadratic in the host order.
 \endgroup
+
+\page{Widening a directory in place}
+\begingroup\small
+A change of dimensions in Section 219 can use the same bank
+for both layouts. Let $d_x=\lceil\log_2(x+1)\rceil$.
+Write $m,c$ for the old capacities and $s,d$ for the new ones,
+with $m\le s$ and $c\le d$. Put
+\[
+ u=d_c,\qquad v=d_d,\qquad Z=mu+c,\qquad Z'=sv+d.
+\]
+For now assume $Z'$ bits available. They may contain arbitrary
+data outside the old layout. The survey gives the number $L$
+of live payload bits.
+
+\head{Move the payload first.}
+Copy $[mu,mu+L)$ onto $[sv,sv+L)$ in descending order.
+Indeed $mu\le sv$, so each write leaves the unread source
+prefix intact. This takes $2L$ probes, also when the two
+bases agree. No old length field is disturbed.
+
+\head{Then widen the fields.}
+Visit the indices $s-1$ down to zero. At $j\ge m$ write
+zero. Otherwise load the full $u$-bit length from $ju$
+and then store the same integer in $v$ bits at $jv$.
+This is exact since $u\le v$. Before visiting $j$ every
+directory write so far has begun at or above $(j+1)v$.
+Thus even the end $(j+1)u$ of the source field is safe.
+The write at $jv$ can overlap that field.
+All directory writes end at or below $sv$.
+
+\head{Readback.}
+The new lengths reproduce the old prefix sums and the
+extra cells are vacant. Agreement on the first $L$ payload
+bits therefore suffices for equality of every guarded read,
+including a miss. Both the source and destination slices
+in the proof are logical views. The two passes access only
+the shared array. The exact charge on a change is
+\[
+                     2L+mu+sv\le Z+Z'
+\]
+by \code{spread\_spec} and \code{reshape\_spec}.
+Skip both passes when the layout is unchanged.
+The unused payload suffix need not be cleared.
+\endgroup
+
+\page{Paying for growth only at the end of the bank}
+\begingroup\small
+Start with zero handles, zero payload capacity and a bank
+of $B$ arbitrary bits. For each positive insertion of width
+$w$, find the first gap $i$ and the live length $L$.
+Choose $s=\max(m,i+1)$ and $d=\max(c,L+w)$ as in
+Section 219. If the bank currently has $b$ bits, append
+$\max(0,Z'-b)$ zero bits, one at a time. Use Section 228
+and run the usual insertion. Releases retain both capacities.
+
+\head{Invariant.}
+For any prefix let $J,Y$ be the two maxima from Section 203
+and set $F=Jd_Y+Y$. The new gap is the old one before
+insertion, even on growing a previously full table.
+Thus the reference computation selects exactly the same
+handles as the editor. Its two maxima equal the editor's
+capacities after every prefix. In particular $F$ never
+decreases.
+
+The bank length after the prefix is $\max(B,F)$.
+All old bits at addresses at least $F$ are unchanged.
+The total count of appended bits is exactly
+$\max(0,F-B)$, since each increment equals the increase
+in bank length. Starting empty therefore uses exactly $F$
+bits at the end and never requires a larger array in this
+model (\code{Valid.run}, \code{from\_zero}).
+
+\head{Probes.}
+There are at most $2F$ probes in the two planning scans
+and $2F$ in the two moves. The editor includes its own
+tests. With $P=3Jd_Y+2Y$, the combined charge in probes
+and single-bit pushes over $h$ commands is at most
+\[
+                 h(4F+P)+\max(0,F-B).
+\]
+In the four-command example of Section 219 the single
+bank grows to $17$ bits. The check counted $134$ probes
+and $17$ pushes. These units exclude any work internal
+to an array push. The earlier replacement charge includes
+explicit copies and fills at a different price.
+\endgroup
+
+\page{A fixed port with an overflow check}
+\begingroup\small
+On a fixed bank of $B$ bits, test $Z'\le B$ before
+moving any bits. A refusal leaves the current state
+unchanged and ends the run. Earlier successful edits
+stand. For positive widths, the run completes exactly
+when $F\le B$. Indeed the extending run of Section 229
+has increasing or equal spans, so this single condition
+covers every prefix. On success the two final states
+agree and no bits were appended. The interval $[F,B)$
+retains its initial contents (\code{fixed\_spec}).
+
+\head{Carry cost.}
+For $B=2^A-1$ use Section 207's reservation circuit
+at base zero on every insertion, including a hit.
+It checks the end using $(2d_s+2)A$ adder columns.
+The smallest feasible width is $d_F$.
+Each edit increases the number of slots by at most one.
+Thus even the last attempted $s$ is at most $h$.
+On rejection only the surveys precede the failed test.
+Each successful edit uses at most $7B$ probes since
+$P\le3F$ at the current prefix. At $A+2$ per probe the
+traffic and reservation columns together cost at most
+\[
+             (A+2)7Bh+h(2d_h+2)A .
+\]
+On success replace $7B$ by $4F+P$ in this formula
+(\code{port\_bound}). Forming the proposed dimensions,
+high-bit tests and internal address arithmetic are separate.
+
+\head{Suspension.}
+For the signed call of Section 220 keep the original page
+at handle zero and omit its release from the intervening
+commands. On the extending port replace the pool term
+there by
+\[
+              h(4F+P)+\max(0,F-B)+2P .
+\]
+Here $h$ includes the page insertion. The last $2P$ pays
+for reading and closing the page. The signed schedule uses
+the probe convention of Section 220. It recovers all
+$(2+p)n$ entries and preserves the bank length and unused
+tail (\code{inplace\_profile}).
+
+Sections 228--230 are \textbf{PARTIAL} and \textbf{UNVERIFIED}.
+The fixed version assumes a supplied bank. Backing storage
+for pushes, physical register and stack costs and page
+conversion remain open.
+\endgroup
+
+\page{Sharing pins along a permutation}
+\begingroup\small
+Return to the blocked signed algorithm of Section 227.
+Supply a permutation $\pi$ of the $n$ vertices with its
+inverse. We first test whether
+\[
+ y\in N(x)\iff\pi(y)\in N(\pi(x)),\qquad
+ w_j(x)=w_j(\pi(x))
+\]
+for all vertices and all roles $j$. Use the routed panel
+from the degree survey. Scan the raw arcs under $\pi$
+and under $\pi^{-1}$, checking membership in the
+respective image rows. This proves both implications
+without a scan over nonedges. The multiplicities of
+equal neighbors may differ. Check every signed weight row.
+
+\head{Transport.}
+Write $E(j,x)$ for the signed profile entry.
+Applying $\pi$ to both endpoints and every middle image
+is a bijection on the assignments. It preserves every
+distinctness test, adjacency test and weight, and sends
+the distinguished image $x$ to $\pi(x)$. Thus
+$E(j,x)=E(j,\pi(x))$ on success
+(\code{Preserves.entry\_eq}). If either test fails,
+the general solver uses the identity map for the keys.
+
+\head{Building a representative table.}
+On success initialize two entries per vertex by
+$(q_0(x),a_0(x))=(\pi(x),x)$. In one round set
+\[
+ \begin{aligned}
+ q_{i+1}(x)&=q_i(q_i(x)),\\
+ a_{i+1}(x)&=\min\{a_i(x),a_i(q_i(x))\}.
+ \end{aligned}
+\]
+Induction gives the jump by $2^i$ and the least label
+among the first $2^i$ iterates, starting at the vertex
+itself. Among the first $n+1$ positions two coincide.
+Removing the intervening loop shortens every walk of
+length at least $n$ to an earlier occurrence of its end.
+After $H=\lceil\log_2(n+1)\rceil$ rounds the label
+$\rho(x)=a_H(x)$ is therefore the least on the cycle.
+It is attained and $\rho(\rho(x))=\rho(x)$.
+In both branches $E(j,x)=E(j,\rho(x))$.
+\endgroup
+
+\page{The orbit count in the rank bound}
+\begingroup\small
+On acceptance by the degree guard, retain a pin of
+Section 223 only if $\rho(x)=x$. To recover the entry
+at $(j,x)$, take its representative role $j'$ and
+the vertex $\rho(x)$. A retained pair reads its signed
+value. If the pair is missing then its coordinate has
+weight zero or fails a necessary degree test. Return
+zero there. This works even if two distinct assignments
+contribute opposite signs (\code{restoreOrbit\_eq}).
+
+\head{How many field queries remain?}
+Let $b$ be the number of representative middle roles,
+$k$ the number of fixed points of $\rho$, and $e$
+the number of raw arcs. Use
+\[
+ z=\min\bigl\{\code{pinSupport},\
+   2\min(n,\lfloor e/p\rfloor)+p\min(n,e),\ (2+b)k\bigr\}.
+\]
+The product counts two endpoint rows and the $b$ middle
+rows on the fixed vertices alone. At least one eligible
+source key remains, since its forward images preserve
+the weight and cannot decrease the distinct outgoing
+degree. This permits the positive-pin estimate. If the
+degree guard rejects, take $z=0$ and skip the permutation
+tests and field work.
+
+\head{Additional fee.}
+With $H$ from Section 231, $W=\lceil\log_2(M+1)\rceil$,
+$U=2H+1$, $D=(2+p)n$ and $V=\alpha+W+2$, set
+\[
+ \begin{aligned}
+ L_{\rm test}&=e(4U+4(H+1)+2)+D(U+2V+W+2)+1,\\
+ L_{\rm jump}&=n(3U+H(6U+H+1)),\\
+ L_{\rm key}&=D(2U+H+2).
+ \end{aligned}
+\]
+The first bound includes four permutation reads and
+four trie paths per raw arc. The second prices two
+alternating tables with six transfers per vertex per
+round. The third allows lookups in selection and output.
+Add their sum $L$ to Section 227's estimate at $z$
+(\code{writeOrbit\_bound}). On a failed symmetry test
+the charged pass omits $L_{\rm jump}$, but even the
+smaller extra cost can exceed the saving.
+\endgroup
+
+\page{One pinned value for every role}
+\begingroup\small
+If a preserving permutation consists of one cycle, all
+weights within each row are equal. On acceptance the
+middle rows are nonzero and proportional. Hence $b\le1$
+and $k=1$ in Section 232, giving $z\le3$.
+A separate calculation uses just one pin.
+
+\head{Equal sites.}
+Assume $n>0$ and that for every role $j$ the entries
+$E(j,x)$ agree over all vertices $x$. A sufficient
+condition is that for every pair of vertices some
+preserving permutation sends the first to the second.
+These permutations need not be the same for different
+pairs (\code{transitive\_sites}).
+
+Write $T_0$ for the signed injection total. For any
+two roles and vertices the row-sum identity gives
+\[
+           nE(i,x)=T_0=nE(j,y).
+\]
+Cancel the positive order in the integers. The result
+covers zero entries and cancellations without a division
+in any residue field (\code{equal\_entries}).
+
+\head{Schedule.}
+Choose a vertex $x$ and send the singleton key consisting
+of the source role and $x$ to the shared blocked solver.
+Reconstruct that signed value once and copy it to all
+$D$ output coordinates. Use the hypotheses of Section 227,
+including the rank bound and $p\ge3$. With the equal-site
+promise the charge bound is
+\[
+ \begin{aligned}
+ &er\mathcal E
+    +(n+1)T\bigl(\mathcal H+\mathcal S+
+                       t_*(\mathcal O+\mathcal C)\bigr)\\
+ &\qquad{}+G+V_{\rm pin}+\mathcal D .
+ \end{aligned}
+\]
+Here $T=\lceil r^{p-\lfloor p/2\rfloor/5}\rceil$
+and $V_{\rm pin}$ denotes the individual charge $V$
+of Section 227. This is \code{writeOne\_bound}.
+It skips the degree survey and row comparisons.
+
+On the complete loopless five-vertex host with $p=3$,
+take the source weights all $-1$ and all other weights
+one. Every entry equals $-24$, with row sum $-120$.
+Rotation by one preserves the input. The degree and row
+tests leave fifteen keys, rotation leaves three and the
+row-sum argument needs one.
+\endgroup
+
+\page{Checking the one-pin condition}
+\begingroup\small
+For a nonempty host, choose $x$ and build the table
+of Section 231, including its identity fallback. Read
+$\rho(x)$ once. Accept if all entries have this value.
+The equal-site property follows immediately by transporting
+every entry to its representative.
+
+\head{Exact test.}
+If a preserving permutation is a single cycle, all its
+vertices have the same least label. Conversely, if the
+identity fallback is constant, the host has just one
+vertex and the permutation necessarily preserves
+the input. Otherwise the common label belongs to the
+forward walk from every vertex. Two such walks meeting
+at the same label lie on one cycle. Indeed injectivity
+lets us cancel the first $i$ steps from any coincidence
+at positions $i<j$, giving a positive return time $j-i$.
+We can therefore complete the second walk back to its
+origin. This proves the equivalence in \code{oneGate\_iff}.
+
+\head{Charge.}
+Build the panel directly, with no degree pass. The test
+adds at most
+\[
+ (n+e)(3(H+1)+1)+n(H+2)+L+U+n(U+H+1)+1
+\]
+using Section 232's notation. Refusal returns no array
+and pays only for the test. Acceptance adds Section 233's
+one-pin charge (\code{verifyOne\_spec}).
+A refusal concerns the supplied permutation alone.
+For example, on binary triples join words whose exclusive
+or lies in $\{1,2,3,4,5\}$. With constant rows all
+translations preserve the input and act transitively
+together. Translation by $1$ alone has four cycles.
+
+\head{Finite checks.}
+The general orbit filter reduced $16\,990$ pins to
+$5\,259$ across $964$ degree-accepted cases. The separate
+one-pin test accepted $272$ of $1\,556$ nonempty inputs,
+including $174$ for which the degree guard already gave
+zero. All $10\,576$ entries from the accepted cases
+agreed with enumeration.
+
+Sections 231--234 are \textbf{PARTIAL} and \textbf{UNVERIFIED}.
+The bounds assume supplied permutations and shared tables.
+Finding a useful symmetry, implementing the tables and
+address policy, and the fast profile bound on unrestricted
+inputs remain open.
+\endgroup
 \end{document}

@@ -42,6 +42,6 @@ theorem Valid.attempt_eq (h : Valid v t) (op : Op) (ho : positive [op]) :
     · simp only [attempt,if_pos (And.intro hw hs)]
       exact ⟨iff_of_true rfl hs,fun _ => ⟨rfl,rfl⟩⟩
     · rw [rejected v x (fun he => hs he.2)]
-      exact ⟨iff_of_false (by decide) hs,fun he => by cases he⟩
+      exact ⟨iff_of_false (fun he => by cases he) hs,fun he => by cases he⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace
