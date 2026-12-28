@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--631}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--641}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -115,7 +115,10 @@ eighteen remaining combinations at excess seven. Sections
 exclude $64$ combinations at $126$ edges. At this edge count
 the excess is at most five, and at most four for $s\ge45$.
 Sections 618--631 force two trees on five triples and remove
-six more combinations at the same edge count.
+six more combinations at the same edge count. Sections 632--641
+give fifteen distinct neighbors for three independent sixes
+and exclude all fifteen remaining cases at excess five and
+$126$ edges.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -9008,4 +9011,121 @@ Both searches of Section 255 remain external. All four formal
 tests and general Erd\H{o}s \#151 remain open. Tranche 87 is
 partial. Lean is UNVERIFIED. Both PDFs await coordinator
 rebuilds through Section 631.
+
+\section*{Three independent sixes (Sections 632--633)}
+
+Let $Q$ be triangle-free of order $34$ with independence cap
+eight. The neighborhoods of three independent vertices of degree
+six have union of size at least $15$. Indeed, if each pair shares
+at most one neighbor we lose at most three of the $18$ places.
+Otherwise a pair shares exactly two by Section 189. After deleting
+the pair and its ten neighbors, the third vertex retains at least
+five neighbors by Section 566. A vertex retaining only four would
+have original degree eight. This argument uses no labels.
+
+Now suppose $Q$ has $126$ edges and the excess is five. Write
+$S$ for the sixes, $R$ for the sevens, $B=|S|$ and $T$ for the
+five triples. By Sections 605--606, $T\subseteq S$, $B\in\{5,6\}$
+and $|R|=20-2B$. For $w\in S$ put $R(w)=N(w)\cap R$ and write
+$k(w),r(w),h(w)$ for its respective counts of neighbors of degree
+six, seven and eight. We have
+\[
+ k(w)+r(w)+h(w)=6,\qquad 2k(w)+r(w)\ge 6,
+\]
+with equality in the latter when $B=6$. In particular $h(w)\le k(w)$.
+
+\section*{An edge missed by a pair (Sections 634--635)}
+
+For $I\subseteq S$ let $K(I)$ and $r(I)$ sum $k$ and $r$ over $I$,
+and set $U(I)=\bigcup_{w\in I}R(w)$. If $I$ is an independent
+three, at most $B-3$ of its distinct neighbors are in $S$. Counting
+with multiplicity, the number of contacts with eights is
+$\sum_{w\in I}h(w)=18-K(I)-r(I)\le K(I)$. Thus the bound of
+fifteen gives
+\[
+ 18\le B+|U(I)|+K(I),\qquad r(I)+K(I)\le B+|U(I)|.
+\]
+
+Suppose two independent triples $x,y$ miss both ends $a,d$ of an
+edge in $T$. Write a string of letters for a set. Since $a,d$
+share no neighbors,
+\[
+ |U(xya)|+|U(xyd)|\le |R|+r(x)+r(y).
+\]
+Adding the second inequalities for these two sets gives
+\[
+ r(xyad)+2K(xy)+K(ad)\le 2B+|R|=20.
+\]
+Substitute $r(xyad)\ge24-2K(xyad)$ to obtain $K(ad)\ge4$.
+If $T$ consists of paths of orders three and two, take $x,y$ to
+be the leaves of the longer path and $a,d$ the shorter path.
+Each end of $ad$ has just one neighbor in $T$ and at most one
+end can see the extra six. This would give $K(ad)\le3$.
+
+\section*{Three unions on the sevens (Sections 636--637)}
+
+By Section 621 only the path $x,b,c,y$ and an isolated $z$ remain.
+Orient the path with $k(x)\le k(y)$. The first inequality at $xyz$
+gives $K(xyz)\ge B-2$. When $B=5$ the left side is two. Thus $B=6$,
+$K(xyz)\ge4$ and $|R|=8$. The sixth six $v$ meets three triples by
+Section 621, giving $K(T)=9$ and $r(T)=30-2K(T)=12$.
+
+Consider $xcz$, $byz$ and $xyz$. Outside $R(z)$ the intersection
+of the first two unions lies in $R(x)\cap R(y)$, since $xb,bc,cy$
+are edges. Adding the third union cancels the cost of this intersection and gives
+\[
+ |U(xcz)|+|U(byz)|+|U(xyz)|\le8+r(x)+r(y)+2r(z).
+\]
+Sum the second inequalities of Section 634 and cancel the extra
+copies of $r$ to get
+\[
+ 12+9+k(x)+k(y)+2k(z)\le18+8.
+\]
+
+\section*{The contacts of the sixth six (Sections 638--639)}
+
+Both $K(xb)$ and $K(cy)$ are at most four, since $v$ can see at
+most one end of each edge. Their sum is $9-k(z)$, so $k(z)=1$
+and both bounds are equalities. Now $K(xyz)\ge4$ and
+$k(x)+k(y)+2k(z)\le5$ give $k(x)+k(y)=3$. The orientation fixes
+the two endpoint degrees. Using $r=6-2k$ gives
+\[
+\begin{array}{c|rrrrr}
+ &x&b&c&y&z\\ \hline
+ k&1&3&2&2&1\\
+ r&4&0&2&2&4
+\end{array}
+\]
+Thus $v$ meets $b,y,z$. The independent three $xcv$ has $K=6$,
+so no seven occurs twice by Section 634. In particular $R(x)$
+and $R(c)$ are disjoint. As $K(xyz)=4$, its union contains all
+eight sevens. Every member of $R(c)$ misses $x$ and also $y$
+by triangle freedom. It must see $z$. Since it sees two sixes,
+Section 607 gives it no neighbor of degree seven.
+
+\section*{Seven vertices on three marks (Sections 640--641)}
+
+Take $b$ together with $R(x)$ and $R(c)$. The four vertices of
+$R(x)$ are independent, the two in $R(c)$ see no seven, and $b$
+sees none of these six vertices. Both $x$ and $c$ have the label
+complementary to that of $b$. All seven labels therefore lie
+inside the three marks of $b$, contrary to Section 35. With
+Section 609 this gives
+\[
+ \boxed{s+2t+p\le72\quad\text{at 126 edges in the long test}.}
+\]
+For $t=3,4,5,6,7$ respectively, the removed values of $s$ are
+$43$--$44$, $41$--$44$, $41$--$44$, $41$--$43$ and $41$--$42$,
+with $p=73-2t-s$. The replay \texttt{leaf\_five.py} checks
+$37\,224$ multisets of contacts from sevens to sixes. Both
+multisets passing the bound of fifteen force the contradiction
+above. All fifteen removed combinations passed the external filters.
+
+The counts at $126$ through $130$ edges are $313,369,293,194,91$,
+totaling $1260$ in source or $1254$ with Sections 263--264.
+These are necessary conditions. The endpoint lists are unchanged.
+Both searches of Section 255 remain external. All four formal
+tests and general Erd\H{o}s \#151 remain open. Tranche 88 is
+partial. Lean is UNVERIFIED. Both PDFs await coordinator
+rebuilds through Section 641.
 \end{document}
