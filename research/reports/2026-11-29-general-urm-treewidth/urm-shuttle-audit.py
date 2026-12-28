@@ -75,21 +75,38 @@ POINTS = {(name, *bits) for name in ("read", "select", "deliver", "write", "done
           for bits in product((0, 1), repeat=2 if name in ("select", "write") else 1)}
 
 
-def shuttle(mode, left, right, tmp, carry, stats, seen=None):
-    """Charge one action per observed pop, push, dispatch or gate. Exit is a label."""
+def shuttle(mode, left, right, tmp, carry, stats, seen=None, selector=None):
+    """In the four-head loop, a finished pair enables one selector pop."""
     assert not tmp.live and left is not right and tmp not in (left, right)
     free, old, word = left.free.copy(), right.free.copy(), list(right.live)
     d, g, initial = len(left.live), GATES[mode[0]], cells(left, right, tmp)
-    cap = cells(left, right)+max(d, cells(tmp))
+    j = 1 if selector is None else len(selector.live)
+    cap = cells(left, right)+max(d, cells(tmp)) if j else initial
     assert cap <= initial+d
     actions = work = 0
     row = ("read", carry)
+    pops = price = 0
+    if selector is not None:
+        assert mode[0] == "joint" and selector not in (left, right, tmp)
+        size, before = cells(selector), selector.free.copy()+list(selector.live)
+        row = ("done", carry)
     while True:
         op = row[0]
         if seen is not None:
             seen.add(row if row in POINTS else pc)
         if op == "done":
-            break
+            if selector is None:
+                break
+            assert len(left.live) == d and not tmp.live
+            assert len(right.live) == max(0, len(word)-pops*d)
+            bit = selector.get()
+            pops += 1
+            price += 1 if bit is None else 3
+            assert cells(selector) == size
+            if bit is None:
+                break
+            mode, row = ("joint", 1, bit), ("read", 0)
+            continue
         actions += 1
         if op == "read":
             x = left.get()
@@ -130,10 +147,15 @@ def shuttle(mode, left, right, tmp, carry, stats, seen=None):
         assert cells(left, right, tmp) <= cap
     assert cells(left, right, tmp) == cap
     assert not tmp.live and len(left.live) == d and left.free == free
-    assert list(right.live) == word[d:] and right.free == old+word[:d]
-    assert actions == (6+g)*d+2 and work == (14+g)*d+2-2*max(0, d-len(word))
-    stats.update(passes=1, positions=d, pair_actions=actions, pair_work=work, pair_gates=g*d)
-    return row[1], work
+    assert list(right.live) == word[d*j:] and right.free == old+word[:d*j]
+    assert actions == j*((6+g)*d+2) and work == j*((14+g)*d+2)-2*max(0, d*j-len(word))
+    stats.update(passes=j, positions=d*j, pair_actions=actions, pair_work=work, pair_gates=g*d*j)
+    if selector is not None:
+        assert not selector.live and selector.free == before
+        assert pops+actions == j*(13*d+3)+1
+        assert price+work == j*(21*d+5)+1-2*max(0, d*j-len(word))
+        stats.update(scans=1, scan_actions=pops+actions, scan_work=price+work)
+    return row[1], work+price
 
 
 def short_words():
@@ -153,6 +175,21 @@ def short_words():
                 stats.update(short=d > r, suffix=d < r, empty=not d, carry_out=carry)
     assert seen == POINTS.union(range(len(TABLE))) and len(seen) == 1070
     print("Paired words at independent widths", stats)
+
+
+def short_scans():
+    stats = Counter()
+    for j, d, r in product(range(4), repeat=3):
+        mask = (1 << d)-1
+        for k, x, y in product(range(1 << j), range(1 << d), range(1 << r)):
+            selector, acc, data = (decision.head(gate.wires(w, z))
+                                   for w, z in ((j, k), (d, x), (r, y)))
+            scratch = Head() if k % 2 else decision.head()
+            shuttle(("joint", 1, 0), acc, data, scratch, 0, stats, selector=selector)
+            value = x+sum((y >> (i*d)) & mask for i in range(j) if (k >> i) & 1)
+            assert gate.value(acc.live) == value & mask
+            stats.update(padded=r < d*j, trailing=r > d*j, empty=not j)
+    print("Four-head scans at independent widths", stats)
 
 
 class Core(mill.Core):
@@ -209,12 +246,9 @@ class Sieve:
         acc, tally = ports.fork(selector, lambda _, b: 0, self.stats, used=True)
         scratch = decision.head() if stale else Head()
         extent = cells(selector, data, acc)+max(d, cells(scratch))
-        while (a := selector.get()) is not None:
-            _, cost = shuttle(("joint", 1, a), acc, data, scratch, 0, self.stats)
-            tally += 3+cost
-            assert len(data.live) == len(selector.live)*d
-            assert cells(selector, data, acc, scratch) == extent
-        tally += 1
+        _, cost = shuttle(("joint", 1, 0), acc, data, scratch, 0, self.stats, selector=selector)
+        tally += cost
+        assert cells(selector, data, acc, scratch) == extent
         assert not data.live and gate.value(acc.live) == reference & mask
         assert tally == 21*d*d+23*d+4
         result, p = ports.fork(acc, lambda _, b: enabled & b, self.stats, used=True)
@@ -314,5 +348,6 @@ def sessions():
 if __name__ == "__main__":
     print("Dispatch roots, command occurrences and fixed points", len(ROOTS), len(TABLE), len(POINTS))
     short_words()
+    short_scans()
     filters()
     sessions()
