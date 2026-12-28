@@ -12,12 +12,14 @@ def allowance (p : Dims) :=
 /-- No new exponential factor. Operand width multiplies the
 description allowance, and the job allowance is used linearly. -/
 theorem allowance_measured : MeasuredCost allowance := by
-  have word := cellPoly.add (((fixed 1).add pairPoly).add ((fixed 1).add addressPoly))
-  have scale := (fixed 12).add ((fixed 9).times word)
-  have seed := (fixed 2).add (pairPoly.add ((weightPoly.add (fixed 1)).add residuePoly))
-  have script := nodesPoly.times ((keyPoly.add seed).add (fixed 10)).once
+  have word := cellPoly.add
+    (((Allocation.Growth.fixed 1).add pairPoly).add ((Allocation.Growth.fixed 1).add addressPoly))
+  have scale := (Allocation.Growth.fixed 12).add ((Allocation.Growth.fixed 9).times word)
+  have seed := (Allocation.Growth.fixed 2).add
+    (pairPoly.add ((weightPoly.add (Allocation.Growth.fixed 1)).add residuePoly))
+  have script := nodesPoly.times ((keyPoly.add seed).add (Allocation.Growth.fixed 10)).once
   have jobs := JobTape.multiplier_poly.times nodesPoly.once
-  exact (scale.times script).add ((fixed 8).times jobs)
+  exact (scale.times script).add ((Allocation.Growth.fixed 8).times jobs)
 
 variable {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V} {G : SimpleGraph V}
 

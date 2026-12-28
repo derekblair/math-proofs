@@ -44,8 +44,9 @@ theorem visit_eq (step : α → List Bool → Operand w h n m → Bool × α)
     | false => rw [visit,IndexTape.drain,inspectRows]
     | true =>
       have small := Nat.le_of_lt_succ ((shorter w h n m ys).trans_le le)
+      have more (c : α) := ih _ c small
       rw [visit,drain_cons]
-      simp only [inspectRows,ih _ _ small]
+      simp only [inspectRows,more]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Handoff
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Handoff.visit_eq

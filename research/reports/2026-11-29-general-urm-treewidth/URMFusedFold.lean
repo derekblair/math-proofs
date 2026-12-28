@@ -19,7 +19,7 @@ def consume (k : Sink d σ) : List Bool → List Bool → List Bool → σ → M
       z.left,z.right,u.moves+z.moves+1⟩
 
 theorem consume_eq (k : Sink d σ) (l r s : List Bool) (a : σ) :
-    consume k l r s a = update (fun xs => xs.foldl k.send a) (Marks.Head.pop d l r s) := by
+    consume k l r s a = update (fun xs : List α => xs.foldl k.send a) (Marks.Head.pop d l r s) := by
   induction l generalizing r s a with
   | nil => simp only [consume,Marks.Head.pop,update,replace,List.foldl_nil]
   | cons x l ih =>
@@ -35,7 +35,7 @@ def collect (k : Sink d σ) (a : σ) (l r s : List Bool) : Marks.Head.Trip σ :=
     z.left,z.right,u.1.2+1+z.moves⟩
 
 theorem collect_eq (k : Sink d σ) (a : σ) (l r s : List Bool) :
-    collect k a l r s = update (fun xs => xs.foldl k.send a) (Marks.Head.runList d l r s) := by
+    collect k a l r s = update (fun xs : List α => xs.foldl k.send a) (Marks.Head.runList d l r s) := by
   simp only [collect,consume_eq,update,replace,Marks.Head.runList]
 
 /-- Nesting this loop shares the header tape at all depths.

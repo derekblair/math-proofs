@@ -13,9 +13,9 @@ def allowance (p : Dims) :=
 
 theorem allowance_measured : MeasuredCost allowance := by
   have q : PolyCost scale := JobTape.multiplier_poly.times nodesPoly
-  have sq := ((fixed 15).times (q.times q)).twice
-  have key := (((fixed 11).times keyPoly).add (fixed 4)).lift
-  exact sq.add (key.add (((fixed 7).times q).once))
+  have sq := ((Allocation.Growth.fixed 15).times (q.times q)).twice
+  have key := (((Allocation.Growth.fixed 11).times keyPoly).add (Allocation.Growth.fixed 4)).lift
+  exact sq.add (key.add (((Allocation.Growth.fixed 7).times q).once))
 
 theorem allowance_eq (p : Dims) :
     let j := JobTape.multiplier p * (p.N * 2^p.A)

@@ -36,8 +36,7 @@ theorem drain_cons (w h n m : ℕ) (xs : List Bool) :
       let p := pop w h n m xs
       let z := IndexTape.drain w h n m p.rest
       ⟨(p.key,p.arg)::z.rows,z.rest,p.toll+z.cost⟩ := by
-  rw [IndexTape.drain]
-  rfl
+  rw [IndexTape.drain] <;> rfl
 
 theorem pull_count (k : ℕ) (s : List Bool) : (Sequential.pull k s).reads = k := by
   induction k generalizing s with

@@ -29,8 +29,9 @@ def portLimit (p : Dims) :=
   3*(p.N * Template.nodeLimit p.b (Template.seedWidth p.w p.n p.m))
 
 theorem port_measured : MeasuredCost portLimit := by
-  have seed := (fixed 2).add (pairPoly.add ((weightPoly.add (fixed 1)).add residuePoly))
-  exact (fixed 3).times (nodesPoly.times ((keyPoly.add seed).add (fixed 10)).once)
+  have seed := (Allocation.Growth.fixed 2).add
+    (pairPoly.add ((weightPoly.add (Allocation.Growth.fixed 1)).add residuePoly))
+  exact (Allocation.Growth.fixed 3).times (nodesPoly.times ((keyPoly.add seed).add (Allocation.Growth.fixed 10)).once)
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Fused
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Fused.price_le

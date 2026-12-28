@@ -8,8 +8,10 @@ variable {V : Type} [LinearOrder V] [Fintype V]
 def multiplier (p : Dims) := factor p.b p.w (Selector.addrWidth p.N p.b) p.n p.m
 
 theorem multiplier_poly : PolyCost multiplier := by
-  have word := cellPoly.add (((fixed 1).add pairPoly).add ((fixed 1).add addressPoly))
-  exact (((fixed 73).add ((fixed 11).times keyPoly)).add ((fixed 12).times word)).add (fixed 7)
+  have word := cellPoly.add
+    (((Allocation.Growth.fixed 1).add pairPoly).add ((Allocation.Growth.fixed 1).add addressPoly))
+  have base := (Allocation.Growth.fixed 73).add ((Allocation.Growth.fixed 11).times keyPoly)
+  exact (base.add ((Allocation.Growth.fixed 12).times word)).add (Allocation.Growth.fixed 7)
 
 /-- Use the job meter on the released bits. Its state projection
 is the traversal used for the program and the waiting operands. -/

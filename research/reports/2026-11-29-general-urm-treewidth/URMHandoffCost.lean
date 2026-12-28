@@ -41,7 +41,7 @@ theorem pass_le (ys : Entries w h n m) (gs : List (List (Seed w n m)))
   | nil => rw [← len,List.length_nil,zero_mul]; exact Nat.zero_le _
   | cons y ys ih =>
     cases gs with
-    | nil => exact Nat.zero_le _
+    | nil => simp at len
     | cons g gs =>
       have le := ih gs (Nat.succ.inj len)
       rw [List.length_cons,Nat.succ_mul,Attach.passCost]
