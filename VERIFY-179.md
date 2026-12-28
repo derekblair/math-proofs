@@ -1,8 +1,57 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 85 · PARTIAL · Lean UNVERIFIED.** In the sparse long test, the new source gives s + 2t + p ≤ 74 throughout 126–130 edges. This removes all eighteen remaining combinations at excess seven and leaves **1,345** combinations in source or **1,339** with §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
+**Tranche 86 · PARTIAL · Lean UNVERIFIED.** The new source removes 64 combinations at 126 edges. It gives s + 2t + p ≤ 73 there, and at most 72 for s ≥ 45. The sparse long test retains **1,281** combinations in source or **1,275** with §§263–264. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The order-free proof and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-85) · [Checks](preprints/erdos151-h13/checks/README.md#forced-entries-at-83-edges)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-86) · [Checks](preprints/erdos151-h13/checks/README.md#weighted-walks-at-126-edges)
+
+## Tranche 86 (2026-12-28)
+
+The initial fetch and hard reset on nibbles reached `939e95e78b6c` with a clean worktree before edits. Checkpoints went to the existing draft PR branch. All thirteen Lean modules are additions. The RamseyBlock19E37, RamseyBlock19E38 and Pack modules are unchanged.
+
+### The 126-edge floor
+
+* `06151c2ed5`, `fd603cb2ab` and `162fbd216b` count [weighted walks](lean/MathProofs/Erdos151/RamseyWalkDeficit.lean) from a vertex of degree six whose closed deletion leaves 83 edges. At 126 edges, six low vertices force [equality everywhere](lean/MathProofs/Erdos151/RamseyWalkBalance.lean), with six sixes and eight sevens. The sixes span six or seven edges. [At most two sevens](lean/MathProofs/Erdos151/RamseyWalkCeiling.lean) miss them.
+* `1a76dbdeb3` uses [one partition](lean/MathProofs/Erdos151/RamseyWalkPartition.lean) at excess six to bound s by 40. The long test requires at least 40, and at equality §278 gives 2t + p ≤ 32 instead of the required 34. `62f52085e8` aligns the two erasures of the root and supplies the first replay.
+* `196a14673c` charges losses in the middle of the walk as well. [Five low vertices](lean/MathProofs/Erdos151/RamseyWalkFive.lean) already preclude a tight six. `aa50d43abc` and `8715a94298` give the [weighted budget](lean/MathProofs/Erdos151/RamseyWalkBudget.lean) and the [bound of 44 incidences](lean/MathProofs/Erdos151/RamseyWalkFortyFour.lean) for five triples. With two blocks a missed double forces a square of triples. Each exterior vertex sees at most one vertex of the square.
+* `5d9b1abe51` uses even cut mass and [counts the deficit of the neighbors of four-mark vertices](lean/MathProofs/Erdos151/RamseyWalkWeights.lean). The deletion charge alone allows one four-mark label at excess five. The additional count bounds excess by the number of vertices of degree at most six before deducing the minimum degree and the exact triple count. `38c4d1f1d8` makes set differences and degree cases explicit.
+* `4f21c073b5` completes the replay. `e0174533eb` and `afde0a2824` update both manuscript sources, the proof map and the indices. The main manuscript is Markdown with 307 page blocks. The supplement is TeX. Both sources reach §617. The title page and blocks 299–307 fit at size 11.4 in the in-memory Pycairo layout check. TeX braces and environments balance. Both PDFs still cover §403 and await coordinator rebuilds.
+
+### Remaining formal tests in tranche 86
+
+For K₄-free hosts of order at least 63 satisfying H13, [`Erdos151.bound_from_walk_limits`](lean/MathProofs/Erdos151/RamseyWalkLimits.lean) requires `GapPocketTest`, `MarkSums.SparseAfterWalks`, `MarkSums.EndpointAfterQuadReach` and `MarkSums.EndpointTest 132 MarkSums.deep132`. Both searches of §255 remain external. The sparse test also retains the restrictions on the graph in §§603–608.
+
+| Edges | Tranche 85 | Removed | Tranche 86 | With external exclusions |
+| ---: | ---: | --- | ---: | ---: |
+| 126 | 398 | 37 at excess six and 27 at excess five | 334 | 333 |
+| 127 | 369 | None | 369 | 367 |
+| 128 | 293 | None | 293 | 291 |
+| 129 | 194 | None | 194 | 193 |
+| 130 | 91 | None | 91 | 91 |
+| Sparse total | 1,345 | 64 | 1,281 | 1,275 |
+| 131 | 30 | None | 30 | 28 |
+| 132 | 3 | None | 3 | 3 |
+
+Section 616 lists the exact differences by t and s, with p = 68 + E − 2t − s. These counts describe scalar combinations passing necessary conditions. The last column includes §§263–264 at 126 through 130 edges and §§192–195 at 131 edges.
+
+### Tranche 86 replay evidence
+
+All 40 commands passed with assertions enabled under Python 3.12.3 on nibbles. The [preceding 39](#tranche-85-replay-evidence) matched their recorded SHA-256 digests. Run the addition from `preprints/erdos151-h13/checks`.
+
+| Command | SHA-256 of stdout |
+| --- | --- |
+| [`python3 -IB walk_limits.py`](preprints/erdos151-h13/checks/walk_limits.py) | `18bfc28d500463f7b3d25c9266112602f4838fd8252fd0325c48787b41d95de9` |
+
+The replay checks the two surviving degree histograms and examines all labeled graphs on six vertices. Among the graphs satisfying the local restrictions and spanning six or seven edges, all 1,680 are connected. On eight sevens the 210 graphs with four edges have no missed vertex. The 8,295 graphs with eight edges have at most two. On five triples the 15 disconnected graphs with at least four edges satisfying the triangle and common-neighbor bounds all contain a square. The replay checks every exterior neighborhood of each square. The two exact differences from §601 are disjoint and every removed combination passed the separate external filters.
+
+### Pending coordinator verification for tranche 86
+
+**Lean UNVERIFIED.** No Lean invocation, installation or PDF build ran on nibbles. The lane requires `-M24576`, which exceeds the local half-RAM cap. On bakkie use the project pins with `-M49152`, one build per worktree. Build `MathProofs.Erdos151.RamseyWalkLimits` and include the [preceding audit](#pending-coordinator-verification-for-tranche-85) and [earlier targets](#pending-coordinator-verification-for-tranche-54). Keep fresh build logs, timings, peak memory and exit codes. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms` including private dependencies. Allow only `propext`, `Classical.choice` and `Quot.sound`.
+
+The static scan of 2,529 family modules found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. Delimiters balance in the thirteen additions, each at most 115 lines. RamseyWalkLimits reaches all 2,473 family modules reached by RamseyRareLimits and all thirteen additions, totaling 2,486. Elaboration, resource use and kernel acceptance remain unchecked.
+
+* Under `Erdos151.MarkSums.WalkDeficit` include `stronger_line`, `paid_walk`, `no_tight`, `five_or_six`, `balance`, `Balance.twelve`, `Balance.fourteen`, `Balance.misses`, `triples_are_sixes`, `single_block` and `partition_ceiling`.
+* In the same namespace include `excess_low`, `five`, `Five.budget`, `Five.missed_cost`, `Five.balanced_miss`, `Five.six`, `Five.four_edges`, `Five.two`, `Five.square` and `Five.bound`.
+* Include `Erdos151.MarkSums.no_six126`, `Erdos151.MarkSums.SparseAfterWalks.reduce` and `Erdos151.bound_from_walk_limits` with all four hypotheses. Rebuild both PDFs after coordinator verification.
 
 ## Tranche 85 (2026-12-28)
 
