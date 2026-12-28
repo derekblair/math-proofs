@@ -6,7 +6,7 @@ import MathProofs.HasseJump.ExpressionCutSeparate
 namespace HasseJump.Clique.Search.Cuts
 open Finset Term
 
-variable {V K : Type} [DecidableEq V] [Fintype V] [DecidableEq K]
+variable {V K : Type} [DecidableEq V] [Fintype V]
   {G : V → V → Prop} [DecidableRel G] {A B : Finset V} {c : V → K}
 
 /-- Names for the two children before the links. -/
@@ -50,7 +50,7 @@ theorem Banks.contact (h : Banks G A B c) (sep : Disjoint A B)
   · rintro ⟨u,v,e⟩
     exact ⟨x,u,y,v,rfl,rfl,e⟩
 
-theorem Banks.rectangle [Fintype K] (h : Banks G A B c) (sep : Disjoint A B) :
+theorem Banks.rectangle [Fintype K] [DecidableEq K] (h : Banks G A B c) (sep : Disjoint A B) :
     ∃ ps : List (K × K), (∀ p ∈ ps, p.1 ≠ p.2) ∧ ps.length ≤ Fintype.card K * Fintype.card K ∧
       ∀ x ∈ A ∪ B, ∀ y ∈ A ∪ B,
         (c x,c y) ∈ ps ↔ (x ∈ A ∧ y ∈ B ∧ G x y) ∨ (x ∈ B ∧ y ∈ A ∧ G x y) := by

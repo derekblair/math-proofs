@@ -34,7 +34,7 @@ theorem Drawing.join {l r : Term V (Fin b)} (a : A.Nonempty) (d : B.Nonempty)
   have valid : (fork l r).Valid := by
     refine ⟨hl.valid,hr.valid,?_⟩
     rw [hl.support,hr.support]
-    exact disjoint_left.mp sep
+    exact fun _ hx => disjoint_left.mp sep hx
   have apart : Separated (fork l r) := by
     refine ⟨hl.separate,hr.separate,?_⟩
     rw [Apart,hl.support,hr.support]

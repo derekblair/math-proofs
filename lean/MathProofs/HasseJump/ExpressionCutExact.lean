@@ -42,6 +42,7 @@ theorem Plan.present (p : Plan G k b univ) (pos : 0 < b)
 def Admissible (d : Bool) (G : V → V → Prop) (b : ℕ) :=
   ∃ t : Term V (Fin b), t.Presents d G ∧ Separated t
 
+omit [DecidableEq V] [Fintype V] in
 theorem positive (t : Term V (Fin b)) : 0 < b := by
   induction t with
   | empty i => exact Nat.zero_lt_of_lt i.isLt
@@ -65,6 +66,6 @@ theorem doubling {u : Term V (Fin k)} (p : u.Presents d G)
     (irr : ∀ x, ¬ G x x) (sym : d = false → ∀ x y, G x y → G y x) :
     ∃ t : Term V (Fin (k+k)), t.Presents d G ∧ Separated t ∧
       t.nodes ≤ cost (k+k) (Fintype.card V) :=
-  (necessary p).present (Nat.add_pos_left (positive u) _) irr sym
+  (necessary p).present (by have := positive u; omega) irr sym
 
 end HasseJump.Clique.Search.Cuts

@@ -93,7 +93,7 @@ theorem of_context {d : Bool} {t : Term V (Fin k)} (h : t.Context d G) :
     rcases eq_empty_or_nonempty r.verts with e | v
     · rw [e,union_empty]
       exact a
-    exact .split a c u v (disjoint_left.mpr h.valid.2.2) (twins_bound h.outside)
+    exact .split a c u v (disjoint_left.mpr fun x hx => h.valid.2.2 x hx) (twins_bound h.outside)
       (Nat.add_le_add a.bound c.bound)
 
 theorem necessary {d : Bool} {t : Term V (Fin k)} (h : t.Presents d G) :
