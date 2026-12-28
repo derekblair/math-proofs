@@ -984,6 +984,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMRoomReserve \
         URMSieveInvoice \
         URMDecisionUniform \
+        URMRosterStep \
         URMRosterMask \
         URMRosterSide \
         URMRosterPulse \
@@ -1029,6 +1030,6 @@ for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundar
     urm-decision-audit.py urm-mill-audit.py urm-shuttle-audit.py \
     urm-emit-audit.py urm-emit-stage-audit.py urm-drain-step-audit.py urm-fork-step-audit.py \
     urm-room-audit.py urm-needle-audit.py urm-emit-tree-audit.py \
-    urm-relay-audit.py urm-span-audit.py urm-feed-audit.py; do
+    urm-relay-audit.py urm-span-audit.py urm-feed-audit.py urm-roster-audit.py; do
   python3 "$dir/$file"
 done

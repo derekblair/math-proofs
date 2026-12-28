@@ -1,4 +1,4 @@
-import URMCodeBitCost
+import URMRosterStep
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster
 open KeyBits
@@ -19,9 +19,38 @@ def play : List Bool → Bool → ℕ → Bool × ℕ
   | [_], _, p => (false,p+4)
   | a::b::t, v, p => play t ((Bool.xor a true || b) && v) (p+9)
 
+namespace Step
+
+def read (xs f : List Bool) (v : Bool) (p : ℕ) : Bool × ℕ :=
+  let z := run (start xs f v) p
+  match z.1.pc with
+  | .done ok => (ok,z.2)
+  | _ => (false,z.2)
+
+theorem finish (v : Bool) (h : Stream.Returns.Head) (p : ℕ) :
+    run ⟨.done v,h⟩ p = (⟨.done v,h⟩,p) := by
+  rw [run] <;> rfl
+
+theorem read_eq (xs f : List Bool) (v : Bool) (p : ℕ) :
+    read xs f v p = play xs v p := by
+  match xs with
+  | [] =>
+    rw [read,one (s := start [] f v) (v := ⟨.done v,⟨[],f⟩⟩) (k := 1) rfl,finish]
+    <;> rfl
+  | [a] =>
+    rw [read,one (s := start [a] f v) (v := ⟨.data v a,⟨[],a::f⟩⟩) (k := 3) rfl,
+      one (s := ⟨.data v a,⟨[],a::f⟩⟩) (v := ⟨.done false,⟨[],a::f⟩⟩) (k := 1) rfl,
+      finish] <;> rfl
+  | a::b::t =>
+    rw [read,instruction,play]
+    exact read_eq t (b::a::f) ((Bool.xor a true || b) && v) (p+9)
+termination_by xs.length
+
+end Step
+
 def fold {α : Type} (enable : α → Bool) (test : α → Bool × ℕ) (xs : List α) :=
   let z := write enable test xs [] 0
-  play z.1 true z.2
+  Step.read z.1 [] true z.2
 
 variable {α I : Type} (enable : α → Bool) (test : α → Bool × ℕ)
 
@@ -54,7 +83,7 @@ theorem folded (xs : List I) :
     fold enable test (xs.map encode) =
       ((checkAll (guardTest mask ref) xs).value,xs.length*(fee+13)+2) := by
   unfold fold
-  rw [suffix enable test encode mask ref fee en ok xs [] 0]
+  rw [Step.read_eq,suffix enable test encode mask ref fee en ok xs [] 0]
   simp only [play,zero_add,add_assoc]
 
 theorem masked {b q : ℕ} (a : Fin b → Bool) (encode : Token b q → α)
@@ -70,3 +99,5 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Cod
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.suffix
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.folded
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.masked
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.Step.finish
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.Step.read_eq
