@@ -92,8 +92,9 @@ normalize each payload directly from the row ports, then write the
 instructions as it reads the actions and child operands. Neither
 field needs a decoded list. At joins a stack holds the right
 operands for repeated scans.
-A marked table stack supports insertion and competition. Its
-final scan delivers plain keys for the root lookup.
+A marked table stack supports insertion and competition. Each
+parent reads its child's operands directly from that stack.
+The root lookup can stop at the first matching key.
 The counts include scratch transfers, head movements, operand
 and job transfers, opcode tests, carries, framing and action flags.
 The measured costs, including one further unit per visit, are bounded by a
@@ -3615,9 +3616,9 @@ old stop costs five to read, test and replace. Building the new
 marked key on scratch costs $7q+5$, writing the word costs $2W$,
 and the last rewind costs $5(2q+2+W)+1$ for the new row.
 
-Initialize the table for two units. At the node stop read it
-once in order, reversing each key twice and delivering operands
-to fixed ports. This costs $12u+7+2W$ per row and three at the
+Initialize the table for two units. At the node stop reserve
+one traversal in order, reversing each key twice and reading
+each fixed word. This costs $12u+7+2W$ per row and three at the
 stop. Write $E$ for the number of bits above the stop. An
 insertion costs at most $15E+21+17q+7W$ and increases $E$ by at
 most $2q+2+W$. Every job has at least one operand word, so the
@@ -3645,8 +3646,8 @@ extent is at most $S_{\rm job}$, the two additional charges satisfy
  \le 15S_{\rm job}^2+11K_b+4+7S_{\rm job}.
 \]
 These prices start at delivered keys and fixed operand ports.
-They exclude constructing or storing the lists used at the
-interface between nodes.
+The direct transfer below accounts for writing the operand ports
+and removes the lists at the interface between nodes.
 
 \paragraph{Attaching child operands (unverified Lean draft).}
 Keep the next payload and the two job stacks available as each
@@ -3759,6 +3760,61 @@ and a write and advance per port. The completed run reports
 exactly $L_{\rm desc}$ reads even with arbitrary trailing bits.
 These counts assume that the port layout for the dimensions
 is available.
+
+\paragraph{Passing a completed table to its consumer (unverified Lean draft).}
+Stop the local instruction loop with its insertion stack intact.
+The stack starts with a single zero. An operand instruction
+preserves it and each search returns a sequence of complete rows
+followed by the old stop. This invariant holds at each return.
+For comparison only, drain the stack to a list. A leading one
+gives one marked key and a $W$-bit word. The unread part is
+strictly shorter, even for an empty key and a zero-width word.
+The drain of the original stack is exactly this entry followed
+by the drain of the unread part. Thus a consumer can use one
+entry at a time. A root hit consumes its operand and needs no
+further rows. The full drain charge is conservative.
+
+At a unary return let each group take the next word directly.
+At a left return copy the words to the waiting tape. When the
+right child returns, recover the left words in reverse order,
+pushing each onto a fresh stack with a leading one in pop order.
+The first left word is now on top. A block with $l$ words occupies
+$l(1+W)$ bits on this stack, one less than the waiting block.
+Stage the right words as before, reading directly from the right
+child's insertion stack. The two operand stacks fit within the
+sum of the two child extents, apart from fixed ports and scratch.
+The action reader uses the same inner scans and rewinds.
+
+Decoding the live table for comparison commutes with each
+transition, including a short observation of the traversal.
+For a generated description with enough steps, the terminal
+stack therefore contains the encoding of the ordered root table
+and its stop, with length at most $S_{\rm job}+1$. This uses
+the stack invariant as well as equality after decoding.
+
+Let $S_{\rm hand}$ charge two units per operand bit at every
+table output for writing and advancing the receiving ports.
+At a join with $l$ left rows and $p$ pairs, add
+\[
+ (6W+5)l+2W(l+p).
+\]
+For each restored word, reading the fixed scratch and loading
+ports cost $4W$. Writing the marked word costs $2W+2$ and popping
+its marker costs three. The final term pays for port writes and
+advances during the outer and inner scans. The attachment charge
+already includes reading the source words. Use the group counts
+above, including groups with no seeds. On each subtree,
+\[
+ S_{\rm hand}+6E_{\rm out}
+ \le 8S_{\rm job}+S_{\rm attach}.
+\]
+Indeed every output row occupies at least $2+W$ bits, so its
+load costs at most twice its extent. Reserve six times the extent
+for a possible later rewrite as a left word. A join spends the
+left child's reserve once. Its attachment charge covers
+$2W(l+p)$, and the local job charge bounds the new output extent.
+These are charges on the execution. The reader never evaluates
+the subtree sums.
 
 \paragraph{Reading a group (unverified Lean draft).}
 Use the dimensions recovered by the scan. At insertion write the child row
@@ -4127,11 +4183,13 @@ is at most $D(K_b+d+10)2^A$. Thus it suffices to add
 The two field passes preserve these allowances. Include a further
 $3D(K_b+d+10)2^A$ for $S_{\rm ports}$ once before either walk.
 The coefficients are polynomial in $S_0$, so the same bound with
-a common enlarged degree covers both directions.
+a common enlarged degree covers both directions. Adding
+$S_{\rm hand}$ increases the previous total by at most a factor
+of nine including the original charges. Five more powers of
+$R\ge2$ suffice for both walks.
 The unit per visit leaves work unmeasured. The circuits assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
-other field transfers, storage of released entries and delivery to
-operand ports, remaining call stacks and reader buffers, physical operations
+other field transfers, remaining call stacks and reader buffers, physical operations
 on the other stacks, routing dimension words to writers, dispatch on
 decoded counts, indexed buffer access,
 other loop bounds, constructing the circuits for the decoded
@@ -4688,6 +4746,17 @@ units, giving 802,641,967 in array order and 802,779,805 in gap
 order before gates. The comparisons share the canonical minimizer,
 bit adder, operand replay and register operations.
 
+The direct table replay passed 1,600 nested cases and 11,200
+root queries, including 2,744 hits before the last row. In each
+order the replay read 1,983 rows. It charged 2,815,856 for table
+ports, 70,665 for restoring left words onto a stack and 23,520
+and 270,528 for left and right port loads. Adding 3,180,569
+gives 805,822,536 and 805,960,374 before gates, retaining the
+full drain allowance. All register traces and program bits agreed.
+This replay shares the insertion and comparison routines and
+uses parsed groups and a job list. It tests the table interface
+separately from the field reader.
+
 In a separate sign check, 338 synthetic child pairs with parallel
 occurrences or empty edge sets gave 2,450 codes. Of 552 successes,
 256 lost multiple ranks and 224 had negative sign. In 110 instances
@@ -4760,6 +4829,7 @@ selector generation, branch description generation and reading,
 the scratch tapes for list counts and returns, the waiting operand
 tape, the two local job stacks, the insertion tape, terminal scan,
 child attachment, group lengths, the two field passes, port delivery,
+direct transfers from the completed table stack,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
