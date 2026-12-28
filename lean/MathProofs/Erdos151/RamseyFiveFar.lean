@@ -53,8 +53,8 @@ theorem unused (h : Rows A L) (m : mass A univ = 256)
     have charge := spare_line h y
     rw [empty,mem_triple.mp tri] at charge
     exact ⟨tri,by omega⟩
-  have one : (distant A univ x).card ≤ 1 := card_le_one_iff.mpr fun {_ _} i j =>
-    unique_center h t p (center _ i) (center _ j)
+  have one : (distant A univ x).card ≤ 1 := card_le_one_iff.mpr fun {v w} i j =>
+    unique_center h t p (center v i) (center w j)
   omega
 
 theorem six_triples (h : Rows A L) (m : mass A univ = 256)

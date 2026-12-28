@@ -52,8 +52,7 @@ theorem matching41 (h : Rows A L) (m : mass A univ = 256)
   have split := TripleWalks.split_weight (w := fun z => extra (L z).card) A sub (by
     intro z i
     rw [eq] at i
-    rw [if_pos i,mem_triple.mp i]
-    rfl)
+    simp [i,mem_triple.mp i,extra])
   rw [Heavy.restrict_total,eq,links_self,Finset.sdiff_self] at split
   have empty : mass A ∅ = 0 := by simp [mass]
   rw [empty,add_zero] at split
