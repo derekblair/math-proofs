@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 77.** The [new drafts](#tranche-77-drafts) cover incident vertex covers, numerical bounds on both Hasse palettes and orientation at height at most two. See the [coordinator handoff](../../VERIFY-196.md#tranche-77-checks). The last completed library audit covers tranche 21. The TeX includes tranche 77 and the PDF remains at tranche 42.
+**PARTIAL and UNVERIFIED, tranche 78.** The [new drafts](#tranche-78-drafts) cover minimum palettes, forest quotients, component search and query costs. See the [coordinator handoff](../../VERIFY-196.md#tranche-78-checks) for the joint import fix. The last completed library audit covers tranche 21. The TeX includes tranche 78 and the PDF remains at tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -1607,3 +1607,50 @@ Use `HasseJump.Clique.Flat`. A nonempty rectangle at a link has a single orienta
 | [FlatQueries](../MathProofs/HasseJump/FlatQueries.lean) [FlatQueryTime](../MathProofs/HasseJump/FlatQueryTime.lean) | `same_walk` compares with the earlier orientation for every valid column. `vertices_eq` identifies the returned representative. `report_spec` gives the histogram, optimum and first list. `report_time` uses the compiler allowance at $k$ and `index_time` at $k+2$. `fpt` covers all five supplied-tape operations. |
 
 These results leave general minimum-palette discovery in fixed-parameter time and polynomial generation of the earlier sparse and signed packets for each fixed palette open. G2 still needs the joint audit against pinned PR #194.
+
+## Tranche 78 drafts
+
+**PARTIAL and UNVERIFIED.** See the [preprint](../../preprints/hasse-jump-treewidth/README.md#tranche-78-draft), [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-78-replays) and [handoff](../../VERIFY-196.md#tranche-78-checks). The [umbrella](../MathProofs/HasseJump.lean) imports 31 new modules. The [full audit](../HasseJumpAudit.lean) adds `SaturationAudit` with 232 pairs of declaration and axiom queries, seven examples and two execution blocks. Neither the focused audit nor the joint audit imports the new palette modules.
+
+### G4. Discovery without enumerating future matrices
+
+Use `HasseJump.Clique.Search.Saturated` unless otherwise indicated. For a trial palette $a$ write $H=n^2+3n+1$ and $V=(a+1)^n$. The target is loopless and, in the undirected mode, symmetric. At a union the two children may share occupied colours.
+
+| Sources | Proof obligation |
+|---|---|
+| [ExpressionSaturate](../MathProofs/HasseJump/ExpressionSaturate.lean) | `complete` adds all safe ordered rectangles of distinct colours and obtains exactly the induced graph. `reuse` shows that a replacement with this graph and the same partial colouring passes every previously compatible future. |
+| [ExpressionSaturateTable](../MathProofs/HasseJump/ExpressionSaturateTable.lean) [ExpressionSaturateExact](../MathProofs/HasseJump/ExpressionSaturateExact.lean) | `store` caps the result at $(1+a^2)H$. In `simulate` the future is an induction parameter. `attain` compares against each witness at the trial palette and `exact_iff` decides existence. |
+| [ExpressionRows](../MathProofs/HasseJump/ExpressionRows.lean) [ExpressionRowsCost](../MathProofs/HasseJump/ExpressionRowsCost.lean) | `Coded.paintRows` and `Coded.paintKey` expose just the colouring field. `shade_first` reads the digit. `paintRows_length` and `pts_paintRows` count and generate these rows without the matrix field. |
+| [ExpressionSaturateLinks](../MathProofs/HasseJump/ExpressionSaturateLinks.lean) [ExpressionSaturateRun](../MathProofs/HasseJump/ExpressionSaturateRun.lean) | `Numeric.allowed_eq` checks all ordered vertex pairs. `append_eq` accounts for the reversed postorder link block. `run_eq` and `trial_eq` reproduce the actual lists and the first shortest tie rule. |
+| [ExpressionSaturateCost](../MathProofs/HasseJump/ExpressionSaturateCost.lean) [ExpressionSaturateTrial](../MathProofs/HasseJump/ExpressionSaturateTrial.lean) | `Numeric.pts_step` charges a round. `run_size` bounds every intermediate bank. `trial_time` uses a single power pad for $V$ and includes writing the result. |
+| [ExpressionSaturateMinimum](../MathProofs/HasseJump/ExpressionSaturateMinimum.lean) [ExpressionSaturateTime](../MathProofs/HasseJump/ExpressionSaturateTime.lean) | `wins_iff` and `winner_eq` make the stopping palette the unrestricted minimum $k$. `spec` bounds witness length by $(1+k^2)$ times the shortest. `time` charges the scan and final tape in a polynomial in $(k+1)^n+n$. |
+
+### G4. Polynomial certification
+
+Use `HasseJump.Clique.Search.Woods`. The forest predicate is `ForestAfter (HasseAdj p.code.rel) ∅`. The order profiles compare both strict successor and strict predecessor sets.
+
+| Sources | Proof obligation |
+|---|---|
+| [ExpressionForestPeelRows](../MathProofs/HasseJump/ExpressionForestPeelRows.lean) [ExpressionForestPeelProof](../MathProofs/HasseJump/ExpressionForestPeelProof.lean) [ExpressionForestPeel](../MathProofs/HasseJump/ExpressionForestPeel.lean) | `leaf_iff` uses the original covers on surviving names. `suffix` gives a distinct list in which each vertex has at most one later neighbour. `passes_iff` characterizes forests. `pts_order` and `pts_passes` also cover early failure. |
+| [ExpressionForestTwig](../MathProofs/HasseJump/ExpressionForestTwig.lean) [ExpressionForestGraft](../MathProofs/HasseJump/ExpressionForestGraft.lean) | `Quiet` requires all original leaf colours to be one. No paint starts at zero and neither endpoint of a link is zero. `twig_spec` and `graft_spec` preserve the old graph and colours and add exactly the requested contact in five extra instructions. |
+| [ExpressionForestTape](../MathProofs/HasseJump/ExpressionForestTape.lean) [ExpressionForestRebuild](../MathProofs/HasseJump/ExpressionForestRebuild.lean) [ExpressionForestCost](../MathProofs/HasseJump/ExpressionForestCost.lean) | `expand_eq` implements grafting in postorder. `near_one` finds the parent in the restored list. `Built.isolate`, `Built.attach` and `rebuild` prove the invariant for every sparse suffix. `build_size` and `pts_build` bound the reverse fold. |
+| [ExpressionForestProfiles](../MathProofs/HasseJump/ExpressionForestProfiles.lean) [ExpressionForestExact](../MathProofs/HasseJump/ExpressionForestExact.lean) | `forest_eligible` passes to representatives. `forest_spec` expands the quotient and bounds the common three-colour tape by $5n+1$. `minimum` combines this with `Two.truncated`. `pts_ready` and `pts_choose` bound certificate testing and tape production. |
+
+### G4. Component search, query costs and a lower bound for explicit lists
+
+Use `HasseJump.Clique.Search.Saturated.Local`. Let $k_i$ be the local minimum. The requested size $s_i$ is zero when the fixed budget test succeeds or the quotient is a forest, and equals the local profile count otherwise. Both $W=\max_i(k_i+1)^{s_i}$ and $s=\max_i s_i$ default to zero. There are $n$ indices including unused ones.
+
+| Sources | Proof obligation |
+|---|---|
+| [ExpressionSaturateLocal](../MathProofs/HasseJump/ExpressionSaturateLocal.lean) [ExpressionSaturateAssembly](../MathProofs/HasseJump/ExpressionSaturateAssembly.lean) | `work_eq` computes the cost of each request. `solve_spec` restores the copies or uses the shortcut. `piece_width`, `colours_eq` and `spec` give a named minimum-palette presentation of the full order. |
+| [ExpressionSaturatePeak](../MathProofs/HasseJump/ExpressionSaturatePeak.lean) [ExpressionSaturateForest](../MathProofs/HasseJump/ExpressionSaturateForest.lean) | `collect` and `time` give time plus written size polynomial in $W+n$. `residual_bound` and `fpt` use $W\le(s+2)^s$. `eligible_part` embeds local representatives into the global quotient. `on_eligible` gives a polynomial bound and `chain_peak` gives $W\le1$ on chains. |
+| [ExpressionSaturateRows](../MathProofs/HasseJump/ExpressionSaturateRows.lean) [ExpressionSaturateWriter](../MathProofs/HasseJump/ExpressionSaturateWriter.lean) | `directory_length` gives the sum of the local row counts. `writer_iff` uses output depth in the reverse direction. `of_full` and `strict` compare with tranche 74 on chains. `by_palette` transfers the sufficient condition $W\le g(k)(n+1)^e$ to synthesis. |
+| [ExpressionSaturateAllowance](../MathProofs/HasseJump/ExpressionSaturateAllowance.lean) [ExpressionSaturateQueries](../MathProofs/HasseJump/ExpressionSaturateQueries.lean) | `global_bulk` bounds $(k+1)^{k-1}$ by $W+6^4 2^{25}+16$. `compiler_bound` absorbs the allowance at $4k+j$ for $j\le2$. `report_spec`, `same_list`, `report_time` and `indexing_time` include orientation and the unweighted slot queries after expansion. |
+| [ExpressionSaturateGuard](../MathProofs/HasseJump/ExpressionSaturateGuard.lean) | `ready_eq` eliminates the redundant spread check from the certificate condition. `same_residual` and `bounds` compare both modes with $W_U\le W_D\le W_U^3$. |
+| [ExpressionSaturatePentagon](../MathProofs/HasseJump/ExpressionSaturatePentagon.lean) [ExpressionSaturateCycle](../MathProofs/HasseJump/ExpressionSaturateCycle.lean) [ExpressionSaturateObstruction](../MathProofs/HasseJump/ExpressionSaturateObstruction.lean) | In `Saturated.Pentagon`, `tail t` removes just $(1,2),(1,3)$ from a chain of $t+5$ vertices. `bounded`, `size`, `whole` and `unresolved` give a single unresolved component with that many profiles and palette at most five. `long` gives at least $4^{t+5}$ rows. `obstruction` and `no_writer` exclude FPT emission of this directory on the tree machine. |
+
+The general fixed-parameter question for returning one minimum-palette tape is open. The three-colour pentagon construction appears in the paper and finite replay. The Lean source uses the five-colour sweep bound. Earlier signed and sparse packet questions remain separate.
+
+### G2. Joint audit routing
+
+The [joint helper](../../research/reports/2026-11-29-hasse-jump-treewidth/check_jump_star.py) checks the order of all 27 proof files against [JumpStarAudit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean). Its default path reads only source. For the coordinator run it creates one fresh package root with current HasseJump and HasseTreedepth and the pinned HasseStarForest. It compares the sweep inventory and explicit axiom reports before the kernel replay. The actual joint verification is pending.

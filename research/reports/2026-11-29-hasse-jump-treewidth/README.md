@@ -1,6 +1,6 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 77 · PARTIAL and UNVERIFIED.** The [five new replays](#tranche-77-replays) passed on nibbles. The [proof map](../../../lean/docs/hasse-jump.md#tranche-77-drafts) covers incident covers, cut bounds and orientation at height two. The last completed library audit covers tranche 21. The [TeX](../../../preprints/hasse-jump-treewidth/paper.tex) includes tranche 77. The [PDF](../../../preprints/hasse-jump-treewidth/paper.pdf) remains the 56-page tranche 42 render. The [handoff to bakkie](../../../VERIFY-196.md#tranche-77-checks) covers the fresh build, audits, kernel replays and paper render.
+**Tranche 78 · PARTIAL and UNVERIFIED.** The [four new replays](#tranche-78-replays) passed on nibbles. The [proof map](../../../lean/docs/hasse-jump.md#tranche-78-drafts) covers the reduced palette tables, forest certificates, query costs and a limit on explicit output. The last completed library audit covers tranche 21. The [TeX](../../../preprints/hasse-jump-treewidth/paper.tex) includes tranche 78. The [PDF](../../../preprints/hasse-jump-treewidth/paper.pdf) remains the 56-page tranche 42 render. The [handoff to bakkie](../../../VERIFY-196.md#tranche-78-checks) covers the fresh build, audits, kernel replays and paper render.
 
 The [joint audit](JumpStarAudit.lean) uses PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. Compile the 27 joint proof modules before the audit, inserting [JumpStarDistinct](JumpStarDistinct.lean) immediately after [JumpStarCalls](JumpStarCalls.lean) in the tranche 73 order. The original research note and earlier verification records below describe their respective stages.
 
@@ -1011,3 +1011,28 @@ The [local replay](jump_cut_local_replay.py) combines the quotient intervals acr
 ### G4. Link orientations
 
 The [height-two replay](jump_flat_orientation_replay.py) checks both outside row partitions, the optimizing splits and the two cut minima on 946 labelled orders through five vertices and 28,423 cuts. The independent shortest-expression oracle made 315 feasibility tests, 105 comparisons of minimum palettes and 191 comparisons of shortest lengths. The interpreter checked 13,338 tapes including the exhaustive two-colour cases through two vertices and five instructions, redundant and overlapping rectangles, and reversed links on the earlier grid orders. A three-element chain exhibits failure at height three. Swapping the operands of the last link gives two outgoing covers from the middle, and the least palettes differ.
+
+## Tranche 78 replays
+
+**PARTIAL and UNVERIFIED.** The [Lean map](../../../lean/docs/hasse-jump.md#tranche-78-drafts), [preprint](../../../preprints/hasse-jump-treewidth/README.md#tranche-78-draft) and [verification record](../../../VERIFY-196.md#tranche-78-checks) distinguish finite checks from the pending build. Run from this directory with assertions enabled.
+
+```bash
+python3 -B -u jump_saturate_palette_replay.py
+python3 -B -u jump_forest_palette_replay.py
+python3 -B -u jump_saturate_assembly_replay.py
+python3 -B -u jump_saturate_obstruction_replay.py
+python3 -B check_jump_star.py
+```
+
+| Check | Finite evidence |
+|---|---|
+| [Partial colourings](jump_saturate_palette_replay.py) | All 243 labelled orders through four vertices, both modes. The concrete coloured-graph closure and the new table agree on 486 minima across 1,706 trials, 109,048 keys, 92,834 retained witnesses and 41,512 completable proper subgraphs. Literal ordered pools through three vertices compare 157,360 candidates over 410 rounds. |
+| [Forest quotients](jump_forest_palette_replay.py) | Among 4,474 labelled orders through five vertices, 3,306 are Hasse forests and another 688 pass on the quotient. All 7,988 expanded readings passed. There were 486 direct minimum comparisons and 7,502 two-colour tests. The shortcut improved the old palette in 2,848 readings. The 59 extra controls reach 192 vertices. |
+| [Component assembly](jump_saturate_assembly_replay.py) | 486 direct whole-order comparisons through four vertices and 28 further readings through 91 vertices, including six mixtures of certified and searched pieces. In the controls 30 pieces took the exponential branch and 14 required expansion afterwards. The largest search had 4,096 rows on six representatives. |
+| [Directory obstruction](jump_saturate_obstruction_replay.py) | 26,569 pairs of certificate tests across 4,474 labelled orders. There were 480 orders with nonzero residual. Both readings passed on 17 pentagon tails through 128 vertices. Additional arithmetic checks covered 384 compiler bounds and 20 growth thresholds. |
+
+**Controls.** The first replay retains both a shared-colour success and an incomplete rectangle. It checks a three-instruction tape on the empty two-colour trial and a 60-instruction witness at the undirected pentagon minimum of three. The forest replay tests both directions of insertion, cycles and a scrambling that lowers the palette from 97 to three. In the mixed tests, the pentagon with duplicated profiles still contributes only $4^5$ rows. Attaching a pendant vertex raises this to $4^6$.
+
+**Growing tail.** Delete only comparisons $(1,2)$ and $(1,3)$ from the naturally ordered $N=t+5$ points starting at zero. The original five vertices form a cycle, all profiles differ and the sweep spread is three. The replay checks both the sweep on five colours and the explicit three-colour tape of length $15+5t$. Restriction to the path on $0,2,3,4$ excludes two colours. The exact row count $4^N+N-1$ follows by arithmetic including unused indices. The large directories are never allocated. The source lower bound needs only the five-colour upper bound. This example rules out fixed-parameter time for the explicit directory on the tree machine. It leaves discovery of one minimum-palette tape open.
+
+**Joint verification.** The [helper](check_jump_star.py) checks the pinned toolchain, manifest, dependency order and module counts. Its default mode reads source only. Lean resolves a module through the first search root containing the top package. Separate roots both named `MathProofs` can therefore hide the companion. The [bakkie command](../../../VERIFY-196.md#tranche-78-checks) uses a private root containing current HasseJump and HasseTreedepth and pinned HasseStarForest. Only a fresh run with input build logs, a successful joint audit and kernel replay can establish verification.
