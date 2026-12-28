@@ -2,6 +2,28 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 79 · PARTIAL · Lean UNVERIFIED
+
+[Sections 520–529](../../preprints/erdos151-h13/paper.md) and the [supplement](../../preprints/erdos151-h13/active-transfers.tex) exclude the last three sparse combinations with five blanks and 23 private vertices. Both PDFs cover §403 and await coordinator rebuilds. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and the two-small-vertex extension remain written.
+
+### Four Lean hypotheses after tranche 79
+
+[RamseyFullSideLimits](../MathProofs/Erdos151/RamseyFullSideLimits.lean) states `Erdos151.bound_from_full_side_limits` for K₄-free hosts of order at least 63 satisfying H13. All four tests and general Erdős #151 remain open. The [finite checks](../../preprints/erdos151-h13/checks/README.md#three-full-groups-at-five-blanks) passed. The [coordinator audit](../../VERIFY-179.md#pending-coordinator-verification-for-tranche-79) is pending.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches of §255 remain external. |
+| 126–130, long | `MarkSums.SparseAfterFullSide` | 1,381 combinations in source, 1,375 with §§263–264. |
+| 131 | `MarkSums.EndpointAfterQuadReach` | 30 entries in `reach131` with `Full39Shape`, or 28 with §§192–195. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three entries. |
+
+### How the five-blank bound enters the test
+
+1. [Frame](../MathProofs/Erdos151/RamseyFullSideFrame.lean) numbers the blanks along two disjoint edges and an isolated vertex. [Masks](../MathProofs/Erdos151/RamseyFullSideMasks.lean) codes independent blank sets. [Layout](../MathProofs/Erdos151/RamseyFullSideLayout.lean) sorts the four neighborhoods in a full group with multiplicity. [Hall](../MathProofs/Erdos151/RamseyFullSideHall.lean) proves the necessary coverage inequality for every independent set of blanks.
+2. [Columns](../MathProofs/Erdos151/RamseyFullSideColumns.lean) and [Check](../MathProofs/Erdos151/RamseyFullSideCheck.lean) use `decide +kernel` for the lists of six and sixty patterns and the 2,376 joint cases. [Deletion](../MathProofs/Erdos151/RamseyFullSideDeletion.lean) rules out a surviving blank of degree above four. [Found](../MathProofs/Erdos151/RamseyFullSideFound.lean) and [Witness](../MathProofs/Erdos151/RamseyFullSideWitness.lean) extract an independent six from four fixed vertices and a triangle-free triple.
+3. [Obstruction](../MathProofs/Erdos151/RamseyFullSideObstruction.lean) combines the two checks. [Budget](../MathProofs/Erdos151/RamseyFullSideBudget.lean) shows that any positive vertex missing the mark with three private vertices must see a blank. There is room for at most one such vertex.
+4. [FullSide.exclude41](../MathProofs/Erdos151/RamseyFullSide41.lean) uses an isolated triple and the spare degrees. [FullSide.exclude40](../MathProofs/Erdos151/RamseyFullSide40.lean) treats the double on and off the reserved row. The resulting `MarkSums.five_full_side` bounds p by 22 at t = 5. `SparseAfterFullSide.reduce` retains the preceding restrictions and supplies this bound for every long layer in the sparse interval.
+
 ## Tranche 78 · PARTIAL · Lean UNVERIFIED
 
 [Sections 508–519](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) extend the private bound at five blanks and forty incidences through 129 edges. Both PDFs cover §403 and await coordinator rebuilds. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and the two-small-vertex extension remain written.

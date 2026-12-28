@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 258 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 263 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 78 · PARTIAL · Lean UNVERIFIED.** There are **1,384** scalar combinations at 126–130 edges in the long-row source, or **1,378** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-78) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §519.
+**Tranche 79 · PARTIAL · Lean UNVERIFIED.** There are **1,381** scalar combinations at 126–130 edges in the long-row source, or **1,375** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-79) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §529.
+
+## Five blanks in the sparse long test
+
+At 126–130 edges, [§§520–529](paper.md) bound the private count by 22 whenever five vertices are blank. This excludes (5,23,41) at 129 and 130 edges and (5,23,40) at 130 edges. A triple missing the blanks on three full private groups would give [a graph of order seventeen](../../lean/MathProofs/Erdos151/RamseyFullSideObstruction.lean) with independence number at most five. Its 2,376 possible contact patterns all fail.
+
+Reserving [the row with three private vertices](../../lean/MathProofs/Erdos151/RamseyFullSideBudget.lean) then forces all but one positive label to share a mark. This leaves too little edge weight for the restoration inequalities. See the [conditional theorem](../../lean/MathProofs/Erdos151/RamseyFullSideLimits.lean), [two independent checks](checks/README.md#three-full-groups-at-five-blanks) and [verification record](../../VERIFY-179.md#tranche-79-2026-12-28).
 
 ## Five blanks through 129 edges
 
