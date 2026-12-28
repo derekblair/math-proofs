@@ -42,7 +42,7 @@ theorem vote_bound (n r : ℕ) : voteRow n r ≤ vote (bits n) (bits r) := by
     (Nat.add_le_add_right (Nat.add_le_add_right (double_digits r) _) _)
   have hk : Cache.bits (limit (Fin n)) ≤ bits n+1 := limit_digits n
   have hb := ballot_bound n r
-  unfold voteRow vote keyFee
+  unfold voteRow vote Cache.Slots.keyFee
   gcongr
 
 end DyadicRank.MomentWidth

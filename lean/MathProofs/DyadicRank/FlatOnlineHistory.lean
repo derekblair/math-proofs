@@ -22,7 +22,7 @@ theorem history (ops : List Op) (ho : positive ops) :
   obtain ⟨a,g⟩ := he
   change (drive initialState ops).1.slots = max 0 (need start ops).1 at hm
   change (drive initialState ops).1.bits = max 0 (need start ops).2 at hc
-  rw [Nat.zero_max] at hm hc
+  rw [max_eq_right (Nat.zero_le _)] at hm hc
   have hs := g.size
   rw [hm,hc] at hs
   obtain ⟨hp,hk⟩ := initial_valid.cost ho (need start ops).1 (need start ops).2

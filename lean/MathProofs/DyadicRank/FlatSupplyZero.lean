@@ -25,7 +25,7 @@ theorem from_empty {t : ℕ} (r : Reached (empty A) (stop k m c) b t) :
   have hz : ∀ i < b.data.size, b.data[i]? = some (narrow 1 0) :=
     fun i hi => r.ext.fresh i (Nat.zero_le _) hi
   have hd : k+m*cursorWidth c ≤ b.data.size := (Nat.le_add_right _ c).trans hs
-  exact ⟨by simpa only [Nat.zero_max] using r.sized (empty_sized A),
+  exact ⟨by simpa only [max_eq_right (Nat.zero_le _)] using r.sized (empty_sized A),
     ⟨(boot_spec m c).1,zero_slice hd hz,zero_slice (k := base k m c) (n := c) hs hz⟩⟩
 
 def obtainBank (b : Memory A) (k m c : ℕ) : (Option (Word A) × Memory A) × ℕ :=
