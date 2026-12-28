@@ -53,7 +53,7 @@ theorem row_size (p : ℕ) (b : Bool) (f : Fin n → Fin n) :
   simp only [sum_const,card_univ,Fintype.card_fin,Nat.nsmul_eq_mul]
   <;> ring
 
-theorem prelude (C : Maps n) (p : ℕ) : (∑ a, (sums C p a).size) = 8*n := by
+theorem sums_size (C : Maps n) (p : ℕ) : (∑ a, (sums C p a).size) = 8*n := by
   have h (b : Bool) : (∑ i, (sums C p (b,i)).size) = 4*n := by
     cases b
     · exact row_size p false C.left

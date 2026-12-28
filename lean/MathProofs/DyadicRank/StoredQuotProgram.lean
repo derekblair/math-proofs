@@ -36,7 +36,7 @@ theorem generate_spec (N : Input n) (p : ℕ) :
   obtain ⟨hs,he,hk⟩ := StoredBind.program_spec (sums C p) (main N C p)
     (sums_simple C p) (simple N C p)
   refine ⟨hs,hk,he.trans_le ?_⟩
-  rw [prelude]
+  rw [sums_size]
   exact (Nat.add_le_add_right (Nat.add_le_add_right (main_size N C p) _) _).trans_eq
     (by unfold bound C; ring)
 
