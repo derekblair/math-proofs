@@ -15856,4 +15856,189 @@ addressing, arithmetic, wiring and control. The
 coordinator still needs to build, audit axioms,
 replay the kernel checks and regenerate the PDF.
 \endgroup
+
+\page{Finding the blocks without changing the order}
+\begingroup\small
+Section 321 moved the bipartite blocks across the
+root. We can still recognize them using the full
+rows. Use raw lists $N$ with support rows $S_x$.
+For the structural statements assume symmetric
+support. Neither list multiplicities nor the order
+of entries have to agree.
+
+\head{Two scans.}
+Give $x$ its canonical open row name from
+Section 250. Names agree exactly on equality of
+$S_x$. Set $u_x=1$ if the names in $N(x)$ all
+agree. Test against the first occurrence when
+the list is nonempty. An empty list passes.
+Next put
+\[
+ f(x)=0\quad\Longleftrightarrow\quad
+ u_x=1\ \text{ and }\ u_y=1\text{ for every }y\in S_x.
+\]
+The first side includes the isolates.
+No component traversal is required.
+
+\head{Closure.}
+Suppose $f(x)=0$ and $y\in S_x$. We know $u_y=1$.
+Every $z\in S_y$ has $S_z=S_x$, since $x\in S_y$.
+Then $u_z=u_x=1$, so $f(y)=0$. Applying this
+in both directions proves closure. If two rows
+on side zero meet at $a$, their owners belong
+to $S_a$ and $u_a=1$, so the rows coincide.
+On a loopless graph each nontrivial component
+on this side is therefore complete bipartite.
+Indeed the neighbours of $x$ share the row of
+$y$, and all neighbours of $y$ share that of $x$.
+These two sets are disjoint by looplessness.
+
+\head{Maximality.}
+Call $g$ eligible when it is closed and the rows
+on its zero side are equal or disjoint.
+If $g(x)=0$, any two neighbours of $x$ are on
+that side and have $x$ in common. Thus $u_x=1$,
+and the same argument applies to each neighbour.
+Hence $f(x)=0$. Theorems \code{eligible} and
+\code{maximum} give the largest such zero side.
+\endgroup
+
+\page{The residual is independent of earlier removals}
+\begingroup\small
+Write $N_b(g)$ for the raw input retaining exactly
+the rows of colour $b$ and replacing every other
+list by the empty list. Keep the same vertices,
+weights and order. Write $P=N_0(f)$, $R=N_1(f)$.
+Here $R$ denotes a list input. We write
+$\mathcal R$ for the keyed mass of Section 278.
+
+\head{A fixed point.}
+Suppose we first remove the zero side of any
+eligible $g$. On the retained side every list
+and every neighbour's list stays unchanged.
+Thus the test of equality of row names gives
+the same answers, even if the actual identifiers
+change. Both scans agree on that side. The deleted
+vertices have empty rows and pass both tests. They
+already had $f(x)=0$ by maximality. Recomputing
+the classifier gives exactly $f$, so the final
+residual is $R$ down to the order and repetitions
+of the lists. Taking $g=f$ proves idempotence.
+
+\head{Local witnesses.}
+Write $D_x$ if some $a,b\in S_x$ and $v\in S_a$
+satisfy $v\notin S_b$. This is equivalent to failure
+of $u_x$. For arbitrary directed inputs the residual
+equals the input if and only if every nonempty row
+$x$ satisfies
+\[
+             D_x\quad\text{or}\quad
+             D_a\text{ for some }a\in S_x .
+\]
+Theorems \code{blocked\_iff} and \code{exhausted}
+give this condition and its application to $R$
+for symmetric support.
+
+\head{Every rectangle.}
+By maximality $R$ results from $N_1(g)$ by
+zeroing rows. Multiplication on the left by the
+same diagonal mask works on every zero-extended
+rectangle. Hence each directed cut rank of $R$
+is at most its counterpart for $N_1(g)$.
+Since $f$ itself is eligible, $R$ has all sibling
+ranks at most $d$ precisely when some eligible
+colouring achieves that bound in the given order.
+\endgroup
+
+\page{Three columns in the future answer}
+\begingroup\small
+Set $h=\lceil\log_2(n+1)\rceil$, $B=nh$,
+$k=2+p$, $b=1+\lceil\log_2((nM)^k+1)\rceil$
+and $Y=knb$. The new writer probes $B$ cells
+before discovering names. On a tape of length
+$v<B$ the probe alone refuses after $3v+1$
+operations.
+
+\head{Round trips.}
+On a fit, form canonical labels on the original
+support by the two transposes and dictionary
+passes. Use the left map. Write $n$ names in
+$h$ bits apiece from address zero and sample the
+result. Run the first scan on the decoded names.
+Write and sample its $n$ flags from address zero.
+Run the second scan on those decoded flags. Write
+and sample the $n$ colours from the same address.
+Use the colours read back and the tape left by the
+last pass. Each write and sample restores the head
+and leaves the suffix beyond its column intact.
+All three readbacks are exact by \code{scan\_spec}.
+
+\head{Physical traffic.}
+The probe costs $3B+1$. The three exchanges cost
+$6B+12n$ in the cell model. Their combined cost
+with the probe is
+\[
+                 9B+12n+1\le(n+1)(9h+13).
+\]
+We have $n\le B$, including $n=0$. For $M\ge1$,
+$n\le(nM)^k$ gives $h\le b-1$. Thus $B\le Y$.
+The front uses no additional cells beyond the
+future answer. A subsequent refusal can leave
+these writes in place. The initial prime bank is
+allowed to start from arbitrary bits.
+
+This accounts for the tape crossings. The
+staged columns and decoded arrays use logical
+storage. The scan still uses indexed neighbour
+lookups, and this estimate does not supply physical
+random access to the dictionaries.
+\endgroup
+
+\page{One call or two after the scans}
+\begingroup\small
+Use loopless lists, $p>0$ and signed weights
+bounded by $M\ge1$. Test $f$ for closure on the
+raw arcs. Also test whether each colour contains
+a nonempty row. Use Section 315 on $P,R$ in that
+order exactly when all tests pass. Otherwise call
+the five-way writer once on $N$. This rule handles
+asymmetric lists. On closure with an idle side,
+one of the two inputs already equals $N$.
+
+\head{Capacity.}
+Write $C_5(A)$ for the five-way request,
+$Z_5(A)=n+1+e(A)+L(A)$ for its coefficient and
+$L$ for the five-way minimum of Section 316. Use
+\[
+\begin{array}{c|c|c}
+ & C & Z\\ \hline
+ \text{pair} & \max(C_5(P),Y+C_5(R)) & Z_5(P)+Z_5(R)\\
+ \text{single} & C_5(N) & Z_5(N).
+\end{array}
+\]
+The front fits whenever $C$ does. On a pair, the
+second call starts at $Y$ on the tape left by the
+first. For seed length $S$ the required seed reach
+is $Y+S$ on a pair and $S$ otherwise. The request
+is the maximum of this reach and the write boundary
+including the answer. Admission is exactly $C\le v$.
+Every admitted reply reads back all $kn$ signed pins
+and preserves the original suffix from $C$.
+
+\head{Charge.}
+Use $\rho_5$ and $P_{\rm io}$ for the five-way rate
+and the input/output rate of Section 316, and
+$\sigma(h)=\code{MomentRediscover.surcharge}(h)$.
+The statement \code{MomentPeel.run\_spec} gives
+$\text{charge}+C\le Z\rho$ on every tape, where
+\[
+ \rho=\rho_5+15P_{\rm io}+k+\sigma(h)
+             +(12+k)(3h+3)+9h+13.
+\]
+Discovery fits in the surcharge. The next term
+allows logical lookups for both scans, row and
+arc tests, restrictions and switches. Since
+$Z\ge n+1+e(N)$, Section 325 covers the remaining
+physical traffic even on an early refusal.
+\endgroup
 \end{document}
