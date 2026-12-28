@@ -106,8 +106,18 @@ physical machine.
 | `ea6296fa0b`, `1d3ca6fd32` | Verification notes and explicit payload port names |
 | `4dd2875342`, `261bcb40a2` | Restored table passes, callback order, scheduled work and replay |
 | `eca141b0ef`, `16a03bb84a`, `3e748b8e2e` | Reports, combined producer check and simplification of the pulse proof |
+| `829808fc97` | Combined replay results in the paper and both reports |
 
 ### Finite checks on nibbles
+
+**All 81 driver programs exited zero with Python bytecode disabled.**
+The 76 earlier scripts ran sequentially in driver order and are
+unchanged from `e1bf79c81e06`. The five new scripts ran in a
+separate sequence. After connecting table delivery to the serial
+filters, the final versions of the inspection, complete load and
+serial filter scripts also passed separately. The last earlier
+producer replay again counted 215 pairs, 27,271 proposal visits
+and 107,748 units for compatibility from staged payloads.
 
 | Replay | Observations |
 |---|---|
