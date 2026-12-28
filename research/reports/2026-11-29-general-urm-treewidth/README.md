@@ -1348,7 +1348,8 @@ a new row above the stop. Rewind the saved prefix in either case.
 The invariant includes arbitrary bits below the table and permits
 repeated keys.
 
-Only the node stop [drains](URMIndexDrain.lean) the whole table.
+The reference reader [drains](URMIndexDrain.lean) the whole table
+at the node stop. The stack reader below uses this as an allowance.
 [Local assembly](URMIndexGather.lean) returns the original result
 and job price, the untouched suffix and the additional cost.
 The [extent](URMIndexExtent.lean) above the stop is bounded by
@@ -1431,6 +1432,38 @@ bit and one write and advance per port. The [named reader](URMFusedInput.lean)
 and [solver](URMFusedSolver.lean) keep the suffix, optimum,
 histogram and index maps. The [two bounds](URMFusedTotal.lean)
 pay for port delivery once, assuming the layout for each field.
+
+### Passing the marked table directly to the parent (PARTIAL, Lean UNVERIFIED)
+
+The [job loop](URMHandoffStop.lean) returns its insertion stack.
+A [pop](URMHandoffPop.lean) supplies one key and one fixed word.
+The [consumer](URMHandoffFold.lean) can stop immediately after
+that word, as the [terminal scan](URMHandoffRoot.lean) does on
+the first equal key. A [unary group](URMHandoffUnary.lean)
+uses one operand directly. At a join [save](URMHandoffBranches.lean)
+the left operands on the waiting tape, visit the right child,
+then [recover](URMHandoffRestore.lean) the left words in reverse
+order onto another marked stack. The first left word is on top.
+The [outer loop](URMHandoffJoin.lean) takes one such word per
+group. It reuses the right scan and rewind.
+
+The [insertion invariant](URMHandoffShape.lean) and
+[transition invariant](URMHandoffInvariant.lean) give complete
+tables with a final stop. [Every observation](URMHandoffSample.lean)
+agrees after projecting the stack to the reference list. On a
+generated description the [final bits](URMHandoffExact.lean)
+encode the ordered root table exactly. Including its stop this
+uses at most $S_{\rm job}+1$ bits. The two [operand stacks](URMHandoffSpace.lean)
+fit within the two child extents, excluding fixed ports and scratch.
+
+The [transfer charge](URMHandoffCost.lean) pays for port writes,
+advances and the left stack rewrite. The [subtree bound](URMHandoffTree.lean)
+is $S_{\rm hand}+6E_{\rm out}\le 8S_{\rm job}+S_{\rm attach}$.
+The [reader](URMHandoffInput.lean) uses the new [terminal link](URMHandoffLink.lean).
+Its [solver](URMHandoffSolver.lean) gives the same optimum, counts,
+suffix and inverse maps under the existing hypotheses. The
+[named allowance](URMHandoffBudget.lean) applies once before
+[either walk](URMHandoffTotal.lean).
 
 ### Generating rank codes in order (PARTIAL, Lean UNVERIFIED)
 
@@ -1710,8 +1743,7 @@ for both walks. The [signed report](SIGNED-COUNTING.md)
 gives the formulas.
 
 The full bit-time proof remains written only. Open costs include
-other field transfers, storing released entries, delivering
-operand words to ports, physical access to other stacks and remaining reader buffers,
+other field transfers, physical access to other stacks and remaining reader buffers,
 routing dimension words, dispatch on decoded counts,
 indexed buffer access, other list and call stack operations, constructing circuits for decoded dimensions,
 wiring and fan-out. Other loops, routing inputs, local values,
@@ -1720,7 +1752,7 @@ also need bit implementations and bounds.
 The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
 includes the stack writer, scratch tapes, waiting tape, local job
 stacks, insertion tape, terminal scan, child attachment, streaming
-field passes, port costs and the full-plan sign comparison. The
+field passes, direct table transfers, port costs and the full-plan sign comparison. The
 coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending.
 
@@ -1918,6 +1950,14 @@ bits gives 802,641,967 and 802,779,805 before gates. The
 coefficients. They all matched, including 29,702 negative
 projections. The [signed report](SIGNED-COUNTING.md) details
 the operations shared with the reference.
+
+The [direct table replay](urm-handoff-audit.py) passed 1,600
+nested cases and 11,200 root probes. On each traversal order
+the reader popped 1,983 rows. The two traces still agreed on
+the probes, register events and all 2,535,957 program bits.
+The additional 3,180,569 units bring the totals before gates
+to 805,822,536 and 805,960,374. This check uses parsed groups
+and a job list to isolate transfers from the table.
 
 Each run of 2,160 groups used 183,277,032 gates. Counting the
 enables took 33,935, advancing the counter 10,368,854, admission

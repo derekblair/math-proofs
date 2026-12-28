@@ -2347,6 +2347,76 @@ L_{\rm desc}=2D+H_{\rm desc}+T_{\rm dim}+P,\qquad
 S_{\rm ports}=L_{\rm desc}+2P\le 3L_{\rm desc}.
 $$
 
+### Transferring a completed table (PARTIAL, Lean UNVERIFIED)
+
+Leave the table on its [insertion stack](URMHandoffStop.lean)
+when the program reaches its stop. An operand instruction leaves
+the bits alone. Search returns the encoding of the updated table
+with its old stop. Thus [complete rows](URMHandoffShape.lean)
+are available at each return even though the loop carries only
+bits. [Reading a row](URMHandoffPop.lean) removes a one, reverses
+the marked key twice and loads a fixed word. A consumer receives
+the same entry as the head of the reference drain. The remaining
+bits decode to its tail. Induct on the initial bit length to
+[iterate this step](URMHandoffFold.lean) with an arbitrary
+accumulator and an early exit. On a root hit the
+[terminal search](URMHandoffRoot.lean) needs no further rows.
+Reserve the [full traversal price](URMHandoffReserve.lean) at
+the writer's stop. This is an observation of the completed stack.
+No control decision uses it.
+
+For a [unary return](URMHandoffUnary.lean) consume one word
+per group. A [left return](URMHandoffBranches.lean) writes the
+waiting tape directly. On the right return, [pop](URMHandoffRestore.lean)
+each saved word into fixed scratch, load its ports and write the
+word to a fresh stack followed by a one. The last word arrives
+first, so the first word and its leading marker are on top in
+pop order. With $l$ left words these bits occupy exactly
+$l(1+W)$ cells, one fewer than the waiting block. Stage the
+right words directly from the completed right table. The
+[two operand stacks](URMHandoffSpace.lean) fit above the old
+table stops, excluding the fixed fields and job bank.
+
+The [join reader](URMHandoffJoin.lean) pops the next left word
+before the inner groups. Rewinding the right words restores the
+same suffix and bank as in the earlier group reader. Both uses
+of the [field loop](URMHandoffFields.lean) agree on every
+accumulator update. Compare [states](URMHandoffState.lean) by
+draining their tables only in the specification. Each
+[transition](URMHandoffStep.lean) commutes with this comparison,
+so [every finite observation](URMHandoffSample.lean) agrees,
+including on a short input. This compares two versions of the
+streaming reader. The earlier comparison with paired jobs still
+requires aligned fields. The [stack invariant](URMHandoffInvariant.lean)
+then gives the [exact final encoding](URMHandoffExact.lean) on
+a generated description with enough steps. It includes the final
+stop, has no trailing bits and occupies at most $S_{\rm job}+1$
+cells. [Sealing](URMHandoffLink.lean) uses the clock and operand
+of the same run.
+
+Count two units per operand bit at all table outputs, even if
+the root stops early. These pay for a write and advance at the
+receiving port. For $l$ left operands and $p$ pairs add
+$(6W+5)l+2W(l+p)$ at a join. For each left word the scratch
+read and port load cost $4W$, writing the marked word costs
+$2(W+1)$, and reading, advancing and testing the marker cost
+three. The final term pays for port loads in both group loops.
+The [local inequalities](URMHandoffCost.lean) use actual group
+counts including empty seed lists. With $S_{\rm hand}$ the sum
+of these charges, the [subtree induction](URMHandoffTree.lean)
+gives
+
+$$
+S_{\rm hand}+6E_{\rm out}\le 8S_{\rm job}+S_{\rm attach}.
+$$
+
+Every row occupies at least $W+2$ bits, enough at rate two for
+the output ports and at rate six for the possible left rewrite.
+Use the left reserve once at the join. The earlier attachment
+price covers the group term in this inequality. The node's
+local job price bounds the new extent. The program never needs
+to compute this structural sum.
+
 ### Generating and testing rank codes (PARTIAL, Lean UNVERIFIED)
 
 Let $p$ count the pins of a proposal, $h$ its padded length and
@@ -2655,10 +2725,16 @@ sum. The [delivery allowance](URMFusedBudget.lean) is at most
 $3D(K_b+d+10)2^A$. Its coefficient uses the same five dimensions.
 [Both walks](URMFusedTotal.lean) pay this additional term just once.
 
+The [direct reader](URMHandoffInput.lean) preserves the guard,
+program, suffix and all previous counters. Its
+[solver](URMHandoffSolver.lean) uses the same hypotheses.
+The [extra charge](URMHandoffBudget.lean) increases the total
+to at most nine times the previous bound. [Both directions](URMHandoffTotal.lean)
+therefore fit the same form with five more powers of $R$.
+
 A unit per visit remains. The counts assume free constants,
 fixed port layouts and wiring. Open costs include other field
-transfers, delivery of operands to ports, storage of released
-entries, remaining reader buffers, physical access to the other stacks,
+transfers, remaining reader buffers, physical access to the other stacks,
 routing dimension words to writers, dispatch and circuit construction for decoded dimensions,
 implementing the remaining lists and call stacks, other branches and recursion bounds,
 routing other inputs, local values, the remaining constant banks,
@@ -2667,7 +2743,7 @@ full bit-time proof remains written only. The
 [paper source](../../../preprints/general-urm-treewidth/paper.tex)
 includes the stack writer, return loop, waiting tape, local job stacks,
 insertion tape, terminal scan, child attachment, streaming field
-readers, port charges and canonical sign recount through indexing.
+readers, direct table transfers, port charges and canonical sign recount through indexing.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
@@ -2981,6 +3057,30 @@ $152{,}043=258+8{,}670+5{,}723+73{,}605+63{,}787$ counts arity,
 header, dimension, row data and seed bits. Thus $S_{\rm ports}$
 adds 426,827 to give 802,641,967 in array order and 802,779,805
 in gap order before gates.
+
+The [direct table audit](urm-handoff-audit.py) used widths
+0, 1, 2 and 9 in 1,600 nested cases with arbitrary trailing
+bits. Among 11,200 root probes, 2,744 hit before the last row
+and 560 hit a repeated key. For each order of the 13 trees,
+the reader popped 1,983 rows and 116 final stops. Thirteen
+terminal hits left the last stops unread. These pops took
+1,644,996 reads, 155,324 writes, 1,800,320 moves and 161,389
+tests. The full drain allowance already covers them.
+
+| Extra operation | Units per order |
+|---|---:|
+| Load table words into ports | 2,815,856 |
+| Restore left words and handle markers | 70,665 |
+| Load left ports | 23,520 |
+| Load right ports | 270,528 |
+| Total | 3,180,569 |
+
+The totals before gates become 805,822,536 in array order and
+805,960,374 in gap order. The register and probe traces, clocks,
+gate counts and 2,535,957 program bits all agreed. This replay
+shares the operand codec, insertion, right scan, root comparison
+and producer. It uses parsed groups and a list of jobs. The
+separate field replay checks the streams into the job bank.
 
 The [canonical sign replay](urm-projection-audit.py) uses 338
 synthetic child pairs with and without an inactive slot. It
