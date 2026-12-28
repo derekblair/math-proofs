@@ -76,7 +76,9 @@ theorem run_tape (data : Script b w n m) (ok : Frames.Fits data)
         scriptPrice data+scriptCharge carries data+headers data+2*nodes data⟩
         l (false::false::residue data r.tail.tail) saved (waiting data buf) := by
   have pos := nodes_pos data
-  rw [← span_eq,run_add]
+  -- The same 2*nodes term occurs in the decision total.
+  have ticks := span_eq data
+  rw [← ticks,run_add]
   simp only [boot,put_pair,run_prefix data ok,run_one,step,get_pair,dispatch,accrued,zero_add]
     <;> congr 1 <;> congr 1 <;> omega
 
