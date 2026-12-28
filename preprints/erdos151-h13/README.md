@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 299 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 307 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 85 · PARTIAL · Lean UNVERIFIED.** There are **1,345** scalar combinations at 126–130 edges in the long-row source, or **1,339** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-85) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §601.
+**Tranche 86 · PARTIAL · Lean UNVERIFIED.** There are **1,281** scalar combinations at 126–130 edges in the long-row source, or **1,275** with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-86) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §617.
+
+## Five or six triples at 126 edges
+
+[Sections 602–617](paper.md) remove 64 entries at 126 edges. Counting walks of length two by the degree at their last vertex [restricts the degree counts](../../lean/MathProofs/Erdos151/RamseyWalkFive.lean). At excess six all triples must use [one partition](../../lean/MathProofs/Erdos151/RamseyWalkPartition.lean) of the six marks. This excludes all 37 remaining cases. With five triples the [incidence bound](../../lean/MathProofs/Erdos151/RamseyWalkFortyFour.lean) excludes 27 more cases with at least 45 incidences.
+
+The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyWalkLimits.lean) retains the walk restriction at each tight deletion. The [Python replay](checks/README.md#weighted-walks-at-126-edges) checks the two degree distributions, enumerates the small induced graphs and compares the parameter sets.
 
 ## Excess at most six throughout the sparse long test
 

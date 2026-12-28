@@ -2,6 +2,29 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 86 · PARTIAL · Lean UNVERIFIED
+
+[Sections 602–617](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) remove 64 scalar combinations from the 126-edge long test. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs await coordinator rebuilds.
+
+### Four Lean hypotheses after tranche 86
+
+[RamseyWalkLimits](../MathProofs/Erdos151/RamseyWalkLimits.lean) states `Erdos151.bound_from_walk_limits` for K₄-free hosts of order at least 63 satisfying H13. All four tests and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches of §255 remain external. |
+| 126–130, long | `MarkSums.SparseAfterWalks` | 1,281 scalar combinations in source, 1,275 with §§263–264. |
+| 131 | `MarkSums.EndpointAfterQuadReach` | 30 entries in `reach131` with `Full39Shape`, or 28 with §§192–195. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three entries. |
+
+### From a tight deletion to bounds on five or six triples
+
+* [RamseyWalkDeficit](../MathProofs/Erdos151/RamseyWalkDeficit.lean) counts walks from a six whose closed deletion leaves 83 edges. Each walk is weighted by eight minus the degree at its last vertex. [RamseyWalkFive](../MathProofs/Erdos151/RamseyWalkFive.lean) excludes such a root at 126 edges with at least five vertices of degree at most six. Two different middle vertices would violate §595. [RamseyWalkBalance](../MathProofs/Erdos151/RamseyWalkBalance.lean) gives the equality case with six sixes and eight sevens.
+* [RamseyWalkMass](../MathProofs/Erdos151/RamseyWalkMass.lean) and [RamseyWalkCeiling](../MathProofs/Erdos151/RamseyWalkCeiling.lean) bound the induced edge count on six sixes between six and seven. At most two sevens can miss this set. [RamseyWalkPartition](../MathProofs/Erdos151/RamseyWalkPartition.lean) forces one partition at excess six and bounds s by 40. The private count at equality excludes all 37 remaining entries.
+* [RamseyWalkWeights](../MathProofs/Erdos151/RamseyWalkWeights.lean) uses the deficit on neighbors of four-mark vertices to show that excess never exceeds the number of low vertices at 126 edges. With five triples the remaining ten units of loss may include a sixth six. [RamseyWalkBudget](../MathProofs/Erdos151/RamseyWalkBudget.lean) bounds their weighted degree sum. [RamseyWalkMisses](../MathProofs/Erdos151/RamseyWalkMisses.lean) counts doubles missing the triples.
+* [RamseyWalkBlocks](../MathProofs/Erdos151/RamseyWalkBlocks.lean) gives at most two complementary blocks. With a missed double and two blocks, [RamseyWalkSquare](../MathProofs/Erdos151/RamseyWalkSquare.lean) controls the weight outside the partition of a square. [RamseyWalkFortyFour](../MathProofs/Erdos151/RamseyWalkFortyFour.lean) gives s ≤ 44 at excess five, removing another 27 entries.
+* [RamseyWalkLimits](../MathProofs/Erdos151/RamseyWalkLimits.lean) reduces `SparseAfterRare` to the new hypothesis. The [replay](../../preprints/erdos151-h13/checks/walk_limits.py) compares each parameter set with §601. The graph restrictions remain in the hypothesis even where the parameter sets agree.
+
 ## Tranche 85 · PARTIAL · Lean UNVERIFIED
 
 [Sections 590–601](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) give an excess bound of six across the sparse long test. At 127, 128 and 129 edges the counts fall by eight, seven and three. The last kernel-checked unconditional K₄-free result at H(n) = 13 starts at order 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds.
