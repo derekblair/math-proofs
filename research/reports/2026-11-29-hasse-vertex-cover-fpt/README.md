@@ -206,10 +206,11 @@ claimed.
 
 ## Formalization status
 
-**Tranche 63 is PARTIAL, UNVERIFIED.** The proposed
-[header-to-halt path](#from-header-to-halt) covers every index of
-the original program. Python rebuilt 309 sample records and checked
-198 individual reconstruction instructions across six antichains.
+**Tranche 64 is PARTIAL, UNVERIFIED.** The proposed
+[observation](#caller-stacks-and-the-first-width-copy) records caller
+stacks at every index of the [header-to-halt path](#from-header-to-halt).
+Python modeled six antichains, rebuilt 309 records and checked 258
+selected reconstruction instructions at the original widths.
 A complete single-step run remains unobserved. The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
 before these changes.
@@ -1522,6 +1523,56 @@ arithmetically. Other queries can still require a literal scan across
 a very long interval, including from the header for nonempty cores.
 The [verification record](../../../VERIFY-187.md#tranche-63-from-header-to-halt)
 lists the observed windows and the checks pending on bakkie.
+
+### Caller stacks and the first width copy
+
+An [observer](HassePairedEvent.lean) reads both configurations of
+a compiled instruction. It determines the phase from the source
+label. Outside interpolation it saves the entire pair. During
+interpolation it saves the phase and both copies of the comparison
+matrix, loop registers, accumulator, spare, value and output. It
+omits the size port and the working registers of the call.
+
+The proposed [frame rule](HasseSiteFrame.lean) applies at any
+compiled label, even in the middle of a mounted routine. Together
+with the [placement argument](HasseSiteProjection.lean) this lets
+one store the same observed event once with its multiplicity.
+[Three consecutive blocks](HasseCallProjection.lean) cover grid
+construction, record production and Lagrange reconstruction.
+The [duration calculation](HasseProjectionTimes.lean) uses scalar
+arithmetic on antichains. Nonempty cores may still require very
+large computations.
+
+Starting with the input alone, the [replay](HasseProjectionReplay.lean)
+uses the controller schedule and resumes at each return with the
+coefficient from convolution. If there are $s$ caller transitions
+and $q$ calls, [paired_blocks](HassePairedProjection.lean) proposes
+$s+3q$ entries. Repeating each entry according to its length would
+recover the observations in order, including the halt transition.
+An indexed lookup skips whole blocks. A [sum over a caller
+stack](HassePortObservation.lean) can charge a function of its two
+endpoint words once per block and multiply by the block length.
+For example, charging the length before the step counts bit-steps.
+The [Python model](check_projection.py) gives 160 entries for the
+empty poset, 157 of them individual caller instructions.
+
+There is more information inside the first copy of the width.
+Let $B$ be its starting index. At $B+W+1+i$, for $0\le i\le W$,
+the [restore loop](HasseRestoreWindow.lean) has $i,W,W-i$ marks
+on the source, destination and temporary stacks. The two formulas
+give [direct access](HasseCopyCursor.lean) to both complete
+configurations at any of the $2W+2$ instructions. Count the bits
+on these three stacks before every instruction in this interval.
+The [proposed totals](HasseCopyObservation.lean) are $D,3D/2,D$,
+where $D=W(W+1)$. Each failed pop contributes one observation.
+
+The [Python check](check_packed.py) tested the affine formulas for
+the parsed loops and issued four short windows per antichain. The
+last window includes eight restores, the empty test and the first
+drop after the copy. The [verification record](../../../VERIFY-187.md#tranche-64-observing-caller-stacks-at-every-step)
+distinguishes these 258 selected instructions from the steps priced
+by formulas. The private computations elsewhere in the calls remain
+outside the compressed observation.
 
 ## Near-optimal jump score histograms
 
