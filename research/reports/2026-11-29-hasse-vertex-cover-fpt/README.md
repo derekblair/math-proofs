@@ -206,12 +206,12 @@ claimed.
 
 ## Formalization status
 
-**Tranche 65 is PARTIAL, UNVERIFIED.** The proposed
-[decoder](#recovering-the-complete-step-log) recovers every original
-step from the saved blocks and the program. A separate index covers
-the full width builder on antichains. Python checked 137,444 steps
-of small examples, 405 selected positions at the original widths
-and the handoff to the first retained point on six antichains.
+**Tranche 66 is PARTIAL, UNVERIFIED.** The proposed
+[checker](#checking-a-supplied-execution) accepts a supplied record
+exactly when it describes the complete log of compiled instructions.
+The [generator](HasseWitnessCompact.lean) uses one item per caller
+step and one per visit, giving 158 items on the empty input. Python generated action
+words for 24,142 caller steps and tested 30 windows on six antichains.
 A complete single-step run remains unobserved. The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
 before these changes.
@@ -1616,6 +1616,52 @@ indices. It also runs the mask reader, transfers the points and
 starts the first word. The [verification record](../../../VERIFY-187.md#tranche-65-recovering-the-complete-step-log)
 lists the windows checked. Neither the full restoration nor the
 single-step run through halt has been executed.
+
+## Checking a supplied execution
+
+The [decoder](#recovering-the-complete-step-log) assumes the saved
+edges came from the machine. The new [checker](HasseWitnessCheck.lean)
+starts with the input bits and accepts two kinds of evidence.
+
+* For a single instruction start with 1 and append one base-five
+  digit per stack operation. The digits 0, 1 and 2 mean a failed
+  pop, a false bit and a true bit read respectively. The digits
+  3 and 4 mean a false and a true bit written. Given the instruction
+  tree, the [digits](HasseStepActions.lean) determine the stack names
+  in order and the next label. The checker issues the instruction
+  and compares its digits, even when two operations cancel.
+* An interpolation record gives the tuple index, natural subtotal
+  and three durations. The checker tests the entry label, tuple and
+  every input stack of the call. Checking the natural subtotal also
+  excludes aliases at the working bit width. The three lengths must
+  agree separately with the grid, production and reconstruction
+  clocks. The program supplies the continuation. Convolution
+  supplies the result word.
+
+The proposed [equivalence](HasseWitnessExact.lean) compares acceptance
+with a description of the original chronological list. Every adjacent
+pair inside a reported visit must take one compiled step. The list of
+phases and saved caller words must match the three supplied runs.
+Changing a phase boundary changes the [number of occurrences](HasseWitnessPhases.lean)
+of that phase, even if the total length stays fixed.
+
+With only individual instructions, the [unique accepted list](HasseWitnessLiteral.lean)
+would contain a word for every label through halt. The [window check](HasseWitnessWindow.lean)
+compares a contiguous part of that list from a packed cursor. Supplying
+[all the pieces in order](HasseWitnessChunks.lean) would give the
+same test as a single pass. Arbitrary windows can still need long
+scans to reach their starting points.
+
+For the first reconstruction copy on an antichain, let
+$W=8(66283(n+1))^3$. A fork reads a mark and pushes two, giving
+the word 199. A restore reads a mark and pushes one, giving 39.
+The [entire sequence](HasseCopyWitness.lean) would be $W$ copies of
+199, one 5, $W$ copies of 39 and one 5. Each 5 tests an empty stack.
+The [Python model](check_step_witness.py) checked the four runs on
+affine stack heights at six original widths and by direct expansion
+at widths 1 through 128. The [verification record](../../../VERIFY-187.md#tranche-66-checking-supplied-instructions)
+separates these checks from the pending Lean runs and the unobserved
+full paired pass.
 
 ## Near-optimal jump score histograms
 
