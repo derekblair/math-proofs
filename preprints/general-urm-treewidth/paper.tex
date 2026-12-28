@@ -110,8 +110,11 @@ and job transfers, opcode tests, carries, framing and action flags.
 For bounded rows a unary slot count suffices to generate the
 commands for writing and reading back a complete frame. A separate
 scan recovers the instruction count from a complete program and
-the two unary dimensions. Both constructions include the cost of
-generating their loop counters.
+the two unary dimensions. A further controller derives both
+dimensions and the guard boundary from a unary precision, the
+force mask and the guarded input. Renewable timers drive field
+and register scans, the conditioned bank and the decision marker.
+The drafts include the cost of generating the loop counters.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
 $2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
@@ -4674,9 +4677,160 @@ laws under the earlier hypotheses. The final counter of either
 walk adds $C_T+(m+1)(5r+1)+10m+2$ on a passing guard and
 zero on rejection. It is at most 39 times the old serial
 invoice plus three because that invoice contains $T$ and
-$(m+1)(r+2)$. Ten further powers of $R$ suffice. The typed
-pin layout, rewind and release still use natural lengths.
-Physical routing of the unary inputs and returned tapes remains open.
+$(m+1)(r+2)$. Ten further powers of $R$ suffice. This version
+still uses natural lengths for pin layouts, rewind and release.
+
+\paragraph{Timing the evaluator from the input (unverified Lean draft).}
+The following controller removes the supplied guard length and
+the changing register index from the preceding evaluation loops.
+It takes a unary precision $B$, the ordered force and permit
+masks, the histogram selector, the guarded input and the program.
+The fixed cell, socket, mask and arithmetic ports still have
+type parameters $n,m$. Write
+\[
+ n=\lfloor\log_2 m\rfloor+1+B,\quad
+ c=n+2+(m+1)^2,\quad H=m(n+3),\quad I=g+H ,
+\]
+where the logarithm at zero is taken as zero. Here $c$ counts
+bits per cell, $H$ counts bank bits and $I$ is the input length
+after assembly. The input identity follows from the $g$ extra
+requirement bits followed by $m$ sockets. The controller uses
+this identity on assembled inputs without testing syntax.
+
+Count the force bits by making a copy with each bit replaced
+by a mark. Restore the mask itself. Keep one copy of the marks
+and, for $m>0$, use two more for fuel and a terminated word.
+Successive halvings append one mark to the precision stack per
+positive word. For $m=0$ append just one. This produces $n$
+marks for at most $5m^2+35m+10$ operations including the
+splits. Split the resulting stack twice for recovery, the
+initial cell width and the socket width. Split the edge count
+five times for recovery, the decisions, the edge selectors,
+the two factors of the square and the socket repetitions.
+To append $ab$ marks, spend one outer mark per copy and renew
+the inner stack as the copy is written. The cost is
+$a(7b+4)+1$. Start the cell with $n+2$ marks, append the
+square and discard its inner timer. Start the socket with
+$n+3$ marks and keep the inner timer after producing $H$.
+The splits, initial pushes, copies and discard together cost
+at most $64c+7H$.
+
+Measure and restore the input by the same copy operation.
+Cancel one length mark per bank mark, renewing the bank timer.
+The $g$ surplus marks drive the complete OR scan, which leaves
+the first socket at the head. Including mask ports, copies,
+halvings, widths, cancellation and guard, the setup allowance is
+\[
+ S\le 128c+32H+23g+18.
+\]
+On rejection use the exponent and two extra marks to remove
+$n+2$ positions from the cell timer. Push a zero per residual
+mark, the one bias bit and $n+1$ more zeros. The result in
+read order is $0^{n+1}1\,0^{(m+1)^2}$, including the false
+presence bit. Make separate output and readout copies. This
+costs at most $36c$ more. The program remains untouched.
+
+\paragraph{Field and register passes (unverified Lean draft).}
+On acceptance recover the instruction timer as above. For a
+field read, pop and renew a mark, save a real source bit and
+push the bit onto scratch. If the source is empty, put a zero
+only on scratch. Reverse scratch at the end. After $j$ positions
+the two halves of the timer still have the initial total
+length. The saved and unread portions of the source also keep
+their total length, and scratch has grown by $j$. Induction on
+the first field width shows that adjacent reads give the two
+projections of one combined read with the identical final cursor.
+This applies even across the start of padding.
+
+Read two flags followed by two pins per instruction and one
+pin at the end. Each pin uses the renewed cell timer, edge
+timer and stack of past marks. The last two fields are lists
+of selectors. Pop a selector for each offered socket or
+register, renewing the corresponding row timer. A lock accepts
+only the first set bit. Each register pass starts a new lock
+with the socket result as its default. Copy the left edge
+selectors before the first pass for a separate skip scan.
+Run the previous serial arithmetic and both opcode switches.
+Reverse the new cell twice onto the register stack, then add
+one past mark. Thus both operands see precisely the older
+registers. Induction over the selector lists gives the same
+first-hit choices as the indexed layout. Induction over the
+instruction marks gives the same stack, gate count, reads
+and writes. Rewind until the saved stack is empty, and
+release the registers by their own end test.
+
+At any boundary after $j$ of $r$ instructions, the program
+and its return stack occupy $T$ bits in total and the register
+file occupies $jc$. With the full bank, parked bank timer,
+cell, socket and edge timers and both parts of the instruction
+counter the sizes sum to
+\[
+ T+jc+2H+(n+3)+c+m+r\le4T+2H.
+\]
+Indeed $jc$ fits the instruction prefix, $c+m+r$ is the final
+pin width and $n+3\le c$. Resuming with the remaining marks
+gives the uninterrupted execution. This is a boundary count
+for the indicated tapes. It excludes internal arithmetic
+scratch and the surrounding decision state.
+
+For each probe, read $H$ positions and restore the original
+bank. The masks control the socket loop. Change both flags
+and move the score bits under the other socket marks, renewing
+the full timer. Parsing and writing an arbitrary socket word
+is the identity by the two concatenation projections. Induction
+on the number of sockets gives the same result for the bank,
+so the raw update agrees with the typed update even for padded
+inputs. Clear the temporary bank after evaluation. At each
+decision read the moving marker using the edge timer and pass
+its renewed copy to the probe. Prepending a zero after rewind
+advances the marker. Its length after $j$ decisions is $m+1+j$,
+so at retirement the end test releases $2m+1$ bits. Initialization,
+shifts and retirement cost
+\[
+ M=7m+3+m(24m+5)+3(2m+1)+1\le24c.
+\]
+Both walks pass the returned tapes to their successors. They
+therefore preserve the earlier answer, histogram and restricted
+inverse laws under the same hypotheses.
+
+\paragraph{Allowance for both walks (unverified Lean draft).}
+Put $A'=T+(3r+1)H+r^2c$, $W'=(r+1)c$ and $O=(3r+1)m+r^2$.
+These are the read slots, written bits and offers in one
+evaluation. The register term follows by adding two passes of
+length $j$ in block $j$ and the final $r$ positions. Reserve
+$U=64(A'+W'+r+2)$ per evaluation. The following sum fits $U$.
+\[
+\begin{aligned}
+ &17A'+2(7r+3+O)+2A'+6O+(5r+2)+5A'+(5r+3)\\
+ &\quad{}+11r+(18rm+3r)+(5r+1)+12W'+2(r+1)+3W'+1 .
+\end{aligned}
+\]
+A read slot pays five for the timer, at most five for input
+and saving, two for scratch and five for reversal. There are
+two stops per field and up to two operations per delivered
+bit. Include the selector and lock steps, sweep stops, rewinds
+and their stops. The second line pays for flag timers, left
+copies, instruction marks, double reversal with delivery and
+register release. Use $rm\le O\le A'$. For a conditioned probe
+reserve another $64(H+1)$, covering the bank field, return,
+timer renewal and release. The previous arithmetic and gate
+allowances remain in place.
+
+The new charge on rejection is $S$ plus the disabled answer.
+On success it is $S+M+U+m(U+64(H+1))$. The last two terms
+together fit 128 times the earlier head charge, by its closed
+formula and $m\le(m+1)(r+2)$. That charge covers $2c$ on
+success, and the rejection invoice already pays $2c$.
+Thus for the earlier serial invoice $Z$ the new charge is at
+most $204Z+32H+18$. Each introduced edge has a distinct
+dense record with at least $n+3$ bits. Hence $H$ fits the
+original input length. Include the input in the preceding bound,
+then absorb the constant factors. Twenty more powers in the
+common degree suffice for the sum including the earlier frame
+and extent charges. The Lean drafts compare these allowances
+and the returned counters. The per-operation interpretation
+above is a written argument. A proof connecting a complete
+physical execution trace to these counters remains open.
 
 The unit per visit leaves work unmeasured. Outside the serial
 passes the circuits still assume fixed positions, free wiring and fan-out.
@@ -5005,6 +5159,21 @@ replay of the 68 serial walks above, covering 27,168 blocks
 and all 34 round trips. Recovery and both unary loops in
 these walks cost 35,983,164 units. These checks reuse the earlier
 producer, serial arithmetic and family comparisons.
+
+The controller replay tested 1,890 setups, including 90 with
+no edges. It checked both copies of the disabled cell on
+1,365 rejections, then separately checked 3,577 adjacent
+field pairs, 5,050 selector lists and 21,731 conditioned
+banks. In 1,050 arbitrary solves every register and the final
+cell agreed with the integer interpreter, including 420 short
+programs. On four assembled trees three rejections skipped
+instruction recovery. Fourteen walks completed seven index
+round trips, with 38 solves, 24 probes and 4,712 blocks.
+All 4,750 full block boundaries met the storage bound. The
+controller loops used 540,464,634 operations against an
+allowance of 1,426,671,104, excluding the separate bank,
+marker and earlier charges. These tests reuse the assembler,
+serial arithmetic, switches and mask routines.
 
 A further replay evaluated the canonicalization circuit on all
 27,386 raw rows of fourteen nonempty small dimension triples.
@@ -5397,6 +5566,8 @@ forward evaluation with tape restoration, serial cell switches,
 position generation, forward ranking and the shared guarded solve,
 serial arithmetic, conditioned bank changes and the packed field pass,
 generation and replay of bounded row traces, instruction count recovery,
+guard inference, timer renewal, block boundary storage,
+raw bank updates and marker retirement,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
