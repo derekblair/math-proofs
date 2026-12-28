@@ -18065,9 +18065,96 @@ after selection. These are coefficients before rates.
 The checks are independent of Lean. Sections
 360--373 await compilation, an axiom audit and
 kernel replay. The unrestricted fast profile bound
-remains open. Distinct-degree discovery, mask and
-summand staging, layout generation, representation
+remains open. Input access, mask and summand
+staging, layout generation, representation
 changes, dictionaries and remaining control still
 need physical costs.
+\endgroup
+
+\page{Finding universal rows with a mark array}
+\begingroup\small
+The outer search of Section 366 needs all rows with
+exactly $n-1$ distinct targets. A row of this length
+can miss almost every vertex. To count distinct targets
+use a separate temporary array of $n$ bits. Supply each
+target as its $h$-bit address and start the first row
+on zero bits.
+
+\head{Working from the end of a list.}
+For an empty suffix return the array and count zero.
+After processing the tail, read the mark of the head
+target $y$. Set it to one and add zero to the count
+with carry-in one exactly when the old mark was zero.
+Use $h$ columns even on a repetition. Induction gives
+the following invariant after processing any suffix.
+The marked positions are exactly its set of targets
+and the count is the cardinality of that set.
+Every partial count is at most $n<2^h$.
+
+\head{Clearing without a full traversal of the bank.}
+Revisit the row from the front and clear each target.
+A position in the list is zero at the end and every
+other position retains its initial value for this
+pass. Repeated clearing has the same effect. Hence
+the next row starts on a blank array, regardless of
+the preceding list length or order.
+
+\head{Returning the rows.}
+Compare the count with $n-1$ in both directions on
+$h$ bits. Emit the row index when both strict tests
+are false. At order zero there is no comparison.
+The result in increasing row order is precisely the
+filter of the original vertex list by distinct
+outdegree. For a loopless input its underlying set
+is $S$ of Section 366. Inspecting two list constructors
+suffices to distinguish the empty, singleton and
+multiple cases. The first hit agrees with the search
+in Section 354.
+\endgroup
+
+\page{Charging the mark array before dispatch}
+\begingroup\small
+There are $n$ initialization writes followed by one
+read, one set and one clear per raw occurrence. The
+count updates and the two comparisons per row give
+$(e+2n)h$ arithmetic columns. Thus the additional
+charge at the indexed port is exactly
+\[
+ C_m=(n+3e)(h+2)+(e+2n)h\le D(4h+6).
+\]
+Indeed the coefficient of $e$ is $4h+6$, and the
+coefficient of $n$ is $3h+2$. All $n$ temporary
+bits are separate from the answer tape.
+
+\head{Passing the result to the writer.}
+\code{MomentSep.Marks.run} feeds the emitted indices
+to the three branches. Compared with the dispatch
+of Section 366, the reply is unchanged and the
+charge increases by $C_m$, including on refusal.
+The logical search allowance remains in the bound.
+Each branch has coefficient at least $D$, so the
+previous coefficient works at rate
+$\widehat\rho+4h+6$. In particular, under Section 370
+with two or more universal rows, charge plus the
+requested answer workspace is at most
+$8e(\widehat\rho+4h+6)$.
+
+\head{Independent check.}
+The mark test of \code{check\_separator\_meter.py}
+visits 21,999 rows on 5,267 inputs. Of 90,213
+occurrences, 54,767 are repetitions. The model
+uses 292,638 probes and 424,294 arithmetic columns.
+There are 3,245 misses, 1,627 singletons and 395
+multiple hits. An order-nine example with 22,544
+occurrences rejects both a length-eight row with
+one target and a length-14,336 row missing a target.
+
+\head{Limits.}
+These two sections also await Lean verification.
+The passes assume the row can be supplied in both
+directions. Storage and traversal of that input,
+allocation of the temporary bits, construction
+of the hit list and conversion to a membership
+dictionary remain outside the mark cost.
 \endgroup
 \end{document}
