@@ -17,7 +17,12 @@ from jump_annotation_sparse_replay import (
     BITS, accept, capacity, closed, initial, merge, splice, tag, update,
 )
 from jump_annotation_words_replay import feasible, named
-from jump_binary_index_replay import encode, value
+from jump_binary_index_replay import encode, value, scan as compare, walk
+from jump_annotation_routes_replay import routes, scan, tape as named_tape
+from jump_dag_tape_replay import read
+from jump_automatic_replay import closure, realize
+from jump_required_subsets_signed_replay import cover_reduction
+from jump_slot_machine_replay import check as decode_slots
 
 
 def postfix(t):
@@ -156,6 +161,48 @@ def masses(keys, bits, n):
             for j in range(n+1)]
 
 
+def solve_checks(term, palette, n, arcs, bins, answers, stats):
+    code = list(named_tape(term))
+    links, order = read(n, code, Counter())
+    assert links == set(arcs) and order == closure(n, arcs)
+    if any(x == y for x, y in order):
+        assert not answers
+        stats['cycle rejections'] += 1
+        return
+    masks, offsets = routes(n, palette, code)
+    width = len(masks)
+    best = max(j for j, word in enumerate(bins[()]) if value(word))
+    assert best == max(j for _, j in answers)
+    covers = set(cover_reduction(n, links))
+    total = bins[()][best]
+    expected = sorted(w for w, j in answers if j == best)
+    assert value(total) == len(expected)
+    for i in range(len(expected) + 2):
+        for padding in (0, width+5):
+            index = encode(i, padding)
+            if compare(total, index)[1]:
+                assert i >= len(expected)
+                stats['index rejections'] += 1
+                continue
+            # Every zero-child prefix on a successful walk is among the probes.
+            def count(prefix):
+                return value(bins[prefix][best])
+
+            word, rank = walk(width, count, index, False, True, Counter())
+            assert (word, rank) == (expected[i], i)
+            flags = tuple(word[j] for j in offsets)
+            chosen = decode_slots(n, covers, order, flags, Counter())
+            seq = realize(n, order, covers, chosen)
+            assert sorted(seq) == list(range(n))
+            assert all(seq.index(x) < seq.index(y) for x, y in order)
+            assert chosen == (set(zip(seq, seq[1:])) & order)
+            assert len(chosen) == best
+            matrix = tuple(p in chosen for p in product(range(n), repeat=2))
+            assert walk(width, count, scan(masks, matrix), True, True, Counter()) == (word, i)
+            stats['optimum round trips'] += 1
+            stats['nonzero optimum indices'] += i > 0
+
+
 def check(term, palette, stats):
     tape = tuple(postfix(term))
     labels, arcs, blank = named(term, palette, set())
@@ -173,8 +220,10 @@ def check(term, palette, stats):
     reports = {r for _, grid in full for r in grid} | {None}
     stats['terms'] += 1
     stats['cyclic terms'] += not answers
+    bins = {}
     for prefix in probes:
         trace, words = evaluate(tape, n, palette, prefix, width+1, reports)
+        bins[prefix] = words
         for (cursor, grid), local in zip(trace, keys, strict=True):
             assert len(grid) == len(reports) and not any(grid[None])
             bits = prefix[cursor-len(local):cursor]
@@ -197,24 +246,26 @@ def check(term, palette, stats):
                 assert truncated == tuple(w[:d] for w in words)
                 stats['short runs'] += 1
                 stats['positive-width root overflows'] += d > 0 and max(expected.values(), default=0) >= 1 << d
+    solve_checks(term, palette, n, arcs, bins, answers, stats)
 
 
 def main():
     stats = Counter()
     empty = ('empty',)
-    a, b = ('leaf', 'a', 0), ('leaf', 'b', 1)
+    a, b = ('leaf', 0, 0), ('leaf', 1, 1)
     ab = ('fork', a, b)
     check(empty, (0,), stats)
     check(('fork', empty, empty), (0,), stats)
     check(('fork', a, empty), (0,), stats)
-    check(('fork', a, ('leaf', 'b', 0)), (0,), stats)
+    check(('fork', a, ('leaf', 1, 0)), (0,), stats)
     check(ab, (0, 1), stats)
     check(('link', 0, 1, ab), (0, 1, 0), stats)
     check(('link', 1, 0, ab), (1, 0), stats)
     check(('link', 1, 0, ('link', 0, 1, ab)), (0, 1), stats)
     twins = ('paint', 1, 0, ab)
-    check(('link', 0, 1, ('fork', twins, ('leaf', 'c', 1))), (0, 1), stats)
+    check(('link', 0, 1, ('fork', twins, ('leaf', 2, 1))), (0, 1), stats)
     assert stats['positive-width root overflows'] and stats['inconsistent']
+    assert stats['nonzero optimum indices'] and stats['cycle rejections']
     print('postfix dense tables', dict(sorted(stats.items())))
 
 
