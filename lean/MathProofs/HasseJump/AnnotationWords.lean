@@ -71,7 +71,7 @@ theorem accepted_iff (term : t.Presents true D) (reach : ∀ x y, lt x y ↔ Rel
       write ks term.context (covers_arc reach) (fun x y e => (reach x y).mpr (.single e)) ok
     exact ⟨X,f,s,parse,(parse.pass_named term reach inside).mpr ⟨legal,flags,ok⟩⟩
 
-private theorem same_bits {A : Type} {a b : A → Bool} {xs : List A}
+theorem same_bits {A : Type} {a b : A → Bool} {xs : List A}
     (eq : xs.map a = xs.map b) : ∀ x ∈ xs, a x = b x := by
   induction xs with
   | nil => simp
