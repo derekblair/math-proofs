@@ -3193,7 +3193,143 @@ rooted nice decomposition and absolute edge weights at most
 $2^B$. For the restricted inverse laws both masks are subsets
 of the introduced edges. The scan assumes the length identity
 and supplies no syntax check. The typed port layout, rewind and
-release still use natural lengths.
+release in that version use natural lengths.
+
+**Recovering the guard and port timers (PARTIAL, Lean UNVERIFIED).**
+Write $n=\lfloor\log_2m\rfloor+1+B$ with zero logarithm at
+$m=0$, $c=n+2+(m+1)^2$, $H=m(n+3)$ and $I=g+H$.
+[Assembly](URMRibbonNamed.lean) supplies both the input length
+$I$ and the earlier program identity for $T$. Only the weight
+precision $B$ arrives as a separate unary word. The mask and
+histogram selector arrive on ordered ports.
+
+[Measure](URMRibbonMeasure.lean) the force mask by copying it
+with a constant-one map, returning the original mask and $m$
+marks. Keep a copy of the marks. For $m>0$ make fuel and a
+terminated copy, and append one mark to the precision word
+per [halving](URMRibbonScore.lean). At zero append one mark
+directly. The new word has length $n$. The splits and halving
+cost $C_s\le5m^2+35m+10$. Split this word twice for instruction
+recovery, the cell seed and the socket. Split $m$ five times
+for recovery, decisions, edge selectors, the two factors of the
+square and repetition of the socket width. [Copying](URMRibbonTile.lean)
+an inner word of $b$ marks $a$ times costs $a(7b+4)+1$ and
+returns the width. Append the square to the $n+2$ cell seed.
+Keep the socket timer after making the bank timer. The
+[width charge](URMRibbonSizes.lean) satisfies $C_w\le64c+7H$.
+
+Count the input and return its bits. [Pair off](URMRibbonGuard.lean)
+one input mark with each bank mark, renewing the bank timer.
+The surplus times the guard scan. For $F(x)=18x+3$ the
+[setup charge](URMRibbonGate.lean) is
+
+$$
+S=4m+F(m)+C_s+C_w+F(I)+7H+1+5g+1
+\le128c+32H+23g+18.
+$$
+
+On rejection cancel $n+2$ marks against the cell timer.
+[Fill](URMRibbonZero.lean) the histogram positions with zeros,
+push the bias bit and then $n+1$ zeros. This includes the
+live bit. [Duplication](URMRibbonReject.lean) gives the answer
+and its ordered readout. The extra charge fits $36c$.
+On success the earlier instruction recovery uses the two
+reserved timers. Neither recovery nor guard extraction validates
+the input syntax.
+
+**Field and register execution (PARTIAL, Lean UNVERIFIED).**
+A [field read](URMRibbonSlice.lean) consumes and renews each
+mark once. Save only genuine source bits, but put a zero
+on the output scratch stack at every missing position.
+Reverse scratch on exhaustion. After $j$ iterations the
+[total length](URMRibbonSpace.lean) of the source and return
+stack is unchanged, the two halves of the timer keep the
+original timer length and scratch has gained $j$ bits.
+[Adjacent reads](URMRibbonSplit.lean) give exactly the two
+projections of the combined draw with the same final cursor.
+
+The [pins](URMRibbonPin.lean) contain a cell followed by two
+selector lists. The [block](URMRibbonInstruction.lean) reads
+both flags, then both pins. The past marks determine the
+length of each register list. [Visit](URMRibbonSweep.lean)
+every socket and register selected for inspection, consuming one
+selector bit per record, regardless of its value. Only the first
+set selector wins, with [a fresh lock](URMRibbonPlug.lean) for
+registers. [Copy](URMRibbonIssue.lean) the left edge list before
+use to support the third socket scan for skips. Run the previous
+arithmetic and both switches. [Reverse twice](URMRibbonOutput.lean)
+to prepend the result to the file. Only then add a past mark.
+[The last pin](URMRibbonFinish.lean) returns the timer for the
+next solve. Rewind and release run to exhaustion. The [replay](URMRibbonPlay.lean)
+agrees on the answer, unread suffix, both restored inputs,
+released stack and original counters even for short tapes.
+
+At a [pause](URMRibbonBoundary.lean) after $j$ of $r$ blocks
+a complete program and bank occupy, including their saved bits,
+registers and indicated timers,
+
+$$
+ T+jc+H+(n+3)+c+m+j+(r-j)+H\le4T+2H.
+$$
+
+The file fits the code prefix, the final pin occupies $c+m+r$
+and $n+3\le c$. The [continuation](URMRibbonCapacity.lean)
+agrees with an uninterrupted run. This count excludes the
+surrounding walk and scratch inside the arithmetic.
+
+The [probe](URMRibbonBank.lean) reads and restores $H$ bank
+positions. The two masks drive [flag updates](URMRibbonRelay.lean).
+The socket timer, less its first two marks, times the score
+copy. The [reverse layout identity](URMRibbonExact.lean)
+shows that the entire padded field can be reencoded unchanged,
+so the [raw update](URMRibbonPatch.lean) agrees with the old
+bank operation. The probe releases the conditioned bank and
+returns the renewed timers. The [marker](URMRibbonMarker.lean)
+starts with a one before $m$ zeros. Each decision borrows the
+edge timer, reads a complete marker prefix, rewinds and pushes
+one zero. Its [retirement](URMRibbonRetire.lean) consumes
+$2m+1$ bits. The marker allowance is
+$M=7m+3+m(24m+5)+3(2m+1)+1\le24c$.
+
+For each solve let $A'=T+(3r+1)H+r^2c$ and $W'=(r+1)c$
+be the [read and write totals](URMRibbonTraffic.lean).
+There are $O=(3r+1)m+r^2$ offers. Count $7r+3+O$ fields
+and $5r+2$ sweeps. In the written operation account, each
+field uses at most 17 per position for timing, saving, scratch
+and reversal, plus two stops and up to two per position for
+delivery. Each offer adds six for the selector and lock.
+Allow a stop per sweep, five per real bit on rewind and
+a stop for each sweep and the program. The [loop budget](URMRibbonReserve.lean)
+is therefore
+
+$$
+\begin{aligned}
+&17A'+2(7r+3+O)+2A'+6O+(5r+2)+5A'+(5r+3)\\
+&\quad{}+11r+(18rm+3r)+(5r+1)+12W'+2(r+1)+3W'+1\\
+&\le U=64(A'+W'+r+2).
+\end{aligned}
+$$
+
+The second line includes flag timers, edge copies, past marks,
+cell pushes and release. Use $rm\le O\le A'$. The bank
+read, return, renewal and release fit $64(H+1)$ per probe.
+The [session](URMRibbonSession.lean) adds the setup and disabled
+answer on rejection or $S+M+U+m(U+64(H+1))$ on success.
+Both [walks](URMRibbonWalk.lean) compute the allowance from
+the same returned tapes as the answer. The [solver](URMRibbonSolver.lean)
+inherits the hypotheses and conclusions above.
+
+The evaluation and probe allowances fit 128 times the earlier
+head charge by its closed formula. That charge covers $2c$ in
+the passing branch. The disabled output already receives $2c$
+in the other branch. Thus the [new charge](URMRibbonPrice.lean)
+fits $204Z+32H+18$ for the previous serial invoice $Z$.
+The dense input covers $H$ by the pair count. Including the
+input and applying the factor bound twice gives a [common
+degree](URMRibbonUniform.lean) increased by twenty for the
+sum with the earlier frame, extent and serial charges.
+The proofs compare counters and allowances. A physical
+execution trace for the entire computation remains open.
 
 A unit per visit remains. The counts assume free constants,
 fixed port layouts and wiring. Open costs include other field
@@ -3211,10 +3347,31 @@ readers, direct table transfers, port selection and delivery,
 serial counters, width generation, canonical sign recount,
 forward evaluation, position generation, serial cell arithmetic,
 the conditioned bank and packed field pass through indexing,
-generated frame commands and recovery of the program extent.
+generated frame commands, recovery of the program extent,
+renewable timers, bank updates and instruction boundary storage.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
+
+The [controller replay](urm-ribbon-audit.py) tested 1,890
+setups with edge counts through 129 and precision through
+64. The 1,365 rejections produced the expected disabled words.
+It also checked 3,577 adjacent field pairs, 5,050 selector
+lists including 2,330 with repeated hits and 21,731 bank
+updates against the old conditioning routine. In 1,050
+arbitrary solves it compared each register and final cell
+with the integer interpreter. There were 420 short programs,
+158 short banks and 210 program suffixes. The loop charge was
+13,044,115 against 36,422,400 allowed.
+
+On four assembled trees three rejections bypassed recovery.
+Fourteen walks checked 38 solves, 24 probes, 4,712 blocks and
+4,750 storage boundaries. All seven rank/unrank round trips
+agreed with sorted optimum families. The loops used 540,464,634
+against 1,426,671,104 allowed and the bank passes used 12,248
+against 26,624. The audit shares assembly, extent recovery,
+switches, arithmetic and mask routines with the earlier checks.
+These finite comparisons cannot verify a Lean proof.
 
 The [frame audit](urm-frame-audit.py) checked all 511 words of
 length at most eight, two adjacent frames on each of 335 bounded

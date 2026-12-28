@@ -863,7 +863,8 @@ laws. On rejection the extra charge is zero.
 
 The [signed report](SIGNED-COUNTING.md) details the additional
 costs from ordered input ports to ordered output ports. These
-drafts still require supplied field layouts and outer loop extents.
+serial routines use supplied field layouts and outer loop extents.
+The controller below supplies several of those extents.
 
 ### Supplied memory traces (conditional, Lean UNVERIFIED)
 
@@ -927,7 +928,52 @@ interface assumptions. The row argument ends at the bit tapes.
 Converting the bits to dependent ports, constructing the other
 layouts and generating a trace for the entire solver remain open.
 The instruction scan uses length alone and assumes a complete
-program. The typed pin and release operations still use lengths.
+program. In this version pin selection and release use lengths.
+
+### Reading the assembled program with unary timers (PARTIAL, Lean UNVERIFIED)
+
+The [guarded controller](URMRibbonSession.lean) takes a unary
+weight exponent $B$, the force and permit masks, a histogram
+selector, the program and the guarded input. The ordered cell,
+socket and mask ports remain typed. The controller derives the
+other loop lengths from bits already present.
+
+* [Count the force mask](URMRibbonMeasure.lean), restore it
+  and [halve](URMRibbonScore.lean) the count to obtain the
+  score exponent. With no edges the exponent is $B+1$.
+  [Nested copies](URMRibbonSizes.lean) generate the cell and
+  bank lengths. [Cancel](URMRibbonGuard.lean) the bank against
+  a copy of the input length. The surplus marks drive the guard.
+  On rejection [build two copies](URMRibbonReject.lean) of the
+  disabled cell, with one high score bit for the bias.
+* On success use the earlier instruction recovery.
+  [Field reads](URMRibbonSlice.lean) renew their timers. The
+  [instruction reader](URMRibbonInstruction.lean) uses the stack
+  of past marks for register selectors. Its size never selects
+  a layout. The [selector scan](URMRibbonSweep.lean) visits
+  every offer, even after the first hit. A new lock gives a
+  register hit precedence over a socket hit.
+* Each [probe](URMRibbonBank.lean) patches the raw socket bits
+  using the [renewed timer](URMRibbonRelay.lean) and returns
+  the original bank. The [decision marker](URMRibbonMarker.lean)
+  borrows the edge timer for each read. The [two walks](URMRibbonWalk.lean)
+  carry all returned timers and the restored data into the next
+  step. Rewind and release stop on empty stacks.
+* For $T$ program bits and $H$ bank bits, the indicated tapes
+  at every [block boundary](URMRibbonCapacity.lean) occupy at
+  most $4T+2H$ bits. This excludes internal arithmetic scratch
+  and the enclosing decision state. The [uniform estimate](URMRibbonUniform.lean)
+  includes the new allowances, previous clocks, generated frame
+  transfers and earlier invoice. The [solver](URMRibbonSolver.lean)
+  retains the optimum and histogram on valid rooted nice
+  decompositions with absolute weights at most $2^B$. Its
+  restricted inverse laws assume both masks use introduced edges.
+
+The [signed report](SIGNED-COUNTING.md) separates the controller
+charges from the written interpretation of elementary operations.
+Generating the remaining typed circuits and wiring them to the
+producer, charging the other stacks and constructing a physical
+trace of the whole solver are open.
 
 ### Constructing canonical keys (PARTIAL, Lean UNVERIFIED)
 
@@ -1954,11 +2000,20 @@ field passes, direct table transfers, port selection and delivery,
 serial table counters, width generation, forward evaluation,
 serial arithmetic, conditioned banks, packed field scans,
 indexing, the full-plan sign comparison, generated row transfers
-and instruction count recovery. The
+and instruction count recovery, followed by input-derived timers,
+marker moves and storage bounds at instruction boundaries. The
 coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending.
 
 ### Finite checks
+
+The [controller replay](urm-ribbon-audit.py) checked 1,890
+setups, 21,731 bank changes and every register in 1,050
+arbitrary solves. On four assembled trees it tested three
+rejections and 14 walks with seven index round trips.
+All 4,750 full instruction boundaries met the storage bound.
+The [verification record](../../../VERIFY-197.md) gives the
+operation counts and shared routines.
 
 The [frame replay](urm-frame-audit.py) generated 8,823,994
 memory accesses in 90,402 calls on thirteen producer trees.
