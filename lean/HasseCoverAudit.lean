@@ -426,6 +426,7 @@ import HasseOrderedSurvey
 import HasseScanBoundary
 import HasseIssuedRanges
 import HassePairedCoverage
+import HasseGapReplay
 import HasseMissingRanges
 import HasseColumnTags
 import HasseTagSurvey
@@ -821,6 +822,7 @@ open Lean
     `HasseScanBoundary,
     `HasseIssuedRanges,
     `HassePairedCoverage,
+    `HasseGapReplay,
     `HasseMissingRanges,
     `HasseColumnTags,
     `HasseTagSurvey,
@@ -4535,6 +4537,9 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.Issued.include_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.coverage_exact
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder.coverage_full
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Reissue.replay_spec
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Reissue.spans_slices
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Reissue.reads_slices
 #print axioms HasseCounting.Stack.Replay.Batch.Issued.contains_cons
 #print axioms HasseCounting.Stack.Replay.Batch.Issued.Spaced.weaken
 #print axioms HasseCounting.Stack.Replay.Batch.Issued.gaps_exact
