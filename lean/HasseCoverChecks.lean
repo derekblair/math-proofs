@@ -1809,10 +1809,46 @@ def widthProbes (n t : ℕ) : List ℕ :=
 def widthRegisters : List Bus :=
   ([.size, .base, .a, .b, .c, .d, .pw, .save, .tmp, .aux] : List SampleSweep.Reg).map wire.map
 
+/-- Resume after the failed pop of base. Run the reader, transfer
+the retained points and pop the largest point. The wide stack must
+remain untouched up to the first instruction of zeroWord. -/
+def checkMaskResume (I : Input) (prodEvent : Segment.Event) : IO ℕ := do
+  let n := I.n
+  let g := n+49
+  let w := Reader.pairWidth 0 n
+  let after := Segment.locate I (Segment.widthBoundary n + finishCost 66283 n)
+  let some pc := after.1 | throw <| IO.userError "halted before mask"
+  let initial : Replay.Restore.Frame Bus (Label pairedBody.Lbl) :=
+    ⟨some pc, none, Packed.unpack after.2, []⟩
+  let ts := Segment.allPoints n
+  let ticks := Reader.readerTicks g ts + (2*ts.sum+4*g+1) + 1 + (g+1)
+  let tick := Replay.Restore.accept pairedCode Segment.directEdge (fun (a : ℕ) _ _ => a+1)
+  let some (observedSteps, state) :=
+    Replay.Restore.consume tick [(ticks,prodEvent)] (some (0,initial))
+    | throw <| IO.userError "early stop in mask transfer"
+  let some fill := state.pc | throw <| IO.userError "missing first zero test"
+  let mem := state.current.stk
+  unless observedSteps == ticks && !(state.writes.any fun e => e.1 == slot .pw) &&
+      marksAre (after.2 (slot .pw)) w && mem (slot .idx) == unary g &&
+      mem (slot .point) == unary g && mem (slot .samples) == ulist ts.reverse.tail &&
+      [slot .grid, slot .mask, slot .save, slot .source, slot .tmp, slot .aux].all
+        (fun k => (mem k).isEmpty) do
+    throw <| IO.userError "wrong first point"
+  let v : Packed.Memory Bus := fun k =>
+    if k == slot .pw then after.2 k else Packed.plain (mem k)
+  let (some putBit, moved) := Packed.issue (pairedCode fill) v
+    | throw <| IO.userError "halted at zero test"
+  let (some _, written) := Packed.issue (pairedCode putBit) moved
+    | throw <| IO.userError "halted at zero digit"
+  unless marksAre (written (slot .pw)) (w-1) && marksAre (written (slot .base)) 1 &&
+      written (slot .z) == [(false,0)] do
+    throw <| IO.userError "wrong first digit"
+  return observedSteps+2
+
 /-- Start at the actual decoded state after the scale builder. Each
 source is calculated independently. Issue the original instruction
 and compare the destination against the next index on all stacks. -/
-def checkWidthRoute (n : ℕ) (stacks : Store Bus) : IO Unit := do
+def checkWidthRoute (n readerSteps : ℕ) (stacks : Store Bus) : IO Unit := do
   let route := widthRoute 66283 n (fun k => stacks (wire.map k))
   let get (j : ℕ) := Segment.packWidth stacks (route.point j).2
   let probes := widthProbes n route.ticks
@@ -1837,7 +1873,7 @@ def checkWidthRoute (n : ℕ) (stacks : Store Bus) : IO Unit := do
     totals := List.zipWith (fun a k => a + tapeSize (src k) + 2*tapeSize (dst.2 k))
       totals widthRegisters
   let heights := String.intercalate "," (totals.map toString)
-  IO.println s!"WidthRoute n {n} start {start} ticks {route.ticks} end {start+route.ticks} probes {probes.length} heights {heights}."
+  IO.println s!"WidthRoute n {n} start {start} ticks {route.ticks} end {start+route.ticks} reader {readerSteps} probes {probes.length} heights {heights}."
 
 /-- Use the first saved edge as the sole seed. Decode across both
 private phase boundaries up to finishWidth. Test the final saved
@@ -1865,7 +1901,8 @@ def checkStream (I : Input) (bs : Replay.Projection.Blocks Segment.Event)
       (decide (∀ k, hit.1.stk k = last.1.stk k ∧ hit.2.stk k = last.2.stk k ∧
         final.2.stk k = slots [] [] [] (encodeCount n.factorial) k)) do
     throw <| IO.userError s!"streaming restoration on {n} labels"
-  checkWidthRoute n saved
+  let readerSteps ← checkMaskResume I b
+  checkWidthRoute n readerSteps saved
 
 /-- Check all stored blocks without expanding the three long ones. -/
 def outsideBlock : ℕ × Segment.Event → Bool

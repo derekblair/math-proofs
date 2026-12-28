@@ -752,7 +752,7 @@ class ReceiptTests(TestCase):
         rows = list(model["predictions"]())
         self.check_formula_rows("WidthRoute", rows, count=6)
         self.assertEqual(rows[0], "WidthRoute n 0 start 1092163 ticks 10774805353672819 "
-                         "end 10774805354764982 probes 65 heights 0,10638405,167,6661433,"
+                         "end 10774805354764982 reader 5494 probes 65 heights 0,10638405,167,6661433,"
                          "6760869,303147686669,26645759324539663,144987467403,"
                          "1310412611206133,1310412607626839.")
         for n, row in enumerate(rows):

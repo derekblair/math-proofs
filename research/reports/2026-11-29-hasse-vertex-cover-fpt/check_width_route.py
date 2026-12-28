@@ -11,6 +11,8 @@ from typing import Callable
 from check_entry import entry_charges
 from check_flow import Machine
 from check_lagrange import cost
+from check_packed import Marks as Uniform
+from check_width import primitive
 from check_steps import width_program
 
 KEYS = ("size", "base", "a", "b", "c", "d", "pw", "save", "tmp", "aux")
@@ -165,6 +167,29 @@ def probes(m, n, t):
     return list(dict.fromkeys(ranks))
 
 
+def post_width(n, path):
+    """Resume at the mask reader. The first zero digit consumes a width mark."""
+    machine = Machine([], 100_000)
+    g = n+49
+    w = path.end[0][KEYS.index("pw")]
+    machine.stacks.update(grid=[True]*g, mask=[True]*g, pw=Uniform(w))
+    machine.run(primitive("reader", "mask", "grid", "save", "source", "idx", "aux"))
+    machine.run(primitive("transferAll", "source", "samples", "tmp"))
+    assert machine.issue(primitive("peekCode", "samples"))
+    machine.run(primitive("moveRun", "samples", "point"))
+    pending = [b for t in range(1, g) for b in [False]+[True]*t]
+    assert machine.stacks["samples"] == pending
+    assert machine.stacks["idx"] == machine.stacks["point"] == [True]*g
+    assert not any(machine.stacks[k] for k in ["mask", "grid", "save", "aux", "tmp", "source"])
+    zero = primitive("zeroWord", "pw", "base", "z")
+    assert zero[0] == ".seq" and zero[1][0] == ".loop"
+    assert machine.issue(zero[1][1])
+    machine.run(zero[1][2])
+    assert machine.stacks["base"] == [True] and machine.stacks["z"] == [False]
+    assert machine.stacks["pw"].count == w-1
+    return machine.clock
+
+
 def predictions():
     if not __debug__:
         raise RuntimeError("enable assertions for the width index")
@@ -179,7 +204,7 @@ def predictions():
             totals = [a+b+2*c for a, b, c in zip(totals, src, dest, strict=True)]
         assert len(ranks) == len(set(ranks)) == (65 if n == 0 else 68)
         yield (f"WidthRoute n {n} start {first+scale} ticks {path.ticks} "
-               f"end {first+scale+path.ticks} probes {len(ranks)} "
+               f"end {first+scale+path.ticks} reader {post_width(n, path)} probes {len(ranks)} "
                f"heights {','.join(map(str, totals))}.")
 
 

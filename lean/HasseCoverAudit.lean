@@ -338,6 +338,7 @@ import HasseProductRoute
 import HasseWidthRoute
 import HasseWidthMount
 import HasseWidthCursor
+import HasseWidthResume
 import HassePortObservation
 import HassePairedSlice
 import HassePairedPath
@@ -623,6 +624,7 @@ open Lean
     `HasseWidthRoute,
     `HasseWidthMount,
     `HasseWidthCursor,
+    `HasseWidthResume,
     `HassePortObservation,
     `HassePairedSlice,
     `HassePairedPath,
@@ -4129,6 +4131,7 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.pack_width
 #print axioms HasseCounting.Stack.SampleSweep.Segment.width_trace
 #print axioms HasseCounting.Stack.SampleSweep.Segment.width_edge
+#print axioms HasseCounting.Stack.SampleSweep.Segment.width_cursor
 #print axioms HasseCounting.Stack.Replay.Projection.total_spec
 #print axioms HasseCounting.Stack.SampleSweep.Segment.paired_port_total
 #print axioms HasseCounting.Stack.SampleSweep.Segment.slice_linked
