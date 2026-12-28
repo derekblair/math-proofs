@@ -321,6 +321,61 @@ def combined():
     return stats
 
 
+def joint():
+    """Build both partitions and execute a single chosen solver."""
+    stats = Counter()
+    rows = [(g, w) for g, _, w, supplied in selection_cases() if supplied is None]
+    g = [[y for y in range(8) if x//2 != y//2] for x in range(8)]
+    rows.append((g, [[1]*8 for _ in range(5)]))
+    for graph, weights in rows:
+        n, p = len(graph), len(weights)-2
+        options = []
+        for d in (False, True):
+            data = augment(graph, [d]*n)
+            left, right = automatic(data, Counter())
+            options.append(((n+1)*len(set(left))*len(set(right)), data, left, right))
+        closed = options[1][0] <= options[0][0]
+        volume, data, left, right = options[closed]
+        kept, _ = scan(graph, masks(graph, weights))
+        walks = census(kept)[2]
+        e, _, orig, _ = census(graph)
+        score = min(volume, walks)
+        assert score == min(walks, options[0][0], options[1][0])
+        assert score <= orig
+        allowance = 2*e+n
+        total, exact = literal(graph, range(n), weights)
+        run = Counter()
+        if volume <= walks:
+            plan = TwinSchedule(data, left, right, p, run)
+            compare(plan, weights, (2, 17, 257, 65537), total, exact, run)
+            stats['closed' if closed else 'open'] += 1
+        else:
+            verify(kept, weights, range(n), (total, exact), run)
+            stats['walk'] += 1
+        stats.update(cases=1, entries=n*(p+2), sums=p+2, sweeps=run['sweeps'],
+                     improved=score <= allowance < orig, above=score > allowance)
+    assert all(stats[k] for k in ('open', 'closed', 'walk', 'above', 'improved'))
+    return stats
+
+
+def paired():
+    """The diagonal at a vertex cannot change its missing partner."""
+    stats = Counter()
+    for n in (8, 16, 32, 64, 128):
+        g = [[y for y in range(n) if x//2 != y//2] for x in range(n)]
+        weights = [[1]*n for _ in range(5)]
+        assert scan(g, masks(g, weights))[0] == g
+        e, _, walks, _ = census(g)
+        assert e == n*(n-2) and walks == n*(n-2)**2
+        for d in (False, True):
+            left, right = automatic(augment(g, [d]*n), Counter())
+            assert len(set(left)) == len(set(right)) == (n if d else n//2)
+        score = min(walks, (n+1)*(n//2)**2)
+        assert score > 2*e+n
+        stats[n] = score-(2*e+n)
+    return stats
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Run with assertions enabled')
@@ -328,3 +383,5 @@ if __name__ == '__main__':
     print('sparse boundaries', dict(boundaries()))
     print('signed profiles', dict(signed()))
     print('selection', dict(combined()))
+    print('joint selection', dict(joint()))
+    print('paired excess', dict(paired()))
