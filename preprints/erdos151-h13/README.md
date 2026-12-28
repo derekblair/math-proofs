@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 204 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 208 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 69 · PARTIAL · Lean UNVERIFIED.** Excluding (6,21,40) at 128, 129 and 130 edges leaves **1,410** long-row combinations in source, or **1,403** with §§263–264. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-69) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator builds through §411.
+**Tranche 70 · PARTIAL · Lean UNVERIFIED.** The long-row inventory now has **1,407** combinations in source, or **1,400** with §§263–264. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-70) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator builds through §419.
+
+## Free places at six blanks
+
+[Sections 412–419](paper.md) exclude (t,p,s) = (6,21,41) at 127 edges and (6,21,42) at 128 and 129 edges. With six blanks and 21 private vertices, at most two blanks have room for a neighbor carrying multiple marks. If two have room they are adjacent. This forces distinct doubles and a matching on the triples for every incidence count. At 127 edges and 41 incidences equality would leave all rows short enough to restore every omitted pair without losing an edge. That raises the minimum ordered weight to 38 against a maximum of 36.
+
+The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyPlaceTests.lean) retains the previous restrictions. At (6,21) the inventory still allows 42 incidences at 127 edges and 41 at 128 or 129 edges. These are necessary conditions only. See the [independent replay](checks/README.md#free-places-at-six-blanks) and [verification record](../../VERIFY-179.md#tranche-70-2026-12-28).
 
 ## A matching at six blanks
 

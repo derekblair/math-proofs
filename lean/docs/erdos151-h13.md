@@ -2,6 +2,30 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 70 · PARTIAL · Lean UNVERIFIED
+
+[Sections 412–419](../../preprints/erdos151-h13/paper.md) exclude (t,p,s) = (6,21,41) at 127 edges and (6,21,42) at 128 and 129 edges. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. The PDFs cover §403 and await coordinator builds through §419. See the [verification record](../../VERIFY-179.md#tranche-70-2026-12-28) for the pending bakkie checks.
+
+### Four Lean hypotheses after tranche 70
+
+[RamseyPlaceTests](../MathProofs/Erdos151/RamseyPlaceTests.lean) gives `Erdos151.bound_from_places` for K₄-free hosts of order at least 63 satisfying H13. The new `placePass` retains [`matchingPass`](../MathProofs/Erdos151/RamseyMatchingTests.lean). The implication `SparseAfterPlaces.reduce` supplies the previous long-row test. All four hypotheses and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both external searches in §255 with the three-pocket inequality supplied. |
+| 126–130, long | `MarkSums.SparseAfterPlaces` | 1,407 combinations in source, 1,400 with the external exclusions of §§263–264. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### Free places at six blanks
+
+1. [RamseySixPlaces](../MathProofs/Erdos151/RamseySixPlaces.lean) counts the neighbors of a blank among the blanks and private vertices. [RamseySixAccounting](../MathProofs/Erdos151/RamseySixAccounting.lean) charges an unused place at each blank missing a small private group and two if it misses all three.
+2. [RamseySixMisses](../MathProofs/Erdos151/RamseySixMisses.lean) locates the misses of a group with at most five contacts. [RamseySixEdges](../MathProofs/Erdos151/RamseySixEdges.lean) bounds the number of blanks of internal degree at least two. [RamseySixFree](../MathProofs/Erdos151/RamseySixFree.lean) combines the two bounds to leave at most two blanks with room.
+3. [RamseySixDistinct](../MathProofs/Erdos151/RamseySixDistinct.lean) proves adjacency of a free pair, at most one blank neighbor for each positive vertex and distinctness of the doubles. [RamseySixTripleLimit](../MathProofs/Erdos151/RamseySixTripleLimit.lean) counts the blanks kept by the two sides of a fork. Its matching bound contradicts [`dense_fork`](../MathProofs/Erdos151/RamseySevenDense.lean) at 42 incidences from 128 edges on.
+4. [RamseySixDeficit](../MathProofs/Erdos151/RamseySixDeficit.lean) gets four units of deficit outside the positive support at 127 edges. [RamseySixWeight](../MathProofs/Erdos151/RamseySixWeight.lean) bounds the contribution of a quad by six. At 41 incidences [RamseySixEquality](../MathProofs/Erdos151/RamseySixEquality.lean) leaves a perfect matching on six triples and a silent double. [RamseySixRestorations](../MathProofs/Erdos151/RamseySixRestorations.lean) removes the possible loss at order 26 and rules out equality.
+
+At (t,p) = (6,21) the [inventory](../../preprints/erdos151-h13/checks/README.md#free-places-at-six-blanks) still permits 42 incidences at 127 edges and 41 at 128 or 129 edges. The latter two cases have no quad by `quad_limit` and [`quad_shortfall`](../MathProofs/Erdos151/RamseyQuadShortfall.lean). The counts give necessary conditions only.
+
 ## Tranche 69 · PARTIAL · Lean UNVERIFIED
 
 [Sections 404–411](../../preprints/erdos151-h13/paper.md) remove (t,p,s) = (6,21,40) at 128, 129 and 130 edges. At H(n) = 13 the last kernel-checked unconditional K₄-free range begins at 65. The order-free argument and two-small-vertex extension remain written. The PDFs cover §403 and await coordinator builds through §411. See the [verification record](../../VERIFY-179.md#tranche-69-2026-12-27) for the pending bakkie checks.
