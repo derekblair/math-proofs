@@ -1051,6 +1051,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMInsideStage \
         URMInsideRoute \
         URMInsidePair \
+        URMInsideDims \
+        URMInsideSetup \
         URMPeakNest \
         URMAlignAuto \
         URMAlignFilter \
