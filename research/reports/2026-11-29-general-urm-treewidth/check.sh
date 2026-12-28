@@ -1050,6 +1050,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPeakNest \
         URMAlignAuto \
         URMAlignFilter \
+        URMAlignClient \
+        URMAlignSweep \
+        URMAlignRun \
         URMDecisionAdmission \
         URMDecisionSolver \
         URMSerialExact \
