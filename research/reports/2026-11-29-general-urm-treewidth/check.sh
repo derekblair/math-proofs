@@ -931,6 +931,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMSievePlay \
         URMRoomFiles \
         URMRoomDeck \
+        URMRoomSolve \
         URMSieveReply \
         URMSieveProbe \
         URMDecisionRound \
@@ -952,6 +953,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMSieveWalk \
         URMSieveScreen \
         URMSieveSession \
+        URMRoomCall \
+        URMRoomWalk \
+        URMRoomSession \
         URMSieveInvoice \
         URMDecisionUniform \
         URMDecisionSolver \
