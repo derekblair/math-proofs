@@ -50,7 +50,7 @@ theorem chooseEdge_le {n m : ℕ} (x : Cell n m) (bs : List Bool) (h : Cursor) :
     omega
   | some row =>
     have a := replaceScore_le x row (hit_width bs _ h 0 row e)
-    simpa only [Extent.marks_length] using a
+    simpa only [chooseEdge,edgeBudget,Extent.marks_length] using a
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.hit_width

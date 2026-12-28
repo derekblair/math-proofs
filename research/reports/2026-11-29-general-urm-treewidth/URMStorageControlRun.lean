@@ -16,6 +16,7 @@ def runNode (x : Node) (p : ℕ) : Node × ℕ :=
   | some (k,y) => runNode y (p+k)
 termination_by (phaseRank x,localRank x)
 decreasing_by
+  change Prod.Lex (· < ·) (· < ·) (phaseRank y,localRank y) (phaseRank x,localRank x)
   rcases move_earlier h with lt | ⟨eq,lt⟩
   · apply Prod.Lex.left
     exact lt
