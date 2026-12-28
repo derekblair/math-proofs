@@ -981,6 +981,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDecisionUniform \
         URMRosterMask \
         URMFeedTag \
+        URMFeedRow \
+        URMFeedPair \
+        URMFeedTree \
         URMDecisionJoin \
         URMDecisionSolver \
         URMSerialExact \
