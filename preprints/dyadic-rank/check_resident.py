@@ -3,7 +3,7 @@
 Run with python3 -B. The keyed case and the large block family check the
 selector only. The four short routes also have signed examples.
 """
-from collections import Counter
+from collections import Counter, defaultdict
 from itertools import permutations, product
 from random import Random
 
@@ -130,7 +130,44 @@ def issues(raw):
         l = len({left[x] for x in xs})
         r = len({right[y] for y in ys})
         count += l*r+len(xs)*r+l*len(ys)
+    assert count.bit_length() <= 2+3*len(raw).bit_length()
     return count
+
+
+def transfers(raw, table, tape, stats):
+    """Group decoded records only. The producer uses original incidences."""
+    n = len(raw)
+    h = n.bit_length()
+    left, right = table[2:4]
+    _, out, inc = augment(raw, [False]*n)
+
+    def emit():
+        for a, (xs, ys) in enumerate(zip(inc, out, strict=True)):
+            ls, rs = {left[x] for x in xs}, {right[y] for y in ys}
+            for i, j in product(ls, rs):
+                yield i, j, a
+            for x, j in product(xs, rs):
+                yield left[x], j, x
+            for i, y in product(ls, ys):
+                yield i, right[y], y
+
+    suffix = tape.data[3*h:]
+    start = tape.cost
+    groups = defaultdict(set)
+    count = 0
+    for z in emit():
+        tape.transfer(3*h, b''.join(encode(x, h) for x in z))
+        sample = tape.transfer(3*h)
+        i, j, a = (decode(sample[k*h:(k+1)*h]) for k in range(3))
+        assert (i, j, a) == z and max(z) < n
+        groups[i, j].add(a)
+        count += 1
+    assert count == table[7] == issues(raw) and groups == table[4]
+    assert tape.head == 0 and tape.data[3*h:] == suffix
+    assert tape.cost-start == count*18*h
+    stats.update(records=count, repeated=count-sum(map(len, groups.values())),
+                 record_moves=tape.cost-start, batches=1)
+    return (*table[:4], groups, *table[5:])
 
 
 def layout(weights):
@@ -159,9 +196,12 @@ def signed(route, raw, graph, weights, tape, original, stats):
     primes = bank(count)[:count]
     for q in primes:
         packed = ((packed << width)+q-1) % (1 << seed)
+    moves = 0
     if route == 'ticket':
         table = tickets(raw, Counter(), small=False)
-        assert table[7] == issues(raw)
+        assert 3*n.bit_length() <= answer
+        table = transfers(raw, table, tape, stats)
+        moves = 18*n.bit_length()*table[7]
         stats.update(marked_admissions=table[0] != list(map(set, raw)))
         sweep = LocalSchedule(table, k, Counter()).run
     else:
@@ -180,7 +220,7 @@ def signed(route, raw, graph, weights, tape, original, stats):
     result = [x-bias for x, in unpack(tape.sample(answer), (out,))]
     assert result == [exact[j, i] for j in range(k) for i in order]
     assert tape.data[answer:] == original[answer:] and len(tape.data) == len(original)
-    assert tape.cost-before == 3*port+1+3*seed+6*answer
+    assert tape.cost-before == 3*port+1+3*seed+6*answer+moves
     stats.update(admissions=1, entries=len(result), negative=sum(x < 0 for x in result),
                  sweeps=len(primes), exact_port=len(original) == port)
     stats['signed_'+route] += 1
@@ -222,6 +262,22 @@ def blocks(width, count):
             for x in range(2*count*width)]
 
 
+def slots(stats, rng):
+    for n in range(5):
+        arcs = list(permutations(range(n), 2))
+        for mask in range(1 << len(arcs)):
+            raw = [[] for _ in range(n)]
+            for j, (x, y) in enumerate(arcs):
+                if mask >> j & 1:
+                    raw[x].extend([y]*(1+j % 3))
+            table = tickets(raw, Counter(), small=False)
+            size = 3*n.bit_length()
+            tape = Resident(dirty(rng, size))
+            transfers(raw, table, tape, stats)
+            assert tape.peak == (size if table[7] else 0)
+    assert stats['repeated'] > 0
+
+
 def selection(stats, rng):
     for n in range(5):
         arcs = list(permutations(range(n), 2))
@@ -255,7 +311,7 @@ def selection(stats, rng):
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Run with assertions enabled')
-    for run in (grid, selection):
+    for run in (grid, slots, selection):
         totals = Counter()
         run(totals, Random(182861))
         print(run.__name__, dict(totals))

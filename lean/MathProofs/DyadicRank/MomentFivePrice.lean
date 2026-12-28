@@ -13,15 +13,17 @@ open Sieve Sieve.Pinned
 variable {n p M z : ℕ}
 
 def variableRate (h u p : ℕ) :=
-  2*MomentTwin.rate h u p + (MomentLocal.ioRate h u p*12+1)
+  2*MomentTwin.rate h u p + (MomentLocal.ioRate h u p*12+1) + 6*(3*h)
 
 theorem variable_le (N : Input n) (M p : ℕ) (hn : n+1 ≤ z) (he : records N ≤ z) :
     MomentTicket.volume (plan N) N * MomentTwin.rate (bits n) (bits M) p +
-      (12*port n M p+1) ≤ z*variableRate (bits n) (bits M) p := by
+      (12*port n M p+1) + records N*(6*MomentTicket.slot n) ≤
+      z*variableRate (bits n) (bits M) p := by
   have hv := (MomentTicket.volume_issues (plan N) N).trans (Nat.mul_le_mul_left 2 he)
   have hy := (MomentWire.port_le n M p).trans (MomentLocal.io_le hn _ _ _)
   have hz : 1 ≤ z := by omega
-  rw [variableRate,Nat.mul_add z]
+  rw [variableRate,Nat.mul_add z,Nat.mul_add z]
+  refine Nat.add_le_add ?_ (Nat.mul_le_mul_right _ he)
   exact Nat.add_le_add ((Nat.mul_le_mul_right (MomentTwin.rate (bits n) (bits M) p) hv).trans_eq (by ring))
     ((Nat.add_le_add (Nat.mul_le_mul_left 12 hy) hz).trans_eq (by ring))
 
