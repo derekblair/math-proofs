@@ -13,7 +13,7 @@ open Frozen WalkDeficit.Five
 variable {A : SimpleGraph Point} {L : Point → Label} {K : Label}
 
 theorem side_places (h : Rows A L) (k : K.card = 3)
-    (_lo : 1 ≤ (cls L K).card) (hi : (cls L K).card ≤ 4) :
+    (hi : (cls L K).card ≤ 4) :
     (kept A L K).card < cutoff (6 - (cls L K).card) :=
   (edge_bounds _ (by omega) (adjoin_class (U := kept A L K) h k
     (show 6 ≤ 6 - (cls L K).card + (cls L K).card by omega)

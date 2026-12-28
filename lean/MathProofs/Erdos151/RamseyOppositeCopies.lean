@@ -40,9 +40,11 @@ private theorem tree_lower (p : Five A L) (k : K.card = 3) (two : (cls L K).card
   have small := small_block p.rows
     (show triples L \ block L K ⊆ triples L from sdiff_subset)
     (by have := p.copies (other_three k); omega) (by omega)
-  rw [p.three_edges,block,links_join (cls_disjoint ne),← links_self A (cls L K),
-    ← links_self A (cls L (other K)),links_independent (cls_free p.rows k),
-    links_independent (cls_free p.rows (other_three k))] at split
+  have edges : mass A (block L K) = 2 * links A (cls L K) (cls L (other K)) := by
+    rw [block,links_join (cls_disjoint ne),← links_self A (cls L K),
+      ← links_self A (cls L (other K)),links_independent (cls_free p.rows k),
+      links_independent (cls_free p.rows (other_three k)),zero_add,zero_add]
+  rw [p.three_edges,edges] at split
   omega
 
 theorem common_copy (p : Five A L) (k : K.card = 3) {x y : Point}

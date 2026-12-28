@@ -62,8 +62,9 @@ theorem union_price (p : Five A L) {a b : Fin 6} (U S : Finset Point) (disjoint 
     simp only [weight,loss,mem_two,mem_triple,if_neg i]
     split_ifs <;> omega
   have total := sum_le_sum each
-  simp only [sum_add_distrib,← mul_sum,← card_filter,← sum_filter,filter_mem_eq_inter,
-    univ_inter,ten,p.ten] at total
+  rw [sum_add_distrib,sum_add_distrib,← mul_sum,← card_filter,← card_filter,
+    sum_add_distrib,sum_add_distrib,← card_filter,← sum_filter,← sum_filter] at total
+  simp only [filter_mem_eq_inter,univ_inter,ten,p.ten,sum_add_distrib] at total
   have := p.double_count
   unfold links at left both
   omega
@@ -76,7 +77,7 @@ theorem common_three {X : Point → Finset Point}
     (row L a ∩ row L b).card ≤ 3 := by
   by_contra! high
   obtain ⟨ten,few,low⟩ := ten_cut ok r ne left right high
-  have cost := p.union_price (row L a ∪ row L b) ∅ (by simp) (a := a) (b := b) rfl ten few low
+  have cost := p.union_price (a := a) (b := b) (row L a ∪ row L b) ∅ (by simp) rfl ten few low
   simp only [sum_empty,empty_inter,card_empty] at cost
   omega
 

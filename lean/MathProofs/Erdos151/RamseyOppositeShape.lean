@@ -32,9 +32,9 @@ theorem forest (p : Five A L) (k : K.card = 3) :
   have four : (block L K).card = 4 := by
     by_contra ne
     have lim : (block L K).card ≤ 3 := by omega
-    rcases (show (block L K).card = 0 ∨ (block L K).card = 1 ∨
-        (block L K).card = 2 ∨ (block L K).card = 3 by omega) with e|e|e|e <;>
-      rw [e] at cap big <;> norm_num at cap big <;> omega
+    have le (n m : ℕ) (small : n ≤ 3) (bound : 2*m ≤ n^2) : m ≤ 2*(n-1) := by
+      interval_cases n <;> norm_num at bound ⊢ <;> omega
+    exact (not_le.mpr big) (le _ _ lim cap)
   rw [four] at cap big
   obtain ⟨_,even⟩ := mass_even A (block L K)
   exact p.no_square k four (by omega)

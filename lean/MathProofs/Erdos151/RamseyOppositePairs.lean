@@ -36,10 +36,14 @@ theorem bridge_bound (h : Thin A univ 8) {U V : Finset Point} (dis : Disjoint U 
       omega
     have t := sum_le_sum pair
     rw [sum_add_distrib,← mul_sum,← card_filter,sum_const,smul_eq_mul] at t
-    exact (Nat.add_le_add_right card_biUnion_le _).trans t
+    have cover : (V.biUnion fun y => label A univ x y).card ≤
+        ∑ y ∈ V, (label A univ x y).card := card_biUnion_le
+    exact (Nat.add_le_add_right cover _).trans t
   have t := sum_le_sum each
   rw [sum_add_distrib,← mul_sum,sum_const,smul_eq_mul] at t
-  exact (Nat.add_le_add_right card_biUnion_le _).trans t
+  have cover : (bridges A U V).card ≤
+      ∑ x ∈ U, (V.biUnion fun y => label A univ x y).card := card_biUnion_le
+  exact (Nat.add_le_add_right cover _).trans t
 
 theorem block_bridges (h : Rows A L) (k : K.card = 3) :
     (bridges A (cls L K) (cls L (other K))).card + mass A (block L K) ≤
