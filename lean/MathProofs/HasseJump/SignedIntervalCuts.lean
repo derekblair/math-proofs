@@ -23,8 +23,8 @@ private theorem factors {V K : Type} (A : Finset V) (p q : V → K)
 variable (x : Source) {K : Type} [DecidableEq K]
   (t : Term (Fin x.1.code.N) K)
 
-def cut := recolor (fun i : K => (zeroMark i,∅,∅))
-  (Dag.profile (thin x).code.rel (marked x t)) t
+def cut : Term (Fin x.1.code.N) (Dag.Profile (Mark K)) :=
+  recolor (fun i : K => (zeroMark i,∅,∅)) (Dag.profile (thin x).code.rel (marked x t)) t
 
 theorem cut_verts : (cut x t).verts = t.verts := recolor_verts _ _ _
 
@@ -50,7 +50,7 @@ theorem marked_map (tw : t.Twins (Covers x.1.code.rel)) (sub : t.verts ⊆ u.ver
     ∃ g : Mark K → Mark K,
       ∀ a ∈ (marked x t).verts, (marked x u).color a = g ((marked x t).color a) := by
   have : IsStrictOrder _ x.1.code.rel := x.1.isPoset
-  apply factors
+  apply factors (marked x t).verts (marked x t).color (marked x u).color
   intro a ha b hb eq
   rw [marked_verts] at ha hb
   rw [marked_color x t ha,marked_color x t hb] at eq

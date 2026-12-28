@@ -50,9 +50,11 @@ theorem same_label {c : List ℕ} {x y : Fin P.code.N} (hx : x.val ∉ c) (hy : 
     (e : HasseAdj P.code.rel x y) : Slices.label P c x.val = Slices.label P c y.val := by
   let C := (univ : Finset (Fin P.code.N)).filter fun v => v.val ∈ c
   have memC (u : Fin P.code.N) : u ∈ C ↔ u.val ∈ c := by simp [C]
+  have incl (v : Fin P.code.N) : decide (v.val ∈ Slices.names P C) = decide (v.val ∈ c) := by
+    rw [decide_eq_decide,Slices.names_mem,memC]
   have cell (a b : Fin P.code.N) :
       Slices.step P c a.val b.val = Slices.step P (Slices.names P C) a.val b.val := by
-    simp only [Slices.step,Slices.names_mem,memC]
+    simp only [Slices.step,incl]
   have eq (a : Fin P.code.N) : Slices.label P c a.val = Slices.tag P C a := by
     have f : (fun s t : Fin P.code.N => Slices.step P c s.val t.val = true) =
         (fun s t : Fin P.code.N => Slices.step P (Slices.names P C) s.val t.val = true) := by

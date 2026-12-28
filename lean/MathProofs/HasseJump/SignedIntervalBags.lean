@@ -21,20 +21,20 @@ theorem cut_bags (pos : 0 < d) (small : Biclique.Thin (HasseAdj (thin x).code.re
   | link i j t ih =>
     refine Biclique.unary symm small (cut_twins x _ h.outside) (cut_twins x _ h.link.outside)
       ?_ ?_ (zeroMark i,∅,∅) (ih h.link)
-    · rw [cut_verts,cut_verts,Term.verts]
+    · simp only [cut_verts,Term.verts]
     exact cut_grow x t (u := .link i j t) (f := id) h.link.outside
       (fun _ m => m) (fun _ _ => rfl) d
   | paint i j t ih =>
     refine Biclique.unary symm small (cut_twins x _ h.outside) (cut_twins x _ h.paint.outside)
       ?_ ?_ (zeroMark i,∅,∅) (ih h.paint)
-    · rw [cut_verts,cut_verts,Term.verts]
+    · simp only [cut_verts,Term.verts]
     exact cut_grow x t (u := .paint i j t) (f := Term.recode i j) h.paint.outside
       (fun _ m => m) (fun _ _ => rfl) d
   | fork l r il ir =>
     have dis : ∀ a ∈ l.verts, a ∉ r.verts := h.valid.2.2
     refine Biclique.step symm small (cut_twins x _ h.outside) (cut_twins x _ h.left.outside)
       (cut_twins x _ h.right.outside) ?_ ?_ ?_ ?_ (il h.left) (ir h.right)
-    · rw [cut_verts,cut_verts,cut_verts,Term.verts]
+    · simp only [cut_verts,Term.verts]
     · rw [cut_verts,cut_verts]
       exact dis
     · exact cut_grow x l (u := .fork l r) (f := id) h.left.outside
@@ -48,14 +48,14 @@ def profiles (k : ℕ) := k * 4^k
 theorem profile_card (A : Type) [Fintype A] :
     Fintype.card (Dag.Profile A) = profiles (Fintype.card A) := by
   simp only [Dag.Profile,Fintype.card_prod,Fintype.card_finset,profiles]
-  rw [← mul_pow]
+  rw [← mul_pow] <;> rfl
 
 def colors (k : ℕ) := profiles (profiles (4*k) * 8)
 
 theorem colors_card (k : ℕ) :
     Fintype.card (Dag.Profile (Mark (Hue (Fin k)))) = colors k := by
   rw [profile_card,colors]
-  congr 1
+  apply congrArg profiles
   rw [Mark,Fintype.card_prod,profile_card,palette_card]
   simp only [Fintype.card_prod,Fintype.card_bool] <;> rfl
 
@@ -69,7 +69,8 @@ theorem width_thin (pos : 0 < d) (small : Biclique.Thin (HasseAdj (thin x).code.
   obtain ⟨T,full,_,size⟩ := cut_bags x pos small h.context
   have span : Biclique.core d w ∪ Biclique.rim (HasseAdj (thin x).code.rel) d w = univ := by
     refine eq_univ_of_forall fun a => Biclique.local_mem ?_
-    rw [show w.verts = _ from cut_verts x (orient x.1.code.rel t)]
+    unfold w
+    rw [cut_verts]
     exact h.2.1 a
   rw [span] at full
   rw [← colors_card]

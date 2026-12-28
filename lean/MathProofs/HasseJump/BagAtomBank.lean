@@ -94,7 +94,7 @@ theorem final_wide (P : Poset) : demand P ≤ (finalTable P).length := by
     (Nat.mul_pos (Nat.succ_pos P.code.N) (Nat.succ_pos P.code.N))
   by_cases small : largest P L = 0
   · have zero : L = 0 := by omega
-    rw [small,zero,pow_one]
+    conv_lhs => rw [small,zero,pow_one]
     exact two.trans (Nat.le_mul_of_pos_right _ (by omega))
   have square : largest P L+2 ≤ (largest P L+1)*(largest P L+1) := by
     have := Nat.mul_le_mul_left (largest P L+1) (by omega : 2 ≤ largest P L+1)

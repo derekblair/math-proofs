@@ -27,8 +27,7 @@ def keep (i j : ℕ) := (edge x i j && lower x i) && (upper x j && across x i j)
 variable (i j : Fin x.1.code.N)
 
 theorem edge_iff : edge x i.val j.val = true ↔ x.1.code.rel i j := by
-  rw [edge,entry_rowsOf x.1.code i.isLt j.isLt]
-  exact Iff.rfl
+  rw [edge,entry_rowsOf x.1.code i.isLt j.isLt] <;> exact Iff.rfl
 
 theorem across_iff :
     across x i.val j.val = true ↔ (active x i ∨ active x j) ∨

@@ -20,14 +20,14 @@ def Below (i a : Fin x.1.code.N) := active x a ∧ (a = i ∨ x.1.code.rel a i)
 def Above (i b : Fin x.1.code.N) := active x b ∧ (i = b ∨ x.1.code.rel i b)
 
 theorem below_exists (i : Fin x.1.code.N) (h : lower x i.val = true) : ∃ a, Below x i a := by
-  rcases Bool.or_eq_true.mp h with hi | m
+  rcases Bool.or_eq_true_iff.mp h with hi | m
   · exact ⟨i,hi,.inl rfl⟩
   obtain ⟨v,hv,e⟩ := List.any_eq_true.mp m
   let a : Fin x.1.code.N := ⟨v,List.mem_range.mp (List.mem_filter.mp hv).1⟩
   exact ⟨a,(mem_endpoints x a).mp hv,.inr ((edge_iff x a i).mp e)⟩
 
 theorem above_exists (j : Fin x.1.code.N) (h : upper x j.val = true) : ∃ b, Above x j b := by
-  rcases Bool.or_eq_true.mp h with hj | m
+  rcases Bool.or_eq_true_iff.mp h with hj | m
   · exact ⟨j,hj,.inl rfl⟩
   obtain ⟨v,hv,e⟩ := List.any_eq_true.mp m
   let b : Fin x.1.code.N := ⟨v,List.mem_range.mp (List.mem_filter.mp hv).1⟩

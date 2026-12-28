@@ -50,7 +50,7 @@ theorem stop_hit : stop x ≤ first x ∧ testEither x (stop x) = true := by
 theorem stop_eq : stop x = first x := by
   obtain ⟨le,hit⟩ := stop_hit x
   refine le_antisymm le ?_
-  rcases Bool.or_eq_true.mp hit with h | h
+  rcases Bool.or_eq_true_iff.mp hit with h | h
   · exact (min_le_left _ _).trans (guess_le_probe x.1 h)
   · exact (min_le_right _ _).trans (guess_le_probe (thin x) h)
 
@@ -74,7 +74,7 @@ theorem chosen_le :
   cases e : originalFirst x with
   | true => exact low (P := x.1) e
   | false =>
-    have m := Bool.or_eq_true.mp (stop_hit x).2
+    have m := Bool.or_eq_true_iff.mp (stop_hit x).2
     exact low (P := thin x) (m.resolve_left (Bool.eq_false_iff.mp e))
 
 end HasseJump.Clique.Active.Interval

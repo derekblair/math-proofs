@@ -74,9 +74,9 @@ theorem bestTape_spec (bound : treewidth (HasseAdj P.code.rel) ≤ K) :
   have ok : shortBit P a.1 a.2 = true := (searchAt_iff P K a.1 (eq.le.trans bound)).mpr eq.ge
   rw [shortBit,Bool.and_eq_true,decide_eq_true_eq,within_iff] at ok
   obtain ⟨len,T,code,valid⟩ := ok
-  have le : width a.2 ≤ a.1 := by rw [code,width_le]; exact valid.small
+  have le : width a.2 ≤ a.1 := by rw [code,BagTree.width_le]; exact valid.small
   have valid' : BagTree.Valid (HasseAdj P.code.rel) T (width a.2) :=
-    ⟨valid.full,(width_le Fin.val T _).mp (congrArg width code).ge⟩
+    ⟨valid.full,(BagTree.width_le Fin.val T _).mp (congrArg width code).ge⟩
   have lo : a.1 ≤ width a.2 := eq.le.trans
     (Nat.sInf_le (s := {t | TreewidthLE (HasseAdj P.code.rel) t}) valid'.treewidth)
   exact ⟨eq,len,le_antisymm le lo,T,(readFin_iff _ T).mpr code,valid⟩
