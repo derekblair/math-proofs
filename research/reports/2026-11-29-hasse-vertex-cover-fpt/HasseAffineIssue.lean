@@ -73,8 +73,16 @@ theorem issue_frames {m i : ℕ} {n : Span} (le : i ≤ m) (pos : 0 < n.val i)
     (ok : issue m n c s = some (pc,t,ds)) :
     Frames c (memory s i) (memory t i) pc ds (n.size i) := by
   induction c generalizing s ds with
-  | jump l => cases ok; exact ⟨fun _ => _,rfl,rfl,fun _ _ => ⟨rfl,rfl⟩⟩
-  | halt => cases ok; exact ⟨fun _ => _,rfl,rfl,fun _ _ => ⟨rfl,rfl⟩⟩
+  | jump l =>
+    have idle : Frames (Code.jump l) (memory s i) (memory s i) (some l) [] (n.size i) :=
+      ⟨fun _ => memory s i,rfl,rfl,fun _ _ => ⟨rfl,rfl⟩⟩
+    cases ok
+    exact idle
+  | halt =>
+    have idle : Frames (Code.halt : Code K L) (memory s i) (memory s i) none [] (n.size i) :=
+      ⟨fun _ => memory s i,rfl,rfl,fun _ _ => ⟨rfl,rfl⟩⟩
+    cases ok
+    exact idle
   | put k b q ih =>
     rw [issue] at ok
     obtain ⟨r,rfl,pass,fresh⟩ := unpack_prepend ok i

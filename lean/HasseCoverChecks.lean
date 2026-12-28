@@ -46,7 +46,7 @@ import HassePairedStream
 import HasseWitnessChunks
 import HasseWitnessCompact
 import HasseCopyWitness
-import HasseAffinePaired
+import HasseAffineRun
 import HasseWidthCursor
 import HasseEdgeMinors
 import HasseEdgeMasks
@@ -2182,7 +2182,12 @@ def paired : IO Unit := do
   IO.println s!"Affine paired records 49 terms 2 steps {t.acc}."
   -- The large continuation has its own receipt, separate from the prefix.
   if (← IO.getEnv "HASSE_AFFINE_FULL") == some "1" then
-    let u := walk pairedCode Segment.pairedMatch 65536 charge (fun _ _ => false) 20000000000 t
+    have hr : Finishes pairedCode r.pc r.stacks :=
+      resume_finishes pairedCode Segment.pairedMatch 256 charge atRecords 2500000
+        ⟨some .header,boot I,0⟩ (boot_finishes I)
+    have ht : Finishes pairedCode t.pc t.stacks :=
+      resume_finishes pairedCode Segment.pairedMatch 1024 charge afterTwo 12000000 r hr
+    let u := drive pairedCode Segment.pairedMatch 65536 charge t.acc t.pc t.stacks ht
     let out : Bus → Tape := fun k => if k = .output then signed 1 1 else []
     unless u.pc.isNone && u.acc == Segment.pairedMinimum &&
         decide (∀ k, read k u.stacks = out k) do

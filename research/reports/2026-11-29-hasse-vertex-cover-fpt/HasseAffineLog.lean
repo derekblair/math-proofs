@@ -39,7 +39,7 @@ theorem follows_repeat {l : L} {ds : Path K} {n : ℕ}
   | zero => exact .nil
   | succ n ih =>
     -- Use chronological order, placing the last edge on the right.
-    rw [List.replicate_add]
+    rw [Nat.succ_eq_add_one, List.replicate_add]
     exact (ih fun i lt => f i (by omega)).append (follows_one (f n (by omega)))
 
 /-- False negatives only disable compression. In particular a
