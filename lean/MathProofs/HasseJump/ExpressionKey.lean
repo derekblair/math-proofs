@@ -16,7 +16,7 @@ abbrev Key (V K : Type) := (V → Option K) × Future K
 
 variable {A B V K : Type}
 
-private def functions [DecidableEq A] (b : B) (bs : List B) : List A → List (A → B)
+def functions [DecidableEq A] (b : B) (bs : List B) : List A → List (A → B)
   | [] => [fun _ => b]
   | x :: xs => (functions b bs xs).flatMap fun f =>
       bs.map fun v y => if y = x then v else f y
