@@ -26,17 +26,19 @@ theorem summand_eq (hc : Closed N f) (hp : 0 < p) (w : Rows n p) (i : Role p)
     (x y : Fin n) (g : Fin p → Fin n) :
     summand (part N f (f (imageOf x y g i))) w x y g = summand N w x y g := by
   let B := part N f (f (imageOf x y g i))
+  have hm (u v : Fin n) : v ∈ B u ↔ v ∈ N u ∧ f u = f (imageOf x y g i) :=
+    mem_part N f (f (imageOf x y g i)) u v
   have he : (∀ j, g j ≠ x ∧ g j ≠ y ∧ g j ∈ B x ∧ y ∈ B (g j)) ↔
       (∀ j, g j ≠ x ∧ g j ≠ y ∧ g j ∈ N x ∧ y ∈ N (g j)) := by
     constructor
     · intro h j
       obtain ⟨hx,hy,hl,hr⟩ := h j
-      exact ⟨hx,hy,((mem_part _ _ _ _ _).mp hl).1,((mem_part _ _ _ _ _).mp hr).1⟩
+      exact ⟨hx,hy,((hm x (g j)).mp hl).1,((hm (g j) y).mp hr).1⟩
     · intro h j
       have ht := colour hc hp x y g (fun k => (h k).2.2) i
       obtain ⟨hx,hy,hl,hr⟩ := h j
-      exact ⟨hx,hy,(mem_part _ _ _ _ _).mpr ⟨hl,ht⟩,
-        (mem_part _ _ _ _ _).mpr ⟨hr,(hc _ _ hl).symm.trans ht⟩⟩
+      exact ⟨hx,hy,(hm x (g j)).mpr ⟨hl,ht⟩,
+        (hm (g j) y).mpr ⟨hr,(hc _ _ hl).symm.trans ht⟩⟩
   change summand B w x y g = summand N w x y g
   simp only [summand,he]
 
