@@ -2,6 +2,30 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 75 · PARTIAL · Lean UNVERIFIED
+
+[Sections 468–479](../../preprints/erdos151-h13/paper.md) exclude (5,21,39) at 129 and 130 edges. Both PDFs still cover §403. The [coordinator audit](../../VERIFY-179.md#tranche-75-2026-12-28) and rebuilds through §479 are pending. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
+
+### Four Lean hypotheses after tranche 75
+
+[RamseyReachLimits](../MathProofs/Erdos151/RamseyReachLimits.lean) gives `Erdos151.bound_from_reach_limits` for K₄-free hosts of order at least 63 satisfying H13. The predicate `reachLimits` retains [`contactLimits`](../MathProofs/Erdos151/RamseyContactLimits.lean) and adds p ≤ 20 when t = 5 and s = 39. The proof of `SparseAfterReachLimits.reduce` supplies the previous sparse test. All four hypotheses and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches of §255 remain external. |
+| 126–130, long | `MarkSums.SparseAfterReachLimits` | 1,388 combinations in source, 1,382 with §§263–264. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### Two triples and six doubles at 39 incidences
+
+1. [`SixPairs.tight39`](../MathProofs/Erdos151/RamseySixPairs.lean) puts degree eight on every blank and private vertex. [`SixPairs.far_count`](../MathProofs/Erdos151/RamseySixReach.lean) forces at least two vertices beyond distance two from a degree-five center. Equality fills all five groups with one contact each. Every distant vertex has degree at most seven.
+2. With [adjacent triples](../MathProofs/Erdos151/RamseySixReachJoined.lean), the [full groups](../MathProofs/Erdos151/RamseySixReachJoinedSingle.lean) and the [edge count](../MathProofs/Erdos151/RamseySixReachJoinedEdges.lean) bound contacts with the six doubles. With [two separated fives](../MathProofs/Erdos151/RamseySixReachFive.lean), the double graph would be a four-cycle with two isolated vertices. With [two separated sixes](../MathProofs/Erdos151/RamseySixReachSeparate.lean), deleting the shared neighbors leaves a [cover](../MathProofs/Erdos151/RamseySixReachCubic.lean) or forces distinct pairs on too few marks.
+3. In the [mixed case](../MathProofs/Erdos151/RamseySixReachCases.lean) the two sides have sizes two and three. With [nine edges on the doubles](../MathProofs/Erdos151/RamseySixReachMixedCubic.lean) the five has too large a neighbor sum. With [eight](../MathProofs/Erdos151/RamseySixReachDense.lean) both pairs on the smaller side fit the opposite triple, [forcing complementary labels](../MathProofs/Erdos151/RamseySixReachMixed.lean).
+4. [`SixPairs.exclude39`](../MathProofs/Erdos151/RamseySixReachBound.lean) eliminates (5,21,39) through 130 edges. Combining this with the [three-triple obstruction](../MathProofs/Erdos151/RamseyThreeObstruction.lean) gives `MarkSums.five39_private`. For 126–130 edges, 39 incidences and at least five blanks, `MarkSums.five39_shapes` leaves exactly five blanks and either 129 or 130 edges. The possible counts of private vertices, doubles and triples are (19,10,0) and (20,8,1), both without four-mark labels. Neither corollary assumes any of the tests.
+
+The [independent replays](../../preprints/erdos151-h13/checks/README.md#five-blanks-at-39-incidences) give 401, 389, 306, 199 and 93 combinations for 126 through 130 edges. These are necessary conditions only.
+
 ## Tranche 74 · PARTIAL · Lean UNVERIFIED
 
 [Sections 450–467](../../preprints/erdos151-h13/paper.md) remove two combinations at 128 edges and one at 129. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. The [coordinator audit](../../VERIFY-179.md#tranche-74-2026-12-28) and both PDF rebuilds from §403 to §467 remain pending.
