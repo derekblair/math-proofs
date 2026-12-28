@@ -3058,6 +3058,135 @@ This covers a supplied trace alongside either walk. The correspondence
 between any remaining solver operations and such a trace, the size
 hypotheses and the generation cost still need proofs.
 
+**Generating a local trace (PARTIAL, Lean UNVERIFIED).** Consider
+one complete key $w=1^u0\,1^v0\,x$ followed by any suffix.
+The private and edge counts satisfy $u,v\le3b$. Put
+
+$$
+N=7b+1,\quad d=\lfloor\log_2 N\rfloor+1,\quad
+k=|x|=b(2+d)+v(1+3d),\quad h=|w|\le K=11b+2+10bd.
+$$
+
+The [width identity](URMTableWordFrame.lean) holds for every
+payload of that length. The [caller](URMFrameSupply.lean)
+renews a unary slot tape for $7b+1$ and supplies its second copy
+to the reader. [Seeding](URMFrameSeed.lean) saves $b$ marks and
+creates both a terminated unary $N$ and $N$ fuel marks for
+$33b+7$. For each positive word of length $z$ before the stop,
+[halving](URMFrameDepth.lean) uses one fuel mark, produces a
+depth mark and costs $3(z+1)+2\lfloor z/2\rfloor+10$. The
+discard at the end costs $3(N-d)+4$. Thus the reader's
+[initialization](URMFrameCapacity.lean) costs
+$I\le33b+7+N(5N+16)+4$. The fuel bound follows by induction,
+since halving any positive $z$ reduces it by at least one.
+
+Save the two tags, copying the $v$ ones of the second.
+Each [clock pass](URMFrameClock.lean) rebuilds the depth tape.
+Append $2+d$ marks for each slot and $1+3d$ for each edge.
+Discard the depth tape and take one bit for each clock mark.
+The [capture and reversal](URMFrameReader.lean), including
+initialization and excluding slot renewal, cost
+
+$$
+I+5(u+v+2)+2v+b(7d+8)+1+v(3(7d+1)+5)+1
++3d+1+7k+1+5h+1.
+$$
+
+For the saved word the [generator](URMFrameCursor.lean) has
+three destinations for every mark of the old unary address.
+Write it to each command stack and to the next cursor, which
+starts with one mark. At position $i$ add a blank cell and
+the respective trailers $01w_i$ and $000$. This takes $9i+22$
+per position and a stop test. Reverse the read stack, then
+reverse the write stack onto it. With $F=\binom h2$, the two
+[tracks](URMFrameTracks.lean) contain $2F+6h=h^2+5h$ bits in
+total. Including both reversals the price is $19F+52h+3$.
+The [trace induction](URMFrameTrace.lean) writes a blank
+interval and reads the resulting word while preserving both
+margins. For the whole memory $H=h$, the $2h$ accesses have
+address sum $2F$. [Replay](URMFrameReplay.lean) costs
+$30F+66h+2$ and yields memory $w$ and old contents $0^hw$.
+The last cursor drops the first $h$ answers for $5h+1$.
+Thus [generation through readback](URMFrameTransfer.lean)
+costs $49F+123h+6$. Including the reader and slot renewal,
+the [per-call bound](URMFrameBounds.lean) is
+$A_b=64K^2+224K+32+(7b+1)$.
+
+The [interface](URMFrameInterface.lean) identifies the bit
+results with the earlier fetch and relay for a good key.
+[Insertion](URMFrameInsert.lean) compares the readback and
+uses only the prefix through the first hit. [Reverse popping](URMFrameRaw.lean)
+recovers the collected table, including its old counters. The
+[child return](URMFrameReturn.lean) restores the packed rows
+and suffix. The [counted group](URMFrameSeries.lean) applies
+the consumer in order and returns the suffix. The new cost
+measures the invocations inside these loops. Write $E$ for
+raw emissions including duplicates, $S$ for child rows seen
+before doubling for return, and $J$ for inspected insertion
+records. Count repeated right scans at a join in $S$. With
+$D_0$ nodes and $A$ the previous attempt exponent, the
+[tree bound](URMFrameTree.lean) is
+
+$$
+W\le [2(E+S)+J]A_b\le7D_0 A_b 2^{2A}.
+$$
+
+The first term counts both raw passes, both child passes and
+the actual search prefixes. The [uniform estimate](URMFrameUniform.lean)
+adds $W$ once to either previous serial total. Only these local
+transfers have generated traces. Conversion back to dependent
+fields, application of the consumer and the other actions of a
+controller are outside this additional charge.
+
+**Recovering the instruction count (PARTIAL, Lean UNVERIFIED).**
+Let $n$ be the score exponent and $m$ the edge count. With
+$P=n+1+(m+1)(m+2)$ the program length for $r$ instructions is
+
+$$
+T(r)=r^2+2r+(2r+1)P,\qquad T(j+1)-T(j)=2(P+j)+3.
+$$
+
+From unary $n,m$ use the slot clock with $m+1$ iterations of
+width $2+m$ on $n+1$ initial marks. The [initial pin and
+countdown](URMExtentSeed.lean) each contain $P$ marks, at cost
+$I'=7m+1+4+(m+1)(7m+8)+1+3m+1+7P+1\le16P$.
+The [scan](URMExtentScan.lean) saves all code bits. After
+$T(j)$ bits, a further bit makes one instruction mark. Copy
+the pin twice into the countdown, append two more marks and
+increase the pin by one. The current bit accounts for the
+third extra position. These are differences of total lengths,
+so the scan need not recognize opcodes. On an exact tape the
+[last countdown](URMExtentExact.lean) is empty, including when
+$r=0$. With $T=T(r)$, [restoration and recovery](URMExtentRead.lean)
+cost
+
+$$
+C_T=I'+8T+\sum_{j<r}\bigl(14(P+j)+8\bigr)
++1+3(P+r)+1+5T+1\le39T+3.
+$$
+
+Here the sum fits $7(T-P)$ and $P+r\le T$. The
+[named handoff](URMExtentNamed.lean) supplies the exact length
+identity. On guard rejection the [session](URMExtentSession.lean)
+skips the scan. Otherwise one mark moves per [block](URMExtentDrive.lean),
+rebuilding the instruction tape of marks for $5r+1$ per solve.
+Each [probe](URMExtentPlay.lean) takes the initial solve's
+returned marks and returns equal marks. The functional session
+shares that argument across probes. Physical reuse between
+calls is a separate wiring obligation.
+
+The [increment](URMExtentPrice.lean) for the passing branch
+is $C_T+(m+1)(5r+1)$. It fits 39 times the old serial invoice
+plus three, since that invoice includes $T$ and $(m+1)(r+2)$.
+Two further increases of five in the common degree cover the
+increment [in either direction](URMExtentUniform.lean).
+The [solver statement](URMExtentSolver.lean) assumes a valid
+rooted nice decomposition and absolute edge weights at most
+$2^B$. For the restricted inverse laws both masks are subsets
+of the introduced edges. The scan assumes the length identity
+and supplies no syntax check. The typed port layout, rewind and
+release still use natural lengths.
+
 A unit per visit remains. The counts assume free constants,
 fixed port layouts and wiring. Open costs include other field
 transfers, remaining reader buffers, physical access to the other stacks,
@@ -3073,10 +3202,35 @@ insertion tape, terminal scan, child attachment, streaming field
 readers, direct table transfers, port selection and delivery,
 serial counters, width generation, canonical sign recount,
 forward evaluation, position generation, serial cell arithmetic,
-the conditioned bank and packed field pass through indexing.
+the conditioned bank and packed field pass through indexing,
+generated frame commands and recovery of the program extent.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
+
+The [frame audit](urm-frame-audit.py) checked all 511 words of
+length at most eight, two adjacent frames on each of 335 bounded
+dimension choices through $b=4$, seven larger cases through
+$b=37$ and fourteen further halving inputs. On thirteen trees
+with 129 nodes it recorded 2,042 raw pops, 2,042 script reads,
+4,328 child transfers and 81,990 probes including 59 hits.
+The 4,411,997 bits induced 8,823,994 accesses. Reader work
+123,887,079, generation through readback 6,555,257,559 and
+slot renewal 2,497,373 sum to 6,681,642,011 against the summed
+allowance 325,120,447,805. Equal transfers were cached and
+charged on every occurrence. The check shares the producer
+and compares against its previous readers and probes.
+
+The [extent audit](urm-extent-audit.py) checked 8,191 words
+through twelve bits for $n=m=0$, 595 exact lengths and both
+one-bit neighbours of each. Thirteen assembled programs had
+2,535,957 bits and 3,099 instructions. The recovery cost was
+50,690,289 against 98,902,362. On the four serial test trees
+the restored code and returned marks drove 68 walks, 196 solves
+and 27,168 blocks with 34 round trips. Recovery cost 35,845,712
+and the block clocks cost 136,036. This replay passes the
+returned counter on to the next evaluation and uses the earlier
+serial arithmetic and family oracle.
 
 The [memory replay](urm-memory-audit.py) tested every initial word
 of up to four bits and every valid sequence of up to three accesses,

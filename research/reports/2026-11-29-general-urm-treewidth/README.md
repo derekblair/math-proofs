@@ -877,6 +877,55 @@ access count are polynomially bounded in the input and measured
 total. Supplying the trace is a hypothesis. Generating traces for
 the remaining circuits and controllers is open.
 
+### Generated row transfers and instruction clocks (PARTIAL, Lean UNVERIFIED)
+
+Two local controllers now have bit inputs and explicit stopping
+rules. The [combined estimate](URMExtentUniform.lean) adds their
+costs to the entire previous serial estimate for each direction.
+It retains the earlier charges even where two readers perform
+the same task.
+
+* The [row reader](URMFrameReader.lean) starts with unary slot
+  count $b$ and the next complete frame $1^u0\,1^v0\,x$ on a
+  tape with arbitrary suffix. For $u,v\le3b$ the two tags and
+  [halving](URMFrameDepth.lean) determine exactly how many bits
+  to save. With $d=\lfloor\log_2(7b+1)\rfloor+1$ the payload
+  occupies $b(2+d)+v(1+3d)$ bits. The controller receives
+  neither a grid of layouts nor a width word.
+* From the saved bits a [unary cursor](URMFrameCursor.lean)
+  generates the blank cells and all commands. For $h$ frame
+  bits the [command tape](URMFrameTracks.lean) occupies $h^2+5h$
+  bits. The [transfer](URMFrameTransfer.lean) writes the frame
+  from left to right, reads it back in the same order and drops
+  the old contents of the blank cells. It returns the memory
+  and the readback copy at cost $49\binom h2+123h+6$.
+* The [renewed slot tape](URMFrameSupply.lean) supports successive
+  calls. The [raw loop](URMFrameRaw.lean) preserves the gathered
+  table and its earlier counters. [Search](URMFrameProbe.lean)
+  uses the copy through the first hit. The [child passes](URMFrameReturn.lean)
+  restore the marked stack and the [description reader](URMFrameSeries.lean)
+  consumes a counted group. The [tree sum](URMFrameTree.lean)
+  covers repeated scans at joins, duplicate attempts and inspected
+  prefixes. These particular transfers require no supplied trace
+  or separate polynomial bound on the number of accesses.
+* Given unary score exponent and edge count, the
+  [program scan](URMExtentRead.lean) recovers the instruction count
+  in unary, with at most $39T+3$ operations on a complete $T$-bit
+  program. It restores all bits. The [block loop](URMExtentDrive.lean)
+  moves one mark per instruction. The [session](URMExtentSession.lean)
+  gives the initial solve's returned clock to every conditioned
+  probe. Each [probe](URMExtentPlay.lean) returns an equal clock.
+  The [named program](URMExtentNamed.lean) supplies the exact
+  length identity used in the proof. The [solver statement](URMExtentSolver.lean)
+  retains the optimum, size histogram and restricted inverse laws.
+
+The [signed report](SIGNED-COUNTING.md) gives the prices and
+interface assumptions. The row argument ends at the bit tapes.
+Converting the bits to dependent ports, constructing the other
+layouts and generating a trace for the entire solver remain open.
+The instruction scan uses length alone and assumes a complete
+program. The typed pin and release operations still use lengths.
+
 ### Constructing canonical keys (PARTIAL, Lean UNVERIFIED)
 
 The coordinator reported one error in bakkie run
@@ -1318,7 +1367,9 @@ $$
 
 The [bound for both walks](URMDispatchTotal.lean) uses
 $J_{\rm vis}\le D2^A$. It prices each controller site once.
-Generation of the controllers, entry bodies and wiring remains open.
+Generation of these grid controllers, entry bodies and wiring
+remains open. The unary reader above provides a separate route
+for framing and copying the bounded rows.
 
 ### Serial table counters and width words (PARTIAL, Lean UNVERIFIED)
 
@@ -1899,11 +1950,20 @@ stacks, insertion tape, terminal scan, child attachment, streaming
 field passes, direct table transfers, port selection and delivery,
 serial table counters, width generation, forward evaluation,
 serial arithmetic, conditioned banks, packed field scans,
-indexing and the full-plan sign comparison. The
+indexing, the full-plan sign comparison, generated row transfers
+and instruction count recovery. The
 coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending.
 
 ### Finite checks
+
+The [frame replay](urm-frame-audit.py) generated 8,823,994
+memory accesses in 90,402 calls on thirteen producer trees.
+The [extent replay](urm-extent-audit.py) recovered 3,099
+instructions across thirteen assembled programs and restored
+all 2,535,957 program bits. In a separate check on four trees
+the returned clocks drove 27,168 instruction steps in 68 walks.
+These replays reuse the earlier producer and serial evaluator.
 
 The [stack arithmetic replay](urm-serial-audit.py) compared 3,969
 products and 21,824 cell pairs to integer calculations. It checked
