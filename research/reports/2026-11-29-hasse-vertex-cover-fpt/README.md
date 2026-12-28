@@ -206,16 +206,14 @@ claimed.
 
 ## Formalization status
 
-**Tranche 82 is PARTIAL, UNVERIFIED.** The [strict reader](HasseGuideAcceptance.lean)
-would accept the twelve original width packets on every antichain.
-An [ordered observer](#unchanged-guides-and-doubling-coverage)
-would process indexed ranges and execute their gaps in order.
-On empty input the scalar continuation raises the earlier count
-to 582,588,583,220,780 distinct positions. Including three
-bit-parallel doublings with shared control and height updates
-gives 10,774,942,933,272,340 positions and 73,035 remaining gaps.
-Full Lean execution and individual observation of every step
-remain open.
+**Tranche 83 is PARTIAL, UNVERIFIED.** The [division checks](#sample-division-gaps)
+filled four intervals on the empty input, using a separate bit
+test on each of two sources per position with shared control.
+The union with earlier checks covers 12,405,842,653,844,335
+distinct positions. There are 73,031 gaps through first halt.
+The [build driver](check-machine.py) now checks the headline
+dependencies before compiling the remaining modules. Full Lean
+verification and individual observation through halt remain open.
 The coordinator's
 **VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
 before these changes.
@@ -2696,6 +2694,49 @@ counts each position once. A slice can start from calculated states.
 There was no single execution of the entire prefix. The
 [verification record](../../../VERIFY-187.md#tranche-82-unchanged-guides-and-doubling-coverage)
 gives the outstanding Lean checks and the pending PDF rebuild.
+
+## Sample division gaps
+
+**Tranche 83 is PARTIAL, UNVERIFIED.** Let $W=8\cdot66283^3$. At zero
+labels each sample divides one by one. The high zero digits leave the
+remainder zero. In a comparison the only set bit of the divisor is
+read first. In the last rewind it is read last. The proposed
+[local calculation](HasseUnitDivision.lean) therefore gives action
+word 793 at every interior column of both scans on every leading
+zero row. This word encodes two zero reads followed by two zero writes.
+
+For sample index $0\le k<49$, the [schedule](HasseDivisionSchedule.lean)
+uses the probe at $\lfloor W^2/3\rfloor+\lfloor W/5\rfloor+4kW^2$.
+The missing interval starts just after the probe and stops 4,096
+instructions before the failed read. The [live test](HasseDivisionGap.lean)
+requires one constant span of the exact length starting at the actual
+clock. On success, every position would agree with a compiled edge
+and the local calculation. [Each address](HasseDivisionLanes.lean)
+selects one slice, page, vector and bit for the two reads. The
+[union argument](HasseDivisionUnion.lean) credits a prefix of this
+schedule given acceptance and membership in the old list of gaps.
+
+The [Python harness](check_div_gaps.py) reconstructed the six tapes
+and control from the indexed sample inputs. The [AVX2 checker](check_div_gap.c)
+read both zero runs in parallel, testing a fresh pair of bits on each
+reuse of an 8,192-bit page. The program shares control and stack
+height updates across a slice. It ran on the first four intervals,
+with 32 slices apiece. The [receipt audit](check_div_receipts.py)
+matched all 128 returned states and removed exactly those four gaps.
+The other 45 candidate intervals have no new individual coverage.
+
+| Stop | New positions | Distinct positions | Gaps left |
+| --- | ---: | ---: | ---: |
+| Two terms | 1,630,899,720,571,995 | 12,405,842,522,381,560 | 6,832 |
+| First halt | 1,630,899,720,571,995 | 12,405,842,653,844,335 | 73,031 |
+
+The second row includes the first. Neither run extends the continuous
+prefix of 10,774,942,793,723,948 positions. The
+[verification record](../../../VERIFY-187.md#tranche-83-sample-division-gaps-and-headline-replay)
+gives the commands and pending checks. The proposed headline audit
+now covers every declaration owned by the 264 dependencies, including
+the roots. Kernel replay of these modules would precede compilation
+of the remaining 528. The PDF rebuild is pending on bakkie.
 
 ## Near-optimal jump score histograms
 
