@@ -86,6 +86,28 @@ def overlay(scratch, current, companion, modules):
             raise SystemExit(f"Missing joint input object for {mod}")
 
 
+def audit_log(log, modules):
+    checked = re.findall(r"\bchecked ((?:MathProofs\.|JumpStar)\S*) \d+\b", log)
+    if sorted(checked) != sorted(modules):
+        raise SystemExit("Joint sweep names differ from source graph")
+    source = (REPORT / f"{AUDIT}.lean").read_text()
+    expected = re.findall(r"^#print axioms (\S+)", source, re.M)
+    # Lean 4.35.0 Print.printAxiomsOf has two output forms. Long names
+    # and lists can force a line break after the colon or a comma.
+    reports = re.findall(
+        r"'(\S+)'\s+(?:does not depend on any axioms|depends on axioms:\s*\[([^\]]*)\])",
+        log,
+    )
+    if not expected or sorted(name for name, _ in reports) != sorted(expected):
+        raise SystemExit("Missing or unexpected explicit axiom reports")
+    for name, dependencies in reports:
+        axioms = {a.strip() for a in dependencies.split(",")} if dependencies else set()
+        extra = axioms - {"propext", "Classical.choice", "Quot.sound"}
+        if extra:
+            raise SystemExit(f"Unexpected axiom report for {name}: {sorted(extra)}")
+    print(f"Matched {len(checked)} modules and {len(reports)} explicit axiom reports.")
+
+
 def run(order, modules, companion, tmp):
     if git(companion, "rev-parse", "HEAD").strip() != PIN:
         raise SystemExit(f"Expected #194 at {PIN}")
@@ -112,11 +134,10 @@ def run(order, modules, companion, tmp):
     for mod in order:
         invoke(mod, tools / "lean", "-M49152", "--trust=0", "-DwarningAsError=true",
                "-o", scratch / f"{mod}.olean", f"{mod}.lean")
-    audit = (scratch / f"{AUDIT}.log").read_text()
-    checked = re.findall(r"\bchecked ((?:MathProofs\.|JumpStar)\S*) \d+\b", audit)
-    if sorted(checked) != sorted(modules):
-        raise SystemExit("Joint sweep names differ from source graph")
+    audit_log((scratch / f"{AUDIT}.log").read_text(), modules)
     invoke("kernel", tools / "leanchecker", "--fresh", "-v", AUDIT)
+    if f"replaying {AUDIT} with --fresh" not in (scratch / "kernel.log").read_text():
+        raise SystemExit("Missing fresh kernel replay marker")
 
 
 if __name__ == "__main__":
