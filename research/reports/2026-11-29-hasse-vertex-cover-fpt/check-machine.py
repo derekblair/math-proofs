@@ -783,6 +783,17 @@ def check_fronts(output):
     check_formulas(output, "StepFront", [f"StepFront {cases} paths {paths}."], count=1)
 
 
+def check_penultimate_rows(output, *, full):
+    """Require consecutive first, penultimate and last receipts within each pass."""
+    from check_penultimate_rows import predictions
+    check_formulas(output, "PairedPenult", predictions(full), count=4999 if full else 251)
+    labels = ("PairedFirst ", "PairedPenult ", "PairedLast ")
+    observed = [line.split(" ", 2)[:2] for line in output.splitlines() if line.startswith(labels)]
+    expected = [[label.strip(), row.split(" ", 2)[1]] for row in predictions(full) for label in labels]
+    if observed != expected:
+        raise ValueError("missing or misordered arithmetic row boundaries")
+
+
 def check_last_rows(output, *, full):
     """Compare every literal column and both constant spans in each scan pair."""
     from check_last_rows import predictions
@@ -858,6 +869,7 @@ def check_replays(output):
     check_scans(output, full=full)
     check_approaches(output, full=full)
     check_word_runs(output, full=full)
+    check_penultimate_rows(output, full=full)
     check_last_rows(output, full=full)
     steps = run_path(str(REPORT / "check_steps.py"))
     check_formulas(output, "Steps", steps["predictions"](), count=6)
@@ -1019,7 +1031,7 @@ def source_state():
         "check_packed.py", "check_projection.py", "check_width_route.py", "check_step_witness.py", "check_affine.py",
         "check_affine_focus.py", "check_paired_focus.py", "check_paired_events.py",
         "check_column_index.py", "check_paired_index.py", "check_scan_replay.py", "check_paired_scans.py",
-        "check_guided.py", "check_first_rows.py", "check_band_states.py",
+        "check_guided.py", "check_first_rows.py", "check_penultimate_rows.py", "check_band_states.py",
         "check_step_front.py", "check_last_rows.py", "check_word_runs.py", "check_word_path.py",
         "check_paired_columns.py", "check_paired_front.py", "check_paired_full.py",
         "check_paired_samples.py", "check_paired_tape.py",

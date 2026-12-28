@@ -2582,6 +2582,49 @@ def firstPass {I : Input} (p : Observed I) (w depth start : ℕ)
   IO.println s!"PairedFirst {start} {low} {words}."
   return r.next
 
+/-- Two factor bits remain. A negative factor can affect both high
+bits of the accumulator. Issue those columns on both scans and feed
+the returned file directly to the last dispatch. -/
+def penultimatePass {I : Input} (p : Observed I) (w depth start : ℕ)
+    (sample div : Bool) : IO (Observed I) := do
+  let stride := if div then 4*w+5 else 2*w+3
+  let pos := start+(w-2)*stride
+  let row := p.seek depth (pos-p.state.acc.steps)
+  let some l := row.state.pc | throw <| IO.userError "halt before penultimate row"
+  let f := if sample then slot .d else lag .factor
+  let b := if sample then slot .b else lag .rhs
+  let c := if sample then slot .c else lag .aout
+  let q := if sample then slot .g else lag .quo
+  let saved := if sample then slot .e else lag .saved
+  let result := if sample then slot .f else lag .result
+  let tape := fun k => read k row.state.stacks
+  let low := max (beforePadding w (tape b)) (beforePadding w (tape c)) + 4
+  unless row.state.acc.steps == pos && tapeHeight (tape f) == 2 &&
+      tapeHeight (tape q) == (if div then w-2 else 0) &&
+      tapeHeight (tape b) == w && tapeHeight (tape c) == w &&
+      (tape saved).isEmpty && (tape result).isEmpty && decide (low+4 < w ∧ low ≤ 65536) do
+    throw <| IO.userError s!"unexpected penultimate row at {pos}"
+  let some r := Passage.firstRow row w low div
+    | throw <| IO.userError s!"nonconstant penultimate padding at {pos}"
+  let after := fun k => read k r.next.state.stacks
+  unless r.next.state.pc.any (Segment.pairedMatch.same l) &&
+      r.next.state.acc.steps == start+(w-1)*stride &&
+      tapeHeight (after f) == 1 && after b == tape b && tapeHeight (after c) == w &&
+      (after saved).isEmpty && (after result).isEmpty &&
+      tapeHeight (after q) == (if div then w-1 else 0) do
+    throw <| IO.userError s!"penultimate row failed to rejoin the last at {pos}"
+  let mut fields : List String := []
+  for part in r.parts do
+    match part with
+    | .issued xs => fields := csv xs :: fields
+    | .repeated n z =>
+      unless n == w-low-4 do
+        throw <| IO.userError "incorrect penultimate padding length"
+      fields := toString z :: fields
+  let words := String.intercalate " " fields.reverse
+  IO.println s!"PairedPenult {start} {pos} {low} {words}."
+  return r.next
+
 def lastPass {I : Input} (p : Observed I) (w depth start : ℕ)
     (sample div : Bool) : IO (Observed I) := do
   let stride := if div then 4*w+5 else 2*w+3
@@ -2715,7 +2758,8 @@ def scanProbes {I : Input} (p : Observed I) (w depth stop : ℕ) : IO (Observed 
     else
       unless decide (past ≤ stop) do
         throw <| IO.userError "column pass straddles stop"
-      cur ← lastPass next w depth start sample div
+      let last ← penultimatePass next w depth start sample div
+      cur ← lastPass last w depth start sample div
   return cur
 
 def throughSamples (I : Input) : IO (Observed I) := do

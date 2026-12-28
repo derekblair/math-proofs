@@ -339,7 +339,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_column_index.py", driver["REPORT"] / "check_scan_replay.py",
                      driver["REPORT"] / "check_step_front.py", driver["REPORT"] / "check_last_rows.py",
                      driver["REPORT"] / "check_guided.py", driver["REPORT"] / "check_first_rows.py",
-                     driver["REPORT"] / "check_band_states.py",
+                     driver["REPORT"] / "check_band_states.py", driver["REPORT"] / "check_penultimate_rows.py",
                      driver["REPORT"] / "check_word_runs.py", driver["REPORT"] / "check_word_path.py",
                      *driver["REPORT"].glob("check_paired*.py"),
                      *driver["REPORT"].glob("check_edge*.py"), *driver["REPORT"].glob("check_grid*.py"),
@@ -1319,6 +1319,36 @@ class ReceiptTests(TestCase):
         for wrong in ("", msg+"\n"+msg, msg.replace("9075", "9074"), msg.replace("6211", "6210")):
             with self.assertRaises(ValueError):
                 validate(wrong)
+
+    def test_penultimate_coverage(self):
+        from check_penultimate_rows import coverage, dense_check, rows
+        self.assertEqual(dense_check(), (464, 28666))
+        self.assertEqual(coverage(False), (44575, 1397808596578453876))
+        self.assertEqual(coverage(True), (2232497, 23525118680413897208))
+        self.assertEqual(rows(False), rows(True)[:251])
+
+    def test_penultimate_receipts(self):
+        from check_first_rows import predictions as first
+        from check_penultimate_rows import predictions
+        from check_last_rows import predictions as last
+        check = driver["check_penultimate_rows"]
+        for full in (False, True):
+            lines = [s for triple in zip(first(full), predictions(full), last(full), strict=True)
+                     for s in triple]
+            data = "\n".join(lines)
+            check(data, full=full)
+            with self.assertRaises(ValueError):
+                check(data, full=not full)
+            for bad in (lines[:1]+lines[2:], lines+[lines[1]], [lines[0], lines[2], lines[1], *lines[3:]]):
+                with self.assertRaises(ValueError):
+                    check("\n".join(bad), full=full)
+            for i in (1, len(lines)-2):
+                fields = lines[i][:-1].split()
+                for j in range(1, len(fields)):
+                    changed = fields.copy()
+                    changed[j] = "0"
+                    with self.assertRaises(ValueError):
+                        check(data.replace(lines[i], " ".join(changed)+"."), full=full)
 
     def test_last_row_coverage(self):
         from check_last_rows import coverage, dense_check, rows
