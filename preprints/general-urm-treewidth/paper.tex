@@ -137,7 +137,10 @@ saves a bank for each pending right sibling and reuses
 the input head for the slotted outline. Marker sources
 supply the unary tag and binary vertex count. The storage
 bounds cover pauses in these passes, both waiting transfers
-and seven writer heads reused through the tree.
+and seven writer heads reused through the tree. A further
+route tallies the nodes during dispatch, compares dense tags
+against a reusable tape of oriented endpoint codes and fills
+the five output columns from the reversed dense suffix.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
 $2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
@@ -6387,12 +6390,123 @@ $L+B+2\ge2$ and $(t+1)(1+\lfloor\log_2(t+2)\rfloor)\ge2$.
 Also $K\ge64$, so $511K+38\le512K$. The joint solver statement
 keeps the original ten extra degrees for all routes.
 
+\paragraph{Recovering the linker's count (unverified Lean drafts).}
+A further route uses the same single file and needs no
+supplied $N$. Push a zero on a fresh tape, then push one at
+each successful dispatch, including the last leaf. The stopping
+test uses the return state, so the tally cannot control the
+traversal that produces it. At a join the two subtrees each
+contribute their dispatches once. The resulting tape is $1^N0$.
+Convert it by the same alternating quotient passes as for $q$.
+Read the least significant bit first and prepend it to a
+register. Reserve four units per bit for the test, pop and
+latch, and one for the final test. The register in most
+significant bit order denotes $N$, supplying both the address
+width and the $2N$ budget for the archive.
+
+Write $\ell=1+\lfloor\log_2 N\rfloor$, with $\ell=1$ at
+zero, and let $\nu(N)$ count the one bits. Excluding tally
+writes, the charge $C_N$ and retained head and register sum
+$R_N$ satisfy
+\[
+ C_N+5\nu(N)=8N+17\ell+4,\qquad
+ R_N=N+1+\max(\lfloor N/2\rfloor+1,\ell)+2\ell .
+\]
+During register filling, if $a$ bits remain then the occupied
+sum is $R_N-a$ and the charge including the reserved last test
+is $C_N-4a$. Thus $C_N\le25N+21$ and $R_N\le4N+4$.
+These statements concern the tapes and register. Using the
+decoded number to size circuits is still a typed operation.
+
+\paragraph{Testing membership on the captured tape (unverified Lean drafts).}
+Here the fifth tape receives the ordered pair of name words
+after comparing and possibly exchanging them. Share the same
+two registers as at the dispatch. The tape holds the reversal
+of the concatenated codes. For each dense tag, read one
+reversed code at a time by prepending the popped bits.
+Accumulate the disjunction of all equality tests, including
+tests after a hit. Push the bits of each recovered code in
+reverse order onto a scratch tape. After the last record the
+scratch holds the original forward stream. A turn restores
+the source for the next tag, leaving the scratch fully stale.
+Induction on the forward stream, processing its last code
+first, gives the same Boolean result and comparison count
+as testing the list. This argument allows repetitions.
+
+In this paragraph and the next let $H$ count all unordered
+vertex pairs including the diagonal. Each of the $H$ queries
+costs $2E$ for pops, $E$ for decoding, $2E$ for pushes,
+$s_E+1$ for tests and $5E+1$ for the turn. Comparisons and
+disjunctions add $2E+2s_E$ gates. Both terminal tests occur
+even when $E=0$. Pay $6E$ gates for orientation once and $2E$
+for capture. Including the tally gives the additional charge
+\[
+ P_e=8E+2(N+1)+C_N+H(12E+3s_E+2).
+\]
+Two header bits per node, the endpoint fields and the dense
+records are disjoint, giving $2N+E+6H\le L$. For $H>0$ the
+parenthesis is at most $18L$, hence the row term is at most
+$3L^2$. The two tape extents together never exceed $2E$,
+including free cells. At the end of the first complete scan
+they attain this bound. During a return the source can
+reuse all its vacated cells. Allow $R_N+2E+2v+1\le4L+7$
+cells including the comparison register and the hit bit.
+
+\paragraph{Reading the dense suffix backwards (unverified Lean drafts).}
+The compaction circuit inserts a new record ahead of an
+already compacted suffix. Match this order by turning the
+dense suffix onto a fresh head and pushing the generated
+pair tags onto another. Test the tag head for exhaustion.
+At each iteration pop one tag and one payload into registers,
+restoring their internal order. Search the captured tape
+and update five fixed columns immediately. A hit shifts in
+the tag, socket and two mask bits. A miss shifts the required
+bit into the outside column. After processing a suffix, both
+spent heads hold its forward bits on their free sides and
+the columns equal the grouped compaction of that suffix.
+The empty suffix starts with zero columns. Prepending one
+record uses exactly the five conditional shifts, proving
+the invariant. The packed input, guards, masks and serialized
+program therefore agree with the earlier construction on
+a complete named file. The linker now takes neither a list
+of introduced edges nor a list of decoded or marked rows.
+
+Let $n=1+\lfloor\log_2 m\rfloor+B$ with the same zero
+convention, $w=2v$, $p=n+5$, $T=Hw$, $D=Hp$ and
+$A=m(w+p)+(H-m)$. Here $A$ counts the bits of the five
+columns. Pay $2T$ for tag writes, $5D+1$ for the turn,
+$3(T+D)$ for pops and decoding, and $H+1$ for tests.
+The grouped generator costs $5vq$ gates. Each row uses
+one complement and three gates per column bit. Count these
+gates in full even when an earlier account also covers them.
+The additional charge and storage allowance are
+\[
+ P_b=5T+8D+H+2+H(1+3A)+5vq,\qquad
+ R_b=2T+2D+w+p+2A .
+\]
+This keeps the generated tags, their head, both dense heads,
+one record and both old and new columns. The turn bound
+covers intermediate copies. Each subsequent read moves a
+cell from live to free, so the spent extents still cover
+every earlier cut.
+
+Choose the common degree $e\ge3$ and put $R=L+B+2$.
+Then $64R^3\le K$, $q,m,H,v\le R$, $p\le3R$ and
+$A\le6R^2$. Thus $P_b,R_b\le64R^3$ and $P_e\le17K+23$.
+Both walks retain the same halt and $j+2N$ grouped steps,
+with the earlier charge increased by $P_e+P_b$. The measured
+work including these steps fits $497K+61$. The observation
+sum fits $505K+37+2f+h+u+g$. The same three extra degrees
+suffice before the external free lengths. The estimates sum
+separate observations and do not identify a global peak.
+
 The retained-table observation still takes supplied tables.
 The single-file route assumes correctly encoded fields and
-typed dimensions. It still uses $N$ in the linker, a separate
-weight-width input and query data, fixed register layouts and
-grouped bank circuits. Implementing the label stack, decoded lists,
-other typed field decoding and trial operations, and
+typed dimensions. The earlier linkers still take $N$.
+The tally route still uses a separate weight-width input,
+query data, fixed register layouts, generated tag arrays and
+grouped bank circuits. Implementing the label stack, other
+decoded lists, typed field decoding and trial operations, and
 accounting for their storage remain open. The writer
 observes input pops during collection.
 Its observations omit the consumer's internal scratch, parts
@@ -6984,6 +7098,20 @@ and nine builds added 637 and 362 units respectively. The
 five allocator heads peaked at 413 and 241 cells. The same
 requests again agreed with enumeration.
 
+The tally and search replay used the same 166 trees and
+their 2,188 dispatches. The 2,468 dense tags caused 18,054
+comparisons. The replay scanned 153,096 bits, reusing 149,484
+scratch cells, and charged 1,957,278 units including the
+tally, orientation and comparisons. The reverse bank agreed
+with the grouped layout on these trees using generated
+payloads, on 642 synthetic cases including 427 with stale
+cells, and on the actual dense suffixes of the thirteen
+fixtures and nine builds. On the last two sets the extra
+charges $(P_e,P_b)$ totaled $(15{,}906,25{,}228)$ and
+$(9{,}096,10{,}018)$ respectively. Both substitutions agreed
+with enumeration on all 26 requests. These replays share
+the grouped switches and interpreter.
+
 A separate integer polynomial check expanded the group bounds,
 splitting the bag and each occurrence count into zero or one
 plus a variable. For the twelve cases all 156 budget differences
@@ -7403,7 +7531,8 @@ reuse through release, raw pile pops, slot output and
 endpoint clock setup, marker conversion, direct preorder
 translation, active bank traffic and individual head paths,
 single-file conversion, alternating quotients, stopping tests
-and the retained setup tapes,
+and the retained setup tapes, tally readout, repeated
+endpoint scans and reversed dense admission,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
