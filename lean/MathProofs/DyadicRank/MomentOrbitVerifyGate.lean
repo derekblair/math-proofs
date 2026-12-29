@@ -5,11 +5,10 @@ entire table has this label before starting the one-pin solver. -/
 noncomputable section
 namespace DyadicRank.Cache.Slots.Deferred.Direct
 open Route Sieve.Pinned
-open Batch (bits)
 variable {n p α M : ℕ} {N : Input n} {w : Rows n p} {e : Equiv.Perm (Fin n)} {x : Fin n}
 
 def siteScanFee (n : ℕ) :=
-  let h := bits n
+  let h := Batch.bits n
   let T := transfer h h
   T+n*(T+h+1)+1
 
@@ -32,13 +31,13 @@ theorem oneGate_sound (h : (oneGate α M N w e x).1 = true) : EqualSites N w := 
     (hv j b).symm)
 
 def gateLimit (n m p α M : ℕ) :=
-  let h := bits n
+  let h := Batch.bits n
   (n+m)*(3*(h+1)+1)+n*(h+2)+orbitExtra n m p α M+siteScanFee n
 
 theorem oneGate_le (α M : ℕ) (N : Input n) (w : Rows n p) (e : Equiv.Perm (Fin n)) (x : Fin n) :
     (oneGate α M N w e x).2 ≤ gateLimit n (Arena.entries N) p α M := by
   have hp : (Discovery.prepare N).2 ≤
-      (n+Arena.entries N)*(3*(bits n+1)+1)+n*(bits n+2) := by
+      (n+Arena.entries N)*(3*(Batch.bits n+1)+1)+n*(Batch.bits n+2) := by
     refine (Discovery.prepare_cost N).trans ?_
     have hd := MomentWidth.height_digits n
     change (n+Arena.entries N)*(3*(height n+1)+1)+n*(height n+2) ≤ _

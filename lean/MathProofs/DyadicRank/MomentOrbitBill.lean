@@ -8,26 +8,25 @@ two alternating jump tables. -/
 noncomputable section
 namespace DyadicRank.Cache.Slots.Deferred.Direct
 open Route Sieve.Pinned
-open Batch (bits)
 variable {n p : ℕ}
 
 def orbitTestFee (n m p α M d : ℕ) :=
-  let h := bits n
+  let h := Batch.bits n
   let T := transfer h h
-  let u := bits M
+  let u := Batch.bits M
   m*(4*T+4*(d+1)+2)+(2+p)*n*(T+2*transfer α (u+1)+u+2)+1
 
 def jumpFee (n : ℕ) :=
-  let h := bits n
+  let h := Batch.bits n
   let T := transfer h h
   n*(3*T+h*(6*T+h+1))
 
 def orbitLookup (n p : ℕ) :=
-  let h := bits n
+  let h := Batch.bits n
   (2+p)*n*(2*transfer h h+h+2)
 
 def orbitExtra (n m p α M : ℕ) :=
-  orbitTestFee n m p α M (bits n) + jumpFee n + orbitLookup n p
+  orbitTestFee n m p α M (Batch.bits n) + jumpFee n + orbitLookup n p
 
 def orbitPass (α M : ℕ) (b : Route.Panel n) (N : Input n) (w : Rows n p)
     (e : Equiv.Perm (Fin n)) : (Fin n → Fin n) × ℕ :=
