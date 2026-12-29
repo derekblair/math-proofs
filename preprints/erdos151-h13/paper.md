@@ -7788,7 +7788,7 @@ By §460 it remains to exclude p = 19 and 20 to obtain p ≤ 18. Let U be the ve
 
 Put V = Σu and Z = Σz over U, and let k be the total L outside U. For 5 ≤ d ≤ 8 and 0 ≤ i ≤ 9 − d direct substitution gives
 
-> [i ≥ 2]u + L + 2[i = 3](d − 4) + 14[i = 4] + 5[i < 2]L ≤ r + 4[i ≥ 2] + 2g.
+> [i ≥ 2]u + L + 2(d − 4)[i = 3] + 14[i = 4] + 5[i < 2]L ≤ r + 4[i ≥ 2] + 2g.
 
 When i ≥ 2 the u terms cancel. Otherwise take u at its minimum in §708. Summing yields
 

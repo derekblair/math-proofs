@@ -1,8 +1,74 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 91 · PARTIAL · Lean UNVERIFIED.** In source, the unmarked 34-vertex floor rises to **128**. All 217 remaining combinations at 127 edges disappear, with two further exclusions at each of 128 and 129. The sparse long test retains **559** combinations, or **554** with external exclusions. At 131 edges 24 remain in source and 22 externally. At 132 edges only **(2,24,40)** remains. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
+**Tranche 92 · PARTIAL · Lean UNVERIFIED.** In source, a triangle-free graph on 34 vertices with independence number at most eight needs at least **129 edges**. The sparse long test drops from 559 to **258** combinations in source and from 554 to **258** with external exclusions. At 131 edges 24 remain in source and 22 externally. The single entry **(2,24,40)** at 132 edges now requires two contacts among the doubles on each good six. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-91) · [Checks](preprints/erdos151-h13/checks/README.md#seven-rows-at-75-edges)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-92) · [Checks](preprints/erdos151-h13/checks/README.md#eight-rows-at-66-edges)
+
+## Tranche 92 (2026-12-28)
+
+On nibbles the initial fetch and hard reset to the draft PR head `a6c566a44d3d` left a clean worktree before edits. The tranche uses the same worktree and PR branch.
+
+### Checkpoints and scope
+
+* `ee21bece54` proves the [line of slope twelve](lean/MathProofs/Erdos151/RamseyCuts128.lean) in source. A putative 128-edge graph needs at least six eights each leaving 66 edges.
+* `e773b02dcc` introduces the [loss bound](lean/MathProofs/Erdos151/RamseyLoss129.lean) at 129 assuming the higher deletion floor, the [good-six bound](lean/MathProofs/Erdos151/RamseyGoodSixEdges.lean) at 132 and an [independent signature checker](preprints/erdos151-h13/checks/signatures66.cpp).
+* `c5a84b8102` supplies the [new cover](lean/MathProofs/Erdos151/RamseyCover66.lean), [nine-position bound](lean/MathProofs/Erdos151/RamseyUnion66.lean) and 2,298 generated modules. The 10,447 numberings of §655 now carry [four conclusions](lean/MathProofs/Erdos151/RamseyJointCuts.lean). The 59 value modules and [the old projection](lean/MathProofs/Erdos151/RamseyCover75.lean) retain the earlier uses.
+* `c41268b432` supplies [the 55 forced entries and unmarked floor](lean/MathProofs/Erdos151/RamseyForced66.lean), [the spanning copy](lean/MathProofs/Erdos151/RamseyCopy66.lean) and [the strict estimate at six blanks](lean/MathProofs/Erdos151/RamseyLoss129Six.lean). `ce67c5553b` connects these results to the [four conditional tests](lean/MathProofs/Erdos151/RamseyFloor129Limits.lean).
+* `92bea04a12` extends both manuscript sources through §717. Static review found a generated 18-vertex table named `base34` in the local namespace. `bd076e7b9c` explicitly selects `_root_.Erdos151.base34` in the spanning-copy proof and checks the reference in the replay. It also adds a second count on the doubles. `4070f0e02f` requires the full histogram in the C++ checker and updates both READMEs and the proof map.
+
+### Remaining formal tests in tranche 92
+
+For K₄-free hosts of order at least 63 satisfying H13, [Erdos151.bound_from_floor129](lean/MathProofs/Erdos151/RamseyFloor129Limits.lean) assumes the following tests.
+
+1. [PocketContactTest 258](lean/MathProofs/Erdos151/RamseyPocket91Test.lean) starts at twice 129 edges. The earlier limits on the 22 outsiders and the eighteen contacts in the special case at 80 remain. Both searches of §255 remain external.
+2. `MarkSums.Sparse129` covers 129–130 edges with at least forty incidences. At 129 and forty, seven and eight blanks are impossible. Six blanks require at most eighteen private vertices.
+3. `MarkSums.Endpoint129 131 gain131` retains 24 entries with the previous neighborhood constraints. Two are excluded externally at 39 incidences.
+4. `MarkSums.Endpoint129 132 only132` has the single entry (2,24,40). There are at least two sixes missed by no eight. On every such six the two doubles have total degree at least two among the doubles. The eight doubles together have two to twelve edges.
+
+The unmarked floor applies in all four tests. In the three long tests the exclusion of a spanning copy of `base34` additionally raises the deletion floor at degree eight to 67, alongside 76 at degree seven. At 39 incidences §689 requires two blank deletions each costing 64 edges, so even one requires at least 131 edges.
+
+| Edges | Tranche 91 source | Removed in source | Tranche 92 source | Tranche 91 external | Tranche 92 external |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 128 | 288 | 288 | 0 | 286 | 0 |
+| 129 | 186 | 11 | 175 | 185 | 175 |
+| 130 | 85 | 2 | 83 | 83 | 83 |
+| Sparse total | 559 | 301 | 258 | 554 | 258 |
+| 131 | 24 | 0 | 24 | 22 | 22 |
+| 132 | 1 | 0 | 1 | 1 | 1 |
+
+The external columns also apply §§263–264 and 672–674. All entries count necessary conditions. At 129 the removed (blank, private, incidence) counts are (6,19,40), (6,20,40), (7,p,40) for p from 14 through 18 and (8,p,40) for p from 12 through 15. One of these was already excluded externally.
+
+### Tranche 92 replay evidence
+
+The [replay commands](preprints/erdos151-h13/checks/README.md#eight-rows-at-66-edges) ran on nibbles using Python 3.12.3 and C++ 13.3.0 with assertions enabled. The following are external checks. No Lean build ran.
+
+* [cut66.py](preprints/erdos151-h13/checks/cut66.py) completed a fresh end-to-end run with the checked-in [replay74.cpp](preprints/erdos151-h13/checks/replay74.cpp). It reproduced all 2,298 `RamseyLocal66*.lean` files byte for byte, with at most 192 lines each. The SHA-256 of the concatenation in C locale filename order is `293c6b91e3d41043a75474b6ef8a900c15e656598ada90a136047421d8e0412d`. The unions of the four and seven branches gave 382 and 21,493 tables respectively.
+* [decode66.py](preprints/erdos151-h13/checks/decode66.py) reconstructed 19,093 and 308,955 positive witnesses on 11,310 inputs. It checked all 10,192 whole searches, interval joins for 11,440 intervals on 1,118 split inputs, and use of all 21,875 targets. The longest list has 195 codes.
+* [signatures66.cpp](preprints/erdos151-h13/checks/signatures66.cpp) read all 21,493 order-25 tables from the Lean files and independently enumerated the rows. The largest distinct families with pairwise disjoint signatures had sizes four through eight on 60, 17,591, 3,764, 13 and 65 tables. Of the last 65, all 64 with an empty signature fell to seven after imposing the union bound. The sole remaining selection forced 55 entries. A second run with assertions on the full histogram reproduced the same stdout.
+* [floor129.py](preprints/erdos151-h13/checks/floor129.py) checked the supporting lines, the exceptional case even without the union bound, the 1,156 ordered adjacency comparisons and both sparse counts. There are 659 maximal rows, 654 independent sevens and one increasing eight-row list. Clearing bit 12 of its first row gives the forced graph. Vertices 28 and 33 of the 34-vertex graph itself leave 66 edges.
+* [loss129.py](preprints/erdos151-h13/checks/loss129.py) checked 24 degree profiles, 5,066 local prices, 764 reverse charges and 399 and 846 choices for the two large private counts at six blanks. The reverse bound was needed on thirteen of these choices. At seven and eight blanks the respective lower bounds 66 and 90 exceed 65 and 68.
+* [good_six.py](preprints/erdos151-h13/checks/good_six.py) enumerated triangle-free edge sets on ten label representatives. [double_blocks.py](preprints/erdos151-h13/checks/double_blocks.py) multiplied the choices on edge-disjoint triangles and single edges over all 2,625 labelled inventories. Both methods gave the same counts at each edge total. Of 19,271,400 labelled graphs on the doubles, 16,939,635 pass. Among the 2,331,765 exclusions, 2,294,400 have two through twelve edges. This leaves the full endpoint test open.
+* The [65-edge generator](preprints/erdos151-h13/checks/cut65.py) reproduced all 1,592 modules with the extra conclusion and a new maximum length of 193 lines. [decode65.py](preprints/erdos151-h13/checks/decode65.py) reconstructed 278,466 and 7,866 witnesses. [decode75.py](preprints/erdos151-h13/checks/decode75.py) reconstructed 297,378 witnesses and [floor128.py](preprints/erdos151-h13/checks/floor128.py) repeated the predecessor arithmetic. The other historical replays were outside this run.
+
+| Check | SHA-256 of stdout |
+| --- | --- |
+| `python3 -IB cut66.py "$scratch/replay66"` | `22cb0dce66b4adc2d106287be91de3f9dd0c5dfe6ce2be6659289c83ed0d32fb` |
+| `python3 -IB decode66.py` | `d9a19a0cd6cb8133f588f3665f1886619c20ec8bcc605ff927840a7087930ad0` |
+| `"$scratch/signatures66" ../../../lean/MathProofs/Erdos151/RamseyLocal66Spoke[0-9]*.lean` | `16fb9fef4f6ea544b7cc328bfacb3da364df2f051a4c12c25879e5912a1a4db5` |
+| `python3 -IB floor129.py` | `38e9a4ea7cd18cedbd2cb2e34f94d5bd8be370c2bb899fa2e9a0d28ce8b3808e` |
+| `python3 -IB loss129.py` | `3d8f2993e26a9b4a1b7a3a825475bca66a20bd2c35b3322dd092660280cb1e72` |
+| `python3 -IB good_six.py` | `d050812550999bc4dfa8f4f8878214b98016a64c8aef4c8cf698f676a3f52887` |
+| `python3 -IB double_blocks.py` | `c759349f0b2dc93bcb2b38f8d33d12fea46ee3b55c2e3b7b77659019edf7b234` |
+| `python3 -IB cut65.py "$scratch/replay66"` | `d73a5cc4e2f1675e54262c46bde96ddd53045aab12a120855ca12caab6fd157f` |
+| `python3 -IB decode65.py` | `0b38731d390b535c27959a34df70a9d181a6a193ccbdb093d07910ad47eb2658` |
+| `python3 -IB decode75.py` | `aa68289a952db96cf01027e9ae4cba2a3f2820195e9f4dc6e8f2d5d639f41e9c` |
+| `python3 -IB floor128.py` | `a815c971fc1a2088e1aebcbce2438f763e42779c83ab3e5c494390d5eea8062b` |
+
+### Pending coordinator verification for tranche 92
+
+**Lean UNVERIFIED.** No Lean or Lake invocation, installation or PDF build ran here. The required `-M24576` exceeds half of the 32,386,536 KiB of physical RAM on nibbles. On bakkie use the project pins, `-M49152` and one build per worktree. Build `MathProofs.Erdos151.RamseyFloor129Limits` with fresh transitive logs, including the [preceding audit](#pending-coordinator-verification-for-tranche-91) and [earlier targets](#pending-coordinator-verification-for-tranche-54). Record exit codes, timings and peak memory. In particular the 64 union tests and the exceptional `unique_rows` reduction have no kernel resource measurements. Repeat the forbidden-token scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms` including private dependencies. Allow only `propext`, `Classical.choice` and `Quot.sound`. Both PDFs are still at §403 and await coordinator rebuilds through §717.
+
+Static checks found 10,521 family modules and 27,301 local imports, with no missing imports or cycles. No occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by` were found. All 2,373 changed Lean modules have balanced delimiters and at most 193 lines. The 10,478-module closure of `RamseyFloor129Limits` includes all 2,312 additions and the 9,854 modules now reached by `RamseyFloor128Limits`. The main source has 357 page blocks. Its title and blocks 347–357 fit at 11.4 points in the in-memory Pycairo check. TeX braces and all 307 environments balance. All 144 local Markdown links on added lines resolve, including 69 section anchors. Elaboration, resource use and kernel acceptance remain unchecked.
 
 ## Tranche 91 (2026-12-28)
 
