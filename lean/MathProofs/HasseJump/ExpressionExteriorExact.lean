@@ -41,7 +41,7 @@ theorem simulate (j : ℕ) (g : Guided (Listed D) t) (c : t.Context d (target d 
       rw [nodes] at size room
       obtain ⟨a,ma,sa,ha,la⟩ := ih g.2.1 c.left h.left (by omega) (by omega)
       obtain ⟨b,mb,sb,hb,lb⟩ := ih g.2.2 c.right h.right (by omega) (by omega)
-      exact store c.outside root (sa.fork sb h.valid) (replace h sa sb ha hb) size
+      exact store c.outside root (sa.fork sb h.valid) (replace_pair h sa sb ha hb) size
         (Nat.succ_le_succ (Nat.add_le_add la lb)) (pool_fork ma mb)
 
 def find (d : Bool) (p : Poset) (D : Masks) (k : ℕ) :=

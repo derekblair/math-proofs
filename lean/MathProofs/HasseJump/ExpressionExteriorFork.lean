@@ -32,7 +32,7 @@ private theorem cross (h : Fits d G f (fork l r)) (sl : Tracks G l a) (sr : Trac
   · simpa [color,edge,hu,nv,nu] using h.arcs u mu v mv
   · simpa [color,edge,hu,nv,nu] using h.arcs v mv u mu
 
-theorem replace (h : Fits d G f (fork l r)) (sl : Tracks G l a) (sr : Tracks G r b)
+theorem replace_pair (h : Fits d G f (fork l r)) (sl : Tracks G l a) (sr : Tracks G r b)
     (ha : Fits d G f a) (hb : Fits d G f b) : Fits d G f (fork a b) := by
   have sep : ∀ x ∈ a.verts, x ∉ b.verts := by
     rw [sl.support,sr.support]
