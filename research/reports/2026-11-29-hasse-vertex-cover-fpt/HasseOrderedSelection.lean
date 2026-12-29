@@ -73,6 +73,6 @@ theorem removeOrdered_spec {rows kept : List Receipt} {ys : Issued.Ranges} {z : 
         have miss := absent unique.1 pass
         refine ⟨nd,skip_head pass,?_⟩
         rw [rest,without,without,List.filter_cons]
-        rw [if_pos (by simp [Issued.selectedGap,miss])]
+        rw [if_pos (by simp only [Issued.selectedGap,decide_eq_false miss,Bool.not_false])]
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets

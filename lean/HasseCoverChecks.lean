@@ -71,7 +71,7 @@ import HasseInteriorPackets
 import HasseCanonicalRuns
 import HasseFinalLedger
 import HasseProbeCuts
-import HasseProbeBits
+import HasseProbeInverse
 import HasseProbeResume
 import HasseOrderedSelection
 import HasseUnitPacketRun
@@ -2815,7 +2815,7 @@ def reportProbeResume (terms stop : ℕ) (cuts : Issued.Ranges)
     throw <| IO.userError "wrong sample restart point"
   let mut extra := 0
   for j in [4:147] do
-    let p := number j
+    let p := DivisionGaps.ProbeBatch.number j
     let selected := ranges [p]
     let some kept := GapPackets.removeOrdered 793 remaining selected
       | throw <| IO.userError s!"missing sample probe {p}"
@@ -3388,8 +3388,16 @@ def reportProbeCuts {I : Input} (post : Observed I) (p depth : ℕ) : IO Unit :=
     let before := if j = 0 then none else
       let x := target-1-boundary p (j-1)
       some (j-1,x/8192,x%8192/256,x%256)
-    unless locate p target == after && locate p (target-1) == before do
+    unless locate p target == after && locate p (target-1) == before &&
+        DivisionGaps.Probes.direct target == after.map (Prod.mk p) &&
+        DivisionGaps.Probes.direct (target-1) == before.map (Prod.mk p) do
       throw <| IO.userError s!"wrong bit ownership at {target}"
+    if j < DivisionGaps.Probes.parts p then
+      let len := boundary p (j+1)-target
+      for k in [255,256,8191,8192,len/2,len-8192,len-256] do
+        let address := (p,j,k/8192,k%8192/256,k%256)
+        unless decide (k < len) && DivisionGaps.Probes.direct (target+k) == some address do
+          throw <| IO.userError s!"wrong interior address at {target+k}"
     let next := cur.seek depth (target-cur.state.acc.steps)
     let u := next.state
     let v := (post.seek depth (target-lo p)).state

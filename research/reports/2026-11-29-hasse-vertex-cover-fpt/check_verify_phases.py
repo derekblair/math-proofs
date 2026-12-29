@@ -2433,6 +2433,24 @@ class ReceiptTests(TestCase):
             with self.assertRaises(AssertionError):
                 retain(broken, selected)
 
+    def test_probe_inverse(self):
+        from check_probe_resume import direct, W
+        from check_probe_slices import cuts
+        origin = W*W//3 + W//5 + 1
+        for i in (-1, 0, origin-1, origin+196*W*W, origin+9999*W*W):
+            self.assertIsNone(direct(i))
+        checked = 0
+        for p in range(196):
+            points = [a for a, _ in cuts(p, 56 if p % 4 else 32)]
+            self.assertIsNone(direct(points[0]-1))
+            self.assertIsNone(direct(points[-1]))
+            for j, (a, b) in enumerate(zip(points[:-1], points[1:], strict=True)):
+                for i in (a, a+255, a+256, a+8191, a+8192, (a+b)//2, b-8192, b-256, b-1):
+                    v, bit = divmod(i-a, 256)
+                    self.assertEqual(direct(i), (p, j, v//32, v%32, bit))
+                    checked += 1
+        self.assertEqual(checked, 88200)
+
     def test_resume_tapes(self):
         from check_probe_resume import dispatch, seek
         for p, scan in [(5, 3), (6, 2), (7, 1), (195, 0)]:

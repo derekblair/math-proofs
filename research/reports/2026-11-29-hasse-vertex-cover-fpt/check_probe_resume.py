@@ -23,14 +23,36 @@ LATER = [p for p in range(196) if p % 4]
 UNIT = Columns(True, W, 1, 1)
 
 
+def direct(clock):
+    """Invert the floor-rounded cuts using the clock alone."""
+    origin = W*W//3 + W//5 + 1
+    p, delta = divmod(clock-origin, W*W)
+    if not 0 <= p < 196:
+        return None
+    a, b, *_ = address(p)
+    if clock >= b:
+        return None
+    count = 56 if p % 4 else 32
+    j = ((delta+1)*count-1)//(b-a)
+    offset = delta-(b-a)*j//count
+    page, low = divmod(offset, 8192)
+    vector, bit = divmod(low, 256)
+    return p, j, page, vector, bit
+
+
 def dispatch(p):
     """Check every complete tape, including the two buried ones, at each cut."""
     a, b, start, i, scan = address(p)
     entry = seed(1, 1, W)
     at, label, tapes = start, START, entry
     expected = (("cmp", 0, 0, 0), ("restore", 0, 0), ("sub", 0, 0, 0), ("restore",))[scan]
-    for pos, fields in cuts(p, 56 if p % 4 else 32):
+    assert direct(a-1) is None and direct(b) is None
+    for j, (pos, fields) in enumerate(cuts(p, 56 if p % 4 else 32)):
         assert at < pos and UNIT.word(pos-start) == 793
+        if j:
+            n = pos-at
+            for k in (0, 255, 256, 8191, 8192, n//2, n-8192, n-256, n-1):
+                assert 0 <= k < n and direct(at+k) == (p, j-1, k//8192, k%8192//256, k%256)
         label, tapes, spare = seek(True, label, tapes, pos-at)
         assert (label, spare) == (expected, 0)
         assert (label, tapes, spare) == seek(True, START, entry, pos-start)
