@@ -1,3 +1,4 @@
+import MathProofs.Erdos151.RamseyFloor127
 import MathProofs.Erdos151.RamseyFloor84
 
 /-! Two supporting lines at order 34. With 127 edges both types

@@ -34,7 +34,8 @@ private theorem five_crossings (tf : TriangleFreeOn A univ)
       (mem_filter.mpr ⟨i,high⟩)
     exact out (mem_singleton.mpr eq)
   have split := links_add (G := A) (U := B) (show Disjoint R {v} from sdiff_disjoint)
-  rw [show R ∪ {v} = C from sdiff_union_of_subset sub,links A {v},sum_singleton] at split
+  rw [show R ∪ {v} = C from sdiff_union_of_subset sub,
+    show links A {v} B = (neighborsIn A B v).card by rw [links,sum_singleton]] at split
   have count := sum_le_sum each
   rw [sum_const,smul_eq_mul,mul_one] at count
   change links A R B ≤ R.card at count

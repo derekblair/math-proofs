@@ -95,6 +95,9 @@ class Certificates(Modules):
         return self.emit(tag+'All', self.finish(), [])
 
     def generate(self, parts, graphs):
+        assert len(graphs) == 23409
+        assert sum(map(len, parts.values())) == 21493
+        assert sum(len(xs) for part in parts.values() for xs in part.values()) == 297378
         targets, dep = self.spokes(graphs)
         imports = [self.window(q, c, targets, dep, parts[q, c]) for q, c in WINDOW]
         self.emit('All', imports, [])
@@ -117,6 +120,7 @@ def main():
         graphs = ranked(parts)
         assert sorted(graphs) == stats(26, parts)
         maxima = Counter(engine.spokes(g) for g in graphs)
+        assert maxima == {4: 17484, 5: 5924, 6: 1}
         print('maximum numbers of compatible rows', sorted(maxima.items()), flush=True)
         Certificates(args.write).generate(parts, graphs)
 

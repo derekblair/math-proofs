@@ -25,7 +25,8 @@ theorem star (tf : TriangleFreeOn A univ) (size : Z.card = k+2)
   have zero : mass A S = 0 := links_independent ind
   have singleZero : mass A {v} = 0 := links_independent (ActiveCuts.one_independent A v)
   rw [sdiff_union_of_subset sub,single,zero,singleZero,links,sum_singleton] at split
-  rw [sdiff_union_of_subset sub,single,links A {v},sum_singleton] at back
+  rw [sdiff_union_of_subset sub,single,
+    show links A {v} B = (neighborsIn A B v).card by rw [links,sum_singleton]] at back
   have inc : neighborsIn A S v ⊆ S := filter_subset _ _
   have := card_le_card inc
   have full := eq_of_subset_of_card_le inc (by omega)

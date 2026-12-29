@@ -27,9 +27,10 @@ theorem band (gs : List (Good P)) (codes : List ℕ)
     intro z m
     exact decide_eq_true m
   refine from_list (gs := gs) (lookup ok ?_)
+  unfold bandRows
   apply List.mem_filter.mpr
   refine ⟨?_,decide_eq_true ⟨l,r⟩⟩
-  apply mem_chunk sub xs i
+  apply mem_chunk (lo := lo/2097152) (hi := if hi = 0 then 0 else (hi-1)/2097152+1) sub xs i
   · unfold key at l
     omega
   unfold key at r

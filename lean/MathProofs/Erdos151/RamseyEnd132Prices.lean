@@ -131,11 +131,12 @@ theorem Data.partner (d : Data A L) (six : (row L a).card = 6) (full : (group L 
   have grouped : links A (group L a) (once L) = ∑ k, links A (group L a) (group L k) := by
     rw [links_flip,once,links_groups (group_partition L)]
     exact sum_congr rfl fun k _ => links_flip A (group L k) (group L a)
+  have pair (D : Finset Point) : links A {x,y} D =
+      (neighborsIn A D x).card + (neighborsIn A D y).card := by rw [links,sum_pair diff.symm]
   have budget := d.prices six full good
   rw [grouped,← add_sum_erase _ _ (mem_univ a),
     links_independent (d.rows.private_part a).2,← add_sum_erase _ _ bm,
-    ← add_sum_erase _ _ cm,eq,links A {x,y} (blank L),links A {x,y} (twice L),
-    sum_pair diff.symm,sum_pair diff.symm] at budget
+    ← add_sum_erase _ _ cm,eq,pair (blank L),pair (twice L)] at budget
   have first := d.rows.full_price ne (lab.trans (pair_comm _ _)) full
   have second := d.rows.full_price ca (lc.trans (pair_comm _ _)) full
   rw [d.blanks,links_flip A (group L b)] at first

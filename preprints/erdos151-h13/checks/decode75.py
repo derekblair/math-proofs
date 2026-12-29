@@ -14,7 +14,7 @@ from decode74 import decode, numbered
 def run():
     text = '\n'.join(p.read_text() for p in sorted(FAMILY.glob('RamseyLocal75*.lean')))
     pattern = r'def (table\d+) : Good Next.NoSeven :=\s*⟨\[([\d, ]+)\]'
-    targets = numbered(text, pattern, 26, 75, text.count(' : Good Next.NoSeven :='))
+    targets = numbered(text, pattern, 26, 75, 23409)
     bases = {}
     for q, c in WINDOW:
         d = 25-q
@@ -23,6 +23,7 @@ def run():
             bases[tag] = f'Next.NoSeven 6 {d} {75-c-d} 26 {name}', g
     counts, intervals, seen, peak = decode(text, bases, targets, 1 << 21)
     assert len(bases) == 4 + 15 + 479 + 10119 + 11 + 417 + 10447 + 1
+    assert counts == {26: 297378} and peak == 253
     print('bases', len(bases), 'split', len(intervals), 'intervals', sum(map(len, intervals.values())))
     print('decoded', sorted(counts.items()), 'targets', len(seen), 'peak list', peak)
 
