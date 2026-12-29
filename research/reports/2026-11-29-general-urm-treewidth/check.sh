@@ -1185,6 +1185,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMReverseBankBounds \
         URMReverseBankPauses \
         URMReverseBankPeak \
+        URMTagClock \
+        URMTagClockRow \
+        URMTagClockRows \
         URMHeaderScan \
         URMHeaderPairs \
         URMHeaderPairPeak \
