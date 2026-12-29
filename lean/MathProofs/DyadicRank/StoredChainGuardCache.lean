@@ -62,8 +62,8 @@ theorem champion_spec (N : Input n) (a : Fin n) (xs : List (Fin n)) :
     have ht (b : Fin n) (hb : b ∈ a::y::ys) : b = y ∨ b ∈ a::ys := by
       simp only [List.mem_cons] at hb ⊢
       tauto
-    simp only [champion,TileController.below_spec _ _ _ (degree_fit N z) (degree_fit N y),
-      decide_eq_true_eq]
+    rw [champion,TileController.below_spec _ _ _ (degree_fit N z) (degree_fit N y)]
+    simp only [decide_eq_true_eq]
     split
     next hl =>
       refine ⟨List.mem_cons_of_mem _ List.mem_cons_self,fun b hb => ?_⟩
