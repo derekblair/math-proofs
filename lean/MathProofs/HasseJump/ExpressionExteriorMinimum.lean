@@ -35,7 +35,7 @@ theorem winner_le (h : AdmitsOn d q.1 q.2 k) : winner d q ≤ k := by
   by_cases le : k ≤ q.1.code.N+1
   · exact (seek_spec (stop d q) (q.1.code.N+1) 0 k (Nat.zero_le _) (by omega)
       (by simp only [stop,(wins_iff _ _ _ _).mpr h,Bool.true_or])).1
-  exact (stopped d q).1.trans (le_of_not_ge le).le
+  exact (stopped d q).1.trans (Nat.le_of_not_ge le)
 
 theorem success (h : AdmitsOn d q.1 q.2 k) : AdmitsOn d q.1 q.2 (winner d q) := by
   have s := (stopped d q).2
