@@ -5,7 +5,7 @@ Charge each run once, including joins across distinct token types.
 """
 from collections import Counter
 
-from check_order_words import mask_word, segments, tile_word
+from check_order_words import mask_word, read, segments, tile_word
 from check_paired_columns import add_masks, deposit, split_row
 from check_scan_interiors import append
 from check_word_runs import Runs, changes, literal, split_changes
@@ -84,3 +84,17 @@ def interior(body):
             assert not slope
             append(runs, z, length)
     return tuple(runs)
+
+
+def check_run_ends(body, length, runs):
+    """Read both ends of each expected run and miss just past the last."""
+    offsets, words = [], []
+    pos, prev = 0, None
+    for z, n in runs:
+        assert z != prev and n > 0
+        offsets.extend((pos, pos+n-1))
+        words.extend((z, z))
+        pos += n
+        prev = z
+    assert pos == length > 0
+    assert read(body, length, offsets+[length]) == words+[None]

@@ -1861,7 +1861,7 @@ class ReceiptTests(TestCase):
         from collections import Counter
         from check_column_index import Columns
         from check_fringe_order import fringes
-        from check_order_tables import decode, interior
+        from check_order_tables import check_run_ends, decode, interior
         from check_word_runs import literal
         from check_probe_replay import retained
 
@@ -1881,6 +1881,10 @@ class ReceiptTests(TestCase):
         b = "T1:793*3/0,923*1/0,793*2/0"
         self.assertEqual(decode(a), decode(b))
         self.assertNotEqual(interior(a), interior(b))
+        check_run_ends(a, 6, interior(a))
+        for bad in (interior(b), ((793, 1), (793, 1), (923, 1), (793, 3)), ((793, 5),)):
+            with self.assertRaises(AssertionError):
+                check_run_ends(a, 6, bad)
         for bad in (body, "T2:793*1/0", "T1:793*1/1,923*1/-1"):
             with self.assertRaises(AssertionError):
                 interior(bad)

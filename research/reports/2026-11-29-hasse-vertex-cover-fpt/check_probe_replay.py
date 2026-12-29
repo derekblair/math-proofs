@@ -11,7 +11,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from check_div_receipts import intervals, paired_index, short_gaps, uncovered
-from check_order_tables import decode, interior
+from check_order_tables import check_run_ends, decode, interior
 from check_probe_slices import address, receipts
 from check_sample_order import check
 from check_scan_interiors import records
@@ -65,7 +65,10 @@ def recover(lines, gaps, scans, short):
         if not insert:
             rows.append((a, b, tag, line, r.count))
         if tag.endswith("-interior"):
-            assert scans[found] == (a, b, interior(body))
+            left, right, expected = scans[found]
+            assert (left, right, expected) == (a, b, interior(body))
+            assert r.count == len(expected)
+            check_run_ends(body, b-a, expected)
             assert tag == ("sample-" if found < 196 else
                            "product-" if found < 10094 else "final-")+"interior"
             found += 1
