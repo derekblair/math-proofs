@@ -38,8 +38,8 @@ theorem append_cost (xs ys : List Event) :
   | nil => simp [work,gain]
   | cons e xs ih =>
     cases e with
-    | push x fresh => cases fresh <;> simp [work,gain,ih,add_assoc]
-    | _ => simp [work,gain,ih,cell,add_assoc]
+    | push x fresh => cases fresh <;> simp [work,gain,ih.1,ih.2,add_assoc]
+    | _ => simp [work,gain,ih.1,ih.2,cell,add_assoc]
 
 theorem Bill.adjust {es : List Event} {n a m b : ℕ} (h : Bill es n a)
     (p : n = m) (q : a = b) : Bill es m b := p ▸ q ▸ h
@@ -53,7 +53,7 @@ theorem Bill.join {x y : List Event} {n a m b : ℕ} (h : Bill x n a) (k : Bill 
 theorem Bill.push {es : List Event} {n a : ℕ} (b : Bill es n a) (x : Bool) (l f : List Bool) :
     Bill (write x ⟨l,f⟩ :: es) (2+n) ((1-f.length)+a) := by
   obtain ⟨p,q,h⟩ := b
-  cases f <;> simp [Bill,write,work,gain,p,q,h]
+  cases f <;> simp [Bill,write,work,gain,p,q,h] <;> omega
 
 theorem Bill.pop {es : List Event} {n a : ℕ} (b : Bill es n a) (x : Bool) :
     Bill (.pop x :: es) (2+n) a := by

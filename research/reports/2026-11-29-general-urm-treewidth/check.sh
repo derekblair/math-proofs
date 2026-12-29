@@ -1199,6 +1199,12 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTagEvents \
         URMTagTransfer \
         URMTagRipple \
+        URMTagDouble \
+        URMTagLoad \
+        URMTagMachine \
+        URMTagInner \
+        URMTagOuter \
+        URMTagTriangle \
         URMHeaderScan \
         URMHeaderPairs \
         URMHeaderPairPeak \

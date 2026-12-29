@@ -58,13 +58,14 @@ theorem change_eq (x : Bus d) (inc : Bool) (g : List Bool) (fit : g.length = d) 
   have done := vacated s g (by omega)
   obtain ⟨e,t,k⟩ := turn_eq s.reverse [] [] r
   simp only [List.length_reverse,ls,lr,List.reverse_reverse,List.append_nil,
-    vacated s.reverse r (by rw [List.length_reverse,ls,lr])] at t k
+    vacated s.reverse r (by rw [List.length_reverse,ls,lr] <;> exact le_rfl)] at t k
   refine ⟨.seed inc :: (a ++ e),?_,?_⟩
   · simp only [List.append_nil] at h
     change sweep d (!inc) inc (word x) (empty g) =
       (empty r,⟨s.reverse,Forest.Stream.OperandTape.vacate s g⟩,z.2,a) at h
     rw [done] at h
-    simp only [changeBy,h,empty,t]
+    simp only [changeBy,h]
+    simp only [empty,t]
     <;> rfl
   · exact ((b.join k).seed inc).adjust (by omega) (by omega)
 
