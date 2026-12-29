@@ -1111,6 +1111,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMAllocationStampTree \
         URMPreorderBank \
         URMPreorderBits \
+        URMPreorderStep \
+        URMPreorderPrefix \
         URMDirectSetupClock \
         URMDirectSetupTape \
         URMDirectSetup \
