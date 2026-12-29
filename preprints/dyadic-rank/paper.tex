@@ -20015,4 +20015,481 @@ These are bounded Python checks. The Lean declarations,
 their dependencies and the full printed axiom list still
 await a fresh build and kernel replay.
 \endgroup
+
+\page{Predicting the expansion from the endpoint classes}
+\begingroup\small
+Consider $p>0$ ordered paths of length two with common
+endpoints. Use $n$ indexed lists $N$ without self-loops,
+of raw length $e$ in total. Repeated entries give one arc.
+The first construction needs neither the order of a dyadic
+layout nor a field. Sections 421--432 describe additional
+Lean source awaiting verification.
+
+\head{Two orientations.}
+For a list system $B$ let $O_x$ be the outgoing support of
+$x$ and $I_y$ the incoming support of $y$. Give equal $O_x$
+the same label $\ell(x)$ and equal $I_y$ the same label
+$r(y)$. Take each label from its class. Deduplicate each row,
+then scatter the rows in vertex order to make the columns.
+Transpose those columns to get ordered rows. The dictionaries
+on these two collections compare equal supports by identical
+bit strings. Cache the lookup results by vertex. Both maps
+are idempotent. Their fixed sets $F,G$ contain exactly one
+vertex per class, separately for each orientation.
+
+\head{An exact count before expansion.}
+Form the masked columns $I_a\cap F$ and rows $O_a\cap G$.
+Set
+\[
+ H(B)=\sum_a |I_a\cap F|\,|O_a\cap G|.
+\]
+For each $i\in F$ read all of $O_i$ and for each $a\in O_i$
+emit $(a,j)$ for $j\in O_a\cap G$. Group those records by
+$j$ in the current row. Counting first by $a$ gives precisely
+$H(B)$ records before any exclusions. No scan of $F\times G$
+is needed. Filtering can only decrease either degree, so
+$H(B)\le W(B)\le n^3$. Both masked tables have total
+length at most the raw length of $B$, each.
+
+We first use $B=N$. A second construction uses the lists
+with a diagonal entry prepended to every row. The counts,
+partitions and representatives are recomputed in that case.
+\endgroup
+
+\page{The correction uses actual vertices}
+\begingroup\small
+Write $X_x,Y_y$ for the two endpoint weights and $Z_{ha}$
+for the weight at middle role $h$ and vertex $a$. Over any
+commutative ring put
+\[
+ J(S)=\sum_{f:[p]\hookrightarrow S}\prod_{h=1}^p Z_{h,f(h)},
+ \quad A_{ij}=O_i\cap I_j,
+ \quad X'_i=\sum_{\ell(x)=i}X_x,\quad
+ Y'_j=\sum_{r(y)=j}Y_y.
+\]
+All supports on this page use $N$. Looplessness implies
+$x,y\notin O_x\cap I_y$, also when $x=y$. The set of
+permitted middle images for $(x,y)$ is exactly
+$A_{\ell(x),r(y)}$. Consequently the required polynomial is
+\[
+ \sum_{i\in F}\sum_{j\in G}X'_iY'_j J(A_{ij})
+       -\sum_x X_xY_x J(O_x\cap I_x).
+\]
+Indeed, expand the two class sums and regroup by actual
+endpoints. Every ordered pair occurs once, including each
+return $(x,x)$. The second sum removes precisely the returns.
+Two distinct vertices can carry the same representative, and
+one vertex can have different left and right representatives.
+Deleting pairs with $i=j$ would therefore be incorrect.
+
+\head{Sparse evaluation.}
+Each touched destination gives its list of distinct middle
+vertices. On loopless lists the exclusions $a\ne i,j$ in
+the original grouping rule discard nothing. Untouched cells
+have $J(\varnothing)=0$ since $p>0$. For the correction
+scan each distinct outgoing list once and test the reverse
+arc at each entry. The total number of tests is at most $e$.
+Both sums use the same ordered collision formula for $J$.
+The identity applies to signed weights and to simultaneous
+marks in a dual ring. It does not divide by any weight.
+\endgroup
+
+\page{Keeping class sums in the register file}
+\begingroup\small
+Allocate two rows of $n$ auxiliary slots. Slot zero will
+hold the answer. A singleton scatter of each map gives the
+lists of vertices in its fibers. Start each slot with zero
+and add its members, including an empty list at each unused
+address. The $2n$ initializations and $2n$ copies and additions
+cost $2n+3(2n)=8n$ instructions.
+
+\head{Lifetime.}
+For auxiliary expressions $f_1,\ldots,f_{2n}$ and a body $g$,
+put $k=|g|+\sum_i |f_i|$ in formula instructions. Fill in
+increasing slot order. When filling $i$, larger slots are
+scratch. The computation leaves every smaller slot and all
+input weights intact. Since each expression uses at most
+its size in slots, $i+\operatorname{peak}(f_i)\le k$ and
+$2n+1+\operatorname{peak}(g)\le k$. Run $g$ from $2n+1$,
+copying auxiliary values like inputs. Finish by writing one
+to slot zero and multiplying by the result. The tape has
+$k+2$ instructions and uses $k+1$ scratch slots. The statement
+\code{StoredBind.program\_eq} substitutes the completed
+auxiliary values in the body. The same source includes the
+instructions that formed those values, so reverse evaluation
+propagates back through the shared sums.
+
+\head{Length on the original lists.}
+Put $a_p=\code{factor}(p,2)+7$ for the formula coefficient
+of Section 414. A list of length $d$ costs at most
+$(d+1)a_p$ including the endpoint product and accumulation.
+There are at most $H=H(N)$ nonempty buckets, of total length
+at most $H$. The $n$ correction lists have total length at most
+$e$. Two initial zeros, a negative unit, a multiplication
+and an addition give five more gates. Including the final copy,
+\[
+       |P_0|\le 8n+7+(2H+e+n)a_p.
+\]
+For $U\ge\max(n+1,e,H)$ this is at most $U(8+4a_p)$.
+\endgroup
+
+\page{Local tests and a separation on bicliques}
+\begingroup\small
+For $p\ge3$ and a rank parameter $r\ge1$, write
+$R=\lceil r^{p-\lfloor p/2\rfloor/5}\rceil$ and
+$Q_r=er+(n+1)R$. This cap already covers $e$ and $n+1$.
+Thus $H(N)\le Q_r$ suffices for the first construction.
+It includes every case with $W(N)\le Q_r$.
+
+\head{Different small sides.}
+Write $u_a=|I_a\cap F|$ and $v_a=|O_a\cap G|$.
+If $u_av_a\le R$ everywhere, $H(N)\le nR$. If at each
+vertex either $u_a\le r$ or $v_a\le r$, then
+\[
+ H(N)\le r\sum_a(|I_a|+|O_a|)\le 2er.
+\]
+This second test permits a cap of $2Q_r$. The smaller side
+may vary with $a$.
+
+\head{Many components.}
+Suppose supports are symmetric and any two vertices with
+a common neighbor have equal outgoing supports. In each
+nonempty neighborhood all vertices have the same left label
+and, by symmetry, the same right label. At most one fixed
+point of each map remains there. Hence $H(N)\le n$ even
+for an arbitrary disjoint union of complete bipartite graphs.
+
+Take parts of sizes $p$ and $m\ge p+1$. The two outer
+products for the adjacency matrix bound every sibling
+rank by two in every order. Section 384 gives at least
+$m(m-1)$ instructions for the earlier pair program. For
+any integer $c\ge0$ with
+\[
+ c(4p+2\lceil 2^{p-\lfloor p/2\rfloor/5}\rceil)<m-1
+\]
+that program exceeds $cQ_2$. The new tape fits
+$Q_2(8+4a_p)$. This separates two particular compilers.
+\endgroup
+
+\page{Completing the diagonal before grouping}
+\begingroup\small
+On the complete loopless digraph every row and every column
+is distinct. Thus $H(N)=n(n-1)^2$ while
+$Q_1\le n(n-1)+n+1$. If $3c<n-1$, the count exceeds $cQ_1$.
+Every cut between disjoint shores is a single outer product.
+This explains why a second grouping can be useful.
+
+\head{A local choice of arity.}
+Let $B$ prepend each vertex to its own list. Use the labels
+of $B$ and let $S_i,T_j$ be their two fibers. Now
+$A_{ij}=O_i(B)\cap I_j(B)$. Keep every middle vertex in the
+expansion, including $i$ and $j$. The adjacency of $x\in S_i$
+to $y\in T_j$ in $B$ is constant, equal to that of $i$ to $j$.
+
+If $i\to j$ in $B$, then $S_i\cup T_j\subseteq A_{ij}$.
+For example $x\in S_i$ has a loop, hence $i\to x$, and
+$x\to j$. The column argument gives both arcs for $y$.
+Run a single injection of $p+2$ roles on the bucket list.
+Mask the two endpoint weights to $S_i$ and $T_j$. This gives
+the same value as the full masked rectangle on all vertices,
+since every omitted weight outside the bucket is zero in its
+respective row. Distinctness excludes every added loop.
+
+If $i\not\to j$, the three sets $S_i,T_j,A_{ij}$ are
+pairwise disjoint. An intersection of the endpoint classes
+would give a loop between them. An endpoint in $A_{ij}$
+would force the missing arc by row or column equality.
+Now $A_{ij}$ is the original allowed set for any such
+pair. Multiply $X'_iY'_j$ by the $p$-role injection on it.
+
+Summing by endpoint fibers recovers the original polynomial
+without subtraction. An empty bucket forces the second case
+and contributes zero. With $H_+=H(B)$ we get
+\[
+ |P_+|\le 8n+3+2H_+(a_p+a_{p+2}).
+\]
+On a complete graph $H_+\le n$. The second test therefore
+succeeds whenever the first fails at $Q_1$ on this family.
+\endgroup
+
+\page{Charging the tests before either expansion}
+\begingroup\small
+Supply $U\ge\max(n+1,e)$. The first test accepts when
+$H(N)\le U$. Only on rejection test $H_+\le U$. These
+tests compare the expansion alone. The baseline requirements
+on $U$ are hypotheses. For a system of raw length $f$ let
+$c(x)=\lceil\log_2(x+1)\rceil$ and $w=c(n+n^3+U)$.
+Count both filtered lists at each vertex by ripple increments,
+multiply the two counts and add into the total. No partial
+sum or product exceeds $n^3$. For the comparison add $U$,
+the $w$-bit complement of the total and one. An absent carry
+signals excess. If the two masked tables contain $u,v$ entries
+in total, these operations cost exactly
+\[
+        (u+v)w+n(2w^2+w)+w,\qquad u,v\le f.
+\]
+This includes equality and the width-zero identity.
+
+\head{Inspection schedule.}
+Let $d_0=\lceil\log_2 n\rceil$ with value zero at $n=0$,
+and let $P_f=(n+f)\code{Route.step}(n)+n(d_0+2)$.
+Write $T_f,D_f$ for the transpose and discovery allowances
+\code{transposePrice} and \code{findPrice} at $(n,f,c(n))$.
+The latter includes both transposes and both dictionaries.
+A further transpose supplies the incoming panel. The check
+price in \code{StoredQuot.check\_bound} is
+\[
+ K_f=D_f+T_f+2P_f+2fw+n(2w^2+w)+w
+       +(n+1)(8(d_0+1)+8).
+\]
+The last term reserves label and row operations. For the
+second check take $f=e+n$ and also reserve $(n+1)(d_0+2)$
+for prepending the loops. If both checks fail, neither
+quotient expansion is needed. The fallback in Section 430
+can still build a much larger reference.
+\endgroup
+
+\page{Generation charges and a rank-one obstruction}
+\begingroup\small
+Write $A_p=8+4a_p$ and $C_p=\max(A_p,8+2(a_p+a_{p+2}))$.
+Let $R_0=10(d_0+1)+12$, $V_p=6(d_0+1)+p+14$ and
+$E_f=2T_n+2P_f+(n+1+f)R_0$. The two transposes group
+the endpoint inputs. The panels provide unrestricted first
+hops and filtered second hops. The original route also probes
+reverse arcs. With the check prices of Section 426 put
+\[
+\begin{aligned}
+ E_0' &= E_e+U V_p+5U A_p,\\
+ E_+' &= E_{e+n}+U(V_{p+2}+d_0+2)+U C_p(5+2(d_0+2)),\\
+ S(U) &= K_e+\max\{E_0', (n+1)(d_0+2)+K_{e+n}+E_+'\}.
+\end{aligned}
+\]
+The event coefficient allows a probe of the direct arc for
+each touched pair in the second route. Its tree coefficient
+reserves two further label fetches per instruction. Substituting
+the exact expansion counts and the two tape bounds gives
+\code{StoredCover.setup\_bound}. This prices a logical schedule,
+including the comparison columns. It leaves physical construction
+of the dictionaries, buckets and expression trees open.
+
+\head{Both tests can fail.}
+On $n=3m$ vertices take $x\to y$ exactly when $x<y$.
+With the natural order each forward sibling block consists
+of ones and every reverse block of zeros. Both ranks are at
+most one. With or without all loops, distinct thresholds
+give distinct rows and columns, so both maps are identities.
+Taking the start, middle and end in successive blocks of
+$m$ vertices gives at least $m^3$ events in either expansion.
+For $m>13c$,
+\[
+ cQ_1\le c(n^2+n+1)\le 13cm^2<m^3.
+\]
+Thus neither test gives an unrestricted rank bound. This does
+not imply that the tournament requires a long program.
+\endgroup
+
+\page{Saving a program before choosing the prime}
+\begingroup\small
+Sections 415--416 begin with addressed instructions. Store
+such a source in a third dirty bank, separate from the
+register and frame banks. For a tape of $\lambda$ instructions
+set $m=\lambda+1$. If the register address width is $a$, a
+source record has $z=3+3a$ bits. Its fields are a tag and the
+destination and two operand addresses. Tags zero through two
+encode $0,1,-1$, the next two encode addition and multiplication,
+and five marks the stop. Literal fields repeat the destination.
+The stop uses zero addresses. This includes the case $a=0$.
+
+\head{One bounded write.}
+At offset $l$, require $l+mz<2^D$ and room through $l+mz$.
+Check the position word against $m$ and use a packed cursor
+for each record. Write in increasing order, appending a stop
+even for the empty program. The induction in
+\code{StoredSource.save\_spec} preserves earlier words through
+each suffix write and all bits outside the interval. It proves
+the complete saved-image relation, including the last word.
+
+\head{Price per word.}
+In the notation of the packed ports write
+\[
+\begin{aligned}
+ F(D,m,z)&=c(m)+\code{port}(D,m,z)
+          +\code{transfer}(c(m),z)+3,\\
+ G(D,m,z)&=F(D,m,z)+c(m)+2 .
+\end{aligned}
+\]
+The first term of $F$ checks the address. The remaining
+terms cover the bit port, transfer and tag control. $G$
+also reserves a source cursor step. Saving costs $mG$.
+These statements begin with an instruction sequence and
+its register address map. They leave the cost of producing
+that numbering and supplying the sequence to the writer open.
+\endgroup
+
+\page{One source write and many replays}
+\begingroup\small
+At each prime prepare the negative unit at the current
+residue width. Read the saved tags and addresses in order.
+A literal expands to a constant record. A binary gate copies
+its addresses. The final word expands to the halt record.
+No operand is read from the register bank during expansion.
+The same cursor serves source reads and frame writes. The
+source remains unchanged when the sweeps overwrite the frames.
+
+\head{Simulation.}
+Induct on the remaining source suffix with the current
+position and opening charge arbitrary. The image relation
+supplies the next word, and its expansion is exactly the
+instruction used in direct staging. Advance on a gate and
+use the suffix invariant. The stop consumes the last read.
+Thus \code{StoredSource.scan\_spec} gives the same target
+bank as direct staging, at an additional cost of $mF$.
+The register and frame sweeps then have identical final
+banks and point functions. The proof applies separately at
+each requested characteristic.
+
+\head{Uniform allowance.}
+Let $s=(p+2)n$. For length and scratch bounds $L$, use
+\[
+ m_*=L+1,\quad a_*=\lceil\log_2(s+L)\rceil,\quad
+ z_*=3+3a_*,\quad D_*=c(m_*z_*).
+\]
+Reserve $m_*z_*$ bits from zero. Actual widths may be smaller.
+Evaluate $F,G$ at $(D_*,m_*,z_*)$ and set
+$R_*=m_*F$, $W_*=m_*G$. Monotonicity gives surcharges
+\[
+ \begin{array}{ll}
+ W_*+tR_* & \text{one fixed program for all $t$ primes},\\
+ t(W_*+R_*) & \text{a separately written program at each prime}.
+ \end{array}
+\]
+For $t\ge1$ the difference is $(t-1)W_*$. At zero rounds
+the fixed route still pays for one preparation. Its uniform
+hypothesis at the prime three gives the size bounds even then.
+\endgroup
+
+\page{What reaches the signed output bank}
+\begingroup\small
+Use the assumptions of Section 418. Set $Q=Q_r$ and
+$C'=\max(C,C_p)$ for the field coefficient of Section 400
+and the shared coefficient of Section 427. Take $L=QC'$.
+Supply the extra source space of Section 429 as well as the
+banks of Section 418. Put $H_*=\min(H(N),H_+)$.
+
+\head{When a test succeeds.}
+For any $p>0$, $U\ge\max(n+1,e,H_*)$ and coefficient at
+least $C_p$, the selected program is valid independently of
+the field. A single source suffices. This is
+\code{StoredCover.hit\_spec}. In particular take $U=Q$ if
+$H_*\le Q$. No field table or candidate is constructed.
+
+\head{The general case.}
+On a double miss take the finite dispatch of Section 414
+with the enlarged length limit. It may still accept its walk
+reference. Otherwise it searches in each requested field.
+Save and read each resulting program in the same source slice.
+With $D'_0,D'_1$ of Section 418 evaluated at $C'$, the
+scheduled charge in \code{StoredCover.rank\_spec} satisfies
+\[
+\begin{aligned}
+ \mathrm{charge}+s(k-h-1)&\le D'_0+QD'_1+S(Q)+\Delta,\\
+ \Delta&=\begin{cases}
+ W_*+tR_* & H_*\le Q,\\
+ t(W_*+R_*)+\max(Q,W)G & H_*>Q .
+ \end{cases}
+\end{aligned}
+\]
+Here $G$ in the second line is the walk setup rate of
+Section 418. Each addressed query gives its signed pinned
+sum at the separate query price of Section 417. Bits outside
+the output interval are unchanged.
+
+The candidate and full-table counts of Section 418 apply
+separately at the new $L$ and vanish on either hit. Search
+can be exponential. Support and tree storage, external
+input and order access, code production, register numbering,
+CRT memory, allocation, wiring and remaining control still
+need physical costs. The unrestricted bit-time claim is open.
+\endgroup
+
+\page{Finite checks of both quotient identities}
+\begingroup\small
+\head{Original neighborhoods.}
+\code{check\_cut\_quotient.py} emits 423 tapes, including
+409 with repeated list entries. In 91 cases the two fixed
+sets differ. Of 7,540 occupied buckets, 1,369 have equal
+representative labels. There are 3,542 middle entries in
+the return corrections. The two counts of events before and
+after restricting endpoints are 18,930 and 18,321.
+The 1,249,856 instructions include 14,960 for the class sums.
+
+Across 846 integer comparisons, direct enumeration visits
+74,740 injections. Of 15,310 pins, 3,155 are negative and
+646 cancel. In 744 cases an input vanishes while its unscaled
+partial does not. All 2,538 modular comparisons at two,
+three and seventeen agree as well. Five hosts also give
+65 packed runs with 207,274 executed gates and 95 signed queries.
+On the biclique with parts of orders three and 96, $p=3$,
+$W=28{,}512$, $H=99$ and $Q_2=1{,}852$. The 43,102 gates
+give $5{,}198{,}400$ unit-weight injections.
+
+\head{Completed neighborhoods.}
+\code{check\_cut\_cover.py} handles 80 programs with 335
+direct and 58 indirect jobs. Of the direct jobs, 213 have
+overlapping endpoint classes. In 189 at least one endpoint
+mask is strict. All values and unscaled partials agree with
+permutation enumeration across 160 integer and 320 modular
+comparisons. The 1,800 pins include 293 negative answers,
+90 cancellations and 66 zero inputs with nonzero partials.
+
+At $p=3$ the complete graph on 64 vertices drops from
+254,016 events to 64. Its 101,255 gates give 914,941,440
+injections. A disjoint union of cliques of orders
+$1,3,5,9,14,32$ drops from 33,786 events to 64. Its
+108,635 gates give 24,420,600 injections. Both totals
+and all pins agree with the falling factorials.
+\endgroup
+
+\page{Finite checks from inspection to signed queries}
+\begingroup\small
+\head{Source images.}
+\code{check\_cut\_source.py} exhausts tapes with at most
+three registers and at most two gates. Its 4,572 images
+include 32 with zero address width. The 13,716 replays
+read 352,647 source bits. Three replays with no register
+have no output to differentiate. The remaining 13,713
+sweeps agree with the dual reference. Writing at each replay
+costs 13,835,994 source units. One write per image costs
+9,169,528 including the reads. A 4,621-gate walk program and
+then an empty tape use the same dirty bank. Seven more
+replays read 485,316 bits. Reuse cuts the source charge
+from 62,050,524 to 37,091,679.
+
+\head{Thresholds.}
+\code{check\_cut\_guard.py} checks 531 comparisons with
+1,846,244 columns. It sees 237 rejections, 156 equalities
+and two width-zero cases. At $Q_1=4{,}097$ the complete
+64-vertex case fails the first test. In four further runs
+that pass, 123 walks reduce to 16 events. Saving 4,640
+gates and four stops once gives 71,796 source reads over
+46 prime rounds. All 100 signed queries agree with direct
+enumeration, including six negatives and twelve cancellations.
+
+\head{Selection.}
+\code{check\_cut\_select.py} tries the increasing tournament
+at $m=13c+1$ for $c=1,2,4,8$. Both counts exceed $cQ_1$.
+These eight tests spend 7,697,088 columns and generate no
+quotient program. The test ends at refusal on those examples.
+For three small positive cases the first route succeeds once
+and the second twice. The five comparisons take 5,720 columns.
+One write per program stores 44,329 instructions and three
+stops in total. Across 43 prime rounds there are 677,679
+source reads and 677,636 executed gates. All 90 signed
+queries match enumeration of 288 injections, with 20
+negative answers and 25 cancellations.
+
+These bounded Python checks are independent of Lean. The
+new declarations and earlier repairs still need a fresh
+build, axiom audit and kernel replay.
+\endgroup
 \end{document}

@@ -73,7 +73,8 @@ def exercise(code, size, primes, rng, stats, storage):
     saved = storage[:]
     U = h+port(src.A, n, w)+(h+w+1)+3
     assert written == n*(U+h+2)
-    stats.update(images=1, empty=not code, zero_address=a == 0, words=n)
+    stats.update(images=1, empty=not code, zero_address=a == 0, words=n,
+                 reused_fee=written, saved_writes=(len(primes)-1)*written)
     for q in primes:
         b, offset = (q-1).bit_length(), rng.randrange(20)
         top = offset+n*(2+3*a+2*b)
@@ -94,7 +95,8 @@ def exercise(code, size, primes, rng, stats, storage):
             lower(dst, q, adj, pos, n+1)
             assert pos+1 == n and (values, adj) == tangent(code, q, x, out)
             stats['dual_sweeps'] += 1
-        stats.update(replays=1, read_bits=n*w, source_fee=written+read)
+        stats.update(replays=1, read_bits=n*w, source_fee=written+read, reused_fee=read)
+    assert stats['reused_fee']+stats['saved_writes'] == stats['source_fee']
 
 
 def main():
@@ -118,4 +120,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Run with assertions enabled")
     main()
