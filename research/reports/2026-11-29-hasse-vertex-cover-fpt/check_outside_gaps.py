@@ -66,6 +66,17 @@ class GapCounts:
         self.steps += part.steps
         assert self.gap is None or self.steps <= self.gap[0]
 
+    def _record(self, first, second, length):
+        pairs = length//2 if second else 0
+        self.words[first] += length-pairs
+        if pairs:
+            self.words[second] += pairs
+
+    def _close(self, lo, hi):
+        assert self.words == indexed(self.trace, lo, hi)
+        self.rows.append((lo, hi, self.words))
+        self.words = Counter()
+
     def repeat(self, n, a, b=0):
         # Indexed interleaves each successful test with its one-step body.
         # A gap can start on either one and can end inside the same run.
@@ -75,18 +86,13 @@ class GapCounts:
             left, right = max(self.steps, lo), min(stop, hi)
             assert left < right
             first, second = (b, a) if b and (left-self.steps)%2 else (a, b)
-            pairs = (right-left)//2 if b else 0
-            self.words[first] += right-left-pairs
-            if pairs:
-                self.words[second] += pairs
+            self._record(first, second, right-left)
             if left == lo:
                 assert self.trace.word(lo) == first
             if right < hi:
                 break
-            assert self.trace.word(hi-1) == (second if 2*pairs == right-left else first)
-            assert self.words == indexed(self.trace, lo, hi)
-            self.rows.append((lo, hi, self.words))
-            self.words = Counter()
+            assert self.trace.word(hi-1) == (second if second and (right-left)%2 == 0 else first)
+            self._close(lo, hi)
             self.gap = next(self.pending, None)
             assert self.gap is None or hi <= self.gap[0]
         self.steps = stop
@@ -97,12 +103,12 @@ class GapCounts:
         return self.rows
 
 
-def outside(full, gaps):
-    """Return (lo, hi, frequencies) for each ordered, disjoint outside gap."""
+def outside(full, gaps, sink_type=GapCounts):
+    """Traverse ordered, disjoint outside gaps, reporting frequencies by default."""
     if not __debug__:
         raise RuntimeError("enable assertions")
     hist, state, finish = front()
-    sink = GapCounts(paired_index(full), hist.total(), gaps)
+    sink = sink_type(paired_index(full), hist.total(), gaps)
     m = Indexed(state, sink)
     m.hist = hist
     sweep(m)
