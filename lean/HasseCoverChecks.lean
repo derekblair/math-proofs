@@ -69,6 +69,7 @@ import HasseDivisionGap
 import HasseScanInterior
 import HasseUnitPacketRun
 import HasseMiddleProbes
+import HasseGapFrequency
 import HasseEventStop
 import HasseEventHalt
 import HassePairedWordRuns
@@ -2685,6 +2686,14 @@ def streamIntervals : IO Unit := do
     throw <| IO.userError "incorrect distinct coverage or gap comparison"
   let o := StepObserver.words (fun (codes : List ℕ) z => z :: codes)
   let expected := (List.range 32).reverse.map want
+  let keys := (0 :: expected).eraseDups
+  for spans in [rs,[],[(0,32)],[(1,32)],[(0,31)]] do
+    let holes := Issued.gaps 32 spans
+    let (u,rows) := GapFrequency.survey I keys 256 32 holes
+    let (v,blocks) := Reissue.replay I 128 32 holes
+    unless rows == GapFrequency.tabulate keys blocks && u.state.acc.steps == 32 &&
+        u.state.acc.runs == v.state.acc.runs && u.state.stacks == v.state.stacks do
+      throw <| IO.userError "gap frequencies differ from literal reissue"
   let mixed := fun (lookup : PacketObserver.Index) windows =>
     PacketObserver.observe I 128 256 32 lookup o windows []
   let hole := fun (j i : ℕ) => if i == j then none else get i
@@ -2770,6 +2779,40 @@ def squarePartition (I : Input) : IO (ℕ × Issued.Ranges) := do
   IO.println s!"PairedSquare start {start} setup {setup} rows {rows} stride {stride} stop {stop}."
   return (stop,spans)
 
+/-- Use the external prefix only to specify which gaps to measure.
+The observer starts at the header with the original file and receives
+no predicted words, frequencies or intermediate configurations. -/
+def reportFrequencies {I : Input} (p : Observed I) (terms depth : ℕ)
+    (extended : Issued.Ranges) : IO Unit := do
+  let stop := p.state.acc.steps
+  let schedule := (0,10774942793723948) :: extended
+  let some known := Issued.count stop schedule
+    | throw <| IO.userError "invalid frequency schedule"
+  let holes := Issued.gaps stop schedule
+  let keys := (p.state.acc.bins.toList.map Prod.fst).mergeSort (fun a b => decide (a ≤ b))
+  let (q,rows) := GapFrequency.survey I keys depth stop holes
+  let u := q.state
+  let samePC := match p.state.pc, u.pc with
+    | none, none => true
+    | some l, some j => Segment.pairedMatch.same l j
+    | _, _ => false
+  unless samePC && u.acc.steps == stop && u.acc.runs == p.state.acc.runs &&
+      decide (∀ k, read k u.stacks = read k p.state.stacks) &&
+      u.acc.bins.toList.all (fun b => p.state.acc.hits b.1 == b.2) &&
+      keys.all (fun z => u.acc.hits z == p.state.acc.hits z) &&
+      rows.map Prod.fst == holes do
+    throw <| IO.userError "frequency sweep did not rejoin the paired run"
+  let mut volume := 0
+  for ((a,b),bins) in rows do
+    let size := (bins.map Prod.snd).sum
+    unless size == b-a && decide (a < b) do
+      throw <| IO.userError s!"incomplete gap frequencies at {a}"
+    volume := volume+size
+    let words := String.intercalate "," (bins.map fun r => s!"{r.1}*{r.2}")
+    IO.println s!"PairedFrequency {terms} {a} {b} {words}."
+  unless volume+known == stop do
+    throw <| IO.userError "inconsistent frequency volume"
+
 /-- Independently return to the same stop from the header. Issue all
 short gaps, comparing the actual positions and lengths before crediting
 the additional steps. A long gap must remain completely unchanged. -/
@@ -2820,6 +2863,7 @@ def reportCoverage {I : Input} (windows : Windows) (p : Observed I) (terms depth
       Issued.gaps steps union == ((through,first.2) :: left.tail) do
     throw <| IO.userError "wrong residual after extending square prefix"
   IO.println s!"PairedPrefix terms {terms} through {through} added {added} distinct {finalCount} missing {steps-finalCount} gaps {left.length}."
+  reportFrequencies p terms depth extended
 
 /-- Run every label separately. Split the output into bounded pieces
 so even the entire prefix through buildScale fits the observer. -/

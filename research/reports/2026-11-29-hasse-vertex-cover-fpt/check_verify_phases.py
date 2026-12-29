@@ -496,6 +496,8 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_unit_packets.py",
                      driver["REPORT"] / "check_gap_partition.py", driver["REPORT"] / "check_middle_cycles.py",
                      driver["REPORT"] / "check_middle_gaps.py",
+                     driver["REPORT"] / "check_column_fringes.py", driver["REPORT"] / "check_outside_gaps.py",
+                     driver["REPORT"] / "check_gap_frequencies.py",
                      driver["REPORT"] / "check_step_front.py", driver["REPORT"] / "check_last_rows.py",
                      driver["REPORT"] / "check_guided.py", driver["REPORT"] / "check_first_rows.py",
                      driver["REPORT"] / "check_band_states.py", driver["REPORT"] / "check_penultimate_rows.py",
@@ -1775,6 +1777,46 @@ class ReceiptTests(TestCase):
             data[line] = " ".join(row)
             result = subprocess.run([exe], input=chr(10).join(data), text=True, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
+
+    def test_column_fringes(self):
+        from check_column_fringes import dense_check
+        self.assertEqual(dense_check(), (972, 953382))
+
+    def test_outside_gaps(self):
+        from check_column_index import Columns
+        from check_outside_gaps import GapCounts, Index, dense_check, indexed
+        self.assertEqual(dense_check(), (20632, 216122))
+        trace = Index()
+        trace.repeat(100, 39, 8)
+        trace.local(Columns(True, 33, 1, 1))
+        self.assertEqual(indexed(trace, 1, 200), {39: 99, 8: 100})
+        for a, b in [(199, 201), (200, trace.steps), (201, 202)]:
+            with self.assertRaises(AssertionError):
+                indexed(trace, a, b)
+        with self.assertRaises(AssertionError):
+            GapCounts(trace, 0, [(1, 200)]).repeat(100, 8, 39)
+
+    def test_frequency_receipts(self):
+        from check_gap_frequencies import predictions, records
+        check = driver["check_gap_frequencies"]
+        rows = list(predictions(False))
+        self.assertEqual(len(rows), 6836)
+        self.assertEqual(sum(len(bins) == 1 for _, _, bins in records(False)), 2427)
+        check("\n".join(rows), full=False)
+        # Keep the interval length fixed but swap the frequencies of two words.
+        i = next(i for i, (_, _, bins) in enumerate(records(False))
+                 if len(bins) >= 2 and bins[0][1] != bins[1][1])
+        head, counts = rows[i][:-1].rsplit(" ", 1)
+        first, second, *rest = counts.split(",")
+        a, x = first.split("*")
+        b, y = second.split("*")
+        changed = head+" "+",".join([a+"*"+y, b+"*"+x, *rest])+"."
+        for bad in (rows[1:], rows+[rows[0]], rows[::-1],
+                    [rows[0].replace(" 2 ", " 49 ", 1), *rows[1:]],
+                    [rows[0].replace("10774942793723948", "10774942793723949"), *rows[1:]],
+                    rows[:i]+[changed]+rows[i+1:]):
+            with self.assertRaises(ValueError):
+                check("\n".join(bad), full=False)
 
     def test_middle_cycles(self):
         from check_affine import expand, run
