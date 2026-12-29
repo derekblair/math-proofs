@@ -21069,4 +21069,342 @@ These bounded computations are independent of the Lean
 declarations. The new proofs and earlier pending tranches
 still require compilation, axiom audit and kernel replay.
 \endgroup
+
+\page{Generating a program directly from the cuts}
+\begingroup\small
+The example in Section 438 has many walks but very few
+columns per cut. We can exploit this without testing the
+chain law, forming the walk reference or searching through
+programs. Generate a fresh tape for each field. The generator
+uses the given order, the raw lists, the arity $p$, the prime
+$q$ and a width $b$ with $q\le 2^b$. It never sees the weights.
+
+\head{Scope.}
+Take a loopless directed input with $n$ vertices and $e$
+raw adjacency entries, including repetitions. Let $A$ be
+the zero-one adjacency matrix, $d$ the dyadic depth and
+$r\ge1$ a bound on the rational sibling ranks in both
+directions. Write
+\[
+ V(S,j,R)=\min(R^j,(S+1)R),\qquad
+ B_r=er+(n+1)V(n,p,r).
+\]
+For $p\ge3$ the construction below uses at most $B_r C(d,p,b)$
+instructions and as many scratch registers, with the
+explicit coefficient of Section 453. The input registers
+are separate. The construction works even at two. The signed
+reconstruction continues to use odd primes.
+
+At rank one $B_1=e+n+1=Q_1$. This covers the entire
+rank-one promise, including every instance in Section 438.
+The rank $r$ serves only to prove the estimate. Changing it
+does not change a single instruction.
+
+\head{What remains.}
+With growing rank the elementary contraction can cost more
+than the allowance in Section 400. Sections 454 and 458
+isolate this issue. The construction is specified by finite
+mathematical operations in \code{StoredBuild}. Its Lean
+source is noncomputable and awaits compilation and audit.
+Generating the tape within the complete physical bit budget
+remains open.
+\endgroup
+
+\page{Two projections of the same field factor}
+\begingroup\small
+Let $s,t$ be the two shores of one oriented sibling cut.
+Use Sections 408--410 directly at $q$. The resulting list
+of $f$ factors satisfies
+\[
+ A_{xy}=\sum_{\ell=1}^f u_\ell(x)v_\ell(y)
+ \quad (x\in s,\ y\in t),\qquad
+ f\le \rk_{\Q} A[s,t].
+\]
+A modular rank drop shortens this list. No integer inverse
+or agreement between the pivot sets of two primes is needed.
+
+\head{Constants.}
+Represent each residue by its least nonnegative representative
+in $b$ digits. Start from zero and double the expression by
+multiplying by $1+1$. A set bit appends an addition of one.
+Thus a numeral costs at most $6b+1$ gates even when every
+occurrence is emitted afresh. Its value in the dual ring
+is the image of the residue with tangent zero.
+
+\head{Middle weights.}
+Let $z$ be a row of formulas, one for each middle vertex.
+Write $O_x,I_y$ for the distinct outgoing and incoming
+neighbors. Form two lists by replacing each $(u,v)$ with
+\[
+ \left(x\mapsto\sum_{a\in O_x\cap s}u(a)z(a),\,v\right),
+ \qquad
+ \left(u,\,y\mapsto\sum_{a\in I_y\cap t}v(a)z(a)\right)
+\]
+respectively. The first represents the contribution through
+$s$ when $y\in t$. The second represents the contribution
+through $t$ when $x\in s$, for \emph{every} $y$. Indeed,
+expanding a projection and interchanging the finite sums
+recovers the displayed factorization at each middle vertex.
+
+For row size at most $h$, put
+\[
+ c_x=(1+|O_x|+|I_x|)(6b+1+h+3).
+\]
+Each component formula at $x$ costs at most $c_x$. There
+is one initial zero per sum, then one multiplication and
+one addition per surviving entry.
+\endgroup
+
+\page{Transporting the outside contribution}
+\begingroup\small
+For a vertex set $U$ put
+\[
+ W_z(U;x,y)=\sum_{a\in U}A_{xa}z(a)A_{ay}.
+\]
+At a node $X$ carry a function sending any row $z$ to a
+list of at most $k$ pairs of formulas for
+$W_z(X^c;x,y)$ on $X\times X$. The initial list is empty.
+The assertion holds separately for every dual assignment.
+
+\head{Crossing.}
+Write $X=s\sqcup t$. For endpoints in $s\times t$ concatenate
+the incoming list from the parent with both projections
+of Section 448 for the cut $s\to t$. The three lists cover
+$X^c,s,t$ disjointly, and give $W_z$ on the whole vertex set.
+Use padded width $R=k+2f+1$. The final spare coordinate
+also keeps the width positive on a zero cut.
+
+\head{Descending.}
+For endpoints both in $s$, append only the second projection.
+Its validity at every right endpoint gives the required value
+through $t$ even inside $s$. Since $s^c=X^c\sqcup t$, the
+invariant continues with parameter $k+f$. Use the opposite
+cut for the other child and for $t\times s$. Corrections from
+earlier ancestors stay unchanged. A projection never acts on
+another projected formula.
+
+\head{Width and coverage.}
+With $h'$ levels left maintain
+$k+(h'+1)r+1\le(d+2)r$. Both child parameters preserve
+this inequality and both cross widths are at most $(d+2)r$.
+Each ordered pair of different endpoints is counted at its
+unique separating split. At depth zero there is at most
+one vertex, and the endpoint test kills the diagonal, even
+when the list of middle rows is empty. A zero instruction
+therefore suffices at every terminal node. The source
+\code{tree\_eq} uses this full depth convention also on
+empty intervals.
+\endgroup
+
+\page{A table local to each oriented rectangle}
+\begingroup\small
+Suppose $j$ independent middle rows survive at a leaf
+of the collision recursion. For each row there is now a
+list of at most $R$ pairs. Write its padded entries as
+$U_{xi\ell},V_{yi\ell}$, with $i<j$ and $\ell<R$.
+An absent coordinate has both components zero. Thus
+\[
+ \sum_{\ell<R} U_{xi\ell}V_{yi\ell}=W_{z_i}([n];x,y).
+\]
+Padding may depend on the field, orientation and position
+in the tree. It is independent of every input value.
+
+\head{Local addresses.}
+Let $a=|s|$, $a'=|t|$ and $S=a+a'$. Enumerate the vertices
+of $s$ in increasing label order, followed by those of $t$
+in increasing label order. The order deciding the dyadic
+shores can be any supplied permutation. For each of the
+two banks use vertex ordinal, role and coordinate, in that
+order. The within-bank index is
+\[
+ ((\mathrm{ordinal}\cdot j)+i)R+\ell .
+\]
+The sum and product equivalences on finite ordinals give
+a bijection, including when the table is empty. Put the
+first component only in the source bank on $s$ and the
+second only in the target bank on $t$. All other positions
+receive literal zero.
+
+\head{Price.}
+Fill the $2SjR$ positions once before evaluating either
+body of Section 451. Reindexing by the address bijection
+and applying Section 448 bounds the fill length by
+\[
+ 2jR\sum_{x\in s\cup t}c_x .
+\]
+A body uses only the saved positions and endpoint inputs.
+Thus the sums over incident edges are paid once per stored
+coordinate, independently of how many tuples or endpoint
+pairs read that coordinate.
+\endgroup
+
+\page{Choosing the shorter body before emission}
+\begingroup\small
+For endpoint weights $u,v$ the direct body computes
+\[
+ \sum_{x\in s}\sum_{y\in t}u_xv_y
+       \prod_{i<j}\sum_{\ell<R} U_{xi\ell}V_{yi\ell}.
+\]
+The expanded body enumerates functions $\alpha:[j]\to[R]$
+in lexicographic order, with a single empty tuple at $j=0$.
+It returns
+\[
+ \sum_\alpha
+  \left(\sum_{x\in s}u_x\prod_{i<j}U_{xi,\alpha(i)}\right)
+  \left(\sum_{y\in t}v_y\prod_{i<j}V_{yi,\alpha(i)}\right).
+\]
+Distributing the product of sums and interchanging the
+three finite sums proves equality for arbitrary contents
+of the two banks. The proof uses no division and allows
+zero weights with nonzero tangents.
+
+\head{Selection.}
+For each sum budget its initial zero, for each product its
+initial one and for each leaf two gates for copying. Include
+the two instructions returning the result. This gives
+\[
+ \begin{aligned}
+ E&=3+R^j(4+S(5+3j)),\\
+ D&=3+a\bigl(2+a'(8+j(6R+2))\bigr).
+ \end{aligned}
+\]
+Choose expansion for $E\le D$, including ties. The comparison
+depends on $j$, so merged branches can make different
+decisions at the same split. It requires neither syntax tree.
+For $R\ge1$, the two constructor bounds give
+\[
+ \min(E,D)\le4(S+1)V(S,j,R)(4j+10).
+\]
+Indeed $E$ fits the right side with $R^j$ in place of $V$,
+and $D$ fits it with $(S+1)R$. Taking the minimum proves
+the assertion. The table charge of Section 450 is common
+to both sides.
+\endgroup
+
+\page{Reusing registers across rectangles}
+\begingroup\small
+An atom consists of the two banks and one body. A block is
+an atom, zero, the sum of two blocks or the negative of a
+block. Its cost is the length of the atom, one for zero,
+the sum of the two costs plus one for addition, or the child
+cost plus two for negation.
+
+\head{Relocation.}
+For an injection of register files, replace the destination
+and every operand of each gate by its image. A single update
+then commutes with restriction to the image. Induction along
+the instruction list proves that restriction after execution
+agrees with execution on the restricted initial file. Every
+address outside the image keeps its value.
+
+Leave the external sites fixed and add the current base
+offset to each scratch index. The capacity inequality
+ensures that the slot arithmetic never wraps. For the
+local binder from Section 436 the two fills and the body
+work on arbitrary initial scratch. A literal one followed
+by multiplication returns the result to the base, preserving
+all input sites. Only the atom's own instructions undergo
+relocation.
+
+\head{Composition.}
+At base $s$ emit the left summand at $s$, then the right
+at $s+1$, then add into $s$. Negation uses a temporary
+literal $-1$ at $s+1$. Emit each child in front of a given
+continuation. If $s+\mathrm{cost}$ registers are available,
+this prefix returns the block value at $s$, keeps all inputs
+and preserves every scratch slot below $s$. In the sum
+case the preserved prefix includes the first answer during
+the second computation.
+
+At the root start at zero with empty continuation. The
+length is the block cost and one scratch register per gate
+suffices. The only literal instructions are $0,1,-1$.
+The proofs of \code{Block.emit\_run} and
+\code{Block.emit\_spec} separate register semantics from
+the length computation.
+\endgroup
+
+\page{Removing collisions and summing the prices}
+\begingroup\small
+For $j+1$ pending middle roles let the head range freely,
+then subtract the sum of $j$ branches which multiply its
+weight into a tail role. Within an injective tail the
+forbidden coincidences are disjoint. In the free branch
+prepend the head to the eventual list of independent rows.
+When no pending role remains, evaluate Sections 448--451
+on this list. On a loopless input the two-step products
+already avoid either endpoint. Thus the result on every
+dual assignment is the full labeled injection polynomial.
+
+\head{Recurrences.}
+The largest merged formula costs at most $h=3\cdot2^p-1$
+by starting at two and iterating $x\mapsto2x+1$. There
+are $p!$ terminal calls. If each costs at most $L$, the
+combined cost is at most $(L+1)g_p$, where
+\[
+ g_0=1,\qquad g_{j+1}=(j+1)g_j+j+4 .
+\]
+The extra gates are a zero, $j$ additions, two gates for
+negation and a final addition.
+
+\head{Coefficient.}
+Define
+\[
+ \begin{aligned}
+ T(d,p)&=(2d+12)(d+2)^p,\\
+ U&=6b+1+h+3,\\
+ F(d,p,b)&=4dp(d+2)U+T(d,p)(4p+10),\\
+ C(d,p,b)&=(4F(d,p,b)+1)g_p .
+ \end{aligned}
+\]
+The vertex prices sum to at most $(n+2e)U$. In each
+layer every vertex belongs to one node with two orientations.
+Using $(n+2e)r\le2B_r$ covers the fills. For the bodies,
+bound each width by $(d+2)r$ and each surviving arity by
+$p$. The sum of $(S+1)V$ over orientations, with one per
+terminal node and three additions per split, is at most
+$(n+1)V(n,p,r)T(d,p)$ by the tree load bound. Hence
+$L\le4B_rF$. Since $B_r\ge1$, the recurrence gives
+the stated $B_rC$ in \code{StoredBuild.ready}.
+\endgroup
+
+\page{Where the rank allowance suffices}
+\begingroup\small
+Write $s_0=\lfloor p/2\rfloor$ and set
+\[
+ T_r=\lceil r^{p-s_0/5}\rceil,\quad
+ Q_r=er+(n+1)T_r,\quad J_r=\lceil r^{s_0/5}\rceil .
+\]
+The rank exponent here uses $w=14/5$. As $r^p\le T_rJ_r$
+and $J_r\ge1$, the elementary estimate gives
+$B_r\le Q_rJ_r$. In particular $J_1=1$, and for any
+fixed rank bound this loss is constant at fixed arity.
+The generator itself uses no rank computation over $\Q$.
+
+\head{Other sufficient conditions.}
+If $(n+1)r\le T_r$, the direct side of the minimum
+gives $B_r\le Q_r$. It suffices that $n+1\le r^v$
+and $5(v+1)+s_0\le5p$ for a natural number $v$.
+If $(n+1)^2\le eA$, then
+\[
+ (n+1)V(n,p,r)\le(n+1)^2r\le erA,
+ \qquad B_r\le Q_r(1+A).
+\]
+The same conclusion holds whenever the volume term alone
+is at most $Q_rA$.
+
+\head{A local alternative.}
+For the analysis only, replace each strip length by its
+directed rational cut rank, propagating the resulting
+upper widths down the tree. Let $\mathcal M$ sum
+$(S+1)V(S,p,R)$ over these oriented cuts with the terminal
+and addition charges of Section 453. Width and arity
+monotonicity make this a valid majorant even if the chosen
+body changes. If $\mathcal M\le Q_r T(d,p)$,
+\code{admit\_mass} gives the $Q_r C$ bound directly.
+The row part uses $(n+2e)r\le2Q_r$, automatic for $p\ge3$.
+None of these sufficient inequalities requires an extra
+run-time guard. The unrestricted $Q_r C$ estimate for
+growing rank still needs an argument or a faster body.
+\endgroup
 \end{document}
