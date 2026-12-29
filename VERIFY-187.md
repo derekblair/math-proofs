@@ -439,6 +439,97 @@ one instruction at a time.
 | 72,982 ordered gaps | `1cf050bf99b7bdee993d95836dd54bb202806e9e47abbf4e0f7189ce4642a2ad` |
 | First two final probes log | `b7cb3ad2426dfc6f798a40d01ade62a6780be13d3b3a1ace767343a28bf39e2f` |
 | 72,980 ordered gaps | `8ce42e656b14a2ccf5736d32fa4f9f673dce99ebf094aca34a9ba750b193b6a8` |
+| Final probe 10096 log | `3c023950254b34eeb4ae3ab00721922f2e02a63e47feda7b18e6c6aebf09a113` |
+| 72,979 ordered gaps | `0678949ade45ff49e5434986678aa676649adfbda19ce97a375db3b629fe4535` |
+
+The next run with `--first 2 --end 3` covered the comparison in
+the final division. Rechecking the 21 final gaps against the
+72,982-line stream and removing the first three final interiors
+gave 39,431,741,507,046,384 positions and 72,979 gaps. The audit
+checked the original stream digest before filtering.
+
+### Ordered checks in the final division
+
+The [paired index](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_paired_index.py)
+places the last dispatch at 54784312224218839120425885034145560.
+Both operands are $D=\prod_{i=0}^{48}(i!)^2$, of bit length 8,414.
+The four probes lie in rows before the first nonzero factor bit.
+The comparison and subtraction pass the low digits before their
+probes. Both rewinds reach them inside their gaps.
+
+The [generator](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_final_probes.py)
+splits the zero part of each gap into 56 slices. On a rewind it
+leaves one zero for the literal suffix so the native loop can
+stop strictly inside both source runs. The suffix reads that zero
+and bits 8413 through 4096 of $D$, in descending order. For bit
+$b$ the expected word is $793+130b$. The first zero joins the
+preceding run. Each rewind has 2,149 maximal runs, including the
+prefix. Each forward scan has one.
+
+The [receipt check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_final_receipts.py)
+regenerates each request, checks the source and destination tapes,
+and compares the complete label and six tapes after chained and
+direct seeks. It checks the split against a seek from the row
+entry. Literal replay compares every suffix word with the index
+and digit formula, then checks the exit state. A missing tail
+record fails even for a forward scan with zero literal steps.
+The ordered runs must match exactly before an interval can leave
+the complement. Log validation alone cannot prove a process ran.
+
+The [order check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_final_order.py)
+also reads the gaps outside the probes. It constructs a row for
+zero incoming and outgoing remainder directly from the bits of $D$.
+The comparison ends with word 28 and each other scan ends with 5.
+It checks 136,291 runs in 18 repeated or clipped tiles, 12 padding
+pieces and 8,414 mask entries covering 32,765 rows. Each mask must
+give the correct consecutive proper prefixes of $D$. Repetition
+must stop before a nonzero factor bit. These grouped comparisons
+share the Python token decoder and give no individual credit.
+
+### Conditional Lean source for tranche 92
+
+Checkpoints `bcab74c073`, `f163cb98ea`, `9491c64ab2` and
+`f685401811` follow the intermediate record at `1a78647c64`.
+Seven new modules extend the proposed replay. The machine
+definitions and headline statement are unchanged.
+
+* [Split runs](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseSplitInterior.lean)
+  join a repeated word to a literal tail, including a split inside
+  a run. A successful live comparison would imply all adjacent
+  constant checks and the literal check. [Final scans](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseFinalProbes.lean)
+  specify the four intervals, cuts, suffix and operand.
+* [Packet matching](research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePacketInterior.lean)
+  requires the exact endpoints and ordered runs from single-row
+  packets. [Accounting](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseFinalLedger.lean)
+  identifies the union of the slices and suffix with the selected
+  whole gaps. Empty suffixes add nothing. The retained packets
+  would give exactly the ordered blocks of a fresh replay.
+* [Compiled actions](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseFinalActions.lean)
+  relate the digit to the ordered actions `[1,1,3,3]` or
+  `[2,1,4,3]` at each selected clock. [Completion](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseFinalCompletion.lean)
+  replaces selected packets by digit lookup and preserves the old
+  prediction elsewhere. An incorrect earlier submission still fails.
+* [The five intervals](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseFiveInteriors.lean)
+  use one collection on the **entire** previous complement. Given
+  the old count, gap count, valid bounds and a reachable stop, the
+  proposed implication requires the frequency test for sample
+  probe 5 and all four ordered tests after removing it. Its
+  conclusions include the new count, remaining length, ordered
+  replay and equivalence of completion to the old individual test.
+  The [driver](lean/HasseCoverChecks.lean) exercises separate
+  selections on the 980 sample and 21 final gaps. It does not
+  establish all hypotheses of the combined result.
+
+The driver checks the final dispatch, operands, direct and chained
+seeks, literal suffixes and all five prefixes of the four probes.
+It compares packet summaries with both surveys and rejects a
+constant rewind, a shortened gap and an absent interval. The
+[output check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
+expects 228 cut, four tail and five batch lines for the final
+division in full mode only. The sample schedule now includes
+[four later probes](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseLaterProbes.lean)
+among six selections per stop. These are grouped tests in source.
+No Lean output was obtained on this revision.
 
 ## Tranche 91 later division probes
 
