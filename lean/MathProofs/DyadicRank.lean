@@ -1647,6 +1647,10 @@ import MathProofs.DyadicRank.StoredWordReads
 import MathProofs.DyadicRank.StoredWordAccess
 import MathProofs.DyadicRank.StoredWordNodes
 import MathProofs.DyadicRank.StoredWordPass
+import MathProofs.DyadicRank.StoredWordMask
+import MathProofs.DyadicRank.StoredWordStencil
+import MathProofs.DyadicRank.StoredWordInspection
+import MathProofs.DyadicRank.StoredWordFilters
 import MathProofs.DyadicRank.StoredWordPanelNet
 import MathProofs.DyadicRank.StoredWordPanelSupply
 import MathProofs.DyadicRank.StoredWordSetup
