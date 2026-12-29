@@ -1,4 +1,4 @@
-import URMDirectSourceTag
+import URMDirectSourceHalfSpace
 import URMDirectSetupClock
 import URMFrameDepth
 
@@ -14,7 +14,7 @@ The terminal pass disposes of any unused fuel. -/
 def sweep : List Bool → List Bool → List Bool → ℕ → List Bool × ℕ
   | [], _, ys, p => (ys,p+4)
   | _::f, true::s, ys, p =>
-    let z := halve (true::s) [false]
+    let z := Half.divide (true::s)
     sweep f z.quotient (z.low::ys) (p+z.cost+10)
   | x::f, _, ys, p => (ys,discard (x::f) (p+3))
 
@@ -54,7 +54,7 @@ theorem sweep_eq (k n : ℕ) (ys : List Bool) (p : ℕ) (fit : n ≤ k) :
           ⟨decide ((n+1)%2 = 1),[],tag ((n+1)/2) [],passCost (n+1)⟩ := by
         simpa only [zero_add,tag] using halve_eq (n+1) 0 [] []
       have h := ih ((n+1)/2) (decide ((n+1)%2 = 1)::ys) (p+passCost (n+1)+10) (by omega)
-      rw [marks_succ,tag,sweep,eq]
+      rw [marks_succ,tag,sweep,Half.divide_eq,eq]
       change sweep (Sequential.Serial.Memory.Frame.marks k) (tag ((n+1)/2) []) (decide ((n+1)%2 = 1)::ys)
         (p+passCost (n+1)+10) = _
       rw [h,halve_digits]
