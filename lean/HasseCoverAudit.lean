@@ -539,8 +539,10 @@ import HasseProbeInverse
 import HasseCanonicalRuns
 import HasseFiveInteriors
 import HasseProbeResume
+import HasseProbeOrder
 import HasseProbeLedger
 import HasseProbeActions
+import HasseProbeDispatch
 import HasseFinalCompletion
 import HasseFinalActions
 import HasseFinalLedger
@@ -1071,8 +1073,10 @@ open Lean
     `HasseCanonicalRuns,
     `HasseFiveInteriors,
     `HasseProbeResume,
+    `HasseProbeOrder,
     `HasseProbeLedger,
     `HasseProbeActions,
+    `HasseProbeDispatch,
     `HasseFinalCompletion,
     `HasseFinalActions,
     `HasseFinalLedger,
@@ -5529,3 +5533,7 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets.removeOrdered_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.ownership
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.compiled
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.chronological
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.in_order
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.dispatch_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.from_dispatch
