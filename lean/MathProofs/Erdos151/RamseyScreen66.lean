@@ -1,4 +1,5 @@
 import MathProofs.Erdos151.RamseyForcedRanges
+import MathProofs.Erdos151.RamseyRecheck95
 
 /-! Seven neighbors of a vertex leaving 25 positions. An optional
 first test excludes a specified maximal row. A short list of
@@ -7,11 +8,11 @@ namespace Erdos151.ActiveCuts.RowMasks.CutSearch
 
 def trial66 (g : List ℕ) (r : ℕ) (tests : List (ℕ × ℕ)) :=
   let pool := ((choices g true).map (charged g 7 true)).filter fun x => permit r x.bits
-  (within 7 43 pool).filter (passes tests 7)
+  (within 7 44 pool).filter (passes tests 7)
 
 theorem screened66 {g : List ℕ} (r : ℕ) (tests : List (ℕ × ℕ))
     (guard : r = 0 ∨ extraCheckAt 6 g r = true)
-    (valid : validTests g tests = true) (empty : trial66 g r tests = []) : Costly g 7 7 43 := by
+    (valid : validTests g tests = true) (empty : trial66 g r tests = []) : Recheck95 g := by
   intro xs mem
   have allowed (x) (i : x ∈ xs) : permit r x = true := by
     rcases guard with e|test

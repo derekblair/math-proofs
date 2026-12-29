@@ -1,9 +1,9 @@
 import MathProofs.Erdos151.RamseySix75
 import MathProofs.Erdos151.RamseyCover66
 
-/-! At most 116 edges on 33 vertices would allow just 43 entries
-in the seven rows over a 66-edge cut. This gives a common supporting
-line for all five possible degrees. -/
+/-! At most 117 edges on 33 vertices would allow just 44 entries
+in the seven rows over a 66-edge cut. The recheck gives a supporting
+line at 116 and a stronger cut bound at 117. -/
 noncomputable section
 open Finset
 open scoped Classical
@@ -12,7 +12,7 @@ open ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Wide
 
 variable {V : Type} [Fintype V] {A : SimpleGraph V} {S : Finset V} {v : V}
 
-theorem Thin.seven67_small (h : Thin A S 8) (m : mass A S ≤ 232)
+theorem Thin.seven67_small (h : Thin A S 8) (m : mass A S ≤ 234)
     (i : v ∈ S) (q : (dual A S v).card = 25) (d : (neighborsIn A S v).card = 7) :
     134 ≤ mass A (dual A S v) := by
   have low := h.cut25_at_seven i q d.ge
@@ -43,7 +43,7 @@ theorem Thin.line116 (h : Thin A S 8) (n : S.card = 33) (m : mass A S ≤ 232)
   · have := h.six76 i (by omega) (by omega)
     rw [d]
     omega
-  · have := h.seven67_small m i (by omega) d
+  · have := h.seven67_small (by omega) i (by omega) d
     rw [d]
     omega
   have bound := DeepFloors.base_floor (h.away i)

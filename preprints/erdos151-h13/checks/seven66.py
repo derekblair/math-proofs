@@ -112,7 +112,7 @@ def proof(i, loop, best):
         price = f'screened66 {row} {tests} {guard} (by decide +kernel) (by decide +kernel)'
     else:
         assert i in (19166, 19167)
-        price = 'Costly.of_all (by decide +kernel)'
+        price = 'Recheck95.of_all (by decide +kernel)'
     return f'.inr ⟨{old}, {price}⟩'
 
 
@@ -149,6 +149,7 @@ def screen(i, g, stats):
     assert all(m in sets[k] for m, k in tests)
     stats['witnesses'] += len(tests)
     costs = Counter()
+    witnesses = []
     for ids in pack(tags, 7):
         xs = [masks[j] for j in ids]
         stats['packings'] += 1
@@ -157,10 +158,22 @@ def screen(i, g, stats):
         else:
             need = force(xs, sets)
             if need is not None:
-                costs[sum(m.bit_count() for m in need)] += 1
+                # force() has eight slots. Only seven rows were selected.
+                assert len(need) == 8 and need[-1] == 0
+                exact = need[:7]
+                price = sum(m.bit_count() for m in exact)
+                costs[price] += 1
+                if price == 44:
+                    assert force(exact, sets) is None
+                    misses = [z for z in sets[3] if sum(not z & m for m in exact) >= 6]
+                    assert misses
+                    witnesses.append(min(misses))
     if not tests:
         assert costs == ({44: 3, 45: 49, 46: 17, 47: 3} if i == 19166 else {45: 16})
         assert not row and min(costs) > 43
+        assert len(witnesses) == costs[44]
+        if witnesses:
+            print('triple witnesses for 44', sorted(witnesses))
         stats.update(costs)
         print('table', i, 'forced entries', sorted(costs.items()), flush=True)
 

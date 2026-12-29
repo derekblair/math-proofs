@@ -30,7 +30,7 @@ def exceptional : Graph :=
    19530256, 13698056, 6848769, 348320, 178180, 341000, 405570, 184848, 119041]
 
 abbrev Test66 (g : Graph) := spokeCheck 7 7 g = true ∨
-  (spokeCheck 7 8 g = true ∨ wideCheck g = true ∨ g = exceptional) ∧ Costly g 7 7 43
+  (spokeCheck 7 8 g = true ∨ wideCheck g = true ∨ g = exceptional) ∧ Recheck95 g
 
 def To25 (g : Graph) := Step Test66 6 6 28 25 g
 
