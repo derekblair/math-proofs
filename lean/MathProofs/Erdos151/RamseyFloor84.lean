@@ -18,8 +18,8 @@ theorem Thin.cut25_at_seven (h : Thin A S 8) (i : v ∈ S)
   obtain ⟨_,even⟩ := mass_even A (dual A S v)
   by_contra! small
   obtain ⟨g,u,f,r⟩ := window65 (h.away i) q (by omega)
-  change ActiveCuts.RowMasks.spokeCheck 7 7 g = true at u
-  exact (not_lt_of_ge d) (r.spoke_bound h i u)
+  unfold NoSeven at u
+  exact (not_lt_of_ge ((threshold_le g).trans d)) (r.spoke_bound h i u)
 
 theorem Order83.line14 (h : Thin A S 7) (n : S.card = 27) (m : mass A S = 166)
     (i : v ∈ S) :

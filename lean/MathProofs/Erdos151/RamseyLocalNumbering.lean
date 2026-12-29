@@ -64,7 +64,23 @@ theorem append {ls rs : Family} (a : Each P ls) (b : Each P rs) : Each P (ls ++ 
   fun g i => (List.mem_append.mp i).elim (a g) (b g)
 
 def Seven (g : Graph) := spokeCheck 7 6 g = true
-def Next.NoSeven (g : Graph) := spokeCheck 7 7 g = true
+
+/-- Only this table at 26/75 needs the full six-row test. -/
+def Next.sixTable : Graph :=
+  [11141120, 5570560, 25182496, 37782032, 2102408, 1058884, 38293536, 25468944,
+   38285316, 25440264, 1722384, 2458656, 164688, 82848, 2139204, 1071240,
+   58730498, 54531073, 34081410, 17040705, 35685410, 17844241, 8520010,
+   4260485, 2818692, 1507656]
+
+/-- Keep the seven-row check for the order-25 family and the exceptional
+order-26 table. Every other order-26 table excludes even six rows. -/
+def Next.threshold (g : Graph) : ℕ := if g.length = 26 ∧ g ≠ Next.sixTable then 6 else 7
+
+def Next.NoSeven (g : Graph) := spokeCheck 7 (Next.threshold g) g = true
+
+theorem Next.threshold_le (g : Graph) : Next.threshold g ≤ 7 := by
+  unfold Next.threshold
+  split <;> omega
 
 /-- The same 20-vertex numbering works for either cross-edge count. -/
 def Inner (g : Graph) := Step Seven 6 5 23 26 g ∧ Step Next.NoSeven 6 5 24 26 g

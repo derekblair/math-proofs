@@ -103,7 +103,14 @@ int main(int argc, char** argv) {
             std::getline(in, line);
             auto a = line.find('['), b = line.find(']');
             assert(a < b && b < line.size());
-            ++histogram[Search{}.run(line.substr(a+1, b-a-1))];
+            Search s;
+            int best = s.run(line.substr(a+1, b-a-1));
+            ++histogram[best];
+            if (best == 6) {
+                std::cout << "six";
+                for (auto mask : s.adj) std::cout << ' ' << mask;
+                std::cout << '\n';
+            }
             ++count;
             if (count % 1000 == 0) std::cerr << count << '\n';
         }

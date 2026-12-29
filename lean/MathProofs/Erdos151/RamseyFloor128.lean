@@ -20,8 +20,8 @@ theorem Thin.cut26_at_seven (h : Thin A S 8) (i : v ∈ S)
   obtain ⟨_,even⟩ := mass_even A (dual A S v)
   by_contra! small
   obtain ⟨g,u,f,r⟩ := cover (h.away i) q (by omega)
-  change ActiveCuts.RowMasks.spokeCheck 7 7 g = true at u
-  exact (not_lt_of_ge d) (r.spoke_bound h i u)
+  unfold Next.NoSeven at u
+  exact (not_lt_of_ge ((Next.threshold_le g).trans d)) (r.spoke_bound h i u)
 
 theorem Thin.bound128 (h : Thin A S 8) (n : S.card = 34)
     (cover : Cover V 7 26 75 Next.NoSeven) : 256 ≤ mass A S := by
