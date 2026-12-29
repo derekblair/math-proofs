@@ -3,6 +3,9 @@ import Lean.Util.FoldConsts
 import URMEdge
 import URMReadout
 
+-- Finish each declaration here before checking its dependents.
+set_option Elab.async false
+
 namespace URMForestLift.Reduction.Summary.Bits.Program
 open Finset URMChoice
 variable {b n m j k : ℕ} {R : Type} [CommRing R]
@@ -87,14 +90,33 @@ theorem sorted_attach {α : Type} [LinearOrder α] (S : Finset α) :
     simp only [Finset.mem_sort, Finset.mem_attach]
   · simp
 
+/-- The actual sort takes just an injective list key. Keep both the
+order construction and the proof at an abstract element type. -/
+def keyedAttach {α : Type} (g : α → List ℕ) (hg : Function.Injective g)
+    (S : Finset α) : List ↥S :=
+  @orderedAttach α (LinearOrder.lift' g hg) S
+
+theorem keyedAttach_spec {α : Type} (g : α → List ℕ) (hg : Function.Injective g)
+    (S : Finset α) :
+    let xs := keyedAttach g hg S
+    xs.Pairwise (fun x y => g x.val < g y.val) ∧
+      xs.Nodup ∧ (∀ i : ↥S, i ∈ xs) ∧ xs.length = S.card := by
+  letI : LinearOrder α := LinearOrder.lift' g hg
+  exact ⟨(Finset.sortedLT_sort S.attach).pairwise, sorted_attach S⟩
+
 def enumerate (hf : Function.Surjective f) (S : Finset (Code (Pins a E))) : List ↥S :=
-  @orderedAttach (Code (Pins a E)) (codeOrder a f hf) S
+  keyedAttach (codeKey a f) (codeKey_injective a f hf) S
+
+include hf in
+theorem enumerate_strict (S : Finset (Code (Pins a E))) :
+    (enumerate a f hf S).Pairwise (fun x y => codeKey a f x.val < codeKey a f y.val) :=
+  (keyedAttach_spec (codeKey a f) (codeKey_injective a f hf) S).1
 
 include hf in
 theorem enumeration (S : Finset (Code (Pins a E))) :
     (enumerate a f hf S).Nodup ∧ (∀ i : ↥S, i ∈ enumerate a f hf S) ∧
-    (enumerate a f hf S).length = S.card := by
-  exact @sorted_attach _ (codeOrder a f hf) S
+    (enumerate a f hf S).length = S.card :=
+  (keyedAttach_spec (codeKey a f) (codeKey_injective a f hf) S).2
 
 include hf in
 theorem mem_enumerate (S : Finset (Code (Pins a E))) (i : ↥S) :
@@ -161,9 +183,13 @@ def compile (X : R) : Tree b → Plan (State b) R
   | .join l r => .join join (compile X l) (compile X r)
 
 def solve (X : R) (t : Tree b) : Option (Value R) :=
-  URMChoice.eval (K := State b) (R := R)
+  @URMChoice.rootResult (State b) R inferInstance (instDecidableEqState b)
+    (key (initial b)) (compile X t)
+
+theorem solve_eval (X : R) (t : Tree b) :
+    solve X t = URMChoice.eval (K := State b) (R := R)
     (@URMChoice.probe (State b) R inferInstance (instDecidableEqState b) (key (initial b)))
-    (@URMChoice.table (State b) R inferInstance (instDecidableEqState b) (compile X t))
+    (@URMChoice.table (State b) R inferInstance (instDecidableEqState b) (compile X t)) := rfl
 
 /-- With X the indeterminate this returns a signed histogram at the best
 weight. The reference here is all successful numbered branch histories. -/
@@ -187,7 +213,10 @@ end URMForestLift.Reduction.Summary.Bits.Program
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.codeOrder
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.orderedAttach
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.sorted_attach
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.keyedAttach
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.keyedAttach_spec
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.enumerate
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.enumerate_strict
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.enumeration
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.mem_enumerate
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.nodup_enumerate
@@ -201,6 +230,7 @@ end URMForestLift.Reduction.Summary.Bits.Program
 #print axioms URMChoice.table
 #print axioms URMChoice.eval
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.solve
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.solve_eval
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.solve_spec
 
 -- An information message alone need not make the module build fail.
@@ -210,7 +240,8 @@ run_cmd do
                 ``URMForestLift.Reduction.Summary.Bits.Program.enumeration,
                 ``URMForestLift.Reduction.Summary.Bits.Program.solve,
                 ``URMForestLift.Reduction.Summary.Bits.Program.solve_spec] do
-    let info ← Lean.getConstInfo decl
+    let some info := (← Lean.getEnv).toKernelEnv.find? decl
+      | throwError "Missing kernel declaration {decl}"
     let deps ← Lean.collectAxioms decl
     for dep in deps do
       unless #[`propext, `Classical.choice, `Quot.sound].contains dep do

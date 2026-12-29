@@ -118,7 +118,7 @@ theorem change_table (X : R) (t : Tree b) :
 
 theorem change_solve (X : R) (t : Tree b) :
     solve (f X) t = (solve X t).map (changeValue f) := by
-  rw [solve,solve,change_probe,change_table]
+  rw [solve_eval,solve_eval,change_probe,change_table]
 
 end URMForestLift.Reduction.Summary.Bits.Program
 #print axioms URMChoice.change_best

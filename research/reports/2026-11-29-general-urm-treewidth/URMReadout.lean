@@ -54,16 +54,21 @@ theorem coefficient_eval (w : ℤ) (xs : Rows K R)
     rw [coefficient_plus _ _ _ h,ih (not_or.mp ((not_congr (reaches_plus ..)).mp h)).2]
     by_cases eq : j = k <;> simp [eq,coefficient]
 
+/-- Use one equality instance for both the table and the final test.
+No knowledge of the compiler, the key shape or the row order is needed. -/
+def rootResult (t : Plan K R) : Option (Value R) :=
+  eval (probe k) (table t)
+
 /-- Absence is equivalent to an empty history fiber. A present result
 attains the maximum and sums all signs at that weight, even if zero. -/
 theorem readout (t : Plan K R) :
-    let ans := eval (probe k) (table t)
+    let ans := rootResult k t
     (ans = none ↔ k ∉ (histories t).map Prod.fst) ∧
     ∀ v, ans = some v →
       (∃ x ∈ histories t, x.1 = k ∧ x.2.1 = v.1) ∧
       (∀ x ∈ histories t, x.1 = k → x.2.1 ≤ v.1) ∧
       v.2 = ((histories t).map fun x => if x.1 = k then atWeight x.2 v.1 else 0).sum := by
-  dsimp only
+  dsimp only [rootResult]
   rw [table_exact]
   constructor
   · constructor
@@ -95,4 +100,5 @@ end URMChoice
 #print axioms URMChoice.eval_cons
 #print axioms URMChoice.reaches_eval
 #print axioms URMChoice.coefficient_eval
+#print axioms URMChoice.rootResult
 #print axioms URMChoice.readout

@@ -25,10 +25,11 @@ REPAIRS = (
     *(BITS + "Program." + name for name in (
         "instDecidableEqState", "codeKey", "codeKey_injective",
         "codeOrder", "orderedAttach", "sorted_attach",
+        "keyedAttach", "keyedAttach_spec", "enumerate_strict",
         "enumerate", "enumeration", "mem_enumerate", "nodup_enumerate",
-        "insertCodes", "joinCodes", "introduce", "join", "compile", "solve", "solve_spec",
+        "insertCodes", "joinCodes", "introduce", "join", "compile", "solve", "solve_eval", "solve_spec",
     )),
-    "URMChoice.probe", "URMChoice.table", "URMChoice.eval", "URMChoice.readout",
+    "URMChoice.probe", "URMChoice.table", "URMChoice.eval", "URMChoice.rootResult", "URMChoice.readout",
 )
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 IMPORTED = "URMProgram imported dependency checks passed"
@@ -102,7 +103,7 @@ def program(log):
     """Require both local reports and the check after importing the object."""
     source = Path(__file__).with_name("URMProgram.lean").read_text()
     names = set(re.findall(r"^#print axioms (\S+)$", source, re.M))
-    names.add("URMChoice.readout")
+    names.update(("URMChoice.rootResult", "URMChoice.readout"))
     expected = {n for n in REPAIRS if n.startswith((BITS + "Program.", "URMChoice."))
                 and ".RankCheck." not in n}
     if missing := expected - names:

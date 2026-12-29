@@ -44,7 +44,7 @@ def recountSolve (X : R) (t : Program.Tree b) :=
 
 theorem recount_solve (X : R) (t : Program.Tree b) :
     recountSolve X t = Program.solve X t := by
-  rw [recountSolve,Program.solve,recount_plan]
+  rw [recountSolve,Program.solve_eval,recount_plan]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.RankCheck
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.RankCheck.join_function

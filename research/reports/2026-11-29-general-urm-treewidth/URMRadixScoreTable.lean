@@ -88,7 +88,7 @@ theorem wireSolve (X : Word m) (t : Tree b) (cap : total Storage.price t < 2^n) 
   have d : (((wireTable n (compile X t)).map readRow).map Prod.fst).Nodup := by
     rw [eq]
     exact table_distinct _
-  rw [readLookup _ _ d,eq,solve]
+  rw [readLookup _ _ d,eq,solve_eval]
 
 theorem scheduled_value_result {V : Type} [LinearOrder V] [Fintype V]
     {G : SimpleGraph V} {t : ℕ} {td : NiceTD V} (a : Input V)
