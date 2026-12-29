@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 82.** The [drafts](#tranche-82-drafts) supply the polynomial terminal rank routine and a reader for untagged binary extension counts. See the [checks and coordinator handoff](../../VERIFY-196.md#tranche-82-checks). The last completed library audit covers tranche 21. The TeX includes tranche 82 and the PDF remains at tranche 42.
+**PARTIAL and UNVERIFIED, tranche 83.** The [new drafts](#tranche-83-drafts) give a conditional width machine, counting maps without supplied deletion sets and a local support algorithm with explicit exact cases. See the [checks and coordinator handoff](../../VERIFY-196.md#tranche-83-checks). The library audit covers tranche 21, the TeX includes tranche 83 and the PDF remains at tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -1818,3 +1818,42 @@ At undirected minimum $k$ one permutation supports at most $2L$ and $4L$ colours
 | [JumpStarUniform](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarUniform.lean) | `Matrix.sharp_plain` exposes the nonadaptive reduction for every `SharpW1` source in the model. `Formula.ordinary_parameters` gives $r=k+1+(2k+1)^d$ questions with $r^2+1$ deletions each at weight $k$ and width $d$. |
 
 The [umbrella](../MathProofs/HasseJump.lean) imports the 24 new library modules. The [full audit](../HasseJumpAudit.lean) queues 161 new public names and `advance_path`. The [joint audit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) includes the four projection modules and the new joint proof. The [focused audit](../HasseJumpSolutionAudit.lean) is unchanged.
+
+## Tranche 83 drafts
+
+**PARTIAL and UNVERIFIED.** The [paper](../../preprints/hasse-jump-treewidth/README.md#tranche-83-draft) separates the machine assumptions, structural implications and written examples. See [finite evidence](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-83-replays) and the [build handoff](../../VERIFY-196.md#tranche-83-checks). All module links below are source pointers.
+
+**Reported failures.** [SlotBinary](../MathProofs/HasseJump/SlotBinary.lean) now instantiates `Machine.service_time` for the digit service. The proof charges the final vertex scan separately from the cursor bound. The [full audit](../HasseJumpAudit.lean) queues this lemma and `CountProgram.Builder.assembleFor_spec`. The seven files from the failed snapshot still need a compiler run.
+
+### Numbered height-two decisions
+
+Use `HasseJump.Frontier.Exact.Incidence.Coded` and its `Writer` namespace. The decision input is a budget and a numbered short order. The machine time hypothesis includes rejected calls.
+
+| Sources | Main statements |
+|---|---|
+| [Index](../MathProofs/HasseJump/BagIncidenceIndex.lean), [machine](../MathProofs/HasseJump/BagIncidenceMachine.lean), [value](../MathProofs/HasseJump/BagIncidenceValue.lean) | `lower_iff` transports the graph test at budgets at least two. `pts_lower` writes the matrix. `value_eq` and `value_time` charge the fixed-cutoff branch and a bounded scan which repeats the first successful external test. |
+| [Fill](../MathProofs/HasseJump/BagIncidenceFill.lean), [step](../MathProofs/HasseJump/BagIncidenceFillStep.lean), [cost](../MathProofs/HasseJump/BagIncidenceFillTime.lean) | `simulate` tracks the current graph by saved insertions. `complete_spec` gives maximality, `saved_size` bounds prefixes under arbitrary replies and `result_time` charges the full scan. |
+| [Rows](../MathProofs/HasseJump/BagIncidenceTapeRows.lean), [stack](../MathProofs/HasseJump/BagIncidenceTape.lean), [tick](../MathProofs/HasseJump/BagIncidenceTapeStep.lean), [space](../MathProofs/HasseJump/BagIncidenceTapeSpace.lean) | `region_eq`, `boundary_eq` and `pivots_eq` match the finite sets. `walk` leaves the pending jobs alone and prepends a complete subtree. `tick_size` and `stack_size` give the prefix bounds for `pts_writeTape`. |
+| [Tape](../MathProofs/HasseJump/BagIncidenceTapeResult.lean), [joint output](../MathProofs/HasseJump/BagIncidenceTapeJoint.lean) | `recover_spec` gives a readable minimum-width tape with $2n+1$ records. `recover_time` is polynomial in $b(w)+n$. `joint_spec`, `joint_time` and `fpt_joint` add the earlier guess and optimal jump witness. The required decision allowance on all inputs remains open. |
+
+### Counting without supplied deletions
+
+| Sources | Main statements |
+|---|---|
+| [Obstructions](../MathProofs/HasseJump/PairProjectionObstructions.lean), [patterns](../MathProofs/HasseJump/PairProjectionPatterns.lean), [packing](../MathProofs/HasseJump/PairProjectionPack.lean) | `PairProjection.Intrinsic.fits_iff` and `hits_iff` use the original covers. `pack_hits` and `pack_bound` apply even when a row repeats an index. |
+| [Ordinary orders](../MathProofs/HasseJump/PairProjectionIntrinsic.lean) | `selection_bounds` and `pts_selection` give a polynomial list within four times the minimum. `provide` and `forget` preserve ordinary counts. `counter_iff` relates FPT counters with and without the list. |
+| [Paired orders](../MathProofs/HasseJump/PairProjectionHidden.lean) | `Hidden.halve_le` holds with arbitrary shortcuts. `double_bounds` gives both inequalities for the cover lift, allowing deletion of just one copy. `counter_iff` and `four_iff` retain the private-pair promise and require neither list nor jump number as input. |
+| [Joint proof](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarIntrinsic.lean) | `Matrix.sharp_bare` sends ordinary posets. The reader's input words are unchanged by `bare_eq`. `sharp_of_intrinsic` and `sharp_of_hidden` transfer FPT counters to every `SharpW1` problem in the model. The proof depends on the pinned companion. |
+
+### Exact local support search
+
+In `HasseJump.Clique.Search.LocalSupports`, $s$ is the largest number of profiles for which neither local certificate succeeds. The two readings may have different values of $s$.
+
+| Sources | Main statements |
+|---|---|
+| [Certificates](../MathProofs/HasseJump/ExpressionLocalCertificate.lean), [quotients](../MathProofs/HasseJump/ExpressionLocalQuotient.lean) | `quick_spec` certifies the local minimum including an interval trial at three. On a miss `shortest` uses every support of the quotient and expands clones. |
+| [Assembly](../MathProofs/HasseJump/ExpressionLocalAssembly.lean), [cost](../MathProofs/HasseJump/ExpressionLocalTime.lean) | `spec` gives one tape at the unrestricted minimum $k$. `time` separates $2^s$ and $V(k)$. Global shortest length is not asserted. |
+| [Cutoff](../MathProofs/HasseJump/ExpressionLocalGuard.lean), [machine](../MathProofs/HasseJump/ExpressionLocalAdaptive.lean) | `exact_of_gap`, `exact_sixteen` and `exact_twenty` handle strict gaps and the two absolute ranges. `adaptive_time` is FPT in $k$ on every order. `optimal_orders` with the explicit power bound returns an optimum-supporting permutation. |
+| [List cost](../MathProofs/HasseJump/ExpressionLocalDirectory.lean), [separation](../MathProofs/HasseJump/ExpressionLocalSeparation.lean) | `writer_iff` characterizes the tree-machine cost of the actual concatenated subset lists. `of_saturated` transfers affordability from the earlier colouring lists. `tail_zero` and `strict` separate the two on a connected family of minimum palette three. |
+
+The [umbrella](../MathProofs/HasseJump.lean) adds 25 modules. The [focused audit](../HasseJumpSolutionAudit.lean) adds all twelve width modules. The [joint audit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) adds the counting modules and the joint proof. The full audit queues every new public library name.
