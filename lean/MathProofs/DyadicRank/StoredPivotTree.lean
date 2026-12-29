@@ -5,7 +5,7 @@ at most twice the rank in the chosen characteristic. -/
 noncomputable section
 namespace DyadicRank.StoredPivot
 open Matrix Finset
-open Pivot (rows space row_mem)
+open Pivot (space row_mem)
 open Sparse (Plan)
 variable {I J K : Type} [LinearOrder I] [LinearOrder J]
 
@@ -19,8 +19,8 @@ def tree (K : Type) [Field K] [DecidableEq K] (R : I → Finset J) : ℕ → Lis
 
 omit [LinearOrder J] in
 theorem join_space [Field K] (A : Matrix I J K) (s t : Finset I) :
-    space (rows A (s ∪ t)) = space (rows A s) ⊔ space (rows A t) := by
-  have hm {u v : Finset I} (h : u ⊆ v) : space (rows A u) ≤ space (rows A v) := by
+    space (Pivot.rows A (s ∪ t)) = space (Pivot.rows A s) ⊔ space (Pivot.rows A t) := by
+  have hm {u v : Finset I} (h : u ⊆ v) : space (Pivot.rows A u) ≤ space (Pivot.rows A v) := by
     apply Submodule.span_le.mpr
     rintro _ ⟨i,rfl⟩
     exact row_mem A _ (h i.property)
@@ -36,7 +36,7 @@ variable [Fintype I] [Fintype J]
 theorem tree_spec (K : Type) [Field K] [DecidableEq K] (R : I → Finset J) (d : ℕ)
     (vs : List I) :
     (tree K R d vs).ids ⊆ vs.toFinset ∧ (tree K R d vs).ids.card ≤ (mat K R).rank ∧
-    space (rows (mat K R) vs.toFinset) ≤ space (rows (mat K R) (tree K R d vs).ids) := by
+    space (Pivot.rows (mat K R) vs.toFinset) ≤ space (Pivot.rows (mat K R) (tree K R d vs).ids) := by
   induction d generalizing vs with
   | zero =>
     obtain ⟨hs,hc,he⟩ := keep_spec K R vs.toFinset

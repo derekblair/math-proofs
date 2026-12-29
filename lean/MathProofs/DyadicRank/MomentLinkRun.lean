@@ -7,7 +7,7 @@ Neither symmetry nor absence of loops is needed. -/
 namespace DyadicRank.MomentLink
 open Batch (bits)
 open Route (Input)
-open Sieve.Pinned.Discovery (Key expand expand_length ids mem_expand)
+open Sieve.Pinned.Discovery (Key expand_length ids mem_expand)
 variable {n : ℕ} {t : Book n}
 
 def scan : Book n → List (Key n) → Book n × ℕ
@@ -41,7 +41,7 @@ theorem scan_spec (ht : Good t) (es : List (Key n)) : Scanned t es (scan t es) :
       exact hw.agree f (hv.agree f hf (he e List.mem_cons_self))
         (fun a h => he a (List.mem_cons_of_mem _ h))
 
-def arcs (N : Input n) := expand N (List.finRange n)
+def arcs (N : Input n) : List (Key n) := Sieve.Pinned.Discovery.expand N (List.finRange n)
 
 theorem arcs_length (N : Input n) : (arcs N).length = Arena.entries N := by
   rw [arcs,expand_length _ _ (List.nodup_finRange n),ids,Arena.entries]

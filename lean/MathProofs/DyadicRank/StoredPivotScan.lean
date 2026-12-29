@@ -5,7 +5,7 @@ A column already passed stays zero under each row update. -/
 noncomputable section
 namespace DyadicRank.StoredPivot
 open Matrix Finset
-open Pivot (rows space row_mem)
+open Pivot (space row_mem)
 variable {I J K : Type} [Field K] [LinearOrder I] [LinearOrder J]
   [Fintype I] [Fintype J] [DecidableEq K]
 
@@ -26,7 +26,7 @@ set_option maxHeartbeats 800000 in
 theorem scan_spec (R : I → Finset J) (js : List J) (P : Matrix I I K)
     (hz : ∀ y, y ∉ js → ∀ x, (P * mat K R) x y = 0) :
     (scan R js P).length ≤ (P * mat K R).rank ∧
-    space (P * mat K R) ≤ space (rows (P * mat K R) (ids (scan R js P))) := by
+    space (P * mat K R) ≤ space (Pivot.rows (P * mat K R) (ids (scan R js P))) := by
   induction js generalizing P with
   | nil =>
     have he : P * mat K R = 0 := by ext i j; exact hz j (by simp) i
@@ -58,9 +58,9 @@ theorem scan_spec (R : I → Finset J) (js : List J) (P : Matrix I I K)
         change A k l - A k j * (A i l / A i j) = A k l - A k j / A i j * A i l
         ring
       refine ⟨(Nat.succ_le_succ ht.1).trans (residual_rank_lt A hp),?_⟩
-      let S := space (rows A (insert i t))
+      let S := space (Pivot.rows A (insert i t))
       have hi : A.row i ∈ S := row_mem A _ (mem_insert_self _ _)
-      have hm : space (rows B t) ≤ S := by
+      have hm : space (Pivot.rows B t) ≤ S := by
         apply Submodule.span_le.mpr
         rintro _ ⟨k,rfl⟩
         change B.row k.val ∈ S

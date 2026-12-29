@@ -5,7 +5,7 @@ target field. No assumption on the rank of its Gram matrix is needed. -/
 noncomputable section
 namespace DyadicRank.StoredPivot
 open Matrix Finset
-open Pivot (rows space row_mem)
+open Pivot (space row_mem)
 variable {I J : Type} [LinearOrder I] [LinearOrder J]
   [Fintype I] [Fintype J]
 
@@ -19,7 +19,7 @@ theorem missing {K : Type} [Field K] (R : I → Finset J) :
 
 theorem run_spec (K : Type) [Field K] [DecidableEq K] (R : I → Finset J) :
     (run K R).length ≤ (mat K R).rank ∧
-    space (mat K R) ≤ space (rows (mat K R) (ids (run K R))) := by
+    space (mat K R) ≤ space (Pivot.rows (mat K R) (ids (run K R))) := by
   simpa only [run,Matrix.one_mul] using scan_spec R _ _ (missing (K := K) R)
 
 def keep (K : Type) [Field K] [DecidableEq K] (R : I → Finset J) (s : Finset I) :=
@@ -27,8 +27,8 @@ def keep (K : Type) [Field K] [DecidableEq K] (R : I → Finset J) (s : Finset I
 
 omit [Fintype I] in
 theorem keep_spec (K : Type) [Field K] [DecidableEq K] (R : I → Finset J) (s : Finset I) :
-    keep K R s ⊆ s ∧ (keep K R s).card ≤ (rows (mat K R) s).rank ∧
-    space (rows (mat K R) s) ≤ space (rows (mat K R) (keep K R s)) := by
+    keep K R s ⊆ s ∧ (keep K R s).card ≤ (Pivot.rows (mat K R) s).rank ∧
+    space (Pivot.rows (mat K R) s) ≤ space (Pivot.rows (mat K R) (keep K R s)) := by
   let T := fun i : s => R i.val
   obtain ⟨hl,he⟩ := run_spec K T
   refine ⟨?_,card_image_le.trans ?_,he.trans ?_⟩
