@@ -6,7 +6,7 @@ of the total number of positions in those intervals. -/
 namespace HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps
 open Replay.Batch.Issued
 
-private theorem unique_ranges {lo stop : ℕ} {xs : Ranges}
+theorem unique_ranges {lo stop : ℕ} {xs : Ranges}
     (order : Spaced lo stop xs) : xs.Nodup := by
   induction xs generalizing lo with
   | nil => exact List.nodup_nil

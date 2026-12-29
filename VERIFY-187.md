@@ -406,6 +406,31 @@ The open question is whether the complete proofs check.
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 93 resumed sample divisions
+
+**PARTIAL, UNVERIFIED.** The branch and pull request fetched on
+nibbles agreed at `2ef69adf5ae1ac390da32795cee675a0ee11bd47`. The
+requested reset left the existing worktree clean. The first three
+checkpoints are `6274b79547`, `ff7af545cb` and `e48e3c6605`.
+
+### First native result
+
+Starting at index 4 of the later schedule, the 56 slices of
+sample probe 6 passed. The two sources supplied 191,963,553,096
+page pairs, 1,232 further vector pairs and 13,819 further bit
+pairs. This added 1,572,565,427,291,643 positions in the subtraction
+of sample 1. The [incremental check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py)
+used the two previous complement digests and counts. It gave
+38,033,871,266,849,928 distinct positions before the two-term
+stop and 43,159,292,610,161,880 through first halt. These checks
+share control within each slice and start at calculated states.
+
+| Intermediate result | SHA-256 |
+| --- | --- |
+| Probe 6 log | `6adfd107e24002ad38e4a5cb6173447428933e76e5056ee47721ae9bdb8e944a` |
+| First 6,782 remaining gaps | `b9d299f162f14010226fd9f98a46fdc5485d8446997e667348a9f41944e8b8e3` |
+| All 72,977 remaining gaps | `dfdc9a4825e4a0a4b39397ddc5f6001d7ec28a01cf486ca29cd6b6c56e35a499` |
+
 ## Tranche 92 split division probes
 
 **PARTIAL, UNVERIFIED.** The fetched pull request and branch agreed at

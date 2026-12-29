@@ -15,7 +15,7 @@ def extend (ps : List ℕ) (want : ℕ → ℕ) (i : ℕ) :=
 
 variable {I : Input} {xs : Issued.Ranges} {prior stop : ℕ} {ps : List ℕ}
 
-private theorem extend_test (bound : ∀ p ∈ ps, p < 196) (a b : ℕ)
+theorem extend_test (bound : ∀ p ∈ ps, p < 196) (a b : ℕ)
     (old : Issued.count stop xs = some prior)
     (pass : ∀ r ∈ ranges ps, r ∈ Issued.gaps stop xs ∧
       Tandem.checkInterval I a b (fun _ => 793) r = true)
