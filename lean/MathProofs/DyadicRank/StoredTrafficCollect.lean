@@ -44,7 +44,7 @@ theorem collect_spec (ha : l+(2+p)*n*k ≤ a.size) (hw : ok w) (hz : ∀ i, |z i
   refine ⟨fun i => (congrFun he i).trans (hi i),?_⟩
   dsimp only [collect]
   rw [htc]
-  dsimp only [StoredBias.collect] at hcst
+  simp only [StoredBias.collect,card] at hcst
   refine le_trans (le_of_eq ?_) (Nat.add_le_add_right hcst _)
   rw [← replace]
   ac_rfl
