@@ -23,7 +23,7 @@ theorem recover (q : Input) : restore d (q,solve d (redirect d q)) = solve d q :
   cases v : viable d q with
   | true => simp only [restore,redirect,v,Bool.cond_true]
   | false =>
-    have no := mt viable_iff.mpr (show viable d q ≠ true by simp [v])
+    have no := mt (viable_iff (d := d) (q := q)).mpr (show viable d q ≠ true by simp [v])
     have e := (failure_iff d q).mpr no
     obtain ⟨le,ok⟩ := stopped d q
     rw [stop,Bool.or_eq_true,wins_iff,decide_eq_true_eq] at ok
@@ -58,11 +58,12 @@ theorem guarded (M : CostModel) : Within M (cost d) (solve d) := by
   have lim : PolyIn (fun q => effort d (redirect d q)) (cost d) :=
     ((cap.add (PolyIn.const (volume 1))).mono (small d)).add sent.2
   have call := sent.comp (time d M) lim
-  have fail : PTS M fun q : Input => (q.1.code.N+1,q.1.code.N,([] : Tape)) :=
+  have rejected : PTS M fun q : Input => (q.1.code.N+1,q.1.code.N,([] : Tape)) :=
     (n.add (PTS.const 1)).pair (n.pair (PTS.const []))
-  have finish : PTS M (restore d) := PTS.cond' (pts_up ok) PTS.snd (pts_up fail)
+  have finish : PTS M (restore d) := PTS.cond' (pts_up ok) PTS.snd (pts_up rejected)
   have eq : (fun q => restore d (q,solve d (redirect d q))) = solve d := funext (recover d)
-  exact eq ▸ (start.pair call).post finish
+  rw [← eq]
+  exact (start.pair call).post finish
 
 theorem by_estimate (M : CostModel) :
     Within M (fun q => volume (estimate d q) + csize q) (solve d) := by

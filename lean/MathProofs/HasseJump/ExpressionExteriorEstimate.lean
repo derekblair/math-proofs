@@ -30,8 +30,8 @@ def estimate (d : Bool) (q : Input) :=
   bif viable d q then max 1 (seek (test d q.1 q.2) q.1.code.N 0) else 0
 
 theorem zero_iff : estimate d q = 0 ↔ (solve d q).2.2 = [] := by
-  rw [failure_iff,← viable_iff,estimate]
-  cases viable d q <;> simp
+  rw [failure_iff,← viable_iff (d := d) (q := q),estimate]
+  cases viable d q <;> simp <;> omega
 
 theorem bounds (h : AdmitsOn d q.1 q.2 k) :
     winner d q ≤ estimate d q ∧ estimate d q ≤ winner d q + winner d q ∧
@@ -41,8 +41,10 @@ theorem bounds (h : AdmitsOn d q.1 q.2 k) :
   have first := seek_spec (test d q.1 q.2) q.1.code.N 0
     (min (winner d q + winner d q) q.1.code.N) (Nat.zero_le _) (by omega)
     (test_iff.mpr ok.layout)
-  rw [estimate,viable_iff.mpr ⟨k,h⟩,Bool.cond_true]
-  have witness := (test_iff.mp first.2).admits (le_max_left 1 _) (le_max_right 1 _)
+  have hit : viable d q = true := viable_iff.mpr ⟨k,h⟩
+  rw [estimate,hit,Bool.cond_true]
+  have witness : AdmitsOn d q.1 q.2 (max 1 (seek (test d q.1 q.2) q.1.code.N 0)) :=
+    (test_iff.mp first.2).admits (le_max_left 1 _) (le_max_right 1 _)
   exact ⟨winner_le (q := q) witness,max_le (by omega) (first.1.trans (min_le_left _ _)),witness⟩
 
 theorem positive (e : 0 < estimate d q) : AdmitsOn d q.1 q.2 (estimate d q) := by

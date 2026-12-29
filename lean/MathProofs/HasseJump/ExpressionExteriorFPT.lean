@@ -69,8 +69,8 @@ theorem Fast.synthesize {D : Poset → Masks} (gen : Fast M d A D) (ok : Usable 
 
 theorem Fast.intervals {xs : Poset → List ℕ} (h : Fast M d A xs) :
     Fast M d A (fun p => Exterior.intervals p.code.N (xs p)) := by
-  have use : PTS M fun q : Poset × List ℕ => Exterior.intervals q.1.code.N q.2 :=
+  have build : PTS M fun q : Poset × List ℕ => Exterior.intervals q.1.code.N q.2 :=
     pts_intervals ((PTS.fst.comp pts_posetCode).comp pts_N) PTS.snd
-  exact ((fast_input M d A).pair h).post use
+  exact ((fast_input M d A).pair h).post build
 
 end HasseJump.Clique.Search.Exterior
