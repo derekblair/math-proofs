@@ -21993,4 +21993,314 @@ Reading 325 bits at offset 19 returns all 25 signed pins, including
 seven negatives and five cancellations. These finite checks do
 not establish Lean acceptance or an unrestricted bit running time.
 \endgroup
+
+\page{Numbered layers with a live prefix}
+\begingroup\small
+The construction below fills the independent-program input of
+Section 465. It follows the contraction of Section 467 with a
+different layout. Each layer writes its results consecutively.
+It retains every term of a linear combination, including terms
+with zero coefficient. The cost counts instructions, with separate
+charges for selected address operations in Sections 474--475.
+The Lean source for these sections awaits compilation and audit.
+
+\head{Interface.}
+A net from $I$ to $O$ has length $c$, output offsets $a_o<c$,
+an evaluator and an emitter taking the remaining instructions as
+a suffix. Fix a scratch file numbered $0,\ldots,k$ and a base $s$
+with $s+c\le k+1$. Each input names a site or a scratch register
+below $s$. Repetitions are allowed. For any initial contents, the
+emitted instructions must leave this live prefix and all sites
+unchanged, and put output $o$ at $s+a_o$ before the suffix runs.
+The length added to a simple suffix must be exactly $c$.
+
+\head{One layer.}
+Number finite sums by concatenation and products by mixed radix.
+A literal takes one instruction. Copy a leaf by writing one and
+multiplying by the source, at cost two. For a binary formula at
+$s$, evaluate the left child at $s$, the right at $s+1$, then
+combine into $s$. Its size is the two sizes plus one.
+Induction bounds all temporary offsets strictly by the size.
+The right child sees the left result in its live prefix.
+
+For a list of formulas use successive bases $s+i$. At entry $i$
+all preceding answers are live. Since every formula has positive
+size, the sum of the sizes covers both the accumulated prefix and
+the current temporaries. It also equals the instruction count.
+The empty layer has cost zero.
+
+\head{Composition.}
+Place a second net immediately after the first interval.
+In \code{seq} it reads the first outputs. In \code{both} it
+reads the original inputs and we retain both sets of outputs.
+In \code{bind} it reads both the inputs and the first outputs.
+These operations add lengths without copy gates. For a scalar
+net start at one and copy the answer to slot zero. Length is
+$c+2$ and scratch size $c+1$, with no initial clearing requirement.
+\endgroup
+
+\page{A single batch for each square size}
+\begingroup\small
+Let $q\le 2^b$ be an odd prime. Work over the dual numbers over
+$\mathbb F_q$. A batch with index set $X$ has two input arrays
+and one output array, each indexed by $X$ and two coordinates
+of side $4^m$. At side one use two leaf copies and one product
+per member. At side $4^{m+1}$ split each index into a block
+index in $\{0,1,2,3\}$ and a coordinate of side $4^m$.
+
+\head{Three steps.}
+First write the left and right mixtures of the rank-48 identity
+at all the smaller coordinates. Use the sixteen block pairs
+in mixed-radix order. Next multiply this entire batch, whose
+index set is now $X\times\{0,\ldots,47\}$, at side $4^m$.
+Finally write one mixture of 48 results for each parent output.
+The last coefficients include the factor $16^{-1}$ in the field.
+
+The scalar case is ordinary multiplication. For the induction
+step the smaller outputs are the products of the two mixtures
+for each child. Substitution gives the block identity of
+Section 396. Only 16 must be invertible. Every coefficient enters
+the dual ring through the scalar map. Thus the identity also
+gives the correct tangent when an input or the answer has zero
+scalar part.
+
+\head{Counting the actual terms.}
+Use the binary numeral of the canonical residue, of size at most
+$6b+1$. Starting at zero, a mixture of $t$ terms needs at most
+$1+t(6b+5)$ instructions. The two kinds of mixture therefore
+cost at most $96(b+1)$ and $288(b+1)$ per output. Per parent
+and smaller coordinate pair the combined coefficient is
+$2\cdot48\cdot96+16\cdot288=13824$.
+A convenient majorant for the two layers and recursive batch is
+\[
+ A_0=5,\qquad A_{m+1}=48A_m+20000(b+1)16^m.
+\]
+Indeed $A_m+625(b+1)16^m=48^m(5+625(b+1))$ by induction.
+The batch costs at most $|X|48^m\cdot10000(b+1)$, also for
+$X=\varnothing$. This bound includes scalar copies and all
+zero terms. Section 468 used a smaller scalar program.
+\endgroup
+
+\page{Padding, feature tables and the direct case}
+\begingroup\small
+Put $k=\lfloor p/2\rfloor$, $p\ge3$, $d=R^k$, $E=R^{p-k}$
+and $T(R)=\lceil R^{p-k/5}\rceil$ for $R\ge1$.
+Write $S$ for the total size of the two shores.
+Set $m=\lceil\log_4 d\rceil$, $c_z=\lceil z/d\rceil$,
+$A=48^m\cdot10000(b+1)$ and
+\[
+ G=c_S c_E(A+2d^2)+1.
+\]
+
+\head{A shore of size $z\le S$.}
+For the product of shapes $d\times z$ and $z\times E$,
+use $c_z c_E$ squares of side $4^m$. A block $a$ and lane $i$
+represent $ad+i$ precisely when $i<d$ and $ad+i$ is in range.
+Otherwise write zero. Division by $d$ and remainder recover each
+valid pair uniquely. This proves the product identity by summing
+over the contracted blocks and their lanes. For $z=0$ each real
+output is initialized to zero and no squares are needed.
+
+Copying the two padded inputs, multiplying and summing cost at most
+\[
+ c_zc_E(4\cdot16^m+A)+dE(1+3c_z)\le10G+dE
+\]
+by $16^m\le A$ and $E\le c_Ed$. In each feature table read the
+digits of a base-$R$ index. Multiply the endpoint weight into
+the first half only. Summing over both indices distributes the
+product of the $p$ independent coordinate sums, giving the
+moment identity of Section 467 on arbitrary input wires.
+
+\head{Choosing the body.}
+Write $g=\lceil4\cdot4^{14/5}(10000(b+1)+2)\rceil$ and
+$J=4p+10+2g$. For $S\ge d$ the tile estimate of Sections
+397--399 gives $G\le ST(R)g+1$. The features, two grids and
+final pairing cost at most
+\[
+ S(d+E)(3p+6)+20G+2dE+1+d(2+6E).
+\]
+This is at most $20[S(d+E)(p+2)+2G+1+d(2+2E)]$,
+hence at most $20(S+1)T(R)J$ by $d\le S$ and $d,E\le T(R)$.
+If $S<d$, use the direct formula. Its bound
+$4(S+1)^2R(4p+10)$ fits the same allowance since
+$(S+1)R\le dR\le T(R)$.
+\endgroup
+
+\page{A supplier from ordered directed lists}
+\begingroup\small
+Consider loopless lists of raw length $e$ on $n$ vertices in
+a given order of dyadic depth $h$. Suppose each directed sibling
+block has rational rank at most $r\ge1$. Put
+$D=(h+2)r$ and $Q=er+(n+1)T(r)$. The compiler receives the
+order, lists, arity, prime and field width. It uses no value of $r$.
+
+\head{Field widths.}
+Prepare the two lists of distinct neighbors per vertex once.
+At a split compute the two directed strips separately in the
+evaluation field. Along a path retain the outside contributions
+of earlier strips. For a cross rectangle with inherited length
+$a$ and current strip length $f$ use $R=a+2f+1$. The two copies
+encode walks through the two shores. The extra zero coordinate
+keeps $R$ positive even when all pivots disappear. The width
+induction of the directed cut traversal gives $R\le D$.
+Each child inherits the contribution through its sibling.
+The two children and both cross rectangles partition all ordered
+endpoint pairs. A leaf returns zero because equal endpoints
+are excluded.
+
+\head{Cost of sharing.}
+For a vertex $x$ let $m_x$ be one plus its two distinct degrees.
+Put $U=4b+1+(2^p-1)+3$. Each projected formula has size at most
+$m_x(6b+6)\le2m_x U$. The two padded banks for one orientation
+cost at most $2pR\sum_x m_x(6b+6)$ over its shores. Bind the
+completed banks once to the body of Section 472. Three scalar
+additions at each internal node cost fifteen instructions.
+Using the tree recurrence of Section 400 with a factor of twenty gives
+\[
+ 20\left[2hpD\sum_x m_x U+(2hn+6\cdot2^h-5)T(D)J\right].
+\]
+The root bound of \code{StoredFast}, with the final copy
+from Section 470 now added, gives length and scratch at most
+$QH(h)$, where
+\[
+ H(h)=20\left[4hp(h+2)U+(2h+12)(h+2)^pJ\right]+2 .
+\]
+The statement \code{StoredNet.supplies} uses these instructions
+for every assignment of dual inputs. There is no search over
+programs and no supplied independent tape.
+\endgroup
+
+\page{One private copy and the recursive shifts}
+\begingroup\small
+Assume $n>0$. Use the doubled host from Sections 462--465 with
+the extra copy of vertex zero as the marker. The depth becomes
+$h+1$, the raw size $e+2n$ and the quota at most $4Q$.
+Put $H'=H(h+1)$, $L=4QH'$ and $Z=QC$ with
+$C=\code{StoredPad.coefficient}(p,H')$ as in Section 465.
+The independent program has at most $L$ instructions and at most
+$L$ scratch registers. The full caller has both counts at most $Z$.
+
+\head{One relocation per prime.}
+Let $s=(2+p)2n$ and let $u$ be the actual scratch size of the
+independent program. Its file has $s+u$ registers, starting with
+the sites. Put $W=\lceil\log_2(s+u)\rceil$.
+For a register of number $i$, run the $W$-column adder on
+$i,0$ with carry one. Keep the final carry. The resulting number
+$i+1$ fits the private interval above the caller's answer slot.
+Truncating would alias the answer when $s+u$ is a power of two.
+With a single register the carry supplies the entire answer.
+
+Let $A$ be \code{StoredBias.addressCost} at $(2n,p)$ and
+$\lambda=A+\lceil\log_2(s+L)\rceil+1$. Numbering and increment
+cost $A+2W+1\le2\lambda$. Count one destination, two more
+addresses for each binary instruction and the one address
+needed to copy out the result. Prepare this suffix once for
+at most $(3L+1)2\lambda$ units. Each of the $p!$ calls still
+initializes the private file and includes the suffix in its code.
+
+\head{Shifts after assembly.}
+An addition leaves the first program in place and moves the
+scratch addresses of the second by one. For a right operand of
+scratch size $v$, reserve $3(1+\lceil\log_2 v\rceil)$ per
+instruction for tag tests and increments. Sites stay fixed.
+Negation preserves addresses. Each collision list adds its
+terms to the accumulated sum kept on the left, so an instruction
+undergoes at most one increment pass in that list. Adding
+the negated sum to the free branch uses one further pass on that side.
+Induction on the pending rows bounds the total reserve by
+$2pZ\cdot3(1+\lceil\log_2 Z\rceil)$.
+\endgroup
+
+\page{From per-prime programs to signed queries}
+\begingroup\small
+Let $M\ge1$ bound the absolute input weights. Use the original
+radius $B=(nM)^{2+p}$ and $t=\lceil\log_2(2B+1)\rceil$ prime
+requests. With divisor two, take $b=\code{oddBits}(2,B)$
+throughout. For $n=0$ return a zero program directly and skip
+the auxiliary host. In all cases let $\Lambda$ denote the sum
+of the two address reserves of Section 474.
+
+\head{Preparation schedule.}
+Write $\tau$ for \code{MomentTwin.transposePrice} at
+$(2n,e+2n,\code{bits}(2n))$ and $P$ for
+\code{StoredPivot.rate} at $h+1$. Give a logical pivot unit,
+a full-list inspection unit and one emitted instruction arbitrary
+nonnegative integer prices $u,v,w$, respectively. The reserve in
+\code{StoredNet.bill\_bound} is
+\[
+ 2\tau + 4Qt\bigl(Pu+8(h+1)p(h+3)v\bigr)
+       + t\bigl(Zw+\Lambda\bigr).
+\]
+The two preparation passes precede the prime loop. At a prime
+use the field pivot schedule and the full neighbor lists of the
+doubled host. Each cut constructs an independent contraction.
+The visit estimate therefore applies once with $p$ free rows.
+The final instruction price includes every copy of that
+contraction in the collision program. Rank loss in the field
+can change the widths and the chosen bodies.
+
+\head{Output.}
+The source statement \code{StoredNet.deliver} instantiates
+Section 465 with this family. Given a packed signed weight image
+and sufficient source, work, reconstruction and output space,
+the two sweeps and shifted reconstruction give a signed query
+for every role and vertex. Outside the output slice the previous
+bank is preserved. The bank account is the earlier
+\code{StoredPhysical.charge} with fresh source preparation at
+each prime. It is separate from the displayed schedule.
+
+\head{Scope.}
+The family is specified by noncomputable Lean definitions.
+A running-time proof still needs a physical realization of the
+lists and order, field pivots, lookups, generation of the tables,
+shared data, allocation, copies, remaining addresses and loop
+control. Choosing unit prices does not provide those implementations.
+The exponent here uses the specific rank-48 identity.
+\endgroup
+
+\page{Finite tests of the layers and address calculations}
+\begingroup\small
+\head{Arithmetic layers.}
+The model \code{check\_cut\_layers.py} emits 25,111 formulas
+in 128 layers, totaling 5,262,759 instructions. Its 16 tapes
+run 40 times over dual numbers at primes three, five and 17.
+Compare with ordinary matrix multiplication and the expanded
+independent-coordinate product on the original inputs. The 242
+grid entries and 24 moment contractions agree in both components.
+Four of the latter have a nonzero tangent at zero scalar value.
+
+The 54 tiles include two with two recursive levels. Six batches
+are empty. The tests cover repeated input addresses, dirty
+scratch, a rank drop modulo three, 344 checks of live prefixes
+and 6,565 numerical checks of the square recurrence.
+The arity 12 and 16 cases use width one.
+
+\head{Private file.}
+The model \code{check\_cut\_link.py} visits 20,523 registers
+in 213 layouts, including 76 full address ranges and four
+of width zero. An independent endpoint enumeration overwrites a
+private input and uses cleared scratch. For each nonempty host
+the model also sends a live result through the highest address
+of a full file. It checks the adder increments in the nested
+sums against the absolute locations used by a recursive emitter.
+
+Testing all loopless directed supports through order three at
+arities three and four gives 140 sweeps in total. They compare 2,211
+derivatives and use 138 relocated suffixes in 2,070 calls.
+Two further directed hosts have a missing arc, repeated entries
+and a shuffled order. The following totals come from direct
+integer enumeration.
+\[
+\begin{array}{c|rrrrrr}
+p& n&\text{primes}&\text{calls}&\text{partials}&
+   \text{max.\ shifts}&\text{total}\\\hline
+3&5&13&78&325&5&-24\\
+4&6&17&408&612&7&-216
+\end{array}
+\]
+Every shifted reconstruction prefix and all 61 signed outputs
+agree, including 57 negative entries. The private-file test uses
+the enumeration fixture to isolate the caller. Neither bounded
+model checks the Lean elaboration or a general running time.
+\endgroup
 \end{document}
