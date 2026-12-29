@@ -192,7 +192,12 @@ private theorem arc_test (a b : Point x.q x.m) :
   · rw [arcBit,core_test,core_test,Bool.cond_true,Bool.cond_true,Bool.and_eq_true,
       decide_eq_true_eq,decide_eq_true_eq]
     change x.q ≤ core a ∧ core a < core b ↔ marked a b
-    cases a <;> cases b <;> simp only [core,marked] <;> omega
+    rcases a with r | i <;> rcases b with s | j
+    · exact iff_of_false (fun h => (Nat.not_le_of_gt r.isLt) h.1) id
+    · exact iff_of_false (fun h => (Nat.not_le_of_gt r.isLt) h.1) id
+    · exact iff_of_false (fun h => (Nat.not_le_of_gt s.isLt) (h.1.trans h.2.le)) id
+    · change (x.q ≤ x.q+i.val ∧ x.q+i.val < x.q+j.val) ↔ i.val < j.val
+      rw [Nat.add_lt_add_iff_left,and_iff_right (Nat.le_add_right _ _)]
   · rw [arcBit,core_test,local_test,Bool.cond_true,Bool.cond_false,decide_eq_true_eq,start_local]
     change core a = core (startAt x.cells d s u) ↔ a = startAt x.cells d s u
     exact core_injective.eq_iff

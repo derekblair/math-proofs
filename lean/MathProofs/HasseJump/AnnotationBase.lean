@@ -76,7 +76,7 @@ theorem base_join (g : Graph V K) (h : Graph W K) :
     · rintro (⟨x,y,ne,hx,hy⟩ | ⟨x,y,ne,hx,hy⟩ | ⟨⟨x,hx⟩,⟨y,hy⟩⟩)
       · exact ⟨Sum.inl x,Sum.inl y,fun e => ne (Sum.inl.inj e),hx,hy⟩
       · exact ⟨Sum.inr x,Sum.inr y,fun e => ne (Sum.inr.inj e),hx,hy⟩
-      · exact ⟨Sum.inl x,Sum.inr y,by intro e; cases e,hx,hy⟩
+      · exact ⟨Sum.inl x,Sum.inr y,Sum.inl_ne_inr,hx,hy⟩
   · funext b p q
     apply propext
     constructor

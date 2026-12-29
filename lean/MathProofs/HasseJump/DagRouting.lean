@@ -6,7 +6,7 @@ Use any row of the old name as a representative. Stability makes
 the result independent of the order of the rows in the frame.
 -/
 namespace HasseJump.Clique.Slots.Syntax.Shortcut
-open HasseTreedepth
+open HasseTreedepth Param
 open Orientation (Frame Displays)
 open Dag (Label used pass stage place)
 

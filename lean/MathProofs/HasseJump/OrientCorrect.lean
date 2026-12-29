@@ -2,7 +2,7 @@ import MathProofs.HasseJump.OrientTape
 
 /-! # Exact agreement with the semantic orientation at every cut -/
 namespace HasseJump.Clique.Slots.Syntax.Orientation
-open HasseTreedepth
+open HasseTreedepth Param
 
 variable {k : ℕ} {P : PosetCode}
 

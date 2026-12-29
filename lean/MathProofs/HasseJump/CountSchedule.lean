@@ -78,7 +78,8 @@ theorem assembleFor_spec (data : Frontier.Schedule V → Arcs V → Data)
     simp only [assembleFor]
     refine ⟨keep.trans (keep_batch _ _ _),batch_spec (base.trans keep) _ _ _ ?_⟩
     intro u
-    simp only [stageFor,expand]
+    -- Expand each child once. Its stage still refers to the original data.
+    rw [stageFor,expand l U,expand r W]
     exact fork_spec rule w b l.root r.root (rows l U) (rows r W) left.2 right.2
       (fun x => stageFor rule w data l U (point x)) (fun y => stageFor rule w data r W (point y))
       (fun x hx => (hl x hx).keep kr) hr u

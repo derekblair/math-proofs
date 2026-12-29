@@ -87,7 +87,7 @@ theorem Spells.named (parse : Spells ks t w X f s) (ok : t.Valid) :
     Named t f (Script.graph s) := by
   induction parse with
   | empty i =>
-    exact ⟨by intro x; cases x,fun x => Empty.elim x,by simp [verts],
+    exact ⟨fun ⦃x _⦄ _ => Empty.elim x,fun x => Empty.elim x,by simp [verts],
       fun x => Empty.elim x,fun x => Empty.elim x⟩
   | leaf v i a b =>
     exact ⟨by intro x y _; exact Subsingleton.elim x y,fun _ => Finset.mem_singleton_self _,

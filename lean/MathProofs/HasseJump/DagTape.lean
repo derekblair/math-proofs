@@ -6,7 +6,7 @@ The input links have already contributed to the path matrix. Each
 union installs its cross covers before the two passes of paints.
 -/
 namespace HasseJump.Clique.Slots.Syntax.Shortcut
-open HasseTreedepth
+open HasseTreedepth Param
 open Orientation (Frame Stack Displays repaint nodes writeBlock)
 open Compiler (Node annotate)
 open Dag (assemble width)

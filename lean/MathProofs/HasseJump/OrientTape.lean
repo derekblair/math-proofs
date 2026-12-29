@@ -8,7 +8,7 @@ The reverse bank pass keeps the leaf names. The forward pass ignores
 input links, consults the final cover matrix and appends directed blocks.
 -/
 namespace HasseJump.Clique.Slots.Syntax.Orientation
-open HasseTreedepth
+open HasseTreedepth Param
 open Compiler (Node mark annotate)
 open Finset
 abbrev Stack := List Frame

@@ -60,8 +60,10 @@ theorem query_spec :
     change (doubleList (List.range q.1)).length = _
     rw [Modulator.length_double,List.length_range]
   have widths := StarDeletion.lifted_widths (code q) (order q).isPoset (stars q)
-  rw [anchors_card] at widths
+  have depth := congrArg (fun k : ℕ => 2*k+4) (anchors_card q)
+  have width := congrArg (fun k : ℕ => 2*k+3) (anchors_card q)
   exact ⟨rfl,height,len,validity,forest,coded_four (code q) (List.range q.1) (uniform q),
-    rfl,jumps,pairs,(feedback_le forest).trans_eq (validity.2.symm.trans len),widths⟩
+    rfl,jumps,pairs,(feedback_le forest).trans_eq (validity.2.symm.trans len),
+    widths.1.trans_eq depth,widths.2.1.trans_eq width,widths.2.2.trans_eq width⟩
 
 end HasseJump.AnchorOrder

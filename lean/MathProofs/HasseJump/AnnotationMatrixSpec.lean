@@ -3,7 +3,7 @@ import MathProofs.HasseJump.AnnotationMatrix
 /-! # Inverse indices on matrices, for every size and for signed winners -/
 
 namespace HasseJump.Clique.Verifier.Routes
-open HasseTreedepth
+open HasseTreedepth Param
 open Binary (Word value)
 open Sparse.Circuit (Packet index)
 open SignedDecisions (winners mem_winners Selection)

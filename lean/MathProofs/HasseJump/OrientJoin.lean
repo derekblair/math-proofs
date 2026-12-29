@@ -2,7 +2,7 @@ import MathProofs.HasseJump.OrientFrames
 
 /-! # Witness tests for the three passes following a union -/
 namespace HasseJump.Clique.Slots.Syntax.Orientation
-open HasseTreedepth
+open HasseTreedepth Param
 
 def crosses (P : PosetCode) (us : Faces) (p : Label × Label) : Bool :=
   decide (p.1.2.1.toNat ≠ p.2.2.1.toNat) &&

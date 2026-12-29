@@ -2,7 +2,7 @@ import MathProofs.HasseJump.DagRouting
 
 /-! # Cross rectangles between the two child banks -/
 namespace HasseJump.Clique.Slots.Syntax.Shortcut
-open HasseTreedepth
+open HasseTreedepth Param
 open Orientation (Frame Displays)
 open Dag (Label rectangles)
 

@@ -7,7 +7,7 @@ A stored row contains the vertex name and its current input colour.
 The two extra bits are reconstructed only when a fork reads its children.
 -/
 namespace HasseJump.Clique.Slots.Syntax.Orientation
-open HasseTreedepth
+open HasseTreedepth Param
 abbrev Frame := List (ℕ × ℕ)
 abbrev Faces := List (ℕ × Label)
 
