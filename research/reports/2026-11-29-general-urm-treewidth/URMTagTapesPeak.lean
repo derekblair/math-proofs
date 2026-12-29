@@ -33,7 +33,11 @@ def Checked (d q : ℕ) (w : Head) : Prop :=
     Event.short ∉ es ∧ work es = totalWork d q ∧
     work es + savedWork d q = z.2.2 ∧
     cells y.1 + size y.2.1 = peak ∧ Attains (Pause w es) peak ∧
-    ∀ a b, es = a ++ b → work a ≤ totalWork d q
+    (∀ a b, es = a ++ b → work a ≤ totalWork d q) ∧
+    ∀ i u a, Steps d (load d w).2.1 i u a →
+      let past := (load d w).2.2 ++ a
+      ∃ j b, Steps d u j y.2.1 b ∧ i+j = count q+2*q+1 ∧ es = past ++ b ∧
+        work past ≤ totalWork d q ∧ cells w + gain past ≤ peak
 
 theorem checked {d : ℕ} (pos : 0 < d) (q : ℕ) (fit : q < 2^d) (w : Head)
     (eq : w.live = List.ofFn (digits d q)) : Checked d q w := by
@@ -43,13 +47,19 @@ theorem checked {d : ℕ} (pos : 0 < d) (q : ℕ) (fit : q < 2^d) (w : Head)
   rw [space,← add_assoc] at peak
   unfold Checked
   dsimp only
-  refine ⟨hw,stop,tags,path,safe,cost,?_,?_,peak,?_⟩
+  refine ⟨hw,stop,tags,path,safe,cost,?_,?_,peak,?_,?_⟩
   · rw [cost,fee]
     unfold savedWork
     simpa only [add_assoc] using saving d q pos
   · rw [hw,same,extent,len,add_assoc]
   · intro a b h
     exact (bound a b h).trans cost.le
+  · intro i u a part
+    obtain ⟨es,run,events⟩ := path
+    obtain ⟨j,b,rest,len,p⟩ := part.suffix run stop
+    have split : (generate d w).2.2 = ((load d w).2.2 ++ a) ++ b := by
+      rw [events,p,List.append_assoc]
+    exact ⟨j,b,rest,len,split,(bound _ _ split).trans cost.le,peak.2 _ ⟨_,_,split,rfl⟩⟩
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.EdgeTape.TagClock.Tapes
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.EdgeTape.TagClock.Tapes.pauses

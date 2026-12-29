@@ -46,6 +46,26 @@ theorem Steps.join {x y z : File} {i j : ℕ} {a b : List Event}
     rw [Nat.succ_add,List.append_assoc]
     exact .next active eq (ih k)
 
+/-- Determinism fixes both the continuation and the event prefix.
+There is no active transition out of the terminal state. -/
+theorem Steps.suffix {x u : File} {i : ℕ} {a : List Event} (part : Steps d x i u a)
+    {n : ℕ} {z : File} {es : List Event} (run : Steps d x n z es) (done : z.pc = .done) :
+    ∃ j b, Steps d u j z b ∧ i+j = n ∧ es = a ++ b := by
+  revert n z es
+  induction part with
+  | idle =>
+    intro n z es run _
+    exact ⟨n,es,run,zero_add _,(List.nil_append es).symm⟩
+  | next active h _ ih =>
+    intro n z es run done
+    cases run with
+    | idle => exact (active done).elim
+    | next _ e tail =>
+      rw [h] at e
+      obtain ⟨rfl,rfl⟩ := Prod.mk.inj e
+      obtain ⟨j,b,t,len,p⟩ := @ih _ _ _ tail done
+      exact ⟨j,b,t,by omega,by rw [p,List.append_assoc]⟩
+
 theorem decr_eq (x : Bus d) (g : List Bool) (len : g.length = d) :
     let z := (down x).value
     ∃ es, changeBy d false (word x) (empty g) =
@@ -64,5 +84,6 @@ theorem incr_eq (x : Bus d) (g : List Bool) (len : g.length = d) :
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.EdgeTape.TagClock.Tapes
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.EdgeTape.TagClock.Tapes.advance
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.EdgeTape.TagClock.Tapes.Steps.join
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.EdgeTape.TagClock.Tapes.Steps.suffix
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.EdgeTape.TagClock.Tapes.decr_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.EdgeTape.TagClock.Tapes.incr_eq
