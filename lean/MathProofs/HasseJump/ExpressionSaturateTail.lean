@@ -9,8 +9,9 @@ open Profiles (width)
 
 variable {N b : ℕ} {t : Term (Fin N) (Fin 3)}
 
-theorem Segment.step (h : Segment b t) (lo : 5 ≤ b) (lt : b < N) :
-    ∃ v : Term (Fin N) (Fin 3), Segment (b+1) v := by
+theorem Segment.step_order (h : Segment b t) (lo : 5 ≤ b) (lt : b < N) :
+    ∃ v : Term (Fin N) (Fin 3), Segment (b+1) v ∧
+      Coded.leaves (Slots.Syntax.named v) = Coded.leaves (Slots.Syntax.named t) ++ [b] := by
   let z : Fin N := ⟨b,lt⟩
   let u := fork t (leaf z 2)
   have valid : u.Valid := by
@@ -33,7 +34,7 @@ theorem Segment.step (h : Segment b t) (lo : 5 ≤ b) (lt : b < N) :
     have out := mt (h.mem x).mpr m
     have same : x.val = b := by omega
     rw [if_neg m,if_pos same] <;> rfl
-  refine ⟨paint 2 1 (paint 1 0 (link 1 2 u)),⟨valid,by decide⟩,mem,?_,?_,?_⟩
+  refine ⟨paint 2 1 (paint 1 0 (link 1 2 u)),⟨⟨valid,by decide⟩,mem,?_,?_,?_⟩,?_⟩
   · intro x hx
     change recode 2 1 (recode 1 0 (u.color x)) = _
     rw [ink x hx]
@@ -65,6 +66,12 @@ theorem Segment.step (h : Segment b t) (lo : 5 ≤ b) (lt : b < N) :
   · simp only [u,nodes]
     have := h.length
     omega
+  · simp [Coded.leaves,Slots.Syntax.named,Slots.Syntax.encode,u,z]
+
+theorem Segment.step (h : Segment b t) (lo : 5 ≤ b) (lt : b < N) :
+    ∃ v : Term (Fin N) (Fin 3), Segment (b+1) v := by
+  obtain ⟨v,ok,_⟩ := h.step_order lo lt
+  exact ⟨v,ok⟩
 
 theorem segment (j : ℕ) (le : j+5 ≤ N) :
     ∃ t : Term (Fin N) (Fin 3), Segment (j+5) t := by

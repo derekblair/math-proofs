@@ -53,14 +53,15 @@ structure Segment {N : ℕ} (b : ℕ) (t : Term (Fin N) (Fin 3)) : Prop where
   graph : ∀ x ∈ t.verts, ∀ y ∈ t.verts, t.edge true x y ↔ arc x.val y.val
   length : t.nodes + 10 = 5*b
 
-theorem start {N : ℕ} (le : 5 ≤ N) : ∃ t : Term (Fin N) (Fin 3), Segment 5 t := by
+theorem start_order {N : ℕ} (le : 5 ≤ N) : ∃ t : Term (Fin N) (Fin 3), Segment 5 t ∧
+    Coded.leaves (Slots.Syntax.named t) = List.range 5 := by
   let f : Fin 5 → Fin N := fun x => ⟨x.val,x.isLt.trans_le le⟩
   have inj : Function.Injective f := fun _ _ h => Fin.ext (congrArg Fin.val h)
   have lift (x) (h : x ∈ (move f base).verts) : ∃ a, f a = x := by
     rw [move_verts] at h
     obtain ⟨a,_,e⟩ := Finset.mem_image.mp h
     exact ⟨a,e⟩
-  refine ⟨_,move_valid inj base_valid,?_,?_,?_,?_⟩
+  refine ⟨move f base,⟨move_valid inj base_valid,?_,?_,?_,?_⟩,by rfl⟩
   · intro x
     constructor
     · intro h
@@ -77,5 +78,9 @@ theorem start {N : ℕ} (le : 5 ≤ N) : ∃ t : Term (Fin N) (Fin 3), Segment 5
     obtain ⟨c,rfl⟩ := lift y hy
     exact (move_edge inj true base a c).trans ((edgeBit_iff base true a c).symm.trans (base_graph a c))
   · rfl
+
+theorem start {N : ℕ} (le : 5 ≤ N) : ∃ t : Term (Fin N) (Fin 3), Segment 5 t := by
+  obtain ⟨t,h,_⟩ := start_order le
+  exact ⟨t,h⟩
 
 end HasseJump.Clique.Search.Saturated.Pentagon
