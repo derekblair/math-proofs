@@ -515,6 +515,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_div_gap.c", driver["REPORT"] / "check_div_gaps.py",
                      driver["REPORT"] / "check_div_receipts.py", driver["REPORT"] / "check_probe_slices.py",
                      driver["REPORT"] / "check_probe_replay.py", driver["REPORT"] / "check_order_tables.py",
+                     driver["REPORT"] / "check_final_probes.py", driver["REPORT"] / "check_final_receipts.py",
                      driver["REPORT"] / "check_zero_prefix.py", driver["REPORT"] / "check_zero_prefix.c",
                      driver["REPORT"] / "check_double_steps.py", driver["REPORT"] / "check_double_steps.c",
                      driver["REPORT"] / "check_cube_rows.py", driver["REPORT"] / "check_cube_rows.c",
