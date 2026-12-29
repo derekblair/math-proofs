@@ -19,7 +19,7 @@ def finishAt (c : NiceTD (Bus d)) (r : Bank b d) (xs f g : List Bool) : Cursor b
 theorem complete (c : NiceTD (Bus d)) (r : Bank (b+1) d) (xs f g : List Bool) :
     run c.nodeCount (beginAt r ⟨treeBits c ++ xs,f⟩ g) = finishAt c r xs f g := by
   rw [beginAt,run_prefix]
-  simp only [resume,if_true,List.append_nil,zero_add,finishAt]
+  simp only [resume,if_pos rfl,List.append_nil,zero_add,finishAt]
 
 /-- Reuse the consumed input cells directly. The unopened suffix
 never changes heads. Include even the final blank test. -/

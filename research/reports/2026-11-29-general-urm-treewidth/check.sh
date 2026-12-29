@@ -1116,6 +1116,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPreorderSpace \
         URMPreorderTurn \
         URMPreorderPeak \
+        URMPreorderDevice \
+        URMPreorderFile \
+        URMPreorderNamed \
         URMDirectSetupClock \
         URMDirectSetupTape \
         URMDirectSetup \
