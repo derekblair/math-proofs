@@ -76,7 +76,7 @@ def boundaries():
     print('Private address boundaries', dict(stats))
 
 
-def compile_caller(ext, anchor, p, stats):
+def compile_caller(ext, anchor, p, stats, src=None):
     n = len(ext)//2
     out = Tape()
     if not n:
@@ -84,16 +84,21 @@ def compile_caller(ext, anchor, p, stats):
         stats['empty'] += 1
         return out
     base = (p+2)*n
-    src = independent(ext, p)
-    # Force a live round trip through the last address of a full file.
-    last = (1 << c(max(src.dst)+2))-1
-    src.put(0, last, 1)
-    src.put(2, last, 2*base)
-    src.put(0, 2*base, 1)
-    src.put(2, 2*base, last)
-    src.put(0, 0, -1)  # Clobber a private input even if no pair had a middle.
-    u = Layout(2*n, p, last-2*base)
-    assert u.size == u.base and 0 in src.dst
+    if src is None:
+        src = independent(ext, p)
+        # Force a live round trip through the last address of a full file.
+        last = (1 << c(max(src.dst)+2))-1
+        src.put(0, last, 1)
+        src.put(2, last, 2*base)
+        src.put(0, 2*base, 1)
+        src.put(2, 2*base, last)
+        src.put(0, 0, -1)  # Clobber a private input even if no pair had a middle.
+        u = Layout(2*n, p, last-2*base)
+        assert u.size == u.base and 0 in src.dst
+    else:
+        # An interval program reserves one answer slot below the whole net.
+        u = Layout(2*n, p, len(src.ops)-2)
+        assert 2*base <= min(src.dst) <= max(src.dst) < u.size
     before = stats['links']
     suffix, L = link(u, src, stats)
     h, multiplier = 2, 1

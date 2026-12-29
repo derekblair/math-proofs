@@ -176,7 +176,13 @@ def coordinate(side, x, i, a, size, p, r):
     return (2+p)*size+(((int(side)*size+x)*p+i)*r+a)
 
 
-def moments(tape, left, right, p, r):
+def moments(tape, left, right, p, r, wires=None):
+    """Use local input numbers or bind them to a completed projection bank."""
+    start = len(tape.ops)
+
+    def read(j):
+        return leaf(j if wires is None else wires[j])
+
     k, size = p//2, left+right
     d, e = r**k, r**(p-k)
 
@@ -185,10 +191,10 @@ def moments(tape, left, right, p, r):
             f = ONE
             for j in reversed(range(length)):
                 a = key//(r**j) % r
-                f = mul(f, leaf(coordinate(side, offset+x, lo+j, a, size, p, r)))
+                f = mul(f, read(coordinate(side, offset+x, lo+j, a, size, p, r)))
             return f
 
-        ports = [mul(leaf(int(side)*size+offset+x), monomial(x, 0, k, i))
+        ports = [mul(read(int(side)*size+offset+x), monomial(x, 0, k, i))
                  for i, x in cells(d, z)]
         ports += [monomial(x, k, p-k, j) for x, j in cells(z, e)]
         exact = z*(d*(4+3*k)+e*(1+3*(p-k)))
@@ -199,7 +205,7 @@ def moments(tape, left, right, p, r):
                   for i in range(d)])
     cost = 1+d*(2+6*e)
     out = tape.table([dot], 1, cost)
-    assert len(tape.ops) <= (size*(d+e)*(3*p+6)+20*grid_price(tape.b, d, size, e)
+    assert len(tape.ops)-start <= (size*(d+e)*(3*p+6)+20*grid_price(tape.b, d, size, e)
                              +2*d*e+cost)
     return out
 
