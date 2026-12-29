@@ -3763,6 +3763,7 @@ open HasseJump.Clique.Slots
 #check BinaryIndex.run_time
 #check Machine.rank_roundtrip
 #check Machine.indexed_optimal
+#check Machine.service_time
 #check Machine.indexed_time
 #print axioms BinaryIndex.leBits_iff
 #print axioms BinaryIndex.seek_eq
@@ -3778,6 +3779,7 @@ open HasseJump.Clique.Slots
 #print axioms Machine.rank_word
 #print axioms Machine.rank_roundtrip
 #print axioms Machine.indexed_optimal
+#print axioms Machine.service_time
 #print axioms Machine.indexed_time
 
 example (m : ℕ) (ask : Binary.Word → Binary.Word) (i : Binary.Word) :

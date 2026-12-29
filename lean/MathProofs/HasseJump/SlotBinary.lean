@@ -124,6 +124,33 @@ private theorem finish_time {A : Type} [Code A] {M : CostModel}
     v x + u x + z (order x,result x) + m x * T x
   omega
 
+/-- Bound the scan for any short-word service before instantiating it
+with the expression counter. Only the length of a reply matters here. -/
+theorem service_time {A : Type} [Code A] {M : CostModel}
+    {order : A → PosetCode} {m : A → ℕ} {index : A → Word}
+    {ask : A × Word → Word} {τ : A × Word → ℕ} {T : A → ℕ}
+    (get : PTS M order) (n : PTS M m) (arg : PTS M index) (call : M.Runs ask τ)
+    (time : ∀ x (w : Word), w.length ≤ m x → τ (x,w) ≤ T x)
+    (short : ∀ x (w : Word), w.length ≤ m x → (ask (x,w)).length ≤ m x+1) :
+    ∃ overhead, PolyIn overhead csize ∧
+      M.Runs (fun x => vertices (order x,
+        (BinaryIndex.run (fun w => ask (x,w)) (m x) true (index x)).1))
+        (fun x => overhead x + m x * T x) := by
+  obtain ⟨u,pu,read⟩ := BinaryIndex.run_time (m := m) (ask := ask) (T := T)
+    n (PTS.const true) arg call time short
+  let result := fun x => BinaryIndex.run (fun w => ask (x,w)) (m x) true (index x)
+  have pm : PolyIn m csize := n.2.mono fun _ => by simp
+  have ps : PolyIn (fun x => csize (order x,result x)) csize := by
+    refine ((get.2.add (((PolyIn.const 9).mul pm).add (PolyIn.const 6))).add
+      (PolyIn.const 1)).mono fun x => ?_
+    rw [csize_prod]
+    have bound : csize (result x) ≤ 9*m x+6 :=
+      BinaryIndex.cursor_size (m := m x) (ask := fun w => ask (x,w))
+        (short x) true (index x) (List.range (m x))
+        List.length_range.le
+    exact Nat.add_le_add_right (Nat.add_le_add_left bound _) _
+  exact finish_time (u := u) (result := result) (m := m) (T := T) get pu read ps
+
 /-- The input type carries the presentation and binary index in the
 caller's encoding. Only extraction of the matrix and index is assumed
 polynomial. T includes the entire reply, including the choice of j if
@@ -137,21 +164,9 @@ theorem indexed_time {A : Type} [Code A] {M : CostModel}
     ∃ overhead, PolyIn overhead csize ∧
       M.Runs (fun x => indexedVertices (order x) (term x) (j x) (index x))
         (fun x => overhead x + 2*(order x).N * T x) := by
-  let m := fun x => 2*(order x).N
-  have n : PTS M m := (PTS.const 2).mul (get.comp pts_N)
-  obtain ⟨u,pu,read⟩ := BinaryIndex.run_time n (PTS.const true) arg call time
+  exact service_time (m := fun x => 2*(order x).N)
+    (ask := fun q => reply (term q.1) (j q.1) q.2) (T := T)
+    get ((PTS.const 2).mul (get.comp pts_N)) arg call time
     (fun x w _ => (reply_length (term x) (j x) w).le)
-  let result := fun x => BinaryIndex.run (reply (term x) (j x)) (m x) true (index x)
-  have pm : PolyIn m csize := n.2.mono fun _ => by simp
-  have ps : PolyIn (fun x => csize (order x,result x)) csize := by
-    refine ((get.2.add (((PolyIn.const 9).mul pm).add (PolyIn.const 6))).add
-      (PolyIn.const 1)).mono fun x => ?_
-    rw [csize_prod]
-    have bound : csize (result x) ≤ 9*m x+6 :=
-      BinaryIndex.cursor_size (m := m x) (ask := reply (term x) (j x))
-        (fun w _ => (reply_length (term x) (j x) w).le) true (index x) (List.range (m x))
-        List.length_range.le
-    exact Nat.add_le_add_right (Nat.add_le_add_left bound _) _
-  exact finish_time (result := result) (m := m) (T := T) get pu read ps
 
 end HasseJump.Clique.Slots.Machine
