@@ -15,8 +15,20 @@ spec.loader.exec_module(control)
 grouped, direct = control.dispatch, control.direct
 
 
-def fine(bits, width, stats, *, clock=None):
-    xs, stack = deque(bits), deque([0, 0])
+def fine(bits, width, stats, *, clock=None, source=None):
+    xs = source.live if source is not None else deque(bits)
+    free = source.free if source is not None else deque()
+    initial = bytes(free)
+    assert bytes(xs) == bytes(bits)
+    stack = deque([0, 0])
+
+    def read():
+        x = xs.popleft()
+        free.appendleft(x)
+        if source is not None:
+            source.moves += 1
+        return x
+
     c = [1]*width if clock is None else list(clock)
     d, field, names = [], deque(), b""
     pc, bill, direction, steps = "down", 4, None, 0
@@ -37,22 +49,23 @@ def fine(bits, width, stats, *, clock=None):
 
     while pc != "done":
         before, rank, event = space(), measure(), None
+        unread = len(xs)
         if pc == "down":
-            a, b = xs.popleft(), xs.popleft()
+            a, b = read(), read()
             if not a and not b:
                 cost, pc, event = 6, "up", ("leaf",)
             elif not a:
                 push(0, 1)
                 cost, event = 10, ("two",)
             elif not b:
-                direction = xs.popleft()
+                direction = read()
                 push(0)
                 cost, pc = 11, "single"
             else:
                 push(0)
                 cost, pc = 8, "first"
         elif pc in ("single", "first", "second"):
-            x = xs.popleft()
+            x = read()
             push(1, x)
             cost = 7
             if not x:
@@ -68,7 +81,7 @@ def fine(bits, width, stats, *, clock=None):
             if c:
                 assert c.pop() == 1
                 d.append(1)
-                push(1, xs.popleft())
+                push(1, read())
                 cost = 12
             else:
                 c, d = d, c
@@ -107,6 +120,11 @@ def fine(bits, width, stats, *, clock=None):
                     event, pc = ("drop" if direction else "add", bytes(field)), "up"
                 field.clear()
         assert 0 < cost <= 15 and space() <= before
+        taken = unread-len(xs)
+        assert 0 <= taken <= 3 and 2*taken <= cost
+        assert len(xs)+len(free) == len(bits)+len(initial)
+        assert 2*(len(bits)-len(xs)) <= bill-4+cost
+        stats[f"read_{taken}"] += 1
         assert measure() < rank
         steps += 1
         bill += cost
@@ -118,6 +136,8 @@ def fine(bits, width, stats, *, clock=None):
     assert not (stack or d or field or names) and c == [1]*width
     used = len(bits)-len(xs)
     assert steps+4 <= bill <= 19*used
+    assert bytes(free) == bytes(bits[:used][::-1])+initial
+    assert bytes(xs) == bytes(bits[used:])
     stats.update(cases=1, steps=steps, work=bill, consumed=used)
     yield "done", bytes(xs), bill
 
