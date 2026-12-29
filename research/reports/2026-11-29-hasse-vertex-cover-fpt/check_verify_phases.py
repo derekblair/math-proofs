@@ -515,6 +515,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_div_gap.c", driver["REPORT"] / "check_div_gaps.py",
                      driver["REPORT"] / "check_div_receipts.py", driver["REPORT"] / "check_probe_slices.py",
                      driver["REPORT"] / "check_probe_replay.py", driver["REPORT"] / "check_order_tables.py",
+                     driver["REPORT"] / "check_final_order.py",
                      driver["REPORT"] / "check_final_probes.py", driver["REPORT"] / "check_final_receipts.py",
                      driver["REPORT"] / "check_zero_prefix.py", driver["REPORT"] / "check_zero_prefix.c",
                      driver["REPORT"] / "check_double_steps.py", driver["REPORT"] / "check_double_steps.c",
@@ -2255,6 +2256,33 @@ class ReceiptTests(TestCase):
                        [rows[0].replace("793.", "794."), *rows[1:]]):
             with self.assertRaises(ValueError):
                 check("\n".join(broken))
+
+    def test_final_order(self):
+        from collections import Counter
+        from check_final_order import verify, zero_row
+        from check_final_probes import BITS, ENTRY, FINAL, VALUE, W
+
+        a = ENTRY+FINAL.stride
+        b = a+3*FINAL.stride
+        body = "T3:"+",".join(f"{z}*{n}/0" for z, n in zero_row())
+        masks = f"M1,{W},{VALUE:x},1;3,0,0,0"
+        for text in (body, masks):
+            verify(a, b, "between", text, Counter())
+        # Swap the failed reads of comparison and rewind in every copy.
+        bad = body.replace("28*1/0", "_", 1).replace(",5*1/0", ",28*1/0", 1).replace("_", "5*1/0")
+        self.assertNotEqual(bad, body)
+        for text in (bad, masks.replace(",1;", ",2;"), masks.replace(",0,0,0", ",0,1,0"),
+                     masks.replace(f"{VALUE:x}", f"{VALUE+1:x}"), body.replace("T3:", "T2:")):
+            with self.assertRaises(AssertionError):
+                verify(a, b, "between", text, Counter())
+        # A row can repeat up to the first set bit, never across it.
+        stop = ENTRY+(W-BITS)*FINAL.stride
+        verify(stop-3*FINAL.stride, stop, "between", body, Counter())
+        with self.assertRaises(AssertionError):
+            verify(stop-2*FINAL.stride, stop+FINAL.stride, "between", body, Counter())
+        for col, word in ((BITS-1, 793), (BITS, 923)):
+            with self.assertRaises(AssertionError):
+                verify(ENTRY+1+col, ENTRY+2+col, "padding", f"P{word},0,1", Counter())
 
     def test_final_probes(self):
         from check_div_gaps import record

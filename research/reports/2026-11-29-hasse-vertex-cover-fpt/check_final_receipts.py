@@ -1,5 +1,6 @@
 """Audit split division probes against the last indexed pass and ordered gaps."""
 from check_div_gaps import record
+from check_final_order import check as check_order
 from check_final_probes import ENTRY, FINAL, PARTS, probe, suffix
 from check_order_tables import interior
 from check_scan_interiors import append
@@ -51,6 +52,10 @@ def reconcile(trace, rows, lines, end):
     """The short stop has no final division. Check only the full trace here."""
     assert list(trace.column_passes())[-1] == (ENTRY, FINAL)
     spans, removed, counts = validate(lines, end)
+    def final_rows(items):
+        return (line.decode("ascii") for _, _, tag, line, _ in items if tag.startswith("final-"))
+
+    count, stats = check_order(final_rows(rows))
     pending = dict(removed)
     kept = []
     for row in rows:
@@ -62,4 +67,9 @@ def reconcile(trace, rows, lines, end):
         else:
             kept.append(row)
     assert not pending
+    left, remaining = check_order(final_rows(kept), set(removed))
+    assert left+end == count
+    assert remaining["positions"] + sum(b-a for a, b in spans) == stats["positions"]
+    print("Final division", count, "gaps checked", sorted(stats.items()),
+          "remaining", left, sorted(remaining.items()))
     return kept, spans, set(removed), counts
