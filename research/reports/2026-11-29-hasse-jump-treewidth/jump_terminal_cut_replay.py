@@ -7,7 +7,7 @@ representatives for as many free vertices as possible, one vector each.
 An unsuccessful shortest-path search gives a minimizing left side.
 
 Input sets and adjacency rows are integer bit masks on range(len(rows)).
-No powerset enumeration is used by the two exported graph operations.
+None of the exported graph operations enumerates a powerset.
 """
 
 from collections import Counter, deque
@@ -51,14 +51,15 @@ def exterior_basis(rows, mask):
     return selected
 
 
-def _solve(rows, left, right, stats):
+def _solve(rows, left, right, stats, certificate=None):
     full = (1 << len(rows))-1
     assert 0 <= left <= full and 0 <= right <= full and not left & right
     free = full ^ (left | right)
     fixed = {}
     for i in _indices(left):
-        _insert(fixed, 1 << i)
-        _insert(fixed, rows[i])
+        for tag, vector in enumerate((1 << i, rows[i])):
+            if _insert(fixed, vector) and certificate is not None:
+                certificate.append((i, tag))
     initial_rank = len(fixed) - left.bit_count()
 
     # Seed with independent unit vectors. Each label is a free vertex,
@@ -105,6 +106,8 @@ def _solve(rows, left, right, stats):
             # any other subset of free vertices, its chosen representatives
             # give a lower bound with at most the same number unmatched.
             reached = sum(1 << i for i in parent)
+            if certificate is not None:
+                certificate.extend((v, int(vector != 1 << v)) for v, vector in reps.items())
             return left | reached, initial_rank + len(reps) - free.bit_count()
 
         pivots = fixed.copy()
@@ -116,6 +119,16 @@ def _solve(rows, left, right, stats):
 def minimum_cut(rows, left, right):
     """Return (mask, rank) minimizing cut rank with left in and right out."""
     return _solve(rows, left, right, None)
+
+
+def certified_cut(rows, left, right):
+    """Return the minimizing side, its two test sets and the independent owners."""
+    proof = []
+    side, rank = _solve(rows, left, right, None, proof)
+    near = exterior_basis(rows, side)
+    far = exterior_basis(rows, ((1 << len(rows))-1) ^ side)
+    assert rank == near.bit_count() == far.bit_count()
+    return side, near, far, tuple(proof)
 
 
 def _brute_rank(rows, mask):
