@@ -6,8 +6,9 @@ the span inclusions for *all* untouched representatives beyond its
 layer. Compare the final answer to the labelled elimination routine.
 """
 from collections import Counter
-from functools import cache
+from functools import cache, reduce
 from itertools import combinations
+from operator import and_
 from random import Random
 
 from jump_probe_certificate_replay import dimension, valid, vertices
@@ -77,8 +78,22 @@ def check(rows, left, right, stats, rng=None, seed_units=False):
                 far = exterior_basis(rows, full ^ side)
                 assert valid(rows, left, right, (side, near, far, picked))
                 other, price = minimum_cut(rows, left, right)
-                assert price == near.bit_count()
-                stats['different sides'] += side != other
+                assert price == near.bit_count() and side == other
+                forced = left
+                for x in vertices(full ^ left):
+                    _, new = minimum_cut(rows, left, right | (1 << x))
+                    assert new >= price
+                    if new > price:
+                        forced |= 1 << x
+                        stats['strict exclusions'] += 1
+                    stats['exclusions'] += 1
+                assert forced == side
+                if n <= 9:
+                    opt = [a for a in range(full+1) if a & left == left and not a & right and
+                           dimension(rows[x] & ~a for x in vertices(a)) == price]
+                    assert opt and side == reduce(and_, opt)
+                    stats['multiple minima'] += len(opt) > 1
+                    stats['minimizers'] += len(opt)
                 stats['cuts'] += 1
                 stats['max rounds'] = max(stats['max rounds'], turn+1)
                 return
