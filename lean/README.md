@@ -5,7 +5,7 @@ They are organized in a single library grouped by mathematical discipline (`Math
 
 See the [Comparator README](ComparatorChallenges/README.md) for more information about how to verify exported theorem statements against trusted challenge files, [`docs/`](docs/) for per-family formalization scope documents, and [`formalization.yaml`](formalization.yaml) for the machine-readable catalogue.
 
-For PR #182, the [dyadic rank proof map](docs/dyadic-rank.md) tracks source through Section 460, including field-specific cut programs, the rank-one bound and a reduction to one independent-role tape for arities 3 through 11. **PARTIAL**. [Compilation, axiom audit and replay](../VERIFY-182.md#tranche-97-handoff) remain pending for tranches 37–97. The PDF stops at Section 192.
+For PR #182, the [dyadic rank proof map](docs/dyadic-rank.md) tracks source through Section 461, including field-specific cut programs, the rank-one bound and a reduction to one independent-role tape for arities 3 through 11. **PARTIAL**. [Compilation, axiom audit and replay](../VERIFY-182.md#tranche-97-handoff) remain pending for tranches 37–97. The PDF stops at Section 192.
 
 ## Building the Lean library
 
