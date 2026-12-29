@@ -1104,6 +1104,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDirectStack \
         URMDirectReturn \
         URMDirectDispatch \
+        URMDirectSetupClock \
+        URMDirectSetupTape \
+        URMDirectSetup \
         URMDirectControlled \
         URMDirectFine \
         URMDirectFineFields \
@@ -1117,6 +1120,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDirectSettlementHeads \
         URMDirectSettlementChain \
         URMDirectCarry \
+        URMDirectCarryTree \
+        URMDirectCarryRelease \
         URMDirectSettlementTree \
         URMDirectSettlementInput \
         URMDirectSpace \
