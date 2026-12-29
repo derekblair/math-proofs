@@ -501,6 +501,7 @@ import HasseMiddleCycle
 import HasseTileFrequency
 import HasseMiddleGaps
 import HasseMiddleProbes
+import HasseCheckpointFrequency
 import HasseDivisionLanes
 import HasseWidthMatch
 import HasseCubeCoverage
@@ -988,6 +989,7 @@ open Lean
     `HasseTileFrequency,
     `HasseMiddleGaps,
     `HasseMiddleProbes,
+    `HasseCheckpointFrequency,
     `HasseDivisionLanes,
     `HasseWidthMatch,
     `HasseCubeCoverage,
@@ -5319,3 +5321,6 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.Tile.rowHits_eq
 #print axioms HasseCounting.Stack.Replay.Batch.Tile.rankBefore_eq
 #print axioms HasseCounting.Stack.Replay.Batch.Tile.countBetween_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Checkpoint.hits_prefix
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Checkpoint.frequency_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Checkpoint.frequency_observe
