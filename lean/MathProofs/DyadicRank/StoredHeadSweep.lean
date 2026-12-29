@@ -22,9 +22,10 @@ def sweep (n : ℕ) (d : Bank) :
     match a.1 with
     | none => ([],v+a.2)
     | some j =>
-      let p := peel j f
-      let t := sweep n d k (fun i => if (test j (f i)).1 then (u i).2.1 else c i)
-      ((j,p.1)::t.1,v+(a.2+p.2.2)+t.2)
+      let chk := fun i => test j (f i)
+      let hits := Finset.univ.filter (fun i => (chk i).1 = true)
+      let t := sweep n d k (fun i => if (chk i).1 then (u i).2.1 else c i)
+      ((j,hits)::t.1,v+(a.2+∑ i, (chk i).2)+t.2)
 
 theorem unfold_sweep (d : Bank) (k : ℕ) (c : I → Option (Word A)) :
     sweep n d (k+1) c =
@@ -35,7 +36,7 @@ theorem unfold_sweep (d : Bank) (k : ℕ) (c : I → Option (Word A)) :
         let p := peel j (peek n d c)
         let t := sweep n d k (fun i => move j d (c i))
         ((j,p.1)::t.1,traffic n d c+(a.2+p.2.2)+t.2) := by
-  simp only [sweep,peek,look,traffic,move]
+  simp only [sweep,peek,look,traffic,move,peel]
   <;> cases (pick (heads (fun i => (readWord n d (c i)).1.toList))).1 <;> rfl
 
 end DyadicRank.StoredHead
