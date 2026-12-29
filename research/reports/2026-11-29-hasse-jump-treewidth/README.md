@@ -1,6 +1,6 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 80 · PARTIAL and UNVERIFIED.** All [six new replays](#tranche-80-replays) passed on nibbles. The [proof map](../../../lean/docs/hasse-jump.md#tranche-80-drafts) covers general bounded-palette discovery with a scalar cost hypothesis. The last completed library audit covers tranche 21. The [TeX](../../../preprints/hasse-jump-treewidth/paper.tex) includes tranche 80. The [PDF](../../../preprints/hasse-jump-treewidth/paper.pdf) remains the 56-page tranche 42 render. See the [handoff to bakkie](../../../VERIFY-196.md#tranche-80-checks).
+**Tranche 81 · PARTIAL and UNVERIFIED.** The [four new replays](#tranche-81-replays) check exact tape extraction, height-two decisions, private-pair recognition and two-way projection of deletion sets. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-81-drafts) and [handoff to bakkie](../../../VERIFY-196.md#tranche-81-checks). The last completed library audit covers tranche 21. The [TeX](../../../preprints/hasse-jump-treewidth/paper.tex) includes tranche 81. The [PDF](../../../preprints/hasse-jump-treewidth/paper.pdf) remains the 56-page tranche 42 render.
 
 The [joint audit](JumpStarAudit.lean) uses PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. Compile the 27 joint proof modules before the audit, inserting [JumpStarDistinct](JumpStarDistinct.lean) immediately after [JumpStarCalls](JumpStarCalls.lean) in the tranche 73 order. The original research note and earlier verification records below describe their respective stages.
 
@@ -1084,3 +1084,27 @@ python3 -B -u check_jump_audits.py
 **Traversal.** In 41,891 visited nodes the recursive generator considered 61,960 masks and sent the 39,418 balanced ones to the search. The 569 cuts separating the current region and the 8,565 nonseparating refreshes exercised both update rules, including 706 strict reductions in the number of tests on a refresh. The largest frontier of tests had size seven. The stack replay follows the numerical program even when the top job is a leaf or the stack is empty, calling the service on all masks before filtering. Its extra work is included in the proposed cost bound.
 
 **Source preflight.** [check_jump_audits.py](check_jump_audits.py) reuses the pinned [joint plan](check_jump_star.py). It walks the focused, joint and full source imports, checks the guards, delimiters and explicit markers, and counts the pending commands. It treats interpolated strings as literals. Only the fresh Lean builds, axiom reports and kernel replays can establish verification.
+
+## Tranche 81 replays
+
+**PARTIAL and UNVERIFIED.** The tests below passed on nibbles. They compare finite mathematical procedures. The [Lean checks and kernel replays](../../../VERIFY-196.md#tranche-81-checks) remain due on bakkie. The [paper](../../../preprints/hasse-jump-treewidth/README.md#tranche-81-draft) gives the two arguments and their limits.
+
+Run from this directory with assertions enabled.
+
+```sh
+python3 -B jump_width_completion_replay.py
+python3 -B jump_width_incidence_replay.py
+python3 -B jump_pair_projection_replay.py
+python3 -B jump_pair_stars_replay.py
+python3 -B check_jump_star.py
+python3 -B check_jump_audits.py
+```
+
+| Replay | Domain and independent controls |
+|---|---|
+| [Width completion](jump_width_completion_replay.py) | All 1,100 simple graphs through five vertices, every vertex order, plus 24 seeded graphs of sizes six through eight with eight orders each. A recursive Boolean elimination test supplies 972,770 answers. A permutation minimum and a postorder parser check 124,662 tapes. Three incomplete fans fail the pivot test until a chord is restored. |
+| [Incidence orders](jump_width_incidence_replay.py) | All 66,067 Boolean relations through four vertices, including loops and opposite arcs. The order width increases in 30 cases of width zero and 6,308 cases of width one. On the 1,100 simple graphs, 340 take the local branch. The other 760 yield checked tapes with 4,061 external calls, including 2,001 at actual width $w+1$. |
+| [Pair recognition](jump_pair_projection_replay.py) | All 12,589 labelled orders of height at most two through six vertices and all 4,096 cross graphs on four private pairs. The literal optimum search accepts the private-pair test on 573 orders. All 1,590 optimal lists match expanded permutations. Exact width drops strictly in 322 cases. Both present and missing transitive shortcuts occur. |
+| [Deletion to stars](jump_pair_stars_replay.py) | All 573 cross DAGs through four owners and 140,661 subsets of copies give 131,439 promised projections. All 4,474 labelled orders through five vertices and 139,063 subsets give 115,073 valid lifts. Controls include a mixed centre, an alternating path, a square with private leaves and different orientations on separate stars. |
+
+The incidence test compares the decoded graphs with a permutation minimum. The star test computes covers before vertex deletion and allows an unpaired deletion list on the larger order. Each of the 573 accepted orders corresponds to one of the 573 cross DAGs. The [joint helper](check_jump_star.py) requires the local Git object for PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. The [three-audit preflight](check_jump_audits.py) reads source text without invoking Lean.

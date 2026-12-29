@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 80.** The [drafts](#tranche-80-drafts) find a common permutation, certify minimum terminal cuts and reduce bounded-palette discovery to a polynomial scalar computation. See the [coordinator handoff](../../VERIFY-196.md#tranche-80-checks). The last completed library audit covers tranche 21. The TeX includes tranche 80 and the PDF remains at tranche 42.
+**PARTIAL and UNVERIFIED, tranche 81.** The [drafts](#tranche-81-drafts) address the latest reported build failures and add exact tape recovery from Boolean decisions and a reverse counting reduction. See the [coordinator handoff](../../VERIFY-196.md#tranche-81-checks). The last completed library audit covers tranche 21. The TeX includes tranche 81 and the PDF remains at tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -1739,3 +1739,45 @@ The numerical inputs use the order and ordinary lists of names. Correctness of t
 | [ExpressionProbeDecision](../MathProofs/HasseJump/ExpressionProbeDecision.lean) | `Numeric.Decides` asks for a Boolean on a rank budget. `Numeric.rejections_spec` counts failed tests below $n$ including the empty scan. `Numeric.decision_iff` and `Numeric.decision` reduce the machine hypothesis to `PT` for this predicate. |
 
 The [umbrella](../MathProofs/HasseJump.lean) imports all 42 new library modules. `ProbeAudit` in the [full audit](../HasseJumpAudit.lean) queues 234 declaration and axiom checks, nine examples and four numerical blocks. All await execution. The written search and [binary implementation](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_terminal_cut_replay.py) do not discharge the scalar hypothesis in Lean. General fixed-parameter discovery at the unrestricted minimum and generation of the earlier signed and sparse packets in polynomial time at fixed palette remain open here.
+
+## Tranche 81 drafts
+
+**PARTIAL and UNVERIFIED.** The build of `0606bd543931` on bakkie returned 1 with 38 errors. The fetched successor `e7788c512377` had the same Lean sources. No fresh Lean result is available. The [handoff](../../VERIFY-196.md#tranche-81-checks) lists the required runs. See also the [four finite replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-81-replays).
+
+### Reported failures
+
+| Area | Source changes by inspection |
+|---|---|
+| [AnnotationBase](../MathProofs/HasseJump/AnnotationBase.lean), [AnnotationNames](../MathProofs/HasseJump/AnnotationNames.lean), [AnnotationRewire](../MathProofs/HasseJump/AnnotationRewire.lean) | Use the disjoint sum constructors, give the empty-domain injection explicitly and split product membership only after the pair is exposed. |
+| [CliqueClauses](../MathProofs/HasseJump/CliqueClauses.lean), [ClauseReduction](../MathProofs/HasseJump/ClauseReduction.lean) | Extract the two range bounds and Boolean tests separately, index the adjacency lemma explicitly and expose the source and target of the noncomputable parsimonious map. |
+| [CountSchedule](../MathProofs/HasseJump/CountSchedule.lean), [SlotBinary](../MathProofs/HasseJump/SlotBinary.lean) | Rewrite each recursive child once. Charge the final vertex scan with a generic cursor cost before instantiating the slot program. |
+| [AnchorQuery](../MathProofs/HasseJump/AnchorQuery.lean), [ThinInput](../MathProofs/HasseJump/ThinInput.lean) | Transport the three width inequalities through the anchor cardinality. Split the four endpoint cases and cancel the common core offset explicitly. |
+| [OrientFrames](../MathProofs/HasseJump/OrientFrames.lean) and related declarations | Bring the parameterized order definitions into scope and use the Boolean equivalences for direct implication projections. |
+
+### One exact report
+
+The common lemma [WidthContraction](../MathProofs/HasseJump/WidthContraction.lean) gives `Frontier.contract_width` for a surjection with connected fibres and a representative edge for each output edge. A missing occurrence between a fibre member and the highest home would force every member below the missing bag. `contract_stars` discharges connectivity when the fibre contains a common neighbour. The next modules live under `HasseJump.Frontier.Exact`.
+
+| Modules | Statements |
+|---|---|
+| [BagCompletion](../MathProofs/HasseJump/BagCompletion.lean), [BagCompletionTrial](../MathProofs/HasseJump/BagCompletionTrial.lean) | `Completion.fill_spec` preserves the input edges and seals all co-occurrences. `trial` places one endpoint above all vertices. `limited` needs correct decisions only through actual width $k+1$ for a scan at $k$. |
+| [BagCompletionClique](../MathProofs/HasseJump/BagCompletionClique.lean), [BagCompletionStep](../MathProofs/HasseJump/BagCompletionStep.lean) | `entrance` extends a clique of contacts by one member of the connected region. `component`, `available` and `step` preserve the border using the original Hasse edges. |
+| [BagCompletionTape](../MathProofs/HasseJump/BagCompletionTape.lean), [BagCompletionReport](../MathProofs/HasseJump/BagCompletionReport.lean) | `tree_spec` and `extract` produce one fork per interior vertex. `output_at` suffices once the correct budget is located. `output_spec` uses arbitrary graph decisions through the true width. |
+| [BagIncidence](../MathProofs/HasseJump/BagIncidence.lean), [BagIncidenceCode](../MathProofs/HasseJump/BagIncidenceCode.lean) | `Incidence.query_iff` transports the test to $n+n^2$ numbered elements at height at most two for $k\ge2$. Attach a leaf bag in one direction and contract the fibres in the other. |
+| [BagIncidenceReport](../MathProofs/HasseJump/BagIncidenceReport.lean), [BagIncidenceExample](../MathProofs/HasseJump/BagIncidenceExample.lean) | `Incidence.solve_spec` combines the fixed cutoff one with Boolean answers at budgets $2$ through $w$ on orders of width at most $w+1$. Both verdict bits pass, both scalar minima are attained and the tape has $2n+1$ records. `example_report` instantiates the test using the earlier exact search. |
+
+The paper counts $w-1+\binom n2-|E|$ external calls for $w\ge2$ and none for smaller widths. The cost of finding one exact witness in the proposed width bound remains open. The new Lean draft uses mathematical choices and does not charge the wrapper.
+
+### Private pairs at height at most two
+
+These modules use `HasseJump.PairProjection`. Only the final complexity implication below needs the joint development.
+
+| Modules | Statements |
+|---|---|
+| [PairProjectionCount](../MathProofs/HasseJump/PairProjectionCount.lean), [PairProjection](../MathProofs/HasseJump/PairProjection.lean) | `lift_count` and `consecutive` allow any generating relation with strict closure. `ranked` uses the lower positions of a single optimal list. `pts_code` computes the order on the owners. |
+| [PairProjectionOrder](../MathProofs/HasseJump/PairProjectionOrder.lean), [PairProjectionTest](../MathProofs/HasseJump/PairProjectionTest.lean) | `recognize`, `test_iff` and `pts_test` test the promise by checking parity, private edges and the diagonal of strict reachability. `project` identifies the count and the truncated jump number. The list transport uses [CodedPairs.next_map](../MathProofs/HasseJump/CodedPairs.lean). |
+| [PairProjectionPath](../MathProofs/HasseJump/PairProjectionPath.lean), [PairProjectionStars](../MathProofs/HasseJump/PairProjectionStars.lean), [PairProjectionGeometry](../MathProofs/HasseJump/PairProjectionGeometry.lean) | `potential` integrates edge increments using leaves. `no_five` excludes a directed two-edge path and an alternating three-edge path on the owners via their lifted paths. `uniform_stars` and `project_stars` choose a consistent direction at each centre. |
+| [PairProjectionList](../MathProofs/HasseJump/PairProjectionList.lean), [PairProjectionWidth](../MathProofs/HasseJump/PairProjectionWidth.lean) | `owners_valid` removes duplicate owners. `deletion` allows a single deleted copy. Independently, `width` transfers Hasse treewidth and feedback number upper bounds without any supplied list. |
+| [PairProjectionReduction](../MathProofs/HasseJump/PairProjectionReduction.lean), [JumpStarCounting](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarCounting.lean) | `down` and `up` are parsimonious reductions. `equivalent` transfers FPT counting in both directions. The joint draft `JumpStar.Matrix.sharp_of_uniform` composes with the conditional consequence for the diameter-four target. |
+
+The [umbrella](../MathProofs/HasseJump.lean) imports all 21 new modules. The [full audit](../HasseJumpAudit.lean) and the corresponding [focused](../HasseJumpSolutionAudit.lean) or [joint](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) audit queue type and axiom queries for 116 new named definitions, abbreviations and theorems. The joint and full roots also exercise a three-owner chain, a cycle, odd and empty orders, and repeated owners. These commands await execution.
