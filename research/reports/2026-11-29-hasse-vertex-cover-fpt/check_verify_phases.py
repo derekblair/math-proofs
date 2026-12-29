@@ -501,6 +501,8 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_outside_order.py", driver["REPORT"] / "check_column_runs.py",
                      driver["REPORT"] / "check_gap_runs.py",
                      driver["REPORT"] / "check_tile_slices.py", driver["REPORT"] / "check_unit_slices.py",
+                     driver["REPORT"] / "check_fringe_order.py", driver["REPORT"] / "check_order_words.py",
+                     driver["REPORT"] / "check_gap_order.py",
                      driver["REPORT"] / "check_step_front.py", driver["REPORT"] / "check_last_rows.py",
                      driver["REPORT"] / "check_guided.py", driver["REPORT"] / "check_first_rows.py",
                      driver["REPORT"] / "check_band_states.py", driver["REPORT"] / "check_penultimate_rows.py",
@@ -1784,6 +1786,70 @@ class ReceiptTests(TestCase):
     def test_column_fringes(self):
         from check_column_fringes import dense_check
         self.assertEqual(dense_check(), (972, 953382))
+
+    def test_fringe_order(self):
+        from check_column_index import Columns
+        from check_fringe_order import _read, dense_check, fringes
+        self.assertEqual(dense_check(), (972, 953382))
+        # With a zero operand every accumulator stays zero. Changing
+        # the order of two factor bits still changes the dispatches.
+        c = Columns(False, 33, 45, 0)
+        _, side = fringes(c, 13)
+        _, *blocks = side.encode().split(";")
+        prefix, digits = blocks[-1].rsplit(",", 1)
+        self.assertNotEqual(digits, digits[::-1])
+        with self.assertRaises(AssertionError):
+            _read(c, 20, 31, [*blocks[:-1], prefix+","+digits[::-1]], side.hist)
+
+    def test_order_words(self):
+        from check_affine import expand, run
+        from check_column_index import Columns
+        from check_fringe_order import fringes
+        from check_gap_order import periodic
+        from check_middle_cycles import cycle
+        from check_order_words import read, samples
+        from check_tile_slices import encode
+        for div, x, y in [(False, -13, 5), (False, -3, -5), (False, 0, -10),
+                          (False, 97, 4), (True, 1, 1), (True, 71, 71)]:
+            c = Columns(div, 33, x, y)
+            words = expand(run(div, c.w, x, y, dense=True)[1])
+            a, b = c.stride, (c.w-2)*c.stride
+            left, right = fringes(c, 13)
+            tile = encode([(7, cycle(c, 13))])
+            body = f"M{left.encode()} T{tile} M{right.encode()}"
+            self.assertEqual(read(body, b-a, range(b-a+1)), words[a:b]+[None])
+            self.assertGreater(samples(body, a, b, c.word), 5)
+            with self.assertRaises(AssertionError):
+                read(body, b-a+1, [0])
+        pieces = [(5, 0, 1), (6, 7, 10**34), (7, 0, 4)]
+        _, r, body = periodic(pieces)
+        self.assertEqual(read(body, r.steps, [0, 1, 2, r.steps-5, r.steps-1, r.steps]),
+                         [5, 6, 7, 7, 7, None])
+        with self.assertRaises(AssertionError):
+            read("T2:6*1/-1,5*1/1", 4, [0])
+
+    def test_gap_order(self):
+        from collections import Counter
+        from check_affine import W, counts
+        from check_column_index import Columns
+        from check_div_receipts import coordinates
+        from check_gap_order import column
+        from check_middle_cycles import cycle, MARGIN
+        from check_order_words import samples
+        from check_tile_slices import crop, runs
+        from check_unit_packets import packets
+        _, probe, _, start, *_ = coordinates(48)
+        c = Columns(True, W, 1, 1)
+        lo, hi = start+MARGIN*c.stride, start+(W-MARGIN)*c.stride
+        stats = Counter()
+        rows = list(column(start, c, probe-1, (start, lo, hi, cycle(c)), stats))
+        self.assertEqual(len(rows), 21)
+        self.assertEqual(stats["families"], 2)
+        self.assertEqual(sum("M" in row[-1][-1] for row in rows), 2)
+        for a, b, _, (hist, summary, body) in rows:
+            parts = crop(packets(W), a-start, b-start)
+            self.assertEqual((hist, summary), (counts(parts), runs(parts)))
+            samples(body, a-start, b-start, c.word)
 
     def test_outside_gaps(self):
         from check_column_index import Columns
