@@ -20,8 +20,10 @@ theorem turned_eq (c : NiceTD (Bus (k+1))) (r : Allocation.Bank (t+1) (k+1))
     let y := (translate c r).bits
     let f := (treeBits c).reverse ++ l
     turned r ⟨treeBits c ++ ds,l⟩ g = ⟨y ++ ds,vacate y.reverse f⟩ := by
-  simp only [turned,EdgeTape.capture_eq,drain_eq,load_eq,drive_eq,complete,Preorder.tapes,
-    Preorder.encode,finishAt,transfer_eq,turn,EdgeTape.pour_eq,List.reverse_reverse]
+  simp only [turned,EdgeTape.capture_eq,drain_eq]
+  simp only [load_eq,drive_eq,complete]
+  simp only [Preorder.tapes,Preorder.encode,finishAt,transfer_eq,turn,
+    EdgeTape.pour_eq,List.reverse_reverse]
 
 /-- After the controller has read y, only the unused part of f
 survives under the newly vacated cells. -/
@@ -40,7 +42,7 @@ theorem pass_outline (o : Producer.Outline (t+1) k) (ds f : List Bool) :
       (∀ {α : Type} (ports : Control.Ports α) (v : α),
         Control.Fine.InputTrace ports o ds h.free v) := by
   intro y h z
-  refine ⟨Control.Fine.read_bits y ds _,?_,fun ports v => Control.Fine.input_trace ports o ds _ v⟩
+  refine ⟨Control.Fine.read_bits y ds _,?_,fun {_} ports v => Control.Fine.input_trace ports o ds _ v⟩
   simp only [cells,h,z,oldSide,List.length_append,List.length_reverse]
   omega
 
