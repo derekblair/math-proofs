@@ -2433,6 +2433,25 @@ class ReceiptTests(TestCase):
             with self.assertRaises(AssertionError):
                 retain(broken, selected)
 
+    def test_sample_two_restart(self):
+        from check_div_gaps import record, slices
+        from check_probe_resume import BASES, batch, dispatch, LATER
+        # Check the two published count deltas independently of the logs.
+        prior = sum(b-a for _, a, b, *_ in map(dispatch, LATER[4:6]))
+        for (old, n, _), (new, m, _) in zip(BASES[4], BASES[6], strict=True):
+            self.assertEqual((old-new, m-n), (2, prior))
+        plan = [dispatch(p) for p in (9, 10, 11)]
+        logs = [record(key, want) for key, _, want in slices(plan, 56)]
+        for count in (1, 2, 3):
+            spans, lanes = batch(logs[:56*count], 6+count, first=6)
+            self.assertEqual(spans, [(a, b) for _, a, b, *_ in plan[:count]])
+            self.assertEqual(sum(b-a for a, b in spans), 8192*lanes[0]+256*lanes[1]+lanes[2])
+        for start, end in ((4, 7), (5, 8), (6, 6), (6, 8)):
+            with self.assertRaises(AssertionError):
+                batch(logs, end, first=start)
+        with self.assertRaises(AssertionError):
+            batch(logs[56:], 8, first=6)
+
     def test_probe_inverse(self):
         from check_probe_resume import direct, W
         from check_probe_slices import cuts

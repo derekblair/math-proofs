@@ -1,6 +1,6 @@
-"""Resume from the two ordered complements published in tranche 92.
+"""Resume from a published pair of ordered complements.
 
-Supply only the later native logs starting at index 4. This incremental
+Supply only later logs from job 4 (tranche 92) or job 6 (tranche 93). This incremental
 check trusts the previous digests and counts. check_probe_replay.py can
 rebuild independently from the original intervals and all the old logs.
 Neither comparison proves that the native processes actually ran.
@@ -19,6 +19,11 @@ from check_sample_order import check
 
 BASE = ((6783, 36461305839558285, "5060774b9f14639c5759a9e8f540e858caeb7de83c899ae37bda967b71b9091a"),
         (72978, 41586727182870237, "24947d82d6e34af35bbc89d7982136af609e295c615f72100a74af7b31157a56"))
+BASES = {
+    4: BASE,
+    6: ((6781, 40188856942715944, "34eae30142acd6051a60a294f01a772f0b0288dafd10a64cbd4a20732003822e"),
+        (72976, 45314278286027896, "ced3273ad682b94ee88f0c92b08120484a456540011135f640c60776ac40c364")),
+}
 LATER = [p for p in range(196) if p % 4]
 UNIT = Columns(True, W, 1, 1)
 
@@ -67,12 +72,12 @@ def dispatch(p):
     return p, a, b, start, UNIT, i, scan
 
 
-def batch(lines, end):
+def batch(lines, end, *, first=4):
     """Require 56 fresh records per whole gap, in schedule order."""
     if not __debug__:
         raise RuntimeError("enable assertions")
-    assert 4 < end <= 147
-    plan = [dispatch(p) for p in LATER[4:end]]
+    assert first in BASES and first < end <= len(LATER)
+    plan = [dispatch(p) for p in LATER[first:end]]
     compare(plan, False, 56)
     spans, lanes = validate(plan, lines, 56)
     removed = [(a, b) for _, a, b, *_ in plan]
@@ -99,23 +104,24 @@ def retain(rows, removed):
     return keep
 
 
-def resume(path, lines, end, save=None):
-    removed, lanes = batch(lines, end)
+def resume(path, lines, end, save=None, *, first=4):
+    removed, lanes = batch(lines, end, first=first)
+    base = BASES[first]
     rows = path.read_bytes().splitlines(keepends=True)
-    assert len(rows) == BASE[-1][0]
-    for n, _, digest in BASE:
+    assert len(rows) == base[-1][0]
+    for n, _, digest in base:
         assert sha256(b"".join(rows[:n])).hexdigest() == digest
     kept = retain(rows, removed)
     amount = sum(b-a for a, b in removed)
-    assert len(rows)-len(kept) == end-4
-    assert kept[:BASE[0][0]-len(removed)] == retain(rows[:BASE[0][0]], removed)
+    assert len(rows)-len(kept) == end-first
+    assert kept[:base[0][0]-len(removed)] == retain(rows[:base[0][0]], removed)
     consumed = {address(p)[:2] for p in LATER[:end]}
     samples = check((line.decode("ascii") for line in kept), consumed)
     assert samples[0] == 980-end
-    for p, (a, b) in zip(LATER[4:end], removed, strict=True):
+    for p, (a, b) in zip(LATER[first:end], removed, strict=True):
         print("Probe", p, "start", a, "end", b, "positions", b-a)
     print("Added", amount, "page, vector, bit pairs", lanes, "sample gaps, positions", samples)
-    for n, old, _ in BASE:
+    for n, old, _ in base:
         left = n-len(removed)
         result = b"".join(kept[:left])
         print("Distinct", old+amount, "gaps", left, "bytes", len(result), "SHA-256", sha256(result).hexdigest())
@@ -126,9 +132,12 @@ def resume(path, lines, end, save=None):
 
 if __name__ == "__main__":
     parser = ArgumentParser()
-    parser.add_argument("stream", type=Path, help="72,978-line ordered complement from tranche 92")
-    parser.add_argument("logs", type=Path, nargs="+", help="later logs from index 4 to end, exclusive")
+    parser.add_argument("stream", type=Path, help="ordered complement through first halt")
+    parser.add_argument("logs", type=Path, nargs="+", help="later logs from first to end, exclusive")
+    parser.add_argument("--first", type=int, choices=sorted(BASES), default=4,
+                        help="first fresh job, 4 for tranche 92 or 6 for tranche 93")
     parser.add_argument("--end", type=int, required=True)
     parser.add_argument("--save", type=Path)
     args = parser.parse_args()
-    resume(args.stream, (line for log in args.logs for line in log.read_text().splitlines()), args.end, args.save)
+    resume(args.stream, (line for log in args.logs for line in log.read_text().splitlines()),
+           args.end, args.save, first=args.first)
