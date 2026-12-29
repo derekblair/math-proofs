@@ -36,7 +36,7 @@ theorem arcs (x y : Fin (m+m)) :
 theorem neighbours (d : Bool) (x y : Fin (m+m)) :
     target d (diagram m) x y ∨ target d (diagram m) y x ↔
       x.val+m = y.val ∨ y.val+m = x.val := by
-  cases d <;> simp only [target,und,arcs] <;> omega
+  cases d <;> simp only [target,Bool.cond_false,Bool.cond_true,und,arcs] <;> omega
 
 theorem reduced (d : Bool) (m : ℕ) : Reduced (target d (diagram m)) := by
   intro x y eq

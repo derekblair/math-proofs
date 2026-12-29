@@ -65,7 +65,7 @@ theorem Fast.synthesize {D : Poset → Masks} (gen : Fast M d A D) (ok : Usable 
   have finalCost := budget.poly (PolyIn.comp (f := request D) (b.add c) PolyIn.self)
   refine ⟨_,M.comp run call,(clock.add finalCost).poly (PolyIn.self.mono ?_)⟩
   intro p
-  rw [Nat.add_assoc]
+  exact (Nat.add_assoc (t p) (u (request D p)) (csize (solve d (request D p)))).le
 
 theorem Fast.intervals {xs : Poset → List ℕ} (h : Fast M d A xs) :
     Fast M d A (fun p => Exterior.intervals p.code.N (xs p)) := by

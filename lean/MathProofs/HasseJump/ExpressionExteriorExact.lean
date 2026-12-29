@@ -28,12 +28,14 @@ theorem simulate (j : ℕ) (g : Guided (Listed D) t) (c : t.Context d (target d 
       exact store c.outside root (.refl _) h size le_rfl (pool_leaf (by simp) (labels i))
     | paint i z t =>
       rw [nodes] at size room
+      change Guided (Listed D) t at g
       obtain ⟨u,m,s,ok,le⟩ := ih g c.paint (fits_paint.mp h) (by omega) (by omega)
       exact store c.outside root (s.paint i z) (fits_paint.mpr ok) size
         (Nat.succ_le_succ le) (pool_paint (labels i) (labels z) m)
     | link i z t =>
       rw [nodes] at size room
       obtain ⟨child,ne⟩ := fits_link.mp h
+      change Guided (Listed D) t at g
       obtain ⟨u,m,s,ok,le⟩ := ih g c.link child (by omega) (by omega)
       exact store c.outside root (s.link i z) (fits_link.mpr ⟨ok,ne⟩) size
         (Nat.succ_le_succ le) (pool_link (labels i) (labels z) m)
