@@ -32,9 +32,9 @@ private theorem outside (i : ℕ) (miss : (List.range n).find? (covers i) = none
         obtain ⟨k,hk,eq⟩ := List.mem_map.mp mem
         rw [GapPackets.covers,← eq]
         exact absent k hk
-      have omit : GapPackets.without (whole n) (r :: rs) = GapPackets.without (whole n) rs := by
+      have dropHead : GapPackets.without (whole n) (r :: rs) = GapPackets.without (whole n) rs := by
         simp [GapPackets.without,Issued.selectedGap,mem]
-      rw [omit,List.find?_cons_of_neg skip]
+      rw [dropHead,List.find?_cons_of_neg skip]
       exact ih
     · have keep : GapPackets.without (whole n) (r :: rs) = r :: GapPackets.without (whole n) rs := by
         simp [GapPackets.without,Issued.selectedGap,mem]

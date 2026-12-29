@@ -66,11 +66,12 @@ def probe(k):
 
 def requests(r):
     """Keep all six live tapes across the cuts and compare the closed form."""
-    pc, tapes, _ = band(True, START, row_start(FINAL, r.row), 0, dense=True)
+    start, initial, _ = band(True, START, row_start(FINAL, r.row), 0, dense=True)
     skip = r.scan*(W+1) + r.left-r.base
-    pc, tapes, spare = seek(True, pc, tapes, skip)
+    pc, origin, spare = seek(True, start, initial, skip)
     assert not spare and pc == (("cmp", 0, 0, 0), ("restore", 0, 0),
                                 ("sub", 0, 0, 0), ("restore",))[r.scan]
+    tapes = origin
     for j in range(PARTS):
         left, right = r.cut(j), r.cut(j+1)
         n = right-left
@@ -83,7 +84,10 @@ def requests(r):
         target, tapes, spare = seek(True, pc, tapes, n)
         after = tuple(state(tapes))
         assert not spare and target == pc and after == r.shape(right)
+        assert (target, tapes, spare) == seek(True, pc, origin, right-r.left)
         yield (r.p, j, left, right), " ".join(map(str, data))+"\n", (n, r.scan, 793, *after)
+    # Match the actual entry used by suffix(), including nonzero lower digits.
+    assert (pc, tapes, 0) == seek(True, start, initial, skip+r.split-r.left)
 
 
 def suffix(r):

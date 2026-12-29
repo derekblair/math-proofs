@@ -2327,6 +2327,40 @@ class ReceiptTests(TestCase):
             with self.assertRaises(AssertionError):
                 validate(bad, 4)
 
+    def test_final_reconciliation(self):
+        from collections import Counter
+        from types import SimpleNamespace
+        from check_div_gaps import record
+        from check_final_probes import ENTRY, FINAL, PARTS, probe, suffix
+        from check_final_receipts import reconcile
+        from check_gap_order import column
+        from check_middle_cycles import MARGIN, cycle
+
+        # Regenerate the 21 actual gaps and supply simulated receipts for a
+        # forward scan and a rewind. The last run count is not the gap count.
+        lo = ENTRY+MARGIN*FINAL.stride
+        hi = ENTRY+(FINAL.w-MARGIN)*FINAL.stride
+        family = (ENTRY, lo, hi, cycle(FINAL))
+        rows = []
+        for a, b, tag, (_, summary, body) in column(ENTRY, FINAL, probe(0).left-1, family, Counter()):
+            line = f"{a} {b} final-{tag} {body}\n".encode("ascii")
+            rows.append((a, b, "final-"+tag, line, summary.count))
+        trace = SimpleNamespace(column_passes=lambda: [(ENTRY, FINAL)])
+        lines = []
+        for k in range(2):
+            r = probe(k)
+            for j in range(PARTS):
+                a, b = r.cut(j), r.cut(j+1)
+                lines.append(record((r.p, j, a, b), (b-a, r.scan, 793, *r.shape(b))))
+            lines.append(" ".join(map(str, ("Suffix", r.p, r.split, r.right, *suffix(r)))))
+        with redirect_stdout(StringIO()):
+            kept, spans, removed, counts = reconcile(trace, rows, lines, 2)
+        self.assertEqual(removed, {(probe(k).left, probe(k).right) for k in range(2)})
+        self.assertEqual(kept, [row for row in rows if row[:2] not in removed])
+        self.assertEqual(len(kept), 19)
+        self.assertEqual(sum(b-a for a, b in spans), 1397870108775843)
+        self.assertEqual(counts[-1], 4319)
+
     def test_final_cuts(self):
         from check_final_probes import batches, predictions, tails
         check = driver["check_final_probes"]

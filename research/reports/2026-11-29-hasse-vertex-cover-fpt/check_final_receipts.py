@@ -1,7 +1,7 @@
 """Audit split division probes against the last indexed pass and ordered gaps."""
 from check_div_gaps import record
 from check_final_order import check as check_order
-from check_final_probes import ENTRY, FINAL, PARTS, probe, suffix
+from check_final_probes import ENTRY, FINAL, PARTS, probe, requests, suffix
 from check_order_tables import interior
 from check_scan_interiors import append
 
@@ -20,11 +20,15 @@ def validate(lines, end):
     pages = vectors = bits = issued = 0
     for k in range(end):
         r = probe(k)
-        for j in range(PARTS):
+        src = 3 if r.scan % 2 else 1
+        for j, (key, data, want) in zip(range(PARTS), requests(r), strict=True):
             a, b = r.cut(j), r.cut(j+1)
             assert b > a and (a == r.left if j == 0 else a == spans[-1][1])
-            expected = record((r.p, j, a, b), (b-a, r.scan, 793, *r.shape(b)))
-            assert next(lines, None) == expected, (r.p, j)
+            assert key == (r.p, j, a, b)
+            assert tuple(map(int, data.split())) == (
+                b-a, r.scan, src, src+1, 4-src, 5-src, 793, *r.shape(a), -1, -1)
+            assert want == (b-a, r.scan, 793, *r.shape(b))
+            assert next(lines, None) == record(key, want), (r.p, j)
             spans.append((a, b))
             n, rem = divmod(b-a, 8192)
             v, t = divmod(rem, 256)
@@ -59,10 +63,10 @@ def reconcile(trace, rows, lines, end):
     pending = dict(removed)
     kept = []
     for row in rows:
-        a, b, tag, line, count = row
+        a, b, tag, line, run_count = row
         if (a, b) in pending:
             runs = pending.pop((a, b))
-            assert tag == "final-interior" and count == len(runs)
+            assert tag == "final-interior" and run_count == len(runs)
             assert interior(line.decode("ascii").split(" ", 3)[3]) == runs
         else:
             kept.append(row)
