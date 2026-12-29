@@ -46,7 +46,7 @@ theorem good {P : Program n p} (w : Rows n p) (hw : ∀ i, Sieve.small M (w i))
   obtain ⟨hx,hs'⟩ := hr (.inl i)
   dsimp only [x,j,v] at hx hm
   simp only [point,load_spec hq w hw hi,hx,hm]
-  exact ⟨rfl,Nat.add_le_add (Nat.add_le_add_left hy _)
+  exact ⟨by trivial,Nat.add_le_add (Nat.add_le_add_left hy _)
     (hs'.trans (Nat.add_le_add_left hn _))⟩
 
 end DyadicRank.StoredPhysical

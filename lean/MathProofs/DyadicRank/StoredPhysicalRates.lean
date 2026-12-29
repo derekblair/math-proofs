@@ -22,7 +22,8 @@ theorem rates (n p : ℕ) (hk : k+1 ≤ L) :
   constructor
   · unfold labelFee label
     omega
-  · apply Nat.mul_le_mul hc
+  · unfold startup reset
+    apply Nat.mul_le_mul hc
     dsimp only [StoredNumber.backFee,StoredNumber.hotFee]
     omega
 

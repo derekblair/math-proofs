@@ -38,7 +38,8 @@ theorem rescue (c p L : ℕ) (hm : 13*c < m) (qs : List ℕ) :
       search N p U L qs = (0,0) := by
   obtain ⟨ha,hb⟩ := both_miss c p hm
   have ht := (test_iff _).mpr (tournament_law (3*m))
-  exact ⟨StoredCover.miss (lt_min ha hb) p,by simp [select,ht],by simp [search,ht]⟩
+  exact ⟨StoredCover.miss (N := tournament (3*m)) (lt_min ha hb) p,
+    by simp [select,ht],by simp [search,ht]⟩
 
 theorem triple_miss (c p : ℕ) :
     ∃ (n : ℕ) (N : Input n) (o : Order (Fin n)),
