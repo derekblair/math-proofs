@@ -29,7 +29,7 @@ theorem sweep_spec (k : ℕ) (h : Ready d c L) :
       obtain ⟨hh,hp⟩ := h.peel_eq j
       obtain ⟨he,hc⟩ := ih (h.next j)
       simp only [hh,hp,he,List.length_cons]
-      refine ⟨rfl,(Nat.add_le_add_left hc _).trans_eq ?_⟩
+      refine ⟨by trivial,(Nat.add_le_add_left hc _).trans_eq ?_⟩
       ring
 
 end DyadicRank.StoredHead

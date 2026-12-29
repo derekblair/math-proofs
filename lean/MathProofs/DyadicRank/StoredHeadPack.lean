@@ -17,7 +17,7 @@ theorem lay_spec (L : I → List (Fin n)) (is : List I)
   induction is generalizing d k with
   | nil =>
     simp only [lay,cells,List.map_nil,List.sum_nil,Nat.zero_mul,Nat.add_zero]
-    exact ⟨Window.refl _ _ _,by simp,rfl⟩
+    exact ⟨Window.refl _ _ _,by simp,by trivial⟩
   | cons i is ih =>
     have he : cells L (i::is) = (line (L i)).length + cells L is := by
       simp only [cells,List.map_cons,List.sum_cons]

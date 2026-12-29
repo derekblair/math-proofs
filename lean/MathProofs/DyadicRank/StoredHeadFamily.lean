@@ -10,20 +10,39 @@ open Route (Input route)
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank)
 variable {n : ℕ} {N : Input n} {d : Bank}
 
-def builder (n p b : ℕ) (d : Bank) : StoredPad.Builder n p := fun o N =>
+def envelope (n h : ℕ) := (h+1)*n+1
+
+def choices (n p h : ℕ) :=
+  controls (decisionFee (precision n p (envelope n h)) p) h
+
+def build (o : Order (Fin n)) (N : Input n) (p b : ℕ) (d : Bank) :=
   let B := (StoredBuild.prepare N).1
   let T := (route B.rows (depth o) o.vertices).1
   let A := bits (capacity N)
-  fun q =>
+  fun q : Radix.PrimeTape.Entry =>
     letI : Fact q.val.Prime := ⟨q.property⟩
-    StoredNet.program (compile (p := p) A b q.val d B (depth o) o.vertices T 0 (fun _ => []))
+    let z := compile (p := p) (envelope n (depth o)) A b q.val d B (depth o) o.vertices T 0
+      (fun _ => [])
+    (StoredNet.program z.1,z.2)
+
+theorem build_eq (hd : capacity N ≤ d.size) (o : Order (Fin n)) (p b : ℕ)
+    (q : Radix.PrimeTape.Entry) :
+    build o N p b d q = (StoredStream.builder n p b o N q,choices n p (depth o)) := by
+  letI : Fact q.val.Prime := ⟨q.property⟩
+  have hs : 0+(depth o+1)*n+1 ≤ envelope n (depth o) := by simp [envelope]
+  have he := compile_eq (p := p) (q := q.val) hd b (StoredBuild.prepare N).1
+    (depth o) o.vertices 0 (fun _ => []) hs
+  exact congrArg (fun z : StoredNet.Net (StoredJet.Site n p) Unit × ℕ =>
+    (StoredNet.program z.1,z.2)) he
+
+def builder (n p b : ℕ) (d : Bank) : StoredPad.Builder n p := fun o N =>
+  let F := build o N p b d
+  fun q => (F q).1
 
 theorem builder_eq (hd : capacity N ≤ d.size) (o : Order (Fin n)) (p b : ℕ) :
     builder n p b d o N = StoredStream.builder n p b o N := by
   funext q
-  letI : Fact q.val.Prime := ⟨q.property⟩
-  exact congrArg StoredNet.program (compile_eq (p := p) (q := q.val) hd b (StoredBuild.prepare N).1
-    (depth o) o.vertices 0 (fun _ => []))
+  exact congrArg Prod.fst (build_eq hd o p b q)
 
 def room (n e : ℕ) := space (n+n) (e+2*n)
 

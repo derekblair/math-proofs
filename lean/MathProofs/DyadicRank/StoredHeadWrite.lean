@@ -32,7 +32,7 @@ theorem write_spec (us : List (Option (Fin n))) (hd : k+us.length*bits n ≤ d.s
   induction us generalizing d k with
   | nil =>
     simp only [write,List.length_nil,Nat.zero_mul,Nat.add_zero]
-    exact ⟨Window.refl _ _ _,trivial,rfl,rfl⟩
+    exact ⟨Window.refl _ _ _,trivial,by trivial,by trivial⟩
   | cons u us ih =>
     have he : k+(u::us).length*bits n = k+bits n+us.length*bits n := by
       rw [List.length_cons,Nat.succ_mul]

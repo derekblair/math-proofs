@@ -43,6 +43,6 @@ theorem Ready.heads_eq [LinearOrder I] (h : Ready d c L) :
 theorem Ready.peel_eq (h : Ready d c L) (j : Fin n) :
     (peel j (peek n d c)).1 = (peel j L).1 ∧
     (peel j (peek n d c)).2.2 = (peel j L).2.2 := by
-  simp only [peel,h.test_eq j,and_self]
+  simp only [peel,h.test_eq j,true_and]
 
 end DyadicRank.StoredHead
