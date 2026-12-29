@@ -206,17 +206,17 @@ claimed.
 
 ## Formalization status
 
-**Tranche 92 is PARTIAL, UNVERIFIED.** [Five more probes](#split-division-probes)
-bring the empty-input total to 41,586,727,182,870,237 distinct
+**Tranche 93 is PARTIAL, UNVERIFIED.** [Two more probes](#resumed-sample-divisions)
+bring the empty-input total to 45,314,278,286,027,896 distinct
 positions checked through first halt. Grouped replay preserves
-word order in the 72,978 remaining gaps without adding
+word order in the 72,976 remaining gaps without adding
 individual observations. The [common bound](HasseCommonTime.lean)
 relates both named machines to the executable count in the proposed
 formalization. Full Lean verification and individual observation
 through halt remain open.
 
 The coordinator reported **VERIFIED PARTIAL** on bakkie at
-`9b4c7b7c517d`. That receipt precedes tranches 89 through 92.
+`9b4c7b7c517d`. That receipt precedes tranches 89 through 93.
 The [one-edge clock proofs](HasseEdgeExact.lean) still require large
 kernel reductions for the [positive bit sum](#positive-bit-counts).
 The current checks and [paper](../../../preprints/hasse-vertex-cover-fpt/paper.tex)
@@ -3098,6 +3098,41 @@ a reachable stop and successful selection tests. Full Lean
 verification, continuous execution to halt and the PDF rebuild
 remain open. The [verification record](../../../VERIFY-187.md#tranche-92-split-division-probes)
 gives the commands and receipt hashes.
+
+## Resumed sample divisions
+
+**Tranche 93 is PARTIAL, UNVERIFIED.** Probes 6 and 7 closed the
+last two probe interiors in sample 1. The [native tests](check_div_gaps.py)
+read both sources at **3,727,551,103,157,659** new positions in
+112 slices. Each slice starts at a calculated state and shares
+control. Samples 0 and 1 and the final division each still have
+12 padding gaps and five gaps between windows.
+
+| Individual checks | Two terms | First halt |
+| --- | ---: | ---: |
+| Distinct positions | 40,188,856,942,715,944 | 45,314,278,286,027,896 |
+| Maximal gaps remaining | 6,781 | 72,976 |
+| Probe interiors remaining | 545 | 10,039 |
+| Runs in those interiors | 856 | 46,826 |
+
+The [incremental audit](check_probe_resume.py) checked both previous
+digests, reconstructed the six tapes at each cut and removed the
+two matching lines in order. The [full audit](check_probe_replay.py)
+rebuilt the union from the original intervals and matched all
+51,181 ordered runs in 10,098 original interiors. The remaining
+streams agreed byte for byte. Of 974 sample gaps, 141 are later
+interiors. The next is probe 9 in sample 2.
+
+The proposed [ordered test](HasseSelectionOrder.lean) requires
+the exact intervals in order and the right word at every position.
+One [accepted division run](HasseProbeDispatch.lean) per affected
+sample would supply the word checks. For [sample 1](HasseSampleRestart.lean)
+the argument also assumes the previous count and both intervals
+as whole gaps. The [inverse formula](HasseProbeInverse.lean) would
+identify the slice, page, vector and bit from the absolute clock.
+Grouped tests confer no individual credit. The [verification record](../../../VERIFY-187.md#tranche-93-resumed-sample-divisions)
+gives the commands and digests. Full Lean verification, continuous
+execution to halt and the PDF rebuild remain open.
 
 ## Near-optimal jump score histograms
 

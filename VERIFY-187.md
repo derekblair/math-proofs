@@ -1,20 +1,21 @@
 # Verification of PR #187
 
-**Tranche 92 is PARTIAL, UNVERIFIED.** [Five division probes](#tranche-92-split-division-probes)
-added 6,115,566,390,566,447 distinct positions on empty input.
-Checks through first halt now cover 41,586,727,182,870,237 positions,
+**Tranche 93 is PARTIAL, UNVERIFIED.** [Two division probes](#tranche-93-resumed-sample-divisions)
+added 3,727,551,103,157,659 distinct positions on empty input.
+Checks through first halt now cover 45,314,278,286,027,896 positions,
 some from calculated states with shared control. All four probe
-interiors in the final division passed. Of the 72,978 remaining
-gaps, 17 are in that division and 976 are in sample divisions.
+interiors passed in each of samples 0 and 1 and the final division.
+Of the 72,976 remaining gaps, 17 are in the final division and
+974 are in sample divisions, including 141 probe interiors.
 Grouped replay preserved the remaining word order without adding
 individual checks.
 
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
 return code 0, 207 axiom dependency lines, zero errors and zero
-`sorryAx`. This receipt precedes tranches 89 through 92. The headline
+`sorryAx`. This receipt precedes tranches 89 through 93. The headline
 theorem and [one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
-still lack a full verification receipt. The full 844-module check
+still lack a full verification receipt. The full 853-module check
 and the [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
 rebuild are pending. The [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf)
 is unchanged from `7da6eae82cfe`. Earlier status statements concern
@@ -516,6 +517,178 @@ was not run.
 | 9,996 `PairedProbeCut` | `ba41abc8b45720e181c74bf85517732f01158a964b2c0d70b22ba6c06dd01284` |
 | 143 `PairedProbeResume` | `7669ff6e788ebac0d55c98b4821ac8233473d4193e85ec443818f6a5ce29fcd4` |
 | 286 `PairedProbeResume` | `bcd8d4120809fc368dc975c19ce42013b6b0d288d11d0eb95d02cf69c6fb720b` |
+
+### Two completed interiors in sample 1
+
+The second [native run](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_div_gap.c)
+passed all 56 slices of probe 7. Together the 112 slices checked
+455,023,327,976 pairs of 8,192-bit pages, 1,400 additional pairs
+of 256-bit vectors and 19,867 additional bit pairs. Both intervals
+precede the two-term stop. The endpoints below are zero-based
+and the right endpoint is excluded.
+
+| Probe | Scan | Start | End | Positions |
+| ---: | --- | ---: | ---: | ---: |
+| 6 | Subtraction | 34373619056209474536383027369601 | 34373619056209476108948454661244 | 1,572,565,427,291,643 |
+| 7 | First rewind | 39801032591400444126453579239617 | 39801032591400446281439255105633 | 2,154,985,675,866,016 |
+
+The [full replay](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_replay.py)
+reconstructed both unions from the original prefix, windows, short
+gaps and native logs. At each stop it checked 1,568 first-probe
+and 336 later sample slices. Only first halt includes the 224
+final slices and four suffix records. The CLI measures additions
+since tranche 90. Subtracting tranche 92's cumulative 5,707,841,460,591,566
+and 10,833,262,672,440,743 respectively gives **3,727,551,103,157,659**
+new positions at either stop. The 59 division interiors now account
+for 34,539,335,352,755,556 checked positions through first halt.
+
+| Empty input | Two terms | First halt |
+| --- | ---: | ---: |
+| Distinct positions checked | 40,188,856,942,715,944 | 45,314,278,286,027,896 |
+| Missing positions | 3,256,448,121,114,689,218,439,037,414,883,488 | 54,806,021,878,359,603,221,385,203,299,809,989 |
+| Maximal gaps | 6,781 | 72,976 |
+| Row padding | 1,800 | 30,294 |
+| Probe interiors | 545 | 10,039 |
+| Between windows | 851 | 15,097 |
+| Outside arithmetic passes | 3,585 | 17,546 |
+| One run | 2,372 | 40,910 |
+| Two runs | 6 | 226 |
+| Three or more runs | 4,403 | 31,840 |
+| Runs summed over all gaps | 13,908,195,398,518,720,413 | 625,957,326,859,769,239,106 |
+| Runs in probe interiors | 856 | 46,826 |
+
+The order, frequency and run digests matched at both stops. All
+51,181 runs in 10,098 original interiors matched the grouped
+[scan replay](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_scan_interiors.py).
+The rebuilt result was byte-identical to the incremental result.
+Removing just the probe 6 line from the previous complement gave
+the intermediate file. Removing just probe 7 from that file gave
+the new stream. Its first 3,332,761 bytes are the two-term stream,
+out of 71,732,174 bytes through first halt.
+
+Of the 974 [sample gaps](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_sample_order.py),
+588 are padding, 245 lie between windows and 141 are probe
+interiors spanning 221,731,725,248,587,827 positions. Samples
+0 and 1 and the [final division](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_final_order.py)
+each have just 12 padding gaps and five between windows. The
+final division still has 131,991 tile runs and all 8,414 masks.
+There are 9,898 product interiors left. The first gap still starts
+at 10,774,942,793,723,948. Individual observation through halt
+remains open.
+
+The jobs overlapped. The full replay read the last log through a
+pipe after the native job exited successfully. Its time includes
+the wait. All listed jobs exited with code zero.
+
+| Job | Elapsed seconds | Peak RSS in KiB |
+| --- | ---: | ---: |
+| Probe 6 | 572.28 | 51,916 |
+| Probe 7 | 1,167.03 | 51,568 |
+| Incremental audit of both | 1.64 | 178,004 |
+| Full ordered replay | 1,153.12 | 313,860 |
+| 76 focused tests | 718.17 | 204,364 |
+| Five focused tests | 8.69 | 42,740 |
+| All cuts and driver predictions | 20.80 | 31,104 |
+
+| File or stream | SHA-256 including final line feed for text |
+| --- | --- |
+| Native executable | `3db0e7109f16d42b615bd0234f5c76a7ffb15efbdd3b085a38f0c9446c5fd680` |
+| Probe 7 log | `beb89818a8cb7ad504b03ce8a9d93f54e0a7300fe59fc63f3dd637cd3cce348e` |
+| Incremental audit log | `ed6e09e031a0c1fb1fb1f53f6e07cdb7784fbf2e402776441fecb7d00988853f` |
+| Full replay log | `ebc565e5c655d545046ead7331703854defbc4fbaeb308afc413435153c64dd9` |
+| First 6,781 ordered gaps | `34eae30142acd6051a60a294f01a772f0b0288dafd10a64cbd4a20732003822e` |
+| All 72,976 ordered gaps | `ced3273ad682b94ee88f0c92b08120484a456540011135f640c60776ac40c364` |
+
+### Reproduction and handoff for tranche 93
+
+From the [report directory](research/reports/2026-11-29-hasse-vertex-cover-fpt/), set `work` to a fresh private
+directory. Use `prev` for the [tranche 92 outputs](#reproduction-and-handoff-for-tranche-92).
+Its `later4.log` covers job 3. The two files below use the **starting**
+index in the new directory. Keep the [older inputs](#reproduction-and-handoff-for-tranche-91),
+including the original `ordered90`, the eight first-probe logs and the
+168 records called `later91`. The commands used Python 3.12.3 and
+GCC 13.3.0 on nibbles with assertions enabled.
+
+```bash
+set -eu
+ulimit -c 0
+export TMPDIR="$work"
+gcc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -o "$work/div" check_div_gap.c
+for i in 4 5; do
+  nice -n 10 python3 -B check_div_gaps.py "$work/div" --later \
+    --first "$i" --end "$((i+1))" --jobs 14 --parts 56 > "$work/later$i.log"
+done
+nice -n 10 python3 -B check_probe_resume.py "$prev/all.txt" \
+  "$work/later4.log" "$work/later5.log" --end 6 --save "$work/double.txt" > "$work/double.log"
+nice -n 10 python3 -B check_probe_replay.py "$ordered90" \
+  --first-logs "$log83" "$log84" "$log85" "$log86" "$log87" "$log88" "$log89" "$log90" \
+  --later-logs "$later91" "$prev/later4.log" "$work/later4.log" "$work/later5.log" --end 6 \
+  --final-logs "$prev/final.log" "$prev/scan2.log" "$prev/scan3.log" --final-end 4 \
+  --save "$work/replay.txt" > "$work/replay.log"
+cmp "$work/double.txt" "$work/replay.txt"
+sha256sum "$work/div" "$work/later4.log" "$work/later5.log" "$work/double.log" "$work/replay.log" "$work/replay.txt"
+head -n 6781 "$work/replay.txt" | sha256sum
+python3 -B check_final_order.py "$work/replay.txt" --end 4
+python3 -B - <<'PYTHON'
+from collections import Counter
+from hashlib import sha256
+from check_probe_resume import dispatch
+from check_probe_slices import predictions, restarts
+print(Counter(dispatch(p)[-1] for p in range(196)))
+for group in (predictions(), restarts(False), restarts(True)):
+    rows = list(group)
+    print(len(rows), sha256(("\n".join(rows)+"\n").encode()).hexdigest())
+PYTHON
+export HASSE_DIV_EXE="$work/div"
+nice -n 12 python3 -B check_verify_phases.py -v InputTests.test_source_scope_and_membership \
+  ReceiptTests.test_probe_inverse ReceiptTests.test_resume_logs \
+  ReceiptTests.test_resume_tapes ReceiptTests.test_probe_resume
+bash -n check.sh
+python3 -B check-time-bounds.py
+python3 -B check-machine.py
+git diff --check 2ef69adf5ae1
+```
+
+For the next job use `--later --first 6 --end 7`. This is probe
+9 in sample 2, the subtraction at
+$[50655859661782383306594682979649,50655859661782384296739861697126)$.
+Append the log in schedule order to both audits, with `--end 7`.
+The incremental audit starts from the same tranche 92 stream and
+the full audit still starts from `ordered90`. Use fresh save paths.
+
+Shell syntax and the static cost audit passed for 94 size bindings
+and fields, 229 definitions and 50 polynomial differences. The
+static source check covered **853 modules and three drivers**. It
+found no forbidden proof tokens outside comments and strings and
+counted 4,199 distinct axiom requests, including 1,637 public sample
+proofs. The nine new modules account for 20 requests. Two existing
+lemmas became public and were added to the audit.
+
+**No fresh Lean build, kernel replay, axiom audit or Lean execution
+ran on nibbles.** Half the physical RAM of 32,386,536 KiB is below
+the required 24 GiB cap. The coordinator's bakkie receipt at
+`9b4c7b7c517d` precedes tranches 89 through 93. Full verification
+of the headline theorem, the one-edge clocks and the new replay
+remains pending. On bakkie the coordinator should use a fresh
+output directory from the repository root.
+
+```bash
+HASSE_AFFINE_FULL=1 bash research/reports/2026-11-29-hasse-vertex-cover-fpt/check.sh --full "$work/objects"
+```
+
+Use `-M49152 -j2 --trust=0 -DwarningAsError=true`. Retain both
+971-input snapshots, logs, resource measurements, manifest and
+headline driver. The headline, halt and execution closures contain
+265, 437 and 711 modules. Require only `propext`, `Classical.choice`
+and `Quot.sound` in the axiom reports.
+
+The [paper source](preprints/hasse-vertex-cover-fpt/paper.tex) now reports
+59 division scans and the new totals. Its SHA-256 is
+`3fcb6d145b2f573db94b69fe11bcdae63d233ab02e9556f4ebc6a36d4d12c968`.
+The [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) is still the rebuild
+at `7da6eae82cfe`, with SHA-256
+`40eab44c57e742cfe3ce5d6d035761e586ea1378486206b9d0f085b52207ee34`.
+The coordinator's PDF rebuild on bakkie remains pending.
 
 ## Tranche 92 split division probes
 
