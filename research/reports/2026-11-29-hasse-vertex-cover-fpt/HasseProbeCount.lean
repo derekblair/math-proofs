@@ -34,6 +34,17 @@ private theorem lengths (p : ℕ × ℕ → Bool) (xs : Ranges) :
   | cons r xs ih =>
     cases test : p r <;> simp [List.filter_cons,test] <;> omega
 
+/-- Count the retained intervals for any selection specified by a
+distinct list. The list itself need not follow chronological order. -/
+theorem filtered_length {stop : ℕ} {xs ys : Ranges} (order : Spaced 0 stop xs)
+    (nd : ys.Nodup) (take : ℕ × ℕ → Bool) (eq : ∀ r, r ∈ xs.filter take ↔ r ∈ ys) :
+    (xs.filter fun r => !take r).length + ys.length = xs.length := by
+  have kept := (unique_ranges order).filter take
+  have size : (xs.filter take).length = ys.length := Nat.le_antisymm
+    (kept.length_le_of_subset fun {r} h => (eq r).mp h)
+    (nd.length_le_of_subset fun {r} h => (eq r).mpr h)
+  rw [← size,lengths]
+
 theorem remaining_length {stop prior n : ℕ} {xs : Ranges}
     (le : n ≤ 49) (old : count stop xs = some prior)
     (valid : ∀ r ∈ xs, r.1 ≤ r.2 ∧ r.2 ≤ stop)
