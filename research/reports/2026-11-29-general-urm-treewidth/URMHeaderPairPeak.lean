@@ -4,7 +4,7 @@ import URMHeaderBound
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Header
 open URMTreewidth Dense Linker Linker.Producer Linker.Allocation
 open Returns (Head)
-open Sequential.Serial.Ribbon.Spindle (cells)
+open Sequential.Serial.Ribbon
 
 /-- Retain the fifth tape through the outline stop and its own
 last read. Its peak then adds exactly the endpoint bit count,
@@ -24,8 +24,8 @@ theorem paired_peak {V : Type} [LinearOrder V] [Fintype V] (t B : ℕ)
       max g.length (Preorder.pending c * P)+P+other t q h u+e
     let obs := files t td.nodeCount q xs f h u g
     (∀ (i j : ℕ) (x : Head) (p : ℕ), Preorder.Motion.Path x p z.2.1 →
-      obs i j + cells x ≤ cap) ∧
-      obs td.nodeCount (2*y+1) + cells z.2.1 = cap := by
+      obs i j + Spindle.cells x ≤ cap) ∧
+      obs td.nodeCount (2*y+1) + Spindle.cells z.2.1 = cap := by
   intro q d c tail xs y P z e cap obs
   have route : Preorder.Endpoints.Route e z.2.1 z.2.2 := by
     dsimp only [e,z,q,xs]

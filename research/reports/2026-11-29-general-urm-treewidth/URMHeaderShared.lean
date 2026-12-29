@@ -2,7 +2,7 @@ import URMHeaderHandoffNamed
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Header
 open URMTreewidth Dense Linker Linker.Producer Linker.Allocation
-open Sequential.Serial.Ribbon.Spindle (cells)
+open Sequential.Serial.Ribbon
 variable {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V} {G : SimpleGraph V}
 
 /-- Everything retained from setup except the restored vertex word
@@ -26,12 +26,12 @@ theorem shared_setup (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     let old := oldSide y (vacantInput t B td a Q D f h u)
     let obs := files t td.nodeCount q xs f h u g
     let A := obs td.nodeCount (2*y.length+1)
-    (∀ i j, obs i j ≤ A) ∧ A = backing t td u g + cells w + (ds.length+old.length) := by
+    (∀ i j, obs i j ≤ A) ∧ A = backing t td u g + Spindle.cells w + (ds.length+old.length) := by
   intro q xs ds y w old obs A
   have result := setup_peak t q (Allocation.named td) ds f h u g
   have tr : (translate (Allocation.named td) (Allocation.blank (t+1) (Nat.log 2 q+1))).bits = y :=
     translate_root valid
-  have word : cells w = max (max h.length (q/2+1)) (Nat.log 2 q+1) :=
+  have word : Spindle.cells w = max (max h.length (q/2+1)) (Nat.log 2 q+1) :=
     (convert_eq q (KeyBits.tag t xs) f h u).2.2.2.2.2.1
   obtain ⟨_,_,le,eq⟩ := result
   rw [Allocation.named_nodes] at le eq

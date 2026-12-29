@@ -4,7 +4,7 @@ namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Fore
 open URMTreewidth Dense Linker Linker.Producer Linker.Allocation
 open Linker.Allocation.Preorder
 open Returns (Head)
-open Sequential.Serial.Ribbon.Spindle (cells)
+open Sequential.Serial.Ribbon
 open KeyBits (tag tag_length)
 variable {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V} {G : SimpleGraph V}
 
@@ -42,7 +42,7 @@ def Reused (t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 V))
   row.input = ds ∧ row.work = Control.charge o+10 ∧
     v.2 = edgeFile td.nodeCount (pairs o) ∧
     r.live = y ++ ds ∧ Motion.Path r (2*y.length) ⟨row.input,old⟩ ∧
-    cells r = cells ⟨ds,old⟩ ∧
+    Spindle.cells r = Spindle.cells ⟨ds,old⟩ ∧
     (∀ {α : Type} (ports : Control.Ports α) (z : α), Control.Fine.InputTrace ports o ds r.free z) ∧
     ∀ s, EdgeTape.TagClock.Tapes.link k t v.2.nodes n m (EdgeTape.TagClock.count q-m)
       x.2.1 v.2.source v.2.gates ⟨ds,old⟩ s =
@@ -51,6 +51,7 @@ def Reused (t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 V))
 
 theorem reused_named (valid : td.RootValid G t) (B : ℕ) (a : Input V) (Q D : Finset (Sym2 V))
     (f h u g : List Bool) : Reused t B td a Q D f h u g := by
+  delta Reused
   intro q k m n xs o y ds f₀ old r x v row
   have scan := scan_named valid B a Q D (spent t q xs f h u) g (convert (pack t q xs f).val h u).spare
     (convert_eq q (tag t xs) f h u).2.2.1

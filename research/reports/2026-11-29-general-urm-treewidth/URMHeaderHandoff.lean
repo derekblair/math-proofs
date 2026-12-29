@@ -6,7 +6,7 @@ namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Fore
 open URMTreewidth Linker Linker.Allocation Linker.Allocation.Preorder
 open Returns (Head)
 open OperandTape (vacate vacate_length)
-open Sequential.Serial.Ribbon.Spindle (cells turn)
+open Sequential.Serial.Ribbon
 open Sequential.Serial.Ribbon.Spindle.ForkStep.Turn (transfer transfer_eq)
 variable {t k : ℕ}
 
@@ -20,9 +20,9 @@ theorem turned_eq (c : NiceTD (Bus (k+1))) (r : Allocation.Bank (t+1) (k+1))
     let y := (translate c r).bits
     let f := (treeBits c).reverse ++ l
     turned r ⟨treeBits c ++ ds,l⟩ g = ⟨y ++ ds,vacate y.reverse f⟩ := by
-  simp only [turned,EdgeTape.capture_eq,drain_eq]
-  simp only [load_eq,drive_eq,complete]
-  simp only [Preorder.tapes,Preorder.encode,finishAt,transfer_eq,turn,
+  simp only [turned,EdgeTape.capture_eq,Preorder.drain_eq]
+  simp only [Preorder.load_eq,Preorder.drive_eq,Preorder.complete]
+  simp only [Preorder.tapes,Preorder.encode,Preorder.finishAt,transfer_eq,Spindle.turn,
     EdgeTape.pour_eq,List.reverse_reverse]
 
 /-- After the controller has read y, only the unused part of f
@@ -38,12 +38,12 @@ theorem pass_outline (o : Producer.Outline (t+1) k) (ds f : List Bool) :
     let y := Producer.outlineBits o
     let h : Head := ⟨y ++ ds,vacate y.reverse f⟩
     let z : Head := ⟨ds,oldSide y f⟩
-    Motion.Path h (2*y.length) z ∧ cells h = cells z ∧
+    Motion.Path h (2*y.length) z ∧ Spindle.cells h = Spindle.cells z ∧
       (∀ {α : Type} (ports : Control.Ports α) (v : α),
         Control.Fine.InputTrace ports o ds h.free v) := by
   intro y h z
   refine ⟨Control.Fine.read_bits y ds _,?_,fun {_} ports v => Control.Fine.input_trace ports o ds _ v⟩
-  simp only [cells,h,z,oldSide,List.length_append,List.length_reverse]
+  simp only [Spindle.cells,h,z,oldSide,List.length_append,List.length_reverse]
   omega
 
 /-- The bank turns the dense suffix onto a fresh head. Only the

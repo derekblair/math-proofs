@@ -50,6 +50,7 @@ def SharedBank (t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 V))
 theorem shared_bank (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     (Q D : Finset (Sym2 V)) (f h u g : List Bool) :
     SharedBank t B td a Q D f h u g := by
+  delta SharedBank
   intro k q m n H o xs w ds old es base obs top
   let A := obs td.nodeCount (2*(Producer.outlineBits o).length+1)
   have setup : (∀ i j, obs i j ≤ A) ∧
