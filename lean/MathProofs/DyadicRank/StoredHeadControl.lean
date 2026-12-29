@@ -1,4 +1,5 @@
 import MathProofs.DyadicRank.StoredHeadFamily
+import MathProofs.DyadicRank.FermatRec
 
 /-! Each internal node pays for two selectors, including nodes
 with an empty shore. Even their full count is linear in the order. -/
@@ -21,6 +22,7 @@ theorem controls_eq (f h : ℕ) : controls f h + 2*f = 2^h*(2*f) := by
 theorem choices_le (o : Order (Fin n)) (p : ℕ) :
     let h := depth o
     choices n p h ≤ 2*n*(2*decisionFee (precision n p (envelope n h)) p) := by
+  dsimp only
   rw [depth,Arena.length_eq]
   cases n with
   | zero => simp [choices,controls]

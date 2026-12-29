@@ -1,4 +1,4 @@
-import MathProofs.DyadicRank.StoredHeadSchedule
+import MathProofs.DyadicRank.StoredHeadGeneration
 import MathProofs.DyadicRank.StoredWordDelivery
 
 /-! The signed caller takes the same weights and output banks as
@@ -31,14 +31,14 @@ theorem deliver (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
       let ans := StoredTraffic.odd B r scratch (changing b M (Q*C) P l u) d prev j a
       reply N M w j a ans ∧
       ans.2 + paid n p B ≤ StoredPhysical.charge n M p Q C j l r (save n p (Q*C)) ∧
-      bill PrimeTable.direct B o N p z work ≤
-        reserve n (Arena.entries N) (depth o) p Q B z := by
+      generation PrimeTable.direct B o N p z work ≤
+        budget n (Arena.entries N) (depth o) p Q B z := by
   let B := WordSieve.bound n M p
   let b := oddBits 2 B
   dsimp only
   intro d hd r scratch hs prev a ha
   rw [family_eq hwork o p b]
   obtain ⟨hv,ht,_⟩ := StoredStream.deliver o hn w hm hw hi hr hp hb z d hd r scratch hs prev a ha
-  exact ⟨hv,ht,bill_bound PrimeTable.direct B o hn hr hp hb hwork z⟩
+  exact ⟨hv,ht,generation_bound PrimeTable.direct B o hn hr hp hb hwork z⟩
 
 end DyadicRank.StoredHead
