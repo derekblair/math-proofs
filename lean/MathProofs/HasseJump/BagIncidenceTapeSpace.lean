@@ -50,7 +50,7 @@ theorem tick_size (P : Poset) (m : Saved) (s : State) :
     split
     · rename_i h
       have cap : j.1 ≤ P.code.N+1 :=
-        of_decide_eq_true (Bool.and_eq_true.mp (Bool.and_eq_true.mp (Bool.and_eq_true.mp h).1).1).2
+        of_decide_eq_true (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp h).1).1).2
       have tag := csize_bool_le false
       simp only [csize_prod,csize_cons,csize_nat,growth]
       omega
