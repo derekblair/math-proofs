@@ -22,6 +22,20 @@ def predictSplit (cut z : ℕ) (tail : List ℕ) (i : ℕ) :=
 variable {I : Input} {keep : ℕ → Bool} {p : Recorder I keep} {a : Passage p}
   {lo cut hi fuel z : ℕ} {tail : List ℕ}
 
+theorem split_word {i : ℕ} (start : lo ≤ cut) (len : tail.length = hi-cut)
+    (left : lo ≤ i) (right : i < hi) :
+    (List.replicate (cut-lo) z ++ tail)[i-lo]? = some (predictSplit cut z tail i) := by
+  rw [predictSplit]
+  split
+  · rename_i before
+    have lt : i-lo < cut-lo := by omega
+    rw [List.getElem?_append_left (by rw [List.length_replicate]; exact lt),
+      List.getElem?_replicate_of_lt lt]
+  · rename_i after
+    have lt : i-cut < tail.length := by omega
+    rw [List.getElem?_append_right (by rw [List.length_replicate]; omega),
+      List.length_replicate,show i-lo-(cut-lo) = i-cut by omega,List.getElem?_eq_getElem lt] <;> rfl
+
 /-- Neither a shortened log nor a suffix with the right histogram
 in the wrong order can satisfy the compact comparison. -/
 theorem split_spec (ok : readGap p lo hi fuel = some a)
@@ -35,16 +49,8 @@ theorem split_spec (ok : readGap p lo hi fuel = some a)
   intro i left right
   have word := step (i-lo) (by omega)
   rw [eq,mixed_words,Nat.add_sub_of_le left] at word
-  rw [← word,predictSplit]
-  split
-  · rename_i before
-    have lt : i-lo < cut-lo := by omega
-    rw [List.getElem?_append_left (by rw [List.length_replicate]; exact lt),
-      List.getElem?_replicate_of_lt lt]
-  · rename_i after
-    have lt : i-cut < tail.length := by omega
-    rw [List.getElem?_append_right (by rw [List.length_replicate]; omega),
-      List.length_replicate,show i-lo-(cut-lo) = i-cut by omega,List.getElem?_eq_getElem lt] <;> rfl
+  rw [← word]
+  exact split_word mid.1 len left right
 
 /-- This includes the empty suffix and permits repeated cuts.
 No claim about a native process is used in the implication. -/

@@ -534,6 +534,8 @@ import HasseLaterProbes
 import HasseInteriorPackets
 import HasseProbeBits
 import HasseCanonicalRuns
+import HasseFinalLedger
+import HassePacketInterior
 import HasseFinalProbes
 import HasseSplitInterior
 import HasseWidthMatch
@@ -1055,6 +1057,8 @@ open Lean
     `HasseInteriorPackets,
     `HasseProbeBits,
     `HasseCanonicalRuns,
+    `HasseFinalLedger,
+    `HassePacketInterior,
     `HasseFinalProbes,
     `HasseSplitInterior,
     `HasseWidthMatch,
@@ -5479,3 +5483,10 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.FinalScan.monotone
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.FinalScan.schedule
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.FinalScan.checks
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets.matched
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets.mixed_check
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Interior.split_word
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.FinalScan.volumes
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.FinalScan.same_set
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.FinalScan.accepted
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.FinalScan.retain
