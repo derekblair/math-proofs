@@ -15,19 +15,22 @@ theorem save_last (n : ℕ) (a : Head) (stop : n/2 = 0) :
   rcases e with rfl | rfl <;>
     simp [save,Setup.word,digits,List.ofFn_succ,placed_one]
 
+theorem width_more (n : ℕ) (go : n/2 ≠ 0) :
+    Nat.log 2 n + 1 = (Nat.log 2 (n/2) + 1) + 1 := by
+  cases n with
+  | zero => omega
+  | succ n =>
+    simpa only [digitsNeeded,if_neg go,if_neg (Nat.succ_ne_zero n)] using halve_digits n
+
+theorem word_more (n : ℕ) (go : n/2 ≠ 0) :
+    (Setup.word n).live = decide (n%2 = 1) :: (Setup.word (n/2)).live := by
+  unfold Setup.word
+  rw [width_more n go]
+  simp only [digits,List.ofFn_succ,Fin.cases_zero,Fin.cases_succ]
+
 theorem save_more (n : ℕ) (a : Head) (go : n/2 ≠ 0) :
     save n a = save (n/2) (putBit (decide (n%2 = 1)) a) := by
-  have width : Nat.log 2 n + 1 = (Nat.log 2 (n/2) + 1) + 1 := by
-    cases n with
-    | zero => omega
-    | succ n =>
-      simpa only [digitsNeeded,if_neg go,if_neg (Nat.succ_ne_zero n)] using halve_digits n
-  have equation : (Setup.word n).live =
-      decide (n%2 = 1) :: (Setup.word (n/2)).live := by
-    unfold Setup.word
-    rw [width]
-    simp only [digits,List.ofFn_succ,Fin.cases_zero,Fin.cases_succ]
-  simp only [save,equation,List.reverse_cons,placed_one,placed_append]
+  simp only [save,word_more n go,List.reverse_cons,placed_one,placed_append]
 
 theorem save_size (n : ℕ) (a : Head) :
     let z := save n a
@@ -41,5 +44,7 @@ theorem save_size (n : ℕ) (a : Head) :
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Header
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Header.save_last
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Header.width_more
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Header.word_more
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Header.save_more
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Header.save_size
