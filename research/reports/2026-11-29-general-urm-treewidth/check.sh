@@ -1141,6 +1141,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMHeaderDigits \
         URMHeaderReuse \
         URMHeaderPath \
+        URMHeaderRoute \
+        URMHeaderPrefix \
         URMDirectSourceBinary \
         URMDirectSource \
         URMDirectSourceSpace \
