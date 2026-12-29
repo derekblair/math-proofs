@@ -1180,6 +1180,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMHeaderPairPeak \
         URMHeaderLink \
         URMHeaderPairLink \
+        URMHeaderEdgeScan \
+        URMHeaderEdgeLink \
         URMDirectSettlement \
         URMDirectSettlementPause \
         URMDirectSettlementDrive \
