@@ -4595,12 +4595,106 @@ writer bill and the larger controller sample. The same
 ceiling plus the incoming input free length bounds this
 sum. Add $F_0$ separately for dirty writer heads.
 
-The sweep still uses supplied tables. Direct production needs
-the unary prefix and typed dimensions. Parsing the named tree,
-bank lookup and update, preserving addresses and banks across
-calls, obtaining the binary count, typed labels and their stack,
-slot and word decoding, endpoint lists, trial continuations and
-some copy routing remain open. Global peak storage still needs
+### From marker heads through the named input (PARTIAL, Lean UNVERIFIED)
+
+The [source run](URMDirectSource.lean) takes bare named bits
+and two unary marker heads. Let $t$ count the width marks,
+$q$ the vertex marks, $b=t+1$ and $v=1+\lfloor\log_2 q\rfloor$
+with $v=1$ at zero. The width [pass](URMDirectSourceTag.lean)
+writes a zero then turns the marks onto the bare string.
+Splitting it returns the same bits. Incoming free length $f$
+becomes $h=b+\max(f-b,0)=\max(f,b)$ after the split.
+Fork the vertex marks, saving one copy for fuel. Put a stop
+after the other copy. With $n$ ones and $k\ge n$ fuel marks,
+the [binary conversion](URMDirectSourceBinary.lean) costs
+$$
+M(k,0)=3k+4,\qquad
+M(k,n)=3(n+1)+2\lfloor n/2\rfloor+10+M(k-1,\lfloor n/2\rfloor)
+$$
+in the positive case for the second equation. Consume one
+fuel mark at each halving and push the parity bit. Discard
+the unused fuel. Induction gives $M(k,n)\le3k+20n+4$. At
+zero seed a false bit for $\sigma=3$, otherwise $\sigma=1$.
+A reversal produces the count in little-endian order. Together
+the two sources cost
+$$
+S=(5t+3)+(18q+3)+(5q+3)+\sigma+M(q,q)+(5v+1)\le64(t+q+1).
+$$
+The [source samples](URMDirectSourceSpace.lean) fit
+$L+f+2t+11q+5$ for bare length $L$.
+
+[Scan](URMPreorderStep.lean) the named preorder directly.
+Four heads hold the unread input, reversed output, active
+bank and pending banks. Write $P=b(1+v)$ for the width of
+a [bank](URMPreorderBank.lean). A row holds its live flag
+and name. Initialize the [active head](URMPreorderDevice.lean)
+for $2P$. At each node pop and decode it, use the grouped
+bank gates and overwrite the vacated cells, for $5P$ besides
+the gates. Emit the header and [addresses](URMPreorderBits.lean)
+as they are read or found, followed at edges by both names.
+A miss pushes a one. A hit or exhaustion pushes a zero.
+At a join save the bank for $2P$ before going left. A leaf
+restores a waiting bank for $3P$ or stops on an empty stack.
+The active head receives a blank at the end.
+
+The [prefix induction](URMPreorderPrefix.lean) allows
+arbitrary caller frames and suffixes. Each subtree returns
+through its last leaf, so the left subtree restores the
+parent bank just as the right subtree becomes readable.
+The input free side starts with the reversed consumed bits.
+For $X$ named bits, $Y$ outline bits, $N$ nodes and $U$
+joins, [one final turn](URMPreorderTurn.lean) onto this
+spent input yields the old slotted string and dense suffix.
+The work through the turn is
+$$
+2X+N+G+4J+7Y+C+5UP+2P+5NP+1.
+$$
+Let $r$ be zero at a leaf, unchanged at a unary node and
+$\max(1+r_L,r_R)$ at a join. The saved head ends empty
+with $\max(g,rP)$ stale cells from initial free length $g$.
+The [four-head peak](URMPreorderFile.lean) is
+$$
+P+Y+D+\max(X+h,Y)+\max(g,rP)
+$$
+with dense length $D$. Each [node case](URMPreorderActions.lean)
+admits [paths](URMPreorderTracks.lean) of pushes and pops
+for all heads at two units per move. Since extent cannot
+decrease, even [independent pauses](URMPreorderInterior.lean)
+within those paths fit the next boundary. The [solver check](URMDirectFrontMotion.lean)
+bounds their paid work by delivery and their space, including
+the register allowance, by a particular setup observation.
+
+[Use the split remainder](URMDirectFront.lean) for this
+scan, fork the generated count word for the clock and
+[link](URMDirectFrontLink.lean) the returned archive and
+suffix. Both [walks](URMDecisionFront.lean) give the same
+halt state and grouped count $j+2N$. The new delivery charge
+already pays for the allocator dispatches. Extend the degree
+in $K$ for the [polynomial reserve](URMPreorderNamed.lean)
+$F=NP+P+(3P+2b+2v)$. The last term allows old and new banks,
+a serialization register, both addresses and both name words.
+Subtracting $A=X+G+J+Y$ from delivery leaves
+$X+N+3J+6Y+C+5UP+1+2P+5NP\le7A+N+10F+1$.
+With $N+q\le L\le K$ and $b\le K$, the [joint estimate](URMDecisionCombined.lean)
+uses
+$$
+455K+7K+K+10K+1+128K+18(K+1)+3=619K+22.
+$$
+[Sum](URMDirectFrontSpace.lean) source, split, allocator with
+registers and endpoint fork even at independent pauses for
+$3L+3f+g+7b+15q+9+2A+F\le28K+9+3f+g$. Including the
+[earlier samples](URMDecisionFrontSpace.lean) gives
+$513K+32+4f+g$. The [solver](URMDecisionSolver.lean) still
+uses ten additional degrees before external free lengths,
+including a separate $F_0$ for dirty writer heads.
+
+The sweep still uses supplied tables. Direct production assumes
+typed dimensions and layouts and two marker sources. Generating
+them from an external encoding, implementing grouped halving,
+decoders, bank comparisons and switches, scheduling their wires,
+typed labels and their stack, other slot and word decoding,
+endpoint lists, trial continuations and some copy routing remain
+open. Global peak storage still needs
 bounds for other frame interiors, guards, filtering, shared
 scratch and the internal operations of the plain pile consumer.
 
@@ -4631,7 +4725,8 @@ payloads, serial admission from fetched packets and selected
 storage for the table sweep. It also describes the direct
 traversal, waiting transfers, guard reloads, bounded control steps,
 writer settlements, nested emission and reuse, slot output,
-endpoint clock preparation and combined storage samples.
+endpoint clock preparation, generation from markers, the
+four-head scan, interior pauses and combined storage samples.
 Fresh Lean verification and a PDF rebuild are pending with the coordinator on bakkie.
 
 ## 6. Checks and limits
@@ -4662,7 +4757,7 @@ tables and tables with distinguishable rows.
 | Endpoint clock | 561 |
 | Controller excluding clients | 9,960 |
 | Grouped dispatch count | 258 |
-| Total for these observations | 8,065,433,039 |
+| Total with two-turn setup | 8,065,433,039 |
 
 The [controller](urm-control-audit.py) consumed 726 outline
 bits and used at most 169 stack bits. The 1,788 outer forks
@@ -4711,9 +4806,41 @@ The replay shares the interpreter and reuses each fixture's
 streams across requests. Running the controller once per
 fixture reproduced these outcomes with 156 dispatches, 5,249
 local units and 15,744 units for 298 outer tag forks. The
-new setup took 8,957 units in place of 3,862 for allocation.
+two-turn setup took 8,957 units in place of 3,862 for allocation.
 It preserved every answer and probe. This count of dispatches belongs to nine
 builds. The 140 interpreter transitions belong to 26 requests.
+
+The [source replay](urm-source-audit.py) exercised 17,577
+prefix placements and splits with 58,218 overwrites. For 267
+counts through 2,049 it took 1,907 halving passes and 46,654
+pushes for 1,519,256 units. The [one-turn comparison](urm-preorder-audit.py)
+checked 1,023 buses and 166 normalized trees with 2,188 nodes
+for 690,120 units. In 1,944 further cases it visited 42,282
+nodes with 7,290 joins and saved 71,280 bits. Each of 2,673
+nested saves differed from the preceding pending frame. The
+maximum depth was eight. The measured four-head peak matched
+the formula, including all 1,728 cases with initial stale cells.
+
+| One-turn setup | 13 fixtures | 9 named builds |
+|---|---:|---:|
+| Nodes and joins | 129 and 4 | 78 and 4 |
+| Named prefix and outline bits | 666 and 726 | 398 and 388 |
+| Saved bits at joins | 36 | 32 |
+| Active bank units included in delivery | 6,526 | 3,044 |
+| Delivery through the turn | 22,316 | 10,301 |
+| Width and count sources | 154 + 1,843 | 67 + 1,171 |
+| Endpoint fork | 561 | 387 |
+| Setup units | 24,874 | 11,926 |
+| Peak cells on the four heads | 388 | 222 |
+| Maximum with the clock sample added | 400 | 234 |
+
+Replacing the two-turn setup in the first table by 24,874
+gives 8,065,438,894 units on the 13 fixtures. On the nine
+builds the 624 expanded steps reproduced the 156 dispatches.
+The description and program lengths, answers, probes and
+rejections agreed again. These checks reuse earlier circuits
+and the interpreter. The two peak rows omit register allowances
+and other storage.
 
 The [head replay](urm-reload-audit.py) exercised 5,760 synthetic
 forks and 66,382 producer forks on 570 sources. The latter used

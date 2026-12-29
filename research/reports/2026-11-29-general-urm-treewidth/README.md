@@ -2549,6 +2549,70 @@ the live settlement sum and released writer bill, and the
 larger controller sample. The space estimate adds the input
 free length. Add $F_0$ separately for dirty writer heads.
 
+### Reading named preorder on four heads (PARTIAL, Lean UNVERIFIED)
+
+Start with the bare named bits of length $L$, free length $f$,
+and separate heads of $t$ and $q$ markers, where $q$ counts
+vertices. Let $b=t+1$ and $v=\lfloor\log_2 q\rfloor+1$, with
+$v=1$ at zero. [Prepend](URMDirectSourceTag.lean) a stop
+and the $t$ marks, then split. The original bits return
+with free length $h=\max(f,b)$. [Fork and halve](URMDirectSourceBinary.lean)
+the vertex marks, keeping one copy for fuel. Turn the parity
+bits into the little-endian word, with a single zero at zero.
+[Both sources](URMDirectSource.lean) cost at most $64(t+q+1)$.
+Their [sampled space](URMDirectSourceSpace.lean) fits
+$L+f+2t+11q+5$.
+
+Feed the split head to a [preorder scan](URMPreorderStep.lean).
+It reads the header and names, emitting the header,
+[slot addresses](URMPreorderBits.lean) and any edge words
+onto a reversed outline. Emit each miss as a one and finish
+each address with a zero. No address survives a descent.
+A [bank](URMPreorderBank.lean) has $P=b(1+v)$ bits for
+the flags and names. At a join save the current bank before
+descending left. At a leaf restore the most recent saved bank
+and resume on the unread input, or halt if the stack is empty.
+The [prefix invariant](URMPreorderPrefix.lean) allows any
+caller stack and suffix. The last leaf performs the return.
+The [active bank](URMPreorderDevice.lean) has its own head.
+Load a blank for $2P$ and pop, decode and rewrite all rows
+for $5P$ per node, including the final blank.
+
+Let $X,Y,D$ be the named prefix, outline and dense suffix
+lengths. Write $U$ for the number of joins. After $N$ node
+dispatches [turn](URMPreorderTurn.lean) the outline once
+onto the spent input. With $G$ gates, $J$ probes and $C$
+addresses, the [work through delivery](URMPreorderNamed.lean) is
+$$
+2X+N+G+4J+7Y+C+5UP+2P+5NP+1 .
+$$
+For initial saved free length $g$, let $r$ count the most
+pending right siblings. It is zero at leaves, unchanged at
+unary nodes and $\max(1+r_L,r_R)$ at joins. The [four heads](URMPreorderFile.lean)
+peak at $P+Y+D+\max(X+h,Y)+\max(g,rP)$. This includes
+overwritten and stale cells. Each [dispatch](URMPreorderTracks.lean)
+pays for a [path of single-bit operations](URMPreorderMotion.lean)
+on each head. [Pause independently](URMPreorderInterior.lean)
+on the four paths. The next boundary covers these extents,
+since no remaining push or pop can decrease them.
+
+The [direct run](URMDirectFront.lean) forks the generated word
+for the endpoint clock and starts the expanded controller.
+The [linker](URMDirectFrontLink.lean) takes the resulting
+archive and suffix. Either [walk](URMDecisionFront.lean) keeps
+the answer and grouped count $j+2N$. The charge above includes
+the $N$ allocator dispatches. Increase the common degree for
+$K$ to cover $F=NP+P+(3P+2b+2v)$, including registers for
+the old and new bank, serialization, two addresses and two
+names. Above allocation $A=X+G+J+Y$, delivery adds at most
+$7A+N+10F+1$. Including sources and clock gives at most
+$619K+22$ work. The [source, split, allocator and clock samples](URMDirectFrontSpace.lean)
+fit $28K+9+3f+g$. [Retain the earlier samples](URMDecisionFrontSpace.lean)
+as well for $513K+32+4f+g$. The input appears four times.
+The [solver](URMDecisionSolver.lean) still uses ten additional
+degrees before external free lengths. Allow $F_0$ separately
+for dirty writer heads.
+
 ### Selector actions and storage inside a solve (PARTIAL, Lean UNVERIFIED)
 
 Return to the file notation, with $m$ edges, bank length $A=md$,
@@ -2592,13 +2656,13 @@ the square of that price.
 
 The full bit-time proof remains **written only**. These estimates
 cover the specified heads. Global peak storage remains open.
-The storage observer uses supplied tables. The direct producer
-still takes the unary prefix and typed dimensions. It needs a
-physical parser, slot bank access and updates, storage for
-addresses and banks during recursion, and a source for the
-binary vertex count. Typed label stacks, field decoding,
-endpoint lists and trial
-continuations remain. The estimates omit parts of frame transfers,
+The storage observer uses supplied tables. Direct production
+assumes marker heads and typed dimensions and layouts. Deriving
+those markers from an external encoding, implementing the grouped
+halving, bank decoding, comparisons and switches, and scheduling
+their wires remain open. Typed label stacks, other field decoding,
+endpoint lists and trial continuations remain. The estimates omit
+parts of frame transfers,
 guard and filter scratch, the interior of the plain pile
 consumer, routing of copies and the remaining call stacks.
 A unit per candidate visit leaves work unmeasured. Other open costs include
@@ -2627,7 +2691,8 @@ of the fields, the filtered sweep and selected storage with
 all supplied tables retained. It also describes the direct
 producer, waiting transfers, guard reloads, return controller,
 writer settlements, nested writer reuse, slot output, clock
-setup and combined observations.
+setup, marker sources, the four-head scan, pauses within
+bank transfers and combined observations.
 The coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending
 with the coordinator on bakkie.
@@ -2654,6 +2719,26 @@ for the turns and adding 561 for the clock gives 19,019
 for setup and 8,065,433,039 overall. On the nine named
 builds the same passes took 8,957 setup units and left the
 answers and exclusion probes unchanged.
+
+The [marker replay](urm-source-audit.py) compared 17,577
+prefix placements and splits, including 17,298 with stale
+cells. It checked 267 counts through 2,049 in 1,907 halving
+passes. The [four-head replay](urm-preorder-audit.py) checked
+1,023 address buses and 166 normalized trees. A further
+1,944 cases covered 7,290 joins with up to eight pending
+siblings. All 2,673 nested saves in this set changed the
+bank. The peak formula matched in every case, including
+1,728 with stale cells.
+
+On the 13 fixtures the one-turn run used 22,316 units for
+delivery, including 6,526 for the active bank, plus 1,997 for
+the sources and 561 for the clock. Replacing the earlier
+19,019 by 24,874 gives 8,065,438,894 overall. On nine named
+builds setup became $10{,}301+1{,}238+387=11{,}926$. The
+four heads peaked at 388 and 222 cells respectively. Eleven
+rank and unrank round trips, 40 exclusion probes and four
+rejections agreed with enumeration. These finite comparisons
+share the earlier Python circuits and interpreter.
 
 The [settlement replay](urm-settlement-audit.py) exercised 837
 double joins and 4,185 closes. It compared five transfers per
