@@ -1141,6 +1141,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDirectFront \
         URMDirectFrontLink \
         URMDirectFrontSpace \
+        URMDirectFrontMotion \
         URMDirectSettlement \
         URMDirectSettlementPause \
         URMDirectSettlementDrive \
