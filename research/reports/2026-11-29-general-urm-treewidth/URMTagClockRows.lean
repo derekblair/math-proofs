@@ -23,12 +23,15 @@ theorem rows_eq (n : ℕ) (fit : n < 2^d) (x : Bus d) (s : List Bool) (p : ℕ) 
       ((packed (countWords n x).value).reverse ++ s,p+meter d n (count n)) := by
   induction n generalizing x s p with
   | zero =>
-    rw [rows,dif_neg (by rw [down_zero]; decide)]
+    have stop : (down (digits d 0)).value.2 ≠ true := by rw [down_zero]; decide
+    rw [rows]
+    simp only [dif_neg stop,if_neg stop]
     simp [packed,countWords,words,triangle,meter,count,add_assoc]
   | succ n ih =>
     have pass := congrArg Prod.snd (down_succ fit)
     change (down (digits d (n+1))).value.2 = true at pass
-    rw [rows,dif_pos pass]
+    rw [rows]
+    simp only [dif_pos pass,if_pos pass]
     simp only [row_eq (n+1) fit,down_succ fit,up_eq,ih (by omega),
       countWords,packed_cons,List.reverse_append,List.append_assoc,meter,count]
     <;> congr 1 <;> ring

@@ -16,12 +16,15 @@ theorem row_eq (n : ℕ) (fit : n < 2^d) (x y : Bus d) (s : List Bool) (p : ℕ)
       ((stripe x (countWords n y).value).reverse ++ s,p+n*perPair d+(price d+1)) := by
   induction n generalizing y s p with
   | zero =>
-    rw [row,dif_neg (by rw [down_zero]; decide)]
+    have stop : (down (digits d 0)).value.2 ≠ true := by rw [down_zero]; decide
+    rw [row]
+    simp only [dif_neg stop,if_neg stop]
     simp [stripe,countWords,words,add_assoc]
   | succ n ih =>
     have pass := congrArg Prod.snd (down_succ fit)
     change (down (digits d (n+1))).value.2 = true at pass
-    rw [row,dif_pos pass]
+    rw [row]
+    simp only [dif_pos pass,if_pos pass]
     simp only [down_succ fit,up_eq,send_eq,List.length_ofFn,ih (by omega),
       countWords,stripe,List.map_cons,words,List.flatMap_cons,
       List.reverse_append,List.append_assoc,perPair]

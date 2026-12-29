@@ -32,9 +32,10 @@ theorem falls (r : Bus d) (h : (down r).value.2 = true) :
 /-- Push only the current pair. The two counters are independent:
 the remaining length decrements, the right endpoint increments. -/
 def row (r x y : Bus d) (s : List Bool) (p : ℕ) : List Bool × ℕ :=
-  if h : (down r).value.2 = true then
+  let a := down r
+  if h : a.value.2 = true then
     let z := send (List.ofFn (concatenate x y)) s
-    row (down r).value.1 x (up y) z.1 (p+price d+1+z.2+price d)
+    row a.value.1 x (up y) z.1 (p+price d+1+z.2+price d)
   else (s,p+price d+1)
 termination_by number d r
 decreasing_by exact falls r h
@@ -42,9 +43,10 @@ decreasing_by exact falls r h
 /-- Start each row with the previous length and with equal
 endpoints. The decremented length belongs to the next row. -/
 def rows (r x : Bus d) (s : List Bool) (p : ℕ) : List Bool × ℕ :=
-  if h : (down r).value.2 = true then
+  let a := down r
+  if h : a.value.2 = true then
     let z := row r x x s (p+price d+1)
-    rows (down r).value.1 (up x) z.1 (z.2+price d)
+    rows a.value.1 (up x) z.1 (z.2+price d)
   else (s,p+price d+1)
 termination_by number d r
 decreasing_by exact falls r h
