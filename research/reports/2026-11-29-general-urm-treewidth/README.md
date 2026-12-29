@@ -2662,7 +2662,30 @@ additional. With the register allowance the peak fits
 $14K+6+f+h+u+g$. [Keeping earlier observations](URMDecisionHeaderSpace.lean)
 gives $500K+30+2f+h+u+g$. Both [walks](URMDecisionHeaderPrice.lean)
 keep the same halt state and $j+2N$ grouped steps. The measured
-work fits $511K+38$. [Three more degrees](URMDecisionHeaderDegree.lean)
+work fits $479K+38$ since the diagonal dense records give
+$N+6q\le L\le K$.
+
+### Feeding the linker from a fifth tape (PARTIAL, Lean UNVERIFIED)
+
+At each edge [share the two names](URMEndpointEvents.lean)
+sent to the reversed outline with an [extra tape](URMEndpointTape.lean).
+The grouped model assumes fan-out. With $s_E$ introductions
+this writes $E=2vs_E\le X$ bits. [Pop](URMEndpointRead.lean)
+one reversed record at a time, prepending the bits. Decode
+the two words and prepend their pair. The [result](URMEndpointSupply.lean)
+has the original preorder and orientation. Its [motion](URMEndpointPath.lean)
+costs $4E$. Add $E$ for decoding and $s_E+1$ empty tests,
+giving at most $6L+1$ units even at zero records.
+The [two outputs](URMHeaderPairs.lean) now feed the controller
+and the [linker](URMHeaderPairLink.lean) without extracting
+pairs from the final label. The list itself remains typed.
+
+Retain the spent tape for [exactly $E$ additional cells](URMHeaderPairPeak.lean)
+at the setup peak and allow $2v$ bits for the field register.
+The [paired walks](URMDecisionPairs.lean) preserve both halt
+results. Their measured work fits $485K+39\le511K+38$
+and their observation sum fits $503K+32+2f+h+u+g$.
+[Three more degrees](URMDecisionHeaderDegree.lean)
 suffice for this [route](URMDecisionHeader.lean) before external
 free lengths. The [joint solver](URMDecisionSolver.lean) keeps
 ten to cover the other routes.
@@ -2715,7 +2738,7 @@ assumes typed dimensions and layouts. The single-file route
 requires the stated unary encoding, weight-width marks and the
 query data. Implementing the grouped bank decoder, comparisons
 and switches, and scheduling their wires remain open. Typed label stacks, other field decoding,
-endpoint lists and trial continuations remain. The estimates omit
+decoded endpoint lists and trial continuations remain. The estimates omit
 parts of frame transfers,
 guard and filter scratch, the interior of the plain pile
 consumer, routing of copies and the remaining call stacks.
@@ -2808,6 +2831,14 @@ and 11,122 setup units respectively. Their retained setup tapes
 peaked at 413 and 250 cells, or 461 and 284 including registers.
 Both sets passed the stopping checks. The answers, probes and
 rejections again agreed with enumeration on the nine builds.
+
+The [endpoint replay](urm-endpoint-audit.py) recovered 550
+pairs from 3,612 bits on 166 trees. The meter charged 18,776
+units, with at most 160 tape cells. The same replay substituted
+the decoded pairs in all 13 fixtures and nine builds, adding
+637 and 362 units respectively. The five allocator heads
+peaked at 413 and 241 cells. The 26 requests still agreed with
+enumeration.
 
 The [settlement replay](urm-settlement-audit.py) exercised 837
 double joins and 4,185 closes. It compared five transfers per

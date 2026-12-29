@@ -4758,11 +4758,43 @@ $L+4b+6(q+1)+2A+F+f+h+u+g\le14K+6+f+h+u+g$.
 [Adding](URMDecisionHeaderSpace.lean) the earlier observations
 from free length $q+1+f$ gives $500K+30+2f+h+u+g$.
 The [two walks](URMDecisionHeaderPrice.lean) retain the
-answer and dispatch count. Since $N+q\le K$, their bills
-each fit
+answer and dispatch count. Each vertex has a dense diagonal
+record of at least six bits. Thus $N+6q\le L\le K$ and the
+measured work through either walk satisfies
 $$
-455K+7K+N+10K+1+21q+16+18(K+1)+3 \le 511K+38.
+455K+7K+N+10K+1+21q+16+18(q+1)+3 \le 479K+38.
 $$
+
+### Preorder endpoint output (PARTIAL, Lean UNVERIFIED)
+
+For each edge dispatch, [the bits](URMEndpointEvents.lean)
+sent from the two name registers to the reversed outline
+also go to a [fifth tape](URMEndpointTape.lean). This charge
+assumes fan-out from those registers. A join emits its left
+stream and then its right stream even when the saved bank is
+dirty on return. For $s_E$ introductions, the tape holds
+$E=2vs_E$ bits in reverse order. They occupy disjoint fields
+of the named prefix, so $E\le X$.
+
+Until empty, [pop a record](URMEndpointRead.lean) into a
+register by prepending, decode both words, then prepend
+the pair to the result. More generally, a reversed stream
+above an arbitrary live suffix and free list transfers the
+forward stream onto that free list. Its pairs go before any
+previous accumulator. The [combined pass](URMEndpointSupply.lean)
+preserves outline delivery and returns the pairs in introduction
+order, with their original orientations. The [motion](URMEndpointPath.lean)
+uses $2E$ units each for writes and reads. Add $E$ for the
+two decodes per record and $s_E+1$ for the loop tests. This
+costs at most $6L+1$, with one unit at zero records.
+
+The [scan](URMHeaderPairs.lean) supplies the [linker](URMHeaderPairLink.lean)
+with the recovered list. Retaining its spent tape adds
+[exactly $E$ cells](URMHeaderPairPeak.lean) to the setup
+peak. With a further $2v$ for the record register the sum
+of observations fits $503K+32+2f+h+u+g$. Both [paired
+walks](URMDecisionPairs.lean) preserve the same halt and
+$j+2N$ steps within $485K+39\le511K+38$ measured units.
 Each extra degree multiplies $K$ by at least eight, and $K\ge64$.
 Thus [three degrees](URMDecisionHeaderDegree.lean) suffice
 for [this route](URMDecisionHeader.lean) before external
@@ -4773,7 +4805,8 @@ typed dimensions and layouts. The new encoding requires correctly
 formed unary fields, separate weight-width marks and query data.
 The grouped decoders, bank comparisons and switches, wire scheduling,
 typed labels and their stack, other slot and word decoding,
-endpoint lists, trial continuations and some copy routing remain
+storage and access for the decoded endpoint list, trial continuations
+and some copy routing remain
 open. Global peak storage still needs
 bounds for other frame interiors, guards, filtering, shared
 scratch and the internal operations of the plain pile consumer.
@@ -4953,6 +4986,22 @@ nine builds again gave 624 expanded steps, with 140 interpreter
 transitions across the 26 requests. Eleven round trips, forty
 probes and four rejections agreed with enumeration. These checks
 reuse the grouped circuits and interpreter.
+
+The [endpoint replay](urm-endpoint-audit.py) tapped the
+actual name pops of the preorder machine. It checked against
+an independent recursive parse and substituted the recovered
+pairs for the producer's list on all 22 downstream cases.
+
+| Input | Pairs | Descending | Empty tapes | Bits | Extra units | Tape peak | Five allocator heads |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 166 normalized trees | 550 | 310 | 10 | 3,612 | 18,776 | 160 | 1,517 |
+| 13 fixtures | 24 | 13 | 2 | 120 | 637 | 24 | 413 |
+| 9 named builds | 13 | 11 | 2 | 68 | 362 | 12 | 241 |
+
+Setup including this tape took 24,150 and 11,484 units on
+the two downstream sets. The 26 requests agreed with
+enumeration again. The five-head column omits clocks,
+other retained tapes, registers and the typed list.
 
 The [head replay](urm-reload-audit.py) exercised 5,760 synthetic
 forks and 66,382 producer forks on 570 sources. The latter used

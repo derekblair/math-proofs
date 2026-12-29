@@ -6347,11 +6347,40 @@ This is at most $14K+6+f+h+u+g$. The previous observations
 start with free length $q+1+f$. Keeping them too gives
 $500K+30+2f+h+u+g$, before any dirty writer allowance.
 
+There is a second way to supply the linker with the endpoint
+pairs. At an edge dispatch the first two name words on the
+reversed output are the two registers in reverse bit order,
+with the second register first. Share the same register bits
+with a fifth tape, initially empty, pushing in forward order.
+Other nodes contribute nothing. Induction on the preorder,
+concatenating the two child streams at a join, gives exactly
+the reversed endpoint stream on this tape. This assumes the
+same fixed wiring and fan-out as the grouped dispatch.
+
+Let $s_E$ be the number of records and $E=2vs_E$ their bit
+length. These bits occupy disjoint fields of the input, so
+$E\le X$. Until the tape is empty, read $2v$ bits into a
+register by prepending. This restores the two words in their
+original order. Decode them and prepend the pair to the answer.
+Thus the last occurrence is recovered first and the returned
+list is in preorder, including the orientations at introduction.
+The linker takes this list directly. Charge $2E$ for writes,
+$2E$ for reads, $E$ for decoding and $s_E+1$ for tests.
+Even an empty tape incurs the final test. The extra charge is
+$5E+s_E+1\le6L+1$. The free side at the end is the forward
+stream. Since no move decreases extent, the fifth tape adds
+exactly $E$ to the retained setup peak. Allow $2v$ more bits
+for the record register. The earlier observation sum then fits
+$503K+32+2f+h+u+g$. This excludes storage for the typed list.
+
 Both index walks preserve the halt state and the count $j+2N$.
-Using $N+q\le K$, the measured work fits
+There is a dense diagonal record of at least six bits for
+each vertex, giving $N+6q\le L\le K$. Before the fifth tape
+the measured work fits
 \[
- 455K+7K+N+10K+1+21q+16+18(K+1)+3\le511K+38 .
+ 455K+7K+N+10K+1+21q+16+18(q+1)+3\le479K+38 .
 \]
+Including the tape gives $485K+39\le511K+38$.
 For this route alone three extra degrees suffice. Increasing
 the degree by one multiplies $K$ by at least eight, since
 $L+B+2\ge2$ and $(t+1)(1+\lfloor\log_2(t+2)\rfloor)\ge2$.
@@ -6362,7 +6391,7 @@ The retained-table observation still takes supplied tables.
 The single-file route assumes correctly encoded fields and
 typed dimensions. It still uses $N$ in the linker, a separate
 weight-width input and query data, fixed register layouts and
-grouped bank circuits. Implementing the label stack, endpoint lists,
+grouped bank circuits. Implementing the label stack, decoded lists,
 other typed field decoding and trial operations, and
 accounting for their storage remain open. The writer
 observes input pops during collection.
@@ -6945,6 +6974,15 @@ $434+387+10{,}301=11{,}122$. Retaining the setup tapes
 gave maxima of 413 and 250 cells, or 461 and 284 with the
 register allowance. The eleven round trips, forty probes
 and four rejections again agreed with enumeration.
+
+The additional tape recovered all 550 pairs on 166 trees,
+including 310 in descending vertex order. Ten trees had no
+pairs. The tape used 3,612 bits across these trees, with
+a maximum of 160 and a total charge of 18,776. Substituting
+its decoded pairs in the linker on the thirteen fixtures
+and nine builds added 637 and 362 units respectively. The
+five allocator heads peaked at 413 and 241 cells. The same
+requests again agreed with enumeration.
 
 A separate integer polynomial check expanded the group bounds,
 splitting the bag and each occurrence count into zero or one
