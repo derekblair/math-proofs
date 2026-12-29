@@ -2482,18 +2482,68 @@ archive outputs and the plain pile. The [largest such sum](URMDirectSettlementIn
 fits the released writer charge. The [five transfers](URMDirectSettlementChain.lean)
 pass seven heads along, including stale cells. At each marker
 boundary add the seven incoming free lengths to the local
-bound. The combined estimate uses the live sum alone.
+bound.
+
+### Reusing the writer and preparing the input (PARTIAL, Lean UNVERIFIED)
+
+The [writer path](URMDirectEmitPath.lean) starts with five
+stops on the returned free sides. It follows the [nested
+group calls](URMDirectEmitGroups.lean) and reuses the empty
+plain head for [both field turns](URMDirectEmitFields.lean).
+A row of key and seed lengths $x,y$ costs $17x+13y+18$,
+including the raw pile writes and marks. Opening a group
+costs two, and [closing it](URMDirectEmitPass.lean) after $i$
+items costs $7i+9$. This work is already in the writer bill.
+
+Let $A$ be the live archive length, $P$ its work and $F$
+the sum of the seven free lengths. Starting with the archive
+stop and free total $F_0$, [maintain](URMDirectCarry.lean)
+$2A+F\le P+F_0$. An arity adds four bits for eight units.
+The [close](URMDirectEmitClose.lean) uses the actual free
+sides returned by the writes. Draining the plain pile leaves
+its bits in reverse order on its free side. This restores
+the invariant for the next node. The bound $P+A+F_0$ on
+the observations passes from [one child to the next](URMDirectCarryTree.lean).
+The [last turn](URMDirectCarryRelease.lean) releases the
+archive onto the same plain head. The released bill plus
+$F_0$ covers these samples, counting idle heads at marker tests.
+
+Given a parsed tree, the [slot writer](URMAllocationStack.lean)
+visits the right subtree first at joins. It pushes each
+[address](URMAllocationStamp.lean) as a zero followed by one
+mark per miss, stopping at a hit or at exhaustion. This
+produces the preorder outline above an arbitrary suffix.
+For $G$ gates, $J$ probes, $Y$ output bits and $C$ address
+calls the [charge](URMAllocationStackCost.lean) after parsing
+is $G+4J+2Y+C$, with $C\le Y$. With incoming live and free
+lengths $s,f$, the [pushes and current bus](URMAllocationStampTree.lean)
+fit $s+\max(f,Y)+t+1$ cells.
+
+Fork one mark per bit of the [supplied binary vertex count](URMDirectSetupClock.lean),
+preserving the word. Its $v$ bits include one bit at zero.
+The fork costs $18v+3$ and occupies at most $4v$ cells.
+[Two reversals](URMDirectSetupTape.lean) put the outline on
+the dense suffix of length $D$ for $10Y+2$ units and at most
+$3Y+D$ cells on fresh tapes. The [expanded scan](URMDirectSetupRun.lean)
+uses the resulting clock and tape. Link the returned archive
+with the dense data at the returned suffix.
 
 The [controlled run](URMDecisionController.lean) keeps the
 handoff and counts $2N$ more dispatches beside the interpreter
 count. Either walk halts with the same answer. Allocation,
 local work and these dispatches add at most 22 times the
-earlier bill. The [solver](URMDecisionSolver.lean) therefore
-uses $433+22=455$. [Ten more degrees](URMDecisionCombined.lean)
-above the maximum of the prior time and space degrees cover
-this factor. They also bound the sum of the direct observation,
-largest settlement and controller sample, with $|f|$ extra
-cells for the initial free side.
+earlier bill, giving a factor $433+22=455$. The [prepared
+run](URMDecisionSetup.lean) preserves both the answer and
+the grouped count. Keeping the input reads, [setup](URMDirectSetup.lean)
+adds $3J+2Y+C+9Y+2+18v+3$ above the old allocation.
+The [solver](URMDecisionSolver.lean) uses the earlier joint
+ceiling $K$ for allocation and input length. Since $v\le K+1$,
+[ten more degrees](URMDecisionCombined.lean) still cover
+$455K+12K+18(K+1)+5=485K+23$. Reserve allocation plus $t+1$,
+both setup samples, the direct observation, the larger of
+the live settlement sum and released writer bill, and the
+larger controller sample. The space estimate adds the input
+free length. Add $F_0$ separately for dirty writer heads.
 
 ### Selector actions and storage inside a solve (PARTIAL, Lean UNVERIFIED)
 
@@ -2540,11 +2590,13 @@ The full bit-time proof remains **written only**. These estimates
 cover the specified heads. Global peak storage remains open.
 The storage observer uses supplied tables. The direct producer
 still takes the unary prefix and typed dimensions. It needs a
-physical slot translation and endpoint clock initialization.
-Typed label stacks, field decoding, endpoint lists and trial
+physical parser, slot bank access and updates, storage for
+addresses and banks during recursion, and a source for the
+binary vertex count. Typed label stacks, field decoding,
+endpoint lists and trial
 continuations remain. The estimates omit parts of frame transfers,
-guard and filter scratch, writing before settlement, reuse of free
-sides across closes, routing of copies and the remaining call stacks.
+guard and filter scratch, the interior of the plain pile
+consumer, routing of copies and the remaining call stacks.
 A unit per candidate visit leaves work unmeasured. Other open costs include
 other field transfers, physical access to other stacks and remaining reader buffers,
 routing dimension words to writers, generating the port layouts
@@ -2570,7 +2622,8 @@ serial admission, reuse of slot tapes, recovery and alignment
 of the fields, the filtered sweep and selected storage with
 all supplied tables retained. It also describes the direct
 producer, waiting transfers, guard reloads, return controller,
-writer settlements and combined observations.
+writer settlements, nested writer reuse, slot output, clock
+setup and combined observations.
 The coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending
 with the coordinator on bakkie.
@@ -2585,7 +2638,18 @@ synthetic steps and 1,206 steps on the 13 allocated inputs.
 The latter used 258 dispatches, 9,960 local units and 9,522
 allocation units. Another 137,214 units covered 1,788 outer
 tag forks. Including those four additions brings the producer
-sample below to 8,065,423,542 units.
+sample below to 8,065,423,542 units before expanding setup.
+
+The [slot writer](urm-stamp-audit.py) matched 122,640 address
+cases and 166 tree translations, including four joins and
+60 reused holes. The [setup replay](urm-setup-audit.py)
+checked 29,760 placements and 617 vertex counts. On the 13
+fixtures, 132 address calls took 264 probes. The writer
+added 2,376 units. Replacing the 726 output units by 7,286
+for the turns and adding 561 for the clock gives 19,019
+for setup and 8,065,433,039 overall. On the nine named
+builds the same passes took 8,957 setup units and left the
+answers and exclusion probes unchanged.
 
 The [settlement replay](urm-settlement-audit.py) exercised 837
 double joins and 4,185 closes. It compared five transfers per
@@ -2594,6 +2658,16 @@ tapes. The 13 fixtures gave 237,808 marker tests with 1,755
 writes into stale cells. On those fixtures the largest
 waiting transfer observation was 3,048 cells and the largest
 settlement sum was 470,009. These are separate measurements.
+
+The [reuse replay](urm-carry-audit.py) compared loading a
+completed bank with nested writes using either a separate
+temporary or the plain head. All piles, descriptions and
+bills agreed on 8,192 synthetic trees and the 13 fixtures.
+On the latter, switching to nested writes changed stale item
+lists at 80 closes. Sharing the temporary changed stale plain
+lists at 48. The shared version reused 289,597 cells during
+field writes, 58,805 during settlement and 26,622 at release.
+The largest sampled extent of all seven heads was 306,557.
 
 The [direct replay](urm-direct-audit.py) built all 129 tables
 on 13 fixtures before comparing with the older producer. All
