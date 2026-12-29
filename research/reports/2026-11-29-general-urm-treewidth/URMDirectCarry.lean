@@ -63,8 +63,8 @@ theorem bank_budget {α : Type} {p : Codec α} {xs : List (State b)} {ys : List 
     let z := step fresh
     let d := (settle a z []).2
     a.cost+a.bits.length ≤ d.cost+d.bits.length ∧
-      2*d.bits.length + discarded a z + a.cost ≤ 2*a.bits.length + d.cost ∧
-      settleCells a z + a.cost ≤ 2*a.bits.length + d.cost + d.bits.length := by
+      2*d.bits.length + discarded a z + z.cost + a.cost ≤ 2*a.bits.length + d.cost ∧
+      settleCells a z + z.cost + a.cost ≤ 2*a.bits.length + d.cost + d.bits.length := by
   obtain ⟨c,eq,_⟩ := fits fresh
   simp only [eq,discarded,settleCells,settle,painted,fresh,ones_stop,seal_body,turn_marked,
     turn_plain,cells_length,flipped_length,List.length_reverse,List.length_append,

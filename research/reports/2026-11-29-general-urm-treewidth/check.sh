@@ -1121,6 +1121,12 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDirectSettlementHeads \
         URMDirectSettlementChain \
         URMDirectCarry \
+        URMDirectEmitSteps \
+        URMDirectEmitGroups \
+        URMDirectEmitFields \
+        URMDirectEmitPass \
+        URMDirectEmitPath \
+        URMDirectEmitClose \
         URMDirectCarryTree \
         URMDirectCarryRelease \
         URMDirectSettlementTree \
