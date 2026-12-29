@@ -22,6 +22,12 @@ def fine(bits, width, stats, *, clock=None):
     pc, bill, direction, steps = "down", 4, None, 0
     reserves = {"single": 4, "first": 2, "second": 3, "word1": 3, "word2": 3}
 
+    offset = {"down": 1, "up": 2, "single": 1, "first": 1, "second": 1,
+              "word1": 6, "word2": 5, "names": 2, "slots": 2, "unary": 2}
+
+    def measure():
+        return 0 if pc == "done" else 9*len(xs)+len(stack)+offset[pc]
+
     def space():
         return (len(stack)+3*len(xs)+len(c)+len(d)+len(field)+len(names)
                 + reserves.get(pc, 0))
@@ -30,7 +36,7 @@ def fine(bits, width, stats, *, clock=None):
         stack.extendleft(reversed(digits))
 
     while pc != "done":
-        before, event = space(), None
+        before, rank, event = space(), measure(), None
         if pc == "down":
             a, b = xs.popleft(), xs.popleft()
             if not a and not b:
@@ -101,6 +107,7 @@ def fine(bits, width, stats, *, clock=None):
                     event, pc = ("drop" if direction else "add", bytes(field)), "up"
                 field.clear()
         assert 0 < cost <= 15 and space() <= before
+        assert measure() < rank
         steps += 1
         bill += cost
         stats["max_cost"] = max(stats["max_cost"], cost)

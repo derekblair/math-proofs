@@ -100,6 +100,10 @@ class Machine:
         write_active(bank)
         assert self.work == 2*self.active.moves == 2*width
         while True:
+            # Only inspect the third bit for a vertex instruction.
+            remaining = len(self.src.live)
+            assert remaining >= 2
+            assert not (self.src.live[0] and not self.src.live[1]) or remaining >= 3
             start, probes, calls = self.work, self.probes, self.calls
             before = [h.moves for h in self.heads]
             old_gates = circuit.count
@@ -151,6 +155,7 @@ class Machine:
             i, j, k, l = (h.moves-m for h, m in zip(self.heads, before, strict=True))
             assert l == 2*width and k == (width if restored or (not a and c) else 0)
             assert i == 2+(1+d if a and not c else 2*d if a else 0)
+            assert len(self.src.live)+i == remaining and i >= 2
             assert j >= 2
             overhead = 1+width*(1+restored)+4*(self.probes-probes)+self.calls-calls
             assert self.work-start == 2*(i+j+k+l)+overhead+circuit.count-old_gates
