@@ -5,11 +5,11 @@ They are organized in a single library grouped by mathematical discipline (`Math
 
 See the [Comparator README](ComparatorChallenges/README.md) for more information about how to verify exported theorem statements against trusted challenge files, [`docs/`](docs/) for per-family formalization scope documents, and [`formalization.yaml`](formalization.yaml) for the machine-readable catalogue.
 
-For PR #182 the [dyadic rank proof map](docs/dyadic-rank.md) tracks source through Section 469. The new reduction reuses one independent-role program per odd prime for every collision length at any arity $p\ge3$. A Python model emits rank-48 instructions. Fast generation in Lean and unrestricted bit time remain open. **PARTIAL · Tranches 37–98 UNVERIFIED.** The [handoff](../VERIFY-182.md#tranche-98-handoff) records repairs after a failed coordinator build. The PDF ends at Section 192.
+For PR #182 the [dyadic rank proof map](docs/dyadic-rank.md) tracks source through Section 476. The new Lean definitions generate numbered rank-48 programs on directed cuts and reuse a private copy across collision leaves at every arity $p\ge3$. They include address increments and a signed output statement. Unrestricted bit time remains open. **PARTIAL · Tranches 37–99 UNVERIFIED.** The [handoff](../VERIFY-182.md#tranche-99-handoff) records the failed coordinator build and pending checks. The PDF ends at Section 192 pending regeneration on bakkie.
 
 ## Building the Lean library
 
-The Lean toolchain (`leanprover/lean4:v4.34.1`) and Mathlib revision (`d13f23b723b8a846827a245b89c10fc7d3f11612`) are pinned by `lean-toolchain`, `lakefile.lean`, and `lake-manifest.json`. From `lean/`:
+The Lean toolchain (`leanprover/lean4:v4.35.0`) and Mathlib revision (`56a005855ea17e0b0958f73ec801ae140b0a1679`) are pinned by `lean-toolchain`, `lakefile.lean`, and `lake-manifest.json`. From `lean/`:
 
 ```sh
 lake exe cache get
