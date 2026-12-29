@@ -1582,7 +1582,7 @@ python3 -IB excess94.py
 
 [endpoint94.py](endpoint94.py) starts with one positive placement control, then reads all 396 stored 25/65 tables and the two exceptional 25/66 tables of §721. None admits the four marks of §744. On both positive-label inventories at 131 it uses [five_load.py](five_load.py) to order labels, [five_rows.py](five_rows.py) for weighted graphs and blank contacts, and [private_rows.py](private_rows.py) to match the private counts. It tests 47 assignments of the six blank sums at p = 23. At p = 24 the last graph fails before this step. These are the exclusions (4,23,40) and (4,24,40).
 
-[excess94.py](excess94.py) reconstructs the 167 prior entries at 129. For the seven entries of excess six it chooses labels, the edges among the six triples and the two sevens, and the private sizes in the remaining 26 vertices. It tests the restored pairs and then the neighbors required by each independent subset of the first eight vertices. At (4,24,42) both sevens must be private, leaving 174 assignments. The other six profiles fail, for a combined external sparse count of 161 + 78 = 239. No complete graph is inferred from an assignment.
+[excess94.py](excess94.py) reconstructs the 167 prior entries at 129. For the seven entries of excess six it chooses labels, the edges among the six triples and the two sevens, and the private sizes in the remaining 26 vertices. It tests the restored pairs and then the neighbors required by each independent subset of the first eight vertices. At (4,24,42) both sevens must be private, leaving 174 assignments. The other six profiles fail, for an intermediate external sparse count of 161 + 78 = 239. No complete graph is inferred from an assignment.
 
 ### Searching the 67-edge cuts
 
@@ -1616,7 +1616,9 @@ That branch gives 128 tables, seven enlarged lists on three tables and thirteen 
 "$scratch/restore94" < "$scratch/in" > "$scratch/out" 2> "$scratch/counts"
 test "$(awk '/^25 total /{print $3}' "$scratch/counts")" -eq "$(wc -l < "$scratch/out")"
 "$scratch/spokes94" < "$scratch/out" > "$scratch/final" 2> "$scratch/progress"
-python3 -IB cover94.py --sample "$scratch/out" "$scratch/final" "$scratch/progress"
+python3 -IB full94.py "$scratch/in" "$scratch/counts" "$scratch/out" "$scratch/final" "$scratch/progress"
 ```
 
-The [tranche 94 record](../../../VERIFY-179.md#tranche-94-2026-12-28) distinguishes completed checks from the search protocol. A partial stream does not establish exhaustiveness.
+[full94.py](full94.py) verifies the digests of the seed data, the restoration log and the complete numbered stream, including 613,285 distinct tables at 25/67. It checks the cumulative counts through the final batch. The pair test leaves 181,552 enlarged lists on 1,178 tables. Only five tables have any possible actual rows. On these five the Python test independently enumerates all maximal rows, then checks §706 on each list of eight with disjoint signatures. It tries every possible deletion of optional entries down to 54 entries. Both implementations give the same seventeen lists.
+
+Every list is checked for a spanning copy. The reverse pass starts with the reference graph and its additions, taking every 67-edge cut. The two sets of full graphs agree up to renumbering, as do the two sets of cuts. This excludes the entire 129-edge part of the long test externally, leaving 78 at 130. See the [tranche 94 record](../../../VERIFY-179.md#tranche-94-2026-12-28) for digests. Sample mode alone does not establish exhaustiveness.

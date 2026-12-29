@@ -4,7 +4,7 @@
 
 ## Tranche 94 · PARTIAL · Lean UNVERIFIED
 
-[Sections 742–755](../../preprints/erdos151-h13/paper.md) and the [supplement](../../preprints/erdos151-h13/active-transfers.tex) treat a six meeting a seven, four restored marks at 131 edges and six triples at 129. The last unconditional K₄-free range checked by the kernel at H(n) = 13 starts at order 65. The order-free argument and the extension with two small vertices are written. The PDFs cover §403 and both await coordinator rebuilds through §755.
+[Sections 742–759](../../preprints/erdos151-h13/paper.md) and the [supplement](../../preprints/erdos151-h13/active-transfers.tex) treat a six meeting a seven, four restored marks at 131 edges and six triples at 129. The last unconditional K₄-free range checked by the kernel at H(n) = 13 starts at order 65. The order-free argument and the extension with two small vertices are written. The PDFs cover §403 and both await coordinator rebuilds through §759.
 
 ### Four Lean hypotheses after tranche 94
 
@@ -13,9 +13,15 @@
 | Edges | Required test | Remaining scope |
 | --- | --- | --- |
 | 129–130, short | [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | The two searches in §255 are external. |
-| 129–130, long | `MarkSums.Sparse94` | 167 and 78 in source. The external counts are 161 and 78. |
+| 129–130, long | `MarkSums.Sparse94` | 167 and 78 in source. The external counts are zero and 78 after the 25/67 search. |
 | 131 | `MarkSums.Endpoint117 131 forty131` | 22 in source, 20 after the external exclusions. |
 | 132 | `MarkSums.Endpoint117 132 only132` | One entry (2,24,40) in source, excluded externally in §§728–741. |
+
+### Separating the unmarked test at 67
+
+[RamseyCopy67Bridge](../MathProofs/Erdos151/RamseyCopy67Bridge.lean) states `MarkSums.Copy67` as a hypothesis. It says that any degree-eight cut leaving 67 edges forces a spanning copy of `base34`. This is the conclusion of the [external enumeration](../../preprints/erdos151-h13/checks/full94.py). In source, `Copy67.unique` combines that assumption with the 66-edge argument and the count of cuts to identify every residual at 129. Outside a spanning copy, `Copy67.lower` and `Copy67.cuts` give floors 130 on the graph and 68 on every degree-eight cut.
+
+[RamseySparse130](../MathProofs/Erdos151/RamseySparse130.lean) gives an alternative `Erdos151.bound_from_copy67`. It splits the sparse hypothesis into `Copy67` and `Sparse130`, retaining the short test and both endpoint tests. At exactly 130 every vertex needs at least two units of loss on its neighbors by `MarkSums.loss130`. Formal certification of the 25/67 cover and of all its restorations is open.
 
 ### The incidence floor and the tight cuts
 

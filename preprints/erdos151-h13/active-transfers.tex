@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--755}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--759}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -136,6 +136,8 @@ the sparse list to 245 and exclude the last 132-edge
 profile externally. Sections 742--753 give forty incidences
 in every long layer and leave 239 sparse and twenty
 131-edge entries after the external exclusions.
+Sections 754--759 then exclude the 129-edge long test
+externally, leaving 78 entries at 130.
 All four formal tests remain open.
 Section references below refer to the main manuscript.
 
@@ -10780,7 +10782,7 @@ e&\text{In source}&\text{With external exclusions}\\ \hline
 The short test and the 132-edge endpoint are excluded externally.
 All four formal tests and general Erd\H{o}s \#151 remain open.
 Tranche 94 is partial. Lean is UNVERIFIED. Both PDFs await
-coordinator rebuilds through Section 755.
+coordinator rebuilds.
 
 section*{Minimum scores and eight rows (Sections 754--755)}
 
@@ -10820,4 +10822,88 @@ An independent set containing the root has size at most eight.
 The six cuts of this kind in 	exttt{base34} give control cases.
 The exclusions in Section 753 use no conjecture about the full
 output of this search.
+
+\section*{Restoration counts (Sections 756--757)}
+
+The external enumeration proceeds through all seven, nine and ten
+branches in turn. Here are the combined counts. The last column
+counts distinct numbered tables pooled across the branches.
+\[
+\begin{array}{r|rrrr}
+n&\text{Inputs}&\text{Lists}&\text{Minimum root}&\text{Outputs}\\ \hline
+14&29&69467&37432&1588\\
+19&1896&3308863&964629&172534\\
+25&194420&8494351&1781901&613285
+\end{array}
+\]
+Within a color class refine by an integer encoding of the
+multiset of neighbor colors. If a class is still tied after
+stabilization, choose a smallest tied class and individualize each
+possible member in turn. A collision in the encoding may delay
+separation. Each final numbering is a permutation and the least
+resulting adjacency table is retained. Only equality of complete
+tables is used for merging.
+
+The pair test in Section 755 gives 181552 enlarged lists on
+1178 of the $613285$ tables. Five tables survive the subset
+and deletion tests. On these five, repeat by forming every independent
+subset of sizes one to seven. Use disjoint signatures alone to
+enumerate lists of eight maximal rows. Here every signature is
+nonempty. Apply Section 706 to discard failures and mark forced
+entries. Try all subsets of optional entries for deletion, keeping
+at least $54$ entries, and check all independent sets again.
+The two methods agree on the surviving lists of actual rows.
+Indices below start at zero in the sorted family.
+\[
+\begin{array}{r|rrr}
+\text{Index}&\text{Signature lists}&\text{Passing}&\text{Actual}\\ \hline
+32502&4&4&9\\
+101906&1&1&2\\
+144119&1&1&2\\
+177475&2&1&2\\
+179356&1&1&2
+\end{array}
+\]
+
+\section*{The spanning copy (Sections 758--759)}
+
+Reconstruct the full graph on $34$ vertices for each actual list.
+For comparison use \texttt{base34} and all triangle-free additions
+of one or two edges respecting the degree bound. Each added edge
+joins two degree-seven vertices with no common neighbor. There
+are thirteen choices and two additions must be disjoint. For each
+match construct a bijection on all vertices and check all $258$
+directed base edges explicitly. The seventeen matches split as
+$1,8,8$ at $129,130,131$ edges. In the reverse direction,
+perform every degree-eight deletion leaving $67$ edges on the
+reference graph and its additions. Up to renumbering one obtains
+the same five cuts and the same $1,3,7$ whole graphs respectively.
+
+Consequently the unmarked copy test holds externally. Any
+triangle-free graph on $34$ vertices of independence number at most
+eight with $129$ edges is isomorphic to \texttt{base34}.
+A degree-eight deletion leaving $66$ edges gives a spanning copy
+by Section 707. Otherwise Section 748 forces a deletion leaving
+$67$ edges. The spanning copy uses every edge at equality.
+
+In the long tests, excluding this spanning copy raises the floor
+at degree eight to $68$. At $130$ edges the loss on neighbors
+is at least $3,2,2,2$ at degrees $5,6,7,8$ respectively.
+The scalar counts become
+\[
+\begin{array}{r|rr}
+e&\text{In source}&\text{With external exclusions}\\ \hline
+129&167&0\\
+130&78&78\\
+\text{Sparse}&245&78\\
+131&22&20\\
+132&1&0
+\end{array}
+\]
+The alternative theorem \texttt{bound\_from\_copy67} assumes
+\texttt{Copy67} to replace the sparse test by the marked test
+at $130$. The unmarked test remains open in Lean, as do the four
+formal tests in Section 753 and general Erd\H{o}s \#151.
+Tranche 94 is partial. Lean is UNVERIFIED. Both PDFs await
+coordinator rebuilds through Section 759.
 \end{document}

@@ -115,7 +115,9 @@ def full(seeds, counts, tables, accepted, progress):
                for left, right in zip(history, history[1:]))
     seen = set(), set()
     result = compare(tables, accepted, progress, seen=seen)
-    assert result == history[-1]
+    assert result == history[-1] == (613285, 1178, 181552, 17)
+    assert digest(accepted) == 'f3956baf72714fc834ae0d2151cc7afec450ebcbfb3091fd35315391345fa58e'
+    assert digest(progress) == '822e3ead4b1855577467715970a4488a0d64e57cf4f9ac7cb8b8549920092b6d'
     assert reverse() == seen
     repeat(tables, accepted)
 

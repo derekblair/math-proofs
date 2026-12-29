@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–755 narrow the separate tests of §169. External computations exclude the short rows and the 132-edge endpoint. All four formal tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–759 narrow the separate tests of §169. External computations exclude the short rows and the long tests at 129 and 132 edges. All four formal tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -8276,7 +8276,62 @@ Use the earlier floors including 37,44,51 at cap six on 19,20,21 vertices. Resto
 
 A graph of order 34 with such a cut has at least 129 edges by §706, hence at least 54 entries on its eight rows. Each has length at most seven. At least six rows are sevens and none is shorter than five. Enlarge them to maximal independent sets. Their pair unions still have size at least nine by §704, so they are distinct. No two miss a common independent seven.
 
-Try increasing lists satisfying these conditions with at least 54 entries. Allow every deletion of entries down to 54. Reject whenever r rows miss an independent set of size 9 − r. The root itself could join at most seven vertices of the cut. The six cuts of this kind in base34 serve as controls. These steps describe a search. The counts in §753 require no conclusion about its full output.
+Try increasing lists satisfying these conditions with at least 54 entries. Allow every deletion of entries down to 54. Reject whenever r rows miss an independent set of size 9 − r. The root itself could join at most seven vertices of the cut. The six cuts of this kind in base34 serve as controls. The counts in §753 precede this search.
+
+---
+# The 25-vertex family at 67 edges
+
+## An external count using all ten branches
+
+### 756   Restoring a minimum root
+
+The three stages of §754 give the following counts. A list contributes to the Minimum column if its root attains the minimum score, allowing ties. The last column counts distinct renumbered outputs after pooling all branches at that stage.
+
+| Order | Lists | Minimum | Outputs |
+| 14 | 69,467 | 37,432 | 1,588 |
+| 19 | 3,308,863 | 964,629 | 172,534 |
+| 25 | 8,494,351 | 1,781,901 | 613,285 |
+
+To renumber, refine vertex colors using counts of neighbor colors. A collision in the integer encoding can only delay separation. When refinement stops short of singleton classes, split off each possible member of one tied class in turn and continue. Every resulting table is a permutation of the input. Only equality of the actual tables is used to discard a duplicate.
+
+### 757   The tables with eight rows
+
+Of the 613,285 tables, 1,178 give 181,552 enlarged lists in the pair test of §755. Only five tables admit actual rows. On these five, repeat the search by listing all independent subsets of sizes one to seven. Try all maximal rows with disjoint signatures, without imposing the length or union filters. Every signature here is nonempty. Test §706, then delete optional entries in all ways retaining at least 54 entries and test again.
+
+| Index | Lists | After §706 | Actual |
+| 32502 | 4 | 4 | 9 |
+| 101906 | 1 | 1 | 2 |
+| 144119 | 1 | 1 | 2 |
+| 177475 | 2 | 1 | 2 |
+| 179356 | 1 | 1 | 2 |
+
+The first column is the zero-based index in the sorted family. Both searches give the same seventeen lists of actual rows.
+
+---
+# The graph at 129 edges
+
+## The unmarked test and its consequence for the marks
+
+### 758   A spanning copy in every list
+
+Compare each graph with base34 plus up to two edges. There are thirteen possible edges between sevens with no common neighbor. Any two additions must be disjoint. Check each bijection on all 258 directed edges of base34. All seventeen lists contain a spanning copy, one at 129 edges and eight each at 130 and 131.
+
+Conversely, take all cuts at 67 on these extensions. Up to renumbering they give the same five tables and the same one, three and seven graphs respectively. Thus a degree-eight cut at 67 forces a spanning copy by external enumeration.
+
+A triangle-free graph on 34 vertices with independence number at most eight and 129 edges is therefore isomorphic to base34. Indeed a cut at 66 suffices by §707. In its absence §748 forces a cut at 67, and a spanning copy already uses all 129 edges.
+
+### 759   Returning to the long test
+
+Outside a spanning copy, each deletion at degree eight now leaves at least 68 edges. At 130 edges the neighbor loss u of §708 is at least 3,2,2,2 at degrees 5,6,7,8 respectively. The remaining counts are
+
+| Edges | In source | With external exclusions |
+| 129 | 167 | 0 |
+| 130 | 78 | 78 |
+| Sparse | 245 | 78 |
+| 131 | 22 | 20 |
+| 132 | 1 | 0 |
+
+The alternative bound_from_copy67 assumes the unmarked copy test to reduce the sparse test to 130. This hypothesis and the four tests of §753 remain open in Lean. General Erdős #151 remains open. Tranche 94 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

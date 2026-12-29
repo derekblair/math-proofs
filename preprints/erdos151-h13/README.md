@@ -1,16 +1,18 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 376 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 378 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 94 · PARTIAL · Lean UNVERIFIED.** The [incidence bound](../../lean/MathProofs/Erdos151/RamseyForty94.lean) now applies to every passing long layer. At 131 edges the source list drops from 24 to **22**. Two new external exclusions bring the external count to **20**. At 129 and 130 edges the sparse test retains **245** scalar combinations in source and **239** after the external checks. Both the short test and the 132-edge endpoint are excluded externally. All [four Lean hypotheses](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-94) and general Erdős #151 remain open.
+**Tranche 94 · PARTIAL · Lean UNVERIFIED.** The [incidence bound](../../lean/MathProofs/Erdos151/RamseyForty94.lean) now applies to every passing long layer. At 131 edges the source list drops from 24 to **22**. Two new external exclusions bring the external count to **20**. At 129 and 130 edges the sparse test retains **245** scalar combinations in source and **78** after the external checks, all at 130. Both the short test and the 132-edge endpoint are excluded externally. All [four Lean hypotheses](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-94) and general Erdős #151 remain open.
 
-The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §755.
+The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §759.
 
-## Forty incidences and six sparse exclusions
+## Forty incidences and the graph at 129 edges
 
 [Sections 742–747](paper.md) count pairs of a six and a seven meeting once. The higher floor on each such pair rules out 39 incidences. At 131 edges, four blanks and 40 incidences, [the placement and private-row tests](checks/endpoint94.py) rule out 23 and 24 private vertices externally.
 
-[Sections 748–755](active-transfers.tex) force [at least four cuts at 67](../../lean/MathProofs/Erdos151/RamseyCuts129.lean) at 129 edges away from a spanning copy of the reference graph. At excess six [the two sevens](../../lean/MathProofs/Erdos151/RamseyShared94.lean) share at least two eights. [The contact count](checks/excess94.py) leaves one of the seven profiles, (4,24,42), with 174 candidate assignments. The separate 25-vertex search uses [three minimum-score cases](../../lean/MathProofs/Erdos151/RamseyWindow94.lean). See the [conditional theorem](../../lean/MathProofs/Erdos151/RamseySparse94.lean), [replays](checks/README.md#forty-incidences-and-six-sparse-exclusions) and [verification record](../../VERIFY-179.md#tranche-94-2026-12-28).
+[Sections 748–755](active-transfers.tex) force [at least four cuts at 67](../../lean/MathProofs/Erdos151/RamseyCuts129.lean) at 129 edges away from a spanning copy of the reference graph. At excess six [the two sevens](../../lean/MathProofs/Erdos151/RamseyShared94.lean) share at least two eights. [The contact count](checks/excess94.py) leaves one of the seven profiles, (4,24,42), with 174 candidate assignments. The separate 25-vertex search uses [three minimum-score reductions](../../lean/MathProofs/Erdos151/RamseyWindow94.lean).
+
+[Sections 756–759](paper.md) then exclude **every 129-edge entry** externally. Across 613,285 tables, all seventeen restorations on five tables contain a spanning copy of the reference graph. This gives uniqueness at 129 edges up to isomorphism for triangle-free graphs on 34 vertices with independence number at most eight. The [alternative reduction](../../lean/MathProofs/Erdos151/RamseySparse130.lean) assumes this [unmarked copy test](../../lean/MathProofs/Erdos151/RamseyCopy67Bridge.lean) to isolate 130. See the [conditional theorem](../../lean/MathProofs/Erdos151/RamseySparse94.lean), [replays](checks/README.md#forty-incidences-and-six-sparse-exclusions) and [verification record](../../VERIFY-179.md#tranche-94-2026-12-28).
 
 ## The last profile at 132 edges
 
