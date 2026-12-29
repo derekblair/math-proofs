@@ -15788,6 +15788,144 @@ private def emptyOrderIn : OrderIn :=
 #check HasseJump.Frontier.Exact.Completion.output_spec
 #print axioms HasseJump.Frontier.Exact.Completion.output_spec
 
+#check HasseJump.next_map
+#print axioms HasseJump.next_map
+
+section CompressionAudit
+open HasseJump HasseTreedepth Param
+
+example (P : Poset) (low : P.code.height ≤ 2) :
+    PairProjection.test P.code = true ↔ KnownPairs P.code :=
+  PairProjection.test_iff low
+
+example (y : AnchorOrder.Four) :
+    AnchorOrder.countFour y = PairProjection.countStars (PairProjection.compress y) ∧
+      PairProjection.stars.param (PairProjection.compress y) ≤ AnchorOrder.fours.param y :=
+  ⟨PairProjection.count_compress y,PairProjection.param_compress y⟩
+
+example (M : CostModel) (h : FPTComputable M AnchorOrder.fours AnchorOrder.countFour) :
+    FPTComputable M PairProjection.stars PairProjection.countStars :=
+  PairProjection.equivalent.mp h
+
+#eval show IO Unit from do
+  let chain : PosetCode := ⟨6,fun i j =>
+    decide (i.val % 2 = 0 ∧ j.val % 2 = 1 ∧ (j.val = i.val+1 ∨ j.val = i.val+3))⟩
+  let cycle : PosetCode := ⟨4,fun i j => decide (i.val % 2 = 0 ∧ j.val % 2 = 1)⟩
+  let odd : PosetCode := ⟨1,fun _ _ => false⟩
+  let empty : PosetCode := ⟨0,fun _ _ => false⟩
+  unless PairProjection.test chain && !(PairProjection.bit chain 0 2) &&
+      (PairProjection.code chain).lt (0 : Fin 3) (2 : Fin 3) &&
+      !PairProjection.test cycle && !PairProjection.test odd && PairProjection.test empty &&
+      PairProjection.owners [2,0,3,5,4] == [0,1,2] do
+    throw (IO.userError "pair projection, strict closure or deletion owners")
+
+end CompressionAudit
+
+#check HasseJump.PairProjection.generators
+#print axioms HasseJump.PairProjection.generators
+#check HasseJump.PairProjection.lift_count
+#print axioms HasseJump.PairProjection.lift_count
+#check HasseJump.PairProjection.consecutive
+#print axioms HasseJump.PairProjection.consecutive
+#check HasseJump.PairProjection.bit
+#print axioms HasseJump.PairProjection.bit
+#check HasseJump.PairProjection.code
+#print axioms HasseJump.PairProjection.code
+#check HasseJump.PairProjection.pts_code
+#print axioms HasseJump.PairProjection.pts_code
+#check HasseJump.PairProjection.Half
+#print axioms HasseJump.PairProjection.Half
+#check HasseJump.PairProjection.arc
+#print axioms HasseJump.PairProjection.arc
+#check HasseJump.PairProjection.reach
+#print axioms HasseJump.PairProjection.reach
+#check HasseJump.PairProjection.cover_arc
+#print axioms HasseJump.PairProjection.cover_arc
+#check HasseJump.PairProjection.EvenSize
+#print axioms HasseJump.PairProjection.EvenSize
+#check HasseJump.PairProjection.label
+#print axioms HasseJump.PairProjection.label
+#check HasseJump.PairProjection.arc_iff
+#print axioms HasseJump.PairProjection.arc_iff
+#check HasseJump.PairProjection.Private
+#print axioms HasseJump.PairProjection.Private
+#check HasseJump.PairProjection.ranked
+#print axioms HasseJump.PairProjection.ranked
+#check HasseJump.PairProjection.shallow
+#print axioms HasseJump.PairProjection.shallow
+#check HasseJump.PairProjection.relabel
+#print axioms HasseJump.PairProjection.relabel
+#check HasseJump.PairProjection.recognize
+#print axioms HasseJump.PairProjection.recognize
+#check HasseJump.PairProjection.project
+#print axioms HasseJump.PairProjection.project
+#check HasseJump.PairProjection.checkRow
+#print axioms HasseJump.PairProjection.checkRow
+#check HasseJump.PairProjection.test
+#print axioms HasseJump.PairProjection.test
+#check HasseJump.PairProjection.pts_test
+#print axioms HasseJump.PairProjection.pts_test
+#check HasseJump.PairProjection.test_iff
+#print axioms HasseJump.PairProjection.test_iff
+#check HasseJump.PairProjection.delta
+#print axioms HasseJump.PairProjection.delta
+#check HasseJump.PairProjection.potential
+#print axioms HasseJump.PairProjection.potential
+#check HasseJump.PairProjection.no_five
+#print axioms HasseJump.PairProjection.no_five
+#check HasseJump.PairProjection.Fan
+#print axioms HasseJump.PairProjection.Fan
+#check HasseJump.PairProjection.Move
+#print axioms HasseJump.PairProjection.Move
+#check HasseJump.PairProjection.destination
+#print axioms HasseJump.PairProjection.destination
+#check HasseJump.PairProjection.uniform_stars
+#print axioms HasseJump.PairProjection.uniform_stars
+#check HasseJump.PairProjection.project_stars
+#print axioms HasseJump.PairProjection.project_stars
+#check HasseJump.PairProjection.owners
+#print axioms HasseJump.PairProjection.owners
+#check HasseJump.PairProjection.owners_length
+#print axioms HasseJump.PairProjection.owners_length
+#check HasseJump.PairProjection.pts_owners
+#print axioms HasseJump.PairProjection.pts_owners
+#check HasseJump.PairProjection.owners_valid
+#print axioms HasseJump.PairProjection.owners_valid
+#check HasseJump.PairProjection.copy_edges
+#print axioms HasseJump.PairProjection.copy_edges
+#check HasseJump.PairProjection.deletion
+#print axioms HasseJump.PairProjection.deletion
+#check HasseJump.PairProjection.Uniform
+#print axioms HasseJump.PairProjection.Uniform
+#check HasseJump.PairProjection.stars
+#print axioms HasseJump.PairProjection.stars
+#check HasseJump.PairProjection.countStars
+#print axioms HasseJump.PairProjection.countStars
+#check HasseJump.PairProjection.compress
+#print axioms HasseJump.PairProjection.compress
+#check HasseJump.PairProjection.count_compress
+#print axioms HasseJump.PairProjection.count_compress
+#check HasseJump.PairProjection.size_compress
+#print axioms HasseJump.PairProjection.size_compress
+#check HasseJump.PairProjection.param_compress
+#print axioms HasseJump.PairProjection.param_compress
+#check HasseJump.PairProjection.pts_compress
+#print axioms HasseJump.PairProjection.pts_compress
+#check HasseJump.PairProjection.expand
+#print axioms HasseJump.PairProjection.expand
+#check HasseJump.PairProjection.pts_expand
+#print axioms HasseJump.PairProjection.pts_expand
+#check HasseJump.PairProjection.big
+#print axioms HasseJump.PairProjection.big
+#check HasseJump.PairProjection.small
+#print axioms HasseJump.PairProjection.small
+#check HasseJump.PairProjection.down
+#print axioms HasseJump.PairProjection.down
+#check HasseJump.PairProjection.up
+#print axioms HasseJump.PairProjection.up
+#check HasseJump.PairProjection.equivalent
+#print axioms HasseJump.PairProjection.equivalent
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -15810,5 +15948,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1077 || decls == 0 then throwError "Expected 1077 project modules, found {mods}"
+  if mods != 1086 || decls == 0 then throwError "Expected 1086 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

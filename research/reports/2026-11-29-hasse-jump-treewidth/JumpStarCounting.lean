@@ -1,3 +1,4 @@
+import MathProofs.HasseJump.PairProjectionReduction
 import JumpStarTranscript
 import JumpStarDecision
 import MathProofs.HasseJump.ClauseReduction
@@ -91,6 +92,15 @@ theorem sharp_of_five {M : CostModel}
     (P : Problem) (hP : SharpW1 M P) : FPTComputable M P.base P.value :=
   sharp_of_four (four_of_five h) P hP
 
+/-- A counter for ordinary extensions after a supplied deletion to
+uniformly oriented stars suffices for every source in the class. -/
+theorem sharp_of_uniform {M : CostModel}
+    (h : FPTComputable M HasseJump.PairProjection.stars HasseJump.PairProjection.countStars)
+    (P : Problem) (hP : SharpW1 M P) : FPTComputable M P.base P.value :=
+  sharp_of_four (HasseJump.PairProjection.equivalent.mpr h) P hP
+
+#check sharp_of_uniform
+#print axioms sharp_of_uniform
 #check sharp_hard
 #check sharp_transcript
 #check sharp_binary

@@ -950,3 +950,12 @@ import MathProofs.HasseJump.BagCompletionClique
 import MathProofs.HasseJump.BagCompletionStep
 import MathProofs.HasseJump.BagCompletionTape
 import MathProofs.HasseJump.BagCompletionReport
+import MathProofs.HasseJump.PairProjectionCount
+import MathProofs.HasseJump.PairProjection
+import MathProofs.HasseJump.PairProjectionOrder
+import MathProofs.HasseJump.PairProjectionTest
+import MathProofs.HasseJump.PairProjectionPath
+import MathProofs.HasseJump.PairProjectionStars
+import MathProofs.HasseJump.PairProjectionGeometry
+import MathProofs.HasseJump.PairProjectionList
+import MathProofs.HasseJump.PairProjectionReduction
