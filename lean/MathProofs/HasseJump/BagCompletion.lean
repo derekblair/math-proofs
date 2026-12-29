@@ -53,7 +53,7 @@ theorem scan {ask : (V → V → Prop) → Bool} (ok : Decides ask k)
       split
       · exact (ok _).mp (by assumption)
       · exact width
-    obtain ⟨larger,valid,tail⟩ := ih good
+    obtain ⟨larger,valid,tail⟩ := ih (G := J) good
     have inc : Inside G (fill ask J ps) := fun x y e => larger x y (sub x y e)
     refine ⟨inc,valid,?_⟩
     intro q m fits
@@ -82,7 +82,7 @@ theorem fill_spec {ask : (V → V → Prop) → Bool} (ok : Decides ask k)
   · exact inc x y old
   · exact (done _ fwd fit).1
   · have swap : Inside (joinPair (fill ask G ps) (y,x)) (joinPair (fill ask G ps) (x,y)) :=
-      fun _ _ e => e.imp_right Or.symm
+      fun _ _ e => Or.imp id Or.symm e
     exact (done _ rev (restrictWidth swap fit)).2
 
 theorem Sealed.adj (closed : Sealed H k) (D : Decomposition H k) {i : D.Node}

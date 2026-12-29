@@ -74,11 +74,9 @@ theorem tree_spec [DecidableRel H] {r : Fin P.code.N → Fin P.code.N → Bool}
       have count : S.card = (D.erase z).card + (S \ D).card + 1 :=
         (Slices.parts (G := HasseAdj P.code.rel) sep sub mz zc cap
           (fun x hx y hy e => cross x hx y hy (e.elim id Or.symm))).1
-      have hl := ih next dis left (by omega)
-      have hr := ih cl (sep.mono_left (show S \ D ⊆ S from sdiff_subset)) info.2.2.2 (by omega)
-      rw [tree,dif_pos ne]
-      dsimp only
-      rw [dif_pos ok]
+      have hl := ih (S := D.erase z) (B := insert z (contacts P D B)) next dis left (by omega)
+      have hr := ih (S := S \ D) (B := B) cl (sep.mono_left (show S \ D ⊆ S from sdiff_subset)) info.2.2.2 (by omega)
+      simp only [tree,dif_pos ne,dif_pos ok]
       exact glue small sep sub mz zc cap cross hl hr
     · rw [tree,dif_neg ne]
       have empty := not_nonempty_iff_eq_empty.mp ne

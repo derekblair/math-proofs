@@ -78,7 +78,7 @@ theorem output_spec (ok : ∀ k ≤ treewidth (HasseAdj P.code.rel), Decides (as
   have good : TreewidthLE (base P) k := by rw [eq]; exact base_width P
   obtain ⟨inc,fit,closed⟩ := fill_spec (ok k eq.le) good (missing P) (covers P)
   have sub : Inside (HasseAdj P.code.rel) H := fun x y e => inc x y (.inr e)
-  obtain ⟨valid,len⟩ := extract sub fit closed
+  obtain ⟨valid,len⟩ := extract (P := P) (H := H) sub fit closed
   have le : width (write Fin.val T) ≤ k := (BagTree.width_le Fin.val T k).mpr valid.small
   have real : BagTree.Valid (HasseAdj P.code.rel) T (width (write Fin.val T)) :=
     ⟨valid.full,(BagTree.width_le Fin.val T _).mp le_rfl⟩
