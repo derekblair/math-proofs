@@ -33,7 +33,7 @@ theorem walk_eq : ∀ (xs f : List Bool) (w : Head) (p : ℕ),
   | [true], _, _, _ => rfl
   | true::false::_, _, _, _ => rfl
   | true::true::xs, f, w, p => by
-    rw [walk,walk,walk_eq xs (true::true::f) (putBit true w) (p+3+2)]
+    rw [walk,walk,walk_eq xs (true::true::f) (putBit true w) (p+3+3+2)]
     simp only [halve,putBit]
     congr 1 <;> omega
 
