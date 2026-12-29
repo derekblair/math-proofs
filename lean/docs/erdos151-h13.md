@@ -2,6 +2,30 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 91 · PARTIAL · Lean UNVERIFIED
+
+[Sections 678–697](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) raise the unmarked floor to 128 in source. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §697.
+
+### Four Lean hypotheses after tranche 91
+
+[RamseyFloor128Limits](../MathProofs/Erdos151/RamseyFloor128Limits.lean) gives `Erdos151.bound_from_floor128` for K₄-free hosts of order at least 63 satisfying H13. The theorem reduces [the four previous hypotheses](../MathProofs/Erdos151/RamseyJointLimits.lean) to the following ones. All four tests and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 128–130, short | [PocketContactTest 256](../MathProofs/Erdos151/RamseyPocket91Test.lean) | Mass is twice the number of edges. Cuts with 76–79 edges and the special case at 80 remain. In the latter the six pair vertices send at least 18 edges to the other fifteen outsiders of §650. Both searches of §255 remain external. |
+| 128–130, long | `MarkSums.Sparse128` | 288, 186 and 85 entries, totaling 559. Sections 263–264 and 672–674 leave 554 externally. At 128 and 129 at least forty incidences are required. |
+| 131 | [MarkSums.Endpoint128 131 MarkSums.gain131](../MathProofs/Erdos151/RamseyEndpoint128.lean) | 24 entries, or 22 externally. All 15 saturated profiles require a positive neighbor at each positive vertex. Five profiles additionally exclude four-mark vertices. |
+| 132 | `MarkSums.Endpoint128 132 MarkSums.only132` | Only (2,24,40) remains. The eight doubles span at most twelve edges. |
+
+### Source dependencies for the floor of 128
+
+* [RamseyCuts127](../MathProofs/Erdos151/RamseyCuts127.lean) gives two supporting lines and forces twelve sevens leaving 75 edges and ten eights leaving 66. [RamseyFloor128](../MathProofs/Erdos151/RamseyFloor128.lean) reduces the contradiction to the covering predicate at order 26.
+* [RamseyLocalNumbering](../MathProofs/Erdos151/RamseyLocalNumbering.lean) and [RamseyJointCuts](../MathProofs/Erdos151/RamseyJointCuts.lean) add one conclusion each to the 20- and 19-vertex numberings. [RamseyCover74](../MathProofs/Erdos151/RamseyCover74.lean) and [RamseyCover65](../MathProofs/Erdos151/RamseyCover65.lean) project the original conclusions. The new data use the earlier raw masks before those conclusions are bundled, keeping imports acyclic.
+* [RamseyTwoMasks](../MathProofs/Erdos151/RamseyTwoMasks.lean) partitions the search at the first two masks. [RamseyLocal75All](../MathProofs/Erdos151/RamseyLocal75All.lean) collects the eight generated branches. [RamseyCover75](../MathProofs/Erdos151/RamseyCover75.lean) proves `window75` in source and supplies `Thin.seven76` and `Thin.floor128` to the tests.
+* [RamseyEnd132Twelve](../MathProofs/Erdos151/RamseyEnd132Twelve.lean) counts ordered disjoint pairs and two-step walks. [RamseyEnd132Sides](../MathProofs/Erdos151/RamseyEnd132Sides.lean) counts the possible crossings at a triple. [RamseyBlank39](../MathProofs/Erdos151/RamseyBlank39.lean) and [RamseyBlankCuts](../MathProofs/Erdos151/RamseyBlankCuts.lean) use both weight bounds to give `Price39` and exclude 39 incidences through 129 edges.
+* At 132 edges [RamseyEnd132](../MathProofs/Erdos151/RamseyEnd132.lean) uses the triple's degree. For the short group follow [row floors](../MathProofs/Erdos151/RamseyEnd132Rows.lean), [private contacts](../MathProofs/Erdos151/RamseyEnd132Prices.lean) and [the count of partners](../MathProofs/Erdos151/RamseyEnd132Short.lean). [RamseySaturatedNeighbors](../MathProofs/Erdos151/RamseySaturatedNeighbors.lean) treats 131 edges.
+* For the short test follow [singleton owners](../MathProofs/Erdos151/RamseyPocket91Owners.lean), [forced edges](../MathProofs/Erdos151/RamseyPocket91Edges.lean), [the five leaves](../MathProofs/Erdos151/RamseyPocket91Star.lean) and [the last owner](../MathProofs/Erdos151/RamseyPocket91Last.lean). See [replay instructions](../../preprints/erdos151-h13/checks/README.md#seven-rows-at-75-edges) and [pending verification](../../VERIFY-179.md#pending-coordinator-verification-for-tranche-91).
+
 ## Tranche 90 · PARTIAL · Lean UNVERIFIED
 
 [Sections 654–677](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) reduce the sparse long test from 947 to 780 entries in source. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs await coordinator rebuilds.

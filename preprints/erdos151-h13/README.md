@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 337 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 347 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 90 · PARTIAL · Lean UNVERIFIED.** The sparse long test retains **780** scalar combinations, or **771** including external exclusions. Of the 369 entries at 127 edges, 217 remain. The 131- and 132-edge lists retain 24 and three entries in source, or 22 and one externally. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-90) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §677.
+**Tranche 91 · PARTIAL · Lean UNVERIFIED.** The [new floor of 128](../../lean/MathProofs/Erdos151/RamseyCover75.lean) removes all 217 remaining entries at 127 edges. Two more disappear at each of 128 and 129. This leaves **559** sparse combinations, or **554** with external exclusions. The 131-edge test retains 24 entries in source and 22 externally. At 132 only **(2,24,40)** remains in both counts. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-91) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs still cover §403 and await coordinator rebuilds through §697.
+
+## Seven rows at 75 edges
+
+[Sections 678–685](paper.md) show that 127 edges would require [at least twelve sevens](../../lean/MathProofs/Erdos151/RamseyCuts127.lean) whose deletions each leave 75 edges on 26 vertices. Across eight branches, 297,378 restorations lead to 23,409 numbered tables. None supports seven compatible neighbor rows. The conclusion holds independently of the marks.
+
+[Sections 686–697](active-transfers.tex) bound the weighted sum by 24 in both remaining cases at 39 incidences. [Two blank deletions](../../lean/MathProofs/Erdos151/RamseyBlankCuts.lean) then require at least 130 edges. [Private contacts at 132](../../lean/MathProofs/Erdos151/RamseyEnd132Prices.lean) exclude the deficient group, while a triple at degree six excludes the full groups. The [short test](../../lean/MathProofs/Erdos151/RamseyPocket91Test.lean) requires eighteen contacts in the special cut. See the [conditional theorem](../../lean/MathProofs/Erdos151/RamseyFloor128Limits.lean), [replays](checks/README.md#seven-rows-at-75-edges) and [verification record](../../VERIFY-179.md#tranche-91-2026-12-28).
 
 ## Three sixes at 127 edges
 
