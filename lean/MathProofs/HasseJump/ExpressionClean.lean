@@ -19,7 +19,7 @@ def distinctLink (p : OpCode) := !(decide (p.1 = 4) && decide (p.2.1 = p.2.2))
 def clean (w : Tape) :=
   decide (classCount (leaves w) = (leaves w).length) && w.all distinctLink
 
-private theorem unique_iff (l : List ℕ) : classCount l = l.length ↔ l.Nodup := by
+theorem unique_iff (l : List ℕ) : classCount l = l.length ↔ l.Nodup := by
   induction l with
   | nil => simp [classCount]
   | cons x l ih =>
@@ -33,7 +33,7 @@ private theorem unique_iff (l : List ℕ) : classCount l = l.length ↔ l.Nodup 
 
 variable {n k : ℕ}
 
-private theorem origin (t : Term (Fin n) (Fin k)) (i : ℕ) :
+theorem origin (t : Term (Fin n) (Fin k)) (i : ℕ) :
     i ∈ leaves (named t) ↔ ∃ x ∈ t.verts, x.val = i := by
   induction t with
   | empty j => simp [leaves,named,encode,Term.verts]
