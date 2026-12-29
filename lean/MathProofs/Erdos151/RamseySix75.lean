@@ -41,7 +41,7 @@ theorem Thin.six76 {V : Type} [Fintype V] {A : SimpleGraph V} {S : Finset V} {v 
     omega
   have eq : g = Next.sixTable := by
     by_contra ne
-    rw [Next.threshold,if_pos ⟨len,ne⟩] at upper
+    rw [Next.threshold,if_pos (And.intro len ne)] at upper
     omega
   subst g
   have := h.mass_split i
