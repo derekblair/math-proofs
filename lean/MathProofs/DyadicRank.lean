@@ -1602,6 +1602,10 @@ import MathProofs.DyadicRank.StoredNetCache
 import MathProofs.DyadicRank.StoredNetSupply
 import MathProofs.DyadicRank.StoredNetPort
 import MathProofs.DyadicRank.StoredNetMove
+import MathProofs.DyadicRank.StoredNetShift
+import MathProofs.DyadicRank.StoredNetShiftPrice
+import MathProofs.DyadicRank.StoredNetShiftSum
+import MathProofs.DyadicRank.StoredNetShiftBuild
 import MathProofs.DyadicRank.StoredNetLink
 import MathProofs.DyadicRank.StoredNetFamily
 import MathProofs.DyadicRank.StoredNetRounds

@@ -1,4 +1,4 @@
-import MathProofs.DyadicRank.StoredNetMove
+import MathProofs.DyadicRank.StoredNetShiftBuild
 
 /-! The initializers depend on the path through the collision
 tree. All leaves share the same relocated suffix and return copy. -/
@@ -40,11 +40,22 @@ theorem invoke_eq (P : Program m p) (h : ℕ) (f : Site m p → Formula (Site n 
 
 def wrap (a : Fin n) (P : Program (n+n) p) :=
   let t := link (Site n p) (grow p 2) P
-  (StoredPad.build p (Sieve.Pinned.middleInputs n p) fun zs =>
-    invoke P (grow p 2) t.1 (StoredPad.inputs a zs),t.2)
+  let z := Shift.build p (Sieve.Pinned.middleInputs n p) fun zs =>
+    invoke P (grow p 2) t.1 (StoredPad.inputs a zs)
+  (z.1,t.2+z.2)
 
 theorem wrap_eq (a : Fin n) (P : Program (n+n) p) :
     (wrap a P).1 = StoredPad.reduce a P := by
-  simp only [wrap,invoke_eq,StoredPad.reduce]
+  simp only [wrap,Shift.build_eq,invoke_eq,StoredPad.reduce]
+
+def shiftPrice (p T : ℕ) := T*(2*p*Shift.rate T)
+
+theorem wrap_bound (a : Fin n) (P : Program (n+n) p) {T : ℕ}
+    (hp : StoredPad.Fits P L) (hl : (wrap a P).1.code.length ≤ T) (hk : (wrap a P).1.k+1 ≤ T) :
+    (wrap a P).2 ≤ linkPrice (n+n) p L + shiftPrice p T := by
+  let t := link (Site n p) (grow p 2) P
+  let f := fun zs => invoke P (grow p 2) t.1 (StoredPad.inputs a zs)
+  have h := Shift.build_bound p (Sieve.Pinned.middleInputs n p) f T hk
+  exact Nat.add_le_add (link_bound (Site n p) (grow p 2) hp) (h.trans (Nat.mul_le_mul_right _ hl))
 
 end DyadicRank.StoredNet

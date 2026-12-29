@@ -7277,6 +7277,16 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredNet.portFee_le
 #print axioms DyadicRank.StoredNet.operands_spec
 #print axioms DyadicRank.StoredNet.relocate_spec
+#print axioms DyadicRank.StoredNet.Shift.bump_eq
+#print axioms DyadicRank.StoredNet.Shift.add_fst
+#print axioms DyadicRank.StoredNet.Shift.Bound.more
+#print axioms DyadicRank.StoredNet.Shift.Bound.negate
+#print axioms DyadicRank.StoredNet.Shift.Bound.add
+#print axioms DyadicRank.StoredNet.Shift.sum_eq
+#print axioms DyadicRank.StoredNet.Shift.sum_bound
+#print axioms DyadicRank.StoredNet.Shift.build_eq
+#print axioms DyadicRank.StoredNet.Shift.build_bound
+#print axioms DyadicRank.StoredNet.wrap_bound
 #print axioms DyadicRank.StoredNet.link_bound
 #print axioms DyadicRank.StoredNet.invoke_eq
 #print axioms DyadicRank.StoredNet.wrap_eq
@@ -7309,7 +7319,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 1719 && checked > 0 do
+  unless modules == 1723 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

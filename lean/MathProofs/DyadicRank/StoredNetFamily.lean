@@ -31,7 +31,8 @@ theorem family_eq (o : Order (Fin n)) (N : Input n) (p b : ℕ) :
 
 def coefficient (n p b : ℕ) := StoredPad.coefficient p (allowance (n+n) p b)
 
-def relocation (n p b Q : ℕ) := linkPrice (n+n) p (4*Q*allowance (n+n) p b)
+def relocation (n p b Q : ℕ) :=
+  linkPrice (n+n) p (4*Q*allowance (n+n) p b) + shiftPrice p (Q*coefficient n p b)
 
 set_option maxHeartbeats 1200000 in
 theorem generate_spec (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hr : 1 ≤ r)
@@ -41,18 +42,21 @@ theorem generate_spec (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hr : 1 ≤ r)
     StoredPhysical.Valid N (Q*coefficient n p b) q.val (family o N p b q) ∧
       (generate o N p b q).2 ≤ relocation n p b Q := by
   have hf := supplies (n+n) b hr hp
-  constructor
-  · rw [family_eq]
+  have hv : StoredPhysical.Valid N (quota n (Arena.entries N) r p * coefficient n p b)
+      q.val (family o N p b q) := by
+    rw [family_eq]
     exact StoredPad.family_valid o hn hr hp ha hf q hq ho
+  refine ⟨hv,?_⟩
   by_cases h : 0 < n
   · let a : Fin n := ⟨0,h⟩
     have he := hf (StoredPad.order o) _ (StoredPad.loopless a hn)
       (StoredPad.rank_bound o a hr ha) q hq ho
     have hl := Nat.mul_le_mul_right (allowance (n+n) p b) (StoredPad.quota_le N a hr hp)
-    rw [generate,dite_eq_left h]
-    exact link_bound (Site n p) (StoredCut.grow p 2)
-      (P := builder (n+n) p b (StoredPad.order o) (hostList N a) q)
-      ⟨he.2.1,he.2.2.1.trans hl,he.2.2.2.trans hl⟩
+    dsimp only [family] at hv
+    rw [generate,dite_eq_left h] at hv ⊢
+    exact wrap_bound (L := 4*quota n (Arena.entries N) r p*allowance (n+n) p b)
+      a (builder (n+n) p b (StoredPad.order o) (hostList N a) q)
+      ⟨he.2.1,he.2.2.1.trans hl,he.2.2.2.trans hl⟩ hv.2.2.1 hv.2.2.2
   · rw [generate,dite_eq_right h]
     exact Nat.zero_le _
 
