@@ -12396,6 +12396,402 @@ example (M : CostModel) :
 
 end IncidentAudit
 
+section ExteriorAudit
+open HasseJump.Clique HasseTreedepth Param
+
+#check HasseJump.Clique.Search.Coded.unique_iff
+#print axioms HasseJump.Clique.Search.Coded.unique_iff
+#check HasseJump.Clique.Search.Coded.origin
+#print axioms HasseJump.Clique.Search.Coded.origin
+#check HasseJump.Clique.Search.Cuts.Drawing.join_shape
+#print axioms HasseJump.Clique.Search.Cuts.Drawing.join_shape
+#check HasseJump.Clique.Search.Cuts.Numeric.faithful
+#print axioms HasseJump.Clique.Search.Cuts.Numeric.faithful
+#check HasseJump.Clique.Search.Cuts.Numeric.profile
+#print axioms HasseJump.Clique.Search.Cuts.Numeric.profile
+#check HasseJump.Clique.Search.Cuts.Numeric.encodePair
+#print axioms HasseJump.Clique.Search.Cuts.Numeric.encodePair
+#check HasseJump.Clique.Search.Cuts.Numeric.profile_eq
+#print axioms HasseJump.Clique.Search.Cuts.Numeric.profile_eq
+#check HasseJump.Clique.Search.Cuts.Numeric.pts_profile
+#print axioms HasseJump.Clique.Search.Cuts.Numeric.pts_profile
+#check HasseJump.Clique.Search.Cuts.Numeric.pts_distinct
+#print axioms HasseJump.Clique.Search.Cuts.Numeric.pts_distinct
+#check HasseJump.Clique.Search.Saturated.Pentagon.start_order
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.start_order
+#check HasseJump.Clique.Search.Saturated.Pentagon.Segment.step_order
+#print axioms HasseJump.Clique.Search.Saturated.Pentagon.Segment.step_order
+#check HasseJump.Clique.Search.Exterior.Tracks
+#print axioms HasseJump.Clique.Search.Exterior.Tracks
+#check HasseJump.Clique.Search.Exterior.Tracks.refl
+#print axioms HasseJump.Clique.Search.Exterior.Tracks.refl
+#check HasseJump.Clique.Search.Exterior.Tracks.trans
+#print axioms HasseJump.Clique.Search.Exterior.Tracks.trans
+#check HasseJump.Clique.Search.Exterior.Tracks.paint
+#print axioms HasseJump.Clique.Search.Exterior.Tracks.paint
+#check HasseJump.Clique.Search.Exterior.Tracks.link
+#print axioms HasseJump.Clique.Search.Exterior.Tracks.link
+#check HasseJump.Clique.Search.Exterior.Tracks.fork
+#print axioms HasseJump.Clique.Search.Exterior.Tracks.fork
+#check HasseJump.Clique.Search.Exterior.Guided
+#print axioms HasseJump.Clique.Search.Exterior.Guided
+#check HasseJump.Clique.Search.Exterior.Guided.root
+#print axioms HasseJump.Clique.Search.Exterior.Guided.root
+#check HasseJump.Clique.Search.Exterior.Guided.mono
+#print axioms HasseJump.Clique.Search.Exterior.Guided.mono
+#check HasseJump.Clique.Search.Exterior.Guided.number
+#print axioms HasseJump.Clique.Search.Exterior.Guided.number
+#check HasseJump.Clique.Search.Exterior.guided_of_all
+#print axioms HasseJump.Clique.Search.Exterior.guided_of_all
+#check HasseJump.Clique.Search.Exterior.Pruned
+#print axioms HasseJump.Clique.Search.Exterior.Pruned
+#check HasseJump.Clique.Search.Exterior.Pruned.paint
+#print axioms HasseJump.Clique.Search.Exterior.Pruned.paint
+#check HasseJump.Clique.Search.Exterior.index
+#print axioms HasseJump.Clique.Search.Exterior.index
+#check HasseJump.Clique.Search.Exterior.index_lt
+#print axioms HasseJump.Clique.Search.Exterior.index_lt
+#check HasseJump.Clique.Search.Exterior.index_eq
+#print axioms HasseJump.Clique.Search.Exterior.index_eq
+#check HasseJump.Clique.Search.Exterior.pts_index
+#print axioms HasseJump.Clique.Search.Exterior.pts_index
+#check HasseJump.Clique.Search.Exterior.replace_pair
+#print axioms HasseJump.Clique.Search.Exterior.replace_pair
+#check HasseJump.Clique.Search.Exterior.compress
+#print axioms HasseJump.Clique.Search.Exterior.compress
+#check HasseJump.Clique.Search.Exterior.Slot
+#print axioms HasseJump.Clique.Search.Exterior.Slot
+#check HasseJump.Clique.Search.Exterior.support
+#print axioms HasseJump.Clique.Search.Exterior.support
+#check HasseJump.Clique.Search.Exterior.points
+#print axioms HasseJump.Clique.Search.Exterior.points
+#check HasseJump.Clique.Search.Exterior.accepts
+#print axioms HasseJump.Clique.Search.Exterior.accepts
+#check HasseJump.Clique.Search.Exterior.support_eq
+#print axioms HasseJump.Clique.Search.Exterior.support_eq
+#check HasseJump.Clique.Search.Exterior.Assigned
+#print axioms HasseJump.Clique.Search.Exterior.Assigned
+#check HasseJump.Clique.Search.Exterior.accepts_iff
+#print axioms HasseJump.Clique.Search.Exterior.accepts_iff
+#check HasseJump.Clique.Search.Exterior.address
+#print axioms HasseJump.Clique.Search.Exterior.address
+#check HasseJump.Clique.Search.Exterior.Listed
+#print axioms HasseJump.Clique.Search.Exterior.Listed
+#check HasseJump.Clique.Search.Exterior.slots
+#print axioms HasseJump.Clique.Search.Exterior.slots
+#check HasseJump.Clique.Search.Exterior.slot_count
+#print axioms HasseJump.Clique.Search.Exterior.slot_count
+#check HasseJump.Clique.Search.Exterior.select
+#print axioms HasseJump.Clique.Search.Exterior.select
+#check HasseJump.Clique.Search.Exterior.step
+#print axioms HasseJump.Clique.Search.Exterior.step
+#check HasseJump.Clique.Search.Exterior.table
+#print axioms HasseJump.Clique.Search.Exterior.table
+#check HasseJump.Clique.Search.Exterior.succ
+#print axioms HasseJump.Clique.Search.Exterior.succ
+#check HasseJump.Clique.Search.Exterior.bound
+#print axioms HasseJump.Clique.Search.Exterior.bound
+#check HasseJump.Clique.Search.Exterior.entry
+#print axioms HasseJump.Clique.Search.Exterior.entry
+#check HasseJump.Clique.Search.Exterior.store
+#print axioms HasseJump.Clique.Search.Exterior.store
+#check HasseJump.Clique.Search.Exterior.simulate
+#print axioms HasseJump.Clique.Search.Exterior.simulate
+#check HasseJump.Clique.Search.Exterior.find
+#print axioms HasseJump.Clique.Search.Exterior.find
+#check HasseJump.Clique.Search.Exterior.found
+#print axioms HasseJump.Clique.Search.Exterior.found
+#check HasseJump.Clique.Search.Exterior.attain
+#print axioms HasseJump.Clique.Search.Exterior.attain
+#check HasseJump.Clique.Search.Exterior.AdmitsOn
+#print axioms HasseJump.Clique.Search.Exterior.AdmitsOn
+#check HasseJump.Clique.Search.Exterior.exact_iff
+#print axioms HasseJump.Clique.Search.Exterior.exact_iff
+#check HasseJump.Clique.Search.Exterior.Reduced
+#print axioms HasseJump.Clique.Search.Exterior.Reduced
+#check HasseJump.Clique.Search.Exterior.Contact
+#print axioms HasseJump.Clique.Search.Exterior.Contact
+#check HasseJump.Clique.Search.Exterior.singletons
+#print axioms HasseJump.Clique.Search.Exterior.singletons
+#check HasseJump.Clique.Search.Exterior.first_contact
+#print axioms HasseJump.Clique.Search.Exterior.first_contact
+#check HasseJump.Clique.Search.Exterior.Layout
+#print axioms HasseJump.Clique.Search.Exterior.Layout
+#check HasseJump.Clique.Search.Exterior.layout_of_context
+#print axioms HasseJump.Clique.Search.Exterior.layout_of_context
+#check HasseJump.Clique.Search.Exterior.Guided.links
+#print axioms HasseJump.Clique.Search.Exterior.Guided.links
+#check HasseJump.Clique.Search.Exterior.Guided.paints
+#print axioms HasseJump.Clique.Search.Exterior.Guided.paints
+#check HasseJump.Clique.Search.Exterior.Layout.draw
+#print axioms HasseJump.Clique.Search.Exterior.Layout.draw
+#check HasseJump.Clique.Search.Exterior.advance
+#print axioms HasseJump.Clique.Search.Exterior.advance
+#check HasseJump.Clique.Search.Exterior.run
+#print axioms HasseJump.Clique.Search.Exterior.run
+#check HasseJump.Clique.Search.Exterior.trial
+#print axioms HasseJump.Clique.Search.Exterior.trial
+#check HasseJump.Clique.Search.Exterior.run_eq
+#print axioms HasseJump.Clique.Search.Exterior.run_eq
+#check HasseJump.Clique.Search.Exterior.trial_eq
+#print axioms HasseJump.Clique.Search.Exterior.trial_eq
+#check HasseJump.Clique.Search.Exterior.wins
+#print axioms HasseJump.Clique.Search.Exterior.wins
+#check HasseJump.Clique.Search.Exterior.wins_iff
+#print axioms HasseJump.Clique.Search.Exterior.wins_iff
+#check HasseJump.Clique.Search.Exterior.shortest
+#print axioms HasseJump.Clique.Search.Exterior.shortest
+#check HasseJump.Clique.Search.Exterior.Supports
+#print axioms HasseJump.Clique.Search.Exterior.Supports
+#check HasseJump.Clique.Search.Exterior.Supports.admits
+#print axioms HasseJump.Clique.Search.Exterior.Supports.admits
+#check HasseJump.Clique.Search.Exterior.AdmitsOn.layout
+#print axioms HasseJump.Clique.Search.Exterior.AdmitsOn.layout
+#check HasseJump.Clique.Search.Exterior.AdmitsOn.top
+#print axioms HasseJump.Clique.Search.Exterior.AdmitsOn.top
+#check HasseJump.Clique.Search.Exterior.AdmitsOn.lower
+#print axioms HasseJump.Clique.Search.Exterior.AdmitsOn.lower
+#check HasseJump.Clique.Search.Exterior.AdmitsOn.mono
+#print axioms HasseJump.Clique.Search.Exterior.AdmitsOn.mono
+#check HasseJump.Clique.Search.Exterior.pts_accepts
+#print axioms HasseJump.Clique.Search.Exterior.pts_accepts
+#check HasseJump.Clique.Search.Exterior.pts_advance
+#print axioms HasseJump.Clique.Search.Exterior.pts_advance
+#check HasseJump.Clique.Search.Exterior.Input
+#print axioms HasseJump.Clique.Search.Exterior.Input
+#check HasseJump.Clique.Search.Exterior.stop
+#print axioms HasseJump.Clique.Search.Exterior.stop
+#check HasseJump.Clique.Search.Exterior.winner
+#print axioms HasseJump.Clique.Search.Exterior.winner
+#check HasseJump.Clique.Search.Exterior.solve
+#print axioms HasseJump.Clique.Search.Exterior.solve
+#check HasseJump.Clique.Search.Exterior.stopped
+#print axioms HasseJump.Clique.Search.Exterior.stopped
+#check HasseJump.Clique.Search.Exterior.winner_le
+#print axioms HasseJump.Clique.Search.Exterior.winner_le
+#check HasseJump.Clique.Search.Exterior.success
+#print axioms HasseJump.Clique.Search.Exterior.success
+#check HasseJump.Clique.Search.Exterior.spec
+#print axioms HasseJump.Clique.Search.Exterior.spec
+#check HasseJump.Clique.Search.Exterior.failure_iff
+#print axioms HasseJump.Clique.Search.Exterior.failure_iff
+#check HasseJump.Clique.Search.Exterior.optimal
+#print axioms HasseJump.Clique.Search.Exterior.optimal
+#check HasseJump.Clique.Search.Exterior.volume
+#print axioms HasseJump.Clique.Search.Exterior.volume
+#check HasseJump.Clique.Search.Exterior.volume_mono
+#print axioms HasseJump.Clique.Search.Exterior.volume_mono
+#check HasseJump.Clique.Search.Exterior.spaceBound
+#print axioms HasseJump.Clique.Search.Exterior.spaceBound
+#check HasseJump.Clique.Search.Exterior.run_size
+#print axioms HasseJump.Clique.Search.Exterior.run_size
+#check HasseJump.Clique.Search.Exterior.pts_run
+#print axioms HasseJump.Clique.Search.Exterior.pts_run
+#check HasseJump.Clique.Search.Exterior.pts_trial
+#print axioms HasseJump.Clique.Search.Exterior.pts_trial
+#check HasseJump.Clique.Search.Exterior.trial_time
+#print axioms HasseJump.Clique.Search.Exterior.trial_time
+#check HasseJump.Clique.Search.Exterior.effort
+#print axioms HasseJump.Clique.Search.Exterior.effort
+#check HasseJump.Clique.Search.Exterior.time
+#print axioms HasseJump.Clique.Search.Exterior.time
+#check HasseJump.Clique.Search.Exterior.problem
+#print axioms HasseJump.Clique.Search.Exterior.problem
+#check HasseJump.Clique.Search.Exterior.fpt
+#print axioms HasseJump.Clique.Search.Exterior.fpt
+#check HasseJump.Clique.Search.Exterior.mask
+#print axioms HasseJump.Clique.Search.Exterior.mask
+#check HasseJump.Clique.Search.Exterior.allSets
+#print axioms HasseJump.Clique.Search.Exterior.allSets
+#check HasseJump.Clique.Search.Exterior.count
+#print axioms HasseJump.Clique.Search.Exterior.count
+#check HasseJump.Clique.Search.Exterior.listed_all
+#print axioms HasseJump.Clique.Search.Exterior.listed_all
+#check HasseJump.Clique.Search.Exterior.full
+#print axioms HasseJump.Clique.Search.Exterior.full
+#check HasseJump.Clique.Search.Exterior.full_optimal
+#print axioms HasseJump.Clique.Search.Exterior.full_optimal
+#check HasseJump.Clique.Search.Exterior.discover
+#print axioms HasseJump.Clique.Search.Exterior.discover
+#check HasseJump.Clique.Search.Exterior.discover_spec
+#print axioms HasseJump.Clique.Search.Exterior.discover_spec
+#check HasseJump.Clique.Search.Exterior.pts_allSets
+#print axioms HasseJump.Clique.Search.Exterior.pts_allSets
+#check HasseJump.Clique.Search.Exterior.sets_time
+#print axioms HasseJump.Clique.Search.Exterior.sets_time
+#check HasseJump.Clique.Search.Exterior.budget
+#print axioms HasseJump.Clique.Search.Exterior.budget
+#check HasseJump.Clique.Search.Exterior.discover_time
+#print axioms HasseJump.Clique.Search.Exterior.discover_time
+#check HasseJump.Clique.Search.Exterior.window
+#print axioms HasseJump.Clique.Search.Exterior.window
+#check HasseJump.Clique.Search.Exterior.intervals
+#print axioms HasseJump.Clique.Search.Exterior.intervals
+#check HasseJump.Clique.Search.Exterior.interval_count
+#print axioms HasseJump.Clique.Search.Exterior.interval_count
+#check HasseJump.Clique.Search.Exterior.infix_mem
+#print axioms HasseJump.Clique.Search.Exterior.infix_mem
+#check HasseJump.Clique.Search.Exterior.pts_intervals
+#print axioms HasseJump.Clique.Search.Exterior.pts_intervals
+#check HasseJump.Clique.Search.Exterior.pts_leaves
+#print axioms HasseJump.Clique.Search.Exterior.pts_leaves
+#check HasseJump.Clique.Search.Exterior.leaf_set
+#print axioms HasseJump.Clique.Search.Exterior.leaf_set
+#check HasseJump.Clique.Search.Exterior.leaf_perm
+#print axioms HasseJump.Clique.Search.Exterior.leaf_perm
+#check HasseJump.Clique.Search.Exterior.leaf_intervals
+#print axioms HasseJump.Clique.Search.Exterior.leaf_intervals
+#check HasseJump.Clique.Search.Exterior.ordered
+#print axioms HasseJump.Clique.Search.Exterior.ordered
+#check HasseJump.Clique.Search.Exterior.own_order
+#print axioms HasseJump.Clique.Search.Exterior.own_order
+#check HasseJump.Clique.Search.Exterior.permutation_iff
+#print axioms HasseJump.Clique.Search.Exterior.permutation_iff
+#check HasseJump.Clique.Search.Exterior.Fast
+#print axioms HasseJump.Clique.Search.Exterior.Fast
+#check HasseJump.Clique.Search.Exterior.fast_input
+#print axioms HasseJump.Clique.Search.Exterior.fast_input
+#check HasseJump.Clique.Search.Exterior.Fast.pair
+#print axioms HasseJump.Clique.Search.Exterior.Fast.pair
+#check HasseJump.Clique.Search.Exterior.Fast.post
+#print axioms HasseJump.Clique.Search.Exterior.Fast.post
+#check HasseJump.Clique.Search.Exterior.Usable
+#print axioms HasseJump.Clique.Search.Exterior.Usable
+#check HasseJump.Clique.Search.Exterior.request
+#print axioms HasseJump.Clique.Search.Exterior.request
+#check HasseJump.Clique.Search.Exterior.Fast.synthesize
+#print axioms HasseJump.Clique.Search.Exterior.Fast.synthesize
+#check HasseJump.Clique.Search.Exterior.Fast.intervals
+#print axioms HasseJump.Clique.Search.Exterior.Fast.intervals
+#check HasseJump.Clique.Search.Exterior.Tapes
+#print axioms HasseJump.Clique.Search.Exterior.Tapes
+#check HasseJump.Clique.Search.Exterior.Orders
+#print axioms HasseJump.Clique.Search.Exterior.Orders
+#check HasseJump.Clique.Search.Exterior.Guides
+#print axioms HasseJump.Clique.Search.Exterior.Guides
+#check HasseJump.Clique.Search.Exterior.Layouts
+#print axioms HasseJump.Clique.Search.Exterior.Layouts
+#check HasseJump.Clique.Search.Exterior.Tapes.orders
+#print axioms HasseJump.Clique.Search.Exterior.Tapes.orders
+#check HasseJump.Clique.Search.Exterior.Orders.guides
+#print axioms HasseJump.Clique.Search.Exterior.Orders.guides
+#check HasseJump.Clique.Search.Exterior.Guides.tapes
+#print axioms HasseJump.Clique.Search.Exterior.Guides.tapes
+#check HasseJump.Clique.Search.Exterior.orders_iff
+#print axioms HasseJump.Clique.Search.Exterior.orders_iff
+#check HasseJump.Clique.Search.Exterior.guides_iff
+#print axioms HasseJump.Clique.Search.Exterior.guides_iff
+#check HasseJump.Clique.Search.Exterior.exact_discovery
+#print axioms HasseJump.Clique.Search.Exterior.exact_discovery
+#check HasseJump.Clique.Search.Exterior.Tapes.layouts
+#print axioms HasseJump.Clique.Search.Exterior.Tapes.layouts
+#check HasseJump.Clique.Search.Exterior.Layouts.tapes
+#print axioms HasseJump.Clique.Search.Exterior.Layouts.tapes
+#check HasseJump.Clique.Search.Exterior.approximate_discovery
+#print axioms HasseJump.Clique.Search.Exterior.approximate_discovery
+#check HasseJump.Clique.Search.Exterior.Fast.compile
+#print axioms HasseJump.Clique.Search.Exterior.Fast.compile
+#check HasseJump.Clique.Search.Exterior.Reports
+#print axioms HasseJump.Clique.Search.Exterior.Reports
+#check HasseJump.Clique.Search.Exterior.Tapes.reports
+#print axioms HasseJump.Clique.Search.Exterior.Tapes.reports
+#check HasseJump.Clique.Search.Exterior.Layouts.reports
+#print axioms HasseJump.Clique.Search.Exterior.Layouts.reports
+#check HasseJump.Clique.Search.Exterior.Orders.reports
+#print axioms HasseJump.Clique.Search.Exterior.Orders.reports
+#check HasseJump.Clique.Search.Exterior.natural
+#print axioms HasseJump.Clique.Search.Exterior.natural
+#check HasseJump.Clique.Search.Exterior.pts_natural
+#print axioms HasseJump.Clique.Search.Exterior.pts_natural
+#check HasseJump.Clique.Search.Exterior.quadratic
+#print axioms HasseJump.Clique.Search.Exterior.quadratic
+#check HasseJump.Clique.Search.Exterior.tails
+#print axioms HasseJump.Clique.Search.Exterior.tails
+#check HasseJump.Clique.Search.Exterior.Tails
+#print axioms HasseJump.Clique.Search.Exterior.Tails
+#check HasseJump.Clique.Search.Exterior.tail_search
+#print axioms HasseJump.Clique.Search.Exterior.tail_search
+#check HasseJump.Clique.Search.Exterior.separation
+#print axioms HasseJump.Clique.Search.Exterior.separation
+#check HasseJump.Clique.Search.Exterior.span
+#print axioms HasseJump.Clique.Search.Exterior.span
+#check HasseJump.Clique.Search.Exterior.short_edge
+#print axioms HasseJump.Clique.Search.Exterior.short_edge
+#check HasseJump.Clique.Search.Exterior.Matching.diagram
+#print axioms HasseJump.Clique.Search.Exterior.Matching.diagram
+#check HasseJump.Clique.Search.Exterior.Matching.arcs
+#print axioms HasseJump.Clique.Search.Exterior.Matching.arcs
+#check HasseJump.Clique.Search.Exterior.Matching.neighbours
+#print axioms HasseJump.Clique.Search.Exterior.Matching.neighbours
+#check HasseJump.Clique.Search.Exterior.Matching.reduced
+#print axioms HasseJump.Clique.Search.Exterior.Matching.reduced
+#check HasseJump.Clique.Search.Exterior.Matching.contact
+#print axioms HasseJump.Clique.Search.Exterior.Matching.contact
+#check HasseJump.Clique.Search.Exterior.Matching.interval_lower
+#print axioms HasseJump.Clique.Search.Exterior.Matching.interval_lower
+#check HasseJump.Clique.Search.Exterior.Matching.two
+#print axioms HasseJump.Clique.Search.Exterior.Matching.two
+#check HasseJump.Clique.Search.Exterior.Matching.no_bound
+#print axioms HasseJump.Clique.Search.Exterior.Matching.no_bound
+#check HasseJump.Clique.Search.Exterior.Matching.upper
+#print axioms HasseJump.Clique.Search.Exterior.Matching.upper
+#check HasseJump.Clique.Search.Exterior.Matching.sharp
+#print axioms HasseJump.Clique.Search.Exterior.Matching.sharp
+
+example (p : Poset) (d : Bool) (D : List (List ℕ)) (k : ℕ) :
+    Search.Exterior.wins d p D k = true ↔ Search.Exterior.AdmitsOn d p D k :=
+  Search.Exterior.wins_iff d p D k
+
+example (q : Search.Exterior.Input) (d : Bool) :
+    (Search.Exterior.solve d q).2.2 = [] ↔ ¬ ∃ k, Search.Exterior.AdmitsOn d q.1 q.2 k :=
+  Search.Exterior.failure_iff d q
+
+example (d : Bool) (M : CostModel) :
+    Slots.Syntax.Within M (Search.Exterior.effort d) (Search.Exterior.solve d) :=
+  Search.Exterior.time d M
+
+example (d : Bool) (M : CostModel) :
+    Slots.Syntax.Within M (fun p : Poset =>
+      2^p.code.N + Search.Exterior.volume (Search.Profiles.width d p) + p.code.N)
+      (Search.Exterior.discover d) :=
+  Search.Exterior.discover_time d M
+
+example (d : Bool) (M : CostModel) (A : Poset → Prop) (g : ℕ → ℕ) :
+    Search.Exterior.Orders M d A g ↔ Search.Exterior.Tapes M d A g :=
+  Search.Exterior.orders_iff
+
+example (M : CostModel) (A : Poset → Prop) (g : ℕ → ℕ)
+    (h : Search.Exterior.Layouts M false A g) : Search.Exterior.Reports M A :=
+  h.reports
+
+example (d : Bool) : Search.Exterior.Tapes treeModel d Search.Exterior.Tails id ∧
+    ¬ Search.Saturated.Local.Writer treeModel d Search.Exterior.Tails :=
+  Search.Exterior.separation d
+
+example (d : Bool) (m : ℕ) (pos : 0 < m) :
+    let p := Search.Exterior.Matching.diagram m
+    Search.Profiles.width d p = 2 ∧ Search.Exterior.winner d (p,Search.Exterior.natural p) = m+1 :=
+  ⟨Search.Exterior.Matching.two d pos,Search.Exterior.Matching.sharp d pos⟩
+
+#eval show IO Unit from do
+  let p := Search.Parts.chain 3
+  unless Search.Exterior.index true p [0,2] 0 == 0 &&
+      Search.Exterior.index true p [0,2] 2 == 1 &&
+      Search.Exterior.index false p [0,2] 2 == 0 &&
+      (Search.Exterior.allSets 4).length == 16 &&
+      (Search.Exterior.slots (Search.Exterior.allSets 3) 2).length == 1152 do
+    throw (IO.userError "exterior row numbering or slot count")
+
+#eval show IO Unit from do
+  let p := Search.Parts.chain 0
+  unless Search.Exterior.trial true p [[]] 1 == [[(0,0,0)]] &&
+      Search.Exterior.trial false p [] 1 == [] &&
+      (Search.Exterior.intervals 4 (List.range 4)).length == 25 &&
+      Search.Coded.leaves (Slots.Syntax.named Search.Saturated.Pentagon.base) == List.range 5 do
+    throw (IO.userError "empty guide, intervals or pentagon order")
+
+end ExteriorAudit
+
 section SaturationAudit
 open HasseJump.Clique HasseTreedepth Param
 
@@ -14734,5 +15130,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 998 || decls == 0 then throwError "Expected 998 project modules, found {mods}"
+  if mods != 1026 || decls == 0 then throwError "Expected 1026 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
