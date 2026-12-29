@@ -192,6 +192,8 @@ int main(int argc, char** argv) {
             assert(a < b && b < line.size());
             Search s;
             s.run(line.substr(a+1, b-a-1));
+            if (s.empty || s.distinct >= 7)
+                std::cout << "candidate " << count << ' ' << s.empty << ' ' << s.distinct << '\n';
             if (s.empty) ++exceptions[s.distinct];
             else ++histogram[s.distinct];
             ++combined[s.distinct];

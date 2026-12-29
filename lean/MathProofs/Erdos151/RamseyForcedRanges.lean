@@ -7,7 +7,7 @@ namespace Erdos151.ActiveCuts.RowMasks.CutSearch
 
 def permit (r a : ℕ) : Bool := r == 0 || a != r
 
-private theorem thin_within {r d t : ℕ} {xs : List ℕ} {pool : List Pick}
+theorem thin_within {r d t : ℕ} {xs : List ℕ} {pool : List Pick}
     (m : xs ∈ within d t pool) (ok : ∀ a ∈ xs, permit r a = true) :
     xs ∈ within d t (pool.filter fun p => permit r p.bits) := by
   induction d generalizing xs t pool with

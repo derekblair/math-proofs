@@ -1,5 +1,6 @@
 import MathProofs.Erdos151.RamseyLocalNumbering
 import MathProofs.Erdos151.RamseySeven23
+import MathProofs.Erdos151.RamseyScreen66
 
 /-! Some maximal rows meet every independent seven. At order 34 two
 rows at the same root cover at least nine positions, even before
@@ -28,7 +29,8 @@ def exceptional : Graph :=
    17039944, 8455426, 2228868, 1065153, 33030144, 7356576, 25700356, 26476610,
    19530256, 13698056, 6848769, 348320, 178180, 341000, 405570, 184848, 119041]
 
-abbrev Test66 (g : Graph) := spokeCheck 7 8 g = true ∨ wideCheck g = true ∨ g = exceptional
+abbrev Test66 (g : Graph) := spokeCheck 7 7 g = true ∨
+  (spokeCheck 7 8 g = true ∨ wideCheck g = true ∨ g = exceptional) ∧ Costly g 7 7 43
 
 def To25 (g : Graph) := Step Test66 6 6 28 25 g
 

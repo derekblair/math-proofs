@@ -17,7 +17,8 @@ def run():
     pattern = r'def (table\d+) : Good Test66 :=\s*⟨\[([\d, ]+)\]'
     targets = numbered(text, pattern, 25, 66, 21493)
     lines = set(text.splitlines())
-    assert f'  ⟨{list(SPECIAL)}, .inr (.inr rfl)⟩' in lines
+    assert f'  ⟨{list(SPECIAL)}, .inr ⟨.inr (.inr rfl), Costly.of_all (by decide +kernel)⟩⟩' in lines
+    assert text.count('screened66 ') == 76
     assert text.count('.inr (.inl (by decide +kernel))') == 64
     for i in range(len(raw)):
         assert f'def inner{i} : Good To25 := ⟨base{i},proofI{i}⟩' in lines

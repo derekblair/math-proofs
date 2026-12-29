@@ -12,6 +12,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cut75 import Certificates as Bands, FAMILY, build, canonical_order, inputs, stats
 from replay74 import Replay
+from seven66 import proof
 
 BASES = [(14, 20), (14, 21), (13, 15), (13, 16)]
 CORES = [(20, 44), (19, 37), (19, 38), (19, 39), (18, 30), (18, 31), (18, 32)]
@@ -72,11 +73,7 @@ class Certificates(Bands):
         names = {}
         for i, g in enumerate(graphs):
             loop, best = values[g]
-            if g == SPECIAL:
-                check = '.inr (.inr rfl)'
-            else:
-                assert best < 8
-                check = '.inr (.inl (by decide +kernel))' if loop else '.inl (by decide +kernel)'
+            check = proof(i, loop, best)
             name = f'table{i}'
             names[g] = name
             self.add([f'def {name} : Good Test66 :=', f'  ⟨{list(g)}, {check}⟩', ''])

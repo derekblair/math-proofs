@@ -61,7 +61,9 @@ theorem unique_cut {G : SimpleGraph V} {S : Finset V} {v : V}
   obtain ⟨d,c⟩ := cut
   have := dual_size (G := G) m
   obtain ⟨g,u,f,r⟩ := window66 (h.away m) (by omega) c
-  rcases u with short|wide|rfl
+  rcases u with early|⟨short|wide|rfl,_⟩
+  · have := r.spoke_bound h m early
+    omega
   · exact (not_lt_of_ge d.ge (r.spoke_bound h m short)).elim
   · exact (r.no_wide h sz m d wide).elim
   exact ⟨f,r⟩

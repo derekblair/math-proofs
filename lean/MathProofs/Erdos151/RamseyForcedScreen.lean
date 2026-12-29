@@ -6,14 +6,17 @@ independent five missed by the chosen row. -/
 open Finset
 namespace Erdos151.ActiveCuts.RowMasks.CutSearch
 
-def extraTests (g : List ℕ) (r : ℕ) :=
-  ((allRows g).filter fun z => decide (z.2 = 6 ∨ (z.2 = 5 ∧ z.1 &&& r = 0))).map
+def extraTestsAt (k : ℕ) (g : List ℕ) (r : ℕ) :=
+  ((allRows g).filter fun z => decide (z.2 = k+1 ∨ (z.2 = k ∧ z.1 &&& r = 0))).map
     fun z => (z.1,6)
 
-def extraCheck (g : List ℕ) (r : ℕ) :=
-  let tests := extraTests g r
+def extraCheckAt (k : ℕ) (g : List ℕ) (r : ℕ) :=
+  let tests := extraTestsAt k g r
   let tags := (rows g).map fun z => signature z.1 tests
   (tags.all fun a => a != 0) && excludes 6 tags
+
+abbrev extraTests := extraTestsAt 5
+abbrev extraCheck := extraCheckAt 5
 
 variable {g xs ys : List ℕ} {r d t : ℕ} {pool : List Pick}
 
@@ -94,7 +97,8 @@ private theorem disjoint_six {tags : List ℕ} (safe : excludes 6 tags = true)
   · exact fun a i => mem a (List.mem_toFinset.mp i)
   exact fun a i b j => both.2 a (List.mem_toFinset.mp i) b (List.mem_toFinset.mp j)
 
-theorem extra_absent (check : extraCheck g r = true) (m : xs ∈ survivors g 6 7 38 true) :
+theorem extra_absent_at {cap : ℕ} (check : extraCheckAt cap g r = true)
+    (m : xs ∈ survivors g (cap+1) 7 t true) :
     r ∉ xs := by
   intro chosen
   obtain ⟨left,right,rfl⟩ := List.append_of_mem chosen
@@ -108,9 +112,9 @@ theorem extra_absent (check : extraCheck g r = true) (m : xs ∈ survivors g 6 7
     unfold rest
     rw [List.length_append]
     omega
-  have one (z) (i : z ∈ extraTests g r) :
+  have one (z) (i : z ∈ extraTestsAt cap g r) :
       (rest.filter fun a => z.1 &&& a == 0).length ≤ 1 := by
-    unfold extraTests at i
+    unfold extraTestsAt at i
     obtain ⟨w,u,rfl⟩ := List.mem_map.mp i
     change (rest.filter fun a => w.1 &&& a == 0).length ≤ 1
     obtain ⟨j,k⟩ := List.mem_filter.mp u
@@ -125,9 +129,9 @@ theorem extra_absent (check : extraCheck g r = true) (m : xs ∈ survivors g 6 7
     have keep : (w.1 &&& r == 0) = true := by simp [miss]
     rw [List.filter_cons,if_pos keep,List.length_cons] at bound
     omega
-  unfold extraCheck at check
+  unfold extraCheckAt at check
   obtain ⟨nz,safe⟩ := Bool.and_eq_true_iff.mp check
-  refine disjoint_six (ys := rest.map fun a => signature a (extraTests g r))
+  refine disjoint_six (ys := rest.map fun a => signature a (extraTestsAt cap g r))
     safe nz (by rw [List.length_map,six]) ?_ (extra_apart one)
   intro a i
   obtain ⟨b,j,rfl⟩ := List.mem_map.mp i
@@ -139,5 +143,8 @@ theorem extra_absent (check : extraCheck g r = true) (m : xs ∈ survivors g 6 7
   obtain ⟨w,i,rfl⟩ := List.mem_map.mp u
   rw [← e]
   exact List.mem_map.mpr ⟨w,i,rfl⟩
+
+theorem extra_absent (check : extraCheck g r = true) (m : xs ∈ survivors g 6 7 38 true) :
+    r ∉ xs := extra_absent_at (cap := 5) check m
 
 end Erdos151.ActiveCuts.RowMasks.CutSearch
