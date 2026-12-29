@@ -407,6 +407,12 @@ avoids any intermediate order on functions. After the four
 queries, the module asks Lean for their dependencies and
 raises an error on any nonstandard one. The [log checker](urm-repair-log.py)
 also checks the key, both branch constructors, table and probe.
+The guard now reports every affected declaration and the
+immediate references carrying each unexpected dependency.
+[URMReachable](URMReachable.lean) repeats the four checks
+on the imported object. Use `--program` on the build log
+through that module to inspect these results before the long
+solver build finishes.
 The cause and the repair remain **UNVERIFIED** pending a
 fresh build and axiom log. The coordinator PDF rebuild is
 also pending on bakkie.
@@ -2828,6 +2834,59 @@ in $R_b$ gives $R_b-T+16v+2\le2K$. The [two directions](URMDecisionTagRun.lean)
 preserve the halt and $j+2N$ grouped steps. [Adding the charge](URMDecisionTags.lean)
 gives work at most $498K+61$ including steps and a storage
 sum of at most $506K+37+2f+h+u+g$.
+
+### Moving the counts and endpoints one bit at a time (PARTIAL, Lean UNVERIFIED)
+
+Let $W$ include the stale cells on the restored vertex head.
+The [initial transfer](URMTagLoad.lean) uses the right endpoint
+head to turn the vertex word onto the outer count. It then writes
+the zero left endpoint. The inner count and scratch start empty.
+Together with the tag head these are seven tapes.
+
+Each [read or write](URMTagEvents.lean) includes a move.
+To copy a word, [turn it](URMTagTransfer.lean) onto scratch,
+then restore it and push the second copy during the same return.
+To [emit](URMTagDouble.lean), make the second push during the
+outward pass instead. Both operations cost $10v$. A [carry
+sweep](URMTagRipple.lean) replaces a word in $13v+1$ units,
+including the seed, five gates per bit and the return pass.
+Only a decrement needs an extra carry test.
+
+The [machine](URMTagMachine.lean) copies the remaining count
+before testing it. A successful [outer step](URMTagOuter.lean)
+copies the left endpoint too. Each [inner success](URMTagInner.lean)
+emits two words and increments the right endpoint. A failure
+clears both inner words before incrementing the left endpoint.
+The final failed outer test still makes its copy.
+The [complete cost](URMTagTriangle.lean) including the initial
+$10v$ and all tag writes is
+$$
+P_{\rm tape}=33v+2+q(63v+5)+H(46v+3).
+$$
+Thus $P_{\rm tape}+S=2T+5vq+\Delta$ for
+$S=v+9+q(30v+27)+H(20v+18)$.
+The [bounded evaluator](URMTagDrive.lean) uses $(2^v+1)^2$
+as an observation limit. It reaches the stop after $H+2q+1$
+decisions without a short read. The [bank](URMTagTapesLink.lean)
+uses the resulting stack directly. The [header link](URMHeaderTapesLink.lean)
+preserves failure, and [both walks](URMDecisionTapes.lean)
+keep the same halt and grouped steps. The new work plus $S$
+fits the preceding work bound.
+
+During generation the [maximum](URMTagTapesPeak.lean) is
+$W+5v+T$. Every push into a blank cell adds one. The first
+outer copy fills the scratch and inner heads even at $q=0$.
+Keep all six other heads after passing the tag head to the
+bank. With the [allowed pauses](URMTagTapesCuts.lean) in the
+node, generation, row and edge phases, the [fourteen final
+heads and node register](URMTagTapesRetained.lean) attain
+$$
+R_N+W+5v+T+2D+a+E+\mathbf{1}_{H>0}E.
+$$
+The tally and bank projections allow independent pauses.
+This local calculation excludes the external event log, evaluator
+recursion and construction of the width-specific control.
+Global peak space and full bit time remain open.
 
 ### Selector actions and storage inside a solve (PARTIAL, Lean UNVERIFIED)
 

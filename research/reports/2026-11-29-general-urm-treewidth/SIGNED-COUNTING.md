@@ -97,7 +97,11 @@ directly. This key is injective by the surjectivity of the
 occurrence map and coverage of every bag slot. The module
 checks the four actual dependency sets at elaboration and
 raises an error on any nonstandard member. The [log checks](urm-repair-log.py)
-also require the intervening definitions. A fresh build and axiom log are
+also require the intervening definitions. A failure now lists
+the immediate references carrying the unexpected dependency.
+[The next module](URMReachable.lean) repeats the four checks
+on import. The log checker can inspect the prefix through this
+module with `--program`. A fresh build and axiom log are
 needed to tell whether the change resolves the failure.
 Lean remains **UNVERIFIED** and PDF regeneration is pending
 with the coordinator on bakkie.
@@ -4978,6 +4982,50 @@ $j+2N$ grouped steps, [both directions](URMDecisionTagRun.lean)
 fit $498K+61$ and the observation sum fits
 $506K+37+2f+h+u+g$. Three further degrees still suffice
 before the four free lengths.
+
+### Supplying the bank from seven physical heads (PARTIAL, Lean UNVERIFIED)
+
+The header, four loop words, scratch and tag stack are
+[separate heads](URMTagLoad.lean). The vertex word reaches
+the outer count via the right endpoint head. Count the old
+cells of the header in its extent $W$. A [turn](URMTagTransfer.lean)
+can deliver the read bit to two destinations with two writes.
+For a copy, [duplicate on return](URMTagDouble.lean) to
+preserve order. For the tag stack, duplicate on the outward
+pass so the bank will recover a pair in the order it expects.
+The [five-gate cell](URMTagRipple.lean) needs just a constant
+operand bit and the carry in addition to the bit read.
+
+| Part of the [control loop](URMTagMachine.lean) | Occurrences | Work each |
+|---|---:|---:|
+| Load count and initialize left endpoint | $1$ | $10v$ |
+| Copy count, decrement, test and copy left endpoint | $q$ | $33v+2$ |
+| Decrement, test, emit both words and increment right endpoint | $H$ | $46v+3$ |
+| Failed inner test, clear both words and increment left endpoint | $q$ | $30v+3$ |
+| Copy count and fail the last outer test | $1$ | $23v+2$ |
+
+[Row induction](URMTagInner.lean) and the [outer induction](URMTagTriangle.lean)
+give the original stack and a saving
+$S=v+9+q(30v+27)+H(20v+18)$ against the serial charge above.
+The [evaluator](URMTagDrive.lean) stops within $(2^v+1)^2$
+decisions. The [new link](URMHeaderTapesLink.lean) preserves
+the failure exit as well as the program, so the masks, guards,
+optimum and signed histogram are unchanged. For [either index
+request](URMDecisionTagRun.lean) the charge plus $S$ equals
+the old charge with the same $j+2N$ grouped steps.
+
+The [event sequence](URMTagEvents.lean) counts a new cell
+only on a push without a free cell. The [seven heads](URMTagTapesPeak.lean)
+reach $W+5v+T$ even when $T=0$. After handoff, count the tag
+stack among the bank heads and keep the six others. The
+[allowed pauses](URMTagTapesCuts.lean) include independent
+node cuts and bank projections. With a fresh dense destination,
+the [fourteen heads and register](URMTagTapesRetained.lean)
+end at their maximum
+$R_N+W+5v+T+2D+a+E+\mathbf{1}_{H>0}E$.
+The event record and evaluation horizon serve to observe
+the machine. This bound excludes storing the record,
+recursion of the evaluator and generating the fixed control.
 
 The sweep still uses supplied tables. Direct production assumes
 typed dimensions and layouts. The new encoding requires correctly

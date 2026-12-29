@@ -144,6 +144,10 @@ the five output columns from the reversed dense suffix.
 The restored vertex count drives a serial generator of the
 pair tags. Its local storage analysis includes twelve tapes
 and the register holding the number of tree nodes.
+A second implementation moves the counts and endpoints
+one bit at a time. It uses a single scratch tape for copying,
+addition and output. Its storage analysis follows fourteen
+heads, including the spent vertex word, and the node register.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
 $2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
@@ -6589,6 +6593,76 @@ steps fits $498K+61$ and the observations fit
 $506K+37+2f+h+u+g$. Three extra degrees still suffice before
 external free lengths.
 
+\paragraph{Keeping the four words on tapes (unverified Lean drafts).}
+Let $W$ count the live and stale cells of the restored vertex
+head. Keep the outer and inner counts and the two endpoints
+on four separate heads, least significant bit first. Add a
+scratch head and the tag stack. This gives seven heads
+including the source. Only the width $v$ is needed to set
+the lengths of the straight line transfers.
+
+Charge two units to pop or push a bit, including movement.
+Popping leaves the bit in the free part. A push reuses the
+nearest free cell if possible. To copy a word, turn it onto
+scratch and then turn it back, pushing a second copy during
+the return. To emit a word, make the second push on the
+outward pass instead. Each operation costs $10v$. To update
+a word, initialize one carry bit, read the word into a
+five-gate adder one bit at a time, push the low bits onto
+scratch and turn them back. With the repeated operand and
+initial carry as above this costs $13v+1$. Only decrements
+need a further carry test.
+
+Turn the header word through the right endpoint head into
+the outer count. Write $v$ zeros for the left endpoint.
+This costs $10v$ and leaves $v$ free cells on the right
+endpoint head. Copy the outer count to the inner one before
+testing. On success copy the left endpoint to the right.
+The decremented outer count stays in place. Each successful
+inner test emits both endpoints and increments the right
+one. A failed inner test empties both inner words with $2v$
+pops and increments the left endpoint. Thus opening a row
+costs $33v+2$, each emitted pair costs $46v+3$, closing a row
+costs $30v+3$ and the final failed outer test costs $23v+2$.
+The last test includes a copy, even when $q=0$. The total
+and the saving against the preceding serial charge are
+\[
+\begin{aligned}
+ P_{\rm tape}&=33v+2+q(63v+5)+H(46v+3),\\
+ S&=v+9+q(30v+27)+H(20v+18).
+\end{aligned}
+\]
+In particular $P_{\rm tape}+S=2T+5vq+\Delta$.
+
+Induction on the inner count restores the saved outer word
+and appends exactly the row in stack order. Induction on the
+outer count gives the complete reversed tag string and
+$H+2q+1$ decisions. The draft evaluator uses $(2^v+1)^2$
+as an observation limit, since $H\le q^2$ and $q<2^v$.
+No short read occurs. The bank takes the resulting head
+directly. In either index direction the halt and $j+2N$
+grouped steps agree with the preceding route. Adding $S$
+to the new charge recovers the old one.
+
+At a cut in the transfer sequence, add one to $W$ for every
+push so far that found no reusable cell. The maximum is
+$W+5v+T$. In particular the first outer copy allocates both
+the scratch and the inner count even when the graph is empty.
+Keep all six other heads as the bank consumes the tag stack.
+The spent tag head is counted only on the bank side.
+For independent cuts of the node conversion, row and edge
+passes, also allowing a pause during generation with the dense
+and edge inputs present, the fourteen final heads and node
+register attain
+\[
+ R_N+W+5v+T+2D+a+E+\mathbf{1}_{H>0}E .
+\]
+This measures retained tape cells and the node register.
+The event sequence records the execution externally. Its
+materialization, the evaluator's recursion, implementation
+of the fixed-width control and the storage of other solver
+components lie outside this local account.
+
 The retained-table observation still takes supplied tables.
 The single-file route assumes correctly encoded fields and
 typed dimensions. The earlier linkers still take $N$.
@@ -7647,7 +7721,8 @@ endpoint clock setup, marker conversion, direct preorder
 translation, active bank traffic and individual head paths,
 single-file conversion, alternating quotients, stopping tests
 and the retained setup tapes, tally readout, repeated
-endpoint scans and reversed dense admission,
+endpoint scans, reversed dense admission and bit transfers
+for the four tag words,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,

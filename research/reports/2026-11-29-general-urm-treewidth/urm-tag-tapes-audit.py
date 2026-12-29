@@ -172,22 +172,22 @@ def exercise(label, replay, count, named=False):
         stats["count_peak"] = max(old, stats["count_peak"])
         return n
 
-    def admit(column, q, m, s, bits, stats, *args):
+    def admit(column, q, m, s, bits, stats, free=(), spare=()):
         d = column.v
         tags, pairs, retired = supply(q, d)
         old = stats["five_peak"]
         stats["five_peak"] = 0
         with patch.object(bank, "grouped_head", return_value=(tags, pairs)) as port:
-            answer = reverse(column, q, m, s, bits, stats, *args)
+            answer = reverse(column, q, m, s, bits, stats, free, spare)
         port.assert_called_once_with(q, d, stats)
         assert not tags.live and tags.cells() == pairs*2*d
         if nodes:
-            assert not args
+            assert not spare
             n, node = nodes.pop()
             ell = max(1, n.bit_length())
             total = node+sum(h.cells() for h in retired)+stats["five_peak"]
             assert total == (n+1+max(n//2+1, ell)+2*ell+retired[0].cells()+5*d+
-                             2*d*pairs+2*len(bits)+column.src.cells()*(1+bool(pairs)))
+                             2*d*pairs+2*len(bits)+len(free)+column.src.cells()*(1+bool(pairs)))
             totals["combined"] = max(totals["combined"], total)
             totals["observed"] += 1
         stats["five_peak"] = max(old, stats["five_peak"])
