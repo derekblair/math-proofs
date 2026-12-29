@@ -26,6 +26,8 @@ jobs:
           lake-package-directory: lean
           auto-config: false
           build: false
+          # Avoid saving a second, pre-build .lake cache for this SHA.
+          use-github-cache: false
           test: false
           lint: false
 
