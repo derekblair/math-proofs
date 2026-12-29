@@ -146,9 +146,15 @@ or typed lists. No priority claim is made.
 | `bbc1674817`, `14a3f0a038` | Paper and both reports |
 | `78fc03d3dc`, `7e10df1529` | Attained five-head bound, measurements and exposition |
 
-The two added Python programs exited zero with bytecode
-disabled. The original 102 are running separately in a
-two-worker batch. The [search audit](research/reports/2026-11-29-general-urm-treewidth/urm-streamed-mark-audit.py)
+**All 104 Python programs in the final driver exited zero
+with bytecode disabled.** The original 102 ran in a two-worker
+batch. I compared the set of names and exit codes in its
+completion log against the driver. The last two programs
+ran separately, including a fresh run after adding the
+five-head observation. GitHub showed the PR open and draft
+at the handoff checkpoint `436f5e7f08`.
+
+The [search audit](research/reports/2026-11-29-general-urm-treewidth/urm-streamed-mark-audit.py)
 checked 38 count boundaries through 4,097, 90 synthetic
 columns including 60 with duplicates, and 279 dirty scratch
 cases. It counted 2,188 dispatches on 166 trees and compared
