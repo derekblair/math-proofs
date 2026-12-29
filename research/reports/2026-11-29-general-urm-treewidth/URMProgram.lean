@@ -1,3 +1,4 @@
+import Lean.Util.CollectAxioms
 import URMEdge
 import URMReadout
 
@@ -53,9 +54,23 @@ theorem array_injective : Function.Injective (array a f) := by
     obtain ⟨j,rfl⟩ := hf e
     exact congrFun eq (.inr j)
 
+/-- The comparison key is the same list as in RowOrder.tokens.
+Lift once, directly from lists. Neither comparison nor its decision
+requires an order instance on token functions. -/
+def codeKey (c : Code (Pins a E)) : List ℕ :=
+  List.ofFn (array a f c ∘ (finSumFinEquiv.symm : Fin (b+q) → Token b q))
+
+include hf in
+theorem codeKey_injective : Function.Injective (codeKey a f) := by
+  intro c d h
+  apply array_injective a f hf
+  funext i
+  let e : Token b q ≃ Fin (b+q) := finSumFinEquiv
+  have eq : array a f c ∘ e.symm = array a f d ∘ e.symm := List.ofFn_injective h
+  simpa only [Function.comp_apply,Equiv.symm_apply_apply] using congrFun eq (e i)
+
 def codeOrder (hf : Function.Surjective f) : LinearOrder (Code (Pins a E)) :=
-  letI := RowOrder.tokens b q (X := ℕ)
-  LinearOrder.lift' (array a f) (array_injective a f hf)
+  LinearOrder.lift' (codeKey a f) (codeKey_injective a f hf)
 
 /-- Resolve the relation, its decision and totality together, before
 specializing to a function type with a pointwise partial order. -/
@@ -166,6 +181,8 @@ end URMForestLift.Reduction.Summary.Bits.Program
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.instDecidableEqState
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.initial_good
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.array_injective
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.codeKey
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.codeKey_injective
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.codeOrder
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.orderedAttach
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.sorted_attach
@@ -176,6 +193,23 @@ end URMForestLift.Reduction.Summary.Bits.Program
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.insertCodes
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.joinCodes
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.finish_good
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.introduce
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.join
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.compile
+#print axioms URMChoice.probe
+#print axioms URMChoice.table
+#print axioms URMChoice.eval
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.solve
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.solve_spec
+
+-- An information message alone need not make the module build fail.
+-- Check the two definitions as well as their specifications.
+run_cmd do
+  for decl in #[``URMForestLift.Reduction.Summary.Bits.Program.enumerate,
+                ``URMForestLift.Reduction.Summary.Bits.Program.enumeration,
+                ``URMForestLift.Reduction.Summary.Bits.Program.solve,
+                ``URMForestLift.Reduction.Summary.Bits.Program.solve_spec] do
+    let deps ← Lean.collectAxioms decl
+    for dep in deps do
+      unless #[`propext, `Classical.choice, `Quot.sound].contains dep do
+        throwError "Unexpected dependency {dep} in {decl}"

@@ -22,10 +22,12 @@ REPAIRS = (
         "recount_histogram", "recount_digits", "recount_card", "recount_indices",
     )),
     *(BITS + "Program." + name for name in (
-        "instDecidableEqState", "codeOrder", "orderedAttach", "sorted_attach",
+        "instDecidableEqState", "codeKey", "codeKey_injective",
+        "codeOrder", "orderedAttach", "sorted_attach",
         "enumerate", "enumeration", "mem_enumerate", "nodup_enumerate",
-        "insertCodes", "joinCodes", "compile", "solve", "solve_spec",
+        "insertCodes", "joinCodes", "introduce", "join", "compile", "solve", "solve_spec",
     )),
+    "URMChoice.probe", "URMChoice.table", "URMChoice.eval", "URMChoice.readout",
 )
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 ERROR = re.compile(
@@ -128,6 +130,11 @@ def self_test():
     ]
     for name in REPAIRS:
         invalid.append((good.replace(f"'{name}'", "'Other.missing'"), REPAIRS))
+    for leaf in ("enumerate", "enumeration", "solve", "solve_spec"):
+        report = f"'{BITS}Program.{leaf}' depends on axioms: ["
+        assert good.count(report) == 1
+        for log, required in ((good, REPAIRS), (full, names)):
+            invalid.append((log.replace(report, report + "sorryAx, "), required))
     for suffix in (
         f"'{REPAIRS[0]}'",
         f"'{REPAIRS[0]}' depen",
