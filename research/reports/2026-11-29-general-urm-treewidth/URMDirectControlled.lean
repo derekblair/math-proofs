@@ -2,7 +2,6 @@ import URMDirectDispatch
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control
 open URMTreewidth Linker Linker.Producer Dense
-open Sequential.Serial.Memory.Frame (marks)
 variable {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V} {G : SimpleGraph V}
 
 def overhead (t : ℕ) (td : NiceTD V) :=
@@ -19,11 +18,11 @@ theorem dispatch_named (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     let xs := Allocation.namedInput B td a Q D
     let m := td.introEdges.card
     let n := Nat.log 2 m+1+B
-    let c : Clock (t+1) := ⟨marks (t+1),rfl⟩
+    let c : Clock (t+1) := ⟨Sequential.Serial.Memory.Frame.marks (t+1),rfl⟩
     let o := root t td
     let p := total (nodeFee (parameter t) m) (openTree o) + delay m (openTree o)
     dispatch t B td.nodeCount (Fintype.card V) m (prefixed t xs f) (2*td.nodeCount) =
-      (⟨.done,denseBits n a Q D,[],marks (vertexLog V+1),
+      (⟨.done,denseBits n a Q D,[],Sequential.Serial.Memory.Frame.marks (vertexLog V+1),
         readyAt m o (visit n m o ⟨[false],2⟩).archive c c [] p,charge o+10⟩,
         10*(t+1)+Allocation.overheadCost t td) := by
   intro xs m n c o p
@@ -64,7 +63,7 @@ theorem dispatch_room (valid : td.RootValid G t) (B : ℕ) (a : Input V)
   unfold y xs
   rw [body valid B a Q D f]
   apply (run_room _ _ _).trans
-  simp only [room,boot,List.length_cons,List.length_nil,marks,List.length_replicate,le_refl]
+  simp only [room,boot,List.length_cons,List.length_nil,Sequential.Serial.Memory.Frame.marks,List.length_replicate,le_refl]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control.overhead_le

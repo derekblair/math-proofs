@@ -2,7 +2,7 @@ import URMDirectSingle
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct
 open CodeGen.Roster
-open Sequential.Serial (forkFee duplicate_eq)
+open Sequential.Serial (forkFee)
 open Sequential.Serial.Ribbon.Raw.Storage (portCopy_eq)
 
 variable {b : ℕ} {us : List (State b)}
@@ -44,7 +44,7 @@ theorem tagStep_eq (xs : List Bool) (f : Key b → List Bool → Bank → Meter)
     (ok : ∀ k z, f k xs z = (step (row k) z,fee (row k))) (k : Key b) :
     tagStep xs f k = tagModel xs step fee (row k) := by
   funext v
-  simp only [tagStep,Reload.refresh_eq,portCopy_eq,duplicate_eq,ok,tagModel,billed]
+  simp only [tagStep,Reload.refresh_eq,portCopy_eq,Sequential.Serial.duplicate_eq,ok,tagModel,billed]
 
 /-- Project only the bill and bank. The free cells need not
 match their contents at the start of the scan. -/

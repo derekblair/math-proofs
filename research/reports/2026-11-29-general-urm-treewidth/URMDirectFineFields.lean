@@ -2,7 +2,7 @@ import URMDirectFine
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control.Fine
 open KeyBits (tag)
-open Sequential.Serial.Memory.Frame (marks marks_succ marks_push)
+open Sequential.Serial.Memory.Frame (marks_succ marks_push)
 variable {α : Type} (f : Ports α)
 
 def afterTag (xs s c : List Bool) (z : α) : Field → State α
@@ -32,15 +32,15 @@ def afterWord (xs s c : List Bool) (z : α) : Bool → State α
 def extraWord (a : Bool) := if a then 1 else 7
 
 theorem word_path (a : Bool) (bits xs s d : List Bool) (z : α) :
-    Path f (.word a (bits ++ xs) s (marks bits.length) d z) (12*bits.length+extraWord a)
-      (afterWord f xs (cells bits.reverse s) (marks bits.length ++ d) z a) := by
+    Path f (.word a (bits ++ xs) s (Sequential.Serial.Memory.Frame.marks bits.length) d z) (12*bits.length+extraWord a)
+      (afterWord f xs (cells bits.reverse s) (Sequential.Serial.Memory.Frame.marks bits.length ++ d) z a) := by
   induction bits generalizing s d with
   | nil => cases a <;> exact single f _
   | cons x bits ih =>
     rw [List.cons_append,List.length_cons,marks_succ,List.reverse_cons,cells_append,
       List.cons_append,← marks_push,
       show 12*(bits.length+1)+extraWord a = 12+(12*bits.length+extraWord a) by omega]
-    exact Path.cons (u := .word a (bits ++ xs) (true::x::s) (marks bits.length)
+    exact Path.cons (u := .word a (bits ++ xs) (true::x::s) (Sequential.Serial.Memory.Frame.marks bits.length)
       (true::d) z) (by cases a <;> rfl) (ih _ _)
 
 theorem pop_path (h : Need) (bits xs s c d : List Bool) (z : α) :

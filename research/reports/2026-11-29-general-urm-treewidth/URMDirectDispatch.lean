@@ -4,7 +4,6 @@ import URMDirectInput
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control
 open URMTreewidth Linker Linker.Producer Dense CodeGen.Roster
-open Sequential.Serial.Memory.Frame (marks)
 
 def dispatch (t B N q m : ℕ) (x : InputTape t) (i : ℕ) :=
   let y := Slots.splitInput x.val
@@ -14,7 +13,7 @@ def dispatch (t B N q m : ℕ) (x : InputTape t) (i : ℕ) :=
   let s := slotInput t N q y.1.source.live
   let z := idle (t := t) (k := k) m ⟨[false],2⟩
     ⟨y.1.first.live,h.2.1⟩ ⟨y.1.second.live,h.2.2⟩ [] 0
-  (run (writer ⟨y.1.param,h.1⟩ n k m) i (boot (marks (k+1)) s.1 z),y.2.2+s.2)
+  (run (writer ⟨y.1.param,h.1⟩ n k m) i (boot (Sequential.Serial.Memory.Frame.marks (k+1)) s.1 z),y.2.2+s.2)
 
 /-- Use only the actual return data for the dense reader, the
 endpoint order, archive release and the six linker counters. -/
@@ -54,9 +53,9 @@ theorem body (valid : td.RootValid G t) (B : ℕ) (a : Input V) (Q D : Finset (S
     let k := vertexLog V
     let m := td.introEdges.card
     let n := Nat.log 2 m+1+B
-    let c : Clock (t+1) := ⟨marks (t+1),rfl⟩
+    let c : Clock (t+1) := ⟨Sequential.Serial.Memory.Frame.marks (t+1),rfl⟩
     dispatch t B td.nodeCount (Fintype.card V) m (prefixed t xs f) i =
-      (run (writer (parameter t) n k m) i (boot (marks (k+1)) (input t B td a Q D)
+      (run (writer (parameter t) n k m) i (boot (Sequential.Serial.Memory.Frame.marks (k+1)) (input t B td a Q D)
         (idle m ⟨[false],2⟩ c c [] 0)),10*(t+1)+Allocation.overheadCost t td) := by
   intro xs k m n c
   let y := Slots.splitInput (prefixed t xs f).val

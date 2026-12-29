@@ -2,7 +2,6 @@ import URMDirectFineEdge
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control.Fine
 open KeyBits (tag tag_length)
-open Sequential.Serial.Memory.Frame (marks)
 open Linker.Producer
 variable {α : Type} {t k : ℕ} (f : Ports α)
 
@@ -21,9 +20,9 @@ theorem unary_path (d : Bool) (i : ℕ) (ys xs s c : List Bool) (z u : α) (p : 
     (append f a (append f (h l) ret))
 
 theorem prefix_path (o : Outline (t+1) k) (xs s : List Bool) (z : α) :
-    Path f (.down (outlineBits o ++ xs) s (marks (k+1)) z) (charge o)
-      (.up xs s (marks (k+1)) (fold f o z)) := by
-  let c := marks (k+1)
+    Path f (.down (outlineBits o ++ xs) s (Sequential.Serial.Memory.Frame.marks (k+1)) z) (charge o)
+      (.up xs s (Sequential.Serial.Memory.Frame.marks (k+1)) (fold f o z)) := by
+  let c := Sequential.Serial.Memory.Frame.marks (k+1)
   induction o generalizing xs s z with
   | leaf => exact single f _
   | add i u ih | drop i u ih =>
@@ -55,8 +54,8 @@ theorem prefix_path (o : Outline (t+1) k) (xs s : List Bool) (z : α) :
       (append f (il (outlineBits r ++ xs) (false::true::s) (f.enterTwo z)) mid)
 
 theorem full_path (o : Outline (t+1) k) (xs : List Bool) (z : α) :
-    Path f (.down (outlineBits o ++ xs) [false,false] (marks (k+1)) z) (charge o+6)
-      (.done xs [] (marks (k+1)) (fold f o z)) :=
+    Path f (.down (outlineBits o ++ xs) [false,false] (Sequential.Serial.Memory.Frame.marks (k+1)) z) (charge o+6)
+      (.done xs [] (Sequential.Serial.Memory.Frame.marks (k+1)) (fold f o z)) :=
   append f (prefix_path f o xs [false,false] z) (single f _)
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control.Fine

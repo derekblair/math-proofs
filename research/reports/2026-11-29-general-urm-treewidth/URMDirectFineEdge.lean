@@ -2,13 +2,12 @@ import URMDirectFineFields
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control.Fine
 open KeyBits (tag tag_length)
-open Sequential.Serial.Memory.Frame (marks)
 variable {α : Type} {k : ℕ} (f : Ports α)
 
 theorem words_path (e : Bus (k+1) × Bus (k+1)) (xs s : List Bool) (z : α) :
-    Path f (.word true (List.ofFn e.1 ++ (List.ofFn e.2 ++ xs)) (false::s) (marks (k+1)) [] z)
+    Path f (.word true (List.ofFn e.1 ++ (List.ofFn e.2 ++ xs)) (false::s) (Sequential.Serial.Memory.Frame.marks (k+1)) [] z)
       (12*(2*(k+1))+8)
-      (.down xs (true::true::false::saved (names e) s) (marks (k+1)) (f.enterOne z)) := by
+      (.down xs (true::true::false::saved (names e) s) (Sequential.Serial.Memory.Frame.marks (k+1)) (f.enterOne z)) := by
   have first := word_path f true (List.ofFn e.1) (List.ofFn e.2 ++ xs) (false::s) [] z
   have last := word_path f false (List.ofFn e.2) xs (cells (List.ofFn e.1).reverse (false::s)) [] z
   simp only [List.length_ofFn,List.append_nil,extraWord,Bool.false_eq_true,if_false,
@@ -19,12 +18,12 @@ theorem words_path (e : Bus (k+1) × Bus (k+1)) (xs s : List Bool) (z : α) :
 
 theorem edge_in (i j : ℕ) (e : Bus (k+1) × Bus (k+1)) (xs s : List Bool) (z : α) :
     Path f (.down (true::true::tag i (tag j (List.ofFn e.1 ++ (List.ofFn e.2 ++ xs))))
-        s (marks (k+1)) z)
+        s (Sequential.Serial.Memory.Frame.marks (k+1)) z)
       (7*(i+1+(j+1))+12*(2*(k+1))+18)
       (.down xs (true::true::false::saved (names e) (saved (tag i (tag j [])) s))
-        (marks (k+1)) (f.enterOne z)) := by
+        (Sequential.Serial.Memory.Frame.marks (k+1)) (f.enterOne z)) := by
   let w := List.ofFn e.1 ++ (List.ofFn e.2 ++ xs)
-  let c := marks (k+1)
+  let c := Sequential.Serial.Memory.Frame.marks (k+1)
   have a := scan_path f .first i (tag j w) (false::s) c z
   have b := scan_path f .second j w (saved (tag i []) s) c z
   have u := words_path f e xs (saved (tag i (tag j [])) s) z

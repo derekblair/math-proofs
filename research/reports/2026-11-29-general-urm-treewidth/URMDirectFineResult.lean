@@ -2,7 +2,6 @@ import URMDirectFineSpace
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control.Fine
 open URMTreewidth Linker Linker.Producer Dense
-open Sequential.Serial.Memory.Frame (marks)
 variable {t k : ℕ} {α : Type}
 
 def expand (f : Ports α) (v : Machine α) (i : ℕ) :=
@@ -17,8 +16,8 @@ def finishRun (f : Ports α) (v : Machine α) : Machine α :=
   | _ => {v with pc := .bad}
 
 theorem expand_eq (f : Ports α) (o : Outline (t+1) k) (xs : List Bool) (z : α) :
-    finishRun f (boot (marks (k+1)) (outlineBits o ++ xs) z) =
-      run f (2*total (fun _ => 1) (openTree o)) (boot (marks (k+1)) (outlineBits o ++ xs) z) := by
+    finishRun f (boot (Sequential.Serial.Memory.Frame.marks (k+1)) (outlineBits o ++ xs) z) =
+      run f (2*total (fun _ => 1) (openTree o)) (boot (Sequential.Serial.Memory.Frame.marks (k+1)) (outlineBits o ++ xs) z) := by
   have bill := charge_le o
   have le : charge o+6 ≤ 19*(outlineBits o ++ xs).length := by
     rw [List.length_append]
@@ -40,7 +39,7 @@ theorem agrees_named {V : Type} [LinearOrder V] [Fintype V] {td : NiceTD V} {G :
       (prefixed t (Allocation.namedInput B td a Q D) free) := by
   let m := td.introEdges.card
   let n := Nat.log 2 m+1+B
-  let c : Clock (t+1) := ⟨marks (t+1),rfl⟩
+  let c : Clock (t+1) := ⟨Sequential.Serial.Memory.Frame.marks (t+1),rfl⟩
   have h := expand_eq (writer (parameter t) n (vertexLog V) m) (root t td)
     (denseBits n a Q D) (idle m ⟨[false],2⟩ c c [] 0)
   rw [root_count] at h

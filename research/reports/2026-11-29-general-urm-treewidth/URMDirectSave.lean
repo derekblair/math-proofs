@@ -3,7 +3,7 @@ import URMSpoolExtent
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control
 open KeyBits (tag tag_length)
-open Sequential.Serial.Memory.Frame (marks marks_succ marks_push)
+open Sequential.Serial.Memory.Frame (marks_succ marks_push)
 
 /-- Both the terminating zero and all marks go onto the return
 stack, each behind a continuation bit. One tested pop and two
@@ -29,10 +29,10 @@ def saveWord : List Bool → List Bool → List Bool → List Bool → ℕ → T
   | _, xs, s, d, p => (⟨s,xs,p+1⟩,d)
 
 theorem saveWord_eq (a xs s d : List Bool) (p : ℕ) :
-    saveWord (marks a.length) (a ++ xs) s d p =
-      (⟨cells a.reverse s,xs,p+12*a.length+1⟩,marks a.length ++ d) := by
+    saveWord (Sequential.Serial.Memory.Frame.marks a.length) (a ++ xs) s d p =
+      (⟨cells a.reverse s,xs,p+12*a.length+1⟩,Sequential.Serial.Memory.Frame.marks a.length ++ d) := by
   induction a generalizing s d p with
-  | nil => simp [marks,saveWord,cells]
+  | nil => simp [Sequential.Serial.Memory.Frame.marks,saveWord,cells]
   | cons x a ih =>
     rw [List.length_cons,marks_succ,List.cons_append,saveWord,ih,marks_push,
       List.reverse_cons,cells_append,List.cons_append]
@@ -50,9 +50,9 @@ def names {k : ℕ} (e : Bus (k+1) × Bus (k+1)) := List.ofFn e.1 ++ List.ofFn e
 
 theorem saveEdge_eq {k : ℕ} (e : Bus (k+1) × Bus (k+1)) (i j : ℕ)
     (xs s : List Bool) (p : ℕ) :
-    saveEdge (marks (k+1)) (tag i (tag j (List.ofFn e.1 ++ (List.ofFn e.2 ++ xs)))) s p =
+    saveEdge (Sequential.Serial.Memory.Frame.marks (k+1)) (tag i (tag j (List.ofFn e.1 ++ (List.ofFn e.2 ++ xs)))) s p =
       (⟨saved (names e) (saved (tag i (tag j [])) s),xs,
-        p+7*(i+1+(j+1))+12*(2*(k+1))+6⟩,marks (k+1)) := by
+        p+7*(i+1+(j+1))+12*(2*(k+1))+6⟩,Sequential.Serial.Memory.Frame.marks (k+1)) := by
   have word (a : Bus (k+1)) (ys t : List Bool) (q : ℕ) :=
     saveWord_eq (List.ofFn a) ys t [] q
   simp only [List.length_ofFn,List.append_nil] at word
