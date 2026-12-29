@@ -937,6 +937,12 @@ def check_unit_slices(output, *, full):
     check_formulas(output, "PairedUnitSlice", predictions(full), count=2058 if full else 1029)
 
 
+def check_gap_samples(output, *, full):
+    """Compare packet lookups in the sample gaps after excluding first probes."""
+    from check_unit_slices import packet_samples
+    check_formulas(output, "PairedGapSample", packet_samples(full), count=1960 if full else 980)
+
+
 def check_interiors(output, *, full):
     """Require every gap in order, including all internal changes of word."""
     from check_scan_interiors import predictions
@@ -1058,6 +1064,7 @@ def check_replays(output):
     check_gap_frequencies(output, full=full)
     check_gap_runs(output, full=full)
     check_unit_slices(output, full=full)
+    check_gap_samples(output, full=full)
     check_interiors(output, full=full)
     check_boundaries(output, full=full)
     check_issued_ranges(output, full=full)

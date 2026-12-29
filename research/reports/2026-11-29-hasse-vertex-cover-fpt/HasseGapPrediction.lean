@@ -27,6 +27,7 @@ private theorem miss (eq : rows.map decode = xs.map (reference I))
   · rintro absent ⟨r,mem,lo,hi⟩
     obtain ⟨s,hs,rfl⟩ := List.mem_map.mp mem
     apply absent s hs
+    unfold covers
     exact decide_eq_true ⟨lo,hi⟩
   · intro absent r hr hit
     have pair : r.1.1 ≤ i ∧ i < r.1.2 := of_decide_eq_true hit

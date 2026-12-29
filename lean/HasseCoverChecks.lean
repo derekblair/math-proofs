@@ -72,6 +72,7 @@ import HasseMiddleProbes
 import HasseGapFrequency
 import HasseGapRuns
 import HasseUnitCrop
+import HassePacketSamples
 import HasseEventStop
 import HasseEventHalt
 import HassePairedWordRuns
@@ -2787,10 +2788,11 @@ def squarePartition (I : Input) : IO (ℕ × Issued.Ranges) := do
 
 /-- Read the actual gap schedule. Emit all the ordered bands, including
 both partial rows, and compare their folded counts with both sweeps. -/
-def reportUnitSlices (terms : ℕ) (keys : List ℕ) (changes : GapRuns.Table)
+def reportUnitSlices (I : Input) (terms depth : ℕ) (keys : List ℕ) (changes : GapRuns.Table)
     (rows : GapFrequency.Table) : IO Unit := do
   let w := DivisionGaps.width
   let mut remaining := changes.zip rows
+  let mut residual : List (((ℕ × ℕ) × WordRuns) × ((ℕ × ℕ) × List (ℕ × ℕ))) := []
   for k in [0:49] do
     let start := DivisionGaps.entry k
     let stop := start+w*(4*w+5)+1
@@ -2810,7 +2812,25 @@ def reportUnitSlices (terms : ℕ) (keys : List ℕ) (changes : GapRuns.Table)
         s!"{t.count}:{bands}"
       let body := String.intercalate " " parts
       IO.println s!"PairedUnitSlice {terms} {k} {a} {b} {body}."
+      if (a,b) != (DivisionGaps.left k,DivisionGaps.right k) then
+        residual := (((a,b),r),(bounds,bins)) :: residual
     remaining := remaining.drop selected.length
+  -- Omit exactly the first probe per sample, independently of the
+  -- native receipts. Start the packet reader at the input header.
+  let expected := residual.reverse
+  let cuts := expected.map fun r => r.1.1
+  let stop := DivisionGaps.entry 48+w*(4*w+5)+1
+  let some (u,output) := GapPackets.collect I (GapPackets.sample keys) depth depth stop cuts
+    | throw <| IO.userError "strict packet rejection in sample gaps"
+  unless u.acc.steps == stop && expected.length == 980 && output.length == expected.length do
+    throw <| IO.userError "incomplete sample gap traversal"
+  for ((counts,words),pair) in output.zip expected do
+    let (a,b) := pair.1.1
+    unless counts == pair do
+      throw <| IO.userError s!"strict packet summaries disagree at {a}"
+    let [some x,some y,some z,some t,some v,none] := words
+      | throw <| IO.userError s!"invalid packet endpoints at {a}"
+    IO.println s!"PairedGapSample {terms} {a} {b} {csv [x,y,z,t,v]}."
 
 /-- Use the external prefix only to specify which gaps to measure.
 The first traversal supplies the alphabet. The new cursor starts
@@ -2865,7 +2885,7 @@ def reportFrequencies {I : Input} (p : Observed I) (terms depth : ℕ)
         bins.any (fun item => item.1 == first) && bins.any (fun item => item.1 == finalWord) do
       throw <| IO.userError s!"gap runs disagree with frequencies at {a}"
     IO.println s!"PairedGapRuns {terms} {a} {b} {r.count} {first} {finalWord}."
-  reportUnitSlices terms keys changes rows
+  reportUnitSlices I terms depth keys changes rows
 
 /-- Independently return to the same stop from the header. Issue all
 short gaps, comparing the actual positions and lengths before crediting

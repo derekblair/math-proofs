@@ -1897,6 +1897,21 @@ class ReceiptTests(TestCase):
             with self.assertRaises(ValueError):
                 check("\n".join(bad), full=False)
 
+    def test_gap_sample_receipts(self):
+        from check_div_receipts import coordinates
+        from check_unit_slices import packet_samples
+        check = driver["check_gap_samples"]
+        rows = list(packet_samples(False))
+        self.assertEqual(len(rows), 980)
+        excluded = {coordinates(k)[1:3] for k in range(49)}
+        self.assertTrue(excluded.isdisjoint(tuple(map(int, row.split()[2:4])) for row in rows))
+        check("\n".join(rows), full=False)
+        for bad in (rows[1:], rows+[rows[0]], rows[::-1],
+                    [rows[0].replace(" 2 ", " 49 ", 1), *rows[1:]],
+                    [rows[0].replace(",793,", ",0,", 1), *rows[1:]]):
+            with self.assertRaises(ValueError):
+                check("\n".join(bad), full=False)
+
     def test_gap_run_receipts(self):
         from check_gap_runs import predictions, records
         check = driver["check_gap_runs"]

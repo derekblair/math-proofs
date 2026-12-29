@@ -57,6 +57,27 @@ def predictions(full):
             yield f"PairedUnitSlice {49 if halt else 2} {k} {a} {b} {encode(parts)}."
 
 
+def packet_samples(full):
+    """Five lookups and an endpoint miss in every non-first-probe gap."""
+    from check_order_words import read
+
+    for halt in ([False, True] if full else [False]):
+        trace = paired_index(halt)
+        removed = {coordinates(k)[1:3] for k in range(49)}
+        for _, _, a, b, parts in records(halt):
+            if (a, b) in removed:
+                removed.remove((a, b))
+                continue
+            n = b-a
+            offsets = [0, n//3, n//2, 2*n//3, n-1, n]
+            body = "T"+encode(parts).replace(" ", " T")
+            words = read(body, n, offsets)
+            assert words == [trace.word(a+j) for j in offsets[:-1]]+[None]
+            values = ",".join(map(str, words[:-1]))
+            yield f"PairedGapSample {49 if halt else 2} {a} {b} {values}."
+        assert not removed
+
+
 def report(full, end):
     assert 0 <= end <= 49
     removed = {coordinates(k)[1:3] for k in range(end)}

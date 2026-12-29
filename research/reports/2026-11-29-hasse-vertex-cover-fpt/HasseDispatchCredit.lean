@@ -44,6 +44,6 @@ theorem Dispatches.credit_iff (checks : Dispatches I n) (le : n ≤ 49) (a b : �
   intro k lt
   obtain ⟨lo,hi,_⟩ := Probes.first k (lt.trans_le le)
   rw [← lo,← hi]
-  exact checks.bin le (by omega) key 0 fits (gaps_exact size).1 (by rw [lo,hi]; exact holes k lt)
+  exact checks.bin (p := 4*k) le (by omega) key 0 fits (gaps_exact size).1 (by rw [lo,hi]; exact holes k lt)
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps
