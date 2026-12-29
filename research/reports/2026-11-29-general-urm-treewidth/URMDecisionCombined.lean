@@ -11,7 +11,7 @@ open Spool.Direct (prefixed)
 open Memory.Frame (marks)
 
 theorem ten_degrees (d t R : ℕ) (two : 2 ≤ R) :
-    485*ceiling d t R + 23 ≤ ceiling (d+10) t R := by
+    619*ceiling d t R + 32 ≤ ceiling (d+10) t R := by
   let e := (d+270)*(t+1)*(Nat.log 2 (t+2)+1)
   have pos : 0 < R := by omega
   have large : 0 < ceiling d t R := by unfold ceiling; positivity
@@ -83,7 +83,7 @@ def combinedSpace (t B N q m : ℕ) (xs f : List Bool) (c : Tree (t+1)) (i h l j
     max (Spool.Direct.Control.room (Spool.Direct.Control.dispatch t B N q m x j).1)
       (Spool.Direct.Control.Fine.sample t B N q m x j)
 
-theorem combined_le (valid : td.RootValid G t) (B : ℕ) (a : Input V)
+theorem combined_base (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     (Q D : Finset (Sym2 V)) (k : Bus (td.introEdges.card+1))
     (v : Question td.introEdges.card) (d : ℕ) :
     let m := td.introEdges.card
@@ -93,7 +93,7 @@ theorem combined_le (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     xs.length+CodeGen.Roster.Resident.reserve (t+1) td.nodeCount 0 ≤ cap →
     ∀ f c i h l j u w, Allocation.overheadCost t td + (t+1) +
       combinedSpace t B td.nodeCount (Fintype.card V) m xs f c i h l j u w ≤
-      ceiling (d+10) t (xs.length+B+2)+f.length := by
+      485*cap+23+f.length := by
   intro m xs cap old space f c i h l j u w
   have slots : t+1 ≤ cap := by
     unfold CodeGen.Roster.Resident.reserve at space
@@ -112,12 +112,29 @@ theorem combined_le (valid : td.RootValid G t) (B : ℕ) (a : Input V)
   have len : (Producer.input t B td a Q D).length ≤ Allocation.overheadCost t td+xs.length := by
     simp only [Producer.input,Allocation.overheadCost,xs,Allocation.namedInput,List.length_append]
     omega
-  have room := ten_degrees d t (xs.length+B+2) (by omega)
   unfold combinedSpace
   dsimp only [cap,xs,m] at *
+  omega
+
+theorem combined_le (valid : td.RootValid G t) (B : ℕ) (a : Input V)
+    (Q D : Finset (Sym2 V)) (k : Bus (td.introEdges.card+1))
+    (v : Question td.introEdges.card) (d : ℕ) :
+    let m := td.introEdges.card
+    let xs := Allocation.namedInput B td a Q D
+    let cap := ceiling d t (xs.length+B+2)
+    earlier t B td a Q D k v ≤ cap →
+    xs.length+CodeGen.Roster.Resident.reserve (t+1) td.nodeCount 0 ≤ cap →
+    ∀ f c i h l j u w, Allocation.overheadCost t td + (t+1) +
+      combinedSpace t B td.nodeCount (Fintype.card V) m xs f c i h l j u w ≤
+      ceiling (d+10) t (xs.length+B+2)+f.length := by
+  intro m xs cap old space f c i h l j u w
+  refine (combined_base valid B a Q D k v d old space f c i h l j u w).trans ?_
+  have room := ten_degrees d t (xs.length+B+2) (by omega)
+  dsimp only [xs] at *
   omega
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.ten_degrees
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.controlled_named
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.combined_base
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.combined_le

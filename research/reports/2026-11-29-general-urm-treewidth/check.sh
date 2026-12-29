@@ -1164,6 +1164,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDecisionController \
         URMDecisionSetup \
         URMDecisionCombined \
+        URMDecisionFront \
+        URMDecisionFrontSpace \
         URMDecisionSolver \
         URMSerialExact \
         URMBestOracle; do

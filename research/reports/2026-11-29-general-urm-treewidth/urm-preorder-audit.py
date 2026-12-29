@@ -1,7 +1,7 @@
 """Read named bits in preorder, save banks only at joins and prepend in one turn.
 
 The machine sees neither a tree nor its size. The reference parser measures
-pending rights independently. The three-head peak excludes the active bank,
+pending rights independently. The four-head peak excludes circuit registers,
 temporary words, address buses and circuit internals. Seek and store share
 the reference circuits, and the downstream walks reuse the setup harness.
 """
@@ -12,9 +12,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 
-spec = spec_from_file_location("setup", Path(__file__).with_name("urm-setup-audit.py"))
-setup = module_from_spec(spec)
-spec.loader.exec_module(setup)
+spec = spec_from_file_location("source", Path(__file__).with_name("urm-source-audit.py"))
+source = module_from_spec(spec)
+spec.loader.exec_module(source)
+setup = source.setup
 alloc, fine, control = setup.stamp.alloc, setup.fine, setup.control
 reference = alloc.translate
 
@@ -30,12 +31,13 @@ class Head:
 class Machine:
     def __init__(self, bits, f, g):
         self.src, self.rev, self.saved = Head(bits, f), Head(), Head(free=g)
+        self.active = Head()
         self.peak = self.work = self.nodes = self.probes = self.calls = self.joins = 0
         self.overwrites = self.nested = self.changed = 0
         self.sample()
 
     def sample(self):
-        size = self.src.cells()+self.rev.cells()+self.saved.cells()
+        size = self.src.cells()+self.rev.cells()+self.saved.cells()+self.active.cells()
         assert size >= self.peak
         self.peak = size
 
@@ -85,7 +87,20 @@ class Machine:
             self.address(bus)
             return bus
 
+        def write_active(rows):
+            for row in rows:
+                for bit in row:
+                    self.push(self.active, bit)
+            assert self.active.cells() == len(self.active.live) == width
+
+        write_active(bank)
         while True:
+            # Decode the actual tape, even at a leaf. Check against the previous circuit output.
+            bits = [self.pop(self.active) for _ in range(width)][::-1]
+            self.work += width
+            rows = [bits[i:i+d+1] for i in range(0, width, d+1)]
+            assert rows == bank and not self.active.live
+            bank = rows
             self.nodes += 1
             self.work += 1
             a, c = header(), header()
@@ -118,7 +133,9 @@ class Machine:
                 assert bank == shadow.pop()
             else:
                 assert not shadow
+                write_active([empty]*b)
                 break
+            write_active(bank)
         self.work += circuit.count
         return circuit.count
 
@@ -155,16 +172,17 @@ def compare(bits, d, b, depth, totals, f=b"", g=b""):
     spent = bytes(bits[:x][::-1])+f
     assert bytes(machine.src.free) == spent
     assert not machine.saved.live and machine.saved.cells() == max(len(g), p*height)
-    assert machine.work == 2*x+n+gates+4*j+2*y+calls+5*p*ref["joins"]
+    traffic = (2+5*n)*p
+    assert machine.work == 2*x+n+gates+4*j+2*y+calls+5*p*ref["joins"]+traffic
     machine.turn()
     tape = bytes(machine.src.live)
     assert tape == outline+tail and bytes(machine.src.free) == spent[y:]
     assert not machine.rev.live and bytes(machine.rev.free) == outline
-    assert machine.work == 2*x+n+gates+4*j+7*y+calls+5*p*ref["joins"]+1
-    assert machine.peak == y+len(tail)+max(x+len(f), y)+max(len(g), p*height)
+    assert machine.work == 2*x+n+gates+4*j+7*y+calls+5*p*ref["joins"]+1+traffic
+    assert machine.peak == p+y+len(tail)+max(x+len(f), y)+max(len(g), p*height)
     totals.update(trees=1, inputs=x, outline=y, nodes=n, gates=gates, probes=j,
                   addresses=calls, joins=machine.joins, nested=machine.nested,
-                  changed=machine.changed, saved=p*machine.joins, work=machine.work,
+                  changed=machine.changed, saved=p*machine.joins, active=traffic, work=machine.work,
                   dirty=bool(f or g), overwrites=machine.overwrites, growth=y > len(spent))
     totals["height"] = max(totals["height"], height)
     totals["peak"] = max(totals["peak"], machine.peak)
@@ -221,21 +239,48 @@ def replay(sessions):
     allocator = control.through.delivery.allocation if sessions else setup.direct.slot.allocation
     read = producer.read
     totals, steps = Counter(), Counter()
-    pending_input, ready = [], []
+    pending_input, ready, generated = [], [], []
+    slot = setup.direct.slot
+    split, head = slot.split, slot.head
+
+    def tagged(bits, stale, stats):
+        t = bits.index(0)
+        h, cost, cap = source.add_tag(((1,)*t, ()), (tuple(bits[t+1:]), tuple(stale)))
+        assert bytes(h[0]) == bits and not generated
+        heads = []
+
+        def capture(*args):
+            heads.append(head(*args))
+            return heads[-1]
+
+        with patch.object(slot, "head", capture):
+            result = split(*h, stats)
+        live, free = slot.snapshot(heads[0])
+        assert bytes(live) == result[0]
+        generated.append((bytes(free), cost, cap))
+        return result
 
     def translate(bits, d, b, depth):
-        out, tail, ref, run = compare(bits, d, b, depth, totals)
+        free, cost, cap = generated.pop()
+        out, tail, ref, run = compare(bits, d, b, depth, totals, f=free)
         assert not pending_input and not ready
-        pending_input.append(run)
+        pending_input.append((run, cost, cap))
         totals["allocation"] += sum(ref[k] for k in ("inputs", "gates", "tag probes", "outputs"))
         return out, tail, ref
 
     def reader(bits, q, b, d, s, depth):
-        run = pending_input.pop()
-        clock, fee, space = setup.endpoint(q, totals)
+        run, cost, cap = pending_input.pop()
+        w, paid, reserve = source.count(q, totals)
+        start = (w, setup.fork.BLANK, setup.fork.BLANK, setup.fork.BLANK)
+        out, ticks, fee, gates = setup.fork.run("one", start, 4*d, set())
+        clock, space = out[1][0], sum(map(setup.fork.cells, out))
+        assert out[0] == w and clock == (1,)*d
+        assert (ticks, fee, gates, space) == (8*d+3, 18*d+3, 0, 4*d)
+        totals.update(clock_work=fee, source_work=paid+cost)
+        totals["reserve"] = max(totals["reserve"], run.peak+space+cap+reserve+3*b*(d+1)+2*b+2*d)
         tape = bytes(run.src.live)
         assert tape == bits and d == len(clock)
-        totals.update(setup=fee+run.work)
+        totals.update(setup=fee+run.work+paid+cost)
         totals["with_clock"] = max(totals["with_clock"], run.peak+space)
         ready.append((tape, clock))
         return read(tape, q, b, d, s, depth)
@@ -249,14 +294,14 @@ def replay(sessions):
             yield event
         assert all(steps[k] == stats[k] for k in ("cases", "consumed", "work"))
 
-    with patch.object(allocator, "translate", translate), patch.object(producer, "read", reader), \
+    with patch.object(slot, "split", tagged), patch.object(allocator, "translate", translate), patch.object(producer, "read", reader), \
             patch.object(control, "dispatch", dispatch):
         control.replay(sessions)
-    assert not pending_input and not ready
+    assert not pending_input and not ready and not generated
     assert totals["trees"] == steps["cases"] == (9 if sessions else 13)
     assert totals["outline"] == steps["consumed"]
     assert totals["allocation"] == (3862 if sessions else 9522)
-    assert totals["setup"] == totals["work"]+totals["clock_work"]
+    assert totals["setup"] == totals["work"]+totals["clock_work"]+totals["source_work"]
     assert steps["work"] == (5249 if sessions else 9960)
     print("Named walks" if sessions else "Direct fixtures", totals, "controller", steps)
 

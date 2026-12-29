@@ -1,4 +1,4 @@
-import URMDecisionCombined
+import URMDecisionFrontSpace
 import URMJobUniform
 import URMSieveRun
 import URMRoomReserve
@@ -69,6 +69,9 @@ theorem decision_solver :
                     (Fintype.card V) xs) ∧
               w+Spool.Direct.Setup.extra t td.nodeCount (Fintype.card V) xs+
                 (j+2*td.nodeCount) ≤ ceiling degree t (xs.length+B+2)) ∧
+            (∀ f g, ∃ w, frontWalk t B td.nodeCount (Fintype.card V) m xs f g
+                (marks B) (sizeBits m k) (request v) = some (.halt (ask v),j+2*td.nodeCount,w) ∧
+              w+(j+2*td.nodeCount) ≤ ceiling degree t (xs.length+B+2)) ∧
             (∀ f, Spool.Direct.Control.Fine.agrees t B td.nodeCount (Fintype.card V) m
               (Spool.Direct.prefixed t xs f)) ∧
             (∀ f g, Spool.Direct.Carry.replay t B td.nodeCount (Fintype.card V) m
@@ -78,7 +81,12 @@ theorem decision_solver :
                (Allocation.Stamp.writeTree (Allocation.named td) r ⟨[],[]⟩).dest) ∧
             (∀ f c i h l u r s, Allocation.overheadCost t td + (t+1) +
               combinedSpace t B td.nodeCount (Fintype.card V) m xs f c i h l u r s ≤
-                ceiling degree t (xs.length+B+2)+f.length)) ∧
+                ceiling degree t (xs.length+B+2)+f.length) ∧
+            (∀ (f g : List Bool) (c : Tree (t+1)) (i h l u r s : ℕ) (p : Spool.Direct.Front.Pause),
+              Allocation.overheadCost t td + (t+1) +
+                combinedSpace t B td.nodeCount (Fintype.card V) m xs (f.drop (t+1)) c i h l u r s +
+                Spool.Direct.Front.sample t td.nodeCount (Fintype.card V) xs f g p ≤
+                ceiling degree t (xs.length+B+2)+4*f.length+g.length)) ∧
         (y.live = false ↔ ∀ u, ¬ (uniqueAt G a u).Nonempty) ∧
         (y.live = true →
           let u := score n y.data.objective
@@ -90,7 +98,8 @@ theorem decision_solver :
               InverseOn (numbering E) z.project (fiber (bySize (uniqueAt G a u) k) Q D))) := by
   obtain ⟨degree,bound⟩ := uniform_decision
   obtain ⟨space,limit⟩ := Forest.CodeGen.Roster.Resident.uniform
-  let d := max degree space
+  obtain ⟨tapes,fileLimit⟩ := Allocation.Preorder.uniform_files
+  let d := max (max degree space) tapes
   refine ⟨d+10,?_⟩
   intro V ord fin t td G valid B a hw Q D k E m n xs produced ask entry
   obtain ⟨y,out,no,yes⟩ := storage_solver valid B a hw Q D k
@@ -126,7 +135,7 @@ theorem decision_solver :
     have base : (ask v).charge (earlier t B td a Q D (sizeBits m k) v)+j ≤
         ceiling d t (xs.length+B+2) :=
       ((Nat.add_le_add_left ticks _).trans (bound valid B a Q D (sizeBits m k) v)).trans
-        (JobTape.ceiling_mono (le_max_left degree space) (by omega))
+        (JobTape.ceiling_mono (j := d) (by unfold d; omega) (by omega))
     have old : earlier t B td a Q D (sizeBits m k) v ≤ ceiling d t (xs.length+B+2) := by
       unfold Account.charge at base
       omega
@@ -139,7 +148,11 @@ theorem decision_solver :
     have storage : xs.length+Forest.CodeGen.Roster.Resident.reserve (t+1) td.nodeCount 0 ≤
         ceiling d t (xs.length+B+2) :=
       (limit t B td a Q D).trans
-        (JobTape.ceiling_mono (le_max_right degree space) (by omega))
+        (JobTape.ceiling_mono (j := d) (by unfold d; omega) (by omega))
+    have files : Allocation.Preorder.files (t+1) (vertexLog V+1) td.nodeCount ≤
+        ceiling d t (xs.length+B+2) :=
+      (fileLimit t B td a Q D).trans
+        (JobTape.ceiling_mono (le_max_right (max degree space) tapes) (by omega))
     have spaceBound := storage.trans
       (JobTape.ceiling_mono (j := d+10) (by omega) (by omega))
     exact ⟨j,tr,room,log,paid,Sieve.exact_run paid,halt,
@@ -151,11 +164,13 @@ theorem decision_solver :
       cost,through_named valid B a Q D (sizeBits m k) v j _ (Sieve.exact_run paid) cost,
       controlled_named valid B a Q D (sizeBits m k) v j d (Sieve.exact_run paid)
         ((Nat.le_add_right _ _).trans storage) base,
+      front_named valid B a Q D (sizeBits m k) v j d (Sieve.exact_run paid) storage files base,
       Spool.Direct.Control.Fine.agrees_named valid B a Q D,
       fun f g => Spool.Direct.Carry.replay_input t B td.nodeCount (Fintype.card V) m
         (Spool.Direct.prefixed t xs f) g,
       Allocation.Stamp.fits_root valid,
-      combined_le valid B a Q D (sizeBits m k) v d old storage⟩
+      combined_le valid B a Q D (sizeBits m k) v d old storage,
+      front_space valid B a Q D (sizeBits m k) v d old storage files⟩
   · obtain ⟨ok,best,counts,z,seen,inv⟩ := yes live
     refine ⟨ok,best,counts,z,fun v => ?_,inv⟩
     rw [same]
