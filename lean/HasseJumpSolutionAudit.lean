@@ -1,4 +1,4 @@
-import MathProofs.HasseJump.BagIncidenceExample
+import MathProofs.HasseJump.BagIncidenceCalls
 import Lean.Util.CollectAxioms
 import MathProofs.HasseJump.SolutionVerdictCost
 import MathProofs.HasseJump.SolutionLeast
@@ -2130,6 +2130,29 @@ end WidthDecisionAudit
 #check HasseJump.Frontier.Exact.Incidence.example_report
 #print axioms HasseJump.Frontier.Exact.Incidence.example_report
 
+#check HasseJump.Frontier.Exact.Completion.trials
+#print axioms HasseJump.Frontier.Exact.Completion.trials
+#check HasseJump.Frontier.Exact.Completion.trials_length
+#print axioms HasseJump.Frontier.Exact.Completion.trials_length
+#check HasseJump.Frontier.Exact.Completion.replay
+#print axioms HasseJump.Frontier.Exact.Completion.replay
+#check HasseJump.Frontier.Exact.Completion.trials_fit
+#print axioms HasseJump.Frontier.Exact.Completion.trials_fit
+#check HasseJump.Frontier.Exact.Incidence.Request
+#print axioms HasseJump.Frontier.Exact.Incidence.Request
+#check HasseJump.Frontier.Exact.Incidence.record
+#print axioms HasseJump.Frontier.Exact.Incidence.record
+#check HasseJump.Frontier.Exact.Incidence.transcript
+#print axioms HasseJump.Frontier.Exact.Incidence.transcript
+#check HasseJump.Frontier.Exact.Incidence.same_report
+#print axioms HasseJump.Frontier.Exact.Incidence.same_report
+#check HasseJump.Frontier.Exact.Incidence.Allowed
+#print axioms HasseJump.Frontier.Exact.Incidence.Allowed
+#check HasseJump.Frontier.Exact.Incidence.calls
+#print axioms HasseJump.Frontier.Exact.Incidence.calls
+#check HasseJump.Frontier.Exact.Incidence.local_spec
+#print axioms HasseJump.Frontier.Exact.Incidence.local_spec
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -2146,6 +2169,6 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if modules != 296 || declarations == 0 then
-    throwError "Expected 296 project modules, found {modules}"
+  if modules != 299 || declarations == 0 then
+    throwError "Expected 299 project modules, found {modules}"
   IO.println s!"modules={modules} declarations={declarations}"

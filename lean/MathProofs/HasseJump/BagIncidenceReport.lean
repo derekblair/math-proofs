@@ -32,7 +32,7 @@ theorem usable (ok : Answers d n w) (two : 2 ≤ w)
     (fit : TreewidthLE G (w+1)) :
     service d n k G = true ↔ TreewidthLE G k := by
   rw [service,if_pos lo]
-  exact (ok k lo hi _ (size G) (short G) ((query_iff (k := w+1) G (by omega)).mpr fit)).trans
+  exact (ok k lo hi (query G) (size G) (short G) ((query_iff (k := w+1) G (by omega)).mpr fit)).trans
     (query_iff G lo)
 
 theorem locate (ok : Answers d P.code.N (treewidth (HasseAdj P.code.rel)))

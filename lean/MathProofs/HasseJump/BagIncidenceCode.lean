@@ -22,19 +22,19 @@ theorem read (x y : Fin (n+n*n)) :
   decide_eq_true_iff
 
 def query : Poset :=
-  ⟨matrix G,PosetCode.isPoset_of_equiv (P := matrix G) (number n) (read G)⟩
+  ⟨matrix G,PosetCode.isPoset_of_equiv (P := matrix G) (lt := lt G) (number n) (read G)⟩
 
 theorem size : (query G).code.N = n+n*n := rfl
 
 theorem short : (query G).code.height ≤ 2 :=
-  PosetCode.height_le_of_equiv (P := matrix G) (number n) (read G) (height G)
+  PosetCode.height_le_of_equiv (P := matrix G) (lt := lt G) (number n) (read G) (height G)
 
 theorem query_iff {k : ℕ} (room : 2 ≤ k) :
     TreewidthLE (HasseAdj (query G).code.rel) k ↔ TreewidthLE G k := by
   rw [← iff_width G room]
   have eq (x y) : HasseAdj (query G).code.rel x y ↔
       HasseAdj (lt G) (number n x) (number n y) :=
-    or_congr (covers_comap (number n) (read G)) (covers_comap (number n) (read G))
+    or_congr (covers_comap (lt := lt G) (lt' := (matrix G).rel) (number n) (read G)) (covers_comap (lt := lt G) (lt' := (matrix G).rel) (number n) (read G))
   constructor
   · intro h
     refine treewidthLE_comap (number n).symm ?_ h

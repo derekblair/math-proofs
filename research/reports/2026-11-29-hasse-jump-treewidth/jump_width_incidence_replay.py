@@ -86,14 +86,19 @@ def run(n, edges, stats):
         stats['local cases'] += 1
         return
     calls = []
+    transcript = []
+
+    def matrix(current):
+        both = current | {(y, x) for x, y in current} | {(x, x) for x in range(n)}
+        return incidence(n, both)
 
     def oracle(vertices, current, k):
         if k < 2:
             return False
         assert vertices == frozenset(range(n))
-        both = current | {(y, x) for x, y in current} | {(x, x) for x in vertices}
-        order = incidence(n, both)
+        order = matrix(current)
         v = width(order)
+        transcript.append(((k, order), v <= k))
         calls.append((k, v))
         assert len(order) == n+n*n and k <= w and v <= w+1
         assert v == direct(n, current)
@@ -102,7 +107,26 @@ def run(n, edges, stats):
     missing = [e for e in combinations(range(n), 2) if e not in edges]
     k, filled, _ = complete(frozenset(range(n)), edges, missing, oracle)
     assert k == w and len(calls) == w-1+len(missing)
-    assert measure(n, edges, extract(range(n), edges, filled)) == w
+    tape = extract(range(n), edges, filled)
+    assert measure(n, edges, tape) == w
+    assert len(dict(transcript)) == len(transcript)
+    assert [q for q, _ in transcript[:w-1]] == [(j, matrix(edges)) for j in range(2, w+1)]
+    seen = []
+
+    def recorded(vertices, current, k):
+        if k < 2:
+            return False
+        assert vertices == frozenset(range(n))
+        q = (k, matrix(current))
+        old, reply = transcript[len(seen)]
+        assert q == old
+        seen.append(q)
+        return reply
+
+    again, result, _ = complete(frozenset(range(n)), edges, missing, recorded)
+    assert len(seen) == len(transcript) and again == k and result == filled
+    assert extract(range(n), edges, result) == tape
+    stats['transcripts'] += 1
     stats['tapes'] += 1
     stats['calls'] += len(calls)
     stats['threshold failures'] += w-2

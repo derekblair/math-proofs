@@ -16008,6 +16008,29 @@ end WidthDecisionAudit
 #check HasseJump.Frontier.Exact.Incidence.example_report
 #print axioms HasseJump.Frontier.Exact.Incidence.example_report
 
+#check HasseJump.Frontier.Exact.Completion.trials
+#print axioms HasseJump.Frontier.Exact.Completion.trials
+#check HasseJump.Frontier.Exact.Completion.trials_length
+#print axioms HasseJump.Frontier.Exact.Completion.trials_length
+#check HasseJump.Frontier.Exact.Completion.replay
+#print axioms HasseJump.Frontier.Exact.Completion.replay
+#check HasseJump.Frontier.Exact.Completion.trials_fit
+#print axioms HasseJump.Frontier.Exact.Completion.trials_fit
+#check HasseJump.Frontier.Exact.Incidence.Request
+#print axioms HasseJump.Frontier.Exact.Incidence.Request
+#check HasseJump.Frontier.Exact.Incidence.record
+#print axioms HasseJump.Frontier.Exact.Incidence.record
+#check HasseJump.Frontier.Exact.Incidence.transcript
+#print axioms HasseJump.Frontier.Exact.Incidence.transcript
+#check HasseJump.Frontier.Exact.Incidence.same_report
+#print axioms HasseJump.Frontier.Exact.Incidence.same_report
+#check HasseJump.Frontier.Exact.Incidence.Allowed
+#print axioms HasseJump.Frontier.Exact.Incidence.Allowed
+#check HasseJump.Frontier.Exact.Incidence.calls
+#print axioms HasseJump.Frontier.Exact.Incidence.calls
+#check HasseJump.Frontier.Exact.Incidence.local_spec
+#print axioms HasseJump.Frontier.Exact.Incidence.local_spec
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -16030,5 +16053,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1093 || decls == 0 then throwError "Expected 1093 project modules, found {mods}"
+  if mods != 1096 || decls == 0 then throwError "Expected 1096 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

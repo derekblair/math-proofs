@@ -966,3 +966,6 @@ import MathProofs.HasseJump.BagCompletionTrial
 import MathProofs.HasseJump.BagIncidenceCode
 import MathProofs.HasseJump.BagIncidenceReport
 import MathProofs.HasseJump.BagIncidenceExample
+import MathProofs.HasseJump.BagCompletionTrace
+import MathProofs.HasseJump.BagIncidenceTrace
+import MathProofs.HasseJump.BagIncidenceCalls

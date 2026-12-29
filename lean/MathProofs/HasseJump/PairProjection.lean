@@ -51,8 +51,7 @@ theorem arc_iff (hn : EvenSize p) (i j : Half p) :
   have a : 2*i.val < p.N := (label hn (i,false)).isLt
   have b : 2*j.val+1 < p.N := (label hn (j,true)).isLt
   simp only [arc,bit,Bool.and_eq_true,Bool.not_eq_true',decide_eq_false_iff_not,
-    Fin.val_inj,entry_rowsOf p a b]
-  rfl
+    Fin.val_inj,entry_rowsOf p a b] <;> rfl
 
 def Private (hn : EvenSize p) :=
   ∀ i : Half p, p.rel (label hn (i,false)) (label hn (i,true))

@@ -30,8 +30,7 @@ theorem test_iff {P : Poset} (h : P.code.height ≤ 2) :
     have b : 2*i.val+1 < p.N := (label hn (i,true)).isLt
     have c : i.val < (code p).N := i.isLt
     simp only [checkRow,Bool.and_eq_true,Bool.not_eq_true',Bool.eq_false_iff,
-      entry_rowsOf p a b,entry_rowsOf (code p) c c]
-    rfl
+      entry_rowsOf p a b,entry_rowsOf (code p) c c] <;> rfl
   rw [recognize h,test,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true]
   constructor
   · rintro ⟨hn,all⟩
