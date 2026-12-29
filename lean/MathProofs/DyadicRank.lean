@@ -1540,6 +1540,7 @@ import MathProofs.DyadicRank.StoredBuildShort
 import MathProofs.DyadicRank.StoredBuildCorrectionCost
 import MathProofs.DyadicRank.StoredBuildReduction
 import MathProofs.DyadicRank.StoredBuildReductionOutput
+import MathProofs.DyadicRank.StoredBuildFees
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

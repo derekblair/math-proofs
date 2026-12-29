@@ -30,8 +30,12 @@ def direct (s t : Finset (Fin n)) (p j R : ℕ) : Formula (Wire s t p j R) :=
       (node true (.leaf (.inl (.inl false,vertex s x))) (.leaf (.inl (.inl true,vertex t y))))
       (mulAll fun i : Fin j => addAll fun k : Fin R => node true (src s t x i k) (dst s t y i k))
 
+def tupleFee (a b j R : ℕ) := 3+R^j*(4+(a+b)*(5+3*j))
+def pairFee (a b j R : ℕ) := 3+a*(2+b*(8+j*(6*R+2)))
+
 def body (s t : Finset (Fin n)) (p j R : ℕ) :=
-  if R^j ≤ (s.card+t.card+1)*R then expand s t p j R else direct s t p j R
+  if tupleFee s.card t.card j R ≤ pairFee s.card t.card j R
+    then expand s t p j R else direct s t p j R
 
 def rectangle (s t : Finset (Fin n)) (R : ℕ) (a : Fin j → Col n (Site n p)) :
     Block (Site n p) := .atom (bank s t R a) (body s t p j R)

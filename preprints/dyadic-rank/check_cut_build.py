@@ -197,7 +197,9 @@ def build(raw, order, p, q, stats, hybrid, b=None, *, correction=False, groups=N
 
         # Merging middle roles can change which representation is cheaper.
         limit = (len(vs)+1)*R
-        if hybrid and R**m > limit:
+        tuple_fee = 3+R**m*(4+len(vs)*(5+3*m))
+        pair_fee = 3+len(s)*(2+len(t)*(8+m*(6*R+2)))
+        if hybrid and tuple_fee > pair_fee:
             rows = [gather([pair(k, x, l, y) for l, y in enumerate(t, len(s))])
                     for k, x in enumerate(s)]
             tape.emit(gather(rows), top)
@@ -218,12 +220,15 @@ def build(raw, order, p, q, stats, hybrid, b=None, *, correction=False, groups=N
                 tape.put(2, top+1, top+2)
                 tape.put(1, top, top+1)
             exact = stock+3+R**m*(4+len(vs)*(5+3*m))
-            stats.update(expanded=1, tuples=R**m, ties=hybrid and R**m == limit)
+            stats.update(expanded=1, tuples=R**m, ties=hybrid and tuple_fee == pair_fee)
         tape.put(0, j, 1)
         tape.put(2, j, top)
         size = len(tape.ops)-start
         assert size == exact
         if hybrid:
+            assert size == stock+min(tuple_fee, pair_fee)
+            other = tuple_fee if R**m <= limit else pair_fee
+            stats.update(saved=stock+other-size)
             assert size <= 4*(price_sum*m*R+(len(vs)+1)*min(R**m, limit)*(4*m+10))
         else:
             assert size <= 2*p*R*price_sum+3+R**p*(4+len(vs)*(5+3*p))
@@ -453,7 +458,7 @@ def recover(raw, rows, rank_bound, drops, hybrid):
     assert modulus > 2*radius and [x-radius for x in slots] == pins
     assert stats['drops'] == drops and stats['negative'] > 0
     if hybrid and p == 3:
-        assert stats['direct'] and stats['expanded'] and stats['ties']
+        assert stats['direct'] and stats['expanded'] and stats['saved']
     print("Joint recovery", dict(stats, n=n, p=p, modulus=modulus, radius=radius))
 
 
@@ -498,6 +503,8 @@ def suite(hybrid):
     for n, p in ((0, 0), (1, 3), (5, 0), (5, 2), (6, 2), (7, 2)):
         raw = [[y for y in range(n) if x != y and rng.randrange(5) < 3] for x in range(n)]
         compare(raw, tuple(rng.sample(range(n), n)), p, (3, 17), rng, stats, hybrid)
+    # With no pivot at a 1-by-1 cut, both bodies cost 29 gates at arity two.
+    compare([[], []], (0, 1), 2, (2,), rng, stats, hybrid)
     # A half-sum of the first three rows supplies the fourth in characteristic three.
     special = [[5, 6], [4, 6], [4, 5], [4, 5, 6]] + [[0, 1, 2, 3] for _ in range(4)]
     compare(special, tuple(range(8)), 2, (3,), rng, stats, hybrid)
@@ -506,6 +513,8 @@ def suite(hybrid):
     dense[1] = [0, 3, 4]
     compare(dense, tuple(range(5)), 3, (3,), rng, stats, hybrid)
     assert all(stats[k] for k in ('repeated', 'nonbinary', 'negative', 'cancelled', 'zeros', 'arity_zero'))
+    if hybrid:
+        assert stats["ties"] and stats["saved"]
     print("Tapes against permutations", dict(stats))
     # Both root rectangles have determinant -3.
     recover([[y for y in range(8) if x % 4 != y % 4] for x in range(8)],

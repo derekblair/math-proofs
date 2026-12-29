@@ -42,6 +42,7 @@ theorem complete_spec (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
   let C := coefficient (depth o) p b + H + 1
   let P := complete o N b F
   have hQ : n ≤ Q := (Nat.le_succ n).trans (quota_base n (Arena.entries N) hr hp).1
+  dsimp only
   intro hf d hd r scratch hs old a ha
   exact StoredPhysical.deliver (ok := StoredSource.ready n p b (Q*C)) o hn w hm hw
     C l (save n p (Q*C)) hQ (changing b M (Q*C) P l u) d hd

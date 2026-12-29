@@ -1,5 +1,4 @@
-import MathProofs.DyadicRank.StoredBuildLimits
-import MathProofs.DyadicRank.StoredBuildBodySize
+import MathProofs.DyadicRank.StoredBuildFees
 import MathProofs.DyadicRank.StoredBuildBankSize
 import MathProofs.DyadicRank.StoredCutLoad
 
@@ -19,16 +18,8 @@ theorem body_spec (p : ℕ) (s t : Finset (Fin n)) (hj : j ≤ P) (hr : 1 ≤ R)
     min_le_min (Nat.pow_le_pow_right hr hj) le_rfl
   have ht := Nat.mul_le_mul_left 4 (Nat.mul_le_mul
     (Nat.mul_le_mul_left (s.card+t.card+1) hv) (show 4*j+10 ≤ 4*P+10 by omega))
-  unfold body
-  split
-  next h =>
-    rw [volume,min_eq_left h] at ht
-    obtain ⟨hs,hl⟩ := expand_small s t p j R
-    exact ⟨hs,(Nat.add_le_add_right hl 2).trans ((tuple_limit _ _ (le_refl j) hr).trans ht)⟩
-  next h =>
-    rw [volume,min_eq_right (le_of_not_ge h)] at ht
-    obtain ⟨hs,hl⟩ := direct_small s t p j R
-    exact ⟨hs,(Nat.add_le_add_right hl 2).trans ((direct_limit _ _ (le_refl j) hr).trans ht)⟩
+  obtain ⟨hs,he⟩ := cheaper s t p j R
+  exact ⟨hs,he.trans ((fee_limit s.card t.card j hr).trans ht)⟩
 
 theorem rectangle_spec (s t : Finset (Fin n)) (a : Fin j → Col n (Site n p))
     (hc : ∀ x, 1 ≤ c x) (ha : ∀ i, Fits c (a i)) (hj : j ≤ P) (hr : 1 ≤ R) (hd : R ≤ D) :
