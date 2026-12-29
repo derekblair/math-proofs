@@ -2255,6 +2255,49 @@ class ReceiptTests(TestCase):
             with self.assertRaises(ValueError):
                 check("\n".join(broken))
 
+    def test_final_probes(self):
+        from check_div_gaps import record
+        from check_final_probes import ENTRY, FINAL, PARTS, probe, requests, suffix
+        from check_final_receipts import validate
+        from check_scan_interiors import arithmetic, replay
+        from check_affine import W
+        from check_paired_scans import RADIUS
+
+        # Simulate receipts only. Test the kernels separately with test_div_bits.
+        lines = []
+        expected = {}
+        for k in range(4):
+            r = probe(k)
+            self.assertEqual(r.base, ENTRY+r.row*FINAL.stride+1+r.scan*(W+1))
+            self.assertEqual(r.cut(0), r.left)
+            self.assertEqual(r.cut(PARTS), r.split)
+            self.assertEqual(r.right-r.split, 4319*(k % 2))
+            for key, data, want in requests(r):
+                p, j, a, b = key
+                src = 3 if r.scan % 2 else 1
+                self.assertEqual(tuple(map(int, data.split())),
+                                 (b-a, r.scan, src, src+1, 4-src, 5-src, 793, *r.shape(a), -1, -1))
+                lines.append(record(key, want))
+            words = suffix(r)
+            self.assertEqual(words.count(923), 2168*(k % 2))
+            lines.append(" ".join(map(str, ("Suffix", r.p, r.split, r.right, *words))))
+            args = FINAL, r.row, r.scan, r.left-r.base, W-RADIUS
+            expected[r.left, r.right] = arithmetic(*args)
+            self.assertEqual(expected[r.left, r.right], replay(*args))
+            spans, removed, counts = validate(lines, k+1)
+            self.assertEqual(removed, expected)
+            self.assertEqual(len(spans), PARTS*(k+1)+(k+1)//2)
+            self.assertEqual(counts[-1], ((k+1)//2)*4319)
+
+        # Reject even a permutation preserving the counts of both words.
+        changed = lines[-1].replace("793 923", "923 793", 1)
+        self.assertNotEqual(changed, lines[-1])
+        for bad in (lines[1:], lines[::-1], lines+lines[:1], lines[:-1],
+                    [lines[0].replace(" 793 ", " 923 "), *lines[1:]],
+                    [*lines[:PARTS], *lines[PARTS+1:]], [*lines[:-1], changed]):
+            with self.assertRaises(AssertionError):
+                validate(bad, 4)
+
     def test_probe_batches(self):
         from check_probe_slices import batches
         check = driver["check_probe_batches"]

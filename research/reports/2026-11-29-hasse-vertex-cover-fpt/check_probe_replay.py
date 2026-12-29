@@ -123,24 +123,37 @@ def retained(rows, remove):
     assert not pending
 
 
-def audit(data, old_lines, new_lines, end, save=None):
+def audit(data, old_lines, new_lines, end, save=None, *, final_lines=(), final_end=0):
+    from check_final_receipts import reconcile
+
+    if not __debug__:
+        raise RuntimeError("enable assertions")
     prior_sets, rows = data
     later_ids = [p for p in range(196) if p % 4]
     remove = {address(p)[:2] for p in later_ids[:end]}
     assert len(remove) == end
     kept = list(retained(rows, remove))
+    final_spans, final_remove = [], set()
+    if final_end or final_lines:
+        kept, final_spans, final_remove, counts = reconcile(
+            paired_index(True), kept, final_lines, final_end)
+        assert all(a >= prior_sets[0][0] for a, _ in final_spans)
+        print("Final probes", final_end, "page, vector, bit pairs and scalar steps", counts,
+              "added", sum(b-a for a, b in final_spans))
     for full, (limit, old, gaps) in enumerate(prior_sets):
         first, later, lanes = receipts(full, old_lines, new_lines, end)
         before = list(uncovered(limit, [*old, *first]))
-        after = list(uncovered(limit, [*old, *first, *later]))
+        extra = later + (final_spans if full else [])
+        selected = remove | (final_remove if full else set())
+        after = list(uncovered(limit, [*old, *first, *extra]))
         assert before == [(a, b) for a, b, *_ in rows[:len(gaps)-49]]
-        assert len(after)+end == len(before) and remove.issubset(before)
-        assert after == [pair for pair in before if pair not in remove]
+        assert len(after)+len(selected) == len(before) and selected.issubset(before)
+        assert after == [pair for pair in before if pair not in selected]
         subset = kept[:len(after)]
         assert after == [(a, b) for a, b, *_ in subset]
         missing = sum(b-a for a, b in after)
-        added = sum(b-a for a, b in later)
-        assert added == sum(b-a for a, b in remove) == sum(b-a for a, b in before)-missing
+        added = sum(b-a for a, b in extra)
+        assert added == sum(b-a for a, b in selected) == sum(b-a for a, b in before)-missing
         assert sum(b-a for a, b in first) == 19978521577157154
         digest, groups, lengths = sha256(), Counter(), Counter()
         for a, b, tag, line, n in subset:
@@ -155,7 +168,7 @@ def audit(data, old_lines, new_lines, end, save=None):
               "run classes", sorted(lengths.items()))
         print("Interior runs", sum(n for _, _, t, _, n in subset if t.endswith("-interior")),
               "SHA-256", digest.hexdigest(), flush=True)
-    assert len(kept) == 72986-end
+    assert len(kept) == 72986-end-final_end
     samples = check((line.decode("ascii") for _, _, _, line, _ in kept), remove)
     print("Matched sample gaps, positions", samples,
           "sample interior positions left", sum(b-a for a, b, t, *_ in kept if t == "sample-interior"))
@@ -171,9 +184,14 @@ if __name__ == "__main__":
     parser.add_argument("--later-logs", type=Path, nargs="+", required=True)
     parser.add_argument("--end", type=int, required=True)
     parser.add_argument("--save", type=Path)
+    parser.add_argument("--final-logs", type=Path, nargs="+", default=[])
+    parser.add_argument("--final-end", type=int, default=0)
     args = parser.parse_args()
+    if bool(args.final_logs) != bool(args.final_end):
+        parser.error("supply --final-logs and --final-end together")
 
     def read(paths):
         return [line for f in paths for line in f.read_text().splitlines()]
 
-    audit(rebuild(args.stream), read(args.first_logs), read(args.later_logs), args.end, args.save)
+    audit(rebuild(args.stream), read(args.first_logs), read(args.later_logs), args.end, args.save,
+          final_lines=read(args.final_logs), final_end=args.final_end)
