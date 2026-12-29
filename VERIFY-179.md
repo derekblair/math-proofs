@@ -1,5 +1,74 @@
 # PR #179 · Erdős #151 at H = 13
 
+**Tranche 95 · PARTIAL · Lean UNVERIFIED.** Under the unmarked `Copy67` hypothesis the marked list at 130 edges drops from **78 to 73**. At 131 the list remains **22** in source and drops from **20 to 17** externally. These are necessary profiles, with no claim of realizability. All four original formal tests, the copy hypothesis and general Erdős #151 remain open. The kernel-checked unconditional K₄-free range at H(n) = 13 still starts at 65. The order-free proof and the two-small-vertex extension are written.
+
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-95) · [Replays](preprints/erdos151-h13/checks/README.md#seven-rows-at-equality)
+
+## Tranche 95 (2026-12-28)
+
+On nibbles the initial fetch matched draft PR #179 and its branch at `ba464f31ad7f0c9f7603705bc58d3b2f3322ea16`. The requested hard reset to that head left the designated successor worktree clean before edits. The PR remains a draft.
+
+### Checkpoints and scope in tranche 95
+
+* `43ef9f60d1` gives [at least six degree-eight cuts at 68](lean/MathProofs/Erdos151/RamseyCuts130.lean) when all have at least 68 edges at 130. `7843d78a3c` prepares [the restoration input](preprints/erdos151-h13/checks/seeds95.py) and handles a completed empty stage. `4f6ea0086a` derives [the score lists](lean/MathProofs/Erdos151/RamseyWindow95.lean) and [the 17/24 exclusion](lean/MathProofs/Erdos151/RamseyNo17.lean).
+* `2e346f0ac8` and `7fb0da73a8` use [the single spare degree](lean/MathProofs/Erdos151/RamseyPrice95Contacts.lean) to bound the private count at (5,p,40). `a949750f6c` [rechecks the shortened rows](lean/MathProofs/Erdos151/RamseyRecheck95.lean) and raises the conditional floor after a seven through 117 edges on 33 vertices. `89cfe21202` combines [the two raised pair floors](lean/MathProofs/Erdos151/RamseyPair95.lean) with [the net gain](lean/MathProofs/Erdos151/RamseyNet95.lean) in [bound_from_sparse95](lean/MathProofs/Erdos151/RamseySparse95.lean). `47535967a7` [caps loss at two](lean/MathProofs/Erdos151/RamseyLoss95.lean).
+* `3f0fc47e82` supplies [the external exclusions at 131](preprints/erdos151-h13/checks/endpoint95profiles.py). `503df86f0c` checks [the three witnesses](preprints/erdos151-h13/checks/seven66.py) and [the inner stages](preprints/erdos151-h13/checks/window95.py). `6659f0adbc` extends both manuscripts through §781. `08ad0b1a43` checks the [profile differences](preprints/erdos151-h13/checks/price95.py) and updates both READMEs and the proof map.
+* `ab9f00e6ce` adds the [control and partial-stream checks](preprints/erdos151-h13/checks/cover95.py) for 25/68. The [engine](preprints/erdos151-h13/checks/spokes94.cpp) keeps its original 25/67 default and supports the same 54-entry limit under `--68`.
+* `c2a717b38a` checks all 2,505 renumbered tables from 17-vertex inputs by two eight-row searches, including a direct enumeration of independent subsets, and records this further external reduction in §765.
+
+### Remaining formal tests in tranche 95
+
+For K₄-free hosts of order at least 63 satisfying H13, the original `bound_from_sparse94` retains its four hypotheses. The alternative `bound_from_sparse95` replaces the sparse hypothesis by [Copy67](lean/MathProofs/Erdos151/RamseyCopy67Bridge.lean) and the marked test `Sparse95`. Only the latter route gets the new 130-edge restrictions in source.
+
+| Test | Original source | Assuming Copy67 | After external exclusions |
+| --- | ---: | ---: | ---: |
+| [PocketContactTest 258](lean/MathProofs/Erdos151/RamseyPocket91Test.lean) | §255 | §255 | Excluded |
+| Sparse long, 129 | 167 | 0 | 0 |
+| Sparse long, 130 | 78 | 73 | 73 |
+| Sparse total | 245 | 73 | 73 |
+| [Endpoint117 131 forty131](lean/MathProofs/Erdos151/RamseyForty94.lean) | 22 | 22 | 17 |
+| [Endpoint117 132 only132](lean/MathProofs/Erdos151/RamseyFloor117Limits.lean) | 1 | 1 | 0 |
+
+### External verification for tranche 95
+
+Reran the [documented commands](preprints/erdos151-h13/checks/README.md#seven-rows-at-equality) with assertions enabled. The [25/67 cover and copy checks](#external-verification-for-tranche-94) are inherited from tranche 94. They remain external evidence for `Copy67`.
+
+* The 65- and 66-edge decoders checked the stored numberings. On 21,493 tables the seven-row replay gives 106,863 enlarged lists in the second pass and 88 remaining lists. Exactly three have 44 forced entries. The masks 1115136, 2130176 and 16787456 are independent triples missed by six shortened rows on the corresponding lists. The script checks the three masks against the new source. After adding the independent 17-vertex mode, the full 21,493-table default signature run reproduced its original stdout byte for byte.
+* The price replay checks 14 local cases, 2,752 choices including the neighbor sums, 111 support cases, 98 one-triple cases, 88 cases without larger labels and 45 ordered pair cases. The net gain floors are 12, 14 and 12. At 130 with §758 this removes exactly (5,p,40) for 18 ≤ p ≤ 22.
+* The [four-mark replay](preprints/erdos151-h13/checks/README.md#restored-cuts-at-four-blanks) produced 3, 391 and 90 records on 24/56, 24/57 and 25/65. At 131 the graph counts for p = 20,21,22 are 1,200, zero and zero. All 1,218 remaining choices with their blank edge counts require a placement absent on 25/66. Two runs agreed byte for byte. This removes exactly (4,p,40) for 20 ≤ p ≤ 22.
+* [The nine inner stages](preprints/erdos151-h13/checks/README.md#inner-stages-for-the-68-edge-cuts) agreed byte for byte at one and three OpenMP threads. The 17/24 stage is empty, also confirmed by a direct signature test on all 429 independent subsets at 13/15. The score checks cover the ten lists, including the outer list. The separate outer restoration completed the seven branches through 18/33 as inputs. It is incomplete on the later branches. **No complete 25/68 cover or extension result is claimed.** All new profile exclusions are independent of this unfinished search.
+* The [control replay](preprints/erdos151-h13/checks/README.md#controls-and-the-17-vertex-inputs-at-2568) recovered the six 25/67 controls again. At 25/68 the thirteen one-edge additions give 120 cuts with their original rows recovered in every case. Of the 1,860 accepted lists, 420 have 130 edges, 864 have 131 and 576 have 132. Every 130-edge list on these controls has a checked spanning map.
+* The independent run restricted to 17-vertex inputs gave 1,994 and 511 output tables on 17/25 and 17/26. Their minimum-root counts are 16,112 and 6,796 respectively, matching the corresponding branches of the main run. None admits an eight-row list of total length at least 54 satisfying the pair constraints. The separate signature search without a length requirement gives upper bounds 5, 6 and 7 on 1,494, 979 and 32 tables respectively. [The restricted ledger](preprints/erdos151-h13/checks/branch17.py) checks both results. This eliminates the other two 17-vertex input branches at 130 externally, leaving ten branches outside this test.
+
+| Output | SHA-256 |
+| --- | --- |
+| [decode65.py](preprints/erdos151-h13/checks/decode65.py) | `0b38731d390b535c27959a34df70a9d181a6a193ccbdb093d07910ad47eb2658` |
+| [decode66.py](preprints/erdos151-h13/checks/decode66.py) | `d9a19a0cd6cb8133f588f3665f1886619c20ec8bcc605ff927840a7087930ad0` |
+| [floor117.py](preprints/erdos151-h13/checks/floor117.py) | `841f75e040c821b72bcba6bc55cfaae557bbed2a6b795f24221ef1426f6d6c11` |
+| [signatures66.cpp](preprints/erdos151-h13/checks/signatures66.cpp) | `fb5db479885dca74168999a96d0b832e24874efeeae5f70b6f1e419dca42522f` |
+| [seven66.py](preprints/erdos151-h13/checks/seven66.py) | `8771a3fcea67b3dc5c962209d0a5fd7f8b1dac898802979b6575a071922a6c0c` |
+| [price95.py](preprints/erdos151-h13/checks/price95.py) | `e7a93ea8f089301c450da4fae6b080723f9b7eba08ab608994532df34dca87a0` |
+| [endpoint95.py](preprints/erdos151-h13/checks/endpoint95.py) | `92f877aeee2484246dd7b7e01d6cba506c3cfce252c46c54bd03eeaac64f7bcc` |
+| [endpoint95cuts.py](preprints/erdos151-h13/checks/endpoint95cuts.py) | `692bbf18c5101998f4c6930dc722cac9fc45278bc913acdbce4c4a72f7db94c4` |
+| [endpoint95profiles.py](preprints/erdos151-h13/checks/endpoint95profiles.py) | `4fc86223a862472d191986955882c595b29a70bf9cdc92173542b207cf23c77e` |
+| [endpoint95last.py](preprints/erdos151-h13/checks/endpoint95last.py) | `4ede928a6014a1e1cceeacec5306d623c4a996a5c2c080fd40893e8ef2f0ec8a` |
+| [seeds95.py](preprints/erdos151-h13/checks/seeds95.py) | `fb410936fb11f5899baf3412355e24d9940953a0659b161bbd64f9f27126471d` |
+| [restore94.cpp](preprints/erdos151-h13/checks/restore94.cpp) inner stderr | `3ac4c947d611484d92b6efdd85d35450d1aca4b345ead765ce1fc9775203237d` |
+| [window95.py](preprints/erdos151-h13/checks/window95.py) | `777228a548f01f4b027bd58e33452729c08bf2df3e03b9660144436a24f09127` |
+| `cover95.py --check-control` | `3b8a199fdda5ee79856f56441ba5737cf7c6f2727a17ba04e1970dc3c4b58c30` |
+| `--only17` numbered tables | `149a2de23ac40c3e9bf34e2582c45f068229d38895a8725aa97e80807dbd2eac` |
+| `--only17` restoration stderr | `55bb4debb9626ead3ce1b14d178e0514cca3d74d673533c5c3b5bcfed2be1832` |
+| `cover95.py --sample` on 17-vertex inputs | `c94bafc9a3b1018adecc339ef6fe9b6c614468cd5766d2f118d775e743a0df59` |
+| `signatures66 --only17` | `77207bc56164ac6d7cae7fb36d3d12f5111c5aaa3959e726165c05104a88f67f` |
+
+### Pending coordinator verification for tranche 95
+
+**Lean UNVERIFIED.** No Lean or Lake build, installation or PDF rebuild ran on nibbles. Physical memory is 32,386,536 KiB, below twice the required 24 GiB cap. The 28 GiB available-memory gate also failed. Fresh verification on bakkie with the project pins and `-M49152` is pending, one build per worktree. Build `MathProofs.Erdos151.RamseySparse95` on this head with the full transitive dependencies, including [the prior audit](#pending-coordinator-verification-for-tranche-94). The 66-edge table predicate changed. Record fresh logs, exit code, peak memory and timing. Repeat the forbidden-token scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms` through private dependencies. Only `propext`, `Classical.choice` and `Quot.sound` are admissible.
+
+Under `Erdos151` include `ActiveCuts.RowMasks.CutSearch.Recheck95.exclude`, `Thin.seven67_small`, `Thin.floor117`, `Thin.many_cuts68`, `Window95.floor17`, `Window95.at68_reduced` and `bound_from_sparse95`. Under `Erdos151.MarkSums` include `budget117_of_six`, `floors95`, `private130`, `private19_130`, `private18_130`, `no18_130`, `Floors95.limit`, `Charges95.net`, `no_five130`, `capped130`, `excess130`, `cuts95` and `Sparse95.reduce`.
+
+The static scan found 10,561 family modules, 27,373 local imports and no forbidden proof tokens, missing imports or cycles. All 23 changed Lean files have balanced delimiters and belong to the 10,518-module closure of the new conditional theorem. Both manuscript sources reach §781. The main text has 389 blocks. The title and blocks 378–389 fit at 11.4 points in the in-memory Pycairo check. TeX braces and 321 environments balance. All 178 local links on added lines resolve, including 77 anchors. Both PDFs still cover §403. The coordinator rebuilds of both PDFs on bakkie are pending.
+
 **Tranche 94 · PARTIAL · Lean UNVERIFIED.** Every passing long layer requires **at least 40 incidences** in the new source. At 131 edges this leaves **22** entries, with **20** after the external checks. At 129–130 the sparse test retains **245** scalar combinations in source and **78** after the external exclusions. The complete 25/67 search rules out every 129-edge entry externally. All four formal tests and general Erdős #151 remain open. The last unconditional K₄-free range checked by the kernel at H(n) = 13 starts at 65. The order-free proof and extension with two small vertices are written.
 
 [Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-94) · [Checks](preprints/erdos151-h13/checks/README.md#forty-incidences-and-six-sparse-exclusions)
