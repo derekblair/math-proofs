@@ -1,8 +1,63 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 90 · PARTIAL · Lean UNVERIFIED.** The new source excludes **152 of 369** combinations at 127 edges and **15** more at 128–130. The sparse long test retains **780** combinations, or **771** with external exclusions. At 131 and 132 edges the lists have 24 and three entries in source, or 22 and one externally. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The order-free proof and two-small-vertex extension remain written.
+**Tranche 91 · PARTIAL · Lean UNVERIFIED.** In source, the unmarked 34-vertex floor rises to **128**. All 217 remaining combinations at 127 edges disappear, with two further exclusions at each of 128 and 129. The sparse long test retains **559** combinations, or **554** with external exclusions. At 131 edges 24 remain in source and 22 externally. At 132 edges only **(2,24,40)** remains. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-90) · [Checks](preprints/erdos151-h13/checks/README.md#two-uses-of-the-19-vertex-family)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-91) · [Checks](preprints/erdos151-h13/checks/README.md#seven-rows-at-75-edges)
+
+## Tranche 91 (2026-12-28)
+
+On nibbles the initial fetch and hard reset to the draft PR head `b12439cbac24` left a clean worktree before edits. This tranche reuses that checkout and the existing PR branch.
+
+### Checkpoints and scope
+
+* `1c0d5c0819` gives [two supporting lines](lean/MathProofs/Erdos151/RamseyCuts127.lean). At 127 edges twelve sevens must leave 75 edges each and ten eights must leave 66 each. `d520527cb7` reduces the [128-edge floor](lean/MathProofs/Erdos151/RamseyFloor128.lean) to a covering statement and rules out [six full groups at 132](lean/MathProofs/Erdos151/RamseyEnd132.lean) with three blanks and 39 incidences.
+* `d2d362b3ad` forces [eighteen contacts](lean/MathProofs/Erdos151/RamseyPocket91Test.lean) in the special pocket and restricts [saturated neighborhoods](lean/MathProofs/Erdos151/RamseySaturatedNeighbors.lean). `49ce5f1076` excludes [the short group at 132](lean/MathProofs/Erdos151/RamseyEnd132Short.lean) and introduces the 75-edge search. `ee27d1f814` limits [eight distinct doubles](lean/MathProofs/Erdos151/RamseyEnd132Twelve.lean) to twelve edges, derives [two blank cuts](lean/MathProofs/Erdos151/RamseyBlankCuts.lean) at 39 incidences and supplies the [two-mask interval proof](lean/MathProofs/Erdos151/RamseyTwoMasks.lean).
+* `a9e1475f25` supplies the first six branches, including the 10,119 order-20 inputs from §646. `b62c2e91b5` adds the 10,447 order-19 inputs from §655 and the order-18 branch, completing the [eight branches](lean/MathProofs/Erdos151/RamseyLocal75All.lean). [RamseyCover75](lean/MathProofs/Erdos151/RamseyCover75.lean) connects them to `Thin.seven76` and `Thin.floor128`. Static review also led to an explicit import and three explicit link-count rewrites, including [one in an earlier dependency](lean/MathProofs/Erdos151/RamseyEight128Star.lean).
+* `ed7c4937ab` connects the [four tests](lean/MathProofs/Erdos151/RamseyFloor128Limits.lean) and supplies [the scalar checks](preprints/erdos151-h13/checks/floor128.py). `39feaf4dd0` extends the two manuscript sources through §697. `dc3d7b11b2` updates both READMEs and the proof map.
+
+### Remaining formal tests in tranche 91
+
+For K₄-free hosts of order at least 63 satisfying H13, [Erdos151.bound_from_floor128](lean/MathProofs/Erdos151/RamseyFloor128Limits.lean) assumes the following tests.
+
+1. [PocketContactTest 256](lean/MathProofs/Erdos151/RamseyPocket91Test.lean) starts at twice 128 edges. Among the 22 outsiders, every independent seven has at least 24 contacts with its complement or each of its members has at most five. The special case at 80 requires 18 contacts from the pair vertices. Both searches of §255 remain external.
+2. `MarkSums.Sparse128` uses 128–130 edges. At 128 and 129 at least 40 incidences are necessary. At 39 incidences three blanks are required, the sum of gains and weighted blank contacts is at most one, and at least two blank deletions remove 64 edges each.
+3. [MarkSums.Endpoint128](lean/MathProofs/Erdos151/RamseyEndpoint128.lean) at 131 with `gain131` restricts the neighborhoods of all 15 saturated profiles. Five of these cannot use a four-mark vertex despite having sufficient excess. The list still has 24 entries.
+4. The same predicate at 132 with `only132` has the single entry (2,24,40). Its eight doubles have at most twelve edges. The exclusions of (3,23,39) and (3,24,39) here use §§686–693 independently of the earlier external search.
+
+| Edges | Tranche 90 | Removed in source | Tranche 91 | With external exclusions |
+| ---: | ---: | ---: | ---: | ---: |
+| 127 | 217 | 217 | 0 | 0 |
+| 128 | 290 | 2 | 288 | 286 |
+| 129 | 188 | 2 | 186 | 185 |
+| 130 | 85 | 0 | 85 | 83 |
+| Sparse total | 780 | 221 | 559 | 554 |
+| 131 | 24 | 0 | 24 | 22 |
+| 132 | 3 | 2 | 1 | 1 |
+
+The counts describe necessary conditions. The last column also applies §§263–264 and 672–674. The four exclusions at 128 and 129 and the two at 132 were already external exclusions in §676.
+
+### Tranche 91 replay evidence
+
+Run the [three checks](preprints/erdos151-h13/checks/README.md#seven-rows-at-75-edges) with Python 3 and the shared C++17 checker. This run used Python 3.12.3 and C++ 13.3.0 on nibbles with assertions enabled.
+
+* [cut75.py](preprints/erdos151-h13/checks/cut75.py) ran in stages using private scratch. The exact-list phase used the same enumeration code as [replay74.cpp](preprints/erdos151-h13/checks/replay74.cpp) in a probe copy with a relaxed final maximum assertion in the unused compatibility routine. The compatibility phase used the unmodified checker with the strict assertion on all 23,409 distinct tables. Separate counting matched the input, nonempty and row-list counts in every branch. The maximum compatible family size was four on 17,484 tables, five on 5,924 and six on one. No row was compatible with itself.
+* Generation and a second comparison from the saved row lists reproduced all 2,756 modules byte for byte, with at most 191 lines each. The SHA-256 of the concatenated `RamseyLocal75*.lean` files in C locale filename order is `fb7b02871822e297b6db4d4ae5eff43d664d7b837336b4ac108be1825d6aaf31`. This is a digest of the generated files. The single-command replay in the README combines the stages.
+* [decode75.py](preprints/erdos151-h13/checks/decode75.py) independently reconstructed all 297,378 numberings on 21,493 inputs. It checked 11,490 intervals on 1,201 split inputs, 20,292 whole searches and use of every target. The peak list had 253 codes.
+* [floor128.py](preprints/erdos151-h13/checks/floor128.py) checked the lines, eight cases and scalar counts. It tested 6,435 sets of eight labels, all graphs on six doubles with a specified neighborhood of size zero through three, 1,445 assignments with a short group at 132, and ten choices for the last three pairs in §696. The earlier [external replay](preprints/erdos151-h13/checks/endpoint_gain_three.py) again found no compatible private rows in all ten searches.
+
+| Check | SHA-256 of stdout |
+| --- | --- |
+| `python3 -IB decode75.py` | `aa68289a952db96cf01027e9ae4cba2a3f2820195e9f4dc6e8f2d5d639f41e9c` |
+| `python3 -IB floor128.py` | `a815c971fc1a2088e1aebcbce2438f763e42779c83ab3e5c494390d5eea8062b` |
+| `python3 -IB cut65.py "$scratch/replay75" --write "$scratch/old65"` | `5dc7a777a12e5151a29b2cba441dde86f11a79b1c1769a5f0cf584dd0062e263` |
+
+The [74-edge](#tranche-89-replay-evidence) and [65-edge](#tranche-90-replay-evidence) generators ran into private scratch. The 1,241 and 1,592 files were compared byte for byte after adding the new conclusions to 57 and 59 value modules respectively. Both decoders passed. The extra import raises the maximum module length for the 65-edge generator from 191 to 192. Replacing just that number in its log reproduces the previous stdout digest. The other eight checks from tranches 89 and 90 matched their recorded digests.
+
+### Pending coordinator verification for tranche 91
+
+**Lean UNVERIFIED.** No Lean or Lake invocation, installation or PDF build ran here. The required `-M24576` exceeds half of the 32,386,536 KiB of physical memory on nibbles. On bakkie use the project pins, `-M49152` and one build per worktree. Build `MathProofs.Erdos151.RamseyFloor128Limits` with fresh transitive logs, including the [preceding audit](#pending-coordinator-verification-for-tranche-90) and [earlier targets](#pending-coordinator-verification-for-tranche-54). Record timings, peak memory and exit codes. Repeat the forbidden-token scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms` including private dependencies. Allow only `propext`, `Classical.choice` and `Quot.sound`. Rebuild both PDFs from §403 through §697.
+
+The source scan covered 8,209 family modules and 20,457 local imports. No missing imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by` were found. All 2,899 changed Lean modules have balanced delimiters and at most 192 lines. The 8,166-module closure of RamseyFloor128Limits includes all 2,776 additions and all 7,689 modules now reached by RamseyJointLimits. The main source has 347 page blocks. The title and blocks 337–347 fit at 11.4 points in the in-memory Pycairo check. TeX braces and 299 environments balance. All 143 local links on added Markdown lines resolve, including 71 section anchors. Elaboration, resource use and kernel acceptance remain unchecked.
 
 ## Tranche 90 (2026-12-28)
 
