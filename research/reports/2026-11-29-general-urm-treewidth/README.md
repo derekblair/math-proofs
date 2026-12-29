@@ -2619,6 +2619,54 @@ The [solver](URMDecisionSolver.lean) still uses ten additional
 degrees before external free lengths. Allow $F_0$ separately
 for dirty writer heads.
 
+### Two unary fields on the named file (PARTIAL, Lean UNVERIFIED)
+
+The [input](URMHeaderInput.lean) starts with $1^q0\,1^t0\,x$
+on one head. Here $x$ consists of $L$ named and dense bits.
+Use free lengths $f,h,u,g$ on the input, spare, parity and
+saved-bank heads respectively. The [first pass](URMHeaderPass.lean)
+halves the leading field, pushing the quotient stop above the
+destination's live suffix. Push the parity, then inspect the
+quotient. A one [exchanges the two roles](URMHeaderLoop.lean).
+A zero is popped and ends conversion. Starting with zero still
+runs one pass. There is no fuel tape.
+
+The [two suffixes](URMHeaderReuse.lean) stay on their respective
+heads. After the first pass, every new quotient fits
+in cells vacated by the preceding pass. The [elementary operations](URMHeaderPath.lean)
+use a direction bit. They [realize the loop](URMHeaderRoute.lean)
+and give a [bound for every reachable prefix](URMHeaderPrefix.lean).
+Turn the reversed digits onto the spent spare head. For
+$v=1+\lfloor\log_2 q\rfloor$ with $v=1$ at zero and $w$ set
+bits in the count, the [cost](URMHeaderCost.lean) is
+$8q-5w+13v+3\le21q+16$. Let
+$H=\max(h,\lfloor q/2\rfloor+1,v)$ and $U'=\max(u,v)$.
+The [three heads](URMHeaderPeak.lean) peak at $L+b+q+1+f+H+U'$,
+where $b=t+1$. Fork the [actual binary word](URMHeaderWord.lean)
+and split the input at the next zero. The [clocks](URMHeaderClocks.lean)
+add $3b+3v$ cells, retaining their scratch.
+
+The [allocator](URMPreorderStop.lean) stops at an empty return.
+A [prefix induction](URMPreorderVisits.lean) certifies a header
+for each of the $N$ dispatches. The [expanded controller](URMDirectFineStop.lean)
+reaches its terminal phase without an input-length budget.
+These [two scans](URMHeaderScan.lean) take no node count.
+The [linker](URMHeaderLink.lean) still uses $N$. With the same
+preorder notation as above, every [paid cut](URMHeaderFiles.lean)
+fits the [setup peak](URMHeaderBound.lean) of
+$$
+P+Y+D+\max(X+b+q+1+f,Y)+\max(g,rP)+3b+H+U'+3v .
+$$
+The final outline turn attains this tape count. Registers are
+additional. With the register allowance the peak fits
+$14K+6+f+h+u+g$. [Keeping earlier observations](URMDecisionHeaderSpace.lean)
+gives $500K+30+2f+h+u+g$. Both [walks](URMDecisionHeaderPrice.lean)
+keep the same halt state and $j+2N$ grouped steps. The measured
+work fits $511K+38$. [Three more degrees](URMDecisionHeaderDegree.lean)
+suffice for this [route](URMDecisionHeader.lean) before external
+free lengths. The [joint solver](URMDecisionSolver.lean) keeps
+ten to cover the other routes.
+
 ### Selector actions and storage inside a solve (PARTIAL, Lean UNVERIFIED)
 
 Return to the file notation, with $m$ edges, bank length $A=md$,
@@ -2663,9 +2711,9 @@ the square of that price.
 The full bit-time proof remains **written only**. These estimates
 cover the specified heads. Global peak storage remains open.
 The storage observer uses supplied tables. Direct production
-assumes marker heads and typed dimensions and layouts. Deriving
-those markers from an external encoding, routing the successive
-quotient tapes, implementing the grouped bank decoder, comparisons
+assumes typed dimensions and layouts. The single-file route
+requires the stated unary encoding, weight-width marks and the
+query data. Implementing the grouped bank decoder, comparisons
 and switches, and scheduling their wires remain open. Typed label stacks, other field decoding,
 endpoint lists and trial continuations remain. The estimates omit
 parts of frame transfers,
@@ -2698,7 +2746,7 @@ all supplied tables retained. It also describes the direct
 producer, waiting transfers, guard reloads, return controller,
 writer settlements, nested writer reuse, slot output, clock
 setup, marker sources, the four-head scan, pauses within
-bank transfers and combined observations.
+bank transfers, the two-field file and combined observations.
 The coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
 at `e37729abd600` before these edits. A new render is pending
 with the coordinator on bakkie.
@@ -2750,6 +2798,16 @@ were 1,001 and 599 cells. Eleven
 rank and unrank round trips, 40 exclusion probes and four
 rejections agreed with enumeration. These finite comparisons
 share the earlier Python circuits and interpreter.
+
+The [single-file check](urm-header-audit.py) exercised 23,136
+conversions, including 1,344 zero counts and 22,779 cases with
+old cells. The 76,560 passes made 53,424 direction changes.
+Of 584,208 pushes, 424,168 reused cells. Conversion cost
+4,649,760 units. The 13 fixtures and nine builds took 23,513
+and 11,122 setup units respectively. Their retained setup tapes
+peaked at 413 and 250 cells, or 461 and 284 including registers.
+Both sets passed the stopping checks. The answers, probes and
+rejections again agreed with enumeration on the nine builds.
 
 The [settlement replay](urm-settlement-audit.py) exercised 837
 double joins and 4,185 closes. It compared five transfers per
