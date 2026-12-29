@@ -101,6 +101,38 @@ def closure(root):
     return seen - {root}
 
 
+# Public endpoints covering the seven files named for snapshot 0606bd543931.
+# Use the spelling in the audit (some names are in open namespaces). Private
+# helpers are exercised through their callers. Only the compiler can check
+# resolution, types and the proofs themselves.
+REPAIR_QUERIES = {
+    "AnnotationBase": ("HasseJump.Clique.Verifier.base_join",),
+    "CliqueClauses": ("HasseJump.WeightedCNF.mem_clauses", "HasseJump.WeightedCNF.clauses_iff",
+                      "HasseJump.WeightedCNF.pts_toFormula", "HasseJump.WeightedCNF.cliques_mem"),
+    "CountSchedule": ("CountProgram.Builder.assembleFor_spec",),
+    "SlotBinary": ("Machine.service_time", "Machine.indexed_time"),
+    "AnchorQuery": ("HasseJump.AnchorOrder.query_spec",),
+    "OrientFrames": ("Orientation.Displays.join", "Orientation.Displays.transform",
+                     "Orientation.Displays.paint", "Orientation.Displays.outside_eq",
+                     "Orientation.Displays.faces_eq"),
+    "ThinInput": ("Thin.Grid.arc_iff",),
+}
+
+
+def check_repairs(deps, code):
+    lines = {line.strip() for line in code.splitlines()}
+    for stem, names in REPAIR_QUERIES.items():
+        mod = f"MathProofs.HasseJump.{stem}"
+        if mod not in deps:
+            raise SystemExit(f"{FULL}: missing reported module {mod}")
+        for name in names:
+            for cmd in ("#check", "#print axioms"):
+                if f"{cmd} {name}" not in lines:
+                    raise SystemExit(f"{FULL}: missing {cmd} {name} for {mod}")
+    count = sum(map(len, REPAIR_QUERIES.values()))
+    print(f"  Failed snapshot coverage: {len(REPAIR_QUERIES)} modules, {count} paired queries queued")
+
+
 def check(root, joint):
     deps = closure(root)
     code = source(root)
@@ -112,6 +144,8 @@ def check(root, joint):
         guard = re.findall(rf"\bif {var} != (\d+) \|\|", code)
         if guard != [str(len(deps))]:
             raise SystemExit(f"{root}: guard {guard} disagrees with {len(deps)} imports")
+    if root == FULL:
+        check_repairs(deps, code)
     families = Counter(m.split(".")[1] if m.startswith("MathProofs.") else "JumpStar"
                        for m in deps)
     counts = ", ".join(f"{k} {v}" for k, v in sorted(families.items()))

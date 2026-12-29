@@ -5264,7 +5264,10 @@ open HasseJump.Clique.Slots.Syntax
 #check Orientation.paints_code
 #check Orientation.links_code
 #check Orientation.Displays.join
+#check Orientation.Displays.transform
+#check Orientation.Displays.paint
 #check Orientation.Displays.outside_eq
+#check Orientation.Displays.faces_eq
 #check Orientation.Displays.cross_eq
 #check Orientation.Displays.live_eq
 #check Orientation.Displays.passes_eq
