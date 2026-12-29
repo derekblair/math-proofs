@@ -1,21 +1,23 @@
 # Verification of PR #187
 
-**Tranche 89 is PARTIAL, UNVERIFIED.** [Six more division gaps](#tranche-89-ordered-division-slices)
-on empty input added 2,446,349,580,880,545 distinct positions.
-Checks now cover 23,006,690,837,626,555 positions through first
-halt with 73,005 gaps. Some checks use calculated states and shared
-control. Grouped replay preserved the order in the 999 remaining
-sample-division gaps. It adds no individual observations.
-The headline theorem and the [one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
-still lack a full verification receipt.
+**Tranche 90 is PARTIAL, UNVERIFIED.** [All 49 first probes](#tranche-90-first-probes-and-ordered-gap-replay)
+in the sample divisions have passed the native bit tests. The last
+19 added 7,746,773,672,802,939 distinct positions. Checks now cover
+30,753,464,510,429,494 positions on empty input through first halt
+with 72,986 gaps. Some checks use calculated states and shared
+control. Grouped replay preserved the order in every remaining gap
+and adds no individual observations.
 
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
-`verify-20261227a` at `b711e49c4796` with `-M49152`, return code 0,
-207 axiom dependency lines, zero errors and zero `sorryAx`.
-That receipt precedes the [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf)
-rebuild at `7da6eae82cfe` and all changes in tranches 63 through 89.
-The full 820-module check and the [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
-rebuild are pending. Earlier status statements concern their own revisions.
+`verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
+return code 0, 207 axiom dependency lines, zero errors and zero
+`sorryAx`. This receipt precedes tranches 89 and 90. The headline
+theorem and [one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
+still lack a full verification receipt. The full 828-module check
+and the [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
+rebuild are pending. The [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf)
+is unchanged from `7da6eae82cfe`. Earlier status statements concern
+their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
 encoded input, [algebraic bounds](#what-the-bounds-measure), the [controller](#the-controller-and-its-uniform-bound),
@@ -402,6 +404,319 @@ The open question is whether the complete proofs check.
 3. The consumer is built from a term stage ([HasseConsumer](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseConsumer.lean)), the term stage from an interpolation stage ([HasseStage](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStage.lean)), the interpolation stage from a points stage ([points stages](#points-stages-and-the-grid-stage-in-a-round)), and the points stage from an evaluation stage and the Lagrange stage ([evaluation stage](#pairs-the-lagrange-stage-and-the-evaluation-stage)). The remaining witness is exactly one **bounded evaluation stage** (`EvalStageBounded` in [HasseEvaluation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEvaluation.lean)). It is an evaluation stage: a flow that, in a round `j < rounds I` with `valid I j = true` on the core order `c = pick (Exec.core I) (tuple I j)`, starts from the store `gridded r ρ I j Wd (interpWidth I.n) b`: the round's store with the grid's bits, sizes, counts and tables of `c` on the layout stacks `ρ`, the bit length `n²+2` on `Wd`, and `Out` and the scratch stacks empty. It ends in the evaluated store within `cost I`: on the Lagrange stage's four input stacks, the number of retained points, a record per point holding the point and the numerator of its value over a common denominator, the denominator's word and the pair width; the grid's stacks empty again and every other stack restored. Its points must be the retained grid points of the order, and its pairs the evaluator's point values `Exec.point (perturb D B t) 1 (signed census)`, with `D` and `B` the round's tables. Its count, pair width and cost must be bounded by primitive-recursive factors of the cover bound times one power of the input length and one, as `bcount k (L+1)^e`, `bpwidth k (L+1)^e` and `bcost k (L+1)^e`. The [point reader](#the-point-reader) provides its points and their count on stacks, with `hinj`, `hpos` and `himage` and the bound on the count. The empty-core branch now has a concrete preparation, frame, width, magnitude estimates and uniform bound. For larger alphabets, supply a `PositiveSolver`. Supply the continuation from the completed initial bank in `positiveOfBanks`. It must compute the active base value, update successor levels, construct the scaled rows and determinant tables on stacks, and feed the bounded divider. Restore the suspended state with the numerator on `total`. The wrapper returns it to the sample traversal. Width preparation is proved. Bound the intermediate arithmetic and supply the uniform cost proof for one solver call. The general sweep uses denominator one even for empty cores. The empty branch now supplies that normalization on the shared bank. The Leibniz flow works on prepared tables. The recursive solves can normalize after each cell, while the Lagrange stage uses unreduced pairs. Its widths must come from the input, with every intermediate value bounded. The Lagrange stage, the points stage from the two stages, and the headline from a bounded evaluation stage are done.
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
+
+## Tranche 90 first probes and ordered gap replay
+
+**PARTIAL, UNVERIFIED.** On nibbles the fetched branch and PR #187
+agreed at `30eca49877bbf7c78919d15e875a284b36bc45dd`. The requested
+reset left the existing worktree clean. Source checkpoints are
+`64760d9bac`, `8b4bc8a762`, `c86a0cb0a2`, `dd38ba1ca6`, `421e7d7841`,
+`0f505c9e3f`, `837421be7b` and `34691af1f0`.
+
+### All 49 first probes
+
+The [native checker](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_div_gap.c)
+tested both source bits at **7,746,773,672,802,939** additional
+positions on empty input. It rereads both pages at each use, with
+shared control and height updates. The [generator](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_div_gaps.py)
+calculates each entry state and compares each returned state against
+a separate seek. The 608 new slices used 945,651,083,008 page pairs,
+3,040 further vector pairs and 23,163 remaining bit pairs.
+All intervals are half-open, with clocks measured from the header.
+
+| Sample | Scan | Start | End | New positions |
+| ---: | --- | ---: | ---: | ---: |
+| 30 | Final rewind | 653098762067980007804425940551425 | 653098762067980008212150870698491 | 407,724,930,147,066 |
+| 31 | Comparison | 674808416208743886164708148031489 | 674808416208743886572433078178632 | 407,724,930,147,143 |
+| 32 | Final rewind | 696518070349507764524990355511553 | 696518070349507764932715285658767 | 407,724,930,147,214 |
+| 33 | Comparison | 718227724490271642885272562991617 | 718227724490271643292997493138899 | 407,724,930,147,282 |
+| 34 | Final rewind | 739937378631035521245554770471681 | 739937378631035521653279700619025 | 407,724,930,147,344 |
+| 35 | Comparison | 761647032771799399605836977951745 | 761647032771799400013561908099148 | 407,724,930,147,403 |
+| 36 | Final rewind | 783356686912563277966119185431809 | 783356686912563278373844115579265 | 407,724,930,147,456 |
+| 37 | Comparison | 805066341053327156326401392911873 | 805066341053327156734126323059379 | 407,724,930,147,506 |
+| 38 | Final rewind | 826775995194091034686683600391937 | 826775995194091035094408530539487 | 407,724,930,147,550 |
+| 39 | Comparison | 848485649334854913046965807872001 | 848485649334854913454690738019592 | 407,724,930,147,591 |
+| 40 | Final rewind | 870195303475618791407248015352065 | 870195303475618791814972945499691 | 407,724,930,147,626 |
+| 41 | Comparison | 891904957616382669767530222832129 | 891904957616382670175255152979787 | 407,724,930,147,658 |
+| 42 | Final rewind | 913614611757146548127812430312193 | 913614611757146548535537360459877 | 407,724,930,147,684 |
+| 43 | Comparison | 935324265897910426488094637792257 | 935324265897910426895819567939964 | 407,724,930,147,707 |
+| 44 | Final rewind | 957033920038674304848376845272321 | 957033920038674305256101775420045 | 407,724,930,147,724 |
+| 45 | Comparison | 978743574179438183208659052752385 | 978743574179438183616383982900123 | 407,724,930,147,738 |
+| 46 | Final rewind | 1000453228320202061568941260232449 | 1000453228320202061976666190380195 | 407,724,930,147,746 |
+| 47 | Comparison | 1022162882460965939929223467712513 | 1022162882460965940336948397860264 | 407,724,930,147,751 |
+| 48 | Final rewind | 1043872536601729818289505675192577 | 1043872536601729818697230605340327 | 407,724,930,147,750 |
+
+The seven preceding log hashes matched. The [receipt audit](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_div_receipts.py)
+validated all **1,568 slices** in order at both stops. The 49 first
+probes account for 19,978,521,577,157,154 distinct positions. The
+union calculation removed exactly these 49 maximal intervals from
+the original lists of 6,836 and 73,035 gaps. Reinserting the 49
+intervals into the saved ordered stream reproduced every original
+gap in order at both stops.
+
+| Empty input | Two terms | First halt |
+| --- | ---: | ---: |
+| Distinct positions checked | 30,753,464,378,966,719 | 30,753,464,510,429,494 |
+| Missing positions | 3,256,448,121,114,689,227,874,429,978,632,713 | 54,806,021,878,359,603,235,946,017,075,408,391 |
+| Maximal gaps | 6,787 | 72,986 |
+| Row padding | 1,800 | 30,294 |
+| Probe interiors | 551 | 10,049 |
+| Between windows | 851 | 15,097 |
+| Outside column passes | 3,585 | 17,546 |
+| Shortest gap in positions | 601,865,012,987,859 | 407,724,930,100,735 |
+| One run | 2,378 | 40,918 |
+| Two runs | 6 | 226 |
+| Three or more runs | 4,403 | 31,842 |
+
+The earliest gap remains $[10774942793723948,24752891320555455)$.
+The sample divisions still have three later probe interiors each.
+Those **147 gaps** span 231,167,117,812,337,052 positions. The first
+is in sample 0 at $[7236551380254626586030268019521,7236551380254627576175446736580)$.
+The other 833 sample gaps are in padding or between probe windows.
+
+### Ordered replay of every remaining interval
+
+The [ordered replay](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_gap_order.py)
+wrote a 71,767,650-byte ASCII stream on empty input. Each line gives
+two absolute clocks, a location and the ordered pieces of the gap.
+A new line begins a new count of runs even if the previous gap ended
+with the same word. The two-term stream was a prefix of the first-halt
+stream. Both calculations used `--end 49` to select the intervals.
+That option cannot establish that the native bit tests ran.
+
+| Location | Two-term gaps | First-halt gaps | Runs summed over first-halt gaps |
+| --- | ---: | ---: | ---: |
+| Sample division padding | 588 | 588 | 588 |
+| Sample probe interiors | 147 | 147 | 147 |
+| Between sample windows | 245 | 245 | 1,484,006,793,367,502,600 |
+| Product padding | 1,212 | 29,694 | 29,694 |
+| Product probe interiors | 404 | 9,898 | 46,685 |
+| Between product windows | 606 | 14,847 | 580,328,195,042,840,328,939 |
+| Final division padding | 0 | 12 | 12 |
+| Final probe interiors | 0 | 4 | 4,300 |
+| Between final windows | 0 | 5 | 29,747,696,616,236,690,029 |
+| Outside arithmetic passes | 3,585 | 17,546 | 14,397,428,407,324,640,418 |
+| Total | 6,787 | 72,986 | 625,957,326,859,769,243,412 |
+
+The preceding middle-row calculation cut off part of each of two
+gaps per arithmetic pass. [Row strips](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_fringe_order.py)
+now supply the missing ends in all 4,999 passes. The rows are
+numbered from zero. At width $w$ the left strip covers rows
+$[1,16384)$ and the right strip covers $[w-16384,w-2)$. They span
+770,800,513,563,834,489,784,325 positions across 9,998 repeated
+families and 818,114 separately encoded rows.
+
+* A mask piece stores the operation, width, operand $y$ and first row,
+  followed by blocks of dispatch bits and accumulator updates. In
+  multiplication a set bit adds $y$ to twice the previous accumulator.
+  For a negative factor, a block may store the low part only. At row $i$
+  add $2^i y$ to recover the old accumulator and $2^{i+1}y$ to recover
+  the new one. The [lookup](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_order_words.py)
+  uses signed right shifts at the split so the low part contributes
+  its borrow. No integer of the full tape width is needed.
+* Each division has equal positive operands, including the final
+  8,414-bit case. Every proper prefix of the dividend is smaller than
+  the divisor. In the strips the comparison therefore copies the old
+  accumulator and writes a zero quotient bit. The next forward scan
+  shifts in the dispatch bit. Rewinds read the saved digits in reverse.
+  This argument excludes the last row.
+* The decoder checks mask updates against the arithmetic prefixes.
+  [Clipped tiles](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_middle_slices.py)
+  cover the middle rows. The repeated families are checked on six
+  tapes and the clipped boundary rows against digit cuts. The three
+  boundary rows outside the strips have constant padding gaps.
+  [Periodic pieces](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_outside_order.py)
+  describe the gaps outside passes and are compared with the index
+  throughout each overlap.
+
+All gap clocks, frequencies, run counts and endpoint words matched
+the [frequency](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_gap_frequencies.py)
+and [run](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_gap_runs.py)
+surveys. The decoder also matched the index at 38,202 positions
+in the short stream and 449,913 through halt, including both sides
+of the joins at the strips. It returned no word at the exclusive
+end of every gap. The comparisons share parts of the Python model.
+
+The [unit comparison](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_sample_order.py)
+read the saved stream and compared all 980 remaining sample gaps
+against separate cuts of the five unit packets. For a unit mask
+only column zero of the divisor is nonzero. The comparison split
+that column off in both directions, joined adjacent identical rows
+and required exact equality of the resulting sequences with their
+repetition counts. This checked the whole order across
+1,063,773,052,897,430,590,447,150,189,637,911 positions in those
+gaps. Their run counts sum to 1,484,006,793,367,503,335.
+**Grouped evidence adds no individual observations.**
+
+### What the Lean source would establish
+
+**PARTIAL, UNVERIFIED.** These statements are about the existing paired
+program. No machine definition or FPT target changed.
+
+* The [packet reader](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGapPackets.lean)
+  starts at the header. Given an ordered, separated schedule within a
+  reachable prefix, it seeks across the intervening regions. For each
+  gap it generates packets bounded by the remaining length, submits
+  them to the strict reader and continues from the **consumer's** state.
+  Rejection returns no result. The proposed `collect_spec` derives
+  acceptance and the stopping clock. Expanding the receipts would
+  give exactly the ordered blocks of the compiled log. The two search
+  depths may differ. A projection can discard each packet list before
+  starting the next gap.
+* [Retaining receipts](research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePacketRemainder.lean)
+  after removing first probes would give the same ordered blocks as
+  fresh individual reissue. For any in-range offset the lookup would
+  give the compiled word. It would miss at and past the right endpoint.
+  The [two projections](research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePacketTables.lean)
+  recompute each right endpoint from the tiles. One gives the first
+  word, last word and run count, the other gives positive frequencies
+  for the supplied keys. The comparison is with two separate surveys.
+* The [predictor](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGapPrediction.lean)
+  keeps the old prediction on previously issued positions and uses
+  a packet lookup in each gap. Given the valid count and reachability
+  of the stop, the complete two-cursor test on this prediction would
+  pass exactly when the prior test passes. It still has to issue the
+  individual steps to perform that test.
+* Given aligned, accepted unit packets at each of the first $n$ sample
+  dispatches, the [dispatch comparison](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchCredit.lean)
+  deduces word 793 throughout each of their $4n$ probe interiors and
+  the corresponding full bin if the interval is surveyed with that
+  key. The [reuse theorem](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDivisionCompletion.lean)
+  would use one initial collection for every $n\le49$. It requires
+  in-range prior windows, actual maximal gaps for the first probes and
+  the prediction 793 there. Under these assumptions the enlarged test
+  with the retained predictor is equivalent to the old test with the
+  original predictor. The [length argument](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeCount.lean)
+  would remove precisely $n$ maximal intervals. It uses distinct left
+  endpoints and the absence of duplicate gaps.
+
+The [driver](lean/HasseCoverChecks.lean) selects the 980 sample gaps
+after omitting the 49 first probes from the two existing survey tables.
+It starts again at the header and stops at the end of the last sample
+division. It compares both projections and requests [five lookups](research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePacketSamples.lean)
+at $0,\lfloor n/3\rfloor,\lfloor n/2\rfloor,\lfloor 2n/3\rfloor,n-1$
+and a miss at $n$ for each gap of length $n$. The [reader](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
+requires 980 ordered `PairedGapSample` lines in the two-term check
+and 1,960 in the full check, which includes both stops. These lines
+are Python predictions here. No Lean process emitted them. The
+Python mask format and its agreement with the Lean packets have
+no formal verification receipt.
+
+### Reproduction and handoff for tranche 90
+
+In the [report directory](research/reports/2026-11-29-hasse-vertex-cover-fpt/)
+use a fresh private `work` directory. Set `log83` through `log89` to
+the earlier native logs, in order. To regenerate those logs, run
+the same checker on six four-sample ranges starting at 0, 4, 8, 12,
+16 and 20, then the six-sample range starting at 24, with separate
+output paths. Keep assertions enabled.
+
+```bash
+ulimit -c 0
+export TMPDIR="$work"
+gcc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -o "$work/div" check_div_gap.c
+nice -n 10 python3 -B check_div_gaps.py "$work/div" --first 30 --end 49 --jobs 12 > "$work/div.log"
+python3 -B check_gap_partition.py "$log83" "$log84" "$log85" "$log86" "$log87" "$log88" "$log89" "$work/div.log" --end 49 > "$work/combined.log"
+python3 -B check_gap_order.py --end 49 --save "$work/ordered.txt" > "$work/order.log"
+python3 -B check_sample_order.py "$work/ordered.txt"
+python3 -B check_gap_runs.py --end 49
+python3 -B check_unit_slices.py --end 49
+python3 -B - <<'PYTHON'
+from hashlib import sha256
+from check_unit_slices import packet_samples
+for full in (False, True):
+    rows = list(packet_samples(full))
+    print(len(rows), sha256(("\n".join(rows)+"\n").encode()).hexdigest())
+PYTHON
+export HASSE_DIV_EXE="$TMPDIR/div"
+nice -n 12 python3 -B check_verify_phases.py -v \
+  PhaseTests InputTests ResourceTests ReceiptTests.test_combined_audit \
+  ReceiptTests.test_scoped_logs ReceiptTests.test_missing_or_duplicate_check \
+  ReceiptTests.test_interior_digits ReceiptTests.test_interior_receipts \
+  ReceiptTests.test_live_div_gaps ReceiptTests.test_div_receipts ReceiptTests.test_div_bits \
+  ReceiptTests.test_unit_packets ReceiptTests.test_unit_cuts ReceiptTests.test_unit_receipts \
+  ReceiptTests.test_middle_cycles ReceiptTests.test_middle_fragments ReceiptTests.test_middle_slices \
+  ReceiptTests.test_middle_receipts ReceiptTests.test_middle_samples \
+  ReceiptTests.test_literal_gap_replay ReceiptTests.test_gap_replay_residuals \
+  ReceiptTests.test_gap_replay_receipts ReceiptTests.test_column_fringes \
+  ReceiptTests.test_outside_gaps ReceiptTests.test_frequency_receipts \
+  ReceiptTests.test_outside_order ReceiptTests.test_column_runs \
+  ReceiptTests.test_gap_run_receipts ReceiptTests.test_word_runs ReceiptTests.test_run_receipts \
+  ReceiptTests.test_tile_slices ReceiptTests.test_unit_slice_receipts \
+  ReceiptTests.test_fringe_order ReceiptTests.test_order_words ReceiptTests.test_gap_order \
+  ReceiptTests.test_gap_sample_receipts ReceiptTests.test_sample_order
+bash -n check.sh
+python3 -B check-time-bounds.py
+python3 -B check-machine.py
+git diff --check 30eca49877bb
+```
+
+Python 3.12.3 and GCC 13.3.0 ran locally. The audit wrapper cached
+the earlier short gaps, validated successive batches and waited
+for the native job before reconciling both schedules. The survey
+wrapper cached the two tables for the sample comparison. The
+ordered replay independently regenerated both tables. The jobs
+overlapped and the audit time includes waiting.
+
+| Job | Elapsed seconds | Peak RSS in KiB |
+| --- | ---: | ---: |
+| Native bit tests | 3,189.24 | 51,736 |
+| Combined audit | 2,982.95 | 185,460 |
+| Surveys and unit slices | 816.03 | 625,580 |
+| Ordered replay | 1,060.28 | 624,648 |
+| Sample comparison with cached surveys | 59.82 | 177,344 |
+| Focused tests | 393.15 | 200,908 |
+
+Hashes include the line feed after each record. Both sets of
+frequency, run and unit-slice hashes matched the previously
+recorded streams.
+
+| Log or prediction stream | SHA-256 |
+| --- | --- |
+| `div.log` | `83764af7e3044736ed4f06e22b38722d0b624f34e0dfc5dd59eea5d017ac67b9` |
+| `combined.log` | `c3ec86aefff4aff81bcb1c3703f5b3c436212e1bafe746bc9c5711b2d8aa4e1b` |
+| `order.log` | `0f3d9dca7b31467b219301959a8eaab8f9df7fadd1c609d1ba0e227ff282e53e` |
+| First 6,787 ordered gaps | `61ad2e3a4b41b482bcedadbb6d71120fe7b90de0126baeb62ee2e3928fa72d48` |
+| All 72,986 ordered gaps | `793aabd417fb90a51c68b45e77a989511126c48c1581e5616e8e3815a4d7bba1` |
+| 980 `PairedGapSample` predictions | `3b5b20395c406fd2eda91ab60c70d3c529547fa2dd16da69209ead035f7c2ab3` |
+| 1,960 `PairedGapSample` predictions | `cb0764eb2b0ed7aa5c2308cfba2e94125b2702367e19d0c23b65d15caa711797` |
+
+**65 focused tests passed** in 391.513 seconds. These include 972
+small mask cases with 953,382 literal positions, a test reversing
+dispatches with zero operand and a swap of failed reads preserving
+counts and endpoints. The sample reader also rejected four malformed
+streams at each stop. The full Python suite was not run. Shell syntax
+and static cost checks passed for 94 size bindings and fields, 229
+definitions and 50 polynomial differences.
+
+The static scan covered 828 report modules and three drivers with
+4,132 distinct axiom requests, including 1,572 public sample proofs.
+It found no forbidden tokens outside comments and strings. The
+32,386,536 KiB of physical RAM on nibbles give a half-RAM limit
+below the required `-M24576`. **No Lean build, kernel replay, axiom
+audit or Lean executable check ran here.** The coordinator's
+`verify-20261228a` result at `9b4c7b7c517d` does not cover tranches
+89 or 90. The headline and one-edge timings still need a full receipt.
+
+For the coordinator on bakkie, from the repository root in a fresh
+output path, run the serial check with
+`-M49152 -j2 --trust=0 -DwarningAsError=true`.
+
+```bash
+HASSE_AFFINE_FULL=1 bash research/reports/2026-11-29-hasse-vertex-cover-fpt/check.sh --full "$work/objects"
+```
+
+Retain both 939-input snapshots, logs, resource measurements, manifest
+and headline driver. The headline, halt and main execution closures
+have 265, 437 and 692 modules. Require only `propext`,
+`Classical.choice` and `Quot.sound` in the axiom reports.
+
+The [TeX](preprints/hasse-vertex-cover-fpt/paper.tex) SHA-256 is
+`500aacae8a1d7487eda64e4c313591d43c99fcd6d9c6e723b2f4f236be13b99f`.
+The [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) is unchanged
+at `7da6eae82cfe`, SHA-256
+`40eab44c57e742cfe3ce5d6d035761e586ea1378486206b9d0f085b52207ee34`.
+The PDF rebuild awaits the coordinator on bakkie.
 
 ## Tranche 89 ordered division slices
 

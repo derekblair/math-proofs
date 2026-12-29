@@ -206,21 +206,20 @@ claimed.
 
 ## Formalization status
 
-**Tranche 89 is PARTIAL, UNVERIFIED.** [Six more division gaps](#ordered-division-slices)
-bring the empty-input total to 23,006,690,837,626,555 distinct
-positions with 73,005 gaps. Grouped replay preserves the word
-order in all 999 remaining gaps of the 49 sample divisions.
-A proposed [common bound](HasseCommonTime.lean)
-relates both named machines to the executable count. Full Lean
-verification and individual observation through halt remain open.
-The coordinator's
-**VERIFIED PARTIAL** receipt on bakkie concerns `b711e49c4796`
-before these changes.
+**Tranche 90 is PARTIAL, UNVERIFIED.** [Nineteen more division gaps](#first-probes-and-ordered-gap-replay)
+bring the empty-input total to 30,753,464,510,429,494 distinct
+positions with 72,986 gaps. Grouped replay preserves word order
+in all remaining gaps. The [common bound](HasseCommonTime.lean)
+relates both named machines to the executable count in the proposed
+formalization. Full Lean verification and individual observation
+through halt remain open.
+
+The coordinator reported **VERIFIED PARTIAL** on bakkie at
+`9b4c7b7c517d`. That receipt precedes tranches 89 and 90.
 The [one-edge clock proofs](HasseEdgeExact.lean) still require large
 kernel reductions for the [positive bit sum](#positive-bit-counts).
-Lean checks, resource measurements and the
-[paper](../../../preprints/hasse-vertex-cover-fpt/paper.tex) rebuild
-await bakkie.
+The current checks and [paper](../../../preprints/hasse-vertex-cover-fpt/paper.tex)
+rebuild await bakkie.
 
 - `HasseGapReconstruction.lean` proves that assembled allowed gap lists are
   full linear extensions, the block recovery and prefix-slot reconstruction
@@ -2978,6 +2977,46 @@ would equate the middle and unit readings on their intersection.
 These grouped results overlap and add no individual positions.
 See the [verification record](../../../VERIFY-187.md#tranche-89-ordered-division-slices) for
 measurements, assumptions and the pending bakkie checks.
+
+## First probes and ordered gap replay
+
+**Tranche 90 is PARTIAL, UNVERIFIED.** The [bit checker](check_div_gap.c)
+read both source bits at 7,746,773,672,802,939 new positions in
+samples 30 through 48. The tests use calculated entry states and
+share control and height updates within each slice. The [audit](check_gap_partition.py)
+checked all 1,568 slices. Each first probe filled one maximal gap.
+The earliest gap still starts at 10,774,942,793,723,948.
+
+| Empty input | Two terms | First halt |
+| --- | ---: | ---: |
+| Distinct positions checked | 30,753,464,378,966,719 | 30,753,464,510,429,494 |
+| Maximal gaps remaining | 6,787 | 72,986 |
+| One run | 2,378 | 40,918 |
+| Two runs | 6 | 226 |
+| Three or more runs | 4,403 | 31,842 |
+
+The [ordered replay](check_gap_order.py) supplies both ends of
+9,998 gaps previously clipped to the middle rows of arithmetic
+passes. It uses [digit masks](check_fringe_order.py) for the rows
+outside those cycles, tiles for the middle and periodic pieces for
+padding and gaps outside arithmetic. Frequencies, endpoint words and
+run counts agree with the two surveys. The [decoder](check_order_words.py)
+matched 449,913 word lookups through halt. The [unit comparison](check_sample_order.py)
+matched all ordered rows in 980 sample gaps. These include 147
+later probe interiors, 588 padding gaps and 245 between windows.
+The 21 gaps in the final division are separate. No grouped check
+adds individual observations.
+
+The proposed [Lean reader](HasseGapPackets.lean) generates packets
+at each gap and strictly consumes them before advancing. The
+[projections](HassePacketTables.lean) would reproduce both surveys.
+[Filtering the receipts](HassePacketRemainder.lean) would preserve
+the ordered blocks after the first probes. Given accepted sample
+dispatches, actual gaps and a prediction of 793 throughout the
+selected probes, the [combined test](HasseDivisionCompletion.lean)
+would still require the old predictions to pass. The [verification
+record](../../../VERIFY-187.md#tranche-90-first-probes-and-ordered-gap-replay)
+gives the schedule, reproduction commands and pending bakkie checks.
 
 ## Near-optimal jump score histograms
 
