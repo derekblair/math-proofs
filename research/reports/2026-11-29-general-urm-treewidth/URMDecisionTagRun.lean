@@ -26,7 +26,10 @@ def TagRun (degree t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 
       (∃ w, bankWalk t B q m x h u g (marks B) k (request v) =
           some (.halt y,j+2*N,w) ∧
         tagWalk t B q m x h u g (marks B) k (request v) =
-          some (.halt y,j+2*N,w+Header.tagFee q) ∧ w+Header.tagFee q+(j+2*N) ≤ cap) ∧
+          some (.halt y,j+2*N,w+Header.tagFee q) ∧ w+Header.tagFee q+(j+2*N) ≤ cap ∧
+        ∃ z, tapeWalk t B q m x h u g (marks B) k (request v) =
+          some (.halt y,j+2*N,z) ∧ z+Header.tapeSaving q = w+Header.tagFee q ∧
+          z+(j+2*N) ≤ cap) ∧
       ∀ (c : Tree (t+1)) (i l r s z a₁ p₁ b : ℕ),
         Allocation.overheadCost t td + (t+1) +
           headerSpace t B N q m xs f h u g c i l r s z a₁ p₁ b + streamRoom N q E + tagRoom B td ≤
@@ -65,9 +68,13 @@ theorem tag_named (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     simp only [out,Option.map] at bank
     have tags := tag_eq valid B a Q D k v f h u g
     simp only [bank,Option.map] at tags
-    refine ⟨_,bank,tags,?_⟩
-    dsimp only [K,xs] at bound paid
-    omega
+    have limit : w+Header.bankCharge t B td+Header.tagFee q+(j+2*td.nodeCount) ≤
+        ceiling degree t (xs.length+B+2) := by
+      dsimp only [K,xs] at bound paid
+      dsimp only [q,xs]
+      omega
+    exact ⟨_,bank,tags,limit,tape_halt t B q m xs f h u g (marks B) k (request v)
+      y _ _ _ tags limit⟩
   · intro c i l r s z a₁ p₁ b
     have storage := header_space valid B a Q D k v d old space files f h u g c i l r s z a₁ p₁ b
     have room := streamRoom_le t B td a Q D

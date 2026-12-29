@@ -46,6 +46,7 @@ theorem fill_eq (d : ℕ) :
 used to turn the header becomes the right endpoint head. -/
 inductive Mode where
   | outer | inner | done
+  deriving DecidableEq
 
 structure File where
   pc : Mode
