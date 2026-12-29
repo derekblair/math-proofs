@@ -66,7 +66,7 @@ def expected():
                 yield a, b, "sample-"+kind, start, crop(units, a-start, b-start)
 
 
-def check(lines):
+def check(lines, remove=frozenset()):
     if not __debug__:
         raise RuntimeError("enable assertions")
     def selected():
@@ -75,13 +75,23 @@ def check(lines):
             if kind.startswith("sample-"):
                 yield int(left), int(right), kind, body
 
+    def required():
+        pending = set(remove)
+        for row in expected():
+            if row[:2] in pending:
+                assert row[2] == "sample-interior"
+                pending.remove(row[:2])
+            else:
+                yield row
+        assert not pending
+
     gaps = steps = 0
-    for (a, b, kind, start, parts), (x, y, tag, body) in zip(expected(), selected(), strict=True):
+    for (a, b, kind, start, parts), (x, y, tag, body) in zip(required(), selected(), strict=True):
         assert (x, y, tag) == (a, b, kind)
         assert coalesce(tiles(body, start, a, W)) == coalesce(parts), (a, b)
         gaps += 1
         steps += b-a
-    assert gaps == 980
+    assert gaps+len(remove) == 980
     return gaps, steps
 
 

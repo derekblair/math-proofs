@@ -514,6 +514,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_double_lanes.py",
                      driver["REPORT"] / "check_div_gap.c", driver["REPORT"] / "check_div_gaps.py",
                      driver["REPORT"] / "check_div_receipts.py", driver["REPORT"] / "check_probe_slices.py",
+                     driver["REPORT"] / "check_probe_replay.py", driver["REPORT"] / "check_order_tables.py",
                      driver["REPORT"] / "check_zero_prefix.py", driver["REPORT"] / "check_zero_prefix.c",
                      driver["REPORT"] / "check_double_steps.py", driver["REPORT"] / "check_double_steps.c",
                      driver["REPORT"] / "check_cube_rows.py", driver["REPORT"] / "check_cube_rows.c",
@@ -1856,12 +1857,54 @@ class ReceiptTests(TestCase):
                 with self.assertRaises(AssertionError):
                     list(tiles(body.replace(f"M1,{W},1,", f"M1,{W},2,"), start, a, W))
 
+    def test_order_tables(self):
+        from collections import Counter
+        from check_column_index import Columns
+        from check_fringe_order import fringes
+        from check_order_tables import decode, interior
+        from check_word_runs import literal
+        from check_probe_replay import retained
+
+        for div, x, y in [(False, -3, 5), (False, -7, -6), (False, 11, -9), (True, 13, 13)]:
+            c = Columns(div, 33, x, y)
+            for side in fringes(c, 13):
+                self.assertEqual(decode("M"+side.encode()), (side.hist, side.runs))
+        # A periodic pair joins a tile. Adjacent rows also join at 5.
+        body = "P7,5,2 T3:5*4/-1,6*2/1,5*1/0 P5,0,7"
+        words = [7, 5]*2
+        for j in range(3):
+            words.extend([5]*(4-j)+[6]*(2+j)+[5])
+        words.extend([5]*7)
+        self.assertEqual(decode(body), (Counter(words), literal(words)))
+        # Identical histograms and run statistics need not mean equal words.
+        a = "T1:793*2/0,923*1/0,793*3/0"
+        b = "T1:793*3/0,923*1/0,793*2/0"
+        self.assertEqual(decode(a), decode(b))
+        self.assertNotEqual(interior(a), interior(b))
+        for bad in (body, "T2:793*1/0", "T1:793*1/1,923*1/-1"):
+            with self.assertRaises(AssertionError):
+                interior(bad)
+        hit = (2, 8, "sample-interior", b"2 8 sample-interior T1:793*6/0", 1)
+        other = (10, 16, "product-interior", b"10 16 product-interior T1:793*6/0", 1)
+        self.assertEqual(list(retained([hit, other], {(2, 8)})), [other])
+        for targets in ({(3, 8)}, {(2, 7)}, {(10, 16)}):
+            with self.assertRaises(AssertionError):
+                list(retained([hit, other], targets))
+        with self.assertRaises(AssertionError):
+            list(retained([(*hit[:3], hit[3].replace(b"793", b"923"), 1)], {(2, 8)}))
+
     def test_sample_order(self):
         from check_sample_order import check, expected
         from check_tile_slices import encode
         lines = [f"{a} {b} {kind} T"+encode(parts).replace(" ", " T")
                  for a, b, kind, _, parts in expected()]
         self.assertEqual(check(lines), (980, 1063773052897430590447150189637911))
+        selected = {tuple(map(int, line.split()[:2])) for line in lines if "sample-interior" in line}
+        self.assertEqual(len(selected), 147)
+        self.assertEqual(check((line for line in lines if "sample-interior" not in line), selected),
+                         (833, 1063773052897430590447150189637911-231167117812337052))
+        with self.assertRaises(AssertionError):
+            check(lines[1:], {tuple(map(int, lines[0].split()[:2]))})
         with self.assertRaises(ValueError):
             check(lines[:-1])
         with self.assertRaises(AssertionError):
