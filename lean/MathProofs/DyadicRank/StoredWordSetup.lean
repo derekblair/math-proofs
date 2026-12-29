@@ -4,8 +4,8 @@ import MathProofs.DyadicRank.StoredWordPanelSupply
 import MathProofs.DyadicRank.StoredWordSchedule
 
 /-! The route is prepared once. For each prime include the actual
-comparison and cursor columns, the measured field arithmetic, a node reserve
-for panel probes and the earlier emission and inspection prices. -/
+comparison and cursor columns, the measured field arithmetic, the trie nodes
+for openings and probes and the earlier emission and inspection prices. -/
 noncomputable section
 namespace DyadicRank.StoredStream
 open Route (Input route)
@@ -20,7 +20,7 @@ def bill (σ : PrimeTable.Screening) (B : ℕ) (o : Order (Fin n)) (N : Input n)
     (p v w : ℕ) :=
   let x := if hn : 0 < n then
     extra σ B (StoredPad.order o) (StoredPad.hostList N ⟨0,hn⟩) else 0
-  x + StoredWord.bill σ B o N p (readRate (n+n)) v w
+  x + StoredWord.bill σ B o N p 0 v w
 
 def pivotRate (m b : ℕ) := readRate m + width m + StoredWord.rate b
 
@@ -43,7 +43,7 @@ theorem bill_bound (σ : PrimeTable.Screening) (B : ℕ) (o : Order (Fin n))
     have ht := routing_le D A
     rw [show Arena.entries A = Arena.entries N+2*n from StoredPad.entries_eq N a] at ht
     have he : extra σ B D A ≤ routing (n+n) (Arena.entries N+2*n) +
-        (StoredPivot.rounds σ B D A).sum * width (n+n) :=
+        (StoredPivot.rounds σ B D A).sum * (readRate (n+n)+width (n+n)) :=
       Nat.add_le_add ht (rounds_le σ B D A)
     simp only [dite_eq_left h]
     refine (Nat.add_le_add_right he _).trans_eq ?_

@@ -31,7 +31,7 @@ theorem opens_le (R : I → Finset (Fin n)) (u : Finset I) :
     u.card ≤ StoredPivot.batch (ZMod q) R u := by
   dsimp only [StoredPivot.batch,StoredPivot.scanFee]
   rw [Fintype.card_coe]
-  have h : u.card ≤ u.card^2 := by nlinarith
+  have h : u.card ≤ u.card^2 := Nat.le_self_pow (by decide) _
   exact (h.trans (Nat.le_add_right _ _)).trans (Nat.le_add_right _ _)
 
 def probes (q : ℕ) [Fact q.Prime] [Fintype I] (R : I → Finset (Fin n)) (u : Finset I) :=

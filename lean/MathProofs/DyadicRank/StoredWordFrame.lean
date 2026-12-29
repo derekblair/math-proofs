@@ -36,9 +36,9 @@ theorem frame_spec (j : Fin n) (L : I → List (Fin n)) (z : I → ℕ)
   change (L i).drop (if i ∈ u then z i+1 else z i) =
     if (test j (suffix L z i)).1 then (suffix L z i).tail else suffix L z i
   by_cases hi : i ∈ u
-  · rw [if_pos hi,if_pos ((hm i).mp hi)]
+  · rw [ite_eq_left hi,ite_eq_left ((hm i).mp hi)]
     exact List.tail_drop.symm
-  · rw [if_neg hi,if_neg (mt (hm i).mpr hi)]
+  · rw [ite_eq_right hi,ite_eq_right (mt (hm i).mpr hi)]
     rfl
 
 end DyadicRank.StoredStream

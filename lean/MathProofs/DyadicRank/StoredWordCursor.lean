@@ -38,8 +38,8 @@ theorem tick_spec (n : ℕ) (z : I → ℕ) (u : Finset I) (hz : ∀ i ∈ u, z 
   refine Prod.ext ?_ ?_
   · funext i
     by_cases hi : i ∈ u
-    · simp only [if_pos hi,h i hi]
-    · simp only [if_neg hi]
+    · simp only [ite_eq_left hi,h i hi]
+    · simp only [ite_eq_right hi]
   · exact (sum_congr rfl (fun i hi => congrArg Prod.snd (h i hi))).trans
       (by rw [sum_const,Nat.nsmul_eq_mul])
 
