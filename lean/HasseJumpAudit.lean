@@ -16681,6 +16681,77 @@ end ProbeMachineAudit
 #check HasseJump.Frontier.Exact.Incidence.Coded.result_time
 #print axioms HasseJump.Frontier.Exact.Incidence.Coded.result_time
 
+#check HasseJump.PairProjection.Hidden.Input
+#print axioms HasseJump.PairProjection.Hidden.Input
+#check HasseJump.PairProjection.Hidden.instCodeInput
+#print axioms HasseJump.PairProjection.Hidden.instCodeInput
+#check HasseJump.PairProjection.Hidden.Admits
+#print axioms HasseJump.PairProjection.Hidden.Admits
+#check HasseJump.PairProjection.Hidden.distance
+#print axioms HasseJump.PairProjection.Hidden.distance
+#check HasseJump.PairProjection.Hidden.attained
+#print axioms HasseJump.PairProjection.Hidden.attained
+#check HasseJump.PairProjection.Hidden.halve
+#print axioms HasseJump.PairProjection.Hidden.halve
+#check HasseJump.PairProjection.Hidden.double
+#print axioms HasseJump.PairProjection.Hidden.double
+#check HasseJump.PairProjection.Hidden.halve_le
+#print axioms HasseJump.PairProjection.Hidden.halve_le
+#check HasseJump.PairProjection.Hidden.double_le
+#print axioms HasseJump.PairProjection.Hidden.double_le
+#check HasseJump.PairProjection.Hidden.double_bounds
+#print axioms HasseJump.PairProjection.Hidden.double_bounds
+#check HasseJump.PairProjection.Hidden.pts_halve
+#print axioms HasseJump.PairProjection.Hidden.pts_halve
+#check HasseJump.PairProjection.Hidden.pts_double
+#print axioms HasseJump.PairProjection.Hidden.pts_double
+#check HasseJump.PairProjection.Hidden.orders
+#print axioms HasseJump.PairProjection.Hidden.orders
+#check HasseJump.PairProjection.Hidden.count
+#print axioms HasseJump.PairProjection.Hidden.count
+#check HasseJump.PairProjection.Hidden.problem
+#print axioms HasseJump.PairProjection.Hidden.problem
+#check HasseJump.PairProjection.Hidden.toOrdinary
+#print axioms HasseJump.PairProjection.Hidden.toOrdinary
+#check HasseJump.PairProjection.Hidden.fromOrdinary
+#print axioms HasseJump.PairProjection.Hidden.fromOrdinary
+#check HasseJump.PairProjection.Hidden.counter_iff
+#print axioms HasseJump.PairProjection.Hidden.counter_iff
+#check HasseJump.PairProjection.Hidden.four_iff
+#print axioms HasseJump.PairProjection.Hidden.four_iff
+
+
+section IntrinsicAudit
+open HasseTreedepth Param HasseJump.PairProjection
+
+example (p : Poset) : Intrinsic.distance p ≤ Hidden.distance (Hidden.double p).val ∧
+    Hidden.distance (Hidden.double p).val ≤ 2 * Intrinsic.distance p :=
+  Hidden.double_bounds p
+
+example (p : Poset) :
+    Intrinsic.distance p ≤ (Intrinsic.selection p).length ∧
+    (Intrinsic.selection p).length ≤ 4 * Intrinsic.distance p :=
+  Intrinsic.selection_bounds p
+
+#eval show IO Unit from do
+  unless Intrinsic.pack [[0,1,2,2],[2,3,4,4],[3,4,5,6]] == [3,4,5,6,0,1,2,2] do
+    throw (IO.userError "packing must skip the overlapping middle row")
+  let path : Poset := {
+    code := ⟨4,fun x y => decide (x.val < 2 ∧ 2 ≤ y.val ∧ y.val ≤ x.val + 2)⟩
+    isPoset := by
+      change IsStrictOrder (Fin 4)
+        (fun x y => decide (x.val < 2 ∧ 2 ≤ y.val ∧ y.val ≤ x.val + 2) = true)
+      refine { irrefl := ?_, trans := ?_ }
+      · intro i h
+        obtain ⟨a,b,_⟩ := of_decide_eq_true h
+        exact (Nat.not_lt_of_ge b) a
+      · intro i j k h g
+        exact ((Nat.not_lt_of_ge (of_decide_eq_true h).2.1) (of_decide_eq_true g).1).elim }
+  unless Intrinsic.selection path == [0,1,2,3] do
+    throw (IO.userError "alternating four-vertex obstruction")
+
+end IntrinsicAudit
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -16703,5 +16774,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1134 || decls == 0 then throwError "Expected 1134 project modules, found {mods}"
+  if mods != 1135 || decls == 0 then throwError "Expected 1135 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

@@ -1,3 +1,4 @@
+import MathProofs.HasseJump.PairProjectionHidden
 import JumpStarUniform
 import MathProofs.HasseJump.PairProjectionIntrinsic
 
@@ -59,5 +60,10 @@ theorem sharp_of_intrinsic {M : CostModel}
     (h : FPTComputable M orders (fun p => p.code.count))
     (P : Problem) (hP : SharpW1 M P) : FPTComputable M P.base P.value :=
   sharp_of_uniform (counter_iff.mp h) P hP
+
+theorem sharp_of_hidden {M : CostModel}
+    (h : FPTComputable M Hidden.orders Hidden.count)
+    (P : Problem) (hP : SharpW1 M P) : FPTComputable M P.base P.value :=
+  sharp_of_intrinsic (Hidden.counter_iff.mp h) P hP
 
 end JumpStar.Matrix

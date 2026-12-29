@@ -5,6 +5,7 @@ import MathProofs.HasseJump.PairProjectionObstructions
 import MathProofs.HasseJump.PairProjectionPatterns
 import MathProofs.HasseJump.PairProjectionIntrinsic
 import JumpStarIntrinsic
+import MathProofs.HasseJump.PairProjectionHidden
 import Lean.Util.CollectAxioms
 import JumpStarEncode
 import JumpStarPosition
@@ -1066,6 +1067,78 @@ example {w : ℕ} (x : HasseJump.WeightedCNF.Input w) :
 #print axioms JumpStar.Matrix.sharp_bare
 #check JumpStar.Matrix.sharp_of_intrinsic
 #print axioms JumpStar.Matrix.sharp_of_intrinsic
+#check HasseJump.PairProjection.Hidden.Input
+#print axioms HasseJump.PairProjection.Hidden.Input
+#check HasseJump.PairProjection.Hidden.instCodeInput
+#print axioms HasseJump.PairProjection.Hidden.instCodeInput
+#check HasseJump.PairProjection.Hidden.Admits
+#print axioms HasseJump.PairProjection.Hidden.Admits
+#check HasseJump.PairProjection.Hidden.distance
+#print axioms HasseJump.PairProjection.Hidden.distance
+#check HasseJump.PairProjection.Hidden.attained
+#print axioms HasseJump.PairProjection.Hidden.attained
+#check HasseJump.PairProjection.Hidden.halve
+#print axioms HasseJump.PairProjection.Hidden.halve
+#check HasseJump.PairProjection.Hidden.double
+#print axioms HasseJump.PairProjection.Hidden.double
+#check HasseJump.PairProjection.Hidden.halve_le
+#print axioms HasseJump.PairProjection.Hidden.halve_le
+#check HasseJump.PairProjection.Hidden.double_le
+#print axioms HasseJump.PairProjection.Hidden.double_le
+#check HasseJump.PairProjection.Hidden.double_bounds
+#print axioms HasseJump.PairProjection.Hidden.double_bounds
+#check HasseJump.PairProjection.Hidden.pts_halve
+#print axioms HasseJump.PairProjection.Hidden.pts_halve
+#check HasseJump.PairProjection.Hidden.pts_double
+#print axioms HasseJump.PairProjection.Hidden.pts_double
+#check HasseJump.PairProjection.Hidden.orders
+#print axioms HasseJump.PairProjection.Hidden.orders
+#check HasseJump.PairProjection.Hidden.count
+#print axioms HasseJump.PairProjection.Hidden.count
+#check HasseJump.PairProjection.Hidden.problem
+#print axioms HasseJump.PairProjection.Hidden.problem
+#check HasseJump.PairProjection.Hidden.toOrdinary
+#print axioms HasseJump.PairProjection.Hidden.toOrdinary
+#check HasseJump.PairProjection.Hidden.fromOrdinary
+#print axioms HasseJump.PairProjection.Hidden.fromOrdinary
+#check HasseJump.PairProjection.Hidden.counter_iff
+#print axioms HasseJump.PairProjection.Hidden.counter_iff
+#check HasseJump.PairProjection.Hidden.four_iff
+#print axioms HasseJump.PairProjection.Hidden.four_iff
+#check JumpStar.Matrix.sharp_of_hidden
+#print axioms JumpStar.Matrix.sharp_of_hidden
+
+section IntrinsicAudit
+open HasseTreedepth Param HasseJump.PairProjection
+
+example (p : Poset) : Intrinsic.distance p ≤ Hidden.distance (Hidden.double p).val ∧
+    Hidden.distance (Hidden.double p).val ≤ 2 * Intrinsic.distance p :=
+  Hidden.double_bounds p
+
+example (p : Poset) :
+    Intrinsic.distance p ≤ (Intrinsic.selection p).length ∧
+    (Intrinsic.selection p).length ≤ 4 * Intrinsic.distance p :=
+  Intrinsic.selection_bounds p
+
+#eval show IO Unit from do
+  unless Intrinsic.pack [[0,1,2,2],[2,3,4,4],[3,4,5,6]] == [3,4,5,6,0,1,2,2] do
+    throw (IO.userError "packing must skip the overlapping middle row")
+  let path : Poset := {
+    code := ⟨4,fun x y => decide (x.val < 2 ∧ 2 ≤ y.val ∧ y.val ≤ x.val + 2)⟩
+    isPoset := by
+      change IsStrictOrder (Fin 4)
+        (fun x y => decide (x.val < 2 ∧ 2 ≤ y.val ∧ y.val ≤ x.val + 2) = true)
+      refine { irrefl := ?_, trans := ?_ }
+      · intro i h
+        obtain ⟨a,b,_⟩ := of_decide_eq_true h
+        exact (Nat.not_lt_of_ge b) a
+      · intro i j k h g
+        exact ((Nat.not_lt_of_ge (of_decide_eq_true h).2.1) (of_decide_eq_true g).1).elim }
+  unless Intrinsic.selection path == [0,1,2,3] do
+    throw (IO.userError "alternating four-vertex obstruction")
+
+end IntrinsicAudit
+
 #eval show CoreM Unit from do
   let env ← getEnv
   let joint := [`JumpStarOracle, `JumpStarClique, `JumpStarBatch, `JumpStarRecovery,
@@ -1095,8 +1168,8 @@ example {w : ℕ} (x : HasseJump.WeightedCNF.Input w) :
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if current != 216 || companion != 30 || proofs != joint.length || declarations == 0 then
-    throwError "Expected 216 local, 30 companion and 29 joint modules, found {current}, {companion}, {proofs}"
+  if current != 217 || companion != 30 || proofs != joint.length || declarations == 0 then
+    throwError "Expected 217 local, 30 companion and 29 joint modules, found {current}, {companion}, {proofs}"
   IO.println s!"local={current} companion={companion} joint={proofs} declarations={declarations}"
 
 open HasseJump.WeightedCNF in

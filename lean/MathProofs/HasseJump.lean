@@ -1007,3 +1007,4 @@ import MathProofs.HasseJump.ExpressionLocalTime
 import MathProofs.HasseJump.BagIncidenceFill
 import MathProofs.HasseJump.BagIncidenceFillStep
 import MathProofs.HasseJump.BagIncidenceFillTime
+import MathProofs.HasseJump.PairProjectionHidden
