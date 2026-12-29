@@ -73,7 +73,10 @@ theorem decision_solver :
               (Spool.Direct.prefixed t xs f)) ∧
             (∀ f g, Spool.Direct.Carry.replay t B td.nodeCount (Fintype.card V) m
               (Spool.Direct.prefixed t xs f) g) ∧
-            (∀ f c i h l u r s,
+            (let r := Allocation.blank (t+1) (vertexLog V+1)
+             Allocation.Stamp.Fits (t+1) (Allocation.overheadCost t td + (t+1)) ⟨[],[]⟩
+               (Allocation.Stamp.writeTree (Allocation.named td) r ⟨[],[]⟩).dest) ∧
+            (∀ f c i h l u r s, Allocation.overheadCost t td + (t+1) +
               combinedSpace t B td.nodeCount (Fintype.card V) m xs f c i h l u r s ≤
                 ceiling degree t (xs.length+B+2)+f.length)) ∧
         (y.live = false ↔ ∀ u, ¬ (uniqueAt G a u).Nonempty) ∧
@@ -151,6 +154,7 @@ theorem decision_solver :
       Spool.Direct.Control.Fine.agrees_named valid B a Q D,
       fun f g => Spool.Direct.Carry.replay_input t B td.nodeCount (Fintype.card V) m
         (Spool.Direct.prefixed t xs f) g,
+      Allocation.Stamp.fits_root valid,
       combined_le valid B a Q D (sizeBits m k) v d old storage⟩
   · obtain ⟨ok,best,counts,z,seen,inv⟩ := yes live
     refine ⟨ok,best,counts,z,fun v => ?_,inv⟩

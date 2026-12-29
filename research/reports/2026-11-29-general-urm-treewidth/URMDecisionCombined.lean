@@ -1,3 +1,4 @@
+import URMAllocationStampTree
 import URMDecisionSetup
 import URMDirectCarryRelease
 import URMDirectFineResult
@@ -90,9 +91,13 @@ theorem combined_le (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     let cap := ceiling d t (xs.length+B+2)
     earlier t B td a Q D k v ≤ cap →
     xs.length+CodeGen.Roster.Resident.reserve (t+1) td.nodeCount 0 ≤ cap →
-    ∀ f c i h l j u w, combinedSpace t B td.nodeCount (Fintype.card V) m xs f c i h l j u w ≤
+    ∀ f c i h l j u w, Allocation.overheadCost t td + (t+1) +
+      combinedSpace t B td.nodeCount (Fintype.card V) m xs f c i h l j u w ≤
       ceiling (d+10) t (xs.length+B+2)+f.length := by
   intro m xs cap old space f c i h l j u w
+  have slots : t+1 ≤ cap := by
+    unfold CodeGen.Roster.Resident.reserve at space
+    omega
   have setup := Spool.Direct.Setup.sample_le valid B a Q D u w
   have reader := Spool.Direct.observe_named valid B a Q D f c i h l
   have writer := Spool.Direct.settlement_le t B td.nodeCount (Fintype.card V) m (prefixed t xs f)

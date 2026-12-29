@@ -1107,6 +1107,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMAllocationStamp \
         URMAllocationStack \
         URMAllocationStackCost \
+        URMAllocationStampSpace \
+        URMAllocationStampTree \
         URMDirectSetupClock \
         URMDirectSetupTape \
         URMDirectSetup \

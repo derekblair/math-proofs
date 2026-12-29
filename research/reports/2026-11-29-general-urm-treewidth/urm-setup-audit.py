@@ -18,7 +18,7 @@ def load(name):
     return module
 
 
-fork, fine = map(load, ("fork-step", "fine"))
+fork, fine, stamp = map(load, ("fork-step", "fine", "stamp"))
 control, direct = fine.control, fine.direct
 
 
@@ -91,17 +91,27 @@ def replay(sessions):
         fee = sum(counts[k] for k in ("inputs", "gates", "tag probes", "outputs"))
         assert not pending and not ready
         assert counts["outputs"] == len(outline) and counts["inputs"]+len(suffix) == len(bits)
-        pending.append((tuple(outline), tuple(suffix), fee, len(bits)))
-        return outline, suffix, counts
+        # Hand off the output from the single stack, with no second
+        # allocator run downstream. Only the comparison uses outline.
+        tree, rest = stamp.parse(bits, v, depth)
+        out = stamp.Stamp((), b"")
+        seen = stamp.write(tree, v, b, out)
+        assert rest == suffix and seen["gates"] == counts["gates"]
+        out.check(outline, b"", b"", counts["tag probes"], seen["single"]+2*seen["edges"])
+        delta = out.cost-out.probes
+        assert delta == 3*out.probes+2*len(out.live)+out.addresses <= 3*fee
+        stats.update(addresses=out.addresses, probes=out.probes, stamp_delta=delta)
+        pending.append((tuple(out.live), tuple(rest), fee, len(bits), delta))
+        return bytearray(out.live), rest, counts
 
     def reader(bits, q, b, v, s, depth):
-        outline, suffix, fee, size = pending.pop()
+        outline, suffix, fee, size, delta = pending.pop()
         clock, init, space = endpoint(q, stats)
         tape, work, cells = place(outline, suffix, (), (), (), stats)
         assert tape == bits and v == len(clock) and q <= size
         n = len(outline)
-        extra = init+work-n
-        assert extra == 9*n+18*v+5 <= 9*fee+18*v+5
+        extra = delta+init+work-n
+        assert extra == delta+9*n+18*v+5 <= 12*fee+18*v+5
         assert cells+space == 3*n+len(suffix)+4*v <= 3*fee+size+4*v
         stats["peak"] = max(stats["peak"], cells+space)
         stats.update(cases=1, allocation=fee, extra=extra, setup=fee+extra)
@@ -123,6 +133,7 @@ def replay(sessions):
     assert stats["cases"] == steps["cases"] == (9 if sessions else 13)
     assert stats["outline"] == steps["consumed"]
     assert stats["allocation"] == (3862 if sessions else 9522)
+    assert stats["extra"] == (5095 if sessions else 9497)
     assert steps["work"] == (5249 if sessions else 9960)
     print("Named setup" if sessions else "Allocator setup", stats, "controller", steps)
 
