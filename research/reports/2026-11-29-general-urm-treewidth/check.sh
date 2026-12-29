@@ -1196,6 +1196,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTagClockCuts \
         URMTagClockPeak \
         URMTagClockBounds \
+        URMTagEvents \
+        URMTagTransfer \
+        URMTagRipple \
         URMHeaderScan \
         URMHeaderPairs \
         URMHeaderPairPeak \
