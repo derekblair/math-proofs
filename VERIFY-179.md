@@ -1,5 +1,55 @@
 # PR #179 · Erdős #151 at H = 13
 
+**Tranche 94 · PARTIAL · Lean UNVERIFIED.** Every passing long layer requires **at least 40 incidences** in the new source. At 131 edges this leaves **22** entries, with **20** after the external checks. At 129–130 the sparse test retains **245** scalar combinations in source and **239** after the external exclusions. All four formal tests and general Erdős #151 remain open. The last unconditional K₄-free range checked by the kernel at H(n) = 13 starts at 65. The order-free proof and extension with two small vertices are written.
+
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-94) · [Checks](preprints/erdos151-h13/checks/README.md#forty-incidences-and-six-sparse-exclusions)
+
+## Tranche 94 (2026-12-28)
+
+On nibbles the initial fetch and hard reset to draft PR head `4efc56ff795a0dba5cb71fb4a519870e40d7154a` left the designated successor worktree clean before edits. The original branch and worktree were retained.
+
+### Checkpoints and scope in tranche 94
+
+* `d326f638c6` gives [the count of 67-edge cuts](lean/MathProofs/Erdos151/RamseyCuts129.lean). At 129 edges, excluding cuts below 67 at an eight forces at least 4 + 7a + 2b such cuts for a fives and b sixes.
+* `75445bb7ee` counts [unique meetings](lean/MathProofs/Erdos151/RamseyBonus94Cross.lean) and uses [the extra gain](lean/MathProofs/Erdos151/RamseyBonus94.lean) to give [forty incidences](lean/MathProofs/Erdos151/RamseyForty94.lean). The two entries at 39 were already excluded externally.
+* `6f8921a204` supplies the [four-mark and private-row checks](preprints/erdos151-h13/checks/endpoint94.py) for (4,23,40) and (4,24,40) at 131. `074d930e28` bounds [the shared neighbors](lean/MathProofs/Erdos151/RamseyShared94.lean) at 129 and combines the new restrictions in [the conditional theorem](lean/MathProofs/Erdos151/RamseySparse94.lean).
+* `e9073a0150` and `52303d0d25` give the [excess-six replay](preprints/erdos151-h13/checks/excess94.py), [restoration](preprints/erdos151-h13/checks/restore94.cpp) and [eight-row search](preprints/erdos151-h13/checks/spokes94.cpp). `327f6cf7c7` adds [minimum scores](lean/MathProofs/Erdos151/RamseyWindow94.lean) and checks [the spanning map](preprints/erdos151-h13/checks/cover94.py). `2e829eed49` brings the manuscripts through §755 and updates both READMEs and the proof map.
+
+### Remaining formal tests in tranche 94
+
+For a K₄-free host of order at least 63 satisfying H13, `Erdos151.bound_from_sparse94` assumes all four tests below. Counts are necessary scalar restrictions. Surviving entries need not extend to graphs.
+
+| Test | Prior source | New source | With external exclusions |
+| --- | ---: | ---: | ---: |
+| [PocketContactTest 258](lean/MathProofs/Erdos151/RamseyPocket91Test.lean) | §255 | §255 | Excluded |
+| `MarkSums.Sparse94`, 129 | 167 | 167 | 161 |
+| `MarkSums.Sparse94`, 130 | 78 | 78 | 78 |
+| Sparse total | 245 | 245 | 239 |
+| `MarkSums.Endpoint117 131 forty131` | 24 | 22 | 20 |
+| `MarkSums.Endpoint117 132 only132` | 1 | 1 | 0 |
+
+### External verification for tranche 94
+
+The [replay instructions](preprints/erdos151-h13/checks/README.md#forty-incidences-and-six-sparse-exclusions) use private scratch and assertions. The stored 65- and 66-edge tables were decoded again. The two decoders, `floor117.py`, `signatures66.cpp` and `seven66.py` reproduce the [tranche 93 digests](#external-verification-for-tranche-93). The 21,493 tables again give 106,863 enlarged lists in the second pass, with 88 survivors confined to tables 19166 and 19167. No regeneration of the full inherited covers or fresh checks of the 132-edge certificates are claimed here.
+
+* At 131 no placement was found on 396 tables at 65 edges or the two selected tables at 66. For p = 23 and 24, respectively, 5,857 and 2,202 label assignments give 87 and one weighted graphs after the filters. None of the 47 remaining assignments of blank contact sums passes the private-row check.
+* At 129 the seven excess-six profiles give the counts of §752. Only (4,24,42) passes the independent-subset test. Among its 974 surviving assignments, 174 have both sevens private. No restriction on smaller private groups at 131 is inferred from the four-mark check.
+* The separate 25/67 search has 1,588 and 172,534 numbered outputs at its first two stages. The six cuts of the reference graph all recovered their original rows. On the first 18/30 branch, 1,536 lists on one core give 128 numbered tables, seven enlarged lists and thirteen accepted extensions. All thirteen contain the reference graph. These controls alone give no exclusion for the full family.
+
+| Run | SHA-256 of stdout |
+| --- | --- |
+| [endpoint94.py](preprints/erdos151-h13/checks/endpoint94.py) | `0bc9f1b1cdc629739ecdd46ffb1b83b99e8b0e5b020a118837ec2c5518161500` |
+| [excess94.py](preprints/erdos151-h13/checks/excess94.py) | `f8a632591d67eb75be6804e6ec0a559bab1a7524f4dca714d16859dc61d69cbd` |
+| [seeds94.py](preprints/erdos151-h13/checks/seeds94.py) | `d25b5971c20722c620ec7dae2e94e0fe50815b3a965158aa1916f2ff162ee01e` |
+| `cover94.py --check-control` | `2cd419993ed8b3d47f7f4127e70f2784a289e6790c900e96cf90565b7905db4d` |
+| `cover94.py --sample`, first branch | `4a70dff4db7259cc67fb0c27ae3799aad06b9b8918778f69ea40bbd70994b46e` |
+
+### Pending coordinator verification for tranche 94
+
+**Lean UNVERIFIED.** No Lean, Lake, installation or PDF build ran here. Physical RAM on nibbles is 32,386,536 KiB. The required 24 GiB Lean cap exceeds half of physical RAM, and available memory was below the 28 GiB gate. Use the project pins and `-M49152` on bakkie, one build per worktree. Rebuild `MathProofs.Erdos151.RamseySparse94` with fresh transitive logs, including [the prior audit](#pending-coordinator-verification-for-tranche-93). Record exit status, timing and peak memory. Repeat the forbidden-token scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms` including private dependencies. Allow only `propext`, `Classical.choice` and `Quot.sound`. Under `Erdos151` check especially `Thin.many_cuts67`, `Window94.at23`, `Window94.at40`, `Window94.at67`, `MarkSums.long40`, `MarkSums.forty131_size`, `MarkSums.Excess93.shared`, `MarkSums.Sparse94.reduce` and `bound_from_sparse94`.
+
+Static checks of 10,541 family modules and 27,340 local imports found no forbidden proof tokens, missing imports or cycles. All nine new modules have balanced delimiters, are under 150 lines and belong to the 10,498-module closure of the conditional theorem. The main manuscript has 376 page blocks. The title and blocks 369–376 fit at 11.4 points in the in-memory Pycairo check. TeX braces and 315 environments balance. All 130 local links on added lines resolve, including 71 anchors. Both PDFs remain through §403 and await coordinator rebuilds through §755. These checks establish no elaboration, kernel or axiom result.
+
 **Tranche 93 · PARTIAL · Lean UNVERIFIED.** The last 132-edge profile **(2,24,40)** is excluded externally. The sparse long test now has **245** combinations in source and with the external exclusions, down from 258. At 131 edges 24 remain in source and 22 externally. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
 
 [Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-93) · [Checks](preprints/erdos151-h13/checks/README.md#the-last-profile-at-132-edges)
