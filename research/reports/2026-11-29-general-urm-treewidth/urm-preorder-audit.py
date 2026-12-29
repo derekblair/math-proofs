@@ -23,6 +23,7 @@ reference = alloc.translate
 class Head:
     def __init__(self, live=b"", free=b""):
         self.live, self.free = deque(live), deque(free)
+        self.moves = 0
 
     def cells(self):
         return len(self.live)+len(self.free)
@@ -32,6 +33,7 @@ class Machine:
     def __init__(self, bits, f, g):
         self.src, self.rev, self.saved = Head(bits, f), Head(), Head(free=g)
         self.active = Head()
+        self.heads = (self.src, self.rev, self.saved, self.active)
         self.peak = self.work = self.nodes = self.probes = self.calls = self.joins = 0
         self.overwrites = self.nested = self.changed = 0
         self.sample()
@@ -46,12 +48,14 @@ class Machine:
             head.free.popleft()
             self.overwrites += 1
         head.live.appendleft(bit)
+        head.moves += 1
         self.work += 2
         self.sample()
 
     def pop(self, head):
         bit = head.live.popleft()
         head.free.appendleft(bit)
+        head.moves += 1
         self.work += 2
         self.sample()
         return bit
@@ -94,7 +98,12 @@ class Machine:
             assert self.active.cells() == len(self.active.live) == width
 
         write_active(bank)
+        assert self.work == 2*self.active.moves == 2*width
         while True:
+            start, probes, calls = self.work, self.probes, self.calls
+            before = [h.moves for h in self.heads]
+            old_gates = circuit.count
+            restored = done = False
             # Decode the actual tape, even at a leaf. Check against the previous circuit output.
             bits = [self.pop(self.active) for _ in range(width)][::-1]
             self.work += width
@@ -126,6 +135,7 @@ class Machine:
                     for bit in row:
                         self.push(self.saved, bit)
             elif self.saved.live:
+                restored = True
                 bits = [self.pop(self.saved) for _ in range(width)]
                 bits.reverse()
                 bank = [bits[i:i+d+1] for i in range(0, width, d+1)]
@@ -133,10 +143,19 @@ class Machine:
                 assert bank == shadow.pop()
             else:
                 assert not shadow
-                write_active([empty]*b)
-                break
+                bank, done = [empty]*b, True
             write_active(bank)
-        self.work += circuit.count
+            # Pay each projected path from this dispatch alone. Remaining
+            # costs are gate, decoder, address control and header charges.
+            self.work += circuit.count-old_gates
+            i, j, k, l = (h.moves-m for h, m in zip(self.heads, before, strict=True))
+            assert l == 2*width and k == (width if restored or (not a and c) else 0)
+            assert i == 2+(1+d if a and not c else 2*d if a else 0)
+            assert j >= 2
+            overhead = 1+width*(1+restored)+4*(self.probes-probes)+self.calls-calls
+            assert self.work-start == 2*(i+j+k+l)+overhead+circuit.count-old_gates
+            if done:
+                break
         return circuit.count
 
     def turn(self):
@@ -174,6 +193,10 @@ def compare(bits, d, b, depth, totals, f=b"", g=b""):
     assert not machine.saved.live and machine.saved.cells() == max(len(g), p*height)
     traffic = (2+5*n)*p
     assert machine.work == 2*x+n+gates+4*j+2*y+calls+5*p*ref["joins"]+traffic
+    paths = sum(h.moves for h in machine.heads)
+    assert paths == x+y+2*p*ref["joins"]+(2*n+1)*p
+    assert bytes(machine.active.live) == bytes(p) and not machine.active.free
+    totals.update(path_moves=paths)
     machine.turn()
     tape = bytes(machine.src.live)
     assert tape == outline+tail and bytes(machine.src.free) == spent[y:]
@@ -257,19 +280,24 @@ def replay(sessions):
             result = split(*h, stats)
         live, free = slot.snapshot(heads[0])
         assert bytes(live) == result[0]
-        generated.append((bytes(free), cost, cap))
+        split_room = sum(sum(map(len, slot.snapshot(h))) for h in heads)
+        size, b = len(live), t+1
+        assert len(heads) == 4 and len(free) == max(len(stale), b)
+        assert split_room == size+len(free)+3*b
+        generated.append((bytes(free), cost, cap, split_room, size, len(stale)))
         return result
 
     def translate(bits, d, b, depth):
-        free, cost, cap = generated.pop()
+        free, cost, cap, split_room, size, stale = generated.pop()
         out, tail, ref, run = compare(bits, d, b, depth, totals, f=free)
         assert not pending_input and not ready
-        pending_input.append((run, cost, cap))
-        totals["allocation"] += sum(ref[k] for k in ("inputs", "gates", "tag probes", "outputs"))
+        old = sum(ref[k] for k in ("inputs", "gates", "tag probes", "outputs"))
+        pending_input.append((run, cost, cap, split_room, size, stale, old))
+        totals["allocation"] += old
         return out, tail, ref
 
     def reader(bits, q, b, d, s, depth):
-        run, cost, cap = pending_input.pop()
+        run, cost, cap, split_room, size, stale, old = pending_input.pop()
         w, paid, reserve = source.count(q, totals)
         start = (w, setup.fork.BLANK, setup.fork.BLANK, setup.fork.BLANK)
         out, ticks, fee, gates = setup.fork.run("one", start, 4*d, set())
@@ -277,7 +305,15 @@ def replay(sessions):
         assert out[0] == w and clock == (1,)*d
         assert (ticks, fee, gates, space) == (8*d+3, 18*d+3, 0, 4*d)
         totals.update(clock_work=fee, source_work=paid+cost)
-        totals["reserve"] = max(totals["reserve"], run.peak+space+cap+reserve+3*b*(d+1)+2*b+2*d)
+        # Compare the complete Front.sample sum, retaining the split
+        # observation even though its source head is reused by the scan.
+        width = b*(d+1)
+        registers = 3*width+2*b+2*d
+        files = (run.nodes+1)*width+registers
+        observation = run.peak+space+cap+reserve+registers+split_room
+        assert observation <= 3*size+3*stale+7*b+15*q+9+2*old+files
+        assert run.work-old <= 7*old+run.nodes+10*files+1
+        totals["reserve"] = max(totals["reserve"], observation)
         tape = bytes(run.src.live)
         assert tape == bits and d == len(clock)
         totals.update(setup=fee+run.work+paid+cost)
