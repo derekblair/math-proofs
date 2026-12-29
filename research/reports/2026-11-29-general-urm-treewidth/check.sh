@@ -1173,6 +1173,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMEdgeTapeCapture \
         URMEdgeTapeProbe \
         URMEdgeTapeReturn \
+        URMEdgeTapeSpace \
+        URMEdgeTapeLink \
         URMHeaderScan \
         URMHeaderPairs \
         URMHeaderPairPeak \

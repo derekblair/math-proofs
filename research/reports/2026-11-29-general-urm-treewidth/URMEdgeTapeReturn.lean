@@ -62,7 +62,7 @@ theorem mark_eq {α : Type} (key : α → Bus (w+1)) (xs : List α)
   induction xs generalizing g with
   | nil => simp [mark,Dense.markRows]
   | cons a xs ih =>
-    have nextFit : (words es).reverse.length ≤ (words es).length := by rw [List.length_reverse]
+    have nextFit : (words es).reverse.length ≤ (words es).length := by simp only [List.length_reverse,le_refl]
     simp only [mark,probe_eq (key a) es g fit,ih _ nextFit,Dense.markRows,
       List.length_cons,Nat.succ_mul]
 
