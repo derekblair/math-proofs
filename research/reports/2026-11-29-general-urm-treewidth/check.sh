@@ -1182,6 +1182,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMHeaderPairLink \
         URMHeaderEdgeScan \
         URMHeaderEdgeLink \
+        URMHeaderEdgePrice \
         URMDirectSettlement \
         URMDirectSettlementPause \
         URMDirectSettlementDrive \
@@ -1216,6 +1217,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDecisionHeaderDegree \
         URMDecisionPairs \
         URMDecisionHeader \
+        URMDecisionStreamed \
         URMDecisionSolver \
         URMSerialExact \
         URMBestOracle; do
