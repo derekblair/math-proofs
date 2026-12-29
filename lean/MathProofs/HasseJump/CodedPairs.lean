@@ -9,7 +9,7 @@ def KnownPairs (P : PosetCode) : Prop :=
   ∀ w ∈ minJumpExts (R := P.rel) univ, ∀ i : Fin P.N, i.val % 2 = 0 →
     ∃ j : Fin P.N, j.val = i.val + 1 ∧ P.rel i j ∧ nextOf w i = some j
 
-private theorem next_map {X Y : Type} [DecidableEq X] [DecidableEq Y]
+theorem next_map {X Y : Type} [DecidableEq X] [DecidableEq Y]
     (e : X ≃ Y) (l : List X) (x : X) :
     nextOf (l.map e) (e x) = (nextOf l x).map e := by
   induction l with
