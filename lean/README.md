@@ -5,7 +5,7 @@ They are organized in a single library grouped by mathematical discipline (`Math
 
 See the [Comparator README](ComparatorChallenges/README.md) for more information about how to verify exported theorem statements against trusted challenge files, [`docs/`](docs/) for per-family formalization scope documents, and [`formalization.yaml`](formalization.yaml) for the machine-readable catalogue.
 
-For PR #182 the [dyadic rank proof map](docs/dyadic-rank.md) tracks source through Section 476. The new Lean definitions generate numbered rank-48 programs on directed cuts and reuse a private copy across collision leaves at every arity $p\ge3$. They include address increments and a signed output statement. Unrestricted bit time remains open. **PARTIAL · Tranches 37–99 UNVERIFIED.** The [handoff](../VERIFY-182.md#tranche-99-handoff) records the failed coordinator build and pending checks. The PDF ends at Section 192 pending regeneration on bakkie.
+For PR #182 the [dyadic rank proof map](docs/dyadic-rank.md) tracks source through Section 477. The new Lean definitions generate numbered rank-48 programs on directed cuts and reuse a private copy across collision leaves at every arity $p\ge3$. They include address increments and a signed output statement. Unrestricted bit time remains open. **PARTIAL · Tranches 37–99 UNVERIFIED.** The [handoff](../VERIFY-182.md#tranche-99-handoff) records the failed coordinator build and pending checks. The PDF ends at Section 192 pending regeneration on bakkie.
 
 ## Building the Lean library
 
