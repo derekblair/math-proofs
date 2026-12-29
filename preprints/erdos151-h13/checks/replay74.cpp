@@ -8,6 +8,7 @@
 #include <cassert>
 #include <cstdint>
 #include <iostream>
+#include <functional>
 #include <vector>
 
 #ifdef NDEBUG
@@ -24,6 +25,8 @@ static int first(Word s) { return __builtin_ctzll(s); }
 static void add(Pool& a, int i) { a[i / 64] |= Word(1) << (i % 64); }
 
 struct Extensions {
+    using Visitor = std::function<void(const Mask*)>;
+    Visitor visitList;
     int k, degree;
     bool grow;
     std::vector<unsigned char> alpha;
@@ -32,7 +35,8 @@ struct Extensions {
     int end[8] = {};
     Mask chosen[7], missed[8][128];
 
-    Extensions(const Graph& g, int cap, int d, int t) : k(cap), degree(d), grow(t == -1) {
+    Extensions(const Graph& g, int cap, int d, int t, Visitor emit = {}) :
+        visitList(emit), k(cap), degree(d), grow(t == -1) {
         if (grow) t = k*d;
         assert(g.size() <= 21 && 1 <= k && k <= 7);
         assert(1 <= d && d <= 7 && 0 <= t && t <= d*k);
@@ -123,6 +127,10 @@ struct Extensions {
                 chosen[r] = rows[i];
                 if (left == 1) {
                     assert(next == 0);
+                    if (visitList) {
+                        visitList(chosen);
+                        continue;
+                    }
                     for (int a = 0; a < degree; ++a) std::cout << chosen[a] << ' ';
                     std::cout << '\n';
                 } else visit(reduced, r+1, next, i);
@@ -131,6 +139,7 @@ struct Extensions {
     }
 };
 
+#ifndef RESTORE_ONLY
 struct Spokes {
     std::vector<Mask> rows;
     std::vector<Pool> compatible;
@@ -235,3 +244,4 @@ int main() {
         std::cout << ".\n" << std::flush;
     }
 }
+#endif
