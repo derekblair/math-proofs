@@ -22353,4 +22353,373 @@ these visits gives 2,656,301,838 units against the local reserve
 of 5,195,007,120. The test uses one prime. The signed
 tests of Section 476 use the separate enumeration fixture.
 \endgroup
+
+\page{Sparse pivot columns on residue words}
+\begingroup\small
+Sections 478--483 describe a further construction in Lean source.
+Its elaboration and kernel checks are pending. We refine the pivot
+price of Section 475 while keeping the numbered program and the
+signed output interface fixed.
+
+\head{One batch.}
+Let $R_i$ be the support of candidate row $i$ among $d$ rows.
+Let $J=\bigcup_i R_i$, $I_j=\{i:j\in R_i\}$ and $a_j=|I_j|$.
+Use the original column identifiers in increasing order and fix
+the row order once for the batch. Take a prime $q\le 2^b$ and
+represent each residue by its least nonnegative word.
+For addition or subtraction, multiplication and a multiply-add
+write respectively
+\[
+ A=2(b+1),\qquad F=4(b+1)b,\qquad G=F+A.
+\]
+The unit price used below is $U=2bF+G$. These are full-adder
+columns. Access, fan-out and word selection are separate.
+
+\head{Transition.}
+Start $D$ at the $d$ by $d$ identity. At $j$ form
+$v_x=\sum_{i\in I_j}D_{xi}$ for every $x$ by modular addition
+from zero. The zero tests stop at the first nonzero entry of $v$.
+On a miss continue with $D$ unchanged. On a hit at $i$, form one
+reciprocal by powering to $q-2$, then compute
+\[
+ u_y=D_{iy}v_i^{-1},\qquad D'_{xy}=D_{xy}-v_xu_y .
+\]
+Save $(i,j,u)$ and continue with $D'$. This works at $q=2$ as well.
+The gathered column equals column $j$ of the current transformed
+binary panel. Induction on the remaining columns in
+\code{StoredWord.scan\_spec} therefore identifies the whole
+transcript, including each normalized word.
+
+\head{Charge.}
+A column costs $da_j A$ plus at most $bd$ zero-test columns.
+A success adds $2bF+dF+d^2G$. Since a success implies $d\ge1$,
+the single reciprocal fits $d^2U$. For $\ell$ successes the
+arithmetic thus fits $U$ times the earlier scan allowance
+\[
+ S=d^2+\sum_{j\in J}(2d+da_j)+\ell(d+2d^2).
+\]
+The initial binary identity uses no field operations.
+\endgroup
+
+\page{Retaining original rows and replaying the transcript}
+\begingroup\small
+\head{Choice of candidates.}
+Fix the directed cut $s$ to $t$, with $m=|s|$. Use the sorted
+source identifiers as leaves of the balanced selection tree of
+depth $\lceil\log_2 m\rceil$, with depth zero for $m=0$.
+At an internal node scan the union of the two child selections.
+Each successful row index belongs to the current pool. Mapping
+it back to the source shore gives the identifier of an original
+binary row. The normalized row is auxiliary data for elimination.
+In particular the next scan need only open original rows.
+
+By induction on this tree the selected set at every node is the
+one returned by the field plan. Charge each batch at its own
+dimensions. Write $k$ for the final selection size and $V$ for
+its binary rows. Rescan those rows once to obtain a shared
+transcript of length $\ell$. The cost of that scan occurs once
+in addition to the selection tree.
+
+\head{Recovering the left bank.}
+For a source row $v$ start $c$ at the zero vector of length $k$.
+For every record $(i,j,u)$ of the shared transcript form
+\[
+ e=v_j-\sum_{a=1}^k c_a V_{aj},\qquad
+ c'_a=c_a+eu_a .
+\]
+Only column $j$ of the binary rows is needed. The sum uses $k$
+multiply-adds even on zeros. Use one modular subtraction, then
+another $k$ multiply-adds. On the $m$ source rows the exact
+adder count and a convenient upper bound are
+\[
+ m\ell(2kG+A)\ \le\ m\bigl(k+\ell(5k+2)\bigr)U .
+\]
+This is the previous replay allowance at price $U$.
+
+\head{Two banks.}
+The replay induction gives the canonical words of the field
+coefficients. The partner of coefficient column $a$ is the binary
+row $V_a$. Convert both by the same $b$-digit numeral routine.
+The equality in \code{StoredWord.factors\_spec} is equality of
+the lists of formula pairs in order. No change of coordinates
+is needed at the interface to the emitter. A drop of rank at a
+particular prime simply changes the selection made there.
+\endgroup
+
+\page{Obtaining the active columns from sorted rows}
+\begingroup\small
+\head{A two-pass merge.}
+Let $N$ be the size of the host whose identifiers the panel uses.
+Put $H=\lceil\log_2 N\rceil$, with $H=0$ at $N=0$.
+Take strictly increasing lists of support keys. In the first pass
+fold the live heads from the right, keeping the smaller key. If
+no head survives, stop. Call the winner $j$. In the second pass
+mark every live head $x$ satisfying $x\le j$. Those and only those
+heads equal $j$. Emit $j$ and the set of marked row identifiers as
+one packet, then advance all marked rows.
+
+For $x,y<N$ the carry of the $H$-column operation
+\[
+ y+(2^H-1-x)+1
+\]
+is set precisely when $x\le y$. At $N=1$ the only inputs are
+zero and the initial carry is already the result. If $a$ rows
+are live, choosing a head uses $a-1$ comparisons and marking
+uses $a$ more. Both passes together use at most $2dH$ columns
+per packet. A final unsuccessful pass uses none.
+
+\head{Why there is no missing column.}
+For the proof let $L$ be the increasing list of active columns
+still to emit. The pending list in row $i$ is $L$ filtered by
+membership in $R_i$. Initially this follows from uniqueness of
+a sorted enumeration without repetitions. If $L=j::L'$, some
+row contains $j$ and its head is $j$. All other live heads are
+at least $j$. The second pass thus emits exactly $I_j$. In every
+row the new list is $L'$ filtered by that row. This proves the
+invariant and also shows that the sum of the initial list lengths
+suffices as recursion fuel. The implementation never needs to
+compute $L$ as a separate union.
+
+\head{Scan input.}
+The packet scan uses only the successive column identifiers and
+hit sets. Its transformation and successful records agree with
+Section 478 by induction on the packet list. In particular it
+does not seek a column by iterating through all $N$ identifiers.
+Enumerating the rows and arranging the hit sets still require
+a physical representation.
+\endgroup
+
+\page{Local cursor additions within the scan allowance}
+\begingroup\small
+\head{One window per row.}
+Keep the sorted row lists fixed. Let $z_i$ start at zero. The
+window at $i$ holds the single entry at offset $z_i$ if present,
+and is empty otherwise. A marked row replaces $z_i$ by the full
+output of an $H$-column addition with second operand zero and
+carry one. All other offsets stay unchanged.
+
+Each list has length at most $N$. A marked window is nonempty,
+so its input offset is strictly below the list length, hence
+below $2^H$. A full row of length $N=2^H$ can end at offset
+$2^H$. Keep the carry in the returned position. Its next
+window is empty and no further addition will use that offset.
+For $N=1$ this rule advances from zero to one with zero columns.
+
+\head{Simulation.}
+For the proof, drop the first $z_i$ keys of row $i$. Its head
+agrees with the window and both give the same marking decision.
+On a mark, dropping $z_i+1$ keys gives precisely the tail of the
+former suffix. On a miss the suffix is unchanged. Induction on
+the fuel in \code{StoredStream.walk\_eq} gives the same packets
+as Section 480. In addition to the comparisons, the exact number
+of adder columns is
+\[
+ H\sum_{j\in J} a_j .
+\]
+This count is over the emitted packets. Several equal heads
+advance on one packet, including heads of identical rows.
+
+\head{Combined allowance.}
+For each $j\in J$ there exists a row, so $d\ge1$ there.
+Consequently
+\[
+ H\left(2d|J|+\sum_{j\in J}a_j\right)
+ \le H\sum_{j\in J}(2d+da_j)\le HS .
+\]
+The new additions fit the same identifier-width allowance as
+the comparisons. With Section 478 this gives $(H+U)S$ for the
+batch. The local offset calculation leaves the address of the
+list base, indexed memory traffic, end tests and outer loop
+control open.
+\endgroup
+
+\page{One routed directory for keys and bits}
+\begingroup\small
+\head{Preparing both orientations.}
+Use the two transposes of \code{StoredBuild.prepare}. The
+outgoing lists now enumerate the distinct neighbors in increasing
+identifier order. Give these lists to the route of Section 14.
+At each split prepare both directions separately. For each
+direction make a mask of the target shore and store a directory
+indexed by source identifier. Each entry contains the accepted
+keys and their membership trie.
+
+The packer works from the end of the list to the beginning.
+For a list without repetitions, the next key cannot be in the
+dictionary built from its tail. It is prepended precisely if
+the mask accepts it. Thus the keys agree as a list with the
+sorted support restricted to the opposite shore. This order
+statement is needed in addition to the old membership property.
+It gives the input to Section 481. The same entry answers the
+binary probes of Section 479. Both descriptions hold when the
+original adjacency lists contained repetitions.
+
+\head{Construction and reuse.}
+For $N$ identifiers and $E$ raw entries let $H$ be as in
+Section 480. Deduplication never increases the total length.
+The reserve for one route, in the units of the trie construction,
+is therefore
+\[
+ L(N,E)=H\bigl((N+E)(3(H+1)+1)+N(H+2)+3N\bigr).
+\]
+The directory contains no field coefficients. All primes can
+use it even when their selections differ.
+
+\head{Reading a directed cut.}
+Let $d_i$ be the successive selection pool sizes. There are
+$\sum_i d_i+k$ row openings, including the final scan. Each costs
+$H+1$ trie nodes. Replay and the right bank use
+$m\ell(k+1)+|t|k$ bit requests. Each costs $2(H+1)$ nodes
+including a fresh directory lookup. Exterior zeros are known.
+For the bound use $d_i\le d_i^2$ and $k\le k^2$ in the scan
+allowances. The replay and bank requests fit
+$m(k+\ell(5k+2))$ and $(m+|t|)k$ respectively. Hence the node
+count fits $2(H+1)$ times the logical cut fee. These are logical
+path lengths, before choosing a layout for trie nodes and pointers.
+\endgroup
+
+\page{Charging the routed generator in the signed solve}
+\begingroup\small
+\head{Supplying the program.}
+The builder in \code{StoredStream} prepares both list orientations
+and the routed directory before taking the prime argument.
+Its recursion takes the two panels at a split, obtains the two
+word strips and feeds the numbered construction of Section 473.
+Equality of the sorted key lists gives the same batches. Equality
+of the probed bits gives the same replay and right bank.
+Induction on depth thus gives the same numbered program at each
+fitting prime. No bound on rank is an input to this builder.
+The hypothesis on the two rational sibling ranks is used for
+the length and cost estimates.
+
+\head{Reserve.}
+Use the original $n,e,h,p,Q,B,t,b,Z,\tau,P,\Lambda$ from
+Sections 474--475. When $n>0$, take $N=2n$, $E=e+2n$ after
+padding. Take the identifier width $H$ at $2n$ and use
+\[
+ u_* = 2(H+1)+H+U .
+\]
+Sum the single-path openings, two-path probes, comparisons
+and local increments on the chosen pools in both directions
+at every split. Sum again over the screened prime list. Sections
+478--479 supply the arithmetic columns on those same pools.
+The source statement \code{StoredStream.bill\_bound} bounds
+the combined preparation schedule by
+\[
+ L(2n,e+2n)+2\tau+
+ 4Qt\bigl(Pu_*+8(h+1)p(h+3)v\bigr)+t(Zw+\Lambda).
+\]
+The two remaining prices $v,w$ refer to a full-list inspection
+unit and an emitted instruction. The empty input skips the
+route and uses the zero program. With a packed weight image
+and sufficient banks, \code{StoredStream.deliver} gives the
+signed query statement with the separate bank charge of
+Section 475.
+
+\head{Boundary.}
+The displayed sum combines adder columns, logical trie units
+and priced operations. A physical bound still needs input and
+order access, concrete indexing and enumeration, addressed
+storage, allocation, sharing, movement, wiring, generation of
+the tables and control. The exponent still uses the rank-48
+product. No unrestricted bit-time conclusion follows.
+\endgroup
+
+\page{Finite checks of words, cursors and signed programs}
+\begingroup\small
+\head{Words.}
+The model \code{check\_cut\_word\_pivot.py} enumerates all
+binary rectangles with both dimensions from zero through three
+at primes two, three and five. The 2,067 cases include six
+drops from rational rank. Compare the records against field
+elimination, the selected sizes against dense rank and the
+replayed rows against every original bit. On 15,174 scans the
+model records 17,592 successes and 6,792 misses. The arithmetic
+uses 5,814,270 scan columns and 1,903,196 replay columns.
+
+A further 44 host runs compare both numeral banks on 568
+directed cuts. There are 242 empty selections and nine rank
+drops. Thirty runs use more bits than the minimum field width.
+The two arithmetic counts sum to 10,633,996 against a reserve
+of 269,293,072.
+
+\head{Column identifiers.}
+The model \code{check\_cut\_stream.py} compares every emitted
+packet with a direct set computation. The 5,073 streams include
+all rectangles through three rows and four columns and sparse
+tests on orders just below, at and just above powers of two
+through $2^{31}$. The 17,022 packets involve 28,898 hits. Of
+the packets, 9,396 advance several rows. There are 65,706
+comparisons and 875 increments reaching the full dyadic
+range. The comparison and cursor counts are 183,585 and
+63,280 columns, together below 1,470,460.
+
+\head{Independent middle roles.}
+Feed streamed factors into the numbered generator. Use distinct
+endpoints and allow the middle roles to coincide. The rows below
+give original order, arity, prime count, directed cuts, program
+instructions summed over the primes and signed total.
+\[
+\begin{array}{rr|rr|rr}
+ n&p&\text{primes}&\text{cuts}&\text{instructions}&\text{total}\\\hline
+ 3&3&9&54&5{,}665{,}089&-4\\
+ 8&4&20&280&1{,}492{,}468&-15{,}104
+\end{array}
+\]
+The two root directions of the second case lose rank modulo
+three. All 1,095 partial residues and their weighted counterparts
+agree with direct products, including derivatives at zero inputs.
+All 63 signed pins decode from the output slices.
+\endgroup
+
+\page{One directory through the signed collision sum}
+\begingroup\small
+\head{Instance.}
+The model \code{check\_cut\_panel\_words.py} uses $p=3$.
+On vertices zero through four take all directed nonloop arcs
+except $(2,3)$ and repeat the entries zero and three of row one.
+Use order $(4,1,0,3,2)$ and anchor five on the doubled host.
+The endpoint rows followed by the three middle rows are
+\[
+\begin{pmatrix}
+ 1&-1&1&0&1\\
+ -1&1&-1&1&1\\
+ 1&1&0&1&-1\\
+ 1&-1&-1&1&1\\
+ -1&1&1&1&1
+\end{pmatrix}.
+\]
+Direct enumeration finds 84 admissible injections and total
+$-4$. Both zero inputs have nonzero partial derivatives.
+
+\head{Generation.}
+Construct the 30 directed panels once. The route costs 2,421
+against $L(10,31)=2,984$. At each of the 13 odd primes from
+three through 43, use the panel keys in the cursor loop and
+the tries in replay. Compare both banks with the field routine.
+The 390 cuts use 936 openings and 819 binary probes, totaling
+12,870 trie nodes. The comparisons, cursor additions and
+arithmetic use respectively 5,304, 4,680 and 829,590 columns.
+Including the nodes gives 852,444 against the corresponding
+cut reserve of 12,112,410. The resulting 13 programs contain
+57,131,959 instructions in all. As in Section 484 the tests
+use the individual prime widths.
+
+\head{Evaluation.}
+Run each program on all six leaves of the signed recursion.
+For a merged role use the pointwise product. Supply a unit row
+at the anchor for every vacant slot. Apply the chain rule by
+omitting one factor at a time, which also works at zero.
+Compare the value and derivatives at each leaf with the short
+product on the original host. Then compare the signed sum at
+every prime and after every shifted reconstruction prefix with
+the integer enumeration. The total, all 25 derivatives and all
+25 weighted pins agree. Twelve pins are negative. All pins
+decode in the dirty output bank with its guards unchanged.
+
+This test composes the leaf calls and derivatives algebraically
+outside the numbered program. Section 477 tests the fully linked
+caller at one prime. These finite checks leave both Lean
+verification and the general machine bound open.
+\endgroup
 \end{document}
