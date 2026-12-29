@@ -1,4 +1,5 @@
-import URMDecisionController
+import URMDecisionSetup
+import URMDirectCarryRelease
 import URMDirectFineResult
 import URMDirectObserve
 import URMDirectSettlementInput
@@ -9,7 +10,7 @@ open Spool.Direct (prefixed)
 open Memory.Frame (marks)
 
 theorem ten_degrees (d t R : ℕ) (two : 2 ≤ R) :
-    455*ceiling d t R + 3 ≤ ceiling (d+10) t R := by
+    482*ceiling d t R + 23 ≤ ceiling (d+10) t R := by
   let e := (d+270)*(t+1)*(Nat.log 2 (t+2)+1)
   have pos : 0 < R := by omega
   have large : 0 < ceiling d t R := by unfold ceiling; positivity
@@ -38,32 +39,45 @@ theorem controlled_named (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     let x := Machine.build t B td.nodeCount (Fintype.card V) xs (marks B) k (request v)
     Sieve.run x 0 0 = (.halt y,j,y.receipt.transfer+y.total+
       Sieve.session (Nat.log 2 m+1+B) p.guard p.program.value) →
+    xs.length ≤ ceiling d t (xs.length+B+2) →
     y.charge (earlier t B td a Q D k v)+j ≤ ceiling d t (xs.length+B+2) →
       ∀ f, ∃ w, controlled t B td.nodeCount (Fintype.card V) m (prefixed t xs f)
           (marks B) k (request v) = some (.halt y,j+2*td.nodeCount,w) ∧
-        w+(j+2*td.nodeCount) ≤ ceiling (d+10) t (xs.length+B+2) := by
-  intro m xs p y x halt bill f
+        preparedWalk t B td.nodeCount (Fintype.card V) m (prefixed t xs f)
+          (Spool.Direct.Setup.word (Fintype.card V)) (marks B) k (request v) =
+            some (.halt y,j+2*td.nodeCount,w+Spool.Direct.Setup.extra t td.nodeCount
+              (Fintype.card V) xs) ∧
+        w+Spool.Direct.Setup.extra t td.nodeCount (Fintype.card V) xs+(j+2*td.nodeCount) ≤ ceiling (d+10) t (xs.length+B+2) := by
+  intro m xs p y x halt size bill f
   let old := earlier t B td a Q D k v
   let cap := y.charge old+j+compatibilityWork t B td a Q D+directCharge t B td a Q D
   have h := through_named valid B a Q D k v j cap halt le_rfl f
   have h₁ := compatibility_le valid B a Q D k v
   have h₂ := direct_le valid B a Q D k v
   have h₃ := control_le valid B a Q D k v
+  have alloc := allocation_le valid B a Q D k v
+  have prep := Spool.Direct.Setup.extra_le valid B a Q D
+  have vertices := dimensions_le B td a Q D
+  have width : vertexLog V ≤ Fintype.card V := Nat.log_le_self _ _
   have room := ten_degrees d t (xs.length+B+2) (by omega)
   let r := through t B td.nodeCount (Fintype.card V) m (prefixed t xs f) (marks B) k (request v)
   change r.1 = .halt y ∧ r.2.1 = j ∧ r.2.2+j ≤ cap at h
-  refine ⟨r.2.2+Spool.Direct.Control.overhead t td,?_,?_⟩
+  refine ⟨r.2.2+Spool.Direct.Control.overhead t td,?_,?_,?_⟩
   · exact (controlled_eq valid B a Q D k v f).trans
+      (by change some (r.1,r.2.1+2*td.nodeCount,_) = _; rw [h.1,h.2.1])
+  · exact (prepared_eq valid B a Q D k v f).trans
       (by change some (r.1,r.2.1+2*td.nodeCount,_) = _; rw [h.1,h.2.1])
   · unfold cap old Account.charge at h
     unfold Account.charge at bill
+    dsimp only [xs] at *
     omega
 
-/-- Reserve the three observations simultaneously, even though
+/-- Reserve setup, reader, writer and controller together, even though
 their individual maxima can occur at different nodes. -/
-def combinedSpace (t B N q m : ℕ) (xs f : List Bool) (c : Tree (t+1)) (i h l j : ℕ) :=
+def combinedSpace (t B N q m : ℕ) (xs f : List Bool) (c : Tree (t+1)) (i h l j u v : ℕ) :=
   let x := prefixed t xs f
-  Spool.Direct.observe t B N q m xs f c i h l + Spool.Direct.settlement t B N q m x +
+  Spool.Direct.Setup.sample t N q xs u v + Spool.Direct.observe t B N q m xs f c i h l +
+    max (Spool.Direct.settlement t B N q m x) (Spool.Direct.run t B N q m x).1.work +
     max (Spool.Direct.Control.room (Spool.Direct.Control.dispatch t B N q m x j).1)
       (Spool.Direct.Control.Fine.sample t B N q m x j)
 
@@ -75,9 +89,10 @@ theorem combined_le (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     let cap := ceiling d t (xs.length+B+2)
     earlier t B td a Q D k v ≤ cap →
     xs.length+CodeGen.Roster.Resident.reserve (t+1) td.nodeCount 0 ≤ cap →
-    ∀ f c i h l j, combinedSpace t B td.nodeCount (Fintype.card V) m xs f c i h l j ≤
+    ∀ f c i h l j u w, combinedSpace t B td.nodeCount (Fintype.card V) m xs f c i h l j u w ≤
       ceiling (d+10) t (xs.length+B+2)+f.length := by
-  intro m xs cap old space f c i h l j
+  intro m xs cap old space f c i h l j u w
+  have setup := Spool.Direct.Setup.sample_le valid B a Q D u w
   have reader := Spool.Direct.observe_named valid B a Q D f c i h l
   have writer := Spool.Direct.settlement_le t B td.nodeCount (Fintype.card V) m (prefixed t xs f)
   have account := (direct_named valid B a Q D k v f).2

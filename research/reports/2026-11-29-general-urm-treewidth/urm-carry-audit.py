@@ -1,0 +1,226 @@
+"""Carry the same seven writer heads from the first arity to release.
+
+Compare loading finished banks on the old free sides with emitting nested
+groups on those heads. The two runs start with identical stale bits. Only
+the second run needs a separate temporary head during field production.
+Reading the plain pile is represented by the resulting free side.
+"""
+from collections import Counter
+from importlib.util import module_from_spec, spec_from_file_location
+from itertools import product
+from pathlib import Path
+from unittest.mock import patch
+
+
+spec = spec_from_file_location("spool", Path(__file__).with_name("urm-spool-audit.py"))
+spool = module_from_spec(spec)
+spec.loader.exec_module(spool)
+
+
+class Head(spool.Stack):
+    """The last byte on either side is closest to the boundary."""
+
+    def __init__(self, meter, seed=b""):
+        super().__init__(meter)
+        self.free = bytearray(seed)
+        self.reused = 0
+
+    def push(self, bit):
+        if self.free:
+            self.free.pop()
+            self.reused += 1
+        super().push(bit)
+
+    def pop(self):
+        bit = super().pop()
+        self.free.append(bit)
+        return bit
+
+    def load(self, cells):
+        # Charge the producer's own bill once, outside this replay of its result.
+        assert not self.cells and cells
+        self.reused += min(len(self.free), len(cells))
+        self.free = self.free[:max(0, len(self.free)-len(cells))]
+        self.cells.extend(cells)
+
+
+def emit(bank, tmp, groups, depth):
+    """Reuse the actual items head through nested enters, seals and exits."""
+    pile, rows, keys, items, acts = bank
+    for tape in bank:
+        assert not tape.cells
+        tape.push(0)
+
+    def visit(group, level):
+        for item in reversed(group):
+            if level:
+                items.push(0)
+                visit(item, level-1)
+                items.header(acts)
+            else:
+                key, seed = item
+                pile.tag(1)
+                for field, dest in ((key, keys), (seed, acts)):
+                    assert not tmp.cells
+                    tmp.push(0)
+                    for bit in field:
+                        if dest is keys:
+                            pile.tag(bit)
+                        tmp.tag(bit)
+                    tmp.pump(dest.tag)
+                rows.push(1)
+            items.push(1)
+
+    visit(groups, depth)
+
+
+class Writer:
+    def __init__(self, seeds, stats):
+        self.stats = stats
+        self.seed = sum(map(len, seeds))
+        self.meter = Counter(writes=1, moves=1)
+        self.heads = [Head(self.meter, s) for s in seeds]
+        self.archive, *self.bank, self.plain = self.heads
+        self.archive.cells.append(0)  # Seed tails start below the initial stop.
+        self.piles = []
+        self.peak = 0
+        self.boundary()
+
+    def free(self):
+        return sum(len(h.free) for h in self.heads)
+
+    def boundary(self):
+        assert all(not h.cells for h in self.heads[1:])
+        a, f, price = len(self.archive.cells), self.free(), sum(self.meter.values())
+        assert 2*a+f <= price+self.seed
+        assert self.peak <= price+a+self.seed
+
+    def close(self, reserve):
+        pile, rows, keys, items, acts = self.bank
+        assert not self.plain.cells
+        start = sum(len(h.cells) for h in self.heads)
+        spent = len(pile.cells)+len(rows.cells)+len(items.cells)
+        dirty = self.free()
+        before = sum(h.reused for h in self.heads)
+        tests = self.meter["tests"]
+        rows.header(keys)
+        items.header(acts)
+        sealed = len(keys.cells)+len(acts.cells)
+        keys.pump(self.archive.tag)
+        first = len(self.archive.cells)
+        acts.pump(self.archive.tag)
+        self.plain.push(0)
+        pile.pump(self.plain.push)
+        live = start+sealed+first+len(self.archive.cells)+len(self.plain.cells)
+        # The grouped route reserves all pre-load free sides. A nested
+        # producer can additionally release cells from its items head.
+        self.peak = max(self.peak, live+max(reserve, dirty))
+        self.stats.update(closes=1, tests=self.meter["tests"]-tests,
+                          reused=sum(h.reused for h in self.heads)-before)
+
+        # A pop keeps the bit. A push overwrites or extends by one.
+        # Thus the extent at the end dominates all intermediate extents.
+        self.piles.append(self.plain.cells[::-1])
+        self.plain.free.extend(self.plain.cells[::-1])
+        self.plain.cells.clear()
+        assert self.free() <= dirty+spent+sealed+len(self.piles[-1])
+        assert len(self.archive.cells)+self.free() <= live+dirty
+        self.boundary()
+
+    def release(self):
+        before = sum(self.meter.values())
+        dirty = self.free()
+        size = len(self.archive.cells)
+        reused = self.plain.reused
+        self.archive.pump(self.plain.push)
+        out = self.plain.cells[::-1]
+        price = sum(self.meter.values())
+        assert price == before+7*len(out)+3 and size == 2*len(out)+1
+        assert self.peak <= price+self.seed
+        extent = self.free()+len(out)
+        assert extent <= dirty+size+len(out) <= before+self.seed
+        self.stats.update(trees=1, writer=price, description=len(out),
+                          release_reused=self.plain.reused-reused)
+        self.stats["max_extent"] = max(self.stats["max_extent"], extent)
+        self.stats["max_bound"] = max(self.stats["max_bound"], self.peak)
+        return out, self.piles, self.meter
+
+
+def compare(tree, mask, stats, expected):
+    seeds = [bytes((j+i) % 2 for j in range(3*i+5)) if mask >> i & 1 else b""
+             for i in range(7)]
+    loaded, nested = (Writer(seeds, counts) for counts in stats)
+    tmp = Head(nested.meter)
+
+    def visit(node):
+        children, groups = node
+        for w in (loaded, nested):
+            w.archive.tag(bool(children))
+            w.archive.tag(len(children) == 2)
+            w.peak = max(w.peak, len(w.archive.cells)+w.free())
+            w.boundary()
+        for child in children:
+            visit(child)
+        before = nested.meter.copy()
+        old, prior = loaded.free(), nested.free()
+        emit(nested.bank, tmp, groups, len(children))
+        loaded.meter.update(nested.meter-before)
+        for dest, src in zip(loaded.bank, nested.bank, strict=True):
+            dest.load(src.cells)
+        assert loaded.free() <= old
+        loaded.close(old)
+        nested.close(prior)
+        assert loaded.archive.cells == nested.archive.cells
+        assert loaded.piles[-1] == nested.piles[-1] and loaded.meter == nested.meter
+        for i, (x, y) in enumerate(zip(loaded.heads, nested.heads, strict=True)):
+            if i == 4:
+                nested.stats["items_differ"] += x.free != y.free
+            else:
+                assert x.free == y.free
+
+    visit(tree)
+    grouped = loaded.release()
+    actual = nested.release()
+    assert grouped == actual == expected
+    assert not tmp.cells
+    nested.stats["max_temporary"] = max(nested.stats["max_temporary"], len(tmp.free))
+
+
+def synthetic():
+    stats = Counter(), Counter()
+    leaf = ([], [])
+    for sizes in product(range(4), repeat=3):
+        groups = [[(bytes([j % 2])*i, bytes([i % 2])*j) for i in range(n)]
+                  for j, n in enumerate(sizes)]
+        tree = ([leaf, ([leaf], groups)], [[], groups[:1], groups[1:], []])
+        expected = spool.spool(tree, b"")
+        for mask in range(128):
+            compare(tree, mask, stats, expected)
+    assert stats[0]["trees"] == 8192 and stats[0]["closes"] == 32768
+    assert stats[1]["items_differ"]
+    print("Synthetic loaded and nested", *stats)
+
+
+def main():
+    stats = Counter(), Counter()
+    original = spool.compare
+
+    def check(tree, tail, totals, expected):
+        original(tree, tail, totals, expected)
+        reference = spool.spool(tree, b"")
+        assert reference[:2] == expected
+        compare(tree, 0, stats, reference)
+
+    with patch.object(spool, "compare", check):
+        totals = spool.replay(True)
+    for counts in stats:
+        assert (counts["trees"], counts["closes"], counts["tests"]) == (13, 129, 237808)
+        assert counts["writer"] == totals["work"] == 5287671
+        assert counts["description"] == 152043 and counts["release_reused"]
+    assert stats[1]["items_differ"] == 80
+    print("Producer loaded and nested", *stats)
+
+
+if __name__ == "__main__":
+    synthetic()
+    main()

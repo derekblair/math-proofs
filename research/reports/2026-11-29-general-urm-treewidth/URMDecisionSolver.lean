@@ -63,11 +63,18 @@ theorem decision_solver :
             (∀ f, ∃ w, controlled t B td.nodeCount (Fintype.card V) m
                 (Spool.Direct.prefixed t xs f) (marks B) (sizeBits m k) (request v) =
                   some (.halt (ask v),j+2*td.nodeCount,w) ∧
-              w+(j+2*td.nodeCount) ≤ ceiling degree t (xs.length+B+2)) ∧
+              preparedWalk t B td.nodeCount (Fintype.card V) m (Spool.Direct.prefixed t xs f)
+                (Spool.Direct.Setup.word (Fintype.card V)) (marks B) (sizeBits m k) (request v) =
+                  some (.halt (ask v),j+2*td.nodeCount,w+Spool.Direct.Setup.extra t td.nodeCount
+                    (Fintype.card V) xs) ∧
+              w+Spool.Direct.Setup.extra t td.nodeCount (Fintype.card V) xs+
+                (j+2*td.nodeCount) ≤ ceiling degree t (xs.length+B+2)) ∧
             (∀ f, Spool.Direct.Control.Fine.agrees t B td.nodeCount (Fintype.card V) m
               (Spool.Direct.prefixed t xs f)) ∧
-            (∀ f c i h l u,
-              combinedSpace t B td.nodeCount (Fintype.card V) m xs f c i h l u ≤
+            (∀ f g, Spool.Direct.Carry.replay t B td.nodeCount (Fintype.card V) m
+              (Spool.Direct.prefixed t xs f) g) ∧
+            (∀ f c i h l u r s,
+              combinedSpace t B td.nodeCount (Fintype.card V) m xs f c i h l u r s ≤
                 ceiling degree t (xs.length+B+2)+f.length)) ∧
         (y.live = false ↔ ∀ u, ¬ (uniqueAt G a u).Nonempty) ∧
         (y.live = true →
@@ -139,8 +146,11 @@ theorem decision_solver :
       scheduled_le t B td a Q D (sizeBits m k) v,
       direct_named valid B a Q D (sizeBits m k) v,
       cost,through_named valid B a Q D (sizeBits m k) v j _ (Sieve.exact_run paid) cost,
-      controlled_named valid B a Q D (sizeBits m k) v j d (Sieve.exact_run paid) base,
+      controlled_named valid B a Q D (sizeBits m k) v j d (Sieve.exact_run paid)
+        ((Nat.le_add_right _ _).trans storage) base,
       Spool.Direct.Control.Fine.agrees_named valid B a Q D,
+      fun f g => Spool.Direct.Carry.replay_input t B td.nodeCount (Fintype.card V) m
+        (Spool.Direct.prefixed t xs f) g,
       combined_le valid B a Q D (sizeBits m k) v d old storage⟩
   · obtain ⟨ok,best,counts,z,seen,inv⟩ := yes live
     refine ⟨ok,best,counts,z,fun v => ?_,inv⟩
