@@ -4694,11 +4694,84 @@ $513K+32+4f+g$. The [solver](URMDecisionSolver.lean) still
 uses ten additional degrees before external free lengths,
 including a separate $F_0$ for dirty writer heads.
 
+### Alternating quotients before either walk (PARTIAL, Lean UNVERIFIED)
+
+Use one [input tape](URMHeaderInput.lean) with live part
+$1^q0\,1^t0\,x$. Write $L=|x|$ and use $f,h,u,g$ for
+the old free lengths on that tape, a spare, a parity stack
+and the saved bank head. The first [division](URMHeaderPass.lean)
+consumes $1^q0$ and writes $1^{\lfloor q/2\rfloor}0$ onto
+the spare. Save the low bit. If the quotient starts with
+one, [toggle the direction](URMHeaderPath.lean) and repeat.
+If it starts with zero, pop the stop and finish. Thus even
+zero contributes one digit. The [termination proof](URMHeaderLoop.lean)
+uses leading ones, which strictly decrease on each exchange.
+The [machine](URMHeaderRoute.lean) tests only the next bit.
+
+The [induction](URMHeaderReuse.lean) allows both heads to
+carry arbitrary suffixes. Reading a field of $n$ ones through
+the delimiter vacates $n+1$ cells above its suffix. This
+covers the following pass's destination needs. Hence the
+initial input extent is unchanged and the first quotient
+sets the spare capacity before reversal. The [saved digits](URMHeaderDigits.lean)
+are in reverse of their little-endian order. [Turn](URMHeaderWord.lean)
+them onto the spent spare head. The resulting word and the
+still-prefixed input are the actual heads for the endpoint
+fork and slot split.
+
+Let $v=1+\lfloor\log_2 q\rfloor$ with $v=1$ at zero, and
+$q_i=\lfloor q/2^i\rfloor$. With $w$ set bits, summing
+$q_i=2q_{i+1}+(q_i\bmod2)$ gives $\sum_{i<v}q_i=2q-w$.
+The stop push, parity push and peek add five per pass.
+The [conversion bill](URMHeaderCost.lean) including the last pop is
+$$
+\sum_{i<v}(3(q_i+1)+2q_{i+1}+5)+2+5v+1
+=8q-5w+13v+3\le21q+16.
+$$
+Put $H=\max(h,\lfloor q/2\rfloor+1,v)$ and $U'=\max(u,v)$.
+Every [reachable prefix](URMHeaderPrefix.lean) fits the
+[three-tape peak](URMHeaderPeak.lean) $L+b+q+1+f+H+U'$.
+The [two clocks](URMHeaderClocks.lean) add $3b+3v$. The
+input free length is now $a=b+q+1+f$.
+
+The [allocator](URMPreorderStop.lean) can run to the first
+empty return. Each [prefix visit](URMPreorderVisits.lean)
+has a full header. Every dispatch consumes at least two bits.
+The [expanded controller](URMDirectFineStop.lean) stops in
+a terminal phase. Nine times the unread length plus the
+return-stack length and a phase offset decreases strictly
+until then. The offsets for descent, scanning, return,
+recovery and the two word phases are $1,1,2,2,6,5$.
+The [return](URMDirectFineExecute.lean) agrees with the
+previous observation. Neither [scan](URMHeaderScan.lean)
+needs $N$. The [linker](URMHeaderLink.lean) still does.
+
+[Retain](URMHeaderFiles.lean) all the scratch of the split
+and the fork, including the three original tapes, while
+the allocator runs. Its input head is shared. The last turn
+attains the [setup peak](URMHeaderBound.lean)
+$$
+P+Y+D+\max(X+a,Y)+\max(g,rP)+3b+H+U'+3v.
+$$
+Including registers gives at most
+$L+4b+6(q+1)+2A+F+f+h+u+g\le14K+6+f+h+u+g$.
+[Adding](URMDecisionHeaderSpace.lean) the earlier observations
+from free length $q+1+f$ gives $500K+30+2f+h+u+g$.
+The [two walks](URMDecisionHeaderPrice.lean) retain the
+answer and dispatch count. Since $N+q\le K$, their bills
+each fit
+$$
+455K+7K+N+10K+1+21q+16+18(K+1)+3 \le 511K+38.
+$$
+Each extra degree multiplies $K$ by at least eight, and $K\ge64$.
+Thus [three degrees](URMDecisionHeaderDegree.lean) suffice
+for [this route](URMDecisionHeader.lean) before external
+free lengths. The joint statement retains ten for all routes.
+
 The sweep still uses supplied tables. Direct production assumes
-typed dimensions and layouts and two marker sources. Generating
-them from an external encoding, routing successive quotient
-tapes, implementing grouped decoders, bank comparisons and
-switches, scheduling their wires,
+typed dimensions and layouts. The new encoding requires correctly
+formed unary fields, separate weight-width marks and query data.
+The grouped decoders, bank comparisons and switches, wire scheduling,
 typed labels and their stack, other slot and word decoding,
 endpoint lists, trial continuations and some copy routing remain
 open. Global peak storage still needs
@@ -4853,6 +4926,33 @@ The description and program lengths, answers, probes and
 rejections agreed again. These checks reuse earlier circuits
 and the interpreter. The last row sums separate observations.
 It counts the input at three pauses and excludes other storage.
+
+The [single-file replay](urm-header-audit.py) ran 23,136
+cases through 4,097 vertices, with 1,344 zero counts and 22,779
+cases with stale cells. It checked the cost including Hamming
+weight, the two suffixes, both clocks and the three-head peak.
+The 76,560 passes made 53,424 direction changes, 984,192 reads
+and 584,208 pushes including 424,168 overwrites. There were
+17,088 words with stale cells beneath them. The loop cost
+4,243,824 units and the turn 405,936. The peak was 6,180.
+
+| Single-file setup | 13 fixtures | 9 named builds |
+|---|---:|---:|
+| Passes and role changes | 29 and 16 | 20 and 11 |
+| Conversion plus clock | 636 + 561 | 434 + 387 |
+| Delivery through the turn | 22,316 | 10,301 |
+| Setup units | 23,513 | 11,122 |
+| Conversion peak | 264 | 155 |
+| Allocator peak | 389 | 229 |
+| Retained setup tapes | 413 | 250 |
+| Retained tapes plus registers | 461 | 284 |
+| Sum at separate pauses including shared heads repeatedly | 980 | 585 |
+
+The revised first total gives 8,065,437,533 overall. The
+nine builds again gave 624 expanded steps, with 140 interpreter
+transitions across the 26 requests. Eleven round trips, forty
+probes and four rejections agreed with enumeration. These checks
+reuse the grouped circuits and interpreter.
 
 The [head replay](urm-reload-audit.py) exercised 5,760 synthetic
 forks and 66,382 producer forks on 570 sources. The latter used
