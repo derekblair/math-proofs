@@ -529,6 +529,7 @@ import HasseProbeCuts
 import HasseGapBatch
 import HasseProbeBatch
 import HassePacketSelection
+import HasseOrderedSelection
 import HasseProbeCompletion
 import HasseLaterProbes
 import HasseInteriorPackets
@@ -1056,6 +1057,7 @@ open Lean
     `HasseGapBatch,
     `HasseProbeBatch,
     `HassePacketSelection,
+    `HasseOrderedSelection,
     `HasseProbeCompletion,
     `HasseLaterProbes,
     `HasseInteriorPackets,
@@ -5506,3 +5508,4 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.split_at
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.segment_spec
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.restart
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets.removeOrdered_spec

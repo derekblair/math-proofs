@@ -72,7 +72,8 @@ import HasseCanonicalRuns
 import HasseFinalLedger
 import HasseProbeCuts
 import HasseProbeBits
-import HasseLaterProbes
+import HasseProbeResume
+import HasseOrderedSelection
 import HasseUnitPacketRun
 import HasseMiddleProbes
 import HasseGapFrequency
@@ -2793,6 +2794,45 @@ def squarePartition (I : Input) : IO (ℕ × Issued.Ranges) := do
   return (stop,spans)
 
 open DivisionGaps.ProbeBatch in
+/-- Start after the four completed later probes. Check every possible
+restart point by removing one whole interval at a time. A second pass
+takes all the remaining probes in one request. Neither pass is a
+receipt for individual bit tests. -/
+def reportProbeResume (terms stop : ℕ) (cuts : Issued.Ranges)
+    (rows : List GapPackets.Receipt) : IO Unit := do
+  let some prior := GapPackets.removeOrdered 793 rows (ranges (later 4))
+    | throw <| IO.userError "missing previous probes"
+  let some finalRows := GapPackets.removeOrdered 793 prior (ranges (segment 4 147))
+    | throw <| IO.userError "incomplete sample probe schedule"
+  let take := fun ps => (GapPackets.removeOrdered 793 prior (ranges ps)).isSome
+  if take [5] || take [6,6] || take [7,6] ||
+      (GapPackets.removeOrdered 923 prior (ranges [6])).isSome then
+    throw <| IO.userError "invalid ordered selection accepted"
+  let mut remaining := prior
+  let mut spans := cuts.filter fun r => !(ranges (later 4)).contains r
+  let initial := Issued.volume spans
+  unless prior.map Prod.fst == spans && spans.length == 976 do
+    throw <| IO.userError "wrong sample restart point"
+  let mut extra := 0
+  for j in [4:147] do
+    let p := number j
+    let selected := ranges [p]
+    let some kept := GapPackets.removeOrdered 793 remaining selected
+      | throw <| IO.userError s!"missing sample probe {p}"
+    let some size := Issued.count stop (DivisionGaps.ProbeBatch.schedule [p])
+      | throw <| IO.userError s!"bad sample slices at {p}"
+    spans := spans.filter fun r => !selected.contains r
+    extra := extra + size
+    let left := Issued.volume spans
+    unless size == Issued.volume selected && kept.map Prod.fst == spans &&
+        spans.length+j+1 == 980 && extra+left == initial do
+      throw <| IO.userError s!"wrong residual at probe {p}"
+    IO.println s!"PairedProbeResume {terms} {j} {p} {size} {extra} {spans.length} {left}."
+    remaining := kept
+  unless finalRows.map Prod.fst == remaining.map Prod.fst && remaining.length == 833 do
+    throw <| IO.userError "sample probe removals disagree"
+
+open DivisionGaps.ProbeBatch in
 /-- These are alternative selections from one grouped table. None
 of them is evidence that the bit checker ran. A wrong word, clipped
 endpoint and already removed first probe must all fail. -/
@@ -2856,6 +2896,7 @@ def reportUnitSlices (I : Input) (terms depth : ℕ) (keys : List ℕ) (changes 
   unless u.acc.steps == stop && expected.length == 980 && output.length == expected.length do
     throw <| IO.userError "incomplete sample gap traversal"
   reportProbeBatches terms stop cuts receipts
+  reportProbeResume terms stop cuts receipts
   for ((counts,words),pair) in output.zip expected do
     let (a,b) := pair.1.1
     unless counts == pair do

@@ -109,3 +109,25 @@ def batches(full):
             size = sum(b-a for a, b in selected)
             left = sum(b-a for a, b in kept)
             yield f"PairedProbeBatch {terms} {n} {size} {len(kept)} {left}."
+
+
+def restarts(full):
+    """Consume the sample gaps in time order, using their exact cropped bands."""
+    from check_sample_order import coalesce, expected
+
+    rows = list(expected())
+    assert len(rows) == 980
+    pending = [(a, b, parts) for a, b, tag, _, parts in rows if tag == "sample-interior"]
+    assert len(pending) == 147
+    for terms in ([2, 49] if full else [2]):
+        left = sum(b-a for a, b, *_ in rows)
+        extra = 0
+        for j, (a, b, pieces) in enumerate(pending):
+            p = 4*(j//3)+1+j%3
+            assert (a, b) == address(p)[:2] and coalesce(pieces) == [(1, [(793, b-a)])]
+            left -= b-a
+            if j >= 4:
+                extra += b-a
+                yield f"PairedProbeResume {terms} {j} {p} {b-a} {extra} {979-j} {left}."
+        assert extra == 225459276351745486
+        assert left == sum(b-a for a, b, tag, *_ in rows if tag != "sample-interior")

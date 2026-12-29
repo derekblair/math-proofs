@@ -2390,6 +2390,22 @@ class ReceiptTests(TestCase):
                 with self.assertRaises(ValueError):
                     check("\n".join(bad), full=full)
 
+    def test_probe_resume(self):
+        from check_probe_slices import restarts
+        check = driver["check_probe_resume"]
+        for full in (False, True):
+            lines = list(restarts(full))
+            check("\n".join(lines), full=full)
+            self.assertIn(" 4 6 1572565427291643 1572565427291643 975 ", lines[0])
+            self.assertIn(" 5 7 2154985675866016 3727551103157659 974 ", lines[1])
+            self.assertIn(" 225459276351745486 833 ", lines[-1])
+            for bad in (lines[1:], lines+[lines[0]], [lines[1], lines[0], *lines[2:]],
+                        [lines[0], *lines[:1], *lines[2:]],
+                        [lines[0].replace(" 975 ", " 976 "), *lines[1:]],
+                        [*lines[:-1], lines[-1].replace(" 195 ", " 194 ")]):
+                with self.assertRaises(ValueError):
+                    check("\n".join(bad), full=full)
+
     def test_probe_schedule_cli(self):
         # Inspect the real requests without executing or printing any bit tests.
         path = str(Path(__file__).with_name("check_div_gaps.py"))
