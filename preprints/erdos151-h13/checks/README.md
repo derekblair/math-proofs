@@ -1667,4 +1667,27 @@ OMP_NUM_THREADS=1 "$scratch/restore" < "$scratch/inner.in" > "$scratch/inner.tab
 python3 -IB window95.py "$scratch/inner.log"
 ```
 
-[seeds95.py](seeds95.py) supplies the inputs in dependency order. [restore94.cpp](restore94.cpp) distinguishes an empty completed stage from a missing one. [window95.py](window95.py) compares ten minimum-score lists against the Lean definitions and checks the nine inner stages against the recorded counts and digest. The inner run emits diagnostics on stderr and no order-25 tables. The complete input also contains the outer 25/68 search. That search remains incomplete and is unnecessary for the exclusions above. See the [verification record](../../../VERIFY-179.md#tranche-95-2026-12-28).
+[seeds95.py](seeds95.py) supplies the inputs in dependency order. [restore94.cpp](restore94.cpp) distinguishes an empty completed stage from a missing one. [window95.py](window95.py) compares ten minimum-score lists against the Lean definitions and checks the nine inner stages against the recorded counts and digest. An independent pass on the unique 13/15 input finds 429 independent subsets, including 60 fives. No three rows of total size six pass even the pair test. The inner run emits diagnostics on stderr and no order-25 tables. The complete input also contains the outer 25/68 search. That search remains incomplete and is unnecessary for the exclusions above. See the [verification record](../../../VERIFY-179.md#tranche-95-2026-12-28).
+
+### Controls and the 17-vertex inputs at 25/68
+
+For a 130-edge graph the eight rows must contain 130 − 68 − 8 = 54 entries. Use the same lower limit as in §755. The default mode of [spokes94.cpp](spokes94.cpp) retains the 67-edge check. Run with `--68` for these 68-edge inputs. Use the same scratch directory, restoration binary and signatures binary as above.
+
+```sh
+export OMP_NUM_THREADS=3
+c++ -std=c++17 -O3 -march=native -Wall -Wextra -fopenmp spokes94.cpp -o "$scratch/spokes"
+python3 -IB cover95.py --control > "$scratch/control"
+"$scratch/spokes" --68 < "$scratch/control" > "$scratch/control.out" 2> "$scratch/control.log"
+python3 -IB cover95.py --check-control "$scratch/control" "$scratch/control.out" "$scratch/control.log"
+python3 -IB seeds95.py --only17 > "$scratch/part.in"
+"$scratch/restore" < "$scratch/part.in" > "$scratch/part.tables" 2> "$scratch/part.log"
+"$scratch/spokes" --68 < "$scratch/part.tables" > "$scratch/part.out" 2> "$scratch/part.counts"
+python3 -IB cover95.py --sample "$scratch/part.tables" "$scratch/part.out" "$scratch/part.counts"
+"$scratch/signatures66" --only17 < "$scratch/part.tables" > "$scratch/maxima"
+python3 -IB branch17.py "$scratch/part.in" "$scratch/part.log" "$scratch/part.tables" \
+    "$scratch/part.out" "$scratch/part.counts" "$scratch/maxima"
+```
+
+[cover95.py](cover95.py) takes every 68-edge cut at degree eight in every legal one-edge addition to the reference graph. The engine recovers all 120 original row lists. The search gives 822 enlarged lists and 1,860 actual lists on these controls. The check tests independent subsets directly on the accepted rows and verifies the spanning maps on all 420 lists at 130 edges. The other lists have 131 or 132 edges.
+
+In the three branches on 17 vertices, 17/24 gives no input. The other two give 1,994 and 511 tables. No packing meets the length and pair tests. [signatures66.cpp](signatures66.cpp) with `--only17` independently enumerates all independent subsets, keeping all maximal rows regardless of length. It bounds the size of a family of distinct rows with disjoint missed-seven signatures. When this alone does not give a bound below eight, or a signature is empty, it also requires pair unions of size at least nine. Such unions always prevent repetitions. The resulting upper bounds are five, six and seven on 1,494, 979 and 32 tables. [branch17.py](branch17.py) checks the restricted inputs, branch counts, digest and ordering of the 2,505 tables and the two outputs. This rules out these branches for a 130-edge graph. The ten other branches are open.

@@ -9,11 +9,29 @@ import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from seeds95 import JOBS, branches
+from seeds95 import JOBS, branches, tables
+from floor_extensions import independent_sets
 from cut66 import FAMILY
 
 
+def empty17():
+    # On the unique 13/15 input, a five missed by two rows would
+    # extend to an independent seven. Allow equal rows and the empty row.
+    g, = tables(13, 15)
+    sets = independent_sets(g, 6)
+    assert list(map(len, sets)) == [1, 13, 63, 142, 150, 60, 0]
+    tags = [[sum(1 << k for k, five in enumerate(sets[5]) if not row & five)
+             for row in group] for group in sets]
+    for a in range(3):
+        for b in range(a, (6-a)//2+1):
+            for x in tags[a]:
+                for y in tags[b]:
+                    if not x & y:
+                        assert all(z & (x | y) for z in tags[6-a-b])
+
+
 def check(path):
+    empty17()
     names = ['first17', 'first18', 'inner', 'atMinimum', 'next25', 'next26',
              'middle33', 'middle34', 'middle', 'outer']
     sizes = [45, 375, 1588, 0, 2, 30, 8652, 160573, 172534]

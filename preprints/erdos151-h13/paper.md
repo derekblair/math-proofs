@@ -8409,7 +8409,9 @@ The inner stages use the same score and restoration rule, with coefficient in th
 | 18 | 34 | 160,573 | 3 |
 | 19 | 40 | 172,534 | 5 |
 
-No exclusion from a complete 25/68 enumeration is used below.
+On inputs 17/25 and 17/26 respectively, 48,864 and 2,398,839 lists give 16,112 and 6,796 minimum roots. Renumbering leaves 1,994 and 511 tables. At 130 edges the eight rows need 130 − 68 − 8 = 54 entries. No table admits eight enlarged rows passing the length and pair tests of §755. A second search drops the length test. It bounds the packing size by five, six and seven on 1,494, 979 and 32 tables respectively.
+
+As a control all 120 such cuts on the thirteen one-edge additions to the reference graph recover their original rows. This leaves ten branches at 25/68 to investigate. The profile exclusions below do not depend on completing this search.
 
 ---
 # Five blanks at forty incidences

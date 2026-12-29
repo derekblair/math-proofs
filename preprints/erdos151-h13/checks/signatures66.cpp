@@ -119,7 +119,7 @@ struct Search {
 
     unsigned empty = 0, distinct = 0;
 
-    void run(std::string digits) {
+    void run(std::string digits, unsigned edges=66) {
         std::replace(digits.begin(), digits.end(), ',', ' ');
         std::istringstream input(digits);
         unsigned mass = 0;
@@ -129,7 +129,7 @@ struct Search {
             mass += __builtin_popcount(row);
         }
         input >> std::ws;
-        assert(input.eof() && mass == 132);
+        assert(input.eof() && mass == 2*edges);
         for (unsigned i = 0; i < adj.size(); ++i)
             for (unsigned j = 0; j < adj.size(); ++j)
                 if (adj[i] & (1u << j))
@@ -172,11 +172,31 @@ struct Search {
                 }
         best = 0;
         search(full, 0, false);
-        if (best >= 8) search(full, 0, true);
+        if (edges == 66 && best >= 8) search(full, 0, true);
     }
 };
 
+// Independent upper bound on every output from a 17-vertex core.
+// Here the pair-union condition rules out repeats even when a
+// signature is empty. Use all maximal sizes, with no length budget.
+int check17() {
+    std::map<unsigned,unsigned> maxima;
+    unsigned n = 0;
+    for (std::string line; std::getline(std::cin, line); ) {
+        Search s;
+        s.run(line, 68);
+        ++maxima[s.best];
+        ++n;
+    }
+    assert(std::cin.eof() && n == 2505);
+    for (auto [size,count] : maxima)
+        std::cout << "packing bound " << size << " tables " << count << std::endl;
+    assert(maxima.rbegin()->first < 8);
+    return 0;
+}
+
 int main(int argc, char** argv) {
+    if (argc == 2 && std::string(argv[1]) == "--only17") return check17();
     std::map<unsigned, unsigned> histogram, exceptions, combined, unions, costs;
     unsigned count = 0;
     std::uint64_t tested = 0;
