@@ -12405,6 +12405,10 @@ open HasseJump.Clique HasseTreedepth Param
 #print axioms HasseJump.Clique.Search.Coded.origin
 #check HasseJump.Clique.Search.Cuts.Drawing.join_shape
 #print axioms HasseJump.Clique.Search.Cuts.Drawing.join_shape
+#check HasseJump.Clique.Search.Cuts.Numeric.filtered
+#print axioms HasseJump.Clique.Search.Cuts.Numeric.filtered
+#check HasseJump.Clique.Search.Cuts.Numeric.pts_least
+#print axioms HasseJump.Clique.Search.Cuts.Numeric.pts_least
 #check HasseJump.Clique.Search.Cuts.Numeric.faithful
 #print axioms HasseJump.Clique.Search.Cuts.Numeric.faithful
 #check HasseJump.Clique.Search.Cuts.Numeric.profile
@@ -12591,6 +12595,16 @@ open HasseJump.Clique HasseTreedepth Param
 #print axioms HasseJump.Clique.Search.Exterior.pts_trial
 #check HasseJump.Clique.Search.Exterior.trial_time
 #print axioms HasseJump.Clique.Search.Exterior.trial_time
+#check HasseJump.Clique.Search.Exterior.Screen.rounds
+#print axioms HasseJump.Clique.Search.Exterior.Screen.rounds
+#check HasseJump.Clique.Search.Exterior.Screen.test
+#print axioms HasseJump.Clique.Search.Exterior.Screen.test
+#check HasseJump.Clique.Search.Exterior.Screen.sound
+#print axioms HasseJump.Clique.Search.Exterior.Screen.sound
+#check HasseJump.Clique.Search.Exterior.Screen.stored
+#print axioms HasseJump.Clique.Search.Exterior.Screen.stored
+#check HasseJump.Clique.Search.Exterior.Screen.test_iff
+#print axioms HasseJump.Clique.Search.Exterior.Screen.test_iff
 #check HasseJump.Clique.Search.Exterior.effort
 #print axioms HasseJump.Clique.Search.Exterior.effort
 #check HasseJump.Clique.Search.Exterior.time
@@ -12599,6 +12613,18 @@ open HasseJump.Clique HasseTreedepth Param
 #print axioms HasseJump.Clique.Search.Exterior.problem
 #check HasseJump.Clique.Search.Exterior.fpt
 #print axioms HasseJump.Clique.Search.Exterior.fpt
+#check HasseJump.Clique.Search.Exterior.Screen.viable
+#print axioms HasseJump.Clique.Search.Exterior.Screen.viable
+#check HasseJump.Clique.Search.Exterior.Screen.viable_iff
+#print axioms HasseJump.Clique.Search.Exterior.Screen.viable_iff
+#check HasseJump.Clique.Search.Exterior.Screen.estimate
+#print axioms HasseJump.Clique.Search.Exterior.Screen.estimate
+#check HasseJump.Clique.Search.Exterior.Screen.zero_iff
+#print axioms HasseJump.Clique.Search.Exterior.Screen.zero_iff
+#check HasseJump.Clique.Search.Exterior.Screen.bounds
+#print axioms HasseJump.Clique.Search.Exterior.Screen.bounds
+#check HasseJump.Clique.Search.Exterior.Screen.positive
+#print axioms HasseJump.Clique.Search.Exterior.Screen.positive
 #check HasseJump.Clique.Search.Exterior.mask
 #print axioms HasseJump.Clique.Search.Exterior.mask
 #check HasseJump.Clique.Search.Exterior.allSets
@@ -12699,6 +12725,14 @@ open HasseJump.Clique HasseTreedepth Param
 #print axioms HasseJump.Clique.Search.Exterior.Layouts.reports
 #check HasseJump.Clique.Search.Exterior.Orders.reports
 #print axioms HasseJump.Clique.Search.Exterior.Orders.reports
+#check HasseJump.Clique.Search.Exterior.Screen.size
+#print axioms HasseJump.Clique.Search.Exterior.Screen.size
+#check HasseJump.Clique.Search.Exterior.Screen.pts_test
+#print axioms HasseJump.Clique.Search.Exterior.Screen.pts_test
+#check HasseJump.Clique.Search.Exterior.Screen.pts_estimate
+#print axioms HasseJump.Clique.Search.Exterior.Screen.pts_estimate
+#check HasseJump.Clique.Search.Exterior.Screen.criterion
+#print axioms HasseJump.Clique.Search.Exterior.Screen.criterion
 #check HasseJump.Clique.Search.Exterior.natural
 #print axioms HasseJump.Clique.Search.Exterior.natural
 #check HasseJump.Clique.Search.Exterior.pts_natural
@@ -12713,6 +12747,22 @@ open HasseJump.Clique HasseTreedepth Param
 #print axioms HasseJump.Clique.Search.Exterior.tail_search
 #check HasseJump.Clique.Search.Exterior.separation
 #print axioms HasseJump.Clique.Search.Exterior.separation
+#check HasseJump.Clique.Search.Exterior.Screen.redirect
+#print axioms HasseJump.Clique.Search.Exterior.Screen.redirect
+#check HasseJump.Clique.Search.Exterior.Screen.restore
+#print axioms HasseJump.Clique.Search.Exterior.Screen.restore
+#check HasseJump.Clique.Search.Exterior.Screen.recover
+#print axioms HasseJump.Clique.Search.Exterior.Screen.recover
+#check HasseJump.Clique.Search.Exterior.Screen.palette
+#print axioms HasseJump.Clique.Search.Exterior.Screen.palette
+#check HasseJump.Clique.Search.Exterior.Screen.small
+#print axioms HasseJump.Clique.Search.Exterior.Screen.small
+#check HasseJump.Clique.Search.Exterior.Screen.cost
+#print axioms HasseJump.Clique.Search.Exterior.Screen.cost
+#check HasseJump.Clique.Search.Exterior.Screen.guarded
+#print axioms HasseJump.Clique.Search.Exterior.Screen.guarded
+#check HasseJump.Clique.Search.Exterior.Screen.by_estimate
+#print axioms HasseJump.Clique.Search.Exterior.Screen.by_estimate
 #check HasseJump.Clique.Search.Exterior.span
 #print axioms HasseJump.Clique.Search.Exterior.span
 #check HasseJump.Clique.Search.Exterior.short_edge
@@ -12741,6 +12791,13 @@ open HasseJump.Clique HasseTreedepth Param
 example (p : Poset) (d : Bool) (D : List (List ℕ)) (k : ℕ) :
     Search.Exterior.wins d p D k = true ↔ Search.Exterior.AdmitsOn d p D k :=
   Search.Exterior.wins_iff d p D k
+
+example (d : Bool) (M : CostModel) : PTS M (Search.Exterior.Screen.estimate d) :=
+  Search.Exterior.Screen.pts_estimate d
+
+example (d : Bool) (M : CostModel) :
+    Slots.Syntax.Within M (Search.Exterior.Screen.cost d) (Search.Exterior.solve d) :=
+  Search.Exterior.Screen.guarded d M
 
 example (q : Search.Exterior.Input) (d : Bool) :
     (Search.Exterior.solve d q).2.2 = [] ↔ ¬ ∃ k, Search.Exterior.AdmitsOn d q.1 q.2 k :=
@@ -12784,7 +12841,10 @@ example (d : Bool) (m : ℕ) (pos : 0 < m) :
 
 #eval show IO Unit from do
   let p := Search.Parts.chain 0
-  unless Search.Exterior.trial true p [[]] 1 == [[(0,0,0)]] &&
+  unless Search.Exterior.Screen.estimate true (p,[[]]) == 1 &&
+      Search.Exterior.Screen.estimate false (p,[]) == 0 &&
+      Search.Exterior.Screen.estimate true (Search.Parts.chain 2,[[0],[1],[0,1]]) == 2 &&
+      Search.Exterior.trial true p [[]] 1 == [[(0,0,0)]] &&
       Search.Exterior.trial false p [] 1 == [] &&
       (Search.Exterior.intervals 4 (List.range 4)).length == 25 &&
       Search.Coded.leaves (Slots.Syntax.named Search.Saturated.Pentagon.base) == List.range 5 do
@@ -15130,5 +15190,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1026 || decls == 0 then throwError "Expected 1026 project modules, found {mods}"
+  if mods != 1030 || decls == 0 then throwError "Expected 1030 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
