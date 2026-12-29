@@ -530,6 +530,7 @@ import HasseGapBatch
 import HasseProbeBatch
 import HassePacketSelection
 import HasseOrderedSelection
+import HasseSelectionOrder
 import HasseProbeCompletion
 import HasseLaterProbes
 import HasseInteriorPackets
@@ -539,6 +540,7 @@ import HasseCanonicalRuns
 import HasseFiveInteriors
 import HasseProbeResume
 import HasseProbeLedger
+import HasseProbeActions
 import HasseFinalCompletion
 import HasseFinalActions
 import HasseFinalLedger
@@ -1060,6 +1062,7 @@ open Lean
     `HasseProbeBatch,
     `HassePacketSelection,
     `HasseOrderedSelection,
+    `HasseSelectionOrder,
     `HasseProbeCompletion,
     `HasseLaterProbes,
     `HasseInteriorPackets,
@@ -1069,6 +1072,7 @@ open Lean
     `HasseFiveInteriors,
     `HasseProbeResume,
     `HasseProbeLedger,
+    `HasseProbeActions,
     `HasseFinalCompletion,
     `HasseFinalActions,
     `HasseFinalLedger,
@@ -5521,3 +5525,7 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Probes.sliceNumber_eq
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Probes.direct_hit
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Probes.direct_spec
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets.request_order
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets.removeOrdered_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.ownership
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.compiled
