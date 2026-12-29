@@ -1,4 +1,5 @@
 import MathProofs.Erdos151.RamseyCuts129
+import MathProofs.Erdos151.RamseyWindow94
 import MathProofs.Erdos151.RamseyShared94
 import MathProofs.Erdos151.RamseyForty94
 
@@ -16,6 +17,7 @@ def Cuts94 (A : SimpleGraph Point) : Prop :=
   4 + 7*(univ.filter fun x => (neighborsIn A univ x).card = 5).card +
       2*(sixes A).card ≤ (univ.filter (cut67 A univ)).card ∧
   ∀ x, cut67 A univ x →
+    Window94.Minimum A (dual A univ x) 6 Window94.outer ∧
     (∑ y ∈ neighborsIn A univ x, loss A y) = 2 ∧
       6 ≤ ((neighborsIn A univ x).filter fun y => (neighborsIn A univ y).card = 8).card
 
@@ -27,7 +29,9 @@ theorem cuts94 {A : SimpleGraph Point} (h : Thin A univ 8) (m : mass A univ = 25
   have eq := around h x
   have split := h.mass_split (mem_univ x)
   have total : (∑ y ∈ neighborsIn A univ x, loss A y) = 2 := by omega
-  refine ⟨total,?_⟩
+  have size := dual_size (G := A) (S := univ) (mem_univ x)
+  rw [card_univ,Fintype.card_fin] at size
+  refine ⟨Window94.at67 (h.away (mem_univ x)) (by omega) c,total,?_⟩
   have upper := sum_le_sum (s := neighborsIn A univ x) fun y _ =>
     (show 1 ≤ loss A y + (if (neighborsIn A univ y).card = 8 then 1 else 0) by
       have := h.deg (mem_univ y)

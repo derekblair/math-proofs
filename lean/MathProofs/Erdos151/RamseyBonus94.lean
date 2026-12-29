@@ -28,7 +28,7 @@ theorem total (p : PairFloors A L) (floor : SixPairFloor A L)
     by_cases chosen : K ∈ singleMeetings L
     · rw [if_pos chosen]
       obtain ⟨six,size⟩ := single_order long chosen
-      have bonus : pairBonus L K = 1 := by simp only [pairBonus,size,six,if_true]
+      have bonus : pairBonus L K = 1 := by simp [pairBonus,size,six]
       obtain ⟨a,b,ne,rfl,small⟩ := six
       have low := floor b a ne small size
       unfold restoredOrder at size

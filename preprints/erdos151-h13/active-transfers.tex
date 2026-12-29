@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--741}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--753}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -133,7 +133,10 @@ list to 258 entries and require two contacts among the
 doubles on every good six at 132 edges.
 Sections 718--741 raise the order-33 floor to 117, reduce
 the sparse list to 245 and exclude the last 132-edge
-profile externally. All four formal tests remain open.
+profile externally. Sections 742--753 give forty incidences
+in every long layer and leave 239 sparse and twenty
+131-edge entries after the external exclusions.
+All four formal tests remain open.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -10562,4 +10565,220 @@ The theorem \texttt{bound\_from\_floor117} still assumes
 all four tests. Tranche 93 is partial. Lean is UNVERIFIED.
 Both PDFs await coordinator rebuilds through Section 741.
 General Erd\H{o}s \#151 remains open.
+
+\section*{A second gain on mixed pairs (Sections 742--743)}
+
+Consider a passing long layer, without restricting the residual
+edge count further or assuming the exclusion of a spanning copy.
+Section 166 gives $s\ge39$. At equality Sections 670--671 and
+686 give $t=3$ and $p=23$ or $24$. Call an unordered pair of
+marks repeated when two labels contain it.
+
+At $p=23$ the eight doubles are distinct. At $p=24$ the six doubles
+are distinct and there is one triple. A repeated pair must be a
+double contained in that triple. Two such doubles share a mark,
+so with the triple and the four private vertices of that mark
+they would give seven independent vertices supported on three marks.
+Thus at most one pair repeats. In either case $w\le24$ by
+Sections 686--688.
+
+There are two length distributions. In $666777$, Section 663 gives
+$B-C\ge12$. Each seven uses at least four marks by Section 35,
+so meets at least one six. Of these at least three mixed pairs,
+at least two meet exactly once. In $666678$, at most one pair
+among longer rows and at most one other pair at the eight can
+miss a bonus, and there is no loss. Thus $B-C\ge13$.
+The seven meets at least two sixes, at least one exactly once.
+
+Such a single meeting gives union size twelve and restored order
+$26$. The six permits the second gain there by Section 719,
+lifting $75$ to $76$. Including these extra gains gives at least
+fourteen in both cases. Section 666 with at most two blank edges gives
+\[
+1122=1040+18\cdot3+2\cdot14\le28\cdot39+24+4=1120.
+\]
+Hence $s\ge40$. The two entries with $s=39$ leave the source list
+at $131$ edges. This agrees with the earlier external count of $22$.
+
+\section*{Four marks at order 25 (Sections 744--745)}
+
+At $(e,t,s)=(131,4,40)$ take $p=23$ or $24$. Restore four marks
+as in Section 192. At order $25$ the four marks are independent
+and cover seventeen vertices. Their private groups survive intact,
+as any larger label touching an omitted mark disappears. Hence
+the private sizes are $3,4,4,4$ or $4,4,4,4$ up to permutation.
+At most two vertices see several retained marks.
+
+Choose the four marks in increasing order, excluding neighbors of
+earlier choices. Track the union of their neighborhoods and all
+vertices seen twice or more. The latter set only grows, so reject
+size above two. Each individual private count can only decrease,
+so reject counts below three or two counts below four. After $k$
+choices the union has size at most $17-3(4-k)$, with equality
+required at $k=4$. None of the $396$ tables at $65$ edges admits
+this placement.
+
+When one of the omitted rows is a six, delete its mark first.
+Section 723 bounds the intermediate edge count by
+$252-131-4=117$. To restore order $25$ the second deleted degree
+is seven. If $66$ edges remain then there are at most $44$
+entries among its seven rows. By Sections 720--721 this is possible
+only on tables $19166$ and $19167$. Neither admits the placement.
+Consequently the floor at $25$ is $66$, raised to $67$ on a pair
+touching a six. These placement checks are external.
+
+\section*{Two private counts at 131 edges (Sections 746--747)}
+
+By Sections 651 and 694 all vertices attain the degree caps.
+Every member of the positive set $Z$ sees another member, and
+no four-mark label occurs. The numbers of triples and doubles
+are $(3,4)$ and $(4,2)$ respectively. Use Section 183 to generate
+labels, imposing row lengths from six to eight and the bound
+$3+|K|$ on row members whose labels lie in $K$ for every mark
+set $K$ containing that row's mark.
+
+For each pair let $u$ be the size of its row union. Write $f$
+for the floor at $38-u$. For orders $22$ through $28$ use
+$42,49,56,66,74,84,93$, substituting $67,76$ at $25,26$ for
+a pair touching a six and $73$ at $26$ for two eights.
+Exclude orders above $28$. By Section 192 the minimum required
+between the rows is $m=f+9u-171$.
+For positive vertices set $w=i-1$ where $i$ is label size.
+Sum weight products on unordered edges inside $Z$ to obtain $H$.
+With $h_z$ the blank neighbors of $z$ counted by number and
+$d$ the blank edges, Section 193 gives the surplus
+\[
+ N=131+\sum m-8p-\sum_{z\in Z} i_z(9-i_z),\qquad
+ R=H+d-\sum_{z\in Z} w_z h_z-N.
+\]
+Hence $H\ge N-4$. Generate triangle-free graphs on $Z$ with no
+isolates, allowing edges only on disjoint labels and at most
+$6-w_x-w_y$ common neighbors for each pair by Section 189.
+
+Require $0\le h_z\le3$, $1\le d\le4$ and $R\ge0$.
+Two copies $x,y$ of a triple $K$ leave cap four on their
+private groups and the blanks missed by both, giving
+$h_x+h_y\ge4+\sum_{a\in K}|P_a|-13$.
+Enumerate the six blank-to-private counts $c_a$ with sum
+$32-2d-\sum h_z$. Each is at least four for a full group
+and at least four less the blank contacts in the positive part
+of the row in all cases. The incident surplus in Section 194 is
+at most $R$. Replacing every positive-to-private count there
+by its coverage minimum gives a further lower bound on $c_a$.
+Apply the private matching test of Sections 194--195.
+The external counts are
+\[
+\begin{array}{l|rr}
+ &p=23&p=24\\ \hline
+\text{Label assignments}&5857&2202\\
+\text{Disjoint partner for each label}&3248&394\\
+\text{Graphs}&87&1\\
+\text{Choices through }(h,d)&33&0\\
+\text{Choices through }c&47&0\\
+\text{Matches}&0&0
+\end{array}
+\]
+These exclusions leave twenty entries at $131$ edges.
+
+\section*{The cuts at 129 edges (Sections 748--749)}
+
+In the long test Section 707 rules out $66$ edges left at an
+eight. If a closed deletion of degree $d$ leaves $c$ edges, the
+quantity $2c+2d^2-14d-152$ has lower bounds $14,4,0,-2$ at
+degrees $5,6,7,8$, respectively. It is negative only at $(8,67)$.
+By Section 654 its sum is $20\cdot258-34\cdot152=-8$.
+Thus with $a$ fives and $b$ sixes there are at least $4+7a+2b$
+such cuts. The eight neighbor degrees at each sum to $62$,
+so at least six of them equal eight.
+
+Suppose $s+2t+p=74$. The six triples $T$ are precisely the sixes.
+There are two sevens $S$ and $26$ eights $V$ by Sections 724--726.
+Put $U=T\cup S$, $M=2e(T)$ and $h=e(T,S)$. Each triple sees a
+triple and has at least two neighbors in $U$, so $M+h\ge12$.
+Let $y$ count members of $V$ missing $T$. There are $36-M-h$
+edges from $T$ to $V$, whence
+\[
+ y\ge M+h-10\ge2 .
+\]
+Every such eight sees both sevens to receive two units of
+neighbor loss. Thus the sevens are nonadjacent. Each requires
+at least two triple neighbors for three units of loss.
+Section 189 bounds $y$ plus the number of common triples by
+four. Hence $M\le10$ and each seven sees at most five triples.
+
+\section*{Counting contacts at excess six (Sections 750--752)}
+
+Sort the six triples and their mark columns as in Section 183.
+Choose three to five edges joining complementary triples with
+no isolates, then an ordered pair of independent subsets of
+$T$ of sizes two to five for the neighborhoods of the sevens
+in $T$. Require the bounds just proved, using $M+h-10$ for
+the lower bound on $y$, and apply Section 189 to every pair in $U$.
+
+Try the two labels on $S$ in sorted order, of size at most two,
+disjoint from all neighboring labels. With $r$ double labels on
+$S$, counting gives $s+t=46+r$. Distribute the remaining private
+vertices among the six groups in $V$. Check row lengths and
+Section 35 for each row on the union of its labels and on each
+label containing its mark. For a pair with row union size $u$ the
+restored count is
+\[
+129+s-9u+\#\{\text{private sevens in the union}\}+M(a,b).
+\]
+Bound $M(a,b)$ above by actual edges inside $U$ and all possible
+edges with an end in $V$ between the exclusive row parts. Use
+$42,49,56,65,73,84,93$ at orders $22$ through $28$.
+
+For every nonempty independent $I\subseteq U$ let $K$ be the
+union of its labels. Nonneighbors outside $I$ with labels
+contained in $K$ have cap $\min(8,3+|K|)-|I|$. A negative cap
+is impossible. For caps zero to six use order limits
+$0,2,5,8,13,17,22$. Deduct eligible nonneighbors already in $U$.
+Among blanks and private vertices on $K$ in $V$, all beyond the
+remaining limit must meet $I$.
+
+For each mark $a$ outside $K$, suppose all triples outside $I$
+carry $a$ and at least one seven is in $I$ or carries $a$.
+A private vertex of $V$ on $a$ missing $I$ could receive at most
+one unit of loss, so charge all such vertices to $I$.
+Otherwise charge one edge for each member of $I$ still needing
+$a$ after its neighbors in $U$ are counted. These costs concern
+disjoint groups and must fit in $\sum_{i\in I}(d_i-d_U(i))$.
+The external counts are
+\[
+\begin{array}{c|rrr}
+(t,p,s)&\text{Initial}&\text{After pairs}&\text{After contacts}\\ \hline
+(3,24,44)&8&8&0\\
+(4,22,44)&24&16&0\\
+(4,23,43)&224&224&0\\
+(4,24,42)&2738&2738&974\\
+(5,21,43)&232&96&0\\
+(5,22,42)&2616&1168&0\\
+(6,20,42)&1152&240&0
+\end{array}
+\]
+At $(4,24,42)$ a blank seven would need six private neighbors
+by Section 35 and at least two triples. Both sevens are therefore
+private. This leaves $174$ assignments without deciding whether
+the required edges on $V$ exist.
+
+\section*{The four hypotheses (Section 753)}
+
+The conditional theorem \texttt{bound\_from\_sparse94} retains the
+short test, the sparse long test and the two endpoints. The counts
+after these steps are
+\[
+\begin{array}{r|rr}
+e&\text{In source}&\text{With external exclusions}\\ \hline
+129&167&161\\
+130&78&78\\
+\text{Sparse}&245&239\\
+131&22&20\\
+132&1&0
+\end{array}
+\]
+The short test and the 132-edge endpoint are excluded externally.
+All four formal tests and general Erd\H{o}s \#151 remain open.
+Tranche 94 is partial. Lean is UNVERIFIED. Both PDFs await
+coordinator rebuilds through Section 753.
 \end{document}
