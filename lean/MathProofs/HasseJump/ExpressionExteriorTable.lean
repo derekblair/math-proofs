@@ -15,7 +15,7 @@ def slots (D : Masks) (k : ℕ) : List Slot := D ×ˢ Coded.rows k k
 
 theorem slot_count (D : Masks) (k : ℕ) :
     (slots D k).length = D.length * capacity k k := by
-  rw [slots,List.length_product,← List.length_map (f := Coded.decode k k) (l := Coded.rows k k),
+  rw [slots,List.length_product,← List.length_map (f := Coded.decode k k) (as := Coded.rows k k),
     Coded.rows_eq,keys_length,List.length_finRange]
 
 variable (d : Bool) (p : Poset) (D : Masks) {k : ℕ}
@@ -81,13 +81,13 @@ theorem store {f : Future (Fin k)} (tw : t.Twins (target d p)) (root : Listed D 
   let ps := pool (List.finRange p.code.N) (List.finRange k) (table d p D k j)
   have test : accepts d p q (named u) = true := by
     refine (accepts_iff q).mpr ⟨le.trans size,congrArg code s.support,(tag u s.support).mpr s,?_⟩
-    exact hf.symm ▸ h
+    simpa only [q,hf] using h
   have hit : u ∈ ps.filter (fun v => accepts d p q (named v)) := List.mem_filter.mpr ⟨m,test⟩
   obtain ⟨w,e,len⟩ := best_le hit
   obtain ⟨_,eq,digits,ok⟩ := (accepts_iff q).mp (List.mem_filter.mp (best_some e).1).2
   refine ⟨w,?_,(tag w (Cuts.Numeric.faithful eq)).mp digits,?_,len.trans le⟩
   · rw [succ,step]
     exact List.mem_filterMap.mpr ⟨q,List.mem_product.mpr ⟨root,ha⟩,e⟩
-  · exact hf ▸ ok
+  · simpa only [q,hf] using ok
 
 end HasseJump.Clique.Search.Exterior
