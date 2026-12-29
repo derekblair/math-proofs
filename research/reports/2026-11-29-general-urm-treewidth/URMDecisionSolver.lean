@@ -1,4 +1,4 @@
-import URMDecisionFrontSpace
+import URMDecisionHeader
 import URMJobUniform
 import URMSieveRun
 import URMRoomReserve
@@ -69,6 +69,8 @@ theorem decision_solver :
                     (Fintype.card V) xs) ∧
               w+Spool.Direct.Setup.extra t td.nodeCount (Fintype.card V) xs+
                 (j+2*td.nodeCount) ≤ ceiling degree t (xs.length+B+2)) ∧
+            HeaderRun degree t B td.nodeCount (Fintype.card V) m (Allocation.overheadCost t td)
+              xs (sizeBits m k) v (ask v) j ∧
             (∀ f g, Spool.Direct.Front.checked t td.nodeCount (Fintype.card V) xs f g) ∧
             (∀ f g, ∃ w, frontWalk t B td.nodeCount (Fintype.card V) m xs f g
                 (marks B) (sizeBits m k) (request v) = some (.halt (ask v),j+2*td.nodeCount,w) ∧
@@ -165,6 +167,8 @@ theorem decision_solver :
       cost,through_named valid B a Q D (sizeBits m k) v j _ (Sieve.exact_run paid) cost,
       controlled_named valid B a Q D (sizeBits m k) v j d (Sieve.exact_run paid)
         ((Nat.le_add_right _ _).trans storage) base,
+      header_named valid B a Q D (sizeBits m k) v j d (d+10) (by omega)
+        (Sieve.exact_run paid) storage files base,
       Spool.Direct.Front.checked_input t td.nodeCount (Fintype.card V) xs,
       front_named valid B a Q D (sizeBits m k) v j d (Sieve.exact_run paid) storage files base,
       Spool.Direct.Control.Fine.agrees_named valid B a Q D,

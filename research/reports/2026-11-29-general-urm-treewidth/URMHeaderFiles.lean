@@ -49,7 +49,7 @@ theorem base_le (t N q : ℕ) (xs f h u g : List Bool) :
   unfold reserved other
   omega
 
-theorem inside (t N q : ℕ) (xs f h u g : List Bool) :
+def Routed (t N q : ℕ) (xs f h u g : List Bool) : Prop :=
     let d := Nat.log 2 q+1
     let r := blank (t+1) d
     let x := source t q xs f h u
@@ -58,7 +58,11 @@ theorem inside (t N q : ℕ) (xs f h u g : List Bool) :
       (∀ i, i ≤ N → ∃ p, Inside r N x g (drive (t+1) d i y) p) ∧
       ∀ v p, Inside r N x g v p →
         Preorder.Motion.size v + other t q h u ≤ files t N q xs f h u g N 0 ∧
-          p ≤ (deliver r N x g).2 := by
+          p ≤ (deliver r N x g).2
+
+theorem inside (t N q : ℕ) (xs f h u g : List Bool) :
+    Routed t N q xs f h u g := by
+  unfold Routed
   intro d r x y
   refine ⟨(Preorder.Motion.initial r x g).chain (all_steps (t+1) d N y),boundary r N x g,?_⟩
   intro v p cut
