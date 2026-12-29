@@ -1,6 +1,6 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
-**PARTIAL · Tranches 37–99 UNVERIFIED.** Tranche 36 at `4cd2936def4a` remains the last coordinator-confirmed build with standard axioms. Bakkie run `verify-20261228a` at `995ee9168021` failed with 24 errors. [Tranche 99](#tranche-99-handoff) adds source repairs and constructs numbered programs for every arity $p\ge3$ from the directed cuts, with private relocation, recursive shift charges and signed queries. [Bounded models](#tranche-99-checks) provide independent tests. A fresh Lean build, axiom audit, kernel replay and unrestricted bit-time proof remain open. TeX reaches Section 476. The PDF ends at Section 192 pending regeneration on bakkie.
+**PARTIAL · Tranches 37–99 UNVERIFIED.** Tranche 36 at `4cd2936def4a` remains the last coordinator-confirmed build with standard axioms. Bakkie run `verify-20261228a` at `995ee9168021` failed with 24 errors. [Tranche 99](#tranche-99-handoff) adds source repairs and constructs numbered programs for every arity $p\ge3$ from the directed cuts, with private relocation, recursive shift charges and signed queries. [Bounded models](#tranche-99-checks) provide independent tests. A fresh Lean build, axiom audit, kernel replay and unrestricted bit-time proof remain open. TeX reaches Section 477. The PDF ends at Section 192 pending regeneration on bakkie.
 
 **Through tranche 35.** Section 40 computes exact rank, a reflexive generalized inverse and original pivot indices for arbitrary rectangles on canonical prime-field words. At two it also returns the determinant and adjugate of every square without a pivot promise. Section 41 computes determinants and adjugates at every order over odd prime fields with a rank-48 arithmetic schedule. Section 42 selects rational row bases from integer squares. Section 43 counts ordering and sign operations, integrates the ballot overhead and stores its winners in signed boards. Section 44 counts index movement and supplies uniform coefficients. Section 45 screens the determinants of those boards and uses them for signed paths, injections and normalized copies. Section 46 computes board determinants on words and forms the exclusion product with framed multiplication before screening. The end-to-end bit-time theorem remains open.
 
@@ -2106,7 +2106,7 @@ Static checks counted 49 new modules, 208 explicit declarations including instan
 
 Nibbles reported 32,386,536 KiB physical memory. The prescribed `-M24576` exceeds half that memory, and available memory also fell below the cap plus 4 GiB. No Lean job ran here. The coordinator on bakkie still needs a fresh serial build with `-M49152 -DElab.async=false --trust=0 -DwarningAsError=true`, a successful exhaustive axiom audit allowing only `propext`, `Classical.choice` and `Quot.sound`, and direct kernel replay including the negative control. Tranche 36 remains the last coordinator-confirmed build. Keep PR #182 in draft.
 
-**Paper.** `408e8a8d0a` adds Sections 470–476 to [TeX](preprints/dyadic-rank/paper.tex), SHA-256 `897b6e65c2bbe539a1781e9a67caeac3a080e5abb089dcc0d2f71e8a1c97df0c`. The [proof map](lean/docs/dyadic-rank.md) links all 49 new modules. The unchanged 196-page [PDF](preprints/dyadic-rank/paper.pdf) ends at Section 192, SHA-256 `7af1b6be3e4c7a64a978d17e57ecf635a037040a5a13e0fdd442812f1b102a60`. PDF regeneration is pending the coordinator on bakkie.
+**Paper.** `408e8a8d0a` and `4088fdede4` extend Sections 470–477 of [TeX](preprints/dyadic-rank/paper.tex), SHA-256 `b3e09055355ddea96c726f4827722058baf22906eb1d2b351ff8becbf609a533`. The [proof map](lean/docs/dyadic-rank.md) links all 49 new modules and the three new tests. The unchanged 196-page [PDF](preprints/dyadic-rank/paper.pdf) ends at Section 192, SHA-256 `7af1b6be3e4c7a64a978d17e57ecf635a037040a5a13e0fdd442812f1b102a60`. PDF regeneration is pending the coordinator on bakkie.
 
 ## Remaining proof obligations
 
@@ -2139,10 +2139,19 @@ The explicit separation families, numerical matrix-multiplication coefficients a
 
 On 2026-12-28 on nibbles the 29 bounded models from the previous tranche passed fresh runs with Python 3.12.3 and assertions enabled. The serial log has 29 ordered start/pass pairs and no failures, SHA-256 `e0575e436a717dd8b623915dadf0cb060c7beee33560787ff6e71b8a9852c844`. All 113 models from `e06afef1d795` are unchanged.
 
+The three new programs at `7a6889c702` passed with assertions enabled. The layer and linker logs matched their pre-integration runs byte for byte. The new log digests below are SHA-256 values.
+
+| File | Log digest |
+|---|---|
+| `check_cut_layers.py` | `85f25ce356731fa77874a42d6ee13bc8260a5d98ce4f5fafd8ff8f881385075a` |
+| `check_cut_link.py` | `c55d0cb73aebed8420a0e13764dd8470889d292ac99653c46c28a437f1d3a202` |
+| `check_cut_net.py` | `103346bcdb9a9248023604121faf6b957c478cf0c1c993923057283c55b90ca0` |
+
 | New model | Bounded observations |
 |---|---|
 | [Numbered layers](preprints/dyadic-rank/check_cut_layers.py) | 16 tapes, 25,111 formulas, 128 layers, 5,262,759 instructions, 40 dual runs and 344 prefix checks. The 242 grid entries and 24 moment contractions agree in both components. Four moment results have a nonzero tangent at scalar zero. There are 54 tiles including two at two recursive levels, six empty batches, a rank drop modulo three and 6,565 recurrence tests. The arity 12 and 16 cases use width one. |
 | [Private file and recursive shifts](preprints/dyadic-rank/check_cut_link.py) | 20,523 addresses in 213 layouts, 76 full ranges and four zero-width cases. At arities three and four all loopless directed supports through order three give 140 sweeps, 2,211 partials and 2,070 calls of 138 relocated suffixes. The independent fixture overwrites a private input and expects zero scratch. The two signed cases below check every reconstruction prefix and all 61 output pins. |
+| [Integrated cut programs](preprints/dyadic-rank/check_cut_net.py) | Nine independent programs, 58,800,422 instructions, 90 directed cuts, two rank drops, 702 derivatives and 18 sweeps. The separate doubled-host program has 2,487,981 instructions. At prime three the full recursive caller uses 29,856,343 instructions, matches the integer total two modulo three and agrees on all 25 derivatives and weighted pins. |
 
 | Arity | Vertices | Odd primes | Calls | Partial comparisons | Live at zero | Largest shift depth | Signed total |
 |---|---|---|---|---|---|---|---|
