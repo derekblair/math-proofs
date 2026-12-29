@@ -554,6 +554,7 @@ import HasseMountedWords
 import HasseUnitEntry
 import HassePreparedRestart
 import HasseDivisionSite
+import HasseProbeResidual
 import HasseFinalCompletion
 import HasseFinalActions
 import HasseFinalLedger
@@ -1099,6 +1100,7 @@ open Lean
     `HasseUnitEntry,
     `HassePreparedRestart,
     `HasseDivisionSite,
+    `HasseProbeResidual,
     `HasseFinalCompletion,
     `HasseFinalActions,
     `HasseFinalLedger,
@@ -5587,3 +5589,5 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.prepared_third
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.div_placed
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.prepared_of_flow
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.split_segment
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.Transition.residual

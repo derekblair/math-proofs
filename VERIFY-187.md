@@ -520,7 +520,12 @@ requires the following predicted lines, with their final line feeds.
 | Three `PairedProbeAdvance` lines for two terms | `50813b8c1ce268c8c9d928332d8558d5c0d498480e203beddcdb71e7fa964dc5` |
 | Six lines for both stops | `755765c22f84c425d0165e0354011c538653359a5df3d8e0ab52150b23262756` |
 
-All ten new Lean modules and the changed driver are **UNVERIFIED**.
+The proposed [residual test](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeResidual.lean)
+uses the filtered list after any prefix to deduce that every remaining
+job still passes the window test. Every completed job fails it. This
+would let the next restart reuse the original gap calculation.
+
+All eleven new Lean modules and the changed driver are **UNVERIFIED**.
 The source checkpoints after probe 9 were `d0a734ab12`, `e781651857`,
 `bf964cb560` and `1e3187ca4c`.
 
