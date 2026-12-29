@@ -9552,7 +9552,16 @@ reported in Section~\ref{sec:probe-guides}.
 \end{proof}
 
 \paragraph{Finite boundary checks.}
-The replay \lean{jump\_local\_supports\_replay.py} uses covers
+The replay \lean{jump\_local\_supports\_replay.py} reproduces
+the $786$ combined-guide losses on five names and checks repaired
+tapes on all of them. The forest branch handles $448$ and the
+quotient search handles $338$. These orders have one component
+with five distinct profiles, otherwise the earlier cutoff would
+already be exact. On them the second guide contains the natural
+intervals. Thus a combined-guide loss rules out success of the
+three-colour interval trial.
+
+For the two thresholds the replay uses covers
 $0\to1\to3$, $0\to2$, $4\to2$, $4\to3$ and a chain from $4$
 through $5,\ldots,n-1$. For $n=16,17,20,21$ both computed orders
 are the input order and $s=n$. In both readings the interval

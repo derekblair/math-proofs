@@ -187,6 +187,56 @@ def controls(stats):
     stats['interleaved readings'] += 2
 
 
+def repair_five():
+    """Reproduce all losses of the previous combined guide and read a repair.
+
+    Only a connected order with five different profiles can miss the
+    four-profile cutoff on five names. In that case the second guide
+    uses the natural order. A combined miss cannot pass the natural
+    three-colour trial. This leaves the forest and quotient branches.
+    """
+    stats = Counter()
+    n = 5
+    full = set(subsets(range(n)))
+    natural = intervals(range(n))
+    for order in {rename(r, p) for r in orders(n) for p in permutations(range(n))}:
+        stats['orders'] += 1
+        labels, roots, arcs, reduced = quotient(n, order, Counter())
+        if len(roots) != n or groups(n, arcs)[-1] != list(range(n)):
+            continue
+        assert labels == tuple(range(n)) and reduced == arcs
+        first, _ = discover(tuple(adjacency(n, arcs)))
+        band, raw, _ = sweep(n, reduced)
+        second = [x for op, _, x in raw if op == 1]
+        assert second == list(range(n))
+        guide = intervals(first) | intervals(second)
+        for d in (False, True):
+            stats['readings'] += 1
+            graph = target(arcs, d)
+            upper = optimum(n, graph, guide)
+            exact = optimum(n, graph, full)
+            assert exact <= upper
+            if upper == exact:
+                continue
+            assert upper == exact + 1 and exact >= 3 and band > 1
+            assert optimum(n, graph, natural) >= upper
+            tape = rebuild(n, arcs, Counter())
+            if tape is not None:
+                residual, k = 0, 3
+                stats['forest'] += 1
+            else:
+                residual = n
+                k, tape = least(n, d, graph)
+                stats['quotient'] += 1
+            assert k == exact and guard(n, residual, upper, 0)
+            read(tape, n, k, d, graph)
+            stats['directed' if d else 'undirected'] += 1
+    assert stats['orders'] == 4231 and stats['readings'] == 3840
+    assert stats['directed'] == 622 and stats['undirected'] == 164
+    assert stats['forest'] == 448 and stats['quotient'] == 338
+    return stats
+
+
 def tails():
     """Real guard transitions, using palette certificates on the larger orders.
 
@@ -276,5 +326,6 @@ if __name__ == '__main__':
     extra = Counter()
     controls(extra)
     print('controls', dict(sorted(extra.items())))
+    print('five-name repairs', dict(sorted(repair_five().items())))
     tails()
     print('guard arithmetic', dict(sorted(boundaries().items())))
