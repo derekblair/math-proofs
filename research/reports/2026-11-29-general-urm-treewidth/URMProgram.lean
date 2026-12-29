@@ -95,7 +95,7 @@ function space. Supply all four arguments to sort directly. -/
 def keyedAttach {α : Type} (g : α → List ℕ) (hg : Function.Injective g)
     (S : Finset α) : List ↥S :=
   @Finset.sort ↥S S.attach (fun x y => g x.val ≤ g y.val)
-    (fun x y => inferInstanceAs (Decidable (g x.val ≤ g y.val)))
+    (fun x y => (inferInstance : LinearOrder (List ℕ)).toDecidableLE (g x.val) (g y.val))
     ⟨fun _ _ _ h k => le_trans h k⟩
     ⟨fun _ _ h k => Subtype.ext (hg (le_antisymm h k))⟩
     ⟨fun x y => le_total (g x.val) (g y.val)⟩
