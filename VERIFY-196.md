@@ -1,6 +1,6 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**PARTIAL, tranche 82. UNVERIFIED.** [Tranche 82](#tranche-82) supplies a numerical terminal rank routine and a bounded-palette search exact through two colours. It also charges untagged ordinary extension queries and their binary replies. The four new replays and both offline preflights passed. See the [evidence and coordinator handoff](#tranche-82-checks). The last completed library audit covers tranche 21. The TeX includes tranche 82 and the PDF remains at tranche 42. Fresh compilation, three audits, kernel checks and rendering are pending on bakkie.
+**PARTIAL, tranche 82. UNVERIFIED.** [Tranche 82](#tranche-82) supplies a numerical terminal rank routine and a bounded-palette search exact through two colours. It also charges untagged ordinary extension queries and their binary replies. All 120 mathematical replays and both offline preflights passed on nibbles. See the [evidence and coordinator handoff](#tranche-82-checks). The last completed library audit covers tranche 21. The TeX includes tranche 82 and the PDF remains at tranche 42. Fresh compilation, three audits, kernel checks and rendering are pending on bakkie.
 
 **PARTIAL, tranche 81. UNVERIFIED.** The [new tranche](#tranche-81) addresses the named bakkie failures by inspection. It reduces minimum-width tape recovery to height-two decisions and gives count-preserving maps between private-pair inputs with a diameter-four forest deletion and ordinary orders with a deletion to uniformly oriented stars. All 116 mathematical replays and both offline preflights passed on nibbles. See the [checks and handoff](#tranche-81-checks). The last completed library audit covers tranche 21. The TeX includes tranche 81 and the PDF remains at tranche 42. The build, three audits, kernel replays and paper render are pending on bakkie.
 
@@ -4098,6 +4098,7 @@ One permutation supports at most $2L$ undirected and $4L$ directed colours where
 | `43b1278dc0`, `62fb4aeef3` | Forced first tie, combined guide, finite obstructions and paper update |
 | `241f22b40d` | Check the declaration totals against the closing joint summary |
 | `695810e4b8`, `56e32b9dbb` | Verification record, explicit list parameters and the full five-vertex comparison |
+| `b3f2bcd1a4` | Revised source digests and expanded comparison in the verification record |
 
 ### Tranche 82 checks
 
@@ -4120,7 +4121,9 @@ One permutation supports at most $2L$ undirected and $4L$ directed colours where
 | Combined supports | The combined guide attained the unrestricted minimum in 8,162 of 8,948 readings through five vertices and improved on the primary guide in 1,014. All 1,460 readings at minimum at most two were exact. The 622 directed and 164 undirected misses each cost one extra colour. On the 120 five-vertex chains 176 of 240 readings were exact. The directed chain $0<2<4<3<1$ required four colours on the union versus three unrestricted. |
 | Untagged transcript | 375 generated batches, 522 questions, 102 duplicates and 24 empty orders. There were seven additional control calls and 12 formula parameter checks. The formula cases check arithmetic only. |
 
-**Regression.** The 116 mathematical scripts from the fetched head are running separately. The two source preflights are excluded from that count.
+**Regression.** All 116 mathematical scripts from `72560e8bef13` passed with Python 3.12.3 on nibbles. Each file matched its fetched Git blob. The log matched the complete set of filenames with one start and one pass per script and zero failures. The solution replay included 1,048,044 list trials and 30,251 width trials. The four new replays bring the total to 120. The two source preflights are separate.
+
+The 116-script run lasted from 04:10:49 to 05:27:55 UTC on 29 December 2026 and exited with code 0. The local log has SHA-256 `162806c26b4ca6f48102e7d5c48bbd6ad0352d274186ee759ded48cd14ce7ae5`.
 
 | Source | SHA-256 |
 |---|---|
