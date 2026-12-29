@@ -1,23 +1,26 @@
 """Check input and in-place CRT traffic. Run with python3 -B and assertions.
 
-The price comparison changes only the input and CRT passes. The identical
-feed on both sides uses the packed replay model, including its extra reads
-on literals. Bank views, oracle comparisons and allocation are unmetered.
+The price comparison adds numbering, input and CRT passes. The identical
+replay on both sides includes its extra reads on literals. Bank views,
+oracle comparisons and allocation are unmetered.
 """
 from collections import Counter
 from random import Random
 
-from check_archive import c
 from check_bias_readback import adc, flatten, locate
 from check_controller import field_words, retreat, wide
-from check_cut_chain import compile_chain
+from check_cut_chain import accepts, compile_chain
+from check_cut_cover import blocks
 from check_cut_dispatch import deliver
 from check_cut_file import File, port
 from check_cut_guard import Registers
-from check_cut_odd import out_cost, screen
-from check_cut_quotient import reference
+from check_cut_number import Layout, number_code
+from check_cut_odd import allowance, out_cost, screen
+from check_cut_quotient import bipartite, reference
 from check_cut_records import Slice, dirty, lower, rise
+from check_cut_select import select
 from check_cut_source import save, scan
+from check_cut_synth import compile_pairs
 
 
 def bank(offset, s, width, rng):
@@ -81,17 +84,39 @@ def census(rng):
     print("Packed sign and magnitude", dict(stats))
 
 
-def run(raw, rows, M, rng, stats):
+def choose(raw, p, b):
+    if accepts(list(map(set, raw))):
+        return 'chain', compile_chain(raw, p, Counter())
+    n, e = len(raw), sum(map(len, raw))
+    cap = n+e+1
+    mode, result = select(raw, p, cap, Counter())
+    if mode != 'miss':
+        return mode, result
+    code, k, walks = compile_pairs(raw, p)
+    quota, rate = allowance(n, e, 1, p, b)
+    assert cap == quota < walks and k+1 <= len(code) <= quota*rate
+    return 'walk', (code, k)
+
+
+def write_numbered(source, layout, code):
+    numbered, fee = number_code(layout, code)
+    save(source, layout.a, numbered)
+    return fee
+
+
+def run(raw, rows, M, rng, stats, expected='chain'):
     n, p = len(raw), len(rows)-2
     s, radius = (p+2)*n, (n*M)**(p+2)
     total, grad, pins = reference(raw, rows, stats)
-    code, scratch = compile_chain(raw, p, Counter())
     qs, b, _ = screen((2*radius).bit_length())
+    mode, (code, scratch) = choose(raw, p, b)
+    assert mode == expected
+    stats[mode] += 1
     t, k = len(qs), b*len(qs)+1
-    size, m = s+scratch+1, len(code)+1
-    a = c(size)
+    layout = Layout(n, p, scratch)
+    size, m, a = layout.size, len(code)+1, layout.a
     source = bank(0, m, 3+3*a, rng)
-    save(source, a, code)
+    numbering = 0 if mode == 'walk' else write_numbered(source, layout, code)
     image = source.data[:]
     frames = dirty(rng, m*(2+3*a+2*b)+13)
     data = dirty(rng, size*b+17)
@@ -118,19 +143,25 @@ def run(raw, rows, M, rng, stats):
     common = 8*(b+1)*k+2*b*product+2*k*(b+1)
     value = 4*(b+1)*k+4*(b+1)+2*product+2*k*b+k
     for count, q in enumerate(reversed(qs), 1):
+        if mode == 'walk':
+            numbering += write_numbered(source, layout, code)
+            image = source.data[:]
         # Open and seed by rereading the actual input fields at this prime.
         frame = Slice(frames, 0, (m*(2+3*a+2*b)).bit_length(), m, a, b)
         stage, read = scan(source, frame, q)
         before = reg.price()+frame.price()
-        for i, key in enumerate(keys):
-            z, price = load(inputs, key, n, p, b, q)
+        for i in range(size):
+            key, columns = layout.back(i)
+            numbering += columns
+            z, price = (0, 0) if key[0] == 'scratch' else load(inputs, key, n, p, b, q)
             reg.put(i, z)
             fee += price
-        for i in range(s, size):
-            reg.put(i, 0)
         pos, up = rise(frame, q, reg, 0, m)
         assert pos+1 == m and reg.view()[s] == total % q
-        reg.seed([int(i == s) for i in range(size)])
+        for i in range(size):
+            bit, columns = layout.hot(i)
+            reg.put(i, bit)
+            numbering += columns
         down = lower(frame, q, reg, pos, m+1)
         assert reg.view()[:s] == [z % q for z in grad]
         opening = stage+read+up+down+2*size*transfer+reg.price()+frame.price()-before
@@ -150,7 +181,9 @@ def run(raw, rows, M, rng, stats):
             key, columns = locate(j, n, p)
             assert key == keys[j] and x == (pins[j]+radius) % modulus
             z, price = load(inputs, key, n, p, b, q)
-            y = times(z, b, reg.read(j))
+            address_j, label_fee = layout.label(key)
+            numbering += label_fee
+            y = times(z, b, reg.read(address_j))
             assert y == pins[j] % q
             d = plus(plus(y, shift), times(times(1, k, x), b, q-1))
             digit = times(d, b, inv)
@@ -167,6 +200,13 @@ def run(raw, rows, M, rng, stats):
         assert fee == bill+first+count*step
 
     assert modulus > 2*radius and source.reads == t*m
+    writes = t if mode == 'walk' else 1
+    assert source.writes == writes*m
+    label = address+a+1
+    expected_numbering = writes*3*len(code)*label+t*(size*(5*a+3+index)+s*label)
+    assert numbering == expected_numbering
+    limit = layout.bound(len(code), t) if writes == 1 else t*layout.bound(len(code), 1)
+    assert numbering <= limit
     observed, before = [], slots.price()
     for key in keys:
         j, columns = flatten(key, n, p)
@@ -186,9 +226,10 @@ def run(raw, rows, M, rng, stats):
     assert retained+rebate == original
     h = radius.bit_length()
     legacy = openings+t*common+s*(t*point+t*value+k)+original
-    cost = fee+retained+stats['delivery']-delivery
+    cost = fee+retained+stats['delivery']-delivery+numbering
     assert cost+stats['credit']-credit+rebate == (
-        legacy+h+s*(out_cost(9, s, h)+index)+input_cost+premium)
+        legacy+h+s*(out_cost(9, s, h)+index)+input_cost+premium+expected_numbering)
+    stats.update(numbering=numbering, numbering_limit=limit, source_writes=writes)
     stats.update(hosts=1, primes=t, gates=t*len(code), input_reads=inputs.reads, pack=pack_fee,
                  input_extra=input_cost, updates=s*t, slot_reads=slots.reads,
                  slot_writes=slots.writes, premium=premium, rebate=rebate)
@@ -207,6 +248,16 @@ def main():
     run([list(range(i+1, 5)) for i in range(5)], rows, 2, rng, stats)
     assert stats['negative'] and stats['cancelled'] and stats['queries'] == stats['pins']
     print("Two weight reads and in-place CRT through signed queries", dict(stats))
+    stats.clear()
+    exception = [list(range(i+1, 6)) for i in range(6)]
+    exception[2].append(0)
+    for raw, p, mode in ((bipartite([(2, 3)]), 3, 'original'),
+                         (blocks([4]), 1, 'completed'), (exception, 3, 'walk')):
+        rows = [[1]*len(raw) for _ in range(2+p)]
+        rows[0][0] = -1
+        run(raw, rows, 1, rng, stats, mode)
+    assert stats['pins'] == stats['queries'] and stats['negative'] > 0
+    print("Numbered quotient and walk programs through signed queries", dict(stats))
 
 
 if __name__ == '__main__':

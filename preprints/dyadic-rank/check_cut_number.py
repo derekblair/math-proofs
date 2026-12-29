@@ -140,6 +140,16 @@ def conjugation():
     print("Two gates, all binary inputs, outputs and permutations at three", dict(stats))
 
 
+def number_code(u, code):
+    numbered, fee = [], 0
+    for op, j, x, y in code:
+        ids = (j, j, j) if op == 'const' else (j, x, y)
+        dst, left, right = (u.label(u.names[i]) for i in ids)
+        fee += dst[1]+left[1]+right[1]
+        numbered.append((op, dst[0], x, None) if op == 'const' else (op, dst[0], left[0], right[0]))
+    return numbered, fee
+
+
 def packed(u, code, qs, rng, stats):
     # old[j] is the former interpreter's semantic identifier at address j.
     old = list(range(u.size))
@@ -149,11 +159,7 @@ def packed(u, code, qs, rng, stats):
         old[i], old[u.s] = old[u.s], old[i]
     number = {key: j for j, key in enumerate(old)}
     translated = rename(code, old)
-    numbered, fee = [], 0
-    for op, j, x, y in code:
-        dst, left, right = [u.label(u.names[i]) for i in ((j, j, j) if op == 'const' else (j, x, y))]
-        fee += dst[1]+left[1]+right[1]
-        numbered.append((op, dst[0], x, None) if op == 'const' else (op, dst[0], left[0], right[0]))
+    numbered, fee = number_code(u, code)
     m, a = len(code)+1, u.a
     end = m*(3+3*a)
     image = dirty(rng, end+11)
