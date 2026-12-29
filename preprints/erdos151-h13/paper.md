@@ -7892,8 +7892,7 @@ After this exclusion, the 78 tables give 106,863 lists of seven enlarged rows. F
 
 On tables 19166 and 19167 the full test of §590 leaves 72 and 16 lists respectively. The numbers of forced entries are as follows.
 
-| Forced entries | 44 | 45 | 46 | 47 |
-| Lists | 3 | 65 | 17 | 3 |
+> 44 entries on 3 lists, 45 on 65, 46 on 17 and 47 on 3.
 
 Only 116 − 7 − 66 = 43 entries are available. Consequently every deletion at seven leaves at least 67 edges under this size assumption.
 
@@ -8040,6 +8039,7 @@ Each blank has L − 3b(L) ≤ 1. The last two terms therefore cost at least 17 
 Thus M ≥ 13 at linked sixes. Elsewhere at a six we retain 12. By §728 each six needs f ≥ 7 plus its number of linked sixes. Only sixteen representative graphs survive §716, eight on each of two inventories of weight 180, giving 2,880 labelled graphs. Number the doubles from zero in the displayed orders.
 
 > Family 7    01, 02, 03, 12, 13, 24, 35, 45.
+
 > Family 9    01, 02, 03, 12, 14, 34, 35, 45.
 
 ---
@@ -8049,16 +8049,19 @@ Thus M ≥ 13 at linked sixes. Elsewhere at a six we retain 12. By §728 each si
 
 ### 736   Variables and valid inequalities
 
-For mark a and double i write u(a) and h(i) for their private group's and double's respective blank contacts. Write E(a,b) for private edges between groups and X(i,a) for edges from i to group a, zero on its own marks. Impose the following conditions.
+Let u(a) count edges from private group a to the blanks and h(i) those from double i to the blanks. Write E(a,b) for private edges between groups and X(i,a) for edges from i to group a, zero on its own marks. Impose the following conditions.
 
-* All counts are nonnegative integers. Blank contacts total at most 16 and u ≥ 2, h ≤ 2. The degree sums at each private group and double are 32 and seven. Include all fixed double edges.
-* The independent neighbors of a private vertex use all five other marks by §35. Thus each group has at least four edges to each other row. Likewise a double sees all four other marks. If its double neighbors miss one, the corresponding X is positive.
-* At a double, h + X(i,a) ≤ 4. Two X values there total at most five, or four if the marks are linked, since the linking double can join those private neighbors. Adjacent doubles have at most four contacts combined to each group.
-* E ≥ 3 and at a link i = ab both u(a) + E(a,b) + h(i) and the analogous sum at b are at least eight. Impose §735 on M, adding E, both directions of private contacts to opposite doubles and the fixed double edges.
+All counts are nonnegative integers. Blank contacts total at most 16 and u ≥ 2, h ≤ 2. The degree sums at each private group and double are 32 and seven. Include all fixed double edges.
+
+The independent neighbors of a private vertex use all five other marks by §35. Thus each group has at least four edges to each other row. Likewise a double sees all four other marks. If its double neighbors miss one, the corresponding X is positive.
+
+At a double, h + X(i,a) ≤ 4. Two X values there total at most five, or four if the marks are linked, since the linking double can join those private neighbors. Adjacent doubles have at most four contacts combined to each group.
+
+E ≥ 3 and at a link i = ab both u(a) + E(a,b) + h(i) and the analogous sum at b are at least eight. Impose §735 on M, adding E, both directions of private contacts to opposite doubles and the fixed double edges.
 
 ### 737   Independent doubles
 
-Choose k = 3 or 4 marks. Among the doubles supported on these marks take any nonempty independent set I. Let j count other supported doubles missed by I. Together with the blanks and 4k private vertices missed by I they have cap k + 3 − |I|. For caps zero through seven use the order limits 0,2,5,8,13,17,22,28. Thus the sum of the contacts of I to the blanks and these private groups is at least 4k + 2 + j minus the applicable limit.
+Choose k = 3 or 4 marks. Take a nonempty independent set I of doubles supported on these marks. Let j count the other supported doubles missed by I. From these j vertices, two blanks and 4k private vertices retain only nonneighbors of I. Their cap is k + 3 − |I|. For caps zero through seven use the order limits 0,2,5,8,13,17,22,28. Thus the sum of the contacts of I to the blanks and these private groups is at least 4k + 2 + j minus the applicable limit.
 
 ---
 # Two triangles of labels
@@ -8077,6 +8080,10 @@ The cost of a triangle is its blank contacts on the three private groups and thr
 
 Call a group regular if each blank has one neighbor in it. These neighbors are distinct by §35. For independent blanks, cost seven would require all three groups regular with YZ hitting just one blank. The matrix check below gives no triangle-free product. So both costs are eight. Either all groups are regular and YZ hits both blanks, or one of Y,Z has an extra contact and YZ hits one blank. Permute the groups and blanks to put the extra contact in Z at the second blank. Its two neighbors include or avoid the neighbor of the first blank.
 
+For each pair enumerate all four by four binary edge matrices, imposing the two sizes of six from §738 and excluding triangles through blanks. On both groups and the blanks missed by their double exclude independent fives, since adding that double would violate §35. Combine three matrices and exclude triangles across the groups.
+
+Use masks 1,2 for the blank neighborhoods in regular groups. Write h for the mask of blanks adjacent to YZ.
+
 ---
 # Excluding the last entry at 132 edges
 
@@ -8084,15 +8091,11 @@ Call a group regular if each blank has one neighbor in it. These neighbors are d
 
 ### 740   The private matrices
 
-For each pair enumerate all four by four binary edge matrices, imposing the two sizes of six from §738 and excluding triangles through blanks. On both groups and the blanks missed by their double exclude independent fives, since adding that double would violate §35. Combine three matrices and exclude triangles across the groups.
-
-Use masks 1,2 for the blank neighborhoods in regular groups. Write h for the mask of blanks adjacent to YZ. After the cost-seven test for independent blanks the counts are as follows.
-
-| Blanks | Z masks | h | Products | Contact tests |
-| Adjacent | 1,2 | 1 | 352 | 212,608 |
-| Independent | 1,2 | 3 | 400 | 57,600 |
-| Independent | 1,3 | 1 | 56 | 33,824 |
-| Independent | 1,6 | 1 | 56 | 33,824 |
+| Blanks | Z, h | Products | Tests |
+| Joined | 1,2 and 1 | 352 | 212,608 |
+| Apart | 1,2 and 3 | 400 | 57,600 |
+| Apart | 1,3 and 1 | 56 | 33,824 |
+| Apart | 1,6 and 1 | 56 | 33,824 |
 
 In the last two rows h = 2 gives zero products. Each double must hit its opposite group, else the three doubles and the whole group are independent. Try all nonempty opposite contacts totaling at most six including the blank contacts of the doubles, avoiding triangles with the blanks. All 337,856 choices give an independent seven among these seventeen vertices. This exceeds the cap six on three marks.
 
@@ -8107,7 +8110,7 @@ Add the two lower bounds of seven from §740 to §737. The last integer certific
 | 131 | 24 | 22 |
 | 132 | 1 | 0 |
 
-The result bound_from_floor117 still assumes all four tests. The short test and the 132-edge test have external exclusions. The long tests at 129–130 and 131 remain open even with these computations. Tranche 93 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds. General Erdős #151 remains open.
+All four tests in bound_from_floor117 remain formal hypotheses. External checks exclude the short test and 132. The long tests at 129–130 and 131 and general Erdős #151 remain open. Tranche 93 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

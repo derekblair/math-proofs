@@ -1,10 +1,16 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 357 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 369 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 92 · PARTIAL · Lean UNVERIFIED.** The [129-edge floor](../../lean/MathProofs/Erdos151/RamseyForced66.lean) removes all 288 remaining combinations at 128 edges in source. Eleven more disappear at 129 and two at 130. The sparse long test now has **258** combinations in both counts, down from 559 in source and 554 with external exclusions. At 131 edges 24 remain in source and 22 externally. At 132 the sole entry **(2,24,40)** has a new restriction on the doubles. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-92) and general Erdős #151 remain open.
+**Tranche 93 · PARTIAL · Lean UNVERIFIED.** The last profile **(2,24,40) at 132 edges is excluded externally**. The [four Lean hypotheses](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-93) still include that endpoint. The [33-vertex floor](../../lean/MathProofs/Erdos151/RamseyFloor117.lean) and the [excess-six bound](../../lean/MathProofs/Erdos151/RamseyExcess93.lean) reduce the sparse long test from 258 to **245** combinations in both counts. The long test at 131 retains 24 in source and 22 externally. All four formal tests and general Erdős #151 remain open.
 
-The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs still cover §403 and await coordinator rebuilds through §717.
+The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §741.
+
+## The last profile at 132 edges
+
+[Sections 718–727](paper.md) test one fewer row on both families used to raise the order-34 floor. On 33 vertices a triangle-free graph of independence number at most eight needs 117 edges. Deleting a mark on a six gives [one charge per blank](../../lean/MathProofs/Erdos151/RamseyBlank117.lean). At 129 edges and six units of excess [the triples are exactly the sixes](../../lean/MathProofs/Erdos151/RamseyExcess93Sevens.lean).
+
+[Sections 728–741](active-transfers.tex) use the [actual gains on each six](../../lean/MathProofs/Erdos151/RamseySixPair93.lean) at 132, leaving 2,968,755 labelled graphs on the eight doubles. External tests of four remaining marks and the nine pairs touching two linked sixes leave sixteen graphs on two representative label sets. [Integer certificates](checks/contacts132.py) and [a test on seventeen vertices](checks/triangle93.cpp) exclude all sixteen. See the [conditional theorem](../../lean/MathProofs/Erdos151/RamseyFloor117Limits.lean), [replays](checks/README.md#the-last-profile-at-132-edges) and [verification record](../../VERIFY-179.md#tranche-93-2026-12-28).
 
 ## Eight rows at 66 edges
 

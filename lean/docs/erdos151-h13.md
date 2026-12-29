@@ -2,6 +2,30 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 93 · PARTIAL · Lean UNVERIFIED
+
+[Sections 718–741](../../preprints/erdos151-h13/paper.md) and the [supplement](../../preprints/erdos151-h13/active-transfers.tex) exclude the 132-edge endpoint externally. The unconditional K₄-free result at H(n) = 13 was last kernel-checked from order 65. The order-free proof and two-small-vertex extension remain written. Both PDFs are through §403 and await coordinator rebuilds through §741.
+
+### Four Lean hypotheses after tranche 93
+
+[RamseyFloor117Limits](../MathProofs/Erdos151/RamseyFloor117Limits.lean) gives `Erdos151.bound_from_floor117` for K₄-free hosts of order at least 63 satisfying H13. It applies [bound_from_floor129](../MathProofs/Erdos151/RamseyFloor129Limits.lean) after strengthening the three long tests. All four formal tests and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 129–130, short | [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | Unchanged. Both searches of §255 remain external. |
+| 129–130, long | `MarkSums.Sparse117` | At least forty incidences. At most 135 edges plus blanks through 41 incidences. Additional restrictions at 129 with excess six. The two counts are 167 and 78, totaling 245. |
+| 131 | `MarkSums.Endpoint117 131 gain131` | 24 triples in source, 22 with external exclusions. The new restoration and blank bounds apply. |
+| 132 | `MarkSums.Endpoint117 132 only132` | One triple (2,24,40) with a contact sum on every six. Zero after the external tests. |
+
+### From the deletion tables to the contact sum
+
+* [RamseyLocalNumbering](../MathProofs/Erdos151/RamseyLocalNumbering.lean) tightens the signature threshold on 26 vertices apart from the one [six-row table](../MathProofs/Erdos151/RamseySix75.lean). The five missed positions give `Thin.six76`. The previous conclusions at 25 and 26 remain available.
+* [RamseyForcedScreen](../MathProofs/Erdos151/RamseyForcedScreen.lean) and [RamseyScreen66](../MathProofs/Erdos151/RamseyScreen66.lean) test seven neighbors while allowing for repeated enlarged rows. [RamseyCover66](../MathProofs/Erdos151/RamseyCover66.lean) now also supplies the exclusion with at most 43 entries. [RamseyFloor117](../MathProofs/Erdos151/RamseyFloor117.lean) uses it only through 116 edges on 33 vertices. [RamseyBlank117](../MathProofs/Erdos151/RamseyBlank117.lean) applies the resulting unmarked floor to five restored marks.
+* [RamseyExcess93Rows](../MathProofs/Erdos151/RamseyExcess93Rows.lean) reserves twelve of fourteen missing degrees at the triples. [RamseyExcess93](../MathProofs/Erdos151/RamseyExcess93.lean) uses the two spare units to cap incidence at 44. [RamseyExcess93Degrees](../MathProofs/Erdos151/RamseyExcess93Degrees.lean) excludes degree five. [RamseyExcess93Blocks](../MathProofs/Erdos151/RamseyExcess93Blocks.lean) and [RamseyExcess93Sevens](../MathProofs/Erdos151/RamseyExcess93Sevens.lean) then fix the degree counts at six sixes and two sevens.
+* [RamseyGoodSixPrices](../MathProofs/Erdos151/RamseyGoodSixPrices.lean) bounds the sum over five pairs by 53 plus the contacts of the two doubles. [RamseySixPair93](../MathProofs/Erdos151/RamseySixPair93.lean) preserves the second gain at 26 and applies the sum even to a six missed by an eight. This is the last Lean step at 132.
+
+The [external checks](../../preprints/erdos151-h13/checks/README.md#the-last-profile-at-132-edges) then test the placement of four marks, count losses in reverse on 27 vertices, and use 72 combinations of inequalities and 337,856 tests on seventeen vertices. These exclusions have no Lean bridge. See the [verification record](../../VERIFY-179.md#tranche-93-2026-12-28).
+
 ## Tranche 92 · PARTIAL · Lean UNVERIFIED
 
 [Sections 698–717](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) raise the unmarked order-34 floor to 129 in source. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. The two PDFs cover §403 and await coordinator rebuilds through §717.
