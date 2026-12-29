@@ -1,5 +1,7 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
+**PARTIAL, tranche 79. UNVERIFIED.** [Tranche 79](#tranche-79) drafts shortest minimum-palette synthesis with a binary support list, a polynomial test on arbitrary guides and a reduction to generating one permutation. [Finite and static checks](#tranche-79-checks) cover all 106 mathematical replays, the pinned joint preflight and the updated import graph. Unrestricted fixed-parameter discovery remains open. The fresh build, three audits, kernel replays and paper render are pending on bakkie. The last completed library audit covers tranche 21. TeX includes tranche 79 and the PDF remains at tranche 42.
+
 **PARTIAL, tranche 78. UNVERIFIED.** [Tranche 78](#tranche-78) drafts exact minimum-palette search with one term per partial colouring, polynomial discovery on forest quotients and an explicit-list obstruction at palette three. [All 102 Python replays and the joint preflight passed](#tranche-78-checks). The fresh Lean build, three audits, kernel replays and paper render remain due on bakkie. The last completed library audit covers tranche 21. The TeX includes tranche 78 and the PDF remains at tranche 42.
 
 **PARTIAL, tranche 77. UNVERIFIED.** [Tranche 77](#tranche-77) drafts incident covers for exact width search, numerical bounds on both Hasse palettes and a length-preserving orientation at height at most two. [All 98 Python replays passed](#tranche-77-checks). The fresh Lean build, audits and kernel checks remain due on bakkie. The last completed library audit covers tranche 21. TeX is at tranche 77 and the PDF remains at tranche 42.
@@ -3822,3 +3824,73 @@ The new helper puts the three project families under one fresh scratch package r
 lake env python3 -B ../research/reports/2026-11-29-hasse-jump-treewidth/check_jump_star.py \
   --run "$root194" "$scratch_parent"
 ```
+
+## Tranche 79
+
+**29 December 2026 UTC · PARTIAL and UNVERIFIED.** On nibbles the fetched branch and PR #196 head matched `c814234558b3698c36bb202b44b8c1cea0a0ff1c`. Reset the assigned worktree to the fetched head and confirmed it was clean before writing. Checkpoints went to the existing draft branch `research/hasse-jump-treewidth`. See the [proof map](lean/docs/hasse-jump.md#tranche-79-drafts), [paper summary](preprints/hasse-jump-treewidth/README.md#tranche-79-draft) and [finite checks](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-79-replays).
+
+| Gap | Status | Scope |
+|---|---|---|
+| G1 | Partial | The automatic bound awaits verification. Finding a single exact-width witness within $2^{O(w\log(w+2))}\operatorname{poly}(n)$ on every order remains open here. |
+| G2 | Joint verification pending | The pinned #194 preflight passed again. Fresh builds, the joint audit and kernel replay remain due. No change to the joint reduction or implications. |
+| G3 | Closed earlier | The counting implication at Hasse treewidth is unchanged. |
+| G4 | Partial | Written results on shortest synthesis, guided discovery, a polynomial test, the permutation reduction and unweighted queries. General fixed-parameter generation of a suitable order or guide remains open. So does polynomial generation of sparse and signed packets at fixed palette. The tranche 76 conditional weighted obstruction still applies. |
+| G5 | Closed earlier | The height-two count with known optimum and forced private bump set is unchanged. |
+
+**Substitution.** On a support $S$ use each vertex's outgoing and incoming target neighbourhoods outside $S$. A [replacement](lean/MathProofs/HasseJump/ExpressionExteriorTrack.lean) must give each new vertex a witness of the same colour and exterior row in the old term. It must satisfy the same future test. [At a fork](lean/MathProofs/HasseJump/ExpressionExteriorFork.lean) replace one endpoint at a time, then restrict the paired rows to the smaller exterior of the parent. This allows shared colours at a fork, multiple witnesses using one old vertex and changes in the partition. [Pruning](lean/MathProofs/HasseJump/ExpressionExteriorLength.lean) stays inside the allowed supports.
+
+**Exact search.** With a list $D$ of allowed supports and $V(a)=(a+1)^a2^{a^2}$, a [trial](lean/MathProofs/HasseJump/ExpressionExteriorTrial.lean) uses at most $|D|V(a)$ table entries. The [guided solver](lean/MathProofs/HasseJump/ExpressionExteriorMinimum.lean) finds a shortest named tape at the least feasible palette. The [screened cost](lean/MathProofs/HasseJump/ExpressionExteriorGuard.lean) is polynomial in the joint input size plus $V(b)$ with $b$ the guided minimum on success and zero on failure. The record on failure is $(n+1,n,[\,])$. A presentation of an empty order uses an instruction. [All supports](lean/MathProofs/HasseJump/ExpressionExteriorAll.lean) give time and written size polynomial in $2^n+V(k)+n$ for the shortest tape at the unrestricted minimum $k$. This is single exponential for $k^2=O(n)$. The separate tranche 78 palette bound may be smaller for large $k$.
+
+**Numerical criterion.** A listed binary partition pays the sum of the two exterior row counts at each split. The [polynomial estimate](lean/MathProofs/HasseJump/ExpressionExteriorEstimate.lean) minimizes the largest charge with a floor of one and returns zero if no partition exists. On success $b\le e\le 2b$. Two incomparable vertices with all supports listed attain the ratio two. [Generating a permutation](lean/MathProofs/HasseJump/ExpressionExteriorEquivalence.lean) whose intervals admit a $g(k)$-colour presentation is equivalent to generating a tape under the same bound, counting both time and output. This includes $g(k)=k$. If $g$ may vary, a [positive estimate bounded in the parameter](lean/MathProofs/HasseJump/ExpressionExteriorScreenTime.lean) on the interval list is equivalent. In the undirected reading this suffices for [unweighted feasible-set counts, jump number and a minimum-jump extension](lean/MathProofs/HasseJump/ExpressionExteriorReports.lean).
+
+**Two families.** The [pentagon-tail family](lean/MathProofs/HasseJump/ExpressionExteriorTails.lean) admits exact discovery with a polynomial guide at palette three despite the earlier list obstruction. On a loopless target with distinct pairs of full rows, [first contact](lean/MathProofs/HasseJump/ExpressionExteriorContact.lean) forces a listed support of size at most the palette containing both ends of an edge. For $m$ disjoint comparisons from $i$ to $m+i$, the [unrestricted optimum](lean/MathProofs/HasseJump/ExpressionExteriorPairs.lean) is two and the [input-interval optimum](lean/MathProofs/HasseJump/ExpressionExteriorSharp.lean) is $m+1$ for every positive $m$. The input numbering alone therefore cannot certify bounded discovery.
+
+| Pushed checkpoints | Scope |
+|---|---|
+| `facbe0a629`, `1b1181f68b`, `0e220147d0`, `d090221535` | Exterior substitution, row numbering, guided pruning and concrete replay |
+| `bf20513d10`, `ccf8ac0c03`, `c193978c7a`, `f3008595c6` | Slots, exact simulation, numerical rounds, layout conversion, trial and scan costs |
+| `baedcf15b8`, `7b1a2ce782`, `a4e6b42dd7` | Unrestricted search, interval lists and discovery equivalences |
+| `df8c709fd0`, `2afc250580`, `f2389b840d` | Pentagon-tail shortcut, first contact, sharp matching bound and replay |
+| `dcef93170f`, `c784a98f7a` | Jump reports, audit wiring and paper |
+| `7c7aa9a71f`, `7f23a47971`, `6217ddd6dd`, `10ddd19eaf` | Polynomial screen, guarded cost, layout replay, numerical permutation criterion, TeX, READMEs and proof map |
+| `299c0c1e4d` | Explicit inputs and failure branch in cost proofs |
+
+### Tranche 79 checks
+
+**UNVERIFIED.** The code, paper and proof map are at `299c0c1e4d21da64e86cf55b1fc5ac346af4c96f`. Preflight on nibbles showed 32,386,536 KiB physical RAM and 15,953,420 KiB available. The required `-M24576` exceeds half the physical memory. Available memory also fell short of that cap plus 4 GiB. No smaller cap, installation, Lean or Lake invocation or PDF rendering was used. The last completed library audit covers tranche 21. Recheck the [earlier build diagnostics and repairs](#tranche-57) against the fresh log.
+
+| Audit source | Project imports by static walk | Commands in the source |
+|---|---|---|
+| [HasseJumpSolutionAudit](lean/HasseJumpSolutionAudit.lean) | 283 including 232 HasseJump, 43 HasseTreedepth and eight URMTreewidth | 829 axiom queries, 47 examples, 12 execution blocks and the sweep |
+| [JumpStarAudit](research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) | 238 including 138 HasseJump, 43 HasseTreedepth, 30 HasseStarForest and 27 joint proofs | 294 axiom queries, 28 examples, seven execution blocks and the sweep |
+| [HasseJumpAudit](lean/HasseJumpAudit.lean) | 1,030 including 978 HasseJump with the umbrella, 43 HasseTreedepth and nine URMTreewidth | 6,168 axiom queries, 338 examples, 96 execution blocks and the sweep |
+
+**Static evidence.** The import walk found 1,090 distinct sources including the three audit roots, no import cycles and no `sorry`, `sorryAx`, `admit`, `native_decide`, `unsafe` or `axiom` outside comments and strings. All 41 changed Lean sources were reachable with balanced delimiters. The umbrella imports 32 new modules directly. All 195 new or newly public named declarations have fully qualified `#check` and `#print axioms` pairs. None of these Lean commands have run. The proof map links all 40 changed library paths. All 101 added local links resolved and the seven hashes below matched. The TeX has balanced braces and environments, 220 unique labels, 449 resolved references and 73 new Lean name occurrences matching the audit inventory, excluding the namespace.
+
+**Finite evidence.** The four [new mathematical replays](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-79-replays) passed on nibbles with Python 3.12.3, default inputs and assertions enabled. The occupied-colour search agreed with concrete closure on 13,459 keys and with the earlier inverse search on 102 unrestricted minima and 144 restricted trials. The ordered numerical scan agreed with sparse expansion on 155 rounds. The independent partition oracle compared 2,014 permutations. The guide screen agreed with tree enumeration for 67,956 budgets in 12,960 cases, including 8,310 failures, 4,650 compiled witnesses and 96 tight upper estimates. All 102 predecessor mathematical scripts and the separate joint preflight passed. The combined logs have exactly one start and pass for each of the 103 predecessor scripts. Their sources are unchanged. This gives 106 passing mathematical replays. The separator program covered 408 orders and 41,968 prefixes. The solution replay covered 1,048,044 list trials.
+
+The [joint preflight](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_star.py) matched #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8` on toolchain, configuration, manifest and all 43 shared sources. The source plan has 181 local imports, 30 companion imports and 27 joint proofs. Reproduce the Python checks from the research directory with the pinned Git commit available locally.
+
+```bash
+for f in *.py
+do
+  python3 -B -u "$f" || exit 1
+done
+```
+
+| Source | SHA-256 |
+|---|---|
+| [Exterior search](research/reports/2026-11-29-hasse-jump-treewidth/jump_exterior_search_replay.py) | `ada59ea50a309d2dfbbf113700fd352b75b0dd49540b9ca34123cd94547078c3` |
+| [Numerical rounds](research/reports/2026-11-29-hasse-jump-treewidth/jump_exterior_machine_replay.py) | `8778955a97215c6024c4aaecb8c766f8ef97870321f2c07679faadee46e7ee94` |
+| [Permutation and span](research/reports/2026-11-29-hasse-jump-treewidth/jump_exterior_span_replay.py) | `2d64b51fd21e744f242989e8600fda63ed397bc5b5a152c09750284c8365b1d4` |
+| [Guide screen](research/reports/2026-11-29-hasse-jump-treewidth/jump_exterior_layout_replay.py) | `551c64d7d51d5d7d8c476f8ba0abfcc70520f0523155610ba66b1b8111b3b524` |
+| [Joint helper](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_star.py) | `5da3e38e4f5041937597ae670c94f256a36998c09ed001709c44665927f02d21` |
+| [TeX, tranche 79](preprints/hasse-jump-treewidth/paper.tex) | `4504d770646ef6ed42e334a9d550cac0762405656690bc2ee9a84ef1ee379a50` |
+| [PDF, tranche 42](preprints/hasse-jump-treewidth/paper.pdf) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
+
+**Coordinator handoff on bakkie.** Follow the [tranche 78 build order and joint overlay instructions](#tranche-78-checks) and [local command forms](#tranche-64-checks) for this exact head. Use Lean 4.35.0, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`, `-M49152` and one build per worktree. Preserve the fresh library build log and all audit and kernel logs.
+
+1. Build `MathProofs.HasseJump` from fresh objects. Repeat the marker scan. For all three audits use `--trust=0 -DwarningAsError=true`, inspect all explicit axiom reports and declaration sweeps, and run `leanchecker --fresh -v` on each audit. Only `propext`, `Classical.choice` and `Quot.sound` are permitted.
+2. Check `HasseJumpSolutionAudit`, the pinned `JumpStarAudit` with the helper and fresh companion objects, then `HasseJumpAudit`. Retain the earlier checks. In `ExteriorAudit` expect three-chain row indices 0 and 1 in the directed reading and 0 for both endpoints in the symmetric reading, 16 masks, 1,152 slots, 25 interval entries and pentagon leaves in order. Expect estimates 1, 0 and 2 for the listed empty support, omitted empty support and two-chain respectively. Check the empty instruction versus failure.
+3. Inspect `replace_pair`, `simulate`, `spec`, `discover_time`, `Screen.bounds`, `Screen.guarded`, `exact_discovery`, `Screen.order_criterion`, `Layouts.reports`, `separation` and `Matching.sharp`. Record any partial build separately.
+4. [Render twice and inspect the paper](preprints/hasse-jump-treewidth/README.md#rebuilding-the-paper) including `sec:exterior`, `sec:exterior-order`, `sec:exterior-span` and pending changes since tranche 42. The tracked PDF remains the 56-page coordinator render at `498db6e48144`. Refresh the PDF, hashes, page count and status together after inspection.
