@@ -1,21 +1,18 @@
 # Verification of PR #187
 
-**Tranche 93 is PARTIAL, UNVERIFIED.** [Two division probes](#tranche-93-resumed-sample-divisions)
-added 3,727,551,103,157,659 distinct positions on empty input.
-Checks through first halt now cover 45,314,278,286,027,896 positions,
-some from calculated states with shared control. All four probe
-interiors passed in each of samples 0 and 1 and the final division.
-Of the 72,976 remaining gaps, 17 are in the final division and
-974 are in sample divisions, including 141 probe interiors.
-Grouped replay preserved the remaining word order without adding
-individual checks.
+**Tranche 94 is PARTIAL, UNVERIFIED.** [Sample 2](#tranche-94-sample-2-divisions)
+started with probe 9, adding 990,145,178,717,477 distinct positions
+from calculated states with shared control. At this checkpoint,
+46,304,423,464,745,373 positions have been checked through first halt
+on empty input. Of 72,975 remaining gaps, 140 are later sample probes.
+Grouped replay adds no individual observations.
 
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
 return code 0, 207 axiom dependency lines, zero errors and zero
-`sorryAx`. This receipt precedes tranches 89 through 93. The headline
+`sorryAx`. This receipt precedes tranches 89 through 94. The headline
 theorem and [one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
-still lack a full verification receipt. The full 853-module check
+still lack a full verification receipt. The full Lean check
 and the [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
 rebuild are pending. The [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf)
 is unchanged from `7da6eae82cfe`. Earlier status statements concern
@@ -406,6 +403,36 @@ The open question is whether the complete proofs check.
 3. The consumer is built from a term stage ([HasseConsumer](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseConsumer.lean)), the term stage from an interpolation stage ([HasseStage](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStage.lean)), the interpolation stage from a points stage ([points stages](#points-stages-and-the-grid-stage-in-a-round)), and the points stage from an evaluation stage and the Lagrange stage ([evaluation stage](#pairs-the-lagrange-stage-and-the-evaluation-stage)). The remaining witness is exactly one **bounded evaluation stage** (`EvalStageBounded` in [HasseEvaluation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEvaluation.lean)). It is an evaluation stage: a flow that, in a round `j < rounds I` with `valid I j = true` on the core order `c = pick (Exec.core I) (tuple I j)`, starts from the store `gridded r ρ I j Wd (interpWidth I.n) b`: the round's store with the grid's bits, sizes, counts and tables of `c` on the layout stacks `ρ`, the bit length `n²+2` on `Wd`, and `Out` and the scratch stacks empty. It ends in the evaluated store within `cost I`: on the Lagrange stage's four input stacks, the number of retained points, a record per point holding the point and the numerator of its value over a common denominator, the denominator's word and the pair width; the grid's stacks empty again and every other stack restored. Its points must be the retained grid points of the order, and its pairs the evaluator's point values `Exec.point (perturb D B t) 1 (signed census)`, with `D` and `B` the round's tables. Its count, pair width and cost must be bounded by primitive-recursive factors of the cover bound times one power of the input length and one, as `bcount k (L+1)^e`, `bpwidth k (L+1)^e` and `bcost k (L+1)^e`. The [point reader](#the-point-reader) provides its points and their count on stacks, with `hinj`, `hpos` and `himage` and the bound on the count. The empty-core branch now has a concrete preparation, frame, width, magnitude estimates and uniform bound. For larger alphabets, supply a `PositiveSolver`. Supply the continuation from the completed initial bank in `positiveOfBanks`. It must compute the active base value, update successor levels, construct the scaled rows and determinant tables on stacks, and feed the bounded divider. Restore the suspended state with the numerator on `total`. The wrapper returns it to the sample traversal. Width preparation is proved. Bound the intermediate arithmetic and supply the uniform cost proof for one solver call. The general sweep uses denominator one even for empty cores. The empty branch now supplies that normalization on the shared bank. The Leibniz flow works on prepared tables. The recursive solves can normalize after each cell, while the Lagrange stage uses unreduced pairs. Its widths must come from the input, with every intermediate value bounded. The Lagrange stage, the points stage from the two stages, and the headline from a bounded evaluation stage are done.
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
+
+## Tranche 94 sample 2 divisions
+
+**PARTIAL, UNVERIFIED.** On nibbles, the fetched PR and branch
+both pointed to `284ec3e7bbed3eb317de437421e7be980fd870dd`.
+The requested reset left the worktree clean. The first three
+checkpoints were `8508554adf`, `8825b78acb` and `728e15bea8`.
+
+### Probe 9
+
+Job 6 is the subtraction in sample 2. Its [native check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_div_gaps.py)
+passed all 56 slices in 480.61 seconds with peak RSS 51,880 KiB.
+The two sources supplied 120,867,331,368 pairs of 8,192-bit pages,
+560 further pairs of vectors and 7,461 further bit pairs. The slices
+start at calculated states and share control. The interval starts
+at 50655859661782383306594682979649 and ends just before
+50655859661782384296739861697126.
+
+The [incremental audit](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py)
+checked the two published stream digests for tranche 93 and applied
+job 6. Starting from tranche 92 instead and applying jobs 4 through
+6 gave a byte-identical stream. Both results counted 41,179,002,121,433,421
+distinct positions before the two-term stop and 46,304,423,464,745,373
+through first halt. The 973 sample gaps included 140 later probes.
+
+| Intermediate result | SHA-256 |
+| --- | --- |
+| Probe 9 log | `71a9354e45cf4e4d5d38d43528c72a8901276a61b55657f2e686d6e0ee2f7fda` |
+| First 6,780 remaining gaps | `10de112d9321c553a958e4b283b27cfec856f5a53961422590752a9f8c8a439c` |
+| All 72,975 remaining gaps | `a98ef83ad0e174ceac4004bf96d59cff5fe1c29a164328ec1ad18e403fe4e759` |
 
 ## Tranche 93 resumed sample divisions
 
