@@ -206,10 +206,10 @@ claimed.
 
 ## Formalization status
 
-**Tranche 88 is PARTIAL, UNVERIFIED.** [Four more division gaps](#action-runs-in-every-gap)
-bring the empty-input total to 20,560,341,256,746,010 distinct
-positions with 73,011 gaps. Grouped replay counted maximal runs in
-each gap. In 226 gaps the action word changes exactly once.
+**Tranche 89 is PARTIAL, UNVERIFIED.** [Six more division gaps](#ordered-division-slices)
+bring the empty-input total to 23,006,690,837,626,555 distinct
+positions with 73,005 gaps. Grouped replay preserves the word
+order in all 999 remaining gaps of the 49 sample divisions.
 A proposed [common bound](HasseCommonTime.lean)
 relates both named machines to the executable count. Full Lean
 verification and individual observation through halt remain open.
@@ -2938,6 +2938,46 @@ in the final run. The [comparison with bit tests](HasseDivisionSurvey.lean)
 covers the 32 slices of each first probe. Grouped replay gives no
 additional individual observations. See the [verification record](../../../VERIFY-187.md#tranche-88-action-runs-in-every-gap)
 for assumptions, measurements and the pending bakkie checks.
+
+## Ordered division slices
+
+**Tranche 89 is PARTIAL, UNVERIFIED.** The [native checks](check_div_gaps.py)
+tested two source bits at each of 2,446,349,580,880,545 new positions.
+The first probe gaps in sample divisions 24 through 29 are now closed.
+These tests use calculated states and share control and height updates.
+The [audit](check_gap_partition.py) compared 960 ordered slices against
+the scheduled intervals. Sample 30 is the next of 19 open first probes.
+The earliest gap in the whole run still starts at 10,774,942,793,723,948.
+
+| Empty input | Two terms | First halt |
+| --- | ---: | ---: |
+| Distinct positions checked | 23,006,690,706,163,780 | 23,006,690,837,626,555 |
+| Maximal gaps remaining | 6,806 | 73,005 |
+| One run | 2,397 | 40,937 |
+| Two runs | 6 | 226 |
+| Three or more runs | 4,403 | 31,842 |
+
+Each sample division had 12 gaps in row padding, four probe interiors
+and five gaps between windows before the first probe tests. For the
+999 intervals left after those tests, [Python](check_unit_slices.py)
+stored 7,320 bands in 1,440 tiles. Repeating rows as directed gives
+1,484,006,793,367,503,354 runs summed over those gaps. Both surveys
+agreed with the resulting counts. The [proposed Lean reader](HasseUnitCrop.lean)
+would identify the ordered words with the interval of the compiled
+path given alignment and acceptance at dispatch. The [combined test](HasseDivisionCredit.lean)
+relates the prediction on the enlarged set to the prior test and one
+full frequency bin per selected first probe.
+
+[Cutting a tile](HasseTileSlice.lean) keeps partial rows at their actual
+lengths and shifts the starting lengths of the repeated rows. Across
+4,999 passes the [middle-row check](check_middle_slices.py) compared
+10,068 probe interiors, 5,099 complete gaps between windows and
+9,998 partial gaps. It rechecked 15,097 families on six tapes, including
+3,597 with changing lengths. The [overlap comparison](HasseMiddleSlices.lean)
+would equate the middle and unit readings on their intersection.
+These grouped results overlap and add no individual positions.
+See the [verification record](../../../VERIFY-187.md#tranche-89-ordered-division-slices) for
+measurements, assumptions and the pending bakkie checks.
 
 ## Near-optimal jump score histograms
 
