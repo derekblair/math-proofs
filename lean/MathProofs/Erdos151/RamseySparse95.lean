@@ -1,5 +1,6 @@
 import MathProofs.Erdos151.RamseySparse130
 import MathProofs.Erdos151.RamseyCuts130
+import MathProofs.Erdos151.RamseyLoss95
 import MathProofs.Erdos151.RamseyNo17
 import MathProofs.Erdos151.RamseyNet95
 
@@ -52,6 +53,9 @@ def Sparse95 : Prop :=
     SixPairFloor r.graph L →
     (∀ x, 2 ≤ ∑ y ∈ neighborsIn r.graph univ x, loss r.graph y) →
     Cuts95 r.graph →
+    11*(fiveSet95 r.graph).card + 2*(sixes r.graph).card ≤ 16 →
+    (∑ x, (L x).card) + 2*(blank L).card + (once L).card ≤
+      68 + 2*(fiveSet95 r.graph).card + (sixes r.graph).card →
     ((blank L).card = 5 → Floors95 r.graph L) →
     ((∑ x, (L x).card) = 40 → (blank L).card ≤ 4) →
     layerTest 9 6 30 118 134 X L false = false
@@ -67,7 +71,8 @@ theorem Sparse95.reduce (test : Sparse95) : Sparse130 := by
     have bound (t : (blank L).card = 5) : Floors95 r.graph L :=
       floors95 ok (residual_of_layer ok) (by omega)
     refine ok.symm.trans (test X r out L inv pass contacts previous seven cuts joint marks
-      charge floor low (cuts95 r.thin34 m cuts) bound ?_)
+      charge floor low (cuts95 r.thin34 m cuts) (capped130 r.thin34 m low)
+      (excess130 (of_layer r ok)) bound ?_)
     intro s
     by_contra! large
     have t : (blank L).card = 5 := by have := charge (by omega); omega

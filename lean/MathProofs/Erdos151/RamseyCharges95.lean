@@ -41,7 +41,9 @@ private theorem mixed (long : ∀ a, 6 ≤ (row L a).card) (i : K ∈ pairs)
 private theorem cheap (h : Rows A L) (six : hasSixRow L K)
     (large : 13 ≤ ∑ a ∈ K, (row L a).card) (pos : pairBonus L K ≠ 0)
     (few : hits L K ≤ 1) : bonus95 L K = 2 := by
-  refine if_pos ⟨six,?_⟩
+  unfold bonus95
+  apply if_pos
+  refine ⟨six,?_⟩
   obtain ⟨a,b,ne,rfl,small⟩ := six
   rw [sum_insert (show a ∉ ({b} : Label) by simpa using ne),sum_singleton] at large
   have eq : hits L {a,b} = (row L a ∩ row L b).card := by
