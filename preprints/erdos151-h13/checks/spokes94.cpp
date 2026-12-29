@@ -1,4 +1,5 @@
 // Check the 25/67 images for restorations at 129, 130 and 131 edges.
+// With --68 the same 54-entry threshold covers 130 through 132.
 // Indices of independent sevens precede the shorter maximal rows.
 #ifdef NDEBUG
 #error This check requires assertions
@@ -8,6 +9,7 @@
 #include <cassert>
 #include <cstdint>
 #include <iostream>
+#include <string>
 #include <vector>
 
 using Mask = unsigned;
@@ -132,7 +134,7 @@ struct Search {
         }
     }
 
-    void run() {
+    void run(int edges) {
         int mass = 0;
         for (int i=0; i<25; ++i) {
             assert(g[i]<=full && !(g[i]>>i & 1));
@@ -142,7 +144,7 @@ struct Search {
                 if (g[i]>>j & 1) assert(!(g[i] & g[j]));
             }
         }
-        assert(mass==134);
+        assert(mass==2*edges);
         maximal(0,full,0);
         words = (n+63)/64;
         Bits all{};
@@ -181,7 +183,12 @@ struct Search {
     }
 };
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc > 2 || (argc == 2 && std::string(argv[1]) != "--68")) {
+        std::cerr << "usage: spokes94 [--68]\n";
+        return 2;
+    }
+    const int edges = argc == 2 ? 68 : 67;
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
     unsigned total = 0, candidates = 0, accepted = 0;
@@ -198,7 +205,7 @@ int main() {
         #pragma omp parallel for schedule(dynamic,16) reduction(+:lists,candidates)
         for (unsigned i=0; i<batch.size(); ++i) {
             Search check(batch[i]);
-            check.run();
+            check.run(edges);
             candidates += check.lists>0;
             lists += check.lists;
             out[i] = std::move(check.accepted);

@@ -1,4 +1,5 @@
 """Generate all the minimum-score branches needed for a 25/68 cut."""
+import argparse
 from pathlib import Path
 import sys
 
@@ -26,11 +27,16 @@ def branches(n, e, k, a):
     return pairs
 
 
-def emit():
+def emit(only17=False):
     known = set()
     for job in JOBS:
         n, e, k, a = job
+        if only17 and n in (18, 19):
+            continue
         pairs = branches(*job)
+        if only17 and n == 25:
+            pairs = [(q, c) for q, c in pairs if q == 17]
+            assert pairs == [(17, 24), (17, 25), (17, 26)]
         print(*job, len(pairs))
         for q, c in pairs:
             if (q, c) in known:
@@ -53,4 +59,7 @@ def emit():
 if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('checks require assertions')
-    emit()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--only17', action='store_true',
+                        help='only restore the three outer branches on 17-vertex inputs')
+    emit(parser.parse_args().only17)
