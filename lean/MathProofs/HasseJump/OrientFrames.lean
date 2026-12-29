@@ -87,7 +87,7 @@ theorem Displays.outside_eq (h : Displays c t xs) (x : Fin P.N) :
   constructor
   · rintro ⟨j,hj,test⟩
     let z : Fin P.N := ⟨j,List.mem_range.mp hj⟩
-    obtain ⟨a,b⟩ := (Bool.and_eq_true _ _).mp test
+    obtain ⟨a,b⟩ := Bool.and_eq_true_iff.mp test
     refine ⟨z,(absent z).mp a,?_⟩
     exact (coversB_eq_true P.rel).mp ((entry_coverRows P x z).symm.trans b)
   · rintro ⟨z,hz,arc⟩

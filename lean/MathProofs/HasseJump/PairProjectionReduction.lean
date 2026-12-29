@@ -62,7 +62,7 @@ noncomputable def big : Problem := ⟨fours,countFour⟩
 noncomputable def small : Problem := ⟨stars,countStars⟩
 
 noncomputable def down (M : CostModel) : Parsimonious M big small :=
-  Parsimonious.ofMap compress count_compress
+  Parsimonious.ofMap (P := big) (Q := small) compress count_compress
     (FPTComputable.of_pt (pts_compress (M := M)).1 ⟨12,2,CountingPosition.Flat.four_code⟩)
     id param_compress ⟨fun _ => 1,1,fun y => by
       change stars.size (compress y) ≤ 1 * (fours.size y+1)^1
@@ -70,7 +70,7 @@ noncomputable def down (M : CostModel) : Parsimonious M big small :=
       omega⟩
 
 noncomputable def up (M : CostModel) : Parsimonious M small big :=
-  Parsimonious.ofMap expand (fun x => (Modulator.query_count x.val).symm)
+  Parsimonious.ofMap (P := small) (Q := big) expand (fun x => (Modulator.query_count x.val).symm)
     (FPTComputable.of_pt (pts_expand (M := M)).1 (by
       obtain ⟨a,b,h⟩ := Modulator.source_size
       exact ⟨a,b,fun x => h x.val⟩))

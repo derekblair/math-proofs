@@ -20,9 +20,10 @@ noncomputable def counts : Problem where
   base := { I := Input, size := fun q => q.2.m + q.1, param := Prod.fst }
   value := answer
 
-def flipInput (M : CostModel) : Parsimonious M cliques counts := by
+noncomputable def flipInput (M : CostModel) : Parsimonious M cliques counts := by
   have swap : PTS M fun x : GraphCode × ℕ => (x.2,x.1) := PTS.snd.pair PTS.fst
-  exact Parsimonious.ofMap (fun x : GraphCode × ℕ => (x.2,x.1)) (fun _ => rfl)
+  exact Parsimonious.ofMap (P := cliques) (Q := counts)
+    (fun x : GraphCode × ℕ => (x.2,x.1)) (fun _ => rfl)
     (FPTComputable.of_pt swap.1 polyIn_csize_clique) id (fun _ => le_rfl)
     ⟨fun _ => 1,1,fun x => by
       change x.1.m+x.2 ≤ 1*(x.1.m+x.2+1)^1

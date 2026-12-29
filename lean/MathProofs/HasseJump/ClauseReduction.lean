@@ -43,7 +43,7 @@ theorem clique_size (x : GraphCode × ℕ) : clique.size x ≤ csize x := by
 
 noncomputable def hardness (M : CostModel) (hw : 1 ≤ w) : Parsimonious M (weighted w) cliques := by
   have h := pts_toClique (M := M) w
-  refine Parsimonious.ofMap toClique (toClique_count hw)
+  refine Parsimonious.ofMap (P := weighted w) (Q := cliques) (toClique (w := w)) (toClique_count hw)
     (FPTComputable.of_pt h.1 PolyIn.self) (fun k => wcsKW 1 k w) (fun _ => le_rfl) ?_
   obtain ⟨c,e,b⟩ := h.2
   exact ⟨fun _ => c,e,fun x => (clique_size (toClique x)).trans (b x)⟩
