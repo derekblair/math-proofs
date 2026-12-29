@@ -7,7 +7,7 @@ the entire payload, including bits above the live prefix. -/
 noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat
 open Cache.Slots.Deferred (cursorWidth)
-open Slab (Bank Window store store_spec)
+open Slab (Bank Window store_spec)
 open Arena (narrow)
 variable {m c k i w : ℕ} {a : Pool m c} {b u v : Bank}
 
@@ -34,7 +34,7 @@ theorem Image.keep (h : Image k a b) {l r : ℕ} (e : Window l r b u)
     omega
 
 def mark (k c i w : ℕ) (u : Bank) :=
-  store (k+i*cursorWidth c) (narrow (cursorWidth c) w) u
+  Slab.store (k+i*cursorWidth c) (narrow (cursorWidth c) w) u
 
 theorem Image.finish (h : Image k a b) (hi : i < m)
     (hd : Slice (base k m c) v u) (e : Window (base k m c) (stop k m c) b u)

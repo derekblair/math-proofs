@@ -5,7 +5,7 @@ dirty bank. It reads no old bits and uses no temporary zero array. -/
 noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat
 open Cache.Slots.Deferred (cursorWidth)
-open Slab (Bank Window blank)
+open Slab (Bank Window)
 open Arena (narrow)
 variable {k n : ℕ} {b : Bank}
 
@@ -36,7 +36,7 @@ theorem clear_spec (hs : k+n ≤ b.size) :
       · simp only [Array.getElem?_setIfInBounds,ite_eq_left hi,hz j hlt,ite_self]
 
 theorem clear_slice (hs : k+n ≤ b.size) :
-    Slice k (blank n).1 (clear k b n).1 := by
+    Slice k (Slab.blank n).1 (clear k b n).1 := by
   obtain ⟨e,_,hz⟩ := clear_spec hs
   rw [Slab.blank_eq]
   refine ⟨by simpa only [Array.size_replicate,e.size] using hs,?_⟩

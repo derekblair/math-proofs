@@ -6,11 +6,11 @@ noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace
 open Arena (Word narrow narrow_ok)
 open Cache.Slots.Deferred (cursorWidth)
-open Slab (Bank Window load store)
+open Slab (Bank Window)
 variable {b : Bank} {m c s d : ℕ} {a : Pool m c}
 
 theorem recover (hm : m ≤ s) (hd : a.pos m ≤ d) (hs : stop 0 s d ≤ b.size)
-    (ht : ∀ j < s, (load (cursorWidth d) (j*cursorWidth d) b).val =
+    (ht : ∀ j < s, (Slab.load (cursorWidth d) (j*cursorWidth d) b).val =
       if j < m then a.len j else 0)
     (hp : ∀ j < a.pos m, b[base 0 s d+j]? = a.data[j]?) :
     ∃ q : Pool s d, Image 0 q b ∧ Retabled a q m ∧ ∀ i w, q.read i w = a.read i w := by

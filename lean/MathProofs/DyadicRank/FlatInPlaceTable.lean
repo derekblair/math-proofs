@@ -6,7 +6,7 @@ noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace
 open Arena (Word narrow narrow_ok)
 open Cache.Slots.Deferred (cursorWidth)
-open Slab (Bank Window load store)
+open Slab (Bank Window)
 variable {b : Bank} {i m n u v : ℕ}
 
 def spread (m u v : ℕ) (b : Bank) : ℕ → ℕ → Bank × ℕ
@@ -19,7 +19,7 @@ def spread (m u v : ℕ) (b : Bank) : ℕ → ℕ → Bank × ℕ
 theorem spread_spec (hu : u ≤ v) (hs : (i+n)*v ≤ b.size) (m : ℕ) :
     let t := spread m u v b n i
     Window (i*v) ((i+n)*v) b t.1 ∧
-      (∀ j, i ≤ j → j < i+n → (load v (j*v) t.1).val = lengthAt m u b j) ∧
+      (∀ j, i ≤ j → j < i+n → (Slab.load v (j*v) t.1).val = lengthAt m u b j) ∧
       t.2 = min n (m-i)*u+n*v := by
   induction n generalizing i with
   | zero =>

@@ -37,7 +37,7 @@ theorem orientation [Fact q.Prime] {s t : Finset (Fin n)} {c : Fin n → ℕ}
     (hq : q ≤ 2^b) (ho : (16 : ZMod q) ≠ 0) (hj : Disjoint s t)
     (u v : Fin n → RingAt I q) (hu : ∀ x, Can ∅ 0 (u x)) (hv : ∀ y, Can ∅ 0 (v y))
     (zs : List (Fin n → RingAt I q)) (hl : zs.length ≤ p) (hr : 1 ≤ R) (hp : 3 ≤ p)
-    (h : ∀ z ∈ zs, Low s t c R (walk N univ z)) :
+    (h : ∀ z ∈ zs, Low s t c R (StoredCut.walk N univ z)) :
     Can ∅ (cross ((∑ x ∈ s, c x)+(∑ y ∈ t, c y)) (s.card+t.card) p R b)
       (rect (summand N u v zs) s t) := by
   obtain ⟨a,ha,hw,he⟩ := assemble zs h

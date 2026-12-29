@@ -4,7 +4,6 @@ import MathProofs.DyadicRank.CompactEdit
 retain their handle even when every one of their bits has moved. -/
 noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction
-open Slab (load)
 variable {m c i j w : ℕ} {a b : Pool m c}
 
 def Pool.tailSize (a : Pool m c) (i : ℕ) := a.pos m - (a.pos i + a.len i)
@@ -12,9 +11,9 @@ def Pool.tailSize (a : Pool m c) (i : ℕ) := a.pos m - (a.pos i + a.len i)
 structure Splice (a b : Pool m c) (i w : ℕ) : Prop where
   edit : Edit a b i w
   size : b.data.size = a.data.size
-  low : ∀ k v, k+v ≤ a.pos i → load v k b.data = load v k a.data
+  low : ∀ k v, k+v ≤ a.pos i → Slab.load v k b.data = Slab.load v k a.data
   high : ∀ u v, u+v ≤ a.tailSize i →
-    load v (a.pos i+w+u) b.data = load v (a.pos i+a.len i+u) a.data
+    Slab.load v (a.pos i+w+u) b.data = Slab.load v (a.pos i+a.len i+u) a.data
 
 theorem Splice.fits (e : Splice a b i w) (h : a.Fits) (hi : i < m)
     (hc : a.pos m+w ≤ c+a.len i) : b.Fits := by

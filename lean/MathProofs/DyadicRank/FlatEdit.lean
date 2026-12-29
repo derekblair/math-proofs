@@ -5,7 +5,7 @@ records that all writes stay within the allocation. -/
 noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat
 open Cache.Slots.Deferred (cursorWidth)
-open Slab (Bank Window store store_spec)
+open Slab (Bank Window store_spec)
 open Arena (Word)
 variable {m c k i w : ℕ} {a : Pool m c} {b : Bank}
 
@@ -44,7 +44,7 @@ theorem Image.grow (h : Image k a b) (hr : a.Room w) (x : Word w) :
   have hv : q+p+w ≤ (right (q+p) (q+(p+w)) b n).1.size :=
     (Nat.add_assoc q p w).le.trans ((Nat.add_le_add_left ht q).trans hb)
   have f := (store_spec x hv).1
-  have he : Window q (stop k m c) b (store (q+p) x (right (q+p) (q+(p+w)) b n).1) :=
+  have he : Window q (stop k m c) b (Slab.store (q+p) x (right (q+p) (q+(p+w)) b n).1) :=
     e.trans (f.widen (Nat.le_add_right _ _) (by change q+p+w ≤ q+c; omega))
   have hf := (place_spec h.fits hi hg x hr.1 hc).1.fits h.fits hi
     (hc.trans (Nat.le_add_right _ _))

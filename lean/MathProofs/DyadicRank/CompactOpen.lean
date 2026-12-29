@@ -4,13 +4,13 @@ import MathProofs.DyadicRank.CompactSplice
 moved first, then the new payload is written, then its length. -/
 noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction
-open Slab (store store_spec)
+open Slab (store_spec)
 open Arena (Word)
 variable {m c i w : ℕ} {a : Pool m c}
 
 def Pool.place (a : Pool m c) (i : ℕ) (x : Word w) : Pool m c :=
   let t := right (a.pos i) (a.pos i+w) a.data (a.pos m-a.pos i)
-  a.replace i w (store (a.pos i) x t.1)
+  a.replace i w (Slab.store (a.pos i) x t.1)
 
 theorem place_spec (h : a.Fits) (hi : i < m) (hg : a.len i = 0)
     (x : Word w) (hw : 0 < w) (hc : a.pos m+w ≤ c) :
@@ -23,7 +23,7 @@ theorem place_spec (h : a.Fits) (hi : i < m) (hg : a.len i = 0)
   have ht : t.1.size = c := mv.frame.size.trans h.data
   obtain ⟨f,r⟩ := store_spec (a := t.1) (k := a.pos i) x (by omega)
   have e : Edit a (a.place i x) i w :=
-    replace_spec h hi (by omega) (store (a.pos i) x t.1)
+    replace_spec h hi (by omega) (Slab.store (a.pos i) x t.1)
   refine ⟨⟨e,f.size.trans mv.frame.size,?_,?_⟩,?_,?_⟩
   · intro k v hk
     exact (f.read (Or.inl hk)).trans (mv.frame.read (Or.inl (by omega)))

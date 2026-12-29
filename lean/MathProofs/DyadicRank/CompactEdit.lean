@@ -6,11 +6,11 @@ noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction
 open Arena (narrow narrow_ok)
 open Cache.Slots.Deferred (cursorWidth)
-open Slab (Bank store store_spec)
+open Slab (Bank store_spec)
 variable {m c i j w : ℕ} {a b : Pool m c}
 
 def Pool.replace (a : Pool m c) (i w : ℕ) (data : Bank) : Pool m c :=
-  ⟨store (i*cursorWidth c) (narrow (cursorWidth c) w) a.table,data⟩
+  ⟨Slab.store (i*cursorWidth c) (narrow (cursorWidth c) w) a.table,data⟩
 
 structure Edit (a b : Pool m c) (i w : ℕ) : Prop where
   size : b.table.size = a.table.size

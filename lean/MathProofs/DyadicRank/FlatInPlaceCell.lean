@@ -6,11 +6,11 @@ noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace
 open Arena (Word narrow narrow_ok)
 open Cache.Slots.Deferred (cursorWidth)
-open Slab (Bank Window load store)
+open Slab (Bank Window)
 variable {b : Bank} {i m u v : ℕ}
 
 def lengthAt (m u : ℕ) (b : Bank) (i : ℕ) :=
-  if i < m then (load u (i*u) b).val else 0
+  if i < m then (Slab.load u (i*u) b).val else 0
 
 def rewriteCell (m u v : ℕ) (b : Bank) (i : ℕ) :=
   let x := if i < m then Slab.fetch u (i*u) b else (narrow u 0,0)
@@ -20,7 +20,7 @@ def rewriteCell (m u v : ℕ) (b : Bank) (i : ℕ) :=
 theorem cell_spec (hu : u ≤ v) (hs : i*v+v ≤ b.size) (m : ℕ) :
     let t := rewriteCell m u v b i
     Window (i*v) (i*v+v) b t.1 ∧
-      (load v (i*v) t.1).val = lengthAt m u b i ∧ t.2 = (if i < m then u else 0)+v := by
+      (Slab.load v (i*v) t.1).val = lengthAt m u b i ∧ t.2 = (if i < m then u else 0)+v := by
   let x := if i < m then Slab.fetch u (i*u) b else (narrow u 0,0)
   have hx : x.1.val < 2^v := x.1.isLt.trans_le (Nat.pow_le_pow_right (by decide) hu)
   obtain ⟨e,r⟩ := Slab.store_spec (narrow v x.1.val) hs
@@ -33,7 +33,7 @@ theorem cell_spec (hu : u ≤ v) (hs : i*v+v ≤ b.size) (m : ℕ) :
     · simp only [x,ite_eq_left hi,Slab.fetch_probes]
     · simp only [x,ite_eq_right hi]
   refine ⟨e,?_,?_⟩
-  · change (load v (i*v) (store (i*v) (narrow v x.1.val) b)).val = _
+  · change (Slab.load v (i*v) (Slab.store (i*v) (narrow v x.1.val) b)).val = _
     rw [r,narrow_ok _ _ hx,he]
   · change x.2+(Slab.put v (i*v) (narrow v x.1.val) b).2 = _
     rw [hp,Slab.put_probes]

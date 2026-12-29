@@ -6,7 +6,7 @@ noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace
 open Arena (Word narrow narrow_ok)
 open Cache.Slots.Deferred (cursorWidth)
-open Slab (Bank Window load store)
+open Slab (Bank Window)
 variable {b : Bank} {m c s d : ℕ} {a : Pool m c}
 
 def reshape (m c s d live : ℕ) (b : Bank) :=
@@ -36,7 +36,7 @@ theorem reshape_spec (h : Image 0 a b) (hm : m ≤ s) (hc : c ≤ d)
       (f.widen le_rfl (hv.trans (Nat.le_add_right _ _)))
   refine ⟨congrArg₂ Nat.add hg hf,?_⟩
   have ht (j : ℕ) (hj : j < s) :
-      (load (cursorWidth d) (j*cursorWidth d) (reshape m c s d (a.pos m) b).1).val =
+      (Slab.load (cursorWidth d) (j*cursorWidth d) (reshape m c s d (a.pos m) b).1).val =
         if j < m then a.len j else 0 := by
     simp only [reshape,hr j (Nat.zero_le _) hj]
     by_cases hj' : j < m

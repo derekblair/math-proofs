@@ -6,7 +6,7 @@ at handle i, or zero for a vacancy. Prefix sums give all addresses. -/
 noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction
 open Cache.Slots.Deferred (cursorWidth)
-open Slab (Bank load)
+open Slab (Bank)
 open Arena (Word)
 variable {m c i j : ℕ}
 
@@ -15,7 +15,7 @@ structure Pool (m c : ℕ) where
   data : Bank
 
 def Pool.len (a : Pool m c) (i : ℕ) :=
-  (load (cursorWidth c) (i*cursorWidth c) a.table).val
+  (Slab.load (cursorWidth c) (i*cursorWidth c) a.table).val
 
 def Pool.pos (a : Pool m c) : ℕ → ℕ
   | 0 => 0
@@ -27,7 +27,7 @@ structure Pool.Fits (a : Pool m c) : Prop where
   bound : a.pos m ≤ c
 
 def Pool.read (a : Pool m c) (i w : ℕ) : Option (Word w) :=
-  if i < m ∧ 0 < w ∧ a.len i = w then some (load w (a.pos i) a.data) else none
+  if i < m ∧ 0 < w ∧ a.len i = w then some (Slab.load w (a.pos i) a.data) else none
 
 theorem pos_mono (a : Pool m c) : Monotone a.pos := by
   apply monotone_nat_of_le_succ
