@@ -517,6 +517,7 @@ import HasseTileSlice
 import HasseUnitCrop
 import HasseMiddleSlices
 import HasseDivisionCredit
+import HasseDispatchCredit
 import HasseWidthMatch
 import HasseCubeCoverage
 import HasseAdjacentChecks
@@ -1019,6 +1020,7 @@ open Lean
     `HasseUnitCrop,
     `HasseMiddleSlices,
     `HasseDivisionCredit,
+    `HasseDispatchCredit,
     `HasseWidthMatch,
     `HasseCubeCoverage,
     `HasseAdjacentChecks,
@@ -5393,3 +5395,6 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.inspect
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.combined_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.thirty_sizes
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatches.interval
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatches.bin
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatches.credit_iff
