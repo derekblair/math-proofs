@@ -2,15 +2,90 @@ name: Lean Action CI
 
 on:
   push:
+    branches:
+      - master
   pull_request:
   workflow_dispatch:
+
+concurrency:
+  # master: one group per run; PRs/branches coalesce.
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/master' && github.run_id || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 360
 
     steps:
       - uses: actions/checkout@v5
+      # Keep toolchain/dependency setup, but run the full build explicitly
+      # so the bounded attempt can save a partial Lake checkpoint.
       - uses: leanprover/lean-action@v1
         with:
           lake-package-directory: lean
+          auto-config: false
+          build: false
+          # Avoid saving a second, pre-build .lake cache for this SHA.
+          use-github-cache: false
+          test: false
+          lint: false
+
+      - name: Restore exact-commit Lean checkpoint
+        uses: actions/cache/restore@v4
+        with:
+          path: lean/.lake/build
+          key: checkpoint-lean-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            checkpoint-lean-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-${{ github.sha }}-
+
+      - name: Bounded full Lake build
+        id: lake
+        working-directory: lean
+        shell: bash
+        run: |
+          set +e
+          timeout --signal=TERM --kill-after=60s 270m lake build
+          rc=$?
+          set -e
+          printf 'rc=%s\n' "$rc" >> "$GITHUB_OUTPUT"
+          echo "Full lake build exit status: $rc"
+
+      - name: Measure checkpoint
+        id: measure
+        if: ${{ steps.lake.outputs.rc == '0' || steps.lake.outputs.rc == '124' }}
+        shell: bash
+        run: |
+          if [[ ! -d lean/.lake/build ]]; then
+            echo "::warning::Lake build checkpoint directory is missing"
+            echo 'checkpoint_ok=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          bytes=$(du -sb lean/.lake/build | cut -f1)
+          echo "Lake checkpoint uncompressed bytes: $bytes"
+          # Conservative guard against the default repository cache budget.
+          # A larger raw checkpoint may compress; investigate before saving it.
+          if (( bytes > 10 * 1024 * 1024 * 1024 )); then
+            echo "::warning::Raw Lean checkpoint exceeds 10 GiB; review cache capacity or shard before retrying"
+            echo 'checkpoint_ok=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'checkpoint_ok=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save exact-commit Lean checkpoint
+        if: ${{ (steps.lake.outputs.rc == '0' || steps.lake.outputs.rc == '124') && steps.measure.outputs.checkpoint_ok == 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: lean/.lake/build
+          key: checkpoint-lean-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Require successful full Lake build
+        if: ${{ always() }}
+        shell: bash
+        env:
+          BUILD_RC: ${{ steps.lake.outputs.rc }}
+        run: |
+          if [[ "$BUILD_RC" != '0' ]]; then
+            echo "::error::Full lake build did not succeed (exit status ${BUILD_RC:-missing}); no passing check"
+            exit 1
+          fi
