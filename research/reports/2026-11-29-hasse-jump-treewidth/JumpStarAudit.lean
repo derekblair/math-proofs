@@ -11,6 +11,7 @@ import MathProofs.HasseJump.CountingLeafCost
 import JumpStarTruthTable
 import JumpStarResidueCost
 import JumpStarFormula
+import JumpStarUniform
 
 /-! # Project imports for the joint check
 
@@ -890,13 +891,78 @@ end CompressionAudit
 #check HasseJump.PairProjection.width
 #print axioms HasseJump.PairProjection.width
 
+#check HasseJump.PairProjection.Envelope
+#print axioms HasseJump.PairProjection.Envelope
+#check HasseJump.PairProjection.send
+#print axioms HasseJump.PairProjection.send
+#check HasseJump.PairProjection.receive
+#print axioms HasseJump.PairProjection.receive
+#check HasseJump.PairProjection.round_trip
+#print axioms HasseJump.PairProjection.round_trip
+#check HasseJump.PairProjection.mail
+#print axioms HasseJump.PairProjection.mail
+#check HasseJump.PairProjection.pts_send
+#print axioms HasseJump.PairProjection.pts_send
+#check HasseJump.PairProjection.owner_set
+#print axioms HasseJump.PairProjection.owner_set
+#check HasseJump.PairProjection.owner_count
+#print axioms HasseJump.PairProjection.owner_count
+#check HasseJump.PairProjection.request_half
+#print axioms HasseJump.PairProjection.request_half
+#check HasseJump.WeightedCNF.JumpReduction.envelopes
+#print axioms HasseJump.WeightedCNF.JumpReduction.envelopes
+#check HasseJump.WeightedCNF.JumpReduction.Doubled
+#print axioms HasseJump.WeightedCNF.JumpReduction.Doubled
+#check HasseJump.WeightedCNF.JumpReduction.StarCost
+#print axioms HasseJump.WeightedCNF.JumpReduction.StarCost
+#check HasseJump.WeightedCNF.JumpReduction.star_cost
+#print axioms HasseJump.WeightedCNF.JumpReduction.star_cost
+#check HasseJump.WeightedCNF.JumpReduction.star_parameters
+#print axioms HasseJump.WeightedCNF.JumpReduction.star_parameters
+#check JumpStar.Matrix.jobs_half
+#print axioms JumpStar.Matrix.jobs_half
+#check JumpStar.Matrix.sharp_stars
+#print axioms JumpStar.Matrix.sharp_stars
+#check JumpStar.Formula.star_parameters
+#print axioms JumpStar.Formula.star_parameters
+#check HasseJump.WeightedCNF.mem_clauses
+#print axioms HasseJump.WeightedCNF.mem_clauses
+#check HasseJump.WeightedCNF.membership
+#print axioms HasseJump.WeightedCNF.membership
+#check HasseJump.WeightedCNF.hardness
+#print axioms HasseJump.WeightedCNF.hardness
+#check HasseJump.AnchorOrder.query_spec
+#print axioms HasseJump.AnchorOrder.query_spec
+#check JumpStar.Matrix.flipInput
+#print axioms JumpStar.Matrix.flipInput
+
+open HasseJump.PairProjection HasseJump in
+#eval show IO Unit from do
+  unless owners (doubleList []) == [] && owners (doubleList [0,4,4,7]) == [0,4,7] &&
+      owners [1,2,5] == [0,1,2] do
+    throw (IO.userError "paired, repeated or single-copy deletions")
+
+open HasseTreedepth Param HasseJump.WeightedCNF HasseJump.PairProjection in
+example (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
+    ∃ r : JumpReduction M P, r.StarCost ∧
+      ∀ x, (r.envelopes x).length ≤ r.bound (P.base.param x) ∧
+        ∀ e ∈ r.envelopes x, stars.param e.2 ≤ (r.bound (P.base.param x))^2+1 ∧
+          stars.size e.2 = HasseJump.AnchorOrder.fours.size e.1.2 / 2 :=
+  JumpStar.Matrix.sharp_stars M P hP
+
+open HasseJump.PairProjection JumpStar.Formula in
+example {w : ℕ} (x : HasseJump.WeightedCNF.Input w) :
+    let r := x.val.1 + 1 + (2*x.val.1+1)^w
+    ((ask x).map send).length = r ∧ ∀ e ∈ (ask x).map send, stars.param e.2 = r^2+1 :=
+  star_parameters x
+
 #eval show CoreM Unit from do
   let env ← getEnv
   let joint := [`JumpStarOracle, `JumpStarClique, `JumpStarBatch, `JumpStarRecovery,
     `JumpStarGraph, `JumpStarLists, `JumpStarNames, `JumpStarEmit, `JumpStarCost, `JumpStarReduction,
     `JumpStarDecision, `JumpStarDivisor, `JumpStarTests, `JumpStarTruthTable, `JumpStarTranscript, `JumpStarShared,
     `JumpStarCounting, `JumpStarEncode, `JumpStarPosition, `JumpStarMail, `JumpStarTape, `JumpStarFlat, `JumpStarCalls, `JumpStarDistinct,
-    `JumpStarFormula, `JumpStarResidues, `JumpStarResidueCost]
+    `JumpStarFormula, `JumpStarResidues, `JumpStarResidueCost, `JumpStarUniform]
   let mut companion := 0
   let mut current := 0
   let mut proofs := 0
@@ -919,8 +985,8 @@ end CompressionAudit
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if current != 192 || companion != 30 || proofs != joint.length || declarations == 0 then
-    throwError "Expected 192 local, 30 companion and 27 joint modules, found {current}, {companion}, {proofs}"
+  if current != 194 || companion != 30 || proofs != joint.length || declarations == 0 then
+    throwError "Expected 194 local, 30 companion and 28 joint modules, found {current}, {companion}, {proofs}"
   IO.println s!"local={current} companion={companion} joint={proofs} declarations={declarations}"
 
 open HasseJump.WeightedCNF in

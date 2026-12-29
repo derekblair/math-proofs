@@ -16038,6 +16038,324 @@ end WidthDecisionAudit
 #check HasseJump.Frontier.Exact.Incidence.local_spec
 #print axioms HasseJump.Frontier.Exact.Incidence.local_spec
 
+#check HasseJump.Clique.Search.Probe.Elim.Sheet
+#print axioms HasseJump.Clique.Search.Probe.Elim.Sheet
+#check HasseJump.Clique.Search.Probe.Elim.vector
+#print axioms HasseJump.Clique.Search.Probe.Elim.vector
+#check HasseJump.Clique.Search.Probe.Elim.pivot
+#print axioms HasseJump.Clique.Search.Probe.Elim.pivot
+#check HasseJump.Clique.Search.Probe.Elim.clearRow
+#print axioms HasseJump.Clique.Search.Probe.Elim.clearRow
+#check HasseJump.Clique.Search.Probe.Elim.step
+#print axioms HasseJump.Clique.Search.Probe.Elim.step
+#check HasseJump.Clique.Search.Probe.Elim.hull
+#print axioms HasseJump.Clique.Search.Probe.Elim.hull
+#check HasseJump.Clique.Search.Probe.Elim.Inside
+#print axioms HasseJump.Clique.Search.Probe.Elim.Inside
+#check HasseJump.Clique.Search.Probe.Elim.pivot_spec
+#print axioms HasseJump.Clique.Search.Probe.Elim.pivot_spec
+#check HasseJump.Clique.Search.Probe.Elim.vector_clear
+#print axioms HasseJump.Clique.Search.Probe.Elim.vector_clear
+#check HasseJump.Clique.Search.Probe.Elim.pivot_mem
+#print axioms HasseJump.Clique.Search.Probe.Elim.pivot_mem
+#check HasseJump.Clique.Search.Probe.Elim.step_le
+#print axioms HasseJump.Clique.Search.Probe.Elim.step_le
+#check HasseJump.Clique.Search.Probe.Elim.step_iff
+#print axioms HasseJump.Clique.Search.Probe.Elim.step_iff
+#check HasseJump.Clique.Search.Probe.Elim.step_zero
+#print axioms HasseJump.Clique.Search.Probe.Elim.step_zero
+#check HasseJump.Clique.Search.Probe.Elim.scan_spec
+#print axioms HasseJump.Clique.Search.Probe.Elim.scan_spec
+#check HasseJump.Clique.Search.Probe.Elim.run
+#print axioms HasseJump.Clique.Search.Probe.Elim.run
+#check HasseJump.Clique.Search.Probe.Elim.run_iff
+#print axioms HasseJump.Clique.Search.Probe.Elim.run_iff
+#check HasseJump.Clique.Search.Probe.Elim.contains
+#print axioms HasseJump.Clique.Search.Probe.Elim.contains
+#check HasseJump.Clique.Search.Probe.Elim.contains_iff
+#print axioms HasseJump.Clique.Search.Probe.Elim.contains_iff
+#check HasseJump.Clique.Search.Probe.Elim.budget
+#print axioms HasseJump.Clique.Search.Probe.Elim.budget
+#check HasseJump.Clique.Search.Probe.Elim.scan_size
+#print axioms HasseJump.Clique.Search.Probe.Elim.scan_size
+#check HasseJump.Clique.Search.Probe.Elim.pts_run
+#print axioms HasseJump.Clique.Search.Probe.Elim.pts_run
+#check HasseJump.Clique.Search.Probe.Elim.pts_contains
+#print axioms HasseJump.Clique.Search.Probe.Elim.pts_contains
+#check HasseJump.Clique.Search.Probe.Table.Tag
+#print axioms HasseJump.Clique.Search.Probe.Table.Tag
+#check HasseJump.Clique.Search.Probe.Table.Bank
+#print axioms HasseJump.Clique.Search.Probe.Table.Bank
+#check HasseJump.Clique.Search.Probe.Table.Tickets
+#print axioms HasseJump.Clique.Search.Probe.Table.Tickets
+#check HasseJump.Clique.Search.Probe.Table.Input
+#print axioms HasseJump.Clique.Search.Probe.Table.Input
+#check HasseJump.Clique.Search.Probe.Table.Check
+#print axioms HasseJump.Clique.Search.Probe.Table.Check
+#check HasseJump.Clique.Search.Probe.Table.tags
+#print axioms HasseJump.Clique.Search.Probe.Table.tags
+#check HasseJump.Clique.Search.Probe.Table.free
+#print axioms HasseJump.Clique.Search.Probe.Table.free
+#check HasseJump.Clique.Search.Probe.Table.same
+#print axioms HasseJump.Clique.Search.Probe.Table.same
+#check HasseJump.Clique.Search.Probe.Table.clip
+#print axioms HasseJump.Clique.Search.Probe.Table.clip
+#check HasseJump.Clique.Search.Probe.Table.drop
+#print axioms HasseJump.Clique.Search.Probe.Table.drop
+#check HasseJump.Clique.Search.Probe.Table.add
+#print axioms HasseJump.Clique.Search.Probe.Table.add
+#check HasseJump.Clique.Search.Probe.Table.seed
+#print axioms HasseJump.Clique.Search.Probe.Table.seed
+#check HasseJump.Clique.Search.Probe.Table.start
+#print axioms HasseJump.Clique.Search.Probe.Table.start
+#check HasseJump.Clique.Search.Probe.Table.exits
+#print axioms HasseJump.Clique.Search.Probe.Table.exits
+#check HasseJump.Clique.Search.Probe.Table.swaps
+#print axioms HasseJump.Clique.Search.Probe.Table.swaps
+#check HasseJump.Clique.Search.Probe.Table.options
+#print axioms HasseJump.Clique.Search.Probe.Table.options
+#check HasseJump.Clique.Search.Probe.Table.grow
+#print axioms HasseJump.Clique.Search.Probe.Table.grow
+#check HasseJump.Clique.Search.Probe.Table.tick
+#print axioms HasseJump.Clique.Search.Probe.Table.tick
+#check HasseJump.Clique.Search.Probe.Table.search
+#print axioms HasseJump.Clique.Search.Probe.Table.search
+#check HasseJump.Clique.Search.Probe.Table.improve
+#print axioms HasseJump.Clique.Search.Probe.Table.improve
+#check HasseJump.Clique.Search.Probe.Table.finish
+#print axioms HasseJump.Clique.Search.Probe.Table.finish
+#check HasseJump.Clique.Search.Probe.Table.value
+#print axioms HasseJump.Clique.Search.Probe.Table.value
+#check HasseJump.Clique.Search.Probe.Table.name
+#print axioms HasseJump.Clique.Search.Probe.Table.name
+#check HasseJump.Clique.Search.Probe.Table.name_injective
+#print axioms HasseJump.Clique.Search.Probe.Table.name_injective
+#check HasseJump.Clique.Search.Probe.Table.Lists
+#print axioms HasseJump.Clique.Search.Probe.Table.Lists
+#check HasseJump.Clique.Search.Probe.Table.Checks
+#print axioms HasseJump.Clique.Search.Probe.Table.Checks
+#check HasseJump.Clique.Search.Probe.Table.same_iff
+#print axioms HasseJump.Clique.Search.Probe.Table.same_iff
+#check HasseJump.Clique.Search.Probe.Table.tag_mem
+#print axioms HasseJump.Clique.Search.Probe.Table.tag_mem
+#check HasseJump.Clique.Search.Probe.Table.Lists.mem
+#print axioms HasseJump.Clique.Search.Probe.Table.Lists.mem
+#check HasseJump.Clique.Search.Probe.Table.Lists.length
+#print axioms HasseJump.Clique.Search.Probe.Table.Lists.length
+#check HasseJump.Clique.Search.Probe.Table.Lists.push
+#print axioms HasseJump.Clique.Search.Probe.Table.Lists.push
+#check HasseJump.Clique.Search.Probe.Table.Lists.remove
+#print axioms HasseJump.Clique.Search.Probe.Table.Lists.remove
+#check HasseJump.Clique.Search.Probe.Table.Lists.trim
+#print axioms HasseJump.Clique.Search.Probe.Table.Lists.trim
+#check HasseJump.Clique.Search.Probe.Table.tags_code
+#print axioms HasseJump.Clique.Search.Probe.Table.tags_code
+#check HasseJump.Clique.Search.Probe.Table.input
+#print axioms HasseJump.Clique.Search.Probe.Table.input
+#check HasseJump.Clique.Search.Probe.Table.allowed
+#print axioms HasseJump.Clique.Search.Probe.Table.allowed
+#check HasseJump.Clique.Search.Probe.Table.free_list
+#print axioms HasseJump.Clique.Search.Probe.Table.free_list
+#check HasseJump.Clique.Search.Probe.Table.seed_spec
+#print axioms HasseJump.Clique.Search.Probe.Table.seed_spec
+#check HasseJump.Clique.Search.Probe.Table.LayerTable
+#print axioms HasseJump.Clique.Search.Probe.Table.LayerTable
+#check HasseJump.Clique.Search.Probe.Table.start_spec
+#print axioms HasseJump.Clique.Search.Probe.Table.start_spec
+#check HasseJump.Clique.Search.Probe.Table.first_mem
+#print axioms HasseJump.Clique.Search.Probe.Table.first_mem
+#check HasseJump.Clique.Search.Probe.Table.has_item
+#print axioms HasseJump.Clique.Search.Probe.Table.has_item
+#check HasseJump.Clique.Search.Probe.Table.old
+#print axioms HasseJump.Clique.Search.Probe.Table.old
+#check HasseJump.Clique.Search.Probe.Table.old_iff
+#print axioms HasseJump.Clique.Search.Probe.Table.old_iff
+#check HasseJump.Clique.Search.Probe.Table.swap_iff
+#print axioms HasseJump.Clique.Search.Probe.Table.swap_iff
+#check HasseJump.Clique.Search.Probe.Table.options_iff
+#print axioms HasseJump.Clique.Search.Probe.Table.options_iff
+#check HasseJump.Clique.Search.Probe.Table.choose_spec
+#print axioms HasseJump.Clique.Search.Probe.Table.choose_spec
+#check HasseJump.Clique.Search.Probe.Table.grow_spec
+#print axioms HasseJump.Clique.Search.Probe.Table.grow_spec
+#check HasseJump.Clique.Search.Probe.Table.exit_free
+#print axioms HasseJump.Clique.Search.Probe.Table.exit_free
+#check HasseJump.Clique.Search.Probe.Table.search_layer
+#print axioms HasseJump.Clique.Search.Probe.Table.search_layer
+#check HasseJump.Clique.Search.Probe.Table.stable
+#print axioms HasseJump.Clique.Search.Probe.Table.stable
+#check HasseJump.Clique.Search.Probe.Table.capacity
+#print axioms HasseJump.Clique.Search.Probe.Table.capacity
+#check HasseJump.Clique.Search.Probe.Table.capacity_le
+#print axioms HasseJump.Clique.Search.Probe.Table.capacity_le
+#check HasseJump.Clique.Search.Probe.Table.matching_le
+#print axioms HasseJump.Clique.Search.Probe.Table.matching_le
+#check HasseJump.Clique.Search.Probe.Table.improve_spec
+#print axioms HasseJump.Clique.Search.Probe.Table.improve_spec
+#check HasseJump.Clique.Search.Probe.Table.rounds_lower
+#print axioms HasseJump.Clique.Search.Probe.Table.rounds_lower
+#check HasseJump.Clique.Search.Probe.Table.finish_length
+#print axioms HasseJump.Clique.Search.Probe.Table.finish_length
+#check HasseJump.Clique.Search.Probe.Table.values
+#print axioms HasseJump.Clique.Search.Probe.Table.values
+#check HasseJump.Clique.Search.Probe.Table.bit
+#print axioms HasseJump.Clique.Search.Probe.Table.bit
+#check HasseJump.Clique.Search.Probe.Table.row
+#print axioms HasseJump.Clique.Search.Probe.Table.row
+#check HasseJump.Clique.Search.Probe.Table.check
+#print axioms HasseJump.Clique.Search.Probe.Table.check
+#check HasseJump.Clique.Search.Probe.Table.row_eq
+#print axioms HasseJump.Clique.Search.Probe.Table.row_eq
+#check HasseJump.Clique.Search.Probe.Table.check_spec
+#print axioms HasseJump.Clique.Search.Probe.Table.check_spec
+#check HasseJump.Clique.Search.Probe.Table.pts_row
+#print axioms HasseJump.Clique.Search.Probe.Table.pts_row
+#check HasseJump.Clique.Search.Probe.Table.pts_check
+#print axioms HasseJump.Clique.Search.Probe.Table.pts_check
+#check HasseJump.Clique.Search.Probe.Table.pts_orderSize
+#print axioms HasseJump.Clique.Search.Probe.Table.pts_orderSize
+#check HasseJump.Clique.Search.Probe.Table.pts_tags
+#print axioms HasseJump.Clique.Search.Probe.Table.pts_tags
+#check HasseJump.Clique.Search.Probe.Table.pts_free
+#print axioms HasseJump.Clique.Search.Probe.Table.pts_free
+#check HasseJump.Clique.Search.Probe.Table.pts_drop
+#print axioms HasseJump.Clique.Search.Probe.Table.pts_drop
+#check HasseJump.Clique.Search.Probe.Table.pts_clip
+#print axioms HasseJump.Clique.Search.Probe.Table.pts_clip
+#check HasseJump.Clique.Search.Probe.Table.clip_size
+#print axioms HasseJump.Clique.Search.Probe.Table.clip_size
+#check HasseJump.Clique.Search.Probe.Table.pts_seed
+#print axioms HasseJump.Clique.Search.Probe.Table.pts_seed
+#check HasseJump.Clique.Search.Probe.Table.pts_start
+#print axioms HasseJump.Clique.Search.Probe.Table.pts_start
+#check HasseJump.Clique.Search.Probe.Table.pts_exits
+#print axioms HasseJump.Clique.Search.Probe.Table.pts_exits
+#check HasseJump.Clique.Search.Probe.Table.pts_tick
+#print axioms HasseJump.Clique.Search.Probe.Table.pts_tick
+#check HasseJump.Clique.Search.Probe.Table.ticketBudget
+#print axioms HasseJump.Clique.Search.Probe.Table.ticketBudget
+#check HasseJump.Clique.Search.Probe.Table.grow_size
+#print axioms HasseJump.Clique.Search.Probe.Table.grow_size
+#check HasseJump.Clique.Search.Probe.Table.pts_search
+#print axioms HasseJump.Clique.Search.Probe.Table.pts_search
+#check HasseJump.Clique.Search.Probe.Table.pts_improve
+#print axioms HasseJump.Clique.Search.Probe.Table.pts_improve
+#check HasseJump.Clique.Search.Probe.Table.pts_finish
+#print axioms HasseJump.Clique.Search.Probe.Table.pts_finish
+#check HasseJump.Clique.Search.Probe.Table.pts_value
+#print axioms HasseJump.Clique.Search.Probe.Table.pts_value
+#check HasseJump.Clique.Search.Probe.Table.minimum
+#print axioms HasseJump.Clique.Search.Probe.Table.minimum
+#check HasseJump.Clique.Search.Probe.Table.service
+#print axioms HasseJump.Clique.Search.Probe.Table.service
+#check HasseJump.Clique.Search.Probe.Table.permutation
+#print axioms HasseJump.Clique.Search.Probe.Table.permutation
+#check HasseJump.Clique.Search.Probe.Table.minimum_spec
+#print axioms HasseJump.Clique.Search.Probe.Table.minimum_spec
+#check HasseJump.Clique.Search.Probe.Table.pts_minimum
+#print axioms HasseJump.Clique.Search.Probe.Table.pts_minimum
+#check HasseJump.Clique.Search.Probe.Table.threshold
+#print axioms HasseJump.Clique.Search.Probe.Table.threshold
+#check HasseJump.Clique.Search.Probe.Table.service_spec
+#print axioms HasseJump.Clique.Search.Probe.Table.service_spec
+#check HasseJump.Clique.Search.Probe.Table.pts_service
+#print axioms HasseJump.Clique.Search.Probe.Table.pts_service
+#check HasseJump.Clique.Search.Probe.Table.implements
+#print axioms HasseJump.Clique.Search.Probe.Table.implements
+#check HasseJump.Clique.Search.Probe.Table.common
+#print axioms HasseJump.Clique.Search.Probe.Table.common
+#check HasseJump.Clique.Search.Probe.Table.discovery
+#print axioms HasseJump.Clique.Search.Probe.Table.discovery
+#check HasseJump.PairProjection.Envelope
+#print axioms HasseJump.PairProjection.Envelope
+#check HasseJump.PairProjection.send
+#print axioms HasseJump.PairProjection.send
+#check HasseJump.PairProjection.receive
+#print axioms HasseJump.PairProjection.receive
+#check HasseJump.PairProjection.round_trip
+#print axioms HasseJump.PairProjection.round_trip
+#check HasseJump.PairProjection.mail
+#print axioms HasseJump.PairProjection.mail
+#check HasseJump.PairProjection.pts_send
+#print axioms HasseJump.PairProjection.pts_send
+#check HasseJump.PairProjection.owner_set
+#print axioms HasseJump.PairProjection.owner_set
+#check HasseJump.PairProjection.owner_count
+#print axioms HasseJump.PairProjection.owner_count
+#check HasseJump.PairProjection.request_half
+#print axioms HasseJump.PairProjection.request_half
+#check HasseJump.WeightedCNF.JumpReduction.envelopes
+#print axioms HasseJump.WeightedCNF.JumpReduction.envelopes
+#check HasseJump.WeightedCNF.JumpReduction.Doubled
+#print axioms HasseJump.WeightedCNF.JumpReduction.Doubled
+#check HasseJump.WeightedCNF.JumpReduction.StarCost
+#print axioms HasseJump.WeightedCNF.JumpReduction.StarCost
+#check HasseJump.WeightedCNF.JumpReduction.star_cost
+#print axioms HasseJump.WeightedCNF.JumpReduction.star_cost
+#check HasseJump.WeightedCNF.JumpReduction.star_parameters
+#print axioms HasseJump.WeightedCNF.JumpReduction.star_parameters
+#check HasseJump.Clique.Search.Probe.advance_path
+#print axioms HasseJump.Clique.Search.Probe.advance_path
+
+open HasseJump.PairProjection HasseJump in
+#eval show IO Unit from do
+  unless owners (doubleList []) == [] && owners (doubleList [0,4,4,7]) == [0,4,7] &&
+      owners [1,2,5] == [0,1,2] do
+    throw (IO.userError "paired, repeated or single-copy deletions")
+
+section ProbeMachineAudit
+open HasseTreedepth Param HasseJump.Clique.Search HasseJump.Clique.Search.Probe
+
+example (M : CostModel) : PTS M Elim.contains := Elim.pts_contains
+
+example (M : CostModel) : Numeric.Values Table.minimum ∧ PTS M Table.minimum :=
+  ⟨Table.minimum_spec,Table.pts_minimum⟩
+
+example (M : CostModel) :
+    Numeric.Decides (Numeric.atMost Table.minimum) ∧ PT M (Numeric.atMost Table.minimum) :=
+  Table.threshold
+
+example (M : CostModel) : Numeric.Returns Table.service ∧ PTS M Table.service :=
+  ⟨Table.service_spec,Table.pts_service⟩
+
+example (M : CostModel) :
+    (∀ d, Exterior.Fast M d (fun _ => True) Table.permutation) ∧
+    ∀ p, (Table.permutation p).Perm (List.range p.code.N) ∧
+      ∀ d, Exterior.Supports d p (Exterior.intervals p.code.N (Table.permutation p))
+        (Probe.budget d (Profiles.width false p)) :=
+  Table.common M
+
+example (M : CostModel) :
+    (∀ d, Exterior.Tapes M d (fun _ => True) (Probe.budget d)) ∧
+      Exterior.Reports M (fun _ => True) :=
+  Table.discovery M
+
+#eval show IO Unit from do
+  let rows := [[true,true],[false,true,true]]
+  unless Elim.contains (0,[],[true]) && Elim.contains (2,[[true]],[true,false,true]) &&
+      Elim.contains (3,rows,[true,false,true]) && !Elim.contains (3,rows,[true]) do
+    throw (IO.userError "zero width, ragged rows or binary elimination")
+  let p := Parts.chain 4
+  unless Table.minimum (Parts.chain 0,[],[]) == 0 &&
+      Table.minimum (p,[0,3],[0]) == 1 && Table.minimum (p,[0,1,2,3],[0,2]) == 2 do
+    throw (IO.userError "empty, partial or prescribed rank")
+  -- Height two, with undirected path 0,2,1,3. A direct addition gets stuck.
+  let path : Poset := {
+    code := ⟨4,fun x y => decide (x.val < 2 ∧ 2 ≤ y.val ∧ y.val ≤ x.val + 2)⟩
+    isPoset := by
+      change IsStrictOrder (Fin 4)
+        (fun x y => decide (x.val < 2 ∧ 2 ≤ y.val ∧ y.val ≤ x.val + 2) = true)
+      refine { irrefl := ?_, trans := ?_ }
+      · intro i h
+        obtain ⟨a,b,_⟩ := of_decide_eq_true h
+        exact (Nat.not_lt_of_ge b) a
+      · intro i j k h g
+        exact ((Nat.not_lt_of_ge (of_decide_eq_true h).2.1) (of_decide_eq_true g).1).elim }
+  unless Table.finish Table.check (path,[0,3],[0]) == [(0,false),(0,true),(1,true),(2,true)] do
+    throw (IO.userError "exchange before adding the last tag")
+
+end ProbeMachineAudit
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -16060,5 +16378,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1096 || decls == 0 then throwError "Expected 1096 project modules, found {mods}"
+  if mods != 1114 || decls == 0 then throwError "Expected 1114 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
