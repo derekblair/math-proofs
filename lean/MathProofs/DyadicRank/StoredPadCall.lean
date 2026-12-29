@@ -49,7 +49,7 @@ theorem call_eq (P : Program m p) (hh : 1 ≤ h) {f : Site m p → Formula (Site
   constructor
   · intro j
     have hji : Sum.inl j ≠ i := by simp [i,slot]
-    simp only [copyOut,run, Tape.eval,Function.update_of_ne hji,hu]
+    simp only [copyOut,run,Function.update_of_ne hji,hu]
   · change run (copyOut i (e t)) z i = _
     simp only [copyOut,run,Tape.eval,Function.update_self,Function.update_of_ne hn,
       Int.cast_one,one_mul,hz]

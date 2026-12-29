@@ -42,7 +42,7 @@ theorem call_fits {P : Program m p} (hp : Fits P L) (hh : 1 ≤ h)
   rw [positions,List.length_map,List.length_finRange] at hc
   have hu := Nat.mul_le_mul_right h hD
   unfold charge
-  rw [Nat.mul_add]
+  rw [Nat.mul_add ((2+p)*m+L) h 2]
   refine ⟨ha,he.trans_le ?_,?_⟩
   · have hl := hp.2.1
     rw [List.length_append,move,List.length_map,show (copyOut i t).length = 2 from rfl]

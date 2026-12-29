@@ -25,7 +25,8 @@ theorem reduce_spec (a : Fin n) {P : Program (n+n) p}
   have hh : 1 ≤ grow p 2 := (show 1 ≤ 2 by decide).trans hg
   let F := fun zs => call (grow p 2) P (inputs a zs)
   rw [StoredCut.apply_poly,← StoredJet.literal N v (StoredCut.leafSum N v) (fun _ => rfl)]
-  refine build_spec (a := 2) (h := grow p 2) v p (middleInputs n p) F (StoredCut.leafSum N v)
+  refine build_spec (a := 2) (h := grow p 2) (L := charge (n+n) p (grow p 2) L)
+    v p (middleInputs n p) F (StoredCut.leafSum N v)
     (fun _ _ => ⟨True.intro,le_rfl⟩) le_rfl ?_
   intro zs hl hz
   have hs := inputs_small a hg zs hz
