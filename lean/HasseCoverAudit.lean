@@ -507,6 +507,7 @@ import HasseGapConstant
 import HasseSampleFrequency
 import HasseDivisionLanes
 import HasseDivisionSurvey
+import HasseUnitRuns
 import HasseTwoRuns
 import HasseGapRuns
 import HasseCheckpointRuns
@@ -1002,6 +1003,7 @@ open Lean
     `HasseSampleFrequency,
     `HasseDivisionLanes,
     `HasseDivisionSurvey,
+    `HasseUnitRuns,
     `HasseTwoRuns,
     `HasseGapRuns,
     `HasseCheckpointRuns,
@@ -5351,6 +5353,9 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapFrequency.division_sizes
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.slices_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.pairs_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.local_runs
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.measured
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.tranche_sizes
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapRuns.two_runs
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapRuns.recover
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapRuns.survey_spec

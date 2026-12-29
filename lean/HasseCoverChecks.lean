@@ -2829,7 +2829,7 @@ def reportFrequencies {I : Input} (p : Observed I) (terms depth : ℕ)
       keys.all (fun z => v.acc.hits z == u.acc.hits z) &&
       changes.map Prod.fst == holes do
     throw <| IO.userError "gap run sweep did not rejoin the frequency sweep"
-  for ((a,b),r) in changes, (_,bins) in rows do
+  for (((a,b),r),(_,bins)) in changes.zip rows do
     let some first := r.first | throw <| IO.userError "missing first gap word"
     let some finalWord := r.last | throw <| IO.userError "missing last gap word"
     unless decide (bins.length ≤ r.count ∧ r.count ≤ b-a) &&
@@ -2956,7 +2956,12 @@ def checkUnitPass {I : Input} (row : Observed I) (w depth : ℕ) : IO Unit := do
   let some u := UnitPackets.check (w-1) row.state
     | throw <| IO.userError s!"unit packets rejected at {start}"
   let len := w*(4*w+5)+1
-  let v := (row.seek depth len).state
+  let first := row.seek depth 1
+  let finish := row.seek depth len
+  let v := finish.state
+  let localRuns := first.checkpoint.runSlice finish.checkpoint
+  unless first.state.acc.steps == start+1 && localRuns == ⟨some 6,some 5,13*w⟩ do
+    throw <| IO.userError s!"wrong unit division runs at {start}"
   let some l := v.pc | throw <| IO.userError s!"halt at unit exit from {start}"
   let dst := fun k => read k u.stacks
   unless Segment.pairedMatch.same l (sampleDivisionPC (.dropR false false)) &&
