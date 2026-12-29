@@ -1134,6 +1134,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDirectFineSpace \
         URMDirectFineReads \
         URMDirectFineInput \
+        URMDirectFineHeads \
+        URMDirectFineEdits \
         URMDirectFineResult \
         URMDirectSourceTag \
         URMDirectSourceHalf \
