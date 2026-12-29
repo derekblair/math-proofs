@@ -2,6 +2,32 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 92 · PARTIAL · Lean UNVERIFIED
+
+[Sections 698–717](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) raise the unmarked order-34 floor to 129 in source. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. The two PDFs cover §403 and await coordinator rebuilds through §717.
+
+### Four Lean hypotheses after tranche 92
+
+[RamseyFloor129Limits](../MathProofs/Erdos151/RamseyFloor129Limits.lean) gives `Erdos151.bound_from_floor129` for K₄-free hosts of order at least 63 satisfying H13. It reduces [the preceding theorem](../MathProofs/Erdos151/RamseyFloor128Limits.lean) to these four tests. All four tests and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 129–130, short | [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | Mass is twice the number of edges. Cuts at 76–79 and the special case at 80 remain, with at least eighteen contacts in the latter. Both §255 searches remain external. |
+| 129–130, long | `MarkSums.Sparse129` | At least forty incidences. At 129 with forty incidences, at most six blanks and at most eighteen private vertices if there are six blanks. There are 175 and 83 combinations respectively, also after the external exclusions. |
+| 131 | `MarkSums.Endpoint129 131 gain131` | Retain the 24 entries, including two excluded externally. The deletion bound holds alongside the restrictions on saturated neighborhoods. |
+| 132 | `MarkSums.Endpoint129 132 only132` | Only (2,24,40). The doubles have two to twelve edges. At least two rows are good sixes. The two doubles on each such row have total degree at least two among the doubles. |
+
+All three long tests have `Cuts76` at degree seven and `Cuts67` at degree eight. The latter uses `¬ Contains34`. In `base34` itself two eights leave 66 edges.
+
+### Proof dependencies for the 129-edge floor
+
+* [RamseyCuts128](../MathProofs/Erdos151/RamseyCuts128.lean) uses `Thin.seven76` and the earlier floors. The line of slope twelve forces six eights leaving 66 edges. [RamseyCover66](../MathProofs/Erdos151/RamseyCover66.lean) covers the 18- and 25-vertex families via [RamseyLocal66All](../MathProofs/Erdos151/RamseyLocal66All.lean). [RamseyJointCuts](../MathProofs/Erdos151/RamseyJointCuts.lean) adds a fourth conclusion to the 10,447 numberings of §655.
+* [RamseyUnion66](../MathProofs/Erdos151/RamseyUnion66.lean) applies the order-23 Ramsey bound outside two closed neighborhoods. Even two enlarged rows with empty signatures must cover at least nine positions. This leaves one numbered table. [RamseyForced66](../MathProofs/Erdos151/RamseyForced66.lean) tests the list of maximal rows there, proves the cost exceeds 54 and derives `Thin.floor129`. [RamseyCopy66](../MathProofs/Erdos151/RamseyCopy66.lean) transfers every forced edge to get `Contains34`. With [blank cuts](../MathProofs/Erdos151/RamseyBlankCuts.lean), this excludes 39 incidences through 130.
+* At 129 and forty incidences, [RamseyLoss129Rows](../MathProofs/Erdos151/RamseyLoss129Rows.lean) gives sixteen units after adjusting the neighbor losses. [RamseyLoss129](../MathProofs/Erdos151/RamseyLoss129.lean) combines a weighted bound and a blank bound to exclude seven and eight blanks. At six blanks [RamseyLoss129Support](../MathProofs/Erdos151/RamseyLoss129Support.lean) counts on the positive labels. [RamseyLoss129Gap](../MathProofs/Erdos151/RamseyLoss129Gap.lean) counts unused loss in reverse, giving the strict estimate for [RamseyLoss129Six](../MathProofs/Erdos151/RamseyLoss129Six.lean).
+* At 132 [RamseyGoodSixRows](../MathProofs/Erdos151/RamseyGoodSixRows.lean) finds two sixes missed by no eight. Each of their five restored pairs requires eleven contacts. [RamseyGoodSixPrices](../MathProofs/Erdos151/RamseyGoodSixPrices.lean) compares the resulting sum with the five private groups. [RamseyGoodSixEdges](../MathProofs/Erdos151/RamseyGoodSixEdges.lean) gives the per-row lower bound and the ordered weight floor of four.
+
+The [replay instructions](../../preprints/erdos151-h13/checks/README.md#eight-rows-at-66-edges) separate exhaustive restoration, decoding, independent signature search and the two counts at 132. The [verification record](../../VERIFY-179.md#tranche-92-2026-12-28) gives the digests and outstanding kernel checks.
+
 ## Tranche 91 · PARTIAL · Lean UNVERIFIED
 
 [Sections 678–697](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) raise the unmarked floor to 128 in source. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §697.

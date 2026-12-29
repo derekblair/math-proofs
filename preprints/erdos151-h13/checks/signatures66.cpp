@@ -203,7 +203,14 @@ int main(int argc, char** argv) {
         }
         assert(in.eof() && before < count);
     }
-    assert(count > 0);
+    // The complete family is required. Missing a shard, or discarding the
+    // exceptional table because its signature is nonempty, must fail.
+    using Counts = std::map<unsigned, unsigned>;
+    assert(count == 21493);
+    assert((combined == Counts{{4,60}, {5,17591}, {6,3764}, {7,13}, {8,65}}));
+    assert((exceptions == Counts{{8,64}}));
+    assert((unions == Counts{{7,64}, {8,1}}));
+    assert(tested == 1 && (costs == Counts{{55,1}}));
     std::cout << "tables " << count << '\n';
     for (auto [size, n] : combined)
         std::cout << "distinct maximum " << size << " tables " << n << " without empty "

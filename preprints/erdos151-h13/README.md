@@ -1,8 +1,16 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 347 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 357 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 91 · PARTIAL · Lean UNVERIFIED.** The [new floor of 128](../../lean/MathProofs/Erdos151/RamseyCover75.lean) removes all 217 remaining entries at 127 edges. Two more disappear at each of 128 and 129. This leaves **559** sparse combinations, or **554** with external exclusions. The 131-edge test retains 24 entries in source and 22 externally. At 132 only **(2,24,40)** remains in both counts. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-91) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs still cover §403 and await coordinator rebuilds through §697.
+**Tranche 92 · PARTIAL · Lean UNVERIFIED.** The [129-edge floor](../../lean/MathProofs/Erdos151/RamseyForced66.lean) removes all 288 remaining combinations at 128 edges in source. Eleven more disappear at 129 and two at 130. The sparse long test now has **258** combinations in both counts, down from 559 in source and 554 with external exclusions. At 131 edges 24 remain in source and 22 externally. At 132 the sole entry **(2,24,40)** has a new restriction on the doubles. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-92) and general Erdős #151 remain open.
+
+The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs still cover §403 and await coordinator rebuilds through §717.
+
+## Eight rows at 66 edges
+
+[Sections 698–707](paper.md) force [six degree-eight deletions](../../lean/MathProofs/Erdos151/RamseyCuts128.lean) at 128 edges. Across the 21,493 numbered tables left by a deletion, the [nine-position union bound](../../lean/MathProofs/Erdos151/RamseyUnion66.lean) eliminates the 64 cases where a maximal row meets every independent seven. One other table allows eight rows. Its 55 forced entries require at least 129 edges, independently of the marks. They also give a [spanning copy](../../lean/MathProofs/Erdos151/RamseyCopy66.lean) of the graph excluded in the three long tests. In those tests every deletion at degree eight leaves at least 67 edges.
+
+[Sections 708–717](active-transfers.tex) use the new floor to [limit blank sets](../../lean/MathProofs/Erdos151/RamseyLoss129.lean) and [private counts](../../lean/MathProofs/Erdos151/RamseyLoss129Six.lean) at 129 edges. At 132, [every good six](../../lean/MathProofs/Erdos151/RamseyGoodSixEdges.lean) needs two contacts among the doubles. Two independent counts exclude 2,331,765 of 19,271,400 labelled graphs on those doubles. These counts impose no extension to the private vertices and blanks. See the [conditional theorem](../../lean/MathProofs/Erdos151/RamseyFloor129Limits.lean), [replays](checks/README.md#eight-rows-at-66-edges) and [verification record](../../VERIFY-179.md#tranche-92-2026-12-28).
 
 ## Seven rows at 75 edges
 
