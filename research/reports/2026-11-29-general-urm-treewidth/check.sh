@@ -1175,6 +1175,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMEdgeTapeReturn \
         URMEdgeTapeSpace \
         URMEdgeTapeLink \
+        URMReverseBank \
+        URMReverseBankRead \
+        URMReverseBankLoop \
         URMHeaderScan \
         URMHeaderPairs \
         URMHeaderPairPeak \
@@ -1251,6 +1254,7 @@ for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundar
     urm-slot-supply-audit.py urm-peak-audit.py urm-offer-audit.py urm-align-audit.py urm-align-bound-audit.py \
     urm-reload-audit.py urm-inside-audit.py urm-wire-audit.py urm-direct-audit.py urm-through-audit.py \
     urm-settlement-audit.py urm-control-audit.py urm-fine-audit.py urm-carry-audit.py urm-stamp-audit.py urm-setup-audit.py \
-    urm-halving-audit.py urm-source-audit.py urm-preorder-audit.py urm-header-audit.py urm-endpoint-audit.py; do
+    urm-halving-audit.py urm-source-audit.py urm-preorder-audit.py urm-header-audit.py urm-endpoint-audit.py \
+    urm-streamed-mark-audit.py; do
   python3 "$dir/$file"
 done
