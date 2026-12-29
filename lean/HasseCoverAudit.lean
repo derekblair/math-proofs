@@ -534,6 +534,7 @@ import HasseLaterProbes
 import HasseInteriorPackets
 import HasseProbeBits
 import HasseCanonicalRuns
+import HasseFiveInteriors
 import HasseFinalCompletion
 import HasseFinalActions
 import HasseFinalLedger
@@ -1059,6 +1060,7 @@ open Lean
     `HasseInteriorPackets,
     `HasseProbeBits,
     `HasseCanonicalRuns,
+    `HasseFiveInteriors,
     `HasseFinalCompletion,
     `HasseFinalActions,
     `HasseFinalLedger,
@@ -5498,3 +5500,4 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.FinalScan.compiled
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.FinalScan.lookup_eq
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.FinalScan.completion
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.FinalScan.five
