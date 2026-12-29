@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--697}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--717}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -128,6 +128,9 @@ remaining entries externally.
 Sections 678--697 exclude all remaining cases at $127$
 edges, require forty incidences through $129$ in the long
 test and reduce the $132$-edge list to one entry in source.
+Sections 698--717 exclude 128 edges, reduce the sparse
+list to 258 entries and require two contacts among the
+doubles on every good six at 132 edges.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -9898,4 +9901,295 @@ the short test, the sparse long test and the two endpoint
 tests at $131$ and $132$. All four and general Erd\H{o}s
 \#151 remain open. Tranche 91 is partial. Lean is UNVERIFIED.
 Both PDFs await coordinator rebuilds through Section 697.
+
+\section*{Six cuts leaving 66 edges (Sections 698--699)}
+
+Let $Q$ be triangle-free on 34 vertices with independence number
+at most eight. Write $d$ for a degree and $c$ for the edges left
+after deleting the corresponding closed neighborhood. By
+Sections 678 and 685, $5\le d\le8$ and the successive floors for
+$c$ are $93,84,76,66$. Thus
+\[
+  2c+2d^2+2[(d,c)=(8,66)]\ge12d+166.
+\]
+At 128 edges the sum of $2c+2d^2$ is $34\cdot256$ by Section 22.
+The line exceeds it in total by $34\cdot166-22\cdot256=12$.
+At least six eights must each leave 66 edges.
+
+On the remaining 25 vertices the cap is seven. Use Section 654
+again, now with $17\cdot132<25\cdot90$. Some inner deletion has
+$2c+2d^2<8d+90$. Write $q=24-d$ for the order left. The cap-six
+floors of Section 680 leave
+\[
+\begin{array}{r|r|l|l}
+q&d&c&66-c-d\\ \hline
+20&4&44&18\\
+19&5&37,38,39&24,23,22\\
+18&6&30,31,32&30,29,28
+\end{array}
+\]
+
+\section*{Restoration and numbering (Sections 700--702)}
+
+To supply the case $(18,32)$, take $14\cdot64<18\cdot50$.
+The inequality $2c+2d^2<4d+50$ and the cap-five floors leave
+the first four lines below. The row entry totals there are
+$9,8,13,12$. The last seven lines give the search on 25 vertices.
+At target cap $k$, restore $d$ independent rows in order of size
+and then mask. Permit equal rows. Each independent $j$-set must
+be missed by at most $k-j$ rows, as in Section 645. Count an input
+as used if at least one row list passes. Count different numbered
+images within a line.
+\[
+\begin{array}{rr|rrrr}
+q&c&\text{Inputs}&\text{Used}&\text{Lists}&\text{Images}\\ \hline
+14&20&1&1&2522&263\\
+14&21&16&14&4161&374\\
+13&15&1&1&5380&87\\
+13&16&4&4&7030&326\\ \hline
+20&44&15&15&17462&9414\\
+19&37&11&10&13064&7724\\
+19&38&417&374&75180&20193\\
+19&39&10447&3056&119680&21420\\
+18&30&1&1&16&2\\
+18&31&15&12&10774&3451\\
+18&32&382&236&72779&17593
+\end{array}
+\]
+The first $19{,}093$ lists give 382 tables in the union.
+They supply the final line. At $(19,39)$ give the tables of
+Sections 655 and 681 their fourth conclusion. The $308{,}955$
+lists in the second part give $21{,}493$ tables altogether.
+
+There are $10{,}192$ whole searches. For the other $1{,}118$
+inputs use $11{,}440$ intervals with the two masks of Section 682.
+The largest list has 195 codes. The local table index and the
+five-bit numbering fields recover all $328{,}048$ witnesses.
+It suffices to check the numbered adjacency tables, even if
+distinct tables happen to be isomorphic.
+
+\section*{Avoiding repetitions (Sections 703--705)}
+
+Return to the eight neighbors of the original root. Enlarge
+their independent rows on the 25 vertices to maximal ones. A
+row's signature is the set of independent sevens it misses.
+Two signatures must be disjoint, since the two neighbors could
+join any seven missed by both. For an independent check, enumerate
+independent sets in increasing vertex order. Keep as maximal
+those whose closed neighborhoods cover all vertices. After
+selecting a row continue on later rows with disjoint signatures.
+For distinct rows the maxima have the following distribution.
+\[
+\begin{array}{r|rr}
+\text{Maximum}&\text{Tables}&\text{With an empty signature}\\ \hline
+4&60&0\\
+5&17591&0\\
+6&3764&0\\
+7&13&0\\
+8&65&64
+\end{array}
+\]
+An empty signature would allow unlimited repetitions in the
+pair test. For two distinct neighbors $x,y$, delete both closed
+neighborhoods. The remainder has cap six since $x,y$ are
+nonadjacent. Thus it has at most 22 vertices by $R(3,7)\le23$.
+The deleted set consists of $x,y$, the root and the union of
+the two rows. Consequently the union covers at least
+$34-22-3=9$ positions, even before enlargement. In particular,
+a row of size at most seven cannot repeat.
+
+Imposing this union condition lowers the maximum to seven
+on all 64 tables with an empty signature. The sole remaining
+table has masks
+\[
+\begin{gathered}
+17041440,4227592,1066000,2228482,8454276,532545,\\
+4229408,535568,17039944,8455426,2228868,1065153,\\
+33030144,7356576,25700356,26476610,19530256,\\
+13698056,6848769,348320,178180,341000,405570,184848,119041.
+\end{gathered}
+\]
+Among its 659 maximal rows, with signatures on 654 sevens,
+just one increasing list of eight passes disjointness even
+without the union bound. Its masks are
+\[
+\begin{gathered}
+4813,413746,533593,2752787,\\
+4229676,5260344,8454535,25430054.
+\end{gathered}
+\]
+The smallest pair union has size eleven. Every independent
+$j$-set is missed by at most $8-j$ rows.
+
+\section*{A forced spanning copy (Sections 706--707)}
+
+At equality in the last test each row meeting the independent
+set must have met it before enlargement. Each singleton
+intersection therefore forces its entry by Section 590. This
+forces 55 of the 56 entries, leaving only bit 12 of the first
+mask undecided, counting from zero. Clearing it gives 717
+and still passes the tests. The total is at least
+$66+8+55=129$. This contradicts the required cuts at 128.
+Together with Section 685 it gives the unmarked floor of
+129 edges on 34 vertices at cap eight.
+
+Number the inner vertices $0,\ldots,24$, then the eight row
+vertices in list order, then the root. With the first mask
+reduced to 717, the images of the vertices of \texttt{base34}
+in order are
+\[
+\begin{gathered}
+28,8,7,0,20,10,2,13,29,30,22,6,3,11,27,25,21,\\
+19,24,16,32,15,31,9,23,12,4,17,33,1,18,5,14,26.
+\end{gathered}
+\]
+All $34^2$ entries agree. Adding the undecided edge preserves
+the spanning copy. The three long tests exclude this copy,
+so each degree-eight deletion there leaves at least 67 edges.
+The restriction is necessary for this argument. In
+\texttt{base34} itself vertices 28 and 33 each leave 66 edges.
+At 39 incidences Section 689 requires two blank deletions
+each removing 64 edges. Thus $e\ge64+67=131$, leaving
+$s\ge40$ throughout the sparse long test.
+
+\section*{Sixteen units of loss (Sections 708--710)}
+
+Consider $e=129$ and $s=40$ in the long test. In the notation
+of Section 664, $L=8-d$, $q=\max(i-1,0)\le L$, and $u,z$ sum
+$L,q$ respectively over neighbors. Thus $\sum L=14$,
+$W=\sum q=6+t$, $w=\sum qz$, and $R$ sums $z$ on blanks.
+A deletion removes $8d-u$ edges. The four floors
+$93,84,76,67$ give $u\ge4,3,3,2$ respectively. Put
+\[
+ r=u+46-d(8-d)-6d\ge0,\qquad
+ \sum r=34\cdot46-6\cdot258=16
+\]
+using $\sum u=\sum dL$. For $k=2$, or $k=1$ when $i\le2$,
+the gain of Section 664 satisfies
+\[
+ qz+6[i\ge3]\le3q+kr+2g.
+\]
+For $i\le2$ use $z\le u\le r+3$. The other pairs
+$(i,d)=(3,5),(3,6),(4,5)$ have gains $0,2,6$. Substitute
+directly, using $u\le15$ in the last case. Sum with $k=1$
+if all labels have size at most two. Otherwise use $k=2$
+and retain at least six on the left. Hence $w-2G\le3W+26$.
+
+Since $W\le14$, $t\le8$. Sum $u$ on the blanks. Each vertex
+has at most three blank neighbors, so the contribution from
+$L-q$ is at most $3(14-W)$. Hence $2t\le R+3(14-W)$.
+Twice the edge count $m$ on blanks is even and at most $3t$.
+By Sections 663 and 666,
+\[
+ 18t-62+2R-m\le w-2G\le3W+26.
+\]
+At $t=7$ we have $R\ge11,m\le20$, requiring $66\le65$.
+At $t=8$ we have $R\ge16,m\le24$, requiring $90\le68$.
+This removes five and four entries respectively.
+
+\section*{Six blanks at 129 edges (Sections 711--713)}
+
+Now $W=12$ and $R\ge6$. Each row needs six contacts with
+blanks and a private group of four needs eight by Section 35.
+Thus $P\ge2p$ and Section 664 gives $2p+4\le w-2G$.
+Section 460 gives $p\le20$. Suppose $p=19$ or $20$.
+Let $U$ be the positive support of $q$, of size $n=28-p$.
+Write $a,c$ for the numbers of triples and four-mark labels,
+$b$ for the number of degree-six triples. Then $a+2c=p-16$.
+
+Let $V,Z$ sum $u,z$ over $U$ respectively and let $k$ be the
+total $L$ outside $U$. For $5\le d\le8$ and $0\le i\le9-d$,
+\[
+\begin{aligned}
+ &[i\ge2]u+L+2[i=3](d-4)+14[i=4]+5[i<2]L\\
+ &\hspace{35mm}\le r+4[i\ge2]+2g.
+\end{aligned}
+\]
+Substitute the definition of $r$. The $u$ terms cancel
+for $i\ge2$, and otherwise one takes $u$ at its minimum.
+Consequently
+\[
+ V+14+2a+14c+2b+5k\le16+4n+2G.
+\]
+Write $\ell$ for ordered edges from triples to $U$ and $M$
+for ordered edges among triples. A triple cannot see a
+four-mark label, and a four-mark label has $z\le5$. Thus
+$w\le Z+\ell+M+10c$. Apply Section 233 with charge $d-5$
+on triples to get $\ell\le n+(a-2)b$. Also $2M\le a^2$
+by triangle freedom. Combining gives
+\[
+ w-2G\le2+5n-2(p-16)+(a-4)b+M-5k-(V-Z).
+\]
+For $p=20$ this gives at most 42, below 44. For $p=19$ it
+gives at most $41+M$ and we need 42. Thus $a=3,c=k=0$
+since $M\le4$. The bound becomes $45-b-(V-Z)$ or less.
+
+All loss now lies on $U$. Every vertex sees $U$, and a five
+sees it at least twice since $u\ge4$ and $L\le3$. Reverse the
+edges in $V-Z$. Each $L-q$ occurs at least once, with one
+further unit from each degree-five triple. Hence
+$V-Z\ge14-12+3-b$. This lowers the bound to 40 and
+excludes both private counts.
+
+\section*{Two double contacts per good six (Sections 714--716)}
+
+At $e=132$ and $(t,p,s)=(2,24,40)$ all six private groups
+have size four, the eight doubles are distinct and the
+degrees are tight. Each mark occurs on two to four doubles.
+The number of rows longer than six plus the number of eights
+is four. Each eight misses at most one mark, leaving at least
+two good sixes as in Section 690.
+
+For any good six $a$ and other row $j$ their union $U$ has
+size at most thirteen. Section 690 now gives
+\[
+ 132+40-9|U|+M(a,j)\ge9(38-|U|)-159,
+\]
+so $M(a,j)\ge11$. Return to the notation of Section 691.
+Here $u,E$ count contacts of $P(a)$ with blanks and other
+private groups, and $h,f$ count contacts of its two doubles
+with blanks and doubles respectively. Summing over $j$ gives
+\[
+ 55\le32+14-u-h+32-u-E+f.
+\]
+For each double $ab$, Section 66 gives at least eight in the
+sum of $u$, the edges from $P(a)$ to $P(b)$ and the blank
+degree of $ab$. The partners are distinct. Each other group
+gives at least three edges by Section 692. Therefore
+\[
+ 25=2\cdot8+3\cdot3\le2u+E+h\le23+f.
+\]
+Thus $f\ge2$ for every good six. Its two doubles are
+independent, so at least two distinct edges are needed.
+Section 686 allows at most twelve.
+
+Enumerate sets of eight different pairs on six marks with
+frequencies from two to four. There are 2625 inventories in
+ten orbits under mark permutations. On each representative
+enumerate all triangle-free graphs joining only disjoint
+labels. Of $75{,}636$ graphs, $66{,}437$ pass. Weighting by
+orbit sizes reduces $19{,}271{,}400$ graphs to $16{,}939{,}635$.
+Of the $2{,}331{,}765$ exclusions, $2{,}294{,}400$ have two
+through twelve edges. These counts concern only the doubles.
+
+\section*{The remaining tests (Section 717)}
+
+The columns count necessary scalar conditions. The last
+also applies Sections 263--264 and 672--674.
+\[
+\begin{array}{r|rrr}
+e&\text{Section 697}&\text{In source}&\text{With external exclusions}\\ \hline
+128&288&0&0\\
+129&186&175&175\\
+130&85&83&83\\
+\text{Sparse}&559&258&258\\
+131&24&24&22\\
+132&1&1&1
+\end{array}
+\]
+The theorem \texttt{bound\_from\_floor129} assumes the
+short and long tests at 129--130 edges and the two endpoint
+tests. All four and general Erd\H{o}s \#151 remain open.
+Tranche 92 is partial. Lean is UNVERIFIED. Both PDFs await
+coordinator rebuilds through Section 717.
 \end{document}

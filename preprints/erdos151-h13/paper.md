@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–697 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–717 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -7588,6 +7588,273 @@ The last column also uses §§263–264 and 672–674. These counts describe nec
 | 132 | 1 | 1 |
 
 The result bound_from_floor128 assumes the short test, the sparse long test and both endpoint tests. All four and general Erdős #151 remain open. Tranche 91 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
+
+---
+# Six cuts at 128 edges
+
+## A line of slope twelve
+
+### 698   The remaining shortfall
+
+Let Q be triangle-free on 34 vertices with independence number at most eight. At each vertex write d for its degree and c for the edge count after deleting its closed neighborhood. Section 685 raises the degree-seven entry of §678 by one.
+
+| Degree | Least c allowed | Least score 2c + 2d² |
+| 5 | 93 | 236 |
+| 6 | 84 | 240 |
+| 7 | 76 | 250 |
+| 8 | 66 | 260 |
+
+Compare the score with 12d + 166. Only (d,c) = (8,66) falls short, by two. At 128 edges the sum of the scores is 34 · 256 by §22. The sum of the comparison values exceeds this by 34 · 166 − 22 · 256 = 12. Hence at least six vertices of degree eight must each leave 66 edges.
+
+### 699   Seven cases inside the cut
+
+After one such deletion the remaining 25 vertices have independence cap seven. Use §654 with slope eight and intercept 90. Since 17 · 132 = 2,244 < 2,250, some inner deletion has score below 8d + 90. Now d,c refer to this inner deletion. Applying the cap-six floors of §680 gives the following list.
+
+| Order | Degree | Edges left | Row entries |
+| 20 | 4 | 44 | 18 |
+| 19 | 5 | 37, 38, 39 | 24, 23, 22 |
+| 18 | 6 | 30, 31, 32 | 30, 29, 28 |
+
+The entries in the last column sum the row sizes to be restored in each case. The root itself contributes d further edges.
+
+---
+# Restoring the cuts
+
+## The new family at order eighteen
+
+### 700   Four smaller cases
+
+The last case of §699 needs the graphs of order 18 with 32 edges and cap six. Here 14 · 64 = 896 < 900, so take a score below 4d + 50. The cap-five floors leave four cases. Use the exact row test of §645. At target cap k, take independent rows in order of size and then mask, allowing repetitions. Require at most k − j misses of every independent j-set. The entry totals in the four cases are 9, 8, 13 and 12.
+
+| Vertices | Edges | Inputs | Used | Lists | Images |
+| 14 | 20 | 1 | 1 | 2,522 | 263 |
+| 14 | 21 | 16 | 14 | 4,161 | 374 |
+| 13 | 15 | 1 | 1 | 5,380 | 87 |
+| 13 | 16 | 4 | 4 | 7,030 | 326 |
+
+The 19,093 lists yield 382 numbered tables in the union. As in §683, used inputs have a nonempty list of restorations and images count different tables within a case.
+
+### 701   Restoring the graph of order 25
+
+Add the case with 22 entries to the conclusions carried by the 10,447 tables in §§655 and 681. This gives the fourth line below. The last uses §700.
+
+| Vertices | Edges | Inputs | Used | Lists | Images |
+| 20 | 44 | 15 | 15 | 17,462 | 9,414 |
+| 19 | 37 | 11 | 10 | 13,064 | 7,724 |
+| 19 | 38 | 417 | 374 | 75,180 | 20,193 |
+| 19 | 39 | 10,447 | 3,056 | 119,680 | 21,420 |
+| 18 | 30 | 1 | 1 | 16 | 2 |
+| 18 | 31 | 15 | 12 | 10,774 | 3,451 |
+| 18 | 32 | 382 | 236 | 72,779 | 17,593 |
+
+The union of the images of these 308,955 lists has 21,493 tables.
+
+---
+# Eight independent neighbors
+
+## When a row meets every seven
+
+### 702   Checking the numberings
+
+In §§700–701, 10,192 inputs use a single search. For the other 1,118 inputs take 11,440 intervals in the first two masks as in §682. Decode the 328,048 witnesses using the local table number and the five-bit fields. The largest list has 195 witnesses. In each case the numbering gives the adjacency table after restoration. Coverage needs no test of whether two different tables are isomorphic.
+
+Return to the original root of degree eight in Q. Each neighbor has an independent row in the graph of order 25. Enlarge each row to a maximal independent set. Its signature consists of the independent sevens it misses. The signatures must be pairwise disjoint, since two neighbors could otherwise join a missed seven.
+
+### 703   A difficulty with repetitions
+
+For the moment take distinct maximal rows. On each table find the largest family with disjoint signatures. For a direct check enumerate independent sets in increasing order, retaining as maximal those whose closed neighborhoods cover all 25 vertices. After choosing a row retain later rows with disjoint signatures and continue recursively.
+
+| Maximum | Tables | Of these, with an empty signature |
+| 4 | 60 | 0 |
+| 5 | 17,591 | 0 |
+| 6 | 3,764 | 0 |
+| 7 | 13 | 0 |
+| 8 | 65 | 64 |
+
+On 64 tables a row meets every independent seven. Such a row can be repeated arbitrarily often in the signature test. Even forbidding repetitions would leave all 65 cases in the last line.
+
+---
+# Unions of two rows
+
+## A bound before enlargement
+
+### 704   Nine positions
+
+Take two different neighbors x,y of the original root. They are nonadjacent. Outside both closed neighborhoods the independence number is at most six, since x and y could join any independent set there. Thus at most 22 vertices remain by R(3,7) ≤ 23.
+
+The deleted vertices are x,y, the root and the union of the two rows. Indeed neither neighbor can see any of the other neighbors of the root. Thus the two rows cover at least 34 − 22 − 3 = 9 positions. This still holds after enlargement. In particular, rows of size at most seven cannot repeat.
+
+Add the union bound to the search in §703. The maximum drops to seven on each of the 64 tables with an empty signature. Just one numbered table remains. Its adjacency masks in order, with bit zero first in the numbering, are
+
+> 17041440, 4227592, 1066000, 2228482, 8454276, 532545, 4229408,
+
+> 535568, 17039944, 8455426, 2228868, 1065153, 33030144, 7356576,
+
+> 25700356, 26476610, 19530256, 13698056, 6848769, 348320, 178180,
+
+> 341000, 405570, 184848, 119041.
+
+### 705   The exceptional table
+
+There are 659 maximal rows and 654 independent sevens on this table. Even using disjoint signatures alone, exactly one increasing list of eight masks survives.
+
+> 4813, 413746, 533593, 2752787, 4229676, 5260344, 8454535, 25430054.
+
+The smallest pair union has size eleven. For each j from one to seven and every independent j-set I, at most 8 − j rows miss I.
+
+---
+# The forced subgraph
+
+## Two consequences of the same list
+
+### 706   An unmarked floor
+
+Use §590 with eight neighbors. If exactly 8 − j enlarged rows miss I, none of the other rows could have missed I before enlargement. Thus a singleton intersection with I forces its one entry in the original row.
+
+Taking the union of these requirements in each row forces 55 of the 56 entries in §705. Only bit 12 of the first mask is left undecided. With this bit cleared the first mask is 717 and the list still passes every miss test. Any cut with eight neighbors and 66 edges therefore requires at least 66 + 8 + 55 = 129 edges in Q. This contradicts §698 at 128 edges. Together with §685 it proves the bound
+
+> Every triangle-free graph of order 34 and independence cap eight has at least 129 edges.
+
+### 707   A floor for the three long tests
+
+Number the 25 vertices as above, then the row vertices 25 to 32, then the root 33. With first mask 717 the following images of vertices 0 to 33 of base34 give agreement in all 1,156 ordered entries.
+
+> 28, 8, 7, 0, 20, 10, 2, 13, 29, 30, 22, 6, 3, 11, 27, 25, 21,
+
+> 19, 24, 16, 32, 15, 31, 9, 23, 12, 4, 17, 33, 1, 18, 5, 14, 26.
+
+Even when the undecided edge is present, Q contains this spanning copy. The three long tests exclude such a copy. Thus every deletion at degree eight there leaves at least 67 edges. This extra hypothesis matters. In base34 itself the deletions at vertices 28 and 33 leave 66 edges.
+
+At 39 incidences §689 gives two blank deletions costing 64 edges each. Either one requires at least 64 + 67 = 131 edges. Hence the sparse long test requires at least forty incidences throughout.
+
+---
+# Losses at 129 edges
+
+## An allowance of sixteen
+
+### 708   A local minimum
+
+Take the long test at 129 edges and s = 40 incidences. Return to the notation of §664. For each vertex put L = 8 − d and let u be the sum of L over its neighbors. Thus ΣL = 14. For a label of size i put q = max(i − 1,0), so that q ≤ L. Write z for the sum of q over the neighbors. Let W = Σq, w = Σqz and R be the sum of z on blanks. Use g and G as in §664.
+
+At degree d the deletion removes 8d − u edges. The floors 93, 84, 76 and 67 for d from five to eight give respective lower bounds 4, 3, 3 and 2 on u. Hence
+
+> r = u + 46 − d(8 − d) − 6d ≥ 0.
+
+Reversing the edges gives Σu = ΣdL. Thus Σr = 34 · 46 − 6 · 258 = 16.
+
+### 709   Charging a large label
+
+For k = 2, or for k = 1 when i ≤ 2, we have
+
+> qz + 6[i ≥ 3] ≤ 3q + kr + 2g.
+
+For i ≤ 2 use z ≤ u ≤ r + 3. For larger labels substitute (i,d) = (3,5), (3,6) or (4,5). The gains are 0, 2 and 6 respectively. At (4,5) also use u ≤ 3d = 15.
+
+If all labels have size at most two, sum with k = 1. Otherwise use k = 2 and save at least six on the left. In either case
+
+> w − 2G ≤ 3W + 26.
+
+---
+# Large blank sets
+
+## Three exclusions at forty incidences
+
+### 710   At most six blanks
+
+Write t for the number of blanks. Since W = 6 + t ≤ 14, at most eight blanks are possible. Each blank has u ≥ 2 and each vertex has at most three blank neighbors by §35. Sum u on the blanks and separate the contributions from q and L − q. This gives
+
+> 2t ≤ R + 3(14 − W).
+
+Write m for twice the edges on blanks. Then m is even and at most 3t. Use the bonus B − C ≥ 9 of §663 in the last inequality of §666.
+
+> 18t − 62 + 2R − m ≤ w − 2G ≤ 3W + 26.
+
+At seven blanks R ≥ 11 and m ≤ 20. The two bounds are 66 and 65. At eight blanks R ≥ 16 and m ≤ 24. The bounds are 90 and 68. This removes the five entries with seven blanks and the four with eight.
+
+### 711   Six blanks
+
+Here W = 12 and R ≥ 6. Write p for the number of private vertices. Each row has at least six contacts with blanks, and a group of four private vertices requires eight by §35. Thus P ≥ 2p in §664. Substituting gives
+
+> 2p + 4 ≤ w − 2G.
+
+By §460 it remains to exclude p = 19 and 20 to obtain p ≤ 18. Let U be the vertices with q positive and put n = 28 − p, their number. Write a,c for the numbers of triples and four-mark labels and b for the number of triples of degree six. Counting W gives a + 2c = p − 16.
+
+---
+# The last two private counts
+
+## A second charge and its strict form
+
+### 712   Counting on the positive labels
+
+Put V = Σu and Z = Σz over U, and let k be the total L outside U. For 5 ≤ d ≤ 8 and 0 ≤ i ≤ 9 − d direct substitution gives
+
+> [i ≥ 2]u + L + 2[i = 3](d − 4) + 14[i = 4] + 5[i < 2]L ≤ r + 4[i ≥ 2] + 2g.
+
+When i ≥ 2 the u terms cancel. Otherwise take u at its minimum in §708. Summing yields
+
+> V + 14 + 2a + 14c + 2b + 5k ≤ 16 + 4n + 2G.
+
+Let l count ordered edges from triples to U and M ordered edges among triples. Triples cannot see four-mark labels and each four-mark label has z ≤ 5. Thus w ≤ Z + l + M + 10c. The walk bound of §233 with charge d − 5 on triples gives l ≤ n + (a − 2)b. Triangle freedom gives 2M ≤ a².
+
+### 713   Reversing the unused loss
+
+Combining gives
+
+> w − 2G ≤ 2 + 5n − 2(p − 16) + (a − 4)b + M − 5k − (V − Z).
+
+For p = 20 this is at most 42, below 44. For p = 19 we need 42 and the bound is at most 41 + M. Thus a = 3, c = 0 and k = 0, since M ≤ 4. The bound is now at most 45 − b − (V − Z).
+
+All loss lies on U. By §708 every vertex sees U and each vertex of degree five sees it at least twice. Reverse the edges in V − Z. Each L − q occurs at least once and each of the a − b triples of degree five contributes a further unit. Thus V − Z ≥ 14 − 12 + 3 − b. The upper bound falls to 40, a contradiction.
+
+---
+# Two contacts on every good six
+
+## The remaining case at 132 edges
+
+### 714   The five restored pairs
+
+Return to (t,p,s) = (2,24,40). The private groups all have size four and the eight remaining labels are distinct doubles. The degrees are tight by §651. Each mark occurs on two to four doubles. The number of rows longer than six plus the number of eights is four. Each eight misses at most one mark. Thus at least two rows are good sixes in the sense of §690.
+
+Take any such six a and any other row j. Their union U has size at most thirteen. The restored count of §690 now gives
+
+> 132 + 40 − 9|U| + M(a,j) ≥ 9(38 − |U|) − 159.
+
+Thus M(a,j) ≥ 11. With the notation of §691, u and E count contacts of the private group of a with blanks and other private groups respectively. Write h and f for the contacts of the two doubles on a with blanks and doubles respectively. Summing over j gives
+
+> 55 ≤ 32 + 14 − u − h + 32 − u − E + f.
+
+### 715   The partners give a lower bound
+
+For each double ab on a, §66 with two blanks requires at least eight in the sum of u, the edges from P(a) to P(b) and the blank degree of ab. The two partners are distinct. Each other group contributes at least three edges to E as in §692. Hence
+
+> 25 = 2 · 8 + 3 · 3 ≤ 2u + E + h ≤ 23 + f.
+
+Thus f ≥ 2 for each good six. Its two doubles are independent, so these contacts use at least two different edges. With §686 this gives between two and twelve edges on the doubles. The condition on each row remains even when the edge count is in this interval.
+
+---
+# The four remaining tests
+
+## What the new inequalities remove
+
+### 716   A count on the eight doubles
+
+Choose eight distinct pairs of the six marks with frequencies from two through four. The 2,625 choices form ten orbits under mark permutations. For each representative enumerate triangle-free edge sets joining only disjoint labels. Keep all edge sets within that representative, then weight by its orbit size.
+
+On the ten representatives 66,437 of 75,636 graphs pass §715. With labelled marks the count falls from 19,271,400 to 16,939,635. Of the 2,331,765 exclusions, 2,294,400 have between two and twelve edges. This tests only the doubles. Extension to the private vertices and blanks remains open.
+
+### 717   The scalar counts
+
+The last column includes §§263–264 and 672–674. As in §697, the entries count necessary conditions.
+
+| Edges | In source | With external exclusions |
+| 128 | 0 | 0 |
+| 129 | 175 | 175 |
+| 130 | 83 | 83 |
+| Sparse | 258 | 258 |
+| 131 | 24 | 22 |
+| 132 | 1 | 1 |
+
+The result bound_from_floor129 assumes the short and long tests at 129–130 edges and both endpoint tests. All four and general Erdős #151 remain open. Tranche 92 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
