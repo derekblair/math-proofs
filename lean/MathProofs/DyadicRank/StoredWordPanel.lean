@@ -35,7 +35,8 @@ theorem panel_keys (N : Input n) (xs ys : List (Fin n)) (i : xs.toFinset) :
   have he : member (Route.mask ys) = fun j => decide (j ∈ ys.toFinset) := by
     funext j
     exact Bool.eq_iff_iff.mpr (by simp)
-  simp only [panel,Route.row_fill _ _ _ _ (List.mem_toFinset.mp i.property),
+  simp only [panel,Route.row_fill (clean N) (Route.mask ys) xs i.val
+    (List.mem_toFinset.mp i.property),
     pack_keys _ _ hd,he,StoredBuild.screen]
 
 def bit (P : Panel n) (x y : Fin n) := if member (row P x) y then 1 else 0

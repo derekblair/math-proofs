@@ -7297,6 +7297,83 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredNet.front_bound
 #print axioms DyadicRank.StoredNet.bill_bound
 #print axioms DyadicRank.StoredNet.deliver
+#print axioms DyadicRank.StoredWord.find_eq
+#print axioms DyadicRank.StoredWord.gather_spec
+#print axioms DyadicRank.StoredWord.clearCell_spec
+#print axioms DyadicRank.StoredWord.advance_spec
+#print axioms DyadicRank.StoredWord.accumulate_spec
+#print axioms DyadicRank.StoredWord.dot_spec
+#print axioms DyadicRank.StoredWord.correct_spec
+#print axioms DyadicRank.StoredWord.mac_le
+#print axioms DyadicRank.StoredWord.add_le
+#print axioms DyadicRank.StoredWord.column_le
+#print axioms DyadicRank.StoredWord.success_le
+#print axioms DyadicRank.StoredWord.scan_spec
+#print axioms DyadicRank.StoredWord.run_spec
+#print axioms DyadicRank.StoredWord.keep_spec
+#print axioms DyadicRank.StoredWord.tree_spec
+#print axioms DyadicRank.StoredWord.plan_spec
+#print axioms DyadicRank.StoredWord.replay_spec
+#print axioms DyadicRank.StoredWord.correction_le
+#print axioms DyadicRank.StoredWord.rows_le
+#print axioms DyadicRank.StoredWord.binary
+#print axioms DyadicRank.StoredWord.targets_spec
+#print axioms DyadicRank.StoredWord.project_spec
+#print axioms DyadicRank.StoredWord.bank_eq
+#print axioms DyadicRank.StoredWord.factors_spec
+#print axioms DyadicRank.StoredWord.compile_spec
+#print axioms DyadicRank.StoredWord.build_spec
+#print axioms DyadicRank.StoredWord.supplies
+#print axioms DyadicRank.StoredWord.generate_eq
+#print axioms DyadicRank.StoredWord.family_eq
+#print axioms DyadicRank.StoredWord.rounds_eq
+#print axioms DyadicRank.StoredWord.columns_le
+#print axioms DyadicRank.StoredWord.front_le
+#print axioms DyadicRank.StoredWord.bill_bound
+#print axioms DyadicRank.StoredWord.deliver
+#print axioms DyadicRank.StoredStream.atMost_spec
+#print axioms DyadicRank.StoredStream.pick_spec
+#print axioms DyadicRank.StoredStream.head_mem
+#print axioms DyadicRank.StoredStream.pick_heads
+#print axioms DyadicRank.StoredStream.pick_cost
+#print axioms DyadicRank.StoredStream.test_le
+#print axioms DyadicRank.StoredStream.test_hit
+#print axioms DyadicRank.StoredStream.peel_spec
+#print axioms DyadicRank.StoredStream.merge_spec
+#print axioms DyadicRank.StoredStream.sorted_eq
+#print axioms DyadicRank.StoredStream.prepared
+#print axioms DyadicRank.StoredStream.enough
+#print axioms DyadicRank.StoredStream.stream_spec
+#print axioms DyadicRank.StoredStream.scan_eq
+#print axioms DyadicRank.StoredStream.run_eq
+#print axioms DyadicRank.StoredStream.comparisons_le
+#print axioms DyadicRank.StoredStream.run_spec
+#print axioms DyadicRank.StoredStream.prepared_run
+#print axioms DyadicRank.StoredStream.batch_le
+#print axioms DyadicRank.StoredStream.cut_le
+#print axioms DyadicRank.StoredStream.pass_le
+#print axioms DyadicRank.StoredStream.rounds_le
+#print axioms DyadicRank.StoredStream.clean_eq
+#print axioms DyadicRank.StoredStream.pack_keys
+#print axioms DyadicRank.StoredStream.panel_keys
+#print axioms DyadicRank.StoredStream.bit_eq
+#print axioms DyadicRank.StoredStream.transcript_eq
+#print axioms DyadicRank.StoredStream.tree_eq
+#print axioms DyadicRank.StoredStream.plan_eq
+#print axioms DyadicRank.StoredStream.project_eq
+#print axioms DyadicRank.StoredStream.factors_eq
+#print axioms DyadicRank.StoredStream.readBit_eq
+#print axioms DyadicRank.StoredStream.open_le
+#print axioms DyadicRank.StoredStream.opens_le
+#print axioms DyadicRank.StoredStream.probes_le
+#print axioms DyadicRank.StoredStream.requests_le
+#print axioms DyadicRank.StoredStream.nodes_le
+#print axioms DyadicRank.StoredStream.compile_eq
+#print axioms DyadicRank.StoredStream.builder_eq
+#print axioms DyadicRank.StoredStream.supplies
+#print axioms DyadicRank.StoredStream.routing_le
+#print axioms DyadicRank.StoredStream.bill_bound
+#print axioms DyadicRank.StoredStream.deliver
 
 open Lean
 
@@ -7319,7 +7396,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 1723 && checked > 0 do
+  unless modules == 1757 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

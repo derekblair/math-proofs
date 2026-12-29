@@ -34,6 +34,8 @@ theorem factors_eq (I : Type) (hq : q ≤ 2^b) (N : Input n) (xs ys : List (Fin 
     factors I b q (panel (clean N) xs ys).1 xs.toFinset =
       StoredBuild.factors I q b N xs.toFinset ys.toFinset := by
   refine Eq.trans ?_ (StoredWord.factors_spec I hq N xs.toFinset ys.toFinset).1
-  simp only [factors,plan_eq,project_eq,bit_eq,StoredWord.factors,StoredWord.bank]
+  unfold factors
+  rw [plan_eq b q N xs ys]
+  simp only [project_eq,bit_eq,StoredWord.factors,StoredWord.bank]
 
 end DyadicRank.StoredStream

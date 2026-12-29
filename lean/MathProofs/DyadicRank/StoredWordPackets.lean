@@ -29,7 +29,8 @@ theorem scan_eq (b q : ℕ) (R : I → Finset (Fin n)) (js : List (Fin n)) (P : 
   | nil => rfl
   | cons j js ih =>
     simp only [List.map_cons,scan,packet,StoredWord.scan]
-    split <;> simp only [ih]
+    cases e : (Bits.pivotScan b (StoredPivot.order I)
+      (gather b q P (StoredPivot.hits R j)).1).1 <;> simp only [ih]
 
 def run (b q : ℕ) (L : I → List (Fin n)) :=
   let a := stream L

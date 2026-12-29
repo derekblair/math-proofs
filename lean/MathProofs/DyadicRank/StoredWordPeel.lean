@@ -14,7 +14,7 @@ def test (j : Fin n) : List (Fin n) → Bool × ℕ
 theorem test_le (j : Fin n) (xs : List (Fin n)) : (test j xs).2 ≤ width n := by
   cases xs with
   | nil => exact Nat.zero_le _
-  | cons x xs => rw [test,atMost_spec]; exact le_rfl
+  | cons x xs => exact (congrArg Prod.snd (atMost_spec x j)).le
 
 theorem test_hit (R : I → Finset (Fin n)) (j : Fin n) (js : List (Fin n))
     (hl : ∀ y ∈ js, j ≤ y) (hn : j ∉ js) (i : I) :
