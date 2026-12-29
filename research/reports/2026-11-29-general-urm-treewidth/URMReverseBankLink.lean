@@ -44,7 +44,8 @@ theorem link_named (t N n m : ℕ) (a : Input V) (Q D : Finset (Sym2 V))
     simp only [tags_spec,List.length_map,ordered_length]
   have cost : (pairTags (vertexLog V+1) (Fintype.card V)).gates =
       Fintype.card V*(5*(vertexLog V+1)) := by rw [tags_spec]
-  simp only [link,batch,len,build_named,cost,render,Handoff.link,layoutWith,extra,add_assoc]
+  simp only [link,batch,len,build_named,cost,render,Handoff.link,layoutWith,extra]
+  <;> simp only [add_assoc]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.EdgeTape.ReverseBank
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.EdgeTape.ReverseBank.link_named

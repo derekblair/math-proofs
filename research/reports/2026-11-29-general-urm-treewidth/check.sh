@@ -1181,6 +1181,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMReverseBankFold \
         URMReverseBankInput \
         URMReverseBankLink \
+        URMReverseBankSpace \
         URMHeaderScan \
         URMHeaderPairs \
         URMHeaderPairPeak \
@@ -1189,6 +1190,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMHeaderEdgeScan \
         URMHeaderEdgeLink \
         URMHeaderEdgePrice \
+        URMHeaderBankLink \
         URMDirectSettlement \
         URMDirectSettlementPause \
         URMDirectSettlementDrive \
