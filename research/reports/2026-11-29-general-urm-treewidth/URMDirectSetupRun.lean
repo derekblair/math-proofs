@@ -15,7 +15,7 @@ def scan (t B N q m : ℕ) (x : InputTape t) (w : Head) :=
   let s := Setup.prepare t N q y.1.source.live w
   let z := Control.idle (t := t) (k := k) m ⟨[false],2⟩
     ⟨y.1.first.live,h.2.1⟩ ⟨y.1.second.live,h.2.2⟩ [] 0
-  let ports := Control.writer ⟨y.1.param,h.1⟩ n k m
+  let ports := Control.writer (t := t) ⟨y.1.param,h.1⟩ n k m
   (Control.Fine.finishRun ports (Control.boot s.clock s.input z),y.2.2+s.work)
 
 variable {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V} {G : SimpleGraph V}

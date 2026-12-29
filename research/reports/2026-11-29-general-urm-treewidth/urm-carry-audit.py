@@ -2,8 +2,9 @@
 
 Compare loading finished banks on the old free sides with emitting nested
 groups on those heads. All three runs start with identical stale bits.
-The final run reuses the plain head for both field reversals, as in Lean.
-Reading the plain pile is represented by the resulting free side.
+The final run reuses the plain head for both field reversals, then consumes
+the pile one marker or payload bit at a time. Producer keys are delimited
+by the frame reader. Synthetic keys carry external lengths.
 """
 from collections import Counter
 from importlib.util import module_from_spec, spec_from_file_location
@@ -15,6 +16,9 @@ from unittest.mock import patch
 spec = spec_from_file_location("spool", Path(__file__).with_name("urm-spool-audit.py"))
 spool = module_from_spec(spec)
 spec.loader.exec_module(spool)
+spec = spec_from_file_location("frame", Path(__file__).with_name("urm-frame-audit.py"))
+frame = module_from_spec(spec)
+spec.loader.exec_module(frame)
 
 
 class Head(spool.Stack):
@@ -42,6 +46,72 @@ class Head(spool.Stack):
         self.reused += min(len(self.free), len(cells))
         self.free = self.free[:max(0, len(self.free)-len(cells))]
         self.cells.extend(cells)
+
+
+class PlainInput:
+    """Feed consecutive frame reads from a head. Reader work is billed elsewhere."""
+
+    def __init__(self, head):
+        self.head = head
+        self.start = len(head.free)
+        self.extent = self.start+len(head.cells)
+        self.pos = 0
+
+    def pop(self):
+        # Retain the actual bit under the head, leaving the writer meter alone.
+        bit = self.head.cells.pop()
+        self.head.free.append(bit)
+        self.pos += 1
+        assert len(self.head.cells)+len(self.head.free) == self.extent
+        return bit
+
+    def __getitem__(self, i):
+        if isinstance(i, slice):
+            # The frame harness compares its copy to the bits already read.
+            assert i.step is None and i.stop == self.pos
+            return self.head.free[self.start+i.start:self.start+i.stop]
+        assert i == self.pos
+        return self.pop()
+
+
+def read_pile(head, predicted, stats, slots=None):
+    tape = PlainInput(head)
+    previous = head.free.copy()
+    pile = head.cells[::-1]
+    keys = iter(predicted)
+    counts = Counter()
+    while True:
+        marker = tape.pop()
+        counts["markers"] += 1
+        if not marker:
+            counts["stops"] += 1
+            break
+        first = tape.pos
+        if slots is None:
+            key = next(keys)
+            assert bytes(tape.pop() for _ in key) == key
+        else:
+            b = len(slots)
+            (_, _, _, end), actual = frame.reader(slots, tape, first, counts, "frames")
+            assert end == tape.pos and slots == [1]*b
+            assert actual == next(keys)
+        counts["rows"] += 1
+        counts["key_bits"] += tape.pos-first
+    assert next(keys, None) is None and not head.cells and head.free == previous+pile
+    assert tape.pos == counts["key_bits"]+counts["markers"] == len(pile)
+    assert counts["markers"] == counts["rows"]+1
+    if slots is not None:
+        assert counts["frames"] == counts["rows"] and counts["bits"] == counts["key_bits"]
+    stats.update({k: counts[k] for k in ("rows", "key_bits", "markers", "stops", "frames")})
+
+
+def predicted_keys(groups, depth):
+    """Read the group specification in pile order, independent of the writer."""
+    for item in reversed(groups):
+        if depth:
+            yield from predicted_keys(item, depth-1)
+        else:
+            yield item[0]
 
 
 def emit(bank, tmp, groups, depth, sample=None):
@@ -133,7 +203,7 @@ class Writer:
         self.stats["field_reused"] += self.plain.reused-reused
         self.stats["emission_peak"] = max(self.stats["emission_peak"], high)
 
-    def close(self, reserve):
+    def close(self, reserve, predicted=None, slots=None):
         pile, rows, keys, items, acts = self.bank
         assert not self.plain.cells
         start = sum(len(h.cells) for h in self.heads)
@@ -159,8 +229,11 @@ class Writer:
         # A pop keeps the bit. A push overwrites or extends by one.
         # Thus the extent at the end dominates all intermediate extents.
         self.piles.append(self.plain.cells[::-1])
-        self.plain.free.extend(self.plain.cells[::-1])
-        self.plain.cells.clear()
+        if predicted is None:
+            self.plain.free.extend(self.plain.cells[::-1])
+            self.plain.cells.clear()
+        else:
+            read_pile(self.plain, predicted, self.stats, slots)
         assert self.free() <= dirty+spent+sealed+len(self.piles[-1])
         assert len(self.archive.cells)+self.free() <= live+dirty
         self.boundary()
@@ -184,7 +257,7 @@ class Writer:
         return out, self.piles, self.meter
 
 
-def compare(tree, mask, stats, expected):
+def compare(tree, mask, stats, expected, slots=None):
     seeds = [bytes((j+i) % 2 for j in range(3*i+5)) if mask >> i & 1 else b""
              for i in range(7)]
     loaded, nested, shared = (Writer(seeds, counts) for counts in stats)
@@ -211,7 +284,7 @@ def compare(tree, mask, stats, expected):
         assert loaded.free() <= old
         loaded.close(old)
         nested.close(prior)
-        shared.close(0)
+        shared.close(0, predicted_keys(groups, len(children)), slots)
         assert shared.archive.cells == nested.archive.cells
         assert shared.piles[-1] == nested.piles[-1] and shared.meter == nested.meter
         assert all(p.free == q.free for p, q in zip(nested.heads[:-1], shared.heads[:-1], strict=True))
@@ -232,6 +305,20 @@ def compare(tree, mask, stats, expected):
     nested.stats["max_temporary"] = max(nested.stats["max_temporary"], len(tmp.free))
 
 
+def payloads():
+    stats = Counter()
+    head = Head(Counter(), b"\0\1\1")
+    for n in range(9):
+        for bits in product(range(2), repeat=n):
+            word = bytes(bits)
+            for keys in ((), (word,), (b"", word, word[::-1])):
+                pile = b"".join(b"\1"+key for key in keys)+b"\0"
+                head.load(pile[::-1])
+                read_pile(head, keys, stats)
+    assert not head.meter and stats["stops"] == 3*511 and stats["rows"] == 4*511
+    print("Arbitrary payload reads", stats)
+
+
 def synthetic():
     stats = Counter(), Counter(), Counter()
     leaf = ([], [])
@@ -244,29 +331,42 @@ def synthetic():
             compare(tree, mask, stats, expected)
     assert stats[0]["trees"] == 8192 and stats[0]["closes"] == 32768
     assert stats[1]["items_differ"]
+    assert stats[2]["stops"] == stats[2]["closes"] and stats[2]["rows"] == stats[2]["row"]
     print("Synthetic loaded, nested and shared", *stats)
 
 
 def main():
     stats = Counter(), Counter(), Counter()
-    original = spool.compare
+    original, produce = spool.compare, spool.producer.produce
+    pending = []
+
+    def capture(tree, b, *args):
+        assert not pending
+        pending.append([1]*b)
+        return produce(tree, b, *args)
 
     def check(tree, tail, totals, expected):
         original(tree, tail, totals, expected)
         reference = spool.spool(tree, b"")
         assert reference[:2] == expected
-        compare(tree, 0, stats, reference)
+        compare(tree, 0, stats, reference, pending.pop())
 
-    with patch.object(spool, "compare", check):
+    with patch.object(spool.producer, "produce", capture), patch.object(spool, "compare", check):
         totals = spool.replay(True)
+    assert not pending
     for counts in stats:
         assert (counts["trees"], counts["closes"], counts["tests"]) == (13, 129, 237808)
         assert counts["writer"] == totals["work"] == 5287671
         assert counts["description"] == 152043 and counts["release_reused"]
     assert stats[1]["items_differ"] == 80
+    shared = stats[2]
+    assert shared["rows"] == shared["frames"] == totals["emissions"] == 2042
+    assert shared["stops"] == shared["closes"] and shared["key_bits"] == totals["key bits"]
+    assert shared["markers"]+shared["key_bits"] == totals["pile"]
     print("Producer loaded, nested and shared", *stats)
 
 
 if __name__ == "__main__":
+    payloads()
     synthetic()
     main()

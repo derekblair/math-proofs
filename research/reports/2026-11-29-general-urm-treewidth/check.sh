@@ -1132,6 +1132,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDirectEmitPass \
         URMDirectEmitPath \
         URMDirectEmitClose \
+        URMFramePilePath \
+        URMFramePileRun \
         URMDirectCarryTree \
         URMDirectCarryRelease \
         URMDirectSettlementTree \
