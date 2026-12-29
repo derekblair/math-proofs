@@ -52,7 +52,7 @@ theorem scan_spec [Fact q.Prime] (hq : q ≤ 2^b) (R : I → Finset J) (js : Lis
       have hd : 1 ≤ Fintype.card I := Fintype.card_pos_iff.mpr ⟨i⟩
       obtain ⟨he,hc⟩ := ih (StoredPivot.update P (sample R P j)
         (fun k => P i k / sample R P j i))
-      simp only [advance_spec hq _ _ i hi,List.map_cons,List.length_cons]
+      simp only [advance_spec hq P (sample R P j) i hi,List.map_cons,List.length_cons]
       exact ⟨congrArg (List.cons _) he,
         (Nat.add_le_add (Nat.add_le_add ha (success_le b _ hd)) hc).trans_eq
           (by unfold tests; ring)⟩

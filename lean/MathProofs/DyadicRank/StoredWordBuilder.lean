@@ -34,7 +34,7 @@ def builder (n p b : ℕ) : StoredPad.Builder n p := fun o N =>
 theorem supplies (n b : ℕ) (hr : 1 ≤ r) (hp : 3 ≤ p) :
     StoredPad.Supplies (builder n p b) r (StoredNet.allowance n p b) b := by
   intro o N hn ha q hq ho
-  rw [builder,(build_spec o N p q hq).1]
+  simp only [builder,(build_spec o N p q hq).1]
   exact StoredNet.supplies n b hr hp o N hn ha q hq ho
 
 end DyadicRank.StoredWord

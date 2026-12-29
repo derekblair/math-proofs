@@ -18,7 +18,7 @@ variable [Fact q.Prime]
 
 theorem find_eq (hq : q ≤ 2^b) (v : I → ZMod q) (xs : List I) :
     (Bits.pivotScan b xs (digits v)).1 = xs.find? (fun i => decide (v i ≠ 0)) := by
-  rw [Bits.pivotScan_value _ _ _ (fun i _ => (v i).val_lt.trans_le hq)]
+  rw [Bits.pivotScan_value b xs (digits v) (fun i _ => (v i).val_lt.trans_le hq)]
   have he : (fun i => decide (digits v i ≠ 0)) = (fun i => decide (v i ≠ 0)) := by
     funext i
     exact decide_eq_decide.mpr (by simp [digits,ZMod.val_eq_zero])
