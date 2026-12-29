@@ -16974,6 +16974,33 @@ end LocalSupportAudit
 #check HasseJump.Frontier.Exact.Incidence.Coded.Writer.fpt_joint
 #print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.fpt_joint
 
+#check HasseJump.Clique.Search.LocalSupports.rows
+#print axioms HasseJump.Clique.Search.LocalSupports.rows
+#check HasseJump.Clique.Search.LocalSupports.directory
+#print axioms HasseJump.Clique.Search.LocalSupports.directory
+#check HasseJump.Clique.Search.LocalSupports.directory_length
+#print axioms HasseJump.Clique.Search.LocalSupports.directory_length
+#check HasseJump.Clique.Search.LocalSupports.lower
+#print axioms HasseJump.Clique.Search.LocalSupports.lower
+#check HasseJump.Clique.Search.LocalSupports.rows_time
+#print axioms HasseJump.Clique.Search.LocalSupports.rows_time
+#check HasseJump.Clique.Search.LocalSupports.directory_time
+#print axioms HasseJump.Clique.Search.LocalSupports.directory_time
+#check HasseJump.Clique.Search.LocalSupports.Writer
+#print axioms HasseJump.Clique.Search.LocalSupports.Writer
+#check HasseJump.Clique.Search.LocalSupports.of_power
+#print axioms HasseJump.Clique.Search.LocalSupports.of_power
+#check HasseJump.Clique.Search.LocalSupports.writer_iff
+#print axioms HasseJump.Clique.Search.LocalSupports.writer_iff
+#check HasseJump.Clique.Search.LocalSupports.old_bound
+#print axioms HasseJump.Clique.Search.LocalSupports.old_bound
+#check HasseJump.Clique.Search.LocalSupports.of_saturated
+#print axioms HasseJump.Clique.Search.LocalSupports.of_saturated
+#check HasseJump.Clique.Search.LocalSupports.tail_zero
+#print axioms HasseJump.Clique.Search.LocalSupports.tail_zero
+#check HasseJump.Clique.Search.LocalSupports.strict
+#print axioms HasseJump.Clique.Search.LocalSupports.strict
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -16996,5 +17023,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1143 || decls == 0 then throwError "Expected 1143 project modules, found {mods}"
+  if mods != 1145 || decls == 0 then throwError "Expected 1145 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

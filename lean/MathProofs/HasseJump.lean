@@ -1016,3 +1016,5 @@ import MathProofs.HasseJump.BagIncidenceTapeStep
 import MathProofs.HasseJump.BagIncidenceTapeSpace
 import MathProofs.HasseJump.BagIncidenceTapeResult
 import MathProofs.HasseJump.BagIncidenceTapeJoint
+import MathProofs.HasseJump.ExpressionLocalDirectory
+import MathProofs.HasseJump.ExpressionLocalSeparation

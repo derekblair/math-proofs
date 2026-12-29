@@ -124,6 +124,7 @@ def check(n, order, stats):
     results = []
     for d in (False, True):
         branches, tape, k, residual = set(), [], 1, 0
+        lengths, previous = [], []
         for i, names in enumerate(parts):
             assert not names or i == max(names)
             m = len(names)
@@ -137,12 +138,25 @@ def check(n, order, stats):
                 stats['absent indices'] += 1
             if r:
                 stats['expanded quotients'] += m > r
+            lengths.append(len(list(subsets(range(r)))))
+            assert lengths[-1] == 2**r
+            profiles = r
+            if branch == 'interval':
+                profiles = len(quotient(m, induced(names, order), Counter())[1])
+            previous.append((j+1)**profiles)
+            assert lengths[-1] <= previous[-1]
             moved = [(op, a, names[b] if op == 1 else b) for op, a, b in raw]
             c, g = interpret(moved, n, j, d)
             assert [x for x in range(n) if c[x] >= 0] == names
             assert g == rename(target(induced(names, edges), d), names)
             tape.extend(moved)
             k, residual = max(k, j), max(residual, r)
+        assert len(lengths) == n
+        assert 2**residual <= sum(lengths)+1
+        assert 2**residual <= max(previous, default=0)+1
+        assert sum(lengths) <= n * 2**residual
+        stats['binary rows'] += sum(lengths)
+        stats['saturated rows'] += sum(previous)
         tape.append((0, 0, 0))
         tape.extend([(2, 0, 0)]*n)
         graph = target(edges, d)
@@ -237,6 +251,16 @@ def boundaries():
     assert guard(10, 9, 3, 0) and not guard(10, 10, 3, 0)
     assert guard(10, 10, 3, 1) and guard(10, 10, 4, 0)
     assert all(tests[k] for k in ('accept', 'fallback', 'positive equality'))
+    for n in range(65):
+        for s in range(n+1):
+            for k in range(3, 8):
+                for upper in range(k+1, 10):
+                    for e in range(3):
+                        if 2**max(0, s-(k+1)**2) <= (n+1)**e:
+                            assert guard(n, s, upper, e)
+                            tests['strict gap'] += 1
+                        if s <= 16 or (s <= 20 and e == 1):
+                            assert guard(n, s, upper, e)
     return tests
 
 
