@@ -512,6 +512,8 @@ import HasseTwoRuns
 import HasseGapRuns
 import HasseCheckpointRuns
 import HasseUnitSlices
+import HasseRowSlice
+import HasseTileSlice
 import HasseWidthMatch
 import HasseCubeCoverage
 import HasseAdjacentChecks
@@ -1009,6 +1011,8 @@ open Lean
     `HasseGapRuns,
     `HasseCheckpointRuns,
     `HasseUnitSlices,
+    `HasseRowSlice,
+    `HasseTileSlice,
     `HasseWidthMatch,
     `HasseCubeCoverage,
     `HasseAdjacentChecks,
@@ -5367,3 +5371,11 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Checkpoint.runSlice_constant_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.slice_eq
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.slice_tables
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.TileSlice.front_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.TileSlice.back_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.TileSlice.shift_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.TileSlice.divide
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.TileSlice.parts
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.TileSlice.keep_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.TileSlice.skip_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.TileSlice.crop_eq
