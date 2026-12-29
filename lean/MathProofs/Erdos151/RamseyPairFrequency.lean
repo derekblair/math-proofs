@@ -39,8 +39,9 @@ private theorem mark_square (f : ℕ) : 7*f ≤ f*f+12 := by
   · interval_cases f <;> norm_num
   nlinarith
 
-theorem available_bound (two : ∀ x ∈ D, (L x).card = 2) (inj : Set.InjOn L ↑D) :
-    available L D + 13*D.card ≤ D.card*D.card + 72 := by
+theorem available_line (two : ∀ x ∈ D, (L x).card = 2) (inj : Set.InjOn L ↑D)
+    {k c : ℕ} (line : ∀ f : ℕ, k*f ≤ f*f+c) :
+    available L D + k*(D.card*2) ≤ D.card*D.card + D.card + 6*c := by
   have each (x) (i : x ∈ D) (y) (j : y ∈ D) :
       apart L x y + (L x ∩ L y).card ≤ 1 + if y = x then 1 else 0 := by
     unfold apart
@@ -68,9 +69,14 @@ theorem available_bound (two : ∀ x ∈ D, (L x).card = 2) (inj : Set.InjOn L �
     rw [sum_comm]
     simp only [hit,← card_filter,filter_mem_eq_inter,univ_inter]
     rw [sum_congr rfl two,sum_const,smul_eq_mul]
-  have bound := sum_le_sum (s := univ) fun a _ => mark_square (∑ x ∈ D, hit L a x)
+  have bound := sum_le_sum (s := univ) fun a _ => line (∑ x ∈ D, hit L a x)
   rw [← mul_sum,total,sum_add_distrib,sum_const,smul_eq_mul,card_univ,Fintype.card_fin] at bound
   unfold available
+  omega
+
+theorem available_bound (two : ∀ x ∈ D, (L x).card = 2) (inj : Set.InjOn L ↑D) :
+    available L D + 13*D.card ≤ D.card*D.card + 72 := by
+  have := available_line two inj mark_square
   omega
 
 end Erdos151.MarkSums.DoubleLabels

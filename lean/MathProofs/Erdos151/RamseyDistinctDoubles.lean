@@ -46,9 +46,8 @@ private theorem walks (A : SimpleGraph Point) (L : Point → Label) (D : Finset 
   simp_rw [show ∀ z, A.Adj z y ↔ A.Adj y z from fun z => A.adj_comm z y]
   rw [← sum_filter,sum_const,smul_eq_mul] <;> rfl
 
-theorem distinct_mass (h : Rows A L) (two : ∀ z ∈ D, (L z).card = 2)
-    (inj : Set.InjOn L ↑D) :
-    3 * mass A D + 7*D.card ≤ D.card*D.card + 72 := by
+theorem walk_mass (h : Rows A L) (two : ∀ z ∈ D, (L z).card = 2)
+    (inj : Set.InjOn L ↑D) : 3 * mass A D ≤ available L D + 6*D.card := by
   have each (u) (i : u ∈ D) (v) (j : v ∈ D) :
       (if A.Adj u v then 1 else 0) + (label A D u v).card * apart L u v ≤ apart L u v := by
     by_cases e : A.Adj u v
@@ -66,10 +65,15 @@ theorem distinct_mass (h : Rows A L) (two : ∀ z ∈ D, (L z).card = 2)
   simp only [sum_add_distrib,← card_filter] at cap
   have need := sum_le_sum (s := D) fun z m => neighborhood h two inj m
   rw [← mul_sum,sum_add_distrib,walks,sum_const,smul_eq_mul] at need
-  have bound := available_bound two inj
-  unfold available at bound
-  unfold mass
+  unfold mass available
   unfold neighborsIn at need ⊢
+  omega
+
+theorem distinct_mass (h : Rows A L) (two : ∀ z ∈ D, (L z).card = 2)
+    (inj : Set.InjOn L ↑D) :
+    3 * mass A D + 7*D.card ≤ D.card*D.card + 72 := by
+  have := walk_mass h two inj
+  have := available_bound two inj
   omega
 
 end Erdos151.MarkSums.DoubleLabels
