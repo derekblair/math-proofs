@@ -8,21 +8,47 @@ from collections import Counter
 from math import comb, factorial
 from random import Random
 
+from check_bias_readback import adc
 from check_cut_guard import guard, replay
 from check_cut_quotient import reference, reverse
 from check_cut_synth import add, gather, mul, sample
 
 
-def accepts(adj):
-    degrees = list(map(len, adj))
+def accepts(adj, stats=None):
+    """Run the whole inspection even on rejection, retaining the last carry."""
+    width = len(adj).bit_length()
+    base = 1 << width
+    columns = overflow = 0
+    degrees = []
+    for row in adj:
+        d = 0
+        for _ in row:
+            d, cells = adc(width, d, 0, 1)
+            columns += cells
+        assert d == len(row)
+        degrees.append(d)
+    ok = True
     for x, row in enumerate(adj):
-        if x in row:
-            return False
-        if row:
-            y = max(row, key=degrees.__getitem__)
-            if degrees[x] != degrees[y]+1 or any(a != y and a not in adj[y] for a in row):
-                return False
-    return True
+        ok &= x not in row
+        if not row:
+            continue
+        y, *tail = row
+        for a in reversed(tail):
+            word, cells = adc(width, degrees[y], base-1-degrees[a], 1)
+            columns += cells
+            if word < base:
+                y = a
+        assert degrees[y] == max(degrees[a] for a in row)
+        required, cells = adc(width, degrees[y], 0, 1)
+        overflow += required >= base
+        columns += cells
+        ok &= degrees[x] == required
+        for a in row:
+            ok &= a == y or a in adj[y]
+    assert columns == 2*sum(degrees)*width
+    if stats is not None:
+        stats.update(columns=columns, carries=overflow, zero_width=width == 0)
+    return ok
 
 
 def law(adj):
@@ -36,7 +62,7 @@ def cases():
     for n in range(5):
         for mask in range(1 << (n*n)):
             adj = [{y: None for y in range(n) if mask >> (x*n+y) & 1} for x in range(n)]
-            ok = accepts(adj)
+            ok = accepts(adj, census)
             assert ok == law(adj)
             census.update(tested=1, accepted=ok, loops=any(i in row for i, row in enumerate(adj)))
             if ok:
