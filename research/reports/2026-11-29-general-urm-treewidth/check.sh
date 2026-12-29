@@ -1143,6 +1143,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMHeaderPath \
         URMHeaderRoute \
         URMHeaderPrefix \
+        URMHeaderWord \
+        URMHeaderPeak \
         URMDirectSourceBinary \
         URMDirectSource \
         URMDirectSourceSpace \
