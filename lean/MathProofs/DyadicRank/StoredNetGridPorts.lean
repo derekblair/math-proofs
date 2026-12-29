@@ -30,7 +30,8 @@ def gridRow (d : ℕ) (i : Fin (4^Nat.clog 4 d)) : Option (Fin d) :=
   if h : i.val < d then some ⟨i.val,h⟩ else none
 
 theorem gridRow_lift (i : Fin d) : gridRow d (gridLift i) = some i := by
-  simp [gridRow,gridLift,i.isLt]
+  rewrite [gridRow,dite_eq_left (show (gridLift i).val < d from i.isLt)]
+  rfl
 
 def gridPorts (d z e : ℕ) : GridCell d z e ⊕ GridCell d z e → Formula (GridInput d z e)
   | .inl ((a,_),i,k) => gridPair Sum.inl (gridRow d i) (gridFind d z (a,k))

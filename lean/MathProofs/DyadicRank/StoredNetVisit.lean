@@ -47,8 +47,10 @@ theorem visit (hq : q ≤ 2^b) (ho : (16 : ZMod q) ≠ 0) (hp : 3 ≤ p) (hD : 1
     · rw [plus_cost,plus_cost,plus_cost]
       have ht := price_step N b d vs hn hp hD
       dsimp only at ht
-      unfold s t at bx byy
-      omega
+      have join {i j u v l m x y z : ℕ} (h : l+m+1+x+1+y+1 ≤ z)
+          (hi : i ≤ 20*l) (hj : j ≤ 20*m) (hu : u ≤ 20*x) (hv : v ≤ 20*y) :
+          i+j+5+u+5+v+5 ≤ 20*z := by omega
+      exact join ht bl br bx byy
     · intro v he
       rw [Hier.partition vs] at he
       have her := he
