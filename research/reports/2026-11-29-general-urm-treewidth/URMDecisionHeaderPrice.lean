@@ -35,6 +35,14 @@ theorem header_eq (valid : td.RootValid G t) (B : ℕ) (a : Input V)
         Spool.Direct.Header.increase t td) := by
   simp only [headerWalk,Spool.Direct.Header.linked_named valid B a Q D,through,add_assoc]
 
+
+theorem vertices_six (B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 V)) :
+    td.nodeCount+6*Fintype.card V ≤ (Allocation.namedInput B td a Q D).length := by
+  have nodes := tree_lower (Allocation.named td)
+  rw [Allocation.named_nodes] at nodes
+  rw [Allocation.namedInput,List.length_append,Producer.dense_length,Nat.mul_comm 6]
+  exact Nat.add_le_add nodes (Nat.mul_le_mul (vertices_lower V) (by omega))
+
 theorem header_price (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     (Q D : Finset (Sym2 V)) (k : Bus (td.introEdges.card+1))
     (v : Question td.introEdges.card) (j K : ℕ) :
@@ -50,7 +58,7 @@ theorem header_price (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     y.charge (earlier t B td a Q D k v)+j ≤ K →
       ∀ f h u g, ∃ w, headerWalk t B td.nodeCount q m
           (Spool.Direct.Header.pack t q xs f) h u g (marks B) k (request v) =
-        some (.halt y,j+2*td.nodeCount,w) ∧ w+(j+2*td.nodeCount) ≤ 511*K+38 := by
+        some (.halt y,j+2*td.nodeCount,w) ∧ w+(j+2*td.nodeCount) ≤ 479*K+38 := by
   intro m q xs p y x halt size files bill f h u g
   let old := earlier t B td a Q D k v
   let cap := y.charge old+j+compatibilityWork t B td a Q D+directCharge t B td a Q D
@@ -66,7 +74,7 @@ theorem header_price (valid : td.RootValid G t) (B : ℕ) (a : Input V)
   have h₃ := control_le valid B a Q D k v
   have alloc := allocation_le valid B a Q D k v
   have prep := Spool.Direct.Header.increase_le valid
-  have vertices := dimensions_le B td a Q D
+  have vertices := vertices_six B td a Q D
   have width : vertexLog V ≤ Fintype.card V := Nat.log_le_self _ _
   unfold cap old Account.charge at tr
   unfold Account.charge at bill
@@ -75,4 +83,5 @@ theorem header_price (valid : td.RootValid G t) (B : ℕ) (a : Input V)
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.header_eq
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.vertices_six
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.header_price
