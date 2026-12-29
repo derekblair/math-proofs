@@ -67,6 +67,7 @@ import HasseGuideObservation
 import HasseConstantSpan
 import HasseDivisionGap
 import HasseScanInterior
+import HasseInteriorPackets
 import HasseProbeCuts
 import HasseLaterProbes
 import HasseUnitPacketRun
@@ -3331,6 +3332,13 @@ def reportInterior {I : Input} (post : Observed I) (k lo hi depth start i scan :
       reached.acc.runs == direct.acc.runs &&
       decide (∀ key, read key reached.stacks = read key direct.stacks) do
     throw <| IO.userError s!"scan did not rejoin the window at {hi}"
+  let ps := strictSlice pairedCode Segment.pairedMatch depth (hi-lo) post.state
+  let some accepted := ps.foldl (acceptPacket pairedCode Segment.pairedMatch) (some post.state)
+    | throw <| IO.userError s!"strict scan rejection at {lo}"
+  unless Interior.singleRows ps == some runs && accepted.acc.steps == hi &&
+      accepted.pc.any (Segment.pairedMatch.same l) &&
+      decide (∀ key, read key accepted.stacks = read key direct.stacks) do
+    throw <| IO.userError s!"packet scan disagrees with ordered bands at {lo}"
   unless sample == decide (k < 196) do
     throw <| IO.userError s!"wrong division sample phase at {lo}"
   if sample then
