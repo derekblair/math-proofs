@@ -7130,6 +7130,64 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBuild.complete_spec
 #print axioms DyadicRank.StoredBuild.cheaper
 #print axioms DyadicRank.StoredBuild.fee_limit
+#print axioms DyadicRank.StoredPad.old_injective
+#print axioms DyadicRank.StoredPad.extra_injective
+#print axioms DyadicRank.StoredPad.old_ne_extra
+#print axioms DyadicRank.StoredPad.cases_vertex
+#print axioms DyadicRank.StoredPad.sum_sides
+#print axioms DyadicRank.StoredPad.old_row
+#print axioms DyadicRank.StoredPad.extra_row
+#print axioms DyadicRank.StoredPad.old_old
+#print axioms DyadicRank.StoredPad.old_extra
+#print axioms DyadicRank.StoredPad.extra_old
+#print axioms DyadicRank.StoredPad.extra_extra
+#print axioms DyadicRank.StoredPad.loopless
+#print axioms DyadicRank.StoredPad.Computes.relocate
+#print axioms DyadicRank.StoredPad.empty_eq
+#print axioms DyadicRank.StoredPad.empty_fits
+#print axioms DyadicRank.StoredPad.plus_eq
+#print axioms DyadicRank.StoredPad.plus_fits
+#print axioms DyadicRank.StoredPad.halves
+#print axioms DyadicRank.StoredPad.depth_order
+#print axioms DyadicRank.StoredPad.pull_cut
+#print axioms DyadicRank.StoredPad.map_bound
+#print axioms DyadicRank.StoredPad.extend_old
+#print axioms DyadicRank.StoredPad.extend_extra
+#print axioms DyadicRank.StoredPad.extend_sum
+#print axioms DyadicRank.StoredPad.marker_sum
+#print axioms DyadicRank.StoredPad.minus_eq
+#print axioms DyadicRank.StoredPad.minus_fits
+#print axioms DyadicRank.StoredPad.root_cuts
+#print axioms DyadicRank.StoredPad.zero_bound
+#print axioms DyadicRank.StoredPad.rank_bound
+#print axioms DyadicRank.StoredPad.small_zero
+#print axioms DyadicRank.StoredPad.extend_small
+#print axioms DyadicRank.StoredPad.middle_small
+#print axioms DyadicRank.StoredPad.inputs_small
+#print axioms DyadicRank.StoredPad.middle_prod
+#print axioms DyadicRank.StoredPad.padded_eq
+#print axioms DyadicRank.StoredPad.ordered
+#print axioms DyadicRank.StoredPad.port_injective
+#print axioms DyadicRank.StoredPad.init_small
+#print axioms DyadicRank.StoredPad.entries_eq
+#print axioms DyadicRank.StoredPad.quota_le
+#print axioms DyadicRank.StoredPad.Works.raise
+#print axioms DyadicRank.StoredPad.acc_spec
+#print axioms DyadicRank.StoredPad.prepare
+#print axioms DyadicRank.StoredPad.build_spec
+#print axioms DyadicRank.StoredPad.call_eq
+#print axioms DyadicRank.StoredPad.call_fits
+#print axioms DyadicRank.StoredPad.reduce_spec
+#print axioms DyadicRank.StoredPad.reduce_valid
+#print axioms DyadicRank.StoredPad.budget_le
+#print axioms DyadicRank.StoredPad.valid
+#print axioms DyadicRank.StoredPad.coefficient_pos
+#print axioms DyadicRank.StoredPad.family_valid
+#print axioms DyadicRank.StoredPad.deliver
+#print axioms DyadicRank.StoredPad.freePoly_eq
+#print axioms DyadicRank.StoredPad.free_can
+#print axioms DyadicRank.StoredPad.free_exists
+#print axioms DyadicRank.StoredPad.supplies_chosen
 
 open Lean
 
@@ -7152,7 +7210,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 1652 && checked > 0 do
+  unless modules == 1674 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
