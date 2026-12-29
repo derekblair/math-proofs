@@ -1116,6 +1116,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDirectSettlementDrive \
         URMDirectSettlementHeads \
         URMDirectSettlementChain \
+        URMDirectCarry \
         URMDirectSettlementTree \
         URMDirectSettlementInput \
         URMDirectSpace \

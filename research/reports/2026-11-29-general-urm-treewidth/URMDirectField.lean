@@ -3,7 +3,7 @@ import URMDirectPrefix
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control
 open KeyBits (tag)
 open Linker.Template (readTag read_tag)
-open Sequential (pull pull_spec)
+open Sequential (pull_spec)
 variable {t k : ℕ} {α : Type}
 
 theorem complete_tag (xs : List Bool)
@@ -45,8 +45,8 @@ theorem slot_eq (i : Fin (t+1)) (ys : List Bool) (fallback : α)
   exact ext _ _ (complete_tag _ good.1)
 
 def endpoints (k : ℕ) (xs : List Bool) :=
-  let x := pull (k+1) xs
-  (x.value,(pull (k+1) x.rest).value)
+  let x := Sequential.pull (k+1) xs
+  (x.value,(Sequential.pull (k+1) x.rest).value)
 
 theorem endpoints_eq (e : Bus (k+1) × Bus (k+1)) : endpoints k (names e) = e := by
   have h := pull_spec (k+1) e.2 []
