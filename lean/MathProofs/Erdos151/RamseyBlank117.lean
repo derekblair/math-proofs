@@ -13,10 +13,11 @@ open Frozen
 variable {X : Point → Finset Point} {L : Point → Label}
 
 set_option synthInstance.maxSize 2048 in
-theorem blank117_of_six (ok : layerTest 9 6 30 118 134 X L false = true)
-    {a : Fin 6} (six : (row L a).card = 6) :
-    (∑ x, (X x).card) + 2 * (blank L).card ≤ 270 := by
-  let r := residual_of_layer ok
+theorem budget117_of_six (ok : layerTest 9 6 30 118 134 X L false = true)
+    (r : ResidualGraph 118 134 X) {a : Fin 6} (six : (row L a).card = 6) :
+    (∑ x, (X x).card) + 2 * (blank L).card ≤ 270 ∧
+    (∑ x, (X x).card) + 2 * (blank L).card +
+      mass (rebuild r L) (lifted L (univ \ {a})) ≤ 504 := by
   have h := of_layer r ok
   let C := univ \ row L a
   have size : C.card = 28 := by
@@ -59,7 +60,14 @@ theorem blank117_of_six (ok : layerTest 9 6 30 118 134 X L false = true)
   rw [whole,links_self] at cost
   have join := links_join (G := r.graph) dis
   rw [whole,← links_self r.graph (row L a),links_independent (h.row_ind a),r.mass_eq] at join
-  omega
+  rw [rebuild_mass_inside,rest]
+  constructor <;> omega
+
+set_option synthInstance.maxSize 2048 in
+theorem blank117_of_six (ok : layerTest 9 6 30 118 134 X L false = true)
+    {a : Fin 6} (six : (row L a).card = 6) :
+    (∑ x, (X x).card) + 2 * (blank L).card ≤ 270 := by
+  exact (budget117_of_six ok (residual_of_layer ok) six).1
 
 set_option synthInstance.maxSize 2048 in
 theorem blank117 (ok : layerTest 9 6 30 118 134 X L false = true)
