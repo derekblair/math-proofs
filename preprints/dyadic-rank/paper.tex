@@ -21407,4 +21407,172 @@ None of these sufficient inequalities requires an extra
 run-time guard. The unrestricted $Q_r C$ estimate for
 growing rank still needs an argument or a faster body.
 \endgroup
+
+\page{Charging visits that produce no term}
+\begingroup\small
+Scatter the raw lists by target, then scatter that result
+back by source. Both directions now have sorted distinct
+entries. Filtering a stored direction by a shore gives
+precisely the sorted intersection of Section 448. The two
+passes together cost at most $2P_{\rm tr}$, where
+$P_{\rm tr}=\code{transposePrice}(n,e,c(n))$ in
+\code{MomentTwin} and $c(n)=\lceil\log_2(n+1)\rceil$.
+They are common to all primes.
+
+\head{Specialization.}
+For each prime bind both oriented strips and the two child
+functions before accepting the list of middle expressions.
+This gives a single tree of functions for that prime.
+The filtering identity and induction on depth identify the
+resulting block with the original one on every list. Thus
+\code{cached\_eq} identifies the programs themselves.
+
+\head{Full scans.}
+For each vertex let $w_x=1+|O_x|+|I_x|$. The sum over
+all vertices is at most $n+2e$. At a split of $X$ with
+widths $R_1,R_2$, reserve
+\[
+ 2p(R_1+R_2)\sum_{x\in X}w_x .
+\]
+This allows a header and both whole lists per position,
+even on a constant or an unused side. It counts failed
+shore tests. Sum the reserve over $d$ layers and use
+$(n+2e)r\le2Q_r$ to obtain
+\[
+ 4d(n+2e)p(d+2)r\le Q_r\,8dp(d+2).
+\]
+Reserve this amount anew at every collision leaf.
+The sum in \code{inspections\_bound} runs over the actual
+screened list, allowing different pivot counts at different
+primes. This is an inspection schedule. Implementing the
+membership tests with physical addresses and realizing the
+sharing of the functions still require separate work.
+\endgroup
+
+\page{Signed output from changing programs}
+\begingroup\small
+Take $p\ge3$, a weight bound $M\ge1$ and a packed image
+as in Section 439. Set $B=(nM)^{2+p}$, let
+$t=\lceil\log_2(2B+1)\rceil$ and take
+$b=\code{oddBits}(2,B)$. Use capacity $L=QC_*$ with
+$Q\ge n+1$. For example take $Q=Q_r$ and $C_*=J_r C$,
+or $C_*=C$ under the local condition of Section 454.
+Provide the three banks, prime workspace and both intervals
+of Section 444 at these parameters.
+
+\head{Execution.}
+At each odd prime write the numbered program afresh.
+Its identity on dual inputs gives the unscaled input
+derivatives by a reverse pass. Multiplying each derivative
+by its corresponding input returns the pin, since each
+labeled term uses that role once. This also works at zero
+inputs. Reconstruct the signed pins in the shifted CRT
+column and read the required site from the biased result.
+The output exterior stays unchanged.
+
+In the notation of Section 444 the execution charge keeps
+the two credits on the left and has right side
+\[
+ \begin{aligned}
+ D'_0+QD'_1+\Pi+ts(V+2F_{\rm in})
+  +t(R_*+R_{\rm num})+t(W_*+J_*).
+ \end{aligned}
+\]
+Here $s=(2+p)n$. The source write includes numbering.
+The extra price per addressed read is as in Section 444.
+The old selectors, walk survey and candidate tests are absent.
+
+\head{Construction.}
+Let $P_d=\code{StoredPivot.rate}(d)$. For arbitrary prices
+$x,y,z$ per pivot unit, list inspection and emitted gate,
+\code{serve\_spec} separately bounds the logical sum by
+\[
+ 2P_{\rm tr}+Q_rt\bigl(P_dx+p!\,8dp(d+2)y\bigr)+tLz .
+\]
+This uses one pivot schedule per prime. Repeating that
+schedule at each leaf instead multiplies its term by $p!$.
+The prices leave physical support and index construction,
+code generation, allocation, wiring and control open.
+\endgroup
+
+\page{A common limit for the reverse-arc example}
+\begingroup\small
+For every $m>13c$ and $3\le p\le m$, Section 438 gives
+a miss at $cQ_1$. The cut compiler always fits at
+$Q_1 C(d,p,b)$. We can also arrange a miss and a success
+at exactly the same limit, allowing the coefficient to grow
+with the instance.
+
+\head{A sequence.}
+Let $k=64+u$, $u\ge0$, $m=2^k$, $n=3m$, $p=3$ and
+$1\le M\le m$. Use the natural order on the example.
+Then $d=k+2$. Put $A(k)=13C(k+2,3,k)$. Since $h=23$
+and $g_3=51$, expansion gives
+\[
+ \begin{aligned}
+ 2A(k)-A(k+1)={}&116688u^4+31930080u^3\\
+ &+3273384816u^2+149005972128u\\
+ &+2541163331031.
+ \end{aligned}
+\]
+As $C(66,3,64)=207724100019$, induction gives $A(k)<2^k$.
+
+\head{Actual prime width.}
+The round estimate gives $t+2\le10k+14$. The search bound
+for the odd screen is at most $P(k)=8(10k+14)(10k+15)$.
+Here $P(64)\le2^{64}$ and
+\[
+ 2P(k)-P(k+1)=8(100u^2+12890u+415180).
+\]
+Thus $b\le k$. The coefficient is increasing weakly in
+the width, so $13C(d,3,b)<m$. At $L=Q_1 C(d,3,b)$ the
+chain test fails, both grouping counts exceed $L$ and
+the walk tape is strictly longer than $L$. The new family
+fits at every requested prime and supplies the signed
+replies of Section 456. This is \code{gap\_signed}.
+
+The comparison sets the earlier tests and walk dispatch
+to this particular limit. It makes no assertion about
+all possible coefficients or optimal program length.
+\endgroup
+
+\page{One remaining independent-role program}
+\begingroup\small
+The only branch with $p$ surviving rows takes the free
+choice at every step. It has sign $+1$. Replace that leaf
+by a single zero \emph{before} building any rectangle there.
+Call the resulting block $D$. Its missing term is
+\[
+ F=\sum_{x\ne y}u_xv_y
+     \prod_{i<p}\sum_{a\in O_x\cap I_y} z_i(a).
+\]
+The endpoint exclusions in the source are automatic by
+looplessness. The identity $F+D=\mathrm{injections}$
+holds on all dual assignments. To see uniqueness, compare
+two continuations agreeing on all shorter lists. Each
+merged branch agrees identically and the free branch
+passes the difference to the tail. At zero pending roles
+only the difference of the two leaf values remains.
+
+\head{Cost of the correction.}
+For any $j$ with $5j+\lfloor p/2\rfloor\le5p$, one has
+$r^j\le T_r$. Apply the tree estimate at $j$ while retaining
+the row price at $p$. The volume term fits $Q_r$ and the
+row charge already fits by Section 455. For $3\le p\le11$
+every $j<p$ qualifies, so \code{correction\_spec} bounds
+$D$ by $Q_r C$ even for growing rank. At $p=12$, $j=11$
+already fails this sufficient test.
+
+\head{Joining tapes.}
+Suppose a simple program for $F$ takes at most $Q_rH$
+gates and scratch registers. First emit $D$ just above all
+its scratch. The lower file, including the zero scratch,
+is still initial. Run the supplied program there. Even if
+it overwrites inputs, the parked answer is outside its
+file. One addition now gives the complete answer. The
+combined bound is $Q_r(C+H+1)$. For odd primes
+\code{complete\_spec} transfers it through signed readback.
+A uniform fast construction of the supplied program and
+its generation cost are still needed.
+\endgroup
 \end{document}
