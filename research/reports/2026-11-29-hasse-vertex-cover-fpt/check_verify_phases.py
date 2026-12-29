@@ -500,6 +500,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_gap_frequencies.py",
                      driver["REPORT"] / "check_outside_order.py", driver["REPORT"] / "check_column_runs.py",
                      driver["REPORT"] / "check_gap_runs.py",
+                     driver["REPORT"] / "check_tile_slices.py", driver["REPORT"] / "check_unit_slices.py",
                      driver["REPORT"] / "check_step_front.py", driver["REPORT"] / "check_last_rows.py",
                      driver["REPORT"] / "check_guided.py", driver["REPORT"] / "check_first_rows.py",
                      driver["REPORT"] / "check_band_states.py", driver["REPORT"] / "check_penultimate_rows.py",
@@ -1805,6 +1806,30 @@ class ReceiptTests(TestCase):
     def test_column_runs(self):
         from check_column_runs import dense_check
         self.assertEqual(dense_check(), (21768, 7543856))
+
+    def test_tile_slices(self):
+        from check_tile_slices import crop, dense_check
+        self.assertEqual(dense_check(), (20307, 1028785))
+        for tiles in [[(5, [(1, 1, 1)])], [(4, [(1, 3, -1), (2, 1, 1)])]]:
+            with self.assertRaises(AssertionError):
+                crop(tiles, 0, 1)
+
+    def test_unit_slice_receipts(self):
+        from check_unit_slices import predictions, records
+        check = driver["check_unit_slices"]
+        rows = list(predictions(False))
+        self.assertEqual(len(rows), 1029)
+        self.assertEqual(sum(r[1] == "between" for r in records(False)), 245)
+        check("\n".join(rows), full=False)
+        i = next(i for i, row in enumerate(rows) if "923*1/0,5*1/0,923*1/0" in row)
+        # An internal swap leaves the two endpoint words, length and frequencies unchanged.
+        swapped = rows[i].replace("923*1/0,5*1/0,923*1/0", "5*1/0,923*1/0,923*1/0", 1)
+        for bad in (rows[1:], rows+[rows[0]], rows[::-1],
+                    [rows[0].replace(" 2 ", " 49 ", 1), *rows[1:]],
+                    rows[:i]+[swapped]+rows[i+1:],
+                    rows[:i]+[rows[i].replace("/0", "/1", 1)]+rows[i+1:]):
+            with self.assertRaises(ValueError):
+                check("\n".join(bad), full=False)
 
     def test_gap_run_receipts(self):
         from check_gap_runs import predictions, records

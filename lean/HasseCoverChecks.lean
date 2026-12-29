@@ -71,6 +71,7 @@ import HasseUnitPacketRun
 import HasseMiddleProbes
 import HasseGapFrequency
 import HasseGapRuns
+import HasseUnitCrop
 import HasseEventStop
 import HasseEventHalt
 import HassePairedWordRuns
@@ -2784,6 +2785,33 @@ def squarePartition (I : Input) : IO (ℕ × Issued.Ranges) := do
   IO.println s!"PairedSquare start {start} setup {setup} rows {rows} stride {stride} stop {stop}."
   return (stop,spans)
 
+/-- Read the actual gap schedule. Emit all the ordered bands, including
+both partial rows, and compare their folded counts with both sweeps. -/
+def reportUnitSlices (terms : ℕ) (keys : List ℕ) (changes : GapRuns.Table)
+    (rows : GapFrequency.Table) : IO Unit := do
+  let w := DivisionGaps.width
+  let mut remaining := changes.zip rows
+  for k in [0:49] do
+    let start := DivisionGaps.entry k
+    let stop := start+w*(4*w+5)+1
+    remaining := remaining.dropWhile fun r => decide (r.1.1.2 ≤ start)
+    let selected := remaining.takeWhile fun r => decide (r.1.1.1 < stop)
+    unless selected.length == 21 do
+      throw <| IO.userError s!"wrong gap schedule in sample {k}"
+    for (((a,b),r),(bounds,bins)) in selected do
+      unless bounds == (a,b) && decide (start ≤ a ∧ a < b ∧ b ≤ stop) do
+        throw <| IO.userError s!"invalid division interval at {a}"
+      let ts := UnitPackets.receipt (w-1) start a b
+      let tally := ts.foldl Tally.visit Tally.start
+      unless tally.steps == b-a && tally.runs == r && GapFrequency.bins keys tally.hits == bins do
+        throw <| IO.userError s!"division slice differs from gap surveys at {a}"
+      let parts := (ts.filter fun t => t.ticks != 0).map fun t =>
+        let bands := String.intercalate "," (t.runs.map fun z => s!"{z.2}*{z.1.base}/{z.1.slope}")
+        s!"{t.count}:{bands}"
+      let body := String.intercalate " " parts
+      IO.println s!"PairedUnitSlice {terms} {k} {a} {b} {body}."
+    remaining := remaining.drop selected.length
+
 /-- Use the external prefix only to specify which gaps to measure.
 The first traversal supplies the alphabet. The new cursor starts
 at the header with no predicted counts or intermediate files. -/
@@ -2837,6 +2865,7 @@ def reportFrequencies {I : Input} (p : Observed I) (terms depth : ℕ)
         bins.any (fun item => item.1 == first) && bins.any (fun item => item.1 == finalWord) do
       throw <| IO.userError s!"gap runs disagree with frequencies at {a}"
     IO.println s!"PairedGapRuns {terms} {a} {b} {r.count} {first} {finalWord}."
+  reportUnitSlices terms keys changes rows
 
 /-- Independently return to the same stop from the header. Issue all
 short gaps, comparing the actual positions and lengths before crediting
