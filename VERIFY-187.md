@@ -1,19 +1,20 @@
 # Verification of PR #187
 
-**Tranche 91 is PARTIAL, UNVERIFIED.** [Three later division probes](#tranche-91-later-division-probes)
-added 4,717,696,281,874,296 distinct positions on empty input.
-Checks through first halt now cover 35,471,160,792,303,790 positions,
+**Tranche 92 is PARTIAL, UNVERIFIED.** [Five division probes](#tranche-92-split-division-probes)
+added 6,115,566,390,566,447 distinct positions on empty input.
+Checks through first halt now cover 41,586,727,182,870,237 positions,
 some from calculated states with shared control. All four probe
-interiors in sample 0 passed. Of the 72,983 remaining gaps, 144
-are probe interiors in other sample divisions. Grouped replay
-preserved the remaining word order without adding individual checks.
+interiors in the final division passed. Of the 72,978 remaining
+gaps, 17 are in that division and 976 are in sample divisions.
+Grouped replay preserved the remaining word order without adding
+individual checks.
 
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
 return code 0, 207 axiom dependency lines, zero errors and zero
-`sorryAx`. This receipt precedes tranches 89 through 91. The headline
+`sorryAx`. This receipt precedes tranches 89 through 92. The headline
 theorem and [one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
-still lack a full verification receipt. The full 837-module check
+still lack a full verification receipt. The full 844-module check
 and the [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
 rebuild are pending. The [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf)
 is unchanged from `7da6eae82cfe`. Earlier status statements concern
@@ -530,6 +531,195 @@ division in full mode only. The sample schedule now includes
 [four later probes](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseLaterProbes.lean)
 among six selections per stop. These are grouped tests in source.
 No Lean output was obtained on this revision.
+
+### Five more individual checks on whole gaps
+
+The five intervals below are half open. Absolute clocks start at
+the header. The [native code](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_div_gap.c)
+tested two source bits at each of 6,115,566,390,557,809 positions.
+The two literal tails added 8,638 positions. Each tail contained
+2,168 instances of 923 and 2,151 of 793. The 280 new native slices
+used 746,529,100,296 pairs of 8,192-bit pages, 3,584 more pairs
+of 256-bit vectors and 15,473 remaining bit pairs. Control and
+height updates are shared within a slice. These starts are
+calculated independently of a continuous run.
+
+| Probe | Scan | Start | End | New positions |
+| ---: | --- | ---: | ---: | ---: |
+| 5 | Sample 1 final rewind | 28946205521018504946312475499585 | 28946205521018505936457654216855 | 990,145,178,717,270 |
+| 10094 | Subtraction | 54786121362062710699168110292091009 | 54786121362062710699575835222191744 | 407,724,930,100,735 |
+| 10095 | First rewind | 54791548775597901668758180843961025 | 54791548775597901669748326022636133 | 990,145,178,675,108 |
+| 10096 | Comparison | 54796976189133092638348251395831041 | 54796976189133092639920816823080522 | 1,572,565,427,249,481 |
+| 10097 | Final rewind | 54802403602668283607938321947701057 | 54802403602668283610093307623524910 | 2,154,985,675,823,853 |
+
+The [audit](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_replay.py)
+recomputed the union at both stops from the original prefix,
+windows, short gaps and validated probe records. It read 1,568
+first-probe and 224 later sample records at each stop. The
+224 final-division records and four suffix lines apply only to
+first halt. The CLI counts additions from tranche 90. Subtracting
+the previous 4,717,696,281,874,296 gives **6,115,566,390,566,447**
+new positions here. The 57 division interiors together account
+for 30,811,784,249,597,897 positions.
+
+| Empty input | Two terms | First halt |
+| --- | ---: | ---: |
+| Distinct positions checked | 36,461,305,839,558,285 | 41,586,727,182,870,237 |
+| Missing positions | 3,256,448,121,114,689,222,166,588,518,041,147 | 54,806,021,878,359,603,225,112,754,402,967,648 |
+| Maximal gaps | 6,783 | 72,978 |
+| Row padding | 1,800 | 30,294 |
+| Probe interiors | 547 | 10,041 |
+| Between windows | 851 | 15,097 |
+| Outside arithmetic passes | 3,585 | 17,546 |
+| One run | 2,374 | 40,912 |
+| Two runs | 6 | 226 |
+| Three or more runs | 4,403 | 31,840 |
+| Runs summed over all gaps | 13,908,195,398,518,720,415 | 625,957,326,859,769,239,108 |
+| Runs in probe interiors | 858 | 46,828 |
+
+The original two order digests and four frequency and run digests
+matched. The [interior replay](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_scan_interiors.py)
+agreed with all 51,181 runs in 10,098 original interiors. Deleting
+just the five complete lines above from the previous 72,983-line
+result reproduced every surviving byte. The two-term stream forms
+the first 3,332,977 bytes of the 71,732,390-byte first-halt stream.
+The first gap remains $[10774942793723948,24752891320555455)$.
+The shortest remaining gap through halt has 601,865,012,830,601
+positions.
+
+* The [sample comparison](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_sample_order.py)
+  matched 976 gaps. These consist of 588 padding gaps, 245 between
+  windows and 143 later interiors spanning 225,459,276,351,745,486
+  positions.
+* The final division has 12 padding gaps and five gaps between
+  windows. The order check matched the remaining 131,991 tile runs
+  and all original masks. The 17 intervals span
+  21,709,654,140,763,884,883,265,966,964,936 positions.
+* The product passes still have 9,898 interiors. No gap outside
+  the division probes was removed.
+
+### Reproduction and handoff for tranche 92
+
+From the [report directory](research/reports/2026-11-29-hasse-vertex-cover-fpt/), use a
+fresh private `work` directory and keep assertions enabled. The
+[tranche 91 commands](#reproduction-and-handoff-for-tranche-91)
+identify `ordered90`, the eight earlier logs and the 168-line
+`later.log` used here as `later91`. Retain the 72,986-line
+`ordered90` as the input even after a successful audit. The
+following commands use Python 3.12.3 and GCC 13.3.0 on nibbles.
+
+```bash
+set -eu
+ulimit -c 0
+export TMPDIR="$work"
+gcc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -o "$work/div" check_div_gap.c
+nice -n 10 python3 -B check_div_gaps.py "$work/div" --later --first 3 --end 4 --jobs 14 --parts 56 > "$work/later4.log"
+nice -n 10 python3 -B check_final_probes.py "$work/div" --end 2 --jobs 14 > "$work/final.log"
+for i in 2 3; do
+  nice -n 10 python3 -B check_final_probes.py "$work/div" --first "$i" --end "$((i+1))" --jobs 14 > "$work/scan$i.log"
+done
+nice -n 10 python3 -B check_probe_replay.py "$ordered90" \
+  --first-logs "$log83" "$log84" "$log85" "$log86" "$log87" "$log88" "$log89" "$log90" \
+  --later-logs "$later91" "$work/later4.log" --end 4 \
+  --final-logs "$work/final.log" "$work/scan2.log" "$work/scan3.log" --final-end 4 \
+  --save "$work/all.txt" > "$work/all.log"
+python3 -B check_final_order.py "$work/all.txt" --end 4
+sha256sum "$work/div" "$work/scan3.log" "$work/all.log" "$work/all.txt"
+head -n 6783 "$work/all.txt" | sha256sum
+python3 -B - <<'PYTHON'
+from hashlib import sha256
+from check_final_probes import predictions, tails, batches
+from check_probe_slices import batches as samples
+for group in (samples(False), samples(True), predictions(True), tails(True), batches(True)):
+    rows = list(group)
+    print(len(rows), sha256(("\n".join(rows)+"\n").encode()).hexdigest())
+PYTHON
+export HASSE_DIV_EXE="$work/div"
+nice -n 12 python3 -B check_verify_phases.py -v \
+  ReceiptTests.test_final_reconciliation ReceiptTests.test_final_order \
+  ReceiptTests.test_final_cuts ReceiptTests.test_final_probes
+bash -n check.sh
+python3 -B check-time-bounds.py
+python3 -B check-machine.py
+git diff --check 584d7ac0b9c0
+```
+
+**73 distinct focused tests passed.** The 72-test run used the
+[previous selection](#reproduction-and-handoff-for-tranche-91)
+with `ReceiptTests.test_final_cuts`, `ReceiptTests.test_final_probes`
+and `ReceiptTests.test_final_order` appended. The separate four-test
+run above included the new reconciliation test, which regenerates
+all 21 gaps and removes a forward scan and a rewind with simulated
+records. Other negative tests swap two words while preserving the
+histogram, change a mask or divisor, or repeat a row across the first
+nonzero factor bit. The full Python suite was not run.
+
+The jobs overlapped. The audit read the last log through a pipe
+after the native process finished successfully. Its elapsed time
+includes the wait. Later checks on the generated requests and
+full tape states ran during validation of the saved logs.
+
+| Job | Elapsed seconds | Peak RSS in KiB |
+| --- | ---: | ---: |
+| Sample probe 5 | 323.24 | 52,288 |
+| Final probes 10094 and 10095 | 536.44 | 21,212 |
+| Final probe 10096 | 544.04 | 21,252 |
+| Final probe 10097 | 829.21 | 21,484 |
+| Full ordered audit | 821.07 | 314,596 |
+| 72 focused tests | 576.03 | 201,320 |
+| Four final-division tests | 74.26 | 50,880 |
+
+SHA-256 includes the final line feed for text. The last five
+digests describe Python predictions for the driver.
+
+| File or stream | SHA-256 |
+| --- | --- |
+| Native executable | `3db0e7109f16d42b615bd0234f5c76a7ffb15efbdd3b085a38f0c9446c5fd680` |
+| `scan3.log` | `2ad9273dfadf26f60396ef78f093e3ef2bce9b7ce7a96b3eb41025cb9973171d` |
+| `all.log` | `6a2ab92843f96d80e2e12f38ba228f9bfad2b0d819fac58e5ba7769c54443cf6` |
+| First 6,783 ordered gaps | `5060774b9f14639c5759a9e8f540e858caeb7de83c899ae37bda967b71b9091a` |
+| All 72,978 ordered gaps | `24947d82d6e34af35bbc89d7982136af609e295c615f72100a74af7b31157a56` |
+| Six `PairedProbeBatch` lines | `661fc5a31ff04aa8f2ef3ad84ff2eb46daf8d7ced8afc3640e77495be18246ea` |
+| Twelve `PairedProbeBatch` lines | `f918990ee3b9dc1f0a9bb97d67fb9cdf0fa8aa5b94111577d4697e8f50cb8735` |
+| 228 `PairedFinalCut` lines | `f189a99f339f3aa0d35f7bbf7ec2c33be6c0bdd937507d924f82a30cb94a0cd1` |
+| Four `PairedFinalTail` lines | `7629b56790efe2895812d3acb659f52f670c51ebe67ff0f25d4f2cc18773db9c` |
+| Five `PairedFinalBatch` lines | `47579467874f80c451cd78592e0119f8148e3673d3f1408ca2d4a93c5b348ec0` |
+
+Resume with `--later --first 4` and an exclusive end. The next
+probe is 6 in sample 1, a subtraction at
+$[34373619056209474536383027369601,34373619056209476108948454661244)$.
+Append later logs in schedule order and keep all three final logs
+with `--final-end 4`. Use a fresh save path.
+
+Shell syntax and the static cost check passed for 94 size bindings
+and fields, 229 definitions and 50 polynomial differences.
+The static source check passed for 844 modules and three drivers,
+with 4,177 distinct axiom requests including 1,615 public sample
+proofs. It found no prohibited proof tokens outside comments and
+strings. These are source counts only.
+
+**No fresh Lean build, kernel replay, axiom audit or Lean execution
+ran here.** Half of the 32,386,536 KiB physical RAM on nibbles
+is below the required `-M24576`. The bakkie receipt at
+`9b4c7b7c517d` predates tranches 89 through 92. The headline
+theorem, one-edge clocks and grouped replay remain unverified.
+On bakkie the coordinator should use a fresh output directory from
+the repository root with `-M49152 -j2 --trust=0 -DwarningAsError=true`.
+
+```bash
+HASSE_AFFINE_FULL=1 bash research/reports/2026-11-29-hasse-vertex-cover-fpt/check.sh --full "$work/objects"
+```
+
+Keep both 961-input snapshots, logs, resource measurements,
+manifest and headline driver. The headline, halt and execution
+closures contain 265, 437 and 708 modules. Require only
+`propext`, `Classical.choice` and `Quot.sound` in the axiom reports.
+
+The updated [TeX](preprints/hasse-vertex-cover-fpt/paper.tex) has SHA-256
+`bd49e84d785ba630320104a7b753fbf9023ce278cfbfb7da8bbf74e5109c8e09`. The [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf)
+remains at `7da6eae82cfe`, SHA-256
+`40eab44c57e742cfe3ce5d6d035761e586ea1378486206b9d0f085b52207ee34`.
+A rebuild and page check are pending on bakkie.
 
 ## Tranche 91 later division probes
 
