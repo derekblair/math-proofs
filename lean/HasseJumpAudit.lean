@@ -16782,8 +16782,8 @@ end IntrinsicAudit
 #print axioms HasseJump.Clique.Search.LocalSupports.residual_size
 #check HasseJump.Clique.Search.LocalSupports.exact_of_residual
 #print axioms HasseJump.Clique.Search.LocalSupports.exact_of_residual
-#check HasseJump.Clique.Search.LocalSupports.exact_nine
-#print axioms HasseJump.Clique.Search.LocalSupports.exact_nine
+#check HasseJump.Clique.Search.LocalSupports.exact_sixteen
+#print axioms HasseJump.Clique.Search.LocalSupports.exact_sixteen
 #check HasseJump.Clique.Search.LocalSupports.exact_eligible
 #print axioms HasseJump.Clique.Search.LocalSupports.exact_eligible
 #check HasseJump.Clique.Search.LocalSupports.pts_allowed
@@ -16831,9 +16831,13 @@ example (M : CostModel) (d : Bool) (e : ℕ) :
     Exterior.Fast M d (fun _ => True) (LocalSupports.adaptive d e) :=
   LocalSupports.adaptive_time d e M
 
-example (p : Poset) (d : Bool) (h : p.code.N ≤ 9) :
+example (p : Poset) (d : Bool) (h : p.code.N ≤ 16) :
     (LocalSupports.adaptive d 0 p).1 = Profiles.width d p :=
-  LocalSupports.exact_nine d 0 p h
+  LocalSupports.exact_sixteen d 0 p ((LocalSupports.residual_size d p).trans h)
+
+example (p : Poset) (d : Bool) (h : p.code.N ≤ 20) :
+    (LocalSupports.adaptive d 1 p).1 = Profiles.width d p :=
+  LocalSupports.exact_twenty d p ((LocalSupports.residual_size d p).trans h)
 
 example (M : CostModel) (d : Bool) (A : Poset → Prop)
     (h : Parts.ByPalette d A (fun p => 2^LocalSupports.residual d p)) :
@@ -16848,6 +16852,11 @@ example (M : CostModel) (d : Bool) (A : Poset → Prop)
     throw (IO.userError "support cutoff at degrees zero and one")
 
 end LocalSupportAudit
+
+#check HasseJump.Clique.Search.LocalSupports.exact_of_gap
+#print axioms HasseJump.Clique.Search.LocalSupports.exact_of_gap
+#check HasseJump.Clique.Search.LocalSupports.exact_twenty
+#print axioms HasseJump.Clique.Search.LocalSupports.exact_twenty
 
 open Lean
 #eval show CoreM Unit from do

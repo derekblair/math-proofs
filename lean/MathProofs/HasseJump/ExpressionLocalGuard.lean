@@ -96,27 +96,46 @@ theorem residual_size : residual d p ≤ p.code.N := by
   obtain ⟨i,_,rfl⟩ := List.mem_map.mp hj
   exact (request_size d _).trans ((Saturated.Local.request_size d _).trans (Parts.size_le p i))
 
-/-- Small palettes are already exact. Every other optimum pays for
-at least nine profiles before the polynomial allowance is used. -/
-theorem exact_of_residual (h : 2^(residual d p - 9) ≤ (p.code.N+1)^e) :
+/-- A strict gap makes the square of the successor available. -/
+theorem exact_of_gap (h : 2^(residual d p - (width d p + 1)*(width d p + 1)) ≤ (p.code.N+1)^e) :
     (adaptive d e p).1 = width d p := by
-  by_cases small : width d p ≤ 2
-  · exact (exact_iff d e p).mpr (.inr (improved_exact d p (.inl small)))
-  have lo : 3 ≤ width d p := by omega
-  apply exact_of_size
+  apply (exact_iff d e p).mpr
+  by_cases eq : (improved d p).1 = width d p
+  · exact .inr eq
+  have lo : width d p + 1 ≤ (improved d p).1 := by
+    have := (improved_bounds d p).1
+    omega
+  left
+  apply (allowed_iff d e _).mpr
   exact (Nat.pow_le_pow_right (by decide : 0 < 2)
     (Nat.sub_le_sub_left (Nat.mul_le_mul lo lo) (residual d p))).trans h
 
-theorem exact_nine (h : p.code.N ≤ 9) : (adaptive d e p).1 = width d p := by
+theorem exact_of_residual (h : 2^(residual d p - 16) ≤ (p.code.N+1)^e) :
+    (adaptive d e p).1 = width d p := by
+  by_cases small : width d p ≤ 2
+  · exact (exact_iff d e p).mpr (.inr (improved_exact d p (.inl small)))
+  have lo : 4 ≤ width d p + 1 := by omega
+  apply exact_of_gap
+  exact (Nat.pow_le_pow_right (by decide : 0 < 2)
+    (Nat.sub_le_sub_left (Nat.mul_le_mul lo lo) (residual d p))).trans h
+
+theorem exact_sixteen (h : residual d p ≤ 16) : (adaptive d e p).1 = width d p := by
   apply exact_of_residual
-  rw [Nat.sub_eq_zero_of_le ((residual_size d p).trans h),pow_zero]
+  rw [Nat.sub_eq_zero_of_le h,pow_zero]
   exact Nat.pow_pos (Nat.succ_pos _)
 
-theorem exact_eligible (h : Woods.eligible p = true) :
-    (adaptive d e p).1 = width d p := by
-  have le : residual d p ≤ 0 := (residual_le d p).trans_eq (Saturated.Local.no_requests p d h)
+theorem exact_twenty (h : residual d p ≤ 20) : (adaptive d 1 p).1 = width d p := by
+  by_cases small : residual d p ≤ 16
+  · exact exact_sixteen d 1 p small
+  have n := residual_size d p
   apply exact_of_residual
-  rw [Nat.sub_eq_zero_of_le (le.trans (Nat.zero_le 9)),pow_zero]
-  exact Nat.pow_pos (Nat.succ_pos _)
+  rw [pow_one]
+  exact (Nat.pow_le_pow_right (by decide : 0 < 2) (show residual d p - 16 ≤ 4 by omega)).trans
+    (show 16 ≤ p.code.N + 1 by omega)
+
+theorem exact_eligible (h : Woods.eligible p = true) :
+    (adaptive d e p).1 = width d p :=
+  exact_sixteen d e p ((residual_le d p).trans
+    ((Saturated.Local.no_requests p d h).le.trans (Nat.zero_le 16)))
 
 end HasseJump.Clique.Search.LocalSupports
