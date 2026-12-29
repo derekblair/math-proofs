@@ -46,14 +46,18 @@ private def covers (p : ℕ) := decide
 
 private theorem all_probes : (List.range 196).all covers = true := by decide +kernel
 
+theorem sample_bounds (p : ℕ) (bound : p < 196) :
+    sampleStart p ≤ lo p ∧ lo p < hi p ∧ hi p ≤ sampleStart p + sampleLength := by
+  have pass := List.all_eq_true.mp all_probes p (List.mem_range.mpr bound)
+  unfold covers at pass
+  exact of_decide_eq_true pass
+
 theorem sample_probe (p : ℕ) (bound : p < 196) (entry : Aligned I s)
     (ok : discover s fuel m = some (v,t)) (time : s.acc.steps = sampleStart p)
     (size : t.ticks = sampleLength)
     (hits : t.countBetween 793 (lo p-s.acc.steps) (hi p-s.acc.steps) = hi p-lo p) (a b : ℕ) :
     Tandem.checkInterval I a b (fun _ => 793) (lo p,hi p) = true := by
-  have pass := List.all_eq_true.mp all_probes p (List.mem_range.mpr bound)
-  unfold covers at pass
-  obtain ⟨l,o,r⟩ := of_decide_eq_true pass
+  obtain ⟨l,o,r⟩ := sample_bounds p bound
   exact constant_run entry ok 793 (lo p) (hi p) (by rwa [time]) o.le (by rwa [time,size]) hits a b
 
 /-- Arithmetic of the two proposed inventories, given the pass counts.

@@ -50,7 +50,7 @@ theorem full_iff (z a b : ℕ) (right : hi ≤ pairedTicks I) :
     have hit := (List.getElem?_eq_getElem hj).trans (congrArg some eq)
     unfold words at hit
     rw [List.getElem?_take_of_lt (show j < hi-lo by omega),List.getElem?_drop,
-      good _ (by omega) (by omega)] at hit
+      good (lo+j) (by omega) (by omega)] at hit
     exact beq_iff_eq.mpr (Option.some.inj hit).symm
 
 theorem bin_iff (keys : List ℕ) (f : ℕ → ℕ) (z n : ℕ) :

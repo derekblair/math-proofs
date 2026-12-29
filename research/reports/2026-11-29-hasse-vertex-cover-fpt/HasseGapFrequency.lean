@@ -87,6 +87,7 @@ theorem complement (p : Checkpoint I) (keys : List ℕ) (depth other : ℕ)
     result.2 = tabulate keys (Reissue.replay I other stop holes).2 := by
   have fits := p.valid.le.trans_eq (paired_log I).2
   obtain ⟨time,out⟩ := survey_spec I keys depth other _ _ fits (Issued.gaps_exact valid).1
-  exact ⟨Recorder.same_config (survey I keys depth _ _).1.valid p.valid time,out⟩
+  let holes := Issued.gaps p.state.acc.steps xs
+  exact ⟨Recorder.same_config (survey I keys depth p.state.acc.steps holes).1.valid p.valid time,out⟩
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.GapFrequency

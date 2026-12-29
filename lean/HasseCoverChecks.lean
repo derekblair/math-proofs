@@ -2780,8 +2780,8 @@ def squarePartition (I : Input) : IO (ℕ × Issued.Ranges) := do
   return (stop,spans)
 
 /-- Use the external prefix only to specify which gaps to measure.
-The observer starts at the header with the original file and receives
-no predicted words, frequencies or intermediate configurations. -/
+The first traversal supplies the alphabet. The new cursor starts
+at the header with no predicted counts or intermediate files. -/
 def reportFrequencies {I : Input} (p : Observed I) (terms depth : ℕ)
     (extended : Issued.Ranges) : IO Unit := do
   let stop := p.state.acc.steps
