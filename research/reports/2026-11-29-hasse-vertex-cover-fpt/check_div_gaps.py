@@ -110,11 +110,14 @@ if __name__ == "__main__":
     parser.add_argument("exe", type=Path)
     parser.add_argument("--first", type=int, default=0)
     parser.add_argument("--end", type=int, required=True)
-    parser.add_argument("--parts", type=int, default=32)
+    parser.add_argument("--parts", type=int,
+                        help="slices per gap (default 32, or 56 with --later)")
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--later", action="store_true",
                         help="index the 147 later probes in sample order, skipping first probes")
     args = parser.parse_args()
+    if args.parts is None:
+        args.parts = 56 if args.later else 32
     plan = list(later() if args.later else schedule())
     assert len(plan) == (147 if args.later else 49)
     assert 0 <= args.first < args.end <= len(plan)

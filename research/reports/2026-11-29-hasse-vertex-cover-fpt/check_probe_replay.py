@@ -122,7 +122,8 @@ def retained(rows, remove):
 
 def audit(data, old_lines, new_lines, end, save=None):
     prior_sets, rows = data
-    remove = {address(p)[:2] for p in [p for p in range(196) if p % 4][:end]}
+    later_ids = [p for p in range(196) if p % 4]
+    remove = {address(p)[:2] for p in later_ids[:end]}
     assert len(remove) == end
     kept = list(retained(rows, remove))
     for full, (limit, old, gaps) in enumerate(prior_sets):
@@ -154,7 +155,7 @@ def audit(data, old_lines, new_lines, end, save=None):
     assert len(kept) == 72986-end
     samples = check((line.decode("ascii") for _, _, _, line, _ in kept), remove)
     print("Matched sample gaps, positions", samples,
-          "sample interiors left", sum(b-a for a, b, t, *_ in kept if t == "sample-interior"))
+          "sample interior positions left", sum(b-a for a, b, t, *_ in kept if t == "sample-interior"))
     if save is not None:
         with save.open("xb") as output:
             output.writelines(r[3] for r in kept)

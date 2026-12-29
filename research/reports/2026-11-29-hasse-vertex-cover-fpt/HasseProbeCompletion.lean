@@ -83,7 +83,7 @@ theorem reuse (skip depth : ℕ) (fits : stop ≤ pairedTicks I)
   intro a b want
   rw [GapPackets.complete_iff retained fits now]
   unfold next Tandem.credited
-  rw [extend_test bound a b old (pass a b) want,now,old]
+  rw [Bool.eq_iff_iff.mpr (extend_test bound a b old (pass a b) want),now,old]
   by_cases h : Tandem.checkRanges I a b want xs = true <;> simp [h]
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch

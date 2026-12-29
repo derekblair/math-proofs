@@ -2805,7 +2805,7 @@ def reportProbeBatches (terms stop : ℕ) (cuts : Issued.Ranges)
     let ps := later n
     let selected := ranges ps
     let kept := (GapPackets.without selected rows).map Prod.fst
-    let some size := Issued.count stop (schedule ps)
+    let some size := Issued.count stop (DivisionGaps.ProbeBatch.schedule ps)
       | throw <| IO.userError s!"invalid schedule for {n} probes"
     unless GapPackets.confirms 793 rows selected && kept.length+n == cuts.length &&
         kept == cuts.filter (fun r => !selected.contains r) &&
