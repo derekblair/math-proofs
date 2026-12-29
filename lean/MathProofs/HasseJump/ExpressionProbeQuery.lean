@@ -41,7 +41,7 @@ theorem subset_mem (xs : List V) (A : Finset V) : xs.toFinset ∩ A ∈ subsets 
         by_cases z : y = x <;> simp [z,h]
       rwa [e]
 
-private def cheaper (a b : Answer V) := if a.price ≤ b.price then a else b
+def cheaper (a b : Answer V) := if a.price ≤ b.price then a else b
 
 omit [DecidableEq V] in
 private theorem best (seed : Answer V) (xs : List (Answer V)) :
