@@ -7189,6 +7189,105 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredPad.free_exists
 #print axioms DyadicRank.StoredPad.supplies_chosen
 
+#print axioms DyadicRank.StoredNet.Live.weaken
+#print axioms DyadicRank.StoredNet.Live.ne
+#print axioms DyadicRank.StoredNet.live_slot
+#print axioms DyadicRank.StoredNet.Keeps.chain
+#print axioms DyadicRank.StoredNet.Sized.chain
+#print axioms DyadicRank.StoredNet.Net.seq_cost
+#print axioms DyadicRank.StoredNet.Net.seq_eval
+#print axioms DyadicRank.StoredNet.Net.Valid.seq
+#print axioms DyadicRank.StoredNet.Net.both_cost
+#print axioms DyadicRank.StoredNet.Net.both_eval
+#print axioms DyadicRank.StoredNet.Net.Valid.both
+#print axioms DyadicRank.StoredNet.write_size
+#print axioms DyadicRank.StoredNet.write_run
+#print axioms DyadicRank.StoredNet.weight_cons
+#print axioms DyadicRank.StoredNet.length_le
+#print axioms DyadicRank.StoredNet.rows_size
+#print axioms DyadicRank.StoredNet.rows_run
+#print axioms DyadicRank.StoredNet.table_eval
+#print axioms DyadicRank.StoredNet.table_cost
+#print axioms DyadicRank.StoredNet.table_valid
+#print axioms DyadicRank.StoredNet.table_spec
+#print axioms DyadicRank.StoredNet.Net.bind_cost
+#print axioms DyadicRank.StoredNet.Net.bind_eval
+#print axioms DyadicRank.StoredNet.Net.Valid.bind
+#print axioms DyadicRank.StoredNet.scalar_valid
+#print axioms DyadicRank.StoredNet.scalar_cost
+#print axioms DyadicRank.StoredNet.scalar_eval
+#print axioms DyadicRank.StoredNet.plus_valid
+#print axioms DyadicRank.StoredNet.plus_cost
+#print axioms DyadicRank.StoredNet.plus_eval
+#print axioms DyadicRank.StoredNet.mixture_size
+#print axioms DyadicRank.StoredNet.mixture_bound
+#print axioms DyadicRank.StoredNet.mixture_eq
+#print axioms DyadicRank.StoredNet.square_split
+#print axioms DyadicRank.StoredNet.preMix_size
+#print axioms DyadicRank.StoredNet.postMix_size
+#print axioms DyadicRank.StoredNet.square_step
+#print axioms DyadicRank.StoredNet.square_eval
+#print axioms DyadicRank.StoredNet.squareCharge_le
+#print axioms DyadicRank.StoredNet.cell_card
+#print axioms DyadicRank.StoredNet.squareCharge_step
+#print axioms DyadicRank.StoredNet.square_valid
+#print axioms DyadicRank.StoredNet.square_spec
+#print axioms DyadicRank.StoredNet.gridFind_loc
+#print axioms DyadicRank.StoredNet.gridLoc_injective
+#print axioms DyadicRank.StoredNet.gridFind_miss
+#print axioms DyadicRank.StoredNet.gridPair_small
+#print axioms DyadicRank.StoredNet.gridRow_lift
+#print axioms DyadicRank.StoredNet.gridPorts_small
+#print axioms DyadicRank.StoredNet.gridSum_small
+#print axioms DyadicRank.StoredNet.gridFind_pair
+#print axioms DyadicRank.StoredNet.grid_dot
+#print axioms DyadicRank.StoredNet.grid_cover
+#print axioms DyadicRank.StoredNet.grid_count
+#print axioms DyadicRank.StoredNet.grid_price
+#print axioms DyadicRank.StoredNet.grid_spec
+#print axioms DyadicRank.StoredNet.Moment.feature_sum
+#print axioms DyadicRank.StoredNet.Moment.contract
+#print axioms DyadicRank.StoredNet.Moment.exchange
+#print axioms DyadicRank.StoredNet.Moment.monomial_small
+#print axioms DyadicRank.StoredNet.Moment.monomial_eval
+#print axioms DyadicRank.StoredNet.Moment.ports_small
+#print axioms DyadicRank.StoredNet.Moment.shore_spec
+#print axioms DyadicRank.StoredNet.Moment.dot_small
+#print axioms DyadicRank.StoredNet.Moment.pair_spec
+#print axioms DyadicRank.StoredNet.moments_spec
+#print axioms DyadicRank.StoredNet.long_price
+#print axioms DyadicRank.StoredNet.short_price
+#print axioms DyadicRank.StoredNet.scale_mono
+#print axioms DyadicRank.StoredNet.body_spec
+#print axioms DyadicRank.StoredNet.twice_row
+#print axioms DyadicRank.StoredNet.bank_bound
+#print axioms DyadicRank.StoredNet.rectangle_spec
+#print axioms DyadicRank.StoredNet.cross_spec
+#print axioms DyadicRank.StoredNet.price_step
+#print axioms DyadicRank.StoredNet.tree_base
+#print axioms DyadicRank.StoredNet.visit
+#print axioms DyadicRank.StoredNet.program_spec
+#print axioms DyadicRank.StoredNet.compile_eq
+#print axioms DyadicRank.StoredNet.terms_eq
+#print axioms DyadicRank.StoredNet.root_price
+#print axioms DyadicRank.StoredNet.supplies
+#print axioms DyadicRank.StoredNet.offset_eq
+#print axioms DyadicRank.StoredNet.offset_lt
+#print axioms DyadicRank.StoredNet.target_eq
+#print axioms DyadicRank.StoredNet.portFee_le
+#print axioms DyadicRank.StoredNet.operands_spec
+#print axioms DyadicRank.StoredNet.relocate_spec
+#print axioms DyadicRank.StoredNet.link_bound
+#print axioms DyadicRank.StoredNet.invoke_eq
+#print axioms DyadicRank.StoredNet.wrap_eq
+#print axioms DyadicRank.StoredNet.family_eq
+#print axioms DyadicRank.StoredNet.generate_spec
+#print axioms DyadicRank.StoredNet.rounds_bound
+#print axioms DyadicRank.StoredNet.inspect_once
+#print axioms DyadicRank.StoredNet.front_bound
+#print axioms DyadicRank.StoredNet.bill_bound
+#print axioms DyadicRank.StoredNet.deliver
+
 open Lean
 
 #eval show CoreM Unit from do
@@ -7210,7 +7309,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 1674 && checked > 0 do
+  unless modules == 1719 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

@@ -27,7 +27,7 @@ theorem bank_bound (s t : Finset (Fin n)) (a : Fin p → Col n (Site n p))
     (table (bank s t R a)).cost ≤
       20*(((∑ x ∈ s, costRow N b p x)+(∑ y ∈ t, costRow N b p y))*(p*D)) := by
   have hc (x : Fin n) : 1 ≤ StoredCut.price N (6*b+1) 2 x :=
-    (Nat.succ_pos _).trans (StoredCut.price_base N _ _ x)
+    (Nat.succ_pos (6*b)).trans_le (StoredCut.price_base N (6*b+1) 2 x)
   rw [table_cost]
   refine ⟨table_valid _ _ (bank_simple hc ha),(bank_size hc ha).trans ?_⟩
   refine (Nat.mul_le_mul (Nat.add_le_add (twice_row N b p s) (twice_row N b p t))

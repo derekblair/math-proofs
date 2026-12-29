@@ -20,7 +20,7 @@ def portFee (m p k : ℕ) := labelFee m p k + width m p k
 theorem offset_eq (i : Reg m p k) :
     offset i = ((place i).val+1,portFee m p k) := by
   dsimp only [offset]
-  rw [label_eq,Bits.adc_spec _ _ _ _ (StoredNumber.fits (place i)) (by positivity) (by decide)]
+  rewrite [label_eq,Bits.adc_spec _ _ 0 1 (StoredNumber.fits (place i)) (by positivity) (by decide)]
   rfl
 
 theorem offset_lt (h : ℕ) (i : Reg m p k) : (offset i).1 < space m p k h+1 := by

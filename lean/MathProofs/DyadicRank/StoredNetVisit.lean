@@ -47,7 +47,7 @@ theorem visit (hq : q ≤ 2^b) (ho : (16 : ZMod q) ≠ 0) (hp : 3 ≤ p) (hD : 1
     · rw [plus_cost,plus_cost,plus_cost]
       have ht := price_step N b d vs hn hp hD
       dsimp only at ht
-      unfold s t at bl br bx byy
+      unfold s t at bx byy
       omega
     · intro v he
       rw [Hier.partition vs] at he
