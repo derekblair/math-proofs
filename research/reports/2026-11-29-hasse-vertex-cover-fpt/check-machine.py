@@ -1265,7 +1265,7 @@ def source_state():
         "check_column_fringes.py", "check_outside_gaps.py", "check_gap_frequencies.py",
         "check_outside_order.py", "check_column_runs.py", "check_gap_runs.py",
         "check_tile_slices.py", "check_unit_slices.py", "check_middle_slices.py",
-        "check_fringe_order.py", "check_order_words.py", "check_gap_order.py",
+        "check_fringe_order.py", "check_order_words.py", "check_gap_order.py", "check_sample_order.py",
         "check_step_front.py", "check_last_rows.py", "check_word_runs.py", "check_word_path.py",
         "check_paired_columns.py", "check_paired_front.py", "check_paired_full.py",
         "check_paired_samples.py", "check_paired_tape.py",

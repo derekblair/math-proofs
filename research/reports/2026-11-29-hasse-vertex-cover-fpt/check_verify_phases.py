@@ -502,7 +502,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_gap_runs.py",
                      driver["REPORT"] / "check_tile_slices.py", driver["REPORT"] / "check_unit_slices.py",
                      driver["REPORT"] / "check_fringe_order.py", driver["REPORT"] / "check_order_words.py",
-                     driver["REPORT"] / "check_gap_order.py",
+                     driver["REPORT"] / "check_gap_order.py", driver["REPORT"] / "check_sample_order.py",
                      driver["REPORT"] / "check_step_front.py", driver["REPORT"] / "check_last_rows.py",
                      driver["REPORT"] / "check_guided.py", driver["REPORT"] / "check_first_rows.py",
                      driver["REPORT"] / "check_band_states.py", driver["REPORT"] / "check_penultimate_rows.py",
@@ -1834,6 +1834,7 @@ class ReceiptTests(TestCase):
         from check_column_index import Columns
         from check_div_receipts import coordinates
         from check_gap_order import column
+        from check_sample_order import coalesce, tiles
         from check_middle_cycles import cycle, MARGIN
         from check_order_words import samples
         from check_tile_slices import crop, runs
@@ -1850,6 +1851,27 @@ class ReceiptTests(TestCase):
             parts = crop(packets(W), a-start, b-start)
             self.assertEqual((hist, summary), (counts(parts), runs(parts)))
             samples(body, a-start, b-start, c.word)
+            self.assertEqual(coalesce(tiles(body, start, a, W)), coalesce(parts))
+            if "M" in body:
+                with self.assertRaises(AssertionError):
+                    list(tiles(body.replace(f"M1,{W},1,", f"M1,{W},2,"), start, a, W))
+
+    def test_sample_order(self):
+        from check_sample_order import check, expected
+        from check_tile_slices import encode
+        lines = [f"{a} {b} {kind} T"+encode(parts).replace(" ", " T")
+                 for a, b, kind, _, parts in expected()]
+        self.assertEqual(check(lines), (980, 1063773052897430590447150189637911))
+        with self.assertRaises(ValueError):
+            check(lines[:-1])
+        with self.assertRaises(AssertionError):
+            check(reversed(lines))
+        # Exchange failed reads inside a repeated row while retaining
+        # counts, length and the two endpoints.
+        j = next(i for i, line in enumerate(lines) if "28*1/0" in line and "5*1/0" in line)
+        bad = lines[j].replace("28*1/0", "_", 1).replace("5*1/0", "28*1/0", 1).replace("_", "5*1/0")
+        with self.assertRaises(AssertionError):
+            check(lines[:j]+[bad]+lines[j+1:])
 
     def test_outside_gaps(self):
         from check_column_index import Columns
