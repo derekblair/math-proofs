@@ -20,6 +20,7 @@ theorem screened66 {g : List ℕ} (r : ℕ) (tests : List (ℕ × ℕ))
       intro eq
       exact extra_absent_at (cap := 6) test mem (eq ▸ i)
     simp [permit,ne]
+  unfold survivors at mem
   obtain ⟨part,ok⟩ := List.mem_filter.mp mem
   have hit : xs ∈ trial66 g r tests := by
     unfold trial66

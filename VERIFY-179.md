@@ -1,8 +1,70 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 92 · PARTIAL · Lean UNVERIFIED.** In source, a triangle-free graph on 34 vertices with independence number at most eight needs at least **129 edges**. The sparse long test drops from 559 to **258** combinations in source and from 554 to **258** with external exclusions. At 131 edges 24 remain in source and 22 externally. The single entry **(2,24,40)** at 132 edges now requires two contacts among the doubles on each good six. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
+**Tranche 93 · PARTIAL · Lean UNVERIFIED.** The last 132-edge profile **(2,24,40)** is excluded externally. The sparse long test now has **245** combinations in source and with the external exclusions, down from 258. At 131 edges 24 remain in source and 22 externally. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-92) · [Checks](preprints/erdos151-h13/checks/README.md#eight-rows-at-66-edges)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-93) · [Checks](preprints/erdos151-h13/checks/README.md#the-last-profile-at-132-edges)
+
+## Tranche 93 (2026-12-28)
+
+On nibbles the initial fetch and hard reset to draft PR head `7645cba008002aefc3d51a5157203a7fc66630e2` left a clean worktree before edits. The work used the designated successor worktree and existing branch.
+
+### Checkpoints and scope
+
+* `30b44e45d6` gives the [six-row exclusion](lean/MathProofs/Erdos151/RamseySix75.lean) at 26/75. `933340df50` adds the [seven-row screen](lean/MathProofs/Erdos151/RamseyScreen66.lean) at 25/66, strengthens the existing table proofs and gives the [117-edge floor](lean/MathProofs/Erdos151/RamseyFloor117.lean) on 33 vertices.
+* `3124903fed` and `0d3c3c9165` bound [incidence](lean/MathProofs/Erdos151/RamseyExcess93.lean) and determine the [degree counts](lean/MathProofs/Erdos151/RamseyExcess93Sevens.lean) at 129 edges and excess six.
+* `6850602085` charges [the blanks](lean/MathProofs/Erdos151/RamseyBlank117.lean), prices [all sixes](lean/MathProofs/Erdos151/RamseySixPair93.lean) and gives the [conditional reduction](lean/MathProofs/Erdos151/RamseyFloor117Limits.lean). `90737fcaf5` adds a missing direct import of the excess bound and makes the exceptional-table condition explicit.
+* `4ea0b7e035` supplies the [placement checks](preprints/erdos151-h13/checks/placements93.py). `56a17dd822` supplies the [double counts](preprints/erdos151-h13/checks/six_contacts93.py), [integer certificates](preprints/erdos151-h13/checks/contacts132.json) and [triangle tests](preprints/erdos151-h13/checks/triangle93.cpp). Sections 729–741 are external at the endpoint.
+* `47ed418586` and `211b591a53` extend the two manuscript sources through §741. `9f61f6163e` adjusts the page layout and updates both READMEs and the proof map.
+
+### Remaining formal tests in tranche 93
+
+For a K₄-free host of order at least 63 satisfying H13, `Erdos151.bound_from_floor117` still requires the following four tests.
+
+| Test | Before | In source | With external exclusions |
+| --- | ---: | ---: | ---: |
+| [PocketContactTest 258](lean/MathProofs/Erdos151/RamseyPocket91Test.lean) | §255 | §255 | Excluded |
+| `MarkSums.Sparse117`, 129 | 175 | 167 | 167 |
+| `MarkSums.Sparse117`, 130 | 83 | 78 | 78 |
+| Sparse total | 258 | 245 | 245 |
+| `MarkSums.Endpoint117 131 gain131` | 24 | 24 | 22 |
+| `MarkSums.Endpoint117 132 only132` | 1 | 1 | 0 |
+
+The counts are necessary scalar conditions. A six gives e + t ≤ 135, removing (7,p,41) for 13 ≤ p ≤ 18 at 129 and (6,p,40) for 16 ≤ p ≤ 20 at 130. At 129 excess six gives s ≤ 44, removing (2,24,46) and (3,23,45). The six triples are then exactly the six degree-six vertices and there are two sevens. The two exclusions at 131 remain external.
+
+### External verification for tranche 93
+
+All 17 checks below exited successfully with assertions enabled. The [commands](preprints/erdos151-h13/checks/README.md#the-last-profile-at-132-edges) use private scratch. Digests below cover stdout, with the progress counters on stderr omitted. The numbered tables come from the existing covers. This tranche replayed the three decoders and the new tests on the stored tables. Full regeneration of the inherited 65, 66 and 75 families was not rerun. See the [tranche 92 record](#tranche-92-2026-12-28) for the earlier enumerations. The 66-edge generator now emits the strengthened proofs.
+
+* On 23,409 numbered 26-vertex tables, the unique compatible six misses a five four times. On 21,493 numbered 25-vertex tables, 78 need further tests. Among 106,863 lists after excluding empty signatures, all 88 surviving lists require more than 43 entries. The decoder at 66 checked 19,093 and 308,955 restorations.
+* The placement replay at 24 vertices gives 51 and 3,419 numbered images with zero placements. The 25/66 tables likewise give zero. At order 27 it tests both 84 and 85, including the equality budget at 19/38. The 16 lists at 85 give no placement. The check uses §658 for 19/39 and no placement assumption on the input cores.
+* On the eight doubles the labelled counts are 19,271,400 initially, 16,939,635 by §715, 2,968,755 by §728, 141,300 by §730 and 2,880 by §735. The last sixteen representative graphs are all excluded. The [checker](preprints/erdos151-h13/checks/contacts132.py) uses only exact integer arithmetic on the 72 certificates. A local LP solver helped find multipliers. No solver verdict or floating point tolerance is used to accept one.
+* The final eight certificates each use both bounds from the separate triangle check. All 337,856 contact choices force an independent seven. An independent Python enumeration using private-subset neighborhoods also agreed on the seven case counts. The committed C++ program is the replay for this step.
+
+| Program | SHA-256 of stdout |
+| --- | --- |
+| [signatures75.cpp](preprints/erdos151-h13/checks/signatures75.cpp) | `8b9df0b9e1657ffff37872ba45e3c13831c9a54011e07f4099ffce602a351a1c` |
+| [six75.py](preprints/erdos151-h13/checks/six75.py) | `783d35a5c41270dd0453d6331d105e89705bf64ee3ec9702a864d0de7ce26679` |
+| [signatures66.cpp](preprints/erdos151-h13/checks/signatures66.cpp) | `fb5db479885dca74168999a96d0b832e24874efeeae5f70b6f1e419dca42522f` |
+| [seven66.py](preprints/erdos151-h13/checks/seven66.py) | `5da40eb6b46ee0e051a7471fa9a3feaf7846b0f2a5099dbf391118dfa04826e7` |
+| [decode75.py](preprints/erdos151-h13/checks/decode75.py) | `aa68289a952db96cf01027e9ae4cba2a3f2820195e9f4dc6e8f2d5d639f41e9c` |
+| [decode65.py](preprints/erdos151-h13/checks/decode65.py) | `0b38731d390b535c27959a34df70a9d181a6a193ccbdb093d07910ad47eb2658` |
+| [decode66.py](preprints/erdos151-h13/checks/decode66.py) | `d9a19a0cd6cb8133f588f3665f1886619c20ec8bcc605ff927840a7087930ad0` |
+| [floor128.py](preprints/erdos151-h13/checks/floor128.py) | `a815c971fc1a2088e1aebcbce2438f763e42779c83ab3e5c494390d5eea8062b` |
+| [floor129.py](preprints/erdos151-h13/checks/floor129.py) | `38e9a4ea7cd18cedbd2cb2e34f94d5bd8be370c2bb899fa2e9a0d28ce8b3808e` |
+| [loss129.py](preprints/erdos151-h13/checks/loss129.py) | `3d8f2993e26a9b4a1b7a3a825475bca66a20bd2c35b3322dd092660280cb1e72` |
+| [good_six.py](preprints/erdos151-h13/checks/good_six.py) | `d050812550999bc4dfa8f4f8878214b98016a64c8aef4c8cf698f676a3f52887` |
+| [double_blocks.py](preprints/erdos151-h13/checks/double_blocks.py) | `c759349f0b2dc93bcb2b38f8d33d12fea46ee3b55c2e3b7b77659019edf7b234` |
+| [floor117.py](preprints/erdos151-h13/checks/floor117.py) | `841f75e040c821b72bcba6bc55cfaae557bbed2a6b795f24221ef1426f6d6c11` |
+| [placements93.py](preprints/erdos151-h13/checks/placements93.py) | `aeb45cad07ef9e06b38759ab70ccbb3e678ce256c44b6b1d5c4ba33c321dbfa6` |
+| [six_contacts93.py](preprints/erdos151-h13/checks/six_contacts93.py) | `c628422d44ae93bc0589c561175eb8daef2d82df248e84e9732b4a63d40faec4` |
+| [triangle93.cpp](preprints/erdos151-h13/checks/triangle93.cpp) | `b2790df5d37036c0cd0179f6c9a388b69519a96713a472ae600373238f191263` |
+| [contacts132.py](preprints/erdos151-h13/checks/contacts132.py) | `21adb4536a456fca58f719e9ee4b8c67677c7cd19d85a1957bd6dca6dbed5ba3` |
+
+### Pending coordinator verification for tranche 93
+
+**Lean UNVERIFIED.** No Lean, Lake, installation or PDF build ran here. Nibbles has 32,386,536 KiB of physical memory. The required 24 GiB Lean cap exceeds the permitted half of RAM, and available memory was below the 28 GiB gate. On bakkie use the project pins, `-M49152`, and one build per worktree. Rebuild `MathProofs.Erdos151.RamseyFloor117Limits` with fresh transitive logs, including [the preceding audit](#pending-coordinator-verification-for-tranche-92). Record exits, timing and peak memory, especially for the strengthened 25/66 and 26/75 decisions. Repeat the forbidden-token scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms` through private dependencies. Allow only `propext`, `Classical.choice` and `Quot.sound`. In particular check `Thin.six76`, `Thin.floor117`, `MarkSums.blank117`, `MarkSums.Excess93.bound`, `MarkSums.Excess93.two_sevens`, `MarkSums.six_contacts` and `bound_from_floor117` under `Erdos151`.
+
+Static scan of the 10,532 family modules and 27,324 local imports found no missing imports or cycles and no forbidden proof tokens. All 50 changed modules have balanced delimiters and at most 150 lines. All are reached by the 10,489-module closure of the new conditional theorem. The main source contains 369 page blocks. The title and blocks 357–369 fit at 11.4 points in the in-memory Pycairo check. TeX braces and 312 environments balance. The 150 local links on added Markdown lines resolve, including 70 section anchors. Both PDFs remain at §403 and await coordinator rebuilds through §741. No elaboration, kernel acceptance or axiom result is claimed.
 
 ## Tranche 92 (2026-12-28)
 
