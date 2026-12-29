@@ -38,6 +38,35 @@ def prior(full):
     return limit, old, gaps
 
 
+def bracketed(limit, windows, targets):
+    """Check whole gaps directly, without computing the complementary list.
+
+    The furthest end of a positive window starting before b must equal
+    a (zero if none). This excludes any interior hit and accounts for
+    a-1. If b is below the limit, a positive window must start at b.
+    """
+    if not __debug__:
+        raise RuntimeError("enable assertions")
+    positive = []
+    for x, y in windows:
+        assert 0 <= x <= y <= limit
+        if x < y:
+            positive.append((x, y))
+    positive.sort()
+    starts = {x for x, _ in positive}
+    previous, furthest, j = -1, 0, 0
+    for a, b in targets:
+        if not previous < a < b <= limit:
+            return False
+        while j < len(positive) and positive[j][0] < b:
+            furthest = max(furthest, positive[j][1])
+            j += 1
+        if furthest != a or (b != limit and b not in starts):
+            return False
+        previous = b
+    return True
+
+
 def recover(lines, gaps, scans, short):
     """Align every row with its maximal interval, with no blind zip truncation."""
     first = {address(4*k)[:2] for k in range(49)}
@@ -142,10 +171,18 @@ def audit(data, old_lines, new_lines, end, save=None, *, final_lines=(), final_e
               "added", sum(b-a for a, b in final_spans))
     for full, (limit, old, gaps) in enumerate(prior_sets):
         first, later, lanes = receipts(full, old_lines, new_lines, end)
-        before = list(uncovered(limit, [*old, *first]))
+        # All 147 later jobs are whole gaps after the first probes.
+        # Recheck just the unused suffix against the actual new slices.
+        submitted = [*old, *first]
+        targets = [address(p)[:2] for p in later_ids]
+        assert bracketed(limit, submitted, targets)
+        before = list(uncovered(limit, submitted))
         extra = later + (final_spans if full else [])
         selected = remove | (final_remove if full else set())
-        after = list(uncovered(limit, [*old, *first, *extra]))
+        issued = [*submitted, *extra]
+        assert bracketed(limit, issued, targets[end:])
+        assert not bracketed(limit, issued, targets[end-1:end])
+        after = list(uncovered(limit, issued))
         assert before == [(a, b) for a, b, *_ in rows[:len(gaps)-49]]
         assert len(after)+len(selected) == len(before) and selected.issubset(before)
         assert after == [pair for pair in before if pair not in selected]

@@ -2433,6 +2433,31 @@ class ReceiptTests(TestCase):
             with self.assertRaises(AssertionError):
                 retain(broken, selected)
 
+    def test_gap_borders(self):
+        from itertools import product
+        from check_probe_replay import bracketed
+        # Enumerate raw windows, including overlaps, ties and empty cuts.
+        # The oracle uses only a five-bit occupancy mask.
+        intervals = [(a, b) for a in range(6) for b in range(a, 6)]
+        for spans in product(intervals, repeat=2):
+            seen = {i for x, y in spans for i in range(x, y)}
+            expected = []
+            for a, b in intervals:
+                whole = (a < b and (a == 0 or a-1 in seen) and
+                         (b == 5 or b in seen) and seen.isdisjoint(range(a, b)))
+                self.assertEqual(bracketed(5, spans, [(a, b)]), whole)
+                if whole:
+                    expected.append((a, b))
+            self.assertTrue(bracketed(5, spans, expected))
+            if expected:
+                self.assertFalse(bracketed(5, spans, expected*2))
+            if len(expected) > 1:
+                self.assertFalse(bracketed(5, spans, expected[::-1]))
+        for invalid in [(-1, 0), (2, 1), (0, 6)]:
+            self.assertFalse(bracketed(5, [], [invalid]))
+            with self.assertRaises(AssertionError):
+                bracketed(5, [invalid], [])
+
     def test_probe_progression(self):
         from check_probe_resume import LATER, address, price, W
         self.assertEqual(price(0), 0)

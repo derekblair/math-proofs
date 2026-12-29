@@ -547,6 +547,9 @@ import HasseSampleRestart
 import HasseProbeProgression
 import HasseProbeCutoff
 import HasseProbeTransition
+import HasseGapBorders
+import HasseGapWindowTest
+import HasseSampleWindows
 import HasseFinalCompletion
 import HasseFinalActions
 import HasseFinalLedger
@@ -1085,6 +1088,9 @@ open Lean
     `HasseProbeProgression,
     `HasseProbeCutoff,
     `HasseProbeTransition,
+    `HasseGapBorders,
+    `HasseGapWindowTest,
+    `HasseSampleWindows,
     `HasseFinalCompletion,
     `HasseFinalActions,
     `HasseFinalLedger,
@@ -5557,3 +5563,10 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.batch_order
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.transitions
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.one_sample
+#print axioms HasseCounting.Stack.Replay.Batch.Issued.Spaced.separate
+#print axioms HasseCounting.Stack.Replay.Batch.Issued.gap_iff
+#print axioms HasseCounting.Stack.Replay.Batch.Issued.touches_iff
+#print axioms HasseCounting.Stack.Replay.Batch.Issued.avoids_iff
+#print axioms HasseCounting.Stack.Replay.Batch.Issued.bracketed_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.fresh_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.third_sample
