@@ -10,7 +10,7 @@ open Spool.Direct (prefixed)
 open Memory.Frame (marks)
 
 theorem ten_degrees (d t R : ℕ) (two : 2 ≤ R) :
-    482*ceiling d t R + 23 ≤ ceiling (d+10) t R := by
+    485*ceiling d t R + 23 ≤ ceiling (d+10) t R := by
   let e := (d+270)*(t+1)*(Nat.log 2 (t+2)+1)
   have pos : 0 < R := by omega
   have large : 0 < ceiling d t R := by unfold ceiling; positivity
@@ -47,7 +47,8 @@ theorem controlled_named (valid : td.RootValid G t) (B : ℕ) (a : Input V)
           (Spool.Direct.Setup.word (Fintype.card V)) (marks B) k (request v) =
             some (.halt y,j+2*td.nodeCount,w+Spool.Direct.Setup.extra t td.nodeCount
               (Fintype.card V) xs) ∧
-        w+Spool.Direct.Setup.extra t td.nodeCount (Fintype.card V) xs+(j+2*td.nodeCount) ≤ ceiling (d+10) t (xs.length+B+2) := by
+        w+Spool.Direct.Setup.extra t td.nodeCount (Fintype.card V) xs+(j+2*td.nodeCount) ≤
+          ceiling (d+10) t (xs.length+B+2) := by
   intro m xs p y x halt size bill f
   let old := earlier t B td a Q D k v
   let cap := y.charge old+j+compatibilityWork t B td a Q D+directCharge t B td a Q D
