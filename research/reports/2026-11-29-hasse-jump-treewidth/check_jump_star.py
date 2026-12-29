@@ -90,9 +90,19 @@ def overlay(scratch, current, companion, modules):
 
 
 def audit_log(log, modules):
-    checked = re.findall(r"\bchecked ((?:MathProofs\.|JumpStar)\S*) \d+\b", log)
-    if sorted(checked) != sorted(modules):
+    checked = re.findall(r"\bchecked ((?:MathProofs\.|JumpStar)\S*) (\d+)\b", log)
+    if sorted(name for name, _ in checked) != sorted(modules):
         raise SystemExit("Joint sweep names differ from source graph")
+    # A truncated output can include the last module but omit the final
+    # guard. Reconstruct the closing counters from the plan and the rows.
+    companion = sum(m.startswith(STAR) for m in modules)
+    joint = sum(m.startswith("JumpStar") for m in modules)
+    local = len(modules) - companion - joint
+    declarations = sum(int(n) for _, n in checked)
+    totals = re.findall(r"\blocal=(\d+) companion=(\d+) joint=(\d+) declarations=(\d+)\b", log)
+    expected_totals = (local, companion, joint, declarations)
+    if not declarations or [tuple(map(int, row)) for row in totals] != [expected_totals]:
+        raise SystemExit(f"Expected one joint sweep summary {expected_totals}, got {totals}")
     source = (REPORT / f"{AUDIT}.lean").read_text()
     expected = re.findall(r"^#print axioms (\S+)", source, re.M)
     # Lean 4.35.0 Print.printAxiomsOf has two output forms. Long names
@@ -108,7 +118,8 @@ def audit_log(log, modules):
         extra = axioms - {"propext", "Classical.choice", "Quot.sound"}
         if extra:
             raise SystemExit(f"Unexpected axiom report for {name}: {sorted(extra)}")
-    print(f"Matched {len(checked)} modules and {len(reports)} explicit axiom reports.")
+    print(f"Matched {len(checked)} modules, {declarations} declarations "
+          f"and {len(reports)} explicit axiom reports.")
 
 
 def run(order, modules, companion, tmp):
