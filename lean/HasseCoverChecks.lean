@@ -2803,7 +2803,7 @@ def reportProbeBatches (terms stop : ℕ) (cuts : Issued.Ranges)
       GapPackets.confirms 793 rows [(a,b-1)] ||
       GapPackets.confirms 793 rows [(DivisionGaps.left 0,DivisionGaps.right 0)] then
     throw <| IO.userError "false positive in sample gap table"
-  for n in [0,1,2,3,147] do
+  for n in [0,1,2,3,4,147] do
     let ps := later n
     let selected := ranges ps
     let kept := (GapPackets.without selected rows).map Prod.fst

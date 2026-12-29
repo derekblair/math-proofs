@@ -1,8 +1,7 @@
 import HasseProbeCompletion
 
-/-! Relate the native order to absolute probe numbers. The three
-later probes of sample zero form the first complete batch. The other
-144 are included in the grouped schedule only. -/
+/-! Relate the native order to absolute probe numbers. The fourth
+later probe starts the next sample. -/
 namespace HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch
 open Replay.Batch
 set_option maxRecDepth 8000
@@ -46,6 +45,13 @@ theorem volumes :
     Issued.volume (ranges (later 147)) = 231167117812337052 ∧
     30753464378966719 + Issued.volume (ranges (later 3)) = 35471160660841015 ∧
     30753464510429494 + Issued.volume (ranges (later 3)) = 35471160792303790 := by
+  decide +kernel
+
+/-- The next prefix crosses the first sample boundary. -/
+theorem fourth :
+    later 4 = [1,2,3,5] ∧
+    Probes.hi 5 - Probes.lo 5 = 990145178717270 ∧
+    Issued.volume (ranges (later 4)) = 5707841460591566 := by
   decide +kernel
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch

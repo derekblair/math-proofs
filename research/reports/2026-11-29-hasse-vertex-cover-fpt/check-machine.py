@@ -915,7 +915,7 @@ def check_probe_cuts(output):
 
 def check_probe_batches(output, *, full):
     from check_probe_slices import batches
-    check_formulas(output, "PairedProbeBatch", batches(full), count=10 if full else 5)
+    check_formulas(output, "PairedProbeBatch", batches(full), count=12 if full else 6)
 
 
 def check_unit_packets(output, *, full):

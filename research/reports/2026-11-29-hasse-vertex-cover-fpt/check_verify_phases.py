@@ -2262,6 +2262,7 @@ class ReceiptTests(TestCase):
             lines = list(batches(full))
             check("\n".join(lines), full=full)
             self.assertIn(" 3 4717696281874296 977 ", lines[3])
+            self.assertIn(" 4 5707841460591566 976 ", lines[4])
             self.assertIn(" 147 231167117812337052 833 ", lines[-1])
             for bad in (lines[1:], lines[::-1], lines+lines[:1],
                         [*lines[:3], lines[3].replace(" 977 ", " 978 "), *lines[4:]]):
