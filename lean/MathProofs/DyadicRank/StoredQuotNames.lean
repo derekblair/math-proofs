@@ -35,7 +35,7 @@ theorem index_eq (A : Input n) : index A = names A := by
   funext x
   change (fetch (cache (names A) (List.finRange n)) x).1.getD x = _
   rw [cache_hit _ _ x (List.mem_finRange x)]
-  rfl
+  <;> rfl
 
 def labels (N : Input n) : Maps n :=
   let V := turn N
@@ -44,7 +44,7 @@ def labels (N : Input n) : Maps n :=
 theorem labels_eq (N : Input n) : labels N = canonical N := by
   dsimp only [labels]
   rw [index_eq,index_eq]
-  rfl
+  <;> rfl
 
 theorem stable (N : Input n) :
     Function.Idempotent (labels N).left ∧ Function.Idempotent (labels N).right := by

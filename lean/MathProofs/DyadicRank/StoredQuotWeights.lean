@@ -39,7 +39,7 @@ theorem row_value (v : Site n p → R) (b : Bool) (f : Fin n → Fin n) (i : Fin
     value v (rowSum p b (bins f i)) = weight v b f i := by
   obtain ⟨hd,he⟩ := bins_spec f i
   rw [rowSum,value_collect,← List.sum_toFinset _ hd,he]
-  rfl
+  <;> rfl
 
 theorem row_size (p : ℕ) (b : Bool) (f : Fin n → Fin n) :
     (∑ i, (rowSum p b (bins f i)).size) = 4*n := by
@@ -47,7 +47,7 @@ theorem row_size (p : ℕ) (b : Bool) (f : Fin n → Fin n) :
       1 + ∑ _x ∈ univ.filter (fun x => f x = i), (3:ℕ) := by
     obtain ⟨hd,hs⟩ := bins_spec f i
     rw [rowSum,size_collect,← List.sum_toFinset _ hd,hs]
-    rfl
+    <;> rfl
   have hm : ∀ x ∈ univ, f x ∈ univ := fun _ _ => mem_univ _
   simp_rw [he]
   rw [sum_add_distrib,sum_fiberwise_of_maps_to hm]

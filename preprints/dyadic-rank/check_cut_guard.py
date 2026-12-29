@@ -78,6 +78,12 @@ def profile(raw, rng, stats):
     assert not over
     code, k, _, visits = compile_quotient(raw, p, stats)
     assert visits == H and len(code) <= cap*(8+4*(factor(p, 2)+7))
+    replay(raw, p, code, k, rng, stats)
+
+
+def replay(raw, p, code, k, rng, stats):
+    """Independently check a selected program from the source image onward."""
+    n = len(raw)
     rows = [[1]*n, [(-1)**i for i in range(n)]]+[[1]*n]*p
     total, grad, pins = reference(raw, rows, stats)
     inputs, s, radius = sum(rows, []), len(pins), n**(p+2)
