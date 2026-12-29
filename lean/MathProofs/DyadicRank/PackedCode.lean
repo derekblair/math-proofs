@@ -21,8 +21,8 @@ theorem iteration_counted (step : S → Op (InputId n p) → S) (s : ℕ)
     iteration (counted step) s body (w,c) x =
       (iteration step s body w x,c+(body.length+1)) := by
   have h (ops : List (Op (Fin p))) (a : S) (i : ℕ) :
-      ops.foldl (fun v op => counted step v (resolve (middle x) op)) (a,i) =
-        (ops.foldl (fun z op => step z (resolve (middle x) op)) a,i+ops.length) := by
+      ops.foldl (fun v op => counted step v (resolve (Template.middle x) op)) (a,i) =
+        (ops.foldl (fun z op => step z (resolve (Template.middle x) op)) a,i+ops.length) := by
     induction ops generalizing a i with
     | nil => rfl
     | cons op ops ih =>

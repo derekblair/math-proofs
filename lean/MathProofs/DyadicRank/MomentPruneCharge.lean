@@ -19,7 +19,7 @@ theorem residual_le (s : Masks n) (N : Input n) (hn : ∀ x, x ∉ N x) (r p : �
     (Nat.sub_le_sub_right (walks_envelope s N hn) _)
 
 theorem pruned_charge (s : Masks n) (N : Input n) (M : ℕ) (hr : 1 ≤ r) (hp : 3 ≤ p) :
-    charge (prune s N) M p ≤ rankPrice n (Arena.entries N) (bits n) (bits M) r p +
+    MomentTail.charge (prune s N) M p ≤ rankPrice n (Arena.entries N) (bits n) (bits M) r p +
       residual s N r p * walkPrice (bits n) (bits M) p := by
   have hb : basePrice n (Arena.entries (prune s N)) (bits n) (bits M) p ≤
       basePrice n (Arena.entries N) (bits n) (bits M) p := by

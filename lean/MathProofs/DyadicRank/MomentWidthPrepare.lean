@@ -29,7 +29,7 @@ theorem host_bound (n A α e r M m : ℕ) :
 
 theorem preparation_bound {n r p : ℕ} (A α : ℕ) (o : Order (Fin n)) (N : Input n)
     (M m : ℕ) (hr : 1 ≤ r) (hp : 3 ≤ p) :
-    let e := entries N
+    let e := Arena.entries N
     hostBudget A α o N r M m ≤
       e*r*incidence (bits n) (bits e) +
         (n+1)*rankScale r p * hostPrice (bits n) (bits e) (bits r) (bits M) (bits m) A α :=

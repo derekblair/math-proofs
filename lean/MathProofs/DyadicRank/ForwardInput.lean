@@ -6,7 +6,7 @@ counter charges input symbols and never serves as an address. -/
 noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Forward
 open Route (Input)
-open Neighbor (Buffer Writer Index Installed vertices initial view takeKey)
+open Neighbor (Buffer Writer Index Installed vertices view takeKey)
 variable {n : ℕ}
 
 def mirror (N : Input n) : Input n := fun x => (N x).reverse
@@ -40,7 +40,7 @@ theorem place_eq (N : Input n) {R : ℕ} (hr : Neighbor.FitsInput (mirror N) R) 
   simp only [mirror,List.length_reverse]
 
 def index (N : Input n) : Index n × ℕ :=
-  let w := vertices (place N) (initial n)
+  let w := vertices (place N) (Neighbor.initial n)
   (view w,w.raw)
 
 theorem index_spec (N : Input n) :

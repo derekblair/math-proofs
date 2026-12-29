@@ -25,7 +25,7 @@ theorem read_spec (h : Installed N a) (x : Fin n) (step : Fin n → S → S) (s 
   exact he.trans (reverse_fold step _ s)
 
 def collect (a : Index n) (x : Fin n) (heads : Heads n) :=
-  read a x (fun y r => read a y (fun z => visit x (y,z)) r) (start n heads)
+  read a x (fun y r => read a y (fun z => Linked.visit x (y,z)) r) (start n heads)
 
 theorem collect_eq (h : Installed N a) (x : Fin n) (heads : Heads n) :
     collect a x heads = gather (prepare N).1 x heads := by

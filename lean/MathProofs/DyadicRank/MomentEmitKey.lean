@@ -60,7 +60,7 @@ theorem keyed_peak (N : Route.Input n) (E : I → I → Prop) (he : ∀ i, ¬E i
       (fun B hB => ⟨B,hp.mem_iff.mpr (mem_toList.mpr hB),rfl⟩) _ _ fun B => ?_
     obtain ⟨hs,hv,hc⟩ := palette_spec hl hr (halves_union vs) B (A \ B)
     have ht := tuples_perm hs B (A \ B)
-    refine loop_image (decode (B := B) (C := A \ B) (P 0))
+    refine loop_image (MomentKey.decode (B := B) (C := A \ B) (P 0))
       (fun a _ => decode_mem hc a) ?_ _ _ ?_
     · intro u hmem
       obtain ⟨a,heq⟩ := decode_onto hc u hmem
