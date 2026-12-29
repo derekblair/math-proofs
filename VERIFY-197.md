@@ -10,6 +10,223 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 686b8e345ff8 (math-formalize74-197)
+
+**PARTIAL. Lean UNVERIFIED.** The last reported coordinator
+build failed. There is no fresh Lean, kernel or axiom result
+for these changes. PDF regeneration is pending on bakkie.
+
+On nibbles I fetched the PR and branch refs, reset the designated
+worktree to `686b8e345ff83cdf37d958d40acf673db4a8c479` and
+confirmed a clean start. I pushed the repair first and then
+the source, audit and paper checkpoints to
+`research/general-urm-treewidth-ethtight` on
+[PR #197](https://github.com/derekblair/math-proofs/pull/197).
+The PR remains a draft.
+
+### Four reported axiom dependencies
+
+Bakkie batch `verify-20261228a` at `ab15343643e6` exited 1
+with `sorryAx` reported on `enumerate`, `enumeration`, `solve`
+and `solve_spec` in `URMForestLift.Reduction.Summary.Bits.Program`.
+These declarations are in [URMProgram](research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean).
+Its source was unchanged at the starting head. The report
+identified affected declarations. I had no underlying
+elaboration diagnostic to establish a unique cause.
+
+* In `7485c3fa7c` I moved the sort itself under the same
+  abstract linear order as its proof. Both now take the
+  array order explicitly at the code type. This avoids
+  resolving the relation again in the presence of the
+  function space's pointwise order. The [cut](research/reports/2026-11-29-general-urm-treewidth/URMCutFollow.lean),
+  [graph membership](research/reports/2026-11-29-general-urm-treewidth/URMIncMembership.lean),
+  [graph follow](research/reports/2026-11-29-general-urm-treewidth/URMIncFollow.lean), [introduction](research/reports/2026-11-29-general-urm-treewidth/URMLevelIntro.lean)
+  and [join](research/reports/2026-11-29-general-urm-treewidth/URMLevelJoin.lean) proofs use the resulting
+  membership and uniqueness lemmas.
+* Both insert and join code lists feed `compile`. The
+  [probe](research/reports/2026-11-29-general-urm-treewidth/URMReadout.lean), [table](research/reports/2026-11-29-general-urm-treewidth/URMRecurrence.lean)
+  and readout also now take the same explicit state equality
+  decision in the solver. Seven more queries follow the
+  order, sort, list interfaces, both lists and compilation.
+  The [filter](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py) still requires all
+  four affected declarations. Only a successful fresh build
+  and clean dependency reports can clear this failure.
+
+### From the preorder file to the two decision walks
+
+All statements below describe Lean source awaiting verification.
+The input head has $1^q0\,1^t0\,x$ live. Let $L=|x|$,
+$N$ count tree nodes, $q$ vertices, $m$ distinct graph edges,
+$H$ unordered vertex pairs including the diagonal and $s_E$
+edge introductions. Let $v=1+\lfloor\log_2 q\rfloor$,
+$E=2vs_E$ and $\ell=1+\lfloor\log_2 N\rfloor$,
+taking logarithms as zero at zero.
+
+1. [Capture](research/reports/2026-11-29-general-urm-treewidth/URMEdgeTapeCapture.lean) a zero stop and one
+   mark per successful dispatch, including the last leaf.
+   [Read back](research/reports/2026-11-29-general-urm-treewidth/URMNodeRead.lean) the converted digits by
+   prepending. The [register](research/reports/2026-11-29-general-urm-treewidth/URMNodeClock.lean) supplies
+   $N$ to the linker for address sizing and $2N$ archive
+   steps. The conversion and read charge $C_N$ satisfies
+   $C_N+5\operatorname{popcount}(N)=8N+17\ell+4$.
+   Its retained sum is
+   $R_N=N+1+\max(\lfloor N/2\rfloor+1,\ell)+2\ell$.
+   With $a$ digits left, the charge reserving the last test
+   is $C_N-4a$ and the size is $R_N-a$.
+2. [Orient](research/reports/2026-11-29-general-urm-treewidth/URMEdgeTapeEvents.lean) both name words on
+   dispatch. For each dense tag, [scan](research/reports/2026-11-29-general-urm-treewidth/URMEdgeTapeProbe.lean)
+   every captured code, including duplicates and codes after
+   a hit. [Restore](research/reports/2026-11-29-general-urm-treewidth/URMEdgeTapeReturn.lean) the source
+   from scratch. The [two tapes](research/reports/2026-11-29-general-urm-treewidth/URMEdgeTapeSpace.lean)
+   retain at most $2E$ cells. The [first linker](research/reports/2026-11-29-general-urm-treewidth/URMHeaderEdgeLink.lean)
+   still uses typed dense rows. [Its extra charge](research/reports/2026-11-29-general-urm-treewidth/URMHeaderEdgePrice.lean)
+   includes orientation, capture, tally, terminal tests,
+   decoding, rewrites, returns and comparisons.
+   $$
+   P_e=8E+2(N+1)+C_N+H(12E+3s_E+2).
+   $$
+   Disjoint fields give $2N+E+6H\le L$. The [first walk](research/reports/2026-11-29-general-urm-treewidth/URMDecisionStreamRun.lean)
+   adds $R_N+2E+2v+1\le4L+7$ cells to earlier observations.
+3. [Turn the dense suffix](research/reports/2026-11-29-general-urm-treewidth/URMReverseBankInput.lean)
+   and push the generated tags. [Pop](research/reports/2026-11-29-general-urm-treewidth/URMReverseBankRead.lean)
+   the tags and payloads in reverse row order and
+   [update](research/reports/2026-11-29-general-urm-treewidth/URMReverseBankLoop.lean) five [fixed columns](research/reports/2026-11-29-general-urm-treewidth/URMReverseBank.lean)
+   on each membership result. The [suffix invariant](research/reports/2026-11-29-general-urm-treewidth/URMReverseBankFold.lean)
+   preserves both free sides and the order of the right fold.
+   The [archive](research/reports/2026-11-29-general-urm-treewidth/URMReverseBankLink.lean) links to the
+   [same program](research/reports/2026-11-29-general-urm-treewidth/URMHeaderBankLink.lean) without receiving
+   decoded pair, dense or marked lists. Set $w=2v$,
+   $p=1+\lfloor\log_2 m\rfloor+B+5$, $T=Hw$, $D=Hp$
+   and $A=m(w+p)+H-m$. The additional work and
+   [space allowance](research/reports/2026-11-29-general-urm-treewidth/URMReverseBankSpace.lean) are
+   $$
+   P_b=5T+8D+H+2+H(1+3A)+5vq,\qquad
+   R_b=2T+2D+w+p+2A .
+   $$
+   The gate charge is deliberately conservative where earlier
+   accounts overlap. With $a$ old dense source cells and a
+   fresh destination, [independent pauses](research/reports/2026-11-29-general-urm-treewidth/URMReverseBankPauses.lean)
+   on the five heads fit their [actual final sum](research/reports/2026-11-29-general-urm-treewidth/URMReverseBankPeak.lean)
+   $T+2D+a+E+\mathbf{1}_{H>0}E$. Only a nonempty tag
+   stream starts the scratch.
+4. Take the earlier common degree at least three. With
+   $R=L+B+2$ its ceiling $K$ covers $64R^3$. The
+   [bank bound](research/reports/2026-11-29-general-urm-treewidth/URMReverseBankBounds.lean) gives
+   $P_b,R_b\le K$ and the [walk](research/reports/2026-11-29-general-urm-treewidth/URMDecisionBank.lean)
+   uses $P_e\le17K+23$. Both [index directions](research/reports/2026-11-29-general-urm-treewidth/URMDecisionBankRun.lean)
+   keep the halt and $j+2N$ grouped steps. Including steps,
+   work fits $497K+61$ and the observation sum fits
+   $505K+37+2f+h+u+g$ for the four original free lengths.
+   Three additional degrees cover both before external free
+   lengths. The [joint solver](research/reports/2026-11-29-general-urm-treewidth/URMDecisionSolver.lean)
+   keeps ten across all routes. Its feasibility, optimum,
+   histogram and conditioned inverse claims are unchanged.
+
+The bit-time theorem remains written only. These are bounds
+on particular accounts. Global peak storage, the work behind
+a unit per visit, scheduling wires and fan-out, construction
+of controllers and circuits for the decoded dimensions, the
+tag array, grouped comparisons and switches, other typed
+labels, stacks and trial operations, and parts of guard,
+filter, frame and pile storage remain open. Inputs still
+require the promised encoding, typed $t,q,m,B$, width marks
+and query data. The older linkers still use supplied counts
+or typed lists. No priority claim is made.
+
+### Checkpoints and finite evidence
+
+| Pushed commits | Change |
+|---|---|
+| `7485c3fa7c` | Program sort, equality choices, consumers and repair queries |
+| `2ac3fbbfc8`, `7f0f38f750` | Tally, register transfer and oriented code capture |
+| `35ca783fe4`, `af8d9eca96`, `ab276e9501` | Repeated comparisons, restoration, projected space and count-driven linkage |
+| `3c3dbb3a24`, `3820b684d9` | Search price and solver integration |
+| `c5bdcdf7a2`, `5297d9dd20`, `a3bb6b7dbb` | Both Python replays, reverse reads, columns and archive |
+| `a9c802f4d9`, `d156d9bcd2` | Head paths, cubic estimates and joint walk |
+| `bbc1674817`, `14a3f0a038` | Paper and both reports |
+| `78fc03d3dc`, `7e10df1529` | Attained five-head bound, measurements and exposition |
+
+The two added Python programs exited zero with bytecode
+disabled. The original 102 are running separately in a
+two-worker batch. The [search audit](research/reports/2026-11-29-general-urm-treewidth/urm-streamed-mark-audit.py)
+checked 38 count boundaries through 4,097, 90 synthetic
+columns including 60 with duplicates, and 279 dirty scratch
+cases. It counted 2,188 dispatches on 166 trees and compared
+the 550 captured codes against 2,468 tags. It scanned 153,096
+bits with 149,484 overwrites. The [reverse bank](research/reports/2026-11-29-general-urm-treewidth/urm-reverse-bank-audit.py)
+matched the grouped layout in 642 synthetic cases including
+427 with old cells, 166 trees with generated payloads,
+13 fixtures and nine builds with their own dense suffixes.
+Another 20 nonempty edge columns with no tags tested the
+generic zero-row case outside the named graph format. They
+kept all 1,426 bits with zero scratch growth.
+
+| Observation | 166 trees | 13 fixtures | 9 builds |
+|---|---:|---:|---:|
+| Count including tally | 32,132 | 2,098 | 1,222 |
+| Capture writes | 7,224 | 240 | 136 |
+| Comparisons | 18,054 | 192 | 104 |
+| Tests, traffic and decoding for searches | 1,553,950 | 10,448 | 5,970 |
+| Orientation and membership gates | 363,972 | 3,120 | 1,768 |
+| $P_e$ | 1,957,278 | 15,906 | 9,096 |
+| Tag bits | 17,700 | 432 | 290 |
+| Dense bits | 37,082 | 1,218 | 382 |
+| Reverse tapes, decoding and tests | 387,956 | 12,018 | 4,577 |
+| Column gates | 1,672,532 | 12,730 | 5,126 |
+| Tag generation | 11,570 | 480 | 315 |
+| $P_b$ | 2,072,058 | 25,228 | 10,018 |
+| Count peak including register | 90 | 39 | 29 |
+| Two edge heads | 320 | 48 | 24 |
+| Tag and two dense heads | 6,732 | 360 | 200 |
+| Five heads measured together | 7,052 | 408 | 224 |
+
+Both substitutions retained 26 agreements with enumeration
+on the nine builds, with eleven round trips, forty probes
+and four rejections. The replays share the grouped switches
+and the interpreter. The peaks are local observations.
+I checked all 48 entries in this table against the logs.
+
+### Static checks and coordinator handoff
+
+The [driver](research/reports/2026-11-29-general-urm-treewidth/check.sh) passed `bash -n`. There are
+1,332 Lean files in dependency order, 1,873 local imports,
+4,999 distinct axiom queries and 104 Python audits.
+The solver reaches 1,271 modules including itself with 4,777
+queries. All 26 added modules and their 81 queries are in
+that closure. Of the seven edited modules, `URMIncFollow`
+and `URMIncMembership` are outside the closure, so check
+the full dossier. No whole-word `sorry`, `sorryAx`, `admit`,
+`native_decide` or `axiom` occurred in any dossier Lean file.
+The log checker self-test accepted seven synthetic fixtures
+and rejected 71. It requires 32 focused declarations.
+Python syntax, local links in the two reports and this
+section, TeX braces, displays and environments, and diff
+whitespace were checked. These checks do not establish
+Lean elaboration or actual dependencies.
+
+No Lean build or installation ran here. The tranche's only
+permitted local cap, 24 GiB, exceeds half the physical
+32,386,536 KiB on nibbles. Available memory also fell below
+28 GiB. The coordinator run on bakkie needs the exact PR head
+and a fresh dossier directory for compiled modules. Run the
+driver with the repository's `lean` directory as its argument
+under the approved 49,152 MiB wrapper. It invokes
+`lean --trust=0 -M 49152`. Preserve the head, plain output,
+exit code and kernel replay result. Inspect all diagnostics,
+especially the four Program queries, `capture_eq`, `cuts`,
+`bankLink_named`, `peak`, `bank_named` and `decision_solver`.
+Check the log from the dossier with
+`python3 -B urm-repair-log.py LOG` and
+`python3 -B urm-repair-log.py --all LOG`.
+Require a successful build, no proof escapes and only
+`propext`, `Classical.choice` and `Quot.sound` as dependencies.
+
+The [TeX](preprints/general-urm-treewidth/paper.tex),
+[optimization report](research/reports/2026-11-29-general-urm-treewidth/README.md) and
+[counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md) are updated.
+The [PDF](preprints/general-urm-treewidth/paper.pdf) awaits
+the coordinator rebuild on bakkie.
+
 ## Successor from ab15343643e6 (math-formalize73-197)
 
 **PARTIAL. Lean UNVERIFIED. PDF rebuild pending on bakkie.**
