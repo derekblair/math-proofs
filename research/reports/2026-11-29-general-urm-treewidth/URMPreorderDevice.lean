@@ -70,7 +70,7 @@ theorem drive_eq (n : ℕ) (v : Cursor b d) (p : ℕ) :
   induction n generalizing v p with
   | zero => simp [drive,run]
   | succ n ih =>
-    rw [drive,cycle_eq,ih,run,Nat.succ_mul]
+    rw [drive,cycle_eq,ih,run,Nat.succ_mul n (width b d)]
     congr 1 <;> omega
 
 theorem active_cells (n : ℕ) (r : Bank b d) (h : Head) (g : List Bool) :
