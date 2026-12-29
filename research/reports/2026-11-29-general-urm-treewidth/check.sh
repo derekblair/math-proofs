@@ -1165,6 +1165,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMEndpointEvents \
         URMEndpointTape \
         URMEndpointRead \
+        URMEndpointSupply \
+        URMEndpointPath \
         URMHeaderScan \
         URMHeaderLink \
         URMDirectSettlement \
