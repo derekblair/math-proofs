@@ -50,8 +50,8 @@ theorem intro_book (h : (NiceTD.introV u td).SubtreeValid G t)
       (rise (f u) x) := by
   let z := x.1.state.2.2
   have nd : (insertCodes z).Nodup := by
-    unfold insertCodes enumerate
-    apply Finset.sort_nodup
+    unfold insertCodes
+    apply nodup_enumerate
   rw [ground_add M td hit]
   refine Book.choices (A := Graph.ground M td) (B := {u}) subset_union_left subset_union_right
     x.2 [true] (insertCodes z) nd (addMoves z) (add_inj z)
@@ -67,7 +67,7 @@ theorem intro_book (h : (NiceTD.introV u td).SubtreeValid G t)
       rw [Introduce.value,if_pos rfl] at new
       rw [image_singleton]
       exact congrArg (fun i : ℚ => ({i} : Finset ℚ)) new
-    refine ⟨c,by simp only [insertCodes,enumerate,mem_sort,mem_attach],rfl,?_⟩
+    refine ⟨c,by simp only [insertCodes,mem_enumerate],rfl,?_⟩
     simp only [splitAt,image_singleton]
     exact read_route rep.origin (Finset.Subset.refl _) m (single_mask (s u)) θ l r
   · intro c g e w hw test

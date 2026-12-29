@@ -24,7 +24,7 @@ theorem Lineage.member {H : Finset (Sym2 V)} (tree : Lineage G t M w ρ td f p H
       iff_of_false (fun bit => Bool.false_ne_true (free.symm.trans bit)) miss⟩
   | @add td f p u a _ hit free c η pin fresh ih =>
     have mem : c ∈ insertCodes p.state.2.2 := by
-      simp only [insertCodes,enumerate,mem_sort,mem_attach]
+      simp only [insertCodes,mem_enumerate]
     rw [guided]
     refine List.mem_flatMap.mpr ⟨p,ih,?_⟩
     simp only [Blocks.keep,List.mem_filter,decide_eq_true_eq,Bundle.add,free,
@@ -45,7 +45,7 @@ theorem Lineage.member {H : Finset (Sym2 V)} (tree : Lineage G t M w ρ td f p H
     exact List.mem_flatMap.mpr ⟨_,ih,step⟩
   | @join l r f p q z H a d _ _ valid c η lpin rpin pass bits copy pl pr il ir =>
     have mem : c ∈ joinCodes p.state.2.2 q.state.2.2 := by
-      simp only [joinCodes,enumerate,mem_sort,mem_attach]
+      simp only [joinCodes,mem_enumerate]
     rw [guided]
     exact List.mem_flatMap.mpr ⟨p,il,List.mem_flatMap.mpr ⟨q,ir,
       List.mem_filterMap.mpr ⟨c,mem,Option.map_eq_some_iff.mpr ⟨z,pass,rfl⟩⟩⟩⟩

@@ -71,8 +71,8 @@ theorem join_book (h : (NiceTD.join l r).SubtreeValid G t) (fit : InjectiveOnBag
   let X := x.1.state.2.2
   let Y := y.1.state.2.2
   have nd : (joinCodes X Y).Nodup := by
-    unfold joinCodes enumerate
-    apply Finset.sort_nodup
+    unfold joinCodes
+    apply nodup_enumerate
   rw [ground_join]
   refine Book.choices (A := Graph.ground M l) (B := Graph.ground M r)
     subset_union_left subset_union_right x.2 y.2 (joinCodes X Y) nd
@@ -94,7 +94,7 @@ theorem join_book (h : (NiceTD.join l r).SubtreeValid G t) (fit : InjectiveOnBag
     obtain ⟨c,θ,pl,pr⟩ := join_code X Y φ ψ ok eq
     have live := (join_step h a d rep other c θ pl pr).1.mpr (cert_safe cert h)
     obtain ⟨z,hz⟩ := present_option live
-    refine ⟨c,by simp only [joinCodes,enumerate,mem_sort,mem_attach],?_,?_⟩
+    refine ⟨c,by simp only [joinCodes,mem_enumerate],?_,?_⟩
     · simp [joinEmit,hz]
     · have left := code_values X _ rfl Sum.inl c.val φ θ pl
       have right := code_values Y X.1 (funext fun i => (ok i).2.1.symm) Sum.inr c.val ψ θ pr

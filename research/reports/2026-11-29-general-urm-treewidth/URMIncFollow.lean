@@ -20,7 +20,7 @@ theorem follow_insert (h : (NiceTD.introV u td).SubtreeValid G t)
   by_cases hit : u ∈ satVerts M
   · obtain ⟨c,η,pin,fresh⟩ := Cut.intro_code p.state.2.2 a.scale (f u) (ρ u)
     have mem : c ∈ insertCodes p.state.2.2 := by
-      simp only [insertCodes,enumerate,mem_sort,mem_attach]
+      simp only [insertCodes,mem_enumerate]
     refine ⟨Bundle.activate (f u) p c,List.mem_cons_of_mem _ (List.mem_map.mpr ⟨c,mem,rfl⟩),
       iff_of_true ?_ hit,linked_add h fit ready a below hit free c η pin fresh⟩
     change activity (key (Introduce.activate p.state.2.2 (f u) c)) (f u) = true
@@ -52,7 +52,7 @@ theorem follow_merge (cert : IsRankCert G M ρ) (h : (NiceTD.join l r).SubtreeVa
     c η lp rp).1
   obtain ⟨z,hz⟩ := Cut.present_option (test.mpr (Cut.cert_safe cert h))
   have mem : c ∈ joinCodes p.state.2.2 q.state.2.2 := by
-    simp only [joinCodes,enumerate,mem_sort,mem_attach]
+    simp only [joinCodes,mem_enumerate]
   have step : Bundle.combine p q c z ∈ Bundle.merge p q :=
     List.mem_filterMap.mpr ⟨c,mem,Option.map_eq_some_iff.mpr ⟨z,hz,rfl⟩⟩
   exact ⟨_,step,linked_join h fit L a d left right c η lp rp (z := z) hz (after _ step)⟩

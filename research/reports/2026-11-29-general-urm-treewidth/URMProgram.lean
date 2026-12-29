@@ -57,24 +57,38 @@ def codeOrder (hf : Function.Surjective f) : LinearOrder (Code (Pins a E)) :=
   letI := RowOrder.tokens b q (X := ℕ)
   LinearOrder.lift' (array a f) (array_injective a f hf)
 
-def enumerate (hf : Function.Surjective f) (S : Finset (Code (Pins a E))) : List ↥S :=
-  letI := codeOrder a f hf
+/-- Resolve the relation, its decision and totality together, before
+specializing to a function type with a pointwise partial order. -/
+def orderedAttach {α : Type} [LinearOrder α] (S : Finset α) : List ↥S :=
   S.attach.sort (· ≤ ·)
 
 theorem sorted_attach {α : Type} [LinearOrder α] (S : Finset α) :
-    let xs := S.attach.sort (· ≤ ·)
+    let xs := orderedAttach S
     xs.Nodup ∧ (∀ i : ↥S, i ∈ xs) ∧ xs.length = S.card := by
-  dsimp only
+  dsimp only [orderedAttach]
   refine ⟨Finset.sort_nodup _ _, ?_, ?_⟩
   · intro i
     simp only [Finset.mem_sort, Finset.mem_attach]
   · simp
+
+def enumerate (hf : Function.Surjective f) (S : Finset (Code (Pins a E))) : List ↥S :=
+  @orderedAttach (Code (Pins a E)) (codeOrder a f hf) S
 
 include hf in
 theorem enumeration (S : Finset (Code (Pins a E))) :
     (enumerate a f hf S).Nodup ∧ (∀ i : ↥S, i ∈ enumerate a f hf S) ∧
     (enumerate a f hf S).length = S.card := by
   exact @sorted_attach _ (codeOrder a f hf) S
+
+include hf in
+theorem mem_enumerate (S : Finset (Code (Pins a E))) (i : ↥S) :
+    i ∈ enumerate a f hf S :=
+  (enumeration a f hf S).2.1 i
+
+include hf in
+theorem nodup_enumerate (S : Finset (Code (Pins a E))) :
+    (enumerate a f hf S).Nodup :=
+  (enumeration a f hf S).1
 
 end Codes
 
@@ -130,12 +144,15 @@ def compile (X : R) : Tree b → Plan (State b) R
   | .edge x y req allow w t => .unary (edge X x y req allow w) (compile X t)
   | .join l r => .join join (compile X l) (compile X r)
 
-def solve (X : R) (t : Tree b) :=
-  eval (probe (key (initial b))) (table (compile X t))
+def solve (X : R) (t : Tree b) : Option (Value R) :=
+  URMChoice.eval (K := State b) (R := R)
+    (@URMChoice.probe (State b) R inferInstance (instDecidableEqState b) (key (initial b)))
+    (@URMChoice.table (State b) R inferInstance (instDecidableEqState b) (compile X t))
 
 /-- With X the indeterminate this returns a signed histogram at the best
 weight. The reference here is all successful numbered branch histories. -/
 theorem solve_spec (X : R) (t : Tree b) :
+    letI : DecidableEq (State b) := instDecidableEqState b
     let xs := histories (compile X t)
     let root := key (initial b)
     (solve X t = none ↔ root ∉ xs.map Prod.fst) ∧
@@ -143,15 +160,22 @@ theorem solve_spec (X : R) (t : Tree b) :
       (∃ x ∈ xs, x.1 = root ∧ x.2.1 = v.1) ∧
       (∀ x ∈ xs, x.1 = root → x.2.1 ≤ v.1) ∧
       v.2 = (xs.map fun x => if x.1 = root then atWeight x.2 v.1 else 0).sum :=
-  URMChoice.readout (K := State b) (R := R) (key (initial b)) (compile X t)
+  @URMChoice.readout (State b) R inferInstance (instDecidableEqState b) (key (initial b)) (compile X t)
 
 end URMForestLift.Reduction.Summary.Bits.Program
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.instDecidableEqState
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.initial_good
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.array_injective
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.codeOrder
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.orderedAttach
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.sorted_attach
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.enumerate
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.enumeration
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.mem_enumerate
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.nodup_enumerate
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.insertCodes
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.joinCodes
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.finish_good
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.compile
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.solve
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.solve_spec

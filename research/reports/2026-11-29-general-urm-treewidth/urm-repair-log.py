@@ -22,8 +22,9 @@ REPAIRS = (
         "recount_histogram", "recount_digits", "recount_card", "recount_indices",
     )),
     *(BITS + "Program." + name for name in (
-        "sorted_attach", "instDecidableEqState", "enumerate", "enumeration",
-        "solve", "solve_spec",
+        "instDecidableEqState", "codeOrder", "orderedAttach", "sorted_attach",
+        "enumerate", "enumeration", "mem_enumerate", "nodup_enumerate",
+        "insertCodes", "joinCodes", "compile", "solve", "solve_spec",
     )),
 )
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}

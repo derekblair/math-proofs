@@ -25,7 +25,7 @@ theorem follow_intro (h : (NiceTD.introV u td).SubtreeValid G t)
   · obtain ⟨c,θ,pin,new⟩ := intro_code p.state.2.2 φ (f u) (ρ u)
     obtain ⟨η,parent,_⟩ := rep.activate h fit a free hit c θ pin new
     have mem : c ∈ insertCodes p.state.2.2 := by
-      simp only [insertCodes,enumerate,mem_sort,mem_attach]
+      simp only [insertCodes,mem_enumerate]
     refine ⟨Bundle.activate (f u) p c,List.mem_cons_of_mem _
       (List.mem_map.mpr ⟨c,mem,rfl⟩),iff_of_true ?_ hit,η,parent⟩
     change activity (key (Introduce.activate p.state.2.2 (f u) c)) (f u) = true
@@ -105,7 +105,7 @@ theorem follow_join (h : (NiceTD.join l r).SubtreeValid G t)
   obtain ⟨z,hz⟩ := present_option (test.mpr (cert_safe cert h))
   obtain ⟨η,parent,_⟩ := step z hz
   have mem : c ∈ joinCodes p.state.2.2 q.state.2.2 := by
-    simp only [joinCodes,enumerate,mem_sort,mem_attach]
+    simp only [joinCodes,mem_enumerate]
   refine ⟨Bundle.combine p q c z,?_,η,parent⟩
   exact List.mem_filterMap.mpr ⟨c,mem,Option.map_eq_some_iff.mpr ⟨z,hz,rfl⟩⟩
 
