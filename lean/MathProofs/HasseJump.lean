@@ -993,3 +993,6 @@ import MathProofs.HasseJump.ExpressionProbeZero
 import MathProofs.HasseJump.ExpressionProbeGap
 import MathProofs.HasseJump.ExpressionProbeGuides
 import MathProofs.HasseJump.ExpressionProbeTwo
+import MathProofs.HasseJump.BagIncidenceIndex
+import MathProofs.HasseJump.BagIncidenceMachine
+import MathProofs.HasseJump.BagIncidenceValue

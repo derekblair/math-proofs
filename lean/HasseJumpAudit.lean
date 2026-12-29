@@ -4251,6 +4251,7 @@ open CountProgram.Window
 #print axioms CountProgram.pts_output
 #print axioms CountProgram.reply_eq
 #print axioms CountProgram.inverse_family
+#check CountProgram.Builder.assembleFor_spec
 #print axioms CountProgram.Builder.assembleFor_spec
 #print axioms CountProgram.Builder.assembleFor_bounds
 #print axioms CountProgram.Guarded.read_buildRows
@@ -16450,6 +16451,63 @@ example (d : Bool) :
 
 end ProbeMachineAudit
 
+#check HasseJump.Frontier.Exact.Incidence.Coded.serial
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.serial
+#check HasseJump.Frontier.Exact.Incidence.Coded.serial_injective
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.serial_injective
+#check HasseJump.Frontier.Exact.Incidence.Coded.numbering
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.numbering
+#check HasseJump.Frontier.Exact.Incidence.Coded.relation
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.relation
+#check HasseJump.Frontier.Exact.Incidence.Coded.cell
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.cell
+#check HasseJump.Frontier.Exact.Incidence.Coded.code
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.code
+#check HasseJump.Frontier.Exact.Incidence.Coded.cell_iff
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.cell_iff
+#check HasseJump.Frontier.Exact.Incidence.Coded.read
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.read
+#check HasseJump.Frontier.Exact.Incidence.Coded.lower
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.lower
+#check HasseJump.Frontier.Exact.Incidence.Coded.lower_iff
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.lower_iff
+#check HasseJump.Frontier.Exact.Incidence.Coded.pts_lower
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.pts_lower
+#check HasseJump.Frontier.Exact.Incidence.Coded.target
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.target
+#check HasseJump.Frontier.Exact.Incidence.Coded.pts_target
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.pts_target
+#check HasseJump.Frontier.Exact.Incidence.Coded.target_iff
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.target_iff
+#check HasseJump.Frontier.Exact.Incidence.Coded.pts_local
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.pts_local
+#check HasseJump.Frontier.Exact.Incidence.Coded.ticks
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.ticks
+#check HasseJump.Frontier.Exact.Incidence.Coded.pts_ticks
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.pts_ticks
+#check HasseJump.Frontier.Exact.Incidence.Coded.Question
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Question
+#check HasseJump.Frontier.Exact.Incidence.Coded.Correct
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Correct
+#check HasseJump.Frontier.Exact.Incidence.Coded.test
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.test
+#check HasseJump.Frontier.Exact.Incidence.Coded.excess
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.excess
+#check HasseJump.Frontier.Exact.Incidence.Coded.value
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.value
+#check HasseJump.Frontier.Exact.Incidence.Coded.test_iff
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.test_iff
+#check HasseJump.Frontier.Exact.Incidence.Coded.success
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.success
+#check HasseJump.Frontier.Exact.Incidence.Coded.excess_eq
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.excess_eq
+#check HasseJump.Frontier.Exact.Incidence.Coded.value_eq
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.value_eq
+#check HasseJump.Frontier.Exact.Incidence.Coded.step_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.step_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.value_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.value_time
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -16472,5 +16530,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1120 || decls == 0 then throwError "Expected 1120 project modules, found {mods}"
+  if mods != 1123 || decls == 0 then throwError "Expected 1123 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
