@@ -50,7 +50,9 @@ theorem tagLink_eq (t B q m : ℕ) (xs f h u g : List Bool) :
     (Nat.log 2 m+1+B) m w x a data s fit eq
   dsimp only [w] at link
   dsimp only [tagLink,bankLink]
-  split <;> simp only [link,Option.map,tagFee,add_assoc]
+  generalize edgeScan t B q m (start (pack t q xs f) h u).1 (start (pack t q xs f) h u).2.1 g = v
+  cases v.1.1.pc <;> cases v.1.1.user.current <;>
+    simp only [link,Option.map,tagFee,add_assoc]
 
 theorem tagLink_named (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     (Q D : Finset (Sym2 V)) (f h u g : List Bool) :

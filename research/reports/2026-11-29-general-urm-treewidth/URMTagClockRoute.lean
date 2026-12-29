@@ -58,6 +58,7 @@ theorem route (q : ℕ) (fit : q < 2^d) (w : Head) (eq : w.live = List.ofFn (dig
     have e := Preorder.name_eq (digits d q) [] f
     rw [List.append_nil] at e
     rw [e]
+  unfold Route
   intro z first last
   have run : Walk first (count q+2*q+1) last := by
     simp only [first,last,z,supply,read]

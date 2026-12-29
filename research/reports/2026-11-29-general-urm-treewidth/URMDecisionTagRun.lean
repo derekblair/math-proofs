@@ -55,6 +55,8 @@ theorem tag_named (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     (three_degrees d t (xs.length+B+2) (by omega)).trans
       (JobTape.ceiling_mono le (by omega))
   obtain ⟨fee,mem,large⟩ := tag_bounds d t B td a Q D hd size
+  unfold TagRun
+  dsimp only
   refine ⟨EdgeTape.TagClock.adder_room _,?_⟩
   intro f h u g
   refine ⟨tag_peak t B td a Q D f h u,?_,?_⟩

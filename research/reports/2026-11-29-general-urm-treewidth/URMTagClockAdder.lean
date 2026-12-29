@@ -76,6 +76,7 @@ def AdderRoom (d : ℕ) : Prop :=
         cells u+cells v+cells r+cells w ≤ 6*d+2)
 
 theorem adder_room (d : ℕ) : AdderRoom d := by
+  unfold AdderRoom
   intro x y c z
   constructor
   · intro h

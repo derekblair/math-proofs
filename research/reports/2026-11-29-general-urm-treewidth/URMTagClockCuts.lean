@@ -21,8 +21,8 @@ def NodeCut (N i : ℕ) : Prop :=
   (∃ r, Header.NodeClock.Reads ⟨z.spare,[],0⟩ r ∧ i = Header.NodeClock.footprint z r)
 
 theorem node_max (N : ℕ) : Attains (NodeCut N) (Header.NodeClock.room N) := by
-  obtain ⟨convert,path,_,eq,_,bound⟩ := Header.NodeClock.checked N
-  obtain ⟨_,steps,turn,_⟩ := convert
+  obtain ⟨stages,path,_,eq,_,bound⟩ := Header.NodeClock.checked N
+  obtain ⟨_,steps,turn,_⟩ := stages
   constructor
   · exact .inr (.inr (.inr ⟨_,path,eq.symm⟩))
   · intro i h
