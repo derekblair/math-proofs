@@ -10,6 +10,164 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 02967471e858 (math-formalize71-197)
+
+**PARTIAL. Lean UNVERIFIED. PDF rebuild pending on bakkie.**
+Fetched the branch and PR refs on nibbles, reset the designated
+worktree to `02967471e858e785ac4e56413ceb0ebeb308f577` and
+confirmed a clean start. Pushed checkpoints to
+`research/general-urm-treewidth-ethtight`. Both remote refs
+matched `f1e3ba510fa1779a7959d1428b04f525f932a024` after the
+paper and reports. GitHub showed [PR #197](https://github.com/derekblair/math-proofs/pull/197)
+open and draft at that checkpoint.
+
+### New draft statements
+
+- [Address output](research/reports/2026-11-29-general-urm-treewidth/URMAllocationStamp.lean)
+  inspects the slot bus through the first hit or exhaustion.
+  The [stack writer](research/reports/2026-11-29-general-urm-treewidth/URMAllocationStack.lean)
+  pushes header and endpoint bits on the same head,
+  visiting the right child first at a join. It [agrees](research/reports/2026-11-29-general-urm-treewidth/URMAllocationStackCost.lean)
+  with preorder translation above any suffix. For $G$ gates,
+  $J$ probes, $Y$ outline bits and $C$ addresses it costs
+  $G+4J+2Y+C$ after parsing, with $C\le Y$. At [pushes
+  and address scans](research/reports/2026-11-29-general-urm-treewidth/URMAllocationStampTree.lean)
+  reserve the initial live length plus the larger of $Y$ and
+  the initial free length, plus $t+1$ for the current bus.
+- [Fork the vertex count](research/reports/2026-11-29-general-urm-treewidth/URMDirectSetupClock.lean)
+  from a supplied little-endian head of $v$ bits, including
+  one at zero. Preserve the word and produce $v$ clock marks
+  in $8v+3$ steps for $18v+3$ units and $4v$ cells.
+  [Two turns](research/reports/2026-11-29-general-urm-treewidth/URMDirectSetupTape.lean)
+  place the outline on the dense suffix of length $D$ in
+  $4Y+2$ steps for $10Y+2$ units. The peak for source, scratch
+  and destination free lengths $f,g,h$ is
+  $Y+f+\max(g,Y)+D+\max(h,Y)$. Both peaks are attained.
+- [Preparation](research/reports/2026-11-29-general-urm-treewidth/URMDirectSetup.lean)
+  feeds these outputs into the [expanded controller](research/reports/2026-11-29-general-urm-treewidth/URMDirectSetupRun.lean).
+  The linker reads the returned suffix and archive. The
+  [prepared walks](research/reports/2026-11-29-general-urm-treewidth/URMDecisionSetup.lean)
+  agree on the halt state and grouped count $j+2N$. The
+  $19I$ observation index remains external. Keeping input
+  reads, the increment is $(3J+2Y+C)+(9Y+2)+(18v+3)$.
+  With earlier joint ceiling $K$ and $v\le K+1$, the
+  [joint estimate](research/reports/2026-11-29-general-urm-treewidth/URMDecisionCombined.lean)
+  uses $455K+12K+18(K+1)+5=485K+23$, still within ten
+  additional degrees.
+- [Follow nested calls](research/reports/2026-11-29-general-urm-treewidth/URMDirectEmitGroups.lean)
+  through trial skips, rows and group seals. Write five
+  stops onto the old free sides and reuse the empty plain
+  head for [both field reversals](research/reports/2026-11-29-general-urm-treewidth/URMDirectEmitFields.lean).
+  A [row](research/reports/2026-11-29-general-urm-treewidth/URMDirectEmitPass.lean)
+  with key and seed lengths $x,y$ uses $17x+13y+18$ units.
+  Opening a group costs two and closing one with $i$ items
+  costs $7i+9$. Bank work $Z$ plus initial free total $F$
+  covers the [emission samples](research/reports/2026-11-29-general-urm-treewidth/URMDirectEmitPath.lean)
+  outside the live archive and bounds the outgoing free total.
+- The [five transfers](research/reports/2026-11-29-general-urm-treewidth/URMDirectSettlementChain.lean)
+  return seven free lists. Pile consumption leaves the spent
+  bits in reverse order. For archive length $A$, work $P$ and
+  initial free total $F_0$, [maintain](research/reports/2026-11-29-general-urm-treewidth/URMDirectCarry.lean)
+  $2A+F\le P+F_0$. The [close](research/reports/2026-11-29-general-urm-treewidth/URMDirectEmitClose.lean)
+  restores the invariant. The running bound $P+A+F_0$ carries
+  through [both children and the parent](research/reports/2026-11-29-general-urm-treewidth/URMDirectCarryTree.lean).
+  The [last release](research/reports/2026-11-29-general-urm-treewidth/URMDirectCarryRelease.lean)
+  uses the plain head again. The released bill plus $F_0$
+  covers the path, including idle heads at marker tests.
+- The [solver](research/reports/2026-11-29-general-urm-treewidth/URMDecisionSolver.lean)
+  includes both runs, the slot bound and writer replay.
+  The selected space estimate sums allocation plus $t+1$,
+  both setup samples, the direct observation, the larger of
+  the live settlement sum and writer bill, and the larger
+  controller sample. Allow the incoming input free length
+  separately and add $F_0$ for dirty writer heads.
+
+**Open.** Full uniform bit time and global peak storage remain
+open in Lean. Parsing the named tree, bank lookup and update,
+keeping addresses and banks across recursive calls, the unary
+prefix and obtaining the binary count still need implementations
+or bounds. Typed dimensions, labels, endpoints, trial continuations
+and grouped callbacks remain. The writer models the returned
+free side after pile consumption. The consumer's internal
+scratch, other frame interiors, guards, filters, shared scratch,
+routing, constant and circuit generation, wiring, fan-out and
+the work behind a unit per candidate remain outside these bounds.
+
+| Pushed checkpoints | Scope |
+|---|---|
+| `d34e75cc29`, `67161f6941`, `5e7ad7d013` | Returning writer heads, invariant through joins and release, clock and two turns |
+| `39d992bb71`, `ecb7240585` | Qualify frame marks, serial duplication and sequential input reads in earlier dependencies |
+| `c59920c09b`, `2c33450a38` | Prepared interpreter, joint bounds, nested writes and reuse of the plain head |
+| `6e1db26aef`, `bc21a81d5c` | Writer and input replays through both walks |
+| `51aa632d7b`, `8923c3dee3`, `58cd3bd449` | Slot writing, address pauses, solver integration, expanded audit and proof adjustments |
+| `a58b54eec3`, `f1e3ba510f` | Paper source and both reports |
+
+### Finite checks on nibbles
+
+The three new Python programs exited zero with bytecode disabled.
+The prior 94 driver programs are running separately.
+
+| New replay | Observations |
+|---|---|
+| [Writer](research/reports/2026-11-29-general-urm-treewidth/urm-carry-audit.py) | 8,192 synthetic trees with 32,768 closes and 917,504 marker tests per mode. The 13 fixtures gave 129 closes, 2,164 groups, 2,042 rows and 237,808 tests per mode |
+| [Slot output](research/reports/2026-11-29-general-urm-treewidth/urm-stamp-audit.py) | 122,640 address cases including empty, absent and multiple hits. 166 translations with 2,188 nodes, 60 holes filled, four joins, 2,564 calls, 5,732 probes, 15,184 outline bits and 375,280 units after parsing |
+| [Setup and both walks](research/reports/2026-11-29-general-urm-treewidth/urm-setup-audit.py) | 29,760 placements including 29,295 with stale cells, 435,840 steps and 75,840 overwrites. 617 dimensions through boundaries at $2^{128}$ with 215,475 fork steps, 232,134 placement steps and 115,450 expanded controller steps |
+
+Loading completed banks, tracing nested writes and sharing
+the plain head gave identical piles, descriptions and charges.
+On 13 fixtures the three runs produced 152,043 description
+bits for 5,287,671 writer units each. Nested writes changed
+the stale item lists at 80 closes. Sharing the plain head
+changed its stale list at 48. This version overwrote 289,597
+stale cells in field transfers, 58,805 at settlement and
+26,622 at release. The maximum sampled extent was 306,557.
+
+On those fixtures the stack writer used 7,866 gates, 264 probes,
+726 output bits and 132 calls for 10,506 units. Add 666 reads,
+7,286 for the two turns and 561 for the clock. Setup rose
+from 9,522 to 19,019, bringing the modeled sum to 8,065,433,039.
+The maximum combined fork and two-turn sample was 483. On nine
+named builds setup rose from 3,862 to 8,957. The corresponding
+sample was 274. The 156 grouped dispatches produced 18,831
+description bits and 91,949 program bits. Across 26 requests
+and 140 interpreter transitions, enumeration agreed on eleven
+rank and unrank round trips, 40 exclusion probes and four
+rejections. These checks share earlier Python routines.
+
+### Static checks and coordinator handoff
+
+The [driver](research/reports/2026-11-29-general-urm-treewidth/check.sh) passed `bash -n`. All 1,245 Lean
+modules appear once and all 1,741 local imports precede their
+uses. There are 4,710 distinct axiom queries. The solver reaches
+1,184 modules and 4,488 queries, including all 19 additions
+with 70 queries and 26 modified modules with 93 queries.
+The 25 earlier repairs retain their 363-module closure and
+1,785 queries. The whole-word scan found no `sorry`, `sorryAx`,
+`admit`, `native_decide` or `axiom`. The [log checker](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py)
+accepted seven synthetic fixtures and rejected 64. Python
+parsing, local document links, TeX braces, environments and
+displays, and diff whitespace were checked.
+
+**No fresh Lean log exists for this tranche.** The required
+24 GiB cap exceeds half of the 32,386,536 KiB physical RAM
+on nibbles. Available memory was also below 28 GiB. No Lean
+build or installation was started. On bakkie run the fresh
+dossier driver with the repository's `lean` directory as
+argument and `lean --trust=0 -M 49152`. Save the commit,
+plain log and exit status. Check diagnostics and kernel replay.
+Run `python3 -B urm-repair-log.py LOG` and
+`python3 -B urm-repair-log.py --all LOG` from the dossier.
+Require every axiom report to use only `propext`,
+`Classical.choice` and `Quot.sound`. Inspect `writeTree_eq`,
+`fits_root`, `prepare_named`, `linked_named`, `emit_path`,
+`nested_paid`, `replay_input`, `prepared_eq`, `controlled_named`,
+`combined_le` and `decision_solver` in particular.
+
+The [paper source](preprints/general-urm-treewidth/paper.tex),
+[optimization report](research/reports/2026-11-29-general-urm-treewidth/README.md) and [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+are updated. The [PDF](preprints/general-urm-treewidth/paper.pdf)
+awaits a coordinator rebuild on bakkie.
+
 ## Successor from 7ff3e4875d32 (math-formalize70-197)
 
 **PARTIAL. Lean UNVERIFIED. PDF rebuild pending on bakkie.**
@@ -8020,8 +8178,11 @@ include width setup, compatibility and waiting bits.
 Tranche 70 adds a return stack on the slotted bits, bounded
 scan steps, tag refreshes, both waiting transfers, seven writer
 heads at a close and combined samples through both walks.
-The decoder keeps typed dimensions. Physical allocation,
-initial endpoint clock construction, typed labels and lists,
+Tranche 71 adds the slot output head, the endpoint clock from
+a supplied word, two turns onto the dense suffix and seven
+writer heads through nested emission, closes and release.
+The decoder keeps typed dimensions. Physical parsing, slot
+bank operations, supplying the vertex word, typed labels and lists,
 trial continuations and reuse of scratch between grouped
 calls remain open.
 Full bit costs remain open for remaining dimension routing and
