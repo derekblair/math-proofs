@@ -1161,6 +1161,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMHeaderBound \
         URMDirectFineStop \
         URMDirectFineExecute \
+        URMPreorderStop \
+        URMPreorderVisits \
         URMDirectSettlement \
         URMDirectSettlementPause \
         URMDirectSettlementDrive \
