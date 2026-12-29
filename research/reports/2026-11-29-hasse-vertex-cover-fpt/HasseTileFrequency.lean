@@ -14,11 +14,8 @@ def rowHits (z i : ℕ) : Row → ℕ → ℕ
 
 private theorem block (z w n : ℕ) :
     ((List.replicate n w).filter (· == z)).length = if w = z then n else 0 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.replicate_succ,List.filter_cons]
-    by_cases h : w = z <;> simp [h,ih]
+  rw [List.filter_replicate]
+  by_cases h : w = z <;> simp [h]
 
 theorem rowHits_eq (z i : ℕ) (bs : Row) (j : ℕ) :
     rowHits z i bs j = (((Batch.expand i bs).take j).filter (· == z)).length := by

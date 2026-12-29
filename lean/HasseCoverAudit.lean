@@ -501,6 +501,7 @@ import HasseMiddleCycle
 import HasseTileFrequency
 import HasseMiddleGaps
 import HasseMiddleProbes
+import HasseGapConstant
 import HasseGapFrequency
 import HasseCheckpointFrequency
 import HasseDivisionLanes
@@ -990,6 +991,7 @@ open Lean
     `HasseTileFrequency,
     `HasseMiddleGaps,
     `HasseMiddleProbes,
+    `HasseGapConstant,
     `HasseGapFrequency,
     `HasseCheckpointFrequency,
     `HasseDivisionLanes,
@@ -5328,3 +5330,7 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Checkpoint.frequency_observe
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapFrequency.survey_spec
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapFrequency.complement
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapFrequency.survey_map
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapFrequency.full_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapFrequency.bin_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapFrequency.constant_iff
