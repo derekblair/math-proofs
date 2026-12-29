@@ -149,6 +149,26 @@ def tournament():
                                         total=total, pins=n*(p+2)))
 
 
+def exception():
+    """One reverse arc preserves rank one and defeats all three guards."""
+    stats = Counter()
+    for c in (1, 2, 4, 8):
+        m = 13*c+1
+        n = 3*m
+        raw = [list(range(x+1, n)) for x in range(n)]
+        raw[2].append(0)
+        cap = c*(sum(map(len, raw))+n+1)
+        assert not accepts(list(map(set, raw)))
+        H, over = guard(raw, cap, stats)
+        Hplus, again = guard([[x]+row for x, row in enumerate(raw)], cap, stats)
+        # The new arc can occur first or last in a walk, never twice.
+        assert H == comb(n, 3)+2+(n-1) and Hplus == comb(n+2, 3)+3+n
+        assert over and again and cap < m**3 <= min(H, Hplus)
+        stats['hosts'] += 1
+        stats['largest_order'] = max(n, stats['largest_order'])
+    print("Single reverse arc", dict(stats))
+
+
 def main():
     rng, stats, banks = Random(18296), Counter(), Counter()
     for original, p in cases():
@@ -178,6 +198,7 @@ def main():
     print("Chain programs against permutations", dict(stats))
     print("Packed source through signed queries", dict(banks))
     tournament()
+    exception()
 
 
 if __name__ == '__main__':
