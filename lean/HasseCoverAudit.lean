@@ -524,6 +524,7 @@ import HassePacketTables
 import HasseGapPrediction
 import HasseDivisionCompletion
 import HassePacketSamples
+import HasseProbeCount
 import HasseWidthMatch
 import HasseCubeCoverage
 import HasseAdjacentChecks
@@ -1033,6 +1034,7 @@ open Lean
     `HasseGapPrediction,
     `HasseDivisionCompletion,
     `HassePacketSamples,
+    `HasseProbeCount,
     `HasseWidthMatch,
     `HasseCubeCoverage,
     `HasseAdjacentChecks,
@@ -5421,3 +5423,4 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.full_sizes
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets.sample_eq
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets.collected
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.remaining_length
