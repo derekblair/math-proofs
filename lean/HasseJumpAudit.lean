@@ -15994,14 +15994,21 @@ end CompressionAudit
 #check HasseJump.Frontier.Exact.Incidence.answers
 #print axioms HasseJump.Frontier.Exact.Incidence.answers
 section WidthDecisionAudit
-open HasseJump HasseTreedepth Param HasseJump.Frontier.Exact.Incidence
-open HasseJump.Frontier.Transfer.Traversal
+open HasseJump HasseTreedepth Param HasseJump.Frontier.Exact
+open HasseJump.Frontier.Transfer.Traversal (verdict)
 
-example (P : Poset) (d : Oracle) (ok : Answers d P.code.N (treewidth (HasseAdj P.code.rel))) :
-    verdict P (solve P d) = (true,true) := (solve_spec (P := P) ok).1
+example (P : Poset) (d : Incidence.Oracle)
+    (ok : Incidence.Answers d P.code.N (treewidth (HasseAdj P.code.rel))) :
+    verdict P (Incidence.solve P d) = (true,true) := (Incidence.solve_spec (P := P) ok).1
 
 example (P : Poset) :
-    (solve P decision).2.2.1 = treewidth (HasseAdj P.code.rel) := (example_report P).2.1
+    (Incidence.solve P Incidence.decision).2.2.1 = treewidth (HasseAdj P.code.rel) := (Incidence.example_report P).2.1
+
+example (P : Poset) (d : Incidence.Oracle)
+    (h : ∀ q ∈ Incidence.transcript P d, d q.1 q.2 = Incidence.decision q.1 q.2) :
+    ∀ q ∈ Incidence.transcript P d,
+      Incidence.Allowed P.code.N (treewidth (HasseAdj P.code.rel)) q :=
+  (Incidence.local_spec P d h).2.2.2.2
 
 end WidthDecisionAudit
 
