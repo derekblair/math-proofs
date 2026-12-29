@@ -18,7 +18,7 @@ instance : Layout Unit := ⟨1,⟨fun _ => 0,fun _ => (),fun _ => rfl,
 
 instance : Layout Bool :=
   ⟨2,⟨(fun b => if b then 1 else 0),(fun i => decide (i.val = 1)),
-    by decide,by decide⟩⟩
+    fun b => by cases b <;> rfl,fun i => by fin_cases i <;> rfl⟩⟩
 
 instance [Layout X] [Layout Y] : Layout (X × Y) :=
   ⟨(@width X _) * (@width Y _),((number (X := X)).prodCongr (number (X := Y))).trans finProdFinEquiv⟩
