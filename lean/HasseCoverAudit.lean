@@ -498,6 +498,7 @@ import HasseUnitPackets
 import HasseUnitPacketRun
 import HasseUnitAcceptance
 import HasseMiddleCycle
+import HasseTileFrequency
 import HasseMiddleGaps
 import HasseDivisionLanes
 import HasseWidthMatch
@@ -983,6 +984,7 @@ open Lean
     `HasseUnitPacketRun,
     `HasseUnitAcceptance,
     `HasseMiddleCycle,
+    `HasseTileFrequency,
     `HasseMiddleGaps,
     `HasseDivisionLanes,
     `HasseWidthMatch,
@@ -5308,3 +5310,7 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.clip_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.missing_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.compare_gaps
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.frequency
+#print axioms HasseCounting.Stack.Replay.Batch.Tile.rowHits_eq
+#print axioms HasseCounting.Stack.Replay.Batch.Tile.rankBefore_eq
+#print axioms HasseCounting.Stack.Replay.Batch.Tile.countBetween_eq

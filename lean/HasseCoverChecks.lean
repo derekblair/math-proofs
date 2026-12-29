@@ -2303,9 +2303,16 @@ def checkRows : IO Unit := do
   let across := (WordRuns.start.one 6).visit huge
   unless across.first == some 6 && across.last == some 6 && across.count == 2*n+1 do
     throw <| IO.userError "lost an equal join between rows"
+  unless huge.countBetween 7 0 huge.ticks == n*(n+1)/2 &&
+      huge.countBetween 7 ((n-1)*(n+2)+1) (huge.ticks-1) == n do
+    throw <| IO.userError "wrong rank in a growing band"
   for t in ts do
     let xs := t.expand
     for j in List.range (xs.length+2) do
+      for i in List.range (j+1) do
+        for z in [6,7,8,9,11] do
+          unless t.countBetween z i j == (((xs.drop i).take (j-i)).filter (· == z)).length do
+            throw <| IO.userError s!"wrong frequency of {z} between {i} and {j}"
       unless t.wordAt j == xs[j]? do
         throw <| IO.userError s!"wrong tile index at {j}"
 
@@ -2857,13 +2864,22 @@ def beforePadding (w : ℕ) : Tape → ℕ
   | (_,n) :: xs =>
     if w/2 < n.size 0 then 0 else n.size 0 + beforePadding w xs
 
+/-- The division call on the empty-core branch, inside the sample
+loop. Check both endpoints against their actual signed routine phases. -/
+def sampleDivisionPC (x : Routines.DivPhase) : Label pairedBody.Lbl :=
+  let arm : pairedSample.Lbl := .inr (.inl (.inr (.inl (.inl x))))
+  let row : (SampleSweep.emit pairedSample).Lbl := .inr (.inr (.inl arm))
+  let sw : pairedSweep.Lbl := .inr (.inr (.inl (.inr row)))
+  pairedSite.right.left.addr (.inl (.inr (.inr sw)))
+
 /-- Check every row from the live dispatch. Compare with a separate
 seek all the way through the failed dispatch. This does not change
 the windows credited for individual execution. -/
 def checkUnitPass {I : Input} (row : Observed I) (w depth : ℕ) : IO Unit := do
   let start := row.state.acc.steps
   let src := fun k => read k row.state.stacks
-  unless w == DivisionGaps.width && (src (slot .a)).isEmpty &&
+  unless row.state.pc.any (Segment.pairedMatch.same (sampleDivisionPC (.run false false .start))) &&
+      w == DivisionGaps.width && (src (slot .a)).isEmpty &&
       src (slot .d) == (signed w 1).reverse &&
       src (slot .b) == signed w 1 && src (slot .c) == signed w 0 &&
       (src (slot .e)).isEmpty && (src (slot .f)).isEmpty && (src (slot .g)).isEmpty do
@@ -2874,7 +2890,8 @@ def checkUnitPass {I : Input} (row : Observed I) (w depth : ℕ) : IO Unit := do
   let v := (row.seek depth len).state
   let some l := v.pc | throw <| IO.userError s!"halt at unit exit from {start}"
   let dst := fun k => read k u.stacks
-  unless u.pc.any (Segment.pairedMatch.same l) && u.acc.steps == start+len &&
+  unless Segment.pairedMatch.same l (sampleDivisionPC (.dropR false false)) &&
+      u.pc.any (Segment.pairedMatch.same l) && u.acc.steps == start+len &&
       v.acc.steps == u.acc.steps && u.acc.runs == v.acc.runs &&
       u.acc.bins.toList.all (fun b => v.acc.hits b.1 == b.2) &&
       v.acc.bins.toList.all (fun b => u.acc.hits b.1 == b.2) &&

@@ -1,4 +1,5 @@
 import HasseMiddleCycle
+import HasseTileFrequency
 import HasseStreamWindows
 
 /-! Intersect the maximal gaps with the span of a single accepted row
@@ -53,5 +54,20 @@ theorem compare_gaps {I : Input} {s : Active} {fuel m : ℕ} {v : File Bus} {t :
   obtain ⟨x,_,_,word,code⟩ := (live entry ok).2 (i-s.acc.steps) (by omega)
   rw [Nat.add_sub_of_le lo] at code
   rw [word,code] <;> rfl
+
+/-- Counts at two local cuts give the frequency on the corresponding
+absolute interval of the live execution, even inside a sloping band. -/
+theorem frequency {I : Input} {s : Active} {fuel m : ℕ} {v : File Bus} {t : Tile}
+    (entry : Aligned I s) (ok : discover s fuel m = some (v,t))
+    (z a b : ℕ) (le : a ≤ b) (hi : b ≤ t.ticks) :
+    t.countBetween z a b =
+      ((((allCodes I).drop (s.acc.steps+a)).take (b-a)).filter (· == z)).length := by
+  obtain ⟨_,_,_,_,codes⟩ := packet_slice entry (strict ok).2
+  rw [submission,List.flatMap_singleton,Packet.words] at codes
+  have fits : b ≤ t.expand.length := by rwa [Tile.length]
+  have cut : ((allCodes I).drop s.acc.steps).take b = t.expand.take b := by
+    rw [codes,List.take_append_of_le_length fits]
+  rw [Tile.countBetween_eq t z a b le,← List.drop_drop,List.take_drop,List.take_drop,
+    Nat.add_sub_of_le le,cut]
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle

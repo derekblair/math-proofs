@@ -495,6 +495,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_scan_interiors.py",
                      driver["REPORT"] / "check_unit_packets.py",
                      driver["REPORT"] / "check_gap_partition.py", driver["REPORT"] / "check_middle_cycles.py",
+                     driver["REPORT"] / "check_middle_gaps.py",
                      driver["REPORT"] / "check_step_front.py", driver["REPORT"] / "check_last_rows.py",
                      driver["REPORT"] / "check_guided.py", driver["REPORT"] / "check_first_rows.py",
                      driver["REPORT"] / "check_band_states.py", driver["REPORT"] / "check_penultimate_rows.py",
@@ -1801,6 +1802,31 @@ class ReceiptTests(TestCase):
             for change in ((z+1, a, d), (z, a+1, d), (z, a, d+1)):
                 with self.assertRaises((AssertionError, ValueError)):
                     validate(c, 8, 7, bands[:j]+(change,)+bands[j+1:])
+
+    def test_middle_fragments(self):
+        from collections import Counter
+        from itertools import groupby
+        from check_affine import expand
+        from check_column_index import Columns
+        from check_middle_cycles import cycle
+        from check_middle_gaps import fragment, prefix
+
+        for div, x, y in [(False, -5, 3), (False, -5, -3), (False, 2, -1), (True, 5, 6)]:
+            c = Columns(div, 23, x, y)
+            bands = cycle(c, 8)
+            seen = Counter()
+            seq = expand([(7, bands)])
+            for i, z in enumerate(seq):
+                self.assertEqual(prefix(bands, c.stride, 7, i), seen)
+                seen[z] += 1
+                for j in {i+1, (i//c.stride+1)*c.stride}:
+                    runs = tuple((v, len(list(g))) for v, g in groupby(seq[i:j]))
+                    self.assertEqual(fragment(bands, c.stride, i, j), runs)
+            self.assertEqual(prefix(bands, c.stride, 7, len(seq)), seen)
+            with self.assertRaises(AssertionError):
+                prefix(bands, c.stride, 7, len(seq)+1)
+            with self.assertRaises(AssertionError):
+                fragment(bands, c.stride, c.stride-1, c.stride+1)
 
     def test_middle_receipts(self):
         from check_middle_cycles import predictions
