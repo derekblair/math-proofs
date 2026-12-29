@@ -148,11 +148,11 @@ theorem paid_move (s : State α) (ok : (move f s).2 ≠ .invalid) :
   | done _ s c _ =>
     refine pay (keep s) (keep c) (keep []) (keep []) (keep []) ?_
     simp [credit,live,advance,unread,move]
-  | down .. => exact pay_down f _ _ _ _ ok
-  | up .. => exact pay_up f _ _ _ _ ok
-  | scan .. => exact pay_tag f _ _ _ _ _ ok
-  | word .. => exact pay_word f _ _ _ _ _ _ ok
-  | pop .. => exact pay_pop f _ _ _ _ _ _ ok
+  | down => exact pay_down f _ _ _ _ ok
+  | up => exact pay_up f _ _ _ _ ok
+  | scan => exact pay_tag f _ _ _ _ _ ok
+  | word => exact pay_word f _ _ _ _ _ _ ok
+  | pop => exact pay_pop f _ _ _ _ _ _ ok
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control.Fine.Heads
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control.Fine.Heads.paid_move

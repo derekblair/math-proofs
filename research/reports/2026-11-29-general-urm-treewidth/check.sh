@@ -1274,6 +1274,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDecisionTagPeak \
         URMDecisionSharedPeak \
         URMDecisionSharedRoom \
+        URMDirectFineCuts \
         URMDecisionTagRun \
         URMDecisionSolver \
         URMSerialExact \

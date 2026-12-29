@@ -64,7 +64,6 @@ theorem lift_path {s u : State α} {p : ℕ} (path : Path ports s p u)
       exact .step cap go input shift bill run
 
 open Linker.Producer
-open Sequential.Serial.Memory.Frame (marks)
 variable {t k : ℕ}
 
 /-- Include the two stop writes. The unary clock is supplied.
@@ -72,8 +71,8 @@ The returned state contains the same client result as the grouped
 fold, even when the transfers for a single issue exceed its fee. -/
 def Checked (o : Outline (t+1) k) (xs l : List Bool) (z : α) (retained : ℕ) : Prop :=
   let y := outlineBits o
-  let start := State.down (y ++ xs) [false,false] (marks (k+1)) z
-  let last := State.done xs [] (marks (k+1)) (fold ports o z)
+  let start := State.down (y ++ xs) [false,false] (Sequential.Serial.Memory.Frame.marks (k+1)) z
+  let last := State.done xs [] (Sequential.Serial.Memory.Frame.marks (k+1)) (fold ports o z)
   Motion.Path (Motion.fresh []) 4 (Motion.fresh [false,false]) ∧
     ∃ g j, Replay ports (8+9*y.length) (k+1) start l blank last (y.reverse ++ l) g j ∧
       retained = extent (live last) g ∧ 2*retained ≤ 8+9*y.length+4*(k+1) ∧
@@ -82,11 +81,11 @@ def Checked (o : Outline (t+1) k) (xs l : List Bool) (z : α) (retained : ℕ) :
 theorem checked (o : Outline (t+1) k) (xs l : List Bool) (z : α) :
     ∃ retained, Checked ports o xs l z retained := by
   let y := outlineBits o
-  let start := State.down (y ++ xs) [false,false] (marks (k+1)) z
-  let last := State.done xs [] (marks (k+1)) (fold ports o z)
+  let start := State.down (y ++ xs) [false,false] (Sequential.Serial.Memory.Frame.marks (k+1)) z
+  let last := State.done xs [] (Sequential.Serial.Memory.Frame.marks (k+1)) (fold ports o z)
   have room : weight start ≤ (8+9*y.length)+9*xs.length := by
     simp [weight,start,live,unread,reserveCells] <;> omega
-  have ticks : clocks start ≤ k+1 := by simp [clocks,start,live,marks]
+  have ticks : clocks start ≤ k+1 := by simp [clocks,start,live,Sequential.Serial.Memory.Frame.marks]
   have suffix : xs.length ≤ (unread start).length := by
     simp [start,unread]
   have cap := live_fits room ticks suffix
