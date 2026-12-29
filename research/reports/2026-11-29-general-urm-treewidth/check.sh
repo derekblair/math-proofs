@@ -1223,6 +1223,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMHeaderBankLink \
         URMHeaderTagLink \
         URMHeaderTapesLink \
+        URMHeaderHandoff \
+        URMHeaderHandoffNamed \
+        URMHeaderShared \
         URMDirectSettlement \
         URMDirectSettlementPause \
         URMDirectSettlementDrive \
@@ -1298,6 +1301,6 @@ for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundar
     urm-reload-audit.py urm-inside-audit.py urm-wire-audit.py urm-direct-audit.py urm-through-audit.py \
     urm-settlement-audit.py urm-control-audit.py urm-fine-audit.py urm-carry-audit.py urm-stamp-audit.py urm-setup-audit.py \
     urm-halving-audit.py urm-source-audit.py urm-preorder-audit.py urm-header-audit.py urm-endpoint-audit.py \
-    urm-streamed-mark-audit.py urm-reverse-bank-audit.py urm-tag-clock-audit.py urm-tag-tapes-audit.py; do
+    urm-streamed-mark-audit.py urm-reverse-bank-audit.py urm-tag-clock-audit.py urm-tag-tapes-audit.py urm-header-bank-audit.py; do
   python3 "$dir/$file"
 done
