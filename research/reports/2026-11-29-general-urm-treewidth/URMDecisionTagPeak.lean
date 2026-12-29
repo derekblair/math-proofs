@@ -1,4 +1,5 @@
 import URMDecisionTags
+import URMTagClockRoute
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
 open URMTreewidth Forest Forest.Stream Dense Linker Linker.Allocation.Growth
@@ -25,7 +26,7 @@ def TagPeak (t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 V))
   let es := (orientList (vertexLog V) ps).value
   let p := EdgeTape.ReverseBank.width n
   let z := high v td.nodeCount H (H*(v+v)) (H*p) E
-  EdgeTape.TagClock.Loaded v q w ∧
+  EdgeTape.TagClock.Loaded v q w ∧ EdgeTape.TagClock.Route v q w ∧
     (∀ old, Attains (Joint (w := v+vertexLog V) v td.nodeCount H ts ds old es) (z+old.length)) ∧
     z+10*v+(v+v+p)+2*EdgeTape.ReverseBank.area (v+v) n m (H-m) ≤
       streamRoom td.nodeCount q E + tagRoom B td
@@ -56,7 +57,10 @@ theorem tag_peak (t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 V
     exact e
   have col : (EdgeTape.words (orientList (vertexLog V) ps).value).length =
       (Endpoints.stream ps).length := EdgeTape.batch_length ps
-  refine ⟨hw,?_,?_⟩
+  have word : w.live = List.ofFn (digits v q) :=
+    (Header.convert_eq q (KeyBits.tag t xs) f h u).2.2.1
+  have fit : q < 2^v := Nat.lt_pow_succ_log_self (by decide : 1 < 2) q
+  refine ⟨hw,EdgeTape.TagClock.route q fit w word,?_,?_⟩
   · intro old
     have z := EdgeTape.TagClock.joint_max (w := v+vertexLog V) v td.nodeCount H ts ds old
       (orientList (vertexLog V) ps).value (by unfold v; omega)
@@ -65,7 +69,9 @@ theorem tag_peak (t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 V
   · have z := EdgeTape.TagClock.high_le v n td.introEdges.card (H-td.introEdges.card) H
       td.nodeCount (Endpoints.stream ps).length
     apply z.trans
-    exact Nat.add_le_add_right ((Nat.le_add_right _ _).trans (Nat.le_add_right _ 1)) _
+    apply Nat.add_le_add_right
+    unfold streamRoom
+    omega
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision.tag_peak
