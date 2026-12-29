@@ -528,6 +528,8 @@ import HasseProbeCount
 import HasseProbeCuts
 import HasseGapBatch
 import HasseProbeBatch
+import HassePacketSelection
+import HasseProbeCompletion
 import HasseWidthMatch
 import HasseCubeCoverage
 import HasseAdjacentChecks
@@ -1041,6 +1043,8 @@ open Lean
     `HasseProbeCuts,
     `HasseGapBatch,
     `HasseProbeBatch,
+    `HassePacketSelection,
+    `HasseProbeCompletion,
     `HasseWidthMatch,
     `HasseCubeCoverage,
     `HasseAdjacentChecks,
@@ -5441,3 +5445,7 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.distinct
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.inside
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.update
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets.frequencies
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets.confirms_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets.without_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.reuse

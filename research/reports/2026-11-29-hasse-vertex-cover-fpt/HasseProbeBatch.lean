@@ -52,16 +52,16 @@ theorem update (bound : ∀ p ∈ ps, p < 196) (nd : ps.Nodup)
     intro r hr
     obtain ⟨p,hp,mem⟩ := List.mem_flatMap.mp hr
     obtain ⟨j,hj,rfl⟩ := List.mem_map.mp mem
-    have last : boundary p (parts p) ≤ stop :=
+    have last : boundary p (Probes.parts p) ≤ stop :=
       (ends p (bound p hp)).2.le.trans (order.bounds (holes p hp)).2.2
     exact ⟨monotone p (Nat.le_succ j),
       (monotone p (Nat.succ_le_of_lt (List.mem_range.mp hj))).trans last⟩
   have now := fill_count old valid (distinct nd) sub safe (inside bound)
   have eq := fill_gaps old now sub (inside bound)
   refine ⟨now,eq,?_⟩
-  have len : (ranges ps).length = ps.length := List.length_map
+  have len : (ranges ps).length = ps.length := by rw [ranges,List.length_map]
   rw [eq,← len]
-  apply filtered_length order (distinct nd)
+  apply filtered_length order (distinct nd) (selectedGap (ranges ps))
   intro r
   simp only [List.mem_filter,selectedGap,decide_eq_true_eq]
   exact ⟨And.right,fun h => ⟨sub r h,h⟩⟩

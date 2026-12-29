@@ -3271,7 +3271,7 @@ These grouped observations leave the individual ledger unchanged. -/
 def reportProbeCuts {I : Input} (post : Observed I) (p depth : ℕ) : IO Unit := do
   let keys := [slot .d,slot .b,slot .c,slot .e,slot .f,slot .g]
   let mut cur := post
-  for j in [0:parts p+1] do
+  for j in [0:DivisionGaps.Probes.parts p+1] do
     let target := boundary p j
     let next := cur.seek depth (target-cur.state.acc.steps)
     let u := next.state
