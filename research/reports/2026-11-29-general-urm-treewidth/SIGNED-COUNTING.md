@@ -5279,6 +5279,23 @@ The new charge includes a carry test per decrement. The
 26 requests again agreed with enumeration, using the same
 switches and interpreter.
 
+The [seven-head replay](urm-tag-tapes-audit.py) compared
+the emitted bits with direct enumeration on 257 word inputs.
+It also passed the 642 synthetic and 20 no-row cases.
+For the three groups below the last column includes the
+vertex input head and all its old free cells. Each row gives
+total generation costs and maximum cell counts.
+
+| Inputs | Work including writes | Saved | Seven heads | Fourteen heads and node register |
+|---|---:|---:|---:|---:|
+| 166 trees | 580,220 | 312,424 | 1,564 | 7,176 |
+| 13 fixtures | 17,431 | 10,010 | 78 | 463 |
+| 9 builds | 11,596 | 6,493 | 78 | 271 |
+
+All 26 requests agreed with enumeration, including four
+rejections and eleven round trips. The bank switches and
+the interpreter are shared with the preceding replay.
+
 The [head replay](urm-reload-audit.py) exercised 5,760 synthetic
 forks and 66,382 producer forks on 570 sources. The latter used
 18,193,162 actions and 40,685,682 units already in the filter

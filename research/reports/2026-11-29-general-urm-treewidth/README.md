@@ -3067,6 +3067,17 @@ checked 66,296 tags near binary boundaries through 129 vertices
 and 10,920 positive-width additions through six bits.
 Of 393,216 writes to the four adder tapes, 393,078 reused cells.
 
+The [seven-head replay](urm-tag-tapes-audit.py) checked
+128,816 pairs on 257 word inputs through 129 vertices.
+It also passed the same 642 synthetic cases and 20 empty
+tag tests. On the 166 normalized trees, 13 fixtures and
+nine builds the generator used 580,220, 17,431 and 11,596
+units respectively, saving 312,424, 10,010 and 6,493.
+The fourteen heads with the node register peaked at 7,176,
+463 and 271 cells. These maxima include the vertex head and
+its free cells. All 26 requests agreed with enumeration
+using the shared switches and interpreter.
+
 The [settlement replay](urm-settlement-audit.py) exercised 837
 double joins and 4,185 closes. It compared five transfers per
 close with seven heads carrying nonempty free sides on some

@@ -10,6 +10,210 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 0f80e1dbfc44 (math-formalize76-197)
+
+**PARTIAL. Lean UNVERIFIED.** None of the four reported
+`sorryAx` dependencies has been cleared by a fresh build here.
+The new work covers physical transfers of both tag counters
+and endpoints, their costs through both index walks, and local
+peak storage through the bank handoff. The end-to-end bit-time
+theorem and global peak storage remain open.
+
+I fetched the PR and branch refs, confirmed they agreed, reset
+the assigned nibbles worktree to
+`0f80e1dbfc44e4db4f80ab3ba9e7f4d78e2752d3` and checked that it
+was clean. I pushed the following checkpoints to
+`research/general-urm-treewidth-ethtight` on
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+
+| Commits | Scope |
+|---|---|
+| `0091a2f61f` | Diagnostics at declaration and import, early log check |
+| `0964e1fdad`, `8ee77a8136` | Bit transfers, carry sweep, two loops, work identity |
+| `901fc07dc5` | Local maximum, tag delivery, receipt identity and both index directions |
+| `132c9b8753`, `7f685781bf` | Retained heads at admission, replay, paper and reports |
+| `f915b22bf9` | Extension of every reachable prefix to the same terminal trace |
+
+### Four Program declarations
+
+The last reported bakkie result, `verify-20261228a` on
+`ab15343643e6`, exited 1 with no reported errors and four
+`sorryAx` reports. I compared that version of
+[URMProgram](research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean)
+with the starting head. The shared sort definition, list key, explicit
+equality decision and local dependency checks postdate that
+run. I found no more recent build log here. Source inspection
+does not identify the original cause or establish elimination.
+
+The local check now logs each affected declaration and each
+immediate reference carrying the unexpected dependency.
+[URMReachable](research/reports/2026-11-29-general-urm-treewidth/URMReachable.lean)
+checks the same four imported declarations before its first
+proof. Both check the existence and dependencies of
+`Program.enumerate`, `Program.enumeration`, `Program.solve` and
+`Program.solve_spec`. The [log checker](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py)
+now accepts `--program` for the prefix through that import.
+It requires 23 queries from URMProgram, the readout theorem
+and one successful import check. The self-test accepted eight
+synthetic logs and rejected 99. A separate CLI test accepted
+a complete synthetic prefix and rejected truncation and four
+single-root contaminations. These are tests of the checker.
+
+### Tape generation and storage in the unverified source
+
+Use $q$ vertices, $v=1+\lfloor\log_2 q\rfloor$ with log
+zero at zero, $H=q(q+1)/2$, and $T=2vH$. The source is the
+word restored by the width fork. Let $W$ include its free cells.
+
+* The [loader](research/reports/2026-11-29-general-urm-treewidth/URMTagLoad.lean)
+  turns the word through the right endpoint head into the
+  outer count and writes a zero left endpoint. The inner
+  count and scratch are initially empty. The tag head is
+  the seventh head. Every [event](research/reports/2026-11-29-general-urm-treewidth/URMTagEvents.lean)
+  charges its operation. A [second write](research/reports/2026-11-29-general-urm-treewidth/URMTagTransfer.lean)
+  copies a bit to two destinations. [Duplicate on return](research/reports/2026-11-29-general-urm-treewidth/URMTagDouble.lean)
+  for a copy, on the outward pass for emission. Both cost $10v$.
+* A [carry sweep](research/reports/2026-11-29-general-urm-treewidth/URMTagRipple.lean)
+  and return cost $13v+1$ including the seed and five gates
+  per bit. Only a decrement needs the extra test. One
+  [controller](research/reports/2026-11-29-general-urm-treewidth/URMTagMachine.lean)
+  copies the old count before a test. [Opening a row](research/reports/2026-11-29-general-urm-treewidth/URMTagOuter.lean)
+  takes $33v+2$, [each pair](research/reports/2026-11-29-general-urm-treewidth/URMTagInner.lean)
+  $46v+3$ and closing the row $30v+3$. Loading takes $10v$
+  and the final failure $23v+2$, even for $q=0$.
+  The [triangle](research/reports/2026-11-29-general-urm-treewidth/URMTagTriangle.lean)
+  costs
+  $$
+  P_{\rm tape}=33v+2+q(63v+5)+H(46v+3).
+  $$
+  For $S=v+9+q(30v+27)+H(20v+18)$ the previous serial
+  bill is $P_{\rm tape}+S=2T+5vq+\Delta$.
+* The [evaluator](research/reports/2026-11-29-general-urm-treewidth/URMTagDrive.lean)
+  observes at most $(2^v+1)^2$ transitions. The [path](research/reports/2026-11-29-general-urm-treewidth/URMTagTapesPeak.lean)
+  has $H+2q+1$ decisions, no short read and the same spent
+  header and tag bits as the serial supplier. Every reachable
+  prefix extends to that terminal path, with the corresponding
+  prefix of its events. A push grows the allocation only if it
+  encounters a blank. The maximum is $W+5v+T$.
+* The [bank](research/reports/2026-11-29-general-urm-treewidth/URMTagTapesLink.lean)
+  consumes this head directly. The [header wrapper](research/reports/2026-11-29-general-urm-treewidth/URMHeaderTapesLink.lean)
+  preserves failure. Adding $S$ to a successful [new receipt](research/reports/2026-11-29-general-urm-treewidth/URMDecisionTapes.lean)
+  recovers the old one. [Both directions](research/reports/2026-11-29-general-urm-treewidth/URMDecisionTagRun.lean)
+  keep the halt and $j+2N$ grouped steps, with work including
+  steps plus $S$ at most $498K+61$ under the previous hypotheses.
+* Keep six heads after handoff. Count the tag head only
+  with the consumer. With $D$ dense bits, $a$ old dense
+  source cells, a fresh destination and $E$ captured edge bits,
+  the [fourteen final heads and node register](research/reports/2026-11-29-general-urm-treewidth/URMTagTapesRetained.lean)
+  attain the maximum over the [allowed cuts](research/reports/2026-11-29-general-urm-treewidth/URMTagTapesCuts.lean)
+  on each [named input](research/reports/2026-11-29-general-urm-treewidth/URMDecisionTagPeak.lean),
+  $$
+  R_N+W+5v+T+2D+a+E+\mathbf{1}_{H>0}E .
+  $$
+  The node, row and edge projections allow independent
+  pauses. A generation pause keeps the dense and edge inputs
+  present. This is a local statement.
+
+The event list and observation horizon describe execution.
+Materializing the trace, evaluating the recursion and generating
+the width-specific control are outside this accounting. The
+route still assumes the promised input and typed dimensions,
+including address and guard widths, precision marks and query
+data. Open work includes the unit per visit, wiring and fan-out,
+other decoded fields and stacks, trial operations, grouped
+comparisons and switches, circuit construction and storage
+inside guards, filters, frame transfers and the pile consumer.
+No priority claim is made.
+
+### Finite evidence for this tranche
+
+**Eight driver programs passed on nibbles** with Python bytecode
+disabled. The runs were `urm-program-audit.py`, `urm-tag-clock-audit.py`,
+`urm-reverse-bank-audit.py`, `urm-streamed-mark-audit.py`,
+`urm-counter-tape-audit.py`, `urm-code-audit.py`,
+`urm-transition-audit.py` and [urm-tag-tapes-audit.py](research/reports/2026-11-29-general-urm-treewidth/urm-tag-tapes-audit.py).
+I checked that the 99 other programs in the driver are unchanged
+from the starting head. I did not rerun them. The Program replay
+again matched 3,212 filtered lists and 74,529 synthetic signed
+plans, including 17,760 present zero-mass answers.
+
+The new replay checked each movement, including the free sides,
+and compared tag bits with direct enumeration. It used all words
+at widths one through six with two choices of initial free side,
+plus five larger cases through 129 vertices. On these 257 inputs
+there were 128,816 pairs and 8,463,466 writes, of which 6,848,251
+reused cells. The comparison with the preceding serial replay
+gave the same pair, gate and carry-test totals for every group
+below. Work plus the saving equalled the previous generation
+charge including tag writes in each group.
+
+| Inputs | Pairs | Work | Saved | Seven heads | Fourteen heads and register |
+|---|---:|---:|---:|---:|---:|
+| 642 synthetic banks | 1,149 | 215,298 | 131,895 | 24 | No node input |
+| 20 nonempty columns without tags | 0 | 4,132 | 304 | 102 | No node input |
+| 166 normalized trees | 2,468 | 580,220 | 312,424 | 1,564 | 7,176 |
+| 13 fixtures | 88 | 17,431 | 10,010 | 78 | 463 |
+| 9 named builds | 53 | 11,596 | 6,493 | 78 | 271 |
+
+The two storage columns are maxima of per-input sums. Both
+include the vertex head with its free cells. The normalized
+trees use separately converted vertex counts and generated
+dense bits. The fixtures and builds use the width fork's
+restored word and their own dense suffix. An initial combined
+replay stopped on a harness assertion that expected omitted
+free-side arguments. The caller passes explicit empty tuples.
+The revised check counts the old source cells and requires an
+empty destination for the combined observation. The full rerun
+passed, including 26 requests compared with enumeration, four
+rejections, eleven round trips and forty probes. The bank
+switches and interpreter are shared. These checks exercise
+Python models only.
+
+### Verification status and coordinator handoff
+
+The [driver](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+passed `bash -n`. The source audit found 1,363 Lean modules
+in dependency order, 1,923 local imports and 5,113 distinct
+axiom queries. The solver reaches 1,302 modules including
+itself, with 4,891 queries. All 16 new modules and their 61
+queries plus all four modified modules are in that closure.
+No whole-word `sorry`, `sorryAx`, `admit`, `native_decide`
+or `axiom` occurred in the dossier's Lean source. These
+counts say nothing about elaboration. Python syntax, local
+links in both reports and this section, TeX delimiters and
+environments and diff whitespace were checked.
+
+I ran no Lean process and installed nothing on nibbles.
+The required 24 GiB cap exceeds half of the machine's
+32,386,536 KiB of physical memory. Available memory was
+also below 28 GiB. On bakkie the coordinator should run
+the driver from the exact PR head with the checkout's
+`lean` directory as argument under the approved 49,152 MiB
+wrapper. Retain the commit ID, plain log, exit status and
+kernel replay result. The driver creates a fresh dossier
+output directory and uses `lean --trust=0 -M 49152`.
+
+From the dossier, check the early log through URMReachable
+first. Then check the complete log.
+
+```sh
+python3 -B urm-repair-log.py --program LOG
+python3 -B urm-repair-log.py LOG
+python3 -B urm-repair-log.py --all LOG
+```
+
+Inspect the four Program results, then `sweep_eq`,
+`one_row`, `triangle_run`, `saving`, `Tapes.generate_eq`,
+`Tapes.checked`, `combined_peak`, `tapeLink_eq`, `tape_halt`,
+`tag_named` and `decision_solver`. Require a successful fresh
+build and kernel replay, no proof escapes, and only
+`propext`, `Classical.choice` and `Quot.sound`. The
+[paper source](preprints/general-urm-treewidth/paper.tex),
+[optimization report](research/reports/2026-11-29-general-urm-treewidth/README.md)
+and [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+are updated. Regeneration of the [PDF](preprints/general-urm-treewidth/paper.pdf)
+is pending with the coordinator on bakkie.
+
 ## Successor from 844aacf59df1 (math-formalize75-197)
 
 **PARTIAL. Lean UNVERIFIED.** The four reported `sorryAx`

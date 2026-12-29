@@ -6634,12 +6634,13 @@ and the saving against the preceding serial charge are
 \]
 In particular $P_{\rm tape}+S=2T+5vq+\Delta$.
 
-Induction on the inner count restores the saved outer word
-and appends exactly the row in stack order. Induction on the
+Induction on the inner count leaves the saved outer word
+unchanged and appends exactly the row in stack order. Induction on the
 outer count gives the complete reversed tag string and
 $H+2q+1$ decisions. The draft evaluator uses $(2^v+1)^2$
 as an observation limit, since $H\le q^2$ and $q<2^v$.
-No short read occurs. The bank takes the resulting head
+Every reachable prefix extends to this stop with the same
+remaining events. No short read occurs. The bank takes the resulting head
 directly. In either index direction the halt and $j+2N$
 grouped steps agree with the preceding route. Adding $S$
 to the new charge recovers the old one.
@@ -7291,6 +7292,21 @@ replay checked 972,544 pushes for 66,296 pairs. An exhaustive
 adder check through six bits covered 10,920 positive-width
 calls and both carry inputs to the zero-width bypass. Of
 393,216 writes, 393,078 reused stale cells.
+
+The seven-head replay checked each movement on 257 vertex
+words, covering every width from one to six and five larger
+boundary cases through 129 vertices. For 128,816 pairs,
+6,848,251 of 8,463,466 writes reused stale cells. The tag
+stack also agreed with direct enumeration on the 642 synthetic
+and 20 no-row cases. On the 166 trees, thirteen fixtures and
+nine builds, generation including tag writes used 580,220,
+17,431 and 11,596 units respectively. These totals save
+312,424, 10,010 and 6,493 units over the preceding serial
+generation. The fourteen heads and register peaked at
+7,176, 463 and 271 cells. This observation includes all
+cells of the vertex head, including old free cells. All
+26 requests again agreed with enumeration using the shared
+bank switches and interpreter.
 
 In a separate order check, sorting by the padded list and
 enumerating by first occurrence agreed on 3,212 lists from
