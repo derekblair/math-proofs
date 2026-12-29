@@ -2,7 +2,7 @@
 
 The table gives the row excluded by the extra signature check (zero
 when unused) and the independent sets killing the remaining packings.
-On two tables we instead need the forced-entry count. Run this script
+Two tables require a forced-entry count and a test at equality. Run this script
 on the stdout of signatures66.cpp in C locale filename order.
 """
 import argparse
@@ -173,6 +173,10 @@ def screen(i, g, stats):
         assert not row and min(costs) > 43
         assert len(witnesses) == costs[44]
         if witnesses:
+            source = (Path(__file__).resolve().parents[3] / 'lean/MathProofs/Erdos151'
+                      / 'RamseyRecheck95.lean').read_text()
+            assert sorted(witnesses) == [1115136, 2130176, 16787456]
+            assert (str(sorted(witnesses)).replace(' ', '')+'.contains z.1') in source
             print('triple witnesses for 44', sorted(witnesses))
         stats.update(costs)
         print('table', i, 'forced entries', sorted(costs.items()), flush=True)

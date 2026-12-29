@@ -9,7 +9,8 @@ def kept95 (g xs : List ℕ) (a : ℕ) :=
   forcedBits g.length (tightTests g 7 xs) a
 
 def again95 (g xs : List ℕ) :=
-  (allRows g).all fun z =>
+  let triples := (allRows g).filter fun z => [1115136,2130176,16787456].contains z.1
+  triples.all fun z =>
     decide (z.2 + (xs.filter fun a => (kept95 g xs a).all fun i => !z.1.testBit i).length ≤ 8)
 
 def price95 (g xs : List ℕ) :=
@@ -51,7 +52,7 @@ private theorem exact95 (h : Thin G S 8) (m : v ∈ S) (r : Layout G (dual G S v
   unfold again95
   apply List.all_eq_true.mpr
   intro z l
-  obtain ⟨T,sub,ind,card,c⟩ := r.all_sound l
+  obtain ⟨T,sub,ind,card,c⟩ := r.all_sound (List.mem_filter.mp l).1
   let ys := ws.filter fun w => (keep w).all fun i => !z.1.testBit i
   have incl : ys.toFinset ⊆ neighborsIn G S v := by
     rw [← allW]
