@@ -68,6 +68,7 @@ import HasseConstantSpan
 import HasseDivisionGap
 import HasseScanInterior
 import HasseUnitPacketRun
+import HasseMiddleGaps
 import HasseEventStop
 import HasseEventHalt
 import HassePairedWordRuns
@@ -2862,7 +2863,8 @@ the windows credited for individual execution. -/
 def checkUnitPass {I : Input} (row : Observed I) (w depth : ℕ) : IO Unit := do
   let start := row.state.acc.steps
   let src := fun k => read k row.state.stacks
-  unless w == DivisionGaps.width && src (slot .d) == (signed w 1).reverse &&
+  unless w == DivisionGaps.width && (src (slot .a)).isEmpty &&
+      src (slot .d) == (signed w 1).reverse &&
       src (slot .b) == signed w 1 && src (slot .c) == signed w 0 &&
       (src (slot .e)).isEmpty && (src (slot .f)).isEmpty && (src (slot .g)).isEmpty do
     throw <| IO.userError s!"unexpected unit operands at {start}"
@@ -2877,7 +2879,7 @@ def checkUnitPass {I : Input} (row : Observed I) (w depth : ℕ) : IO Unit := do
       u.acc.bins.toList.all (fun b => v.acc.hits b.1 == b.2) &&
       v.acc.bins.toList.all (fun b => u.acc.hits b.1 == b.2) &&
       decide (∀ k, dst k = read k v.stacks) &&
-      (dst (slot .d)).isEmpty && dst (slot .b) == signed w 1 &&
+      (dst (slot .a)).isEmpty && (dst (slot .d)).isEmpty && dst (slot .b) == signed w 1 &&
       dst (slot .c) == signed w 0 && (dst (slot .e)).isEmpty &&
       (dst (slot .f)).isEmpty && dst (slot .g) == signed w 1 do
     throw <| IO.userError s!"unit packets disagree at {start+len}"
@@ -2890,6 +2892,35 @@ def checkUnitPass {I : Input} (row : Observed I) (w depth : ℕ) : IO Unit := do
     rows := String.intercalate "," (x.2.runs.map fun b => s!"{b.2}*{b.1.base}") :: rows
   let words := String.intercalate " " rows.reverse
   IO.println s!"PairedUnit {start} {u.acc.steps} {counts} {words}."
+
+/-- Require a single strictly accepted packet across all periodic
+probes of this pass. The other traversal starts back at dispatch.
+No middle position is added to the individual observation windows. -/
+def checkMiddle {I : Input} (row : Observed I) (w depth : ℕ) (div : Bool) : IO Unit := do
+  let start := row.state.acc.steps
+  let stride := if div then 4*w+5 else 2*w+3
+  let d := MiddleCycle.margin
+  let n := w-2*d
+  let first := (row.seek depth (d*stride)).state
+  let some l := row.state.pc | throw <| IO.userError "missing dispatch"
+  unless decide (0 < n) && first.acc.steps == start+d*stride &&
+      first.pc.any (Segment.pairedMatch.same l) do
+    throw <| IO.userError s!"wrong middle entry from {start}"
+  let some (file,t) := MiddleCycle.discover first depth (n-1)
+    | throw <| IO.userError s!"no single affine cycle from {first.acc.steps}"
+  let xs := MiddleCycle.submission depth t
+  let some u := xs.foldl (acceptPacket pairedCode Segment.pairedMatch) (some first)
+    | throw <| IO.userError s!"middle packet rejected from {first.acc.steps}"
+  let v := (row.seek depth ((w-d)*stride)).state
+  unless t.count == n && t.ticks == n*stride && u.acc.steps == start+(w-d)*stride &&
+      u.pc.any (Segment.pairedMatch.same l) && v.pc.any (Segment.pairedMatch.same l) &&
+      u.acc.steps == v.acc.steps && u.acc.runs == v.acc.runs &&
+      u.acc.bins.toList.all (fun b => v.acc.hits b.1 == b.2) &&
+      v.acc.bins.toList.all (fun b => u.acc.hits b.1 == b.2) &&
+      u.stacks == file && decide (∀ k, read k file = read k v.stacks) do
+    throw <| IO.userError s!"middle cycle disagrees at {v.acc.steps}"
+  let body := String.intercalate "," (t.runs.map fun b => s!"{b.2}*{b.1.base}/{b.1.slope}")
+  IO.println s!"PairedMiddle {start} {first.acc.steps} {u.acc.steps} {n} {body}."
 
 /-- Start from the checkpoint preceding the first probe of this pass.
 The probe supplied only the dispatch position and register selection.
@@ -2911,6 +2942,7 @@ def firstPass {I : Input} (windows : Windows) (p : Observed I) (w depth start : 
   if sample then
     unless div do throw <| IO.userError s!"expected division at {start}"
     checkUnitPass row w depth
+  checkMiddle row w depth div
   let some r := Passage.firstRow row w low div
     | throw <| IO.userError s!"first row has nonconstant interior at {start}"
   let after := fun k => read k r.next.state.stacks

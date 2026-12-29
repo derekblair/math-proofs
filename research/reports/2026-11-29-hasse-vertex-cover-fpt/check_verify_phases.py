@@ -494,7 +494,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_column_index.py", driver["REPORT"] / "check_scan_replay.py",
                      driver["REPORT"] / "check_scan_interiors.py",
                      driver["REPORT"] / "check_unit_packets.py",
-                     driver["REPORT"] / "check_gap_partition.py",
+                     driver["REPORT"] / "check_gap_partition.py", driver["REPORT"] / "check_middle_cycles.py",
                      driver["REPORT"] / "check_step_front.py", driver["REPORT"] / "check_last_rows.py",
                      driver["REPORT"] / "check_guided.py", driver["REPORT"] / "check_first_rows.py",
                      driver["REPORT"] / "check_band_states.py", driver["REPORT"] / "check_penultimate_rows.py",
@@ -1774,6 +1774,46 @@ class ReceiptTests(TestCase):
             data[line] = " ".join(row)
             result = subprocess.run([exe], input=chr(10).join(data), text=True, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
+
+    def test_middle_cycles(self):
+        from check_affine import expand, run
+        from check_column_index import Columns
+        from check_middle_cycles import cycle, validate
+
+        # Seven rows starting with eight consumed factor bits.
+        for x in range(-8, 8):
+            for y in range(-8, 8):
+                for div in (False, True):
+                    if div and (x < 0 or y <= 0):
+                        continue
+                    c = Columns(div, 23, x, y)
+                    bands = cycle(c, 8)
+                    seq = expand([(7, bands)])
+                    lo, hi = 8*c.stride, 15*c.stride
+                    self.assertEqual(seq, [c.word(i) for i in range(lo, hi)])
+                    _, raw = run(div, c.w, x, y, dense=True)
+                    self.assertEqual(seq, expand(raw[8:15]))
+                    self.assertTrue(all(d == 0 for _, _, d in bands) or x < 0)
+        c = Columns(False, 23, -5, 3)
+        bands = cycle(c, 8)
+        self.assertEqual({d for _, _, d in bands}, {-1, 0, 1})
+        for j, (z, a, d) in enumerate(bands):
+            for change in ((z+1, a, d), (z, a+1, d), (z, a, d+1)):
+                with self.assertRaises((AssertionError, ValueError)):
+                    validate(c, 8, 7, bands[:j]+(change,)+bands[j+1:])
+
+    def test_middle_receipts(self):
+        from check_middle_cycles import predictions
+
+        lines = list(predictions(False))
+        check = driver["check_middle_cycles"]
+        check(chr(10).join(lines), full=False)
+        j = next(i for i, line in enumerate(lines) if "/-1" in line)
+        for bad in (lines[:-1], lines[::-1], lines+[lines[0]],
+                    [lines[0].replace("793*", "794*", 1), *lines[1:]],
+                    lines[:j]+[lines[j].replace("/-1", "/1", 1)]+lines[j+1:]):
+            with self.assertRaises(ValueError):
+                check(chr(10).join(bad), full=False)
 
     def test_unit_packets(self):
         from check_affine import expand, run
