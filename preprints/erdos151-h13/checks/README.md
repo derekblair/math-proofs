@@ -1448,3 +1448,14 @@ The image column counts distinct tables within each row. Combining the branches 
 The original 10,119 and 10,447 numberings at (20,46) and (19,39) now carry another proof each. For the corresponding file and witness checks run the [74-edge](#six-rows-at-74-edges) and [65-edge](#two-uses-of-the-19-vertex-family) replays as well. The same executable works for all three windows. The old cases still partition on the first mask alone.
 
 [floor128.py](floor128.py) checks the two supporting lines, the eight branches, all 6,435 sets of eight doubles, the six-double bound at a triple, and the 635 and 810 assignments with one short private group. It checks the blank budget, the ten possible choices of the last three pairs in §696 and the changes from §676 to §697. These arithmetic checks do not decide the four Lean hypotheses. See the [verification record](../../../VERIFY-179.md#tranche-91-2026-12-28) for the scope of each run.
+
+### Direct check of missed sevens
+
+For an independent check of §684 run the following in the same directory with the scratch variable from above.
+
+```sh
+c++ -std=c++17 -O3 -march=native -Wall -Wextra -pedantic signatures75.cpp -o "$scratch/signatures75"
+"$scratch/signatures75" ../../../lean/MathProofs/Erdos151/RamseyLocal75Spoke*.lean
+```
+
+[signatures75.cpp](signatures75.cpp) reads each numbered table directly from the Lean declarations. It checks the graph and enumerates independent sets in increasing vertex order. A set is maximal exactly when its closed neighborhood covers all 26 vertices. For each maximal row form the bit set of independent sevens it misses. An empty bit set would allow repetition, so the check requires every one to be nonempty. At each choice retain just the later rows whose bit sets are disjoint from the chosen one. Stop trying choices when the remaining number of rows cannot improve the best size found. This tests the maxima directly without constructing the compatibility graph of [replay74.cpp](replay74.cpp). Use [decode75.py](decode75.py) for distinctness and restoration witnesses and [cut75.py](cut75.py) for coverage.
