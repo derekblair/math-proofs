@@ -32,8 +32,9 @@ theorem passing_order :
   obtain ⟨asc,all⟩ := product_spec a f
   have values :
       (collectCodes A (fun x => gate (fields a f d x)) spec (referenceCodes a f)).value =
-        enumerate a f f.surjective A :=
-    collect_order A (fun x => gate (fields a f d x)) spec (referenceCodes a f) asc all
+        enumerate a f f.surjective A := by
+    rw [enumerate_ordered]
+    exact collect_order A (fun x => gate (fields a f d x)) spec (referenceCodes a f) asc all
   rw [← values,collect_values]
 
 include spec in

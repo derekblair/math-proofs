@@ -25,7 +25,7 @@ REPAIRS = (
     *(BITS + "Program." + name for name in (
         "instDecidableEqState", "codeKey", "codeKey_injective",
         "codeOrder", "orderedAttach", "sorted_attach",
-        "keyedAttach", "keyedAttach_spec", "enumerate_strict",
+        "keyedAttach", "keyedAttach_ordered", "keyedAttach_spec", "enumerate_ordered", "enumerate_strict",
         "enumerate", "enumeration", "mem_enumerate", "nodup_enumerate",
         "insertCodes", "joinCodes", "introduce", "join", "compile", "solve", "solve_eval", "solve_spec",
     )),

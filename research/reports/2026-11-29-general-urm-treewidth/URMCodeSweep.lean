@@ -134,8 +134,9 @@ theorem screened_eq (fit : Fintype.card (Pins a E) < 2^d) :
   obtain ⟨asc,all⟩ := product_spec a f
   have values :
       (collectCodes A (fun c => gate (fields a f d c)) spec (referenceCodes a f)).value =
-        enumerate a f f.surjective A :=
-    collect_order A (fun c => gate (fields a f d c)) spec (referenceCodes a f) asc all
+        enumerate a f f.surjective A := by
+    rw [enumerate_ordered]
+    exact collect_order A (fun c => gate (fields a f d c)) spec (referenceCodes a f) asc all
   have keep := collect_values A (fun c => gate (fields a f d c)) spec (referenceCodes a f)
   rw [values] at keep
   have h := screen_eq a f gate (referenceCodes a f) []

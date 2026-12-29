@@ -90,22 +90,38 @@ theorem sorted_attach {α : Type} [LinearOrder α] (S : Finset α) :
     simp only [Finset.mem_sort, Finset.mem_attach]
   · simp
 
-/-- The actual sort takes just an injective list key. Keep both the
-order construction and the proof at an abstract element type. -/
+/-- The executable comparison is on lists, even for a subtype of a
+function space. Supply all four arguments to sort directly. -/
 def keyedAttach {α : Type} (g : α → List ℕ) (hg : Function.Injective g)
     (S : Finset α) : List ↥S :=
-  @orderedAttach α (LinearOrder.lift' g hg) S
+  @Finset.sort ↥S S.attach (fun x y => g x.val ≤ g y.val)
+    (fun x y => inferInstanceAs (Decidable (g x.val ≤ g y.val)))
+    ⟨fun _ _ _ h k => le_trans h k⟩
+    ⟨fun _ _ h k => Subtype.ext (hg (le_antisymm h k))⟩
+    ⟨fun x y => le_total (g x.val) (g y.val)⟩
+
+/-- The lifted order is needed only to reuse the abstract sort proofs.
+The decision in the lift reduces to the same list comparison. -/
+theorem keyedAttach_ordered {α : Type} (g : α → List ℕ) (hg : Function.Injective g)
+    (S : Finset α) :
+    keyedAttach g hg S = @orderedAttach α (LinearOrder.lift' g hg) S := rfl
 
 theorem keyedAttach_spec {α : Type} (g : α → List ℕ) (hg : Function.Injective g)
     (S : Finset α) :
     let xs := keyedAttach g hg S
     xs.Pairwise (fun x y => g x.val < g y.val) ∧
       xs.Nodup ∧ (∀ i : ↥S, i ∈ xs) ∧ xs.length = S.card := by
+  rw [keyedAttach_ordered]
   letI : LinearOrder α := LinearOrder.lift' g hg
   exact ⟨(Finset.sortedLT_sort S.attach).pairwise, sorted_attach S⟩
 
 def enumerate (hf : Function.Surjective f) (S : Finset (Code (Pins a E))) : List ↥S :=
   keyedAttach (codeKey a f) (codeKey_injective a f hf) S
+
+include hf in
+theorem enumerate_ordered (S : Finset (Code (Pins a E))) :
+    enumerate a f hf S = @orderedAttach _ (codeOrder a f hf) S :=
+  keyedAttach_ordered (codeKey a f) (codeKey_injective a f hf) S
 
 include hf in
 theorem enumerate_strict (S : Finset (Code (Pins a E))) :
@@ -115,8 +131,9 @@ theorem enumerate_strict (S : Finset (Code (Pins a E))) :
 include hf in
 theorem enumeration (S : Finset (Code (Pins a E))) :
     (enumerate a f hf S).Nodup ∧ (∀ i : ↥S, i ∈ enumerate a f hf S) ∧
-    (enumerate a f hf S).length = S.card :=
-  (keyedAttach_spec (codeKey a f) (codeKey_injective a f hf) S).2
+    (enumerate a f hf S).length = S.card := by
+  rw [enumerate_ordered]
+  exact @sorted_attach _ (codeOrder a f hf) S
 
 include hf in
 theorem mem_enumerate (S : Finset (Code (Pins a E))) (i : ↥S) :
@@ -214,8 +231,10 @@ end URMForestLift.Reduction.Summary.Bits.Program
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.orderedAttach
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.sorted_attach
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.keyedAttach
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.keyedAttach_ordered
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.keyedAttach_spec
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.enumerate
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.enumerate_ordered
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.enumerate_strict
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.enumeration
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.mem_enumerate
