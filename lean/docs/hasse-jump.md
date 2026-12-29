@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 81.** The [drafts](#tranche-81-drafts) address the latest reported build failures and add exact tape recovery from Boolean decisions and a reverse counting reduction. See the [coordinator handoff](../../VERIFY-196.md#tranche-81-checks). The last completed library audit covers tranche 21. The TeX includes tranche 81 and the PDF remains at tranche 42.
+**PARTIAL and UNVERIFIED, tranche 82.** The [drafts](#tranche-82-drafts) supply the polynomial terminal rank routine and a reader for untagged binary extension counts. See the [checks and coordinator handoff](../../VERIFY-196.md#tranche-82-checks). The last completed library audit covers tranche 21. The TeX includes tranche 82 and the PDF remains at tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -1782,3 +1782,32 @@ These modules use `HasseJump.PairProjection`. Only the final complexity implicat
 | [PairProjectionReduction](../MathProofs/HasseJump/PairProjectionReduction.lean), [JumpStarCounting](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarCounting.lean) | `down` and `up` are parsimonious reductions. `equivalent` transfers FPT counting in both directions. The joint draft `JumpStar.Matrix.sharp_of_uniform` composes with the conditional consequence for the diameter-four target. |
 
 The [umbrella](../MathProofs/HasseJump.lean) imports all 24 new modules. The [full audit](../HasseJumpAudit.lean) and the corresponding [focused](../HasseJumpSolutionAudit.lean) or [joint](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) audit queue type and axiom queries for 127 new named definitions, abbreviations and theorems. The joint and full roots also exercise a three-owner chain, a cycle, odd and empty orders, and repeated owners. These commands await execution.
+
+## Tranche 82 drafts
+
+**PARTIAL and UNVERIFIED.** The [TeX](../../preprints/hasse-jump-treewidth/paper.tex) adds `sec:probe-machine` and `sec:uniform-mail`. The [verification record](../../VERIFY-196.md#tranche-82-checks) distinguishes the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-82-replays) from the pending Lean runs.
+
+### Terminal rank and bounded palettes
+
+The new modules use `HasseJump.Clique.Search.Probe.Elim` and `HasseJump.Clique.Search.Probe.Table`. The scalar machine takes the poset and the canonical lists for the terminal set and its required subset. Its running-time and output-size predicates cover all lists.
+
+| Modules | Statements |
+|---|---|
+| [ExpressionProbeElim](../MathProofs/HasseJump/ExpressionProbeElim.lean), [ExpressionProbeElimScan](../MathProofs/HasseJump/ExpressionProbeElimScan.lean), [ExpressionProbeElimTime](../MathProofs/HasseJump/ExpressionProbeElimTime.lean) | `step_iff` transports span membership through a pivot step. `scan_spec` clears all scanned coordinates. `contains_iff` and `pts_contains` give a binary membership test with zero padding, truncation and a cost bound on the fold. |
+| [ExpressionProbeTable](../MathProofs/HasseJump/ExpressionProbeTable.lean), [ExpressionProbeNames](../MathProofs/HasseJump/ExpressionProbeNames.lean), [ExpressionProbeTableRows](../MathProofs/HasseJump/ExpressionProbeTableRows.lean) | `Lists` identifies duplicate-free names with a family of tags. `clip` filters the fixed directory. `row_eq`, `check_spec` and `pts_check` connect unit and cover rows to the numerical test. |
+| [ExpressionProbeTableSeed](../MathProofs/HasseJump/ExpressionProbeTableSeed.lean), [ExpressionProbeOptions](../MathProofs/HasseJump/ExpressionProbeOptions.lean), [ExpressionProbeTickets](../MathProofs/HasseJump/ExpressionProbeTickets.lean) | `seed_spec` starts with a basis on required vertices. `LayerTable` stores a witness with its owner vacant. `choose_spec` and `grow_spec` use [advance_path](../MathProofs/HasseJump/ExpressionProbeBack.lean) for first arrivals and retain earlier witnesses. |
+| [ExpressionProbeTableSearch](../MathProofs/HasseJump/ExpressionProbeTableSearch.lean), [ExpressionProbeCapacity](../MathProofs/HasseJump/ExpressionProbeCapacity.lean), [ExpressionProbeTableResult](../MathProofs/HasseJump/ExpressionProbeTableResult.lean) | `search_layer` and `stable` give either an exit or a closed layer. `matching_le` bounds the family by the number of allowed vertices plus the minimum rank. `improve_spec` gives equality or a gain. `finish_length` and `values` read the value after exactly $n$ rounds. |
+| [ExpressionProbeTableBankTime](../MathProofs/HasseJump/ExpressionProbeTableBankTime.lean), [ExpressionProbeTableStepTime](../MathProofs/HasseJump/ExpressionProbeTableStepTime.lean), [ExpressionProbeTableTime](../MathProofs/HasseJump/ExpressionProbeTableTime.lean) | `pts_seed` charges initialization. `pts_tick` includes the scan over all candidates. `grow_size` controls every replacement independently of the predicate. `pts_search`, `pts_finish` and `pts_value` charge both iterations. |
+| [ExpressionProbeMachine](../MathProofs/HasseJump/ExpressionProbeMachine.lean) | `minimum_spec`, `pts_minimum` and `threshold` supply both scalar interfaces. `service_spec` and `pts_service` recover the least side and both test lists. `common` and `discovery` supply the shared permutation, bounded palettes and unweighted reports without an oracle hypothesis. |
+
+At undirected minimum $k$ one permutation supports at most $2L$ and $4L$ colours for $L=2^{3k+1}$. The machine counts feasible sets by size and returns the jump number and one optimal extension. Multiplicities of lists realizing a set are outside that report. Unrestricted minimum-palette discovery and polynomial generation of the earlier sparse and signed packets at each fixed palette remain open.
+
+### Untagged ordinary extension queries
+
+| Modules | Statements |
+|---|---|
+| [PairProjectionMail](../MathProofs/HasseJump/PairProjectionMail.lean), [PairProjectionCost](../MathProofs/HasseJump/PairProjectionCost.lean) | `round_trip` and `mail` preserve each tag and binary word. `request_half` uses the paired anchor list. `star_cost` charges the local pairs and original reader. `star_parameters` halves the order size and bounds the new parameter. |
+| [PairProjectionRows](../MathProofs/HasseJump/PairProjectionRows.lean), [PairProjectionPlain](../MathProofs/HasseJump/PairProjectionPlain.lean) | `questions` sends the compressed orders with their witnesses. `restore_eq` and `pts_restore` recover the tags by position. `plain_cost` charges both preparations and the restoration. The cost bound uses genuine words. |
+| [JumpStarUniform](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarUniform.lean) | `Matrix.sharp_plain` exposes the nonadaptive reduction for every `SharpW1` source in the model. `Formula.ordinary_parameters` gives $r=k+1+(2k+1)^d$ questions with $r^2+1$ deletions each at weight $k$ and width $d$. |
+
+The [umbrella](../MathProofs/HasseJump.lean) imports the 20 new library modules. The [full audit](../HasseJumpAudit.lean) queues 141 new public names and `advance_path`. The [joint audit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) includes the four projection modules and the new joint proof. The [focused audit](../HasseJumpSolutionAudit.lean) is unchanged.

@@ -1,8 +1,8 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 81 · PARTIAL and UNVERIFIED.** The [four new replays](#tranche-81-replays) check exact tape extraction, height-two decisions, private-pair recognition and two-way projection of deletion sets. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-81-drafts) and [handoff to bakkie](../../../VERIFY-196.md#tranche-81-checks). The last completed library audit covers tranche 21. The [TeX](../../../preprints/hasse-jump-treewidth/paper.tex) includes tranche 81. The [PDF](../../../preprints/hasse-jump-treewidth/paper.pdf) remains the 56-page tranche 42 render.
+**Tranche 82 · PARTIAL and UNVERIFIED.** The [new replays](#tranche-82-replays) exercise binary elimination, terminal rank search, expression discovery and ordinary extension queries. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-82-drafts) and [handoff to bakkie](../../../VERIFY-196.md#tranche-82-checks). The last completed library audit covers tranche 21. The [TeX](../../../preprints/hasse-jump-treewidth/paper.tex) includes tranche 82. The [PDF](../../../preprints/hasse-jump-treewidth/paper.pdf) remains the 56-page tranche 42 render.
 
-The [joint audit](JumpStarAudit.lean) uses PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. Compile the 27 joint proof modules before the audit, inserting [JumpStarDistinct](JumpStarDistinct.lean) immediately after [JumpStarCalls](JumpStarCalls.lean) in the tranche 73 order. The original research note and earlier verification records below describe their respective stages.
+The [joint audit](JumpStarAudit.lean) uses PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. Follow the [joint plan](check_jump_star.py) for the order of all 28 proofs. [JumpStarUniform](JumpStarUniform.lean) follows `JumpStarResidueCost` immediately before the audit. The original research note and earlier verification records below describe their respective stages.
 
 **Draft research handoff.** For the jump number of an arbitrary poset with Hasse treewidth $t$, we give a deterministic $2^{O(t\log(t+2))}\operatorname{poly}(n)$ algorithm that outputs an optimal extension. In contrast, even on **height-two** posets, counting optimal extensions is #W[1]-hard under deterministic FPT Turing reductions, with a known optimum and a supplied Hasse modulator to a forest whose components have diameter at most five. The optimization and counting proofs below are written; the supplied Lean files check named structural lemmas, not whole complexity theorems.
 
@@ -1108,3 +1108,23 @@ python3 -B check_jump_audits.py
 | [Deletion to stars](jump_pair_stars_replay.py) | All 573 cross DAGs through four owners and 140,661 subsets of copies give 131,439 promised projections. All 4,474 labelled orders through five vertices and 139,063 subsets give 115,073 valid lifts. Controls include a mixed centre, an alternating path, a square with private leaves and different orientations on separate stars. |
 
 The incidence test compares the decoded graphs with a permutation minimum. The star test computes covers before vertex deletion and allows an unpaired deletion list on the larger order. Each of the 573 accepted orders corresponds to one of the 573 cross DAGs. The [joint helper](check_jump_star.py) requires the local Git object for PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. The [three-audit preflight](check_jump_audits.py) reads source text without invoking Lean.
+
+## Tranche 82 replays
+
+**PARTIAL and UNVERIFIED.** Run these commands from this directory with assertions enabled. The offline checks require the pinned PR #194 Git object. Neither command with the `check_` prefix invokes Lean in this mode.
+
+```bash
+python3 -B -u jump_probe_table_replay.py
+python3 -B -u jump_probe_machine_replay.py
+python3 -B -u jump_uniform_mail_replay.py
+python3 -B check_jump_star.py
+python3 -B check_jump_audits.py
+```
+
+| Replay | Domain and checks |
+|---|---|
+| [Binary rows and exchange table](jump_probe_table_replay.py) | Enumerate XOR sums independently for 5,054 membership tests. Compare the computed optimum with all admissible sides in 5,422 splits of the 76 simple graphs through four vertices and 320 seeded splits through nine vertices. Four paths reach exchange depth 13. Check storage for 48 malformed inputs with arbitrary predicates. |
+| [Discovery from scalar values](jump_probe_machine_replay.py) | Use the exchange table for exclusion queries and for both sets of masked column prefixes. On all 4,474 labelled orders through five vertices the padded walks request 150,220 triples. Compare 25,888 distinct triples with an independent certificate routine. Check the order, splits and both interpreted tapes for every input. Another 12 paths and separated matchings through nine vertices give 24 tapes. The cache is for replay speed only. |
+| [Plain star queries](jump_uniform_mail_replay.py) | Compare ordinary permutations with a last-vertex dynamic program on the full lift. Restore the binary transcript for 375 generated batches with 522 queries, 102 duplicates and 24 empty orders. Test missing, surplus and reordered replies, a valid single-copy deletion and an instance where counting after deletion gives two instead of three. The 12 formula cases check parameter arithmetic only. |
+
+The [joint plan](check_jump_star.py) includes 196 local, 30 companion and 28 joint imports. The [audit walk](check_jump_audits.py) checks 1,177 distinct sources including the three roots. These counts describe source coverage. See the [verification record](../../../VERIFY-196.md#tranche-82-checks) for the pending builds, axiom sweeps and kernel checks.
