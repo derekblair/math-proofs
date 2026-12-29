@@ -393,26 +393,27 @@ The next bakkie batch `verify-20261228a` at `ab15343643e6`
 exited 1. It reported `sorryAx` on all four queries
 `enumerate`, `enumeration`, `solve` and `solve_spec`. The
 [program](URMProgram.lean) was unchanged at `686b8e345ff8`.
-It now constructs and proves the sort under the *same*
-abstract linear order, specializing both explicitly to
-`codeOrder`. This avoids a second choice of relation where
-the code type also has a pointwise order. The five consumers
-use membership and uniqueness lemmas. The compiled insert and
-join branches both use these enumerations. The table, probe
-and readout take the same explicit state equality decision.
-The comparison key is now the list of padded array entries
-in slot and occurrence order. Equal lists imply equal arrays
-and then equal codes. Lifting the order directly from lists
-avoids any intermediate order on functions. After the four
-queries, the module asks Lean for their dependencies and
-raises an error on any nonstandard one. The [log checker](urm-repair-log.py)
-also checks the key, both branch constructors, table and probe.
-The guard now reports every affected declaration and the
-immediate references carrying each unexpected dependency.
-[URMReachable](URMReachable.lean) repeats the four checks
-on the imported object. Use `--program` on the build log
-through that module to inspect these results before the long
-solver build finishes.
+The current source defines `keyedAttach` for any type with
+an injective list key. It constructs the order and proves
+strict increase, coverage, uniqueness and length before
+specializing to codes. The key lists the padded array entries
+in slot and occurrence order. Every occurrence has a preimage,
+so even a layout with repetitions separates distinct codes.
+`enumerate` and `enumeration` now take the key construction
+directly. Its order agrees by definition with `codeOrder`.
+Insert and join both depend on this enumeration, so an
+unexpected dependency can travel through the compiled plan
+to both solver queries.
+
+The [root operation](URMReadout.lean) and its proof now use
+an arbitrary key type with decidable equality. Both `solve`
+and `solve_spec` pass the same state equality decision to the
+generic definitions. The [program](URMProgram.lean) checks the
+four kernel declarations synchronously and reports immediate
+references carrying each unexpected dependency.
+[URMReachable](URMReachable.lean) repeats the checks on import.
+The [log checker](urm-repair-log.py) with `--program` requires
+29 reports, including the generic helpers, plus the import check.
 The cause and the repair remain **UNVERIFIED** pending a
 fresh build and axiom log. The coordinator PDF rebuild is
 also pending on bakkie.
@@ -2888,6 +2889,45 @@ This local calculation excludes the external event log, evaluator
 recursion and construction of the width-specific control.
 Global peak space and full bit time remain open.
 
+### Sharing the header input with the bank (PARTIAL, Lean UNVERIFIED)
+
+The [controller](URMDirectFineReads.lean) consumes zero to
+three bits on a successful move. Its existing charge pays
+two units per bit. Split a valid run at any pause, even
+after it has stopped. If the outline $y$ splits as $a_1a_2$
+at that pause, the [input head](URMDirectFineInput.lean) has
+live side $a_2d$ and free side $a_1^{\rm rev}l'$ for dense
+suffix $d$ and initial free side $l'$. The two portions of
+the run pay separately for moving $a_1$ and $a_2$.
+
+The [allocator](URMHeaderHandoff.lean) turns the reversed
+outline onto the consumed tree cells in forward order.
+Write $X,Y$ for the lengths of the named tree and outline.
+The turn leaves $l'$ by dropping $Y$ cells from the front
+of the old free side, or all of it if it is shorter. Thus
+the [named scan](URMHeaderHandoffNamed.lean) delivers $d$
+with a free side of length $Z=\max(X+b+q+1+f,Y)$.
+The bank's first turn reads only the live side. Carrying
+those cells through the link preserves its output and cost.
+
+The [setup maximum](URMHeaderShared.lean) $F_*$ already
+includes $W$ and $D+Z$. Keep all other setup files during
+admission. The [combined cuts](URMHeaderBankCuts.lean)
+include the tally and edge capture during setup, a moving
+input head during the scan, then the fourteen heads with
+the node register. The [last cut](URMDecisionSharedPeak.lean)
+attains their maximum
+$$
+F_*+J_*,\qquad J_*=R_N+5v+T+D+E+\mathbf{1}_{H>0}E.
+$$
+The bank needs one further dense copy. The [space bound](URMDecisionSharedRoom.lean)
+including preorder registers and column allowances is
+$10K+13+f+h+u+g$ under the earlier size, allocation, file
+and tag bounds. [Both walks](URMDecisionTagRun.lean)
+carry this estimate alongside the older sum over a larger
+set of observations. Other controller stacks, clients
+and circuit interiors still need separate bounds.
+
 ### Selector actions and storage inside a solve (PARTIAL, Lean UNVERIFIED)
 
 Return to the file notation, with $m$ edges, bank length $A=md$,
@@ -3077,6 +3117,26 @@ The fourteen heads with the node register peaked at 7,176,
 463 and 271 cells. These maxima include the vertex head and
 its free cells. All 26 requests agreed with enumeration
 using the shared switches and interpreter.
+
+The [controller replay](urm-fine-audit.py) checked both
+the consumed prefix and its cost on 621,000 synthetic steps.
+The [handoff replay](urm-header-bank-audit.py) retained
+the actual free cells from the allocator. It compared the
+result and bank work against an independent copy of the
+same input with an empty free side. The joint peaks include
+the node register and exclude the extra register allowances.
+
+| Inputs | Outline bits read | Turns needing more cells | Setup peak | Joint peak |
+|---|---:|---:|---:|---:|
+| 166 normalized trees | 15,184 | 51 | 3,598 | 8,164 |
+| 13 fixtures | 726 | 2 | 413 | 723 |
+| 9 named builds | 388 | 1 | 250 | 448 |
+
+All 26 named requests agreed with enumeration, with four
+rejections and eleven round trips. The switches and interpreter
+are shared. A [size check](urm-shared-room-audit.py) covered
+65,610 tuples split equally among growth, exact fit and
+unused cells after the turn.
 
 The [settlement replay](urm-settlement-audit.py) exercised 837
 double joins and 4,185 closes. It compared five transfers per

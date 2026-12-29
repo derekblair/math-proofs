@@ -148,6 +148,9 @@ A second implementation moves the counts and endpoints
 one bit at a time. It uses a single scratch tape for copying,
 addition and output. Its storage analysis follows fourteen
 heads, including the spent vertex word, and the node register.
+A further draft joins this observation to the setup peak.
+It follows the dense source through every pause of the
+slotted controller and counts each reused head once.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
 $2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
@@ -740,9 +743,12 @@ the cardinality of the set. List the padded array entries in
 slot order followed by occurrence order. Equality of two such
 lists gives equality on all slots and on every occurrence,
 since the occurrence map is surjective. Lift the lexicographic
-order directly along this injective key. Specialize both the
-sort and its specification to that order, independently of
-the pointwise order on functions.
+order directly along this injective key. For an arbitrary
+finite set with such a key the sorted list has strictly
+increasing keys. Indeed the attached elements are distinct
+and the lifted order compares their key lists. Specializing
+this construction to codes fixes their order even when a
+surjection repeats an occurrence.
 
 At introduction retain the old row for the inactive choice. For
 the active choice use the previous occurrence pins and active bag
@@ -1593,7 +1599,10 @@ with that result as continuation. Induction therefore permits
 aggregation at every node. Taking the continuation $(0,1)$ only at
 the all-inactive empty-forest key gives absence exactly when no history
 ends there. Otherwise it gives the attained maximum and the signed
-sum over all histories at that maximum.
+sum over all histories at that maximum. The draft defines
+this root operation for an arbitrary key type with decidable
+equality. Instantiating it with numbered states uses the same
+decision for the table and its final probe.
 
 \paragraph{Optimum and size histogram (unverified Lean draft).}
 Assume a valid supplied decomposition and that every required edge
@@ -6664,6 +6673,66 @@ materialization, the evaluator's recursion, implementation
 of the fixed-width control and the storage of other solver
 components lie outside this local account.
 
+\paragraph{Reusing the dense source through admission (unverified Lean draft).}
+Let $y$ be the slotted outline of length $Y$ and $d$ the
+dense string of length $D$. After the named tree is read,
+the input head holds $d$ with free side $l$ of length
+$X+b+q+1+f$. Turning the reversed outline onto it gives
+$yd$ with free side $l'$ obtained by dropping the first
+$Y$ cells of $l$, or all cells if there are fewer.
+
+Each successful controller transition removes a prefix
+of at most three bits. Its charge covers two units per bit
+removed. The three-bit case reads the kind and direction
+of a unary node. Tag and endpoint steps read at most one
+bit each, and returns leave the input unchanged. Split a
+successful path at any pause. If the two pieces consume
+$a_1$ and $a_2$, then $yd=a_1a_2d$, so $y=a_1a_2$.
+The first part pays for moving $a_1$ to the free side,
+and the remaining charge pays for moving $a_2$. The head at
+the pause has live side $a_2d$ and free side $a_1^{\rm rev}l'$.
+It has the same extent throughout. The bank receives $d$
+with free side $y^{\rm rev}l'$ of length
+$Z=\max(X+b+q+1+f,Y)$. Its first turn reads only $d$.
+Keeping the free side therefore preserves the linked program
+and its receipt.
+
+Write $F_*$ for the attained setup peak in tape cells before
+adding register allowances. It already includes the vertex
+head of extent $W$ and the dense head of extent $D+Z$.
+The other files occupy
+\[
+ F_0=Y+\max(g,rP)+P+3b+\max(u,v)+3v .
+\]
+Thus $F_*=F_0+W+D+Z$. During setup, allow independent
+observations of the tally and the captured edge tape. During
+the outline scan keep the other files and the completed capture.
+These observations use at most $F_*+R_N+E$. After handoff
+retain $F_0$ with the fourteen heads and node register above,
+taking $a=Z$. Their final values attain the maximum over all
+three phases,
+\[
+ F_*+J_*,\qquad
+ J_*=R_N+5v+T+D+E+\mathbf{1}_{H>0}E .
+\]
+In particular only one further copy of the dense string is needed.
+
+Keep the earlier column allowances $C_*=2v+1+10v+w+p+2A$.
+The exact comparison with the preceding budgets is
+\[
+ J_*+C_*+D+v+2+\mathbf{1}_{H=0}E
+   = R_N+2E+2v+1+R'_b .
+\]
+Suppose $L+b$, the allocation cost $X+G+J+Y$ and the
+preorder file allowance $F$ each fit $K$, and $R'_b\le2K$.
+The setup estimate including preorder registers gives
+$L+4b+6(q+1)+3K+f+h+u+g$. Add $J_*+C_*$ and use
+$R_N+2E+2v+1\le4L+7$ and $6q\le D$ from the diagonal records.
+Since $5L+4b\le5K$, the sum is at most
+$10K+13+f+h+u+g$. This bound covers the indicated files and
+allowances on either index walk. The controller's other
+stacks, client storage and circuit interiors are separate.
+
 The retained-table observation still takes supplied tables.
 The single-file route assumes correctly encoded fields and
 typed dimensions. The earlier linkers still take $N$.
@@ -7307,6 +7376,18 @@ generation. The fourteen heads and register peaked at
 cells of the vertex head, including old free cells. All
 26 requests again agreed with enumeration using the shared
 bank switches and interpreter.
+
+The controller replay checked the input charge on 621,000
+transitions across 9,252 synthetic cases. A separate replay
+kept the allocator's actual free side through admission. It
+compared the output and bank operations with a run using an
+empty free side. On 166 normalized trees, thirteen fixtures
+and nine named builds the joint peaks were 8,164, 723 and
+448 cells respectively, including the node register. The
+outline outgrew the available cells in 51, two and one cases
+respectively. All 26 requests agreed with enumeration.
+A separate arithmetic check covered 65,610 size tuples,
+including synthetic sizes outside the graph domain.
 
 In a separate order check, sorting by the padded list and
 enumerating by first occurrence agreed on 3,212 lists from

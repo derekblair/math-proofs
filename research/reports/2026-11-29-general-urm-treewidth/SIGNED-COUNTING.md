@@ -87,21 +87,22 @@ definitions as well as their specifications.
 At `ab15343643e6`, bakkie batch `verify-20261228a` exited 1
 and reported `sorryAx` on all four of `enumerate`, `enumeration`,
 `solve` and `solve_spec`. Their source was unchanged at
-`686b8e345ff8`. The revised [definitions](URMProgram.lean)
-now specialize the generic sort and its specification together,
-fixing the order before the type becomes a function. The insert
-and join branches use this enumeration. Table construction,
-the root probe and readout now name the same equality decision
-explicitly. The comparison key now lists the padded entries
-directly. This key is injective by the surjectivity of the
-occurrence map and coverage of every bag slot. The module
-checks the four actual dependency sets at elaboration and
-raises an error on any nonstandard member. The [log checks](urm-repair-log.py)
-also require the intervening definitions. A failure now lists
-the immediate references carrying the unexpected dependency.
-[The next module](URMReachable.lean) repeats the four checks
-on import. The log checker can inspect the prefix through this
-module with `--program`. A fresh build and axiom log are
+`686b8e345ff8`. The current [program](URMProgram.lean)
+uses `keyedAttach` on the injective key of padded entries.
+The generic theorem gives strict increase of these lists,
+membership, uniqueness and length for the same sort.
+The application to codes permits repeated occurrences in a
+surjective layout. Both insertion and join feed the compiled
+plan, so one dependency at this sort could reach both solver
+queries. The [readout](URMReadout.lean) now takes an arbitrary
+key with decidable equality. The two solver declarations
+instantiate it with the same decision for grouping and probing.
+The program checks the four declarations in the kernel
+environment with asynchronous elaboration disabled, tracing any
+unexpected dependency to the immediate references that carry it.
+[URMReachable](URMReachable.lean) repeats the checks on import.
+The [log checker](urm-repair-log.py) now requires 29 reports
+and the import check in `--program` mode. A fresh build and axiom log are
 needed to tell whether the change resolves the failure.
 Lean remains **UNVERIFIED** and PDF regeneration is pending
 with the coordinator on bakkie.
@@ -5027,6 +5028,44 @@ The event record and evaluation horizon serve to observe
 the machine. This bound excludes storing the record,
 recursion of the evaluator and generating the fixed control.
 
+### One dense source through admission (PARTIAL, Lean UNVERIFIED)
+
+Each [successful move](URMDirectFineReads.lean) of the expanded
+controller removes a prefix of at most three bits. A unary
+node accounts for the three-bit case. The charge covers two
+units per bit, separately before and after [any pause](URMDirectFineInput.lean).
+For outline $y=a_1a_2$ and suffix $d$, the input at that pause
+is $a_2d$ with free side $a_1^{\rm rev}l'$. Here $l'$ is
+what remains when the [turn](URMHeaderHandoff.lean) writes
+$y$ over the vacated cells of the tree and headers.
+At handoff the free side is $y^{\rm rev}l'$. With $X$ tree
+bits and $Y$ outline bits, its length is
+$Z=\max(X+b+q+1+f,Y)$. Substitution in the [named link](URMHeaderHandoffNamed.lean)
+preserves the result and work because the dense turn reads
+only the live bits and uses a fresh destination.
+
+For pending depth $r$ and record width $P$, the [setup files](URMHeaderShared.lean)
+reach
+$$
+F_*=Y+\max(g,rP)+P+3b+\max(u,v)+3v+W+D+Z.
+$$
+The [first two phases](URMHeaderBankCuts.lean) add at most
+$R_N+E$ for the independent tally and capture. In the last
+phase substitute $a=Z$ in the fourteen-head calculation and
+count $W+D+Z$ just once. The [attained peak](URMDecisionSharedPeak.lean)
+is $F_*+J_*$ with $J_*=R_N+5v+T+D+E+\mathbf{1}_{H>0}E$.
+Put $C_*=2v+1+10v+w+p+2A$ and $R'_b=R_b-T+16v+2$.
+The [comparison](URMDecisionSharedRoom.lean) is exact,
+$$
+J_*+C_*+D+v+2+\mathbf{1}_{H=0}E=R_N+2E+2v+1+R'_b.
+$$
+Use $R_N+2E+2v+1\le4L+7$, $6q\le D$ from the diagonal
+records and $R'_b\le2K$. If $L+b$, the allocation cost
+and preorder file bound each fit $K$, including preorder
+registers and $C_*$ gives at most $10K+13+f+h+u+g$.
+This is a local observation in [both directions](URMDecisionTagRun.lean).
+It leaves the earlier estimates for other stages in place.
+
 The sweep still uses supplied tables. Direct production assumes
 typed dimensions and layouts. The new encoding requires correctly
 formed unary fields, separate weight-width marks and query data.
@@ -5295,6 +5334,20 @@ total generation costs and maximum cell counts.
 All 26 requests agreed with enumeration, including four
 rejections and eleven round trips. The bank switches and
 the interpreter are shared with the preceding replay.
+
+The [expanded controller](urm-fine-audit.py) read zero,
+one, two or three bits on 347,292, 208,944, 64,620 and 144
+steps respectively over 9,252 synthetic runs. The [physical
+handoff](urm-header-bank-audit.py) checked both sides of the
+source on every step. Across 166 normalized trees, thirteen
+fixtures and nine named builds, the joint maxima were 8,164,
+723 and 448 cells. These include the node register, excluding
+preorder registers and $C_*$. The outline needed new cells
+in 51, two and one cases respectively. All 26 requests agreed
+with enumeration, including four rejections and eleven round
+trips. The [budget check](urm-shared-room-audit.py) covered
+65,610 size tuples including 972 synthetic cases with an edge
+column but no tags, where the second edge copy is unused.
 
 The [head replay](urm-reload-audit.py) exercised 5,760 synthetic
 forks and 66,382 producer forks on 570 sources. The latter used
