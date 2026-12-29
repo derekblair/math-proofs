@@ -31,6 +31,18 @@ def packet (d : ℕ) : Head → List Bool
     bits (x.1,y.1)
   | _ => []
 
+/-- At every edge dispatch the extra writes are exactly the
+name bits already sent to the reversed outline. This identity
+specifies the shared data. It does not schedule fan-out wires. -/
+theorem shared (r : Bank b d) (xs f dst : List Bool) (s : Head) (p w : ℕ) :
+    let h : Head := ⟨true::true::xs,f⟩
+    let v : Cursor b d := ⟨some r,h,dst,s,p⟩
+    ∃ rest, (cycle b d (encode v w)).out = (packet d h).reverse ++ rest := by
+  intro h v
+  rw [cycle_eq]
+  simp only [v,h,encode,step,packet,send_eq,bits,List.reverse_append,List.append_assoc]
+  exact ⟨_,rfl⟩
+
 def events : ℕ → Cursor b d → List Bool
   | 0, _ => []
   | i+1, v => packet d v.input ++ events i (step v)
@@ -71,3 +83,4 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.All
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.Endpoints.events_add
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.Endpoints.events_prefix
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.Endpoints.stream_le
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.Endpoints.shared

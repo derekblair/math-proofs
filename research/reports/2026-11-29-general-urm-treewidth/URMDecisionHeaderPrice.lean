@@ -36,6 +36,7 @@ theorem header_eq (valid : td.RootValid G t) (B : ℕ) (a : Input V)
   simp only [headerWalk,Spool.Direct.Header.linked_named valid B a Q D,through,add_assoc]
 
 
+/-- Each vertex has a diagonal dense record of at least six bits. -/
 theorem vertices_six (B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 V)) :
     td.nodeCount+6*Fintype.card V ≤ (Allocation.namedInput B td a Q D).length := by
   have nodes := tree_lower (Allocation.named td)
