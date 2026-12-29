@@ -2433,6 +2433,25 @@ class ReceiptTests(TestCase):
             with self.assertRaises(AssertionError):
                 retain(broken, selected)
 
+    def test_probe_advance(self):
+        from check_probe_resume import advances
+        check = driver["check_probe_advance"]
+        for full in (False, True):
+            lines = list(advances(full))
+            check("\n".join(lines), full=full)
+            self.assertTrue(lines[0].endswith(" 990145178717477 41179002121433421 6780."))
+            self.assertTrue(lines[2].endswith(" 4717696281875550 44906553224591494 6778."))
+            if full:
+                self.assertTrue(lines[5].endswith(" 4717696281875550 50031974567903446 72973."))
+            for field in range(1, 7):
+                changed = lines[0].rstrip(".").split()
+                changed[field] = str(int(changed[field])+1)
+                with self.assertRaises(ValueError):
+                    check("\n".join([" ".join(changed)+".", *lines[1:]]), full=full)
+            for bad in (lines[1:], lines+[lines[-1]], lines[::-1]):
+                with self.assertRaises(ValueError):
+                    check("\n".join(bad), full=full)
+
     def test_gap_borders(self):
         from itertools import product
         from check_probe_replay import bracketed

@@ -39,6 +39,19 @@ def price(n):
     return pairs+v*(3*base+6*d)+t*(base+v*(211-9*u))+d*(t*(t+1)//2)
 
 
+def advances(full):
+    """Predict the three global schedules from the independent address cuts."""
+    for terms, (gaps, old, _) in zip((2, 49), BASES[6], strict=True):
+        delta = 0
+        for k in (7, 8, 9):
+            a, b, *_ = address(LATER[k-1])
+            delta += b-a
+            assert delta == price(k)-price(6)
+            yield f"PairedProbeAdvance {terms} {k} {b} {delta} {old+delta} {gaps-(k-6)}."
+        if not full:
+            break
+
+
 def direct(clock):
     """Invert the floor-rounded cuts using the clock alone."""
     origin = W*W//3 + W//5 + 1

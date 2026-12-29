@@ -73,6 +73,7 @@ import HasseFinalLedger
 import HasseProbeCuts
 import HasseProbeInverse
 import HasseProbeResume
+import HasseSampleWindows
 import HasseOrderedSelection
 import HasseUnitPacketRun
 import HasseMiddleProbes
@@ -2948,6 +2949,33 @@ def reportFinalBatches (I : Input) (depth : ℕ) (keys : List ℕ)
       throw <| IO.userError s!"inconsistent final division prefix {n}"
     IO.println s!"PairedFinalBatch {n} {size} {kept.length} {Issued.volume kept}."
 
+open DivisionGaps.ProbeBatch in
+/-- Recompute the global intervals after the first two samples.
+These comparisons concern the schedule. Only a native log can
+supply the observation for each new slice. -/
+def reportProbeAdvance (terms stop : ℕ) (issued : Issued.Ranges) : IO Unit := do
+  let finalCuts := if terms == 49 then DivisionGaps.FinalScan.submitted 4 else []
+  let prior := issued ++ DivisionGaps.windows 49 ++ finalCuts ++ DivisionGaps.ProbeBatch.schedule (later 6)
+  let some before := Issued.count stop prior
+    | throw <| IO.userError "invalid probe restart windows"
+  let old := Issued.gaps stop prior
+  unless fresh stop prior 6 9 && !(fresh stop prior 5 7) do
+    throw <| IO.userError "incorrect boundary between samples 1 and 2"
+  for k in [7,8,9] do
+    let ps := segment 6 k
+    let next := prior ++ DivisionGaps.ProbeBatch.schedule ps
+    let some after := Issued.count stop next
+      | throw <| IO.userError "invalid extended probe schedule"
+    let kept := Issued.gaps stop next
+    let selected := ranges ps
+    let delta := DivisionGaps.ProbeBatch.price k-DivisionGaps.ProbeBatch.price 6
+    unless after == before+delta && delta == Issued.volume selected &&
+        kept.length+(k-6) == old.length &&
+        kept == old.filter (fun r => !Issued.selectedGap selected r) &&
+        !(fresh stop next (k-1) k) && fresh stop next k 9 do
+      throw <| IO.userError s!"sample 2 schedule disagrees at {k}"
+    IO.println s!"PairedProbeAdvance {terms} {k} {cutoff ps} {delta} {after} {kept.length}."
+
 /-- Use the external prefix only to specify which gaps to measure.
 The first traversal supplies the alphabet. The new cursor starts
 at the header with no predicted counts or intermediate files. -/
@@ -3002,6 +3030,7 @@ def reportFrequencies {I : Input} (p : Observed I) (terms depth : ℕ)
       throw <| IO.userError s!"gap runs disagree with frequencies at {a}"
     IO.println s!"PairedGapRuns {terms} {a} {b} {r.count} {first} {finalWord}."
   reportUnitSlices I terms depth keys changes rows
+  reportProbeAdvance terms stop schedule
   if terms == 49 then reportFinalBatches I depth keys changes rows
 
 /-- Independently return to the same stop from the header. Issue all
