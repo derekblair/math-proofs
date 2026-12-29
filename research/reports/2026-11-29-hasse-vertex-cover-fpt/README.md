@@ -206,10 +206,11 @@ claimed.
 
 ## Formalization status
 
-**Tranche 87 is PARTIAL, UNVERIFIED.** [Four further division gaps](#word-counts-in-every-gap)
-bring the empty-input total to 18,929,441,536,161,075 distinct
-positions with 73,015 gaps. Grouped replay counted each action word
-in every gap. A proposed [common bound](HasseCommonTime.lean)
+**Tranche 88 is PARTIAL, UNVERIFIED.** [Four more division gaps](#action-runs-in-every-gap)
+bring the empty-input total to 20,560,341,256,746,010 distinct
+positions with 73,011 gaps. Grouped replay counted maximal runs in
+each gap. In 226 gaps the action word changes exactly once.
+A proposed [common bound](HasseCommonTime.lean)
 relates both named machines to the executable count. Full Lean
 verification and individual observation through halt remain open.
 The coordinator's
@@ -2899,6 +2900,44 @@ of 793 in all 196 probe interiors given alignment and acceptance.
 Grouped counts add no individual observations and do not determine
 the order of different words within a gap. The [verification record](../../../VERIFY-187.md#tranche-87-word-counts-in-every-gap)
 gives the schedule, hashes and pending bakkie checks.
+
+## Action runs in every gap
+
+**Tranche 88 is PARTIAL, UNVERIFIED.** The [bit checker](check_div_gap.c)
+tested both source bits at 1,630,899,720,584,935 new positions on
+empty input. It starts with calculated tape states and shares control
+and height updates within each slice. The first probes in samples
+20 and 22 fall in the final rewind, those in 21 and 23 in the
+comparison. The [combined audit](check_gap_partition.py) checked
+768 slices. The next of the 25 remaining first probes is sample 24.
+
+| Empty input | Two terms | First halt |
+| --- | ---: | ---: |
+| Distinct positions checked | 20,560,341,125,283,235 | 20,560,341,256,746,010 |
+| Maximal gaps remaining | 6,812 | 73,011 |
+| One run | 2,403 | 40,943 |
+| Two runs | 6 | 226 |
+| Three or more runs | 4,403 | 31,842 |
+
+The [grouped calculation](check_gap_runs.py) counts a run from the
+first word of each gap even if the same word occurs just before it.
+Inside each arithmetic pass, [bit changes](check_column_runs.py) in
+complete rows and digit cuts in partial rows give the result.
+The middle rows also agree with the affine cycle. Restoring the
+windows recovers the complete pass count. [Outside the passes](check_outside_order.py)
+a fresh traversal matched the index in order on all 17,546 gaps,
+including cuts between a loop test and its body. Both methods use
+the same tape interpreter.
+
+The [proposed Lean sweep](HasseGapRuns.lean) uses [two checkpoints](HasseCheckpointRuns.lean)
+per gap. The 226 gaps with [exactly two runs](HasseTwoRuns.lean)
+span 267,648,469,093,017,795 positions. The endpoint words and their
+frequencies determine the sequence in each such gap. A [unit division](HasseUnitRuns.lean)
+would have 13 runs per successful row, including the failed dispatch
+in the final run. The [comparison with bit tests](HasseDivisionSurvey.lean)
+covers the 32 slices of each first probe. Grouped replay gives no
+additional individual observations. See the [verification record](../../../VERIFY-187.md#tranche-88-action-runs-in-every-gap)
+for assumptions, measurements and the pending bakkie checks.
 
 ## Near-optimal jump score histograms
 
