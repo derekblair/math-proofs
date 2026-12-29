@@ -3,6 +3,7 @@
 The last step assumes the strengthened floor at 25/66. This script
 checks arithmetic and scalar counts, not the graph covers.
 """
+from ast import literal_eval
 from itertools import combinations_with_replacement, product
 from math import comb
 from pathlib import Path
@@ -97,7 +98,24 @@ def census(bonus):
     assert 7*12-2*(34-10)-3-1 == lower(9, 10) == 32
     assert blank == 7 and 10-blank == 3 and 3+(5-1) > 3+3
     assert 7*12-2*(34-11)-3 < lower(bonus, 12) == 36
+    saturated = {z for z in old-removed if z[0]+z[2] == 46
+                 and 2*z[0]+z[1]+z[2] >= 73}
+    assert saturated == {(3, 24, 43), (4, 23, 42), (5, 22, 41), (4, 24, 42)}
     print('130 edges', len(old), 'removed', sorted(removed), 'retained', len(old-removed))
+
+
+def endpoint():
+    # Follow endpoint_gain.py through the incidence restriction in §743.
+    # The exclusions here use §§744–747 and the separate placement tests.
+    source = Path(__file__).resolve().parents[3]/'lean/MathProofs/Erdos151/RamseyEndpointLists.lean'
+    rows = literal_eval(source.read_text().split('def at131 : List Counts :=')[1]
+                        .split('def at132')[0].strip())
+    source_list = {(t, p, s) for t, p, s in rows if t < 6 and s >= 40}
+    previous = source_list - {(4, 23, 40), (4, 24, 40)}
+    removed = {z for z in previous if z[0] == 4}
+    assert removed == {(4, p, 40) for p in (20, 21, 22)}
+    assert len(source_list) == 22 and len(previous) == 20 and len(previous-removed) == 17
+    print('131 edges', len(previous), 'removed', sorted(removed), 'retained', len(previous-removed))
 
 
 if __name__ == '__main__':
@@ -105,3 +123,4 @@ if __name__ == '__main__':
         raise SystemExit('checks require assertions')
     prices()
     census(pairs())
+    endpoint()

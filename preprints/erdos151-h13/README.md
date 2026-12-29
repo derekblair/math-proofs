@@ -1,10 +1,16 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 378 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 389 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 94 · PARTIAL · Lean UNVERIFIED.** The [incidence bound](../../lean/MathProofs/Erdos151/RamseyForty94.lean) now applies to every passing long layer. At 131 edges the source list drops from 24 to **22**. Two new external exclusions bring the external count to **20**. At 129 and 130 edges the sparse test retains **245** scalar combinations in source and **78** after the external checks, all at 130. Both the short test and the 132-edge endpoint are excluded externally. All [four Lean hypotheses](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-94) and general Erdős #151 remain open.
+**Tranche 95 · PARTIAL · Lean UNVERIFIED.** The [new reduction](../../lean/MathProofs/Erdos151/RamseySparse95.lean) removes five of the 78 scalar profiles at 130 edges under the [unmarked copy hypothesis](../../lean/MathProofs/Erdos151/RamseyCopy67Bridge.lean). At 131 edges the external replay excludes all three remaining profiles with four blanks. That leaves **73 profiles at 130 and 17 at 131** after external exclusions. The short test and the long tests at 129 and 132 are excluded externally. All [four Lean hypotheses](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-95), the separate copy hypothesis and general Erdős #151 remain open.
 
-The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §759.
+The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §781.
+
+## Five blanks at 130 and four at 131
+
+[Sections 760–765](paper.md) revisit the three seven-row lists with just 44 forced entries. [A missed triple in each](../../lean/MathProofs/Erdos151/RamseyRecheck95.lean) raises the floor after deletion at degree seven on 33 vertices with 117 edges. At 130 edges, excluding smaller cuts forces [at least six degree-eight deletions leaving 68](../../lean/MathProofs/Erdos151/RamseyCuts130.lean). The [minimum-score search](checks/window95.py) removes the empty 17/24 branch. The outer 25/68 enumeration remains incomplete.
+
+[Sections 766–773](active-transfers.tex) use [the single spare degree](../../lean/MathProofs/Erdos151/RamseyPrice95Contacts.lean) and [the net gain on fifteen pairs](../../lean/MathProofs/Erdos151/RamseyNet95.lean) to eliminate (5,p,40) for p from 18 through 22 at 130 under §758. [Sections 774–781](paper.md) exclude (4,p,40) for p from 20 through 22 at 131 by [testing placements](checks/endpoint95profiles.py) on the restored cuts. See the [replays](checks/README.md#seven-rows-at-equality) and [verification record](../../VERIFY-179.md#tranche-95-2026-12-28).
 
 ## Forty incidences and the graph at 129 edges
 

@@ -8466,7 +8466,7 @@ At p = 19 the ten vertices of Z include a single triple v. Its neighbors in Z us
 
 For i ≤ 3 and 1 ≤ n ≤ 8, with n ≤ 5 at i = 3, the 98 cases give
 
-> D + nδ ≥ 3δ + [i = 3](1 + n).
+> D + nδ ≥ 3δ + [i = 3] · (1 + n).
 
 At a triple or a vertex with δ positive, equality requires (i,d,n) equal to (3,6,5) or (2,6,1) respectively. Here w = S + n(v). Section 768 gives w − 2G ≤ 84 − 48 − 3 − 1 = 32. Thus §766 forces equality throughout, including R = 7.
 

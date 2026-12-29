@@ -2,6 +2,30 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 95 · PARTIAL · Lean UNVERIFIED
+
+[Sections 760–781](../../preprints/erdos151-h13/paper.md) and the [supplement](../../preprints/erdos151-h13/active-transfers.tex) treat equality in the seven-row test, five blanks at 130 and four at 131. The kernel-checked unconditional K₄-free range at H(n) = 13 still begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs through §403 await coordinator rebuilds through §781.
+
+### Four Lean hypotheses after tranche 95
+
+The original [bound_from_sparse94](../MathProofs/Erdos151/RamseySparse94.lean) has the four hypotheses below. [RamseySparse95](../MathProofs/Erdos151/RamseySparse95.lean) gives the alternative `Erdos151.bound_from_sparse95` for a K₄-free host of order at least 63 satisfying H13. It splits the second hypothesis into [Copy67](../MathProofs/Erdos151/RamseyCopy67Bridge.lean) and `MarkSums.Sparse95` via [bound_from_copy67](../MathProofs/Erdos151/RamseySparse130.lean). All four tests, the separate unmarked copy test and general Erdős #151 remain open.
+
+| Edges | Original hypothesis | Current scope |
+| --- | --- | --- |
+| 129–130, short | [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | Excluded externally by §255. |
+| 129–130, long | `MarkSums.Sparse94` | 167 and 78 profiles. Under `Copy67` the marked test needs only 73 profiles at 130. |
+| 131 | `MarkSums.Endpoint117 131 forty131` | [22 in source](../MathProofs/Erdos151/RamseyForty94.lean), seventeen after the external exclusions. |
+| 132 | `MarkSums.Endpoint117 132 only132` | One in source, excluded externally by §§728–741. |
+
+### From 44 forced entries to the marked test at 130
+
+* [RamseyRecheck95](../MathProofs/Erdos151/RamseyRecheck95.lean) gives `Recheck95.exclude` in `Erdos151.ActiveCuts.RowMasks.CutSearch`. At equality the forced rows are the original rows. [RamseyScreen66](../MathProofs/Erdos151/RamseyScreen66.lean) and [RamseyUnion66](../MathProofs/Erdos151/RamseyUnion66.lean) pass the test to [the two exceptional tables](../MathProofs/Erdos151/RamseyLocal66Spoke0958.lean). [Thin.seven67_small](../MathProofs/Erdos151/RamseyFloor117.lean) now works through 117 edges.
+* [budget117_of_six](../MathProofs/Erdos151/RamseyBlank117.lean) retains the intermediate mass. [floors95](../MathProofs/Erdos151/RamseyPair95.lean) charges two at both 25 and 26 after a six when e + t = 135. [Floors95.limit](../MathProofs/Erdos151/RamseyBudget95.lean) bounds the net gain above by eleven at (5,18,40).
+* [RamseyPrice95](../MathProofs/Erdos151/RamseyPrice95.lean) gives p ≤ 20 at five blanks and forty incidences when each neighborhood has loss at least two. The [contact bound](../MathProofs/Erdos151/RamseyPrice95Contacts.lean), [positive support estimate](../MathProofs/Erdos151/RamseyPrice95Support.lean) and [private19_130](../MathProofs/Erdos151/RamseyPrice95Private.lean) exclude p = 20. At nineteen the [equality cases](../MathProofs/Erdos151/RamseyPrice95Equality.lean) force a [double seeing three blanks](../MathProofs/Erdos151/RamseyPrice95Spare.lean) and hence [seven independent vertices using three marks](../MathProofs/Erdos151/RamseyPrice95One.lean).
+* At eighteen the [last cost estimate](../MathProofs/Erdos151/RamseyPrice95Zero.lean) conflicts with a net gain of twelve. [Charges95.each](../MathProofs/Erdos151/RamseyCharges95.lean) pays for a mixed pair using the intersection or a missed row. [Charges95.net and no_five130](../MathProofs/Erdos151/RamseyNet95.lean) complete the contradiction.
+* [Thin.many_cuts68](../MathProofs/Erdos151/RamseyCuts130.lean) and [capped130](../MathProofs/Erdos151/RamseyLoss95.lean) give the number of 68-edge cuts and 11a + 2b ≤ 16. [RamseyWindow95](../MathProofs/Erdos151/RamseyWindow95.lean) gives minimum-score branches. [Window95.floor17](../MathProofs/Erdos151/RamseyNo17.lean) removes 17/24. `Cuts95` retains the twelve remaining branches, the neighbor loss and at least six degree-eight neighbors per such cut.
+* The [three external exclusions at 131](../../preprints/erdos151-h13/checks/README.md#restored-cuts-at-four-blanks) use §758. The [inner-stage replay](../../preprints/erdos151-h13/checks/README.md#inner-stages-for-the-68-edge-cuts) stops before the outer restoration. No 25/68 cover is claimed. See [verification](../../VERIFY-179.md#tranche-95-2026-12-28).
+
 ## Tranche 94 · PARTIAL · Lean UNVERIFIED
 
 [Sections 742–759](../../preprints/erdos151-h13/paper.md) and the [supplement](../../preprints/erdos151-h13/active-transfers.tex) treat a six meeting a seven, four restored marks at 131 edges and six triples at 129. The last unconditional K₄-free range checked by the kernel at H(n) = 13 starts at order 65. The order-free argument and the extension with two small vertices are written. The PDFs cover §403 and both await coordinator rebuilds through §759.
