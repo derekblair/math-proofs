@@ -15,9 +15,10 @@ spec.loader.exec_module(control)
 grouped, direct = control.dispatch, control.direct
 
 
-def fine(bits, width, stats):
+def fine(bits, width, stats, *, clock=None):
     xs, stack = deque(bits), deque([0, 0])
-    c, d, field, names = [1]*width, [], deque(), b""
+    c = [1]*width if clock is None else list(clock)
+    d, field, names = [], deque(), b""
     pc, bill, direction, steps = "down", 4, None, 0
     reserves = {"single": 4, "first": 2, "second": 3, "word1": 3, "word2": 3}
 
