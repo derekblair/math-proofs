@@ -514,7 +514,8 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_double_lanes.py",
                      driver["REPORT"] / "check_div_gap.c", driver["REPORT"] / "check_div_gaps.py",
                      driver["REPORT"] / "check_div_receipts.py", driver["REPORT"] / "check_probe_slices.py",
-                     driver["REPORT"] / "check_probe_replay.py", driver["REPORT"] / "check_order_tables.py",
+                     driver["REPORT"] / "check_probe_replay.py", driver["REPORT"] / "check_probe_resume.py",
+                     driver["REPORT"] / "check_order_tables.py",
                      driver["REPORT"] / "check_final_order.py",
                      driver["REPORT"] / "check_final_probes.py", driver["REPORT"] / "check_final_receipts.py",
                      driver["REPORT"] / "check_zero_prefix.py", driver["REPORT"] / "check_zero_prefix.c",
@@ -2405,6 +2406,46 @@ class ReceiptTests(TestCase):
                         [*lines[:-1], lines[-1].replace(" 195 ", " 194 ")]):
                 with self.assertRaises(ValueError):
                     check("\n".join(bad), full=full)
+
+    def test_resume_logs(self):
+        # Synthetic records exercise validation only. No native work is credited.
+        from check_div_gaps import record, slices
+        from check_probe_resume import batch, dispatch, retain
+        plan = [dispatch(p) for p in (6, 7)]
+        logs = [record(key, want) for key, _, want in slices(plan, 56)]
+        selected, (pages, vectors, bits) = batch(logs, 6)
+        self.assertEqual(selected, [(a, b) for _, a, b, *_ in plan])
+        self.assertEqual(8192*pages+256*vectors+bits, 3727551103157659)
+        for broken in (logs[1:], logs[:-1], logs+logs[:1], logs[56:]+logs[:56],
+                       [*logs[:55], logs[55].replace(" 793 ", " 923 "), *logs[56:]],
+                       [*logs[:-1], logs[-1]+"1"]):
+            with self.assertRaises(AssertionError):
+                batch(broken, 6)
+        for bad_end in (4, 148):
+            with self.assertRaises(AssertionError):
+                batch(logs, bad_end)
+        left, right = [f"{a} {b} sample-interior T1:793*{b-a}/0\n".encode() for a, b in selected]
+        other = b"1 5 outside P7,0,4\n"
+        self.assertEqual(retain([other, left, right], selected), [other])
+        self.assertEqual(retain([left, other, right], selected[:1]), [other, right])
+        for broken in ([right, left], [left], [left, left], [left, right.replace(b"793", b"923")],
+                       [left.replace(b"sample-", b"final-"), right]):
+            with self.assertRaises(AssertionError):
+                retain(broken, selected)
+
+    def test_resume_tapes(self):
+        from check_probe_resume import dispatch, seek
+        for p, scan in [(5, 3), (6, 2), (7, 1), (195, 0)]:
+            self.assertEqual(dispatch(p)[-1], scan)
+
+        def corrupt(*args):
+            # Preserve both heights and leading zeros in the returned summary.
+            pc, tapes, spare = seek(*args)
+            first = tapes[0][:-1]+((0, 1, 0),)
+            return pc, (first, *tapes[1:]), spare
+
+        with patch("check_probe_resume.seek", side_effect=corrupt), self.assertRaises(AssertionError):
+            dispatch(6)
 
     def test_probe_schedule_cli(self):
         # Inspect the real requests without executing or printing any bit tests.

@@ -1,0 +1,112 @@
+"""Resume from the two ordered complements published in tranche 92.
+
+Supply only the later native logs starting at index 4. This incremental
+check trusts the previous digests and counts. check_probe_replay.py can
+rebuild independently from the original intervals and all the old logs.
+Neither comparison proves that the native processes actually ran.
+"""
+from argparse import ArgumentParser
+from hashlib import sha256
+from pathlib import Path
+
+from check_affine import START, W, seed
+from check_affine_focus import seek
+from check_column_index import Columns
+from check_div_receipts import validate
+from check_order_tables import interior
+from check_probe_slices import address, compare, cuts
+from check_sample_order import check
+
+BASE = ((6783, 36461305839558285, "5060774b9f14639c5759a9e8f540e858caeb7de83c899ae37bda967b71b9091a"),
+        (72978, 41586727182870237, "24947d82d6e34af35bbc89d7982136af609e295c615f72100a74af7b31157a56"))
+LATER = [p for p in range(196) if p % 4]
+UNIT = Columns(True, W, 1, 1)
+
+
+def dispatch(p):
+    """Check every complete tape, including the two buried ones, at each cut."""
+    a, b, start, i, scan = address(p)
+    entry = seed(1, 1, W)
+    at, label, tapes = start, START, entry
+    expected = (("cmp", 0, 0, 0), ("restore", 0, 0), ("sub", 0, 0, 0), ("restore",))[scan]
+    for pos, fields in cuts(p, 56 if p % 4 else 32):
+        assert at < pos and UNIT.word(pos-start) == 793
+        label, tapes, spare = seek(True, label, tapes, pos-at)
+        assert (label, spare) == (expected, 0)
+        assert (label, tapes, spare) == seek(True, START, entry, pos-start)
+        assert len(tapes) == 6 and len(fields) == 12
+        for k, tape in enumerate(tapes):
+            height, zeros = fields[2*k:2*k+2]
+            suffix = ((1, 1, 0),) if k in (0, 3) else ()
+            assert height == zeros+len(suffix) and zeros > 0
+            assert tape == ((0, zeros, 0),)+suffix
+        at = pos
+    assert at == b
+    return p, a, b, start, UNIT, i, scan
+
+
+def batch(lines, end):
+    """Require 56 fresh records per whole gap, in schedule order."""
+    if not __debug__:
+        raise RuntimeError("enable assertions")
+    assert 4 < end <= 147
+    plan = [dispatch(p) for p in LATER[4:end]]
+    compare(plan, False, 56)
+    spans, lanes = validate(plan, lines, 56)
+    removed = [(a, b) for _, a, b, *_ in plan]
+    assert len(spans) == 56*len(removed)
+    assert sum(b-a for a, b in spans) == sum(b-a for a, b in removed)
+    return removed, lanes
+
+
+def retain(rows, removed):
+    """Consume the next interiors in order, without touching any other byte."""
+    keep = []
+    pending = iter(removed)
+    target = next(pending, None)
+    for line in rows:
+        a, b, tag, body = line.split(b" ", 3)
+        if tag == b"sample-interior" and target is not None:
+            lo, hi = target
+            assert (int(a), int(b)) == target
+            assert interior(body.decode("ascii")) == ((793, hi-lo),)
+            target = next(pending, None)
+        else:
+            keep.append(line)
+    assert target is None
+    return keep
+
+
+def resume(path, lines, end, save=None):
+    removed, lanes = batch(lines, end)
+    rows = path.read_bytes().splitlines(keepends=True)
+    assert len(rows) == BASE[-1][0]
+    for n, _, digest in BASE:
+        assert sha256(b"".join(rows[:n])).hexdigest() == digest
+    kept = retain(rows, removed)
+    amount = sum(b-a for a, b in removed)
+    assert len(rows)-len(kept) == end-4
+    assert kept[:BASE[0][0]-len(removed)] == retain(rows[:BASE[0][0]], removed)
+    consumed = {address(p)[:2] for p in LATER[:end]}
+    samples = check((line.decode("ascii") for line in kept), consumed)
+    assert samples[0] == 980-end
+    for p, (a, b) in zip(LATER[4:end], removed, strict=True):
+        print("Probe", p, "start", a, "end", b, "positions", b-a)
+    print("Added", amount, "page, vector, bit pairs", lanes, "sample gaps, positions", samples)
+    for n, old, _ in BASE:
+        left = n-len(removed)
+        result = b"".join(kept[:left])
+        print("Distinct", old+amount, "gaps", left, "bytes", len(result), "SHA-256", sha256(result).hexdigest())
+    if save is not None:
+        with save.open("xb") as output:
+            output.writelines(kept)
+
+
+if __name__ == "__main__":
+    parser = ArgumentParser()
+    parser.add_argument("stream", type=Path, help="72,978-line ordered complement from tranche 92")
+    parser.add_argument("logs", type=Path, nargs="+", help="later logs from index 4 to end, exclusive")
+    parser.add_argument("--end", type=int, required=True)
+    parser.add_argument("--save", type=Path)
+    args = parser.parse_args()
+    resume(args.stream, (line for log in args.logs for line in log.read_text().splitlines()), args.end, args.save)
