@@ -92,3 +92,20 @@ def receipts(full, first_lines, later_lines, end):
     prior, _ = validate(old, first_lines, 32)
     spans, lanes = validate(new[:end], later_lines, 56)
     return prior, spans, lanes
+
+
+def batches(full):
+    """Independent unit cuts for the five grouped selections in the driver."""
+    from check_sample_order import expected
+
+    gaps = [(a, b) for a, b, *_ in expected()]
+    later_gaps = [(a, b) for a, b, tag, *_ in expected() if tag == "sample-interior"]
+    assert later_gaps == [address(p)[:2] for p in range(196) if p % 4]
+    for terms in ([2, 49] if full else [2]):
+        for n in (0, 1, 2, 3, 147):
+            selected = set(later_gaps[:n])
+            kept = [(a, b) for a, b in gaps if (a, b) not in selected]
+            assert len(kept) == 980-n
+            size = sum(b-a for a, b in selected)
+            left = sum(b-a for a, b in kept)
+            yield f"PairedProbeBatch {terms} {n} {size} {len(kept)} {left}."

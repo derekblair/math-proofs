@@ -2251,6 +2251,19 @@ class ReceiptTests(TestCase):
             with self.assertRaises(ValueError):
                 check("\n".join(broken))
 
+    def test_probe_batches(self):
+        from check_probe_slices import batches
+        check = driver["check_probe_batches"]
+        for full in (False, True):
+            lines = list(batches(full))
+            check("\n".join(lines), full=full)
+            self.assertIn(" 3 4717696281874296 977 ", lines[3])
+            self.assertIn(" 147 231167117812337052 833 ", lines[-1])
+            for bad in (lines[1:], lines[::-1], lines+lines[:1],
+                        [*lines[:3], lines[3].replace(" 977 ", " 978 "), *lines[4:]]):
+                with self.assertRaises(ValueError):
+                    check("\n".join(bad), full=full)
+
     def test_probe_cuts(self):
         from check_probe_slices import plans, predictions, receipts
         from check_div_gaps import record, slices

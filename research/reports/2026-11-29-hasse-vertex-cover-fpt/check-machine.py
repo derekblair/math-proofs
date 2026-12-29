@@ -913,6 +913,11 @@ def check_probe_cuts(output):
     check_formulas(output, "PairedProbeCut", predictions(), count=49*33+147*57)
 
 
+def check_probe_batches(output, *, full):
+    from check_probe_slices import batches
+    check_formulas(output, "PairedProbeBatch", batches(full), count=10 if full else 5)
+
+
 def check_unit_packets(output, *, full):
     """Require all five packet bodies and both absolute cut points in order."""
     from check_unit_packets import predictions
@@ -1066,6 +1071,7 @@ def check_replays(output):
     check_scans(output, full=full)
     check_div_gaps(output)
     check_probe_cuts(output)
+    check_probe_batches(output, full=full)
     check_unit_packets(output, full=full)
     check_middle_cycles(output, full=full)
     check_gap_frequencies(output, full=full)

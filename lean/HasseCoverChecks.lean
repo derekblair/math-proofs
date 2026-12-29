@@ -68,6 +68,7 @@ import HasseConstantSpan
 import HasseDivisionGap
 import HasseScanInterior
 import HasseProbeCuts
+import HasseLaterProbes
 import HasseUnitPacketRun
 import HasseMiddleProbes
 import HasseGapFrequency
@@ -2787,6 +2788,30 @@ def squarePartition (I : Input) : IO (ℕ × Issued.Ranges) := do
   IO.println s!"PairedSquare start {start} setup {setup} rows {rows} stride {stride} stop {stop}."
   return (stop,spans)
 
+open DivisionGaps.ProbeBatch in
+/-- These are alternative selections from one grouped table. None
+of them is evidence that the bit checker ran. A wrong word, clipped
+endpoint and already removed first probe must all fail. -/
+def reportProbeBatches (terms stop : ℕ) (cuts : Issued.Ranges)
+    (rows : List GapPackets.Receipt) : IO Unit := do
+  let a := DivisionGaps.Probes.lo 1
+  let b := DivisionGaps.Probes.hi 1
+  if GapPackets.confirms 923 rows [(a,b)] ||
+      GapPackets.confirms 793 rows [(a,b-1)] ||
+      GapPackets.confirms 793 rows [(DivisionGaps.left 0,DivisionGaps.right 0)] then
+    throw <| IO.userError "false positive in sample gap table"
+  for n in [0,1,2,3,147] do
+    let ps := later n
+    let selected := ranges ps
+    let kept := (GapPackets.without selected rows).map Prod.fst
+    let some size := Issued.count stop (schedule ps)
+      | throw <| IO.userError s!"invalid schedule for {n} probes"
+    unless GapPackets.confirms 793 rows selected && kept.length+n == cuts.length &&
+        kept == cuts.filter (fun r => !selected.contains r) &&
+        size == Issued.volume selected && Issued.volume kept+size == Issued.volume cuts do
+      throw <| IO.userError s!"inconsistent selection of {n} probes"
+    IO.println s!"PairedProbeBatch {terms} {n} {size} {kept.length} {Issued.volume kept}."
+
 /-- Read the actual gap schedule. Emit all the ordered bands, including
 both partial rows, and compare their folded counts with both sweeps. -/
 def reportUnitSlices (I : Input) (terms depth : ℕ) (keys : List ℕ) (changes : GapRuns.Table)
@@ -2821,10 +2846,12 @@ def reportUnitSlices (I : Input) (terms depth : ℕ) (keys : List ℕ) (changes 
   let expected := residual.reverse
   let cuts := expected.map fun r => r.1.1
   let stop := DivisionGaps.entry 48+w*(4*w+5)+1
-  let some (u,output) := GapPackets.collect I (GapPackets.sample keys) depth depth stop cuts
+  let some (u,receipts) := GapPackets.collect I id depth depth stop cuts
     | throw <| IO.userError "strict packet rejection in sample gaps"
+  let output := receipts.map (GapPackets.sample keys)
   unless u.acc.steps == stop && expected.length == 980 && output.length == expected.length do
     throw <| IO.userError "incomplete sample gap traversal"
+  reportProbeBatches terms stop cuts receipts
   for ((counts,words),pair) in output.zip expected do
     let (a,b) := pair.1.1
     unless counts == pair do
