@@ -21849,4 +21849,148 @@ factor at the enlarged depth plus two for the final copy.
 Choosing such a witness proves existence only. The reduction leaves
 the cost of supplying and assembling the code to be established.
 \endgroup
+
+\page{Generating a numbered independent program}
+\begingroup\small
+The model \code{check\_cut\_moments.py} takes ordered directed
+lists, $p\ge3$ and an odd prime $q$ of bit length $b$.
+It generates instructions before receiving any weights.
+The next three sections count the resulting instructions.
+They leave the work of the generator itself unpriced.
+
+\head{Two projections.}
+For an ordered split $s,t$ use the field pivot scan to write
+the support block as $\sum_i U_i V_i^{\mathsf T}$, with $U_i$
+on $s$ and $V_i$ on $t$. The field rank may drop.
+For a middle row $z$ emit
+\[
+ a_i(x)=\sum_{w\in s,\ x\to w} z(w)U_i(w),\qquad
+ c_i(y)=\sum_{w\in t,\ w\to y} z(w)V_i(w).
+\]
+Use $x\in s$ and $y\in s\cup t$. For $x\in s,y\in t$
+append $(a_i,V_i)$ and $(U_i,c_i)$ to the inherited list
+of pairs of columns. Their products account respectively
+for middles in $s$ and $t$. For the recursive call on $s$,
+append only $(U_i,c_i)$ to the inherited list. These are
+precisely the newly external middles. A list entry refers
+to registers already written, so restricting a column requires
+no arithmetic.
+
+Repeat with $s,t$ exchanged and a separate factorization.
+Every distinct pair of endpoints separates once. Singleton calls
+return zero. At level $\ell$ from the root there are at most
+$\ell r$ inherited pairs per row. The rectangular call uses
+$R\le(\ell+2)r\le(d+1)r$ pairs. If $R=0$ its contribution
+is zero. Otherwise every row uses the same $R$.
+\endgroup
+
+\page{From column pairs to rank-48 instructions}
+\begingroup\small
+Put $S=|s|+|t|$, $D=R^k$, $E=R^{p-k}$ for $R>0$.
+Write $l_{i,a}$ and $r_{i,a}$ for the columns in pair $a$
+of row $i$. If $S<D$, evaluate each pair of endpoints directly.
+Otherwise form the left moment
+\[
+ M_s(\alpha,\beta)=
+ \sum_{x\in s}u(x)\prod_{i\le k}l_{i,\alpha_i}(x)
+                    \prod_{i>k}l_{i,\beta_i}(x).
+\]
+Use $v,r,y$ for the right moment. Expanding the $p$ sums
+shows that the rectangle equals the sum of entrywise products
+of the two moments. Each moment multiplies a $D$ by shore-size
+matrix by a shore-size by $E$ matrix. Split the contracted
+index and output columns into intervals of length at most $D$.
+Zero pad each tile to side $4^m$, $m=\lceil\log_4 D\rceil$.
+
+\head{Instruction layout.}
+Reserve the answer first. For each new result use the scratch
+address equal to the number of preceding instructions. A copy
+followed by an operation costs three instructions. Binary expansion
+of a residue with $b$ bits costs at most $6b+1$, including the
+initial zero. Its temporary offsets are smaller than its length
+by induction on the expansion. Earlier results remain live.
+
+Use the three coefficient tables of the rank-48 identity.
+The postcombination includes multiplication by $16^{-1}$ at
+each internal node. All scalar coefficients are reduced before
+emission. Zeros can be suppressed and a factor of one can be
+omitted. The resulting tape works over dual numbers since every
+operation is a ring operation and $16$ is a unit.
+\endgroup
+
+\page{Length of the numbered independent program}
+\begingroup\small
+\head{Tiles.}
+Let $A_m$ bound one square of side $4^m$. There are at most
+$2\cdot48\cdot16+16\cdot48=2304$ terms and 16 final scalings
+per child entry position. Each term costs at most $6b+7$
+including its addition. Hence
+\[
+ A_0\le3,\qquad A_{m+1}\le48A_m+20000(b+1)16^m .
+\]
+Divide by $48^{m+1}$ and sum the geometric series with ratio
+$1/3$ to get $A_m\le10000(b+1)48^m$. Add $3D^2$ for accumulation.
+Since $48\le4^{14/5}$ and $4^m<4D$, at most
+$4SE/D^2$ tiles per shore cost at most $G S T(R)$, where
+\[
+ G=\left\lceil4\cdot4^{14/5}(10000(b+1)+3)\right\rceil .
+\]
+Here $ED^{4/5}=R^{p-k/5}$.
+
+\head{Rectangles.}
+Features cost at most $3Sp(D+E)$ and the final pairing at most
+$6DE$. With $D\le S$ this fits $J S T(R)$ including both grids,
+where $J=6(p+1)+2G+6$. For $S<D$ direct evaluation costs
+at most $3|s||t|(2+p(2R+1))$. Use $4|s||t|\le S^2$ and
+$DR\le T(R)$ to obtain the same bound.
+
+\head{Tree.}
+At a level the two orientations load at most $2nr$ coefficients.
+For each role and rank index every arc contributes to at most one
+outgoing and one incoming sum, each costing at most six gates.
+Combining four results per node costs at most $9n$. Since
+$T((d+1)r)\le(d+1)^pT(r)$, length and scratch are at most
+\[
+ Q\big[3+d\big(2(6b+1)+12p+9+2(d+1)^pJ\big)\big].
+\]
+This arithmetic bound excludes pivot discovery, support indexing,
+address generation, storage management and emission time.
+\endgroup
+
+\page{Testing the reduction and the generated instructions}
+\begingroup\small
+\head{Private calls.}
+The model \code{check\_cut\_padding.py} checks 81 host and arity
+cases including every loopless directed graph through order three.
+It compares 1,476 directed cuts. Its independent program uses an
+endpoint register as scratch and expects zeroed accumulators.
+The wrapper reloads the file for each leaf and accumulates signed
+returns in a flat loop. This tests the reduction separately from
+the recursive addition layout in Lean.
+
+There are 77 full cases at arities three through five and 371
+individual leaf tests, including every surviving length at arities
+12 and 16. At the latter two arities only representative leaves
+are tested. Over fields of orders two and 17 the 1,792 sweeps
+agree with direct products and differentiation by omission on
+75,528 partials. Of these, 1,303 are nonzero at zero inputs.
+
+\head{Independent tapes.}
+The second model generates 16 tapes at primes three and 17,
+including 12 with promised rank above one. Two directed blocks
+lose rank modulo three. Of 33,522,348 instructions, 32,685,956
+occur in the tile computations. Of 88 tiles, 56 recurse beyond
+one level. Two inputs per tape give 2,116 partial comparisons.
+
+\head{Signed output.}
+Start with the complete loopless directed host of order five,
+two repeated entries, a shuffled order and $p=3$. The 120
+injections have total weight two. At 13 screened primes build
+fresh independent programs on ten vertices. The programs have
+4,052,491 instructions in total and the full wrappers 48,635,677.
+All 325 unscaled partials and all shifted CRT prefixes agree.
+Reading 325 bits at offset 19 returns all 25 signed pins, including
+seven negatives and five cancellations. These finite checks do
+not establish Lean acceptance or an unrestricted bit running time.
+\endgroup
 \end{document}
