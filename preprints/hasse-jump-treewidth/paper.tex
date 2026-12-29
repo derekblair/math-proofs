@@ -8553,6 +8553,37 @@ success or the cap, and the final run using monotonicity of $V$
 \lean{time}, \lean{fpt}).
 \end{proof}
 
+\begin{corollary}[polynomial guide test, unverified]\label{cor:exterior-test}
+There is a polynomial-time numerical test $e(P,D)$, equal to zero
+exactly for infeasible guides. On feasible guides it satisfies
+$b\le e(P,D)\le 2b$, where $b$ is the guided minimum. The exact solver
+of Theorem~\ref{thm:exterior} can use $b=0$ on failure in its cost bound.
+\end{corollary}
+\begin{proof}
+Fix a split budget $u$. Start with an empty list. In each round filter
+the original guide. Keep a canonical support $S$ if it has size at most
+one or some previous entry $W$ splits it into two nonempty previous
+entries $S\cap W$ and $S\setminus W$ of combined row count at most $u$.
+The numerical update also checks that the row count at $S$ is at most
+$n$, automatic on canonical supports. Arbitrary raw entries may survive,
+but splitting a canonical list produces canonical lists and both must
+pass exact membership tests. Conversely the left child itself works
+as $W$. Induction on rounds gives soundness and induction on a listed
+tree puts each node $S$ in every round after $|S|$. Test the full
+support at round $n+1$ (\lean{Screen.sound}, \lean{Screen.stored},
+\lean{Screen.test\_iff}).
+
+No split costs more than $n$. Return zero if the last budget $n$
+fails. Otherwise return the least successful budget, raised to one
+if necessary. The two tree conversions give the inequalities.
+Each round has size bounded by the original guide and the scan uses
+at most $n+1$ budgets (\lean{Screen.viable\_iff}, \lean{Screen.bounds},
+\lean{Screen.pts\_estimate}). To preserve the exact output even on
+failure, use a fixed empty instance for the search on a rejected guide
+and restore the original failure record $(n+1,n,[\,])$ afterwards
+(\lean{Screen.recover}, \lean{Screen.guarded}, \lean{Screen.by\_estimate}).
+\end{proof}
+
 \begin{corollary}[unrestricted shortest synthesis, unverified]
 \label{cor:exterior-all}
 From the order alone a shortest tape at the least palette $k$ costs
@@ -8616,6 +8647,11 @@ and $\max(1,g(k))$ proved above
 (\lean{Fast.synthesize}, \lean{orders\_iff}, \lean{guides\_iff},
 \lean{exact\_discovery}, \lean{approximate\_discovery}).
 \end{proof}
+
+Equivalently for the fourth task, generate $D$ with a positive value
+of the polynomial test in Corollary~\ref{cor:exterior-test} bounded
+by a function of $k$. The numerical criterion requires no partition
+certificate (\lean{Screen.criterion}).
 
 For the undirected reading, even the fourth task suffices for
 fixed-parameter generation of the unweighted cardinality report,
