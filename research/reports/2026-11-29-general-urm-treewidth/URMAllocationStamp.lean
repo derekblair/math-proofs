@@ -13,7 +13,7 @@ theorem put_eq (x : Bool) (xs : List Bool) (h : Head) :
 
 theorem placed_one (x : Bool) (h : Head) : putBit x h = placed [x] h := by
   simp only [putBit,placed,List.cons_append,List.nil_append,List.length_cons,
-    List.length_nil,List.drop_one]
+    List.length_nil,zero_add,List.drop_one]
 
 theorem placed_append (xs ys : List Bool) (h : Head) :
     placed xs (placed ys h) = placed (xs ++ ys) h := by
@@ -72,7 +72,7 @@ theorem tag_eq (b : ℕ) (a : Bus b) (xs : List Bool) :
   | succ b ih =>
     rw [putSlot,List.ofFn_succ]
     cases h : a 0 <;>
-      simp only [h,Bool.false_eq_true,if_false,if_true,ih,misses,seen,List.replicate_succ,
+      simp only [h,Bool.false_eq_true,if_false,if_pos (rfl : true = true),ih,misses,seen,List.replicate_succ,
         List.replicate_zero,List.cons_append,List.nil_append]
 
 theorem stamp_eq {b : ℕ} (a : Bus b) (f : List Bool) (h : Head) :

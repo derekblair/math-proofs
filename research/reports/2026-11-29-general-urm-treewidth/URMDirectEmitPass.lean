@@ -68,8 +68,7 @@ theorem end_frame (z : Bank) (i : ℕ) (s : List Bool) (tags : z.items = tag i s
   refine ⟨?_,{f with items := a.tail, acts := d},⟨a,d,h,rfl⟩,?_⟩
   all_goals
     simp only [limit,occupied,FreeSides.size,leave,tags,seal_eq,cells_length,tag_length,
-      List.length_nil,List.length_tail,List.length_cons]
-    omega
+      List.length_nil,List.length_tail,List.length_cons] <;> omega
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Carry
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Carry.append_row
