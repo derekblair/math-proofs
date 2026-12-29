@@ -10,6 +10,199 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from ab15343643e6 (math-formalize73-197)
+
+**PARTIAL. Lean UNVERIFIED. PDF rebuild pending on bakkie.**
+On nibbles I fetched the branch and PR refs, reset the designated
+worktree to `ab15343643e67b21cc926cb1c43f189f5860d5f3` and confirmed
+a clean start. I pushed checkpoints to
+`research/general-urm-treewidth-ethtight`. The branch and PR refs
+both reached `9d6e9929150f1b2382a701c33ad32a09f4451971` after
+the paper and report changes. GitHub showed
+[PR #197](https://github.com/derekblair/math-proofs/pull/197)
+open and draft there.
+
+### Scope of the Lean drafts
+
+The [input](research/reports/2026-11-29-general-urm-treewidth/URMHeaderInput.lean) is one head with
+$1^q0\,1^t0\,x$ live. The $L=X+D$ bits of $x$ contain the
+named tree and dense fields. The input, spare, parity and saved
+bank heads have arbitrary free lengths $f,h,u,g$. Write $b=t+1$
+and $v=1+\lfloor\log_2 q\rfloor$ with $v=1$ at zero.
+
+1. **Convert the first field.** Correct the [pair induction](research/reports/2026-11-29-general-urm-treewidth/URMDirectSourceHalf.lean)
+   in `walk_eq` to pass $p+3+3+2$ after two reads and a push.
+   Place the [next stop](research/reports/2026-11-29-general-urm-treewidth/URMHeaderPass.lean) above any
+   live suffix. A pass halves the leading field, saves the parity
+   and tests the new quotient. A one [swaps roles](research/reports/2026-11-29-general-urm-treewidth/URMHeaderLoop.lean).
+   A zero ends conversion after popping the stop. No supplied
+   marker heads or fuel are used. The first pass also runs at
+   zero. A direction bit and the [local moves](research/reports/2026-11-29-general-urm-treewidth/URMHeaderPath.lean)
+   give a [deterministic path](research/reports/2026-11-29-general-urm-treewidth/URMHeaderPrefix.lean) with
+   work and space bounds at every reachable prefix.
+2. **Keep the two suffixes.** Later quotients [fit the spent cells](research/reports/2026-11-29-general-urm-treewidth/URMHeaderReuse.lean).
+   Turn the saved parities onto the spent spare. With $w$ set
+   bits, the [conversion charge](research/reports/2026-11-29-general-urm-treewidth/URMHeaderCost.lean) is
+   $8q-5w+13v+3\le21q+16$. Put $H=\max(h,\lfloor q/2\rfloor+1,v)$
+   and $U'=\max(u,v)$. The [three tapes](research/reports/2026-11-29-general-urm-treewidth/URMHeaderPeak.lean)
+   peak at $L+b+q+1+f+H+U'$. The [clocks](research/reports/2026-11-29-general-urm-treewidth/URMHeaderClocks.lean)
+   take the actual binary word and remaining input. Keep all
+   clock heads and scratch for another $3b+3v$ cells.
+3. **Stop both scans on their control states.** The [preorder walk](research/reports/2026-11-29-general-urm-treewidth/URMPreorderVisits.lean)
+   dispatches while the bank is active and a header is present.
+   A subtree induction covers the right returns of joins. The
+   [expanded controller](research/reports/2026-11-29-general-urm-treewidth/URMDirectFineStop.lean) decreases
+   $9l+s+\delta$ for $l$ unread bits, $s$ stack bits and phase
+   offset $\delta$. This allows a [return](research/reports/2026-11-29-general-urm-treewidth/URMDirectFineExecute.lean)
+   without an input-length budget. The [scans](research/reports/2026-11-29-general-urm-treewidth/URMHeaderScan.lean)
+   have no node-count argument. The linker still takes $N$.
+4. **Supply both endpoint words to the linker.** The [edge case](research/reports/2026-11-29-general-urm-treewidth/URMEndpointEvents.lean)
+   of a dispatch projects the same two name registers sent to
+   the reversed outline. Assume fixed fan-out. [Push the bits](research/reports/2026-11-29-general-urm-treewidth/URMEndpointTape.lean)
+   onto an empty fifth tape. For $s_E$ introductions this gives
+   $E=2vs_E\le X$ bits in reverse order. [Read until empty](research/reports/2026-11-29-general-urm-treewidth/URMEndpointRead.lean),
+   prepending within each record and then prepending each
+   decoded pair. The [linker](research/reports/2026-11-29-general-urm-treewidth/URMHeaderPairLink.lean) receives
+   the recovered preorder directly, preserving orientations.
+   Its extra meter pays $2E$ each for writes and reads, $E$
+   for decoding and $s_E+1$ for tests. Even the empty tape pays
+   once. The [total](research/reports/2026-11-29-general-urm-treewidth/URMEndpointSupply.lean) is at most
+   $6L+1$. The [motion](research/reports/2026-11-29-general-urm-treewidth/URMEndpointPath.lean) preserves all
+   the stale cells through the last read.
+
+Use the previous notation $P=b(1+v)$ for one bank, $Y$ for the
+outline length and $r$ for the maximum pending-right depth.
+With all scratch retained the [setup peak](research/reports/2026-11-29-general-urm-treewidth/URMHeaderBound.lean)
+through the outline turn, [including the spent fifth tape](research/reports/2026-11-29-general-urm-treewidth/URMHeaderPairPeak.lean),
+is
+$$
+P+Y+D+\max(X+b+q+1+f,Y)+\max(g,rP)+3b+H+U'+3v+E.
+$$
+This combines per-head observations. It excludes the registers
+and typed list. With the earlier register allowance but before
+the fifth tape, setup fits $14K+6+f+h+u+g$. Here
+$K=\mathrm{ceiling}(d,t,L+B+2)$ covers earlier work, resident
+space and the allocator reserve. [Include earlier observations](research/reports/2026-11-29-general-urm-treewidth/URMDecisionHeaderSpace.lean)
+for $500K+30+2f+h+u+g$, then $E$ and a $2v$ field register for
+at most $503K+32+2f+h+u+g$. Keep dirty writer allowances separate.
+
+The [dense diagonal records](research/reports/2026-11-29-general-urm-treewidth/URMDecisionHeaderPrice.lean)
+give $N+6q\le L\le K$. This reduces the charge before the
+endpoint output to $479K+38$. Both [paired walks](research/reports/2026-11-29-general-urm-treewidth/URMDecisionPairs.lean)
+retain the same halt state and $j+2N$ grouped steps for at most
+$485K+39$ measured units. With $K\ge64$ and a factor of at
+least eight per degree, [three extra degrees](research/reports/2026-11-29-general-urm-treewidth/URMDecisionHeaderDegree.lean)
+suffice for [this route](research/reports/2026-11-29-general-urm-treewidth/URMDecisionHeader.lean) before
+external free lengths. The [joint solver](research/reports/2026-11-29-general-urm-treewidth/URMDecisionSolver.lean)
+keeps ten for all routes.
+
+**Open.** Full uniform bit time and global peak storage remain
+open. This route assumes well-formed fields, typed dimensions
+and layouts, weight-width marks and query data. The projected
+paths do not schedule wires or implement register sharing.
+The decoded endpoint list is still typed. Physical list access,
+label and callback stacks, other field decoders, grouped bank
+and trial operations, frame interiors, filtering, guard and
+consumer scratch, copy routing, generation of layouts, circuits
+and controllers, and work behind a unit per visit remain.
+The earlier retained-table sweep assumes supplied tables.
+
+| Pushed checkpoints | Scope |
+|---|---|
+| `0865cfed12`, `22ec38e18d`, `4707f599f0`, `bb7d637924` | Pair induction, halving, alternating tapes and reachable prefixes |
+| `f894fc792a`, `1d6e9d3ff1`, `4e6fe6b051` | Word turn, exact cost, input, linker and conversion replay |
+| `974581668b`, `21bb81ef95`, `70a3be3377`, `cbc07bcce4` | Clocks, setup peak, both walks and solver |
+| `cb1a744a3b`, `b7b3493c74`, `4587cd7ab4`, `46d393612f` | Autonomous stopping and progress checks |
+| `bc7a694b00`, `02bef492be`, `7219e4275c`, `218a0ec782` | Paper, name resolution and both reports |
+| `502e7be804`, `777e26ab32`, `feac4c53cf`, `c6ec823d14` | Endpoint tape, readback, motion and linker |
+| `e53fd80e14`, `f78833e5c6`, `42a33c7444`, `9d6e992915` | Paired walks, replay, attained setup peak, paper and reports |
+
+### Finite checks on nibbles
+
+**All 102 Python programs in the final [driver](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+exited zero with bytecode disabled.** The original hundred
+ran in a batch with two workers. The two new replays ran
+separately. I checked the final list against the run records.
+The [controller check](research/reports/2026-11-29-general-urm-treewidth/urm-fine-audit.py) tested progress
+on 621,000 steps of 9,252 synthetic cases. The [allocator](research/reports/2026-11-29-general-urm-treewidth/urm-preorder-audit.py)
+checks the size decrease at each dispatch. The nested cases
+covered 42,282 visits and 7,290 joins on 1,944 inputs. All
+2,673 nested saves differed from the preceding pending bank.
+
+The [conversion replay](research/reports/2026-11-29-general-urm-treewidth/urm-header-audit.py) checked 23,136
+cases through $q=4097$, including 1,344 zero fields, 22,779
+dirty cases and 17,088 returned words with stale cells. It
+compared suffixes, work, bit weight and peak. The 76,560 passes
+made 53,424 direction changes, 984,192 reads, 584,208 pushes
+including 424,168 overwrites, and 23,136 final pops. The
+loop cost 4,243,824 units and the turn 405,936. The three-head
+peak was 6,180 cells.
+
+The [endpoint replay](research/reports/2026-11-29-general-urm-treewidth/urm-endpoint-audit.py) captured
+the actual input pops and compared them to a recursive parse.
+On 166 normalized trees it recovered 550 pairs, including
+310 in descending order. Ten trees had empty streams. The
+fifth tape used 3,612 bits in total and at most 160 on one
+tree. Its charge was 18,776. The five allocator heads peaked
+at 1,517 cells. The replay substituted the decoded pairs for
+the producer's list on all the downstream cases.
+
+| Observation | 13 fixtures | 9 named builds |
+|---|---:|---:|
+| Conversion, clock and allocator units | 636 + 561 + 22,316 | 434 + 387 + 10,301 |
+| Setup before the fifth tape | 23,513 | 11,122 |
+| Retained setup cells before the fifth tape | 413 | 250 |
+| Same cells plus registers | 461 | 284 |
+| Fifth tape pairs and bits | 24 and 120 | 13 and 68 |
+| Fifth tape units | 637 | 362 |
+| Setup with fifth tape | 24,150 | 11,484 |
+| Fifth tape peak | 24 | 12 |
+| Five allocator heads alone | 413 | 241 |
+
+The thirteen fixtures gave 8,065,437,533 modeled units before
+the fifth tape, or 8,065,438,170 with it. On nine builds the
+controller used 624 expanded steps. The interpreter took 140
+transitions across 26 requests. Eleven round trips, forty
+probes and four rejections agreed with enumeration. These
+comparisons reuse the earlier Python circuits and interpreter.
+
+### Static checks and coordinator handoff
+
+The driver passed `bash -n`. Each of the 1,306 Lean modules
+occurs once, with 1,835 local imports in dependency order.
+There are 4,911 distinct axiom queries. The solver reaches
+1,245 modules with 4,689 queries, including all 33 added
+modules with 98 queries and two modified modules with four.
+The dossier scan found no whole-word `sorry`, `sorryAx`,
+`admit`, `native_decide` or `axiom`. The [log checker](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py)
+self-test accepted seven synthetic fixtures and rejected 64.
+Python syntax, local links in the reports and this section,
+TeX braces, displays and environments and diff whitespace
+were checked. None of these checks establishes elaboration
+or the actual axiom dependencies.
+
+**No fresh Lean log exists for this tranche.** The required
+24 GiB cap exceeds half the 32,386,536 KiB of physical RAM
+on nibbles. Available memory was also below 28 GiB. No
+Lean build or installation was started. On bakkie run the
+fresh dossier driver on the exact head with the repository's
+`lean` directory as its argument. It uses
+`lean --trust=0 -M 49152`. Preserve the commit, plain log
+and exit code. Inspect diagnostics and kernel replay and run
+`python3 -B urm-repair-log.py LOG` and
+`python3 -B urm-repair-log.py --all LOG` from the dossier.
+Require every report to use only `propext`, `Classical.choice`
+and `Quot.sound`. Inspect `walk_eq`, `roll_eq`, `checked`,
+`fee_exact`, `drain_eq`, `finish_eq`, `scan_named`,
+`capture_eq`, `read_eq`, `pairedLink_named`, `paired_peak`,
+`header_named` and `decision_solver` in particular.
+
+The [TeX](preprints/general-urm-treewidth/paper.tex),
+[optimization report](research/reports/2026-11-29-general-urm-treewidth/README.md) and
+[counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md) are updated.
+The [PDF](preprints/general-urm-treewidth/paper.pdf) awaits
+regeneration on bakkie.
+
 ## Successor from 4a4d1264533a (math-formalize72-197)
 
 **PARTIAL. Lean UNVERIFIED. PDF rebuild pending on bakkie.**
