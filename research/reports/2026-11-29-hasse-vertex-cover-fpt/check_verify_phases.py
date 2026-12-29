@@ -2264,6 +2264,21 @@ class ReceiptTests(TestCase):
                 with self.assertRaises(ValueError):
                     check("\n".join(bad), full=full)
 
+    def test_probe_schedule_cli(self):
+        # Inspect the real requests without executing or printing any bit tests.
+        path = str(Path(__file__).with_name("check_div_gaps.py"))
+        for flags, start, key, parts in [([], 48, 48, 32), (["--later"], 3, 5, 56),
+                                         (["--later"], 146, 195, 56),
+                                         (["--later", "--parts", "7"], 2, 3, 7)]:
+            argv = [path, "unused", "--first", str(start), "--end", str(start+1), *flags]
+            with patch.object(sys, "argv", argv), patch("concurrent.futures.ThreadPoolExecutor") as pool:
+                submit = pool.return_value.__enter__.return_value.map
+                submit.return_value = ()
+                run_path(path, run_name="__main__")
+                submit.assert_called_once()
+                requests = submit.call_args.args[1]
+                self.assertEqual([item[0][:2] for item in requests], [(key, i) for i in range(parts)])
+
     def test_probe_cuts(self):
         from check_probe_slices import plans, predictions, receipts
         from check_div_gaps import record, slices

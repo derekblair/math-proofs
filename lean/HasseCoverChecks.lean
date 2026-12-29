@@ -68,6 +68,7 @@ import HasseConstantSpan
 import HasseDivisionGap
 import HasseScanInterior
 import HasseInteriorPackets
+import HasseCanonicalRuns
 import HasseProbeCuts
 import HasseProbeBits
 import HasseLaterProbes
@@ -3342,7 +3343,10 @@ def reportInterior {I : Input} (post : Observed I) (k lo hi depth start i scan :
   let ps := strictSlice pairedCode Segment.pairedMatch depth (hi-lo) post.state
   let some accepted := ps.foldl (acceptPacket pairedCode Segment.pairedMatch) (some post.state)
     | throw <| IO.userError s!"strict scan rejection at {lo}"
-  unless Interior.singleRows ps == some runs && accepted.acc.steps == hi &&
+  let some packed := Interior.singleRows ps
+    | throw <| IO.userError s!"unexpected packet row count at {lo}"
+  unless Interior.canonicalRuns packed && Interior.canonicalRuns runs &&
+      packed == runs && accepted.acc.steps == hi &&
       accepted.pc.any (Segment.pairedMatch.same l) &&
       decide (∀ key, read key accepted.stacks = read key direct.stacks) do
     throw <| IO.userError s!"packet scan disagrees with ordered bands at {lo}"

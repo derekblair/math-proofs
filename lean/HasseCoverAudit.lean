@@ -533,6 +533,7 @@ import HasseProbeCompletion
 import HasseLaterProbes
 import HasseInteriorPackets
 import HasseProbeBits
+import HasseCanonicalRuns
 import HasseWidthMatch
 import HasseCubeCoverage
 import HasseAdjacentChecks
@@ -1051,6 +1052,7 @@ open Lean
     `HasseLaterProbes,
     `HasseInteriorPackets,
     `HasseProbeBits,
+    `HasseCanonicalRuns,
     `HasseWidthMatch,
     `HasseCubeCoverage,
     `HasseAdjacentChecks,
@@ -5463,3 +5465,5 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Probes.locate_none
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Probes.locate_some
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Probes.actions
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Interior.canonical_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Interior.strict_runs
