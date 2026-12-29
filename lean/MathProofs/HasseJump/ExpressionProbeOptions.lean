@@ -34,6 +34,7 @@ theorem old_iff (tab : LayerTable p W U B j s) (x : Fin p.code.N) :
   · intro h
     obtain ⟨c,m⟩ := tab.has (x,false) (mem_product.mpr ⟨h,mem_univ _⟩)
     exact has_item (a := c) (List.mem_map.mpr ⟨_,List.mem_filter.mpr ⟨m,decide_eq_true rfl⟩,rfl⟩)
+
 theorem swap_iff (ok : Checks f) (h : Lists b B) (tab : LayerTable p W U B j s)
     (x : Fin p.code.N) :
     (swaps f p b s x.val).length ≠ 0 ↔ Arc (target false p) (layer (target false p) W U B j) B x := by

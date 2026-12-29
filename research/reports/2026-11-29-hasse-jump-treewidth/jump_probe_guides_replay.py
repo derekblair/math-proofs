@@ -49,6 +49,8 @@ def check(walk, n, rel, stats):
         stats['better than second'] += both < y
         stats['better than both'] += both < min(x, y)
         stats['exact'] += both == exact
+        stats['largest excess'] = max(stats['largest excess'], both-exact)
+        stats['directed misses' if d else 'undirected misses'] += both > exact
     stats['orders'] += 1
 
 
@@ -81,3 +83,14 @@ if __name__ == '__main__':
     print('all labelled five-vertex chains', dict(sorted(extra.items())))
     assert extra['directed chain obstruction'] == 1
     examples(walk)
+    # The 120 total orders above are exactly the five-name relations
+    # with all ten unordered pairs comparable.
+    others = Counter()
+    for rel in {rename(r, p) for r in orders(5) if len(r) < 10 for p in permutations(range(5))}:
+        check(walk, 5, rel, others)
+    assert small['orders'] + extra['orders'] + others['orders'] == 4474
+    print('remaining labelled five-vertex orders', dict(sorted(others.items())))
+    total = small + extra + others
+    total['largest excess'] = max(m['largest excess'] for m in (small, extra, others))
+    assert total['readings'] == 8948
+    print('all orders through five', dict(sorted(total.items())))
