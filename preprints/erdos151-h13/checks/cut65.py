@@ -100,11 +100,11 @@ class Certificates(Modules):
             if i % 24 == 23 or g in costs:
                 self.flush()
         force = self.emit('Charges', self.finish(), [])
-        self.stage('Value', [checks, force, 'Local75Q19E39All'])
+        self.stage('Value', [checks, force, 'Local75Q19E39All', 'Local66Q19E39All'])
         names = {}
         for i, g in enumerate(graphs):
             name = f'inner{i}'
-            self.add([f'def {name} : Good Joint := ⟨raw{i},proofI{i},charge{i},Last.proofQ19E39X{i}⟩'])
+            self.add([f'def {name} : Good Joint := ⟨raw{i},proofI{i},charge{i},Last.proofQ19E39X{i},Last.Wide.proofQ19E39X{i}⟩'])
             names[g] = name
         return names, self.emit('Values', self.finish(), [])
 

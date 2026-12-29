@@ -21,7 +21,7 @@ theorem from_twenty : Cover V 6 20 46 (Step Next.NoSeven 6 5 24 26) := by
 theorem from_nineteen : Cover V 6 19 39 (Step Next.NoSeven 6 6 30 26) := by
   intro A S h n m
   obtain ⟨g,u,r⟩ := Next.window39 h n m
-  exact ⟨g,u.2.2,r⟩
+  exact ⟨g,u.2.2.1,r⟩
 
 theorem below75 {q d c b : ℕ} (floor : SixFloor q b) (order : 26 = q+d+1)
     (small : c < b) : AtCut V 7 26 75 d c Next.NoSeven := by

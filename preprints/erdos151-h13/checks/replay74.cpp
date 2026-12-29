@@ -154,7 +154,8 @@ struct Spokes {
         }
     }
 
-    explicit Spokes(const Graph& g) {
+    bool loop = false;
+    explicit Spokes(const Graph& g, bool at66 = false) {
         assert(g.size() == 25 || g.size() == 26);
         maximal(g, 0, (1u << g.size()) - 1, 0);
         int m = rows.size();
@@ -178,11 +179,19 @@ struct Spokes {
                 for (int w = 0; w < words; ++w) compatible[i][w] &= hit[w];
             }
         }
-        // A surviving loop would permit arbitrary repetition.
+        // Original windows exclude every loop. In the 66-edge
+        // window a pair must cover nine positions at order 34.
         for (int i = 0; i < m; ++i)
-            assert(!(compatible[i][i / 64] & (Word(1) << (i % 64))));
+            if (compatible[i][i / 64] & (Word(1) << (i % 64))) loop = true;
+        assert(!loop || at66);
+        if (loop) {
+            for (int i = 0; i < m; ++i)
+                for (int j = 0; j < m; ++j)
+                    if (size(rows[i] | rows[j]) < 9)
+                        compatible[i][j/64] &= ~(Word(1) << (j%64));
+        }
         largest(full, m, 0);
-        assert(1 <= best && best < 7);
+        assert(1 <= best && best < (at66 ? 9 : 7));
     }
 
     void largest(Pool& pool, int remaining, int used) {
@@ -218,7 +227,10 @@ int main() {
                 if ((g[i] >> j) & 1) assert(!(g[i] & g[j]));
             }
         }
-        if (n == 25 || n == 26) std::cout << Spokes(g).best << '\n';
+        if (n == 25 && d == 8) {
+            Spokes result(g, true);
+            std::cout << result.loop << ' ' << result.best << '\n';
+        } else if (n == 25 || n == 26) std::cout << Spokes(g).best << '\n';
         else Extensions(g, k, d, t);
         std::cout << ".\n" << std::flush;
     }

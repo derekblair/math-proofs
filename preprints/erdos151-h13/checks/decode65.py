@@ -14,7 +14,7 @@ def run():
     targets = numbered(text, r'def (outer\d+) : Good NoSeven :=\s*⟨\[([\d, ]+)\]', 25, 65, 396)
     defs = set(text.splitlines())
     for i in range(len(raw)):
-        assert f'def inner{i} : Good Joint := ⟨raw{i},proofI{i},charge{i},Last.proofQ19E39X{i}⟩' in defs
+        assert f'def inner{i} : Good Joint := ⟨raw{i},proofI{i},charge{i},Last.proofQ19E39X{i},Last.Wide.proofQ19E39X{i}⟩' in defs
         assert f'theorem charge{i} : Costly raw{i} 6 7 39 :=' in defs
         targets[f'inner{i}'] = raw[f'raw{i}']
     bases = {}
