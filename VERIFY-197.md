@@ -10,6 +10,173 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from e689173dc494 (math-formalize78-197)
+
+**PARTIAL. Lean UNVERIFIED.** The four reported Program dependencies
+have source changes and remain unconfirmed. There is no fresh Lean
+build, axiom report or kernel replay here. The additional draft covers
+the physical transfers of the slotted controller and its five retained
+local heads through bank admission. A full bit-time theorem and the
+global peak remain open.
+
+I fetched the requested branch on nibbles and reset the assigned
+worktree to `e689173dc49460fb678822dc4295cae04bfaaf61` before writing.
+The worktree was clean. The branch and PR refs agreed. Checkpoints
+went to `research/general-urm-treewidth-ethtight` on
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+
+| Commits | Changes |
+|---|---|
+| `f4984a7294`, `a29c2d4e5b` | Direct key comparison, its decision and two generator proofs |
+| `82620a59ca` | Readout on arbitrary rows and the table-to-histories identity |
+| `7140b122cd`, `a086b8ddc0` | Physical edits, amortized charge, free sides, capacity and replay |
+| `dcafc76cea`, `7f58e7a8ba` | Joint cuts and both index walks. The second commit fixes a filename collision in the first and restores the original decision controller byte-for-byte. |
+| `47c56ec921` | Six projected paths, checks of the history bridge and physical replays |
+| `42ecca0452` | Paper source and both reports |
+
+### Program repair and checks still required
+
+The previous bakkie batch `verify-20261228a` at `ab15343643e6`
+exited 1 with `sorryAx` on `Program.enumerate`, `Program.enumeration`,
+`Program.solve` and `Program.solve_spec`. The report identifies
+the affected declarations. It does not establish which expression
+first failed. All four original queries and both the local and
+imported dependency checks remain enabled.
+
+* [URMProgram](research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean) now passes the list comparison,
+  its decision from the list linear order, transitivity, antisymmetry
+  and totality to the finite sort. This avoids order search on
+  function-valued codes. `keyedAttach_ordered` and `enumerate_ordered`
+  connect it to sorting under the lifted order. The enumeration
+  proof, [screen](research/reports/2026-11-29-general-urm-treewidth/URMCodeSweep.lean) and
+  [stack generator](research/reports/2026-11-29-general-urm-treewidth/URMCodeStack.lean) use this identity.
+* The solver supplies the state equality decision to both probe and
+  table. `solve_histories` uses [table_exact](research/reports/2026-11-29-general-urm-treewidth/URMRecurrence.lean).
+  The [history_readout](research/reports/2026-11-29-general-urm-treewidth/URMReadout.lean) proof is independent of
+  table construction. It works on every list and retains zero mass at
+  an attained optimum. The solver specification now follows by
+  rewriting the table evaluation and applying that lemma.
+* The [log checker](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py) requires 35 reports in
+  `--program` mode. These are the 31 queries in URMProgram plus
+  `table_exact`, `rootResult`, `history_readout` and `readout`. It also
+  requires the successful import check in [URMReachable](research/reports/2026-11-29-general-urm-treewidth/URMReachable.lean).
+  Its self-test accepted 8 synthetic logs and rejected 110. A separate
+  prefix test accepted the 35 reports with the marker and rejected
+  all 70 single omissions and contaminations. These are tests of the
+  log parser only.
+
+### Local physical work and retained space
+
+The [edit model](research/reports/2026-11-29-general-urm-treewidth/URMDirectFineHeads.lean) moves a prefix to the
+free side and overwrites free cells before allocating more. Each
+read or write costs two. [Successful steps](research/reports/2026-11-29-general-urm-treewidth/URMDirectFineEdits.lean)
+cover the source, return stack, two clock heads and separate slot
+and endpoint heads. Role changes leave the physical clocks in place.
+Restoring the slots keeps the names until issue. The final reads
+empty the delivered fields. If $m$ is motion and $p$ is the old
+charge, the credit inequality is $2m+C'\le 2p+C$. The two initial
+stack cells and the final phase each give credit two. Including
+the initial writes, the [replay](research/reports/2026-11-29-general-urm-treewidth/URMDirectFineReplay.lean)
+therefore fits $19Y$ for $Y$ outline bits with the clock supplied.
+The receiving client is a separate operation.
+
+With $D$ suffix bits, $x$ unread bits, $s$ pending stack bits
+and $a$ live field bits, the [space potential](research/reports/2026-11-29-general-urm-treewidth/URMDirectFineCapacity.lean)
+is $9x+4s+8a$ plus a phase reserve. Since $x\ge D$, cancelling
+$9D$ leaves $4s+8a\le8+9Y$. Clock sides each fit $v$ cells.
+The [remaining motion paths](research/reports/2026-11-29-general-urm-treewidth/URMDirectFineCuts.lean) account
+for all six heads. Keeping all stale cells on the five local heads
+costs $2R_c\le8+9Y+4v$. The final positions attain
+$F_*+J_*+R_c$ over the independent cuts, with the source in the
+bank term. Under the preceding four bounds on input, allocation,
+preorder files and tag room, $Y\le K$, $6q+1\le K$ and $v\le q+1$
+give $R_c\le5K+5$. Including registers, the
+[combined estimate](research/reports/2026-11-29-general-urm-treewidth/URMDecisionControllerBank.lean) is
+$15K+18+f+h+u+g$. [TagRun](research/reports/2026-11-29-general-urm-treewidth/URMDecisionTagRun.lean)
+includes it for both index directions. Guard and filter work,
+other call stacks, trial continuations, client storage, routing
+and circuit interiors remain outside this local result.
+
+### Finite checks on nibbles
+
+Five Python audits passed individually with `python3 -B`.
+The full driver and its other 104 Python entries were not rerun.
+
+* [Program](research/reports/2026-11-29-general-urm-treewidth/urm-program-audit.py) compared 3,212 filtered lists
+  on 803 layouts, including 685 with repetitions. Two probes per
+  plan on 74,529 synthetic plans gave 61,762 absences and 87,296
+  present results, including 17,760 cancellations.
+* [Controller](research/reports/2026-11-29-general-urm-treewidth/urm-fine-audit.py) checked both inequalities
+  at each of 621,000 steps on 9,252 synthetic runs. Physical motion
+  used 4,465,584 units against 4,952,232 charged. On 18,504 steps
+  it exceeded the individual charge. The maxima were 30 for motion
+  and 15 for charge. Thirteen allocator fixtures added 1,206 steps.
+* [Header](research/reports/2026-11-29-general-urm-treewidth/urm-header-audit.py) checked 23,136 conversions
+  and slot splits, including 1,344 zero counts, plus 13 fixtures
+  and 9 named builds.
+* [Space arithmetic](research/reports/2026-11-29-general-urm-treewidth/urm-shared-room-audit.py) checked the
+  largest integral five-head allowance and combined estimate on
+  65,610 tuples, equally split among growth, exact fit and leftover
+  cells. This includes 972 synthetic cases with an edge column and
+  no tags.
+* [Physical handoff](research/reports/2026-11-29-general-urm-treewidth/urm-header-bank-audit.py) passed on all
+  188 inputs below. The 26 named requests agreed with enumeration,
+  including 4 rejections, 11 round trips and 40 probes. The bank
+  comparisons share the switches and interpreter. The setup and
+  bank column includes the node register. Both peak columns exclude
+  the extra register allowances. Motion and charge are controller
+  totals, with the two initial writes included.
+
+| Inputs | Steps | Motion | Charge | Steps over local fee | Setup and bank peak | Peak with controller |
+|---|---:|---:|---:|---:|---:|---:|
+| 166 normalized trees | 26,728 | 198,616 | 219,586 | 2,014 | 8,164 | 8,959 |
+| 13 fixtures | 1,206 | 8,868 | 9,960 | 108 | 723 | 850 |
+| 9 named builds | 624 | 4,612 | 5,249 | 61 | 448 | 522 |
+| Total work | 28,558 | 212,096 | 234,795 | 2,183 | — | — |
+
+### Static checks and coordinator handoff
+
+The [driver](research/reports/2026-11-29-general-urm-treewidth/check.sh) passed `bash -n`. Its 1,377 Lean modules
+occur once each in dependency order, with 1,945 local imports,
+5,162 distinct axiom queries and 51 selected repair queries. The
+decision solver reaches 1,316 modules and 4,940 queries including
+all six added modules with their 21 queries and all five modified
+modules. The dossier has zero whole-word occurrences of `sorry`,
+`sorryAx`, `admit`, `native_decide` or `axiom` in Lean source.
+Python syntax, local links in both reports and this section, TeX
+delimiters and environments, and diff whitespace were checked.
+
+No Lean process was launched or software installed. A 24 GiB cap
+exceeds half the 32,386,536 KiB of physical memory on nibbles.
+The coordinator on bakkie should run the fresh
+[driver](research/reports/2026-11-29-general-urm-treewidth/check.sh) with the approved 49,152 MiB wrapper and
+preserve the exact checkout hash, plain log, exit status and
+kernel replay result. Start at the repository root.
+
+```sh
+bash research/reports/2026-11-29-general-urm-treewidth/check.sh "$PWD/lean"
+```
+
+From the dossier check the prefix through URMReachable, then the
+full log in both scopes.
+
+```sh
+python3 -B urm-repair-log.py --program LOG
+python3 -B urm-repair-log.py LOG
+python3 -B urm-repair-log.py --all LOG
+```
+
+Inspect the four Program roots first, then the two order identities,
+`solve_histories`, `history_readout`, `paid_move`, `weight_move`,
+`lift_path`, `checked`, `routes`, `together`, `controller_bank`,
+`tag_named` and `decision_solver`. Require a successful fresh build
+and kernel replay, no proof escapes and only `propext`,
+`Classical.choice` and `Quot.sound` in axiom reports.
+The [paper source](preprints/general-urm-treewidth/paper.tex),
+[main report](research/reports/2026-11-29-general-urm-treewidth/README.md) and [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+are updated. The PDF is unchanged. Regeneration is pending with
+the coordinator on bakkie.
+
 ## Successor from 1265944cacc7 (math-formalize77-197)
 
 **PARTIAL. Lean UNVERIFIED.** I changed the source for all four
