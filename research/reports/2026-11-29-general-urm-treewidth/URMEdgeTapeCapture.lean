@@ -35,7 +35,8 @@ theorem record_visits (n : ℕ) (v : Cursor b (k+1)) (w : ℕ)
     rw [Visits] at ok
     have go : available (encode v w) = true := ok.1
     rw [record b k (encode v w) s _ a p,dif_pos go]
-    simp only [drive,cycle_eq,send_eq,events,merge,List.reverse_append,List.append_assoc,
+    have input : (encode v w).input = v.input := rfl
+    simp only [drive,cycle_eq,input,send_eq,events,merge,List.reverse_append,List.append_assoc,
       List.length_append]
     let z := packet k v.input
     have nextStep := ih (step v) (w+5*width b (k+1)) (z.value.reverse ++ s) (i+1)

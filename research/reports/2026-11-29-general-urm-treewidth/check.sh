@@ -1182,6 +1182,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMReverseBankInput \
         URMReverseBankLink \
         URMReverseBankSpace \
+        URMReverseBankBounds \
         URMHeaderScan \
         URMHeaderPairs \
         URMHeaderPairPeak \
@@ -1227,6 +1228,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDecisionHeader \
         URMDecisionStreamed \
         URMDecisionStreamRun \
+        URMDecisionBank \
+        URMDecisionBankRun \
         URMDecisionSolver \
         URMSerialExact \
         URMBestOracle; do
