@@ -1,8 +1,8 @@
 """Carry the same seven writer heads from the first arity to release.
 
 Compare loading finished banks on the old free sides with emitting nested
-groups on those heads. The two runs start with identical stale bits. Only
-the second run needs a separate temporary head during field production.
+groups on those heads. All three runs start with identical stale bits.
+The final run reuses the plain head for both field reversals, as in Lean.
 Reading the plain pile is represented by the resulting free side.
 """
 from collections import Counter
@@ -44,19 +44,26 @@ class Head(spool.Stack):
         self.cells.extend(cells)
 
 
-def emit(bank, tmp, groups, depth):
+def emit(bank, tmp, groups, depth, sample=None):
     """Reuse the actual items head through nested enters, seals and exits."""
     pile, rows, keys, items, acts = bank
     for tape in bank:
         assert not tape.cells
         tape.push(0)
 
+    if sample:
+        sample("init", 10)
+
     def visit(group, level):
         for item in reversed(group):
             if level:
                 items.push(0)
+                if sample:
+                    sample("begin", 2)
                 visit(item, level-1)
+                assert items.cells[-1-len(item)] == 0
                 items.header(acts)
+                fee = 7*len(item)+9
             else:
                 key, seed = item
                 pile.tag(1)
@@ -69,7 +76,10 @@ def emit(bank, tmp, groups, depth):
                         tmp.tag(bit)
                     tmp.pump(dest.tag)
                 rows.push(1)
+                fee = 17*len(key)+13*len(seed)+18
             items.push(1)
+            if sample:
+                sample("end" if level else "row", fee)
 
     visit(groups, depth)
 
@@ -94,6 +104,34 @@ class Writer:
         a, f, price = len(self.archive.cells), self.free(), sum(self.meter.values())
         assert 2*a+f <= price+self.seed
         assert self.peak <= price+a+self.seed
+
+    def write(self, groups, depth):
+        # Each block's charge pays for growth between its boundary samples.
+        # Pops retain cells and pushes can only increase physical extent.
+        initial = previous = sum(self.meter.values())
+        base = self.free()
+        archive = len(self.archive.cells)
+        size = base+archive
+        reused = self.plain.reused
+        high = size
+
+        def sample(kind, fee):
+            nonlocal previous, size, high
+            after = sum(self.meter.values())
+            assert after-previous == fee
+            assert not self.plain.cells
+            actual = self.free()+sum(len(h.cells) for h in self.heads)
+            cap = actual if kind == "init" else size+fee
+            assert actual <= cap <= base+archive+after-initial
+            self.stats[kind] += 1
+            high = max(high, cap)
+            previous, size = after, actual
+
+        emit(self.bank, self.plain, groups, depth, sample)
+        assert self.free()+archive <= high
+        self.peak = max(self.peak, high)
+        self.stats["field_reused"] += self.plain.reused-reused
+        self.stats["emission_peak"] = max(self.stats["emission_peak"], high)
 
     def close(self, reserve):
         pile, rows, keys, items, acts = self.bank
@@ -149,12 +187,12 @@ class Writer:
 def compare(tree, mask, stats, expected):
     seeds = [bytes((j+i) % 2 for j in range(3*i+5)) if mask >> i & 1 else b""
              for i in range(7)]
-    loaded, nested = (Writer(seeds, counts) for counts in stats)
+    loaded, nested, shared = (Writer(seeds, counts) for counts in stats)
     tmp = Head(nested.meter)
 
     def visit(node):
         children, groups = node
-        for w in (loaded, nested):
+        for w in (loaded, nested, shared):
             w.archive.tag(bool(children))
             w.archive.tag(len(children) == 2)
             w.peak = max(w.peak, len(w.archive.cells)+w.free())
@@ -164,12 +202,20 @@ def compare(tree, mask, stats, expected):
         before = nested.meter.copy()
         old, prior = loaded.free(), nested.free()
         emit(nested.bank, tmp, groups, len(children))
+        shared.write(groups, len(children))
+        assert shared.meter == nested.meter
+        assert all(p.cells == q.cells for p, q in zip(nested.heads, shared.heads, strict=True))
         loaded.meter.update(nested.meter-before)
         for dest, src in zip(loaded.bank, nested.bank, strict=True):
             dest.load(src.cells)
         assert loaded.free() <= old
         loaded.close(old)
         nested.close(prior)
+        shared.close(0)
+        assert shared.archive.cells == nested.archive.cells
+        assert shared.piles[-1] == nested.piles[-1] and shared.meter == nested.meter
+        assert all(p.free == q.free for p, q in zip(nested.heads[:-1], shared.heads[:-1], strict=True))
+        shared.stats["plain_differ"] += nested.plain.free != shared.plain.free
         assert loaded.archive.cells == nested.archive.cells
         assert loaded.piles[-1] == nested.piles[-1] and loaded.meter == nested.meter
         for i, (x, y) in enumerate(zip(loaded.heads, nested.heads, strict=True)):
@@ -181,13 +227,13 @@ def compare(tree, mask, stats, expected):
     visit(tree)
     grouped = loaded.release()
     actual = nested.release()
-    assert grouped == actual == expected
+    assert grouped == actual == shared.release() == expected
     assert not tmp.cells
     nested.stats["max_temporary"] = max(nested.stats["max_temporary"], len(tmp.free))
 
 
 def synthetic():
-    stats = Counter(), Counter()
+    stats = Counter(), Counter(), Counter()
     leaf = ([], [])
     for sizes in product(range(4), repeat=3):
         groups = [[(bytes([j % 2])*i, bytes([i % 2])*j) for i in range(n)]
@@ -198,11 +244,11 @@ def synthetic():
             compare(tree, mask, stats, expected)
     assert stats[0]["trees"] == 8192 and stats[0]["closes"] == 32768
     assert stats[1]["items_differ"]
-    print("Synthetic loaded and nested", *stats)
+    print("Synthetic loaded, nested and shared", *stats)
 
 
 def main():
-    stats = Counter(), Counter()
+    stats = Counter(), Counter(), Counter()
     original = spool.compare
 
     def check(tree, tail, totals, expected):
@@ -218,7 +264,7 @@ def main():
         assert counts["writer"] == totals["work"] == 5287671
         assert counts["description"] == 152043 and counts["release_reused"]
     assert stats[1]["items_differ"] == 80
-    print("Producer loaded and nested", *stats)
+    print("Producer loaded, nested and shared", *stats)
 
 
 if __name__ == "__main__":
