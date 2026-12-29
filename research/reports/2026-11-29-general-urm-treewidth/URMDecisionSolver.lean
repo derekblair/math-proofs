@@ -1,4 +1,4 @@
-import URMDecisionHeader
+import URMDecisionStreamRun
 import URMJobUniform
 import URMSieveRun
 import URMRoomReserve
@@ -71,6 +71,7 @@ theorem decision_solver :
                 (j+2*td.nodeCount) ≤ ceiling degree t (xs.length+B+2)) ∧
             HeaderRun degree t B td.nodeCount (Fintype.card V) m (Allocation.overheadCost t td)
               xs (sizeBits m k) v (ask v) j ∧
+            StreamRun degree t B td a Q D (sizeBits m k) v (ask v) j ∧
             (∀ f g, Spool.Direct.Front.checked t td.nodeCount (Fintype.card V) xs f g) ∧
             (∀ f g, ∃ w, frontWalk t B td.nodeCount (Fintype.card V) m xs f g
                 (marks B) (sizeBits m k) (request v) = some (.halt (ask v),j+2*td.nodeCount,w) ∧
@@ -102,7 +103,7 @@ theorem decision_solver :
   obtain ⟨degree,bound⟩ := uniform_decision
   obtain ⟨space,limit⟩ := Forest.CodeGen.Roster.Resident.uniform
   obtain ⟨tapes,fileLimit⟩ := Allocation.Preorder.uniform_files
-  let d := max (max degree space) tapes
+  let d := max 2 (max (max degree space) tapes)
   refine ⟨d+10,?_⟩
   intro V ord fin t td G valid B a hw Q D k E m n xs produced ask entry
   obtain ⟨y,out,no,yes⟩ := storage_solver valid B a hw Q D k
@@ -155,7 +156,7 @@ theorem decision_solver :
     have files : Allocation.Preorder.files (t+1) (vertexLog V+1) td.nodeCount ≤
         ceiling d t (xs.length+B+2) :=
       (fileLimit t B td a Q D).trans
-        (JobTape.ceiling_mono (le_max_right (max degree space) tapes) (by omega))
+        (JobTape.ceiling_mono (by unfold d; omega) (by omega))
     have spaceBound := storage.trans
       (JobTape.ceiling_mono (j := d+10) (by omega) (by omega))
     exact ⟨j,tr,room,log,paid,Sieve.exact_run paid,halt,
@@ -168,6 +169,8 @@ theorem decision_solver :
       controlled_named valid B a Q D (sizeBits m k) v j d (Sieve.exact_run paid)
         ((Nat.le_add_right _ _).trans storage) base,
       header_named valid B a Q D (sizeBits m k) v j d (d+10) (by omega)
+        (Sieve.exact_run paid) storage files base,
+      streamed_named valid B a Q D (sizeBits m k) v j d (d+10) (by unfold d; omega) (by omega)
         (Sieve.exact_run paid) storage files base,
       Spool.Direct.Front.checked_input t td.nodeCount (Fintype.card V) xs,
       front_named valid B a Q D (sizeBits m k) v j d (Sieve.exact_run paid) storage files base,
