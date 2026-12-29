@@ -61,7 +61,7 @@ theorem merge_eq (S T : Finset (Fin n)) :
   refine congrArg (List.map Fin.val) (List.filter_congr fun x _ => Bool.eq_iff_iff.mpr ?_)
   simp only [Function.comp_def,decide_eq_true_eq,List.mem_toFinset,List.mem_append,inside,mem_union]
 
-private theorem singleton_code (v : Fin n) : code {v} = [v.val] := by
+theorem singleton_code (v : Fin n) : code {v} = [v.val] := by
   have len := code_length ({v} : Finset (Fin n))
   rw [card_singleton] at len
   obtain ⟨x,e⟩ := List.length_eq_one_iff.mp len

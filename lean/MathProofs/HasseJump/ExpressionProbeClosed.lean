@@ -70,7 +70,8 @@ theorem Matching.closed {V : Type} [DecidableEq V] [Fintype V]
     (h : Matching G W (univ \ (T \ W)) B) (sub : W ⊆ T)
     (stop : layer G W (univ \ (T \ W)) B (j+1) = layer G W (univ \ (T \ W)) B j)
     (fail : Blocked G (layer G W (univ \ (T \ W)) B j) B) :
-    RankCertificate G T W (W ∪ layer G W (univ \ (T \ W)) B j) := by
+    RankCertificate G T W (W ∪ layer G W (univ \ (T \ W)) B j) ∧
+    (univ \ (T \ W)).card + cutRank G (W ∪ layer G W (univ \ (T \ W)) B j) ≤ B.card := by
   let U := univ \ (T \ W)
   let S := W ∪ layer G W U B j
   have avail : S ⊆ U := by
@@ -86,7 +87,6 @@ theorem Matching.closed {V : Type} [DecidableEq V] [Fintype V]
       by_contra nw
       exact (mem_sdiff.mp (avail xs)).2 (mem_sdiff.mpr ⟨xt,nw⟩)
     · exact fun hw => mem_inter.mpr ⟨sub hw,mem_union.mpr (.inl hw)⟩
-  refine ⟨split,B,h.inside,h.unique,h.ind,?_⟩
   have rank : poolRank G (owners S) ≤ (B ∩ owners S).card :=
     pool_le (closed_span h stop fail)
   rw [pool_full] at rank
@@ -94,7 +94,7 @@ theorem Matching.closed {V : Type} [DecidableEq V] [Fintype V]
     outside_count (G := G) (U := U) (W := W) (B := B) (j := j)
   have sides := card_sdiff_add_card_eq_card avail
   have tags := card_sdiff_add_card_eq_card (show B ∩ owners S ⊆ B from inter_subset_left)
-  change U.card + cutRank G S ≤ B.card
-  omega
+  have size : U.card + cutRank G S ≤ B.card := by omega
+  exact ⟨⟨split,B,h.inside,h.unique,h.ind,size⟩,size⟩
 
 end HasseJump.Clique.Search.Probe
