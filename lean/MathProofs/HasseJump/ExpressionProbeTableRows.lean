@@ -7,7 +7,6 @@ namespace HasseJump.Clique.Search.Probe.Table
 open HasseTreedepth Param Finset
 open Profiles (target)
 
-
 def bit (p : Poset) (t : Tag) (j : ℕ) :=
   let g := coverRows p.code
   bif t.2 then entry g t.1 j || entry g j t.1 else decide (j = t.1)

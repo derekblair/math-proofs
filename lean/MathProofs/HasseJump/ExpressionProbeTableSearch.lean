@@ -25,10 +25,10 @@ theorem exit_free (ok : Checks f) (h : Lists b B) (tab : LayerTable p W U B j s)
     by_contra ne
     obtain ⟨m,test⟩ := List.mem_filter.mp (first_mem ne ((0,false),[]))
     obtain ⟨t,ht,key,_⟩ := tab.origin _ m
-    have use := (ok p h t).mpr (stop t ht)
-    rw [key] at use
+    have accepted := (ok p h t).mpr (stop t ht)
+    rw [key] at accepted
     rw [Bool.not_eq_true'] at test
-    exact Bool.eq_false_iff.mp test use
+    exact Bool.eq_false_iff.mp test accepted
 
 theorem search_layer (sub : W ⊆ T) (ok : Checks f) (h : Lists b B)
     (valid : Matching (target false p) W (allowed T W) B) (k : ℕ) :

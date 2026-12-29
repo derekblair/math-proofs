@@ -57,8 +57,7 @@ theorem transfer_bij :
 theorem transfer :
     (winners w R).card = (winners v T).card := by
   obtain ⟨maps,one,onto⟩ := transfer_bij inj down support up weight
-  exact card_bij (fun S _ => readback name S) (fun _ h => maps h)
-    (fun _ h _ g eq => one h g eq) (fun _ h => onto h)
+  exact card_nbij (readback name) maps one onto
 
 theorem transfer_value :
     maxSel (clip w) (coversB R) = maxSel (clip v) (coversB T) := by

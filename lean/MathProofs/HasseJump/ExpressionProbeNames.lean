@@ -41,9 +41,8 @@ theorem Lists.mem (h : Lists b B) (t : Fin n × Bool) : name t ∈ b ↔ t ∈ B
 theorem Lists.length (h : Lists b B) : b.length = B.card := by
   rw [← List.toFinset_card_of_nodup h.clean]
   symm
-  exact card_bij (fun t _ => name t)
-    (fun t m => List.mem_toFinset.mpr (h.has t m))
-    (fun _ _ _ _ e => name_injective e)
+  exact card_nbij (@name n)
+    (fun t m => List.mem_toFinset.mpr (h.has t m)) name_injective.injOn
     (fun u m => h.origin u (List.mem_toFinset.mp m))
 
 theorem Lists.push (h : Lists b B) {t : Fin n × Bool} (fresh : t ∉ B) :
@@ -72,6 +71,7 @@ theorem Lists.remove (h : Lists b B) (t : Fin n × Bool) :
     obtain ⟨v,hv,rfl⟩ := h.origin _ old
     rw [Bool.not_eq_true',Bool.eq_false_iff,ne_eq,same_iff] at test
     exact ⟨v,mem_erase.mpr ⟨fun e => test (congrArg name e),hv⟩,rfl⟩
+
 theorem Lists.trim (h : Lists b B) : Lists (clip n b) B := by
   have clean : (tags (List.range n)).Nodup :=
     List.nodup_range.product (by decide : [false,true].Nodup)

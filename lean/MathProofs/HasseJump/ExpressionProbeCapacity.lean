@@ -6,7 +6,6 @@ namespace HasseJump.Clique.Search.Probe.Table
 open HasseTreedepth Param Finset
 open Profiles (target)
 
-
 noncomputable def capacity (p : Poset) (T W : Finset (Fin p.code.N)) :=
   (allowed T W).card + cutRank (target false p) (solve (target false p) T W)
 
