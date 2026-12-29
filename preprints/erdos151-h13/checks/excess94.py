@@ -161,14 +161,18 @@ def census():
                 counts[profile, 1] += 1
                 if contacts(profile[0], tags, graph, rows, g):
                     counts[profile, 2] += 1
-    print('profile, assignments, after pairs, after contacts')
-    expected = [(8, 8, 0), (24, 16, 0), (224, 224, 0), (2738, 2738, 974),
-                (232, 96, 0), (2616, 1168, 0), (1152, 240, 0)]
+                    # A blank seven would need all six full private
+                    # groups as well as at least two triples.
+                    if profile[1] < 24 or 0 not in tags:
+                        counts[profile, 3] += 1
+    print('profile, assignments, after pairs, after contacts, after full groups')
+    expected = [(8, 8, 0, 0), (24, 16, 0, 0), (224, 224, 0, 0), (2738, 2738, 974, 174),
+                (232, 96, 0, 0), (2616, 1168, 0, 0), (1152, 240, 0, 0)]
     for profile, row in zip(PROFILES, expected, strict=True):
-        result = tuple(counts[profile, i] for i in range(3))
+        result = tuple(counts[profile, i] for i in range(4))
         assert result == row
         print(profile, *result)
-    assert len(prior)-sum(counts[v, 2] == 0 for v in PROFILES) == 161
+    assert len(prior)-sum(counts[v, 3] == 0 for v in PROFILES) == 161
 
 
 if __name__ == '__main__':

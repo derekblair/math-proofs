@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–741 narrow the separate tests of §169. External computations exclude the short rows and the 132-edge endpoint. All four formal tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–753 narrow the separate tests of §169. External computations exclude the short rows and the 132-edge endpoint. All four formal tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -8111,6 +8111,150 @@ Add the two lower bounds of seven from §740 to §737. The last integer certific
 | 132 | 1 | 0 |
 
 All four tests in bound_from_floor117 remain formal hypotheses. External checks exclude the short test and 132. The long tests at 129–130 and 131 and general Erdős #151 remain open. Tranche 93 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
+
+---
+# A second gain on a mixed pair
+
+## Forty incidences without an extra edge hypothesis
+
+### 742   How often can two marks repeat?
+
+In a passing long layer, §166 gives s ≥ 39. At equality §§670–671 and 686 give t = 3 and p = 23 or 24. No exclusion of a spanning copy is needed here. Call a pair of marks repeated if they occur together at two different vertices.
+
+With 23 private vertices all eight doubles are distinct by §686 and there is no repeated pair. With 24 private vertices there are six distinct doubles and one triple. Any repeated pair must be a double inside the triple. Two such doubles would share a mark. Together with the triple and that mark's four private vertices they would give seven independent vertices on three marks. Thus at most one pair repeats. In both cases §§686–688 give w ≤ 24.
+
+### 743   The mixed pairs
+
+There are three rows of length six and three of length seven, or four sixes, a seven and an eight. In the first case §663 gives B − C ≥ 12. Each seven uses at least four marks by §35, hence meets a six. At least two of these distinct pairs meet exactly once by §742. In the second case §663 charges at most one miss between longer rows, one at the eight and no loss. Thus B − C ≥ 13. The seven meets at least two sixes, including one exactly once.
+
+A six and seven meeting once have union size twelve. At order 26 the floor of 76 in §719 adds one to the bonus already counted. The net gain is therefore at least fourteen in both cases. With at most two blank edges, §666 now gives
+
+> 1122 = 1040 + 18 · 3 + 2 · 14 ≤ 28 · 39 + 24 + 4 = 1120.
+
+Thus s ≥ 40. This removes both three-blank entries at 39 from the source list at 131, leaving 22.
+
+---
+# Four blanks and large private groups
+
+## At 131 edges and forty incidences
+
+### 744   Placing four marks
+
+Take p = 23 or 24. In the restoration of §192 all private neighbors of each retained mark survive. Any larger label meeting a deleted mark disappears. Thus at order 25 there are four independent marks, four blanks, seventeen vertices hit by the marks and at most two hit more than once. The private counts are 3,4,4,4 or 4,4,4,4 up to permutation.
+
+Try the marks in increasing order, keeping their union of neighbors and the vertices hit at least twice. After k choices the latter count cannot exceed two. Each current private count must be at least three and at most one may be below four, since these counts can only fall. The union must leave room within seventeen for three new private neighbors per remaining mark. At the end require union size seventeen.
+
+None of the 396 tables at 65 edges admits this placement. Thus the floor at order 25 rises to 66 for every pair. This and the following exclusions at 131 are external.
+
+### 745   Deleting a six first
+
+If a deleted mark has six entries, §723 bounds the intermediate edge count from above by 252 − 131 − 4 = 117. The next deletion at order 25 has degree seven. To leave 66 edges its seven rows could use at most 117 − 7 − 66 = 44 entries. By §§720–721 only tables 19166 and 19167 need testing. Neither admits the placement of §744. The floor rises to 67 on these pairs.
+
+At orders 22,23,24,26,27,28 retain 42,49,56,74,84,93 as in §662, using 73 at 26 for two eights and 76 there for a pair touching a six. Exclude orders above 28 as before.
+
+---
+# From the floors to the private rows
+
+## Two external exclusions at 131 edges
+
+### 746   The surplus on fifteen pairs
+
+By §§651 and 694 all degrees attain their caps. Every positive vertex sees another and none has four marks. The positive set Z has three triples and four doubles for p = 23, four triples and two doubles for p = 24. Generate labels as in §183. Every row has six to eight entries. For every set K of marks and a in K, at most 3 + |K| row entries at a have labels contained in K.
+
+For a row union of size u put m equal to the floor of §§744–745 at order 38 − u, plus 9u − 171. This bounds M from below by §192. With weights w = i − 1 on Z, let H sum the products of weights over unordered edges of Z. Set
+
+> N = 131 + Σm − 8p − Σ over Z of i(9 − i).
+
+With d blank edges and h counting blank neighbors on Z, §193 gives total surplus R = H + d − Σwh − N. Require H ≥ N − 4 and enumerate triangle-free graphs on disjoint labels with no isolates and at most 6 − w(x) − w(y) common neighbors per pair by §189.
+
+### 747   Matching the contacts
+
+Try h from zero to three and d from one to four with R ≥ 0. For two copies of a triple K at least 4 + Σ over K of |Pₐ| − 13 blank contacts are needed between them. Their private groups and the blanks missed by both have cap four. Match the rows by §§194–195. The successive counts are
+
+| Stage | p = 23 | p = 24 |
+| Labels | 5,857 | 2,202 |
+| Partners | 3,248 | 394 |
+| Graphs | 87 | 1 |
+| h and d | 33 | 0 |
+| Blank sums | 47 | 0 |
+| Matches | 0 | 0 |
+
+The partner test requires a disjoint label for each member of Z. Neither profile survives, leaving twenty at 131.
+
+---
+# A tight cut at 129 edges
+
+## Degree loss inside and outside the triples
+
+### 748   Counting cuts left at 67
+
+Work in the long test at 129 edges. A degree-eight deletion leaves at least 67 edges by §707. Let a,b count degrees five and six. For degree d and c edges left after closed deletion, compare 2c + 2d² with 14d + 152. The differences at the floors are
+
+| d | c | Difference |
+| 5 | 93 | 14 |
+| 6 | 84 | 4 |
+| 7 | 76 | 0 |
+| 8 | 67 | −2 |
+
+The sum of differences is 20 · 258 − 34 · 152 = −8 by §654. A negative term requires exactly 67 at an eight. At least 4 + 7a + 2b deletions have this form. At each, neighbor degrees sum to 129 − 67 = 62. The loss from eight totals two, so at least six neighbors have degree eight.
+
+### 749   Two shared neighbors
+
+Suppose s + 2t + p = 74. By §§724–726 the six triples T have degree six, two vertices S have degree seven and the remaining 26 vertices V have degree eight. Write M for twice the edge count in T and h for the number of edges between T and S. Each triple sees T and needs at least two neighbors in T together with S. Thus M + h ≥ 12.
+
+Let y count vertices of V missing T. Only 36 − M − h edges go from T to V, so y ≥ M + h − 10 ≥ 2. All y see both sevens by §724. These sevens are therefore nonadjacent. Each now needs at least two triple neighbors. By §189, y plus the number of shared triples is at most four. Thus M ≤ 10 and neither seven sees more than five triples.
+
+---
+# Eight vertices below degree eight
+
+## The external count at excess six
+
+### 750   The two sevens and their labels
+
+Write U = T together with S. Sort the six triple labels and their six mark columns as in §183. Generate three to five edges joining complementary triples, with no isolates. Choose two ordered independent subsets of T of sizes two to five for the neighbors of the sevens. Impose §749 with the lower bound M + h − 10 for y, and §189 on every pair in U.
+
+The sevens carry at most two marks each. Sort their labels, avoiding all marks on adjacent triples. If r sevens are doubles then s + t = 46 + r since V consists of blanks and private vertices. Distribute the remaining private vertices over the six groups. Check row lengths and §35 on each row's union of labels and on each individual label containing the row mark.
+
+Use §192 with initial count 129 + s. Add one for each private seven in the row union. Bound M(a,b) from above by counting actual edges within U and all possible edges with an end in V between the exclusive row parts. Compare with 42,49,56,65,73,84,93 at orders 22 through 28.
+
+### 751   Contacts required by an independent set
+
+Take a nonempty independent I in U and let K be its marks. Vertices outside I with labels in K and no neighbor in I have cap min(8,3 + |K|) − |I|. Reject a negative cap. For caps zero through six use order limits 0,2,5,8,13,17,22. Count eligible nonneighbors in U first. Among blanks and private vertices on K in V, all beyond the remaining limit must meet I.
+
+For a mark outside K, suppose all triples outside I carry it and at least one seven is in I or carries it. Every private vertex of V on that mark must meet I to receive two units of loss. Otherwise reserve one edge per member of I still needing that mark after its neighbors in U are counted. These charges concern disjoint groups. Their total cannot exceed the available edges from I to V.
+
+---
+# Six exclusions among seven profiles
+
+## The remaining tests after counting contacts
+
+### 752   The assignments
+
+Here are the numbers of assignments to U and the private counts in V at each step. The last column uses §751.
+
+| t,p,s | Initial | After pairs | Contacts |
+| 3,24,44 | 8 | 8 | 0 |
+| 4,22,44 | 24 | 16 | 0 |
+| 4,23,43 | 224 | 224 | 0 |
+| 4,24,42 | 2,738 | 2,738 | 974 |
+| 5,21,43 | 232 | 96 | 0 |
+| 5,22,42 | 2,616 | 1,168 | 0 |
+| 6,20,42 | 1,152 | 240 | 0 |
+
+At (4,24,42) neither seven can be blank. It would need six private neighbors by §35 and two triple neighbors by §749. With no doubles, both sevens must therefore be private. This leaves 174 assignments. An assignment does not supply a graph on V.
+
+### 753   The conditional reduction
+
+The new reduction bound_from_sparse94 still assumes the short test, the sparse long test and two endpoints. The scalar counts after the preceding steps are
+
+| Edges | In source | With external exclusions |
+| 129 | 167 | 161 |
+| 130 | 78 | 78 |
+| Sparse | 245 | 239 |
+| 131 | 22 | 20 |
+| 132 | 1 | 0 |
+
+The short test and 132 are excluded externally. All four formal tests and general Erdős #151 remain open. Tranche 94 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
