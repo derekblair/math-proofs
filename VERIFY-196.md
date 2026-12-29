@@ -1,6 +1,6 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**PARTIAL, tranche 81. UNVERIFIED.** The [new tranche](#tranche-81) addresses the named bakkie failures by inspection. It reduces minimum-width tape recovery to height-two decisions and gives count-preserving maps between private-pair inputs with a diameter-four forest deletion and ordinary orders with a deletion to uniformly oriented stars. The [checks and handoff](#tranche-81-checks) distinguish the Python runs and static preflights from Lean verification. The last completed library audit covers tranche 21. The TeX includes tranche 81 and the PDF remains at tranche 42. The build, three audits, kernel replays and paper render are pending on bakkie.
+**PARTIAL, tranche 81. UNVERIFIED.** The [new tranche](#tranche-81) addresses the named bakkie failures by inspection. It reduces minimum-width tape recovery to height-two decisions and gives count-preserving maps between private-pair inputs with a diameter-four forest deletion and ordinary orders with a deletion to uniformly oriented stars. All 116 mathematical replays and both offline preflights passed on nibbles. See the [checks and handoff](#tranche-81-checks). The last completed library audit covers tranche 21. The TeX includes tranche 81 and the PDF remains at tranche 42. The build, three audits, kernel replays and paper render are pending on bakkie.
 
 **PARTIAL, tranche 80. UNVERIFIED.** [Tranche 80](#tranche-80) gives a written algorithm for general bounded-palette discovery. The Lean draft reduces the outstanding machine hypothesis to deciding a binary cut rank budget between prescribed terminals in polynomial time. All 112 mathematical replays and two source preflights passed on nibbles. See the [evidence and handoff](#tranche-80-checks). The fresh Lean build, three audits, kernel replays and paper render remain pending on bakkie. The last completed library audit covers tranche 21. The TeX includes tranche 80 and the PDF remains at tranche 42.
 
@@ -4008,20 +4008,23 @@ No new build log is available. The 38 diagnostics cannot be counted as cleared.
 | `fae1d47350`, `c282e3f760` | Connected fibres, width bounds, incidence queries and exact report with the fixed cutoff |
 | `2947e5d2ef`, `8e8fa51244` | TeX, both READMEs and proof map |
 | `1ea5ccecd7`, `14a8008274` | Transcript agreement, query length, replay and documentation |
+| `a2ae076483`, `f2daf3d034` | Verification record and separate transcript checks in the focused and full audits |
 
 ### Tranche 81 checks
 
-**UNVERIFIED.** Code, audits and paper through `14a800827407917fc61bad39a862803e6898b780`. Nibbles had 32,386,536 KiB physical memory and 15,101,108 KiB available at preflight. The mandatory `-M24576` exceeds half of physical memory. Available memory also fell short of that cap plus 4 GiB. No lower cap was used. No Lean or Lake invocation, installation or PDF generation was performed. The last completed library audit covers tranche 21.
+**UNVERIFIED.** Code, audits and paper through `f2daf3d034df6731f16919a3e0d07c7022027a5f`. Nibbles had 32,386,536 KiB physical memory and 15,101,108 KiB available at preflight. The mandatory `-M24576` exceeds half of physical memory. Available memory also fell short of that cap plus 4 GiB. No lower cap was used. No Lean or Lake invocation, installation or PDF generation was performed. The last completed library audit covers tranche 21.
 
 | Audit | Imports from static traversal | Commands queued for execution |
 |---|---|---|
-| [HasseJumpSolutionAudit](lean/HasseJumpSolutionAudit.lean) | 299 including 248 HasseJump, 43 HasseTreedepth and eight URMTreewidth | 903 axiom queries, 49 examples, 12 IO blocks and the sweep |
+| [HasseJumpSolutionAudit](lean/HasseJumpSolutionAudit.lean) | 299 including 248 HasseJump, 43 HasseTreedepth and eight URMTreewidth | 903 axiom queries, 50 examples, 12 IO blocks and the sweep |
 | [JumpStarAudit](research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) | 249 including 149 HasseJump, 43 HasseTreedepth, 30 HasseStarForest and 27 joint proofs | 349 axiom queries, 31 examples, eight IO blocks and the sweep |
-| [HasseJumpAudit](lean/HasseJumpAudit.lean) | 1,096 including 1,044 HasseJump with the umbrella, 43 HasseTreedepth and nine URMTreewidth | 6,530 axiom queries, 352 examples, 101 IO blocks and the sweep |
+| [HasseJumpAudit](lean/HasseJumpAudit.lean) | 1,096 including 1,044 HasseJump with the umbrella, 43 HasseTreedepth and nine URMTreewidth | 6,530 axiom queries, 353 examples, 101 IO blocks and the sweep |
 
 **Source evidence.** Both offline preflights passed. The [joint plan](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_star.py) matched PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`, including 43 shared sources and the toolchain and Lake files. The [audit walk](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_audits.py) counted 1,156 distinct sources with roots, matching guards and balanced delimiters. No import cycles or occurrences of `sorry`, `sorryAx`, `admit`, `native_decide`, `unsafe` or `axiom` were found outside comments and strings. This lexical walk treats interpolated strings as literals. All 24 new modules appear in the umbrella and proof map. The full and relevant focused or joint audits queue checks and axiom queries for 127 new named declarations. TeX checks found 232 distinct labels, 469 resolved references and balanced environments and braces. Local links and hashes were checked separately.
 
 **Finite evidence.** All four new scripts passed with Python 3.12.3 and assertions enabled. Width completion checked 124,662 tapes and three negative controls. The incidence test covered 66,067 Boolean relations and 1,100 simple graphs. Replaying the recorded replies reproduced 760 transcripts and tapes including 4,061 external calls. Pair recognition covered 16,685 orders and matched all 1,590 optimal lists on the 573 accepted inputs. The deletion tests accepted 131,439 projections and 115,073 reverse lifts, with controls at diameter five and on a nonforest.
+
+**Regression.** All 112 predecessor mathematical scripts passed again. Compared the log with the fetched Git tree and checked exactly one start and one pass for every script, zero failures and byte-for-byte agreement of all 112 sources. The run exited successfully. The separator program covered 408 orders and 41,968 prefixes. The solution replay checked 1,048,044 list trials and 30,251 width trials. Together with the four new scripts, this gives 116 passing mathematical replays. The two offline preflights are separate. The SHA-256 of the local predecessor regression log is `ac46a7e36fd8feecb36524d657f45ed7dd8b62ed2e27e0aa3f5300200c7f3ce1`.
 
 | Source | SHA-256 |
 |---|---|
