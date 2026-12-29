@@ -1159,6 +1159,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMHeaderClocks \
         URMHeaderFiles \
         URMHeaderBound \
+        URMDirectFineStop \
+        URMDirectFineExecute \
         URMDirectSettlement \
         URMDirectSettlementPause \
         URMDirectSettlementDrive \
