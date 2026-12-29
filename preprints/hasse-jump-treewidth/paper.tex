@@ -8576,8 +8576,11 @@ support at round $n+1$ (\lean{Screen.sound}, \lean{Screen.stored},
 No split costs more than $n$. Return zero if the last budget $n$
 fails. Otherwise return the least successful budget, raised to one
 if necessary. The two tree conversions give the inequalities.
+The factor two is attained on two incomparable vertices with all
+supports listed. One colour suffices, while the only nontrivial split
+has two singleton children of row count one each.
 Each round has size bounded by the original guide and the scan uses
-at most $n+1$ budgets (\lean{Screen.viable\_iff}, \lean{Screen.bounds},
+at most $n+1$ distinct budgets (\lean{Screen.viable\_iff}, \lean{Screen.bounds},
 \lean{Screen.pts\_estimate}). To preserve the exact output even on
 failure, use a fixed empty instance for the search on a rejected guide
 and restore the original failure record $(n+1,n,[\,])$ afterwards
@@ -8651,7 +8654,9 @@ and $\max(1,g(k))$ proved above
 Equivalently for the fourth task, generate $D$ with a positive value
 of the polynomial test in Corollary~\ref{cor:exterior-test} bounded
 by a function of $k$. The numerical criterion requires no partition
-certificate (\lean{Screen.criterion}).
+certificate. It also suffices to generate a permutation and impose
+the same numerical condition on its intervals
+(\lean{Screen.criterion}, \lean{Screen.order\_criterion}).
 
 For the undirected reading, even the fourth task suffices for
 fixed-parameter generation of the unweighted cardinality report,

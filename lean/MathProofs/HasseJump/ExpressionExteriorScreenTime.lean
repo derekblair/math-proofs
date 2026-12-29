@@ -65,4 +65,23 @@ theorem criterion (M : CostModel) (d : Bool) (F : Poset → Prop) :
     refine ⟨g,Guides.tapes ⟨D,gen,fun p hp => ?_⟩⟩
     exact (positive (ok p hp).1).mono (ok p hp).2
 
+theorem order_criterion (M : CostModel) (d : Bool) (F : Poset → Prop) :
+    (∃ g, Tapes M d F g) ↔
+      ∃ (g : ℕ → ℕ) (xs : Poset → List ℕ), Fast M d F xs ∧
+        ∀ p, F p → (xs p).Perm (List.range p.code.N) ∧
+          0 < estimate d (ordered p (xs p)) ∧
+          estimate d (ordered p (xs p)) ≤ g (width d p) := by
+  constructor
+  · rintro ⟨g,h⟩
+    obtain ⟨xs,gen,ok⟩ := h.orders
+    refine ⟨fun k => g k + g k,xs,gen,fun p hp => ?_⟩
+    obtain ⟨perm,hit⟩ := ok p hp
+    have pair := bounds (q := ordered p (xs p)) hit
+    have le := winner_le (q := ordered p (xs p)) hit
+    exact ⟨perm,(Parts.width_pos p d).trans_le pair.2.2.lower,
+      pair.2.1.trans (Nat.add_le_add le le)⟩
+  · rintro ⟨g,xs,gen,ok⟩
+    apply (criterion M d F).mpr
+    exact ⟨g,fun p => intervals p.code.N (xs p),gen.intervals,fun p hp => (ok p hp).2⟩
+
 end HasseJump.Clique.Search.Exterior.Screen

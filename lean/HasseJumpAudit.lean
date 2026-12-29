@@ -12733,6 +12733,8 @@ open HasseJump.Clique HasseTreedepth Param
 #print axioms HasseJump.Clique.Search.Exterior.Screen.pts_estimate
 #check HasseJump.Clique.Search.Exterior.Screen.criterion
 #print axioms HasseJump.Clique.Search.Exterior.Screen.criterion
+#check HasseJump.Clique.Search.Exterior.Screen.order_criterion
+#print axioms HasseJump.Clique.Search.Exterior.Screen.order_criterion
 #check HasseJump.Clique.Search.Exterior.natural
 #print axioms HasseJump.Clique.Search.Exterior.natural
 #check HasseJump.Clique.Search.Exterior.pts_natural
