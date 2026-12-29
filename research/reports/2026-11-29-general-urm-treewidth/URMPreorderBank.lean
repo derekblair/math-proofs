@@ -4,7 +4,7 @@ import URMOperandWord
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder
 open Forest.Stream.Returns (Head)
 open Forest.Stream.OperandTape (putWord putWord_eq getWord getWord_eq vacate vacate_length)
-open Sequential (record fetch fetch_record)
+open Sequential (record fetch_record)
 
 variable {b d : ℕ}
 
@@ -36,7 +36,7 @@ theorem save_eq (r : Bank b d) (s f : List Bool) :
 sequential decoder once in addition to the two units per pop. -/
 def restore (b d : ℕ) (s : Head) : Bank b d × Head × ℕ :=
   let x := getWord (width b d) s.live s.free [] 0
-  let y := fetch (layout b d) x.bits
+  let y := Sequential.fetch (layout b d) x.bits
   (y.value,x.pos,x.cost+y.reads)
 
 theorem restore_eq (r : Bank b d) (s f : List Bool) :
@@ -44,7 +44,7 @@ theorem restore_eq (r : Bank b d) (s f : List Bool) :
       (r,⟨s,image r ++ f⟩,3*width b d) := by
   have read := getWord_eq (image r).reverse s f [] 0
   simp only [List.length_reverse,image_length,List.reverse_reverse,List.append_nil,zero_add] at read
-  have decode : fetch (layout b d) (image r) = ⟨r,[],width b d⟩ := by
+  have decode : Sequential.fetch (layout b d) (image r) = ⟨r,[],width b d⟩ := by
     simpa only [List.append_nil,image] using fetch_record (layout b d) r []
   simp only [restore,read,decode]
   rw [show 2*width b d+width b d = 3*width b d by omega]
