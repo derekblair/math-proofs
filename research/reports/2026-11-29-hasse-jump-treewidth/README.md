@@ -1,6 +1,6 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 79 · PARTIAL and UNVERIFIED.** The [four new replays](#tranche-79-replays) passed on nibbles. The [proof map](../../../lean/docs/hasse-jump.md#tranche-79-drafts) covers exact guided synthesis, the polynomial guide test and permutation discovery. The last completed library audit covers tranche 21. The [TeX](../../../preprints/hasse-jump-treewidth/paper.tex) includes tranche 79. The [PDF](../../../preprints/hasse-jump-treewidth/paper.pdf) remains the 56-page tranche 42 render. See the [handoff to bakkie](../../../VERIFY-196.md#tranche-79-checks).
+**Tranche 80 · PARTIAL and UNVERIFIED.** All [six new replays](#tranche-80-replays) passed on nibbles. The [proof map](../../../lean/docs/hasse-jump.md#tranche-80-drafts) covers general bounded-palette discovery with a scalar cost hypothesis. The last completed library audit covers tranche 21. The [TeX](../../../preprints/hasse-jump-treewidth/paper.tex) includes tranche 80. The [PDF](../../../preprints/hasse-jump-treewidth/paper.pdf) remains the 56-page tranche 42 render. See the [handoff to bakkie](../../../VERIFY-196.md#tranche-80-checks).
 
 The [joint audit](JumpStarAudit.lean) uses PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. Compile the 27 joint proof modules before the audit, inserting [JumpStarDistinct](JumpStarDistinct.lean) immediately after [JumpStarCalls](JumpStarCalls.lean) in the tranche 73 order. The original research note and earlier verification records below describe their respective stages.
 
@@ -1055,3 +1055,32 @@ python3 -B -u jump_exterior_layout_replay.py
 **Permutation and span.** The [partition oracle](jump_exterior_span_replay.py) enumerates colour partitions before the final merges and tests whether every cross edge lies in a safe rectangle. For all 100 nonempty readings through four vertices the best of the interval minima equalled the unrestricted minimum. Of 2,014 permutations, 494 increased it. There were 862 span checks. Dropping the distinct-row hypothesis fails in both readings for all comparisons from $\{0,1\}$ to $\{4,5\}$ with two isolates. Three colours suffice and every edge needs an interval of size at least four. The interpreter checked 60 matching tapes through $m=64$ and 30 pentagon-tail tapes through 128 names. Direct optimization covered 16 matching and six tail cases.
 
 **Polynomial screen.** The [layout replay](jump_exterior_layout_replay.py) compares each canonical entry at each round with explicit labelled trees, using their heights and maximum sibling charges. Malformed entries may act as splitting masks, but both children must be present in canonical form. The run covered 12,960 guides on 816 readings through five vertices, including every family of subsets through three vertices. All 67,956 budgets and 367,116 updates agreed. Of the guides, 4,884 included malformed entries and 1,640 included duplicates. The test rejected 8,310 infeasible cases. Compiling the other 4,650 trees gave 64,580 instructions, with every intermediate support checked. The estimate exceeded the optimum 633 times and was twice the optimum 96 times. Independent inverse searches agreed in 3,820 cases.
+
+## Tranche 80 replays
+
+**PARTIAL and UNVERIFIED.** The [paper](../../../preprints/hasse-jump-treewidth/README.md#tranche-80-draft) gives a written bounded-palette discovery algorithm. The [Lean draft](../../../lean/docs/hasse-jump.md#tranche-80-drafts) reduces its machine theorem to polynomial computation of one terminal rank value. The checks here use finite data and Python assertions. See [verification](../../../VERIFY-196.md#tranche-80-checks) for the build and audit work that remains.
+
+From this directory, with the pinned #194 Git object available locally, run the six replays and the source preflight.
+
+```bash
+python3 -B -u jump_terminal_cut_replay.py
+python3 -B -u jump_probe_discovery_replay.py
+python3 -B -u jump_probe_certificate_replay.py
+python3 -B -u jump_probe_thinning_replay.py
+python3 -B -u jump_probe_exchange_replay.py
+python3 -B -u jump_probe_scalar_replay.py
+python3 -B -u check_jump_audits.py
+```
+
+| Replay | Checks passed on nibbles |
+|---|---|
+| [Terminal rank](jump_terminal_cut_replay.py) | On all 1,100 labelled simple graphs through five vertices, 254,254 ordered pairs of disjoint terminal sets agreed with enumeration using the entire row space. Another 5,376 pairs on 56 seeded graphs through twelve vertices agreed. The two runs checked 98,891 exterior bases. A path on 128 vertices needed 125 exchanges in one augmentation. |
+| [Permutation and tape](jump_probe_discovery_replay.py) | All 4,474 labelled orders through five vertices, 84 seeded relabellings through twelve vertices and 15 disjoint matchings through 128 vertices gave 4,573 permutations. Both readings passed interpretation on 9,146 tapes with 151,468 instructions. At 64 disjoint pairs the two discovered sibling charges were four, against the input-interval optimum of 65. |
+| [Certificate and stack](jump_probe_certificate_replay.py) | A separate elimination routine checked 260,398 certificates and rejected 259,298 shortened proofs and 179,712 incomplete test sets. On 1,196 graphs the padded stack checked 147,604 replies in 13,830 ticks and matched the optimized walk on both order and child sets. A control rejects taking two independent tags at a free vertex. |
+| [Deletion proof](jump_probe_thinning_replay.py) | In 7,982 terminal assignments the replay tried both deletions against every admissible side. There were 3,897 forced choices and 7,359 with both possible. A common independent witness certified all 12,197 minimizing sides and failed on all 15,726 worse sides. This test of the existence proof enumerates subsets. |
+| [Exchange layers](jump_probe_exchange_replay.py) | Deleting one representative at a time to identify arcs agreed with the labelled pivot search on 12,448 cuts. The replay checked 26,652 layers, 156 exchanges, 6,508 span inclusions after deletions and 34,190 exclusions. In the enumerated cases through nine vertices, 4,530 runs had multiple minima. The returned side was always their intersection. |
+| [Value queries](jump_probe_scalar_replay.py) | Reconstructing from 130,883 scalar values, including 95,070 calls on masked height-two orders, gave exactly the side and both bases of the direct routine in 8,494 trials. The cases include every terminal assignment on every simple graph through four vertices and seeded graphs through twelve. |
+
+**Traversal.** In 41,891 visited nodes the recursive generator considered 61,960 masks and sent the 39,418 balanced ones to the search. The 569 cuts separating the current region and the 8,565 nonseparating refreshes exercised both update rules, including 706 strict reductions in the number of tests on a refresh. The largest frontier of tests had size seven. The stack replay follows the numerical program even when the top job is a leaf or the stack is empty, calling the service on all masks before filtering. Its extra work is included in the proposed cost bound.
+
+**Source preflight.** [check_jump_audits.py](check_jump_audits.py) reuses the pinned [joint plan](check_jump_star.py). It walks the focused, joint and full source imports, checks the guards, delimiters and explicit markers, and counts the pending commands. It treats interpolated strings as literals. Only the fresh Lean builds, axiom reports and kernel replays can establish verification.
