@@ -4530,8 +4530,13 @@ is at most $F+Z$.
 
 Write $S$ for the live settlement sum. Let $T$ sum the
 lengths of the raw pile, the row and item counters, both
-sealed bodies and the delivered plain pile. Its consumer
-returns the plain bits in reverse order to the free side.
+sealed bodies and the delivered plain pile. The [read path](URMFramePilePath.lean)
+uses the grouped frame reader to specify each key and its
+boundary. Pop the marker and those bits one at a time.
+[Induction on the pile](URMFramePileRun.lean) allows an
+arbitrary suffix below the rows and keeps the insertion
+result and charge. After the final stop the free side starts
+with the reversed pile. Each pop preserves total extent.
 The [close](URMDirectEmitClose.lean) gives
 $$
 F'\le U+T,\qquad 2A'+T+Z+P\le 2A+P',\qquad
@@ -4682,7 +4687,9 @@ The last two changes affected stale item lists at 80 fixture
 closes and stale plain lists at 48 respectively. Sharing
 gave 289,597 field overwrites, 58,805 settlement overwrites
 and 26,622 release overwrites. The maximum sampled extent
-of all seven heads was 306,557 cells.
+of all seven heads was 306,557 cells. On the fixtures the
+frame reader consumed 79,328 key bits and 2,171 markers,
+including 129 stops. All extents and returned free lists agreed.
 
 The [address comparison](urm-stamp-audit.py) exercised 122,640
 buses and 166 translations with 2,564 addresses. On the

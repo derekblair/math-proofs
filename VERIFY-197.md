@@ -17,8 +17,8 @@ Fetched the branch and PR refs on nibbles, reset the designated
 worktree to `02967471e858e785ac4e56413ceb0ebeb308f577` and
 confirmed a clean start. Pushed checkpoints to
 `research/general-urm-treewidth-ethtight`. Both remote refs
-matched `f1e3ba510fa1779a7959d1428b04f525f932a024` after the
-paper and reports. GitHub showed [PR #197](https://github.com/derekblair/math-proofs/pull/197)
+matched `95a12f8626c8dc85787d014f908d06c8fcf524f3` after the
+raw collector changes. GitHub showed [PR #197](https://github.com/derekblair/math-proofs/pull/197)
 open and draft at that checkpoint.
 
 ### New draft statements
@@ -65,8 +65,13 @@ open and draft at that checkpoint.
   covers the [emission samples](research/reports/2026-11-29-general-urm-treewidth/URMDirectEmitPath.lean)
   outside the live archive and bounds the outgoing free total.
 - The [five transfers](research/reports/2026-11-29-general-urm-treewidth/URMDirectSettlementChain.lean)
-  return seven free lists. Pile consumption leaves the spent
-  bits in reverse order. For archive length $A$, work $P$ and
+  return seven free lists. A [read path](research/reports/2026-11-29-general-urm-treewidth/URMFramePilePath.lean)
+  pops the marker and each key bit according to the frame
+  reader. Each step preserves the full head extent. The
+  [pile run](research/reports/2026-11-29-general-urm-treewidth/URMFramePileRun.lean)
+  returns the same table, slots and charges as the raw collector.
+  After the stop, the spent bits are in reverse order on the
+  free side. For archive length $A$, work $P$ and
   initial free total $F_0$, [maintain](research/reports/2026-11-29-general-urm-treewidth/URMDirectCarry.lean)
   $2A+F\le P+F_0$. The [close](research/reports/2026-11-29-general-urm-treewidth/URMDirectEmitClose.lean)
   restores the invariant. The running bound $P+A+F_0$ carries
@@ -87,9 +92,9 @@ open in Lean. Parsing the named tree, bank lookup and update,
 keeping addresses and banks across recursive calls, the unary
 prefix and obtaining the binary count still need implementations
 or bounds. Typed dimensions, labels, endpoints, trial continuations
-and grouped callbacks remain. The writer models the returned
-free side after pile consumption. The consumer's internal
-scratch, other frame interiors, guards, filters, shared scratch,
+and grouped callbacks remain. The writer tracks input pops
+during collection. The consumer's internal scratch, other
+frame interiors, guards, filters, shared scratch,
 routing, constant and circuit generation, wiring, fan-out and
 the work behind a unit per candidate remain outside these bounds.
 
@@ -101,11 +106,16 @@ the work behind a unit per candidate remain outside these bounds.
 | `6e1db26aef`, `bc21a81d5c` | Writer and input replays through both walks |
 | `51aa632d7b`, `8923c3dee3`, `58cd3bd449` | Slot writing, address pauses, solver integration, expanded audit and proof adjustments |
 | `a58b54eec3`, `f1e3ba510f` | Paper source and both reports |
+| `f6e65a1714`, `95a12f8626` | Interim receipt, raw collector pop paths and frame replay |
 
 ### Finite checks on nibbles
 
-The three new Python programs exited zero with bytecode disabled.
-The prior 94 driver programs are running separately.
+**All 97 Python driver programs exited zero with bytecode disabled.**
+The 94 prior programs ran in a batch of at most two at a time.
+Their names and the three additions below match the full driver
+list. The earlier expanded controller replay again covered
+621,000 synthetic steps and 1,206 allocated steps with maximum
+local charge 15.
 
 | New replay | Observations |
 |---|---|
@@ -121,6 +131,10 @@ the stale item lists at 80 closes. Sharing the plain head
 changed its stale list at 48. This version overwrote 289,597
 stale cells in field transfers, 58,805 at settlement and
 26,622 at release. The maximum sampled extent was 306,557.
+The frame reader consumed 79,328 key bits and 2,171 markers,
+including 129 stops, with constant extent at each pop. The
+returned free lists matched. Another 1,533 piles with
+externally supplied key lengths included empty keys.
 
 On those fixtures the stack writer used 7,866 gates, 264 probes,
 726 output bits and 132 calls for 10,506 units. Add 666 reads,
@@ -136,11 +150,11 @@ rejections. These checks share earlier Python routines.
 
 ### Static checks and coordinator handoff
 
-The [driver](research/reports/2026-11-29-general-urm-treewidth/check.sh) passed `bash -n`. All 1,245 Lean
-modules appear once and all 1,741 local imports precede their
-uses. There are 4,710 distinct axiom queries. The solver reaches
-1,184 modules and 4,488 queries, including all 19 additions
-with 70 queries and 26 modified modules with 93 queries.
+The [driver](research/reports/2026-11-29-general-urm-treewidth/check.sh) passed `bash -n`. All 1,247 Lean
+modules appear once and all 1,745 local imports precede their
+uses. There are 4,715 distinct axiom queries. The solver reaches
+1,186 modules and 4,493 queries, including all 21 additions
+with 75 queries and 26 modified modules with 93 queries.
 The 25 earlier repairs retain their 363-module closure and
 1,785 queries. The whole-word scan found no `sorry`, `sorryAx`,
 `admit`, `native_decide` or `axiom`. The [log checker](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py)
@@ -160,7 +174,8 @@ Run `python3 -B urm-repair-log.py LOG` and
 Require every axiom report to use only `propext`,
 `Classical.choice` and `Quot.sound`. Inspect `writeTree_eq`,
 `fits_root`, `prepare_named`, `linked_named`, `emit_path`,
-`nested_paid`, `replay_input`, `prepared_eq`, `controlled_named`,
+`nested_paid`, `drains_pile`, `closing_paid`, `replay_input`,
+`prepared_eq`, `controlled_named`,
 `combined_le` and `decision_solver` in particular.
 
 The [paper source](preprints/general-urm-treewidth/paper.tex),
@@ -8180,7 +8195,8 @@ scan steps, tag refreshes, both waiting transfers, seven writer
 heads at a close and combined samples through both walks.
 Tranche 71 adds the slot output head, the endpoint clock from
 a supplied word, two turns onto the dense suffix and seven
-writer heads through nested emission, closes and release.
+writer heads through nested emission, closes, raw pile pops
+and release.
 The decoder keeps typed dimensions. Physical parsing, slot
 bank operations, supplying the vertex word, typed labels and lists,
 trial continuations and reuse of scratch between grouped

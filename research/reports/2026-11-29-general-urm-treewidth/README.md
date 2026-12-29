@@ -2500,8 +2500,12 @@ the sum of the seven free lengths. Starting with the archive
 stop and free total $F_0$, [maintain](URMDirectCarry.lean)
 $2A+F\le P+F_0$. An arity adds four bits for eight units.
 The [close](URMDirectEmitClose.lean) uses the actual free
-sides returned by the writes. Draining the plain pile leaves
-its bits in reverse order on its free side. This restores
+sides returned by the writes. At each row the [frame reader](URMFramePilePath.lean)
+determines the key and unread suffix. Pop the marker and
+each key bit onto the free side, preserving the total length.
+The [complete read](URMFramePileRun.lean) agrees with the raw
+collector including the insertion charges. After the last
+stop the reversed pile begins the free side. This restores
 the invariant for the next node. The bound $P+A+F_0$ on
 the observations passes from [one child to the next](URMDirectCarryTree.lean).
 The [last turn](URMDirectCarryRelease.lean) releases the
@@ -2668,6 +2672,8 @@ lists at 80 closes. Sharing the temporary changed stale plain
 lists at 48. The shared version reused 289,597 cells during
 field writes, 58,805 during settlement and 26,622 at release.
 The largest sampled extent of all seven heads was 306,557.
+The frame reader consumed all 81,499 pile bits, including
+2,042 row markers and 129 stops. Every pop preserved extent.
 
 The [direct replay](urm-direct-audit.py) built all 129 tables
 on 13 fixtures before comparing with the older producer. All

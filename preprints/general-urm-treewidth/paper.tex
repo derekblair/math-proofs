@@ -6048,9 +6048,17 @@ before the five transfers is at most $F+Z$.
 
 Write $S$ for the live sum at this close. Let $T$ sum the
 raw pile, row and item counters, sealed key and action
-bodies and delivered plain pile lengths. Return the spent
-plain bits in reverse order on their free side. Thus
-$F'\le U+T$. Expanding the transfers for the new archive
+bodies and delivered plain pile lengths. For each row take
+the key and next boundary from the frame reader. Pop the
+marker and exactly these key bits, recording each spent
+cell on the free side. The resulting live suffix is the
+one passed to the next call. Induct on the rows with an
+arbitrary suffix under the pile, inserting the last row
+first. The table, slot tape and charges agree with the raw
+collector. Pop the final stop. Each pop preserves the sum
+of the live and free lengths and the free side now begins
+with the reversed pile. Thus $F'\le U+T$. Expanding the
+transfers for the new archive
 length $A'$ and work $P'$ gives
 \[
  2A'+T+Z+P\le 2A+P',\qquad S+Z+P\le 2A+P'+A'.
@@ -6097,7 +6105,7 @@ Parsing the named tree, bank lookup and update, retaining
 addresses and banks across calls, obtaining the dimension
 word, the label stack, endpoint lists, typed field decoding
 and trial operations still need physical implementations or
-bounds. The writer uses the free side after pile consumption.
+bounds. The writer observes input pops during collection.
 Its observations omit the consumer's internal scratch, parts
 of frame transfers, guard and filter scratch and some routing
 of delivered copies. Global peak space remains open.
@@ -6612,6 +6620,8 @@ both temporary turns changed its stale list at 48 closes.
 The maximum observed extent of all seven heads was 306,557
 cells. The shared version overwrote 289,597 stale cells in
 the field passes, 58,805 at settlement and 26,622 at release.
+The frame reader consumed 79,328 key bits and 2,171 markers
+including 129 stops. Every pop preserved the head extent.
 
 The slot writer matched the reference on 122,640 address
 cases and 166 tree translations. Two turns preserved the
@@ -7055,7 +7065,8 @@ child head reuse, serial matching guards, the direct table
 producer and its waiting stack, tag refresh, the return
 controller and its bounded steps, both waiting moves and
 writer settlement observations, nested emission, seven-head
-reuse through release, slot output and endpoint clock setup,
+reuse through release, raw pile pops, slot output and
+endpoint clock setup,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
