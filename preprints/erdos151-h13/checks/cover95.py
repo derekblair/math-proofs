@@ -92,6 +92,7 @@ def check(tables, accepted, progress, control):
     print('tables, with cliques, cliques, lists', n, candidates, lists, count)
     print('lists at 130, 131, 132', *(totals[e] for e in range(130, 133)))
     print('verified copies at 130, distinct tables after renumbering', totals['copy'], len(images))
+    return totals[130], totals["copy"]
 
 
 if __name__ == '__main__':
