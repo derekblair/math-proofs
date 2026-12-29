@@ -3,18 +3,20 @@
 Test both fixed-width expansion and a local choice between expansion and
 pair evaluation. Use sparse support pivots, padded auxiliary rows and a
 separate numbered tape for each prime. Count all instructions including
-dead padding. The oracles use permutations or unit-weight pair counts.
+dead padding. Split the independent middle choices from their collision
+correction and compare both taped parts with direct weighted counts.
 """
 from array import array
 from collections import Counter
 from itertools import product
-from math import comb, factorial, perm
+from math import comb, factorial, perm, prod
 from random import Random
 
 from check_cut_chain import accepts
 from check_cut_guard import guard
 from check_cut_pivot import cuts, depth, rank, scan
 from check_cut_quotient import reference
+from check_cut_schedule import ceil_fifth, coefficient
 from check_cut_synth import add, gather, mul
 
 ZERO, ONE = ('const', 0), ('const', 1)
@@ -113,7 +115,7 @@ class Tape:
         return z[s], g[:s]
 
 
-def build(raw, order, p, q, stats, hybrid, b=None):
+def build(raw, order, p, q, stats, hybrid, b=None, *, correction=False, groups=None):
     """Only the fixed-width variant uses the rational test cap to choose its width."""
     n, d = len(raw), depth(len(raw))
     b = (q-1).bit_length() if b is None else b
@@ -193,9 +195,9 @@ def build(raw, order, p, q, stats, hybrid, b=None):
                 term = mul(term, dot)
             return mul(mul(('leaf', x), ('leaf', n+y)), term)
 
-        # The test uses the initial arity, also on shortened collision leaves.
+        # Merging middle roles can change which representation is cheaper.
         limit = (len(vs)+1)*R
-        if hybrid and R**p > limit:
+        if hybrid and R**m > limit:
             rows = [gather([pair(k, x, l, y) for l, y in enumerate(t, len(s))])
                     for k, x in enumerate(s)]
             tape.emit(gather(rows), top)
@@ -216,13 +218,13 @@ def build(raw, order, p, q, stats, hybrid, b=None):
                 tape.put(2, top+1, top+2)
                 tape.put(1, top, top+1)
             exact = stock+3+R**m*(4+len(vs)*(5+3*m))
-            stats.update(expanded=1, tuples=R**m, ties=hybrid and R**p == limit)
+            stats.update(expanded=1, tuples=R**m, ties=hybrid and R**m == limit)
         tape.put(0, j, 1)
         tape.put(2, j, top)
         size = len(tape.ops)-start
         assert size == exact
         if hybrid:
-            assert size <= 4*(price_sum*p*R+(len(vs)+1)*min(R**p, limit)*(4*p+10))
+            assert size <= 4*(price_sum*m*R+(len(vs)+1)*min(R**m, limit)*(4*m+10))
         else:
             assert size <= 2*p*R*price_sum+3+R**p*(4+len(vs)*(5+3*p))
         stats.update(atoms=1, auxiliary=2*m*R*len(vs), stock=stock)
@@ -244,11 +246,26 @@ def build(raw, order, p, q, stats, hybrid, b=None):
         atom(t, s, c, j+1, rr)
         tape.put(1, j, j+1)
 
+    omitted, sizes = 0, {}
+
+    def emit_leaf(zs, j):
+        m, start = len(zs), len(tape.ops)
+        visit(order, d, zs, [[] for _ in zs], 0, j)
+        size = len(tape.ops)-start
+        assert size == sizes.setdefault(m, size) <= leaf
+        if hybrid:
+            volume = min(r**m, (n+1)*r)
+            assert size <= 4*(2*d*sum(price)*m*width +
+                              (n+1)*volume*(2*d+12)*(d+2)**m*(4*m+10))
+
     def sieve(rows, zs, j):
+        nonlocal omitted
         if not rows:
-            start = len(tape.ops)
-            visit(order, d, zs, [[] for _ in zs], 0, j)
-            assert len(tape.ops)-start <= leaf
+            if correction and len(zs) == p:
+                omitted += 1
+                tape.emit(ZERO, j)
+            else:
+                emit_leaf(zs, j)
             return
         head, *tail = rows
         sieve(tail, zs+[head], j)
@@ -262,12 +279,137 @@ def build(raw, order, p, q, stats, hybrid, b=None):
         tape.put(1, j, j+1)
 
     base = (p+2)*n
-    sieve([[('leaf', (i+2)*n+x) for x in range(n)] for i in range(p)], [], base)
+    rows = [[('leaf', (i+2)*n+x) for x in range(n)] for i in range(p)]
+    if groups is None:
+        sieve(rows, [], base)
+        assert omitted == int(correction)
+    else:
+        # Singleton groups give exactly the independent leaf. Other group
+        # sizes sample the costs of shorter leaves without expanding p! calls.
+        assert not correction and sum(groups) == p and all(k > 0 for k in groups)
+        zs, offset = [], 0
+        for k in groups:
+            z = rows[offset]
+            for other in rows[offset+1:offset+k]:
+                z = [mul(a, b) for a, b in zip(z, other, strict=True)]
+            zs.append(z)
+            offset += k
+        emit_leaf(zs, base)
     assert min(tape.dst) >= base and max(tape.dst) < base+len(tape.ops)
     assert len(tape.ops) <= (leaf+1)*multiplier
     stats.update(programs=1, gates=len(tape.ops), rank_one=r == 1, arity_zero=p == 0,
                  repeated=any(len(adj[x]) < len(raw[x]) for x in order))
     return tape, r
+
+
+def joined(independent, correction, base):
+    """Place the correction above all the scratch reserved for the independent leaf."""
+    shift = len(independent.ops)
+    assert max(independent.dst) < base+shift
+    out = Tape()
+    for op, j, a in zip(correction.ops, correction.dst, correction.src, strict=True):
+        out.put(op, j+shift, a+shift if op and a >= base else a)
+    assert min(out.dst) >= base+shift
+    out.ops.extend(independent.ops)
+    out.dst.extend(independent.dst)
+    out.src.extend(independent.src)
+    out.put(1, base, base+shift)
+    assert max(out.dst) < base+len(out.ops)
+    return out
+
+
+def independent_reference(raw, rows):
+    """Allow repeated middles. Differentiate products by omission even at zero."""
+    n = len(raw)
+    total, grad = 0, [0]*(n*len(rows))
+    for x, y in product(range(n), repeat=2):
+        if x == y:
+            continue
+        middle = [a for a in range(n) if a in raw[x] and y in raw[a]]
+        terms = [rows[0][x], rows[1][y]]+[sum(z[a] for a in middle) for z in rows[2:]]
+        total += prod(terms)
+        for i in range(len(terms)):
+            g = prod(terms[:i]+terms[i+1:])
+            for a in ([x] if i == 0 else [y] if i == 1 else middle):
+                grad[i*n+a] += g
+    return total, grad
+
+
+def correction_cost(raw, order, p, q, r):
+    """Count by surviving length, using one emitted representative per class.
+
+    A product of l input leaves costs 3*l-1. Across m surviving rows the
+    sum is 3*p-m, and every row is used in exactly the same projections.
+    All other gates in the leaf depend only on m and the fixed cuts.
+    """
+    n, e = len(raw), sum(map(len, raw))
+    d, b = depth(n), (q-1).bit_length()
+    counts, overhead = [1], 0
+    for j in range(p):
+        counts = [a+j*b0 for a, b0 in zip([0]+counts, counts+[0], strict=True)]
+        overhead = (j+1)*overhead+j+4
+    assert sum(counts) == factorial(p) and counts[p] == 1
+    cost = overhead+1
+    for m in range(1, p):
+        sample, rank_bound = build(raw, order, p, q, Counter(), True,
+                                   groups=(p-m+1,)+(1,)*(m-1))
+        assert rank_bound == r
+        cost += counts[m]*len(sample.ops)
+    if 3 <= p <= 11:
+        scale = ceil_fifth(r**(5*p-p//2))
+        quota = e*r+(n+1)*scale
+        assert r**(p-1) <= scale and cost <= quota*coefficient(d, p, b)
+    return cost
+
+
+def split_case(raw, order, p, q, rng, stats):
+    n, base = len(raw), (p+2)*len(raw)
+    full, r = build(raw, order, p, q, Counter(), True)
+    free, s = build(raw, order, p, q, Counter(), True, groups=(1,)*p)
+    delta, t = build(raw, order, p, q, Counter(), True, correction=True)
+    assert r == s == t
+    joint = joined(free, delta, base)
+    assert len(delta.ops) == correction_cost(raw, order, p, q, r)
+    assert len(joint.ops) == len(full.ops)+2
+    for rows in ([[1]*n for _ in range(p+2)],
+                 [[rng.randint(-2, 2) for _ in raw] for _ in range(p+2)]):
+        inputs = sum(rows, [])
+        total, grad, _ = reference(raw, rows, Counter())
+        unmerged, direct = independent_reference(raw, rows)
+        expected = full.run(inputs, q)
+        assert expected == (total % q, [g % q for g in grad])
+        assert joint.run(inputs, q) == expected
+        assert free.run(inputs, q) == (unmerged % q, [g % q for g in direct])
+        diff = [(a-b) % q for a, b in zip(grad, direct, strict=True)]
+        assert delta.run(inputs, q) == ((total-unmerged) % q, diff)
+        if total % q and unmerged % q and (total-unmerged) % q:
+            stats[f'nonzero_p{p}'] += 1
+        stats.update(comparisons=1, adjoints=base, zero_inputs=sum(
+            not a and g != 0 for a, g in zip(inputs, expected[1], strict=True)))
+    stats.update(splits=1, correction=len(delta.ops), independent=len(free.ops),
+                 combined=len(joint.ops))
+
+
+def split_tests():
+    rng, stats = Random(182970), Counter()
+    split_case([], (), 0, 2, rng, stats)
+    split_case([[1, 1], [2], [0, 1]], (1, 0, 2), 1, 3, rng, stats)
+    split_case([[1, 2], [3], [3, 3], []], (2, 0, 1, 3), 2, 2, rng, stats)
+    drop = [[y for y in range(8) if x % 4 != y % 4] for x in range(8)]
+    split_case(drop, tuple(range(8)), 3, 3, rng, stats)
+    for p in (3, 4, 5):
+        n = p+2
+        raw = [[y for y in range(n) if x != y] for x in range(n)]
+        raw[0].extend([1, 1])
+        split_case(raw, tuple(rng.sample(range(n), n)), p, 17, rng, stats)
+    assert stats['nonzero_p3'] and stats['nonzero_p4'] and stats['zero_inputs']
+    print("Independent leaf and shifted correction", dict(stats))
+    costs = {}
+    for p in range(3, 12):
+        n = p+2
+        raw = [[y for y in range(n) if x != y and (x % 2 == 0 or y % 2)] for x in range(n)]
+        costs[p] = correction_cost(raw, tuple(range(n)), p, 17, 2)
+    print("Correction lengths by survivor multiplicities on rank-two hosts", costs)
 
 
 def compare(raw, order, p, primes, rng, stats, hybrid):
@@ -382,3 +524,4 @@ if __name__ == '__main__':
         raise RuntimeError("Run with assertions enabled")
     suite(False)
     suite(True)
+    split_tests()

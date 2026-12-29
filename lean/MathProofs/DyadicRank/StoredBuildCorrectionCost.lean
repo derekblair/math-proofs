@@ -33,10 +33,10 @@ theorem correction_spec (o : Order (Fin n)) (hr : 1 ≤ r) (hp : 3 ≤ p) (ht : 
   have hv : 0 < leafRate (depth o) p b := by
     unfold leafRate StoredCut.stretch
     positivity
+  letI : Fact q.val.Prime := ⟨q.property⟩
   unfold correction
   have he := sieve_bound (L := 4*(Q*leafRate (depth o) p b))
     (n := n) (p := p) (fun zs => if zs.length < p then
-      letI : Fact q.val.Prime := ⟨q.property⟩
       compileCuts q.val b N (prepare N).1 (depth o) o.vertices 0 (fun _ => []) zs
     else Block.zero) (by
       intro zs _ hz
