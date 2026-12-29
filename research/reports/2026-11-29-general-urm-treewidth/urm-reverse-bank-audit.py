@@ -54,6 +54,15 @@ def reverse_bank(column, q, m, s, bits, stats, free=(), spare=()):
     names.moves = 0
     g, circuit = h-m, gate.Gates()
     tags, bank, lo, hi, prefix = [0]*(m*w), [0]*(m*(s+2)), [0]*m, [0]*m, [0]*g
+    # Count the five heads at the same instant. The original dense
+    # source remains spent throughout. The edge scratch is fresh on
+    # entry and never grows if the tag test fails immediately.
+    def occupied():
+        return (fork.cells(out[3])+names.cells()+data.cells()+
+                column.src.cells()+column.dst.cells())
+
+    e = column.src.cells()
+    assert not column.dst.cells() and occupied() == capacity+t+e
     checks, before = 0, stats.copy()
     while True:
         checks += 1
@@ -72,7 +81,9 @@ def reverse_bank(column, q, m, s, bits, stats, free=(), spare=()):
         lo = layout.push(circuit, hit, [row[-2]], lo)
         hi = layout.push(circuit, hit, [row[-1]], hi)
         prefix = layout.push(circuit, circuit.xor(hit, 1), [row[0]], prefix)
-        assert fork.cells(out[3])+names.cells()+data.cells() == capacity+t
+        assert occupied() == capacity+t+2*e
+    assert occupied() == capacity+t+e+(e if h else 0)
+    stats["five_peak"] = max(stats["five_peak"], occupied())
     assert not data.live and bytes(names.free) == forward
     assert tuple(data.free) == tuple(bits)+spare[d:]
     reads = 3*(names.moves+data.moves)+checks
@@ -143,6 +154,24 @@ def synthetic():
     finish("Synthetic reverse banks", stats)
 
 
+def unused_edges():
+    """The generic head bound also covers off-domain column inputs."""
+    stats = Counter()
+    for width in (1, 2, 3, 8, 17):
+        for size in (1, 2, 7, 13):
+            column = streamed.Column(width)
+            raw = [(i % (1 << width), 0) for i in range(size)]
+            for pair in raw:
+                column.append(*pair)
+            column.check(raw, stats)
+            before = streamed.header.snapshot(column.src)
+            assert reverse_bank(column, 0, 0, 2, b"", stats) == ([], [], [], [])
+            assert streamed.header.snapshot(column.src) == before
+            assert column.dst.cells() == 0
+    assert stats["no_rows"] == 20 and not stats["comparisons"]
+    finish("Nonempty columns with no tags", stats)
+
+
 def normalized():
     """Give each normalized prefix a real dense suffix in place of the test tail."""
     stats, rng = Counter(), Random(197)
@@ -195,6 +224,7 @@ def replay(sessions):
 
 if __name__ == "__main__":
     synthetic()
+    unused_edges()
     normalized()
     replay(False)
     replay(True)

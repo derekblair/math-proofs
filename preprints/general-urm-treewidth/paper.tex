@@ -6490,6 +6490,22 @@ covers intermediate copies. Each subsequent read moves a
 cell from live to free, so the spent extents still cover
 every earlier cut.
 
+There is a tighter statement for the five heads alone.
+With $a$ old cells behind the dense input and a fresh
+destination, their final sum is
+\[
+ T+2D+a+E+\mathbf{1}_{H>0}E .
+\]
+Indeed, the original dense head ends entirely stale, and
+the tag and payload copies keep their full extents during
+the reads. For $H=0$ no scratch cell is ever written.
+Otherwise the first search allocates all $E$ scratch cells
+and all later searches reuse them. Independent pauses on
+the dense and edge heads, including either turn, fit this
+same sum. The last row boundary attains it, or the initial
+test does when there is no row. This omits the grouped
+generator, columns and registers.
+
 Choose the common degree $e\ge3$ and put $R=L+B+2$.
 Then $64R^3\le K$, $q,m,H,v\le R$, $p\le3R$ and
 $A\le6R^2$. Thus $P_b,R_b\le64R^3$ and $P_e\le17K+23$.
@@ -7110,7 +7126,9 @@ fixtures and nine builds. On the last two sets the extra
 charges $(P_e,P_b)$ totaled $(15{,}906,25{,}228)$ and
 $(9{,}096,10{,}018)$ respectively. Both substitutions agreed
 with enumeration on all 26 requests. These replays share
-the grouped switches and interpreter.
+the grouped switches and interpreter. A separate test used
+20 nonempty columns with no tags. All 1,426 source bits
+remained in place with zero scratch growth.
 
 A separate integer polynomial check expanded the group bounds,
 splitting the bag and each occurrence count into zero or one

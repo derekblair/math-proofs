@@ -4903,6 +4903,18 @@ answers. Measured work including steps fits $497K+61$.
 The sum of observations fits $505K+37+2f+h+u+g$. Three extra
 degrees cover both before external free lengths.
 
+There is also an [attained peak](URMReverseBankPeak.lean)
+for five heads. Keep $a$ old cells on the dense source and
+start its destination fresh. The spent source has $D+a$ cells.
+The tag and payload copies keep $T+D$ cells after admission,
+and the captured source keeps $E$. The first search fills the
+scratch with another $E$ cells if $H>0$. For $H=0$ the scratch
+never grows. Thus all [independent pauses](URMReverseBankPauses.lean)
+on these heads fit the actual final sum
+$T+2D+a+E+\mathbf{1}_{H>0}E$. This counts the two turns
+at arbitrary times and excludes the grouped generator,
+registers and columns.
+
 The sweep still uses supplied tables. Direct production assumes
 typed dimensions and layouts. The new encoding requires correctly
 formed unary fields, separate weight-width marks and query data.
@@ -5120,6 +5132,14 @@ only the tag head and the two dense heads, including free sides.
 | 166 trees | 2,468 | 18,054 | 37,082 | 17,700 | 1,957,278 | 387,956 | 1,672,532 | 11,570 | 6,732 |
 | 13 fixtures | 88 | 192 | 1,218 | 432 | 15,906 | 12,018 | 12,730 | 480 | 360 |
 | 9 builds | 53 | 104 | 382 | 290 | 9,096 | 4,577 | 5,126 | 315 | 200 |
+
+Measuring the five heads together gave maxima of 7,052,
+408 and 224 in the same order. The 642 synthetic banks
+also allowed a stale destination and peaked at 123 cells.
+For 20 further tests with no tags and nonempty edge columns,
+the original 1,426 bits were retained with no scratch growth.
+These last inputs test the generic tape code outside the
+named graph format.
 
 Both replays agreed with enumeration on the nine builds,
 including eleven round trips, forty probes and four rejections.

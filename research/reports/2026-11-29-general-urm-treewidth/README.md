@@ -2762,6 +2762,13 @@ edge heads with registers, and the bank gives at most
 $505K+37+2f+h+u+g$ cells. Three extra degrees suffice
 for these bounds before external free lengths.
 
+On the five heads alone one can [pause independently](URMReverseBankPauses.lean)
+in the edge and row passes. With $a$ free cells behind the
+dense file and a fresh destination, the [final heads](URMReverseBankPeak.lean)
+attain $T+2D+a+E+\mathbf{1}_{H>0}E$. The scratch tape
+remains empty if there are no tags. This is a local peak
+and excludes registers, columns and the tag generator.
+
 ### Selector actions and storage inside a solve (PARTIAL, Lean UNVERIFIED)
 
 Return to the file notation, with $m$ edges, bank length $A=md$,
@@ -2925,6 +2932,9 @@ generated payloads. All 13 fixtures and nine named builds used
 their own dense suffixes. The latter sets added 41,134 and
 19,114 units respectively for the tally, comparisons and bank
 combined. All 26 named requests again agreed with enumeration.
+The five heads peaked at 7,052 cells on the 166 trees, 408
+on the fixtures and 224 on the builds. On 20 separate tests
+with nonempty edge tapes and no tags, scratch stayed empty.
 These finite checks share the switches and interpreter.
 
 The [settlement replay](urm-settlement-audit.py) exercised 837
