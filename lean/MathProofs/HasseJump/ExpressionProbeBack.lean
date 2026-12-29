@@ -44,7 +44,7 @@ theorem Moved.weaken (h : Moved G W U B S x C) {R : Finset V} (sub : S ⊆ R) :
     fun a m out => h.keep a m (fun t => out (sub t)),
     fun a m free out => h.puncture a m free (fun t => out (sub t))⟩
 
-private theorem advance_path (h : Matching G W U B)
+theorem advance_path (h : Matching G W U B)
     (prev : Moved G W U B (layer G W U B j) p.1 C)
     (stop : Blocked G (layer G W U B j) B)
     (hp : p ∈ owners (layer G W U B j)) (hq : q ∈ B) (eq : q.1 = x)
