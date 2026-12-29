@@ -2300,10 +2300,11 @@ class ReceiptTests(TestCase):
                 validate(bad, 4)
 
     def test_final_cuts(self):
-        from check_final_probes import predictions, tails
+        from check_final_probes import batches, predictions, tails
         check = driver["check_final_probes"]
-        lines = [*predictions(True), *tails(True)]
-        self.assertEqual(len(lines), 232)
+        lines = [*predictions(True), *batches(True), *tails(True)]
+        self.assertEqual(len(lines), 237)
+        self.assertIn(" 2 1397870108775843 19 ", lines[230])
         check("", full=False)
         check("\n".join(lines), full=True)
         with self.assertRaises(ValueError):

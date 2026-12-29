@@ -6,7 +6,8 @@ import HasseProbeCount
 Check the requested intervals in the packet collection before
 filtering. The two-term run cannot supply these intervals. -/
 namespace HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.FinalScan
-open HasseVertexCoverFPT Replay.Batch Replay.Batch.Issued
+open HasseVertexCoverFPT (Input)
+open Replay.Batch Replay.Batch.Issued
 set_option maxRecDepth 8000
 set_option maxHeartbeats 4000000
 
@@ -58,12 +59,12 @@ theorem accepted (eq : rows.map GapPackets.decode = xs.map (GapPackets.reference
 The new count refers to the union. The order assertion is about all
 surviving words, at an independent replay depth. -/
 theorem retain (eq : rows.map GapPackets.decode = (gaps stop xs).map (GapPackets.reference I))
-    (fits : stop ≤ pairedTicks I) (old : count stop xs = some prior)
+    (fits : stop ≤ pairedTicks I) (old : Issued.count stop xs = some prior)
     (valid : ∀ r ∈ xs, r.1 ≤ r.2 ∧ r.2 ≤ stop)
     (le : n ≤ 4) (ok : accepts n rows = true) :
     let next := xs ++ submitted n
     let kept := GapPackets.without (whole n) rows
-    count stop next = some (prior + volume (whole n)) ∧
+    Issued.count stop next = some (prior + volume (whole n)) ∧
     (gaps stop next).length + n = (gaps stop xs).length ∧
     kept.map Prod.fst = gaps stop next ∧
     ∀ d, kept.map GapPackets.block = (Reissue.replay I d stop (gaps stop next)).2 := by

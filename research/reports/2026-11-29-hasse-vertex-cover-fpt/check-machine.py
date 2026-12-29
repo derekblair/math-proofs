@@ -914,9 +914,10 @@ def check_probe_cuts(output):
 
 
 def check_final_probes(output, *, full):
-    from check_final_probes import predictions, tails
+    from check_final_probes import batches, predictions, tails
     check_formulas(output, "PairedFinalCut", predictions(full), count=228 if full else 0)
     check_formulas(output, "PairedFinalTail", tails(full), count=4 if full else 0)
+    check_formulas(output, "PairedFinalBatch", batches(full), count=5 if full else 0)
 
 
 def check_probe_batches(output, *, full):

@@ -69,7 +69,7 @@ import HasseDivisionGap
 import HasseScanInterior
 import HasseInteriorPackets
 import HasseCanonicalRuns
-import HasseFinalProbes
+import HasseFinalLedger
 import HasseProbeCuts
 import HasseProbeBits
 import HasseLaterProbes
@@ -2864,6 +2864,39 @@ def reportUnitSlices (I : Input) (terms depth : ℕ) (keys : List ℕ) (changes 
       | throw <| IO.userError s!"invalid packet endpoints at {a}"
     IO.println s!"PairedGapSample {terms} {a} {b} {csv [x,y,z,t,v]}."
 
+/-- Replay the 21 final division gaps in chronological order.
+Test all five prefixes on these receipts. These hypothetical
+selections do not count as new individual observations. -/
+def reportFinalBatches (I : Input) (depth : ℕ) (keys : List ℕ)
+    (changes : GapRuns.Table) (rows : GapFrequency.Table) : IO Unit := do
+  let start := DivisionGaps.FinalScan.dispatch
+  let w := DivisionGaps.width
+  let stop := start+w*(4*w+5)+1
+  let selection := (changes.zip rows).filter fun r =>
+    decide (start ≤ r.1.1.1 ∧ r.1.1.2 ≤ stop)
+  let cuts := selection.map fun r => r.1.1
+  let some (u,receipts) := GapPackets.collect I id depth depth stop cuts
+    | throw <| IO.userError "strict packet rejection in final division"
+  unless cuts.length == 21 && u.acc.steps == stop &&
+      receipts.map (GapPackets.summary keys) == selection do
+    throw <| IO.userError "final packet summaries disagree with the gap surveys"
+  let a := DivisionGaps.FinalScan.lo 1
+  let b := DivisionGaps.FinalScan.hi 1
+  if GapPackets.matchesRuns receipts (a,b) [(793,b-a)] ||
+      GapPackets.matchesRuns receipts (a,b-1) (DivisionGaps.FinalScan.expected 1) ||
+      DivisionGaps.FinalScan.accepts 2 (GapPackets.without [(a,b)] receipts) then
+    throw <| IO.userError "accepted false final division receipt"
+  for n in [0:5] do
+    let selected := DivisionGaps.FinalScan.whole n
+    let kept := (GapPackets.without selected receipts).map Prod.fst
+    let some size := Issued.count stop (DivisionGaps.FinalScan.submitted n)
+      | throw <| IO.userError "invalid final division slices"
+    unless DivisionGaps.FinalScan.accepts n receipts && kept.length+n == cuts.length &&
+        kept == cuts.filter (fun r => !selected.contains r) &&
+        size == Issued.volume selected && Issued.volume kept+size == Issued.volume cuts do
+      throw <| IO.userError s!"inconsistent final division prefix {n}"
+    IO.println s!"PairedFinalBatch {n} {size} {kept.length} {Issued.volume kept}."
+
 /-- Use the external prefix only to specify which gaps to measure.
 The first traversal supplies the alphabet. The new cursor starts
 at the header with no predicted counts or intermediate files. -/
@@ -2918,6 +2951,7 @@ def reportFrequencies {I : Input} (p : Observed I) (terms depth : ℕ)
       throw <| IO.userError s!"gap runs disagree with frequencies at {a}"
     IO.println s!"PairedGapRuns {terms} {a} {b} {r.count} {first} {finalWord}."
   reportUnitSlices I terms depth keys changes rows
+  if terms == 49 then reportFinalBatches I depth keys changes rows
 
 /-- Independently return to the same stop from the header. Issue all
 short gaps, comparing the actual positions and lengths before crediting

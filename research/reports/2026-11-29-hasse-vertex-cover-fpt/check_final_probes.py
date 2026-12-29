@@ -105,25 +105,6 @@ def suffix(r):
     return words
 
 
-if __name__ == "__main__":
-    if not __debug__:
-        raise RuntimeError("enable assertions")
-    parser = ArgumentParser()
-    parser.add_argument("exe", type=Path)
-    parser.add_argument("--first", type=int, default=0)
-    parser.add_argument("--end", type=int, required=True)
-    parser.add_argument("--jobs", type=int, default=1)
-    args = parser.parse_args()
-    assert 0 <= args.first < args.end <= 4
-    with ThreadPoolExecutor(args.jobs) as pool:
-        for k in range(args.first, args.end):
-            r = probe(k)
-            for line in pool.map(lambda item: run(args.exe.resolve(), item), requests(r)):
-                print(line, flush=True)
-            words = suffix(r)
-            print("Suffix", r.p, r.split, r.right, *words, flush=True)
-
-
 def predictions(full):
     """Grouped cut predictions. These lines are never native receipts."""
     if full:
@@ -141,3 +122,38 @@ def tails(full):
             r = probe(k)
             words = ",".join(map(str, suffix(r)))
             yield f"PairedFinalTail {r.p} {r.split} {r.right} [{words}]."
+
+
+def batches(full):
+    """Count all final gaps from the independent decomposition by column pass."""
+    from check_gap_partition import cuts
+
+    if full:
+        rows = sorted(cuts(ENTRY, FINAL, probe(0).left-1), key=lambda x: x[1])
+        assert len(rows) == 21
+        spans = [(a, b) for kind, a, b in rows if kind == "interior"]
+        assert spans == [(probe(k).left, probe(k).right) for k in range(4)]
+        for n in range(5):
+            selected = set(spans[:n])
+            size = sum(b-a for a, b in selected)
+            kept = [b-a for _, a, b in rows if (a, b) not in selected]
+            yield f"PairedFinalBatch {n} {size} {len(kept)} {sum(kept)}."
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("enable assertions")
+    parser = ArgumentParser()
+    parser.add_argument("exe", type=Path)
+    parser.add_argument("--first", type=int, default=0)
+    parser.add_argument("--end", type=int, required=True)
+    parser.add_argument("--jobs", type=int, default=1)
+    args = parser.parse_args()
+    assert 0 <= args.first < args.end <= 4
+    with ThreadPoolExecutor(args.jobs) as pool:
+        for k in range(args.first, args.end):
+            r = probe(k)
+            for line in pool.map(lambda item: run(args.exe.resolve(), item), requests(r)):
+                print(line, flush=True)
+            words = suffix(r)
+            print("Suffix", r.p, r.split, r.right, *words, flush=True)
