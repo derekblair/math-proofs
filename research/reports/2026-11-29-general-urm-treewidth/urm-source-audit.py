@@ -1,7 +1,7 @@
 """Replay marker-derived tags and vertex words, then use the resulting heads.
 
 Use the earlier elementary fork and turn interpreter. The quotient passes
-below read one bit at a time, while the Lean draft groups each halve.
+read one bit at a time. The separate halving replay checks dirty heads.
 """
 from collections import Counter, deque
 from importlib.util import module_from_spec, spec_from_file_location
