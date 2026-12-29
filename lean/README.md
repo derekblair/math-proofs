@@ -5,7 +5,7 @@ They are organized in a single library grouped by mathematical discipline (`Math
 
 See the [Comparator README](ComparatorChallenges/README.md) for more information about how to verify exported theorem statements against trusted challenge files, [`docs/`](docs/) for per-family formalization scope documents, and [`formalization.yaml`](formalization.yaml) for the machine-readable catalogue.
 
-For PR #182, the [dyadic rank proof map](docs/dyadic-rank.md) tracks source through Section 432. [Verification and replay](../VERIFY-182.md#tranche-95-handoff) remain pending for tranches 37–95. The checked-in PDF stops at Section 192.
+For PR #182, the [dyadic rank proof map](docs/dyadic-rank.md) tracks source through Section 446, including the chain generator, packed signed inputs, CRT updates and register numbering. [Verification and replay](../VERIFY-182.md#tranche-96-handoff) remain pending for tranches 37–96. The checked-in PDF stops at Section 192.
 
 ## Building the Lean library
 
