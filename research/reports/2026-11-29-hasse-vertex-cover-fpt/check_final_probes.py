@@ -122,3 +122,22 @@ if __name__ == "__main__":
                 print(line, flush=True)
             words = suffix(r)
             print("Suffix", r.p, r.split, r.right, *words, flush=True)
+
+
+def predictions(full):
+    """Grouped cut predictions. These lines are never native receipts."""
+    if full:
+        for k in range(4):
+            r = probe(k)
+            for j in range(PARTS+1):
+                pos = r.cut(j)
+                fields = ",".join(map(str, r.shape(pos)))
+                yield f"PairedFinalCut {r.p} {j} {pos} {fields}."
+
+
+def tails(full):
+    if full:
+        for k in range(4):
+            r = probe(k)
+            words = ",".join(map(str, suffix(r)))
+            yield f"PairedFinalTail {r.p} {r.split} {r.right} [{words}]."

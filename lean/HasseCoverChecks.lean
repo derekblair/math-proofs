@@ -69,6 +69,7 @@ import HasseDivisionGap
 import HasseScanInterior
 import HasseInteriorPackets
 import HasseCanonicalRuns
+import HasseFinalProbes
 import HasseProbeCuts
 import HasseProbeBits
 import HasseLaterProbes
@@ -3125,6 +3126,11 @@ def firstPass {I : Input} (windows : Windows) (p : Observed I) (w depth start : 
   if sample then
     unless div do throw <| IO.userError s!"expected division at {start}"
     checkUnitPass row w depth
+  if div && !sample then
+    let magnitude := signed w DivisionGaps.FinalScan.operand
+    unless start == DivisionGaps.FinalScan.dispatch && tape f == magnitude.reverse &&
+        tape b == magnitude do
+      throw <| IO.userError "unexpected final division operands or dispatch"
   checkMiddle row w depth sample div
   let some r := Passage.firstRow row w low div
     | throw <| IO.userError s!"first row has nonconstant interior at {start}"
@@ -3325,6 +3331,40 @@ def reportProbeCuts {I : Input} (post : Observed I) (p depth : ℕ) : IO Unit :=
   unless cur.state.acc.steps == hi p do
     throw <| IO.userError s!"short probe traversal at {p}"
 
+/-- Follow the 56 native intervals on the reconstruction registers,
+then issue the suffix literally. Compare every stack at both joins. -/
+def reportFinalCuts {I : Input} (post : Observed I) (k depth : ℕ) : IO Unit := do
+  let keys := [lag .factor,lag .rhs,lag .aout,lag .saved,lag .result,lag .quo]
+  let lo := DivisionGaps.FinalScan.lo k
+  let mid := DivisionGaps.FinalScan.pivot k
+  let hi := DivisionGaps.FinalScan.hi k
+  let probe := 10094+k
+  let mut cur := post
+  for j in [0:57] do
+    let target := DivisionGaps.FinalScan.boundary k j
+    let next := cur.seek depth (target-cur.state.acc.steps)
+    let u := next.state
+    let v := (post.seek depth (target-lo)).state
+    let some l := u.pc | throw <| IO.userError s!"halt at final cut {target}"
+    unless u.acc.steps == target && v.acc.steps == target &&
+        v.pc.any (Segment.pairedMatch.same l) && u.acc.runs == v.acc.runs &&
+        decide (∀ key, read key u.stacks = read key v.stacks) do
+      throw <| IO.userError s!"final seeks disagree at {target}"
+    let fields := keys.flatMap fun key =>
+      let t := read key u.stacks
+      [tapeHeight t,tapeHeight (t.takeWhile fun b => !b.1)]
+    IO.println s!"PairedFinalCut {probe} {j} {target} {csv fields}."
+    cur := next
+  let (out,words) := cur.observe (hi-mid)
+  let v := (post.seek depth (hi-lo)).state
+  let some l := out.state.pc | throw <| IO.userError "halt on final division suffix"
+  unless cur.state.acc.steps == mid && out.state.acc.steps == hi && v.acc.steps == hi &&
+      words == DivisionGaps.FinalScan.suffix k && v.pc.any (Segment.pairedMatch.same l) &&
+      out.state.acc.runs == v.acc.runs &&
+      decide (∀ key, read key out.state.stacks = read key v.stacks) do
+    throw <| IO.userError s!"final division suffix disagrees at {hi}"
+  IO.println s!"PairedFinalTail {probe} {mid} {hi} [{csv words}]."
+
 /-- Recheck the entire interval after each probe. Its right endpoint
 is the first instruction of the failed-read window. This run does not
 extend the individual ledger. -/
@@ -3358,6 +3398,14 @@ def reportInterior {I : Input} (post : Observed I) (k lo hi depth start i scan :
         scan == DivisionGaps.Probes.phase k && runs == [(793,hi-lo)] do
       throw <| IO.userError s!"sample interior disagrees with the local row at {lo}"
     reportProbeCuts post k depth
+  if 10094 ≤ k then
+    let j := k-10094
+    unless decide (j < 4) && lo == DivisionGaps.FinalScan.lo j &&
+        hi == DivisionGaps.FinalScan.hi j && start == DivisionGaps.FinalScan.dispatch &&
+        i == DivisionGaps.FinalScan.index j && scan == DivisionGaps.FinalScan.phase j &&
+        runs == DivisionGaps.FinalScan.expected j do
+      throw <| IO.userError s!"final probe schedule or action mismatch at {lo}"
+    reportFinalCuts post j depth
   let words := String.intercalate "," (runs.map fun (z,n) => s!"{z}*{n}")
   IO.println s!"PairedInterior {k} {lo} {hi} {words}."
 

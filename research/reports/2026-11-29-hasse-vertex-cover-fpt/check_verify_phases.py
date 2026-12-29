@@ -2299,6 +2299,20 @@ class ReceiptTests(TestCase):
             with self.assertRaises(AssertionError):
                 validate(bad, 4)
 
+    def test_final_cuts(self):
+        from check_final_probes import predictions, tails
+        check = driver["check_final_probes"]
+        lines = [*predictions(True), *tails(True)]
+        self.assertEqual(len(lines), 232)
+        check("", full=False)
+        check("\n".join(lines), full=True)
+        with self.assertRaises(ValueError):
+            check("\n".join(lines), full=False)
+        for bad in (lines[1:], lines[:-1], lines+lines[:1], lines[::-1],
+                    [*lines[:-1], lines[-1].replace("793,923", "923,793", 1)]):
+            with self.assertRaises(ValueError):
+                check("\n".join(bad), full=True)
+
     def test_probe_batches(self):
         from check_probe_slices import batches
         check = driver["check_probe_batches"]

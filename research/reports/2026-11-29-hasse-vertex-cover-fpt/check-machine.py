@@ -913,6 +913,12 @@ def check_probe_cuts(output):
     check_formulas(output, "PairedProbeCut", predictions(), count=49*33+147*57)
 
 
+def check_final_probes(output, *, full):
+    from check_final_probes import predictions, tails
+    check_formulas(output, "PairedFinalCut", predictions(full), count=228 if full else 0)
+    check_formulas(output, "PairedFinalTail", tails(full), count=4 if full else 0)
+
+
 def check_probe_batches(output, *, full):
     from check_probe_slices import batches
     check_formulas(output, "PairedProbeBatch", batches(full), count=12 if full else 6)
@@ -1071,6 +1077,7 @@ def check_replays(output):
     check_scans(output, full=full)
     check_div_gaps(output)
     check_probe_cuts(output)
+    check_final_probes(output, full=full)
     check_probe_batches(output, full=full)
     check_unit_packets(output, full=full)
     check_middle_cycles(output, full=full)
