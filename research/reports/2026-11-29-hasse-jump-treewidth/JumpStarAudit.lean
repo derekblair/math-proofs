@@ -1,5 +1,10 @@
 import MathProofs.HasseJump.PairProjectionWidth
 import MathProofs.HasseJump.PairProjectionReduction
+import MathProofs.HasseJump.PairProjectionPack
+import MathProofs.HasseJump.PairProjectionObstructions
+import MathProofs.HasseJump.PairProjectionPatterns
+import MathProofs.HasseJump.PairProjectionIntrinsic
+import JumpStarIntrinsic
 import Lean.Util.CollectAxioms
 import JumpStarEncode
 import JumpStarPosition
@@ -995,13 +1000,79 @@ example {w : ℕ} (x : HasseJump.WeightedCNF.Input w) :
     ((ask x).map send).length = r ∧ ∀ e ∈ (ask x).map send, stars.param e.2 = r^2+1 :=
   star_parameters x
 
+#check HasseJump.PairProjection.Intrinsic.pack
+#print axioms HasseJump.PairProjection.Intrinsic.pack
+#check HasseJump.PairProjection.Intrinsic.pack_hits
+#print axioms HasseJump.PairProjection.Intrinsic.pack_hits
+#check HasseJump.PairProjection.Intrinsic.pack_bound
+#print axioms HasseJump.PairProjection.Intrinsic.pack_bound
+#check HasseJump.PairProjection.Intrinsic.pts_pack
+#print axioms HasseJump.PairProjection.Intrinsic.pts_pack
+#check HasseJump.PairProjection.Intrinsic.Fits
+#print axioms HasseJump.PairProjection.Intrinsic.Fits
+#check HasseJump.PairProjection.Intrinsic.fits_iff
+#print axioms HasseJump.PairProjection.Intrinsic.fits_iff
+#check HasseJump.PairProjection.Intrinsic.distance
+#print axioms HasseJump.PairProjection.Intrinsic.distance
+#check HasseJump.PairProjection.Intrinsic.attained
+#print axioms HasseJump.PairProjection.Intrinsic.attained
+#check HasseJump.PairProjection.Intrinsic.distance_le
+#print axioms HasseJump.PairProjection.Intrinsic.distance_le
+#check HasseJump.PairProjection.Intrinsic.patterns
+#print axioms HasseJump.PairProjection.Intrinsic.patterns
+#check HasseJump.PairProjection.Intrinsic.pattern_size
+#print axioms HasseJump.PairProjection.Intrinsic.pattern_size
+#check HasseJump.PairProjection.Intrinsic.hits_iff
+#print axioms HasseJump.PairProjection.Intrinsic.hits_iff
+#check HasseJump.PairProjection.Intrinsic.pts_patterns
+#print axioms HasseJump.PairProjection.Intrinsic.pts_patterns
+#check HasseJump.PairProjection.Intrinsic.selection
+#print axioms HasseJump.PairProjection.Intrinsic.selection
+#check HasseJump.PairProjection.Intrinsic.valid
+#print axioms HasseJump.PairProjection.Intrinsic.valid
+#check HasseJump.PairProjection.Intrinsic.fits_selection
+#print axioms HasseJump.PairProjection.Intrinsic.fits_selection
+#check HasseJump.PairProjection.Intrinsic.selection_bounds
+#print axioms HasseJump.PairProjection.Intrinsic.selection_bounds
+#check HasseJump.PairProjection.Intrinsic.pts_selection
+#print axioms HasseJump.PairProjection.Intrinsic.pts_selection
+#check HasseJump.PairProjection.Intrinsic.supply
+#print axioms HasseJump.PairProjection.Intrinsic.supply
+#check HasseJump.PairProjection.Intrinsic.strip
+#print axioms HasseJump.PairProjection.Intrinsic.strip
+#check HasseJump.PairProjection.Intrinsic.pts_supply
+#print axioms HasseJump.PairProjection.Intrinsic.pts_supply
+#check HasseJump.PairProjection.Intrinsic.pts_strip
+#print axioms HasseJump.PairProjection.Intrinsic.pts_strip
+#check HasseJump.PairProjection.Intrinsic.strip_le
+#print axioms HasseJump.PairProjection.Intrinsic.strip_le
+#check HasseJump.PairProjection.Intrinsic.orders
+#print axioms HasseJump.PairProjection.Intrinsic.orders
+#check HasseJump.PairProjection.Intrinsic.problem
+#print axioms HasseJump.PairProjection.Intrinsic.problem
+#check HasseJump.PairProjection.Intrinsic.provide
+#print axioms HasseJump.PairProjection.Intrinsic.provide
+#check HasseJump.PairProjection.Intrinsic.forget
+#print axioms HasseJump.PairProjection.Intrinsic.forget
+#check HasseJump.PairProjection.Intrinsic.counter_iff
+#print axioms HasseJump.PairProjection.Intrinsic.counter_iff
+#check HasseJump.PairProjection.Intrinsic.four_iff
+#print axioms HasseJump.PairProjection.Intrinsic.four_iff
+#check JumpStar.Matrix.bareReplies
+#print axioms JumpStar.Matrix.bareReplies
+#check JumpStar.Matrix.bare_eq
+#print axioms JumpStar.Matrix.bare_eq
+#check JumpStar.Matrix.sharp_bare
+#print axioms JumpStar.Matrix.sharp_bare
+#check JumpStar.Matrix.sharp_of_intrinsic
+#print axioms JumpStar.Matrix.sharp_of_intrinsic
 #eval show CoreM Unit from do
   let env ← getEnv
   let joint := [`JumpStarOracle, `JumpStarClique, `JumpStarBatch, `JumpStarRecovery,
     `JumpStarGraph, `JumpStarLists, `JumpStarNames, `JumpStarEmit, `JumpStarCost, `JumpStarReduction,
     `JumpStarDecision, `JumpStarDivisor, `JumpStarTests, `JumpStarTruthTable, `JumpStarTranscript, `JumpStarShared,
     `JumpStarCounting, `JumpStarEncode, `JumpStarPosition, `JumpStarMail, `JumpStarTape, `JumpStarFlat, `JumpStarCalls, `JumpStarDistinct,
-    `JumpStarFormula, `JumpStarResidues, `JumpStarResidueCost, `JumpStarUniform]
+    `JumpStarFormula, `JumpStarResidues, `JumpStarResidueCost, `JumpStarUniform, `JumpStarIntrinsic]
   let mut companion := 0
   let mut current := 0
   let mut proofs := 0
@@ -1024,8 +1095,8 @@ example {w : ℕ} (x : HasseJump.WeightedCNF.Input w) :
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if current != 196 || companion != 30 || proofs != joint.length || declarations == 0 then
-    throwError "Expected 196 local, 30 companion and 28 joint modules, found {current}, {companion}, {proofs}"
+  if current != 216 || companion != 30 || proofs != joint.length || declarations == 0 then
+    throwError "Expected 216 local, 30 companion and 29 joint modules, found {current}, {companion}, {proofs}"
   IO.println s!"local={current} companion={companion} joint={proofs} declarations={declarations}"
 
 open HasseJump.WeightedCNF in

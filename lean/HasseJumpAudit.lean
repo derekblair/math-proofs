@@ -16508,6 +16508,65 @@ end ProbeMachineAudit
 #check HasseJump.Frontier.Exact.Incidence.Coded.value_time
 #print axioms HasseJump.Frontier.Exact.Incidence.Coded.value_time
 
+#check HasseJump.PairProjection.Intrinsic.pack
+#print axioms HasseJump.PairProjection.Intrinsic.pack
+#check HasseJump.PairProjection.Intrinsic.pack_hits
+#print axioms HasseJump.PairProjection.Intrinsic.pack_hits
+#check HasseJump.PairProjection.Intrinsic.pack_bound
+#print axioms HasseJump.PairProjection.Intrinsic.pack_bound
+#check HasseJump.PairProjection.Intrinsic.pts_pack
+#print axioms HasseJump.PairProjection.Intrinsic.pts_pack
+#check HasseJump.PairProjection.Intrinsic.Fits
+#print axioms HasseJump.PairProjection.Intrinsic.Fits
+#check HasseJump.PairProjection.Intrinsic.fits_iff
+#print axioms HasseJump.PairProjection.Intrinsic.fits_iff
+#check HasseJump.PairProjection.Intrinsic.distance
+#print axioms HasseJump.PairProjection.Intrinsic.distance
+#check HasseJump.PairProjection.Intrinsic.attained
+#print axioms HasseJump.PairProjection.Intrinsic.attained
+#check HasseJump.PairProjection.Intrinsic.distance_le
+#print axioms HasseJump.PairProjection.Intrinsic.distance_le
+#check HasseJump.PairProjection.Intrinsic.patterns
+#print axioms HasseJump.PairProjection.Intrinsic.patterns
+#check HasseJump.PairProjection.Intrinsic.pattern_size
+#print axioms HasseJump.PairProjection.Intrinsic.pattern_size
+#check HasseJump.PairProjection.Intrinsic.hits_iff
+#print axioms HasseJump.PairProjection.Intrinsic.hits_iff
+#check HasseJump.PairProjection.Intrinsic.pts_patterns
+#print axioms HasseJump.PairProjection.Intrinsic.pts_patterns
+#check HasseJump.PairProjection.Intrinsic.selection
+#print axioms HasseJump.PairProjection.Intrinsic.selection
+#check HasseJump.PairProjection.Intrinsic.valid
+#print axioms HasseJump.PairProjection.Intrinsic.valid
+#check HasseJump.PairProjection.Intrinsic.fits_selection
+#print axioms HasseJump.PairProjection.Intrinsic.fits_selection
+#check HasseJump.PairProjection.Intrinsic.selection_bounds
+#print axioms HasseJump.PairProjection.Intrinsic.selection_bounds
+#check HasseJump.PairProjection.Intrinsic.pts_selection
+#print axioms HasseJump.PairProjection.Intrinsic.pts_selection
+#check HasseJump.PairProjection.Intrinsic.supply
+#print axioms HasseJump.PairProjection.Intrinsic.supply
+#check HasseJump.PairProjection.Intrinsic.strip
+#print axioms HasseJump.PairProjection.Intrinsic.strip
+#check HasseJump.PairProjection.Intrinsic.pts_supply
+#print axioms HasseJump.PairProjection.Intrinsic.pts_supply
+#check HasseJump.PairProjection.Intrinsic.pts_strip
+#print axioms HasseJump.PairProjection.Intrinsic.pts_strip
+#check HasseJump.PairProjection.Intrinsic.strip_le
+#print axioms HasseJump.PairProjection.Intrinsic.strip_le
+#check HasseJump.PairProjection.Intrinsic.orders
+#print axioms HasseJump.PairProjection.Intrinsic.orders
+#check HasseJump.PairProjection.Intrinsic.problem
+#print axioms HasseJump.PairProjection.Intrinsic.problem
+#check HasseJump.PairProjection.Intrinsic.provide
+#print axioms HasseJump.PairProjection.Intrinsic.provide
+#check HasseJump.PairProjection.Intrinsic.forget
+#print axioms HasseJump.PairProjection.Intrinsic.forget
+#check HasseJump.PairProjection.Intrinsic.counter_iff
+#print axioms HasseJump.PairProjection.Intrinsic.counter_iff
+#check HasseJump.PairProjection.Intrinsic.four_iff
+#print axioms HasseJump.PairProjection.Intrinsic.four_iff
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -16530,5 +16589,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1123 || decls == 0 then throwError "Expected 1123 project modules, found {mods}"
+  if mods != 1127 || decls == 0 then throwError "Expected 1127 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

@@ -996,3 +996,7 @@ import MathProofs.HasseJump.ExpressionProbeTwo
 import MathProofs.HasseJump.BagIncidenceIndex
 import MathProofs.HasseJump.BagIncidenceMachine
 import MathProofs.HasseJump.BagIncidenceValue
+import MathProofs.HasseJump.PairProjectionPack
+import MathProofs.HasseJump.PairProjectionObstructions
+import MathProofs.HasseJump.PairProjectionPatterns
+import MathProofs.HasseJump.PairProjectionIntrinsic
