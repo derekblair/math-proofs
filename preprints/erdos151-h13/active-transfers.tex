@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--781}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--791}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -140,7 +140,8 @@ Sections 754--759 then exclude the 129-edge long test
 externally, leaving 78 entries at 130.
 Sections 760--781 raise the floor after a degree-seven deletion
 at 117 edges. With the external exclusions, 73 entries remain
-at 130 and seventeen at 131.
+at 130 and seventeen at 131. Sections 782--791 reduce the former
+count to seventy and test four more branches of the unmarked search.
 All four formal tests remain open.
 Section references below refer to the main manuscript.
 
@@ -11203,4 +11204,124 @@ $129$ and $132$ are excluded externally. The four formal tests of
 Section 753, the copy hypothesis and general Erd\H{o}s \#151 remain
 open. Tranche 95 is partial. Lean is UNVERIFIED. Both PDFs await
 coordinator rebuilds through Section 781.
+
+\section*{Five sixes without marks (Sections 782--784)}
+
+Let $Q$ have order $34$, independence number at most eight and
+$130$ edges, with no triangles. Assume every closed deletion at
+degree eight leaves at least $68$ edges. If the sixes form a set
+$T$ of order five, the total degree loss of twelve leaves precisely
+two sevens $y,z$, with every other vertex outside $T$ an eight.
+By Section 759 each vertex missing $T$ sees both sevens. Since
+$T$ has thirty incidences there are at least four such vertices.
+Thus $y,z$ are nonadjacent. Their common neighborhood has order
+at most four by Section 189. Equality throughout gives
+\[
+ |N(v)\cap T|+ [v\in N(y)\cap N(z)]=1
+ \qquad(v\in Q).
+\]
+The degree sum on $T$ is even. Hence one six $a$ misses $T$
+and sees both sevens. It is the unique six adjacent to either.
+
+Deleting the closed neighborhood of $y$ leaves $26$ vertices with
+$130-6-6\cdot8=76$ edges. The three exclusive neighbors of $z$
+had degree eight and lose at most three each. Indeed, triangle
+freedom prevents them from seeing a common neighbor of $y,z$.
+The next closed deletion, at $z$, leaves $H$ of order $22$,
+cap six and size at most $76-3\cdot5=61$. Its minimum degree is
+at least four by the order bound at cap five. A vertex of degree
+four would give one of the six layouts in Sections 568--569,
+each with at least $63$ edges. Thus $H$ has minimum degree five
+or more.
+
+All four members of $T\setminus\{a\}$ belong to $H$. Each has at
+least five neighbors there. The four neighbors of $a$ other than
+$y,z$ also belong to $H$ by triangle freedom. Counting ordered
+adjacencies from $T$ to $H$ gives at least $24$, whereas $H$
+receives only $22$. This contradiction excludes five sixes.
+
+\section*{The three profiles (Section 785)}
+
+When $s+t=46$, every vertex attains $d+\max(1,i)=9$. If
+$E=s+2t+p-68=5$, Section 763 precludes a five. The triples
+are exactly the sixes, one per unit of excess. The exclusion
+above removes $(3,24,43),(4,23,42),(5,22,41)$ under Section 758.
+This leaves $70$ profiles at $130$ edges, including $(4,24,42)$
+at excess six.
+
+\section*{Four further branches at 68 edges (Sections 786--787)}
+
+Use Sections 755--757 on a $25/68$ cut, restoring one minimum
+branch at a time with all its prerequisites. Retain ties across
+branches. The first two counts concern all restorations and
+those at a minimum. The third counts numbered tables within
+the branch. The fourth counts enlarged lists of eight rows.
+The last three count actual lists at the indicated edge totals.
+\[
+\begin{array}{c|rrr|r|rrr}
+q/c&\text{Lists}&\text{Minimum}&\text{Tables}&\text{Enlarged}&130&131&132\\\hline
+18/30&14802&14802&1244&55&10&30&27\\
+18/31&459240&459216&202395&46&5&28&27\\
+19/37&333306&333306&213430&858&0&0&0\\
+20/44&523952&1963&1261&0&0&0&0
+\end{array}
+\]
+The $18/31$ and $19/37$ streams agree on all $4{,}441$ tables
+with tied minimum degrees, leaving $413{,}889$ distinct tables
+in these four streams. The eight actual rows have total length at least
+$130-68-8=54$. On each positive table the independent subset
+search of Section 757 gives exactly the same actual lists.
+No maximal row on a positive table has empty signature.
+
+\section*{Rooted comparisons (Sections 788--789)}
+
+Take all $13,66,166$ matchings of sizes $1,2,3$ among the
+thirteen possible additions to the reference graph. For every
+degree-eight cut leaving $68$ edges retain all minimum branches.
+The $120$ cuts at $130$ edges belong respectively to $18/30$,
+$18/31$ and $18/32$ in counts $60,30,30$.
+
+Individualize the original root by adjoining the unique pendant
+vertex there. After refinement and individualization as in
+Section 756, check each map on the root and all $258$ directed
+edges of the reference. In the four branches of Section 786,
+the rooted classes agree in both directions at $130$ and $131$.
+At $132$, the two branches on eighteen vertices give $24$ and
+$26$ matches, exhausting the reverse construction in this range.
+
+The remaining lists at $132$ occur three times on table $300$ of
+$18/30$ and once on table $17726$ of $18/31$, numbered from zero.
+They give two graphs up to unrestricted isomorphism. For every
+edge in each, seven independent common nonneighbors extend the
+endpoints to an independent nine upon deleting that edge. Hence
+neither graph contains the reference. Each has eight sevens
+and twenty-six eights, with maximum degree two among the sevens.
+In Section 714 these sevens must be the doubles. Thus $f\le4$
+at a six. Sections 728--730 give $f\ge5\cdot12-2-53=5$ there,
+since at most two pairs at that six can be linked sixes.
+
+\section*{Two unmarked tests (Sections 790--791)}
+
+For a $130$-edge graph, \texttt{Copy68At} asks for a spanning
+copy when a cut at $68$ has a minimum root in the given list.
+The first list combines $17/25,17/26$ with the four branches
+of Section 786. The remaining branches are
+\[
+18/32,\quad18/33,\quad18/34,\quad19/38,\quad19/39,\quad19/40.
+\]
+If the minimum is in this second list, it is at least $76$.
+The $25$ scores sum to $136\cdot15=2040$. If each is at least
+$b$, the number $l$ at most $80$ satisfies
+$(82-b)l\ge25\cdot82-2040=10$ by parity. Thus $l\ge2,3,5$
+for $b=76,78,80$ respectively.
+
+Under \texttt{Copy67}, \texttt{bound\_from\_sparse96} retains
+$70$ profiles at $130$. The alternative
+\texttt{bound\_from\_windows96} uses Section 762 to replace
+that marked test with the two unmarked tests above. The first
+has external evidence and the second remains open. At $131$
+there are $22$ profiles in source and seventeen after external
+exclusions. The four original tests, the copy hypotheses and
+general Erd\H{o}s \#151 remain open in Lean. Tranche 96 is
+partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
 \end{document}

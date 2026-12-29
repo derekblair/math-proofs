@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–781 narrow the separate tests of §169. External computations exclude the short rows and the long tests at 129 and 132 edges. All four formal tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–791 narrow the separate tests of §169. External computations exclude the short rows and the long tests at 129 and 132 edges. All four formal tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -8585,6 +8585,115 @@ The alternative theorem bound_from_sparse95 assumes the unmarked copy test of §
 
 All four formal tests of §753, the copy hypothesis and general Erdős #151 remain open. Tranche 95 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
 
+---
+# Five vertices of degree six
+
+## A second deletion at 130 edges
+
+### 782   Using all thirty contacts
+
+Take a triangle-free graph Q of order 34, cap eight and 130 edges. Assume as in §762 that every eight leaves at least 68 edges. Suppose exactly five vertices have degree six. Their set T accounts for ten of the twelve units of loss. There are two sevens y,z and no five.
+
+Every vertex missing T sees both y and z by §759. The sixes have thirty incidences in all, so at least four vertices miss T. Thus y,z are nonadjacent and by §189 they have at most four common neighbors. It follows that
+
+> Number of sixes adjacent to v + [v sees both y and z] = 1
+
+at every vertex v. In particular y and z each see a unique six. Since the degree sum within T is even, at least one of the five sixes misses T. It must be their shared six a. This argument needs no marks.
+
+### 783   Three neighbors on the second side
+
+Delete y and its neighbors. The remaining graph has 26 vertices and 130 − 6 − 6 · 8 = 76 edges. In it z has just three neighbors, those exclusive to z. Each had degree eight in Q. Each loses at most three neighbors, since it cannot see any of the four common neighbors by triangle freedom.
+
+Delete z and its three neighbors as well. The remaining H has order 22, cap six and at most 76 − 3 · 5 = 61 edges. Its minimum degree is at least four by the order bound 17 at cap five. At a vertex of degree four, §§568–569 give six layouts of sizes 63,63,64,64,64,64. Thus every vertex in H has degree at least five.
+
+---
+# Counting the neighbors of the sixes
+
+## The last two contacts and the effect on the marks
+
+### 784   Twenty-four contacts in twenty-two places
+
+The four sixes other than a belong to H since neither y nor z sees a second six. Each has at least five neighbors in H. Also a sends four edges into H. Indeed its neighbors other than y,z cannot meet either of those two vertices by triangle freedom.
+
+Hence there are at least 4 · 5 + 4 = 24 ordered pairs (u,v) with u in T, v in H and u adjacent to v. Section 782 permits only one such pair for each v, giving at most 22. This excludes exactly five vertices of degree six under §762.
+
+### 785   Saturation and excess five
+
+Return to §778. At s + t = 46 equality holds at every vertex in d + max(1,i) ≤ 9. If E = s + 2t + p − 68 is five then §763 excludes a vertex of degree five. All labels have size at most three, the triples are exactly the sixes and each triple accounts for one unit of E. Section 784 applies.
+
+The profiles removed at 130 under the copy test of §758 are
+
+| Blanks | Private | Incidences |
+| 3 | 24 | 43 |
+| 4 | 23 | 42 |
+| 5 | 22 | 41 |
+
+Thus 70 of the 73 profiles of §781 remain. The case (4,24,42) has excess six and is outside this argument.
+
+---
+# Four more branches at 25/68
+
+## A separate stream for each minimum
+
+### 786   Numberings and ties
+
+Use the root score of §764. Choose one q/c at a time and restore just the stages needed for its inputs. Require equality to the minimum score, allowing ties with any other branch. Use the numbering and exact comparisons of §756 within each branch. At score 74, 4,441 identical tables occur on both 18/31 and 19/37. Removing this overlap leaves 413,889 different tables across the four streams.
+
+| Order | Inputs | Lists at minimum | Tables |
+| 18/30 | 1 | 14,802 of 14,802 | 1,244 |
+| 18/31 | 15 | 459,216 of 459,240 | 202,395 |
+| 19/37 | 11 | 333,306 of 333,306 | 213,430 |
+| 20/44 | 15 | 1,963 of 523,952 | 1,261 |
+
+### 787   Testing the eight rows
+
+Apply §755 with 68 in place of 67. A total of 54 row entries now gives 130 edges. Count enlarged lists after the pair and length tests. Then count actual lists after allowing deletions and testing all subsets.
+
+| Order | Enlarged | Actual at 130, 131, 132 | Total |
+| 18/30 | 55 | 10, 30, 27 | 67 |
+| 18/31 | 46 | 5, 28, 27 | 60 |
+| 19/37 | 858 | 0, 0, 0 | 0 |
+| 20/44 | 0 | 0, 0, 0 | 0 |
+
+For each table producing actual rows, repeat §757 with all independent subsets. No signature on a maximal row is empty on these tables. The two searches agree on the exact sets of actual lists.
+
+---
+# Keeping the root
+
+## A reverse search and its exceptions
+
+### 788   Identifying a cut as well as a graph
+
+From the thirteen possible additions to the reference graph take all matchings of sizes one, two and three. The counts are 13, 66 and 166. Take every degree-eight cut leaving 68 edges. At 130 edges the 120 cuts of §765 have minimum branches 18/30, 18/31 and 18/32 with counts 60, 30 and 30. Only the first two are in §786.
+
+To compare two rooted graphs add a pendant vertex at the root of each and renumber by refinement and individualization as in §756. The pendant vertex is unique. Check the root image and all 258 directed edges of the reference on every match.
+
+The lists at 130 and 131 in §787 match in both directions, up to isomorphism preserving the root. At 132 the two 18-vertex branches give 24 and 26 matches, exhausting the reverse search there.
+
+### 789   Why the upper limit matters
+
+Three lists on table 300 of 18/30 and one on table 17726 of 18/31 remain at 132, with indices starting at zero. They give two graphs after forgetting the root. For each edge the common nonneighbors of its ends contain an independent seven. Deleting the edge therefore permits an independent nine. These graphs cannot contain the reference as a spanning subgraph.
+
+In each, eight vertices have degree seven and the rest degree eight. The sevens must be the doubles in §714. The sevens induce maximum degree two. Thus even before §735 the profile of §714 fails. A six has f at most four, while §§728–730 require at least 5 · 12 − 2 − 53 = 5, allowing at most two linked sixes.
+
+---
+# The two copy tests at 68 edges
+
+## A conditional reduction independent of the marks
+
+### 790   Counting low scores
+
+The test Copy68At asks for a spanning copy at 130 edges when a cut at 68 has a minimum in a specified list. Use the two nonempty branches of §765 together with §786 for the first list. The second list is
+
+> 18/32, 18/33, 18/34, 19/38, 19/39, 19/40.
+
+Outside the first list the minimum score is at least 76. Call a score low if it is at most 80. All scores are even. Their sum is 136 · 15 = 2040, ten below 25 · 82. With lower bound b each low vertex pays at most 82 − b of this deficit. At b = 76, 78 and 80 there must be at least two, three and five low vertices, respectively.
+
+### 791   What remains
+
+Under §758 the theorem bound_from_sparse96 retains 70 marked profiles at 130. The alternative bound_from_windows96 replaces this marked test by the two unmarked tests of §790, using §762. The first has external evidence. The second is open. At 131 there are still 22 profiles in source and seventeen after external exclusions.
+
+All four original tests, the copy hypotheses and general Erdős #151 remain open in Lean. Tranche 96 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
