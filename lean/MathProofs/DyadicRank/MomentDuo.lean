@@ -8,7 +8,6 @@ namespace DyadicRank.MomentDuo
 open MomentWire (Cells answerBits)
 open MomentReuse (Answer)
 open MomentChoice (Reply)
-open MomentSplice (merge)
 open Route (Input)
 open Sieve Sieve.Pinned
 variable {n p M C F P : ℕ}
@@ -41,7 +40,7 @@ def pair (f : Fin n → Bool) (x : Reply n M p) (next : Cells → Reply n M p) :
     match y.1 with
     | none => (none,a)
     | some r =>
-      let z := merge M p f l.tape r.tape
+      let z := MomentSplice.merge M p f l.tape r.tape
       (some z,a+z.cost)
 
 theorem five (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)

@@ -10,7 +10,7 @@ open MomentSplice (fields fields_eq layout restore)
 open Cache.Slots.Deferred.Direct (outputBits)
 open Route (Input)
 open Sieve Sieve.Pinned
-open MomentJoint (merge readSum_eq sumImage sum_size readFee_le)
+open MomentJoint (readSum_eq sumImage sum_size readFee_le)
 variable {n p M F G : ℕ} {s : Cells}
 
 theorem merged {N : Input n} {wl wr w : Rows n p}
@@ -19,7 +19,7 @@ theorem merged {N : Input n} {wl wr w : Rows n p}
     {x y : Result (outputBits n M p+1)}
     (hl : Answer N M wl s F (some x))
     (hr : Answer N M wr (x.tape.drop (answerBits n M p)) G (some y)) :
-    let z := merge (n := n) M p x.tape y.tape
+    let z := MomentJoint.merge (n := n) M p x.tape y.tape
     Answer N M w s (MomentSplice.edge F G (answerBits n M p)) (some z) ∧
       z.cost ≤ 20*answerBits n M p := by
   obtain ⟨l,hx,el,sl,al,kl⟩ := hl
@@ -38,7 +38,7 @@ theorem merged {N : Input n} {wl wr w : Rows n p}
   rw [hd] at ht
   have hcost := readFee_le (fields n p) (outputBits n M p)
   rw [layout] at hcost
-  dsimp only [merge]
+  dsimp only [MomentJoint.merge]
   rw [he]
   exact ⟨⟨_,rfl,sum_pins ha hw sl sr el er,(sum_size _ _ _).trans (fields_eq _ _),
     ht,restore hd hs kl kr⟩,hcost⟩
