@@ -516,6 +516,7 @@ import HasseRowSlice
 import HasseTileSlice
 import HasseUnitCrop
 import HasseMiddleSlices
+import HasseDivisionCredit
 import HasseWidthMatch
 import HasseCubeCoverage
 import HasseAdjacentChecks
@@ -1017,6 +1018,7 @@ open Lean
     `HasseTileSlice,
     `HasseUnitCrop,
     `HasseMiddleSlices,
+    `HasseDivisionCredit,
     `HasseWidthMatch,
     `HasseCubeCoverage,
     `HasseAdjacentChecks,
@@ -5389,3 +5391,5 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.ordered
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.overlap
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.inspect
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.combined_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.thirty_sizes
