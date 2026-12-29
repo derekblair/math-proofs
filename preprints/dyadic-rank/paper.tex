@@ -22356,7 +22356,7 @@ tests of Section 476 use the separate enumeration fixture.
 
 \page{Sparse pivot columns on residue words}
 \begingroup\small
-Sections 478--483 describe a further construction in Lean source.
+Sections 478--486 describe a further construction in Lean source.
 Its elaboration and kernel checks are pending. We refine the pivot
 price of Section 475 while keeping the numbered program and the
 signed output interface fixed.
@@ -22607,11 +22607,12 @@ The source statement \code{StoredStream.bill\_bound} bounds
 the combined preparation schedule by
 \[
  L(2n,e+2n)+2\tau+
- 4Qt\bigl(Pu_*+8(h+1)p(h+3)v\bigr)+t(Zw+\Lambda).
+ 4Qt\bigl(Pu_*+8(h+1)p(h+3)(H+1)\bigr)+t(Zw+\Lambda).
 \]
-The two remaining prices $v,w$ refer to a full-list inspection
-unit and an emitted instruction. The empty input skips the
-route and uses the zero program. With a packed weight image
+Section 486 derives the inspection price $H+1$ from the two
+directories. The price $w$ per emitted instruction remains free.
+The empty input skips the route and uses the zero program.
+With a packed weight image
 and sufficient banks, \code{StoredStream.deliver} gives the
 signed query statement with the separate bank charge of
 Section 475.
@@ -22721,5 +22722,53 @@ This test composes the leaf calls and derivatives algebraically
 outside the numbered program. Section 477 tests the fully linked
 caller at one prime. These finite checks leave both Lean
 verification and the general machine bound open.
+\endgroup
+
+\page{Using the panel directories to filter projections}
+\begingroup\small
+\head{Domain of the directory.}
+For a directed cut from $s$ to $t$, let $P$ be the directory of
+Section 482 and $Q$ the opposite one. Filling $P$ writes one slot
+for every $x$ in the source list, even when its support on $t$ is
+empty. The empty directory has no slots. Inserting $x$ makes
+that slot present and leaves every other presence bit unchanged.
+Induction gives
+\[
+ \operatorname{present}(P,x)=[x\in s],\qquad
+ \operatorname{present}(Q,y)=[y\in t].
+\]
+A test of whether the stored key list is nonempty would fail here.
+
+\head{Projection.}
+Filter the prepared outgoing list by looking up each candidate
+in $P$. For the incoming list use $Q$. Keep the current key
+precisely on a successful lookup. Induction on the input list
+gives the same ordered subsequence as the set filter. Each
+lookup takes $H+1$ nodes, even when the key is absent.
+Consequently the two projections used at a crossing and the
+incoming one passed to the child are unchanged. No new masks
+or additional route are required.
+
+\head{Inspection schedule.}
+At a vertex with prepared list lengths $a,c$ reserve both scans
+and one header path. This costs $(1+a+c)(H+1)$. Exchange the two
+directories for the opposite direction. Use this full schedule
+even for a literal or a missing coordinate. The two directions
+and both child charges therefore satisfy the old inspection
+recurrence multiplied by $H+1$. In \code{StoredStream.filters\_eq}
+the same identity holds after summing over the prime list.
+This specifies the logical inspection price in Section 483.
+The header is an allowance. Physical list and pointer access
+still need implementation.
+
+\head{Finite test.}
+The model \code{check\_cut\_screen.py} checks every loopless
+directed support through order four, with repeated entries and
+shuffled orders, and five further hosts through order 17. Among
+101,458 domain tests, 12,516 find present slots with empty
+supports and 68,074 find absent slots. The filters make 207,304
+entry tests, of which 139,148 miss. Across 8,352 schedules the
+17,982,428 inspection units give 68,069,384 path units at their
+respective widths. The recurrence agrees at every split.
 \endgroup
 \end{document}
