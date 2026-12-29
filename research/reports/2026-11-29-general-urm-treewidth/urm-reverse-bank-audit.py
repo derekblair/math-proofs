@@ -31,6 +31,16 @@ def pop_word(head, width):
     return list(register)
 
 
+def grouped_head(q, v, stats):
+    """The reference generator can be replaced at the head boundary."""
+    names = preorder.Head()
+    source = alloc.producer.pair_tags(q, v)
+    for code in source:
+        for bit in code:
+            streamed.push(names, bit)
+    return names, len(source)
+
+
 def reverse_bank(column, q, m, s, bits, stats, free=(), spare=()):
     """Use only the tag-head test to start or stop the next row."""
     d, v = len(bits), column.v
@@ -40,13 +50,10 @@ def reverse_bank(column, q, m, s, bits, stats, free=(), spare=()):
     assert (steps, turn, extra) == (2*d+1, 5*d+1, 0)
     assert out[3] == ((), tuple(bits[::-1])+free)
     assert out[1] == (tuple(bits[::-1]), spare[d:])
-    data, names = preorder.Head(*out[1]), preorder.Head()
-    source = alloc.producer.pair_tags(q, v)
-    h, w = len(source), 2*v
+    data = preorder.Head(*out[1])
+    names, h = grouped_head(q, v, stats)
+    w = 2*v
     assert h == q*(q+1)//2 and d == h*(s+4)
-    for code in source:
-        for bit in code:
-            streamed.push(names, bit)
     t, writes = names.cells(), 2*names.moves
     assert t == h*w and writes == 2*t and not names.free
     forward = bytes(b for e in combinations_with_replacement(range(q), 2) for b in layout.tag(v, e))
