@@ -2135,6 +2135,14 @@ Nibbles has 32,386,536 KiB of physical memory. The required `-M24576` exceeds ha
 
 **Paper.** `38ea43dfd6` and `9e789f707e` add Sections 478–486 to [TeX](preprints/dyadic-rank/paper.tex), SHA-256 `1d4b9e7be38c67409e57312aca3cbb14b6196e937983bd640009815fad91ba4a`. The [proof map](lean/docs/dyadic-rank.md) links all 43 modules and four tests. The unchanged 196-page [PDF](preprints/dyadic-rank/paper.pdf) ends at Section 192, SHA-256 `7af1b6be3e4c7a64a978d17e57ecf635a037040a5a13e0fdd442812f1b102a60`. Regeneration remains pending on bakkie.
 
+## Tranche 101 · Addressed support rows
+
+### Source review of the failed build
+
+Fetched both PR #182 and its branch, reset this worktree to their common head `5b081b905ea3` and confirmed a clean status. Compared the [eight named sites](#repairs-after-the-december-28-build) against `995ee9168021` and their definitions. The link scan uses the directed key expansion and the pivot span uses the submatrix of chosen rows. The scatter uses the adder's no-overflow bound. The trace uses membership congruence and the twin formula uses both implications of the arc test. The segment proof transports only the incoming summand. The elastic view uses the two separate loads. In the projection pass the two child calls need bounds on their ends, while the two rectangle calls need strict bounds on their starts. The prefix inequalities supply those arguments.
+
+**PARTIAL · UNVERIFIED.** These changes were already present. Neither the full list of 24 diagnostics nor a successful rebuild was available here. Nibbles has 32,386,536 KiB of RAM. The required `-M24576` exceeds its half-RAM limit. A fresh coordinator build, audit and kernel replay remain pending on bakkie.
+
 ## Remaining proof obligations
 
 The front claim in [parallel paths](research/rational-parallel-path-homs/PROOF.md) is deterministic $\widetilde O(mr+nr^E)$ bit time for fixed $p\ge3$, including true $K_{2,p}$ injections, signed/list weights and role profiles. For theta this is $\widetilde O(mr+nr^w)$. Here $w\in[2,3]$ must be a realizable uniform exact square multiplication exponent for the required fields, allowing any stipulated exponent slack. To obtain this conclusion all of the following are still needed.
