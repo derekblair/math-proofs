@@ -1785,7 +1785,7 @@ The [umbrella](../MathProofs/HasseJump.lean) imports all 24 new modules. The [fu
 
 ## Tranche 82 drafts
 
-**PARTIAL and UNVERIFIED.** The [TeX](../../preprints/hasse-jump-treewidth/paper.tex) adds `sec:probe-machine` and `sec:uniform-mail`. The [verification record](../../VERIFY-196.md#tranche-82-checks) distinguishes the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-82-replays) from the pending Lean runs.
+**PARTIAL and UNVERIFIED.** The [TeX](../../preprints/hasse-jump-treewidth/paper.tex) adds `sec:probe-machine`, `sec:probe-guides` and `sec:uniform-mail`. The [verification record](../../VERIFY-196.md#tranche-82-checks) distinguishes the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-82-replays) from the pending Lean runs.
 
 ### Terminal rank and bounded palettes
 
@@ -1802,6 +1802,13 @@ The new modules use `HasseJump.Clique.Search.Probe.Elim` and `HasseJump.Clique.S
 
 At undirected minimum $k$ one permutation supports at most $2L$ and $4L$ colours for $L=2^{3k+1}$. The machine counts feasible sets by size and returns the jump number and one optimal extension. Multiplicities of lists realizing a set are outside that report. Unrestricted minimum-palette discovery and polynomial generation of the earlier sparse and signed packets at each fixed palette remain open.
 
+### The interval gap and a second guide
+
+| Modules | Statements |
+|---|---|
+| [ExpressionProbeZero](../MathProofs/HasseJump/ExpressionProbeZero.lean), [ExpressionProbeGap](../MathProofs/HasseJump/ExpressionProbeGap.lean) | `rank_zero_iff` characterizes cuts without crossing edges. `Numeric.flat_reply` determines the triple if terminals dominate the graph and a rank-zero cut is feasible. On the two separated pairs `pairs_order` forces the input order for every certified service, and `gap` gives a three-colour interval minimum against an unrestricted two. |
+| [ExpressionProbeGuides](../MathProofs/HasseJump/ExpressionProbeGuides.lean), [ExpressionProbeTwo](../MathProofs/HasseJump/ExpressionProbeTwo.lean) | `build_spec` minimizes palette and then length on the union of the discovered intervals and any extra supports. `build_time` only requires fast generation of that extra list. `improved` uses the leaf intervals of `Two.discover 4 0`. `improved_bounds` and `improved_exact` preserve the primary bound and give exactness through two, on a successful reserve test or at band at most one. `repaired` gives two colours on the separated pairs. |
+
 ### Untagged ordinary extension queries
 
 | Modules | Statements |
@@ -1810,4 +1817,4 @@ At undirected minimum $k$ one permutation supports at most $2L$ and $4L$ colours
 | [PairProjectionRows](../MathProofs/HasseJump/PairProjectionRows.lean), [PairProjectionPlain](../MathProofs/HasseJump/PairProjectionPlain.lean) | `questions` sends the compressed orders with their witnesses. `restore_eq` and `pts_restore` recover the tags by position. `plain_cost` charges both preparations and the restoration. The cost bound uses genuine words. |
 | [JumpStarUniform](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarUniform.lean) | `Matrix.sharp_plain` exposes the nonadaptive reduction for every `SharpW1` source in the model. `Formula.ordinary_parameters` gives $r=k+1+(2k+1)^d$ questions with $r^2+1$ deletions each at weight $k$ and width $d$. |
 
-The [umbrella](../MathProofs/HasseJump.lean) imports the 20 new library modules. The [full audit](../HasseJumpAudit.lean) queues 141 new public names and `advance_path`. The [joint audit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) includes the four projection modules and the new joint proof. The [focused audit](../HasseJumpSolutionAudit.lean) is unchanged.
+The [umbrella](../MathProofs/HasseJump.lean) imports the 24 new library modules. The [full audit](../HasseJumpAudit.lean) queues 161 new public names and `advance_path`. The [joint audit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) includes the four projection modules and the new joint proof. The [focused audit](../HasseJumpSolutionAudit.lean) is unchanged.
