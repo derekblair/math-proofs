@@ -1,22 +1,23 @@
 import URMHeaderWord
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Header
+open Sequential.Serial.Ribbon
 open Returns (Head)
-open Sequential.Serial.Ribbon.Spindle (cells turn turn_eq)
+open Sequential.Serial.Ribbon.Spindle (turn_eq)
 open Sequential.Serial.Ribbon.Spindle.ForkStep (turn_max)
-open Sequential.Serial.Ribbon.Spindle.ForkStep.Turn (entry exit idle turn_path turn_room)
+open Sequential.Serial.Ribbon.Spindle.ForkStep.Turn (exit turn_path turn_room)
 open KeyBits (tag tag_length)
 
 def peak (q : ℕ) (s f h u : List Bool) :=
   let v := Nat.log 2 q+1
-  cells ⟨tag q s,f⟩ + max (max h.length (q/2+1)) v + max u.length v
+  Spindle.cells ⟨tag q s,f⟩ + max (max h.length (q/2+1)) v + max u.length v
 
 def turning (r : File) (i : ℕ) :=
-  cells r.input + Source.turnSpace r.saved r.spare i
+  Spindle.cells r.input + Source.turnSpace r.saved r.spare i
 
 theorem turn_peak (v : File) :
-    let cap := cells v.input + cells v.saved +
-      max (cells v.spare) (v.spare.live.length+v.saved.live.length)
+    let cap := Spindle.cells v.input + Spindle.cells v.saved +
+      max (Spindle.cells v.spare) (v.spare.live.length+v.saved.live.length)
     (∀ i, turning v i ≤ cap) ∧ turning v (2*v.saved.live.length+1) = cap := by
   constructor
   · intro i
@@ -25,7 +26,7 @@ theorem turn_peak (v : File) :
     omega
   · have eq := (turn_path v.saved v.spare).end_eq
     have h := (turn_eq v.saved v.spare).2.2.2.1
-    have z : cells idle = 0 := rfl
+    have z : Spindle.cells Spindle.ForkStep.Turn.idle = 0 := rfl
     unfold turning Source.turnSpace
     rw [eq]
     simp only [Sequential.Serial.Ribbon.Spindle.ForkStep.size,exit,z,h,turn_max,zero_add,add_zero]
@@ -49,8 +50,8 @@ theorem checked (q : ℕ) (s f h u : List Bool) : Checked q s f h u := by
   obtain ⟨_,empty,bits,_,a,b,c⟩ := collect_eq q s f h u
   have len : r.saved.live.length = Nat.log 2 q+1 := by
     simp only [r,x,bits,Setup.word,List.length_reverse,List.length_ofFn]
-  have cap : cells r.input + cells r.saved +
-      max (cells r.spare) (r.spare.live.length+r.saved.live.length) = peak q s f h u := by
+  have cap : Spindle.cells r.input + Spindle.cells r.saved +
+      max (Spindle.cells r.spare) (r.spare.live.length+r.saved.live.length) = peak q s f h u := by
     rw [len]
     simp only [r,x,a,b,c,empty,List.length_nil,zero_add,peak]
     omega

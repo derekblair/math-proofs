@@ -1,20 +1,20 @@
 import URMHeaderDigits
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Header
+open Sequential.Serial.Ribbon
 open Returns (Head putBit)
-open Sequential.Serial.Ribbon.Spindle (cells)
 open KeyBits (tag tag_length)
 
 theorem test (n : ℕ) (t : List Bool) : more (tag n t) = true ↔ n ≠ 0 := by
   cases n <;> simp [tag,more]
 
 theorem retire_zero (x : Head) (s : List Bool) (h : x.live = tag 0 s) :
-    (retire x).live = s ∧ cells (retire x) = cells x := by
+    (retire x).live = s ∧ Spindle.cells (retire x) = Spindle.cells x := by
   obtain ⟨l,f⟩ := x
   change l = tag 0 s at h
   subst l
   refine ⟨rfl,?_⟩
-  simp only [tag,retire,cells,List.length_cons]
+  simp only [tag,retire,Spindle.cells,List.length_cons]
   omega
 
 /-- Name both tapes in their original order. The first quotient is
@@ -24,8 +24,8 @@ theorem roll_eq (n : ℕ) (s : List Bool) (x y a : Head) (p : ℕ)
     (hdr : x.live = tag n s) :
     let v := roll x y a p
     v.input.live = s ∧ v.spare.live = y.live ∧ v.saved = save n a ∧
-      v.paid = p+bill n ∧ cells v.input = cells x ∧
-      cells v.spare = max (cells y) (n/2+1+y.live.length) := by
+      v.paid = p+bill n ∧ Spindle.cells v.input = Spindle.cells x ∧
+      Spindle.cells v.spare = max (Spindle.cells y) (n/2+1+y.live.length) := by
   induction n using Nat.strong_induction_on generalizing s x y a p with
   | h n ih =>
     obtain ⟨l,f⟩ := x
@@ -54,8 +54,8 @@ theorem roll_eq (n : ℕ) (s : List Bool) (x y a : Head) (p : ℕ)
         rw [save_more n a last,show (divide x y p).odd = decide (n%2 = 1) from bit]
       · rw [show z.paid = p+2+TableTape.WidthBank.passCost n from fee,bill n,if_neg last]
         omega
-      · rw [show cells z.src = cells x from left,show z.src.live = s from src]
-        simp only [x,cells,tag_length]
+      · rw [show Spindle.cells z.src = Spindle.cells x from left,show z.src.live = s from src]
+        simp only [x,Spindle.cells,tag_length]
         omega
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Header

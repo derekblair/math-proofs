@@ -5,7 +5,6 @@ import URMDirectFront
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Header
 open KeyBits (tag)
 open Returns (Head)
-open Sequential.Serial.Ribbon.Spindle (cells)
 open CodeGen.Roster
 
 /-- The live part has two unary fields before the named bits. The

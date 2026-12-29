@@ -1,8 +1,8 @@
 import URMHeaderReuse
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Header
+open Sequential.Serial.Ribbon
 open Returns (Head putBit)
-open Sequential.Serial.Ribbon.Spindle (cells)
 
 /-- One control bit selects which of the two physical heads is
 currently the reader. The parity head always has the same role. -/
@@ -22,7 +22,7 @@ def Point.file : Point → File
   | .half b a s => orient b ⟨s.src,s.dst,a,s.paid⟩
   | .done v => v
 
-def size (v : File) := cells v.input + cells v.spare + cells v.saved
+def size (v : File) := Spindle.cells v.input + Spindle.cells v.spare + Spindle.cells v.saved
 
 theorem orient_paid (b : Bool) (v : File) : (orient b v).paid = v.paid := by
   cases b <;> rfl
@@ -55,10 +55,10 @@ theorem Step.growth {x y : Point} (h : Step x y) :
   cases h with
   | half b a e =>
     simp only [Point.file,orient_paid,orient_size]
-    cases e <;> simp only [size,cells,putBit,List.length_cons,List.length_tail] <;> omega
+    cases e <;> simp only [size,Spindle.cells,putBit,List.length_cons,List.length_tail] <;> omega
   | _ =>
     simp only [Point.file,orient_paid,orient_size]
-    simp only [size,cells,putBit,List.length_cons,List.length_tail] <;> omega
+    simp only [size,Spindle.cells,putBit,List.length_cons,List.length_tail] <;> omega
 
 theorem Path.growth {x y : Point} (h : Path x y) :
     x.file.paid ≤ y.file.paid ∧ size x.file ≤ size y.file := by

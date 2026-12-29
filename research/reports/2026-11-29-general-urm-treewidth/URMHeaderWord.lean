@@ -1,8 +1,9 @@
 import URMHeaderPrefix
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Header
+open Sequential.Serial.Ribbon
 open Returns (Head)
-open Sequential.Serial.Ribbon.Spindle (cells turn turn_eq)
+open Sequential.Serial.Ribbon.Spindle (turn_eq)
 open Sequential.Serial.Ribbon.Spindle.ForkStep (turn_max)
 open Sequential.Serial.Ribbon.Spindle.ForkStep.Turn (transfer transfer_eq)
 open KeyBits (tag tag_length)
@@ -30,26 +31,26 @@ theorem collect_eq (q : ℕ) (s f h u : List Bool) :
     let z := collect x h u
     let v := Nat.log 2 q+1
     z.input.live = s ∧ z.spare.live = [] ∧ z.saved.live = (Setup.word q).live.reverse ∧
-      z.paid = bill q ∧ cells z.input = cells x ∧
-      cells z.spare = max h.length (q/2+1) ∧ cells z.saved = max u.length v := by
+      z.paid = bill q ∧ Spindle.cells z.input = Spindle.cells x ∧
+      Spindle.cells z.spare = max h.length (q/2+1) ∧ Spindle.cells z.saved = max u.length v := by
   obtain ⟨a,b,c,d,e,i⟩ := roll_eq q s ⟨tag q s,f⟩ ⟨[],h⟩ ⟨[],u⟩ 0 rfl
   obtain ⟨l,m⟩ := save_size q ⟨[],u⟩
-  simp only [cells,List.length_nil,add_zero,zero_add] at i m
+  simp only [Spindle.cells,List.length_nil,add_zero,zero_add] at i m
   rw [List.append_nil] at l
-  exact ⟨a,b,(congrArg Head.live c).trans l,d.trans (zero_add _),e,i,(congrArg cells c).trans m⟩
+  exact ⟨a,b,(congrArg Head.live c).trans l,d.trans (zero_add _),e,i,(congrArg Spindle.cells c).trans m⟩
 
 theorem convert_eq (q : ℕ) (s f h u : List Bool) :
     let z := convert ⟨tag q s,f⟩ h u
     let v := Nat.log 2 q+1
     z.input.live = s ∧ z.input.free.length = q+1+f.length ∧
       z.spare.live = (Setup.word q).live ∧ z.saved.live = [] ∧ z.paid = fee q ∧
-      cells z.spare = max (max h.length (q/2+1)) v ∧ cells z.saved = max u.length v := by
+      Spindle.cells z.spare = max (max h.length (q/2+1)) v ∧ Spindle.cells z.saved = max u.length v := by
   let r := collect ⟨tag q s,f⟩ h u
   obtain ⟨a,b,c,d,e,i,j⟩ := collect_eq q s f h u
   have len : r.saved.live.length = Nat.log 2 q+1 := by
     simp only [r,c,Setup.word,List.length_reverse,List.length_ofFn]
   have spent : r.input.free.length = q+1+f.length := by
-    simp only [cells,a,tag_length] at e
+    simp only [Spindle.cells,a,tag_length] at e
     unfold r
     omega
   obtain ⟨empty,word,work,same,_⟩ := turn_eq r.saved r.spare

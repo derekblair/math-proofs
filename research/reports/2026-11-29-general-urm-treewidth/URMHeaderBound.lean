@@ -9,7 +9,7 @@ split and fork scratch heads remain allocated. The extra register
 allowance is separate from this exact count of tape cells. -/
 theorem setup_peak (t q : ℕ) (c : NiceTD (Bus (Nat.log 2 q+1))) (tail f h u g : List Bool) :
     let d := Nat.log 2 q+1
-    let r := blank (t+1) d
+    let r := Linker.Allocation.blank (t+1) d
     let xs := treeBits c ++ tail
     let y := (translate c r).bits.length
     let P := Preorder.width (t+1) d
@@ -57,7 +57,7 @@ theorem files_le {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V
   have k := kept_le q h u
   unfold files other
   rw [source_eq]
-  change Preorder.observe (blank (t+1) d) td.nodeCount ⟨xs,w⟩ g i j +
+  change Preorder.observe (Linker.Allocation.blank (t+1) d) td.nodeCount ⟨xs,w⟩ g i j +
     (3*(t+1)+kept q h u) + Preorder.registers (t+1) d ≤ _
   dsimp only [d,xs] at *
   omega
