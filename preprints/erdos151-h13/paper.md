@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–759 narrow the separate tests of §169. External computations exclude the short rows and the long tests at 129 and 132 edges. All four formal tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–781 narrow the separate tests of §169. External computations exclude the short rows and the long tests at 129 and 132 edges. All four formal tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -8332,6 +8332,257 @@ Outside a spanning copy, each deletion at degree eight now leaves at least 68 ed
 | 132 | 1 | 0 |
 
 The alternative bound_from_copy67 assumes the unmarked copy test to reduce the sparse test to 130. This hypothesis and the four tests of §753 remain open in Lean. General Erdős #151 remains open. Tranche 94 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
+
+---
+# Seven rows at equality
+
+## The last three lists on a cut with 66 edges
+
+### 760   Forced entries exhaust the budget
+
+Take a triangle-free graph on 33 vertices with independence number at most eight and at most 117 edges. Delete the closed neighborhood of a vertex of degree seven. The remaining 25 vertices span at least 66 edges by §657. Suppose there are exactly 66. The seven rows then have at most 117 − 7 − 66 = 44 entries altogether.
+
+By §721 only three lists of enlarged rows can meet this budget. All occur on table 19166. The forced entries of each row belong to its original row. Equality of the sums therefore identifies every original row, even when rows are counted with multiplicity.
+
+For each list take only its forced entries. The three independent witnesses, written as bit masks in the numbering of that table and sorted by mask, are
+
+> 1115136, 2130176, 16787456.
+
+Each is a triple missed by at least six of the corresponding seven shortened rows. Those six neighbors of the deleted vertex and the triple give an independent nine. All three lists fail. Thus every such deletion leaves at least 67 edges.
+
+### 761   A higher floor on two orders
+
+In §723 the intermediate graph has at most 252 − e − t edges. When e + t = 135 it has exactly 117. If the second deletion leaves order 25, its degree is seven and §760 applies. If it leaves order 26, its degree is six and §719 gives 76 edges.
+
+In either case the gain above 9n − 160 at the restored order n is at least two. This applies whenever one deleted mark has six entries. We use it at both (e,t) = (130,5) and (131,4).
+
+---
+# Loss at 130 edges
+
+## Consequences of the unmarked test of §758
+
+### 762   Counting the cuts at 68
+
+In the remaining long test, assume that every degree-eight deletion leaves at least 68 edges. This follows externally from §758 and the exclusion of a spanning copy. As in §748 use a,b for the numbers of fives and sixes and c for the edges left at a vertex of degree d.
+
+| d | Floor on c | 2c + 2d² − 16d − 138 at the floor |
+| 5 | 93 | 18 |
+| 6 | 84 | 6 |
+| 7 | 76 | 0 |
+| 8 | 68 | −2 |
+
+The differences sum to 34 · 260 − 16 · 260 − 34 · 138 = −12. A negative term occurs exactly at an eight leaving 68 edges. There are at least 6 + 9a + 3b such vertices. At each the eight neighbors have degree sum 130 − 68 = 62, so there is either one six or a pair of sevens among them. All the other neighbors have degree eight.
+
+### 763   Capping the loss
+
+Use L = 8 − d as in §708. Every neighborhood has total loss at least two by §759. This remains true after replacing every L by min(2,L). Reversing the sum over neighborhoods and using
+
+> d min(2,L) + 7d + 11[d = 5] + 2[d = 6] = 56
+
+gives 11a + 2b ≤ 34 · 56 − 7 · 260 − 68 = 16. Since a vertex carrying i marks satisfies i + d ≤ 9, the excess E = s + 2t + p − 68 is at most 2a + b. In particular E ≥ 5 precludes a five.
+
+---
+# Choosing a root on 25 vertices
+
+## The 68-edge search before the outer restorations
+
+### 764   Minimum scores
+
+Use §754 with coefficient 10 at order 25. The mean score is 136 · 15/25. The possible cuts before testing their rows are
+
+> 17/24–26, 18/30–34, 19/37–40, 20/44.
+
+The notation q/c gives order and edges. At 17/24 choose a minimum root with coefficient 2. Only degree three leaving 13/15 is possible. On the unique table at 13/15, try independent rows of total length 24 − 15 − 3 = 6. There are 60 independent fives. No list of three rows avoids two rows missing a common five. This proves the floor 25 at order 17 and cap six, leaving twelve outer branches.
+
+### 765   Nine inner stages
+
+The inner stages use the same score and restoration rule, with coefficient in the last column. An output counts a distinct renumbered adjacency table after the minimum test.
+
+| Order | Edges | Outputs | Coefficient |
+| 13 | 17 | 45 | 5 |
+| 13 | 18 | 375 | 5 |
+| 14 | 23 | 1,588 | 8 |
+| 17 | 24 | 0 | 2 |
+| 17 | 25 | 2 | 2 |
+| 17 | 26 | 30 | 2 |
+| 18 | 33 | 8,652 | 3 |
+| 18 | 34 | 160,573 | 3 |
+| 19 | 40 | 172,534 | 5 |
+
+No exclusion from a complete 25/68 enumeration is used below.
+
+---
+# Five blanks at forty incidences
+
+## One unit of loss beyond the labels
+
+### 766   A lower bound on the product
+
+Take e = 130, s = 40 and t = 5 under §762. Use q,z,W,w,R,g,G from §664 and u,L from §708. Write m for twice the number of edges among blanks and F for the total gain on restored pairs above 9n − 160, counting the loss on a pair of eights. The exact count of §192 gives
+
+> 1040 + 18t + 2(G + F + R) ≤ 28s + w + m.
+
+Here ΣL = 12 and W = 11. Put δ = L − q. There is just one unit of δ, and each vertex sees at most three blanks. Summing u ≥ 2 over the blanks gives R ≥ 10 − 3 = 7. By §663, F ≥ 9. Triangle freedom gives m ≤ 12, improved to m ≤ 10 at p ≥ 19 by §310. Thus w − 2G is at least 30, or 32 at p ≥ 19.
+
+### 767   The first price
+
+Write j = max(0,i − 2) for the excess at a vertex and D = L(L − 1) + 2g. For 5 ≤ d ≤ 8 and 0 ≤ i ≤ 9 − d one has
+
+> qz + 8j + 4δ ≤ 2q + 2(u − 2) + 2D − 2g.
+
+Indeed z ≤ u and u ≥ 2. For i = 4 use also z ≤ 5 since positive neighbors must be doubles and d = 5. These bounds suffice by substitution in the fourteen cases.
+
+Reversing the neighbor sum gives Σu = ΣdL = 84 − ΣL(L − 1). Summation therefore gives w − 2G ≤ 50 − 8E. Here E = p − 18. Hence 18 ≤ p ≤ 20.
+
+---
+# Reversing the positive contacts
+
+## Nine or ten vertices with at least two marks
+
+### 768   The cost on the support
+
+Let Z consist of the positive vertices, those with q > 0. At each vertex write n for its number of neighbors in Z. We have n ≥ 1 since u ≥ 2 and Σδ = 1. A triple of degree five spends the spare unit itself. It has u ≥ 3 by §759 and no positive neighbor larger than a triple, so n ≥ 2 in this case.
+
+Let S be the sum of z over Z. Reversing the sum of u − z over Z and charging two for each vertex outside Z gives
+
+> S − 2G ≤ 84 − 2(34 − |Z|) − Σ(D + nδ).
+
+For 1 ≤ n ≤ 8, excluding (i,d,n) = (3,5,1), substitution in the 111 cases gives D + nδ ≥ 6j + 2δ.
+
+### 769   Two excess marks
+
+At p = 20 we have |Z| = 9 and E = 2, so S − 2G ≤ 84 − 50 − 12 − 2 = 20. To recover w from S, count z once more on each triple or twice more on one four-mark label. The latter adds at most ten by §767.
+
+For two triples count their neighbors in Z, then add two if the triples are adjacent. In that case the two neighborhoods are disjoint. Otherwise they have at most two common neighbors by §189. Either way the additional count is at most eleven. Thus w − 2G ≤ 31, contradicting §766.
+
+---
+# The one-triple case
+
+## Equality fixes the spare degree
+
+### 770   Five available contacts
+
+At p = 19 the ten vertices of Z include a single triple v. Its neighbors in Z use only the other three marks. At least seven private vertices use these three marks because each private group has size at most four. By §181 the three marks have at most 3 · 6 − 7 = 11 places for the neighbors in Z, so n(v) ≤ 5.
+
+For i ≤ 3 and 1 ≤ n ≤ 8, with n ≤ 5 at i = 3, the 98 cases give
+
+> D + nδ ≥ 3δ + [i = 3](1 + n).
+
+At a triple or a vertex with δ positive, equality requires (i,d,n) equal to (3,6,5) or (2,6,1) respectively. Here w = S + n(v). Section 768 gives w − 2G ≤ 84 − 48 − 3 − 1 = 32. Thus §766 forces equality throughout, including R = 7.
+
+### 771   Seven independent vertices on three marks
+
+Let x be the double with the spare unit. It has loss two. The sum of u on blanks is R plus the number of blank neighbors of x. It lies between ten and 7 + 3, so each blank has u = 2. The three blank neighbors of x are independent and see no other positive vertex.
+
+Remove x if present from the five positive neighbors of v. At least four remain. These are independent and have no edges to the three blanks. Together they use at most the three complementary marks. Section 35 permits only six independent vertices on those marks.
+
+---
+# Eleven doubles
+
+## Paying for the mixed row pairs
+
+### 772   An upper bound of 35
+
+At p = 18 the set Z consists of eleven doubles. Thus w = S. Now D + nδ ≥ 3δ by substitution for i ≤ 2 and 1 ≤ n ≤ 8. The bound from §768 gives w − 2G ≤ 84 − 46 − 3 = 35.
+
+For a pair of marks let f be its gain with the floors of §§662 and 761, including any loss. Let h count vertices carrying both marks. Call a row longer if it has at least seven entries. With indicator brackets we have
+
+> 4 ≤ 2f + h + 4[both longer] + 2[both six] + 4[miss] + 2[both eight].
+
+Here a miss means a disjoint six and eight. Two longer rows can lose at most one, and only two eights can lose. Two sixes gain at least one. A mixed pair that meets at most once and is not a miss restores order 25 or 26 and gains two. Other mixed pairs gain at least one and have h ≥ 2.
+
+### 773   The net gain
+
+Let l count longer rows and v count eights. Then l + v = 4, and each eight can miss at most one row by §35. Since Σh = 11,
+
+> 60 ≤ 2F + 11 + 4 C(l,2) + 2 C(6 − l,2) + 4v + 2 C(v,2).
+
+Here C denotes a binomial coefficient. For (l,v) = (4,0), (3,1), (2,2) the respective lower bounds on F are 12, 14, 12. Now §766 requires w − 2G ≥ 36. This excludes p = 18 and completes the five exclusions (5,p,40) at 130 under §762.
+
+---
+# Four blanks at 131 edges
+
+## Retaining the private groups on restored cuts
+
+### 774   The placement test
+
+Sections 744–747 leave p = 20,21,22 at t = 4 and s = 40. Saturation in §651 gives L = q. By §759 the floors at degrees 5,6,7,8 are 93,84,76,68. Hence u ≥ 1 everywhere. Each positive vertex has a positive neighbor and the four blanks send at least four units of weight to positive vertices.
+
+Retain the number d of edges on the blanks, between one and four by their independence cap and triangle freedom. When two marks are deleted the other four retain their private groups unchanged, at least p − 8 ≥ 12 vertices in all. In every table try four independent marks leaving four blanks and at least twelve private vertices. Record the four ordered group sizes, the multiset of surviving labels of size at least two, and d. Sort the group sizes and try all orders within ties.
+
+| Order | Edges | Tables | Distinct records |
+| 24 | 56 | 51 | 3 |
+| 24 | 57 | 3,419 | 391 |
+| 25 | 65 | 396 | 90 |
+
+### 775   Prices depending on d
+
+Use §746 with the floors of §745. For each pair at order 24 raise the floor from 56 to 57 and then to 58 whenever its record is absent at the current value. At order 25 use 67 on a pair touching a six by §761, and otherwise raise 65 to 66 if the record is absent. Calculate N(d) as in §746.
+
+The weighted sum H on positive edges must satisfy H ≥ N(d) + 4 − d. First use the minimum of these four bounds. Equality forces every pair to attain its floor and the blank contacts to cost exactly four.
+
+---
+# Equality in the placement test
+
+## The remaining doubles at 131 edges
+
+### 776   Enumerating positive edges
+
+Use the labels of §183. Require each positive label to have a disjoint partner. Next require enough total weight even using all disjoint pairs. Branch on triangles and excessive common neighborhoods as in §746, retaining all graphs with no isolates that meet the weight bound. The successive counts are
+
+| p | Labels | Partners and enough weight | Graphs |
+| 20 | 4,761 | 4,758 then 953 | 1,200 |
+| 21 | 7,603 | 7,263 then 40 | 0 |
+| 22 | 11,831 | 9,433 then 0 | 0 |
+
+At p = 20 every positive is a double and all 1,200 graphs attain equality. Each blank therefore sees precisely one double. Trying all d that give equality yields 1,200 choices at d = 4 and eighteen at d = 2. Every choice needs at least three placements at 25/66. Each choice at d = 2 needs one such placement with five surviving doubles.
+
+### 777   A final census on 25 vertices
+
+On the 21,493 tables at 25/66 take independent quadruples leaving four blanks. Retain only labels of size at most two, with at most five doubles since at least twelve vertices are private. Each blank can see at most one surviving double.
+
+For d = 0,1,2,3,4 respectively, the counts are 0,243,70,16,0. None of the seventy at d = 2 has five doubles. Thus both alternatives in §776 fail. This excludes the last three four-blank profiles at 131 externally. The argument uses §758 and needs no enumeration at 25/68.
+
+---
+# The saturated cases at high excess
+
+## The graph on triples at 130 edges
+
+### 778   Five triples
+
+Keep §762 and suppose s + t = 46, so L = q everywhere. At E = 5 or 6 there are no fives by §763. Thus the triples T are exactly the sixes. There are 12 − 2E sevens, all doubles, and every other vertex has degree eight.
+
+At E = 5 the triples supply thirty incidences to neighborhoods. Every vertex missing T must see both sevens to receive loss two. Those sevens have at most four common neighbors by §189. Hence exactly four vertices miss T and every other vertex sees a unique triple.
+
+In T every degree is at most one. Since each seven sees a unique triple, at most one triple can miss T. Parity gives two edges and one isolated triple, which sees both sevens. Each edge joins complementary labels. Any complementary pair must be adjacent since otherwise the layer test requires a common neighbor, contradicting uniqueness of a triple neighbor.
+
+### 779   Six triples
+
+Here (t,p,s) = (4,24,42). All vertices see T and the 36 incidences permit only two beyond one per vertex. Thus T has three or four edges, with no isolated vertex. Each triple label occurs at most twice by §35 applied with a full private group on one of its marks.
+
+Four edges would use both extra incidences inside T. They would also require at least two distinct labels occurring twice. Indeed with at most one such label the complementary blocks have at most three edges in total. Each repeated label needs at least three blank contacts by §318 since 4 + 12 − 13 = 3. Only four are available. Thus T is a matching.
+
+---
+# The remaining tests
+
+## The separation at 67 edges
+
+### 780   A check at 131 before placement
+
+At (e,t,s) = (131,4,40), suppose all eights leave at least 69 edges. Then u ≥ 2 outside Z. Saturation gives W = 10 and E = p − 20. At most one label has size four by §694 and E ≤ 4. Thus the sum of intersections across pairs joining sixes to longer rows is at most eleven, since a label contributes at most the integer part of i²/4.
+
+Summing the inequality of §772 over all pairs with the intersection term only on mixed pairs gives F ≥ 12. The other terms already suffice on unmixed pairs. By §766 with the new parameters, R ≥ 8, G ≥ 2E and m ≤ 8 give w ≥ 24 + 4E. Yet ΣdL ≤ 70 − 2E and
+
+> w ≤ ΣdL − 2(4 + p) + 8E ≤ 22 + 4E.
+
+Count z once on Z. Each excess mark adds at most eight. For a triple its positive neighbors use at most 18 − (p − 12) ≤ 10 slots by §181 and each contributes at most two thirds of its size. For four marks use §767. This forces a cut at 68 under §759. The placement exclusion works without this extra check.
+
+### 781   Status of the reduction
+
+The alternative theorem bound_from_sparse95 assumes the unmarked copy test of §758. The 130-edge list then drops from 78 to 73. The 131-edge list has 22 entries in source and seventeen after the external tests. The short test and the 129- and 132-edge long tests are excluded externally.
+
+All four formal tests of §753, the copy hypothesis and general Erdős #151 remain open. Tranche 95 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
+
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

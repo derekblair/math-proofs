@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--759}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--781}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -138,6 +138,9 @@ in every long layer and leave 239 sparse and twenty
 131-edge entries after the external exclusions.
 Sections 754--759 then exclude the 129-edge long test
 externally, leaving 78 entries at 130.
+Sections 760--781 raise the floor after a degree-seven deletion
+at 117 edges. With the external exclusions, 73 entries remain
+at 130 and seventeen at 131.
 All four formal tests remain open.
 Section references below refer to the main manuscript.
 
@@ -10906,4 +10909,281 @@ at $130$. The unmarked test remains open in Lean, as do the four
 formal tests in Section 753 and general Erd\H{o}s \#151.
 Tranche 94 is partial. Lean is UNVERIFIED. Both PDFs await
 coordinator rebuilds through Section 759.
+
+\section*{Seven shortened rows (Sections 760--761)}
+
+At order $33$ and at most $117$ edges consider a vertex of degree
+seven. Its closed deletion leaves at least $66$ edges by Section 657.
+At $66$ the row budget is $117-7-66=44$. On the $21{,}493$ numbered
+tables the test in Sections 720--721 leaves just three enlarged
+lists at or below that budget. All three have price $44$ on
+table $19166$. The entrywise inclusions of the forced sets in the
+original rows and equality of the sums imply equality in every row.
+
+On each of these three shortened lists there is an independent
+triple missed by six rows. The witness masks, in increasing order,
+are $1115136$, $2130176$, $16787456$. Test independence in the
+numbering of the table and count misses with multiplicity. The
+triple and the six corresponding neighbors would be independent.
+This raises the conditional floor to $67$.
+
+In Section 723, deleting a mark with six entries leaves at most
+$252-e-t$ edges on $33$ vertices. At $e+t=135$ this bound is
+attained by Section 722. A further deletion to order $25$ has
+degree seven and leaves at least $67$ edges. A deletion to order
+$26$ has degree six and leaves at least $76$ by Section 719.
+Both gains over $9n-160$ are at least two.
+
+\section*{Counting the cuts at 68 (Sections 762--763)}
+
+Work at $e=130$ outside a spanning copy and assume the unmarked
+test of Section 758. For degree $d$, write $c$ for the edges left
+by closed deletion. For $d=5,6,7,8$ the floors are $93,84,76,68$.
+The corresponding minima of $2c+2d^2-16d-138$ are $18,6,0,-2$.
+The sum of these differences over the graph is
+$34\cdot260-16\cdot260-34\cdot138=-12$. Thus with $a$ fives and
+$b$ sixes, at least $6+9a+3b$ eights must leave exactly $68$ edges.
+The eight neighbors have degree sum $62$, with either a single six
+or two sevens and all remaining degrees eight.
+
+Put $L=8-d$. Section 759 gives a lower bound of two on the
+neighbor sum of $L$ at every vertex. Truncating each summand at two
+preserves the lower bound. Summing in the other direction and using
+\[
+ d\min(2,L)+7d+11[d=5]+2[d=6]=56
+\]
+gives $11a+2b\le16$. The label bound $i+d\le9$ gives
+$E=s+2t+p-68\le2a+b$. Consequently $E\ge5$ excludes degree five.
+
+\section*{Minimum scores (Sections 764--765)}
+
+At $25/68$ minimize $2c+2d^2-10d$, whose mean is $136\cdot15/25$.
+The possible inner orders and edge counts are
+$17/24$--$26$, $18/30$--$34$, $19/37$--$40$, $20/44$.
+At $17/24$ the coefficient two forces degree three leaving $13/15$.
+The unique table has sixty independent fives. No three independent
+rows of total size six pass the test that no two miss the same five.
+This proves the floor $25$ at order $17$ and cap six, eliminating
+one of the thirteen branches.
+
+The inner stages of the restoration in Section 754 give the counts
+below. The coefficient is the multiplier subtracted on $d$. The
+minimum column allows ties, and the last column merges only equal
+renumbered tables.
+\[
+\begin{array}{rr|rrrr}
+ n&e&\text{Coefficient}&\text{Lists}&\text{Minimum}&\text{Outputs}\\ \hline
+13&17&5&2486&1317&45\\
+13&18&5&18767&7463&375\\
+14&23&8&69467&37432&1588\\
+17&24&2&0&0&0\\
+17&25&2&64&48&2\\
+17&26&2&1538&1127&30\\
+18&33&3&319254&87948&8652\\
+18&34&3&3748034&893495&160573\\
+19&40&5&3308863&964629&172534
+\end{array}
+\]
+The outer $25/68$ restoration is incomplete. No exclusion below
+depends on its completion.
+
+\section*{One unused degree (Sections 766--769)}
+
+Take $(e,t,s)=(130,5,40)$ under Section 762. Use $q,z,W,w,R,g,G$
+as in Section 664, $u$ for the neighbor sum of $L$, $m$ for twice
+the edges among blanks and $F$ for the sum of gains above $9n-160$
+including the possible losses. By Sections 192 and 666,
+\[
+ 1040+18t+2(G+F+R)\le28s+w+m .
+\]
+Here $\sum L=12$, $W=11$, and $\delta=L-q$ is nonnegative with
+sum one. Since a vertex sees at most three blanks,
+$R\ge 2t-3=7$. With $F\ge9$ by Section 663 and $m\le12$, this
+requires $w-2G\ge30$. For $p\ge19$ use $m\le10$ by Section 310
+to get $w-2G\ge32$.
+
+Write $j=\max(0,i-2)$ and $D=L(L-1)+2g$. On the fourteen pairs
+$5\le d\le8$, $0\le i\le9-d$, substitution gives
+\[
+ qz+8j+4\delta\le2q+2(u-2)+2D-2g.
+\]
+Use $u\ge2$, $z\le u$ and, for $i=4$, $z\le5$ since each positive
+neighbor must be a double. Reversing the neighbor sum gives
+$\sum u=\sum dL=84-\sum L(L-1)$, hence
+$w-2G\le50-8E$. Here $E=p-18$, leaving $18\le p\le20$.
+
+Let $Z=\{x:q(x)>0\}$, $n(x)=|N(x)\cap Z|$ and $S=\sum_Z z$.
+Every vertex has $n\ge1$ by $u\ge2$ and $\sum\delta=1$. A triple
+of degree five uses the spare unit itself and has $u\ge3$.
+Its positive neighbors have size at most three, so $n\ge2$ there.
+Now $\sum_Z(u-z)=\sum n\delta$ and the cost outside $Z$ is at
+least $2(34-|Z|)$. Therefore
+\[
+ S-2G\le84-2(34-|Z|)-\sum(D+n\delta).
+\]
+For $1\le n\le8$, omitting $(i,d,n)=(3,5,1)$, the $111$ cases give
+$D+n\delta\ge6j+2\delta$.
+
+At $p=20$ this gives $S-2G\le84-50-12-2=20$. For one four-mark
+label, $w-S\le10$. For two triples, count their neighbors in $Z$
+and add two if the triples are adjacent. In that case their
+neighborhoods are disjoint. Otherwise they have at most two common
+neighbors by Section 189. Thus $w-S\le |Z|+2=11$, contradicting
+$w-2G\ge32$.
+
+\section*{The equality case (Sections 770--771)}
+
+At $p=19$ there are ten positives including one triple $v$.
+Its positive neighbors use the complementary three marks. At
+least seven private vertices use those marks, leaving at most
+$3\cdot6-7=11$ slots by Section 181. Thus $n(v)\le5$.
+For $i\le3$, $1\le n\le8$ and $n\le5$ when $i=3$, the $98$ cases
+give
+\[
+ D+n\delta\ge3\delta+[i=3](1+n).
+\]
+Equality at a triple requires $(i,d,n)=(3,6,5)$ and equality with
+$\delta>0$ requires $(2,6,1)$. Since $w=S+n(v)$, this gives
+$w-2G\le84-48-3-1=32$. Equality is necessary throughout, including
+$R=7$. The double $x$ with the spare degree has $L(x)=2$.
+The sum of $u$ on the blanks is $7$ plus the number of blank
+neighbors of $x$, so $x$ has three such neighbors and every blank
+has $u=2$. These three independent blanks meet no other positive.
+Remove $x$ if present from the five positive neighbors of $v$.
+At least four remain, forming with the blanks an independent set
+of size at least seven on three marks, contrary to Section 35.
+
+\section*{The gain on mixed pairs (Sections 772--773)}
+
+At $p=18$ all eleven positives are doubles. The $88$ cases with
+$i\le2$ and $1\le n\le8$ give $D+n\delta\ge3\delta$, so
+$w-2G=S-2G\le84-46-3=35$. Let $f$ be the gain for a pair with
+the improvements of Section 761, $h$ its intersection count, $J$
+the indicator of a mixed pair (one six and one longer row), and
+$M$ the indicator of a disjoint six and eight. Then
+\[
+ 4\le 2f+Jh+4[\text{both longer}]+2[\text{both six}]
+       +4M+2[\text{both eight}].
+\]
+Indeed two longer rows can lose only at two eights. Two sixes gain
+at least one. A mixed pair with $M=0$ and $h\le1$ restores order
+$25$ or $26$ and gains two. At $h\ge2$ a mixed pair gains at least
+one. Write $l$ for the number of longer rows and $v$ for the number
+of eights. Each eight misses at most one row. Since $\sum Jh\le11$,
+\[
+ 60\le2F+11+4\binom l2+2\binom{6-l}2+4v+2\binom v2.
+\]
+For $(l,v)=(4,0),(3,1),(2,2)$ the respective lower bounds are
+$12,14,12$. The budget of Section 766 now requires
+$w-2G\ge36$, excluding $p=18$. This removes $(5,p,40)$ for
+all five remaining values $18\le p\le22$ under Section 762.
+
+\section*{Four blanks at 131 (Sections 774--777)}
+
+After Sections 744--747 take $e=131,t=4,s=40$ and $p=20,21,22$.
+Saturation gives $L=q$ and the deletion floors $93,84,76,68$ imply
+$u\ge1$. Thus every positive vertex sees another and the sum of
+the four blank loads is at least four. Write $d$ for the number of
+blank edges, with $1\le d\le4$ by the cap of three and triangle
+freedom.
+
+Each restored cut retains the four corresponding private groups,
+of total size at least $p-8\ge12$. On each numbered table try all
+independent quadruples leaving four blanks and at least twelve
+private vertices. Record the four private counts in nondecreasing
+order, trying all permutations within ties, the multiset of
+surviving larger labels in this order of marks, and $d$.
+\[
+\begin{array}{rr|rr}
+ n&e&\text{Tables}&\text{Distinct records}\\ \hline
+24&56&51&3\\
+24&57&3419&391\\
+25&65&396&90
+\end{array}
+\]
+Apply the floors of Section 745 to each pair. On $24$ vertices
+start at $56$, raising to $57$ and then $58$ whenever the required
+record is absent at the current value. At $25$ use $67$ when
+a six is deleted by Section 761. Otherwise raise $65$ to $66$ on
+absence of the record. Calculate $N(d)$ by Section 746 using
+these floors. The weight $H$ on positive edges satisfies
+$H\ge N(d)+4-d$. First use the minimum over $d$.
+
+Generate labels by Section 183. Require a disjoint partner for
+each positive and sufficient total weight on disjoint pairs.
+Enumerate all triangle-free subgraphs on these pairs meeting the
+weight bound and the common-neighbor bound of Section 189, with
+no isolates. The columns give the successive counts.
+\[
+\begin{array}{r|rrrr}
+p&\text{Labels}&\text{Partners}&\text{Weight}&\text{Graphs}\\ \hline
+20&4761&4758&953&1200\\
+21&7603&7263&40&0\\
+22&11831&9433&0&0
+\end{array}
+\]
+All $1200$ graphs at $p=20$ attain equality. Each pair must
+attain its floor. All positives are doubles and each blank meets
+exactly one. Testing each $d$ giving equality leaves $1200$ choices
+at $d=4$ and eighteen at $d=2$. Each needs at least three cuts at
+$25/66$ and each choice with $d=2$ needs one with five doubles.
+
+On all $21{,}493$ tables at $25/66$ count independent quadruples
+with four blanks, no labels larger than doubles, at most five
+doubles, and at most one remaining double neighbor per blank.
+The counts for $d=0,1,2,3,4$ are $0,243,70,16,0$. No case at
+$d=2$ has five doubles. This excludes the last three four-blank
+profiles at $131$ externally, independently of the $25/68$ search.
+
+\section*{Saturated high excess (Sections 778--779)}
+
+At $130$ edges under Section 762 suppose $s+t=46$ and $E\ge5$.
+There are no fives by Section 763. All degrees attain their caps,
+so triples $T$ are the sixes, doubles the sevens. At $E=5$ the
+thirty hits from $T$ leave at least four vertices seeing both
+sevens. Section 189 permits at most four common neighbors. Hence
+all remaining vertices see exactly one triple. There are at most
+two edges in $T$, and at most one isolated triple since it must
+see both sevens, each with a unique triple neighbor. Thus $T$
+consists of two edges and an isolated vertex. Complementary labels
+must be adjacent since no vertex has two triple neighbors.
+
+At $E=6$ the remaining profile is $(4,24,42)$. Every vertex sees
+a triple, leaving just two extra hits among $36$. Thus $T$ has
+three or four edges with no isolates. Each triple label occurs
+at most twice by Section 35 since all private groups are full.
+Four edges require at least two distinct repeated labels by
+counting edges between complementary labels. This would use
+both extra hits inside $T$, leaving exactly four hits on blanks.
+Each repeated label needs at least $4+12-13=3$ such hits by
+Section 318. Hence $T$ consists of three disjoint edges.
+
+\section*{Additional check and scope (Sections 780--781)}
+
+At $(e,t,s)=(131,4,40)$ suppose all eights leave at least $69$
+edges. Thus $u\ge2$ outside $Z$. We have $W=10$, $E=p-20\le4$
+and at most one four-mark label by Section 694 and the excess
+bound. Each label contributes at most $\lfloor i^2/4\rfloor$
+to intersections across the split between sixes and longer rows,
+so $\sum Jh\le W+1=11$. Section 773 gives $F\ge12$. Since
+$G\ge2E$, $R\ge8$ and $m\le8$, Section 766 requires $w\ge24+4E$.
+On the other hand
+\[
+ w\le\sum dL-2(4+p)+8E\le22+4E .
+\]
+Indeed $\sum dL\le70-2E$ by saturation. Count $z$ once on $Z$ and
+at most eight per excess mark. Positive neighbors of a triple
+use at most $18-(p-12)\le10$ slots by Section 181, contributing
+at most two thirds of their total size. For a four-mark label
+use Section 767. Thus Section 759 forces a cut at $68$ in this
+case. The placement argument does not require this extra check.
+
+The alternative theorem \texttt{bound\_from\_sparse95} assumes
+\texttt{Copy67} to reduce the marked list at $130$ from $78$ to
+$73$. At $131$ there are $22$ entries in source and seventeen
+after external exclusions. The short test and the long tests at
+$129$ and $132$ are excluded externally. The four formal tests of
+Section 753, the copy hypothesis and general Erd\H{o}s \#151 remain
+open. Tranche 95 is partial. Lean is UNVERIFIED. Both PDFs await
+coordinator rebuilds through Section 781.
 \end{document}
