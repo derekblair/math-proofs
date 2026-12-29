@@ -31,9 +31,9 @@ def freeze (x : Columns w n m g) : Packed w m :=
 /-- Reference contents only. The loop starts with empty columns. -/
 def saved (m g : ℕ) (xs : List (Bool × PairData w n)) : Columns w n m g :=
   ⟨(column m PairData.tag xs).value,(column m PairData.socket xs).value,
-    (column m (fun r => fun _ : Fin 1 => r.force) xs).value,
-    (column m (fun r => fun _ : Fin 1 => r.permit) xs).value,
-    (column g (fun r => fun _ : Fin 1 => ((socketLayout n).parse r.socket).required)
+    (column m (fun r : PairData w n => fun _ : Fin 1 => r.force) xs).value,
+    (column m (fun r : PairData w n => fun _ : Fin 1 => r.permit) xs).value,
+    (column g (fun r : PairData w n => fun _ : Fin 1 => ((socketLayout n).parse r.socket).required)
       (complement xs).value).value⟩
 
 theorem saved_cons (m g : ℕ) (h : Bool) (r : PairData w n) (rs : List (Bool × PairData w n)) :

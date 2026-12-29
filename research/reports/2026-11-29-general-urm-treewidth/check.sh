@@ -1178,6 +1178,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMReverseBank \
         URMReverseBankRead \
         URMReverseBankLoop \
+        URMReverseBankFold \
+        URMReverseBankInput \
         URMHeaderScan \
         URMHeaderPairs \
         URMHeaderPairPeak \

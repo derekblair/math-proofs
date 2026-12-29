@@ -76,7 +76,7 @@ theorem scan_eq (key : Bus (w+1)) (es : List (Bus (w+1))) (g : List Bool) :
       ⟨⟨[],bs⟩,⟨bs,vacate bs.reverse g⟩,Dense.present es key,es.length+5*bs.length+1⟩ := by
   have a := scan_prefix key es [] [] [] g 0
   simp only [List.append_nil,zero_add] at a
-  unfold Motion.fresh
+  dsimp only [Motion.fresh]
   rw [a,scan,dif_pos rfl]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.EdgeTape

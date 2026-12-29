@@ -22,8 +22,9 @@ theorem edge_dimensions (t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset 
     let E := (Endpoints.stream ps).length
     2*td.nodeCount+E+6*(allPairs V).card ≤ (namedInput B td a Q D).length := by
   have h := edge_fields (Allocation.named td)
-  rw [named_nodes,Endpoints.root_eq t td] at h
-  rw [namedInput,List.length_append,dense_length,Nat.mul_comm 6]
+  rw [Allocation.named_nodes,Endpoints.root_eq t td] at h
+  simp only [Allocation.namedInput,List.length_append,Producer.dense_length]
+  rw [Nat.mul_comm 6]
   exact Nat.add_le_add h (Nat.mul_le_mul_left _ (by omega))
 
 theorem edgeCharge_eq (N H : ℕ) (ps : List (Pair k)) :
