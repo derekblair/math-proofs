@@ -513,7 +513,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_width_polynomials.py", driver["REPORT"] / "check_guide_files.py",
                      driver["REPORT"] / "check_double_lanes.py",
                      driver["REPORT"] / "check_div_gap.c", driver["REPORT"] / "check_div_gaps.py",
-                     driver["REPORT"] / "check_div_receipts.py",
+                     driver["REPORT"] / "check_div_receipts.py", driver["REPORT"] / "check_probe_slices.py",
                      driver["REPORT"] / "check_zero_prefix.py", driver["REPORT"] / "check_zero_prefix.c",
                      driver["REPORT"] / "check_double_steps.py", driver["REPORT"] / "check_double_steps.c",
                      driver["REPORT"] / "check_cube_rows.py", driver["REPORT"] / "check_cube_rows.c",
@@ -2207,6 +2207,30 @@ class ReceiptTests(TestCase):
                        [rows[0].replace("793.", "794."), *rows[1:]]):
             with self.assertRaises(ValueError):
                 check("\n".join(broken))
+
+    def test_probe_cuts(self):
+        from check_probe_slices import plans, predictions, receipts
+        from check_div_gaps import record, slices
+        check = driver["check_probe_cuts"]
+        rows = list(predictions())
+        self.assertEqual(len(rows), 9996)
+        check("\n".join(rows))
+        for bad in (rows[1:], rows[::-1], rows+rows[:1],
+                    [*rows[:33], rows[33].replace(" 1 0 ", " 1 1 "), *rows[34:]],
+                    [*rows[:-1], rows[-1].rsplit(",", 1)[0]+",0."]):
+            with self.assertRaises(ValueError):
+                check("\n".join(bad))
+        old, new = plans(False)
+        self.assertEqual(sum(b-a for _, a, b, *_ in new), 231167117812337052)
+        prior = [record(key, want) for key, _, want in slices(old, 32)]
+        fresh = [record(key, want) for key, _, want in slices(new[:3], 56)]
+        before, after, (p, v, b) = receipts(False, prior, fresh, 3)
+        self.assertEqual((len(before), len(after), 8192*p+256*v+b), (1568, 168, 4717696281874296))
+        from check_div_receipts import validate
+        for bad in (fresh[1:], fresh[::-1], fresh+fresh[:1], prior[:168],
+                    [*fresh[:-1], fresh[-1]+"0"]):
+            with self.assertRaises(AssertionError):
+                validate(new[:3], bad, 56)
 
     def test_div_receipts(self):
         from check_div_receipts import coordinates, record, schedule, slices, validate

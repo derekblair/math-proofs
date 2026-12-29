@@ -907,6 +907,12 @@ def check_div_gaps(output):
     check_formulas(output, "PairedDivGap", predictions(), count=49)
 
 
+def check_probe_cuts(output):
+    """Each probe is visited once, including when execution continues to halt."""
+    from check_probe_slices import predictions
+    check_formulas(output, "PairedProbeCut", predictions(), count=49*33+147*57)
+
+
 def check_unit_packets(output, *, full):
     """Require all five packet bodies and both absolute cut points in order."""
     from check_unit_packets import predictions
@@ -1059,6 +1065,7 @@ def check_replays(output):
     check_events(output, full=full)
     check_scans(output, full=full)
     check_div_gaps(output)
+    check_probe_cuts(output)
     check_unit_packets(output, full=full)
     check_middle_cycles(output, full=full)
     check_gap_frequencies(output, full=full)
@@ -1260,6 +1267,7 @@ def source_state():
         "check_guide_files.py", "check_double_lanes.py", "check_zero_prefix.py", "check_zero_prefix.c",
         "check_cube_rows.py", "check_cube_rows.c", "check_width_polynomials.py",
         "check_double_steps.py", "check_double_steps.c",
+        "check_probe_slices.py",
         "check_div_gap.c", "check_div_gaps.py", "check_div_receipts.py", "check_scan_interiors.py", "check_unit_packets.py",
         "check_gap_partition.py", "check_middle_cycles.py", "check_middle_gaps.py",
         "check_column_fringes.py", "check_outside_gaps.py", "check_gap_frequencies.py",

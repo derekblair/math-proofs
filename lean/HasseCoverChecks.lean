@@ -67,6 +67,7 @@ import HasseGuideObservation
 import HasseConstantSpan
 import HasseDivisionGap
 import HasseScanInterior
+import HasseProbeCuts
 import HasseUnitPacketRun
 import HasseMiddleProbes
 import HasseGapFrequency
@@ -3263,6 +3264,31 @@ def reportOrder (ps : List ColumnPass) (w steps : ℕ) : IO Unit := do
     base := p.stop w
   IO.println s!"PairedOrder halt {steps} gap {steps-base}."
 
+open DivisionGaps.Probes in
+/-- Compare chained and direct seeks at every slice boundary. The
+six pairs come from the live stacks in the native request order.
+These grouped observations leave the individual ledger unchanged. -/
+def reportProbeCuts {I : Input} (post : Observed I) (p depth : ℕ) : IO Unit := do
+  let keys := [slot .d,slot .b,slot .c,slot .e,slot .f,slot .g]
+  let mut cur := post
+  for j in [0:parts p+1] do
+    let target := boundary p j
+    let next := cur.seek depth (target-cur.state.acc.steps)
+    let u := next.state
+    let v := (post.seek depth (target-lo p)).state
+    let some l := u.pc | throw <| IO.userError s!"halt at probe {p} cut {j}"
+    unless u.acc.steps == target && v.acc.steps == target &&
+        v.pc.any (Segment.pairedMatch.same l) &&
+        decide (∀ key, read key u.stacks = read key v.stacks) do
+      throw <| IO.userError s!"probe seeks disagree at {target}"
+    let fields := keys.flatMap fun key =>
+      let t := read key u.stacks
+      [tapeHeight t,tapeHeight (t.takeWhile fun b => !b.1)]
+    IO.println s!"PairedProbeCut {p} {j} {target} {csv fields}."
+    cur := next
+  unless cur.state.acc.steps == hi p do
+    throw <| IO.userError s!"short probe traversal at {p}"
+
 /-- Recheck the entire interval after each probe. Its right endpoint
 is the first instruction of the failed-read window. This run does not
 extend the individual ledger. -/
@@ -3285,6 +3311,7 @@ def reportInterior {I : Input} (post : Observed I) (k lo hi depth start i scan :
         start == DivisionGaps.Probes.start k && i == DivisionGaps.Probes.index k &&
         scan == DivisionGaps.Probes.phase k && runs == [(793,hi-lo)] do
       throw <| IO.userError s!"sample interior disagrees with the local row at {lo}"
+    reportProbeCuts post k depth
   let words := String.intercalate "," (runs.map fun (z,n) => s!"{z}*{n}")
   IO.println s!"PairedInterior {k} {lo} {hi} {words}."
 
