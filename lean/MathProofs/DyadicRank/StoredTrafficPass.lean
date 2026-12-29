@@ -47,6 +47,6 @@ theorem subtotal_next (g : Fin s → ℕ) (j : Fin s) :
   <;> simp
 
 theorem subtotal_full (g : Fin s → ℕ) : subtotal g s = ∑ i, g i := by
-  exact Finset.sum_congr rfl fun i _ => if_pos i.isLt
+  exact Finset.sum_congr rfl fun i _ => ite_eq_left i.isLt
 
 end DyadicRank.StoredTraffic

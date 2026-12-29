@@ -26,7 +26,7 @@ theorem walk_spec (f : Action s k) (ha : l+s*k ≤ a.size) (j : ℕ) (hj : j ≤
     let r : Fin s := ⟨j,hj⟩
     obtain ⟨hw,hv,hc⟩ := ih (Nat.le_of_lt hj)
     have he : view l s k (walk l f a j).1 r = view l s k a r :=
-      (hv r).trans (if_neg (Nat.lt_irrefl j))
+      (hv r).trans (ite_eq_right (Nat.lt_irrefl j))
     have hr : j < s := hj
     obtain ⟨hw',hv'⟩ := edit_spec r (f r (view l s k a r)).1 (ha.trans_eq hw.size.symm)
     have ha' := lt_two_pow (l+s*k)
@@ -52,6 +52,6 @@ theorem full (f : Action s k) (ha : l+s*k ≤ a.size) :
       u.2 = s*stride l s k + ∑ i, (f i (v i)).2 := by
   obtain ⟨hw,hv,hc⟩ := walk_spec f ha s le_rfl
   rw [subtotal_full] at hc
-  exact ⟨hw,fun i => (hv i).trans (if_pos i.isLt),hc⟩
+  exact ⟨hw,fun i => (hv i).trans (ite_eq_left i.isLt),hc⟩
 
 end DyadicRank.StoredTraffic
