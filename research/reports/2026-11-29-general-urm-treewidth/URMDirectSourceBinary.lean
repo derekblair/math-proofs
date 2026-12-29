@@ -3,7 +3,7 @@ import URMDirectSetupClock
 import URMFrameDepth
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Source
-open Sequential.Serial.Memory.Frame (marks marks_succ digitsNeeded halve_digits discard discard_eq)
+open Sequential.Serial.Memory.Frame (marks_succ digitsNeeded halve_digits discard discard_eq)
 open KeyBits (tag)
 open TableTape.WidthBank (halve halve_eq passCost)
 
@@ -35,18 +35,18 @@ theorem meter_le (k n : ℕ) : meter k n ≤ 3*k+20*n+4 := by
       omega
 
 theorem sweep_eq (k n : ℕ) (ys : List Bool) (p : ℕ) (fit : n ≤ k) :
-    sweep (marks k) (tag n []) ys p =
+    sweep (Sequential.Serial.Memory.Frame.marks k) (tag n []) ys p =
       ((List.ofFn (digits (digitsNeeded n) n)).reverse ++ ys,p+meter k n) := by
   induction k generalizing n ys p with
   | zero =>
     have h : n = 0 := by omega
     subst n
-    simp [marks,sweep,digitsNeeded,meter]
+    simp [Sequential.Serial.Memory.Frame.marks,sweep,digitsNeeded,meter]
   | succ k ih =>
     cases n with
     | zero =>
-      have z : sweep (marks (k+1)) (tag 0 []) ys p =
-          (ys,discard (marks (k+1)) (p+3)) := by rw [marks_succ,tag,sweep]
+      have z : sweep (Sequential.Serial.Memory.Frame.marks (k+1)) (tag 0 []) ys p =
+          (ys,discard (Sequential.Serial.Memory.Frame.marks (k+1)) (p+3)) := by rw [marks_succ,tag,sweep]
       rw [z,discard_eq]
       simp [digitsNeeded,meter,add_assoc]
     | succ n =>
@@ -55,7 +55,7 @@ theorem sweep_eq (k n : ℕ) (ys : List Bool) (p : ℕ) (fit : n ≤ k) :
         simpa only [zero_add,tag] using halve_eq (n+1) 0 [] []
       have h := ih ((n+1)/2) (decide ((n+1)%2 = 1)::ys) (p+passCost (n+1)+10) (by omega)
       rw [marks_succ,tag,sweep,eq]
-      change sweep (marks k) (tag ((n+1)/2) []) (decide ((n+1)%2 = 1)::ys)
+      change sweep (Sequential.Serial.Memory.Frame.marks k) (tag ((n+1)/2) []) (decide ((n+1)%2 = 1)::ys)
         (p+passCost (n+1)+10) = _
       rw [h,halve_digits]
       simp only [digits,List.ofFn_succ,Fin.cases_zero,Fin.cases_succ,
@@ -70,7 +70,7 @@ def initial : List Bool → List Bool × ℕ
 def squeeze (fuel xs : List Bool) := sweep fuel xs (initial xs).1 (initial xs).2
 
 theorem squeeze_eq (q : ℕ) :
-    squeeze (marks q) (tag q []) =
+    squeeze (Sequential.Serial.Memory.Frame.marks q) (tag q []) =
       ((Setup.word q).live.reverse,(if q = 0 then 3 else 1)+meter q q) := by
   rw [squeeze,sweep_eq q q _ _ le_rfl]
   cases q with

@@ -5,7 +5,7 @@ import URMRibbonMeasure
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Source
 open Returns (Head putBit)
-open Sequential.Serial.Memory.Frame (marks rev_marks)
+open Sequential.Serial.Memory.Frame (rev_marks)
 open Sequential.Serial.Ribbon
 open Linker.Allocation.Stamp (placed placed_one placed_append)
 open KeyBits (tag tag_length)
@@ -27,9 +27,9 @@ def addTag (s h : Head) : Head × ℕ :=
   (z.dst,z.work+2)
 
 theorem addTag_eq (n : ℕ) (g xs f : List Bool) :
-    addTag ⟨marks n,g⟩ ⟨xs,f⟩ = (⟨tag n xs,f.drop (n+1)⟩,5*n+3) := by
-  have len : (marks n).length = n := by simp [marks]
-  have cost := (Spindle.turn_eq ⟨marks n,g⟩ (putBit false ⟨xs,f⟩)).2.2.1
+    addTag ⟨Sequential.Serial.Memory.Frame.marks n,g⟩ ⟨xs,f⟩ = (⟨tag n xs,f.drop (n+1)⟩,5*n+3) := by
+  have len : (Sequential.Serial.Memory.Frame.marks n).length = n := by simp [Sequential.Serial.Memory.Frame.marks]
+  have cost := (Spindle.turn_eq ⟨Sequential.Serial.Memory.Frame.marks n,g⟩ (putBit false ⟨xs,f⟩)).2.2.1
   simp only [addTag,Spindle.ForkStep.Turn.transfer_eq,cost,turn_head,len]
   rw [placed_one,placed_append,rev_marks,terminated]
   simp only [placed,Spool.tag_tail,tag_length,List.length_nil,add_zero] <;> rfl
@@ -38,14 +38,14 @@ def turnSpace (s d : Head) (i : ℕ) :=
   Spindle.ForkStep.size (Spindle.ForkStep.after .copy i (Spindle.ForkStep.Turn.entry s d))
 
 theorem tag_space (n : ℕ) (g xs f : List Bool) (i : ℕ) :
-    turnSpace ⟨marks n,g⟩ (putBit false ⟨xs,f⟩) i ≤
+    turnSpace ⟨Sequential.Serial.Memory.Frame.marks n,g⟩ (putBit false ⟨xs,f⟩) i ≤
       n+g.length+(xs.length+max f.length (n+1)) := by
-  refine (Spindle.ForkStep.Turn.turn_room ⟨marks n,g⟩ (putBit false ⟨xs,f⟩) i).2.2.2.trans ?_
-  simp only [Spindle.cells,putBit,marks,List.length_replicate,List.length_cons,List.length_tail]
+  refine (Spindle.ForkStep.Turn.turn_room ⟨Sequential.Serial.Memory.Frame.marks n,g⟩ (putBit false ⟨xs,f⟩) i).2.2.2.trans ?_
+  simp only [Spindle.cells,putBit,Sequential.Serial.Memory.Frame.marks,List.length_replicate,List.length_cons,List.length_tail]
   omega
 
 def tagged (t : ℕ) (xs f : List Bool) : InputTape t × ℕ :=
-  let z := addTag ⟨marks t,[]⟩ ⟨xs,f⟩
+  let z := addTag ⟨Sequential.Serial.Memory.Frame.marks t,[]⟩ ⟨xs,f⟩
   (⟨z.1,xs,by simp only [z,addTag_eq]⟩,z.2)
 
 theorem tagged_eq (t : ℕ) (xs f : List Bool) :

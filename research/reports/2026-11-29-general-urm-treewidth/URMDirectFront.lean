@@ -5,7 +5,6 @@ import URMDirectSourceSpace
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Front
 open URMTreewidth Linker Dense CodeGen.Roster
 open Returns (Head)
-open Sequential.Serial.Memory.Frame (marks)
 
 def prepare (t N q : ℕ) (h w : Head) (g : List Bool) : Setup.Result :=
   let r := CodeGen.Emit.Feed.clock w
@@ -36,7 +35,7 @@ theorem prepare_named (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     let xs := Allocation.namedInput B td a Q D
     let q := Fintype.card V
     Front.prepare t td.nodeCount q ⟨xs,f⟩ (Setup.word q) g =
-      ⟨marks (vertexLog V+1),Producer.input t B td a Q D,
+      ⟨Sequential.Serial.Memory.Frame.marks (vertexLog V+1),Producer.input t B td a Q D,
         Allocation.overheadCost t td+extra t td⟩ := by
   obtain ⟨_,clock,work⟩ := Setup.endpoint (Fintype.card V)
   have d : Nat.log 2 (Fintype.card V) = vertexLog V := rfl
@@ -61,7 +60,7 @@ theorem scan_named (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     simp only [y,x,prefixed,Slots.split_eq,Slots.ready]
   have prep := prepare_named valid B a Q D ((KeyBits.tag t []).reverse ++ f) g
   have hprep : Front.prepare t td.nodeCount q y.1.source (Setup.word q) g =
-      ⟨marks (Nat.log 2 q+1),(slotInput t td.nodeCount q y.1.source.live).1,
+      ⟨Sequential.Serial.Memory.Frame.marks (Nat.log 2 q+1),(slotInput t td.nodeCount q y.1.source.live).1,
         (slotInput t td.nodeCount q y.1.source.live).2+extra t td⟩ := by
     rw [src]
     simp only [xs,q,Control.slotted_named valid B a Q D]

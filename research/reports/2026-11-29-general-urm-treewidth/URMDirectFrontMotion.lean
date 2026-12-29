@@ -19,7 +19,7 @@ def checked (t N q : ℕ) (xs f g : List Bool) : Prop :=
         Front.sample t N q xs f g ⟨0,0,0,0,0,N,0,0⟩ ∧
       p ≤ (Allocation.Preorder.deliver r N h g).2)
 
-open Linker.Allocation.Preorder.Motion (initial all_steps boundary inside_le)
+open Linker.Allocation.Preorder.Motion (all_steps boundary inside_le)
 
 theorem checked_input (t N q : ℕ) (xs f g : List Bool) : checked t N q xs f g := by
   let v := Source.generate t q xs f
@@ -28,7 +28,7 @@ theorem checked_input (t N q : ℕ) (xs f g : List Bool) : checked t N q xs f g 
   let r := Allocation.blank (t+1) d
   let y := Allocation.Preorder.load r h g
   let z := Allocation.Preorder.drive (t+1) d N y
-  refine ⟨(initial r h g).chain (all_steps (t+1) d N y),boundary r N h g,?_⟩
+  refine ⟨(Allocation.Preorder.Motion.initial r h g).chain (all_steps (t+1) d N y),boundary r N h g,?_⟩
   intro u p hu
   obtain ⟨a,b⟩ := inside_le r N h g hu
   constructor

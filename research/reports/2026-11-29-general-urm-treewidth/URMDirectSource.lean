@@ -2,7 +2,6 @@ import URMDirectSourceBinary
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Source
 open Returns (Head)
-open Sequential.Serial.Memory.Frame (marks)
 open Sequential.Serial.Ribbon
 open Linker.Allocation.Stamp (placed)
 
@@ -18,9 +17,9 @@ def gatherFee (q : ℕ) :=
   18*q+3+(5*q+3)+((if q = 0 then 3 else 1)+meter q q)
 
 theorem gather_eq (q : ℕ) :
-    gather ⟨marks q,[]⟩ = ((Setup.word q).live.reverse,gatherFee q) := by
-  obtain ⟨kept,clock,work⟩ := CodeGen.Emit.Feed.clock_eq ⟨marks q,[]⟩
-  have len : (marks q).length = q := by simp [marks]
+    gather ⟨Sequential.Serial.Memory.Frame.marks q,[]⟩ = ((Setup.word q).live.reverse,gatherFee q) := by
+  obtain ⟨kept,clock,work⟩ := CodeGen.Emit.Feed.clock_eq ⟨Sequential.Serial.Memory.Frame.marks q,[]⟩
+  have len : (Sequential.Serial.Memory.Frame.marks q).length = q := by simp [Sequential.Serial.Memory.Frame.marks]
   simp only [gather,kept,clock,work,len,addTag_eq,squeeze_eq,gatherFee]
 
 def reverseOut (ys : List Bool) : Head × ℕ :=
@@ -41,7 +40,7 @@ def readCount (s : Head) : Head × ℕ :=
 def wordFee (q : ℕ) := gatherFee q + (5*(Nat.log 2 q+1)+1)
 
 theorem readCount_eq (q : ℕ) :
-    readCount ⟨marks q,[]⟩ = (Setup.word q,wordFee q) := by
+    readCount ⟨Sequential.Serial.Memory.Frame.marks q,[]⟩ = (Setup.word q,wordFee q) := by
   have len : (Setup.word q).live.length = Nat.log 2 q+1 := by
     simp only [Setup.word,List.length_ofFn]
   simp only [readCount,gather_eq,reverse_eq,List.length_reverse,List.reverse_reverse,len,wordFee] <;> rfl
@@ -51,7 +50,7 @@ the bare named bits and their existing free side. Neither a unary
 stop nor a binary dimension word is supplied to these passes. -/
 def generate (t q : ℕ) (xs f : List Bool) : InputTape t × Head × ℕ :=
   let a := tagged t xs f
-  let b := readCount ⟨marks q,[]⟩
+  let b := readCount ⟨Sequential.Serial.Memory.Frame.marks q,[]⟩
   (a.1,b.1,a.2+b.2)
 
 def fee (t q : ℕ) := (5*t+3)+wordFee q

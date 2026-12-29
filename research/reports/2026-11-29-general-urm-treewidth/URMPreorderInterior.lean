@@ -2,7 +2,7 @@ import URMPreorderTracks
 import URMPreorderNamed
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.Motion
-open URMTreewidth Dense
+open Sequential.Serial.Ribbon.Spindle (cells)
 open Forest.Stream.Returns (Head)
 variable {b d : ℕ}
 
