@@ -7840,7 +7840,7 @@ Thus f ≥ 2 for each good six. Its two doubles are independent, so these contac
 
 Choose eight distinct pairs of the six marks with frequencies from two through four. The 2,625 choices form ten orbits under mark permutations. For each representative enumerate triangle-free edge sets joining only disjoint labels. Keep all edge sets within that representative, then weight by its orbit size.
 
-On the ten representatives 66,437 of 75,636 graphs pass §715. With labelled marks the count falls from 19,271,400 to 16,939,635. Of the 2,331,765 exclusions, 2,294,400 have between two and twelve edges. This tests only the doubles. Extension to the private vertices and blanks remains open.
+On the ten representatives 66,437 of 75,636 graphs pass §715. With labelled marks the count falls from 19,271,400 to 16,939,635. Of the 2,331,765 exclusions, 2,294,400 have between two and twelve edges. For a second count on all labelled choices, each eligible edge lies in at most one triangle. Its two labels determine the third. For each such triangle choose zero, one or two edges, and for every other eligible edge choose whether to take it. Track the number of edges and the marks covered once or at least twice. This reproduces both counts at every size. Extension to the private vertices and blanks remains open.
 
 ### 717   The scalar counts
 

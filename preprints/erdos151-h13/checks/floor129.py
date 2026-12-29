@@ -84,6 +84,9 @@ def special():
 def copy(required):
     base = stored('34', 'base34')
     text = (FAMILY/'RamseyCopy66.lean').read_text().split('def numbering : List Slot :=')[1]
+    # The search also has a local base34 on eighteen vertices.
+    assert 'matchesOrder exceptional required _root_.Erdos151.base34 numbering' in text
+    assert 'bitGraph 34 _root_.Erdos151.base34 i j' in text
     order = [33 if name == 'root' else int(i)+(25 if name == 'spoke' else 0)
              for name, i in re.findall(r'(inner|spoke|root) *(\d*)', text.split(']')[0])]
     assert sorted(order) == list(range(34))

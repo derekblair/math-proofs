@@ -10172,6 +10172,15 @@ orbit sizes reduces $19{,}271{,}400$ graphs to $16{,}939{,}635$.
 Of the $2{,}331{,}765$ exclusions, $2{,}294{,}400$ have two
 through twelve edges. These counts concern only the doubles.
 
+A second count uses all labelled choices directly. The two
+disjoint labels of an eligible edge determine the only possible
+third label completing a triangle. Hence triangles share no
+edges. For each triangle take zero, one or two edges. Choose
+each remaining eligible edge independently. Track the edge
+count and for each mark the number of chosen edges meeting
+it, capped at two. Combining the counts for these factors
+reproduces both totals at every graph size.
+
 \section*{The remaining tests (Section 717)}
 
 The columns count necessary scalar conditions. The last

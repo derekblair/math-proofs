@@ -18,7 +18,7 @@ def numbering : List Slot :=
    inner 14, spoke 1]
 
 set_option maxHeartbeats 5000000 in
-theorem numbered : matchesOrder exceptional required base34 numbering = true := by decide +kernel
+theorem numbered : matchesOrder exceptional required _root_.Erdos151.base34 numbering = true := by decide +kernel
 
 variable {A : SimpleGraph (Fin 34)} {v : Fin 34} {f : ℕ → Fin 34}
     {ws : List (Fin 34)} {B : Fin 34 → ℕ}
@@ -63,11 +63,11 @@ private theorem copy {X : Fin 34 → Finset (Fin 34)} {lo hi : ℕ} (graph : Res
   let F := fun i => value v f ws (pos i)
   have test := numbered
   unfold matchesOrder at test
-  have here (i : Fin 34) : i.val ∈ List.range base34.length :=
+  have here (i : Fin 34) : i.val ∈ List.range (_root_.Erdos151.base34).length :=
     List.mem_range.mpr (show i.val < 34 from i.isLt)
   have each (i : Fin 34) := Bool.and_eq_true_iff.mp (List.all_eq_true.mp test i.val (here i))
   have cells (i j : Fin 34) : (pos i = pos j → i.val = j.val) ∧
-      bitGraph 34 base34 i j = link exceptional required (pos i) (pos j) := by
+      bitGraph 34 _root_.Erdos151.base34 i j = link exceptional required (pos i) (pos j) := by
     have z := List.all_eq_true.mp (each i).2 j.val (here j)
     exact ⟨of_decide_eq_true (Bool.and_eq_true_iff.mp z).1,
       of_decide_eq_true (Bool.and_eq_true_iff.mp z).2⟩
