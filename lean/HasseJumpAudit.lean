@@ -12396,6 +12396,343 @@ example (M : CostModel) :
 
 end IncidentAudit
 
+section ProbeAudit
+open HasseJump.Clique HasseTreedepth Param
+
+#check HasseJump.Clique.Search.Probe.Tests
+#print axioms HasseJump.Clique.Search.Probe.Tests
+#check HasseJump.Clique.Search.Probe.start
+#print axioms HasseJump.Clique.Search.Probe.start
+#check HasseJump.Clique.Search.Probe.one
+#print axioms HasseJump.Clique.Search.Probe.one
+#check HasseJump.Clique.Search.Probe.Tests.peel
+#print axioms HasseJump.Clique.Search.Probe.Tests.peel
+#check HasseJump.Clique.Search.Probe.Tests.restrict
+#print axioms HasseJump.Clique.Search.Probe.Tests.restrict
+#check HasseJump.Clique.Search.Probe.Tests.binary
+#print axioms HasseJump.Clique.Search.Probe.Tests.binary
+#check HasseJump.Clique.Search.Probe.Balanced
+#print axioms HasseJump.Clique.Search.Probe.Balanced
+#check HasseJump.Clique.Search.Probe.partition
+#print axioms HasseJump.Clique.Search.Probe.partition
+#check HasseJump.Clique.Search.Probe.balance
+#print axioms HasseJump.Clique.Search.Probe.balance
+#check HasseJump.Clique.Search.Probe.witnesses
+#print axioms HasseJump.Clique.Search.Probe.witnesses
+#check HasseJump.Clique.Search.Probe.Answer
+#print axioms HasseJump.Clique.Search.Probe.Answer
+#check HasseJump.Clique.Search.Probe.Oracle
+#print axioms HasseJump.Clique.Search.Probe.Oracle
+#check HasseJump.Clique.Search.Probe.Answer.price
+#print axioms HasseJump.Clique.Search.Probe.Answer.price
+#check HasseJump.Clique.Search.Probe.Sound
+#print axioms HasseJump.Clique.Search.Probe.Sound
+#check HasseJump.Clique.Search.Probe.Separates
+#print axioms HasseJump.Clique.Search.Probe.Separates
+#check HasseJump.Clique.Search.Probe.exists_oracle
+#print axioms HasseJump.Clique.Search.Probe.exists_oracle
+#check HasseJump.Clique.Search.Probe.certified
+#print axioms HasseJump.Clique.Search.Probe.certified
+#check HasseJump.Clique.Search.Probe.subsets
+#print axioms HasseJump.Clique.Search.Probe.subsets
+#check HasseJump.Clique.Search.Probe.subset_count
+#print axioms HasseJump.Clique.Search.Probe.subset_count
+#check HasseJump.Clique.Search.Probe.subset_mem
+#print axioms HasseJump.Clique.Search.Probe.subset_mem
+#check HasseJump.Clique.Search.Probe.cheaper
+#print axioms HasseJump.Clique.Search.Probe.cheaper
+#check HasseJump.Clique.Search.Probe.batch
+#print axioms HasseJump.Clique.Search.Probe.batch
+#check HasseJump.Clique.Search.Probe.query
+#print axioms HasseJump.Clique.Search.Probe.query
+#check HasseJump.Clique.Search.Probe.queries
+#print axioms HasseJump.Clique.Search.Probe.queries
+#check HasseJump.Clique.Search.Probe.query_spec
+#print axioms HasseJump.Clique.Search.Probe.query_spec
+#check HasseJump.Clique.Search.Probe.Numeric.Raw
+#print axioms HasseJump.Clique.Search.Probe.Numeric.Raw
+#check HasseJump.Clique.Search.Probe.Numeric.Service
+#print axioms HasseJump.Clique.Search.Probe.Numeric.Service
+#check HasseJump.Clique.Search.Probe.Numeric.encode
+#print axioms HasseJump.Clique.Search.Probe.Numeric.encode
+#check HasseJump.Clique.Search.Probe.Numeric.Implements
+#print axioms HasseJump.Clique.Search.Probe.Numeric.Implements
+#check HasseJump.Clique.Search.Probe.Numeric.extend
+#print axioms HasseJump.Clique.Search.Probe.Numeric.extend
+#check HasseJump.Clique.Search.Probe.Numeric.masks
+#print axioms HasseJump.Clique.Search.Probe.Numeric.masks
+#check HasseJump.Clique.Search.Probe.Numeric.accepts
+#print axioms HasseJump.Clique.Search.Probe.Numeric.accepts
+#check HasseJump.Clique.Search.Probe.Numeric.price
+#print axioms HasseJump.Clique.Search.Probe.Numeric.price
+#check HasseJump.Clique.Search.Probe.Numeric.prefer
+#print axioms HasseJump.Clique.Search.Probe.Numeric.prefer
+#check HasseJump.Clique.Search.Probe.Numeric.winner
+#print axioms HasseJump.Clique.Search.Probe.Numeric.winner
+#check HasseJump.Clique.Search.Probe.Numeric.chooseCut
+#print axioms HasseJump.Clique.Search.Probe.Numeric.chooseCut
+#check HasseJump.Clique.Search.Probe.Numeric.project_code
+#print axioms HasseJump.Clique.Search.Probe.Numeric.project_code
+#check HasseJump.Clique.Search.Probe.Numeric.chooseCut_eq
+#print axioms HasseJump.Clique.Search.Probe.Numeric.chooseCut_eq
+#check HasseJump.Clique.Search.Probe.Numeric.masks_length
+#print axioms HasseJump.Clique.Search.Probe.Numeric.masks_length
+#check HasseJump.Clique.Search.Probe.Numeric.pts_masks
+#print axioms HasseJump.Clique.Search.Probe.Numeric.pts_masks
+#check HasseJump.Clique.Search.Probe.Numeric.pts_takeIn
+#print axioms HasseJump.Clique.Search.Probe.Numeric.pts_takeIn
+#check HasseJump.Clique.Search.Probe.Numeric.pts_takeOut
+#print axioms HasseJump.Clique.Search.Probe.Numeric.pts_takeOut
+#check HasseJump.Clique.Search.Probe.Numeric.pts_chooseCut
+#print axioms HasseJump.Clique.Search.Probe.Numeric.pts_chooseCut
+#check HasseJump.Clique.Search.Probe.Numeric.chooseCut_time
+#print axioms HasseJump.Clique.Search.Probe.Numeric.chooseCut_time
+#check HasseJump.Clique.Search.Probe.Division
+#print axioms HasseJump.Clique.Search.Probe.Division
+#check HasseJump.Clique.Search.Probe.peel
+#print axioms HasseJump.Clique.Search.Probe.peel
+#check HasseJump.Clique.Search.Probe.cut
+#print axioms HasseJump.Clique.Search.Probe.cut
+#check HasseJump.Clique.Search.Probe.divide
+#print axioms HasseJump.Clique.Search.Probe.divide
+#check HasseJump.Clique.Search.Probe.Split
+#print axioms HasseJump.Clique.Search.Probe.Split
+#check HasseJump.Clique.Search.Probe.peel_spec
+#print axioms HasseJump.Clique.Search.Probe.peel_spec
+#check HasseJump.Clique.Search.Probe.cut_spec
+#print axioms HasseJump.Clique.Search.Probe.cut_spec
+#check HasseJump.Clique.Search.Probe.divide_spec
+#print axioms HasseJump.Clique.Search.Probe.divide_spec
+#check HasseJump.Clique.Search.Probe.limit
+#print axioms HasseJump.Clique.Search.Probe.limit
+#check HasseJump.Clique.Search.Probe.calls
+#print axioms HasseJump.Clique.Search.Probe.calls
+#check HasseJump.Clique.Search.Probe.Output
+#print axioms HasseJump.Clique.Search.Probe.Output
+#check HasseJump.Clique.Search.Probe.combine
+#print axioms HasseJump.Clique.Search.Probe.combine
+#check HasseJump.Clique.Search.Probe.walk
+#print axioms HasseJump.Clique.Search.Probe.walk
+#check HasseJump.Clique.Search.Probe.Record
+#print axioms HasseJump.Clique.Search.Probe.Record
+#check HasseJump.Clique.Search.Probe.Record.join
+#print axioms HasseJump.Clique.Search.Probe.Record.join
+#check HasseJump.Clique.Search.Probe.walk_spec
+#print axioms HasseJump.Clique.Search.Probe.walk_spec
+#check HasseJump.Clique.Search.Probe.directed_load
+#print axioms HasseJump.Clique.Search.Probe.directed_load
+#check HasseJump.Clique.Search.Probe.orient
+#print axioms HasseJump.Clique.Search.Probe.orient
+#check HasseJump.Clique.Search.Probe.Finder
+#print axioms HasseJump.Clique.Search.Probe.Finder
+#check HasseJump.Clique.Search.Probe.Correct
+#print axioms HasseJump.Clique.Search.Probe.Correct
+#check HasseJump.Clique.Search.Probe.result
+#print axioms HasseJump.Clique.Search.Probe.result
+#check HasseJump.Clique.Search.Probe.order
+#print axioms HasseJump.Clique.Search.Probe.order
+#check HasseJump.Clique.Search.Probe.budget
+#print axioms HasseJump.Clique.Search.Probe.budget
+#check HasseJump.Clique.Search.Probe.plan
+#print axioms HasseJump.Clique.Search.Probe.plan
+#check HasseJump.Clique.Search.Probe.record
+#print axioms HasseJump.Clique.Search.Probe.record
+#check HasseJump.Clique.Search.Probe.count
+#print axioms HasseJump.Clique.Search.Probe.count
+#check HasseJump.Clique.Search.Probe.perm
+#print axioms HasseJump.Clique.Search.Probe.perm
+#check HasseJump.Clique.Search.Probe.supports
+#print axioms HasseJump.Clique.Search.Probe.supports
+#check HasseJump.Clique.Search.Probe.budget_le
+#print axioms HasseJump.Clique.Search.Probe.budget_le
+#check HasseJump.Clique.Search.Probe.admits
+#print axioms HasseJump.Clique.Search.Probe.admits
+#check HasseJump.Clique.Search.Probe.orders
+#print axioms HasseJump.Clique.Search.Probe.orders
+#check HasseJump.Clique.Search.Probe.Numeric.Job
+#print axioms HasseJump.Clique.Search.Probe.Numeric.Job
+#check HasseJump.Clique.Search.Probe.Numeric.Stack
+#print axioms HasseJump.Clique.Search.Probe.Numeric.Stack
+#check HasseJump.Clique.Search.Probe.Numeric.merge
+#print axioms HasseJump.Clique.Search.Probe.Numeric.merge
+#check HasseJump.Clique.Search.Probe.Numeric.dropOne
+#print axioms HasseJump.Clique.Search.Probe.Numeric.dropOne
+#check HasseJump.Clique.Search.Probe.Numeric.children
+#print axioms HasseJump.Clique.Search.Probe.Numeric.children
+#check HasseJump.Clique.Search.Probe.Numeric.top
+#print axioms HasseJump.Clique.Search.Probe.Numeric.top
+#check HasseJump.Clique.Search.Probe.Numeric.advance
+#print axioms HasseJump.Clique.Search.Probe.Numeric.advance
+#check HasseJump.Clique.Search.Probe.Numeric.tick
+#print axioms HasseJump.Clique.Search.Probe.Numeric.tick
+#check HasseJump.Clique.Search.Probe.Numeric.seed
+#print axioms HasseJump.Clique.Search.Probe.Numeric.seed
+#check HasseJump.Clique.Search.Probe.Numeric.ticks
+#print axioms HasseJump.Clique.Search.Probe.Numeric.ticks
+#check HasseJump.Clique.Search.Probe.Numeric.job
+#print axioms HasseJump.Clique.Search.Probe.Numeric.job
+#check HasseJump.Clique.Search.Probe.Numeric.jobs
+#print axioms HasseJump.Clique.Search.Probe.Numeric.jobs
+#check HasseJump.Clique.Search.Probe.Numeric.merge_eq
+#print axioms HasseJump.Clique.Search.Probe.Numeric.merge_eq
+#check HasseJump.Clique.Search.Probe.Numeric.drop_eq
+#print axioms HasseJump.Clique.Search.Probe.Numeric.drop_eq
+#check HasseJump.Clique.Search.Probe.Numeric.children_eq
+#print axioms HasseJump.Clique.Search.Probe.Numeric.children_eq
+#check HasseJump.Clique.Search.Probe.Numeric.idle
+#print axioms HasseJump.Clique.Search.Probe.Numeric.idle
+#check HasseJump.Clique.Search.Probe.Numeric.leaf
+#print axioms HasseJump.Clique.Search.Probe.Numeric.leaf
+#check HasseJump.Clique.Search.Probe.Numeric.fork
+#print axioms HasseJump.Clique.Search.Probe.Numeric.fork
+#check HasseJump.Clique.Search.Probe.Numeric.duration
+#print axioms HasseJump.Clique.Search.Probe.Numeric.duration
+#check HasseJump.Clique.Search.Probe.Numeric.execute
+#print axioms HasseJump.Clique.Search.Probe.Numeric.execute
+#check HasseJump.Clique.Search.Probe.Numeric.final
+#print axioms HasseJump.Clique.Search.Probe.Numeric.final
+#check HasseJump.Clique.Search.Probe.Numeric.final_eq
+#print axioms HasseJump.Clique.Search.Probe.Numeric.final_eq
+#check HasseJump.Clique.Search.Probe.Numeric.bill
+#print axioms HasseJump.Clique.Search.Probe.Numeric.bill
+#check HasseJump.Clique.Search.Probe.Numeric.tick_time
+#print axioms HasseJump.Clique.Search.Probe.Numeric.tick_time
+#check HasseJump.Clique.Search.Probe.Numeric.pts_seed
+#print axioms HasseJump.Clique.Search.Probe.Numeric.pts_seed
+#check HasseJump.Clique.Search.Probe.Numeric.pts_ticks
+#print axioms HasseJump.Clique.Search.Probe.Numeric.pts_ticks
+#check HasseJump.Clique.Search.Probe.Numeric.Ready
+#print axioms HasseJump.Clique.Search.Probe.Numeric.Ready
+#check HasseJump.Clique.Search.Probe.Numeric.extra
+#print axioms HasseJump.Clique.Search.Probe.Numeric.extra
+#check HasseJump.Clique.Search.Probe.Numeric.Ready.step
+#print axioms HasseJump.Clique.Search.Probe.Numeric.Ready.step
+#check HasseJump.Clique.Search.Probe.Numeric.Ready.length
+#print axioms HasseJump.Clique.Search.Probe.Numeric.Ready.length
+#check HasseJump.Clique.Search.Probe.Numeric.ready_seed
+#print axioms HasseJump.Clique.Search.Probe.Numeric.ready_seed
+#check HasseJump.Clique.Search.Probe.Numeric.reached
+#print axioms HasseJump.Clique.Search.Probe.Numeric.reached
+#check HasseJump.Clique.Search.Probe.Numeric.overhead
+#print axioms HasseJump.Clique.Search.Probe.Numeric.overhead
+#check HasseJump.Clique.Search.Probe.Numeric.bill_le
+#print axioms HasseJump.Clique.Search.Probe.Numeric.bill_le
+#check HasseJump.Clique.Search.Probe.iterate_fast
+#print axioms HasseJump.Clique.Search.Probe.iterate_fast
+#check HasseJump.Clique.Search.Probe.crossMatrix
+#print axioms HasseJump.Clique.Search.Probe.crossMatrix
+#check HasseJump.Clique.Search.Probe.entry_iff
+#print axioms HasseJump.Clique.Search.Probe.entry_iff
+#check HasseJump.Clique.Search.Probe.column_agreement
+#print axioms HasseJump.Clique.Search.Probe.column_agreement
+#check HasseJump.Clique.Search.Probe.cutRank
+#print axioms HasseJump.Clique.Search.Probe.cutRank
+#check HasseJump.Clique.Search.Probe.rank_le_load
+#print axioms HasseJump.Clique.Search.Probe.rank_le_load
+#check HasseJump.Clique.Search.Probe.rank_complement
+#print axioms HasseJump.Clique.Search.Probe.rank_complement
+#check HasseJump.Clique.Search.Probe.spanning_tests
+#print axioms HasseJump.Clique.Search.Probe.spanning_tests
+#check HasseJump.Clique.Search.Probe.rank_tests
+#print axioms HasseJump.Clique.Search.Probe.rank_tests
+#check HasseJump.Clique.Search.Probe.rank_witnesses
+#print axioms HasseJump.Clique.Search.Probe.rank_witnesses
+#check HasseJump.Clique.Search.Probe.rank_oracle
+#print axioms HasseJump.Clique.Search.Probe.rank_oracle
+#check HasseJump.Clique.Search.Probe.pairVector
+#print axioms HasseJump.Clique.Search.Probe.pairVector
+#check HasseJump.Clique.Search.Probe.independent_bound
+#print axioms HasseJump.Clique.Search.Probe.independent_bound
+#check HasseJump.Clique.Search.Probe.RankCertificate
+#print axioms HasseJump.Clique.Search.Probe.RankCertificate
+#check HasseJump.Clique.Search.Probe.RankCertificate.minimum
+#print axioms HasseJump.Clique.Search.Probe.RankCertificate.minimum
+#check HasseJump.Clique.Search.Probe.certified_oracle
+#print axioms HasseJump.Clique.Search.Probe.certified_oracle
+#check HasseJump.Clique.Search.Probe.Numeric.fast_order
+#print axioms HasseJump.Clique.Search.Probe.Numeric.fast_order
+#check HasseJump.Clique.Search.Probe.Numeric.Polynomial
+#print axioms HasseJump.Clique.Search.Probe.Numeric.Polynomial
+#check HasseJump.Clique.Search.Probe.Numeric.discovery
+#print axioms HasseJump.Clique.Search.Probe.Numeric.discovery
+#check HasseJump.Clique.Search.Probe.Numeric.reports
+#print axioms HasseJump.Clique.Search.Probe.Numeric.reports
+#check HasseJump.Clique.Search.Probe.owners
+#print axioms HasseJump.Clique.Search.Probe.owners
+#check HasseJump.Clique.Search.Probe.poolRank
+#print axioms HasseJump.Clique.Search.Probe.poolRank
+#check HasseJump.Clique.Search.Probe.pool_basis
+#print axioms HasseJump.Clique.Search.Probe.pool_basis
+#check HasseJump.Clique.Search.Probe.pool_full
+#print axioms HasseJump.Clique.Search.Probe.pool_full
+#check HasseJump.Clique.Search.Probe.pool_submodular
+#print axioms HasseJump.Clique.Search.Probe.pool_submodular
+#check HasseJump.Clique.Search.Probe.Enough
+#print axioms HasseJump.Clique.Search.Probe.Enough
+#check HasseJump.Clique.Search.Probe.Enough.erase_pair
+#print axioms HasseJump.Clique.Search.Probe.Enough.erase_pair
+#check HasseJump.Clique.Search.Probe.Enough.thin
+#print axioms HasseJump.Clique.Search.Probe.Enough.thin
+#check HasseJump.Clique.Search.Probe.certificate_of_minimum
+#print axioms HasseJump.Clique.Search.Probe.certificate_of_minimum
+#check HasseJump.Clique.Search.Probe.certificate_iff
+#print axioms HasseJump.Clique.Search.Probe.certificate_iff
+#check HasseJump.Clique.Search.Probe.Numeric.VerifiedCut
+#print axioms HasseJump.Clique.Search.Probe.Numeric.VerifiedCut
+#check HasseJump.Clique.Search.Probe.Numeric.available
+#print axioms HasseJump.Clique.Search.Probe.Numeric.available
+#check HasseJump.Clique.Search.Probe.Numeric.Returns
+#print axioms HasseJump.Clique.Search.Probe.Numeric.Returns
+#check HasseJump.Clique.Search.Probe.Numeric.Returns.polynomial
+#print axioms HasseJump.Clique.Search.Probe.Numeric.Returns.polynomial
+#check HasseJump.Clique.Search.Probe.Numeric.reduction
+#print axioms HasseJump.Clique.Search.Probe.Numeric.reduction
+
+open Search.Probe
+
+example {V : Type} [DecidableEq V] [Fintype V] (G : V → V → Prop) [DecidableRel G]
+    (T W S : Finset V) :
+    RankCertificate G T W S ↔ T ∩ S = W ∧
+      ∀ A, T ∩ A = W → cutRank G S ≤ cutRank G A :=
+  certificate_iff
+
+example (ask : Finder) (ok : Correct ask) (p : Poset) :
+    (result ask p).2 ≤ (p.code.N-1) * 2^(3 * Search.Profiles.width false p + 1) ∧
+    (order ask p).Perm (List.range p.code.N) :=
+  ⟨Search.Probe.count ok p,perm ok p⟩
+
+example (ask : Finder) (ok : Correct ask) (p : Poset) (d : Bool) :
+    Search.Exterior.Supports d p (Search.Exterior.intervals p.code.N (order ask p))
+      (budget d (Search.Profiles.width false p)) :=
+  supports ok p d
+
+example (ask : Finder) (ok : Correct ask) (f : Numeric.Service)
+    (impl : Numeric.Implements f ask) (p : Poset) :
+    Numeric.final f p = ([],order ask p) :=
+  Numeric.final_eq ok impl p
+
+example (M : CostModel) (f : Numeric.Service) (h : Numeric.Returns f) (cost : PTS M f) :
+    (∀ d, Search.Exterior.Tapes M d (fun _ => True) (budget d)) ∧
+      Search.Exterior.Reports M (fun _ => True) :=
+  Numeric.reduction h cost
+
+#eval show IO Unit from do
+  unless Numeric.masks [1,4,7] == [[],[1],[4],[1,4],[7],[1,7],[4,7],[1,4,7]] &&
+      Numeric.winner [([8],[4],[]),([9],[],[1])] == ([8],[4],[]) &&
+      Numeric.children 6 [2,3,4,5] [0,1] ([0,2,4],[1],[0]) == (([2,4],[0,1]),([3,5],[0,1])) &&
+      Numeric.children 6 [2,3,4,5] [0,1] ([0],[],[]) == (([2],[]),([3,4,5],[1,2])) do
+    throw (IO.userError "terminal masks, first tie, split or refresh")
+
+-- Exercise the stack with a mock service that always cuts away just the
+-- prescribed names. No semantic claim about its answers on chains.
+#eval show IO Unit from do
+  let f : Numeric.Service := fun q => (q.2.2,[],[])
+  unless Numeric.final f (Search.Parts.chain 0) == ([],[]) &&
+      Numeric.final f (Search.Parts.chain 5) == ([],[0,1,2,3,4]) do
+    throw (IO.userError "empty and nonseparating walks")
+
+end ProbeAudit
+
 section ExteriorAudit
 open HasseJump.Clique HasseTreedepth Param
 
@@ -15192,5 +15529,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1030 || decls == 0 then throwError "Expected 1030 project modules, found {mods}"
+  if mods != 1055 || decls == 0 then throwError "Expected 1055 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
