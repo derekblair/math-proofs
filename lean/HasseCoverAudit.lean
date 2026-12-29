@@ -497,6 +497,8 @@ import HasseCommonTime
 import HasseUnitPackets
 import HasseUnitPacketRun
 import HasseUnitAcceptance
+import HasseMiddleCycle
+import HasseMiddleGaps
 import HasseDivisionLanes
 import HasseWidthMatch
 import HasseCubeCoverage
@@ -980,6 +982,8 @@ open Lean
     `HasseUnitPackets,
     `HasseUnitPacketRun,
     `HasseUnitAcceptance,
+    `HasseMiddleCycle,
+    `HasseMiddleGaps,
     `HasseDivisionLanes,
     `HasseWidthMatch,
     `HasseCubeCoverage,
@@ -5298,3 +5302,9 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.strict_registers
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.sample_sizes
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.probes
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.strict
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.clock
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.live
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.clip_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.missing_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.compare_gaps
