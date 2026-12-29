@@ -1,10 +1,11 @@
 # Verification of PR #187
 
 **Tranche 94 is PARTIAL, UNVERIFIED.** [Sample 2](#tranche-94-sample-2-divisions)
-started with probe 9, adding 990,145,178,717,477 distinct positions
-from calculated states with shared control. At this checkpoint,
-46,304,423,464,745,373 positions have been checked through first halt
-on empty input. Of 72,975 remaining gaps, 140 are later sample probes.
+has two new checks, probes 9 and 10. Together they added
+2,562,710,606,009,327 distinct positions from calculated states
+with shared control. At this checkpoint 47,876,988,892,037,223
+positions have been checked through first halt on empty input.
+Of 72,974 remaining gaps, 139 are later sample probes.
 Grouped replay adds no individual observations.
 
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
@@ -433,6 +434,112 @@ through first halt. The 973 sample gaps included 140 later probes.
 | Probe 9 log | `71a9354e45cf4e4d5d38d43528c72a8901276a61b55657f2e686d6e0ee2f7fda` |
 | First 6,780 remaining gaps | `10de112d9321c553a958e4b283b27cfec856f5a53961422590752a9f8c8a439c` |
 | All 72,975 remaining gaps | `a98ef83ad0e174ceac4004bf96d59cff5fe1c29a164328ec1ad18e403fe4e759` |
+
+### Counting a batch without enumerating its slices
+
+Jobs are numbered from zero, with the first probe of each sample
+omitted. Put $W=2329680994297496$, $a=407724930142686$ and
+$d=W/4-1$. For $k=2u+v$, $v\in\{0,1\}$, set
+$B(u)=a+427u-9u^2$. The three later probes in sample $k$ have lengths
+
+$$B(u)+(211-9u)v+jd,\qquad j=1,2,3.$$
+
+In an odd sample the first two probes fall in scans 0 and 3.
+The extra row dispatch changes the parity correction by one from
+the second probe onward. For $n=6u+3v+t$,
+$0\le t<3$, the sum over $u$ complete pairs, $v$ further complete
+samples and $t$ more jobs is
+
+$$
+P(n)=u(6a+12d+633)+(2553-36u)\binom{u}{2}
++v(3B(u)+6d)+t(B(u)+(211-9u)v)+d\binom{t+1}{2}.
+$$
+
+The last sample is even. At $n=147$ we have $u=24,v=1,t=0$,
+so the formula needs no odd partner. The [Python check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py)
+matched every difference $P(n+1)-P(n)$ to the absolute cuts.
+It also compares $P(n)-P(m)$ to the page, vector and bit counts
+from jobs $[m,n)$. The [Lean source](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeProgression.lean)
+proposes a finite check of the 147 differences and an induction on
+the prefix length. This calculation alone gives no observation credit.
+
+### Checking the earlier windows and the live words
+
+The proposed [gap criterion](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGapBorders.lean)
+for $[a,b)$ requires $a<b\le T$, no old observation inside, an
+observation at $a-1$ if $a>0$, and one at $b$ if $b<T$. It uses
+the separation of consecutive maximal gaps. The [Boolean test](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGapWindowTest.lean)
+works directly on unsorted windows. Its equivalence to membership
+in the gap list assumes a successful old interval count.
+
+The [Python replay](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_replay.py)
+sorts nonempty windows by start. Among those starting before $b$,
+the largest end, defaulting to zero, must be $a$. If $b<T$ a
+positive window must start at $b$. The test passed all 9,261
+combinations of two windows and a candidate interval on a five-position
+domain against direct enumeration. Both stops also passed the test
+for all 147 later probes before the later jobs, then for the
+unrequested suffix after each batch. The last submitted probe failed
+the test for a fresh gap.
+
+The [cutoff](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeCutoff.lean)
+is the latest requested right endpoint, or zero for no jobs. The
+[proposed transition](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeTransition.lean)
+uses one ordered selection for every prefix of a batch. For each
+prefix it adds the price difference, filters exactly the selected
+gaps, preserves failure of an earlier word test and identifies the
+unique bit address and compiled instruction at each added position.
+For [sample 2](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseSampleWindows.lean),
+one strict unit run at the aligned dispatch would suffice, given
+the previous count and successful window test for jobs 6 through 8.
+
+There is a second proposed proof [from entry states](research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePreparedRestart.lean).
+[Mounting](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseMountedWords.lean)
+preserves the ordered words of a routine that ends at a live label.
+A [placed division flow](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDivisionSite.lean)
+on distinct stacks gives the two label maps. At the [dispatch](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseUnitEntry.lean),
+the register file must contain the width-$W$ divisor one, the
+reversed dividend one, a zero accumulator and four empty stacks.
+The other stacks are unrestricted. The routine's word trace and
+determinism would give all four probe words at their absolute clocks,
+without assuming guide acceptance. The entry label, register values
+and alignment at the prescribed clock remain hypotheses. The native
+slice logs cannot establish them.
+
+The [Lean driver](lean/HasseCoverChecks.lean) proposes a check of
+the global union after each of the three sample 2 jobs. It starts
+from the actual scheduled windows with the external prefix, includes
+all first probes and jobs 0 through 5, and adds the four
+final probes only for first halt. It compares the remaining ordered
+intervals, tests for resubmission, and checks that unrequested probes
+in the sample are still available. The [output reader](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
+requires the following predicted lines, with their final line feeds.
+
+| Prediction | SHA-256 |
+| --- | --- |
+| Three `PairedProbeAdvance` lines for two terms | `50813b8c1ce268c8c9d928332d8558d5c0d498480e203beddcdb71e7fa964dc5` |
+| Six lines for both stops | `755765c22f84c425d0165e0354011c538653359a5df3d8e0ab52150b23262756` |
+
+All ten new Lean modules and the changed driver are **UNVERIFIED**.
+The source checkpoints after probe 9 were `d0a734ab12`, `e781651857`,
+`bf964cb560` and `1e3187ca4c`.
+
+### Probe 10
+
+Job 7 checked the first rewind in sample 2. All 56 native slices
+passed in 804.51 seconds with peak RSS 51,860 KiB. This interval
+starts at 56083273196973352896665234849665 and ends just before
+56083273196973354469230662141515. Its 1,572,565,427,291,850 positions
+bring the two-job gain to 2,562,710,606,009,327. The tranche 92
+and tranche 93 restarts again gave identical bytes. They counted
+42,751,567,548,725,271 distinct positions through two terms and
+47,876,988,892,037,223 through first halt.
+
+| Intermediate result | SHA-256 |
+| --- | --- |
+| Probe 10 log | `325c643998f7bff05d51e5b80cbe7a8a7776c2b068676c3b3c38f04fbdeb3eec` |
+| First 6,779 remaining gaps | `bc046d4a69deb82070fb4da968cf61da612c3058b38685b6b481a5173d48ce02` |
+| All 72,974 remaining gaps | `c73946a5fa2c0aba56938d32fa34f94909469d98e57e2dd26dda2d791a426441` |
 
 ## Tranche 93 resumed sample divisions
 
