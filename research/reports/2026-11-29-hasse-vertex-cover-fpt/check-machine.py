@@ -925,6 +925,12 @@ def check_gap_frequencies(output, *, full):
     check_formulas(output, "PairedFrequency", predictions(full), count=6836+(73035 if full else 0))
 
 
+def check_gap_runs(output, *, full):
+    """Require both endpoint words and all internal change counts, in order."""
+    from check_gap_runs import predictions
+    check_formulas(output, "PairedGapRuns", predictions(full), count=6836+(73035 if full else 0))
+
+
 def check_interiors(output, *, full):
     """Require every gap in order, including all internal changes of word."""
     from check_scan_interiors import predictions
@@ -1044,6 +1050,7 @@ def check_replays(output):
     check_unit_packets(output, full=full)
     check_middle_cycles(output, full=full)
     check_gap_frequencies(output, full=full)
+    check_gap_runs(output, full=full)
     check_interiors(output, full=full)
     check_boundaries(output, full=full)
     check_issued_ranges(output, full=full)
@@ -1242,6 +1249,7 @@ def source_state():
         "check_div_gap.c", "check_div_gaps.py", "check_div_receipts.py", "check_scan_interiors.py", "check_unit_packets.py",
         "check_gap_partition.py", "check_middle_cycles.py", "check_middle_gaps.py",
         "check_column_fringes.py", "check_outside_gaps.py", "check_gap_frequencies.py",
+        "check_outside_order.py", "check_column_runs.py", "check_gap_runs.py",
         "check_step_front.py", "check_last_rows.py", "check_word_runs.py", "check_word_path.py",
         "check_paired_columns.py", "check_paired_front.py", "check_paired_full.py",
         "check_paired_samples.py", "check_paired_tape.py",

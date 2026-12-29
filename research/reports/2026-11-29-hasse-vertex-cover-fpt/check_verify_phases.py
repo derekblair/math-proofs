@@ -498,6 +498,8 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_middle_gaps.py",
                      driver["REPORT"] / "check_column_fringes.py", driver["REPORT"] / "check_outside_gaps.py",
                      driver["REPORT"] / "check_gap_frequencies.py",
+                     driver["REPORT"] / "check_outside_order.py", driver["REPORT"] / "check_column_runs.py",
+                     driver["REPORT"] / "check_gap_runs.py",
                      driver["REPORT"] / "check_step_front.py", driver["REPORT"] / "check_last_rows.py",
                      driver["REPORT"] / "check_guided.py", driver["REPORT"] / "check_first_rows.py",
                      driver["REPORT"] / "check_band_states.py", driver["REPORT"] / "check_penultimate_rows.py",
@@ -1795,6 +1797,29 @@ class ReceiptTests(TestCase):
                 indexed(trace, a, b)
         with self.assertRaises(AssertionError):
             GapCounts(trace, 0, [(1, 200)]).repeat(100, 8, 39)
+
+    def test_outside_order(self):
+        from check_outside_order import dense_check
+        self.assertEqual(dense_check(), (5496, 118670))
+
+    def test_column_runs(self):
+        from check_column_runs import dense_check
+        self.assertEqual(dense_check(), (21768, 7543856))
+
+    def test_gap_run_receipts(self):
+        from check_gap_runs import predictions, records
+        check = driver["check_gap_runs"]
+        rows = list(predictions(False))
+        self.assertEqual(len(rows), 6836)
+        self.assertEqual(sum(r.count == 1 for _, _, r in records(False)), 2427)
+        check("\n".join(rows), full=False)
+        i = next(i for i, (_, _, r) in enumerate(records(False)) if r.first != r.last)
+        head, count, first, last = rows[i][:-1].rsplit(" ", 3)
+        for bad in (rows[1:], rows+[rows[0]], rows[::-1],
+                    rows[:i]+[f"{head} {int(count)+1} {first} {last}."]+rows[i+1:],
+                    rows[:i]+[f"{head} {count} {last} {first}."]+rows[i+1:]):
+            with self.assertRaises(ValueError):
+                check("\n".join(bad), full=False)
 
     def test_frequency_receipts(self):
         from check_gap_frequencies import predictions, records

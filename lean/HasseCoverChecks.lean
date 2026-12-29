@@ -70,6 +70,7 @@ import HasseScanInterior
 import HasseUnitPacketRun
 import HasseMiddleProbes
 import HasseGapFrequency
+import HasseGapRuns
 import HasseEventStop
 import HasseEventHalt
 import HassePairedWordRuns
@@ -2694,6 +2695,10 @@ def streamIntervals : IO Unit := do
     unless rows == GapFrequency.tabulate keys blocks && u.state.acc.steps == 32 &&
         u.state.acc.runs == v.state.acc.runs && u.state.stacks == v.state.stacks do
       throw <| IO.userError "gap frequencies differ from literal reissue"
+    let (endPoint,changes) := GapRuns.survey I 128 32 holes
+    unless changes == GapRuns.tabulate blocks && endPoint.state.acc.steps == 32 &&
+        endPoint.state.acc.runs == v.state.acc.runs && endPoint.state.stacks == v.state.stacks do
+      throw <| IO.userError "gap runs differ from literal reissue"
   let mixed := fun (lookup : PacketObserver.Index) windows =>
     PacketObserver.observe I 128 256 32 lookup o windows []
   let hole := fun (j i : ℕ) => if i == j then none else get i
@@ -2812,6 +2817,26 @@ def reportFrequencies {I : Input} (p : Observed I) (terms depth : ℕ)
     IO.println s!"PairedFrequency {terms} {a} {b} {words}."
   unless volume+known == stop do
     throw <| IO.userError "inconsistent frequency volume"
+  let (last,changes) := GapRuns.survey I depth stop holes
+  let v := last.state
+  let sameExit := match u.pc, v.pc with
+    | none, none => true
+    | some l, some j => Segment.pairedMatch.same l j
+    | _, _ => false
+  unless sameExit && v.acc.steps == stop && v.acc.runs == u.acc.runs &&
+      decide (∀ k, read k v.stacks = read k u.stacks) &&
+      v.acc.bins.toList.all (fun b => u.acc.hits b.1 == b.2) &&
+      keys.all (fun z => v.acc.hits z == u.acc.hits z) &&
+      changes.map Prod.fst == holes do
+    throw <| IO.userError "gap run sweep did not rejoin the frequency sweep"
+  for ((a,b),r) in changes, (_,bins) in rows do
+    let some first := r.first | throw <| IO.userError "missing first gap word"
+    let some finalWord := r.last | throw <| IO.userError "missing last gap word"
+    unless decide (bins.length ≤ r.count ∧ r.count ≤ b-a) &&
+        (r.count == 1) == (bins.length == 1) &&
+        bins.any (fun item => item.1 == first) && bins.any (fun item => item.1 == finalWord) do
+      throw <| IO.userError s!"gap runs disagree with frequencies at {a}"
+    IO.println s!"PairedGapRuns {terms} {a} {b} {r.count} {first} {finalWord}."
 
 /-- Independently return to the same stop from the header. Issue all
 short gaps, comparing the actual positions and lengths before crediting
