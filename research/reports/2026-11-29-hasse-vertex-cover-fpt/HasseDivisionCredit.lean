@@ -15,7 +15,7 @@ variable {I : HasseVertexCoverFPT.Input} {stop prior n : ℕ} {xs : Ranges} {key
 private theorem credit_iff (a b : ℕ) (want : ℕ → ℕ) (size : count stop xs = some prior) :
     Tandem.credited I a b stop want xs = some prior ↔
       ∀ i, Contains xs i → (allCodes I)[i]? = some (want i) := by
-  rw [← Tandem.check_ranges,Tandem.credited,size]
+  rw [← Tandem.check_ranges I a b want xs,Tandem.credited,size]
   split <;> rename_i h <;> simp [h]
 
 /-- One survey suffices. Its depth need not match either cursor of

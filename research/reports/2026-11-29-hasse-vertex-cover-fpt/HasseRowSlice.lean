@@ -46,10 +46,9 @@ def shift (bs : Row) (k : ℕ) : Row :=
 theorem shift_eq (bs : Row) (k i : ℕ) :
     expand i (shift bs k) = expand (k+i) bs := by
   have size (a : Span) : (Span.mk (a.val k) a.slope).size i = a.size (k+i) := by
-    unfold Span.size Span.val
-    push_cast
-    congr 1
-    ring
+    change (a.base + (k : ℤ)*a.slope + (i : ℤ)*a.slope).toNat =
+      (a.base + ((k+i : ℕ) : ℤ)*a.slope).toNat
+    rw [Nat.cast_add,add_mul,add_assoc]
   simp only [shift,expand,List.flatMap_map,size]
 
 theorem divide (bs : Row) (i n : ℕ) :
