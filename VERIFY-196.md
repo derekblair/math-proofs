@@ -4097,10 +4097,11 @@ One permutation supports at most $2L$ undirected and $4L$ directed colours where
 | `0af63daf5f`, `9b1f20e9c5` | TeX, READMEs and proof map |
 | `43b1278dc0`, `62fb4aeef3` | Forced first tie, combined guide, finite obstructions and paper update |
 | `241f22b40d` | Check the declaration totals against the closing joint summary |
+| `695810e4b8`, `56e32b9dbb` | Verification record, explicit list parameters and the full five-vertex comparison |
 
 ### Tranche 82 checks
 
-**UNVERIFIED.** The source and paper checkpoint is `241f22b40d58cf8a7d0bb2e17b3fbfb5682e4a8e`. At preflight nibbles had 32,386,536 KiB of physical RAM and 15,513,336 KiB available. The mandatory `-M24576` exceeds the half-RAM limit and available memory fell short of that cap plus 4 GiB. No smaller cap, Lean or Lake run, installation or PDF generation was used. The last completed library audit covers tranche 21.
+**UNVERIFIED.** The source and paper checkpoint is `56e32b9dbb005c4bf8855992190657cdb4ac1bf7`. At preflight nibbles had 32,386,536 KiB of physical RAM and 15,513,336 KiB available. The mandatory `-M24576` exceeds the half-RAM limit and available memory fell short of that cap plus 4 GiB. No smaller cap, Lean or Lake run, installation or PDF generation was used. The last completed library audit covers tranche 21.
 
 | Audit | Static imports | Queued commands |
 |---|---|---|
@@ -4116,7 +4117,7 @@ One permutation supports at most $2L$ undirected and $4L$ directed colours where
 |---|---|
 | Span membership and exchange | 5,054 binary tests, 5,422 exhaustive and 320 seeded terminal splits. Four path instances reached depth 13. Another 48 malformed-list cases checked storage. |
 | Numerical discovery | All 4,474 labelled orders through five vertices. The 150,220 requests led to 25,888 computed triples after caching. Both tapes interpreted correctly in 8,948 readings, plus 24 readings on larger paths and separated pairs. |
-| Combined supports | 486 readings through four vertices all attained the unrestricted minimum, including 70 improvements over the primary guide. On the 120 labelled five-vertex chains 176 of 240 readings were exact. The directed chain $0<2<4<3<1$ required four colours on the union versus three unrestricted. |
+| Combined supports | The combined guide attained the unrestricted minimum in 8,162 of 8,948 readings through five vertices and improved on the primary guide in 1,014. All 1,460 readings at minimum at most two were exact. The 622 directed and 164 undirected misses each cost one extra colour. On the 120 five-vertex chains 176 of 240 readings were exact. The directed chain $0<2<4<3<1$ required four colours on the union versus three unrestricted. |
 | Untagged transcript | 375 generated batches, 522 questions, 102 duplicates and 24 empty orders. There were seven additional control calls and 12 formula parameter checks. The formula cases check arithmetic only. |
 
 **Regression.** The 116 mathematical scripts from the fetched head are running separately. The two source preflights are excluded from that count.
@@ -4125,11 +4126,11 @@ One permutation supports at most $2L$ undirected and $4L$ directed colours where
 |---|---|
 | [Exchange table](research/reports/2026-11-29-hasse-jump-treewidth/jump_probe_table_replay.py) | `4194cbbc6424680f4f5a3efe47b4aa105119be647526de1147e9a96a337a8ad4` |
 | [Numerical discovery](research/reports/2026-11-29-hasse-jump-treewidth/jump_probe_machine_replay.py) | `f146e84ea9e55a8180e0af24e046eee210f5da8edac7d13c65fdbbcc4be06a41` |
-| [Combined guides](research/reports/2026-11-29-hasse-jump-treewidth/jump_probe_guides_replay.py) | `5f664f61e34def04f00e3c0eb3faad49b3483ca3a03cd6c8327a3864d010cdba` |
+| [Combined guides](research/reports/2026-11-29-hasse-jump-treewidth/jump_probe_guides_replay.py) | `5d308baaf76afc6f86f50b3f43aae7d5905f77e7891626dd3ef2b6f7644599a0` |
 | [Untagged queries](research/reports/2026-11-29-hasse-jump-treewidth/jump_uniform_mail_replay.py) | `5fc3b5bdf28eda3426028777789770ce4cff0b1945e33bf08e66250b2fb47efc` |
 | [Joint plan](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_star.py) | `2d45f853f8c896b8efc9d7ca51a37096225a0b1ecd6ba1965d42218cb374ee5e` |
 | [Audit traversal](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_audits.py) | `9c6181067da757a30f81af6784321a45188ccac734ebfff030528469fda2167f` |
-| [TeX, tranche 82](preprints/hasse-jump-treewidth/paper.tex) | `7f265e18bae7b8dd75211ab9940088266e87622dc6091b91912e11d97bb58468` |
+| [TeX, tranche 82](preprints/hasse-jump-treewidth/paper.tex) | `7d65964f35c650765a2d0405d18e3148212454cf1d9f20a2b0e6a05a43977989` |
 | [PDF, tranche 42](preprints/hasse-jump-treewidth/paper.pdf) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 To reproduce from the [report directory](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-82-replays), keep the pinned companion commit in local Git and enable Python assertions.
