@@ -238,16 +238,19 @@ class Modules:
 
     def branch(self, q, c, targets, dep, part):
         n, k, e, pred = (20, 5, 46, 'Inner') if q < 16 else (26, 6, 74, 'Seven')
+        files = {14: ['PackFourteen'], 15: ['PackFifteen'],
+                 19: ['PackFirst' if c == 37 else 'PackNineteen'], 20: ['PackTwenty', 'BudgetCatalogue'], 21: ['Cut83']}
+        return self.known_branch(q, c, targets, dep, part, n, k, e, pred, files[q], source(q, c),
+                                 {19: 16, 20: 4, 21: 4}.get(q, 1))
+
+    def known_branch(self, q, c, targets, dep, part, n, k, e, pred, files, cores, cuts):
         d = n - 1 - q
         t = e - c - d
         tag = f'Q{q}E{c}'
-        files = {14: ['PackFourteen'], 15: ['PackFifteen'],
-                 19: ['PackFirst' if c == 37 else 'PackNineteen'], 20: ['PackTwenty', 'BudgetCatalogue'], 21: ['Cut83']}
-        self.stage(tag, [dep] + files[q])
+        self.stage(tag, [dep] + files)
         names, proofs = [], []
-        for i, (name, g) in enumerate(source(q, c).items()):
+        for i, (name, g) in enumerate(cores.items()):
             # Spread larger searches over intervals even with no output.
-            cuts = {19: 16, 20: 4, 21: 4}.get(q, 1)
             slices = [a*(1 << q)//cuts for a in range(1, cuts)]
             proof = self.check((pred, k, d, t, n), f'{tag}X{i}', name, targets, part[g], slices)
             names.append(name)
