@@ -21701,4 +21701,152 @@ This model executes the arithmetic tapes and the final
 bit slice. It does not simulate a physical implementation
 of all intermediate storage or establish a bit running time.
 \endgroup
+
+\page{One extra middle vertex for all surviving lengths}
+\begingroup\small
+Section 458 keeps the original host. With a larger host one arity
+suffices for every collision leaf, including those with
+$5j+\lfloor p/2\rfloor>5p$.
+
+\head{The independent problem.}
+Take a loopless directed host on $n$ ordered vertices. Let $A(x,y)$
+consist of the middles of directed two-step walks from $x$ to $y$,
+excluding both ends. For endpoint weights $u,v$ and $j$ rows $z_i$ set
+\[
+ F_j=\sum_{x\ne y}u(x)v(y)
+          \prod_{i=1}^j\left(\sum_{a\in A(x,y)}z_i(a)\right).
+\]
+The endpoint test remains in force even for $j=0$. A collision
+leaf has this form with products of original rows as the $z_i$.
+
+\head{Construction.}
+For $n>0$ append a disjoint copy of the vertex order. Keep all old
+lists, including repeated entries. Choose one extra vertex $c$.
+Prepend $c$ to each old list and give $c$ the list of all old
+vertices, once each. All other extra lists are empty.
+Extend both endpoint rows and the $j$ surviving rows by zero.
+Fill each of the remaining $p-j$ rows with the unit vector at $c$.
+
+For old endpoints the new allowed set is exactly $A(x,y)\cup\{c\}$.
+Each surviving sum is unchanged. Each added sum equals one,
+even when $A(x,y)$ is empty. Independence permits all added
+rows to select the same $c$. Terms with an extra endpoint vanish.
+Thus the new $F_p$ equals the old $F_j$ for every $0\le j\le p$
+over a commutative ring, including dual numbers. No division by
+a count of allowed middles occurs. At $n=0$ return zero directly.
+\endgroup
+
+\page{The two new directed cuts}
+\begingroup\small
+Let $e$ be the original list length with multiplicities and $d$ the
+ceiling binary logarithm of the order length. Suppose that each
+directed sibling block of the support matrix has rational rank at
+most $r\ge1$. For $p\ge3$ write
+\[
+ k=\lfloor p/2\rfloor,\qquad T(R)=\lceil R^{p-k/5}\rceil,\qquad
+ Q=er+(n+1)T(r).
+\]
+
+\head{Order.}
+For $n>0$ the new order has depth $d+1$. Its first split puts all
+old vertices on the left and all extras on the right. Every later
+split commutes with the corresponding relabeling, since the two
+child lists use only the length and the cut position. This matters
+when the old length is odd. Merely appending one vertex can change
+which old vertices belong to each child.
+
+\head{Rank.}
+The two rectangular blocks at the new root are
+$\mathbf 1 e_c^{\mathsf T}$ and $e_c\mathbf 1^{\mathsf T}$.
+Each has rank one. Below the right child every block vanishes.
+Below the left child each rectangular restriction is a submatrix of
+the corresponding old cut with the same entries. Zero extension
+to the full index type preserves rectangular rank. Hence the same
+$r$ works on the whole tree.
+
+\head{Size.}
+There are $m=2n$ vertices and $e+2n$ entries. Since $r\le T(r)$,
+\[
+ Q'=(e+2n)r+(2n+1)T(r)
+ \le er+(4n+1)T(r)\le4Q .
+\]
+The rank bound and this allowance cover every collision leaf
+simultaneously. The list and order supplied to the builder are
+independent of the selected merges and of the field.
+\endgroup
+
+\page{Calling a program that overwrites its inputs}
+\begingroup\small
+For a fixed prime take one simple program for the new $F_p$.
+Assume correctness for all dual inputs with zero scratch, length
+at most $L$ and at most $L$ scratch registers including its answer.
+There is no promise about the final contents of the input registers.
+
+\head{Loading.}
+Let $D=(2+p)m+\ell$, where $\ell$ is the actual scratch count.
+Use the role-major numbering followed by scratch.
+Place the entire file in caller slots $1,\ldots,D$. Reserve slot zero
+for the return value. Initialize in increasing order, using the first
+row of the two-row binder. Each input formula reads only the original
+sites, and its temporary writes stay at or above the destination.
+A scratch initializer writes zero. Thus no later initialization
+disturbs an earlier result, even if the caller began with dirty scratch.
+
+\head{Space and length.}
+An original site costs two instructions. A merge multiplies
+two rows pointwise and takes at most $2a+1$ instructions per
+entry if both entries cost at most $a$. Hence
+$h=3\cdot2^p-1$ suffices, including the zeros and unit markers.
+Reserve $2D+h+1$ scratch slots, including slot zero.
+The initializer costs at most $Dh$.
+
+Relabel every source and destination by the private numbering.
+Injectivity makes each update commute with restriction to this
+file. The caller's original sites remain unchanged. Copy the answer
+out by writing one in slot zero and multiplying by the returned
+register. Both length and scratch are bounded by
+\[
+ A=((2+p)m+L)(h+2)+h+L+2 .
+\]
+This counts all loads on each invocation. Reusing a program
+description gives no discount on its executed instructions.
+\endgroup
+
+\page{A fixed-arity reduction through signed output}
+\begingroup\small
+\head{Recursion.}
+With $j+1$ pending rows, save the head for the independent
+product and recurse. Subtract the sum of the $j$ recursive results
+that instead multiply the head into one pending row. The remaining
+rows are distinct in the recursive injection, so the subtracted
+cases are disjoint. At a leaf initialize the private file of
+Section 464 and call the same arity-$p$ program.
+
+The first operand of an addition returns in slot zero.
+Shift the second operand up one slot to protect that value.
+Both restore the sites and accept arbitrary scratch. Addition costs
+one more instruction. Negation costs two, and the empty sum costs one.
+With $g_0=1$ and $g_{j+1}=(j+1)g_j+j+4$, length and scratch are
+at most $(A+1)g_p$. Indeed the combining cost above the $j+1$
+children is $j+4$. For $L=Q'H$ this gives the original allowance $QC$,
+where
+\[
+ C=\big((2(2+p)+4H)(h+2)+4H+h+3\big)g_p .
+\]
+
+\head{Output.}
+Assume a supplier for every eligible ordered host of size $2n$
+at each screened odd prime. The preceding identity holds for all
+dual inputs at the original sites. Hence the reverse sweep gives
+their unscaled partials, including at zero weights. The signed
+delivery of Section 444 applies at capacity $QC$ with its original
+image and bank hypotheses. The radius, prime screen and output
+length use $n$, since the computed polynomial is the original one.
+
+A single visit of the Section 400 construction on the independent
+coordinate rows gives a witness with $H$ equal to its traversal
+factor at the enlarged depth plus two for the final copy.
+Choosing such a witness proves existence only. The reduction leaves
+the cost of supplying and assembling the code to be established.
+\endgroup
 \end{document}
