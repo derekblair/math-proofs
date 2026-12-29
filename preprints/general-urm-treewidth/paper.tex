@@ -132,8 +132,10 @@ order tests start from aligned rank records.
 The drafts include the cost of generating the loop counters.
 A bit stack now drives descent and return on the slotted
 preorder input. Its local charge includes saving and recovering
-fields. The storage bounds cover pauses inside those scans,
-both waiting transfers and the live tapes at writer settlement.
+fields. A slot writer prepares the outline, and a copy of
+the vertex count supplies an endpoint clock. The storage
+bounds cover pauses in these passes, both waiting transfers
+and seven writer heads reused through the tree.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
 $2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
@@ -5888,6 +5890,45 @@ The combined solver estimate therefore bounds the new meter
 plus the transition count in both directions. The producer
 still runs as one grouped transition.
 
+\paragraph{Writing the outline and clock (unverified Lean drafts).}
+Start with the parsed named tree and the allocator's slot
+bank. Given an address bus, push a zero terminator onto the
+output. Pop address bits in slot order, retaining spent cells.
+For each zero push a one. Stop on the first one or on
+exhaustion. Even an empty bus or a bus without a one gives
+the old encoding. Induction on the bus gives four units per
+bit inspected, two per bit written and one per call.
+
+Use the same output head for the whole tree. At a join,
+visit the right child first, then the left with the same
+bank. Push words and node headers in reverse order. Induction
+gives the preorder outline above any initial suffix of length
+$s$. For $G$ bank gates, $J$ probes, $C$ address calls and $Y$
+outline bits the work after parsing is
+\[
+ G+4J+2Y+C,\qquad C\le Y .
+\]
+The first $Y$ free cells are consumed, or all if fewer are
+available. Thus an incoming free length $f$ gives final
+extent $s+\max(f,Y)$. This covers the pushes. Add $t+1$ for
+the current address bus, including its spent cells.
+
+For $q$ vertices let $v=1+\lfloor\log_2 q\rfloor$, taking
+$v=1$ at zero. Supply $q$ on a separate little-endian head of
+$v$ bits. Fork a one for each bit, keeping the original word.
+This gives the endpoint clock in $8v+3$ steps and $18v+3$
+units, with peak $4v$ cells including both reversal heads.
+Turn the outline twice onto the dense suffix of length $D$.
+The order is restored in $4Y+2$ steps for $10Y+2$ units.
+With initial free lengths $f,g,h$ on the source, intermediate
+and dense heads, the peak is
+\[
+ Y+f+\max(g,Y)+D+\max(h,Y).
+\]
+Each source cell remains allocated after its pop. Each
+destination uses its own free cells first. Both the fork and
+the two turns attain their bounds at the last step.
+
 \paragraph{Controlling descent and return (unverified Lean drafts).}
 Replace the recursive visit by a controller on the slotted
 preorder bits and their dense suffix. Its client has seven
@@ -5905,8 +5946,7 @@ on the unread input. For a single slot save the unary tag,
 including its terminator, in a marked segment below the code.
 For an edge save the two tags together, then the two endpoint
 words in a second segment. A segment ends in a zero marker.
-For $q$ vertices let $v=1+\lfloor\log_2 q\rfloor$, taking
-$v=1$ at zero. Move $v$ unary marks between two heads while
+Move the $v$ unary marks between two heads while
 saving the first word. Move them back during the second.
 On return, reversing the marked segments into plain words
 restores the field order, including coincident slots.
@@ -5987,28 +6027,80 @@ At each marker test include the other five heads. The local
 sum above plus the initial seven free lengths covers these
 samples. The bound on $H$ alone concerns live lengths.
 
+To carry the free sides across closes let $F$ be their
+total after delivery of the plain pile, and $F_0$ the
+initial total with the archive stop in place. Maintain
+\[
+ 2A+F\le P+F_0 .
+\]
+An arity adds four bits for eight units. At a new bank
+write five stops over the old free sides. Follow the nested
+groups in the child scans, skipping absent alternatives.
+Reuse the empty plain head first for the key reversal and
+then for the action reversal. A row with key and seed lengths
+$x,y$ costs $17x+13y+18$ including the raw pile and both
+marks. Opening a group costs two. Sealing $i$ items and
+marking the parent costs $7i+9$. Counting the idle heads
+at each turn or seal, induction on these writes bounds the
+observations other than the live archive by $F+Z$, where
+$Z$ is the bank work. In particular the free total $U$
+before the five transfers is at most $F+Z$.
+
+Write $S$ for the live sum at this close. Let $T$ sum the
+raw pile, row and item counters, sealed key and action
+bodies and delivered plain pile lengths. Return the spent
+plain bits in reverse order on their free side. Thus
+$F'\le U+T$. Expanding the transfers for the new archive
+length $A'$ and work $P'$ gives
+\[
+ 2A'+T+Z+P\le 2A+P',\qquad S+Z+P\le 2A+P'+A'.
+\]
+The first inequality restores the invariant. The second
+bounds $S+U$ by $P'+A'+F_0$. This also covers emission
+since $S\ge A$. The bound propagates from left child to
+right child to parent as $P+A$ never decreases. Finally
+turn the archive onto the empty plain head, counting the
+other five idle heads. The released writer charge plus
+$F_0$ covers all these samples, including the final turn.
+
 Keep the grouped handoff and add $2N$ dispatches to the old
 transition count. The new meter also adds slot allocation
 and the local controller work. Either branch of the earlier
 invoice includes allocation, which covers both the slotted
 outline length and $N$. Hence the new contributions fit
 $1+19+2=22$ times the earlier bill. This brings the factor
-to $433+22=455$. Let $e$ be the larger of the earlier time
-and storage degrees. Since $|x|+B+2\ge2$ and $2^{10}=1024$,
-degree $e+10$ absorbs this factor and the additive slack.
-The same ceiling plus $|f|$ bounds the sum of the direct
-reader observation, $H$ and the larger of the grouped and
-expanded controller samples. The two walks preserve the
-halt state and the decoded answers.
+to $433+22=455$. Now use the actual clock and second turn
+to start the expanded controller. Link the returned archive
+with the dense data read at its returned suffix. Both walks
+preserve the halt state, decoded answers and grouped count.
+The old allocation charged for input reads and $G+J+Y$.
+Keeping the reads, the extra work is
+\[
+ (3J+2Y+C)+(9Y+2)+(18v+3).
+\]
+Let $K$ be the earlier ceiling at the larger time and
+storage degree $e$. It covers allocation and $|x|$, so
+$v\le K+1$. The total fits $455K+12K+18(K+1)+5=485K+23$.
+Since $|x|+B+2\ge2$ and $2^{10}=1024$, degree $e+10$
+still suffices.
+
+Reserve allocation plus $t+1$ for the outline and current
+address. Add the fork and two-turn observations, the direct
+reader observation, the larger of $H$ and the released writer
+charge, and the larger of the grouped and expanded controller
+samples. The same ceiling plus the incoming input free length
+covers this sum. Add $F_0$ separately for dirty writer heads.
 
 The retained-table observation still takes supplied tables.
 The direct execution uses the extra prefix and typed dimensions.
-Slot translation, setting up the endpoint clock, the label
-stack, endpoint lists, typed field decoding and trial operations
-still need physical implementations or bounds. The observations
-omit parts of frame transfers, guard and filter scratch, writing
-before settlement, reuse of free cells between closes and some
-routing of delivered copies. Global peak space remains open.
+Parsing the named tree, bank lookup and update, retaining
+addresses and banks across calls, obtaining the dimension
+word, the label stack, endpoint lists, typed field decoding
+and trial operations still need physical implementations or
+bounds. The writer uses the free side after pile consumption.
+Its observations omit the consumer's internal scratch, parts
+of frame transfers, guard and filter scratch and some routing
+of delivered copies. Global peak space remains open.
 
 The unit per visit leaves work unmeasured. Outside the serial
 passes the circuits still assume fixed positions, free wiring and fan-out.
@@ -6511,6 +6603,24 @@ archive, pile and work on every close. On the thirteen inputs
 this checked 237,808 marker tests, with 1,755 writes reusing
 stale cells.
 
+Carrying the seven heads through the tree gave the same
+descriptions, piles and work on these inputs and on 8,192
+synthetic trees. Compare loading the completed bank with
+following the nested writes. The stale item lists differed
+at 80 of the 129 fixture closes. Reusing the plain head for
+both temporary turns changed its stale list at 48 closes.
+The maximum observed extent of all seven heads was 306,557
+cells. The shared version overwrote 289,597 stale cells in
+the field passes, 58,805 at settlement and 26,622 at release.
+
+The slot writer matched the reference on 122,640 address
+cases and 166 tree translations. Two turns preserved the
+suffix in 29,760 tests. Another 617 vertex counts exercised
+the clock and expanded scan. On the thirteen inputs the
+132 address calls used 264 probes. With 29 clock marks and
+726 outline bits, the expanded setup cost 19,019, replacing
+the 9,522 above. The total became 8,065,433,039 units.
+
 Separate runs checked 66,382 child forks on 570 sources and
 8,544 synthetic guard cases including 1,885 coincident pairs.
 Including 355 dimension setups and 215 compatibility circuits
@@ -6526,7 +6636,9 @@ exclusion probes agreed with enumeration. The checks shared
 the earlier interpreter and reused each fixture's streams.
 The controller replay reproduced these answers with 156
 dispatches across nine builds. The 140 interpreter transitions
-covered all 26 requests.
+covered all 26 requests. Starting with the new writer,
+clock and two turns gave the same answers and probes with
+8,957 setup units across the nine builds.
 
 A separate integer polynomial check expanded the group bounds,
 splitting the bag and each occurrence count into zero or one
@@ -6942,7 +7054,8 @@ the filtered sweep and selected storage with retained tables,
 child head reuse, serial matching guards, the direct table
 producer and its waiting stack, tag refresh, the return
 controller and its bounded steps, both waiting moves and
-writer settlement observations,
+writer settlement observations, nested emission, seven-head
+reuse through release, slot output and endpoint clock setup,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
