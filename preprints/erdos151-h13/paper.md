@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–717 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–741 narrow the separate tests of §169. External computations exclude the short rows and the 132-edge endpoint. All four formal tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -7855,6 +7855,259 @@ The last column includes §§263–264 and 672–674. As in §697, the entries c
 | 132 | 1 | 1 |
 
 The result bound_from_floor129 assumes the short and long tests at 129–130 edges and both endpoint tests. All four and general Erdős #151 remain open. Tranche 92 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
+
+---
+# One fewer row at 75 edges
+
+## A deletion from order 33
+
+### 718   A unique list of six
+
+Let H be triangle-free with independence number at most eight. Delete a vertex and its neighbors, leaving 26 vertices. When the degree is at least six the earlier floor gives 75 edges. Test equality using the 23,409 numbered tables of §§678–685. Enlarge each neighbor row to a maximal independent set. Its signature lists the independent sevens it misses. Two rows missing the same seven are impossible, even when the rows are equal.
+
+No signature is empty. The maximum number of pairwise compatible rows is four on 17,484 tables and five on 5,924. On the last table there are 726 maximal rows, all of size seven. In its stored numbering there is just one increasing list of six compatible masks.
+
+> 1483, 2759, 303189, 544938, 4538417, 9076786.
+
+### 719   The smaller independent set
+
+In this numbering the positions 12, 14, 16, 20 and 22, counting from zero, are independent. The first, second, third and last rows all miss these five positions. So did the original rows. Adjoining the corresponding four neighbors gives nine independent vertices.
+
+Thus a degree of at least six suffices for 76 edges on the 26 vertices left. The change from seven to six matters when H has order 33.
+
+---
+# Seven rows at 66 edges
+
+## Using the edge budget
+
+### 720   Repeating a row
+
+Now let H have 33 vertices and at most 116 edges. At degree seven the deletion leaves 25 vertices with at least 66 edges by §657. For equality use the 21,493 tables of §§701–702. Of these, 21,415 exclude seven compatible rows by signatures alone. Of the other 78, exactly 64 admit a row R with empty signature.
+
+If R occurs, reserve one occurrence. For the six other rows use as tests all independent sevens and all independent sixes missed by R. No two can miss a common test. In each of the 64 cases the new signatures are all nonempty and no six are pairwise disjoint. This excludes even repeated uses of R.
+
+### 721   When seven signatures are disjoint
+
+After this exclusion, the 78 tables give 106,863 lists of seven enlarged rows. For 76 of the tables a total of 78 independent sixes suffices to refute every list. In each list some specified six is missed by at least three rows.
+
+On tables 19166 and 19167 the full test of §590 leaves 72 and 16 lists respectively. The numbers of forced entries are as follows.
+
+| Forced entries | 44 | 45 | 46 | 47 |
+| Lists | 3 | 65 | 17 | 3 |
+
+Only 116 − 7 − 66 = 43 entries are available. Consequently every deletion at seven leaves at least 67 edges under this size assumption.
+
+---
+# A floor at 33 vertices
+
+## Applying the unmarked bound to the long test
+
+### 722   A common line
+
+In §720 let c be the surviving edge count at degree d. The cap-seven cutoff at order 29 gives d ≥ 4. For d from four through eight use the respective floors 93, 84, 76, 67 and 56. Thus
+
+> 2c + 2d² ≥ 8d + 176.
+
+By §654 the sum gives (33 − 8) · 232 ≥ 33 · 176, contrary to 5,800 < 5,808. Every such graph on 33 vertices therefore needs at least 117 edges, without any hypothesis on marks.
+
+### 723   Charging every blank
+
+In a long test let row a have six entries U. Delete its mark and U from the 40 vertices formed by restoring all six marks to Q. The other five marks and the 28 vertices C outside U have independence cap eight. Their edge count is
+
+> e(C) + Σ over C of i ≥ 117,
+
+where i is label size. The sum of residual degrees over C is e + e(C), since U is independent. Every blank is in C and every vertex satisfies d + i + [i = 0] ≤ 9. Hence
+
+> e + t + 117 ≤ 28 · 9,      e + t ≤ 135.
+
+There is a six whenever s ≤ 41. At 129 edges this removes (7,p,41) for 13 ≤ p ≤ 18. At 130 it removes (6,p,40) for 16 ≤ p ≤ 20.
+
+---
+# Six units of excess at 129 edges
+
+## Where the two spare units can go
+
+### 724   The six triples
+
+Suppose s + 2t + p = 74. Write L = 8 − d as in §708. If B labels have size four, the number of triples is 6 − 2B. Each four-mark vertex has degree five and spends three units of L. Its neighbors have labels of size at most two and spend at least four units by §228. The neighborhoods are disjoint. Thus 14 ≥ 2(6 − 2B) + 7B, forcing B = 0.
+
+Let T consist of the six triples. Deduct two from L on T, leaving two spare units in all. By the deletion floors in §708, every vertex needs at least two units on its neighbors, and every degree below eight needs at least three. In particular every double and triple sees T.
+
+### 725   The degrees of the triples
+
+A vertex of degree five must be in T and uses one spare unit there. Its neighbors must supply at least four units, hence include at least two triples. Every vertex sees T since otherwise it misses this spare unit. The six triples send at least seven incidences within T, hence at least eight by parity. The 28 vertices outside need at least 28 more. This exceeds the available 35. Thus every degree is at least six, and all triples have degree six.
+
+---
+# Partitions of the six marks
+
+## Two further restrictions in the sparse test
+
+### 726   There is no seventh six
+
+A further six v would use both spare units. Put S = T together with v. Every vertex sees S and every triple sees it at least twice. Group triples by the unordered partition of the marks into their label and its complement. Triple neighbors lie in the same block. One block would put every double and triple on its two sides, giving s ≤ 36 by §317, whereas s ≥ 40.
+
+In any block of size m the internal degree sum plus the contacts to v is at least 2m. There are at least two vertices since every triple sees T. For m = 2 the internal edge would force both ends to see v. Thus there are two blocks of size three. Each has at most two edges, so needs two contacts to v. The degree sum on S is now at least 12 + 4 + 27 > 42. Consequently the sixes are precisely T and the remaining loss gives two sevens.
+
+### 727   A matching on the triples
+
+Suppose s ≥ 45. Two blocks cannot cover T by §317, since all doubles see T. The blocks are therefore three single edges. There are at least two doubles since their number is (s − p − 18)/2 and p ≤ 24. Choose two. They spend all the spare loss. Each triple needs one of them as a neighbor. The ends of each edge see different doubles by triangle freedom. The double labels are disjoint since they lie on opposite sides of a partition.
+
+Each double or triple sees a triple whose partner sees a chosen double. The original label is therefore disjoint from the label of that chosen double. For each mark on one chosen double the entire row avoids the other double's marks, hence has length at most seven by §35. This gives s ≤ 4 · 7 + 2 · 8 = 44 after all, removing (2,24,46) and (3,23,45).
+
+---
+# The last profile at 132 edges
+
+## The gains from restoring four marks
+
+### 728   All sixes
+
+Take (t,p,s) = (2,24,40) as in §714. Call a mark a six when its row has length six. Two marks are linked if they label a double. For a six a let f(a) sum the degrees among doubles of its two doubles. By §§714–715, without requiring a to be good,
+
+> Σ over b different from a of M(a,b) ≤ 53 + f(a).
+
+Delete a first. The second deletion leaves n = 38 − |U| vertices with 172 − 9|U| + M(a,b) edges by §192. For n = 24,25,26,27 the respective floors are 56,66,76,84. In the middle two cases the second degree is seven or six in the graph of order 33, so §§657 and 719 apply. Thus M is at least 10,11,12,11 respectively. Using the actual five gains on each six in §716 leaves 2,968,755 labelled graphs.
+
+### 729   An external placement test
+
+In the restoration the four remaining marks are independent. Each has exactly four private neighbors. No vertex sees three marks and no two marks share more than one neighbor. There are n − 22 common neighbors counted once each, and two blanks. To test a numbering, choose the marks in increasing order. After k choices the number of neighbors unique to any chosen mark must be between four and 4 + (4 − k). At k = 4 require exactly n − 22 vertices hit twice.
+
+None of the 21,493 tables at 25 vertices and 66 edges admits this placement. Thus for our pairs the floor at 25 rises to 67. This and the subsequent placement and contact exclusions are external.
+
+---
+# Two small windows and one large one
+
+## Forcing twelve contacts except at linked sixes
+
+### 730   Restorations of order 24
+
+Check 56 and 57 edges by §654 at slope four and intercept 94 and 96 respectively. The cap-six floors for orders 16 through 23 used here are 14,24,30,37,44,51,57,66. The first follows already from the Turán bound on the complement. Restore the d = 23 − q rows with exactly e − c − d entries as in §701.
+
+| q,c | Tables | Lists at 56 | Lists at 57 |
+| 18,30 | 1 | 0 | 432 |
+| 18,31 | 15 | 522 | 13,530 |
+| 18,32 | 382 | outside | 32,134 |
+| 19,37 | 11 | 302 | 7,502 |
+| 19,38 | 417 | 368 | 19,596 |
+| 19,39 | 10,447 | outside | 9,358 |
+| 20,44 | 15 | outside | 2,033 |
+
+The 1,192 and 84,585 lists give 51 and 3,419 distinct numbered images. None passes §729. Thus the floor at 24 rises to 58. We now need M ≥ 12 except at linked sixes where n = 27. This leaves 141,300 labelled graphs.
+
+### 731   Two linked sixes
+
+Let the sixes a,b share double z. Their other partners cannot be sixes. Indeed if both partners of a were sixes the remaining three marks would need ten incidences but could supply only six among themselves and at most two to the two partners.
+
+Suppose the restoration H has 84 + p edges for p = 0 or 1. Since n = 27 this means M(a,b) = 11 + p. There are five doubles C avoiding a,b, forming five of the six possible labels on the four remaining marks. Those marks have degrees 7,7,6,6 in H.
+
+---
+# A deficit on five doubles
+
+## Counting the nine pairs meeting a or b
+
+### 732   An upper bound on the degree sum in C
+
+Write x,y for the other doubles on a,b respectively. Let B count edges from C to the 16 remaining private vertices and two blanks, k edges within C, r edges from C to the private groups of a,b, l edges to x,y and t edges to z. Write g for the edge indicator between x and y. Thus r + B + 2k + l + t = 35.
+
+Let u,v be the blank contacts of the two deleted private groups, E their mutual edges and h the blank degree of z. Summing the nine values of M touching a or b gives
+
+> 107 + p ≤ Σ M ≤ 92 − u − v − E − 2h + r + 2t + l + g.
+
+Indeed start the two row sums at 2(32 + 14), deduct blank contacts and count each double neighbor once more. Subtract M(a,b) once. This cancels the private contacts to the opposite doubles, subtracts E and leaves one copy of g. We dropped the blank costs at x,y.
+
+By §66, u + v + E + h ≥ 10. Thus B + 2k ≤ 10 − p + t + g ≤ 16 − p. The degree sum on C in H is 10 + B + 2k ≤ 26 − p.
+
+### 733   Deletions inside H
+
+At degrees four through seven the respective floors for surviving edges are 61,53,46,40. Here are the extra checks beyond §§574–575. At both sizes replay all exact rows at (19,37), (19,38), (20,44), (20,45), (21,51), (21,52). Only (20,45) and (21,52) yield lists, eight each at 85, with no placement by §729. This includes the check of budget 40 on all 417 inputs at (19,38), where §593 alone would allow equality. At (22,60) no four rows fit even budget 21. Section 658 already excludes (19,39) through 85.
+
+---
+# Why the shared pair costs thirteen
+
+## Reversing the neighbor sums
+
+### 734   The loss that cannot be hidden
+
+Put L = 7 − d in H, and write b(L) = L(L − 1)/2. By §732 the loss R on C is at least 9 + p. By §733 the sum of losses at the neighbors of any vertex is c + 7d − 84 − p ≥ 5 − p − L + b(L).
+
+Sum over C and the other 18 unmarked vertices O. Their total loss is 19 − 2p. In reverse the four marks contribute 12. A double contributes (5 − L)L because two neighbors are marks. A vertex of O contributes 6L − 2b(L), less L if private. Hence
+
+> R + Σ over C of (L² + b(L)) + Σ over privates of L + 3 Σ over O of b(L) ≤ 30 + 9p.
+
+Each blank has L − 3b(L) ≤ 1. The last two terms therefore cost at least 17 − 2p − R. But L² + b(L) ≥ 4L − 3 for integer L. This gives 21 + 4p ≤ 4R − 15 ≤ 13 + 11p, impossible for either p.
+
+### 735   The last two label families
+
+Thus M ≥ 13 at linked sixes. Elsewhere at a six we retain 12. By §728 each six needs f ≥ 7 plus its number of linked sixes. Only sixteen representative graphs survive §716, eight on each of two inventories of weight 180, giving 2,880 labelled graphs. Number the doubles from zero in the displayed orders.
+
+> Family 7    01, 02, 03, 12, 13, 24, 35, 45.
+> Family 9    01, 02, 03, 12, 14, 34, 35, 45.
+
+---
+# Integer certificates for the sixteen graphs
+
+## A small system of edge counts
+
+### 736   Variables and valid inequalities
+
+For mark a and double i write u(a) and h(i) for their private group's and double's respective blank contacts. Write E(a,b) for private edges between groups and X(i,a) for edges from i to group a, zero on its own marks. Impose the following conditions.
+
+* All counts are nonnegative integers. Blank contacts total at most 16 and u ≥ 2, h ≤ 2. The degree sums at each private group and double are 32 and seven. Include all fixed double edges.
+* The independent neighbors of a private vertex use all five other marks by §35. Thus each group has at least four edges to each other row. Likewise a double sees all four other marks. If its double neighbors miss one, the corresponding X is positive.
+* At a double, h + X(i,a) ≤ 4. Two X values there total at most five, or four if the marks are linked, since the linking double can join those private neighbors. Adjacent doubles have at most four contacts combined to each group.
+* E ≥ 3 and at a link i = ab both u(a) + E(a,b) + h(i) and the analogous sum at b are at least eight. Impose §735 on M, adding E, both directions of private contacts to opposite doubles and the fixed double edges.
+
+### 737   Independent doubles
+
+Choose k = 3 or 4 marks. Among the doubles supported on these marks take any nonempty independent set I. Let j count other supported doubles missed by I. Together with the blanks and 4k private vertices missed by I they have cap k + 3 − |I|. For caps zero through seven use the order limits 0,2,5,8,13,17,22,28. Thus the sum of the contacts of I to the blanks and these private groups is at least 4k + 2 + j minus the applicable limit.
+
+---
+# Two triangles of labels
+
+## The last certificate in each branch
+
+### 738   Eight contradictions and eight reductions
+
+Use the row order in contacts132.py. Each certificate in contacts132.json gives nonnegative integer multipliers on inequalities oriented with the variable sum on the left and a lower bound on the right. Their sum has no positive coefficient and has positive right side. This disposes of all eight graphs of family 7 directly.
+
+For family 9 the sixes are 2 and 5. First exclude u(2) + u(5) ≥ 5. Next exclude h(i) = 0 for i = 0,5. Then exclude h(i) ≥ 1 for i = 1,3,6,7. Add each consequence before the next test. This leaves two disjoint triangles of labels on 201 and 534. Write X for the six in each triangle and Y,Z for its partners. The doubles XY and XZ miss the blanks and YZ hits at least one. Also u(X) = 2. On both sixes f = 7, so all inequalities of §715 are equalities by §728 and the five lower bounds of twelve. Hence E(X,Y) = E(X,Z) = 6.
+
+### 739   The blank patterns
+
+The cost of a triangle is its blank contacts on the three private groups and three doubles. Each costs at least seven. Adjacent blanks have just fourteen contacts in all, giving equality on each triangle.
+
+Call a group regular if each blank has one neighbor in it. These neighbors are distinct by §35. For independent blanks, cost seven would require all three groups regular with YZ hitting just one blank. The matrix check below gives no triangle-free product. So both costs are eight. Either all groups are regular and YZ hits both blanks, or one of Y,Z has an extra contact and YZ hits one blank. Permute the groups and blanks to put the extra contact in Z at the second blank. Its two neighbors include or avoid the neighbor of the first blank.
+
+---
+# Excluding the last entry at 132 edges
+
+## A test on seventeen vertices
+
+### 740   The private matrices
+
+For each pair enumerate all four by four binary edge matrices, imposing the two sizes of six from §738 and excluding triangles through blanks. On both groups and the blanks missed by their double exclude independent fives, since adding that double would violate §35. Combine three matrices and exclude triangles across the groups.
+
+Use masks 1,2 for the blank neighborhoods in regular groups. Write h for the mask of blanks adjacent to YZ. After the cost-seven test for independent blanks the counts are as follows.
+
+| Blanks | Z masks | h | Products | Contact tests |
+| Adjacent | 1,2 | 1 | 352 | 212,608 |
+| Independent | 1,2 | 3 | 400 | 57,600 |
+| Independent | 1,3 | 1 | 56 | 33,824 |
+| Independent | 1,6 | 1 | 56 | 33,824 |
+
+In the last two rows h = 2 gives zero products. Each double must hit its opposite group, else the three doubles and the whole group are independent. Try all nonempty opposite contacts totaling at most six including the blank contacts of the doubles, avoiding triangles with the blanks. All 337,856 choices give an independent seven among these seventeen vertices. This exceeds the cap six on three marks.
+
+### 741   The four formal tests
+
+Add the two lower bounds of seven from §740 to §737. The last integer certificate for each graph now gives a contradiction. Thus the sole entry at 132 edges is excluded externally. The 72 certificates use at most 39 rows each with multipliers at most thirteen.
+
+| Edges | In source | With external exclusions |
+| 129 | 167 | 167 |
+| 130 | 78 | 78 |
+| Sparse | 245 | 245 |
+| 131 | 24 | 22 |
+| 132 | 1 | 0 |
+
+The result bound_from_floor117 still assumes all four tests. The short test and the 132-edge test have external exclusions. The long tests at 129–130 and 131 remain open even with these computations. Tranche 93 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds. General Erdős #151 remains open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
