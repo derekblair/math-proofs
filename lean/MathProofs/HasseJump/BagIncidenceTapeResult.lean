@@ -12,9 +12,9 @@ open HasseTreedepth Param Finset BagTree Completion
 variable {d : Question → Bool} {M : CostModel} {b : ℕ → ℕ} {t : Question → ℕ}
 
 theorem write_eq (P : Poset) (m : Saved)
-    (len : (write Fin.val (tree P (current P m) (P.code.N+1) univ ∅)).length =
+    (len : (write Fin.val (Completion.tree P (current P m) (P.code.N+1) univ ∅)).length =
       2*P.code.N+1) :
-    writeTape P m = write Fin.val (tree P (current P m) (P.code.N+1) univ ∅) := by
+    writeTape P m = write Fin.val (Completion.tree P (current P m) (P.code.N+1) univ ∅) := by
   have full : Slices.names P univ = List.range P.code.N := by
     simp [Slices.names,row,listing,List.map_coe_finRange_eq_range]
   have empty : Slices.names P ∅ = [] := by simp [Slices.names,row,listing]
@@ -41,7 +41,7 @@ theorem recover_spec (ok : Correct d) (P : Poset) :
       rw [decide_eq_true low,Bool.cond_true]
     rw [same]
     exact Atoms.bestTape_spec P 1 (eq.ge.trans low)
-  · let T := tree P (current P (result d P).2) (P.code.N+1) univ ∅
+  · let T := Completion.tree P (current P (result d P).2) (P.code.N+1) univ ∅
     obtain ⟨valid,len⟩ := tape_spec P ok (by omega)
     have same : recover d P = ((result d P).1,write Fin.val T) := by
       change (bif decide ((result d P).1 ≤ 1) then Atoms.bestTape P 1

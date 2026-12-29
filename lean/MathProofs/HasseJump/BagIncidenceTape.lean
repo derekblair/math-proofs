@@ -51,11 +51,11 @@ private theorem once (s : State) : (tick P m)^[1] s = tick P m s := rfl
 
 theorem walk (k : ℕ) (bound : k ≤ P.code.N+1)
     (S B : Finset (Fin P.code.N)) (rest : List Job) (out : Tape) :
-    let w := write Fin.val (tree P (current P m) k S B)
+    let w := write Fin.val (Completion.tree P (current P m) k S B)
     (tick P m)^[w.length] (job P k S B :: rest,out) = (rest,w ++ out) := by
   induction k generalizing S B rest out with
   | zero =>
-    simp only [tree,write,List.length_singleton,once,tick_cons,job,
+    simp only [Completion.tree,write,List.length_singleton,once,tick_cons,job,
       visit,lt_self_iff_false,decide_false,Bool.false_and,Bool.false_eq_true,ite_false,clean_eq] <;> rfl
   | succ k ih =>
     have prev : k ≤ P.code.N+1 := Nat.le_of_succ_le bound
@@ -75,18 +75,20 @@ theorem walk (k : ℕ) (bound : k ≤ P.code.N+1)
         let R := job P k (S \ D) B
         let a := (false,names P B)
         have step : tick P m (job P (k+1) S B :: rest,out) = (R :: L :: rest,a :: out) := by
+          have fuel : 0 < k+1 := Nat.succ_pos k
+          have cap : k+1 ≤ P.code.N+1 := bound
           have pos : 0 < (names P V).length := by
             rw [names,List.length_map,row_length]
             exact card_pos.mpr yes
           simp only [tick_cons,job,visit,reg,touch,next,clean_eq,least_eq P V yes,
-            Bool.and_eq_true,decide_eq_true_eq,Nat.succ_pos,bound,nonempty,pos,
+            Bool.and_eq_true,decide_eq_true_eq,fuel,cap,nonempty,pos,
             true_and,ite_true,Nat.add_sub_cancel,difference_eq,
             erase_eq,extend_eq,L,R,a,z]
-        let l := write Fin.val (tree P (current P m) k (D.erase z) (insert z E))
-        let r := write Fin.val (tree P (current P m) k (S \ D) B)
-        have treeEq : write Fin.val (tree P (current P m) (k+1) S B) = l ++ r ++ [a] := by
+        let l := write Fin.val (Completion.tree P (current P m) k (D.erase z) (insert z E))
+        let r := write Fin.val (Completion.tree P (current P m) k (S \ D) B)
+        have treeEq : write Fin.val (Completion.tree P (current P m) (k+1) S B) = l ++ r ++ [a] := by
           have pick : (choices P (current P m) (part P B (tag P B (S.min' ne))) B).Nonempty := yes
-          simp only [tree,dif_pos ne,dif_pos pick,write] <;> rfl
+          simp only [Completion.tree,dif_pos ne,dif_pos pick,write] <;> rfl
         dsimp only
         rw [treeEq,List.length_append,List.length_append,List.length_singleton,
           Function.iterate_succ_apply,step,Function.iterate_add_apply]
@@ -99,13 +101,13 @@ theorem walk (k : ℕ) (bound : k ≤ P.code.N+1)
           rw [names,List.length_map,row_length,card_pos]
           exact yes
         have none : ¬ (choices P (current P m) (part P B (tag P B (S.min' ne))) B).Nonempty := yes
-        simp only [tree,dif_pos ne,dif_neg none]
+        simp only [Completion.tree,dif_pos ne,dif_neg none]
         simp only [write,List.length_singleton,once,tick_cons,job,visit,
           reg,touch,next,decide_eq_false empty,Bool.and_false,Bool.false_eq_true,ite_false,clean_eq] <;> rfl
     · have empty : ¬ 0 < (names P S).length := by
         rw [names,List.length_map,row_length,card_pos]
         exact ne
-      simp only [tree,dif_neg ne]
+      simp only [Completion.tree,dif_neg ne]
       simp only [write,List.length_singleton,once,tick_cons,job,visit,
         decide_eq_false empty,Bool.and_false,Bool.false_and,Bool.false_eq_true,ite_false,clean_eq] <;> rfl
 

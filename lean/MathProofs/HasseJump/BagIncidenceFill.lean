@@ -50,11 +50,11 @@ theorem pending_eq : pending P = (missing P).map (Prod.map Fin.val Fin.val) := b
   rw [Bool.and_eq_true,decide_eq_true_eq,Bool.not_eq_true',Bool.eq_false_iff,ne_eq,
     Pairs.edge_iff,decide_eq_true_eq] <;> exact Iff.rfl
 
-theorem current_nil : current P [] = base P := by
+theorem current_nil : current P [] = Completion.base P := by
   funext x y
   apply propext
   simp only [current,relation,edge,Bool.or_eq_true,Pairs.edge_iff,decide_eq_true_eq,
-    Fin.val_inj,List.any_nil,Bool.false_eq_true,or_false,base]
+    Fin.val_inj,List.any_nil,Bool.false_eq_true,or_false,Completion.base]
 
 theorem current_cons (s : Saved) (p : Fin P.code.N × Fin P.code.N) :
     current P (Prod.map Fin.val Fin.val p :: s) = joinPair (current P s) p := by
@@ -94,7 +94,7 @@ theorem complete_spec (ok : Correct d) (room : 2 ≤ treewidth (HasseAdj P.code.
   let w := treewidth (HasseAdj P.code.rel)
   let ask := fun J : Fin P.code.N → Fin P.code.N → Prop => decide (TreewidthLE J w)
   have dec : Decides ask w := fun _ => decide_eq_true_iff
-  have same : current P (result d P).2 = fill ask (base P) (missing P) := by
+  have same : current P (result d P).2 = fill ask (Completion.base P) (missing P) := by
     change current P (complete d (P,value d P)) = _
     rw [value_eq ok]
     change current P ((bif decide (2 ≤ w) then pending P else []).foldl
@@ -106,7 +106,7 @@ theorem complete_spec (ok : Correct d) (room : 2 ≤ treewidth (HasseAdj P.code.
   exact ⟨fun x y e => inc x y (.inr e),fit,closed⟩
 
 theorem tape_spec (ok : Correct d) (room : 2 ≤ treewidth (HasseAdj P.code.rel)) :
-    let T := tree P (current P (result d P).2) (P.code.N+1) Finset.univ ∅
+    let T := Completion.tree P (current P (result d P).2) (P.code.N+1) Finset.univ ∅
     BagTree.Valid (HasseAdj P.code.rel) T (result d P).1 ∧
       (BagTree.write Fin.val T).length = 2*P.code.N+1 := by
   obtain ⟨inc,fit,closed⟩ := complete_spec P ok room

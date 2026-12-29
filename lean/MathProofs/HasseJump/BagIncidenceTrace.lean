@@ -14,8 +14,8 @@ noncomputable section
 abbrev Request := ℕ × Poset
 
 def record (P : Poset) (d : Oracle) (k : ℕ) : List Request :=
-  ((List.range (min P.code.N k - 1)).map fun i => (i+2,query (base P))) ++
-  ((trials (service d P.code.N k) (base P) (missing P)).map fun J => (k,query J))
+  ((List.range (min P.code.N k - 1)).map fun i => (i+2,query (Completion.base P))) ++
+  ((trials (service d P.code.N k) (Completion.base P) (missing P)).map fun J => (k,query J))
 
 def transcript (P : Poset) (d : Oracle) :=
   if Atoms.least P 1 ≤ 1 then [] else record P d (budget P (service d P.code.N))
@@ -64,7 +64,7 @@ theorem same_report (agree : ∀ q ∈ transcript P d, d q.1 q.2 = d' q.1 q.2) :
     change j < 0+(n+1) at hi
     by_cases lo : 2 ≤ j
     · rw [service,service,if_pos lo,if_pos lo]
-      have m : (j,query (base P)) ∈ record P d k := by
+      have m : (j,query (Completion.base P)) ∈ record P d k := by
         apply List.mem_append.mpr
         refine .inl (List.mem_map.mpr ⟨j-2,List.mem_range.mpr ?_,?_⟩)
         · change j-2 < min n k - 1
@@ -72,7 +72,7 @@ theorem same_report (agree : ∀ q ∈ transcript P d, d q.1 q.2 = d' q.1 q.2) :
         · rw [Nat.sub_add_cancel lo]
       exact agree _ m
     simp [service,lo]
-  have localEq : ∀ J ∈ trials (service d n k) (base P) (missing P),
+  have localEq : ∀ J ∈ trials (service d n k) (Completion.base P) (missing P),
       service d n k J = service d' n k J := by
     intro J m
     by_cases lo : 2 ≤ k

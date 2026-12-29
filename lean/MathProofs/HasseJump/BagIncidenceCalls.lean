@@ -36,11 +36,11 @@ theorem calls {P : Poset} {d : Oracle}
   rcases List.mem_append.mp m with early | later
   · obtain ⟨i,mi,rfl⟩ := List.mem_map.mp early
     have bound : i < min P.code.N w - 1 := List.mem_range.mp mi
-    have fit : TreewidthLE (base P) (w+1) := by
+    have fit : TreewidthLE (Completion.base P) (w+1) := by
       obtain ⟨D⟩ := base_width P
       exact ⟨⟨D.Node,D.finite,D.height,D.forest,D.bag,fun j => Nat.le_succ_of_le (D.small j),
         D.home,D.occurs,D.above,D.connected,D.edge⟩⟩
-    exact fits (base P) fit (i+2) (by omega) (by omega)
+    exact fits (Completion.base P) fit (i+2) (by omega) (by omega)
   obtain ⟨J,mJ,rfl⟩ := List.mem_map.mp later
   have reliable : Reliable (service d P.code.N w) w :=
     fun H fit => usable ok two two le_rfl H fit

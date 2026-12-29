@@ -38,8 +38,10 @@ theorem lower (p : Poset) : 2^residual d p ≤ (directory d p).length + 1 := by
     maxList_mem ne
   obtain ⟨i,hi,e⟩ := List.mem_map.mp m
   apply Nat.le_succ_of_le
-  exact List.single_le_sum (fun _ _ => Nat.zero_le _) _
-    (List.mem_map.mpr ⟨i,hi,congrArg (fun x : ℕ => 2^x) e⟩)
+  have hit : 2^residual d p ∈
+      (List.range p.code.N).map (fun j => 2^(request d (part p j)).code.N) :=
+    List.mem_map.mpr ⟨i,hi,congrArg (fun x : ℕ => (2 : ℕ)^x) e⟩
+  exact List.single_le_sum (fun _ _ => Nat.zero_le _) _ hit
 
 theorem rows_time (M : CostModel) : Within M (fee d) (rows d) := by
   have lim (q : Index) : csize q ≤ fee d q := Nat.le_add_right _ _

@@ -40,20 +40,20 @@ theorem locate (ok : Answers d P.code.N (treewidth (HasseAdj P.code.rel)))
     budget P (service d P.code.N) = treewidth (HasseAdj P.code.rel) := by
   let w := treewidth (HasseAdj P.code.rel)
   let ask := service d P.code.N
-  have fit : TreewidthLE (base P) (w+1) := by
+  have fit : TreewidthLE (Completion.base P) (w+1) := by
     obtain ⟨D⟩ := base_width P
     exact ⟨⟨D.Node,D.finite,D.height,D.forest,D.bag,fun i => Nat.le_succ_of_le (D.small i),
       D.home,D.occurs,D.above,D.connected,D.edge⟩⟩
-  obtain ⟨lo,yes⟩ := seek_spec (fun k => ask k (base P)) (P.code.N+1) 0 w
+  obtain ⟨lo,yes⟩ := seek_spec (fun k => ask k (Completion.base P)) (P.code.N+1) 0 w
     (Nat.zero_le _) (by rw [Nat.zero_add]; exact Nat.le_succ_of_le (Atoms.width_size P))
     ((usable ok two two le_rfl _ fit).mpr (base_width P))
   let k := budget P ask
-  change ask k (base P) = true at yes
+  change ask k (Completion.base P) = true at yes
   have large : 2 ≤ k := by
     by_contra small
     simp [ask,service,small] at yes
   have width := (usable ok two large lo _ fit).mp yes
-  have sub : Inside (HasseAdj P.code.rel) (base P) := fun _ _ e => .inr e
+  have sub : Inside (HasseAdj P.code.rel) (Completion.base P) := fun _ _ e => .inr e
   exact le_antisymm lo (Nat.sInf_le (s := {t | TreewidthLE (HasseAdj P.code.rel) t})
     (restrictWidth sub width))
 
