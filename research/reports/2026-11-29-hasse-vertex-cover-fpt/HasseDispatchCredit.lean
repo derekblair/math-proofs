@@ -32,7 +32,7 @@ theorem Dispatches.bin (checks : Dispatches I n) (le : n ≤ 49) (lt : p < 4*n)
 outcome of the prior prediction test. The latter is still required
 for a positive result, in either schedule. -/
 theorem Dispatches.credit_iff (checks : Dispatches I n) (le : n ≤ 49) (a b : ℕ)
-    (fits : stop ≤ pairedTicks I) (size : count stop xs = some prior)
+    (fits : stop ≤ pairedTicks I) (size : Replay.Batch.Issued.count stop xs = some prior)
     (valid : ∀ r ∈ xs, r.1 ≤ r.2 ∧ r.2 ≤ stop)
     (holes : ∀ k < n, (left k,right k) ∈ gaps stop xs)
     (want : ℕ → ℕ) (predict : ∀ i, Contains (windows n) i → want i = 793) :

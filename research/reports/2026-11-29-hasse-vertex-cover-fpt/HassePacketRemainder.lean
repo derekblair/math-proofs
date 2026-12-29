@@ -24,14 +24,14 @@ theorem ordered (eq : rows.map decode = xs.map (reference I)) (depth : ℕ)
   rw [List.map_map,List.map_map] at spans words
   exact ⟨spans.trans (List.map_id xs),words⟩
 
-def retain (n : ℕ) (rows : List Receipt) := rows.filter fun r => !chosen n r.1
+def retain (n : ℕ) (rows : List Receipt) := rows.filter fun r => !DivisionGaps.chosen n r.1
 
 theorem retain_eq (eq : rows.map decode = (gaps stop xs).map (reference I))
     (le : n ≤ 49) (old : Issued.count stop xs = some prior)
     (valid : ∀ r ∈ xs, r.1 ≤ r.2 ∧ r.2 ≤ stop)
     (holes : ∀ k < n, (left k,right k) ∈ gaps stop xs) :
     (retain n rows).map decode = (gaps stop (xs ++ windows n)).map (reference I) := by
-  have filtered := congrArg (List.filter fun r : (ℕ × ℕ) × List ℕ => !chosen n r.1) eq
+  have filtered := congrArg (List.filter fun r : (ℕ × ℕ) × List ℕ => !DivisionGaps.chosen n r.1) eq
   rw [List.filter_map,List.filter_map] at filtered
   rw [remaining le old valid holes]
   exact filtered

@@ -520,6 +520,8 @@ import HasseDivisionCredit
 import HasseDispatchCredit
 import HasseGapPackets
 import HassePacketRemainder
+import HassePacketTables
+import HasseGapPrediction
 import HasseWidthMatch
 import HasseCubeCoverage
 import HasseAdjacentChecks
@@ -1025,6 +1027,8 @@ open Lean
     `HasseDispatchCredit,
     `HasseGapPackets,
     `HassePacketRemainder,
+    `HassePacketTables,
+    `HasseGapPrediction,
     `HasseWidthMatch,
     `HasseCubeCoverage,
     `HasseAdjacentChecks,
@@ -5406,3 +5410,6 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets.ordered
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets.retain_eq
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets.inspect
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets.tables
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets.correct
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets.complete_iff
