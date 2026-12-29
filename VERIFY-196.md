@@ -4234,6 +4234,23 @@ do
 done
 ```
 
+**Additional boundary check.** At `4ed2c66031` the full numerical probe program independently recovered the same leaf orders and fork maps as the direct cut search on the four larger controls. In total there were 1,322 requests, 1,244 certified triples and 20,918 numerical inputs with a fresh cache at each size. This checks the first guide. The lower bounds and explicit tapes are checked by the tracked local support replay. To repeat the additional comparison in the report directory, run the following with Python assertions enabled.
+
+```python
+from collections import Counter
+from jump_probe_machine_replay import graph, machine
+
+for n in (16, 17, 20, 21):
+    edges = ((0, 1), (1, 3), (0, 2), (4, 2), (4, 3))
+    edges.update((i, i + 1) for i in range(4, n - 1))
+    stats = Counter()
+    leaves, forks = machine(stats)(tuple(graph(n, edges)))
+    assert leaves == list(range(n)) and len(forks) == n - 1
+    print(n, dict(sorted(stats.items())))
+```
+
+The four output lines have SHA-256 `8d9eed6092db6b5e289d1bd4a3e2bd61e96b9f54a78c05d19fb24df6320879d9`. The full source and paper checks also resolved all 91 newly added local Markdown links and matched all ten digests in the table.
+
 **Bakkie handoff.** Use the [fresh build and overlay procedure](#tranche-78-checks) and [local commands](#tranche-64-checks) at the exact pushed head with Lean 4.35.0, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`, `-M49152` and one build per worktree. Save the complete log. Recheck the seven reported modules first and compare diagnostics with the failed snapshot. Run the focused, joint and full audits at `--trust=0 -DwarningAsError=true` and the fresh kernel replay with `leanchecker --fresh -v`. Require no proof placeholders, no project axioms and dependencies only on `propext`, `Classical.choice` and `Quot.sound`.
 
 1. For the focused audit inspect `Coded.value_time`, `result_time`, `Writer.walk`, `recover_spec`, `recover_time`, `joint_spec` and `joint_time`. Check the empty tape case and the asymmetric incidence cell.
