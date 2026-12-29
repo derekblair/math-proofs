@@ -6008,9 +6008,15 @@ the spent prefix. Pass this very head to the allocator.
 Fork the $q$ vertex marks, using one copy as fuel. Terminate
 the other copy with a zero as above. In each positive pass
 consume one fuel mark, halve the unary word and push its
-parity bit. When the quotient is zero, discard unused fuel.
-With $k$ fuel marks and $n\le k$ remaining ones, the grouped
-charge $M(k,n)$ satisfies
+parity bit. Read one mark at a time for three units, including
+the read of the stop. On the second mark of each pair, enter
+a write state and push one quotient mark for two units. The
+stop leaves the suffix untouched. Starting with the quotient
+stop already in place, the extent of the two heads grows by
+at most $\lfloor n/2\rfloor$ during a pass on $n$ ones. Only
+a write can grow the extent. When the quotient is zero,
+discard unused fuel. With $k$ fuel marks and $n\le k$
+remaining ones, the charge $M(k,n)$ satisfies
 \[
  \begin{aligned}
  M(k,0)&=3k+4,\\
@@ -6248,7 +6254,8 @@ The retained-table observation still takes supplied tables.
 The direct execution still assumes typed dimensions, the
 two marker sources, fixed register layouts and grouped
 bank circuits. Generating the markers from an external
-encoding, implementing the label stack, endpoint lists,
+encoding, routing the successive quotient tapes,
+implementing the label stack, endpoint lists,
 other typed field decoding and trial operations, and
 accounting for their storage remain open. The writer
 observes input pops during collection.
@@ -6797,7 +6804,9 @@ clock and two turns gave the same answers and probes with
 8,957 setup units across the nine builds.
 
 A marker replay checked 17,577 prefix placements and splits
-and 267 counts through 2,049. The direct preorder pass matched
+and 267 counts through 2,049. A separate halving replay
+followed 540,891 reads and 228,228 writes on 57,411 inputs,
+including 57,156 with stale cells. The direct preorder pass matched
 the translator on 166 trees and checked 1,023 address buses.
 In 1,944 further cases it visited 42,282 nodes with 7,290
 joins and up to eight pending siblings. All 2,673 nested saves
@@ -6812,8 +6821,9 @@ and gates used 22,316 units through the final turn. Adding
 gives 24,874 setup units and 8,065,438,894 overall. On the
 nine named builds the corresponding sum was
 $10{,}301+1{,}238+387=11{,}926$. The four heads peaked at
-388 and 222 cells respectively. Both walks again agreed
-with enumeration. These comparisons share the earlier
+388 and 222 cells respectively. Including sources, split,
+registers and endpoint clock gave maximum sums of 1,001
+and 599 cells. Both walks again agreed with enumeration. These comparisons share the earlier
 circuits and interpreter.
 
 A separate integer polynomial check expanded the group bounds,

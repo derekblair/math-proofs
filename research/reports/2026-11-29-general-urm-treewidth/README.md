@@ -2557,8 +2557,14 @@ vertices. Let $b=t+1$ and $v=\lfloor\log_2 q\rfloor+1$, with
 $v=1$ at zero. [Prepend](URMDirectSourceTag.lean) a stop
 and the $t$ marks, then split. The original bits return
 with free length $h=\max(f,b)$. [Fork and halve](URMDirectSourceBinary.lean)
-the vertex marks, keeping one copy for fuel. Turn the parity
-bits into the little-endian word, with a single zero at zero.
+the vertex marks, keeping one copy for fuel. In each
+[halving pass](URMDirectSourceHalf.lean) charge three per read
+through the stop and two per quotient mark, written just
+after each pair. The [interior extent](URMDirectSourceHalfSpace.lean)
+of the two heads grows by at most $\lfloor n/2\rfloor$ on
+$n$ ones, starting with the quotient stop in place. Turn the
+parity bits into the little-endian word, with a single zero
+at zero.
 [Both sources](URMDirectSource.lean) cost at most $64(t+q+1)$.
 Their [sampled space](URMDirectSourceSpace.lean) fits
 $L+f+2t+11q+5$.
@@ -2658,9 +2664,9 @@ The full bit-time proof remains **written only**. These estimates
 cover the specified heads. Global peak storage remains open.
 The storage observer uses supplied tables. Direct production
 assumes marker heads and typed dimensions and layouts. Deriving
-those markers from an external encoding, implementing the grouped
-halving, bank decoding, comparisons and switches, and scheduling
-their wires remain open. Typed label stacks, other field decoding,
+those markers from an external encoding, routing the successive
+quotient tapes, implementing the grouped bank decoder, comparisons
+and switches, and scheduling their wires remain open. Typed label stacks, other field decoding,
 endpoint lists and trial continuations remain. The estimates omit
 parts of frame transfers,
 guard and filter scratch, the interior of the plain pile
@@ -2723,7 +2729,10 @@ answers and exclusion probes unchanged.
 The [marker replay](urm-source-audit.py) compared 17,577
 prefix placements and splits, including 17,298 with stale
 cells. It checked 267 counts through 2,049 in 1,907 halving
-passes. The [four-head replay](urm-preorder-audit.py) checked
+passes. The [halving replay](urm-halving-audit.py) checked
+57,411 passes including 57,156 with stale cells. It followed
+540,891 reads and 228,228 writes, reusing 110,298 cells.
+The [four-head replay](urm-preorder-audit.py) checked
 1,023 address buses and 166 normalized trees. A further
 1,944 cases covered 7,290 joins with up to eight pending
 siblings. All 2,673 nested saves in this set changed the
@@ -2735,7 +2744,9 @@ delivery, including 6,526 for the active bank, plus 1,997 for
 the sources and 561 for the clock. Replacing the earlier
 19,019 by 24,874 gives 8,065,438,894 overall. On nine named
 builds setup became $10{,}301+1{,}238+387=11{,}926$. The
-four heads peaked at 388 and 222 cells respectively. Eleven
+four heads peaked at 388 and 222 cells respectively. The
+largest sums including sources, split, registers and clock
+were 1,001 and 599 cells. Eleven
 rank and unrank round trips, 40 exclusion probes and four
 rejections agreed with enumeration. These finite comparisons
 share the earlier Python circuits and interpreter.

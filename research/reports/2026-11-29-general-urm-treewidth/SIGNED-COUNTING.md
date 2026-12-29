@@ -4607,12 +4607,18 @@ becomes $h=b+\max(f-b,0)=\max(f,b)$ after the split.
 Fork the vertex marks, saving one copy for fuel. Put a stop
 after the other copy. With $n$ ones and $k\ge n$ fuel marks,
 the [binary conversion](URMDirectSourceBinary.lean) costs
+$M(k,0)=3k+4$ at zero. For $n>0$ it costs
 $$
-M(k,0)=3k+4,\qquad
-M(k,n)=3(n+1)+2\lfloor n/2\rfloor+10+M(k-1,\lfloor n/2\rfloor)
+M(k,n)=3(n+1)+2\lfloor n/2\rfloor+10+M(k-1,\lfloor n/2\rfloor).
 $$
-in the positive case for the second equation. Consume one
-fuel mark at each halving and push the parity bit. Discard
+The [halver](URMDirectSourceHalf.lean) takes one mark at a
+time for three units per read through the stop. On the second
+mark of each pair it enters a separate write state and pushes
+one quotient mark for two units. It returns the parity bit
+and leaves the suffix untouched. With the new stop already in
+place, the [two heads](URMDirectSourceHalfSpace.lean) grow by
+at most $\lfloor n/2\rfloor$ even at intermediate steps.
+Consume one fuel mark at each halving and push the parity bit. Discard
 the unused fuel. Induction gives $M(k,n)\le3k+20n+4$. At
 zero seed a false bit for $\sigma=3$, otherwise $\sigma=1$.
 A reversal produces the count in little-endian order. Together
@@ -4690,8 +4696,9 @@ including a separate $F_0$ for dirty writer heads.
 
 The sweep still uses supplied tables. Direct production assumes
 typed dimensions and layouts and two marker sources. Generating
-them from an external encoding, implementing grouped halving,
-decoders, bank comparisons and switches, scheduling their wires,
+them from an external encoding, routing successive quotient
+tapes, implementing grouped decoders, bank comparisons and
+switches, scheduling their wires,
 typed labels and their stack, other slot and word decoding,
 endpoint lists, trial continuations and some copy routing remain
 open. Global peak storage still needs
@@ -4813,7 +4820,11 @@ builds. The 140 interpreter transitions belong to 26 requests.
 The [source replay](urm-source-audit.py) exercised 17,577
 prefix placements and splits with 58,218 overwrites. For 267
 counts through 2,049 it took 1,907 halving passes and 46,654
-pushes for 1,519,256 units. The [one-turn comparison](urm-preorder-audit.py)
+pushes for 1,519,256 units. The [halving check](urm-halving-audit.py)
+compared the remaining suffix, both free sides, parity, cost
+and extent on 57,411 inputs. The 540,891 reads and 228,228
+writes included 110,298 overwrites.
+The [one-turn comparison](urm-preorder-audit.py)
 checked 1,023 buses and 166 normalized trees with 2,188 nodes
 for 690,120 units. In 1,944 further cases it visited 42,282
 nodes with 7,290 joins and saved 71,280 bits. Each of 2,673
@@ -4833,14 +4844,15 @@ the formula, including all 1,728 cases with initial stale cells.
 | Setup units | 24,874 | 11,926 |
 | Peak cells on the four heads | 388 | 222 |
 | Maximum with the clock sample added | 400 | 234 |
+| Largest sum including sources, split, registers and clock | 1,001 | 599 |
 
 Replacing the two-turn setup in the first table by 24,874
 gives 8,065,438,894 units on the 13 fixtures. On the nine
 builds the 624 expanded steps reproduced the 156 dispatches.
 The description and program lengths, answers, probes and
 rejections agreed again. These checks reuse earlier circuits
-and the interpreter. The two peak rows omit register allowances
-and other storage.
+and the interpreter. The last row sums separate observations.
+It counts the input at three pauses and excludes other storage.
 
 The [head replay](urm-reload-audit.py) exercised 5,760 synthetic
 forks and 66,382 producer forks on 570 sources. The latter used
