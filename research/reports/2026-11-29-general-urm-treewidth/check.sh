@@ -1186,8 +1186,11 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMReverseBankPauses \
         URMReverseBankPeak \
         URMTagClock \
+        URMTagClockAdder \
         URMTagClockRow \
         URMTagClockRows \
+        URMTagClockInput \
+        URMTagClockLink \
         URMHeaderScan \
         URMHeaderPairs \
         URMHeaderPairPeak \
@@ -1197,6 +1200,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMHeaderEdgeLink \
         URMHeaderEdgePrice \
         URMHeaderBankLink \
+        URMHeaderTagLink \
         URMDirectSettlement \
         URMDirectSettlementPause \
         URMDirectSettlementDrive \

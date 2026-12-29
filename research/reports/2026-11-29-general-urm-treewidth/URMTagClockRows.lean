@@ -46,8 +46,7 @@ theorem meter_eq (d q H : ℕ) :
 theorem generate_eq (q : ℕ) (fit : q < 2^d) :
     rows (digits d q) (digits d 0) [] (3*d) =
       ((words (pairTags d q).value).reverse,2*(count q*(d+d))+q*(5*d)+excess d q (count q)) := by
-  rw [rows_eq q fit,List.append_nil,meter_eq]
-  rfl
+  rw [rows_eq q fit,List.append_nil,meter_eq] <;> rfl
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.EdgeTape.TagClock
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.EdgeTape.TagClock.packed_cons
