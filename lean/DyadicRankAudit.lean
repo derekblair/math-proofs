@@ -7391,6 +7391,57 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredStream.routing_le
 #print axioms DyadicRank.StoredStream.bill_bound
 #print axioms DyadicRank.StoredStream.deliver
+#print axioms DyadicRank.StoredHead.write_spec
+#print axioms DyadicRank.StoredHead.restore_spec
+#print axioms DyadicRank.StoredHead.preserve
+#print axioms DyadicRank.StoredHead.lay_spec
+#print axioms DyadicRank.StoredHead.Points.read
+#print axioms DyadicRank.StoredHead.Points.move
+#print axioms DyadicRank.StoredHead.Ready.next
+#print axioms DyadicRank.StoredHead.Ready.test_eq
+#print axioms DyadicRank.StoredHead.Ready.traffic_eq
+#print axioms DyadicRank.StoredHead.Ready.heads_eq
+#print axioms DyadicRank.StoredHead.Ready.peel_eq
+#print axioms DyadicRank.StoredHead.transit_spec
+#print axioms DyadicRank.StoredHead.unfold_sweep
+#print axioms DyadicRank.StoredHead.unfold_buffered
+#print axioms DyadicRank.StoredHead.buffered_eq
+#print axioms DyadicRank.StoredHead.sweep_spec
+#print axioms DyadicRank.StoredHead.cells_eq
+#print axioms DyadicRank.StoredHead.cells_le
+#print axioms DyadicRank.StoredHead.slots_le
+#print axioms DyadicRank.StoredHead.packets
+#print axioms DyadicRank.StoredHead.scratch_fit
+#print axioms DyadicRank.StoredHead.staged_eq
+#print axioms DyadicRank.StoredHead.staged_spec
+#print axioms DyadicRank.StoredHead.run_spec
+#print axioms DyadicRank.StoredHead.arithmetic
+#print axioms DyadicRank.StoredHead.pool_space
+#print axioms DyadicRank.StoredHead.batch_spec
+#print axioms DyadicRank.StoredHead.keep_eq
+#print axioms DyadicRank.StoredHead.tree_eq
+#print axioms DyadicRank.StoredHead.series_spec
+#print axioms DyadicRank.StoredHead.cut_le
+#print axioms DyadicRank.StoredHead.pass_le
+#print axioms DyadicRank.StoredHead.rounds_le
+#print axioms DyadicRank.StoredHead.precision_fit
+#print axioms DyadicRank.StoredHead.power_fit
+#print axioms DyadicRank.StoredHead.decideBody_eq
+#print axioms DyadicRank.StoredHead.project_eq
+#print axioms DyadicRank.StoredHead.factors_eq
+#print axioms DyadicRank.StoredHead.count_le
+#print axioms DyadicRank.StoredHead.rectangle_eq
+#print axioms DyadicRank.StoredHead.compile_eq
+#print axioms DyadicRank.StoredHead.build_eq
+#print axioms DyadicRank.StoredHead.builder_eq
+#print axioms DyadicRank.StoredHead.enlarged
+#print axioms DyadicRank.StoredHead.family_eq
+#print axioms DyadicRank.StoredHead.bill_bound
+#print axioms DyadicRank.StoredHead.controls_eq
+#print axioms DyadicRank.StoredHead.choices_le
+#print axioms DyadicRank.StoredHead.tests_eq
+#print axioms DyadicRank.StoredHead.generation_bound
+#print axioms DyadicRank.StoredHead.deliver
 
 open Lean
 
@@ -7413,7 +7464,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 1766 && checked > 0 do
+  unless modules == 1796 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

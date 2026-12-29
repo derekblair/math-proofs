@@ -27,8 +27,12 @@ theorem batch_spec (hd : capacity N ≤ d.size) (b : ℕ) (xs ys : List (Fin n))
     funext i
     exact (StoredStream.panel_keys N xs ys i.val).trans
       (StoredStream.prepared N xs.toFinset ys.toFinset u i)
+  have hi : Fintype.card u ≤ n := by
+    rw [Fintype.card_coe]
+    exact (Finset.card_le_univ u).trans ((Fintype.card_coe xs.toFinset).le.trans
+      ((Finset.card_le_univ xs.toFinset).trans (Fintype.card_fin n).le))
   have hc := pool_space N xs.toFinset ys.toFinset u
-  obtain ⟨he,hw,ht⟩ := run_spec b q R (hc.trans hd) (hc.trans_lt (lt_two_pow _))
+  obtain ⟨he,hw,ht⟩ := run_spec b q R hi (hc.trans hd) (hc.trans_lt (lt_two_pow _))
   dsimp only [batch]
   rw [hl,StoredStream.transcript_eq]
   exact ⟨he,hw.size,ht⟩

@@ -1,7 +1,7 @@
 """Test addressed key rows, then use them for every signed collision leaf.
 
-Run with python3 -B. The only input to the merge is a bit bank, a table
-of absolute cursors and the host order. The oracle reads the original rows.
+Run with python3 -B. Save and reload the absolute cursors in a second
+slice before each poll. The oracle reads the original rows.
 """
 from collections import Counter
 from itertools import product
@@ -24,6 +24,35 @@ class Bank:
         self.read = self.stamp + self.w
         self.limit = self.stamp + depth(n) + self.read
         self.cost = 0
+        self.scratch = None
+
+    def cursor_bank(self, count):
+        # Use the full address width, allocating just the touched prefix
+        # on the synthetic large hosts. The signed test uses the full bank.
+        slots = max(count, self.n)
+        required = slots*(self.width+1)
+        used = (slots if slots <= 1000 else count)*(self.width+1)
+        if self.scratch is None:
+            self.scratch = Bank(1 << self.width, used, Random(182107+slots),
+                                required.bit_length()-used.bit_length())
+        assert count*self.scratch.w <= len(self.scratch.bits)
+        # A shorter synthetic batch can reuse an oversized scratch address.
+        assert self.scratch.width >= required.bit_length()
+        return self.scratch
+
+    def transit(self, ptrs):
+        pos = 0
+        tail = self.bits[len(ptrs)*self.w:]
+        for x in ptrs:
+            assert 0 <= x < self.n
+            pos = self.transfer(pos, x)
+        assert pos == len(ptrs)*self.w and tail == self.bits[pos:]
+        pos, restored = 0, []
+        for _ in ptrs:
+            x, pos = self.transfer(pos)
+            restored.append(x)
+        assert restored == ptrs
+        return restored
 
     def add(self, a, b):
         val, cols = adc(self.width, a, b)
@@ -63,6 +92,8 @@ class Bank:
 
     def merge(self, ptrs, stats):
         h = depth(self.n)
+        buf = self.cursor_bank(len(ptrs))
+        buf.cost = 0
         cols = reads = stops = 0
         events = []
 
@@ -73,6 +104,7 @@ class Bank:
             return z >= 1 << h
 
         for _ in range(self.n):
+            ptrs[:] = buf.transit(ptrs)
             cache = [self.transfer(pos) for pos in ptrs]
             reads += len(cache)
             winner = None
@@ -92,7 +124,8 @@ class Bank:
             assert hits
             events.append((winner, hits))
         assert reads == len(ptrs)*min(self.n, len(events)+1)
-        stats.update(reads=reads, stops=stops, id_columns=cols, packets=len(events))
+        assert buf.cost == reads*(buf.stamp+buf.read)
+        stats.update(pointer_traffic=buf.cost, reads=reads, stops=stops, id_columns=cols, packets=len(events))
         return events, reads, cols
 
     def check(self, base, rows, stats):
@@ -116,9 +149,12 @@ class Bank:
         assert max(cells, reads) <= d*(m+1) <= d*d+2*d*m <= fee
         assert cols <= 2*d*m*depth(self.n)
         assert self.cost == cells*self.stamp + reads*self.read
-        assert self.cost+cols <= (d*d+2*d*m)*self.limit
+        buf = self.scratch
+        spent = self.cost+cols+buf.cost
+        reserve = (d*d+2*d*m)*(self.limit+buf.stamp+buf.read)
+        assert spent <= reserve
         stats.update(batches=1, cells=cells, traffic=self.cost, exact_end=end == len(old),
-                     spent=self.cost+cols, reserve=(d*d+2*d*m)*self.limit,
+                     spent=spent, reserve=reserve,
                      empty_rows=sum(not row for row in rows))
         return events
 
@@ -162,7 +198,9 @@ def signed():
     with patch.object(panels, 'route', route), patch.object(stream, 'checked', checked):
         panels.main()
     assert len(banks) == 1 and stats['batches'] and stats['packets']
-    print('Reused signed bank', dict(stats, bits=len(banks[0].bits), width=banks[0].width))
+    bank = banks[0]
+    print('Reused signed banks', dict(stats, bits=len(bank.bits), width=bank.width,
+                                      scratch=len(bank.scratch.bits), address=bank.scratch.width))
 
 
 if __name__ == '__main__':
