@@ -4164,7 +4164,7 @@ done
 |---|---|
 | `AnnotationBase:79` | Checked the direct constructor inequality in `Verifier.base_join`. |
 | `CliqueClauses:23,31,79` | Checked the pair decomposition, adjacency arguments and explicit membership types. Inspect `mem_clauses`, `clauses_iff`, `pts_toFormula` and `cliques_mem`. |
-| `CountSchedule:81` | The fork expands only the immediate child tables. Added an explicit pair of queries for `Builder.assembleFor_spec`. |
+| `CountSchedule:81` | The fork expands only the immediate child tables. Added the missing `#check` alongside the existing `#print axioms` for `Builder.assembleFor_spec`. |
 | `SlotBinary:116,137` | Split the service bound from the expression-specific instantiation. `Machine.service_time` uses the short-answer hypothesis, explicit cursor parameters and the separate scan bound. `indexed_time` specializes it. |
 | `AnchorQuery:63` | Checked the two cardinality transports through `query_spec`. |
 | `OrientFrames:18–98` | Checked the coded order namespace and the Boolean conjunction eliminator. All five `Displays` endpoints now have both commands, including `transform`, `paint` and `faces_eq`. |
@@ -4194,10 +4194,11 @@ The [audit preflight](research/reports/2026-11-29-hasse-jump-treewidth/check_jum
 | `0256218ada`, `3f050c9b95`, `b3bd81c0da`, `8f079be776` | Local support search, cutoff and strict separation of list writers |
 | `3529075b5e`, `704aae97cf`, `f46d059757` | Binder, namespace and proof argument corrections |
 | `17c2fdf795`, `6da4d75955`, `3de0abdf98` | Paper, proof map, READMEs and coverage of the failed snapshot |
+| `8ff9207b8f`, `0f911eb768` | Regression record and direct replay of all 786 earlier five-name losses |
 
 ### Tranche 83 checks
 
-**UNVERIFIED.** The source and paper checkpoint is `3de0abdf9833102719f1ab961f7c3365b0292140`. At initial preflight nibbles had 32,386,536 KiB physical and 14,669,280 KiB available. The required `-M24576` exceeds the half-RAM ceiling and the available memory also falls short of the cap plus 4 GiB reserve. No Lean, Lake, kernel replay or PDF build ran here. No smaller cap was used. Tranche 21 remains the last completed library audit.
+**UNVERIFIED.** The Lean and preflight checkpoint is `3de0abdf9833102719f1ab961f7c3365b0292140`. The expanded replay and TeX checkpoint is `0f911eb7682d14a2ffb48c372c10f77ce6151c7e`. At initial preflight nibbles had 32,386,536 KiB physical and 14,669,280 KiB available. The required `-M24576` exceeds the half-RAM ceiling and the available memory also falls short of the cap plus 4 GiB reserve. No Lean, Lake, kernel replay or PDF build ran here. No smaller cap was used. Tranche 21 remains the last completed library audit.
 
 | Audit | Static imports | Queued commands |
 |---|---|---|
@@ -4207,7 +4208,7 @@ The [audit preflight](research/reports/2026-11-29-hasse-jump-treewidth/check_jum
 
 **Static evidence.** Both offline preflights passed. The pinned #194 object `69bc78a14908875dd53dc451f8cad5d2f47aa4e8` matched all 43 shared sources, toolchain, Lake file and manifest. The walk found 1,207 distinct sources including the roots with balanced delimiters, no cycles and zero forbidden markers outside masked comments and strings. For each of 226 public names in 25 new library modules and five in the joint proof, checked the import and paired commands in every applicable audit. The TeX check found 248 unique labels and resolved 515 references with balanced environments and delimiters. No command counts here are results of executing Lean.
 
-**Finite checks.** All six new scripts passed with Python 3.12.3 and assertions enabled. The [replay table](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-83-replays) gives the domains and counts. In particular, 26,288,712 incidence cells, 1,136 stack tapes, 139,063 small-order star deletions and 29,854 acyclic cross graphs were checked. The palette replay compared 486 unrestricted minima through four vertices. The boundary controls use explicit tapes and lower bounds on a five-name restriction. They return four colours where three suffice at 17 and 21 names for the respective cutoffs.
+**Finite checks.** All six new scripts passed with Python 3.12.3 and assertions enabled. The [replay table](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-83-replays) gives the domains and counts. In particular, 26,288,712 incidence cells, 1,136 stack tapes, 139,063 small-order star deletions and 29,854 acyclic cross graphs were checked. The palette replay compared 486 unrestricted minima through four vertices. The expanded replay visited all 4,231 five-name orders. It reproduced the 622 directed and 164 undirected combined-guide losses, checked an optimal tape for each and found 448 forest repairs and 338 quotient repairs. The boundary controls use explicit tapes and lower bounds on a five-name restriction. They return four colours where three suffice at 17 and 21 names for the respective cutoffs.
 
 **Regression.** All 120 mathematical scripts from `978dbe13c11a` passed on nibbles between 06:22:47 and 07:00:32 UTC on 29 December 2026. Three low-priority workers ran the scripts with assertions enabled. Each script matched its fetched blob before and after its run. The log has one start and one pass per original filename, zero failures and SHA-256 `56cdcc94323edd1932032a81bd70c80b6f08d4e1bb2931c1d92033f518101002`. The six new files were exercised separately, giving 126 passing mathematical scripts in all.
 
@@ -4215,13 +4216,13 @@ The [audit preflight](research/reports/2026-11-29-hasse-jump-treewidth/check_jum
 |---|---|
 | [jump_hidden_pairs_replay.py](research/reports/2026-11-29-hasse-jump-treewidth/jump_hidden_pairs_replay.py) | `2e7098868e742998eafd69d8d79eaf09f0f2b89ff79d8fa5ee45c2072f442eb3` |
 | [jump_intrinsic_stars_replay.py](research/reports/2026-11-29-hasse-jump-treewidth/jump_intrinsic_stars_replay.py) | `9bfc174b9bdc3d0b02b4ed36c987ccb3b9db282bdd4b06538368995b7b0cedc0` |
-| [jump_local_supports_replay.py](research/reports/2026-11-29-hasse-jump-treewidth/jump_local_supports_replay.py) | `9818474b696cefd1474399396e84779cca58bfbe6650e5490caaf053c2e38a6a` |
+| [jump_local_supports_replay.py](research/reports/2026-11-29-hasse-jump-treewidth/jump_local_supports_replay.py) | `0ea15f38d4f1150c238b86fe1911a5512ba753a1fa76ba26484290b0adfd4d87` |
 | [jump_width_fill_replay.py](research/reports/2026-11-29-hasse-jump-treewidth/jump_width_fill_replay.py) | `d02e5ef7a405c7657d1baf31ebb3e672e66372bc5724f45d2f18d9a8bf755360` |
 | [jump_width_machine_replay.py](research/reports/2026-11-29-hasse-jump-treewidth/jump_width_machine_replay.py) | `85addb773a2c63a9e3adf3518616ef46d16f42a6c4801cb5da766d11fdd8010c` |
 | [jump_width_tape_replay.py](research/reports/2026-11-29-hasse-jump-treewidth/jump_width_tape_replay.py) | `2ad648bf1fe05a46a25701fcbdfd825625086d19f1776a0cc923226b9967fad0` |
 | [check_jump_star.py](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_star.py) | `2d45f853f8c896b8efc9d7ca51a37096225a0b1ecd6ba1965d42218cb374ee5e` |
 | [check_jump_audits.py](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_audits.py) | `51b40d29bcbbfd2e4bc487ead298fab73e619baa7045785280cd5124ba95645f` |
-| [paper.tex](preprints/hasse-jump-treewidth/paper.tex) | `79ec429dcca0831231a5004947cdd6f2ac1524e180668cc6fd1d77e5cb1be7b1` |
+| [paper.tex](preprints/hasse-jump-treewidth/paper.tex) | `bbb4a2c7e666fe563102ed88a6ecd6688b3de77e383cc3f5c337fe426b618260` |
 | [paper.pdf](preprints/hasse-jump-treewidth/paper.pdf) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 For the finite and offline checks, run from the [report directory](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-83-replays) with the pinned companion object present in local Git and assertions enabled.
