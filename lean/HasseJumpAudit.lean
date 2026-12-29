@@ -15785,6 +15785,8 @@ private def emptyOrderIn : OrderIn :=
 #print axioms HasseJump.Frontier.Exact.Completion.output
 #check HasseJump.Frontier.Exact.Completion.budget_eq
 #print axioms HasseJump.Frontier.Exact.Completion.budget_eq
+#check HasseJump.Frontier.Exact.Completion.output_at
+#print axioms HasseJump.Frontier.Exact.Completion.output_at
 #check HasseJump.Frontier.Exact.Completion.output_spec
 #print axioms HasseJump.Frontier.Exact.Completion.output_spec
 
@@ -15952,6 +15954,60 @@ end CompressionAudit
 #check HasseJump.PairProjection.width
 #print axioms HasseJump.PairProjection.width
 
+#check HasseJump.Frontier.Exact.Completion.trial
+#print axioms HasseJump.Frontier.Exact.Completion.trial
+#check HasseJump.Frontier.Exact.Completion.Reliable
+#print axioms HasseJump.Frontier.Exact.Completion.Reliable
+#check HasseJump.Frontier.Exact.Completion.limited
+#print axioms HasseJump.Frontier.Exact.Completion.limited
+#check HasseJump.Frontier.Exact.Incidence.number
+#print axioms HasseJump.Frontier.Exact.Incidence.number
+#check HasseJump.Frontier.Exact.Incidence.matrix
+#print axioms HasseJump.Frontier.Exact.Incidence.matrix
+#check HasseJump.Frontier.Exact.Incidence.read
+#print axioms HasseJump.Frontier.Exact.Incidence.read
+#check HasseJump.Frontier.Exact.Incidence.query
+#print axioms HasseJump.Frontier.Exact.Incidence.query
+#check HasseJump.Frontier.Exact.Incidence.size
+#print axioms HasseJump.Frontier.Exact.Incidence.size
+#check HasseJump.Frontier.Exact.Incidence.short
+#print axioms HasseJump.Frontier.Exact.Incidence.short
+#check HasseJump.Frontier.Exact.Incidence.query_iff
+#print axioms HasseJump.Frontier.Exact.Incidence.query_iff
+#check HasseJump.Frontier.Exact.Incidence.Oracle
+#print axioms HasseJump.Frontier.Exact.Incidence.Oracle
+#check HasseJump.Frontier.Exact.Incidence.service
+#print axioms HasseJump.Frontier.Exact.Incidence.service
+#check HasseJump.Frontier.Exact.Incidence.solve
+#print axioms HasseJump.Frontier.Exact.Incidence.solve
+#check HasseJump.Frontier.Exact.Incidence.Answers
+#print axioms HasseJump.Frontier.Exact.Incidence.Answers
+#check HasseJump.Frontier.Exact.Incidence.usable
+#print axioms HasseJump.Frontier.Exact.Incidence.usable
+#check HasseJump.Frontier.Exact.Incidence.locate
+#print axioms HasseJump.Frontier.Exact.Incidence.locate
+#check HasseJump.Frontier.Exact.Incidence.solve_spec
+#print axioms HasseJump.Frontier.Exact.Incidence.solve_spec
+
+#check HasseJump.Frontier.Exact.Incidence.decision
+#print axioms HasseJump.Frontier.Exact.Incidence.decision
+#check HasseJump.Frontier.Exact.Incidence.answers
+#print axioms HasseJump.Frontier.Exact.Incidence.answers
+section WidthDecisionAudit
+open HasseJump HasseTreedepth Param HasseJump.Frontier.Exact.Incidence
+open HasseJump.Frontier.Transfer.Traversal
+
+example (P : Poset) (d : Oracle) (ok : Answers d P.code.N (treewidth (HasseAdj P.code.rel))) :
+    verdict P (solve P d) = (true,true) := (solve_spec (P := P) ok).1
+
+example (P : Poset) :
+    (solve P decision).2.2.1 = treewidth (HasseAdj P.code.rel) := (example_report P).2.1
+
+end WidthDecisionAudit
+
+#check HasseJump.Frontier.Exact.Incidence.example_report
+#print axioms HasseJump.Frontier.Exact.Incidence.example_report
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -15974,5 +16030,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1089 || decls == 0 then throwError "Expected 1089 project modules, found {mods}"
+  if mods != 1093 || decls == 0 then throwError "Expected 1093 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

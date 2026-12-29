@@ -962,3 +962,7 @@ import MathProofs.HasseJump.PairProjectionReduction
 import MathProofs.HasseJump.WidthContraction
 import MathProofs.HasseJump.BagIncidence
 import MathProofs.HasseJump.PairProjectionWidth
+import MathProofs.HasseJump.BagCompletionTrial
+import MathProofs.HasseJump.BagIncidenceCode
+import MathProofs.HasseJump.BagIncidenceReport
+import MathProofs.HasseJump.BagIncidenceExample

@@ -1,3 +1,4 @@
+import MathProofs.HasseJump.BagCompletionTrial
 import MathProofs.HasseJump.BagCompletionTape
 
 /-! # From width decisions to a single minimum-width report
@@ -66,7 +67,8 @@ theorem budget_eq (ok : ∀ k ≤ treewidth (HasseAdj P.code.rel), Decides (ask 
   exact le_antisymm lo (Nat.sInf_le (s := {t | TreewidthLE (HasseAdj P.code.rel) t})
     (restrictWidth sub ((ok _ lo _).mp yes)))
 
-theorem output_spec (ok : ∀ k ≤ treewidth (HasseAdj P.code.rel), Decides (ask k) k) :
+theorem output_at (eq : budget P ask = treewidth (HasseAdj P.code.rel))
+    (final : Reliable (ask (budget P ask)) (budget P ask)) :
     let s := output P ask
     verdict P s = (true,true) ∧ s.1 = jumpResult P ∧
       s.2.2.1 = treewidth (HasseAdj P.code.rel) ∧ s.2.2.2.length = 2*P.code.N+1 ∧
@@ -74,9 +76,9 @@ theorem output_spec (ok : ∀ k ≤ treewidth (HasseAdj P.code.rel), Decides (as
   let k := budget P ask
   let H := fill (ask k) (base P) (missing P)
   let T := tree P H (P.code.N+1) univ ∅
-  have eq : k = treewidth (HasseAdj P.code.rel) := budget_eq ok
+  change k = treewidth (HasseAdj P.code.rel) at eq
   have good : TreewidthLE (base P) k := by rw [eq]; exact base_width P
-  obtain ⟨inc,fit,closed⟩ := fill_spec (ok k eq.le) good (missing P) (covers P)
+  obtain ⟨inc,fit,closed⟩ := limited final good (missing P) (covers P)
   have sub : Inside (HasseAdj P.code.rel) H := fun x y e => inc x y (.inr e)
   obtain ⟨valid,len⟩ := extract (P := P) (H := H) sub fit closed
   have le : width (write Fin.val T) ≤ k := (BagTree.width_le Fin.val T k).mpr valid.small
@@ -94,6 +96,13 @@ theorem output_spec (ok : ∀ k ≤ treewidth (HasseAdj P.code.rel), Decides (as
   rw [verdict_eq,pass]
   have same : (output P ask).1.1 = (solution P).1.1 := rfl
   rw [decide_eq_true same] <;> rfl
+
+theorem output_spec (ok : ∀ k ≤ treewidth (HasseAdj P.code.rel), Decides (ask k) k) :
+    let s := output P ask
+    verdict P s = (true,true) ∧ s.1 = jumpResult P ∧
+      s.2.2.1 = treewidth (HasseAdj P.code.rel) ∧ s.2.2.2.length = 2*P.code.N+1 ∧
+      ∀ a : Solution, solutionBit P a = true → s.1.1 ≤ a.1.1 ∧ s.2.2.1 ≤ a.2.2.1 := by
+  exact output_at (budget_eq ok) (fun H _ => ok _ (budget_eq ok).le H)
 
 end
 end HasseJump.Frontier.Exact.Completion
