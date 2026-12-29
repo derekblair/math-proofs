@@ -389,7 +389,21 @@ shape. Collection and the root probe share it. Both original
 queries remain. The driver also requests the dependencies of
 the sorting lemma, the equality instance and the two definitions
 `Program.enumerate` and `Program.solve` separately.
-These changes are **UNVERIFIED** pending a fresh bakkie run.
+The next bakkie batch `verify-20261228a` at `ab15343643e6`
+exited 1. It reported `sorryAx` on all four queries
+`enumerate`, `enumeration`, `solve` and `solve_spec`. The
+[program](URMProgram.lean) was unchanged at `686b8e345ff8`.
+It now constructs and proves the sort under the *same*
+abstract linear order, specializing both explicitly to
+`codeOrder`. This avoids a second choice of relation where
+the code type also has a pointwise order. The five consumers
+use membership and uniqueness lemmas. The compiled insert and
+join branches both use these enumerations. The table, probe
+and readout take the same explicit state equality decision.
+The [log checker](urm-repair-log.py) now follows this chain.
+The cause and the repair remain **UNVERIFIED** pending a
+fresh build and axiom log. The coordinator PDF rebuild is
+also pending on bakkie.
 
 [URMSchedule](URMSchedule.lean) translates the canonical
 `URMTreewidth.NiceTD` into [URMProgram](URMProgram.lean) with $b=t+1$
@@ -2690,6 +2704,64 @@ suffice for this [route](URMDecisionHeader.lean) before external
 free lengths. The [joint solver](URMDecisionSolver.lean) keeps
 ten to cover the other routes.
 
+### From a single file to the five columns (PARTIAL, Lean UNVERIFIED)
+
+The [new route](URMDecisionBank.lean) starts from the same
+$1^q0\,1^t0\,x$, weight marks and query. It needs neither a
+supplied $N$ nor decoded pairs or dense rows at the linker.
+The parameters $t,q,m,B$ still specify typed dimensions.
+
+* [Tally](URMEdgeTapeCapture.lean) one mark per dispatch above
+  a zero stop, including the final leaf. [Convert](URMNodeClock.lean)
+  the tally and [latch](URMNodeRead.lean) the binary digits
+  least significant first. The reversed register denotes $N$.
+  This gives the archive its address size and $2N$ steps.
+* At each edge [orient](URMEdgeTapeEvents.lean) the two name
+  words and push their code onto the fifth tape. For each
+  tag [scan](URMEdgeTapeProbe.lean) every code, accumulating
+  the disjunction of the comparisons. Restore the source by
+  [turning the scratch](URMEdgeTapeReturn.lean). A complete
+  scan [uses at most $2E$ cells](URMEdgeTapeSpace.lean) for
+  both tapes, including overwrites. The [first replacement](URMHeaderEdgeLink.lean)
+  retains the earlier typed dense reader.
+* The [next replacement](URMHeaderBankLink.lean) turns the
+  actual dense suffix and pushes the generated pair tags.
+  [Read](URMReverseBankRead.lean) the last remaining tag
+  and payload in lockstep. Update [five columns](URMReverseBank.lean)
+  directly. A hit admits the tag, socket and two mask bits.
+  A miss admits the required bit to the outside column.
+  This matches the order of the original right fold.
+  [Both spent heads](URMReverseBankFold.lean) contain the
+  corresponding forward streams. The [linker](URMReverseBankLink.lean)
+  keeps the same serialized program and guard count.
+
+Locally $H$ counts all unordered vertex pairs including loops.
+The endpoint stream has $s_E$ records and $E=2vs_E$ bits.
+[Disjoint fields](URMHeaderEdgePrice.lean) give $2N+E+6H\le L$.
+For $\ell=\max(1,\lceil\log_2(N+1)\rceil)$, conversion and
+readout cost $C_N=8N+17\ell+4-5\operatorname{popcount}(N)$.
+The extra bill up to the [typed row route](URMDecisionStreamRun.lean)
+is
+$$
+P_e=8E+2(N+1)+C_N+H(12E+3s_E+2).
+$$
+With $w=2v$, $p=\lfloor\log_2 m\rfloor+1+B+5$ (take the
+logarithm as zero at zero), $T=Hw$, $D=Hp$ and
+$A=m(w+p)+H-m$, the [reverse bank](URMReverseBankInput.lean)
+adds $P_b=5T+8D+H+2+H(1+3A)+5vq$. This pays all displayed
+gate counts even if the earlier price already allows for them.
+
+Choose the common degree at least three. Then
+$K\ge64(L+B+2)^3$. The [bank estimates](URMReverseBankBounds.lean)
+place both $P_b$ and the [retained allowance](URMReverseBankSpace.lean)
+$2T+2D+w+p+2A$ within $K$. [Both walks](URMDecisionBankRun.lean)
+reach the same answer at $j+2N$ grouped steps. Adding
+$P_e+P_b$ gives at most $497K+61$ measured units including
+these steps. Keeping the earlier observations, the tally and
+edge heads with registers, and the bank gives at most
+$505K+37+2f+h+u+g$ cells. Three extra degrees suffice
+for these bounds before external free lengths.
+
 ### Selector actions and storage inside a solve (PARTIAL, Lean UNVERIFIED)
 
 Return to the file notation, with $m$ edges, bank length $A=md$,
@@ -2738,7 +2810,9 @@ assumes typed dimensions and layouts. The single-file route
 requires the stated unary encoding, weight-width marks and the
 query data. Implementing the grouped bank decoder, comparisons
 and switches, and scheduling their wires remain open. Typed label stacks, other field decoding,
-decoded endpoint lists and trial continuations remain. The estimates omit
+the older linkers' decoded lists and trial continuations remain.
+The reverse bank still assumes a grouped tag generator, fixed
+column layouts and typed use of the recovered count. The estimates omit
 parts of frame transfers,
 guard and filter scratch, the interior of the plain pile
 consumer, routing of copies and the remaining call stacks.
@@ -2839,6 +2913,19 @@ the decoded pairs in all 13 fixtures and nine builds, adding
 637 and 362 units respectively. The five allocator heads
 peaked at 413 and 241 cells. The 26 requests still agreed with
 enumeration.
+
+The [tally and search replay](urm-streamed-mark-audit.py)
+tested 38 count boundaries through 4,097, 90 synthetic columns
+and 279 dirty scratch cases. On 166 trees it counted 2,188
+dispatches and compared 2,468 tags against 550 captured codes
+in 18,054 comparisons. It scanned 153,096 bits, reusing
+149,484 scratch cells. The [reverse bank](urm-reverse-bank-audit.py)
+matched the grouped layout in 830 cases. The 166 trees used
+generated payloads. All 13 fixtures and nine named builds used
+their own dense suffixes. The latter sets added 41,134 and
+19,114 units respectively for the tally, comparisons and bank
+combined. All 26 named requests again agreed with enumeration.
+These finite checks share the switches and interpreter.
 
 The [settlement replay](urm-settlement-audit.py) exercised 837
 double joins and 4,185 closes. It compared five transfers per

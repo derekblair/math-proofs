@@ -84,6 +84,20 @@ equal keys use this same decision, including on zero signed mass.
 Separate axiom queries now cover the enumeration and solver
 definitions as well as their specifications.
 
+At `ab15343643e6`, bakkie batch `verify-20261228a` exited 1
+and reported `sorryAx` on all four of `enumerate`, `enumeration`,
+`solve` and `solve_spec`. Their source was unchanged at
+`686b8e345ff8`. The revised [definitions](URMProgram.lean)
+now specialize the generic sort and its specification together,
+fixing the order before the type becomes a function. The insert
+and join branches use this enumeration. Table construction,
+the root probe and readout now name the same equality decision
+explicitly. The [dependency checks](urm-repair-log.py) include
+the intervening definitions. A fresh build and axiom log are
+needed to tell whether the change resolves the failure.
+Lean remains **UNVERIFIED** and PDF regeneration is pending
+with the coordinator on bakkie.
+
 ### Full endpoint cells and the solver (UNVERIFIED Lean draft)
 
 Fix a matching $M$. An endpoint cell in [URMRootMass](URMRootMass.lean)
@@ -4800,14 +4814,103 @@ Thus [three degrees](URMDecisionHeaderDegree.lean) suffice
 for [this route](URMDecisionHeader.lean) before external
 free lengths. The joint statement retains ten for all routes.
 
+### Reverse admission in both index walks (PARTIAL, Lean UNVERIFIED)
+
+[Capture](URMEdgeTapeCapture.lean) changes what is available
+at the end of the preorder traversal. Start a separate unary
+field with a zero and count every dispatch, including the
+final leaf. At an edge, [compare and order](URMEdgeTapeEvents.lean)
+the two vertex words before pushing them. The join induction
+concatenates the left and right streams in that order.
+[Gather](URMHeaderEdgeScan.lean) returns the same outline
+and a count and tape for the linker. Neither an external
+node count nor a decoded list of introductions enters the
+[new walk](URMDecisionStreamed.lean).
+
+Write $\ell=1+\lfloor\log_2 N\rfloor$ with $\ell=1$ at
+zero. Convert the field and [prepend each bit](URMNodeRead.lean)
+to the count register. In most significant bit order it
+denotes $N$. Of the four units per digit, one tests the
+head, two pop and one latches. Reserve one last empty test.
+With $a$ unread digits the [cost and space balances](URMNodeClock.lean)
+give $C_N-4a$ and $R_N-a$, where
+$$
+C_N+5\operatorname{popcount}(N)=8N+17\ell+4,\qquad
+R_N=N+1+\max(\lfloor N/2\rfloor+1,\ell)+2\ell.
+$$
+The $2(N+1)$ units for the unary writes are separate.
+
+Use $H$ here for the number of unordered vertex pairs including
+the diagonal. For each dense tag, [pop](URMEdgeTapeProbe.lean)
+all $s_E$ records and disjoin the comparisons. After a hit
+continue the same scan. Write each code backwards onto
+scratch, then [turn](URMEdgeTapeReturn.lean) the resulting
+forward stream back to its source. The source is restored
+and scratch has all $E$ bits stale. Pops, decoding and writes
+cost $5E$, tests cost $s_E+1$ and the turn costs $5E+1$.
+Add $2E+2s_E$ gates for comparisons and disjunctions.
+Orientation and capture together cost $8E$ once. With
+$2N+E+6H\le L$, [this charge](URMHeaderEdgePrice.lean) satisfies
+$$
+P_e=8E+2(N+1)+C_N+H(12E+3s_E+2)\le17K+23.
+$$
+Both empty tests are included even at $E=0$.
+The [projected paths](URMEdgeTapeSpace.lean) and the
+[registers](URMDecisionStreamed.lean) add at most
+$R_N+2E+2v+1\le4L+7$ cells.
+
+The [second walk](URMDecisionBank.lean) also replaces the
+list of dense rows and the intermediate list of marked rows.
+Write $w=2v$ and $p=n+5$ for the tag and payload lengths,
+where $n=1+\lfloor\log_2 m\rfloor+B$ with the zero convention.
+The generated tags occupy $T=Hw$ bits. The dense suffix
+occupies $D=Hp$. Push the tags in order and turn the actual
+payload tape onto a fresh head. The [row reader](URMReverseBankRead.lean)
+restores field order while popping the two heads together.
+The tag head alone [controls the loop](URMReverseBankLoop.lean).
+
+For $m$ admitted positions and $H-m$ outside positions the
+[five columns](URMReverseBank.lean) have $A=m(w+p)+H-m$ bits.
+On a hit shift in the tag, socket, force and permit bits. On
+a miss shift the required bit into the outside column.
+After the last $i$ rows, the [invariant](URMReverseBankFold.lean)
+identifies the columns with the right fold on that suffix,
+the spent sides with its two forward streams, and the edge
+head with its starting state. At $i=0$ the fresh
+scratch is empty. Every later row can reuse the entire
+scratch. The loop ends with both heads exhausted on a
+complete file. The [packed result](URMReverseBankInput.lean)
+gives the same guard, masks and socket bits. The [archive](URMHeaderBankLink.lean)
+links to the same program in both directions.
+
+The tag writes cost $2T$, the turn $5D+1$, reads with decoding
+$3(T+D)$ and tests $H+1$. Each row uses one complement and
+three gates per column bit. Include $5vq$ for the tag generator.
+The [work and storage bounds](URMReverseBankBounds.lean) use
+$$
+P_b=5T+8D+H+2+H(1+3A)+5vq,\qquad
+R_b=2T+2D+w+p+2A.
+$$
+The [retained sum](URMReverseBankSpace.lean) includes generated
+tags, the three heads, a full row and two copies of the columns.
+Take the common degree at least three, so that for $R=L+B+2$
+one has $64R^3\le K$. Then $H,m,q,v\le R$, $p\le3R$ and
+$A\le6R^2$, giving $P_b,R_b\le K$. This pays the displayed
+gates again wherever the earlier account overlaps.
+With $P_e+P_b$ added, [the two runs](URMDecisionBankRun.lean)
+preserve the halt, the $j+2N$ grouped steps and the earlier
+answers. Measured work including steps fits $497K+61$.
+The sum of observations fits $505K+37+2f+h+u+g$. Three extra
+degrees cover both before external free lengths.
+
 The sweep still uses supplied tables. Direct production assumes
 typed dimensions and layouts. The new encoding requires correctly
 formed unary fields, separate weight-width marks and query data.
 The grouped decoders, bank comparisons and switches, wire scheduling,
 typed labels and their stack, other slot and word decoding,
-storage and access for the decoded endpoint list, trial continuations
-and some copy routing remain
-open. Global peak storage still needs
+storage for decoded lists on earlier routes, trial continuations
+and some copy routing remain open. The new route still uses typed
+address and guard dimensions and a grouped tag generator. Global peak storage still needs
 bounds for other frame interiors, guards, filtering, shared
 scratch and the internal operations of the plain pile consumer.
 
@@ -5002,6 +5105,25 @@ Setup including this tape took 24,150 and 11,484 units on
 the two downstream sets. The 26 requests agreed with
 enumeration again. The five-head column omits clocks,
 other retained tapes, registers and the typed list.
+
+The [search replay](urm-streamed-mark-audit.py) checked 38
+count boundaries, 90 synthetic columns including 60 with
+duplicates, and 279 dirty scratch cases. The [bank replay](urm-reverse-bank-audit.py)
+compared 642 synthetic banks including 427 with old cells.
+For the 166 trees it generated payloads. The 22 downstream
+cases used their actual dense bits. The next totals include
+all comparisons, even after a hit. The peak column counts
+only the tag head and the two dense heads, including free sides.
+
+| Inputs | Rows | Comparisons | Dense bits | Tag bits | $P_e$ | Tape and tests in $P_b$ | Switch gates | Tag gates | Three-head peak |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 166 trees | 2,468 | 18,054 | 37,082 | 17,700 | 1,957,278 | 387,956 | 1,672,532 | 11,570 | 6,732 |
+| 13 fixtures | 88 | 192 | 1,218 | 432 | 15,906 | 12,018 | 12,730 | 480 | 360 |
+| 9 builds | 53 | 104 | 382 | 290 | 9,096 | 4,577 | 5,126 | 315 | 200 |
+
+Both replays agreed with enumeration on the nine builds,
+including eleven round trips, forty probes and four rejections.
+They share the grouped switches and interpreter.
 
 The [head replay](urm-reload-audit.py) exercised 5,760 synthetic
 forks and 66,382 producer forks on 570 sources. The latter used
