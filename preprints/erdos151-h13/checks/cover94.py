@@ -49,7 +49,7 @@ def targets():
     return result
 
 
-def compare(tables, accepted, progress, control=False):
+def compare(tables, accepted, progress, control=False, seen=None):
     models = targets()
     tested = defaultdict(set)
     with open(accepted) as stream:
@@ -82,6 +82,9 @@ def compare(tables, accepted, progress, control=False):
                 graph = build(g, rows)
                 key, order = canonical_order(graph)
                 assert key in models, (i, rows, key)
+                if seen is not None:
+                    seen[0].add(key)
+                    seen[1].add(canonical_order(g)[0])
                 image = dict(zip(models[key], order, strict=True))
                 assert len(set(image.values())) == len(image) == 34
                 # Check every directed base edge on the original numbering.
