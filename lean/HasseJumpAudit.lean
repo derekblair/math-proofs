@@ -16752,6 +16752,103 @@ example (p : Poset) :
 
 end IntrinsicAudit
 
+#check HasseJump.Clique.Search.LocalSupports.Bundle
+#print axioms HasseJump.Clique.Search.LocalSupports.Bundle
+#check HasseJump.Clique.Search.LocalSupports.initial
+#print axioms HasseJump.Clique.Search.LocalSupports.initial
+#check HasseJump.Clique.Search.LocalSupports.allowed
+#print axioms HasseJump.Clique.Search.LocalSupports.allowed
+#check HasseJump.Clique.Search.LocalSupports.send
+#print axioms HasseJump.Clique.Search.LocalSupports.send
+#check HasseJump.Clique.Search.LocalSupports.select
+#print axioms HasseJump.Clique.Search.LocalSupports.select
+#check HasseJump.Clique.Search.LocalSupports.adaptive
+#print axioms HasseJump.Clique.Search.LocalSupports.adaptive
+#check HasseJump.Clique.Search.LocalSupports.allowed_iff
+#print axioms HasseJump.Clique.Search.LocalSupports.allowed_iff
+#check HasseJump.Clique.Search.LocalSupports.hit
+#print axioms HasseJump.Clique.Search.LocalSupports.hit
+#check HasseJump.Clique.Search.LocalSupports.miss
+#print axioms HasseJump.Clique.Search.LocalSupports.miss
+#check HasseJump.Clique.Search.LocalSupports.adaptive_spec
+#print axioms HasseJump.Clique.Search.LocalSupports.adaptive_spec
+#check HasseJump.Clique.Search.LocalSupports.exact_iff
+#print axioms HasseJump.Clique.Search.LocalSupports.exact_iff
+#check HasseJump.Clique.Search.LocalSupports.exact_of_size
+#print axioms HasseJump.Clique.Search.LocalSupports.exact_of_size
+#check HasseJump.Clique.Search.LocalSupports.exact_of_three
+#print axioms HasseJump.Clique.Search.LocalSupports.exact_of_three
+#check HasseJump.Clique.Search.LocalSupports.residual_size
+#print axioms HasseJump.Clique.Search.LocalSupports.residual_size
+#check HasseJump.Clique.Search.LocalSupports.exact_of_residual
+#print axioms HasseJump.Clique.Search.LocalSupports.exact_of_residual
+#check HasseJump.Clique.Search.LocalSupports.exact_nine
+#print axioms HasseJump.Clique.Search.LocalSupports.exact_nine
+#check HasseJump.Clique.Search.LocalSupports.exact_eligible
+#print axioms HasseJump.Clique.Search.LocalSupports.exact_eligible
+#check HasseJump.Clique.Search.LocalSupports.pts_allowed
+#print axioms HasseJump.Clique.Search.LocalSupports.pts_allowed
+#check HasseJump.Clique.Search.LocalSupports.pts_send
+#print axioms HasseJump.Clique.Search.LocalSupports.pts_send
+#check HasseJump.Clique.Search.LocalSupports.pts_select
+#print axioms HasseJump.Clique.Search.LocalSupports.pts_select
+#check HasseJump.Clique.Search.LocalSupports.redirected
+#print axioms HasseJump.Clique.Search.LocalSupports.redirected
+#check HasseJump.Clique.Search.LocalSupports.power_bound
+#print axioms HasseJump.Clique.Search.LocalSupports.power_bound
+#check HasseJump.Clique.Search.LocalSupports.charge
+#print axioms HasseJump.Clique.Search.LocalSupports.charge
+#check HasseJump.Clique.Search.LocalSupports.adaptive_time
+#print axioms HasseJump.Clique.Search.LocalSupports.adaptive_time
+#check HasseJump.Clique.Search.LocalSupports.optimal_tapes
+#print axioms HasseJump.Clique.Search.LocalSupports.optimal_tapes
+#check HasseJump.Clique.Search.LocalSupports.optimal_orders
+#print axioms HasseJump.Clique.Search.LocalSupports.optimal_orders
+
+section NumberedIncidenceAudit
+open HasseJump HasseTreedepth Param HasseJump.Frontier.Exact
+
+example (M : CostModel) : PTS M Incidence.Coded.target := Incidence.Coded.pts_target
+
+example {d : Incidence.Coded.Question → Bool} (ok : Incidence.Coded.Correct d) (p : Poset) :
+    Incidence.Coded.value d p = treewidth (HasseAdj p.code.rel) :=
+  Incidence.Coded.value_eq ok p
+
+#eval show IO Unit from do
+  let off := fun _ _ : ℕ => false
+  let bit := fun i j : ℕ => decide (i = 0 ∧ j = 1)
+  unless Incidence.Coded.cell off 2 0 3 && !Incidence.Coded.cell off 2 1 3 &&
+      Incidence.Coded.cell bit 2 1 3 && !Incidence.Coded.cell bit 2 2 3 &&
+      !Incidence.Coded.cell bit 2 1 1 && !Incidence.Coded.cell bit 0 0 0 do
+    throw (IO.userError "numbering of upper pairs or lower endpoint test")
+
+end NumberedIncidenceAudit
+
+section LocalSupportAudit
+open HasseJump HasseTreedepth Param HasseJump.Clique.Search
+
+example (M : CostModel) (d : Bool) (e : ℕ) :
+    Exterior.Fast M d (fun _ => True) (LocalSupports.adaptive d e) :=
+  LocalSupports.adaptive_time d e M
+
+example (p : Poset) (d : Bool) (h : p.code.N ≤ 9) :
+    (LocalSupports.adaptive d 0 p).1 = Profiles.width d p :=
+  LocalSupports.exact_nine d 0 p h
+
+example (M : CostModel) (d : Bool) (A : Poset → Prop)
+    (h : Parts.ByPalette d A (fun p => 2^LocalSupports.residual d p)) :
+    Exterior.Orders M d A id :=
+  LocalSupports.optimal_orders d M h
+
+#eval show IO Unit from do
+  unless Frontier.Exact.District.shrink 1 2 (16-4*4) == 1 &&
+      Frontier.Exact.District.shrink 1 2 (17-4*4) == 0 &&
+      Frontier.Exact.District.shrink 21 2 (20-4*4) == 1 &&
+      Frontier.Exact.District.shrink 22 2 (21-4*4) == 0 do
+    throw (IO.userError "support cutoff at degrees zero and one")
+
+end LocalSupportAudit
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -16774,5 +16871,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1135 || decls == 0 then throwError "Expected 1135 project modules, found {mods}"
+  if mods != 1137 || decls == 0 then throwError "Expected 1137 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

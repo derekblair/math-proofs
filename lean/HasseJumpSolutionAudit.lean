@@ -2271,6 +2271,25 @@ open Lean
 #print axioms HasseJump.Frontier.Exact.Incidence.Coded.complete_time
 #check HasseJump.Frontier.Exact.Incidence.Coded.result_time
 #print axioms HasseJump.Frontier.Exact.Incidence.Coded.result_time
+section NumberedIncidenceAudit
+open HasseJump HasseTreedepth Param HasseJump.Frontier.Exact
+
+example (M : CostModel) : PTS M Incidence.Coded.target := Incidence.Coded.pts_target
+
+example {d : Incidence.Coded.Question → Bool} (ok : Incidence.Coded.Correct d) (p : Poset) :
+    Incidence.Coded.value d p = treewidth (HasseAdj p.code.rel) :=
+  Incidence.Coded.value_eq ok p
+
+#eval show IO Unit from do
+  let off := fun _ _ : ℕ => false
+  let bit := fun i j : ℕ => decide (i = 0 ∧ j = 1)
+  unless Incidence.Coded.cell off 2 0 3 && !Incidence.Coded.cell off 2 1 3 &&
+      Incidence.Coded.cell bit 2 1 3 && !Incidence.Coded.cell bit 2 2 3 &&
+      !Incidence.Coded.cell bit 2 1 1 && !Incidence.Coded.cell bit 0 0 0 do
+    throw (IO.userError "numbering of upper pairs or lower endpoint test")
+
+end NumberedIncidenceAudit
+
 #eval show CoreM Unit from do
   let env ← getEnv
   let mut modules := 0

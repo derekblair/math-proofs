@@ -1008,3 +1008,5 @@ import MathProofs.HasseJump.BagIncidenceFill
 import MathProofs.HasseJump.BagIncidenceFillStep
 import MathProofs.HasseJump.BagIncidenceFillTime
 import MathProofs.HasseJump.PairProjectionHidden
+import MathProofs.HasseJump.ExpressionLocalGuard
+import MathProofs.HasseJump.ExpressionLocalAdaptive
