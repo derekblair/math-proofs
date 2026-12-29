@@ -47,6 +47,10 @@ def check(q, b, nodes, e, m, extra, pending, sides, delta, counts):
     assert stream <= 4*L+7 and 6*q <= D
     assert setup+registers <= L+4*b+6*(q+1)+2*overhead+files+sum(sides)
     assert final+reserve+registers <= 10*K+13+sum(sides)
+    # Largest integral capacity permitted by the five-head inequality.
+    scratch = (8+9*Y+4*v)//2
+    assert scratch <= 5*K+5
+    assert final+reserve+registers+scratch <= 15*K+18+sum(sides)
     counts.update(cases=1, no_tags=not H, unused_column=not H and e > 0,
                   grow=Y > original, fit=Y == original, leftover=Y < original)
 

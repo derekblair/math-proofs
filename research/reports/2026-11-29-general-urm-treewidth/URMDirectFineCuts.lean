@@ -23,6 +23,34 @@ def Cut (x f : File) (n : ℕ) : Prop :=
     Before x.backClock f.backClock c ∧ Before x.slots f.slots d ∧
     Before x.endpoints f.endpoints e ∧ n = a+b+c+d+e
 
+/-- At any boundary with a replay still to run, project the entire
+remaining trace onto the six heads. The lengths of these paths add
+to exactly the remaining motion bill. -/
+theorem routes {α : Type} {ports : Ports α} {B v : ℕ} {s u : State α}
+    {l m : List Bool} {f h : File} {p : ℕ} (run : Replay ports B v s l f u m h p) :
+    ∃ i a b c d e,
+      Motion.Path ⟨unread s,l⟩ i ⟨unread u,m⟩ ∧
+      Motion.Path ⟨(live s).stack,f.stack⟩ a ⟨(live u).stack,h.stack⟩ ∧
+      Motion.Path ⟨(live s).outClock,f.outClock⟩ b ⟨(live u).outClock,h.outClock⟩ ∧
+      Motion.Path ⟨(live s).backClock,f.backClock⟩ c ⟨(live u).backClock,h.backClock⟩ ∧
+      Motion.Path ⟨(live s).slots,f.slots⟩ d ⟨(live u).slots,h.slots⟩ ∧
+      Motion.Path ⟨(live s).endpoints,f.endpoints⟩ e ⟨(live u).endpoints,h.endpoints⟩ ∧
+      p = i+a+b+c+d+e := by
+  induction run with
+  | stop =>
+    exact ⟨0,0,0,0,0,0,.idle _,.idle _,.idle _,.idle _,.idle _,.idle _,rfl⟩
+  | step _ _ src heads _ _ ih =>
+    obtain ⟨a,b,c,d,e,ha,hb,hc,hd,he,price⟩ := heads
+    obtain ⟨i,j,k,r,t,w,hi,hj,hk,hr,ht,hw,total⟩ := ih
+    exact ⟨_,_,_,_,_,_,.chain src hi,.chain ha.1 hj,.chain hb.1 hk,.chain hc.1 hr,
+      .chain hd.1 ht,.chain he.1 hw,by omega⟩
+
+theorem boundary_cut {α : Type} {ports : Ports α} {B v : ℕ} {s u : State α}
+    {l m : List Bool} {f h : File} {p : ℕ} (run : Replay ports B v s l f u m h p) :
+    Cut (live u) h (extent (live s) f) := by
+  obtain ⟨_,_,_,_,_,_,_,a,b,c,d,e,_⟩ := routes run
+  exact ⟨_,_,_,_,_,⟨_,_,a,rfl⟩,⟨_,_,b,rfl⟩,⟨_,_,c,rfl⟩,⟨_,_,d,rfl⟩,⟨_,_,e,rfl⟩,rfl⟩
+
 theorem cut_max (x f : File) : Attains (Cut x f) (extent x f) := by
   have s := before_max x.stack f.stack
   have a := before_max x.outClock f.outClock
@@ -87,3 +115,5 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Str
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control.Fine.Heads.cut_max
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control.Fine.Heads.alongside_max
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control.Fine.Heads.together
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control.Fine.Heads.routes
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Control.Fine.Heads.boundary_cut

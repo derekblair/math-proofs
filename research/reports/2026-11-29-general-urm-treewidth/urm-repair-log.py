@@ -27,9 +27,11 @@ REPAIRS = (
         "codeOrder", "orderedAttach", "sorted_attach",
         "keyedAttach", "keyedAttach_ordered", "keyedAttach_spec", "enumerate_ordered", "enumerate_strict",
         "enumerate", "enumeration", "mem_enumerate", "nodup_enumerate",
-        "insertCodes", "joinCodes", "introduce", "join", "compile", "solve", "solve_eval", "solve_histories", "solve_spec",
+        "insertCodes", "joinCodes", "introduce", "join", "compile", "solve", "solve_eval",
+        "solve_histories", "solve_spec",
     )),
-    "URMChoice.probe", "URMChoice.table", "URMChoice.eval", "URMChoice.rootResult", "URMChoice.history_readout", "URMChoice.readout",
+    "URMChoice.probe", "URMChoice.table", "URMChoice.eval", "URMChoice.histories", "URMChoice.table_exact",
+    "URMChoice.rootResult", "URMChoice.history_readout", "URMChoice.readout",
 )
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 IMPORTED = "URMProgram imported dependency checks passed"
@@ -103,7 +105,8 @@ def program(log):
     """Require both local reports and the check after importing the object."""
     source = Path(__file__).with_name("URMProgram.lean").read_text()
     names = set(re.findall(r"^#print axioms (\S+)$", source, re.M))
-    names.update(("URMChoice.rootResult", "URMChoice.history_readout", "URMChoice.readout"))
+    names.update(("URMChoice.table_exact", "URMChoice.rootResult",
+                  "URMChoice.history_readout", "URMChoice.readout"))
     expected = {n for n in REPAIRS if n.startswith((BITS + "Program.", "URMChoice."))
                 and ".RankCheck." not in n}
     if missing := expected - names:

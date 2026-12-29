@@ -3,6 +3,8 @@
 The fine loop sees only the bit prefix, its suffix and a unary endpoint
 clock. Check the storage inequality after every transition, including
 partial fields, clock reversals and the pause between the two restores.
+Keep each scratch head's free side and meter every read and write,
+including the final transfer of each field to its client.
 """
 from collections import Counter, deque
 from importlib.util import module_from_spec, spec_from_file_location
@@ -15,12 +17,47 @@ spec.loader.exec_module(control)
 grouped, direct = control.dispatch, control.direct
 
 
+class Head:
+    """One physical stack, initially fresh. Its extent never shrinks."""
+
+    def __init__(self, bits=()):
+        self.live, self.free = deque(bits), deque()
+        self.peak = len(self.live)
+        self.moves = 0
+
+    def __len__(self):
+        return len(self.live)
+
+    def pop(self):
+        bit = self.live.popleft()
+        self.free.appendleft(bit)
+        self.moves += 1
+        return bit
+
+    def push(self, bit):
+        if self.free:
+            self.free.popleft()
+        self.live.appendleft(bit)
+        self.moves += 1
+
+    def drain(self):
+        return bytes(self.pop() for _ in range(len(self)))
+
+    def observe(self):
+        self.peak = max(self.peak, len(self))
+        assert len(self)+len(self.free) == self.peak
+        return self.peak
+
+
 def fine(bits, width, stats, *, clock=None, source=None):
     xs = source.live if source is not None else deque(bits)
     free = source.free if source is not None else deque()
     initial = bytes(free)
     assert bytes(xs) == bytes(bits)
-    stack = deque([0, 0])
+    stack, field, names = Head(), Head(), Head()
+    c, d = Head([1]*width if clock is None else clock), Head()
+    heads = (stack, field, names, c, d)
+    assert bytes(c.live) == bytes([1])*width
 
     def read():
         x = xs.popleft()
@@ -29,10 +66,10 @@ def fine(bits, width, stats, *, clock=None, source=None):
             source.moves += 1
         return x
 
-    c = [1]*width if clock is None else list(clock)
-    d, field, names = [], deque(), b""
     pc, bill, direction, steps = "down", 4, None, 0
     reserves = {"single": 4, "first": 2, "second": 3, "word1": 3, "word2": 3}
+    credit = {"single": 4, "first": 2, "second": 2, "word1": 1, "word2": 1, "done": 2}
+    weight = {"single": 15, "first": 14, "second": 15, "word1": 12, "word2": 12}
 
     offset = {"down": 1, "up": 2, "single": 1, "first": 1, "second": 1,
               "word1": 6, "word2": 5, "names": 2, "slots": 2, "unary": 2}
@@ -45,10 +82,31 @@ def fine(bits, width, stats, *, clock=None, source=None):
                 + reserves.get(pc, 0))
 
     def push(*digits):
-        stack.extendleft(reversed(digits))
+        for bit in reversed(digits):
+            stack.push(bit)
+
+    def allowance():
+        return len(stack)+4*(len(field)+len(names))+credit.get(pc, 0)
+
+    def potential():
+        return 4*len(stack)+8*(len(field)+len(names))+9*len(xs)+weight.get(pc, 0)
+
+    def motion():
+        return 2*(len(bits)-len(xs)+sum(h.moves for h in heads))
+
+    def observe():
+        assert len(c)+len(d) == width and (c is heads[4]) == (pc == "word2")
+        size = sum(h.observe() for h in heads)
+        assert 2*size <= 8+9*(len(bits)-len(xs))+4*width
+        return size
+
+    push(0, 0)
+    observe()
+    assert motion() == bill == 4
 
     while pc != "done":
         before, rank, event = space(), measure(), None
+        old_motion, saved, budget = motion(), allowance(), potential()
         unread = len(xs)
         if pc == "down":
             a, b = read(), read()
@@ -80,7 +138,7 @@ def fine(bits, width, stats, *, clock=None, source=None):
         elif pc in ("word1", "word2"):
             if c:
                 assert c.pop() == 1
-                d.append(1)
+                d.push(1)
                 push(1, read())
                 cost = 12
             else:
@@ -91,35 +149,40 @@ def fine(bits, width, stats, *, clock=None, source=None):
                     push(1, 1, 0)
                     cost, pc, event = 7, "down", ("one",)
         elif pc == "up":
-            a, b = stack.popleft(), stack.popleft()
+            a, b = stack.pop(), stack.pop()
             if not a and not b:
                 cost, pc = 6, "done"
             elif not a:
+                # Rewrite the join return 01 to 10 on the same head.
                 push(1, 0)
                 cost, pc, event = 10, "down", ("left",)
             elif not b:
                 cost, event = 6, ("right",)
-            elif not stack.popleft():
+            elif not stack.pop():
                 cost, pc = 9, "names"
             else:
-                direction = stack.popleft()
+                direction = stack.pop()
                 cost, pc = 12, "unary"
         else:
             assert pc in ("names", "unary", "slots")
-            if stack.popleft():
-                field.appendleft(stack.popleft())
+            if stack.pop():
+                (names if pc == "names" else field).push(stack.pop())
                 cost = 7
             else:
                 cost = 3
                 if pc == "names":
-                    names, pc = bytes(field), "slots"
+                    pc = "slots"
                 elif pc == "slots":
-                    event, pc = ("edge", bytes(field), names), "up"
-                    names = b""
+                    event, pc = ("edge", field.drain(), names.drain()), "up"
                 else:
-                    event, pc = ("drop" if direction else "add", bytes(field)), "up"
-                field.clear()
+                    event, pc = ("drop" if direction else "add", field.drain()), "up"
         assert 0 < cost <= 15 and space() <= before
+        spent = motion()-old_motion
+        assert 2*spent+allowance() <= 2*cost+saved
+        assert potential() <= budget
+        retained = observe()
+        stats["max_motion"] = max(stats["max_motion"], spent)
+        stats["borrowed"] += spent > cost
         taken = unread-len(xs)
         assert 0 <= taken <= 3 and 2*taken <= cost
         assert len(xs)+len(free) == len(bits)+len(initial)
@@ -131,14 +194,16 @@ def fine(bits, width, stats, *, clock=None, source=None):
         stats["max_cost"] = max(stats["max_cost"], cost)
         stats["fields"] = max(stats["fields"], len(names)+len(field))
         if event:
-            assert c == [1]*width and not (d or field or names)
+            assert bytes(c.live) == bytes([1])*width and not (d or field or names)
             yield event
-    assert not (stack or d or field or names) and c == [1]*width
+    assert not (stack or d or field or names) and bytes(c.live) == bytes([1])*width
     used = len(bits)-len(xs)
     assert steps+4 <= bill <= 19*used
     assert bytes(free) == bytes(bits[:used][::-1])+initial
     assert bytes(xs) == bytes(bits[used:])
-    stats.update(cases=1, steps=steps, work=bill, consumed=used)
+    assert motion() <= bill
+    stats.update(cases=1, steps=steps, work=bill, consumed=used, motion=motion(), retained=retained)
+    stats["retained_peak"] = max(stats["retained_peak"], retained)
     yield "done", bytes(xs), bill
 
 

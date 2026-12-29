@@ -261,6 +261,7 @@ end URMForestLift.Reduction.Summary.Bits.Program
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.compile
 #print axioms URMChoice.probe
 #print axioms URMChoice.table
+#print axioms URMChoice.histories
 #print axioms URMChoice.eval
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.solve
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.solve_eval

@@ -95,7 +95,7 @@ private theorem pay_word (a : Bool) (xs s c d : List Bool) (z : α)
     (ok : (move f (.word a xs s c d z)).2 ≠ .invalid) :
     Paid (.word a xs s c d z) (move f (.word a xs s c d z)).2 (move f (.word a xs s c d z)).1 := by
   match c, xs with
-  | [], _ =>
+  | [], [] | [], _::_ =>
     cases a with
     | true =>
       refine pay (keep s) (keep []) (keep d) (keep []) (keep []) ?_

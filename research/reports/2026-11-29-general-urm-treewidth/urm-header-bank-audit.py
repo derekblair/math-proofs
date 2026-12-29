@@ -77,10 +77,13 @@ def replay(label, run, count, named):
         live, stale = header.snapshot(src)
         vacant = bytes(bits[:x][::-1])+bytes(l)
         assert bytes(stale) == vacant[y:]
+        prior = controls["retained"]
         actual = header.fine.fine(bytes(live), d, controls, source=src)
         for event, expected in zip(actual, header.fine.grouped(bytes(live), d, Counter()), strict=True):
             assert event == expected
         assert bytes(src.live) == ds and src.cells() == before
+        scratch = controls["retained"]-prior
+        assert 2*scratch <= 8+9*y+4*d
         old = tuple(src.free)
         assert bytes(old) == bytes(out[::-1])+vacant[y:] and len(old) == max(len(vacant), y)
         # Bank comparison starts with the same oriented bits on both runs.
@@ -112,6 +115,9 @@ def replay(label, run, count, named):
                         reused=w+before, dense=len(ds), reads=y)
         observed["saved_charge"] = generation["saved"]
         observed["peak"] = max(observed["peak"], high)
+        # The five controller heads stay allocated at admission. The
+        # moving input and its free side are already included in high.
+        observed["with_controller"] = max(observed["with_controller"], high+scratch)
         observed["setup"] = max(observed["setup"], a)
         # Keep the original bank audit's aggregate convention for its report.
         for key, value in fresh.items():
