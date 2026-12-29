@@ -1000,3 +1000,7 @@ import MathProofs.HasseJump.PairProjectionPack
 import MathProofs.HasseJump.PairProjectionObstructions
 import MathProofs.HasseJump.PairProjectionPatterns
 import MathProofs.HasseJump.PairProjectionIntrinsic
+import MathProofs.HasseJump.ExpressionLocalCertificate
+import MathProofs.HasseJump.ExpressionLocalQuotient
+import MathProofs.HasseJump.ExpressionLocalAssembly
+import MathProofs.HasseJump.ExpressionLocalTime

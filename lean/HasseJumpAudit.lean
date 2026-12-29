@@ -16567,6 +16567,71 @@ end ProbeMachineAudit
 #check HasseJump.PairProjection.Intrinsic.four_iff
 #print axioms HasseJump.PairProjection.Intrinsic.four_iff
 
+#check HasseJump.Clique.Search.LocalSupports.ready
+#print axioms HasseJump.Clique.Search.LocalSupports.ready
+#check HasseJump.Clique.Search.LocalSupports.quick
+#print axioms HasseJump.Clique.Search.LocalSupports.quick
+#check HasseJump.Clique.Search.LocalSupports.PresentsAt
+#print axioms HasseJump.Clique.Search.LocalSupports.PresentsAt
+#check HasseJump.Clique.Search.LocalSupports.quick_spec
+#print axioms HasseJump.Clique.Search.LocalSupports.quick_spec
+#check HasseJump.Clique.Search.LocalSupports.tail_ready
+#print axioms HasseJump.Clique.Search.LocalSupports.tail_ready
+#check HasseJump.Clique.Search.LocalSupports.empty
+#print axioms HasseJump.Clique.Search.LocalSupports.empty
+#check HasseJump.Clique.Search.LocalSupports.request
+#print axioms HasseJump.Clique.Search.LocalSupports.request
+#check HasseJump.Clique.Search.LocalSupports.request_size
+#print axioms HasseJump.Clique.Search.LocalSupports.request_size
+#check HasseJump.Clique.Search.LocalSupports.request_width
+#print axioms HasseJump.Clique.Search.LocalSupports.request_width
+#check HasseJump.Clique.Search.LocalSupports.pts_three
+#print axioms HasseJump.Clique.Search.LocalSupports.pts_three
+#check HasseJump.Clique.Search.LocalSupports.pts_ready
+#print axioms HasseJump.Clique.Search.LocalSupports.pts_ready
+#check HasseJump.Clique.Search.LocalSupports.pts_quick
+#print axioms HasseJump.Clique.Search.LocalSupports.pts_quick
+#check HasseJump.Clique.Search.LocalSupports.pts_request
+#print axioms HasseJump.Clique.Search.LocalSupports.pts_request
+#check HasseJump.Clique.Search.LocalSupports.solve
+#print axioms HasseJump.Clique.Search.LocalSupports.solve
+#check HasseJump.Clique.Search.LocalSupports.shortest
+#print axioms HasseJump.Clique.Search.LocalSupports.shortest
+#check HasseJump.Clique.Search.LocalSupports.solve_spec
+#print axioms HasseJump.Clique.Search.LocalSupports.solve_spec
+#check HasseJump.Clique.Search.LocalSupports.cost
+#print axioms HasseJump.Clique.Search.LocalSupports.cost
+#check HasseJump.Clique.Search.LocalSupports.solve_time
+#print axioms HasseJump.Clique.Search.LocalSupports.solve_time
+#check HasseJump.Clique.Search.LocalSupports.script
+#print axioms HasseJump.Clique.Search.LocalSupports.script
+#check HasseJump.Clique.Search.LocalSupports.scripts
+#print axioms HasseJump.Clique.Search.LocalSupports.scripts
+#check HasseJump.Clique.Search.LocalSupports.assemble
+#print axioms HasseJump.Clique.Search.LocalSupports.assemble
+#check HasseJump.Clique.Search.LocalSupports.palette
+#print axioms HasseJump.Clique.Search.LocalSupports.palette
+#check HasseJump.Clique.Search.LocalSupports.fragment
+#print axioms HasseJump.Clique.Search.LocalSupports.fragment
+#check HasseJump.Clique.Search.LocalSupports.spec
+#print axioms HasseJump.Clique.Search.LocalSupports.spec
+#check HasseJump.Clique.Search.LocalSupports.residual
+#print axioms HasseJump.Clique.Search.LocalSupports.residual
+#check HasseJump.Clique.Search.LocalSupports.budget
+#print axioms HasseJump.Clique.Search.LocalSupports.budget
+#check HasseJump.Clique.Search.LocalSupports.residual_le
+#print axioms HasseJump.Clique.Search.LocalSupports.residual_le
+#check HasseJump.Clique.Search.LocalSupports.pts_residual
+#print axioms HasseJump.Clique.Search.LocalSupports.pts_residual
+#check HasseJump.Clique.Search.LocalSupports.fee
+#print axioms HasseJump.Clique.Search.LocalSupports.fee
+#check HasseJump.Clique.Search.LocalSupports.cost_le
+#print axioms HasseJump.Clique.Search.LocalSupports.cost_le
+#check HasseJump.Clique.Search.LocalSupports.time
+#print axioms HasseJump.Clique.Search.LocalSupports.time
+#check HasseJump.Clique.Search.LocalSupports.by_palette
+#print axioms HasseJump.Clique.Search.LocalSupports.by_palette
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -16589,5 +16654,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1127 || decls == 0 then throwError "Expected 1127 project modules, found {mods}"
+  if mods != 1131 || decls == 0 then throwError "Expected 1131 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
