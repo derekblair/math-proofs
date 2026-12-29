@@ -1139,6 +1139,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMHeaderPass \
         URMHeaderLoop \
         URMHeaderDigits \
+        URMHeaderReuse \
+        URMHeaderPath \
         URMDirectSourceBinary \
         URMDirectSource \
         URMDirectSourceSpace \
