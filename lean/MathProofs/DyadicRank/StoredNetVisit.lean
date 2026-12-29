@@ -41,13 +41,13 @@ theorem visit (hq : q ≤ 2^b) (ho : (16 : ZMod q) ≠ 0) (hp : 3 ≤ p) (hD : 1
     obtain ⟨vl,bl,el⟩ := ih _ _ _ hnl hdl hal hlk (hc.child_ok t af)
     obtain ⟨vr,br,er⟩ := ih _ _ _ hnr hdr har hrk (hc.child_ok s cf)
     obtain ⟨vx,bx,ex⟩ := cross_spec hq ho hp hx hj hc af ua
-    obtain ⟨vy,by',ey⟩ := cross_spec hq ho hp hy hj.symm hc cf uc
+    obtain ⟨vy,byy,ey⟩ := cross_spec hq ho hp hy hj.symm hc cf uc
     rw [tree]
     refine ⟨plus_valid (plus_valid (plus_valid vl vr) vx) vy,?_,?_⟩
     · rw [plus_cost,plus_cost,plus_cost]
       have ht := price_step N b d vs hn hp hD
       dsimp only at ht
-      unfold s t at bl br bx by'
+      unfold s t at bl br bx byy
       omega
     · intro v he
       rw [Hier.partition vs] at he
