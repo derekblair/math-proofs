@@ -200,13 +200,24 @@ def compile (X : R) : Tree b → Plan (State b) R
   | .join l r => .join join (compile X l) (compile X r)
 
 def solve (X : R) (t : Tree b) : Option (Value R) :=
-  @URMChoice.rootResult (State b) R inferInstance (instDecidableEqState b)
-    (key (initial b)) (compile X t)
+  @URMChoice.eval (State b) R inferInstance
+    (@URMChoice.probe (State b) R inferInstance (instDecidableEqState b) (key (initial b)))
+    (@URMChoice.table (State b) R inferInstance (instDecidableEqState b) (compile X t))
 
 theorem solve_eval (X : R) (t : Tree b) :
     solve X t = URMChoice.eval (K := State b) (R := R)
     (@URMChoice.probe (State b) R inferInstance (instDecidableEqState b) (key (initial b)))
     (@URMChoice.table (State b) R inferInstance (instDecidableEqState b) (compile X t)) := rfl
+
+/-- Replacing the table by all branch histories preserves the
+answer. The only plan-specific step is table_exact. -/
+theorem solve_histories (X : R) (t : Tree b) :
+    solve X t = URMChoice.eval
+      (@URMChoice.probe (State b) R inferInstance (instDecidableEqState b) (key (initial b)))
+      (histories (compile X t)) := by
+  rw [solve_eval]
+  exact @URMChoice.table_exact (State b) R inferInstance (instDecidableEqState b)
+    (compile X t) _
 
 /-- With X the indeterminate this returns a signed histogram at the best
 weight. The reference here is all successful numbered branch histories. -/
@@ -218,8 +229,11 @@ theorem solve_spec (X : R) (t : Tree b) :
     ∀ v, solve X t = some v →
       (∃ x ∈ xs, x.1 = root ∧ x.2.1 = v.1) ∧
       (∀ x ∈ xs, x.1 = root → x.2.1 ≤ v.1) ∧
-      v.2 = (xs.map fun x => if x.1 = root then atWeight x.2 v.1 else 0).sum :=
-  @URMChoice.readout (State b) R inferInstance (instDecidableEqState b) (key (initial b)) (compile X t)
+      v.2 = (xs.map fun x => if x.1 = root then atWeight x.2 v.1 else 0).sum := by
+  dsimp only
+  rw [solve_histories]
+  exact @URMChoice.history_readout (State b) R inferInstance (instDecidableEqState b)
+    (key (initial b)) (histories (compile X t))
 
 end URMForestLift.Reduction.Summary.Bits.Program
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.instDecidableEqState
@@ -250,6 +264,7 @@ end URMForestLift.Reduction.Summary.Bits.Program
 #print axioms URMChoice.eval
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.solve
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.solve_eval
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.solve_histories
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.solve_spec
 
 -- An information message alone need not make the module build fail.

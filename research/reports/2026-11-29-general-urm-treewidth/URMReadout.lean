@@ -61,6 +61,39 @@ def rootResult (t : Plan K R) : Option (Value R) :=
 
 /-- Absence is equivalent to an empty history fiber. A present result
 attains the maximum and sums all signs at that weight, even if zero. -/
+theorem history_readout (xs : Rows K R) :
+    let ans := eval (probe k) xs
+    (ans = none ↔ k ∉ xs.map Prod.fst) ∧
+    ∀ v, ans = some v →
+      (∃ x ∈ xs, x.1 = k ∧ x.2.1 = v.1) ∧
+      (∀ x ∈ xs, x.1 = k → x.2.1 ≤ v.1) ∧
+      v.2 = (xs.map fun x => if x.1 = k then atWeight x.2 v.1 else 0).sum := by
+  dsimp only
+  constructor
+  · constructor
+    · intro h hk
+      obtain ⟨x,hx,eq⟩ := List.mem_map.mp hk
+      obtain ⟨_,e,_⟩ := (reaches_eval k x.2.1 xs).mpr ⟨x,hx,eq,le_rfl⟩
+      rw [h] at e
+      contradiction
+    · intro h
+      cases e : eval (probe k) xs with
+      | none => rfl
+      | some v =>
+        obtain ⟨x,hx,eq,_⟩ := (reaches_eval k v.1 xs).mp ⟨v,e,le_rfl⟩
+        exact (h (List.mem_map.mpr ⟨x,hx,eq⟩)).elim
+  · intro v hv
+    have stop : ¬Reaches (v.1+1) (eval (probe k) xs) := by
+      simp [hv,Reaches]
+    have upper : ∀ x ∈ xs, x.1 = k → x.2.1 ≤ v.1 := by
+      intro x hx eq
+      by_contra! gt
+      exact stop ((reaches_eval k _ xs).mpr ⟨x,hx,eq,by omega⟩)
+    obtain ⟨x,hx,eq,le⟩ := (reaches_eval k v.1 xs).mp ⟨v,hv,le_rfl⟩
+    refine ⟨⟨x,hx,eq,le_antisymm (upper x hx eq) le⟩,upper,?_⟩
+    simpa [hv,coefficient,atWeight] using coefficient_eval k v.1 xs stop
+
+/-- The table enters only through the evaluation identity. -/
 theorem readout (t : Plan K R) :
     let ans := rootResult k t
     (ans = none ↔ k ∉ (histories t).map Prod.fst) ∧
@@ -70,29 +103,7 @@ theorem readout (t : Plan K R) :
       v.2 = ((histories t).map fun x => if x.1 = k then atWeight x.2 v.1 else 0).sum := by
   dsimp only [rootResult]
   rw [table_exact]
-  constructor
-  · constructor
-    · intro h hk
-      obtain ⟨x,hx,eq⟩ := List.mem_map.mp hk
-      obtain ⟨_,e,_⟩ := (reaches_eval k x.2.1 (histories t)).mpr ⟨x,hx,eq,le_rfl⟩
-      rw [h] at e
-      contradiction
-    · intro h
-      cases e : eval (probe k) (histories t) with
-      | none => rfl
-      | some v =>
-        obtain ⟨x,hx,eq,_⟩ := (reaches_eval k v.1 (histories t)).mp ⟨v,e,le_rfl⟩
-        exact (h (List.mem_map.mpr ⟨x,hx,eq⟩)).elim
-  · intro v hv
-    have stop : ¬Reaches (v.1+1) (eval (probe k) (histories t)) := by
-      simp [hv,Reaches]
-    have upper : ∀ x ∈ histories t, x.1 = k → x.2.1 ≤ v.1 := by
-      intro x hx eq
-      by_contra! gt
-      exact stop ((reaches_eval k _ (histories t)).mpr ⟨x,hx,eq,by omega⟩)
-    obtain ⟨x,hx,eq,le⟩ := (reaches_eval k v.1 (histories t)).mp ⟨v,hv,le_rfl⟩
-    refine ⟨⟨x,hx,eq,le_antisymm (upper x hx eq) le⟩,upper,?_⟩
-    simpa [hv,coefficient,atWeight] using coefficient_eval k v.1 (histories t) stop
+  exact history_readout k (histories t)
 
 end URMChoice
 #print axioms URMChoice.reaches_plus
@@ -101,4 +112,5 @@ end URMChoice
 #print axioms URMChoice.reaches_eval
 #print axioms URMChoice.coefficient_eval
 #print axioms URMChoice.rootResult
+#print axioms URMChoice.history_readout
 #print axioms URMChoice.readout
