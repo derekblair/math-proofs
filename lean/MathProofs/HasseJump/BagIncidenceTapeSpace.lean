@@ -16,7 +16,7 @@ def growth (n : ℕ) := 2*n + 5 * listBudget n n + 20
 
 private theorem filter_size (n : ℕ) (f : ℕ → Bool) :
     csize ((List.range n).filter f) ≤ listBudget n n := by
-  apply listBudget_bound ((List.length_filter_le _ _).trans (List.length_range n).le)
+  apply listBudget_bound ((List.length_filter_le _ _).trans (List.length_range (n := n)).le)
   intro x hx
   exact List.mem_range.mp (List.mem_filter.mp hx).1
 
