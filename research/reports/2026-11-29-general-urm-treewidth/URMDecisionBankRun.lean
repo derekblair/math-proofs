@@ -1,3 +1,4 @@
+import URMReverseBankPeak
 import URMDecisionBank
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
@@ -9,7 +10,7 @@ open Spool.Direct
 variable {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V} {G : SimpleGraph V}
 
 /-- Keep the two projection certificates and the metered
-run together. The reference columns occur only in the specification of
+run together. Reference columns occur only in the specification of
 the tag path and the spent dense bits. -/
 def BankRun (degree t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 V))
     (k : Bus (td.introEdges.card+1)) (v : Question td.introEdges.card) (y : Account) (j : ℕ) : Prop :=
@@ -26,6 +27,9 @@ def BankRun (degree t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2
   let cap := ceiling degree t (xs.length+B+2)
   EdgeTape.ReverseBank.Fits (d+d) n m (H-m) H
       (EdgeTape.words (Producer.pairTags d q).value) (Producer.denseBits n a Q D) ∧
+    EdgeTape.ReverseBank.Peak (d+vertexLog V) n m (H-m) H
+      (Producer.pairTags d q).value (Producer.denseBits n a Q D)
+      (orientList (vertexLog V) ps).value ∧
     Header.NodeClock.Checked N ∧
     EdgeTape.Cuts (w := vertexLog V+1+vertexLog V) (orientList (vertexLog V) ps).value ∧
     (EdgeTape.batch ps).value.length = E ∧
@@ -74,13 +78,20 @@ theorem bank_named (valid : td.RootValid G t) (B : ℕ) (a : Input V)
   obtain ⟨fee,mem⟩ := bank_bounds d t B td a Q D hd size
   unfold BankRun
   dsimp only
-  refine ⟨?_,Header.NodeClock.checked _,EdgeTape.cuts (w := vertexLog V+1+vertexLog V) _,
+  refine ⟨?_,?_,Header.NodeClock.checked _,EdgeTape.cuts (w := vertexLog V+1+vertexLog V) _,
     EdgeTape.batch_length _,?_⟩
   · let n := Nat.log 2 m+1+B
     have z := EdgeTape.ReverseBank.fits (w := vertexLog V+1+vertexLog V)
       m ((allPairs V).card-m) (inputRows (edgeCode V) n a Q D)
     obtain ⟨ts,data,len⟩ := EdgeTape.ReverseBank.input_columns n a Q D
     rw [EdgeTape.ReverseBank.names,ts,data,len] at z
+    exact z
+  · let n := Nat.log 2 m+1+B
+    let ps := Producer.pairs (Producer.root t td)
+    have z := EdgeTape.ReverseBank.peak (w := vertexLog V+1+vertexLog V)
+      m ((allPairs V).card-m) (inputRows (edgeCode V) n a Q D) (orientList (vertexLog V) ps).value
+    obtain ⟨ts,data,len⟩ := EdgeTape.ReverseBank.input_columns n a Q D
+    rw [ts,data,len] at z
     exact z
   intro f h u g
   refine ⟨?_,?_,?_⟩
