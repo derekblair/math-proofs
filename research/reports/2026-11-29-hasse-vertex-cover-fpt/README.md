@@ -206,10 +206,10 @@ claimed.
 
 ## Formalization status
 
-**Tranche 85 is PARTIAL, UNVERIFIED.** [Four additional gaps](#complete-sample-divisions)
-bring the empty-input total to 15,667,642,094,997,529 distinct
-positions with 73,023 gaps. Grouped replay matched all 49 sample
-divisions. A proposed [common bound](HasseCommonTime.lean)
+**Tranche 86 is PARTIAL, UNVERIFIED.** [Four further division gaps](#middle-rows-across-all-arithmetic-passes)
+bring the empty-input total to 17,298,541,815,578,152 distinct
+positions with 73,019 gaps. Grouped replay checked the middle rows
+of all 4,999 arithmetic passes. A proposed [common bound](HasseCommonTime.lean)
 relates both named machines to the executable count. Full Lean
 verification and individual observation through halt remain open.
 The coordinator's
@@ -2815,6 +2815,52 @@ factor times $(L+1)^4$ for both named controllers. The [build driver](check-mach
 checks twelve headline types and would recheck the fresh object hashes
 at each replay batch. The [verification record](../../../VERIFY-187.md#tranche-85-complete-sample-divisions-and-replay-evidence)
 gives the receipts and the pending checks on bakkie.
+
+## Middle rows across all arithmetic passes
+
+**Tranche 86 is PARTIAL, UNVERIFIED.** The [bit checker](check_div_gap.c)
+closed the first probe gaps in sample divisions 12 through 15.
+It tested both source bits at 1,630,899,720,580,623 new positions
+using calculated starting states and shared control within each slice.
+The [combined audit](check_gap_partition.py) checked 512 ordered
+slices across sixteen gaps. The first remaining gap still starts at
+10,774,942,793,723,948. Both stops include the same sample divisions.
+
+| Individual observations on empty input | Two terms | First halt |
+| --- | ---: | ---: |
+| Distinct positions | 17,298,541,684,115,377 | 17,298,541,815,578,152 |
+| Remaining maximal gaps | 6,820 | 73,019 |
+| Of these, gaps within sample divisions | 1,013 | 1,013 |
+
+The [grouped replay](check_middle_cycles.py) used one cycle per
+arithmetic pass, leaving 16,384 rows at either end. This places
+both cuts in the sign extension of the factor. Each cycle describes
+2,329,680,994,264,728 rows. In 1,199 of the 4,999 passes through
+halt, some runs grow or shrink with the row index. The six-tape
+check requires a symbolic row to return the file at the next index
+with every slope preserved. It compares the first and last rows
+with a separate calculation from the operand bits.
+
+The [gap comparison](check_middle_gaps.py) intersected those cycles
+with the gaps before the sixteen division bit tests. It matched the
+ordered runs inside all 10,098 probe interiors. Of the 15,097 gaps
+between probe windows, 5,099 lie entirely inside a cycle. The other
+9,998 cross a cycle boundary. Subtracting the sixteen tested gaps
+leaves 54,806,021,877,587,574,996,282,928,948,135,008 missing
+positions inside the cycles. Grouped replay adds no individual
+observations.
+
+The [proposed Lean reader](HasseMiddleCycle.lean) would discover
+a cycle of the specified length on the live file and require strict
+acceptance. [Clipping](HasseMiddleGaps.lean) would restrict the
+comparison to the gaps inside that cycle. [Prefix counts](HasseTileFrequency.lean)
+locate the cut by bisection before counting the requested word.
+For the [196 sample probes](HasseMiddleProbes.lean), a count of
+word 793 equal to the interval length would establish the prediction
+at every position. The [driver](../../../lean/HasseCoverChecks.lean)
+also compares the exit with a separate seek from the dispatch.
+The [verification record](../../../VERIFY-187.md#tranche-86-middle-rows-and-sixteen-division-gaps)
+gives the measurements, reproduction commands and pending bakkie checks.
 
 ## Near-optimal jump score histograms
 
