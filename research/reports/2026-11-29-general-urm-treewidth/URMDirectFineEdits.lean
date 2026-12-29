@@ -10,6 +10,7 @@ def advance : State α → ℕ
   | .scan (.single _) .. => 4
   | .scan .first .. | .scan .second .. => 2
   | .word .. => 1
+  | .done .. => 2
   | _ => 0
 
 def credit (v : State α) :=
