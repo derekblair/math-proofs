@@ -22771,4 +22771,258 @@ entry tests, of which 139,148 miss. Across 8,352 schedules the
 17,982,428 inspection units give 68,069,384 path units at their
 respective widths. The recurrence agrees at every split.
 \endgroup
+
+\page{Writing terminated support rows into one slice}
+\begingroup\small
+\head{Space.}
+Let $N$ be the order of the host being compiled and $E$ the
+number of raw entries, counting repetitions. Write
+$\ell(x)=\lceil\log_2(x+1)\rceil$. Use
+\[
+ g=\ell(N),\qquad S=(E+N)g,\qquad A=\ell(S).
+\]
+Give a pool of $d$ candidates the order of Section 478. Copy
+each sorted support from its panel and append the value $N$.
+Represent every entry, including this stop, in $g$ bits.
+For a pool of original row identifiers the sum of support sizes
+is at most $E$. Indeed, restrict each row to the target shore,
+discard repeated keys and sum over a subset of the sources.
+Since $d\le N$, the pool occupies at most $S$ bits. The
+one-past address fits even at equality.
+
+\head{Write invariant.}
+Start with a dirty bank, a bit offset $k$ and a word sequence
+of length $l$. Assume $k+lg$ fits the bank and is below $2^A$.
+Write low bits first, stepping an absolute address on each bit.
+Form the next word address by adding $g$ to the starting
+address. The first write changes only $[k,k+g)$. Induction
+places the tail after that interval and preserves its contents.
+Thus all words read back in order, the outside bits and the bank
+size are unchanged and the returned address is $k+lg$.
+
+\head{Charge.}
+For word width $v$ and address width $a$ put
+\[
+ C(a,v)=v(a+2)+va+a.
+\]
+The first term prices the bit transfers, the second the bit
+steps and the last the word advance. Writing costs $lC(A,g)$.
+Retain each row's starting address as the rows are concatenated.
+The same disjointness argument preserves the readback of every
+earlier row. Empty rows contribute their own stop. The bound
+starts with supplied ordered keys and a bank of sufficient size.
+\endgroup
+
+\page{Reading heads and advancing exactly the hits}
+\begingroup\small
+\head{Invariant.}
+At a poll, each current address points to the first word of the
+unconsumed suffix, including its stop. Read one word at each
+address and compute the tentative successor by the same adder
+as in Section 487. A comparison with $N$ separates identifiers
+from stops. The read, advance and test cost $C(A,g)+g$.
+The starting address and the tentative successor are both
+available for the update.
+
+\head{Two passes.}
+Use the cached valid heads to select their minimum $j$ in the
+order of Section 480. If none is present, finish. Otherwise test
+each valid head for being at most $j$. By minimality this
+selects exactly the rows with head $j$. Emit the identifier and
+the set of hits. On a hit install the tentative successor. On a
+miss or a stop keep the old address. In particular the word
+after a stop is never read through that row's cursor.
+
+The readback invariant gives the same heads as the suffix
+lists. Thus the first pass has the same minimum and the second
+the same hits and comparison count. Reading a hit removes one
+key and leaves a terminated suffix. Induction on the remaining
+fuel now identifies the packets with those of the list merge.
+At most $N$ distinct columns can occur, so $N$ polls suffice.
+When all $N$ occur, there is no final empty poll.
+
+\head{Accounting for stops.}
+Write $a$ for the number of active columns and $F$ for the
+field scan fee in Section 478. Both the number of words written
+and the number read are at most $(a+1)d$. In fact the read count
+is $d\min(N,a+1)$. For every $d$, including zero,
+\[
+ (a+1)d\le d^2+2ad\le F.
+\]
+The tests between valid identifiers use the smaller width
+$H=\lceil\log_2 N\rceil$ for $N>0$, and zero for $N=0$.
+Their total is at most $2adH$. The $d^2$ term pays for reading
+the stops even when no column is active.
+\endgroup
+
+\page{Saving the cursor vector between polls}
+\begingroup\small
+\head{Second slice.}
+Take $v=\ell(2^A)$ and $J=\ell(Nv)$. A pointer is an $A$-bit
+word or an absent value. Treat it as a key with alphabet size
+$2^A$, reserving $2^A$ itself for absence. This costs one
+additional bit per slot and handles $A=0$. Supply a second bank
+of $Nv$ bits with $J$-bit addresses. The first $dv$ bits suffice
+for this pool.
+
+\head{Round trip.}
+Before each poll stream the current pointers into the second
+bank, in candidate order. Their count is supplied by this order.
+Read them back in the same order and drive the poll only with
+the restored pointers. Induction on the order shows that every
+listed identifier recovers its value. The write invariant of
+Section 487 preserves the remaining bits. Subsequent polls can
+therefore use the same bank without clearing. The cost per slot
+is
+\[
+ T=2C(J,v)+v .
+\]
+The two transfers include their address additions. The last
+term decodes the pointer.
+
+\head{Exact comparison with the first merge.}
+Let the merge without pointer transfers return a list $L$ and
+cost $z$ at fuel $k$. The buffered merge returns the same list
+with cost
+\[
+ z+\min(k,|L|+1)dT.
+\]
+At zero fuel neither merge polls. With positive fuel the first
+poll pays $dT$ and restores all inputs exactly. If no minimum
+exists, the list is empty. Otherwise subtract one from the fuel
+and apply induction to the tail with the modified bank. Both
+arguments of the minimum then increase by one.
+
+The pure generator uses a zero array as representative.
+The identity in \code{StoredHead.staged\_eq} permits any dirty
+scratch of the stated size, with identical packets and charges.
+Within a poll the live heads and transient vectors still have
+abstract storage. The cost omits allocation.
+\endgroup
+
+\page{Choosing the rectangle on bounded words}
+\begingroup\small
+\head{Widths before specialization.}
+Let $h'$ be the depth of the host being compiled, $p$ the
+number of middle roles and $u=\lfloor p/2\rfloor$. Fix
+\[
+ D=(h'+1)N+1,\qquad W=\ell(2N+D)(u+1)+1.
+\]
+At remaining depth $l$ let $k$ count the inherited columns.
+Maintain $k+(l+1)N+1\le D$. This holds at the root. At a
+split, the current strip length $i$ is at most $N$ because its
+rows are selected from the source shore. The child receives
+$k+i$ and satisfies the invariant at depth $l-1$. The crossing
+has width $R=k+2i+1\le D$ since $l\ge1$. Apply this reasoning
+separately in the two directions with their own strip lengths.
+
+\head{Decision.}
+Use three ripple additions to obtain $k+i$, then $R$ with a
+carry-in, and the sum $m+t$ of the two shore sizes. Starting
+from one, multiply by $R$ exactly $u$ times. At each multiplier
+bit double the partial product and add the multiplicand or zero.
+The largest completed power fits since
+\[
+ R^u\le 2^{u\ell(2N+D)} < 2^W.
+\]
+All earlier powers fit as $R\ge1$. The sums are at most $2N+D$.
+Add $m+t$ to the complement of the last power with carry-in
+one. A clear carry-out selects the direct formula. Equality
+selects moments. This implements the strict test in Section 473.
+
+\head{Charge.}
+Each decision uses $f=4W+2uW^2$ columns. Include both directions
+of every internal node, including empty shores. The total at
+depth $l$ is $c_0=0$, $c_{l+1}=2c_l+2f$. Hence
+$c_l+2f=2^l(2f)$. At the actual depth of a nonempty order,
+$2^{h'}<2N$. This price uses neither a supplied rank nor a
+shared pivot count across primes. Widths, sizes, bit selection
+and complement wiring are supplied.
+\endgroup
+
+\page{The two slices and the selector in the signed schedule}
+\begingroup\small
+\head{Substitution.}
+For $n>0$ return to the doubled host of Section 483 with
+$N=2n$, $E=e+2n$ and $h'=h+1$. Stage the candidate sets
+from each directed panel. The row slice left by one scan has
+the same size, so induction on any sequence of pools permits
+the next scan, even when its rows are shorter. Include the last
+scan on the retained basis. The transcript and replay agree
+with the routed builder. On each prime the child counts and the
+two decisions from Section 490 therefore give the same numbered
+program by induction on depth.
+
+\head{Preparation.}
+Use $S,A,g,H,T$ from Sections 487--489. In the notation of
+Section 483 replace $u_*$ by
+\[
+ u_{\rm bank}=2(H+1)+2C(A,g)+g+H+T+U .
+\]
+The two paths cover directory probes. The middle terms cover
+staging, reading, decoding, comparisons and the pointer vector.
+The last term retains residue arithmetic. The absolute word
+advances already cover movement to the next key. Sum on each
+prime's own pools. Add the measured selector cost once for each
+of the $t$ generated programs. The resulting bound is
+\[
+\begin{aligned}
+ &L(2n,e+2n)+2\tau+t(Zw+\Lambda+c_{h+1})\\
+ &\qquad{}+4Qt\bigl(Pu_{\rm bank}+8(h+1)p(h+3)(H+1)\bigr).
+\end{aligned}
+\]
+The empty original host bypasses these scans and decisions.
+For $p\ge3$, \code{StoredHead.deliver} retains the loopless
+input, sibling rank, signed weight image and bank hypotheses
+and the separate charge of Section 475.
+
+\head{Scope.}
+This is a partial schedule. The instruction price $w$ is free.
+Producing and indexing ordered lists, physical trie and cache
+access, enumeration, allocation, table construction, sharing,
+movement, wiring and remaining control still require bounds.
+The rank-48 exponent and the unrestricted bit-time gap remain.
+\endgroup
+
+\page{Finite checks of the two slices and the selector}
+\begingroup\small
+\head{Rows and saved pointers.}
+The model \code{check\_cut\_head\_bank.py} covers all 5,058
+binary rectangles through three rows and four columns. Add
+30 sparse and shorter reuse cases near powers of two through
+$2^{31}$. The synthetic cases allow more rows than keys and
+reserve the larger slot count when needed. For large orders
+only the touched prefix is materialized. The full address width
+is charged. Check guards, every pointer after restoration, the
+final stop addresses and every packet against the original sets.
+Of 58,585 reads, 16,753 reach stops. Across 5,088 batches the
+transfer and comparison charge is 21,144,261 against 56,908,418.
+
+\head{Reuse through signed recovery.}
+Repeat Section 485 with one 164-bit row bank and one 90-bit
+pointer bank. The address widths are eight and seven. The
+1,404 batches write 2,106 row words and read 2,106 words,
+including 936 stops. The two slices cost 345,384 and 654,966.
+Add 5,304 comparison columns to obtain 1,005,654 against
+1,668,836 using only the lower part $d^2+2ad$ of each scan fee.
+This subtotal excludes arithmetic, trie nodes and generation.
+The 78 calls again give total $-4$, all 25 partial derivatives
+and all 25 weighted pins. The prime widths and external
+composition of collision leaves are as in Section 485.
+
+\head{Choice.}
+The separate model \code{check\_cut\_head\_control.py} tests
+6,688 arithmetic cases, including 141 ties. At $p=3$ use two
+shores of size four with crossing matrix equal to the all-ones
+matrix minus the identity. Over the field of three elements
+the strip length is three, so $8<7$ fails. At five it is four
+and $8<9$ holds. Both directions change branch.
+
+On the doubled example the selector uses $W=15$ and $f=510$.
+The 390 decisions cost 198,900 columns. There are 234 direct
+choices and 156 moment choices, including 52 ties. These tests
+compare against integer decisions using independent dense rank.
+They establish finite checks only. The new formal statements
+await a fresh build and audit.
+\endgroup
 \end{document}
