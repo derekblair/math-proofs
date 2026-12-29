@@ -22,7 +22,7 @@ theorem inside {n : ℕ} (S : Finset (Fin n)) (x : Fin n) :
   simp only [List.mem_map,Fin.val_inj,exists_eq_right]
   rw [← List.mem_toFinset,Frontier.Exact.row_set]
 
-private theorem faithful {n : ℕ} : Function.Injective (@code n) := by
+theorem faithful {n : ℕ} : Function.Injective (@code n) := by
   intro A B e
   ext x
   rw [← inside A x,← inside B x,e]
@@ -49,13 +49,13 @@ private theorem outside_eq {n : ℕ} (S : Finset (Fin n)) (f : ℕ → Bool)
   simp only [Function.comp_def,Bool.and_eq_true,Bool.not_eq_true',decide_eq_false_iff_not,
     decide_eq_true_eq,inside,h,mem_filter,mem_sdiff,mem_univ,true_and]
 
-private def profile (d : Bool) (p : Poset) (s : List ℕ) (i : ℕ) :=
+def profile (d : Bool) (p : Poset) (s : List ℕ) (i : ℕ) :=
   (outside p.code.N s (arc d p i),outside p.code.N s (fun j => arc d p j i))
 
-private def encodePair {n : ℕ} (r : Finset (Fin n) × Finset (Fin n)) :=
+def encodePair {n : ℕ} (r : Finset (Fin n) × Finset (Fin n)) :=
   (code r.1,code r.2)
 
-private theorem profile_eq (d : Bool) (p : Poset) (S : Finset (Fin p.code.N))
+theorem profile_eq (d : Bool) (p : Poset) (S : Finset (Fin p.code.N))
     (x : Fin p.code.N) :
     profile d p (code S) x.val = encodePair (row (target d p) S x) :=
   Prod.ext (outside_eq S (arc d p x.val) (target d p x) (arc_iff d p x))
@@ -96,7 +96,7 @@ private theorem pts_arc {A : Type} [Code A] {P : A → Poset} {I J : A → ℕ}
 
 private abbrev Point := (Poset × List ℕ) × ℕ
 
-private theorem pts_profile (d : Bool) :
+theorem pts_profile (d : Bool) :
     PTS M fun q : Point => profile d q.1.1 q.1.2 q.2 := by
   have p : PTS M fun q : Point => q.1.1 := PTS.fst.fst'
   have s : PTS M fun q : Point => q.1.2 := PTS.fst.snd'
@@ -110,7 +110,7 @@ private theorem pts_profile (d : Bool) :
 
 private abbrev Pair := List ℕ × List ℕ
 
-private theorem pts_distinct : PTS M fun xs : List Pair => xs.dedup := by
+theorem pts_distinct : PTS M fun xs : List Pair => xs.dedup := by
   let cmp := fun x y : Pair => eqN x.1 y.1 && eqN x.2 y.2
   have test : PTS M fun q : Pair × Pair => cmp q.1 q.2 :=
     (pts_eqN PTS.fst.fst' PTS.snd.fst').and' (pts_eqN PTS.fst.snd' PTS.snd.snd')
