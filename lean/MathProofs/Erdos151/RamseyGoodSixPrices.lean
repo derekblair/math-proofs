@@ -54,12 +54,10 @@ private theorem contacts (A : SimpleGraph Point) (small : ∀ x, (L x).card ≤ 
   exact total
 
 private theorem upper (h : Rows A L) (small : ∀ x, (L x).card ≤ 2)
-    (full : (group L a).card = 4) (two : (through L a).card = 2)
-    (low : ∀ b, b ≠ a → 11 ≤ links A (row L a) (row L b)) :
+    (full : (group L a).card = 4) (two : (through L a).card = 2) :
     2*links A (blank L) (group L a) + links A (group L a) (once L) +
-      links A (through L a) (blank L) ≤ 23 + links A (through L a) (twice L) := by
-  have floor := sum_le_sum (s := univ.erase a) fun i m => low i (mem_erase.mp m).1
-  rw [sum_const,smul_eq_mul,card_erase_of_mem (mem_univ _),card_univ,Fintype.card_fin] at floor
+      links A (through L a) (blank L) + (∑ b ∈ univ.erase a, links A (row L a) (row L b)) ≤
+        78 + links A (through L a) (twice L) := by
   have total := contacts A small (row L a)
   rw [← add_sum_erase _ _ (mem_univ a),links_independent (h.row_ind a)] at total
   obtain ⟨eq,dis⟩ := split_row small a
@@ -124,17 +122,26 @@ private theorem lower (h : Rows A L) (t : (blank L).card = 2)
     (∑ x ∈ through L a, e (f x)) + links A (through L a) (blank L) at left
   omega
 
-theorem two_contacts (h : Rows A L) (small : ∀ x, (L x).card ≤ 2)
-    (t : (blank L).card = 2) (n : (once L).card = 24) (size : (row L a).card = 6)
-    (low : ∀ b, b ≠ a → 11 ≤ links A (row L a) (row L b)) :
-    2 ≤ links A (through L a) (twice L) := by
+theorem contact_sum (h : Rows A L) (small : ∀ x, (L x).card ≤ 2)
+    (t : (blank L).card = 2) (n : (once L).card = 24) (size : (row L a).card = 6) :
+    (∑ b ∈ univ.erase a, links A (row L a) (row L b)) ≤
+      53 + links A (through L a) (twice L) := by
   obtain ⟨eq,dis⟩ := split_row small a
   have full := h.private_full n
   have two : (through L a).card = 2 := by
     rw [← eq,card_union_of_disjoint dis,full a] at size
     omega
-  have hi := upper h small (full a) two low
+  have hi := upper h small (full a) two
   have lo := lower h t full two
+  omega
+
+theorem two_contacts (h : Rows A L) (small : ∀ x, (L x).card ≤ 2)
+    (t : (blank L).card = 2) (n : (once L).card = 24) (size : (row L a).card = 6)
+    (low : ∀ b, b ≠ a → 11 ≤ links A (row L a) (row L b)) :
+    2 ≤ links A (through L a) (twice L) := by
+  have floor := sum_le_sum (s := univ.erase a) fun i m => low i (mem_erase.mp m).1
+  rw [sum_const,smul_eq_mul,card_erase_of_mem (mem_univ _),card_univ,Fintype.card_fin] at floor
+  have := contact_sum h small t n size
   omega
 
 end Erdos151.MarkSums.GoodSix

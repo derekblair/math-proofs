@@ -58,7 +58,7 @@ private theorem bonus (h : Rows A L) (p : PairFloors A L)
     omega
   exact mem_union_right _ (mem_biUnion.mpr ⟨i,t,u⟩)
 
-private theorem union_mass (h : Rows A L) (a b : Fin 6) :
+theorem union_mass (h : Rows A L) (a b : Fin 6) :
     mass A (row L b ∪ row L a) ≤ 2*links A (row L a) (row L b) := by
   let R := row L b \ row L a
   have sub : R ⊆ row L b := sdiff_subset
