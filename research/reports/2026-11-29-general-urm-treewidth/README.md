@@ -411,6 +411,13 @@ The cause and the repair remain **UNVERIFIED** pending a
 fresh build and axiom log. The coordinator PDF rebuild is
 also pending on bakkie.
 
+The [finite comparison](urm-program-audit.py) checked the padded
+list order against independent enumeration by first occurrence
+on 803 layouts, including 685 with repeats. All 3,212 filtered
+lists agreed. A separate readout check compared signed tables
+with full histories for 74,529 synthetic integer plans. Neither
+check establishes the dependencies of a Lean declaration.
+
 [URMSchedule](URMSchedule.lean) translates the canonical
 `URMTreewidth.NiceTD` into [URMProgram](URMProgram.lean) with $b=t+1$
 slots. On descent through a forget, give the returning vertex the

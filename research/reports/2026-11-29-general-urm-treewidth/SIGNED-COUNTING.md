@@ -102,6 +102,14 @@ needed to tell whether the change resolves the failure.
 Lean remains **UNVERIFIED** and PDF regeneration is pending
 with the coordinator on bakkie.
 
+The [finite readout audit](urm-program-audit.py) used two
+root keys for each of 74,529 synthetic integer plans. Exhaustive
+histories and the collected tables agreed on 61,762 absent
+answers and 87,296 present ones. Of the latter, 17,760 had
+zero signed mass at the best weight. This tests the distinction
+between cancellation and absence for synthetic callbacks.
+Graph compilation and Lean dependencies need separate checks.
+
 ### Full endpoint cells and the solver (UNVERIFIED Lean draft)
 
 Fix a matching $M$. An endpoint cell in [URMRootMass](URMRootMass.lean)

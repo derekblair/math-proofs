@@ -7218,6 +7218,15 @@ adder check through six bits covered 10,920 positive-width
 calls and both carry inputs to the zero-width bypass. Of
 393,216 writes, 393,078 reused stale cells.
 
+In a separate order check, sorting by the padded list and
+enumerating by first occurrence agreed on 3,212 lists from
+803 layouts. We also compared collected tables with full
+histories for 74,529 synthetic integer plans, each with two
+root queries. Both methods found 61,762 absent answers and
+87,296 present answers, including 17,760 with zero signed
+mass at the optimum. This comparison used synthetic unary
+and join operations and did not test the graph compiler.
+
 A separate integer polynomial check expanded the group bounds,
 splitting the bag and each occurrence count into zero or one
 plus a variable. For the twelve cases all 156 budget differences
