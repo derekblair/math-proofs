@@ -1,3 +1,4 @@
+import MathProofs.HasseJump.BagCompletionReport
 import Lean.Util.CollectAxioms
 import MathProofs.HasseJump.SolutionVerdictCost
 import MathProofs.HasseJump.SolutionLeast
@@ -1987,6 +1988,69 @@ example : ¬ SlicePoly treeModel (fun _ => True) finalTable := by
 end WidthSliceAudit
 
 
+#check HasseJump.Frontier.Exact.Completion.joinPair
+#print axioms HasseJump.Frontier.Exact.Completion.joinPair
+#check HasseJump.Frontier.Exact.Completion.Inside
+#print axioms HasseJump.Frontier.Exact.Completion.Inside
+#check HasseJump.Frontier.Exact.Completion.restrictWidth
+#print axioms HasseJump.Frontier.Exact.Completion.restrictWidth
+#check HasseJump.Frontier.Exact.Completion.fill
+#print axioms HasseJump.Frontier.Exact.Completion.fill
+#check HasseJump.Frontier.Exact.Completion.Decides
+#print axioms HasseJump.Frontier.Exact.Completion.Decides
+#check HasseJump.Frontier.Exact.Completion.Sealed
+#print axioms HasseJump.Frontier.Exact.Completion.Sealed
+#check HasseJump.Frontier.Exact.Completion.scan
+#print axioms HasseJump.Frontier.Exact.Completion.scan
+#check HasseJump.Frontier.Exact.Completion.fill_spec
+#print axioms HasseJump.Frontier.Exact.Completion.fill_spec
+#check HasseJump.Frontier.Exact.Completion.Sealed.adj
+#print axioms HasseJump.Frontier.Exact.Completion.Sealed.adj
+#check HasseJump.Frontier.Exact.Completion.CliqueOn
+#print axioms HasseJump.Frontier.Exact.Completion.CliqueOn
+#check HasseJump.Frontier.Exact.Completion.lowest
+#print axioms HasseJump.Frontier.Exact.Completion.lowest
+#check HasseJump.Frontier.Exact.Completion.clique_size
+#print axioms HasseJump.Frontier.Exact.Completion.clique_size
+#check HasseJump.Frontier.Exact.Completion.entrance
+#print axioms HasseJump.Frontier.Exact.Completion.entrance
+#check HasseJump.Frontier.Exact.Completion.contacts
+#print axioms HasseJump.Frontier.Exact.Completion.contacts
+#check HasseJump.Frontier.Exact.Completion.choices
+#print axioms HasseJump.Frontier.Exact.Completion.choices
+#check HasseJump.Frontier.Exact.Completion.component
+#print axioms HasseJump.Frontier.Exact.Completion.component
+#check HasseJump.Frontier.Exact.Completion.available
+#print axioms HasseJump.Frontier.Exact.Completion.available
+#check HasseJump.Frontier.Exact.Completion.step
+#print axioms HasseJump.Frontier.Exact.Completion.step
+#check HasseJump.Frontier.Exact.Completion.tree
+#print axioms HasseJump.Frontier.Exact.Completion.tree
+#check HasseJump.Frontier.Exact.Completion.tree_spec
+#print axioms HasseJump.Frontier.Exact.Completion.tree_spec
+#check HasseJump.Frontier.Exact.Completion.extract
+#print axioms HasseJump.Frontier.Exact.Completion.extract
+#check HasseJump.Frontier.Exact.Completion.base
+#print axioms HasseJump.Frontier.Exact.Completion.base
+#check HasseJump.Frontier.Exact.Completion.missing
+#print axioms HasseJump.Frontier.Exact.Completion.missing
+#check HasseJump.Frontier.Exact.Completion.covers
+#print axioms HasseJump.Frontier.Exact.Completion.covers
+#check HasseJump.Frontier.Exact.Completion.attempts
+#print axioms HasseJump.Frontier.Exact.Completion.attempts
+#check HasseJump.Frontier.Exact.Completion.base_width
+#print axioms HasseJump.Frontier.Exact.Completion.base_width
+#check HasseJump.Frontier.Exact.Completion.Service
+#print axioms HasseJump.Frontier.Exact.Completion.Service
+#check HasseJump.Frontier.Exact.Completion.budget
+#print axioms HasseJump.Frontier.Exact.Completion.budget
+#check HasseJump.Frontier.Exact.Completion.output
+#print axioms HasseJump.Frontier.Exact.Completion.output
+#check HasseJump.Frontier.Exact.Completion.budget_eq
+#print axioms HasseJump.Frontier.Exact.Completion.budget_eq
+#check HasseJump.Frontier.Exact.Completion.output_spec
+#print axioms HasseJump.Frontier.Exact.Completion.output_spec
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -2003,6 +2067,6 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if modules != 283 || declarations == 0 then
-    throwError "Expected 283 project modules, found {modules}"
+  if modules != 288 || declarations == 0 then
+    throwError "Expected 288 project modules, found {modules}"
   IO.println s!"modules={modules} declarations={declarations}"

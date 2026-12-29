@@ -945,3 +945,8 @@ import MathProofs.HasseJump.ExpressionProbeValue
 import MathProofs.HasseJump.ExpressionProbeExtract
 import MathProofs.HasseJump.ExpressionProbeScalar
 import MathProofs.HasseJump.ExpressionProbeDecision
+import MathProofs.HasseJump.BagCompletion
+import MathProofs.HasseJump.BagCompletionClique
+import MathProofs.HasseJump.BagCompletionStep
+import MathProofs.HasseJump.BagCompletionTape
+import MathProofs.HasseJump.BagCompletionReport
