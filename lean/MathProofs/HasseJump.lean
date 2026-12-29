@@ -1010,3 +1010,9 @@ import MathProofs.HasseJump.BagIncidenceFillTime
 import MathProofs.HasseJump.PairProjectionHidden
 import MathProofs.HasseJump.ExpressionLocalGuard
 import MathProofs.HasseJump.ExpressionLocalAdaptive
+import MathProofs.HasseJump.BagIncidenceTapeRows
+import MathProofs.HasseJump.BagIncidenceTape
+import MathProofs.HasseJump.BagIncidenceTapeStep
+import MathProofs.HasseJump.BagIncidenceTapeSpace
+import MathProofs.HasseJump.BagIncidenceTapeResult
+import MathProofs.HasseJump.BagIncidenceTapeJoint

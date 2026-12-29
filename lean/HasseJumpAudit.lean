@@ -16822,6 +16822,15 @@ example {d : Incidence.Coded.Question → Bool} (ok : Incidence.Coded.Correct d)
       !Incidence.Coded.cell bit 2 1 1 && !Incidence.Coded.cell bit 0 0 0 do
     throw (IO.userError "numbering of upper pairs or lower endpoint test")
 
+example {d : Incidence.Coded.Question → Bool} (ok : Incidence.Coded.Correct d) (p : Poset) :
+    HasseJump.Frontier.Transfer.Traversal.verdict p (Incidence.Coded.Writer.joint d p) =
+      (true,true) := (Incidence.Coded.Writer.joint_spec ok p).1
+
+#eval show IO Unit from do
+  let p : Poset := ⟨PosetCode.empty, PosetCode.isPoset_empty⟩
+  unless Incidence.Coded.Writer.writeTape p [] == [(true,[])] do
+    throw (IO.userError "the empty graph must emit just one empty leaf")
+
 end NumberedIncidenceAudit
 
 section LocalSupportAudit
@@ -16858,6 +16867,113 @@ end LocalSupportAudit
 #check HasseJump.Clique.Search.LocalSupports.exact_twenty
 #print axioms HasseJump.Clique.Search.LocalSupports.exact_twenty
 
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.least
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.least
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.clean
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.clean
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.difference
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.difference
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.extend
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.extend
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.region
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.region
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.boundary
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.boundary
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.clique
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.clique
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.pivots
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.pivots
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.names_eq
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.names_eq
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.all_names
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.all_names
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.any_names
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.any_names
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.least_eq
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.least_eq
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.clean_eq
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.clean_eq
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.difference_eq
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.difference_eq
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.erase_eq
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.erase_eq
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.extend_eq
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.extend_eq
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.region_eq
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.region_eq
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.boundary_eq
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.boundary_eq
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.pivots_eq
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.pivots_eq
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.Job
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.Job
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.State
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.State
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.visit
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.visit
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.tick
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.tick
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.start
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.start
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.writeTape
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.writeTape
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.job
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.job
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.tick_cons
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.tick_cons
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.walk
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.walk
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_least
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_least
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_clean
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_clean
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_difference
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_difference
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_extend
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_extend
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_region
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_region
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_boundary
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_boundary
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_clique
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_clique
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_pivots
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_pivots
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_visit
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_visit
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_tick
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_tick
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.growth
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.growth
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.tick_size
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.tick_size
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.stack_size
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.stack_size
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.Input
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.Input
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_writeTape
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_writeTape
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.write_eq
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.write_eq
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.finish
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.finish
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.recover
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.recover
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.recover_spec
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.recover_spec
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_finish
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.pts_finish
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.recover_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.recover_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.joint
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.joint
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.joint_spec
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.joint_spec
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.joint_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.joint_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.fpt_joint
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.fpt_joint
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -16880,5 +16996,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1137 || decls == 0 then throwError "Expected 1137 project modules, found {mods}"
+  if mods != 1143 || decls == 0 then throwError "Expected 1143 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
