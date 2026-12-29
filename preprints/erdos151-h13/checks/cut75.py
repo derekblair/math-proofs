@@ -48,14 +48,24 @@ def branch(engine, q, c):
     return part
 
 
+def ranked(parts):
+    """Finish one branch before assigning indices to its new tables."""
+    seen = {}
+    for part in parts.values():
+        for g in sorted({a for records in part.values() for _, a, _ in records}):
+            seen[g] = None
+    return list(seen)
+
+
 class Certificates(Modules):
     stem = 'Local75'
     namespace = 'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last'
     generator = 'cut75.py'
     widths = (16, 6)
+    radix = 1 << 21
 
     def spokes(self, targets):
-        self.stage('Spoke', ['LocalNumbering'])
+        self.stage('Spoke', ['TwoMasks'])
         names = {}
         for i, g in enumerate(targets):
             name = f'table{i}'
@@ -104,7 +114,8 @@ def main():
         for q, c in WINDOW:
             parts[q, c] = branch(engine, q, c)
             print('completed', q, c, flush=True)
-        graphs = stats(26, parts)
+        graphs = ranked(parts)
+        assert sorted(graphs) == stats(26, parts)
         maxima = Counter(engine.spokes(g) for g in graphs)
         print('maximum numbers of compatible rows', sorted(maxima.items()), flush=True)
         Certificates(args.write).generate(parts, graphs)

@@ -64,6 +64,9 @@ theorem append {ls rs : Family} (a : Each P ls) (b : Each P rs) : Each P (ls ++ 
   fun g i => (List.mem_append.mp i).elim (a g) (b g)
 
 def Seven (g : Graph) := spokeCheck 7 6 g = true
-abbrev Inner := Step Seven 6 5 23 26
+def Next.NoSeven (g : Graph) := spokeCheck 7 7 g = true
+
+/-- The same 20-vertex numbering works for either cross-edge count. -/
+def Inner (g : Graph) := Step Seven 6 5 23 26 g ∧ Step Next.NoSeven 6 5 24 26 g
 
 end Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local

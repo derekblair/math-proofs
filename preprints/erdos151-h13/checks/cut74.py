@@ -86,11 +86,14 @@ def combine(fn, args):
     return f'({fn} {combine(fn, args[:i])} {combine(fn, args[i:])})'
 
 
-def intervals(records, slices):
-    # Split at first-mask boundaries. Lean still searches empty intervals.
-    ends = set(slices)
+def intervals(records, slices, radix=1):
+    # Leave the full second coordinate in a single group for radix 1.
+    def key(r):
+        return r[0][0]*radix + min(r[0][1], radix-1)
+
+    ends = {x*radix for x in slices}
     count = 0
-    for first, group in groupby(records, key=lambda r: r[0][0]):
+    for first, group in groupby(records, key=key):
         width = len(list(group))
         if count and count+width > 100:
             ends.add(first)
@@ -99,7 +102,7 @@ def intervals(records, slices):
     low = pos = 0
     for high in sorted(ends) + [0]:
         start = pos
-        while pos < len(records) and (not high or records[pos][0][0] < high):
+        while pos < len(records) and (not high or key(records[pos]) < high):
             pos += 1
         yield low, high, records[start:pos]
         low = high
@@ -111,6 +114,7 @@ class Modules:
     namespace = NAMESPACE
     generator = 'cut74.py'
     widths = (12, 5)
+    radix = 1
 
     def __init__(self, path):
         self.path = path
@@ -191,7 +195,9 @@ class Modules:
             self.add([f'theorem {proof} : Step {spec} := full [] [] (by decide +kernel)'])
             return proof
         jobs = []
-        for j, (lo, hi, rs) in enumerate(intervals(records, slices)):
+        kind, rule, join, finish = (('Band', 'band', 'bandJoin', 'bandFinish') if self.radix > 1 else
+                                    ('Part', 'part', 'join', 'finish'))
+        for j, (lo, hi, rs) in enumerate(intervals(records, slices, self.radix)):
             slots = {}
             codes = []
             for _, g, order in rs:
@@ -201,8 +207,8 @@ class Modules:
             split = lo != 0 or hi != 0
             self.count[n, 'part' if split else 'full'] += 1
             head = f'part{label}_{j}' if split else proof
-            sig = f'Part {spec} {lo} {hi}' if split else f'Step {spec}'
-            call = f'part (d := {d-1})' if split else 'full'
+            sig = f'{kind} {spec} {lo} {hi}' if split else f'Step {spec}'
+            call = f'{rule} (d := {d-1})' if split else 'full'
             lines = [f'theorem {head} : {sig} := by',
                      f'  apply {call} {literal(list(slots), self.widths[0])}',
                      '    ' + literal(codes, self.widths[1]), '  decide +kernel', '']
@@ -210,10 +216,10 @@ class Modules:
             if split:
                 jobs.append(head)
         if jobs:
-            term = combine('join', jobs)
+            term = combine(join, jobs)
             term = re.sub(r'(.{110,160}) ', r'\1\n    ', term)
             self.joins.append([f'theorem {proof} : Step {spec} :=',
-                               *('  finish ' + term).splitlines(), ''])
+                               *(f'  {finish} ' + term).splitlines(), ''])
         return proof
 
     def inner(self, graphs, outer, dep, part):
@@ -228,11 +234,11 @@ class Modules:
             if i % 40 == 39:
                 self.flush()
         checks = self.emit('Checks', self.finish(), [])
-        self.stage('Value', [checks])
+        self.stage('Value', [checks, 'Local75Q20E46All'])
         names = {}
         for i, g in enumerate(graphs):
             name = f'inner{i}'
-            self.add([f'def {name} : Good Inner := ⟨raw{i},proofI{i}⟩'])
+            self.add([f'def {name} : Good Inner := ⟨raw{i},proofI{i},Last.proofQ20E46X{i}⟩'])
             names[g] = name
         return names, self.emit('Values', self.finish(), [])
 

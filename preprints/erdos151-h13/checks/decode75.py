@@ -21,7 +21,7 @@ def run():
         for i, (name, g) in enumerate(inputs(q, c).items()):
             tag = f'Q{q}E{c}X{i}'
             bases[tag] = f'Next.NoSeven 6 {d} {75-c-d} 26 {name}', g
-    counts, intervals, seen, peak = decode(text, bases, targets)
+    counts, intervals, seen, peak = decode(text, bases, targets, 1 << 21)
     assert len(bases) == 4 + 15 + 479 + 10119 + 11 + 417 + 10447 + 1
     print('bases', len(bases), 'split', len(intervals), 'intervals', sum(map(len, intervals.values())))
     print('decoded', sorted(counts.items()), 'targets', len(seen), 'peak list', peak)

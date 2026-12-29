@@ -52,7 +52,7 @@ def restore(g, order, base, k, d, t):
     return rows
 
 
-def decode(text, bases, targets):
+def decode(text, bases, targets, radix=1):
     intervals = defaultdict(dict)
     proofs = {}
     seen = set()
@@ -72,7 +72,7 @@ def decode(text, bases, targets):
                 continue
             low = high = 0
         else:
-            assert kind == 'Part'
+            assert kind == ('Part' if radix == 1 else 'Band')
             tag, ix = label.removeprefix('part').split('_')
             rest, lo, hi = rest.rsplit(' ', 2)
             low, high = int(lo), int(hi)
@@ -95,7 +95,8 @@ def decode(text, bases, targets):
             seen.add(name)
             assert len(targets[name]) == n
             rows = restore(targets[name], order, bases[tag][1], k, d, t)
-            assert low <= rows[0] and (not high or rows[0] < high)
+            key = radix*rows[0] + min(rows[1], radix-1)
+            assert low <= key and (not high or key < high)
             assert previous < rows
             previous = rows
             counts[n] += 1
@@ -118,7 +119,7 @@ def run():
     targets = numbered(text, r'def (outer\d+) : Good Seven :=\s*⟨\[([\d, ]+)\]', 26, 74, 1625)
     defs = {line for line in text.splitlines() if line.startswith('def inner')}
     for i in range(len(raw)):
-        assert f'def inner{i} : Good Inner := ⟨raw{i},proofI{i}⟩' in defs
+        assert f'def inner{i} : Good Inner := ⟨raw{i},proofI{i},Last.proofQ20E46X{i}⟩' in defs
         targets[f'inner{i}'] = raw[f'raw{i}']
     bases = {}
     for q, c in [*LEAVES, *MIDDLE]:

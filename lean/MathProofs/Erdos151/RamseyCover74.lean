@@ -53,7 +53,10 @@ theorem window74 : Cover V 7 26 74 Seven := by
   · exact belowWindow tight_six_floors.2.1 rfl (by decide)
   · exact via covered20_44 allQ20E44 rfl rfl
   · exact via covered20_45 allQ20E45 rfl rfl
-  · exact advance (t := 23) window46 rfl rfl
+  · refine advance (q := 20) (t := 23) ?_ rfl rfl
+    intro A S h n m
+    obtain ⟨g,u,r⟩ := window46 h n m
+    exact ⟨g,u.1,r⟩
   · exact belowWindow tight_six_floors.1 rfl (by decide)
   · exact via covered19_37 allQ19E37 rfl rfl
   exact via covered19_38 allQ19E38 rfl rfl
