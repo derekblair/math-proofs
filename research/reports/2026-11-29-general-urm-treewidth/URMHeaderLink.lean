@@ -1,4 +1,4 @@
-import URMHeaderInput
+import URMHeaderScan
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Spool.Direct.Header
 open URMTreewidth Linker Linker.Producer Dense
@@ -10,7 +10,7 @@ a fresh word nor a table is supplied. -/
 def linked (t B N q m : ℕ) (tape : Tape t q) (h u g : List Bool) :
     Option ((IndexTape.Ready m × ℕ) × ℕ) :=
   let x := start tape h u
-  let y := Front.scan t B N q m x.1 x.2.1 g
+  let y := Header.scan t B q m x.1 x.2.1 g
   match y.1.pc,y.1.user.current with
   | .done,some a =>
     let n := Nat.log 2 m+1+B
@@ -40,10 +40,10 @@ theorem linked_named (valid : td.RootValid G t) (B : ℕ) (a : Input V)
   have ctrl := Control.execute_named valid B a Q D (spent t q xs f h u)
   simp only [Control.execute,Control.dispatch_named valid B a Q D,Control.readyAt,
     Option.some.injEq,Prod.mk.injEq] at ctrl
-  have eq := scan_eq t B td.nodeCount q m x (convert (pack t q xs f).val h u).spare g
+  have eq := scan_named valid B a Q D (spent t q xs f h u) g (convert (pack t q xs f).val h u).spare
     (convert_eq q (tag t xs) f h u).2.2.1
   dsimp only [y,x,m,q,xs] at eq ctrl ⊢
-  simp only [Header.linked,start_eq,eq,Front.scan_named valid B a Q D,
+  simp only [Header.linked,start_eq,eq,
     Control.dispatch_named valid B a Q D,Control.readyAt,Option.some.injEq,Prod.mk.injEq,increase]
   exact ⟨ctrl.1,by have paid := ctrl.2; omega⟩
 
