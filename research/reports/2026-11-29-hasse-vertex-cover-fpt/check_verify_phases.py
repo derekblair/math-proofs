@@ -1828,6 +1828,33 @@ class ReceiptTests(TestCase):
             with self.assertRaises(AssertionError):
                 fragment(bands, c.stride, c.stride-1, c.stride+1)
 
+    def test_middle_samples(self):
+        from check_affine import W
+        from check_div_receipts import coordinates
+        from check_middle_cycles import MARGIN, records
+        from check_middle_gaps import prefix
+        from check_scan_interiors import records as interiors
+
+        stride = 4*W+5
+        n = W-2*MARGIN
+        scans = interiors(False)
+        size = selected = 0
+        for k, (start, lo, hi, bs) in enumerate(records(False)[:49]):
+            first = (start+W*W-1-(W*W//3+W//5))//(W*W)
+            self.assertEqual(first, 4*k)
+            self.assertEqual((lo, hi), (start+MARGIN*stride, start+(W-MARGIN)*stride))
+            for p in range(first, first+4):
+                a, b, runs = scans[p]
+                self.assertTrue(lo <= a < b <= hi)
+                hits = prefix(bs, stride, n, b-lo)-prefix(bs, stride, n, a-lo)
+                self.assertEqual(hits, {793: b-a})
+                self.assertEqual(runs, ((793, b-a),))
+                size += b-a
+                if p == first and k < 16:
+                    self.assertEqual(coordinates(k)[1:4], (a, b, start))
+                    selected += b-a
+        self.assertEqual((size, selected), (251145639389494206, 6523598882305812))
+
     def test_middle_receipts(self):
         from check_middle_cycles import predictions
 

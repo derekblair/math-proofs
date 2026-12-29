@@ -500,6 +500,7 @@ import HasseUnitAcceptance
 import HasseMiddleCycle
 import HasseTileFrequency
 import HasseMiddleGaps
+import HasseMiddleProbes
 import HasseDivisionLanes
 import HasseWidthMatch
 import HasseCubeCoverage
@@ -986,6 +987,7 @@ open Lean
     `HasseMiddleCycle,
     `HasseTileFrequency,
     `HasseMiddleGaps,
+    `HasseMiddleProbes,
     `HasseDivisionLanes,
     `HasseWidthMatch,
     `HasseCubeCoverage,
@@ -5311,6 +5313,9 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.missing_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.compare_gaps
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.frequency
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.constant_run
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.sample_probe
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.MiddleCycle.sizes
 #print axioms HasseCounting.Stack.Replay.Batch.Tile.rowHits_eq
 #print axioms HasseCounting.Stack.Replay.Batch.Tile.rankBefore_eq
 #print axioms HasseCounting.Stack.Replay.Batch.Tile.countBetween_eq

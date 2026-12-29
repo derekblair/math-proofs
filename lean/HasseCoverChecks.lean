@@ -68,7 +68,7 @@ import HasseConstantSpan
 import HasseDivisionGap
 import HasseScanInterior
 import HasseUnitPacketRun
-import HasseMiddleGaps
+import HasseMiddleProbes
 import HasseEventStop
 import HasseEventHalt
 import HassePairedWordRuns
@@ -2913,7 +2913,7 @@ def checkUnitPass {I : Input} (row : Observed I) (w depth : ℕ) : IO Unit := do
 /-- Require a single strictly accepted packet across all periodic
 probes of this pass. The other traversal starts back at dispatch.
 No middle position is added to the individual observation windows. -/
-def checkMiddle {I : Input} (row : Observed I) (w depth : ℕ) (div : Bool) : IO Unit := do
+def checkMiddle {I : Input} (row : Observed I) (w depth : ℕ) (sample div : Bool) : IO Unit := do
   let start := row.state.acc.steps
   let stride := if div then 4*w+5 else 2*w+3
   let d := MiddleCycle.margin
@@ -2936,6 +2936,18 @@ def checkMiddle {I : Input} (row : Observed I) (w depth : ℕ) (div : Bool) : IO
       v.acc.bins.toList.all (fun b => u.acc.hits b.1 == b.2) &&
       u.stacks == file && decide (∀ k, read k file = read k v.stacks) do
     throw <| IO.userError s!"middle cycle disagrees at {v.acc.steps}"
+  if sample then
+    let period := w*w
+    let k := (start+period-1-(period/3+w/5))/period
+    unless k%4 == 0 && decide (k+4 ≤ 196) && t.ticks == MiddleCycle.sampleLength do
+      throw <| IO.userError "invalid middle sample period"
+    for p in [k:k+4] do
+      let lo := DivisionGaps.Probes.lo p
+      let hi := DivisionGaps.Probes.hi p
+      unless first.acc.steps == MiddleCycle.sampleStart p &&
+          decide (first.acc.steps ≤ lo ∧ lo < hi ∧ hi ≤ u.acc.steps) &&
+          t.countBetween 793 (lo-first.acc.steps) (hi-first.acc.steps) == hi-lo do
+        throw <| IO.userError s!"middle frequency disagrees at probe {p}"
   let body := String.intercalate "," (t.runs.map fun b => s!"{b.2}*{b.1.base}/{b.1.slope}")
   IO.println s!"PairedMiddle {start} {first.acc.steps} {u.acc.steps} {n} {body}."
 
@@ -2959,7 +2971,7 @@ def firstPass {I : Input} (windows : Windows) (p : Observed I) (w depth start : 
   if sample then
     unless div do throw <| IO.userError s!"expected division at {start}"
     checkUnitPass row w depth
-  checkMiddle row w depth div
+  checkMiddle row w depth sample div
   let some r := Passage.firstRow row w low div
     | throw <| IO.userError s!"first row has nonconstant interior at {start}"
   let after := fun k => read k r.next.state.stacks
