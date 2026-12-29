@@ -124,28 +124,56 @@ def compile_caller(ext, anchor, p, stats):
         assert max(width, len(out.ops)-start) <= charge
         return width
 
+    # Record every right operand of recursive addition. Independently
+    # replay the local address increments against the absolute layout.
+    shifts = []
+
     def build(rows, done, j):
         if not rows:
             return invoke(done, j)
         head, *tail = rows
         width = build(tail, done+[head], j)
+        start = len(out.ops)
         out.put(0, j+1, 0)
-        width += 1
+        rest = 1
         for i in reversed(range(len(tail))):
             merged = [('mul', x, y) for x, y in zip(head, tail[i], strict=True)]
-            width += build(tail[:i]+[merged]+tail[i+1:], done, j+2)
+            child = len(out.ops)
+            size = build(tail[:i]+[merged]+tail[i+1:], done, j+2)
+            shifts.append((child, len(out.ops), j+2, size))
+            rest += size
             out.put(1, j+1, j+2)
         out.put(0, j+2, -1)
         out.put(2, j+1, j+2)
+        shifts.append((start, len(out.ops), j+1, rest+1))
         out.put(1, j, j+1)
-        return width+1
+        return width+rest+1
 
     rows = [[('leaf', i*n+x) for x in range(n)] for i in range(2, p+2)]
     width = build(rows, [], base)
     assert stats['links'] == before+1 and calls == factorial(p)
     assert base <= min(out.dst) <= max(out.dst) < base+width
     assert max(width, len(out.ops)) <= (charge+1)*multiplier
-    stats.update(calls=calls, gates=len(out.ops))
+    depth = [0]*len(out.ops)
+    actual = fee = 0
+    for start, stop, j, size in shifts:
+        bits = c(size)
+        fee += (stop-start)*3*(bits+1)
+        for i in range(start, stop):
+            depth[i] += 1
+            dst = out.dst[i]
+            for addr in ((dst, dst, out.src[i]) if out.ops[i] else (dst,)):
+                actual += 1
+                if addr >= base:
+                    assert 0 <= addr-j < size
+                    bumped, cells = adc(bits, addr-j, 0, 1)
+                    assert j-1+bumped == addr
+                    actual += cells
+    assert max(depth) <= 2*p
+    assert actual <= fee <= len(out.ops)*2*p*3*(c(width)+1)
+    stats.update(calls=calls, gates=len(out.ops), shifted=sum(depth),
+                 shift_cells=actual, shift_reserve=fee)
+    stats['peak_depth'] = max(stats['peak_depth'], max(depth))
     return out
 
 
