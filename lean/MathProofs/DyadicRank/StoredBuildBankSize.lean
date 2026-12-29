@@ -14,11 +14,11 @@ def toll (s t : Finset (Fin n)) (c : Fin n → ℕ) : Place s t → ℕ
 theorem part_spec (hc : ∀ x, 1 ≤ c x) (ha : ∀ i, Fits c (a i)) (i : Fin j) (k : ℕ)
     (b : Bool) (u : Place s t) :
     SimpleFormula (part s t (a i) k b u) ∧ (part s t (a i) k b u).size ≤ toll s t c u := by
-  cases b <;> cases u with
-  | inl x =>
-    first | exact (pick_spec hc (ha i) k (vertex s x)).1 | exact ⟨Or.inl rfl,hc _⟩
-  | inr y =>
-    first | exact (pick_spec hc (ha i) k (vertex t y)).2 | exact ⟨Or.inl rfl,hc _⟩
+  cases b <;> cases u
+  · exact (pick_spec hc (ha i) k _).1
+  · exact ⟨Or.inl rfl,hc _⟩
+  · exact ⟨Or.inl rfl,hc _⟩
+  · exact (pick_spec hc (ha i) k _).2
 
 theorem bank_simple (hc : ∀ x, 1 ≤ c x) (ha : ∀ i, Fits c (a i)) (u : Cells s t j R) :
     SimpleFormula (bank s t R a u) :=

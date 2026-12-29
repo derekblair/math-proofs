@@ -44,7 +44,8 @@ theorem gap_signed (h : ℕ) (hwid : M ≤ 2^(64+h)) :
   let C := coefficient (depth o) 3 b
   have hm : 3 ≤ 2^k :=
     (show 3 ≤ 2^2 by decide).trans (Nat.pow_le_pow_right (by decide) (show 2 ≤ k by unfold k; omega))
-  have ho := dispatch_miss C (by decide : 0 < 3) hm (gap_coefficient h hwid)
+  have ho : Missed N 3 (C * quota n (Arena.entries N) 1 3) :=
+    dispatch_miss C (by decide : 0 < 3) hm (gap_coefficient h hwid)
   rw [Nat.mul_comm C] at ho
   have hl := admit_one (b := b) o (N := N) loopless (le_refl 3) (rank_one n)
   refine ⟨ho,hl,?_⟩

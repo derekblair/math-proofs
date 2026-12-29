@@ -18,8 +18,9 @@ theorem split_walk (N : Input n) (z : Fin n → K) (x y : Fin n) (hj : Disjoint 
 
 theorem tail_walk (N : Input n) (z : Fin n → K) (x y : Fin n) (hj : Disjoint s t) :
     walk N sᶜ z x y = walk N (s ∪ t)ᶜ z x y + walk N t z x y := by
-  have h : walk N univ z x y = walk N s z x y + walk N sᶜ z x y :=
-    (sum_add_sum_compl s _).symm
+  have h : walk N univ z x y = walk N s z x y + walk N sᶜ z x y := by
+    unfold walk
+    exact (sum_add_sum_compl s _).symm
   rw [split_walk N z x y hj] at h
   apply add_left_cancel (a := walk N s z x y)
   rw [← h]
