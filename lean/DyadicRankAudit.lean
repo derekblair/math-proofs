@@ -758,6 +758,7 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.separated
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.empty_fits
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.read_live
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.view_eq
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.view_away
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.scan_spec
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic.next_spec

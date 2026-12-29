@@ -38,7 +38,8 @@ theorem push_spec (b : ℕ) (g : Fin n → Fin n) (v : Fin n → ℕ) (s : Bank 
   simp only [push,he,Nat.add_zero]
   by_cases hi : i = g x
   · subst i
-    simp only [Function.update_self,narrow_ok _ _ h,ite_eq_left rfl]
+    rw [Function.update_self,ite_eq_left (Eq.refl (g x))]
+    exact narrow_ok _ _ h
   · rw [Function.update_of_ne hi,ite_eq_right (Ne.symm hi),Nat.add_zero]
 
 end DyadicRank.MomentScatter

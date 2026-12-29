@@ -42,13 +42,18 @@ theorem pass_spec (B q α L start cap : ℕ) (mem : Array (CellWord n))
     let j := start+(flatten d (left vs) (snapshot h d (left vs) a.1)).length
     let k := j+(flatten d (right vs) (snapshot h d (right vs) a.2)).length
     let m := k+(reference h b.1 (left vs)).counts.toList.length
-    simp only [snapshot,flatten,List.length_append] at hs hl
+    simp only [snapshot,flatten,List.length_append,← Nat.add_assoc] at hs hl
     simp only [snapshot,guide,layout,BufferStack.peak,max_le_iff] at hp
     obtain ⟨⟨pl,pu⟩,px,py⟩ := hp
-    have l := ih start t.2.1 ha (by omega) (by omega) pl
-    have u := ih j t.2.2.1 hb (by omega) (by omega) pu
-    have x := reference_write B q α L k cap mem t.2.2.2.1 hx (by omega) (by omega) px
-    have y := reference_write B q α L m cap mem t.2.2.2.2 hy (by omega) (by omega) py
+    have hj : j ≤ k := Nat.le_add_right _ _
+    have hk : k ≤ m := Nat.le_add_right _ _
+    have hm : m ≤ m+(reference h b.2 (right vs)).counts.toList.length := Nat.le_add_right _ _
+    have ku := hk.trans hm
+    have ju := hj.trans ku
+    have l := ih start t.2.1 ha (ju.trans hs) (ju.trans_lt hl) pl
+    have u := ih j t.2.2.1 hb (ku.trans hs) (ku.trans_lt hl) pu
+    have x := reference_write B q α L k cap mem t.2.2.2.1 hx (hm.trans hs) (ku.trans_lt hl) px
+    have y := reference_write B q α L m cap mem t.2.2.2.2 hy hs (hm.trans_lt hl) py
     simp only [snapshot,guide,pass,flatten,List.length_append,← Nat.add_assoc]
     exact ((l.join u).join x).join y
 

@@ -94,8 +94,7 @@ theorem one_spec (hq : q ≤ 2^b) (a L : ℕ) (hd : d < 2^L)
   · rw [← hg]
     exact hr
   · intro i
-    rw [← hv i]
-    exact part_entry f hf y u i
+    exact (part_entry f hf y u i).trans (congrArg₂ (· + ·) (hv i) rfl)
   · rw [len,he] at hdown
     rw [he] at hup
     unfold partFee stepRate

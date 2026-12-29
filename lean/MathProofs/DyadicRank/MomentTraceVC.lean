@@ -71,7 +71,8 @@ theorem restrict_card (N : V → List V) (s t : Finset V) :
   by_cases hi : i ∈ MomentTag.selected N s t
   · have hc : i.val ∈ columns N s t := mem_image_of_mem _ hi
     have hm : i.val ∈ columns N s t ∩ ((N x).toFinset ∩ t) ↔
-        i.val ∈ columns N s t ∩ ((N y).toFinset ∩ t) := by rw [he]
+        i.val ∈ columns N s t ∩ ((N y).toFinset ∩ t) :=
+      Iff.of_eq (congrArg (fun z : Finset V => i.val ∈ z) he)
     simpa only [MomentTag.tag,mem_filter,hi,true_and,mem_inter,hc] using hm
   · simp [MomentTag.tag,hi]
 

@@ -45,8 +45,8 @@ theorem grow_away (h : s.Fits) (hn : i ≠ s.count) : s.grow.read i = s.read i :
   · have hu := (separated w hi).trans_eq (show s.bits.size = start w s.count from h).symm
     have hl : start w i+1 ≤ s.bits.size := by omega
     have hj : i < s.count+1 := by omega
-    simp only [Store.read,Store.grow,ite_eq_left hj,ite_eq_left hi,view,flag,
-      pad_read (w+1) hu,pad_read (w+1) hl]
+    simp only [Store.read,Store.grow,ite_eq_left hj,ite_eq_left hi]
+    exact view_eq (pad_read (w+1) hl) (pad_read (w+1) hu)
   · have hj : ¬ i < s.count+1 := by omega
     simp only [Store.read,Store.grow,ite_eq_right hi,ite_eq_right hj]
 

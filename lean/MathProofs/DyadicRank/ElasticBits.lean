@@ -36,12 +36,19 @@ theorem read_live (s : Store w) (i : ℕ) :
   by_cases hi : i < s.count <;> by_cases hf : flag w s.bits i = 1 <;>
     simp [Store.read,view,hi,hf]
 
+theorem view_eq (hl : load 1 (start w j) b = load 1 (start w j) a)
+    (hr : load w (start w j+1) b = load w (start w j+1) a) :
+    view w b j = view w a j := by
+  have he : flag w b j = flag w a j := congrArg Fin.val hl
+  unfold view
+  rw [he,hr]
+
 theorem view_away (h : Window (start w i) (start w i+1+w) a b) (hne : j ≠ i) :
     view w b j = view w a j := by
   have hd : start w j+1+w ≤ start w i ∨ start w i+1+w ≤ start w j :=
     (lt_or_gt_of_ne hne).imp (separated w) (separated w)
   have hl : load 1 (start w j) b = load 1 (start w j) a := h.read (by omega)
   have hr : load w (start w j+1) b = load w (start w j+1) a := h.read (by omega)
-  simp only [view,flag,hl,hr]
+  exact view_eq hl hr
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Elastic
