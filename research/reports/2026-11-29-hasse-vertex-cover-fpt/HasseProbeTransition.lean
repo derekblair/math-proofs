@@ -26,14 +26,14 @@ def Transition (I : Input) (stop prior : ℕ) (xs : Issued.Ranges) (m k : ℕ) :
 
 variable {I : Input} {xs : Issued.Ranges} {stop prior m n : ℕ}
 
-theorem transitions (le : m ≤ n) (last : n ≤ 147)
-    (runs : m < n → ∀ k, m/3 ≤ k → 3*k < n → Dispatched I k)
-    (old : Issued.count stop xs = some prior)
-    (holes : ∀ p ∈ segment m n, (Probes.lo p,Probes.hi p) ∈ Issued.gaps stop xs) :
+theorem of_selection {rows kept : List GapPackets.Receipt}
+    (last : n ≤ 147) (old : Issued.count stop xs = some prior)
+    (holes : ∀ p ∈ segment m n, (Probes.lo p,Probes.hi p) ∈ Issued.gaps stop xs)
+    (fits : cutoff (segment m n) ≤ pairedTicks I)
+    (order : Issued.Spaced 0 (cutoff (segment m n)) (ranges (segment m n)))
+    (eq : rows.map GapPackets.decode = (ranges (segment m n)).map (GapPackets.reference I))
+    (pass : GapPackets.removeOrdered 793 rows (ranges (segment m n)) = some kept) :
     ∀ k, m ≤ k → k ≤ n → Transition I stop prior xs m k := by
-  obtain ⟨fits,order⟩ := batch_order le last runs
-  obtain ⟨u,rows,kept,_,_,_,eq,pass⟩ :=
-    from_dispatch 0 0 fits order le last runs (fun p hp => List.mem_map.mpr ⟨p,hp,rfl⟩)
   have sub : ∀ r ∈ ranges (segment m n), r ∈ Issued.gaps stop xs := by
     intro r hr
     obtain ⟨p,hp,rfl⟩ := List.mem_map.mp hr
@@ -44,6 +44,16 @@ theorem transitions (le : m ≤ n) (last : n ≤ 147)
   rw [price_segment lo (hi.trans last)] at result
   exact ⟨result.1,result.2.1,result.2.2.1,result.2.2.2,
     fun _ hit d => compiled eq fits order pass lo hi last hit d⟩
+
+theorem transitions (le : m ≤ n) (last : n ≤ 147)
+    (runs : m < n → ∀ k, m/3 ≤ k → 3*k < n → Dispatched I k)
+    (old : Issued.count stop xs = some prior)
+    (holes : ∀ p ∈ segment m n, (Probes.lo p,Probes.hi p) ∈ Issued.gaps stop xs) :
+    ∀ k, m ≤ k → k ≤ n → Transition I stop prior xs m k := by
+  obtain ⟨fits,order⟩ := batch_order le last runs
+  obtain ⟨u,rows,kept,_,_,_,eq,pass⟩ :=
+    from_dispatch 0 0 fits order le last runs (fun p hp => List.mem_map.mpr ⟨p,hp,rfl⟩)
+  exact of_selection last old holes fits order eq pass
 
 /-- A single dispatch suffices even when starting or stopping
 inside a sample. This includes an empty selection at either end. -/

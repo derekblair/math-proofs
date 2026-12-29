@@ -550,6 +550,9 @@ import HasseProbeTransition
 import HasseGapBorders
 import HasseGapWindowTest
 import HasseSampleWindows
+import HasseMountedWords
+import HasseUnitEntry
+import HassePreparedRestart
 import HasseFinalCompletion
 import HasseFinalActions
 import HasseFinalLedger
@@ -1091,6 +1094,9 @@ open Lean
     `HasseGapBorders,
     `HasseGapWindowTest,
     `HasseSampleWindows,
+    `HasseMountedWords,
+    `HasseUnitEntry,
+    `HassePreparedRestart,
     `HasseFinalCompletion,
     `HasseFinalActions,
     `HasseFinalLedger,
@@ -5570,3 +5576,10 @@ end
 #print axioms HasseCounting.Stack.Replay.Batch.Issued.bracketed_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.fresh_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.third_sample
+#print axioms HasseCounting.Stack.Replay.Batch.Follows.mount
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.placed
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Prepared.words
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Prepared.probe
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.of_selection
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.from_entries
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.prepared_third
