@@ -959,3 +959,6 @@ import MathProofs.HasseJump.PairProjectionStars
 import MathProofs.HasseJump.PairProjectionGeometry
 import MathProofs.HasseJump.PairProjectionList
 import MathProofs.HasseJump.PairProjectionReduction
+import MathProofs.HasseJump.WidthContraction
+import MathProofs.HasseJump.BagIncidence
+import MathProofs.HasseJump.PairProjectionWidth

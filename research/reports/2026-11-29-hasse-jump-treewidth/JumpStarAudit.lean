@@ -1,3 +1,4 @@
+import MathProofs.HasseJump.PairProjectionWidth
 import MathProofs.HasseJump.PairProjectionReduction
 import Lean.Util.CollectAxioms
 import JumpStarEncode
@@ -886,6 +887,9 @@ end CompressionAudit
 #check HasseJump.PairProjection.equivalent
 #print axioms HasseJump.PairProjection.equivalent
 
+#check HasseJump.PairProjection.width
+#print axioms HasseJump.PairProjection.width
+
 #eval show CoreM Unit from do
   let env ← getEnv
   let joint := [`JumpStarOracle, `JumpStarClique, `JumpStarBatch, `JumpStarRecovery,
@@ -915,8 +919,8 @@ end CompressionAudit
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if current != 190 || companion != 30 || proofs != joint.length || declarations == 0 then
-    throwError "Expected 190 local, 30 companion and 27 joint modules, found {current}, {companion}, {proofs}"
+  if current != 192 || companion != 30 || proofs != joint.length || declarations == 0 then
+    throwError "Expected 192 local, 30 companion and 27 joint modules, found {current}, {companion}, {proofs}"
   IO.println s!"local={current} companion={companion} joint={proofs} declarations={declarations}"
 
 open HasseJump.WeightedCNF in

@@ -1,3 +1,4 @@
+import MathProofs.HasseJump.BagIncidence
 import MathProofs.HasseJump.BagCompletionReport
 import Lean.Util.CollectAxioms
 import MathProofs.HasseJump.SolutionVerdictCost
@@ -2051,6 +2052,29 @@ end WidthSliceAudit
 #check HasseJump.Frontier.Exact.Completion.output_spec
 #print axioms HasseJump.Frontier.Exact.Completion.output_spec
 
+#check HasseJump.Frontier.contract_width
+#print axioms HasseJump.Frontier.contract_width
+#check HasseJump.Frontier.contract_stars
+#print axioms HasseJump.Frontier.contract_stars
+#check HasseJump.Frontier.Exact.Incidence.Points
+#print axioms HasseJump.Frontier.Exact.Incidence.Points
+#check HasseJump.Frontier.Exact.Incidence.endpoint
+#print axioms HasseJump.Frontier.Exact.Incidence.endpoint
+#check HasseJump.Frontier.Exact.Incidence.lt
+#print axioms HasseJump.Frontier.Exact.Incidence.lt
+#check HasseJump.Frontier.Exact.Incidence.flat
+#print axioms HasseJump.Frontier.Exact.Incidence.flat
+#check HasseJump.Frontier.Exact.Incidence.height
+#print axioms HasseJump.Frontier.Exact.Incidence.height
+#check HasseJump.Frontier.Exact.Incidence.link
+#print axioms HasseJump.Frontier.Exact.Incidence.link
+#check HasseJump.Frontier.Exact.Incidence.reflect
+#print axioms HasseJump.Frontier.Exact.Incidence.reflect
+#check HasseJump.Frontier.Exact.Incidence.preserve
+#print axioms HasseJump.Frontier.Exact.Incidence.preserve
+#check HasseJump.Frontier.Exact.Incidence.iff_width
+#print axioms HasseJump.Frontier.Exact.Incidence.iff_width
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -2067,6 +2091,6 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if modules != 288 || declarations == 0 then
-    throwError "Expected 288 project modules, found {modules}"
+  if modules != 291 || declarations == 0 then
+    throwError "Expected 291 project modules, found {modules}"
   IO.println s!"modules={modules} declarations={declarations}"

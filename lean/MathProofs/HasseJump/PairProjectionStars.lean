@@ -62,7 +62,8 @@ theorem uniform_stars
     · rename_i h
       exact h.choose_spec
     · rename_i h
-      exact (ne (dif_neg h).symm).elim
+      rw [dif_neg h] at ne
+      exact (ne rfl).elim
   have ends {x y} (xy : R x y) : c x = c y ∧ (x = c x ∨ y = c y) := by
     by_cases fan : Fan R x
     · obtain ⟨a,b⟩ := move (x := y) (y := x) (.inr ⟨xy,fan⟩)
@@ -103,7 +104,8 @@ theorem uniform_stars
       exact flat x (c x) y a cy
     rw [if_pos (decide_eq_true few)]
     exact a.2.2
-  rw [if_neg (fun h => (of_decide_eq_true h) b)]
+  have off : ¬ decide (¬ Fan R (c x)) = true := fun h => (of_decide_eq_true h) b
+  rw [if_neg off]
   exact a.2.2
 
 end HasseJump.PairProjection

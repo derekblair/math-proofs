@@ -14,7 +14,7 @@ open HasseTreedepth Param Finset CountProgram
 def owners (l : List ℕ) := (l.map (· / 2)).dedup
 
 theorem owners_length (l : List ℕ) : (owners l).length ≤ l.length :=
-  (List.dedup_sublist (l.map (· / 2))).length_le.trans_eq List.length_map
+  (List.dedup_sublist (l.map (· / 2))).length_le.trans_eq (List.length_map _)
 
 theorem pts_owners {M : CostModel} : PTS M owners := by
   let same := fun x y : ℕ => decide (x = y)

@@ -15926,6 +15926,32 @@ end CompressionAudit
 #check HasseJump.PairProjection.equivalent
 #print axioms HasseJump.PairProjection.equivalent
 
+#check HasseJump.Frontier.contract_width
+#print axioms HasseJump.Frontier.contract_width
+#check HasseJump.Frontier.contract_stars
+#print axioms HasseJump.Frontier.contract_stars
+#check HasseJump.Frontier.Exact.Incidence.Points
+#print axioms HasseJump.Frontier.Exact.Incidence.Points
+#check HasseJump.Frontier.Exact.Incidence.endpoint
+#print axioms HasseJump.Frontier.Exact.Incidence.endpoint
+#check HasseJump.Frontier.Exact.Incidence.lt
+#print axioms HasseJump.Frontier.Exact.Incidence.lt
+#check HasseJump.Frontier.Exact.Incidence.flat
+#print axioms HasseJump.Frontier.Exact.Incidence.flat
+#check HasseJump.Frontier.Exact.Incidence.height
+#print axioms HasseJump.Frontier.Exact.Incidence.height
+#check HasseJump.Frontier.Exact.Incidence.link
+#print axioms HasseJump.Frontier.Exact.Incidence.link
+#check HasseJump.Frontier.Exact.Incidence.reflect
+#print axioms HasseJump.Frontier.Exact.Incidence.reflect
+#check HasseJump.Frontier.Exact.Incidence.preserve
+#print axioms HasseJump.Frontier.Exact.Incidence.preserve
+#check HasseJump.Frontier.Exact.Incidence.iff_width
+#print axioms HasseJump.Frontier.Exact.Incidence.iff_width
+
+#check HasseJump.PairProjection.width
+#print axioms HasseJump.PairProjection.width
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -15948,5 +15974,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1086 || decls == 0 then throwError "Expected 1086 project modules, found {mods}"
+  if mods != 1089 || decls == 0 then throwError "Expected 1089 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
