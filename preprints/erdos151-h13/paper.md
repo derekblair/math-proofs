@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–677 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–697 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -7365,6 +7365,229 @@ The sparse long test loses 152 combinations at 127 edges and three, six and six 
 ### 677   Verification scope
 
 The theorem bound_from_joint_limits assumes the short test, the sparse long test and the two endpoint tests. All four and general Erdős #151 remain open. The last kernel-checked unconditional range for K₄-free graphs at H(n) = 13 begins at 65. Tranche 90 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
+
+---
+# A floor without marks
+
+## Two frequent deletions
+
+### 678   The minimum scores
+
+Let Q be triangle-free on 34 vertices with independence number at most eight. Suppose it has 127 edges. At a vertex of degree d let c count the edges remaining after deletion of the vertex and its neighbors. The degree lies between five and eight. The floors from §§22, 649 and 654–659 give the following bounds.
+
+| Degree | Least c allowed | Least score 2c + 2d² |
+| 5 | 93 | 236 |
+| 6 | 84 | 240 |
+| 7 | 75 | 248 |
+| 8 | 66 | 260 |
+
+The score is at least 10d + 180 except at (7,75), where it falls short by two. It is at least 14d + 150 except at (8,66), again with shortfall two.
+
+### 679   Twelve sevens and ten eights
+
+By §22 the scores sum to 34 · 254. Subtracting ad at every vertex leaves (34 − a) · 254. For the first line this is 24 short of 34 · 180. For the second it is 20 short of 34 · 150. Hence at least twelve sevens leave 75 edges each, and at least ten eights leave 66 each.
+
+It suffices to exclude a single seven leaving 75 edges. We do this without the marks, so the same conclusion will apply to both sparse tests.
+
+---
+# Seven rows on 26 vertices
+
+## Deleting a second vertex
+
+### 680   Eight cases
+
+The 26 vertices left by a seven have independence cap seven. Suppose there are 75 edges. Now d and c refer to a deletion inside this graph. Since (26 − 8) · 150 = 2,700 < 2,704 = 26 · 104, some vertex has
+
+> 2c + 2d² < 8d + 104.
+
+The remaining q = 25 − d vertices have cap six. As in §644 the floors at orders 18 through 23 are 30, 37, 44, 51, 57 and 66. Larger orders are impossible. This leaves the following eight cases, with t = 75 − c − d edges to the d neighbors being restored.
+
+| Order q | Degree d | Edges c | Required t |
+| 21 | 4 | 51 | 20 |
+| 20 | 5 | 44, 45, 46 | 26, 25, 24 |
+| 19 | 6 | 37, 38, 39 | 32, 31, 30 |
+| 18 | 7 | 30 | 38 |
+
+### 681   Reusing the two large families
+
+For each input take d independent rows of total size t in the order of §645, allowing repetitions. For every independent set U in the input, require that its size plus the number of rows missing U be at most seven. Restore the row vertices and their common center.
+
+The 10,119 tables at (20,46) already serve §648. The 10,447 at (19,39) serve two earlier deletions in §§654–659. Add one conclusion to each numbered table in those proofs. This keeps the old conclusions and supplies the restorations with t = 24 and 30.
+
+---
+# Seven rows on 26 vertices
+
+## Checking the restorations
+
+### 682   Two masks per interval
+
+Some first masks occur too often for small lists of witnesses. Put b = 2²¹. For first and second masks x,y use the key bx + min(y,b − 1). A key in the interval from l inclusive to h exclusive has first mask at least ⌊l/b⌋ and less than ⌈h/b⌉. Search these first masks and test the exact interval on the completed tuples. For h = 0 omit both upper tests. Thus adjacent intervals join even when they split a single first mask. The low ten bits of a witness select a local table. The remaining five-bit fields give its numbering as in §646.
+
+### 683   Counts for the eight cases
+
+As in §646, used inputs admit at least one row list. Images count distinct numbered outputs within each case.
+
+| Vertices | Edges | Inputs | Used | Lists | Images |
+| 21 | 51 | 4 | 4 | 5,014 | 3,074 |
+| 20 | 44 | 15 | 12 | 15,081 | 9,788 |
+| 20 | 45 | 479 | 299 | 52,652 | 21,980 |
+| 20 | 46 | 10,119 | 2,939 | 74,414 | 22,638 |
+| 19 | 37 | 11 | 4 | 36 | 24 |
+| 19 | 38 | 417 | 67 | 33,030 | 13,746 |
+| 19 | 39 | 10,447 | 833 | 117,151 | 23,247 |
+| 18 | 30 | 1 | 0 | 0 | 0 |
+
+The 21,493 inputs give 297,378 lists. Equal output tables need only one compatibility check, even across different cases.
+
+---
+# The floor of 128 edges
+
+## Testing the seven original neighbors
+
+### 684   A missing independent set
+
+Return to the first deleted vertex in §679. Its seven neighbors are independent. Enlarge their neighborhoods on the 26 vertices to maximal independent sets. Two enlarged rows cannot both miss an independent seven. Otherwise that seven and the two corresponding neighbors would give an independent nine in Q.
+
+The replay checks each row against itself too. A row meeting every independent seven could be repeated without limit in this compatibility test. No such row occurs. Among the 23,409 different tables the maximum number of compatible rows is four on 17,484 tables, five on 5,924 and six on just one.
+
+### 685   Consequences of the search
+
+Thus no output admits seven rows. A seven in Q must leave at least 76 edges, using §649 for the earlier floor of 75. This contradicts §679 at 127 edges. Together with §649 this gives
+
+> Every triangle-free graph of order 34 and cap eight has at least 128 edges.
+
+The computational argument has a separate replay and Lean source awaiting verification. It removes all 217 entries at 127 edges in §676. The stronger bound on what a seven leaves applies at the higher edge counts as well.
+
+---
+# Thirty-nine incidences
+
+## A bound of 24 for the weighted sum
+
+### 686   Eight doubles
+
+Take s = 39 in the long test. By §§670–671 and the singleton count, t = 3 and p = 23 or 24. For p = 23 there are eight doubles and no larger label. A repeated pair together with a full private group at one of its marks would give six independent vertices on two marks. Section 35 forbids this, and at most one private group is short.
+
+Let f count occurrences of a mark on the doubles. Write N for the number of ordered disjoint pairs of double labels. Then Σf = 16 and
+
+> N = 8² + 8 − Σf² ≤ 28,
+
+since f² ≥ 5f − 6 for integer f. For twice the edge count m on the doubles, §301 gives 3m ≤ N + 48 ≤ 76. Evenness gives w = m ≤ 24 in §664. This argument applies also to (t,p,s) = (2,24,40).
+
+As a check, among all 6,435 choices of eight distinct labels, subtract from the number of disjoint pairs one for each triangle of disjoint labels. Different triangles share no edge since a disjoint pair determines its complement. The resulting bounds 9, 10, 11 and 12 occur 1,380, 2,880, 1,980 and 195 times.
+
+### 687   Six doubles and a triple
+
+For p = 24 all private groups are full. There are six distinct doubles and one triple x. Divide the doubles into its a neighbors B and the rest C. The pairs in B lie on the three marks outside the triple, so a ≤ 3. A vertex of C seeing two of B must have both marks inside the triple since those two neighbors use all three outside marks. At most one such vertex exists. Two pairs inside the triple share a mark. With the triple and that mark's four private vertices they give seven independent vertices on three marks.
+
+---
+# Thirty-nine incidences
+
+## Two blank deletions
+
+### 688   Five edges across the split
+
+Here w = 4a plus twice the edge count on the six doubles. If w > 24, the triangle-free bound of nine edges forces a = 2 or 3. There are at most four edges in C for a = 2 and at most two for a = 3. In either case at least five edges must cross from B to C since B is independent.
+
+By §687 at most a + |C| − 1 = 5 edges cross. Equality forces one vertex of C to see all of B and the rest to see one each. That first vertex is isolated in C by triangle freedom. Hence w ≤ 4a + 10 + ⌊(5 − a)²/2⌋ ≤ 24 after all.
+
+### 689   At most one unit
+
+Sections 663 and 666 give B − C ≥ 12 in the bonus notation, and twice the blank edge count is at most four. Substituting either weight bound yields
+
+> 1040 + 54 + 2(G + 12 + R) ≤ 28 · 39 + 24 + 4.
+
+Thus G + R ≤ 1. Each blank and singleton has degree eight, since losing even one degree there costs at least three. A triple must have degree five since degree six costs two. At least two blanks have no positive neighbor since each contact with a positive label costs at least one in R.
+
+Each such blank has eight neighbors of degree eight. Deleting it and its neighbors leaves e − 64 edges, at least 66 by §657. Thus e ≥ 130, excluding both cases at each of 128 and 129 edges. At 130 and 131 at least two blank deletions leave exactly 66 and 67 edges respectively.
+
+---
+# The endpoint at 132 edges
+
+## A six with a full private group
+
+### 690   The five other rows
+
+By §651 the degrees attain their caps. This rules out (3,24,39) by the triple in §689. For (3,23,39) let r(a) be the length of row a and g(a) its private count. Five groups have size four and one has size three. The sorted lengths are 666777 or 666678. Call a six good if its group is full and no eight misses it. By §663 an eight misses at most one other mark. Hence at least two sixes are good.
+
+Take a good a. For every j different from a, the union U of their rows has size at most 13. In §192 the restored order is n = 38 − |U|. Its edge count is 171 − 9|U| + M(a,j) since the degrees are tight. The floor of §662 with the bonus is 9n − 159 or higher. Thus M(a,j) ≥ 12.
+
+### 691   Counting contacts from a
+
+Write ab and ac for the two doubles on row a. Let u count contacts of the private group P(a) with blanks and E its edges to the other private groups. Let h be the total blank contacts of ab and ac and f their total number of neighbors among the doubles, with multiplicity.
+
+Count neighbor label sizes on row a as in §194. The sum of its five values of M is at least 60. The degrees contribute at most 32 + 14. Subtract u + h for blanks. Count an extra unit per double neighbor, giving 32 − u − E on the private vertices and f on the doubles. Thus
+
+> 60 ≤ 32 + 14 − u − h + 32 − u − E + f,
+
+> 2u + E + h ≤ 18 + f.
+
+---
+# The endpoint at 132 edges
+
+## The partners of a good six
+
+### 692   Both partners are sixes
+
+For the double ab, §66 gives at least 2 + 2g(b) − u − h₁ edges between P(a) and P(b), where h₁ is the blank degree of ab. Apply the same bound for ac, using h₂ = h − h₁. Each remaining group j contributes at least gⱼ − 1 edges. Otherwise deleting one endpoint of each edge between the groups leaves six independent vertices on two marks. The three remaining groups have total size 19 − g(b) − g(c). Therefore
+
+> 20 + g(b) + g(c) ≤ 2u + E + h ≤ 18 + f.
+
+A double adjacent to ab avoids a and b. Of the eight doubles, two use a and r(b) − g(b) use b, with ab counted twice. Thus at most 7 + g(b) − r(b) can be adjacent to ab. Applying this to both doubles gives
+
+> 2 + g(b) + g(c) ≤ f ≤ 14 + g(b) + g(c) − r(b) − r(c).
+
+Both partners have length six.
+
+### 693   At least nine doubles
+
+Take two good sixes. Their rows share at most one double, so at least three doubles use only marks of length six. Let l count the longer rows, either two or three. They use at least 2l + 3 double incidences because their total length is 6l + 3 and each private group has size at most four. At most l(l − 1)/2 doubles are counted twice. This requires at least six further doubles in either case, a contradiction.
+
+With the short private group fixed, the replay checks 635 assignments with lengths 666678 and 810 with lengths 666777. Only (2,24,40) remains at 132 edges, with at most twelve edges among its doubles.
+
+---
+# Two further restrictions
+
+## Saturated degrees and the short test
+
+### 694   Neighbors at 131 edges
+
+Fifteen of the 24 entries at 131 edges have s + t = 44. By §651 the positive labels are exactly the vertices of degree below eight. Each must have a positive neighbor. Otherwise deleting a vertex of degree five, six or seven with all neighbors of degree eight requires at least 40 + 93, 48 + 84 or 56 + 76 edges by §§678 and 685.
+
+A four-mark vertex can have only doubles as positive neighbors. With k of them, the degree shortfall bound gives 262 + 2 · 44 ≤ 346 + 2k, so k ≥ 2. The complementary two marks allow ten slots including their private vertices by §35. The other four groups have at most sixteen private vertices. Thus p + 2k ≤ 26. In particular five saturated profiles with p ≥ 23 and enough excess for a four-mark label cannot use one. This restricts the labels without dropping a scalar entry.
+
+### 695   When 23 contacts are tight
+
+In the short test take any independent seven I among the 22 outsiders of §650 and put D equal to the other fifteen. Every outsider sees at least one center, leaving at most six neighbors among the outsiders. Label each vertex of D by its neighbors in I. By §650 at least 23 edges join D and I. Equality requires seven singleton labels, one owner per member of I, and eight double labels.
+
+Two copies of a double and one of its owners could replace its two marks in I. Thus the doubles are distinct. The owners of a double's two marks must be adjacent, since otherwise these owners and the double could make the same replacement.
+
+---
+# The remaining tests
+
+## Eighteen contacts from the pair vertices
+
+### 696   The last owner
+
+In equality in §695 suppose x in I has six contacts. Its owner z sees x and the owners of five other marks b paired with x. These five owners are independent, so the remaining three doubles must pair the last mark p with three distinct b.
+
+For each such b consider z, the owner w of p, and the doubles xb and pb. Shared marks forbid z to xb, w to pb and xb to pb. The six neighbors of z are already known, so only w to xb remains possible. That edge is necessary or these four replace x,p,b. But w now sees p, the three corresponding owners and three doubles xb, exceeding six.
+
+Hence there are at least 24 contacts or every member of I has at most five. In the special 80-edge case the six pair vertices send at least min(24 − 6, 23 − 5) = 18 edges to D. Both searches of §255 remain external.
+
+### 697   The four hypotheses
+
+The last column also uses §§263–264 and 672–674. These counts describe necessary conditions only.
+
+| Edges | In source | With external exclusions |
+| 127 | 0 | 0 |
+| 128 | 288 | 286 |
+| 129 | 186 | 185 |
+| 130 | 85 | 83 |
+| Sparse | 559 | 554 |
+| 131 | 24 | 22 |
+| 132 | 1 | 1 |
+
+The result bound_from_floor128 assumes the short test, the sparse long test and both endpoint tests. All four and general Erdős #151 remain open. Tranche 91 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

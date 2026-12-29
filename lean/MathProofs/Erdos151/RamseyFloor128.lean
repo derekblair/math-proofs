@@ -1,7 +1,7 @@
 import MathProofs.Erdos151.RamseyCuts127
 import MathProofs.Erdos151.RamseyJointCuts
 
-/-! A 75-edge cut on 26 vertices would have to admit seven
+/-! A 75-edge cut on 26 vertices would need seven
 compatible rows. At 127 edges the line of slope ten requires
 at least twelve such cuts. -/
 noncomputable section
