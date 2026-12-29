@@ -431,6 +431,92 @@ share control within each slice and start at calculated states.
 | First 6,782 remaining gaps | `b9d299f162f14010226fd9f98a46fdc5485d8446997e667348a9f41944e8b8e3` |
 | All 72,977 remaining gaps | `dfdc9a4825e4a0a4b39397ddc5f6001d7ec28a01cf486ca29cd6b6c56e35a499` |
 
+### Ordered selection and bit addresses
+
+The next five checkpoints are `838b879f90`, `43d5bef656`, `b9888552a3`,
+`ba9863ac08` and `54f7be3499`. **All nine new Lean modules are
+UNVERIFIED.** The machine and the headline statements are unchanged.
+
+The [restart schedule](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeResume.lean)
+uses zero-based job indices. Job $j$ takes probe
+$4\lfloor j/3\rfloor+(j\bmod 3)+1$, skipping the first probe of
+each sample. Splitting at a completed prefix preserves the order
+of the slices and separates their volumes. For a clock $i$ in a
+probe $[a,b)$ cut into $s$ pieces, the proposed [inverse](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeInverse.lean)
+recovers the slice as
+
+$$\left\lfloor\frac{(i-a+1)s-1}{b-a}\right\rfloor.$$
+
+The correction accounts for rounding each cut down. A second
+division recovers the page number, then the vector and bit.
+The guard rejects clocks between probes and after the last one.
+
+* The [ordered reader](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseOrderedSelection.lean)
+  skips other packets, checks the full frequency of the requested
+  word and consumes a matching interval once. The [converse](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseSelectionOrder.lean)
+  would identify success with a subsequence of exact endpoints and
+  individual agreement on every requested interval. This uses a
+  table that decodes to the live words at spaced, reachable cuts.
+* [Probe order](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeOrder.lean)
+  would make membership of all whole gaps sufficient for the order
+  condition. Given [strict unit runs](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeDispatch.lean)
+  at the affected dispatch clocks, each sample supplies the words
+  for all its selections. Empty selections need no run.
+* The [ledger](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeLedger.lean)
+  transfers a successful selection on the sample table to any
+  prefix of that selection in the global complement. Earlier
+  errors must still fail. The [action proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeActions.lean)
+  identifies one probe and bit pair at each new position and
+  the ordered digits $[1,1,3,3]$ of word 793.
+* For [sample 1](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseSampleRestart.lean)
+  the hypotheses are an accepted unit run at the aligned dispatch,
+  a successful previous interval count and membership of probes
+  6 and 7 as whole gaps. The proposed result derives the endpoint
+  bounds from the count, obtains reachability through the last cut
+  from the run and gives the new count, two fewer gaps, the exact
+  filtered list and equivalence of the old and extended prediction
+  tests. It establishes none of the three hypotheses for this
+  input. A grouped check supplies no native observation credit.
+
+The [driver](lean/HasseCoverChecks.lean) starts with the 980
+sample gaps after the first probes. It removes the four previously
+credited later probes, tests probes 6 and 7 together, and compares
+the one-at-a-time and bulk selections through the end of the
+schedule. Repeating a request, reversing two probes, retrieving
+an earlier probe and asking for word 923 must all fail. The
+[output check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
+requires 143 `PairedProbeResume` lines per stop, including future
+selections. These are grouped predictions.
+
+### Checks independent of the new native counts
+
+The [Python comparison](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py)
+matched direct and chained seeks at all 9,996 cuts in 196 sample
+probes. Each direct seek starts at the division dispatch. Each
+chain carries the label and all six tapes from one cut to the next.
+The tape comparison includes the one beneath the leading zeros
+on both the factor and saved divisor. The inverse matched nine
+positions per slice in 9,800 slices, including both sides of
+page and vector boundaries. It rejected clocks immediately outside
+each interior.
+
+**77 distinct focused tests passed.** The 76-test run comprised
+the [tranche 92 selection](#reproduction-and-handoff-for-tranche-92)
+plus `ReceiptTests.test_probe_resume`, `ReceiptTests.test_resume_logs`
+and `ReceiptTests.test_resume_tapes`. A five-test run repeated
+those three and the source membership check, and added
+`ReceiptTests.test_probe_inverse`. The negative tests include a
+changed buried bit with the same summary, a wrong word at the
+last slice, missing or reordered logs and a false remaining count.
+Synthetic records exercise rejection only. The full Python suite
+was not run.
+
+| Predicted driver lines | SHA-256 including line feeds |
+| --- | --- |
+| 9,996 `PairedProbeCut` | `ba41abc8b45720e181c74bf85517732f01158a964b2c0d70b22ba6c06dd01284` |
+| 143 `PairedProbeResume` | `7669ff6e788ebac0d55c98b4821ac8233473d4193e85ec443818f6a5ce29fcd4` |
+| 286 `PairedProbeResume` | `bcd8d4120809fc368dc975c19ce42013b6b0d288d11d0eb95d02cf69c6fb720b` |
+
 ## Tranche 92 split division probes
 
 **PARTIAL, UNVERIFIED.** The fetched pull request and branch agreed at
