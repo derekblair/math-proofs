@@ -20492,4 +20492,574 @@ These bounded Python checks are independent of Lean. The
 new declarations and earlier repairs still need a fresh
 build, axiom audit and kernel replay.
 \endgroup
+
+\page{An interval for every contributing pair}
+\begingroup\small
+Consider the rank-one example of Section 427. An arc can
+have many two-step witnesses even though its endpoints
+already determine the interval containing them. We use two
+sums per vertex for each weight that occurs in the collision
+recursion. This works without sorting the vertices.
+
+\head{Hypothesis.}
+Let $O_x$ be the set of distinct entries of the raw list
+$N(x)$, and write $x\to y$ for $y\in O_x$. Require no loops,
+transitivity, and comparability of any two distinct members
+of each $O_x$. Call these three conditions the chain law.
+They hold for lists describing a strict total order under
+any injective labeling, including any repetitions of arcs.
+They also hold when successors are all strict ancestors in
+a rooted forest. In the latter example vertices in different
+branches need not be comparable.
+
+\head{Identity.}
+For $p>0$ a contributing pair must have a witness $a$
+with $x\to a\to y$, hence $x\to y$. On such an arc
+\[
+  \{y\}\cup O_y\subseteq O_x,\qquad
+  A_{xy}=O_x\setminus(\{y\}\cup O_y).
+\]
+Indeed a witness cannot equal $y$ or follow $y$, since a
+two-cycle gives a loop by transitivity. Conversely every
+remaining member of $O_x$ is comparable with $y$ and must
+precede it. It differs from $x$ by looplessness. Thus for
+any row $z$ with values in a commutative ring,
+\[
+ \sum_{a\in A_{xy}}z(a)
+ =\sum_{a\in O_x}z(a)-\sum_{a\in\{y\}\cup O_y}z(a).
+\]
+In \code{StoredChain.arcs} the diagonal vanishes with all
+other nonarcs. The use of positive arity is essential here.
+The difference identity also applies to products of rows,
+to signed values and to dual numbers at a zero input.
+\endgroup
+
+\page{Recognizing the chain law by one row comparison}
+\begingroup\small
+Prepare the panel, count distinct keys and cache
+$d_x=|O_x|$ for each $x$. Reject any loop. Accept an
+empty row. In a nonempty row choose $a\in O_x$ of maximum
+$d_a$ by a scan. Require
+\[
+ d_x=d_a+1,\qquad
+ \text{for every } y\in O_x,\quad y=a\ \text{or}\ y\in O_a .
+\]
+Keep the carry on the increment, even during a failing
+test. Only the current row is scanned. A membership probe
+in the chosen row suffices for each of its other keys.
+
+\head{Equivalence.}
+In a loopless system the comparison says exactly
+$O_x=\{a\}\cup O_a$, by containment and equal cardinality.
+Under the chain law degrees decrease strictly on arcs by
+the inclusion of Section 433. Each $y\in O_x$ different
+from $a$ must therefore follow $a$, since $y\to a$ would
+contradict maximality. Transitivity gives the reverse
+inclusion. Conversely, induct on $d_x$. At an empty row
+both assertions are vacuous. In a nonempty row the assertions
+at $a$ apply since $d_a<d_x$. They give transitivity for
+successors other than $a$ and comparability within $O_a$.
+The row equality gives all cases involving $a$ directly.
+This proves the equivalence in \code{StoredChain.test\_iff}.
+
+\head{Logical charge.}
+Use $w=c(n)$, $d_0=\code{Route.height}(n)$ and the panel
+price $P_e$ of Section 426, where $e$ counts raw entries.
+Reserve
+\[
+ T=P_e+e\bigl(2w+3(d_0+1)+d_0+6\bigr)
+       +n\bigl(8(d_0+1)+2w+8\bigr).
+\]
+The incidence term includes census columns, degree reads,
+comparison and lookup. The header pays for diagonal tests,
+row and degree access, increment and equality. Counting all
+rows gives the same bound on early refusal.
+\endgroup
+
+\page{Indexing the heads of the collision recursion}
+\begingroup\small
+For a fixed allowed set $A$ let $J_A$ denote the sum over
+injective middle assignments, with $J_A(())=1$. For a head
+$z$ followed by $j$ rows $v$ write $v^{(i)}$ for $v$ with
+its $i$th row multiplied pointwise by $z$. Then
+\[
+ J_A(z,v)=\left(\sum_{a\in A}z(a)\right)J_A(v)
+               -\sum_{i=0}^{j-1}J_A(v^{(i)}).
+\]
+The tail is injective, so the forbidden choices for the
+head are disjoint. No division by a value or by a factorial
+is used.
+
+\head{Which sums to save.}
+Give every internal node a separate index. Define
+$b_0=0$, $b_{j+1}=1+(j+1)b_j$. The root has index zero.
+Branch zero discards the head and branch $i+1$ merges it
+into tail row $i$. A child index $t$ in branch $q$ has
+parent index $1+qb_j+t$. The finite product equivalence
+in \code{StoredChain.rows\_child} makes the lookup agree
+with the smaller recursion. There is no need to identify
+equal products.
+
+At each vertex measure the live formulas by the sum of
+their sizes plus one per formula. The initial measure is
+$3p$ since a leaf takes two instructions. A merge replaces
+two formulas by their product and preserves this measure.
+Discarding a row decreases it. Each saved head therefore
+has size plus one at most $3p$.
+
+\head{Using the sums.}
+Two saved leaves, a negative unit, a multiplication and
+an addition cost seven instructions. Replacing each head
+sum by this difference gives the middle expression sizes
+\[
+ w_0=1,\qquad
+ w_{j+1}=7+w_j+1+\bigl(1+j(w_j+1)+1+1\bigr)+1.
+\]
+The parenthesis includes the zero of an empty collection.
+These sizes depend on the arity alone.
+\endgroup
+
+\page{A common program linear in the list length and order}
+\begingroup\small
+Use the two rows of Section 423 with row length $b_p n$.
+The auxiliary row length in \code{StoredBind.program} can
+now vary independently of the number of vertices. For head
+$t$ and vertex $x$, put the open and closed sums in
+scratch slots
+\[
+ 1+(\delta b_p+t)n+x,\qquad \delta=0,1 .
+\]
+Collect the open sum over the panel keys. For the closed
+sum prepend $x$, which is absent from the keys on a hit.
+Let $f=\sum_x d_x\le e$. The prelude length is at most
+\[
+                 b_p\bigl(2n+(2f+n)3p\bigr).
+\]
+There are two initial zeros per vertex and head, and
+$2f+n$ summands per head. The measure of Section 435
+covers each summand and its collection gate.
+
+\head{Main expression.}
+Collect the pair expressions over each distinct outgoing
+row, then collect the $n$ results. A pair multiplies its
+two endpoint leaves and the middle result. Including the
+collection gate adds seven instructions per arc. The exact
+body length is $1+2n+f(w_p+7)$. Two further instructions
+copy the result to slot zero. Thus for $U\ge\max(n+1,e)$
+the program length and the scratch count including slot
+zero are bounded by $U A_p^{\rm ch}$, where
+\[
+ A_p^{\rm ch}=3+(w_p+7)+b_p(2+9p).
+\]
+This includes $n=0$. All constants are $0,1,-1$.
+
+\head{Value.}
+At each arc apply Section 433 to the head selected by
+Section 435. Induction on the collision recursion gives
+the literal middle sum even on an empty interval. The
+outer collections visit each arc once. Consequently
+\code{StoredChain.generate\_eq} gives the literal polynomial
+for every commutative ring on the chain law and $p>0$.
+The tape is independent of all weights and characteristics.
+\endgroup
+
+\page{Testing before building any expansion}
+\begingroup\small
+Run the chain test first. On failure use the two tests of
+Section 426 in their previous order. For loopless lists
+and $p>0$, let $U\ge\max(n+1,e)$. Define a hit by
+\[
+ \text{chain law}\quad\text{or}\quad
+ H_*=\min(H(N),H_+)\le U .
+\]
+On a hit the selector returns one simple program for all
+fields, with both size bounds at most $U C_p^{\rm all}$,
+where $C_p^{\rm all}=\max(A_p^{\rm ch},C_p)$ and $C_p$ is
+from Section 427. On a miss it returns no program.
+
+\head{Preparation.}
+Allow another panel build on a chain hit. Charge for
+locating a row for every auxiliary collector and for every
+row of the body. Reserve $5+2(p+1)^2$ logical operations
+per instruction for indexed expression construction, size,
+emission and transfers. This gives
+\[
+\begin{aligned}
+ E_{\rm ch}(U)&=P_e+(2b_p n+n)(d_0+2)
+             + U A_p^{\rm ch}\bigl(5+2(p+1)^2\bigr),\\
+ S_{\rm all}(U)&=T+\max\{E_{\rm ch}(U),S(U)\}.
+\end{aligned}
+\]
+Section 436 bounds the length term, so the charge in
+\code{StoredChain.setup\_bound} includes either continuation
+after inspection. This is a bound on the specified schedule.
+It assumes indexed operations on the panel and formula data.
+
+\head{The earlier obstruction.}
+On the increasing tournament at $n=3m$, $m>13c$, both old
+tests refuse at $U=cQ_1$ but the first test here succeeds.
+The branch statement in \code{StoredChain.rescue} holds even
+for $c=0$. The size bound still requires the baseline on $U$.
+At $U=Q_1$ and $p\ge3$ that baseline holds. There are no
+candidate tests and no field-table visits.
+\endgroup
+
+\page{One extra arc can defeat all three tests}
+\begingroup\small
+On $0,\ldots,3m-1$ keep all increasing arcs and add just
+$2\to0$. The two-cycle through zero contradicts the chain
+law. Every forward sibling block in the given order is all
+ones. Each reverse block is the restriction of the outer
+product of the indicator of vertex two with the indicator
+of vertex zero. Both rational ranks are at most one at
+every split.
+
+\head{Neither grouping helps.}
+For $x<y$ the arc $x\to y$ distinguishes the open rows at
+column $y$ and the open columns at row $x$. With all loops
+added, equality of either pair would force $y\to x$ as
+well. This leaves only $x=0,y=2$, distinguished in both
+cases by vertex one. Thus both representative maps in each
+test are identities. All walks through the three consecutive
+blocks of size $m$ survive, so
+\[
+ \min(H(N),H_+)\ge m^3>13cm^2\ge cQ_1
+ \qquad(m>13c).
+\]
+The last inequality uses $e\le n^2$ and $n=3m$.
+
+\head{Length of the walk reference.}
+If $1\le p\le m$, all $m^2$ ordered pairs from the first
+block to the last are eligible. Each has at least $m$
+allowed middle vertices. The first head collection alone
+has at least $m$ instructions at each such pair. Thus the
+walk tape in the fallback also exceeds $cQ_1$.
+At that length limit \code{StoredChain.Gap.dispatch\_miss}
+selects the bounded candidate search.
+
+This example concerns the three particular tests and the
+particular walk program. It gives no lower bound for the
+shortest program. The coefficient in the full rank theorem
+also varies with depth and bit width, so the fixed-$c$
+argument does not establish refusal at every such limit.
+\endgroup
+
+\page{Reading the signed input twice per prime}
+\begingroup\small
+Set $s=(2+p)n$, $h_M=c(M)$, where
+$c(x)=\lceil\log_2(x+1)\rceil$. At bit offset $l$ require a
+read-only image of $s$ fields in role-major order. An input
+$|z|\le M$ occupies $h_M+1$ bits with value
+$2|z|+[z<0]$. The sign is the low bit. If these fields are
+supplied separately, \code{StoredTraffic.pack\_spec} writes
+them for $s\,\code{StoredBias.price}(l,n,p,h_M)$ and
+preserves the exterior. This optional packing charge is
+separate from the run starting at an image.
+
+\head{One load.}
+Write $D=\code{addressCost}(n,p)$ and
+$I=\code{indexCost}(n,p)$ for the site operations of
+Section 417. Use $D$ to form the address and a packed
+port to read the field. For prime $q\le2^b$, decrement $q$,
+select $q-1$ on the sign bit and $1$ otherwise, and multiply
+by the unsigned magnitude modulo $q$. The magnitude fits
+since $M<2^{h_M}$. The result equals the signed reduction
+even at zero. Its charge is $V+F_{\rm in}$ with
+\[
+\begin{aligned}
+ V &= 4(b+1)h_M,\\
+ F_{\rm in} &= (b+2)+(b+1)+D\\
+ &\quad+\code{port}\bigl(c(l+s(h_M+1)),s,h_M+1\bigr).
+\end{aligned}
+\]
+
+\head{No retained copy.}
+Seed the site registers by loading each input. After the
+reverse sweep, reload each weight for multiplication by
+its unscaled adjoint. The previous per-site charge includes
+one conversion $V$. Hence the increment over $t$ primes
+is exactly $ts(V+2F_{\rm in})$ in this schedule. The second
+load works even if the program overwrites an input register.
+\endgroup
+
+\page{Updating the reconstruction column in place}
+\begingroup\small
+Take $B=\code{WordSieve.bound}(n,M,p)$ and use the odd
+prime schedule with $b=\code{oddBits}(2,B)$,
+$k=\code{oddWide}(2,B)$, $t=\code{requests}(B)$.
+Keep the modulus in one $k$-bit word. Reserve $sk$ bits
+from offset $r$ in a dirty bank. Start at modulus one
+and zero exactly those $s$ words.
+
+\head{One pass.}
+Open the prime computation once. Compute the common seed
+for the shifted CRT adjustment and multiply the old modulus
+by the new prime. At position $i$ read the old word, recover
+the site by \code{locate}, query its scaled adjoint and
+apply the adjustment with the old modulus. Narrow the
+result and write it back at $i$. Pass the new modulus and
+the returned workspace to the next round.
+
+After a prefix of length $j$, the words before $j$ contain
+the new values, those from $j$ on still contain the old
+values, and the exterior bits agree with the initial bank.
+The next read therefore sees the same old value as a
+simultaneous update would see. The single-word write
+preserves every other word. This proves the invariant
+through the last position, including a pass of length zero.
+
+\head{No truncation.}
+The scanned primes are pairwise coprime, and their full
+product lies strictly between $2B$ and $2^k$. Each prefix
+product fits. The shifted residues after an adjustment
+are below the new prefix product. Thus every narrowing
+preserves the numerical value. Induction on the prime
+sequence in \code{StoredTraffic.scan\_spec} identifies
+the slots, modulus and workspace with the reference frame.
+The final read uses the site address and the bias adder
+of Section 417.
+\endgroup
+
+\page{Replacing the old value-transfer allowance}
+\begingroup\small
+The reference frame remembers separate query and column
+meters at each site. Its bill is the sum of all these
+meters together with the common and opening charges.
+For the local update let $a$ be a slot and write $a^0$
+for the same value with both meters zero. Holding all
+other arguments fixed gives
+\[
+ \mathrm{fee}(\mathrm{adjust}(a))=\mathrm{fee}(a)
+      +\mathrm{fee}(\mathrm{adjust}(a^0)).
+\]
+The new value is also independent of the old meters.
+Hence the packed computation needs only the numerical slot
+and a single cumulative charge. The update adds the opening,
+seed and modulus costs once, then the increments computed
+using $a^0$. Summing in position order gives the same sum
+over sites by the bijection of Section 417.
+
+\head{Additional accesses.}
+Let $P=\code{port}(c(r+sk),s,k)$. Reserve
+\[
+ \Pi=sP+ts(2P+2c(s)+2+I)+s(D+P).
+\]
+The first term initializes the column. Each round pays for
+a read and write, cursor control and inverse site lookup.
+The last term reads each shifted result before biasing.
+The invariant in \code{StoredTraffic.Holds} equates the
+running charge with the reference bill plus initialization
+and the completed round terms of $\Pi$.
+
+\head{Removing a duplication.}
+The old delivery charge splits exactly into its common
+transport and bus terms and the flat value allowance
+$E=sk(2+2t)$. Retain the common terms. Move $E$ to the
+left of the cost inequality and add $\Pi$ on the right.
+The earlier bias credit $s(k-(c(B)+1))$ remains on the
+left as well. This is the accounting identity used in
+\code{StoredTraffic.collect\_spec}, with natural subtraction.
+In particular no positive number of sites is required.
+\endgroup
+
+\page{Computing register addresses in both directions}
+\begingroup\small
+For scratch slots $0,\ldots,K$ define
+$N_{\rm reg}=s+K+1$ and $a=\lceil\log_2 N_{\rm reg}\rceil$.
+Use the site numbers of Section 417 in the prefix and put
+scratch immediately after it. Thus the addresses are
+\[
+ \eta(i,x)=x+n\,\mathrm{row}(i),\qquad
+ \eta(\mathrm{scratch}(v))=s+v.
+\]
+The answer is at $s$. The range is nonempty even without
+sites, and every address fits in $a$ bits. Form a site
+number by the existing flattening circuit and a scratch
+address by one addition. For either case reserve $D+a+1$.
+
+\head{Read the forward seeds in position order.}
+For a position $u$ form the full sum
+\[
+                 u+(2^a-1-s)+1.
+\]
+There is no carry exactly when $u<s$. In that case invert
+the site index. With a carry the low bits already give
+$u-s$, which is at most $K$. The complement, addition,
+test and inverse reserve $2a+1+I$ per position, including
+positions where the site lookup is skipped. These maps
+are mutual inverses by the site round trip and the two
+disjoint ranges.
+
+\head{Seed the reverse pass.}
+Use the same subtraction. Add $2^a-1$ to its low bits.
+The second addition has no carry exactly when those bits
+are zero. Write one precisely on a first carry and no
+second carry. This selects the answer position alone for
+$3a+2$ units. For $N_{\rm reg}=1$ both widths are zero,
+$s=0$ and the first addition still retains its carry.
+The two passes therefore initialize a single register
+correctly in that boundary case.
+\endgroup
+
+\page{Why the direct numbering preserves adjoints}
+\begingroup\small
+Write $\nu$ for the abstract numbering of the original
+file interpreter and $\eta$ for Section 442. Use the
+permutation $\sigma=\nu^{-1}\circ\eta$ in the proof.
+Replace all logical destinations and operands by their
+images, and move a register vector by precomposition
+with $\sigma^{-1}$.
+
+\head{Simulation.}
+The value at $\sigma i$ in the moved vector equals the
+value at $i$. A gate reads both operands before updating
+its destination. At the image of the destination the new
+value agrees by the gate identity, and everywhere else
+injectivity preserves the old value. This argument allows
+all three addresses to coincide. Induction over the list
+proves the run identity and preserves the simple instruction
+restriction and length.
+
+Now seed a unit tangent at $i$. Its moved vector is the
+unit tangent at $\sigma i$. The run identity over dual
+numbers identifies the output tangents at the two answer
+registers. Each tangent equals the dot product with the
+corresponding reverse sweep and therefore the indicated
+adjoint. This proves \code{StoredNumber.adjoint\_eq} for
+unscaled adjoints, including at zero inputs.
+
+\head{Use at the ports.}
+Encode the original instruction directly using $\eta$.
+Since $\nu(\sigma i)=\eta(i)$, the source words agree with
+those of the moved program. Charge three labels per gate,
+including literal instructions, and no label at the stop.
+The inverse and answer tests of Section 442 give the
+corresponding seeds. Read each returned adjoint with one
+computed label. Thus the source writer and these boundary
+passes need no table of $\sigma$. The simulation reuses
+the existing frame and file interpreter inside the sweeps.
+\endgroup
+
+\page{A combined charge for the three guarded routes}
+\begingroup\small
+Assume the looplessness, order, rank bound $\rho\ge1$,
+$p\ge3$ and signed bound $M\ge1$ of Section 418. Use
+$Q=Q_\rho$ and let $C$ be the larger of $C_p^{\rm all}$
+and the field coefficient of Section 400. Take $L=QC$.
+Supply the register, frame and source capacities at this
+limit, the prime workspace, the image of Section 439,
+the scratch interval of Section 440 and an output interval
+of $s(h+1)$ bits at $j$, where $h=c(B)$.
+
+\head{Numbering.}
+With $a_*=\lceil\log_2(s+L)\rceil$ put
+\[
+ \Lambda=D+a_*+1,\qquad J_*=3L\Lambda,\qquad
+ R_{\rm num}=(s+L)(5a_*+3+I)+s\Lambda .
+\]
+Indeed $K+1\le L$ gives $a\le a_*$. The source costs at
+most $J_*$ extra once per write. The two seed passes and
+all adjoint labels cost at most $R_{\rm num}$ per prime.
+
+\head{Bound.}
+Use $D'_0,D'_1,G,W$ of Section 418 at the enlarged
+coefficient and $W_*,R_*$ of Section 429. With the hit
+test of Section 437 at $U=Q$, \code{StoredPhysical.rank\_spec}
+has the bound
+\[
+\begin{aligned}
+ \mathrm{charge}+s(k-(h+1))+E
+ &\le D'_0+QD'_1+S_{\rm all}(Q)+\Pi\\
+ &\quad+ts(V+2F_{\rm in})+t(R_*+R_{\rm num})+\Delta,\\
+ \Delta&=\begin{cases}
+ W_*+J_* & \text{hit},\\
+ t(W_*+J_*)+\max(Q,W)G & \text{miss}.
+ \end{cases}
+\end{aligned}
+\]
+A hit uses one saved program. A miss budgets a fresh write
+at every prime even if the walk reference later fits.
+Each addressed read returns the signed pin for an additional
+$D+\code{port}(c(j+s(h+1)),s,h+1)$.
+The bits outside the output interval are unchanged.
+\endgroup
+
+\page{Scope and finite checks of chain generation}
+\begingroup\small
+For a hit alone, \code{StoredPhysical.hit\_spec} needs only
+$p>0$ and the baseline on $U$, with the common coefficient
+of Section 437. It needs no rank promise. In the general
+case the separate candidate and table bounds of Section 418
+apply at the new $L$. Both counts vanish on any hit. A
+miss can still lead to an oversized reference and exponential
+search. Preparation counts logical operations. Physical
+access to graph and order, construction of supports and
+code, allocation, wiring and remaining control are open.
+Section 444 gives a partial charge, leaving the unrestricted
+end-to-end bit-time theorem open.
+
+\head{Guard and compiler.}
+\code{check\_cut\_chain.py} compares the row test with
+the defining triples on all 66,067 binary relations through
+order four. Of these, 61,901 have loops and 146 pass.
+Adding forest examples and varying the arity gives 166
+programs, 161 with repeated list entries. They use 138,549
+gates, including 69,415 in the prelude. Direct permutation
+enumeration checks 332 integer cases with 4,482 pins.
+There are 314 negative answers, 49 cancellations and 78
+zero inputs with a nonzero partial. All 996 modular checks
+at two, three and seventeen agree. Three packed cases use
+6,575 saved words, 89,225 source reads and 55 signed
+queries over 27 prime rounds.
+
+\head{Two rank-one families.}
+At $n=42,p=3$ the increasing tournament gives $H=11{,}480$,
+$H_+=13{,}244$ and $Q_1=904$. Its 861 arcs and 840 saved
+cells yield 209,709 gates. At unit weights each five-set
+determines both endpoints and admits $3!$ middle orders.
+The integer reverse pass agrees on $5{,}104{,}008$ injections
+and all 210 pins. Adding the reverse arc of Section 438 at
+$m=13c+1$ for $c=1,2,4,8$ defeats all three guards. The
+eight quotient comparisons cost 7,697,424 columns.
+\endgroup
+
+\page{Finite checks of the additional bit operations}
+\begingroup\small
+\head{Input and reconstruction.}
+\code{check\_cut\_traffic.py} compares 12,969 signed
+conversions, including 6,390 negative inputs and nine
+cases of zero magnitude width. Four packed programs give
+34 prime rounds with 1,752 input reads and 876 in-place
+updates. Initialization and exit bring the column totals
+to 934 writes and 934 reads. Checks after each round
+compare with the shifted residues and test the exterior
+bits. The read-only images are unchanged.
+
+The 58 signed replies include three negatives and ten
+cancellations. The input increment totals 356,700.
+The column charge totals 8,669,318 with a flat allowance
+of 299,120 removed. The comparison uses the same replay
+on both sides, including the Python model's extra operand
+reads on literal instructions. It checks the change in
+accounting for the input and CRT passes.
+
+\head{Numbering.}
+\code{check\_cut\_number.py} tests 32,346 registers in
+918 layouts, six of width zero, with 5,508 fee comparisons.
+On three registers it takes all 3,969 two-gate tapes over
+the simple alphabet, all binary initial vectors, output
+registers and permutations, modulo three. The 571,536
+comparisons use unit tangents in the original numbering
+and a reverse sweep in the new one. In 720 tapes a gate
+has the same destination and both operands.
+
+An additional 31 packed programs move the answer in 26
+cases. Across 92 rounds they execute 1,292 gates and
+make 489 site reads. The numbering charge is 110,664
+against an allowance of 146,996.
+
+These bounded computations are independent of the Lean
+declarations. The new proofs and earlier pending tranches
+still require compilation, axiom audit and kernel replay.
+\endgroup
 \end{document}
