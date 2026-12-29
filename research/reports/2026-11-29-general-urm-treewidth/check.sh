@@ -1171,6 +1171,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMEndpointPath \
         URMEdgeTapeEvents \
         URMEdgeTapeCapture \
+        URMEdgeTapeProbe \
+        URMEdgeTapeReturn \
         URMHeaderScan \
         URMHeaderPairs \
         URMHeaderPairPeak \
