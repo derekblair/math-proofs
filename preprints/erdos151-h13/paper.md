@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–753 narrow the separate tests of §169. External computations exclude the short rows and the 132-edge endpoint. All four formal tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–755 narrow the separate tests of §169. External computations exclude the short rows and the 132-edge endpoint. All four formal tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -8255,6 +8255,28 @@ The new reduction bound_from_sparse94 still assumes the short test, the sparse l
 | 132 | 1 | 0 |
 
 The short test and 132 are excluded externally. All four formal tests and general Erdős #151 remain open. Tranche 94 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
+
+---
+# Extending a 67-edge cut
+
+## A search independent of the six marks
+
+### 754   Choosing the root
+
+By §748 a remaining graph at 129 edges must have a degree-eight deletion leaving 25 vertices and 67 edges. To enumerate the latter graphs, choose a root minimizing 2c + 2d² − ad with c edges left at degree d. Its score is at most 2e(n − a)/n by §654. For each stage the table gives n,e, the cap before deletion, a and the possible cut orders q with their edge counts.
+
+| n,e | Cap | a and possible cuts |
+| 14,23 | 5 | 8 gives 8/4, 9/7–9, 10/10–12 |
+| 19,40 | 6 | 5 gives 13/15–16, 14/20–23, 15/25–27 |
+| 25,67 | 7 | 6 gives 18/30–32, 19/37–40, 20/44–46 |
+
+Use the earlier floors including 37,44,51 at cap six on 19,20,21 vertices. Restore d = n − 1 − q independent rows with e − c − d entries. Discard a list if another vertex scores lower. Only equal adjacency tables after renumbering are merged. The first two stages give 1,588 and 172,534 tables respectively.
+
+### 755   Eight rows on a cut
+
+A graph of order 34 with such a cut has at least 129 edges by §706, hence at least 54 entries on its eight rows. Each has length at most seven. At least six rows are sevens and none is shorter than five. Enlarge them to maximal independent sets. Their pair unions still have size at least nine by §704, so they are distinct. No two miss a common independent seven.
+
+Try increasing lists satisfying these conditions with at least 54 entries. Allow every deletion of entries down to 54. Reject whenever r rows miss an independent set of size 9 − r. The root itself could join at most seven vertices of the cut. The six cuts of this kind in base34 serve as controls. These steps describe a search. The counts in §753 require no conclusion about its full output.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

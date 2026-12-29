@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--753}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--755}
 \author{Math Proofs project}
 \date{28 December 2026}
 
@@ -10780,5 +10780,44 @@ e&\text{In source}&\text{With external exclusions}\\ \hline
 The short test and the 132-edge endpoint are excluded externally.
 All four formal tests and general Erd\H{o}s \#151 remain open.
 Tranche 94 is partial. Lean is UNVERIFIED. Both PDFs await
-coordinator rebuilds through Section 753.
+coordinator rebuilds through Section 755.
+
+section*{Minimum scores and eight rows (Sections 754--755)}
+
+Section 748 forces a degree-eight cut with $67$ edges at $129$
+in the long test. For a graph of order $n$ and size $e$, root
+at a minimum of $2c+2d^2-ad$ where $d$ is the degree and $c$ the
+edge count left. Its value is at most $2e(n-a)/n$ by Section 654.
+For each of the following three stages the score is therefore
+strictly below $b$. Write $k$ for the cap after deletion.
+[
+egin{array}{c|rrr|l}
+(n,e)& k&a& b & (q,c)\ hline
+(14,23)&4&8&20 &(8,4),(9,7	ext{--}9),(10,10	ext{--}12)\
+(19,40)&5&5&59 &(13,15	ext{--}16),(14,20	ext{--}23),(15,25	ext{--}27)\
+(25,67)&6&6&102 &(18,30	ext{--}32),(19,37	ext{--}40),(20,44	ext{--}46)
+end{array}
+]
+Use the earlier floors with $37,44,51$ at cap six on $19,20,21$
+vertices. Starting from these cuts, restore $d=n-1-q$ rows of
+total size $e-c-d$ by Section 701. Discard a restoration if
+another vertex has strictly smaller score. Relabel by permutations
+and identify only equal tables. The first two stages give
+$1588$ and $172534$ tables.
+
+At order $34$, eight rows on the $25$ vertices must contain at
+least $129-67-8=54$ entries by Section 706. Their maximum length
+is seven, so at least six rows have length seven and all have
+length at least five. Enlarge to maximal independent rows.
+Section 704 gives pair unions of size at least nine even before
+enlargement. In particular the enlarged rows are distinct.
+Two cannot miss the same independent seven. Enumerate increasing
+eight-row lists obeying these restrictions, deleting up to the
+number of entries in excess of $54$ in every possible way.
+Whenever $r$ rows miss an independent set of size $9-r$,
+discard that choice. Further deletions cannot repair the failure.
+An independent set containing the root has size at most eight.
+The six cuts of this kind in 	exttt{base34} give control cases.
+The exclusions in Section 753 use no conjecture about the full
+output of this search.
 \end{document}

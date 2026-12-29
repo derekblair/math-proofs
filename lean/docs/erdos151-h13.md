@@ -2,6 +2,28 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 94 · PARTIAL · Lean UNVERIFIED
+
+[Sections 742–755](../../preprints/erdos151-h13/paper.md) and the [supplement](../../preprints/erdos151-h13/active-transfers.tex) treat a six meeting a seven, four restored marks at 131 edges and six triples at 129. The last unconditional K₄-free range checked by the kernel at H(n) = 13 starts at order 65. The order-free argument and the extension with two small vertices are written. The PDFs cover §403 and both await coordinator rebuilds through §755.
+
+### Four Lean hypotheses after tranche 94
+
+[RamseySparse94](../MathProofs/Erdos151/RamseySparse94.lean) gives `Erdos151.bound_from_sparse94` for K₄-free hosts of order at least 63 satisfying H13. It applies [bound_from_floor117](../MathProofs/Erdos151/RamseyFloor117Limits.lean) using `Sparse94.reduce` and `reduce_forty131`. All four formal tests and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 129–130, short | [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | The two searches in §255 are external. |
+| 129–130, long | `MarkSums.Sparse94` | 167 and 78 in source. The external counts are 161 and 78. |
+| 131 | `MarkSums.Endpoint117 131 forty131` | 22 in source, 20 after the external exclusions. |
+| 132 | `MarkSums.Endpoint117 132 only132` | One entry (2,24,40) in source, excluded externally in §§728–741. |
+
+### The incidence floor and the tight cuts
+
+* [RamseyBonus94Repeat](../MathProofs/Erdos151/RamseyBonus94Repeat.lean) gives at most one repeated mark pair at 39 incidences and three blanks. [RamseyBonus94Cross](../MathProofs/Erdos151/RamseyBonus94Cross.lean) counts distinct meetings and [RamseyBonus94](../MathProofs/Erdos151/RamseyBonus94.lean) adds the extra gain at order 26. [RamseyForty94](../MathProofs/Erdos151/RamseyForty94.lean) gives `MarkSums.long40` and filters the 131 list. The two entries with 39 incidences were already excluded externally.
+* [RamseyCuts129](../MathProofs/Erdos151/RamseyCuts129.lean) gives `Thin.many_cuts67`. The new `Cuts94` records the count and exact loss on these neighborhoods. [RamseyWindow94](../MathProofs/Erdos151/RamseyWindow94.lean) proves a root can minimize the adjusted score in one of ten branches at 25/67, with seven and nine branches at 14/23 and 19/40. This only selects a cut. The row enumeration is separate.
+* [RamseySevens94](../MathProofs/Erdos151/RamseySevens94.lean) counts eights that miss the triples. [RamseyShared94](../MathProofs/Erdos151/RamseyShared94.lean) gives nonadjacency of the sevens, two triple neighbors each, a common-neighbor bound and at most five edges on the triples. The 129-edge part of `Sparse94` uses these at excess six.
+* The [external counts](../../preprints/erdos151-h13/checks/README.md#forty-incidences-and-six-sparse-exclusions) at 129 and 131 use the stored covers and ordinary finite searches. They are absent from the Lean proof. See the [verification record](../../VERIFY-179.md#tranche-94-2026-12-28) for replay scope and pending audits.
+
 ## Tranche 93 · PARTIAL · Lean UNVERIFIED
 
 [Sections 718–741](../../preprints/erdos151-h13/paper.md) and the [supplement](../../preprints/erdos151-h13/active-transfers.tex) exclude the 132-edge endpoint externally. The unconditional K₄-free result at H(n) = 13 was last kernel-checked from order 65. The order-free proof and two-small-vertex extension remain written. Both PDFs are through §403 and await coordinator rebuilds through §741.
