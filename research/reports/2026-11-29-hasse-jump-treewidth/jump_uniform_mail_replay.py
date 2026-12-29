@@ -37,14 +37,19 @@ def word(number):
     return [(number >> j) & 1 for j in range(number.bit_length())]
 
 
-def receive(envelope):
-    q, ((n, matrix), deleted) = envelope
+def reply(question):
+    (n, matrix), deleted = question
     order = edges(matrix)
     assert uniform(hasse(n, order), deleted)
     # Enumerate position maps, one for each permutation of the owners.
     count = sum(all(pos[x] < pos[y] for x, y in order)
                 for pos in permutations(range(n)))
-    return q, word(count)
+    return word(count)
+
+
+def restore(source, words):
+    # Recompute the original tags, independently of the number of replies.
+    return [(q, words[i] if i < len(words) else []) for i, (q, _) in enumerate(map(send, source))]
 
 
 def lifted_bits(q):
@@ -59,7 +64,11 @@ def lifted_bits(q):
 
 def check(questions, stats, *, anchors=None):
     envelopes = list(map(send, questions))
-    mail = list(map(receive, envelopes))
+    outgoing = [small for _, small in envelopes]
+    incoming = list(map(reply, outgoing))
+    mail = restore(questions, incoming)
+    assert csize(outgoing) <= csize(envelopes)
+    assert csize(incoming) <= csize(mail)
     expected = list(map(lifted_bits, questions))
     assert mail == expected
     assert csize(mail) <= 2 * csize(questions)
@@ -114,6 +123,10 @@ def controls():
     questions = [two, empty, two, six, (11, six[1])]
     mail = check(questions, stats, anchors=None)
     assert [bits for _, bits in mail] == [[0, 1], [1], [0, 1], [0, 1, 1], [0, 1, 1]]
+    incoming = [bits for _, bits in mail]
+    assert restore(questions, incoming[:-1]) == mail[:-1] + [(questions[-1], [])]
+    assert restore(questions, incoming + [[0]]) == mail
+    assert restore(questions, incoming[::-1]) != mail
     assert mail != mail[::-1] and mail != [m for i, m in enumerate(mail) if m not in mail[:i]]
     assert mail != [(q, bits[::-1]) for q, bits in mail]
     assert mail[-1] != mail[-2] and send(questions[-1])[1] == send(questions[-2])[1]
@@ -132,6 +145,7 @@ def controls():
     assert wrong == 2 and check([sample], stats)[0][1] == word(3)
     assert owners([0, 2, 1]) == [1, 0]
     assert word(0) == []
+    assert restore([], [[1]]) == []
     return stats
 
 

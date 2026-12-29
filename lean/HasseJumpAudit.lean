@@ -16297,6 +16297,33 @@ end WidthDecisionAudit
 #check HasseJump.Clique.Search.Probe.advance_path
 #print axioms HasseJump.Clique.Search.Probe.advance_path
 
+#check HasseJump.PairProjection.Words
+#print axioms HasseJump.PairProjection.Words
+#check HasseJump.PairProjection.questions
+#print axioms HasseJump.PairProjection.questions
+#check HasseJump.PairProjection.replies
+#print axioms HasseJump.PairProjection.replies
+#check HasseJump.PairProjection.restore
+#print axioms HasseJump.PairProjection.restore
+#check HasseJump.PairProjection.replies_eq
+#print axioms HasseJump.PairProjection.replies_eq
+#check HasseJump.PairProjection.replies_size
+#print axioms HasseJump.PairProjection.replies_size
+#check HasseJump.PairProjection.restore_eq
+#print axioms HasseJump.PairProjection.restore_eq
+#check HasseJump.PairProjection.pts_questions
+#print axioms HasseJump.PairProjection.pts_questions
+#check HasseJump.PairProjection.pts_restore
+#print axioms HasseJump.PairProjection.pts_restore
+#check HasseJump.WeightedCNF.JumpReduction.ordinary
+#print axioms HasseJump.WeightedCNF.JumpReduction.ordinary
+#check HasseJump.WeightedCNF.JumpReduction.PlainCost
+#print axioms HasseJump.WeightedCNF.JumpReduction.PlainCost
+#check HasseJump.WeightedCNF.JumpReduction.plain_cost
+#print axioms HasseJump.WeightedCNF.JumpReduction.plain_cost
+#check HasseJump.WeightedCNF.JumpReduction.ordinary_parameters
+#print axioms HasseJump.WeightedCNF.JumpReduction.ordinary_parameters
+
 open HasseJump.PairProjection HasseJump in
 #eval show IO Unit from do
   unless owners (doubleList []) == [] && owners (doubleList [0,4,4,7]) == [0,4,7] &&
@@ -16378,5 +16405,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1114 || decls == 0 then throwError "Expected 1114 project modules, found {mods}"
+  if mods != 1116 || decls == 0 then throwError "Expected 1116 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

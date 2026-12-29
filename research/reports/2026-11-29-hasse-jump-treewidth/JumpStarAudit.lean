@@ -936,6 +936,45 @@ end CompressionAudit
 #check JumpStar.Matrix.flipInput
 #print axioms JumpStar.Matrix.flipInput
 
+#check HasseJump.PairProjection.Words
+#print axioms HasseJump.PairProjection.Words
+#check HasseJump.PairProjection.questions
+#print axioms HasseJump.PairProjection.questions
+#check HasseJump.PairProjection.replies
+#print axioms HasseJump.PairProjection.replies
+#check HasseJump.PairProjection.restore
+#print axioms HasseJump.PairProjection.restore
+#check HasseJump.PairProjection.replies_eq
+#print axioms HasseJump.PairProjection.replies_eq
+#check HasseJump.PairProjection.replies_size
+#print axioms HasseJump.PairProjection.replies_size
+#check HasseJump.PairProjection.restore_eq
+#print axioms HasseJump.PairProjection.restore_eq
+#check HasseJump.PairProjection.pts_questions
+#print axioms HasseJump.PairProjection.pts_questions
+#check HasseJump.PairProjection.pts_restore
+#print axioms HasseJump.PairProjection.pts_restore
+#check HasseJump.WeightedCNF.JumpReduction.ordinary
+#print axioms HasseJump.WeightedCNF.JumpReduction.ordinary
+#check HasseJump.WeightedCNF.JumpReduction.PlainCost
+#print axioms HasseJump.WeightedCNF.JumpReduction.PlainCost
+#check HasseJump.WeightedCNF.JumpReduction.plain_cost
+#print axioms HasseJump.WeightedCNF.JumpReduction.plain_cost
+#check HasseJump.WeightedCNF.JumpReduction.ordinary_parameters
+#print axioms HasseJump.WeightedCNF.JumpReduction.ordinary_parameters
+
+#check JumpStar.Matrix.sharp_plain
+#print axioms JumpStar.Matrix.sharp_plain
+#check JumpStar.Formula.ordinary_parameters
+#print axioms JumpStar.Formula.ordinary_parameters
+
+open HasseJump.PairProjection JumpStar.Formula in
+example {w : ℕ} (x : HasseJump.WeightedCNF.Input w) :
+    let r := x.val.1 + 1 + (2*x.val.1+1)^w
+    (questions ((ask x).map send)).length = r ∧
+      ∀ q ∈ questions ((ask x).map send), stars.param q = r^2+1 :=
+  ordinary_parameters x
+
 open HasseJump.PairProjection HasseJump in
 #eval show IO Unit from do
   unless owners (doubleList []) == [] && owners (doubleList [0,4,4,7]) == [0,4,7] &&
@@ -944,7 +983,7 @@ open HasseJump.PairProjection HasseJump in
 
 open HasseTreedepth Param HasseJump.WeightedCNF HasseJump.PairProjection in
 example (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
-    ∃ r : JumpReduction M P, r.StarCost ∧
+    ∃ r : JumpReduction M P, r.Doubled ∧ r.StarCost ∧
       ∀ x, (r.envelopes x).length ≤ r.bound (P.base.param x) ∧
         ∀ e ∈ r.envelopes x, stars.param e.2 ≤ (r.bound (P.base.param x))^2+1 ∧
           stars.size e.2 = HasseJump.AnchorOrder.fours.size e.1.2 / 2 :=
@@ -985,8 +1024,8 @@ example {w : ℕ} (x : HasseJump.WeightedCNF.Input w) :
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if current != 194 || companion != 30 || proofs != joint.length || declarations == 0 then
-    throwError "Expected 194 local, 30 companion and 28 joint modules, found {current}, {companion}, {proofs}"
+  if current != 196 || companion != 30 || proofs != joint.length || declarations == 0 then
+    throwError "Expected 196 local, 30 companion and 28 joint modules, found {current}, {companion}, {proofs}"
   IO.println s!"local={current} companion={companion} joint={proofs} declarations={declarations}"
 
 open HasseJump.WeightedCNF in

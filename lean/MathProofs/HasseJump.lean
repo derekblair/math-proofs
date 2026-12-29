@@ -987,3 +987,5 @@ import MathProofs.HasseJump.ExpressionProbeTableTime
 import MathProofs.HasseJump.ExpressionProbeMachine
 import MathProofs.HasseJump.PairProjectionMail
 import MathProofs.HasseJump.PairProjectionCost
+import MathProofs.HasseJump.PairProjectionRows
+import MathProofs.HasseJump.PairProjectionPlain

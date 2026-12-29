@@ -1,5 +1,5 @@
 import JumpStarFormula
-import MathProofs.HasseJump.PairProjectionCost
+import MathProofs.HasseJump.PairProjectionPlain
 
 /-! # Nonadaptive queries to the ordinary extension counter
 
@@ -21,7 +21,7 @@ theorem jobs_half (x : Input) (q : Batch.Tagged) (m : q ∈ jobs x) :
     exact request_half m
 
 theorem sharp_stars (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
-    ∃ r : JumpReduction M P, r.StarCost ∧
+    ∃ r : JumpReduction M P, r.Doubled ∧ r.StarCost ∧
       ∀ x, (r.envelopes x).length ≤ r.bound (P.base.param x) ∧
         ∀ e ∈ r.envelopes x, stars.param e.2 ≤ (r.bound (P.base.param x))^2+1 ∧
           stars.size e.2 = fours.size e.1.2 / 2 := by
@@ -29,7 +29,21 @@ theorem sharp_stars (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
   let g := f.trans (flipInput M)
   let r := (oracle M).precompose g
   have paired : r.Doubled := fun x q m => jobs_half (g.reduction.map x) q m
-  exact ⟨r,r.star_cost (r.word_cost (source_width hP)),r.star_parameters paired⟩
+  exact ⟨r,paired,r.star_cost (r.word_cost (source_width hP)),r.star_parameters paired⟩
+
+/-- Both lists crossing the oracle boundary are untagged. -/
+theorem sharp_plain (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
+    ∃ (b : ℕ → ℕ) (ask : P.base.I → List Uniform) (read : P.base.I × Words → List ℕ)
+      (t : P.base.I → ℕ) (u : P.base.I × Words → ℕ),
+      (∀ x, (ask x).length ≤ b (P.base.param x) ∧
+        ∀ q ∈ ask x, stars.param q ≤ (b (P.base.param x))^2+1) ∧
+      (∀ x, read (x,replies (ask x)) = HasseJump.CountingEncode.word (P.value x)) ∧
+      M.Runs ask t ∧ M.Runs read u ∧
+      FPTBound P.base fun x => t x + u (x,replies (ask x)) +
+        csize (ask x) + csize (replies (ask x)) + csize (HasseJump.CountingEncode.word (P.value x)) := by
+  obtain ⟨r,doubled,cost,_⟩ := sharp_stars M P hP
+  obtain ⟨read,t,u,correct,make,decode,lim⟩ := r.plain_cost cost
+  exact ⟨r.bound,r.ordinary,read,t,u,r.ordinary_parameters doubled,correct,make,decode,lim⟩
 
 end JumpStar.Matrix
 
@@ -46,5 +60,16 @@ theorem star_parameters {w : ℕ} (x : Input w) :
   obtain ⟨q,hq,rfl⟩ := List.mem_map.mp m
   have eq := (Matrix.jobs_half (source x) q hq).trans (param q hq)
   exact Nat.eq_of_mul_eq_mul_left (by decide : 0 < 2) eq
+
+theorem ordinary_parameters {w : ℕ} (x : Input w) :
+    let r := x.val.1 + 1 + (2*x.val.1+1)^w
+    (questions ((ask x).map send)).length = r ∧
+      ∀ q ∈ questions ((ask x).map send), stars.param q = r^2+1 := by
+  obtain ⟨len,params⟩ := star_parameters x
+  refine ⟨?_,fun q m => ?_⟩
+  · rw [questions,List.length_map]
+    exact len
+  · obtain ⟨e,he,rfl⟩ := List.mem_map.mp m
+    exact params e he
 
 end JumpStar.Formula
