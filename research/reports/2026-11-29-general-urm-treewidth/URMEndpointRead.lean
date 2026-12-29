@@ -3,14 +3,14 @@ import URMEndpointTape
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.Endpoints
 open Forest.Stream.Returns (Head)
 open Forest.Stream.OperandTape (getWord getWord_eq getWord_shorter)
-open Sequential (pull pull_spec)
+open Sequential (pull_spec)
 
 abbrev Pair (k : ℕ) := Bus (k+1) × Bus (k+1)
 
 def pop (k : ℕ) (x : Head) : Pair k × Head × ℕ :=
   let z := getWord (k+1+(k+1)) x.live x.free [] 0
-  let a := pull (k+1) z.bits
-  let b := pull (k+1) a.rest
+  let a := Sequential.pull (k+1) z.bits
+  let b := Sequential.pull (k+1) a.rest
   ((a.value,b.value),z.pos,z.cost+a.reads+b.reads)
 
 theorem pop_eq {k : ℕ} (e : Pair k) (s f : List Bool) :
