@@ -10,6 +10,184 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 1265944cacc7 (math-formalize77-197)
+
+**PARTIAL. Lean UNVERIFIED.** I changed the source for all four
+reported dependencies. A fresh build, kernel replay and axiom log
+are still needed to establish whether any of the four has cleared.
+This tranche also follows the input tape from setup to admission,
+charges each controller read and gives a local storage bound for
+both index walks. Full bit time and global peak storage remain open.
+
+I fetched the branch, checked it against the PR head, reset the
+assigned nibbles worktree to
+`1265944cacc71311f3352034b5ab793c22f5f8cf` and checked that it was
+clean before writing. I pushed these checkpoints to
+`research/general-urm-treewidth-ethtight` on
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+
+| Commits | Changes |
+|---|---|
+| `78b635b8de` | Keyed enumeration, generic root readout, synchronous checks and prefix log requirements |
+| `148a08281b` | Input paths and costs on both sides of a controller pause |
+| `b770da8393` | Handoff of the actual free cells, setup decomposition and bank comparison |
+| `3bdde47463` | Joint maximum and register allowances in both walks |
+| `e068d733a1`, `c0ec97054e` | Turn rewrites, arithmetic audit, tape namespaces and local proof bindings |
+| `60560c2820` | Paper source and both reports |
+
+### Status of the four dependencies
+
+The reported bakkie batch `verify-20261228a` at `ab15343643e6`
+exited 1 with `sorryAx` on `Program.enumerate`,
+`Program.enumeration`, `Program.solve` and `Program.solve_spec`.
+That result predates the starting head. The cause is unconfirmed.
+A dependency in enumeration could reach both solver declarations
+through the insert and join branches of the compiled plan.
+
+* [URMProgram](research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean)
+  now takes the injective list key directly to `keyedAttach`.
+  The construction and specification use an abstract element type.
+  They fix one lifted order, including its decision, and give strictly
+  increasing keys, uniqueness, coverage and cardinality. The application
+  permits repeated occurrences in any surjective layout. The resulting
+  order is definitionally the earlier `codeOrder`.
+* [URMReadout](research/reports/2026-11-29-general-urm-treewidth/URMReadout.lean)
+  defines `rootResult` for an arbitrary key with decidable equality.
+  Both solver declarations pass the same state decision for collection
+  and the final probe. `solve_eval` exposes the old formula to
+  `URMForestRecountPlan`, `URMRadixMap` and `URMRadixScoreTable`.
+* URMProgram now disables asynchronous elaboration, looks up all
+  four declarations in the kernel environment and checks their
+  dependencies. [URMReachable](research/reports/2026-11-29-general-urm-treewidth/URMReachable.lean)
+  checks them again on import. The [log checker](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py)
+  requires 27 queries from URMProgram, `rootResult` and `readout`,
+  plus the successful import check in `--program` mode. No result
+  from an actual Lean run on this tranche is available here.
+
+### Local work and space in the unverified source
+
+The [expanded controller](research/reports/2026-11-29-general-urm-treewidth/URMDirectFineReads.lean)
+consumes at most three input bits per successful transition.
+The existing charge covers two units per bit moved. Splitting
+a successful path at any [pause](research/reports/2026-11-29-general-urm-treewidth/URMDirectFineInput.lean)
+gives separate allowances for the consumed and remaining parts.
+If the outline is $y=a_1a_2$ and the dense suffix is $d$, the
+live side at that pause is $a_2d$ and the free side is
+$a_1^{\rm rev}l'$, where $l'$ survived the allocator's turn.
+
+Write $X,Y,D$ for the named tree, outline and dense lengths,
+$b=t+1$, $q$ for the vertex count, $v=1+\lfloor\log_2 q\rfloor$
+with $v=1$ at zero, $H=q(q+1)/2$ and $T=2vH$.
+The [turn](research/reports/2026-11-29-general-urm-treewidth/URMHeaderHandoff.lean)
+and [named scan](research/reports/2026-11-29-general-urm-treewidth/URMHeaderHandoffNamed.lean)
+leave $Z=\max(X+b+q+1+f,Y)$ free cells on the dense head.
+The bank turns the live bits onto a fresh destination. Keeping
+the free side at entry gives the same linked result and charge.
+
+The [setup peak](research/reports/2026-11-29-general-urm-treewidth/URMHeaderShared.lean)
+$F_*$ already counts the restored vertex head $W$ and dense
+head $D+Z$. Keep the other setup files. Over [independent cuts](research/reports/2026-11-29-general-urm-treewidth/URMHeaderBankCuts.lean)
+of setup with tally and capture, the outline scan and bank
+admission, the [last cut](research/reports/2026-11-29-general-urm-treewidth/URMDecisionSharedPeak.lean)
+attains
+$$
+F_*+R_N+5v+T+D+E+\mathbf{1}_{H>0}E
+$$
+with node allowance $R_N$ and captured edge length $E$.
+The [register estimate](research/reports/2026-11-29-general-urm-treewidth/URMDecisionSharedRoom.lean)
+keeps the preorder registers and column allowance. Under
+$L+b\le K$, allocation and preorder files each at most $K$,
+and tag room at most $2K$, the total fits $10K+13+f+h+u+g$.
+The diagonal records give $6q\le D$. The initial free length
+$f$ occurs once. [TagRun](research/reports/2026-11-29-general-urm-treewidth/URMDecisionTagRun.lean)
+includes this result for both directions alongside the previous
+observations. The local maximum excludes other controller stacks,
+clients and circuit interiors. Guard and filter work, routing,
+trial continuations and a global bound still need proofs.
+
+### Finite evidence on nibbles
+
+I ran five Python audits individually with `python3 -B`. The full
+driver and its other 104 Python entries were not rerun individually.
+
+| Audit | Observations |
+|---|---|
+| [Enumeration and readout](research/reports/2026-11-29-general-urm-treewidth/urm-program-audit.py) | 803 layouts including 685 with repetitions, 3,212 matching lists. Two keys per plan on 74,529 plans gave 61,762 absent and 87,296 present results, including 17,760 cancellations. |
+| [Controller](research/reports/2026-11-29-general-urm-treewidth/urm-fine-audit.py) | 9,252 synthetic runs, 621,000 steps and 338,616 bits. The counts for zero to three bits per step were 347,292, 208,944, 64,620 and 144. Thirteen allocator fixtures added 1,206 steps. |
+| [Header](research/reports/2026-11-29-general-urm-treewidth/urm-header-audit.py) | 23,136 conversions and slot splits including 1,344 zero counts, plus fixtures and named builds. |
+| [Physical handoff](research/reports/2026-11-29-general-urm-treewidth/urm-header-bank-audit.py) | 188 inputs across the three groups below. All 26 named requests agreed with enumeration, including four rejections, eleven round trips and forty probes. |
+| [Space arithmetic](research/reports/2026-11-29-general-urm-treewidth/urm-shared-room-audit.py) | 65,610 tuples with 21,870 each for growth, exact fit and leftover cells. Includes 972 synthetic cases with edges and no tags. |
+
+The first bank comparison mutated the reference column and then
+tried to reuse its scratch as an empty destination. I gave the
+reference a separate column with the same source and reran the
+complete comparison successfully. The reference uses grouped tags
+and an empty dense free side. The tested path uses the tape generator
+and allocator's free cells. Both share the switches and interpreter.
+The normalized runs use generated dense data and alternate fresh
+and occupied free sides. The peaks count cells, including the node
+register in the joint column, before the extra register allowances.
+
+| Inputs | Outline bits | Steps | Sum of $Z$ | Turns needing growth | Setup peak | Joint peak |
+|---|---:|---:|---:|---:|---:|---:|
+| 166 normalized trees | 15,184 | 26,728 | 16,541 | 51 | 3,598 | 8,164 |
+| 13 fixtures | 726 | 1,206 | 787 | 2 | 413 | 723 |
+| 9 builds | 388 | 624 | 469 | 1 | 250 | 448 |
+
+### Checks and coordinator handoff
+
+The [driver](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+passed `bash -n`. The static scan counted 1,371 Lean modules in
+dependency order, 1,936 local imports and 5,136 distinct axiom
+queries, including 45 selected repair queries. The solver reaches
+1,310 modules including itself, with 4,914 queries. This covers
+all eight new modules and their 18 queries, and six of seven
+modified modules. Include `URMForestRecountPlan` separately.
+No whole-word `sorry`, `sorryAx`, `admit`, `native_decide` or
+`axiom` occurred in the Lean dossier. Python syntax, local links
+in both reports and this section, TeX delimiters and environments,
+and diff whitespace were checked.
+
+The checker self-test accepted eight synthetic logs and rejected
+104. An additional prefix test accepted all 29 reports plus the
+import check, rejected a truncated prefix and rejected each of
+the four contaminated declarations in isolation. These tests
+exercise the checker only.
+
+No Lean process was started and nothing was installed. The
+required nibbles cap of 24 GiB exceeds half of 32,386,536 KiB
+physical memory. Available memory also fell short of the 28 GiB
+launch threshold. The coordinator on bakkie should retain the
+exact head, exit status, plain build log and kernel replay result.
+Run the driver from the repository root with the approved
+49,152 MiB wrapper. The driver uses a fresh dossier output
+directory and `lean --trust=0 -M 49152`.
+
+```sh
+bash research/reports/2026-11-29-general-urm-treewidth/check.sh "$PWD/lean"
+```
+
+From the dossier check the early log through URMReachable, then
+the completed log with both scopes.
+
+```sh
+python3 -B urm-repair-log.py --program LOG
+python3 -B urm-repair-log.py LOG
+python3 -B urm-repair-log.py --all LOG
+```
+
+Inspect the four declarations first, then `enumerate_strict`,
+`solve_eval`, the recount and radix consumers, `input_trace`,
+`reused_named`, `bank_max`, `shared_bank`, `shared_space`,
+`tag_named` and `decision_solver`. Require a successful fresh
+build and kernel replay, no proof escapes and only `propext`,
+`Classical.choice` and `Quot.sound` in the axiom reports.
+The [paper source](preprints/general-urm-treewidth/paper.tex),
+[main report](research/reports/2026-11-29-general-urm-treewidth/README.md)
+and [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+are updated. The PDF is unchanged. Regeneration is pending
+with the coordinator on bakkie.
+
 ## Successor from 0f80e1dbfc44 (math-formalize76-197)
 
 **PARTIAL. Lean UNVERIFIED.** None of the four reported
