@@ -518,6 +518,7 @@ import HasseUnitCrop
 import HasseMiddleSlices
 import HasseDivisionCredit
 import HasseDispatchCredit
+import HasseGapPackets
 import HasseWidthMatch
 import HasseCubeCoverage
 import HasseAdjacentChecks
@@ -1021,6 +1022,7 @@ open Lean
     `HasseMiddleSlices,
     `HasseDivisionCredit,
     `HasseDispatchCredit,
+    `HasseGapPackets,
     `HasseWidthMatch,
     `HasseCubeCoverage,
     `HasseAdjacentChecks,
@@ -5398,3 +5400,4 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatches.interval
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatches.bin
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatches.credit_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets.collect_spec
