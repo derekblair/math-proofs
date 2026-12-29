@@ -100,13 +100,13 @@ def run(w, d):
     moves = sum(h.moves for h in heads)
     assert moves == stats["reads"]+stats["writes"]
     stats["work"] = 2*moves+stats["gates"]+stats["tests"]+stats["seeds"]
-    return tags, peak, stats
+    return tags, peak, stats, heads[:-1]
 
 
 def checked(w, q, d, totals):
     live, stale = header.snapshot(w)
     assert len(live) == d and sum(x << i for i, x in enumerate(live)) == q
-    tags, peak, stats = run(w, d)
+    tags, peak, stats, retired = run(w, d)
     assert header.snapshot(w) == ((), live[::-1]+stale)
     pairs = q*(q+1)//2
     # Reference order uses no calls to the adder or tag generator.
@@ -123,7 +123,7 @@ def checked(w, q, d, totals):
     totals.update(stats)
     totals.update(files=1, zero=not q, stale=bool(stale), pairs=pairs, saved=saved)
     totals["peak"] = max(totals["peak"], peak)
-    return tags, pairs
+    return tags, pairs, retired
 
 
 def words():
@@ -151,7 +151,7 @@ def exercise(label, replay, count, named=False):
         pending.append(head)
         return result
 
-    def supply(q, d, _stats):
+    def supply(q, d):
         if named:
             head = pending.pop()
         elif d == max(1, q.bit_length()):
@@ -161,9 +161,43 @@ def exercise(label, replay, count, named=False):
             head = Head((0,)*d)
         return checked(head, q, d, totals)
 
-    with patch.object(header, "convert", capture), patch.object(bank, "grouped_head", supply):
+    recover, reverse, nodes = bank.streamed.recover, bank.reverse_bank, []
+
+    def tally(head, stats):
+        old = stats["count_peak"]
+        stats["count_peak"] = 0
+        n = recover(head, stats)
+        assert not nodes
+        nodes.append((n, stats["count_peak"]))
+        stats["count_peak"] = max(old, stats["count_peak"])
+        return n
+
+    def admit(column, q, m, s, bits, stats, *args):
+        d = column.v
+        tags, pairs, retired = supply(q, d)
+        old = stats["five_peak"]
+        stats["five_peak"] = 0
+        with patch.object(bank, "grouped_head", return_value=(tags, pairs)) as port:
+            answer = reverse(column, q, m, s, bits, stats, *args)
+        port.assert_called_once_with(q, d, stats)
+        assert not tags.live and tags.cells() == pairs*2*d
+        if nodes:
+            assert not args
+            n, node = nodes.pop()
+            ell = max(1, n.bit_length())
+            total = node+sum(h.cells() for h in retired)+stats["five_peak"]
+            assert total == (n+1+max(n//2+1, ell)+2*ell+retired[0].cells()+5*d+
+                             2*d*pairs+2*len(bits)+column.src.cells()*(1+bool(pairs)))
+            totals["combined"] = max(totals["combined"], total)
+            totals["observed"] += 1
+        stats["five_peak"] = max(old, stats["five_peak"])
+        return answer
+
+    with patch.object(header, "convert", capture), patch.object(bank.streamed, "recover", tally), \
+            patch.object(bank, "reverse_bank", admit):
         replay()
-    assert not pending and totals["files"] == count
+    assert not pending and not nodes and totals["files"] == count
+    assert totals["observed"] == (count if named or replay is bank.normalized else 0)
     print(label, totals)
 
 

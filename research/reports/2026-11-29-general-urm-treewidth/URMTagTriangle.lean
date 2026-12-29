@@ -36,7 +36,8 @@ theorem triangle_run (n : ℕ) (fit : n < 2^d) (x : Bus d) (f k g s : List Bool)
     · rw [show count (n+1)+2*(n+1) = (n+1+1)+(count n+2*n+1) by rw [count]; omega]
       exact run
     · rw [rows]
-      simp only [dif_pos more,if_pos more,pass,row_eq (n+1) fit,rows_eq n small]
+      simp only [dif_pos more,if_pos more]
+      simp only [pass,row_eq (n+1) fit,rows_eq n small]
       simp only [dst,row_eq (n+1) fit,rows_eq n small] at hz
       exact hz
     · rw [lg,lf,Nat.sub_self,count]

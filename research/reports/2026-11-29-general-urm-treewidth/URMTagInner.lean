@@ -17,7 +17,7 @@ theorem keep_row (r x i y : Bus d) (g s : List Bool) (len : g.length = d)
   obtain ⟨_,e,he,pe⟩ := incr_eq y (List.ofFn y) List.length_ofFn
   have h := (((pa.join (testing true)).join pb).join pc).join pe
   refine ⟨_,?_,h.adjust (by omega) (by omega)⟩
-  simp only [advance,inside,ha,more,if_true,hb,hc,he,dst,send_eq,Assembly.list_concat,
+  simp only [advance,inside,ha,more,if_pos (rfl : true = true),if_true,hb,hc,he,dst,send_eq,Assembly.list_concat,
     List.reverse_append,List.append_assoc]
 
 theorem leave_row (r x i y : Bus d) (g s : List Bool) (len : g.length = d)
@@ -59,8 +59,10 @@ theorem one_row (n : ℕ) (fit : n < 2^d) (r x y : Bus d) (g s : List Bool) (len
     have run := Steps.next (by simp [inside]) h u
     refine ⟨f,k,l,a ++ b,?_,hf,hk,hl,(p.join q).adjust (by unfold rowWork; ring) (by ring)⟩
     rw [row]
-    simp only [dif_pos more,if_pos more,pass,row_eq n (by omega)]
-    rw [row_eq n (by omega)] at run
+    have small : n < 2^d := by omega
+    simp only [dif_pos more,if_pos more]
+    simp only [pass,row_eq n small]
+    rw [row_eq n small] at run
     exact run
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation.Preorder.EdgeTape.TagClock.Tapes

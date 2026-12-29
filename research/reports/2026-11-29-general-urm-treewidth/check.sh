@@ -1208,6 +1208,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTagDrive \
         URMTagTapesPeak \
         URMTagTapesLink \
+        URMTagTapesCuts \
+        URMTagTapesRetained \
         URMHeaderScan \
         URMHeaderPairs \
         URMHeaderPairPeak \

@@ -16,15 +16,18 @@ def drive (d : ℕ) : ℕ → File → File × List Event
 
 theorem Steps.drive_eq {x y : File} {es : List Event} {n : ℕ} (p : Steps d x n y es)
     (done : y.pc = .done) (k : ℕ) (fit : n ≤ k) : drive d k x = (y,es) := by
-  induction p generalizing k with
+  revert done k
+  induction p with
   | idle =>
+    intro done k fit
     cases k with
     | zero => rfl
     | succ k => simp only [drive,done,if_true]
   | next active h _ ih =>
+    intro done k fit
     cases k with
     | zero => omega
-    | succ k => simp only [drive,if_neg active,h,ih k (by omega)]
+    | succ k => simp only [drive,if_neg active,h,ih done k (by omega)]
 
 def horizon (d : ℕ) := (2^d+1)*(2^d+1)
 

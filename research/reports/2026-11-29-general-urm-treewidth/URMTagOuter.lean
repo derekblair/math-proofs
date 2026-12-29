@@ -24,7 +24,7 @@ theorem start_row (r x : Bus d) (f k g s : List Bool)
   obtain ⟨c,hc,pc⟩ := clone_eq x (List.ofFn (down r).value.1) k (by simp) hk.le
   have h := ((pa.join pb).join (testing true)).join pc
   refine ⟨_,?_,h.adjust (by omega) (by simp only [List.length_ofFn]; omega)⟩
-  simp only [advance,outside,ha,hb,more,if_true,hc,inside]
+  simp only [advance,outside,ha,hb,more,if_pos (rfl : true = true),if_true,hc,inside]
 
 theorem finish_rows (r x : Bus d) (f k g s : List Bool)
     (hf : f.length ≤ d) (hk : k.length = d) (hg : g.length ≤ d)

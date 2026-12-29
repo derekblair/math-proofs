@@ -1,4 +1,5 @@
 import URMDecisionTapes
+import URMTagTapesRetained
 import URMTagClockRoute
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
@@ -28,6 +29,7 @@ def TagPeak (t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 V))
   let z := high v td.nodeCount H (H*(v+v)) (H*p) E
   EdgeTape.TagClock.Loaded v q w ∧ EdgeTape.TagClock.Route v q w ∧
     EdgeTape.TagClock.Tapes.Checked v q w ∧
+    EdgeTape.TagClock.Tapes.CombinedPeak (vertexLog V) td.nodeCount n m (H-m) H w ds es ∧
     (∀ old, Attains (Joint (w := v+vertexLog V) v td.nodeCount H ts ds old es) (z+old.length)) ∧
     z+10*v+(v+v+p)+2*EdgeTape.ReverseBank.area (v+v) n m (H-m) ≤
       streamRoom td.nodeCount q E + tagRoom B td
@@ -62,7 +64,9 @@ theorem tag_peak (t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 V
     (Header.convert_eq q (KeyBits.tag t xs) f h u).2.2.1
   have fit : q < 2^v := Nat.lt_pow_succ_log_self (by decide : 1 < 2) q
   refine ⟨hw,EdgeTape.TagClock.route q fit w word,
-    EdgeTape.TagClock.Tapes.checked (by unfold v; omega) q fit w word,?_,?_⟩
+    EdgeTape.TagClock.Tapes.checked (Nat.succ_pos (vertexLog V)) q fit w word,
+    EdgeTape.TagClock.Tapes.combined_peak td.nodeCount n td.introEdges.card
+      (H-td.introEdges.card) w word a Q D (orientList (vertexLog V) ps).value,?_,?_⟩
   · intro old
     have z := EdgeTape.TagClock.joint_max (w := v+vertexLog V) v td.nodeCount H ts ds old
       (orientList (vertexLog V) ps).value (by unfold v; omega)
