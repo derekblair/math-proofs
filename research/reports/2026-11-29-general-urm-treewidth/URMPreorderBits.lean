@@ -25,7 +25,7 @@ theorem name_eq (x : Bus d) (s f : List Bool) :
       funext i
       cases i using Fin.cases <;> simp
     rw [List.ofFn_succ,List.cons_append,name]
-    simp only [getBit,Option.getD_some,ih,List.reverse_cons,List.append_assoc,
+    simp only [getBit,Option.getD,ih,List.reverse_cons,List.append_assoc,
       List.singleton_append,e]
 
 /-- The output is a fresh head. Forward writes accumulate the
