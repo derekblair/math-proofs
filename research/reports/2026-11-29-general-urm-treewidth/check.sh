@@ -1146,6 +1146,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMHeaderWord \
         URMHeaderPeak \
         URMHeaderCost \
+        URMNodeRead \
+        URMNodeClock \
         URMDirectSourceBinary \
         URMDirectSource \
         URMDirectSourceSpace \
