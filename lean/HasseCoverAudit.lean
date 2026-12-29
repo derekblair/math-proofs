@@ -544,6 +544,7 @@ import HasseProbeLedger
 import HasseProbeActions
 import HasseProbeDispatch
 import HasseSampleRestart
+import HasseProbeProgression
 import HasseFinalCompletion
 import HasseFinalActions
 import HasseFinalLedger
@@ -1079,6 +1080,7 @@ open Lean
     `HasseProbeActions,
     `HasseProbeDispatch,
     `HasseSampleRestart,
+    `HasseProbeProgression,
     `HasseFinalCompletion,
     `HasseFinalActions,
     `HasseFinalLedger,
@@ -5541,3 +5543,7 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.from_dispatch
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.count_bounds
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.second_sample
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.price_step
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.price_prefix
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.price_segment
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.third_prices

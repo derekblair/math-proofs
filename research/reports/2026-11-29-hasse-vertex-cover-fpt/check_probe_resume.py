@@ -28,6 +28,17 @@ LATER = [p for p in range(196) if p % 4]
 UNIT = Columns(True, W, 1, 1)
 
 
+def price(n):
+    """Total length of the first n later jobs by pairs of samples."""
+    assert 0 <= n <= 147
+    k, t = divmod(n, 3)
+    u, v = divmod(k, 2)
+    a, d = 407724930142686, W//4-1
+    base = a+427*u-9*u*u
+    pairs = u*(6*a+12*d+633)+(2553-36*u)*(u*(u-1)//2)
+    return pairs+v*(3*base+6*d)+t*(base+v*(211-9*u))+d*(t*(t+1)//2)
+
+
 def direct(clock):
     """Invert the floor-rounded cuts using the clock alone."""
     origin = W*W//3 + W//5 + 1
@@ -83,6 +94,10 @@ def batch(lines, end, *, first=4):
     removed = [(a, b) for _, a, b, *_ in plan]
     assert len(spans) == 56*len(removed)
     assert sum(b-a for a, b in spans) == sum(b-a for a, b in removed)
+    for j, (a, b) in enumerate(removed, first):
+        assert b-a == price(j+1)-price(j)
+    pages, vectors, bits = lanes
+    assert 8192*pages+256*vectors+bits == price(end)-price(first)
     return removed, lanes
 
 

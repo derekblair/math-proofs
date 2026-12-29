@@ -2433,6 +2433,20 @@ class ReceiptTests(TestCase):
             with self.assertRaises(AssertionError):
                 retain(broken, selected)
 
+    def test_probe_progression(self):
+        from check_probe_resume import LATER, address, price, W
+        self.assertEqual(price(0), 0)
+        for j, p in enumerate(LATER):
+            a, b, *_ = address(p)
+            self.assertEqual(price(j+1)-price(j), b-a)
+            if j % 3:
+                lo, hi, *_ = address(p-1)
+                self.assertEqual(b-a-(hi-lo), W//4-1)
+        self.assertEqual(price(147), 231167117812337052)
+        for bad in (-1, 148):
+            with self.assertRaises(AssertionError):
+                price(bad)
+
     def test_sample_two_restart(self):
         from check_div_gaps import record, slices
         from check_probe_resume import BASES, batch, dispatch, LATER
