@@ -11,7 +11,7 @@ no requirement that the tests be minimal or linearly independent.
 namespace HasseJump.Clique.Search.Probe
 open Finset Cuts
 
-variable {V : Type} [DecidableEq V]
+variable {V : Type}
 
 def Tests (G : V → V → Prop) (S T : Finset V) : Prop :=
   Disjoint S T ∧ ∀ x ∈ S, ∀ y ∈ S,
@@ -27,6 +27,8 @@ theorem one (G : V → V → Prop) (x : V) : Tests G {x} ∅ := by
   refine ⟨by simp,fun y hy z hz _ _ _ => ?_⟩
   rw [mem_singleton.mp hy,mem_singleton.mp hz]
   exact ⟨Iff.rfl,Iff.rfl⟩
+
+variable [DecidableEq V]
 
 theorem Tests.peel (h : Tests G S T) (v : V) :
     Tests G (S \ {v}) (insert v T) := by

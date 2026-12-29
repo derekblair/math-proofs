@@ -29,7 +29,7 @@ theorem plan (p : Poset) :
 
 theorem record (ok : Correct ask) (p : Poset) :
     Record (target false p) (width false p) univ (result ask p) :=
-  walk_spec (plan p) (Parts.width_pos p false) (Cuts.reverse false p rfl)
+  walk_spec (S := univ) (T := ∅) (plan p) (Parts.width_pos p false) (Cuts.reverse false p rfl)
     (ok p) (start _) (by simp) (by rw [card_univ,Fintype.card_fin]; omega)
 
 theorem count (ok : Correct ask) (p : Poset) :
@@ -66,7 +66,7 @@ theorem budget_le (d : Bool) (p : Poset) :
 
 theorem admits (ok : Correct ask) (p : Poset) (d : Bool) :
     AdmitsOn d p (intervals p.code.N (order ask p)) (budget d (width d p)) := by
-  apply (supports ok p d).admits _ (budget_le d p)
+  refine (supports ok p d).admits ?_ (budget_le d p)
   have h : 0 < limit (width d p) := Nat.pow_pos (by decide)
   unfold budget
   cases d <;> simp only [Bool.cond_false,Bool.cond_true] <;> omega

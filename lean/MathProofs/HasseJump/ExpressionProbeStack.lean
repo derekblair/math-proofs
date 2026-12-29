@@ -78,7 +78,8 @@ theorem drop_eq {S : Finset (Fin n)} (big : 2 ≤ S.card) (T : Finset (Fin n)) :
     rw [e,List.length_nil] at this
     omega
   | cons v xs =>
-    have head : (code S).getD 0 0 = v.val := by rw [code,e]; rfl
+    have head : (code S).getD 0 0 = v.val := by
+      simp only [code,e,List.map_cons,List.getD_cons_zero]
     have right : S ∩ (univ \ {v}) = S \ {v} := by ext; simp
     have empty : code (∅ : Finset (Fin n)) = [] := List.length_eq_zero_iff.mp
       (by rw [code_length,card_empty])

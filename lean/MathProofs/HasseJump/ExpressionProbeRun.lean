@@ -20,8 +20,9 @@ theorem idle (f : Service) (p : Poset) (xs : List ℕ) :
 theorem leaf (f : Service) (p : Poset) (S T : Finset (Fin p.code.N)) (small : S.card ≤ 1)
     (rest : List Job) (xs : List ℕ) :
     tick f p (job S T :: rest,xs) = (rest,xs ++ code S) := by
+  have nz : rest.length + 1 ≠ 0 := by omega
   simp only [tick,advance,top,job,List.getD_cons_zero,List.length_cons,
-    Nat.succ_ne_zero,if_false,code_length,if_pos small,List.tail_cons]
+    nz,if_false,code_length,if_pos small,List.tail_cons]
 
 theorem fork (impl : Implements f ask) (p : Poset)
     {S : Finset (Fin p.code.N)} (big : 2 ≤ S.card) (T : Finset (Fin p.code.N))
@@ -30,8 +31,9 @@ theorem fork (impl : Implements f ask) (p : Poset)
       let d := divide (ask p) S T
       (job d.left d.first :: job d.right d.second :: rest,xs) := by
   have no : ¬ S.card ≤ 1 := by omega
+  have nz : rest.length + 1 ≠ 0 := by omega
   simp only [tick,advance,top,job,List.getD_cons_zero,List.length_cons,
-    Nat.succ_ne_zero,if_false,code_length,if_neg no,List.tail_cons,children_eq impl p big,jobs]
+    nz,if_false,code_length,if_neg no,List.tail_cons,children_eq impl p big,jobs]
 
 def duration (m : ℕ) := max 1 (2*m-1)
 

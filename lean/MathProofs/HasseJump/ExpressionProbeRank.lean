@@ -16,7 +16,7 @@ open Finset Cuts
 variable {V : Type} (G : V → V → Prop) [DecidableRel G]
 
 def crossMatrix (A B : Finset V) : Matrix ↥A ↥B (ZMod 2) :=
-  Matrix.of fun x y => if G x.val y.val then 1 else 0
+  Matrix.of fun (x : ↥A) (y : ↥B) => if G x.val y.val then 1 else 0
 
 theorem entry_iff {A B : Finset V} (x y : ↥A) (z : ↥B) :
     crossMatrix G A B x z = crossMatrix G A B y z ↔ (G x.val z.val ↔ G y.val z.val) := by

@@ -62,8 +62,11 @@ theorem Record.join (cut : Split G k S d) (lim : T.card ≤ 3*k+1)
   refine ⟨List.nodup_append.mpr ⟨a.clean,c.clean,?_⟩,names,?_,bound,?_⟩
   · intro x hx y hy e
     subst y
-    exact disjoint_left.mp cut.sep (a.names ▸ List.mem_toFinset.mpr hx)
-      (c.names ▸ List.mem_toFinset.mpr hy)
+    refine disjoint_left.mp cut.sep (a := x) ?_ ?_
+    · rw [← a.names]
+      exact List.mem_toFinset.mpr hx
+    · rw [← c.names]
+      exact List.mem_toFinset.mpr hy
   · have size := card_union_of_disjoint cut.sep
     rw [cut.cover] at size
     have left := card_pos.mpr cut.left

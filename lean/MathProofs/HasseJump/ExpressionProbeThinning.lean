@@ -56,9 +56,7 @@ theorem Enough.erase_pair (h : Enough G W U r E) {v : V} (free : v ∉ W) :
     by_cases e : x = v
     · subst x
       cases b <;> simp [L,R,owners,va,vb]
-    · simp only [L,R,owners,mem_union,mem_inter,mem_erase,mem_product,
-        Prod.mk.injEq,e,false_and,mem_univ,true_and,and_true,not_false_eq_true]
-      tauto
+    · simp [L,R,owners,e] <;> tauto
   have keep : W ⊆ (A ∩ B).erase v := by
     intro x hx
     exact mem_erase.mpr ⟨fun e => free (e ▸ hx),mem_inter.mpr ⟨wa hx,wb hx⟩⟩
