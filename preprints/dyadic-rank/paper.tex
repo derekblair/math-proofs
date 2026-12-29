@@ -21657,4 +21657,48 @@ concern upper bounds and give no program lower bound.
 All finite models are independent of the pending Lean build,
 axiom audit and kernel replay.
 \endgroup
+
+\page{Signed readback on the reverse-arc host}
+\begingroup\small
+Keep $n=42$ and $p=3$ from Section 459. Assign each
+of the 210 input sites a weight from $\{-1,0,1\}$ using
+the fixed seed in \code{check\_cut\_reverse.py}. This test
+uses the whole signed prime list and the corresponding
+common width. It exercises the host that fails the earlier
+guards at $Q_1=905$.
+
+\head{Oracle.}
+For each ordered pair of distinct endpoints enumerate
+ordered triples of different allowed middle vertices.
+Accumulate the product of all five weights and, at each
+of their sites, the product omitting that weight. The
+$5{,}158{,}842$ injections have total weight 435. There
+are 41 sites with zero input and nonzero partial derivative.
+After multiplying by the corresponding input, the pins of
+each role sum to 435.
+
+\head{Field runs.}
+The radius $42^5$ gives 28 requests and width eleven.
+The direct screen selects the odd primes from three
+through 109. Build the local program afresh at each one.
+The model emits $26{,}259{,}184$ instructions across the
+28 tapes. The longest has 937,828 gates, within the
+Section 453 allowance of $59{,}799{,}202{,}635$.
+Each forward value and all 5,880 modular derivatives
+agree with the integer oracle after reduction.
+
+\head{Reconstruction.}
+At each prime compare all shifted slots with the reductions
+of the exact biased-by-radius pins modulo the product so far.
+All 5,880 comparisons pass. The final product exceeds twice
+the radius. Remove the radius, apply the output bias and
+write 210 fields of 28 bits at offset 37. Reading the
+fields back gives the signed pins from $-257$ through 230,
+including 48 negatives. Both exterior fragments of the
+initially dirty destination remain unchanged.
+
+This model executes the arithmetic tapes and the final
+bit slice. It does not simulate a physical implementation
+of all intermediate storage or establish a bit running time.
+\endgroup
 \end{document}
