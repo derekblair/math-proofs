@@ -16330,6 +16330,47 @@ open HasseJump.PairProjection HasseJump in
       owners [1,2,5] == [0,1,2] do
     throw (IO.userError "paired, repeated or single-copy deletions")
 
+#check HasseJump.Clique.Search.Probe.rank_zero_iff
+#print axioms HasseJump.Clique.Search.Probe.rank_zero_iff
+#check HasseJump.Clique.Search.Probe.Numeric.flat_reply
+#print axioms HasseJump.Clique.Search.Probe.Numeric.flat_reply
+#check HasseJump.Clique.Search.Probe.Table.first_pair
+#print axioms HasseJump.Clique.Search.Probe.Table.first_pair
+#check HasseJump.Clique.Search.Probe.Table.pairs_order
+#print axioms HasseJump.Clique.Search.Probe.Table.pairs_order
+#check HasseJump.Clique.Search.Probe.Table.gap
+#print axioms HasseJump.Clique.Search.Probe.Table.gap
+#check HasseJump.Clique.Search.Probe.Table.primary
+#print axioms HasseJump.Clique.Search.Probe.Table.primary
+#check HasseJump.Clique.Search.Probe.Table.together
+#print axioms HasseJump.Clique.Search.Probe.Table.together
+#check HasseJump.Clique.Search.Probe.Table.build
+#print axioms HasseJump.Clique.Search.Probe.Table.build
+#check HasseJump.Clique.Search.Probe.Table.primary_admits
+#print axioms HasseJump.Clique.Search.Probe.Table.primary_admits
+#check HasseJump.Clique.Search.Probe.Table.combine_guide
+#print axioms HasseJump.Clique.Search.Probe.Table.combine_guide
+#check HasseJump.Clique.Search.Probe.Table.build_time
+#print axioms HasseJump.Clique.Search.Probe.Table.build_time
+#check HasseJump.Clique.Search.Probe.Table.build_spec
+#print axioms HasseJump.Clique.Search.Probe.Table.build_spec
+#check HasseJump.Clique.Search.Probe.Table.build_le
+#print axioms HasseJump.Clique.Search.Probe.Table.build_le
+#check HasseJump.Clique.Search.Probe.Table.extra
+#print axioms HasseJump.Clique.Search.Probe.Table.extra
+#check HasseJump.Clique.Search.Probe.Table.improved
+#print axioms HasseJump.Clique.Search.Probe.Table.improved
+#check HasseJump.Clique.Search.Probe.Table.improved_time
+#print axioms HasseJump.Clique.Search.Probe.Table.improved_time
+#check HasseJump.Clique.Search.Probe.Table.extra_admits
+#print axioms HasseJump.Clique.Search.Probe.Table.extra_admits
+#check HasseJump.Clique.Search.Probe.Table.improved_bounds
+#print axioms HasseJump.Clique.Search.Probe.Table.improved_bounds
+#check HasseJump.Clique.Search.Probe.Table.improved_exact
+#print axioms HasseJump.Clique.Search.Probe.Table.improved_exact
+#check HasseJump.Clique.Search.Probe.Table.repaired
+#print axioms HasseJump.Clique.Search.Probe.Table.repaired
+
 section ProbeMachineAudit
 open HasseTreedepth Param HasseJump.Clique.Search HasseJump.Clique.Search.Probe
 
@@ -16381,6 +16422,30 @@ example (M : CostModel) :
   unless Table.finish Table.check (path,[0,3],[0]) == [(0,false),(0,true),(1,true),(2,true)] do
     throw (IO.userError "exchange before adding the last tag")
 
+example (f : Numeric.Service) (ok : Numeric.Returns f) :
+    (Numeric.final f (Exterior.Matching.diagram 2)).2 = [0,1,2,3] :=
+  Table.pairs_order ok
+
+example (M : CostModel) (d : Bool) :
+    Exterior.Fast M d (fun _ => True) (Table.improved d) :=
+  Table.improved_time M d
+
+example (d : Bool) (p : Poset) (small : Profiles.width d p ≤ 2) :
+    (Table.improved d p).1 = Profiles.width d p :=
+  Table.improved_exact d p (.inl small)
+
+example (d : Bool) :
+    let p := Exterior.Matching.diagram 2
+    Profiles.width d p = 2 ∧ (Table.improved d p).1 = 2 ∧
+      Exterior.winner d (Exterior.ordered p (Table.permutation p)) = 3 :=
+  ⟨(Table.gap d).1,Table.repaired d⟩
+
+#eval show IO Unit from do
+  let p := Exterior.Matching.diagram 2
+  unless Numeric.chooseCut Table.service (p,[0,1]) == ([0,2],[],[]) &&
+      Table.permutation p == [0,1,2,3] do
+    throw (IO.userError "tied zero cuts on two separated pairs")
+
 end ProbeMachineAudit
 
 open Lean
@@ -16405,5 +16470,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1116 || decls == 0 then throwError "Expected 1116 project modules, found {mods}"
+  if mods != 1120 || decls == 0 then throwError "Expected 1120 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

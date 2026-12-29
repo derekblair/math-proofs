@@ -989,3 +989,7 @@ import MathProofs.HasseJump.PairProjectionMail
 import MathProofs.HasseJump.PairProjectionCost
 import MathProofs.HasseJump.PairProjectionRows
 import MathProofs.HasseJump.PairProjectionPlain
+import MathProofs.HasseJump.ExpressionProbeZero
+import MathProofs.HasseJump.ExpressionProbeGap
+import MathProofs.HasseJump.ExpressionProbeGuides
+import MathProofs.HasseJump.ExpressionProbeTwo
