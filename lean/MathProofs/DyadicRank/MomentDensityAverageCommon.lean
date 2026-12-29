@@ -37,7 +37,8 @@ theorem common_columns (hs : s.Nonempty) (ha : a ∈ t) (h : ∀ x ∈ s, a ∈ 
       have hu : k.val.val ∈ U := mem_image_of_mem _ (mem_erase.mpr
         ⟨fun e => hk (Subtype.ext e),k.property⟩)
       have heq : k.val.val ∈ U ∩ ((N x).toFinset ∩ t) ↔
-          k.val.val ∈ U ∩ ((N y).toFinset ∩ t) := by rw [he]
+          k.val.val ∈ U ∩ ((N y).toFinset ∩ t) :=
+        Iff.of_eq (congrArg (fun z : Finset V => k.val.val ∈ z) he)
       simpa [incoming,hu,hx,hy,k.val.property] using heq
     have hv := hj x (inside x hx) y (inside y hy) hd
     ext z
