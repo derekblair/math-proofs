@@ -31,7 +31,7 @@ def direct (s t : Finset (Fin n)) (p j R : ℕ) : Formula (Wire s t p j R) :=
       (mulAll fun i : Fin j => addAll fun k : Fin R => node true (src s t x i k) (dst s t y i k))
 
 def body (s t : Finset (Fin n)) (p j R : ℕ) :=
-  if R^p ≤ (s.card+t.card+1)*R then expand s t p j R else direct s t p j R
+  if R^j ≤ (s.card+t.card+1)*R then expand s t p j R else direct s t p j R
 
 def rectangle (s t : Finset (Fin n)) (R : ℕ) (a : Fin j → Col n (Site n p)) :
     Block (Site n p) := .atom (bank s t R a) (body s t p j R)

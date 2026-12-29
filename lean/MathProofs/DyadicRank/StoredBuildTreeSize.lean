@@ -8,15 +8,15 @@ open Finset
 open Route (Input)
 open StoredJet (Site)
 open StoredCut (price rank spend)
-variable {n p h : ℕ}
+variable {n p P h : ℕ}
 
 set_option maxHeartbeats 1600000 in
 theorem tree_spec (q : ℕ) [Fact q.Prime] (b : ℕ) (N : Input n)
-    (zs : List (Row n (Site n p))) (hl : zs.length ≤ p) (hz : ∀ z ∈ zs, BoundedRow h z)
+    (zs : List (Row n (Site n p))) (hl : zs.length ≤ P) (hz : ∀ z ∈ zs, BoundedRow h z)
     (d : ℕ) (vs : List (Fin n)) (k l : ℕ) (C : Carry n (Site n p))
     (hk : k ≤ l) (hc : Stock N (6*b+1) h C) :
     (tree q b N zs d vs k C).Simple ∧
-    (tree q b N zs d vs k C).cost ≤ 4*spend N (price N (6*b+1) h) p d vs l := by
+    (tree q b N zs d vs k C).cost ≤ 4*spend N (price N (6*b+1) h) P d vs l := by
   induction d generalizing vs k l C with
   | zero => exact ⟨True.intro,by rw [tree,Block.cost,spend]; decide⟩
   | succ d ih =>
