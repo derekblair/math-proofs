@@ -6250,12 +6250,119 @@ estimates before the external free lengths. These are bounds
 on specified observations. They do not give a global storage
 bound for the full solver.
 
+\paragraph{Two unary fields on one file (unverified Lean drafts).}
+For an alternative input convention put $1^q0\,1^t0\,x$ on
+a single head $A$. The named bits $x$ have length $L=X+D$.
+Use an empty scratch head $B'$ and an empty parity head $C'$.
+Write $f,h,u$ for the initial free lengths on these three
+heads and $g$ for the initial free length on the saved bank
+head. Here $h$ names the spare capacity, replacing the earlier
+notation for a split remainder.
+
+Start by halving the first field directly, even at $q=0$.
+Push a zero on the destination and run the parity pass through
+the source delimiter. Push the parity on $C'$ and inspect
+the top of the quotient. A one exchanges the roles of the two
+heads by toggling a control bit. A zero is popped and ends the
+loop. This generates one bit even for zero. In particular,
+a later pass can push a new quotient on $A$ above the untouched
+second field. There is no fuel tape. The number of leading
+ones strictly decreases on every exchange. A single move
+touches at most one head. The cases for a first mark, second
+mark, pending write and stop are disjoint. Thus every reachable
+prefix extends to the same final state.
+
+To see the extent invariant, start a pass with $1^n0s$ and
+destination suffix $z$. The source ends with $s$ and its
+extent is unchanged. The destination ends with
+$1^{\lfloor n/2\rfloor}0z$, using the larger of its old extent
+and this new live length. In the recursive call the next
+destination already has $n+1$ vacated cells above $s$. This
+covers the next quotient with its delimiter. Induction with
+the two suffixes exchanged shows that the first pass determines
+the greatest quotient extent on $B'$. The live part of $A$
+returns to $1^t0x$ with $q+1+f$ free cells. The empty $B'$
+then receives the parity string in one reversal, reinstating
+little-endian order. Put
+\[
+ v=1+\lfloor\log_2 q\rfloor,\qquad
+ H=\max(h,\lfloor q/2\rfloor+1,v),\qquad U'=\max(u,v)
+\]
+with $v=1$ at zero. The peak including every stale cell on
+the three heads is $L+b+q+1+f+H+U'$. No pop or push shrinks
+an extent, and the final turn attains this sum.
+
+Write $q_i=\lfloor q/2^i\rfloor$ and let $w$ count the ones
+in the binary word. There are $v$ passes. The two pushes
+and the peek cost five besides the halver, and the final
+pop costs two. The conversion including reversal costs
+\[
+ \begin{aligned}
+ S'&=\sum_{i=0}^{v-1}\bigl(3(q_i+1)+2q_{i+1}+5\bigr)
+       +2+5v+1\\
+   &=8q-5w+13v+3\le 21q+16 .
+ \end{aligned}
+\]
+Indeed $q_i=2q_{i+1}+(q_i\bmod 2)$ and $q_v=0$ give
+$\sum_{i<v}q_i=2q-w$. This formula gives 16 at zero.
+
+Split the actual remainder on $A$ for the parameter and the
+two width clocks. Fork the word on $B'$ for the endpoint
+clock without discarding its free side. Both operations together
+add $3b+3v$ cells. The allocator uses $A$ directly with
+$a=b+q+1+f$ free cells. It stops at the leaf with no pending
+bank. Induction over a prefix with a caller stack certifies
+one complete header per node. The left return of a join
+makes the right header available. Hence the stopping loop
+executes the same $N$ dispatches as the earlier observation.
+The header cases are grouped as in that dispatch.
+
+The expanded controller now also runs until a terminal state.
+For $l$ unread bits and $s$ return-stack bits, use
+$9l+s+\delta$ for the termination proof. Take $\delta=1$
+during descent or tag reading, 2 on return or field recovery,
+and 6 and 5 for the two endpoint phases. A terminal state has
+measure zero. Reading a second tag stop adds three stack bits
+and five units of phase offset. The nine credits cover both.
+Exchanging endpoint clocks decreases the offset by one. Finishing
+the second word pushes three bits and decreases the offset by
+four. The return to a right child replaces a two-bit tag and
+decreases the offset by one. The other transitions also decrease
+the measure. Neither scan uses the tree size as a loop limit.
+
+Retain the split outputs, parity tape and all endpoint tapes
+during the four-head pass. The resulting setup peak in tape
+cells is
+\[
+ P+Y+D+\max(X+a,Y)+\max(g,rP)+3b+H+U'+3v .
+\]
+The two clock completions fit the initial allocator extent
+with these retained tapes. The earlier interior argument covers
+the dispatches, and the last outline turn attains the bound.
+Adding the register allowance separately gives at most
+\[
+ L+4b+6(q+1)+2(X+G+J+Y)+F+f+h+u+g .
+\]
+This is at most $14K+6+f+h+u+g$. The previous observations
+start with free length $q+1+f$. Keeping them too gives
+$500K+30+2f+h+u+g$, before any dirty writer allowance.
+
+Both index walks preserve the halt state and the count $j+2N$.
+Using $N+q\le K$, the measured work fits
+\[
+ 455K+7K+N+10K+1+21q+16+18(K+1)+3\le511K+38 .
+\]
+For this route alone three extra degrees suffice. Increasing
+the degree by one multiplies $K$ by at least eight, since
+$L+B+2\ge2$ and $(t+1)(1+\lfloor\log_2(t+2)\rfloor)\ge2$.
+Also $K\ge64$, so $511K+38\le512K$. The joint solver statement
+keeps the original ten extra degrees for all routes.
+
 The retained-table observation still takes supplied tables.
-The direct execution still assumes typed dimensions, the
-two marker sources, fixed register layouts and grouped
-bank circuits. Generating the markers from an external
-encoding, routing the successive quotient tapes,
-implementing the label stack, endpoint lists,
+The single-file route assumes correctly encoded fields and
+typed dimensions. It still uses $N$ in the linker, a separate
+weight-width input and query data, fixed register layouts and
+grouped bank circuits. Implementing the label stack, endpoint lists,
 other typed field decoding and trial operations, and
 accounting for their storage remain open. The writer
 observes input pops during collection.
@@ -6826,6 +6933,19 @@ registers and endpoint clock gave maximum sums of 1,001
 and 599 cells. Both walks again agreed with enumeration. These comparisons share the earlier
 circuits and interpreter.
 
+The single-file replay checked 23,136 conversions through
+$q=4097$, including 1,344 zero fields and 22,779 cases with
+stale cells. The 76,560 passes made 53,424 exchanges. Of
+584,208 pushes, 424,168 reused a cell. Conversion took
+4,649,760 units. The three heads peaked at 6,180 cells.
+The thirteen fixtures used $636+561+22{,}316=23{,}513$
+setup units, giving 8,065,437,533 overall under the new
+input convention. On nine builds setup cost
+$434+387+10{,}301=11{,}122$. Retaining the setup tapes
+gave maxima of 413 and 250 cells, or 461 and 284 with the
+register allowance. The eleven round trips, forty probes
+and four rejections again agreed with enumeration.
+
 A separate integer polynomial check expanded the group bounds,
 splitting the bag and each occurrence count into zero or one
 plus a variable. For the twelve cases all 156 budget differences
@@ -7244,6 +7364,8 @@ writer settlement observations, nested emission, seven-head
 reuse through release, raw pile pops, slot output and
 endpoint clock setup, marker conversion, direct preorder
 translation, active bank traffic and individual head paths,
+single-file conversion, alternating quotients, stopping tests
+and the retained setup tapes,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
