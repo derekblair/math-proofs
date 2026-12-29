@@ -545,6 +545,8 @@ import HasseProbeActions
 import HasseProbeDispatch
 import HasseSampleRestart
 import HasseProbeProgression
+import HasseProbeCutoff
+import HasseProbeTransition
 import HasseFinalCompletion
 import HasseFinalActions
 import HasseFinalLedger
@@ -1081,6 +1083,8 @@ open Lean
     `HasseProbeDispatch,
     `HasseSampleRestart,
     `HasseProbeProgression,
+    `HasseProbeCutoff,
+    `HasseProbeTransition,
     `HasseFinalCompletion,
     `HasseFinalActions,
     `HasseFinalLedger,
@@ -5547,3 +5551,9 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.price_prefix
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.price_segment
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.third_prices
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.spacing
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.reached
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.cutoff_le
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.batch_order
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.transitions
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.one_sample

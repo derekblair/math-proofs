@@ -33,11 +33,12 @@ theorem count_bounds (ok : Issued.count stop xs = some prior) :
   unfold Issued.count at ok
   exact fun r h => sweep_bounds ok r (List.mem_mergeSort.mpr h)
 
-private theorem reached (run : Dispatched I 1) : Probes.hi 7 ≤ pairedTicks I := by
+theorem reached {p : ℕ} (bound : p < 196) (run : Dispatched I (p/4)) :
+    Probes.hi p ≤ pairedTicks I := by
   obtain ⟨s,u,valid,clock,pass⟩ := run
-  have check := UnitPackets.probes 7 (by decide) valid clock pass 0 0
-  have pos : Probes.lo 7 < Probes.hi 7 := by decide +kernel
-  have code := (Tandem.check_interval I 0 0 _ _ _).mp check (Probes.hi 7-1) (by omega) (by omega)
+  have check := UnitPackets.probes p bound valid clock pass 0 0
+  have pos := (Probes.address p bound).2.2.2.2.1
+  have code := (Tandem.check_interval I 0 0 _ _ _).mp check (Probes.hi p-1) (by omega) (by omega)
   have lt := (List.getElem?_eq_some_iff.mp code).1
   rw [(capture_all I).2] at lt
   omega
@@ -57,6 +58,7 @@ theorem second_sample (run : Dispatched I 1) (old : Issued.count stop xs = some 
     ∀ i, Issued.Contains (schedule [6,7]) i → ∀ d,
       ∃ x, inspectAt I d i = some x ∧ CompiledAt I i x ∧
         x.code = 793 ∧ x.result.2.2.map Prod.snd = [1,1,3,3] := by
+  have fits := reached (p := 7) (by decide) run
   let cuts := [(Probes.lo 6,Probes.hi 6),(Probes.lo 7,Probes.hi 7)]
   have order : Issued.Spaced 0 (Probes.hi 7) cuts := by
     simp only [cuts,Issued.Spaced]
@@ -70,20 +72,20 @@ theorem second_sample (run : Dispatched I 1) (old : Issued.count stop xs = some 
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hp
     rcases hp with rfl | rfl <;> simp [cuts]
   obtain ⟨u,rows,kept,_,_,_,eq,pass⟩ :=
-    from_dispatch (m := 4) (n := 6) 0 0 (reached run) order (by decide) (by decide) runs holes
+    from_dispatch (m := 4) (n := 6) 0 0 fits order (by decide) (by decide) runs holes
   have sub : ∀ r ∈ cuts, r ∈ Issued.gaps stop xs := by
     intro r hr
     simp only [cuts,List.mem_cons,List.not_mem_nil,or_false] at hr
     rcases hr with rfl | rfl
     · exact six
     · exact seven
-  have result := resume eq (reached run) order pass (by decide) old (count_bounds old) sub
+  have result := resume eq fits order pass (by decide) old (count_bounds old) sub
     6 (by decide) (by decide)
   dsimp only at result
   rw [restart.2.2.1,restart.1] at result
   refine ⟨result.1,result.2.1,result.2.2.1,result.2.2.2,?_⟩
   intro i hit d
   rw [← restart.1] at hit
-  exact (compiled (k := 6) eq (reached run) order pass (by decide) (by decide) (by decide) hit d).2
+  exact (compiled (k := 6) eq fits order pass (by decide) (by decide) (by decide) hit d).2
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch

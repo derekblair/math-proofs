@@ -15,7 +15,7 @@ theorem chronological (m n : ℕ) : (segment m n).Pairwise (· < ·) := by
   unfold number
   omega
 
-private theorem spacing {ps : List ℕ} {a stop : ℕ}
+theorem spacing {ps : List ℕ} {a stop : ℕ}
     (sorted : ps.Pairwise (· < ·)) (bound : ∀ p ∈ ps, p < 196)
     (early : ∀ p ∈ ps, a ≤ lo p) (late : ∀ p ∈ ps, hi p ≤ stop) :
     Issued.Spaced a stop (ranges ps) := by
