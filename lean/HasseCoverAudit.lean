@@ -5358,6 +5358,7 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets.tranche_sizes
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapRuns.two_runs
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapRuns.recover
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapRuns.recover_bins
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapRuns.survey_spec
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.GapRuns.compare
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.Checkpoint.runSlice_eq

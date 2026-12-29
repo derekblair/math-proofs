@@ -87,4 +87,18 @@ theorem recover {I : Input} {xs : Issued.Ranges} {stop a b x y : ℕ}
   obtain ⟨rfl,rfl⟩ := Prod.mk.inj cuts
   exact two_runs words x y run
 
+/-- Read both lengths directly from the grouped frequency table.
+Other requested keys need not cover the alphabet. -/
+theorem recover_bins {I : Input} {xs : Issued.Ranges} {stop a b x y m n : ℕ}
+    (keys : List ℕ) (d e : ℕ) (fits : stop ≤ pairedTicks I) (order : Issued.Spaced 0 stop xs)
+    (hit : ((a,b),WordRuns.mk (some x) (some y) 2) ∈ (survey I d stop xs).2)
+    {row : List (ℕ × ℕ)} (freq : ((a,b),row) ∈ (GapFrequency.survey I keys e stop xs).2)
+    (first : (x,m) ∈ row) (last : (y,n) ∈ row) :
+    ((allCodes I).drop a).take (b-a) = List.replicate m x ++ List.replicate n y := by
+  rw [GapFrequency.survey_map keys e fits order] at freq
+  obtain ⟨r,_,eq⟩ := List.mem_map.mp freq
+  obtain ⟨rfl,rfl⟩ := Prod.mk.inj eq
+  rw [recover d fits order hit,((GapFrequency.bin_iff _ _ _ _).mp first).2.1,
+    ((GapFrequency.bin_iff _ _ _ _).mp last).2.1]
+
 end HasseCounting.Stack.SampleSweep.Segment.Witness.GapRuns

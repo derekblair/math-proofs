@@ -45,7 +45,8 @@ private theorem go_spec (depth stop : ℕ) (fits : stop ≤ pairedTicks I)
     let words := ((allCodes I).drop a).take (b-a)
     have first : q.state.acc.steps = a+1 := by
       unfold q
-      rw [Checkpoint.seek_time,Nat.add_sub_of_le (by omega),min_eq_left (by omega)]
+      have early : p.state.acc.steps ≤ a+1 := by omega
+      rw [Checkpoint.seek_time,Nat.add_sub_of_le early,min_eq_left (by omega)]
     have last : r.state.acc.steps = b := by
       unfold r
       rw [Checkpoint.seek_time,first,Nat.add_sub_of_le pos,min_eq_left (bound.trans fits)]
