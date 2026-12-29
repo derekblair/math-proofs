@@ -1,4 +1,4 @@
-/* Check a stable comparison or rewind of two zero runs. Each source
+/* Check a stable division scan of two zero runs. Each source
    has its own immutable page. Read both pages afresh on every use.
    The two destinations can share the verified zero runs. */
 #ifdef NDEBUG
@@ -60,11 +60,11 @@ int main(void) {
     int64_t fault;
     uint64_t n, height[6], zeros[6];
     assert(scanf("%" SCNu64 "%d%d%d%d%d%d", &n, &pc, &first, &second, &out, &save, &word) == 7);
-    /* PC 0 compares with incoming bit, previous bit and flag all
-       false. PC 3 restores after subtraction. Both read and write
-       two zero digits and retain the same control on such inputs. */
-    assert(pc == 0 || pc == 3);
-    assert(first == (pc ? 3 : 1) && second == first+1);
+    /* With zero control bits, comparison and subtraction read
+       tapes 1,2 and the two rewinds read 3,4. All four preserve
+       control and write two zeros on these inputs. */
+    assert(0 <= pc && pc < 4);
+    assert(first == (pc % 2 ? 3 : 1) && second == first+1);
     assert(out == 4-first && save == out+1);
     assert(word == (((1*5+1)*5+1)*5+3)*5+3);
     for (int k = 0; k < 6; ++k) {

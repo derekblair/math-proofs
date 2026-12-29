@@ -1,4 +1,4 @@
-"""Individual bit tests between the first probe of each sample division
+"""Individual bit tests between a probe of each sample division
 and the window at that scan's failed read. All offsets are zero based.
 Run with assertions enabled and the AVX2 executable from check_div_gap.c.
 """
@@ -30,6 +30,26 @@ def schedule(full=False):
         yield k, lo, hi, a, c, i, scan
 
 
+def later(full=False):
+    """The three subsequent probes per sample, keyed by global probe number."""
+    trace = paired_index(full)
+    for k, _, _, start, c, *_ in schedule(full):
+        phases = set()
+        for p in range(4*k, 4*k+4):
+            pos = W*W//3 + W//5 + p*W*W
+            i, offset = divmod(pos-start, c.stride)
+            scan, col = divmod(offset-1, W+1)
+            assert 0 < i < W-2 and 0 <= scan < 4 and 0 < col < W
+            phases.add(scan)
+            if p == 4*k:
+                continue
+            lo, hi = pos+1, pos+W-col-RADIUS
+            assert lo < hi and trace.word(lo) == trace.word(hi-1) == 793
+            assert trace.word(hi+RADIUS) == (5 if scan else 28)
+            yield p, lo, hi, start, c, i, scan
+        assert phases == set(range(4))
+
+
 def state(tapes):
     for tape in tapes:
         yield sum(n for _, n, _ in tape)
@@ -41,7 +61,8 @@ def request(c, i, scan, begin, end, tape=-1, fault=-1):
     assert c.div and 1 <= begin < end <= c.stride
     pc, s, _ = band(True, START, row_start(c, i), 0, dense=True)
     pc, s, spare = seek(True, pc, s, begin-1)
-    assert not spare and pc == {3: ("restore",), 0: ("cmp", 0, 0, 0)}[scan]
+    assert not spare and pc == {0: ("cmp", 0, 0, 0), 1: ("restore", 0, 0),
+                                2: ("sub", 0, 0, 0), 3: ("restore",)}[scan]
     target, reads, writes = column(True, pc, s)
     assert target == pc and all(bit == 0 for _, bit in writes)
     n = end-begin
@@ -91,10 +112,12 @@ if __name__ == "__main__":
     parser.add_argument("--end", type=int, required=True)
     parser.add_argument("--parts", type=int, default=32)
     parser.add_argument("--jobs", type=int, default=1)
+    parser.add_argument("--later", action="store_true",
+                        help="index the 147 later probes in sample order, skipping first probes")
     args = parser.parse_args()
-    assert 0 <= args.first < args.end <= 49
-    plan = list(schedule())
-    assert len(plan) == 49
+    plan = list(later() if args.later else schedule())
+    assert len(plan) == (147 if args.later else 49)
+    assert 0 <= args.first < args.end <= len(plan)
     items = list(slices(plan[args.first:args.end], args.parts))
     with ThreadPoolExecutor(args.jobs) as pool:
         for line in pool.map(lambda item: run(args.exe.resolve(), item), items):

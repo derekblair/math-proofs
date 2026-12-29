@@ -2230,7 +2230,7 @@ class ReceiptTests(TestCase):
         from check_affine_focus import literal
         exe = os.environ["HASSE_DIV_EXE"]
         c = Columns(True, 19000, 1, 1)
-        for scan in (0, 3):
+        for scan in range(4):
             start = 2+scan*(c.w+1)
             pc, s, _ = band(True, START, row_start(c, 1), 0, dense=True)
             pc, s, spare = seek(True, pc, s, start-1)
