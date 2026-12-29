@@ -29,12 +29,12 @@ private theorem full (d : Bool) (p : Poset) : bulk (width d p) ≤ Parts.peak d 
 
 theorem certified (d : Bool) (p : Poset) (h : Woods.ready d p = true) :
     bulk (width d p) ≤ Two.ceiling 4 + 16 := by
-  rcases Bool.or_eq_true.mp h with test | other
+  rcases Bool.or_eq_true_iff.mp h with test | other
   · have a := (full d p).trans ((Two.peak_le d p).trans ((Two.test_iff 4 0 p).mp test))
     rw [Two.reserve,pow_zero,mul_one] at a
     exact a.trans (Nat.le_add_right _ _)
   have low : width d p ≤ 3 := by
-    rcases Bool.or_eq_true.mp other with small | forest
+    rcases Bool.or_eq_true_iff.mp other with small | forest
     · have le := of_decide_eq_true small
       obtain ⟨k,t,ht,e⟩ := Two.discover_spec 4 0 d p
       rw [e] at le

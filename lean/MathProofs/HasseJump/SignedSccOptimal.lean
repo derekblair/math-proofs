@@ -20,7 +20,7 @@ def layerOrder : Poset where
   isPoset := by
     show IsStrictOrder _ (fun a b : Fin x.1.code.N =>
       (x.1.code.lt a b && decide (f a = f b)) = true)
-    refine { irrefl := fun a h => x.1.isPoset.irrefl a (Bool.and_eq_true.mp h).1,
+    refine { irrefl := fun a h => x.1.isPoset.irrefl a (Bool.and_eq_true_iff.mp h).1,
              trans := ?_ }
     intro a b c h g
     simp only [Bool.and_eq_true,decide_eq_true_eq] at h g ⊢

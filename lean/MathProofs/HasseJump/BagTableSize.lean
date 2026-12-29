@@ -19,7 +19,7 @@ theorem cell_size {P : Poset} {k : ℕ} {a : Pattern ℕ} {w : Tape}
   have ok := h.2
   rw [regionBit,Bool.and_eq_true,shape_range_iff] at ok
   obtain ⟨⟨T,rfl⟩,checks⟩ := ok
-  have nd := (cleanRows_iff T).mp (Bool.and_eq_true.mp (Bool.and_eq_true.mp checks).1).1
+  have nd := (cleanRows_iff T).mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp checks).1).1
   unfold tapeSpace
   apply listBudget_bound len
   rintro ⟨tag,b⟩ m

@@ -17,19 +17,25 @@ def clauses (g : GraphCode) : Rows := (missing g.m (rowsOf g.adj)).map forbidPai
 theorem mem_clauses (g : GraphCode) (r : List Lit) :
     r ∈ clauses g ↔ ∃ i j : Fin g.m, i ≠ j ∧ ¬g.graph.Adj i j ∧
       forbidPair (i.val,j.val) = r := by
-  simp only [clauses,missing,List.mem_map,List.mem_filter,List.mem_product,List.mem_range,
-    Bool.and_eq_true,Bool.not_eq_true']
+  rw [clauses,missing,List.mem_map]
   constructor
-  · rintro ⟨⟨i,j⟩,⟨⟨hi,hj⟩,hne,h⟩,eq⟩
-    let x : Fin g.m := ⟨i,hi⟩
-    let y : Fin g.m := ⟨j,hj⟩
+  · rintro ⟨⟨i,j⟩,mem,eq⟩
+    obtain ⟨inRange,test⟩ := List.mem_filter.mp mem
+    obtain ⟨hi,hj⟩ := List.mem_product.mp inRange
+    let x : Fin g.m := ⟨i,List.mem_range.mp hi⟩
+    let y : Fin g.m := ⟨j,List.mem_range.mp hj⟩
+    obtain ⟨hne,h⟩ := Bool.and_eq_true_iff.mp test
+    rw [Bool.not_eq_true'] at hne h
     change gadjN (rowsOf g.adj) x.val y.val = false at h
-    rw [gadjN_rowsOf] at h
+    rw [gadjN_rowsOf g x y] at h
     exact ⟨x,y,fun e => of_decide_eq_false hne (congrArg Fin.val e),
       of_decide_eq_false h,eq⟩
   · rintro ⟨i,j,hne,h,rfl⟩
-    exact ⟨(i.val,j.val),⟨⟨i.isLt,j.isLt⟩,decide_eq_false (fun e => hne (Fin.ext e)),
-      (gadjN_rowsOf g i j).trans (decide_eq_false h)⟩,rfl⟩
+    refine ⟨(i.val,j.val),List.mem_filter.mpr ⟨List.mem_product.mpr
+      ⟨List.mem_range.mpr i.isLt,List.mem_range.mpr j.isLt⟩,?_⟩,rfl⟩
+    simp only [Bool.and_eq_true_iff,Bool.not_eq_true']
+    exact ⟨decide_eq_false (fun e => hne (Fin.ext e)),
+      (gadjN_rowsOf g i j).trans (decide_eq_false h)⟩
 
 theorem clauses_valid (g : GraphCode) : WellFormed 2 g.m (clauses g) := by
   intro r hr
@@ -76,9 +82,9 @@ theorem pts_toFormula {M : CostModel} : PTS M toFormula := by
   exact (PTS.snd.pair (graph.fst'.pair ((graph.comp table).comp (PTS.map' row)))).recode
     fun _ => rfl
 
-def membership (M : CostModel) : Parsimonious M cliques (weighted 2) := by
+noncomputable def membership (M : CostModel) : Parsimonious M cliques (weighted 2) := by
   have h := pts_toFormula (M := M)
-  refine Parsimonious.ofMap toFormula toFormula_count
+  refine Parsimonious.ofMap (P := cliques) (Q := weighted 2) toFormula toFormula_count
     (FPTComputable.of_pt h.1 polyIn_csize_clique) id (fun _ => le_rfl) ?_
   obtain ⟨c,e,b⟩ := PolyIn.comp (f := id) h.2 polyIn_csize_clique
   exact ⟨fun _ => c,e,b⟩

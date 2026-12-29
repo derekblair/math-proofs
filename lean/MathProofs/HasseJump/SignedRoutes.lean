@@ -50,8 +50,8 @@ theorem restore_eq (h : S ∈ opt x) (a b : Fin x.1.code.N) :
   rw [restoreCell,addresses,List.any_map,List.any_eq_true]
   constructor
   · rintro ⟨⟨i,j⟩,_,hit⟩
-    obtain ⟨both,yes⟩ := Bool.and_eq_true.mp hit
-    obtain ⟨l,r⟩ := Bool.and_eq_true.mp both
+    obtain ⟨both,yes⟩ := Bool.and_eq_true_iff.mp hit
+    obtain ⟨l,r⟩ := Bool.and_eq_true_iff.mp both
     have ai : name x i = a := Fin.ext (of_decide_eq_true l)
     have bj : name x j = b := Fin.ext (of_decide_eq_true r)
     have present : S (name x i) (name x j) = true :=
@@ -59,8 +59,8 @@ theorem restore_eq (h : S ∈ opt x) (a b : Fin x.1.code.N) :
     rwa [ai,bj] at present
   · intro yes
     obtain ⟨⟨i,rfl⟩,⟨j,rfl⟩⟩ := supported x S legal a b yes
-    refine ⟨(i,j),by simp [pairs,List.mem_product],Bool.and_eq_true.mpr
-      ⟨Bool.and_eq_true.mpr ⟨decide_eq_true rfl,decide_eq_true rfl⟩,?_⟩⟩
+    refine ⟨(i,j),by simp [pairs,List.mem_product],Bool.and_eq_true_iff.mpr
+      ⟨Bool.and_eq_true_iff.mpr ⟨decide_eq_true rfl,decide_eq_true rfl⟩,?_⟩⟩
     exact (cell_eq (readback (name x) S) i j).trans yes
 
 theorem expand_eq (h : S ∈ opt x) :

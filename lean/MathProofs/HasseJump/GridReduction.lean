@@ -83,7 +83,7 @@ def reduction (M : CostModel) (d neg : Bool) :
   param_le q := width_bound d q.2 q.1.m
   size_le := written (pts_ask (M := M) neg)
 
-def counting (M : CostModel) (d neg : Bool) : Parsimonious M cliques (suffix d) :=
+noncomputable def counting (M : CostModel) (d neg : Bool) : Parsimonious M cliques (suffix d) :=
   Parsimonious.ofMap (seek neg) (suffix_count d neg) (FPTComputable.of_pt (pts_seek neg).1 polyIn_csize_clique)
     (fun k => 4 * blocks k + 1) (fun q => width_bound d q.2 q.1.m)
     (written (pts_seek (M := M) neg))

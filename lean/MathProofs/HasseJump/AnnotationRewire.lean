@@ -61,14 +61,15 @@ theorem Matches.extra (h : Matches e d r t) (b : Bool) (xs : List K) :
     ((r.extra b xs).map (Raw.relabel e)).toFinset =
       ((xs.map e).toFinset ×ˢ (xs.map e).toFinset).filter (fun z => t.add b z.1 z.2 = true) := by
   ext ⟨i,j⟩
-  simp only [Rule.extra,List.mem_toFinset,List.mem_map,List.mem_filter,List.mem_product,
+  simp only [Rule.extra,List.mem_toFinset,List.mem_map,List.mem_filter,
     Finset.mem_filter,Finset.mem_product]
   constructor
-  · rintro ⟨⟨x,y⟩,⟨⟨hx,hy⟩,a⟩,eq⟩
+  · rintro ⟨⟨x,y⟩,⟨mem,a⟩,eq⟩
+    obtain ⟨hx,hy⟩ := List.mem_product.mp mem
     obtain ⟨rfl,rfl⟩ := Prod.mk.inj (show (e x,e y) = (i,j) from eq)
     exact ⟨⟨⟨x,hx,rfl⟩,⟨y,hy,rfl⟩⟩,(h.add b x y).symm.trans a⟩
   · rintro ⟨⟨⟨x,hx,rfl⟩,⟨y,hy,rfl⟩⟩,a⟩
-    exact ⟨(x,y),⟨⟨hx,hy⟩,(h.add b x y).trans a⟩,rfl⟩
+    exact ⟨(x,y),⟨List.mem_product.mpr ⟨hx,hy⟩,(h.add b x y).trans a⟩,rfl⟩
 
 theorem Matches.pairMap (h : Matches e d r t) (z : K × K) :
     Raw.relabel d (Raw.relabel r.send z) = Raw.relabel t.send (Raw.relabel e z) :=

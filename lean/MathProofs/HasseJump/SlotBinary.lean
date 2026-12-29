@@ -101,6 +101,29 @@ theorem indexed_optimal (h : t.Presents true (Covers p.code.rel)) {i : Word}
   rw [indexedVertices,seek_word h]
   exact vertices_index h hi
 
+/-- Keep the cursor computation abstract while charging the final scan.
+The term, query and digit expansion play no role in this composition. -/
+private theorem finish_time {A : Type} [Code A] {M : CostModel}
+    {order : A → PosetCode} {result : A → BinaryIndex.Cursor} {u m T : A → ℕ}
+    (get : PTS M order) (pu : PolyIn u csize)
+    (read : M.Runs result (fun x => u x + m x * T x))
+    (ps : PolyIn (fun x => csize (order x,result x)) csize) :
+    ∃ overhead, PolyIn overhead csize ∧
+      M.Runs (fun x => vertices (order x,(result x).1))
+        (fun x => overhead x + m x * T x) := by
+  have finish : PTS M fun q : PosetCode × BinaryIndex.Cursor => vertices (q.1,q.2.1) :=
+    (PTS.fst.pair PTS.snd.fst').comp pts_vertices
+  obtain ⟨v,load,pv⟩ := get.1
+  obtain ⟨z,write,pz⟩ := finish.1
+  have endCost := PolyIn.comp (f := fun x => (order x,result x)) pz ps
+  have exec := M.comp (M.pair load read) write
+  refine ⟨fun x => v x + u x + z (order x,result x),(pv.add pu).add endCost,?_⟩
+  refine M.mono exec ?_
+  intro x
+  change v x + (u x + m x * T x) + z (order x,result x) ≤
+    v x + u x + z (order x,result x) + m x * T x
+  omega
+
 /-- The input type carries the presentation and binary index in the
 caller's encoding. Only extraction of the matrix and index is assumed
 polynomial. T includes the entire reply, including the choice of j if
@@ -129,15 +152,6 @@ theorem indexed_time {A : Type} [Code A] {M : CostModel}
         (fun w _ => (reply_length (term x) (j x) w).le) true (index x) (List.range (m x))
         List.length_range.le
     exact Nat.add_le_add_right (Nat.add_le_add_left bound _) _
-  have finish : PTS M fun q : PosetCode × BinaryIndex.Cursor => vertices (q.1,q.2.1) :=
-    (PTS.fst.pair PTS.snd.fst').comp pts_vertices
-  obtain ⟨v,load,pv⟩ := get.1
-  obtain ⟨z,write,pz⟩ := finish.1
-  have endCost := PolyIn.comp (f := fun x => (order x,result x)) pz ps
-  refine ⟨_,(pv.add pu).add endCost,M.mono (M.comp (M.pair load read) write) ?_⟩
-  intro x
-  change v x + (u x + m x * T x) + z (order x,result x) ≤
-    v x + u x + z (order x,result x) + m x * T x
-  omega
+  exact finish_time (result := result) (m := m) (T := T) get pu read ps
 
 end HasseJump.Clique.Slots.Machine

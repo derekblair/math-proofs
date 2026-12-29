@@ -37,10 +37,10 @@ theorem across_iff :
   constructor
   · rintro ⟨a,m,h⟩
     let z : Fin x.1.code.N := ⟨a,List.mem_range.mp (List.mem_filter.mp m).1⟩
-    exact ⟨z,(mem_endpoints x z).mp m,((edge_iff x i z).mp (Bool.and_eq_true.mp h).1),
-      (edge_iff x z j).mp (Bool.and_eq_true.mp h).2⟩
+    exact ⟨z,(mem_endpoints x z).mp m,((edge_iff x i z).mp (Bool.and_eq_true_iff.mp h).1),
+      (edge_iff x z j).mp (Bool.and_eq_true_iff.mp h).2⟩
   · rintro ⟨z,az,h,k⟩
-    exact ⟨z.val,(mem_endpoints x z).mpr az,Bool.and_eq_true.mpr
+    exact ⟨z.val,(mem_endpoints x z).mpr az,Bool.and_eq_true_iff.mpr
       ⟨(edge_iff x i z).mpr h,(edge_iff x z j).mpr k⟩⟩
 
 theorem keep_iff :
