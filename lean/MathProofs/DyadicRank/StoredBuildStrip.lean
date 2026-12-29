@@ -53,7 +53,7 @@ theorem factors_eq (hq : q ≤ 2^b) (N : Input n) (s t : Finset (Fin n))
     rw [StoredDigit.numeral_eq v (z.val_lt.trans_le hq),← map_natCast f,ZMod.natCast_zmod_val]
   have he : readCols v (factors I q b N s t) = mapStrip f (StoredPivot.strip (ZMod q) N s t) := by
     simp only [readCols,factors,List.map_map,Function.comp_def,hd,mapStrip]
-  rw [he,map_entry,(StoredPivot.strip_spec N s t).2 x hx y hy]
+  rw [he,map_entry,(StoredPivot.strip_spec (q := q) N s t).2 x hx y hy]
   simp [Sparse.edge,apply_ite f]
 
 end DyadicRank.StoredBuild

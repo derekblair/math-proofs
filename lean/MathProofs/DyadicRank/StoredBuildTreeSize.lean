@@ -8,7 +8,7 @@ open Finset
 open Route (Input)
 open StoredJet (Site)
 open StoredCut (price rank spend)
-variable {n p q h : ℕ} [Fact q.Prime]
+variable {n p h : ℕ}
 
 set_option maxHeartbeats 1600000 in
 theorem tree_spec (q : ℕ) [Fact q.Prime] (b : ℕ) (N : Input n)
@@ -29,7 +29,7 @@ theorem tree_spec (q : ℕ) [Fact q.Prime] (b : ℕ) (N : Input n)
     obtain ⟨hl₃,h₃⟩ := cross_spec zs hl hz hc hu' (Nat.succ_pos _) hk hu
     obtain ⟨hl₄,h₄⟩ := cross_spec zs hl hz hc hw' (Nat.succ_pos _) hk hw
     rw [tree]
-    refine ⟨⟨⟨hl₁,hl₂⟩,hl₃⟩,hl₄⟩,?_⟩
+    refine ⟨⟨⟨⟨hl₁,hl₂⟩,hl₃⟩,hl₄⟩,?_⟩
     rw [Block.cost,Block.cost,Block.cost,spend]
     unfold s t at h₁ h₂ h₃ h₄
     omega

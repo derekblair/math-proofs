@@ -29,7 +29,8 @@ theorem cross_spec {C : Carry n (Site n p)} {w : Col n (Site n p)}
     (cross N s t zs k C w).Simple ∧ (cross N s t zs k C w).cost ≤
       4*hybridCost s t (price N b h) p (span l (rank N s t)) := by
   have hd : span k w.length ≤ span l (rank N s t) := by unfold span; omega
-  refine rectangle_spec s t _ (fun x => hb.trans (StoredCut.price_base N b h x))
+  refine rectangle_spec s t (fun i => full N s t C w (zs.get i))
+    (fun x => hb.trans (StoredCut.price_base N b h x))
     (fun i => ?_) hl (Nat.succ_pos _) hd
   have he := hz _ (List.get_mem zs i)
   obtain ⟨ha,ht⟩ := sent N s t he hw

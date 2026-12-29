@@ -38,7 +38,7 @@ theorem rectangle_spec (s t : Finset (Fin n)) (a : Fin j → Col n (Site n p))
     exact Nat.mul_le_mul (by decide) (Nat.mul_le_mul hj hd)
   have hm := hb.trans (Nat.mul_le_mul_left _ hy)
   have ht := hl.trans (Nat.mul_le_mul_left 4 (Nat.mul_le_mul_right _
-    (Nat.mul_le_mul_left _ (StoredCut.volume_le le_rfl hd))))
+    (Nat.mul_le_mul_left _ (StoredCut.volume_le (p := p) (S := s.card+t.card) le_rfl hd))))
   refine le_trans ?_ ((Nat.add_le_add hm ht).trans_eq (by ring))
   exact le_of_eq (by ring)
 

@@ -52,7 +52,7 @@ theorem build_spec (o : Order (Fin n)) (N : Input n) (p b : ℕ) (q : Radix.Prim
   letI : Fact q.val.Prime := ⟨q.property⟩
   unfold build allowance
   refine sieve_bound _ (fun zs hl hz => ?_)
-  exact tree_spec q.val b N zs hl hz (depth o) o.vertices 0 0 _ le_rfl
+  exact tree_spec q.val b N zs hl hz (depth o) o.vertices 0 0 (fun _ => []) le_rfl
     (fun _ _ _ h => (List.not_mem_nil h).elim)
 
 end DyadicRank.StoredBuild

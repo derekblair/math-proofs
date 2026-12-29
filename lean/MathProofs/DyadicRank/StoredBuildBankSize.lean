@@ -35,7 +35,7 @@ theorem bank_side (hc : ∀ x, 1 ≤ c x) (ha : ∀ i, Fits c (a i)) (b : Bool) 
   calc
     _ ≤ ∑ _z : Fin j × Fin R, toll s t c u := by
       refine sum_le_sum fun z _ => ?_
-      rw [bank,Equiv.symm_apply_apply]
+      simp only [bank,Equiv.symm_apply_apply]
       exact (part_spec hc ha z.1 z.2.val b u).2
     _ = _ := by rw [sum_const,card_univ,Fintype.card_prod,Fintype.card_fin,Fintype.card_fin,
       Nat.nsmul_eq_mul,mul_comm]
