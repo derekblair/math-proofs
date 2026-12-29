@@ -23,7 +23,7 @@ private theorem limit (ok : ℕ → Bool) (n i : ℕ) : seek ok n i ≤ i+n := b
 
 variable {M : CostModel} {A : Type} [Code A]
 
-private theorem pts_least {N : A → ℕ} {F : A → ℕ → Bool} (n : PTS M N)
+theorem pts_least {N : A → ℕ} {F : A → ℕ → Bool} (n : PTS M N)
     (test : PTS M fun q : A × ℕ => F q.1 q.2) :
     PTS M fun a => max 1 (seek (F a) (N a) 0) := by
   have k : PTS M fun q : A × ℕ × ℕ => q.2.1 := PTS.snd.fst'

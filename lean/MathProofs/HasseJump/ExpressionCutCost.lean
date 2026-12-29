@@ -45,7 +45,7 @@ theorem pts_update (p : PTS M P) (k : PTS M K) (b : PTS M B)
   PTS.filter₂ (P := fun a => keep d (P a) (K a) (B a) (D a)) xs
     (pts_keep d (pts_up p) (pts_up k) (pts_up b) (pts_up old) PTS.snd)
 
-private theorem filtered (f : List ℕ → Bool) (xs : Masks) : csize (xs.filter f) ≤ csize xs := by
+theorem filtered (f : List ℕ → Bool) (xs : Masks) : csize (xs.filter f) ≤ csize xs := by
   induction xs with
   | nil => exact le_rfl
   | cons x xs ih =>
