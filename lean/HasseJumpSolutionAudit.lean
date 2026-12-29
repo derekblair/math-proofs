@@ -2,6 +2,9 @@ import MathProofs.HasseJump.BagIncidenceCalls
 import MathProofs.HasseJump.BagIncidenceIndex
 import MathProofs.HasseJump.BagIncidenceMachine
 import MathProofs.HasseJump.BagIncidenceValue
+import MathProofs.HasseJump.BagIncidenceFill
+import MathProofs.HasseJump.BagIncidenceFillStep
+import MathProofs.HasseJump.BagIncidenceFillTime
 import Lean.Util.CollectAxioms
 import MathProofs.HasseJump.SolutionVerdictCost
 import MathProofs.HasseJump.SolutionLeast
@@ -2220,6 +2223,54 @@ open Lean
 #print axioms HasseJump.Frontier.Exact.Incidence.Coded.step_time
 #check HasseJump.Frontier.Exact.Incidence.Coded.value_time
 #print axioms HasseJump.Frontier.Exact.Incidence.Coded.value_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.Saved
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Saved
+#check HasseJump.Frontier.Exact.Incidence.Coded.pending
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.pending
+#check HasseJump.Frontier.Exact.Incidence.Coded.jobs
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.jobs
+#check HasseJump.Frontier.Exact.Incidence.Coded.matchesPair
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.matchesPair
+#check HasseJump.Frontier.Exact.Incidence.Coded.edge
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.edge
+#check HasseJump.Frontier.Exact.Incidence.Coded.current
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.current
+#check HasseJump.Frontier.Exact.Incidence.Coded.attempt
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.attempt
+#check HasseJump.Frontier.Exact.Incidence.Coded.insertIf
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.insertIf
+#check HasseJump.Frontier.Exact.Incidence.Coded.complete
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.complete
+#check HasseJump.Frontier.Exact.Incidence.Coded.result
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.result
+#check HasseJump.Frontier.Exact.Incidence.Coded.pending_eq
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.pending_eq
+#check HasseJump.Frontier.Exact.Incidence.Coded.current_nil
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.current_nil
+#check HasseJump.Frontier.Exact.Incidence.Coded.current_cons
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.current_cons
+#check HasseJump.Frontier.Exact.Incidence.Coded.simulate
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.simulate
+#check HasseJump.Frontier.Exact.Incidence.Coded.complete_spec
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.complete_spec
+#check HasseJump.Frontier.Exact.Incidence.Coded.tape_spec
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.tape_spec
+#check HasseJump.Frontier.Exact.Incidence.Coded.Trial
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Trial
+#check HasseJump.Frontier.Exact.Incidence.Coded.pts_jobs
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.pts_jobs
+#check HasseJump.Frontier.Exact.Incidence.Coded.pts_edge
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.pts_edge
+#check HasseJump.Frontier.Exact.Incidence.Coded.pts_attempt
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.pts_attempt
+#check HasseJump.Frontier.Exact.Incidence.Coded.insert_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.insert_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.saved_size
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.saved_size
+#check HasseJump.Frontier.Exact.Incidence.Coded.complete_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.complete_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.result_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.result_time
 #eval show CoreM Unit from do
   let env ← getEnv
   let mut modules := 0
@@ -2235,6 +2286,6 @@ open Lean
             throwError "Nonstandard dependency {a} from {n} in {name}"
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
-  if modules != 303 || declarations == 0 then
-    throwError "Expected 303 project modules, found {modules}"
+  if modules != 306 || declarations == 0 then
+    throwError "Expected 306 project modules, found {modules}"
   IO.println s!"modules={modules} declarations={declarations}"

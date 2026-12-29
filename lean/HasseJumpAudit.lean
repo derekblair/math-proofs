@@ -16632,6 +16632,55 @@ end ProbeMachineAudit
 #check HasseJump.Clique.Search.LocalSupports.by_palette
 #print axioms HasseJump.Clique.Search.LocalSupports.by_palette
 
+#check HasseJump.Frontier.Exact.Incidence.Coded.Saved
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Saved
+#check HasseJump.Frontier.Exact.Incidence.Coded.pending
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.pending
+#check HasseJump.Frontier.Exact.Incidence.Coded.jobs
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.jobs
+#check HasseJump.Frontier.Exact.Incidence.Coded.matchesPair
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.matchesPair
+#check HasseJump.Frontier.Exact.Incidence.Coded.edge
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.edge
+#check HasseJump.Frontier.Exact.Incidence.Coded.current
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.current
+#check HasseJump.Frontier.Exact.Incidence.Coded.attempt
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.attempt
+#check HasseJump.Frontier.Exact.Incidence.Coded.insertIf
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.insertIf
+#check HasseJump.Frontier.Exact.Incidence.Coded.complete
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.complete
+#check HasseJump.Frontier.Exact.Incidence.Coded.result
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.result
+#check HasseJump.Frontier.Exact.Incidence.Coded.pending_eq
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.pending_eq
+#check HasseJump.Frontier.Exact.Incidence.Coded.current_nil
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.current_nil
+#check HasseJump.Frontier.Exact.Incidence.Coded.current_cons
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.current_cons
+#check HasseJump.Frontier.Exact.Incidence.Coded.simulate
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.simulate
+#check HasseJump.Frontier.Exact.Incidence.Coded.complete_spec
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.complete_spec
+#check HasseJump.Frontier.Exact.Incidence.Coded.tape_spec
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.tape_spec
+#check HasseJump.Frontier.Exact.Incidence.Coded.Trial
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Trial
+#check HasseJump.Frontier.Exact.Incidence.Coded.pts_jobs
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.pts_jobs
+#check HasseJump.Frontier.Exact.Incidence.Coded.pts_edge
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.pts_edge
+#check HasseJump.Frontier.Exact.Incidence.Coded.pts_attempt
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.pts_attempt
+#check HasseJump.Frontier.Exact.Incidence.Coded.insert_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.insert_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.saved_size
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.saved_size
+#check HasseJump.Frontier.Exact.Incidence.Coded.complete_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.complete_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.result_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.result_time
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -16654,5 +16703,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1131 || decls == 0 then throwError "Expected 1131 project modules, found {mods}"
+  if mods != 1134 || decls == 0 then throwError "Expected 1134 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
