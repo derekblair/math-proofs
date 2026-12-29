@@ -405,6 +405,41 @@ The open question is whether the complete proofs check.
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 92 split division probes
+
+**PARTIAL, UNVERIFIED.** The fetched pull request and branch agreed at
+`584d7ac0b9c0bad35f72f20ebe89c3fe37749bdd`. The requested reset left
+the existing nibbles worktree clean. The first six checkpoints are
+`c56bbc0f17`, `e383cc6b10`, `0d02b43113`, `4b5f3b2b32`, `0ead6473b4`
+and `56f006e1c9`.
+
+### Intermediate receipts
+
+The next [sample check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_div_gaps.py)
+used `--later --first 3 --end 4 --jobs 14 --parts 56`. The 56
+records for probe 5 in sample 1 removed one interval of length
+990,145,178,717,270. The [combined audit](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_replay.py)
+recovered all 51,181 original interior runs. With the eight first
+logs and both later logs, `--end 4` gave 36,461,305,971,021,060
+distinct positions and 72,982 gaps through first halt.
+
+The [final division](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_final_probes.py)
+comes after the two-term stop. A first run with `--end 2 --jobs 14`
+checked probes 10094 and 10095. Supplying that log with
+`--final-logs` and `--final-end 2` removed exactly two more intervals
+and gave 37,859,176,079,796,903 distinct positions and 72,980 gaps.
+The two-term result stayed at 36,461,305,839,558,285 positions and
+6,783 gaps. These tests begin at calculated states and share control
+and updates within a bit slice. The 4,319-step rewind suffix ran
+one instruction at a time.
+
+| Intermediate file | SHA-256 |
+| --- | --- |
+| Sample 1 probe 5 log | `096ebb77b5bd9f10f2357b5c2d991ed6d10a1a712f3a31efc152dcc946153d0d` |
+| 72,982 ordered gaps | `1cf050bf99b7bdee993d95836dd54bb202806e9e47abbf4e0f7189ce4642a2ad` |
+| First two final probes log | `b7cb3ad2426dfc6f798a40d01ade62a6780be13d3b3a1ace767343a28bf39e2f` |
+| 72,980 ordered gaps | `8ce42e656b14a2ccf5736d32fa4f9f673dce99ebf094aca34a9ba750b193b6a8` |
+
 ## Tranche 91 later division probes
 
 **PARTIAL, UNVERIFIED.** The fetched branch and PR #187 agreed at
