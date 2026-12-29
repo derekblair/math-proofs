@@ -92,8 +92,12 @@ now specialize the generic sort and its specification together,
 fixing the order before the type becomes a function. The insert
 and join branches use this enumeration. Table construction,
 the root probe and readout now name the same equality decision
-explicitly. The [dependency checks](urm-repair-log.py) include
-the intervening definitions. A fresh build and axiom log are
+explicitly. The comparison key now lists the padded entries
+directly. This key is injective by the surjectivity of the
+occurrence map and coverage of every bag slot. The module
+checks the four actual dependency sets at elaboration and
+raises an error on any nonstandard member. The [log checks](urm-repair-log.py)
+also require the intervening definitions. A fresh build and axiom log are
 needed to tell whether the change resolves the failure.
 Lean remains **UNVERIFIED** and PDF regeneration is pending
 with the coordinator on bakkie.
@@ -4915,6 +4919,58 @@ $T+2D+a+E+\mathbf{1}_{H>0}E$. This counts the two turns
 at arbitrary times and excludes the grouped generator,
 registers and columns.
 
+### Producing the tags without a tag array (PARTIAL, Lean UNVERIFIED)
+
+Use the [head restored by the width fork](URMTagClockInput.lean).
+The first $v$ pops and latches supply a binary remaining count.
+At fixed width a decrement adds the all-ones word with carry
+in zero. Exactly the positive counts give carry out one.
+The [inner loop](URMTagClockRow.lean) starts at $(x,x)$ with
+the old remaining count. On each successful decrement, push
+the endpoints left then right and advance the right endpoint.
+The [outer loop](URMTagClockRows.lean) starts at $x=0$ and
+saves its own decremented count across this row. Hence row $x$
+emits $q-x$ pairs. The largest counter value, including the
+unused final increment, fits because $q<2^v$.
+
+The [controller](URMTagClockControl.lean) uses the carry as
+its branch bit. A [complete path](URMTagClockRoute.lean)
+has $H+q$ increments and $H+2q+1$ decrement tests. Every
+reachable prefix extends to the same stop. The stack and
+meter are bounded there by their final values. Matching
+the stack against the reversed triangular list identifies
+the [bank input](URMTagClockLink.lean) before any switch.
+Consequently [both masks and all guards](URMHeaderTagLink.lean)
+agree even on diagonal rows outside the graph. The [joint
+solver](URMDecisionSolver.lean) retains the signed optimum,
+histogram and the inverse law on the specified fiber.
+
+For $C=31v+10$ one update costs $C$ including $5v$ gates.
+The complete generation price replaces $2T+5vq$ by
+$3v+2T+(C+1)(H+2q+1)+C(H+q)$. Thus the [increase](URMTagClockBounds.lean) is
+$$
+\Delta=3v+(C+1)(H+2q+1)+CH+(26v+10)q\le49R^2\le K.
+$$
+Here $2H+3q+1\le R$ and $C+1\le46R$.
+The marked input and reversed output each need $2v+1$
+cells and both plain words need $v$ each. These [four heads](URMTagClockAdder.lean)
+can reuse earlier cells. They reach $6v+2$ even in the final
+failed test. Add the [node conversion and register](URMTagClockCuts.lean)
+and the five heads above. On each [named file](URMDecisionTagPeak.lean)
+the [maximum for independent cuts](URMTagClockPeak.lean) is
+$$
+R_N+6v+2+T+2D+a+E+\mathbf{1}_{H>0}E.
+$$
+The bank allowance drops one copy of $T$, adds the four
+tapes and reserves ten words for two versions of each
+counter and endpoint and a pair buffer. It is now
+$R_b-T+16v+2\le2K$. The [metered route](URMDecisionTags.lean)
+uses $P_e+P_b+\Delta$ above the header charge. Including
+$j+2N$ grouped steps, [both directions](URMDecisionTagRun.lean)
+fit $498K+61$ and the observation sum fits
+$506K+37+2f+h+u+g$. Three further degrees still suffice
+before the four free lengths.
+
 The sweep still uses supplied tables. Direct production assumes
 typed dimensions and layouts. The new encoding requires correctly
 formed unary fields, separate weight-width marks and query data.
@@ -4922,7 +4978,8 @@ The grouped decoders, bank comparisons and switches, wire scheduling,
 typed labels and their stack, other slot and word decoding,
 storage for decoded lists on earlier routes, trial continuations
 and some copy routing remain open. The new route still uses typed
-address and guard dimensions and a grouped tag generator. Global peak storage still needs
+address and guard dimensions. The earlier bank also uses a
+grouped tag generator. Global peak storage still needs
 bounds for other frame interiors, guards, filtering, shared
 scratch and the internal operations of the plain pile consumer.
 
@@ -5144,6 +5201,27 @@ named graph format.
 Both replays agreed with enumeration on the nine builds,
 including eleven round trips, forty probes and four rejections.
 They share the grouped switches and interpreter.
+
+The [serial tag replay](urm-tag-clock-audit.py) also passed
+the 642 synthetic and 20 no-row tests. On 42 boundary inputs
+through 129 vertices it checked 972,544 pushes for 66,296
+pairs. Four retained adder tapes used at most 38 cells in
+10,920 positive-width additions through six bits, with
+393,078 of 393,216 writes reusing stale cells. Both
+zero-width carry inputs bypassed the adder.
+
+| Inputs | Increments | Decrements | Load | Tape work | Gates | $\Delta$ | Twelve tapes and node register |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 166 trees | 3,194 | 4,086 | 1,452 | 726,076 | 125,630 | 845,674 | 7,174 |
+| 13 fixtures | 128 | 181 | 87 | 22,564 | 3,745 | 26,097 | 465 |
+| 9 builds | 77 | 110 | 60 | 14,844 | 2,495 | 17,194 | 273 |
+
+The last column takes the maximum after combining extents
+on the same input. The normalized trees use standalone vertex
+conversion. The fixtures and builds use the restored word.
+The new charge includes a carry test per decrement. The
+26 requests again agreed with enumeration, using the same
+switches and interpreter.
 
 The [head replay](urm-reload-audit.py) exercised 5,760 synthetic
 forks and 66,382 producer forks on 570 sources. The latter used

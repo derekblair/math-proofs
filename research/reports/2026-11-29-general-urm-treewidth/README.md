@@ -400,7 +400,13 @@ the code type also has a pointwise order. The five consumers
 use membership and uniqueness lemmas. The compiled insert and
 join branches both use these enumerations. The table, probe
 and readout take the same explicit state equality decision.
-The [log checker](urm-repair-log.py) now follows this chain.
+The comparison key is now the list of padded array entries
+in slot and occurrence order. Equal lists imply equal arrays
+and then equal codes. Lifting the order directly from lists
+avoids any intermediate order on functions. After the four
+queries, the module asks Lean for their dependencies and
+raises an error on any nonstandard one. The [log checker](urm-repair-log.py)
+also checks the key, both branch constructors, table and probe.
 The cause and the repair remain **UNVERIFIED** pending a
 fresh build and axiom log. The coordinator PDF rebuild is
 also pending on bakkie.
@@ -2769,6 +2775,53 @@ attain $T+2D+a+E+\mathbf{1}_{H>0}E$. The scratch tape
 remains empty if there are no tags. This is a local peak
 and excludes registers, columns and the tag generator.
 
+### Generating the tags from the header (PARTIAL, Lean UNVERIFIED)
+
+The [width fork](URMFeedPair.lean) restores the vertex word.
+[Read its $v$ bits](URMTagClockInput.lean) into a register,
+leaving them on the free side. To test a count, add the
+all-ones word without carry in. A carry out means that the
+old count was positive and the low word is its predecessor.
+The [two loops](URMTagClock.lean) use this test for every
+iteration. Increment by adding zero with carry in.
+
+Start at $x=0$ with count $q$. Each successful outer test
+saves the predecessor and starts a [row](URMTagClockRow.lean)
+with the old count and $y=x$. Each successful inner test
+pushes $x,y$ and increments $y$. At row end, increment $x$
+and resume with the saved count. This [writes](URMTagClockRows.lean)
+the triangle, diagonal included, directly onto the tag head.
+The [controller](URMTagClockControl.lean) needs four word
+registers between decisions. [Every prefix](URMTagClockRoute.lean)
+extends to the same halt after a total of $H+2q+1$ tests.
+There are $H+q$ increments. The [linker](URMTagClockLink.lean)
+uses the new stack without receiving an array of tags.
+The [header wrapper](URMHeaderTagLink.lean) still uses $q$
+to specify the word and guard widths.
+
+Write $C=31v+10$ for one serial update. Compare with $P_b$,
+which already pays $2T$ for writes and $5vq$ for generation.
+The [increase](URMTagClockBounds.lean) is
+$$
+\Delta=3v+(C+1)(H+2q+1)+CH+(26v+10)q\le49R^2.
+$$
+Indeed $2H+3q+1\le R$ by the dense payload bound.
+Each call uses [four tapes](URMTagClockAdder.lean) of lengths
+$2v+1,v,2v+1,v$. [Combine](URMTagClockCuts.lean) their cuts
+with the three node tapes, register and five bank and search
+heads. The [maximum over independent pauses](URMTagClockPeak.lean)
+on this [input](URMDecisionTagPeak.lean) is
+$$
+R_N+6v+2+T+2D+a+E+\mathbf{1}_{H>0}E.
+$$
+The final failed test uses the adder even if $H=0$.
+Reserve another $10v$ bits for old and new counts and
+endpoints and one pair buffer. Replacing the grouped array
+in $R_b$ gives $R_b-T+16v+2\le2K$. The [two directions](URMDecisionTagRun.lean)
+preserve the halt and $j+2N$ grouped steps. [Adding the charge](URMDecisionTags.lean)
+gives work at most $498K+61$ including steps and a storage
+sum of at most $506K+37+2f+h+u+g$.
+
 ### Selector actions and storage inside a solve (PARTIAL, Lean UNVERIFIED)
 
 Return to the file notation, with $m$ edges, bank length $A=md$,
@@ -2818,8 +2871,8 @@ requires the stated unary encoding, weight-width marks and the
 query data. Implementing the grouped bank decoder, comparisons
 and switches, and scheduling their wires remain open. Typed label stacks, other field decoding,
 the older linkers' decoded lists and trial continuations remain.
-The reverse bank still assumes a grouped tag generator, fixed
-column layouts and typed use of the recovered count. The estimates omit
+The earlier bank uses grouped tags. Both banks assume fixed
+column layouts and typed use of the recovered node count. The estimates omit
 parts of frame transfers,
 guard and filter scratch, the interior of the plain pile
 consumer, routing of copies and the remaining call stacks.
@@ -2936,6 +2989,17 @@ The five heads peaked at 7,052 cells on the 166 trees, 408
 on the fixtures and 224 on the builds. On 20 separate tests
 with nonempty edge tapes and no tags, scratch stayed empty.
 These finite checks share the switches and interpreter.
+
+The [serial generator replay](urm-tag-clock-audit.py) used
+the restored vertex word on the 13 fixtures and nine builds.
+It added 26,097 and 17,194 units to the respective totals
+above. All 26 requests agreed with enumeration again.
+Combining the twelve heads and node register on each input
+gave maxima of 465 and 273 cells. The 166 trees used separately
+converted counts and peaked at 7,174 cells. The replay also
+checked 66,296 tags near binary boundaries through 129 vertices
+and 10,920 positive-width additions through six bits.
+Of 393,216 writes to the four adder tapes, 393,078 reused cells.
 
 The [settlement replay](urm-settlement-audit.py) exercised 837
 double joins and 4,185 closes. It compared five transfers per

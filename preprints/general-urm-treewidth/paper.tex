@@ -141,6 +141,9 @@ and seven writer heads reused through the tree. A further
 route tallies the nodes during dispatch, compares dense tags
 against a reusable tape of oriented endpoint codes and fills
 the five output columns from the reversed dense suffix.
+The restored vertex count drives a serial generator of the
+pair tags. Its local storage analysis includes twelve tapes
+and the register holding the number of tree nodes.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
 $2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
@@ -729,8 +732,13 @@ both agree, the row order supplies decidable equality for collection
 and for the empty-root probe. For a set of admissible codes, sort
 the elements paired with their membership proofs. The resulting list
 has no duplicates, contains each member and has length equal to
-the cardinality of the set. Specializing this fact to the array order
-keeps the enumeration independent of the pointwise order on functions.
+the cardinality of the set. List the padded array entries in
+slot order followed by occurrence order. Equality of two such
+lists gives equality on all slots and on every occurrence,
+since the occurrence map is surjective. Lift the lexicographic
+order directly along this injective key. Specialize both the
+sort and its specification to that order, independently of
+the pointwise order on functions.
 
 At introduction retain the old row for the inactive choice. For
 the active choice use the previous occurrence pins and active bag
@@ -6516,12 +6524,78 @@ sum fits $505K+37+2f+h+u+g$. The same three extra degrees
 suffice before the external free lengths. The estimates sum
 separate observations and do not identify a global peak.
 
+\paragraph{Generating the pair tags from the restored count (unverified Lean drafts).}
+The width fork leaves the binary vertex count on its source
+head. Pop and latch these $v$ bits at cost $3v$. Initialize a
+remaining count $r$ with this word and a left endpoint $x$
+with zero. To test a word, add the all-ones word without
+carry in. The carry out signals a positive value and then
+the low word gives its predecessor. Increment by adding zero
+with carry in. Both updates use the serial adder.
+
+On a successful outer test, save the predecessor and $x$.
+Start an inner loop with the old count $r$ and right endpoint
+$y=x$. For each successful inner test, push the two words
+$x,y$ in order, replace the inner count by its predecessor
+and increment $y$. When this test fails, use the saved
+predecessor as the next outer count and increment $x$.
+A failed outer test ends generation. Induction on the inner
+count gives the row of successive right endpoints, including
+the diagonal. Induction on the outer count appends the
+remaining triangle. Thus the stack holds the reversed
+concatenation of the original tags, with no array of tags
+at its input. The maximum endpoint reached, including the
+unused last increment, is $q<2^v$.
+
+Each transition tests one carry. There are $H+2q+1$
+transitions, including one for $q=0$, and $H+q$ increments.
+A prefix of the deterministic transition sequence extends
+to the same halt. Each partial write is bounded by the
+final extent $T$ and each cursor by the final charge.
+With $C=5v+(26v+10)$ the cost of a serial update,
+replace $2T+5vq$ in the earlier account by
+$3v+2T+(C+1)(H+2q+1)+C(H+q)$. The difference is
+\[
+ \Delta=3v+(C+1)(H+2q+1)+CH+(26v+10)q .
+\]
+Since $q\le H$ and $6H\le L$, we have $2H+3q+1\le R$.
+Using $C+1\le46R$ gives $\Delta\le49R^2\le K$.
+
+The marked left operand and reversed sum each occupy $2v+1$
+cells. The right operand and plain output each use $v$.
+Reading a prefix leaves its cells allocated. Writing a
+suffix of a word can reuse the cells of the previous call.
+The four spent heads attain $6v+2$, and arbitrary cuts of
+the four transfers fit the same sum. Their charge apart
+from gates is $4(6v+2)+2(v+1)$, counting both marker tests.
+Combine the three node-count tapes and register, these four
+heads and the five bank and search heads. For independent
+pauses in these groups the maximum is
+\[
+ R_N+(6v+2)+T+2D+a+E+\mathbf{1}_{H>0}E .
+\]
+Each summand has an attaining cut, even with no row. This
+maximum concerns the indicated projections only.
+
+Reserve ten additional words for old and new counts and
+endpoints and a pair buffer. With a fresh dense destination
+the bank allowance becomes
+\[
+ R'_b=T+2D+w+p+2A+16v+2,\qquad R'_b+T=R_b+16v+2 .
+\]
+In particular $R'_b\le2K$. Both directions give the same
+halt and $j+2N$ grouped steps. The measured work including
+steps fits $498K+61$ and the observations fit
+$506K+37+2f+h+u+g$. Three extra degrees still suffice before
+external free lengths.
+
 The retained-table observation still takes supplied tables.
 The single-file route assumes correctly encoded fields and
 typed dimensions. The earlier linkers still take $N$.
 The tally route still uses a separate weight-width input,
-query data, fixed register layouts, generated tag arrays and
-grouped bank circuits. Implementing the label stack, other
+query data, fixed register layouts and grouped bank circuits.
+The serial tag route still takes the address and guard widths
+as typed dimensions. The earlier route uses a grouped array. Implementing the label stack, other
 decoded lists, typed field decoding and trial operations, and
 accounting for their storage remain open. The writer
 observes input pops during collection.
@@ -7129,6 +7203,20 @@ with enumeration on all 26 requests. These replays share
 the grouped switches and interpreter. A separate test used
 20 nonempty columns with no tags. All 1,426 source bits
 remained in place with zero scratch growth.
+
+The serial tag replay used the word returned by the width
+fork on all thirteen fixtures and nine builds. The extra
+charges $\Delta$ totaled 26,097 and 17,194 respectively.
+The 26 requests still agreed with enumeration. The maximum
+of the twelve tape extents plus the node register, measured
+on each input before taking the maximum, was 465 and 273
+cells respectively. On the 166 trees with generated payloads
+and separately converted vertex counts it was 7,174 cells.
+Across 42 binary boundary tests through 129 vertices, the
+replay checked 972,544 pushes for 66,296 pairs. An exhaustive
+adder check through six bits covered 10,920 positive-width
+calls and both carry inputs to the zero-width bypass. Of
+393,216 writes, 393,078 reused stale cells.
 
 A separate integer polynomial check expanded the group bounds,
 splitting the bag and each occurrence count into zero or one
