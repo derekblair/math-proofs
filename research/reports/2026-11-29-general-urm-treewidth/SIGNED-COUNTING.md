@@ -88,20 +88,26 @@ At `ab15343643e6`, bakkie batch `verify-20261228a` exited 1
 and reported `sorryAx` on all four of `enumerate`, `enumeration`,
 `solve` and `solve_spec`. Their source was unchanged at
 `686b8e345ff8`. The current [program](URMProgram.lean)
-uses `keyedAttach` on the injective key of padded entries.
-The generic theorem gives strict increase of these lists,
-membership, uniqueness and length for the same sort.
+uses `keyedAttach` with an explicit comparison of padded
+lists. Antisymmetry follows from injectivity. The proof
+`enumerate_ordered` identifies the result with the sorted
+subtype list used in [screening](URMCodeSweep.lean) and
+[stack generation](URMCodeStack.lean). The generic theorem
+gives strict increase, membership, uniqueness and length.
 The application to codes permits repeated occurrences in a
 surjective layout. Both insertion and join feed the compiled
 plan, so one dependency at this sort could reach both solver
-queries. The [readout](URMReadout.lean) now takes an arbitrary
-key with decidable equality. The two solver declarations
-instantiate it with the same decision for grouping and probing.
+queries. The [list readout](URMReadout.lean) gives absence,
+attainment, maximality and the coefficient sum on arbitrary
+rows. A present optimum of mass zero is included. The solver
+fixes one decision for grouping and probing. Its proof first
+uses [table_exact](URMRecurrence.lean) in `solve_histories`
+and then applies the list theorem to all histories.
 The program checks the four declarations in the kernel
 environment with asynchronous elaboration disabled, tracing any
 unexpected dependency to the immediate references that carry it.
 [URMReachable](URMReachable.lean) repeats the checks on import.
-The [log checker](urm-repair-log.py) now requires 29 reports
+The [log checker](urm-repair-log.py) now requires 35 reports
 and the import check in `--program` mode. A fresh build and axiom log are
 needed to tell whether the change resolves the failure.
 Lean remains **UNVERIFIED** and PDF regeneration is pending
@@ -4513,8 +4519,9 @@ entire linker result.
 | Edge with $T$ tag bits and two $v$-bit words | $14T+38v+33$ |
 
 The total is at most 19 times the slotted outline length.
-[Expand each scan](URMDirectFine.lean) into transitions of
-at most 15 local units. Their [complete path](URMDirectFineRun.lean)
+[Expand each scan](URMDirectFine.lean) into transitions charging
+at most 15 local units each. Draining fields can draw on earlier
+charges. The [complete path](URMDirectFineRun.lean)
 has the same bill after adding the four initial units. The
 [final sample](URMDirectFineResult.lean) uses 19 times the full
 slotted input length $I$ as an external observation index.
@@ -5064,7 +5071,35 @@ records and $R'_b\le2K$. If $L+b$, the allocation cost
 and preorder file bound each fit $K$, including preorder
 registers and $C_*$ gives at most $10K+13+f+h+u+g$.
 This is a local observation in [both directions](URMDecisionTagRun.lean).
-It leaves the earlier estimates for other stages in place.
+
+The [controller](URMDirectFineHeads.lean) keeps a pending stack,
+the two halves of the unary clock and separate slot and name
+heads. Reversing clock direction changes their roles. Restoring
+slots leaves the names in place. Issuing a field empties its
+head at two units per bit. Write $s$ for stack length and
+$a$ for the live sum of the two fields. The [charge proof](URMDirectFineEdits.lean)
+uses credit $C=s+4a+\alpha$ in half units. The offsets for a
+single tag, the two edge tags, either word and completion
+are $4,2,2,1,2$ respectively and vanish elsewhere. For fee $p$
+and six-head movement cost $m$ we have $2m+C'\le2p+C$.
+Thus restoring one bit saves enough for the later field drain.
+Both endpoint credits equal two. Including the initial stop
+writes, the [run](URMDirectFineReplay.lean) fits the previous
+allowance $19Y$ with the unary clock supplied.
+
+With $x$ unread bits the [space potential](URMDirectFineCapacity.lean)
+$9x+4s+8a+\beta$ has offsets $15,14,15,12,0$ in the same order,
+zero elsewhere. Its decrease and $x\ge D$ imply $4s+8a\le8+9Y$.
+A prefix replacement reads before writing, so the final extent
+of each head records its largest live size. Each clock side
+has at most $v$ cells. For the five heads together this gives
+$2R_c\le8+9Y+4v$. The [joint tape maximum](URMDirectFineCuts.lean)
+over independent cuts is $F_*+J_*+R_c$. The source is still
+counted once. Using $Y\le K$, $6q+1\le K$ and $v\le q+1$
+gives $R_c\le5K+5$. The [named walks](URMDecisionControllerBank.lean)
+therefore fit $15K+18+f+h+u+g$ for these observations including
+registers. Work beyond the client port and global storage remain
+outside this estimate. Lean verification is pending.
 
 The sweep still uses supplied tables. Direct production assumes
 typed dimensions and layouts. The new encoding requires correctly
@@ -5337,12 +5372,16 @@ the interpreter are shared with the preceding replay.
 
 The [expanded controller](urm-fine-audit.py) read zero,
 one, two or three bits on 347,292, 208,944, 64,620 and 144
-steps respectively over 9,252 synthetic runs. The [physical
+steps respectively over 9,252 synthetic runs. Motion on six
+heads cost 4,465,584 against a charge of 4,952,232. On 18,504
+steps motion exceeded the local fee. The [physical
 handoff](urm-header-bank-audit.py) checked both sides of the
 source on every step. Across 166 normalized trees, thirteen
 fixtures and nine named builds, the joint maxima were 8,164,
-723 and 448 cells. These include the node register, excluding
-preorder registers and $C_*$. The outline needed new cells
+723 and 448 cells before retaining the controller heads, then
+8,959, 850 and 522 with those heads. These include the node
+register and exclude preorder registers and $C_*$. Controller
+motion cost 212,096 against 234,795 charged across the 188 inputs. The outline needed new cells
 in 51, two and one cases respectively. All 26 requests agreed
 with enumeration, including four rejections and eleven round
 trips. The [budget check](urm-shared-room-audit.py) covered

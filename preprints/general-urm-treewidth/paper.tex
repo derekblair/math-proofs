@@ -151,6 +151,9 @@ heads, including the spent vertex word, and the node register.
 A further draft joins this observation to the setup peak.
 It follows the dense source through every pause of the
 slotted controller and counts each reused head once.
+A further draft charges movement on the five local controller
+heads, including the final reads of the fields sent to a client.
+It retains their spent cells through bank admission.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
 $2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
@@ -742,11 +745,14 @@ has no duplicates, contains each member and has length equal to
 the cardinality of the set. List the padded array entries in
 slot order followed by occurrence order. Equality of two such
 lists gives equality on all slots and on every occurrence,
-since the occurrence map is surjective. Lift the lexicographic
-order directly along this injective key. For an arbitrary
-finite set with such a key the sorted list has strictly
-increasing keys. Indeed the attached elements are distinct
-and the lifted order compares their key lists. Specializing
+since the occurrence map is surjective. Compare the two lists
+directly in lexicographic order. Transitivity and totality
+come from the list order. Comparisons in both directions
+force equal lists, hence equal codes by injectivity and equal
+attached elements by proof irrelevance. This comparison agrees
+with sorting under the order lifted along the key. Distinct
+attached elements therefore have strictly increasing keys
+in the output. Specializing
 this construction to codes fixes their order even when a
 surjection repeats an occurrence.
 
@@ -1599,10 +1605,12 @@ with that result as continuation. Induction therefore permits
 aggregation at every node. Taking the continuation $(0,1)$ only at
 the all-inactive empty-forest key gives absence exactly when no history
 ends there. Otherwise it gives the attained maximum and the signed
-sum over all histories at that maximum. The draft defines
-this root operation for an arbitrary key type with decidable
-equality. Instantiating it with numbered states uses the same
-decision for the table and its final probe.
+sum over all histories at that maximum. The draft separates
+the identity replacing the table by all histories from the
+readout lemma on an arbitrary list. The latter needs only
+decidable equality on keys. For numbered states the table
+and its final probe use the same decision. A sum of zero
+at an attained weight still gives a present answer.
 
 \paragraph{Optimum and size histogram (unverified Lean draft).}
 Assume a valid supplied decomposition and that every required edge
@@ -6119,7 +6127,8 @@ slotted outline length.
 Expand the scans into individual steps, consuming a tag bit,
 moving a clock mark with its bit, restoring a marked bit or
 handling a bounded header or stop. The largest local charge
-is 15. Concatenating the paths for the two tags, two words
+is 15. The field drains below can draw on earlier charges.
+Concatenating the paths for the two tags, two words
 and two restores gives the edge charge above. Every step
 before completion has positive charge. Consequently sampling
 after $19I$ steps for total slotted input length $I$, including
@@ -6729,9 +6738,87 @@ The setup estimate including preorder registers gives
 $L+4b+6(q+1)+3K+f+h+u+g$. Add $J_*+C_*$ and use
 $R_N+2E+2v+1\le4L+7$ and $6q\le D$ from the diagonal records.
 Since $5L+4b\le5K$, the sum is at most
-$10K+13+f+h+u+g$. This bound covers the indicated files and
-allowances on either index walk. The controller's other
-stacks, client storage and circuit interiors are separate.
+$10K+13+f+h+u+g$.
+
+\paragraph{Physical controller heads (unverified Lean draft).}
+The preceding maximum already counts the moving source.
+Keep five more heads, one for the pending stack, two for
+the unary clock, one for slot tags and one for endpoint names.
+At the end of the first word exchange the roles of the two
+clock heads. On reaching the slot tags leave the names on
+their own head. At issue, read the live fields to exhaustion.
+These reads pay for delivery at the port. The client work
+after delivery is separate.
+
+For one transition let $p$ be its local charge and $m$ its
+physical cost at two units per read or write on the six heads.
+An edit first pops a prefix and then pushes the replacement
+in reverse order. This includes changing a join return from
+$01$ to $10$ at cost eight. A field of length $d$ costs $2d$
+to drain, so a single issue can exceed its charge.
+
+Write $s$ for the live stack length, $a$ for the sum of live
+slot and name lengths, and $x$ for the unread input length.
+Use work credit $C$ in half units and space potential $U$,
+\[
+ C=s+4a+\alpha,\qquad U=9x+4s+8a+\beta .
+\]
+The offsets $(\alpha,\beta)$ are $(4,15)$ on a single tag,
+$(2,14)$ and $(2,15)$ on the two edge tags, $(1,12)$ on
+either word, $(2,0)$ at completion and $(0,0)$ elsewhere.
+For every successful move,
+\[
+ 2m+C'\le 2p+C,\qquad U'\le U .
+\]
+Here are the residuals. A tag continuation reads one true
+bit. The three stops read false. In the last row $d$ counts
+all field bits sent, with $d=0$ on the switch from names to slots.
+\begin{center}
+\begin{tabular}{lrr}
+Move & $2p+C-2m-C'$ & $U-U'$\\
+\hline
+Descend to leaf, join, unary, edge & $4,2,1,1$ & $18,10,8,0$\\
+Tag continuation & $0$ & $1$\\
+Single, first and second tag stops & $0,0,0$ & $0,0,0$\\
+Word bit & $2$ & $1$\\
+First and second clock turns & $2,0$ & $0,0$\\
+Final stop, left and right returns & $4,4,6$ & $8,0,8$\\
+Start edge and unary restoration & $9,12$ & $12,16$\\
+Restore a field bit & $0$ & $0$\\
+End a field & $3$ & $4+8d$\\
+\end{tabular}
+\end{center}
+In particular a restoring step pops two stack bits and writes
+one field bit. The charge seven plus one unit from the popped
+pair covers these six units and saves two for the later drain.
+The initial two stack bits and the terminal offset both give
+$C=2$. Summing and including four units to write the initial
+stop gives the old controller allowance, at most $19Y$.
+This starts with the supplied unary clock. Its construction
+is in the preceding setup account.
+
+A pop preserves the extent. A push reuses a free cell if
+possible. Thus the extent after each edit is the maximum
+of its previous extent and its new live length. This also
+bounds all intermediate positions. At every pause at least
+$D$ bits remain unread, so $4s+8a\le 8+9Y$ after cancellation
+of $9D$. Each clock side has at most $v$ live bits.
+Take the separate maxima of the stack, the two fields and
+the two clock sides. Even with stale cells retained, the
+final sum $R_c$ of their five extents satisfies
+\[
+ 2R_c\le 8+9Y+4v.
+\]
+The remaining moves project to six paths whose costs sum
+to the remaining physical bill. Allowing independent cuts
+on paths to the five final heads, their joint maximum with
+the bank is $F_*+J_*+R_c$, attained at the final positions.
+There is no extra source term. Since $Y\le K$,
+$v\le q+1$ and $6q+1\le L+b\le K$, we have
+$2R_c\le 10K+11$. Integrality gives $R_c\le5K+5$.
+Including the earlier register allowances therefore gives
+$15K+18+f+h+u+g$ in either index direction.
+This local maximum excludes client storage and circuit interiors.
 
 The retained-table observation still takes supplied tables.
 The single-file route assumes correctly encoded fields and
@@ -7377,14 +7464,19 @@ cells of the vertex head, including old free cells. All
 26 requests again agreed with enumeration using the shared
 bank switches and interpreter.
 
-The controller replay checked the input charge on 621,000
-transitions across 9,252 synthetic cases. A separate replay
+The six-head controller replay used 4,465,584 motion units
+against 4,952,232 charged across 621,000 transitions in
+9,252 synthetic cases. On 18,504 steps the motion exceeded
+the individual charge. Both potential inequalities held
+at every step. A separate replay
 kept the allocator's actual free side through admission. It
 compared the output and bank operations with a run using an
 empty free side. On 166 normalized trees, thirteen fixtures
 and nine named builds the joint peaks were 8,164, 723 and
-448 cells respectively, including the node register. The
-outline outgrew the available cells in 51, two and one cases
+448 cells respectively, including the node register. Retaining
+the five local heads raised these maxima to 8,959, 850 and 522.
+The six heads used 212,096 motion units against 234,795 charged
+over the 188 handoffs. The outline outgrew the available cells in 51, two and one cases
 respectively. All 26 requests agreed with enumeration.
 A separate arithmetic check covered 65,610 size tuples,
 including synthetic sizes outside the graph domain.
@@ -7819,8 +7911,8 @@ translation, active bank traffic and individual head paths,
 single-file conversion, alternating quotients, stopping tests
 and the retained setup tapes, tally readout, repeated
 endpoint scans, reversed dense admission and bit transfers
-for the four tag words,
-canonical sign recount through both indexing directions,
+for the four tag words, controller field drains and retained
+head extents, canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
 admission, stack space, arithmetic and loop control for raw pops,

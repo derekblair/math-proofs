@@ -394,26 +394,32 @@ exited 1. It reported `sorryAx` on all four queries
 `enumerate`, `enumeration`, `solve` and `solve_spec`. The
 [program](URMProgram.lean) was unchanged at `686b8e345ff8`.
 The current source defines `keyedAttach` for any type with
-an injective list key. It constructs the order and proves
-strict increase, coverage, uniqueness and length before
-specializing to codes. The key lists the padded array entries
+an injective list key. The executable comparison uses only
+the two lists. It supplies the decision, transitivity, antisymmetry
+and totality directly to the sort. The proof identifies this
+comparison with the lifted order and gives strict increase,
+coverage, uniqueness and length before specializing to codes.
+The key lists the padded array entries
 in slot and occurrence order. Every occurrence has a preimage,
 so even a layout with repetitions separates distinct codes.
-`enumerate` and `enumeration` now take the key construction
-directly. Its order agrees by definition with `codeOrder`.
+`enumerate` takes the key directly and `enumeration` uses
+its agreement with the lifted order. The [screen](URMCodeSweep.lean) and [stack](URMCodeStack.lean)
+use `enumerate_ordered` to recover the sorted list under `codeOrder`.
 Insert and join both depend on this enumeration, so an
 unexpected dependency can travel through the compiled plan
 to both solver queries.
 
-The [root operation](URMReadout.lean) and its proof now use
-an arbitrary key type with decidable equality. Both `solve`
-and `solve_spec` pass the same state equality decision to the
-generic definitions. The [program](URMProgram.lean) checks the
+The [readout lemma](URMReadout.lean) now takes any list of
+keyed values. It no longer needs a plan. The solver passes the
+same state equality decision to the table and probe. The proof
+`solve_histories` uses [table_exact](URMRecurrence.lean) to
+replace the table by all histories. Then `solve_spec` applies
+the list lemma. The [program](URMProgram.lean) checks the
 four kernel declarations synchronously and reports immediate
 references carrying each unexpected dependency.
 [URMReachable](URMReachable.lean) repeats the checks on import.
 The [log checker](urm-repair-log.py) with `--program` requires
-29 reports, including the generic helpers, plus the import check.
+35 reports, including the list lemma and table identity, plus the import check.
 The cause and the repair remain **UNVERIFIED** pending a
 fresh build and axiom log. The coordinator PDF rebuild is
 also pending on bakkie.
@@ -2499,8 +2505,9 @@ packed rows, writer charge, traversal bill and restored slot
 tapes. The [linker](URMDirectControlled.lean) receives the
 same archive output and reads the dense data at that suffix.
 
-The [smaller steps](URMDirectFine.lean) use at most 15 local
-units apiece, excluding client operations. They [agree](URMDirectFineResult.lean)
+The [smaller steps](URMDirectFine.lean) charge at most 15 local
+units apiece, excluding client operations. Field delivery can
+spend credit from earlier steps. They [agree](URMDirectFineResult.lean)
 with the dispatch result and charge. Count four to seed the
 stop, six to remove it, six per leaf, 26 per join, $14T+34$
 per single tag and $14T+38v+33$ per edge with $T$ tag bits.
@@ -2925,8 +2932,58 @@ including preorder registers and column allowances is
 $10K+13+f+h+u+g$ under the earlier size, allocation, file
 and tag bounds. [Both walks](URMDecisionTagRun.lean)
 carry this estimate alongside the older sum over a larger
-set of observations. Other controller stacks, clients
-and circuit interiors still need separate bounds.
+set of observations.
+
+### Movement and retention of the controller tapes (PARTIAL, Lean UNVERIFIED)
+
+Keep [five heads](URMDirectFineHeads.lean) beside the moving
+input. The stack stores pending returns. Two clocks exchange
+roles between words. The slots and names use separate heads,
+so the switch from restoring names to restoring slots moves no
+field. At issue the controller reads each delivered field to
+exhaustion. A join return pops two bits and writes two more.
+The price is two per read or write, including on old cells.
+
+The [step account](URMDirectFineEdits.lean) distinguishes
+physical cost $m$ from the old fee $p$. Write $s$ for the
+stack length, $a$ for the sum of the two field lengths and $x$
+for the unread length. The work credit in half units is
+$C=s+4a+\alpha$. The [space potential](URMDirectFineCapacity.lean)
+is $U=9x+4s+8a+\beta$.
+
+| Phase | $\alpha$ | $\beta$ |
+|---|---:|---:|
+| Single tag | 4 | 15 |
+| First edge tag | 2 | 14 |
+| Second edge tag | 2 | 15 |
+| Either word | 1 | 12 |
+| Done | 2 | 0 |
+| All other phases | 0 | 0 |
+
+The inequalities are $2m+C'\le 2p+C$ and $U'\le U$. For
+example, restoring one field bit costs six now and two at issue.
+The two popped stack bits release the unit beyond the fee of
+seven. The initial and terminal credits both equal two.
+The [complete replay](URMDirectFineReplay.lean) starts with
+the supplied unary clock. Including the two initial stop
+writes, the six heads together fit the old charge of at most
+$19Y$. At a boundary the [six remaining paths](URMDirectFineCuts.lean)
+sum to the remaining physical cost.
+
+A pop keeps the old extent. A push consumes a free cell before
+growing the tape. Because an edit pops before pushing, its
+final extent is the maximum of the old extent and the new live
+length. At least $D$ input bits remain, so $4s+8a\le8+9Y$.
+Each clock side holds at most $v$ bits. The five retained
+extents sum to $R_c$ with $2R_c\le8+9Y+4v$, even if the
+individual live maxima occur at different steps. The final
+positions attain $F_*+J_*+R_c$ over the independent cuts.
+By $Y\le K$, $v\le q+1$ and $6q+1\le K$ this gives
+$2R_c\le10K+11$, hence $R_c\le5K+5$.
+The [combined estimate](URMDecisionControllerBank.lean)
+including registers is $15K+18+f+h+u+g$ on either index walk.
+It excludes callback work after delivery, client storage and
+circuit interiors. The global peak and full bit time remain open.
 
 ### Selector actions and storage inside a solve (PARTIAL, Lean UNVERIFIED)
 
@@ -3119,18 +3176,27 @@ its free cells. All 26 requests agreed with enumeration
 using the shared switches and interpreter.
 
 The [controller replay](urm-fine-audit.py) checked both
-the consumed prefix and its cost on 621,000 synthetic steps.
+the consumed prefix and the five other heads on 621,000
+synthetic steps. The six heads used 4,465,584 motion units
+against 4,952,232 charged. On 18,504 steps motion exceeded
+the individual fee. The two potential inequalities held
+throughout, including on the longest observed drain.
 The [handoff replay](urm-header-bank-audit.py) retained
 the actual free cells from the allocator. It compared the
 result and bank work against an independent copy of the
 same input with an empty free side. The joint peaks include
 the node register and exclude the extra register allowances.
 
-| Inputs | Outline bits read | Turns needing more cells | Setup peak | Joint peak |
-|---|---:|---:|---:|---:|
-| 166 normalized trees | 15,184 | 51 | 3,598 | 8,164 |
-| 13 fixtures | 726 | 2 | 413 | 723 |
-| 9 named builds | 388 | 1 | 250 | 448 |
+| Inputs | Outline bits | Turns needing growth | Setup | Setup and bank | With five heads | Motion | Charged |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 166 normalized trees | 15,184 | 51 | 3,598 | 8,164 | 8,959 | 198,616 | 219,586 |
+| 13 fixtures | 726 | 2 | 413 | 723 | 850 | 8,868 | 9,960 |
+| 9 named builds | 388 | 1 | 250 | 448 | 522 | 4,612 | 5,249 |
+
+The two work columns sum controller costs. The space columns
+take maxima after adding the retained cells on each input.
+For example, the largest fixture controller used 188 cells,
+but the joint maximum was only 850, below $723+188$.
 
 All 26 named requests agreed with enumeration, with four
 rejections and eleven round trips. The switches and interpreter
