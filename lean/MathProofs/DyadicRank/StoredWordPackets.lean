@@ -1,4 +1,4 @@
-import MathProofs.DyadicRank.StoredWordStream
+import MathProofs.DyadicRank.StoredWordCursorPrice
 
 /-! Consume just the successive column IDs and hit sets. This scan
 does not inspect a support row after the merge has emitted its input. -/
@@ -33,11 +33,11 @@ theorem scan_eq (b q : ℕ) (R : I → Finset (Fin n)) (js : List (Fin n)) (P : 
       (gather b q P (StoredPivot.hits R j)).1).1 <;> simp only [ih]
 
 def run (b q : ℕ) (L : I → List (Fin n)) :=
-  let a := stream L
+  let a := indexed L
   (scan b q a.1 1,a.2)
 
 theorem run_eq (b q : ℕ) (R : I → Finset (Fin n)) :
     (run b q (sorted R)).1 = StoredWord.run b q R := by
-  simp only [run,(stream_spec R).1,scan_eq,StoredWord.run]
+  simp only [run,indexed_eq,(stream_spec R).1,scan_eq,StoredWord.run]
 
 end DyadicRank.StoredStream

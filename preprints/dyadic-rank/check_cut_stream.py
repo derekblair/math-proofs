@@ -1,10 +1,10 @@
 """Check active columns, word pivots and signed independent-role tapes.
 
 Run with python3 -B. Start with sorted, duplicate-free support rows.
-Count head comparisons separately from pivot arithmetic. Sorting, reads,
-cursor motion and control have no charge in the comparison count.
+Charge head comparisons and local cursor increments separately from pivot
+arithmetic. The counts exclude sorting, physical reads and control.
 """
-from collections import Counter, deque
+from collections import Counter
 from itertools import product
 from random import Random
 from unittest.mock import patch
@@ -31,29 +31,37 @@ def stream(n, rows, stats):
         assert (s >= base) == (x <= y)
         return s >= base
 
-    queues = [deque(row) for row in rows]
-    fuel = sum(map(len, queues))
+    offsets = [0]*d
+    fuel = sum(map(len, rows))
+    ticks = 0
     for _ in range(fuel):
         before = cells
         winner, live = None, 0
-        for row in reversed(queues):
-            if row:
+        heads = [row[z] if z < len(row) else None
+                 for row, z in zip(rows, offsets, strict=True)]
+        for x in reversed(heads):
+            if x is not None:
                 live += 1
-                if winner is None or le(row[0], winner):
-                    winner = row[0]
+                if winner is None or le(x, winner):
+                    winner = x
         if winner is None:
             break
         hits = []
-        for i, row in enumerate(queues):
-            if row and le(row[0], winner):
+        for i, x in enumerate(heads):
+            if x is not None and le(x, winner):
                 hits.append(i)
-                consumed = row.popleft()
-                assert consumed == winner
+                assert x == winner and offsets[i] < len(rows[i]) <= n
+                z, cost = adc(h, offsets[i], 0, 1)
+                assert z == offsets[i]+1 <= len(rows[i])
+                offsets[i] = z
+                ticks += cost
+                stats['carries'] += z == base
         assert hits and cells-before == (2*live-1)*h <= 2*d*h
         stats.update(active=1, hits=len(hits), shared=len(hits) > 1, comparisons=2*live-1)
         yield winner, hits
-    assert not any(queues)
-    stats.update(streams=1, empty_streams=fuel == 0, head_columns=cells)
+    assert offsets == list(map(len, rows)) and ticks == fuel*h
+    stats.update(streams=1, empty_streams=fuel == 0, head_columns=cells,
+                 cursor_columns=ticks, id_columns=cells+ticks)
 
 
 def checked(n, rows, stats):
@@ -70,10 +78,12 @@ def census():
 
     def case(n, rows):
         before = stats['head_columns']
+        start = stats['id_columns']
         events = list(checked(n, list(map(sorted, rows)), stats))
         _, fee = field_scan(rows, 3, Counter())
         h = depth(n)
         assert stats['head_columns']-before <= 2*len(rows)*len(events)*h <= fee*h
+        assert stats['id_columns']-start <= fee*h
         stats.update(reserve=fee*h, zero_width=h == 0)
 
     for d, n in product(range(4), range(5)):
@@ -83,14 +93,14 @@ def census():
     for width in (3, 4, 8, 16, 31):
         for n in (2**width-1, 2**width, 2**width+1):
             case(n, [set()] + [{0, n-1, rng.randrange(n), rng.randrange(n)} for _ in range(9)])
-    assert stats['zero_width'] and stats['shared'] and stats['empty_streams']
+    assert stats['carries'] and stats['zero_width'] and stats['shared'] and stats['empty_streams']
     print('Sorted support streams', dict(stats), flush=True)
 
 
 def scan(n, rows, w, stats):
     """Consume each hit list immediately. Only references inspect the union."""
     d = len(rows)
-    before, start = stats['head_columns'], w.columns
+    before, start = stats['id_columns'], w.columns
     matrix = [[int(i == j) for j in range(d)] for i in range(d)]
     tape = []
     for j, hits in checked(n, rows, stats):
@@ -109,7 +119,7 @@ def scan(n, rows, w, stats):
                 matrix[i][k] = w.minus(matrix[i][k], w.times(v[i], norm[k]))
     expected, fee = field_scan(rows, w.q, Counter())
     assert tape == expected
-    assert stats['head_columns']-before <= fee*depth(n)
+    assert stats['id_columns']-before <= fee*depth(n)
     assert w.columns-start <= fee*w.rate
     stats.update(pivots=len(tape), scan_columns=w.columns-start)
     return tape, fee
@@ -119,10 +129,10 @@ def factors(prepared, adj, s, t, q, b, stats):
     n, w = len(adj), word.Words(q, b)
     rows = [[j for j in prepared[x] if j in t] for x in sorted(s)]
     assert rows == [sorted(adj[x].intersection(t)) for x in sorted(s)]
-    before = stats['head_columns']
+    before = stats['id_columns']
     with patch.object(word, 'scan', lambda batch, words, counts: scan(n, batch, words, counts)):
         rank, left, basis, fee = word.factor(rows, t, w, stats)
-    assert w.columns+stats['head_columns']-before <= fee*(w.rate+depth(n))
+    assert w.columns+stats['id_columns']-before <= fee*(w.rate+depth(n))
     return rank, [({x: numeral(b, c[i]) for x, c in zip(sorted(s), left, strict=True)},
                    {y: numeral(b, int(y in row)) for y in t}) for i, row in enumerate(basis)]
 

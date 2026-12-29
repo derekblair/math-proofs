@@ -2,7 +2,7 @@ import MathProofs.DyadicRank.StoredWordSetup
 import MathProofs.DyadicRank.StoredPadOutput
 
 /-! The caller receives the routed generator itself. Panel construction,
-probe nodes, ID comparisons, arithmetic columns and physical delivery
+probe nodes, ID comparisons, cursor additions, arithmetic and delivery
 are costed on their schedules, with no machine-time conclusion. -/
 noncomputable section
 namespace DyadicRank.StoredStream

@@ -10,13 +10,13 @@ open Sparse (support)
 variable {n q : ℕ} [Fact q.Prime]
 
 def batch (N : Input n) (s t : Finset (Fin n)) (u : Finset s) :=
-  (stream (fun i : u => StoredBuild.screen ((StoredBuild.prepare N).1.rows i.val.val) t)).2
+  (indexed (fun i : u => StoredBuild.screen ((StoredBuild.prepare N).1.rows i.val.val) t)).2
 
 theorem batch_le (N : Input n) (s t : Finset (Fin n)) (u : Finset s) :
     batch N s t u ≤ StoredPivot.batch (ZMod q) (support N s t) u * width n := by
   unfold batch
   rw [funext (prepared N s t u)]
-  exact comparisons_le q _
+  exact indexed_le q _
 
 def cutColumns (q : ℕ) [Fact q.Prime] (N : Input n) (s t : Finset (Fin n)) :=
   let a := StoredPivot.plan (ZMod q) (support N s t)

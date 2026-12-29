@@ -4,7 +4,7 @@ import MathProofs.DyadicRank.StoredWordPanelSupply
 import MathProofs.DyadicRank.StoredWordSchedule
 
 /-! The route is prepared once. For each prime include the actual
-comparison columns, the measured field arithmetic, a node reserve
+comparison and cursor columns, the measured field arithmetic, a node reserve
 for panel probes and the earlier emission and inspection prices. -/
 noncomputable section
 namespace DyadicRank.StoredStream

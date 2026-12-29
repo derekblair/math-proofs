@@ -1633,6 +1633,10 @@ import MathProofs.DyadicRank.StoredWordHeads
 import MathProofs.DyadicRank.StoredWordPeel
 import MathProofs.DyadicRank.StoredWordMerge
 import MathProofs.DyadicRank.StoredWordStream
+import MathProofs.DyadicRank.StoredWordCursor
+import MathProofs.DyadicRank.StoredWordFrame
+import MathProofs.DyadicRank.StoredWordWalk
+import MathProofs.DyadicRank.StoredWordCursorPrice
 import MathProofs.DyadicRank.StoredWordPackets
 import MathProofs.DyadicRank.StoredWordPacketPrice
 import MathProofs.DyadicRank.StoredWordBatches

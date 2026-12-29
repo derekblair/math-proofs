@@ -1,7 +1,7 @@
 import MathProofs.DyadicRank.StoredWordPackets
 
 /-! Reserve one original ID width per logical scan unit. This pays
-for choosing the active columns and finding their hits together. -/
+for head comparisons and local cursor advances together. -/
 noncomputable section
 namespace DyadicRank.StoredStream
 open Finset
@@ -25,7 +25,7 @@ theorem run_spec (hq : q ≤ 2^b) (R : I → Finset (Fin n)) :
   obtain ⟨he,hc⟩ := StoredWord.run_spec hq R
   dsimp only
   rw [run_eq,mul_add]
-  exact ⟨he,Nat.add_le_add hc (comparisons_le q R)⟩
+  exact ⟨he,Nat.add_le_add hc (indexed_le q R)⟩
 
 theorem prepared_run (b q : ℕ) (N : Route.Input n) (s t : Finset (Fin n)) (u : Finset s) :
     (run b q (fun i : u => StoredBuild.screen ((StoredBuild.prepare N).1.rows i.val.val) t)).1 =
