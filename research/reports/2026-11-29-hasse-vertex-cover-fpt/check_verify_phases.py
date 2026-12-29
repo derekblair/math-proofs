@@ -495,7 +495,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_scan_interiors.py",
                      driver["REPORT"] / "check_unit_packets.py",
                      driver["REPORT"] / "check_gap_partition.py", driver["REPORT"] / "check_middle_cycles.py",
-                     driver["REPORT"] / "check_middle_gaps.py",
+                     driver["REPORT"] / "check_middle_gaps.py", driver["REPORT"] / "check_middle_slices.py",
                      driver["REPORT"] / "check_column_fringes.py", driver["REPORT"] / "check_outside_gaps.py",
                      driver["REPORT"] / "check_gap_frequencies.py",
                      driver["REPORT"] / "check_outside_order.py", driver["REPORT"] / "check_column_runs.py",
@@ -1919,6 +1919,37 @@ class ReceiptTests(TestCase):
                 prefix(bands, c.stride, 7, len(seq)+1)
             with self.assertRaises(AssertionError):
                 fragment(bands, c.stride, c.stride-1, c.stride+1)
+
+    def test_middle_slices(self):
+        from check_affine import expand
+        from check_column_index import Columns
+        from check_middle_cycles import cycle
+        from check_middle_slices import verify_parts
+        from check_tile_slices import crop, runs
+        from check_unit_packets import packets
+        for div, x, y in [(False, -5, 3), (False, -5, -3), (False, 2, -1), (True, 1, 1)]:
+            c = Columns(div, 23, x, y)
+            rows = [(7, cycle(c, 8))]
+            words = expand(rows)
+            base = 8*c.stride
+            for a in [0, 1, 4, c.stride-1, c.stride]:
+                for b in [a+1, a+c.stride, len(words)-1, len(words)]:
+                    parts = crop(rows, a, b)
+                    verify_parts(c, base+a, base+b, parts)
+                    self.assertEqual(expand(parts), words[a:b])
+                    if div:
+                        self.assertEqual(parts, crop(packets(c.w), base+a, base+b))
+        # Exchange the two failed forward reads. This leaves the
+        # frequencies, endpoints and number of runs unchanged.
+        parts = crop(rows, 0, c.stride)
+        n, row = parts[0]
+        bad = list(row)
+        bad[3], bad[9] = bad[9], bad[3]
+        self.assertNotEqual(bad, list(row))
+        self.assertEqual(runs(parts), runs([(n, bad)]))
+        self.assertCountEqual(expand(parts), expand([(n, bad)]))
+        with self.assertRaises(AssertionError):
+            verify_parts(c, base, base+c.stride, [(n, bad)])
 
     def test_middle_samples(self):
         from check_affine import W
