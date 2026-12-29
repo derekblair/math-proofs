@@ -1,4 +1,4 @@
-// Input from seeds94.py. Restore all lists at equality as in replay74,
+// Input from seeds94.py or seeds95.py. Restore all lists at equality as in replay74,
 // retaining a root of minimum adjusted score. Output adjacency masks.
 #define RESTORE_ONLY
 #include "replay74.cpp"
@@ -55,10 +55,11 @@ int main() {
             int q, c, count;
             std::cin >> q >> c >> count;
             assert(std::cin && count != 0);
+            // A completed cover can be empty, for instance at 17/24.
+            assert((count == -1) == (known.count({q,c}) != 0));
             auto& cores = known[{q,c}];
-            if (count == -1) assert(!cores.empty());
-            else {
-                assert(cores.empty());
+            if (count != -1) {
+                assert(count > 0);
                 cores.resize(count, Graph(q));
                 for (Graph& g : cores)
                     for (Mask& x : g) std::cin >> x;
