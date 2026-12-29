@@ -69,7 +69,7 @@ theorem run_prefix (c : NiceTD (Bus d)) (r : Bank (b+1) d)
       List.length_nil,zero_mul] <;> rfl
   | introV _ c ih | forgetV _ c ih | introE _ _ c ih =>
     simp only [NiceTD.nodeCount,run,treeBits,List.cons_append,List.append_assoc,step,
-      name_eq,Bool.false_eq_true,if_false,if_true,address_eq,send_eq,ih,
+      name_eq,Bool.false_eq_true,if_false,if_pos (rfl : true = true),address_eq,send_eq,ih,
       stale,bill,Stamp.calls,joins,translate,Stamp.tag_eq,List.append_nil,
       List.reverse_cons,List.reverse_append,List.singleton_append,List.nil_append,
       List.length_append,List.length_cons,List.length_nil,List.length_ofFn]

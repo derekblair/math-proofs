@@ -17,7 +17,7 @@ inductive Path : Head → ℕ → Head → Prop where
 theorem Path.grows {x y : Head} {p : ℕ} (h : Path x p y) : cells x ≤ cells y := by
   induction h with
   | idle => exact le_rfl
-  | read => simp only [cells,List.length_cons]; omega
+  | read => simp only [cells,List.length_cons] <;> omega
   | write => simp only [cells,putBit,List.length_cons,List.length_tail]; omega
   | chain _ _ a b => exact a.trans b
 

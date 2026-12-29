@@ -44,9 +44,9 @@ theorem restore_eq (r : Bank b d) (s f : List Bool) :
       (r,⟨s,image r ++ f⟩,3*width b d) := by
   have read := getWord_eq (image r).reverse s f [] 0
   simp only [List.length_reverse,image_length,List.reverse_reverse,List.append_nil,zero_add] at read
-  have decode := fetch_record (layout b d) r []
-  rw [List.append_nil] at decode
-  simp only [restore,read,image,decode]
+  have decode : fetch (layout b d) (image r) = ⟨r,[],width b d⟩ := by
+    simpa only [List.append_nil,image] using fetch_record (layout b d) r []
+  simp only [restore,read,decode]
   rw [show 2*width b d+width b d = 3*width b d by omega]
 
 /-- Extent at the save and after a later pop. The intervening

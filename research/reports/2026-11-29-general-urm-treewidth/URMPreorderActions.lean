@@ -26,9 +26,11 @@ theorem leaf (r : Bank b d) (xs f dst : List Bool) (s : Head) (p : ℕ) :
   unfold x
   rw [step,resume]
   split
-  · exact ⟨4,4,0,pairIn _ _ _ _,pairOut _ _ _,.idle _,by dsimp <;> omega⟩
+  · exact ⟨4,4,0,pairIn false false xs f,pairOut false false dst,.idle _,
+      by change p+4+4+0 ≤ p+9; omega⟩
   · obtain ⟨k,z,le⟩ := restoring b d s
-    exact ⟨4,4,k,pairIn _ _ _ _,pairOut _ _ _,z,by dsimp <;> omega⟩
+    exact ⟨4,4,k,pairIn false false xs f,pairOut false false dst,z,
+      by change p+4+4+k ≤ p+9+(restore b d s).2.2; omega⟩
 
 theorem unary (r : Bank b d) (drop : Bool) (xs f dst : List Bool) (s : Head) (p : ℕ) :
     let x : Cursor b d := ⟨some r,⟨true::false::drop::xs,f⟩,dst,s,p⟩

@@ -32,7 +32,7 @@ theorem sample_peak (c : NiceTD (Bus d)) (r : Bank (b+1) d) (xs f g : List Bool)
   let x := beginAt r h g
   let y := finishAt c r xs f g
   have endRun : run c.nodeCount x = y := complete c r xs f g
-  have halt : (run c.nodeCount x).bank = none := by rw [endRun]; rfl
+  have halt : (run c.nodeCount x).bank = none := by rw [endRun] <;> rfl
   have cap : capacity y = limit c r xs f g := capacity_eq c r xs f g
   have bound (i j : ℕ) : z i j ≤ limit c r xs f g := by
     have prev := run_peak x c.nodeCount i halt
