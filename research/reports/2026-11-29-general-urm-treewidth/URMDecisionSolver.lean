@@ -1,4 +1,4 @@
-import URMDecisionBankRun
+import URMDecisionTagRun
 import URMJobUniform
 import URMSieveRun
 import URMRoomReserve
@@ -73,6 +73,7 @@ theorem decision_solver :
               xs (sizeBits m k) v (ask v) j ∧
             StreamRun degree t B td a Q D (sizeBits m k) v (ask v) j ∧
             BankRun degree t B td a Q D (sizeBits m k) v (ask v) j ∧
+            TagRun degree t B td a Q D (sizeBits m k) v (ask v) j ∧
             (∀ f g, Spool.Direct.Front.checked t td.nodeCount (Fintype.card V) xs f g) ∧
             (∀ f g, ∃ w, frontWalk t B td.nodeCount (Fintype.card V) m xs f g
                 (marks B) (sizeBits m k) (request v) = some (.halt (ask v),j+2*td.nodeCount,w) ∧
@@ -174,6 +175,8 @@ theorem decision_solver :
       streamed_named valid B a Q D (sizeBits m k) v j d (d+10) (by unfold d; omega) (by omega)
         (Sieve.exact_run paid) storage files base,
       bank_named valid B a Q D (sizeBits m k) v j d (d+10) (by unfold d; omega) (by omega)
+        (Sieve.exact_run paid) storage files base,
+      tag_named valid B a Q D (sizeBits m k) v j d (d+10) (by unfold d; omega) (by omega)
         (Sieve.exact_run paid) storage files base,
       Spool.Direct.Front.checked_input t td.nodeCount (Fintype.card V) xs,
       front_named valid B a Q D (sizeBits m k) v j d (Sieve.exact_run paid) storage files base,

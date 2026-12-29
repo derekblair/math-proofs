@@ -1242,6 +1242,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDecisionStreamRun \
         URMDecisionBank \
         URMDecisionBankRun \
+        URMDecisionTags \
+        URMDecisionTagPeak \
+        URMDecisionTagRun \
         URMDecisionSolver \
         URMSerialExact \
         URMBestOracle; do
