@@ -11,7 +11,6 @@ namespace DyadicRank.MomentSep
 open Finset
 open MomentJoint (Universal)
 open MomentShelter (factor)
-open MomentTrace (rows)
 open MomentTwin (Undirected)
 open MomentTrial (base)
 open Route (Input)
@@ -44,7 +43,7 @@ theorem estimate {a : ℕ} (hu : Undirected N) (hn : ∀ x, x ∉ N x)
 
 theorem global_bound (hu : Undirected N) (hn : ∀ x, x ∉ N x)
     (hh : ∀ x ∈ S, Universal N x) (hc : Closed N S f)
-    (hl : (rows (erase N S) (active S f false) univ).card ≤ k)
+    (hl : (MomentTrace.rows (erase N S) (active S f false) univ).card ≤ k)
     (hr : bounded (Sparse.host (MomentIsland.part (erase N S) f true)) l (depth o) o.vertices)
     (M : ℕ) (w : Rows n p) :
     (seven o N S f M w).units ≤ allowance o N ((k+2)^2*(n+1)) l p :=
@@ -52,7 +51,7 @@ theorem global_bound (hu : Undirected N) (hn : ∀ x, x ∉ N x)
 
 theorem local_bound (hu : Undirected N) (hn : ∀ x, x ∉ N x)
     (hh : ∀ x ∈ S, Universal N x) (hc : Closed N S f)
-    (hl : ∀ x ∉ S, f x = false → (rows (erase N S) (erase N S x).toFinset univ).card ≤ d)
+    (hl : ∀ x ∉ S, f x = false → (MomentTrace.rows (erase N S) (erase N S x).toFinset univ).card ≤ d)
     (hr : bounded (Sparse.host (MomentIsland.part (erase N S) f true)) l (depth o) o.vertices)
     (M : ℕ) (w : Rows n p) :
     (seven o N S f M w).units ≤

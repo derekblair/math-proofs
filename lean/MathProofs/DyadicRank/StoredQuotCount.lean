@@ -7,7 +7,7 @@ open Finset
 open MomentTwin (Maps)
 open Route (Input)
 open Sieve.Pinned (sources walks)
-open Sieve.Pinned.Discovery (keys ids prepare expand expand_length keys_spec)
+open Sieve.Pinned.Discovery (keys ids prepare expand_length keys_spec)
 variable {n : ℕ}
 
 theorem count_eq (N : Input n) (C : Maps n) :
@@ -28,10 +28,10 @@ theorem incoming (N : Input n) (s : Finset (Fin n)) (a : Fin n) :
 
 theorem expansion (N : Input n) (C : Maps n) :
     (∑ x ∈ (reps C.left).toFinset,
-      (expand (keys (restrict N C.right).1) (keys (prepare N).1 x)).length) = count N C := by
+      (Sieve.Pinned.Discovery.expand (keys (restrict N C.right).1) (keys (prepare N).1 x)).length) = count N C := by
   let d := fun i => (keys (restrict N C.right).1 i).length
   have he (x : Fin n) :
-      (expand (keys (restrict N C.right).1) (keys (prepare N).1 x)).length =
+      (Sieve.Pinned.Discovery.expand (keys (restrict N C.right).1) (keys (prepare N).1 x)).length =
         ∑ a : Fin n, if a ∈ N x then d a else 0 := by
     rw [expand_length _ _ (keys_spec N x).1,(keys_spec N x).2,← sum_filter]
     rw [show (univ.filter fun a => a ∈ N x) = (N x).toFinset by ext; simp] <;> rfl

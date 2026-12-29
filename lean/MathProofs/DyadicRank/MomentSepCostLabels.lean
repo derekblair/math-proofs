@@ -9,7 +9,7 @@ open Finset
 open MomentDensity (degree)
 open MomentDuo (batchSize)
 open MomentFusion (plan)
-open MomentTicket (incoming outgoing)
+open MomentTicket (incoming)
 open MomentTwin (Undirected augment canonical canonical_valid)
 open Route (Input)
 open Sieve.Pinned (sources)
@@ -18,7 +18,7 @@ variable {n d : ℕ} {N : Input n} {D : Fin n → Bool} {a : Fin n}
 
 theorem augmented_counts (hu : Undirected N) (hn : ∀ x, x ∉ N x)
     (hr : ∀ x, x ∈ augment N D a → (augment N D x).toFinset ∈ A) :
-    (incoming (plan N) N a).card ≤ A.card ∧ (outgoing (plan N) N a).card ≤ A.card := by
+    (incoming (plan N) N a).card ≤ A.card ∧ (MomentTicket.outgoing (plan N) N a).card ≤ A.card := by
   let B := augment N D
   have hb : Undirected B := hu.aug D
   have ht : (N a).toFinset ⊆ (B a).toFinset := by

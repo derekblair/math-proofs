@@ -9,7 +9,7 @@ namespace DyadicRank.StoredBuild
 open Batch (bits)
 open MomentLocal (quota quota_base)
 open StoredFast (oddBits oddWide OddBank)
-open StoredPhysical (charge paid save)
+open StoredPhysical (paid save)
 open StoredTraffic (Image)
 open StoredCover (reply)
 open Sieve.Pinned (Rows)
@@ -34,7 +34,7 @@ theorem gap_signed (h : ℕ) (hwid : M ≤ 2^(64+h)) :
     ∀ (old : OddBank 2 B) (a : Bank), j+(2+3)*n*(bits B+1) ≤ a.size →
     ∀ (x y z : ℕ),
       let ans := serve o N 3 M (Q*C) l u d r scratch old j a
-      reply N M w j a ans ∧ ans.2 + paid n 3 B ≤ charge n M 3 Q C j l r (save n 3 (Q*C)) ∧
+      reply N M w j a ans ∧ ans.2 + paid n 3 B ≤ StoredPhysical.charge n M 3 Q C j l r (save n 3 (Q*C)) ∧
         bill PrimeTable.direct B o N 3 x y z ≤ reserve n (Arena.entries N) (depth o) 3 1 B (Q*C) x y z := by
   let k := 64+h
   let n := 3*2^k

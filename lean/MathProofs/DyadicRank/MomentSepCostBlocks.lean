@@ -7,7 +7,6 @@ noncomputable section
 namespace DyadicRank.MomentSep
 open Finset
 open MomentJoint (Universal)
-open MomentTrace (rows)
 open MomentTwin (Undirected)
 open Route (Input)
 open Sieve.Pinned (Rows)
@@ -20,12 +19,12 @@ def Groups (N : Input n) (S : Finset (Fin n)) (f : Fin n → Bool) (b : Bool) (k
         y ∈ active S f b ∧ g y = g x ∧ t y ≠ t x
 
 theorem group_rows (hg : Groups N S f b k d) :
-    (rows (erase N S) (active S f b) univ).card ≤ k*d := by
+    (MomentTrace.rows (erase N S) (active S f b) univ).card ≤ k*d := by
   obtain ⟨g,t,hk,he⟩ := hg
   let X := active S f b
   let P := (X.image g) ×ˢ (univ : Finset (Fin d))
   let R := fun z : Fin n × Fin d => X.filter fun y => g y = z.1 ∧ t y ≠ z.2
-  have hr : rows (erase N S) X univ ⊆ P.image R := by
+  have hr : MomentTrace.rows (erase N S) X univ ⊆ P.image R := by
     intro Y hY
     obtain ⟨x,hx,rfl⟩ := mem_image.mp hY
     refine mem_image.mpr ⟨(g x,t x),mem_product.mpr

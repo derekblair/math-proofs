@@ -6,20 +6,20 @@ local charge and the frame's common costs. The equality records the
 unused columns of the old, wider decoder separately. -/
 noncomputable section
 namespace DyadicRank.StoredBias
-open Radix.Joint (Frame decode)
+open Radix.Joint (Frame)
 open Arena (Word)
 variable {I W : Type} {h k B : ℕ}
 
 theorem slot_spec (s : Frame I W) (i : I) (hb : B < 2^h) (hk : h+1 ≤ k)
-    (hx : (s.slots i).value < 2^k) (hz : |(decode k B s i).1| ≤ (B : ℤ)) :
+    (hx : (s.slots i).value < 2^k) (hz : |(Radix.Joint.decode k B s i).1| ≤ (B : ℤ)) :
     let a := s.slots i
     let u := encode h (invert h B).1 a.value
-    u.1 = Cache.bias h (decode k B s i).1 ∧
-      a.columns + u.2 + (k-(h+1)) = (decode k B s i).2 := by
+    u.1 = Cache.bias h (Radix.Joint.decode k B s i).1 ∧
+      a.columns + u.2 + (k-(h+1)) = (Radix.Joint.decode k B s i).2 := by
   have hl : B < 2^k := hb.trans_le (Nat.pow_le_pow_right (by decide) (by omega))
-  have he : decode k B s i =
+  have he : Radix.Joint.decode k B s i =
       (((s.slots i).value : ℤ)-B,(s.slots i).columns+k) := by
-    simp only [decode,Wide.finish_spec k B _ hx hl]
+    simp only [Radix.Joint.decode,Wide.finish_spec k B _ hx hl]
   rw [he] at hz
   have hy : (s.slots i).value ≤ 2*B := by
     have hu : ((s.slots i).value : ℤ)-B ≤ (B : ℤ) := (abs_le.mp hz).2

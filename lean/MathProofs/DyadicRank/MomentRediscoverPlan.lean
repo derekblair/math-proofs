@@ -5,7 +5,7 @@ keeps the row and column counts meaningful even for asymmetric masks. -/
 noncomputable section
 namespace DyadicRank.MomentRediscover
 open Batch (bits)
-open MomentTwin (canonical discover)
+open MomentTwin (canonical)
 open MomentLocal (reduced)
 open MomentChoice (jobs)
 open MomentFusion (score labels)
@@ -13,16 +13,16 @@ open Sieve.Pinned (Rows)
 open Route (Input)
 variable {n p : ℕ}
 
-def panel (G : Input n) := (discover G).1.plan G
+def panel (G : Input n) := (MomentTwin.discover G).1.plan G
 
 theorem sound (G : Input n) : (panel G).Sound G :=
   MomentTwin.Maps.sound (N := G) (D := fun _ => false) (MomentTwin.canonical_valid G)
 
 theorem volume (G : Input n) : (panel G).volume = (canonical G).volume :=
-  (discover G).1.volume_eq G
+  (MomentTwin.discover G).1.volume_eq G
 
 def prefer (N G : Input n) (v : ℕ) :=
-  decide ((discover G).1.volume ≤ min (labels N).1.volume v)
+  decide ((MomentTwin.discover G).1.volume ≤ min (labels N).1.volume v)
 
 theorem prefer_iff (o : Order (Fin n)) (N G : Input n) (p : ℕ) :
     prefer N G (score o G p) = true ↔

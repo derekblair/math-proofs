@@ -8,13 +8,12 @@ namespace DyadicRank.MomentShelter
 open Finset
 open MomentIsland (part)
 open MomentLocal (letters mass root)
-open MomentTrace (rows)
 open Route (Input)
 variable {n : ℕ}
 
 theorem trace_part (N : Input n) (f : Fin n → Bool) (b : Bool)
-    {s t u : Finset (Fin n)} (hu : u ∈ rows (part N f b) s t) :
-    u = ∅ ∨ u ∈ rows N s t := by
+    {s t u : Finset (Fin n)} (hu : u ∈ MomentTrace.rows (part N f b) s t) :
+    u = ∅ ∨ u ∈ MomentTrace.rows N s t := by
   obtain ⟨x,hx,rfl⟩ := mem_image.mp hu
   by_cases he : f x = b
   · exact Or.inr (mem_image.mpr ⟨x,hx,by rw [part,ite_eq_left he]⟩)

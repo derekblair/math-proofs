@@ -8,7 +8,7 @@ open Arena (Word)
 open Batch (bits)
 open Cache.Slots (transfer)
 open Radix.PrimeTape (retreat)
-open Tape.Ram (Store addrBits decodeFrame fetchFrame framePort expand pop drain)
+open Tape.Ram (Store addrBits decodeFrame fetchFrame framePort pop drain)
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank)
 variable {I : Type} [Fintype I] {A k n b : ℕ} {d : Bank} {m : Store I b}
 
@@ -37,7 +37,7 @@ def lower (I : Type) [Fintype I] (q A k n : ℕ) (d : Bank) :
       | none => (r,e.2+1+t.2)
       | some f =>
         let a := addrBits I
-        let y := pop q r (expand f)
+        let y := pop q r (Tape.Ram.expand f)
         let z := lower I q A k n d fuel j y.1
         (z.1,z.2+(y.2+(6*transfer a b+framePort b a (bits n)+e.2+1))+t.2)
 
@@ -60,7 +60,7 @@ theorem lower_spec (h : Image k n d m) (ha : stop k n (stride b (addrBits I)) < 
         simp only [lower,drain,he,ht,hf,Nat.succ_mul fuel]
         exact ⟨by trivial,Nat.add_le_add_left (hc.trans (Nat.le_add_left _ _)) _⟩
       | some f =>
-        obtain ⟨hr,hu⟩ := ih j (pop q r (expand f)).1
+        obtain ⟨hr,hu⟩ := ih j (pop q r (Tape.Ram.expand f)).1
         simp only [lower,drain,he,ht,hf,Nat.succ_mul fuel]
         exact ⟨hr,by omega⟩
 

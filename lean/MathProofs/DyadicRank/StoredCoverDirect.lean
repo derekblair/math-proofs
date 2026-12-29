@@ -5,7 +5,7 @@ restricted list and the full masked plan have identical weights
 at every role and vertex. The argument works over any coefficient ring. -/
 namespace DyadicRank.StoredCover
 open Finset Tape.Formula
-open MomentTwin (Maps Plan rows)
+open MomentTwin (Maps Plan)
 open StoredQuot (inputs extend)
 open StoredJet (Site)
 open Sieve.Pinned.Discovery (injectList_spec)
@@ -24,17 +24,17 @@ theorem direct_value (P : Plan n) (C : Maps n) (v : Site n p → R) (i j : Fin n
   cases k using Fin.cases with
   | zero =>
     by_cases h : C.left a = i
-    · simp [masked,directRows,rows,endpoint,Plan.first,hl,h,hx a h,value,extend]
-    · simp [masked,directRows,rows,endpoint,Plan.first,hl,h,value]
+    · simp [masked,directRows,MomentTwin.rows,endpoint,Plan.first,hl,h,hx a h,value,extend]
+    · simp [masked,directRows,MomentTwin.rows,endpoint,Plan.first,hl,h,value]
   | succ k =>
     cases k using Fin.cases with
     | zero =>
       by_cases h : C.right a = j
-      · simp [masked,directRows,rows,endpoint,Plan.last,hr,h,hy a h,value,extend]
-      · simp [masked,directRows,rows,endpoint,Plan.last,hr,h,value]
+      · simp [masked,directRows,MomentTwin.rows,endpoint,Plan.last,hr,h,hy a h,value,extend]
+      · simp [masked,directRows,MomentTwin.rows,endpoint,Plan.last,hr,h,value]
     | succ k =>
       by_cases h : a ∈ s <;>
-        simp only [masked,directRows,rows,Fin.cons_succ,Plan.mid,Bool.and_eq_true,
+        simp only [masked,directRows,MomentTwin.rows,Fin.cons_succ,Plan.mid,Bool.and_eq_true,
           ← ha a,h,mem_univ,ite_true,ite_false,inputs,value,Int.cast_zero] <;> rfl
 
 end DyadicRank.StoredCover

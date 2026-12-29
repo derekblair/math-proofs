@@ -9,7 +9,7 @@ open Finset
 open MomentDensity (units request)
 open MomentIsland (Closed part)
 open MomentLocal (quota)
-open MomentTrace (VC rows)
+open MomentTrace (VC)
 open MomentTrial (Colour)
 open MomentTwin (Undirected)
 open MomentWire (Cells)
@@ -33,7 +33,7 @@ theorem covered (hn : ∀ x, x ∉ N x) (hm : 1 ≤ M) (hw : ∀ j, small M (w j
 theorem two_ranks (hn : ∀ x, x ∉ N x) (hm : 1 ≤ M) (hw : ∀ j, small M (w j))
     (hr : 1 ≤ r) (hp : 3 ≤ p) (hu : Undirected N) (hc : Closed N f)
     (hl : ∀ x, f x = false → (cut (Sparse.host N) (N x).toFinset univ).rank ≤ r)
-    (hv : ∀ x, f x = false → VC (rows N (N x).toFinset univ) 1)
+    (hv : ∀ x, f x = false → VC (MomentTrace.rows N (N x).toFinset univ) 1)
     (hs : bounded (Sparse.host (part N f true)) l (depth o) o.vertices)
     (ha : MomentShelter.factor (2^l-1) p ≤ MomentGrid.rankScale r p) (s : Cells) :
     Priced o N M w s (6*quota n (Arena.entries N) r p) ∧

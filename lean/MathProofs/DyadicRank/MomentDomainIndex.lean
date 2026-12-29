@@ -9,7 +9,7 @@ open Batch (bits)
 open Cache.Slots (transfer)
 open Cache.Slots.Deferred.Direct (sendProfile)
 open MomentTicket (Ticket tickets)
-open MomentTwin (Plan Pair rows Bank start maskRate)
+open MomentTwin (Plan Pair Bank start maskRate)
 open Tape.Formula Tape.Ram Sieve.Pinned
 variable {n p b : ℕ}
 
@@ -17,7 +17,7 @@ def vertices (A : Finset (Ticket n)) (t : Pair n) :=
   (A.filter fun z => z.1 = t).image Prod.snd
 
 def segment (P : Plan n) (A : Finset (Ticket n)) (p : ℕ) (t : Pair n) :=
-  inject (vertices A t) (p+2) (rows (P.first p t) (P.last p t) (P.mid p t))
+  inject (vertices A t) (p+2) (MomentTwin.rows (P.first p t) (P.last p t) (P.mid p t))
 
 def execute (P : Plan n) (A : Finset (Ticket n)) (p q : ℕ)
     (x : Role p × Fin n → ℕ) (m : Bank n p b) :=

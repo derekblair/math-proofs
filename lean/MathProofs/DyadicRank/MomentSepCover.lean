@@ -3,7 +3,6 @@ import MathProofs.DyadicRank.MomentSepPaths
 /-! Both sides keep the entire internal list on the separator.
 An entry outside that intersection belongs to exactly one side. -/
 namespace DyadicRank.MomentSep
-open Arena (entries)
 open Route (Input)
 variable {n : ℕ} {N : Input n} {S : Finset (Fin n)} {f : Flag n}
 
@@ -29,17 +28,17 @@ theorem row_lengths (x : Fin n) (xs : List (Fin n))
         cases a : f x <;> simp [hx,hy,← he,a] at ht ⊢ <;> omega
 
 theorem sides (hc : Closed N S f) :
-    entries (side N S f false) + entries (side N S f true) = entries N + entries (confined N S) := by
-  unfold entries
+    Arena.entries (side N S f false) + Arena.entries (side N S f true) = Arena.entries N + Arena.entries (confined N S) := by
+  unfold Arena.entries
   rw [← Finset.sum_add_distrib,← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun x _ => row_lengths x (N x) (hc x)
 
 def repeats (N : Input n) (S : Finset (Fin n)) :=
-  6*(n+1)+entries N+3*entries (star N S)+2*entries (confined N S)
+  6*(n+1)+Arena.entries N+3*Arena.entries (star N S)+2*Arena.entries (confined N S)
 
 theorem seven_base (hc : Closed N S f) :
-    7*(n+1)+3*entries (star N S)+2*entries (side N S f false)+2*entries (side N S f true) =
-      (n+1+entries N)+repeats N S := by
+    7*(n+1)+3*Arena.entries (star N S)+2*Arena.entries (side N S f false)+2*Arena.entries (side N S f true) =
+      (n+1+Arena.entries N)+repeats N S := by
   have h := sides hc
   unfold repeats
   omega

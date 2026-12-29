@@ -9,17 +9,16 @@ open Finset
 open Cache.Slots.Deferred.Direct (arcCount arcCount_le)
 open MomentDensity (degree)
 open MomentDuo (batchSize)
-open MomentTrace (rows)
 open MomentTwin (Undirected)
 open Route (Input)
 variable {n d : ℕ} {N : Input n} {u : Fin n} {f : Fin n → Bool}
 
 def Light (N : Input n) (u : Fin n) (d : ℕ) :=
-  ∀ x, x ≠ u → (rows N (N x).toFinset univ).card ≤ d
+  ∀ x, x ≠ u → (MomentTrace.rows N (N x).toFinset univ).card ≤ d
 
 theorem exception (hu : Undirected N) (hn : ∀ x, x ∉ N x) (u : Fin n) :
     batchSize N u ≤ 3*(degree N u)^2 := by
-  have hh : (rows N (N u).toFinset univ).card ≤ degree N u := card_image_le
+  have hh : (MomentTrace.rows N (N u).toFinset univ).card ≤ degree N u := card_image_le
   exact (MomentDensity.local_bound hu hn hh).trans_eq (by ring)
 
 theorem records (hu : Undirected N) (hn : ∀ x, x ∉ N x) (hl : Light N u d) :

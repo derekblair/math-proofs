@@ -8,15 +8,15 @@ open Finset Tape.Formula
 open MomentTwin (Maps)
 open Route (Input)
 open Sieve.Pinned (coefficient)
-open Sieve.Pinned.Discovery (prepare expand keys keys_bound ids)
+open Sieve.Pinned.Discovery (prepare keys keys_bound ids)
 variable {n : ℕ}
 
 theorem jobs_size (N : Input n) (C : Maps n) (p : ℕ) (x : Fin n) :
     let b := (prepare N).1
     let c := (restrict N C.right).1
     ((jobs p b c x).map fun f => f.size+1).sum ≤
-      2*(expand (keys c) (keys b x)).length * coefficient p := by
-  let es := expand (keys (restrict N C.right).1) (keys (prepare N).1 x)
+      2*(Sieve.Pinned.Discovery.expand (keys c) (keys b x)).length * coefficient p := by
+  let es := Sieve.Pinned.Discovery.expand (keys (restrict N C.right).1) (keys (prepare N).1 x)
   simp only [jobs,List.map_map,Function.comp_def]
   rw [← List.sum_toFinset _ (touch N C.right x).1]
   refine le_trans ?_ (Nat.mul_le_mul_right (coefficient p) (payload_mass x es))

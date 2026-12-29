@@ -9,7 +9,7 @@ open Finset
 open MomentIsland (Closed)
 open MomentLink (name)
 open MomentScatter (total)
-open MomentTrace (rows VC)
+open MomentTrace (VC)
 open MomentTrial (Colour)
 open MomentTwin (Undirected)
 open Route (Input)
@@ -34,12 +34,12 @@ theorem square_tail (r : ℕ)
 theorem exceptions (hn : ∀ x, x ∉ N x) (hu : Undirected N) (hc : Closed N f)
     (hr : ∀ x, f x = false → x ∉ X → r < degree N x →
       (cut (Sparse.host N) (N x).toFinset univ).rank ≤ r)
-    (hv : ∀ x, f x = false → x ∉ X → r < degree N x → VC (rows N (N x).toFinset univ) 1)
+    (hv : ∀ x, f x = false → x ∉ X → r < degree N x → VC (MomentTrace.rows N (N x).toFinset univ) 1)
     (ht : Average N f t (extraRows N X r)) : Eligible N (r+t) f := by
   refine average (u := fun x => r + extraRows N X r x) hn hu hc ?_ ?_
   · intro x hx
-    have hd : (rows N (N x).toFinset univ).card ≤ degree N x := by
-      unfold rows degree
+    have hd : (MomentTrace.rows N (N x).toFinset univ).card ≤ degree N x := by
+      unfold MomentTrace.rows degree
       exact card_image_le
     by_cases he : x ∈ X
     · rw [extraRows,ite_eq_left he]

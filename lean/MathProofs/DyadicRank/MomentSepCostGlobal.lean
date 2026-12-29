@@ -7,7 +7,6 @@ noncomputable section
 namespace DyadicRank.MomentSep
 open Finset
 open MomentJoint (Universal)
-open MomentTrace (rows)
 open MomentTwin (Undirected augment canonical canonical_valid)
 open Route (Input)
 open Sieve.Pinned (Rows)
@@ -20,7 +19,7 @@ theorem side_rows (hu : Undirected N) (hh : ∀ x ∈ S, Universal N x) (hc : Cl
     (b : Bool) (x : Fin n) :
     (augment (side N S f b) (diagonal S) x).toFinset ∈
       insert ∅ (insert (covered S f b)
-        ((rows (erase N S) (active S f b) univ).image fun R => S ∪ R)) := by
+        ((MomentTrace.rows (erase N S) (active S f b) univ).image fun R => S ∪ R)) := by
   by_cases hx : x ∈ S
   · rw [hub_row hh hx]
     exact mem_insert_of_mem (mem_insert_self _ _)
@@ -36,10 +35,10 @@ theorem side_rows (hu : Undirected N) (hh : ∀ x ∈ S, Universal N x) (hc : Cl
 
 theorem side_volume (hu : Undirected N) (hn : ∀ x, x ∉ N x)
     (hh : ∀ x ∈ S, Universal N x) (hc : Closed N S f)
-    (hr : (rows (erase N S) (active S f b) univ).card ≤ k) :
+    (hr : (MomentTrace.rows (erase N S) (active S f b) univ).card ≤ k) :
     (MomentFusion.plan (side N S f b)).volume ≤ (k+2)^2*(n+1) := by
   let A := insert ∅ (insert (covered S f b)
-    ((rows (erase N S) (active S f b) univ).image fun R => S ∪ R))
+    ((MomentTrace.rows (erase N S) (active S f b) univ).image fun R => S ∪ R))
   let B := augment (side N S f b) (diagonal S)
   have ha : A.card ≤ k+2 := (card_insert_le _ _).trans
     (Nat.succ_le_succ ((card_insert_le _ _).trans (Nat.succ_le_succ (card_image_le.trans hr))))
@@ -57,7 +56,7 @@ theorem side_volume (hu : Undirected N) (hn : ∀ x, x ∉ N x)
 
 theorem global_units (hu : Undirected N) (hn : ∀ x, x ∉ N x)
     (hh : ∀ x ∈ S, Universal N x) (hc : Closed N S f)
-    (hr : (rows (erase N S) (active S f b) univ).card ≤ k)
+    (hr : (MomentTrace.rows (erase N S) (active S f b) univ).card ≤ k)
     (o : Order (Fin n)) (M : ℕ) (w : Rows n p) :
     MomentFive.units o (side N S f b) M w ≤ n+1+Arena.entries N+(k+2)^2*(n+1) := by
   rw [MomentScout.units_eq]

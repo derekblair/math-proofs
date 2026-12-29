@@ -5,7 +5,7 @@ parameter, determines the multiplier used by the comparison. -/
 noncomputable section
 namespace DyadicRank.MomentDensity
 open Batch (bits)
-open MomentTrial (Stage Runs Bid Colour best charge loop bill)
+open MomentTrial (Stage Runs Bid Colour best loop bill)
 open MomentWire (answerBits)
 open Route (Input)
 open Sieve Sieve.Pinned
@@ -36,7 +36,7 @@ theorem agrees (N : Input n) (cost : Colour n → ℕ) {k : ℕ} (hk : k ≤ bit
     rw [best,best,ih (by omega),choices_eq N (by omega : k ≤ bits n)] <;> rfl
 
 def winner (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) :=
-  best (charge o N M w) (slate N) (bits n+1)
+  best (MomentTrial.charge o N M w) (slate N) (bits n+1)
 
 def select (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) : Stage (Bid n) :=
   MomentTrial.bind (MomentLink.deliver N) fun g =>

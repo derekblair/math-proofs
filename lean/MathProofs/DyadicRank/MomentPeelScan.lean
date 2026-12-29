@@ -8,12 +8,11 @@ noncomputable section
 namespace DyadicRank.MomentPeel
 open MomentWire (Cells)
 open MomentReuse (Keeps)
-open MomentTwin (discover)
 open Route (Input)
 variable {n : ℕ}
 
 def scan (N : Input n) (s : Cells) : Pass (Fin n → Bool) :=
-  let a := transfer (fun x => MomentTicket.field ((discover N).1.left x)) s
+  let a := transfer (fun x => MomentTicket.field ((MomentTwin.discover N).1.left x)) s
   let b := switches (flags N a.1) a.2.1
   let c := switches (select N b.1) b.2.1
   (c.1,c.2.1,a.2.2+b.2.2+c.2.2)

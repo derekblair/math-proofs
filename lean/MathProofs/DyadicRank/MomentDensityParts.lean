@@ -7,7 +7,6 @@ noncomputable section
 namespace DyadicRank.MomentDensity
 open Finset
 open MomentIsland (Closed)
-open MomentTrace (rows)
 open MomentTrial (Colour)
 open MomentTwin (Undirected)
 open Route (Input)
@@ -18,11 +17,11 @@ def Parts (N : Input n) (f : Colour n) (d : ℕ) :=
     ∀ x, f x = false → ∀ y, y ∈ N x ↔ g y = g x ∧ t y ≠ t x
 
 theorem part_rows (hc : Closed N f) (hp : Parts N f d) (x : Fin n) (hx : f x = false) :
-    (rows N (N x).toFinset univ).card ≤ d := by
+    (MomentTrace.rows N (N x).toFinset univ).card ≤ d := by
   obtain ⟨g,t,he⟩ := hp
   let A := univ.erase (t x)
   let B := fun i : Fin (d+1) => univ.filter fun z => g z = g x ∧ t z ≠ i
-  have hs : rows N (N x).toFinset univ ⊆ A.image B := by
+  have hs : MomentTrace.rows N (N x).toFinset univ ⊆ A.image B := by
     intro X hX
     obtain ⟨y,hy,rfl⟩ := mem_image.mp hX
     have hm := List.mem_toFinset.mp hy

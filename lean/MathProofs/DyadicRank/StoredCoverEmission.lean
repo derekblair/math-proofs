@@ -9,7 +9,7 @@ open Finset Batch
 open Route (Input)
 open MomentTwin (transposePrice)
 open StoredQuot (restrict labels reps expansion binFee bin_bound panelPrice restrict_bound rowRate)
-open Sieve.Pinned.Discovery (prepare prepare_cost keys expand walkRate testRate)
+open Sieve.Pinned.Discovery (prepare prepare_cost keys walkRate testRate)
 variable {n U : ℕ}
 
 theorem entries (N : Input n) : Arena.entries (loops N) = Arena.entries N + n := by
@@ -24,7 +24,7 @@ def emission (N : Input n) (p : ℕ) :=
   let C := labels B
   let b := prepare B
   let c := restrict B C.right
-  let m := ∑ x ∈ (reps C.left).toFinset, (expand (keys c.1) (keys b.1 x)).length
+  let m := ∑ x ∈ (reps C.left).toFinset, (Sieve.Pinned.Discovery.expand (keys c.1) (keys b.1 x)).length
   binFee C.left + binFee C.right + b.2 + c.2 +
     (n+1+Arena.entries B)*rowRate n + m*stepRate n p +
     (generate N p).code.length*treeRate n

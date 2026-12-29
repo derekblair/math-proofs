@@ -7,12 +7,12 @@ open Finset Tape.Formula
 open Route (Input)
 open MomentTwin (Maps)
 open StoredJet (Site)
-open StoredQuot (middle weight extend piece piece_value row_value empty_middle)
+open StoredQuot (weight extend piece piece_value row_value empty_middle)
 variable {n p : ℕ} {N : Input n} {C : Maps n} {R : Type} [CommRing R] {i j : Fin n}
 
 theorem separate_cell (h : C.Valid (loops N)) (hd : j ∉ loops N i) (v : Site n p → R) :
     cell N C v i j =
-      weight v false C.left i * weight v true C.right j * middle v (common (loops N) i j) := by
+      weight v false C.left i * weight v true C.right j * StoredQuot.middle v (common (loops N) i j) := by
   unfold cell weight
   rw [sum_mul,sum_mul]
   refine sum_congr rfl fun x hx => ?_

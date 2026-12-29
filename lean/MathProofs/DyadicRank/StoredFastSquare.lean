@@ -6,7 +6,7 @@ is paid for above the original input pool. -/
 noncomputable section
 namespace DyadicRank.StoredFast
 open Finset
-open StoredCut (Pool RingAt Can pool)
+open StoredCut (Pool RingAt Can)
 open scoped Classical
 variable {I : Type} {q b : ℕ}
 
@@ -48,7 +48,7 @@ theorem build4 (I : Type) (hq : q ≤ 2^b) (ho : (16 : ZMod q) ≠ 0) (m : ℕ) 
   | zero => exact basis4 I q b
   | succ m ih =>
     intro U A B ha hb
-    obtain ⟨W,hw,hs⟩ := pool U (range 48) (fun r V => Ready4 V (child4 m A B r))
+    obtain ⟨W,hw,hs⟩ := StoredCut.pool U (range 48) (fun r V => Ready4 V (child4 m A B r))
       (fun _ => childFee b m) (fun _ _ _ hu h => h.mono hu)
       (fun r _ => buildChild4 hq m ih U A B ha hb r)
     rw [sum_const,card_range,Nat.nsmul_eq_mul] at hw

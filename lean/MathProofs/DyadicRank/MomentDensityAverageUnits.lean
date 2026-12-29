@@ -10,7 +10,7 @@ open Finset
 open MomentIsland (Closed part)
 open MomentLocal (quota)
 open MomentPeel (Cover)
-open MomentTrace (rows VC)
+open MomentTrace (VC)
 open MomentTrial (Colour)
 open MomentTwin (Undirected)
 open Route (Input)
@@ -33,7 +33,7 @@ theorem covered_units (M : ℕ) (w : Rows n p) (hr : 1 ≤ r) (hp : 3 ≤ p)
 theorem average_units {R D : Fin n → ℕ} (M : ℕ) (w : Rows n p) (hr : 1 ≤ r) (hp : 3 ≤ p)
     (hn : ∀ x, x ∉ N x) (hu : Undirected N) (hf : Closed N f)
     (hl : ∀ x, f x = false → (cut (Sparse.host N) (N x).toFinset univ).rank ≤ R x)
-    (hv : ∀ x, f x = false → VC (rows N (N x).toFinset univ) (D x))
+    (hv : ∀ x, f x = false → VC (MomentTrace.rows N (N x).toFinset univ) (D x))
     (hs : Average N f d (clipped N R D)) (hd : 1 ≤ d) (hc : d ≤ c*r)
     (ht : Cover (part N f true) (2+p) 6 (depth o) o.vertices a)
     (ha : a ≤ b*quota n (Arena.entries N) r p) :
@@ -44,7 +44,7 @@ theorem exception_units {X : Finset (Fin n)} (M : ℕ) (w : Rows n p) (hr : 1 �
     (hn : ∀ x, x ∉ N x) (hu : Undirected N) (hf : Closed N f)
     (hl : ∀ x, f x = false → x ∉ X → r < degree N x →
       (cut (Sparse.host N) (N x).toFinset univ).rank ≤ r)
-    (hv : ∀ x, f x = false → x ∉ X → r < degree N x → VC (rows N (N x).toFinset univ) 1)
+    (hv : ∀ x, f x = false → x ∉ X → r < degree N x → VC (MomentTrace.rows N (N x).toFinset univ) 1)
     (hs : Average N f t (extraRows N X r)) (hc : r+t ≤ c*r)
     (ht : Cover (part N f true) (2+p) 6 (depth o) o.vertices a)
     (ha : a ≤ b*quota n (Arena.entries N) r p) :

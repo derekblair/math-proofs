@@ -8,7 +8,7 @@ namespace DyadicRank.StoredQuot
 open Finset Batch
 open Route (Input)
 open MomentTwin (Maps transpose transposePrice transpose_bound)
-open Sieve.Pinned.Discovery (prepare prepare_cost keys expand walkRate testRate)
+open Sieve.Pinned.Discovery (prepare prepare_cost keys walkRate testRate)
 variable {n U : ℕ}
 
 def binFee (f : Fin n → Fin n) := (transpose (fun x => [f x])).2
@@ -24,7 +24,7 @@ def emitFee (N : Input n) (p : ℕ) :=
   let C := labels N
   let b := prepare N
   let c := restrict N C.right
-  let m := ∑ x ∈ (reps C.left).toFinset, (expand (keys c.1) (keys b.1 x)).length
+  let m := ∑ x ∈ (reps C.left).toFinset, (Sieve.Pinned.Discovery.expand (keys c.1) (keys b.1 x)).length
   binFee C.left + binFee C.right + b.2 + c.2 +
     (n+1+Arena.entries N)*rowRate n + m*(walkRate n+testRate n p) +
     5*(generate N p).code.length

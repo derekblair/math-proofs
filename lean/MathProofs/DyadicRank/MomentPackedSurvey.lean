@@ -10,7 +10,7 @@ open Batch (bits)
 open MomentIsland (part)
 open MomentLocal (reduced)
 open MomentScout (read score minimum_eq front_le moves_le rate)
-open MomentTrial (Runs base survey Colour quotePair charge checkBid)
+open MomentTrial (Runs base survey Colour quotePair checkBid)
 open Route (Input)
 open Sieve Sieve.Pinned
 variable {n p M : ℕ}
@@ -34,9 +34,9 @@ theorem read_room (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
 
 theorem quote_room (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
     (w : Rows n p) (hw : ∀ j, small M (w j)) (f : Colour n) :
-    Runs (room n p) (quotePair o N M w f) (charge o N M w f) (2*survey N M p) := by
+    Runs (room n p) (quotePair o N M w f) (MomentTrial.charge o N M w f) (2*survey N M p) := by
   have he := MomentIsland.entries N f
-  rw [quotePair,charge]
+  rw [quotePair,MomentTrial.charge]
   split
   · refine Runs.raise (c := survey (part N f false) M p + (survey (part N f true) M p + 0)) ?_ ?_
     · apply Runs.next (read_room o _ (MomentIsland.loopless hn f false) w hw)
@@ -49,7 +49,7 @@ theorem quote_room (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
 
 theorem check_room (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
     (w : Rows n p) (hw : ∀ j, small M (w j)) (f : Colour n) :
-    Runs (room n p) (checkBid o N M w f) (f,charge o N M w f)
+    Runs (room n p) (checkBid o N M w f) (f,MomentTrial.charge o N M w f)
       (6*n+(2*survey N M p+0)) := by
   unfold checkBid
   apply Runs.next (MomentTrial.switches f (show n ≤ room n p from Nat.le_mul_of_pos_right _ (Nat.succ_pos _)))

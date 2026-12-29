@@ -8,7 +8,7 @@ open Route (Input Panel)
 open StoredQuot (reps restrict restrict_spec)
 open Sieve.Pinned (sources)
 open Sieve.Pinned.Discovery (Indexed images keys prepare keys_spec mem_keys
-  expand expand_nodup mem_expand)
+  expand_nodup mem_expand)
 variable {n : ℕ}
 
 def common (N : Input n) (x y : Fin n) := (N x).toFinset ∩ sources N y
@@ -17,7 +17,7 @@ theorem mem_common (N : Input n) (x y a : Fin n) :
     a ∈ common N x y ↔ a ∈ N x ∧ y ∈ N a := by
   simp [common,sources]
 
-def bucket (b c : Panel n) (x : Fin n) := group (expand (keys c) (keys b x))
+def bucket (b c : Panel n) (x : Fin n) := group (Sieve.Pinned.Discovery.expand (keys c) (keys b x))
 
 theorem bucket_spec' (N : Input n) (f : Fin n → Fin n) (x y : Fin n) :
     let u := bucket (prepare N).1 (restrict N f).1 x

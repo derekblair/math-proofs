@@ -7,7 +7,7 @@ noncomputable section
 namespace DyadicRank.MomentPacked
 open Batch (bits)
 open MomentDensity (slate)
-open MomentTrial (Stage Runs Bid bind charge checkBid best bill choose compete one)
+open MomentTrial (Stage Runs Bid bind checkBid best bill choose compete one)
 open MomentWire (Cells)
 open MomentReuse (Keeps)
 open Route (Input)
@@ -20,9 +20,9 @@ def duel (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p)
 
 theorem duel_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
     (w : Rows n p) (hw : ∀ j, small M (w j)) (j : ℕ) :
-    let a := best (charge o N M w) (slate N) j
+    let a := best (MomentTrial.charge o N M w) (slate N) j
     let f := slate N j
-    Runs (room n p) (duel o N M w a f) (choose a (f,charge o N M w f)) (one N M p) := by
+    Runs (room n p) (duel o N M w a f) (choose a (f,MomentTrial.charge o N M w f)) (one N M p) := by
   dsimp only [duel,one]
   apply Runs.next (check_room o N hn w hw (slate N j))
   apply MomentTrial.compete_spec
@@ -41,7 +41,7 @@ theorem loop_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
     (hr : Ready (room n p) N s.toArray) (hs : room n p ≤ s.length)
     (j : ℕ) (hj : j ≤ bits n+1) :
     let v := loop o N M w j s
-    v.1 = best (charge o N M w) (slate N) j ∧ Keeps (room n p) s v.2.1 ∧
+    v.1 = best (MomentTrial.charge o N M w) (slate N) j ∧ Keeps (room n p) s v.2.1 ∧
       v.2.2 ≤ bill N M p j := by
   induction j with
   | zero =>

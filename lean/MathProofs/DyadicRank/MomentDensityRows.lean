@@ -7,9 +7,8 @@ namespace DyadicRank.MomentDensity
 open Finset
 open MomentDuo (batchSize)
 open MomentIsland (Closed)
-open MomentTicket (incoming outgoing)
+open MomentTicket (incoming)
 open MomentFusion (plan)
-open MomentTrace (rows)
 open MomentTrial (Colour)
 open MomentTwin (Undirected)
 open Route (Input)
@@ -17,16 +16,16 @@ open Sieve.Pinned (sources)
 variable {n d : ℕ} {N : Input n} {f : Colour n} {a : Fin n}
 
 theorem local_bound (hu : Undirected N) (hn : ∀ x, x ∉ N x)
-    (hr : (rows N (N a).toFinset univ).card ≤ d) :
+    (hr : (MomentTrace.rows N (N a).toFinset univ).card ≤ d) :
     batchSize N a ≤ 3*d*degree N a := by
-  have hm (x : Fin n) (hx : x ∈ N a) : (N x).toFinset ∈ rows N (N a).toFinset univ :=
+  have hm (x : Fin n) (hx : x ∈ N a) : (N x).toFinset ∈ MomentTrace.rows N (N a).toFinset univ :=
     mem_image.mpr ⟨x,List.mem_toFinset.mpr hx,by rw [inter_univ]⟩
   obtain ⟨hl,ht⟩ := MomentTicket.mixed_counts (D := fun _ => false) hu hn
     (MomentTwin.canonical_valid N) a
   have hi : (incoming (plan N) N a).card ≤ d :=
     hl.trans ((MomentTicket.incoming_le (N := N) (a := a)
       (fun x hx => hm x ((hu x a).mp hx))).trans hr)
-  have ho : (outgoing (plan N) N a).card ≤ d := by
+  have ho : (MomentTicket.outgoing (plan N) N a).card ≤ d := by
     refine ht.trans ((MomentTicket.outgoing_le (N := N) (a := a) ?_).trans hr)
     intro y hy
     rw [hu.column]
@@ -46,7 +45,7 @@ theorem pointwise (hc : Closed N f)
   rw [← MomentLink.respects hc x,(mem_filter.mp hx).2,hi]
 
 theorem light (hu : Undirected N) (hn : ∀ x, x ∉ N x) (hc : Closed N f)
-    (hr : ∀ x, f x = false → (rows N (N x).toFinset univ).card ≤ d) : Eligible N d f :=
+    (hr : ∀ x, f x = false → (MomentTrace.rows N (N x).toFinset univ).card ≤ d) : Eligible N d f :=
   pointwise hc (fun x hx => local_bound hu hn (hr x hx))
 
 theorem blocks (hu : Undirected N) (hn : ∀ x, x ∉ N x)

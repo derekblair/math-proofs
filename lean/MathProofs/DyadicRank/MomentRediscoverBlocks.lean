@@ -5,7 +5,7 @@ meeting at a column coincide. No pair of columns can be shattered. -/
 noncomputable section
 namespace DyadicRank.MomentRediscover
 open Finset
-open MomentTrace (rows VC)
+open MomentTrace (VC)
 open MomentTwin (Undirected)
 open Route (Input)
 variable {n : ℕ} {N : Input n} {L T : Finset (Fin n)}
@@ -25,8 +25,8 @@ theorem Blocks.vc {F : Finset (Finset (Fin n))} (h : Blocks F) : VC F 1 := by
   rw [he,ey] at hix
   exact mem_singleton.mp hix
 
-theorem Blocks.transpose (hu : Undirected N) (h : Blocks (rows N L T)) :
-    Blocks (rows N T L) := by
+theorem Blocks.transpose (hu : Undirected N) (h : Blocks (MomentTrace.rows N L T)) :
+    Blocks (MomentTrace.rows N T L) := by
   intro X hx Y hy a ha hb
   obtain ⟨x,hx,rfl⟩ := mem_image.mp hx
   obtain ⟨y,hy,rfl⟩ := mem_image.mp hy

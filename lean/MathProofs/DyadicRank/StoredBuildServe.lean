@@ -6,7 +6,7 @@ noncomputable section
 namespace DyadicRank.StoredBuild
 open Batch (bits)
 open StoredFast (oddBits oddWide OddBank)
-open StoredPhysical (changing changing_good save charge paid)
+open StoredPhysical (changing changing_good save paid)
 open StoredTraffic (Image)
 open StoredCover (reply)
 open Sieve.Pinned (Rows)
@@ -31,7 +31,7 @@ theorem serve_spec (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
     (ha : j+(2+p)*n*(bits (WordSieve.bound n M p)+1) ≤ a.size) (x y z : ℕ) :
     let B := WordSieve.bound n M p
     let ans := serve o N p M (Q*C) l u d r scratch old j a
-    reply N M w j a ans ∧ ans.2 + paid n p B ≤ charge n M p Q C j l r (save n p (Q*C)) ∧
+    reply N M w j a ans ∧ ans.2 + paid n p B ≤ StoredPhysical.charge n M p Q C j l r (save n p (Q*C)) ∧
       bill PrimeTable.direct B o N p x y z ≤
         reserve n (Arena.entries N) (depth o) p ρ B (Q*C) x y z := by
   let B := WordSieve.bound n M p

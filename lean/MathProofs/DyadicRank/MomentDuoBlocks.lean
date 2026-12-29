@@ -11,7 +11,7 @@ open Finset
 open MomentIsland (Closed side)
 open MomentRediscover (Blocks)
 open MomentTwin (Undirected)
-open MomentTrace (rows degree)
+open MomentTrace (degree)
 open MomentShelter (factor)
 open MomentLocal (reduced)
 open Route (Input)
@@ -19,12 +19,12 @@ open Sieve.Pinned
 variable {n p d z : ℕ} {N : Input n} {o : Order (Fin n)}
 
 def Separate (o : Order (Fin n)) (N : Input n) (d : ℕ) : Prop :=
-  Closed N (side o) ∧ Undirected N ∧ Blocks (rows N (left o.vertices).toFinset univ) ∧
+  Closed N (side o) ∧ Undirected N ∧ Blocks (MomentTrace.rows N (left o.vertices).toFinset univ) ∧
     bounded (Sparse.host N) d (depth o - 1) (right o.vertices)
 
 theorem left_units (hn : ∀ x, x ∉ N x) (h : Separate o N d) (M : ℕ) (w : Rows n p) :
     MomentFive.units o (half o N false) M w ≤ 2*n+1+3*Arena.entries (half o N false) := by
-  have hb : Blocks (rows (half o N false) univ univ) := by
+  have hb : Blocks (MomentTrace.rows (half o N false) univ univ) := by
     apply MomentIsland.blocks (N := N) (f := side o) (b := false)
     rw [MomentIsland.side_rows]
     exact h.2.2.1

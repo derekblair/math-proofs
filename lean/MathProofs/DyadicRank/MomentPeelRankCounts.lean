@@ -12,7 +12,6 @@ open Finset
 open MomentIsland (part Closed)
 open MomentFive (units)
 open MomentRediscover (Blocks)
-open MomentTrace (rows)
 open MomentTwin (Undirected)
 open Route (Input)
 open Sieve.Pinned (Rows)
@@ -39,7 +38,7 @@ theorem residual_units (o : Order (Fin n)) (M : ℕ) (w : Rows n p)
 
 theorem competitive (o : Order (Fin n)) (M : ℕ) (w : Rows n p)
     (hn : ∀ x, x ∉ N x) (hu : Undirected N) (hc : Closed N f)
-    (hb : Blocks (rows (part N f false) univ univ)) (hfg : ∀ x, f x = true → g x = true) :
+    (hb : Blocks (MomentTrace.rows (part N f false) univ univ)) (hfg : ∀ x, f x = true → g x = true) :
     units o (part N f false) M w + units o (part N f true) M w ≤
       units o (part N g false) M w + units o (part N g true) M w +
         n + 2*Arena.entries (part N f false) := by

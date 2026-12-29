@@ -8,7 +8,7 @@ noncomputable section
 namespace DyadicRank.MomentRediscover
 open Finset
 open MomentPrune (Masks prune keep_iff mem_prune)
-open MomentTransfer (expand row_mem)
+open MomentTransfer (row_mem)
 open MomentTwin (Undirected canonical canonical_valid canonical_left canonical_right)
 open Route (Input)
 open Sieve.Pinned (sources)
@@ -50,7 +50,7 @@ def Visible (N G : Input n) (A : Finset (Finset (Fin n))) :=
     ∃ t, (G x).toFinset ⊆ t ∧ (N x).toFinset ∩ t ∈ A
 
 theorem visible_mem {s : Masks n} (h : Visible N (prune s N) A) (x : Fin n) :
-    (prune s N x).toFinset ∈ expand s A := by
+    (prune s N x).toFinset ∈ MomentTransfer.expand s A := by
   rcases h x with he|⟨t,ht,hu⟩
   · rw [he]
     exact mem_insert_self _ _

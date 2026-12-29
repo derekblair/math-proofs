@@ -6,16 +6,15 @@ needs to be counted only once across the two orientations. -/
 noncomputable section
 namespace DyadicRank.MomentRediscover
 open Finset
-open MomentTrace (rows)
 open MomentTwin (Undirected)
 open MomentObstruction (alphabet)
 open Route (Input)
 variable {n r : ℕ} {N : Input n} {L T : Finset (Fin n)}
 
-theorem Blocks.minor (h : Blocks (rows N L T)) :
-    ((rows N L T).erase ∅).card ≤ (cut (Sparse.host N) L T).rank := by
-  let F := (rows N L T).erase ∅
-  have hm (i : ↥F) : i.val ∈ rows N L T := (mem_erase.mp i.property).2
+theorem Blocks.minor (h : Blocks (MomentTrace.rows N L T)) :
+    ((MomentTrace.rows N L T).erase ∅).card ≤ (cut (Sparse.host N) L T).rank := by
+  let F := (MomentTrace.rows N L T).erase ∅
+  have hm (i : ↥F) : i.val ∈ MomentTrace.rows N L T := (mem_erase.mp i.property).2
   have hx (i : ↥F) : ∃ x ∈ L, (N x).toFinset ∩ T = i.val := mem_image.mp (hm i)
   have hy (i : ↥F) : ∃ y, y ∈ i.val := nonempty_iff_ne_empty.mpr (mem_erase.mp i.property).1
   let x (i : ↥F) := (hx i).choose
@@ -46,11 +45,11 @@ theorem Blocks.minor (h : Blocks (rows N L T)) :
   rw [hid,Matrix.rank_one,Fintype.card_coe] at hr
   exact hr
 
-theorem Blocks.alphabet_le (hu : Undirected N) (h : Blocks (rows N L T))
+theorem Blocks.alphabet_le (hu : Undirected N) (h : Blocks (MomentTrace.rows N L T))
     (hl : (cut (Sparse.host N) L T).rank ≤ r) (hb : (cut (Sparse.host N) T L).rank ≤ r) :
     (alphabet N L T).card ≤ 2*r+1 := by
-  let X := (rows N L T).erase ∅
-  let Y := (rows N T L).erase ∅
+  let X := (MomentTrace.rows N L T).erase ∅
+  let Y := (MomentTrace.rows N T L).erase ∅
   have hx : X.card ≤ r := h.minor.trans hl
   have hy : Y.card ≤ r := (Blocks.transpose hu h).minor.trans hb
   have hs : alphabet N L T ⊆ insert ∅ (X ∪ Y) := by

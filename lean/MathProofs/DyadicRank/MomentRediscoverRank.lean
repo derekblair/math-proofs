@@ -9,7 +9,7 @@ open Batch (bits)
 open MomentLocal (quota quota_base reduced)
 open MomentWire (Cells)
 open MomentTwin (Undirected)
-open MomentTrace (rows VC)
+open MomentTrace (VC)
 open Route (Input)
 open Sieve Sieve.Pinned
 variable {n p r M c v : ℕ} {N : Input n} {w : Rows n p} {o : Order (Fin n)}
@@ -45,7 +45,7 @@ theorem fast (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hm : 1 ≤ M) (hw : �
     (hr : 1 ≤ r) (hp : 3 ≤ p) (hv : 10*v + p/2 ≤ 5*p)
     (hu : Undirected N) (ha : Across (reduced N M w) L T)
     (hl : (cut (Sparse.host N) L T).rank ≤ r) (hb : (cut (Sparse.host N) T L).rank ≤ r)
-    (hx : VC (rows N L T) v) (hy : VC (rows N T L) v) (s : Cells) :
+    (hx : VC (MomentTrace.rows N L T) v) (hy : VC (MomentTrace.rows N T L) v) (s : Cells) :
     Priced o N M w s r (2+coefficient v) :=
   of_units hn hm hw hp (open_units o hr hp (cut_price (Arena.entries N) hr hv
     (s := MomentPrune.selected N M w) hu ha hl hb hx hy)) s
@@ -53,7 +53,7 @@ theorem fast (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hm : 1 ≤ M) (hw : �
 theorem blocks (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hm : 1 ≤ M) (hw : ∀ j, small M (w j))
     (hr : 1 ≤ r) (hp : 3 ≤ p) (hu : Undirected N) (ha : Across (reduced N M w) L T)
     (hl : (cut (Sparse.host N) L T).rank ≤ r) (hb : (cut (Sparse.host N) T L).rank ≤ r)
-    (hx : Blocks (rows N L T)) (s : Cells) :
+    (hx : Blocks (MomentTrace.rows N L T)) (s : Cells) :
     Priced o N M w s r 51 := by
   have he : (MomentObstruction.alphabet N L T).card ≤ 2*r^1+1 := by
     rw [pow_one]
@@ -70,7 +70,7 @@ theorem covered (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hm : 1 ≤ M) (hw :
     (hb : Covers (MomentPrune.prune (reverseMasks (MomentPrune.selected N M w)) N) D)
     (R V : Region n → ℕ)
     (hR : ∀ a ∈ D, (cut (Sparse.host N) a.1 a.2).rank ≤ R a)
-    (hV : ∀ a ∈ D, VC (rows N a.1 a.2) (V a))
+    (hV : ∀ a ∈ D, VC (MomentTrace.rows N a.1 a.2) (V a))
     (hs : (∑ a ∈ D, MomentTrace.bound (R a) (V a)) ≤ c*r^v) (s : Cells) :
     Priced o N M w s r (2+(3*c+1)^2) :=
   of_units hn hm hw hp (open_units o hr hp (cover_price (Arena.entries N) hr hv

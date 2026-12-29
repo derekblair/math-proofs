@@ -6,12 +6,12 @@ order. Neither pair-incidence nor a local power sum is assumed. -/
 noncomputable section
 namespace DyadicRank.StoredFast
 open Finset
-open StoredCut (rows stretch price grow row_bound multiplier)
+open StoredCut (stretch price grow row_bound multiplier)
 open MomentGrid (rankScale)
 open MomentLocal (quota)
 variable {n p r : ℕ}
 
-def factor (d p b : ℕ) := rows d p b + stretch d p*rate p b
+def factor (d p b : ℕ) := StoredCut.rows d p b + stretch d p*rate p b
 def coefficient (d p b : ℕ) := (factor d p b+1)*multiplier p+2
 
 theorem row_room (n e : ℕ) (hr : 1 ≤ r) (hp : 3 ≤ p) :

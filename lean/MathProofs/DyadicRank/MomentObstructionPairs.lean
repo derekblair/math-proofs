@@ -5,7 +5,6 @@ each column on either side occurs as a singleton report. -/
 noncomputable section
 namespace DyadicRank.MomentObstruction
 open Finset
-open MomentTrace (rows)
 variable {V : Type} [DecidableEq V] [Fintype V] {s t : Finset V}
 
 structure Paired (f : V → V) (s t : Finset V) : Prop where
@@ -42,7 +41,7 @@ def links (f : V → V) (x : V) := [f x]
 
 omit [Fintype V] in
 theorem singleton_row {f : V → V} {x : V} (hx : x ∈ s) (hy : f x ∈ t) :
-    {f x} ∈ rows (links f) s t := by
+    {f x} ∈ MomentTrace.rows (links f) s t := by
   refine mem_image.mpr ⟨x,hx,?_⟩
   rw [show (links f x).toFinset = {f x} by simp [links]]
   exact inter_eq_left.mpr (singleton_subset_iff.mpr hy)
@@ -59,7 +58,7 @@ theorem alphabet_size {f : V → V} (hu : s ∪ t = univ) (hf : Paired f s t) :
     have hm : x ∈ g x := mem_singleton_self x
     rw [he] at hm
     exact notMem_empty x hm
-  have hs : univ.image g ⊆ rows (links f) s t ∪ rows (links f) t s := by
+  have hs : univ.image g ⊆ MomentTrace.rows (links f) s t ∪ MomentTrace.rows (links f) t s := by
     intro z hz'
     obtain ⟨x,_,rfl⟩ := mem_image.mp hz'
     change ({x} : Finset V) ∈ _

@@ -9,7 +9,7 @@ open Arena (Word)
 open Batch (bits)
 open Cache.Slots (transfer)
 open Radix.PrimeTape (retreat)
-open Tape.Ram (addrBits framePort expand)
+open Tape.Ram (addrBits framePort)
 open StoredBatch.Packed (port stop frame)
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank Window)
 variable {I : Type} [Fintype I] {k A b : ℕ} {d : Bank} {r : Array (Word b)}
@@ -27,7 +27,7 @@ def lower (I : Type) [Fintype I] (A k b q B l n : ℕ) (a : Bank) :
       | none => (d,e.2+1+t.2)
       | some f =>
         let w := addrBits I
-        let y := pop A k b q d (expand f)
+        let y := pop A k b q d (Tape.Ram.expand f)
         let z := lower I A k b q B l n a fuel j y.1
         (z.1,z.2+(y.2+(6*transfer w b+framePort b w (bits n)+e.2+1))+t.2)
 
@@ -51,7 +51,7 @@ theorem lower_spec (h : Image I k d r) (ha : stop k (Fintype.card I) b < 2^A)
         simp only [lower,StoredBatch.Packed.lower,he,hf]
         exact ⟨h,Window.refl _ _ _,Nat.le_add_right _ _⟩
       | some f =>
-        obtain ⟨hi,hw,hc⟩ := pop_spec h ha q (expand f)
+        obtain ⟨hi,hw,hc⟩ := pop_spec h ha q (Tape.Ram.expand f)
         obtain ⟨hx,hy,ht⟩ := ih (i := j) hi
         simp only [lower,StoredBatch.Packed.lower,he,hf,Nat.succ_mul fuel]
         exact ⟨hx,hw.trans hy,by omega⟩

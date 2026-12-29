@@ -8,7 +8,7 @@ namespace DyadicRank.StoredBuild
 open Batch (bits)
 open MomentLocal (quota quota_base)
 open StoredFast (oddBits oddWide OddBank)
-open StoredPhysical (changing changing_good save charge paid)
+open StoredPhysical (changing changing_good save paid)
 open StoredJet (Family)
 open StoredTraffic (Image)
 open StoredCover (reply)
@@ -35,7 +35,7 @@ theorem complete_spec (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
     ∀ (old : OddBank 2 B) (a : Bank), j+(2+p)*n*(bits B+1) ≤ a.size →
       let P := complete o N b F
       let ans := StoredTraffic.odd B r scratch (changing b M (Q*C) P l u) d old j a
-      reply N M w j a ans ∧ ans.2 + paid n p B ≤ charge n M p Q C j l r (save n p (Q*C)) := by
+      reply N M w j a ans ∧ ans.2 + paid n p B ≤ StoredPhysical.charge n M p Q C j l r (save n p (Q*C)) := by
   let B := WordSieve.bound n M p
   let b := oddBits 2 B
   let Q := quota n (Arena.entries N) ρ p

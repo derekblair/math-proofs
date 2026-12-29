@@ -6,7 +6,6 @@ noncomputable section
 namespace DyadicRank.MomentShelter
 open Finset Matrix Sparse
 open MomentTag (incoming selected tag distinguish)
-open MomentTrace (rows)
 variable {V : Type} [DecidableEq V] [Fintype V]
 
 theorem detects_zero {I : Type} [DecidableEq I] [Fintype I]
@@ -26,7 +25,7 @@ theorem detects_zero {I : Type} [DecidableEq I] [Fintype I]
   simpa only [binary,of_apply,ite_eq_left hx,mul_one] using hm
 
 theorem tag_ne (N : V → List V) (s t : Finset V) {u : Finset V}
-    (h : u ∈ (rows N s t).erase ∅) : tag N s t u ≠ ∅ := by
+    (h : u ∈ (MomentTrace.rows N s t).erase ∅) : tag N s t u ≠ ∅ := by
   obtain ⟨hn,hu⟩ := mem_erase.mp h
   obtain ⟨x,hx,rfl⟩ := mem_image.mp hu
   obtain ⟨y,hy⟩ := nonempty_iff_ne_empty.mpr hn
@@ -41,7 +40,7 @@ theorem tag_ne (N : V → List V) (s t : Finset V) {u : Finset V}
   exact notMem_empty _ ht
 
 theorem nonblank_le (N : V → List V) (s t : Finset V) {r : ℕ}
-    (hr : (cut (host N) s t).rank ≤ r) : ((rows N s t).erase ∅).card ≤ 2^r-1 := by
+    (hr : (cut (host N) s t).rank ≤ r) : ((MomentTrace.rows N s t).erase ∅).card ≤ 2^r-1 := by
   calc
     _ ≤ ((selected N s t).powerset.erase ∅).card := by
       refine card_le_card_of_injOn (tag N s t) ?_ ?_

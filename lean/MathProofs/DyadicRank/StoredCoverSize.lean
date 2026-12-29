@@ -7,15 +7,15 @@ open Finset Tape.Formula Tape.Ram
 open StoredQuot (reps reps_spec restrict reduce_rows expansion labels count)
 open MomentTwin (Maps)
 open Route (Input)
-open Sieve.Pinned.Discovery (prepare keys expand)
+open Sieve.Pinned.Discovery (prepare keys)
 variable {n : ℕ}
 
 theorem jobs_size (B : Input n) (C : Maps n) (p : ℕ) (x : Fin n) :
     let b := (prepare B).1
     let c := (restrict B C.right).1
     ((jobs C p b c x).map fun f => f.size+1).sum ≤
-      2*(expand (keys c) (keys b x)).length * factor p := by
-  let es := expand (keys (restrict B C.right).1) (keys (prepare B).1 x)
+      2*(Sieve.Pinned.Discovery.expand (keys c) (keys b x)).length * factor p := by
+  let es := Sieve.Pinned.Discovery.expand (keys (restrict B C.right).1) (keys (prepare B).1 x)
   simp only [jobs,List.map_map,Function.comp_def]
   rw [← List.sum_toFinset _ (touch B C.right x).1]
   refine le_trans ?_ (Nat.mul_le_mul_right (factor p) (payload_mass es))

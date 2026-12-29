@@ -9,7 +9,7 @@ namespace DyadicRank.StoredBuild
 open Batch (bits)
 open MomentLocal (quota)
 open StoredFast (oddBits oddWide OddBank)
-open StoredPhysical (Valid charge paid save)
+open StoredPhysical (Valid paid save)
 open StoredTraffic (Image)
 open StoredCover (reply)
 open Sieve.Pinned (Rows)
@@ -53,7 +53,7 @@ theorem reverse_arc_delivery (c : ℕ) (hp : 3 ≤ p) (hm : p ≤ m) (hc : 13*c 
     let C := coefficient (depth o) p (oddBits 2 B)
     let z := delivery o N p 1 M (Q*C) l u d r scratch old j a
     Missed N p (c*Q) ∧ reply N M w j a z ∧
-      z.2 + paid (3*m) p B ≤ charge (3*m) M p Q C j l r (save (3*m) p (Q*C)) ∧
+      z.2 + paid (3*m) p B ≤ StoredPhysical.charge (3*m) M p Q C j l r (save (3*m) p (Q*C)) ∧
       Scheduled PrimeTable.direct B o N p 1 :=
   ⟨(reverse_arc c hp hm hc).2.2.1,rank_one_delivery (natural (3*m)) loopless w hM hw hi
     hp (rank_one _) d hd r scratch hs old a ha⟩

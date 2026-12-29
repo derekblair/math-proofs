@@ -5,7 +5,7 @@ depth. Only the sum of segment fees uses the smaller local sizes. -/
 noncomputable section
 namespace DyadicRank.MomentDomain
 open Finset Tape.Formula Tape.Ram Sieve.Pinned Cache.Slots
-open MomentTwin (Plan Pair Bank rows workRate)
+open MomentTwin (Plan Pair Bank workRate)
 open MomentTicket (jobs support)
 open Route (Input)
 variable {n b q : ℕ}
@@ -13,7 +13,7 @@ variable {n b q : ℕ}
 theorem dimensions (P : Plan n) (N : Input n) (p : ℕ) (t : Pair n) :
     (part P N p t).peak ≤ 3*(p+2) ∧
       (part P N p t).size ≤ ((support P N t).card+1)*factor (p+2) 2 := by
-  let f := rows (P.first p t) (P.last p t) (P.mid p t)
+  let f := MomentTwin.rows (P.first p t) (P.last p t) (P.mid p t)
   have hp := peak_inject (support P N t) (p+2) 0 f (fun i a => (P.row_bound p t i a).1)
   rw [Nat.zero_add] at hp
   exact ⟨hp,size_inject (support P N t) (p+2) 2 f (fun i a => (P.row_bound p t i a).2)⟩

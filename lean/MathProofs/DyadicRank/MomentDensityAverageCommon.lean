@@ -9,13 +9,13 @@ namespace DyadicRank.MomentDensity
 open Finset
 open Sparse (host listing)
 open MomentTag (selected incoming)
-open MomentTrace (rows VC bound)
+open MomentTrace (VC bound)
 variable {V : Type} [DecidableEq V] [Fintype V]
 variable {N : V → List V} {s t : Finset V} {a : V} {r v : ℕ}
 
 theorem common_columns (hs : s.Nonempty) (ha : a ∈ t) (h : ∀ x ∈ s, a ∈ N x) :
     ∃ U : Finset V, U.card+1 ≤ (cut (host N) s t).rank ∧
-      ((rows N s t).image fun z => U ∩ z).card = (rows N s t).card := by
+      ((MomentTrace.rows N s t).image fun z => U ∩ z).card = (MomentTrace.rows N s t).card := by
   let i : t := ⟨a,ha⟩
   have inside (x : V) (hx : x ∈ s) : x ∈ incoming N s t i :=
     mem_filter.mpr ⟨hx,h x hx⟩
@@ -47,18 +47,18 @@ theorem common_columns (hs : s.Nonempty) (ha : a ∈ t) (h : ∀ x ∈ s, a ∈ 
     · simp [hz]
 
 theorem common_bound (ha : a ∈ t) (h : ∀ x ∈ s, a ∈ N x)
-    (hr : (cut (host N) s t).rank ≤ r) (hv : VC (rows N s t) v) :
-    (rows N s t).card ≤ bound (r-1) v := by
+    (hr : (cut (host N) s t).rank ≤ r) (hv : VC (MomentTrace.rows N s t) v) :
+    (MomentTrace.rows N s t).card ≤ bound (r-1) v := by
   by_cases hs : s.Nonempty
   · obtain ⟨U,hu,he⟩ := common_columns hs ha h
     rw [← he]
     exact MomentTrace.image_bound _ _ (by omega) hv
   · rw [not_nonempty_iff_eq_empty.mp hs]
-    simp [rows]
+    simp [MomentTrace.rows]
 
 theorem common_linear (ha : a ∈ t) (h : ∀ x ∈ s, a ∈ N x)
-    (hr : (cut (host N) s t).rank ≤ r) (hv : VC (rows N s t) 1) :
-    (rows N s t).card ≤ r := by
+    (hr : (cut (host N) s t).rank ≤ r) (hv : VC (MomentTrace.rows N s t) 1) :
+    (MomentTrace.rows N s t).card ≤ r := by
   by_cases hs : s.Nonempty
   · obtain ⟨U,hu,he⟩ := common_columns hs ha h
     rw [← he]
@@ -67,6 +67,6 @@ theorem common_linear (ha : a ∈ t) (h : ∀ x ∈ s, a ∈ N x)
     rw [pow_one]
     exact hu.trans hr
   · rw [not_nonempty_iff_eq_empty.mp hs]
-    simp [rows]
+    simp [MomentTrace.rows]
 
 end DyadicRank.MomentDensity

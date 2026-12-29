@@ -5,7 +5,6 @@ fixed middle across a cut, only traces containing that middle matter. -/
 noncomputable section
 namespace DyadicRank.MomentTicket
 open Finset
-open MomentTrace (rows)
 open Route (Input)
 variable {n c q : ℕ} {N : Input n} {L T : Finset (Fin n)} {a : Fin n}
 
@@ -16,11 +15,11 @@ def extensions (N : Input n) (L T X : Finset (Fin n)) :=
   (L.image fun x => (N x).toFinset).filter fun Y => Y ∩ T = X
 
 def Few (N : Input n) (c : ℕ) (L T : Finset (Fin n)) :=
-  ∀ X ∈ rows N L T, X.Nonempty → (extensions N L T X).card ≤ c
+  ∀ X ∈ MomentTrace.rows N L T, X.Nonempty → (extensions N L T X).card ≤ c
 
-theorem across (hc : Few N c L T) (hq : (rows N L T).card ≤ q) (ha : a ∈ T) :
+theorem across (hc : Few N c L T) (hq : (MomentTrace.rows N L T).card ≤ q) (ha : a ∈ T) :
     (incident N L a).card ≤ q*c := by
-  let F := (rows N L T).filter fun X => a ∈ X
+  let F := (MomentTrace.rows N L T).filter fun X => a ∈ X
   have hs : incident N L a ⊆ F.biUnion (extensions N L T) := by
     intro Y hY
     obtain ⟨x,hx,rfl⟩ := mem_image.mp hY
@@ -49,8 +48,8 @@ theorem incident_union (N : Input n) (L T : Finset (Fin n)) (a : Fin n) :
     · exact ⟨x,⟨Or.inr hx,ha⟩,he⟩
 
 theorem incident_full (hu : MomentTwin.Undirected N) (a : Fin n) :
-    rows N (N a).toFinset univ = incident N univ a := by
+    MomentTrace.rows N (N a).toFinset univ = incident N univ a := by
   have he : (univ.filter fun x => a ∈ N x) = (N a).toFinset := hu.column a
-  simp only [incident,he,rows,inter_univ]
+  simp only [incident,he,MomentTrace.rows,inter_univ]
 
 end DyadicRank.MomentTicket

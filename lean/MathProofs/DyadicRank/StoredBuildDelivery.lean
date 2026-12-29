@@ -8,7 +8,7 @@ noncomputable section
 namespace DyadicRank.StoredBuild
 open Batch (bits)
 open StoredFast (oddBits oddWide OddBank)
-open StoredPhysical (changing changing_good save charge paid)
+open StoredPhysical (changing changing_good save paid)
 open StoredTraffic (Image)
 open StoredCover (reply)
 open Sieve.Pinned (Rows)
@@ -35,7 +35,7 @@ theorem delivery_spec (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
     (ha : j+(2+p)*n*(bits (WordSieve.bound n M p)+1) ≤ a.size) :
     let B := WordSieve.bound n M p
     let z := delivery o N p ρ M (Q*C) l u d r scratch old j a
-    reply N M w j a z ∧ z.2 + paid n p B ≤ charge n M p Q C j l r (save n p (Q*C)) ∧
+    reply N M w j a z ∧ z.2 + paid n p B ≤ StoredPhysical.charge n M p Q C j l r (save n p (Q*C)) ∧
       Scheduled PrimeTable.direct B o N p ρ := by
   let B := WordSieve.bound n M p
   let b := oddBits 2 B

@@ -6,7 +6,7 @@ with the two counts on the survivors, without listing any jobs. -/
 noncomputable section
 namespace DyadicRank.MomentFusion
 open Batch (bits)
-open MomentTwin (mixed augment discover candidate mark surveys canonical)
+open MomentTwin (mixed augment candidate mark surveys canonical)
 open MomentChoice (jobs measure)
 open MomentLocal (reduced)
 open Route (Input)
@@ -16,7 +16,7 @@ variable {n p M : ℕ}
 def labels (N : Input n) :=
   let c := candidate N true
   let a := mark N c.1.left
-  let d := discover (augment N a.1)
+  let d := MomentTwin.discover (augment N a.1)
   (d.1,c.2+d.2+a.2)
 
 def plan (N : Input n) := (labels N).1.plan (augment N (mixed N))

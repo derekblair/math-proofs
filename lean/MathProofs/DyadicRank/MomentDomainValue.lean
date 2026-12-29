@@ -6,14 +6,14 @@ One middle image suffices to witness both endpoints. -/
 noncomputable section
 namespace DyadicRank.MomentDomain
 open Finset Tape.Formula Sieve.Pinned
-open MomentTwin (Plan Pair rows)
+open MomentTwin (Plan Pair)
 open MomentTicket (jobs support witness)
 open Route (Input)
 open scoped Classical
 variable {n p : ℕ} {R : Type} [CommRing R] {P : Plan n} {N : Input n}
 
 def part (P : Plan n) (N : Input n) (p : ℕ) (t : Pair n) :=
-  inject (support P N t) (p+2) (rows (P.first p t) (P.last p t) (P.mid p t))
+  inject (support P N t) (p+2) (MomentTwin.rows (P.first p t) (P.last p t) (P.mid p t))
 
 def piece (P : Plan n) (N : Input n) (z : Role p × Fin n → R) (t : Pair n)
     (x y : Fin n) (f : Fin p → Fin n) :=

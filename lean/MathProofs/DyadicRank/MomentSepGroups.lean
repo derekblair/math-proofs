@@ -6,7 +6,6 @@ separator. Padded isolates in the separator have empty rows. -/
 noncomputable section
 namespace DyadicRank.MomentSep
 open Finset
-open MomentTrace (rows)
 open MomentTwin (Undirected)
 open Route (Input)
 variable {n k d : ℕ} {N : Input n} {S : Finset (Fin n)} {f : Flag n}
@@ -17,15 +16,15 @@ theorem erased_symm (hu : Undirected N) (S : Finset (Fin n)) : Undirected (erase
   rw [hu x y,@and_comm (x ∉ S) (y ∉ S)]
 
 theorem group_local (hg : Groups N S f false k (d+1)) (x : Fin n) (hx : f x = false) :
-    (rows (erase N S) (erase N S x).toFinset univ).card ≤ d := by
+    (MomentTrace.rows (erase N S) (erase N S x).toFinset univ).card ≤ d := by
   by_cases hs : x ∈ S
   · have h : erase N S x = [] := by simp [MomentSep.erase,hs]
-    simp [h,rows]
+    simp [h,MomentTrace.rows]
   have ha : x ∈ active S f false := mem_filter.mpr ⟨mem_univ _,hs,hx⟩
   obtain ⟨g,t,_,he⟩ := hg
   let A := univ.erase (t x)
   let B := fun i : Fin (d+1) => (active S f false).filter fun z => g z = g x ∧ t z ≠ i
-  have ht : rows (erase N S) (erase N S x).toFinset univ ⊆ A.image B := by
+  have ht : MomentTrace.rows (erase N S) (erase N S x).toFinset univ ⊆ A.image B := by
     intro X hX
     obtain ⟨y,hy,rfl⟩ := mem_image.mp hX
     obtain ⟨hm,hl,hv⟩ := (he x ha y).mp (List.mem_toFinset.mp hy)

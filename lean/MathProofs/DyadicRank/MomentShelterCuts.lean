@@ -7,7 +7,7 @@ contains one blank shared between both directions. -/
 noncomputable section
 namespace DyadicRank.MomentShelter
 open Finset
-open MomentTrace (Width onCuts rows)
+open MomentTrace (Width onCuts)
 open MomentLocal (letters)
 open Route (Input)
 variable {n q d r : ℕ} {N : Input n} {vs : List (Fin n)}
@@ -41,6 +41,6 @@ theorem merged (A B : Finset (Finset (Fin n))) (ha : (A.erase ∅).card ≤ q)
 
 theorem letters_le (h : Active N q (d+1) vs) : letters N vs ≤ 2*q+1 := by
   rw [Active,onCuts] at h
-  exact merged (rows N _ _) (rows N _ _) h.1 h.2.1
+  exact merged (MomentTrace.rows N _ _) (MomentTrace.rows N _ _) h.1 h.2.1
 
 end DyadicRank.MomentShelter

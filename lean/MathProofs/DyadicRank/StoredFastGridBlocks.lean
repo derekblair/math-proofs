@@ -6,7 +6,7 @@ The empty contracted axis reuses the same zero as the padding. -/
 noncomputable section
 namespace DyadicRank.StoredFast
 open Finset
-open StoredCut (Pool Scalar RingAt Can pool stock)
+open StoredCut (Pool Scalar RingAt Can stock)
 open scoped Classical
 variable {I K J : Type} [CommRing K] {U : Pool I} {q b d a m c : ℕ}
 
@@ -34,7 +34,7 @@ theorem gridBlocks [Fact q.Prime] (hq : q ≤ 2^b) (ho : (16 : ZMod q) ≠ 0) (U
     gridTile hq ho U hz (fun i r => A (v.1,i) (v.2.1,r))
       (fun r j => B (v.2.1,r) (v.2.2,j))
       (fun i r => ha (v.1,i) (v.2.1,r)) (fun r j => hb (v.2.1,r) (v.2.2,j))
-  obtain ⟨X,hx,hp⟩ := pool U univ P (fun _ => tileCost b d)
+  obtain ⟨X,hx,hp⟩ := StoredCut.pool U univ P (fun _ => tileCost b d)
     (fun _ _ _ hsub he i j => (he i j).mono hsub le_rfl) (fun v _ => buy v)
   simp only [sum_const,card_univ,Fintype.card_prod,Fintype.card_fin,Nat.nsmul_eq_mul] at hx
   let F := fun e : (Fin a × Fin d) × (Fin c × Fin d) => ∑ k, A e.1 k * B k e.2

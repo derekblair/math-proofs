@@ -5,14 +5,14 @@ and a comparison on every path, even if the extra candidate loses. -/
 noncomputable section
 namespace DyadicRank.MomentRediscover
 open Batch (bits)
-open MomentTwin (discover compareFee findPrice)
+open MomentTwin (compareFee findPrice)
 open Cache.Slots.Deferred.Direct (surveyPins surveyPins_spec)
 open Route (Input)
 open Sieve.Pinned.Discovery (prepare)
 variable {n z : ℕ}
 
 def extra (G : Input n) :=
-  (discover G).2 + (prepare G).2 + compareFee n (bits n)
+  (MomentTwin.discover G).2 + (prepare G).2 + compareFee n (bits n)
 
 def price (h n e : ℕ) :=
   findPrice n e h + MomentWidth.survey n e h + compareFee n h

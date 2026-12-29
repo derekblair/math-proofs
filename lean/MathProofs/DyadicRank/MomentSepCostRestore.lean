@@ -11,7 +11,6 @@ open Cache.Slots.Deferred.Direct (arcCount)
 open MomentDensity (degree)
 open MomentDuo (batchSize)
 open MomentJoint (Universal)
-open MomentTrace (rows)
 open MomentTwin (Undirected)
 open Route (Input)
 open Sieve.Pinned (Rows)
@@ -20,9 +19,9 @@ variable {n p d : ℕ} {N : Input n} {S : Finset (Fin n)} {f : Fin n → Bool} {
 theorem restored_batch (hu : Undirected N) (hn : ∀ x, x ∉ N x)
     (hh : ∀ x ∈ S, Universal N x) (hc : Closed N S f)
     (x : Fin n) (hx : x ∉ S)
-    (hr : f x = b → (rows (erase N S) (erase N S x).toFinset univ).card ≤ d) :
+    (hr : f x = b → (MomentTrace.rows (erase N S) (erase N S x).toFinset univ).card ≤ d) :
     batchSize (side N S f b) x ≤ 3*(d+1)*degree (side N S f b) x := by
-  let A := if f x = b then rows (erase N S) (erase N S x).toFinset univ else ∅
+  let A := if f x = b then MomentTrace.rows (erase N S) (erase N S x).toFinset univ else ∅
   have ha : A.card ≤ d := by
     by_cases hf : f x = b
     · unfold A
@@ -40,7 +39,7 @@ theorem restored_batch (hu : Undirected N) (hn : ∀ x, x ∉ N x)
 
 theorem restored_records (hu : Undirected N) (hn : ∀ x, x ∉ N x)
     (hh : ∀ x ∈ S, Universal N x) (hc : Closed N S f)
-    (hr : ∀ x ∉ S, f x = b → (rows (erase N S) (erase N S x).toFinset univ).card ≤ d) :
+    (hr : ∀ x ∉ S, f x = b → (MomentTrace.rows (erase N S) (erase N S x).toFinset univ).card ≤ d) :
     MomentFive.records (side N S f b) ≤
       3*(d+1)*arcCount (side N S f b) + penalty (side N S f b) S :=
   collect (side_symm hu S f b) (side_loopless hn S f b)
@@ -48,7 +47,7 @@ theorem restored_records (hu : Undirected N) (hn : ∀ x, x ∉ N x)
 
 theorem restored_units (hu : Undirected N) (hn : ∀ x, x ∉ N x)
     (hh : ∀ x ∈ S, Universal N x) (hc : Closed N S f)
-    (hr : ∀ x ∉ S, f x = b → (rows (erase N S) (erase N S x).toFinset univ).card ≤ d)
+    (hr : ∀ x ∉ S, f x = b → (MomentTrace.rows (erase N S) (erase N S x).toFinset univ).card ≤ d)
     (o : Order (Fin n)) (M : ℕ) (w : Rows n p) :
     MomentFive.units o (side N S f b) M w ≤
       n+1+Arena.entries N+(3*(d+1)*Arena.entries N+S.card*(3*n^2)) :=

@@ -11,7 +11,7 @@ open Finset
 open MomentIsland (part Closed mixed_part closed_aug)
 open MomentTwin (canonical canonical_valid canonical_left canonical_right augment mixed)
 open MomentFusion (plan)
-open MomentTicket (incoming outgoing local_image_le)
+open MomentTicket (incoming local_image_le)
 open Route (Input)
 open Sieve.Pinned (sources)
 variable {n : ℕ} {N : Input n} {f : Fin n → Bool}
@@ -25,7 +25,7 @@ theorem image_le {S T : Finset (Fin n)} (h : S ⊆ T) (g : Fin n → Fin n) :
 
 theorem local_counts (hc : Closed N f) (b : Bool) (a : Fin n) :
     (incoming (plan (part N f b)) (part N f b) a).card ≤ (incoming (plan N) N a).card ∧
-    (outgoing (plan (part N f b)) (part N f b) a).card ≤ (outgoing (plan N) N a).card := by
+    (MomentTicket.outgoing (plan (part N f b)) (part N f b) a).card ≤ (MomentTicket.outgoing (plan N) N a).card := by
   let A := augment N (mixed N)
   let B := augment (part N f b) (mixed (part N f b))
   have hv : (canonical A).Valid B := by

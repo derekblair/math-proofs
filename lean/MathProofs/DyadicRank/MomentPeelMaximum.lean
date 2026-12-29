@@ -8,20 +8,19 @@ namespace DyadicRank.MomentPeel
 open Finset
 open MomentIsland (Closed part)
 open MomentRediscover (Blocks)
-open MomentTrace (rows)
 open MomentTwin (Undirected)
 open Route (Input)
 variable {n : ℕ} {N : Input n} {f : Fin n → Bool} {x : Fin n}
 
 def Eligible (N : Input n) (f : Fin n → Bool) :=
-  Closed N f ∧ Blocks (rows (part N f false) univ univ)
+  Closed N f ∧ Blocks (MomentTrace.rows (part N f false) univ univ)
 
 theorem eligible (hu : Undirected N) : Eligible N (colour N) := ⟨closed hu,peeled hu⟩
 
 theorem uniform_of_block (hu : Undirected N) (hf : Eligible N f) (hx : f x = false) :
     Uniform N x := by
   have row (a : Fin n) (ha : a ∈ N x) :
-      (N a).toFinset ∈ rows (part N f false) univ univ := by
+      (N a).toFinset ∈ MomentTrace.rows (part N f false) univ univ := by
     have he := (hf.1 x a ha).symm.trans hx
     exact mem_image.mpr ⟨a,mem_univ _,by rw [part,ite_eq_left he,inter_univ]⟩
   intro y hy z hz

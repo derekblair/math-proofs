@@ -7,7 +7,6 @@ Only the row of the universal vertex can add a label. -/
 noncomputable section
 namespace DyadicRank.MomentJoint
 open Finset
-open MomentTrace (rows)
 open MomentTwin (Undirected)
 open Route (Input)
 variable {n d : ℕ} {N : Input n} {u x : Fin n} {f : Fin n → Bool}
@@ -25,8 +24,8 @@ theorem extend (hu : Universal N u) (hs : Undirected N) (hc : Closed N u f)
     (hx : x ≠ u) (hf : f x = false) :
     let A := puncture N u
     let P := part N u f false
-    rows P (P x).toFinset univ ⊆
-      insert (P u).toFinset ((rows A (A x).toFinset univ).image (insert u)) := by
+    MomentTrace.rows P (P x).toFinset univ ⊆
+      insert (P u).toFinset ((MomentTrace.rows A (A x).toFinset univ).image (insert u)) := by
   intro A P R hR
   obtain ⟨y,hy,rfl⟩ := mem_image.mp hR
   rw [inter_univ]
@@ -42,7 +41,7 @@ theorem extend (hu : Universal N u) (hs : Undirected N) (hc : Closed N u f)
 
 theorem light_after (hu : Universal N u) (hs : Undirected N) (hc : Closed N u f)
     (hr : ∀ x, f x = false →
-      (rows (puncture N u) (puncture N u x).toFinset univ).card ≤ d) :
+      (MomentTrace.rows (puncture N u) (puncture N u x).toFinset univ).card ≤ d) :
     Light (part N u f false) u (d+1) := by
   intro x hx
   by_cases hf : f x = false
@@ -51,6 +50,6 @@ theorem light_after (hu : Universal N u) (hs : Undirected N) (hc : Closed N u f)
   · have he : (part N u f false x).toFinset = ∅ := by
       ext y
       simp [mem_part,edge,hx,hf]
-    simp [rows,he]
+    simp [MomentTrace.rows,he]
 
 end DyadicRank.MomentJoint

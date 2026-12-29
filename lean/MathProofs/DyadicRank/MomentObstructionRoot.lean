@@ -9,7 +9,6 @@ namespace DyadicRank.MomentObstruction
 open Finset
 open Tape.Formula (gather size_gather)
 open MomentShore (colors slates build)
-open MomentTrace (rows)
 open Sieve.Pinned (Role)
 variable {I J V : Type}
 
@@ -32,7 +31,7 @@ theorem member_length {s : Finset V} {x : V} (hx : x ∈ s) (f : V → Tape.Form
 variable [DecidableEq V]
 
 def alphabet (N : V → List V) (s t : Finset V) :=
-  insert ∅ (rows N s t ∪ rows N t s)
+  insert ∅ (MomentTrace.rows N s t ∪ MomentTrace.rows N t s)
 
 variable [DecidableEq I] [Fintype I]
 
@@ -41,7 +40,7 @@ theorem full_slates (N : V → List V) (s t : Finset V) {B C : Finset I}
     (slates N s t B C).card = (alphabet N s t).card ^ Fintype.card I := by
   rw [slates,card_image_of_injective]
   · simp only [card_univ,Fintype.card_fun,Fintype.card_coe,colors,ite_eq_right (not_or.mpr ⟨hb,hc⟩),
-      alphabet,rows]
+      alphabet,MomentTrace.rows]
   · intro a b he
     funext i
     have hi : i ∈ B ∪ C := by rw [hu]; exact mem_univ _

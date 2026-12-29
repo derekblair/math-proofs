@@ -10,7 +10,7 @@ open Sieve.Pinned (allowed mem_allowed)
 open Sieve.Pinned.Discovery
 variable {n : ℕ}
 
-def bucket (b c : Panel n) (x : Fin n) := group x (expand (keys c) (keys b x))
+def bucket (b c : Panel n) (x : Fin n) := group x (Sieve.Pinned.Discovery.expand (keys c) (keys b x))
 
 theorem bucket_spec' (N : Input n) (f : Fin n → Fin n) (x y : Fin n) :
     let u := bucket (prepare N).1 (restrict N f).1 x

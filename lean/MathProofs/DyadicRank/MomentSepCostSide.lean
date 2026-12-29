@@ -9,14 +9,13 @@ open Finset
 open Cache.Slots.Deferred.Direct (arcCount arcCount_le)
 open MomentDensity (degree)
 open MomentDuo (batchSize)
-open MomentTrace (rows)
 open MomentTwin (Undirected)
 open Route (Input)
 open Sieve.Pinned (Rows)
 variable {n p d : ℕ} {N : Input n} {S : Finset (Fin n)} {f : Fin n → Bool} {b : Bool}
 
 def Light (N : Input n) (S : Finset (Fin n)) (d : ℕ) :=
-  ∀ x ∉ S, (rows N (N x).toFinset univ).card ≤ d
+  ∀ x ∉ S, (MomentTrace.rows N (N x).toFinset univ).card ≤ d
 
 def penalty (N : Input n) (S : Finset (Fin n)) := ∑ x ∈ S, 3*(degree N x)^2
 

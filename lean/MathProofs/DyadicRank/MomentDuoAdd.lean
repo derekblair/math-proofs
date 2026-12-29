@@ -7,7 +7,7 @@ noncomputable section
 namespace DyadicRank.MomentDuo
 open Finset
 open MomentIsland (part Closed sources_part)
-open MomentTicket (incoming outgoing)
+open MomentTicket (incoming)
 open MomentFusion (plan)
 open Route (Input)
 open Sieve.Pinned (sources walks)
@@ -15,8 +15,8 @@ variable {n : ℕ} {N : Input n} {f : Fin n → Bool}
 
 def batchSize (N : Input n) (a : Fin n) :=
   let P := plan N
-  (incoming P N a).card*(outgoing P N a).card +
-    (sources N a).card*(outgoing P N a).card + (N a).toFinset.card*(incoming P N a).card
+  (incoming P N a).card*(MomentTicket.outgoing P N a).card +
+    (sources N a).card*(MomentTicket.outgoing P N a).card + (N a).toFinset.card*(incoming P N a).card
 
 theorem batch_le (hc : Closed N f) (b : Bool) (a : Fin n) :
     batchSize (part N f b) a ≤ if f a = b then batchSize N a else 0 := by
@@ -27,7 +27,7 @@ theorem batch_le (hc : Closed N f) (b : Bool) (a : Fin n) :
       (Nat.mul_le_mul (card_le_card (sources_le N f b a)) hr))
       (Nat.mul_le_mul (card_le_card (targets_le N f b a)) hl)
   · have he : part N f b a = [] := by rw [part,ite_eq_right h]
-    simp [batchSize,outgoing,he]
+    simp [batchSize,MomentTicket.outgoing,he]
 
 theorem records_sum (hc : Closed N f) :
     MomentFive.records (part N f false) + MomentFive.records (part N f true) ≤

@@ -5,7 +5,7 @@ images. Missing a single middle image kills the whole product. -/
 noncomputable section
 namespace DyadicRank.MomentDomain
 open Finset Tape.Formula Sieve.Pinned
-open MomentTwin (Expr rows contribution separate_iff)
+open MomentTwin (Expr contribution separate_iff)
 open scoped Classical
 variable {n p : ℕ} {R : Type} [CommRing R]
 
@@ -21,14 +21,14 @@ theorem product (z : Role p × Fin n → R) (S : Finset (Fin n))
 
 theorem restricted (z : Role p × Fin n → R) (S : Finset (Fin n))
     (u v : Fin n → Expr n p) (w : Fin p → Fin n → Expr n p) :
-    value z (inject S (p+2) (rows u v w)) =
+    value z (inject S (p+2) (MomentTwin.rows u v w)) =
       ∑ x, ∑ y, ∑ f : Fin p → Fin n,
         if x ∈ S ∧ y ∈ S ∧ ∀ i, f i ∈ S then contribution z u v w x y f else 0 := by
   rw [value_inject,injSum,sum_tuples]
   refine sum_congr rfl fun x _ => ?_
   rw [sum_tuples]
   refine sum_congr rfl fun y _ => sum_congr rfl fun f _ => ?_
-  simp only [separate_iff,Fin.prod_univ_succ,Fin.cons_zero,Fin.cons_succ,rows,contribution]
+  simp only [separate_iff,Fin.prod_univ_succ,Fin.cons_zero,Fin.cons_succ,MomentTwin.rows,contribution]
   rw [product z S w f]
   by_cases hx : x ∈ S
   · by_cases hy : y ∈ S

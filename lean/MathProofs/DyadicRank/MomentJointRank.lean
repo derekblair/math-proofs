@@ -10,7 +10,7 @@ open MomentDensity (degree)
 open MomentGrid (rankScale)
 open MomentLocal (quota)
 open MomentShelter (factor)
-open MomentTrace (VC rows)
+open MomentTrace (VC)
 open MomentTwin (Undirected)
 open Route (Input)
 open Sieve.Pinned (Rows)
@@ -42,7 +42,7 @@ theorem ranked (hc : Closed N u f) (hu : Undirected N) (hn : ∀ x, x ∉ N x)
   exact (Nat.add_le_add (Nat.add_le_add hx (Nat.add_le_add hy hb)) hz).trans_eq (by unfold Q; ring)
 
 theorem light_rank (hr : ∀ x, x ≠ u → (cut (Sparse.host N) (N x).toFinset univ).rank ≤ r)
-    (hv : ∀ x, x ≠ u → VC (rows N (N x).toFinset univ) 1) : Light N u (r+1) := by
+    (hv : ∀ x, x ≠ u → VC (MomentTrace.rows N (N x).toFinset univ) 1) : Light N u (r+1) := by
   intro x hx
   exact ((MomentTrace.count_vc N _ _ (hr x hx) (hv x hx)).trans
     (MomentTrace.bound_le r 1)).trans_eq (pow_one _)

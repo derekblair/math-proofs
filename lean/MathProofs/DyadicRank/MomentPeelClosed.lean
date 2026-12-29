@@ -7,7 +7,6 @@ namespace DyadicRank.MomentPeel
 open Finset
 open MomentIsland (Closed part)
 open MomentRediscover (Blocks)
-open MomentTrace (rows)
 open MomentTwin (Undirected)
 open Route (Input)
 variable {n : ℕ} {N : Input n} {x y : Fin n}
@@ -33,7 +32,7 @@ theorem closed (hu : Undirected N) : Closed N (colour N) := by
   cases colour N x <;> cases colour N y <;> simp
 
 theorem peeled (hu : Undirected N) :
-    Blocks (rows (part N (colour N) false) univ univ) := by
+    Blocks (MomentTrace.rows (part N (colour N) false) univ univ) := by
   apply MomentIsland.blocks
   intro X hx Y hy a ha hb
   obtain ⟨x,hx,rfl⟩ := mem_image.mp hx

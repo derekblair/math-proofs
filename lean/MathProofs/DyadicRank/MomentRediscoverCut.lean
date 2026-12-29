@@ -6,7 +6,7 @@ noncomputable section
 namespace DyadicRank.MomentRediscover
 open Finset
 open MomentObstruction (alphabet)
-open MomentTrace (rows VC count_vc bound_le)
+open MomentTrace (VC count_vc bound_le)
 open MomentPrune (Masks prune)
 open MomentTwin (Undirected)
 open Route (Input)
@@ -34,7 +34,7 @@ theorem Across.incoming {s : Masks n} (h : Across (prune s N) L T) (hu : Undirec
   · exact ⟨L,hy,mem_insert_of_mem (mem_union_right _ (mem_image_of_mem _ hx))⟩
 
 theorem cut_count (hr : 1 ≤ r) (hl : (cut (Sparse.host N) L T).rank ≤ r)
-    (hv : VC (rows N L T) v) : (rows N L T).card ≤ 2^v*r^v := by
+    (hv : VC (MomentTrace.rows N L T) v) : (MomentTrace.rows N L T).card ≤ 2^v*r^v := by
   refine ((count_vc N L T hl hv).trans (bound_le r v)).trans ?_
   rw [← mul_pow]
   exact Nat.pow_le_pow_left (by omega) _
@@ -44,7 +44,7 @@ def coefficient (v : ℕ) := (3*(2^v+2^v)+1)^2
 theorem cut_price (e : ℕ) (hr : 1 ≤ r) (hv : 10*v + p/2 ≤ 5*p)
     {s : Masks n} (h : Undirected N) (ha : Across (prune s N) L T)
     (hl : (cut (Sparse.host N) L T).rank ≤ r) (hb : (cut (Sparse.host N) T L).rank ≤ r)
-    (hx : VC (rows N L T) v) (hy : VC (rows N T L) v) :
+    (hx : VC (MomentTrace.rows N L T) v) (hy : VC (MomentTrace.rows N T L) v) :
     (panel (prune s N)).volume ≤ coefficient v * MomentLocal.quota n e r p := by
   have he : (alphabet N L T).card ≤ (2^v+2^v)*r^v+1 := by
     rw [Nat.add_mul]
