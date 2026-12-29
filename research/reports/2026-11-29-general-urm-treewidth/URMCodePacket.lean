@@ -2,16 +2,16 @@ import URMCodeRaw
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
 open Routing (raw spanBits spanBits_eq)
-open Sequential (pull pull_spec record)
+open Sequential (pull_spec record)
 variable {b q d : ℕ} {E : Type} [Fintype E] (a : Fin b → Bool) (f : Fin q ≃ E)
 
 /-- Even on a short string the field reader never increases the length.
 Consuming the preceding marker therefore gives strict progress. -/
-theorem pull_shorter (w : ℕ) (s : List Bool) : (pull w s).rest.length ≤ s.length := by
+theorem pull_shorter (w : ℕ) (s : List Bool) : (Sequential.pull w s).rest.length ≤ s.length := by
   induction w generalizing s with
   | zero => exact le_rfl
   | succ w ih =>
-    change (pull w s.tail).rest.length ≤ s.length
+    change (Sequential.pull w s.tail).rest.length ≤ s.length
     exact (ih s.tail).trans (by cases s <;> simp)
 
 structure Packet (α : Type) where
@@ -24,7 +24,7 @@ structure Packet (α : Type) where
 the fixed word projections for admission. -/
 def takeWords (n d : ℕ) (s : List Bool) : Packet (Fin n → Bus d) :=
   let p := (raw d).vector n
-  let h := pull (spanBits d n) s
+  let h := Sequential.pull (spanBits d n) s
   ⟨p.parse h.value,List.ofFn h.value,h.rest,h.reads⟩
 
 theorem takeWords_shorter (n d : ℕ) (s : List Bool) :

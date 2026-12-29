@@ -39,8 +39,8 @@ def readOutline (t k : ℕ) : ℕ → List Bool → Readout (Outline (t+1) k)
   | d+1, true::true::s =>
     let x := readTag s
     let y := readTag x.rest
-    let p := pull (k+1) y.rest
-    let q := pull (k+1) p.rest
+    let p := Sequential.pull (k+1) y.rest
+    let q := Sequential.pull (k+1) p.rest
     let a := readOutline t k d q.rest
     ⟨.edge (fitSlot t x.value) (fitSlot t y.value) (p.value,q.value) a.value,
       a.rest,x.reads+y.reads+p.reads+q.reads+a.reads+2⟩

@@ -4,7 +4,7 @@ import URMCodeDrain
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
 open Linker.Producer
-open Sequential (pull pull_spec emit emit_spec)
+open Sequential (pull_spec emit emit_spec)
 variable {h b q d : ℕ} {E : Type} [Fintype E] [DecidableEq E]
 
 /-- A temporary record holds one child payload or the concatenated
@@ -17,7 +17,7 @@ structure Loaded (h : ℕ) where
 
 def loadChild (x : Bus h) (tail : List Bool) : Loaded h :=
   let w := emit tail (List.ofFn x)
-  let r := pull h w.1
+  let r := Sequential.pull h w.1
   ⟨r.value,r.rest,w.2,r.reads⟩
 
 theorem loadChild_eq (x : Bus h) (tail : List Bool) :

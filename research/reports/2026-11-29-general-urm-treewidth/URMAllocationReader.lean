@@ -21,13 +21,13 @@ def readTree (d : ℕ) : ℕ → List Bool → Readout (NiceTD (Bus d))
     let r := readTree d n l.rest
     ⟨.join l.value r.value,r.rest,l.reads+r.reads+2⟩
   | n+1, true::false::drop::s =>
-    let x := pull d s
+    let x := Sequential.pull d s
     let c := readTree d n x.rest
     ⟨if drop then .forgetV x.value c.value else .introV x.value c.value,
       c.rest,x.reads+c.reads+3⟩
   | n+1, true::true::s =>
-    let x := pull d s
-    let y := pull d x.rest
+    let x := Sequential.pull d s
+    let y := Sequential.pull d x.rest
     let c := readTree d n y.rest
     ⟨.introE x.value y.value c.value,c.rest,x.reads+y.reads+c.reads+2⟩
   | _, s => ⟨.leaf,s,0⟩

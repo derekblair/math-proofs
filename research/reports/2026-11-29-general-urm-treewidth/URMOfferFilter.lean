@@ -3,7 +3,7 @@ import URMOfferCommit
 import URMCodeStack
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.Offer
-open Sequential (emit pull)
+open Sequential (emit)
 open Routing (spanBits)
 
 /-- Both admission and a successful stack write use the fetched
@@ -14,7 +14,7 @@ def screenPacket (h d : ℕ) (test : List Bool → Output Bool) (acc : Tally (Li
   | [] => ⟨acc.value,acc.gates+work,acc.traffic+transfers+w.2,acc.control+1⟩
   | false::_ => ⟨acc.value,acc.gates+work,acc.traffic+transfers+w.2+1,acc.control+2⟩
   | true::s =>
-    let r := pull (spanBits d h) s
+    let r := Sequential.pull (spanBits d h) s
     let v := splitTest test (spanBits d h) (List.ofFn r.value) acc.value
     ⟨v.2.1.stack,acc.gates+work+(v.1.gates+keepFee h d),
       acc.traffic+transfers+w.2+r.reads+1+v.2.1.writes,acc.control+3⟩
@@ -30,7 +30,7 @@ theorem screenPacket_eq (h d : ℕ) (test : List Bool → Output Bool) (acc : Ta
     cases a with
     | false => rfl
     | true =>
-      have eq := splitTest_eq test (List.ofFn (pull (spanBits d h) s).value) acc.value
+      have eq := splitTest_eq test (List.ofFn (Sequential.pull (spanBits d h) s).value) acc.value
       simp only [List.length_ofFn] at eq
       simp only [screenPacket,screenOne,charged,flat_packet,eq] <;> rfl
 

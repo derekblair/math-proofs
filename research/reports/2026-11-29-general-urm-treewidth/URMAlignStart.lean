@@ -2,7 +2,6 @@ import URMAlignMeter
 import URMOfferFilter
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.Align
-open Sequential (pull)
 variable {b q d : ℕ} {E : Type} [Fintype E] [DecidableEq E]
 
 /-- The actual mask supplies both the total count and bank reset.
@@ -28,7 +27,7 @@ theorem launch_eq (a : Fin b → Bool) (f : Fin q ≃ E) (test : List Bool → O
 def prime (b w : ℕ) (xs : List Bool) (r : Measured) (hr : r = measure b w xs)
     (f : Fin q ≃ E) (test : List Bool → Output Bool) :=
   let u := enable q r.rev
-  let a := (pull b xs).value
+  let a := (Sequential.pull b xs).value
   let fit := pin_capacity a f (fits_word b b q)
   extraWork u.2 (launch a f test fit u.1 (by
     unfold u
@@ -37,7 +36,7 @@ def prime (b w : ℕ) (xs : List Bool) (r : Measured) (hr : r = measure b w xs)
 
 theorem prime_eq (b w : ℕ) (xs : List Bool) (r : Measured) (hr : r = measure b w xs)
     (f : Fin q ≃ E) (test : List Bool → Output Bool)
-    (a : Fin b → Bool) (ha : (pull b xs).value = a) :
+    (a : Fin b → Bool) (ha : (Sequential.pull b xs).value = a) :
     prime b w xs r hr f test = extraWork (3*q+5*b+2)
       (filterBits a f
         (fun z => Offer.charged (b+q) (slotDepth b b q) test (Offer.flat z))

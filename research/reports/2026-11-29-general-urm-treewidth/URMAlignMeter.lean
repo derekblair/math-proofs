@@ -2,7 +2,7 @@ import URMAlignCount
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.Align
 open KeyBits
-open Sequential (pull pull_spec)
+open Sequential (pull_spec)
 open Sequential.Serial (duplicate_eq forkFee)
 open Sequential.Serial.Ribbon.Raw.Storage (portCopy portCopy_eq)
 
@@ -28,14 +28,14 @@ def measureFee (b n m : ℕ) :=
 
 theorem measured_mask (b w q : ℕ) (xs : List Bool) :
     enable q (measure b w xs).rev =
-      ((positions b q).map (live (pull b xs).value),3*q+5*b+2) := by
+      ((positions b q).map (live (Sequential.pull b xs).value),3*q+5*b+2) := by
   simp only [measure,portCopy_eq,duplicate_eq,activity_eq,List.append_nil,enable_eq]
 
 variable {b n m : ℕ}
 
 theorem prefix_eq (x : Bus (rowWidth b n m)) :
-    (pull b (List.ofFn x)).value = rowMask b n m x ∧
-      (pull b (List.ofFn x)).rest.length = b*(1+fieldWidth b n m)+m*(1+3*fieldWidth b n m) := by
+    (Sequential.pull b (List.ofFn x)).value = rowMask b n m x ∧
+      (Sequential.pull b (List.ofFn x)).rest.length = b*(1+fieldWidth b n m)+m*(1+3*fieldWidth b n m) := by
   have eq := payload_split (b := b) (n := n) (m := m) x
   simp only [flags_eq] at eq
   rw [eq,pull_spec]
@@ -47,7 +47,7 @@ theorem measure_eq (x : Bus (rowWidth b n m)) :
     measure b (fieldWidth b n m) (List.ofFn x) =
       ⟨List.ofFn x,(List.ofFn (rowMask b n m x)).reverse,m,measureFee b n m⟩ := by
   let w := fieldWidth b n m
-  let ys := (pull b (List.ofFn x)).rest
+  let ys := (Sequential.pull b (List.ofFn x)).rest
   obtain ⟨a,len⟩ := prefix_eq (b := b) (n := n) (m := m) x
   change ys.length = b*(1+w)+m*(1+3*w) at len
   obtain ⟨sz,fee⟩ := skip_length (b*(1+w)) ys 0 (by omega)

@@ -26,13 +26,13 @@ theorem empty_tails (x y : Bus d) (c : Bool) :
       ⟨[],[],[],List.ofFn z.value.1,z.value.2,z.gates,18*d+8⟩ := by
   simpa only [List.append_nil] using execute_eq x y c [] [] [] []
 
-theorem read_sum (x : Bus d) : pull d (List.ofFn x) = ⟨x,[],d⟩ := by
+theorem read_sum (x : Bus d) : Sequential.pull d (List.ofFn x) = ⟨x,[],d⟩ := by
   simpa only [List.append_nil] using pull_spec d x []
 
 def run (x y : Bus d) (c : Bool) : Output (Bus d × Bool) × ℕ :=
   let a := supply d x y
   let z := execute a.1 a.2.1 [] [] c
-  let out := pull d z.out
+  let out := Sequential.pull d z.out
   (⟨(out.value,z.carry),z.gates⟩,a.2.2+z.extra+2*out.reads)
 
 theorem run_eq (x y : Bus d) (c : Bool) :

@@ -28,7 +28,7 @@ def payloadField (b : ℕ) : Codec (Payload b) where
   read xs :=
     let a := readTag xs
     let d := readTag a.rest
-    let z := pull (rowWidth b a.value d.value) d.rest
+    let z := Sequential.pull (rowWidth b a.value d.value) d.rest
     ⟨⟨a.value,d.value,z.value⟩,z.rest,a.reads+(d.reads+z.reads)⟩
   correct x tail := by
     simp only [read_tag,pull_spec,tag_length,List.length_ofFn]

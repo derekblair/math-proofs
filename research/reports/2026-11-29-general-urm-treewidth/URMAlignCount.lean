@@ -1,7 +1,6 @@
 import URMAlignRead
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.Roster.Align
-open Sequential (pull)
 open Sequential.Serial.Memory.Frame (marks)
 
 /-- Collect the reversed activity mask during a single pass over
@@ -12,11 +11,11 @@ def activity : ℕ → List Bool → List Bool → ℕ → List Bool × List Boo
 
 theorem activity_eq (b : ℕ) (xs t : List Bool) (p : ℕ) :
     activity b xs t p =
-      ((List.ofFn (pull b xs).value).reverse ++ t,(pull b xs).rest,p+6*b+1) := by
+      ((List.ofFn (Sequential.pull b xs).value).reverse ++ t,(Sequential.pull b xs).rest,p+6*b+1) := by
   induction b generalizing xs t p with
   | zero => rfl
   | succ b ih =>
-    simp only [activity,pull,List.ofFn_succ,Fin.cases_zero,Fin.cases_succ,ih,
+    simp only [activity,Sequential.pull,List.ofFn_succ,Fin.cases_zero,Fin.cases_succ,ih,
       List.reverse_cons,List.append_assoc,List.singleton_append]
     congr 1 <;> congr 1 <;> omega
 

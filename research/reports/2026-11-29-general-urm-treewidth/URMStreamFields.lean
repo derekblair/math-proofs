@@ -19,22 +19,22 @@ def rawReader (b : ℕ) : Reader (payloadField b) where
   get s :=
     let a := readTag s
     let d := readTag a.rest
-    let z := pull (rowWidth b a.value d.value) d.rest
+    let z := Sequential.pull (rowWidth b a.value d.value) d.rest
     ⟨⟨⟨a.value,d.value,z.value⟩,z.rest,a.reads+(d.reads+z.reads)⟩,a.reads+d.reads,
       Nat.add_le_add_left (Nat.le_add_right _ _) _⟩
   agrees _ := rfl
 
-theorem pull_reads (d : ℕ) (s : List Bool) : (pull d s).reads = d := by
+theorem pull_reads (d : ℕ) (s : List Bool) : (Sequential.pull d s).reads = d := by
   induction d generalizing s with
   | zero => rfl
-  | succ d ih => simp only [pull,ih]
+  | succ d ih => simp only [Sequential.pull,ih]
 
 /-- Charge both flags for each action, even a fixed literal. -/
 def seedReader (w n m : ℕ) : Reader (seedField w n m) where
   get s :=
     let z := (seedField w n m).read s
     ⟨z,2,by
-      change 2 ≤ (pull (seedWidth w n m) s).reads
+      change 2 ≤ (Sequential.pull (seedWidth w n m) s).reads
       rw [pull_reads,seedWidth]
       exact Nat.le_add_right _ _⟩
   agrees _ := rfl

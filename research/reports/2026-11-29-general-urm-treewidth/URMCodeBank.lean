@@ -1,7 +1,7 @@
 import URMCodeSweep
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
-open Sequential (Readout emit emit_spec pull pull_spec)
+open Sequential (Readout emit emit_spec pull_spec)
 variable {d : ℕ}
 
 /-- Fixed order within the counter bank. The enables are stored even
@@ -13,7 +13,7 @@ def stripBits : Strip d → List Bool
 def readStrip (d : ℕ) : ℕ → List Bool → Readout (Strip d)
   | 0, s => ⟨[],s,0⟩
   | h+1, s =>
-    let w := pull d s.tail
+    let w := Sequential.pull d s.tail
     let t := readStrip d h w.rest
     ⟨(s.headD false,w.value)::t.value,t.rest,t.reads+w.reads+1⟩
 
@@ -41,7 +41,7 @@ def bankBits (v : Bank d) :=
   List.ofFn v.1 ++ (v.2.1 :: stripBits v.2.2)
 
 def readBank (h d : ℕ) (s : List Bool) : Readout (Bank d) :=
-  let p := pull d s
+  let p := Sequential.pull d s
   let t := readStrip d h p.rest.tail
   ⟨(p.value,p.rest.headD false,t.value),t.rest,p.reads+1+t.reads⟩
 

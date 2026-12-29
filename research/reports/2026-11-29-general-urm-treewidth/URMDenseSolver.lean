@@ -8,7 +8,7 @@ def answer (n g : ℕ) (x : Streams m) :=
   guarded n m x.steps g x.tape x.input
 
 def walk (n g : ℕ) (x : Streams m) (k : Bus (m+1)) : Maps m :=
-  maps n m x.steps x.tape (pull g x.input).rest k (List.finRange m) x.force x.permit
+  maps n m x.steps x.tape (Sequential.pull g x.input).rest k (List.finRange m) x.force x.permit
 
 variable {V : Type} [LinearOrder V] [Fintype V] {t w : ℕ} {td : NiceTD V} {G : SimpleGraph V}
 
