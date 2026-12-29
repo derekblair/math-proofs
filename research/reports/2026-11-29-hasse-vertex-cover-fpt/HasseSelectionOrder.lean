@@ -72,7 +72,7 @@ theorem removeOrdered_iff {I : Input} {stop : ℕ} {cuts : Issued.Ranges}
     exact ⟨by rw [← spans]; exact request_order ok,
       fun r hr => ((confirms_iff eq fits order z a b ys).mp pass r hr).2⟩
   · rintro ⟨sub,words⟩
-    apply accept (by rw [spans]; exact sub)
+    refine accept (rows := rows) (ys := ys) (z := z) (by rw [spans]; exact sub) ?_
     intro x hx hr
     have mem : frequency z x ∈ rows.map (frequency z) := List.mem_map.mpr ⟨x,hx,rfl⟩
     rw [frequencies eq z] at mem

@@ -21,7 +21,7 @@ theorem dispatch_iff {rows : List GapPackets.Receipt}
     (eq : rows.map GapPackets.decode = cuts.map (GapPackets.reference I))
     (fits : limit ≤ pairedTicks I) (order : Issued.Spaced 0 limit cuts)
     (le : m ≤ n) (last : n ≤ 147)
-    (runs : ∀ k, m/3 ≤ k → 3*k < n → Dispatched I k) :
+    (runs : m < n → ∀ k, m/3 ≤ k → 3*k < n → Dispatched I k) :
     (∃ kept, GapPackets.removeOrdered 793 rows (ranges (segment m n)) = some kept) ↔
       ∀ p ∈ segment m n, (Probes.lo p,Probes.hi p) ∈ cuts := by
   rw [GapPackets.removeOrdered_iff eq fits order 793 0 0]
@@ -33,12 +33,12 @@ theorem dispatch_iff {rows : List GapPackets.Receipt}
     intro r hr
     obtain ⟨p,hp,rfl⟩ := List.mem_map.mp hr
     have bound := ((segment_spec le last).2.2.1 p hp).2.1
-    have sample : m/3 ≤ p/4 ∧ 3*(p/4) < n := by
+    have sample : m < n ∧ m/3 ≤ p/4 ∧ 3*(p/4) < n := by
       obtain ⟨j,hj,rfl⟩ := List.mem_map.mp hp
       have := List.mem_range.mp hj
       unfold number
       omega
-    obtain ⟨s,u,aligned,clock,ok⟩ := runs (p/4) sample.1 sample.2
+    obtain ⟨s,u,aligned,clock,ok⟩ := runs sample.1 (p/4) sample.2.1 sample.2.2
     exact UnitPackets.probes p bound aligned clock ok 0 0
 
 /-- Construct the sample table from the header. Its stop can precede
@@ -46,7 +46,7 @@ the global stop used by resume. No full complement table is needed. -/
 theorem from_dispatch (skip depth : ℕ)
     (fits : limit ≤ pairedTicks I) (order : Issued.Spaced 0 limit cuts)
     (le : m ≤ n) (last : n ≤ 147)
-    (runs : ∀ k, m/3 ≤ k → 3*k < n → Dispatched I k)
+    (runs : m < n → ∀ k, m/3 ≤ k → 3*k < n → Dispatched I k)
     (holes : ∀ p ∈ segment m n, (Probes.lo p,Probes.hi p) ∈ cuts) :
     ∃ u rows kept, GapPackets.collect I id skip depth limit cuts = some (u,rows) ∧
       Aligned I u ∧ u.acc.steps = limit ∧

@@ -2804,6 +2804,14 @@ def reportProbeResume (terms stop : ℕ) (cuts : Issued.Ranges)
     | throw <| IO.userError "missing previous probes"
   let some finalRows := GapPackets.removeOrdered 793 prior (ranges (segment 4 147))
     | throw <| IO.userError "incomplete sample probe schedule"
+  let some second := GapPackets.removeOrdered 793 prior (ranges (segment 4 6))
+    | throw <| IO.userError "missing probes in sample 1"
+  let some laterRows := GapPackets.removeOrdered 793 second (ranges (segment 6 147))
+    | throw <| IO.userError "missing later samples"
+  unless laterRows.map Prod.fst == finalRows.map Prod.fst &&
+      (GapPackets.removeOrdered 793 second (ranges [6])).isNone &&
+      (GapPackets.removeOrdered 793 second (ranges [7])).isNone do
+    throw <| IO.userError "wrong sample 1 boundary"
   let take := fun ps => (GapPackets.removeOrdered 793 prior (ranges ps)).isSome
   if take [5] || take [6,6] || take [7,6] ||
       (GapPackets.removeOrdered 923 prior (ranges [6])).isSome then
@@ -2824,6 +2832,8 @@ def reportProbeResume (terms stop : ℕ) (cuts : Issued.Ranges)
     spans := spans.filter fun r => !selected.contains r
     extra := extra + size
     let left := Issued.volume spans
+    if j == 5 && second.map Prod.fst != spans then
+      throw <| IO.userError "sample 1 removals disagree"
     unless size == Issued.volume selected && kept.map Prod.fst == spans &&
         spans.length+j+1 == 980 && extra+left == initial do
       throw <| IO.userError s!"wrong residual at probe {p}"
