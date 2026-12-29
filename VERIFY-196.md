@@ -4241,8 +4241,8 @@ from collections import Counter
 from jump_probe_machine_replay import graph, machine
 
 for n in (16, 17, 20, 21):
-    edges = ((0, 1), (1, 3), (0, 2), (4, 2), (4, 3))
-    edges.update((i, i + 1) for i in range(4, n - 1))
+    edges = frozenset({(0, 1), (1, 3), (0, 2), (4, 2), (4, 3)} |
+                      {(i, i + 1) for i in range(4, n - 1)})
     stats = Counter()
     leaves, forks = machine(stats)(tuple(graph(n, edges)))
     assert leaves == list(range(n)) and len(forks) == n - 1
