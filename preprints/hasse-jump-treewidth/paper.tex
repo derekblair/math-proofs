@@ -2524,9 +2524,19 @@ only on the indicated size, height, width and budget range.
 It also gives both positive verdicts and simultaneous minimality
 against any passing report. The instance \lean{example\_report}
 uses the earlier exact test. Its exponent can depend on the budget.
-The call count and polynomial overhead above are written bounds.
-The Lean definitions use mathematical choices of numbering and
-finite sets. A decision algorithm in
+One can weaken the premise further. Record the budget tests in
+order, omitting the constant answers below two, and then the actual
+trial graphs, including rejections. Two oracles agreeing on the
+first run's list produce the same list and report. Indeed they
+agree through the stopping budget. At each trial they therefore
+see the same current graph and make the same insertion decision.
+Thus comparison with the exact test on just the recorded calls
+suffices (\lean{same\_report}, \lean{local\_spec}). For $w\ge2$
+the Lean length formula is $w-1$ plus the length of the missing
+pair list. The list takes one orientation of each nonedge,
+giving the displayed count. The polynomial overhead is a written
+bound. The Lean definitions use mathematical choices of numbering
+and finite sets. A decision algorithm in
 $2^{O((k+1)\log(k+2))}\operatorname{poly}(n)$ time on arbitrary
 height-two inputs would suffice for the same width dependence for
 one exact tape. This leaves the decision time and the machine
