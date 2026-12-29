@@ -21575,4 +21575,86 @@ combined bound is $Q_r(C+H+1)$. For odd primes
 A uniform fast construction of the supplied program and
 its generation cost are still needed.
 \endgroup
+
+\page{Finite tests of the emitted instructions}
+\begingroup\small
+\code{check\_cut\_build.py} writes integer-addressed gates
+and replays them in both directions. Multiplication saves
+the old operands before an overwrite. Compare two variants
+on the same 169 program instances. A control expands all
+tuples at width $(d+2)r$. The second uses Sections 449--451.
+The respective instruction totals are $9{,}892{,}399$ and
+$1{,}304{,}878$. The second uses 345 expansions, including
+23 ties, and 2,263 direct bodies. Comparing the constructor
+counts saves 248,079 gates over testing $R^j\le(S+1)R$
+alone at those same local widths.
+
+\head{Permutation oracle.}
+For each variant, 156 programs give 312 modular sweeps
+with 2,940 site comparisons of unscaled adjoints and pins.
+The hosts include all 70 loopless directed relations through
+order three. There are 143 programs with repeated entries
+and four with arity zero. At 76 zero inputs the derivative
+is nonzero. The 160 integer oracle runs include 228 negative
+pins and 60 cancellations.
+
+\head{Joint reconstruction.}
+At $n=8$ use the six odd primes from three through seventeen,
+with product 255255. At $p=2$ both root determinants are
+$-3$, giving two rank drops at three. All 32 signed pins
+agree at radius 65536. The reverse-arc graph at $p=3$ gives
+40 correct signed pins at radius 32768.
+
+\head{A larger miss.}
+At $n=42,p=3$ the three old tests refuse at $Q_1=905$.
+The local tape at seventeen uses 590,668 gates, including
+117 expanded and 639 direct rectangles. Its 210 unit-weight
+pins agree modulo seventeen with a falling-factorial count
+at each ordered pair. The integer total is
+$3!\bigl(\binom{42}{5}+\binom{39}{3}\bigr)=5{,}158{,}842$.
+This finite test compares answers. The common capacity
+comparison of Section 457 uses much larger hosts.
+\endgroup
+
+\page{Checks of the reduction and the schedules}
+\begingroup\small
+\head{Separating the free branch.}
+Seven split instances in \code{check\_cut\_build.py}
+run the original tape, the independent leaf, the correction
+and the joined program. They check 14 values and 350
+unscaled adjoints against permutations and independently
+differentiated products. At 21 zero inputs the derivative
+is nonzero. There are examples at arities three, four and
+five where both parts and their sum are nonzero. The two
+parts use 82,790 and 1,962,747 gates respectively. Joining
+adds one gate per instance.
+
+On rank-two examples the model also counts lengths through
+arity eleven. Multiply the polynomial counting leaves by
+$X+j$ when passing from $j$ to $j+1$ pending roles, starting
+at one. A group of $\ell$ multiplied inputs costs $3\ell-1$,
+so the sum of row sizes at $i$ surviving groups is $3p-i$.
+Each group has the same pattern of projections. This permits
+one representative emission per length. At eleven the
+correction count is $5{,}070{,}449{,}683{,}572$ instructions.
+Full split executions stop at arity five.
+
+\head{Lists and rank bounds.}
+\code{check\_cut\_schedule.py} compares two scatters and
+a level traversal of the slots with the recursive reserve.
+The 602 inputs include all 531 relations through order three,
+65 permuted cases and six complete odd-prime schedules.
+The 1,912 field runs give 21,645,376 reserved visits, including
+1,407,731 failed shore tests. Two complete schedules have
+different reserves at different primes.
+
+For $64\le k\le575$ five bounds $M$ per exponent give
+2,560 exact integer comparisons of Section 457, with actual
+widths from 15 to 20. These use formulas for the large
+graphs. Another 41,442 tests use integer fifth roots for
+Section 454. In 12,306 of them $B_r>Q_r$. These comparisons
+concern upper bounds and give no program lower bound.
+All finite models are independent of the pending Lean build,
+axiom audit and kernel replay.
+\endgroup
 \end{document}
