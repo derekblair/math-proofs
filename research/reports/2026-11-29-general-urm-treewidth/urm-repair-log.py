@@ -1,6 +1,7 @@
 """Inspect the rank-loss and Program repairs in one fresh, plain Lean log.
 
-Run separately from check.sh. With --all, use the complete set of axiom
+Run separately from check.sh. Use --program on the prefix through
+URMReachable, before RankCheck. With --all, use the complete set of axiom
 queries in this checkout. This filter cannot establish build provenance,
 exit status, absence of other diagnostics, or kernel replay.
 """
@@ -30,6 +31,7 @@ REPAIRS = (
     "URMChoice.probe", "URMChoice.table", "URMChoice.eval", "URMChoice.readout",
 )
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
+IMPORTED = "URMProgram imported dependency checks passed"
 ERROR = re.compile(
     r"^[ \t]*(?:[^\n]*\.lean(?::\d+){0,2}:[ \t]*)?error(?:\([^\n)]*\))?:", re.M
 )
@@ -96,6 +98,22 @@ def inspect(log, required=REPAIRS):
     return seen
 
 
+def program(log):
+    """Require both local reports and the check after importing the object."""
+    source = Path(__file__).with_name("URMProgram.lean").read_text()
+    names = set(re.findall(r"^#print axioms (\S+)$", source, re.M))
+    names.add("URMChoice.readout")
+    expected = {n for n in REPAIRS if n.startswith((BITS + "Program.", "URMChoice."))
+                and ".RankCheck." not in n}
+    if missing := expected - names:
+        raise ValueError(f"missing Program queries {sorted(missing)}")
+    reports = inspect(log, names)
+    marker = rf"^[ \t]*(?:info: )?(?:{LOCATION})?(?:info: )?{re.escape(IMPORTED)}[ \t]*$"
+    if len(re.findall(marker, log, re.M)) != 1:
+        raise ValueError("expected exactly one successful Program import check")
+    return reports
+
+
 def self_test():
     good = "\n".join(f"'{n}' depends on axioms: [propext,\n Classical.choice, Quot.sound]"
                      for n in REPAIRS)
@@ -104,6 +122,23 @@ def self_test():
     extra = sorted(names - set(REPAIRS))
     other = [f"'{n}' does not depend on any axioms" for n in extra]
     full = "\n".join([good, *other])
+    early = "\n".join(line for line in full.replace("\n Classical", " Classical").splitlines()
+                      if ".RankCheck." not in line)
+    prefix = early + "\nURMReachable.lean:4:0: info: " + IMPORTED
+    program(prefix)
+    bad_prefixes = [early, prefix + "\n" + IMPORTED, prefix + " (partial)",
+                    prefix + "\nerror: build failed"]
+    for leaf in ("enumerate", "enumeration", "solve", "solve_spec"):
+        header = f"'{BITS}Program.{leaf}'"
+        bad_prefixes.extend([prefix.replace(header, "'Other.missing'"),
+                             prefix.replace(header + " depends on axioms: [",
+                                            header + " depends on axioms: [sorryAx, ")])
+    for log in bad_prefixes:
+        try:
+            program(log)
+        except ValueError:
+            continue
+        raise AssertionError("accepted invalid Program prefix")
     valid = (
         (good, REPAIRS),
         ("'Other.example' is deprecated\n" + full, names),
@@ -159,20 +194,22 @@ def self_test():
             continue
         raise AssertionError(f"accepted invalid fixture ending {log[-100:]!r}")
     print(f"Synthetic log tests passed ({len(names)} queries, "
-          f"{len(valid)} accepted, {len(invalid)} rejected). No Lean evidence.")
+          f"{len(valid)+1} accepted, {len(invalid)+len(bad_prefixes)} rejected). No Lean evidence.")
 
 
 if __name__ == "__main__":
-    complete = len(sys.argv) == 3 and sys.argv[1] == "--all"
-    if not complete and len(sys.argv) != 2:
-        raise SystemExit("usage: python3 -B urm-repair-log.py [--all] LOG | --self-test")
+    mode = sys.argv[1] if len(sys.argv) == 3 else ""
+    if len(sys.argv) != 2 and mode not in ("--all", "--program"):
+        raise SystemExit("usage: python3 -B urm-repair-log.py [--program|--all] LOG | --self-test")
     if sys.argv[1] == "--self-test":
         self_test()
     else:
         try:
-            reports = inspect(Path(sys.argv[-1]).read_text(), dossier() if complete else REPAIRS)
+            log = Path(sys.argv[-1]).read_text()
+            reports = program(log) if mode == "--program" else inspect(
+                log, dossier() if mode == "--all" else REPAIRS)
         except ValueError as error:
             raise SystemExit(str(error)) from error
-        for key in REPAIRS:
+        for key in sorted(reports) if mode == "--program" else REPAIRS:
             print(key, sorted(reports[key]))
         print(f"Matched {len(reports)} required reports. Check build exit and kernel replay separately.")

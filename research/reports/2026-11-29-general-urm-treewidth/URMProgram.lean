@@ -1,4 +1,5 @@
 import Lean.Util.CollectAxioms
+import Lean.Util.FoldConsts
 import URMEdge
 import URMReadout
 
@@ -209,7 +210,13 @@ run_cmd do
                 ``URMForestLift.Reduction.Summary.Bits.Program.enumeration,
                 ``URMForestLift.Reduction.Summary.Bits.Program.solve,
                 ``URMForestLift.Reduction.Summary.Bits.Program.solve_spec] do
+    let info ← Lean.getConstInfo decl
     let deps ← Lean.collectAxioms decl
     for dep in deps do
       unless #[`propext, `Classical.choice, `Quot.sound].contains dep do
-        throwError "Unexpected dependency {dep} in {decl}"
+        -- Report every affected root and distinguish a local problem
+        -- from propagation through a helper or the compiled plan.
+        Lean.logError m!"Unexpected dependency {dep} in {decl}"
+        for child in info.getUsedConstantsAsSet.toArray do
+          if (← Lean.collectAxioms child).contains dep then
+            Lean.logError m!"Dependency path {decl} → {child} → {dep}"

@@ -1,5 +1,18 @@
 import URMProgram
 
+-- The preceding module inspected its own declarations. Recheck the
+-- exported dependencies from the freshly imported object as well.
+run_cmd do
+  for decl in #[``URMForestLift.Reduction.Summary.Bits.Program.enumerate,
+                ``URMForestLift.Reduction.Summary.Bits.Program.enumeration,
+                ``URMForestLift.Reduction.Summary.Bits.Program.solve,
+                ``URMForestLift.Reduction.Summary.Bits.Program.solve_spec] do
+    let _ ← Lean.getConstInfo decl
+    for dep in (← Lean.collectAxioms decl) do
+      unless #[`propext, `Classical.choice, `Quot.sound].contains dep do
+        throwError "Unexpected imported dependency {dep} in {decl}"
+  Lean.logInfo "URMProgram imported dependency checks passed"
+
 namespace URMForestLift.Reduction.Summary.Bits.Program
 open URMChoice
 variable {R : Type} [CommRing R] {b : ℕ} {u v : State b}
