@@ -1,5 +1,6 @@
 import MathProofs.HasseJump.ExpressionProbeDiscovery
 import MathProofs.HasseJump.ExpressionProbeDuality
+import MathProofs.HasseJump.ExpressionProbeSearch
 
 /-! # Local certificates for the only outstanding machine hypothesis
 
@@ -16,16 +17,16 @@ def VerifiedCut (p : Poset) (T W : Finset (Fin p.code.N)) (a : Answer (Fin p.cod
   RankCertificate (target false p) T W a.side ∧ Sound (target false p) a ∧
   a.price ≤ cutRank (target false p) a.side
 
+theorem selected (p : Poset) (T W : Finset (Fin p.code.N)) (sub : W ⊆ T) :
+    ∃ a, VerifiedCut p T W a ∧ a.side = solve (target false p) T W := by
+  obtain ⟨U,L,sound,near,far⟩ := rank_witnesses (target false p) (Cuts.reverse false p rfl)
+    (solve (target false p) T W)
+  exact ⟨⟨_,U,L⟩,⟨solve_spec sub,sound,max_le near.le far.le⟩,rfl⟩
+
 theorem available (p : Poset) (T W : Finset (Fin p.code.N)) (sub : W ⊆ T) :
     ∃ a, VerifiedCut p T W a := by
-  let G := target false p
-  let options := (univ : Finset (Finset (Fin p.code.N))).filter fun A => T ∩ A = W
-  have hit : W ∈ options := mem_filter.mpr ⟨mem_univ _,inter_eq_right.mpr sub⟩
-  obtain ⟨A,ha,least⟩ := exists_min_image options (cutRank G) ⟨W,hit⟩
-  obtain ⟨U,L,sound,near,far⟩ := rank_witnesses G (Cuts.reverse false p rfl) A
-  refine ⟨⟨A,U,L⟩,certificate_of_minimum (mem_filter.mp ha).2 ?_,sound,
-    max_le near.le far.le⟩
-  exact fun B e => least B (mem_filter.mpr ⟨mem_univ _,e⟩)
+  obtain ⟨a,h,_⟩ := selected p T W sub
+  exact ⟨a,h⟩
 
 def Returns (f : Service) :=
   ∀ (p : Poset) (T W : Finset (Fin p.code.N)), W ⊆ T →

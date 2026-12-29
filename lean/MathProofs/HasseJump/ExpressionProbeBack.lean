@@ -56,7 +56,7 @@ private theorem advance_path (h : Matching G W U B)
   have opt := (mem_sdiff.mp (layer_sub reach)).2
   have new : ¬ Spanned G (C.erase q) p :=
     fun s => out (s.trans (prev.puncture q hq opt fresh))
-  obtain ⟨ok,size,miss⟩ := prev.valid.replace free prev.vacancy (prev.keep q hq fresh) opt new
+  obtain ⟨ok,size,miss⟩ := prev.valid.replace (p := p) (q := q) free prev.vacancy (prev.keep q hq fresh) opt new
   refine ⟨ok,size.trans prev.size,miss,?_,?_,?_⟩
   · intro r hr
     rcases mem_insert.mp hr with rfl | m
@@ -94,7 +94,8 @@ theorem back_spec (h : Matching G W U B) (reach : x ∈ layer G W U B j)
     rw [if_neg seen,dif_pos e]
     have first := e.choose_spec.1
     have last := e.choose_spec.2.choose_spec
-    exact advance_path h (ih (mem_product.mp first).1 earlier)
+    exact advance_path (p := e.choose) (q := e.choose_spec.2.choose) h
+      (ih (mem_product.mp first).1 earlier)
       (safe j (Nat.lt_succ_self j)) first last.1 last.2.1 last.2.2 seen reach
 
 theorem augment (h : Matching G W U B) (hp : p ∈ owners (layer G W U B j))

@@ -28,8 +28,9 @@ noncomputable def layer (W U : Finset V) (B : Finset (V × Bool)) :
     exact (U \ W).filter (Missing B)
   | j+1 => by
     classical
-    exact layer W U B j ∪ (U \ W).filter fun x =>
-      ∃ p ∈ owners (layer W U B j), ∃ q ∈ B, q.1 = x ∧ ¬ Spanned G (B.erase q) p
+    let S := layer W U B j
+    exact S ∪ (U \ W).filter fun x =>
+      ∃ p ∈ owners S, ∃ q ∈ B, q.1 = x ∧ ¬ Spanned G (B.erase q) p
 
 def Blocked (S : Finset V) (B : Finset (V × Bool)) :=
   ∀ p ∈ owners S, Spanned G B p
