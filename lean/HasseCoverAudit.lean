@@ -553,6 +553,7 @@ import HasseSampleWindows
 import HasseMountedWords
 import HasseUnitEntry
 import HassePreparedRestart
+import HasseDivisionSite
 import HasseFinalCompletion
 import HasseFinalActions
 import HasseFinalLedger
@@ -1097,6 +1098,7 @@ open Lean
     `HasseMountedWords,
     `HasseUnitEntry,
     `HassePreparedRestart,
+    `HasseDivisionSite,
     `HasseFinalCompletion,
     `HasseFinalActions,
     `HasseFinalLedger,
@@ -5583,3 +5585,5 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.of_selection
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.from_entries
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.prepared_third
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.div_placed
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.prepared_of_flow
