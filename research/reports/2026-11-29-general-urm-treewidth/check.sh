@@ -1226,6 +1226,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMHeaderHandoff \
         URMHeaderHandoffNamed \
         URMHeaderShared \
+        URMHeaderBankCuts \
         URMDirectSettlement \
         URMDirectSettlementPause \
         URMDirectSettlementDrive \
@@ -1267,6 +1268,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDecisionTags \
         URMDecisionTapes \
         URMDecisionTagPeak \
+        URMDecisionSharedPeak \
+        URMDecisionSharedRoom \
         URMDecisionTagRun \
         URMDecisionSolver \
         URMSerialExact \

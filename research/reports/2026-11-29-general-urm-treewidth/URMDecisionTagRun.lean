@@ -1,4 +1,4 @@
-import URMDecisionTagPeak
+import URMDecisionSharedRoom
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Sequential.Serial.Ribbon.Raw.Storage.Decision
 open URMTreewidth Forest Forest.Stream Dense Linker Linker.Allocation.Growth
@@ -23,6 +23,8 @@ def TagRun (degree t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 
     ∀ (f h u g : List Bool),
       let x := Header.pack t q xs f
       TagPeak t B td a Q D (Header.start x h u).2.1 ∧
+      SharedBank t B td a Q D f h u g ∧
+      sharedSpace t B td a Q D f h u g ≤ cap+f.length+h.length+u.length+g.length ∧
       (∃ w, bankWalk t B q m x h u g (marks B) k (request v) =
           some (.halt y,j+2*N,w) ∧
         tagWalk t B q m x h u g (marks B) k (request v) =
@@ -62,7 +64,12 @@ theorem tag_named (valid : td.RootValid G t) (B : ℕ) (a : Input V)
   dsimp only
   refine ⟨EdgeTape.TagClock.adder_room _,?_⟩
   intro f h u g
-  refine ⟨tag_peak t B td a Q D f h u,?_,?_⟩
+  refine ⟨tag_peak t B td a Q D f h u,shared_bank valid B a Q D f h u g,?_,?_,?_⟩
+  · have input : xs.length+(t+1) ≤ K := by unfold CodeGen.Roster.Resident.reserve at space; omega
+    have alloc := (allocation_le valid B a Q D k v).trans old
+    have joint := shared_space valid B a Q D f h u g K input alloc files mem
+    dsimp only [K,xs] at bound joint
+    omega
   · obtain ⟨w,out,paid⟩ := header_price valid B a Q D k v j K halt size files bill f h u g
     have bank := bank_eq valid B a Q D k v f h u g
     simp only [out,Option.map] at bank
