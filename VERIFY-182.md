@@ -1,6 +1,6 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
-**PARTIAL · Tranches 37–100 UNVERIFIED.** Tranche 36 at `4cd2936def4a` remains the last coordinator-confirmed build with standard axioms. Bakkie run `verify-20261228a` on `995ee9168021` failed with 24 errors. The [tranche 100 handoff](#tranche-100-handoff) records the source repairs and the routed generator for $p\ge3$. It charges residue arithmetic, comparisons, local increments and trie nodes. [Four new bounded models](#tranche-100-checks) passed, including a signed collision test across 13 primes. A fresh Lean build, axiom audit, kernel replay and the unrestricted bit-time proof remain open. TeX reaches Section 486. The PDF ends at Section 192 pending regeneration on bakkie.
+**PARTIAL · Tranches 37–100 UNVERIFIED.** Tranche 36 at `4cd2936def4a` remains the last coordinator-confirmed build with standard axioms. Bakkie run `verify-20261228a` on `995ee9168021` failed with 24 errors. The [tranche 100 handoff](#tranche-100-handoff) records the source repairs and the routed generator for $p\ge3$. It charges residue arithmetic, comparisons, local increments and trie nodes. [All 120 bounded Python models](#tranche-100-checks) passed, including a signed collision test across 13 primes. A fresh Lean build, axiom audit, kernel replay and the unrestricted bit-time proof remain open. TeX reaches Section 486. The PDF ends at Section 192 pending regeneration on bakkie.
 
 **Through tranche 35.** Section 40 computes exact rank, a reflexive generalized inverse and original pivot indices for arbitrary rectangles on canonical prime-field words. At two it also returns the determinant and adjugate of every square without a pivot promise. Section 41 computes determinants and adjugates at every order over odd prime fields with a rank-48 arithmetic schedule. Section 42 selects rational row bases from integer squares. Section 43 counts ordering and sign operations, integrates the ballot overhead and stores its winners in signed boards. Section 44 counts index movement and supplies uniform coefficients. Section 45 screens the determinants of those boards and uses them for signed paths, injections and normalized copies. Section 46 computes board determinants on words and forms the exclusion product with framed multiplication before screening. The end-to-end bit-time theorem remains open.
 
@@ -2164,7 +2164,18 @@ The explicit separation families, numerical matrix-multiplication coefficients a
 
 ### Tranche 100 checks
 
-On 2026-12-28 on nibbles, all four new bounded checks passed with Python 3.12.3, assertions enabled and `-B`. Reproduce each command from `preprints/dyadic-rank`. The two signed tests use each prime’s own width. The Lean reserve uses a common width. The tests check finite instances only.
+On 2026-12-28 on nibbles **all 120 tracked bounded Python models passed fresh runs** under Python 3.12.3 with assertions enabled and `-B`. The 116 predecessor files are unchanged from `9fc2c9dd6fae`. Each batch log contains the ordered start and pass markers for its entire file list, with no failures. Those lists and the four individual runs below cover the tracked filenames exactly once. To reproduce the results, use the [loop from tranche 99](#tranche-99-checks) on this revision, including `--small` for `check_neighbors.py`.
+
+The recorded batches use Git filename order at the predecessor head. The first contains the first 64 names. The next three take every third name from the remainder, starting at offsets zero, one and two respectively.
+
+| Models | First | Last | Run log SHA-256 |
+|---|---|---|---|
+| 64 | `check_archive.py` | `check_moment_width.py` | `64a49d18a2ffe8b344a61a936e083e60ca2eaf1592897f689bbf09d7c1849bd7` |
+| 18 | `check_neighbors.py` | `check_wire.py` | `29ffccff9e7ccc004e09ddc385f41b8e42cc1c8563f193f79ec46260a8623007` |
+| 17 | `check_online_bank.py` | `check_twins.py` | `ab7758b96a01640e1bcf741f0df06c4d67fbd53115cbcd6376f61edebf97ec25` |
+| 17 | `check_opening.py` | `check_walk_tail.py` | `8fd064fae85268c11187a830cf0abd39cdac9d923b3a6118f5433521c9ffd3f1` |
+
+The four new commands run from `preprints/dyadic-rank`. The two signed tests use each prime’s own width. The Lean reserve uses a common width. The tests check finite instances only.
 
 | Command | Source SHA-256 | Run log SHA-256 |
 |---|---|---|
