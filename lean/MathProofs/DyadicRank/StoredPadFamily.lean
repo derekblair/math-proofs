@@ -40,15 +40,17 @@ theorem family_valid (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hr : 1 ≤ r) 
       (family o N F q) := by
   by_cases h : 0 < n
   · let a : Fin n := ⟨0,h⟩
-    rw [family,dif_pos h]
+    rw [family,dite_eq_left h]
     exact valid a hr hp (hf (order o) _ (loopless a hn) (rank_bound o a hr ha) q hq ho)
-  · rw [family,dif_neg h]
+  · rw [family,dite_eq_right h]
     have hu := Nat.mul_pos ((Nat.succ_pos n).trans_le (quota_base n (Arena.entries N) hr hp).1)
       (coefficient_pos p H)
     refine ⟨?_,(empty_fits n p).1,hu,hu⟩
     intro v
     refine ((empty_eq v) (Tape.Formula.initial _ v) (fun _ => rfl)).2.trans ?_
     rw [StoredCut.apply_poly]
-    exact (Finset.sum_eq_zero fun x _ => (h (Nat.zero_lt_of_lt x.isLt)).elim).symm
+    symm
+    refine Finset.sum_eq_zero fun x _ => ?_
+    exact (h (Nat.zero_lt_of_lt x.isLt)).elim
 
 end DyadicRank.StoredPad
