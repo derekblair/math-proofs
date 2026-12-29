@@ -69,6 +69,7 @@ import HasseDivisionGap
 import HasseScanInterior
 import HasseInteriorPackets
 import HasseProbeCuts
+import HasseProbeBits
 import HasseLaterProbes
 import HasseUnitPacketRun
 import HasseMiddleProbes
@@ -3301,6 +3302,12 @@ def reportProbeCuts {I : Input} (post : Observed I) (p depth : ℕ) : IO Unit :=
   let mut cur := post
   for j in [0:DivisionGaps.Probes.parts p+1] do
     let target := boundary p j
+    let after := if j < DivisionGaps.Probes.parts p then some (j,0,0,0) else none
+    let before := if j = 0 then none else
+      let x := target-1-boundary p (j-1)
+      some (j-1,x/8192,x%8192/256,x%256)
+    unless locate p target == after && locate p (target-1) == before do
+      throw <| IO.userError s!"wrong bit ownership at {target}"
     let next := cur.seek depth (target-cur.state.acc.steps)
     let u := next.state
     let v := (post.seek depth (target-lo p)).state
