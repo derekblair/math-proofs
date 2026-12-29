@@ -12591,6 +12591,10 @@ open HasseJump.Clique HasseTreedepth Param
 #print axioms HasseJump.Clique.Search.Probe.dim_full
 #check HasseJump.Clique.Search.Probe.column_tests
 #print axioms HasseJump.Clique.Search.Probe.column_tests
+#check HasseJump.Clique.Search.Probe.pivots
+#print axioms HasseJump.Clique.Search.Probe.pivots
+#check HasseJump.Clique.Search.Probe.pivots_spec
+#print axioms HasseJump.Clique.Search.Probe.pivots_spec
 #check HasseJump.Clique.Search.Probe.Division
 #print axioms HasseJump.Clique.Search.Probe.Division
 #check HasseJump.Clique.Search.Probe.peel
@@ -12685,6 +12689,30 @@ open HasseJump.Clique HasseTreedepth Param
 #print axioms HasseJump.Clique.Search.Probe.Numeric.drop_eq
 #check HasseJump.Clique.Search.Probe.Numeric.children_eq
 #print axioms HasseJump.Clique.Search.Probe.Numeric.children_eq
+#check HasseJump.Clique.Search.Probe.Numeric.bill
+#print axioms HasseJump.Clique.Search.Probe.Numeric.bill
+#check HasseJump.Clique.Search.Probe.Numeric.tick_time
+#print axioms HasseJump.Clique.Search.Probe.Numeric.tick_time
+#check HasseJump.Clique.Search.Probe.Numeric.pts_seed
+#print axioms HasseJump.Clique.Search.Probe.Numeric.pts_seed
+#check HasseJump.Clique.Search.Probe.Numeric.pts_ticks
+#print axioms HasseJump.Clique.Search.Probe.Numeric.pts_ticks
+#check HasseJump.Clique.Search.Probe.Numeric.Value
+#print axioms HasseJump.Clique.Search.Probe.Numeric.Value
+#check HasseJump.Clique.Search.Probe.Numeric.reconstruct
+#print axioms HasseJump.Clique.Search.Probe.Numeric.reconstruct
+#check HasseJump.Clique.Search.Probe.Numeric.pts_reconstruct
+#print axioms HasseJump.Clique.Search.Probe.Numeric.pts_reconstruct
+#check HasseJump.Clique.Search.Probe.Numeric.Mask
+#print axioms HasseJump.Clique.Search.Probe.Numeric.Mask
+#check HasseJump.Clique.Search.Probe.Numeric.masked
+#print axioms HasseJump.Clique.Search.Probe.Numeric.masked
+#check HasseJump.Clique.Search.Probe.Numeric.masked_height
+#print axioms HasseJump.Clique.Search.Probe.Numeric.masked_height
+#check HasseJump.Clique.Search.Probe.Numeric.masked_edge
+#print axioms HasseJump.Clique.Search.Probe.Numeric.masked_edge
+#check HasseJump.Clique.Search.Probe.Numeric.pts_masked
+#print axioms HasseJump.Clique.Search.Probe.Numeric.pts_masked
 #check HasseJump.Clique.Search.Probe.Numeric.idle
 #print axioms HasseJump.Clique.Search.Probe.Numeric.idle
 #check HasseJump.Clique.Search.Probe.Numeric.leaf
@@ -12699,14 +12727,6 @@ open HasseJump.Clique HasseTreedepth Param
 #print axioms HasseJump.Clique.Search.Probe.Numeric.final
 #check HasseJump.Clique.Search.Probe.Numeric.final_eq
 #print axioms HasseJump.Clique.Search.Probe.Numeric.final_eq
-#check HasseJump.Clique.Search.Probe.Numeric.bill
-#print axioms HasseJump.Clique.Search.Probe.Numeric.bill
-#check HasseJump.Clique.Search.Probe.Numeric.tick_time
-#print axioms HasseJump.Clique.Search.Probe.Numeric.tick_time
-#check HasseJump.Clique.Search.Probe.Numeric.pts_seed
-#print axioms HasseJump.Clique.Search.Probe.Numeric.pts_seed
-#check HasseJump.Clique.Search.Probe.Numeric.pts_ticks
-#print axioms HasseJump.Clique.Search.Probe.Numeric.pts_ticks
 #check HasseJump.Clique.Search.Probe.Numeric.Ready
 #print axioms HasseJump.Clique.Search.Probe.Numeric.Ready
 #check HasseJump.Clique.Search.Probe.Numeric.extra
@@ -12745,26 +12765,6 @@ open HasseJump.Clique HasseTreedepth Param
 #print axioms HasseJump.Clique.Search.Probe.certificate_of_minimum
 #check HasseJump.Clique.Search.Probe.certificate_iff
 #print axioms HasseJump.Clique.Search.Probe.certificate_iff
-#check HasseJump.Clique.Search.Probe.pivots
-#print axioms HasseJump.Clique.Search.Probe.pivots
-#check HasseJump.Clique.Search.Probe.pivots_spec
-#print axioms HasseJump.Clique.Search.Probe.pivots_spec
-#check HasseJump.Clique.Search.Probe.Numeric.Value
-#print axioms HasseJump.Clique.Search.Probe.Numeric.Value
-#check HasseJump.Clique.Search.Probe.Numeric.reconstruct
-#print axioms HasseJump.Clique.Search.Probe.Numeric.reconstruct
-#check HasseJump.Clique.Search.Probe.Numeric.pts_reconstruct
-#print axioms HasseJump.Clique.Search.Probe.Numeric.pts_reconstruct
-#check HasseJump.Clique.Search.Probe.Numeric.Mask
-#print axioms HasseJump.Clique.Search.Probe.Numeric.Mask
-#check HasseJump.Clique.Search.Probe.Numeric.masked
-#print axioms HasseJump.Clique.Search.Probe.Numeric.masked
-#check HasseJump.Clique.Search.Probe.Numeric.masked_height
-#print axioms HasseJump.Clique.Search.Probe.Numeric.masked_height
-#check HasseJump.Clique.Search.Probe.Numeric.masked_edge
-#print axioms HasseJump.Clique.Search.Probe.Numeric.masked_edge
-#check HasseJump.Clique.Search.Probe.Numeric.pts_masked
-#print axioms HasseJump.Clique.Search.Probe.Numeric.pts_masked
 #check HasseJump.Clique.Search.Probe.Matching.tight
 #print axioms HasseJump.Clique.Search.Probe.Matching.tight
 #check HasseJump.Clique.Search.Probe.Matching.contained
@@ -12847,6 +12847,26 @@ open HasseJump.Clique HasseTreedepth Param
 #print axioms HasseJump.Clique.Search.Probe.Numeric.pts_bases
 #check HasseJump.Clique.Search.Probe.Numeric.scalar
 #print axioms HasseJump.Clique.Search.Probe.Numeric.scalar
+#check HasseJump.Clique.Search.Probe.Numeric.Test
+#print axioms HasseJump.Clique.Search.Probe.Numeric.Test
+#check HasseJump.Clique.Search.Probe.Numeric.Decides
+#print axioms HasseJump.Clique.Search.Probe.Numeric.Decides
+#check HasseJump.Clique.Search.Probe.Numeric.rejections
+#print axioms HasseJump.Clique.Search.Probe.Numeric.rejections
+#check HasseJump.Clique.Search.Probe.Numeric.atMost
+#print axioms HasseJump.Clique.Search.Probe.Numeric.atMost
+#check HasseJump.Clique.Search.Probe.Numeric.feasible
+#print axioms HasseJump.Clique.Search.Probe.Numeric.feasible
+#check HasseJump.Clique.Search.Probe.Numeric.atMost_spec
+#print axioms HasseJump.Clique.Search.Probe.Numeric.atMost_spec
+#check HasseJump.Clique.Search.Probe.Numeric.rejections_spec
+#print axioms HasseJump.Clique.Search.Probe.Numeric.rejections_spec
+#check HasseJump.Clique.Search.Probe.Numeric.pts_rejections
+#print axioms HasseJump.Clique.Search.Probe.Numeric.pts_rejections
+#check HasseJump.Clique.Search.Probe.Numeric.decision_iff
+#print axioms HasseJump.Clique.Search.Probe.Numeric.decision_iff
+#check HasseJump.Clique.Search.Probe.Numeric.decision
+#print axioms HasseJump.Clique.Search.Probe.Numeric.decision
 
 open Search.Probe
 
@@ -12914,6 +12934,20 @@ example (M : CostModel) (v : Numeric.Value) (h : Numeric.Values v) (cost : PTS M
       rowsOf r.code.lt == [[false,true,false,false],[false,false,false,false],
         [false,true,false,false],[false,false,false,false]] do
     throw (IO.userError "exclusion query or masked column prefix")
+
+example (M : CostModel) (q : Numeric.Test) (ok : Numeric.Decides q) (time : PT M q) :
+    (∀ d, Search.Exterior.Tapes M d (fun _ => True) (budget d)) ∧
+      Search.Exterior.Reports M (fun _ => True) :=
+  Numeric.decision ok time
+
+#eval show IO Unit from do
+  let d : Numeric.Test := fun q => decide (q.1.2.1.length ≤ q.2)
+  let p := Search.Parts.chain 4
+  unless Numeric.rejections d (p,[],[]) == 0 &&
+      Numeric.rejections d (p,[1,3],[]) == 2 &&
+      Numeric.rejections d (p,[0,1,2,3],[]) == 4 &&
+      Numeric.rejections d (Search.Parts.chain 0,[],[]) == 0 do
+    throw (IO.userError "rank threshold scan including both endpoints")
 
 end ProbeAudit
 
@@ -15713,5 +15747,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1071 || decls == 0 then throwError "Expected 1071 project modules, found {mods}"
+  if mods != 1072 || decls == 0 then throwError "Expected 1072 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

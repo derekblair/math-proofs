@@ -8,7 +8,7 @@ from collections import Counter
 from itertools import combinations
 from random import Random
 
-from jump_probe_certificate_replay import valid, vertices
+from jump_probe_certificate_replay import dimension, valid, vertices
 from jump_terminal_cut_replay import certified_cut, minimum_cut
 
 
@@ -17,7 +17,24 @@ def reconstruct(rows, left, right, stats):
 
     def value(graph, a, b):
         stats['values'] += 1
-        return minimum_cut(graph, a, b)[1]
+        # Independently ask whether a side at each budget exists.
+        # This check enumerates the free vertices of the request.
+        free = full ^ (a | b)
+        extra = free
+        ranks = set()
+        while True:
+            candidate = a | extra
+            ranks.add(dimension(graph[i] & ~candidate for i in vertices(candidate)))
+            if extra == 0:
+                break
+            extra = (extra-1) & free
+        yes = [any(r <= j for r in ranks) for j in range(len(graph))]
+        count = yes.count(False)
+        assert count == minimum_cut(graph, a, b)[1]
+        stats['budget tests'] += len(yes)
+        stats['rejections'] += count
+        stats['zero ranks'] += count == 0
+        return count
 
     optimum = value(rows, left, right)
     side = left
