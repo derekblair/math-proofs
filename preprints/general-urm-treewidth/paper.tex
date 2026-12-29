@@ -132,8 +132,10 @@ order tests start from aligned rank records.
 The drafts include the cost of generating the loop counters.
 A bit stack now drives descent and return on the slotted
 preorder input. Its local charge includes saving and recovering
-fields. A slot writer prepares the outline, and a copy of
-the vertex count supplies an endpoint clock. The storage
+fields. A further draft reads named preorder directly,
+saves a bank for each pending right sibling and reuses
+the input head for the slotted outline. Marker sources
+supply the unary tag and binary vertex count. The storage
 bounds cover pauses in these passes, both waiting transfers
 and seven writer heads reused through the tree.
 The measured costs, including one further unit per visit, are bounded by a
@@ -5929,6 +5931,109 @@ Each source cell remains allocated after its pop. Each
 destination uses its own free cells first. Both the fork and
 the two turns attain their bounds at the last step.
 
+\paragraph{Reading named preorder directly (unverified Lean drafts).}
+A different pass removes the intermediate named tree and
+one of the two turns. Let $b=t+1$ and $P=b(1+v)$. Each bank
+has $b$ rows, each consisting of a live bit followed by the
+vertex word. Use four heads for the input, reversed outline,
+active bank and saved banks. Start with a blank bank. Write
+the rows in forward order onto its head. Each node pops the
+$P$ bits, restoring the forward word in a register, decodes
+it and writes the next bank onto the same vacated cells.
+This costs $2P$ at initialization and $5P$ per node, including
+one decoder read per bit. The final node writes a blank bank.
+
+Read each header in preorder. At a vertex node read the name
+and use the bank gates to find the matching slot or first
+vacancy and update that row. At an edge read both words and
+look up both slots. In each address scan push a one immediately
+on a miss, then a zero upon a hit or exhaustion. Push the
+edge words after the two addresses. No address is live across
+a descent. At a join push the current bank onto the saved
+head and continue left. A leaf with a nonempty saved head
+restores the next bank and continues at the next unread bit.
+An empty saved head at a leaf ends the traversal. Since $b>0$,
+no frame is empty.
+
+For any tree prefix, incoming bank and caller stack, induction
+gives its translated bits in reverse above the old output.
+The last leaf executes the caller's return. In the join case,
+the left return pops precisely the frame just saved, so the
+right subtree starts with the parent bank and the suffix
+left by the left subtree. If the left subtree left free list
+$u$, the right starts with the bank word followed by $u$ on
+the free side. The input head retains the consumed prefix in
+reverse on its own free side.
+
+Write $X$ for the named prefix length, $U$ for the number of
+joins and $N$ for the number of nodes. The observation after
+$N$ dispatches gives the completed scan. Each dispatch costs
+one in addition to the transfers and gates. Each saved frame
+costs $2P$ to write and $3P$ to restore. Turn the reversed
+outline once onto the input head for $5Y+1$ units. The result
+is the old slotted preorder followed by the untouched dense
+suffix. The work through this turn is
+\[
+ 2X+N+G+4J+7Y+C+5UP+2P+5NP+1.
+\]
+
+Let $r$ be zero at a leaf, unchanged at a unary node and
+$\max(1+r_L,r_R)$ at a join. For initial free lengths $h,g$
+on the input and saved heads, the four-head peak is
+\[
+ P+Y+D+\max(X+h,Y)+\max(g,rP).
+\]
+Indeed the saved head ends empty with $\max(g,rP)$ stale
+cells. The input retains $X+h$ free cells before the last
+turn, which can extend its extent only after exhausting
+them. The final stop attains the bound. Each dispatch admits
+one path per head of individual pushes and pops at two units
+each, with their sum covered by that dispatch. For any split
+of these paths, even at independently chosen positions, the
+remaining moves can only preserve or increase extent. Thus
+the next boundary bounds the four partial paths. The last
+turn also has an elementary transition bound. Allow another
+$3P+2b+2v$ for the old and new bank registers, serialization,
+the two slot buses and two name words. This argument does not
+track a schedule for the internal gate wires.
+
+\paragraph{Preparing the two dimensions (unverified Lean drafts).}
+Take one marker per unit of $t$ and one per vertex on separate
+heads. Push a zero onto the bare named string, then turn the
+$t$ markers onto it. This produces the unary prefix for
+$5t+3$ units. Starting with free length $f$, the split returns
+the named string with free length $h=\max(f,b)$, including
+the spent prefix. Pass this very head to the allocator.
+
+Fork the $q$ vertex marks, using one copy as fuel. Terminate
+the other copy with a zero as above. In each positive pass
+consume one fuel mark, halve the unary word and push its
+parity bit. When the quotient is zero, discard unused fuel.
+With $k$ fuel marks and $n\le k$ remaining ones, the grouped
+charge $M(k,n)$ satisfies
+\[
+ \begin{aligned}
+ M(k,0)&=3k+4,\\
+ M(k,n)&=3(n+1)+2\lfloor n/2\rfloor+10+
+ M(k-1,\lfloor n/2\rfloor) \qquad (n>0).
+ \end{aligned}
+\]
+Induction gives $M(k,n)\le3k+20n+4$. The parity stack holds
+the binary digits in reverse of their little-endian order.
+Seed a single zero for $q=0$. Put $\sigma=3$ in this case,
+$\sigma=1$ otherwise. One final reversal produces the $v$-bit
+count. Thus the cost of both dimension sources is
+\[
+ S=(5t+3)+(18q+3)+(5q+3)+\sigma+M(q,q)+(5v+1)
+ \le64(t+q+1).
+\]
+The halving passes push at most $3q$ cells including parity
+bits and stops, plus at most one for the zero seed. The
+source observations, including the tag, count fork, tag of
+the count and final reversal, fit $|x|+f+2t+11q+5$ cells
+for bare named input $x$. Fork the resulting binary word to
+obtain the endpoint clock as before.
+
 \paragraph{Controlling descent and return (unverified Lean drafts).}
 Replace the recursive visit by a controller on the slotted
 preorder bits and their dense suffix. Its client has seven
@@ -6099,13 +6204,54 @@ charge, and the larger of the grouped and expanded controller
 samples. The same ceiling plus the incoming input free length
 covers this sum. Add $F_0$ separately for dirty writer heads.
 
+\paragraph{Joint estimate for direct preorder (unverified Lean drafts).}
+The new interpreter starts from the bare named bits and
+marker sources. The generated tag, binary count and actual
+split remainder drive the new allocator and expanded controller.
+The two walks reach the same halt state and preserve the
+grouped count $j+2N$. The $N$ allocator dispatches are already
+in the new charge.
+
+Return to the preorder notation with $P=b(1+v)$ bits per bank.
+Enlarge the common degree $e$ if necessary so that the same
+ceiling $K$ also covers
+\[
+ F=NP+P+(3P+2b+2v).
+\]
+This is a polynomial in the slot count, word length and node
+count. The earlier dimension estimate absorbs it. We have
+$b\le K$, $N+q\le |x|\le K$ and $v\le K+1$. Subtracting the
+old allocation $X+G+J+Y$ leaves
+\[
+ X+N+3J+6Y+C+5UP+1+2P+5NP .
+\]
+Since $C\le Y$ and $U\le N$, this fits $7K+N+10F+1$.
+Include the source cost $S$ and endpoint fork. Together
+with the controller estimate the total is at most
+\[
+ 455K+7K+K+10K+1+128K+18(K+1)+3=619K+22.
+\]
+For space, sum the source observations, the split, the four
+allocator heads with the register allowance, and the endpoint
+fork. Even counting the input separately at three pauses gives
+\[
+ 3|x|+3f+g+7b+15q+9+2(X+G+J+Y)+F
+ \le 28K+9+3f+g .
+\]
+Keeping the previous observations as well gives at most
+$513K+32+4f+g$. Ten further degrees suffice for both
+estimates before the external free lengths. These are bounds
+on specified observations. They do not give a global storage
+bound for the full solver.
+
 The retained-table observation still takes supplied tables.
-The direct execution uses the extra prefix and typed dimensions.
-Parsing the named tree, bank lookup and update, retaining
-addresses and banks across calls, obtaining the dimension
-word, the label stack, endpoint lists, typed field decoding
-and trial operations still need physical implementations or
-bounds. The writer observes input pops during collection.
+The direct execution still assumes typed dimensions, the
+two marker sources, fixed register layouts and grouped
+bank circuits. Generating the markers from an external
+encoding, implementing the label stack, endpoint lists,
+other typed field decoding and trial operations, and
+accounting for their storage remain open. The writer
+observes input pops during collection.
 Its observations omit the consumer's internal scratch, parts
 of frame transfers, guard and filter scratch and some routing
 of delivered copies. Global peak space remains open.
@@ -6650,6 +6796,26 @@ covered all 26 requests. Starting with the new writer,
 clock and two turns gave the same answers and probes with
 8,957 setup units across the nine builds.
 
+A marker replay checked 17,577 prefix placements and splits
+and 267 counts through 2,049. The direct preorder pass matched
+the translator on 166 trees and checked 1,023 address buses.
+In 1,944 further cases it visited 42,282 nodes with 7,290
+joins and up to eight pending siblings. All 2,673 nested saves
+had a different bank from the preceding pending frame.
+The four-head formula matched the measured maximum in each
+case, including 1,728 with initial stale cells.
+
+On the thirteen inputs, reading and writing the active bank
+cost 6,526 units. With 36 bits saved at joins, the four tapes
+and gates used 22,316 units through the final turn. Adding
+1,997 for the marker passes and 561 for the endpoint fork
+gives 24,874 setup units and 8,065,438,894 overall. On the
+nine named builds the corresponding sum was
+$10{,}301+1{,}238+387=11{,}926$. The four heads peaked at
+388 and 222 cells respectively. Both walks again agreed
+with enumeration. These comparisons share the earlier
+circuits and interpreter.
+
 A separate integer polynomial check expanded the group bounds,
 splitting the bag and each occurrence count into zero or one
 plus a variable. For the twelve cases all 156 budget differences
@@ -7066,7 +7232,8 @@ producer and its waiting stack, tag refresh, the return
 controller and its bounded steps, both waiting moves and
 writer settlement observations, nested emission, seven-head
 reuse through release, raw pile pops, slot output and
-endpoint clock setup,
+endpoint clock setup, marker conversion, direct preorder
+translation, active bank traffic and individual head paths,
 canonical sign recount through both indexing directions,
 the five local stacks and the shared description stack,
 slot allocation, child transfers, counter storage, rank code generation,
