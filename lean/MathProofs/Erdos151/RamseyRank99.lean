@@ -2,6 +2,7 @@ import MathProofs.Erdos151.RamseySlots99
 import MathProofs.Erdos151.RamseyLocalNumbering
 import MathProofs.Erdos151.RamseyWindow94
 import MathProofs.Erdos151.RamseyFree99
+import MathProofs.Erdos151.RamseyCopy67Bridge
 
 /-! Supply a numbering only when every restored vertex passes the
 prescribed local inequality. The three minimum-score stages use the
@@ -93,3 +94,13 @@ theorem copy (tests : Stages (Fin 34) 6 25 67 6 Window94.outer
   exact yes.support
 
 end Erdos151.ActiveCuts.RowMasks.CutSearch.Rank99
+
+namespace Erdos151.MarkSums
+open ActiveCuts.RowMasks.CutSearch
+
+theorem Copy67.of_stages (tests : Rank99.Stages (Fin 34) 6 25 67 6 Window94.outer
+    (fun g => Positive97.Free99.Excluded g ∨ Positive97.Covered g)) : Copy67 := by
+  intro lo hi X r v cut
+  exact Rank99.copy tests r v cut
+
+end Erdos151.MarkSums

@@ -26,7 +26,12 @@ struct Branch {
     std::set<unsigned> used;
     Word roots=0, lists=0, tables=0;
 
+    // For the partial 18/34 stream count the ranges separately.
+    std::set<unsigned> leaves;
+    Word prefix=0, leaf=0, both=0, covered=0;
     void add(const Graph& core) {
+        if (core.size()==18 && std::any_of(core.begin(),core.end(),
+                [](Mask x){ return size(x)==1; })) leaves.insert(indices.size());
         Number label{core,{}};
         label.visit({},1);
         bool fresh=indices.emplace(label.best,indices.size()).second;
@@ -81,7 +86,18 @@ struct Branch {
             local.emplace(index,rows);
         }
     }
-    void finish() {
+    void finish(bool partial) {
+        if (partial) {
+            bool found = false;
+            for (const auto& item : local) {
+                bool a=item.first<2048, b=leaves.count(item.first);
+                prefix += a;
+                leaf += b;
+                both += a && b;
+                found |= a || b;
+            }
+            covered += found;
+        }
         tables += !local.empty();
         lists += local.size();
         local.clear();
@@ -127,19 +143,25 @@ int main(int argc, char** argv) {
         int roots=0;
         for (int i=0; i<25; ++i) if (score[i]==low) {
             int q=24-size(g[i]);
-            if (e==68) assert(q==19 && cut[i]==39);
+            if (e==68) assert((low==78 && q==19 && cut[i]==39) ||
+                              (low==80 && ((q==18 && cut[i]==34) || (q==19 && cut[i]==40))));
             branches.at({q,cut[i]}).recover(g,i,cut[i],e);
             ++roots;
         }
         assert(roots);
         ties += roots>1;
-        for (auto& entry : branches) entry.second.finish();
+        for (auto& entry : branches) entry.second.finish(entry.first==std::make_pair(18,34));
         ++tables;
     }
     for (const auto& [key,b] : branches) {
         std::cout << key.first << '/' << key.second << " inputs " << b.indices.size()
                   << " used " << b.used.size() << " roots " << b.roots
                   << " lists " << b.lists << " tables " << b.tables << '\n';
+        if (key==std::make_pair(18,34)) {
+            assert(b.covered==tables && b.leaves.size()==62);
+            std::cout << "prefix " << b.prefix << " leaf " << b.leaf << " both "
+                      << b.both << " covered " << b.covered << '\n';
+        }
         count += b.lists;
     }
     std::cout << "tables " << tables << " tied " << ties << " lists " << count << std::endl;

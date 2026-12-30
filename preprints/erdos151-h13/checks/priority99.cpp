@@ -5,6 +5,7 @@
 #define RESTORE_ONLY
 #include "replay74.cpp"
 #include "number94.hpp"
+#include "extreme99.hpp"
 #include <charconv>
 #include <set>
 #include <string_view>
@@ -196,7 +197,7 @@ struct Search {
 };
 
 template<int Q, int E>
-int run(unsigned begin, unsigned end, unsigned total) {
+int run(unsigned begin, unsigned end, unsigned total, bool extremes = false) {
     std::vector<Graph> cores(total,Graph(Q));
     for (unsigned i=0; i<total; ++i) {
         for (auto& x : cores[i]) std::cin >> x;
@@ -205,6 +206,13 @@ int run(unsigned begin, unsigned end, unsigned total) {
     std::cin >> std::ws;
     assert(std::cin.eof());
     std::cerr << Q << '/' << E << " range " << begin << ' ' << end << " of " << total << std::endl;
+    if (extremes) {
+        assert(Q==18 && begin==0 && end==total);
+        cores.erase(std::remove_if(cores.begin(),cores.end(),
+                    [](const Graph& g){return !extreme(g);}),cores.end());
+        end=cores.size();
+        std::cerr << "extreme inputs " << end << std::endl;
+    }
     std::set<Graph> tables;
     Word complete = 0, assigned = 0;
     #pragma omp parallel reduction(+:complete,assigned)
@@ -237,6 +245,9 @@ int main(int argc, char** argv) {
         return r.ec==std::errc{} && r.ptr==s.data()+s.size();
     };
     unsigned q=0, c=0, begin=0, end=0;
+    if (argc==4 && std::string_view(argv[1])=="18" && std::string_view(argv[2])=="34"
+                && std::string_view(argv[3])=="--extreme")
+        return run<18,34>(0,160573,160573,true);
     if ((argc==3 || argc==6) && parse(argv[1],q) && parse(argv[2],c) &&
         ((q==18 && c==34) || (q==19 && c==39))) {
         unsigned total = q==18 ? 160573 : 10447;
@@ -245,6 +256,6 @@ int main(int argc, char** argv) {
             return q==18 ? run<18,34>(begin,end ? end : total,total)
                          : run<19,39>(begin,end ? end : total,total);
     }
-    std::cerr << "usage: priority99 {18 34|19 39} [--range begin end]\n";
+    std::cerr << "usage: priority99 {18 34|19 39} [--range begin end | --extreme (18/34 only)]\n";
     return 2;
 }
