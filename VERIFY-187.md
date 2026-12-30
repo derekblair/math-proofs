@@ -581,6 +581,22 @@ gaps and five gaps between windows remain.
 | Two terms, 54,341,945,788,344,400 positions, 6,772 gaps | `43677c3e1f31eadf70502a44b373b1741a24e72787256340887bfe29e9cfaa9b` |
 | First halt, 59,467,367,131,656,352 positions, 72,967 gaps | `972337f84288f45fe2096cb7076669953f74beac655380d555873f7238269c1e` |
 
+### Probe 21
+
+Sample 5 already included probe 20 in the first batch. Job 15
+tested the second rewind at probe 21. Both sources passed in all
+56 slices, covering
+$[115784822084074018387441305419841,115784822084074019377586484137911)$.
+The return code was zero after 269.864 seconds. The 120,867,331,368
+page pairs, 560 additional vector pairs and 8,054 additional bit
+pairs cover 990,145,178,718,070 positions.
+
+| Stream | SHA-256 |
+| --- | --- |
+| Probe 21 log | `9ff4cf5720f88056237fb250d8db2284aa52badf808b401ee446d34f91fb7d89` |
+| Two terms, 55,332,090,967,062,470 positions, 6,771 gaps | `057f3d008986fda2f2cc5c7cda6b84e602949479da8f05e209907f4acc872c4e` |
+| First halt, 60,457,512,310,374,422 positions, 72,966 gaps | `3453106e66825f3b62c86537c92f98a49db3eac447feaa8169a494549ec151d8` |
+
 ## Tranche 94 sample 2 divisions
 
 The initial nibbles work was **PARTIAL, UNVERIFIED**. The PR and branch
