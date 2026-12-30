@@ -19,7 +19,8 @@ def subRow (q e : Bool) (y z : List Bool) :=
 theorem trialBit_eq (e : Bool) (y z : List Bool) (h : z.length = y.length) :
     trialBit e y z = Div.cmp e true y z := by
   apply Bool.eq_iff_iff.mpr
-  simpa [trialBit,bit] using (Div.cmp_eq e true y z h).symm
+  rw [trialBit, decide_eq_true_eq, Div.cmp_eq e true y z h,
+    show bit (!true) = 0 from rfl, Nat.add_zero]
 
 theorem subRow_eq (e : Bool) (y z : List Bool) (h : z.length = y.length)
     (lt : value z < value y) (fit : 2*value y ≤ 2^y.length) :
@@ -52,16 +53,18 @@ theorem compare_words (code : ∀ e a g, p (test e a g) = Div.compareCode test b
     subst z
     refine atLabel ?_ ?_
     · simp [code,Div.compareCode,execute,mem,Div.data,Div.cmp,Div.save_quotient]
-    · rw [code] <;> rfl
+    · rw [code]
+      rfl
   | cons b y ih =>
     cases z with
     | nil => simp at h
     | cons d z =>
-      simp only [List.reverse_cons,List.append_assoc,List.singleton_append,Div.cmp,
+      simp only [List.reverse_cons,List.append_assoc,Div.cmp,
         forward,List.cons_append]
       refine beforeRest ?_ ?_ (ih z (b :: u) (d :: v) d (Div.choose a b g) (by simpa using h))
       · simp [code,Div.compareCode,execute,mem]
-      · rw [code] <;> rfl
+      · rw [code]
+        rfl
 
 theorem subtract_words (code : ∀ q a c, p (sub q a c) = Div.subtractCode sub rewind q a c)
     (w x y z u v : List Bool) (q a c : Bool) (h : z.length = y.length) :
@@ -75,17 +78,19 @@ theorem subtract_words (code : ∀ q a c, p (sub q a c) = Div.subtractCode sub r
     subst z
     refine atLabel ?_ ?_
     · simp [code,Div.subtractCode,execute,mem,digitPass]
-    · rw [code] <;> rfl
+    · rw [code]
+      rfl
   | cons b y ih =>
     cases z with
     | nil => simp at h
     | cons d z =>
       simp only [List.map_cons,digitPass,List.reverse_cons,List.append_assoc,
-        List.singleton_append,forward,List.cons_append]
+        forward,List.cons_append]
       refine beforeRest ?_ ?_ (ih z (b :: u) (sumBit a (q && !b) c :: v)
         d (carry a (q && !b) c) (by simpa using h))
       · simp [code,Div.subtractCode,execute,mem]
-      · rw [code] <;> rfl
+      · rw [code]
+        rfl
 
 theorem div_words (code : Div.Linked p start test back sub rewind exit)
     (x y z w : List Bool) (h : z.length = y.length)
@@ -97,7 +102,8 @@ theorem div_words (code : Div.Linked p start test back sub rewind exit)
   | nil =>
     refine atLabel ?_ ?_
     · simp [code.enter,Div.dispatch,execute,mem,Div.divide]
-    · rw [code.enter] <;> rfl
+    · rw [code.enter]
+      rfl
   | cons e x ih =>
     let q := Div.cmp e true y z
     let r := Div.subtract q e y z
@@ -111,6 +117,7 @@ theorem div_words (code : Div.Linked p start test back sub rewind exit)
     simp only [divWords,trialBit_eq e y z h,subRow_eq e y z h lt fit]
     refine beforeRest ?_ ?_ full
     · simp [code.enter,Div.dispatch,execute,mem]
-    · rw [code.enter] <;> rfl
+    · rw [code.enter]
+      rfl
 
 end HasseCounting.Stack.Replay.Columns

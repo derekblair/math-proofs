@@ -38,7 +38,7 @@ theorem beforeRest {p : Program K L} {a b c : L} {s t u : Store K} {n : ℕ} {ns
 variable (s : Store K) (p : Program (Wire K) L) (start rewind : L)
 
 /-- Rewinding reads the saved operand and the *new* digit. -/
-theorem backward (code : p rewind = restore rewind start)
+theorem backward (code : p rewind = Mul.restore rewind start)
     (x y z u v : List Bool) (h : v.length = u.length) :
     Follows p (some rewind) (mem s x y z u v) (some start)
       (mem s x (u.reverse ++ y) (v.reverse ++ z) [] []) (forward u v v ++ [5]) := by
@@ -47,18 +47,20 @@ theorem backward (code : p rewind = restore rewind start)
     have : v = [] := by simpa using h
     subst v
     refine atLabel ?_ ?_
-    · simp [code,restore,execute,mem]
-    · rw [code] <;> rfl
+    · simp [code,Mul.restore,execute,mem]
+    · rw [code]
+      rfl
   | cons b u ih =>
     cases v with
     | nil => simp at h
     | cons d v =>
-      simp only [List.reverse_cons,List.append_assoc,List.singleton_append,forward,List.cons_append]
+      simp only [List.reverse_cons,List.append_assoc,forward,List.cons_append]
       refine beforeRest ?_ ?_ (ih (b :: y) (d :: z) v (by simpa using h))
-      · simp [code,restore,execute,mem]
-      · rw [code] <;> rfl
+      · simp [code,Mul.restore,execute,mem]
+      · rw [code]
+        rfl
 
-theorem rewind_words (code : p rewind = restore rewind start)
+theorem rewind_words (code : p rewind = Mul.restore rewind start)
     (x y r : List Bool) (h : r.length = y.length) :
     Follows p (some rewind) (mem s x [] [] y.reverse r.reverse) (some start)
       (mem s x y r [] []) (forward y.reverse r.reverse r.reverse ++ [5]) := by

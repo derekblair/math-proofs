@@ -13,7 +13,8 @@ private theorem padded (w : ℕ) (y z : List Bool) :
   induction w with
   | zero => rfl
   | succ w ih =>
-    simp only [List.replicate_succ,List.cons_append,forward,ih] <;> rfl
+    simp only [List.replicate_succ,List.cons_append,forward,ih]
+    rfl
 
 def unitPair (w last : ℕ) :=
   ([cell true false false] ++ (List.replicate w 793 ++ [last])) ++
