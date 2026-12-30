@@ -162,8 +162,11 @@ The formalization is partial. The numbered enumeration and
 the solver's comparison with all accepting histories have passed
 the Lean build and axiom checks. The checked postorder bounds
 cover three files used for completed tables, raw rows and
-partial collections. The full bit-time bound
-remains a written argument, and a global peak bound remains open.
+partial collections. A second checked evaluator uses a library
+shared across trees, weights and masks at fixed dimensions.
+Its bounds include annotated gates, transfers and peak bits from
+the compiled input through the root probe. The full uniform
+bit-time and global peak bounds remain open in Lean.
 Sections labelled as drafts have work outside the checked scope.
 
 A matching is \emph{uniquely restricted} if it is the unique perfect matching
@@ -1932,7 +1935,149 @@ Unused space requires no initialization in this model. The estimate
 excludes generating the script, expansion, conversion, the work of
 each insertion, and storage for decoded operands and other local
 computations. It applies to this evaluation order, independently of
-the fixed-order producer below. Global peak storage remains open.
+the fixed-order producer below.
+
+\paragraph{A shared library for the numbered recurrence.}
+We can also bound an entire evaluation from a supplied command
+sequence and a fixed library. This gives a nonuniform result.
+The library depends only on the number of slots $b$, the number
+of nodes $D$ and a score parameter $u$. Its contents are independent
+of the tree, masks and weights. The command sequence prescribes
+the postorder, the operands of an instruction and the mask and
+weight fields of an edge. Routing between nodes is fixed for the
+tree. We count annotated two-input Boolean gates, with constants,
+wiring and fanout free, and two units per bit transferred on the
+command and completed-table files. Each node keeps its gate
+outputs until it finishes. We count the peak number of bits
+including all resident input, with no charge for describing wires.
+
+\textbf{Bound for the compiled evaluator.}
+Suppose $W<2^u$. Set $P=P_{\rm row}$ with this $u$, $A=S^2C$,
+and $F=SP$. There is a single library and a single root address
+for which every such numbered tree gives the same absence flag,
+optimum score and signed polynomial as the ordinary recurrence.
+The sum of gate count, transfer units and peak bits is at most
+\[
+       2^{40(2J+H+4)}(D+u+2)^{40}.
+\]
+In particular, for a supplied valid nice decomposition one can take
+$b=t+1$ and $u=\lfloor\log_2 m\rfloor+1+B$ as above. The exponent
+of $D+u+2$ is independent of the width. This coarse estimate serves
+only to separate the parameters.
+
+\emph{Construction.}
+Give each good key a distinct $J$-bit address, using the bound
+on all numbered candidates. Unused addresses may name the initial
+key. A bank has two control bits and, at each ordered address pair,
+$C$ slots containing the local branches in enumeration order.
+A slot holds a live bit, the output address and the local value.
+Vacancies pad the list. A unary operation ignores the second
+address and a leaf ignores both. The library contains the leaf,
+$b$ introductions, $b$ forgets, four choices of masks for each
+ordered pair of edge slots and both orders of a join. Thus
+\[
+ Q=2+2^{2J}CP,\qquad K=3+2b+4b^2,\qquad T=K+1+(u+1)
+\]
+are the bank width, library size in banks and command width.
+A command selects one of the $K$ banks by a one-hot vector.
+The other fields are a replacement flag and a score word.
+Store every edge template at weight one. Its local score has
+low bit one exactly on a selected branch. Mask the actual word
+by this bit to obtain the new score, leaving the multiplier
+unchanged. This works even when the two scores coincide at zero.
+Scanning all templates with multiplexers and enabling the
+replacement uses at most $E=4KQ+5Q$ gates. The two mode bits
+specify the arity and join order. Their sequence is unchanged
+by any change of masks or weights on a fixed decomposition.
+
+\emph{Arithmetic and order.}
+Represent each integer by two's complement with $s=u+1$ bits
+for a score and $h=v+1$ for each coefficient. Use carry addition,
+signed comparison by the sign bits and subtraction carry, and
+schoolbook multiplication by masked shifts and additions.
+For output coefficient $i\le D$, sum products over $j+k=i$.
+Every input coefficient needed is present. Reduction modulo $2^h$
+commutes with this calculation, even if a partial sum wraps.
+Likewise the score sums may be computed modulo $2^s$.
+Comparisons occur on raw and partially collected values, where
+the magnitude bounds give the exact signed readings. On a tie,
+both coefficient arrays contribute. Otherwise mask off the losing
+array. A product and a competition respectively cost at most
+\[
+\begin{aligned}
+ M &= 7s+(D+1)^2\bigl(h+8(h-1)h+7h\bigr),\\
+ N &= 2(8s+4)+3s+1+9(D+1)h .
+\end{aligned}
+\]
+Here the full adder uses two XORs, three ANDs and two ORs.
+A multiplier starts with $h$ masks, then uses $h-1$ shifted
+rows. Each coefficient product also pays for an accumulator add.
+
+An address lookup selects a stripe of $C$ rows by two levels of
+binary multiplexer trees, paying for both sides at each split.
+This takes at most $4Q$ gates. Visit all $S$ operand slots at a
+unary node and all $S^2$ pairs at a join. A disabled operand
+forces every descendant emission to be disabled, irrespective
+of the values on unused wires. Each multiplication also costs
+one AND for presence. Erasing vacancies in the proof recovers
+the ordinary nested lists, with the logical left operand outermost.
+The raw array has at most $A$ positions.
+
+Feed this array backwards into an initially vacant frame.
+Each pending slot traverses the whole frame. It passes an occupied
+different key, updates an equal key, or fills the first vacancy.
+In the last two cases the remaining pending slot is vacant.
+Even a full suffix table can accept a hit. A miss at a full table
+would contradict the bound on the next suffix. Thus induction
+recovers the exact ordered collection. The final scan selects
+the first live hit on the root address. Distinctness identifies
+this with the ordinary probe and the degree bound recovers all
+higher coefficients as zero. The comparison here is with accepting
+numbered histories. Identification with graph counts is separate.
+
+\emph{Accounting.}
+For one and two operands respectively use
+\[
+ I_1=S(4Q+C(M+1)),\qquad I_2=S(I_1+SC(M+1)).
+\]
+Two unsigned comparisons and an AND test key equality. Allow
+four slot multiplexers and two further gates for control at each
+insertion cell. The node and root gate allowances are
+\[
+\begin{aligned}
+ G&=4Q+I_1+I_2+AS(16J+1+N+16P+2),\\
+ R&=S(16J+2+4P).
+\end{aligned}
+\]
+There are $D$ command reads, $D$ frame pushes and, including the
+root, $D$ frame reads. The time allowance is therefore
+$D(E+G)+R+2DT+4DF$. The peak allowance is
+\[
+\begin{aligned}
+ &J+KQ+DT+(1+\lfloor\log_2 D\rfloor)F\\
+ &\qquad{}+Q+E+\max\{AP+F+G,\ R+P\}.
+\end{aligned}
+\]
+The first three terms store the query address, library and commands.
+The stack includes the operand frames during evaluation. The
+current bank and dispatch gates are separate. The maximum reserves
+either the raw array, output frame and local gates or the probe
+gates and answer. The next instruction reuses this local storage.
+In particular this calculation uses the padded arrays throughout,
+independently of the earlier three-file scan.
+
+For the displayed coarse bound let $U=2^{2J+H+4}(D+u+2)$.
+Each of $S,C,A,2^J,b,J,H,2J+H,D,u,\lfloor\log_2 D\rfloor$
+and the small gate constants is at most $U$. A product adds
+exponents of $U$, a sum increases their maximum by at most one,
+and a maximum is bounded by the sum. Applying these rules to
+the stated formulas bounds the two allowances together by $U^{40}$.
+
+The Lean proofs check the annotated operations, fixed layouts and
+their composition. Constructing the address book and library,
+producing the command tape and realizing the wiring on a uniform
+bit machine are outside the bounds. A uniform solver time and
+peak space theorem starting at the graph remains open.
 
 \paragraph{One residue per entry (unverified Lean draft).}
 Let $m$ count introduced edges at the root. Set
@@ -7572,6 +7717,15 @@ A further replay used three files with 28-bit singletons and
 and 144,000,192 transfer units including the root reads.
 The finite checks use small integer callbacks and a separate
 explicit encoding.
+
+A separate audit compared the branch banks with exact polynomial
+recursion on 803 synthetic plans. It exercised 21,844 ordered
+word pairs through seven bits, 48,492 padded raw positions
+including 41,335 vacancies, and 145,476 insertion cells.
+Of 3,212 probes, 2,546 were absent and 34 returned a live
+zero polynomial. A two-slot fixture also checked all 23 template
+selections and 4,064 replacements of signed edge weights.
+These checks use supplied synthetic transitions.
 
 The six-head controller replay used 4,465,584 motion units
 against 4,952,232 charged across 621,000 transitions in

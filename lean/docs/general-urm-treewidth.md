@@ -1,4 +1,4 @@
-# Numbered URM solver and postorder file bounds
+# Numbered URM solver and postorder resource bounds
 
 [Paper](../../preprints/general-urm-treewidth/paper.pdf) · [Forest construction](../../research/reports/2026-11-29-general-urm-treewidth/README.md) · [Signed counting](../../research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md) · [Evidence by revision](../../VERIFY-197.md)
 
@@ -6,8 +6,8 @@
 The [canonical Kotzig development](urm-treewidth-kotzig.md) has
 a separate proof map. The numbered modules are in the research
 dossier outside the default Lake targets. The 30 December build
-through `URMPostorderFiles` covered 65 dossier modules and 11
-modules from the canonical development.
+through `URMPostorderAdvice` covered 92 local modules, including
+81 from the dossier and 11 from the canonical development.
 
 ## What the program computes
 
@@ -58,5 +58,40 @@ modules from the canonical development.
 The rank comparison concerns the completed stack with equal-sized
 frames even for empty tables. The file bounds exclude producing the
 script, conversions, decoded operands, local computation and its
-workspace. The other producer uses a fixed order. The global peak
-and full solver bit-time remain open.
+workspace.
+
+## A shared library and fixed-width evaluation
+
+This second evaluation uses padded arrays. Its transfer count is
+independent of the three-file replay. Let $D$ be the node count,
+$b=t+1$ the number of slots and $u=\lfloor\log_2m\rfloor+1+B$ for
+$m$ introduced edges with weights of magnitude at most $2^B$.
+The logarithm uses the natural-number convention at zero.
+
+| Step | Lean result | What the proof checks |
+|---|---|---|
+| Word operations | [ripple_bits, stages_full and signed_read](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGates.lean) | Carry addition and masked shifts compute modular words. Bounded signed inputs decode exactly. |
+| Values | [multiply_load, compete_load and read_load](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderValues.lean) | The degree-$D$ convolution and comparison reproduce the recurrence. Tied arrays add even when every coefficient cancels. |
+| Keys and branches | [book_exists and banks_short](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderBank.lean) | The finite set of good keys admits addresses. Local branch lists fit the padded rows. |
+| Selection | [select_gates and fetch_le](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderMux.lean) | Both halves of each address multiplexer enter the gate count. |
+| Expansion | [sweep_size and sweep_live](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderExpand.lean), [issue_size and issue_live](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderIssue.lean) | After erasing vacancies the padded rows have the ordinary enumeration order, including both join orders. |
+| Collection | [insert_eq and gather_eq](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderCollect.lean) | A full frame scan per raw position implements reverse insertion. A full suffix can still receive a hit. |
+| Query | [seek_eq and read_answer](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderProbe.lean) | The first live hit gives the exact score and polynomial. Presence is separate from mass. |
+| Composition | [machine](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderMachine.lean), [tree_bound and scheduled_bound](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderBound.lean) | The run on banks includes the operand stack, raw slots, output frame, current gate outputs and root probe. |
+| Dispatch | [edge_image and weighted](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTemplates.lean), [commands_eq and drive_eq](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderDispatch.lean) | Selecting a unit-weight template and replacing scores on selected branches recovers the bank for the command. |
+| Resident input | [layouts](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderLayout.lean), [shared and scheduled_shared](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderSolver.lean) | Fixed layouts and a common library cover all trees of the specified dimensions. Space includes the library, root address, commands and dispatch. |
+| Budget | [resources_le](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderEnvelope.lean), [controls_fixed and scheduled_budget](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderAdvice.lean) | Changing either mask or the weights preserves the arities and join order on a given decomposition. The total bound separates the width from the polynomial in $D,u$. |
+
+For a supplied valid nice decomposition, the run on its commands
+agrees with `Program.solve`. With $T$ bits per command and $F$ per
+frame it charges $2DT+4DF$ transfer units. The sum of annotated
+gates, transfers and peak bits is bounded by
+$2^{40(2J+H+4)}(D+u+2)^{40}$, where $J$ and $H$ are the state and
+branch widths in the [counting report](../../research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md).
+Routing is fixed and constants and fanout are free.
+
+The address book uses finite choice. Uniform construction of the
+library, decomposition and command tape, and implementation of
+the wiring on a bit machine are outside this bound. Full solver
+bit-time and global peak storage starting at the graph remain
+open, as does the comparison with graph counts in this build.

@@ -345,8 +345,8 @@ For checks by revision see [the PR verification record](../../../VERIFY-197.md).
 
 The numbered program and its postorder evaluation passed a fresh
 build, axiom checks and kernel replay through
-[URMPostorderFiles](URMPostorderFiles.lean). The
-[verification record](../../../VERIFY-197.md) specifies the 76
+[URMPostorderAdvice](URMPostorderAdvice.lean). The
+[verification record](../../../VERIFY-197.md) specifies the 92
 local modules in scope. The wider counting development remains
 partly unchecked.
 
@@ -588,9 +588,8 @@ raw positions, the [combined run](URMPostorderFiles.lean) uses
 at most $AP+(2+\lfloor\log_2 D\rfloor)F$ cells and charges at most
 $4D(AP+(A+2)F)$ transfer units, including the root read.
 The bound leaves conversion costs, decoded working storage,
-the local computations and the global peak open. Use
-`python3 -B urm-repair-log.py --through URMPostorderFiles LOG`
-to check the 415 dossier axiom reports in a build log.
+the local computations and the global peak open. The next evaluator
+uses fixed fields and its own accounting for padded arrays.
 
 The [finite audit](urm-table-order-audit.py) compared 9,306 orders
 across all 1,374 shapes through ten nodes. It found 702 improvements
@@ -601,6 +600,41 @@ swapping the operands would have changed 2,586 result lists.
 The three-file replay checked 241,008 partial collections across
 5,502 runs. In 23,813 instructions the completed stack retained
 saved tables throughout the update.
+
+### Postorder evaluation with shared branch tables
+
+[scheduled_budget](URMPostorderAdvice.lean) gives a single library
+and root address for every tree with the specified dimensions.
+The command tape contains one instruction per node. A
+[template](URMPostorderTemplates.lean) records each choice of local
+slots and masks. At an edge the low bit of a template score selects
+the branches that receive the actual weight. The
+[dispatcher](URMPostorderDispatch.lean) creates one bank at a time.
+A change of weights and masks preserves the arities and join order.
+
+[Expansion](URMPostorderIssue.lean) visits all padded operand
+positions. [Collection](URMPostorderCollect.lean) sends every raw
+position through all table slots. Both operations preserve the
+ordered recurrence after erasing vacancies. The [probe](URMPostorderProbe.lean)
+returns the exact score and coefficients, with a separate presence
+bit. The [machine](URMPostorderMachine.lean) counts the operand stack,
+raw positions, output frame and current gate outputs simultaneously.
+The [shared bound](URMPostorderSolver.lean) also includes the library,
+root address, whole command tape, dispatch gates and current bank.
+
+For $D$ nodes and $u$ score magnitude bits, the sum of annotated
+gates, transfer units and peak bits is at most
+$2^{40(2J+H+4)}(D+u+2)^{40}$. The [signed report](SIGNED-COUNTING.md)
+defines $J,H$ and gives the individual terms. This bound starts
+with the compiled inputs and fixed routing. The uniform cost of
+creating them and the global peak from the graph remain open.
+The comparison with graph counts is a separate obligation.
+
+The [finite audit](urm-postorder-bank-audit.py) checked 803 synthetic
+plans, 48,492 padded emissions and 145,476 insertion cells. Of
+3,212 probes, 34 gave present all-zero arrays. For the build log use
+`python3 -B urm-repair-log.py --through URMPostorderAdvice LOG`
+to check the 489 dossier axiom reports.
 
 ### Optimum weight via terminal cuts (PARTIAL, Lean UNVERIFIED)
 

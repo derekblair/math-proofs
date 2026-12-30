@@ -7,13 +7,19 @@ including signed binary objectives. The [forest report](../../research/reports/2
 explains the certificate and state reductions. The [counting companion](../../research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
 explains cancellation, histograms and indexing.
 
-The numbered recurrence keeps a present optimum even if its signed
-mass vanishes. The postorder section on pages 29–30 treats a separate
-evaluation of that recurrence. The Lean build through
-[scheduled_files](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderFiles.lean)
-checks the transfer cost and simultaneous space for three files
-holding completed tables, raw rows and the current collection.
-The full bit-time and global peak storage remain open in Lean.
+The numbered recurrence keeps a present optimum even when its signed
+mass vanishes. Pages 29–30 give the [three-file transfer bound](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderFiles.lean).
+Pages 30–32 describe a second evaluation. Its [Lean theorem](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderAdvice.lean)
+bounds annotated gates, transfers and peak bits through the final
+probe. The library is shared by all trees, masks and weights at the
+specified dimensions. The proof includes space for that library and
+all commands.
+
+The compiled result agrees with all accepting numbered histories.
+Uniform construction of the library, command tape and wiring remains
+outside the bound. Full solver bit-time, global peak storage from the
+graph input and the comparison with graph counts remain outside
+this verified scope.
 
 ## Rebuild
 

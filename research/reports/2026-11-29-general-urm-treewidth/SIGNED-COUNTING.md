@@ -171,8 +171,58 @@ $$
 as upper bounds. The model charges two units per transferred bit
 and leaves unused capacity uninitialized. Generating the script,
 converting records, manipulating decoded values and providing
-their working storage remain separate. The [verification record](../../../VERIFY-197.md)
-gives the build scope through `scheduled_files`.
+their working storage remain separate.
+
+### Fixed-width evaluation with a shared library
+
+Use the same $J,H,S,C,D$ and $A=S^2C$. Choose $u$ so that $W<2^u$,
+for instance $u=\lfloor\log_2 m\rfloor+1+B$ on the scheduled input.
+The [compiled evaluator](URMPostorderSolver.lean) uses the same $P,F$
+but keeps two's-complement fields. Its [word operations](URMPostorderGates.lean)
+use carry addition, signed comparison and shifted partial products.
+For $s=u+1$ and $h=v+1$ the [arithmetic proof](URMPostorderValues.lean)
+gives the following product and competition prices.
+$$
+ M=7s+(D+1)^2(h+8(h-1)h+7h),\qquad
+ N=2(8s+4)+3s+1+9(D+1)h.
+$$
+For degree $i\le D$ each split $j+k=i$ uses only stored coefficients.
+Casting into the word ring commutes with the sum of products.
+Partial sums can wrap. The raw and suffix bounds ensure exact signed
+readings for comparisons and readout. Both arrays contribute on a tie.
+The flag is independent of the resulting mass.
+
+A [bank](URMPostorderBank.lean) contains two control bits and $C$
+padded slots for every pair of $J$-bit addresses. The
+[selector](URMPostorderMux.lean) charges both halves at each bit.
+There are $K=3+2b+4b^2$ [templates](URMPostorderTemplates.lean) of
+$Q=2+2^{2J}CP$ bits each. Each command takes $T=K+1+s$ bits.
+[Dispatch](URMPostorderDispatch.lean) selects by a one-hot vector and
+replaces scores at selected edge branches for $E=4KQ+5Q$ gates.
+[Fixed layouts](URMPostorderLayout.lean) cover the library, query
+address, commands and files.
+
+With one and two children, [expansion](URMPostorderExpand.lean)
+costs at most $I_1=S(4Q+C(M+1))$ and $I_2=S(I_1+SC(M+1))$ gates
+respectively. Vacancies propagate through both multiplications.
+[Insertion](URMPostorderCollect.lean) takes one full scan per raw
+position, while the [root](URMPostorderProbe.lean) takes one scan.
+Use $G=4Q+I_1+I_2+AS(16J+1+N+16P+2)$ and $R=S(16J+2+4P)$ for the
+node and probe allowances. Then [scheduled_budget](URMPostorderAdvice.lean)
+uses the following bounds.
+$$
+\begin{aligned}
+ \text{gates and transfers} &\le D(E+G)+R+2DT+4DF,\\
+ \text{peak bits} &\le J+KQ+DT+(1+\lfloor\log_2 D\rfloor)F\\
+ &\quad +Q+E+\max\{AP+F+G,R+P\}.
+\end{aligned}
+$$
+The [combined estimate](URMPostorderEnvelope.lean) is
+$2^{40(2J+H+4)}(D+u+2)^{40}$. This is an annotated gate model
+with fixed routing and free fanout. Its peak includes the full input
+and current gate outputs. Generating the library and command tape,
+implementing the wiring uniformly and verifying the interpretation
+as graph counts remain outside this [build](../../../VERIFY-197.md).
 
 ### Full endpoint cells and the solver (UNVERIFIED Lean draft)
 
