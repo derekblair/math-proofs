@@ -1879,7 +1879,6 @@ import MathProofs.DyadicRank.StoredLinkedRun
 import MathProofs.DyadicRank.StoredLinkedPlace
 import MathProofs.DyadicRank.StoredLinkedCollect
 import MathProofs.DyadicRank.StoredLinkedLayout
-import MathProofs.DyadicRank.StoredLinkedLists
 import MathProofs.DyadicRank.StoredPulseWord
 import MathProofs.DyadicRank.StoredPulseStream
 import MathProofs.DyadicRank.StoredPulseTree
@@ -1890,6 +1889,7 @@ import MathProofs.DyadicRank.StoredPulseFeed
 import MathProofs.DyadicRank.StoredPulseDelivery
 import MathProofs.DyadicRank.StoredPulseRun
 import MathProofs.DyadicRank.StoredPulseLinked
+import MathProofs.DyadicRank.StoredLinkedLists
 import MathProofs.DyadicRank.StoredLayerMap
 import MathProofs.DyadicRank.StoredLayerRead
 import MathProofs.DyadicRank.StoredLayerCursor

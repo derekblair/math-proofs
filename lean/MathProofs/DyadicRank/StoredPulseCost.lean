@@ -43,7 +43,7 @@ theorem overhead_le (v : Tree P) (hl : P.code.length ≤ L) (hk : P.k+1 ≤ L) :
 theorem saving (h : 4 ≤ L) : bound L < StoredOffset.bound L := by
   have hb : 3 ≤ bits L := by
     by_contra! he
-    have ht := (Batch.lt_two_pow L).trans_le
+    have ht : L < 4 := (Batch.lt_two_pow L).trans_le
       (Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : bits L ≤ 2))
     omega
   have ht := Nat.mul_le_mul_left (3*L) hb
