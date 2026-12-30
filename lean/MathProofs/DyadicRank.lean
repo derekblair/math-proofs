@@ -1696,6 +1696,8 @@ import MathProofs.DyadicRank.StoredHitLayout
 import MathProofs.DyadicRank.StoredHitScan
 import MathProofs.DyadicRank.StoredHitTranscript
 import MathProofs.DyadicRank.StoredHitBudget
+import MathProofs.DyadicRank.StoredHitWidth
+import MathProofs.DyadicRank.StoredHitBatch
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
