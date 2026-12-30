@@ -60,8 +60,8 @@ theorem rootFlow_exact (I : Input) (j : ℕ) (hj : j < Loop.rounds I)
   have plan := Clock.visit_plan (seed := BankSeed I j t rest out) (w := w) (limit := fuel)
     (by unfold HasseFixedCoreCount.bound; omega)
     (by
-      intro d A l q v start
-      cases start
+      intro d A l q v seeded
+      cases seeded
       exact rootBankFrame I j t rest out)
     (fun _ _ _ _ _ reach pos => pairedFinish_exact I j hj hv ho t ht rest out reach pos)
     _ _ _ _ _ (.root .start)
@@ -104,16 +104,16 @@ theorem oneRoot_recursive (I : Input) (d : Cut) (t : ℕ) (ok : AtRoot I d t)
   simp only [measureRoot,dite_eq_left ok,seen]
 
 noncomputable def recursiveOrder (I : Input) (d : Cut) :=
-  ((nodes I).reverse.map fun t => recursiveTicks I d.index t [] []).sum
+  ((nodes I).reverse.map fun t => recursiveTicks I d.index t List.nil List.nil).sum
 
 theorem perOrder_recursive (I : Input) (d : Cut) (valid : Valid I d)
     (pos : 0 < (Exec.core I).length) : perOrder I d = recursiveOrder I d := by
   have log (ts : List ℕ) (ok : ∀ t ∈ ts, AtRoot I d t) :
-      independentTimes I d ts ok = ts.map fun t => recursiveTicks I d.index t [] [] := by
+      independentTimes I d ts ok = ts.map fun t => recursiveTicks I d.index t List.nil List.nil := by
     induction ts with
     | nil => rfl
     | cons t ts ih =>
-      rw [independentTimes,List.map_cons,oneRoot_recursive I d t (ok t List.mem_cons_self) [] []]
+      rw [independentTimes,List.map_cons,oneRoot_recursive I d t (ok t List.mem_cons_self) List.nil List.nil]
       exact congrArg (List.cons _) (ih (fun u hu => ok u (List.mem_cons_of_mem _ hu)))
   rw [perOrder,dite_eq_left (And.intro valid pos),recursiveOrder]
   exact congrArg List.sum (log (nodes I).reverse
@@ -131,6 +131,7 @@ theorem recursive_times (I : Input) (pos : 0 < (Exec.core I).length)
       (pairedLiteral I).result.last + (Exec.candidates I).card * offset I := by
   apply literal_times_common I pos lt (recursiveOrder I) (sharedTicks (Exec.core I).length I.n)
   intro d valid
+  dsimp only
   rw [← perOrder_recursive I d valid pos]
   exact independent_clock I pos d valid
 

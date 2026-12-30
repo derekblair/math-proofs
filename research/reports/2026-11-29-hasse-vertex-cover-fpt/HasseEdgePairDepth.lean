@@ -6,6 +6,7 @@ each. Thus the cost identity is independent of the sign and needs no
 nonvanishing hypothesis. -/
 namespace HasseCounting.Stack.Minor.Dyadic
 set_option maxHeartbeats 1200000
+set_option exponentiation.threshold 320
 
 private theorem depth_zero (k : ℕ) : depth k 0 = k := by
   induction k with
@@ -32,7 +33,8 @@ private theorem depth_nat (k x : ℕ) (pos : 0 < x) (fit : x < 2^k) :
 private theorem positive_pair (x : ℕ) (fit : x < 2^318) :
     fastInspection 320 x + fastInspection 320 (-(x : ℤ)) + depth 318 x = 322 := by
   by_cases zero : x = 0
-  · rw [zero, Nat.cast_zero, neg_zero, depth_zero] <;> rfl
+  · rw [zero, Nat.cast_zero, neg_zero, depth_zero]
+    rfl
   have pos : 0 < x := by omega
   have small : (x : ℤ) < 2^320 := by
     exact_mod_cast fit.trans (by decide : (2:ℕ)^318 < 2^320)

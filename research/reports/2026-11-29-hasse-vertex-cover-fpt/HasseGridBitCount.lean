@@ -45,7 +45,7 @@ private theorem residue (w n x : ℕ) (fit : x < 2^(w*n)) :
     generalize (2:ℕ)^w = u at pos ⊢
     cases u with
     | zero => omega
-    | succ u => rw [Nat.succ_sub_one, Nat.succ_eq_add_one, Nat.add_comm, Nat.add_mod_right]
+    | succ u => rw [Nat.succ_sub_one, Nat.add_comm, Nat.add_mod_right]
   induction n generalizing x with
   | zero =>
     simp only [mul_zero, pow_zero] at fit
