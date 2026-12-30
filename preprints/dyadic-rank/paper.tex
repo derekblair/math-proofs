@@ -23198,6 +23198,20 @@ with depth $h$ and $m$ distinct arcs this is at most
 Each arc crossing siblings is charged at its unique separating
 node. The row terms sum by depth. This bound covers the charged
 part of preparing the strips at one prime.
+
+\head{All screened primes.}
+Use the list of $t$ primes screened for the signed caller and
+the common residue width from its search limit. Each pass keeps
+its modulus beside its list of strips. Their ranks may differ.
+The next prime inherits both banks. For $p\ge3$ the quota $Q_r$
+of Section 400 dominates $mr$, $nr^2$ and $nr$ when its edge
+parameter is the raw length. Thus \code{StoredHit.screened}
+bounds the charged operations over the whole list by
+\[
+ t Q_r \bigl[6(h+2)+(16(h+2)+10)h\bigr]U .
+\]
+The sieve, storage of the returned lists and generation of
+instructions from them have separate costs.
 \endgroup
 
 \page{Testing the addressed pivot scan}
