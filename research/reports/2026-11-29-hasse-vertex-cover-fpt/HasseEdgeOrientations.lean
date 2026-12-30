@@ -25,7 +25,8 @@ private theorem permute_curve {n : ℕ} {A B : ℕ → ℕ → ℕ → ℤ}
     have h : (Matrix.of fun i j : Fin n => B t i j) = M.submatrix σ id := by
       ext i j
       exact eq t i j
-    rw [detCurve, h, Matrix.det_permute] <;> rfl
+    rw [detCurve, h, Matrix.det_permute]
+    rfl
   have same : detCurve n B = detCurve n A ∨ detCurve n B = fun t => -detCurve n A t := by
     rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h|h
     · left
@@ -90,7 +91,7 @@ theorem edge_large_round (w : List ℕ) (len : w.length = 16) (bits : ∀ d ∈ 
       refine List.nodup_append.mpr ⟨nodup_picks _ _ _, by simp, ?_⟩
       intro i hi' j hj e
       have ik : i = k := e.trans (List.mem_singleton.mp hj)
-      subst i
+      rw [ik] at hi'
       exact (mem_picks.mp hi').2 (mem_skips.mp hk).2
     have bound : ∀ x ∈ picks w 10 6 ++ [k], x < 6 := by
       intro x hx

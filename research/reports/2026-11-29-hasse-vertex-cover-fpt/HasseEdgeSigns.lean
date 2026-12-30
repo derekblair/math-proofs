@@ -129,7 +129,8 @@ theorem edge_grid_step (s : EdgeSigns) (n : ℕ) :
     gridTicks 2 (n+1) + gridFixed 2 n =
       gridTicks 2 n + gridFixed 2 (n+1) + 11 * (7926 * Layout.points 2 n + 1075) +
         edgeVisits (Layout.points 2 n+1) (inspection (Layout.width 2 (n+1))) := by
-  rw [gridTicks_succ, s.negatives] <;> rfl
+  rw [gridTicks_succ, s.negatives]
+  rfl
 
 end SampleSweep.Segment
 end HasseCounting.Stack

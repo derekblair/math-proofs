@@ -72,7 +72,13 @@ theorem edge_core (m : ℕ) :
 
 theorem edge_indices (m : ℕ) : Loop.indices (oneEdge m) = [1] := by
   unfold Loop.indices Loop.valid Loop.tuple Loop.rounds
-  rw [edge_core] <;> rfl
+  have rel : lessAt (Exec.core (oneEdge m)) = fun x y => decide (x = 0 ∧ y = 1) := by
+    rw [edge_core]
+    funext x y
+    rcases x with _ | _ | x <;> rcases y with _ | _ | y <;> rfl
+  rw [rel, edge_core]
+  simp only [List.length_cons, List.length_nil]
+  decide +kernel
 
 theorem edge_times (m : ℕ) :
     let I := oneEdge m
@@ -86,7 +92,7 @@ theorem edge_times (m : ℕ) :
   simp only [List.length_map, calls, edge_indices, List.length_cons, List.length_nil] at q
   have delta : offset (oneEdge m) = 11 := by simp [offset, edge_core]
   dsimp only
-  simp only [adaptive_time, adaptiveTicks, ite_eq_left proper, q, delta, one_mul, paired_time,
+  simp only [adaptive_time, adaptiveTicks, ite_eq_left proper, q, delta, paired_time,
     pairedTicks, edge_indices, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
     Nat.add_zero, and_self]
 
