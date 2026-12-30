@@ -37,7 +37,7 @@ theorem step_spec (b B : ℕ) (f : Feed (Site n p) W) (q : Entry)
         (narrow k ((update b k B f q s).slots (locate j).1).value,
           (locate j).2 + r (locate j).1) := by
     dsimp only [g,action]
-    rw [hu.value] <;> rfl
+    rewrite [hu.value]; rfl
   dsimp only [step]
   rw [hu.work,hu.modulus]
   refine ⟨hu.outer.trans hw,rfl,narrow_ok _ _ hm,fun j => ?_,?_⟩

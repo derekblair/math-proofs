@@ -38,6 +38,8 @@ theorem run_eq (o : Order (Fin n)) (M : ℕ) (w : Rows n p) (s : Cells)
     run o N M w s (Arena.entries N) b a =
       (t.1,t.2+cost n (Arena.entries N) (found N).length) := by
   obtain ⟨_,hv,hc⟩ := scan_spec hr hb
-  simp only [run,choose_eq o M w s hv,hc,dispatch,base]
+  rw [run,dispatch]
+  dsimp only [base]
+  rw [choose_eq o M w s hv,hc]
 
 end DyadicRank.MomentStream

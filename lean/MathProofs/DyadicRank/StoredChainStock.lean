@@ -47,6 +47,6 @@ theorem table_size (N : Input n) (p : ℕ) :
   rw [Fintype.sum_prod_type,Fintype.sum_bool]
   refine (Nat.add_le_add (side_le N p _) (side_le N p _)).trans_eq ?_
   simp only [segment,stock,Bool.false_eq_true,ite_false,ite_true]
-  <;> ring
+  ring
 
 end DyadicRank.StoredChain

@@ -24,7 +24,7 @@ theorem cost_le (N : Input n) :
   have he : Arena.entries N ≤ base N := Nat.le_add_left _ _
   have hj : (found N).length ≤ base N := by
     unfold found MomentSep.Marks.hits
-    exact (List.length_filter_le _ _).trans ((List.length_finRange n).le.trans hn)
+    exact (List.length_filter_le _ _).trans (List.length_finRange.le.trans hn)
   let A := width n (Arena.entries N)
   let h := bits n
   calc

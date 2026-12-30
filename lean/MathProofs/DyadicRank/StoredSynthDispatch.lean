@@ -25,17 +25,19 @@ theorem dispatch_ready (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hr : 1 ≤ r
     (a : Radix.PrimeTape.Entry) (hq : a.val ≤ 2^b) (ho : (16 : ZMod a.val) ≠ 0) :
     let P := dispatch N p L a
     Literal a.val N P ∧ SimpleCode P.code ∧ P.code.length ≤ L ∧ P.k+1 ≤ L := by
-  dsimp only [dispatch,chooseCode]
-  split
-  next h =>
+  by_cases h : (baseline N p).code.length ≤ L
+  · have e : dispatch N p L a = baseline N p := by
+      simp only [dispatch,chooseCode,ite_eq_left h]
+    rw [e]
     obtain ⟨hs,_,hk⟩ := baseline_spec N p
     exact ⟨fun v => baseline_eq N v,hs,h,hk.trans h⟩
-  next =>
-    letI : NeZero a.val := ⟨a.property.ne_zero⟩
+  · let : NeZero a.val := ⟨a.property.ne_zero⟩
     have ht := ready o hn hr hp ha hl a hq ho
     have he := (generate_spec (q := a.val) N p).2.2.1
     have hk : (generate N p a.val).1.k+2 ≤ L := he.ge.trans ht.2.2.1
-    rw [limited_eq hk]
+    have e : dispatch N p L a = family N p a := by
+      simp only [dispatch,chooseCode,ite_eq_right h,limited_eq hk,family]
+    rw [e]
     exact ht
 
 theorem no_search (d b : ℕ) (hr : 1 ≤ r) (hp : 3 ≤ p)

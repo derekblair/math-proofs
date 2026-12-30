@@ -44,7 +44,7 @@ theorem subtotal_next (g : Fin s → ℕ) (j : Fin s) :
       rw [ite_eq_right h]
       split_ifs <;> omega
   simp only [subtotal,he,Finset.sum_add_distrib]
-  <;> simp
+  simp
 
 theorem subtotal_full (g : Fin s → ℕ) : subtotal g s = ∑ i, g i := by
   exact Finset.sum_congr rfl fun i _ => ite_eq_left i.isLt

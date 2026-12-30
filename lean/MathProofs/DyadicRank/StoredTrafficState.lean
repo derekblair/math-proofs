@@ -55,6 +55,6 @@ theorem begin_spec (w : W) (ha : l+(2+p)*n*k ≤ a.size) (hk : 1 < 2^k) :
     rw [hv]
     exact narrow_ok _ _ (by positivity)
   · simp only [bill,start,MomentStream.price,first,port,s,Nat.add_zero,Finset.sum_const_zero]
-    <;> ring
+    ring
 
 end DyadicRank.StoredTraffic

@@ -38,21 +38,21 @@ theorem sums_simple (C : Maps n) (p : ℕ) (a : Aux n) : SimpleFormula (sums C p
 theorem row_value (v : Site n p → R) (b : Bool) (f : Fin n → Fin n) (i : Fin n) :
     value v (rowSum p b (bins f i)) = weight v b f i := by
   obtain ⟨hd,he⟩ := bins_spec f i
-  rw [rowSum,value_collect,← List.sum_toFinset _ hd,he]
-  <;> rfl
+  rewrite [rowSum,value_collect,← List.sum_toFinset _ hd,he]
+  rfl
 
 theorem row_size (p : ℕ) (b : Bool) (f : Fin n → Fin n) :
     (∑ i, (rowSum p b (bins f i)).size) = 4*n := by
   have he (i : Fin n) : (rowSum p b (bins f i)).size =
       1 + ∑ _x ∈ univ.filter (fun x => f x = i), (3:ℕ) := by
     obtain ⟨hd,hs⟩ := bins_spec f i
-    rw [rowSum,size_collect,← List.sum_toFinset _ hd,hs]
-    <;> rfl
+    rewrite [rowSum,size_collect,← List.sum_toFinset _ hd,hs]
+    rfl
   have hm : ∀ x ∈ univ, f x ∈ univ := fun _ _ => mem_univ _
   simp_rw [he]
   rw [sum_add_distrib,sum_fiberwise_of_maps_to hm]
   simp only [sum_const,card_univ,Fintype.card_fin,Nat.nsmul_eq_mul]
-  <;> ring
+  ring
 
 theorem sums_size (C : Maps n) (p : ℕ) : (∑ a, (sums C p a).size) = 8*n := by
   have h (b : Bool) : (∑ i, (sums C p (b,i)).size) = 4*n := by
@@ -61,6 +61,6 @@ theorem sums_size (C : Maps n) (p : ℕ) : (∑ a, (sums C p a).size) = 8*n := b
     · exact row_size p true C.right
   rw [Fintype.sum_prod_type]
   simp only [h,sum_const,card_univ,Fintype.card_bool,Nat.nsmul_eq_mul]
-  <;> ring
+  ring
 
 end DyadicRank.StoredQuot

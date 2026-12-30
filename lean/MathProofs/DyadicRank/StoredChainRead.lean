@@ -35,7 +35,7 @@ theorem diff_value (h : Law N) (v : Site n p → R) {x y : Fin n} (hy : y ∈ N 
 
 theorem middle_value (h : Law N) (v : Site n p → R) {x y : Fin n} (hy : y ∈ N x) :
     value (view (prepare N).1 v) (fold p (diff x y)) = StoredQuot.middle v (allowed N x y) := by
-  rw [fold_value v _ (allowed N x y) p (middleInputs n p) _ (diff_value h v hy),value_inject]
-  <;> rfl
+  rewrite [fold_value v _ (allowed N x y) p (middleInputs n p) _ (diff_value h v hy),value_inject]
+  rfl
 
 end DyadicRank.StoredChain

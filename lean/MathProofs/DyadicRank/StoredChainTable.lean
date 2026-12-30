@@ -37,7 +37,7 @@ theorem head_spec (t : Fin (boxes p)) (x : Fin n) :
     SimpleFormula (headRow n p t x) ∧ (headRow n p t x).size + 1 ≤ 3*p := by
   have hw : weight (middleInputs n p) x = 3*p := by
     simp only [weight,middleInputs,size,sum_const,card_univ,Fintype.card_fin,Nat.nsmul_eq_mul]
-    <;> ring
+    ring
   rw [← hw]
   exact rows_spec p (middleInputs n p) x (fun _ => True.intro) t
 

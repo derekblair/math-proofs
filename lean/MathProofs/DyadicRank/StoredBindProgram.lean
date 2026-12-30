@@ -38,7 +38,8 @@ theorem program_eq (f : Aux m → Formula (Site n p)) (g : Formula (Site n p ⊕
     (initial k v) (slot (Site n p) k 0) = value w g
   rw [ht,hs]
   simp only [finish,run,eval,Function.update_self,Function.update_of_ne hn,
-    Int.cast_one,one_mul,he]
+    Int.cast_one,one_mul]
+  exact he
 
 theorem program_spec (f : Aux m → Formula (Site n p)) (g : Formula (Site n p ⊕ Aux m))
     (hf : ∀ a, SimpleFormula (f a)) (hg : SimpleFormula g) :
@@ -46,8 +47,10 @@ theorem program_spec (f : Aux m → Formula (Site n p)) (g : Formula (Site n p �
       (program f g).code.length = g.size + (∑ a, (f a).size) + 2 ∧
       (program f g).k+1 ≤ (program f g).code.length := by
   let k := g.size + mass f
+  let j := slot (Site n p) k 0
   have hs : SimpleCode (finish (Site n p) m k) :=
-    simple_cons _ _ (Or.inr (Or.inl rfl)) (SimpleCode.single _ _ True.intro)
+    simple_cons j (.const 1) (Or.inr (Or.inl rfl))
+      (SimpleCode.single j (.mul j (slot (Site n p) k (2*m+1))) True.intro)
   obtain ⟨hb,hl⟩ := body_spec g hg (2*m+1) _ hs
   obtain ⟨ha,he⟩ := fill_spec f hf (order m) _ hb
   have hv : (program f g).code.length = k + 2 := by
