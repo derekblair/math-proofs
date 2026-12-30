@@ -1,11 +1,15 @@
 """Native and interval checks for both restores and the second zeroWord."""
+from contextlib import redirect_stdout
 from hashlib import sha256
+from io import StringIO
 import os
+from pathlib import Path
 import subprocess
+from tempfile import TemporaryDirectory
 from unittest import TestCase, main, skipUnless
 
 from check_paired_index import Index
-from check_zero_finish import (KEYS, ORIGIN, Witness, line, native, program,
+from check_zero_finish import (KEYS, ORIGIN, Witness, execute, line, native, program,
                                receipts, restore_request, route, seq, slices)
 from check_zero_union import LEFT, RIGHT, START, W, outside, reconcile
 
@@ -41,6 +45,31 @@ class NativeTests(TestCase):
             self.assertEqual(literal.stacks["pw"], [True]*w)
             self.assertEqual(literal.stacks["one"], [False]*(w-1))
             self.assertEqual(literal.stacks["z"], [False]*w)
+
+    def test_resume_at_restore(self):
+        def run(first, size, stop):
+            out = StringIO()
+            with redirect_stdout(out):
+                execute(self.restore, self.pairs, 2, size, stop, first)
+            return out.getvalue().encode("ascii")
+
+        start = ORIGIN+1
+        cut, stop = start+8193, start+24582
+        with TemporaryDirectory() as tmp:
+            saved = Path(tmp)/"prefix"
+            prefix = run(None, 8193, cut)
+            saved.write_bytes(prefix)
+            self.assertEqual(prefix+run(saved, 8193, stop), run(None, 8193, stop))
+            self.assertEqual(run(saved, 256, cut), b"")
+            rows = (prefix+run(saved, 256, stop)).splitlines(keepends=True)
+            end, units = receipts(rows, W)
+            self.assertEqual((end, units[0][0], units[1][0]), (stop, 1, stop-start))
+            self.assertEqual(saved.read_bytes(), prefix)
+            with self.assertRaises(AssertionError):
+                run(saved, 8193, cut-1)
+            saved.write_bytes(prefix[:-1])
+            with self.assertRaises(AssertionError):
+                run(saved, 8193, stop)
 
     def test_restore_faults(self):
         def reject(data):

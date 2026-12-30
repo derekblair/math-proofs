@@ -599,6 +599,90 @@ lean -M49152 -j2 --trust=0 -DwarningAsError=true --root="$work" \
 python3 -B check_clock_lean.py "${roots[@]}" --check "$work/BlockAudit.out"
 ```
 
+### Combined scope on bakkie
+
+The [clock driver](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_lean.py)
+also checked the union of 28 import trees, including the two scopes
+above, the earlier counting machines, the sharpness proof, and new
+arithmetic, order, mask, minor and packing proofs. The **469** distinct
+modules comprise 112 additional modules and the 357 from tranche 96.
+At selection time 235 had fresh successful builds here, including 123
+rebuilt from that prior set. The remaining 234 had matched predecessor
+receipts. Rebuilding continued in the same graph. This is a scoped
+declaration audit with a fresh driver. It does not certify every
+report module.
+
+The combined run returned 17,307 stored entries, 17,273 declarations,
+10,836 theorem entries, 17,137 replay-eligible entries and 136 recursive
+companions. All 3,261 named checks matched. The axiom union was exactly
+`Classical.choice`, `Quot.sound`, `propext`. For reproduction use the
+same three commands as for the degree-six audit, replacing `BlockAudit`
+with `ClockAudit` and using the following root order.
+
+```bash
+roots=(
+  AuxiliaryLift
+  BinaryTreeProductionSize
+  CoMoMExactLoop
+  ExactBumpScore
+  HasseCommonTime
+  HasseDispatchPaired
+  HasseDispatchRestore
+  HasseDrainHalt
+  HasseEdgeChildren
+  HasseEdgeClock
+  HasseEdgeFixed
+  HasseEdgeNonsingular
+  HasseEdgeOutputs
+  HasseEdgePairDepth
+  HasseEdgePivotData
+  HasseEdgeRange252
+  HasseEdgeReject
+  HasseEdgeSigns
+  HasseEdgeValue252
+  HasseEdgeWeights
+  HasseProbePrefix
+  HasseSuffixCover
+  JumpMoments
+  ModularJumpExchange
+  ModularMarkerOrder
+  ModularPrefix
+  ModularRankPolynomial
+  VertexCoverGap
+)
+```
+
+| Combined scope | SHA-256 |
+| --- | --- |
+| Generated driver | `45e8e9c3813710268d8a4eac3d662db6a2bc2b2ed28e8b70919b408799b862b4` |
+| Lean output | `a61f95b5d6760cbb35787b0af95e52743f12fe11ccf38ff7a04e3376202b9fed` |
+| Driver body and ordered inputs | `46e25b615fe89a3fa5f2408c7f2b8500395b8cef9dc5d4fb38d48a7cb50ff08e` |
+
+### Probe 34
+
+Job 25 continued at the next probe of sample 8. With eight workers,
+the 56 native slices returned code 0 in 886.820 seconds. They added
+1,572,565,427,292,996 positions over
+$[186341198041556623058358479730049,186341198041556624630923907023045)$.
+The two inputs used 191,963,553,096 full page pairs, 1,288 further
+vector pairs and 836 bit pairs. The results agreed with the grouped
+run and the Lean records after changing the record label. Two
+incremental routes, from jobs 24 and 25, matched the reconstruction
+from the original stream byte for byte. The full complement retains
+10,019 interiors in 46,806 ordered runs. There are 954 sample gaps,
+121 of them later probe interiors. The 17 final gaps are unchanged.
+
+| Job 26 probe-only restart | SHA-256 |
+| --- | --- |
+| Native rows | `72035c2f53b9eb758d71d3e6e7cae53a545ef00062624cc87d30a75f1b028b5b` |
+| Two terms, 71,057,745,239,989,692 positions, 6,761 gaps | `3959957ca12e820a7ba46ba02e86037f6ecc4cc3f8ed1dbb75b380acf6883ba0` |
+| First halt, 76,183,166,583,301,644 positions, 72,956 gaps | `11d52ae3c1731c05fe61fbd6f9af460effa8dfdc776a80f35cbdc8eebd530343` |
+
+Use the same [dispatch commands](#reproducing-the-dispatch-check) with
+`--first 25 --end 26` and `--jobs 8` for this native job. The restart
+excludes both zero words so that the two lines of work can advance
+independently.
+
 ## Tranche 96 empty paired execution
 
 On bakkie the fetched draft head matched the clean
