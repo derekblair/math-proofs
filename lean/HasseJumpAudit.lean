@@ -17171,6 +17171,233 @@ example (p : Poset) (d : Bool) (h : Prune.Ferrers p) :
   IO.println "rank and pruning checks passed"
 
 end TraceSearchAudit
+
+section GridTraceAudit
+open HasseTreedepth Param HasseJump.Clique.Search Cores Traces
+
+example (e l N : ℕ) :
+    ∃ p : Poset, N ≤ p.code.N ∧ p.code.height = 2 ∧ Degree p 4 ∧
+      ∀ d, Grid.scale e l ≤ Profiles.width d p ∧ Profiles.width d p ≤ 6*Grid.scale e l + 2 ∧
+        Grid.Blocked d e l (Grid.scale e l) p ∧ remains d e l p :=
+  Grid.unbounded e l N
+
+example (d : Bool) (e l r : ℕ) :
+    ¬ ∃ t, treeModel.Runs (optimalList d) t ∧ Parts.ByPalette d (Grid.Failures e l r) t :=
+  Grid.no_writer d e l r
+
+example (M : CostModel) (d : Bool) (e l b r : ℕ) :
+    Exterior.Tapes M d (fun _ => True) id ↔
+      Grid.SparseHelp d e l b r M (Grid.residual d e l b) :=
+  Grid.reduced_iff d e l b r M
+
+example (e l b r L N : ℕ) :
+    ∃ p : Poset, N ≤ p.code.N ∧ p.code.height = 2 ∧ Degree p 4 ∧
+      ∀ d, Profiles.width d p ≤ 6*(2^r * Grid.neededRank e l b L + 1) + 2 ∧
+        Grid.residual d e l b p ∧
+        ∀ H, Grid.Layer d e l b r p H → ∃ z ∈ H, L < z.1.length :=
+  Grid.long_required e l b r L N
+
+#eval show IO Unit from do
+  let zero := Grid.expand 4 [] 0
+  let once := Grid.expand 4 [] 1
+  let twice := Grid.expand 4 [] 2
+  unless zero.contains [] && !zero.contains [0,2] && once.contains [0,2] &&
+      !once.contains [0,1,2] && twice.contains [0,1,2,3] &&
+      Grid.cutoff 3 1 2 == 20 do
+    throw (IO.userError "union rounds or trace cutoff")
+  IO.println "grid union and cutoff checks passed"
+
+end GridTraceAudit
+
+#check HasseJump.Clique.Search.Cores.Traces.Grid.Adj
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.Adj
+#check HasseJump.Clique.Search.Cores.Traces.Grid.cells
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.cells
+#check HasseJump.Clique.Search.Cores.Traces.Grid.Tail
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.Tail
+#check HasseJump.Clique.Search.Cores.Traces.Grid.completions
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.completions
+#check HasseJump.Clique.Search.Cores.Traces.Grid.flip
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.flip
+#check HasseJump.Clique.Search.Cores.Traces.Grid.hard_of_rank
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.hard_of_rank
+#check HasseJump.Clique.Search.Cores.Traces.Grid.mass_large
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.mass_large
+#check HasseJump.Clique.Search.Cores.Traces.Grid.cutoff
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.cutoff
+#check HasseJump.Clique.Search.Cores.Traces.Grid.choose_large
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.choose_large
+#check HasseJump.Clique.Search.Cores.Traces.Grid.guideCap
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.guideCap
+#check HasseJump.Clique.Search.Cores.Traces.Grid.threshold
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.threshold
+#check HasseJump.Clique.Search.Cores.Traces.Grid.cap
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.cap
+#check HasseJump.Clique.Search.Cores.Traces.Grid.overflow
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.overflow
+#check HasseJump.Clique.Search.Cores.Traces.Grid.rank_bound
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.rank_bound
+#check HasseJump.Clique.Search.Cores.Traces.Grid.Occurs
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.Occurs
+#check HasseJump.Clique.Search.Cores.Traces.Grid.balanced
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.balanced
+#check HasseJump.Clique.Search.Cores.Traces.Grid.Induced
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.Induced
+#check HasseJump.Clique.Search.Cores.Traces.Grid.witness
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.witness
+#check HasseJump.Clique.Search.Cores.Traces.Grid.lower
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.lower
+#check HasseJump.Clique.Search.Cores.Traces.Grid.forced
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.forced
+#check HasseJump.Clique.Search.Cores.Traces.Grid.width_of_positions
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.width_of_positions
+#check HasseJump.Clique.Search.Cores.Traces.Grid.position
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.position
+#check HasseJump.Clique.Search.Cores.Traces.Grid.position_injective
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.position_injective
+#check HasseJump.Clique.Search.Cores.Traces.Grid.position_span
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.position_span
+#check HasseJump.Clique.Search.Cores.Traces.Grid.linear_palette
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.linear_palette
+#check HasseJump.Clique.Search.Cores.Traces.Grid.palette
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.palette
+#check HasseJump.Clique.Search.Cores.Traces.Grid.distinct_profiles
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.distinct_profiles
+#check HasseJump.Clique.Search.Cores.Traces.Grid.connected_of_tail
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.connected_of_tail
+#check HasseJump.Clique.Search.Cores.Traces.Grid.degree_of_tail
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.degree_of_tail
+#check HasseJump.Clique.Search.Cores.Traces.Grid.family
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.family
+#check HasseJump.Clique.Search.Cores.Traces.Grid.attained
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.attained
+#check HasseJump.Clique.Search.Cores.Traces.Grid.full_family
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.full_family
+#check HasseJump.Clique.Search.Cores.Traces.Grid.survives_any
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.survives_any
+#check HasseJump.Clique.Search.Cores.Traces.Grid.survives
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.survives
+#check HasseJump.Clique.Search.Cores.Traces.Grid.Light
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.Light
+#check HasseJump.Clique.Search.Cores.Traces.Grid.light_of_degree
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.light_of_degree
+#check HasseJump.Clique.Search.Cores.Traces.Grid.light_fixed
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.light_fixed
+#check HasseJump.Clique.Search.Cores.Traces.Grid.light_tail
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.light_tail
+#check HasseJump.Clique.Search.Cores.Traces.Grid.Light.few
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.Light.few
+#check HasseJump.Clique.Search.Cores.Traces.Grid.certify
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.certify
+#check HasseJump.Clique.Search.Cores.Traces.Grid.widen
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.widen
+#check HasseJump.Clique.Search.Cores.Traces.Grid.widen_sound
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.widen_sound
+#check HasseJump.Clique.Search.Cores.Traces.Grid.widen_time
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.widen_time
+#check HasseJump.Clique.Search.Cores.Traces.Grid.widen_miss
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.widen_miss
+#check HasseJump.Clique.Search.Cores.Traces.Grid.sharpened
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.sharpened
+#check HasseJump.Clique.Search.Cores.Traces.Grid.Mixed
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.Mixed
+#check HasseJump.Clique.Search.Cores.Traces.Grid.mixed_exact
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.mixed_exact
+#check HasseJump.Clique.Search.Cores.Traces.Grid.AllLight
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.AllLight
+#check HasseJump.Clique.Search.Cores.Traces.Grid.all_light_width
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.all_light_width
+#check HasseJump.Clique.Search.Cores.Traces.Grid.polynomial
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.polynomial
+#check HasseJump.Clique.Search.Cores.Traces.Grid.all_light_of_degree
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.all_light_of_degree
+#check HasseJump.Clique.Search.Cores.Traces.Grid.induced_tail
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.induced_tail
+#check HasseJump.Clique.Search.Cores.Traces.Grid.Blocked
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.Blocked
+#check HasseJump.Clique.Search.Cores.Traces.Grid.blocks
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.blocks
+#check HasseJump.Clique.Search.Cores.Traces.Grid.obstruction
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.obstruction
+#check HasseJump.Clique.Search.Cores.Traces.Grid.scale
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.scale
+#check HasseJump.Clique.Search.Cores.Traces.Grid.unbounded
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.unbounded
+#check HasseJump.Clique.Search.Cores.Traces.Grid.size_necessary
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.size_necessary
+#check HasseJump.Clique.Search.Cores.Traces.Grid.exponent_iff
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.exponent_iff
+#check HasseJump.Clique.Search.Cores.Traces.Grid.few_iff
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.few_iff
+#check HasseJump.Clique.Search.Cores.Traces.Grid.writer_size_iff
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.writer_size_iff
+#check HasseJump.Clique.Search.Cores.Traces.Grid.exact_of_size_bound
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.exact_of_size_bound
+#check HasseJump.Clique.Search.Cores.Traces.Grid.Failures
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.Failures
+#check HasseJump.Clique.Search.Cores.Traces.Grid.exceeds
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.exceeds
+#check HasseJump.Clique.Search.Cores.Traces.Grid.not_few
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.not_few
+#check HasseJump.Clique.Search.Cores.Traces.Grid.no_writer
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.no_writer
+#check HasseJump.Clique.Search.Cores.Traces.Grid.expand
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.expand
+#check HasseJump.Clique.Search.Cores.Traces.Grid.pts_expand
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.pts_expand
+#check HasseJump.Clique.Search.Cores.Traces.Grid.expand_mem
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.expand_mem
+#check HasseJump.Clique.Search.Cores.Traces.Grid.expand_small
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.expand_small
+#check HasseJump.Clique.Search.Cores.Traces.Grid.expand_union
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.expand_union
+#check HasseJump.Clique.Search.Cores.Traces.Grid.advance
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.advance
+#check HasseJump.Clique.Search.Cores.Traces.Grid.marks
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.marks
+#check HasseJump.Clique.Search.Cores.Traces.Grid.marked
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.marked
+#check HasseJump.Clique.Search.Cores.Traces.Grid.total
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.total
+#check HasseJump.Clique.Search.Cores.Traces.Grid.sparse
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.sparse
+#check HasseJump.Clique.Search.Cores.Traces.Grid.expand_le
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.expand_le
+#check HasseJump.Clique.Search.Cores.Traces.Grid.rebuild
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.rebuild
+#check HasseJump.Clique.Search.Cores.Traces.Grid.Needs
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.Needs
+#check HasseJump.Clique.Search.Cores.Traces.Grid.Layer
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.Layer
+#check HasseJump.Clique.Search.Cores.Traces.Grid.SparseHelp
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.SparseHelp
+#check HasseJump.Clique.Search.Cores.Traces.Grid.seeds
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.seeds
+#check HasseJump.Clique.Search.Cores.Traces.Grid.fill
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.fill
+#check HasseJump.Clique.Search.Cores.Traces.Grid.generated
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.generated
+#check HasseJump.Clique.Search.Cores.Traces.Grid.sparse_iff
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.sparse_iff
+#check HasseJump.Clique.Search.Cores.Traces.Grid.residual
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.residual
+#check HasseJump.Clique.Search.Cores.Traces.Grid.reduced_iff
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.reduced_iff
+#check HasseJump.Clique.Search.Cores.Traces.Grid.unassisted
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.unassisted
+#check HasseJump.Clique.Search.Cores.Traces.Grid.subadditive
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.subadditive
+#check HasseJump.Clique.Search.Cores.Traces.Grid.layers_low
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.layers_low
+#check HasseJump.Clique.Search.Cores.Traces.Grid.high_mark
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.high_mark
+#check HasseJump.Clique.Search.Cores.Traces.Grid.long_hint
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.long_hint
+#check HasseJump.Clique.Search.Cores.Traces.Grid.neededRank
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.neededRank
+#check HasseJump.Clique.Search.Cores.Traces.Grid.long_required
+#print axioms HasseJump.Clique.Search.Cores.Traces.Grid.long_required
+
 #check HasseJump.Clique.Search.Cores.row
 #print axioms HasseJump.Clique.Search.Cores.row
 #check HasseJump.Clique.Search.Cores.far_of_codegree
@@ -17810,5 +18037,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1179 || decls == 0 then throwError "Expected 1179 project modules, found {mods}"
+  if mods != 1199 || decls == 0 then throwError "Expected 1199 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
