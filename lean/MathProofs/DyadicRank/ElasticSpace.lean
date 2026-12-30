@@ -47,6 +47,7 @@ theorem lookup_mem (h : (d.map Prod.fst).Nodup) (he : (n,c,b) ∈ d) :
       rw [lookup,ite_eq_right hk]
       exact ih ht hm
 
+set_option maxHeartbeats 800000 in
 theorem mixed_space (xs : List Event) :
     let r := mixed [] xs
     (r.map fun x => x.2.2.size).sum =

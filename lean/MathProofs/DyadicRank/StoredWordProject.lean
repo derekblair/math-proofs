@@ -48,6 +48,7 @@ theorem project_spec (hq : q ≤ 2^b) (R : I → Finset J) (s : Finset I) :
       StoredPivot.replayFee (ZMod q) R s)*rate b := by
   let T := fun i : s => R i.val
   obtain ⟨he,hc⟩ := run_spec hq T
+  unfold T at he
   simp only [project,he,binary q,targets_spec hq,Fintype.card_coe,add_mul]
   exact ⟨rfl,Nat.add_le_add hc (rows_le b (Fintype.card I) s.card
     (StoredPivot.run (ZMod q) T).length)⟩

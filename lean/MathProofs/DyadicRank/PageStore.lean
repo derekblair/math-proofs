@@ -51,7 +51,7 @@ theorem Backed.put (h : Backed r s) (hs : Sound (s.edit i a u)) :
     by_cases e : j = i
     · subst j
       rw [hx.here]
-      simp [PageStore.read,PageStore.put,Array.getElem?_setIfInBounds,hi,decodePage_encode ha]
+      simp [PageStore.read,PageStore.put,hi,decodePage_encode ha]
     · rw [hx.away e,← h.read j]
       have hn : j.val ≠ i.val := fun he => e (Fin.ext he)
       simp only [PageStore.read,PageStore.put,Array.getElem?_setIfInBounds,ite_eq_left hi]

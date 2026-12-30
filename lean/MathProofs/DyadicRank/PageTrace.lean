@@ -25,7 +25,7 @@ theorem pageStep_spec (h : Sound s) (op : PageOp n m) :
     cases xs with
     | nil =>
       simp only [pageStep,openPage,hx.stack.empty]
-      exact ⟨⟨[],hx⟩,fun _ _ _ => rfl⟩
+      exact ⟨⟨[],hx⟩,fun _ _ _ => True.intro⟩
     | cons j xs =>
       obtain ⟨r,u,he,hr,_,hk⟩ := hx.openPage rows q
       rw [pageStep,he]

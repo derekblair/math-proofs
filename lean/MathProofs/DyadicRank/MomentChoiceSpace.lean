@@ -15,12 +15,12 @@ theorem probe_le (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) (s :
     (probe (request o N M p) s).2 ≤ (branch o N M w s).2 := by
   by_cases h : (survey o N p).1 = true
   · simp only [branch,request,work,ite_eq_left h,max_eq_right (Nat.zero_le (port n M p))]
-    unfold walk
+    dsimp only [walk]
     split
     · exact Nat.le_add_right _ _
     · exact le_rfl
   · simp only [branch,request,work,ite_eq_right h]
-    unfold MomentReuse.run
+    dsimp only [MomentReuse.run]
     split
     · exact (Nat.le_add_left _ _).trans (Nat.le_add_right _ _)
     · exact Nat.le_add_left _ _

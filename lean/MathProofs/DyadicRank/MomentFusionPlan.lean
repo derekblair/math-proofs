@@ -49,7 +49,8 @@ def test (o : Order (Fin n)) (N G : Input n) (p : ℕ) :=
 
 theorem test_iff (o : Order (Fin n)) (N G : Input n) (p : ℕ) :
     test o N G p = true ↔ (plan N).volume ≤ jobs o G p := by
-  rw [test,decide_eq_true_eq,score_eq,volume] <;> rfl
+  rw [test,decide_eq_true_eq,score_eq,volume]
+  rfl
 
 def count (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) :=
   n+1+Arena.entries N + min (plan N).volume (jobs o (reduced N M w) p)
