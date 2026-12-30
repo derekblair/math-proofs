@@ -19,7 +19,7 @@ def family (N : Fin n → List (Fin n)) (p : ℕ) : Family n p := fun _ => progr
 theorem ready (σ : PrimeTable.Screening) (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
     (M R p : ℕ) (hl : budget N p ≤ L) : Ready σ o N M R L (family N p) := by
   intro q hq
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   have hg := (screen_spec σ o N M p).2.2.2 q.val hq
   exact ⟨implements (o := o) hn hg R p,(length_le N p).trans hl⟩
 

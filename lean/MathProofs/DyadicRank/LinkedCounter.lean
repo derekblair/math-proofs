@@ -43,14 +43,14 @@ theorem retreat_lt {d v : Word L} (h : (retreat d).1 = some v) : v.val < d.val :
 /-- The borrow and link logic is independent of the image destination. -/
 def foldChain {S : Type} (step : S → Fin n → S) (a : Nodes n)
     (d : Word (cursorWidth n)) (i : ℕ) (w : S) : S :=
-  match h : (retreat d).1 with
+  match _h : (retreat d).1 with
   | none => w
   | some v =>
     match nodeAt a i with
     | none => w
     | some (x,j) => foldChain step a v j (step w x)
 termination_by d.val
-decreasing_by exact retreat_lt h
+decreasing_by exact retreat_lt _h
 
 theorem foldChain_spec {S : Type} (step : S → Fin n → S)
     {a : Nodes n} {xs : List (Fin n)} {i : ℕ}

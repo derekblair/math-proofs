@@ -41,7 +41,7 @@ theorem odd_screen (σ : PrimeTable.Screening) (B : ℕ) :
   · rw [(σ.spec _ _).1]
     intro q hq
     obtain ⟨hp,hg⟩ := h.2.2.1 q hq
-    letI : Fact q.Prime := ⟨hp⟩
+    let : Fact q.Prime := ⟨hp⟩
     have hn : ((2 : ℕ) : ZMod q) ≠ 0 := by
       rw [Ne,ZMod.natCast_eq_zero_iff]
       exact hp.coprime_iff_not_dvd.mp hg

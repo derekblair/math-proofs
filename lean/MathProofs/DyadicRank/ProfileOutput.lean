@@ -73,7 +73,8 @@ theorem sendProfile_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N 
   have ha : (sendWords src).cost = sendFee (outputBits n M p+1) ((2+p)*n) :=
     hf.trans (congrArg (sendFee _) hs)
   have hv := read_save (outputBits n M p) m (entry_lt o N hn w hm hw)
-  simp only [sendProfile,he]
+  dsimp only [sendProfile]
+  rw [he]
   refine ⟨(congrArg (readInts (Role p) (Fin n)) hd).trans hv,
     (congrArg Array.size hd).trans hs,?_⟩
   rw [Nat.add_right_comm]
