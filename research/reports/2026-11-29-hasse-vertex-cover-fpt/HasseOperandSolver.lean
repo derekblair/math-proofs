@@ -37,12 +37,12 @@ noncomputable def OperandPrograms.levels (a : OperandPrograms) : LocalLevels whe
       rw [Fintype.card_fin]
       exact hm
     have layout := reach.layout (by
-      intro d A k q v start
-      cases start
+      intro d A k q v seeded
+      cases seeded
       exact rootBankFrame I j t rest out)
     have free := reach.free (by
-      intro d A k q v start
-      cases start
+      intro d A k q v seeded
+      cases seeded
       exact ⟨rfl,rfl,rfl,rfl,rfl⟩)
     obtain ⟨p,rfl,ready⟩ := sampleFrameReady I j t ht rest out reach
     let l := (p (active (Alphabet r))).toNat - 1

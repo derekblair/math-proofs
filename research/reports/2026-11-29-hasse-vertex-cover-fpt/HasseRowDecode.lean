@@ -77,8 +77,7 @@ theorem decodeRow_exact (h : DecodeReady M r s) (pos : 0 < M) (q : Fin (order M 
   intro x y
   let k := rowTag M r y.2
   have ok : deg y.1.val ≤ M-1 := by
-    have lt := y.1.property
-    rw [Fintype.card_fin] at lt
+    have lt := lt_of_lt_of_eq y.1.property (Fintype.card_fin M)
     omega
   have eq : (blocks (M-1) r).idxOf y.1.val * (M+r) + k.val = q.val := by
     rw [← rowIndex_val pos x]
@@ -92,7 +91,7 @@ theorem decodeRow_exact (h : DecodeReady M r s) (pos : 0 < M) (q : Fin (order M 
   funext i
   by_cases hi : i = work 10
   · subst i; exact h.bound.symm
-  simp [v,decoded,lower,Function.update_apply,hi]
+  simp [v,k,decoded,lower,Function.update_apply,hi]
 
 theorem decodeRow_runs (h : DecodeReady M r s) (pos : 0 < M) (q : Fin (order M r))
     (hq : s (work 44) = unary q.val) :

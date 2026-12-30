@@ -30,9 +30,10 @@ theorem rowFactor_prim : Nat.Primrec rowFactor := by
   refine plus ?_ factor_prim
   unfold access rankCost offsetScanCost testCost digitCost exposeCost Layout.mulUCost sizeCap types
   dsimp only
+  have ident : Nat.Primrec (fun x => x) := Nat.Primrec.id
   with_reducible repeat' first
     | exact Nat.Primrec.const _
-    | exact Nat.Primrec.id
+    | exact ident
     | apply plus
     | apply HasseCounting.times
     | apply power

@@ -52,27 +52,27 @@ theorem keepRank_exact (h : SweepReady M r s) (free : s (work 31) = [])
   have save : Runs (copyWord (work 3) (work 19) (work 12) (work 13))
       (visiting s xs) (visiting (parked s xs) xs) (3*(xs.sum+r)+3) := by
     refine copy.congr ?_ ?_
-    · funext a
-      by_cases ha : a = work 19
-      · subst a; rfl
+    · funext reg
+      by_cases ha : reg = work 19
+      · subst reg; rfl
       simp [visiting,parked,Function.update_apply,ha]
     · change 3*(ulist xs).length+3 = _
       rw [length_ulist,len]
   have scan := rankRound_exact ready free j hj ok
   have restore := recall_exact (h.rank i) xs len
   have swap : withRank (parked s xs) i = parked (withRank s i) xs := by
-    funext a
-    by_cases ha : a = work 31
-    · subst a; rfl
-    by_cases hb : a = work 19
-    · subst a; rfl
-    simp [withRank,parked,Function.update_apply,ha,hb]
+    funext reg
+    by_cases ha : reg = work 31
+    · subst reg; rfl
+    by_cases hb : reg = work 19
+    · subst reg; rfl
+    simp [withRank,parked,ha,hb]
   rw [← swap] at restore
   refine (save.seq (scan.seq restore)).congr ?_ rfl
   change visiting (withRank s i) xs = withRank (visiting s xs) i
-  funext a
-  by_cases ha : a = work 31
-  · subst a; rfl
+  funext reg
+  by_cases ha : reg = work 31
+  · subst reg; rfl
   simp [withRank,visiting,Function.update_apply,ha]
 
 theorem keepRank_runs (h : SweepReady M r s) (free : s (work 31) = [])

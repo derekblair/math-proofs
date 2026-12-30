@@ -112,7 +112,8 @@ theorem findStep_exact (h : SweepReady M r s) (free : s (work 31) = [])
   have save := retainTuple_exact (s := v) t u (decide (rank i = rank j))
   have e : rank i = rank j ↔ i = j := sameRank hi hj a b
   refine ((keepRank_exact h free i hi a).seq (cmp.seq save)).congr ?_ rfl
-  simp only [decide_eq_true_eq,e] <;> rfl
+  simp only [decide_eq_true_eq,e]
+  rfl
 
 theorem findStep_runs (h : SweepReady M r s) (free : s (work 31) = [])
     (t : s (work 50) = []) (u : s (work 51) = [])

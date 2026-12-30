@@ -67,7 +67,7 @@ theorem dispatchWord_exact (ha : s a = []) (ht : s tmp = []) (hu : s aux = [])
         · subst q; rfl
         by_cases hb : q = work 42
         · subst q; rfl
-        simp [u,v,Function.update_apply,hq,hb]
+        simp [u,v,hq,hb]
       · change 3*(enc W x).length+3 = _
         rw [enc_length]
     have putX := append_runs (X := work 41) (.inl rfl) (s := u) ha ht W x
@@ -78,7 +78,7 @@ theorem dispatchWord_exact (ha : s a = []) (ht : s tmp = []) (hu : s aux = [])
     · subst q; rfl
     by_cases hb : q = work 42
     · subst q; rfl
-    simp [u,Function.update_apply,hq,hb]
+    simp [u,hq,hb]
 
 theorem dispatchWord_runs (ha : s a = []) (ht : s tmp = []) (hu : s aux = [])
     (x y : ℤ) (flag : Bool)
@@ -90,11 +90,11 @@ theorem dispatchWord_runs (ha : s a = []) (ht : s tmp = []) (hu : s aux = [])
   cases flag with
   | false =>
     exact (dispatchWord_exact (rhs := rhs) (c₂ := 0) (W := W) ha ht hu x y false
-      (by simp)).le (by simp [dispatchWordTicks] <;> omega)
+      (by simp)).le (by simp [dispatchWordTicks]; omega)
   | true =>
     obtain ⟨c,le,run⟩ := right rfl
     exact (dispatchWord_exact (W := W) ha ht hu x y true (fun _ => run)).le
-      (by simp [dispatchWordTicks] <;> omega)
+      (by simp [dispatchWordTicks]; omega)
 
 def pairCost (M r W c₁ c₂ : ℕ) := c₁ + (markCost M r + (c₂+5*W+6))
 
@@ -147,7 +147,6 @@ theorem emitPair_runs (ha : s a = []) (ht : s tmp = []) (hu : s aux = [])
     (List.idxOf_lt_length_iff.mpr (blocks_mem.mpr ok)).le.trans (bankOrder_length _ _ _)
   refine Nat.add_le_add le (Nat.add_le_add
     (Nat.add_le_add (keepTicks_le M r j) (compareTicks_le bound k p)) ?_)
-  change dispatchWordTicks _ _ _ ≤ _
   unfold dispatchWordTicks
   split <;> omega
 

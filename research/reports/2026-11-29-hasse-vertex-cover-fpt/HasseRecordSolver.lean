@@ -63,8 +63,8 @@ noncomputable def RecordProgram.tables (p : RecordProgram) : TableProgram where
     intro I j hj hv ho t ht rest out r D m P s reach l hp d z hd hz
     have a := p.run I j hj hv ho t ht rest out r D m P s reach l hp d z hd hz
     have frame := reach.layout (by
-      intro dim A k q v start
-      cases start
+      intro dim A k q v seeded
+      cases seeded
       exact rootBankFrame I j t rest out)
     have hi := SystemTables.high_of_reach I j t rest out reach
     let h := (Exec.core I).length

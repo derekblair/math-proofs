@@ -1,4 +1,5 @@
 import HasseDotOffset
+import HasseDotNumerator
 import HasseRecordBuild
 
 /-! Once an entry program has parked the outer cell's tuple and
