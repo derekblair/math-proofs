@@ -34,6 +34,6 @@ theorem boot_spec (n m : ℕ) :
     rw [narrow_ok (cursorWidth m) 0 (by positivity)]
   · intro i
     rw [← eq]
-    simp [r,PageStore.read,Pages.atPage,Array.getElem?_replicate,i.isLt,decodePage_encode ha]
+    simp [r,PageStore.read,Pages.atPage,i.isLt,decodePage_encode ha]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap

@@ -31,9 +31,24 @@ theorem tree_eq (b q : ℕ) (N : Input n) (xs ys : List (Fin n)) (d : ℕ)
     (vs : List xs.toFinset) :
     tree b q (panel (clean N) xs ys).1 xs.toFinset d vs =
       (StoredWord.tree b q (Sparse.support N xs.toFinset ys.toFinset) d vs).1 := by
+  have h (v u : Finset xs.toFinset) (hv : v = u) :
+      keep b q (panel (clean N) xs ys).1 v =
+        (StoredWord.keep b q (Sparse.support N xs.toFinset ys.toFinset) u).1 := by
+    subst u
+    rw [keep,transcript_eq]
+    ext x
+    simp only [StoredWord.keep,Finset.mem_image,List.mem_toFinset]
   induction d generalizing vs with
-  | zero => simp only [tree,keep,transcript_eq,StoredWord.tree,StoredWord.keep]
-  | succ d ih => simp only [tree,ih,keep,transcript_eq,StoredWord.tree,StoredWord.keep]
+  | zero =>
+    rw [tree,StoredWord.tree]
+    apply h
+    ext
+    simp
+  | succ d ih =>
+    rw [tree,StoredWord.tree,ih,ih]
+    apply h
+    ext
+    simp
 
 def plan (b q : ℕ) (P : Panel n) (s : Finset (Fin n)) :=
   tree b q P s (Nat.clog 2 (Fintype.card s)) (StoredPivot.order s)
