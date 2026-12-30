@@ -1,3 +1,4 @@
+import MathProofs.Erdos151.RamseyCover97
 import MathProofs.Erdos151.RamseySparse94
 
 /-! Separate the unmarked test on a 67-edge cut from the test
@@ -11,6 +12,21 @@ open WalkDeficit
 def Copy67 : Prop :=
   ∀ {lo hi : ℕ} {X : Point → Finset Point} (r : ResidualGraph lo hi X) (x : Point),
     cut67 r.graph univ x → Contains34 X
+
+section
+open ActiveCuts.RowMasks.CutSearch
+
+theorem Copy67.of_cover (h : Positive97.Cover67) : Copy67 := by
+  intro lo hi X r v cut
+  exact Positive97.from_cover h r v cut
+
+theorem Copy67.of_tests {outside : Family}
+    (known : Known Point 7 25 67 (outside ++ Positive97.catalogue.map Prod.fst))
+    (negative : outside.all Positive97.other = true)
+    (positive : Positive97.catalogue.all Positive97.listed = true) : Copy67 :=
+  Copy67.of_cover (Positive97.cover_of_tests (fun h n => h.floor129 n) known negative positive)
+
+end
 
 def Cuts68 (A : SimpleGraph Point) : Prop :=
   ∀ x, (neighborsIn A univ x).card = 8 → 136 ≤ mass A (dual A univ x)

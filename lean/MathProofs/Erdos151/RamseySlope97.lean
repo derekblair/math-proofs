@@ -49,10 +49,12 @@ def prices : Prices :=
 
 theorem single {V : Type} [Fintype V] : Known V 6 18 30 [table] := by
   have cert : verify tight14 5 3 7 18 [table] codes = true := by decide +kernel
-  refine assemble (k := 5) (n := 18) (e := 30) (gs := [table]) 2 54 [(3,20)] (by decide) (by decide) (by decide +kernel) ?_
+  refine assemble (V := V) (k := 5) (n := 18) (e := 30) (gs := [table]) 2 54 [(3,20)]
+    (by decide) (by decide) (by decide +kernel) ?_
   intro z mem
   obtain rfl := List.mem_singleton.mp mem
-  exact branch known14 (Verified.cons cert Verified.nil) rfl rfl
+  exact branch (V := V) (d := 3) (n := 18) (e := 30) (t := 7) known14
+    (Verified.cons cert Verified.nil) rfl rfl
 
 theorem blocked : survivors table 6 6 28 false = [] :=
   Weight97.empty (ps := prices) (c := 33) (b := 252)
