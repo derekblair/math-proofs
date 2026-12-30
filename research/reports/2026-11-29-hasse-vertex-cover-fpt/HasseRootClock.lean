@@ -124,7 +124,7 @@ theorem solveLog_add (p r : Measurement) (W b : ℕ) (ts : List ℕ) (out : List
     ring
 
 def rootTimes (I : Input) (d : Cut) :=
-  solveLog (measureRoot I d) (Reader.pairWidth (Exec.core I).length I.n) (nodes I).reverse []
+  solveLog (measureRoot I d) (Reader.pairWidth (Exec.core I).length I.n) (nodes I).reverse List.nil
 
 def rootSetup (h n : ℕ) :=
   let ts := Reader.tableNodes h n
@@ -134,7 +134,7 @@ theorem pointTimes_eq (I : Input) (d : Cut) (valid : Valid I d)
     (pos : 0 < (Exec.core I).length) :
     (pointTimes I d).sum = (rootTimes I d).sum + rootSetup (Exec.core I).length I.n := by
   have eq := solveLog_add (measurePoint I d) (measureRoot I d) (width I)
-    (rootCharge (Exec.core I).length I.n (width I)) (nodes I).reverse []
+    (rootCharge (Exec.core I).length I.n (width I)) (nodes I).reverse List.nil
     (fun t ht => point_split I d t ⟨valid, pos, List.mem_reverse.mp ht⟩)
   rw [List.length_reverse, List.sum_reverse, Nat.add_assoc] at eq
   exact eq
