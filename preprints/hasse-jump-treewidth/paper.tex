@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 30 December 2026 \quad (math-proofs PR \#196, tranche 85)}
+\date{Preprint, 30 December 2026 \quad (math-proofs PR \#196, tranche 86)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -72,9 +72,9 @@ support indexing and recovery even though one set may have many
 realizing lists. For expression discovery we give a fixed-parameter
 construction with a bounded palette and sufficient conditions for
 attaining the unrestricted minimum. Exact discovery reduces to
-approximating the positions of leaves of some optimum on connected
-orders that survive explicit tests. We state the computational
-hypotheses and the scope of the Lean development separately.
+specifying partial membership in certain cuts of one optimum
+on connected orders that survive explicit tests. We give a
+search bound in terms of the number of low-rank cuts.
 \end{abstract}
 
 \section{Introduction}
@@ -9990,6 +9990,287 @@ $\mathbf F_3$ the replay finds $26$ vertices, degree four and
 maximum codegree one. The theorem thus rules out five colours.
 These tests give no matching upper bounds.
 
+\subsection{Completing a partially specified cut (tranche 86)}
+\label{sec:trace-cuts}
+
+Instead of locating every leaf, we can specify membership of a few
+names in a subterm. The remaining names need not lie in short
+intervals. How much ambiguity can the search afford?
+
+Use the undirected cover graph in both readings. Write $\rho(S)$
+for the binary rank of its adjacency matrix from $S$ to the
+complement. Given $W\subseteq T\subseteq V$, write
+\[
+  \mathcal C_j(T,W)=\{A\subseteq V:T\cap A=W,\ \rho(A)\le j\},
+  \qquad C_j=|\mathcal C_j(\varnothing,\varnothing)|.
+\]
+We count sides, so a set and its complement both contribute when
+they are distinct and both qualify.
+
+\begin{lemma}[capped enumeration]\label{lem:trace-cuts}
+Given the order, the two sets, $j$ and an integer $b\ge1$, we can
+list all members of $\mathcal C_j(T,W)$ once each when there are at
+most $b$, returning the empty list on overflow. The cost is
+polynomial in $n+j+b$ for the canonical set codes.
+\end{lemma}
+
+\begin{proof}
+Use the minimum cut-rank test of \lean{Probe.Table.minimum} to
+decide whether a trace has any completion at threshold $j$.
+Begin with $U=T$ and keep $W$ only if it passes. Process the names
+outside $T$ one at a time. For a fresh $x$ try both $Z$ and
+$Z\cup\{x\}$ for each retained $Z$, now testing on
+$U\cup\{x\}$. Remove duplicates and enlarge $U$. Clear the
+list if it exceeds $b$. A cleared list stays empty.
+
+Until the first overflow the list, before truncation, consists
+exactly of the distinct projections $U\cap A$ of the solutions.
+Indeed a successful extension enforces the earlier trace, and
+each solution supplies a passing branch from its previous
+projection. Hence the list size at any such stage is bounded by
+the final number of solutions. At $U=V$ the projection loses no
+information. This proves both directions, including infeasible
+seeds and $T=V$ (\lean{Traces.advance\_exact}, \lean{Exact.count},
+\lean{enumerate\_iff}). Each round tests at most $2b$ lists.
+The formal cost proof also bounds the machine on arbitrary input
+lists in terms of their coded size (\lean{pts\_enumerate}).
+\end{proof}
+
+\begin{theorem}[search charged to the number of sides]\label{thm:trace-search}
+For either reading there is a single algorithm returning a shortest
+tape among all presentations of minimum palette $k$, in time
+polynomial in
+\[
+                   n+C_k+(k+1)^k2^{k^2}.
+\]
+Neither $C_k$ nor $k$ is an input.
+\end{theorem}
+
+\begin{proof}
+At trial palette $j$ use the empty trace and double the cap from
+one until the result is nonempty. Since $1\le C_j\le 2^n$,
+this stops by exponent $n$, with a complete list and final cap
+at most $2C_j$ (\lean{directory\_spec}). Use this list as the
+guide for the exterior search. After forgetting directions, two
+names of one colour in a subterm have identical rows to its
+exterior. Thus every subterm of every valid $j$-colour term
+has rank at most $j$. The guide retains all competitors
+(\lean{all\_guided}).
+
+Scan $j$ from zero through $n+1$ until success. The successful
+threshold is $k$ by completeness and soundness at each trial.
+The shortest guided result there is globally shortest at that
+palette (\lean{first\_eq}, \lean{discover\_spec}). The cut count
+and the exterior table factor $(j+1)^j2^{j^2}$ are nondecreasing.
+Charging all probes through the first successful cap and then all
+trials through the first successful palette proves the bound
+(\lean{scan\_time}, \lean{directory\_time}, \lean{discover\_time}).
+\end{proof}
+
+Consequently $C_k\le f(k)(n+1)^a$ for constant $a$ suffices for
+exact FPT discovery on a family. It is also necessary for writing
+this particular list of sides in FPT time on the tree machine,
+by the depth bound on a list of length $C_k$ (\lean{writer\_iff}).
+Other guides can avoid this expense. For a matching of $m$ edges
+already $C_0=2^m$, from unions of components.
+
+\subsection{Counting sides using the ends of crossing edges}
+\label{sec:trace-degree}
+
+For a vertex $v$ put
+$R(v)=\bigcup_{x\in N(v)}(\{x\}\cup N(x))$.
+
+\begin{theorem}\label{thm:trace-degree}
+If the cover graph is connected and $|R(v)|\le m$ for all $v$, then
+\[
+                       C_j\le(n+1)^j 2^{jm+1}.
+\]
+For each fixed $j,D$ there is a polynomial-time decision of
+$k\le j$ in either reading when the profile quotient of each
+component has maximum degree at most $D$. This includes all
+orders of maximum cover degree at most $D$.
+\end{theorem}
+
+\begin{proof}
+Take a column basis of the crossing matrix for $S$, indexed by
+a set $Z$ outside $S$ with at most $j$ names. Every nonzero row
+meets a basis column, since vanishing at that row is preserved
+by linear combinations. Thus for a crossing edge $xy$ with $x\in S$
+there is $z\in Z$ adjacent to $x$, and both ends belong to $R(z)$
+(\lean{centers}).
+
+Suppose $n>0$. Pad the centres to a tuple of length $j$ using a
+fixed root. Record the membership bits on the union of the tuple's
+regions and one bit at the root. Two sides with these records
+agree everywhere. Indeed agreement propagates along each edge.
+If either side crosses the edge, both ends lie in the recorded
+region. Otherwise both sides preserve their own bit across the
+edge. Use connectivity starting at the root (\lean{confined\_eq}).
+There are at most $n^j$ tuples and $2^{jm+1}$ bit strings per
+tuple. The empty graph has one side (\lean{mass\_bound}).
+
+On a connected quotient use $m=D(D+1)$ by summing the sizes in
+$R(v)$. Use the displayed cap at $j$ and the exterior decision.
+Take the conjunction over components, requiring also $j\ge1$
+for the palette floor. Component restriction and profile collapse
+preserve the requisite covers on representatives, so the original
+degree bound suffices. The component maximum and profile results
+give correctness even when the actual minimum exceeds $j$
+(\lean{decide\_iff}, \lean{decide\_degree}, \lean{pts\_decideAt}).
+The exponent of the polynomial may depend on $j$.
+\end{proof}
+
+\subsection{Pruning isolates, leaves and twins}
+\label{sec:trace-prune}
+
+Keep the original cover matrix throughout, restricting its rows
+and columns to the live names. Recomputing covers in the smaller
+order could introduce edges. Allow deletion of a vertex of degree
+at most one, or of one of two distinct vertices with identical
+outgoing and incoming rows in the chosen reading. Such twins are
+nonadjacent, by the zero diagonal.
+
+\begin{theorem}\label{thm:trace-prune}
+Greedy deletion succeeds exactly when every nonempty induced
+subgraph permits a deletion. On success one can construct a
+three-colour tape of at most $5n+1$ instructions and a
+minimum-palette tape, both in polynomial time.
+\end{theorem}
+
+\begin{proof}
+A stuck live set witnesses failure of the induced-subgraph
+condition. Conversely suppose there is a full deletion sequence.
+Induct on its length. For a subset containing the first deleted
+vertex, a degree witness persists, as does a twin witness inside
+the subset. If the twin lies outside, replace the deleted vertex
+by its twin. The resulting subset lies in the tail, and the
+replacement preserves all arcs, so a possible deletion transports
+back. Subsets already in the tail follow immediately
+(\lean{Prune.passes\_iff}).
+
+Reinsert vertices in reverse order. If there is a live twin,
+replace its leaf by the union of two leaves of the same colour.
+Every later join treats them alike. This duplicates exactly the
+required two rows and creates no edge between the twins. Otherwise
+insert an isolate or graft a pendant at the unique neighbour,
+using the forest construction with its specified orientation.
+These operations preserve the invariant required for the next
+graft. Each costs at most five additional nodes, starting from
+one empty term (\lean{Built.twin}, \lean{rebuild}, \lean{raw\_spec}).
+Use the earlier test through two colours to select a smaller
+palette whenever possible (\lean{minimum}, \lean{pts\_screen}).
+\end{proof}
+
+For example, take a height-at-most-two order whose predecessor
+sets are nested by inclusion. This persists after restriction.
+If an edge remains, choose a smallest nonempty predecessor set.
+If it is a singleton its sink has degree one. Otherwise two of
+its elements are twins, since every nonempty predecessor set
+contains both, and neither element has a predecessor. An edgeless
+nonempty set has an isolate. This proves success in the directed
+reading and hence also after forgetting directions
+(\lean{ferrers\_minimum}). It covers every numbering of the
+half-graph $a_i<b_j$ exactly for $i\le j$, with $1\le i,j\le m$.
+Already for $m\ge3$ the profiles are distinct and a four-cycle
+survives profile collapse.
+
+\subsection{Which supports still need membership information?}
+\label{sec:trace-reduction}
+
+Return to $B=2^{K^2}(n+1)^e$ from Section~\ref{sec:core-windows}.
+A hint is a pair of lists coding $T,W$. Say it identifies $S$ if
+$W=T\cap S$ and
+\[
+                  |\mathcal C_{\rho(S)}(T,W)|\le B .
+\]
+Thus identification allows many completions. Fix also a constant
+$\ell\ge0$. Call $S$ hard if no hint with $|T|\le\ell$ identifies
+it. This test uses the rank of the individual support, which can
+be much smaller than the palette.
+
+\begin{theorem}[partial traces]\label{thm:trace-reduction}
+For either reading, exact FPT discovery is equivalent to the
+following task on the reduced orders for the screen below.
+Generate in FPT time a list of hints identifying every hard
+support of some one optimum presentation. The generator need
+not match its hints to nodes or output any ranks, bracketing
+or palette.
+\end{theorem}
+
+\begin{proof}
+First consider any family promise. Given a list of hints,
+adjoin the empty trace and try each pair at each threshold
+$0,\ldots,n$ with cap $B$. Concatenate the results, so an
+overflow affects just that pair and threshold. Each identified
+support occurs, since we try its actual rank
+(\lean{recover}). Also try every pair of sets of size at most
+$\ell$. Repeatedly retaining a list or adding one name gives
+at most $(n+1)^\ell$ lists before forming pairs. Even superfluous
+pairs with $W\not\subseteq T$ are affordable (\lean{pts\_automatic}).
+The union now guides an optimum, and the earlier guided synthesis
+returns a minimum tape. Conversely a minimum tape supplies full
+traces, with $T=V$, by taking the intervals of its leaf order.
+These have just one completion at the required threshold.
+This gives the equivalence on the promise (\lean{help\_iff}).
+
+To define the screen use the input numbering for the earlier
+window search. Take the primary guide, intervals of the previous
+combined answer and the completions from the automatic pairs.
+Write $r$ for the palette returned on this union. It is no larger
+than the previous answer, and no larger than the palette of any
+presentation whose supports all have identifying hints among
+those tried (\lean{enhanced\_spec}, \lean{enhanced\_le}).
+The allowance is FPT in $k$ since $K$ is bounded in terms of $k$.
+
+Accept on success of pruning or the earlier screen of
+Section~\ref{sec:core-reduction}. Also accept with the new tape if
+\[
+                         r\le3 \quad\text{or}\quad C_{r-1}\le B .
+\]
+The first case uses exactness through two colours. In the second
+case the empty trace alone would include every support of a
+better presentation, since its rank is at most $r-1$. Thus no
+better presentation exists. Detect the inequality by a nonempty
+return at cap $B$ for the empty trace, which always admits the
+empty side (\lean{inspect\_iff}, \lean{inspect\_sound}). Apply
+Theorem~\ref{thm:core-reduction} to this sound FPT screen and
+use the promise equivalence above (\lean{Traces.unrestricted}).
+\end{proof}
+
+A remaining order is connected with distinct profiles and obeys
+all the earlier restrictions. It has a nonempty induced set with
+minimum degree at least two and no twins in the chosen reading.
+Also $r>3$ and $C_{r-1}>B$, and every three-colour presentation,
+if one exists, has a hard support (\lean{survivor},
+\lean{obstruction}, \lean{no\_easy\_three}). The search is exact
+whenever some optimum has no hard support (\lean{easy\_exact}).
+More generally one may use any FPT reference order and initial
+hint generator. Only components on which both the component and
+its quotient miss the screen require further work. There it
+suffices for the hinted quotient terms to fit the \emph{global}
+minimum (\lean{local\_of\_hints}, \lean{local\_exact}). We lack a
+generator covering the hard supports in general.
+
+\paragraph{Finite checks.}
+The rank replay compares against direct elimination for all 408
+naturally numbered orders through five vertices. The 507,179
+capped scans include 235,577 overflows. Guided and unrestricted
+shortest lengths agree through the first successful palette in
+both readings of all 51 orders through four vertices. On paths
+of orders 4, 8, 16, 32 and 64, at most four specified names
+per support suffice to recover all 243 tested supports with cap
+one. For example the bits $1100$ across an interior prefix
+boundary force just that prefix at rank one. Nonzero rank-one
+crossings form a complete bipartite graph after omitting isolates,
+so on a path they share an endpoint. Neither neighbouring edge
+can cross with these four bits fixed.
+
+The pruning replay checks all labelled orders through five names
+and all naturally numbered orders on six, including intermediate
+tapes. For two diamonds sharing a middle vertex, all 5,040
+numberings pass only in the undirected reading. This distinguishes
+the screens. Failure of pruning alone gives no palette lower bound.
+
 \subsection{A linear expression for the lower bound (tranche 28)}
 \label{sec:thin}
 
@@ -12304,8 +12585,11 @@ a prescribed excess. Theorem~\ref{thm:core-reduction} reduces
 exact discovery to approximate positions on connected orders
 with distinct profiles that fail a computable screen.
 Corollary~\ref{cor:core-forward} handles arbitrary numberings
-under the long-pair condition. Unrestricted FPT discovery of the minimum
-palette remains open here. The explicit-directory obstruction
+under the long-pair condition. Theorem~\ref{thm:trace-search}
+charges exact discovery to the number of low-rank sides, and
+Theorem~\ref{thm:trace-reduction} reduces the remaining task to
+generating partial traces for hard supports of one optimum.
+Unrestricted FPT discovery of the minimum palette remains open here. The explicit-directory obstruction
 applies to that representation. Polynomial generation of the earlier
 sparse and signed packets at every fixed palette remains separate.
 

@@ -17147,12 +17147,446 @@ example (M : CostModel) (d : Bool) :
   IO.println "core prefix and displacement checks passed"
 
 end CoreSearchAudit
+
+section TraceSearchAudit
+open HasseTreedepth Param HasseJump.Clique.Search Cores
+
+example (M : CostModel) (d : Bool) (e l : ℕ) :
+    Exterior.Tapes M d (fun _ => True) id ↔ Traces.Help d e l M (Traces.remains d e l) :=
+  Traces.unrestricted d e l M
+
+example (p : Poset) (d : Bool) (j D : ℕ) (h : Traces.Degree p D) :
+    Traces.decideAt d j D p = true ↔ Profiles.width d p ≤ j :=
+  Traces.decide_degree d j D p h
+
+example (p : Poset) (d : Bool) (h : Prune.Ferrers p) :
+    LocalSupports.PresentsAt d p (Prune.choose d p) (Profiles.width d p) :=
+  Prune.ferrers_minimum d p h
+
+#eval show IO Unit from do
+  let p := Exterior.Matching.diagram 2
+  unless (Traces.bank p 0 3).isEmpty && (Traces.bank p 0 4).length == 4 &&
+      Prune.passes true p && Prune.passes false p do
+    throw (IO.userError "zero-rank matching cuts or pruning")
+  IO.println "rank and pruning checks passed"
+
+end TraceSearchAudit
 #check HasseJump.Clique.Search.Cores.row
 #print axioms HasseJump.Clique.Search.Cores.row
 #check HasseJump.Clique.Search.Cores.far_of_codegree
 #print axioms HasseJump.Clique.Search.Cores.far_of_codegree
 #check HasseJump.Clique.Search.Cores.append_fast
 #print axioms HasseJump.Clique.Search.Cores.append_fast
+#check HasseJump.Clique.Search.Cores.Traces.Hint
+#print axioms HasseJump.Clique.Search.Cores.Traces.Hint
+#check HasseJump.Clique.Search.Cores.Traces.State
+#print axioms HasseJump.Clique.Search.Cores.Traces.State
+#check HasseJump.Clique.Search.Cores.Traces.add
+#print axioms HasseJump.Clique.Search.Cores.Traces.add
+#check HasseJump.Clique.Search.Cores.Traces.test
+#print axioms HasseJump.Clique.Search.Cores.Traces.test
+#check HasseJump.Clique.Search.Cores.Traces.seed
+#print axioms HasseJump.Clique.Search.Cores.Traces.seed
+#check HasseJump.Clique.Search.Cores.Traces.branch
+#print axioms HasseJump.Clique.Search.Cores.Traces.branch
+#check HasseJump.Clique.Search.Cores.Traces.step
+#print axioms HasseJump.Clique.Search.Cores.Traces.step
+#check HasseJump.Clique.Search.Cores.Traces.enumerate
+#print axioms HasseJump.Clique.Search.Cores.Traces.enumerate
+#check HasseJump.Clique.Search.Cores.Traces.sides
+#print axioms HasseJump.Clique.Search.Cores.Traces.sides
+#check HasseJump.Clique.Search.Cores.Traces.mem_sides
+#print axioms HasseJump.Clique.Search.Cores.Traces.mem_sides
+#check HasseJump.Clique.Search.Cores.Traces.Exact
+#print axioms HasseJump.Clique.Search.Cores.Traces.Exact
+#check HasseJump.Clique.Search.Cores.Traces.test_iff
+#print axioms HasseJump.Clique.Search.Cores.Traces.test_iff
+#check HasseJump.Clique.Search.Cores.Traces.initial
+#print axioms HasseJump.Clique.Search.Cores.Traces.initial
+#check HasseJump.Clique.Search.Cores.Traces.add_eq
+#print axioms HasseJump.Clique.Search.Cores.Traces.add_eq
+#check HasseJump.Clique.Search.Cores.Traces.advance_exact
+#print axioms HasseJump.Clique.Search.Cores.Traces.advance_exact
+#check HasseJump.Clique.Search.Cores.Traces.Exact.count
+#print axioms HasseJump.Clique.Search.Cores.Traces.Exact.count
+#check HasseJump.Clique.Search.Cores.Traces.Exact.full
+#print axioms HasseJump.Clique.Search.Cores.Traces.Exact.full
+#check HasseJump.Clique.Search.Cores.Traces.Exact.length
+#print axioms HasseJump.Clique.Search.Cores.Traces.Exact.length
+#check HasseJump.Clique.Search.Cores.Traces.complete
+#print axioms HasseJump.Clique.Search.Cores.Traces.complete
+#check HasseJump.Clique.Search.Cores.Traces.enumerate_iff
+#print axioms HasseJump.Clique.Search.Cores.Traces.enumerate_iff
+#check HasseJump.Clique.Search.Cores.Traces.pts_test
+#print axioms HasseJump.Clique.Search.Cores.Traces.pts_test
+#check HasseJump.Clique.Search.Cores.Traces.pts_add
+#print axioms HasseJump.Clique.Search.Cores.Traces.pts_add
+#check HasseJump.Clique.Search.Cores.Traces.pts_seed
+#print axioms HasseJump.Clique.Search.Cores.Traces.pts_seed
+#check HasseJump.Clique.Search.Cores.Traces.pts_step
+#print axioms HasseJump.Clique.Search.Cores.Traces.pts_step
+#check HasseJump.Clique.Search.Cores.Traces.pts_enumerate
+#print axioms HasseJump.Clique.Search.Cores.Traces.pts_enumerate
+#check HasseJump.Clique.Search.Cores.Traces.mass
+#print axioms HasseJump.Clique.Search.Cores.Traces.mass
+#check HasseJump.Clique.Search.Cores.Traces.bank
+#print axioms HasseJump.Clique.Search.Cores.Traces.bank
+#check HasseJump.Clique.Search.Cores.Traces.fits
+#print axioms HasseJump.Clique.Search.Cores.Traces.fits
+#check HasseJump.Clique.Search.Cores.Traces.exponent
+#print axioms HasseJump.Clique.Search.Cores.Traces.exponent
+#check HasseJump.Clique.Search.Cores.Traces.directory
+#print axioms HasseJump.Clique.Search.Cores.Traces.directory
+#check HasseJump.Clique.Search.Cores.Traces.mass_positive
+#print axioms HasseJump.Clique.Search.Cores.Traces.mass_positive
+#check HasseJump.Clique.Search.Cores.Traces.mass_le
+#print axioms HasseJump.Clique.Search.Cores.Traces.mass_le
+#check HasseJump.Clique.Search.Cores.Traces.mass_mono
+#print axioms HasseJump.Clique.Search.Cores.Traces.mass_mono
+#check HasseJump.Clique.Search.Cores.Traces.bank_spec
+#print axioms HasseJump.Clique.Search.Cores.Traces.bank_spec
+#check HasseJump.Clique.Search.Cores.Traces.bank_mem
+#print axioms HasseJump.Clique.Search.Cores.Traces.bank_mem
+#check HasseJump.Clique.Search.Cores.Traces.fits_iff
+#print axioms HasseJump.Clique.Search.Cores.Traces.fits_iff
+#check HasseJump.Clique.Search.Cores.Traces.exponent_spec
+#print axioms HasseJump.Clique.Search.Cores.Traces.exponent_spec
+#check HasseJump.Clique.Search.Cores.Traces.directory_spec
+#print axioms HasseJump.Clique.Search.Cores.Traces.directory_spec
+#check HasseJump.Clique.Search.Cores.Traces.scan_time
+#print axioms HasseJump.Clique.Search.Cores.Traces.scan_time
+#check HasseJump.Clique.Search.Cores.Traces.Request
+#print axioms HasseJump.Clique.Search.Cores.Traces.Request
+#check HasseJump.Clique.Search.Cores.Traces.bank_time
+#print axioms HasseJump.Clique.Search.Cores.Traces.bank_time
+#check HasseJump.Clique.Search.Cores.Traces.fee
+#print axioms HasseJump.Clique.Search.Cores.Traces.fee
+#check HasseJump.Clique.Search.Cores.Traces.exponent_time
+#print axioms HasseJump.Clique.Search.Cores.Traces.exponent_time
+#check HasseJump.Clique.Search.Cores.Traces.directory_time
+#print axioms HasseJump.Clique.Search.Cores.Traces.directory_time
+#check HasseJump.Clique.Search.Cores.Traces.Low
+#print axioms HasseJump.Clique.Search.Cores.Traces.Low
+#check HasseJump.Clique.Search.Cores.Traces.context_low
+#print axioms HasseJump.Clique.Search.Cores.Traces.context_low
+#check HasseJump.Clique.Search.Cores.Traces.low
+#print axioms HasseJump.Clique.Search.Cores.Traces.low
+#check HasseJump.Clique.Search.Cores.Traces.all_guided
+#print axioms HasseJump.Clique.Search.Cores.Traces.all_guided
+#check HasseJump.Clique.Search.Cores.Traces.admits
+#print axioms HasseJump.Clique.Search.Cores.Traces.admits
+#check HasseJump.Clique.Search.Cores.Traces.succeeds
+#print axioms HasseJump.Clique.Search.Cores.Traces.succeeds
+#check HasseJump.Clique.Search.Cores.Traces.succeeds_iff
+#print axioms HasseJump.Clique.Search.Cores.Traces.succeeds_iff
+#check HasseJump.Clique.Search.Cores.Traces.first
+#print axioms HasseJump.Clique.Search.Cores.Traces.first
+#check HasseJump.Clique.Search.Cores.Traces.first_eq
+#print axioms HasseJump.Clique.Search.Cores.Traces.first_eq
+#check HasseJump.Clique.Search.Cores.Traces.optimalList
+#print axioms HasseJump.Clique.Search.Cores.Traces.optimalList
+#check HasseJump.Clique.Search.Cores.Traces.optimal_length
+#print axioms HasseJump.Clique.Search.Cores.Traces.optimal_length
+#check HasseJump.Clique.Search.Cores.Traces.discover
+#print axioms HasseJump.Clique.Search.Cores.Traces.discover
+#check HasseJump.Clique.Search.Cores.Traces.discover_spec
+#print axioms HasseJump.Clique.Search.Cores.Traces.discover_spec
+#check HasseJump.Clique.Search.Cores.Traces.price
+#print axioms HasseJump.Clique.Search.Cores.Traces.price
+#check HasseJump.Clique.Search.Cores.Traces.budget
+#print axioms HasseJump.Clique.Search.Cores.Traces.budget
+#check HasseJump.Clique.Search.Cores.Traces.trial_time
+#print axioms HasseJump.Clique.Search.Cores.Traces.trial_time
+#check HasseJump.Clique.Search.Cores.Traces.first_time
+#print axioms HasseJump.Clique.Search.Cores.Traces.first_time
+#check HasseJump.Clique.Search.Cores.Traces.optimalList_time
+#print axioms HasseJump.Clique.Search.Cores.Traces.optimalList_time
+#check HasseJump.Clique.Search.Cores.Traces.discover_time
+#print axioms HasseJump.Clique.Search.Cores.Traces.discover_time
+#check HasseJump.Clique.Search.Cores.Traces.Few
+#print axioms HasseJump.Clique.Search.Cores.Traces.Few
+#check HasseJump.Clique.Search.Cores.Traces.affordable_budget
+#print axioms HasseJump.Clique.Search.Cores.Traces.affordable_budget
+#check HasseJump.Clique.Search.Cores.Traces.exact_of_few
+#print axioms HasseJump.Clique.Search.Cores.Traces.exact_of_few
+#check HasseJump.Clique.Search.Cores.Traces.writer_iff
+#print axioms HasseJump.Clique.Search.Cores.Traces.writer_iff
+#check HasseJump.Clique.Search.Cores.Traces.neighbors
+#print axioms HasseJump.Clique.Search.Cores.Traces.neighbors
+#check HasseJump.Clique.Search.Cores.Traces.vicinity
+#print axioms HasseJump.Clique.Search.Cores.Traces.vicinity
+#check HasseJump.Clique.Search.Cores.Traces.vicinity_size
+#print axioms HasseJump.Clique.Search.Cores.Traces.vicinity_size
+#check HasseJump.Clique.Search.Cores.Traces.centers
+#print axioms HasseJump.Clique.Search.Cores.Traces.centers
+#check HasseJump.Clique.Search.Cores.Traces.Confined
+#print axioms HasseJump.Clique.Search.Cores.Traces.Confined
+#check HasseJump.Clique.Search.Cores.Traces.zone
+#print axioms HasseJump.Clique.Search.Cores.Traces.zone
+#check HasseJump.Clique.Search.Cores.Traces.cover
+#print axioms HasseJump.Clique.Search.Cores.Traces.cover
+#check HasseJump.Clique.Search.Cores.Traces.confined_eq
+#print axioms HasseJump.Clique.Search.Cores.Traces.confined_eq
+#check HasseJump.Clique.Search.Cores.Traces.Radius
+#print axioms HasseJump.Clique.Search.Cores.Traces.Radius
+#check HasseJump.Clique.Search.Cores.Traces.Degree
+#print axioms HasseJump.Clique.Search.Cores.Traces.Degree
+#check HasseJump.Clique.Search.Cores.Traces.Degree.radius
+#print axioms HasseJump.Clique.Search.Cores.Traces.Degree.radius
+#check HasseJump.Clique.Search.Cores.Traces.mass_bound
+#print axioms HasseJump.Clique.Search.Cores.Traces.mass_bound
+#check HasseJump.Clique.Search.Cores.Traces.degree_bound
+#print axioms HasseJump.Clique.Search.Cores.Traces.degree_bound
+#check HasseJump.Clique.Search.Cores.Traces.limit
+#print axioms HasseJump.Clique.Search.Cores.Traces.limit
+#check HasseJump.Clique.Search.Cores.Traces.localBit
+#print axioms HasseJump.Clique.Search.Cores.Traces.localBit
+#check HasseJump.Clique.Search.Cores.Traces.decideAt
+#print axioms HasseJump.Clique.Search.Cores.Traces.decideAt
+#check HasseJump.Clique.Search.Cores.Traces.local_iff
+#print axioms HasseJump.Clique.Search.Cores.Traces.local_iff
+#check HasseJump.Clique.Search.Cores.Traces.decide_iff
+#print axioms HasseJump.Clique.Search.Cores.Traces.decide_iff
+#check HasseJump.Clique.Search.Cores.Traces.degree_part
+#print axioms HasseJump.Clique.Search.Cores.Traces.degree_part
+#check HasseJump.Clique.Search.Cores.Traces.decide_degree
+#print axioms HasseJump.Clique.Search.Cores.Traces.decide_degree
+#check HasseJump.Clique.Search.Cores.Traces.pts_localBit
+#print axioms HasseJump.Clique.Search.Cores.Traces.pts_localBit
+#check HasseJump.Clique.Search.Cores.Traces.pts_decideAt
+#print axioms HasseJump.Clique.Search.Cores.Traces.pts_decideAt
+#check HasseJump.Clique.Search.Cores.Prune.Same
+#print axioms HasseJump.Clique.Search.Cores.Prune.Same
+#check HasseJump.Clique.Search.Cores.Prune.Removable
+#print axioms HasseJump.Clique.Search.Cores.Prune.Removable
+#check HasseJump.Clique.Search.Cores.Prune.Hereditary
+#print axioms HasseJump.Clique.Search.Cores.Prune.Hereditary
+#check HasseJump.Clique.Search.Cores.Prune.Thin
+#print axioms HasseJump.Clique.Search.Cores.Prune.Thin
+#check HasseJump.Clique.Search.Cores.Prune.arc
+#print axioms HasseJump.Clique.Search.Cores.Prune.arc
+#check HasseJump.Clique.Search.Cores.Prune.agrees
+#print axioms HasseJump.Clique.Search.Cores.Prune.agrees
+#check HasseJump.Clique.Search.Cores.Prune.equalPair
+#print axioms HasseJump.Clique.Search.Cores.Prune.equalPair
+#check HasseJump.Clique.Search.Cores.Prune.mates
+#print axioms HasseJump.Clique.Search.Cores.Prune.mates
+#check HasseJump.Clique.Search.Cores.Prune.choices
+#print axioms HasseJump.Clique.Search.Cores.Prune.choices
+#check HasseJump.Clique.Search.Cores.Prune.advance
+#print axioms HasseJump.Clique.Search.Cores.Prune.advance
+#check HasseJump.Clique.Search.Cores.Prune.order
+#print axioms HasseJump.Clique.Search.Cores.Prune.order
+#check HasseJump.Clique.Search.Cores.Prune.passes
+#print axioms HasseJump.Clique.Search.Cores.Prune.passes
+#check HasseJump.Clique.Search.Cores.Prune.remaining
+#print axioms HasseJump.Clique.Search.Cores.Prune.remaining
+#check HasseJump.Clique.Search.Cores.Prune.mem_remaining
+#print axioms HasseJump.Clique.Search.Cores.Prune.mem_remaining
+#check HasseJump.Clique.Search.Cores.Prune.agrees_iff
+#print axioms HasseJump.Clique.Search.Cores.Prune.agrees_iff
+#check HasseJump.Clique.Search.Cores.Prune.mem_mates
+#print axioms HasseJump.Clique.Search.Cores.Prune.mem_mates
+#check HasseJump.Clique.Search.Cores.Prune.mem_choices
+#print axioms HasseJump.Clique.Search.Cores.Prune.mem_choices
+#check HasseJump.Clique.Search.Cores.Prune.obstructed
+#print axioms HasseJump.Clique.Search.Cores.Prune.obstructed
+#check HasseJump.Clique.Search.Cores.Prune.suffix
+#print axioms HasseJump.Clique.Search.Cores.Prune.suffix
+#check HasseJump.Clique.Search.Cores.Prune.listed
+#print axioms HasseJump.Clique.Search.Cores.Prune.listed
+#check HasseJump.Clique.Search.Cores.Prune.failure
+#print axioms HasseJump.Clique.Search.Cores.Prune.failure
+#check HasseJump.Clique.Search.Cores.Prune.replace
+#print axioms HasseJump.Clique.Search.Cores.Prune.replace
+#check HasseJump.Clique.Search.Cores.Prune.replace_eq
+#print axioms HasseJump.Clique.Search.Cores.Prune.replace_eq
+#check HasseJump.Clique.Search.Cores.Prune.passes_iff
+#print axioms HasseJump.Clique.Search.Cores.Prune.passes_iff
+#check HasseJump.Clique.Search.Cores.Prune.double
+#print axioms HasseJump.Clique.Search.Cores.Prune.double
+#check HasseJump.Clique.Search.Cores.Prune.duplicate
+#print axioms HasseJump.Clique.Search.Cores.Prune.duplicate
+#check HasseJump.Clique.Search.Cores.Prune.duplicate_eq
+#print axioms HasseJump.Clique.Search.Cores.Prune.duplicate_eq
+#check HasseJump.Clique.Search.Cores.Prune.double_quiet
+#print axioms HasseJump.Clique.Search.Cores.Prune.double_quiet
+#check HasseJump.Clique.Search.Cores.Prune.double_size
+#print axioms HasseJump.Clique.Search.Cores.Prune.double_size
+#check HasseJump.Clique.Search.Cores.Prune.double_pull
+#print axioms HasseJump.Clique.Search.Cores.Prune.double_pull
+#check HasseJump.Clique.Search.Cores.Prune.put
+#print axioms HasseJump.Clique.Search.Cores.Prune.put
+#check HasseJump.Clique.Search.Cores.Prune.build
+#print axioms HasseJump.Clique.Search.Cores.Prune.build
+#check HasseJump.Clique.Search.Cores.Prune.Built
+#print axioms HasseJump.Clique.Search.Cores.Prune.Built
+#check HasseJump.Clique.Search.Cores.Prune.Built.twin
+#print axioms HasseJump.Clique.Search.Cores.Prune.Built.twin
+#check HasseJump.Clique.Search.Cores.Prune.Built.isolate
+#print axioms HasseJump.Clique.Search.Cores.Prune.Built.isolate
+#check HasseJump.Clique.Search.Cores.Prune.Built.attach
+#print axioms HasseJump.Clique.Search.Cores.Prune.Built.attach
+#check HasseJump.Clique.Search.Cores.Prune.rebuild
+#print axioms HasseJump.Clique.Search.Cores.Prune.rebuild
+#check HasseJump.Clique.Search.Cores.Prune.pts_mates
+#print axioms HasseJump.Clique.Search.Cores.Prune.pts_mates
+#check HasseJump.Clique.Search.Cores.Prune.pts_choices
+#print axioms HasseJump.Clique.Search.Cores.Prune.pts_choices
+#check HasseJump.Clique.Search.Cores.Prune.pts_advance
+#print axioms HasseJump.Clique.Search.Cores.Prune.pts_advance
+#check HasseJump.Clique.Search.Cores.Prune.space
+#print axioms HasseJump.Clique.Search.Cores.Prune.space
+#check HasseJump.Clique.Search.Cores.Prune.pts_order
+#print axioms HasseJump.Clique.Search.Cores.Prune.pts_order
+#check HasseJump.Clique.Search.Cores.Prune.pts_passes
+#print axioms HasseJump.Clique.Search.Cores.Prune.pts_passes
+#check HasseJump.Clique.Search.Cores.Prune.plan
+#print axioms HasseJump.Clique.Search.Cores.Prune.plan
+#check HasseJump.Clique.Search.Cores.Prune.pts_plan
+#print axioms HasseJump.Clique.Search.Cores.Prune.pts_plan
+#check HasseJump.Clique.Search.Cores.Prune.pts_put
+#print axioms HasseJump.Clique.Search.Cores.Prune.pts_put
+#check HasseJump.Clique.Search.Cores.Prune.build_size
+#print axioms HasseJump.Clique.Search.Cores.Prune.build_size
+#check HasseJump.Clique.Search.Cores.Prune.pts_build
+#print axioms HasseJump.Clique.Search.Cores.Prune.pts_build
+#check HasseJump.Clique.Search.Cores.Prune.raw
+#print axioms HasseJump.Clique.Search.Cores.Prune.raw
+#check HasseJump.Clique.Search.Cores.Prune.raw_spec
+#print axioms HasseJump.Clique.Search.Cores.Prune.raw_spec
+#check HasseJump.Clique.Search.Cores.Prune.three
+#print axioms HasseJump.Clique.Search.Cores.Prune.three
+#check HasseJump.Clique.Search.Cores.Prune.choose
+#print axioms HasseJump.Clique.Search.Cores.Prune.choose
+#check HasseJump.Clique.Search.Cores.Prune.screen
+#print axioms HasseJump.Clique.Search.Cores.Prune.screen
+#check HasseJump.Clique.Search.Cores.Prune.minimum
+#print axioms HasseJump.Clique.Search.Cores.Prune.minimum
+#check HasseJump.Clique.Search.Cores.Prune.sound
+#print axioms HasseJump.Clique.Search.Cores.Prune.sound
+#check HasseJump.Clique.Search.Cores.Prune.pts_raw
+#print axioms HasseJump.Clique.Search.Cores.Prune.pts_raw
+#check HasseJump.Clique.Search.Cores.Prune.pts_screen
+#print axioms HasseJump.Clique.Search.Cores.Prune.pts_screen
+#check HasseJump.Clique.Search.Cores.Prune.forget
+#print axioms HasseJump.Clique.Search.Cores.Prune.forget
+#check HasseJump.Clique.Search.Cores.Prune.Ferrers
+#print axioms HasseJump.Clique.Search.Cores.Prune.Ferrers
+#check HasseJump.Clique.Search.Cores.Prune.ferrers
+#print axioms HasseJump.Clique.Search.Cores.Prune.ferrers
+#check HasseJump.Clique.Search.Cores.Prune.ferrers_minimum
+#print axioms HasseJump.Clique.Search.Cores.Prune.ferrers_minimum
+#check HasseJump.Clique.Search.Cores.Traces.Hints
+#print axioms HasseJump.Clique.Search.Cores.Traces.Hints
+#check HasseJump.Clique.Search.Cores.Traces.completeHints
+#print axioms HasseJump.Clique.Search.Cores.Traces.completeHints
+#check HasseJump.Clique.Search.Cores.Traces.Identifies
+#print axioms HasseJump.Clique.Search.Cores.Traces.Identifies
+#check HasseJump.Clique.Search.Cores.Traces.recover
+#print axioms HasseJump.Clique.Search.Cores.Traces.recover
+#check HasseJump.Clique.Search.Cores.Traces.no_hint
+#print axioms HasseJump.Clique.Search.Cores.Traces.no_hint
+#check HasseJump.Clique.Search.Cores.Traces.pins
+#print axioms HasseJump.Clique.Search.Cores.Traces.pins
+#check HasseJump.Clique.Search.Cores.Traces.pts_completeHints
+#print axioms HasseJump.Clique.Search.Cores.Traces.pts_completeHints
+#check HasseJump.Clique.Search.Cores.Traces.positive
+#print axioms HasseJump.Clique.Search.Cores.Traces.positive
+#check HasseJump.Clique.Search.Cores.Traces.partialGuide
+#print axioms HasseJump.Clique.Search.Cores.Traces.partialGuide
+#check HasseJump.Clique.Search.Cores.Traces.partial_time
+#print axioms HasseJump.Clique.Search.Cores.Traces.partial_time
+#check HasseJump.Clique.Search.Cores.Traces.CoversTerm
+#print axioms HasseJump.Clique.Search.Cores.Traces.CoversTerm
+#check HasseJump.Clique.Search.Cores.Traces.hinted
+#print axioms HasseJump.Clique.Search.Cores.Traces.hinted
+#check HasseJump.Clique.Search.Cores.Traces.TraceProblem
+#print axioms HasseJump.Clique.Search.Cores.Traces.TraceProblem
+#check HasseJump.Clique.Search.Cores.Traces.trace_iff
+#print axioms HasseJump.Clique.Search.Cores.Traces.trace_iff
+#check HasseJump.Clique.Search.Cores.Traces.extras
+#print axioms HasseJump.Clique.Search.Cores.Traces.extras
+#check HasseJump.Clique.Search.Cores.Traces.enhanced
+#print axioms HasseJump.Clique.Search.Cores.Traces.enhanced
+#check HasseJump.Clique.Search.Cores.Traces.enhanced_spec
+#print axioms HasseJump.Clique.Search.Cores.Traces.enhanced_spec
+#check HasseJump.Clique.Search.Cores.Traces.enhanced_le
+#print axioms HasseJump.Clique.Search.Cores.Traces.enhanced_le
+#check HasseJump.Clique.Search.Cores.Traces.compete
+#print axioms HasseJump.Clique.Search.Cores.Traces.compete
+#check HasseJump.Clique.Search.Cores.Traces.small_exact
+#print axioms HasseJump.Clique.Search.Cores.Traces.small_exact
+#check HasseJump.Clique.Search.Cores.Traces.rank_exact
+#print axioms HasseJump.Clique.Search.Cores.Traces.rank_exact
+#check HasseJump.Clique.Search.Cores.Traces.below_exact
+#print axioms HasseJump.Clique.Search.Cores.Traces.below_exact
+#check HasseJump.Clique.Search.Cores.Traces.enhanced_exact
+#print axioms HasseJump.Clique.Search.Cores.Traces.enhanced_exact
+#check HasseJump.Clique.Search.Cores.Traces.cert
+#print axioms HasseJump.Clique.Search.Cores.Traces.cert
+#check HasseJump.Clique.Search.Cores.Traces.inspect
+#print axioms HasseJump.Clique.Search.Cores.Traces.inspect
+#check HasseJump.Clique.Search.Cores.Traces.inspect_iff
+#print axioms HasseJump.Clique.Search.Cores.Traces.inspect_iff
+#check HasseJump.Clique.Search.Cores.Traces.inspect_sound
+#print axioms HasseJump.Clique.Search.Cores.Traces.inspect_sound
+#check HasseJump.Clique.Search.Cores.Traces.enhanced_time
+#print axioms HasseJump.Clique.Search.Cores.Traces.enhanced_time
+#check HasseJump.Clique.Search.Cores.Traces.inspect_time
+#print axioms HasseJump.Clique.Search.Cores.Traces.inspect_time
+#check HasseJump.Clique.Search.Cores.Traces.pick
+#print axioms HasseJump.Clique.Search.Cores.Traces.pick
+#check HasseJump.Clique.Search.Cores.Traces.screen
+#print axioms HasseJump.Clique.Search.Cores.Traces.screen
+#check HasseJump.Clique.Search.Cores.Traces.screen_sound
+#print axioms HasseJump.Clique.Search.Cores.Traces.screen_sound
+#check HasseJump.Clique.Search.Cores.Traces.screen_time
+#print axioms HasseJump.Clique.Search.Cores.Traces.screen_time
+#check HasseJump.Clique.Search.Cores.Traces.survivor
+#print axioms HasseJump.Clique.Search.Cores.Traces.survivor
+#check HasseJump.Clique.Search.Cores.Traces.obstruction
+#print axioms HasseJump.Clique.Search.Cores.Traces.obstruction
+#check HasseJump.Clique.Search.Cores.Traces.unrestricted_iff
+#print axioms HasseJump.Clique.Search.Cores.Traces.unrestricted_iff
+#check HasseJump.Clique.Search.Cores.Traces.bare_iff
+#print axioms HasseJump.Clique.Search.Cores.Traces.bare_iff
+#check HasseJump.Clique.Search.Cores.Traces.Local
+#print axioms HasseJump.Clique.Search.Cores.Traces.Local
+#check HasseJump.Clique.Search.Cores.Traces.local_exact
+#print axioms HasseJump.Clique.Search.Cores.Traces.local_exact
+#check HasseJump.Clique.Search.Cores.Traces.local_of_hints
+#print axioms HasseJump.Clique.Search.Cores.Traces.local_of_hints
+#check HasseJump.Clique.Search.Cores.Traces.short
+#print axioms HasseJump.Clique.Search.Cores.Traces.short
+#check HasseJump.Clique.Search.Cores.Traces.automatic
+#print axioms HasseJump.Clique.Search.Cores.Traces.automatic
+#check HasseJump.Clique.Search.Cores.Traces.short_mem
+#print axioms HasseJump.Clique.Search.Cores.Traces.short_mem
+#check HasseJump.Clique.Search.Cores.Traces.pts_short
+#print axioms HasseJump.Clique.Search.Cores.Traces.pts_short
+#check HasseJump.Clique.Search.Cores.Traces.pts_automatic
+#print axioms HasseJump.Clique.Search.Cores.Traces.pts_automatic
+#check HasseJump.Clique.Search.Cores.Traces.Hard
+#print axioms HasseJump.Clique.Search.Cores.Traces.Hard
+#check HasseJump.Clique.Search.Cores.Traces.easy
+#print axioms HasseJump.Clique.Search.Cores.Traces.easy
+#check HasseJump.Clique.Search.Cores.Traces.extend_hints
+#print axioms HasseJump.Clique.Search.Cores.Traces.extend_hints
+#check HasseJump.Clique.Search.Cores.Traces.Help
+#print axioms HasseJump.Clique.Search.Cores.Traces.Help
+#check HasseJump.Clique.Search.Cores.Traces.help_iff
+#print axioms HasseJump.Clique.Search.Cores.Traces.help_iff
+#check HasseJump.Clique.Search.Cores.Traces.remains
+#print axioms HasseJump.Clique.Search.Cores.Traces.remains
+#check HasseJump.Clique.Search.Cores.Traces.unrestricted
+#print axioms HasseJump.Clique.Search.Cores.Traces.unrestricted
+#check HasseJump.Clique.Search.Cores.Traces.no_easy_three
+#print axioms HasseJump.Clique.Search.Cores.Traces.no_easy_three
+#check HasseJump.Clique.Search.Cores.Traces.Easy
+#print axioms HasseJump.Clique.Search.Cores.Traces.Easy
+#check HasseJump.Clique.Search.Cores.Traces.easy_exact
+#print axioms HasseJump.Clique.Search.Cores.Traces.easy_exact
 
 section NumberedIncidenceAudit
 open HasseJump HasseTreedepth Param HasseJump.Frontier.Exact
@@ -17376,5 +17810,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1159 || decls == 0 then throwError "Expected 1159 project modules, found {mods}"
+  if mods != 1179 || decls == 0 then throwError "Expected 1179 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
