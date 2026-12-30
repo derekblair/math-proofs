@@ -53,7 +53,7 @@ variable {A B : Type}
 
 structure Correct (b : Block A) (s : Sheet A) : Prop where
   len : ∀ x ∈ s, x.1.length = b.width
-  unique : Set.InjOn Prod.fst ↑s
+  unique : Set.InjOn Prod.fst (s : Set (List Bool × A))
   stored : ∀ p y, y ∈ (b.query p).keys → ∃ w, (w,y) ∈ s
   eval : ∀ p f, (b.query p).eval f = ∑ x ∈ s, if agrees p x.1 then f x.2 else 0
 
@@ -62,7 +62,7 @@ def literal (n : ℕ) (s : Sheet A) : Block A :=
   ⟨n,fun p => (Bins.unit (s.filter fun x => agrees p x.1)).push Prod.snd⟩
 
 theorem literal_correct {n : ℕ} {s : Sheet A} (len : ∀ x ∈ s, x.1.length = n)
-    (unique : Set.InjOn Prod.fst ↑s) : (literal n s).Correct s := by
+    (unique : Set.InjOn Prod.fst (s : Set (List Bool × A))) : (literal n s).Correct s := by
   refine ⟨len,unique,?_,?_⟩
   · intro p y hy
     simp only [literal,Bins.push,Bins.unit] at hy
@@ -93,15 +93,15 @@ theorem Correct.map (h : b.Correct s) (g : A → B) :
     have same := h.unique hu hv eq
     rw [same]
   · intro p y hy
-    simp only [map,Bins.push] at hy
+    simp only [Block.map,Bins.push] at hy
     obtain ⟨a,ha,rfl⟩ := mem_image.mp hy
     obtain ⟨w,hw⟩ := h.stored p a ha
     rw [relabel]
     exact ⟨w,mem_image.mpr ⟨(w,a),hw,rfl⟩⟩
   · intro p f
     have inj : Set.InjOn (fun x : List Bool × A => (x.1,g x.2)) ↑s :=
-      fun _ hx _ hy eq => h.unique hx hy (congrArg Prod.fst eq)
-    simp only [map,Bins.eval_push,h.eval,relabel,sum_image inj]
+      fun _ hx _ hy eq => h.unique hx hy (congrArg (fun x : List Bool × B => x.1) eq)
+    simp only [Block.map,Bins.eval_push,h.eval,relabel,sum_image inj]
 
 def prod (b : Block A) (c : Block B) : Block (A × B) :=
   ⟨b.width + c.width,fun p => (b.query p).times (c.query (p.drop b.width))⟩
@@ -132,7 +132,7 @@ theorem Correct.prod (h : b.Correct s) (k : c.Correct t) :
     obtain ⟨v,hv,rfl⟩ := mem_image.mp hz
     exact congrArg pack (split_word h k hu hv eq)
   · rintro p ⟨u,v⟩ huv
-    simp only [prod,Bins.times,mem_product] at huv
+    simp only [Block.prod,Bins.times,mem_product] at huv
     obtain ⟨x,hx⟩ := h.stored p u huv.1
     obtain ⟨y,hy⟩ := k.stored (p.drop b.width) v huv.2
     rw [concat]
@@ -140,7 +140,7 @@ theorem Correct.prod (h : b.Correct s) (k : c.Correct t) :
   · intro p f
     have inj : Set.InjOn pack ↑(s ×ˢ t) :=
       fun _ hx _ hy eq => split_word h k hx hy (congrArg Prod.fst eq)
-    simp only [prod,Bins.eval_times,h.eval,concat,sum_image inj,sum_product]
+    simp only [Block.prod,Bins.eval_times,h.eval,concat,sum_image inj,sum_product]
     apply sum_congr rfl
     intro x hx
     by_cases a : agrees p x.1

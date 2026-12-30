@@ -38,14 +38,17 @@ theorem load_bank (all : ∀ x, x ∈ xs) (ctx : t.Context true D)
   ext x
   rw [load,mem_filter,bank,save]
   constructor
-  · exact fun h => (of_decide_eq_true (List.find?_some h.2)).1
+  · intro h
+    have hit := List.find?_some h.2
+    simp only [decide_eq_true_eq] at hit
+    exact hit.1
   · intro hx
     refine ⟨(mem_filter.mp hx).1,?_⟩
     cases e : xs.find? (fun z => decide (z ∈ ports t S b ∧ t.color z = t.color x)) with
     | none => exact (List.find?_eq_none.mp e x (all x) (decide_eq_true ⟨hx,rfl⟩)).elim
     | some y =>
-      have hy : y ∈ ports t S b ∧ t.color y = t.color x :=
-        of_decide_eq_true (List.find?_some e)
+      have hy := List.find?_some e
+      simp only [decide_eq_true_eq] at hy
       exact congrArg some (port_unique ctx.outside (covers_arc reach)
         (fun u v h => (reach u v).mpr (.single h)) ok b hy.1 hx hy.2)
 

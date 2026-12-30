@@ -54,8 +54,8 @@ theorem automaticJoint_time (M : CostModel) :
     (r.add (PolyIn.const 1)).mono fun P => by
       rw [csize_nat]
       exact Nat.succ_le_succ (guess_budget P).2.2
-  have scaled := PolyIn.comp (f := fun P => guess P.code) hb t
-  have limit := PolyIn.comp (f := fun P => guess P.code) lim.2 t
+  have scaled := PolyIn.comp (f := fun P : Poset => guess P.code) hb t
+  have limit := PolyIn.comp (f := fun P : Poset => guess P.code) lim.2 t
   have final : PolyIn (fun P => z (pack P)) s := by
     refine PolyIn.comp (f := pack) hz
       ((d.add ((order.add limit).add (PolyIn.const 1))).mono fun P => ?_)

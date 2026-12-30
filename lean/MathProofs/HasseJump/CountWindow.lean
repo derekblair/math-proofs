@@ -74,6 +74,7 @@ theorem reads (z : ℤ) (bits : Word) :
       simp only [readBlock,addr,strip,List.length_map] at cell
       exact cell
     · simp [wire,atLevel,allows_root,decisions,C]
+      exact ite_cond_congr rfl
 
 theorem exact_bin (span : Spans v H) (z : ℤ) (bits : Word) :
     let q := instantiate (single H P v z) bits

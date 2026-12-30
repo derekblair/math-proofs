@@ -24,7 +24,7 @@ theorem reports_eq (x : Batch) :
 theorem answer_bits (y : Four) :
     (countFour y).size ≤ fours.size y * fours.size y + 1 := by
   have h : countFour y ≤ y.val.val.1.code.count :=
-    Finset.card_le_card (Finset.filter_subset _ _)
+    Finset.card_le_card (fun _ hw => (mem_minJumpExts.mp hw).1)
   exact (Nat.size_le_size h).trans y.val.val.1.code.size_count_le
 
 theorem target_le (q : Tagged) : fours.size q.2 ≤ csize q :=
@@ -87,8 +87,9 @@ private theorem report_step {M : CostModel} {t : Four → ℕ} (h : M.Runs count
   obtain ⟨a,keep⟩ := M.ident (α := Tagged)
   obtain ⟨b,target⟩ := M.snd (α := ℕ) (β := Four)
   obtain ⟨v,reduce,pv⟩ := reduceLine_time (M := M)
-  refine ⟨_,(PolyIn.const (a+b)).add pv,
-    M.mono (M.comp (M.pair keep (M.comp target h)) reduce) ?_⟩
+  have prepare := M.pair keep (M.comp target h)
+  have execute := M.comp prepare reduce
+  refine ⟨_,(PolyIn.const (a+b)).add pv,M.mono execute ?_⟩
   intro q
   change a + (b + t q.2) + v (answered q) ≤ a+b+v (answered q) + t q.2
   omega

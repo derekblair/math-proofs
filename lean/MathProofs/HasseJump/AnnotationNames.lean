@@ -73,10 +73,10 @@ theorem Named.fork (left : Named l f g) (right : Named r h a)
     · obtain ⟨y,rfl⟩ := right.onto v hv
       exact ⟨.inr y,rfl⟩
   · rintro (x | y)
-    · change (g.color x).1 = (fork l r).color (f x)
-      rw [color,if_pos (left.mem x),left.label]
-    · change (a.color y).1 = (fork l r).color (h y)
-      rw [color,if_neg (noL y),right.label]
+    · change (g.color x).1 = (Term.fork l r).color (f x)
+      rw [color,ite_eq_left (left.mem x),left.label]
+    · change (a.color y).1 = (Term.fork l r).color (h y)
+      rw [color,ite_eq_right (noL y),right.label]
   · rintro (x | x) (y | y) <;>
       simp [Graph.splice,Graph.tagged,Graph.join,Graph.rewrite,pairing,edge,
         left.mem,right.mem,noL,noR,left.arc,right.arc]
@@ -101,8 +101,7 @@ theorem Spells.named (parse : Spells ks t w X f s) (ok : t.Valid) :
     have n := ih ok.1
     refine ⟨n.inj,n.mem,n.onto,n.label,?_⟩
     intro x y
-    simp only [Script.graph,Graph.rewrite,Script.add,and_iff_right (rfl : false = false),
-      edge,n.arc,n.label]
+    simp only [Script.graph,Graph.rewrite,Script.add,true_and,edge,n.arc,n.label]
   | fork p q _ _ il ir =>
     exact (il ok.1).fork (ir ok.2.1) ok.2.2 (request p) (request q)
 

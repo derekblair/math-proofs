@@ -65,7 +65,8 @@ private theorem size_base : SizedFamily 0 Base := by
   have occ := pred.arrow size_prop
   have rel := size_bool.arrow (pred.arrow occ)
   have raw := occ.prod (occ.prod rel)
-  have pairs : (2 ^ 2 ^ k) ^ 2 ^ k = 2 ^ 4 ^ k := by rw [← pow_mul,← mul_pow]
+  have pairs : (2 ^ 2 ^ k) ^ 2 ^ k = 2 ^ 4 ^ k := by
+    rw [← pow_mul,← mul_pow,show (2 : ℕ) * 2 = 4 by decide]
   have e : 2 ^ k + (2 ^ k + 4 ^ k * 2) = 2 * 2 ^ k + 2 * 4 ^ k := by ring
   rw [pairs,← pow_mul,← pow_add,← pow_add,e] at raw
   exact raw

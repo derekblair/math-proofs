@@ -38,14 +38,14 @@ theorem models_iff (x : Input) : Models x ↔ SAT.Satisfiable x.val := by
     refine ⟨⟨k,hk.trans_le (x.property t ht).1⟩,?_⟩
     change (t.getD k (0,2)).1 < x.val.1 ∧ g (t.getD k (0,2)).1 = (t.getD k (0,2)).2
     rw [read]
-    exact ⟨i.isLt,by unfold g; rw [dif_pos i.isLt]⟩
+    exact ⟨i.isLt,by unfold g; rw [dite_eq_left i.isLt]⟩
   · rintro ⟨g,bits,ok⟩
     refine ⟨fun i => decide (g i.val = 1),?_⟩
     intro t ht
     obtain ⟨c,lt,eq⟩ := ok t ht
     have hc : c.val < t.length := by
       by_contra! ge
-      rw [SAT.literal,List.getD_eq_default (0,2) ge] at eq
+      rw [SAT.literal,List.getD_eq_default t (0,2) ge] at eq
       exact (bits 0).ne eq
     refine ⟨⟨(SAT.literal t c.val).1,lt⟩,?_⟩
     change ((SAT.literal t c.val).1,(decide (g (SAT.literal t c.val).1 = 1)).toNat) ∈ t

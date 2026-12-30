@@ -65,7 +65,7 @@ theorem recognize (h : P.code.height ≤ 2) :
     have hn := even_size P.code P.isPoset pairs
     exact ⟨hn,ranked P.isPoset pairs hn⟩
   rintro ⟨hn,pr,strict⟩ w hw i hi
-  have : IsStrictOrder _ (code P.code).rel := strict
+  letI : IsStrictOrder (Half P.code) (code P.code).rel := strict
   let e := label hn
   obtain ⟨l,hl,rfl⟩ := minJumpExts_equiv (R := LiftRel (arc P.code))
     (S := P.code.rel) e (relabel h pr) hw
@@ -85,7 +85,7 @@ theorem project (h : P.code.height ≤ 2) (pairs : KnownPairs P.code) :
     (code P.code).IsPoset ∧ minJumpCountCode P.code = (code P.code).count ∧
       jumpNumber P = P.code.N / 2 - 1 := by
   obtain ⟨hn,pr,strict⟩ := (recognize h).mp pairs
-  have : IsStrictOrder _ (code P.code).rel := strict
+  letI : IsStrictOrder (Half P.code) (code P.code).rel := strict
   let e := label hn
   obtain ⟨best,size⟩ := lift_count (reach P.code)
   have mapped := minJumpCount_map (ltX := LiftRel (arc P.code)) (ltY := P.code.rel)

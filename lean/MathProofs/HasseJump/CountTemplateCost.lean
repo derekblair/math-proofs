@@ -79,9 +79,12 @@ theorem pts_index : PTS M fun q : Request => index q.1 q.2.1 q.2.2 := by
   have n : PTS M fun q : Request => q.1.1 := PTS.fst.fst'
   have call : PTS M fun q : Request × Word => count q.1.1 q.2 :=
     (PTS.fst.fst'.pair PTS.snd).comp pts_count
-  refine BinaryIndex.pts_run (n.mul n) PTS.snd.fst' PTS.snd.snd' call ?_
+  unfold index walk
+  refine BinaryIndex.pts_run (m := fun q : Request => q.1.1 * q.1.1)
+    (mode := fun q => q.2.1) (arg := fun q => q.2.2)
+    (ask := fun q => count q.1.1 q.2) (n.mul n) PTS.snd.fst' PTS.snd.snd' call ?_
   intro x w _
-  simp [count,reply,instantiate,takeB]
+  simp only [count,reply,instantiate,takeB,List.length_map,List.length_range,le_refl]
 
 /-- Bound the time after a single call, abstracting the possibly expensive
 function that builds the template. -/

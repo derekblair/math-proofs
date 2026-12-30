@@ -27,10 +27,10 @@ theorem anchor_bound {f : ℕ → ℕ} {t : Batch → ℕ} (h : PolyIn t (allowa
   change _ ≤ c * (f (2*x.2.2.1) + 1)^e * (csize x + 1)^e
   rw [mul_assoc,← mul_pow]
   refine (b x).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left ?_ _))
-  unfold allowance
-  rw [Nat.mul_add,Nat.mul_one]
-  have le := Nat.le_mul_of_pos_left (csize x) (Nat.succ_pos (f (2*x.2.2.1)))
-  omega
+  have bound (a b : ℕ) : a + b + 1 ≤ (b + 1) * (a + 1) := by
+    rw [Nat.add_mul,one_mul,Nat.mul_add,Nat.mul_one]
+    omega
+  exact bound _ _
 
 theorem to_fpt {f : ℕ → ℕ} {t : Batch → ℕ} (h : PolyIn t (allowance f)) :
     FPTBound counting t :=

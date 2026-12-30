@@ -22,7 +22,8 @@ private theorem blocks (n e : ℕ) :
   · rw [Nat.mul_succ]
     omega
   · have eq : d*q = q*e*2 + q := by unfold d; ring
-    omega
+    exact ((Nat.le_add_right _ q).trans_eq eq.symm).trans
+      ((Nat.le_add_left (d*q) (n%d)).trans_eq parts)
 
 private theorem cancel_square {n a e q : ℕ} (h : 3^n ≤ a*(3^q)^e)
     (small : q*e*2 ≤ n) : 3^n ≤ a^2 := by

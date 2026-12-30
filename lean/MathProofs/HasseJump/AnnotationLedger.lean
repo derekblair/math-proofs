@@ -13,7 +13,7 @@ open Finset
 structure Ledger (A : Type) where
   width : ℕ
   query : List Bool → Finset (A × ℕ)
-  unique : ∀ p, Set.InjOn Prod.fst ↑(query p)
+  unique : ∀ p, Set.InjOn Prod.fst (query p : Set (A × ℕ))
   positive : ∀ p x, x ∈ query p → 0 < x.2
 
 namespace Ledger
@@ -31,7 +31,7 @@ private def group [DecidableEq A] (s : Finset (I × A)) (w : I → ℕ) : Finset
   (s.image Prod.snd).map (tag fun a => ∑ x ∈ s.filter (fun x => x.2 = a), w x.1)
 
 private theorem group_unique [DecidableEq A] (s : Finset (I × A)) (w : I → ℕ) :
-    Set.InjOn Prod.fst ↑(group s w) := by
+    Set.InjOn Prod.fst (group s w : Set (A × ℕ)) := by
   intro x hx y hy eq
   obtain ⟨a,_,rfl⟩ := mem_map.mp hx
   obtain ⟨b,_,rfl⟩ := mem_map.mp hy
@@ -107,13 +107,13 @@ theorem eval_literal [Fintype I] [DecidableEq A] (n : ℕ) (bits : I → List Bo
 
 theorem eval_map [DecidableEq B] (g : A → B) (a : Ledger A) (p : List Bool) (f : B → ℕ) :
     (a.map g).eval p f = a.eval p (fun x => f (g x)) := by
-  rw [map,build_eval,eval]
+  rw [Ledger.map,build_eval,eval]
 
 theorem eval_prod [DecidableEq A] [DecidableEq B] (a : Ledger A) (b : Ledger B)
     (p : List Bool) (f : A × B → ℕ) :
     (a.prod b).eval p f =
       a.eval p (fun x => b.eval (p.drop a.width) (fun y => f (x,y))) := by
-  rw [prod,build_eval]
+  rw [Ledger.prod,build_eval]
   simp only [eval,sum_product,mul_sum,mul_assoc]
 
 private theorem card_build [DecidableEq A] (n : ℕ) (s : List Bool → Finset I) (key : I → A)

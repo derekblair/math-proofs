@@ -71,7 +71,8 @@ private theorem packed_bound {n : ℕ} (P : PosetCode) (hP : P.IsPoset)
       funext i
       obtain ⟨v,rfl⟩ := e.surjective i
       exact congrFun big v
-    exact Subtype.ext (congrArg Subtype.val lists)
+    have sameList := congrArg Subtype.val lists
+    exact Subtype.ext sameList
   have bound := Fintype.card_le_of_injective contract inj
   rw [Fintype.card_coe,card_extPos] at bound
   have small := extCount_le_factorial (lt := R) (univ : Finset (Fin n))
