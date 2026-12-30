@@ -1111,3 +1111,4 @@ import MathProofs.HasseJump.BagProfileSums
 import MathProofs.HasseJump.BagProfileBounds
 import MathProofs.HasseJump.BagProfileReview
 import MathProofs.HasseJump.BagProfileReviewCost
+import MathProofs.HasseJump.BagProfileReduce

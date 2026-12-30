@@ -18700,6 +18700,30 @@ open HasseJump.Frontier.Exact.Incidence.Coded.Clock in
 #print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.useReply_time
 #check HasseJump.Frontier.Exact.Incidence.Coded.Review.check_time
 #print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.check_time
+#check HasseJump.Frontier.Profile.bracket
+#print axioms HasseJump.Frontier.Profile.bracket
+#check HasseJump.Frontier.Profile.choices
+#print axioms HasseJump.Frontier.Profile.choices
+#check HasseJump.Frontier.Profile.shorten
+#print axioms HasseJump.Frontier.Profile.shorten
+#check HasseJump.Frontier.Profile.reduceAux
+#print axioms HasseJump.Frontier.Profile.reduceAux
+#check HasseJump.Frontier.Profile.reduce
+#print axioms HasseJump.Frontier.Profile.reduce
+#check HasseJump.Frontier.Profile.choice_iff
+#print axioms HasseJump.Frontier.Profile.choice_iff
+#check HasseJump.Frontier.Profile.typical_of_empty
+#print axioms HasseJump.Frontier.Profile.typical_of_empty
+#check HasseJump.Frontier.Profile.shorten_spec
+#print axioms HasseJump.Frontier.Profile.shorten_spec
+#check HasseJump.Frontier.Profile.reduceAux_spec
+#print axioms HasseJump.Frontier.Profile.reduceAux_spec
+#check HasseJump.Frontier.Profile.reduce_spec
+#print axioms HasseJump.Frontier.Profile.reduce_spec
+#check HasseJump.Frontier.Profile.reduce_length
+#print axioms HasseJump.Frontier.Profile.reduce_length
+#check HasseJump.Frontier.Profile.reduce_join
+#print axioms HasseJump.Frontier.Profile.reduce_join
 
 open HasseJump.Frontier.Profile in
 example : Same [1,3,2,4] [1,4] :=
@@ -18712,8 +18736,8 @@ example (P : HasseTreedepth.Param.Poset) :
 
 open HasseJump.Frontier.Profile in
 #eval show IO Unit from do
-  unless (sums 3 [1,2] [2,1]) == [[3,2,3],[3,3]] ||
-      (sums 3 [1,2] [2,1]) == [[3,3],[3,2,3]] do
+  unless reduce [1,1,3,2,4,4] == [1,4] do throw (IO.userError "interval reduction")
+  unless (sums 3 [1,2] [2,1]) == [[3,3],[3,2,3]] do
     throw (IO.userError "load alignments")
   unless (sums 2 [1,2] [2,1]).isEmpty do throw (IO.userError "initial overload")
   unless (sums 2 [0,2,0] [2,0,2]).isEmpty == false do
@@ -18749,5 +18773,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1238 || decls == 0 then throwError "Expected 1238 project modules, found {mods}"
+  if mods != 1239 || decls == 0 then throwError "Expected 1239 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
