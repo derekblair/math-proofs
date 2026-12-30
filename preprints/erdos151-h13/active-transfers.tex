@@ -10,7 +10,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\texttt{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--797}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--805}
 \author{Math Proofs project}
 \date{30 December 2026}
 
@@ -148,7 +148,9 @@ at 117 edges. With the external exclusions, 73 entries remain
 at 130 and seventeen at 131. Sections 782--791 reduce the former
 count to seventy and test four more branches of the unmarked search.
 Sections 792--797 split the two large row searches and count
-the numbered tables at score $76$.
+the numbered tables at score $76$. Sections 798--805 test both
+branches at that score and reduce the four unmarked cases
+left at $130$ to exclusions.
 All four formal tests remain open.
 Section references below refer to the main manuscript.
 
@@ -373,7 +375,7 @@ the roots. Summing the line yields $(n-a)2e\ge nb$, false in
 each window. This proves the reduction to the fifteen indicated
 cases, including the windows with empty catalogues.
 
-In the order $(14,20),(15,25),(15,26),(15,27),(16,31)$ the
+In the order $(14,20)$, $(15,25)$, $(15,26)$, $(15,27)$ and $(16,31)$ the
 external search found $1,1,7,101,0$ smaller graphs up to isomorphism.
 All resulting completions matched listed masks and together they
 reached all $89$. Sections 134--139 below reduce the classification
@@ -6092,7 +6094,7 @@ Section 164 therefore gives all fifteen restorations without
 loss, raising the lower bound on $w$ by two to $30$.
 \end{proof}
 
-The checks \texttt{contact\_prices.py}, \texttt{seven\_prices.py}
+The three scripts \texttt{contact\_prices.py}, \texttt{seven\_prices.py}
 and \texttt{forty\_limits.py} remove $(6,19,40)$ and $(7,14,40)$
 at $126$ edges and $(5,23,40)$ at $128$ edges. The last column
 also uses the external exclusions in Sections 263--264.
@@ -11400,4 +11402,112 @@ below count output tables in the two ranges and in their intersection.
 The list counts add before coalescing. Merging in numerical order
 and coalescing only equal tables gives the original sequences
 byte for byte. This also recovers the indices of the spoke tests.
+
+\section*{Eight rows at score 76 (Sections 798--799)}
+
+Repeat the search of Section 755 on the two full streams, with
+$54$ entries giving $130$ edges. The following counts include
+$131$ and $132$ edges as well.
+\[
+\begin{array}{c|rr|rrr}
+(q,c)&\text{With enlarged lists}&\text{Enlarged lists}&130&131&132\\ \hline
+(18,32)&3277&240052&5&12&8\\
+(19,38)&14562&6352317&0&0&0
+\end{array}
+\]
+Table $745401$ in the first stream has seventeen actual lists.
+Tables $946043$, $1264569$, $1396575$ and $2205018$ each have two, with
+indices starting at zero. Independent subset enumeration recovers
+the same lists on all five positive tables.
+
+Repeat Section 788. At each of the three sizes the rooted
+classes match in both directions, preserving all $258$ directed
+edges of the reference. The five rooted classes at $130$ give
+four after forgetting the root. The thirty remaining one-edge
+controls all belong to $18/32$. No table tied across the two
+branches produces an actual list. This brings the external
+coverage at $130$ to eight of the twelve branches.
+
+\section*{All minimum roots (Sections 800--801)}
+
+Take a cut of order $25$, size $68$ and cap seven. Suppose none
+of its minimizing roots belongs to the eight tested branches.
+Section 764 leaves $18/33,19/39$ at score $78$, and $18/34,19/40$
+at score $80$. If a vertex has degree $d$ and its neighbors
+have degree sum $s$, all within the cut, then
+\[
+ z=2(68-s)+2d^2-10d\ge78,\qquad s+5d\le29+d^2.
+\]
+Let $a,b$ count scores $78,80$ respectively and let
+$E=\sum_{z>82}(z-82)$, summing over vertices. By parity and
+the total in Section 790,
+\[
+ 4a+2b=25\cdot82-2040+E=10+E.
+\]
+Thus $a+b\ge3$, with $b\ge5$ when $a=0$.
+
+Apply Section 764 to every minimum. Use a tested branch whenever
+one is available. Otherwise each minimizing degree is five or
+six. Choose the largest of them. A table with both degrees can
+be tested at $18/33$ or $18/34$ according to the score. A table
+kept at $19/39$ or $19/40$ has only degree-five minima.
+Equivalently, summing $2^d$ over the distinct minimizing degrees,
+keep $64,96$ at order $18$ and only $32$ at order $19$.
+This choice is independent of the range used to find the table.
+
+\section*{Excluding a reference extension (Sections 802--803)}
+
+Suppose a triangle-free graph of order $34$, size $130$ and
+cap eight contains a spanning copy of the $129$-edge reference.
+The extra edge joins two nonadjacent sevens with no common
+neighbor. This gives the thirteen choices of Section 788.
+
+Test each variant at every vertex $x$ of degree eight with
+neighbor degree sum $62$, the sum required for a cut at $68$.
+In the remaining set $S$ of order $25$ let $d(v)$ count the
+neighbors of $v$ in $S$. In every case one finds $v\in S$ with
+\[
+ 29+d(v)^2 < 5d(v) + \sum_{w\in S\cap N(v)}d(w).
+\]
+This is a finite check on the reference adjacency masks.
+A spanning bijection sends each filtered set of neighbors to
+the corresponding set in the graph, preserving both the counts
+and their sum. Thus the strict inequality contradicts Section 800.
+
+A single violating vertex suffices. Independently, the $120$
+rooted controls of Section 788 have minimum scores $72,74,76$
+in counts $60,30,30$. None is a high cut. On the four remaining
+branches the demand for a spanning copy is therefore equivalent
+to exclusion. This direction leaves open whether the restorations
+themselves are possible.
+
+\section*{Partial streams and the conditional bound (Sections 804--805)}
+
+Take the first $128$ outer inputs in each branch, with earlier
+stages complete. The first column of counts gives the size of the
+full input family. The last three concern only the sample.
+\[
+\begin{array}{c|rrrr}
+(q,c)&\text{Inputs}&\text{Tables}&\text{Retained}&\text{Enlarged lists}\\ \hline
+(18,33)&8652&112674&112651&8454\\
+(18,34)&160573&18537&18347&40\\
+(19,39)&10447&1009472&202503&61449\\
+(19,40)&172534&92&0&0
+\end{array}
+\]
+No actual list survives Section 755 on these retained tables.
+Of the $92$ tables at $19/40$, one has a minimum in an earlier
+branch and $91$ have a minimum at $18/34$. An assignment to
+another branch can refer to an input outside that branch's
+sample. All four branches remain open.
+
+Under \texttt{Copy67}, the conditional \texttt{bound\_from\_high96}
+uses the copy test on the eight branches through Section 799 and
+the exclusion of the four branches in Section 801. Together
+they cover all minima. The first eight branches have external
+evidence. Alternatively the marked list retains $70$ profiles at
+$130$. At $131$ there are seventeen after external exclusions.
+The complete Lean exclusions in Section 793 remain unverified.
+All four original hypotheses, the copy hypotheses and general
+Erd\H{o}s \#151 remain open in Lean.
 \end{document}

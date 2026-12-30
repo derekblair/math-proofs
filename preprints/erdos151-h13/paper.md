@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The complete Lean reduction is UNVERIFIED. Sections 188–195 and 216–797 narrow the separate tests of §169. External computations exclude the short rows and the long tests at 129 and 132 edges. All four formal tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The complete Lean reduction is UNVERIFIED. Sections 188–195 and 216–805 narrow the separate tests of §169. External computations exclude the short rows and the long tests at 129 and 132 edges. All four formal tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -8763,6 +8763,96 @@ Order the inputs numerically by their adjacency masks. Repeat the outer stage se
 | 19/38 | 1,814,569 | 1,623,778 | 265,551 |
 
 The numbers count distinct output tables in each part. The list counts add before coalescing. Each merged stream agrees with §796 byte for byte, including the order used for the indices of the eight-row search.
+
+---
+# Restoring the eight rows at score 76
+
+## Independent checks on the positive tables
+
+### 798   From enlarged rows to actual lists
+
+Apply §755 to both full streams. At 68 edges there are 54 entries to place for order 34 and size 130. As in §787 keep the two larger sizes as well. In the table, the second column counts input tables admitting enlarged lists. The third counts the lists themselves, before applying the subset conditions.
+
+| Order | Tables | Enlarged lists | Actual |
+| 18/32 | 3,277 | 240,052 | 25 |
+| 19/38 | 14,562 | 6,352,317 | 0 |
+
+All actual lists come from five tables at 18/32. Table 745401 gives seventeen, and 946043, 1264569, 1396575 and 2205018 each give two, numbering from zero. Direct enumeration of the independent subsets on each of these tables gives exactly the same lists.
+
+### 799   Reverse comparison
+
+The 25 lists have sizes 130, 131 and 132 in counts five, twelve and eight. In each case the comparison in §788 matches the set of rooted classes in both directions. Every match preserves all 258 directed edges of the reference. The five 130-edge lists give four classes after forgetting the root.
+
+Thus the unmarked test at 130 has external evidence on eight of the twelve branches. Of the 120 rooted controls at this size, the thirty in 18/32 account for the last five rooted classes. The ties at 76 do not produce an actual list on either side.
+
+---
+# The last four minimum branches
+
+## A degree bound and a rule for ties
+
+### 800   Keeping the surplus
+
+Take a 25-vertex cut with 68 edges and cap seven. Suppose none of its minimum roots belongs to the eight tested branches. The remaining possibilities in §790 are 18/33 and 19/39 at score 78, and 18/34 and 19/40 at score 80.
+
+Write d for the degree of a vertex and s for the sum of the degrees of its neighbors, both inside the cut. Its adjusted score is z = 2(68 − s) + 2d² − 10d. Since z is at least 78 we have
+
+> s + 5d ≤ 29 + d².
+
+Write a,b for the numbers of vertices scoring 78 and 80. Let E be the sum of z − 82 over vertices scoring above 82. Summing the deficits below 82 and using §790 gives the equality
+
+> 4a + 2b = 10 + E.
+
+In particular a + b ≥ 3, with b ≥ 5 if a = 0. The surplus raises these bounds whenever the right side passes the next multiple of four or two, respectively.
+
+### 801   Choosing one branch
+
+Section 764 applies to every minimum root. If one belongs to a tested branch use that test, even if there are ties. Otherwise all minimum roots have degree five or six. Take one of largest degree. The 18-vertex branches can then have ties with degree five. For a 19-vertex branch every minimum must have degree five.
+
+Equivalently, add one bit of value 2 raised to d for each distinct minimizing degree d. At 18/33 or 18/34 retain masks 64 and 96, and at 19/39 or 19/40 retain only 32. The choice uses the table itself, independently of which inputs have been processed.
+
+---
+# The reference at high scores
+
+## A converse test at 130 edges
+
+### 802   Excluding a reference extension
+
+Suppose a triangle-free graph of order 34 with 130 edges and cap eight contains a spanning copy of the 129-edge reference. The extra edge must join two nonadjacent sevens with no common neighbor. This gives the thirteen choices of §788. A degree-eight deletion leaving 68 has neighbor degree sum 62.
+
+For each choice and each such deletion, form the 25 remaining vertices S. Compute d at each v in S by counting its neighbors in S. Sum these degrees over the neighbors of v in S to obtain s. In every case some vertex satisfies
+
+> 29 + d² < s + 5d.
+
+This contradicts §800. One can use the table of reference variants directly. Check the implication at each possible deleted vertex by first testing degree eight and degree sum 62. Both counts and the inequality are preserved by the spanning bijection. Consequently a copy conclusion for the four remaining branches is equivalent to their complete exclusion.
+
+### 803   The role of the root
+
+It suffices to find one vertex violating the inequality in §800. One need not identify every minimum for this test. The reverse enumeration in §788 gives an independent check. The 120 one-edge controls have scores 72, 74 and 76 in counts 60, 30 and 30, respectively. None is a high cut.
+
+This direction does not prove that every 130-edge graph contains the reference. It shows why any successful restoration in a remaining branch would require a separate argument.
+
+---
+# A bounded search above score 76
+
+## Four samples and the remaining assumptions
+
+### 804   The first 128 inputs
+
+Run §797 on the first 128 inputs from each of the four branches. Apply §801 to each numbered table, then run §755 on the tables retained in that branch. The Inputs column gives the full family size. The Tables column counts only the sample before applying the rule for ties.
+
+| Order | Inputs | Tables | Retained |
+| 18/33 | 8,652 | 112,674 | 112,651 |
+| 18/34 | 160,573 | 18,537 | 18,347 |
+| 19/39 | 10,447 | 1,009,472 | 202,503 |
+| 19/40 | 172,534 | 92 | 0 |
+
+The first three retained streams give 8,454, 40 and 61,449 enlarged lists respectively. No actual list survives. At 19/40 one table has an earlier minimum branch and 91 have a minimum at 18/34. Such an assignment can refer to an input outside the other sample. All four branches remain open.
+
+### 805   The conditional bound
+
+Under §758 one can replace the marked 130-edge test by the copy test on the eight branches through §799 and the exclusion of the four branches in §801 subject to §800. They cover every minimum by §764. The eight have external evidence. The alternative marked list has 70 profiles. At 131 there are seventeen after external exclusions.
+
+The two large Lean exclusions of §793 remain unverified as complete families. All four original hypotheses, the copy tests and general Erdős #151 remain open in Lean.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
