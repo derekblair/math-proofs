@@ -1106,3 +1106,8 @@ import MathProofs.HasseJump.ExpressionBipartiteArrival
 import MathProofs.HasseJump.ExpressionBipartiteBins
 import MathProofs.HasseJump.ExpressionBipartiteTransfer
 import MathProofs.HasseJump.BagProfileAlign
+import MathProofs.HasseJump.BagProfileJoin
+import MathProofs.HasseJump.BagProfileSums
+import MathProofs.HasseJump.BagProfileBounds
+import MathProofs.HasseJump.BagProfileReview
+import MathProofs.HasseJump.BagProfileReviewCost

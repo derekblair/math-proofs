@@ -18593,6 +18593,140 @@ open HasseJump.Frontier.Exact.Incidence.Coded.Clock in
   unless (run p 1 [true]).2.1 == [true] do throw (IO.userError "written cell")
   unless scale false 2 == 64 && scale true 2 == 512 do throw (IO.userError "clock bases")
 
+-- Tranche 90
+#check HasseJump.Frontier.Profile.Below
+#print axioms HasseJump.Frontier.Profile.Below
+#check HasseJump.Frontier.Profile.Below.refl
+#print axioms HasseJump.Frontier.Profile.Below.refl
+#check HasseJump.Frontier.Profile.Below.append
+#print axioms HasseJump.Frontier.Profile.Below.append
+#check HasseJump.Frontier.Profile.Below.trans
+#print axioms HasseJump.Frontier.Profile.Below.trans
+#check HasseJump.Frontier.Profile.Below.shift
+#print axioms HasseJump.Frontier.Profile.Below.shift
+#check HasseJump.Frontier.Profile.Below.cap
+#print axioms HasseJump.Frontier.Profile.Below.cap
+#check HasseJump.Frontier.Profile.Same
+#print axioms HasseJump.Frontier.Profile.Same
+#check HasseJump.Frontier.Profile.Same.trans
+#print axioms HasseJump.Frontier.Profile.Same.trans
+#check HasseJump.Frontier.Profile.Same.context
+#print axioms HasseJump.Frontier.Profile.Same.context
+#check HasseJump.Frontier.Profile.Same.repeat_two
+#print axioms HasseJump.Frontier.Profile.Same.repeat_two
+#check HasseJump.Frontier.Profile.Same.shortcut
+#print axioms HasseJump.Frontier.Profile.Same.shortcut
+#check HasseJump.Frontier.Profile.SumPath
+#print axioms HasseJump.Frontier.Profile.SumPath
+#check HasseJump.Frontier.Profile.SumPath.swap
+#print axioms HasseJump.Frontier.Profile.SumPath.swap
+#check HasseJump.Frontier.Profile.SumPath.replaceLeft
+#print axioms HasseJump.Frontier.Profile.SumPath.replaceLeft
+#check HasseJump.Frontier.Profile.SumPath.replaceBoth
+#print axioms HasseJump.Frontier.Profile.SumPath.replaceBoth
+#check HasseJump.Frontier.Profile.generate
+#print axioms HasseJump.Frontier.Profile.generate
+#check HasseJump.Frontier.Profile.mem_generate
+#print axioms HasseJump.Frontier.Profile.mem_generate
+#check HasseJump.Frontier.Profile.sums
+#print axioms HasseJump.Frontier.Profile.sums
+#check HasseJump.Frontier.Profile.mem_sums
+#print axioms HasseJump.Frontier.Profile.mem_sums
+#check HasseJump.Frontier.Profile.sums_replace
+#print axioms HasseJump.Frontier.Profile.sums_replace
+#check HasseJump.Frontier.Profile.sums_iff
+#print axioms HasseJump.Frontier.Profile.sums_iff
+#check HasseJump.Frontier.Profile.Reduced
+#print axioms HasseJump.Frontier.Profile.Reduced
+#check HasseJump.Frontier.Profile.Reduced.rev
+#print axioms HasseJump.Frontier.Profile.Reduced.rev
+#check HasseJump.Frontier.Profile.Reduced.left_inj
+#print axioms HasseJump.Frontier.Profile.Reduced.left_inj
+#check HasseJump.Frontier.Profile.Reduced.length_le
+#print axioms HasseJump.Frontier.Profile.Reduced.length_le
+#check HasseJump.Frontier.Profile.Reduced.recover_left
+#print axioms HasseJump.Frontier.Profile.Reduced.recover_left
+#check HasseJump.Frontier.Profile.Typical
+#print axioms HasseJump.Frontier.Profile.Typical
+#check HasseJump.Frontier.Profile.Typical.length_le
+#print axioms HasseJump.Frontier.Profile.Typical.length_le
+#check HasseJump.Frontier.Profile.Typical.Minimum
+#print axioms HasseJump.Frontier.Profile.Typical.Minimum
+#check HasseJump.Frontier.Profile.Typical.summary
+#print axioms HasseJump.Frontier.Profile.Typical.summary
+#check HasseJump.Frontier.Profile.Typical.unique
+#print axioms HasseJump.Frontier.Profile.Typical.unique
+#check HasseJump.Frontier.Profile.Typical.card_le
+#print axioms HasseJump.Frontier.Profile.Typical.card_le
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.Message
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.Message
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.Flags
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.Flags
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.Request
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.Request
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.budget
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.budget
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.prepare
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.prepare
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.finish
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.finish
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.useReply
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.useReply
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.check
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.check
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.budget_bound
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.budget_bound
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.first
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.first
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.width_iff
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.width_iff
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.both_iff
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.both_iff
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.dominates_iff
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.dominates_iff
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.joint_checked
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.joint_checked
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.exhaustive
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.exhaustive
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.exhaustive_ok
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.exhaustive_ok
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.exhaustive_joint
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.exhaustive_joint
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.pts_prepare
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.pts_prepare
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.pts_finish
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.pts_finish
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.useReply_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.useReply_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.Review.check_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Review.check_time
+
+open HasseJump.Frontier.Profile in
+example : Same [1,3,2,4] [1,4] :=
+  Same.shortcut 1 4 [3,2] (.inl (by simp))
+
+open HasseJump.Frontier.Exact.Incidence.Coded in
+example (P : HasseTreedepth.Param.Poset) :
+    Review.check Review.exhaustive (P,Writer.joint Review.exhaustive P) =
+      ((true,true),true) := Review.exhaustive_joint P
+
+open HasseJump.Frontier.Profile in
+#eval show IO Unit from do
+  unless (sums 3 [1,2] [2,1]) == [[3,2,3],[3,3]] ||
+      (sums 3 [1,2] [2,1]) == [[3,3],[3,2,3]] do
+    throw (IO.userError "load alignments")
+  unless (sums 2 [1,2] [2,1]).isEmpty do throw (IO.userError "initial overload")
+  unless (sums 2 [0,2,0] [2,0,2]).isEmpty == false do
+    throw (IO.userError "simultaneous advances")
+
+open HasseJump.Frontier.Exact.Incidence.Coded.Review in
+#eval show IO Unit from do
+  unless budget 8 1 == 7 && budget 1000000 1 == 2 do throw (IO.userError "clamp")
+  unless finish (true,(true,true),false,true) == ((true,true),false) do
+    throw (IO.userError "wider certificate")
+  unless finish (false,(true,false),false,true) == ((true,false),true) do
+    throw (IO.userError "optimal width only")
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -18615,5 +18749,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1232 || decls == 0 then throwError "Expected 1232 project modules, found {mods}"
+  if mods != 1238 || decls == 0 then throwError "Expected 1238 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
