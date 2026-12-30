@@ -164,9 +164,12 @@ the Lean build and axiom checks. The checked postorder bounds
 cover three files used for completed tables, raw rows and
 partial collections. A second checked evaluator uses a library
 shared across trees, weights and masks at fixed dimensions.
-Its bounds include annotated gates, transfers and peak bits from
-the compiled input through the root probe. The full uniform
-bit-time and global peak bounds remain open in Lean.
+An executable Lean function now reads a bit string containing
+graph records and a supplied nice decomposition, builds this
+library and the command tape and runs the serialized program.
+The checked bounds cover search trials, plan visits, annotated
+gates, transfers and specified storage. Full solver bit-time
+and global peak storage remain open in Lean.
 Sections labelled as drafts have work outside the checked scope.
 
 A matching is \emph{uniquely restricted} if it is the unique perfect matching
@@ -1009,7 +1012,7 @@ order embedding, even when pins coincide. Padding need only participate
 in the first step. The equality of value sets uses the actual trace.
 Terminal connectivity alone need not identify every internal rank.
 
-\paragraph{Schedule and matching projection (unverified Lean draft).}
+\paragraph{Schedule and matching projection.}
 Start from a supplied valid nice decomposition of width $t$ in the
 encoding of Section~7. Put $b=t+1$. Descend with a function $f$ from
 graph vertices to slots, injective on the current bag. Its values off
@@ -1025,7 +1028,7 @@ its edge instructions gives the corresponding sum over the introduced
 edge set, by freshness at edge nodes and disjointness at joins.
 
 Consider one position in the list of histories before aggregation.
-The draft induction assigns it a graph matching $M$ among the edges
+The induction assigns it a graph matching $M$ among the edges
 introduced so far, containing all requirements so far and using only
 allowed edges. The covered slots are exactly
 \[
@@ -1050,7 +1053,7 @@ are graph edges. This proves the discrete part of soundness in the
 written argument. Unique restriction still requires full forest safety,
 and this direction alone gives no completeness statement.
 
-\paragraph{Empty bags (unverified Lean draft).}
+\paragraph{Empty bags.}
 Every active slot lies in the image of the current bag. Introduction
 can activate only the new slot, an edge preserves activity, and a
 join reads the common activity vector. Forgetting clears the departing
@@ -1939,7 +1942,7 @@ the fixed-order producer below.
 
 \paragraph{A shared library for the numbered recurrence.}
 We can also bound an entire evaluation from a supplied command
-sequence and a fixed library. This gives a nonuniform result.
+sequence and a fixed library. We first analyze the compiled program.
 The library depends only on the number of slots $b$, the number
 of nodes $D$ and a score parameter $u$. Its contents are independent
 of the tree, masks and weights. The command sequence prescribes
@@ -2073,11 +2076,132 @@ exponents of $U$, a sum increases their maximum by at most one,
 and a maximum is bounded by the sum. Applying these rules to
 the stated formulas bounds the two allowances together by $U^{40}$.
 
-The Lean proofs check the annotated operations, fixed layouts and
-their composition. Constructing the address book and library,
-producing the command tape and realizing the wiring on a uniform
-bit machine are outside the bounds. A uniform solver time and
-peak space theorem starting at the graph remains open.
+\paragraph{Generating the library and commands from bits.}
+The compiled bound just given begins with the program in hand.
+We now give an executable construction of that program in Lean.
+The input still includes a valid nice decomposition. We count
+predicate trials in the construction separately from the Boolean
+gates in the evaluator.
+
+\emph{Input and output.}
+Let $p$ be the width of a vertex name, $n_r$ the number of graph
+records and $I$ the length in bits of one encoded instance.
+Supply $p,t,u,D,n_r$ in unary, each followed by a zero. In preorder
+use three-bit tags $000,001,010,011,100$ for a leaf, vertex
+introduction, forget, edge introduction and join respectively.
+The two vertex operations take one vertex word each, and edge
+introduction takes two. At a join the two children occur in their
+original order. Each following graph record contains two vertex
+words, the two mask bits and the $u+1$ bits of the signed weight.
+Words are least significant bit first. Thus
+\[
+ p+t+u+D+n_r+5\ \le I\ \le
+ p+t+u+D+n_r+5+D(3+2p)+n_r(2p+u+3).
+\]
+Every introduced edge must have a record. All its records, in either
+orientation, must agree with its masks and weight. Other records
+do not affect the computation. As before, require $W<2^u$.
+
+The entry point consumes one such instance, leaving an arbitrary
+suffix untouched. It constructs a program of exactly
+$Y=J+KQ+DT$ bits, reads this program back and writes
+$O=1+s+(D+1)h$ answer bits. The first bit indicates presence.
+The reader of a present answer recovers the optimum and every
+signed coefficient, taking coefficients beyond $D$ to be zero.
+An absent answer means the list of surviving histories is empty.
+Indeed, at the empty root every surviving history has the initial
+key. With graph-edge requirements the score of a present answer
+is attained by a matching obeying the masks. This conclusion alone
+does not establish unique restriction.
+
+\emph{Address arithmetic.}
+For dimensions $i,j\le 3b$, rank a row in a product of size
+\[
+  2^b\,2^b\,((b+i)^2)^j\,2^j\,(b+j+1)^{b+j}.
+\]
+The fields are activity, coverage, ordered endpoint pairs, selection
+and ranks. Use the slot block before the private block in a sum
+type. A length-$l$ vector of base-$a$ digits has index
+$\sum_{k<l}x_k a^k$. Reading uses division and remainder. The
+product fits a common span $(4b+2)^{15b}$. Prefixing the two
+dimension fields of radix $3b+1$ gives a range of size at most
+$S\le 2^J$. These maps invert one another on \emph{all} candidates.
+
+For each address, reject indices outside the range or the actual
+row product. Check the unused slots of a decoded row. For each
+edge occurrence test by all cuts whether its endpoints are linked
+after removing it. This detects cycles, loops and parallel pairs.
+Canonicalize a clean row and use the initial key on failure or a
+hole. A good key is already canonical, hence decoding its address
+returns it exactly. This explicit inverse suffices even when other
+addresses have the same decoded key.
+
+\emph{Generating the banks.}
+Tabulate the decoded keys once. For each kind and ordered pair of
+addresses evaluate the local branch list over the integers at
+$z=1$, giving every edge template price one. A local contribution
+has degree zero except on a selected edge, where it has degree one.
+The local score is exactly this degree. Place the signed value in
+that column if present and zero elsewhere. The result equals the
+polynomial template coefficient by coefficient before padding,
+including the projection sign. The program writer enumerates
+the kinds in a fixed computable order and uses the same order
+for command pins. The reader inverts the writer on every field
+and preserves the following bits.
+
+Put $A_c=(7b+1)2^{7b+1}$, $A_k=(4b+2)^{21b}$,
+$L=1+A_c+A_k$ and $q=2^{2J+H}$. An address gets one trial,
+its cut domain and a key search in the resulting dimensions.
+A local list gets one trial and a full cut allowance for each
+candidate order before filtering, and a key-search domain for
+each emission. Charge both edge branches regardless of masks.
+Including a separate initial key, the sum of these trial counts
+is bounded by
+\[
+ A_k+2^J L+K\,2^{2J}CL \ \le\ 31q^7.
+\]
+Indeed $A_k\le S^2$, $A_c\le C^2$, $S,C,2^J,b\le q$ and
+$K\le 9q^2$, giving $q^2+3q^3+27q^7$ before rounding up.
+
+\emph{Generating the tape.}
+Compute ranks upwards while passing slot assignments downwards.
+Each subtree supplies a function prepending its postorder to a
+given suffix. A join composes these functions in rank order.
+This visits $D$ plan nodes. The resulting edge references list
+the introduced edges exactly once, independently of the masks
+and weights. This gives a canonical input with $n_r=m$. Write
+one record per reference, smaller endpoint first, with its two
+mask bits and signed weight. Taking $u=\lfloor\log_2 m\rfloor+1+B$
+as above suffices under the weight promise. Payloads supplied
+in reference order can be consumed sequentially. For unordered
+records the implementation
+scans all $n_r$ records at every edge, testing both orientations.
+Four comparisons, two ANDs and an OR determine a hit. A multiplexer
+over the payload retains the first hit. Three multiplexers over
+$K$ pins select among four mask patterns. The extra gate count is
+\[
+ Z=12mK+mn_r\bigl(4(16p+1)+3+4(u+3)\bigr).
+\]
+
+\emph{Accounting and scope.}
+Add $Z$ to the evaluator gates and $2I+4Y+2O$ to its transfer
+units for input, program write and read, and reply. For the
+measured peak add $I+2Y+O+Z$ to the earlier resident-plus-local
+peak. This reserves three program copies in total for produced
+fields, serialized bits and loaded fields. Retain every routing
+gate output. With $E_0=2^{40(2J+H+4)}(D+u+2)^{40}$ we have
+$Y,O\le E_0$ and $Z\le 12E_0+64I^3$. The sum of predicate trials,
+plan visits, gates, transfer units and these peak bits is at most
+\[
+ 35E_0+132 I^3 \ \le\ 167\cdot 2^{40(2J+H+4)}I^{40}.
+\]
+This combines different units. The proof gives no bit cost for
+a predicate trial, enumeration, slot assignment, parsing or
+generating wiring. The peak excludes the construction workspace,
+including the decoded key cache, search scratch and planning
+stack. Obtaining the decomposition, bounding full solver bit-time
+and global peak storage from graph input, and identifying the
+signed answer with graph counts remain open in this development.
 
 \paragraph{One residue per entry (unverified Lean draft).}
 Let $m$ count introduced edges at the root. Set
@@ -8136,8 +8260,10 @@ multiplication of interleaving totals across gaps, and composition of
 projection signs: for nested sets of values the two successive losses
 are disjoint and their union is the total loss. The link to actual
 numbered positions and the resulting histogram and indexing statements
-are unverified drafts, as are the schedule-wide incidence maps and
-the fixed circuits, register programs, direct assembly, serialization,
+remain unverified. The bit-input postorder result compares with
+numbered histories only. Separate drafts for indexing still require
+checks of the schedule-wide incidence maps and the fixed circuits,
+register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
 selector generation, branch description generation and reading,
 the scratch tapes for list counts and returns, the waiting operand

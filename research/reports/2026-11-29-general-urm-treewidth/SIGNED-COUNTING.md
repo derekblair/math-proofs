@@ -68,7 +68,7 @@ numbered transitions. Projection contributes a sign, selection a
 further factor $-z$. The root probe accepts just the all-inactive
 empty-forest key. The theorem `solve_spec` compares the result to the
 maximum and signed mass over accepting histories, with multiplicity.
-The draft [`solve_all`](URMActivity.lean) removes the key condition
+The theorem [`solve_all`](URMActivity.lean) removes the key condition
 at a valid root. Activity is supported on the bag, and an empty bag
 forces the canonical initial row.
 
@@ -220,9 +220,79 @@ $$
 The [combined estimate](URMPostorderEnvelope.lean) is
 $2^{40(2J+H+4)}(D+u+2)^{40}$. This is an annotated gate model
 with fixed routing and free fanout. Its peak includes the full input
-and current gate outputs. Generating the library and command tape,
-implementing the wiring uniformly and verifying the interpretation
-as graph counts remain outside this [build](../../../VERIFY-197.md).
+and current gate outputs. The next bound adds the construction.
+
+### From graph records to a signed reply (PARTIAL)
+
+Let $p$ be the vertex word width and $n_r$ the number of records.
+The [source](URMPostorderSource.lean) starts with five zero-terminated
+unary fields $p,t,u,D,n_r$. The [tree](URMPostorderTreeBits.lean)
+takes a three-bit tag and up to two vertex words at each node in
+preorder. A record contains two vertices, two mask bits and a signed
+weight. The length $I$ of one instance satisfies
+$$
+ p+t+u+D+n_r+5 \le I \le
+ p+t+u+D+n_r+5+D(3+2p)+n_r(2p+u+3).
+$$
+The [generator](URMPostorderGenerate.lean) uses $n_r=m$, one record
+per introduced edge, smaller endpoint first. Validity of the supplied
+nice decomposition and $|w(e)|\le 2^B$ suffice with the scheduled
+choice of $u$. The general input theorem permits agreeing duplicates
+and either endpoint order. It assumes coverage of every introduced
+edge, consistency with the two masks and weight, and $W<2^u$.
+
+The [address reader](URMPostorderBook.lean) tests the actual
+mixed-radix range for the dimensions, the condition on unused slots
+and the absence of cycles by edge-deletion cuts. It canonicalizes
+a clean row and defaults to the initial key on failure.
+[Local integer lists](URMPostorderSeeds.lean) at $X=1$ and unit
+edge price determine every coefficient of a template. Only a
+selected branch has degree one, and the local score identifies
+that degree. The [factory](URMPostorderFactory.lean) tabulates the
+addresses once and runs these lists for all pairs and kinds.
+
+Put $A_k=(4b+2)^{21b}$, $A_c=(7b+1)2^{7b+1}$,
+$L=1+A_c+A_k$ and $q=2^{2J+H}$. The [search allowance](URMPostorderTrials.lean)
+covers cut tests and candidate permutations, including rejected
+orders. The initial key, address table and bank generation together
+have [trial bound](URMPostorderFactoryBound.lean)
+$$
+ A_k+2^J L+K\,2^{2J}CL \le 31q^7.
+$$
+The [postorder plan](URMPostorderPlan.lean) visits $D$ nodes. Each
+of the $m$ references compares both orientations against all records.
+The [router](URMPostorderRoute.lean) charges for the comparisons,
+payload selection and the choice among four mask patterns, giving
+$$
+ Z=12mK+mn_r\bigl(4(16p+1)+3+4(u+3)\bigr).
+$$
+
+Write $Y=J+KQ+DT$ for the [program length](URMPostorderFormat.lean)
+and $O=1+s+(D+1)h$ for the reply. The [driver](URMPostorderCold.lean)
+adds $Z$ to the evaluator gates. Transfers total
+$2I+4Y+2O+2DT+4DF$. In addition to the previous peak, which already
+includes one program, retain $I+2Y+O+Z$ bits for the source, two
+more program representations, reply and routing outputs.
+With $E_0=2^{40(2J+H+4)}(D+u+2)^{40}$ the [total](URMPostorderCharges.lean)
+of trials, visits, gates, transfers and these peak bits satisfies
+$$
+ \text{total}\ \le 35E_0+132I^3
+ \ \le 167\cdot 2^{40(2J+H+4)}I^{40}.
+$$
+
+[uniform_solver](URMPostorderUniform.lean) reads the input and reply
+with arbitrary trailing bits. The decoded answer is absent exactly
+when no history survives. Otherwise the score is attained and maximal
+over the surviving histories. At every degree the coefficient is the
+sum at that score, including complete cancellation. If required edges
+belong to the graph, a matching obeying the masks attains the score.
+
+The [build](../../../VERIFY-197.md) gives no bit cost for an individual
+trial, enumeration, parsing, slot assignment or wiring. The peak omits
+the decoded key cache, planning stack and other construction scratch.
+Obtaining a decomposition, full bit-time and global peak storage from
+the graph, and the graph interpretation of the signed result remain
+open here.
 
 ### Full endpoint cells and the solver (UNVERIFIED Lean draft)
 

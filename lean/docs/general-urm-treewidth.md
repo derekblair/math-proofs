@@ -6,8 +6,8 @@
 The [canonical Kotzig development](urm-treewidth-kotzig.md) has
 a separate proof map. The numbered modules are in the research
 dossier outside the default Lake targets. The 30 December build
-through `URMPostorderAdvice` covered 92 local modules, including
-81 from the dossier and 11 from the canonical development.
+with Lean 4.35.0 through `URMPostorderGenerate` covered 113 local
+modules, including 102 from the dossier and 11 from the canonical development.
 
 ## What the program computes
 
@@ -90,8 +90,39 @@ $2^{40(2J+H+4)}(D+u+2)^{40}$, where $J$ and $H$ are the state and
 branch widths in the [counting report](../../research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md).
 Routing is fixed and constants and fanout are free.
 
-The address book uses finite choice. Uniform construction of the
-library, decomposition and command tape, and implementation of
-the wiring on a bit machine are outside this bound. Full solver
-bit-time and global peak storage starting at the graph remain
-open, as does the comparison with graph counts in this build.
+## Constructing and running the program from bits
+
+The [entry point](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderCold.lean)
+takes a list of bits. The correctness theorem assumes graph records that agree on the
+introduced edges, a sufficient signed width and a valid nice
+decomposition with fixed-width vertex names. The reader gets the
+dimensions from the file. No address book, library or
+command sequence is a parameter.
+
+| Step | Lean result | What changes |
+|---|---|---|
+| Addressing | [read_pack](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderRadix.lean), [passes_iff and resolve_locate](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderBook.lean) | Mixed-radix fields invert on all bounded candidates. Cut tests and unused-slot checks precede canonicalization. Holes and rejected rows decode to the initial key. |
+| Template generation | [seedBank_eq](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderSeeds.lean), [factory_out](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderFactory.lean) | Integer coefficients at one and the local unit score recover each polynomial branch. A cached vector of decoded addresses supplies all banks in computable kind order. |
+| Search domains | [resolution_le and seedTrials_le](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrials.lean), [factoryLimit_power](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderFactoryBound.lean) | The [cut and permutation bounds](../../research/reports/2026-11-29-general-urm-treewidth/URMSearchCost.lean) cover rejected orders and all emitted keys. The trial bound depends on width alone. |
+| Plan | [plan_emit and references_exact](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderPlan.lean), [patchStream_eq](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderPatch.lean) | Each subtree computes its rank and prepends its instructions to any tail. The references contain every introduced edge once. Sequential payloads can follow that order. |
+| Graph input | [route_spec](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderRoute.lean) | Test both endpoint orders against every record. A hit chooses two mask bits and a signed weight. All records for a referenced edge must agree. |
+| Bit formats | [Codec.roundtrip](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderCodec.lean), [boot_write](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderFormat.lean), [readTree_bits](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTreeBits.lean), [readSource_bits](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderSource.lean) | Source, program and reply readers preserve an arbitrary suffix. The program uses exactly the previous resident bit allowance. |
+| Driver | [assemble_boot](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderAssemble.lean), [cold_eq and ideal_spec](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderCold.lean), [receipt_total](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderCharges.lean) | The entry point parses, constructs and reads back the program. Transport failure is distinct from a successfully decoded absent answer. |
+| Readout | [solve_all](../../research/reports/2026-11-29-general-urm-treewidth/URMActivity.lean), [uniform_solver](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderUniform.lean) | [Empty compression](../../research/reports/2026-11-29-general-urm-treewidth/URMEmptyScan.lean) and the slot invariant remove the root filter. The score is maximal over all surviving numbered histories and the coefficients sum their contributions at that score. A present score has a matching witness if requirements are graph edges. |
+| Canonical source | [generate_spec and generated_solver](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGenerate.lean) | With a valid decomposition and the edge weight bound above, output one record per reference, smaller endpoint first. The generated file meets all the input promises with $m$ records and the scheduled width $u$. |
+
+For an input of $I$ bits the sum of predicate trials, plan visits,
+annotated gates, transfer units and the measured peak is at most
+$167 \cdot 2^{40(2J+H+4)} I^{40}$. The bound includes the source,
+three representations of the program, routing gate outputs, reply
+and the evaluator workspace. The fully padded construction grows
+quickly. Even one slot gives a 68-bit address and thus $2^{136}$
+address pairs per bank.
+
+**Open.** Trial counts leave the bit cost of enumeration and testing
+unproved. The peak excludes construction workspace, including the
+decoded keys, search scratch and planning stack. Obtaining a nice
+decomposition, implementing the wiring, full solver bit-time and
+global peak storage from graph input remain open. Matching
+attainment alone does not establish unique restriction or equality
+with the graph counts.

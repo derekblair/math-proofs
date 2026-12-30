@@ -5,7 +5,7 @@ They are organized in a single library grouped by mathematical discipline (`Math
 
 See the [Comparator README](ComparatorChallenges/README.md) for more information about how to verify exported theorem statements against trusted challenge files, [`docs/`](docs/) for per-family formalization scope documents, and [`formalization.yaml`](formalization.yaml) for the machine-readable catalogue.
 
-The [numbered URM proof map](docs/general-urm-treewidth.md) covers a separate research dossier outside the default Lake targets. Its [verification record](../VERIFY-197.md) covers 92 local modules with Lean 4.35.0 through `scheduled_budget`. That bound starts with a shared template library and a postorder command tape. The full graph solver remains partly formalized.
+The [numbered URM proof map](docs/general-urm-treewidth.md) covers a separate research dossier outside the default Lake targets. The [Lean 4.35.0 verification record](../VERIFY-197.md) covers 113 local modules through `generated_solver`. Given a valid nice decomposition and bounded edge weights, the construction produces a graph file, builds the shared library and command tape from bits and recovers the signed result over surviving histories. Full graph counts, bit-time and global peak storage remain open.
 
 ## Building the Lean library
 

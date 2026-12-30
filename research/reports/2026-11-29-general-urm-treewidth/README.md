@@ -345,8 +345,8 @@ For checks by revision see [the PR verification record](../../../VERIFY-197.md).
 
 The numbered program and its postorder evaluation passed a fresh
 build, axiom checks and kernel replay through
-[URMPostorderAdvice](URMPostorderAdvice.lean). The
-[verification record](../../../VERIFY-197.md) specifies the 92
+[URMPostorderGenerate](URMPostorderGenerate.lean). The
+[verification record](../../../VERIFY-197.md) specifies the 113
 local modules in scope. The wider counting development remains
 partly unchecked.
 
@@ -376,8 +376,8 @@ synthetic rows and makes no claim that every row is reachable.
 
 ### Fixed slots and complete instruction trees (PARTIAL)
 
-For a supplied valid width-$t$ nice decomposition `td`, the draft entry
-point is `Program.solve X (Program.instructions a t td)`. The input
+For a supplied valid width-$t$ nice decomposition `td`, the numbered
+recurrence starts at `Program.solve X (Program.instructions a t td)`. The input
 `a` consists of required edges, allowed edges and a signed objective.
 Requirements must be graph edges. Use the indeterminate of the integer
 polynomial ring for `X` to compute the signed histogram at the best
@@ -475,7 +475,7 @@ and normalizing a general decomposition are separate tasks.
 * [URMEmptyScan](URMEmptyScan.lean) and [URMActivity](URMActivity.lean)
   track the other bag vector. Only slots in the current bag can be
   active. At an empty bag both compressed dimensions vanish and the
-  decoded row ignores the padding. The draft `solve_all` thus reads
+  decoded row ignores the padding. The theorem `solve_all` thus reads
   the maximum and mass over **all** surviving positions.
 * [URMObstruction](URMObstruction.lean), [URMGraphPaths](URMGraphPaths.lean)
   and [URMGraphSafety](URMGraphSafety.lean) compare survival of selected
@@ -626,15 +626,52 @@ For $D$ nodes and $u$ score magnitude bits, the sum of annotated
 gates, transfer units and peak bits is at most
 $2^{40(2J+H+4)}(D+u+2)^{40}$. The [signed report](SIGNED-COUNTING.md)
 defines $J,H$ and gives the individual terms. This bound starts
-with the compiled inputs and fixed routing. The uniform cost of
-creating them and the global peak from the graph remain open.
-The comparison with graph counts is a separate obligation.
+with the compiled inputs and fixed routing.
 
 The [finite audit](urm-postorder-bank-audit.py) checked 803 synthetic
 plans, 48,492 padded emissions and 145,476 insertion cells. Of
-3,212 probes, 34 gave present all-zero arrays. For the build log use
-`python3 -B urm-repair-log.py --through URMPostorderAdvice LOG`
-to check the 489 dossier axiom reports.
+3,212 probes, 34 gave present all-zero arrays.
+
+### Constructing the program from the graph file (PARTIAL)
+
+[generated_solver](URMPostorderGenerate.lean) starts with a valid
+nice decomposition on fixed-width vertex names and a magnitude
+bound on edge weights. It gives a source with one record per
+introduced edge. For each unordered pair the encoder writes the
+smaller endpoint first. The [reader](URMPostorderSource.lean)
+accepts a prefix and preserves the remaining bits. The semantics
+also cover arbitrary record order, reversed endpoints and agreeing
+duplicates.
+
+* The [address arithmetic](URMPostorderRadix.lean) and
+  [cut test](URMPostorderBook.lean) implement the address book.
+  Decoding the address of any good key gives back that key.
+  The [factory](URMPostorderFactory.lean) caches decoded keys and
+  evaluates integer branch lists to build the whole shared library.
+* The [plan](URMPostorderPlan.lean) passes slot assignments down the
+  tree and ranks back up. It needs one visit per node. Each edge is
+  referenced once. The [router](URMPostorderRoute.lean) tests both
+  endpoint orders and fills in the mask bits and signed price.
+* [cold](URMPostorderCold.lean) takes only bits. It assembles the
+  program, reads it back, runs it and writes the reply.
+  [uniform_solver](URMPostorderUniform.lean) identifies that reply
+  with the exact optimum and signed coefficients over **all**
+  surviving histories. If the requirements are graph edges, a
+  present optimum has a matching witness respecting both masks.
+
+The [bound](URMPostorderCharges.lean) adds search trials, plan
+visits, annotated gates, transfer units and selected peak bits.
+It includes the source, program copies, routing outputs, reply
+and evaluator workspace. It leaves open the bit cost of search,
+parsing, slot assignment and wiring, and the temporary space used
+to build the program. Obtaining the decomposition, full solver
+bit-time and global peak storage from the graph, unique restriction
+and equality with graph counts remain open in the verified result.
+
+For a log from this build, `python3 -B urm-repair-log.py --through URMPostorderGenerate LOG`
+checks all 616 dossier axiom reports. See the [proof map](../../../lean/docs/general-urm-treewidth.md)
+for the dependency chain and the [receipt](../../../VERIFY-197.md)
+for compilation, kernel replay and the imported axiom check.
 
 ### Optimum weight via terminal cuts (PARTIAL, Lean UNVERIFIED)
 
