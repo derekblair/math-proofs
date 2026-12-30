@@ -15,7 +15,8 @@ run through halt remains open.
 division and probes 33, 34, 35 and 37, adding **19,685,789,987,429,293** positions.
 The union covers **93,306,245,964,719,318** with **72,953 gaps**. These
 include 119 later sample interiors and 17 gaps in the final division.
-Probe 38 is next. The [combined audit](#tranche-97-verification-totals)
+[Tranche 98](#probe-38) checked probe 38, bringing the union to
+**94,878,811,392,012,489** positions with **72,952 gaps**. The [combined audit](#tranche-97-verification-totals)
 covers 488 freshly built modules with only the standard axioms.
 The [degree-six computation](#the-last-degree-six-job)
 proves one subtotal of 6,150,368,727 set bits. For one edge on
@@ -28,7 +29,9 @@ return code 0, 207 axiom dependency lines, zero errors and zero
 `sorryAx`. This receipt precedes tranches 89 through 97. The [exact one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
 still lack a full verification receipt. The [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
 and [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) were updated
-and [rebuilt twice](#tranche-97-manuscript) on bakkie. Earlier status statements concern
+and rebuilt with cached Tectonic 0.17.0 on nibbles for probe 38.
+The four-page PDF has SHA-256
+`313db86cf6c70d9f854db801c448b893cbdeec2a1e496691026fb73c309119f2`. Earlier status statements concern
 their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
@@ -488,6 +491,60 @@ version query.
 
 ```bash
 python3 -B check_clock_queue.py "$work/queue" --compiler "$compiler" --packages "$packages"
+```
+
+### Probe 38
+
+On sample 9, job 28 checked the subtraction over
+$[208050852182320501418640687210113,208050852182320502991206114503284)$.
+All 56 native slices returned successfully in 652.12 seconds with
+ten workers. The 191,963,553,096 full page pairs, 1,288 further vector
+pairs and 1,011 remaining bit pairs add **1,572,565,427,293,171**
+positions. The slices use calculated entry states and shared control.
+
+The [incremental restart](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py)
+and the [reconstruction from the original intervals](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_checkpoint.py)
+gave byte-identical probe streams. The full stream retains 10,016
+compressed interiors with 46,803 runs. The [outside-gap check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_zero_union.py)
+applied the two historical logs by their published hashes once.
+The first remaining gap starts at 24,752,891,320,555,456.
+
+| Job 29 checkpoint | SHA-256 |
+| --- | --- |
+| Native probe 38 rows | `47af6d793d7a471013983dc3aa125d885a6c08c89c123c3f7ad0312217ca0fad` |
+| Probe-only two terms, 75,775,441,521,869,030 positions, 6,758 gaps | `a6a2ee0990c45b73243ceb894404dad99bfe7ee3c4b13c394163b784ad3853ec` |
+| Probe-only first halt, 80,900,862,865,180,982 positions, 72,953 gaps | `03eedb4f66b4d2234e9f0505b4d317c2e7a740971c2ac42d0b3e8fa08979e7ce` |
+| Combined two terms, 89,753,390,048,700,537 positions, 6,757 gaps | `4cd5884f2e65713164574064e651c2527b27c6e8f8636ada00c935ece34b02df` |
+| Combined first halt, 94,878,811,392,012,489 positions, 72,952 gaps | `473e83b0ad241572d8c02481e2949eeb1528e1e3450b09f0ac966b244f699a0e` |
+
+The [live interpreter](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
+now accepts native returns directly. At each selected cut, it reads
+the current control and six tapes. It checks both source decrements,
+both destination increments, the two unchanged registers and every
+suffix, then continues from the returned zero lengths. A separate
+grouped run, a run using the 56 new rows and one using 1,960 logged
+returns agreed on all four boundaries for all 49 calls and all 9,800
+return rows through halt. The return stream kept SHA-256
+`f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2`.
+This checks how the observations join the grouped computation.
+It does not turn unobserved spans into physical observations.
+
+For reproduction, use the [native dispatch commands](#reproducing-the-dispatch-check)
+with `--later --first 28 --end 29 --jobs 10` and the job 28 restart.
+The following commands use the eight first-probe logs in tranche
+order from 83 through 90 and the six later probe logs for 5, 6, 7,
+9, 10 and 11. The respective concatenated hashes are
+`acd0552eb753b36e51d8c1f6034c94926c9a00e75aca0da99b0645d2ffdf8680`
+and `09995a913a676de2ca16a2584431438d1f2dc44079e07787784a6039c2c33a27`.
+Omit both historical arrays and `--initial` to check only probe 38.
+
+```bash
+python3 -B check_live_dispatch.py --save "$work/grouped.rows" > "$work/grouped.log"
+python3 -B check_live_dispatch.py --initial "${first[@]}" \
+  --native "${later[@]}" "$work/probe38.log" --save "$work/native.rows" > "$work/native.log"
+cmp "$work/grouped.rows" "$work/native.rows"
+tail -n +2 "$work/native.log" | cmp - "$work/grouped.log"
+python3 -B check_zero_union.py "$work/inc29" --checkpoint 29 --historical
 ```
 
 ## Tranche 97 on bakkie
