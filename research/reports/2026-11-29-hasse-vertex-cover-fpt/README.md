@@ -206,22 +206,24 @@ claimed.
 
 ## Formalization status
 
-**Tranche 94 is PARTIAL.** [Five new probe interiors](#sample-2-and-the-next-restart)
-bring the empty-input total to 52,594,685,173,913,177 distinct
-positions checked through first halt. Grouped replay preserves
-word order in the 72,971 remaining gaps without adding individual
-observations. The [common bound](HasseCommonTime.lean) relates
-both named machines to the executable count in the proposed
-formalization. Full Lean verification and continuous execution
-through halt remain open.
+**Tranche 95 is PARTIAL.** The [compiled division proofs](#from-the-caller-to-the-live-division-files)
+locate every probe edge starting at a placed evaluation call with
+the loaded grid. Connecting those edges to a transcript from the
+input through halt still requires the two surrounding traces.
+The [new receipt](../../../VERIFY-187.md#grid-exit-proof) covers 213
+modules. Full machine verification and an uninterrupted individual
+run through halt remain open.
 
-The coordinator reported **VERIFIED PARTIAL** on bakkie at
-`9b4c7b7c517d`. That receipt precedes tranches 89 through 94.
-The [one-edge clock proofs](HasseEdgeExact.lean) still require large
-kernel reductions for the [positive bit sum](#positive-bit-counts).
-The [new receipt](../../../VERIFY-187.md#fresh-lean-build-of-the-local-division-proofs)
-covers 128 modules for the local division proofs. The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
+On empty input 64,185,063,413,533,681 distinct positions have been checked
+through first halt. Grouped replay preserves word order in the
+72,964 gaps without adding individual observations. The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
 was rebuilt on bakkie.
+
+The [common bound](HasseCommonTime.lean) relates both named machines
+to the executable count in the proposed formalization. The coordinator
+reported **VERIFIED PARTIAL** on bakkie at `9b4c7b7c517d`. That receipt
+precedes tranches 89 through 95. The [one-edge clock proofs](HasseEdgeExact.lean)
+still require large kernel reductions for the [positive bit sum](#positive-bit-counts).
 
 - `HasseGapReconstruction.lean` proves that assembled allowed gap lists are
   full linear extensions, the block recovery and prefix-slot reconstruction
@@ -3195,6 +3197,110 @@ checks.
 See the [verification record](../../../VERIFY-187.md#bakkie-resume)
 for the exact build scope and the distinction between predictions
 and native observations. Continuous execution to halt remains open.
+
+## From the caller to the live division files
+
+The [grouped check](check_live_dispatch.py) starts the original paired
+controller on empty input. At a sample division it tests both signs,
+moves the numerator, copies the denominator, writes the zero word
+and restores the denominator. It sends the resulting tapes to the
+unsigned interpreter. Each return supplies the next start, including
+at changes of probe. It checks the failed read that ends the loop,
+returns the quotient to the actual caller, and resumes the program
+through reconstruction and first halt. All 49 sets of clocks and
+9,800 returned rows agree with the independent predictions.
+
+### Proof map for the compiled instructions
+
+* [Rows](HasseDispatchRows.lean) follows the seven-register program
+  from the factor read through every leading row. The proof includes
+  the last column, the failed pop and the next first column between
+  adjacent scan interiors. At the selected columns two ones remain
+  buried under the zero prefixes.
+* [Setup](HasseDispatchSetup.lean) executes both sign tests on
+  two unit words. At width $W$ the unsigned routine starts after
+  $7(W+1)$ transitions and the full call takes
+  $11(W+1)+W(4W+5)+1$.
+* [The caller](HasseDispatchChain.lean) composes the calls in
+  descending point order. [Alignment](HasseDispatchAlignment.lean)
+  checks the resulting recurrence against the independent polynomial
+  at all 49 indices. `Caller.cut` identifies the absolute time, label
+  and full store at every cut. No trace starting at a precomputed
+  interior state is required.
+* [The transcript](HasseDispatchLog.lean) uses determinism to locate
+  both configurations of every probe edge in a run to halt.
+  `Caller.read_write` identifies the two physical source stacks and
+  two destinations in order. The four actions give word 793. The
+  linked transcript includes each commanded transition, even where
+  the Python model groups many equal actions.
+
+* [Sparse execution](HasseDispatchRun.lean) compares two calls to
+  the actual interpreter with one uninterrupted call. At any offset
+  through the right endpoint, the first run has no fuel left. Its
+  returned cells represent the predicted file. Starting from that
+  exact list for any further number of steps gives the same result
+  as using the sum of the two fuel supplies. This equality includes
+  list order, control state and unused fuel. It requires no halt
+  hypothesis.
+* [Sample preparation and writes](HasseDispatchSweep.lean) takes
+  the empty-core branch of the compiled test. The pending points
+  and accumulated table determine the frame of each call. The code
+  converts the next point, assembles both operands, moves the
+  returned quotient to the accumulator and pushes both fields of
+  the new record.
+* [The reader and sweep](HasseDispatchCaller.lean) supply the
+  caller from the 49-bit all-true mask. The reader and reversal
+  take 2,794 and 2,647 transitions. This construction discharges
+  all 48 trace obligations between divisions.
+* [Loop exit](HasseDispatchExit.lean) includes the final table write,
+  the failed loop test and the common denominator. [Grid exit](HasseDispatchGrid.lean)
+  locates this sweep inside the original form of the compiled
+  evaluation call, executes cleanup and width construction, and
+  connects it to a transcript through first halt.
+
+* [Local positions](HasseDispatchLocal.lean) require only a placement
+  of that call and a loaded grid. No header or continuation trace
+  is needed. For every offset $j$ in probe $p$, including its right
+  endpoint, the elapsed time $n$ satisfies $n+758210=\mathrm{lo}(p)+j$.
+  The proof follows the same execution up to the return of all
+  49 records in interpolation order.
+* [Batch arithmetic](HasseDispatchBatch.lean) checks disjointness and
+  the physical counts of the seven additional intervals. The native
+  logs supply the observations.
+
+The [absolute-time theorem](HasseDispatchGrid.lean) needs a placement of
+the compiled evaluation call and a trace from the initial configuration
+to the loaded grid at step 758,210. It derives the division clocks
+and files and delivers the completed interpolation table at step
+1,063,773,052,897,491,358,313,679,454,236,471. A trace from there
+through the remaining reconstruction and controller code is required
+for the halt statement. Instantiating these hypotheses for the paired
+program from its header remains open.
+
+### Individual coverage through probe 23
+
+The [native tests](check_div_gaps.py) ran probes 15, 17, 18, 19, 21, 22 and 23.
+Each used 56 slices and checked both source tapes at every position,
+starting at calculated states and sharing control. The 392 slices
+added **11,590,378,239,620,504** positions. The [incremental restarts](check_probe_resume.py)
+agreed with [independent reconstruction](check_probe_checkpoint.py)
+of the ordered intervals at both stops.
+
+| Through probe | Positions through first halt | Gaps |
+| --- | ---: | ---: |
+| 15 | 54,749,670,849,779,602 | 72,970 |
+| 17 | 55,739,816,028,497,479 | 72,969 |
+| 18 | 57,312,381,455,789,729 | 72,968 |
+| 19 | 59,467,367,131,656,352 | 72,967 |
+| 21 | 60,457,512,310,374,422 | 72,966 |
+| 22 | 62,030,077,737,666,865 | 72,965 |
+| 23 | 64,185,063,413,533,681 | 72,964 |
+
+Of 962 sample gaps, 588 cover padding, 245 lie between windows
+and 129 are later probe interiors. The final division retains
+12 padding gaps and five gaps between windows. The [verification
+record](../../../VERIFY-187.md#tranche-95-live-division-dispatch)
+gives the digests and the next restart at probe 25.
 
 ## Near-optimal jump score histograms
 

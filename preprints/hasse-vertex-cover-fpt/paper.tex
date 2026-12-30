@@ -233,11 +233,12 @@ The proposed stack bound $C(k)(L+1)^4$, $L=n^2+n+1$, and timings
 remain {\bf PARTIAL, UNVERIFIED}. On antichains the predicted leading
 terms are $20(8\cdot66283^3)^2n^8$ and $2n^5$ for the original and
 adaptive machines. For $0<h<n$ the adaptive tests add $3h+5$ per
-accepted tuple. On empty input a compressed Python replay returned
-one after about $5.48\cdot10^{34}$ steps. Individual tests covered
-52,594,685,173,913,177 positions, some from calculated states. Three
-doublings and 64 division scans shared control. Lean checks the
-six-tape transfers in the sample divisions given the initial states.
-Grouped replay retains word order in the 72,971 remaining gaps,
-including 17 in the final division. Continuous execution to halt is open.}
+accepted tuple. On empty input grouped replay carried the live tapes
+through 49 sample divisions and returned one after about
+$5.48\cdot10^{34}$ steps. From the loaded grid, Lean verifies the compiled
+sample sweep and locates all 196 probes. The surrounding traces remain open.
+Individual tests covered 64,185,063,413,533,681 positions, some from
+calculated states. Three doublings and 71 division scans shared control.
+Grouped replay preserves word order in 72,964 gaps, 17 in the final
+division. Continuous execution to halt remains open.}
 \end{document}

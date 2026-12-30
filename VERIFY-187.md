@@ -1,24 +1,27 @@
 # Verification of PR #187
 
-**Tranche 94 is PARTIAL.** The [bakkie resume](#bakkie-resume)
-includes a [fresh 128-module Lean build](#fresh-lean-build-of-the-local-division-proofs)
-for the local transfers, arithmetic trace and gap accounting.
-The full machine proof remains **UNVERIFIED**. Probes 9 through 11
-in [sample 2](#tranche-94-sample-2-divisions) and probes 13 and 14 in sample 3
-added 7,280,406,887,885,281 distinct positions from calculated states
-with shared control. At this checkpoint 52,594,685,173,913,177
-positions have been checked through first halt on empty input.
-Of 72,971 remaining gaps, 136 are later sample probes.
-Grouped replay adds no individual observations.
+**Tranche 95 is PARTIAL.** The [fresh 213-module build](#grid-exit-proof)
+derives all probe positions from the loaded grid in a placed
+evaluation call. The transcript through halt still requires traces
+to the grid exit and from reconstruction through halt.
+The full machine proof remains **UNVERIFIED**. [Grouped replay](#tranche-95-live-division-dispatch)
+carried the returned tapes through all 49 sample divisions to first
+halt on empty input. It adds no individual observations.
+
+Native probes 15, 17, 18, 19, 21, 22 and 23 added 11,590,378,239,620,504
+positions from calculated states with shared control. The cumulative
+count is **64,185,063,413,533,681** distinct positions through first halt.
+Of **72,964 gaps**, 129 are later sample interiors and 17 are in
+the final division. Probe 25 is next.
 
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
 return code 0, 207 axiom dependency lines, zero errors and zero
-`sorryAx`. This receipt precedes tranches 89 through 94. The headline
+`sorryAx`. This receipt precedes tranches 89 through 95. The headline
 theorem and [one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
 still lack a full verification receipt. The [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
 and [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) were updated
-and [rebuilt twice](#manuscript) on bakkie. Earlier status statements concern
+and [rebuilt twice](#tranche-95-manuscript) on bakkie. Earlier status statements concern
 their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
@@ -497,6 +500,81 @@ Both comparisons of clock rows and predicted returns passed again.
 | Generated driver | `e0f00c2c1b40cce416c6fc0220da3257479830f330cde748a503acc889e54123` |
 | Successful audit log | `90641a4fdd5a479de49acdc29876b27cdabbeba21b2daadc8429dd6a8fb5d2d5` |
 
+### Grid exit proof
+
+**VERIFIED within this scope at `6b9a34ee8`.** The final roots are
+[HasseDispatchLocal](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchLocal.lean),
+[HasseDispatchBatch](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchBatch.lean)
+and [HasseProbePrefix](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbePrefix.lean).
+The same fresh serial build on bakkie checked 213 report modules.
+The final audit matched every source hash to its successful compiler
+log, with the same flags and dependency pins as above. There were
+no warnings or errors in those successful runs and no `sorry`,
+`admit` or `native_decide` in the claimed sources.
+
+The driver counted 11,228 stored entries, 11,209 declarations and
+6,962 theorem entries. All 77 requested axiom reports matched.
+Across the closure the union was `propext`, `Classical.choice`
+and `Quot.sound`. The 11,127 declarations eligible for separate
+kernel replay and the 82 recursive companions account for all
+11,209 declarations. We did not run that additional replay.
+
+| File | SHA-256 |
+| --- | --- |
+| Generated driver | `4ec044ac5619f3c0d7388117f206c7b3e03fe98674f2b960a2d232256d53f751` |
+| Successful audit log | `1db9418f0b7a46283d8cd5f8b2413fa6a766b4624d80d6377677f2b5327707b8` |
+
+The [proof map](research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#proof-map-for-the-compiled-instructions)
+distinguishes three statements.
+
+1. Start with an actual placement of the compiled evaluation call,
+   the loaded all-true grid of size 49, zero labels and an empty
+   core. The census and unrelated stacks may vary. `Sweep.local_position`
+   derives the machine label and every stack at all offsets in the
+   196 probes. Its elapsed time $n$ satisfies
+   $n+758210=\mathrm{lo}(p)+j$. The 758,210 is the offset of the
+   published schedule. The proof does not require an earlier run.
+   `Sweep.local_table` derives the complete return at
+   $1063773052897491358313679454236471-758210$ transitions.
+2. Supply the trace from the initial state to the loaded grid
+   at 758,210 steps. [Width construction](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchGrid.lean)
+   reaches the mask reader at 10,774,805,354,764,982. [The sweep](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchCaller.lean)
+   establishes the signed caller, including all 48 connecting
+   traces. The nonempty branch is arbitrary and never taken.
+   [The exit](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchExit.lean)
+   supplies the last record, the failed test and the denominator.
+   `Sweep.delivered` returns the table in interpolation order at
+   the stated absolute clock without any reconstruction premise.
+3. Supply a further 53742248825462111908385802131601414 transitions
+   from that table through first halt. `Sweep.through_halt` then gives
+   one linked transcript for the full run, with the two configurations
+   and word 793 at every probe instruction. Instantiating the placement,
+   header and reconstruction traces for the paired controller remains
+   open. The grouped replay and the individual source checks do not
+   constitute this instance.
+
+### Changes to imported proofs
+
+We resumed the same queue after each correction. The dependency
+changes with consequences for reading the statements are these.
+
+* Parentheses in [loop metering](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseMetered.lean),
+  the [offset sweep](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseOffsetSweep.lean),
+  the [cover](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCoverFlow.lean)
+  and the [census](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCensusFlow.lean)
+  put one successful loop test inside each summand and leave
+  one failed test outside. The unparenthesized sums had put
+  the successful test outside the sum. The compiled code is unchanged.
+* `Cons.makeTerm` and `Cons.makeConsumer` construct stages indexed
+  by `interpNat` and `fixedNat`. Lean requires `noncomputable` on
+  these constructors. Their paired and adaptive callers already
+  carried that qualifier. The instruction definitions were unchanged.
+* [Flow checkpoints](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseFlowCheckpoint.lean)
+  now use explicit maps for the entry rewrites and the projected
+  control labels for sparse-store equality. Other fixes include
+  resolving empty-list notation, exposing the zero branches and
+  specifying the count in the [inner interpolation loop](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseLagrange.lean).
+
 ### Probe 15
 
 Job 11 completed the four probe interiors of sample 3. The first
@@ -625,6 +703,135 @@ $[126639649154455957567582409159873,126639649154455959722568085026689)$.
 | Probe 23 log | `1a2d3f654ed4459cfc27a650fad2d90d601b3d3525e16607197e9a5a80d5c44f` |
 | Two terms, 59,059,642,070,221,729 positions, 6,769 gaps | `37c660f25a55cd0a22654d89faab9e8f35c0a78a4668648526115d1cfdd61349` |
 | First halt, 64,185,063,413,533,681 positions, 72,964 gaps | `747f7d961aff717fa757964121a79f4ad673e0411ea41350cfa23156f1d4077c` |
+
+### Cumulative coverage and restart
+
+The seven native jobs returned zero. The 392 native rows agreed
+byte for byte with the Lean and Python predictions after replacing
+the record label. The driver also matched all 9,800 grouped returns
+and all four boundaries of every sample call. The 1,414,841,093,568
+page pairs, 4,200 additional vector pairs and 36,248 further bit
+pairs account for exactly 11,590,378,239,620,504 distinct new
+positions. `Dispatch.counts` checks the subdivision and disjointness
+in Lean. Actual observations come from the native logs.
+
+At each of jobs 12 through 18, reconstructing both stops from the
+original ordered stream agreed byte for byte with the incremental
+result starting at job 11. Starting at the immediately preceding
+restart gave the same bytes. At job 18 the stream through first
+halt has 71,730,874 bytes, including the first 3,331,461 bytes
+for two terms. The full stream retains 10,027 compressed interiors
+and 46,814 ordered runs within 72,964 gaps. The separate final
+division check retains 12 padding gaps and five intervening gaps.
+
+Of the 962 sample gaps, 588 are padding, 245 lie between windows
+and 129 are later probe interiors. Probe 24 was in the earlier
+batch of first probes. The next job is 18, probe 25 in sample 6.
+Use `--first 18 --end 19` with the saved job 18 stream and that new
+log. The uninterrupted individual run through halt remains open.
+
+### Focused tests
+
+The 23 focused tests passed on bakkie in 23.580 seconds. These
+include rejection of a shifted clock, a changed buried bit, a
+wrong control label and missing, reordered or repeated output rows.
+Shell syntax and the independent size audit passed, including
+94 bindings and fields and 50 polynomial differences. The full
+source inventory passed static checks for 883 report modules and
+three drivers, with 4,289 distinct axiom requests. Only the
+213-module scope above has a fresh Lean build and audit here.
+The headline and one-edge clock proofs remain **UNVERIFIED**.
+
+### Tranche 95 manuscript
+
+The [source](preprints/hasse-vertex-cover-fpt/paper.tex) and
+[four-page PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) report
+the live sweep, the observation count and the open surrounding traces.
+Two clean cached Tectonic 0.17.0 builds with `SOURCE_DATE_EPOCH=1797292800`
+and `--only-cached --untrusted` gave identical bytes. Fontconfig
+warned about host family rules. TeX reported no errors or layout
+warnings. All 14 fonts were embedded. The extracted counts and the
+rendered last page were checked.
+
+| File | SHA-256 |
+| --- | --- |
+| TeX | `490cc63a51fb29854dd8781072dd60978f5d219f50d66d9b819d622ec39c02b9` |
+| PDF | `1d812026255878c952b77601d218fb7e7477b6ffefcaa1705d823799a6258e13` |
+
+### Reproducing the dispatch check
+
+Run from the [counting report](research/reports/2026-11-29-hasse-vertex-cover-fpt/)
+with assertions enabled. Set `work` to a fresh private directory
+with an absolute path. Use the pinned Lean 4.35.0 binary, initially
+setting `LEAN_PATH` to only the pinned package libraries. Use
+`6b9a34ee8` for the final audit, `4a4ea1a31` for the 139-module
+audit or `44b9e5dd2` for the 134-module audit.
+
+```bash
+set -euo pipefail
+umask 077
+mkdir "$work/objects" "$work/logs"
+export TMPDIR="$work" LEAN_PATH="$work/objects:$LEAN_PATH" LEAN_NUM_THREADS=2
+python3 -B check_probe_lean.py --order > "$work/paths.txt"
+python3 -B check_probe_lean.py --driver > "$work/ProbeAudit.lean"
+while IFS= read -r path; do
+  name=$(basename "$path" .lean)
+  lean -M49152 -j2 --trust=0 -DwarningAsError=true --root="$(dirname "$path")" \
+    -o "$work/objects/$name.olean" "$path" > "$work/logs/$name.log" 2>&1
+done < "$work/paths.txt"
+lean -M49152 -j2 --trust=0 -DwarningAsError=true --root="$work" \
+  "$work/ProbeAudit.lean" > "$work/probe-audit.log" 2>&1
+python3 -B check_probe_lean.py --check "$work/probe-audit.log"
+```
+
+For the native comparison use the final revision. On bakkie we
+reused the previously saved ordered stream and job 11 restart,
+checking their digests. The first two Python commands below recover
+these files from scratch.
+
+```bash
+set -euo pipefail
+ulimit -c 0
+export TMPDIR="$work"
+gcc -O3 -Wall -Wextra -Werror -mavx2 check_div_gap.c -o "$work/check_div_gap"
+python3 -B check_gap_order.py --end 49 --save "$work/ordered90"
+python3 -B check_probe_checkpoint.py "$work/ordered90" --first 11 --end 11 \
+  --save-base "$work/inc11"
+python3 -B check_live_dispatch.py --save "$work/live.txt" > "$work/live.log"
+grep '^ProbeReturn ' "$work/probe-audit.log" | cmp - "$work/live.txt"
+grep '^Sample ' "$work/probe-audit.log" | cmp - <(grep '^Sample ' "$work/live.log")
+logs=()
+for j in 11 12 13 14 15 16 17; do
+  n=$((j+1))
+  p=$((4*(j/3)+1+j%3))
+  nice -n 8 python3 -B check_div_gaps.py "$work/check_div_gap" --later \
+    --first "$j" --end "$n" --jobs 12 > "$work/job$j.log"
+  grep "^ProbeReturn $p " "$work/probe-audit.log" | \
+    sed 's/^ProbeReturn /Division /' | cmp - "$work/job$j.log"
+  logs+=("$work/job$j.log")
+  python3 -B check_probe_resume.py "$work/inc11" "${logs[@]}" \
+    --first 11 --end "$n" --save "$work/inc$n"
+  python3 -B check_probe_checkpoint.py "$work/ordered90" --first 11 --end "$n" \
+    --logs "${logs[@]}" --save "$work/rebuilt$n"
+  cmp "$work/inc$n" "$work/rebuilt$n"
+  if (( j > 11 )); then
+    python3 -B check_probe_resume.py "$work/inc$j" "$work/job$j.log" \
+      --first "$j" --end "$n" --save "$work/from$j"
+    cmp "$work/inc$n" "$work/from$j"
+  fi
+  python3 -B check_final_order.py "$work/inc$n" --end 4
+done
+export HASSE_DIV_EXE="$work/check_div_gap"
+python3 -B check_verify_phases.py -v InputTests.test_source_scope_and_membership \
+  ReceiptTests.test_{live_div_gaps,final_order,final_probes,final_reconciliation,final_cuts} \
+  ReceiptTests.test_{probe_batches,probe_resume,resume_logs,probe_advance,gap_borders} \
+  ReceiptTests.test_{probe_progression,sample_two_restart,probe_checkpoint,probe_inverse} \
+  ReceiptTests.test_{resume_tapes,probe_schedule_cli,probe_cuts,div_receipts,div_bits} \
+  ReceiptTests.test_{live_dispatch,probe_lean,published_probe_counts}
+bash -n check.sh
+python3 -B check-time-bounds.py
+python3 -B check-machine.py
+```
 
 ## Tranche 94 sample 2 divisions
 
