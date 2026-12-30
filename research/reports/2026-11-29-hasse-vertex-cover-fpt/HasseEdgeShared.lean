@@ -19,11 +19,13 @@ private theorem pow2_price (e : ℕ) : Layout.pow2Ticks e + 2 = 5*2^e + 7*e := b
 def edgeScaleTicks :=
   12911249390434542948279595860015059371648528964146117564153296782703238138490636161184861578022482340327090801130742717687
 
+set_option exponentiation.threshold 400 in
 theorem edge_scale : scaleTicks 2 = edgeScaleTicks := by
   have p (e : ℕ) : Layout.pow2Ticks e = 5*2^e + 7*e - 2 := by
     rw [← pow2_price, Nat.add_sub_cancel]
   simp only [scaleTicks, sampleFactorFlowTicks, degreeFlowTicks, entryFlowTicks,
-    p, Layout.powerTicks, ← Minor.sum_range_list] <;> decide
+    p, Layout.powerTicks, ← Minor.sum_range_list]
+  decide +kernel
 
 /-- Cleanup, width, sample traffic, root setup and reconstruction.
 The pair width W includes the sign bit. -/
