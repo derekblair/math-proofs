@@ -33,7 +33,7 @@ theorem branch (h : (cut (Sparse.host N) s t).rank ≤ r)
   · have hu : B = ∅ ∨ A \ B = ∅ := by
       rcases he₀ with e | e
       · exact .inl e
-      · exact .inr (by rw [e,sdiff_self])
+      · exact .inr (by rw [e,sdiff_self]; rfl)
     have hl := only_blank N s t hu
     have hz := allowance_mono k r d (Nat.zero_le a)
     have hw : allowance k r d B.card + allowance k r d (A \ B).card ≤ X+Y := by

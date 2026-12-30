@@ -40,7 +40,7 @@ theorem branch (h : (rows N s t).card ≤ q) (g : (rows N t s).card ≤ q)
   · have hu : B = ∅ ∨ A \ B = ∅ := by
       rcases hh with e | e
       · exact .inl e
-      · exact .inr (by rw [e,sdiff_self])
+      · exact .inr (by rw [e,sdiff_self]; rfl)
     have hw : cap k q d B.card + cap k q d (A \ B).card ≤ X+Y := by
       have hz := cap_mono k q d (Nat.zero_le a)
       rcases hu with e|e
