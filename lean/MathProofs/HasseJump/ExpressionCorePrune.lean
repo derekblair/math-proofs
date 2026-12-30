@@ -27,7 +27,7 @@ theorem raw_spec (h : passes d p = true) :
     exact h
   refine ⟨t,⟨a.valid,fun x => (a.mem x).mpr (all x),
     fun x y => a.arcs x (all x) y (all y)⟩,?_,?_⟩
-  · rw [raw,plan,h,Bool.cond_true,← eq,a.code] <;> rfl
+  · rw [raw,plan,h,Bool.cond_true,← eq,a.code]; rfl
   · exact a.size.trans (by rw [len])
 
 theorem three (h : passes d p = true) : width d p ≤ 3 := by

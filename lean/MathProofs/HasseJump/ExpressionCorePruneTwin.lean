@@ -8,10 +8,10 @@ that leaf may already have a subtree attached at the time of insertion.
 
 namespace HasseJump.Clique.Search.Cores.Prune
 open HasseTreedepth Param Term Finset
-open Woods (Tree Quiet)
+open Woods (Quiet)
 open Slots.Syntax (Tape OpCode named encode)
 
-def double {V : Type} [DecidableEq V] (u v : V) : Tree V → Tree V
+def double {V : Type} [DecidableEq V] (u v : V) : Woods.Tree V → Woods.Tree V
   | .empty i => .empty i
   | .leaf x i => if x = u then .fork (.leaf x i) (.leaf v i) else .leaf x i
   | .fork l r => .fork (double u v l) (double u v r)
@@ -22,7 +22,7 @@ def duplicate (u v : ℕ) (op : OpCode) : Tape :=
   bif decide (op.1 = 1) && decide (op.2.2 = u)
     then [op,(1,op.2.1,v),(2,0,0)] else [op]
 
-theorem duplicate_eq {n : ℕ} (u v : Fin n) (t : Tree (Fin n)) :
+theorem duplicate_eq {n : ℕ} (u v : Fin n) (t : Woods.Tree (Fin n)) :
     (named t).flatMap (duplicate u.val v.val) = named (double u v t) := by
   unfold named
   induction t with
@@ -33,11 +33,11 @@ theorem duplicate_eq {n : ℕ} (u v : Fin n) (t : Tree (Fin n)) :
       simp [double,encode,duplicate]
     · simp [double,e,encode,duplicate,Fin.val_inj]
   | fork l r il ir =>
-    rw [double,encode,encode,List.flatMap_append,List.flatMap_append,il,ir] <;> rfl
-  | paint _ _ _ ih => rw [double,encode,encode,List.flatMap_append,ih] <;> rfl
-  | link _ _ _ ih => rw [double,encode,encode,List.flatMap_append,ih] <;> rfl
+    rw [double,encode,encode,List.flatMap_append,List.flatMap_append,il,ir]; rfl
+  | paint _ _ _ ih => rw [double,encode,encode,List.flatMap_append,ih]; rfl
+  | link _ _ _ ih => rw [double,encode,encode,List.flatMap_append,ih]; rfl
 
-variable {V : Type} [DecidableEq V] {u v : V} {t : Tree V}
+variable {V : Type} [DecidableEq V] {u v : V} {t : Woods.Tree V}
 
 theorem double_quiet (u v : V) (q : Quiet t) : Quiet (double u v t) := by
   induction t with
@@ -56,17 +56,17 @@ theorem double_size (u v : V) (ok : t.Valid) :
     · simp [double,h,nodes,verts]
     · simp [double,h,Ne.symm h,nodes,verts]
   | fork l r il ir =>
-    rw [double,nodes,nodes,il ok.1,ir ok.2.1,verts,mem_union]
+    rw [double,nodes,nodes,il ok.1,ir ok.2.1,verts]
     by_cases a : u ∈ l.verts
-    · rw [if_pos (Or.inl a),if_pos a,if_neg (ok.2.2 _ a)]
+    · rw [ite_eq_left (mem_union_left r.verts a),ite_eq_left a,ite_eq_right (ok.2.2 _ a)]
       omega
-    · rw [if_neg a,or_iff_right a]
+    · simp only [mem_union,a,false_or,ite_false]
       omega
   | paint _ _ _ ih => rw [double,nodes,nodes,ih ok,verts]; omega
   | link _ _ _ ih => rw [double,nodes,nodes,ih ok.1,verts]; omega
 
 theorem double_pull (d : Bool) (p : Poset) (u v : Fin p.code.N)
-    {t : Tree (Fin p.code.N)} (ok : t.Valid) (fresh : v ∉ t.verts) :
+    {t : Woods.Tree (Fin p.code.N)} (ok : t.Valid) (fresh : v ∉ t.verts) :
     Profiles.Pull d (replace p u v) t (double u v t) := by
   induction t with
   | empty i =>
@@ -75,7 +75,7 @@ theorem double_pull (d : Bool) (p : Poset) (u v : Fin p.code.N)
     have ne : v ≠ x := fun e => fresh (mem_singleton.mpr e)
     by_cases e : x = u
     · subst x
-      rw [double,if_pos rfl]
+      rw [double,ite_eq_left rfl]
       refine ⟨⟨trivial,trivial,?_⟩,?_,?_,?_⟩
       · intro y hy m
         exact ne ((mem_singleton.mp m).symm.trans (mem_singleton.mp hy))
@@ -87,7 +87,7 @@ theorem double_pull (d : Bool) (p : Poset) (u v : Fin p.code.N)
         simp [color]
       · intro y _ z _
         simp [edge]
-    · rw [double,if_neg e]
+    · rw [double,ite_eq_right e]
       refine ⟨trivial,?_,fun _ _ => rfl,fun _ _ _ _ => Iff.rfl⟩
       intro y
       by_cases a : y = v

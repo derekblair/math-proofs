@@ -9,10 +9,10 @@ degree test. When no twin is available, use the forest insertion.
 namespace HasseJump.Clique.Search.Cores.Prune
 open HasseTreedepth Param Term Finset
 open Profiles (target)
-open Woods (Tree Quiet State seed graft graft_spec near near_iff near_one)
+open Woods (Quiet seed graft graft_spec near near_iff near_one)
 open Slots.Syntax (named)
 
-def put (d : Bool) (p : Poset) (v : ℕ) (s : State) : State :=
+def put (d : Bool) (p : Poset) (v : ℕ) (s : Woods.State) : Woods.State :=
   let ts := mates d p (v :: s.1) v
   bif decide (0 < ts.length) then
     (v :: s.1,s.2.flatMap (duplicate (ts.getD 0 0) v))
@@ -20,7 +20,7 @@ def put (d : Bool) (p : Poset) (v : ℕ) (s : State) : State :=
 
 def build (d : Bool) (p : Poset) (xs : List ℕ) := xs.foldr (put d p) seed
 
-structure Built (d : Bool) (p : Poset) (xs : List (Fin p.code.N)) (t : Tree (Fin p.code.N)) :
+structure Built (d : Bool) (p : Poset) (xs : List (Fin p.code.N)) (t : Woods.Tree (Fin p.code.N)) :
     Prop where
   code : build d p (xs.map Fin.val) = (xs.map Fin.val,named t)
   valid : t.Valid
@@ -30,7 +30,7 @@ structure Built (d : Bool) (p : Poset) (xs : List (Fin p.code.N)) (t : Tree (Fin
   size : t.nodes ≤ 5*xs.length + 1
 
 variable {d : Bool} {p : Poset} {xs : List (Fin p.code.N)} {u v : Fin p.code.N}
-  {t : Tree (Fin p.code.N)}
+  {t : Woods.Tree (Fin p.code.N)}
 
 private theorem mates_iff (i : ℕ) :
     i ∈ mates d p (v.val :: xs.map Fin.val) v.val ↔
@@ -58,7 +58,7 @@ theorem Built.twin (h : Built d p xs t) (fresh : v ∉ xs) (parent : u ∈ xs)
     exact (pull.edge x ((mem x).mpr hx) y ((mem y).mpr hy)).trans
       ((h.arcs _ ((all x).mpr hx) _ ((all y).mpr hy)).trans
         (replace_eq d p hu tw x (List.mem_toFinset.mpr hx) y (List.mem_toFinset.mpr hy)))
-  · rw [double_size _ _ h.valid,if_pos ((h.mem u).mpr parent),List.length_cons]
+  · rw [double_size _ _ h.valid,ite_eq_left ((h.mem u).mpr parent),List.length_cons]
     have := h.size
     omega
 
@@ -109,7 +109,7 @@ private theorem sides (adj : HasseAdj p.code.rel v u)
   simp only [entry_coverRows,coversB_eq_true,Bool.eq_false_iff]
   by_cases e : x = u
   · subst x
-    simp only [rev,ne_eq,coversB_eq_true,true_and,eq_self_iff_true,and_self,iff_self]
+    simp only [rev,ne_eq,coversB_eq_true,true_and,and_self,iff_self]
   · exact ⟨iff_of_false (fun a => e (unique x hx (.inr a))) (fun h => e h.1),
       iff_of_false (fun a => e (unique x hx (.inl a))) (fun h => e h.1)⟩
 

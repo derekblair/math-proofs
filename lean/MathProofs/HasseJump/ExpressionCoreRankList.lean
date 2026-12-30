@@ -33,7 +33,7 @@ theorem mass_positive : 0 < mass p j := by
   exact (Probe.rank_le_load _ _).trans ((Cuts.load_le _ _).trans (Nat.zero_le j))
 
 theorem mass_le : mass p j ≤ 2^p.code.N := by
-  simpa only [Fintype.card_finset,Fintype.card_fin] using card_le_univ (sides p j ∅ ∅)
+  simpa only [mass,Fintype.card_finset,Fintype.card_fin] using card_le_univ (sides p j ∅ ∅)
 
 theorem mass_mono : Monotone (mass p) := by
   intro i k le
@@ -51,7 +51,7 @@ theorem bank_spec {b : ℕ} (pos : 0 < b) :
   rw [← e]
   rcases complete (p := p) (j := j) (Subset.refl (∅ : Finset (Fin p.code.N))) pos with
     ⟨ok,le⟩ | fail
-  · exact .inl ⟨ok.length,ok.length ▸ le,ok⟩
+  · exact .inl ⟨ok.length,ok.length.ge.trans le,ok⟩
   exact .inr fail
 
 theorem bank_mem {b : ℕ} (pos : 0 < b) (A : Finset (Fin p.code.N)) :

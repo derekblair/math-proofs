@@ -10,7 +10,7 @@ namespace HasseJump.Clique.Search.Cores.Prune
 open HasseTreedepth Param Frontier.Transfer
 open Frontier.Transfer.Traversal (fold_ticks)
 open Slots.Syntax (encode_length OpCode Tape)
-open Woods (State seed bound)
+open Woods (seed bound)
 
 variable (d : Bool) {M : CostModel} {A : Type} [Code A] {P : A → Poset}
   {S : A → List ℕ} {I J K : A → ℕ}
@@ -91,8 +91,8 @@ private theorem pts_duplicate {O : A → OpCode} (u : PTS M I) (v : PTS M J) (op
   exact PTS.cond' hit (PTS.cons' op (PTS.cons' ((PTS.const 1).pair (op.snd'.fst'.pair v))
     (PTS.const [(2,0,0)]))) (PTS.cons' op (PTS.const []))
 
-theorem pts_put : PTS M fun q : Poset × State × ℕ => put d q.1 q.2.2 q.2.1 := by
-  let A := Poset × State × ℕ
+theorem pts_put : PTS M fun q : Poset × Woods.State × ℕ => put d q.1 q.2.2 q.2.1 := by
+  let A := Poset × Woods.State × ℕ
   have p : PTS M fun q : A => q.1 := PTS.fst
   have v : PTS M fun q : A => q.2.2 := PTS.snd.snd'
   have xs : PTS M fun q : A => q.2.1.1 := PTS.snd.fst'.fst'
@@ -153,6 +153,6 @@ theorem pts_build : PTS M fun p => build d p (plan d p) := by
     change csize (((plan d p).reverse.take i).foldl (fun s v => put d p v s) seed) ≤ _
     rw [List.take_reverse,List.foldl_reverse]
     exact build_size d p _
-  · rw [build,List.foldr_eq_foldl_reverse] <;> rfl
+  · rw [build,List.foldr_eq_foldl_reverse]
 
 end HasseJump.Clique.Search.Cores.Prune

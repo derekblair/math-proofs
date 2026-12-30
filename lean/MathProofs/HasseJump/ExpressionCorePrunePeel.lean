@@ -95,15 +95,15 @@ theorem replace_eq {s : Finset (Fin p.code.N)} {u v : Fin p.code.N}
     _ ↔ target d p (replace p u v x) y := by
       by_cases e : y = v
       · subst y
-        rw [show replace p u v v = u from if_pos rfl]
+        rw [show replace p u v v = u from ite_eq_left rfl]
         exact (tw _ mem).2.symm
-      · rw [show replace p u v y = y from if_neg e]
+      · rw [show replace p u v y = y from ite_eq_right e]
     _ ↔ target d p x y := by
       by_cases e : x = v
       · subst x
-        rw [show replace p u v v = u from if_pos rfl]
+        rw [show replace p u v v = u from ite_eq_left rfl]
         exact (tw _ hy).1.symm
-      · rw [show replace p u v x = x from if_neg e]
+      · rw [show replace p u v x = x from ite_eq_right e]
 
 private theorem transport (s : Finset (Fin p.code.N)) (f : Fin p.code.N → Fin p.code.N)
     (inj : Set.InjOn f ↑s) (eq : ∀ x ∈ s, ∀ y ∈ s, target d p (f x) (f y) ↔ target d p x y)
