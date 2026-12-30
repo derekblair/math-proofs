@@ -1,10 +1,10 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §805](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
-## Tranche 96 · PARTIAL · Lean UNVERIFIED
+## Tranche 96 · PARTIAL · Full Lean build UNVERIFIED
 
-[Sections 782–791](../../preprints/erdos151-h13/paper.md) and the [supplement](../../preprints/erdos151-h13/active-transfers.tex) exclude five sixes at 130 under the 68-edge floor and check four more minimum branches externally. The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The order-free proof and the two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §791.
+[Sections 782–805](../../preprints/erdos151-h13/paper.md) and the [supplement](../../preprints/erdos151-h13/active-transfers.tex) exclude five sixes at 130 under the 68-edge floor and give external coverage on eight of the twelve nonempty minimum branches. The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The order-free proof and the two-small-vertex extension remain written. Both PDFs were rebuilt through §805. The [build record](../../VERIFY-179.md#tranche-96-2026-12-30) lists the separately checked Lean modules.
 
 ### Four Lean hypotheses after tranche 96
 
@@ -23,7 +23,23 @@ The [original reduction](../MathProofs/Erdos151/RamseySparse94.lean) retains all
 * [RamseyDouble96](../MathProofs/Erdos151/RamseyDouble96.lean) uses [leaf_coverage](../MathProofs/Erdos151/RamseyLeafCoverage.lean) and [read_layout](../MathProofs/Erdos151/RamseyBudgetCatalogue.lean) for `min22`. The cut in `Pair.cut` has at most 61 edges. Thus its minimum degree is at least five.
 * [RamseyNoFiveSix96](../MathProofs/Erdos151/RamseyNoFiveSix96.lean) counts at least 24 incidences into this cut of order 22 in `exclude`. At equality in [degree_budget](../MathProofs/Erdos151/RamseyEndpointDegrees.lean), `saturated` rules out excess five. [Sparse96.reduce](../MathProofs/Erdos151/RamseySparse96.lean) passes both restrictions through `bound_from_sparse96`, removing three entries from the previous 73. This argument is independent of the restoration at 25/68.
 * [RamseyWindow96](../MathProofs/Erdos151/RamseyWindow96.lean) gives `bound_from_windows96` via `Window96.reduce`. It replaces `Sparse96` by `Copy68At early` and `Copy68At late`. The former concerns 17/25–26, 18/30–31, 19/37 and 20/44. The latter concerns 18/32–34 and 19/38–40. Given the first test, `narrow` puts every 68-edge cut of a counterexample in the second list and uses `many` to require at least two vertices scoring at most 80.
-* The [17-vertex replay](../../preprints/erdos151-h13/checks/branch17.py) and the [four new branches](../../preprints/erdos151-h13/checks/README.md#four-more-branches-at-2568) support the first copy test externally. Both hypotheses concern 130 edges. The [reverse search](../../preprints/erdos151-h13/checks/reverse96.py) exhibits exceptions to the corresponding claim at 132. See [verification](../../VERIFY-179.md#tranche-96-2026-12-28).
+* The [17-vertex replay](../../preprints/erdos151-h13/checks/branch17.py) and the [four new branches](../../preprints/erdos151-h13/checks/README.md#four-more-branches-at-2568) support the first copy test externally. Both hypotheses concern 130 edges. The [reverse search](../../preprints/erdos151-h13/checks/reverse96.py) exhibits exceptions to the corresponding claim at 132. See [verification](../../VERIFY-179.md#tranche-96-2026-12-30).
+
+### Repair of the large cap-seven checks
+
+[Sections 792–795](../../preprints/erdos151-h13/paper.md) return to the budgets of §154. [RamseyBudgetReuse](../MathProofs/Erdos151/RamseyBudgetReuse.lean) drops the first enlarged row. [RamseyForcedScreen](../MathProofs/Erdos151/RamseyForcedScreen.lean) generalizes the missed-five test to five remaining partners. [RamseyBudgetGuard](../MathProofs/Erdos151/RamseyBudgetGuard.lean) uses this to omit one impossible mask on eight inputs. The proofs of `grow_succ` and `empty_guarded_six` were freshly checked.
+
+[RamseyBlock19E38](../MathProofs/Erdos151/RamseyBlock19E38.lean) and [RamseyBlock20E45](../MathProofs/Erdos151/RamseyBlock20E45.lean) now join 6,175 and 2,728 intervals respectively. The original public statements are unchanged. Both first parts passed the kernel. The [full external checks and source audit](../../preprints/erdos151-h13/checks/README.md#first-row-intervals-at-1938-and-2045) passed. **The complete families remain UNVERIFIED in Lean.**
+
+### Eight branches and four exclusions
+
+[Sections 796–805](../../preprints/erdos151-h13/active-transfers.tex) extend the [unmarked search](../../preprints/erdos151-h13/checks/README.md#the-two-branches-at-score-76) to 18/32 and 19/38. These two streams have 982,158 identical tied tables and 4,930,300 distinct numbered tables in their union. All five 130-edge lists contain the reference. The eight externally tested branches leave **18/33, 18/34, 19/39 and 19/40** open. The new definitions use degree and size. For an input q/c the degree is 24 − q.
+
+* [RamseyHigh96](../MathProofs/Erdos151/RamseyHigh96.lean) gives the split `alternative` using the freshly checked [at68_reduced](../MathProofs/Erdos151/RamseyNo17.lean). `High` includes the local neighbor degree inequality and the exact deficit with surplus.
+* [RamseyPriority96](../MathProofs/Erdos151/RamseyPriority96.lean) proves `every_minimum` and `priority`. If no root belongs to `through76`, pick a minimum of largest degree. Then a minimum of degree five is needed only if all minimizing degrees are five.
+* [RamseyCopyScores96](../MathProofs/Erdos151/RamseyCopyScores96.lean) tests the neighbor sums on every reference variant. [RamseyNoHigh96](../MathProofs/Erdos151/RamseyNoHigh96.lean) transfers the strict violation through the spanning bijection from [covers34](../MathProofs/Erdos151/RamseyCover.lean). At 130 edges `no_high_copy` rules out a spanning copy whenever a degree-eight cut leaving 68 satisfies `High`.
+* [RamseyPartition96](../MathProofs/Erdos151/RamseyPartition96.lean) proves `copy_iff_absent` and `cover_cut`. These four steps are kernel-checked. They make the remaining copy demand equivalent to an exclusion test. They do not prove `NoHigh`. The [first 128 inputs per branch](../../preprints/erdos151-h13/checks/README.md#the-four-higher-score-samples) gave no actual lists on 333,501 retained tables.
+* [RamseyHigh96Bridge](../MathProofs/Erdos151/RamseyHigh96Bridge.lean) supplies `bound_from_high96` in source, using `Copy68At through76` and `NoHigh` in addition to the short, 67-edge and two endpoint hypotheses. This final bridge depends on the unverified aggregate.
 
 ## Tranche 95 · PARTIAL · Lean UNVERIFIED
 

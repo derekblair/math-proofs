@@ -1,16 +1,24 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 394 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 68](paper.pdf) · [Supplement PDF through tranche 68](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 401 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-96-2026-12-30)
 
-**Tranche 96 · PARTIAL · Lean UNVERIFIED.** At 130 edges the [conditional reduction](../../lean/MathProofs/Erdos151/RamseySparse96.lean) now needs **70 profiles** assuming [Copy67](../../lean/MathProofs/Erdos151/RamseyCopy67Bridge.lean). The [unmarked search](checks/README.md#four-more-branches-at-2568) separately closes four of the ten outstanding 25/68 branches by external enumeration. Six remain open. At 131 edges there are still 22 profiles in source and seventeen after external exclusions. The short test and the long tests at 129 and 132 are excluded externally. All [four original Lean hypotheses](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-96), the copy tests and general Erdős #151 remain open.
+**Tranche 96 · PARTIAL · Full Lean build UNVERIFIED.** At 130 edges, the [marked reduction](../../lean/MathProofs/Erdos151/RamseySparse96.lean) retains **70 profiles** under [Copy67](../../lean/MathProofs/Erdos151/RamseyCopy67Bridge.lean). The alternative unmarked search now has external results on **eight of twelve** nonempty 25/68 branches. The four open branches are 18/33, 18/34, 19/39 and 19/40. At 131 there are 22 profiles in source and seventeen after external exclusions. The short test and the long tests at 129 and 132 have external exclusions.
 
-The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §791.
+The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and two-small-vertex extension remain written. All [four original Lean hypotheses](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-96), the copy tests and general Erdős #151 remain open. Both PDFs have been rebuilt through §805.
+
+## The minimum at 76 and the four open branches
+
+[Sections 796–799](paper.md) test 18/32 and 19/38 on [4,930,300 distinct numbered tables](checks/README.md#the-two-branches-at-score-76). All five lists at 130 edges contain the reference graph. The reverse search agrees at 130, 131 and 132 in these two branches.
+
+[Sections 800–805](active-transfers.tex) give the [exact score balance](../../lean/MathProofs/Erdos151/RamseyHigh96.lean) and [tie rule](../../lean/MathProofs/Erdos151/RamseyPriority96.lean). At 130, a graph with such a high-score cut [cannot contain the reference](../../lean/MathProofs/Erdos151/RamseyNoHigh96.lean). Thus the copy claim on these four branches is [equivalent to their exclusion](../../lean/MathProofs/Erdos151/RamseyPartition96.lean). These implications passed Lean. The [samples](checks/README.md#the-four-higher-score-samples) have no surviving list, and the full exclusions are open.
+
+[Sections 792–795](paper.md) revisit [the two large row exclusions](checks/README.md#first-row-intervals-at-1938-and-2045) where the earlier build exited 137. Fresh checks cover the interval lemmas, the first part of each chain and selected cases. The two full chains and the [conditional bridge](../../lean/MathProofs/Erdos151/RamseyHigh96Bridge.lean) remain unverified.
 
 ## Five sixes and four branches at 130
 
 [Sections 782–785](paper.md) rule out five vertices of degree six when each degree-eight cut leaves at least 68 edges. [Deleting the two sevens](../../lean/MathProofs/Erdos151/RamseyDouble96.lean) forces 24 contacts in 22 places. At saturation this removes (3,24,43), (4,23,42) and (5,22,41). The [independent check](checks/five96.py) regenerates the six layouts used in the proof.
 
-[Sections 786–791](active-transfers.tex) test 18/30, 18/31, 19/37 and 20/44 on 413,889 distinct numbered tables. All fifteen 130-edge lists admit a spanning copy. The [rooted comparison](checks/reverse96.py) also finds two graphs at 132 edges with no such copy. The [alternative reduction](../../lean/MathProofs/Erdos151/RamseyWindow96.lean) concerns 130 only. The open inputs are 18/32–34 and 19/38–40. See the [verification record](../../VERIFY-179.md#tranche-96-2026-12-28).
+[Sections 786–791](active-transfers.tex) test 18/30, 18/31, 19/37 and 20/44 on 413,889 distinct numbered tables. All fifteen 130-edge lists admit a spanning copy. The [rooted comparison](checks/reverse96.py) also finds two graphs at 132 edges with no such copy. The [alternative reduction](../../lean/MathProofs/Erdos151/RamseyWindow96.lean) concerns 130 only. Sections 796–799 treat two of the six inputs left at §791. See the [verification record](../../VERIFY-179.md#tranche-96-2026-12-30).
 
 ## Five blanks at 130 and four at 131
 

@@ -1,8 +1,126 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 95 · PARTIAL · Lean UNVERIFIED.** Under the unmarked `Copy67` hypothesis the marked list at 130 edges drops from **78 to 73**. At 131 the list remains **22** in source and drops from **20 to 17** externally. These are necessary profiles, with no claim of realizability. All four original formal tests, the copy hypothesis and general Erdős #151 remain open. The kernel-checked unconditional K₄-free range at H(n) = 13 still starts at 65. The order-free proof and the two-small-vertex extension are written.
+**Tranche 96 · PARTIAL · Full Lean build UNVERIFIED.** Two further 25/68 branches passed the full external search. Eight of twelve have external coverage. The [checked reduction](lean/MathProofs/Erdos151/RamseyPartition96.lean) leaves exclusions on 18/33–34 and 19/39–40, conditional on the first copy test. The complete 19/38 and 20/45 Lean exclusions remain unverified.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 68](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 68](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-95) · [Replays](preprints/erdos151-h13/checks/README.md#seven-rows-at-equality)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF](preprints/erdos151-h13/paper.pdf) · [Supplement PDF](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-96) · [Replays](preprints/erdos151-h13/checks/README.md#the-two-branches-at-score-76)
+
+## Tranche 96 (2026-12-30)
+
+**PARTIAL. Full Lean build UNVERIFIED.** The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free result and the two-small-vertex extension remain written. The four original hypotheses, `Copy67`, the unmarked 130-edge hypotheses and general Erdős #151 remain open in Lean.
+
+### Scope and checkpoints
+
+* On nibbles, `6437f83fb`, `a3bc0c568`, `11819617d`, `82239cb69` and `0d52e0645` record the external searches on 18/30–31, 19/37 and 20/44. They give 413,889 distinct numbered tables after 4,441 ties, with spanning maps on all fifteen 130-edge lists. The four exceptions at 132 represent two graphs after forgetting the root. See the [branch checks](preprints/erdos151-h13/checks/README.md#four-more-branches-at-2568).
+* `59d9a6f3b`, `b1ed182eb` and `8f5df2b62` give the five-six obstruction, the conditional reduction from 73 to **70** marked profiles at 130 and the alternative split of the unmarked test into two lists. These bridges remain unbuilt. At 131 there are 22 profiles in source and seventeen after external exclusions. The short test and the long tests at 129 and 132 have external exclusions. On bakkie, [five96.py](preprints/erdos151-h13/checks/five96.py) reproduced the six layouts, fifteen matchings, second-cut range 52–61 and the removal of (3,24,43), (4,23,42), (5,22,41). [window96.py](preprints/erdos151-h13/checks/window96.py) checked both partitions and the score arithmetic.
+* The bakkie resume began with a fetch and clean worktree at `3c54c198b6`, the documentation checkpoint above `0d52e0645`. The previous coordinator run built `RamseyBlock19E37` and exited 137 on `RamseyBlock19E38` and `RamseyBlock20E45`. This tranche keeps #179 a draft.
+* `a70791f9c` and `1dc041f98` give one-row deletion in the enlarged pass, the five-partner signature test and an empty-interval proof repair. `9954d7834` replaces the two failing files by separate chains with small roots. `aa50d1ed9` and `1c4465d44` add the high-score balance, range replay and tie checks. `3a5f535ee` repairs the TeX table and PDF rendering.
+
+### Two exclusion chains
+
+The two external searches in [budget_rows.py](preprints/erdos151-h13/checks/budget_rows.py) rechecked the charging modes and exclusions. The interval scheduler counts full pool comparisons including the last filter. It keeps individual first masks intact. `Elab.async false` and the import chain serialize the declarations within each family.
+
+| Family | Input tables | Claims | Part files | Intervals | Peak modeled comparisons | Peak lists per interval |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 19/38 | 417 | 417 | 98 | 6,175 | 900,000 | 307 |
+| 20/45 | 479 | 1,437 | 44 | 2,728 | 899,987 | 178 |
+
+For 20/45 all 479 order-25 decisions use the full charge. At order 27, four use the full charge and 475 use maximal rows. Of these 475, eight first exclude one mask using all sixes and the missed fives. At order 28, the 475 maximal-row exclusions apply by deletion and four separate searches remain. The [source audit](preprints/erdos151-h13/checks/interval96.py) checked coverage, guards, modes and joins. Comparing the sorted public declarations with `3c54c198b6` preserved all 432 and 1,485 theorem statements, including the original family chunks. The order-27 declarations now precede the order-28 corollaries.
+
+The comparison model schedules work. It does not bound kernel memory. **The complete chains and their two roots remain UNVERIFIED.** The aggregate and downstream bridges cannot be counted as checked on the strength of the first parts or the external searches.
+
+### Bakkie build record
+
+Lean 4.35.0 ran serially from `lean/` with `lean -M49152 -j1 MathProofs/Erdos151/NAME.lean -o "$out/MathProofs/Erdos151/NAME.olean"` and the same options for each print file. A private output tree headed `LEAN_PATH`. Already-built dependencies came from the pinned package cache and the coordinator's `vb-179` cache at `92bea04a1258d5c46efb21049548a5eb12e3bfa4`, after comparing the project dependency sources. Only the modules listed below were freshly built for this record. No package installation or separate leanchecker run.
+
+The following exit-zero log extracts give elapsed wall seconds and peak RSS in KiB for individual Lean processes. The bakkie run directory is `~/projects/math/scratch/formalize96-179.APsOHre1`.
+
+| Module | Seconds | Peak KiB | Log |
+| --- | ---: | ---: | --- |
+| RamseyGrowBudget | 4.030 | 2,072,536 | batch.log |
+| RamseyBudgetReuse | 6.819 | 2,078,260 | batch.log |
+| RamseyForceRows | 8.237 | 2,084,712 | guard.log |
+| RamseyForcedScreen | 12.916 | 2,093,220 | guard.log |
+| RamseyForcedRanges | 5.224 | 2,098,340 | guard2.log |
+| RamseyBudgetGuard | 13.052 | 2,086,868 | guard2.log |
+| RamseyBlock20E45Part000 | 729.859 | 18,828,600 | RamseyBlock20E45Part000.log |
+| RamseyBlock19E38Part000 | 414.947 | 16,030,812 | RamseyBlock19E38Part000.log |
+| RamseyWindow94 | 16.185 | 2,356,624 | high.log |
+| RamseyWindow95 | 6.321 | 2,359,852 | high.log |
+| RamseyNo17 | 26.615 | 3,392,860 | high.log |
+| RamseyHigh96 | 17.746 | 2,360,908 | high2.log |
+
+The first intervals are [0,2053) on 20/45 and [0,33) on 19/38, each on table zero. A separate `extraCheckFor 5 5 mask20_45_272 63` test succeeded in 52.645 seconds at 4,929,700 KiB (`guardprobe.log`). The earlier unsplit exploratory 19/38 probe was interrupted before completion. The first `RamseyForcedRanges` run failed at the empty case and the first `RamseyHigh96` run failed at the filtered counts. The table includes their corrected runs.
+
+`#print axioms` in `batch.log`, `guard2.log`, `parts.log`, `guardprobe.log` and `high2.log` reported only subsets of `propext`, `Classical.choice`, `Quot.sound`. The two concrete intervals and the guard used only `propext`. The printed declarations include
+
+* `grow_succ`, `extra_absent_for`, `extra_absent_at`, `extra_absent`, `scan_mem`, `costly_screen`, `empty_guarded_six`, `empty25_19_38_0_0` and `empty25_20_45_0_0`.
+* `Window94.choose`, `at67`, `Window95.at68`, `empty17`, `floor17`, `at68_reduced`, `Window96.split76`, `upper_score`, `high_of_minimum`, `alternative` and `High.counts`.
+
+### Complete individual exclusions and the conditional high-score theorem
+
+A second run of `python3 -IB budget_rows.py --large` compared all 144 generated sources with the committed chains and roots. It exited zero (`regenerate.log`). [interval96.py](preprints/erdos151-h13/checks/interval96.py) also extracts individual proofs, importing `Part000` and retaining the actual interval declarations and joins. The following successful checks used the same Lean flags.
+
+| Check | Seconds | Peak KiB | Log |
+| --- | ---: | ---: | --- |
+| 20/45 index 274, orders 27 and 28 | 581.324 | 11,690,220 | Case274.log |
+| 20/45 index 0, orders 25, 27 and 28 | 1,315.026 | 19,418,892 | Case0.log |
+| 19/38 index 19, interval [13,14) with 307 final lists | 163.309 | 17,220,344 | Peak.log |
+| RamseyPriority96 | 1.803 | 2,366,396 | priority.log |
+| RamseyCopyScores96 | 14.416 | 4,779,832 | nocopy.log |
+| RamseyNoHigh96 | 1.648 | 2,351,748 | nocopy2.log |
+| RamseyPartition96 | 1.370 | 2,348,948 | partition.log |
+
+`#print axioms` gave only the three standard axioms or a subset for each joined `empty` theorem above, the peak interval (`propext` alone), `every_minimum`, `priority`, `Reference.low`, `no_high_copy`, `copy_iff_absent` and `cover_cut`. The first transfer attempt in `nocopy.log` encountered a name collision with the earlier graph function `links`. Qualifying `Reference.links` resolved it in `nocopy2.log`.
+
+`bbc58b2ff` aligns the predicates in the final arithmetic of four earlier count arguments. An isolated replay on `Fin 34` reproduced the failure in `Window96.many`, then checked the corrected proof in 1.654 seconds (`many2.log`). The three summations in `RamseyCuts128–130` were checked with their pointwise inequalities as parameters (`cuts.log`, 1.496 seconds). The four prints used only standard axioms. These are local proof checks. None constitutes a build of the surrounding aggregate.
+
+`46e17121f` gives the [priority rule](lean/MathProofs/Erdos151/RamseyPriority96.lean) for ties and proves that a high cut in a 130-edge residual [precludes a spanning copy](lean/MathProofs/Erdos151/RamseyNoHigh96.lean). The finite kernel check uses all [reference variants](lean/MathProofs/Erdos151/Ramsey34.lean) and all roots of degree eight with neighbor sum 62. [RamseyPartition96](lean/MathProofs/Erdos151/RamseyPartition96.lean) makes the outstanding copy requirement equivalent to `NoHigh`. The theorem `cover_cut` still assumes the first copy test at that cut and `NoHigh`. [bound_from_high96](lean/MathProofs/Erdos151/RamseyHigh96Bridge.lean) remains conditional and UNVERIFIED.
+
+The final static scan found a topological ordering for all 10,716 local Erdős #151 modules with no missing local imports and zero whole-word matches for `sorry`, `admit`, `native_decide` or `sorryAx` in the Lean sources (`audit-final.log`).
+
+### Two complete external 25/68 replays at score 76
+
+The [replay commands](preprints/erdos151-h13/checks/README.md#the-two-branches-at-score-76) and [branch ledger](preprints/erdos151-h13/checks/branch96.py) cover all 382 and 417 inputs. The original unsliced engine ran on the resume sources. The new range mode then repeated both streams in adjacent parts, and [ranges96.py](preprints/erdos151-h13/checks/ranges96.py) compared the merged tables byte for byte. The overlap within branches at input 128 is 193,962 and 265,551 tables respectively. Across the two branches the 982,158 tables minimizing at both degrees coincide exactly (SHA-256 `f34daae8d078feaf47e127e40fc3743f050e8f8fa19d8670bb63af1d55a22617` in both streams). The union has **4,930,300 distinct numbered tables**. Each spoke replay includes the ties.
+
+| Input | Lists | Minimum lists | Tables | Unique root | Tables with enlarged lists | Enlarged lists | Actual at 130, 131, 132 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 18/32 | 6,012,541 | 5,642,541 | 2,739,662 | 1,479,556 | 3,277 | 240,052 | 5, 12, 8 |
+| 19/38 | 5,051,705 | 4,824,662 | 3,172,796 | 1,850,108 | 14,562 | 6,352,317 | 0, 0, 0 |
+
+`9ddeb3d10` and `191c5bc5f` record the ten file digests and both branch checks. `1832-verify.log` and `1938-verify.log` report the complete counts, with five successful spanning maps at 130. The direct subset search reproduced the seventeen lists at table 745401 and two each at 946043, 1264569, 1396575 and 2205018. [reverse96.py](preprints/erdos151-h13/checks/reverse96.py) matched the 5, 12 and 8 rooted classes at the respective sizes with no further classes in either direction (`reverse76.log`). The five at 130 represent four classes after forgetting the root. This extends the external check to eight of twelve nonempty branches. It does not prove a Lean copy hypothesis.
+
+### Four partial higher-score streams
+
+The [range commands](preprints/erdos151-h13/checks/README.md#the-four-higher-score-samples) use only the first 128 ordered inputs per branch. The high-score check found minimum low counts 5, 6, 5 and 8, with surplus ranges 2–42, 2–24, 4–46 and 6–18 respectively in table order below. [priority96.py](preprints/erdos151-h13/checks/priority96.py) recomputed all minimizing roots and checked every retained table byte for byte. The input samples may assign a tie to a table beyond the other branch's sample.
+
+| Input | Full input count | Numbered in sample | Retained | With enlarged lists | Enlarged lists | Actual |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 18/33 | 8,652 | 112,674 | 112,651 | 292 | 8,454 | 0 |
+| 18/34 | 160,573 | 18,537 | 18,347 | 4 | 40 | 0 |
+| 19/39 | 10,447 | 1,009,472 | 202,503 | 1,306 | 61,449 | 0 |
+| 19/40 | 172,534 | 92 | 0 | 0 | 0 | 0 |
+
+The three nonempty filtered streams passed `cover95.py --sample`. No spoke search was needed on the empty stream. No full-branch conclusion follows. SHA-256 digests in the replay directory are
+
+```text
+54767b88f914404a3b244a10f9827baeb3ec78f15542e4c2b333c92fa9838b88  1833-pre.g
+d235a3ddeddee8e893a71be5b729282295a5063457f9731a199ec08870833348  1833-pre.filtered
+fc48285ce5e86fa053266f99ff65a2f18068182f99857fd6f0386436508287c7  1834-pre.g
+30e02bf1f1ce84ec25e00f4c288de9ea3d5961ab5145134ff98cb61008a0f26b  1834-pre.filtered
+33786e32e234106af5de434f2e7bf5b326901fb45993902e66cf7d0973f60f0d  1939-pre.g
+c95de82865ec0c6926dc6289f8386406aa458ea749aaa1775b026bf9366d94ff  1939-pre.filtered
+f87dfc23496eaddd26d0b5f80e449b3620920798b61b38c5d8785df46c38c34e  1940-pre.g
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  1940-pre.filtered
+```
+
+### Paper state
+
+`b5630bf08` rebuilds the [401-page main paper](preprints/erdos151-h13/paper.pdf) and the [193-page supplement](preprints/erdos151-h13/active-transfers.pdf) through §805. The main build used `python3 -IB render.py` with local DejaVu and Fira fonts. The supplement used the cached Tectonic binary with `-C -k --keep-logs`. The runtime printed Fontconfig warnings, and the final TeX log reported no overfull or underfull boxes or missing characters. The page counts and ending sections were checked by `pdfinfo`, text extraction and visual inspection. Build logs are `main-final2.log` and `tex-final2.log`.
+
+```text
+75009d677315725fe028379829e498a074f007fe6790cb923b164117f1967eef  paper.pdf
+9a44bb4266feb7d9fd0c59ca46b76db71273f75edcb3c0d31e3248e908b45400  active-transfers.pdf
+```
 
 ## Tranche 95 (2026-12-28)
 
