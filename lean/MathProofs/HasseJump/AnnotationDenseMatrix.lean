@@ -41,8 +41,12 @@ theorem pts_index : PTS M fun x : Walk k => index x.1 x.2.1 x.2.2.1 x.2.2.2 := b
   have m : PTS M fun x : Walk k => width x.1 := PTS.fst.comp pts_width
   have call : PTS M fun x : Walk k × Word => ask x.1.1 x.1.2.1 x.2 :=
     (PTS.fst.fst'.pair (PTS.fst.snd'.fst'.pair PTS.snd)).comp pts_ask
-  exact BinaryIndex.pts_run m PTS.snd.snd'.fst' PTS.snd.snd'.snd' call
-    (fun _ _ _ => (ask_length _ _ _).le)
+  unfold index
+  refine BinaryIndex.pts_run (m := fun x : Walk k => width x.1)
+    (mode := fun x => x.2.2.1) (arg := fun x => x.2.2.2)
+    (ask := fun x => ask x.1.1 x.1.2.1 x.2) m PTS.snd.snd'.fst' PTS.snd.snd'.snd' call ?_
+  intro x w _
+  exact (ask_length _ _ _).le
 
 abbrev RankArg (k : ℕ) := Input k × ℕ × Word
 abbrev SeekArg (k : ℕ) := Input k × ℕ × PosetCode × Word

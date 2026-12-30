@@ -32,7 +32,7 @@ def colours := (List.range q.code.N).map fun i => i % (spread q + 1) + 1
 
 def program := Sweep.tape (graph q) (List.range q.code.N) (colours q)
 
-def tree := Sweep.emit (windows q) (graph q).rel (List.finRange q.code.N)
+def tree := Sweep.emit (V := Fin (graph q).N) (windows q) (graph q).rel (List.finRange (graph q).N)
 
 theorem program_eq : program q = named (Compiler.number (ink (spread q)) (tree q)) := by
   rw [named,Compiler.encode_number]
@@ -50,8 +50,8 @@ theorem program_spec :
       (program q).length ≤ (q.code.N+1)^2 := by
   have : IsStrictOrder _ q.code.rel := q.isPoset
   have irr (x) (h : (graph q).rel x x) := irrefl_of q.code.rel x ((graph_iff q x x).mp h).1
-  obtain ⟨_,len,d,_⟩ := Sweep.emit_spec (windows q) (graph q).rel (supports q) irr
-    (List.finRange q.code.N) (List.nodup_finRange _) (by simp)
+  obtain ⟨_,len,d,_⟩ := Sweep.emit_spec (V := Fin (graph q).N) (windows q) (graph q).rel (supports q) irr
+    (List.finRange (graph q).N) (List.nodup_finRange _) (by simp)
   have a := Compiler.number_presents (ink_injective (spread q)) d
   refine ⟨⟨a.1,a.2.1,fun x y => (a.2.2 x y).trans (graph_iff q x y)⟩,?_⟩
   rw [program_eq,named,Compiler.encode_number,encode_length]
@@ -76,7 +76,7 @@ theorem discover_spec :
       discover p = source t ∧ (named t).length + 2*(Profiles.quotient p).code.N =
         (program (Profiles.quotient p)).length + 2*p.code.N := by
   let q := Profiles.quotient p
-  let u := Compiler.number (ink (spread q)) (tree q)
+  let u : Term (Fin q.code.N) (Fin (spread q + 2)) := Compiler.number (ink (spread q)) (tree q)
   have he : script q = source u := by rw [script,program_eq] <;> rfl
   have hu : u.Presents true (Covers q.code.rel) := (program_spec q).1
   obtain ⟨pull,len⟩ := Profiles.clone_spec (Profiles.project p) true (Profiles.onto p) hu.1
@@ -85,9 +85,9 @@ theorem discover_spec :
   refine ⟨Profiles.clone (Profiles.project p) u,h,⟨h.1,h.2.1,fun x y => ?_⟩,?_,?_⟩
   · exact (symmetric_read (Profiles.clone (Profiles.project p) u) x y).trans
       (or_congr (h.2.2 x y) (h.2.2 y x))
-  · rw [discover,he,Profiles.inflate_eq]
+  · rw [discover,he,Profiles.inflate_eq] <;> rfl
   · rw [program_eq]
-    simpa only [named,encode_length,u,q] using len
+    simpa only [named,encode_length,u,q] using! len
 
 theorem discover_length :
     (discover p).2.2.length + 2*(Profiles.quotient p).code.N ≤

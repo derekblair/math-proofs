@@ -78,7 +78,7 @@ theorem pts_run (d : Bool) (p : PTS M P) (k : PTS M K)
 theorem pts_trial (d : Bool) (p : PTS M P) (k : PTS M K)
     (cap : PolyIn (fun x => volume (P x).N (K x)) csize) :
     PTS M fun x => trial d (P x) (K x) :=
-  (PTS.filter₂ (P := fun x => finish d (P x)) (pts_run d p k cap)
+  (PTS.filter₂ (P := fun x => Coded.finish d (P x)) (pts_run d p k cap)
     (pts_finish d (pts_up p) PTS.snd)).comp pts_pick
 
 theorem trial_time (d : Bool) (p : PTS M P) (k : PTS M K) :

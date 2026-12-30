@@ -34,7 +34,8 @@ theorem address (h : t.Twins (target d p)) (f : Future (Fin k)) :
   have atVertex (x) (hx : x ∈ t.verts) :
       shade a (t.color x).val = index d p (code t.verts) x.val + 1 := by
     have m : uses (t.color x) := ⟨x,hx,rfl⟩
-    rw [val,tags,dif_pos m]
+    rw [val]
+    simp only [tags,dif_pos m]
     exact congrArg Nat.succ ((index_eq d p _ m.choose_spec.1 hx).mpr
       ((Cuts.same _).mpr (h _ m.choose_spec.1 x hx m.choose_spec.2)))
   refine ⟨a,ha,congrArg Prod.snd e,?_⟩

@@ -8,15 +8,23 @@ open Targets (Source)
 
 variable (x : Source) {K : Type} [DecidableEq K] [Fintype K] {d : ℕ}
 
-theorem cut_bags (pos : 0 < d) (small : Biclique.Thin (HasseAdj (thin x).code.rel) d)
+private local instance cut_dec : DecidableEq (Dag.Profile (Mark K)) :=
+  letI : DecidableEq (Mark K) := inferInstance
+  inferInstanceAs (DecidableEq (Mark K × Finset (Mark K) × Finset (Mark K)))
+
+theorem cut_bags (pos : 0 < d)
+    (small : Biclique.Thin (V := Fin x.1.code.N) (HasseAdj (thin x).code.rel) d)
     {t : Term (Fin x.1.code.N) K} (h : t.Context true (Covers x.1.code.rel)) :
-    Biclique.Ready (HasseAdj (thin x).code.rel) d (cut x t) := by
-  have symm : ∀ i j, HasseAdj (thin x).code.rel i j → HasseAdj (thin x).code.rel j i :=
+    Biclique.Ready (V := Fin x.1.code.N) (HasseAdj (thin x).code.rel) d (cut x t) := by
+  have symm : ∀ i j : Fin x.1.code.N,
+      HasseAdj (thin x).code.rel i j → HasseAdj (thin x).code.rel j i :=
     fun _ _ e => Or.symm e
   induction t with
-  | empty i => exact Biclique.base small (cut_twins x _ h.outside)
+  | empty i =>
+    exact Biclique.base small (cut_twins x _ h.outside)
       (by rw [cut_verts,Term.verts,card_empty]; exact Nat.zero_le _)
-  | leaf a i => exact Biclique.base small (cut_twins x _ h.outside)
+  | leaf a i =>
+    exact Biclique.base small (cut_twins x _ h.outside)
       (by rw [cut_verts,Term.verts,card_singleton]; exact pos)
   | link i j t ih =>
     refine Biclique.unary symm small (cut_twins x _ h.outside) (cut_twins x _ h.link.outside)
@@ -56,7 +64,8 @@ theorem colors_card (k : ℕ) :
     Fintype.card (Dag.Profile (Mark (Hue (Fin k)))) = colors k := by
   rw [profile_card,colors]
   apply congrArg profiles
-  rw [Mark,Fintype.card_prod,profile_card,palette_card]
+  unfold Mark
+  rw [Fintype.card_prod,profile_card,palette_card]
   simp only [Fintype.card_prod,Fintype.card_bool] <;> rfl
 
 theorem width_thin (pos : 0 < d) (small : Biclique.Thin (HasseAdj (thin x).code.rel) d) :
@@ -67,7 +76,8 @@ theorem width_thin (pos : 0 < d) (small : Biclique.Thin (HasseAdj (thin x).code.
   have h := (orient_correct (lt := x.1.code.rel) ht).1
   let w := cut x (orient x.1.code.rel t)
   obtain ⟨T,full,_,size⟩ := cut_bags x pos small h.context
-  have span : Biclique.core d w ∪ Biclique.rim (HasseAdj (thin x).code.rel) d w = univ := by
+  have span : Biclique.core d w ∪
+      Biclique.rim (V := Fin x.1.code.N) (HasseAdj (thin x).code.rel) d w = univ := by
     refine eq_univ_of_forall fun a => Biclique.local_mem ?_
     unfold w
     rw [cut_verts]

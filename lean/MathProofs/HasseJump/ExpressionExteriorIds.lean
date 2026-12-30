@@ -9,15 +9,15 @@ exactly equality of exterior rows. The cost bound permits arbitrary lists.
 
 namespace HasseJump.Clique.Search.Exterior
 open HasseTreedepth Param
-open Cuts.Numeric (code inside profile profile_eq encodePair faithful count_eq pts_profile pts_distinct)
+open Cuts.Numeric (code inside profile_eq encodePair faithful count_eq pts_profile pts_distinct)
 
 def index (d : Bool) (p : Poset) (s : List ℕ) (i : ℕ) :=
-  (s.map (profile d p s)).dedup.idxOf (profile d p s i)
+  (s.map (Cuts.Numeric.profile d p s)).dedup.idxOf (Cuts.Numeric.profile d p s i)
 
 variable (d : Bool) (p : Poset) (S : Finset (Fin p.code.N)) {x y : Fin p.code.N}
 
 private theorem present (hx : x ∈ S) :
-    profile d p (code S) x.val ∈ ((code S).map (profile d p (code S))).dedup :=
+    Cuts.Numeric.profile d p (code S) x.val ∈ ((code S).map (Cuts.Numeric.profile d p (code S))).dedup :=
   List.mem_dedup.mpr (List.mem_map.mpr ⟨x.val,(inside S x).mpr hx,rfl⟩)
 
 theorem index_lt (hx : x ∈ S) :
@@ -31,7 +31,7 @@ theorem index_eq (hx : x ∈ S) (hy : y ∈ S) :
   have inj : Function.Injective (@encodePair p.code.N) := by
     intro a b h
     exact Prod.ext (faithful (congrArg Prod.fst h)) (faithful (congrArg Prod.snd h))
-  have eq : profile d p (code S) x.val = profile d p (code S) y.val ↔
+  have eq : Cuts.Numeric.profile d p (code S) x.val = Cuts.Numeric.profile d p (code S) y.val ↔
       Cuts.row (Profiles.target d p) S x = Cuts.row (Profiles.target d p) S y := by
     rw [profile_eq,profile_eq,inj.eq_iff]
   exact Iff.trans ⟨(List.idxOf_inj (present d p S hx)).mp,
@@ -57,14 +57,14 @@ private theorem address (xs : List Lists) (r : Lists) :
 theorem pts_index {M : CostModel} (d : Bool) :
     PTS M fun q : (Poset × List ℕ) × ℕ => index d q.1.1 q.1.2 q.2 := by
   let Q := (Poset × List ℕ) × ℕ
-  have rows : PTS M fun a : Poset × List ℕ => (a.2.map (profile d a.1 a.2)).dedup :=
-    (PTS.map₂ (F := fun a : Poset × List ℕ => profile d a.1 a.2)
+  have rows : PTS M fun a : Poset × List ℕ => (a.2.map (Cuts.Numeric.profile d a.1 a.2)).dedup :=
+    (PTS.map₂ (F := fun a : Poset × List ℕ => Cuts.Numeric.profile d a.1 a.2)
       PTS.snd (pts_profile d)).comp pts_distinct
-  have goal : PTS M fun q : Q => profile d q.1.1 q.1.2 q.2 := pts_profile d
-  have bit : PTS M fun z : Q × Lists => equal z.2 (profile d z.1.1.1 z.1.1.2 z.1.2) :=
+  have goal : PTS M fun q : Q => Cuts.Numeric.profile d q.1.1 q.1.2 q.2 := pts_profile d
+  have bit : PTS M fun z : Q × Lists => equal z.2 (Cuts.Numeric.profile d z.1.1.1 z.1.1.2 z.1.2) :=
     (pts_eqN PTS.snd.fst' (pts_up goal.fst')).and' (pts_eqN PTS.snd.snd' (pts_up goal.snd'))
   have num : PTS M Bool.toNat := PTS.ident.recode fun _ => rfl
-  have flags := PTS.map₂ (F := fun (q : Q) r => (equal r (profile d q.1.1 q.1.2 q.2)).toNat)
+  have flags := PTS.map₂ (F := fun (q : Q) r => (equal r (Cuts.Numeric.profile d q.1.1 q.1.2 q.2)).toNat)
     (pts_up rows) (bit.comp num)
   exact (Certificate.pts_idx flags (PTS.const 1)).of_eq fun _ => address _ _
 

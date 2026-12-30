@@ -59,6 +59,7 @@ theorem output_number (all : ∀ x, x ∈ xs) (colors : ∀ i, i ∈ ks)
   rw [number,scan_eq]
   refine ⟨bound,?_⟩
   dsimp only [output]
+  dsimp only at word
   rw [word,project_eq ks ok _ term.2.1]
   exact Slots.Machine.run_flags p.code ok
 

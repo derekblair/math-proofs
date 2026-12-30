@@ -37,7 +37,7 @@ theorem width_eq (all : ∀ i, i ∈ ks) (valid : t.Valid) (full : ∀ x, x ∈ 
     width (input ks t) = (table ks t).width := by
   change (Routes.generate (Routes.input ks t)).1.length = _
   rw [Routes.generate_eq ks valid full,(table_matches all t).width,Counter.width_eq]
-  exact List.length_map
+  exact List.length_map _
 
 variable [NeZero k]
 
@@ -57,8 +57,9 @@ def columns (q : Input k) (w : Word) (js : List ℕ) := js.map (read (root q w))
 
 def index (q : Input k) (j : ℕ) := BinaryIndex.run (ask q j) (width q)
 
-theorem ask_length (q : Input k) (j : ℕ) (w : Word) : (ask q j w).length = width q + 1 :=
-  collect_length _ _ _
+theorem ask_length (q : Input k) (j : ℕ) (w : Word) : (ask q j w).length = width q + 1 := by
+  rw [ask,read,collect_length]
+  rfl
 
 theorem ask_value (all : ∀ i, i ∈ ks) (valid : t.Valid) (full : ∀ x, x ∈ t.verts)
     (j : ℕ) (w : Word) : value (ask (input ks t) j w) = count ks t w j := by

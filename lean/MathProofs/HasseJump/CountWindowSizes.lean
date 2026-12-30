@@ -53,14 +53,22 @@ def sizeCounts (P : Poset) (bits : Word) := counts (sizeRequest P) bits
 def sizeCursor (P : Poset) (u : Argument) := cursor (sizeRequest P) u
 
 open scoped Classical in
+private theorem size_family (P : Poset) (j : ℕ) :
+    family P (signed P.code.N (unitWeights P.code.N)) (Scores.decode (sizeLabel j)) =
+      (Finset.univ.filter fun S : Sheets.Arcs (Fin P.code.N) =>
+        Feasible (coversB P.code.rel) S ∧ cardRel S = j) := by
+  ext S
+  simp only [family,unitWeights_eq,sizeLabel_eq,Finset.mem_filter]
+  rw [Sheets.unit_score,Int.ofNat_inj]
+
+open scoped Classical in
 theorem sizeCounts_eq (P : Poset) (bits : Word) :
     (sizeCounts P bits).map value =
       (List.range (P.code.N+1)).map fun j =>
         (fiber bit (Finset.univ.filter fun S : Sheets.Arcs (Fin P.code.N) =>
           Feasible (coversB P.code.rel) S ∧ cardRel S = j) (decisions P bits)).card := by
   rw [sizeCounts,counts_eq]
-  simp [sizeRequest,unitWeights_eq,List.map_map,Function.comp_def,sizeLabel_eq,
-    family,Sheets.unit_score]
+  simp only [sizeRequest,List.map_map,Function.comp_def,size_family]
 
 open scoped Classical in
 theorem sizeCursor_spec (P : Poset) (j : ℕ) (hj : j ≤ P.code.N) :
@@ -74,8 +82,8 @@ theorem sizeCursor_spec (P : Poset) (j : ℕ) (hj : j ≤ P.code.N) :
   have h := cursor_spec (sizeRequest P) j (by
     simp only [sizeRequest,List.length_map,List.length_range]
     exact Nat.lt_succ_of_le hj)
-  simpa only [sizeCursor,sizeRequest,List.getElem_map,List.getElem_range,sizeLabel_eq,
-    unitWeights_eq,family,Sheets.unit_score,Nat.cast_inj] using h
+  simp only [sizeRequest,List.getElem_map,List.getElem_range,size_family] at h
+  exact h
 
 variable {M : CostModel} {A B : Type} [Code A] [Code B]
 

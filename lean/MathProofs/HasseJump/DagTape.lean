@@ -8,7 +8,7 @@ union installs its cross covers before the two passes of paints.
 namespace HasseJump.Clique.Slots.Syntax.Shortcut
 open HasseTreedepth Param
 open Orientation (Frame Stack Displays repaint nodes writeBlock)
-open Compiler (Node annotate)
+open Compiler (annotate)
 open Dag (assemble width)
 
 def merge (e : Config) (b : Bool) (l r : Frame) : Tape :=
@@ -18,7 +18,7 @@ def merge (e : Config) (b : Bool) (l r : Frame) : Tape :=
 def rename (e : Config) (b : Bool) (i j : ℕ) (r : Frame) : Tape :=
   reroute e.1.N b (decorate e (1+b.toNat) r) (decorate e 0 (repaint i j r))
 
-def emit (e : Config) (fs : Stack) (a : Node) : Tape :=
+def emit (e : Config) (fs : Stack) (a : Compiler.Node) : Tape :=
   let i := a.2.2.1
   let j := a.2.2.2
   let r := fs.getD 0 []
@@ -99,10 +99,12 @@ theorem scan_term (reach : ∀ x y, P.rel x y ↔ Relation.TransGen D x y)
     obtain ⟨ls,hl,el⟩ := il ctx.left false fs xs
     obtain ⟨rs,hr,er⟩ := ir ctx.right true (ls :: fs) (xs ++ encode Fin.val code L)
     refine ⟨_,hl.join hr ctx.valid.2.2,?_⟩
-    rw [nodes,List.foldl_append,List.foldl_append,el,er,merge_code reach ctx hl hr b]
+    have merged := merge_code reach ctx hl hr b
+    dsimp only at merged
+    rw [nodes,List.foldl_append,List.foldl_append,el,er,merged]
     change ((ls ++ rs) :: fs,(xs ++ encode Fin.val code L ++ encode Fin.val code R) ++
       merge (config P k) b ls rs) = _
-    simp only [List.append_assoc]
+    simp only [List.append_assoc,L,R]
   | paint i j t ih =>
     obtain ⟨us,h,eq⟩ := ih ctx.paint b fs xs
     have child := Dag.assemble_spec (xs := List.finRange P.N) (by simp) reach t ctx.paint b

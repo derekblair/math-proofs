@@ -64,6 +64,7 @@ theorem optimal_spec (colors : ∀ c, c ∈ ks) (term : t.Presents true D)
     value (rank (q,maximum q p.code.N,u,out.1)) = value i ∧
       ∃ w ∈ minJumpExts (R := p.code.rel) univ, out.2 = w.map Fin.val ∧
         Slots.Machine.relation p.code.N out.1 = selOf p.code.rel (posUnder w) := by
+  classical
   obtain ⟨mem,back,w,hw,eq,sub⟩ :=
     (sizes (p := p) colors term reach (maxBumps (R := p.code.rel) univ)).2 i hi
   obtain ⟨ok,_,sz⟩ := (mem_filter.mp mem).2

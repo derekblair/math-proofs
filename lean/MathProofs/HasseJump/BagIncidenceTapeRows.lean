@@ -121,10 +121,12 @@ theorem boundary_eq :
 theorem pivots_eq :
     pivots P m (names P D) (names P (contacts P D B)) =
       names P (choices P (current P m) D B) := by
+  classical
   unfold pivots
   refine names_eq P _ _ ?_
   intro z
+  rw [choices,Finset.mem_filter]
   simp only [Bool.and_eq_true,decide_eq_true_eq,names_mem,extend_eq,clique,all_names,
-    choices,mem_filter,CliqueOn,current,relation]
+    CliqueOn,current,relation]
 
 end HasseJump.Frontier.Exact.Incidence.Coded.Writer

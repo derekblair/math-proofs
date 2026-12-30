@@ -48,6 +48,7 @@ theorem sizes (colors : ∀ c, c ∈ ks) (term : t.Presents true D)
     (reach : ∀ x y, p.code.rel x y ↔ Relation.TransGen D x y) (j : ℕ) :
     RoundTrips p (Sparse.Circuit.prepare ks t) j (input ks t)
       (Counter.family ks t p.code.rel [] j) := by
+  classical
   have : IsStrictOrder _ p.code.rel := p.isPoset
   exact lift_inverse (p := p) (ks := ks) term (Sparse.Circuit.prepare ks t) j
     (Counter.family ks t p.code.rel [] j) (fun _ h => (Finset.mem_filter.mp h).2.1)

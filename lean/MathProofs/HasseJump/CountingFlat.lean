@@ -76,8 +76,9 @@ theorem flat_table (cost : r.TapeCost) : WordTable M P target r.positions := by
     omega
   have hu : FPTBound (withList P.base Tape) (fun z => u z + csize (read z)) := by
     refine ⟨f,d,fun z => ?_⟩
-    have := bd z.1 z.2
-    change u z + csize (read z) ≤ f (P.base.param z.1) * (P.base.size z.1+1)^d
+    obtain ⟨x,y⟩ := z
+    have := bd x y
+    change u (x,y) + csize (read (x,y)) ≤ f (P.base.param x) * (P.base.size x+1)^d
     omega
   have make : FPTComputable M P.base r.bitRows := ⟨t,prepare,ht⟩
   have shape : PTS M lengths := PTS.map' PTS.snd.length'
@@ -86,7 +87,8 @@ theorem flat_table (cost : r.TapeCost) : WordTable M P target r.positions := by
   have time := CountingPosition.charge (B := P.base) r.bitRows p r.bit_size
   obtain ⟨g,e,sz⟩ := r.bit_size
   have small (x : P.base.I) := (questions_size (r.bitRows x)).trans (sz x)
-  refine ⟨⟨_,M.comp prepare project,sum_time ht time⟩,
+  have compiled := M.comp prepare project
+  refine ⟨⟨_,compiled,sum_time ht time⟩,
     ⟨g,e,small⟩,⟨fun k => 2*((r.bound k)^2+1),r.positions_param⟩,
     ⟨g,e,fun x q hq => (target_size q).trans ((csize_le_of_mem hq).trans (small x))⟩,
     _,v,?_,decode,hv⟩

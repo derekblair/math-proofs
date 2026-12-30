@@ -89,7 +89,8 @@ theorem recover_time (ok : Correct d) (mono : Monotone b)
       fun P => saved_size d (P,value d P) (jobs (P,value d P))
   have used : PolyIn (fun P => csize (P,result d P)) scale :=
     (input.add ((val.add fill).add (PolyIn.const 1))).add (PolyIn.const 1)
-  exact ⟨_,M.comp (M.pair copy solve) post,((PolyIn.const i).add hv).add
+  have pipeline := M.comp (M.pair copy solve) post
+  exact ⟨_,pipeline,((PolyIn.const i).add hv).add
     (PolyIn.comp (f := fun P => (P,result d P)) hp used)⟩
 
 end HasseJump.Frontier.Exact.Incidence.Coded.Writer

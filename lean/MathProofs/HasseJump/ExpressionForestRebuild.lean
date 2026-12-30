@@ -33,7 +33,7 @@ theorem Built.isolate (h : Built p xs t) (fresh : v ∉ xs)
       exact (none x hx e).elim
   refine ⟨?_,⟨h.valid,trivial,?_⟩,⟨h.quiet,rfl⟩,?_,?_,?_⟩
   · rw [List.map_cons,build,List.foldr_cons,← build,h.code]
-    simp only [put,empty] <;> rfl
+    simp [put,empty,named,Slots.Syntax.encode,List.append_assoc]
   · intro x hx m
     exact fresh ((mem_singleton.mp m) ▸ (h.mem x).mp hx)
   · intro x
@@ -41,9 +41,9 @@ theorem Built.isolate (h : Built p xs t) (fresh : v ∉ xs)
   · intro x hx y hy
     rcases List.mem_cons.mp hx with rfl | a <;> rcases List.mem_cons.mp hy with rfl | c
     · simp [edge,verts,h.mem,fresh,no_loop (p := p)]
-    · have ne : ¬ Covers p.code.rel v y := fun e => none y c (.inl e)
+    · have ne : ¬ Covers p.code.rel x y := fun e => none y c (.inl e)
       simp [edge,verts,h.mem,fresh,ne]
-    · have ne : ¬ Covers p.code.rel x v := fun e => none x a (.inr e)
+    · have ne : ¬ Covers p.code.rel x y := fun e => none x a (.inr e)
       simp [edge,verts,h.mem,fresh,ne]
     · simp [edge,verts,h.mem,a,c,h.arcs x a y c]
   · rw [nodes,nodes,List.length_cons]
@@ -62,7 +62,7 @@ private theorem sides (adj : HasseAdj p.code.rel v u)
   simp only [entry_coverRows,coversB_eq_true,Bool.eq_false_iff]
   by_cases e : x = u
   · subst x
-    simp [rev]
+    simp only [rev,ne_eq,coversB_eq_true,true_and,eq_self_iff_true,and_self,iff_self]
   · exact ⟨iff_of_false (fun a => e (unique x hx (.inr a))) (fun h => e h.1),
       iff_of_false (fun a => e (unique x hx (.inl a))) (fun h => e h.1)⟩
 

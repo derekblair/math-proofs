@@ -12,7 +12,7 @@ The on-support hypotheses matter for links with an absent endpoint.
 
 namespace HasseJump.Clique.Search.Coded
 open HasseTreedepth Param Slots.Syntax
-open Orientation (Frame Displays)
+open HasseJump.Clique.Slots.Syntax.Orientation (Frame Displays)
 open Shortcut (record present atVertex edge)
 
 def read (w : Tape) : Frame × Tape :=

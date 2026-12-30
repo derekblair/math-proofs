@@ -58,7 +58,7 @@ theorem connect_code (h : Displays code w us) :
     rw [occupied_eq h,List.map_product,List.filter_map,rectangles]
     refine congrArg (List.map (Prod.map code code)) (List.filter_congr fun p _ => ?_)
     apply Bool.eq_iff_iff.mpr
-    rw [decide_eq_true_eq]
+    simp only [decide_eq_true_eq]
     exact crosses_iff h p
   rw [links_code]
   dsimp only [connect]

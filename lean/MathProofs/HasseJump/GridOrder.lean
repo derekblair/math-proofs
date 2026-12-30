@@ -32,7 +32,8 @@ theorem onto (i : Block k) (x : Fin (n+1)) (d : Bool) :
     rw [bank,(unpack _ _).1,(unpack _ _).1]
   · change digit n (pack (pack i x) j) = x.val
     rw [digit,(unpack _ _).1,(unpack _ _).2]
-  · rw [side,upper,(unpack _ _).2]
+  · change upper (pack (pack i x) j).val = d
+    rw [upper,(unpack _ _).2]
     cases d <;> rfl
 
 theorem joint (a c : Site k n) (b : block a = block c) (v : val a = val c)
@@ -92,6 +93,7 @@ theorem widths : Search.coverWidth (order k n) ≤ Search.directedWidth (order k
     Search.directedWidth (order k n) ≤ 4 * blocks k + 1 := by
   refine ⟨(Search.width_comparison _).1,((Search.directed_spec _).2.1 _).mp ?_⟩
   have p := palette block val side forward (Covers (order k n).code.rel) (wiring k n)
-  simpa only [Block,Fintype.card_fin] using p
+  rw [← show Fintype.card (Block k) = blocks k from Fintype.card_fin _]
+  exact p
 
 end HasseJump.Clique.Grid

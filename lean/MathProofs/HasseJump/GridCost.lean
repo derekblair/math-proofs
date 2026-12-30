@@ -69,7 +69,8 @@ theorem pts_order : PTS M fun q : GraphCode × ℕ => order q.2 q.1.m := by
   refine (pts_raw.comp (size.pair matrix)).recode fun q => ?_
   change enc (total q.2 q.1.m,rowsOf (order q.2 q.1.m).code.lt) =
     enc (total q.2 q.1.m,square (total q.2 q.1.m) (wireBit q.2 q.1.m))
-  rw [rowsOf_eq_range _ (wireBit q.2 q.1.m) (fun _ _ => rfl)] <;> rfl
+  rw [rowsOf_eq_range (order q.2 q.1.m).code.lt (wireBit q.2 q.1.m) (fun _ _ => rfl)]
+  rfl
 
 theorem pts_query (pad neg : Bool) : PTS M (query pad neg) := by
   let f := fun d : Data => earns pad d.1 d.2.1 d.2.2

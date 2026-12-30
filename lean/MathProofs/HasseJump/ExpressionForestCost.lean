@@ -73,7 +73,7 @@ theorem build_size (p : Poset) (i : ℕ) :
     obtain ⟨x,_,rfl⟩ := List.mem_map.mp hj
     rw [csize_nat]
     exact x.isLt
-  · rw [named,encode_length]
+  · refine (encode_length Fin.val Fin.val t).le.trans ?_
     exact h.size.trans (Nat.add_le_add_right (Nat.mul_le_mul_left 5 len) _)
 
 theorem pts_build : PTS M fun p => build p (order p) := by

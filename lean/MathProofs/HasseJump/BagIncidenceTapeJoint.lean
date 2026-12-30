@@ -71,4 +71,37 @@ theorem fpt_joint (ok : Correct d) (mono : Monotone b)
   have total := (bound P).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left le e))
   simpa only [jumpProblem,w,mul_pow,Nat.mul_assoc] using total
 
+/-- The parameter is the trial budget. In particular a negative answer
+must be affordable without knowing the true width of the question. -/
+def decision : ParamProblem where
+  I := Question
+  size := csize
+  param := Prod.fst
+  Yes q := TreewidthLE (HasseAdj q.2.val.code.rel) q.1
+
+/-- The parameter factor in an ordinary FPT decision bound need not be
+monotone or computable. Its partial sums are used only in the proof. -/
+theorem from_decision (h : FPT M decision) :
+    ∃ solve : Poset → Solution, FPTComputable M jumpProblem solve ∧
+      ∀ P, verdict P (solve P) = (true,true) ∧
+        (solve P).2.2.1 = treewidth (HasseAdj P.code.rel) ∧
+        (solve P).2.2.2.length = 2*P.code.N+1 ∧
+        ∀ a : Solution, solutionBit P a = true →
+          (solve P).1.1 ≤ a.1.1 ∧ (solve P).2.2.1 ≤ a.2.2.1 := by
+  obtain ⟨d,valid,t,run,f,e,lim⟩ := h
+  have ok : Correct d := fun k _ q => valid (k,q)
+  have mono : Monotone (Param.sup f) := by
+    intro i j le
+    exact Finset.sum_le_sum_of_subset (Finset.range_mono (Nat.succ_le_succ le))
+  have fee : PolyIn t (fun q : Question => Param.sup f q.1 + csize q) := by
+    refine ⟨1,e+1,fun q => ?_⟩
+    dsimp only
+    rw [one_mul,pow_succ',Nat.add_assoc]
+    refine (lim q).trans (Nat.mul_le_mul ?_ (Nat.pow_le_pow_left ?_ _))
+    · exact (Param.le_sup f (le_refl q.1)).trans (Nat.le_add_right _ _)
+    · exact Nat.le_add_left _ _
+  refine ⟨joint d,fpt_joint ok mono run fee,fun P => ?_⟩
+  obtain ⟨pass,_,width,length,best⟩ := joint_spec ok P
+  exact ⟨pass,width,length,best⟩
+
 end HasseJump.Frontier.Exact.Incidence.Coded.Writer

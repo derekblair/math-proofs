@@ -42,12 +42,13 @@ def result (d : Question → Bool) (P : Poset) :=
 variable {d : Question → Bool} (P : Poset)
 
 theorem pending_eq : pending P = (missing P).map (Prod.map Fin.val Fin.val) := by
+  classical
   rw [pending,missing,← List.map_coe_finRange_eq_range,HasseTreedepth.List.map_product,
     List.filter_map]
   refine congrArg (List.map (Prod.map Fin.val Fin.val))
     (List.filter_congr fun p _ => Bool.eq_iff_iff.mpr ?_)
   change (decide (p.1.val < p.2.val) && !Pairs.edge P p.1.val p.2.val) = true ↔ _
-  rw [Bool.and_eq_true,decide_eq_true_eq,Bool.not_eq_true',Bool.eq_false_iff,ne_eq,
+  simp only [Bool.and_eq_true,decide_eq_true_eq,Bool.not_eq_true',Bool.eq_false_iff,ne_eq,
     Pairs.edge_iff,decide_eq_true_eq] <;> exact Iff.rfl
 
 theorem current_nil : current P [] = Completion.base P := by
@@ -83,8 +84,8 @@ theorem simulate (ok : Correct d) {k : ℕ} (room : 2 ≤ k)
     rw [List.map_cons,List.foldl_cons,ih,fill]
     rw [insertIf,eq]
     by_cases yes : ask (joinPair (current P s) p) = true
-    · simp only [if_pos yes,current_cons]
-    · simp only [if_neg yes]
+    · simp only [ite_eq_left yes,current_cons]
+    · simp only [ite_eq_right yes]
 
 theorem complete_spec (ok : Correct d) (room : 2 ≤ treewidth (HasseAdj P.code.rel)) :
     let H := current P (result d P).2

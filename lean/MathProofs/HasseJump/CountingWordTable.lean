@@ -23,7 +23,7 @@ def WordTable (M : CostModel) (P : Problem) (T : ParamProblem)
   (∃ b : ℕ → ℕ, ∀ x, ∀ q ∈ qs x, T.param q ≤ b (P.base.param x)) ∧
   (∃ (f : ℕ → ℕ) (e : ℕ), ∀ x, ∀ q ∈ qs x,
     T.size q ≤ f (P.base.param x) * (P.base.size x+1)^e) ∧
-  ∃ (read : P.base.I × List Bool → List ℕ) t,
+  ∃ (read : P.base.I × List Bool → List ℕ) (t : P.base.I × List Bool → ℕ),
     (∀ x, read (x,(qs x).map T.answer) = word (P.value x)) ∧
     M.Runs read t ∧
     FPTBound (withList P.base (List Bool)) (fun z => t z + csize (read z))
@@ -37,6 +37,7 @@ theorem product {B : Parameterized} {s t : B.I → ℕ}
   obtain ⟨f,d,h⟩ := hs
   obtain ⟨g,e,k⟩ := ht
   refine ⟨fun i => f i * g i,d+e,fun x => (Nat.mul_le_mul (h x) (k x)).trans_eq ?_⟩
+  dsimp only
   rw [pow_add]
   ac_rfl
 

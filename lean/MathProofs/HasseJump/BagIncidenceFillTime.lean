@@ -43,7 +43,8 @@ theorem complete_time (run : M.Runs d t) (cost : PolyIn t (fun q => b q.1 + csiz
   have power : PolyIn (fun z : ℕ => C * (z+1)^e) id := ⟨C,e,fun _ => le_rfl⟩
   have charge : PolyIn unit scale := PolyIn.comp (f := cap) power pc
   have before := PolyIn.comp (f := id) init input
-  refine ⟨_,M.mono (M.comp setup (M.foldl step)) ?_,
+  have runAll := M.comp setup (M.foldl step)
+  refine ⟨_,M.mono runAll ?_,
     before.add (((count.mul charge).add count).add (PolyIn.const 1))⟩
   intro q
   let history := foldAccs (insertIf d q) [] (jobs q)

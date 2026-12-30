@@ -41,7 +41,7 @@ theorem optimal :
       (named t).length ≤ cost (upper d p) p.code.N := by
   obtain ⟨t,h,s,len⟩ := witness (no_loop d p) (reverse d p)
   rw [Fintype.card_fin] at len
-  exact ⟨t,h,s,by rw [named,encode_length]; exact len⟩
+  exact ⟨t,h,s,(encode_length Fin.val Fin.val t).le.trans len⟩
 
 theorem interval :
     lower d p ≤ width d p ∧ width d p ≤ upper d p ∧ upper d p ≤ 2 * lower d p := by
@@ -70,7 +70,7 @@ theorem accepts_iff (j : ℕ) : accepts d p j = true ↔ Admits d (target d p) j
     exact iff_of_true rfl (hi.trans z)
   rw [decide_eq_false z,Bool.cond_false]
   cases e : search d (target d p) j with
-  | none => exact iff_of_false (by decide) (search_none.mp e)
+  | none => exact iff_of_false (by simp) (search_none.mp e)
   | some t => exact iff_of_true rfl ⟨t,(found e).1⟩
 
 end HasseJump.Clique.Search.Cuts

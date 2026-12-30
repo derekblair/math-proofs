@@ -5,7 +5,6 @@ import MathProofs.HasseJump.DagMoveCost
 namespace HasseJump.Clique.Slots.Syntax.Shortcut
 open HasseTreedepth Param
 open Orientation (Frame Stack pts_digit)
-open Compiler (Node)
 variable {A : Type} [Code A] {M : CostModel}
   {E : A → Config} {B : A → Bool} {L R : A → Frame} {I J : A → ℕ}
 
@@ -24,10 +23,10 @@ theorem pts_rename (e : PTS M E) (b : PTS M B) (i : PTS M I) (j : PTS M J) (r : 
   exact pts_reroute (e.fst'.comp pts_N) b (pts_decorate e ((PTS.const 1).add (pts_digit b)) r)
     (pts_decorate e (PTS.const 0) changed)
 
-theorem pts_emit : PTS M fun q : Config × Stack × Node => emit q.1 q.2.1 q.2.2 := by
-  have e : PTS M fun q : Config × Stack × Node => q.1 := PTS.fst
-  have fs : PTS M fun q : Config × Stack × Node => q.2.1 := PTS.snd.fst'
-  have a : PTS M fun q : Config × Stack × Node => q.2.2 := PTS.snd.snd'
+theorem pts_emit : PTS M fun q : Config × Stack × Compiler.Node => emit q.1 q.2.1 q.2.2 := by
+  have e : PTS M fun q : Config × Stack × Compiler.Node => q.1 := PTS.fst
+  have fs : PTS M fun q : Config × Stack × Compiler.Node => q.2.1 := PTS.snd.fst'
+  have a : PTS M fun q : Config × Stack × Compiler.Node => q.2.2 := PTS.snd.snd'
   have i := a.snd'.snd'.fst'
   have j := a.snd'.snd'.snd'
   have dest := (PTS.const 1).add (pts_digit a.fst')

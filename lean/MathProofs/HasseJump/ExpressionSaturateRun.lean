@@ -22,7 +22,7 @@ def run (d : Bool) (P : PosetCode) (k j : ℕ) : List Tape :=
   (stepList d P k (paintRows P.N k))^[j] []
 
 def trial (d : Bool) (P : PosetCode) (k : ℕ) :=
-  pick ((run d P k (horizon P.N)).filter (finish d P))
+  pick ((run d P k (horizon P.N)).filter (Coded.finish d P))
 
 variable {P : PosetCode} {d : Bool} {G : Fin P.N → Fin P.N → Prop} [DecidableRel G]
   {k : ℕ} {r : Digits}
@@ -79,7 +79,7 @@ theorem run_eq (g : Reflects d P G) (k j : ℕ) :
 
 theorem trial_eq (g : Reflects d P G) (k : ℕ) :
     trial d P k = ((Saturated.find d G k).map named).toList := by
-  have eq : finish d P ∘ (named (n := P.N) (k := k)) = finalBit d G := funext (finish_eq g)
+  have eq : Coded.finish d P ∘ (named (n := P.N) (k := k)) = finalBit d G := funext (Coded.finish_eq g)
   rw [trial,run_eq g,List.filter_map,eq,pick_eq,Saturated.find]
 
 end HasseJump.Clique.Search.Saturated.Numeric

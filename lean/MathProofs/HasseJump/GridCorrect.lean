@@ -17,6 +17,13 @@ noncomputable def count (x : Source) := (Biclique.family x.1 x.2).card
 
 variable (g : GraphCode) (k : ℕ) (pad neg : Bool)
 
+private local instance order_dec (n : ℕ) :
+    DecidableRel (α := Site k n) (β := Site k n) (order k n).code.rel :=
+  fun a b => inferInstanceAs (Decidable (wireBit k n a.val b.val = true))
+
+private local instance order_strict (n : ℕ) :
+    IsStrictOrder (Site k n) (order k n).code.rel := (order k n).isPoset
+
 theorem choices :
     (∃ l r, Compatible forward (test (rule g k pad)) l r) ↔ Nonempty (Board (rule g k pad)) :=
   ⟨fun ⟨l,r,h⟩ => ⟨⟨(l,r),h⟩⟩,fun ⟨p⟩ => ⟨p.val.1,p.val.2,p.property⟩⟩

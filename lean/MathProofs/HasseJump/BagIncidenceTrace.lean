@@ -43,7 +43,7 @@ private theorem same_budget {f g : ℕ → Bool} (n i : ℕ)
     apply ih
     intro j lo hi bound
     apply same j (by omega) (by omega)
-    rw [seek,if_neg no]
+    rw [seek,ite_eq_right no]
     exact bound
 
 variable {P : Poset} {d d' : Oracle}
@@ -54,7 +54,7 @@ theorem same_report (agree : ∀ q ∈ transcript P d, d q.1 q.2 = d' q.1 q.2) :
   · simp [transcript,solve,low]
   let n := P.code.N
   let k := budget P (service d n)
-  rw [transcript,if_neg low] at agree
+  rw [transcript,ite_eq_right low] at agree
   change ∀ q ∈ record P d k, d q.1 q.2 = d' q.1 q.2 at agree
   have eq : k = budget P (service d' n) := by
     unfold k budget
@@ -63,7 +63,7 @@ theorem same_report (agree : ∀ q ∈ transcript P d, d q.1 q.2 = d' q.1 q.2) :
     change j ≤ k at stop
     change j < 0+(n+1) at hi
     by_cases lo : 2 ≤ j
-    · rw [service,service,if_pos lo,if_pos lo]
+    · rw [service,service,ite_eq_left lo,ite_eq_left lo]
       have m : (j,query (Completion.base P)) ∈ record P d k := by
         apply List.mem_append.mpr
         refine .inl (List.mem_map.mpr ⟨j-2,List.mem_range.mpr ?_,?_⟩)
@@ -76,7 +76,7 @@ theorem same_report (agree : ∀ q ∈ transcript P d, d q.1 q.2 = d' q.1 q.2) :
       service d n k J = service d' n k J := by
     intro J m
     by_cases lo : 2 ≤ k
-    · rw [service,service,if_pos lo,if_pos lo]
+    · rw [service,service,ite_eq_left lo,ite_eq_left lo]
       have here : (k,query J) ∈ record P d k :=
         List.mem_append.mpr (.inr (List.mem_map.mpr ⟨J,m,rfl⟩))
       exact agree _ here
@@ -84,7 +84,7 @@ theorem same_report (agree : ∀ q ∈ transcript P d, d q.1 q.2 = d' q.1 q.2) :
   obtain ⟨questions,result⟩ := Completion.replay localEq
   unfold k n at questions result
   have fixed : budget P (service d' P.code.N) = budget P (service d P.code.N) := eq.symm
-  simp only [transcript,solve,if_neg low,output,record,fixed,questions,result]
+  simp only [transcript,solve,ite_eq_right low,output,record,fixed,questions,result,and_self]
 
 end
 end HasseJump.Frontier.Exact.Incidence

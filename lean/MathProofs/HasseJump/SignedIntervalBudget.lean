@@ -24,7 +24,8 @@ theorem allowance_mono : Monotone allowance := by
     (Nat.pow_le_pow_right (Nat.succ_pos _) (Nat.mul_le_mul_left _ (Nat.succ_le_succ h)))
 
 theorem trial_le (k : ℕ) : trialBudget k ≤ allowance k := by
-  have base : 3 ≤ (k+2)^2 := by nlinarith
+  have base : 3 ≤ (k+2)^2 :=
+    (show 3 ≤ 2^2 by decide).trans (Nat.pow_le_pow_left (by omega) _)
   refine (Nat.pow_le_pow_left base (4*(k+1)+1)).trans ?_
   rw [← pow_mul,allowance]
   exact Nat.pow_le_pow_right (Nat.succ_pos _) (by omega)

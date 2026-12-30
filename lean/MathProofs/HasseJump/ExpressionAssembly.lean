@@ -60,7 +60,7 @@ theorem singleton (i : ℕ) (le : (script d p i).1 ≤ k) :
   obtain ⟨u,hu,eq⟩ := extend le ht
   let v := move (name p i) u
   have mem (x : Fin p.code.N) : x ∈ v.verts ↔ label p x.val = i := by
-    rw [show v = move (name p i) u from rfl,move_verts,Finset.mem_image]
+    erw [move_verts (name p i) u,Finset.mem_image]
     constructor
     · rintro ⟨a,_,rfl⟩
       exact name_label p i a
