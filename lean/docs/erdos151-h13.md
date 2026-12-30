@@ -29,7 +29,7 @@ The [original reduction](../MathProofs/Erdos151/RamseySparse94.lean) retains all
 
 [Sections 792–795](../../preprints/erdos151-h13/paper.md) return to the budgets of §154. [RamseyBudgetReuse](../MathProofs/Erdos151/RamseyBudgetReuse.lean) drops the first enlarged row. [RamseyForcedScreen](../MathProofs/Erdos151/RamseyForcedScreen.lean) generalizes the missed-five test to five remaining partners. [RamseyBudgetGuard](../MathProofs/Erdos151/RamseyBudgetGuard.lean) uses this to omit one impossible mask on eight inputs. The proofs of `grow_succ` and `empty_guarded_six` were freshly checked.
 
-[RamseyBlock19E38](../MathProofs/Erdos151/RamseyBlock19E38.lean) and [RamseyBlock20E45](../MathProofs/Erdos151/RamseyBlock20E45.lean) now join 6,175 and 2,728 intervals respectively. The original public statements are unchanged. Both first parts passed the kernel. The [full external checks and source audit](../../preprints/erdos151-h13/checks/README.md#first-row-intervals-at-1938-and-2045) passed. **The complete families remain UNVERIFIED in Lean.**
+[RamseyBlock19E38](../MathProofs/Erdos151/RamseyBlock19E38.lean) and [RamseyBlock20E45](../MathProofs/Erdos151/RamseyBlock20E45.lean) now join 6,175 and 2,728 intervals respectively. The original public statements are unchanged. Both first parts passed the kernel, along with complete joins on 19/38 index 416, 20/45 index zero and the two higher orders on 20/45 index 274. The [full external checks and source audit](../../preprints/erdos151-h13/checks/README.md#first-row-intervals-at-1938-and-2045) passed. **The complete families remain UNVERIFIED in Lean.**
 
 ### Eight branches and four exclusions
 

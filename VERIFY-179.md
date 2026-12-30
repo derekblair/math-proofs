@@ -65,10 +65,15 @@ A second run of `python3 -IB budget_rows.py --large` compared all 144 generated 
 | 20/45 index 274, orders 27 and 28 | 581.324 | 11,690,220 | Case274.log |
 | 20/45 index 0, orders 25, 27 and 28 | 1,315.026 | 19,418,892 | Case0.log |
 | 19/38 index 19, interval [13,14) with 307 final lists | 163.309 | 17,220,344 | Peak.log |
+| 19/38 index 416, intervals 0–2 | 297.938 | 15,463,440 | Case416Group0.log |
+| 19/38 index 416, intervals 3–5 | 255.618 | 15,647,020 | Case416Group1.log |
+| 19/38 index 416, intervals 6–8 and full join | 252.546 | 16,051,852 | Case416Group2.log |
 | RamseyPriority96 | 1.803 | 2,366,396 | priority.log |
 | RamseyCopyScores96 | 14.416 | 4,779,832 | nocopy.log |
 | RamseyNoHigh96 | 1.648 | 2,351,748 | nocopy2.log |
 | RamseyPartition96 | 1.370 | 2,348,948 | partition.log |
+
+A first single-file replay of all nine intervals for 19/38 index 416 ended with shell exit 143 and no Lean verdict. After confirming that process had ended, the retry used three successive modules, each importing the preceding result. All three exited zero. The [grouped replay](preprints/erdos151-h13/checks/README.md#first-row-intervals-at-1938-and-2045) reproduces their Lean inputs byte for byte. The final theorem `empty25_19_38_416` excludes all five-row lists at budget 21 on this graph. The successful concrete runs cover **11 of 6,175** intervals at 19/38 and **10 of 2,728** at 20/45, plus two of the eight guard tests. This count includes the two initial modules.
 
 `#print axioms` gave only the three standard axioms or a subset for each joined `empty` theorem above, the peak interval (`propext` alone), `every_minimum`, `priority`, `Reference.low`, `no_high_copy`, `copy_iff_absent` and `cover_cut`. The first transfer attempt in `nocopy.log` encountered a name collision with the earlier graph function `links`. Qualifying `Reference.links` resolved it in `nocopy2.log`.
 
@@ -80,7 +85,7 @@ The final static scan found a topological ordering for all 10,716 local Erdős #
 
 ### Two complete external 25/68 replays at score 76
 
-The [replay commands](preprints/erdos151-h13/checks/README.md#the-two-branches-at-score-76) and [branch ledger](preprints/erdos151-h13/checks/branch96.py) cover all 382 and 417 inputs. The original unsliced engine ran on the resume sources. The new range mode then repeated both streams in adjacent parts, and [ranges96.py](preprints/erdos151-h13/checks/ranges96.py) compared the merged tables byte for byte. The overlap within branches at input 128 is 193,962 and 265,551 tables respectively. Across the two branches the 982,158 tables minimizing at both degrees coincide exactly (SHA-256 `f34daae8d078feaf47e127e40fc3743f050e8f8fa19d8670bb63af1d55a22617` in both streams). The union has **4,930,300 distinct numbered tables**. Each spoke replay includes the ties.
+The [replay commands](preprints/erdos151-h13/checks/README.md#the-two-branches-at-score-76) and [branch ledger](preprints/erdos151-h13/checks/branch96.py) cover all 382 and 417 inputs. The original unsliced engine ran on the resume sources. The new range mode then repeated both streams in adjacent parts, and [ranges96.py](preprints/erdos151-h13/checks/ranges96.py) compared the merged tables byte for byte. The overlap within branches at input 128 is 193,962 and 265,551 tables respectively. Across the two branches the 982,158 tables minimizing at both degrees coincide exactly (SHA-256 `f34daae8d078feaf47e127e40fc3743f050e8f8fa19d8670bb63af1d55a22617` in both streams). The union has **4,930,300 distinct numbered tables**. Each spoke replay includes the ties. A repeat with the final score checker reproduced both score logs and both tie streams exactly.
 
 | Input | Lists | Minimum lists | Tables | Unique root | Tables with enlarged lists | Enlarged lists | Actual at 130, 131, 132 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |

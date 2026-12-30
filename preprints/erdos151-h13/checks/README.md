@@ -1755,13 +1755,16 @@ Each chain begins with one interval in `Part000`. Later files have at most 64 in
 ```sh
 python3 -IB interval96.py --case 20 274 --higher > "$scratch/Case274.lean"
 python3 -IB interval96.py --case 20 0 > "$scratch/Case0.lean"
-python3 -IB interval96.py --case 19 416 > "$scratch/Case416.lean"
 lean -M49152 -j1 "$scratch/Case274.lean"
 lean -M49152 -j1 "$scratch/Case0.lean"
-lean -M49152 -j1 "$scratch/Case416.lean"
+for g in 0 1 2
+do
+    python3 -IB interval96.py --case 19 416 --group "$g" > "$scratch/Case416Group$g.lean"
+    (cd "$scratch" && LEAN_PATH="$scratch:$LEAN_PATH" lean -M49152 -j1 "Case416Group$g.lean" -o "Case416Group$g.olean")
+done
 ```
 
-The first test uses the missed fives of §795 for orders 27 and 28. The second includes the ordinary order-25 check. The third joins nine first-mask intervals on the last 19/38 input. These tests check individual joins. The [verification record](../../../VERIFY-179.md#tranche-96-2026-12-30) distinguishes their scope from a build of either complete chain.
+The first test uses the missed fives of §795 for orders 27 and 28. The second includes the ordinary order-25 check. The loop checks the last 19/38 input in three groups. Only the third group joins all nine intervals. These tests check individual joins. The [verification record](../../../VERIFY-179.md#tranche-96-2026-12-30) distinguishes their scope from a build of either complete chain.
 
 ## The two branches at score 76
 

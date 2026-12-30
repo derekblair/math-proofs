@@ -86,7 +86,7 @@ def audit(folder, q, c):
           'guards', used, 'reused', reused)
 
 
-def extract(q, i, higher):
+def extract(q, i, higher, group):
     """Emit one real set of joins without requiring the full import chain."""
     c = {19: 38, 20: 45}[q]
     count, jobs = PLAN[q, c]
@@ -96,13 +96,26 @@ def extract(q, i, higher):
     # Import the already checked first interval. Keep the original options.
     first = parts[0].read_text()
     header = first[first.index('namespace '):first.index('theorem ')]
-    print(f'import MathProofs.Erdos151.{parts[0].stem}\n')
-    print(header, end='')
+    source = 'MathProofs.Erdos151.'+parts[0].stem
     tests = [f'empty{n}_{q}_{c}_{i}' for n, _, _ in jobs if n != 25 or not higher]
     match = r'^theorem (?:guard_)?(?:'+'|'.join(tests)+r')(?:_\d+)? : .*?\n\n'
-    for part in [*parts[1:], FAMILY/(name+'.lean')]:
-        for block in re.findall(match, part.read_text(), re.M | re.S):
-            print(block, end='')
+    decisions = [block for part in parts[1:]
+                 for block in re.findall(match, part.read_text(), re.M | re.S)]
+    joins = re.findall(match, (FAMILY/(name+'.lean')).read_text(), re.M | re.S)
+    assert len(joins) == len(tests)
+    if group is not None:
+        assert q == 19 and group >= 0 and 3*group < len(decisions)
+        if group:
+            source = f'Case{i}Group{group-1}'
+        stop = 3*(group+1)
+        if stop < len(decisions):
+            joins = []
+            tests = [block.split()[1] for block in decisions[3*group:stop]]
+        decisions = decisions[3*group:stop]
+    print(f'import {source}\n')
+    print(header, end='')
+    for block in decisions+joins:
+        print(block, end='')
     for test in tests:
         print('#print axioms', test)
     print(f'end {NS}.PackedCuts')
@@ -116,9 +129,13 @@ if __name__ == '__main__':
                         help='emit a standalone Lean check on this input')
     parser.add_argument('--higher', action='store_true',
                         help='select only orders 27 and 28 on a 20/45 input')
+    parser.add_argument('--group', type=int,
+                        help='zero-based group of three decisions for a 19/38 case')
     args = parser.parse_args()
+    if args.group is not None and (not args.case or args.case[0] != 19):
+        parser.error('--group requires --case 19 INDEX')
     if args.case:
-        extract(*args.case, args.higher)
+        extract(*args.case, args.higher, args.group)
     elif args.higher:
         parser.error('--higher requires --case')
     else:
