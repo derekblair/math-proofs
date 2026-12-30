@@ -562,6 +562,7 @@ import HasseSampleTwoReceipts
 import HasseProbeFile
 import HasseDispatchRows
 import HasseDispatchSetup
+import HasseDispatchChain
 import HasseGapFrontier
 import HasseProbePrefix
 import HasseFinalCompletion
@@ -1117,6 +1118,7 @@ open Lean
     `HasseProbeFile,
     `HasseDispatchRows,
     `HasseDispatchSetup,
+    `HasseDispatchChain,
     `HasseGapFrontier,
     `HasseProbePrefix,
     `HasseFinalCompletion,
@@ -5632,3 +5634,6 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.column_trace
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.setup
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.finish
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Caller.signed
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Caller.dispatch
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Caller.returned
