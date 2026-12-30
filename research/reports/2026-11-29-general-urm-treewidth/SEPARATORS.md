@@ -2,11 +2,19 @@
 
 [Reference implementation and audit](urm-separator-audit.py) · [Shape width](URMPostorderShape.lean) · [Nice tree](URMPostorderBranch.lean) · [Node count](URMPostorderShapeSize.lean)
 
-**Written proof and executable tests.** The Lean development checks the
+**Written proof with checked lemmas and executable tests.** Lean checks the
 conversion from a trimmed shape to a valid nice tree and still uses an
 exhaustive search in the graph driver. The separator algorithm below
 provides a different choice of shape. Its search and resource estimates
-have no Lean proof.
+have no Lean proof. The [separator lemmas](URMPostorderSeparator.lean)
+check three steps independently. `Tree.bag_sides` bounds the loads
+above and below a centroid in a binary tree. Duplicate a branching
+bag as needed to binarize the tree, giving the extra copies zero new
+assignments. `split` partitions a list of components by terminal count,
+preserving multiplicities. `Calls.bound` charges visits to a stack of
+pending interior sizes, also allowing early termination. The graph
+arguments establishing the hypotheses of these lemmas and the flow
+algorithm are written below.
 
 ## Guarantee and interface
 
