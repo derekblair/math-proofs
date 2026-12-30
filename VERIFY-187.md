@@ -712,6 +712,29 @@ tail -n +2 "$work/mixed39.log" | cmp - "$work/grouped.log"
 python3 -B check_zero_union.py "$work/inc30" --checkpoint 30 --historical
 ```
 
+### Tranche 98 focused checks
+
+All **77 tests passed without skips**. The 44 phase tests took
+172.657 seconds. The other 33 tests took 85.115 seconds and included
+queue restarts, scalar counts, live returns and corrupted receipts.
+The time-bound checker verified 94 size bindings and fields and
+50 polynomial differences across 11,316 nonzero coefficients.
+The shell syntax check passed.
+
+To repeat, compile the [scalar library](#direct-signed-inspection-count)
+and use the three native binaries, environment and
+[44 phase tests](#tranche-97-verification-totals) from tranche 97.
+After `ReceiptTests.test_wrong_consistent_unit_clock`, finish with
+these commands in the report directory.
+
+```bash
+export HASSE_SCALAR_LIB="$work/scalar.so"
+python3 -B -m unittest -v test_clock_lean test_clock_queue test_edge_scalar \
+  test_live_returns check_zero_pair_tests check_zero_finish_tests
+python3 -B check-time-bounds.py
+bash -n check.sh
+```
+
 ### Tranche 98 manuscript
 
 The [source](preprints/hasse-vertex-cover-fpt/paper.tex) and
