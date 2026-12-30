@@ -1112,3 +1112,5 @@ import MathProofs.HasseJump.BagProfileBounds
 import MathProofs.HasseJump.BagProfileReview
 import MathProofs.HasseJump.BagProfileReviewCost
 import MathProofs.HasseJump.BagProfileReduce
+import MathProofs.HasseJump.BagProfilePivot
+import MathProofs.HasseJump.BagProfileExtract

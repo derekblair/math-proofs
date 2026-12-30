@@ -18724,6 +18724,24 @@ open HasseJump.Frontier.Exact.Incidence.Coded.Clock in
 #print axioms HasseJump.Frontier.Profile.reduce_length
 #check HasseJump.Frontier.Profile.reduce_join
 #print axioms HasseJump.Frontier.Profile.reduce_join
+#check HasseJump.Frontier.Profile.together
+#print axioms HasseJump.Frontier.Profile.together
+#check HasseJump.Frontier.Profile.clique_bag
+#print axioms HasseJump.Frontier.Profile.clique_bag
+#check HasseJump.Frontier.Profile.clique_bound
+#print axioms HasseJump.Frontier.Profile.clique_bound
+#check HasseJump.Frontier.Profile.pivot
+#print axioms HasseJump.Frontier.Profile.pivot
+#check HasseJump.Frontier.Exact.Incidence.Coded.Direct.candidates
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Direct.candidates
+#check HasseJump.Frontier.Exact.Incidence.Coded.Direct.subtree
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Direct.subtree
+#check HasseJump.Frontier.Exact.Incidence.Coded.Direct.write_spec
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Direct.write_spec
+#check HasseJump.Frontier.Exact.Incidence.Coded.Direct.report
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Direct.report
+#check HasseJump.Frontier.Exact.Incidence.Coded.Direct.report_checked
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Direct.report_checked
 
 open HasseJump.Frontier.Profile in
 example : Same [1,3,2,4] [1,4] :=
@@ -18773,5 +18791,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1239 || decls == 0 then throwError "Expected 1239 project modules, found {mods}"
+  if mods != 1241 || decls == 0 then throwError "Expected 1241 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
