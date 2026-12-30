@@ -1,6 +1,7 @@
 """Compare synthetic finite branch banks with exact polynomial recursion.
 
-The trace checks each raw list, every collected suffix and the root probes.
+Compare compact and physically padded runs at each raw list, collected suffix
+and root probe. Separately test one-hot dispatch and edge score patching.
 The plans are supplied directly. No graph construction or timing is tested.
 """
 from collections import Counter
@@ -10,6 +11,7 @@ from random import Random
 
 KEYS = (2, 0, 3)  # A nonmonotone two-bit code with one unused address.
 STATS = Counter()
+PAD = Counter()
 
 
 def signed(x, width):
@@ -74,6 +76,72 @@ def grouped(rows):
                       for i in range(max(map(len, ties))))
         table.append((key, best, coeff))
     return table
+
+
+def padded(code, expected, encode, scale, width, cm, d, rank):
+    """Three table slots and three branch slots. Process even inactive inputs."""
+    zero = (0, 0, (0,)*(d+1))
+    blank = (False, zero)
+
+    def fill(rows):
+        assert len(rows) <= 3
+        return [(True, r) for r in rows] + [blank]*(3-len(rows))
+
+    def select(x, inputs):
+        a, b, c, e = inputs
+        lo, hi = (b, e) if x & 1 else (a, c)
+        return hi if x & 2 else lo
+
+    def cell(x, y):
+        active, (k, w, p) = x
+        occupied, (h, a, q) = y
+        same = k == h
+        l, r = wins(w, a, width), wins(a, w, width)
+        coeff = tuple((l*u+r*v) & cm for u, v in zip(p, q, strict=True))
+        winner = (True, (h, w if l else a, coeff))
+        head = y if not active else x if not occupied else winner if same else y
+        return head, x if occupied and not same else blank
+
+    stack = []
+    for j, arity, flip, bank in code:
+        # Address 1 aliases a valid key. Vacant operands read address zero.
+        source = (0, KEYS[0], 2, 3)
+        image = [[fill(bank.get((u, v)[:arity], [])) for v in source] for u in source]
+        args = [stack.pop() for _ in range(arity)]
+        if arity == 2 and not flip:
+            args.reverse()
+        raw = []
+        for items in product(*args):
+            i, k = ([x[1][0] for x in items] + [0, 0])[:2]
+            stripe = select(i, [select(k, line) for line in image])
+            for live, row in stripe:
+                for on, child in reversed(items):
+                    value = scale(row, child)
+                    live = on and live
+                    row = value if live else zero
+                raw.append((live, row))
+        assert len(raw) == 3**(arity+1)
+        assert [p for active, p in raw if active] == list(map(encode, expected[j]))
+        table = fill([])
+        pos = len(expected[j])
+        for slot in reversed(raw):
+            pos -= slot[0]
+            for i in range(3):
+                table[i], slot = cell(slot, table[i])
+            assert slot == blank
+            assert table == fill(list(map(encode, grouped(expected[j][pos:]))))
+        stack.append(table)
+        assert len(stack) <= rank+1
+        PAD.update(raw=len(raw), vacant=len(raw)-len(expected[j]), cells=3*len(raw),
+                   products=arity*len(raw))
+    final, = stack
+    for key in range(4):
+        got = None
+        for active, row in reversed(final):
+            hit = key == row[0]
+            got = row if active and hit else got
+            PAD["probe_cells"] += 1
+        yield got
 
 
 def check(tree, width, bits):
@@ -141,10 +209,11 @@ def check(tree, width, bits):
         STATS.update(nodes=1, right_first=flip, right_live=flip and bool(raw),
                      empty=not raw, insertions=len(raw))
     final, = stack
+    probes = list(padded(code, expected, encode, scale, width, cm, d, rank))
     for key in range(4):
         got = next((r for r in final if r[0] == key), None)
         want = next((encode(r) for r in root if KEYS[r[0]] == key), None)
-        assert got == want
+        assert probes[key] == got == want
         STATS.update(probes=1, absent=got is None, live_zero=got is not None and not any(got[2]))
     STATS["plans"] += 1
 
@@ -182,9 +251,50 @@ def samples():
             check(build(n, 0), 6, 28)
 
 
+def templates():
+    """Two slots give 23 kinds. Each edge fixture enables both local alternatives."""
+    edges = list(product(range(2), repeat=4))
+    kinds = ["leaf", "joinL", "joinR", "add0", "add1", "drop0", "drop1"] + edges
+
+    def edge(kind, word):
+        x, y, required, allowed = kind
+        rows = []
+        if not required:
+            rows.append((x, 0, (1, 0)))
+        if allowed:
+            rows.append((y, word, (0, -1)))
+        return rows + [None]*(3-len(rows))
+
+    library = [edge(k, 1) if k in edges else [(i, 0, (1, 0)), None, None]
+               for i, k in enumerate(kinds)]
+
+    def dispatch(pins, patch, word):
+        selected = library[0]
+        for pin, image in reversed(list(zip(pins, library, strict=True))):
+            selected = image if pin else selected
+        adjusted = [None if row is None else (row[0], word if row[1] & 1 else 0, row[2])
+                    for row in selected]
+        return adjusted if patch else selected
+
+    for i, k in enumerate(kinds):
+        pins = [j == i for j in range(len(kinds))]
+        assert dispatch(pins, False, 0) == library[i]
+        PAD["plain"] += 1
+        if k in edges:
+            for width in range(1, 8):
+                for v in range(-(1 << (width-1)), 1 << (width-1)):
+                    word = v % (1 << width)
+                    assert dispatch(pins, True, word) == edge(k, word)
+                    assert signed(word, width) == v
+                    PAD["weighted"] += 1
+
+
 if __name__ == "__main__":
     words()
     fixtures()
     samples()
+    templates()
     assert STATS["right_live"] and STATS["empty"] and STATS["live_zero"]
+    assert PAD["raw"]-PAD["vacant"] == STATS["insertions"]
     print("Finite polynomial banks", STATS)
+    print("Padded replay and template dispatch", PAD)

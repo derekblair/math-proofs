@@ -32,21 +32,10 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMCollectionCost URMTermBudget URMPartialBuckets URMTemporary URMStorage URMValueCalls \
         URMTableOrder URMTableRun URMPostorderRead URMPostorderTape \
         URMPostorderRecords URMPostorderPeak URMPostorderSchedule URMPostorderScratch URMPostorderFiles \
-        URMPostorderGates \
-        URMPostorderValues \
-        URMPostorderBank \
-        URMPostorderMux \
-        URMPostorderExpand \
-        URMPostorderIssue \
-        URMPostorderCollect \
-        URMPostorderProbe \
-        URMPostorderMachine \
-        URMPostorderBound \
-        URMPostorderTemplates \
-        URMPostorderDispatch \
-        URMPostorderLayout \
-        URMPostorderSolver \
-        URMPostorderEnvelope \
+        URMPostorderGates URMPostorderValues URMPostorderBank URMPostorderMux \
+        URMPostorderExpand URMPostorderIssue URMPostorderCollect URMPostorderProbe \
+        URMPostorderMachine URMPostorderBound URMPostorderTemplates URMPostorderDispatch \
+        URMPostorderLayout URMPostorderSolver URMPostorderEnvelope URMPostorderAdvice \
         URMSearchCost URMBatches \
         URMBatchCount URMRootMass URMScoreCells URMRootReduction URMProfileCensus URMCensusSolver \
         URMMaskFamily URMPartition URMForcedSelection \
