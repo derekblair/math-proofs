@@ -49,8 +49,9 @@ theorem Ready.reach_spec (h : Ready b) (e : Word A) (fuel : ℕ)
           rw [hj]; omega)).trans r.requests
       · have ht := r.control
         rw [hj,Nat.succ_mul b.meter.requests] at ht
-        change A+1+(reach e fuel (expand b)).2+b.meter.requests*(A+1) = _
-        omega
+        refine Eq.trans ?_ ht
+        dsimp only
+        ac_rfl
     · rw [ite_eq_right hc]
       exact ⟨h,Extension.refl b,le_of_not_gt hc,le_max_left _ _,le_rfl,by ring⟩
 

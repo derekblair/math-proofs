@@ -21,7 +21,7 @@ theorem Ready.obtain_spec (h : Ready b) (hs : stop k m c < 2^A) :
   have he := h.reach_spec (narrow A (stop k m c)) (A+1) (by omega)
   rw [narrow_ok _ _ hs] at he
   simp only [obtainBank,hr]
-  exact ⟨rfl,_,rfl,he⟩
+  exact ⟨trivial,_,rfl,he⟩
 
 def setup (A k m c : ℕ) := reserveFee A k m c + (A+1)
 

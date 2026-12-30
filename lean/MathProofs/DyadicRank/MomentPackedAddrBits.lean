@@ -32,7 +32,7 @@ theorem pull_eq (a : Bank) (hk : k+w < 2^A) :
   | zero => rw [Nat.zero_mul]; rfl
   | succ w ih =>
     simp only [pull,step_eq,index_eq (show k < 2^A by omega),
-      ih (k := k+1) (by omega),Nat.succ_mul] <;> rfl
+      ih (k := k+1) (by omega),Nat.succ_mul]; rfl
 
 theorem push_eq (v : Word w) (a : Bank) (hk : k+w < 2^A) :
     push w (addr A k) v a = (store k v a,w,w*A) := by
@@ -40,6 +40,6 @@ theorem push_eq (v : Word w) (a : Bank) (hk : k+w < 2^A) :
   | zero => rw [Nat.zero_mul]; rfl
   | succ w ih =>
     simp only [push,step_eq,index_eq (show k < 2^A by omega),
-      ih (k := k+1) _ _ (by omega),Nat.succ_mul] <;> rfl
+      ih (k := k+1) _ _ (by omega),Nat.succ_mul]; rfl
 
 end DyadicRank.MomentPacked.Cursor

@@ -26,7 +26,7 @@ theorem launch_spec (hb : b.size+1 = 2^A) (hs : stop k m c < 2^A) (ops : List Op
   obtain ⟨hr,h,e,hf⟩ := init_spec hb hs
   obtain ⟨ha,hp,g⟩ := h.play_spec ops
   simp only [launch,prepare_eq,hr,hf,hp]
-  exact ⟨ha,⟨g.image,e.trans g.frame⟩,rfl⟩
+  exact ⟨ha,⟨g.image,e.trans g.frame⟩,trivial⟩
 
 theorem launch_iff (hb : b.size+1 = 2^A) (k m c : ℕ) (ops : List Op) :
     (launch A k m c b ops).1.1 = true ↔

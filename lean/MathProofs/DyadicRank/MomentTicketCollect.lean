@@ -27,7 +27,7 @@ theorem collect_spec (xs : List (Ticket n)) (A : Finset (Ticket n)) {s : Cells}
   induction xs generalizing A s with
   | nil =>
     simp only [collect,List.toFinset_nil,Finset.empty_union,List.length_nil,Nat.zero_mul]
-    exact ⟨rfl,Keeps.refl _ _,rfl⟩
+    exact ⟨trivial,Keeps.refl _ _,trivial⟩
   | cons z zs ih =>
     obtain ⟨he,hk,hc⟩ := send_spec z hs
     obtain ⟨ha,ht,hm⟩ := ih (insert z A) (s := (send z s).2.1) (hs.trans_eq hk.size.symm)
@@ -36,7 +36,7 @@ theorem collect_spec (xs : List (Ticket n)) (A : Finset (Ticket n)) {s : Cells}
     · ext x
       simp only [Finset.mem_union,Finset.mem_insert,List.mem_toFinset,List.mem_cons]
       tauto
-    · rw [hc,hm,List.length_cons,Nat.succ_mul,Nat.add_comm]
+    · rw [hc,hm,List.length_cons,Nat.succ_mul zs.length,Nat.add_comm]
 
 def build (P : Plan n) (N : Input n) (s : Cells) := collect (emit P N) ∅ s
 

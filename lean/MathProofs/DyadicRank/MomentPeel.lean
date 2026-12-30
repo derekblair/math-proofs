@@ -18,7 +18,8 @@ def labels (N : Input n) (x : Fin n) := MomentTicket.field ((canonical N).left x
 theorem labels_eq (N : Input n) (x y : Fin n) :
     labels N x = labels N y ↔ (N x).toFinset = (N y).toFinset := by
   rw [← canonical_left]
-  exact ⟨fun h => Fin.ext (congrArg Fin.val h),congrArg MomentTicket.field⟩
+  exact ⟨fun h => Fin.ext (congrArg (fun z : Word (bits n) => z.val) h),
+    congrArg MomentTicket.field⟩
 
 def same (a : Fin n → Word (bits n)) : List (Fin n) → Bool
   | [] => true

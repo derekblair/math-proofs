@@ -18,7 +18,7 @@ theorem blank_slice {l n : ℕ} (hl : k ≤ l) (hn : l+n ≤ z) (hs : z ≤ v.si
   refine ⟨by simpa only [Array.size_replicate] using hn.trans hs,?_⟩
   intro j hj
   rw [Array.size_replicate] at hj
-  simp [hz (l+j) (by omega) (by omega),Array.getElem?_replicate,hj]
+  simp [hz (l+j) (by omega) (by omega),hj]
 
 theorem Extension.slice (g : Extension b u) (h : Slice k a b.data) : Slice k a u.data :=
   ⟨h.space.trans g.space,fun i hi =>
@@ -35,7 +35,10 @@ theorem Reached.clean (r : Reached b z u t) (h : Ready b) (hk : k ≤ z) (hz : z
   have he : k+n ≤ z := by unfold n dirty; omega
   have hs := r.fits.trans_eq r.ready.size.symm
   obtain ⟨e,hp,hw⟩ := clear_spec (he.trans hs)
-  simp only [erase_eq u.data (he.trans_lt hz),hp]
+  dsimp only
+  rw [erase_eq u.data (he.trans_lt hz)]
+  dsimp only
+  rw [hp]
   refine ⟨e.widen le_rfl he,rfl,?_⟩
   intro i hi hj
   by_cases ho : i < k+n

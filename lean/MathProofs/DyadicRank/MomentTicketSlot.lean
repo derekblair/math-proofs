@@ -13,7 +13,7 @@ variable {n : ℕ}
 def slot (n : ℕ) := 3*bits n
 
 theorem fits (n M : ℕ) {p : ℕ} (hp : 0 < p) : slot n ≤ answerBits n M p := by
-  have hn : bits n ≤ n := Batch.bits_le (Nat.lt_two_pow_self n)
+  have hn : bits n ≤ n := Batch.bits_le Nat.lt_two_pow_self
   exact (Nat.mul_le_mul (show 3 ≤ 2+p by omega) hn).trans (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))
 
 def send (z : Ticket n) (s : Cells) :=

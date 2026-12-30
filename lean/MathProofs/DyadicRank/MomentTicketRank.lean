@@ -19,6 +19,7 @@ theorem incoming_le (h : ∀ x, a ∈ N x → (N x).toFinset ∈ A) :
   refine card_le_card_of_injOn (fun x => (N x).toFinset) ?_ ?_
   · intro u hu
     obtain ⟨x,hx,rfl⟩ := mem_image.mp hu
+    change (N ((canonical N).left x)).toFinset ∈ A
     rw [← (canonical_valid N).1 x]
     exact h x (mem_filter.mp hx).2
   · intro u hu v hv he
@@ -67,9 +68,9 @@ theorem rank_cap (hu : Undirected N)
 theorem block_rows (hu : Undirected N) (h : Blocks (MomentTrace.rows N univ univ)) (a : Fin n) :
     (MomentTrace.rows N (N a).toFinset univ).card ≤ 1 := by
   refine card_le_one.mpr ?_
-  intro X hx Y hy
-  obtain ⟨x,hx,rfl⟩ := mem_image.mp hx
-  obtain ⟨y,hy,rfl⟩ := mem_image.mp hy
+  intro X hX Y hY
+  obtain ⟨x,hx,rfl⟩ := mem_image.mp hX
+  obtain ⟨y,hy,rfl⟩ := mem_image.mp hY
   have hm (v : Fin n) (hv : v ∈ (N a).toFinset) : a ∈ (N v).toFinset ∩ univ :=
     mem_inter.mpr ⟨List.mem_toFinset.mpr ((hu a v).mp (List.mem_toFinset.mp hv)),mem_univ _⟩
   exact h _ (mem_image_of_mem _ (mem_univ x)) _ (mem_image_of_mem _ (mem_univ y))

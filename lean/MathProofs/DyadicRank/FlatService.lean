@@ -25,7 +25,7 @@ theorem fresh_profile (hb : b.size+1 = 2^A) (hs : stop k m c < 2^A)
     let v := sendHere k m c u.1.2 0 σ M w (fees N p) t.2
     let span := m*cursorWidth c+c
     r.2 = (span,reserveFee A k m c+span*A) ∧ t.1.1 = some (0,fees N p) ∧
-      ∃ z (d : Pool m c), v.1 = some z ∧ Changed k b v.2 d ∧ (∀ j, d.read 0 j = none) ∧
+      ∃ z, ∃ d : Pool m c, v.1 = some z ∧ Changed k b v.2 d ∧ (∀ j, d.read 0 j = none) ∧
         readInts (Role p) (Fin n) z.1 = Matrix.of (Pinned.entry N w) ∧ z.1.size = (2+p)*n ∧
         z.2 + reservationSaving N p + u.2 + r.2.1 ≤
           reservationLimit σ N M p + pageFee N p + setupFee n (universal n) +
@@ -37,7 +37,7 @@ theorem fresh_profile (hb : b.size+1 = 2^A) (hs : stop k m c < 2^A)
   obtain ⟨ht,_,hu,z,d,hz,e,hy,he,hv,_,hd,_⟩ := h.profile hr σ o N hn M w hM hw ops hi'
   rw [hg] at ht hz e hd
   simp only [prepare_eq,hp]
-  refine ⟨rfl,ht,z,d,hz,⟨e.image,f.trans e.frame⟩,hd,hy,he,?_⟩
+  refine ⟨trivial,ht,z,d,hz,⟨e.image,f.trans e.frame⟩,hd,hy,he,?_⟩
   rw [hu]
   omega
 

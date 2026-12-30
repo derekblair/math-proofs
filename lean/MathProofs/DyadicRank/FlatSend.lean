@@ -7,7 +7,6 @@ the signed calculation and close its gap in the shared bank. -/
 noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat
 open Sieve Sieve.Pinned
-open Sieve.Pinned.Discovery.Bitmap
 open Sieve.Pinned.Discovery.Reservation (pay)
 open Cache.Slots.Deferred.Direct
 open Slab (Bank)

@@ -31,6 +31,6 @@ theorem Image.move_checked (h : Image k a b) (hs : stop k m c < 2^A)
   have hv : m ≤ s ∧ a.pos m ≤ d := ⟨hm,hd⟩
   obtain ⟨q,v,e,hr,hp⟩ := h.relocated g hm hd
   simp only [checkedMove,h.moveGate_eq hs,decide_eq_true_eq,ite_eq_left hv,hp]
-  exact ⟨rfl,rfl,q,v,e.total,e.gap_eq hm,hr⟩
+  exact ⟨trivial,trivial,q,v,e.total,e.gap_eq hm,hr⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat

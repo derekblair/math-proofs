@@ -22,7 +22,7 @@ theorem Image.profile (h : Image k a b) (hr : a.Room (pageWidth n))
     let s := run q ops
     let extra := a.claimCost n + readCost c a.gap (pageWidth n) + s.retireCost a.gap
     t.1.1 = some (a.gap,fees N p) ∧ t.2 = a.claimCost n ∧ u.2 = probes q ops ∧
-      ∃ z (d : Pool m c), v.1 = some z ∧ Changed k b v.2 d ∧
+      ∃ z, ∃ d : Pool m c, v.1 = some z ∧ Changed k b v.2 d ∧
         readInts (Role p) (Fin n) z.1 = Matrix.of (Pinned.entry N w) ∧ z.1.size = (2+p)*n ∧
         z.2 + reservationSaving N p ≤ reservationLimit σ N M p + pageFee N p +
           extra + sendFee (outputBits n M p+1) ((2+p)*n) ∧

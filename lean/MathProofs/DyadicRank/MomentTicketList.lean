@@ -58,7 +58,8 @@ def restore (z : Record n) : Option (Ticket n) :=
 
 theorem restore_record (z : Ticket n) : restore (n := n) (record z) = some z := by
   rw [restore,dite_eq_left (show (record z).1.1.val < n ∧ (record z).1.2.val < n ∧
-    (record z).2.val < n from ⟨z.1.1.isLt,z.1.2.isLt,z.2.isLt⟩)] <;> rfl
+    (record z).2.val < n from ⟨z.1.1.isLt,z.1.2.isLt,z.2.isLt⟩)]
+  rfl
 
 def wire (P : Plan n) (N : Input n) := stream (fields n) ((emit P N).map record)
 

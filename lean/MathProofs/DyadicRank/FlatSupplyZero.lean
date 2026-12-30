@@ -17,7 +17,7 @@ theorem zero_slice {u : Bank} {n : ℕ} (hs : k+n ≤ u.size)
   refine ⟨by simpa only [Array.size_replicate] using hs,?_⟩
   intro j hj
   rw [Array.size_replicate] at hj
-  simp [hz (k+j) (by omega),Array.getElem?_replicate,hj]
+  simp [hz (k+j) (by omega),hj]
 
 theorem from_empty {t : ℕ} (r : Reached (empty A) (stop k m c) b t) :
     Sized b (stop k m c) ∧ Image k (boot m c).1 b.data := by

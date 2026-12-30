@@ -34,8 +34,8 @@ theorem closed (hu : Undirected N) : Closed N (colour N) := by
 theorem peeled (hu : Undirected N) :
     Blocks (MomentTrace.rows (part N (colour N) false) univ univ) := by
   apply MomentIsland.blocks
-  intro X hx Y hy a ha hb
-  obtain ⟨x,hx,rfl⟩ := mem_image.mp hx
+  intro X hX Y hy a ha hb
+  obtain ⟨x,hx,rfl⟩ := mem_image.mp hX
   obtain ⟨y,_,rfl⟩ := mem_image.mp hy
   have ax := List.mem_toFinset.mp (mem_inter.mp ha).1
   have ay := List.mem_toFinset.mp (mem_inter.mp hb).1

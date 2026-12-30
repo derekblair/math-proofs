@@ -19,6 +19,7 @@ theorem Reached.increment (r : Reached b z u t) (h : Ready b) :
   simp only [Nat.mul_add] at ht hv
   have hb := h.balance
   have hu := r.ready.balance
+  have hr := r.requests
   omega
 
 theorem Reached.mono (r : Reached b z u t) (h : Ready b) : bill b ≤ bill u := by
