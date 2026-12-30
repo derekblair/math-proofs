@@ -11,7 +11,8 @@ theorem trace_cuts (tr : Trace w A g log r) (p : B → U) (hit : ∀ x, p x ∈ 
   intro t x y
   have h := (Trace.paths g w A tr).2 (fun _ => False) (fun _ d => d.elim)
     t _ (hit x) _ (hit y)
-  simpa only [URMForestLift.Reduction.live,not_false_eq_true,true_and] using h
+  unfold URMForestLift.Reduction.live at h
+  simpa only [reaches,treeNet,not_false_eq_true,true_and] using h
 
 theorem run_cuts {a : I → Prop} (run : On g.ends w a (fun i => i ∈ g.edges))
     (p : B → U) : cuts ⟨g.ends,w,a⟩ p = cuts (treeNet g w) p := by

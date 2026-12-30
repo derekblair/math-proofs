@@ -23,6 +23,7 @@ theorem extend_bind (x : Value R) (ys : Rows (State b) R)
   | cons y ys ih =>
     unfold URMChoice.extend bindRows at ih ⊢
     rw [List.flatMap_cons,List.map_append,ih,List.flatMap_cons]
+    rfl
 
 /-- The equality preserves order and multiplicities, prior to any
 aggregation. The signed sum of a single family's free-level signs is

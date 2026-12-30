@@ -49,7 +49,7 @@ def join_view (h : (NiceTD.join l d).SubtreeValid G t)
     refine ⟨?_,rs i⟩
     have read := D.incidence i
     try dsimp only at read
-    rw [show boundary M d = boundary M l by simp only [boundary,h.1],
+    rw [show inRow (boundary M d) f v = inRow (boundary M l) f v by simp only [boundary,h.1],
       ← right_pair (boundary M l) f u v (y.2.2.1 i)] at read
     simp only [RowJoin.ends,Equiv.symm_apply_apply]
     exact read

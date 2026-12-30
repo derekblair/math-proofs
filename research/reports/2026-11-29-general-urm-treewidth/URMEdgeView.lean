@@ -11,7 +11,7 @@ theorem edge_pin (φ : ℚ ↪o ℚ) (a b : ℕ) (hx : ρ x = φ (a : ℚ)) (hy 
   change toLex (min (ρ (ends s(x,y)).1) (ρ (ends s(x,y)).2),!flag M s(x,y)) =
     toLex (φ ((min a b : ℕ) : ℚ),!flag M s(x,y))
   have mono : Monotone (fun n : ℕ => (n : ℚ)) := fun _ _ h => Nat.cast_le.mpr h
-  have cast : ((min a b : ℕ) : ℚ) = min (a : ℚ) (b : ℚ) := mono.map_min a b
+  have cast : ((min a b : ℕ) : ℚ) = min (a : ℚ) (b : ℚ) := mono.map_min
   rw [cast,φ.monotone.map_min,← hx,← hy]
   rcases orientation x y with ⟨u,v⟩|⟨u,v⟩
   · rw [← u,← v]

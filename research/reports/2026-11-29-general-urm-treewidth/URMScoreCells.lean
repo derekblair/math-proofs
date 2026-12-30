@@ -44,7 +44,7 @@ theorem polynomial_eq (h : td.RootValid G t) (a : Input V) (w : ℤ) :
 theorem polynomial_coeff (h : td.RootValid G t) (a : Input V) (w : ℤ) (i : ℕ) :
     (polynomialAt td G a w).coeff i =
       (((uniqueAt G a w).filter (fun M => M.card = i)).card : ℤ) := by
-  rw [polynomial_eq h,Polynomial.coeff_sum]
+  rw [polynomial_eq h,Polynomial.finsetSum_coeff]
   calc
     _ = ∑ M ∈ uniqueAt G a w, if M.card = i then (1 : ℤ) else 0 := by
       refine sum_congr rfl fun M _ => ?_

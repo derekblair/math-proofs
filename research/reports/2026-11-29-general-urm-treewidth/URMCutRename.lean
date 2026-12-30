@@ -43,7 +43,7 @@ noncomputable def rowNet (x : Row b n m) (φ : ℚ ↪o ℚ) :=
   all x.2.2.1 (scaled φ ∘ segment x)
 
 def readRanks (x : Row b n m) (φ : ℚ ↪o ℚ) :=
-  (liveRanks x).image fun i => φ (i : ℚ)
+  (liveRanks x).image fun i : ℕ => φ (i : ℚ)
 
 theorem readRanks_eq (x : Row b n m) (φ : ℚ ↪o ℚ) :
     readRanks x φ = univ.image (fun i : Pins x.1 (Fin m) =>

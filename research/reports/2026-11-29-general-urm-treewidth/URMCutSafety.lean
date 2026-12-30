@@ -96,7 +96,7 @@ theorem free_iff [Finite I] (t : Score) :
       apply constant_on f _ path
       intro j hj
       apply (flip_zero _ _).mp
-      simpa [hj.2.2] using hf j hj.1 (eq ▸ hj.2.1)
+      simpa [delta,hj.2.2] using hf j hj.1 (eq ▸ hj.2.1)
     exact Bool.false_ne_true (((flip_zero _ _).mpr same).symm.trans one)
   · intro ok d
     letI := Fintype.ofFinite I

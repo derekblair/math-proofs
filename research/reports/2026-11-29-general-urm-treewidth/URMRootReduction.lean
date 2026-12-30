@@ -3,6 +3,7 @@ import URMActivity
 
 namespace URMForestLift.Reduction.Summary.Bits.Program
 open URMTreewidth Finset URMChoice
+open scoped Classical
 variable {V : Type} [LinearOrder V] [Fintype V] {t : ℕ}
     {G : SimpleGraph V} {td : NiceTD V} {a : Input V}
 
