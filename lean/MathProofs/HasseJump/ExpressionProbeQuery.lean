@@ -117,7 +117,7 @@ theorem query_spec (p : Plan G k b univ) (ok : Separates G ask)
       exact ⟨(best a xs).1,(best a xs).2 _ hit⟩
   obtain ⟨inList,yes⟩ := List.mem_filter.mp win.1
   obtain ⟨W,_,same⟩ := List.mem_map.mp inList
-  refine ⟨of_decide_eq_true yes,?_,win.2.trans ((le A rfl).trans low)⟩
+  refine ⟨by unfold Balanced; exact of_decide_eq_true yes,?_,win.2.trans ((le A rfl).trans low)⟩
   rw [← same]
   exact (ok T _ inter_subset_left).2.1
 

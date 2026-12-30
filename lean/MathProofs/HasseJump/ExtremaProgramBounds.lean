@@ -112,6 +112,10 @@ private theorem union_bound (l r : Term V K) (b : Bool) (i j : Key (Ink K) → N
   unfold fanIn
   exact (Nat.le_add_right _ _).trans (Nat.le_add_right _ 2)
 
+-- The compiler constructs its batches for arbitrary colour types.
+-- Use the same pointwise equality decisions even with a finite palette.
+attribute [-instance] Fintype.decidablePiFintype
+
 theorem assemble_bounds (t : Term V K) (F : Later K) (b : Bool) (p : Plan)
     (hp : Builder.Bounded p (fanIn (Fintype.card V) (Fintype.card K))) :
     Builder.Bounded (assemble t F b p).1 (fanIn (Fintype.card V) (Fintype.card K)) ∧

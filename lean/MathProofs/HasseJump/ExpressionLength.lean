@@ -31,7 +31,7 @@ theorem Shortest.charge (ok : t.Valid) (h : Shortest d t) (live : t.verts.Nonemp
       intro u c
       exact Nat.le_of_succ_le_succ (h _ (c.paint i j))
     have small := ih ok sh live
-    have step := h.paint_lt ok
+    have step := h.paint_lt (t := t) ok
     have e : pairsOf d (paint i j t) = pairsOf d t := rfl
     rw [nodes,verts,e]
     omega

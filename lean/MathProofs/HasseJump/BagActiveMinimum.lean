@@ -32,7 +32,7 @@ theorem searchAt_iff (k : ℕ) :
 theorem least_eq : least P = treewidth (HasseAdj P.code.rel) := by
   rw [← leastWidth_eq P,least,leastWidth]
   refine congrArg List.length (List.filter_congr fun k _ => Bool.eq_iff_iff.mpr ?_)
-  rw [reject,Bool.not_eq_true',Bool.eq_false_iff,searchAt_iff,not_le,fails_iff]
+  rw [reject,Bool.not_eq_true',Bool.eq_false_iff,ne_eq,searchAt_iff,not_le,fails_iff]
 
 theorem bestTape_spec :
     let a := bestTape P

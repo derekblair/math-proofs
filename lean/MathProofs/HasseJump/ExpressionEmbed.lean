@@ -80,7 +80,7 @@ theorem extend (le : k ≤ j) {t : Term (Fin n) (Fin k)} {d : Bool}
     {G : Fin n → Fin n → Prop} (p : t.Presents d G) :
     ∃ u : Term (Fin n) (Fin j), u.Presents d G ∧ named u = named t := by
   let c : Fin k → Fin j := fun x => ⟨x.val,x.isLt.trans_le le⟩
-  have inj : Function.Injective c := fun _ _ h => Fin.ext (congrArg Fin.val h)
+  have inj : Function.Injective c := fun _ _ h => Fin.ext (congrArg (@Fin.val j) h)
   refine ⟨Compiler.number c t,⟨Compiler.number_valid inj p.1,?_,?_⟩,?_⟩
   · rw [Compiler.number_verts]
     exact p.2.1

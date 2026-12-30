@@ -51,13 +51,13 @@ theorem Displays.pairs_eq (h : Displays widen w us) :
   rw [shades_eq,List.map_product,List.filter_map,crossPairs]
   refine congrArg (List.map (Prod.map widen widen)) (List.filter_congr fun p _ => ?_)
   apply Bool.eq_iff_iff.mpr
-  rw [decide_eq_true_eq]
+  simp only [decide_eq_true_eq]
   exact h.cross_eq (P := P) p
 
 theorem Displays.live_eq (h : Displays widen w us) (a : Hue (Fin k)) :
     live P us (widen a) = remains (Covers P.rel) w a := by
   apply Bool.eq_iff_iff.mpr
-  rw [live,List.any_eq_true,remains,decide_eq_true_eq]
+  simp only [live,List.any_eq_true,remains,decide_eq_true_eq]
   constructor
   · rintro ⟨v,hv,test⟩
     obtain ⟨x,hx,rfl⟩ := h.origin v hv

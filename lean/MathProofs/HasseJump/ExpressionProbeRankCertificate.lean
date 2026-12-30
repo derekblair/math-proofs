@@ -88,10 +88,11 @@ theorem RankCertificate.minimum (cert : RankCertificate G T W S)
   let C := B.filter fun p => p.1 ∈ A
   let D := B.filter fun p => p.1 ∉ A
   let inc (p : ↥C) : ↥B := ⟨p.val,(mem_filter.mp p.property).1⟩
-  have one : Function.Injective inc := fun _ _ e => Subtype.ext (congrArg Subtype.val e)
+  have one : Function.Injective inc :=
+    fun _ _ e => Subtype.ext (congrArg (fun p : ↥B => p.val) e)
   have localBound : C.card ≤ A.card + cutRank G A :=
     independent_bound G A C (fun _ m => (mem_filter.mp m).2) (ind.comp inc one)
-  have inj : Set.InjOn Prod.fst ↑D := by
+  have inj : Set.InjOn Prod.fst (D : Set (V × Bool)) := by
     intro p hp q hq eq
     obtain ⟨m,h⟩ := mem_filter.mp hp
     exact unique p m q (mem_filter.mp hq).1 (fun z => h (must z)) eq

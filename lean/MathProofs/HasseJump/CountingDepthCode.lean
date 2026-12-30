@@ -27,6 +27,7 @@ theorem recode (h : DepthCode B) (f : A → B) (code : ∀ x, enc x = enc (f x))
     DepthCode A := by
   obtain ⟨c,e,b⟩ := h
   refine ⟨c,e,fun x => ?_⟩
+  dsimp only
   rw [csize,code]
   exact b (f x)
 

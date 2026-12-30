@@ -1,5 +1,6 @@
 import MathProofs.HasseJump.AnnotationPorts
 import MathProofs.HasseJump.AnnotationRoot
+import Mathlib.Data.Finite.Prod
 
 /-! # Annotated expressions with anonymous vertices
 
@@ -58,8 +59,8 @@ def Legal : {X : Type} → Script K X → Prop
 abbrev Report (K : Type) := State (Ports K) × Prop
 
 theorem finite_report (K : Type) [Finite K] : Finite (Report K) := by
-  letI : Finite (State (Ports K)) := finite_state _
-  letI : Finite Prop := finite_prop
+  let : Finite (State (Ports K)) := finite_state _
+  let : Finite Prop := finite_prop
   infer_instance
 
 def step (f : K → K) (r : K → K → Prop) (s : Report K) : Report K :=

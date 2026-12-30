@@ -9,7 +9,8 @@ the rows are restricted to the smaller exterior of the parent.
 -/
 
 namespace HasseJump.Clique.Search.Exterior
-open Term Finset Cuts
+open Term Finset
+open HasseJump.Clique.Search.Cuts (row)
 
 variable {V K : Type} [DecidableEq V] [Fintype V] [DecidableEq K]
   {G : V → V → Prop} [DecidableRel G] {l r a b t u v : Term V K}
@@ -46,11 +47,11 @@ theorem Tracks.fork (sl : Tracks G l a) (sr : Tracks G r b) (ok : (fork l r).Val
   intro x hx
   by_cases h : x ∈ a.verts
   · obtain ⟨y,hy,c,e⟩ := sl.witness x h
-    refine ⟨y,mem_union_left _ hy,?_,forget G subset_union_left e⟩
-    rw [color,color,if_pos h,if_pos hy,c]
+    refine ⟨y,mem_union_left _ hy,?_,Cuts.forget G subset_union_left e⟩
+    rw [color,color,ite_eq_left h,ite_eq_left hy,c]
   · obtain ⟨y,hy,c,e⟩ := sr.witness x ((mem_union.mp hx).resolve_left h)
     have out : y ∉ l.verts := fun m => ok.2.2 y m hy
-    refine ⟨y,mem_union_right _ hy,?_,forget G subset_union_right e⟩
-    rw [color,color,if_neg h,if_neg out,c]
+    refine ⟨y,mem_union_right _ hy,?_,Cuts.forget G subset_union_right e⟩
+    rw [color,color,ite_eq_right h,ite_eq_right out,c]
 
 end HasseJump.Clique.Search.Exterior

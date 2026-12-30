@@ -19,7 +19,7 @@ def leastWidth := ((List.range P.code.N).filter (fails P)).length
 def minimum : ℕ × Tape := (leastWidth P,probe P (leastWidth P))
 
 theorem fails_iff (k : ℕ) : fails P k = true ↔ k < treewidth (HasseAdj P.code.rel) := by
-  rw [fails,Bool.not_eq_true',Bool.eq_false_iff,probe_iff,not_le]
+  rw [fails,Bool.not_eq_true',Bool.eq_false_iff,ne_eq,probe_iff,not_le]
 
 theorem leastWidth_eq : leastWidth P = treewidth (HasseAdj P.code.rel) := by
   let G := HasseAdj P.code.rel

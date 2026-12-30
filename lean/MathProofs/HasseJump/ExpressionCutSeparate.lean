@@ -65,7 +65,9 @@ theorem separate_plan {d : Bool} {t : Term V (Fin b)} (h : t.Context d G)
     rcases eq_empty_or_nonempty r.verts with e | v
     · rw [e,union_empty]
       exact a
-    exact .split a c u v (disjoint_left.mpr fun x hx => h.valid.2.2 x hx) (twins_bound h.outside)
+    have fits := twins_bound h.outside
+    rw [verts] at fits
+    exact .split a c u v (disjoint_left.mpr fun x hx => h.valid.2.2 x hx) fits
       (s.2.2.budget h.left.outside h.right.outside)
 
 end HasseJump.Clique.Search.Cuts

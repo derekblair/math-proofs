@@ -62,20 +62,20 @@ private theorem number_size (c : K → K) (v : Term V K) :
   induction v <;> simp_all only [number,nodes]
 
 theorem Pruned.paint (h : Pruned D d t u) (i j : K) :
-    ∃ v, Pruned D d (paint i j t) v := by
-  have pal : paletteOf (paint i j t) = (paletteOf t).image (recode i j) := by
+    ∃ v, Pruned D d (Term.paint i j t) v := by
+  have pal : paletteOf (Term.paint i j t) = (paletteOf t).image (recode i j) := by
     rw [paletteOf,paletteOf,image_image] <;> rfl
   have step := h.charge
   have len := h.size
-  have e : pairsOf d (paint i j t) = pairsOf d t := rfl
-  by_cases drop : (paletteOf (paint i j t)).card < (paletteOf t).card
+  have e : pairsOf d (Term.paint i j t) = pairsOf d t := rfl
+  by_cases drop : (paletteOf (Term.paint i j t)).card < (paletteOf t).card
   · refine ⟨_,h.copy.paint i j,h.guide,Nat.succ_le_succ len,?_⟩
     rw [nodes,verts,e]
     omega
-  have eq := Nat.le_antisymm (show (paletteOf (paint i j t)).card ≤ (paletteOf t).card by
+  have eq := Nat.le_antisymm (show (paletteOf (Term.paint i j t)).card ≤ (paletteOf t).card by
     rw [pal]; exact card_image_le) (le_of_not_gt drop)
-  have small : u.nodes + (paletteOf (paint i j t)).card + 1 ≤
-      3 * (paint i j t).verts.card + (pairsOf d (paint i j t)).card := by
+  have small : u.nodes + (paletteOf (Term.paint i j t)).card + 1 ≤
+      3 * (Term.paint i j t).verts.card + (pairsOf d (Term.paint i j t)).card := by
     rw [eq,verts,e]
     exact step
   by_cases fixed : ∀ x ∈ t.verts, t.color x = recode i j (t.color x)

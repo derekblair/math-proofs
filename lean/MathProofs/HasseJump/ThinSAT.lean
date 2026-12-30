@@ -49,13 +49,13 @@ theorem emit (hb : 0 < b) (room : x.1 ≤ g*b) (h : Satisfiable x) :
     Possible (3*g) (alphabet b) (tests x b g (alphabet b)) := by
   obtain ⟨f,hf,ok⟩ := h
   let w := fun j : Fin g => numOf 2 b (fun k => f (k+b*j.val))
-  have small (i : Fin (3*g)) : assign w i ≤ alphabet b := by
+  have small (i : Fin (3*g)) : Palette.assign w i ≤ alphabet b := by
     have bound (j : Fin g) : w j < 2^b :=
       numOf_lt (by decide : 0 < 2) b (fun k => f (k+b*j.val)) (fun k => hf (k+b*j.val))
-    unfold assign alphabet
+    unfold Palette.assign alphabet
     have := bound ⟨i.val/3,by omega⟩
     omega
-  refine ⟨assign w,small,?_⟩
+  refine ⟨Palette.assign w,small,?_⟩
   intro s hs
   rcases List.mem_append.mp hs with left | right
   · exact copies_ok w small s left
@@ -76,6 +76,7 @@ theorem emit (hb : 0 < b) (room : x.1 ≤ g*b) (h : Satisfiable x) :
   change (bif decide (i < x.1) && decide (digit 2 (w j) (i%b) = (literal t c.val).2)
     then route (i/b) (3*w j+c.val) else 0) = (col j c).val+1
   rw [active,Bool.cond_true,route,low]
+  rfl
 
 private def readBack (v : Fin (3*g) → ℕ) (b i : ℕ) : ℕ :=
   if h : i/b < g then digit 2 (v (col ⟨i/b,h⟩ 0) / 3) (i%b) else 0
@@ -108,7 +109,7 @@ theorem recover {a : ℕ} (h : Possible (3*g) a (tests x b g a)) : Satisfiable x
     rw [atCol] at agree
     refine ⟨c,active.1,?_⟩
     change readBack v b l.1 = l.2
-    rw [readBack,dif_pos fits]
+    rw [readBack,dite_eq_left fits]
     change digit 2 (v (col j 0)/3) (l.1%b) = l.2
     rw [← agree]
     exact active.2

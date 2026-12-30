@@ -20,7 +20,8 @@ theorem optimal_time :
   let R := fun P : Poset => Q (universeIndex (treewidth (HasseAdj P.code.rel)))
   let s := fun P : Poset => R P + (3^P.code.N + P.code.N)
   have self : PolyIn s s := PolyIn.self
-  have n : PolyIn (fun P => P.code.N) s := self.mono fun P => by unfold s; omega
+  have n : PolyIn (fun P => P.code.N) s := self.mono fun P =>
+    (Nat.le_add_left P.code.N (3^P.code.N)).trans (Nat.le_add_left _ (R P))
   have r : PolyIn R s := self.mono fun _ => Nat.le_add_right _ _
   have order := PolyIn.comp (f := fun P : Poset => P) polyIn_csize_posets n
   have product := (r.add (PolyIn.const 1)).mul (n.add (PolyIn.const 1))

@@ -45,6 +45,7 @@ theorem optimum_iff :
 
 theorem winner_quota (S : Selection V) (win : S ∈ winners w R) :
     score w S = (Fintype.card B : ℤ) ↔ ∃ l r, Compatible F good l r := by
+  classical
   rw [winners,Finset.mem_filter] at win
   rw [win.2.2,← optimum_iff b v up F R w good h hw onto rank]
   omega

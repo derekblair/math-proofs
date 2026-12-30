@@ -101,7 +101,7 @@ theorem program_size {d s : ℕ} (narrow : Narrow m p)
   rw [resolve_nil] at addr
   apply listBudget_bound small
   rintro ⟨a,i,j⟩ h
-  have size := mask_size (narrow l hl (a,i,j) h)
+  have size : csize a ≤ listBudget m 5 := mask_size (narrow l hl (a,i,j) h)
   obtain ⟨hi,hj⟩ := addr (i,j) (List.mem_map.mpr ⟨(a,i,j),h,rfl⟩)
   change i ≤ (strip [] p).length + 1 at hi
   change j ≤ (strip [] p).length + 1 at hj

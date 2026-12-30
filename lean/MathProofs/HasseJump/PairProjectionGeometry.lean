@@ -49,6 +49,6 @@ theorem project_stars (sym : ∀ x y, G x y → G y x)
     else if u.1 = z then 3 else 5) + (if u.2 then 0 else 1 : ℕ)
   exfalso
   apply no_five sym forest four (pair x a.1) (cross a) rev (cross c) (pair w c.2.1) key <;>
-    simp [key,(diff a).symm,diff b,(diff c).symm,xz.symm,yw.symm,wx]
+    simp [key,(diff a).symm,diff b,(diff c).symm,Ne.symm xz,Ne.symm yw,wx]
 
 end HasseJump.PairProjection

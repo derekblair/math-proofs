@@ -58,13 +58,13 @@ theorem paired_spec (j : ℕ) : paired G ≤ j ↔ 0 < j ∧ Plan G j j univ := 
 theorem paired_le : paired G ≤ max 1 (single G + single G) := by
   have h := (single_spec G _).mp le_rfl
   have le := le_max_right 1 (single G + single G)
-  exact (paired_spec G _).mpr ⟨le_max_left _ _,h.mono ((Nat.le_add_right _ _).trans le) le⟩
+  exact (paired_spec G _).mpr ⟨lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _),h.mono ((Nat.le_add_right _ _).trans le) le⟩
 
 theorem paired_size : paired G ≤ max 1 (Fintype.card V) := by
   have le : (univ : Finset V).card ≤ max 1 (Fintype.card V) := by
     rw [card_univ]
     exact le_max_right _ _
-  exact (paired_spec G _).mpr ⟨le_max_left _ _,(trivial_plan G univ).mono le le⟩
+  exact (paired_spec G _).mpr ⟨lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _),(trivial_plan G univ).mono le le⟩
 
 variable {G} {d : Bool}
 

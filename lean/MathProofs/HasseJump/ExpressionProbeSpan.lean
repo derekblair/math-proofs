@@ -41,7 +41,7 @@ theorem FreeFamily.sub (h : FreeFamily G B) (sub : A ⊆ B) : FreeFamily G A := 
 theorem FreeFamily.insert (h : FreeFamily G B) (out : ¬ Spanned G B p) :
     FreeFamily G (insert p B) := by
   have li : LinearIndepOn (ZMod 2) (pairVector G) ↑B := h
-  change LinearIndepOn (ZMod 2) (pairVector G) (↑(insert p B) : Set (V × Bool))
+  change LinearIndepOn (ZMod 2) (pairVector G) (↑(Insert.insert p B) : Set (V × Bool))
   rw [coe_insert]
   exact li.insert out
 
@@ -64,8 +64,8 @@ theorem FreeFamily.restrict (h : FreeFamily G B) (s : Spanned G B p) (sub : A �
         ⟨mem_powerset.mpr ((erase_subset _ _).trans cb),keep,shorter⟩)
       have := card_erase_add_one hq
       omega
-    have exchange : Spanned G (insert p (C.erase q)) q := by
-      have expanded : Spanned G (insert q (C.erase q)) p := by rwa [insert_erase hq]
+    have exchange : Spanned G (Insert.insert p (C.erase q)) q := by
+      have expanded : Spanned G (Insert.insert q (C.erase q)) p := by rwa [insert_erase hq]
       unfold Spanned at expanded needed ⊢
       rw [coe_insert,Set.image_insert_eq] at expanded ⊢
       exact mem_span_insert_exchange expanded needed

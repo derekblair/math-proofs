@@ -66,8 +66,10 @@ theorem calls_fpt : FPTComputable M problem calls := by
   refine ⟨t,run,fun k => c * (2^k + 1)^e,e,fun x => ?_⟩
   change _ ≤ c * (2^x.1 + 1)^e * (csize x + 1)^e
   rw [mul_assoc,← mul_pow]
-  exact (h x).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left
-    (by unfold budget; nlinarith) e))
+  have bound (a b : ℕ) : a + b + 1 ≤ (b + 1) * (a + 1) := by
+    rw [Nat.add_mul,one_mul,Nat.mul_add,Nat.mul_one]
+    omega
+  exact (h x).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (bound _ _) e))
 
 end Batch
 end HasseJump.AnchorOrder

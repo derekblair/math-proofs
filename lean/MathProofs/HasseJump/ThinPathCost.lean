@@ -24,8 +24,13 @@ theorem pts_stops : PTS M stops :=
     (PTS.range' (pts_target.comp pts_N))
     (pts_stop (pts_up Grid.pts_raw) (pts_up (pts_build.comp SixCycle.pts_raw)) PTS.snd)
 
+private theorem pts_emit {A : Type} [Code A] {n : A → ℕ} {lo hi : A → List ℕ}
+    (size : PTS M n) (start : PTS M lo) (stop : PTS M hi) :
+    PTS M fun a => PathBags.emit (n a) (lo a) (hi a) :=
+  (size.pair (start.pair stop)).comp PathBags.pts_emit
+
 theorem pts_bags : PTS M bags :=
-  ((pts_target.comp pts_N).pair (pts_times.pair pts_stops)).comp PathBags.pts_emit
+  pts_emit (n := fun x : Grid => x.build.target.N) (pts_target.comp pts_N) pts_times pts_stops
 
 theorem pts_plain : PTS M fun x : Grid => x.build.reduce :=
   pts_build.comp SixCycle.pts_reduce

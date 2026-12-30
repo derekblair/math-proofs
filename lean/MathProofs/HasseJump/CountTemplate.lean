@@ -7,7 +7,9 @@ no arcs, so all their products and the negation lines are unconditional.
 -/
 
 namespace HasseJump.CountProgram.Guarded
-open Builder Sheets SignedBags Frontier.Schedule HasseTreedepth Param
+open Builder Sheets SignedBags Frontier.Schedule
+open HasseTreedepth hiding rank
+open HasseTreedepth.Param
 open Binary (Word pairs value)
 
 abbrev Template := ℕ × Mask × Program × Flags

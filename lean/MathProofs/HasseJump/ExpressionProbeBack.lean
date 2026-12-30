@@ -59,8 +59,9 @@ theorem advance_path (h : Matching G W U B)
   obtain ⟨ok,size,miss⟩ := prev.valid.replace (p := p) (q := q) free prev.vacancy (prev.keep q hq fresh) opt new
   refine ⟨ok,size.trans prev.size,miss,?_,?_,?_⟩
   · intro r hr
-    rcases mem_insert.mp hr with rfl | m
-    · exact stop p hp
+    rcases mem_insert.mp hr with e | m
+    · subst r
+      exact stop p hp
     · exact prev.span r (mem_erase.mp m).2
   · intro a ha outside
     have ne : a ≠ q := fun e => outside (e.symm ▸ reach)
@@ -68,8 +69,9 @@ theorem advance_path (h : Matching G W U B)
   · intro a ha optional outside r hr
     have earlier : a.1 ∉ layer G W U B j := fun m => outside (layer_mono m)
     obtain ⟨ne,inNew⟩ := mem_erase.mp hr
-    rcases mem_insert.mp inNew with rfl | m
-    · by_contra bad
+    rcases mem_insert.mp inNew with e | m
+    · subst r
+      by_contra bad
       exact outside (step_iff.mpr (.inr ⟨mem_sdiff.mpr ⟨h.inside _ ha,optional⟩,
         p,hp,a,ha,rfl,bad⟩))
     · exact prev.puncture a ha optional earlier r (mem_erase.mpr ⟨ne,(mem_erase.mp m).2⟩)

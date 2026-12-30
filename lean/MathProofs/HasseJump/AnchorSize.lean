@@ -90,9 +90,9 @@ theorem prefix_size (w : Request) (big : w.2.2.1 + 1 + mass w.2.2.2 ≤ w.2.1) (
     omega
   | succ n ih =>
     have := beta_le_mass w.2.2.2 (n+1)
-    have mono := beta_mono w.2.2.2 (Nat.le_succ n)
+    have mono := beta_mono w.2.2.2 (show n ≤ n+1 from Nat.le_succ n)
     rw [sum_next,padding,decide_eq_false (Nat.succ_ne_zero n),Bool.cond_false,
-      Nat.add_sub_cancel,Nat.add_mul,one_mul]
+      Nat.add_sub_cancel,Nat.add_mul,one_mul,Nat.sub_sub]
     omega
 
 theorem exact_size (w : Request) (k : 0 < w.1) (pos : ∀ e ∈ w.2.2.2, 0 < e.2.2)

@@ -26,7 +26,7 @@ theorem Matching.tight (h : Matching G W U B) (wa : W ⊆ A) (au : A ⊆ U)
   have outside (p : V × Bool) (hp : p ∈ D) : p.1 ∉ A := by
     obtain ⟨chosen,absent⟩ := mem_sdiff.mp hp
     exact fun m => absent (mem_inter.mpr ⟨chosen,mem_product.mpr ⟨m,mem_univ _⟩⟩)
-  have inj : Set.InjOn Prod.fst ↑D := by
+  have inj : Set.InjOn Prod.fst (D : Set (V × Bool)) := by
     intro p hp q hq eq
     exact h.unique p (mem_sdiff.mp hp).1 q (mem_sdiff.mp hq).1
       (fun hw => outside p hp (wa hw)) eq

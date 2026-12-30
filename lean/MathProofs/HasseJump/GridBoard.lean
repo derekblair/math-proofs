@@ -69,7 +69,8 @@ theorem same (p : Board P) (i : Fin k) : p.val.2 (row i) = p.val.1 (col i) :=
   diag i _ _ (cross P p i i)
 
 def readRows (p : Board P) (h : ∀ i x y, P i i x y → x = y) : Line P :=
-  ⟨fun i => p.val.2 (row i),fun i j => by rw [same P h p j]; exact cross P p i j⟩
+  ⟨fun i => p.val.2 (row i),fun i j => by
+    simpa only [← same P h p j] using cross P p i j⟩
 
 def boardEquiv (h : ∀ i x y, P i i x y → x = y) : Line P ≃ Board P where
   toFun := fill P

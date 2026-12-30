@@ -42,7 +42,7 @@ theorem reached_iff (x y : Fin P.code.N) :
     funext a b
     apply propext
     simp only [link,step,Bool.or_eq_true,Bool.and_eq_true,Bool.not_eq_true',
-      Bool.eq_false_iff,decide_eq_true_eq,Fin.val_inj,names_mem,entry_coverRows,
+      Bool.eq_false_iff,ne_eq,decide_eq_true_eq,Fin.val_inj,names_mem,entry_coverRows,
       coversB_eq_true,HasseAdj]
   rw [reached,List.mem_filter,List.mem_range,and_iff_right y.isLt]
   change (StrictPath.matrix (step P (names P B)) P.code.N).rel x y ↔ _

@@ -80,7 +80,9 @@ theorem hits_iff (A : Finset (Fin P.code.N)) :
       · exact ⟨y.val,by simp,(names P A y).mpr h⟩
       · exact ⟨z.val,by simp,(names P A z).mpr h⟩
       · exact ⟨w.val,by simp,(names P A w).mpr h⟩
-  rw [fits_iff]
+  have characterize := fits_iff P A
+  dsimp only at characterize
+  rw [characterize]
   constructor
   · intro h
     have hit (x y z w) (b : Bad P x y z w) := (meets x y z w).mp

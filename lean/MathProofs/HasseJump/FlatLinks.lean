@@ -40,7 +40,7 @@ theorem colors (t : Term V K) (x : V) : (direct D t).color x = t.color x := by
   induction t <;> simp_all only [direct,color,support]
 
 theorem separated (t : Term V K) : Separated (direct D t) ↔ Separated t := by
-  induction t <;> simp_all only [direct,Separated,Apart,support,colors]
+  induction t <;> simp_all only [direct,Separated,Search.Cuts.Apart,support,colors]
 
 theorem undirected (t : Term V K) (x y : V) :
     (direct D t).edge false x y ↔ t.edge false x y := by
