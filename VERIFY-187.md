@@ -477,6 +477,17 @@ All nine package revisions matched the manifest. We checked the
 source digests against successful compiler logs and scanned the
 sources for `sorry`, `admit` and `native_decide` with no matches.
 
+**VERIFIED within this scope.** All 222 modules have fresh build
+logs on bakkie. We first compiled nine additional modules against
+the 213 dependency objects from tranche 95 after checking the source
+hashes. The same serial queue rebuilt all 213 dependencies from
+source into an empty directory. Every object was byte-identical to
+the one used for the new proofs. Several compiler shells exited with
+status 143. We resumed at the incomplete module, checking source
+digests and successful logs before counting any result. The two
+drivers below also compiled afresh. The output digests exclude
+compiler command lines and exit status markers.
+
 The combined audit counts 222 modules, 11,377 stored entries,
 11,358 declarations and 7,076 theorem entries. All 104 requested
 axiom reports matched. The combined union contains only `propext`,

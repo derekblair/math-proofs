@@ -27,8 +27,8 @@ theorem buildPair_visits {P P' Q Q' X Y : K} (h : [P,P',Q,Q',X,Y].Nodup)
   let S := fun j : ℕ => s[P ↦ unary (n-j)][P' ↦ unary j]
     [X ↦ lastColumns n n A j][Y ↦ lastColumns n n B j]
   have outer := Grid.times_loop_exact (I := P) (I' := P') (p := times Q Q' entry)
-    (by assumption) n S (columnTicks n f) (fun _ _ => by simp [S,*])
-    (fun _ _ => by simp [S,*]) ?_
+    (by assumption) n S (columnTicks n f) (fun _ _ => by simp [S, *])
+    (fun _ _ => by simp [S, *]) ?_
   · have zero (f : ℕ → ℕ → List Bool) : lastColumns n n f 0 = [] := rfl
     have done (f : ℕ → ℕ → List Bool) : lastColumns n n f n = table n n f := by
       rw [table_eq]
@@ -53,10 +53,11 @@ theorem buildPair_visits {P P' Q Q' X Y : K} (h : [P,P',Q,Q',X,Y].Nodup)
       rw [eq,lastColumns_succ n n f hj]
     have e1 : n-(j+1) = col := by unfold col; omega
     have inner := Grid.times_loop_exact (I := Q) (I' := Q') (p := entry) (by assumption)
-      n T (f j) (fun _ _ => by simp [T,*]) (fun _ _ => by simp [T,*]) ?_
+      n T (f j) (fun _ _ => by simp [T, *]) (fun _ _ => by simp [T, *]) ?_
     · refine changeEnds inner ?_ ?_
       · funext k
         simp only [S,T,zero]
+        unfold col
         chain_at k [P,P',Q,Q',X,Y]
       · funext k
         simp only [S,T,done,e1]
@@ -70,9 +71,11 @@ theorem buildPair_visits {P P' Q Q' X Y : K} (h : [P,P',Q,Q',X,Y].Nodup)
       refine changeEnds (emit j hj i hi) ?_ ?_
       · funext k
         simp only [T]
+        unfold suffix col
         chain_at k [P,P',Q,Q',X,Y]
       · funext k
         simp only [T,push,e2]
+        unfold suffix col
         chain_at k [P,P',Q,Q',X,Y]
 
 theorem buildPair_exact {P P' Q Q' X Y : K} (h : [P,P',Q,Q',X,Y].Nodup)
