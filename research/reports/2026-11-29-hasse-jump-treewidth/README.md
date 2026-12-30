@@ -1200,11 +1200,12 @@ In the incidence order of the Fano plane with two extra maximal neighbours of on
 
 ## Tranche 86 replays
 
-Run both Python checks in this directory with assertions enabled.
+Run the three Python checks in this directory with assertions enabled.
 
 ```bash
 python3 -B jump_core_rank_replay.py
 python3 -B jump_core_pruning_replay.py
+python3 -B jump_core_grid_replay.py
 ```
 
 ### Completing cuts with a rank bound
@@ -1233,3 +1234,11 @@ On a path, prescribing the four bits $1100$ across an interior prefix boundary f
 On all 4,474 labelled orders through five names and 4,824 naturally numbered orders on six, the greedy and induced-subgraph tests agreed across 18,596 readings and 877,002 nonempty subset checks. The two readings accepted the same orders. Reinsertion gave 16,816 completed tapes and 91,878 intermediate tapes checked against the induced graphs. Each completed tape used at most three colours and at most $5n+1$ instructions.
 
 The pentagon stopped in both readings. For two diamonds sharing a middle vertex, all 5,040 numberings accepted only in the undirected reading. Half-graphs passed in both readings under all permutations on four and six names and 24 seeded permutations each on 8, 16, 32 and 64 names, giving 1,680 completed tapes. The pruning check supplies an upper bound on success. A stuck remainder does not rule out three colours. These finite replays do not establish a time bound for unrestricted discovery.
+
+### Testing the grid example
+
+[The grid replay](jump_core_grid_replay.py) orients a square grid with a path at one corner from one bipartition class to the other. A balanced cut contains between one third and two thirds of the grid vertices, irrespective of the path. The replay chooses nonconsecutive mixed rows or columns and checks the identity submatrix formed by one crossing edge in each chosen line. It also computes the full binary rank independently.
+
+For grid side lengths three and four with zero, one or two new path vertices, the exhaustive check covers 365,302 balanced sides. The construction used rows 363,538 times and columns 1,764 times. The replay samples another 24 sides for grid and path sizes $(3,128)$, $(7,31)$ and $(13,8)$. All nine orders had distinct profiles and connected cover graphs of maximum degree at most four. The tapes using at most $m^2+3$ colours for side length $m$ passed in both readings.
+
+On the three smallest grids, 16,928 trace trials checked 348,126 constructed sides. For $|T|\le\ell\le3$ and $0\le s\le3$, adding any $s$ unmarked names to the specified positive set gave a side of rank at most $\ell+s$. The asymptotic obstruction to fixed-size hints is a written argument in the [paper](../../../preprints/hasse-jump-treewidth/paper.pdf). These finite examples test its ingredients.
