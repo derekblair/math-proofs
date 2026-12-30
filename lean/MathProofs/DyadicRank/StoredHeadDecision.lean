@@ -46,7 +46,7 @@ theorem decideBody_eq (p : ℕ) (hm : m ≤ n) (ht : t ≤ n) (hi : span k i ≤
     let w := precision n p D
     decideBody w p m t k i =
       (k+i,decide (m+t < (span k i)^(p/2)),decisionFee w p) := by
-  let w := precision n p D
+  intro w
   have hb : n+n+D < 2^w := precision_fit _ _ _
   have hs : k+i+i+1 ≤ D := hi
   have hp : (span k i)^(p/2) < 2^w := power_fit hi
@@ -56,5 +56,6 @@ theorem decideBody_eq (p : ℕ) (hm : m ≤ n) (ht : t ≤ n) (hi : span k i ≤
     Nat.add_zero,Bits.adc_spec w (k+i) i 1 (by omega) (by omega) (by decide),
     Bits.adc_spec w m t 0 (by omega) (by omega) (by decide),
     hr,TileController.below_spec w (m+t) _ (by omega) hp,decisionFee]
+  rfl
 
 end DyadicRank.StoredHead

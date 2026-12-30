@@ -44,7 +44,7 @@ theorem balance (N : Input n) (p : ℕ) :
   have hi := h.data.balance (cursorWidth n)
   rw [directory_length,hc.count] at hh
   rw [contents_eq hc] at hi
-  refine Eq.trans ?_ ((congrArg₂ Nat.add hh hi).trans ?_)
+  refine Eq.trans ?_ ((congrArg₂ (fun x y : ℕ => x+y) hh hi).trans ?_)
   · simp only [surcharge,fee,headBits,headWidth,dataWidth]
     ring
   · simp only [headBits,headWidth,dataWidth]

@@ -63,6 +63,7 @@ theorem jointWrite_eq (N : Input n) (M : ℕ) (w : Rows n p) (old : InitialBank 
     cases prefer N <;> rfl
   dsimp only [jointWrite]
   unfold prefer at he
-  rw [he] <;> rfl
+  rw [he]
+  rfl
 
 end DyadicRank.MomentTwin

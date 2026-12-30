@@ -50,7 +50,7 @@ private theorem paint_spec (v : Bool) (z : Word D) (fuel : ℕ) (i : Word D) (a 
         by_cases e : j = i.val
         · subst j
           rw [ht.outside i.val (by omega)]
-          simp [Array.getElem?_setIfInBounds,hi]
+          simp [hi]
         exact ht.inside j (by omega) hr
       · intro j hj'
         rw [ht.outside j (by omega),Array.getElem?_setIfInBounds,ite_eq_left hi]

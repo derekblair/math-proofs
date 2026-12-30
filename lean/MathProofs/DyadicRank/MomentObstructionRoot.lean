@@ -25,7 +25,7 @@ theorem member_length {s : Finset V} {x : V} (hx : x ∈ s) (f : V → Tape.Form
   rw [size_gather]
   calc
     _ ≤ (f x).size + 1 := Nat.le_succ _
-    _ ≤ ∑ y ∈ s, ((f y).size + 1) := single_le_sum (fun _ _ => Nat.zero_le _) hx
+    _ ≤ ∑ y ∈ s, ((f y).size + 1) := single_le_sum (f := fun y => (f y).size + 1) (fun _ _ => Nat.zero_le _) hx
     _ ≤ _ := Nat.le_add_left _ _
 
 variable [DecidableEq V]
@@ -39,8 +39,8 @@ theorem full_slates (N : V → List V) (s t : Finset V) {B C : Finset I}
     (hb : B ≠ ∅) (hc : C ≠ ∅) (hu : B ∪ C = univ) :
     (slates N s t B C).card = (alphabet N s t).card ^ Fintype.card I := by
   rw [slates,card_image_of_injective]
-  · simp only [card_univ,Fintype.card_fun,Fintype.card_coe,colors,ite_eq_right (not_or.mpr ⟨hb,hc⟩),
-      alphabet,MomentTrace.rows]
+  · rw [card_univ,Fintype.card_fun,Fintype.card_coe,colors,ite_eq_right (not_or.mpr ⟨hb,hc⟩)]
+    rfl
   · intro a b he
     funext i
     have hi : i ∈ B ∪ C := by rw [hu]; exact mem_univ _

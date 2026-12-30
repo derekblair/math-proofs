@@ -34,7 +34,7 @@ theorem complete_volume (hn : 0 < n) : (canonical (closed n)).volume ≤ n+1 := 
       exact mem_singleton_self _
     exact (card_le_card hs).trans_eq (card_singleton a)
   have hb : C.volume ≤ (1*1)*(n+1) := Nat.mul_le_mul_right _ (Nat.mul_le_mul he he)
-  exact (canonical_min hv).trans (hb.trans_eq (by rw [Nat.one_mul,Nat.one_mul]))
+  exact (canonical_min hv).trans (hb.trans_eq (by rw [Nat.one_mul]))
 
 theorem complete_window (M : ℕ) (w : Rows n p) (hr : 1 ≤ r) :
     units (complete n) (fun _ => true) M w ≤ window n (Arena.entries (complete n)) r p := by

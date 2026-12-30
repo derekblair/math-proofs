@@ -22,7 +22,10 @@ theorem orbitProfile_spec (A α : ℕ) (o : Order (Fin n)) (N : Input n)
   · obtain ⟨hv,hu⟩ := orbitPass_spec α M N w e
     obtain ⟨he,hc⟩ := runPins_fast A α o N hr hr' hn M w hm hw hp
       (orbitPins (pinDegrees N) M w (orbitKey N w e)) old
-    simp only [orbitProfile,orbitSurvey_eq,ite_eq_left hg,hv,(keyPass_spec M w).2.2,he]
+    dsimp only [orbitProfile]
+    rw [orbitSurvey_eq,ite_eq_left hg]
+    dsimp only
+    rw [hv,(keyPass_spec M w).2.2,he]
     have hb := Nat.add_le_add_right (Nat.add_le_add ha (testColumns_le hw)) (keyFee n p)
     exact ⟨restoreOrbit_eq hw (orbitKey_spec N w e) hg,
       Nat.add_le_add ((Nat.add_le_add hb hc).trans (orbitJoint_le A α r N e hw hp hg hz)) hu⟩
