@@ -37,26 +37,6 @@ theorem select_gates (width n k : ℕ) (x : BitVec n) (f : BitVec n → Block α
 def stripe (b d w : ℕ) := branches b * rowBits b d w
 def bankBits (b d w : ℕ) := 2 + 2^stateBits b * (2^stateBits b * stripe b d w)
 
-def fetch (z : Bank b d w) (i j : Address b) : Block (Batch b d w) :=
-  select (stripe b d w) (stateBits b) i fun u =>
-    select (stripe b d w) (stateBits b) j fun v => ⟨z.rows u v,0⟩
-
-theorem fetch_bits (z : Bank b d w) (i j : Address b) :
-    (fetch z i j).bits = z.rows i j := by simp only [fetch, select_bits]
-
-theorem fetch_le (z : Bank b d w) (i j : Address b) :
-    (fetch z i j).gates ≤ 4 * bankBits b d w := by
-  let s := stripe b d w
-  let f := fun u : Address b => select s (stateBits b) j fun v => Block.mk (z.rows u v) 0
-  have pay (u : Address b) : (f u).gates + 4*s = 2^stateBits b * (4*s) :=
-    select_gates s _ _ j _ (fun _ => Nat.zero_add _)
-  have h : (fetch z i j).gates + 4*s = 2^stateBits b * (2^stateBits b * (4*s)) :=
-    select_gates _ _ _ i f pay
-  unfold bankBits
-  rw [show 4 * (2 + 2^stateBits b * (2^stateBits b * stripe b d w)) =
-      8 + 2^stateBits b * (2^stateBits b * (4*s)) by unfold s; ring]
-  omega
-
 /-- Occupied slots carry the fixed fields of Item. Padding records
 the length without a separate counter, including the full case. -/
 def padded (n : ℕ) (xs : List α) : Fin n → Option α := fun i => xs[i.val]?
@@ -87,6 +67,26 @@ theorem image_inj {z y : Bank b d w} (hz : Short z) (hy : Short y)
     exact padded_inj (hz i j) (hy i j) (congrFun (congrFun (congrArg Prod.snd h) i) j)
   subst g
   cases a <;> cases c <;> simp_all [image]
+
+def fetch (z : Image b d w) (i j : Address b) : Block (List (Option (Item b d w))) :=
+  select (stripe b d w) (stateBits b) i fun u =>
+    select (stripe b d w) (stateBits b) j fun v => ⟨List.ofFn (z.2 u v),0⟩
+
+theorem fetch_bits (z : Image b d w) (i j : Address b) :
+    (fetch z i j).bits = List.ofFn (z.2 i j) := by simp only [fetch, select_bits]
+
+theorem fetch_le (z : Image b d w) (i j : Address b) :
+    (fetch z i j).gates ≤ 4 * bankBits b d w := by
+  let s := stripe b d w
+  let f := fun u : Address b => select s (stateBits b) j fun v => Block.mk (List.ofFn (z.2 u v)) 0
+  have pay (u : Address b) : (f u).gates + 4*s = 2^stateBits b * (4*s) :=
+    select_gates s _ _ j _ (fun _ => Nat.zero_add _)
+  have h : (fetch z i j).gates + 4*s = 2^stateBits b * (2^stateBits b * (4*s)) :=
+    select_gates _ _ _ i f pay
+  unfold bankBits
+  rw [show 4 * (2 + 2^stateBits b * (2^stateBits b * stripe b d w)) =
+      8 + 2^stateBits b * (2^stateBits b * (4*s)) by unfold s; ring]
+  omega
 
 end URMForestLift.Reduction.Summary.Bits.Program.Post.Binary
 
