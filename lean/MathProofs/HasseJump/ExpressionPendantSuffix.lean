@@ -1,6 +1,6 @@
 import MathProofs.HasseJump.ExpressionPendantPiece
 
-/-! # All suffixes admit the three-colour construction -/
+/-! # A three-colour construction for every suffix -/
 
 namespace HasseJump.Clique.Search.Pendant
 open Term Finset Exterior HasseTreedepth Param

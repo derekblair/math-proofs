@@ -33,11 +33,12 @@ theorem corner_ray (f : ((Fin m × Fin m) ⊕ Fin n) ≃ Fin p.code.N)
       | zero => rfl
       | succ j =>
         rw [zero,step ⟨j,hj⟩] at e
+        unfold a at e
         cases f.injective e
     | succ i =>
       rw [step ⟨i,hi⟩] at e
       cases j with
-      | zero => rw [zero] at e; cases f.injective e
+      | zero => rw [zero] at e; unfold a at e; cases f.injective e
       | succ j =>
         rw [step ⟨j,hj⟩] at e
         exact congrArg Nat.succ (congrArg Fin.val (Sum.inr.inj (f.injective e)))
@@ -63,6 +64,7 @@ theorem corner_ray (f : ((Fin m × Fin m) ⊕ Fin n) ≃ Fin p.code.N)
   · cases i with
     | zero =>
       rw [zero] at e
+      unfold a at e
       obtain rfl := f.injective e
       exact ⟨rfl,rfl,rfl⟩
     | succ j =>
@@ -112,7 +114,8 @@ theorem no_directory (d : Bool) :
   have big : Grid.cutoff c j 0 ≤ p.code.N := by rw [size]; exact Nat.le_add_left _ _
   have many := Grid.choose_large big
   rw [Nat.sub_zero] at many
-  have more := many.trans_le (Grid.mass_large (p := p) (width d p) (by unfold h at lo; omega))
+  have more := many.trans_le
+    (Grid.mass_large (p := p) (s := j+1) (width d p) (by unfold h at lo; omega))
   exact more.not_ge ((bound p ⟨h,high,n,f,adj⟩).trans
     (Nat.mul_le_mul_right _ (Param.le_sup g hi)))
 

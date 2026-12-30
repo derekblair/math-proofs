@@ -1,8 +1,8 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Tranche 87 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 88 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 87 · PARTIAL.** The [177-page paper](paper.pdf) and [Lean proofs](../../lean/docs/hasse-jump.md#tranche-87) establish the grid obstruction in both readings. The [new reduction](#tranche-87) needs hints on one layer of an optimum. It also explains why no fixed limit on hint length suffices. Unrestricted exact FPT discovery and unconditional simultaneous minimum-width recovery remain open. See the [checks](../../VERIFY-196.md#tranche-87-checks). Earlier entries describe their respective checkpoints.
+**Tranche 88 · PARTIAL.** The [181-page paper](paper.pdf) gives [written proofs](#tranche-88) of exact palette discovery for varying grids with a path at a corner and a reduction of simultaneous optimum recovery to tests between consecutive widths. Both general problems remain open here. The [23 new Lean modules](../../lean/docs/hasse-jump.md#tranche-88) are **unverified**. See the [checks](../../VERIFY-196.md#tranche-88-checks). Earlier entries describe their own checkpoints and section numbers.
 
 A bump is a consecutive comparable pair in a linear extension. A jump is a consecutive incomparable pair. With Hasse treewidth as parameter, the paper gives an FPT algorithm for finding a minimum-jump list and proves W[1]-hardness for counting optimal lists. The distinction holds even when the optimal bumps in the counting construction are uniquely determined.
 
@@ -31,7 +31,7 @@ The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and p
 
 Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
 
-The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-87) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
+The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-88) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
 
 ## Lean statement
 
@@ -68,8 +68,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 87) | `fd7d75b6e4698b8d58a466e2a9a9303b319db6c7fce0eab46d019801785f91e0` |
-| [paper.pdf](paper.pdf) (tranche 87) | `314d8147ca2d13b0391c37afdaaf8a302d8a4cb506d7a8bb547141ecb110b5ce` |
+| [paper.tex](paper.tex) (tranche 88) | `4acb5bc3351ac1b44d7cf0dd3f0d3c6189b7426416ccb4dfbcdc6f5ca47db152` |
+| [paper.pdf](paper.pdf) (tranche 88) | `87e61db95144f0c7d0600e2c221bbae823fcb7e604813c7a43a4f10e7ae647a5` |
 
 ## Citation
 
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 30 December 2026, tranche 87, math-proofs PR \#196},
+  note = {Preprint, 30 December 2026, tranche 88, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -720,3 +720,15 @@ Sections 11.85–11.88 concern finding a smallest palette for the directed or un
 - **How much information suffices.** For fixed $r$, [one phase](../../lean/MathProofs/HasseJump/ExpressionCoreGridSparse.lean) of the forks with two nonempty children suffices. Its supports can be chosen to number at most $\lfloor\max(0,n-1)/(r+1)\rfloor$. Only hard supports exceeding the second allowance need help. Even this task can require [arbitrarily long traces](../../lean/MathProofs/HasseJump/ExpressionCoreGridLong.lean) as the grid size varies. The existence of an FPT generator for these traces remains open.
 
 The [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-87-replays) test the palette construction, completion counts, phase selection and union rounds.
+
+## Tranche 88
+
+**Exact palettes on varying grids.** Sections 11.90–11.91 give an FPT algorithm for a square of side $6h$ with $h\ge3$ and an arbitrary path at a corner. Both lengths can vary. The algorithm gets just the numbered order and works for either reading of its covers. This is the family where the [earlier obstruction](#tranche-87) applies. Even here, listing every side of rank at most the minimum palette would exceed the FPT bound on the tree machine.
+
+Theorem 11.154 explains why a shorter list suffices. A pendant path can be shortened to four edges at every palette. At the last link acting on the four edges, one of two well-separated vertices has a colour untouched by this and all later links. Restoring the path from its tip uses this colour and makes each nonsingleton support meet the restored part in a suffix. The search tries prefixes of the greedy leaf deletion order. At most $36k^2+4$ names are left outside the required prefix on the grids, where $k$ is the minimum palette. The output attains $k$ without a claim about shortest length.
+
+Corollary 11.155 gives a separate polynomial reduction to orders with no pendant path of five edges. It uses successive single-vertex deletions and restores the tape in reverse order. This implementation argument is written only. The [drafts](../../lean/docs/hasse-jump.md#tranche-88) cover structural shortening on the original cover matrix and direct search using the leaf order.
+
+**Recovering both optima.** Theorem 11.49 in Section 11.18 reduces simultaneous recovery to deciding whether one more vertex increases the width. Only canonical incidence orders of prefixes of height-at-most-two inputs are needed. Small budgets and two tests on the retained sets remove further cases. The remaining promise asks which of two consecutive widths is correct. The equivalence does not supply a general FPT decision procedure.
+
+The [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-88-replays) test path replacement, support enumeration and the prefix scan. The last completed full Lean audit is [tranche 87](../../VERIFY-196.md#tranche-87-checks).

@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 30 December 2026 \quad (math-proofs PR \#196, tranche 87)}
+\date{Preprint, 30 December 2026 \quad (math-proofs PR \#196, tranche 88)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -64,7 +64,9 @@ list in $2^{O((w+1)\log(w+2))}\operatorname{poly}(n)$ time at
 Hasse treewidth $w$. We distinguish finding this list from returning
 a decomposition of \emph{minimum} width. For the latter we give a
 reduction to width decisions on height-two orders, charging failed
-queries as well as successful ones.
+queries as well as successful ones. For FPT recovery it suffices
+to distinguish two consecutive widths on a restricted family of
+incidence orders.
 
 We also study deletion to small forests, signed weights and
 expressions for the cover graph. Counts of feasible bump sets can
@@ -77,7 +79,10 @@ on connected orders that survive explicit tests. We give a
 search bound in terms of the number of low-rank cuts. A single
 layer of forks suffices for the reduction. On grids with a path
 at one corner, even this layer can require arbitrarily long
-membership traces.
+membership traces. Nevertheless we give an exact FPT algorithm
+for these grids as the side length and path length vary.
+A pendant path can be shortened to four edges while preserving
+the minimum palette.
 \end{abstract}
 
 \section{Introduction}
@@ -107,7 +112,7 @@ in the original research note.
 For tranche 87 we compiled twenty new modules with Lean 4.35.0
 and checked 94 public names in
 Sections~\ref{sec:trace-grid}--\ref{sec:grid-sparse}.
-The full audit covers 26,297 declaration entries across 1,199
+The tranche 87 audit covered 26,297 declaration entries across 1,199
 project modules. Its only axioms are \lean{propext},
 \lean{Classical.choice} and \lean{Quot.sound}. Kernel replay
 from the external imports covered the library and audit,
@@ -117,7 +122,10 @@ counting audit has 217 local imports, 30 imports from PR~\#194 at
 audits and all their project inputs are unchanged from the fresh
 kernel replays in tranche 84. The checks certify the formal
 statements, including their hypotheses. Written arguments and
-finite experiments have separate status. Section~\ref{sec:open}
+finite experiments have separate status. The new results in
+Sections~\ref{sec:growth}, \ref{sec:pendant} and
+\ref{sec:pendant-search} are written proofs with uncompiled
+Lean drafts. They are outside that audit. Section~\ref{sec:open}
 summarizes the remaining questions.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
@@ -2728,6 +2736,105 @@ into the parameter factor. Both verdict bits are true. The width
 equals $w$, and the exact tape has $2n+1$ records
 (\lean{Writer.decision}, \lean{Writer.from\_decision}).
 \end{proof}
+
+\subsection{When does one more vertex raise the width? (tranche 88)}
+\label{sec:growth}
+
+We narrow the decision problem in Corollary~\ref{cor:budget-decision}.
+For a numbered order $P$ of height at most two on $s$ vertices,
+keep all $s$ names and just the Hasse edges with both ends numbered
+below $r$. Write $G_r$ for this graph, and $Z_r$ for the canonical
+incidence order of Section~\ref{sec:width-decisions} on $s+s^2$ names
+for its symmetric matrix. Set
+\[
+    b_r=\max\{2,\tw(Z_r)\}=\max\{2,\tw(G_r)\},
+\]
+where width of an order refers to its undirected Hasse graph.
+The equality follows from equivalence of the threshold tests at
+every budget at least two. Only $i$ and $Z$ are given in a question
+$(i,Z)=(b_r,Z_{r+1})$. Neither $P$ nor $r$ is encoded. The question
+is whether $\tw(Z)\le i$. Use $N=|Z|$ and the retained population
+$a_i$ of Section~\ref{sec:atom-width} computed on $Z$ at cutoff $i$.
+
+\begin{theorem}[consecutive widths]\label{thm:growth}
+For every fixed $K\ge0$ the following assertions are equivalent
+in the cost model.
+\begin{enumerate}
+\item In FPT time in Hasse treewidth, return a checked simultaneous
+report as in Theorem~\ref{thm:width-machine}, attaining both minima
+and using $2n+1$ decomposition records.
+\item Decide Hasse treewidth at most $k$ on orders of height at most
+two in FPT time in the trial budget $k$.
+\item Answer the above questions in FPT time in $i$, restricted to
+\[
+  i\ge K+3,\qquad
+  a_i+2>(i+6)^{K+3},\qquad
+  (a_i+2)^{i+1}>(N+2)^{K+3}.
+\]
+\end{enumerate}
+In the last item $i$ is the true preceding width and the new width
+belongs to $\{i,i+1\}$. No cost bound outside the promise is required.
+\end{theorem}
+
+\begin{proof}
+The second item implies the first by Corollary~\ref{cor:budget-decision}.
+For the reverse route through the last item observe that
+$b_0=2$ and $b_r\le b_{r+1}\le b_r+1$. Indeed the new edges are all
+incident to vertex $r$. In a decomposition for $G_r$, put $r$ in
+every bag. This covers the added edges and keeps all occurrence
+sets connected. If the prefix already includes the whole graph
+there is no change. The incidence equivalence gives the assertion
+for $Z_r$. Thus at $i\ge3$ the floor of two has no effect on either
+width. From the first item, run the joint solver on $Z$ and compare
+its measured width with $i$. The true parameter is at most $i+1$
+even on negative answers. The input length and the size of the
+checked report are polynomial in the question size.
+
+Suppose now that we have the last algorithm. First extend it to
+all consecutive questions with the floor of two. If any displayed
+inequality fails, use the guarded algorithm of
+Theorem~\ref{thm:atom-width} with the two indices $K+2,K+2$,
+and compare its reported width with $i$. On negative questions
+every feasible report exceeds $i$. On positive questions the first
+failed inequality suffices when $i\le K+2$. Otherwise the true
+width equals $i$, so the second test uses exactly $a_w$. For the
+third test, the table allowance is at most $(N+2)^{K+3}$, which
+fits the guard at the true width. Here the guard's base is at least
+$N+2$. The power test uses $i+1$ successive divisions by $a_i+2$.
+This argument also gives an unconditional FPT algorithm for the
+promise imposing the easy tests only on positive questions.
+
+To decide at $k\ge2$, start with $(r,i)=(0,2)$. Make exactly $s$
+steps. Ask at $(i,Z_{r+1})$ and set $j=i$ on acceptance,
+$j=i+1$ on rejection. Advance to $(r+1,j)$ if $j\le k$, otherwise
+leave both entries unchanged. Inductively $i=b_r$ and $j=b_{r+1}$.
+A blocked step repeats the same question on all remaining ticks.
+Thus $r=s$ at the end exactly when $\tw(P)\le k$. This includes
+$s=0$. The local cutoff handles $k<2$.
+
+In a strict implementation the accumulator contains the original
+question, $r$ and $i$, with the equality $i=b_r$ in its type.
+The proof carries no data in the code. Even on an arbitrary such
+accumulator the next question satisfies the promise. For the
+restricted subroutine map over an empty list on the easy branch
+and a singleton otherwise. This avoids charging a fictitious call.
+Every visited accumulator has polynomial size in the original
+question, and every queried parameter is at most $\max(2,k)$.
+The numbered incidence transformation, comparisons and updates
+take polynomial work. Bounding the parameter factor on this finite
+interval and summing over the steps proves the required FPT bound.
+\end{proof}
+
+These arguments are written proofs. The corresponding Lean drafts
+are in \lean{Frontier.Exact.Incidence.Coded.Growth}, in particular
+\lean{step\_bound}, \lean{covered\_fpt}, \lean{consecutive},
+\lean{check\_time} and \lean{joint\_iff}. An independent finite
+test included all 12,589 labelled orders of height at most two
+on at most six vertices. Together with larger bipartite examples
+and tests inside the completion algorithm it exercised 595,021
+consecutive questions, including 1,666 negative replies. These
+are calls before the easy tests. The residual decision algorithm
+is still required for unrestricted simultaneous recovery.
 
 \subsection{Signed counting and partial assignments}
 
@@ -10566,6 +10673,212 @@ recover every support. On perfect binary trees with the endpoints
 of a matching in opposite halves, the replay attains the rank
 factor $2^r$ for $1\le r\le7$.
 
+\subsection{Shortening pendant paths without losing a colour (tranche 88)}
+\label{sec:pendant}
+
+We now solve the varying grid examples without writing the
+directory of Theorem~\ref{thm:grid-writer}. The key is to change
+the expression tree itself. We give written arguments here and in
+Section~\ref{sec:pendant-search}. The accompanying Lean drafts use
+the namespace \lean{HasseJump.Clique.Search.Pendant}.
+
+Let $v_0,v_1,\ldots,v_t$ be distinct, with $t\ge4$. In the
+undirected cover graph, the neighbours of each $v_j$ for $j>0$
+are exactly its predecessor and, when $j<t$, its successor.
+There is no restriction on the other neighbours of $v_0$.
+Write $E=\{v_5,\ldots,v_t\}$. Always restrict the original
+cover matrix, retaining its directions in directed mode.
+
+\begin{theorem}[four retained edges]\label{thm:pendant}
+In either reading and at every palette, the induced graph on any
+set containing the path admits an expression if and only if its
+restriction deleting $E$ does. In the larger expression one can
+require that every subterm support of size at least two meets
+$E$ in a suffix of the path, possibly empty.
+\end{theorem}
+
+\begin{proof}
+For deletion, replace each missing leaf by an empty term of the
+same colour. Every surviving colour and every arc between retained
+names is unchanged. In the converse direction the induced path
+on the first four vertices rules out two colours by the argument
+of Lemma~\ref{lem:two-search}. So we have at least three colours.
+
+Start with the shorter expression. Descend from its root until
+reaching the first link $J$ acting on any of the four path edges.
+Count a link even if it repeats a previous link. Until then all
+five vertices are together. Indeed, with no higher link acting on
+these edges, all four must already exist, and a fork cannot split
+a connected path. A paint preserves the edges and a leaf cannot
+contain them. This also proves that $J$ exists.
+
+Choose any edge $xy$ acted on by $J$, with $x=v_i$ and
+$y=v_{i+1}$. There is a $z$ among $v_1,v_4$ whose colour just
+below $J$ is neither of the two linked colours. Otherwise both
+vertices participate in the complete bipartite rectangle of $J$
+when directions are forgotten. Both colour classes occur on
+the path. If the two vertices are in opposite classes, they are
+adjacent. If in the same class, they have a common neighbour on
+the path. Both conclusions contradict their distance three in the
+induced path. Write $a$ for the colour of $y$ and $b$ for that
+of $z$. Then $a\ne b$.
+
+Every neighbour of $z$ in the smaller graph lies on the path,
+and all five path vertices are present at $J$. Consequently no
+link at or above $J$ acts on $z$, including a redundant one.
+The same statement holds for $y$ strictly above $J$.
+In particular, the sequence of colours followed by $z$ can be
+used by new vertices without acquiring any unwanted edge.
+It need not be a colour absent from the retained graph.
+
+In the child of $J$, delete $v_{i+1},\ldots,v_4$ by the leaf
+replacement just described. Fork the result with a term for
+$v_{i+1},\ldots,v_t$ having $y$ alone in colour $a$ and every
+other vertex in $b$. To construct this term, alternate two live
+colours different from $b$, ending at $a$. Start at $v_t$.
+At each step fork in the next vertex with the free live colour,
+link it to the previous live vertex in the required direction
+and send the old live colour to $b$. This builds exactly the
+desired path, with no restriction on the orientations.
+
+Apply $J$ and the old context. Between the two children the only
+required edge is $xy$. The old link supplies it in the correct
+reading. Every other contact of $y$ with a retained name at this
+link would have existed in the smaller graph, which forbids it.
+The colour of $z$ is inactive as proved above. At subsequent
+paints the new vertices continue to follow their respective old
+colours, and later forks add no cross edges. Thus the argument
+applies even if $z$ was deleted, or shares a colour with a retained
+vertex. At every fork within the new term the nonsingleton
+support is a suffix. In the rest of the expression each support
+contains all of $E$ or none of it. This proves the support claim.
+\end{proof}
+
+The local statements in the drafts are \lean{Strip.locate},
+\lean{Strip.splice}, \lean{Strip.grow} and \lean{Ray.shorten}.
+The last statement can be iterated for paths still present on
+the current support (\lean{kernel\_iff}). In particular paths
+can share an attachment vertex. Iteration preserves feasibility.
+The simultaneous suffix condition on every previously treated
+path is unnecessary for this conclusion.
+
+\begin{corollary}[removing long paths]\label{cor:pendant-core}
+With ordinary polynomial preprocessing and reconstruction,
+exact FPT discovery reduces to the same problem on orders with
+no pendant path of five edges. In particular this gives an exact
+FPT algorithm on any family for which the number of remaining
+vertices is bounded by a function of the minimum palette.
+\end{corollary}
+
+\begin{proof}
+While possible, delete the last vertex of a pendant path of
+five edges, recording the six names and the orientation of the
+last edge. Such a path can be found by testing ordered sextuples.
+A leaf cannot lie strictly between two retained vertices, since
+then it has both a lower and an upper cover. Its removal therefore
+creates no new cover. Renumber the remaining order and invoke
+the restricted solver once. Undo the deletions in reverse order
+using Theorem~\ref{thm:pendant}. The minimum palette never changes.
+
+To see the reconstruction cost, scan the postorder tape and
+track colours of the five surviving names. The last relevant
+link in this scan is the link in the proof. Its child occupies
+a contiguous segment whose start is found by parsing the tape.
+Replacing deleted leaves by empty instructions preserves positions.
+The inserted term and its fork have bounded length at each
+one-vertex restoration. Thus the total increase is linear and
+the scans take polynomial time in the input and solver output
+lengths. For a bounded remaining size use the exhaustive algorithm
+of Theorem~\ref{thm:expression-search} there. This corollary
+describes a written reduction. The next construction charges a
+different, direct support search in the paper's cost model.
+\end{proof}
+
+\subsection{Exact synthesis on the varying squares}
+\label{sec:pendant-search}
+
+Let $k$ be the minimum palette and $K$ the earlier computed
+upper bound of Section~\ref{sec:core-windows}. Repeatedly delete
+the least numbered remaining vertex of degree at most one until
+stuck, retaining the original cover matrix throughout. Call the
+resulting list of deleted names $L$. An initial segment $U$ of
+$L$ may be empty.
+
+\begin{theorem}[a guide from leaves]\label{thm:pendant-guide}
+Suppose some $U$ leaves at most $36k^2+4$ other names and
+some optimum has the following property. The intersection of
+each nonsingleton subterm support with $U$ is an initial
+segment of $U$ as a set. In either reading an FPT algorithm
+given just the order returns a minimum-palette tape and
+a leaf permutation supporting an optimum.
+\end{theorem}
+
+\begin{proof}
+Include the empty set and every singleton. Try every prefix
+$U$ and every length $0\le i\le |U|$. Take the first $i$ names
+of $U$ and adjoin each of the uncertain prefix sets from
+Section~\ref{sec:core-windows} on the remaining names, with
+allowance
+\[
+                       B=16(2^{K^2})^{36}.
+\]
+Write each union in increasing order. When the remaining list
+has length $s\le36k^2+4$, its window of length $s$ at position
+zero is affordable because $2^s\le B$. Hence every desired
+subset of the remaining names occurs. The whole optimum is
+guided. For a fixed $U$ of length $u$ the exact support condition
+allows $(u+1)2^{n-u}+\max(0,u-1)$ sets, including the singletons
+that are not prefixes.
+
+There are polynomially many choices of the indices, and every
+window contributes at most $B$ masks. The earlier bound on
+$2^{K^2}$ pays for its fixed power, including the size of the
+unary allowance. Apply Theorem~\ref{thm:exterior} and read the
+leaves. All subterm supports are intervals in that permutation.
+The search need not recognize success of the promise. Appending
+the interval guide of the previous total candidate ensures a
+valid answer no wider than that candidate on all inputs
+(\lean{directory\_time}, \lean{tapes}, \lean{candidate\_spec}).
+The same argument on component profile quotients permits different
+components to meet this promise, the earlier local bound of
+Theorem~\ref{thm:grid-light}, or the earlier global palette
+test, after the two preliminary screens (\lean{mixed\_exact}).
+\end{proof}
+
+\begin{corollary}[separation from full listing]\label{cor:pendant-grid}
+Take all square grids of side $6h$, $h\ge3$, with one path of
+arbitrary length attached at a corner, in any numbering. Both
+minimum palettes admit FPT discovery uniformly in $h$ and the
+path length, for every order with such a cover graph. On the
+same family there is no FPT writer of the complete rank-$k$
+directory on the tree machine.
+\end{corollary}
+
+\begin{proof}
+The induced square gives $h\le k$. Each cell retains at least
+two grid neighbours. Until the path is exhausted only its free
+tip can be deleted. Take $U$ to consist of the path beyond its
+first four vertices, in reverse order. At most $36h^2+4$ names
+remain. Apply Theorems~\ref{thm:pendant} and~\ref{thm:pendant-guide}.
+If the path has fewer than four vertices outside the grid use
+$U=\varnothing$. For the negative claim fix a proposed exponent
+$j$ and use $h=j+3$. The earlier sweep gives $k\le6h+2$, while
+the path length is unbounded. The argument of
+Section~\ref{sec:grid-writer} applies directly
+(\lean{grid\_exact}, \lean{no\_directory}).
+\end{proof}
+
+\paragraph{Finite checks.}
+In both readings the tests spliced 5,832 paths, including cases
+with a repeated final link. They checked all seven possible
+nonempty footprints on the four edges when directions can be
+chosen. Separate tests restored 384 expressions on two to four
+paths meeting at one vertex. The prefix search agreed with full
+partition optimization in 294 comparisons on six and seven
+vertices. The greedy scan found the prescribed prefix in 140
+renumbered grid examples. These checks concern palette size.
+The construction does not claim globally shortest tapes.
+
 \subsection{A linear expression for the lower bound (tranche 28)}
 \label{sec:thin}
 
@@ -12851,8 +13164,9 @@ successful guess from the order matrix. Section~\ref{sec:bag-output}
 also returns a decomposition, with a width guarantee. Producing a
 \emph{minimum}-width decomposition within the same running time
 remains open here. Corollary~\ref{cor:budget-decision} gives an FPT
-implication. It does not construct the required decision algorithm
-or impose a particular growth rate on its parameter factor.
+implication. Theorem~\ref{thm:growth} narrows the question to
+a promise on consecutive widths. We have no general solver
+for that promise or bound of the desired growth rate.
 
 \item \textbf{Counting with a small deletion parameter.}
 The joint proof gives a nonadaptive reduction, including the cost
@@ -12888,9 +13202,11 @@ Theorem~\ref{thm:grid-light} gives polynomial synthesis under
 local palette and neighbourhood bounds.
 Theorem~\ref{thm:grid-sparse} needs help only on a single layer.
 The grids of Section~\ref{sec:grid-sparse} exclude any fixed limit
-on hint length in this formulation. Unrestricted FPT discovery
-of the minimum palette remains open here. The complete-directory
-lower bound applies only to that representation. Polynomial generation of the earlier
+on hint length in this formulation. Corollary~\ref{cor:pendant-grid}
+gives exact FPT discovery on the same examples. The written
+reduction of Corollary~\ref{cor:pendant-core} permits us to
+exclude long pendant paths. Exact FPT discovery on all remaining
+orders is open here. Polynomial generation of the earlier
 sparse and signed packets at every fixed palette remains separate.
 
 \item \textbf{Conditional lower bounds.}

@@ -18356,6 +18356,8 @@ end LocalSupportAudit
 #print axioms HasseJump.Clique.Search.Pendant.On
 #check HasseJump.Clique.Search.Pendant.on_full
 #print axioms HasseJump.Clique.Search.Pendant.on_full
+#check HasseJump.Clique.Search.Pendant.Ray.room
+#print axioms HasseJump.Clique.Search.Pendant.Ray.room
 #check HasseJump.Clique.Search.Pendant.Ray.shorten
 #print axioms HasseJump.Clique.Search.Pendant.Ray.shorten
 #check HasseJump.Clique.Search.Pendant.Shortens
