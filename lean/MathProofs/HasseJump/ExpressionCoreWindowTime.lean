@@ -75,7 +75,8 @@ theorem square_time (M : CostModel) :
     fee.poly (PolyIn.self.mono fun _ => Nat.le_add_right _ _)
   obtain ⟨⟨u,exec,c⟩,z⟩ := power_within (M := M) (A := Unit) 2
   have after := size.poly (PolyIn.comp (f := Q) (c.add z) PolyIn.self)
-  refine ⟨_,M.comp run exec,(clock.add after).poly (PolyIn.self.mono ?_)⟩
+  have result := M.comp run exec
+  refine ⟨_,result,(clock.add after).poly (PolyIn.self.mono ?_)⟩
   intro p
   exact (Nat.add_assoc (t p) (u (Q p)) (csize (2^square d p : ℕ))).le
 

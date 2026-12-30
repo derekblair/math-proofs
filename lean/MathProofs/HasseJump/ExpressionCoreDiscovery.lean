@@ -22,7 +22,7 @@ def Around (j : ℕ) :=
 
 def extra := Exterior.intervals p.code.N (Coded.leaves (adaptive d e p).2.2) ++ patches d e X p
 
-def search := build d (extra d e X) p
+def search := build d (extra d e X)
 
 theorem search_spec :
     width d p ≤ (search d e X p).1 ∧
@@ -46,16 +46,21 @@ theorem search_le {j : ℕ} (h : Around d e X p j) : (search d e X p).1 ≤ j :=
   apply build_le (D := extra d e X)
   exact ⟨u,g.mono (fun _ a => List.mem_append_right _ a),v⟩
 
+theorem append_fast {M : CostModel} {u v : Poset → Cuts.Numeric.Masks}
+    (a : Fast M d (fun _ => True) u) (b : Fast M d (fun _ => True) v) :
+    Fast M d (fun _ => True) (fun p => u p ++ v p) :=
+  (a.pair b).post (z := fun z : Cuts.Numeric.Masks × Cuts.Numeric.Masks => z.1 ++ z.2)
+    (PTS.append' PTS.fst PTS.snd)
+
 theorem search_time {M : CostModel} (gen : Fast M d (fun _ => True) X) :
     Fast M d (fun _ => True) (search d e X) := by
   have leaves : PTS M fun z : Source => Coded.leaves z.2.2 :=
     PTS.snd.snd'.comp Exterior.pts_leaves
   have old := ((LocalSupports.adaptive_time d e M).post leaves).intervals
-  have data : Fast M d (fun _ => True) (extra d e X) :=
-    (old.pair (patches_time d e gen)).post
-      (z := fun z : Cuts.Numeric.Masks × Cuts.Numeric.Masks => z.1 ++ z.2)
-        (PTS.append' PTS.fst PTS.snd)
-  exact build_time data
+  unfold search
+  apply build_time
+  unfold extra
+  exact append_fast d old (patches_time d e gen)
 
 theorem exact_near (h : Around d e X p (width d p)) : (search d e X p).1 = width d p :=
   le_antisymm (search_le d e X p h) (search_spec d e X p).1
@@ -85,8 +90,9 @@ theorem near_iff (M : CostModel) (A : Poset → Prop) :
     have same : j = width d q :=
       le_antisymm le (((Profiles.original_spec d q).2.1 j).mp ⟨t,pres⟩)
     subst j
-    rw [eq]
-    exact ⟨Exterior.leaf_perm pres,t,pres,near_self _
+    unfold Around
+    simp only [eq]
+    exact ⟨Exterior.leaf_perm pres,t,pres,near_self (allowance d e q)
       (Nat.mul_pos (Nat.pow_pos (by decide : 0 < 2)) (Nat.pow_pos (Nat.succ_pos _))) _⟩
   rintro ⟨xs,gen,ok⟩
   apply Exterior.Guides.tapes

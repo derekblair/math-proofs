@@ -49,7 +49,7 @@ private theorem subset_mask (xs : List ℕ) (s : Finset ℕ) :
   | nil => exact List.mem_cons_self
   | append_singleton xs x ih =>
     have step : masks (xs ++ [x]) = Probe.Numeric.extend (masks xs) x := by
-      rw [masks,List.foldl_append] <;> rfl
+      rw [masks,List.foldl_append]; rfl
     rw [step,Probe.Numeric.extend,List.mem_append]
     by_cases m : x ∈ s
     · exact .inr (List.mem_map.mpr ⟨_,ih,by simp [listing,m]⟩)

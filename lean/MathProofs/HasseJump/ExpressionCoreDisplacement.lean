@@ -72,7 +72,7 @@ theorem displacement_iff (M : CostModel) (A : Poset → Prop) :
       le_antisymm le (((Profiles.original_spec d q).2.1 j).mp ⟨t,pres⟩)
     subst j
     unfold Close
-    rw [eq]
+    simp only [eq]
     refine ⟨Exterior.leaf_perm pres,t,pres,0,0,fun _ _ => ⟨le_rfl,le_rfl⟩,?_⟩
     rw [Nat.add_zero,Nat.min_zero,pow_zero]
     exact Nat.mul_pos (Nat.pow_pos (by decide : 0 < 2)) (Nat.pow_pos (Nat.succ_pos _))

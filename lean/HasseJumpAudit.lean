@@ -17151,6 +17151,8 @@ end CoreSearchAudit
 #print axioms HasseJump.Clique.Search.Cores.row
 #check HasseJump.Clique.Search.Cores.far_of_codegree
 #print axioms HasseJump.Clique.Search.Cores.far_of_codegree
+#check HasseJump.Clique.Search.Cores.append_fast
+#print axioms HasseJump.Clique.Search.Cores.append_fast
 
 section NumberedIncidenceAudit
 open HasseJump HasseTreedepth Param HasseJump.Frontier.Exact
