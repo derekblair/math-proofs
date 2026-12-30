@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **101,751,493,349,760,059** distinct positions on empty input.
-The **72,948** [remaining gaps](#individual-coverage-in-tranche-99)
-include 114 later sample interiors and 17 gaps in the final division.
+Native checks cover **102,741,638,528,479,194** distinct positions on empty input.
+The **72,947** [remaining gaps](#individual-coverage-in-tranche-100)
+include 113 later sample interiors and 17 gaps in the final division.
 The [combined audit](../../../VERIFY-187.md#tranche-97-verification-totals)
 covers 488 freshly built modules with 3,292 named checks.
 These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
@@ -234,10 +234,15 @@ was rebuilt on nibbles.
 
 The [audit plan](check_clock_lean.py) has 4,623 named requests in
 the first 830 modules and 4,695 across all 896. These include every
-public proof identified by the source scan. With `--milestones` the
+public proof identified by the source scan. The [declaration check](check-machine.py)
+also identifies 8,815 named declarations, including 1,079 private
+proofs. It compares the module, theorem status and axiom dependencies
+of each against the compiled audit log when available. Each smaller
+driver now uses the public proof count of its actual imports.
+With `--milestones` the
 [serial queue](check_clock_queue.py) also checks typed group totals
 and the joined positive sum before the final clock module.
-The [new drivers](../../../VERIFY-187.md#coverage-of-the-declaration-audit)
+The [new drivers](../../../VERIFY-187.md#matching-source-declarations-to-modules)
 remain **UNVERIFIED** in Lean. The queue passed restart tests with
 synthetic objects and logs.
 
@@ -1339,10 +1344,11 @@ splits into 16 slices per job, starting a fresh table at each boundary.
 
 Each [certificate](HasseEdgeCertificates.lean) contains the polynomial,
 first point and 16 proposed counts. The source compares the whole ordered
-job list with the uncancelled codes and uses a separate kernel decision for
-each slice. It compares the full natural count with a 29-bit entry.
+job list with the uncancelled codes. Groups 0 through 62 compare
+each full natural count with its 29-bit entry by kernel decision.
 The [smallest group](HasseEdgeProof63.lean) has one job and three empty
-batches. The [total](HasseEdgePositiveTotal.lean) combines all 256 batches.
+batches. It reuses the [degree-six subtotal](#the-degree-six-job-in-batch-252).
+The [total](HasseEdgePositiveTotal.lean) combines all 256 batches.
 The [Python check](check_edge_certificates.py) can reuse equal jobs.
 It has 9,970 distinct ranges for 10,107 occurrences. The [direct numerical check](../../../VERIFY-187.md#direct-signed-inspection-count)
 gives $Q=37278589560845$, $R=186901709434827$ and $S=189863551316776$.
@@ -1386,8 +1392,10 @@ The [sixteen kernel comparisons](HasseEdgeRange252.lean) give
 
 The [source check](check_verify_phases.py) matches the coefficients
 and every slice with group 63 and checks that batches 253 through
-255 are empty. This independent computation can be checked before
-the large-minor enumeration. The full Lean proof still needs the other
+255 are empty. The new [row for batch 252](HasseEdgeProof63.lean)
+checks the singleton input and the packed total, then applies the
+block result to `Job.count`. This avoids repeating sixteen reductions.
+The join is **UNVERIFIED**. The full Lean proof still needs the other
 jobs and their connection to the grid visits.
 
 ### Literal replay budgets
@@ -1425,6 +1433,13 @@ low byte over one period, bounds the remaining bits by the extreme
 popcounts between the endpoint quotients and recomputes all other
 clock charges. The resulting [interval](../../../VERIFY-187.md#bounds-before-reading-the-slice-counts)
 holds independently of the proposed slice counts.
+
+The [24-bit calculation](check_edge_residues.py) groups arguments by
+residue modulo 4,096. Each group has constant low 12 bits and a
+cyclic arithmetic progression in the next 12. Their combined
+contribution is **7,049,336,067,779** set bits. Bounding the higher
+bits separately gives [tighter numerical bounds](../../../VERIFY-187.md#counting-the-low-24-bits)
+on the positive tails, with the same four-label prefix length.
 
 The proposed [literal cutoffs](HasseEdgeLiteral.lean) specify the result
 at every budget. Write $p$ for the [paired time](clock-predictions.json).
@@ -3523,7 +3538,21 @@ The [incremental stream](check_probe_resume.py) matched the
 Counting the two historical zero logs once gives 101,751,493,349,760,059
 positions through first halt and 72,948 gaps. Shared control and
 calculated slice entries still leave continuous physical replay open.
-Resume from the probe-only checkpoint at job 33 for probe 45.
+
+### Individual coverage in tranche 100
+
+[Probe 45](../../../VERIFY-187.md#probe-45) added **990,145,178,719,135**
+positions in the last rewind of a division row in sample 11. The
+56 slice returns match the grouped interpreter. Through first halt
+the union covers **102,741,638,528,479,194** positions with **72,947**
+gaps, including 113 later sample interiors. Continuous replay remains open.
+
+The [reverse check](check_probe_history.py) puts retired interiors
+back into the ordered gap stream. It recovered [both stops of all
+29 published restarts](../../../VERIFY-187.md#checking-all-published-restarts)
+and both original orders. Matching the recorded hashes of the
+predicted slice rows adds no physical observations. Resume with the
+probe-only checkpoint for **job 34, probe 46**.
 
 ## Near-optimal jump score histograms
 

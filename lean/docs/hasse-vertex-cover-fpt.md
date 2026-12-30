@@ -36,8 +36,10 @@ connects entry, width, samples, reconstruction and readout.
 Physical replay is a separate experiment. The [live interpreter](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
 can run a selected probe from the caller's actual tapes and use its
 native returns inside a grouped run. Parallel slices still use
-calculated offsets and shared control. The [coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-99)
-counts only observed positions and lists the remaining gaps.
+calculated offsets and shared control. The [coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-100)
+counts only observed positions and lists the remaining gaps. The
+[reverse check](../../VERIFY-187.md#checking-all-published-restarts)
+reconstructs both stopping points of all 29 published restarts.
 
 ## One edge
 
@@ -48,22 +50,28 @@ counts only observed positions and lists the remaining gaps.
   at 16 and [`Block252.total`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeRange252.lean)
   give **6,150,368,727** set bits in one degree-six job. See the
   [tranche 97 checks](../../VERIFY-187.md#tranche-97-lean-checks).
+  The new [`row252`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeProof63.lean)
+  identifies that sum with `Job.count` on the singleton batch and
+  supplies `Span 252 1 6150368727`. This step is **UNVERIFIED**.
 * The [64 certificate groups](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePositiveTotal.lean)
   feed `positive_bits`, then [`edge_tail_exact` and `edge_grids_exact`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeExact.lean).
   That complete Lean reduction is **open**. The [scalar computation](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_scalar.py)
   matched [all 159,520 distinct slices](../../VERIFY-187.md#direct-signed-inspection-count)
   and all four grid predictions numerically.
 
-The [numerical bounds](../../VERIFY-187.md#bounds-before-reading-the-slice-counts)
-use the low byte of each polynomial over a period and an interval for
-the higher bits. They fix 1,030 of 1,044 leading digits for each
+The [numerical bounds](../../VERIFY-187.md#counting-the-low-24-bits)
+count the low 24 bits by residue class and bound higher bits by
+intervals. They fix 1,030 of 1,044 leading digits for each
 four-label prediction without assuming the proposed slice counts.
 
 ## Declaration audit
 
 The [driver](../HasseCoverAudit.lean) requests 4,695 axiom reports,
 including all 4,331 public proofs identified by the source scan.
-The [audit plan](../../VERIFY-187.md#coverage-of-the-declaration-audit)
+The [log check](../../VERIFY-187.md#matching-source-declarations-to-modules)
+compares 8,815 named source declarations with the owner, theorem
+status and axioms recorded for compiled constants. The
+[audit plan](../../VERIFY-187.md#coverage-of-the-declaration-audit)
 checks 830 modules before the long reductions. Optional stages check
 typed `Span` examples after 1, 2, 4, 8, 16, 32 and 64 groups, then
 `positive_bits` in module 895. The complete driver adds the final

@@ -228,18 +228,18 @@ all denominators still gives an unreduced sum of at most $C(k)x^3$ bits.
 Factorials and the final sum fit this bound. Schoolbook arithmetic and
 sequential record scans therefore suffice for fixed-parameter bit time.
 
-\boxnote{{\bf Formal scope.} Lean verifies exact counting on two binary-stack
-TM2 machines in $C(k)(L+1)^4$ steps for $L=n^2+n+1$. One edge with isolates
-forces degree four for both. The adaptive machine skips interpolation for
-$h\in\{0,n\}$ and otherwise adds $3h+5$ steps per accepted tuple.
+\boxnote{{\bf Formal scope.} Lean proves exact counting in $C(k)(L+1)^4$ steps
+on two binary-stack TM2 machines, with $L=n^2+n+1$. One edge with isolates
+forces degree four. The adaptive machine skips interpolation for $h\in\{0,n\}$
+and otherwise adds $3h+5$ steps per accepted tuple.
 On empty input the paired machine returns one at step
 $54\,806\,021\,878\,359\,603\,266\,699\,481\,585\,837\,885$.
-Physical checks cover 101,751,493,349,760,059 positions with 72,948 gaps,
-using some calculated states and shared control.
+Physical checks using calculated states and shared control cover
+102,741,638,528,479,194 positions with 72,947 gaps.
 For one edge on three labels Lean gives $2^{2472}$ as the first sufficient
 power of two for both. For three to six labels a scalar count gives
-37,278,589,560,845 set bits in the unpaired positive tails over the
-common grid interval. Lean verifies only a subtotal
-of 6,150,368,727. Low-byte periods and bounds on higher bits fix
-1,030 of 1,044 leading digits of both four-label time predictions.}
+37,278,589,560,845 set bits in the common unpaired positive tails.
+Lean verifies a subtotal of 6,150,368,727. The low 24 bits contribute
+7,049,336,067,779 ones. Bounds on the rest fix 1,030 of 1,044 leading
+digits of both four-label time predictions.}
 \end{document}
