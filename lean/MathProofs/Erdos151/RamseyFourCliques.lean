@@ -27,7 +27,7 @@ theorem FourCliqueCondition.of_live {G : SimpleGraph V}
       fun f => (mem_filter.mp f).2.2 ⟨y,xy,b.symm⟩⟩
   have sub : P ⊆ liveLink G univ x := by
     intro w m
-    have n : 0 < (P.erase w).card := by rw [card_erase_of_mem m,size] <;> decide
+    have n : 0 < (P.erase w).card := by rw [card_erase_of_mem m,size]; decide
     obtain ⟨y,j⟩ := card_pos.mp n
     obtain ⟨ne,k⟩ := mem_erase.mp j
     obtain ⟨wx,u⟩ := mem_erase.mp m

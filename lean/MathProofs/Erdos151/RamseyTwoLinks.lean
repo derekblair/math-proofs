@@ -73,7 +73,7 @@ theorem SmallCenter.separate (h : SmallCenter G Q x) (j : y ∈ Q) (xy : x ≠ y
       (one v d (clique l i (fun e => (mem_outsiders.mp d).2.2 (e ▸ bq)))).symm
   have sub : ({w,u} : Finset V) ⊆ outsiders G Q x := insert_subset m (singleton_subset_iff.mpr n)
   have small : (outsiders G Q x \ {w,u}).card ≤ 1 := by
-    rw [card_sdiff_of_subset sub,card_pair_eq_two_iff.mpr wu,size] <;> decide
+    rw [card_sdiff_of_subset sub,card_pair_eq_two_iff.mpr wu,size]
   have vd : v ∈ outsiders G Q x \ {w,u} := by
     refine mem_sdiff.mpr ⟨d,?_⟩
     rw [mem_insert,mem_singleton]

@@ -110,7 +110,7 @@ theorem Closed.block (h : Closed G Q) (bal : ∀ x, (opposite Q color x).card = 
       (singleton_subset_iff.mpr (mem_sdiff.mpr ⟨j,fun t => away t n⟩))
   have eq := eq_of_subset_of_card_le sub (by
     rw [card_sdiff_of_subset (show opposite Q color x ⊆ Q from filter_subset _ _),
-      h.four.2,bal x,card_pair_eq_two_iff.mpr xy] <;> decide)
+      h.four.2,bal x,card_pair_eq_two_iff.mpr xy])
   obtain ⟨c,d,cd,opp⟩ := card_eq_two.mp (bal x)
   have cm : c ∈ opposite Q color x := by rw [opp]; simp
   have dm : d ∈ opposite Q color x := by rw [opp]; simp
@@ -160,7 +160,7 @@ theorem Closed.restore (h : Closed G Q) (off : HasReduction (inside G (univ \ Q)
     HasReduction G := by
   obtain ⟨color,bal⟩ := balanced h.four.2
   obtain ⟨x,_⟩ := card_pos.mp (show 0 < Q.card by rw [h.four.2]; decide)
-  letI : Nonempty V := ⟨x⟩
+  let : Nonempty V := ⟨x⟩
   choose! f pick using h.choose bal
   exact HasReduction.restore_block (h.block bal pick) off
 
