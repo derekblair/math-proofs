@@ -6,9 +6,9 @@
 The [canonical Kotzig development](urm-treewidth-kotzig.md) has
 a separate proof map. The numbered modules are in the research
 dossier outside the default Lake targets. The 30 December build
-with Lean 4.35.0 through `URMPostorderCarry` covered 221 local
-modules, including 209 from the dossier and 12 from the canonical development.
-The [graph interpretation](#the-graph-interpretation) applies to both bit readers.
+with Lean 4.35.0 through `URMPostorderTreewidth` covered 247 local
+modules, including 235 from the dossier and 12 from the canonical development.
+The [graph interpretation](#the-graph-interpretation) applies to the source and graph readers.
 
 ## What the program computes
 
@@ -170,11 +170,39 @@ charges at most $22B_{t'}(40N^2)+150N^3$. The variant with the
 slot table also reserves at most $188N^3$ bits for two tables and
 the tape, giving $22B_{t'}(40N^2)+338N^3$ in all.
 
-**Open.** These sums mix trial counts, visits, gates, transfers,
-expander steps and storage. Full bit-time and global peak space
-require additional bounds on enumeration, predicate evaluation,
-control, parsing, wiring generation and transient data. The file
-order can give large width even on trees. Constructing a decomposition
-with width controlled by graph treewidth in the desired time remains
-open. The separate numbered indexing and circuit drafts are outside
-this build.
+## Obtaining ordinary treewidth
+
+The final theorem [Shape.Fold.treewidth_histogram](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTreewidth.lean)
+takes a promised graph packet with graph-edge requirements. The
+driver reads no decomposition and no width. In the following
+chain $m$ counts edges, $N$ counts graph bits and $t$ is treewidth.
+
+| Step | Lean result |
+|---|---|
+| Choosing bags | [Bags.best_width](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderBags.lean) equates the minimum with ordinary treewidth by assigning edges to covering bags and adding isolated vertices in the converse. [Shape.minimal](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderShape.lean) erases any nice witness without increasing width. |
+| Normalization | [Bridge](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderBridge.lean) and [Shape.valid](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderBranch.lean) construct equal bags at joins. [Shape.normalize](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderShapeSize.lean) gives at most $1+5m+\max(m-1,0)(t+3)$ nodes. |
+| Search | [candidates_iff](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderShapes.lean) and [candidates_length](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderShapeCount.lean) characterize the exhaustive list. [scan_eq](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderFold.lean) visits it in order without materializing it. [select_eq](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderFoldFile.lean) preserves the first minimum. |
+| Search space and traffic | [files_bound and traffic_bound](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderFoldBudget.lean) charge at most $3N$ bits per comparison for the three files. [Packet.Exact.linear_size](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderBest.lean) bounds the selected source by $I=(t+13)N$. |
+| Pending subtrees | [walk_start](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderWalk.lean) handles arbitrary joins. [prefix_space](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderStack.lean) covers every serialized boundary, including the socket tape. [stack_peak and rereads_le](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderStackPeak.lean) give exactly one plus the root rank in jobs and at most $D(D+1)/2$ node visits for rereading. |
+| Bit operations | [clocks](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderShuttle.lean), [row_run](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderShuttleRow.lean) and [sweep](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderShuttleFile.lean) implement a sweep in $b(4p+6)$ instructions. [lookup, delete and insert_key](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderShuttlePins.lean) give the required updates. |
+| Composition | [visit_eq](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderShuttleTree.lean) counts sweeps. [meter_prefix and meter_total](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderShuttleTrace.lean) recover the count from the serialized jobs at every prefix and at termination. [tick_file and combined_space](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderShuttleJobs.lean) connect them to the stack. [The slot driver](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderShuttleDriver.lean) agrees with the [typed version](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderStackBest.lean). The [folded search](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderFoldDriver.lean) supplies the same tree and histogram. |
+
+Write $Q=m!2^m\operatorname{Cat}_{\max(m-1,0)}$ for the number
+of candidates, including one at $m=0$. The combined charge is
+$22B_t(I)+50I^4+3I^2+3+3NQ+6N$. The [counting report](../../research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+breaks it down by operation.
+
+For the same run, [treewidth_peak](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTreewidth.lean)
+reserves $2B_t(I)+9I^3+15I^2+4N+3$ bits for the graph, any one
+comparison, the [two bit machines and their saved data](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderRetained.lean)
+and the peak field in the solver output. This bound is independent
+of the trial count $Q$.
+
+**Open.** The exhaustive search costs factorially many visits even
+on paths. Constructing a suitable decomposition in the target time
+remains open. The estimates mix trials, visits, gates, transfers,
+bit-stack steps and storage. Full bit-time and global peak space
+still need bounds for search frames, width computation, parsing,
+individual trial evaluation, control and wire generation and
+transient storage. The numbered indexing and circuit drafts remain
+outside this check.

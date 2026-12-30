@@ -22,7 +22,10 @@ The input need not be bipartite. This is a draft written solution to the general
 decomposition and graph-edge requirements, Lean verifies the
 optimum and its size histogram. A second checked driver constructs
 a path decomposition from an edge file. Its width depends on the
-file order. Exclusion-first indexing remains a draft for this
+file order. A third driver finds a minimum-width decomposition by
+exhaustive search and evaluates the same histogram using joins.
+This search takes factorially many trials in the edge count.
+Exclusion-first indexing remains a draft for this
 solver. Further drafts construct incidence maps
 throughout a chosen derivation and evaluate the signed scores and
 histogram residues on bounded binary words. For each such tree and
@@ -170,9 +173,10 @@ shared across trees, weights and masks at fixed dimensions.
 An executable Lean function now reads a bit string containing
 graph records and a supplied nice decomposition, builds this
 library and the command tape and runs the serialized program.
-The graph-only driver also constructs the path and can use a
-finite slot table. The checked bounds cover search trials, plan
-visits, annotated gates, transfers and specified storage. Full solver
+From graph records alone one can construct the file-order path
+or search all binary groupings of edges for an optimal decomposition.
+The checked bounds cover search trials, plan visits, slot sweeps,
+annotated gates, transfers and specified storage. Full solver
 bit-time and global peak storage remain open in Lean.
 Sections labelled as drafts have work outside the checked scope.
 
@@ -2332,13 +2336,188 @@ bits. Indeed $b=t'+1\le2N$, $D\le6N$ and $K=3+2b+4b^2$.
 This driver has the same reply. Including the new payload reserve
 changes the additive term in the bound to $338N^3$.
 
-The expander bound is for an instruction tape fixed by the
-dimensions. The combined estimate still mixes trials, visits,
-gates, bit operations and storage. It does not charge all
-enumeration and predicate work, parsing, control and wiring
-generation or all transient working storage. A uniform bit-time
-and global peak bound parameterized by graph treewidth remains
-open in Lean.
+\paragraph{Exact treewidth from the edge file.}
+The file order can force a large bag even on a tree. A separate
+checked algorithm permits joins and obtains the ordinary treewidth
+$t$ from the same records. It uses exhaustive search. This resolves
+the width guarantee, leaving the time bound for finding a suitable
+decomposition open.
+
+\emph{Encoding the choices.}
+Take a full ordered binary tree with one oriented edge at each
+leaf. Every graph edge occurs once. Use a distinguished empty tree
+for $m=0$. For a subtree with incident vertices $U$, let $S$ be
+the vertices incident to edges outside the subtree. Its interface
+is $S\cap U$. At an internal node with child vertex sets $A,B$,
+form the bag
+\[
+       L=\bigl(S\cap(A\cup B)\bigr)\cup(A\cap B).
+\]
+Pass $S\cup B$ down the left and $S\cup A$ down the right.
+Define the capacity as the largest size among these bags and the
+endpoint pairs at the leaves, with empty maximum zero. The width
+is the capacity minus one, truncated at zero.
+
+The following two constructions show that minimizing this width
+gives treewidth. They use the ordinary definition with vertex
+coverage, edge coverage, and connected bags for each vertex.
+A finite rooted tree can be assembled by attaching a child tree
+to the root of a tree already built. Across each such attachment,
+vertices occurring on both sides must be in both root bags.
+This gives the recursive running intersection condition used in Lean.
+
+First assign the edges to covering bags of an ordinary decomposition.
+At an attachment send each edge to the first side covering it,
+and to the other side otherwise. Within a single bag combine its
+assigned edges in any binary bracketing. Combine the two sides at
+each attachment, suppressing empty branches. Induct with the
+invariant that vertices shared with the exterior belong to the
+current root bag. This holds initially with empty exterior.
+Across an attachment, a vertex shared between the two sides
+belongs to both roots. An exterior vertex in the child occurs
+also at the parent root by the invariant, hence at the child root
+by running intersection. Thus the invariant passes to both sides
+and $L$ is contained in the parent root bag. All pairs within one
+bag fit there too. The resulting capacity is at most $t+1$.
+
+Conversely, at a leaf introduce the endpoints, introduce the edge
+and forget the vertices outside the interface. At a fork the
+two child bags are $L\cap A$ and $L\cap B$. Introduce the missing
+members of $L$ on each side, join, then forget the members outside
+the parent interface. Each added vertex is fresh on that side.
+The two subtrees have disjoint edge sets and every common vertex
+belongs to the join bag. This constructs a valid nice tree with
+empty root within the given capacity. Forgetting the operations
+gives an ordinary decomposition on the incident vertices.
+Attach singleton bags for missing isolated vertices. This last
+step is only needed in the proof of equivalence. The algorithm
+does not enumerate the $2^p$ possible names.
+
+\emph{Size of the selected file.}
+For an empty-root nice tree with $v$ incident vertices and no
+other introduced vertices, count nodes, including leaves, by
+\[
+       D=1+m+2v+\sum_{\text{joins }j}(2+|L_j|).
+\]
+Indeed for a subtree add the root bag size to the left side and
+count all vertices introduced in it on the right. A join identifies
+precisely the vertices of the common bag. The displayed correction
+then follows by addition of the two identities. The reconstructed
+tree has $(m-1)_+$ joins, where subtraction is truncated. Thus
+\[
+      D\le 1+5m+(m-1)_+(t+3).
+\]
+The same bound applies to normalization of an arbitrary valid
+nice witness at width $t$ by erasing vertex operations, splitting
+off introduced edges and suppressing empty branches. For a graph
+packet of $N$ bits the selected source has length at most
+$I=(t+13)N$. In particular the factor $m(4+2p)$ in the tree
+encoding can be charged to the graph records and unary edge count.
+
+\emph{Searching with two comparison inputs.}
+Permute the edge list, orient the leaves and consider every
+nonempty binary split recursively. The checked count is
+\[
+         Q=m!\,2^m\,\mathrm{Cat}_{(m-1)_+},
+\]
+where $\mathrm{Cat}_j$ is the $j$th Catalan number. At $m=0$
+there is just one choice. A nested fold produces the same sequence
+as the list enumeration and retains the first minimum even in ties.
+Its comparison reads the current winner and the incoming tree and
+writes a replacement. A fork has a one-bit tag, an edge has a
+two-bit tag and two endpoint words, and the empty tree takes two
+bits. For $m>0$ the length is $m(2p+3)-1$. The initial missing
+winner is the empty string. At every comparison the three files
+together take at most $3N$ bits, and the sum of their lengths over
+the search is at most $3NQ$. This accounts for those files only.
+Generating candidates, decoding and measuring width still require
+work and temporary storage.
+
+\paragraph{Slot operations on bit stacks.}
+Run down the selected tree in reverse execution order. At a join
+save the larger-rank sibling and process the smaller rank first,
+starting on the right in a tie. Both jobs get the same slot file.
+The leading job consists of a self-delimiting tree and $b(1+p)$
+slot bits. Popping it leaves every waiting sibling untouched.
+Each step prepends one socket and decreases the number of nodes
+in pending jobs by one. The number of jobs peaks at precisely
+one plus the root rank. In a tie the first descent attains this
+bound with one sibling saved. For unequal ranks the larger
+subtree attains it after the smaller one is finished.
+
+At any boundary the serialized jobs, a spare table and all
+accumulated sockets together fit
+\[
+       (\lfloor\log_2 D\rfloor+2)b(1+p)
+       +D(1+K+2b+2p)
+\]
+bits, with $K$ the number of command kinds. Here each remaining
+tree node fits within one socket allowance. Rewriting the entire
+boundary state at each step gives at most $18I^4$ transferred
+bits, and the boundary space allowance is at most $9I^3$.
+Decoding the leading subtree repeatedly visits at most $D(D+1)/2$
+tree nodes since at most $D-j$ nodes remain after $j$ steps.
+
+For a lookup, erasure or insertion, a fixed program reads the
+occupancy bit, compares the $p$ name bits with the query and
+saves both words on paired stacks. It marks an occupied match,
+or in insertion mode marks the first vacancy using a flag that
+records an earlier selection. Pop the saved bits to restore the
+query and reconstruct the name, replacing a marked row by zeros
+for erasure or by the supplied name for insertion. Reconstruct
+the occupancy bit too. Move this row to a return stack. At the
+end, reverse the updated rows bit by bit and turn the marks onto
+a second output. The output has exactly one marked slot on
+each promised access. The first set bit therefore supplies the
+index used by the original postorder plan.
+
+The eight instructions use three bits each. One sweep executes
+$P=b(4p+6)$ instructions, including both final turns. At any
+instruction boundary all its stacks, the remaining code and
+six register bits including the mode fit
+\[
+           b(1+p)+p+6+3P
+\]
+bits. Indeed a step consumes three code bits and adds at most
+one stack bit in total. This allowance can be added to the
+retained boundary state throughout either sweep at an edge.
+There is one sweep per vertex operation and two per edge.
+Combining the allowances with the boundary transfers costs
+at most $50I^4$. Repeated subtree visits and a full scan of the
+marks after each sweep add at most $3I^2$ visits.
+
+Reading the arity of each leading job gives a counter for the
+sweeps. At every job boundary this counter plus the sweeps due on
+the pending subtrees equals the original total. One can retain
+the boundary and an active sweep in $9I^3+15I^2$ bits. Allow also
+$B_t(I)+3$ bits for the address cache and the expander at any
+instruction boundary, and $B_t(I)$ for the solver's recorded peak.
+With the graph file and any one comparison the simultaneous
+reserve for these data is
+\[
+    2B_t(I)+9I^3+15I^2+4N+3.
+\]
+This reserve is independent of $Q$. It excludes, in particular,
+the generation stack and the workspace for measuring widths.
+
+\emph{Graph result.}
+Under the graph file promises, the folded search followed by the
+serialized job driver gives the optimum and size histogram above,
+or the infeasibility response. Both the graph and reply readers
+preserve arbitrary suffixes. With $t$ now the graph treewidth,
+the checked sum is at most
+\[
+    22B_t(I)+50I^4+3I^2+3+3NQ+6N.
+\]
+This includes library expansion, cache storage, the comparison
+file traffic and a reserve for those files, and the graph file
+and its transfers. The sum mixes predicate trials, visits, gates,
+bit-stack instructions, transfers and storage. The factorial
+search term precludes the target parameterized time bound for
+this implementation. An efficient decomposition algorithm,
+bit costs for the remaining trials, control, parsing and wiring,
+and a global working space bound remain open in Lean.
+
 
 \paragraph{One residue per entry (unverified Lean draft).}
 Let $m$ count introduced edges at the root. Set
@@ -8398,8 +8577,9 @@ multiplication of interleaving totals across gaps, and composition of
 projection signs: for nested sets of values the two successive losses
 are disjoint and their union is the total loss. The checked labelling
 of numbered positions now proves the histogram identity. The postorder drivers inherit it
-on valid inputs with graph-edge requirements. The graph-only version
-uses the width of the given edge order. Separate drafts for indexing
+on valid inputs with graph-edge requirements. One graph-only version
+uses the width of the given edge order. Another attains treewidth by
+exhaustive search over binary groupings of edges. Separate drafts for indexing
 still require checks of the schedule-wide incidence maps and the fixed circuits,
 register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,

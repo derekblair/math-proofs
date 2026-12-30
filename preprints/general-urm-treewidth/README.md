@@ -7,10 +7,12 @@ including signed binary objectives. The [forest report](../../research/reports/2
 explains the certificate and state reductions. The [counting companion](../../research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
 explains cancellation, histograms and indexing.
 
-The 117-page PDF gives the terminal comparison on pages 14–17,
+The 119-page PDF gives the terminal comparison on pages 14–17,
 the optimum and labelled histogram proof on pages 26–28, and
 the postorder resource estimates on pages 29–33. Pages 33–35
 give the graph input format, path construction and additional costs.
+Pages 35–37 give the treewidth proof, exhaustive search bound and
+slot operations for trees with joins.
 
 The [checked drivers](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderHistogram.lean)
 accept either a source with a valid nice decomposition or a graph
@@ -21,13 +23,17 @@ score is attained and maximal over uniquely restricted matchings
 obeying both masks. Each integer coefficient counts those optima
 of a given size. At least one is positive.
 
-The [graph-only driver with an inverse slot table](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderCarry.lean)
-constructs a path decomposition using the edge order in the file.
-Its width can exceed graph treewidth. The accounting includes
-search trials, visits, annotated gates, transfers, library expansion
-and selected storage. Construction at width controlled by treewidth,
-full bit-time and global peak space remain open in Lean. Fully padded
-libraries are impractical to materialize even at one slot.
+Two drivers start from graph records alone. The [path version](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderCarry.lean)
+uses the file order. The [treewidth version](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTreewidth.lean)
+finds a minimum-width tree by exhaustive search. The proof relates
+the result to [ordinary bag decompositions](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderBags.lean)
+including isolated vertices. The search visits factorially many
+candidates in the edge count. Slot sweeps have instruction and
+storage bounds through joins. The [simultaneous storage bound](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderRetained.lean)
+for selected data is independent of the number of candidates.
+Finding a decomposition in the target time, full bit-time and
+global peak storage remain open.
+Fully padded libraries are impractical to materialize even at one slot.
 
 ## Rebuild
 

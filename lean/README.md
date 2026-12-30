@@ -5,7 +5,7 @@ They are organized in a single library grouped by mathematical discipline (`Math
 
 See the [Comparator README](ComparatorChallenges/README.md) for more information about how to verify exported theorem statements against trusted challenge files, [`docs/`](docs/) for per-family formalization scope documents, and [`formalization.yaml`](formalization.yaml) for the machine-readable catalogue.
 
-The [numbered URM proof map](docs/general-urm-treewidth.md) covers a research dossier outside the default Lake targets. The [verification record](../VERIFY-197.md) covers 221 local modules through `Pins.driver_histogram`. On valid inputs with graph-edge requirements, Lean proves infeasibility or the exact signed optimum and the number of uniquely restricted optima of each size. The graph-only reader constructs a path decomposition in file order. A treewidth guarantee for construction, full bit-time and global peak storage remain open.
+The [numbered URM proof map](docs/general-urm-treewidth.md) covers a research dossier outside the default Lake targets. The [verification record](../VERIFY-197.md) covers 247 local modules through `Shape.Fold.treewidth_histogram`. On valid inputs with graph-edge requirements, Lean proves infeasibility or the exact signed optimum and the number of uniquely restricted optima of each size. One graph reader constructs a path in file order. Another finds exact treewidth by exhaustive search and uses a serialized stack to process joins. Construction in the target time, full bit-time and global peak storage remain open.
 
 ## Building the Lean library
 

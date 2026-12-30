@@ -325,12 +325,68 @@ The [slot variant](URMPostorderCarry.lean) also reserves
 $2b(1+p)+D(1+K+2b+2p)\le188N^3$ bits for two inverse tables and
 all accumulated sockets. Its additive term becomes $338N^3$.
 
-These estimates combine several units. They omit the full bit
-cost of search, parsing, slot operations, control and generating
-wiring, as well as transient construction space. Obtaining width
-controlled by graph treewidth, full solver bit-time and global peak
-storage remain open. The [verification record](../../../VERIFY-197.md)
-limits the Lean claims to the checked imports.
+### Treewidth from the same graph packet
+
+For a separate [driver](URMPostorderTreewidth.lean), let $t$ be
+[ordinary treewidth](URMPostorderBags.lean) and $I=(t+13)N$.
+A candidate is a [binary grouping](URMPostorderShape.lean) of the
+edges. With child endpoint sets $A,B$ and exterior endpoint set
+$S$, the bag at a fork is $(S\cap(A\cup B))\cup(A\cap B)$.
+The capacity is the largest bag size including the endpoint pairs
+at leaves. The empty shape has capacity zero. Minimizing capacity
+minus one, truncated at zero, yields $t$. Every ordinary bag tree
+gives such a grouping by assigning edges to covering bags. Conversely
+the [builder](URMPostorderBranch.lean) makes both child bags equal
+at each join, then forgets the vertices absent from the exterior.
+One can attach singleton bags for isolated vertices when passing
+back to an ordinary decomposition.
+
+The [search](URMPostorderFold.lean) takes the first minimum among
+$Q=m!2^m\operatorname{Cat}_{\max(m-1,0)}$ candidates. It visits
+one empty candidate when $m=0$. Each [encoding](URMPostorderFoldFile.lean)
+has $m(2p+3)-1$ bits when $m>0$ and two bits otherwise. Three
+[comparison files](URMPostorderFoldBudget.lean) fit $3N$ bits and
+their total traffic is at most $3NQ$. No complete list of
+candidates is needed by the fold. The [selected source](URMPostorderBest.lean)
+has at most $I$ bits.
+
+The job stack peaks at [one plus the root rank](URMPostorderStackPeak.lean).
+One step reads the leading tree and slot file, pushes at most two
+jobs and prepends one socket. The boundary allowance of $9I^3$
+bits covers jobs, spare table and sockets. A full read and rewrite
+per visit costs at most $18I^4$ transferred bits. A [sweep](URMPostorderShuttle.lean)
+uses $P=b(4p+6)$ instructions. It restores the query and produces
+the new table and the slot marks. Even during a sweep, [remaining
+code and active storage](URMPostorderShuttleFile.lean) fit
+$b(1+p)+p+6+3P$ bits in addition to the saved state. An edge takes
+two lookups and a vertex operation takes one insertion or erasure.
+
+The [counter](URMPostorderShuttleTrace.lean) reads the leading
+serialized tree before each step. After any prefix, the count plus
+the sweeps due on all pending subtrees equals the initial total.
+
+The [simultaneous storage estimate](URMPostorderRetained.lean) allows
+$9I^3+15I^2$ bits for a job boundary and a sweep in progress. At
+any point during expansion the cache, tapes, registers and remaining
+program fit $B_t(I)+3$ bits. The solver's peak field contributes
+another $B_t(I)$. With the graph and any comparison the reserve is
+$2B_t(I)+9I^3+15I^2+4N+3$ bits, independent of $Q$. This covers only
+the listed data.
+
+The [combined estimate](URMPostorderTreewidth.lean) is
+
+$$
+22B_t(I)+50I^4+3I^2+3+3NQ+6N.
+$$
+
+The fourth-power term includes boundary storage, transfers and
+sweep charges. The quadratic term covers repeated subtree node
+visits and pin scans. The last two terms cover comparison traffic,
+the three comparison files, graph input and input transfers.
+Search is factorial in $m$. Generation frames, computing widths,
+decoding, individual library trials, control and wiring still
+need bit-time and space bounds. The [receipt](../../../VERIFY-197.md)
+specifies the checked imports.
 
 ### Full endpoint cells and the solver
 

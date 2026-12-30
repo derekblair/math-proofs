@@ -345,8 +345,8 @@ For checks by revision see [the PR verification record](../../../VERIFY-197.md).
 
 The numbered program and its postorder evaluation passed a fresh
 build, axiom checks and kernel replay through
-[URMPostorderCarry](URMPostorderCarry.lean). The
-[verification record](../../../VERIFY-197.md) specifies the 221
+[URMPostorderTreewidth](URMPostorderTreewidth.lean). The
+[verification record](../../../VERIFY-197.md) specifies the 247
 local modules in scope. This includes the optimum, the graph
 histogram and two input formats. The numbered indexing and circuit
 drafts below remain outside that build.
@@ -694,14 +694,34 @@ sockets agree with the original plan. Both drivers give infeasibility
 or the optimum and exact counts by size, under correct input fields,
 sufficient width and graph-edge requirements.
 
-The [signed report](SIGNED-COUNTING.md) gives the extra charges for
-edge scans, cached addresses, bit expansion and slot storage. The
-width bound uses file order. Construction with a guarantee in terms
-of graph treewidth, full solver bit-time and global peak space from
-graph input remain open.
+A third [graph driver](URMPostorderTreewidth.lean) finds an optimal
+decomposition by exhaustive search. [Bags.best_width](URMPostorderBags.lean)
+identifies the minimum with ordinary treewidth, including isolated
+vertices. A [fold](URMPostorderFold.lean) visits binary groupings
+of oriented edges. Its [comparison files](URMPostorderFoldBudget.lean)
+together use at most three graph-file lengths. With $m$ records,
+the selected [nice decomposition](URMPostorderShapeSize.lean) has
+at most $1+5m+\max(m-1,0)(t+3)$ nodes at treewidth $t$.
 
-For a log from this build, `python3 -B urm-repair-log.py --through URMPostorderCarry LOG`
-checks all 1,184 dossier axiom reports. See the [proof map](../../../lean/docs/general-urm-treewidth.md)
+The [job stack](URMPostorderStack.lean) holds the waiting subtrees
+and slot tables. The [bit sweeps](URMPostorderShuttleJobs.lean)
+rewrite the leading table using $b(4p+6)$ instructions per access
+for $b=t+1$ slots and $p$-bit names. The [prefix counts](URMPostorderShuttleTrace.lean)
+recover the sweep count from the job file. The [storage estimate](URMPostorderRetained.lean)
+allows retaining a job boundary while expanding the library and
+running a slot access. The [signed report](SIGNED-COUNTING.md)
+gives the combined charges and their limits. Construction in the
+target time, full solver bit-time and global peak space remain open.
+
+The [finite audit](urm-shape-audit.py) independently minimizes
+over ordered edge splits, using a table indexed by edge subsets.
+It checks the candidate count against the Catalan formula and
+the width against the minimum over all vertex elimination orders
+for all 1,024 labelled graphs on five vertices. Run `python3 -B urm-shape-audit.py`
+from this directory.
+
+For a log from this build, `python3 -B urm-repair-log.py --through URMPostorderTreewidth LOG`
+checks all 1,381 dossier axiom reports. See the [proof map](../../../lean/docs/general-urm-treewidth.md)
 for the dependency chain and the [receipt](../../../VERIFY-197.md)
 for compilation, kernel replay and the imported axiom check.
 
