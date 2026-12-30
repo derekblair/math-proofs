@@ -30,10 +30,14 @@ def rows : (j : ℕ) → Inputs V I j → Fin (boxes j) → V → Formula I
 
 theorem rows_root (w : Inputs V I (j+1)) : rows (j+1) w (root j) = w 0 := by
   change rows (j+1) w (0 : Fin ((j+1)*boxes j+1)) = _
-  rw [rows,Fin.cons_zero]
+  rw [rows]
+  rfl
 
 theorem rows_child (w : Inputs V I (j+1)) (b : Fin (j+1)) (t : Fin (boxes j)) :
     rows (j+1) w (child b t) = rows j (branch w b) t := by
-  simp only [rows,child,Fin.cons_succ,Equiv.symm_apply_apply]
+  rw [rows]
+  change rows j (branch w (finProdFinEquiv.symm (finProdFinEquiv (b,t))).1)
+    (finProdFinEquiv.symm (finProdFinEquiv (b,t))).2 = _
+  rw [Equiv.symm_apply_apply]
 
 end DyadicRank.StoredChain

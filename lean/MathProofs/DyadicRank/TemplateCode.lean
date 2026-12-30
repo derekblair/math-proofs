@@ -50,7 +50,8 @@ theorem rowCode_eq (step : S → Op J → S) (f : I → J) (u : Formula I) (s : 
   | lit | leaf => rfl
   | node m a b ha hb =>
     simp only [rowCode,List.foldl_append,ha,hb,substRow,visit,
-      List.foldl_cons,List.foldl_nil,resolve]
+      List.foldl_cons,List.foldl_nil]
+    rfl
 
 abbrev InputId (n p : ℕ) := Role p × Fin n
 

@@ -74,7 +74,7 @@ theorem fan_le [Fintype V] {r : ℕ} (h : (cut (Sparse.host N) s t).rank ≤ r)
   unfold colors
   split
   · rw [card_singleton]
-    omega
+    exact Nat.le_add_left _ _
   · exact (card_insert_le _ _).trans (Nat.succ_le_succ ((card_union_le _ _).trans
       (Nat.add_le_add ((MomentTag.count_le N s t).trans (Nat.pow_le_pow_right (by decide) h))
         ((MomentTag.count_le N t s).trans (Nat.pow_le_pow_right (by decide) g)))))

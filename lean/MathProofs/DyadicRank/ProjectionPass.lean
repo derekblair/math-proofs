@@ -78,6 +78,7 @@ theorem pass_charge (E : Shared.Engine × Shared.Ram.Driver) (B q w α : ℕ) (v
     have hx := write_charge E B q w α v.mem b.1 (left vs) (right vs) mem g.2.2.1
     have hy := write_charge E B q w α v.mem b.2 (right vs) (left vs) mem g.2.2.2
     simp only [pass,Work.join,layout,BufferStack.steps_seq,add_mul,openTape]
+    dsimp only [a,b] at hl hu hx hy
     omega
 
 /-- The required length depends only on the written directory. -/
