@@ -593,6 +593,22 @@ def audit_guard(body, expected=None):
     return "theorems ≥ " + guards[0]
 
 
+def scope_files(owners):
+    paths = [p for tree in TREES for p in tree.glob("*.lean") if p.stem in owners]
+    if len(paths) != len(owners) or {p.stem for p in paths} != set(owners):
+        raise ValueError("missing or ambiguous audit sources")
+    return paths
+
+
+def scoped_audit(owners, minimum=None):
+    """Use a theorem floor from this import closure, even for partial builds."""
+    if minimum is None:
+        minimum = sum(proof for p in scope_files(owners) for _, proof in declarations(source(p)))
+    head, _, body = audit_sections(AUDIT.read_text())
+    body = body.replace(audit_guard(body), f"theorems ≥ {minimum}")
+    return head + ",\n    ".join("`"+name for name in sorted(owners)) + body
+
+
 def plan():
     paths = {}
     for tree in TREES:
@@ -743,9 +759,7 @@ def headline_driver(roots, scope):
                           f"      ({factor} k * 4 * (encodeInput I).length^4)) := {machine}_raw",
                           f"#print axioms {machine}_raw"])
             requests.extend([factor + "_prim", machine + "_raw"])
-    header, _, body = audit_sections(AUDIT.read_text(encoding="utf-8"))
-    owners = ",\n    ".join("`" + name for name in sorted(scope))
-    lines.extend(["", header + "\n    " + owners + body])
+    lines.extend(["", scoped_audit(scope)])
     return "\n".join(lines) + "\n", requests
 
 

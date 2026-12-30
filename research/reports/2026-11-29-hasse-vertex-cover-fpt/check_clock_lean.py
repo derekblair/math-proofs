@@ -128,13 +128,7 @@ def scope(roots, *, stage=None):
 def render(roots, files, names, minimum, stage, extra="", subtotal=""):
     owners = {p.stem for p in files}
     text = DRIVER["AUDIT"].read_text()
-    head, _, body = DRIVER["audit_sections"](text)
-    # The full driver's fixed lower bound is too large for small imports.
-    # Here the bound counts public source theorems in precisely these files.
-    guard = DRIVER["audit_guard"](body)
-    body = body.replace(guard, f"theorems ≥ {minimum}")
-    modules = ",\n    ".join("`"+name for name in sorted(owners))
-    source = "\n".join([*(f"import {name}" for name in roots), head+modules+body,
+    source = "\n".join([*(f"import {name}" for name in roots), DRIVER["scoped_audit"](owners, minimum),
                         audit_tail(text, names, stage)])+"\n"+extra
     digest = sha256(source.encode())
     for path in files:

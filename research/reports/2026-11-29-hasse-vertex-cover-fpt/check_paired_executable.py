@@ -169,9 +169,7 @@ def production(mode="production"):
     required = {SWEEP+"."+n for n in targets}
     if not required <= set(names) <= set(requests):
         raise ValueError("missing production proof requests")
-    head, _, body = DRIVER["audit_sections"](DRIVER["AUDIT"].read_text())
-    modules = ",\n    ".join("`"+n for n in sorted(owners))
-    source = "\n".join([f"import {root}", head+modules+body,
+    source = "\n".join([f"import {root}", DRIVER["scoped_audit"](owners),
                         *("#print axioms "+n for n in names)])+"\n"
     return files, source, names
 

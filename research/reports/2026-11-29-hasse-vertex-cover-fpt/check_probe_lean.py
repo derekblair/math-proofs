@@ -54,9 +54,7 @@ def scope():
 
 
 def driver(owners, requests):
-    head, _, body = DRIVER["audit_sections"](DRIVER["AUDIT"].read_text())
-    modules = ",\n    ".join("`"+n for n in sorted(owners))
-    return "\n".join([*(f"import {n}" for n in ROOTS), head+modules+body,
+    return "\n".join([*(f"import {n}" for n in ROOTS), DRIVER["scoped_audit"](owners),
                       *("#print axioms "+n for n in requests), PREDICT])
 
 

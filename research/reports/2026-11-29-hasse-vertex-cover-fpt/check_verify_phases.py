@@ -103,7 +103,8 @@ class PhaseTests(TestCase):
                 patch("subprocess.Popen") as popen, \
                 patch.dict(build.__globals__, check_replays=validate, check_solo=validate,
                            source_state=inputs, package_state=packages,
-                           HEADLINES=headlines, source=lambda path: solo if path == driver["HALT"] else checks), \
+                           HEADLINES=headlines, scope_files=lambda _: order,
+                           source=lambda path: solo if path == driver["HALT"] else checks), \
                 redirect_stdout(StringIO()):
             popen.side_effect = process
             work = Path(tmp) / "objects"
@@ -447,6 +448,10 @@ class InputTests(TestCase):
         self.assertEqual(ready, graph.keys())
         code, names = driver["headline_driver"](roots, priority)
         self.assertEqual(driver["imports"](code), list(roots))
+        def minimum(owners):
+            return sum(proof for f in order if f.stem in owners
+                       for _, proof in driver["declarations"](driver["source"](f)))
+        self.assertEqual(driver["audit_guard"](code), f"theorems ≥ {minimum(priority)}")
         owners = re.search(r"let names : List Name := \[([^]]+)\]", code)[1]
         self.assertEqual(re.findall(r"`(\w+)", owners), sorted(priority))
         self.assertIn("for a in ← Lean.collectAxioms ci.name do", code)
@@ -468,6 +473,7 @@ class InputTests(TestCase):
         for root, stem in driver["RAW_MACHINES"].items():
             scope = driver["dependency_closure"](graph, [root])
             source, proofs = driver["headline_driver"]([root], scope)
+            self.assertEqual(driver["audit_guard"](source), f"theorems ≥ {minimum(scope)}")
             prefix = driver["SWEEP"]+"."+stem
             self.assertEqual(proofs[-2:], [prefix+"Factor_prim", prefix+"Machine_raw"])
             self.assertIn(f"example : Nat.Primrec {prefix}Factor := {prefix}Factor_prim", source)
