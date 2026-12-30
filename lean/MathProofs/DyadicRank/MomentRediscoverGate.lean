@@ -41,7 +41,7 @@ theorem proceed (o : Order (Fin n)) (N : Input n) (w : Rows n p)
   have hg : (MomentPrune.build N M w).1 = reduced N M w := (MomentPrune.build_spec N hw).1
   obtain ⟨ht,hc⟩ := probe_eq (space o (reduced N M w) p) s
   obtain ⟨hr,_,hv⟩ := MomentPost.scan_spec o (reduced N M w) p h
-  simp only [run,hg,ht,decide_eq_true h,ite_eq_left rfl,hc,min_eq_left h,hr,hv,moves,solve]
+  simp only [run,hg,ht,decide_eq_true h,ite_true,hc,min_eq_left h,hr,hv,moves,solve]
 
 theorem port_le (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) :
     port n M p ≤ request o N M w := by

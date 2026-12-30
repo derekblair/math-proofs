@@ -27,9 +27,9 @@ theorem Blocks.vc {F : Finset (Finset (Fin n))} (h : Blocks F) : VC F 1 := by
 
 theorem Blocks.transpose (hu : Undirected N) (h : Blocks (MomentTrace.rows N L T)) :
     Blocks (MomentTrace.rows N T L) := by
-  intro X hx Y hy a ha hb
-  obtain ⟨x,hx,rfl⟩ := mem_image.mp hx
-  obtain ⟨y,hy,rfl⟩ := mem_image.mp hy
+  intro X hX Y hY a ha hb
+  obtain ⟨x,hx,rfl⟩ := mem_image.mp hX
+  obtain ⟨y,hy,rfl⟩ := mem_image.mp hY
   obtain ⟨hax,hal⟩ := mem_inter.mp ha
   obtain ⟨hay,_⟩ := mem_inter.mp hb
   have hxa := (hu x a).mp (List.mem_toFinset.mp hax)

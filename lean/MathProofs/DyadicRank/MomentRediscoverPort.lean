@@ -40,7 +40,7 @@ theorem deliver_spec (P : MomentTwin.Plan n) (o : Order (Fin n)) (N : Input n)
     obtain ⟨he,hy,hu⟩ := hs.write_spec o hn M w hm hw (seed n M p s).1
     have hf := hu.trans (P.charge_bound M p)
     obtain ⟨hd,_,_,hv⟩ := flush_eq hy ho
-    simp only [deliver,ht,decide_eq_true h,ite_eq_left rfl,hc,min_eq_left h]
+    simp only [deliver,ht,decide_eq_true h,ite_true,hc,min_eq_left h]
     constructor
     · intro _
       refine ⟨_,rfl,?_,?_,flush_stored hy (Keeps.refl 0 s) ho⟩

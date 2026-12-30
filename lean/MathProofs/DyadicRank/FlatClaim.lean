@@ -47,6 +47,6 @@ theorem Image.claim_eq (h : Image k a b) (hr : a.Room (pageWidth n))
   obtain ⟨hi,hp,e⟩ := h.insert_eq (encodePage v)
   simp only [claimHere,claim,h.gate_eq,Compaction.gate_eq,decide_eq_true_eq,ite_eq_left hr,
     he,ha,hi,hp]
-  exact ⟨rfl,rfl,e⟩
+  exact ⟨trivial,trivial,e⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat

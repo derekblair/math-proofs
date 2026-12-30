@@ -14,7 +14,7 @@ theorem Matches.edit (h : Matches a b) {u : Pool m c} (hf : u.Fits)
   · intro j hj
     by_cases he : j = i
     · subst j
-      simp only [Demand.edit,ite_eq_left rfl,e.here]
+      simp only [Demand.edit,ite_true,e.here]
     · simp only [Demand.edit,ite_eq_right he,h.inside j hj,e.away j he]
   · intro j hj
     have he : j ≠ i := by omega

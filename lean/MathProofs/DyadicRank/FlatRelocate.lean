@@ -39,7 +39,7 @@ theorem Image.relocated (h : Image k a b) (g : Image l (boot s d).1 u)
   obtain ⟨hp,hf,q,v,e⟩ := h.retable_spec g hm hd le_rfl
   obtain ⟨hz,r,w,f,hb⟩ := h.payload v e hd
   simp only [relocate,hp,hf,hz]
-  exact ⟨r,w,f,f.read_eq hm hb,rfl⟩
+  exact ⟨r,w,f,f.read_eq hm hb,trivial⟩
 
 theorem Image.relocate_spec (h : Image k a b) (g : Image l (boot s d).1 u)
     (hm : m ≤ s) (hd : a.pos m ≤ d) :

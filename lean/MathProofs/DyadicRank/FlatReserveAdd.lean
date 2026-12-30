@@ -30,7 +30,7 @@ theorem addAddr_eq (A x y : ℕ) :
       have ey : addr A y = some (narrow A y) := by rw [addr,ite_eq_left hy]
       rw [ex,ey]
       change addr A (Bits.adc A (narrow A x).val (narrow A y).val 0).1 = addr A (x+y)
-      rw [narrow_ok _ _ hx,narrow_ok _ _ hy,Bits.adc_spec A x y 0 hx hy (by decide)]
+      rw [narrow_ok _ _ hx,narrow_ok _ _ hy,Bits.adc_spec A x y 0 hx hy (by decide),add_zero]
     · have hs : ¬ x+y < 2^A := by omega
       simp [addAddr,addr,hy,hs]
   · have hs : ¬ x+y < 2^A := by omega

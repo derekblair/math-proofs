@@ -41,7 +41,7 @@ theorem trace_price (e : ℕ) (hr : 1 ≤ r) (hv : 10*v + p/2 ≤ 5*p)
     (hl : Visible N (prune s N) A) (hb : Visible N (prune (reverseMasks s) N) A) :
     (panel (prune s N)).volume ≤ (3*c+1)^2 * quota n e r p := by
   obtain ⟨hu,hw⟩ := class_counts h ha hl hb
-  have ht : 1 ≤ r^v := pow_pos hr _
+  have ht : 0 < r^v := pow_pos (show 0 < r from hr) v
   have hk : (3*c+1)*r^v = 3*(c*r^v)+r^v := by ring
   exact volume_le (G := prune s N) (c := 3*c+1) e hr hv (by rw [hk]; omega) (by rw [hk]; omega)
 

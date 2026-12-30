@@ -54,6 +54,6 @@ theorem claim_spec (h : a.Fits) (hr : a.Room (pageWidth n)) (N : Input n) (p : �
   obtain ⟨u,t,hu,hf,ht,hl,hd⟩ := page_acquire hb hz N p
   obtain ⟨hi,hc,hs,hp,hx,ha⟩ := insert_spec h hr (encodePage u)
   simp only [claim,gate_eq,decide_eq_true_eq,ite_eq_left hr,he,hu,hi,Option.map_some,hc]
-  exact ⟨rfl,rfl,hs,hp,ha,u,t,hx,hf,ht,hl,hd⟩
+  exact ⟨trivial,rfl,hs,hp,ha,u,t,hx,hf,ht,hl,hd⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction

@@ -47,11 +47,11 @@ theorem Image.retire_eq (h : Image k a b) (i : ℕ) :
     simp only [retire,Compaction.retire_eq h.fits,ite_eq_left hi,hv,hw,h.tally_eq hi.le,h.tally_eq le_rfl]
     by_cases hz : a.len i = 0
     · simp only [ite_eq_left hz]
-      exact ⟨rfl,rfl,h.idle⟩
+      exact ⟨trivial,trivial,h.idle⟩
     · obtain ⟨e,hp⟩ := h.shrink hi
       simp only [ite_eq_right hz,hp]
-      exact ⟨rfl,(Nat.add_assoc _ _ _).symm,e⟩
+      exact ⟨trivial,(Nat.add_assoc _ _ _).symm,e⟩
   · simp only [retire,Compaction.retire_eq h.fits,ite_eq_right hi]
-    exact ⟨rfl,rfl,h.idle⟩
+    exact ⟨trivial,trivial,h.idle⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat

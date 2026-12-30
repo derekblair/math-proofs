@@ -32,7 +32,7 @@ theorem clear_spec (hs : k+n ≤ b.size) :
     · exact congrArg Nat.succ hp
     · intro j hj
       rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ hj) with rfl | hlt
-      · simp [Array.getElem?_setIfInBounds,hi]
+      · simp [hi]
       · simp only [Array.getElem?_setIfInBounds,ite_eq_left hi,hz j hlt,ite_self]
 
 theorem clear_slice (hs : k+n ≤ b.size) :
@@ -42,6 +42,6 @@ theorem clear_slice (hs : k+n ≤ b.size) :
   refine ⟨by simpa only [Array.size_replicate,e.size] using hs,?_⟩
   intro j hj
   rw [Array.size_replicate] at hj
-  simp [hz j hj,Array.getElem?_replicate,hj]
+  simp [hz j hj,hj]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat

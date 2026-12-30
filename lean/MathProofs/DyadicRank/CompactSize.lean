@@ -35,7 +35,9 @@ theorem Matches.capacity (h : Matches a b) (ops : List Op) :
     | put w x =>
       have he : (a.insert x).1.1 ≠ none ↔ a.Room w := by
         rw [insert_eq h.fits]
-        by_cases hr : a.Room w <;> simp [hr]
+        split
+        next hr => exact ⟨fun _ => hr,fun _ => by simp⟩
+        next hr => exact ⟨fun hn => (hn rfl).elim,fun hp => (hr hp).elim⟩
       simp only [accepts,he,positive,need,max_le_iff]
       constructor
       · rintro ⟨hr,hs⟩

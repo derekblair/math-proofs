@@ -1,8 +1,9 @@
-"""Print the dependency order or scoped axiom audit for the PR 182 resume.
+"""Print the dependency order or scoped axiom audit for PR 182.
 
 Run from lean/ as documented in VERIFY-182.md. No build artifacts are read.
-The checked roots are the eight files in the old failure log and the packed
-transform family. The declaration audit itself is shared with the aggregate.
+The default covers the tranche 101 resume. The bank scopes cover the next
+seven failures and the coupled scan, optionally including addressed heads.
+The declaration audit itself is shared with the aggregate.
 """
 import argparse
 from pathlib import Path
@@ -13,14 +14,23 @@ TARGETS = """MomentLinkRun StoredPivotScan MomentScatter MomentTraceVC
 MomentTwinValue ElasticBits SegmentRun ProjectionPass""".split()
 HIT = """Emit Pack Read Column Price Sweep Matrix Layout Scan Transcript Budget
 Width Batch Merge Factor Plan Strip Host Primes Rounds""".split()
+REPAIRS = """CompactBoot CompactRead MomentPackedBoot MomentPackedPatch
+MomentRediscoverPlan SlabNested SlabClaimFee""".split()
+BANK = """Offsets Reload Price Step Scan Run Rows Feed Merge Project Plan Panel""".split()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["sources", "audit", "roots"])
-    parser.add_argument("--snapshot", action="store_true", help="only the eight old targets")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--snapshot", action="store_true", help="only the eight old targets")
+    scope.add_argument("--bank", action="store_true", help="seven repairs and local cursor scan")
+    scope.add_argument("--heads", action="store_true", help="bank scope plus addressed head supply")
     args = parser.parse_args()
     names = TARGETS + ([] if args.snapshot else ["StoredHit"+suffix for suffix in HIT])
+    if args.bank or args.heads:
+        suffixes = BANK + (["Heads", "Directed"] if args.heads else [])
+        names = REPAIRS + ["StoredBank"+suffix for suffix in suffixes]
     audit = Path("DyadicRankAudit.lean").read_text()
     files = {}
 

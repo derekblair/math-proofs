@@ -32,6 +32,6 @@ theorem Image.retable_spec (h : Image k a b) (g : Image l (boot s d).1 u)
     have hl : (cell k c b j).1.val = a.len j := congrArg Prod.fst (h.cell_eq hi)
     have hc : (cell k c b j).2 = cursorWidth c := congrArg Prod.snd (h.cell_eq hi)
     simp only [retable,hp,hf,hl,hc,Nat.succ_mul]
-    exact ⟨rfl,rfl,_,⟨hu,v.frame.trans hw⟩,hy⟩
+    exact ⟨rfl,trivial,_,⟨hu,v.frame.trans hw⟩,hy⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat
