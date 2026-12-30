@@ -28,7 +28,7 @@ structure EdgePrices (m grid base : ℕ) : Prop where
 
 private theorem edge_roots (m : ℕ) :
     arithmeticAt (oneEdge m) 1 = ((Reader.tableNodes 2 (m+3)).map (fun t => edgeRoot m t)).sum := by
-  have core : (Exec.core (oneEdge m)).length = 2 := by rw [edge_core] <;> rfl
+  have core : (Exec.core (oneEdge m)).length = 2 := by rw [edge_core]; rfl
   have size : (oneEdge m).n = m+3 := rfl
   simp only [arithmeticAt, nodes, edgeRoot, core, size]
   by_cases h : (Loop.roundCensus (oneEdge m) 1).all (fun x => decide (x ≤ 1)) = true
@@ -41,7 +41,8 @@ private theorem pattern_total (base extra k : ℕ) :
   induction k with
   | zero =>
     rw [show List.range (0+3) = [0,1,2] by rfl]
-    simp [rootPattern] <;> ring
+    simp [rootPattern]
+    ring
   | succ k ih =>
     have e : rootPattern base extra (k+3+2) = base + extra := by
       rw [rootPattern, ite_eq_right (by omega : ¬ (k+3+2 = 2 ∨ k+3+2 = 4))]
@@ -49,14 +50,21 @@ private theorem pattern_total (base extra k : ℕ) :
       List.map_singleton, List.sum_append, List.sum_singleton, ih, e]
     ring
 
+-- Keep the range symbolic when comparing the two lists of prices.
+private theorem sum_pattern (m b c : ℕ)
+    (point : ∀ t, 2 ≤ t → t ≤ m+3+1+c → edgeRoot m t = rootPattern b (edgeExtra m) t) :
+    (((List.range (m+3+c)).map (· + 2)).map (fun t => edgeRoot m t)).sum =
+      (m+c+3)*b + (m+c+1)*edgeExtra m := by
+  rw [Nat.add_right_comm m 3 c, List.map_map, ← pattern_total]
+  refine congrArg List.sum (List.map_congr_left fun j hj => ?_)
+  have hj' := List.mem_range.mp hj
+  exact point (j+2) (by omega) (by omega)
+
 theorem edge_root_total {m g b : ℕ} (prices : EdgePrices m g b) :
     arithmeticAt (oneEdge m) 1 =
       (m+60555264+3)*b + (m+60555264+1)*edgeExtra m := by
-  rw [edge_roots, Reader.edge_nodes,
-    show m+3+60555264 = m+60555264+3 by omega, List.map_map, ← pattern_total]
-  refine congrArg List.sum (List.map_congr_left fun j hj => ?_)
-  have hj' := List.mem_range.mp hj
-  exact prices.point (j+2) (by omega) (by change j+2 ≤ m+3+1+60555264; omega)
+  rw [edge_roots, Reader.edge_nodes]
+  exact sum_pattern m b 60555264 prices.point
 
 def edgeTime (m o g b : ℕ) :=
   o + ((m+60555264+3)*b + (m+60555264+1)*edgeExtra m + (g + edgeCommon (m+3)))
@@ -72,7 +80,7 @@ def EdgeBudgets (m p : ℕ) : Prop :=
 theorem edge_budgets {m o g b : ℕ} (controller : outsideTicks (oneEdge m) = o)
     (prices : EdgePrices m g b) :
     EdgeBudgets m (edgeTime m o g b) := by
-  have core : (Exec.core (oneEdge m)).length = 2 := by rw [edge_core] <;> rfl
+  have core : (Exec.core (oneEdge m)).length = 2 := by rw [edge_core]; rfl
   have grid : gridTicks 2 (m+3) = g := (gridTicks_compact 2 (m+3)).trans prices.gridCost
   obtain ⟨p, a⟩ := edge_times m
   rw [paired_time, controller, interpolationTicks, ite_eq_left (oneEdge_proper m).1,
