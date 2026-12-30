@@ -4,6 +4,7 @@
 #define RESTORE_ONLY
 #include "replay74.cpp"
 #include "number94.hpp"
+#include "extreme99.hpp"
 #include <map>
 #include <set>
 #include <string>
@@ -27,11 +28,12 @@ struct Branch {
     Word roots=0, lists=0, tables=0;
 
     // For the partial 18/34 stream count the ranges separately.
-    std::set<unsigned> leaves;
-    Word prefix=0, leaf=0, both=0, covered=0;
+    std::set<unsigned> leaves, extremes;
+    Word prefix=0, leaf=0, both=0, covered=0, third=0, common=0, checked=0;
     void add(const Graph& core) {
         if (core.size()==18 && std::any_of(core.begin(),core.end(),
                 [](Mask x){ return size(x)==1; })) leaves.insert(indices.size());
+        if (core.size()==18 && extreme(core)) extremes.insert(indices.size());
         Number label{core,{}};
         label.visit({},1);
         bool fresh=indices.emplace(label.best,indices.size()).second;
@@ -86,7 +88,7 @@ struct Branch {
             local.emplace(index,rows);
         }
     }
-    void finish(bool partial) {
+    void finish(bool partial, bool combined) {
         if (partial) {
             bool found = false;
             for (const auto& item : local) {
@@ -94,7 +96,11 @@ struct Branch {
                 prefix += a;
                 leaf += b;
                 both += a && b;
-                found |= a || b;
+                bool c=combined && extremes.count(item.first);
+                third += c;
+                common += c && (a || b);
+                checked += a || b || c;
+                found |= a || b || c;
             }
             covered += found;
         }
@@ -105,7 +111,8 @@ struct Branch {
 };
 
 int main(int argc, char** argv) {
-    assert(argc==2 && (std::string(argv[1])=="67" || std::string(argv[1])=="68"));
+    bool combined=argc==3 && std::string(argv[2])=="--combined";
+    assert((argc==2 || combined) && (std::string(argv[1])=="67" || std::string(argv[1])=="68"));
     const int e=std::stoi(argv[1]), slope=e==67 ? 6 : 10;
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
@@ -150,7 +157,7 @@ int main(int argc, char** argv) {
         }
         assert(roots);
         ties += roots>1;
-        for (auto& entry : branches) entry.second.finish(entry.first==std::make_pair(18,34));
+        for (auto& entry : branches) entry.second.finish(entry.first==std::make_pair(18,34),combined);
         ++tables;
     }
     for (const auto& [key,b] : branches) {
@@ -161,6 +168,11 @@ int main(int argc, char** argv) {
             assert(b.covered==tables && b.leaves.size()==62);
             std::cout << "prefix " << b.prefix << " leaf " << b.leaf << " both "
                       << b.both << " covered " << b.covered << '\n';
+        }
+        if (combined && key==std::make_pair(18,34)) {
+            assert(b.extremes.size()==2498);
+            std::cout << "extreme " << b.third << " common " << b.common
+                      << " checked " << b.checked << '\n';
         }
         count += b.lists;
     }

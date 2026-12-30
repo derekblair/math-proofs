@@ -72,6 +72,11 @@ def run(d):
         '67.free': 'ab6ecc9df399936daa995aa2b034009b1034aef95ad7e7996f7a3edccb8537a2',
         '67.progress': '933cee5fa09f981a31feb594dddf131ccde62fc3798df003eb3d57e50cef1d83',
         '67.reverse': 'ba1fc60cbac13a5ffabb64bc40077a090d8f5743efc995380ba2ffe822314830',
+        '1939.progress': '6dc24b25a0d962c80243c78ca233dce38b1582cf458e023f6293e03d796bbd80',
+        '1939-pre.g': '33786e32e234106af5de434f2e7bf5b326901fb45993902e66cf7d0973f60f0d',
+        '1834-pre.g': 'fc48285ce5e86fa053266f99ff65a2f18068182f99857fd6f0386436508287c7',
+        'combined.g': '5463bb42725a5f2800610c5a0fd20d2ac2b7e38d3f3eec90f64b2be2d345c6bb',
+        'extreme.g': '354cafb1807f05554c49b4031ff0a81f07cdad352262b8aaa25e2d3dea671643',
         '1939.g': '0a25a9dcc03b17a9a3646b543ce488d8d442ccb8966b0793038bacb55fc1e4ca',
         '1939-pre.filtered': 'c95de82865ec0c6926dc6289f8386406aa458ea749aaa1775b026bf9366d94ff',
         '1939.rest': '2772d4f4ff3d3381c9ef844c01be7d344839d2adbdd7df16a521c0cae41784a1',
@@ -103,11 +108,29 @@ def run(d):
     assert (d/'1939.reverse').read_text().splitlines()[-1] == 'tables 1097404 tied 692573 lists 2445667'
     progress(d, '1939-pre', (202503, 1306, 61449, 0))
     progress(d, '1939', (894901, 969, 395480, 0))
+    progress(d, '1939', (1097404, 3573, 132275837, 0, 593011457, 3638))
     progress(d, '1834', (36008, 6, 56, 0))
     progress(d, 'both', (40812, 6, 56, 0))
     progress(d, 'both', (40812, 33, 45006, 0, 21661181, 33))
     assert (d/'both.reverse').read_text().splitlines()[1] == (
         'prefix 39514 leaf 35189 both 19111 covered 40812')
+
+    progress(d, 'extreme', (90516, 6, 61, 0))
+    progress(d, 'extreme', (90516, 21, 8832, 0, 48160692, 26))
+    assert (d/'combined.log').read_text().splitlines() == [
+        'prefix, leaf, three twos, two sixes 2048 62 1511 1025 covered 4573 remaining 156000',
+        'extreme 3865304 142478 90516 shared tables 14524 union 116804']
+    assert (d/'combined.reverse').read_text().splitlines() == [
+        '18/34 inputs 160573 used 45595 roots 612910 lists 673479 tables 116804',
+        'prefix 39514 leaf 35189 both 19111 covered 116804',
+        'extreme 142478 common 4 checked 198066',
+        '19/40 inputs 172534 used 71082 roots 645969 lists 657976 tables 116795',
+        'tables 116804 tied 116804 lists 1331455']
+    assert (d/'combined.score').read_text().splitlines()[1:3] == [
+        'degree mask 64 tables 9', 'degree mask 96 tables 116795']
+    assert (d/'1939.score').read_text().splitlines()[1] == 'degree mask 32 tables 1097404'
+    print('covered 18/34 inputs 4573 of 160573, lists', 39514+35189-19111+142478-4,
+          'tables 116804')
 
 
 if __name__ == '__main__':

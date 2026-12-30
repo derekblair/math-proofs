@@ -197,7 +197,7 @@ struct Search {
 };
 
 template<int Q, int E>
-int run(unsigned begin, unsigned end, unsigned total, bool extremes = false) {
+int run(unsigned begin, unsigned end, unsigned total, bool extremes = false, bool tail = false) {
     std::vector<Graph> cores(total,Graph(Q));
     for (unsigned i=0; i<total; ++i) {
         for (auto& x : cores[i]) std::cin >> x;
@@ -205,6 +205,18 @@ int run(unsigned begin, unsigned end, unsigned total, bool extremes = false) {
     }
     std::cin >> std::ws;
     assert(std::cin.eof());
+    if (tail) {
+        assert(Q==18 && total==160573);
+        auto other = [](const Graph& g) {
+            return extreme(g) || std::any_of(g.begin(),g.end(),[](Mask x){ return size(x)==1; });
+        };
+        auto start = cores.begin()+2048;
+        auto stop = std::remove_if(start,cores.end(),other);
+        cores = std::vector<Graph>(start,stop);
+        total = cores.size();
+        assert(total==156000 && end<=total);
+        std::cerr << "remaining ";
+    }
     std::cerr << Q << '/' << E << " range " << begin << ' ' << end << " of " << total << std::endl;
     if (extremes) {
         assert(Q==18 && begin==0 && end==total);
@@ -245,6 +257,10 @@ int main(int argc, char** argv) {
         return r.ec==std::errc{} && r.ptr==s.data()+s.size();
     };
     unsigned q=0, c=0, begin=0, end=0;
+    if (argc==6 && std::string_view(argv[1])=="18" && std::string_view(argv[2])=="34"
+                && std::string_view(argv[3])=="--remaining" && parse(argv[4],begin)
+                && parse(argv[5],end) && begin<end && end<=156000)
+        return run<18,34>(begin,end,160573,false,true);
     if (argc==4 && std::string_view(argv[1])=="18" && std::string_view(argv[2])=="34"
                 && std::string_view(argv[3])=="--extreme")
         return run<18,34>(0,160573,160573,true);
@@ -256,6 +272,6 @@ int main(int argc, char** argv) {
             return q==18 ? run<18,34>(begin,end ? end : total,total)
                          : run<19,39>(begin,end ? end : total,total);
     }
-    std::cerr << "usage: priority99 {18 34|19 39} [--range begin end | --extreme (18/34 only)]\n";
+    std::cerr << "usage: priority99 {18 34|19 39} [--range begin end | --extreme | --remaining begin end (18/34 only)]\n";
     return 2;
 }
