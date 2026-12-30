@@ -407,6 +407,48 @@ The open question is whether the complete proofs check.
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 95 live division dispatch
+
+**PARTIAL.** The clean worktree on bakkie matched the fetched draft
+head `66376dd29997557c21e0b4028843749df0ef822c`. Both hosted checks were
+queued. Local work began with [grouped replay](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
+at `88404f1f4`. The replay takes the actual sample operands from
+the empty-input Python controller. It executes both sign tests and
+the three setup scans. The resulting six tapes go to the unsigned
+interpreter once per call. The seventh register is empty. The next
+cut always uses the preceding return, including at changes of probe.
+After the last cut, one spare instruction tests the time of the
+failed factor read. The caller consumes the returned tapes and resumes
+the sample loop. Reconstruction and the saved continuation reach
+first halt with output one at step 54806021878359603266699481585837885.
+
+All 49 calls agreed with the four predicted boundaries per call.
+The 9,800 returned rows matched the independent cuts. Their SHA-256
+with the `ProbeReturn` label and line feeds was
+`f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2`.
+The replay is grouped and adds no individual coverage.
+
+### Probe 15
+
+Job 11 completed the four probe interiors of sample 3. The first
+rewind ran in 667.266 seconds with 12 workers and returned zero.
+All 56 native rows matched the grouped replay. The 263,059,774,880
+page pairs, 168 additional vector pairs and 6,457 bit pairs covered
+2,154,985,675,866,425 positions in
+$[83220340872928200847017994199745,83220340872928203002003670066170)$.
+These tests read both sources per position from calculated states
+and shared control within slices.
+
+The [incremental audit](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py)
+checked the two inherited digests at job 11 and removed exactly this
+gap. Of the 968 remaining sample gaps, 135 were later probe interiors.
+
+| Stream | SHA-256 |
+| --- | --- |
+| Probe 15 log | `98ab569c14c657951b17d185f6e8838e17c3b1d478e81e8b65320ed581a0a131` |
+| Two terms, 49,624,249,506,467,650 positions, 6,775 gaps | `f6cccc0dfe3a038b8c4f3be5fbccdd164fc4a552a93ca88d9f62946bd24ce46c` |
+| First halt, 54,749,670,849,779,602 positions, 72,970 gaps | `af2eee8168c0cb3cd15013a7b2951f0a4f1909af45af4bab7df0bc941ec4549b` |
+
 ## Tranche 94 sample 2 divisions
 
 The initial nibbles work was **PARTIAL, UNVERIFIED**. The PR and branch
