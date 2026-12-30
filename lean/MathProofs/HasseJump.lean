@@ -1030,3 +1030,5 @@ import MathProofs.HasseJump.ExpressionCoreDiscovery
 import MathProofs.HasseJump.ExpressionCoreDisplacement
 import MathProofs.HasseJump.ExpressionCoreResidual
 import MathProofs.HasseJump.ExpressionCoreCombined
+import MathProofs.HasseJump.ExpressionCoreExtension
+import MathProofs.HasseJump.ExpressionCoreTails

@@ -17078,6 +17078,42 @@ end IntrinsicAudit
 #print axioms HasseJump.Clique.Search.Cores.natural_family
 #check HasseJump.Clique.Search.Cores.combined_of_distance
 #print axioms HasseJump.Clique.Search.Cores.combined_of_distance
+#check HasseJump.Clique.Search.Cores.column
+#print axioms HasseJump.Clique.Search.Cores.column
+#check HasseJump.Clique.Search.Cores.extension
+#print axioms HasseJump.Clique.Search.Cores.extension
+#check HasseJump.Clique.Search.Cores.extension_time
+#print axioms HasseJump.Clique.Search.Cores.extension_time
+#check HasseJump.Clique.Search.Cores.extension_perm
+#print axioms HasseJump.Clique.Search.Cores.extension_perm
+#check HasseJump.Clique.Search.Cores.extension_respects
+#print axioms HasseJump.Clique.Search.Cores.extension_respects
+#check HasseJump.Clique.Search.Cores.shift_of_long
+#print axioms HasseJump.Clique.Search.Cores.shift_of_long
+#check HasseJump.Clique.Search.Cores.Forward
+#print axioms HasseJump.Clique.Search.Cores.Forward
+#check HasseJump.Clique.Search.Cores.forward_shift
+#print axioms HasseJump.Clique.Search.Cores.forward_shift
+#check HasseJump.Clique.Search.Cores.ForwardFamily
+#print axioms HasseJump.Clique.Search.Cores.ForwardFamily
+#check HasseJump.Clique.Search.Cores.forward_case
+#print axioms HasseJump.Clique.Search.Cores.forward_case
+#check HasseJump.Clique.Search.Cores.forward_exact
+#print axioms HasseJump.Clique.Search.Cores.forward_exact
+#check HasseJump.Clique.Search.Cores.Renaming
+#print axioms HasseJump.Clique.Search.Cores.Renaming
+#check HasseJump.Clique.Search.Cores.same_edges
+#print axioms HasseJump.Clique.Search.Cores.same_edges
+#check HasseJump.Clique.Search.Cores.same_width
+#print axioms HasseJump.Clique.Search.Cores.same_width
+#check HasseJump.Clique.Search.Cores.transport
+#print axioms HasseJump.Clique.Search.Cores.transport
+#check HasseJump.Clique.Search.Cores.Tails
+#print axioms HasseJump.Clique.Search.Cores.Tails
+#check HasseJump.Clique.Search.Cores.tails_forward
+#print axioms HasseJump.Clique.Search.Cores.tails_forward
+#check HasseJump.Clique.Search.Cores.tails_exact
+#print axioms HasseJump.Clique.Search.Cores.tails_exact
 
 section NumberedIncidenceAudit
 open HasseJump HasseTreedepth Param HasseJump.Frontier.Exact
@@ -17301,5 +17337,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1157 || decls == 0 then throwError "Expected 1157 project modules, found {mods}"
+  if mods != 1159 || decls == 0 then throwError "Expected 1159 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
