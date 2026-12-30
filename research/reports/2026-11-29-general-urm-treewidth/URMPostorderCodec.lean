@@ -63,6 +63,17 @@ def optional (a : Codec α n) : Codec (Option α) (n+1) where
       have h : (List.replicate n false).length = n := List.length_replicate
       simp [List.take_left' h,List.drop_left' h]
 
+/-- Match the index directly. Building a chain of functions with
+Fin.cases can evaluate all smaller indices at each lookup. -/
+def prepend (x : α × (Fin n → α)) : Fin (n+1) → α
+  | ⟨0,_⟩ => x.1
+  | ⟨i+1,h⟩ => x.2 ⟨i,Nat.lt_of_succ_lt_succ h⟩
+
+theorem prepend_split (f : Fin (n+1) → α) :
+    prepend (f 0,fun i : Fin n => f i.succ) = f := by
+  funext i
+  rcases i with ⟨_|i,h⟩ <;> rfl
+
 def vector (n : ℕ) (a : Codec α m) : Codec (Fin n → α) (n*m) := by
   induction n with
   | zero =>
@@ -73,8 +84,7 @@ def vector (n : ℕ) (a : Codec α m) : Codec (Fin n → α) (n*m) := by
   | succ n ih =>
     have e : (n+1)*m = m+n*m := by rw [Nat.succ_mul,add_comm]
     rw [e]
-    let c := Fin.consEquiv (fun _ : Fin (n+1) => α)
-    exact (a.both ih).via c.symm c c.apply_symm_apply
+    exact (a.both ih).via (fun f => (f 0,fun i => f i.succ)) prepend prepend_split
 
 def resize (a : Codec α m) (h : m = n) : Codec α n := h ▸ a
 
@@ -106,6 +116,7 @@ end URMForestLift.Reduction.Summary.Bits.Program.Post.Binary
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Post.Binary.Codec.via
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Post.Binary.Codec.both
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Post.Binary.Codec.optional
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Post.Binary.Codec.prepend_split
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Post.Binary.Codec.vector
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Post.Binary.Codec.word
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Post.Binary.Codec.byIndex
