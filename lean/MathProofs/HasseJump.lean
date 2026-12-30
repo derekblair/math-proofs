@@ -1019,3 +1019,7 @@ import MathProofs.HasseJump.BagIncidenceTapeJoint
 import MathProofs.HasseJump.ExpressionLocalDirectory
 import MathProofs.HasseJump.ExpressionLocalSeparation
 import MathProofs.HasseJump.ExpressionCoreConnected
+import MathProofs.HasseJump.ExpressionCoreAssembly
+import MathProofs.HasseJump.ExpressionCoreTime
+import MathProofs.HasseJump.ExpressionCoreReduction
+import MathProofs.HasseJump.ExpressionCoreDistance

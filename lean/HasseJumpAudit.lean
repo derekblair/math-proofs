@@ -16882,6 +16882,58 @@ end IntrinsicAudit
 #print axioms HasseJump.Clique.Search.Cores.Connected
 #check HasseJump.Clique.Search.Cores.connected
 #print axioms HasseJump.Clique.Search.Cores.connected
+#check HasseJump.Clique.Search.Cores.Fits
+#print axioms HasseJump.Clique.Search.Cores.Fits
+#check HasseJump.Clique.Search.Cores.fits_bounds
+#print axioms HasseJump.Clique.Search.Cores.fits_bounds
+#check HasseJump.Clique.Search.Cores.expand
+#print axioms HasseJump.Clique.Search.Cores.expand
+#check HasseJump.Clique.Search.Cores.script
+#print axioms HasseJump.Clique.Search.Cores.script
+#check HasseJump.Clique.Search.Cores.scripts
+#print axioms HasseJump.Clique.Search.Cores.scripts
+#check HasseJump.Clique.Search.Cores.assemble
+#print axioms HasseJump.Clique.Search.Cores.assemble
+#check HasseJump.Clique.Search.Cores.assemble_spec
+#print axioms HasseJump.Clique.Search.Cores.assemble_spec
+#check HasseJump.Clique.Search.Cores.restrict_fast
+#print axioms HasseJump.Clique.Search.Cores.restrict_fast
+#check HasseJump.Clique.Search.Cores.call
+#print axioms HasseJump.Clique.Search.Cores.call
+#check HasseJump.Clique.Search.Cores.OnParts
+#print axioms HasseJump.Clique.Search.Cores.OnParts
+#check HasseJump.Clique.Search.Cores.assemble_fast
+#print axioms HasseJump.Clique.Search.Cores.assemble_fast
+#check HasseJump.Clique.Search.Cores.from_parts
+#print axioms HasseJump.Clique.Search.Cores.from_parts
+#check HasseJump.Clique.Search.Cores.Screen
+#print axioms HasseJump.Clique.Search.Cores.Screen
+#check HasseJump.Clique.Search.Cores.Sound
+#print axioms HasseJump.Clique.Search.Cores.Sound
+#check HasseJump.Clique.Search.Cores.Reduced
+#print axioms HasseJump.Clique.Search.Cores.Reduced
+#check HasseJump.Clique.Search.Cores.query
+#print axioms HasseJump.Clique.Search.Cores.query
+#check HasseJump.Clique.Search.Cores.restore
+#print axioms HasseJump.Clique.Search.Cores.restore
+#check HasseJump.Clique.Search.Cores.restore_fits
+#print axioms HasseJump.Clique.Search.Cores.restore_fits
+#check HasseJump.Clique.Search.Cores.restore_fast
+#print axioms HasseJump.Clique.Search.Cores.restore_fast
+#check HasseJump.Clique.Search.Cores.reduction
+#print axioms HasseJump.Clique.Search.Cores.reduction
+#check HasseJump.Clique.Search.Cores.differences
+#print axioms HasseJump.Clique.Search.Cores.differences
+#check HasseJump.Clique.Search.Cores.Far
+#print axioms HasseJump.Clique.Search.Cores.Far
+#check HasseJump.Clique.Search.Cores.support_bound
+#print axioms HasseJump.Clique.Search.Cores.support_bound
+#check HasseJump.Clique.Search.Cores.lower
+#print axioms HasseJump.Clique.Search.Cores.lower
+#check HasseJump.Clique.Search.Cores.exact_of_core
+#print axioms HasseJump.Clique.Search.Cores.exact_of_core
+#check HasseJump.Clique.Search.Cores.certified_tapes
+#print axioms HasseJump.Clique.Search.Cores.certified_tapes
 
 section NumberedIncidenceAudit
 open HasseJump HasseTreedepth Param HasseJump.Frontier.Exact
@@ -17105,5 +17157,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1146 || decls == 0 then throwError "Expected 1146 project modules, found {mods}"
+  if mods != 1150 || decls == 0 then throwError "Expected 1150 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
