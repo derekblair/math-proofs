@@ -450,6 +450,68 @@ To reproduce, use the [dispatch commands](#reproducing-the-dispatch-check)
 with the job 24 input stream, `--first 24 --end 25` and the single new log.
 The next sample probe is 34, job 25.
 
+### The first zero word
+
+The [clock proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchZero.lean)
+places the test and push for every successful pair in the compiled
+header-to-halt transcript, even for arbitrary unused branch code.
+The [continuation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchRestore.lean)
+locates both restores, the second word, all four empty tests, the pop
+and the following true push. See the [cut table](research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#the-first-gap-outside-division)
+for the half-open intervals.
+
+The [native pair run](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_zero_pairs.c)
+continued the earlier scalar observations at clock 10,774,942,793,723,948.
+The 2,119 ordered slices took 2,067.298 seconds with eight workers and
+returned code 0. Each lane reads one source mark and writes and reads
+back one zero. There were 284,376,498,391 full pages of 8,192 pairs,
+six further vectors of 256 and 151 final pairs. The first register was
+empty after all 2,329,612,274,820,759 pairs. Both destinations had
+height 2,329,680,994,297,496. The empty test is the next action.
+
+The [pair check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_zero_pairs.py)
+compared the two ordered indices at job 25 and advanced the first
+uncovered clock to 15,434,167,343,365,466. This adds **4,659,224,549,641,518**
+positions, shortening one gap. The following figures count this prefix
+once and exclude the later restores and second word.
+
+| Job 25 with the first word | SHA-256 |
+| --- | --- |
+| Native rows | `f2c8e1300133b2e28e7625abd07231d69fee1365add95a55267f6b8db81a25d6` |
+| Two terms, 74,144,404,362,338,214 positions, 6,762 gaps | `5d76d78178b66a8fdfea428843b924e30625cac32f8f595f68877dfca7aff90b` |
+| First halt, 79,269,825,705,650,166 positions, 72,957 gaps | `bba5d5c5fcb57a7c53f89a0703c0e3721a749d4466c9c7c01bb86fcd315129ec` |
+
+Run in the report directory with the unchanged probe-only stream
+`inc25` in a private directory. Use a fresh output filename. For an
+interrupted run retain the log, supply it with `--after-prefix` and
+append the new rows before auditing.
+
+```bash
+set -euo pipefail
+ulimit -c 0
+cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -o "$work/check_zero_pairs" check_zero_pairs.c
+nice -n 8 python3 -B check_zero_pairs.py run "$work/check_zero_pairs" \
+  --jobs 8 --pairs 2329612274820759 > "$work/zero.log"
+python3 -B check_zero_pairs.py audit "$work/inc25" "$work/zero.log" \
+  --checkpoint 25 --pairs 2329612274820759
+```
+
+### The last degree-six job
+
+[The independent computation](research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#the-degree-six-job-in-batch-252)
+uses the polynomial of batch 252. The [block](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeBlock252.lean)
+starts from seven differences and packs 16,384 fields of 213 bits
+each. Fifteen slices contain 3,784,704 values apiece. The sixteenth
+contains 3,784,707. The [sum proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeValue252.lean)
+covers the clipped partition and proves that every field is in range.
+The [kernel comparisons](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeRange252.lean)
+recover all sixteen full naturals. The first is 338,979,995. Their
+sum is **6,150,368,727**. The block, sum proof and remaining comparisons
+compiled separately in 13, 13 and 105 seconds, respectively, measured
+from the build queue at one-second resolution. The Python source test
+also compared the exact job, coefficient list, packed word and every
+individual slice with group 63 of the generated certificates.
+
 ## Tranche 96 empty paired execution
 
 On bakkie the fetched draft head matched the clean
