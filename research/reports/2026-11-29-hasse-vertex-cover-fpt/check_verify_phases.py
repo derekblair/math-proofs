@@ -2660,6 +2660,19 @@ class ReceiptTests(TestCase):
         with self.assertRaises(ValueError):
             paired.check_production("\n".join(rows), files, names)
 
+    def test_paired_targets(self):
+        import check_paired_executable as paired
+        files, code, names = paired.production("headline")
+        self.assertEqual({path.stem for path in files if path.stem in paired.DRIVER["HEADLINES"]},
+                         set(paired.DRIVER["HEADLINES"]))
+        self.assertIn("example : HasseVertexCoverFPT.HasseCoverCountingFPT", code)
+        self.assertIn(paired.SWEEP+".commonTime", names)
+        self.assertIn(paired.SWEEP+".adaptiveMachine_raw", names)
+        files, code, names = paired.production("degree")
+        self.assertTrue(code.startswith("import HasseMachineDegree\n"))
+        for proof in ("paired_degree", "adaptive_degree", "oneEdge_lower", "proper_machines"):
+            self.assertIn(paired.SWEEP+"."+proof, names)
+
     def test_probe_checkpoint(self):
         from check_probe_checkpoint import compare_stop, recover, without_final
         # Test only the reconciliation logic, without a native receipt.

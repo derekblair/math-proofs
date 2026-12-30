@@ -4,6 +4,7 @@ Include the executable definitions verbatim, in dependency order, then
 the complete proof text of HasseDispatchPaired. This checks the selected
 declarations only. With --production use the real import closure and
 audit all declarations plus each public sample proof in that closure.
+Use --headline for the typed targets and --degree for sharpness.
 """
 from argparse import ArgumentParser
 from collections import Counter
@@ -143,21 +144,34 @@ def driver():
     return source, names
 
 
-def production():
+def production(mode="production"):
     """Return the build order and combined audit for the unmodified imports."""
     with redirect_stdout(sys.stderr):
         paths, graph, requests = DRIVER["plan"]()
-    owners = DRIVER["dependency_closure"](graph, ["HasseDispatchPaired"])
+    if mode == "headline":
+        roots = list(DRIVER["HEADLINES"])
+        owners = DRIVER["dependency_closure"](graph, roots)
+        source, names = DRIVER["headline_driver"](roots, owners)
+        return [path for path in paths if path.stem in owners], source, names
+    if mode == "degree":
+        root = "HasseMachineDegree"
+        targets = ("proper_machines", "oneEdge_lower", "paired_degree", "adaptive_degree")
+    elif mode == "production":
+        root = "HasseDispatchPaired"
+        targets = ("pairedBody_eq", "pairedBody_runs", "pairedTrace",
+                   "EmptyPaired.execution", "EmptyPaired.probe_iff")
+    else:
+        raise ValueError(mode)
+    owners = DRIVER["dependency_closure"](graph, [root])
     files = [path for path in paths if path.stem in owners]
     names = sorted({name for path in files
                     for name in DRIVER["sweep_theorems"](DRIVER["source"](path))})
-    required = {SWEEP+"."+n for n in ("pairedBody_eq", "pairedBody_runs", "pairedTrace",
-                                      "EmptyPaired.execution", "EmptyPaired.probe_iff")}
+    required = {SWEEP+"."+n for n in targets}
     if not required <= set(names) <= set(requests):
         raise ValueError("missing production proof requests")
     head, _, body = DRIVER["audit_sections"](DRIVER["AUDIT"].read_text())
     modules = ",\n    ".join("`"+n for n in sorted(owners))
-    source = "\n".join(["import HasseDispatchPaired", head+modules+body,
+    source = "\n".join([f"import {root}", head+modules+body,
                         *("#print axioms "+n for n in names)])+"\n"
     return files, source, names
 
@@ -177,14 +191,20 @@ def check(log, names):
 
 if __name__ == "__main__":
     parser = ArgumentParser()
-    parser.add_argument("--production", action="store_true", help="use the full paired imports")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--production", dest="mode", action="store_const", const="production",
+                       help="use the full paired imports")
+    scope.add_argument("--headline", dest="mode", action="store_const", const="headline",
+                       help="check the five headline roots and their target types")
+    scope.add_argument("--degree", dest="mode", action="store_const", const="degree",
+                       help="check the two sharpness results and all imports")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--driver", action="store_true")
     action.add_argument("--check", type=Path)
     action.add_argument("--order", action="store_true", help="list production sources in build order")
     args = parser.parse_args()
-    if args.production or args.order:
-        files, source, names = production()
+    if args.mode or args.order:
+        files, source, names = production(args.mode or "production")
     else:
         source, names = driver()
     if args.order:
@@ -192,7 +212,7 @@ if __name__ == "__main__":
         sys.exit(0)
     if args.driver:
         sys.stdout.write(source)
-    elif args.production:
+    elif args.mode:
         check_production(args.check.read_text(), files, names)
     else:
         check(args.check.read_text(), names)

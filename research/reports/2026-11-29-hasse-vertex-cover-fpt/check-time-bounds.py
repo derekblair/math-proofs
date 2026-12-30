@@ -350,7 +350,7 @@ SIZE_BINDINGS = {
     ("OperandSolver", "OperandPrograms.seeded"): "a.levels.seeded",
     ("LocalLevels", "LocalLevels.seeded"): "p.positive.complete.complete",
     ("OperandTime", "operandBudget"): (
-        "let c := operandTime_bound b ⟨operandTime b,c.factor,c.degree,c.prim,c.bound⟩"),
+        "let c := (operandTime_bound b).val ⟨operandTime b,c.factor,c.degree,c.prim,c.bound⟩"),
     ("OperandTime", "operandTime"): (
         "let h := (Exec.core I).length operandCap (4*h+2) (types (2*h)) (width I) I.n (b.time I)"),
     ("BankClock", "bankClock"): "(branchFactor h)^r * base",
