@@ -40,6 +40,19 @@ private theorem drop_mem (k : ℕ) (i : Fin n) :
     change k + (i.val-k) = i.val
     omega
 
+theorem extras_iff (w : Fin n → Fin N) (x : Fin N) :
+    x.val ∈ extras w ↔ ∃ i : Fin n, 4 ≤ i.val ∧ w i = x := by
+  simp only [extras,List.mem_map,List.mem_reverse,drop_mem,Fin.val_inj]
+
+theorem extras_take_iff (w : Fin n → Fin N) (k : ℕ) (x : Fin N) :
+    x.val ∈ (extras w).take (n-k) ↔ ∃ i : Fin n, 4 ≤ i.val ∧ k ≤ i.val ∧ w i = x := by
+  rw [extras,← List.map_take,List.take_reverse,List.length_drop,List.length_finRange,
+    List.drop_drop]
+  simp only [List.mem_map,List.mem_reverse,drop_mem,Fin.val_inj]
+  refine exists_congr fun i => ?_
+  rw [← and_assoc]
+  exact and_congr (by omega) Iff.rfl
+
 private theorem above_next (w : Fin n → Fin N) (i : Fin n) :
     above w i.val = above w (i.val+1) ++ [(w i).val] := by
   have le : i.val < (List.finRange n).length := by rw [List.length_finRange]; exact i.isLt
