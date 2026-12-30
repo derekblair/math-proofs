@@ -69,7 +69,7 @@ theorem batch_sum (ts : List Batch.Tagged) (rate : OrderData → ℕ) :
   have constAt : ∀ k ∈ slots d, rate k.1 = rate d := fun k h =>
     congrArg rate ((slots_mem _ _).mp h).1
   rw [sum_congr rfl constAt,sum_const,nsmul_eq_mul,slots,card_product,card_singleton,
-    card_range,one_mul]
+    card_range,one_mul,Nat.cast_id]
 
 theorem batch_length (ts : List Batch.Tagged) :
     (batch ts).length = ∑ d ∈ matrices ts, span (d.1 / 2) := by

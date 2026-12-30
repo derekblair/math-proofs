@@ -47,8 +47,8 @@ theorem guardAt_correct (q : Question) : target.Yes q ↔ restricted.Yes (guardA
   · rw [guardAt,dif_pos h] <;> exact Iff.rfl
   · rw [guardAt,dif_neg h]
     have no : ¬ target.Yes q := by
-      rw [← target.answer_eq_true,irrelevant q h]
-      decide
+      intro yes
+      exact Bool.false_ne_true ((irrelevant q h).symm.trans ((target.answer_eq_true q).mpr yes))
     exact iff_of_false no negative.choose_spec.2.2
 
 theorem guardAt_time {M : CostModel} : PTS M guardAt := by
@@ -68,7 +68,8 @@ theorem guarded_time {M : CostModel} :
 noncomputable def toRestricted (M : CostModel) : FPTReduction M target restricted where
   map q := guardAt (clip q)
   correct q := by
-    rw [← guardAt_correct,← target.answer_eq_true q,← target.answer_eq_true (clip q),clip_answer]
+    rw [← guardAt_correct,← target.answer_eq_true q,← target.answer_eq_true (clip q)]
+    exact iff_of_eq (congrArg (fun b => b = true) (clip_answer q).symm)
   computable := guarded_time
   paramBound := id
   param_le q := by
@@ -78,6 +79,7 @@ noncomputable def toRestricted (M : CostModel) : FPTReduction M target restricte
       exact Nat.zero_le _
   size_le := by
     refine ⟨fun _ => 4,1,fun q => ?_⟩
+    dsimp only
     rw [pow_one]
     by_cases h : relevant (clip q) = true
     · rw [guardAt,dif_pos h]

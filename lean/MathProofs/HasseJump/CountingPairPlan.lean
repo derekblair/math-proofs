@@ -53,8 +53,10 @@ theorem scatter_correct (qs : List Question) :
     have eq := List.getElem_idxOf lt
     rw [List.getElem_map] at eq
     have short : ((bank qs).map key).idxOf (key q) < ((bank qs).map target.answer).length := by
-      simpa only [List.length_map] using lt
-    rw [List.getD_eq_getElem _ _ short,List.getElem_map]
+      erw [List.length_map]
+      rw [List.length_map] at lt
+      exact lt
+    erw [List.getD_eq_getElem _ _ short,List.getElem_map]
     exact answer_eq eq
 
 theorem plan_size (qs : List Question) :

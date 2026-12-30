@@ -27,7 +27,8 @@ theorem build_time (M : CostModel) :
   obtain ⟨⟨t,run,time⟩,size⟩ := pts_prepare (M := M)
   obtain ⟨C,d,le⟩ := time.add size
   let factor := fun k => csize (generate k) + csize k + 3
-  refine ⟨_,M.comp (M.pair (M.comp palette gen) keep) run,
+  have program := M.comp (M.pair (M.comp palette gen) keep) run
+  refine ⟨_,program,
     fun k => a + v k + b + C * (factor k)^d,d,fun x => ?_⟩
   change (a + v x.1 + b + t (generate x.1,x)) + csize (prepare (generate x.1,x)) ≤
     (a + v x.1 + b + C * (factor x.1)^d) * (csize x.2+1)^d
@@ -68,7 +69,7 @@ variable {k n : ℕ} [NeZero k] {ks : List (Fin k)} {t : Term (Fin n) (Fin k)}
 
 theorem histogram (all : ∀ i, i ∈ ks) (h : Valid t) (w : Word) (js : List ℕ) :
     (columns (build (data (Dense.input ks t)),w,js)).map value =
-      js.map fun j => (Counter.family ks t (order h).code.rel w j).card := by
+      js.map fun j => (Counter.family (V := Fin (order h).code.N) ks t (order h).code.rel w j).card := by
   rw [build,columns_eq]
   exact Reader.histogram (generate_good k) all h w js
 

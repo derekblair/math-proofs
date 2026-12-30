@@ -49,8 +49,11 @@ theorem hasPair_eq (p : Mask) (i j : ℕ) :
 theorem collision_iff (z : Ports ℕ × Ports ℕ) :
     collision k z = true ↔ ∃ (i : Fin k) (b : Bool),
       flagAt i b (portMap (colour k) z.1) = true ∧ flagAt i b (portMap (colour k) z.2) = true := by
-  simp only [collision,Bool.and_eq_true,Bool.or_eq_true,sameColour_iff k,
-    flagAt,decide_eq_true_eq,portMap]
+  have flag (i : Fin k) (b : Bool) (x : Ports ℕ) :
+      flagAt i b (portMap (colour k) x) = true ↔ colour k x.1 = i ∧ slot b x = true := by
+    rw [flagAt,decide_eq_true_eq]
+    rfl
+  simp only [collision,Bool.and_eq_true,Bool.or_eq_true,sameColour_iff k,flag]
   constructor
   · rintro ⟨eq,h|h⟩
     · exact ⟨colour k z.1.1,false,⟨rfl,h.1⟩,eq.symm,h.2⟩
@@ -65,7 +68,8 @@ theorem roomTest_eq (s : StoreData (Ports ℕ)) :
     roomTest k s = room (storeRead (portMap (colour k)) s) := by
   let e := portMap (colour k)
   apply Bool.eq_iff_iff.mpr
-  rw [roomTest,Bool.not_eq_true',Bool.eq_false_iff,List.any_eq_true,room,decide_eq_true_eq]
+  rw [roomTest,Bool.not_eq_true',Bool.eq_false_iff,ne_eq,List.any_eq_true,room]
+  simp only [decide_eq_true_eq]
   change _ ↔ ∀ i b, ¬ incident (s.1.2.1.map (Raw.relabel e)).toFinset
     (flagAt i b) (flagAt i b) = true
   simp only [incident,decide_eq_true_eq,List.mem_toFinset,collision_iff k]

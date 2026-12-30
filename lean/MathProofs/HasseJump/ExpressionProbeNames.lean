@@ -12,7 +12,7 @@ variable {n : ℕ}
 def name (t : Fin n × Bool) : Tag := (t.1.val,t.2)
 
 theorem name_injective : Function.Injective (@name n) :=
-  fun _ _ e => Prod.ext (Fin.ext (congrArg Prod.fst e)) (congrArg Prod.snd e)
+  fun _ _ e => Prod.ext (Fin.ext (congrArg Prod.fst e)) (congrArg (@Prod.snd ℕ Bool) e)
 
 structure Lists (b : Bank) (B : Finset (Fin n × Bool)) : Prop where
   clean : b.Nodup

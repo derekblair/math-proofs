@@ -39,8 +39,9 @@ theorem answer_eq {p q : Question} (eq : key p = key q) :
     target.answer p = target.answer q := by
   have ord : p.1.val.val.1.code = q.1.val.val.1.code :=
     PosetCode.toData_injective (congrArg Prod.fst eq)
-  have index : p.2 = q.2 := congrArg Prod.snd eq
-  rw [Bool.eq_iff_iff,target.answer_eq_true,target.answer_eq_true]
+  have index : p.2 = q.2 := congrArg (fun k : Key => k.2) eq
+  apply Bool.eq_iff_iff.mpr
+  refine (target.answer_eq_true p).trans (Iff.trans ?_ (target.answer_eq_true q).symm)
   change digit 2 (minJumpCountCode p.1.val.val.1.code) p.2 = 1 ↔
     digit 2 (minJumpCountCode q.1.val.val.1.code) q.2 = 1
   rw [ord,index]

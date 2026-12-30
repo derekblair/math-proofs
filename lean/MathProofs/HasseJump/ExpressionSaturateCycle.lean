@@ -9,12 +9,12 @@ open Profiles (quotient project)
 variable (n : ℕ)
 
 private theorem cycle : ¬ ForestAfter (HasseAdj (tail n).code.rel) ∅ := by
-  let a : Fin (n+5) := ⟨0,by omega⟩
-  let b : Fin (n+5) := ⟨1,by omega⟩
-  let c : Fin (n+5) := ⟨2,by omega⟩
-  let d : Fin (n+5) := ⟨3,by omega⟩
-  let e : Fin (n+5) := ⟨4,by omega⟩
-  let s : Finset (Fin (n+5)) := {a,b,c,d,e}
+  let a : Fin (tail n).code.N := ⟨0,by change _ < n+5; omega⟩
+  let b : Fin (tail n).code.N := ⟨1,by change _ < n+5; omega⟩
+  let c : Fin (tail n).code.N := ⟨2,by change _ < n+5; omega⟩
+  let d : Fin (tail n).code.N := ⟨3,by change _ < n+5; omega⟩
+  let e : Fin (tail n).code.N := ⟨4,by change _ < n+5; omega⟩
+  let s : Finset (Fin (tail n).code.N) := {a,b,c,d,e}
   have ab : Covers (tail n).code.rel a b := by
     refine ⟨(rel n _ _).mpr (by change less 0 1; decide),fun z l r => ?_⟩
     have h : less 0 z.val := (rel n _ _).mp l

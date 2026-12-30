@@ -37,6 +37,7 @@ def pool (k : ℕ) : Pool :=
   (k,CountProgram.Distinct.keep (sameEntry k) (entries k),
     CountProgram.Distinct.keep (sameMask k) (masks k))
 
+set_option synthInstance.maxSize 1024 in
 theorem can_pool (M : CostModel) : Can M pool :=
   (can_pts PTS.ident).pair ((time_entry.keepList (can_entries M)).pair
     (time_mask.keepList (can_masks M)))

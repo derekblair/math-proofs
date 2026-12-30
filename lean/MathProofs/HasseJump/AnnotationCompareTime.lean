@@ -44,6 +44,7 @@ theorem time_colour : TestTime M sameColour :=
 
 theorem time_mask : TestTime M sameMask := (time_colour.pair time_colour).sets
 
+set_option synthInstance.maxSize 1024 in
 theorem time_entry : TestTime M sameEntry := by
   have u := (time_colour (M := M)).pair (time_bit.pair time_bit)
   have v := u.pair time_bit

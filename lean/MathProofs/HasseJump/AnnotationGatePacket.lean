@@ -68,7 +68,9 @@ def solve (x : Packet × Word) : Answer :=
   else failure
 
 theorem ask_length (p : Packet) (j : ℕ) (w : Word) :
-    (ask p j w).length = width p + 1 := collect_length _ _ _
+    (ask p j w).length = width p + 1 := by
+  rw [ask,read,collect_length]
+  rfl
 
 theorem root_eq (q : Arg) (w : Word) :
     root (prepare q) w = ((q.2.2.2.foldl (push (env q w)) (0,[])).2.getD 0 []) := by

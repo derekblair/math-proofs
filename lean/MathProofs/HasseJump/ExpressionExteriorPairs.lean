@@ -13,7 +13,8 @@ private theorem pairs (m j : ℕ) (le : j ≤ m) :
   induction j with
   | zero =>
     refine ⟨.empty 0,trivial,?_,?_⟩
-    · intro x; simp only [verts,notMem_empty]; omega
+    · intro x
+      exact iff_of_false (by simp [verts]) (by omega)
     · simp [edge]
   | succ j ih =>
     obtain ⟨t,v,s,a⟩ := ih (by omega)
@@ -34,7 +35,7 @@ private theorem pairs (m j : ℕ) (le : j ≤ m) :
       have := (mem x).mp hx
       by_cases h : x = l
       · subst x
-        have no : j ≠ j+m := by omega
+        have no : m ≠ 0 := by omega
         simp [u,color,verts,l,no]
       · have hx' : x.val ≠ j := fun e => h (Fin.ext e)
         simp [u,color,verts,h,this.resolve_left hx']

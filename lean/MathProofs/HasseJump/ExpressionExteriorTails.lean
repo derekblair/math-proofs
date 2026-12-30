@@ -43,7 +43,7 @@ theorem tails (d : Bool) (j : ℕ) : AdmitsOn d (tail j) (natural (tail j)) 3 :=
     · exact Flat.forget a
     · exact a
   have hit := own_order (p := tail j) pres
-  rw [e] at hit
+  erw [e] at hit
   exact hit
 
 def Tails (p : Poset) := ∃ j, p = tail j

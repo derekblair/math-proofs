@@ -87,6 +87,7 @@ private theorem prefixTerm (m i : ℕ) (le : i ≤ m) :
     have two (x) (hx : x ∈ u.verts) : u.color x = f ↔ x.val = m+i := by
       rw [← Fin.val_inj,ink x hx]
       dsimp only [f]
+      have bound := (mem x).mp hx
       split_ifs <;> omega
     refine ⟨paint f r (paint b r (link b f u)),⟨good,ne⟩,mem,?_,?_,?_⟩
     · intro x hx
@@ -117,14 +118,14 @@ theorem upper (d : Bool) (m : ℕ) : AdmitsOn d (diagram m) (natural (diagram m)
   have full (x) := (s x).mpr x.isLt
   have h : t.Presents true (Covers (diagram m).code.rel) := by
     refine ⟨v,full,fun x y => ?_⟩
-    rw [a x (full x) y (full y),arcs]
+    erw [a x (full x) y (full y),arcs]
     omega
   have pres : t.Presents d (target d (diagram m)) := by
     cases d
     · exact Flat.forget h
     · exact h
   have hit := own_order (p := diagram m) pres
-  rw [e] at hit
+  erw [e] at hit
   exact hit
 
 theorem sharp (d : Bool) {m : ℕ} (pos : 0 < m) :

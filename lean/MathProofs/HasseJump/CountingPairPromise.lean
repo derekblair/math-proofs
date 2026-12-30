@@ -29,7 +29,9 @@ theorem certified_code (qs : List Question) : enc (certified qs) = enc (bank qs)
 
 theorem certified_answers (qs : List Question) :
     (certified qs).map restricted.answer = (bank qs).map target.answer := by
-  rw [← erase_certified qs,List.map_map]
+  rw [← erase_certified qs]
+  refine Eq.trans ?_ (List.map_map (l := certified qs) (f := fun v : Valid => v.val)
+    (g := fun q : Question => target.answer q)).symm
   exact List.map_congr_left fun q _ => Bool.eq_iff_iff.mpr
     ((restricted.answer_eq_true q).trans (target.answer_eq_true q.val).symm)
 
@@ -44,7 +46,7 @@ theorem restricted_positions {M : CostModel} {P : Problem} {qs : P.base.I → Li
   obtain ⟨⟨_,run,time⟩,⟨a,d,written⟩,⟨b,param⟩,⟨f,e,sz⟩,read,u,ok,finish,cost⟩ :=
     r.distinct_positions
   have mem (x : P.base.I) (q : Valid) (h : q ∈ certified (qs x)) : q.val ∈ bank (qs x) := by
-    rw [← erase_certified]
+    erw [← erase_certified]
     exact List.mem_map.mpr ⟨q,h,rfl⟩
   refine ⟨⟨_,M.recode run (fun x => certified_code (qs x)),time⟩,⟨a,d,?_⟩,
     ⟨b,fun x q h => param x q.val (mem x q h)⟩,⟨f,e,?_⟩,read,u,?_,finish,cost⟩
@@ -54,7 +56,8 @@ theorem restricted_positions {M : CostModel} {P : Problem} {qs : P.base.I → Li
     have le : restricted.size q ≤ target.size q.val := Nat.le_add_right _ _
     exact le.trans (sz x q.val (mem x q h))
   · intro x
-    rw [certified_answers]
+    dsimp only
+    erw [certified_answers]
     exact ok x
 
 end HasseJump.WeightedCNF.CallTable

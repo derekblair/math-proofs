@@ -32,8 +32,7 @@ theorem fragment {i k : ℕ} {s : Source}
   obtain ⟨u,ok,e⟩ := Parts.extend le pres
   let v := Parts.move (name p i) u
   have mem (x : Fin p.code.N) : x ∈ v.verts ↔ label p x.val = i := by
-    change x ∈ (Parts.move (name p i) u).verts ↔ _
-    rw [Parts.move_verts,Finset.mem_image]
+    erw [Parts.move_verts (name p i) u,Finset.mem_image]
     constructor
     · rintro ⟨a,_,rfl⟩
       exact Parts.name_label p i a

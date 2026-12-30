@@ -66,7 +66,7 @@ theorem distinct : Function.Injective (project (tail n)) := by
 
 theorem size : (quotient (tail n)).code.N = n+5 := by
   refine Nat.le_antisymm (Profiles.size_le _) ?_
-  simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ (distinct n)
+  simpa only [Fintype.card_fin] using! Fintype.card_le_of_injective _ (distinct n)
 
 theorem whole : ∃ i < (tail n).code.N, part (tail n) i = tail n := by
   let p := tail n

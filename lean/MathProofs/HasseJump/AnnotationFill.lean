@@ -44,7 +44,7 @@ theorem flagsData_eq : flagsData (pool k) =
     (List.finRange k).map fun i => [false,true].map fun a => [false,true].map fun c =>
       (reports k).addr (atom (i,a,c)) := by
   unfold flagsData
-  apply byRange
+  apply byRange (k := k)
   intro i
   have eq (a b : Bool) : address (pool k) (initData (some (i.val,a,b))) =
       (reports k).addr (atom (i,a,b)) := by
@@ -58,9 +58,9 @@ theorem cellsData_eq : cellsData (pool k) =
   unfold cellsData
   apply byMap (pool_masks k)
   intro p
-  apply byRange
+  apply byRange (k := k)
   intro i
-  apply byRange
+  apply byRange (k := k)
   intro j
   change hasPair k p i.val j.val = _
   rw [hasPair_eq,colour_val,colour_val]
@@ -70,9 +70,9 @@ theorem paints_eq : changes false (pool k) =
       (reports k).unique.map fun s =>
         (reports k).addr (step (Term.recode i j) (fun _ _ => false) s) := by
   unfold changes
-  apply byRange
+  apply byRange (k := k)
   intro i
-  apply byRange
+  apply byRange (k := k)
   intro j
   apply byMap (pool_entries k)
   intro s
@@ -84,9 +84,9 @@ theorem links_eq : changes true (pool k) =
       (reports k).unique.map fun s =>
         (reports k).addr (step id (fun u v => decide (u = i ∧ v = j)) s) := by
   unfold changes
-  apply byRange
+  apply byRange (k := k)
   intro i
-  apply byRange
+  apply byRange (k := k)
   intro j
   apply byMap (pool_entries k)
   intro s

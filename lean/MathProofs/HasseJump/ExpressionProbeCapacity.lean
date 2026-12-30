@@ -36,7 +36,7 @@ theorem matching_le (sub : W ⊆ T) (h : Matching (target false p) W (allowed T 
     independent_bound _ A C (fun _ m => (mem_product.mp (mem_inter.mp m).2).1) (h.ind.sub small)
   have outside (t) (m : t ∈ D) : t.1 ∉ A := fun a =>
     (mem_sdiff.mp m).2 (mem_inter.mpr ⟨(mem_sdiff.mp m).1,mem_product.mpr ⟨a,mem_univ _⟩⟩)
-  have inj : Set.InjOn Prod.fst ↑D := by
+  have inj : Set.InjOn Prod.fst (D : Set (Fin p.code.N × Bool)) := by
     intro t ht u hu eq
     exact h.unique t (mem_sdiff.mp ht).1 u (mem_sdiff.mp hu).1 (fun w => outside t ht (wa w)) eq
   have incl : D.image Prod.fst ⊆ allowed T W \ A := by

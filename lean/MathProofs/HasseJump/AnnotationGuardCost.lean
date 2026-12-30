@@ -23,6 +23,13 @@ theorem pts_collision : PTS M fun x : ℕ × Ports ℕ × Ports ℕ =>
   have outgoing := z.fst'.snd'.snd'.and' z.snd'.snd'.snd'
   exact col.and' (incoming.or' outgoing)
 
+-- Reuse the ordinary product code through all four marking levels.
+scoped instance baseDataCode {K : Type} [Code K] : Code (BaseData K) := by
+  infer_instance
+
+scoped instance storeDataCode {K : Type} [Code K] : Code (StoreData K) := by
+  infer_instance
+
 theorem pts_roomTest : PTS M fun z : ℕ × StoreData (Ports ℕ) =>
     roomTest z.1 z.2 := by
   have r : PTS M fun x : (ℕ × StoreData (Ports ℕ)) × Ports ℕ × Ports ℕ =>

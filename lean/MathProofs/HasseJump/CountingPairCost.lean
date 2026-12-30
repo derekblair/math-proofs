@@ -62,7 +62,8 @@ theorem scatter_time {M : CostModel} :
   have each : PolyIn (fun z : List Bool × List ℕ => c * (csize z.2+1)^e)
       (fun z => csize z.2) := ⟨c,e,fun _ => le_rfl⟩
   have bound := (PolyIn.const (a+b+d)).add (((len.mul each).add len).add (PolyIn.const 1))
-  refine ⟨_,M.comp (M.pair padHead last) (M.map read),bound.mono fun z => ?_⟩
+  have run := M.comp (M.pair padHead last) (M.map read)
+  refine ⟨_,run,bound.mono fun z => ?_⟩
   apply Nat.add_le_add_left
   apply Nat.add_le_add_right
   apply Nat.add_le_add_right
