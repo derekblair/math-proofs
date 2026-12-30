@@ -115,7 +115,11 @@ def page(c, i, text, size, count):
     y = 90
     for block in text.strip().split("\n\n"):
         if block.startswith("# "):
-            font(c, SERIF, 23.5 if i == 1 else 20, True)
+            title_size = 23.5 if i == 1 else 20
+            font(c, SERIF, title_size, True)
+            while c.text_extents(block[2:]).x_advance > RIGHT - LEFT and title_size > 16:
+                title_size -= 0.25
+                font(c, SERIF, title_size, True)
             line(c, LEFT, y, block[2:])
             y += 24
         elif block.startswith("## "):
@@ -128,6 +132,8 @@ def page(c, i, text, size, count):
             y += 22
         elif block.startswith("> "):
             font(c, SANS, 11.2, True)
+            if any(g.index == 0 for g in c.get_scaled_font().text_to_glyphs(0, 0, block, False)):
+                font(c, SERIF, 11.2, True)
             color(c, TEAL)
             c.rectangle(LEFT, y - 10, 2.3, 16)
             c.fill()
