@@ -50,7 +50,8 @@ theorem seed_spec (f : Fin n → Word w) (ha : k+n*w ≤ a.size) :
   funext i
   refine (t i.val i.isLt).trans ?_
   have hi : i.val < (Array.ofFn f).size := by rw [Array.size_ofFn]; exact i.isLt
-  rw [cell,Array.getElem?_eq_getElem hi,Option.map_some,Option.getD_some,Array.getElem_ofFn] <;> rfl
+  rw [cell,Array.getElem?_eq_getElem hi,Option.map_some,Option.getD_some,Array.getElem_ofFn]
+  rfl
 
 theorem probes (k : ℕ) (i : Fin n) (v : Word w) (a : Bank) :
     fetch w (k+i.val*w) a = (view k n w a i,w) ∧

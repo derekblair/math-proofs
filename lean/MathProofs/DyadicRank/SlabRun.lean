@@ -24,17 +24,17 @@ theorem Mirror.run (h : Mirror k orig a r) (hr : Backed r s) (ops : List (PageOp
     | drop i => exact ih (h.drop hr i).2 (hr.retire i).2
 
 theorem Mirror.full (h : Mirror k orig a r) (hr : Backed r s) (N : Input n) (p : ℕ) :
-    claim m k a N p = (none,a) ↔ (occupiedPages r).card = m := by
+    Slab.claim m k a N p = (none,a) ↔ (occupiedPages r).card = m := by
   rw [hr.occupancy]
   constructor
   · intro e
     exact (hr.refusal N p).mp ((h.claim N p).1.symm.trans (congrArg Prod.fst e))
   · intro e
-    simp [claim,h.top_eq,e,nextId]
+    simp [Slab.claim,h.top_eq,e,nextId]
 
 theorem Mirror.idle (h : Mirror k orig a r) (i : Fin m) :
-    drop n k a i = (false,a) ↔ i ∉ occupiedPages r := by
-  rw [drop,h.page_eq,occupied_iff]
+    Slab.drop n k a i = (false,a) ↔ i ∉ occupiedPages r := by
+  rw [Slab.drop,h.page_eq,occupied_iff]
   cases ht : slot (r.read i) 0 <;> simp [release,ht]
 
 theorem reserve_run (hf : stop n m k ≤ a.size) (ops : List (PageOp n m)) :

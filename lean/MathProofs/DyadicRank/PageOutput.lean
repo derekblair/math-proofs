@@ -38,5 +38,6 @@ theorem sendPage_spec (h : Backed r s) (hf : r.cursor.val ≠ m)
   obtain ⟨hz,hs,hf'⟩ := sendProfile_spec o N hn w hm hw y (reservationSaving N p) _ ⟨hv,hc⟩
   refine ⟨sendProfile M y,(b.retire i).2,?_,hz,hs,hf',⟨_,(hb.retire i).2⟩,hb.reuse hu⟩
   simp only [sendPage,hy,Option.map_some]
+  rfl
 
 end DyadicRank.Cache.Slots.Deferred.Direct
