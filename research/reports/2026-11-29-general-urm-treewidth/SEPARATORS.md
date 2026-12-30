@@ -2,21 +2,91 @@
 
 [Reference implementation and audit](urm-separator-audit.py) · [Shape width](URMPostorderShape.lean) · [Nice tree](URMPostorderBranch.lean) · [Node count](URMPostorderShapeSize.lean)
 
-**Written proof with checked lemmas and executable tests.** Lean checks the
-conversion from a trimmed shape to a valid nice tree and still uses an
-exhaustive search in the graph driver. The separator algorithm below
-provides a different choice of shape. Its search and resource estimates
-have no Lean proof. The [separator lemmas](URMPostorderSeparator.lean)
-check three steps independently. `Tree.bag_sides` bounds the loads
-above and below a centroid in a binary tree. Duplicate a branching
-bag as needed to binarize the tree, giving the extra copies zero new
-assignments. `split` partitions a list of components by terminal count,
-preserving multiplicities. `Calls.bound` charges visits to a stack of
-pending interior sizes, also allowing early termination. The graph
-arguments establishing the hypotheses of these lemmas and the flow
-algorithm are written below.
+**Checked search and grouping, written bit bound.**
+[Build.grouping](URMPostorderGrouping.lean) proves the record-to-shape
+theorem for an executable list algorithm. It computes the grouping
+from the records and an endpoint projection alone. Its shape type
+retains the complete records. The proof counts terminal assignments
+and separately bounds frontier work for a fixed split. The Python
+reference and the written sequential bound below use a dense matrix
+and recurse separately on connected components. The checked version
+uses unit arc lists and recurses on two classes of components.
+No claim about identical trees or a common running time is required.
 
-## Guarantee and interface
+## Checked construction
+
+The [ordinary tree](URMPostorderOrdinary.lean) is a singleton bag
+or the attachment of a child to an existing root. Membership across
+an attachment implies membership in both root bags. These witnesses
+and [binary bag trees](URMPostorderBagRegion.lean) have the same bag
+bounds in both directions. The minimum in `Build.treewidth` uses
+only incident names and measures width with natural subtraction.
+It exists even on an empty file. The program never evaluates it.
+
+1. [Flow.minimum and failed](URMPostorderFlow.lean) decide a directed
+   cut with budget $r$. Store each capacity unit as a separate arc.
+   For each reached vertex $x$ the path from the source $s$ gives
+   a residual list $E_x$ of unchanged length. For every side $P$,
+   $c(E,P)+[x\in P]=c(E_x,P)+[s\in P]$, with $c$ counting outgoing
+   occurrences. The path to a predecessor cannot have consumed an
+   arc to a fresh vertex. Reverse one copy to extend the identity.
+   On reaching the sink, every separating cut loses exactly one unit.
+   An exhausted frontier gives a cut of residual capacity zero.
+   This proves optimality on success and excludes feasible cuts on
+   failure, including when $r=0$.
+2. [VertexCut.success_iff and minimum](URMPostorderVertexCut.lean)
+   split the induced graph and use $r+1$ copies per protected arc.
+   The cut gives both the deletion and a color constant across surviving
+   edges. A competing deletion with a coloring lifts to a cut of the
+   same size. For $n$ vertices and sides no longer than $n$, put
+   $M=n+(r+1)(3n+n^2)$. [VertexCut.measured_spec](URMPostorderFlowWork.lean)
+   agrees with the ordinary decision and charges at most $r+1$
+   searches and $(r+1)M^2$ frontier tests. One test examines one arc
+   and can involve list membership. These are operation counts.
+3. [TerminalSearch.run](URMPostorderTerminalSearch.lean) visits at most
+   $3^{|W|}$ marks by a [depth-first walk](URMPostorderTerminalSplit.lean).
+   It counts rejected size tests too. [TerminalSearch.decision](URMPostorderComponents.lean)
+   proves success iff a deletion of size at most $k$ leaves at most
+   $2k$ distinct terminals in any component, for $|W|=3k+1$.
+   [Grouping the classes](URMPostorderColor.lean) uses the earlier
+   [whole-list split](URMPostorderSeparator.lean). Connectivity is
+   the equivalence closure of surviving edges in either orientation.
+4. [Tree.Witness.separator](URMPostorderBagCut.lean) proves success
+   when there is a witness with at most $k$ names per bag. Follow any
+   child containing more than $2k$ distinct terminals in its subtree.
+   At the stopping node at most $k$ are outside. Delete its root bag
+   intersected with the current vertices. Child memberships are
+   constant across surviving edges. Every class lies in one light
+   child or outside the subtree. This proof needs no assignment of
+   repeated terminal occurrences.
+5. [Build.grow_spec](URMPostorderBagBuild.lean) uses $W$ extending
+   the boundary by at least one interior name. Given the deletion $Z$
+   and surviving color classes $V_i$, use top bag $W\cup Z$ and
+   [children](URMPostorderBagChildren.lean) on $Z\cup V_i$ with
+   boundaries $Z\cup(W\cap V_i)$. Each boundary has size at most
+   $3k$. Every edge belongs to a child. The two child interiors
+   together are strictly smaller than the parent interior. Empty
+   interiors are allowed and incur zero terminal trials. Failure
+   excludes a bag witness of size $k$ for the whole current graph.
+6. [Build.search](URMPostorderBagSearch.lean) starts at one. For
+   $h$ distinct labels and $m$ records the total number of marks
+   tested, including failed guesses, is at most
+   $(t+1)h3^{3(t+1)+1}$ with $h\le2m$. [Build.bags](URMPostorderGrouping.lean)
+   certifies the returned bags. [Shape.assign](URMPostorderBagShape.lean)
+   groups records at the first covering bag in preorder. The width
+   argument charges junctions to that bag, including vertices
+   incident with the exterior. The resulting tree is trimmed and its
+   record list is a permutation of the input, preserving all payloads.
+
+The [independent replay](urm-group-audit.py) takes the serialized trees
+produced by the [Lean driver](urm-bit-pass-check.sh), checks connected
+occurrences and edge coverage, recomputes widths and tests signed
+histograms using the Python tables. The link to the earlier Mathlib
+nice-tree driver and the cost of bit-level setup remain open.
+
+## Reference implementation and written bound
+
+### Guarantee and interface
 
 For a simple graph of ordinary treewidth $t$, the procedure constructs
 a trimmed binary shape $q$ with each edge once and width $w\le 4(t+1)$.
@@ -38,7 +108,7 @@ Restricting bags removes them and attaching singleton leaves to a
 nonempty tree puts them back. No loop over all $2^p$ possible $p$-bit
 labels is needed. For $h=0$ return a single empty bag and width zero.
 
-## Search at one guess
+### Search at one guess
 
 Try $k=1,2,\ldots$ until a guess succeeds. A call uses the graph induced
 by $U$ with boundary $X\subseteq U$, $|X|\le 3k$, and must put $X$ in
@@ -60,7 +130,7 @@ in the child top bags. This proves connected occurrences by induction.
 Edges within $B$ are covered there and every other edge has both ends
 in a child problem. Every bag has at most $4k+1$ vertices.
 
-## Existence and search for the separator
+### Existence and search for the separator
 
 At $k=t+1$ restrict a tree decomposition to $U$. Assign each terminal
 in $W$ to a bag containing it. There is a bag whose deletion leaves
@@ -105,7 +175,7 @@ sides. Adding these vertices to $Z$ gives a separator since a remaining
 component meets only one side. This proves success by $k=t+1$ and
 justifies stopping at the first success even if $k<t+1$.
 
-## From bags to a solver input
+### From bags to a solver input
 
 Assign each edge to the first covering bag. At a bag combine its assigned
 edge leaves and its child shapes by binary forks, skipping empty parts.
@@ -125,7 +195,7 @@ $1+5m+\max(m-1,0)(w+3)$ nodes. These results apply to the mathematical
 shape. Correspondence to the Python implementation is tested. No
 minimality or first-minimum claim about the selected shape is needed.
 
-## Bit accounting
+### Bit accounting
 
 Here is one deliberately loose sequential bound. Use $O(L)$-bit
 fields, including enough room for input names and polynomial-sized
@@ -152,7 +222,7 @@ the stated bound for constructing the shape. The estimate describes
 this tape implementation and excludes the subsequent solver and the
 independent test oracles.
 
-## Audit
+### Audit
 
 Run `python3 -B urm-separator-audit.py` from this directory. On all
 32,768 labelled six-vertex graphs it checks ordinary bags with the

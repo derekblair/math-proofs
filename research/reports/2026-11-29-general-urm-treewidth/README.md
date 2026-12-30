@@ -733,13 +733,24 @@ processes a proposal as soon as its index is offered. Pages 38–41 of
 the [paper](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give the written bit-time and global storage argument.
 
-The separate [ten-module check](urm-bit-pass-check.sh) covers the
-[packet reader](URMPostorderPacketTime.lean), [descending loop](URMPostorderTrialClock.lean),
-[ordered table passes](URMPostorderTrialPass.lean), [conditional composition](URMPostorderPacketPass.lean)
-and [separator lemmas](URMPostorderSeparator.lean). Instantiating the
-graph search, setup and local bit routines remains open. See the
+The separate [30-module check](urm-bit-pass-check.sh) proves
+[the grouping bound at ordinary treewidth](URMPostorderGrouping.lean)
+without supplying a decomposition. It includes [residual search](URMPostorderFlow.lean),
+[component balance](URMPostorderComponents.lean) and
+[recursive assembly](URMPostorderBagBuild.lean). The trial proofs
+now cover [address splitting](URMPostorderTrialFields.lean), an
+[edge classifier](URMPostorderTrialEdge.lean) with supplied flags
+and [reusable operand reads through one job](URMPostorderTrialReuse.lean).
+[Pages 41–43](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
+give the statements and the remaining hypotheses. See the
 [proof map](../../../lean/docs/general-urm-treewidth.md#direct-bit-algorithm-from-graph-input)
-for the boundary between these results and the earlier graph theorem.
+for what still separates these results from a verified bit bound.
+
+The [driver](urm-bit-pass-check.sh) writes Lean trees and groupings
+to `groups.jsonl` in its output directory. Pass that file to
+[urm-group-audit.py](urm-group-audit.py) to check the bags and widths
+and replay the signed tables on all 1,024 five-vertex graphs and five
+sparse-label inputs. See the [receipt](../../../VERIFY-197.md) for commands.
 
 From this directory run the following independent checks. The first
 compares bag and grouping widths with elimination on every six-vertex

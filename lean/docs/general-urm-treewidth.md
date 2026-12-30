@@ -9,7 +9,7 @@ dossier outside the default Lake targets. The 30 December build
 with Lean 4.35.0 through `URMPostorderTreewidth` covered 247 local
 modules, including 235 from the dossier and 12 from the canonical development.
 The [graph interpretation](#the-graph-interpretation) applies to the source and graph readers.
-A separate ten-module build covers [packet framing, the trial controller and separator lemmas](#direct-bit-algorithm-from-graph-input).
+A separate 30-module build covers [record grouping, framing and trial execution](#direct-bit-algorithm-from-graph-input).
 
 ## What the program computes
 
@@ -201,14 +201,14 @@ of the trial count $Q$.
 
 ## Direct bit algorithm from graph input
 
-Pages 38–41 of the [paper](../../preprints/general-urm-treewidth/paper.pdf#page=38)
+Pages 38–43 of the [paper](../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give a written bit algorithm for the signed optimum and size histogram.
 It uses the numbered recurrence and avoids materializing the branch
 library. The [separator construction](../../research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md)
 gives an edge shape of width $w\le 4(t+1)$ without a supplied width.
 It can stop below the last guess. It need not find an optimal shape.
 
-The following ten modules form a **separate** Lean 4.35.0 build on
+The following 30 modules form a **separate** Lean 4.35.0 build on
 `Init`. They do not import the graph development. The table statement
 is parametric in the two operand lists, branch rule, insertion and
 save operation. It is important to distinguish the two builds when
@@ -226,6 +226,73 @@ using the results together.
 | [Jobs.close, passes](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialPass.lean) | Index zero closes the node even on rejection. The clock implements successive table updates if both operand lengths fit $2^J$. |
 | [Process.execute, tables](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderPacketPass.lean) | Compose framing, setup and the client. Decoding needs to commute with scheduled events only. Time and peak bounds require the local contracts below. |
 | [Tree.bag_sides, split, Calls.bound](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderSeparator.lean) | Centroid loads, partition of whole components with multiplicity, and a visit bound from decreasing pending interior mass. |
+
+### A checked search from records
+
+[Build.grouping](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGrouping.lean)
+takes any list of records with an endpoint projection into pairs of
+natural names. There is no width, bag tree or cut oracle among the
+program arguments. Let $t$ denote the least width of ordinary rooted
+bags covering the induced record graph on the incident names.
+For $m$ records the result consists of a terminal assignment count,
+a guess $k$ and a trimmed binary tree. Its leaves are a permutation
+of the records, $1\le k\le t+1$ and its measured junction width
+is at most $4(t+1)$. This includes the empty file. The total tested
+assignments are at most $(t+1)2m3^{3(t+1)+1}$, including failed guesses.
+
+| Checked step | Result |
+|---|---|
+| [Flow.augment_spec, minimum, failed](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderFlow.lean) | The outgoing cut identity on every Boolean side survives unit reversals, including cancellation. Failure excludes every cut within budget. |
+| [VertexCut.encode_cost, minimum, success_iff](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderVertexCut.lean) | A fixed terminal split gives an exact minimum deletion or a proof that the budget is too small. |
+| [VertexCut.measured_spec](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderFlowWork.lean) | For $n$ live vertices and budget $r$, at most $r+1$ searches and $(r+1)(n+(r+1)(3n+n^2))^2$ individual frontier tests. A test uses list membership. |
+| [walk_bound](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTerminalSplit.lean), [trials, found, failed](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTerminalSearch.lean) | Three marks per terminal. Count all tested assignments and recover a deletion and a Boolean color on survivors. |
+| [of_classes](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderColor.lean), [decision](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderComponents.lean) | For a distinct set of $3k+1$ terminals the search succeeds iff some deletion of size at most $k$ leaves at most $2k$ terminals per component. |
+| [Tree.witness_iff](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderOrdinary.lean), [heavy, constant_side](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderBagRegion.lean), [Witness.separator](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderBagCut.lean) | Binary and unrestricted branching give the same bag bounds. Descending through heavy subtrees gives success at $k=t+1$ on every induced subproblem. |
+| [child, consume, combine](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderBagChildren.lean), [grow_spec](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderBagBuild.lean) | The two children inherit the separator and their respective color classes. Boundaries fit $3k$ and the interiors together shrink. Check connected occurrences and coverage as well as the charge on failure. |
+| [Shape.of_witness](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderBagShape.lean), [Build.group_bound](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderBagSearch.lean) | Search by increasing guess, assign whole records in preorder and bound the distinct endpoints at a junction including outside incidences. |
+
+The [separator report](../../research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md)
+distinguishes the unit-arc list implementation from the dense matrix
+implementation used for the written bit estimate. The Mathlib graph
+driver still uses exhaustive search. A formal conversion between the
+two Lean representations of a grouping remains open.
+
+### A job with two physical operand tables
+
+With $a=2J+H$, [Gate.issue and peak](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialFields.lean)
+deliver three stacks and a close flag, restoring the trial word
+and unary widths in $2a+2$ steps with at most $3a+3$ bits.
+[Gate.call and tables](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialDispatch.lean)
+include the final drain, charging one pop per remaining field bit.
+With positive $H$ and six row and mask flags supplied,
+[Edge.call](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialEdge.lean)
+takes exactly $3a+5$ steps including return, with $3a+13$ bits
+including the word. It classifies the action as vacant, pass,
+unselected scan or selected scan. The classification is separate
+from fetching and decoding the row and running the scan.
+
+[Lookup.fetch, operands and grid_access](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialLookup.lean)
+use the left and right fields as decrementing counters. Table $i$
+has $n_i$ reversed rows with terminators, $C_i$ two-bit symbols and
+$C_i\le n_i(p+1)$ for payloads of at most $p$ bits each. Put
+$F_i=(2J+3)n_i+2C_i+2$, $V=C_1+C_2$. A single read and rewind
+takes at most $F_i$ steps and $J+3C_i+4$ bits. A zero-length row
+is a hit distinct from a miss.
+
+[Reuse.node](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialReuse.lean)
+handles one complete job on two prepared operand tapes with
+$n_i\le2^J$. The worker sees optional rows, proposal and close bit.
+It must implement the decoded event, preserve good states, start and
+finish within $P_0$ persistent bits and take at most $T_0$ steps.
+Its internal allowance including rows and proposal is $V+H+P_0$.
+Cleanup accepts at most $V$ leftover row bits and $H$ proposal bits.
+The resulting job bound through close and rearming is
+
+$$
+5\cdot 2^a-2+2^a(3a+6+F_1+F_2+T_0+V)
+\quad\text{steps},\qquad
+3a+16+3V+P_0\quad\text{bits}.
+$$
 
 ### What the conditional theorem requires
 
@@ -248,11 +315,11 @@ the abstract update. A step of a user-supplied function need not be
 a bit operation. To obtain a formal bit bound the implementations
 must use elementary transitions with a faithful size measure.
 
-**Remaining formal work.** Prove the graph and residual-flow parts of
-the separator search and instantiate setup with this search, the slot
-script and generated clocks. Supply a bit implementation of the branch
-tests, canonical minimum, arithmetic, insertion, node close and final
-reply. Connect the decoded jobs to [Program.compile](../../research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean)
+**Remaining formal work.** Implement and cost setup from packet bits
+through the grouping, slot script and generated clocks. Change operand
+tapes between jobs. Derive row flags, perform the forest and cut tests,
+and implement canonicalization, arithmetic, insertion, close and the
+final reply. Connect the decoded jobs to [Program.compile](../../research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean)
 and its [suffix bounds](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderPeak.lean).
 The earlier exhaustive driver retains its factorial search cost.
 The indexing and circuit drafts remain outside both builds.

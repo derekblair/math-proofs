@@ -27,8 +27,9 @@ exhaustive search and evaluates the same histogram using joins.
 This search takes factorially many trials in the edge count.
 A separate written bit algorithm (page~\pageref{sec:directbits})
 uses separators to obtain width at most $4(t+1)$ and streams the
-numbered recurrence. Lean checks its framing and loop controller,
-with a conditional bound for composing them with local routines.
+numbered recurrence. Lean verifies a separator search and the
+record grouping. It checks framing, the loop controller and operand
+reads, with conditional bounds for the remaining work.
 Exclusion-first indexing remains a draft for this
 solver. Further drafts construct incidence maps
 throughout a chosen derivation and evaluate the signed scores and
@@ -2788,13 +2789,121 @@ Here $P$ includes persistent client data. Setup must deliver the
 actual counters. The maximum applies inside calls as well as at
 boundaries. The generic table conclusion requires fitting operands
 and agreement of each scheduled decoded update with the stated event.
-Separate Lean lemmas check centroid side loads on binary trees,
-grouping whole components by count, and the pending-interior
-potential. Binarization can duplicate a bag with zero new assignments.
-The graph separator and flow construction, concrete setup and
-handler, and their refinement to the numbered solver remain written
-arguments. In particular the general transition interfaces alone
-cannot certify that a client uses elementary bit operations.
+
+\paragraph{Checked separator search and record grouping.}
+\label{sec:checkedgroup}
+The Lean program \texttt{Build.group} takes records and an endpoint
+projection. It deduplicates the incident labels. Only for the proof,
+let $t$ be the minimum natural width of an ordinary rooted bag tree on
+these labels. A single bag witnesses existence, including for the empty
+file. Attaching a child to a root can be simulated by copying that root
+above the two parts. Conversely read a binary node as a singleton bag
+with its two subtrees attached. Both operations preserve the bag bound,
+coverage and connected occurrences. The formalization uses lists of
+names and counts their lengths. Repetitions cannot lower the minimum.
+
+\emph{Decision.}
+For $|W|=3k+1$, \texttt{TerminalSearch.decision} proves success
+exactly when some deletion of at most $k$ vertices leaves at most
+$2k$ distinct terminals per component. It groups component classes by
+the count argument above. The enumeration tries three marks per
+terminal, with no quotient by symmetry. A successful test returns
+the deletion and a Boolean color constant along surviving edges.
+Both color classes have at most $2k$ surviving terminals.
+
+The verified network uses parallel unit arcs. For any Boolean side
+$P$ let $c(E,P)$ count outgoing occurrences in a list $E$. A vertex
+$x$ reached from the source $s$ has a residual list $E_x$ satisfying
+\[
+ |E_x|=|E|,\qquad
+ c(E,P)+[x\in P]=c(E_x,P)+[s\in P].
+\]
+An arc to a fresh vertex is still present in the predecessor's list.
+Reverse one copy to extend the identity. This also works on reverse
+arcs and in the presence of opposite or parallel arcs. Reaching the
+sink decreases every separating cut by one. If the frontier empties,
+the reached side has residual capacity zero. Induction on the budget
+gives a minimum cut or proves that every cut exceeds the budget.
+A vertex deletion with its two sides lifts to a cut of exactly its
+size. Conversely a cut of capacity at most $r$ cannot cross any
+protected link, so its crossing unit bridges give the required deletion.
+
+For a split on $n$ vertices with residual budget $r$, put
+$M=n+(r+1)(3n+n^2)$. The list has at most $M$ occurrences.
+\texttt{VertexCut.measured\_spec} bounds the searches by $r+1$
+and the tests of individual arcs against the frontier by $(r+1)M^2$.
+It proves agreement with the uncounted decision. The tests include
+membership queries on lists. The dense matrix bit estimate above
+concerns a different representation.
+
+\emph{From a width witness to the output.}
+For the existence proof at $k=t+1$, follow any child subtree
+containing more than $2k$ distinct terminals until neither child
+qualifies. The stopping subtree still contains more than $2k$, so
+at most $k$ terminals are outside it. Delete its root bag intersected
+with the current vertex set. Among survivors, membership in each
+child subtree is constant along edges by connected occurrences and
+edge coverage. Each resulting class has at most $2k$ terminals.
+This argument works on induced subproblems with the original witness.
+
+The executable recursion uses two children, one per color. Write
+$Z$ for the returned deletion and $V_i$ for the surviving vertices
+of color $i$. Use root bag $W\cup Z$, child vertices $Z\cup V_i$
+and child boundary $Z\cup(W\cap V_i)$. Each boundary has size at
+most $3k$. The children meet only in $Z$, and every edge belongs
+to a child. Each shared vertex appears in the required root bags.
+The two interiors together have strictly fewer vertices than the old
+interior. Even an empty interior may give a leaf, but only a call
+consuming interior vertices tests terminal assignments.
+For $m$ records the theorem \texttt{Build.grouping} gives
+\[
+ \#\text{assignments tested}\le (t+1)\,2m\,3^{3(t+1)+1},
+ \qquad 1\le k\le t+1,\qquad w\le4(t+1).
+\]
+The count includes failed guesses. The first covering bag in preorder
+owns each record. The trimmed grouping preserves the entire record
+list up to permutation. The junction bound counts distinct endpoints
+incident with more than one region. The proof uses this dossier's
+list representation independently of the earlier nice-tree driver.
+
+\paragraph{Checked operations on a trial.}
+\label{sec:checkedtrial}
+A bit controller takes $2a+2$ transitions to produce the proposal,
+right and left words and the zero test, restoring the shared word and
+the three unary width stacks. With $H>0$ and six flags supplied
+(row present, required, allowed, both active, both uncovered and equal
+rank), the edge classifier distinguishes a miss, a pass and the two
+scan requests. It consumes $H+J$ bits and leaves $J$ to drain.
+Including return, this separate call takes $3a+5$ transitions and
+uses at most $3a+13$ bits including the word.
+
+For a general job, the two input tapes store reversed row payloads
+and an end symbol per row, using two bits per symbol. For tape $i$
+with $n_i$ rows and $C_i$ symbols put
+$F_i=(2J+3)n_i+2C_i+2$ and $V=C_1+C_2$. The reader tries to
+decrement the address at each row. Underflow selects that row.
+It copies the selected bits and rewinds every traversed symbol.
+A present empty row differs from a miss. The read takes at most
+$F_i$ steps and $J+3C_i+4$ bits including the table and result.
+
+The theorem \texttt{Reuse.node} uses these two readers throughout
+one job with at most $2^J$ rows per tape. The remaining worker gets
+two optional rows, the proposal and the close flag. Allow $T_0$ steps,
+$P_0$ persistent bits and $V+H+P_0$ bits during its call, including
+payload and proposal stacks. It must leave at most $V$ row bits and
+$H$ proposal bits for cleanup, preserve its invariant and implement
+the decoded event, including close on a miss. From the prepared job
+state through close and reader reset, the bounds are
+\[
+\begin{split}
+ &5\cdot2^a-2 + 2^a(3a+6+F_1+F_2+T_0+V)\quad\text{steps},\\
+ &3a+16+3V+P_0\quad\text{bits at every prefix}.
+\end{split}
+\]
+These checks leave open the bit implementation of graph setup,
+the connection to the nice-tree solver, changing tables between jobs,
+deriving row flags, the remaining local computations and writing the
+reply. The overall bit theorem remains a written result.
 
 \paragraph{One residue per entry (unverified Lean draft).}
 Let $m$ count introduced edges at the root. Set
@@ -8858,8 +8967,10 @@ on valid inputs with graph-edge requirements. One graph-only version
 uses the width of the given edge order. Another attains treewidth by
 exhaustive search over binary groupings of edges. The direct bit
 algorithm on page~\pageref{sec:directbits} has a written bound
-from graph records through the reply. Its concrete separator,
-setup and local service still require formalization.
+from graph records through the reply. The search and grouping
+are checked on page~\pageref{sec:checkedgroup}, with operand service
+on page~\pageref{sec:checkedtrial}. Full bit setup and the remaining
+local operations still require formalization.
 Separate drafts for indexing
 still require checks of the schedule-wide incidence maps and the fixed circuits,
 register programs, direct assembly, serialization,
