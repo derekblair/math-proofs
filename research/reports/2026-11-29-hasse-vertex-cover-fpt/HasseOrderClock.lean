@@ -17,7 +17,7 @@ def passTicks (I : Input) (j a : ℕ) :=
   trialTicks I j a + decrementTicks (Exec.core I).length (tuple I j)
 
 def loopTicks (I : Input) (price : ℕ → ℕ) :=
-  (∑ j ∈ Finset.range (rounds I), passTicks I j (price j) + 1) + 1
+  (∑ j ∈ Finset.range (rounds I), (passTicks I j (price j) + 1)) + 1
 
 def ordersTicks (I : Input) (price : ℕ → ℕ) :=
   frontTicks I + (loopTicks I price + closeTicks I)
@@ -111,8 +111,8 @@ theorem ordersTicks_add (I : Input) (price extra : ℕ → ℕ) :
     ordersTicks I (fun j => price j + extra j) =
       ordersTicks I price + ((indices I).map extra).sum := by
   have splitCost (n : ℕ) :
-      (∑ j ∈ Finset.range n, passTicks I j (price j + extra j) + 1) =
-        (∑ j ∈ Finset.range n, passTicks I j (price j) + 1) +
+      (∑ j ∈ Finset.range n, (passTicks I j (price j + extra j) + 1)) =
+        (∑ j ∈ Finset.range n, (passTicks I j (price j) + 1)) +
           (((List.range n).filter (valid I)).map extra).sum := by
     induction n with
     | zero => simp

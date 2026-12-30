@@ -69,9 +69,9 @@ theorem controller_exact {I : Input} {p : Flow Bus} {price : ℕ → ℕ} {bound
       (Loop.ordersTicks I (fun _ => weightTicks I.n (Exec.core I).length) +
         ((Loop.indices I).map price).sum))
     (whole : RunsLE (controllerWith p) (start I)
-      (slots [] [] (enc (Points.interpWidth I.n) (count I)).reverse []) bound) :
+      (slots List.nil List.nil (enc (Points.interpWidth I.n) (count I)).reverse List.nil) bound) :
     Trace (framed (controllerEntry p) (controllerWith p).body)
-      (some .header) (slots (encodeInput I) [] [] []) none (slots [] [] [] (encodeCount (count I)))
+      (some .header) (slots (encodeInput I) List.nil List.nil List.nil) none (slots List.nil List.nil List.nil (encodeCount (count I)))
       (outsideTicks I + ((Loop.indices I).map price).sum) := by
   let w := Points.interpWidth I.n
   let s := (pairedConsumer.ready I)[Port.work Private.acc ↦ enc w (count I)]

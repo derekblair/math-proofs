@@ -1,0 +1,126 @@
+"""Scope the combined Lean audit to one or more report modules.
+
+Use the same module names with --order, --driver and --check LOG. Build
+the listed imports from source and compile the driver separately. LOG
+must contain the driver's Lean output alone. This script never runs Lean.
+"""
+from argparse import ArgumentParser
+from contextlib import redirect_stdout
+from dataclasses import dataclass
+from hashlib import sha256
+from pathlib import Path
+import re
+from runpy import run_path
+import sys
+
+
+DRIVER = run_path(str(Path(__file__).with_name("check-machine.py")))
+DECL = re.compile(r"(?:@\[[^]]*\]\s*)?(?:(?:noncomputable|protected) )?"
+                  r"(theorem|lemma|def|abbrev|structure|inductive|class)\s+([\w.']+)")
+
+
+def declarations(code):
+    """Match the report's named namespaces and public declaration syntax."""
+    stack = []
+    for line in code.splitlines():
+        line = line.strip()
+        if match := re.match(r"namespace\s+([\w.]+)", line):
+            stack.append(match[1])
+        elif stack and line == "end " + stack[-1]:
+            stack.pop()
+        elif match := DECL.match(line):
+            yield ".".join([*stack, match[2]]), match[1] in ("theorem", "lemma")
+    if stack:
+        raise ValueError(f"unclosed namespaces {stack}")
+
+
+def targets(paths, requests, owners):
+    """Resolve every full-audit request exactly once before restricting it."""
+    wanted = set(requests)
+    found, proofs = {}, set()
+    for path in paths:
+        code = DRIVER["source"](path)
+        for name, theorem in declarations(code):
+            if name in wanted:
+                if name in found:
+                    raise ValueError(f"ambiguous owner for {name}")
+                found[name] = path.stem
+            if theorem and path.stem in owners:
+                proofs.add(name)
+    if missing := wanted - found.keys():
+        raise ValueError(f"unresolved audit requests {sorted(missing)}")
+    # plan() requires every public sample theorem in the full request list.
+    # Some small independent roots have no named request in that list.
+    names = [n for n in requests if found[n] in owners]
+    return names or sorted(proofs), len(proofs)
+
+
+@dataclass
+class Scope:
+    files: list[Path]
+    names: list[str]
+    minimum: int
+    source: str
+    marker: str
+
+    def check(self, output):
+        if re.search(r"error:|warning:|sorryAx|PANIC", output):
+            raise ValueError("failed Lean log")
+        lines = output.splitlines()
+        if lines[-1:] != [self.marker] or lines.count(self.marker) != 1:
+            raise ValueError("missing, repeated or mismatched clock audit completion")
+        counts = re.findall(r" (\d+) theorem entries$", output, re.M)
+        if len(counts) != 1 or int(counts[0]) < self.minimum:
+            raise ValueError("incomplete theorem inventory")
+        DRIVER["check_audit"](output, self.names, {p.stem for p in self.files})
+
+
+def scope(roots):
+    if not roots or len(set(roots)) != len(roots):
+        raise ValueError("specify one or more distinct report module names")
+    with redirect_stdout(sys.stderr):
+        paths, graph, requests = DRIVER["plan"]()
+    if missing := set(roots) - graph.keys():
+        raise ValueError(f"unknown report modules {sorted(missing)}")
+    owners = DRIVER["dependency_closure"](graph, roots)
+    files = [path for path in paths if path.stem in owners]
+    if {p.stem for p in files} != owners or len(files) != len(owners):
+        raise ValueError("incomplete or repeated module list")
+    names, minimum = targets(paths, requests, owners)
+    if not names or not minimum:
+        raise ValueError("no public proofs in scope")
+    head, _, body = DRIVER["audit_sections"](DRIVER["AUDIT"].read_text())
+    # The full driver's fixed lower bound is too large for small imports.
+    # Here the bound counts public source theorems in precisely these files.
+    guard = "theorems ≥ 1626"
+    if body.count(guard) != 1:
+        raise ValueError("unexpected full audit guard")
+    body = body.replace(guard, f"theorems ≥ {minimum}")
+    modules = ",\n    ".join("`"+name for name in sorted(owners))
+    source = "\n".join([*(f"import {name}" for name in roots), head+modules+body,
+                        *("#print axioms "+n for n in names)])+"\n"
+    digest = sha256(source.encode())
+    for path in files:
+        digest.update(path.stem.encode()+b"\0"+sha256(path.read_bytes()).digest())
+    marker = "Clock audit complete "+digest.hexdigest()
+    return Scope(files, names, minimum, source+f'#eval IO.println "{marker}"\n', marker)
+
+
+if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("roots", nargs="+", metavar="MODULE", help="e.g. HasseEdgeSlices")
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--order", action="store_true", help="list sources in build order")
+    action.add_argument("--driver", action="store_true", help="emit the Lean audit")
+    action.add_argument("--check", type=Path, metavar="LOG", help="check the Lean audit output")
+    args = parser.parse_args()
+    try:
+        audit = scope(args.roots)
+        if args.order:
+            print(*audit.files, sep="\n")
+        elif args.driver:
+            sys.stdout.write(audit.source)
+        else:
+            audit.check(args.check.read_text())
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))

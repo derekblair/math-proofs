@@ -54,7 +54,7 @@ private theorem cut_eq {d e : Cut} (a : d.steps = e.steps) (b : d.index = e.inde
     (c : d.acc = e.acc) : d = e := by
   cases d
   cases e
-  congr 1 <;> assumption
+  congr 1
 
 private theorem same_before (I : Input) {d e : Cut} (b : d.index = e.index)
     (c : d.acc = e.acc) : before I d = before I e := by
@@ -129,7 +129,7 @@ theorem canonical_unique (I : Input) {u v : Schedule}
     first right.1
   cases u
   cases v
-  congr 1 <;> assumption
+  congr 1
 
 /-- There is exactly one accepted record of the word, final segment,
 and all triples of ordinary steps, tuple index and subtotal. -/

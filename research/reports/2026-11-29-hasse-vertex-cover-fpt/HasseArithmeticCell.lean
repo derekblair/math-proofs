@@ -33,7 +33,8 @@ theorem baseDet_eq (r h t : ℕ) (m : Fin M → ℕ) (pos : 0 < M) :
     ext a b
     simp [A,extendTable_val,ordinaryTable,C,e,cols,rows]
   dsimp only [baseDet]
-  rw [Det.psum_det,orig,Matrix.det_submatrix_equiv_self] <;> rfl
+  rw [Det.psum_det,orig,Matrix.det_submatrix_equiv_self]
+  rfl
 
 def supportBit (M : ℕ) (N : Alphabet r → ℤ) (j : ℕ) : ℤ :=
   if ∀ b, (roundOffset M r j b : ℤ) ≤ N b then 1 else 0
@@ -85,7 +86,9 @@ theorem cell_arithmetic (ready : Ready R B n (r+1) D m p) (hk : Fintype.card (Fi
       ∀ b, (roundOffset M r j b : ℤ) ≤ N b :=
     levelCell_support ready (data.positive ht) (i+1) hi idx
   rw [FinishClock.cellTimes,FinishClock.observe_eq run (within_limit run bound),
-    afterTables_prepared scratch size,operands,price,arithmeticCells,baseDet_eq]
+    afterTables_prepared scratch size,operands]
+  erw [price]
+  rw [arithmeticCells,baseDet_eq]
   refine congrArg₂ Nat.add rfl (congrArg₂ Nat.add rfl ?_)
   change cramerTicks w _ (F (i+1) (roundOffset M r j) k) = _
   by_cases fits : ∀ b, (roundOffset M r j b : ℤ) ≤ N b
@@ -119,8 +122,8 @@ theorem finish_arithmetic (I : Input) (j : ℕ) (hj : j < Loop.rounds I)
     rw [show (Points.order I j).length = h from Points.pick_length I j]
     omega
   have layout := reach.layout (by
-    intro d A k q v start
-    cases start
+    intro d A k q v seed
+    cases seed
     exact rootBankFrame I j t rest out)
   have data := sampleData_of_reach I j t rest out reach
   obtain ⟨p,rfl,ready⟩ := sampleFrameReady I j t ht rest out reach

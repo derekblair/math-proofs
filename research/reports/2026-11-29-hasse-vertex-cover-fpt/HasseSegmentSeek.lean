@@ -64,7 +64,7 @@ theorem seek_cutoff (hit : atCall site I d (Replay.run P n pc cells) = true)
       cases fuel with
       | zero => rw [seek, ite_eq_right miss, ite_eq_right (show ¬ n+1 ≤ 0 by omega)]
       | succ f =>
-        rw [seek, ite_eq_right miss, Nat.succ_le_succ_iff, Nat.succ_sub_succ_eq_sub]
+        simp only [seek, ite_eq_right miss, Nat.succ_le_succ_iff, Nat.succ_sub_succ_eq_sub]
         apply ih (pc := (Replay.issue (P i) cells).1) (cells := (Replay.issue (P i) cells).2)
         exact hit
 
