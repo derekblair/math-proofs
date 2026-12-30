@@ -1,6 +1,6 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**Tranche 86 · PARTIAL.** [Exact discovery](#tranche-86) reduces to generating partial membership information for one optimum. The general generator remains open. All 1,179 library modules compiled. All 205 targeted axiom checks passed. The full audit and kernel replays are pending. See the [checks](#tranche-86-checks) and [174-page paper](preprints/hasse-jump-treewidth/paper.pdf). Earlier entries describe their own checkpoints.
+**Tranche 86 · PARTIAL.** [Exact discovery](#tranche-86) reduces to generating partial membership information for one optimum. The general generator remains open. All 1,179 library modules compiled. The strict full audit covered 25,969 declarations with only standard axioms. See the [checks](#tranche-86-checks) and [174-page paper](preprints/hasse-jump-treewidth/paper.pdf). Earlier entries describe their own checkpoints.
 
 **Tranche 85 · PARTIAL.** [Exact minimum-palette discovery](#tranche-85) reduces to approximating leaf positions on a smaller family of connected orders. The general case is open. All 1,159 local library modules compiled, and the strict full audit checked 25,614 declarations with standard axioms only. The new modules and full audit passed kernel replay from imports. See the [checks](#tranche-85-checks) and [169-page paper](preprints/hasse-jump-treewidth/paper.pdf). Earlier entries record their own checkpoints.
 
@@ -4402,7 +4402,7 @@ Each audit also ran one declaration sweep. Counts overlap across roots. The full
 
 **Targeted audit.** A scratch root imported the short-hint result and the matching example. All 205 paired declaration and axiom checks, three examples and an executable check passed with trust zero and warnings as errors. On two disjoint edges the rank-zero list overflowed at cap three, returned four sides at cap four and pruning succeeded in both readings. Only `propext`, `Classical.choice` and `Quot.sound` occurred.
 
-**Full audit.** The first invocation ended with exit 143 before the declaration totals. The partial log contained no Lean error. The retry is in progress. No full declaration total is claimed at this checkpoint.
+**Full audit.** The first invocation ended with exit 143 before the declaration totals. The partial log contained no Lean error. The subsequent strict [HasseJumpAudit](lean/HasseJumpAudit.lean) at `c3637d05339f` passed with trust zero and warnings as errors. The Lean sources match the library commit above. It swept 25,969 declarations including 18,456 theorems across 1,179 modules. The 20 new modules account for 355 declarations including 256 theorems. The root contains 7,258 axiom queries, 386 examples and 110 IO checks. The reported names and counts matched the source. Only the three standard axioms occurred. The targeted checks are included in these totals.
 
 **Kernel replay.** Pending at this checkpoint.
 
@@ -4422,6 +4422,8 @@ Each audit also ran one declaration sweep. Counts overlap across roots. The full
 | `preflight.log` | `f2e12ea40981bdf1e88df1b549f3a7eae17e28b1872beecf6ed536c1145ba4a5` |
 | `joint-plan.log` | `c340d8523e3760dd282f6eeca65babc4ae1de30a0106c293c5450e9151b12aa1` |
 | `TraceAudit.1.log` | `4a600dee4959378a0af9ee2ef7434a100cc2089d0e8036bebd9d612f25094a6c` |
+| `HasseJumpAudit.2.log` | `c42b662b0357bd073dca67a823b21dc429050e0ffc5dce943ad18acaa132fed8` |
+| `validated-full.2.log` | `a7844f412308968114b6fa4daa59ce083c05fcf3ef8077b5421a5bf97f21157f` |
 | `jump_core_rank_replay.py.log` | `aa96f0276c4ffa7d3ce21b5de4a8d1c19341e5ada75c92b0a43def20ede2bffb` |
 | `jump_core_pruning_replay.py.log` | `ec4678a3b69b977b467ddf521d564fdd6d82ad90b350c4ee2120f50e2e5085ca` |
 | `jump_core_grid_replay.py.log` | `97efe8ab7f62a623a366680ee6a2ed28734c6ec94b9628557a22ce445de2b80f` |
