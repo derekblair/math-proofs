@@ -5,7 +5,7 @@ They are organized in a single library grouped by mathematical discipline (`Math
 
 See the [Comparator README](ComparatorChallenges/README.md) for more information about how to verify exported theorem statements against trusted challenge files, [`docs/`](docs/) for per-family formalization scope documents, and [`formalization.yaml`](formalization.yaml) for the machine-readable catalogue.
 
-For PR #182 the [dyadic rank proof map](docs/dyadic-rank.md) covers Sections 1–546. [Tranche 106](../VERIFY-182.md#tranche-106-on-nibbles) adds [signed queries from linked input](MathProofs/DyadicRank/StoredPulseLinked.lean), a one-word collision consumer and a separate [rank-48 grid with a reusable map](MathProofs/DyadicRank/StoredLayerGrid.lean). These sources are **UNVERIFIED**. The [last kernel replay](../VERIFY-182.md#tranche-105-on-bakkie) covered 19,129 theorems through tranche 105. Unrestricted bit time remains open.
+For PR #182 the [dyadic rank proof map](docs/dyadic-rank.md) covers Sections 1–558. [Tranche 107](../VERIFY-182.md#tranche-107-on-nibbles) adds [signed replies from interleaved input](MathProofs/DyadicRank/StoredEdgeRun.lean), [adaptive access to one bank](MathProofs/DyadicRank/StoredReserveTrace.lean), [collision control](MathProofs/DyadicRank/StoredChoiceDelivery.lean) and [local field wiring for the selected callee](MathProofs/DyadicRank/StoredLayerSigned.lean). The 38 new modules and the 32 from tranche 106 are **UNVERIFIED**. The [last kernel replay](../VERIFY-182.md#tranche-105-on-bakkie) covered 19,129 theorems through tranche 105. Unrestricted bit time remains open.
 
 ## Building the Lean library
 

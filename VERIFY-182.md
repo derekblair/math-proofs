@@ -1,6 +1,8 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
-**PARTIAL · [Tranche 106 on nibbles](#tranche-106-on-nibbles).** Sections 536–546 of the [paper](preprints/dyadic-rank/paper.pdf) cover linked graph input, collision control and field maps. The 32 new Lean modules are **UNVERIFIED**. [Five new finite checks](#tranche-106-checks) passed, including one joined signed example. The latest completed kernel replay is from tranche 105. Unrestricted bit time remains open.
+**PARTIAL · [Tranche 107 on nibbles](#tranche-107-on-nibbles).** Sections 547–558 of the [562-page paper](preprints/dyadic-rank/paper.pdf) cover in-place input expansion, reuse of storage, collision replay and field wiring for the selected callee. [Five new computational checks and 14 reruns](#tranche-107-checks) passed. The 38 new Lean modules are **UNVERIFIED**. The last completed kernel replay is from tranche 105. Unrestricted bit time remains open.
+
+**[Tranche 106 on nibbles](#tranche-106-on-nibbles).** Sections 536–546 of the [paper](preprints/dyadic-rank/paper.pdf) cover linked graph input, collision control and field maps. The 32 new Lean modules are **UNVERIFIED**. [Five new finite checks](#tranche-106-checks) passed, including one joined signed example. The latest completed kernel replay is from tranche 105. Unrestricted bit time remains open.
 
 **[Tranche 105 on bakkie](#tranche-105-on-bakkie).** The signed run checks a packed order, reuses the input bank, initializes eight working banks and charges collision offsets. The per-prime directory allowance is smaller at fixed other prices. The audit covers 1,983 modules and 31,555 declarations. Kernel replay covered all 19,129 theorems. The [paper](preprints/dyadic-rank/paper.pdf) reaches Section 535. Unrestricted bit time remains open.
 
@@ -2255,6 +2257,57 @@ The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949
 
 **Paper through Section 497.** At `000c8cab0`, two fresh runs using the [paper recipe](preprints/dyadic-rank/README.md#reproduction) produced identical 501-page, 1,457,814-byte PDFs. Both passed `qpdf --check`. No TeX warnings, missing glyphs or box diagnostics remained. The renderer printed system Fontconfig warnings. Pages 63, 271, 353, 354 and 497–501 were inspected. TeX SHA-256 `67ad6f6de46e50115db23a6bcd7c5c3b4fddc756face14d34ff18f4a8a68c5e1`, PDF SHA-256 `fb1163488650710d7107b4f60aa31fa938771daae57b116aecc9593991c2e71f`.
 
+## Tranche 107 on nibbles
+
+**PARTIAL · New Lean UNVERIFIED.** Started on 2026-12-30 at clean fetched draft head `611c0eed8da462342b2daa301e3d9c869f0be326`. Both build checks were queued. The [proof map](lean/docs/dyadic-rank.md) links 38 new modules. [Five new checks and 14 direct reruns](#tranche-107-checks) passed, including a complete unmodified run of the test interrupted in tranche 106. The following are written bounds and Lean source targets. The last completed kernel replay is still [tranche 105](#tranche-105-on-bakkie).
+
+**Input and lifetime.** Retain the Section 533 hypotheses of [tranche 106](#tranche-106-on-nibbles). The $e$ loopless directed occurrences can repeat. The supplied order on $n$ vertices has both directed rational sibling ranks bounded by $r\ge1$. Take $p\ge3$, integer weights of magnitude at most $M\ge1$, the packed weight image, odd prime state, packet capacity and reply space. Let $K=e+n$, $w=\beta(n)$, $\beta(x)=\lceil\log_2(x+1)\rceil$, $A=2(\beta(1+3(n+1+K))+1)$, $s=1+(n+1)A$ and $U=s+K(2A+1)$. Starting at $s$, supply $K$ pairs of $w$-bit words. Filtering on the first word gives each successor list in order and the permutation at row $n$.
+
+[StoredEdge.unpack_spec](lean/MathProofs/DyadicRank/StoredEdgeImage.lean) targets stable expansion in the same bank. Both words are read before any overlapping store. The heads are the only directory. Section 548 gives the expansion price $P$. Once the linked read has populated the packet bank, reuse the entire source for the eight working lengths of sum $H$. The capacity requirement for these two lifetimes is $C\ge\max(U,H)$. This saves $\min(U,H)$ bits. With $U\le C<H$, [run_short](lean/MathProofs/DyadicRank/StoredEdgeRun.lean) targets failure with unchanged reply after consuming the input.
+
+**Storage.** For capacity $C$, $a=\beta(C)$, supplied base and $m$ tagged lengths, [install_spec](lean/MathProofs/DyadicRank/StoredReserveInstall.lean) charges $G=m(4a+7)+a+3$ on failure or $B=G+2a+H(3a+3)+1$ on success. A separate [adaptive program](lean/MathProofs/DyadicRank/StoredReserveTrace.lean) keeps the plan across subsequent commands. Its absolute execution targets the same result and contents, including on branches taken after a read. The transfer rate for $t$ bits at bank $i$ is $D_i(t)=(i+1)(\beta(m)+2)+2a+1+t(2a+1)$. This assumes supplied commands with in-range offsets.
+
+**Controller and field charges.** The [collision machine](lean/MathProofs/DyadicRank/StoredChoiceMachine.lean) uses three phases. Let $I_0=0$, $I_{j+1}=1+(j+1)I_j$, $f=p!$, $E=I_p+f-1$, $v=\beta(p)$, $u=\max(0,2p-2)$ and $\ell=\beta(u)$. Sections 552–553 give a written postfix realization using $W=pv+(2p+u)\ell$ temporary bits plus registers. For $M_*=\sum_{i=1}^p(f-f/i)$ mergers, the digit, endpoint and successor counts are
+
+$$
+ N_0=2E+pf,\qquad N_1=6pf+2M_*+2n(pf-M_*),\qquad N_2=2(n+1)M_*.
+$$
+
+These give the separate physical transfer price $N_0D_0(v)+N_1D_1(\ell)+N_2D_2(\ell)$ in the first three spans of a plan. The signed source uses the [data allowance](lean/MathProofs/DyadicRank/StoredEdgeBudget.lean) $R_0=pv+(10p+2pn)\ell$ per leaf, plus pushes and pops. It does not implement the postfix memory accesses. To keep those arrays alongside the eight views, Section 556 gives the larger sufficient capacity $\max(U,H+W)$ and a separate installation at base $H$.
+
+For the signed length bound $L$ put $J=\lfloor L/f\rfloor$. The [field pass](lean/MathProofs/DyadicRank/StoredLayerBuilder.lean) connects sites and local numbers using at most two bases at a join. For a nonempty host [selected_spec](lean/MathProofs/DyadicRank/StoredLayerSigned.lean) identifies the doubled-host callee chosen by the metered compiler. Each private initialization, moved call and copy costs at least the callee footprint. Repeating it $f$ times puts that footprint within $J$. Local wiring before relocation is covered by $5J(2\beta(J)+7)$ per leaf, at most $5L(2\beta(J)+7)$ in all.
+
+**Signed accounting.** Use the Section 539 core at scratch base zero, increasing the per-prime allowance by
+
+$$
+ (3E+1)+2Ev+f\big(R_0+5J(2\beta(J)+7)\big).
+$$
+
+Reserve this also for the empty-host bypass. Write $D$ for the resulting [core](lean/MathProofs/DyadicRank/StoredChoiceDelivery.lean) before the order check and workspace setup. [StoredEdge.run_spec](lean/MathProofs/DyadicRank/StoredEdgeRun.lean) targets acceptance, a signed injection sum at every role and vertex including its own weight, preservation outside the reply, and
+
+$$
+ \tau+\mathrm{StoredPhysical.paid}\le D+\mathrm{StoredOrder.fee}+\beta(n)+B+P+X+\mathrm{StoredInput.stamp},
+$$
+
+with $B$ at $m=8$ and $X$ from Section 536. This uses the local views after installation. The wiring allowance is supported by a separate equality with the local writer. The signed run has no fused physical field producer.
+
+**Open work.** Unrestricted bit time still requires access beyond the promised images, list and set operations, sizes and backing allocation, live compiler storage and map production, coefficient and operand generation, and remaining control. In particular one must generate the adaptive programs for the signed client and carry the field stream through relocation with its transport costs. The written controller bound stops at token delivery.
+
+**Verification boundary.** The Lean source revision is `f01775b866a73b0653866b1d289d40c8cb75393d`. Family tree `e4402f666c9f31e8db311c8244776eacf84a3ccc`, umbrella blob `8c2ac8944dd3a774781ac835d1573cb5e4596873`, audit blob `2f3166468d7b996728f83caca95643066c8b5e66`. The lane's cgroup `memory.max` was 12,884,901,888 bytes. The required `-M24576` exceeds that limit. No Lean invocation, fresh build, axiom audit or kernel replay ran. No lower cap was used. The 32 modules of tranche 106 also await verification.
+
+| Static check | Result |
+|---|---|
+| [Umbrella](lean/MathProofs/DyadicRank.lean) and [serial order](#tranche-26-evidence-at-the-previous-head) | All 2,052 family files occur once. The 1,944 direct imports reach every file. All 3,119 internal import edges point to earlier entries. |
+| [Audit source](lean/DyadicRankAudit.lean) | 6,824 explicit queries, 6,790 distinct. The 98 appended names match the new theorem statements exactly. The expected module count is 2,053 including the umbrella. |
+| Static scan | Balanced delimiters and comments across 2,055 files including umbrella, audit and research copy. No whole-word hits for `sorry`, `sorryAx`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern` or `csimp`. |
+
+On a worker with the required memory, use the updated serial order with fresh family output and the pinned dependencies. Retain trust zero, warnings as errors, the explicit queries, the declaration audit for only `propext`, `Classical.choice` and `Quot.sound`, the missing-module negative control, and direct kernel replay. The static results cannot establish elaboration or axiom dependencies.
+
+**Paper.** Revision `96a7e96a7b6caace8535d40da9a89e3d01bac35f` adds Sections 547–558. Two [offline Tectonic renders](preprints/dyadic-rank/README.md#reproduction) agree byte for byte with the 1,604,831-byte PDF. Both passed the libqpdf 29 job API with `--check`. All 24 fonts are embedded. The final logs have no box warnings. Layout text from pages 1–550 matches the predecessor. Pages 551–562 have the expected headings and page numbers and were visually inspected.
+
+- [paper.tex](preprints/dyadic-rank/paper.tex) SHA-256 `b8a7b62774a2787158663de3194f67a56bf10decf4d1b78f3a3b9bfa9be5612e`
+- [paper.pdf](preprints/dyadic-rank/paper.pdf) SHA-256 `8cd090aeef4e79c0bedc6cf423aad2493b7d2d98c0826238e0efb2a923bbd84c`
+
 ## Tranche 106 on nibbles
 
 **PARTIAL · New Lean UNVERIFIED.** Started on 2026-12-30 at clean fetched draft head `b06feb8db6ee1fe1f2b68627a6767e51cbb7e9b9`. Both build checks were queued. The [proof map](lean/docs/dyadic-rank.md) links the 32 new source modules and [five finite checks](#tranche-106-checks). The paper and tests are at `041367834abd9b7b3e66aef85788adb8fd55061e`. The following statements describe written arguments and the targets of the Lean sources.
@@ -2691,6 +2744,47 @@ The other packets add distinct claims. In this table $\Delta$ is maximum degree 
 The explicit separation families, numerical matrix-multiplication coefficients and comparisons with other algorithms in these packets have no Lean validation here. No unrestricted speedup, timing result or end-to-end implementation follows from this verification.
 
 ## Independent checks
+
+### Tranche 107 checks
+
+On nibbles Python 3.12.3 ran the five new scripts with assertions enabled. All passed. The source and output digests below apply to revision `16a42b79ace878d599722347d432e37e4dee3daa`. Run from `preprints/dyadic-rank`.
+
+```bash
+set -e
+for part in edges reserve choices moment reuse; do
+  python3 -B "check_cut_bank_$part.py"
+done
+```
+
+| New check | Evidence and limit |
+|---|---|
+| [Edges](preprints/dyadic-rank/check_cut_bank_edges.py) | 2,374 exhaustive cases up to three vertices and two directed occurrences, with all orders and interleavings. All 14,001 boundaries checked, then another 2,700 on 54 larger tapes. The 18-prime example expands 78 bits in 462. At base 13 the clear reuses 449 of these bits. |
+| [Reserve](preprints/dyadic-rank/check_cut_bank_reserve.py) | 21,036 requests, 13,402 exact fits, 394 overflows and 6,728 other failures. On 54 adaptive traces, 6,886 reads and 6,938 writes transferred 31,869 bits for 973,791 access and 57,705 setup units. Eight views of a 54,080-bit slab served a 232-instruction pair program over 18 primes, giving 25 pins and total $-4$. The 252 transform scans are separate from that compiler. |
+| [Choices](preprints/dyadic-rank/check_cut_bank_choices.py) | For $0\le p\le8$, one scan per call, 1,387,301 events and 46,234 calls. The counts matched 614,207 digit, 2,903,032 endpoint and 952,496 successor transfers. Also 96 paths through $p=257$. At $p=3,4,5$ the destructive calls matched 302,623 instructions and 990 derivatives and pins over 27 evaluations. |
+| [Moment](preprints/dyadic-rank/check_cut_bank_moment.py) | Eight independent programs, 360 stages, 943,478 matching instructions, 432,392 records in six bank comparisons, 32 values and 608 derivatives. Two rank drops and six empty grid batches. The doubled-host check evaluates the 2,487,981-instruction callee six times and differentiates the initial products separately. It counts the caller without materializing it. The two Python emitters share a formula generator and join four results after producing them. Lean interleaves its scalar joins. |
+| [Reuse](preprints/dyadic-rank/check_cut_bank_reuse.py) | The five-vertex example feeds 27 interleaved pairs into a 988-bit bank. After a rejected reservation, eight custom spans reuse 263 bits for the controller and scalar data. The three temporary spans use 36 bits. The 48 digit, 232 endpoint and 84 successor transfers cost 34,152 units within 109,968 total access units. The materialized six-call tape has 29,856,343 instructions. Totals $-10,-43,0$ and all 75 derivatives and pins agreed modulo three. The compiler, tape and evaluator use separate host storage. Relocation uses integer labels. |
+
+The last two checks use actual caller length as $L$. The minimum call footprint of 4,976,013 fits $J=4{,}976{,}057$. The local charge 65,312,098 fits 1,318,655,105 per call. Neither check measures transport of a general compiler stream.
+
+| Script | SHA-256 of script | SHA-256 of complete stdout |
+|---|---|---|
+| edges | `9ebc76f5629fc35c5595f5c0cadcbebead93a42808f547c52b5321d5756c317b` | `0a99875b8418469e8ea711244e47da4c9e1ba86c9ef6f9e852a74dc46ab993e1` |
+| reserve | `b93161269bed57f51880687062a18a36a11d5ab1bdd7fd3ee9583e148f24741c` | `661312cca94d9a46f78857e84d2ca600adfe30abc3fd7813e7528a70a394df86` |
+| choices | `286633e44694bc12537c727a7b97ab10cf3d19db7ca20676bb9f068b2c5bd87d` | `5d1f7de71bd130f799c8868b1d6ed2fa1f7b439951b441592a3f409c4c23f051` |
+| moment | `65b890ddff0da154d76f5ba60b46b17460c034f3cc46126bc7c6d90fb833566d` | `9b2c45dd4f01eff969031a134447011c4c6d639349fc973d5079502f9e1db851` |
+| reuse | `23e4fe3ebac3b7cb01af50f85761e5d4b416c3e9398d24630d7ab0e04eb48c13` | `798e14d65942e5c222b0b0ed3423758ebce049c44516bf974331f522b43718ef` |
+
+**Direct reruns.** These 14 earlier scripts passed and each complete stdout digest matched the recorded historical value. The set includes the five [tranche 106 checks](#tranche-106-checks), eight [tranche 105 checks](#tranche-105-checks) and the [tranche 99 integration check](#tranche-99-checks).
+
+```bash
+set -e
+for part in scan rounds delivery index paths sink input frames linked pulses layers grid join; do
+  python3 -B "check_cut_bank_$part.py"
+done
+python3 -B check_cut_net.py
+```
+
+The unmodified [check_cut_net.py](preprints/dyadic-rank/check_cut_net.py) completed with exit status zero in 14 min 38.41 s, maximum resident set 1,579,344 KiB. Its nine independent programs cover 58,800,422 instructions and 702 derivatives. The doubled-host case completed 69,664,863 shift visits and all 29,856,343 instructions with 25 derivatives and pins, total two modulo three. Complete stdout SHA-256 `103346bcdb9a9248023604121faf6b957c478cf0c1c993923057283c55b90ca0`. This resolves the previously incomplete rerun of this one script. The cause of the earlier exits remains unknown. The records here cover only the 19 listed checks.
 
 ### Tranche 106 checks
 
@@ -4318,7 +4412,7 @@ In an earlier separate Lean evaluation, duplicate neighbor lists on a three-vert
 
 ## Reproduction and evidence
 
-The [tranche 106 record](#tranche-106-on-nibbles) gives the current scope. The [tranche 105 record](#tranche-105-on-bakkie) gives the last completed family audit. The [resume record](#tranche-101-resume-on-bakkie) supersedes the earlier tranche 101 handoff. Its [scoped recipe](#reproduce-the-scoped-audit) checks the repaired targets and the new transform modules. The build and replay records below apply to the revisions named in each entry.
+The [tranche 107 record](#tranche-107-on-nibbles) gives the current scope. The [tranche 105 record](#tranche-105-on-bakkie) gives the last completed family audit. The [resume record](#tranche-101-resume-on-bakkie) supersedes the earlier tranche 101 handoff. Its [scoped recipe](#reproduce-the-scoped-audit) checks the repaired targets and the new transform modules. The build and replay records below apply to the revisions named in each entry.
 
 Tranche 33 verified the Lean sources through `ab23a45fc1d0fced05f773aae7801873a4d0f43e` on nibbles on 2026-12-22. Master `0129199622` was already included. PanelFeed, PanelArchive, PanelSolve, PanelInject and PanelProduct compiled with `--trust=0 -DElab.async=false -DwarningAsError=true` using existing dependency objects and passed direct kernel replay. The first aggregate replay covered 165 names before adding PanelProduct. Nine direct replays including PanelProduct completed the exact 174-name source set. The final import-only aggregate and audit compiled under the same flags. The audit counted 7,469 declarations, 4,703 theorems and 1,206 explicit axiom reports. Only propext, Classical.choice and Quot.sound occurred. All 177 Lean files changed against master passed the sorry/admit/native_decide scan. Builds used the shared lock and a 102 GB decimal stop threshold.
 

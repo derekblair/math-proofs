@@ -20,6 +20,7 @@ The catalogued collection covers **15 result families** across **12 dated prepri
 - The [`preprints/`](preprints/) directory contains PDFs, LaTeX sources (`build/main.tex`), bibliographies (`build/references.bib`), and manuscript-specific citation and build instructions.
 - The [Lean library](lean/README.md), [per-family scope documents](lean/docs/), and [formalization catalogue](lean/formalization.yaml) describe the available formal proofs, their associated papers, and verification configurations. See the [Comparator instructions](lean/ComparatorChallenges/README.md) for statement-identity checking instructions. All 15 catalogued result families (100%) have Lean formalizations (13 families with `[PROVED]` flagship theorems and 2 `[CONDITIONAL]` classification/assembly families).
 - Updates and disclosed corrections are described in the [history](history.md).
+- The draft [dyadic rank paper](preprints/dyadic-rank/) has a separate [proof map](lean/docs/dyadic-rank.md) and [verification record](VERIFY-182.md#tranche-107-on-nibbles). Its unrestricted bit-time bound remains open and the Lean additions since tranche 105 are unverified.
 - Working research dossiers and audit reports live in [`research/`](research/).
 
 ### Highlights and explicitly scoped kernels
