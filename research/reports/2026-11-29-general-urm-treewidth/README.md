@@ -390,7 +390,11 @@ queries remain. The driver also requests the dependencies of
 the sorting lemma, the equality instance and the two definitions
 `Program.enumerate` and `Program.solve` separately.
 The next bakkie batch `verify-20261228a` at `ab15343643e6`
-exited 1. It reported `sorryAx` on all four queries
+exited 1. The preserved log identifies the first error at
+`URMProgram.lean:62`. Instance search failed to produce
+`Std.Total` for the order on the attached function-valued
+codes. At line 77 the generic sort theorem no longer matched
+the failed definition. That run reported `sorryAx` on all four queries
 `enumerate`, `enumeration`, `solve` and `solve_spec`. The
 [program](URMProgram.lean) was unchanged at `686b8e345ff8`.
 The current source defines `keyedAttach` for any type with
@@ -420,9 +424,10 @@ references carrying each unexpected dependency.
 [URMReachable](URMReachable.lean) repeats the checks on import.
 The [log checker](urm-repair-log.py) with `--program` requires
 35 reports, including the list lemma and table identity, plus the import check.
-The cause and the repair remain **UNVERIFIED** pending a
-fresh build and axiom log. The coordinator PDF rebuild is
-also pending on bakkie.
+Use `python3 -B urm-repair-log.py --through URMReachable LOG`
+to require every axiom report in its local import dependencies
+as well. The repair remains **UNVERIFIED** pending the fresh
+build and axiom log.
 
 The [finite comparison](urm-program-audit.py) checked the padded
 list order against independent enumeration by first occurrence

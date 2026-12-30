@@ -2,7 +2,8 @@
 
 Run separately from check.sh. Use --program on the prefix through
 URMReachable, before RankCheck. With --all, use the complete set of axiom
-queries in this checkout. This filter cannot establish build provenance,
+queries in this checkout. With --through URMModule, require every query
+in that module and its local URM imports, recursively. This filter cannot establish build provenance,
 exit status, absence of other diagnostics, or kernel replay.
 """
 from pathlib import Path
@@ -52,10 +53,28 @@ BODY = re.compile(
 )
 
 
-def dossier():
+def imports(target):
+    """Local dossier sources are flat and have one import per line."""
+    root = Path(__file__).resolve().parent
+    pending = [target]
+    paths = set()
+    while pending:
+        name = pending.pop()
+        if not re.fullmatch(r"URM\w+", name):
+            raise ValueError(f"invalid module name {name}")
+        path = root / f"{name}.lean"
+        if not path.is_file():
+            raise ValueError(f"missing dossier module {name}")
+        if path not in paths:
+            paths.add(path)
+            pending.extend(re.findall(r"^import (URM\w+)\b", path.read_text(), re.M))
+    return paths
+
+
+def queries(paths):
     """The six early files query short names in their file's namespace."""
     names = set()
-    for path in Path(__file__).resolve().parent.glob("*.lean"):
+    for path in paths:
         for line in path.read_text().splitlines():
             if not line.lstrip().startswith("#print axioms"):
                 continue
@@ -65,6 +84,11 @@ def dossier():
             if name in names:
                 raise ValueError(f"duplicate query for {name}")
             names.add(name)
+    return names
+
+
+def dossier():
+    names = queries(Path(__file__).resolve().parent.glob("*.lean"))
     if missing := set(REPAIRS) - names:
         raise ValueError(f"missing repair queries {sorted(missing)}")
     return names
@@ -130,6 +154,9 @@ def self_test():
                       if ".RankCheck." not in line)
     prefix = early + "\nURMReachable.lean:4:0: info: " + IMPORTED
     program(prefix)
+    subset = queries(imports("URMReachable"))
+    assert set(program(prefix)) <= subset < names
+    assert set(inspect(full, subset)) == subset
     bad_prefixes = [early, prefix + "\n" + IMPORTED, prefix + " (partial)",
                     prefix + "\nerror: build failed"]
     for leaf in ("enumerate", "enumeration", "solve", "solve_spec"):
@@ -202,9 +229,21 @@ def self_test():
 
 
 if __name__ == "__main__":
-    mode = sys.argv[1] if len(sys.argv) == 3 else ""
-    if len(sys.argv) != 2 and mode not in ("--all", "--program"):
-        raise SystemExit("usage: python3 -B urm-repair-log.py [--program|--all] LOG | --self-test")
+    mode = sys.argv[1] if len(sys.argv) >= 3 else ""
+    if len(sys.argv) == 4 and mode == "--through":
+        try:
+            paths = imports(sys.argv[2])
+            log = Path(sys.argv[3]).read_text()
+            if any(path.stem == "URMReachable" for path in paths):
+                program(log)
+            reports = inspect(log, queries(paths))
+        except ValueError as error:
+            raise SystemExit(str(error)) from error
+        print(f"Matched {len(reports)} queries from {len(paths)} dossier modules through "
+              f"{sys.argv[2]}. Check build exit and kernel replay separately.")
+        raise SystemExit(0)
+    if len(sys.argv) != 2 and not (len(sys.argv) == 3 and mode in ("--all", "--program")):
+        raise SystemExit("usage: python3 -B urm-repair-log.py [--program|--all|--through URMModule] LOG | --self-test")
     if sys.argv[1] == "--self-test":
         self_test()
     else:
