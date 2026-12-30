@@ -101,7 +101,7 @@ def closure(root):
     return seen - {root}
 
 
-# Public endpoints covering the seven files named for snapshot 0606bd543931.
+# Public endpoints for all 15 failed modules in the 0606bd543931 build log.
 # Use the spelling in the audit (some names are in open namespaces). Private
 # helpers are exercised through their callers. Only the compiler can check
 # resolution, types and the proofs themselves.
@@ -116,6 +116,14 @@ REPAIR_QUERIES = {
                      "Orientation.Displays.paint", "Orientation.Displays.outside_eq",
                      "Orientation.Displays.faces_eq"),
     "ThinInput": ("Thin.Grid.arc_iff",),
+    "PacketDepth": ("HasseJump.Clique.Verifier.PacketDepth.eval_bound",),
+    "SignedSpacing": ("HasseJump.Clique.Active.spacing",),
+    "GridBlocks": ("HasseJump.Clique.Grid.col_coord", "HasseJump.Clique.Grid.cell_coord"),
+    "ExpressionEmbed": ("HasseJump.Clique.Search.Parts.extend",),
+    "GridScoreBuild": ("HasseJump.Clique.Grid.encode_quota",),
+    "ExpressionLength": ("Search.Shortest.charge",),
+    "BagCheck": ("Frontier.BagTree.homeBit_iff", "Frontier.BagTree.validBit_iff"),
+    "ExpressionCutPlan": ("HasseJump.Clique.Search.Cuts.of_context",),
 }
 
 
