@@ -16934,6 +16934,82 @@ end IntrinsicAudit
 #print axioms HasseJump.Clique.Search.Cores.exact_of_core
 #check HasseJump.Clique.Search.Cores.certified_tapes
 #print axioms HasseJump.Clique.Search.Cores.certified_tapes
+#check HasseJump.Clique.Search.Cores.screen
+#print axioms HasseJump.Clique.Search.Cores.screen
+#check HasseJump.Clique.Search.Cores.screen_sound
+#print axioms HasseJump.Clique.Search.Cores.screen_sound
+#check HasseJump.Clique.Search.Cores.screen_fast
+#print axioms HasseJump.Clique.Search.Cores.screen_fast
+#check HasseJump.Clique.Search.Cores.screen_miss
+#print axioms HasseJump.Clique.Search.Cores.screen_miss
+#check HasseJump.Clique.Search.Cores.remaining
+#print axioms HasseJump.Clique.Search.Cores.remaining
+#check HasseJump.Clique.Search.Cores.exact_iff
+#print axioms HasseJump.Clique.Search.Cores.exact_iff
+#check HasseJump.Clique.Search.Cores.affordable
+#print axioms HasseJump.Clique.Search.Cores.affordable
+#check HasseJump.Clique.Search.Cores.affordable_iff
+#print axioms HasseJump.Clique.Search.Cores.affordable_iff
+#check HasseJump.Clique.Search.Cores.fringe
+#print axioms HasseJump.Clique.Search.Cores.fringe
+#check HasseJump.Clique.Search.Cores.candidates
+#print axioms HasseJump.Clique.Search.Cores.candidates
+#check HasseJump.Clique.Search.Cores.prefixes
+#print axioms HasseJump.Clique.Search.Cores.prefixes
+#check HasseJump.Clique.Search.Cores.windows
+#print axioms HasseJump.Clique.Search.Cores.windows
+#check HasseJump.Clique.Search.Cores.Framed
+#print axioms HasseJump.Clique.Search.Cores.Framed
+#check HasseJump.Clique.Search.Cores.Near
+#print axioms HasseJump.Clique.Search.Cores.Near
+#check HasseJump.Clique.Search.Cores.framed_mem
+#print axioms HasseJump.Clique.Search.Cores.framed_mem
+#check HasseJump.Clique.Search.Cores.window_mem
+#print axioms HasseJump.Clique.Search.Cores.window_mem
+#check HasseJump.Clique.Search.Cores.guided
+#print axioms HasseJump.Clique.Search.Cores.guided
+#check HasseJump.Clique.Search.Cores.window_admits
+#print axioms HasseJump.Clique.Search.Cores.window_admits
+#check HasseJump.Clique.Search.Cores.fringe_bound
+#print axioms HasseJump.Clique.Search.Cores.fringe_bound
+#check HasseJump.Clique.Search.Cores.pts_candidates
+#print axioms HasseJump.Clique.Search.Cores.pts_candidates
+#check HasseJump.Clique.Search.Cores.pts_prefixes
+#print axioms HasseJump.Clique.Search.Cores.pts_prefixes
+#check HasseJump.Clique.Search.Cores.pts_windows
+#print axioms HasseJump.Clique.Search.Cores.pts_windows
+#check HasseJump.Clique.Search.Cores.square
+#print axioms HasseJump.Clique.Search.Cores.square
+#check HasseJump.Clique.Search.Cores.allowance
+#print axioms HasseJump.Clique.Search.Cores.allowance
+#check HasseJump.Clique.Search.Cores.square_time
+#print axioms HasseJump.Clique.Search.Cores.square_time
+#check HasseJump.Clique.Search.Cores.allowance_time
+#print axioms HasseJump.Clique.Search.Cores.allowance_time
+#check HasseJump.Clique.Search.Cores.patches
+#print axioms HasseJump.Clique.Search.Cores.patches
+#check HasseJump.Clique.Search.Cores.patches_time
+#print axioms HasseJump.Clique.Search.Cores.patches_time
+#check HasseJump.Clique.Search.Cores.Around
+#print axioms HasseJump.Clique.Search.Cores.Around
+#check HasseJump.Clique.Search.Cores.extra
+#print axioms HasseJump.Clique.Search.Cores.extra
+#check HasseJump.Clique.Search.Cores.search
+#print axioms HasseJump.Clique.Search.Cores.search
+#check HasseJump.Clique.Search.Cores.search_spec
+#print axioms HasseJump.Clique.Search.Cores.search_spec
+#check HasseJump.Clique.Search.Cores.search_le
+#print axioms HasseJump.Clique.Search.Cores.search_le
+#check HasseJump.Clique.Search.Cores.search_time
+#print axioms HasseJump.Clique.Search.Cores.search_time
+#check HasseJump.Clique.Search.Cores.exact_near
+#print axioms HasseJump.Clique.Search.Cores.exact_near
+#check HasseJump.Clique.Search.Cores.near_self
+#print axioms HasseJump.Clique.Search.Cores.near_self
+#check HasseJump.Clique.Search.Cores.NearOrders
+#print axioms HasseJump.Clique.Search.Cores.NearOrders
+#check HasseJump.Clique.Search.Cores.near_iff
+#print axioms HasseJump.Clique.Search.Cores.near_iff
 
 section NumberedIncidenceAudit
 open HasseJump HasseTreedepth Param HasseJump.Frontier.Exact
@@ -17157,5 +17233,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1150 || decls == 0 then throwError "Expected 1150 project modules, found {mods}"
+  if mods != 1154 || decls == 0 then throwError "Expected 1154 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

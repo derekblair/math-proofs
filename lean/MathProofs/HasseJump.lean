@@ -1023,3 +1023,7 @@ import MathProofs.HasseJump.ExpressionCoreAssembly
 import MathProofs.HasseJump.ExpressionCoreTime
 import MathProofs.HasseJump.ExpressionCoreReduction
 import MathProofs.HasseJump.ExpressionCoreDistance
+import MathProofs.HasseJump.ExpressionCoreScreen
+import MathProofs.HasseJump.ExpressionCoreWindows
+import MathProofs.HasseJump.ExpressionCoreWindowTime
+import MathProofs.HasseJump.ExpressionCoreDiscovery
