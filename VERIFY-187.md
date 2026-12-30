@@ -419,6 +419,153 @@ Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 99 on nibbles
+
+**PARTIAL. New Lean UNVERIFIED.** The initial fetch, draft PR and
+clean worktree agreed at `720a3d737236301c549749f394702c9ae5078e07`.
+Both hosted builds were queued. The required `-M24576` exceeds the lane's
+12 GiB cgroup limit and half the host's 32,386,544 KiB of RAM. The
+serial runner's memory check deferred before the version query. No
+Lean process ran and the cap was never lowered. The [488-module
+audit](#tranche-97-verification-totals) remains the last combined
+Lean receipt. No new axiom output or kernel replay is claimed.
+
+### Coverage of the declaration audit
+
+The [standalone driver](lean/HasseCoverAudit.lean) now requests an
+individual axiom report for every public theorem or lemma identified
+in the two report trees. The [source check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
+found **4,331 public proofs**, including 1,769 sample proofs. Compared
+with the [previous plan](#two-stages-of-the-declaration-audit), the
+352 additional requests cover 332 proofs, six previously unrepresented
+modules with definitions and 14 more definitions checked locally.
+Each of the 896 modules owns a named request. The driver requires at
+least 4,331 theorem entries. Its threshold is checked against the
+source inventory. Private declarations still fall under the driver's
+module-wide axiom scan.
+
+The previous generated drivers omitted the standalone driver's 37
+typed examples. The [planner](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_lean.py)
+now retains 30 examples before the long counts. The complete driver
+retains all 37 and adds one for the four exact grids together.
+The [queue](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+checks 259 local reports in 63 modules. For the 257 public names
+it also requires agreement with the combined dependencies. The two
+private names are local to `HasseFixedCoreCount`. Repeated audits must
+preserve the dependency sets and recursive companions already seen.
+Only `propext`, `Classical.choice` and `Quot.sound` are allowed.
+
+With `--milestones` the queue first checks 830 modules independent of
+the expensive groups. It then adds groups in increasing source size,
+starting with `span63`. Each intermediate driver checks a typed
+`Span` example for every included group. A separate stage checks
+`totalJobs Job.count = 37278589560845` via `positive_bits` before
+compiling `HasseEdgeExact`. The final driver uses the joined results.
+The planner reproduced all 65 certificate sources byte for byte.
+Every row below describes generated code. The bit column sums proposed
+counts with multiplicity.
+
+| Stage | Modules | Requests | Public proofs | Examples | Weighted slices | Proposed bits |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Independent | 830 | 4,623 | 4,259 | 30 | — | — |
+| 1 group | 831 | 4,624 | 4,260 | 31 | 16 | 6,150,368,727 |
+| 2 groups | 832 | 4,625 | 4,261 | 32 | 176 | 61,650,599,653 |
+| 4 groups | 834 | 4,627 | 4,263 | 34 | 496 | 171,037,172,361 |
+| 8 groups | 838 | 4,631 | 4,267 | 38 | 1,792 | 578,533,053,370 |
+| 16 groups | 846 | 4,639 | 4,275 | 46 | 8,320 | 2,577,196,288,279 |
+| 32 groups | 862 | 4,655 | 4,291 | 62 | 36,256 | 10,212,254,183,653 |
+| 64 groups | 894 | 4,687 | 4,323 | 94 | 161,712 | 37,278,589,560,845 |
+| Positive sum | 895 | 4,688 | 4,324 | 95 | 161,712 | 37,278,589,560,845 |
+| Complete | 896 | 4,695 | 4,331 | 38 | 161,712 | 37,278,589,560,845 |
+
+All ten generated drivers matched a second generation byte for byte.
+The source checks found no `sorry`, `admit` or `native_decide` outside
+comments and strings in the report modules, three standalone drivers
+or generated drivers. The [restart test](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_clock_milestones.py)
+used synthetic objects and logs for the actual module order. After
+interruption at the last module, only that module and the complete
+audit ran again. A further restart issued no commands.
+
+| Generated driver | SHA-256 |
+| --- | --- |
+| `IndependentAudit` | `32be46fb92dbd0eebf1196f447f30cb760b801d4db784dcab5b9fafd53bb265e` |
+| `CountAudit1` | `18d0e91c2b3a695d6a5a15608c4e890acfe5ef01eaaa8a1f23dd43073b082620` |
+| `CountAudit2` | `3f49ef6e7812099dc0c5bfbdd41908cfebb9d1c179ae8d5b2b25ad34cf8894a9` |
+| `CountAudit4` | `b769201afc607e3544e867f5cea6c17b3f5f733e1bc0fb06065e4ff5b660df39` |
+| `CountAudit8` | `8cfc69abbdaed1d65826d08b8db578c82da55aec33d1c26711a1fa95ad90e076` |
+| `CountAudit16` | `bf7c0b36f4cf27064e08c64add4964339e4097faf30cb32b7cad2cb1ff57452b` |
+| `CountAudit32` | `1a167e854c6195c0e772fa96a493cf368acbe8e24cc63aafeaede01c664fc54d` |
+| `CountAudit64` | `40ba168ffddc1fe8c795177062cc17ed56b7ef50e3f56c14dcf4d0d85c728670` |
+| `CountAuditpositive` | `236cffb18ded25c5ab6bc9d030a0ce0e44fceb9dfc01e3ef523c8400c7059fcd` |
+| `CompleteAudit` | `2e98378d5768508a5a6da90445b90016fca6a04d1d59a71a9fae3a615c7ee256` |
+
+From the report directory, use private scratch `$work` outside the
+worktree. The following commands only read and generate sources.
+
+```bash
+set -euo pipefail
+python3 -B check-machine.py
+for stage in independent positive complete; do
+  python3 -B check_clock_lean.py --stage "$stage" --driver > "$work/$stage.lean"
+done
+for k in 1 2 4 8 16 32 64; do
+  python3 -B check_clock_lean.py --groups "$k" --driver > "$work/groups$k.lean"
+done
+sha256sum "$work/"{independent,positive,complete,groups{1,2,4,8,16,32,64}}.lean
+```
+
+Only on a host with sufficient memory, use the [pinned compiler and
+packages](#two-stages-of-the-declaration-audit) with the same flags
+including `-M24576`. Add `--resume` to continue with identical inputs.
+
+```bash
+python3 -B check_clock_queue.py "$work/queue" --compiler "$compiler" \
+  --packages "$packages" --milestones
+```
+
+### Bounds before reading the slice counts
+
+The [numerical check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_bounds.py)
+uses the normalized positive polynomials and the slice cuts. Every
+Horner suffix is positive at the first argument of its job. By
+induction from the leading coefficient it remains positive and
+nondecreasing. For an integer polynomial $p$, the low byte of $p(t)$
+repeats after 256 arguments. Summing one period and accounting for
+partial periods gives exactly **2,185,117,876,853** set bits in these
+bytes over the weighted jobs.
+
+For the higher bits, divide the endpoint values of every nonempty
+slice by 256 and round down to get $a,b$. If $a=b$, its popcount is
+fixed. Otherwise let $k$ be the bit length of $a\mathbin{\mathrm{xor}}b$
+and $c$ the popcount of their common prefix. The interval contains
+both sides of the carry between the two halves of the $k$-bit suffix.
+The minimum is $c+1$ unless the first suffix is all zeros, giving $c$.
+The maximum is $c+k-1$ unless the last suffix is all ones, giving $c+k$.
+Multiplying these bounds by the slice length and adding the low bytes
+gives an interval for each proposed slice.
+
+| Quantity | Lower | Upper |
+| --- | ---: | ---: |
+| Positive tail bits | 3,005,645,538,852 | 71,837,099,148,359 |
+| Common inspections including the fixed charge of 152,584,961,755,931 | 155,590,607,294,783 | 224,422,060,904,290 |
+
+The checker recomputed the affine, paired and exceptional charges.
+It priced point one, any points past the common interval, widening
+of negative words and the fixed grid work. Subtracting both grid
+endpoints from the corresponding full time endpoints gave the same
+non-grid charge. The adaptive clock adds 11. Only then did the check
+read the saved predictions and compare each base plus the [previous
+scalar result](#direct-signed-inspection-count) with its prediction.
+
+For **every** value in the inspection interval the leading digits of
+both predicted times agree with the saved times. The matching lengths
+are 730 of 745, **1,030 of 1,044**, 1,030 of 1,045 and 1,030 of 1,046
+for three through six labels respectively. The four-label calculation
+fixes one more digit than the earlier bound. Finally all 159,520
+distinct proposed slice counts (161,712 with multiplicity) lay inside
+their own intervals. These bounds do not prove the exact sum.
+Run `python3 -B check_edge_bounds.py` in the report directory.
+
 ## Tranche 98 on nibbles
 
 **PARTIAL. No fresh Lean verification.** The initial fetch, draft PR

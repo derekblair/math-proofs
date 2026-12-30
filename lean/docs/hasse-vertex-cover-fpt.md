@@ -34,7 +34,9 @@ in all 196 probe intervals by its unique clock. The
 connects entry, width, samples, reconstruction and readout.
 
 Physical replay is a separate experiment. The [live interpreter](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
-can consume native returns inside a grouped run. The [coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-98)
+can run a selected probe from the caller's actual tapes and use its
+native returns inside a grouped run. Parallel slices still use
+calculated offsets and shared control. The [coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-98)
 counts only observed positions and lists the remaining gaps.
 
 ## One edge
@@ -52,8 +54,19 @@ counts only observed positions and lists the remaining gaps.
   matched [all 159,520 distinct slices](../../VERIFY-187.md#direct-signed-inspection-count)
   and all four grid predictions numerically.
 
-The [audit plan](../../VERIFY-187.md#two-stages-of-the-declaration-audit)
-shows how to check 830 modules before the long reductions and all
-896 afterwards. The [488-module receipt](../../VERIFY-187.md#tranche-97-verification-totals)
-is the last combined Lean result. The plans themselves give no new
-Lean verification.
+The [numerical bounds](../../VERIFY-187.md#bounds-before-reading-the-slice-counts)
+use the low byte of each polynomial over a period and an interval for
+the higher bits. They fix 1,030 of 1,044 leading digits for each
+four-label prediction without assuming the proposed slice counts.
+
+## Declaration audit
+
+The [driver](../HasseCoverAudit.lean) requests 4,695 axiom reports,
+including all 4,331 public proofs identified by the source scan.
+The [audit plan](../../VERIFY-187.md#coverage-of-the-declaration-audit)
+checks 830 modules before the long reductions. Optional stages check
+typed `Span` examples after 1, 2, 4, 8, 16, 32 and 64 groups, then
+`positive_bits` in module 895. The complete driver adds the final
+clock module and checks 38 typed examples. These new Lean checks are
+**UNVERIFIED**. The [488-module receipt](../../VERIFY-187.md#tranche-97-verification-totals)
+remains the last combined Lean result.

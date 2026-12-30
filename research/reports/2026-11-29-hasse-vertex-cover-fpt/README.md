@@ -232,11 +232,14 @@ These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
 The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
 was rebuilt on nibbles.
 
-The [two-stage plan](check_clock_lean.py) puts every module independent
-of the 64 long certificate groups first. The [serial queue](check_clock_queue.py)
-checks 4,271 named requests across those 830 modules, then 4,343 across
-all 896. Both counts describe [planned audits](../../../VERIFY-187.md#two-stages-of-the-declaration-audit).
-The queue has passed Python fixture tests only.
+The [audit plan](check_clock_lean.py) has 4,623 named requests in
+the first 830 modules and 4,695 across all 896. These include every
+public proof identified by the source scan. With `--milestones` the
+[serial queue](check_clock_queue.py) also checks typed group totals
+and the joined positive sum before the final clock module.
+The [new drivers](../../../VERIFY-187.md#coverage-of-the-declaration-audit)
+remain **UNVERIFIED** in Lean. The queue passed restart tests with
+synthetic objects and logs.
 
 The [exact one-edge clocks](HasseEdgeExact.lean) still require large
 kernel reductions for the [positive bit sum](#positive-bit-counts).
@@ -1414,6 +1417,14 @@ checks the halted store. The exponents use the inspection bounds only.
 | 4 | 12 | 3,468 | 1,029 of 1,044 |
 | 5 | 60 | 3,470 | 1,030 of 1,045 |
 | 6 | 360 | 3,472 | 1,030 of 1,046 |
+
+These digit counts describe the proposed Lean bounds. A separate
+[numerical check](check_edge_bounds.py) improves the four-label
+prefix to **1,030 of 1,044** digits for both times. It counts the
+low byte over one period, bounds the remaining bits by the extreme
+popcounts between the endpoint quotients and recomputes all other
+clock charges. The resulting [interval](../../../VERIFY-187.md#bounds-before-reading-the-slice-counts)
+holds independently of the proposed slice counts.
 
 The proposed [literal cutoffs](HasseEdgeLiteral.lean) specify the result
 at every budget. Write $p$ for the [paired time](clock-predictions.json).
