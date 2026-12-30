@@ -27,8 +27,10 @@ theorem register_bound (hl : StoredDag.budget N p ≤ L) :
   have h := (StoredDag.length_le N p).trans hl
   change (StoredDag.compile (circuit N p)).length ≤ L at h
   rw [StoredDag.compile_length] at h
-  simp only [FileOf,StoredDag.program,Tape.Formula.File,Site,Sieve.Pinned.Role,
-    Fintype.card_sum,Fintype.card_prod,Fintype.card_bool,Fintype.card_fin,registers]
+  change Fintype.card (((Bool ⊕ Fin p) × Fin n) ⊕
+    Fin ((StoredDag.keys (circuit N p)).card + 1)) ≤ (2+p)*n+L
+  rw [Fintype.card_sum,Fintype.card_prod,Fintype.card_sum,Fintype.card_bool,
+    Fintype.card_fin,Fintype.card_fin,Fintype.card_fin]
   omega
 
 theorem ports (b : ℕ) (hl : StoredDag.budget N p ≤ L) :

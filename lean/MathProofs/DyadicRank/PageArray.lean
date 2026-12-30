@@ -32,7 +32,7 @@ variable {s : Pages n m}
 theorem Inventory.here (h : Inventory s xs) (i : Fin m) (a : Heap n) (u : FreeStack m) :
     (s.edit i a u).atPage i = a := by
   have hi := i.isLt.trans_eq h.size.symm
-  simp [Pages.edit,Pages.atPage,Array.getElem?_setIfInBounds,hi]
+  simp [Pages.edit,Pages.atPage,hi]
 
 theorem Inventory.away (h : Inventory s xs) (ne : j ≠ i) (a : Heap n) (u : FreeStack m) :
     (s.edit i a u).atPage j = s.atPage j := by

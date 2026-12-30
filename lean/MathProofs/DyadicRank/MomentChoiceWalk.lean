@@ -39,7 +39,7 @@ theorem walk_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
     have hz : (seed n M p s).2 = 3*seedBits n M p := MomentWire.sample_cost hi
     obtain ⟨he,hy,hu⟩ := writeTemplate_spec PrimeTable.framedTree o N hn M w hm hw (seed n M p s).1
     obtain ⟨hd,_,_,hv⟩ := flush_eq hy ho
-    simp only [walk,ht,decide_eq_true h,ite_eq_left rfl,hc,min_eq_left h]
+    simp only [walk,ht,decide_eq_true h,ite_true,hc,min_eq_left h]
     constructor
     · intro _
       refine ⟨_,rfl,?_,?_,flush_stored hy (Keeps.refl 0 s) ho⟩

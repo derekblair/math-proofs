@@ -41,6 +41,7 @@ theorem gather_spec [LinearOrder J] (hq : q ≤ 2^b) (R : I → Finset J)
     rw [WordSieve.collect_spec b hq (P x) 0 (fun k => (Bits.words P x k,0)) (fun _ => rfl),
       Nat.zero_add,length_toList,sum_map_toList]
     rfl
-  simp only [gather,he,sum_const,card_univ,smul_eq_mul,digits]
+  simp only [gather,he,sum_const,card_univ,smul_eq_mul]
+  rfl
 
 end DyadicRank.StoredWord
