@@ -1,6 +1,8 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 88 · PARTIAL.** The [new finite checks](#tranche-88-replays) test the path splice, exact search with restricted supports, consecutive width decisions and pairs with identical numerical tests. The [paper](../../../preprints/hasse-jump-treewidth/paper.pdf) gives written arguments. The [new Lean drafts](../../../lean/docs/hasse-jump.md#tranche-88) are **unverified**. See the [verification record](../../../VERIFY-196.md#tranche-88-checks).
+**Tranche 89 · PARTIAL.** The [paper](../../../preprints/hasse-jump-treewidth/paper.pdf) gives a general width decision algorithm and a reduction for unrestricted minimum-palette discovery. The [finite checks](#tranche-89-replays) exercise the clocked simulation, forest restoration, two consecutive gadget copies and block recovery. The [Lean drafts](../../../lean/docs/hasse-jump.md#tranche-89) are **UNVERIFIED**. See the [verification record](../../../VERIFY-196.md#tranche-89-checks).
+
+**Historical checkpoint, tranche 88 · PARTIAL.** The [new finite checks](#tranche-88-replays) test the path splice, exact search with restricted supports, consecutive width decisions and pairs with identical numerical tests. The [paper](../../../preprints/hasse-jump-treewidth/paper.pdf) gives written arguments. The [new Lean drafts](../../../lean/docs/hasse-jump.md#tranche-88) are **unverified**. See the [verification record](../../../VERIFY-196.md#tranche-88-checks).
 
 The [joint audit](JumpStarAudit.lean) uses PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. Follow the [joint plan](check_jump_star.py) for the order of all 29 proofs. [JumpStarUniform](JumpStarUniform.lean) follows `JumpStarResidueCost`. [JumpStarIntrinsic](JumpStarIntrinsic.lean) comes last before the audit. The original research note and earlier verification records below describe their respective stages.
 
@@ -1310,3 +1312,36 @@ On six- and seven-vertex paths the script uses allowance 32, sufficient to keep 
 [Questions with matching numerical data](jump_growth_twins_replay.py) implements the construction on page 49. Start with $K_{i,m}$ or delete a single edge before exposing the last vertex. The two final graphs have the same $s=i+m+1$ names and $e=im+i$ edges. The lifted questions have equal code size, $N=s+s^2$ and $a_i=s+2e$, yet their widths are $i$ and $i+1$. The explicit test uses $3\le i\le5$ and $i+2\le m\le i+4$. It checks 36 widths, the omission rule and all 6,714 clique deletions across nine pairs. These small examples test equality of the data. The excluded control $i=2,m=4$ has 12 separating cuts in the rejecting graph, since the endpoint missing an edge has just one neighbour in the source.
 
 For large sizes the script checks only the arithmetic. It compares the division test with direct power comparison on 1,350 pairs, including both sides of the strict alphabet threshold. Of these, 547 require the external question and 128 are screened only by the power comparison. All 486 sampled pairs in the guaranteed range $i\ge2K+6$, $a_i+2>(i+6)^{K+3}$ require the external question. No large matrices or guarded reports are built in this test. The examples separate the two answers at equal numerical data. They give no computational lower bound for deciding from the incidence matrix.
+
+## Tranche 89 replays
+
+Run from this directory with assertions enabled.
+
+```bash
+set -e
+python3 -B jump_clock_replay.py
+python3 -B jump_fringe_replay.py
+python3 -B jump_bipartite_replay.py
+```
+
+### Binary tapes and width replies
+
+[Clock replay](jump_clock_replay.py) compares two stacks to a tape indexed by signed integers over 20,226 runs and 218,881 ticks. Checks include both move directions, blank cells, missing rows, absorbing states, live computations at timeout and growth of the coded state.
+
+A separate 103-row table reads the two unary fields and the ordered matrix. The test computes width independently on the undirected covers and tries both clocks. At budget zero it covers 12,589 labelled height-at-most-two orders through six names. At each of budgets one and two it covers the 105 such orders through four names. The two clocks give 25,598 replies, 422 accepting, over 5,125,483 ticks. This table is specific to those bounds. The general algorithm in §11.19 uses [an external exact treewidth theorem](https://arxiv.org/pdf/2211.07154#page=3).
+
+### Trees attached to a core
+
+[Forest replay](jump_fringe_replay.py) tests 512 cuts at later side links, 200 splices at spine links and 100 sibling cases in the two readings. Among sibling cases, 20 links hit both roots and 40 examples add the private child later. The tests track erased and retained owners of the spare colour. In 64 mixed instances, 1,427 names are removed and 622 edits reversed. Independent searches compare 156 pairs of minima and check the eight-cycle in both readings. The size recurrence yields 6 and 31 names per core vertex. The general lifting argument in §11.93 is written only.
+
+### Height-two palette gap
+
+[Two-copy replay](jump_bipartite_replay.py) builds the requested graph and independently executes the colour operations. It checks the bipartition, all directed and undirected adjacencies, the separation of roles and tests across copies, and the largest palette used. Item permutations distinguish equal-size items by index.
+
+| Sizes | Block sum | Successful orders | Names in two copies | Palette used |
+|---|---:|---:|---:|---:|
+| 2, 2, 2 | 6 | 6 of 6 | 2,006 | 151 |
+| 8, 8, 10, 10, 12, 12 | 30 | 288 of 720 | 14,104 | 151 |
+| 8, 8, 8, 12, 12, 12 | 30 | 0 of 720 | 14,104 | 152 |
+
+Separately the script tries 244,080 placements that allow path reversal and interleaving. Exactly 3,072 respect all boundaries. In each placement this condition agrees with keeping every item in one block. Seven possible marker and base-colour patterns fit the budget, and each forces an overlap. These tests check the construction and local counting arguments. They neither materialize the 3,625 copies in §11.94 nor establish a lower bound by search. See [the written reduction and its source](../../../preprints/hasse-jump-treewidth/README.md#tranche-89).

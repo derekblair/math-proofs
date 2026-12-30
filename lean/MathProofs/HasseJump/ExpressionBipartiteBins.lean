@@ -38,8 +38,9 @@ theorem constant (p : Placement a b) (pos : ∀ i, 0 < a i)
   | succ x ih =>
     have prev : x < a i := by omega
     have h := p.cuts i ⟨x,prev⟩ ⟨x+1,hx⟩ rfl
-    apply Eq.trans _ (ih prev)
-    exact le_antisymm ((h _).mp le_rfl) ((h _).mpr le_rfl)
+    refine Eq.trans ?_ (ih prev)
+    exact le_antisymm ((h (p.slot i ⟨x,prev⟩).1).mp le_rfl)
+      ((h (p.slot i ⟨x+1,hx⟩).1).mpr le_rfl)
 
 def positions (p : Placement a b) (i : Fin (3*m)) :=
   univ.image (p.slot i)
@@ -66,15 +67,16 @@ theorem load (p : Placement a b) (pos : ∀ i, 0 < a i) (j : Fin m) :
         mem_image.mpr ⟨y,mem_univ _,hy⟩⟩
   have inj : Function.Injective (fun x : Fin b => (j,x)) :=
     fun _ _ e => congrArg Prod.snd e
-  have total := congrArg Finset.card cover
-  rw [card_biUnion,card_image_of_injective _ inj,card_univ,Fintype.card_fin] at total
-  · simpa only [size,F] using total
-  · intro i _ l _ ne
+  have disj : (F : Set (Fin (3*m))).PairwiseDisjoint p.positions := by
+    intro i _ l _ ne
     rw [Function.onFun,disjoint_left]
     intro z hi hl
     obtain ⟨x,_,hx⟩ := mem_image.mp hi
     obtain ⟨y,_,hy⟩ := mem_image.mp hl
     exact ne (p.separate i l x y (hx.trans hy.symm))
+  have total := congrArg Finset.card cover
+  rw [card_biUnion disj,card_image_of_injective _ inj,card_univ,Fintype.card_fin] at total
+  simpa only [size,F] using total
 
 end Placement
 

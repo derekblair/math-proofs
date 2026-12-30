@@ -2,7 +2,9 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 88 · PARTIAL.** The [new proof map](#tranche-88) covers shortening pendant paths, exact minimum-palette discovery for varying squares with a corner path and a reduction of simultaneous optimum recovery to consecutive widths. These are written results with **unverified Lean drafts**. The [last full kernel replay](../../VERIFY-196.md#tranche-87-checks) predates the additions. Both general algorithms remain open. Earlier entries describe their own checkpoints.
+**Tranche 89 · PARTIAL · Lean UNVERIFIED.** The [new map](#tranche-89) separates a clocked simulation and local palette lemmas from the [written algorithms and reduction](../../preprints/hasse-jump-treewidth/README.md#tranche-89). The [last full kernel replay](../../VERIFY-196.md#tranche-87-checks) predates both tranches 88 and 89. Earlier entries describe their own checkpoints.
+
+**Historical checkpoint, tranche 88 · PARTIAL.** The [new proof map](#tranche-88) covers shortening pendant paths, exact minimum-palette discovery for varying squares with a corner path and a reduction of simultaneous optimum recovery to consecutive widths. These are written results with **unverified Lean drafts**. The [last full kernel replay](../../VERIFY-196.md#tranche-87-checks) predates the additions. Both general algorithms were open at that checkpoint.
 
 ```lean
 import MathProofs.HasseJump
@@ -2023,3 +2025,35 @@ Section 11.18 uses `HasseJump.Frontier.Exact.Incidence.Coded.Growth`. A question
 | [BagGrowthJoint](../MathProofs/HasseJump/BagGrowthJoint.lean) | `decideAll` also handles budgets below two. `decision_iff` and `joint_iff` relate the restricted question to height-at-most-two decision and simultaneous optimum recovery. |
 
 For any fixed $K$, the unresolved cases satisfy $i\ge K+3$, $a_i+2>(i+6)^{K+3}$ and $(a_i+2)^{i+1}>(|Z|+2)^{K+3}$, where $a_i$ is the largest inseparable retained set on $Z$. The new width is $i$ or $i+1$. The matching numerical examples on page 49 are written only. No general FPT solver for `tail K` is supplied.
+
+## Tranche 89
+
+**UNVERIFIED.** The ten modules below are drafts. The [full audit](../HasseJumpAudit.lean) queues 96 new pairs of name and axiom requests, two examples and one executable test. See the [static checks](../../VERIFY-196.md#tranche-89-checks) and [finite replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-89-replays).
+
+### From clocked decisions to simultaneous recovery
+
+Section 11.19 uses `HasseJump.Frontier.Exact.Incidence.Coded.Clock`. The input word is $1^i0\,1^N0$ followed by the row-major strict matrix. It carries no prefix witness. For a fixed exponent $d$ the clock runs for $(s(i)(N+1))^d$ steps, where $s(i)=2^{(i+1)^2}$ for `true` and $s(i)=(i+2)^{i+1}$ for `false`.
+
+| Module | Statement and scope |
+|---|---|
+| [BagClockTape](../MathProofs/HasseJump/BagClockTape.lean) | `Program` has a pair of actions per state. `step` uses two finite bit lists, default rejection on missing rows and absorbing states 0 and 1. `pts_step` and `step_size` concern arbitrary configurations. |
+| [BagClockRun](../MathProofs/HasseJump/BagClockRun.lean) | `run_size` bounds growth over an arbitrary number of ticks. `stable` preserves an early halt. `pts_run` and `pts_accepts` charge the full fold, including ticks after halting. |
+| [BagClockWidth](../MathProofs/HasseJump/BagClockWidth.lean) | `pts_word` encodes a question. `pts_scale` bounds intermediate powers. `reply_time` uses `unpadPower` to charge the clock and answer for every table without supplied padding. |
+| [BagClockJoint](../MathProofs/HasseJump/BagClockJoint.lean) | Given `Solves`, `answers` supplies the consecutive test. `residual_fpt` handles each fixed cutoff. `decision_time` charges the prefix scan and `report_spec`, `report_time` and `joint` transfer to both optima with a checked tape of $2n+1$ records. |
+| [BagClockCells](../MathProofs/HasseJump/BagClockCells.lean) | `word_length`, `word_budget`, `word_size` and `word_cell` specify the serialization. `view_move`, `view_step` and `view_run` relate all observed cells to infinite streams. `solves_iff` restates the premise on streams. |
+
+The premise `Solves` requires a correct halting computation by the deadline for **each** `Growth.Input`, including a negative answer. It covers the consecutive promise before the local screens. The written proof obtains the quadratic exponent from [Korhonen and Lokshtanov](https://arxiv.org/pdf/2211.07154#page=3) on the symmetric closure of the strict matrix. The drafts supply neither that algorithm's transition table nor a formal correctness proof for it. The sharper clock remains conditional even on paper.
+
+### Height-two covers and palette thresholds
+
+Section 11.94 uses `HasseJump.Clique.Bipartite`. The following are parts of the argument adapting [Balabán's construction](https://arxiv.org/abs/2612.33509). The directed result uses the earlier equality of the two minimum palettes at height at most two.
+
+| Module | Statement and scope |
+|---|---|
+| [ExpressionBipartiteFork](../MathProofs/HasseJump/ExpressionBipartiteFork.lean) | `rectangle` derives forced edges from a crossing edge in a term context. `arrives` locates a distinguishing neighbour. `same_operand` and `together` force a group into one child given the two guards sharing anchor colours. |
+| [ExpressionBipartiteCopies](../MathProofs/HasseJump/ExpressionBipartiteCopies.lean) | `split_bound` counts separated pairs in one direction. `six_classes` gives $6k$ given a cover by six ordered classes. `distinct`, `overlap` and `guard` give an anchor collision from fourteen distinguishable guards and 138 base colours at $k\le151$. |
+| [ExpressionBipartiteArrival](../MathProofs/HasseJump/ExpressionBipartiteArrival.lean) | `extras` and `capacity` leave thirteen colours. `retained` bounds the losses given the extra colours paid. `appointment` uses ten arriving colours and four waiting ones to force equal tags and a simultaneous arrival. |
+| [ExpressionBipartiteBins](../MathProofs/HasseJump/ExpressionBipartiteBins.lean) | A `Placement` fills all positions exactly once with no path edge crossing a block cut. `Placement.constant` and `Placement.load` put an item in a single block and give the block sum. `three` and `recover` use the strict size bounds to recover triples. |
+| [ExpressionBipartiteTransfer](../MathProofs/HasseJump/ExpressionBipartiteTransfer.lean) | Assuming `Instance`, `gap` and `threshold` transfer the values 151 and 152 to both readings. `fixed_time` and `decide_gap` charge the reduction, tape generation and decision bit for a polynomial map with the two promised values. Only $g(151)\le151$ is required of the approximation bound. |
+
+`Instance` assumes the 152-colour fallback, a 151-colour construction for a partition, and that any presentation using at most 151 colours uses at least 151 and yields a placement. Constructing the full graph and deriving those obligations, NP-completeness, bit simulation of the tree machine and the separate attached-forest theorem of §11.93 are written only. No complexity class separation is claimed.

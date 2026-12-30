@@ -47,13 +47,15 @@ theorem word_length (q : Question) :
 theorem word_budget (q : Question) (i : ℕ) (h : i ≤ q.1) :
     (word q).getD i false = decide (i < q.1) := by
   have le : i < (unary q.1).length := by rw [unary_length]; omega
-  rw [word,getD_append_left false (by rw [List.length_append]; omega),
-    getD_append_left false le,unary_bit _ _ h]
+  have span : i < (unary q.1 ++ unary q.2.val.code.N).length := by
+    rw [List.length_append]
+    exact lt_of_lt_of_le le (Nat.le_add_right _ _)
+  rw [word,getD_append_left false span,getD_append_left false le,unary_bit _ _ h]
 
 theorem word_size (q : Question) (i : ℕ) (h : i ≤ q.2.val.code.N) :
     (word q).getD (q.1+1 + i) false = decide (i < q.2.val.code.N) := by
-  rw [word,List.append_assoc,← unary_length q.1,skip,
-    getD_append_left false (by rw [unary_length]; omega),unary_bit _ _ h]
+  have le : i < (unary q.2.val.code.N).length := by rw [unary_length]; omega
+  rw [word,List.append_assoc,← unary_length q.1,skip,getD_append_left false le,unary_bit _ _ h]
 
 theorem word_cell (q : Question) (i j : Fin q.2.val.code.N) :
     (word q).getD (q.1+1 + (q.2.val.code.N+1) + (i.val*q.2.val.code.N+j.val)) false =

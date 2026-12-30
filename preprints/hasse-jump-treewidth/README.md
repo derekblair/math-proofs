@@ -1,8 +1,10 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Tranche 88 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 89 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 88 · PARTIAL.** The [182-page paper](paper.pdf) gives [written proofs](#tranche-88) of exact palette discovery for varying grids with a path at a corner and a reduction of simultaneous optimum recovery to tests between consecutive widths. Both general problems remain open here. The [23 new Lean modules](../../lean/docs/hasse-jump.md#tranche-88) are **unverified**. See the [checks](../../VERIFY-196.md#tranche-88-checks). Earlier entries describe their own checkpoints and section numbers.
+**Tranche 89 · PARTIAL.** The [190-page paper](paper.pdf) gives a [general FPT algorithm for both minima and a fixed-palette hardness reduction](#tranche-89). It also handles arbitrary trees on a bounded core. The [ten Lean drafts](../../lean/docs/hasse-jump.md#tranche-89) are **UNVERIFIED**. See the [checks](../../VERIFY-196.md#tranche-89-checks). Earlier entries refer to their own checkpoints and section numbers.
+
+**Historical checkpoint, tranche 88 · PARTIAL.** The 182-page paper gave [written proofs](#tranche-88) of exact palette discovery for varying grids with a path at a corner and a reduction of simultaneous optimum recovery to tests between consecutive widths. Both general problems were open at this checkpoint. The [23 new Lean modules](../../lean/docs/hasse-jump.md#tranche-88) are **unverified**. See the [checks](../../VERIFY-196.md#tranche-88-checks). Earlier entries describe their own checkpoints and section numbers.
 
 A bump is a consecutive comparable pair in a linear extension. A jump is a consecutive incomparable pair. With Hasse treewidth as parameter, the paper gives an FPT algorithm for finding a minimum-jump list and proves W[1]-hardness for counting optimal lists. The distinction holds even when the optimal bumps in the counting construction are uniquely determined.
 
@@ -31,7 +33,7 @@ The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and p
 
 Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
 
-The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-88) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
+The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-89) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
 
 ## Lean statement
 
@@ -68,8 +70,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 88) | `79e9abcc46fc74b60413d558a6c447bcd202a908ca9be3bb8f2a48fae3b5c5ef` |
-| [paper.pdf](paper.pdf) (tranche 88) | `d2a82163472b566c11bd30b7490217e065866974c80385676b215f0acf27cf87` |
+| [paper.tex](paper.tex) (tranche 89) | `a2128997dc13f920311a1679f44ced316ca4038b6e240caaa2d600081d904227` |
+| [paper.pdf](paper.pdf) (tranche 89) | `a5d3b077b89251231abac1c0b432b8e5d7a5e872fdac6564a99cffa94db56cad` |
 
 ## Citation
 
@@ -78,7 +80,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 30 December 2026, tranche 88, math-proofs PR \#196},
+  note = {Preprint, 30 December 2026, tranche 89, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -732,3 +734,17 @@ Corollary 11.155 gives a separate polynomial reduction to orders with no pendant
 **Recovering both optima.** Theorem 11.49 in Section 11.18 reduces simultaneous recovery to deciding whether one more vertex increases the width. Only canonical incidence orders of prefixes of height-at-most-two inputs are needed. Small budgets and two tests on the retained sets remove further cases. The remaining promise asks which of two consecutive widths is correct. For arbitrarily large questions, even the preceding width, number of names, retained count and code size together can agree on opposite answers. The equivalence does not supply a general FPT decision procedure.
 
 The [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-88-replays) test path replacement, support enumeration and the prefix scan. The last completed full Lean audit is [tranche 87](../../VERIFY-196.md#tranche-87-checks).
+
+## Tranche 89
+
+**Deciding consecutive widths.** In §11.19, Theorem 11.50 uses [Korhonen and Lokshtanov, Theorem 1](https://arxiv.org/pdf/2211.07154#page=3). On a height-at-most-two order the union of the strict matrix and its transpose is the entire undirected cover graph. Test it at budget $i$, including the negative branch. This answers every consecutive question in §11.18 without knowing a preceding prefix. Encoding a fixed binary machine, constructing its clock and simulating it in each cost model cost polynomial time in $2^{(i+1)^2}$ plus input size.
+
+The joint algorithm on an arbitrary order of Hasse treewidth $w$ returns a minimum-jump list and a minimum-width tape with $2n+1$ records. Both checks succeed. The written bound is $2^{O((w+1)^2)}(n+1)^{O(1)}$. The sharper joint target $2^{O((w+1)\log(w+2))}(n+1)^{O(1)}$ remains open here. The incidence construction relates it in both directions to exact treewidth decision at the same rate on arbitrary graphs. The earlier list-only algorithm already achieves the sharper rate.
+
+**Trees at the core.** Theorem 11.159 shortens arbitrary attached forests in polynomial time and restores expressions at unchanged palette. For a connected graph with nonempty 2-core of size $c$, it retains at most $6c$ names in the undirected reading or $31c$ in the directed reading. Together with the forest case this gives exact FPT discovery when each component's core size is bounded by a computable function of the optimum. This includes the varying squares of §11.92 with arbitrary trees at every vertex.
+
+**Unrestricted discovery.** Theorem 11.160 adapts [Balabán's reduction for general graphs](https://arxiv.org/abs/2612.33509) to bipartite cover graphs. Opposite guards force groups to arrive together in the expression. Alternating roles put neighbouring item vertices in different positions. At each block boundary every temporary colour is occupied, so no item path can cross it. Recovering the blocks recovers a unary 3-partition. Both readings have minimum palette exactly 151 on yes instances and 152 on no instances. A 152-colour tape can be supplied in either case.
+
+Corollary 11.161 makes unrestricted exact FPT discovery in the optimum equivalent to $\mathrm{P}=\mathrm{NP}$ in the ordinary deterministic bit model. An FPT ratio strictly below $152/151$ would also imply that equality. The lower bound applies to the concrete tree machine by polynomial simulation, hence to any proposal valid for every cost model. No separation of complexity classes is assumed. The earlier fixed-palette questions about generating sparse and signed packets are separate.
+
+**Scope.** These are written arguments. The [draft proof map](../../lean/docs/hasse-jump.md#tranche-89) identifies the machine correctness, construction and extraction hypotheses. The [finite replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-89-replays) cover bounded examples. The most recent completed full Lean audit remains [tranche 87](../../VERIFY-196.md#tranche-87-checks).
