@@ -33,7 +33,7 @@ theorem centers (S : Finset V) :
       ∀ x ∈ S, ∀ y ∉ S, G x y → ∃ z ∈ T, G x z := by
   let M := crossMatrix G S (univ \ S)
   obtain ⟨I,a,ha,sp,ind⟩ := exists_linearIndependent' (ZMod 2) M.col
-  letI : Fintype I := Fintype.ofInjective a ha
+  let : Fintype I := Fintype.ofInjective a ha
   let f := fun i => (a i).val
   have inj : Function.Injective f := fun _ _ e => ha (Subtype.ext e)
   refine ⟨univ.image f,?_,?_⟩

@@ -58,9 +58,9 @@ theorem double_size (u v : V) (ok : t.Valid) :
   | fork l r il ir =>
     rw [double,nodes,nodes,il ok.1,ir ok.2.1,verts,mem_union]
     by_cases a : u ∈ l.verts
-    · simp only [a,ok.2.2 _ a,not_false_eq_true,ite_true,ite_false,true_or]
+    · rw [if_pos (Or.inl a),if_pos a,if_neg (ok.2.2 _ a)]
       omega
-    · simp [a]
+    · rw [if_neg a,or_iff_right a]
       omega
   | paint _ _ _ ih => rw [double,nodes,nodes,ih ok,verts]; omega
   | link _ _ _ ih => rw [double,nodes,nodes,ih ok.1,verts]; omega
