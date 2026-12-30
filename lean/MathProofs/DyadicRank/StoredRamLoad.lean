@@ -41,8 +41,11 @@ theorem stage_spec [Fact q.Prime] (hq : q ≤ 2^b) (ps : Code I) :
   have h := writeList_spec (prepareMinus b q).1 ps (L := L) ⟨m.1,narrow L 0,0⟩
     (by simp only [hm,hz,zero_add,Nat.lt_succ_self]) (hm.trans_lt ht)
   refine ⟨h.1.trans hm,?_,?_⟩
-  · simpa only [hz] using h.2.1
+  · have loaded := h.2.1
+    dsimp only at loaded
+    rw [hz] at loaded
+    exact loaded
   · exact (congrArg₂ Nat.add (congrArg₂ Nat.add hc (prepareMinus_spec hq).2)
-      h.2.2.2).trans (by simp only [zero_add,stageCost,L])
+      h.2.2.2).trans (by simp only [zero_add,stageCost,L]; rfl)
 
 end DyadicRank.StoredRam

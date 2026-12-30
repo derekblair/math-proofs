@@ -20,7 +20,7 @@ theorem allowance_mono (k r d : ℕ) {a b : ℕ} (h : a ≤ b) :
 
 theorem allowance_leaf (k r : ℕ) {a : ℕ} (ha : 0 < a) : 6 ≤ allowance k r 0 a := by
   refine le_trans ?_ (allowance_mono k r 0 ha)
-  simp only [allowance,pow_zero,pow_one,Nat.mul_one,Nat.one_mul,step]
+  simp only [allowance,pow_zero,pow_one,Nat.one_mul,step]
   omega
 
 theorem allowance_step (k r d a : ℕ) :

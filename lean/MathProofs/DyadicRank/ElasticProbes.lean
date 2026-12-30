@@ -22,6 +22,7 @@ theorem meterInsert_eq (s : Store w) (x : Word w) :
     s.meterInsert x = ((s.next,s.insert x),s.insertCost) := by
   simp only [Store.meterInsert,put_probes,(next_spec s).2.2.2,Store.insertCost,
     Store.insert,Store.next,write,Slab.store]
+  rfl
 
 def Store.meterRead (s : Store w) (i : ℕ) : Option (Word w) × ℕ :=
   if i < s.count then

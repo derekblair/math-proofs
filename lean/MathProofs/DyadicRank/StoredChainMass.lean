@@ -22,7 +22,7 @@ theorem branch_weight (w : Inputs V I (j+1)) (a : V) (b : Fin (j+1)) :
       by_cases h : i = k <;> simp only [combine,h,ite_true,ite_false,size] <;> omega
     rw [branch,Fin.cons_succ]
     simp_rw [he]
-    rw [sum_add_distrib,sum_ite_eq,ite_eq_left (mem_univ i)] <;> exact le_rfl
+    rw [sum_add_distrib,sum_ite_eq,ite_eq_left (mem_univ i)]
 
 theorem branch_simple (w : Inputs V I (j+1)) (a : V)
     (hs : ∀ i, SimpleFormula (w i a)) (b : Fin (j+1)) (i : Fin j) :
@@ -46,13 +46,13 @@ theorem rows_spec (j : ℕ) (w : Inputs V I j) (a : V) (hs : ∀ i, SimpleFormul
     change Fin ((j+1)*boxes j+1) at t
     cases t using Fin.cases with
     | zero =>
-      simp only [rows,Fin.cons_zero]
+      simp only [rows]
       exact ⟨hs 0,single_le_sum (f := fun i => (w i a).size+1)
         (fun _ _ => Nat.zero_le _) (mem_univ 0)⟩
     | succ t =>
       let u : Fin (j+1) × Fin (boxes j) := finProdFinEquiv.symm t
       obtain ⟨hc,ht⟩ := ih (branch w u.1) (branch_simple w a hs u.1) u.2
-      simp only [rows,Fin.cons_succ]
+      simp only [rows]
       exact ⟨hc,ht.trans (branch_weight w a u.1)⟩
 
 end DyadicRank.StoredChain

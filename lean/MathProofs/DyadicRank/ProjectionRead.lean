@@ -49,6 +49,7 @@ theorem storedTree_eq (E : Shared.Engine × Shared.Ram.Driver) (B q w α : ℕ)
     have eu := ih a.2 g.2.1 hu
     have ex := storedSlice_eq E B q w α v.mem e.1 (left vs) (right vs) mem g.2.2.1 b hx
     have ey := storedSlice_eq E B q w α v.mem e.2 (right vs) (left vs) mem g.2.2.2 b hy
+    dsimp only [a,e] at el eu ex ey
     simp only [storedTree,openTape,el,eu,ex,ey]
     rfl
 
