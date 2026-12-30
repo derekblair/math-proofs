@@ -87,8 +87,8 @@ def transition (p : Program) (v : View) : View :=
 theorem cells_cons (b : Bool) (l : List Bool) : cells (b :: l) = put b (cells l) := by
   funext i
   cases i with
-  | zero => exact List.getD_cons_zero
-  | succ i => exact List.getD_cons_succ
+  | zero => simp only [cells,put,List.getD_cons_zero]
+  | succ i => simp only [cells,put,List.getD_cons_succ]
 
 theorem cells_tail (l : List Bool) : cells l.tail = fun i => cells l (i+1) := by
   funext i

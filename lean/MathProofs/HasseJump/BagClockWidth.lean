@@ -17,7 +17,7 @@ def unary (i : ℕ) := ((List.range i).map fun _ => true) ++ [false]
 /-- The budget and order size terminated by zeros, followed by the
 row-major strict order matrix. The first bit is under the head. -/
 def word (q : Question) : List Bool :=
-  unary q.1 ++ unary q.2.val.code.N ++ (rowsOf q.2.val.code.lt).flatten
+  (unary q.1 ++ unary q.2.val.code.N) ++ (rowsOf q.2.val.code.lt).flatten
 
 def base (quadratic : Bool) (k : ℕ) := bif quadratic then 2 else k+2
 
