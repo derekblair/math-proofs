@@ -597,6 +597,21 @@ pairs cover 990,145,178,718,070 positions.
 | Two terms, 55,332,090,967,062,470 positions, 6,771 gaps | `057f3d008986fda2f2cc5c7cda6b84e602949479da8f05e209907f4acc872c4e` |
 | First halt, 60,457,512,310,374,422 positions, 72,966 gaps | `3453106e66825f3b62c86537c92f98a49db3eac447feaa8169a494549ec151d8` |
 
+### Probe 22
+
+Job 16 tested the subtraction in sample 5. All 56 slices passed
+in 466.911 seconds. Across the interval
+$[121212235619264987977511857289857,121212235619264989550077284582300)$
+the two sources supplied 191,963,553,096 page pairs, 1,288 further
+vector pairs and 283 further bit pairs. This covers
+1,572,565,427,292,443 new positions.
+
+| Stream | SHA-256 |
+| --- | --- |
+| Probe 22 log | `e324c31f5e73d25e23bf2402107de8b306847b8bf4b8611543a92218c20ee275` |
+| Two terms, 56,904,656,394,354,913 positions, 6,770 gaps | `16767ec16d534ac1265f0f1ebce78e47299350cfefc6bc261455a37c8828637d` |
+| First halt, 62,030,077,737,666,865 positions, 72,965 gaps | `6406cd951366f2c7eede8e54900d1fc2c4a76bde25864587b4f5fd32f266fe56` |
+
 ## Tranche 94 sample 2 divisions
 
 The initial nibbles work was **PARTIAL, UNVERIFIED**. The PR and branch
