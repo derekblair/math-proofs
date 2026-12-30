@@ -69,6 +69,7 @@ The [tranche 82 handoff](../../VERIFY-182.md#tranche-82-handoff) covers 49 new m
 | 543 | [StoredLayerSeq](../MathProofs/DyadicRank/StoredLayerSeq.lean), [StoredLayerGrid](../MathProofs/DyadicRank/StoredLayerGrid.lean) | `Line.seq` reuses one interval. `squareLine`, `gridLine` and `grid_capacity` specialize the passes and space to a batched rectangular product. |
 | 540, 545 | [Linked input](../../preprints/dyadic-rank/check_cut_bank_linked.py), [collision events](../../preprints/dyadic-rank/check_cut_bank_pulses.py) | Finite tests of placement, repeated reads, digit order and signed examples. Section 540 is a written controller. |
 | 544, 546 | [Layers](../../preprints/dyadic-rank/check_cut_bank_layers.py), [grid generation](../../preprints/dyadic-rank/check_cut_bank_grid.py) | Finite tests of shared storage, dual products and an iterative grid supplier from normalized tensor words. Section 544 is a written construction. |
+| 546 | [Joint test](../../preprints/dyadic-rank/check_cut_bank_join.py) | One linked graph, a supplied two-coordinate split and six collision calls. The comparison checks signed values, unscaled derivatives and weighted pins modulo three. |
 
 | Section | Input, workspace and collision shifts | Main statements or scope |
 |---|---|---|
