@@ -1,6 +1,6 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 87 · PARTIAL.** The [new replays](#tranche-87-replays) test the linear palette bound, trace counts and recovery from a single layer of forks. The [Lean proofs](../../../lean/docs/hasse-jump.md#tranche-87) now include the grid obstruction. Unrestricted exact FPT discovery remains open. See the [paper](../../../preprints/hasse-jump-treewidth/paper.pdf) and [verification record](../../../VERIFY-196.md#tranche-87-checks).
+**Tranche 88 · PARTIAL.** The [new finite checks](#tranche-88-replays) test the path splice, exact search with restricted supports, consecutive width decisions and pairs with identical numerical tests. The [paper](../../../preprints/hasse-jump-treewidth/paper.pdf) gives written arguments. The [new Lean drafts](../../../lean/docs/hasse-jump.md#tranche-88) are **unverified**. See the [verification record](../../../VERIFY-196.md#tranche-88-checks).
 
 The [joint audit](JumpStarAudit.lean) uses PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. Follow the [joint plan](check_jump_star.py) for the order of all 29 proofs. [JumpStarUniform](JumpStarUniform.lean) follows `JumpStarResidueCost`. [JumpStarIntrinsic](JumpStarIntrinsic.lean) comes last before the audit. The original research note and earlier verification records below describe their respective stages.
 
@@ -50,7 +50,7 @@ Duplicating each vertex of an old tree or path decomposition in each bag gives w
 
 Kratsch–Kratsch [IPEC 2013](https://doi.org/10.1007/978-3-319-03898-8_20) give parameterized algorithms for jump number including poset width (maximum antichain size, a different parameter). The complete primary text was not available through the routes checked here; we do not quote or attribute a specific open question to it. Jung [Contemporary Mathematics, 1999](https://doi.org/10.1090/conm/224/03187) studies counts of jump-optimal extensions for selected poset classes. Eiben et al. [ESA 2016](https://doi.org/10.4230/LIPIcs.ESA.2016.39) study ordinary linear-extension counting, not minimum jump optimization.
 
-For two levels the feasible selected edges are precisely acyclic/uniquely restricted bipartite matchings. The order-based strategy has important prior results: [Burton et al.](https://arxiv.org/abs/1303.7037) give prior bipartite algorithms; [Chaudhary, Sau and Zehavi](https://arxiv.org/abs/2508.12004) give an algorithm on general graphs; [Philip and Vågset, SoCG 2026, §5 and Table 1](https://arxiv.org/html/2603.05406v2#S5) explicitly give **both** the corresponding $2^{O(t\log(t+2))}$ upper and ETH lower for bipartite acyclic matching, even a bounded-degree lower. The bipartite complexity classification here is not new. Their problem permits at most one matching edge incident to a vertex, whereas arbitrary-height jump paths can select one in and one out. Our simple [six-cycle reduction](JUMP-ETH-LOWER.md) supplies a separate proof of that already-known ETH lower, so this draft's general-height exponent is conditionally optimal as well. We do not infer a faster algorithm for general nonbipartite uniquely restricted matching.
+For two levels the feasible selected edges are precisely acyclic/uniquely restricted bipartite matchings. The order-based strategy has important prior results: [Burton et al.](https://arxiv.org/abs/1303.7037) give prior bipartite algorithms; [Chaudhary, Sau and Zehavi](https://arxiv.org/abs/2508.12004) give an algorithm on general graphs; [Philip and Vågset, SoCG 2026, `5 and Table 1](https://arxiv.org/html/2603.05406v2#S5) explicitly give **both** the corresponding $2^{O(t\log(t+2))}$ upper and ETH lower for bipartite acyclic matching, even a bounded-degree lower. The bipartite complexity classification here is not new. Their problem permits at most one matching edge incident to a vertex, whereas arbitrary-height jump paths can select one in and one out. Our simple [six-cycle reduction](JUMP-ETH-LOWER.md) supplies a separate proof of that already-known ETH lower, so this draft's general-height exponent is conditionally optimal as well. We do not infer a faster algorithm for general nonbipartite uniquely restricted matching.
 
 The distinct contributions in this draft are the explicit jump algorithm for general posets (including nonnegative binary weights), and the counting contrast via a parsimonious two-level lift. Indexed searches included jump number, Hasse/treewidth and optimal-extension counting, and found the cited 2026 overlap. A separate attempt to use live Google did not return inspectable results; no firstness is asserted. The counting-hardness direction is now Lean-verified end to end in the project library (Section 8); no theorem about the running time of the algorithm is.
 
@@ -1271,3 +1271,42 @@ The script computes binary cut ranks independently, groups sides by their specif
 [The layer replay](jump_grid_layers_replay.py) enumerates all 627 ordered full binary shapes through eight leaves, counting the empty case. It inserts empty operands on both sides and checks that the depths of forks with two nonempty children are unchanged. For each $r=0,1,2,3$ it checks every depth residue modulo $r+1$. Reconstruction starts with the marked supports, singletons and the empty set. Each round adds all pairwise unions.
 
 All 6,270 phase choices recovered the full support family within $r$ rounds. There were 56 empty selections. In 3,955 cases the last round was necessary for this construction. The replay also checks ranks on paths. On perfect binary trees with the two halves joined by a matching, the chosen phase has maximum rank two and the peak rank equals $2^{r+1}$ for $1\le r\le7$. This attains the [rank factor](../../../lean/MathProofs/HasseJump/ExpressionCoreGridLayerRank.lean) $2^r$ in those tests. The tests supply the selected supports. Finding suitable hints in FPT time on every residual input remains open.
+
+## Tranche 88 replays
+
+Run in this directory with Python assertions enabled. The first two scripts test the two readings of the cover matrix. The last two concern the undirected width of height-at-most-two orders. See [Sections 11.18 and 11.90–11.91](../../../preprints/hasse-jump-treewidth/paper.pdf), the [draft proof map](../../../lean/docs/hasse-jump.md#tranche-88) and the [verification record](../../../VERIFY-196.md#tranche-88-checks).
+
+```bash
+set -e
+python3 -B jump_pendant_replay.py
+python3 -B jump_pendant_directory_replay.py
+python3 -B jump_growth_replay.py
+python3 -B jump_growth_twins_replay.py
+```
+
+### Replacing a path and finding its supports
+
+[Path substitution](jump_pendant_replay.py) interprets the postorder tape and records the last link touching any of the first four edges. It checks that one of positions 1 and 4 is untouched, replaces leaves with empty terms, builds the suffix and checks the new graph and the converse restriction. Every touched edge and every available untouched vertex outside the attachment are tried.
+
+- Full partition searches give 98 minimum-palette controls on paths and the eight-cycle. The 800 path and cycle-based tapes cover all seven possible nonempty link footprints, including 400 tapes with the last link duplicated. Eight grid sweeps exercise links strictly inside the tape. The sweep palettes are upper bounds.
+- A total of 5,832 splices preserve the tested palette. In 1,728 the untouched vertex survives the cut. In 4,104 it is removed and its colour is reused. The test checks 349,266 subterm supports. Each nonsingleton meets the added names in a suffix.
+- In a separate test, 128 runs restore 32 tips each, taking a new five-vertex stem each time. For the particular instruction sequence used here, a replacement of $r$ vertices including the new tip adds $5r-3$ instructions. All 4,096 steps obey the bound of 22 and preserve the required arcs.
+
+[Support search](jump_pendant_directory_replay.py) tests every permutation and prefix through seven vertices. For a prefix of length $u$ on $n$ names, the admissible count is $(u+1)2^{n-u}+\max(0,u-1)$. The second term includes singletons absent from the prefixes. The replay checks 5,508,701 support choices and constructs 873 directories through five vertices, 514 strictly smaller than the power set.
+
+On six- and seven-vertex paths the script uses allowance 32, sufficient to keep five free names. It checks 576 tapes and compares the restricted and full partition minima 294 times, including 65 comparisons with a proper restriction. On 140 shuffled squares of sides 3, 4, 6, 12 and 18 it checks greedy leaf order and 1,580 suffix projections. These grid tests avoid materializing the free power set. Finally, 384 runs restore two to four arms sharing one vertex in all possible orders. They check 1,416 steps and 229,902 supports for the arm currently restored. Successive shortening preserves the palette without requiring simultaneous suffix conditions.
+
+### Distinguishing consecutive widths
+
+[Prefix scan](jump_growth_replay.py) compares source width with incidence width using explicit incidence matrices. It tries all 12,589 labelled orders of height at most two through six vertices and additional complete bipartite examples. It also substitutes the scan in the earlier completion and recovery procedure on 243 small orders and three larger examples. The latter tests include 21 exact tapes with 201 records. The code sizes count the encoded questions, excluding the existential witnesses. They are not running times.
+
+| Inputs | Questions before screening | Negative replies | Repeated ticks after blocking | Total question code size |
+|---|---:|---:|---:|---:|
+| All through six | 590,609 | 1,200 | 123,738 | 2,126,255,204 |
+| Complete bipartite examples | 582 | 128 | 11 | 7,030,706 |
+| Inside recovery | 3,830 | 338 | 280 | 22,795,025,100 |
+| Total | 595,021 | 1,666 | 124,029 | 24,928,311,010 |
+
+[Questions with matching numerical data](jump_growth_twins_replay.py) implements the construction on page 49. Start with $K_{i,m}$ or delete a single edge before exposing the last vertex. The two final graphs have the same $s=i+m+1$ names and $e=im+i$ edges. The lifted questions have equal code size, $N=s+s^2$ and $a_i=s+2e$, yet their widths are $i$ and $i+1$. The explicit test uses $3\le i\le5$ and $i+2\le m\le i+4$. It checks 36 widths, the omission rule and all 6,714 clique deletions across nine pairs. These small examples test equality of the data. The excluded control $i=2,m=4$ has 12 separating cuts in the rejecting graph, since the endpoint missing an edge has just one neighbour in the source.
+
+For large sizes the script checks only the arithmetic. It compares the division test with direct power comparison on 1,350 pairs, including both sides of the strict alphabet threshold. Of these, 547 require the external question and 128 are screened only by the power comparison. All 486 sampled pairs in the guaranteed range $i\ge2K+6$, $a_i+2>(i+6)^{K+3}$ require the external question. No large matrices or guarded reports are built in this test. The examples separate the two answers at equal numerical data. They give no computational lower bound for deciding from the incidence matrix.

@@ -585,6 +585,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
   **[PARTIAL, tranche 87]** For both Hasse palettes, [grids with a path at a corner](lean/MathProofs/HasseJump/ExpressionCoreGridObstruction.lean) can force a hard support in every presentation. [One phase of forks](lean/MathProofs/HasseJump/ExpressionCoreGridSparse.lean) suffices for exact FPT discovery given a hint generator. Even that phase can require [arbitrarily long hints](lean/MathProofs/HasseJump/ExpressionCoreGridLong.lean). [Polynomial synthesis](lean/MathProofs/HasseJump/ExpressionCoreGridExactParts.lean) holds under local bounds on palettes and two-step neighbourhoods. See the [proof map](lean/docs/hasse-jump.md#tranche-87) and [remaining gaps](VERIFY-196.md#tranche-87).
 
+  **[PARTIAL, tranche 88, Lean unverified]** The [written arguments](preprints/hasse-jump-treewidth/README.md#tranche-88) preserve the palette on shortening a pendant path to four edges. They give exact FPT discovery for [varying squares with a corner path](lean/MathProofs/HasseJump/ExpressionPendantGrid.lean) in both readings. [Simultaneous optimum recovery](lean/MathProofs/HasseJump/BagGrowthJoint.lean) reduces to distinguishing consecutive widths on a restricted family of incidence orders. Both general problems remain open. See the [draft proof map](lean/docs/hasse-jump.md#tranche-88) and [checks](VERIFY-196.md#tranche-88-checks).
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.

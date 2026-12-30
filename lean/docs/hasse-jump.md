@@ -2,7 +2,7 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 87 · PARTIAL.** The [grid obstruction](#tranche-87) now holds in Lean for both readings. Exact discovery reduces to generating hints on one layer of an optimum. Fixed grid sizes and a larger family admit polynomial synthesis. Unrestricted exact FPT discovery and unconditional simultaneous minimum-width recovery remain open. See the [verification record](../../VERIFY-196.md#tranche-87). Earlier entries describe their respective checkpoints.
+**Tranche 88 · PARTIAL.** The [new proof map](#tranche-88) covers shortening pendant paths, exact minimum-palette discovery for varying squares with a corner path and a reduction of simultaneous optimum recovery to consecutive widths. These are written results with **unverified Lean drafts**. The [last full kernel replay](../../VERIFY-196.md#tranche-87-checks) predates the additions. Both general algorithms remain open. Earlier entries describe their own checkpoints.
 
 ```lean
 import MathProofs.HasseJump
@@ -366,7 +366,7 @@ Each of m sets specifies at most one column in each of q rows. The input is a ta
 | [ThinExpression](../MathProofs/HasseJump/ThinExpression.lean) | `expression_spec` accepts any injective arc numbering and duplicate-free vertex enumeration. `reduction` takes both from finite types and combines the objective, height, width and expression statements. `card_palette` counts 8q+7 labels including the dead colour. |
 | [ThinBounds](../MathProofs/HasseJump/ThinBounds.lean) | `vertex_bound` and `query_bound` give N+1 ≤ 7s⁴ and N+L+1 ≤ 98s⁸ for s = q+m+1. `factor_bound` applies the previous maximum operation three times. `one_call` assumes polynomial overhead and charges a call to a solver with a small factor, allowing any parameter through 8q+7. |
 
-The paper uses the thin Hitting Set source lower bound in [Bonamy et al., §6, Theorem 16](https://arxiv.org/pdf/1707.01470). The direct construction keeps the separator marks of Lemma 17 and enforces intervals with the witness pairs above. Formal machine costs for encoding the source, preparing and reading this query, and the derivation of source hardness from ETH remain open. The reduction supplies an expression for the constructed graph. It gives no algorithm to find one for an arbitrary graph.
+The paper uses the thin Hitting Set source lower bound in [Bonamy et al., `6, Theorem 16](https://arxiv.org/pdf/1707.01470). The direct construction keeps the separator marks of Lemma 17 and enforces intervals with the witness pairs above. Formal machine costs for encoding the source, preparing and reading this query, and the derivation of source hardness from ETH remain open. The reduction supplies an expression for the constructed graph. It gives no algorithm to find one for an arbitrary graph.
 
 ## Tranche 29 drafts
 
@@ -1976,3 +1976,50 @@ Section 11.88 counts only forks whose two children are nonempty. A phase fixes t
 | [LayerRank](../MathProofs/HasseJump/ExpressionCoreGridLayerRank.lean), [Long](../MathProofs/HasseJump/ExpressionCoreGridLong.lean) | `subadditive` and `layers_low` propagate rank at most $u\ge1$ on a phase to rank at most $2^r u$ everywhere. `high_mark` forces a high rank in each phase of a large enough grid. For every fixed $e,\ell,b,r,L$, `long_required` gives arbitrarily large residual inputs forcing a hint on more than $L$ names in both readings. The grid size depends on these constants. |
 
 The lower bounds leave open FPT generators using traces of unbounded length. See the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-87-replays) and [verification record](../../VERIFY-196.md#tranche-87-checks).
+
+## Tranche 88
+
+**UNVERIFIED.** This is a map of source statements and their intended arguments. The [full audit](../HasseJumpAudit.lean) queues 175 new pairs of `#check` and `#print axioms`, two examples and one executable test. No new module or audit was built. See the [checks](../../VERIFY-196.md#tranche-88-checks) and [finite replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-88-replays).
+
+### Pendant paths and minimum palettes
+
+Sections 11.90–11.91 of the [paper](../../preprints/hasse-jump-treewidth/paper.pdf) use `HasseJump.Clique.Search.Pendant`. The path starts at the attachment vertex $v_0$. The four retained edges end at $v_4$. Every later vertex is in the set `Ray.more`. Only $v_0$ can have neighbours outside the path.
+
+| Module | Statement and role |
+|---|---|
+| [ExpressionPendantChoice](../MathProofs/HasseJump/ExpressionPendantChoice.lean) | `choose` finds a hit edge and a vertex untouched by the link. Its proof tests positions 1 and 4. |
+| [ExpressionPendantCut](../MathProofs/HasseJump/ExpressionPendantCut.lean) | `without` replaces leaves by empty terms. `kept_fits` retains the same future links. `combine` checks a fork including its cross edges. |
+| [ExpressionPendantContext](../MathProofs/HasseJump/ExpressionPendantContext.lean) | `Strip.Ready` and `Strip.Grown` carry the hypotheses and output through a context. `Ready.left` keeps the stem together. `Grown.forkLeft` restores a sibling. |
+| [ExpressionPendantSite](../MathProofs/HasseJump/ExpressionPendantSite.lean) | `Strip.locate` extracts two usable colours when the current link hits the stem, including a repeated link. |
+| [ExpressionPendantGrow](../MathProofs/HasseJump/ExpressionPendantGrow.lean) | `Strip.grow` descends to the last relevant link, assuming a local repair. `Strip.normalize` transfers a presentation to a guided one. |
+| [ExpressionPendantSocket](../MathProofs/HasseJump/ExpressionPendantSocket.lean) | `Strip.splice` plugs a two-colour output into the term just below that link. The untouched vertex itself can disappear in the replacement. |
+| [ExpressionPendantGuide](../MathProofs/HasseJump/ExpressionPendantGuide.lean) | `ListedTail` restricts nonsingletons to prefixes on selected names. `listed`, `directory_time` and `tapes` cover enumeration, cost and synthesis under `Promise`. |
+| [ExpressionPendantPeel](../MathProofs/HasseJump/ExpressionPendantPeel.lean) | `extras` lists names beyond the fourth edge from the free tip back. `peel` identifies this prefix in the greedy order under arbitrary grid numbering. |
+| [ExpressionPendantMixed](../MathProofs/HasseJump/ExpressionPendantMixed.lean) | `candidate_spec` preserves the previous upper bound on every input. `mixed_exact` permits different surviving component quotients to satisfy different sufficient conditions. |
+| [ExpressionPendantPiece](../MathProofs/HasseJump/ExpressionPendantPiece.lean) | `third` and `extend` add one directed edge with a spare colour and retire the old tip. |
+| [ExpressionPendantSuffix](../MathProofs/HasseJump/ExpressionPendantSuffix.lean) | `suffix_guided` and `suffix_piece` build the suffix in either reading with one distinguished vertex. |
+| [ExpressionPendantRay](../MathProofs/HasseJump/ExpressionPendantRay.lean) | `Ray` records the precise neighbourhoods. `Ray.strip` supplies the context hypotheses on a numbered order. |
+| [ExpressionPendantExact](../MathProofs/HasseJump/ExpressionPendantExact.lean) | `Ray.repair` and `Ray.guided` supply an optimum meeting the support constraint. `short_core` outputs a tape and a leaf order under `ShortCore`. |
+| [ExpressionPendantGrid](../MathProofs/HasseJump/ExpressionPendantGrid.lean) | `grid_exact` applies the guide to `Corners`. `no_directory` excludes FPT writing of all low-rank sides on that same family on the tree machine. |
+| [ExpressionPendantKernel](../MathProofs/HasseJump/ExpressionPendantKernel.lean) | `Ray.room` excludes two colours on the stem. `Ray.shorten` preserves feasibility at every palette on a partial support. `Shortens.preserves` and `kernel_iff` allow successive rays still present there. |
+
+The two uses of the splice have different scope. The structural iteration keeps the original cover matrix and makes no assertion about simultaneous suffix constraints. Corollary 11.155 separately explains how to renumber, delete a single tip and undo arbitrary successive deletions in ordinary polynomial time. That implementation is written only.
+
+The costed search tries all prefixes of the deterministic leaf order. It needs one prefix leaving at most $36k^2+4$ names and one optimum satisfying `ListedTail`, where $k$ denotes the minimum palette. The source of the bound on the squares is $h\le k$ for side $6h$, $h\ge3$. Neither the attachment, the side, the path length nor $k$ is an input. Tape length need not be minimum. Discovery without a promise remains open.
+
+### Consecutive width questions
+
+Section 11.18 uses `HasseJump.Frontier.Exact.Incidence.Coded.Growth`. A question carries only a budget $i$ and the canonical incidence order $Z$ for the next prefix. An existential witness specifies that $i$ is the preceding width floored at two. Unexposed names stay in the underlying graph as isolates.
+
+| Module | Statement and role |
+|---|---|
+| [BagGrowthPrefix](../MathProofs/HasseJump/BagGrowthPrefix.lean) | `star` enlarges bags by one name. `initial_score`, `monotone_score`, `step_bound` and `full_iff` connect the floored widths to the original threshold. |
+| [BagGrowthScan](../MathProofs/HasseJump/BagGrowthScan.lean) | `Input` and `Cursor` encode the promise and invariant. `scan_spec` and `correct` permit repeated questions when a step would exceed the trial budget. |
+| [BagGrowthTime](../MathProofs/HasseJump/BagGrowthTime.lean) | `pts_probe`, `pts_commit`, `tick_time` and `visited` bound a step, including its argument and answer. |
+| [BagGrowthFold](../MathProofs/HasseJump/BagGrowthFold.lean) | `scan_time` and `check_time` charge all steps in the strict fold. |
+| [BagGrowthProjection](../MathProofs/HasseJump/BagGrowthProjection.lean) | `comparison_time` charges a feasible report at actual width at most $i+1$. `problem_of_time` converts the bound to FPT in $i$. |
+| [BagGrowthTail](../MathProofs/HasseJump/BagGrowthTail.lean) | `covered_fpt` only requires the easy tests on positive questions. `hard_bounds` and `consecutive` describe the remaining promise `tail K`. |
+| [BagGrowthQueries](../MathProofs/HasseJump/BagGrowthQueries.lean) | `requests` returns zero or one question. `extend_time`, `of_tail` and `to_tail` implement the restriction without requiring any off-promise behavior. |
+| [BagGrowthJoint](../MathProofs/HasseJump/BagGrowthJoint.lean) | `decideAll` also handles budgets below two. `decision_iff` and `joint_iff` relate the restricted question to height-at-most-two decision and simultaneous optimum recovery. |
+
+For any fixed $K$, the unresolved cases satisfy $i\ge K+3$, $a_i+2>(i+6)^{K+3}$ and $(a_i+2)^{i+1}>(|Z|+2)^{K+3}$, where $a_i$ is the largest inseparable retained set on $Z$. The new width is $i$ or $i+1$. The matching numerical examples on page 49 are written only. No general FPT solver for `tail K` is supplied.

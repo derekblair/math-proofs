@@ -67,7 +67,7 @@ def highest(tape, chain):
     assert len(touched) == 1 or (len(touched) == 2 and max(touched) == min(touched)+1)
     a, b = tape[at][1:]
     dormant = [z for z in chain[1:] if colours[z] not in (a, b)]
-    assert dormant
+    assert chain[1] in dormant or chain[4] in dormant
     return at, colours, touched, dormant
 
 
@@ -103,7 +103,7 @@ def exercise(tape, chain, n, k, arcs, directed, lengths, stats):
             # a singleton or a suffix of the new names in path order.
             for support in supports(new):
                 added = support.intersection(extra)
-                assert len(added) <= 1 or added == set(range(min(added), size))
+                assert len(support) <= 1 or not added or added == set(range(min(added), size))
                 stats['supports'] += 1
             stats['extensions'] += 1
             stats['retained dormant vertex'] += z not in drop
@@ -193,6 +193,43 @@ def grids(directed):
     return stats
 
 
+def successive(directed):
+    """Undo one deletion at a time, moving the five-vertex stem each time."""
+    counts = Counter()
+    for first in range(4):
+        for bits in product((False, True), repeat=4):
+            core, edges = cycle()
+            chain = [0, 8, 9, 10, 11]
+            arcs = edges | path(chain, bits)
+            tape = arrange(core, chain, arcs, first, False)
+            initial = len(tape)
+            for j in range(32):
+                new = 12+j
+                stem = chain[-5:]
+                at, colours, hits, dormant = highest(tape, stem)
+                i = min(hits)
+                z = next(x for x in (stem[1], stem[4]) if x in dormant)
+                live, dead = colours[stem[i+1]], colours[z]
+                spare = min(set(range(4))-{live, dead})
+                removed = set(stem[i+1:])
+                kept = [(0, a, 0) if op == 1 and b in removed else (op, a, b)
+                        for op, a, b in tape[:at]]
+                chain.append(new)
+                arcs.update(path(chain[-2:], [bits[j % 4] != bool(j % 3)]))
+                segment = [new]+stem[:i:-1]
+                graft = arm(segment, arcs, live, dead, spare)
+                result = kept+graft+[FORK]+tape[at:]
+                increase = len(result)-len(tape)
+                assert increase == 5*len(segment)-3 <= 22
+                assert len(result) <= initial+22*(j+1)
+                read(result, new+1, 4, directed, target(arcs, directed))
+                counts['steps'] += 1
+                counts['inserted instructions'] += increase
+                tape = result
+            counts['runs'] += 1
+    return counts
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Enable assertions for this replay')
@@ -202,3 +239,4 @@ if __name__ == '__main__':
         for use_cycle in (False, True):
             print('cycle core', use_cycle, dict(sorted(controls(d, use_cycle).items())))
         print('grids', dict(sorted(grids(d).items())))
+        print('successive', dict(sorted(successive(d).items())))
