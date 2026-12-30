@@ -2,12 +2,13 @@
 
 [Paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf) · [Verification and remaining obligations](../../../VERIFY-187.md)
 
-**Written theorem.** There is a deterministic exact algorithm for counting the
-linear extensions of an explicit n-element finite poset in time
-f(k) n^O(1), for k the vertex-cover number of its undirected Hasse graph.
-The parameter is the number of vertices covering all **cover relations**,
-not the vertex-cover number of the usually denser comparability graph.
-The result therefore also applies to the comparability graph parameter.
+**Verified in Lean.** Two deterministic binary-stack machines count
+the linear extensions of an $n$-element poset within $C(k)(L+1)^4$
+transitions. Here $L=n^2+n+1$ is the input length, $C$ is primitive
+recursive and $k$ bounds the minimum number of vertices meeting all
+**cover relations**. The machine reads the comparison matrix with a
+unary header. It receives neither a cover nor $k$. A vertex cover of
+the comparability graph also covers the Hasse graph.
 
 [Eiben, Ganian, Kangas and Ordyniak, ESA 2016 §5](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESA.2016.39)
 explicitly asked about both parameters. Their negative result for the
@@ -16,8 +17,8 @@ The proof below uses exact coefficient recurrences from
 [Casale's Class-Oriented Method of Moments](https://www.doc.ic.ac.uk/~gcasale/content/comom-WM-CS-2008-04.pdf)
 and establishes the generic nonsingularity needed to turn them into
 an unconditional algorithm by interpolation. A second proof uses
-hypergeometric contiguity. The full complexity theorem is written
-mathematics, not wholly verified in Lean; no priority claim is made.
+hypergeometric contiguity. The [machine proof](#formalization-status)
+uses the coefficient recurrence. We make no priority claim.
 
 ## 1. Fix a Hasse vertex cover and its order
 
@@ -197,24 +198,28 @@ The stage and integer bounds below describe its algebraic evaluation.
 The independent analytic proof/replay is included as a cross-check,
 not a dependency of this elementary recurrence proof.
 
-The result answers the stated parameterized algorithm question at
-the level of a written theorem. The [proposed machine](HasseCoreDispatch.lean) and [transition bound](HasseDispatchTime.lean)
-await Lean verification. No new theorem is asserted for bounded Hasse treewidth
-alone. Live Google was not accessible; the primary paper and
-indexed related work were examined, so no literature priority is
-claimed.
+The [adaptive machine](HasseCoreDispatch.lean) and its
+[transition bound](HasseDispatchTime.lean) answer the parameterized
+counting question. The result assumes a bound on the Hasse vertex-cover
+number. It leaves bounded Hasse treewidth alone untreated.
 
 ## Formalization status
 
-**Tranche 96 is PARTIAL.** The [empty-input proof](#the-empty-input-from-header-to-halt)
-joins the header, all 49 sample calls, reconstruction and readout.
-The paired program returns one after exactly
-54,806,021,878,359,603,266,699,481,585,837,885 steps. The
-[scoped checks](../../../VERIFY-187.md#scoped-lean-checks) cover
-the trace with arbitrary unused branch code and the specialization
-to the paired executable definitions. The full machine proof remains
-**UNVERIFIED**. A physical replay of every individual step through
-halt remains open.
+**Machine theorem VERIFIED. Physical replay PARTIAL.** The
+[tranche 96 checks](../../../VERIFY-187.md#all-input-machine-checks)
+cover three overlapping sets of imports.
+
+| Scope | What Lean checks |
+| --- | --- |
+| 265 modules, 12 target types | [The common bound](HasseCommonTime.lean) and the original and finite-alphabet counting statements for binary stacks. |
+| 322 modules, 742 named proofs | [The paired trace](HasseDispatchPaired.lean) with its actual imports, including the all-input solver, the two controllers and the exact empty-input execution. |
+| 283 modules, 685 named proofs | [The difference in halt times](HasseProperClock.lean) and [sharpness of degree four](HasseMachineDegree.lean) for each fixed machine. |
+
+The [empty-input proof](#the-empty-input-from-header-to-halt) joins
+the header, all 49 sample calls, reconstruction and readout. The paired
+program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
+steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
+also verifies the trace with arbitrary unused branch code.
 
 Native checks cover **73,620,455,977,290,025** distinct positions on empty input.
 The 72,958 [remaining gaps](#individual-coverage-through-probe-31) include
@@ -222,11 +227,10 @@ The 72,958 [remaining gaps](#individual-coverage-through-probe-31) include
 order without adding observations. The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
 was rebuilt on bakkie.
 
-The [common bound](HasseCommonTime.lean) relates both named machines
-to the executable count in the proposed formalization. The coordinator
-reported **VERIFIED PARTIAL** on bakkie at `9b4c7b7c517d`. That receipt
-precedes tranches 89 through 95. The [one-edge clock proofs](HasseEdgeExact.lean)
-still require large kernel reductions for the [positive bit sum](#positive-bit-counts).
+The [exact one-edge clocks](HasseEdgeExact.lean) still require large
+kernel reductions for the [positive bit sum](#positive-bit-counts).
+The one-edge lower bound used for sharpness avoids those reductions.
+Historical tranche notes describe verification at the time of each run.
 
 - `HasseGapReconstruction.lean` proves that assembled allowed gap lists are
   full linear extensions, the block recovery and prefix-slot reconstruction
@@ -400,19 +404,19 @@ and one; a bound by the cover bound alone is impossible, because the pair width
 grows with the number of labels (`pwidth_unbounded`). [HassePointReader](HassePointReader.lean)
 reads the grid's membership bits in a round and leaves the retained grid points and
 their number on stacks; they are distinct, positive and enumerate the evaluator's
-grid, and their number and the reader's cost are bounded. The proposed
+grid, and their number and the reader's cost are bounded. The
 point evaluation includes the [recursive solver](HasseLocalLevels.lean)
 and [array solves](HasseOperandPlan.lean).
 [HasseUniform](HasseUniform.lean)
 supplies input and output handling. [HasseBitAddress](HasseBitAddress.lean)
 states the body specification `Stack.Computes` and proves it suffices
 for the original machine theorem with a primitive-recursive multiplier.
-The proposed stack implementation and its overall transition bound
-await [verification](../../../VERIFY-187.md).
+The stack implementation and its transition bound passed the
+[headline checks](../../../VERIFY-187.md#all-input-machine-checks).
 
-### Positive frames in the proposed stack implementation
+### Positive frames in the stack implementation
 
-**PARTIAL, UNVERIFIED.** The proposed [paired traversal](HasseRecordBuild.lean)
+The [paired traversal](HasseRecordBuild.lean)
 counts the system order and visits each entry. The two Cramer tables
 share the same [column order](HasseColumnIndex.lean) and [row order](HasseRowIndex.lean).
 The [index readers](HasseReadIndices.lean) recover offsets, slots and row
@@ -429,12 +433,12 @@ increments. [scaledWord](HasseScaledRow.lean) starts with the [population
 sum](HasseRowDot.lean) over the previous level. A convolution row adds
 the level-scaled contribution of one [old cell](HasseCellOperand.lean).
 A population row multiplies by the [signed target difference](HassePopulationWord.lean).
-The proposed [traces](HasseIndexedCell.lean) return one word and restore
+The [traces](HasseIndexedCell.lean) return one word and restore
 the parked frame. Both [ordinary](HasseOrdinaryTime.lean) and
 [right-side](HasseScaledTime.lean) budgets are quadratic in word width
 with a parameter-dependent factor.
 
-[HassePairedRun](HassePairedRun.lean) gives the following candidate bounds for
+[HassePairedRun](HassePairedRun.lean) gives the following bounds for
 $n$ labels. Each row allows its own primitive-recursive factor in the cover
 bound $k$.
 
@@ -450,23 +454,23 @@ The [two-slot recurrence](HasseEmptyTime.lean) takes $n$ steps on words
 of width $W\le C(k)(n+1)^3$. Charging $4096W^2(n+1)$ covers this branch
 at the same degree as the recursive one. There are at most $C(k)(n+1)$
 retained records. With $a$ records, one inner pass of [interpolation](HasseLagrangeTime.lean)
-scans $O(aW)$ bits and does $O(W^2)$ arithmetic work. The proposed total
+scans $O(aW)$ bits and does $O(W^2)$ arithmetic work. The total
 is at most $2^{12}(a+1)^2(W+1)(W+a+1)$.
 
 [HasseSweepStage](HasseSweepStage.lean) adds the sweep and interpolation
-costs in label count. The earlier candidate `countingTime_four` converts
+costs in label count. The proof `countingTime_four` converts
 this sum to input length before passing it to a generic controller.
 
 ### From the header to halt
 
-**Tranche 33 is PARTIAL, UNVERIFIED.** In `HasseCounting.Stack.SampleSweep`,
+In `HasseCounting.Stack.SampleSweep`,
 [pairedMachine](HassePairedController.lean) fixes the controller, grid
 builder, paired solver and interpolation. The program takes only the
 encoded comparison matrix with its header. It weights each surviving
 core order by the census factorials, sums the contributions, clears the
 work stacks and returns the binary count.
 
-[pairedTrace_bounds](HassePairedTime.lean) gives a direct candidate proof
+[pairedTrace_bounds](HassePairedTime.lean) gives a direct proof
 in label count for the full run. The cover scan and factorials each cost
 at most $C(k)(n+1)^5$. The number of order trials is at most $(2k)^{2k}$
 with $0^0=1$. The budget outside the order loop, including [header,
@@ -475,15 +479,14 @@ Thus the full budget fits $C(k)(n+1)^8$ after increasing the factor.
 
 At $L=n^2+n+1$ input bits, $(n+1)^8\le 4L^4$ gives `pairedMachine_raw`.
 Using $(n+1)^8\le 2(L+1)^4$ instead gives `pairedCountingTime : BooleanTime 4`
-for the same machine. The [verification record](../../../VERIFY-187.md#tranche-33-full-machine-trace)
-lists the [polynomial checks](check-time-bounds.py), pending [Lean simulations](../../../lean/HasseCoverChecks.lean)
-and [full audit procedure](check-machine.py).
+for the same machine. The [verification record](../../../VERIFY-187.md#all-input-machine-checks)
+lists the three build scopes and the checks used for each.
 
 ### When the core determines the coefficient
 
-**Tranche 51 is PARTIAL, UNVERIFIED.** The original grid controller
-would allocate $8\cdot 66283^3$ unary width cells even for the one-bit
-input encoding the empty poset. The proposed [adaptiveMachine](HasseCoreDispatch.lean)
+The original grid controller
+allocates $8\cdot 66283^3$ unary width cells even for the one-bit
+input encoding the empty poset. The [adaptiveMachine](HasseCoreDispatch.lean)
 uses the core length $h$ from the greedy scan and the label count $n$
 from the input header. Neither a cover nor its size is supplied.
 
@@ -502,7 +505,7 @@ from the input header. Neither a cover nor its size is supplied.
 
 Both shortcuts write one at width $n^2+2$. All three paths share the
 factorials, addition, cleanup and binary output. Put $L=n^2+n+1$.
-The proposed budgets through halt are $285(n+1)L^2$ for an empty core
+The budgets through halt are $285(n+1)L^2$ for an empty core
 and [$(51+238(2k)^{2k})L^3$ for a full core](HasseFullTime.lean).
 In the second estimate $n=h\le 2k$ pays for all $n^n$ trials, including
 those rejected by the order filter. The [uniform estimate](HasseDispatchTime.lean)
@@ -516,11 +519,11 @@ For a fixed order, the [convolution evaluator](HasseConvolutionReplay.lean)
 either ends the current slot or places one letter and decrements its
 population. It needs no division by a determinant. This makes it possible
 to evaluate even the points that the recursive solver must skip. The
-proposed proofs compare both evaluators on every retained point and
+proofs compare both evaluators on every retained point and
 recover the same constant term from any $n+1$ of those points. The
 [stack comparison](HasseInterpolationReplay.lean) covers the sample
 numerators, their order on the record stack and the interpolation word.
-Only the production code has a proposed FPT time bound.
+The FPT time bound applies to the production code.
 
 The [Python interpreter](check_flow.py) checks all 243 labelled posets
 through four labels with the [record tests](check-system-records.py).
@@ -556,7 +559,7 @@ the number of cuts. The checker never measures a skipped duration.
 
 ### Comparing the full runs without a schedule
 
-For $0<h<n$, the [proposed comparison](HasseProperClock.lean) starts from
+For $0<h<n$, the [comparison](HasseProperClock.lean) starts from
 the input alone. Let $q$ be the number of compatible permutations of the
 greedy core. For every word $y$ and fuel supply $b$, the original machine
 accepts exactly when $y$ is the binary count and $b\ge t$. The adaptive
@@ -588,7 +591,7 @@ counts the record reads at their actual indices, the diagonal drops,
 the sign passes in the division and the cleanup. There are $a(a-1)$
 weight multiplications and $a$ more pair multiplications for the terms.
 At width $W=8(\mathrm{scale}(h)(n+1))^3$ each takes at least $4W^2$
-transitions. Since $a\ge n+1$ and $L\le(n+1)^2$, the proposed
+transitions. Since $a\ge n+1$ and $L\le(n+1)^2$, the
 [lower bound](HasseInputClock.lean) for each full call is
 $256\,\mathrm{scale}(h)^6 L^4$. It applies to this implementation.
 The [cost audit](check-time-bounds.py) follows the seven local factors
@@ -598,7 +601,7 @@ Thus $t>q\cdot256\,\mathrm{scale}(h)^6 L^4\ge(L+1)^4$. Consider one
 edge and $m+1$ isolated labels. The minimum cover has size one, and the
 greedy cover is nonempty with at most two labels out of $m+3$. For any
 proposed factor $f$, take $m=f(1)$. Then $f(1)\le L+1$, so all natural
-exponents $d\le3$ give $f(1)(L+1)^d\le(L+1)^4$. The [candidate proofs](HasseMachineDegree.lean)
+exponents $d\le3$ give $f(1)(L+1)^d\le(L+1)^4$. The [proofs](HasseMachineDegree.lean)
 give a sufficient and necessary condition $d\ge4$ separately for each
 named machine, with the input and output maps of the original target.
 A faster algorithm for the counting problem remains possible.
@@ -3317,7 +3320,9 @@ the proof.
 
 The [scoped driver](check_probe_lean.py) checks the general trace.
 A [second driver](check_paired_executable.py) selects the executable
-definitions and checks the specialization without the all-input proofs.
+definitions and checks the specialization in isolation. Its `--production`
+mode imports the complete program and checks the same specialization
+alongside the all-input proofs.
 See the [verification record](../../../VERIFY-187.md#tranche-96-empty-paired-execution)
 for the exact build scope. A formal trace does not add positions to
 the native observations below.

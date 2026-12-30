@@ -769,6 +769,12 @@ syntax check and the size audit passed for 94 bindings and fields
 and 50 polynomial differences. The static check covered 890 report
 modules and three drivers, with 4,318 distinct axiom requests.
 These inventory totals include modules outside the Lean build.
+The 357 freshly checked report modules include all 58 report sources
+added or edited in this tranche. We checked the inventory of the
+[combined driver](lean/HasseCoverAudit.lean) statically. Its 29 new
+`#print axioms` requests all occur among the 806 distinct names
+checked by the four scoped audits. The combined driver itself was
+not compiled with all 890 modules.
 
 ### Tranche 96 manuscript
 
