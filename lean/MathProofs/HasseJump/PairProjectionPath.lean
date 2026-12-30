@@ -40,14 +40,14 @@ theorem potential (sym : ∀ x y, G x y → G y x) (forest : ForestAfter G A)
         by_cases v : y = a
         · subst y
           simp [delta]
-        simpa only [if_pos rfl,if_neg v] using atLeaf y my v xy
+        simpa [v] using atLeaf y my v xy
       by_cases v : y = a
       · subst y
-        rw [if_pos rfl,if_neg u]
+        simp [u]
         have eq := atLeaf x mx u (sym _ _ xy)
         unfold delta at eq ⊢
         split_ifs at eq ⊢ <;> omega
-      rw [if_neg v,if_neg u]
+      simp only [ite_eq_right v,ite_eq_right u]
       exact ok x (mem_erase.mpr ⟨u,mx⟩) y (mem_erase.mpr ⟨v,my⟩) xy
     exact ⟨fun _ => 0,fun x mx => (ne ⟨x,mx⟩).elim⟩
 
@@ -62,7 +62,7 @@ theorem no_five [Fintype X] (sym : ∀ x y, G x y → G y x)
   have mem (x : X) (hx : x ∉ A) : x ∈ S := mem_filter.mpr ⟨mem_univ _,hx⟩
   obtain ⟨g,ok⟩ := potential sym forest key S (fun x m => (mem_filter.mp m).2)
   have inc {x y} (edge : surviving G A x y) (lt : key x < key y) : g y - g x = 1 := by
-    rw [ok x (mem x edge.1) y (mem y edge.2.1) edge.2.2,delta,if_pos lt]
+    rw [ok x (mem x edge.1) y (mem y edge.2.1) edge.2.2,delta,ite_eq_left lt]
   have gap : g f - g a = 5 := by
     have i := inc ab h₁
     have j := inc bc h₂

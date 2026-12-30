@@ -64,17 +64,16 @@ theorem col_coord (i : Fin k) (d : Bool) :
     stage k (col i) = 2 ∧ coord k (col i) d = i.val := by
   have a : ¬ (col i).val < k := by change ¬ k + k*k + i.val < _; omega
   have b : ¬ (col i).val < k+k*k := by change ¬ k + k*k + i.val < _; omega
-  simp only [stage,coord,decide_eq_false a,decide_eq_false b,Bool.cond_false]
-  exact ⟨rfl,Nat.add_sub_cancel_left _ _⟩
+  simp only [stage,coord,decide_eq_false a,decide_eq_false b,Bool.cond_false,true_and]
+  exact Nat.add_sub_cancel_left _ _
 
 theorem cell_coord (i j : Fin k) :
     stage k (cell i j) = 1 ∧ coord k (cell i j) false = i.val ∧
       coord k (cell i j) true = j.val := by
   have a : ¬ (cell i j).val < k := not_lt.mpr (Nat.le_add_right _ _)
   have b : (cell i j).val < k+k*k := Nat.add_lt_add_left (pack i j).isLt _
-  simp only [stage,coord,decide_eq_false a,decide_eq_true b,Bool.cond_false,Bool.cond_true]
-  change 1 = 1 ∧ (k + (pack i j).val - k) / k = _ ∧ (k + (pack i j).val - k) % k = _
-  rw [Nat.add_sub_cancel_left]
-  exact ⟨rfl,unpack i j⟩
+  simp only [stage,coord,decide_eq_false a,decide_eq_true b,Bool.cond_false,Bool.cond_true,
+    true_and]
+  simpa only [cell,Nat.add_sub_cancel_left] using unpack i j
 
 end HasseJump.Clique.Grid

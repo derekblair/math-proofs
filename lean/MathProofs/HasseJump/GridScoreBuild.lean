@@ -48,20 +48,20 @@ private theorem pick_ok (h : Wiring b v up F R)
     constructor
     · intro s
       obtain ⟨x,y,e⟩ := (hit a c).mp s
-      rw [if_pos x,if_pos y,e]
+      rw [ite_eq_left x,ite_eq_left y,e]
     intro miss
     have bound : f (b a) ≤ univ.sup f := Finset.le_sup (f := f) (mem_univ _)
     by_cases x : a = L (b a)
-    · rw [if_pos x]
+    · rw [ite_eq_left x]
       by_cases y : c = U (b c)
-      · rw [if_pos y]
+      · rw [ite_eq_left y]
         rcases path with e | forward | ⟨back,ne⟩
         · exact (Bool.eq_false_iff.mp miss ((hit a c).mpr ⟨x,y,e⟩)).elim
         · exact Nat.succ_lt_succ (hf _ _ forward)
         · exact (ne ((congrArg v x).trans ((glue _ _ back).trans (congrArg v y).symm))).elim
-      · rw [if_neg y]
+      · rw [ite_eq_right y]
         omega
-    · rw [if_neg x]
+    · rw [ite_eq_right x]
       split <;> omega
 
 theorem encode_quota (h : Wiring b v up F R) (hw : Rewards b v up w good)
@@ -89,8 +89,9 @@ theorem encode_quota (h : Wiring b v up F R) (hw : Rewards b v up w good)
   · intro i _ j _ eq
     exact (bl i).symm.trans ((congrArg b (congrArg Prod.fst eq)).trans (bl j))
   · rintro ⟨a,c⟩ m
-    obtain ⟨x,y,e⟩ := of_decide_eq_true (show
-      decide (a = L (b a) ∧ c = U (b c) ∧ b a = b c) = true from mem_arcsOf.mp m)
+    have hit := mem_arcsOf.mp m
+    simp only [S,pick,decide_eq_true_eq] at hit
+    obtain ⟨x,y,e⟩ := hit
     exact ⟨b a,mem_univ _,Prod.ext x.symm ((congrArg U e).trans y.symm)⟩
 
 end HasseJump.Clique.Grid

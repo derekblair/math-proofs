@@ -105,19 +105,21 @@ theorem finite_prop : Finite Prop := by
 
 private theorem finite_base (K : Type) [Finite K] : Finite (Base K) := by
   classical
-  letI : Finite Prop := finite_prop
-  letI := Fintype.ofFinite K
-  letI := Fintype.ofFinite Prop
+  let : Finite Prop := finite_prop
+  let := Fintype.ofFinite K
+  let := Fintype.ofFinite Prop
   infer_instance
 
 private theorem finite_layer (F : Type → Type) (h : ∀ (K : Type) [Finite K], Finite (F K))
     (K : Type) [Finite K] : Finite (Layer F K) := by
   classical
-  letI : Finite Prop := finite_prop
-  letI : Finite (Base K) := finite_base K
-  letI : Finite (F (K × Prop)) := h _
-  letI := Fintype.ofFinite (Base K)
-  letI := Fintype.ofFinite (F (K × Prop))
+  let : Finite Prop := finite_prop
+  let : Finite (Base K) := finite_base K
+  let := Fintype.ofFinite K
+  let := Fintype.ofFinite Prop
+  let : Finite (F (K × Prop)) := h _
+  let := Fintype.ofFinite (Base K)
+  let := Fintype.ofFinite (F (K × Prop))
   infer_instance
 
 theorem finite_state (K : Type) [Finite K] : Finite (State K) :=

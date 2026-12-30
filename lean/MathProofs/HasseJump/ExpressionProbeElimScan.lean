@@ -21,9 +21,9 @@ theorem step_zero (s : Sheet) (i : Fin n) :
     obtain ⟨u,hu,rfl⟩ := List.mem_map.mp m
     rw [vector_clear i,Pi.sub_apply,Pi.smul_apply,smul_eq_mul]
     rcases pivot_spec s.1 i.val with ⟨_,bit⟩ | ⟨_,none⟩
-    · have one : vector n (pivot s.1 i.val) i = 1 := by simp [vector,bit]
+    · have one : vector n (pivot s.1 i.val) i = 1 := by rw [vector,bit,if_pos rfl]
       rw [one,mul_one,sub_self]
-    · have z : vector n u i = 0 := by simp [vector,none u hu]
+    · have z : vector n u i = 0 := by rw [vector,none u hu,if_neg Bool.false_ne_true]
       rw [z,zero_mul,sub_zero]
   · intro u w _ _ a b
     rw [Pi.add_apply,a,b,add_zero]
@@ -78,7 +78,7 @@ theorem contains_iff (n : ℕ) (rows : List (List Bool)) (row : List Bool) :
     have bit : t.getD i.val false = false := by
       have a := h i.val (List.mem_range.mpr i.isLt)
       simpa only [Bool.not_eq_true'] using a
-    simp [vector,bit]
+    rw [Pi.zero_apply,vector,bit,if_neg Bool.false_ne_true]
   · intro eq j hj
     let i : Fin n := ⟨j,List.mem_range.mp hj⟩
     have h := congrFun eq i
@@ -86,6 +86,7 @@ theorem contains_iff (n : ℕ) (rows : List (List Bool)) (row : List Bool) :
     change (!(t.getD i.val false)) = true
     cases b : t.getD i.val false
     · rfl
-    · simp [vector,b] at h
+    · rw [vector,b,if_pos rfl] at h
+      exact (one_ne_zero h).elim
 
 end HasseJump.Clique.Search.Probe.Elim

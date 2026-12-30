@@ -65,22 +65,22 @@ theorem spacing (A : V → Prop) (f : V → ℕ)
   constructor
   · intro hit
     obtain ⟨ax,ay⟩ := endpoints x y hit
-    simp only [if_pos ax,if_pos ay,top,(onCover x y ax ay cov).1 hit]
+    simp only [ite_eq_left ax,ite_eq_left ay,top,(onCover x y ax ay cov).1 hit]
   intro miss
   by_cases ax : A x
-  · rw [if_pos ax]
+  · simp only [ite_eq_left ax]
     by_cases ay : A y
-    · rw [if_pos ay]
+    · rw [ite_eq_left ay]
       exact Nat.mul_lt_mul_of_pos_right
         (Nat.succ_lt_succ ((onCover x y ax ay cov).2 miss)) (Nat.succ_pos _)
-    · rw [if_neg ay]
+    · rw [ite_eq_right ay]
       have before : top x ≤ base y :=
         Finset.le_sup (f := top) (mem_filter.mpr ⟨mem_univ x,ax,cov.1⟩)
       unfold height
       omega
-  · rw [if_neg ax]
+  · simp only [ite_eq_right ax]
     by_cases ay : A y
-    · rw [if_pos ay]
+    · rw [ite_eq_left ay]
       have cap : base x ≤ f y * n := by
         refine Finset.sup_le fun a ha => ?_
         obtain ⟨_,act,lt⟩ := mem_filter.mp ha
@@ -89,7 +89,7 @@ theorem spacing (A : V → Prop) (f : V → ℕ)
       rw [Nat.succ_mul]
       have := small x
       omega
-    · rw [if_neg ay]
+    · rw [ite_eq_right ay]
       have := weak x y cov.1
       have := up x y cov.1
       omega

@@ -70,7 +70,7 @@ theorem occupied {K : Type} [DecidableEq K] {t : Term V K} (h : t.Twins G) :
   refine ⟨t.color x,mem_image_of_mem _ hx,?_⟩
   have e : ∃ y ∈ t.verts, t.color y = t.color x := ⟨x,hx,rfl⟩
   dsimp only [pick]
-  rw [dif_pos e]
+  rw [dite_eq_left e]
   exact (same G).mpr (h _ e.choose_spec.1 _ hx e.choose_spec.2)
 
 theorem twins_bound {t : Term V (Fin k)} (h : t.Twins G) : load G t.verts ≤ k := by
@@ -93,7 +93,9 @@ theorem of_context {d : Bool} {t : Term V (Fin k)} (h : t.Context d G) :
     rcases eq_empty_or_nonempty r.verts with e | v
     · rw [e,union_empty]
       exact a
-    exact .split a c u v (disjoint_left.mpr fun x hx => h.valid.2.2 x hx) (twins_bound h.outside)
+    have fits := twins_bound h.outside
+    rw [verts] at fits
+    exact .split a c u v (disjoint_left.mpr fun x hx => h.valid.2.2 x hx) fits
       (Nat.add_le_add a.bound c.bound)
 
 theorem necessary {d : Bool} {t : Term V (Fin k)} (h : t.Presents d G) :
