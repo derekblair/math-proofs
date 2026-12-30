@@ -1,5 +1,7 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
+**Tranche 87 · PARTIAL.** The [grid obstruction](#tranche-87) is proved in Lean. The new reduction needs hints on one phase of one optimum. No unrestricted FPT generator is known here. The [strict audit and kernel replay](#tranche-87-checks) covered all 1,199 library modules, including all 282 new theorems. Two builds of the [177-page paper](preprints/hasse-jump-treewidth/paper.pdf) agreed byte for byte. Earlier records refer to their own checkpoints.
+
 **Tranche 86 · PARTIAL.** [Exact discovery](#tranche-86) reduces to generating partial membership information for one optimum. The general generator remains open. All 1,179 library modules compiled. The strict full audit covered 25,969 declarations with only standard axioms. Kernel replay over a shared imported base passed for all new theorems. See the [checks](#tranche-86-checks) and [174-page paper](preprints/hasse-jump-treewidth/paper.pdf). Earlier entries describe their own checkpoints.
 
 **Tranche 85 · PARTIAL.** [Exact minimum-palette discovery](#tranche-85) reduces to approximating leaf positions on a smaller family of connected orders. The general case is open. All 1,159 local library modules compiled, and the strict full audit checked 25,614 declarations with standard axioms only. The new modules and full audit passed kernel replay from imports. See the [checks](#tranche-85-checks) and [169-page paper](preprints/hasse-jump-treewidth/paper.pdf). Earlier entries record their own checkpoints.
@@ -4434,3 +4436,58 @@ The kernel accepted 439 eligible declarations, comprising 352 from the new files
 | `shared.kernel.1.log` | `0f612a7bc0efaa9e45436a541702239601711a8518a6cbd2a4056407c397905c` |
 | `Classify.lean` | `9f5892199c4929ca460e84d2fdc3359d63c16af8845917faeed3077e5ca97bfa` |
 | `classify.1.log` | `1b5919629167664742e9bb69b140743619ff8216701a249a821740ce7602c122` |
+
+## Tranche 87
+
+**PARTIAL.** Started from `040c46de6c35` on bakkie. The [proof map](lean/docs/hasse-jump.md#tranche-87) lists the 20 new modules. Sections 11.85–11.88 of the [paper](preprints/hasse-jump-treewidth/paper.pdf) give the arguments. The new results hold for both directed and undirected presentations.
+
+| Gap | Status | Scope |
+|---|---|---|
+| G1 | Partial, unchanged | The automatic algorithm recovers a minimum-jump list. Simultaneous recovery of a minimum-width decomposition retains the width decision hypothesis. |
+| G2 | Joint reduction, unchanged | The nonadaptive height-two counting reduction stands. Its efficient counting implications retain their hypotheses. |
+| G3 | Closed earlier | Hasse-treewidth counting implication. |
+| G4 | Partial | The grid proof, a smaller equivalent discovery task and additional polynomial cases are complete. Generating the required hints in FPT time on every residual input remains open. Polynomial preparation of the earlier sparse and signed packets at every fixed palette remains separate. |
+| G5 | Closed earlier | Height-two hardness. |
+
+**Grid obstruction closed.** The [written example in tranche 86](#tranche-86) is now [a Lean theorem](lean/MathProofs/HasseJump/ExpressionCoreGridObstruction.lean). For fixed allowance exponent $e$ and mark limit $\ell$, take $h\ge\max(4,e+2,\lfloor\ell/2\rfloor+e+1)$. Attach a sufficiently long path to the corner of a $6h$ square grid. The resulting height-two order has maximum cover degree four and $h\le k\le6h+2$ for the minimum palette $k$. Every presentation has a hard support of rank at least $h$. The screen misses regardless of the reference order and supplied hints. This concerns certification, so it is compatible with an optimal candidate.
+
+**Limits of listing and positive cases.** Write $C_j$ for the number of sides of rank at most $j$ and $B_a=2^{K^2}(n+1)^a$ for guide palette $K$. The [directory criterion](lean/MathProofs/HasseJump/ExpressionCoreGridWriter.lean) rules out FPT writing of the complete list at $k$ on the tree machine for the surviving family as the square varies. For each fixed square a second exponent suffices. [Polynomial synthesis](lean/MathProofs/HasseJump/ExpressionCoreGridExactParts.lean) extends to orders whose component profile quotients all have $k\le J$ and a two-step neighbourhood bound $R$ satisfying $2^{kR+1}\le2^{k^2}(n+1)^a$, using local $k,n$ and fixed $J,a$. The mixed promise also permits quotients where the earlier answer fits the global minimum. The test is needed only on components for which both initial screens miss.
+
+**Remaining discovery task.** For any fixed $e,\ell,b,r$, [`reduced_iff`](lean/MathProofs/HasseJump/ExpressionCoreGridSparse.lean) requires a generator only on previous survivors with $C_k>B_b$. On one optimum it suffices to cover a phase of the forks with two nonempty children, with at most $\lfloor\max(0,n-1)/(r+1)\rfloor$ distinct supports. Within it only hard supports $S$ with $C_{\rho(S)}>B_b$ need identification at allowance $B_e$. Extra hints are permitted. The phase, optimum and palette are unknown. The procedure tries all ranks and takes $r$ rounds of pairwise unions. [`long_required`](lean/MathProofs/HasseJump/ExpressionCoreGridLong.lean) rules out any fixed upper bound on the number of names per hint. It leaves open generators using longer traces.
+
+### Tranche 87 checks
+
+**Compilation.** The final Lean sources are at `9143109f84f77705adf039e02fd0aa1d37c24b4f`. Every Lean invocation used `-M49152` on bakkie. The fresh builds used pinned Lean 4.35.0 with `-j3 --trust=0 -DwarningAsError=true` and ran serially. All 20 new modules, the changed umbrella, the targeted root and [HasseJumpAudit](lean/HasseJumpAudit.lean) compiled successfully. For the 1,178 unchanged library modules we reused objects from tranche 86. We checked their bytes against the predecessor objects, matched source and ordered transitive import digests to the previous manifest and successful build records, and checked package revisions. The fresh full kernel replay below covers the reused objects too.
+
+**Sources and earlier roots.** The [audit preflight](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_audits.py) and [joint plan](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_star.py) passed offline with PR #194 pinned at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. The scan covered 1,261 distinct sources without forbidden markers. A separate raw scan of the additions, umbrella and full audit found no `sorry`, `admit` or `native_decide`. The focused solution and joint counting roots and their ordered import graphs (312 and 276 modules respectively) matched the predecessor manifest. Their [earlier strict audits and fresh replays](#tranche-84-checks) carry forward. We did not rerun these two smaller builds.
+
+**Strict audits.** The targeted run checked 94 public names with paired `#check` and `#print axioms` commands, four examples and an executable union and cutoff check. The full audit includes these tests. It swept 26,297 declaration entries including 18,738 theorems in 1,199 library modules (1,147 HasseJump, 43 HasseTreedepth and nine URMTreewidth). The new files contribute 328 entries including 282 theorems. The full root has 390 examples and 111 IO checks. All 7,352 axiom reports matched their source queries in order. Only `propext`, `Classical.choice` and `Quot.sound` occurred.
+
+**Kernel replay.** The scratch driver read single-part objects, checked module order and imported only the 71 direct external dependencies at trust zero. No project module or target was present in the initial environment. It then applied Lean 4.35.0’s `Lean.Kernel.Environment.replay` in order to the 1,199 library modules and the audit. The first driver stopped on a repeated generated equation theorem, `HasseJump.init.eq_1`. The final driver rejects names from the external base, permits a repeated project name only for theorems with equal types and universe parameters, applies Lean’s own replay checks and verifies presence afterward.
+
+All 1,200 targets passed. The 26,384 entries include 87 from the audit. Replay processed 26,242 eligible entries, including 117 repeated theorem entries. None of those repeats occurred in the new modules. The remaining 142 entries were partial, with no unsafe entries and no excluded theorems. In the additions the only exclusions were `Grid.expand._unsafe_rec` and `Grid.marks._unsafe_rec`. All 326 eligible new entries, including all 282 theorems, passed.
+
+**Finite checks.** Both [new Python replays](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-87-replays) passed twice with assertions enabled and matching logs. They cover 180 tape readings, 468,958 partial assignments, 2,160 strict inequalities, all 6,270 phase choices on the tested shapes and seven matching examples attaining the rank factor.
+
+**Paper.** Two fresh cached offline Tectonic builds of the [TeX](preprints/hasse-jump-treewidth/paper.tex) produced byte-identical [177-page PDFs](preprints/hasse-jump-treewidth/paper.pdf) at `ed8ad4fa2`. See the [hashes and rebuild instructions](preprints/hasse-jump-treewidth/README.md#rebuilding-the-paper). Both TeX logs were free of box warnings, missing characters and unresolved references. Fontconfig emitted host warnings. All 24 fonts are embedded. Visual checks covered the title, verification paragraph, Sections 11.85–11.88 and closing discussion.
+
+**Local evidence.** Bakkie scratch directory `/home/derekblair/projects/math/scratch/math-formalize87-196.zt6MUikM`. The library log concatenates the successful final builds of the 20 additions and umbrella in dependency order. Logs, manifests, temporary roots and build products remain local.
+
+| File | SHA-256 |
+|---|---|
+| `source-graph.txt` | `ba5d31c751a9bcdf2831379a1433a7a9f96023235e429826e606c5ee98b2fb8c` |
+| `verify-git.log` | `566c5da0cc715591c7af9d9c752bf23fc58d03ddbad20aa01c6f34c54ba591f0` |
+| `library.log` | `8baa41c558672fca9b0e2ce6e50061f39b1b2f7df318430148e3a8bc1048f860` |
+| `preflight.log` | `ab42c4bcbf9935bd2aef5928173bdda7d97f72d7020ebf0862cf4536f982f254` |
+| `joint-plan.log` | `c340d8523e3760dd282f6eeca65babc4ae1de30a0106c293c5450e9151b12aa1` |
+| `GridAudit.lean` | `b3e19cbe98d2e5005e0db915f15a94215313a825bd6fea29c857838e4f822bd4` |
+| `logs/GridAudit.lean.1798654182273565724.log` | `23f30b14f8d3211eb87e6fe7c8b47253b4b920f6f3610f97bbb245848e7b0306` |
+| `logs/HasseJumpAudit.1798654201748424174.log` | `c4f63bbdaf2d9b8f61041bd60759ca564511a6bb7c05bb4be16a31713f395aa0` |
+| `validated-full.log` | `6b041e244612b30e7cd1ed16ed9cee0a353dcb75a1a399ff226e71dfc0947a50` |
+| `ReplayLibrary.lean` | `d22866f7e5592df33aadcbb1c01b9899601d658dcdff3c52accde0894043764d` |
+| `all-order` | `6c621233404c57be0b31ad668329d0a1282f1d30b3d8403769cb881710f01fdf` |
+| `library-kernel.log` | `42853699ff08bd528eda0befe52d148adfe8eb9930050a3f716c7c4ecd8df7b7` |
+| `validated-kernel.log` | `c1076c3ec7977c7167d830d8c6c470f23fdfe8361e556169a1ccf408492732c4` |
+| `jump_grid_hints_replay.py.log` | `2f41e10c0377ed4b6714e3014c58437cfed5d3d7e26493f3479f9abe67f202d5` |
+| `jump_grid_layers_replay.py.log` | `3c21b74d4dff270e16ef924b266d8e23f8c090fb4c05a51dcf9d57b4b16bc9ac` |
+| `final-publish.log` | `b1e6eb4c701c4284b7863d453129813690dcb772864017541fe03daf80633609` |

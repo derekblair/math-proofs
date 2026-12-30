@@ -2,7 +2,7 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 86 · PARTIAL.** The [new results](#tranche-86) reduce exact discovery to generating partial traces for certain supports of one optimum on a smaller family of connected orders. They give an exact search charged to the number of low-rank sides, fixed-threshold decisions under a degree bound and polynomial synthesis by pruning. The unrestricted generator and unconditional simultaneous minimum-width recovery remain open. See the [verification record](../../VERIFY-196.md#tranche-86). Earlier entries describe their respective checkpoints.
+**Tranche 87 · PARTIAL.** The [grid obstruction](#tranche-87) now holds in Lean for both readings. Exact discovery reduces to generating hints on one layer of an optimum. Fixed grid sizes and a larger family admit polynomial synthesis. Unrestricted exact FPT discovery and unconditional simultaneous minimum-width recovery remain open. See the [verification record](../../VERIFY-196.md#tranche-87). Earlier entries describe their respective checkpoints.
 
 ```lean
 import MathProofs.HasseJump
@@ -1942,3 +1942,37 @@ In `HasseJump.Clique.Search.Cores`, the namespace `Traces` uses the undirected c
 - [ShortHints](../MathProofs/HasseJump/ExpressionCoreShortHints.lean) automatically tries all traces on up to a fixed $\ell$ names. `Hard` means every such trace of this support has more than $B$ completions at its own rank. `unrestricted` equates exact FPT discovery with generating hints for the hard supports of **one** optimum on the remaining inputs. `no_easy_three` excludes any three-colour term without a hard support there. `easy_exact` gives the positive family result. A generator on all survivors remains open.
 
 See the [replay results](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-86-replays) and [verification record](../../VERIFY-196.md#tranche-86-checks).
+
+## Tranche 87
+
+The twenty modules below are in `HasseJump.Clique.Search.Cores.Traces.Grid`. Each filename starts with `ExpressionCoreGrid`. In either reading, $k$ denotes the minimum palette, $K$ the earlier guide palette, $C_j$ the number of sides of undirected cut rank at most $j$, and $B_a=2^{K^2}(n+1)^a$. A support is hard if every trace of it on at most $\ell$ names has more than $B_e$ completions at its own rank.
+
+### The grid obstruction in every presentation
+
+| Files | Result in Section 11.85 |
+|---|---|
+| [Base](../MathProofs/HasseJump/ExpressionCoreGridBase.lean), [OrderRows](../MathProofs/HasseJump/ExpressionCoreGridOrderRows.lean) | `Tail` attaches a path at the grid origin. `connected_of_tail` and `degree_of_tail` bound the cover graph. `distinct_profiles` separates grid cells and path vertices using their undirected neighbours. |
+| [Order](../MathProofs/HasseJump/ExpressionCoreGridOrder.lean), [OrderExact](../MathProofs/HasseJump/ExpressionCoreGridOrderExact.lean) | `family` orients edges by parity and realizes the result as a numbered order. For $m\ge3$, `full_family` uses `attained` to prove exact height two and maximum degree four. |
+| [Palette](../MathProofs/HasseJump/ExpressionCoreGridPalette.lean) | `width_of_positions` converts a span bound to an interval sweep. `linear_palette` reads the path backwards then the grid in row order. The palette is at most $\max(1,m)+2$ in both readings. |
+| [Lines](../MathProofs/HasseJump/ExpressionCoreGridLines.lean), [Balance](../MathProofs/HasseJump/ExpressionCoreGridBalance.lean) | `rank_bound` selects nonconsecutive mixed rows or columns of an induced $6h$ square to give a binary identity submatrix. `balanced` descends the given term. `witness` finds a support of rank at least $h$ passing every guide accepted by that term. `lower` applies this to an optimum. |
+| [Count](../MathProofs/HasseJump/ExpressionCoreGridCount.lean), [Growth](../MathProofs/HasseJump/ExpressionCoreGridGrowth.lean) | `completions` adds $s$ free names. `flip` lets us start with the smaller bit class. With $s=e+1$, `hard_of_rank` applies from rank $\lfloor\ell/2\rfloor+e+1$ once $\binom{n-\ell}{e+1}>B_e$. `choose_large` and `overflow` give an explicit sufficient size using the guide bound `cap`. |
+| [Screen](../MathProofs/HasseJump/ExpressionCoreGridScreen.lean), [Obstruction](../MathProofs/HasseJump/ExpressionCoreGridObstruction.lean) | `survives_any` uses connectivity, distinct profiles, $k>3$ and $C_{k-1}>B_e$. `obstruction` fixes $h\ge\max(4,e+2,\lfloor\ell/2\rfloor+e+1)$ and $m=6h$. Every sufficiently long tail gives $h\le k\le m+2$, a hard support in **every** presentation and a failed certificate for every reference and hint list. `unbounded` works simultaneously in both readings. A failed certificate leaves the actual quality of the returned tape undecided. |
+
+### A complete directory and a second allowance
+
+- [Writer](../MathProofs/HasseJump/ExpressionCoreGridWriter.lean) proves `exponent_iff`. For connected families with degree bounded by a function of $k$, $C_k\le g(k)(n+1)^j$ for some $g$ exactly when size is bounded by a function of $k$ on $k>j$. Necessity follows from all $(j+1)$-subsets. Sufficiency uses bounded size above $j$ and the earlier degree estimate below or at $j$. `writer_size_iff` characterizes FPT writing of the entire optimum directory on the tree machine. `exceeds` and `no_writer` exclude this strategy on the surviving grids of variable side length (Section 11.86).
+- [Exact](../MathProofs/HasseJump/ExpressionCoreGridExact.lean) keeps the initial hints at $B_e$ and adds an empty-trace test at $B_{J+a}$. For `Light` we require $k\le J$ and a two-step neighbourhood bound $R$ with $2^{kR+1}\le 2^{k^2}(n+1)^a$. `Light.few` and `certify` guarantee a positive test on connected light inputs. `widen_miss` and `sharpened` remove these inputs from the remaining task. For degree at most $D$, `light_fixed` allows $a=JD(D+1)$. In particular `light_tail` covers bounded grid side and arbitrary path length.
+- [ExactParts](../MathProofs/HasseJump/ExpressionCoreGridExactParts.lean) works component by component (Section 11.87). `mixed_exact` synthesizes both tapes and supporting permutations in FPT time. When both the component and its profile quotient miss the first screen, the quotient must be light or its first search palette must fit the global minimum. If every quotient is light for fixed $J,a$, `polynomial` bounds running time plus tape size by a fixed polynomial on the numbered order alone.
+
+### One phase suffices
+
+Section 11.88 counts only forks whose two children are nonempty. A phase fixes the number of such ancestors modulo $r+1$, with $r$ fixed.
+
+| Files | Role in the reduction |
+|---|---|
+| [Layers](../MathProofs/HasseJump/ExpressionCoreGridLayers.lean) | `marks` selects a phase. `total` and `sparse` give a choice with at most $\lfloor\max(0,n-1)/(r+1)\rfloor$ distinct supports. |
+| [Union](../MathProofs/HasseJump/ExpressionCoreGridUnion.lean), [Recover](../MathProofs/HasseJump/ExpressionCoreGridRecover.lean) | `pts_expand` charges $r$ rounds of pairwise unions starting with the listed supports, the empty set and singletons. `rebuild` recovers the whole term as soon as one phase is covered. Empty operands and unary nodes consume no rounds. |
+| [Sparse](../MathProofs/HasseJump/ExpressionCoreGridSparse.lean) | `fill` uses short and supplied hints at $B_e$ and the empty trace at $B_b$. `generated` charges the combined construction. `sparse_iff` works on any promise. `reduced_iff` equates unrestricted discovery with FPT generation on earlier survivors with $C_k>B_b$. On one small phase of one optimum, only hard $S$ with $C_{\rho(S)}>B_b$ require identification. The generator can output extra hints. `unassisted` covers the case where an empty list works. |
+| [LayerRank](../MathProofs/HasseJump/ExpressionCoreGridLayerRank.lean), [Long](../MathProofs/HasseJump/ExpressionCoreGridLong.lean) | `subadditive` and `layers_low` propagate rank at most $u\ge1$ on a phase to rank at most $2^r u$ everywhere. `high_mark` forces a high rank in each phase of a large enough grid. For every fixed $e,\ell,b,r,L$, `long_required` gives arbitrarily large residual inputs forcing a hint on more than $L$ names in both readings. The grid size depends on these constants. |
+
+The lower bounds leave open FPT generators using traces of unbounded length. See the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-87-replays) and [verification record](../../VERIFY-196.md#tranche-87-checks).
