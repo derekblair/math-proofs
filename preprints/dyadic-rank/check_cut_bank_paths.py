@@ -1,7 +1,8 @@
 """Run with python3 -B. Build immutable paths and linked keys in one bit bank.
 
-Reuse the dirty banks, rectangle and host fixtures and signed caller. Only
-the bit images and the panel order survive into a query. Python prepares
+Reuse the dirty banks, rectangle and host fixtures and signed caller.
+One scratch bank holds the insertion stack across all path updates.
+Only the bit images and the panel order drive queries. Python prepares
 the ordered input rows, visits cuts and retains a separate test oracle.
 Charges count the specified transfers, adders, tests and branches only.
 """
@@ -16,10 +17,42 @@ from check_cut_panel_words import route
 from check_cut_pivot import depth, rank
 
 
+class Stack(fixture.Index):
+    """Use the heap's absolute address width and a separate dirty bit stream."""
+    rng = Random(182516)
+
+    def __init__(self, A, h):
+        self.A, self.stride = A, 2*A+1
+        self.end = 1+h*self.stride
+        assert self.end < 1 << A
+        self.data = bytearray(z & 1 for z in self.rng.randbytes(self.end+11))
+        self.guard = self.data[0], self.data[self.end:]
+        self.top, self.next, self.cost = 0, 1, 0
+
+    def push(self, sibling, side):
+        base = self.next
+        assert self.top < base and base+self.stride <= self.end
+        for width, value in ((self.A, self.top), (self.A, sibling), (1, side)):
+            self.word(self.next, width, value)
+            self.next = self.add(self.next, width)
+        self.top = base
+
+    def pop(self):
+        assert self.top > 0 and self.next == self.top+self.stride
+        prev = self.word(self.add(self.top, 0), self.A)
+        sibling = self.word(self.add(self.top, self.A), self.A)
+        side = self.word(self.add(self.top, 2*self.A), 1)
+        assert prev < self.top
+        self.top, self.next = prev, self.top
+        self.cost += 1
+        return sibling, side
+
+
 class Paths(fixture.Index):
     def __init__(self, n, allowance, slots, rng):
         super().__init__(allowance, slots, rng)
         self.n, self.h = n, depth(n)
+        self.stack = Stack(self.A, self.h)
         self.bound = allowance
         self.old = self.data[:], self.roots[:]
         self.cells, self.versions, self.lists = {}, [], []
@@ -57,17 +90,22 @@ class Paths(fixture.Index):
     def insert(self, root, key, x, y):
         """Read the old children on descent, append parents on return."""
         start, cursor, ptr = self.cost, self.next, root
-        path = []
+        stack, before = self.stack, self.stack.cost
+        assert (stack.top, stack.next) == (0, 1)
         for i in range(self.h):
             side = key >> i & 1
-            children = [self.follow(ptr, j) for j in (0, 1)]
-            path.append((side, children))
+            children = self.follow(ptr, 0), self.follow(ptr, 1)
+            stack.push(children[1-side], side)
             ptr = children[side]
+        assert stack.next == stack.end
         ptr = self.cell(x, y, 1)
-        for side, children in reversed(path):
-            children[side] = ptr
-            ptr = self.cell(*children, 0)
+        for _ in range(self.h):
+            sibling, side = stack.pop()
+            ptr = self.cell(sibling, ptr, 0) if side else self.cell(ptr, sibling, 0)
             self.cost += self.parent
+        assert (stack.top, stack.next) == (0, 1)
+        assert (stack.data[0], stack.data[stack.end:]) == stack.guard
+        assert stack.cost-before == self.h*(2*self.build+1) <= 2*(self.cost-start)
         assert self.next-cursor == (self.h+1)*self.stride
         assert self.cost-start <= self.build+self.h*self.rate
         self.versions.append((root, ptr, key, x, y))
@@ -184,7 +222,10 @@ class Paths(fixture.Index):
         nodes = self.log['accepted']*(self.h+2)+self.log['sources']*(self.h+1)
         assert nodes == len(self.cells) <= self.log['logical'] <= self.bound//2
         assert self.data[0] == self.old[0][0] and self.data[self.next:] == self.old[0][self.next:]
-        self.log.update(nodes=nodes, versions=len(self.versions), node_limit=self.bound)
+        frames = self.h*len(self.versions)
+        assert self.stack.cost == frames*(2*self.build+1) <= 2*self.cost
+        self.log.update(nodes=nodes, versions=len(self.versions), node_limit=self.bound,
+                        frames=frames, stack_fee=self.stack.cost)
 
 
 def prepare(raw, panels, allowance, slots, rng, stats):
@@ -198,6 +239,7 @@ def prepare(raw, panels, allowance, slots, rng, stats):
     assert tree.roots[pos:] == tree.old[1][pos:]
     assert tree.cost-start == len(roots)*tree.fee
     stats.update(tree.log)
+    stats['peak_bits'] = max(stats['peak_bits'], tree.stack.end)
     stats.update(panels=len(roots), construction=start, root_write=tree.cost-start)
     tree.image = bytes(tree.data), bytes(tree.roots)
     return tree
@@ -242,6 +284,8 @@ def stress(rng, stats):
         root = tree.panel(rows, s, t)
         tree.audit()
         stats.update(tree.log)
+        stats['peak_bits'] = max(stats['peak_bits'], tree.stack.end)
+        stats['construction'] += tree.cost
         for x, row in enumerate(rows):
             keys = [y for y in list(dict.fromkeys(reversed(row)))[::-1] if y in t]
             assert tree.present(root, x) and tree.keys(root, x, stats) == keys
