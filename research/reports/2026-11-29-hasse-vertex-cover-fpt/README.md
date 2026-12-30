@@ -219,8 +219,8 @@ The coordinator reported **VERIFIED PARTIAL** on bakkie at
 `9b4c7b7c517d`. That receipt precedes tranches 89 through 94.
 The [one-edge clock proofs](HasseEdgeExact.lean) still require large
 kernel reductions for the [positive bit sum](#positive-bit-counts).
-The [new receipt](../../../VERIFY-187.md#bakkie-resume) covers local
-division proofs. The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
+The [new receipt](../../../VERIFY-187.md#fresh-lean-build-of-the-local-division-proofs)
+covers 128 modules for the local division proofs. The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
 was rebuilt on bakkie.
 
 - `HasseGapReconstruction.lean` proves that assembled allowed gap lists are
@@ -3179,8 +3179,10 @@ checks.
   describes the criterion used in the sorted sweep. The [prefix
   calculation](HasseProbePrefix.lean) tracks the untested tail
   after each cut. [Local division words](HasseProbeFile.lean)
-  connect the files to the arithmetic trace. These results await
-  the wider Lean check.
+  connect the files to the arithmetic trace. The 128-module build
+  checked all five modules. The driver matched 9,800 predicted rows
+  to the Python calculation for all 196 probes. The 168 predictions
+  for probes 11, 13 and 14 also matched the native logs.
 * [Prices](HasseProbeProgression.lean), [cutoffs](HasseProbeCutoff.lean),
   [transitions](HasseProbeTransition.lean), [sample windows](HasseSampleWindows.lean)
   and [outstanding probes](HasseProbeResidual.lean) concern the

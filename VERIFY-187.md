@@ -1,7 +1,8 @@
 # Verification of PR #187
 
 **Tranche 94 is PARTIAL.** The [bakkie resume](#bakkie-resume)
-has a fresh Lean receipt for four modules on calculated tape states.
+includes a [fresh 128-module Lean build](#fresh-lean-build-of-the-local-division-proofs)
+for the local transfers, arithmetic trace and gap accounting.
 The full machine proof remains **UNVERIFIED**. Probes 9 through 11
 in [sample 2](#tranche-94-sample-2-divisions) and probes 13 and 14 in sample 3
 added 7,280,406,887,885,281 distinct positions from calculated states
@@ -674,11 +675,75 @@ first probes with `--first 11 --end 11 --save-base` and a fresh path.
 This recovery passed on bakkie. Both digests matched and the full
 stream was byte-identical to the result from the three native logs.
 
+#### Fresh Lean build of the local division proofs
+
+**VERIFIED within this scope at `6e298179c`.** The two roots
+[HasseProbeFile](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeFile.lean)
+and [HasseProbePrefix](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbePrefix.lean)
+and their report imports comprise 128 modules. All compiled on
+bakkie into an initially empty private directory with the Lean
+version, dependency pins and flags given above. The single queue
+resumed after corrections, rebuilding affected modules. We matched
+the successful logs to all 128 source hashes. No claimed source
+contains `sorry`, `admit` or `native_decide`.
+
+The [scoped driver](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_lean.py)
+returned zero. It found 4,213 stored entries, 4,207 distinct
+declarations and 2,586 theorem entries. All 31 requested
+`#print axioms` reports matched. Across the declarations, including
+private and generated ones, the union was `propext`,
+`Classical.choice` and `Quot.sound`. The new `resume_totals`
+calculation used no axioms. The driver counted 4,148 declarations
+eligible for independent kernel replay and 59 recursive companions.
+This audit did not perform that separate replay.
+
+* `Probes.file_receipt` identifies the local instruction word 793
+  throughout each slice for all 196 probes. It gives the exact
+  number of column transfers and derives the return fields from
+  the resulting six bit lists. `Probes.resume_totals` checks the
+  per-slice physical counts in sample 3 and the combined bakkie gain.
+* The [border characterization](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGapBorders.lean)
+  and [unsorted window test](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGapWindowTest.lean)
+  from nibbles compiled in this closure. [The maximum endpoint test](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGapFrontier.lean)
+  gives the equivalent criterion used in the sorted sweep. Given
+  a successful prior count, valid windows and a whole gap,
+  `Transfer.Scan.restart` adds exactly the slice prefix length.
+  The untested suffix remains a maximal gap until the final cut.
+* The driver emitted 9,800 predictions, all matching the separate
+  Python calculation. After replacing the record label, the 168
+  predictions for probes 11, 13 and 14 matched the fresh native logs
+  byte for byte. Predictions for 9 and 10 matched the published hashes.
+  Predictions alone receive no observation credit.
+
+Dependency repairs included putting the extra step **inside**
+each summand of the private unary seek count, resolving the
+multiplier's rewind instruction explicitly, and correcting the
+Boolean comparison proof. Public counting statements are unchanged.
+The [global driver](lean/HasseCoverChecks.lean), the remaining
+tranche 94 proofs about live entry and global replay, and the full
+machine bound are **UNVERIFIED**. The local proof cannot establish
+the dispatch clock or the live file there. Individual observation
+from the header to halt remains open.
+
+The private bakkie directory
+`~/projects/math/scratch/math-formalize94-187.JKONwnKH/` contains
+the per-module logs under `logs/`, the successful queue finish
+`phase16.log`, the audit and the native evidence. The public
+reproduction commands below need none of those files.
+
+| File | SHA-256 |
+| --- | --- |
+| Generated `ProbeAudit.lean` | `ed033809dbaa29983941acfd42154d7a2a45cd439bd44a78b4f7c3bc56e55b54` |
+| `probe-audit.log` | `0361423a8148ae252ba4cc144c5d6408da25738436b45b105e7c85733c7d6a6c` |
+| `transfer-audit-final.log` | `ecdc35d891f194f23f35cb93bcf8994b485f24b8e47fa8ba8424872e227de76c` |
+
 #### Focused tests
 
-All 22 tests listed below passed in 76.203 seconds on bakkie,
-including corruptions of the source tapes and malformed or replayed
-records. Shell syntax passed. The cost script checked 94 size
+All 22 tests listed below passed twice on bakkie, in 76.203 seconds
+and again in 36.077 seconds on the final sources. The tests include
+corruptions of the source tapes and malformed or replayed records.
+The SHA-256 of `final-source-tests.log` is
+`748ec98daf77180998ce5dbce329218c062d9183a1d1a7998a179488970b67f5`. Shell syntax passed. The cost script checked 94 size
 bindings and fields, 229 definitions and 50 polynomial differences.
 The static checker found 871 report modules, three drivers and
 4,245 distinct axiom requests, including 1,675 public sample proofs.
@@ -706,8 +771,8 @@ embedded. The extracted counts and the final page were checked.
 #### Reproducing the bakkie checks
 
 Run from the [counting report](research/reports/2026-11-29-hasse-vertex-cover-fpt/)
-in a clean checkout. Use a new private directory `work` and
-Python with assertions enabled. The bakkie run used Python 3.14.10
+in a clean checkout. Set `work` to the absolute path of a fresh
+private directory. Use Python with assertions enabled. The bakkie run used Python 3.14.10
 and GCC 16.2.1. The two independent reconstructions can read the same
 initial stream. The saved files are created exclusively.
 
