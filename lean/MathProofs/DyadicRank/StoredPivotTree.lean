@@ -31,7 +31,7 @@ theorem join_space [Field K] (A : Matrix I J K) (s t : Finset I) :
   · exact Submodule.mem_sup_left (row_mem A _ h)
   · exact Submodule.mem_sup_right (row_mem A _ h)
 
-variable [Fintype I] [Fintype J]
+variable [Fintype J]
 
 theorem tree_spec (K : Type) [Field K] [DecidableEq K] (R : I → Finset J) (d : ℕ)
     (vs : List I) :

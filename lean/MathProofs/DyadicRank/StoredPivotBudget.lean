@@ -9,6 +9,7 @@ open Finset
 open Sparse (mass)
 variable {I J : Type} [LinearOrder I] [LinearOrder J] [Fintype I] [Fintype J]
 
+omit [Fintype I] in
 theorem tree_bound (K : Type) [Field K] [DecidableEq K] (R : I → Finset J)
     {r : ℕ} (hr : 1 ≤ r) (hk : (mat K R).rank ≤ r) (d : ℕ) (vs : List I)
     (hn : vs.Nodup) (hd : vs.length ≤ 2^d) :
