@@ -10,6 +10,199 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Bakkie math-formalize81-197
+
+**PARTIAL.** The [graph driver](research/reports/2026-11-29-general-urm-treewidth/URMPostorderCarry.lean)
+now has a checked theorem about uniquely restricted matchings and
+their counts by size. The graph file supplies no decomposition. The
+width in its bound is determined by edge order. The full complexity
+claim in terms of treewidth remains open.
+
+The linked worktree started clean at the fetched PR head
+`16de1173d55102b8c5359b71d9c3fd889521fc82`. Both Lean Action jobs
+were queued there and on recheck at `7c28e2d3e`. These are local
+bakkie checks. The PR stayed in draft.
+
+### Scope and checkpoints
+
+* `5608813fd` checkpointed the unit templates and support lemmas
+  during the fresh build. `a12371269` established the edge-order
+  characterization of join-free width, a separate width-one argument
+  and the compact file construction.
+* `32514b607` added packets, endpoint scans and a two-tape bit
+  expander. `f362cf6ff` added the address cache and integrated
+  graph driver. The [packet encoder](research/reports/2026-11-29-general-urm-treewidth/URMPostorderPacket.lean)
+  accepts any enumeration of the graph edges without repetitions,
+  oriented either way. With $p$-bit vertices and $|w_e|\le2^B$ the
+  score parameter is $u=\mathrm{Nat.log}\ 2\ m+1+B$.
+* `36f269529` completed the terminal-cut comparison in both
+  directions. [solve_optimal](research/reports/2026-11-29-general-urm-treewidth/URMCutOptimum.lean)
+  applies to any supplied valid nice decomposition, signed integer
+  weights and requirements contained in the graph. Absence is
+  equivalent to infeasibility. Otherwise a uniquely restricted
+  matching satisfying both masks attains the maximum. This argument
+  works independently of the signed coefficients.
+* `236ce3355` completed the labelled comparison. The
+  [root permutation](research/reports/2026-11-29-general-urm-treewidth/URMLevelSolver.lean)
+  preserves the number of levels and accounts for repeated profile
+  positions. It gives balance at every score. With integer polynomial
+  coefficients, [cold_histogram and graph_histogram](research/reports/2026-11-29-general-urm-treewidth/URMPostorderHistogram.lean)
+  count **distinct** optimum matchings of each size. Some bin is
+  strictly positive whenever the answer is present. Intermediate
+  states may still have zero signed mass.
+* `b8d09af6d` proved the finite slot table produces the same socket
+  tape. `7c28e2d3e7a8f11cc6859881995ade2fed1b2b70` is the checked
+  Lean head. Its `Pins.driver_histogram` uses that traversal and
+  includes the extra slot and socket reserve. `7a9c25df4` updated
+  the [proof map](lean/docs/general-urm-treewidth.md), reports,
+  catalogue and paper.
+
+### What the bound covers
+
+Given correct graph records, sufficient signed width and graph-edge
+requirements, the driver reads a prefix, constructs a path with
+$1+m+2v$ nodes for $m$ edges and $v$ incident vertices, generates
+the library and commands and runs the program. The reader and
+reply decoder preserve arbitrary suffixes. Validity is a promise.
+The theorem makes no claim that the parser validates the graph.
+
+For $N$ input bits, file-order width $t'$ and
+$B_t(I)=167\cdot2^{40(2J+H+4)} I^{40}$ at $b=t+1$, the combined
+charges are at most $22B_{t'}(40N^2)+338N^3$. They include the earlier
+trial, visit, gate, transfer and storage charges, the graph file and
+scan gates, $2^J J$ bits of cached addresses, expansion and reversal,
+and at most $188N^3$ bits for two slot tables and the accumulated
+socket tape. For program length $Y$ the [expander](research/reports/2026-11-29-general-urm-treewidth/URMPostorderWiden.lean)
+takes at most $2Y$ instructions and uses at most $16Y+3$ bits after
+any prefix, counting the remaining code, both tapes and registers.
+
+**Open.** The file order need not have width controlled by treewidth.
+Construction with that guarantee in the target time remains open.
+The mixed charges leave out the bit cost of generating and evaluating
+individual trials, parsing, slot operations, wiring and control,
+and some transient construction space. Full bit-time and global
+peak storage from graph input remain unproved. The separate
+`URMCutSource`, `URMLevelIndex`, incidence and circuit drafts are
+outside this check.
+
+### Build, replay and audit
+
+Lean 4.35.0 (commit `eb6cafb7290e`) ran with `-M49152` on every
+invocation. A fresh serial build started in an empty private output
+tree. The driver checked cached package revisions against
+[the manifest](lean/lake-manifest.json) and placed the private
+output first on `LEAN_PATH`, followed by the cached package builds.
+It compiled each needed local source with
+
+```sh
+"$T/bin/lean" -M49152 --trust=0 --root="$folder" -o "$dest" "$src"
+```
+
+`fresh.log` covers the initial chain. The continuation logs and
+`probe*.log` record local repairs, including elaboration of rank
+transports, equality instances and finite sums in the cut and
+labelled-order proofs. The serial probe could continue independent
+imports after an error. Only a successful compiler exit with unchanged
+source earned a marker. Each marker is the SHA-256 of the source
+bytes followed by the recursive hex digests of the local imports in
+source order. `full.log` finishes the chain through `URMPostorderCarry`
+with digest
+`00fee2b704cf9ed4d2846406e07e6db09456733b21bfc4921b2c04f1cfbf0b24`.
+
+A second pass verified all markers, nonempty objects and individual
+logs against the checkout. The final blocks in `checked.log` cover
+209 dossier and 12 canonical modules, with 343 warnings and no
+errors. A whole-word source scan found zero `sorry`, `sorryAx`,
+`admit`, `native_decide` and `axiom`. The [log checker](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py)
+passed `--program` and `--through URMPostorderCarry`. Kernel replay
+and the imported `Lean.collectAxioms` audit both exited 0 with
+`-M49152 --trust=0`. The latter included the 84 declarations skipped
+by kernel replay. Every dependency set was contained in
+`{propext, Classical.choice, Quot.sound}`.
+
+```text
+PASS URMPostorderCarry Wed Dec 30 05:34:39 2026
+PASS 221 Wed Dec 30 05:34:39 2026
+Matched 1184 queries from 209 dossier modules through URMPostorderCarry. Check build exit and kernel replay separately.
+Matched 35 required reports. Check build exit and kernel replay separately.
+PASS 221 modules, 6489 declarations, 84 unsafe or partial skipped
+PASS 6489 declarations across 221 local modules
+```
+
+`bash -n` passed on the dossier driver. Static checks verified all
+1,437 scheduled modules, 2,027 local imports in order and syntax
+of 113 Python files. The checker self-test found 5,501 queries,
+accepted eight synthetic cases and rejected 110. The entire dossier
+was not compiled. The claim is limited to the imports above.
+
+### Executable checks and paper
+
+Scratch tests used `lean -M49152 --trust=0 --run` with the same objects.
+
+* `Smoke.lean` passed 90 expander cells, including zero widths,
+  padding, both signs and both selection flags. A 76-bit cycle
+  packet preserved the suffix, rejected all 76 strict truncations
+  and produced width two, 13 nodes and 2,400 endpoint gates.
+  Two orders of a four-edge path gave widths one and two.
+* `Slots.lean` compared the original plan to the inverse slot
+  traversal on all 384 orders and orientations of the four-cycle,
+  plus empty and disconnected inputs. The payload lengths, socket
+  encodings, routing charges and command bits agreed.
+* `Expand.lean` ran all 2,174,988 instructions of the zero-slot
+  expansion on a vacant 331,788-bit input. All 2,101,260 output
+  bits and the suffix agreed. All 64 cached addresses round-tripped.
+  `Stripes.lean` compared the 64 antidiagonal address pairs in
+  each of the three banks to the original encoder, including the
+  trial counts and expanded bits.
+* The first combined scratch check, `Zero.lean`, produced no output.
+  I interrupted just that test after 18 minutes once the two separate
+  checks below had passed. Its exit 130 supplies no evidence.
+  `Header.lean` compared the expanded cache-based header against
+  the original factory with a direct list traversal. All 2,101,260
+  bits agreed. `Loaded.lean` generated the cache and banks, expanded
+  the input, appended a leaf command, loaded the 2,101,266-bit
+  program and preserved a two-bit suffix. The first wrapper returned
+  143 despite printing the expected result. The rerun exited 0
+  (`Loaded2.status`) with the following output.
+
+```text
+Start 0 slots
+Cache and banks 49281 trials
+Input 331788
+Header 2101260, program 2101266
+PASS 14727270 gates, 924 transfers, 15426783 peak, score 0, bins 1, 0, 0
+```
+
+The full-library executable tests were at zero slots, below the
+scheduled range $b=t+1$. Positive-slot full libraries remain
+impractical to materialize. At one slot there are already $2^{136}$
+address pairs per bank. The Lean proofs cover positive slots.
+
+Cached Tectonic rebuilt the [paper](preprints/general-urm-treewidth/paper.pdf)
+from [TeX](preprints/general-urm-treewidth/paper.tex) offline.
+The 117-page PDF passed `qpdf --check`. The TeX log had no unresolved
+references, missing characters or box warnings. The host emitted
+Fontconfig warnings. Text extraction located the graph extension
+on pages 33–35 and page 35 was rendered and inspected.
+
+The private bakkie evidence directory is
+`~/projects/math/scratch/math-formalize81-197.RkMxufBf`. Selected
+SHA-256 values follow.
+
+| File | SHA-256 |
+|---|---|
+| `checked.log` | `8f5aef2dd1ae9b6447cd386202041ef72625c897f1d6a3a3b0ba4efe4f444869` |
+| `Replay.log` | `92d184c0450732e63cba57577f9edc2c43b1b0e8fc0b4de294d400ba3a249c35` |
+| `Audit.log` | `59f0a4311bc76df2ad3992c2765180ca69b264463ea4169064c2977547470271` |
+| `Smoke.log` | `8163c91f06274b03e892d0265b76ad01b4cd038165114f5835422730dcedf567` |
+| `Slots.log` | `5ddd0dc924bb69895e2ef956c871ce2ce86e00bea0ef1e6b20127fea0dfe217a` |
+| `Expand.log` | `2b17b9ab065bbbb8412b880fa5bc81f12ee4abf2157401b6232b6aacb6cbada7` |
+| `Stripes.log` | `8f306601aa0793f91b9cca0a84ff7f12226aa62eb388f99133ca88e789b42ed6` |
+| `Header.log` | `357e5e6eff1e0d4b1e2eecc508244edbff8c308401822ac1e33730fa853b337e` |
+| `Loaded2.log` | `c4c972a5f8e2f0a7f0f19a4afe54603404b49ee4accbd3a74de68bfca0e85235` |
+| `paper.tex` | `730b3982d2216b9faa967b66dc651952e299981dff77e6de202a6058bfef436e` |
+| `paper.pdf` | `27c9ca69666cb2cad10453d9b5b1d50160b3e13f8a6beabd60c659aca92c2d12` |
+
 ## Bakkie math-formalize80-197
 
 **PARTIAL.** The checked endpoint is
