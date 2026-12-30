@@ -46,8 +46,10 @@ theorem strip_spec (N : Fin n → List (Fin n)) (s t : Finset (Fin n)) :
     have hz : mat (ZMod q) R i y = edge (ZMod q) N x y := by
       simp [mat,R,i,support,edge,hy]
     simp only [entry,strip,List.map_map,Function.comp_def,dite_eq_left hx]
-    rw [← List.sum_toFinset _ (show (order u).Nodup from sort_nodup _ _),ordered]
-    exact hv.trans hz
+    rw [← List.sum_toFinset _ (show (order u).Nodup from sort_nodup _ _)]
+    refine Eq.trans (Finset.sum_congr ?_ (fun _ _ => rfl)) (hv.trans hz)
+    ext j
+    simp [order]
 
 theorem field_low (I : Type) (hq : q ≤ 2^b) (N : Fin n → List (Fin n))
     (s t : Finset (Fin n)) :

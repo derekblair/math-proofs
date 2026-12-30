@@ -33,10 +33,10 @@ def polynomial (N : Fin n → List (Fin n)) (p : ℕ) (K : Type) [CommRing K] :=
 
 theorem apply_poly (N : Fin n → List (Fin n)) (v : Site n p → K) :
     polynomial N p K v = ∑ x, ∑ y, ∑ f : Fin p → Fin n, term N v x y f := by
-  simp only [polynomial,sum_apply]
+  simp only [polynomial,Finset.sum_apply]
   refine sum_congr rfl fun x _ => sum_congr rfl fun y _ => sum_congr rfl fun f _ => ?_
   unfold term
-  split_ifs <;> simp [freeInputs,prod_apply]
+  split_ifs <;> simp [freeInputs,Finset.prod_apply]
 
 set_option maxHeartbeats 1600000 in
 theorem represent [Fact q.Prime] (o : Order (Fin n)) (N : Fin n → List (Fin n))

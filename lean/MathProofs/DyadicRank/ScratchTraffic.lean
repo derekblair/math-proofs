@@ -20,7 +20,7 @@ theorem countSpan_fold (a : Index n) (ys : List (Fin n)) (s : Tally n) :
   induction ys with
   | nil => rfl
   | cons y ys ih =>
-    rw [List.foldr_cons,ih,countSpan,List.foldr_cons,List.length_cons]
+    rw [List.foldr_cons,ih,countSpan,List.foldr_cons,List.length_cons,← Nat.add_assoc]
 
 def countRow (a : Index n) (s : Tally n) (x : Fin n) : Tally n :=
   let z := read a x (countSpan a) (narrow _ 0,s.2)

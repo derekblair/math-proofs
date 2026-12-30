@@ -54,7 +54,7 @@ theorem writePruned_rank (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N 
   obtain ⟨he,hs,hc⟩ := writePruned_tail o N hn M w hm hw hr hp old
   have hz : residual (selected N M w) N r p = 0 :=
     Nat.sub_eq_zero_of_le ((le_min (walks_le _ N) (walks_envelope _ N hn)).trans h)
-  rw [hz,Nat.zero_mul,Nat.add_zero] at hc
-  exact ⟨he,hs,hc⟩
+  refine ⟨he,hs,hc.trans_eq ?_⟩
+  rw [hz,Nat.zero_mul,Nat.add_zero (price n (Arena.entries N) (bits n) (bits M) r p)]
 
 end DyadicRank.MomentPrune
