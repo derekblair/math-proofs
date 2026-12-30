@@ -521,7 +521,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_final_probes.py", driver["REPORT"] / "check_final_receipts.py",
                      driver["REPORT"] / "check_zero_prefix.py", driver["REPORT"] / "check_zero_prefix.c",
                      driver["REPORT"] / "check_zero_pairs.py", driver["REPORT"] / "check_zero_pairs.c",
-                     driver["REPORT"] / "check_clock_lean.py",
+                     driver["REPORT"] / "check_clock_lean.py", driver["REPORT"] / "check_edge_scalar.c",
                      driver["REPORT"] / "check_zero_restore.c", driver["REPORT"] / "check_zero_finish.py",
                      driver["REPORT"] / "check_zero_union.py",
                      driver["REPORT"] / "check_double_steps.py", driver["REPORT"] / "check_double_steps.c",

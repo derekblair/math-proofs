@@ -1315,7 +1315,7 @@ def source_state():
         "check_grid_pairs.py", "check_row_clock.py", "check_writer_clock.py", "check_sign_clock.py",
         "clock-predictions.json", "check_empty_clock.py", "check_grid_signs.py", "check_edge_parts.py",
         "check_edge_masks.py", "check_edge_inspections.py", "check_edge_tails.py", "check_edge_certificates.py",
-        "check_edge_pivots.py",
+        "check_edge_pivots.py", "check_edge_scalar.py", "check_edge_scalar.c",
         "check_edge_advance.py", "le-vertex-cover-fpt.py"))
     root = LEAN.parent
     return {"HEAD": git_head(root),
