@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 30 December 2026 \quad (math-proofs PR \#196, tranche 84)}
+\date{Preprint, 30 December 2026 \quad (math-proofs PR \#196, tranche 85)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -71,7 +71,9 @@ expressions for the cover graph. Counts of feasible bump sets can
 support indexing and recovery even though one set may have many
 realizing lists. For expression discovery we give a fixed-parameter
 construction with a bounded palette and sufficient conditions for
-attaining the unrestricted minimum. We state the computational
+attaining the unrestricted minimum. Exact discovery reduces to
+approximating the positions of leaves of some optimum on connected
+orders that survive explicit tests. We state the computational
 hypotheses and the scope of the Lean development separately.
 \end{abstract}
 
@@ -9697,6 +9699,292 @@ $20$ and four at $21$. Thus these two guarantees for this rule
 have concrete limits. The examples use a different numbering
 and orientation from the naturally numbered family above.
 
+\subsection{Searching with uncertain prefix sets (tranche 85)}
+\label{sec:core-windows}
+
+A single guessed permutation can fail because two adjacent names
+occur in the wrong order. We allow uncertainty at both ends of
+each interval. Choices made for one interval need not agree with
+those made for another. We continue to test the expression itself
+against the original cover relation.
+
+Fix the reading $d$ and a constant integer $e\ge0$. Write $k$ for
+the minimum palette and $K$ for the combined-guide palette of
+Corollary~\ref{cor:probe-guides}. Our allowance is
+\[
+                      B=2^{K^2}(n+1)^e .
+\]
+For a permutation $X$ let $X_i$ be the set of its first $i$ names,
+stopping at the end of the list. A set $S$ qualifies if, for some
+$0\le i,h\le n$,
+\[
+                 X_i\subseteq S\subseteq X_{i+h},
+                    \qquad 2^h\le B .
+\]
+Say that $Y$ is \emph{near} $X$ when every prefix set of $Y$
+qualifies. The witnesses $i,h$ can depend on the prefix.
+
+\begin{theorem}[uncertain prefixes]\label{thm:core-windows}
+Suppose we can produce $X$ in FPT time in $k$, including its
+written size. In the same time class we can produce a tape using
+at most the palette of Corollary~\ref{cor:local-guard} and at most
+the palette of every presentation whose leaf list is near $X$.
+In particular the procedure is exact if some optimum leaf list
+$Y$ has maximum delay $a$ and maximum advance $c$ relative to $X$
+with
+\[
+                       2^{\min(n,a+c)}\le B .
+\]
+\end{theorem}
+
+\begin{proof}
+For each $i,h$, halve $B$ repeatedly with rounding down.
+If the result after $h$ steps is positive, append to the first
+$i$ names each subset of the next $h$ names. Otherwise append
+only the empty subset. There are at most $(n+1)^2B$ resulting
+lists, counting repetitions. Every qualifying set occurs, since
+its difference from $X_i$ lies in the window. For every ordered
+pair of lists write the set difference of the second and the first
+in increasing numerical order. This costs polynomial time in
+$n+B$, even with repetitions
+(\lean{Cores.framed\_mem}, \lean{pts\_windows}). The machine
+produces $B$ from $K$ using the charged power operation.
+The upper bound on $K$ in terms of $k$ pays for this computation
+and the resulting list (\lean{square\_time}, \lean{patches\_time}).
+
+Every subterm of a presentation has an interval of the leaf
+list as its support. Take the prefix sets just before and just
+after that interval. Their difference is the required support
+because the complete list has no repeated name. Thus the new
+guide contains every support of every near presentation
+(\lean{window\_mem}, \lean{window\_admits}). Include also the
+leaf intervals of the previous guarded answer and the primary
+guide of Corollary~\ref{cor:probe-guides}. Synthesize on the
+union. The primary guide bounds the search on all inputs, and
+the guarded tape remains feasible (\lean{search\_time},
+\lean{search\_spec}, \lean{search\_le}).
+
+For a prefix of $Y$ of length $t$, every name in $X_{t-a}$
+has arrived, with negative indices interpreted as zero.
+Every name that has arrived lies in $X_{t+c}$.
+Choose $i=\max(0,t-a)$ and $h=\min(n,a+c)$
+(\lean{near\_of\_shift}). This proves the sufficient condition.
+\end{proof}
+
+The argument also works for a generator with a family promise.
+On the promise, the difference list alone supports an optimum
+when a near optimum exists. Conversely an exact tape supplies a
+permutation with both displacements zero. Thus producing a
+permutation within the displayed displacement bound of some
+optimum is equivalent to exact discovery on that family
+(\lean{near\_iff}, \lean{displacement\_iff}). The permutations
+need not determine a common bracketing.
+
+\subsection{Which inputs still need an exact solver?}
+\label{sec:core-reduction}
+
+A \emph{screen} returns a bit and a tape. The tape must attain the
+minimum whenever the bit is set. Suppose the whole screen runs in
+FPT time in $k$ on all orders. For a fixed screen call an order
+\emph{reduced} if its cover graph is connected, collapsing equal
+order profiles preserves its size, and its screen bit is zero.
+
+\begin{theorem}[reduction to connected orders]\label{thm:core-reduction}
+For either reading, exact FPT discovery on all orders is equivalent
+to exact FPT discovery on the reduced orders. One may replace the
+second task by generating a permutation within the displacement
+bound of Theorem~\ref{thm:core-windows} on those orders.
+\end{theorem}
+
+\begin{proof}
+Take the components and test each component and its profile
+quotient. If either test succeeds use a certified tape, expanding
+the representatives when necessary. Otherwise call the proposed
+solver on the quotient and expand its answer.
+
+The quotient has the same minimum as the component, and taking
+profiles again preserves its size. For connectivity, fix one
+component of the quotient and take its preimage in the original
+component. This set is closed under Hasse adjacency because the
+projection preserves covers in both directions. If nonempty it is
+the whole component (\lean{Cores.connected}). Thus every required
+solver call satisfies the promise.
+
+At each discarded position the actual program calls the solver
+on the fixed empty order and ignores the result. This costs a
+constant even if the empty order lies outside the promise.
+For a bound $f(j)(m+1)^a$ on time and output at local palette $j$
+and size $m$, each required call costs at most
+\[
+                    \left(\sum_{i=0}^k f(i)\right)(n+1)^a .
+\]
+The machine need not evaluate this sum. The bound pays for all
+local computations after a polynomial factor, including the
+empty indices. Restore the names and take disjoint unions,
+with palette the maximum of one and the returned palettes
+(\lean{restore\_fast}, \lean{assemble\_fast}). Indeed, for global
+exactness it suffices that each returned palette lies between the
+local minimum and $k$. Their maximum with floor one is then $k$,
+and each term embeds in that palette (\lean{assemble\_spec}).
+This proves the hard direction. The reverse is restriction
+(\lean{reduction}). Apply \lean{displacement\_iff} for the
+alternative formulation.
+\end{proof}
+
+\paragraph{A concrete screen.}
+First allow the quick certificates of Section~\ref{sec:local-supports},
+the successful guard of Corollary~\ref{cor:local-guard}, or a
+combined-guide palette at most three. Also accept when the new
+window search using a chosen FPT reference $X$ returns at most
+three. The small-palette decision gives exactness in both tests
+through three. In particular, every remaining order satisfies
+\[
+ k\ge3,\qquad K\ge4,\qquad
+          2^{\max(0,n-K^2)}>(n+1)^e .
+\]
+Its quotient fails the forest test, and it has no three-colour
+presentation with leaf order near $X$ (\lean{remaining},
+\lean{unresolved}). In Theorem~\ref{thm:core-reduction} the
+permutation generator on this smaller family is free to choose a
+different order from $X$ (\lean{unrestricted\_iff}). Even the
+input numbering works as the initial reference (\lean{natural\_iff}).
+We do not know how to produce the required permutation on all
+remaining inputs.
+
+\paragraph{One algorithm for mixed inputs.}
+Use window search itself on the remaining quotients. To retain
+the global guarantee, take the primary guide together with leaf
+intervals from both the global window answer and the assembled
+local answer. Synthesize on this union. The resulting palette is
+at most that of the global window answer. It is exact whenever
+every doubly uncertified component has a quotient whose window
+answer fits the \emph{global} minimum. A sufficient condition on
+each such quotient is that its own combined guide already fits,
+or it has a near presentation at some budget at most $k$.
+All tests are local, and there is no test against the unknown
+global optimum (\lean{local\_sufficient}, \lean{combined\_time},
+\lean{combined\_exact}). Thus an arbitrarily large component can
+be left to its own guide when a different component needs repair.
+
+\subsection{Exact families independent of the numbering}
+\label{sec:core-forward}
+
+\begin{corollary}[long forward pairs]\label{cor:core-forward}
+Use a linear extension as reference. Suppose there is an optimum
+expression with leaf list $Y$ such that every pair of names at
+positions $i,j$ with $i+r<j$ satisfies $Y_i<_{P}Y_j$.
+Here $Y_i$ denotes an entry, with positions starting at zero.
+If $2^{2r}\le 2^{k^2}(n+1)^e$, the combined search is exact.
+It is also exact if each component missing the quick test has a
+profile quotient satisfying this condition with its own size and
+minimum palette.
+\end{corollary}
+
+\begin{proof}
+Compute a linear extension $X$ by stable refinement by principal
+downsets (\lean{extension\_time}, \lean{extension\_respects}).
+For the name in position $i$ of $Y$, at least $\max(0,i-r)$
+names must come earlier in $X$. Conversely, all names up through
+its position in $X$ lie in the first $i+r+1$ places of $Y$.
+Counting both prefixes shows that delay and advance are at most
+$r$ (\lean{shift\_of\_long}). Now $K\ge k$, so
+Theorem~\ref{thm:core-windows} applies. The local assertion follows
+by the union construction (\lean{forward\_exact}, \lean{mixed\_exact}).
+\end{proof}
+
+For example, start with a chain on $0,\ldots,n-1$, $n\ge5$,
+and remove just the comparisons $(1,2)$ and $(1,3)$. The cover
+graph is a pentagon with a chain above its top. The earlier
+three-colour term in the template numbering has its leaves in
+that order. Every pair more than two places apart is forward
+comparable. An arbitrary renaming transports all the edges,
+the minimum palette and this witness. Take $r=2$ and $k=3$,
+even at $e=0$. This proves exactness for every numbering, including
+arbitrary interleavings of components whose profile quotients are
+such orders and components passing the quick test
+(\lean{tails\_exact}, \lean{mixed\_tails}). Neither the renaming
+nor the tail length is supplied.
+
+\subsection{A lower bound from induced rows}
+\label{sec:core-distance}
+
+\begin{theorem}[separated rows]\label{thm:core-distance}
+Let $j\ge0$ be an integer and let $S$ contain more than $j$ vertices.
+Restrict the undirected adjacency matrix of the Hasse diagram to
+$S$ on both axes. If every two distinct rows differ in at least
+$j+1$ positions, then the minimum palette in either reading
+exceeds $j$.
+\end{theorem}
+
+\begin{proof}
+It suffices to rule out an undirected term on $j$ colours.
+At any subterm, equally coloured vertices have identical final
+rows outside the subterm. Inside it the rest of the term can
+only add whole rectangles on colours. Thus if the final graph
+has $xz$ but lacks $yz$, and $x,y$ have the same colour at the
+subterm, $xz$ must already be present there.
+
+Mark $S$ and descend to a first fork with more than $j$ marks
+and at most $j$ in each child. Write $A,B$ for the two sets of
+marks. Within each child the marked colours are distinct, since
+otherwise the differing positions of two rows lie inside that
+child and number at most $j$. Thus any set of more than $j$
+marks at this fork contains a pair of the same colour on opposite
+sides. Choose one such pair $x\in A$, $y\in B$.
+
+Write $D(x,y)$ for the set of positions in $S$ distinguishing
+their rows. Every distinguishing edge already exists at the fork
+and hence lies in one child. Consequently
+\[
+               D(x,y)\subseteq (A\cap N(x))\cup(B\cap N(y)).
+\]
+Since $|D(x,y)|>j$, we can choose a second pair of the same
+colour as each other, $z\in D(x,y)\cap A$, $w\in D(x,y)\cap B$.
+In particular $xz$ and $yw$ are edges. Now $D(x,y)$ and $D(z,w)$
+are disjoint. A common position on the left would complete a
+triangle with $xz$, and one on the right would complete a triangle
+with $yw$. A Hasse diagram has no triangle, since three pairwise
+comparable elements form a chain and the extremes cannot be
+a cover. We have found two disjoint subsets of $A\cup B$ of
+size greater than $j$ each, contradicting $|A\cup B|\le 2j$
+(\lean{support\_bound}, \lean{lower}).
+\end{proof}
+
+A convenient sufficient condition is minimum degree at least $a$
+and at most $c$ common neighbours for each distinct pair in the
+induced graph on $S$, with $j+2c<2a$. Indeed the number of
+differences is the sum of the degrees minus twice the number of
+common neighbours (\lean{far\_of\_codegree}).
+
+In particular a near presentation on $j+1$ colours is optimal
+under this condition (\lean{combined\_of\_distance}). Neither
+the set $S$ nor its distance certificate is needed by the search.
+The lower test alone does not construct a matching upper bound.
+
+\paragraph{Finite checks.}
+The prefix replay covers all $5{,}914$ permutations through seven
+names. For $2{,}459$ of them the largest necessary window is
+strictly smaller than $\min(n,a+c)$. It also checks the transported
+three-colour tape in both readings on $5{,}952$ numberings of
+pentagons with a chain above them. In the different orientation
+at the end of Section~\ref{sec:local-supports}, the leaf list
+$(0,2,1,3,4,\ldots,n-1)$ has delay and advance one relative to
+the input numbering. Already allowance four includes all its
+intervals and repairs both losses at 17 and 21 names. The replay
+checks the tapes using this smaller list.
+
+The distance replay enumerates $6{,}229$ labelled triangle-free
+graphs through six vertices. A larger example takes the points
+and lines of the Fano plane ordered by incidence, with two extra
+maximal neighbours of one point. The full matrix has equal rows
+but the original fourteen vertices have minimum row distance four.
+Theorem~\ref{thm:core-distance} rules out three colours there.
+A separate finite test also excludes four by checking the possible
+first forks. For the incidence order of the projective plane over
+$\mathbf F_3$ the replay finds $26$ vertices, degree four and
+maximum codegree one. The theorem thus rules out five colours.
+These tests give no matching upper bounds.
+
 \subsection{A linear expression for the lower bound (tranche 28)}
 \label{sec:thin}
 
@@ -12007,7 +12295,11 @@ The bounded-palette construction is uniform in the minimum palette.
 Theorem~\ref{thm:local-supports} gives an exact algorithm with a
 factor exponential in the residual profile count.
 Corollary~\ref{cor:palette-cap} gives conditions for exactness or
-a prescribed excess. Unrestricted FPT discovery of the minimum
+a prescribed excess. Theorem~\ref{thm:core-reduction} reduces
+exact discovery to approximate positions on connected orders
+with distinct profiles that fail a computable screen.
+Corollary~\ref{cor:core-forward} handles arbitrary numberings
+under the long-pair condition. Unrestricted FPT discovery of the minimum
 palette remains open here. The explicit-directory obstruction
 applies to that representation. Polynomial generation of the earlier
 sparse and signed packets at every fixed palette remains separate.

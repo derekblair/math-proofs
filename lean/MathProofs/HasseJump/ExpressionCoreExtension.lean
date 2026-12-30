@@ -50,10 +50,15 @@ theorem extension_respects (p : Poset) (x y : Fin p.code.N) (h : p.code.rel x y)
         _ = (extension p)[(extension p).idxOf x.val] := (List.getElem_idxOf (lt x)).symm
         _ = (extension p)[(extension p).idxOf y.val] := by simp only [a]
         _ = _ := List.getElem_idxOf (lt y)
-    exact (p.isPoset.irrefl y (Fin.ext eq ▸ h)).elim
+    have same : x = y := Fin.ext eq
+    subst x
+    exact (p.isPoset.irrefl y h).elim
   have sorted := Refinement.sorted (column p) (natural p) (natural p) (R := fun _ _ => True)
     (List.pairwise_iff_getElem.mpr fun _ _ _ _ _ => trivial)
-  have before := List.pairwise_iff_getElem.mp sorted _ _ (lt y) (lt x) a
+  have before : Refinement.Before (column p) (fun _ _ => True) (natural p).reverse
+      ((extension p)[(extension p).idxOf y.val]'(lt y))
+      ((extension p)[(extension p).idxOf x.val]'(lt x)) :=
+    List.pairwise_iff_getElem.mp sorted _ _ (lt y) (lt x) a
   rw [List.getElem_idxOf,List.getElem_idxOf] at before
   have eq := (Refinement.monotone before mono).2 y.val
     (List.mem_reverse.mpr (List.mem_range.mpr y.isLt))

@@ -75,9 +75,9 @@ theorem natural_family (M : CostModel) :
   family d e natural (natural_time d M)
 
 theorem combined_of_distance {k : ℕ} {S : Finset (Fin p.code.N)}
-    (hk : 3 ≤ k) (many : k < S.card) (far : Far (Profiles.target false p) S k)
+    (many : k < S.card) (far : Far (Profiles.target false p) S k)
     (hit : Around d e X p (k+1)) : (combined d e X p).1 = width d p := by
   have le := (combined_spec d e X p).2.1.trans (search_le d e X p hit)
-  exact Nat.le_antisymm (le.trans (lower d p hk many far)) (combined_spec d e X p).1
+  exact Nat.le_antisymm (le.trans (lower d p many far)) (combined_spec d e X p).1
 
 end HasseJump.Clique.Search.Cores

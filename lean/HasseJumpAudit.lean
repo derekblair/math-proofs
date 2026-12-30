@@ -17147,6 +17147,10 @@ example (M : CostModel) (d : Bool) :
   IO.println "core prefix and displacement checks passed"
 
 end CoreSearchAudit
+#check HasseJump.Clique.Search.Cores.row
+#print axioms HasseJump.Clique.Search.Cores.row
+#check HasseJump.Clique.Search.Cores.far_of_codegree
+#print axioms HasseJump.Clique.Search.Cores.far_of_codegree
 
 section NumberedIncidenceAudit
 open HasseJump HasseTreedepth Param HasseJump.Frontier.Exact

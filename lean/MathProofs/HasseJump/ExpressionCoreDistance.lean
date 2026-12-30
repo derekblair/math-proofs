@@ -4,8 +4,8 @@ import MathProofs.HasseJump.ExpressionLocalAdaptive
 
 At a fork where the two children each contain at most k marked vertices,
 a repeated colour can distinguish neighbours only inside the corresponding
-child. At distance 2k-2 any overlap forces two full palettes and a clique
-of size k in each child. This is impossible on a Hasse diagram for k ≥ 3.
+child. More than k differences force a second pair within the first
+difference set. Triangle-freeness makes the two difference sets disjoint.
 -/
 
 namespace HasseJump.Clique.Search.Cores
@@ -21,9 +21,34 @@ def differences (G : V → V → Prop) [DecidableRel G] (T : Finset V) (x y : V)
   T.filter fun z => (G x z ∧ ¬ G y z) ∨ (G y z ∧ ¬ G x z)
 
 def Far (G : V → V → Prop) [DecidableRel G] (T : Finset V) (k : ℕ) :=
-  ∀ x ∈ T, ∀ y ∈ T, x ≠ y → 2*k-2 ≤ (differences G T x y).card
+  ∀ x ∈ T, ∀ y ∈ T, x ≠ y → k < (differences G T x y).card
 
-private theorem injective (hk : 3 ≤ k) (far : Far G T k) (h : t.Context false G)
+def row (G : V → V → Prop) [DecidableRel G] (T : Finset V) (x : V) :=
+  T.filter (G x)
+
+/-- Minimum degree and maximum codegree, both measured within the marks. -/
+theorem far_of_codegree {a c : ℕ}
+    (deg : ∀ x ∈ T, a ≤ (row G T x).card)
+    (common : ∀ x ∈ T, ∀ y ∈ T, x ≠ y → (row G T x ∩ row G T y).card ≤ c)
+    (sep : k + 2*c < 2*a) : Far G T k := by
+  intro x hx y hy ne
+  have sub : (row G T x ∪ row G T y) \ (row G T x ∩ row G T y) ⊆ differences G T x y := by
+    intro z hz
+    obtain ⟨yes,no⟩ := mem_sdiff.mp hz
+    rcases mem_union.mp yes with u | v
+    · obtain ⟨m,h⟩ := mem_filter.mp u
+      exact mem_filter.mpr ⟨m,.inl ⟨h,fun g => no (mem_inter.mpr ⟨u,mem_filter.mpr ⟨m,g⟩⟩)⟩⟩
+    · obtain ⟨m,h⟩ := mem_filter.mp v
+      exact mem_filter.mpr ⟨m,.inr ⟨h,fun g => no (mem_inter.mpr ⟨mem_filter.mpr ⟨m,g⟩,v⟩)⟩⟩
+  apply lt_of_lt_of_le _ (card_le_card sub)
+  rw [card_sdiff_of_subset (fun z hz => mem_union_left _ (mem_inter.mp hz).1)]
+  have count := card_union_add_card_inter (row G T x) (row G T y)
+  have cx := deg x hx
+  have cy := deg y hy
+  have bound := common x hx y hy ne
+  omega
+
+private theorem injective (far : Far G T k) (h : t.Context false G)
     (small : (T ∩ t.verts).card ≤ k) : Set.InjOn t.color ↑(T ∩ t.verts) := by
   intro x hx y hy eq
   obtain ⟨ax,bx⟩ := mem_inter.mp hx
@@ -38,8 +63,7 @@ private theorem injective (hk : 3 ≤ k) (far : Far G T k) (h : t.Context false 
     rcases u with ⟨a,b⟩ | ⟨a,b⟩
     · exact b (eqv.mp a)
     · exact b (eqv.mpr a)
-  have := (far x ax y ay ne).trans ((card_le_card sub).trans small)
-  omega
+  exact (far x ax y ay ne).not_ge ((card_le_card sub).trans small)
 
 omit [DecidableRel G] in
 private theorem present (h : t.Context false G) {x y z : V}
@@ -53,91 +77,85 @@ private theorem present (h : t.Context false G) {x y z : V}
       exact False.elim (no ((f y hy z m).mpr (.inr b)))
   · exact False.elim (no ((h.outside x hx y hy eq z m).1.mp yes))
 
-private theorem overlap (irr : ∀ x, ¬ G x x) (far : Far G T k)
-    (h : (fork l r).Context false G)
+private theorem collision (far : Far G T k) (h : (fork l r).Context false G)
     (a : (T ∩ l.verts).card ≤ k) (b : (T ∩ r.verts).card ≤ k)
-    {x y : V} (hx : x ∈ T ∩ l.verts) (hy : y ∈ T ∩ r.verts)
-    (eq : l.color x = r.color y) :
-    (T ∩ l.verts).card = k ∧ (T ∩ r.verts).card = k ∧
-      ∀ z ∈ T ∩ l.verts, z ≠ x → G x z := by
-  obtain ⟨ax,bx⟩ := mem_inter.mp hx
-  obtain ⟨ay,by'⟩ := mem_inter.mp hy
-  have nx := h.valid.2.2 x bx
-  have ny : y ∉ l.verts := fun e => h.valid.2.2 y e by'
-  have ne : x ≠ y := fun e => nx (e.symm ▸ by')
-  have mx : x ∈ (fork l r).verts := mem_union_left _ bx
-  have my : y ∈ (fork l r).verts := mem_union_right _ by'
-  have same : (fork l r).color x = (fork l r).color y := by
-    simpa only [color,if_pos bx,if_neg ny] using eq
-  have belongs {z : V} (u : G y z) (v : ¬ G x z) : z ∈ r.verts := by
-    rcases present h my mx same.symm u v with p | q
-    · exact (ny p.1).elim
-    · exact q.2.1
-  have sub : differences G T x y ⊆ (T ∩ l.verts).erase x ∪ (T ∩ r.verts).erase y := by
-    intro z hz
-    obtain ⟨m,u⟩ := mem_filter.mp hz
-    rcases u with ⟨yes,no⟩ | ⟨yes,no⟩
-    · have nz : z ≠ x := by rintro rfl; exact irr _ yes
-      rcases present h mx my same yes no with p | q
-      · exact mem_union_left _ (mem_erase.mpr ⟨nz,mem_inter.mpr ⟨m,p.2.1⟩⟩)
-      · exact (nx q.1).elim
-    · have nz : z ≠ y := by rintro rfl; exact irr _ yes
-      exact mem_union_right _ (mem_erase.mpr ⟨nz,mem_inter.mpr ⟨m,belongs yes no⟩⟩)
-  have low := far x ax y ay ne
-  have top := card_union_le ((T ∩ l.verts).erase x) ((T ∩ r.verts).erase y)
-  rw [card_erase_of_mem hx,card_erase_of_mem hy] at top
-  have le := card_le_card sub
-  have full := eq_of_subset_of_card_le sub (by omega)
-  refine ⟨by omega,by omega,fun z hz zn => ?_⟩
-  have hit : z ∈ differences G T x y :=
-    by rw [full]; exact mem_union_left _ (mem_erase.mpr ⟨zn,hz⟩)
-  rcases (mem_filter.mp hit).2 with yes | no
-  · exact yes.1
-  · exact (h.valid.2.2 z (mem_inter.mp hz).2 (belongs no.1 no.2)).elim
+    {S : Finset V} (sub : S ⊆ T ∩ (fork l r).verts) (large : k < S.card) :
+    ∃ x ∈ S, ∃ y ∈ S, x ∈ l.verts ∧ y ∈ r.verts ∧
+      (fork l r).color x = (fork l r).color y := by
+  have low : (univ : Finset (Fin k)).card < S.card := by
+    rwa [card_univ,Fintype.card_fin]
+  obtain ⟨x,hx,y,hy,ne,eq⟩ := exists_ne_map_eq_of_card_lt_of_maps_to
+    (f := (fork l r).color) low (fun _ _ => mem_univ _)
+  obtain ⟨tx,mx⟩ := mem_inter.mp (sub hx)
+  obtain ⟨ty,my⟩ := mem_inter.mp (sub hy)
+  rcases mem_union.mp mx with lx | rx <;> rcases mem_union.mp my with ly | ry
+  · rw [color,if_pos lx,color,if_pos ly] at eq
+    exact (ne (injective far h.left a (mem_inter.mpr ⟨tx,lx⟩) (mem_inter.mpr ⟨ty,ly⟩) eq)).elim
+  · exact ⟨x,hx,y,hy,lx,ry,eq⟩
+  · exact ⟨y,hy,x,hx,ly,rx,eq.symm⟩
+  · have lx : x ∉ l.verts := fun m => h.valid.2.2 x m rx
+    have ly : y ∉ l.verts := fun m => h.valid.2.2 y m ry
+    rw [color,if_neg lx,color,if_neg ly] at eq
+    exact (ne (injective far h.right b (mem_inter.mpr ⟨tx,rx⟩) (mem_inter.mpr ⟨ty,ry⟩) eq)).elim
 
-private theorem fork_bound (hk : 3 ≤ k) (irr : ∀ x, ¬ G x x)
-    (tri : ∀ x y z, G x y → G y z → ¬ G x z) (far : Far G T k)
+private theorem side (h : (fork l r).Context false G)
+    {x y z : V} (hx : x ∈ l.verts) (hy : y ∈ r.verts)
+    (eq : (fork l r).color x = (fork l r).color y) (m : z ∈ differences G T x y) :
+    (z ∈ l.verts ∧ G x z) ∨ (z ∈ r.verts ∧ G y z) := by
+  have mx : x ∈ (fork l r).verts := mem_union_left _ hx
+  have my : y ∈ (fork l r).verts := mem_union_right _ hy
+  rcases (mem_filter.mp m).2 with ⟨yes,no⟩ | ⟨yes,no⟩
+  · rcases present h mx my eq yes no with u | v
+    · exact .inl ⟨u.2.1,yes⟩
+    · exact (h.valid.2.2 x hx v.1).elim
+  · rcases present h my mx eq.symm yes no with u | v
+    · exact (h.valid.2.2 y u.1 hy).elim
+    · exact .inr ⟨v.2.1,yes⟩
+
+private theorem fork_bound (tri : ∀ x y z, G x y → G y z → ¬ G x z) (far : Far G T k)
     (h : (fork l r).Context false G)
     (a : (T ∩ l.verts).card ≤ k) (b : (T ∩ r.verts).card ≤ k) :
     (T ∩ (fork l r).verts).card ≤ k := by
-  have left := injective hk far h.left a
-  have right := injective hk far h.right b
-  have dis : Disjoint ((T ∩ l.verts).image l.color) ((T ∩ r.verts).image r.color) := by
+  by_contra! large
+  have inside {x y : V} (hx : x ∈ l.verts) (hy : y ∈ r.verts)
+      (eq : (fork l r).color x = (fork l r).color y) :
+      differences G T x y ⊆ T ∩ (fork l r).verts := by
+    intro z hz
+    refine mem_inter.mpr ⟨(mem_filter.mp hz).1,?_⟩
+    exact mem_union.mpr ((side h hx hy eq hz).imp And.left And.left)
+  obtain ⟨x,hx,y,hy,lx,ry,eq⟩ := collision far h a b (Finset.Subset.refl _) large
+  have big := far x (mem_inter.mp hx).1 y (mem_inter.mp hy).1
+    (fun e => h.valid.2.2 x lx (e.symm ▸ ry))
+  obtain ⟨z,hz,w,hw,lz,rw',eq'⟩ := collision far h a b (inside lx ry eq) big
+  have more := far z (mem_filter.mp hz).1 w (mem_filter.mp hw).1
+    (fun e => h.valid.2.2 z lz (e.symm ▸ rw'))
+  have xz : G x z := ((side h lx ry eq hz).resolve_right
+    (fun t => h.valid.2.2 z lz t.1)).2
+  have yw : G y w := ((side h lx ry eq hw).resolve_left
+    (fun t => h.valid.2.2 w t.1 rw')).2
+  have dis : Disjoint (differences G T x y) (differences G T z w) := by
     apply disjoint_left.mpr
-    intro c u v
-    obtain ⟨x,hx,hc⟩ := mem_image.mp u
-    obtain ⟨y,hy,hd⟩ := mem_image.mp v
-    have eq := hc.trans hd.symm
-    obtain ⟨size,full,star⟩ := overlap irr far h a b hx hy eq
-    have all : (T ∩ r.verts).image r.color = univ := by
-      apply eq_of_subset_of_card_le (subset_univ _)
-      rw [card_image_of_injOn right,full,card_univ,Fintype.card_fin]
-    have many : 1 < ((T ∩ l.verts).erase x).card := by
-      rw [card_erase_of_mem hx,size]
-      omega
-    obtain ⟨z,hz,w,hw,ne⟩ := one_lt_card.mp many
-    obtain ⟨zn,zm⟩ := mem_erase.mp hz
-    obtain ⟨wn,wm⟩ := mem_erase.mp hw
-    have hit : l.color z ∈ (T ∩ r.verts).image r.color := by rw [all]; exact mem_univ _
-    obtain ⟨j,hj,ej⟩ := mem_image.mp hit
-    have zw := (overlap irr far h a b zm hj ej.symm).2.2 w wm ne.symm
-    exact tri x z w (star z zm zn) zw (star w wm wn)
-  rw [verts,inter_union_distrib_left]
-  have bound := card_le_univ ((T ∩ l.verts).image l.color ∪ (T ∩ r.verts).image r.color)
-  rw [card_union_of_disjoint dis,card_image_of_injOn left,card_image_of_injOn right,
-    Fintype.card_fin] at bound
-  exact (card_union_le _ _).trans bound
+    intro v u m
+    rcases side h lx ry eq u with i | i <;> rcases side h lz rw' eq' m with j | j
+    · exact tri x z v xz j.2 i.2
+    · exact h.valid.2.2 v i.1 j.1
+    · exact h.valid.2.2 v j.1 i.1
+    · exact tri y w v yw j.2 i.2
+  have sum := card_le_card (union_subset (inside lx ry eq) (inside lz rw' eq'))
+  rw [card_union_of_disjoint dis,verts,inter_union_distrib_left] at sum
+  exact (Nat.add_lt_add big more).not_ge
+    ((sum.trans (card_union_le _ _)).trans (Nat.add_le_add a b))
 
-theorem support_bound (hk : 3 ≤ k) (irr : ∀ x, ¬ G x x)
-    (tri : ∀ x y z, G x y → G y z → ¬ G x z) (far : Far G T k)
+theorem support_bound (tri : ∀ x y z, G x y → G y z → ¬ G x z) (far : Far G T k)
     (h : t.Context false G) : (T ∩ t.verts).card ≤ k := by
   induction t with
   | empty i => simp [verts]
   | leaf x i =>
+    have pos := i.isLt
     exact (card_le_card inter_subset_right).trans (by rw [verts,card_singleton]; omega)
   | paint i j t ih => exact ih h.paint
   | link i j t ih => exact ih h.link
-  | fork l r il ir => exact fork_bound hk irr tri far h (il h.left) (ir h.right)
+  | fork l r il ir => exact fork_bound tri far h (il h.left) (ir h.right)
 
 private theorem triangle (p : Poset) (a b c : Fin p.code.N)
     (ab : HasseAdj p.code.rel a b) (bc : HasseAdj p.code.rel b c) :
@@ -159,7 +177,7 @@ private theorem triangle (p : Poset) (a b c : Fin p.code.N)
   exact chain _ _ _ v u (Or.symm ac)
 
 theorem lower (d : Bool) (p : Poset) {S : Finset (Fin p.code.N)}
-    (hk : 3 ≤ k) (many : k < S.card) (far : Far (target false p) S k) :
+    (many : k < S.card) (far : Far (target false p) S k) :
     k < width d p := by
   have le : width false p ≤ width d p := by
     cases d
@@ -168,27 +186,27 @@ theorem lower (d : Bool) (p : Poset) {S : Finset (Fin p.code.N)}
   apply lt_of_lt_of_le _ le
   by_contra! small
   obtain ⟨u,ok⟩ := ((Profiles.original_spec false p).2.1 k).mpr small
-  have bound := support_bound (T := S) (G := target false p) hk (Cuts.no_loop false p) (triangle p) far ok.context
+  have bound := support_bound (T := S) (G := target false p) (triangle p) far ok.context
   have sub : S ⊆ u.verts := fun x _ => ok.2.1 x
   rw [inter_eq_left.mpr sub] at bound
   exact many.not_ge bound
 
 theorem exact_of_core (d : Bool) (e : ℕ) (p : Poset) {S : Finset (Fin p.code.N)}
-    (hk : 3 ≤ k) (many : k < S.card) (far : Far (target false p) S k)
+    (many : k < S.card) (far : Far (target false p) S k)
     (cap : (adaptive d e p).1 ≤ k+1) :
     (adaptive d e p).1 = width d p := by
-  have lo := lower d p hk many far
+  have lo := lower d p many far
   have hi := (adaptive_spec d e p).1
   omega
 
 /-- The machine does not receive the marked set or any lower bound. -/
 theorem certified_tapes (M : CostModel) (d : Bool) (e : ℕ) {A : Poset → Prop}
     (cert : ∀ p, A p → ∃ k, ∃ S : Finset (Fin p.code.N),
-      3 ≤ k ∧ k < S.card ∧ Far (target false p) S k ∧ (adaptive d e p).1 ≤ k+1) :
+      k < S.card ∧ Far (target false p) S k ∧ (adaptive d e p).1 ≤ k+1) :
     Exterior.Tapes M d A id := by
   obtain ⟨t,run,f,a,cost⟩ := LocalSupports.adaptive_time d e M
   refine ⟨adaptive d e,⟨t,run,f,a,fun p _ => cost p trivial⟩,fun p hp => ?_⟩
-  obtain ⟨j,S,hj,many,far,cap⟩ := cert p hp
-  exact ⟨_,(exact_of_core d e p hj many far cap).le,(adaptive_spec d e p).2.2⟩
+  obtain ⟨j,S,many,far,cap⟩ := cert p hp
+  exact ⟨_,(exact_of_core d e p many far cap).le,(adaptive_spec d e p).2.2⟩
 
 end HasseJump.Clique.Search.Cores
