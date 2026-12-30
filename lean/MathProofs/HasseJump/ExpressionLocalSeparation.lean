@@ -72,6 +72,7 @@ theorem strict :
     Writer d treeModel Exterior.Tails ∧ ¬ Saturated.Local.Writer treeModel d Exterior.Tails := by
   refine ⟨of_power d _ ⟨fun _ => 1,0,?_⟩,Saturated.Pentagon.obstruction d⟩
   rintro _ ⟨j,rfl⟩
+  dsimp only
   rw [tail_zero,pow_zero,pow_zero,mul_one]
 
 end HasseJump.Clique.Search.LocalSupports
