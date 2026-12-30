@@ -21,7 +21,7 @@ private theorem numbers (xs : List (Fin m)) (a : Array (Fin m)) :
 
 theorem numberPages_spec (m : ℕ) : Suffix (numberPages m) (List.finRange m) := by
   have he : (numberPages m).cells.toList = List.finRange m := by
-    simp [numberPages,Neighbor.vertices_spec,numbers]
+    simp [numberPages,Neighbor.vertices_spec]
   have hs : (numberPages m).cells.size = m := by
     simpa using congrArg List.length he
   refine ⟨hs,by simp [numberPages],?_⟩
@@ -51,7 +51,7 @@ theorem makePages_spec (n m : ℕ) :
   obtain ⟨a,he,ha,hv⟩ := provision_spec (universal_ports n)
   let s : Pages n m := ⟨Array.replicate m a,numberPages m⟩
   have get (i : Fin m) : s.atPage i = a := by
-    simp [s,Pages.atPage,Array.getElem?_replicate,i.isLt]
+    simp [s,Pages.atPage,i.isLt]
   refine ⟨s,?_,by simp [s],numberPages_spec m,List.nodup_finRange m,?_,?_⟩
   · simp only [makePages,he,Option.map_some,fill_eq a (cursorWidth m) (pageBits n) m (Packed.vertex_fit m),s,startup]
   · intro i

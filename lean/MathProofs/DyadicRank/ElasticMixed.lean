@@ -29,7 +29,7 @@ theorem mixed_eq (d : Directory) (xs : List Event) (n : ℕ) :
     rw [ih,project]
     by_cases h : m = n
     · subst m
-      simp only [dite_eq_left rfl,lookup_save,run,List.foldl_cons]
+      simp [lookup_save,run]
     · rw [dite_eq_right h,lookup_other d h]
 
 theorem project_protect (n i : ℕ) (xs : List Event) (h : (⟨n,.drop i⟩ : Event) ∉ xs) :

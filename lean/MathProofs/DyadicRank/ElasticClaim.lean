@@ -32,7 +32,7 @@ theorem claim_spec (h : s.Fits) (N : Input n) (p : ℕ) :
   obtain ⟨b,t,hb,hf,hr,hl,hd⟩ := page_acquire ha hz N p
   obtain ⟨hs,hw,hk,_⟩ := insert_spec h (encodePage b)
   simp only [claim,he,hb,meterInsert_eq]
-  exact ⟨rfl,hs,insert_live h _,insert_peak h _,hk,b,t,hw,hf,hr,hl,hd⟩
+  exact ⟨True.intro,hs,insert_live h _,insert_peak h _,hk,b,t,hw,hf,hr,hl,hd⟩
 
 theorem suspended (h : s.Fits) (N : Input n) (p : ℕ)
     (ops : List (Op (pageWidth n))) (hn : Op.drop s.next ∉ ops) :

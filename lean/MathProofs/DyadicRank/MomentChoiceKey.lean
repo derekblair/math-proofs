@@ -39,7 +39,7 @@ theorem perRow_size (o : Order (Fin n)) (N : Input n) (p : ℕ) :
     (MomentShore.program o N p).size ≤ (n+1)*perRow n p (root o N p) := by
   let z := root o N p
   have ha := Nat.div_add_mod z (n+1)
-  have hb := Nat.mod_lt z (Nat.succ_pos n)
+  have hb : z % (n+1) < n+1 := Nat.mod_lt z (Nat.succ_pos n)
   have hc : z ≤ (n+1)*(1+z/(n+1)) := by rw [Nat.mul_add,Nat.mul_one]; omega
   exact (MomentLocal.program_size o N p).trans
     ((Nat.mul_le_mul_right _ hc).trans_eq (Nat.mul_assoc _ _ _))

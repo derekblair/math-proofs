@@ -36,5 +36,7 @@ theorem keep_spec (hq : q ≤ 2^b) (R : I → Finset J) (s : Finset I) :
   obtain ⟨he,hc⟩ := run_spec hq (fun i : s => R i.val)
   refine ⟨?_,hc⟩
   simp only [keep,he,StoredPivot.keep,StoredPivot.ids,List.map_map,Function.comp_def,record]
+  ext x
+  simp only [mem_image,List.mem_toFinset]
 
 end DyadicRank.StoredWord

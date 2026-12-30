@@ -23,7 +23,7 @@ theorem exists_formula (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (M p : ℕ)
     (q : Radix.PrimeTape.Entry) (hq : q.val ≤ 2^bits n M p)
     (hg : q.val.Coprime (divisor o N)) :
     ∃ a : Tape.Formula (Site n p), Suitable o N M q a := by
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   obtain ⟨a,s,hs,he,hk,hc⟩ := represent o N hn hq hg p
   rw [Finset.empty_union] at hk
   refine ⟨a,?_,hs,Nat.add_le_add_right ((Finset.card_le_card hk).trans hc) 2⟩

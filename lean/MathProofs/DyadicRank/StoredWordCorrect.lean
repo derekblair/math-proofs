@@ -45,5 +45,6 @@ theorem correct_spec (hq : q ≤ 2^b) (A : Matrix I J (ZMod q)) (v : J → ZMod 
   rw [dot_spec hq]
   simp only [digits,Fermat.minus_spec b hq,accumulate_spec hq,sum_const,card_univ,
     smul_eq_mul,StoredPivot.correct,correction,WordSieve.addCost]
+  rfl
 
 end DyadicRank.StoredWord

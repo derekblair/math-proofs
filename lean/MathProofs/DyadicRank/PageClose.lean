@@ -49,7 +49,7 @@ theorem Sound.closed (h : Sound s) (i : Fin m) :
 
 theorem Inventory.reuse (h : Inventory s xs) (ht : slot (s.atPage i) 0 = some t)
     (N : Route.Input n) (p : ℕ) :
-    (openPage (closePage s i).2 N p).1 = some (i,fees N p) := by
+    (Bitmap.openPage (Bitmap.closePage s i).2 N p).1 = some (i,fees N p) := by
   obtain ⟨r,he,hr,_⟩ := h.closePage ht
   obtain ⟨b,u,hb,_⟩ := hr.openPage N p
   rw [he]

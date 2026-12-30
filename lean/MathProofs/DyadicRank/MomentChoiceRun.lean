@@ -29,6 +29,7 @@ theorem run_eq (o : Order (Fin n)) (N : Input n) (w : Rows n p) (hw : ∀ j, sma
     let y := branch o G M w s
     run o N M w s = (y.1,(MomentPrune.build N M w).2 + (survey o G p).2 + y.2) := by
   simp only [run,(MomentPrune.build_spec N hw).1,reduced,branch]
+  rfl
 
 theorem run_iff (o : Order (Fin n)) (N : Input n) (w : Rows n p) (hw : ∀ j, small M (w j))
     (s : Cells) :
