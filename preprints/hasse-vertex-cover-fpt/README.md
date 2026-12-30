@@ -6,7 +6,7 @@ The input is the strict comparison matrix of a finite labelled poset. The algori
 
 The paper gives a deterministic fixed-parameter bit-time argument for the exact count, parameterized by the minimum Hasse vertex-cover size. Lean proves that an executable Boolean-list evaluator returns the exact count. It bounds [algebraic stages](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCost.lean), coefficients and reconstruction fractions. The [TM2 translation](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStackCode.lean) preserves transition counts for Boolean stack code. Stack code with proved transition bounds covers the core orders, the type census, word arithmetic, determinants and the [grid filter](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGridFilter.lean). Its tables, grid size and width are [laid down](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGridSize.lean) from the core length and the number of labels. The [tranche 96 audits](../../VERIFY-187.md#all-input-machine-checks) check the full machine theorem, including the recursive solver.
 
-**Verified in Lean.** The [paired and adaptive programs](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCommonTime.lean) each compute the count on all valid inputs. Both have binary alphabets on every stack and a common primitive-recursive multiplier. The [physical replay](#empty-input-from-header-to-halt) covers 97,033,797,067,880,033 positions with 72,951 gaps. The [direct count](../../VERIFY-187.md#direct-signed-inspection-count) matched the one-edge bit sum numerically. Its complete Lean proof remains open.
+**Verified in Lean.** The [paired and adaptive programs](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCommonTime.lean) each compute the count on all valid inputs. Both have binary alphabets on every stack and a common primitive-recursive multiplier. The [physical replay](#tranche-99) covers 101,751,493,349,760,059 positions with 72,948 gaps. The [direct count](../../VERIFY-187.md#direct-signed-inspection-count) matched the one-edge bit sum numerically. Its complete Lean proof remains open.
 
 The [adaptive stack program](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCoreDispatch.lean) computes a greedy Hasse cover of size $h$ from the input. It skips interpolation when the cover is empty or contains all $n$ labels. In the first case the census factorial gives $n!$. In the second, [each surviving order](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseFullOrder.lean) is already a complete extension and contributes one. Only $0<h<n$ uses the [original interpolation stage](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePairedController.lean).
 
@@ -247,6 +247,12 @@ The [combined audit](../../VERIFY-187.md#tranche-97-verification-totals) covers 
 The [signed calculation](../../VERIFY-187.md#direct-signed-inspection-count) counted **189,863,551,316,776** inspections over the common retained points. It reproduced **37,278,589,560,845** positive tail bits, every proposed slice and the [four numerical grid clocks](../../VERIFY-187.md#four-grid-prices-from-the-signed-count). The complete Lean reduction remains open.
 
 The [audit plan](../../VERIFY-187.md#two-stages-of-the-declaration-audit) covers 830 modules before the long bit counts and 896 in total. Neither new stage has a Lean receipt.
+
+### Tranche 99
+
+[Probes 41 through 43](../../VERIFY-187.md#probes-41-through-43) added **4,717,696,281,880,026** positions and completed the four probe interiors of sample 10. Probe 43 started from the caller's live tapes. The slices used calculated offsets and shared control. Physical checks cover **101,751,493,349,760,059** positions with **72,948 gaps**. A continuous run through halt remains open.
+
+The [new numerical bounds](../../VERIFY-187.md#bounds-before-reading-the-slice-counts) fix 1,030 of 1,044 leading digits in both four-label time predictions before reading the proposed slice counts. The [audit plan](../../VERIFY-187.md#coverage-of-the-declaration-audit) checks 4,695 named declarations across 896 modules, with a separate stage for the positive sum. These new Lean checks remain **UNVERIFIED**.
 
 ## Reproduction
 

@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **97,033,797,067,880,033** distinct positions on empty input.
-The **72,951** [remaining gaps](#individual-coverage-in-tranche-98)
-include 117 later sample interiors and 17 gaps in the final division.
+Native checks cover **101,751,493,349,760,059** distinct positions on empty input.
+The **72,948** [remaining gaps](#individual-coverage-in-tranche-99)
+include 114 later sample interiors and 17 gaps in the final division.
 The [combined audit](../../../VERIFY-187.md#tranche-97-verification-totals)
 covers 488 freshly built modules with 3,292 named checks.
 These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
@@ -3505,6 +3505,25 @@ the stable control and each transfer against the six incoming tapes,
 then uses the returned lengths to advance. All 2,016 logged returns
 from 57 probes led to the same 9,800 rows and halt clock as the
 grouped run. The next sample job is probe 41 at restart 30.
+
+### Individual coverage in tranche 99
+
+[Probes 41 through 43](../../../VERIFY-187.md#probes-41-through-43)
+added 4,717,696,281,880,026 positions. All four probe interiors in
+sample 10 now have native coverage. The [interpreter](check_live_dispatch.py)
+started probe 43 from the running caller's control state and six
+tapes. It calculated offsets for parallel scans and checked each
+returned state against the following start. Reloading the 56 new
+returns brought the total to 2,184 saved returns from 60 probes.
+All 9,800 rows, the four boundaries of each of 49 calls and the first
+halt agreed with the grouped execution.
+
+The [incremental stream](check_probe_resume.py) matched the
+[reconstruction](check_probe_checkpoint.py) from the original intervals.
+Counting the two historical zero logs once gives 101,751,493,349,760,059
+positions through first halt and 72,948 gaps. Shared control and
+calculated slice entries still leave continuous physical replay open.
+Resume from the probe-only checkpoint at job 33 for probe 45.
 
 ## Near-optimal jump score histograms
 

@@ -228,18 +228,18 @@ all denominators still gives an unreduced sum of at most $C(k)x^3$ bits.
 Factorials and the final sum fit this bound. Schoolbook arithmetic and
 sequential record scans therefore suffice for fixed-parameter bit time.
 
-\boxnote{{\bf Formal scope.} Lean verifies two fixed binary-stack TM2 machines
-with exact output in $C(k)(L+1)^4$ steps for $L=n^2+n+1$.
-One edge with isolated labels forces exponent four for both.
-The adaptive machine skips interpolation at $h=0$ or $h=n$ and pays $3h+5$
-extra steps per accepted tuple for $0<h<n$.
-On empty input the paired machine returns one after exactly
-$54\,806\,021\,878\,359\,603\,266\,699\,481\,585\,837\,885$ steps.
-Physical checks cover 97,033,797,067,880,033 positions, some from
-calculated states with shared control. There are 72,951 gaps.
-For one edge on three labels Lean gives $2^{2472}$ as the first
-sufficient power of two for both machines. In the common grid interval
-for three to six labels, a scalar count gives 37,278,589,560,845 set
-bits in the unpaired positive tails. Lean verifies a subtotal of 6,150,368,727.
-The full sum still needs a Lean proof.}
+\boxnote{{\bf Formal scope.} Lean verifies exact counting on two binary-stack
+TM2 machines in $C(k)(L+1)^4$ steps for $L=n^2+n+1$. One edge with isolates
+forces degree four for both. The adaptive machine skips interpolation for
+$h\in\{0,n\}$ and otherwise adds $3h+5$ steps per accepted tuple.
+On empty input the paired machine returns one at step
+$54\,806\,021\,878\,359\,603\,266\,699\,481\,585\,837\,885$.
+Physical checks cover 101,751,493,349,760,059 positions with 72,948 gaps,
+using some calculated states and shared control.
+For one edge on three labels Lean gives $2^{2472}$ as the first sufficient
+power of two for both. For three to six labels a scalar count gives
+37,278,589,560,845 set bits in the unpaired positive tails over the
+common grid interval. Lean verifies only a subtotal
+of 6,150,368,727. Low-byte periods and bounds on higher bits fix
+1,030 of 1,044 leading digits of both four-label time predictions.}
 \end{document}

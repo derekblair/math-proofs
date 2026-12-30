@@ -36,7 +36,7 @@ connects entry, width, samples, reconstruction and readout.
 Physical replay is a separate experiment. The [live interpreter](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
 can run a selected probe from the caller's actual tapes and use its
 native returns inside a grouped run. Parallel slices still use
-calculated offsets and shared control. The [coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-98)
+calculated offsets and shared control. The [coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-99)
 counts only observed positions and lists the remaining gaps.
 
 ## One edge
