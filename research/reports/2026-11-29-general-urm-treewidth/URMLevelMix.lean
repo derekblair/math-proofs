@@ -69,9 +69,9 @@ theorem mix_marks (d : D ⊆ A) (e : E ⊆ B) :
     obtain ⟨first,second⟩ := ih
     by_cases h : x ∈ D ∪ E
     · simp only [List.map_cons,step,if_pos h,decide_eq_true h,List.filter_cons,
-        if_true,picture,first,second] <;> exact ⟨rfl,rfl⟩
+        if_true,picture,first,second] <;> exact ⟨rfl,trivial⟩
     · simp only [List.map_cons,step,if_neg h,decide_eq_false h,List.filter_cons,
-        Bool.false_eq_true,if_false,picture,first,second] <;> exact ⟨rfl,rfl⟩
+        Bool.false_eq_true,if_false,picture,first,second] <;> exact ⟨rfl,trivial⟩
 
 theorem recover {l r : Profile} {w : Weft} (hw : w ∈ weave l r)
     (left : mask A D = l) (right : mask B E = r)
@@ -95,7 +95,7 @@ theorem matching_weave (l r : Profile) (u : List Move) :
     matchingPaths u (paths l r) =
       ((weave l r).filter fun w => decide (seen w = u)).map bits := by
   have e : (weave l r).map path = paths l r := by
-    simpa [path] using mark_weave (id : Bool → Bool) id l r
+    simpa only [List.map_id] using! mark_weave (id : Bool → Bool) id l r
   rw [← e]
   generalize weave l r = ws
   induction ws with

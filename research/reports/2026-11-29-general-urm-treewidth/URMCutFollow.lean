@@ -25,7 +25,8 @@ theorem follow_intro (h : (NiceTD.introV u td).SubtreeValid G t)
   · obtain ⟨c,θ,pin,new⟩ := intro_code p.state.2.2 φ (f u) (ρ u)
     obtain ⟨η,parent,_⟩ := rep.activate h fit a free hit c θ pin new
     have mem : c ∈ insertCodes p.state.2.2 := by
-      simp only [insertCodes,mem_enumerate]
+      unfold insertCodes
+      apply mem_enumerate
     refine ⟨Bundle.activate (f u) p c,List.mem_cons_of_mem _
       (List.mem_map.mpr ⟨c,mem,rfl⟩),iff_of_true ?_ hit,η,parent⟩
     change activity (key (Introduce.activate p.state.2.2 (f u) c)) (f u) = true

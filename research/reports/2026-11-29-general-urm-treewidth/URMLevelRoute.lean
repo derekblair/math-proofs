@@ -13,6 +13,7 @@ theorem route_image (A B : Finset α) {f : α → β} (hf : StrictMono f) :
     route (A.image f) (B.image f) = route A B := by
   simp only [route,← image_union,asc_image _ hf,List.map_map,Function.comp_def,colour,
     mem_emb A hf,mem_emb B hf]
+  rfl
 
 theorem route_sets {A B C D : Finset α} (u : A ∪ B = C ∪ D)
     (e : route A B = route C D) : A = C ∧ B = D := by

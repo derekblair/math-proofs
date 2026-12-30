@@ -62,7 +62,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMCutCodes URMCutGuards \
         URMCutFollow \
         URMCutComplete \
-        URMCutOptimum \
+        URMCutOptimum URMPostorderOptimum \
         URMCutSource \
         URMIncTests \
         URMIncLocal \

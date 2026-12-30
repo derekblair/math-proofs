@@ -37,7 +37,7 @@ theorem follow (cert : IsRankCert G M ρ) (w : Sym2 V → ℤ) (h : td.SubtreeVa
     obtain ⟨q,hq,bit,parent⟩ := follow_intro (p := p) h fit a rep
     refine has_run cert.1 h ctx outside fit q ?_ parent
     rw [guided]
-    exact List.mem_flatMap.mpr ⟨p,hp,List.mem_filter.mpr ⟨hq,decide_eq_true bit⟩⟩
+    exact List.mem_flatMap.mpr ⟨p,hp,List.mem_filter.mpr ⟨hq,@decide_eq_true _ (Classical.propDecidable _) bit⟩⟩
   | forgetV u c ih =>
     let g := Summary.Bits.Program.restore (c.bag.erase u) f u
     have child : InjectiveOnBag c.bag g := restore_fits _ u f h.1 (NiceTD.bag_card_le h.2) fit
