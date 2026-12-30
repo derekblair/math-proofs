@@ -56,12 +56,14 @@ theorem width_iff (ok : Correct d) :
   change (solutionBit P s = true ∧ _) ↔ _
   refine and_congr_right fun pass => ?_
   have le := (solutionBit_bounds P pass).2.2
-  obtain ⟨_,b⟩ := Bool.and_eq_true.mp pass
+  rw [solutionBit,Bool.and_eq_true] at pass
+  have b := pass.2
   obtain ⟨_,⟨_,hi,_⟩,eq⟩ := (reportBit_iff P s.2).mp b
   rw [eq] at hi
   rw [budget,decide_eq_true hi,Bool.cond_true,Bool.or_eq_true,
     Bool.and_eq_true,decide_eq_true_eq,decide_eq_true_eq,Bool.not_eq_true',
-    Bool.eq_false_iff,ne_eq,ok _ (by omega),target_iff P (by omega),Atoms.least_eq]
+    Bool.eq_false_iff,ne_eq,ok (s.2.2.1-3+2) (by omega),
+    target_iff P (k := s.2.2.1-3+2) (by omega),Atoms.least_eq]
   omega
 
 theorem both_iff (ok : Correct d) :

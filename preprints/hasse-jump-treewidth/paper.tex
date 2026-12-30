@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 30 December 2026 \quad (math-proofs PR \#196, tranche 89)}
+\date{Preprint, 30 December 2026 \quad (math-proofs PR \#196, tranche 90)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -68,6 +68,8 @@ queries as well as successful ones. For FPT recovery it suffices
 to distinguish two consecutive widths on a restricted family of
 incidence orders. An external exact treewidth algorithm gives
 both optima in $2^{O((w+1)^2)}\operatorname{poly}(n)$ time.
+We also give an explicit profile algorithm with a cubic exponent.
+It recovers both witnesses from one successful width search.
 
 We also study deletion to small forests, signed weights and
 expressions for the cover graph. Counts of feasible bump sets can
@@ -133,7 +135,9 @@ Lean drafts. They are outside that audit. The same applies to
 the tape simulation of Section~\ref{sec:clock}. Its external
 treewidth theorem is not formalized here. Sections~\ref{sec:fringe}
 and~\ref{sec:fixed-palette} give written results. The full
-reduction for the palette gap has no Lean verification. Section~\ref{sec:open}
+reduction for the palette gap has no Lean verification. The profile
+algorithm and certificate review in Section~\ref{sec:profiles} have
+finite tests and uncompiled drafts for parts of the proofs. Section~\ref{sec:open}
 summarizes the remaining questions.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
@@ -2968,7 +2972,9 @@ undirected covers. Thus the sharper joint bound would also
 improve exact treewidth decision on unrestricted graphs.
 For the shift inequality, use
 $k+3\le(k+2)^2$ and $k+2\le2(k+1)$. The external theorem
-above gives the quadratic exponent only.
+above gives the quadratic exponent only. Section~\ref{sec:profiles}
+gives an alternative procedure with explicit tables and a way of
+using the bags of a successful search directly.
 
 \paragraph{Formal scope.}
 The draft \lean{Incidence.Coded.Clock} uses a finite list of
@@ -13799,6 +13805,418 @@ decoder now works directly on the new replies
 (\lean{Matrix.sharp\_hidden}).
 \end{proof}
 
+\section{Exact width by boundary profiles (tranche 90)}
+\label{sec:profiles}
+
+Section~\ref{sec:clock} gives a time bound using an external theorem.
+Here we spell out a second decision algorithm, including what to do
+when the smaller width is impossible. We use the characteristic method
+of Bodlaender and Kloks. See
+\href{https://arxiv.org/abs/1912.09144}{Althaus and Ziegler}
+for the method and
+\href{https://arxiv.org/abs/1905.03643}{\emph{Typical Sequences Revisited}}
+for the sequence operations. We give the argument for our conventions
+because the handling of removed branches matters for extracting a
+certificate. In particular we can use one accepting table without
+asking about any missing pairs.
+
+\begin{theorem}[direct construction]\label{thm:profiles}
+For an arbitrary simple graph on $n$ numbered vertices, the following
+algorithm rejects if its treewidth exceeds $k$. Otherwise it returns
+a family of bags of size at most $k+1$ admitting a tree decomposition
+of the graph. It takes $2^{O((k+1)^3)}(n+1)^{O(1)}$ time in either case.
+It requires neither a decomposition nor an upper bound as input.
+\end{theorem}
+
+\subsection{The guide and the candidate trees}
+
+Put $K=k+1$. Obtain a \emph{guide}, a rooted decomposition with bag
+size at most $5K+1$, by the trial of Section~\ref{sec:automatic}.
+The trial and its guarantee only use undirected adjacency. A failed
+trial certifies width greater than $k$. A success gives at most
+$2n+1$ nodes. On a height-at-most-two order the undirected
+matrix is again the union of the strict matrix and its transpose.
+Thus taking $k=i$ on $Z$ handles every consecutive question
+in Section~\ref{sec:growth}, without a prefix witness. As an optional shortcut, try minimum-degree elimination
+with fill first, stopping this attempt if a bag exceeds the guide
+limit. Take each eliminated vertex together with its later neighbours.
+Hang this bag from the bag of the first of those neighbours to leave,
+or from an empty root if there is none. The later neighbours form a
+clique after the fill. Hence each occurrence reaches the vertex's
+own bag and each original edge is covered. A guide of width at most
+$k$ itself suffices. Another shortcut rejects on finding an induced
+subgraph of minimum degree greater than $k$. Indeed, after restricting
+the bags and contracting adjacent nested bags, a vertex private to
+a leaf has all its neighbours there. A single bag gives the same bound.
+
+Work upwards in the guide. The current vertex set is the union of
+the bags processed in the subtree and the boundary $B$ is the current
+bag. Work with the induced graph. Start a leaf with an empty graph
+and introduce the leaf bag one vertex at a time. To bring each child
+up to its parent, forget the names in the child bag missing from the
+parent, then introduce the missing parent names. Forgetting removes
+only a boundary designation. At an introduction all old neighbours
+of the newcomer belong to the current boundary, by connectedness in
+the guide. Join the results at a common boundary, two at a time.
+Their interiors are disjoint and have no edges between them. This
+uses $O(K(n+1))$ operations, allowing empty bags and unary steps.
+
+A candidate is a rooted decomposition of the current graph with bag
+size at most $K$. For completeness we may take ordered binary trees
+with zero, one or two children. Split larger forks by copying the
+fork bag and join forest roots through empty bags. The candidate
+need have no resemblance to the guide. On the candidate keep just
+the root and the paths to the highest occurrences of names in $B$.
+Call this the retained tree. Label each retained node by its
+\emph{mask}, the subset of $B$ present, and by its \emph{load}, the
+number of other vertices in its bag. Below a discarded edge the masks
+can only lose names. The highest occurrence of any boundary name in
+such a branch is already on the retained tree.
+
+Group a node with its only child whenever the masks agree. Thus a
+group is a path with one mask and a nonempty word of loads from top
+to bottom. Its last position carries its children. A terminal group
+needs only its first position, since a terminal retained node is the
+root or a highest occurrence. To prune bottom up, drop each terminal
+child whose mask is contained in the parent's mask. If no children
+remain, keep only the first position of the parent group. If just
+one remains with the same mask, concatenate the words.
+The ordered tree of groups with masks, ignoring words, is the shape.
+
+\subsection{What survives shortening}\label{sec:profile-loads}
+
+Write $a\preceq b$ when repeating each entry a positive number of
+times can give equal lengths with the first word pointwise at most
+the second. Equivalently, visit a monotone path in the grid of
+positions from first pair to last pair, advancing one or both by one
+at each step. Two empty words compare. An empty and a nonempty word
+do not. Comparisons compose. For each position of the middle word
+synchronize the two runs of copies by repeating their last entries
+to the larger length. One can then drop consecutive repetitions of
+the same pair of outside indices. Concatenation and adding the same
+constant on both sides also preserve comparison.
+
+\begin{lemma}[words and joins]\label{lem:profile-loads}
+Replace adjacent equal entries by one. Also delete the interior of
+any interval of length at least three whose two ends bound every
+entry of the interval, in either order. Repeat until neither rule
+applies. The resulting typical word compares both ways with the
+original. On the alphabet $0,\ldots,K$ it has length at most $2K+1$.
+There are at most $(K+1)4^{K+1}$ nonempty typical words.
+
+Given two words, form every word of sums along a grid path as above,
+discarding paths exceeding a specified capacity. If either or both
+inputs decrease under $\preceq$, every old surviving output dominates
+some new surviving output.
+\end{lemma}
+
+\begin{proof}
+For an upward interval, repeat the smaller end to compare the short
+word to the long one, and repeat the larger end for the converse.
+Reverse these roles for a downward interval. Apply concatenation
+and transitivity. For the sum assertion, refine the comparisons
+against the chosen path, first for one input and then for the other.
+At a repeated pair of new indices the sum is constant. Delete the
+extra copies and retain them in the comparison witness. Every new
+sum fits. In particular shortening inputs preserves existence of a
+fitting path. The actual sets of output words can differ.
+
+Split a nonempty typical word at any occurrence of its minimum $l$.
+In any prefix ending at a minimum, the preceding entry, if present,
+must be the unique maximum of the preceding prefix. Otherwise an
+earlier maximum and the final minimum permit a deletion. Interchange
+maximum and minimum for the opposite rule. Thus the entries strictly
+to the left of the split are distinct and can be recovered from their
+set by taking alternate maxima and minima, starting beside the split.
+Apply the same argument to the reversed word. The minimum value and
+the two subsets determine the word, giving the count.
+
+For the length let $h$ be the maximum. If $l=h$ only one entry
+remains. Otherwise reflect the right subset by $x\mapsto l+h-x$.
+The intersection with the left subset misses both $l$ and $h$.
+Either shared endpoint would put opposite extrema strictly across
+the split, permitting a deletion. Union and intersection therefore
+have sizes at most $h-l+1$ and $h-l-1$. Add the split entry to get
+$2(h-l)+1$.
+\end{proof}
+
+\subsection{Table operations and correctness}\label{sec:profile-steps}
+
+A row consists of a shape and one typical word per group. Use
+$\preceq$ on matching shapes, comparing each word separately. The
+table starts with one root of empty mask and load zero. Reject
+overloads, prune, shorten and remove duplicate rows at each step.
+The two invariants are as follows.
+\begin{enumerate}
+\item For every stored row there is a real candidate whose retained
+tree compares below the row. Discarded branches of the real tree may
+raise its degree.
+\item For every ordered binary candidate some row compares below
+its retained tree.
+\end{enumerate}
+The empty start satisfies both. These directions allow shortening a
+word without claiming that the shortened sequence of bag sizes is
+itself realizable.
+
+\paragraph{Forget.}
+Remove the bit from each mask and add one to each load where the
+bit was present. Prune and shorten. The retained tree on the smaller
+boundary is obtained by exactly this pruning. Comparisons survive
+group concatenation, restriction to the first position at a terminal,
+and the constant shifts. For completeness use the same candidate
+before forgetting.
+
+\paragraph{Join.}
+Pair matching shapes. In each group enumerate the sum paths of
+Lemma~\ref{lem:profile-loads} with capacity $K$ minus the mask size.
+Take all combinations of the resulting words. For soundness, expand
+the real retained paths according to the refined alignments and
+take bag unions. Repeating a node copies its bag along the path.
+Children can leave at the last copy. Reattach each hidden subtree at
+one corresponding copy of its old attachment. Boundary occurrences
+stay connected, since the masks coincide and any boundary name in
+a hidden branch occurs at its attachment. Interior occurrences belong
+to only one side. For completeness restrict the given candidate to
+each child graph on the very same tree. The two projections have
+identical retained nodes and their loads sum to the original loads.
+Apply the lemma to the two rows supplied by induction.
+
+\paragraph{Introduce a vertex $v$.}
+There are two possibilities for its highest occurrence.
+\begin{enumerate}
+\item On the old retained tree, mark any nonempty connected set of
+positions with the new bit. Demand that each old neighbour meets a
+marked position. A word meets the mark in at most one interval.
+Allow repetitions before cutting. At most three copies per position
+are needed, since only the two ends of the interval can split runs
+of copies. Require connectedness across forks, using the last position
+of the parent and first of the child.
+\item Attach a fresh path at any position, placing $v$ only at the
+new tip. Allow either child order and a repeated position to separate
+an attachment from an old continuation. Keep at most two retained
+children. From the attachment to the tip, the old masks are nested
+decreasingly, with equality allowed. Enumerate one node per constant
+intermediate run and a separate tip. Allow the first intermediate
+mask to equal the attachment mask and the last to equal the old
+part of the tip mask. Demand all old neighbours at the tip. Give
+all new nodes load zero.
+\end{enumerate}
+
+For soundness refine a real-to-row comparison along the marked word
+or the attachment. Copy the real bags as needed. Adding the mark, or
+appending the indicated boundary bags, covers the new edges without
+breaking connectedness. The real loads are bounded by those tested.
+Old hidden branches can stay as they were. For completeness delete
+$v$ in the given binary candidate and use the row for this projection.
+If the highest occurrence was retained, the marked retained nodes
+form a connected set. Any edge to $v$ witnessed only in a discarded
+branch is also witnessed at its attachment, by connectedness of both
+ends. Pull the marks back across the row-to-real alignment. Consecutive
+copies of a row entry having the same marking can be collapsed.
+Their comparison with the candidate uses the repetitions again.
+If the highest occurrence was outside, the newly retained part is
+just the path to it. Every old neighbour must occur at that highest
+node, since it occurs both below it with $v$ and on the old retained
+tree. The new path only loses old names. Zero loads compare below
+all of its actual loads, including repeated intermediate masks.
+At the attachment, split a run of copies if the position also has
+a continuation. This produces the second alternative with the
+required shape. These arguments include a previously terminal group
+and a fork becoming unary. Pruning and shortening finish each step.
+
+\paragraph{Size and cost.}
+There are at most $|B|+1$ leaves and at most $|B|$ forks. On each
+unary stretch each bit enters and leaves at most once. Thus there
+are $O((|B|+1)^2)$ groups. Each mask and each typical word has
+$2^{O(K)}$ possibilities, since $|B|\le5K+1$. Encode the ordered
+shape by the child counts in preorder. There are $2^{O(K^3)}$ rows,
+each with $O(K^3)$ positions. Marking up to three copies of every
+position and enumerating the two possible split points costs at most
+$2^{O(K^3)}$ per row. A fresh path has $O(K)$ intermediate
+runs. Enumerate at most one node per such run, so its masks
+take $O(K^2)$ bits. In a join the path lengths
+sum to $O(K^3)$ and there are at most three choices per step.
+Even scanning all pairs of rows and using linear searches to remove
+duplicates fits the bound. The root table is nonempty exactly on
+acceptance by the two invariants.
+
+\subsection{Realizing the accepting row}\label{sec:profile-realize}
+
+To finish the proof of Theorem~\ref{thm:profiles}, keep one witness
+per row, ignoring the witness when testing duplicates. Each load
+position carries a nonempty block of real bags in path order. Each
+bag has the specified mask and interior size at most the recorded
+load. Keep the bags of pruned branches separately. The invariant
+requires that some attachment of these bags gives the claimed
+decomposition. We need only the family of bags at output.
+
+When removing a duplicate, concatenate its blocks. When shortening
+a bracketed interval, put all intermediate blocks, in order, into
+the block at the larger endpoint, on the side facing the deleted
+positions. This preserves the actual path and the bound on every
+load. Pruning a terminal group retains only the first actual bag,
+moving the other bags to the detached family. Moves to that family
+preserve the existence of suitable attachments. Every detached
+branch meets the boundary only in names already present at its
+attachment.
+
+On repeating an entry for an introduction or a join, take its
+whole block on the first use and copy just its last bag on later
+uses. Thus a mark can be added to every bag of a marked block.
+A new path uses the indicated boundary masks as its bags. At a
+join, zip the two blocks at a visited cell by repeating the shorter
+block's final bag to the longer length. Take unions in that order.
+This simultaneously realizes the prescribed sum bound and both
+paths, leaving their detached branches attached to corresponding
+bags. Consequently all the bags of the resulting decomposition
+are available, even though the code can omit its tree edges.
+
+No step needs an exponential expansion of an old witness. The
+total number of bags at a join is at most the sum of the two old
+counts plus $O(K^3)$, since each repeated index uses just one bag
+and the aligned block length is at most the sum of its two lengths.
+An introduction adds at most $O(K^3)$ bags and a forgetting adds
+none. The two subcomputations of a join are disjoint. Thus even a
+literal witness at a row has polynomial size in $K+n$. Ordinary
+scans over lists suffice. This proves Theorem~\ref{thm:profiles}.
+The same time form holds in every cost model by the simulation
+argument of Section~\ref{sec:clock}, using $(k+1)^3$ in the power
+of two. For a family output the fixed tape program can leave a
+delimited binary list on its tape, return to the first bit and halt.
+Read at most the used interval, with polynomial overhead in the
+clock and input length. The retained words and tables are finite
+strings throughout.
+
+\begin{theorem}[one successful width search]\label{thm:profile-tape}
+On a numbered order, try the cover graph at budgets $0,1,\ldots$
+until the first success. From the family returned on that one
+success, with no further width queries, one can produce a tape of
+$2n+1$ records of measured width $w$ and a minimum-jump list.
+The time is $2^{O((w+1)^3)}(n+1)^{O(1)}$ with
+Theorem~\ref{thm:profiles}. Using the constructive external algorithm
+of Section~\ref{sec:clock} instead gives the quadratic exponent.
+\end{theorem}
+
+\begin{proof}
+Let $H$ relate two vertices when some returned bag contains both,
+including the diagonal. We do not need $H$ to be maximal at width
+$w$. Occurrence sets of a clique in $H$ have a common node in any
+realizing tree. Indeed, root the tree and choose a deepest highest
+occurrence among the sets. It belongs to every other set, by
+following the path from a pairwise intersection to that set's
+highest occurrence. The same argument works for any nonempty finite
+family of pairwise intersecting subtrees.
+
+Run the extraction of Section~\ref{sec:width-decisions}. A job has
+interior $S$ and exterior clique $B$ in $H$, initially all vertices
+and the empty set respectively. Choose a nonempty component $D$ of
+the original graph on $S$ and let $A$ be its neighbours in $B$.
+The union of the occurrence sets of $D$ is connected, since every
+edge of $D$ is covered. It meets each occurrence set for $A$.
+Apply the preceding intersection argument to this union and the
+sets for $A$. Some $z\in D$ therefore makes $A\cup\{z\}$ a clique
+in $H$. This also holds for $A=\varnothing$. Choose any passing
+$z$ by scanning the matrix. Every such clique fits in a bag, so
+it has size at most $w+1$.
+
+Output a node with bag $B$, recursing on
+$(D\setminus\{z\},A\cup\{z\})$ and $(S\setminus D,B)$ when
+$S$ is nonempty. Otherwise output a leaf. Contacts are retained
+on the left and the remaining exterior on the right. All edges
+between the left component and the exterior have both ends on
+the left, and no edge joins the two interiors. The shared names
+of the children occur in the parent, so induction gives running
+intersection and edge coverage. Each fork consumes one name.
+The postorder tape has $2n+1$ records, including the single empty
+record when $n=0$. Its width is at most $w$, hence equal to $w$.
+
+For the list, put each directed cover at the first postorder record
+containing its ends. Align child tables to the parent bag by
+forgetting and introducing names, join, and apply the assigned
+arc steps. A leaf starts with the unit table. The running
+intersection property gives the same gluing invariant as in
+Section~\ref{sec:run}. A forgotten name has no incident cover
+waiting above it. Tagging the scores and ordering the recovered
+path blocks as in Section~\ref{sec:automatic} gives the optimum
+list in $2^{O((w+1)\log(w+2))}(n+1)^{O(1)}$ additional time.
+One can also use the earlier list producer independently. Include
+the first passing separator guess if the full report is requested.
+There are $w$ failures and one success, and the extra scans of bags
+and pairs cost polynomial time in their encoded lengths.
+\end{proof}
+
+\subsection{Testing the two minima independently}\label{sec:profile-review}
+
+The two bits of \lean{verdict} test message validity and validity
+with an optimal list. A wider tape can pass both. We retain the
+two bits and append a third.
+
+\begin{theorem}[one extra comparison]\label{thm:profile-review}
+For an arbitrary submitted report of total input size $s$ including
+the order, the third bit tests validity with minimum width. All
+three bits hold precisely when the message is valid and both
+objectives are at most those of every valid report. Given the
+decision hypothesis of Theorem~\ref{thm:width-machine}, one strict
+query suffices, with total cost polynomial in
+\[
+       Q(5(w+1)+2)+b(5(w+1))+s .
+\]
+In particular the quadratic and cubic exponents apply on all
+messages, including rejections.
+\end{theorem}
+
+\begin{proof}
+Recompute the first passing guess $g$ and the old verdict. Let $r$
+be the submitted width. On the incidence order ask at budget
+\[
+  j=\begin{cases}
+       \max(2,r-1) & r\le5(g+1),\\
+       2 & \text{otherwise}.
+     \end{cases}
+\]
+The query is paid even when its answer will be ignored.
+Since $g\le w$, one has $2\le j\le5(w+1)$ on every input.
+For an invalid message clear the third bit. Otherwise $w\le r$
+and $r\le5(g+1)$. For $r\le2$ test $r\le\min(2,w)$ by the local
+cutoff. For $r\ge3$ use the negative of the decision bit, since
+the incidence comparison is then exact at $r-1$. In either case
+the result is $r=w$, independent of the jump count. A report
+attaining both minima exists by Theorem~\ref{thm:profile-tape},
+so comparison with every valid report is equivalent. The old
+review bound, polynomial incidence coding and the budget estimate
+give the cost.
+\end{proof}
+
+\paragraph{Implementation and checks.}
+The profile, witness and review procedures have separate finite
+replays. On the decision path, 3,300 trials forced the profile
+table on every simple graph through five names at budgets zero,
+one and two. For a strict overestimate, take $K_{3,3}$ with sides
+$\{0,1,4\},\{2,3,5\}$ and add edge $14$. Eliminating $0$ first
+leaves a filled $K_5$. Eliminating the second side first gives
+width three, which is also the minimum degree. The table accepts
+at three. The direct extraction passed on 79 graph cases and 408
+orders, including 234 orders with a nonmaximal co-occurrence graph.
+The separate decision-only recovery used 96,670 calls on 9,303
+orders, counting repeated questions. Those replays use the source
+graph directly. The incidence coding is tested separately.
+
+The uncompiled Lean drafts in \lean{Frontier.Profile} cover the
+word comparison, the executable reduction, directory and length
+bounds, and the join with replacement of either summand. The drafts
+\lean{Direct.write\_spec} and \lean{Direct.report\_checked} start
+with pairs realizing the co-occurrence relation of a decomposition.
+The latter assumes optimal width and a correct decision function
+for review. The numerical interface \lean{Direct.fromBags\_checked}
+takes the rows in any order. It suffices that they give the right
+co-occurrences on valid names. Form the ordered pairs within each
+row, concatenate and use the existing polynomial tape writer
+(\lean{Direct.pts\_tape}). \lean{Review.exhaustive\_joint} instantiates a slower
+unconditional test. The cost theorem \lean{Review.check\_time}
+uses a decision cost bound. The full tree table, the preservation
+of its real bags and the running time of the new search remain
+written proofs with executable examples. They have no Lean audit.
+
 \section{Scope of verification and open problems}\label{sec:open}
 
 The following distinctions matter when applying the results.
@@ -13812,7 +14230,11 @@ remains open here. Corollary~\ref{cor:budget-decision} gives an FPT
 implication. Theorem~\ref{thm:growth} narrows the question to
 a promise on consecutive widths. Theorem~\ref{thm:clock} solves
 it using an external exact treewidth algorithm. Its quadratic
-exponent leaves the sharper target open.
+exponent leaves the sharper target open. Section~\ref{sec:profiles}
+gives a direct construction with a cubic exponent, removes the
+pair trials when bags are available and adds an independent
+width-optimality bit. Formalizing the entire decision procedure
+and its cost remains open here.
 
 \item \textbf{Counting with a small deletion parameter.}
 The joint proof gives a nonadaptive reduction, including the cost

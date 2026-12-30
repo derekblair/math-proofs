@@ -18742,6 +18742,28 @@ open HasseJump.Frontier.Exact.Incidence.Coded.Clock in
 #print axioms HasseJump.Frontier.Exact.Incidence.Coded.Direct.report
 #check HasseJump.Frontier.Exact.Incidence.Coded.Direct.report_checked
 #print axioms HasseJump.Frontier.Exact.Incidence.Coded.Direct.report_checked
+#check HasseJump.Frontier.Exact.Incidence.Coded.Direct.Family
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Direct.Family
+#check HasseJump.Frontier.Exact.Incidence.Coded.Direct.pairs
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Direct.pairs
+#check HasseJump.Frontier.Exact.Incidence.Coded.Direct.tape
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Direct.tape
+#check HasseJump.Frontier.Exact.Incidence.Coded.Direct.fromBags
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Direct.fromBags
+#check HasseJump.Frontier.Exact.Incidence.Coded.Direct.Realizes
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Direct.Realizes
+#check HasseJump.Frontier.Exact.Incidence.Coded.Direct.pair_mem
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Direct.pair_mem
+#check HasseJump.Frontier.Exact.Incidence.Coded.Direct.pairs_eq
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Direct.pairs_eq
+#check HasseJump.Frontier.Exact.Incidence.Coded.Direct.fromBags_spec
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Direct.fromBags_spec
+#check HasseJump.Frontier.Exact.Incidence.Coded.Direct.fromBags_checked
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Direct.fromBags_checked
+#check HasseJump.Frontier.Exact.Incidence.Coded.Direct.pts_pairs
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Direct.pts_pairs
+#check HasseJump.Frontier.Exact.Incidence.Coded.Direct.pts_tape
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Direct.pts_tape
 
 open HasseJump.Frontier.Profile in
 example : Same [1,3,2,4] [1,4] :=
@@ -18791,5 +18813,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1241 || decls == 0 then throwError "Expected 1241 project modules, found {mods}"
+  if mods != 1242 || decls == 0 then throwError "Expected 1242 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

@@ -32,7 +32,7 @@ theorem append (h : Below a b) (g : Below c d) : Below (a ++ c) (b ++ d) := by
   | right le _ ih => exact .right le ih
 
 /-- Synchronize the repetitions of the middle word. -/
-theorem trans (h : Below a b) (g : Below b c) : Below a c := by
+theorem trans {a b c : List ℕ} (h : Below a b) (g : Below b c) : Below a c := by
   cases h with
   | nil => cases g; exact .nil
   | step e f =>

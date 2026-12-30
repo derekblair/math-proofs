@@ -36,13 +36,14 @@ theorem subtree {S B : Finset (Fin P.code.N)} (fuel : ℕ)
     · let D := part P B (tag P B (S.min' ne))
       have info := component sep fence (S.min'_mem ne)
       have sub : D ⊆ S := info.2.1
-      have ok := candidates T cl info.1
+      have ok : (choices P (Profile.together T) D B).Nonempty := candidates T cl info.1
       let z := (choices P (Profile.together T) D B).min' ok
       let C := insert z (contacts P D B)
       obtain ⟨mz,zc,cap,next,dis,left,cross⟩ :=
         Completion.step sep sub info.2.2.1 ((choices P (Profile.together T) D B).min'_mem ok)
       obtain ⟨count,cover,meet,atLeft,edges⟩ := Slices.parts (G := HasseAdj P.code.rel)
         sep sub mz zc cap (fun x hx y hy e => cross x hx y hy (e.elim id Or.symm))
+      change S.card = (D.erase z).card + (S \ D).card + 1 at count
       have hl := ih (S := D.erase z) (B := C) next dis left (by omega)
       have hr := ih (S := S \ D) (B := B) cl
         (sep.mono_left (show S \ D ⊆ S from sdiff_subset)) info.2.2.2 (by omega)

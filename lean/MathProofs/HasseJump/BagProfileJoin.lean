@@ -36,7 +36,7 @@ private theorem pause {x y z : ℕ} {t : List ℕ}
 
 /-- Replace one summand by a smaller word while retaining a smaller
 output word. When the shared index advances alone we pause the output. -/
-theorem replaceLeft (h : Below a c) (g : SumPath c b s) :
+theorem replaceLeft {a b c s : List ℕ} (h : Below a c) (g : SumPath c b s) :
     ∃ t, SumPath a b t ∧ Below t s := by
   cases h with
   | nil => cases g; exact ⟨[],.nil,.nil⟩
