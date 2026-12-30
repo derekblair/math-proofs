@@ -55,10 +55,18 @@ theorem table_correct (all : ∀ i, i ∈ ks) (t : Term V K) :
 def entry {X : Type} (w : List Bool) (s : Script K X) : List Bool × Row K :=
   (w,Script.run s,Script.tails s)
 
+private theorem mem_choices {A B : Type} [Fintype A] {bits : A → List Bool} {val : A → B}
+    {x : List Bool × B} : x ∈ choices bits val ↔ ∃ a, (bits a,val a) = x := by
+  simp only [choices,mem_image,mem_univ,true_and]
+
+private theorem mem_relabel {A B : Type} {g : A → B} {s : Sheet A} {x : List Bool × B} :
+    x ∈ Block.relabel g s ↔ ∃ a ∈ s, (a.1,g a.2) = x := by
+  rw [Block.relabel,mem_image]
+
 private theorem put_matrix (ks : List K) (p : Panel K) : (cells ks p,p) ∈ panels ks :=
   by
-    rw [panels,choices]
-    exact mem_image.mpr ⟨p,mem_univ _,rfl⟩
+    rw [panels,mem_choices]
+    exact ⟨p,rfl⟩
 
 private theorem put_pair {A B : Type} {s : Sheet A} {z : Sheet B}
     {x : List Bool × A} {y : List Bool × B} (hx : x ∈ s) (hy : y ∈ z) :
@@ -78,17 +86,17 @@ theorem entry_mem {w : List Bool} {X : Type} {f : X → V} {s : Script K X}
   induction parse with
   | empty i => exact mem_singleton_self _
   | leaf v i a b =>
-    rw [rows,leafRows,choices]
-    exact mem_image.mpr ⟨(a,b),mem_univ _,rfl⟩
+    rw [rows,leafRows,mem_choices]
+    exact ⟨(a,b),rfl⟩
   | paint i j _ ih =>
-    rw [rows,Block.relabel]
-    exact mem_image.mpr ⟨_,ih,rfl⟩
+    rw [rows,mem_relabel]
+    exact ⟨_,ih,rfl⟩
   | link i j _ ih =>
-    rw [rows,Block.relabel]
-    exact mem_image.mpr ⟨_,ih,rfl⟩
+    rw [rows,mem_relabel]
+    exact ⟨_,ih,rfl⟩
   | fork p q _ _ il ir =>
-    rw [rows,Block.relabel]
-    exact mem_image.mpr ⟨_,put_pair (put_pair il ir) (put_pair (put_matrix ks p) (put_matrix ks q)),rfl⟩
+    rw [rows,mem_relabel]
+    exact ⟨_,put_pair (put_pair il ir) (put_pair (put_matrix ks p) (put_matrix ks q)),rfl⟩
 
 theorem mem_entry {x : List Bool × Row K} (hx : x ∈ rows ks t) :
     ∃ (w : List Bool) (X : Type) (f : X → V) (s : Script K X),
@@ -98,30 +106,30 @@ theorem mem_entry {x : List Bool × Row K} (hx : x ∈ rows ks t) :
     rw [rows,nilRows,mem_singleton] at hx
     exact ⟨[],Empty,Empty.elim,.empty,.empty i,hx.symm⟩
   | leaf v i =>
-    rw [rows,leafRows,choices] at hx
-    obtain ⟨⟨a,b⟩,_,rfl⟩ := mem_image.mp hx
+    rw [rows,leafRows,mem_choices] at hx
+    obtain ⟨⟨a,b⟩,rfl⟩ := hx
     exact ⟨[a,b],Unit,fun _ => v,_,.leaf v i a b,rfl⟩
   | paint i j t ih =>
-    rw [rows,Block.relabel] at hx
-    obtain ⟨y,hy,rfl⟩ := mem_image.mp hx
+    rw [rows,mem_relabel] at hx
+    obtain ⟨y,hy,rfl⟩ := hx
     obtain ⟨w,X,f,s,parse,rfl⟩ := ih hy
     exact ⟨w,X,f,_,.paint i j parse,rfl⟩
   | link i j t ih =>
-    rw [rows,Block.relabel] at hx
-    obtain ⟨y,hy,rfl⟩ := mem_image.mp hx
+    rw [rows,mem_relabel] at hx
+    obtain ⟨y,hy,rfl⟩ := hx
     obtain ⟨w,X,f,s,parse,rfl⟩ := ih hy
     exact ⟨w,X,f,_,.link i j parse,rfl⟩
   | fork l r il ir =>
-    rw [rows,Block.relabel] at hx
-    obtain ⟨z,hz,rfl⟩ := mem_image.mp hx
+    rw [rows,mem_relabel] at hx
+    obtain ⟨z,hz,rfl⟩ := hx
     obtain ⟨ab,hab,pq,hpq,rfl⟩ := unpack hz
     obtain ⟨a,ha,b,hb,rfl⟩ := unpack hab
     obtain ⟨u,X,f,s,pl,rfl⟩ := il ha
     obtain ⟨v,Y,h,d,pr,rfl⟩ := ir hb
     obtain ⟨i,hi,j,hj,rfl⟩ := unpack hpq
-    rw [panels,choices] at hi hj
-    obtain ⟨p,_,rfl⟩ := mem_image.mp hi
-    obtain ⟨q,_,rfl⟩ := mem_image.mp hj
+    rw [panels,mem_choices] at hi hj
+    obtain ⟨p,rfl⟩ := hi
+    obtain ⟨q,rfl⟩ := hj
     exact ⟨_,X ⊕ Y,Sum.elim f h,_,.fork p q pl pr,rfl⟩
 
 end

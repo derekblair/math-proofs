@@ -19,6 +19,11 @@ def readRow (x : Row K) : Counter.Row K := (read x.1,x.2)
 
 variable [DecidableEq K]
 
+scoped instance : DecidableEq (Report K) := by
+  letI := engine.eq (Ports K)
+  unfold Report
+  infer_instance
+
 def leaf (i : K) (x : Bool × Bool) : Row K := (atom (i,x),x.2.toNat)
 
 private theorem initial (K : Type) [DecidableEq K] :

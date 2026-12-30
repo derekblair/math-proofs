@@ -60,7 +60,7 @@ theorem deletion (h : P.code.height ≤ 2) (pairs : KnownPairs P.code)
       ∃ side, D.Uniform side := by
   classical
   obtain ⟨hn,pr,strict⟩ := (recognize h).mp pairs
-  have : IsStrictOrder _ (code P.code).rel := strict
+  letI : IsStrictOrder (Half P.code) (code P.code).rel := strict
   let e := label hn
   let G := fun x y => HasseAdj P.code.rel (e x) (e y)
   let B := univ.filter fun x => e x ∈ deletionSet P.code.N l

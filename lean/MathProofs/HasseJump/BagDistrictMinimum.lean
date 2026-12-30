@@ -34,7 +34,7 @@ theorem least_eq : least P K = min (K+1) (treewidth (HasseAdj P.code.rel)) := by
     ext k
     rw [mem_filter,mem_range,mem_range,lt_min_iff]
     by_cases hk : k < K+1
-    · rw [reject,Bool.not_eq_true',Bool.eq_false_iff,searchAt_iff P K k (by omega),not_le]
+    · rw [reject,Bool.not_eq_true',Bool.eq_false_iff,ne_eq,searchAt_iff P K k (by omega),not_le]
     · simp [hk]
   rw [least,← List.toFinset_card_of_nodup (List.Nodup.filter _ List.nodup_range),
     List.toFinset_filter,List.toFinset_range,cuts,Finset.card_range]

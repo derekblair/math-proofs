@@ -47,7 +47,8 @@ theorem binary_cost : r.BinaryCost := by
   have copy : FPTBound P.base (fun _ => a+b) := ⟨fun _ => a+b,0,fun _ => by simp⟩
   have pass := charge (B := P.base) (qs := fun x => (r.ask x).map Batch.bits) r.binary_size pv
   obtain ⟨f,d,lim⟩ := sum_time (sum_time (sum_time cost copy) pass) r.binary_size
-  refine ⟨_,_,ask,M.comp (M.pair first (M.comp second decode)) read,f,d,fun x => ?_⟩
+  have execute := M.comp (M.pair first (M.comp second decode)) read
+  refine ⟨_,_,ask,execute,f,d,fun x => ?_⟩
   apply le_trans _ (lim x)
   apply le_of_eq
   change t x + (a + (b + v ((r.ask x).map Batch.bits)) +

@@ -7,10 +7,14 @@ open Term Finset
 
 variable {V K : Type} [DecidableEq V] [DecidableEq K] [Fintype K]
 
-def prune (s : Finset (Row V K)) :=
-  s.filter fun x => ∀ y ∈ s, y.1 = x.1 → y.2 ≤ x.2
+-- Use the sparse engine's equality procedure for the four nested layers.
+scoped instance storeEq : DecidableEq (Sparse.Store (Ports K)) :=
+  Sparse.engine.eq (Ports K)
 
-theorem prune_unique (s : Finset (Row V K)) : Set.InjOn Prod.fst ↑(prune s) := by
+def prune (s : Finset (Row V K)) :=
+  s.filter fun x : Row V K => ∀ y ∈ s, y.1 = x.1 → y.2 ≤ x.2
+
+theorem prune_unique (s : Finset (Row V K)) : Set.InjOn Prod.fst (prune s : Set (Row V K)) := by
   intro x hx y hy h
   obtain ⟨mx,ax⟩ := mem_filter.mp hx
   obtain ⟨my,ay⟩ := mem_filter.mp hy
@@ -18,7 +22,7 @@ theorem prune_unique (s : Finset (Row V K)) : Set.InjOn Prod.fst ↑(prune s) :=
 
 theorem prune_best {s : Finset (Row V K)} {z : Row V K} (hz : z ∈ s) :
     ∃ u ∈ prune s, u.1 = z.1 ∧ z.2 ≤ u.2 := by
-  let a := s.filter fun x => x.1 = z.1
+  let a := s.filter fun x : Row V K => x.1 = z.1
   have h : z ∈ a := mem_filter.mpr ⟨hz,rfl⟩
   obtain ⟨u,hu,best⟩ := exists_max_image a Prod.snd ⟨z,h⟩
   obtain ⟨m,e⟩ := mem_filter.mp hu
@@ -40,7 +44,7 @@ def table (xs : List V) (w : V × V → ℕ) : Term V K → Finset (Row V K)
 variable {xs : List V} {w : V × V → ℕ} {t : Term V K} {z : Row V K}
 
 theorem table_unique (xs : List V) (w : V × V → ℕ) (t : Term V K) :
-    Set.InjOn Prod.fst ↑(table xs w t) := by
+    Set.InjOn Prod.fst (table xs w t : Set (Row V K)) := by
   cases t with
   | empty i =>
     intro x hx y hy _

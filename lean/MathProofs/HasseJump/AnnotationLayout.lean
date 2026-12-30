@@ -59,7 +59,7 @@ theorem coeff_pos (a : Ledger A) (p : List Bool) (u : A) :
       apply sum_eq_zero
       intro x hx
       have ne : x.1 ≠ u := fun e => absent (mem_image.mpr ⟨x,hx,e⟩)
-      rw [if_neg ne,mul_zero]
+      simp only [ite_eq_right ne,mul_zero]
     exact (ne_of_gt pos) zero
   · intro mem
     obtain ⟨x,hx,rfl⟩ := mem_image.mp mem

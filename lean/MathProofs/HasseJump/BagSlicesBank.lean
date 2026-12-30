@@ -36,7 +36,7 @@ private theorem keys_length (P : Poset) (K : ℕ) :
   intro h
   apply flat_length
   intro i
-  exact List.length_map
+  exact List.length_map _
 
 private theorem rows_lower (n k : ℕ) : n^k ≤ (rows n k).length := by
   induction k with
@@ -109,8 +109,8 @@ theorem final_time (M : CostModel) :
     (r.add (PolyIn.const 1)).mono fun P => by
       rw [csize_nat]
       exact Nat.succ_le_succ (guess_budget P).2.2
-  have scaled := PolyIn.comp (f := fun P => guess P.code) hb t
-  have limit := PolyIn.comp (f := fun P => guess P.code) lim.2 t
+  have scaled := PolyIn.comp (f := fun P : Poset => guess P.code) hb t
+  have limit := PolyIn.comp (f := fun P : Poset => guess P.code) lim.2 t
   have final : PolyIn (fun P => z (pack P)) s := by
     refine PolyIn.comp (f := pack) hz
       ((d.add ((order.add limit).add (PolyIn.const 1))).mono fun P => ?_)
@@ -119,7 +119,8 @@ theorem final_time (M : CostModel) :
     rw [csize_prod]
     exact Nat.add_le_add_right (Nat.pow_le_pow_right (Nat.succ_pos _)
       (Nat.succ_le_succ (Nat.mul_le_mul_left 5 (Nat.succ_le_succ (guess_spec P).1)))) _
-  exact ⟨_,M.comp (M.pair copy (M.comp search scale)) right,
+  have run := M.comp (M.pair copy (M.comp search scale)) right
+  exact ⟨_,run,
     (init.add (g.add scaled)).add final⟩
 
 end HasseJump.Frontier.Exact.Slices

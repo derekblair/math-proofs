@@ -30,7 +30,7 @@ private theorem significant (a w : ℕ) (h : a.size ≤ w) :
     by_cases small : a.size ≤ w
     · rw [List.range_succ,List.filter_append,ih small]
       simp [not_le.mpr (Nat.size_le.mp small)]
-    · rw [show w.succ = a.size by omega]
+    · rw [show w+1 = a.size by omega]
       refine List.filter_eq_self.mpr fun i hi => ?_
       rw [decide_eq_true_eq]
       exact le_of_not_gt fun lt => (not_le.mpr (List.mem_range.mp hi)) (Nat.size_le.mpr lt)
@@ -53,6 +53,7 @@ theorem panel_size (z : ℕ × ℕ) : csize (panel z) ≤ 6*z.2 + 1 := by
   have small (u : Bool × ℕ) (hu : u ∈ panel z) : csize u ≤ 5 := by
     obtain ⟨i,_,rfl⟩ := List.mem_map.mp hu
     unfold cell
+    dsimp only
     rw [csize_prod,csize_nat]
     have := csize_bool_le (decide (2^i ≤ z.1))
     omega

@@ -82,8 +82,7 @@ theorem transcript (h : FPTComputable M fours countFour) :
   obtain ⟨_,reply,hv⟩ := r.reply_time h
   have ht : FPTBound P.base t := by
     refine ⟨f,d,fun x => ?_⟩
-    have := cost x
-    omega
+    exact (Nat.le_add_right _ _).trans ((Nat.le_add_right _ _).trans (cost x))
   exact ⟨_,M.comp make reply,sum_time ht hv⟩
 
 include r in
@@ -96,8 +95,7 @@ theorem fpt (h : FPTComputable M fours countFour) :
   have copy : FPTBound P.base (fun _ => a) := ⟨fun _ => a,0,fun _ => by simp⟩
   have hu : FPTBound P.base (fun x => u (x,(r.ask x).map Batch.answered)) := by
     refine ⟨f,d,fun x => ?_⟩
-    have := cost x
-    omega
+    exact (Nat.le_add_left _ _).trans ((Nat.le_add_right _ _).trans (cost x))
   exact ⟨_,M.of_eq (M.comp (M.pair save emit) read) (fun x => (r.correct x).symm),
     sum_time (sum_time copy ht) hu⟩
 

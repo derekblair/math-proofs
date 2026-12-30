@@ -47,6 +47,6 @@ theorem width {P : Poset} (h : P.code.height ≤ 2) (pairs : KnownPairs P.code) 
       exact ⟨x,mx,fun y my z mz a b => leaf y my z mz (sub x y a) (sub x z b)⟩
     refine (feedback_pairs r).1.trans ((feedback_le keep).trans_eq ?_)
     unfold B
-    rw [card_map,num]
+    exact (Finset.card_map (s := A) e.symm.toEmbedding).trans num
 
 end HasseJump.PairProjection

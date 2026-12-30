@@ -36,6 +36,7 @@ variable [Fintype V] {D : V → V → Prop}
 theorem count_bound (term : t.Presents true D) (reach : ∀ x y, lt x y ↔ Relation.TransGen D x y)
     (all : ∀ i, i ∈ ks) (p : List Bool) (j : ℕ) :
     count ks t p j < 2 ^ (2 * Fintype.card V + 1) := by
+  classical
   rw [count_eq term reach all,pow_succ]
   have upper := Slots.family_bound (E := coversB lt) (family ks t lt p j)
     (fun _ h => (mem_filter.mp h).2.1)

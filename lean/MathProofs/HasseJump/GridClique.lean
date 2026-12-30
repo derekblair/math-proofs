@@ -39,7 +39,9 @@ def liftValue (x : Fin g.m) : Fin (g.m+1) := ⟨x.val,Nat.lt_succ_of_lt x.isLt�
 theorem ordinary (i j : Fin k) (x y : Fin g.m) :
     rule g k pad i j (liftValue g x) (liftValue g y) ↔
       (i = j ∧ x = y) ∨ (g.graph.Adj x y ∧ ((i < j ∧ x < y) ∨ (j < i ∧ y < x))) := by
-  simp [rule,gate,liftValue,gadjN_rowsOf,x.isLt,y.isLt,x.isLt.ne,Fin.ext_iff,Fin.lt_def]
+  change gate pad g.m (rowsOf g.adj) i j x.val y.val = true ↔ _
+  simp only [gate,gadjN_rowsOf,Bool.or_eq_true,Bool.and_eq_true,decide_eq_true_eq,
+    x.isLt,y.isLt,x.isLt.ne,and_false,false_and,false_or,true_and,Fin.val_inj,Fin.lt_def]
 
 abbrev Sorted := {u : Fin k → Fin g.m // StrictMono u ∧
   ∀ i j, i ≠ j → g.graph.Adj (u i) (u j)}

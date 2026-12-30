@@ -46,12 +46,10 @@ theorem fpt (h : FPTComputable M divFour.toParameterized residue) :
   have copy : FPTBound P.base (fun _ => a) := ⟨fun _ => a,0,fun _ => by simp⟩
   have ht : FPTBound P.base t := by
     refine ⟨f,d,fun x => ?_⟩
-    have := cost x
-    omega
+    exact (Nat.le_add_right _ _).trans ((Nat.le_add_right _ _).trans (cost x))
   have hu : FPTBound P.base (fun x => u (x,(r.ask x).map returned)) := by
     refine ⟨f,d,fun x => ?_⟩
-    have := cost x
-    omega
+    exact (Nat.le_add_left _ _).trans ((Nat.le_add_right _ _).trans (cost x))
   exact ⟨_,M.of_eq (M.comp (M.pair save (M.comp make reply)) read)
     (fun x => (r.correct x).symm),sum_time (sum_time copy (sum_time ht hv)) hu⟩
 

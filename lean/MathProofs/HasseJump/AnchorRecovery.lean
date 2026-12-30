@@ -31,7 +31,8 @@ theorem solve_time (h : FPTComputable M fours countFour) :
   obtain ⟨u,prep,pu⟩ := input.1
   obtain ⟨⟨v,finish,pv⟩,bits⟩ := Arithmetic.reconstruct_time (M := M)
   let args := fun x => (parameters x,reports x)
-  exact ⟨f,⟨_,M.comp prep finish,pu.add (PolyIn.comp (f := args) pv input.2)⟩,
+  have execute := M.comp prep finish
+  exact ⟨f,⟨_,execute,pu.add (PolyIn.comp (f := args) pv input.2)⟩,
     PolyIn.comp (f := args) bits input.2⟩
 
 theorem solve_by_anchors (h : FPTComputable M fours countFour) :

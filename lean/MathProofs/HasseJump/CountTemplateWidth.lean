@@ -73,7 +73,7 @@ theorem prepared_time (M : CostModel) :
   obtain ⟨C,e,bound⟩ := charge c d
   refine ⟨t,C,e,r,fun P v b w => (h _).trans (le_trans ?_ (bound P (csize w)))⟩
   refine Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.succ_le_succ ?_) _)
-  rw [csize_prod,csize_prod]
+  rw [csize_prod,csize_prod b w]
   have small := template_size P v
   have bit := csize_bool_le b
   omega
