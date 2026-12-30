@@ -12,7 +12,7 @@ variable {k : ℕ} {b : Book} {l : Labels k}
 def Labels.key (l : Labels k) (x : Row (Fin k)) : Key := (l.rid x.1,x.2)
 
 theorem Labels.key_inj (l : Labels k) : Function.Injective l.key :=
-  fun _ _ e => Prod.ext (l.inj (congrArg Prod.fst e)) (congrArg Prod.snd e)
+  fun _ _ e => Prod.ext (l.inj (congrArg Prod.fst e)) (congrArg (fun z : Key => z.2) e)
 
 theorem square_eq (ks : List (Fin k)) : square (ks.map Fin.val) = area ks := by
   simp only [square,area,List.length_map]

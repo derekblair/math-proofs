@@ -49,7 +49,8 @@ theorem merge_time :
   have bound : PolyIn (fun z : List Bool × List ℕ => csize (restore z.2 z.1))
       (fun z => csize z.2) :=
     ((PolyIn.const 3).mul plan).mono fun z => sampled_size _ z.1
-  exact ⟨_,M.comp scan finish,ps.add (PolyIn.comp
+  have runAll := M.comp scan finish
+  exact ⟨_,runAll,ps.add (PolyIn.comp
     (f := fun z : List Bool × List ℕ => restore z.2 z.1) pf bound)⟩
 
 include r in

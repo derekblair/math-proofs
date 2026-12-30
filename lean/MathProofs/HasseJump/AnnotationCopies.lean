@@ -94,6 +94,7 @@ theorem Moves.pack [DecidableEq A] [DecidableEq B] (h : Moves f xs ys)
     Moves f (Dense.pack d us xs) (Dense.pack d vs ys) := by
   unfold Moves Dense.pack
   refine keys.map fun a => Prod.ext rfl ?_
-  exact h.collect d (fun _ => by simp [inj.eq_iff])
+  exact h.collect d (p := fun x => decide (x = a)) (q := fun x => decide (x = f a))
+    (fun _ => by simp [inj.eq_iff])
 
 end HasseJump.Clique.Verifier.Sparse.Dense.Reader

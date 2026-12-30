@@ -18,7 +18,8 @@ theorem flag_time (M : CostModel) : ∃ c, M.Runs flag (fun _ => c) := by
   obtain ⟨c,z⟩ := M.const (α := Replies) (0 : ℕ)
   obtain ⟨d,e,atZero⟩ := M.getD ((false,[],[]) : Output)
   obtain ⟨f,first⟩ := M.fst (α := Bool) (β := Word × List ℕ)
-  exact ⟨a+b+c+d*(0+1)^e+f,M.comp (M.comp (M.pair (M.comp s t) z) atZero) first⟩
+  have run := M.comp (M.comp (M.pair (M.comp s t) z) atZero) first
+  exact ⟨a+b+c+d*(0+1)^e+f,run⟩
 
 variable {M : CostModel} {d : Bool}
 

@@ -62,7 +62,7 @@ theorem Record.join (cut : Split G k S d) (lim : T.card ≤ 3*k+1)
   refine ⟨List.nodup_append.mpr ⟨a.clean,c.clean,?_⟩,names,?_,bound,?_⟩
   · intro x hx y hy e
     subst y
-    refine disjoint_left.mp cut.sep (a := x) ?_ ?_
+    refine disjoint_left.mp cut.sep (show x ∈ d.left from ?_) ?_
     · rw [← a.names]
       exact List.mem_toFinset.mpr hx
     · rw [← c.names]

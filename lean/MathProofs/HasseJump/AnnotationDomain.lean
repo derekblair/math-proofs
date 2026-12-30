@@ -93,6 +93,9 @@ theorem codes [Fintype A] (a : Domain A) :
 end Domain
 
 def reports (k : ℕ) : Domain (Report (Fin k)) :=
+  letI := ground.lift.eq (((Ports (Fin k) × Bool) × Bool) × Bool)
+  letI := ground.lift.lift.eq ((Ports (Fin k) × Bool) × Bool)
+  letI := ground.lift.lift.lift.eq (Ports (Fin k) × Bool)
   let u := (Domain.colours k).pair (Domain.bools.pair Domain.bools)
   let v := u.pair Domain.bools
   let w := v.pair Domain.bools

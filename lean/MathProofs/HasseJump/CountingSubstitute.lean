@@ -59,7 +59,8 @@ theorem evaluate_time :
       (fun z : List Bool × List (List U.I) => csize (restore (z.2.map List.length) z.1))
       (fun z => csize z.2) :=
     ((PolyIn.const 3).mul layoutBound).mono fun z => sampled_size _ z.1
-  exact ⟨_,M.comp scan finish,ps.add (PolyIn.comp
+  have runAll := M.comp scan finish
+  exact ⟨_,runAll,ps.add (PolyIn.comp
     (f := fun z : List Bool × List (List U.I) => restore (z.2.map List.length) z.1)
     pf bounded)⟩
 

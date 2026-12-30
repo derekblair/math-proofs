@@ -74,7 +74,8 @@ theorem suffix_fpt (h : FPTComputable M (byPalette d) count) :
   have sub : FPTBound (base d) (fun q => Op.cost (count q.val.1) q.val.2) :=
     ⟨fun _ => c,j,p⟩
   obtain ⟨g,m,le⟩ := sum_time (sum_time fixed call) sub
-  refine ⟨_,M.comp input (M.arith Op.sub),g,m,fun q => le_trans ?_ (le q)⟩
+  have calcSuffix := M.comp input (M.arith Op.sub)
+  refine ⟨_,calcSuffix,g,m,fun q => le_trans ?_ (le q)⟩
   change a + (l + t q.val.1 + r) + Op.cost (count q.val.1) q.val.2 ≤
     a+l+r+t q.val.1+Op.cost (count q.val.1) q.val.2
   omega

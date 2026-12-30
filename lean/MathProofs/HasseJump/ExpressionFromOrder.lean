@@ -75,25 +75,44 @@ def Automatic (M : CostModel) (f : Orientation.Data × A → B) :=
   Within M (fun q : Poset × A => orderBudget q.1 + csize q.2)
     (fun q => f (prepare q.1,q.2))
 
-theorem automatic {f : Orientation.Data × A → B}
+private theorem liftPacket (cost : Poset → ℕ) (g : Poset → Orientation.Data)
+    (nc : ∀ p, p.code.N ≤ cost p)
+    (prep : Within M cost g)
+    (power : PolyIn (fun p => Compiler.allowance (4*(g p).2.1+2)) cost)
+    {f : Orientation.Data × A → B}
     (h : Within M (fun q : Orientation.Data × A =>
-      csize q + Compiler.allowance (4*q.1.2.1+2)) f) : Automatic M f := by
-  let s := fun q : Poset × A => orderBudget q.1 + csize q.2
+      csize q + Compiler.allowance (4*q.1.2.1+2)) f) :
+    Within M (fun q : Poset × A => cost q.1 + csize q.2)
+      (fun q => f (g q.1,q.2)) := by
+  let s := fun q : Poset × A => cost q.1 + csize q.2
   have self : PolyIn s s := PolyIn.self
-  have left : PolyIn (fun q : Poset × A => orderBudget q.1) s :=
+  have left : PolyIn (fun q : Poset × A => cost q.1) s :=
     self.mono fun _ => Nat.le_add_right _ _
   have right : PolyIn (fun q : Poset × A => csize q.2) s :=
     self.mono fun _ => Nat.le_add_left _ _
   have n : PolyIn (fun q : Poset × A => q.1.code.N) s :=
-    left.mono fun _ => Nat.le_add_left _ _
+    left.mono fun q => nc q.1
   have size : PolyIn (fun q : Poset × A => csize q) s :=
     ((PolyIn.comp (f := Prod.fst) polyIn_csize_posets n).add right).add (PolyIn.const 1)
   obtain ⟨u,idRun,pu⟩ := (PTS.ident (M := M) (α := Poset × A)).1
   have input : Within M s (fun q : Poset × A => q) :=
     ⟨⟨u,idRun,PolyIn.comp (f := id) pu size⟩,size⟩
-  have data := (input.post PTS.fst).comp (prepare_time M) left
+  have data := (input.post PTS.fst).comp prep left
   have packet := data.pair (input.post PTS.snd)
-  exact packet.comp h (packet.2.add (PolyIn.comp (f := Prod.fst) (allowance_poly 2 le_rfl) left))
+  exact packet.comp h (packet.2.add (PolyIn.comp (f := Prod.fst) power left))
+
+theorem automatic {f : Orientation.Data × A → B}
+    (h : Within M (fun q : Orientation.Data × A =>
+      csize q + Compiler.allowance (4*q.1.2.1+2)) f) : Automatic M f := by
+  have power : PolyIn (fun p => Compiler.allowance (4*(prepare p).2.1+2)) orderBudget := by
+    have key : (fun p => (prepare p).2.1) = coverWidth := by
+      funext p
+      obtain ⟨t,_,e,_⟩ := prepare_spec p
+      rw [e]
+      rfl
+    exact (allowance_poly 2 le_rfl).mono fun p =>
+      (congrArg (fun n => Compiler.allowance (4*n+2)) (congrFun key p)).le
+  exact liftPacket orderBudget prepare (fun _ => Nat.le_add_left _ _) (prepare_time M) power h
 
 theorem automatic_indexing (M : CostModel) :
     Automatic M Orientation.conditioned ∧ Automatic M Orientation.indexWalk ∧

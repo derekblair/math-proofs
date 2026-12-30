@@ -73,7 +73,8 @@ def ask (x : Arg) (j : ℕ) (w : Word) : Word :=
     decide (w.length ≤ m) && x.1.1.2.2.getD u.1 false && decide (u.2 = j)
 
 theorem ask_length (x : Arg) (j : ℕ) (w : Word) :
-    (ask x j w).length = (Routes.generate x.2.2).1.length + 1 := collect_length _ _ _
+    (ask x j w).length = (Routes.generate x.2.2).1.length + 1 := by
+  simp only [ask,collect_length]
 
 end
 end HasseJump.Clique.Verifier.Sparse.Dense.Reader

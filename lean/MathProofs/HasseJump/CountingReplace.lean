@@ -29,6 +29,7 @@ theorem substitute_iff :
   refine ⟨fun table => table.2.1,fun flat => r.substitute_rows R ?_⟩
   obtain ⟨g,e,lim⟩ := sum_time flat (product (fixed _ 2) r.letters)
   refine ⟨g,e,fun x => ?_⟩
+  dsimp only
   rw [row_overhead,List.length_map]
   exact lim x
 
@@ -38,6 +39,7 @@ theorem substitute (codes : FPTBound T.toParameterized (fun q => csize (R.querie
   apply r.substitute_rows R
   obtain ⟨g,e,lim⟩ := sum_time (sum_time (r.sum_cost codes) r.letters) (fixed _ 1)
   refine ⟨g,e,fun x => ?_⟩
+  dsimp only
   rw [csize_list,List.length_map,List.map_map]
   exact lim x
 
@@ -55,6 +57,7 @@ theorem substitute_of_size (codes : FPTBound U.toParameterized csize) :
   have len := R.length_le
   obtain ⟨a,j,lim⟩ := sum_time (sum_time (product len each) len) (fixed _ 1)
   refine ⟨a,j,fun x => le_trans ?_ (lim x)⟩
+  dsimp only
   rw [csize_list]
   apply Nat.add_le_add_right
   apply Nat.add_le_add_right

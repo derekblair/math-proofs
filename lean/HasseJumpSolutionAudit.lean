@@ -2411,6 +2411,10 @@ end NumberedIncidenceAudit
 #print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.joint_time
 #check HasseJump.Frontier.Exact.Incidence.Coded.Writer.fpt_joint
 #print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.fpt_joint
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.decision
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.decision
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.from_decision
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.from_decision
 #eval show CoreM Unit from do
   let env ← getEnv
   let mut modules := 0

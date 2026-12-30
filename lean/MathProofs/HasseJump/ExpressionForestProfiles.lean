@@ -43,7 +43,8 @@ theorem forest_eligible (h : ForestAfter (HasseAdj p.code.rel) ∅) : eligible p
   have lift (y) (a : HasseAdj (quotient p).code.rel x y) :
       HasseAdj p.code.rel (embed p x) (embed p y) := by
     apply (Profiles.target_eq false p (embed p x) (embed p y)).mp
-    rwa [Profiles.project_embed,Profiles.project_embed]
+    erw [Profiles.project_embed p x,Profiles.project_embed p y]
+    exact a
   refine ⟨x,hx,fun y hy w hw a c => ?_⟩
   have eq := one _ (mem_image_of_mem _ hy) _ (mem_image_of_mem _ hw) (lift y a) (lift w c)
   exact (Profiles.project_embed p y).symm.trans

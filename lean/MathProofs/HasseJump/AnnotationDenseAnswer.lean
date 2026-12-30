@@ -61,7 +61,7 @@ theorem cycle (valid : t.Valid) (full : ∀ x, x ∈ t.verts)
   simp only [solve,accept,h,Bool.false_and,Bool.cond_false]
 
 def total (ks : List (Fin k)) (h : Valid t) :=
-  (Counter.family ks t (order h).code.rel []
+  (Counter.family (V := Fin (order h).code.N) ks t (order h).code.rel []
     (maxBumps (R := (order h).code.rel) univ)).card
 
 theorem accept_iff (all : ∀ i, i ∈ ks) (h : Valid t) (i : Word) :
@@ -72,9 +72,10 @@ theorem accept_iff (all : ∀ i, i ∈ ks) (h : Valid t) (i : Word) :
   have ok : acyclic (raw (input ks t)) = true := (Slots.Syntax.Shortcut.acyclic_iff h.parsed h.full).mpr h.dag
   have best := (first_optimum (p := order h) all term reach).1
   have exactCount : value (ask (input ks t) (maximum (input ks t)) []) = total ks h := by
-    rw [ask_value all h.parsed h.full,best]
-    exact count_eq (lt := (order h).code.rel) term reach all [] _
-  rw [accept,ok,Bool.true_and,Bool.not_eq_true',Bool.eq_false_iff,
+    rw [ask_value all h.parsed h.full]
+    refine (congrArg (count ks t []) best).trans ?_
+    exact count_eq (V := Fin (order h).code.N) (lt := (order h).code.rel) term reach all [] _
+  rw [accept,ok,Bool.true_and,Bool.not_eq_true',Bool.eq_false_iff,ne_eq,
     BinaryIndex.leBits_iff,exactCount,not_le]
 
 theorem reject (all : ∀ i, i ∈ ks) (h : Valid t) (i : Word) (hi : total ks h ≤ value i) :
@@ -94,7 +95,7 @@ theorem solve_spec (all : ∀ i, i ∈ ks) (h : Valid t) (i : Word) (hi : value 
   have best := (first_optimum (p := order h) all term reach).1
   have ans := optimal_spec (p := order h) all term reach i hi
   simp only [solve,(accept_iff all h i).mpr hi,Bool.cond_true]
-  exact ⟨rfl,congrArg (fun b => n-1-b) best,ans⟩
+  exact ⟨trivial,congrArg (fun b => n-1-b) best,ans⟩
 
 omit [NeZero k] in
 theorem zero_valid (all : ∀ i, i ∈ ks) (h : Valid t) : 0 < total ks h := by
@@ -102,9 +103,10 @@ theorem zero_valid (all : ∀ i, i ∈ ks) (h : Valid t) : 0 < total ks h := by
   have term : t.Presents true (t.edge true) := ⟨h.parsed,h.full,fun _ _ => Iff.rfl⟩
   have reach : ∀ x y, (order h).code.rel x y ↔ Relation.TransGen (t.edge true) x y :=
     matrix_rel h.parsed h.full
-  unfold total
-  rw [← Counter.count_eq term reach all]
-  exact (Counter.positive term reach all _).mpr (exists_feasible_of_maxBumps (lt := (order h).code.rel))
+  refine lt_of_lt_of_eq ?_ (Counter.count_eq (V := Fin (order h).code.N) term reach all []
+    (maxBumps (R := (order h).code.rel) univ))
+  exact (Counter.positive (V := Fin (order h).code.N) term reach all _).mpr
+    (exists_feasible_of_maxBumps (lt := (order h).code.rel))
 
 end
 end HasseJump.Clique.Verifier.Sparse.Dense

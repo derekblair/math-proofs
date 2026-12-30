@@ -11,6 +11,13 @@ namespace HasseJump.Clique.Grid
 open HasseTreedepth Param SignedDecisions
 open WeightedCNF (sum_time)
 
+private local instance site_dec (k n : ℕ) :
+    DecidableRel (α := Site k n) (β := Site k n) (order k n).code.rel :=
+  fun a b => inferInstanceAs (Decidable (wireBit k n a.val b.val = true))
+
+private local instance site_strict (k n : ℕ) :
+    IsStrictOrder (Site k n) (order k n).code.rel := (order k n).isPoset
+
 theorem ceiling (g : GraphCode) (k : ℕ) (pad neg : Bool) :
     best (query pad neg (g,k)) ≤ blocks k := by
   have : IsStrictOrder _ (order k g.m).code.rel := (order k g.m).isPoset

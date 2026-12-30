@@ -90,7 +90,7 @@ theorem discover_time (d : Bool) (M : CostModel) : Within M (budget d) (discover
     rw [(optimal (q := full p) (full_optimal d p)).1]
     change volume (width d p) ≤ budget d p
     unfold budget
-    omega
+    exact (Nat.le_add_left _ _).trans (Nat.le_add_right _ _)
   have pack : Within M (budget d) full :=
     start.pair (start.comp (sets_time M) (cost.add start.2))
   exact pack.comp (time d M) (tags.add pack.2)

@@ -32,7 +32,7 @@ theorem Describes.push (h : Describes l b) (e : Env k) {s : Stack k} {u : Pile}
   · exact (s.keep a.1).cons ((h.propose e o a s).pack l.key_inj e.2.2.1 layout)
 
 theorem Describes.fold (h : Describes l b) (e : Env k) (xs : Tape) :
-    Tracks l (xs.foldl (tick e) (0,[])) (xs.foldl (push (context b e)) (0,[])) := by
+    Tracks l (xs.foldl (tick e) (0,[])) (xs.foldl (Reader.push (context b e)) (0,[])) := by
   induction xs using List.reverseRecOn with
   | nil => exact ⟨rfl,Aligned.nil l⟩
   | append_singleton xs a ih =>

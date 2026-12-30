@@ -72,8 +72,9 @@ theorem fpt : ∃ t, M.Runs (solve d) t ∧
     FPTBound (problem d) (fun q => t q + csize (solve d q)) := by
   obtain ⟨⟨t,run,a⟩,b⟩ := time d M
   obtain ⟨C,e,le⟩ := a.add b
-  refine ⟨t,run,fun k => C * (volume k+1)^e,e,fun q => ?_⟩
-  change _ ≤ C * (volume (winner d q)+1)^e * (csize q+1)^e
+  refine ⟨t,run,fun k => C * (volume k+1)^e,e,?_⟩
+  change ∀ q : Input, t q + csize (solve d q) ≤ C * (volume (winner d q)+1)^e * (csize q+1)^e
+  intro q
   rw [Nat.mul_assoc,← mul_pow]
   refine (le q).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left ?_ _))
   rw [effort,Nat.add_mul,Nat.one_mul,Nat.mul_add,Nat.mul_one]

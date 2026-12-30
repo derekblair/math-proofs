@@ -14,8 +14,9 @@ private def byFin {A : Type} (f : Fin k → A) := (List.finRange k).map f
 
 private theorem atFin {A : Type} (f : Fin k → A) (i : Fin k) (a : A) :
     (byFin f).getD i.val a = f i := by
-  have h : i.val < (List.finRange k).length := by simpa using i.isLt
+  have h : i.val < (List.finRange k).length := by simp
   rw [byFin,getD_map _ _ h,List.getElem_finRange]
+  exact congrArg f (Fin.ext rfl)
 
 private def byBit {A : Type} (f : Bool → A) := [f false,f true]
 

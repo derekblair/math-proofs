@@ -84,9 +84,9 @@ theorem equal_single (h : p.code.height ≤ 2) :
   exact Nat.le_antisymm ((eq _).mpr le_rfl) ((eq _).mp le_rfl)
 
 theorem equal_paired (h : p.code.height ≤ 2) :
-    paired (target true p) = paired (target false p) := by
-  have eq (j : ℕ) : paired (target true p) ≤ j ↔ paired (target false p) ≤ j := by
-    rw [paired_spec,paired_spec,plan_iff h]
+    Search.Cuts.paired (target true p) = Search.Cuts.paired (target false p) := by
+  have eq (j : ℕ) : Search.Cuts.paired (target true p) ≤ j ↔ Search.Cuts.paired (target false p) ≤ j := by
+    rw [Search.Cuts.paired_spec,Search.Cuts.paired_spec,plan_iff h]
   exact Nat.le_antisymm ((eq _).mpr le_rfl) ((eq _).mp le_rfl)
 
 theorem equal_lower (h : p.code.height ≤ 2) : lower true p = lower false p :=

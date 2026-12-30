@@ -72,7 +72,8 @@ theorem diversity_le : diversity p ≤ (quotient p).code.N := by
     refine mem_image.mpr ⟨project p x,mem_univ _,?_⟩
     ext y
     have eq := (directed_twins p _ _).mp (project_embed p (project p x)) y
-    simp only [adjacent,mem_filter,mem_univ,true_and,und,eq.1,eq.2]
-  exact (card_le_card sub).trans (card_image_le.trans (by simp))
+    rw [adjacent,adjacent,mem_filter,mem_filter]
+    exact and_congr Iff.rfl (or_congr eq.1 eq.2)
+  exact (card_le_card sub).trans (card_image_le.trans (by simp; exact le_rfl))
 
 end HasseJump.Clique.Search.Profiles

@@ -18,7 +18,7 @@ structure CallTable (M : CostModel) (P : Problem) (T : ParamProblem)
   parameter : ∃ b : ℕ → ℕ, ∀ x, ∀ q ∈ qs x, T.param q ≤ b (P.base.param x)
   size : ∃ (f : ℕ → ℕ) (e : ℕ), ∀ x, ∀ q ∈ qs x,
     T.size q ≤ f (P.base.param x) * (P.base.size x+1)^e
-  decode : ∃ (read : P.base.I × List Bool → List ℕ) t,
+  decode : ∃ (read : P.base.I × List Bool → List ℕ), ∃ t,
     (∀ x, read (x,(qs x).map T.answer) = word (P.value x)) ∧
     M.Runs read t ∧
     FPTBound (withList P.base (List Bool)) (fun z => t z + csize (read z))
