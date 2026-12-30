@@ -60,7 +60,15 @@ theorem split_expansion (a : Input V) (h : td.SubtreeValid G t) {e : Sym2 V}
       rw [l,r]
       apply Blocks.separate
       intro p
-      simp [banEdge,requireEdge,Bundle.insertEdge]
+      have onlyMasks (req allow : Bool) (w : ℤ) :
+          (Bundle.insertEdge (f x) (f y) req allow w p).Perm
+            (Bundle.insertEdge (f x) (f y) req false w p ++
+              Bundle.insertEdge (f x) (f y) true allow w p) := by
+        simp [Bundle.insertEdge]
+      have ban : decide (s(x,y) ∈ (banEdge a s(x,y)).allowed) = false := by simp [banEdge]
+      have need : decide (s(x,y) ∈ (requireEdge a s(x,y)).required) = true := by simp [requireEdge]
+      rw [ban,need]
+      exact onlyMasks _ _ _
     · have old := (mem_insert.mp he).resolve_left (Ne.symm eq)
       have no : s(x,y) ∈ (banEdge a e).allowed ↔ s(x,y) ∈ a.allowed := by
         simp [banEdge,eq]

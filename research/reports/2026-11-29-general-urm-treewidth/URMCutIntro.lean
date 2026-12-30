@@ -138,10 +138,10 @@ theorem Realized.activate (h : (NiceTD.introV u td).SubtreeValid G t)
   obtain ⟨r,α,old,pin⟩ := a.on_code sub x.1 rfl some c.val (mem_filter.mp c.property).2.2
   let val := Introduce.value x (f u) c
   let σ := fun v => if v = u then (val (.inl (f u)) : ℚ) else r v
-  have rep : Rep M td f x σ α := old.replace h.2.2 (fun _ hv =>
-    if_neg (fun eq => h.1 (eq ▸ (mem_inter.mp hv).1)))
+  have rep : Rep M td f x σ α := old.replace h.2.2 (fun v hv =>
+    if_neg (fun (eq : v = u) => h.1 (eq ▸ (mem_inter.mp hv).1)))
   obtain ⟨ψ,parent,values⟩ := rep.activate h fit ready free hit c unitScale pin
-    (by simp [σ,val,unitScale,scale])
+    (by simp [σ,val,unitScale,scale]; rfl)
   exact ⟨σ,ψ,parent,values⟩
 
 end URMForestLift.Reduction.Cut

@@ -88,7 +88,8 @@ theorem census_sum (h : td.RootValid G t) (a : Input V) (w : ℤ) :
   apply List.map_congr_left
   intro p hp
   by_cases hit : p.weight = w
-  · simp only [Function.comp_apply,Bundle.read,atWeight,if_pos hit]
+  · simp only [Function.comp_apply,atWeight,ite_eq_left hit]
+    rw [ite_eq_left (show (Bundle.read (Polynomial.X : Poly) p).2.1 = w from hit)]
     exact (no_pins_sum _ _ (root_profiles h a p hp).2).symm
   · simp [Bundle.read,atWeight,hit]
 

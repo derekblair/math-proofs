@@ -14,7 +14,7 @@ theorem guided_ready (hm : IsMatching G M) (h : td.SubtreeValid G t)
     Ready M td f p.state.2.2 := by
   rw [guided_eq hm w h ctx outside f fit] at hp
   obtain ⟨mem,aligned⟩ := List.mem_filter.mp hp
-  have bits : Aligned M td.bag f p := of_decide_eq_true aligned
+  have bits : Aligned M td.bag f p := @of_decide_eq_true _ (Classical.propDecidable _) aligned
   refine ⟨(forced_good _ _ mem).1,bits,?_⟩
   have hist : Bundle.read (0 : ℤ) p ∈
       URMChoice.histories (compile (0 : ℤ) (schedule (fixedInput w M) td f)) := by
@@ -73,7 +73,7 @@ theorem guided_realized (hm : IsMatching G M) (h : td.SubtreeValid G t)
     obtain ⟨ready,a⟩ := ih (f := f) (p := q)
       h.2.2 (NiceTD.ctxValid_introV h ctx) outside child hq
     obtain ⟨add,bit⟩ := List.mem_filter.mp mem
-    have decideBit : activity p.state (f u) = true ↔ u ∈ satVerts M := of_decide_eq_true bit
+    have decideBit : activity p.state (f u) = true ↔ u ∈ satVerts M := @of_decide_eq_true _ (Classical.propDecidable _) bit
     unfold Bundle.add at add
     cases free : q.state.2.2.1 (f u) with
     | true => simp [free] at add

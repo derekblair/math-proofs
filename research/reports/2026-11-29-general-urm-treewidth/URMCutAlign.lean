@@ -89,7 +89,7 @@ theorem Rep.forget {u : V} {g : V → Fin (t+1)} (rep : Rep M td g x ρ φ)
         cuts (original M ρ parent) (fun v : ↥(Graph.boundary M parent) => v.val) := by
       apply (cuts_eq ..).mpr
       intro w v y
-      change reaches _ w (.inl (s v)) (.inl (s y)) ↔ _
+      change reaches (rowNet x φ) w (.inl (s v)) (.inl (s y)) ↔ _
       rw [slot,slot]
       exact rep.paths w (old v) (old y)
     rw [rank,← shift,view] at shown

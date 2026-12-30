@@ -2,6 +2,7 @@ import URMProfileCensus
 
 namespace URMForestLift.Reduction.Summary.Bits.Program
 open URMTreewidth URMChoice Finset
+open scoped Classical
 variable {V : Type} [LinearOrder V] [Fintype V] {t : ℕ}
     {G : SimpleGraph V} {td : NiceTD V} {a : Input V}
 

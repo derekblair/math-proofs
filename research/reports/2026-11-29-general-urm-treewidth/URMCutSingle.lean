@@ -90,8 +90,11 @@ theorem edge_glue (h : (URMTreewidth.NiceTD.introE u v td).SubtreeValid G t)
     rw [extra]
     refine glue_union _ _ _ _ _ Set.univ A ?_ (fun _ _ => ⟨trivial,trivial⟩)
       ?_ (fun _ => trivial) (fun z _ hz => ⟨⟨z,hz⟩,rfl⟩)
-    · exact Set.disjoint_left.mpr fun _ hz he =>
-        h.2.2.2.1 ((Set.mem_singleton_iff.mp he) ▸ hz.1)
+    · refine Set.disjoint_left.mpr ?_
+      intro z hz he
+      have m : z ∈ td.introEdges := hz.1
+      rw [Set.mem_singleton_iff.mp he] at m
+      exact h.2.2.2.1 m
     · intro z hz
       rw [Set.mem_singleton_iff.mp hz]
       exact inside

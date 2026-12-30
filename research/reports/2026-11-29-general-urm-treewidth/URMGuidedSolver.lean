@@ -1,6 +1,7 @@
 import URMEraseWeights
 
 namespace URMForestLift.Reduction.Summary.Bits.Program
+open scoped Classical
 open Finset URMTreewidth
 noncomputable section
 variable {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V}
