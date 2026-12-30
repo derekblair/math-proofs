@@ -56,7 +56,8 @@ theorem walk_scan {pc : Option L} {v : Cells K} {t : Store K} {n : ℕ}
           show store (issue (P i) v).2 = u from congrArg Prod.snd e]
         exact tail
       rw [walk, scan]
-      apply ih (pc := (issue (P i) v).1) (v := (issue (P i) v).2) <;> exact rest
+      apply ih (pc := (issue (P i) v).1) (v := (issue (P i) v).2)
+      exact rest
 
 /-- The result includes the entire final store. Equality of the
 accumulators holds for every observer, including order-sensitive ones. -/

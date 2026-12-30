@@ -462,7 +462,7 @@ theorem seekTicks_le (l : List ℕ) (i : ℕ) :
   omega
 
 private theorem seekTicks_eq (l : List ℕ) (i : ℕ) (hi : i ≤ l.length) :
-    (∑ j ∈ Finset.range i, (2*l[j]?.getD 0+3)+1) + 1 + (i+1) = seekTicks l i := by
+    (∑ j ∈ Finset.range i, (2*l[j]?.getD 0+3+1)) + 1 + (i+1) = seekTicks l i := by
   unfold seekTicks
   induction i with
   | zero => simp

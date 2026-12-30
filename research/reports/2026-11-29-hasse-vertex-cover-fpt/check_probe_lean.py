@@ -31,6 +31,8 @@ def scope():
     owners = DRIVER["dependency_closure"](graph, ROOTS)
     files = [f for f in order if f.stem in owners]
     requests = [n for n in names if n.startswith(DIV+"Transfer.")]
+    requests += ["HasseCounting.Stack.Replay.follow", "HasseCounting.Stack.Replay.Batch.walk_ok"]
+    requests += ["HasseCounting.Stack.seek_exact", "HasseCounting.Stack.bumpFlow_exact"]
     requests += [DIV+"Probes."+n for n in
                  ["address", "prediction", "sample_file", "file_valid", "file_receipt"]]
     requests += [ISSUED+n for n in ["Spaced.separate", "gap_iff", "touches_iff", "avoids_iff",

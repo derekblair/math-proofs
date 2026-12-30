@@ -100,8 +100,8 @@ theorem follow {p : Program K L} {l j : Option L} {t u : Store K} {m : ℕ}
   | @step i t j u last finish m e _ ih =>
     rw [← hs, issue_eq] at e
     have label : (issue (p i) s).1 = j := congrArg Prod.fst e
-    have stacks : store (issue (p i) s).2 = u := congrArg Prod.snd e
-    obtain ⟨v,hv,eq⟩ := ih _ stacks
+    have fileEq : store (issue (p i) s).2 = u := congrArg Prod.snd e
+    obtain ⟨v,hv,eq⟩ := ih _ fileEq
     refine ⟨v,hv,?_⟩
     change run p (extra+m) (issue (p i) s).1 (issue (p i) s).2 = run p extra last v
     rw [label]

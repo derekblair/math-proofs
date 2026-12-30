@@ -7,7 +7,7 @@ namespace HasseCounting.Stack.Replay.Batch
 
 structure State (K L A : Type) where
   pc : Option L
-  stacks : File K
+  «stacks» : File K
   acc : A
 
 variable {K L A : Type} [DecidableEq K]
