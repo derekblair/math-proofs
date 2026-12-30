@@ -35,6 +35,7 @@ theorem edge_unit_price_6 :
     unitRoot 2 6 [1,1,1,0,0,0,0,0,0,0,0] = edgeUnitPrice (Reader.pairWidth 2 6) := by
   decide +kernel
 
+set_option exponentiation.threshold 400 in
 theorem edge_root_three (t : ℕ) :
     edgeRoot 0 t = edgeUnitPrice (Reader.pairWidth 2 3) := by
   rw [edgeRoot, edge_population]
@@ -48,7 +49,7 @@ theorem edge_unit_flow (t : ℕ) (lo : 2 ≤ t) (hi : t ≤ 60555268)
     let s := countedRoot I 1 t rest out
     Runs rootFlow s (Function.update s total (enc (width I) (numerator I 1 t)))
       (edgeUnitPrice (Reader.pairWidth 2 3)) := by
-  have hc : (Exec.core (oneEdge 0)).length = 2 := by rw [edge_core] <;> rfl
+  have hc : (Exec.core (oneEdge 0)).length = 2 := by rw [edge_core]; rfl
   have ht := (Reader.mem_retained_two (oneEdge 0) hc t).mpr ⟨lo,hi⟩
   have mem : 1 ∈ Loop.indices (oneEdge 0) := by rw [edge_indices]; simp
   obtain ⟨hj,hv⟩ := List.mem_filter.mp mem
