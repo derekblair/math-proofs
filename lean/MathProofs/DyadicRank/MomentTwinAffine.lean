@@ -16,7 +16,7 @@ def AffineCounts (f : ℕ → ℕ → ℕ) : Prop :=
 theorem AffineCounts.add {f g : ℕ → ℕ → ℕ} (hf : AffineCounts f) (hg : AffineCounts g) :
     AffineCounts (fun n e => f n e + g n e) := by
   intro n e
-  have h := congrArg₂ Nat.add (hf n e) (hg n e)
+  have h := congrArg₂ (fun x y : ℕ => x + y) (hf n e) (hg n e)
   simp only [Nat.mul_add]
   omega
 

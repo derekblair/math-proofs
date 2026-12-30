@@ -75,7 +75,7 @@ theorem provision_spec (h : Ports n P) :
   · simp [init,b,hr]
   · simp [init_slot]
   · intro i hi
-    simp [init,Array.getElem?_replicate,hi]
+    simp [init,hi]
 
 theorem Ready.bits {a : Heap n} (h : Ready P a) :
     Bitmap.bits a = cursorWidth n*(5*P.H+P.A) + P.H + P.A + P.slots*ticketBits n := by

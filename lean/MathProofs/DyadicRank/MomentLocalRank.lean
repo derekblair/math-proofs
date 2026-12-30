@@ -29,7 +29,7 @@ theorem size_for (o : Order (Fin n)) (N : Input n)
     (MomentShore.program o N p).size ≤ (n+1)*factor n e r p := by
   let z := e*r
   have hd := Nat.div_add_mod z (n+1)
-  have hm := Nat.mod_lt z (Nat.succ_pos n)
+  have hm : z % (n+1) < n+1 := Nat.mod_lt z (Nat.succ_pos n)
   have hb : root o N p ≤ (n+1)*(3+rankScale r p+z/(n+1)) := by
     refine h.trans ((Nat.add_le_add_right (MomentShore.tree_rows o) _).trans ?_)
     change (n+1)*2+(z+(n+1)*rankScale r p) ≤ _

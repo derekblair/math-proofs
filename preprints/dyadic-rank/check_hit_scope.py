@@ -12,7 +12,7 @@ FAMILY = Path("MathProofs/DyadicRank")
 TARGETS = """MomentLinkRun StoredPivotScan MomentScatter MomentTraceVC
 MomentTwinValue ElasticBits SegmentRun ProjectionPass""".split()
 HIT = """Emit Pack Read Column Price Sweep Matrix Layout Scan Transcript Budget
-Width Batch Merge Factor Plan Strip Host""".split()
+Width Batch Merge Factor Plan Strip Host Primes Rounds""".split()
 
 
 def main():
