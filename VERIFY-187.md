@@ -671,6 +671,19 @@ positions in $[83220340872928200847017994199745,83220340872928203002003670066170
 To recover the starting stream without the original logs, run
 `check_probe_checkpoint.py` on the ordered stream after the 49
 first probes with `--first 11 --end 11 --save-base` and a fresh path.
+This recovery passed on bakkie. Both digests matched and the full
+stream was byte-identical to the result from the three native logs.
+
+#### Focused tests
+
+All 22 tests listed below passed in 76.203 seconds on bakkie,
+including corruptions of the source tapes and malformed or replayed
+records. Shell syntax passed. The cost script checked 94 size
+bindings and fields, 229 definitions and 50 polynomial differences.
+The static checker found 871 report modules, three drivers and
+4,245 distinct axiom requests, including 1,675 public sample proofs.
+These static checks give no Lean verification outside the build
+scope.
 
 #### Manuscript
 
@@ -689,6 +702,83 @@ embedded. The extracted counts and the final page were checked.
 | --- | --- |
 | TeX | `83c96184b9e88baadb19c7fd56bb4b1258bb2a4ab49ab22286e74fc5ea16feb1` |
 | PDF | `d476661fcba2df0f91a20d80a5967cc29f020b35e841b98e64dd53134d6f0375` |
+
+#### Reproducing the bakkie checks
+
+Run from the [counting report](research/reports/2026-11-29-hasse-vertex-cover-fpt/)
+in a clean checkout. Use a new private directory `work` and
+Python with assertions enabled. The bakkie run used Python 3.14.10
+and GCC 16.2.1. The two independent reconstructions can read the same
+initial stream. The saved files are created exclusively.
+
+```bash
+set -euo pipefail
+ulimit -c 0
+export TMPDIR="$work"
+gcc -O3 -Wall -Wextra -Werror -mavx2 check_div_gap.c -o "$work/check_div_gap"
+python3 -B check_gap_order.py --end 49 --save "$work/ordered90"
+for i in 8 9 10; do
+  nice -n 8 python3 -B check_div_gaps.py "$work/check_div_gap" --later \
+    --first "$i" --end "$((i+1))" --jobs 12 > "$work/job$i.log"
+done
+python3 -B check_probe_checkpoint.py "$work/ordered90" --first 8 --end 9 \
+  --logs "$work/job8.log" --save-base "$work/probe10.txt" --save "$work/rebuilt.txt"
+python3 -B check_probe_resume.py "$work/probe10.txt" "$work/job8.log" \
+  --first 8 --end 9 --save "$work/probe11.txt"
+cmp "$work/rebuilt.txt" "$work/probe11.txt"
+python3 -B check_probe_checkpoint.py "$work/ordered90" --first 8 --end 10 \
+  --logs "$work/job8.log" "$work/job9.log" --save "$work/combined.txt"
+python3 -B check_probe_resume.py "$work/probe10.txt" "$work/job8.log" "$work/job9.log" \
+  --first 8 --end 10 --save "$work/probe13.txt"
+cmp "$work/combined.txt" "$work/probe13.txt"
+python3 -B check_probe_checkpoint.py "$work/ordered90" --first 8 --end 11 \
+  --logs "$work/job8.log" "$work/job9.log" "$work/job10.log" --save "$work/full.txt"
+python3 -B check_probe_resume.py "$work/probe10.txt" "$work/job8.log" "$work/job9.log" \
+  "$work/job10.log" --first 8 --end 11 --save "$work/probe14.txt"
+python3 -B check_probe_resume.py "$work/probe13.txt" "$work/job10.log" \
+  --first 10 --end 11 --save "$work/next.txt"
+cmp "$work/full.txt" "$work/probe14.txt"
+cmp "$work/next.txt" "$work/probe14.txt"
+python3 -B check_final_order.py "$work/probe14.txt" --end 4
+python3 -B check_probe_checkpoint.py "$work/ordered90" --first 11 --end 11 \
+  --save-base "$work/recover11.txt"
+cmp "$work/recover11.txt" "$work/probe14.txt"
+export HASSE_DIV_EXE="$work/check_div_gap"
+python3 -B check_verify_phases.py -v InputTests.test_source_scope_and_membership \
+  ReceiptTests.test_{live_div_gaps,final_order,final_probes,final_reconciliation,final_cuts} \
+  ReceiptTests.test_{probe_batches,probe_resume,resume_logs,probe_advance,gap_borders} \
+  ReceiptTests.test_{probe_progression,sample_two_restart,probe_checkpoint,probe_inverse} \
+  ReceiptTests.test_{resume_tapes,probe_schedule_cli,probe_cuts,div_receipts,div_bits} \
+  ReceiptTests.test_{probe_lean,published_probe_counts}
+bash -n check.sh
+python3 -B check-time-bounds.py
+python3 -B check-machine.py
+```
+
+For the [scoped Lean audit](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_lean.py),
+set `LEAN_PATH` initially to the nine pinned package library directories
+only and use the Lean binary at the repository pin. The order respects
+the imports. Independent modules can be compiled in any order. Keep
+the fresh objects, compiler logs and the generated driver together.
+
+```bash
+mkdir "$work/objects" "$work/logs"
+export LEAN_PATH="$work/objects:$LEAN_PATH" LEAN_NUM_THREADS=2
+python3 -B check_probe_lean.py --order > "$work/paths.txt"
+python3 -B check_probe_lean.py --driver > "$work/ProbeAudit.lean"
+while IFS= read -r path; do
+  name=$(basename "$path" .lean)
+  lean -M49152 -j2 --trust=0 -DwarningAsError=true --root="$(dirname "$path")" \
+    -o "$work/objects/$name.olean" "$path" > "$work/logs/$name.log" 2>&1
+done < "$work/paths.txt"
+lean -M49152 -j2 --trust=0 -DwarningAsError=true --root="$work" \
+  "$work/ProbeAudit.lean" > "$work/probe-audit.log" 2>&1
+python3 -B check_probe_lean.py --check "$work/probe-audit.log"
+for pair in 11,8 13,9 14,10; do
+  grep "^ProbeReturn ${pair%,*} " "$work/probe-audit.log" | \
+    sed 's/^ProbeReturn /Division /' | cmp - "$work/job${pair#*,}.log"
+done
+```
 
 ## Tranche 93 resumed sample divisions
 

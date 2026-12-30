@@ -29,7 +29,8 @@ theorem follows_one {l : L} {ds : Path K} (h : Effect (P l) s t b ds) :
   · change some (Turing.TM2.stepAux (compile (P l)) none s) = some (cfg b t)
     rw [compile_exact,h.1]
   · change [stamp (P l) s] = _
-    rw [stamp,h.2] <;> rfl
+    rw [stamp,h.2]
+    rfl
 
 theorem follows_repeat {l : L} {ds : Path K} {n : ℕ}
     (h : Frames (P l) s t (some l) ds n) :
@@ -39,7 +40,7 @@ theorem follows_repeat {l : L} {ds : Path K} {n : ℕ}
   | zero => exact .nil
   | succ n ih =>
     -- Use chronological order, placing the last edge on the right.
-    rw [Nat.succ_eq_add_one, List.replicate_add]
+    rw [List.replicate_add]
     exact (ih fun i lt => f i (by omega)).append (follows_one (f n (by omega)))
 
 /-- False negatives only disable compression. In particular a
