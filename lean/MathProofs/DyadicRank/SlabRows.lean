@@ -34,7 +34,7 @@ theorem Tracks.edit (t : Tracks k m f xs a) (hs : xs.size = m)
   intro j hj
   by_cases hji : j = i
   · subst j
-    simp [r,cell,Array.getElem?_setIfInBounds,hx]
+    simp [r,cell,hx]
   have hd : k+j*w+w ≤ k+i*w ∨ k+i*w+w ≤ k+j*w := by
     rcases lt_or_gt_of_ne hji with hlt | hgt
     · exact Or.inl (field_end k w hlt)

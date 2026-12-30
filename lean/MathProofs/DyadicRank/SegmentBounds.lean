@@ -47,7 +47,7 @@ theorem segment_dims (N : Fin n → List (Fin n)) (p : ℕ) (t : Fin n × Fin n)
     dsimp only [s] at hp
     omega
   · simp only [pairFormula,size,coefficient,Nat.mul_add]
-    dsimp only [s] at hl ⊢
+    simp only [s,Nat.succ_eq_add_one] at hl ⊢
     omega
 
 def steps (N : Fin n → List (Fin n)) (p : ℕ) :=

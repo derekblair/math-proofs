@@ -30,7 +30,7 @@ theorem transfer_spec (hs : s < a.size) (hd : d < a.size) :
   · intro i hi
     simp only [transfer,Array.getElem?_setIfInBounds,ite_eq_left hd]
     split_ifs <;> first | rfl | omega
-  · simp [transfer,Array.getElem?_setIfInBounds,hd,Array.getElem?_eq_getElem hs]
+  · simp [transfer,hd,Array.getElem?_eq_getElem hs]
 
 def left (s d : ℕ) (a : Bank) : ℕ → Bank × ℕ
   | 0 => (a,0)

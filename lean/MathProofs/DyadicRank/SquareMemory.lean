@@ -73,7 +73,7 @@ theorem emit_spec (f : Mem → ℕ → ℕ) (g : ℕ → ℕ) (k : ℕ)
       split <;> first | exact h₂ | omega
     · intro i hi
       rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ hi) with rfl|hlt
-      · simp [Array.getElem?_setIfInBounds,hw,he]
+      · simp [hw,he]
       · rw [Array.getElem?_setIfInBounds,ite_eq_left hw]
         split <;> first | exact r i hlt | omega
 
