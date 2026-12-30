@@ -417,6 +417,79 @@ Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 98 on nibbles
+
+**PARTIAL. No fresh Lean verification.** The initial fetch, draft PR
+and clean checkout agreed at `dab65a08b33706e521461e0ac956b0ad96ebd823`.
+Both hosted jobs were queued. The required 24 GiB cap exceeds half
+of 32,386,544 KiB physical RAM. The lane has a 12 GiB cgroup limit.
+No Lean process was launched and no lower cap was substituted.
+
+The [grid-bound experiment](#tranche-97-verification-totals) was private
+on bakkie. The fetched branch, PR comments, available task records and
+local scratch supplied no completion receipt. Its final process status
+is unknown. **Discarded for this tranche.** No experimental change or
+result is used. The committed [grid bounds](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeDrainBounds.lean)
+retain SHA-256 `2fb17afe48571128a9b3a719b6d625aaa30757c5733ff5638cb1953781140f44`.
+
+### Two stages of the declaration audit
+
+The [planner](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_lean.py)
+reproduced the exact tranche 97 driver, completion marker and sorted
+module digest. Its 488 modules and 3,292 requests are subsets of
+the first stage. The other 408 modules account for 1,051 requests.
+Of those, 342 modules and 979 requests can be checked before any
+`HasseEdgeProof` group. The remaining 66 modules comprise the 64
+groups, [their sum](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePositiveTotal.lean)
+and [the exact clocks](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeExact.lean).
+
+| Static plan | Roots | Modules | Named requests | Driver SHA-256 |
+| --- | ---: | ---: | ---: | --- |
+| Independent of the long counts | 86 | 830 | 4,271 | `51823b64ad3cbc9f63065760bcd8594377d3cb63d8bdbabcae0f4cc7236bb6e6` |
+| Complete | 84 | 896 | 4,343 | `54db91a729a5fcc2e3fac3261cf9bf17b334e01e8584deb0221bc93c0a6997a4` |
+
+The complete plan covers both report trees, all three driver source
+checks and 1,769 public sample proofs. The source scan found no
+forbidden proof tokens outside comments and strings. The first order is a byte-identical
+prefix of the second. All nine local dependency checkouts matched
+the manifest pins with no tracked changes. These are static checks.
+No fresh axiom output, kernel replay or controller execution in Lean
+is claimed.
+
+The [serial queue](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+uses one worktree lock and compiles each report module once in order.
+It runs the first driver before starting the long counts. Only successful
+attempts enter the saved prefix. A restart checks the pinned inputs,
+compiler, commands, logs, driver sources and object hashes in order.
+The drivers check the named axiom reports, declaration union and
+source-bound completion markers. The interruption and corruption tests
+used **synthetic** outputs. The queue has not yet run with Lean.
+It does not perform the separate kernel replay or execution phases
+of [the full checker](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py).
+
+For the static plans, use the report directory and a private directory
+`$work` outside the checkout.
+
+```bash
+set -euo pipefail
+for stage in independent complete; do
+  python3 -B check_clock_lean.py --stage "$stage" --order > "$work/$stage.paths"
+  python3 -B check_clock_lean.py --stage "$stage" --driver > "$work/$stage.lean"
+done
+head -n 830 "$work/complete.paths" | cmp - "$work/independent.paths"
+sha256sum "$work/"{independent,complete}.lean
+```
+
+On a host with enough RAM, use the installed pinned compiler binary
+and a prebuilt Lake packages directory. Add `--resume` only to continue
+the same queue with the same inputs. The flags are `-M24576 -j2
+--trust=0 -DwarningAsError=true`, including the memory cap on the
+version query.
+
+```bash
+python3 -B check_clock_queue.py "$work/queue" --compiler "$compiler" --packages "$packages"
+```
+
 ## Tranche 97 on bakkie
 
 The initial fetch and clean checkout agreed at
