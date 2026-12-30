@@ -12,13 +12,13 @@ namespace HasseJump.Clique.Search.Cores.Traces
 open HasseTreedepth Param Finset
 open Cuts.Numeric (Masks code inside takeOut)
 open Probe (cutRank)
-open Probe.Numeric (merge merge_eq singleton_code atMost)
+open Probe.Numeric (merge_eq singleton_code atMost)
 open Profiles (target)
 
 abbrev Hint := List ℕ × List ℕ
 abbrev State := List ℕ × Masks
 
-def add (n : ℕ) (w : List ℕ) (x : ℕ) := merge n w [x]
+def add (n : ℕ) (w : List ℕ) (x : ℕ) := Probe.Numeric.merge n w [x]
 
 def test (p : Poset) (j : ℕ) (t w : List ℕ) :=
   atMost Probe.Table.minimum ((p,t,w),j)
@@ -61,12 +61,14 @@ theorem test_iff (sub : W ⊆ T) :
 
 theorem initial (sub : W ⊆ T) : Exact p j T W T (seed p j (code T,code W)).2 := by
   refine ⟨(List.nodup_singleton _).filter _,fun w => ?_⟩
-  simp only [seed,List.mem_filter,List.mem_singleton,test_iff sub]
+  simp only [seed,List.mem_filter,List.mem_singleton]
   constructor
-  · rintro ⟨rfl,A,m,_⟩
+  · rintro ⟨rfl,yes⟩
+    obtain ⟨A,m,_⟩ := (test_iff sub).mp yes
     exact ⟨A,m,congrArg code (mem_sides.mp m).1.symm⟩
   · rintro ⟨A,m,rfl⟩
-    exact ⟨congrArg code (mem_sides.mp m).1,A,m,trivial⟩
+    rw [(mem_sides.mp m).1]
+    exact ⟨rfl,(test_iff sub).mpr ⟨A,m,trivial⟩⟩
 
 theorem add_eq {n : ℕ} (S : Finset (Fin n)) (v : Fin n) :
     add n (code S) v.val = code (insert v S) := by
@@ -86,12 +88,12 @@ theorem advance_exact (sub : T ⊆ U) (fresh : x ∉ U) (h : Exact p j T W U L) 
   refine ⟨List.nodup_dedup _,fun w => ?_⟩
   simp only [branch,List.mem_dedup,List.mem_filter,List.mem_append,List.mem_map,add_eq]
   constructor
-  · rintro ⟨old | ⟨v,m,rfl⟩,yes⟩
+  · rintro ⟨old | ⟨v,mv,rfl⟩,yes⟩
     · obtain ⟨A,m,rfl⟩ := (h.2 w).mp old
       apply pass (sub.trans (subset_insert _ _))
         (inter_subset_left.trans (subset_insert _ _)) _ yes
       rw [← inter_assoc,inter_eq_left.mpr sub,(mem_sides.mp m).1]
-    · obtain ⟨A,m,rfl⟩ := (h.2 v).mp m
+    · obtain ⟨A,m,rfl⟩ := (h.2 v).mp mv
       rw [add_eq] at yes ⊢
       apply pass (sub.trans (subset_insert _ _))
         (insert_subset_insert x inter_subset_left) _ yes

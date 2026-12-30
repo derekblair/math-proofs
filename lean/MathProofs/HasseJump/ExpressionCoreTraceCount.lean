@@ -48,7 +48,7 @@ private theorem walk (sub : T ⊆ U) (h : Exact p j T W U L)
     have out := (free x).mp List.mem_cons_self
     have more := advance_exact sub out h
     have tailFree (y) : y ∈ xs ↔ y ∉ insert x U := by
-      rw [mem_insert,← free,List.mem_cons]
+      rw [mem_insert,not_or,← free,List.mem_cons]
       by_cases same : y = x
       · subst y
         simp [fresh]
