@@ -174,6 +174,7 @@ theorem clearTables_runs (A B : Entries) (n w : ℕ) (x y : ℤ) (high : High s 
     by_cases c : i = work 42
     · subst i; exact (high 42 (by decide)).symm
     simp [v,prepared,Function.update_apply,a,b,c]
-  · rw [Minor.length_flatten_records,Minor.length_flatten_records,length_unary] <;> rfl
+  · rw [Minor.length_flatten_records,Minor.length_flatten_records,length_unary]
+    rfl
 
 end HasseCounting.Stack.SampleSweep.SystemTables

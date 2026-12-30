@@ -37,7 +37,7 @@ theorem exposeBlock_exact (front rest : List Bool) (len : front.length = i*M*W)
     (T := aux) (s := v) (x := i*M) (z := 0) (v := i*M*W) (by decide) rfl ht width b0 ha rfl
   let u := v[work 47 ↦ unary (i*M*W)]
   have r3 := Grid.popWord_runs (I := work 47) (I' := tmp) (A := work 25) (B := work 48)
-    (T := aux) (by decide) front rest (s := u) bank (by rw [len] <;> rfl) ht ha
+    (T := aux) (by decide) front rest (s := u) bank (by rw [len]; rfl) ht ha
   rw [show u (work 48) = [] from c0,List.append_nil,len] at r3
   let y := exposed u front rest
   have r4 := dropAll_eq (A := work 47) (unary (i*M*W)) (s := y) rfl

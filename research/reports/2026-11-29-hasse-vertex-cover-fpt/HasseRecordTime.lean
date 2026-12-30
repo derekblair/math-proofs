@@ -14,9 +14,10 @@ def traversalFactor (h : ℕ) :=
 theorem traversalFactor_prim : Nat.Primrec traversalFactor := by
   unfold traversalFactor measureCost sweepTime populateCost Layout.buildCost
     orderCap HasseCounting.width types
+  have ident : Nat.Primrec (fun x => x) := Nat.Primrec.id
   with_reducible repeat' first
     | exact Nat.Primrec.const _
-    | exact Nat.Primrec.id
+    | exact ident
     | apply plus
     | apply HasseCounting.times
     | apply power
@@ -25,7 +26,8 @@ theorem traversalFactor_mono : Monotone traversalFactor := by
   intro i j le
   unfold traversalFactor measureCost sweepTime populateCost Layout.buildCost
     orderCap HasseCounting.width types
-  gcongr <;> omega
+  gcongr
+  omega
 
 private theorem affine (a n c : ℕ) :
     a + populateCost n c ≤ (a + populateCost n 1)*(c+1) := by
@@ -37,7 +39,8 @@ theorem traversal_bound {M r n h : ℕ} (hm : M ≤ 4*h+2) (hr : r ≤ types (2*
     measureCost M r + populateCost n c ≤ traversalFactor h * (c+1) := by
   refine (affine _ _ _).trans (Nat.mul_le_mul_right _ ?_)
   unfold traversalFactor measureCost sweepTime populateCost Layout.buildCost
-  gcongr <;> omega
+  gcongr
+  omega
 
 noncomputable def traversalBudget (b : LocalBudget) : LocalBudget where
   time I := traversalFactor (Exec.core I).length * (b.time I + 1)

@@ -22,10 +22,11 @@ theorem order_le {h M r n : ℕ} (hm : M ≤ 4*h+2) (hr : r ≤ types (2*h))
 def factor (h : ℕ) := 2^14 * (Points.expl (orderCap h) + (orderCap h+1)^2)
 
 theorem factor_prim : Nat.Primrec factor := by
+  have ident : Nat.Primrec (fun x => x) := Nat.Primrec.id
   unfold factor Points.expl orderCap HasseCounting.width types
   with_reducible repeat' first
     | exact Nat.Primrec.const _
-    | exact Nat.Primrec.id
+    | exact ident
     | apply plus
     | apply HasseCounting.times
     | apply power
@@ -34,7 +35,7 @@ theorem factor_mono : Monotone factor := by
   intro i j le
   have ord : orderCap i ≤ orderCap j := by
     unfold orderCap HasseCounting.width types
-    gcongr <;> omega
+    gcongr
   have ex := Points.expl_mono ord
   unfold factor
   gcongr

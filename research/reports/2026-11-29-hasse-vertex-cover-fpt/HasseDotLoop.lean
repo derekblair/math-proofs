@@ -98,7 +98,7 @@ theorem sumSlots_exact (u : Inputs s w h t p m x) (hm : M ≤ 2*h+2)
     · subst i; rfl
     by_cases ht : i = total
     · subst i; rfl
-    simp [S,Function.update_apply,h10,h9,ht]
+    simp [S,h10,h9,ht]
   have loop := Grid.times_loop_exact (I := work 10) (I' := work 9) (p := step)
     (by decide) M S (iterationTicks w h p m) (fun _ _ => rfl) (fun _ _ => rfl) body
   have init : S 0 = s[total ↦ enc (w+1) 0] := by

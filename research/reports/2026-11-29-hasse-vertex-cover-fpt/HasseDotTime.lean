@@ -44,9 +44,10 @@ def factor (h : ℕ) := 2^14*(sizeCap h+2)^6
 
 theorem factor_prim : Nat.Primrec factor := by
   unfold factor sizeCap types
+  have ident : Nat.Primrec (fun x => x) := Nat.Primrec.id
   with_reducible repeat' first
     | exact Nat.Primrec.const _
-    | exact Nat.Primrec.id
+    | exact ident
     | apply plus
     | apply HasseCounting.times
     | apply power
@@ -68,8 +69,8 @@ theorem bounded (I : Input) (j t : ℕ) (ht : t ∈ Reader.retained I)
     unfold HasseFixedCoreCount.bound
     exact le_of_eq (by rw [show (Points.order I j).length = h from Points.pick_length I j])
   have layout := reach.layout (by
-    intro d A k q v start
-    cases start
+    intro d A k q v seeded
+    cases seeded
     exact rootBankFrame I j t rest out)
   have data := sampleData_of_reach I j t rest out reach
   obtain ⟨_,_,ready⟩ := sampleFrameReady I j t ht rest out reach

@@ -45,8 +45,8 @@ theorem sampleData_of_reach (I : Input) (j t : ℕ) (rest : List ℕ) (out : Lis
     {d A l q v} (reach : BankReach (BankSeed I j t rest out) (width I - 1) d A l q v) :
     SampleData (Exec.core I).length t (width I - 1) A v := by
   apply BankReach.data _ reach
-  intro d A l q v start
-  cases start
+  intro d A l q v seeded
+  cases seeded
   refine ⟨rfl,?_,?_,⟨[],rfl⟩⟩
   · have hi : Points.interpWidth I.n ≤ width I := Reader.width_output _ _
     unfold Points.interpWidth at hi
@@ -56,6 +56,7 @@ theorem sampleData_of_reach (I : Input) (j t : ℕ) (rest : List ℕ) (out : Lis
     unfold perturb Points.roundD Points.roundB sampleEntry
     rw [Grid.matrix_accept,Grid.integer_power,← Points.pick_length I j,Int.cast_add,
       Int.cast_mul,Int.cast_natCast,mul_comm (t : ℚ)]
+    rfl
 
 theorem SampleData.activeColumn {D : Fin M → Alphabet (r+1) → ℚ}
     (data : SampleData h t w D s) {zeta : Fin M → ℤ}

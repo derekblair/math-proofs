@@ -25,7 +25,7 @@ def blockIndex (M r cap : ℕ) (size : cap = M) :
   right_inv i := by
     apply Fin.ext
     have unique : (blocks M r).Nodup := bankUnique _ le_rfl
-    exact unique.idxOf_getElem i
+    exact unique.idxOf_getElem i i.isLt
 
 def columnIndex (M r : ℕ) :
     Unknown (Alphabet r) (Fin M) ≃ Fin (order M r) :=
