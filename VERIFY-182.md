@@ -2161,6 +2161,12 @@ No Lean build ran here. Bakkie still needs a fresh serial build with `-M49152 -D
 
 **Paper.** `2fb0f8a57e` adds Sections 487–492 to [TeX](preprints/dyadic-rank/paper.tex), SHA-256 `0369de4b10df0c394fa6c6c53226415ce914ab72825637c6c1aec68820a5a198`. The [proof map](lean/docs/dyadic-rank.md) links all 30 modules and both tests. The unchanged 196-page [PDF](preprints/dyadic-rank/paper.pdf) ends at Section 192, SHA-256 `7af1b6be3e4c7a64a978d17e57ecf635a037040a5a13e0fdd442812f1b102a60`. The source passed delimiter checks. Rendering, page inspection and regeneration remain pending on bakkie.
 
+### Tranche 101 resume on bakkie
+
+The fetched PR branch and the clean worktree both started at `34d55034729ba333e1dc1fa883613efa317624ac`. The complete bakkie log `verify-20261228a/182.log` (SHA-256 `457d19a17586c9f10139c2c2a90a94d691b900f63a083a4dcef4bbc5b0ff48c3`) explains the coordinator count. There were 23 Lean diagnostics and a final Lake `error: build failed` line. The [eight reported locations](#repairs-after-the-december-28-build) account for every source diagnostic. Nine were in MomentLinkRun, seven in ProjectionPass (including the separate charge at line 76), two in MomentTwinValue and one each in the other five files.
+
+The fresh build starts with an empty family output directory and the nine local package checkouts at their manifest revisions. It prioritizes the 239 modules needed for the eight targets, including the targets themselves. With warnings treated as errors, an unused simplifier argument in SegmentAdjoints blocked SegmentRun upstream. The proof of `flat_direction` now uses just the formula equation and the two induction hypotheses.
+
 ## Remaining proof obligations
 
 The front claim in [parallel paths](research/rational-parallel-path-homs/PROOF.md) is deterministic $\widetilde O(mr+nr^E)$ bit time for fixed $p\ge3$, including true $K_{2,p}$ injections, signed/list weights and role profiles. For theta this is $\widetilde O(mr+nr^w)$. Here $w\in[2,3]$ must be a realizable uniform exact square multiplication exponent for the required fields, allowing any stipulated exponent slack. To obtain this conclusion all of the following are still needed.

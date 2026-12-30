@@ -60,7 +60,7 @@ theorem flat_direction (a : Formula I) (x : I → R) :
   | lit z => simp only [value,snd_intCast]
   | leaf i => rfl
   | node m a b ha hb =>
-    cases m <;> simp [value,DualNumber.snd_mul,ha,hb]
+    cases m <;> simp [value,ha,hb]
 
 /-- Perturb a single scratch register. Neither the output nor the input
 projections depend on the old value of that register. -/
