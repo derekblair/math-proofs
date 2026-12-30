@@ -12,7 +12,7 @@ import sys
 from check_probe_slices import W, address, cuts
 
 DRIVER = run_path(str(Path(__file__).with_name("check-machine.py")))
-ROOTS = ["HasseDispatchGrid", "HasseDispatchBatch", "HasseProbePrefix"]
+ROOTS = ["HasseDispatchLocal", "HasseDispatchBatch", "HasseProbePrefix"]
 DIV = DRIVER["SWEEP"] + ".Segment.Witness.DivisionGaps."
 ISSUED = "HasseCounting.Stack.Replay.Batch.Issued."
 PREDICT = f"""

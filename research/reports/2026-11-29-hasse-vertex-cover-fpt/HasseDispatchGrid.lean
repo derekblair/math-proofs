@@ -19,7 +19,7 @@ def whole (q : Flow Reg) : Site (asRoutine (block q)).prog (block q) where
 
 def gridFile (xs : List ℕ) := loaded (context xs) 49 (fun _ => true)
 
-private theorem build (q : Flow Reg) (xs : List ℕ) :
+theorem build (q : Flow Reg) (xs : List ℕ) :
     Trace (asRoutine (block q)).prog (some (whole q).beginAt) (gridFile xs)
       (some (whole q).right.right.beginAt) (maskInput xs pad)
       (prepareTicks 0 0 + cleanCost 0 0) := by

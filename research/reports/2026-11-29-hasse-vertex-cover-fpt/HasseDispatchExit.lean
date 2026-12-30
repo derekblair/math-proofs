@@ -33,7 +33,7 @@ theorem result_eq (xs : List ℕ) (w : ℕ) : result xs w = table xs w := by
 
 def exitTicks (w : ℕ) := 3*w+7+(1+6*((w+1)+1))
 
-private theorem depart (q : Flow Reg) (xs : List ℕ) (w : ℕ) :
+theorem depart (q : Flow Reg) (xs : List ℕ) (w : ℕ) :
     Trace (asRoutine (stage q)).prog (some (division (loopSite q)).next)
       (wires.embed (saved xs w 48) (output w)) (some (.inr ())) (result xs w) (exitTicks w) := by
   have last := store_record (loopSite q) xs w 48

@@ -2570,6 +2570,8 @@ class ReceiptTests(TestCase):
         self.assertIn("HasseDispatchRun", owners)
         self.assertIn("HasseDispatchBatch", owners)
         self.assertIn("HasseDispatchGrid", owners)
+        self.assertIn("HasseDispatchLocal", owners)
+        self.assertIn(lean.DIV+"Dispatch.Sweep.local_position", requests)
         self.assertIn(lean.DIV+"Dispatch.Sweep.delivered", requests)
         self.assertIn(lean.DIV+"Dispatch.Sweep.through_halt", requests)
         self.assertIn(lean.DIV+"Dispatch.counts", requests)

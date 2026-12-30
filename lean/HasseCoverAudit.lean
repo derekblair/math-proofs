@@ -571,6 +571,7 @@ import HasseDispatchSweep
 import HasseDispatchCaller
 import HasseDispatchExit
 import HasseDispatchGrid
+import HasseDispatchLocal
 import HasseGapFrontier
 import HasseProbePrefix
 import HasseFinalCompletion
@@ -1135,6 +1136,7 @@ open Lean
     `HasseDispatchCaller,
     `HasseDispatchExit,
     `HasseDispatchGrid,
+    `HasseDispatchLocal,
     `HasseGapFrontier,
     `HasseProbePrefix,
     `HasseFinalCompletion,
@@ -5684,3 +5686,8 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.table_clock
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.delivered
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.through_halt
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.depart
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.build
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.local_signed
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.local_position
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.local_table
