@@ -51,18 +51,26 @@ theorem rank_spec (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
   dsimp only [total]
   by_cases h : test N = true ∨ StoredCover.load N ≤ Q
   · rw [ite_eq_left h]
-    exact hit_spec o hn w hm hw hi hh hq he (iff_admit.mp h)
+    exact hit_spec (N := N) (M := M) (j := j) (Q := Q) (C := C) (l := l) (u := u)
+      o hn w hm hw hi hh hq he (iff_admit.mp h)
       (le_max_left (commonRate p) (StoredFast.coefficient (depth o) p b)) d hd r scratch hs old a ha
   rw [ite_eq_right h,run,StoredChain.miss (mt iff_admit.mpr h)]
   have hl : Q * StoredFast.coefficient (depth o) p b ≤ Q*C :=
     Nat.mul_le_mul_left _ (le_max_right _ _)
   let P := StoredSynth.dispatch N p (Q*C)
-  obtain ⟨hz,hy⟩ := deliver (ok := StoredSource.ready n p b (Q*C)) o hn w hm hw C l
-    (save n p (Q*C)) ((Nat.le_succ n).trans hq) (changing b M (Q*C) P l u) d hd
-    (fun q ht ho => changing_good (N := N) (P := P) (L := Q*C) w hw hi q ht
-      (StoredSynth.dispatch_ready o hn hr hp hb hl q ht ho)) r scratch hs old a ha
+  let g := changing b M (Q*C) P l u
+  have hg : ∀ q : PrimeTape.Entry, q.val ≤ 2^b → (16 : ZMod q.val) ≠ 0 →
+      Joint.Good (StoredSource.ready n p b (Q*C)) g (fun i => entry N w i.1 i.2)
+        (overhead l n M p b (Q*C) (save n p (Q*C))) (query l n M p b (Q*C)) q := by
+    intro q ht ho
+    exact changing_good (N := N) (P := P) (L := Q*C) (b := b) w hw hi q ht
+      (StoredSynth.dispatch_ready o hn hr hp hb hl q ht ho)
+  have out := deliver (N := N) (M := M) (j := j) (Q := Q) (ok := StoredSource.ready n p b (Q*C))
+    o hn w hm hw C l (save n p (Q*C)) ((Nat.le_succ n).trans hq) g d hd hg
+    r scratch hs old a ha
   have ht := StoredSynth.prepare_bound (N := N) hh
     (hq.trans (le_max_left Q (walks N))) (he.trans (le_max_left _ _)) (le_max_right _ _)
-  exact ⟨hz,append_fee hy (Nat.add_le_add ht (StoredChain.setup_bound N p hq he))⟩
+  have result := append_reply out.1 out.2 (Nat.add_le_add ht (StoredChain.setup_bound N p hq he))
+  exact result
 
 end DyadicRank.StoredPhysical

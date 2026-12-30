@@ -6982,6 +6982,7 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredPhysical.changing_good
 #print axioms DyadicRank.StoredPhysical.deliver
 #print axioms DyadicRank.StoredPhysical.append_fee
+#print axioms DyadicRank.StoredPhysical.append_reply
 #print axioms DyadicRank.StoredPhysical.shared_spec
 #print axioms DyadicRank.StoredPhysical.hit_spec
 #print axioms DyadicRank.StoredPhysical.rank_spec
@@ -7470,6 +7471,39 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredHit.many_spec
 #print axioms DyadicRank.StoredHit.moduli_eq
 #print axioms DyadicRank.StoredHit.screened
+#print axioms DyadicRank.StoredBank.walk_spec
+#print axioms DyadicRank.StoredBank.offsets_spec
+#print axioms DyadicRank.StoredBank.start_le
+#print axioms DyadicRank.StoredBank.probe_le
+#print axioms DyadicRank.StoredBank.pivot_le
+#print axioms DyadicRank.StoredBank.locate
+#print axioms DyadicRank.StoredBank.get_spec
+#print axioms DyadicRank.StoredBank.save_spec
+#print axioms DyadicRank.StoredBank.reload_spec
+#print axioms DyadicRank.StoredBank.rows_spec
+#print axioms DyadicRank.StoredBank.routed
+#print axioms DyadicRank.StoredBank.run_spec
+#print axioms DyadicRank.StoredBank.scan_spec
+#print axioms DyadicRank.StoredBank.probe_spec
+#print axioms DyadicRank.StoredBank.pivot_spec
+#print axioms DyadicRank.StoredBank.localRows_spec
+#print axioms DyadicRank.StoredBank.pool_spec
+#print axioms DyadicRank.StoredBank.compress_spec
+#print axioms DyadicRank.StoredBank.merge_spec
+#print axioms DyadicRank.StoredBank.panel_eq
+#print axioms DyadicRank.StoredBank.cut_spec
+#print axioms DyadicRank.StoredBank.build_spec
+#print axioms DyadicRank.StoredBank.bound
+#print axioms DyadicRank.StoredBank.finish_spec
+#print axioms DyadicRank.StoredBank.directed_spec
+#print axioms DyadicRank.StoredBank.stage_spec
+#print axioms DyadicRank.StoredBank.heads_spec
+#print axioms DyadicRank.StoredBank.visit_spec
+#print axioms DyadicRank.StoredBank.paths_le
+#print axioms DyadicRank.StoredBank.many_spec
+#print axioms DyadicRank.StoredBank.screened
+#print axioms DyadicRank.StoredBank.terms_eq
+#print axioms DyadicRank.StoredBank.supply_spec
 
 open Lean
 
@@ -7492,7 +7526,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 1816 && checked > 0 do
+  unless modules == 1834 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

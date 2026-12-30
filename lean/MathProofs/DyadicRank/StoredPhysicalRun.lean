@@ -48,10 +48,12 @@ theorem hit_spec (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
       z.2 + paid n p (bound n M p) ≤ hitPrice n (Arena.entries N) M p Q C j l r := by
   obtain ⟨P,hP,hv,hc',hl,hk⟩ := StoredChain.ready hn hp hu he ht
   have hx := Nat.mul_le_mul_left Q hc
-  obtain ⟨hz,hy⟩ := shared_spec o hn w hm hw hi C ((Nat.le_succ n).trans hu)
-    P (fun q => ⟨hv q,hc',hl.trans hx,hk.trans hx⟩) d hd r scratch hs old a ha
-  dsimp only
-  rw [run,hP]
-  exact ⟨hz,append_fee hy (StoredChain.setup_bound N p hu he)⟩
+  have hvalid : ∀ q, Valid N (Q*C) q P :=
+    fun q => ⟨hv q,hc',hl.trans hx,hk.trans hx⟩
+  have out := shared_spec (N := N) (M := M) (Q := Q) (j := j) (l := l) (u := u)
+    o hn w hm hw hi C ((Nat.le_succ n).trans hu) P hvalid d hd r scratch hs old a ha
+  have result := append_reply out.1 out.2 (StoredChain.setup_bound N p hu he)
+  simp only [run,hP]
+  exact result
 
 end DyadicRank.StoredPhysical
