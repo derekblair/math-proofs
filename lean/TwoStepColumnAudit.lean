@@ -1,11 +1,14 @@
 import Lean.Util.CollectAxioms
 import Mathproofs.NumberTheory.TwoStepColumn
 
-/-! Inspect the exported statements and check the full module's axiom dependencies. -/
+/-! Inspect the exported statements and check the full module's dependencies. -/
 
 open TwoStepColumn
 
+#print TwoStepColumn.Complete
+#print TwoStepColumn.diffs
 #print TwoStepColumn.Split
+#check TwoStepColumn.ap_diffs
 #check TwoStepColumn.two_step_reduction
 #check TwoStepColumn.min_cost_le
 
