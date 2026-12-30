@@ -75,7 +75,7 @@ theorem unpack_spec (h : Input o N m) :
     Window 0 (footprint A n e) m z.1 ∧ Image A o N z.1 ∧ z.2 = price n e := by
   intro e A
   obtain ⟨xs,hl,ht,hg,ho⟩ := h.pairs
-  have hlen : xs.reverse.length = e+n := (List.length_reverse _).trans hl
+  have hlen : xs.reverse.length = e+n := by rw [List.length_reverse]; exact hl
   have hb : (n+1)*A ≤ atCell A n (e+n) :=
     (Nat.le_add_left _ 1).trans (Nat.le_add_right _ _)
   have ha : atCell A n (e+n) < 2^A := (widths n e).2

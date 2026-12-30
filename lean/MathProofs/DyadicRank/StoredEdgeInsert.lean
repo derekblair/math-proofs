@@ -46,6 +46,6 @@ theorem insert_spec (a : Item n) (h : Slots A (p+stride A) m f)
     (by omega : a.1.val*A+A < 2^A)
   simp only [load] at hf hj
   simp only [insert,hu,hv,ht,fetch_probes,load,hf,hj]
-  exact ⟨change_head a h hb he hc hg hz,rfl,rfl,he,hg.widen (Nat.zero_le _) hi⟩
+  exact ⟨change_head a h hb he hc hg hz,by trivial,rfl,he,hg.widen (Nat.zero_le _) hi⟩
 
 end DyadicRank.StoredEdge
