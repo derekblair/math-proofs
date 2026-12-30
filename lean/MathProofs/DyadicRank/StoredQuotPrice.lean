@@ -16,7 +16,7 @@ def binFee (f : Fin n → Fin n) := (transpose (fun x => [f x])).2
 theorem bin_bound (f : Fin n → Fin n) : binFee f ≤ transposePrice n n (bits n) := by
   have h := transpose_bound (fun x => [f x])
   simpa only [binFee,Arena.entries,List.length_cons,List.length_nil,sum_const,card_univ,
-    Fintype.card_fin,Nat.nsmul_eq_mul,Nat.mul_one] using h
+    Fintype.card_fin,Nat.nsmul_eq_mul,Nat.zero_add,Nat.mul_one] using h
 
 def rowRate (n : ℕ) := 10*(Route.height n+1)+12
 

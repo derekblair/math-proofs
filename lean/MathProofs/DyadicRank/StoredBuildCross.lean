@@ -26,7 +26,7 @@ theorem cross_eq (zs : List (Row n (Site n p))) (h : Outside N v (s ∪ t) k C)
   refine sum_congr rfl fun x hx => sum_congr rfl fun y hy => ?_
   have hn : x ≠ y := fun e => disjoint_left.mp hj hx (e ▸ hy)
   rw [pairs,ends,ite_eq_left hn]
-  exact congrArg (_ * ·) (prod_congr rfl fun i _ => h.across hj ha (zs.get i) hx hy)
+  exact congrArg₂ (· * ·) rfl (prod_congr rfl fun i _ => h.across hj ha (zs.get i) hx hy)
 
 theorem pairs_eq (hn : ∀ x, x ∉ N x) (v : Site n p → K) (zs : List (Row n (Site n p))) :
     rect (pairs N v zs) univ univ =

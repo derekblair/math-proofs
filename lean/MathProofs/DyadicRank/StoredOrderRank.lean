@@ -28,11 +28,11 @@ theorem ordered_cuts {s t : Finset (Fin n)} (h : ∀ x ∈ s, ∀ y ∈ t, x < y
   have hf : A.submatrix (fun i : s => i.val) (fun j : t => j.val) =
       vecMulVec (fun _ : s => (1 : ℚ)) (fun _ : t => (1 : ℚ)) := by
     ext i j
-    simp [A,host,arc,h _ i.property _ j.property]
+    simp [A,host,arc,vecMulVec_apply,h _ i.property _ j.property]
   have hb : A.submatrix (fun j : t => j.val) (fun i : s => i.val) =
       vecMulVec (fun _ : t => (0 : ℚ)) (fun _ : s => (1 : ℚ)) := by
     ext j i
-    simp [A,host,arc,not_lt.mpr (h _ i.property _ j.property).le]
+    simp [A,host,arc,vecMulVec_apply,not_lt.mpr (h _ i.property _ j.property).le]
   rw [rank_cut,rank_cut,hf,hb]
   exact ⟨rank_vecMulVec_le _ _,rank_vecMulVec_le _ _⟩
 

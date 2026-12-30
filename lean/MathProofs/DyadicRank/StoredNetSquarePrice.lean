@@ -23,7 +23,9 @@ theorem squareCharge_step (X : Type) [Fintype X] (b m : ℕ) :
     Fintype.card (Branch X) * squareCharge b m +
     Fintype.card (Cell X (m+1)) * (288*(b+1)) ≤
       Fintype.card X * squareCharge b (m+1) := by
-  rw [Sides,Fintype.card_sum,cell_card,cell_card,Branch,Fintype.card_prod,Fintype.card_fin]
+  unfold Sides
+  rw [Fintype.card_sum,cell_card,cell_card]
+  simp only [Branch,Fintype.card_prod,Fintype.card_fin]
   unfold squareCharge
   rw [squareFee,pow_succ (48:ℕ),pow_succ (16:ℕ)]
   calc

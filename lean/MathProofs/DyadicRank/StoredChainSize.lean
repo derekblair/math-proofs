@@ -17,9 +17,8 @@ theorem generate_spec (N : Input n) (p : ℕ) :
     (table_simple _ _) (body_simple _ _)
   rw [body_size] at he
   refine ⟨hs,hk,he.trans_le ?_⟩
-  have ht := table_size N p
-  unfold bound
-  omega
+  rw [Nat.add_right_comm, bound]
+  exact Nat.add_le_add (by omega) (table_size N p)
 
 def rate (p : ℕ) := 3+(width p+7)+boxes p*(2+3*(3*p))
 

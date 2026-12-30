@@ -19,6 +19,7 @@ def plus (P Q : Program n p) : Program n p :=
 
 theorem plus_eq (hP : Computes P v y) (hQ : Computes Q v z) :
     Computes (plus P Q) v (y+z) := by
+  dsimp only [Computes,plus]
   intro x hx
   let k := P.k+Q.k+1
   let i := slot (Site n p) k 0
@@ -27,8 +28,9 @@ theorem plus_eq (hP : Computes P v y) (hQ : Computes Q v z) :
   let b := run (move (shift k 1) Q.code) a
   obtain ⟨ha,_,hy⟩ := hP.relocate (show 0+P.k ≤ k by unfold k; omega) x hx
   obtain ⟨hb,hl,hz⟩ := hQ.relocate (show 1+Q.k ≤ k by unfold k; omega) a ha
-  have he : run (plus P Q).code x = Function.update b i (b i + b j) := by
-    simp only [plus,run_append,run,Tape.eval,b,a,i,j,k]
+  have he : run (move (shift k 0) P.code ++ move (shift k 1) Q.code ++ [(i,.add i j)]) x =
+      Function.update b i (b i + b j) := by
+    simp only [run_append,run,Tape.eval,b,a]
   rw [he]
   constructor
   · intro l

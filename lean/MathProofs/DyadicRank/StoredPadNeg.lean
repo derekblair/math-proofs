@@ -19,6 +19,7 @@ def minus (P : Program n p) : Program n p :=
   ⟨k,move (shift k 0) P.code ++ [(j,.const (-1)),(i,.mul i j)]⟩
 
 theorem minus_eq (hP : Computes P v y) : Computes (minus P) v (-y) := by
+  dsimp only [Computes,minus]
   intro x hx
   let k := P.k+1
   let i := slot (Site n p) k 0
@@ -26,8 +27,9 @@ theorem minus_eq (hP : Computes P v y) : Computes (minus P) v (-y) := by
   let a := run (move (shift k 0) P.code) x
   let b := Function.update a j (-1)
   obtain ⟨ha,_,hy⟩ := hP.relocate (show 0+P.k ≤ k by unfold k; omega) x hx
-  have he : run (minus P).code x = Function.update b i (b i * b j) := by
-    simp only [minus,run_append,run,Tape.eval,Int.cast_neg,Int.cast_one,b,a,i,j,k]
+  have he : run (move (shift k 0) P.code ++ [(j,.const (-1)),(i,.mul i j)]) x =
+      Function.update b i (b i * b j) := by
+    simp only [run_append,run,Tape.eval,Int.cast_neg,Int.cast_one,b,a]
   have hij : i ≠ j := slot_ne (Site n p) (by decide : 0 < 1) (by unfold k; omega : 1 ≤ k)
   rw [he]
   constructor

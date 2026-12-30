@@ -35,6 +35,7 @@ theorem direct_value (P : Plan n) (C : Maps n) (v : Site n p → R) (i j : Fin n
     | succ k =>
       by_cases h : a ∈ s <;>
         simp only [masked,directRows,MomentTwin.rows,Fin.cons_succ,Plan.mid,Bool.and_eq_true,
-          ← ha a,h,mem_univ,ite_true,ite_false,inputs,value,Int.cast_zero] <;> rfl
+          ← ha a,h,mem_univ,ite_true,ite_false,inputs,value,Int.cast_zero]
+      rfl
 
 end DyadicRank.StoredCover

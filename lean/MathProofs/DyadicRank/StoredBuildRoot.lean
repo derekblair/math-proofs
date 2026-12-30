@@ -29,7 +29,7 @@ theorem rank_independent (o : Order (Fin n)) (N : Input n) (p r r' b : ℕ) :
 theorem literal (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (p r : ℕ)
     (q : Radix.PrimeTape.Entry) (hq : q.val ≤ 2^b) :
     StoredFast.Literal q.val N (family o N p r b q) := by
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   intro v
   change StoredSynth.result (build o N p b q).program v = _
   rw [Block.program_eq,build]
@@ -40,7 +40,7 @@ theorem literal (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (p r : ℕ)
     refine ⟨le_rfl,?_⟩
     intro x _ y _
     simp [Hier.entry,readCols,walk]
-  rw [tree_eq hq N v zs _ _ _ _ o.nodup (Nat.le_pow_clog (by decide) _) he,
+  rw [tree_eq hq N v zs (depth o) o.vertices 0 (fun _ => []) o.nodup (Nat.le_pow_clog (by decide) _) he,
     o.covers,pairs_eq hn]
 
 def allowance (o : Order (Fin n)) (N : Input n) (p b : ℕ) :=
@@ -49,7 +49,7 @@ def allowance (o : Order (Fin n)) (N : Input n) (p b : ℕ) :=
 theorem build_spec (o : Order (Fin n)) (N : Input n) (p b : ℕ) (q : Radix.PrimeTape.Entry) :
     (build o N p b q).Simple ∧
       (build o N p b q).cost ≤ (4*allowance o N p b+1)*multiplier p := by
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   unfold build allowance
   refine sieve_bound _ (fun zs hl hz => ?_)
   exact tree_spec q.val b N zs hl hz (depth o) o.vertices 0 0 (fun _ => []) le_rfl

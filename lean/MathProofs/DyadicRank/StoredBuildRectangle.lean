@@ -19,7 +19,7 @@ theorem rectangle_eq (s t : Finset (Fin n)) (a : Fin j → Col n (Site n p))
   rw [← vertex_sum s]
   refine sum_congr rfl fun x _ => ?_
   rw [← vertex_sum t]
-  refine sum_congr rfl fun y _ => congrArg (_ * ·) ?_
+  refine sum_congr rfl fun y _ => congrArg₂ (· * ·) rfl ?_
   exact prod_congr rfl fun i _ => picked v (a i) (hw i) _ _
 
 end DyadicRank.StoredBuild

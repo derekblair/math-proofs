@@ -26,11 +26,13 @@ theorem write_size (f : I → File J k) (a : Formula I) (ha : SimpleFormula a) (
   | lit z =>
     intro u hu
     rw [write,size,List.length_cons,Nat.add_comm 1]
-    exact ⟨simple_cons _ _ ha hu,rfl⟩
+    exact ⟨simple_cons (slot J k s) (.const z) ha hu,rfl⟩
   | leaf i =>
     intro u hu
     rw [write,size,List.length_cons,List.length_cons,Nat.add_comm 2]
-    exact ⟨simple_cons _ _ (Or.inr (Or.inl rfl)) (simple_cons _ _ True.intro hu),rfl⟩
+    let j := slot J k s
+    exact ⟨simple_cons j (.const 1) (Or.inr (Or.inl rfl))
+      (simple_cons j (.mul j (f i)) True.intro hu),rfl⟩
   | node m a b ia ib =>
     let i := slot J k s
     let j := slot J k (s+1)

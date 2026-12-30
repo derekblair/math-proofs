@@ -15,7 +15,7 @@ theorem square_valid (X : Type) [Fintype X] [Layout X] (q : ℕ) [Fact q.Prime] 
       Small.times (leaf_small _) (leaf_small _)
     rw [square]
     obtain ⟨ha,hb⟩ := table_spec (Coeff q) (scalarMix X) h
-    rw [cell_card,pow_zero,mul_one] at hb
+    rw [cell_card,pow_zero (16 : ℕ),Nat.mul_one] at hb
     exact ⟨ha,hb⟩
   | succ m ih =>
     obtain ⟨ha,hu⟩ := table_spec (Coeff q) (preMix X b q m) (preMix_size b q m)

@@ -23,7 +23,7 @@ theorem back_eq (j : Addr n p k) : back j = (unplace j,backFee n p k) := by
       locate_fee,(cut_eq j).2,backFee]
   · have hn := mt (test j).mpr h
     simp only [back,unplace,dite_eq_right h,dite_eq_right hn,(cut_eq j).2,backFee]
-    <;> exact Prod.ext (congrArg Sum.inr (Fin.ext (low j h))) rfl
+    exact Prod.ext (congrArg Sum.inr (Fin.ext (low j h))) rfl
 
 def perm (n p k : ℕ) : Reg n p k ≃ Reg n p k :=
   (layout n p k).trans (Fintype.equivFin (Reg n p k)).symm

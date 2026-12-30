@@ -24,7 +24,7 @@ theorem correction_eq (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
     (q : Entry) (hq : q.val ≤ 2^b) (v : Site n p → DualNumber (ZMod q.val)) :
     freeTerm N v + Block.eval v (correction o N p b q) =
       StoredCut.polynomial N p (DualNumber (ZMod q.val)) v := by
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   let F := tree (p := p) q.val b N
   let f := fun zs => F zs (depth o) o.vertices 0 (fun _ => [])
   let g := fun zs : List (Row n (Site n p)) => if zs.length < p then f zs else Block.zero
@@ -41,7 +41,8 @@ theorem correction_eq (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
     simp only [g,freeRows_length,lt_self_iff_false,ite_false]
   have ht : Block.eval v (f (freeRows p (middleInputs n p))) = freeTerm N v := by
     unfold f F freeTerm
-    rw [tree_eq hq N v _ _ _ _ _ o.nodup (Nat.le_pow_clog (by decide) _) he,o.covers,pairs_eq hn]
+    rw [tree_eq hq N v _ (depth o) o.vertices 0 (fun _ => []) o.nodup
+      (Nat.le_pow_clog (by decide) _) he,o.covers,pairs_eq hn]
   have hu := literal o hn p 1 q hq v
   change StoredSynth.result (build o N p b q).program v = _ at hu
   rw [Block.program_eq] at hu

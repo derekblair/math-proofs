@@ -41,6 +41,7 @@ theorem main_value (hn : ∀ x, x ∉ N x) (hp : 0 < p) (v : Site n p → R) :
   simp only [main,value,ite_true,Bool.false_eq_true,ite_false,value_collect,id_eq,
     Int.cast_neg,Int.cast_one,mul_neg_one]
   rw [reduce_rows _ _ _ (reps_spec _).1,← List.sum_toFinset _ (List.nodup_finRange n),ids]
+  unfold C b at he
   simp_rw [jobs_value N (labels N) hp v,he]
   rw [regroup hn v,← sub_eq_add_neg,subtract_diagonal]
 

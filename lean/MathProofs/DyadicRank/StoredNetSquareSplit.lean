@@ -26,7 +26,7 @@ theorem square_split [Fact q.Prime] (ho : (16 : ZMod q) ≠ 0) (m : ℕ)
   have h := StoredFast.split4 ho m a d i j u v
   rw [← Fin.sum_univ_eq_sum_range] at h
   have he := congrFun h (fun _ => 0)
-  simp only [StoredFast.child4,StoredFast.dot4,StoredFast.mix4,sum_apply,Pi.mul_apply] at he
+  simp only [StoredFast.child4,StoredFast.dot4,StoredFast.mix4,Finset.sum_apply,Pi.mul_apply] at he
   exact he
 
 end DyadicRank.StoredNet

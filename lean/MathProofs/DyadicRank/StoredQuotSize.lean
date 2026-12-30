@@ -50,7 +50,8 @@ theorem main_size (N : Input n) (C : Maps n) (p : ℕ) :
     have hc := sum_le_sum (s := (reps C.left).toFinset) (fun x _ => jobs_size N C p x)
     rw [← sum_mul,← mul_sum,expansion] at hc
     exact hc
-  have hd := diagonal_size N p
+  have hd : (collect (correction p b) (List.finRange n)).size ≤
+      1+(Arena.entries N+n)*coefficient p := diagonal_size N p
   change (collect id ((reps C.left).flatMap (jobs p b c))).size +
     ((collect (correction p b) (List.finRange n)).size + 1 + 1) + 1 ≤ _
   rw [Nat.add_assoc (2*count N C),Nat.add_mul]

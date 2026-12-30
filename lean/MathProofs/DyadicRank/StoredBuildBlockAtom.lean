@@ -19,8 +19,10 @@ theorem local_spec (f : Aux m → Formula I) (g : Formula (I ⊕ Aux m))
     (ha : (atom f g).Simple) :
     SimpleCode (localCode f g) ∧ (localCode f g).length = (atom f g).cost := by
   let u := g.size + mass f
+  let j := slot I u 0
   have hs : SimpleCode (finish I m u) :=
-    simple_cons _ _ (Or.inr (Or.inl rfl)) (SimpleCode.single _ _ True.intro)
+    simple_cons j (.const 1) (Or.inr (Or.inl rfl))
+      (SimpleCode.single j (.mul j (slot I u (2*m+1))) True.intro)
   rw [Simple] at ha
   obtain ⟨hb,hl⟩ := body_spec g ha.2 (2*m+1) _ hs
   obtain ⟨hf,he⟩ := fill_spec f ha.1 (order m) _ hb
@@ -52,10 +54,10 @@ theorem local_run [DecidableEq I] (f : Aux m → Formula I) (g : Formula (I ⊕ 
   constructor
   · change run (finish I m u) z (slot I u 0) = value w g
     simp only [finish,run,Tape.eval,Function.update_self,Function.update_of_ne hn,
-      Int.cast_one,one_mul,he]
+      Int.cast_one,one_mul]
+    exact he
   · intro i
-    have h : Sum.inl i ≠ slot I u 0 := by simp [slot]
-    simp only [finish,run,Function.update_of_ne h]
+    simp only [finish,run]
     exact hz (.inl i)
 
 end DyadicRank.StoredBuild.Block

@@ -19,8 +19,8 @@ theorem separate_cell (h : C.Valid (loops N)) (hd : j ∉ loops N i) (v : Site n
   rw [mul_sum,sum_mul]
   refine sum_congr rfl fun y hy => ?_
   obtain ⟨hne,he⟩ := outside h hd (mem_filter.mp hx).2 (mem_filter.mp hy).2
-  rw [← StoredJet.pair,StoredJet.ends,ite_eq_left hne,he]
-  <;> rfl
+  rewrite [← StoredJet.pair,StoredJet.ends,ite_eq_left hne,he]
+  rfl
 
 theorem indirect_value (h : C.Valid (loops N)) (hd : j ∉ loops N i) (v : Site n p → R)
     {l : List (Fin n)} (hl : l.Nodup) (he : l.toFinset = common (loops N) i j) :

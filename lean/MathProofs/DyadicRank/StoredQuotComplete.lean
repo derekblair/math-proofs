@@ -18,7 +18,7 @@ theorem complete_rank {s t : Finset (Fin n)} (h : Disjoint s t) :
       vecMulVec (fun _ : s => (1 : ℚ)) (fun _ : t => (1 : ℚ)) := by
     ext i j
     have hn : j.val ≠ i.val := fun e => disjoint_left.mp h i.property (e ▸ j.property)
-    simp [host,complete,hn]
+    simp [host,complete,vecMulVec_apply,hn]
   rw [he]
   exact rank_vecMulVec_le _ _
 

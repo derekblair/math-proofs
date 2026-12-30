@@ -21,7 +21,7 @@ theorem cut_eq (j : Addr n p k) :
   have hm : 2^width n p k-1-(2+p)*n < 2^width n p k := by omega
   dsimp only [cut]
   rw [invert_spec hb,Bits.adc_spec _ _ _ 1 (fits j) hm (by decide)]
-  <;> exact ⟨rfl,rfl⟩
+  exact ⟨rfl,rfl⟩
 
 theorem test (j : Addr n p k) : (cut j).1 < 2^width n p k ↔ j.val < (2+p)*n := by
   have hb := base_lt n p k

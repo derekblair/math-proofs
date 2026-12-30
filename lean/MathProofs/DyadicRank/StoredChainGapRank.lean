@@ -41,14 +41,14 @@ theorem ordered_cuts {s t : Finset (Fin n)} (h : ∀ x ∈ s, ∀ y ∈ t, x < y
   have hf : A.submatrix (fun i : s => i.val) (fun j : t => j.val) =
       vecMulVec (fun _ : s => (1 : ℚ)) (fun _ : t => (1 : ℚ)) := by
     ext i j
-    simp [A,host,arc,h _ i.property _ j.property]
+    simp [A,host,arc,vecMulVec_apply,h _ i.property _ j.property]
   have hb : A.submatrix (fun j : t => j.val) (fun i : s => i.val) =
       vecMulVec (fun j : t => if j.val.val = 2 then (1 : ℚ) else 0)
         (fun i : s => if i.val.val = 0 then (1 : ℚ) else 0) := by
     ext j i
     have hl := not_lt.mpr (h _ i.property _ j.property).le
     by_cases hj : j.val.val = 2 <;> by_cases hi : i.val.val = 0 <;>
-      simp [A,host,arc,hl,hj,hi]
+      simp [A,host,arc,vecMulVec_apply,hl,hj,hi]
   rw [rank_cut,rank_cut,hf,hb]
   exact ⟨rank_vecMulVec_le _ _,rank_vecMulVec_le _ _⟩
 

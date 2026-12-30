@@ -26,7 +26,7 @@ theorem emit_spec (a : Block I) (ha : a.Simple) (s : ℕ)
   induction a generalizing s t with
   | zero =>
     rw [emitTo,cost,List.length_cons,Nat.add_comm 1]
-    exact ⟨simple_cons _ _ (Or.inl rfl) ht,rfl⟩
+    exact ⟨simple_cons (slot I k s) (.const 0) (Or.inl rfl) ht,rfl⟩
   | atom f g =>
     obtain ⟨hf,he⟩ := local_spec f g ha
     rw [emitTo,List.length_append]

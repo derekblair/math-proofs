@@ -36,12 +36,13 @@ def empty (n p : ℕ) : Program n p :=
   ⟨0,[(slot (Site n p) 0 0,.const 0)]⟩
 
 theorem empty_eq (v : Site n p → R) : Computes (empty n p) v 0 := by
+  unfold empty
   intro x hx
   constructor
   · intro i
-    simp only [empty,run,Tape.eval]
+    simp only [run,Tape.eval]
     rw [Function.update_of_ne (show Sum.inl i ≠ slot (Site n p) 0 0 by simp [slot]),hx]
-  · simp only [empty,run,Tape.eval,Int.cast_zero,Function.update_self]
+  · simp only [run,Tape.eval,Int.cast_zero,Function.update_self]
 
 theorem empty_fits (n p : ℕ) : Fits (empty n p) 1 :=
   ⟨SimpleCode.single (slot (Site n p) 0 0) (.const 0) (Or.inl rfl),le_rfl,le_rfl⟩

@@ -20,7 +20,7 @@ theorem attempt_eq (N : Input n) (p U : ℕ) :
   rw [(over_spec N (labels N) U).1]
   by_cases h : count N (labels N) ≤ U
   · simp only [decide_eq_false (not_lt.mpr h),Bool.false_eq_true,ite_false,ite_eq_left h]
-    <;> rfl
+    rfl
   · simp only [decide_eq_true (lt_of_not_ge h),ite_true,ite_eq_right h]
 
 def panelPrice (n e : ℕ) := (n+e)*Route.step n+n*(Route.height n+2)
@@ -29,7 +29,7 @@ theorem restrict_bound (N : Input n) (f : Fin n → Fin n) {e : ℕ} (he : Arena
     (restrict N f).2 ≤ panelPrice n e := by
   have hh := Route.panel_cost N (List.finRange n) (reps f) (List.nodup_finRange n)
   rw [Route.volume,ids,List.length_finRange] at hh
-  have hl : (reps f).length ≤ n := (List.length_filter_le _ _).trans_eq (List.length_finRange n)
+  have hl : (reps f).length ≤ n := (List.length_filter_le _ _).trans_eq List.length_finRange
   exact hh.trans (Nat.add_le_add_right (Nat.mul_le_mul_right _ (Nat.add_le_add hl he)) _)
 
 noncomputable def checkFee (N : Input n) (C : Maps n) (U : ℕ) :=
