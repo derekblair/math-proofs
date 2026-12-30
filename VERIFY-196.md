@@ -1,6 +1,6 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**Tranche 85 · PARTIAL.** [Exact minimum-palette discovery](#tranche-85) reduces to approximating leaf positions on a smaller family of connected orders. The general case is open. All 1,159 local library modules compiled, and the new targeted audit passed. See the [checks](#tranche-85-checks) and [169-page paper](preprints/hasse-jump-treewidth/paper.pdf). Earlier entries record their own checkpoints.
+**Tranche 85 · PARTIAL.** [Exact minimum-palette discovery](#tranche-85) reduces to approximating leaf positions on a smaller family of connected orders. The general case is open. All 1,159 local library modules compiled, and the strict full audit checked 25,614 declarations with standard axioms only. The new modules and full audit passed kernel replay from imports. See the [checks](#tranche-85-checks) and [169-page paper](preprints/hasse-jump-treewidth/paper.pdf). Earlier entries record their own checkpoints.
 
 **Tranche 84 · PARTIAL.** The [fresh bakkie build](#tranche-84-checks) cleared all 15 modules from the failed snapshot and compiled all 1,145 local library modules. All three strict audits, axiom checks and fresh kernel replays passed. The [regenerated paper](preprints/hasse-jump-treewidth/paper.pdf) covers the [new results and open problems](#tranche-84). The earlier records below retain the status of their respective commits.
 
@@ -4348,3 +4348,26 @@ Each audit also ran one declaration sweep. Counts overlap across roots. The full
 **Source checks.** Both offline preflights passed. The static guard found no forbidden markers including `sorry`, `admit` or `native_decide` in 1,221 distinct sources including the audit roots and pinned joint development. The manifest matched source bytes to Git at the Lean commit or the pinned #194 commit. For each local library module it checked the source digest with ordered transitive dependencies against the successful compilation record and checked the presence of the resulting object.
 
 **Targeted audit.** A scratch root importing the new tail-family module ran all 126 new explicit axiom queries, two example statements and the executable prefix test extracted from [HasseJumpAudit](lean/HasseJumpAudit.lean). All passed at trust zero with warnings treated as errors. The executable test distinguishes allowances three and four, checks all intervals after an adjacent swap and includes the empty input.
+
+**Full audit.** [HasseJumpAudit](lean/HasseJumpAudit.lean) passed with `--trust=0 -DwarningAsError=true`. The declaration sweep covered 25,614 declarations including 18,200 theorems across 1,159 imported project modules. The new modules contribute 178 declarations including 128 theorems. All 126 public names in these files have paired `#check` and `#print axioms` commands. The root also contains 7,053 explicit axiom reports, 383 examples and 109 IO checks. The report names and count matched the source. Across both the targeted and full checks the only axiom dependencies were `propext`, `Classical.choice` and `Quot.sound`. The targeted checks are included in the full totals.
+
+**Kernel replay.** `leanchecker -v` replayed each of the 14 new modules and the full audit root from their imports. Each replay completed successfully. This run did not repeat a `--fresh` replay of the entire transitive closure. The focused solution and pinned joint audit roots were unchanged. Their source and ordered dependency digests match [tranche 84](#tranche-84-checks), including every project input. The earlier strict checks and fresh replays for those two roots are carried forward.
+
+**Finite checks.** Both new Python replays passed with assertions enabled. [The results](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-85-replays) cover 5,914 permutations, 5,952 numberings of the upper-chain family, two previous losses, 6,436,468 fork cases and two finite incidence constructions. No unbounded search guarantee follows from the finite checks alone.
+
+**Paper.** Two cached Tectonic 0.17.0 renders of the [source](preprints/hasse-jump-treewidth/paper.tex) produced byte-identical [169-page PDFs](preprints/hasse-jump-treewidth/paper.pdf). The [preprint README](preprints/hasse-jump-treewidth/README.md#rebuilding-the-paper) records both hashes. The TeX logs show no overfull or underfull boxes, missing characters or unresolved references. The host emitted fontconfig warnings. All PDF fonts are embedded. The title page, new Sections 11.77–11.80 and closing discussion were checked in the PDF.
+
+**Local evidence.** Private directory `/home/derekblair/projects/math/scratch/math-formalize85-196.Bj4KpuJh` on bakkie. The combined library log collects the final successful per-module records. The whole source graph, including the two unchanged roots, is recorded in `source-graph.txt`. Logs and build products remain local.
+
+| File | SHA-256 |
+|---|---|
+| `source-graph.txt` | `e78f20341a20f6a56eed6c397f0b822daef40d8fe3bd98af3a4dfaabbd06dd30` |
+| `verify-git.log` | `29459609105e4b92cb8acb1571bf8c4349168f4a8ad1c5589f4f14e450ba4a59` |
+| `library.log` | `b11459193d57a24159cfc8855b814e264ba8ab6086a5e6c43e488d933dd0d690` |
+| `preflight.log` | `95e24cdd17dfe14a7adeba808a24430ed2a79255c1561c6561ea4e8fca948f3b` |
+| `joint-plan.log` | `c340d8523e3760dd282f6eeca65babc4ae1de30a0106c293c5450e9151b12aa1` |
+| `CoreAudit.1.log` | `91ce4abf1dd68edb33ad552e7d8dac773c472a2ca3a4043b4fe8a37b02c725cf` |
+| `HasseJumpAudit.1.log` | `fd191177b861c4d0b8b9053de1ab9497521bdf5ad6ee87268e5042cf899e27c5` |
+| `changed.kernel.log` | `860e4cb2dc2cc95ce1e481691fe934a233f6cdb88a5431400a6364b8f40276b5` |
+| `jump_core_windows_replay.py.log` | `9bc8d3c23db67831cd8a951ab4275fc2b6c0a527a4cc3d77c9516588e29ef369` |
+| `jump_core_distance_replay.py.log` | `8911865f85f5c22f3b5c2f7c717eaf27515027c81871e92e18b0f67efde6f0ac` |
