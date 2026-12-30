@@ -21,7 +21,9 @@ def run (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) (s : Cells) :
 theorem run_eq (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) (s : Cells) :
     let t := dispatch o N M w s
     run o N M w s = (t.1,t.2+fee n (Arena.entries N)) := by
-  simp only [run,collect_eq,route_eq,dispatch]
+  rw [run,collect_eq,dispatch]
+  dsimp only
+  rw [route_eq]
 
 theorem input_le (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) :
     base N ≤ (plan o N M w).units := by

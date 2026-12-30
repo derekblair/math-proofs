@@ -24,7 +24,7 @@ theorem emitTo_eq (k : ℕ) (f : Formula I) (s : ℕ) (tail : Code (File I k)) :
   | lit z => rfl
   | leaf i => rfl
   | node m a b ih ig =>
-    rw [emitTo,emit,ih,ig,List.append_assoc,List.append_assoc]
+    rw [emitTo,emit,ih,ig,List.append_assoc,List.append_assoc,List.singleton_append]
 
 theorem scratch (f : Formula I) : f.peak+1 ≤ f.size := by
   induction f with

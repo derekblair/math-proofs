@@ -33,7 +33,7 @@ theorem compare (P : Family n p) (w : Rows n p) (q : PrimeTape.Entry)
     let x := feed b M L P w q d
     let y := StoredBatch.feed b M P w q ()
     x.work.size = d.size ∧ x.opening ≤ y.opening + surcharge n p b L ∧ x.point = y.point := by
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   let z := convertWeight b q.val M w
   let u : FileOf (P q) → ℕ := Sum.elim (fun i => (z i).1) (fun _ => 0)
   obtain ⟨hs,hc⟩ := fits b (P q) hl hk

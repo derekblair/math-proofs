@@ -37,6 +37,6 @@ theorem save_spec (ha : k+n*width (addrBits I) < 2^A)
     refine ⟨hw.trans hw',fun l hl => (hv' l (by omega)).trans (hv l hl),⟨?_,hx'⟩,?_⟩
     · intro h
       exact (hv' ⟨i.val,h⟩ (Nat.lt_succ_self _)).trans (hx h)
-    · exact (congrArg₂ Nat.add hc hc').trans (by ring)
+    · exact (congrArg₂ (· + ·) hc hc').trans (by ring)
 
 end DyadicRank.StoredSource

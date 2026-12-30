@@ -38,7 +38,8 @@ theorem unfold_buffered (d : Bank) (k : ℕ) (s : Bank) (c : I → Option (Word 
         let p := peel j (peek n d z.1)
         let t := buffered n B d k z.2.1 (fun i => move j d (z.1 i))
         ((j,p.1)::t.1,traffic n d z.1+(a.2+p.2.2)+t.2+z.2.2) := by
-  simp only [buffered,peek,look,traffic,move,peel]
-  <;> cases (pick (heads (fun i => (readWord n d ((transit B s c).1 i)).1.toList))).1 <;> rfl
+  delta peek
+  simp only [buffered,look,traffic,move,peel]
+  cases (pick (heads (fun i => (readWord n d ((transit B s c).1 i)).1.toList))).1 <;> rfl
 
 end DyadicRank.StoredHead

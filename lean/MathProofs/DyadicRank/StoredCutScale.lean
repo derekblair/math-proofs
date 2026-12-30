@@ -49,6 +49,6 @@ theorem coarse_load (d : ℕ) (vs : List (Fin n)) (hn : vs.Nodup)
     have he := load_step hh hL hR hx' hy'
     rw [hjn] at he
     rw [load]
-    simpa only [sizes vs hn] using he
+    simpa only [sizes vs hn,rank] using he
 
 end DyadicRank.StoredCut

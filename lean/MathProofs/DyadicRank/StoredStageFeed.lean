@@ -42,7 +42,7 @@ theorem feed_eq (P : Family n p) (w : Rows n p) (q : Entry)
     let x := feed b M L P w q d
     let y := StoredFile.feed b M L P w q d
     x.work = y.work ∧ x.point = y.point ∧ x.opening+gain b P q = y.opening := by
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   let z := convertWeight b q.val M w
   let u : FileOf (P q) → ℕ := Sum.elim (fun i => (z i).1) (fun _ => 0)
   obtain ⟨hs,_⟩ := fits b (P q) hl hk

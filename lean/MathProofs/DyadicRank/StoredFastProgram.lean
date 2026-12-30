@@ -54,7 +54,7 @@ theorem selected (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hr : 1 ≤ r) (hp 
     (q : Radix.PrimeTape.Entry) (hq : q.val ≤ 2^b) (ho : (16 : ZMod q.val) ≠ 0) :
     Literal q.val N (family N L p q) ∧
     Tape.Ram.SimpleFormula (select N L p q) ∧ (StoredDag.keys (select N L p q)).card+2 ≤ L := by
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   have hex : ∃ a : Tape.Formula (Site n p), GoodFormula N L q a := by
     obtain ⟨a,s,hs,he,hk,hc⟩ := represent o hn hr hp ha hq ho
     rw [empty_union] at hk

@@ -20,7 +20,7 @@ theorem packets (q : ℕ) [Fact q.Prime] (R : I → Finset (Fin n))
     a.1 = ((active R).sort (· ≤ ·)).map (packet R) ∧
       a.2 ≤ scanFee (ZMod q) R * (width n+inputCost A (bits n)) := by
   let js := (active R).sort (· ≤ ·)
-  have hl : js.length = (active R).card := length_sort _ _
+  have hl : js.length = (active R).card := length_sort _
   have hk : js.length ≤ n := by simpa [hl] using card_le_univ (active R)
   have hm := merge_spec R js (pairwise_sort _ _) (sort_nodup _ _)
     (fun _ hj => by simpa [js] using hj) n hk

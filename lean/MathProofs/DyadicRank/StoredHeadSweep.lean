@@ -36,7 +36,8 @@ theorem unfold_sweep (d : Bank) (k : ℕ) (c : I → Option (Word A)) :
         let p := peel j (peek n d c)
         let t := sweep n d k (fun i => move j d (c i))
         ((j,p.1)::t.1,traffic n d c+(a.2+p.2.2)+t.2) := by
-  simp only [sweep,peek,look,traffic,move,peel]
-  <;> cases (pick (heads (fun i => (readWord n d (c i)).1.toList))).1 <;> rfl
+  delta peek
+  simp only [sweep,look,traffic,move,peel]
+  cases (pick (heads (fun i => (readWord n d (c i)).1.toList))).1 <;> rfl
 
 end DyadicRank.StoredHead

@@ -29,7 +29,9 @@ theorem reads_of_fields (us : List (Option (Fin n)))
   | nil => trivial
   | cons u us ih =>
     rw [List.length_cons,Nat.succ_mul] at hb ha
-    refine ⟨by omega,by omega,by simpa using hv 0 (by simp),ih (by omega) (by omega) ?_⟩
+    have head := hv 0 (by simp)
+    rw [Nat.zero_mul,Nat.add_zero] at head
+    refine ⟨by omega,by omega,head,ih (by omega) (by omega) ?_⟩
     intro i hi
     have he := hv (i+1) (Nat.succ_lt_succ hi)
     rw [Nat.succ_mul,add_comm (i*bits n),← add_assoc] at he

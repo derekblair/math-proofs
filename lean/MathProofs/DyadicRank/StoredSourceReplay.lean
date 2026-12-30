@@ -29,7 +29,7 @@ theorem scan_spec (ha : k+n*width (addrBits I) < 2^A) (B l : ℕ) (neg : Word b)
     rw [Saved] at hs
     simp only [List.length_nil,Nat.zero_add,Nat.one_mul,scan,get_eq_word ha i hi src,
       hs hi,expand_end,stream]
-    <;> exact ⟨rfl,rfl⟩
+    exact ⟨by trivial,by trivial⟩
   | cons op ps ih =>
     obtain ⟨j,g⟩ := op
     rw [List.length_cons] at hn
