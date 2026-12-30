@@ -203,7 +203,7 @@ theorem priority_iff (r : Remaining D c b) (h : Thin G S 7) (m : mass G S = 136)
   rw [local_iff h m cost,← last_iff h i]
   exact ⟨fun p => p.2,fun p => ⟨root,p⟩⟩
 
-/-- Both branches admit a largest spoke of degree six or seven. -/
+/-- Both branches have a largest spoke of degree six or seven. -/
 theorem reserve (r : Remaining D c b) (h : Thin G S 7) (m : mass G S = 136)
     (p : LocalTest G S D c b) :
     ∃ v ∈ S, (neighborsIn G S v).card = D ∧ mass G (dual G S v) = 2*c ∧
