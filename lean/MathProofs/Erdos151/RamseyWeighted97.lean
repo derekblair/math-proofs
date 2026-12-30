@@ -30,8 +30,11 @@ private theorem collect (a s w : ℕ) :
   induction xs with
   | nil => simp
   | cons x xs ih =>
-    simp only [List.map_cons,List.sum_cons,price,ih,List.filter_cons]
-    split <;> simp only [List.length_cons,Nat.succ_mul] <;> omega
+    rw [List.map_cons,List.sum_cons,ih,List.map_cons,List.sum_cons,price,List.filter_cons]
+    split
+    · rw [List.length_cons,Nat.succ_mul]
+      omega
+    omega
 
 private theorem upper (ok : validPrices g ps = true) (pass : respects g k xs = true) :
     (xs.map fun x => price x ps).sum ≤ allowance k ps := by

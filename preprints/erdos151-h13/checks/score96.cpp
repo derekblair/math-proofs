@@ -17,20 +17,22 @@ using Table = std::array<unsigned, 25>;
 int main(int argc, char** argv) {
     std::string mode = argc == 4 ? argv[3] : "";
     if ((argc != 3 && argc != 4) || (argc == 4 && mode != "--ties" &&
-            mode != "--single-degree" && mode != "--priority")) {
-        std::cerr << "usage: score96 order edges [--ties | --single-degree | --priority]\n";
+            mode != "--single-degree" && mode != "--priority" && mode != "--low")) {
+        std::cerr << "usage: score96 order edges [--ties | --single-degree | --priority | --low]\n";
         return 2;
     }
     int degree = 24-std::stoi(argv[1]), edges = std::stoi(argv[2]);
     assert(4 <= degree && degree <= 7 && 25 <= edges && edges <= 44);
     int best = 2*edges + 2*degree*degree - 10*degree;
     assert(best <= 80);
-    if (mode == "--priority")
+    bool priority = mode == "--priority" || mode == "--low";
+    if (priority)
         assert((degree == 5 || degree == 6) && (best == 78 || best == 80));
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
     Table previous{};
     std::map<unsigned, unsigned> choices;
+    std::map<unsigned, unsigned> histogram;
     unsigned total = 0, unique = 0, retained = 0;
     // The last four branches have the exact balance of RamseyHigh96.
     unsigned minLow = 25, minSurplus = 1000, maxSurplus = 0;
@@ -84,8 +86,10 @@ int main(int argc, char** argv) {
         }
         // A minimum on four or seven neighbors is tested in the earlier
         // branches. Among remaining ties, take the higher degree first.
-        if (mode == "--priority" && !(degrees & ~96u) && (degrees >> degree) == 1) {
-            std::cout << line << '\n';
+        if (priority && !(degrees & ~96u) && (degrees >> degree) == 1) {
+            // Count vertices scoring 78 or 80 on the selected table.
+            ++histogram[low];
+            if (mode != "--low" || low <= 8) std::cout << line << '\n';
             ++retained;
         }
         bool tied = degrees != (1u << degree);
@@ -103,7 +107,9 @@ int main(int argc, char** argv) {
         log << "degree mask " << mask << " tables " << count << '\n';
     if (best >= 78)
         log << "minimum low " << minLow << " surplus " << minSurplus << ' ' << maxSurplus << '\n';
-    if (mode == "--priority") log << "priority " << retained << '\n';
+    if (mode == "--low")
+        for (auto [n, count] : histogram) log << "low " << n << " tables " << count << '\n';
+    if (priority) log << "priority " << retained << '\n';
     std::cout.flush();
     assert(std::cout && log);
 }
