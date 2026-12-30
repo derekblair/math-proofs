@@ -30,7 +30,9 @@ def boundary (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) :=
 theorem run_iff (o : Order (Fin n)) (N : Input n) (w : Rows n p) (hw : ∀ j, small M (w j))
     (s : Cells) :
     (run o N M w s).1 ≠ none ↔ demand o N M w ≤ s.length := by
-  simp only [run,demand,(MomentPrune.build_spec N hw).1,reduced]
+  have he : (MomentPrune.build N M w).1 = reduced N M w := (MomentPrune.build_spec N hw).1
+  dsimp only [run,demand]
+  rw [he]
   split
   · exact rectangle_iff _ _ _ _
   · exact MomentChoice.branch_iff _ _ _ _ _
