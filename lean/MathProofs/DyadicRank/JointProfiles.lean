@@ -74,7 +74,7 @@ theorem activePins_card {w : Rows n p} (hw : ∀ j, small M (w j)) :
   unfold supportSize
   apply congrArg Finset.card
   ext j
-  rw [activePins_iff hw,mem_filter,mem_univ,true_and]
+  simp only [activePins_iff hw,mem_filter,mem_univ,true_and]
 
 def restorePins (live : Finset (Coordinate n p)) (x : ↥live → ℤ) (j : Coordinate n p) :=
   if h : j ∈ live then x ⟨j,h⟩ else 0

@@ -33,6 +33,7 @@ theorem survey_eq (L p : ℕ) (js : List (Job n)) :
   | nil => rfl
   | cons j js ih =>
     rw [List.map_cons,List.map_cons,survey,measureParts,ih,program_eq,visit_pulse]
+    rfl
 
 def provisionJobs (b : ℕ) (code : List (Block p)) (js : List (Parcel n)) :=
   let u := survey (stackWidth n p) code js

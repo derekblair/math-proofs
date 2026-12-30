@@ -42,6 +42,7 @@ theorem operand_rows (hd : Nat.clog 2 D ≤ L*n) (hk : k ≤ t) :
   have hb := Nat.add_le_add (Nat.mul_le_mul ha (Batch.bits_mono hN)) (Nat.succ_pos n)
   refine (Nat.add_le_add he (Nat.mul_le_mul_left 2 hb)).trans_eq ?_
   unfold massRow
+  rw [Nat.succ_eq_add_one]
   ring
 
 end DyadicRank.Cache.Slots.Deferred.Direct

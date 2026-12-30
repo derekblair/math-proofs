@@ -124,7 +124,7 @@ theorem order_fit (n : ℕ) : n*n < 2^headWidth n ∧ n*n*n < 2^dataWidth n := b
   · rw [headWidth,mul_comm 2,pow_mul]
     simpa only [pow_two] using Nat.pow_lt_pow_left (vertex_fit n) (by decide : 2 ≠ 0)
   · rw [dataWidth,mul_comm 3,pow_mul]
-    simpa only [pow_three] using Nat.pow_lt_pow_left (vertex_fit n) (by decide : 3 ≠ 0)
+    simpa only [pow_three,mul_assoc] using Nat.pow_lt_pow_left (vertex_fit n) (by decide : 3 ≠ 0)
 
 theorem lengths_fit (N : Input n) (p : ℕ) :
     (eligible N p).card < 2^headWidth n ∧ imageCount N p < 2^dataWidth n := by

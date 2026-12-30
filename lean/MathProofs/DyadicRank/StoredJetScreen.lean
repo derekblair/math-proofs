@@ -18,7 +18,7 @@ theorem screen_eq (σ : PrimeTable.Screening) (o : Order (Fin n)) (N : Fin n →
     (σ.run (divisor o N) (requests (bound n M p))).1 =
       WordSieve.primesFor (Arena.build o N) o M p := by
   rw [(σ.spec _ _).1,WordSieve.primesFor,Arena.avoid,
-    Arena.exclusions_eq _ _ _ (Arena.ready o N).tree,max_eq_right (common_pos _ _ _)] <;> rfl
+    Arena.exclusions_eq _ _ _ (Arena.ready o N).tree,max_eq_right (common_pos _ _ _)]; rfl
 
 theorem screen_fit (σ : PrimeTable.Screening) (o : Order (Fin n)) (N : Fin n → List (Fin n))
     (M p : ℕ) :
