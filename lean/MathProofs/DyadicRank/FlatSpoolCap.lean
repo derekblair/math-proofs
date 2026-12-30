@@ -13,6 +13,7 @@ def stepPrice (B : ℕ) := price B*(7*B)+4*B
 
 theorem scans_le (h : Valid v t) (hb : v.data.size ≤ B) : scans (view v) ≤ stepPrice B := by
   obtain ⟨m,c,b⟩ := v
+  change ∃ a : Pool m c, Image 0 a b ∧ Matches a t at h
   obtain ⟨a,f,g⟩ := h
   change b.size ≤ B at hb
   have hc := at_price (add_cost (vacancy_spec c b m 0).2 (total_spec c b m).2) hb

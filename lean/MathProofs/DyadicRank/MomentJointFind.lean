@@ -37,7 +37,8 @@ theorem full_iff (hn : ∀ x, x ∉ N x) (u : Fin n) : degree N u = n-1 ↔ Univ
 
 theorem found (hn : ∀ x, x ∉ N x) (h : findHub N = some u) : Universal N u := by
   unfold findHub at h
-  exact (full_iff hn u).mp (of_decide_eq_true (List.find?_some h))
+  have hs := List.find?_some h
+  exact (full_iff hn u).mp (of_decide_eq_true hs)
 
 theorem missing (hn : ∀ x, x ∉ N x) : findHub N = none ↔ ∀ u, ¬ Universal N u := by
   rw [findHub,List.find?_eq_none]

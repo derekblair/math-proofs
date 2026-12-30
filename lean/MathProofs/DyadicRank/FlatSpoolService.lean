@@ -28,7 +28,7 @@ theorem tape_profile (σ : PrimeTable.Screening) (o : Order (Fin n))
       let cmds := Op.put (pageWidth n) (encodePage u) :: ops
       let r := runTape cmds
       let v := sendTape r.1.slots r.1.bits r.1.tape 0 σ M w (fees N p) (f+r.2)
-      ∃ z (q : Pool r.1.slots r.1.bits), v.1 = some z ∧ Image 0 q v.2.toArray ∧
+      ∃ z, ∃ q : Pool r.1.slots r.1.bits, v.1 = some z ∧ Image 0 q v.2.toArray ∧
         v.2.length = footprint cmds ∧ (∀ j, q.read 0 j = none) ∧
         readInts (Role p) (Fin n) z.1 = Matrix.of (Pinned.entry N w) ∧ z.1.size = (2+p)*n ∧
         z.2 + reservationSaving N p ≤ reservationLimit σ N M p + pageFee N p +

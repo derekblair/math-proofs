@@ -34,7 +34,7 @@ theorem execute_spec (h : Valid v t) (ho : positive ops)
     obtain ⟨_,he,hc⟩ := action_spec v op ((le_max_left _ _).trans hl)
       ((le_max_right _ _).trans hl)
     obtain ⟨hr,hp⟩ := ih e hy hf
-    simp only [execute,drive,he,List.length_cons,Nat.succ_mul]
+    simp only [execute,drive,he,List.length_cons,Nat.succ_mul os.length]
     refine ⟨hr,(Nat.add_le_add hc hp).trans_eq ?_⟩
     rw [Nat.mul_add]
     omega

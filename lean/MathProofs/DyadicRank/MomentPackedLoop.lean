@@ -45,17 +45,22 @@ theorem loop_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
       v.2.2 ≤ bill N M p j := by
   induction j with
   | zero =>
-    have h := read_room o N hn w hw s hs
-    simp only [loop,bind,MomentTrial.send,best,MomentTrial.single,bill,Nat.zero_mul,Nat.add_zero]
-    exact ⟨Prod.ext rfl h.1,h.2⟩
+    have hz : Runs (room n p) (loop o N M w 0)
+        (best (MomentTrial.charge o N M w) (slate N) 0) (bill N M p 0) := by
+      rw [loop,best,MomentTrial.single,bill,Nat.zero_mul]
+      apply Runs.next (read_room o N hn w hw)
+      exact MomentTrial.sends _ _ _
+    exact hz s hs
   | succ j ih =>
-    obtain ⟨he,hk,hc⟩ := ih (by omega)
-    let z := loop o N M w j s
-    have hf := flags_eq (hr.retain hk) (by omega : j ≤ bits n)
-    obtain ⟨hu,hv,hd⟩ := duel_spec o N hn w hw j z.2.1 (hs.trans_eq hk.size.symm)
+    have hj' : j ≤ bits n := Nat.le_of_succ_le_succ hj
+    obtain ⟨he,hk,hc⟩ := ih (Nat.le.step hj')
+    have hf := flags_eq (hr.retain hk) hj'
+    obtain ⟨hu,hv,hd⟩ := duel_spec o N hn w hw j (loop o N M w j s).2.1 (hs.trans_eq hk.size.symm)
     have hb : bill N M p (j+1) = bill N M p j + one N M p := by
       rw [bill,bill,Nat.succ_mul,Nat.add_assoc]
-    simp only [loop,bind,he,hf,best,hb]
+    rw [loop,best,hb]
+    dsimp only [MomentTrial.bind]
+    rw [he,hf]
     exact ⟨hu,hk.step hv,Nat.add_le_add hc hd⟩
 
 end DyadicRank.MomentPacked
