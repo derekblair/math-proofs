@@ -2284,6 +2284,39 @@ f80c724614abe7c8c04e3361b5bb424d5077db0577624694c90e75344e119d94  fresh-logs.txt
 33014be8095f83c7d093364204730da141344eba00423c20d1331cc14d4898ea  logs/DyadicRankAudit.log
 ```
 
+**Kernel replay.** The missing-module control failed as expected. An interrupted run stopped after 100 modules. A new serial run against the same objects completed, with the list of replayed names equal to the family and umbrella exactly once each. It started from the 58 direct external imports, rejected preloaded family modules and checked every dependency before replay. Of 29,787 declarations, `Lean.Kernel.Environment.replay` checked 29,192, including **all 18,211 theorems**. The 595 exclusions were generated `._unsafe_rec` implementations, each `unsafe=false partial=true`. The all-declaration axiom audit includes them. This time `OTHER` tests for exceptions to that observed pattern. It was zero. The bundled checker also passed separately for `StoredIndexDelivery`, `StoredDispatchLists`, `StoredPortsCompile` and `StoredTrieProbe` against their own imports.
+
+```text
+addc91ab035a90bacee9e387aebf8139de0aeb4755048174b304f7bb8253c5f0  negative.log
+c9a42c80767ac57409253dac9d938993d99b18411a007860ecd96860f427a709  ReplayFamily.lean
+876c3c5e0af92fdc53eacdebf9d27d83a7d3691642cc1ac9bcdf5f832f47d4f0  external
+cba8a903479e2aa3151145cf21c5cf018e4cd3df4336f0eaa4e21e00fba3cea4  order
+9c5d66206b2240d4a9eeaee7ea3a3cf720dfc34b49697bee1289d970040762a2  actual
+99a01aebc933967ecba77ec3e832cec302ce8e1a0d29f4c711b2e868354e02ea  replay.log
+53cad8ff4fd0d54927eddfb53e56e1ae6ae5a0f47820bf690584cfeca52e6d78  individual.txt
+```
+
+**Reproduction.** For a fresh build of all sources use the [full recipe](#reproduction-and-evidence) with `LEAN_NUM_THREADS=1`. Its compile list contains every family source exactly once after its dependencies. On this host replace the final prefix replay with the serial recipe in [tranche 102](#tranche-102-on-bakkie). In that recipe use the following changes to reproduce the current order, checker and exclusion test.
+
+* Replace the loop header `for dep in sorted(set(deps)):` with the two lines below, keeping the indented `visit(dep)` body. This retains the original traversal for the predecessor objects and appends the new imports in dependency order.
+* In the Lean driver use `unless !ci.isUnsafe && ci.isPartial && n.toString.endsWith "._unsafe_rec" do` for the exclusion test. Use `unless count == 1879 && other == 0 do` for the final condition. Compare the three census fields with the audit and require **595** matching exclusion lines instead of 577.
+
+```python
+    todo = sorted(set(deps[:-45])) + deps[-45:] if name == 'MathProofs.DyadicRank' else sorted(set(deps))
+    for dep in todo:
+```
+
+Run the four individual checks serially in the same environment after replay.
+
+```bash
+checker="$(lean -M49152 --print-prefix)/src/lean/LeanChecker.lean"
+for m in StoredIndexDelivery StoredDispatchLists StoredPortsCompile StoredTrieProbe; do
+  lean -M49152 -j1 --run "$checker" -v "MathProofs.DyadicRank.$m" > "$S/individual-$m.log" 2>&1
+  grep -Fx "replaying MathProofs.DyadicRank.$m" "$S/individual-$m.log"
+done
+(cd "$S" && sha256sum individual-*.log > individual.txt)
+```
+
 **Paper.** [Sections 503–512](preprints/dyadic-rank/paper.tex) and the [516-page PDF](preprints/dyadic-rank/paper.pdf) are at `dfe06492c`. Two clean, cached and untrusted Tectonic 0.17.0 renders were byte-identical at 1,494,734 bytes. All 24 fonts are embedded. Both renders and the committed copy passed `qpdf --check`. Text extraction placed Sections 503–512 on pages 507–516. Both TeX logs were free of box warnings and missing characters. Fontconfig warned about the system `49-sansserif.conf`. See the [recipe and SHA-256 hashes](preprints/dyadic-rank/README.md#reproduction).
 
 ## Tranche 102 on bakkie
