@@ -348,7 +348,7 @@ python3 -IB restored_orders.py
 
 * The first three checks now cover 83 searches, including 29 empty searches, with 2,987 numberings. The additional 956 are eight at (12,20) and 948 at (16,33). [spokes16.py](spokes16.py) reads the families of five and 39 graphs in §§148–149. It compares the mask traversal against maximal clique enumeration in the complement. Two searches on disjoint signatures agree on the largest compatible sets. It also compares the generated statements with [RamseySpokes16](../../../lean/MathProofs/Erdos151/RamseySpokes16.lean).
 * [packed_cuts.py](packed_cuts.py) emits seven modules for §§150–152. It uses [floor_extensions.py](floor_extensions.py) to adjoin rows and return a canonical order along with the graph. Each ordered tuple of masks gets one natural number, in lexicographic order across tuples. [packed_replay.py](packed_replay.py) instead uses the induced independence numbers from [cut_replay.py](cut_replay.py), matches each search against the ordered sequence, decodes its targets and checks every entry of the adjacency matrix. It read 53,499 numberings in 428 searches, of which 124 were empty. The empty family at (17,24) is intentional. The family at (14,22) has 177 graphs here. The isolated-edge search of §146 needed just two.
-* [budget_rows.py](budget_rows.py) derives all cuts of §154 from the lines and reads the actual masks. It uses the two search routines of [seven_extensions.py](seven_extensions.py) and [check_active.py](check_active.py). Both use the same independent sets. One counts how often each set is missed, the other checks subsets of the chosen rows. They agree on the pass used for every graph and exclude every extension. The default compares the five `RamseyBlock` files for orders 25–28. The `--earlier` run compares the five `RamseyEarlier` files named by order and size for orders 22–24. Both keep the order of the families. Four cuts use the earlier six-row bound directly and two have zero input graphs.
+* [budget_rows.py](budget_rows.py) derives all cuts of §154 from the lines and reads the actual masks. It uses the two search routines of [seven_extensions.py](seven_extensions.py) and [check_active.py](check_active.py). Both use the same independent sets. One counts how often each set is missed, the other checks subsets of the chosen rows. They agree on the pass used for every graph and exclude every extension. The default compares the five `RamseyBlock` roots for orders 25–28 and the [two interval chains](#first-row-intervals-at-1938-and-2045). The `--earlier` run compares the five `RamseyEarlier` files named by order and size for orders 22–24. Both keep the order of the families. Four cuts use the earlier six-row bound directly and two have zero input graphs.
 * [active_examples.py](active_examples.py) checks loops, symmetry, triangle freedom, degree sums and every subset one above the cap, using the three old witnesses and five [additional examples](../../../lean/MathProofs/Erdos151/RamseyEarlierExamples.lean). The 22-vertex examples have different caps. [restored_orders.py](restored_orders.py) reads the old coefficients and count list, checks the new gains and tests every multiset of fifteen orders left by the arithmetic of §§156–157. It uses the common-neighbor implication checked in [endpoint_lists.py](endpoint_lists.py). None of the four surviving histograms proves that a layer exists.
 
 For regeneration append `--write OUTPUT_DIRECTORY` to the commands for `cut_families.py`, `spokes16.py`, `packed_cuts.py` and both modes of `budget_rows.py`. Use an existing scratch directory. The generators always read their smaller inputs from the repository. The two replay programs likewise read the committed sources in place.
@@ -1731,3 +1731,97 @@ python3 -IB reverse96.py "$scratch"
 [branch96.py](branch96.py) checks the five file digests per branch, restoration counts and cumulative batch counts. It runs [the direct checks](cover95.py) on every accepted list and [the independent subset search](full94.py) on every positive table. The two score-74 branches share exactly 4,441 numbered tables, with identical streams on the ties. The four branches give 413,889 distinct tables. These counts concern exact table equality.
 
 [reverse96.py](reverse96.py) tries every matching of one to three legal additions to the reference graph and every 68-edge cut at degree eight. A pendant vertex singles out the root during comparison. The rooted classes agree at 130 and 131 in these branches. At 132 there are fifty matches and four further lists. On each further graph the script checks that deleting **any** edge creates an independent nine, and that the sevens induce maximum degree two. There are two such graphs up to unrooted isomorphism. The exclusion at §789 uses the external gains of §§729–730. The unmarked copy test in the new source is at 130 only.
+
+## First-row intervals at 19/38 and 20/45
+
+Run from this directory. [budget_rows.py](budget_rows.py) with `--large` selects the two large inputs from §154. The two external searches check all 1,854 decisions. [budget_intervals.py](budget_intervals.py) partitions the first mask using the full width of each compatibility filter. A final test on one first mask stays together even when it alone gives more than 24 lists. Neither the comparison count nor the list count is a memory bound.
+
+```sh
+python3 -IB budget_rows.py --large
+python3 -IB interval96.py
+```
+
+The first command regenerates and compares 144 Lean sources byte for byte. For generation only, add `--write` with an existing empty scratch directory. The second command checks the committed chains, guards, theorem names, charging modes, interval coverage and references independently of the scheduling model.
+
+| Input | Files before root | Decisions | Intervals | Extra guards | Reused six-row proofs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 19/38 | 98 | 417 | 6,175 | 0 | 0 |
+| 20/45 | 44 | 1,437 | 2,728 | 8 | 475 |
+
+Each chain begins with one interval in `Part000`. Later files have at most 64 intervals besides the guards. Check imports in order, with a single build in this worktree and `-M49152` on every Lean command. After the first modules have been built, [interval96.py](interval96.py) can extract individual proofs verbatim from the other modules. For example, in a configured Lean environment with the first modules on `LEAN_PATH` and the private directory from the preceding replay, use
+
+```sh
+python3 -IB interval96.py --case 20 274 --higher > "$scratch/Case274.lean"
+python3 -IB interval96.py --case 20 0 > "$scratch/Case0.lean"
+python3 -IB interval96.py --case 19 416 > "$scratch/Case416.lean"
+lean -M49152 -j1 "$scratch/Case274.lean"
+lean -M49152 -j1 "$scratch/Case0.lean"
+lean -M49152 -j1 "$scratch/Case416.lean"
+```
+
+The first test uses the missed fives of §795 for orders 27 and 28. The second includes the ordinary order-25 check. The third joins nine first-mask intervals on the last 19/38 input. These tests check individual joins. The [verification record](../../../VERIFY-179.md#tranche-96-2026-12-30) distinguishes their scope from a build of either complete chain.
+
+## The two branches at score 76
+
+Keep the same checks directory, environment, three binaries and private scratch directory as in [the first four branches](#four-more-branches-at-2568). Use the current sources. The outer stage starts from 382 and 417 ordered inputs respectively. Only the unsliced outputs receive table indices for the spoke search.
+
+```sh
+for pair in '18 32 382' '19 38 417'
+do
+    set -- $pair
+    b="$scratch/$1$2"
+    python3 -IB outer96.py "$1" "$2" > "$b.in"
+    "$scratch/restore" < "$b.in" > "$b.g" 2> "$b.log"
+    "$scratch/score" "$1" "$2" --ties < "$b.g" > "$b.tie" 2> "$b.score"
+    "$scratch/restore" --range 0 128 < "$b.in" > "$b-from0.g" 2> "$b-from0.log"
+    "$scratch/restore" --range 128 "$3" < "$b.in" > "$b-from128.g" 2> "$b-from128.log"
+    python3 -IB ranges96.py "$b" "$b-from0" "$b-from128"
+    "$scratch/spokes" --68 < "$b.g" > "$b.out" 2> "$b.cnt"
+    python3 -IB branch96.py "$b"
+done
+cmp "$scratch/1832.tie" "$scratch/1938.tie"
+python3 -IB reverse96.py --score76 "$scratch"
+```
+
+[ranges96.py](ranges96.py) requires adjacent half-open ranges from zero to the full input count, identical earlier stages, additive list counts and strictly increasing outputs. It merges the two streams numerically and checks the combined stream against the unsliced run byte for byte. There are 193,962 and 265,551 repeated tables across the two ranges respectively. Across branches the 982,158 ties agree exactly, leaving **4,930,300 distinct numbered tables**.
+
+| Input | Tables | With enlarged lists | Enlarged lists | With actual lists | At 130 | At 131 | At 132 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 18/32 | 2,739,662 | 3,277 | 240,052 | 5 | 5 | 12 | 8 |
+| 19/38 | 3,172,796 | 14,562 | 6,352,317 | 0 | 0 | 0 | 0 |
+
+[branch96.py](branch96.py) records all ten SHA-256 digests. Independent enumeration on the five positive tables agrees with the accepted lists. [reverse96.py](reverse96.py) matches all rooted classes in both directions at each size. The five 130-edge lists reduce to four classes after forgetting the root. This completes two further branches externally.
+
+## The four higher-score samples
+
+These are partial streams. Reproduce the first 128 outer inputs per branch with the same three binaries.
+
+```sh
+for pair in '18 33' '18 34' '19 39' '19 40'
+do
+    set -- $pair
+    b="$scratch/$1$2-pre"
+    python3 -IB outer96.py "$1" "$2" > "$b.in"
+    "$scratch/restore" --range 0 128 < "$b.in" > "$b.g" 2> "$b.log"
+    "$scratch/score" "$1" "$2" --priority < "$b.g" > "$b.filtered" 2> "$b.priority"
+    if test -s "$b.filtered"
+    then
+        "$scratch/spokes" --68 < "$b.filtered" > "$b.out" 2> "$b.cnt"
+        python3 -IB cover95.py --sample "$b.filtered" "$b.out" "$b.cnt"
+    fi
+done
+python3 -IB priority96.py "$scratch"
+```
+
+The score check verifies the local degree inequality and the exact balance of [RamseyHigh96](../../../lean/MathProofs/Erdos151/RamseyHigh96.lean). [priority96.py](priority96.py) independently recomputes every minimizing branch and compares the filtered streams. If any minimum belongs to the previous eight branches, the table is assigned there. Otherwise use a minimum of greatest degree. Deferral to another branch can put the table outside that branch's sample.
+
+| Input | Total inputs | Lists in range | At minimum | Tables | Earlier branch | Other high branch | Retained here |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 18/33 | 8,652 | 207,409 | 124,730 | 112,674 | 23 | 0 | 112,651 |
+| 18/34 | 160,573 | 1,404,967 | 19,747 | 18,537 | 190 | 0 | 18,347 |
+| 19/39 | 10,447 | 2,645,561 | 1,254,407 | 1,009,472 | 773 | 806,196 | 202,503 |
+| 19/40 | 172,534 | 13,454 | 105 | 92 | 1 | 91 | 0 |
+
+All four higher-score branches remain open. The masks allowed at 18/33 and 18/34 are 64 and 96. At 19/39 and 19/40 only 32 is allowed. All counts in this table precede the spoke test.
+
+On the retained tables, 292, 4 and 1,306 tables in the first three branches respectively admitted enlarged lists. There were 8,454, 40 and 61,449 enlarged lists. No actual list survived on any of these samples. The fourth filtered stream was empty.

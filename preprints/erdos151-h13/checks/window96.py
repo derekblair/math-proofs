@@ -4,7 +4,7 @@ import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from branch96 import BRANCHES
+from branch96 import BRANCHES, SCORE76
 from cut65 import FAMILY
 from seeds95 import JOBS, branches
 
@@ -33,7 +33,8 @@ def check():
         return set(pairs)
 
     first, last = new_list('through76'), new_list('above76')
-    assert first == early | {(18, 32), (19, 38)}
+    assert set(SCORE76) == {(18, 32), (19, 38)}
+    assert first == early | set(SCORE76)
     assert last == late - first == {(18, 33), (18, 34), (19, 39), (19, 40)}
     for d in range(8):
         for c in range(69):
