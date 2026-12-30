@@ -16,14 +16,14 @@ variable (g : GraphCode) {k : ℕ} (hk : 2 ≤ k)
 
 include hk in
 theorem tests_jobs : (tests (g,k)).map Subtype.val = jobs (k,g) := by
-  rw [tests,dif_pos hk,Batch.primeList_val,jobs,if_neg (Nat.not_lt.mpr hk),packet_eq g hk]
+  erw [tests,dite_eq_left hk,Batch.primeList_val,jobs,ite_eq_right (Nat.not_lt.mpr hk),packet_eq g hk]
 
 theorem test_bounds {q : PrimeQuery} (m : q ∈ tests (g,k)) :
     let p := q.val.1
     let D := primeBound (net g hk)
     D < p ∧ p ≤ ceiling k D ∧ divFour.param q = 2*(k^2+1) ∧
       fours.size q.val.2 < 2*((k^2+2)*p) := by
-  rw [tests,dif_pos hk] at m
+  rw [tests,dite_eq_left hk] at m
   have param := Batch.primeList_param m
   obtain ⟨i,_,rfl⟩ := List.mem_map.mp m
   let t := net g hk

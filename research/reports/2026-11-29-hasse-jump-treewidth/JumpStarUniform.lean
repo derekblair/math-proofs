@@ -17,7 +17,7 @@ theorem jobs_half (x : Input) (q : Batch.Tagged) (m : q ∈ jobs x) :
     2 * stars.param (send q).2 = fours.param q.2 := by
   by_cases h : x.1 < 2
   · simp [jobs,h] at m
-  · rw [jobs,if_neg h] at m
+  · rw [jobs,ite_eq_right h] at m
     exact request_half m
 
 theorem sharp_stars (M : CostModel) (P : Problem) (hP : SharpW1 M P) :

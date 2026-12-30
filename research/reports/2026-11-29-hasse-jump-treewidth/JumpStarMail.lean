@@ -23,6 +23,7 @@ theorem oracle_bitPT (M : CostModel) : BitPT M (oracle M).readBits := by
     else Batch.finish (fun x => Batch.parameters (packet x)) (z.1,z.2.map Batch.unbox)
   refine ⟨PT.branch (k.lt (PTS.const 2)) base.1 other.1,(base.2.add other.2).mono ?_⟩
   intro z
+  dsimp only
   cases decide (z.1.1 < 2)
   · exact Nat.le_add_left _ _
   · exact Nat.le_add_right _ _

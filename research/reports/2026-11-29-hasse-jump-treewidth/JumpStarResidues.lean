@@ -21,12 +21,12 @@ theorem primeJobs_val (x : Input) : (primeJobs x).map Subtype.val = jobs x := by
   by_cases h : x.1 < 2
   · simp [primeJobs,jobs,h]
   · have hk := Nat.le_of_not_gt h
-    rw [primeJobs,if_neg h]
+    rw [primeJobs,ite_eq_right h]
     exact tests_jobs x.2 hk
 
 theorem pts_primeJobs {M : CostModel} : PTS M primeJobs := by
   refine (pts_jobs (M := M)).recode fun x => ?_
-  rw [← primeJobs_val x,enc_list,enc_list,List.map_map] <;> rfl
+  rw [← primeJobs_val x,enc_list,enc_list,List.map_map]; rfl
 
 def unpack (z : PrimeQuery × ℕ) : Report :=
   (z.1.val.1,fours.size z.1.val.2 / 2,z.2)
