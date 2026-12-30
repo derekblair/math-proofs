@@ -15,8 +15,9 @@ run through halt remains open.
 division and probes 33, 34 and 35, adding **18,695,644,808,710,495** positions.
 The union covers **92,316,100,786,000,520** with **72,954 gaps**. These
 include 120 later sample interiors and 17 gaps in the final division.
-Probe 37 is next. The [combined audit](#combined-scope-on-bakkie)
-covers 469 modules. The [degree-six computation](#the-last-degree-six-job)
+Probe 37 is next. The [overlapping audits](#tranche-97-verification-totals)
+cover 475 modules, 369 built here and 106 with prior receipts.
+The [degree-six computation](#the-last-degree-six-job)
 proves one subtotal of 6,150,368,727 set bits. For one edge on
 three labels, the [first sufficient power of two](#three-label-threshold)
 is $2^{2472}$ for both machines.
@@ -836,6 +837,73 @@ TeX reported no errors or layout warnings.
 | --- | --- |
 | TeX | `639807f4f82405ab35a275b6de4c2333da52be3ffe7ca241c2a4ef90d2d8a0b3` |
 | PDF | `677db42fe3b1ac690409873cc3658e3839d259d222f65870118b4157dd7b1599` |
+
+### Tranche 97 verification totals
+
+The 469-module and three-label audits together cover **475** distinct
+modules. The six additions are `HasseEdgeController`, `HasseEdgeNodes`,
+`HasseEdgeReduction`, `HasseEdgeShared`, `HasseEdgeThree` and `HasseEdgeUnit`.
+The two sets of named requests have **3,282** distinct members. The
+dispatch and degree-six requests are subsets. Regenerating all four
+drivers from the final sources gave byte-identical files. Their logs
+passed the individual report and declaration-union checks again.
+
+Within those 475, **369** had successful fresh builds, including all
+66 changed or added report modules. This comprises 118 beyond the
+previous 357 and 251 rebuilt with byte-identical objects. The other
+106 are precisely the members of the previous 357 whose import tree,
+including its root, contains `HassePositiveSolver`. They used matching
+tranche 96 receipts. For 282 modules the entire import tree had fresh
+builds by the close of this check, including all 224 in the dispatch
+audit. Six further successful builds outside these audits are excluded.
+The expensive `HasseEdgeRoute` and `HasseEdgeDrainBounds` checks were
+still running at the cutoff. Neither is counted.
+
+| Sorted module names, one per line with final LF | SHA-256 |
+| --- | --- |
+| Union | `1a38ade00d98c4d70eb48909caef5867cdfa8693b67149958800ac5c2ac5a69f` |
+| Fresh in union | `bf2a1a4450e2f810572ee1106fc570477bd2e7468c496766bf7ae4168d65df96` |
+| Prior receipts only | `daa50ec331af569666fc9fd8ca434e0295556449341701f84046567ad667db0c` |
+
+The static plan passed for 896 report modules and three drivers,
+with 4,343 distinct axiom requests, including 1,769 public sample
+proofs. **The complete audit remains open.** The global driver has
+only the static check in this run. The complete one-edge bit total
+and continuous physical replay through halt remain open too.
+
+All **59** focused Python tests passed without skips. The 44 phase
+tests took 75.588 seconds and the other 15 took 13.897 seconds.
+The time-bound checker verified 94 size bindings and fields and
+50 polynomial differences. The shell syntax check passed. To repeat
+from the report directory with the three native binaries in `$work`,
+run the following in Bash.
+
+```bash
+set -euo pipefail
+ulimit -c 0
+export TMPDIR="$work" HASSE_DIV_EXE="$work/check_div_gap"
+export HASSE_ZERO_PAIRS_EXE="$work/check_zero_pairs"
+export HASSE_RESTORE_EXE="$work/check_zero_restore"
+python3 -B check_verify_phases.py -v InputTests.test_source_scope_and_membership \
+  ReceiptTests.test_{affine_grid_sums,div_bits,div_receipts} \
+  ReceiptTests.test_{edge_advance_prices,edge_advance_samples,edge_components} \
+  ReceiptTests.test_{edge_pivot_certificate,edge_tail_batches,edge_visit_batches} \
+  ReceiptTests.test_{final_cuts,final_order,final_probes} \
+  ReceiptTests.test_{final_reconciliation,gap_borders,geometric_initializer_and_clipping} \
+  ReceiptTests.test_{grid_increments,grid_valuation,large_edge_masks} \
+  ReceiptTests.test_{live_dispatch,live_div_gaps,native_prefix} \
+  ReceiptTests.test_{paired_executable,paired_production,paired_targets} \
+  ReceiptTests.test_{parallel_bit_counts,positive_certificate_sources,probe_advance} \
+  ReceiptTests.test_{probe_batches,probe_checkpoint,probe_cuts} \
+  ReceiptTests.test_{probe_inverse,probe_lean,probe_progression} \
+  ReceiptTests.test_{probe_resume,probe_schedule_cli,published_probe_counts} \
+  ReceiptTests.test_{resume_logs,resume_tapes,sample_two_restart} \
+  ReceiptTests.test_{short_solves,signed_clipped_valuations,slice_encoding} \
+  ReceiptTests.test_wrong_consistent_unit_clock
+python3 -B -m unittest -v test_clock_lean check_zero_pair_tests check_zero_finish_tests
+python3 -B check-time-bounds.py
+bash -n check.sh
+```
 
 ## Tranche 96 empty paired execution
 

@@ -224,9 +224,11 @@ also verifies the trace with arbitrary unused branch code.
 Native checks cover **92,316,100,786,000,520** distinct positions on empty input.
 The **72,954** [remaining gaps](#individual-coverage-in-tranche-97)
 include 120 later sample interiors and 17 gaps in the final division.
-The [new audit](../../../VERIFY-187.md#combined-scope-on-bakkie)
-covers 469 modules, including the [degree-six subtotal](#the-degree-six-job-in-batch-252)
-and the [initial zero words](#the-first-gap-outside-division).
+The [overlapping audits](../../../VERIFY-187.md#tranche-97-verification-totals)
+cover 475 modules, with 369 fresh builds and 106 earlier receipts.
+They include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
+[initial zero words](#the-first-gap-outside-division) and the
+[three-label budget](#literal-replay-budgets).
 The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
 was rebuilt on bakkie.
 
