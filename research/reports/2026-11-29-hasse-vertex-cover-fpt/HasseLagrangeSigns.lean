@@ -43,7 +43,6 @@ private theorem triangular_step (k : ℕ) :
     cases k with
     | zero => rfl
     | succ k =>
-      change (k+1+1)*((k+1+1)-1) = (k+1)*((k+1)-1) + 2*(k+1)
       rw [Nat.add_sub_cancel, Nat.add_sub_cancel]
       ring
   rw [grow]

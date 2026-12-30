@@ -573,6 +573,9 @@ import HasseDispatchExit
 import HasseDispatchGrid
 import HasseDispatchLocal
 import HasseDispatchPlacement
+import HasseDispatchFilter
+import HasseDispatchReconstruct
+import HasseDispatchEnds
 import HasseGapFrontier
 import HasseProbePrefix
 import HasseFinalCompletion
@@ -1139,6 +1142,9 @@ open Lean
     `HasseDispatchGrid,
     `HasseDispatchLocal,
     `HasseDispatchPlacement,
+    `HasseDispatchFilter,
+    `HasseDispatchReconstruct,
+    `HasseDispatchEnds,
     `HasseGapFrontier,
     `HasseProbePrefix,
     `HasseFinalCompletion,
@@ -5696,3 +5702,8 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.entry_eq
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.return_eq
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.evaluation_trace
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.grid_run
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.unit_value
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.reconstruct
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.header
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.readout
