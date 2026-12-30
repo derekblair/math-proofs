@@ -890,7 +890,7 @@ theorem augTicks_le (W : ℕ) {M c : ℕ} {P : ℕ → ℕ → ℤ} {ps qs : Lis
     augTicks M W P qs ps k ≤ augCost ps.length M c W := by
   have hb := selected_build_le W hp (extra_row_lt hq hk)
   rw [List.length_cons,List.length_reverse,hl] at hb
-  have hc := checkTicks_le (Det.detTicks_le W (Nat.succ_pos ps.length))
+  have hc := checkTicks_le (Det.detTicks_le W (show 0 < ps.length + 1 from Nat.succ_pos _))
     (Matrix.of fun i j : Fin (ps.length+1) => augSub P qs ps k i j).det
   simp only [augTicks,augCost]
   omega

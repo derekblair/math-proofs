@@ -87,7 +87,7 @@ theorem guard_mark_runs {R P A T : K} (h : [R,P,A,T].Nodup) (b : Bool) {s : Stor
       (by simp [*]) (by simp [*])), le_rfl⟩
   | false =>
     have e : execute (popCode R) s = (some false,s[R ↦ rest]) := by simp [popCode,execute,hR]
-    refine ⟨(Runs.no e Runs.nop).congr ?_ rfl, by simp [markTicks] <;> omega⟩
+    refine ⟨(Runs.no e Runs.nop).congr ?_ rfl, by simp [markTicks]⟩
     funext k
     simp only [Function.update_apply]
     split_ifs <;> simp_all
@@ -548,7 +548,7 @@ theorem labelStep_runs (hr : Function.Injective r) {I : Input} {w : List ℕ}
     funext k
     chain_at k [r .vertex,r .census,r .num,r .low,r .back,r .eq,r .pos,r .word',r .word]
   · simp only [labelTicks,length_unary,Nat.zero_add,e1,e2,e3]
-    <;> omega
+    omega
   · have ht' : digitType I w v < types (Exec.core I).length := ht
     have c1 : (w.reverse.map fun a => 2*a+4).sum ≤ w.reverse.length * (2*(Exec.core I).length+4) :=
       sum_map_le (fun a ha => by have := hw a (List.mem_reverse.mp ha); omega)
@@ -768,7 +768,7 @@ def visitTicks (I : Input) (w : List ℕ) (j : ℕ) :=
 def censusTicks (I : Input) (w : List ℕ) :=
   let m := (Exec.core I).length
   initCost m (types m) + ((2*I.n+2) +
-    (((∑ j ∈ Finset.range I.n, visitTicks I w j + 1) + 1) + (I.n+1)))
+    (((∑ j ∈ Finset.range I.n, (visitTicks I w j + 1)) + 1) + (I.n+1)))
 
 /-- The census flow leaves on `census` the number of vertices of each type relative
 to the order that the word names, which `census_tally` identifies with the
