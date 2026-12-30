@@ -55,6 +55,133 @@ The independent integer audit again passed 3,212 filtered lists on
 The comparison is with accepting histories. Translating histories
 to graph counts and bounding the whole machine remain separate.
 
+### Postorder evaluation and collection
+
+**Verified through [URMPostorderFiles](research/reports/2026-11-29-general-urm-treewidth/URMPostorderFiles.lean)
+at `d5dd4d1406335c7d6570a349546d8b33f174a99c`.** This includes the
+four declarations above. The wider formalization remains **PARTIAL**.
+
+* The fresh build exposed additional proof failures. `e9fd9c2f3`
+  counted the pin domains using explicit finite sums in `URMSize`
+  and reused those lemmas in `URMVisits`. `8cc5ee813` closed the
+  join case of `schedule_edges` by reduction after summing the
+  disjoint edge sets. `856aa9fd2` specialized enumeration length
+  to the dependent introduction list in `URMHistorySize`.
+* The new [postorder proofs](lean/docs/general-urm-treewidth.md)
+  in `c1df7c613`, `8c188f8e3` and `d08ed48d6` establish the
+  minimum number of whole frames for depth-first orders that
+  compute each child once, restore the logical join order and
+  recover the ordinary table. The scheduled run charges exactly
+  $4DF$ units on the completed stack through the root read.
+* `d7e946807` and `d5dd4d140` add the raw file and a reusable
+  accumulator frame. On a supplied valid nice decomposition
+  with $D$ nodes and the stated weight bound, let $A$ bound raw
+  rows per node, $P$ be the row width and $F$ the table width.
+  The three files use at most $AP+(2+\lfloor\log_2D\rfloor)F$
+  cells together and $4D(AP+(A+2)F)$ transfer units. The model
+  charges two units per bit moved. It needs no initialization of
+  unused capacity. The proof covers zero emissions, an empty
+  table, signed cancellation and a zero total edge weight.
+
+`solve_matching` also passed. Under its input hypotheses a present
+answer is attained by a matching with the prescribed masks.
+The full comparison with graph counts is outside this build.
+The packing maps come from finite cardinality and inversion on
+valid frames. The bounds exclude their implementation costs,
+script generation, local computations and storage for decoded
+values. This evaluation order is separate from the fixed-order
+producer. Full solver bit-time and global peak storage remain open.
+
+### Build evidence and scope
+
+On bakkie the serial build continued in the same initially empty
+output directory. For each local source the driver included the
+recursive digests of its direct local imports, in source order,
+in a SHA-256 digest. It recorded a successful result only after
+exit 0 and a check that the source had stayed unchanged. Failed
+or changed modules were retried before continuing. Two attempts
+ended with status 143 while processing `URMSchedule` and the
+canonical `DP`. Neither interruption supplied a successful result
+for the interrupted module.
+
+The final target exited 0 with **76 local modules** (65 dossier
+and 11 canonical). The recursive source digest was
+`fcc70688d97aea0b407e8ed314abc3f63fd53a04c2ccdfc593ccd8f5813d687c`.
+Each source and dependency digest matched the committed version.
+All 76 sources passed the whole-word scan for `sorry`, `sorryAx`,
+`admit`, `native_decide` and `axiom`. The final log contains 62
+warnings, including deprecations and linter suggestions, and no
+errors. The following are excerpts from the successful logs.
+
+```text
+'URMForestLift.Reduction.Summary.Bits.Program.Post.scheduled_files' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+PASS URMPostorderFiles 76 Wed Dec 30 01:18:32 2026
+Matched 415 queries from 65 dossier modules through URMPostorderFiles. Check build exit and kernel replay separately.
+PASS 76 modules, 2809 constants including 35 unsafe/partial skipped
+PASS 2809 declarations across 76 local modules
+```
+
+Both independent Lean checks exited 0. The first used
+`Lean.Kernel.Environment.replay` on the local objects in dependency
+order over the imported Mathlib and Lean utilities. The kernel
+replay API skips unsafe and partial constants. The second imported
+the final target and ran `Lean.collectAxioms` on every declaration
+from the 76 modules, including the skipped constants. All results
+were subsets of `propext`, `Classical.choice` and `Quot.sound`.
+
+Every compilation and audit used `-M49152 --trust=0`. During
+replay setup, Lean's `findSysroot` made a separate
+`lean --print-prefix` query without the memory flag. It returned
+the 4.37.1 library path and the helper stopped on an incompatible
+header before replaying any object. The successful helper read
+the explicit 4.35.0 sysroot. The auxiliary import checker needed
+explicit natural-number counter types before it ran.
+
+Local evidence is in
+`/home/derekblair/projects/math/scratch/math-formalize78-197.iVCL1WyQ`
+on bakkie. `program.log` and `inc1.log` through `inc10.log` retain
+the attempts. `checked.log` assembles the successful blocks for
+the final sources with their original log names. The checker
+passed both `--program` and `--through URMPostorderFiles` on it.
+
+| File | SHA-256 |
+|---|---|
+| `checked.log` | `51a03c2f8ba15d5eadd1c8330f58bdadf514fd658710b94ad7f8c41cab9595c5` |
+| `kernel.log` | `605f3dfdf92d87b3e69e654201a73570cf72a8cd6ad40f5171acc3989dafccf2` |
+| `imported.log` | `6378f812c675faf929e5f6f4e193649698a656395e6f86d9d85ba7cb27bfd866` |
+| `order-extra.audit` | `57a8475b615d782bea98d8783d3b9e50913f7f70830f60666a1a2c8331e246dc` |
+
+### Finite checks and paper
+
+The [order audit](research/reports/2026-11-29-general-urm-treewidth/urm-table-order-audit.py)
+compared 9,306 orders of 1,374 shapes through ten nodes. The rule
+attained the minimum for each shape. On the separate right comb
+the peak fell from 193 to two frames. Across 5,502 synthetic
+three-file runs the audit checked 241,008 partial updates at
+53,614 nodes, including 8,240 empty inputs and 23,813 reductions
+with previously saved tables. Using 28-bit singleton codes and
+84-bit table codes, it recorded 144,000,192 transfer units.
+The slot, code and transition audits also passed on 5,254 tables,
+12,447 raw codes and 729 probes respectively.
+
+The [driver](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+passed shell syntax and static coverage checks for 1,386 dossier
+modules, 1,959 local imports and 110 Python entries. The log
+checker self-test counted 5,202 queries, accepted eight fixtures
+and rejected 110. The full dossier driver was **not run**.
+Declarations beyond the 76-module build remain **UNVERIFIED**
+by this tranche.
+
+The [TeX](preprints/general-urm-treewidth/paper.tex) and
+[112-page PDF](preprints/general-urm-treewidth/paper.pdf) at
+`e5345b945` include the bounds on pages 29–30 and the finite checks.
+Offline Tectonic completed with host Fontconfig warnings. The TeX
+log had no missing characters, undefined references or box warnings.
+`qpdf --check` found no syntax or stream encoding errors. PDF SHA-256
+`acfce04f6cbe7e0b92f3007487ee8655351af634c708500012f2be6384bbe6f3`.
+
 ## Successor from e689173dc494 (math-formalize78-197)
 
 **PARTIAL. Lean UNVERIFIED.** The four reported Program dependencies
