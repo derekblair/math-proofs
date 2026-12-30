@@ -47,7 +47,7 @@ theorem resolve_locate (u : State b) (h : Good u) : resolve (locate u) = u := by
   rcases u with ⟨n,m,s⟩
   have test : passes s = true := (passes_iff s).mpr h.1
   have eq : canonical s = s := h.2.2.2
-  rw [resolve,locate,dif_pos ⟨h.2.1,h.2.2.1⟩,read_pack,sanitize]
+  rw [resolve,locate,dite_eq_left ⟨h.2.1,h.2.2.1⟩,read_pack,sanitize]
   simp only [test,ite_true,key,eq]
 
 def directory (b : ℕ) : Book b :=

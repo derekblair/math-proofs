@@ -54,8 +54,10 @@ def unpack (p : Fields b) : Option (Candidates b) :=
 
 theorem unpack_fields (c : Candidates b) : unpack (fields c) = some c := by
   rcases c with ⟨i,j,x⟩
-  simp only [unpack,fields,Fin.val_castLE,dite_eq_left (rowRank b i.val j.val x).isLt,
-    Fin.eta,Equiv.symm_apply_apply]
+  rw [unpack]
+  split
+  · exact congrArg (fun y => some (⟨i,j,y⟩ : Candidates b)) ((rowRank b i.val j.val).symm_apply_apply x)
+  next h => exact (h (rowRank b i.val j.val x).isLt).elim
 
 def packCandidate (c : Candidates b) : Address b :=
   BitVec.ofFin (Fin.castLE (fieldCount_le b) (fieldRank b (fields c)))
@@ -68,7 +70,7 @@ def readCandidate (a : Address b) : Option (Candidates b) :=
 theorem read_pack (c : Candidates b) : readCandidate (packCandidate c) = some c := by
   change (if h : (fieldRank b (fields c)).val < fieldCount b then
     unpack ((fieldRank b).symm ⟨(fieldRank b (fields c)).val,h⟩) else none) = _
-  rw [dif_pos (fieldRank b (fields c)).isLt]
+  rw [dite_eq_left (fieldRank b (fields c)).isLt]
   simp only [Fin.eta,Equiv.symm_apply_apply,unpack_fields]
 
 theorem pack_injective : Function.Injective (@packCandidate b) :=
