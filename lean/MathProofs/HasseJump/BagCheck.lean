@@ -23,10 +23,11 @@ variable [DecidableEq V]
 
 def homeBit (x : V) (p : Path) : Bool :=
   decide (x ∈ T.look p ∧ ∀ q ∈ T.paths, x ∈ T.look q →
-    p <+: q ∧ ∀ i ∈ List.range (q.length+1), p <+: q.take i → x ∈ T.look (q.take i))
+    p.isPrefixOf q = true ∧ (List.range (q.length+1)).all (fun i =>
+      decide (p.isPrefixOf (q.take i) = true → x ∈ T.look (q.take i))) = true)
 
 theorem homeBit_iff (x : V) (p : Path) : homeBit T x p = true ↔ Home T x p := by
-  rw [homeBit,decide_eq_true_eq]
+  simp only [homeBit,decide_eq_true_eq,List.all_eq_true,List.isPrefixOf_iff_prefix]
   constructor
   · rintro ⟨here,all⟩
     refine ⟨here,fun q hq => (all q (path_of_mem hq) hq).1,?_⟩

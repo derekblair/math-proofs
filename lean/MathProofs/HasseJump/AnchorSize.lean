@@ -85,13 +85,13 @@ theorem prefix_size (w : Request) (big : w.2.2.1 + 1 + mass w.2.2.2 ≤ w.2.1) (
   induction n with
   | zero =>
     have := beta_le_mass w.2.2.2 0
-    rw [sum_next,padding w 0,decide_eq_true rfl,Bool.cond_true]
+    rw [sum_next,padding,decide_eq_true rfl,Bool.cond_true]
     simp only [Nat.zero_add,one_mul,List.range_zero,List.map_nil,List.sum_nil]
     omega
   | succ n ih =>
     have := beta_le_mass w.2.2.2 (n+1)
     have mono := beta_mono w.2.2.2 (Nat.le_succ n)
-    rw [sum_next,padding w (n+1),decide_eq_false (Nat.succ_ne_zero n),Bool.cond_false,
+    rw [sum_next,padding,decide_eq_false (Nat.succ_ne_zero n),Bool.cond_false,
       Nat.add_sub_cancel,Nat.add_mul,one_mul]
     omega
 

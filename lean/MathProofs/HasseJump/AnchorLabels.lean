@@ -49,7 +49,7 @@ theorem fiber_size (a : Fin K ⊕ E) :
   | inl i =>
     exact (dummy_count (F.request r p T) i).trans (F.padding_at r p T i)
   | inr e =>
-    have h : K + (r e).val < cutoff (F.data r p T) := (F.index r p T (.inr e)).isLt
+    have h : K + (r e).val < cutoff (expand (F.request r p T)) := (F.index r p T (.inr e)).isLt
     change (((expand (F.request r p T)).2.2).filter
       fun v => decide (v = K + (r e).val)).length = F.d e - 1
     rw [owner_frequency,ite_eq_left h,amount,show (F.request r p T).1 = K from rfl,

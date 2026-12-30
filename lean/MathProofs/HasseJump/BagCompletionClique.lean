@@ -26,7 +26,7 @@ theorem lowest (h : Valid H r k) (cl : CliqueOn H B) (ne : B.Nonempty) :
     · subst v
       exact h.1 u
     exact (h.2.2.2.2.1 u v e).resolve_right fun vu =>
-      (lo v mv).not_gt (below_strict H r h vu same.symm)
+      (lo v mv).not_gt (below_strict H r h vu (Ne.symm same))
   exact (Frontier.mem _ _ _ _).mpr ⟨up,.inr ⟨u,h.1 u,.inl e⟩⟩
 
 theorem clique_size (h : Valid H r k) (cl : CliqueOn H B) : B.card ≤ k+1 := by

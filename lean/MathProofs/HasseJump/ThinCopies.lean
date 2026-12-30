@@ -49,26 +49,18 @@ theorem copies_ok (w : Fin g → ℕ) (small : ∀ i, assign w i ≤ a) :
   simp only [List.mem_product,List.mem_range] at mem
   let b : Fin g := ⟨j,mem.1⟩
   let d : Fin 3 := ⟨c,mem.2.1⟩
-  have jb : b.val = j := rfl
-  have cd : d.val = c := rfl
+  change ∃ i : Fin (3*g), (row a (link b.val d.val u)).getD (assign w i) 0 = i.val + 1
+  have rem (e : Fin 3) : (3*w b + e.val) % 3 = e.val := by omega
+  have quo (e : Fin 3) : (3*w b + e.val) / 3 = w b := by omega
   by_cases h : w b = u
   · refine ⟨col b d,?_⟩
-    rw [lookup _ (small _),assign_col,link,Bool.cond_eq_ite,if_pos]
-    · rw [route,col]
-      omega
-    · rw [Bool.or_eq_true]
-      right
-      rw [Bool.and_eq_true,decide_eq_true_eq,decide_eq_true_eq]
-      constructor <;> omega
+    rw [lookup _ (small _),assign_col,link,rem d,quo d,Bool.cond_eq_ite,ite_eq_left]
+    · exact congrArg (fun r => 3*b.val + r + 1) (rem d)
+    · simp [h]
   · refine ⟨col b 0,?_⟩
-    have zero : (0 : Fin 3).val = 0 := rfl
-    rw [lookup _ (small _),assign_col,link,Bool.cond_eq_ite,if_pos]
-    · rw [route,col]
-      omega
-    · rw [Bool.or_eq_true]
-      left
-      rw [Bool.and_eq_true,decide_eq_true_eq,Bool.not_eq_true',decide_eq_false_iff_not]
-      constructor <;> omega
+    rw [lookup _ (small _),assign_col,link,rem 0,quo 0,Bool.cond_eq_ite,ite_eq_left]
+    · exact congrArg (fun r => 3*b.val + r + 1) (rem 0)
+    · simp [h]
 
 /-- Only the implication with u equal to the first copy's actual
 value is needed to read back any of the three copies. -/
