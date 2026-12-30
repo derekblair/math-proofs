@@ -1685,6 +1685,12 @@ import MathProofs.DyadicRank.StoredHeadSchedule
 import MathProofs.DyadicRank.StoredHeadControl
 import MathProofs.DyadicRank.StoredHeadGeneration
 import MathProofs.DyadicRank.StoredHeadDelivery
+import MathProofs.DyadicRank.StoredHitEmit
+import MathProofs.DyadicRank.StoredHitPack
+import MathProofs.DyadicRank.StoredHitRead
+import MathProofs.DyadicRank.StoredHitColumn
+import MathProofs.DyadicRank.StoredHitPrice
+import MathProofs.DyadicRank.StoredHitSweep
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
