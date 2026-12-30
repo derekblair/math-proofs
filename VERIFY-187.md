@@ -534,6 +534,26 @@ jobs 11 and 13 gave identical streams. The 966 sample gaps include
 | Two terms, 52,186,960,112,477,777 positions, 6,773 gaps | `a3e024f89b9faff47467c4c8fe6ecc1e0e0491d7dde7db8cab18784e6202a763` |
 | First halt, 57,312,381,455,789,729 positions, 72,968 gaps | `9f627701dff37840e06cb6d0d19246730db8ffacd3504d23d1f8fb49de948dcc` |
 
+The independent reconstruction also recovered the two job 14
+streams byte for byte.
+
+### Probe 19
+
+Job 14 is the comparison in sample 4. The 56 slices span
+$[104929995013692079207300201679809,104929995013692081362285877546432)$.
+The native check ran for 543.095 seconds and returned zero.
+The 263,059,774,880 page pairs, 168 additional vector pairs and
+6,655 additional bit pairs account for 2,154,985,675,866,623 positions.
+Reloading the stream at job 14 or at job 11 gave identical bytes.
+All four probes in sample 4 now have native checks. Its 12 padding
+gaps and five gaps between windows remain.
+
+| Stream | SHA-256 |
+| --- | --- |
+| Probe 19 log | `a1fd3ff1005a25266973461a8019d8e6fd75a9ec1fbbf4e49c37f233ae55d36e` |
+| Two terms, 54,341,945,788,344,400 positions, 6,772 gaps | `43677c3e1f31eadf70502a44b373b1741a24e72787256340887bfe29e9cfaa9b` |
+| First halt, 59,467,367,131,656,352 positions, 72,967 gaps | `972337f84288f45fe2096cb7076669953f74beac655380d555873f7238269c1e` |
+
 ## Tranche 94 sample 2 divisions
 
 The initial nibbles work was **PARTIAL, UNVERIFIED**. The PR and branch
