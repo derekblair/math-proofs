@@ -1,13 +1,15 @@
 # Verification of PR #187
 
-**Tranche 96 is PARTIAL.** The [empty-input proof](#tranche-96-empty-paired-execution)
-joins the header, compiled grid, sample calls, reconstruction and
+**Machine theorem VERIFIED in Lean. Physical replay PARTIAL.**
+The [tranche 96 builds](#all-input-machine-checks) verify the original
+fixed-parameter counting target. Two fixed binary-stack TM2 machines
+return the exact binary count within $C(k)(L+1)^4$ transitions.
+Exponent four is sharp for both machines. The [empty-input proof](#tranche-96-empty-paired-execution)
+joins the header, compiled grid, all 49 calls, reconstruction and
 readout. The original paired controller first halts after
 54,806,021,878,359,603,266,699,481,585,837,885 transitions with one
-on the output stack and everything else empty. The [scoped checks](#scoped-lean-checks)
-distinguish the trace for an arbitrary unused branch from its
-specialization to the paired definitions. Continuous physical replay
-through halt and the full machine proof remain open.
+on the output stack and everything else empty. A continuous physical
+run through halt remains open.
 
 [Native checks](#tranche-96-native-probes) added 9,435,392,563,756,344
 positions. The cumulative count is **73,620,455,977,290,025** with **72,958
@@ -17,8 +19,7 @@ in the final division. Probe 33 is next.
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
 return code 0, 207 axiom dependency lines, zero errors and zero
-`sorryAx`. This receipt precedes tranches 89 through 96. The headline
-theorem and [one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
+`sorryAx`. This receipt precedes tranches 89 through 96. The [exact one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
 still lack a full verification receipt. The [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
 and [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) were updated
 and [rebuilt twice](#tranche-96-manuscript) on bakkie. Earlier status statements concern
@@ -29,7 +30,7 @@ encoded input, [algebraic bounds](#what-the-bounds-measure), the [controller](#t
 [interpolation](#pairs-the-lagrange-stage-and-the-evaluation-stage) and
 [recursive bank construction given a continuation](#tranche-24-verification).
 The later [paired entry program](#tranche-29-paired-entry-program) and
-[frame trace](#tranche-30-binary-machine-bound) propose the missing continuation.
+[frame trace](#tranche-30-binary-machine-bound) supply the continuation verified in tranche 96.
 The [tranche 28 receipt](#scope-of-the-previous-receipt) covers a subset.
 The earlier sections describe the costs and open obligations at those
 revisions. The [tranche 35 clocks](#tranche-35-full-core-dispatch-and-clocks) remain Python predictions.
@@ -42,7 +43,7 @@ This pass started at the PR head `b92c07c14eadf6fdfa02a8de2989ed8658594818`, the
 
 The original proposition `HasseVertexCoverFPT.HasseCoverCountingFPT` asks for a single Mathlib TM2 machine, a primitive-recursive multiplier and one absolute natural exponent. The input is unary size, a false delimiter and the row-major comparison matrix. [HasseFiniteTarget](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseFiniteTarget.lean) proves that the length is $L=n+1+n^2$, so polynomial dependence on $L+1$ and on $n+1$ are equivalent up to the absolute exponent. Output uses `Nat.digits 2` in little-endian order. The initial and final stacks and state are those in Mathlib's `initList` and `haltList`.
 
-The pinned `FinTM2.Γk₀Fin` field requires finiteness only for the input alphabet. The stronger `FiniteAlphabetFPT` explicitly asks for finite alphabets on **all** stacks. Its implication to the untouched original target is proved. Both propositions now have [candidate proofs](#tranche-32-transition-bounds) awaiting verification. This extra condition records the intended implementation discipline. In particular, the finite control and finite collection of push instructions already limit which symbols can be pushed.
+The pinned `FinTM2.Γk₀Fin` field requires finiteness only for the input alphabet. The stronger `FiniteAlphabetFPT` explicitly asks for finite alphabets on **all** stacks. Its implication to the untouched original target is proved. Both propositions passed the [tranche 96 type checks](#all-input-machine-checks). This extra condition records the intended implementation discipline. In particular, the finite control and finite collection of push instructions already limit which symbols can be pushed.
 
 ## Exact count
 
@@ -400,7 +401,7 @@ Tranche 16 supplies the empty branch of the single-point solver on the shared ba
 
 The following reductions describe the obligations at the earlier checkpoints.
 [Tranche 30](#tranche-30-binary-machine-bound) supplies candidate witnesses.
-The open question is whether the complete proofs check.
+Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 
 [HasseBitAddress](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseBitAddress.lean) proves `headline_of_computes`. A sufficient remaining witness is a **single** choice of finite stack and label types, entry label and program body, together with `Nat.Primrec f` and `Stack.Computes entry p f d` for one absolute $d$. For every valid input and every cover bound $k$, the body must run from the separated unary size and comparison table to the trim label with only a big-endian word left. Its value must be the count. The body transitions plus that word's length must be at most $f(k)(L+1)^d$.
 
@@ -412,11 +413,11 @@ The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also 
 
 ## Tranche 96 empty paired execution
 
-**PARTIAL.** On bakkie the fetched draft head matched the clean
+On bakkie the fetched draft head matched the clean
 checkout at `2620d639cffedfe730d84c374e8012556c75e0ac`. Both hosted
-checks were queued. The new results concern the original paired
-controller and the single input `[false]` encoding the empty poset.
-The all-input time theorem and the one-edge clocks remain **UNVERIFIED**.
+checks were queued. The following exact execution concerns the original
+paired controller and the single input `[false]` encoding the empty
+poset. The [all-input bounds](#all-input-machine-checks) were verified separately.
 
 ### What the trace proves
 
@@ -507,7 +508,7 @@ does not verify the omitted proofs or the complete production imports.
 | --- | --- |
 | Scoped Lean driver | `668ef03e7b9ec31c1d125d44165522e6ec7e9cb2f657435dec799b021dc06c0c` |
 | Scoped Lean output | `f2ed52b04807ab4177c0ec7f0c12c1d7a4b654930706766df8a1f67d26c7142c` |
-| Paired executable driver | `7f148a1af343ceec9adaaea7ed93577c746fde7c08a8580ebcf46886c0802cee` |
+| Paired executable driver | `2402c58c63593c93e156de9df250b165302b403e281ffd0473ef3ccaf25fa877` |
 | Paired executable output | `c79d94d1cd4d00fcc12e76ac9ea4d19d83f7db19108ed679a5da19bf8df9317d` |
 
 To reproduce, run `python3 -B check_probe_lean.py --order` in the
@@ -517,6 +518,81 @@ each driver script with `--driver`, compile the generated file and
 pass its Lean output to the same script with `--check LOG`. The
 digests above use Lean output alone, without shell commands or exit
 status lines. The native log check is separate.
+
+### All-input machine checks
+
+**VERIFIED on bakkie.** The source at `c5de0ceae5f64b3755c068f9c63797cc5447a44d`
+passes the following three overlapping Lean checks. They use 333
+distinct report modules. Including the [probe check](#scoped-lean-checks)
+gives 357. The executable-only test is no longer needed to establish
+the connection to the production definitions.
+
+* **Headline.** The existing five-root driver in
+  [check-machine.py](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
+  checked 12 types. They cover `countingFPT`, `finiteCountingFPT`,
+  `countingTime_four`, `pairedCountingTime`, `adaptiveCountingTime`,
+  `adaptiveCountingFPT`, both raw machine bounds and both primitive
+  recursion proofs, `commonTime` and `commonCountingFPT`.
+  For either [fixed machine](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCommonTime.lean)
+  every stack alphabet is equivalent to `Bool`. On every valid input
+  of length $L=n^2+n+1$, the output agrees with `Exec.countBits`
+  within $2\,\mathrm{adaptiveFactor}(k)(L+1)^4$ transitions for
+  **every** upper bound $k$ on the Hasse vertex-cover number.
+  No parameter, cover or proof is supplied to the machine.
+* **Production.** Importing [HasseDispatchPaired](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchPaired.lean)
+  brings in the actual positive solver, framed controller and
+  interpolation site. `pairedTrace` and `adaptiveTrace` give runs
+  for every input. The exact halt clock and continuous observer in
+  `EmptyPaired` concern the empty input. The dispatch bounds also
+  cover the empty-core and full-core shortcuts.
+* **Degree.** [The clock comparison](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProperClock.lean)
+  gives the exact extra $q(3h+5)$ transitions for $0<h<n$, where
+  $q$ counts compatible core orders. [The degree proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseMachineDegree.lean)
+  gives `MachineTime M d ↔ 4 ≤ d` for each of the two machines.
+  The obstruction already occurs at $k=1$ on one edge with isolated
+  labels. It uses a lower bound, independent of the still unchecked
+  exact bit totals for that family. Other counting algorithms may
+  have smaller exponents.
+
+The build exposed problems in previously written modules. In particular
+we kept the per-offset and per-slot charges inside their finite sums,
+supplied the missing dot-input import, made the shift index depend only
+on its counter bound and proved the operand degree by composing cost
+certificates before substituting the concrete time functions.
+The size checker now reads the value of the certificate carrying
+that degree proof. The original target statement is unchanged.
+
+| Check | Modules | Stored entries | Declarations | Theorems | Named axiom reports | Eligible for replay | Recursive companions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Headline | 265 | 12,268 | 12,251 | 7,482 | 12 | 12,197 | 54 |
+| Production | 322 | 13,783 | 13,763 | 8,480 | 742 | 13,688 | 75 |
+| Degree | 283 | 12,641 | 12,623 | 7,714 | 685 | 12,562 | 61 |
+
+All three used the serial build and flags above. Each module has a
+fresh successful compiler log matching its source digest, with zero
+occurrences of `sorry`, `admit` or `native_decide` in the checked
+sources. Each driver compiled with zero errors or warnings. Its
+combined axiom union was exactly `propext`, `Classical.choice` and
+`Quot.sound`. The last two drivers also requested `#print axioms`
+for every public named sample theorem in their respective imports.
+The counts of replay-eligible declarations do not indicate a separate
+`leanchecker` run. The remaining report modules and the full simulation
+suites were outside this check.
+
+| Check | SHA-256 of generated source | SHA-256 of compiler output |
+| --- | --- | --- |
+| Headline | `d42bfee1cb763fb89b957609e51f9e68205b16dab20416fbd66ea3c330dc9108` | `e6a1fa65ff4e5ae9e94d3e80328dac3f9494cfbe58a634e964c551516279ae56` |
+| Production | `4ec209b72bebc74c6adf94f8873bffd6040d610280cbc4e73480406e391ca39a` | `8a921e2c25d05d5dc5aecd9e2d7999f7b5e5eca25b4c58f872c9830bd9cca1d8` |
+| Degree | `29a99a3ab48e337ff9957ce936a55c0fe5d5b1f4062a47ab445df0e3fa8b9b1a` | `48ffd49b9de8fe4868557d4f7e29bdb79160b212e53783b16c4cd47e39bb3c45` |
+
+To reproduce with [check_paired_executable.py](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_paired_executable.py)
+at `aa98a079f` or later, select `--headline`, `--production` or
+`--degree`. Use the same selection with `--order` to list the sources,
+`--driver` to emit the audit and `--check LOG` to validate the raw
+compiler output. Build the sources in the listed order into a fresh
+object directory, reusing shared dependencies across selections.
+Use the pinned dependencies and `-M49152 -j2 --trust=0 -DwarningAsError=true`
+for every Lean invocation, including the generated drivers.
 
 ### Tranche 96 native probes
 
@@ -685,7 +761,8 @@ probes 25, 26, 27, 29, 30 and 31. Only completed native jobs with
 matching logs and both reconstructed stopping points contribute to
 the totals above. The first gap still starts at 10,774,942,793,723,948.
 
-The 25 focused tests passed, including rejection of missing and
+The 27 focused tests passed, including the production, headline and
+degree driver checks and rejection of missing and
 duplicate declarations in the executable selection, missing axiom
 reports, unapproved axioms and mismatched return rows. The shell
 syntax check and the size audit passed for 94 bindings and fields
@@ -697,8 +774,9 @@ These inventory totals include modules outside the Lean build.
 
 The [TeX](preprints/hasse-vertex-cover-fpt/paper.tex) and
 [four-page PDF](preprints/hasse-vertex-cover-fpt/paper.pdf)
-give the exact empty-input halt clock and distinguish the proof
-from the physical observations. Two clean cached Tectonic 0.17.0
+give the common quartic bound, its sharpness for the two machines,
+the exact surcharge on proper cores and the empty-input halt clock.
+They distinguish the formal proof from the physical observations. Two clean cached Tectonic 0.17.0
 builds with `SOURCE_DATE_EPOCH=1797292800` and
 `--only-cached --untrusted` produced identical PDFs. Fontconfig
 warned about host family rules. TeX reported no errors or layout
@@ -707,8 +785,8 @@ the extracted text and inspected the rendered last page.
 
 | File | SHA-256 |
 | --- | --- |
-| TeX | `5f91d4f447b8a2abd237dd715acfe703f9f3dc2050ea0ac8ec7e85cf1bbf7605` |
-| PDF | `819aad87501e26d3322a1c321cea4ddc4d4aef08cc0b32b9fb7e8c2925100798` |
+| TeX | `aeb8649dd0fc6e6d59b4d8df92160103f0b513f6bf0b1150e3955a9391b77e5f` |
+| PDF | `a9af4821b54fd3dfc537fe7fd37a8050783fce91c36cf92d17157e05291d7990` |
 
 ## Tranche 95 live division dispatch
 

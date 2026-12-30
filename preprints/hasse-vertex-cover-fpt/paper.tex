@@ -228,17 +228,16 @@ all denominators still gives an unreduced sum of at most $C(k)x^3$ bits.
 Factorials and the final sum fit this bound. Schoolbook arithmetic and
 sequential record scans therefore suffice for fixed-parameter bit time.
 
-\boxnote{{\bf Formal scope.} Lean checks the count and algebraic bounds.
-The general stack bound $C(k)(L+1)^4$, $L=n^2+n+1$, remains
-{\bf PARTIAL, UNVERIFIED}. On antichains the predicted leading
-terms are $20(8\cdot66283^3)^2n^8$ and $2n^5$ for the original and
-adaptive machines. For $0<h<n$ the adaptive tests add $3h+5$ per
-accepted tuple. On empty input Lean proves the original paired
-program returns one after exactly
-$54\,806\,021\,878\,359\,603\,266\,699\,481\,585\,837\,885$
-steps. The trace from header to halt covers all 49 calls and locates
-every probe configuration at its unique clock. A physical run of
-every step remains open. Individual checks cover 73,620,455,977,290,025 positions,
-some from calculated states with shared control. Grouped replay
-preserves word order across 72,958 gaps, 17 in the final division.}
+\boxnote{{\bf Formal scope.} Lean verifies two fixed binary-stack TM2
+machines. Both return the exact count within $C(k)(L+1)^4$ transitions
+for $L=n^2+n+1$. For these machines one edge
+with isolated labels already forces exponent four. The adaptive
+machine skips interpolation for $h=0$ or $h=n$ and pays $3h+5$ extra
+steps per accepted tuple for $0<h<n$.
+On empty input Lean proves that the original paired machine returns one
+after $54\,806\,021\,878\,359\,603\,266\,699\,481\,585\,837\,885$
+steps. The proof covers all 49 calls and fixes every probe clock.
+Physical checks cover 73,620,455,977,290,025 positions, some from
+calculated states with shared control. Grouped replay preserves word
+order across 72,958 gaps, 17 in the final division.}
 \end{document}
