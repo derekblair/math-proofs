@@ -2836,6 +2836,42 @@ consecutive questions, including 1,666 negative replies. These
 are calls before the easy tests. The residual decision algorithm
 is still required for unrestricted simultaneous recovery.
 
+\paragraph{Two answers with the same numerical data.}
+For every $K$ and $i\ge2K+6$, there are arbitrarily large residual
+questions of both signs with identical $i,N,a_i$ and code size.
+Here is a written construction. Take $m\ge i+2$. For acceptance
+start with $K_{i,m}$ and expose a last vertex on the larger side
+adjacent to the whole smaller side. For rejection start with
+$K_{i,m}$ minus one edge. Expose a last vertex on the smaller
+side adjacent to $i+1$ vertices on the larger side, avoiding
+the endpoint of the missing edge. In each case orient the graph
+from one part to the other and keep the last vertex isolated
+before exposure.
+
+The preceding width is $i$ in both cases. The accepting graph
+still has width $i$, while the rejecting graph contains
+$K_{i+1,i+1}$ and has width $i+1$. Indeed a complete bipartite
+graph has width equal to the smaller part size, by the minimum
+degree lower bound and bags adding one vertex to the smaller
+part. Apply the incidence equivalence. Each final source has
+$s=i+m+1$ vertices and $e=im+i$ edges. Thus $N=s+s^2$, with
+$s^2+2e$ strict comparisons in either code.
+
+In the incidence graph all $s$ lower names are retained, since
+each has a neighbour of degree one. A degree-two upper name is
+retained since its neighbours have just two common neighbours.
+The degree-one upper names are omitted since each lower degree
+is at least $s>i$. All retained names are inseparable. A clique
+deletes at most one lower and one upper name. The source stays
+connected on losing any one vertex, and each surviving source
+edge still has at least one of its two upper representatives.
+Every surviving degree-two representative touches a surviving
+lower name. Thus $a_i=s+2e$. For large $m$ we have
+$a_i+2>(i+6)^{K+3}$, and $N+2<(s+2)^2$ gives the remaining
+strict inequality. These data alone cannot decide the question.
+Finite checks for $3\le i\le5$ tested all clique deletions on
+nine such pairs. The large examples were tested arithmetically.
+
 \subsection{Signed counting and partial assignments}
 
 \begin{theorem}[source batches]

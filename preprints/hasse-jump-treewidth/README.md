@@ -2,7 +2,7 @@
 
 [Tranche 88 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 88 · PARTIAL.** The [181-page paper](paper.pdf) gives [written proofs](#tranche-88) of exact palette discovery for varying grids with a path at a corner and a reduction of simultaneous optimum recovery to tests between consecutive widths. Both general problems remain open here. The [23 new Lean modules](../../lean/docs/hasse-jump.md#tranche-88) are **unverified**. See the [checks](../../VERIFY-196.md#tranche-88-checks). Earlier entries describe their own checkpoints and section numbers.
+**Tranche 88 · PARTIAL.** The [182-page paper](paper.pdf) gives [written proofs](#tranche-88) of exact palette discovery for varying grids with a path at a corner and a reduction of simultaneous optimum recovery to tests between consecutive widths. Both general problems remain open here. The [23 new Lean modules](../../lean/docs/hasse-jump.md#tranche-88) are **unverified**. See the [checks](../../VERIFY-196.md#tranche-88-checks). Earlier entries describe their own checkpoints and section numbers.
 
 A bump is a consecutive comparable pair in a linear extension. A jump is a consecutive incomparable pair. With Hasse treewidth as parameter, the paper gives an FPT algorithm for finding a minimum-jump list and proves W[1]-hardness for counting optimal lists. The distinction holds even when the optimal bumps in the counting construction are uniquely determined.
 
@@ -68,8 +68,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 88) | `4acb5bc3351ac1b44d7cf0dd3f0d3c6189b7426416ccb4dfbcdc6f5ca47db152` |
-| [paper.pdf](paper.pdf) (tranche 88) | `87e61db95144f0c7d0600e2c221bbae823fcb7e604813c7a43a4f10e7ae647a5` |
+| [paper.tex](paper.tex) (tranche 88) | `79e9abcc46fc74b60413d558a6c447bcd202a908ca9be3bb8f2a48fae3b5c5ef` |
+| [paper.pdf](paper.pdf) (tranche 88) | `d2a82163472b566c11bd30b7490217e065866974c80385676b215f0acf27cf87` |
 
 ## Citation
 
@@ -729,6 +729,6 @@ Theorem 11.154 explains why a shorter list suffices. A pendant path can be short
 
 Corollary 11.155 gives a separate polynomial reduction to orders with no pendant path of five edges. It uses successive single-vertex deletions and restores the tape in reverse order. This implementation argument is written only. The [drafts](../../lean/docs/hasse-jump.md#tranche-88) cover structural shortening on the original cover matrix and direct search using the leaf order.
 
-**Recovering both optima.** Theorem 11.49 in Section 11.18 reduces simultaneous recovery to deciding whether one more vertex increases the width. Only canonical incidence orders of prefixes of height-at-most-two inputs are needed. Small budgets and two tests on the retained sets remove further cases. The remaining promise asks which of two consecutive widths is correct. The equivalence does not supply a general FPT decision procedure.
+**Recovering both optima.** Theorem 11.49 in Section 11.18 reduces simultaneous recovery to deciding whether one more vertex increases the width. Only canonical incidence orders of prefixes of height-at-most-two inputs are needed. Small budgets and two tests on the retained sets remove further cases. The remaining promise asks which of two consecutive widths is correct. For arbitrarily large questions, even the preceding width, number of names, retained count and code size together can agree on opposite answers. The equivalence does not supply a general FPT decision procedure.
 
 The [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-88-replays) test path replacement, support enumeration and the prefix scan. The last completed full Lean audit is [tranche 87](../../VERIFY-196.md#tranche-87-checks).
