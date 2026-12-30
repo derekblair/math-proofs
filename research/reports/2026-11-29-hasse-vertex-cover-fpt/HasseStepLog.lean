@@ -43,13 +43,13 @@ theorem Linked.unique (h : Linked P c xs d) (k : Linked P c ys z)
     subst c
     cases ys with
     | nil => exact ⟨rfl, k⟩
-    | cons y ys => exact (Option.noConfusion ((stop d hd).symm.trans k.2.1))
+    | cons y ys => nomatch (stop d hd).symm.trans k.2.1
   | cons x xs ih =>
     cases ys with
     | nil =>
       change c = z at k
       subst c
-      exact (Option.noConfusion ((stop z hz).symm.trans h.2.1))
+      nomatch (stop z hz).symm.trans h.2.1
     | cons y ys =>
       have eq : x = y := Prod.ext (h.1.trans k.1.symm)
         (Option.some.inj (h.2.1.symm.trans k.2.1))

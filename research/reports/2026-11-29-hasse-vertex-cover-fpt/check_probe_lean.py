@@ -32,9 +32,11 @@ def scope():
     files = [f for f in order if f.stem in owners]
     requests = [n for n in names if n.startswith(DIV+"Transfer.")]
     requests += ["HasseCounting.Stack.Replay.follow", "HasseCounting.Stack.Replay.Batch.walk_ok"]
+    requests += ["HasseCounting.Stack.Replay.walk_steps", "HasseCounting.Stack.Replay.Linked.unique"]
     requests += ["HasseCounting.Stack.seek_exact", "HasseCounting.Stack.bumpFlow_exact"]
     requests += [DIV+"Probes."+n for n in
-                 ["address", "prediction", "sample_file", "file_valid", "file_receipt"]]
+                 ["address", "prediction", "sample_file", "file_valid", "file_receipt",
+                  "resume_totals"]]
     requests += [ISSUED+n for n in ["Spaced.separate", "gap_iff", "touches_iff", "avoids_iff",
                                     "bracketed_iff", "furthest_le", "frontier_iff"]]
     assert requests and set(requests) <= set(names)

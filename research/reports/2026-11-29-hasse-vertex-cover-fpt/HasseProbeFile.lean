@@ -52,4 +52,19 @@ theorem file_receipt {p j : ℕ} (h : p < 196) (lt : j < (fileScan p).parts) :
   have hit := prediction p (i-lo p) h (by omega)
   rwa [Nat.add_sub_of_le low] at hit
 
+/-- Per-slice rounding matters for the native checks. Count page pairs,
+then vector pairs, then the loose bit pairs for each scan separately.
+The total covers the three jobs after the probe 10 checkpoint. -/
+theorem resume_totals :
+    let a := fileScan 13
+    let b := fileScan 14
+    a.phase = 3 ∧ a.parts = 56 ∧ b.phase = 2 ∧ b.parts = 56 ∧
+    a.tally (· / 8192) = 120867331368 ∧
+    a.tally (fun n => n%8192/256) = 560 ∧ a.tally (· % 256) = 7663 ∧
+    b.tally (· / 8192) = 191963553096 ∧
+    b.tally (fun n => n%8192/256) = 1232 ∧ b.tally (· % 256) = 14228 ∧
+    a.size = 990145178717679 ∧ b.size = 1572565427292052 ∧
+    (fileScan 11).size + a.size + b.size = 4717696281875954 := by
+  decide +kernel
+
 end HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Probes

@@ -23,15 +23,15 @@ theorem memory_write (k : K) (t : Tape) (s : File K) (i : ℕ) :
     memory (writeTape k t s) i = Function.update (memory s i) k (bitsAt i t) := by
   funext x
   induction s with
-  | nil => by_cases h : x = k <;> simp [memory, writeTape, read, Function.update_apply, h]
+  | nil => by_cases h : x = k <;> simp [memory, writeTape, read, h]
   | cons p s ih =>
     obtain ⟨j,w⟩ := p
     by_cases a : k = j
     · subst j
-      by_cases h : x = k <;> simp [memory, writeTape, read, Function.update_apply, h]
+      by_cases h : x = k <;> simp [memory, writeTape, read, h]
     · by_cases b : x = j
       · subst x
-        simp [memory, writeTape, read, Function.update_apply, a, Ne.symm a]
+        simp [memory, writeTape, read, a, Ne.symm a]
       · simp only [memory, writeTape, a, b, ite_false, read, Function.update_apply] at ih ⊢
         exact ih
 
