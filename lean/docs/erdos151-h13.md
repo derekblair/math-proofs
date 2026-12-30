@@ -1,6 +1,38 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §805](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §827](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 97 · PARTIAL · Full Lean build UNVERIFIED
+
+[Sections 806–827](../../preprints/erdos151-h13/paper.md) and the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) give integer exclusion certificates, forced spanning copies, and two further external exclusions at 130 edges. Both PDFs have been rebuilt. The [verification record](../../VERIFY-179.md#tranche-97-2026-12-30) distinguishes fresh module builds, isolated implications and external calculations. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free proof and the two-small-vertex extension remain written.
+
+### Four Lean hypotheses after tranche 97
+
+The four tests of [RamseySparse94](../MathProofs/Erdos151/RamseySparse94.lean), the copy hypotheses and general Erdős #151 remain open in Lean.
+
+| Edges | Original hypothesis | Current status |
+| --- | --- | --- |
+| 129–130, short | [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | Excluded externally by §255. [Contact97.sharpen](../MathProofs/Erdos151/RamseyContact97.lean) leaves three patterns at eighteen contacts on the 80-edge cut. The [adapter](../MathProofs/Erdos151/RamseyPocket97.lean) remains unbuilt. |
+| 129–130, long | `MarkSums.Sparse94` | 167 and 78 profiles. Under [Copy67](../MathProofs/Erdos151/RamseyCopy67Bridge.lean) the marked reduction retains 70 at 130. The unmarked route has external coverage on ten of twelve branches. |
+| 131 | [Endpoint117 131 forty131](../MathProofs/Erdos151/RamseyForty94.lean) | 22 in source, seventeen after external exclusions. |
+| 132 | [Endpoint117 132 only132](../MathProofs/Erdos151/RamseyFloor117Limits.lean) | One in source, excluded externally by §§728–741. |
+
+### The two large budget tests
+
+* [RamseyWeighted97](../MathProofs/Erdos151/RamseyWeighted97.lean) proves `Weight97.empty` for arbitrary nonnegative prices on independent tests. The [integer check and generators](../../preprints/erdos151-h13/checks/README.md#price-certificates-and-spanning-maps) cover 1,841 of 1,854 decisions by prices, the other thirteen by earlier intervals. First generated parts, one shared pair of decisions and the conditional joins passed Lean. Both complete families are **UNVERIFIED**.
+* [RamseySlope97](../MathProofs/Erdos151/RamseySlope97.lean) proves coverage and exclusion for the single 18/30 table, then `floor25_of_19` from the 19/38 family. [RamseyJoin97](../MathProofs/Erdos151/RamseyJoin97.lean) supplies the higher orders and proves `Join97.inputs` under `priced19`, `Blocked exceptions 6 5 21` and `priced20`. The latter applies one price to both degrees six and seven. [RamseyActiveInputs](../MathProofs/Erdos151/RamseyActiveInputs.lean) uses this supporting line at order 25. Its aggregate build remains outstanding.
+* [RamseyNine97](../MathProofs/Erdos151/RamseyNine97.lean) proves `Join97.floor64` and `many38` without the two large families. Every triangle-free graph at order 25 and cap seven with at most 64 edges has exactly 64 and at least nine roots leaving 19/38. [RamseyDegree97](../MathProofs/Erdos151/RamseyDegree97.lean) proves there are 22 fives and three sixes if minimum degree is at least five. [RamseyPair97](../MathProofs/Erdos151/RamseyPair97.lean) checks the thirteen shapes and proves the two-neighbor restrictions. Under that minimum degree, `floor_of_nine` needs `priced19` and only nine further exclusions for 65. The separate paired-deletion calculation in §§816–817 remains external.
+
+### The 25/67 copy test
+
+* [RamseySpanning97](../MathProofs/Erdos151/RamseySpanning97.lean) proves `Positive97.Support.copy` and `of_layout` from the points forced in enlarged rows. [RamseyPositive97](../MathProofs/Erdos151/RamseyPositive97.lean) supplies five layouts, eight lists of required entries and eight orders. [RamseySupport97](../MathProofs/Erdos151/RamseySupport97.lean) verifies every spanning map. [RamseyReduce97](../MathProofs/Erdos151/RamseyReduce97.lean) rejects a ninth packing by an independent pair and proves `from_cover`.
+* [RamseyCover97](../MathProofs/Erdos151/RamseyCover97.lean) proves `cover_of_tests` from the 129-edge floor, a numbering by the outside family and the five layouts, a negative check on actual lists of 54, 55 or 56 entries outside, and a pair-list check on the five. The two new `Copy67` implications passed an isolated check with an explicit floor. The bridge itself remains unbuilt.
+* [RamseyNarrow97](../MathProofs/Erdos151/RamseyNarrow97.lean) prices the independent sevens missed by a maximal row. [RamseyShortlist97](../MathProofs/Erdos151/RamseyShortlist97.lean) verifies the restricted searches on layouts 1–4. [RamseyFour97](../MathProofs/Erdos151/RamseyFour97.lean) joins the separate results. The split replays verify pair coverage on layouts 1–4. Their join leaves layout zero, numbering, the negative test outside and the 129-edge floor. See the [replay](../../preprints/erdos151-h13/checks/README.md#fewer-maximal-rows-on-four-of-the-five-layouts).
+
+### Two high branches remain externally
+
+* [RamseyParity97](../MathProofs/Erdos151/RamseyParity97.lean) proves `even_row` and applies it at 19/40, forcing at least six minimizing vertices, an independent triple and at least two minima outside the closed neighborhood of each minimum. [RamseyOverlap97](../MathProofs/Erdos151/RamseyOverlap97.lean) proves the neighbor-sum bound and its form on any subset of overlaps. [RamseyTwo97](../MathProofs/Erdos151/RamseyTwo97.lean) characterizes the tie rule by local inequalities. Its `two_left` assumes the earlier alternatives are absent.
+* The complete [18/33](../../preprints/erdos151-h13/checks/README.md#completing-the-1833-stream) and [19/40](../../preprints/erdos151-h13/checks/README.md#all-minimum-roots-at-1940) streams exclude actual lists externally on 5,222,372 and 251 assigned tables. The remaining external tests are 18/34 and 19/39. The [Lean reduction](../MathProofs/Erdos151/RamseyPartition96.lean) still needs its copy and exclusion hypotheses.
 
 ## Tranche 96 · PARTIAL · Full Lean build UNVERIFIED
 

@@ -1,5 +1,7 @@
 # Independent finite checks
 
+[Tranche 97](../../../VERIFY-179.md#tranche-97-2026-12-30) · [Budget certificates](#price-certificates-and-spanning-maps) · [18/33](#completing-the-1833-stream) · [19/40](#all-minimum-roots-at-1940) · [25/67](#fewer-maximal-rows-on-four-of-the-five-layouts)
+
 [Tranche 96](../../../VERIFY-179.md#tranche-96-2026-12-30) · [Four earlier streams](#four-more-branches-at-2568) · [Row intervals](#first-row-intervals-at-1938-and-2045) · [Score 76](#the-two-branches-at-score-76) · [Partial samples](#the-four-higher-score-samples)
 
 Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. See also the [tranche 35 checks](#active-vertices-and-four-marks), the [tranche 36 checks](#prescribed-stars-and-six-rows), the [tranche 37 checks](#two-centers-and-blank-contacts), the [tranche 38 checks](#row-masks-rooted-cuts-and-endpoint-lists), the [tranche 39 checks](#sixteen-vertices-and-focused-coverage), the [tranche 40 checks](#checking-coverage-from-the-emitted-masks), the [tranche 41 checks](#cutoff-23-and-upper-budgets), the [tranche 42 checks](#the-73-edge-family-and-the-126-edge-threshold), the [tranche 43 checks](#order-61-and-the-60-vertex-witness), the [tranche 44 checks](#five-blanks-and-four-cliques), the [tranche 45 checks](#two-low-degrees-and-vertex-restoration), the [tranche 46 checks](#cut-tables-and-block-restoration), the [tranche 47 checks](#screened-cuts-and-eight-blanks), the [tranche 48 checks](#walks-and-singleton-counts), the [tranche 49 checks](#degree-deficits-and-triple-contacts), the [tranche 50 checks](#intervals-and-the-126-edge-floor), the [tranche 51 checks](#four-pockets-and-the-order-22-minimum), the [tranche 52 checks](#numbering-batches-and-eight-blanks), the [tranche 53 checks](#opposite-cuts-and-forty-incidences), the [tranche 54 checks](#adjacent-leaves-and-five-triples), the [tranche 56 checks](#four-units-and-opposite-marks), the [tranche 57 checks](#two-triples-and-seven-doubles), the [tranche 58 checks](#six-blanks-force-forty-incidences), the [tranche 59 checks](#degree-deficits-at-39-incidences), the [tranche 60 checks](#two-partitions-of-the-six-marks), the [tranche 61 checks](#private-groups-at-seven-and-eight-blanks), the [tranche 62 checks](#row-unions-and-full-private-groups), the [tranche 63 checks](#seven-blanks-and-nineteen-private-vertices), the [tranche 64 checks](#edges-between-triples-at-40-and-41-incidences), the [tranche 65 checks](#seven-triples-and-four-restored-marks), the [tranche 66 checks](#a-repeated-pair-and-a-four-cycle), the [tranche 67 checks](#isolated-edges-and-repeated-contacts), the [tranche 68 checks](#four-spare-degrees-at-127-edges), the [tranche 69 checks](#a-matching-at-six-blanks), the [tranche 70 checks](#free-places-at-six-blanks), the [tranche 71 checks](#seven-blanks-at-forty-incidences), the [tranche 72 checks](#three-exclusions-at-forty-incidences), the [tranche 73 checks](#five-and-six-blanks-at-127-edges), the [tranche 74 checks](#contacts-at-five-and-six-blanks), the [tranche 75 checks](#five-blanks-at-39-incidences), the [tranche 76 checks](#two-exclusions-and-the-three-double-fork), the [tranche 77 checks](#five-blanks-through-128-edges), the [tranche 78 checks](#five-blanks-at-129-and-130-edges), the [tranche 79 checks](#three-full-groups-at-five-blanks), the [tranche 80 checks](#seven-blanks-at-128-edges), the [tranche 81 checks](#six-triples-at-126-edges), the [tranche 82 checks](#the-last-two-tight-cases-at-126-edges), the [tranche 83 checks](#four-rows-on-22-vertices), the [tranche 84 checks](#deletions-at-83-edges), the [tranche 85 checks](#forced-entries-at-83-edges), the [tranche 86 check](#weighted-walks-at-126-edges), the [tranche 87 check](#two-trees-on-five-triples), the [tranche 88 check](#fifteen-neighbors-for-three-sixes), the [tranche 89 checks](#six-rows-at-74-edges), the [tranche 90 checks](#two-uses-of-the-19-vertex-family), the [tranche 91 checks](#seven-rows-at-75-edges), the [tranche 92 checks](#eight-rows-at-66-edges), the [tranche 93 checks](#the-last-profile-at-132-edges), the [tranche 94 checks](#forty-incidences-and-six-sparse-exclusions), the [tranche 95 checks](#seven-rows-at-equality) and the [tranche 96 checks](#four-more-branches-at-2568). The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
@@ -1827,6 +1829,145 @@ The score check verifies the local degree inequality and the exact balance of [R
 | 19/39 | 10,447 | 2,645,561 | 1,254,407 | 1,009,472 | 773 | 806,196 | 202,503 |
 | 19/40 | 172,534 | 13,454 | 105 | 92 | 1 | 91 | 0 |
 
-All four higher-score branches remain open. The masks allowed at 18/33 and 18/34 are 64 and 96. At 19/39 and 19/40 only 32 is allowed. All counts in this table precede the spoke test.
+At the sample stage all four higher-score branches remained open. The masks allowed at 18/33 and 18/34 are 64 and 96. At 19/39 and 19/40 only 32 is allowed. All counts in this table precede the spoke test.
 
 On the retained tables, 292, 4 and 1,306 tables in the first three branches respectively admitted enlarged lists. There were 8,454, 40 and 61,449 enlarged lists. No actual list survived on any of these samples. The fourth filtered stream was empty.
+
+## Price certificates and spanning maps
+
+See [Sections 806–817](../paper.md) and the [tranche 97 build record](../../../VERIFY-179.md#tranche-97-2026-12-30). Run from this checks directory. Use an absolute private scratch path outside the checkout. No optimization package is needed for the integer checks.
+
+```sh
+python3 -IB weights97.py
+python3 -IB paired97.py
+python3 -IB positive97.py
+python3 -IB weights97.py --case 6 272 > "$scratch/Shared.lean"
+out="$scratch/chain97/MathProofs/Erdos151"
+python3 -IB chain97.py --write "$out"
+python3 -IB chain97.py --check "$out"
+python3 -IB joins97.py "$out" > "$scratch/Joins.lean"
+```
+
+[weights97.py](weights97.py) reads the mask tables in source order. A [price record](weights97.json) gives the degree, zero-based index, length coefficient, minimum, weights in order of increasing independent six-mask, and the nonzero (mask, weight) pairs for fives. For a row R charge its length times the coefficient plus the weights of the test sets it misses. Each missed six costs at most one weight in the sum over all rows, each missed five at most two. The verifier recomputes the minimum, including the empty row. The [Lean proof](../../../lean/MathProofs/Erdos151/RamseyWeighted97.lean) uses membership in the independent-set list and the survivor tests. The same file of prices covers both higher orders on 20/45.
+
+| Table | Degree | Budget | Only sixes | Also fives | Decisions |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 19/38 | 5 | 21 | 386 | 18 | 404 |
+| 20/45 | 4 | 15 | 444 | 35 | 479 |
+| 20/45 | 6 and 7 | 31 and 40 | 468 | 11 | 958 |
+
+[chain97.py](chain97.py) emits a second source route. It preserves the 527 original intervals and their joins for indices 0, 2, 4–10, 19 and 42–44 on 19/38. All other decisions use prices. Compile the generated part modules of each stem in lexical order followed by its unsuffixed root. The two stems are `RamseyWeight97Q19E38` and `RamseyWeight97Q20E45`. Their proofs live under `PackedCuts.WeightCases97`. The `--write` destination must be new or empty. The comparison covers all 1,544 files, the mask order, the exact price literals, all 1,854 conclusions and the 32-table joins. [joins97.py](joins97.py) isolates 76 joins, giving each its inputs as explicit hypotheses. These checks leave the concrete full chains open in Lean.
+
+The [new supporting line](../../../lean/MathProofs/Erdos151/RamseySlope97.lean) needs the single 18/30 table with 114 weighted sixes at order 25. Its strict gap is six. The use of 19/38 persists. [paired97.py](paired97.py) checks a second argument on the thirteen remaining indices in the case of degrees five and six only. Four fail the neighbor degree test. Across the other nine, 41 possible opposite unions give 8,814 pairs of three-rows and zero compatible triples. This calculation assumes the earlier floors, the 19/37 exclusion, the numbering at 19/38 and the 404 price exclusions.
+
+[positive97.py](positive97.py) reconstructs the five tables of §758 and compares [the data for Lean](../../../lean/MathProofs/Erdos151/RamseyPositive97.lean) byte for byte. Add `--write` to emit source. The five canonical tables have 676, 628, 625, 621 and 616 maximal rows. Their independent seven counts are 674, 622, 614, 614 and 606. The pair test gives 4, 1, 2, 1 and 1 lists. One list on the third table misses the independent pair of mask 17825792 in seven places. The eight other lists force 54 entries on the first table and 55 elsewhere. The spanning maps need only these entries. [RamseyCover97](../../../lean/MathProofs/Erdos151/RamseyCover97.lean) separates the numbering, negative and positive tests that still need Lean coverage.
+
+## Completing the 18/33 stream
+
+Here `previous` is the directory with the earlier [128-input samples](#the-four-higher-score-samples). The new scratch directory is distinct. Compile [restore94.cpp](restore94.cpp), [score96.cpp](score96.cpp) and [spokes94.cpp](spokes94.cpp) as above. Use the current score checker, which adds an optional histogram on retained tables. The `--low` stream keeps tables with at most eight vertices scoring 78 or 80. All comparisons include ties.
+
+```sh
+set -eu
+b="$scratch/1833"
+p="$previous/1833-pre"
+python3 -IB outer96.py 18 33 > "$b.in"
+test ! -e "$p.in" || cmp "$b.in" "$p.in"
+"$scratch/restore" --range 128 8652 < "$b.in" > "$b-end.g" 2> "$b-end.log"
+python3 -IB merge97.py "$p" "$b-end" > "$b.g"
+"$scratch/score" 18 33 --priority < "$b.g" > "$b.filtered" 2> "$b.priority"
+"$scratch/score" 18 33 --low < "$b.g" > "$b.low" 2> "$b.hist"
+"$scratch/spokes" --68 < "$b.low" > "$b.out" 2> "$b.cnt"
+python3 -IB cover95.py --sample "$b.low" "$b.out" "$b.cnt"
+python3 -IB remainder97.py "$b.filtered" "$b.low" "$p.filtered" > "$b.rest"
+python3 -IB stream97.py "$scratch" "$p" > "$scratch/overlap"
+"$scratch/spokes" --68 < "$scratch/overlap" > "$scratch/overlap.out" 2> "$scratch/overlap.cnt"
+split -d -l 500000 "$b.rest" "$scratch/range-"
+for r in "$scratch"/range-??
+do
+    "$scratch/spokes" --68 < "$r" > "$r.out" 2> "$r.cnt"
+done
+python3 -IB totals97.py "$scratch" "$p"
+```
+
+[merge97.py](merge97.py) verifies the earlier stages and the adjacent input ranges, comparing complete tables in numerical order. There are 25,118,697 lists and 12,834,371 at a minimum. The two streams overlap in 82,434 tables. Of 5,224,235 distinct tables, 1,863 go to an earlier branch and 5,222,372 remain. [remainder97.py](remainder97.py) removes both the 257,475 low-count tables and the earlier 112,651 retained tables. The intersection has 4,190 tables with no enlarged lists. [stream97.py](stream97.py) recomputes every degree and score and compares each subsequence. [totals97.py](totals97.py) checks that the ten ordered parts reproduce the remaining 4,856,436 tables byte for byte and verifies all progress counts and empty outputs. Among all 5,222,372 retained tables, 9,068 have enlarged lists, giving 1,178,858 enlarged lists and no actual list. The retained stream has SHA-256 `b2e2181901c9d5fafd4f62d8bc8803ad692d55f72d8c998c838e22ceebddc2de`.
+
+## All minimum roots at 19/40
+
+Start from the [earlier samples](#the-four-higher-score-samples) as for 18/33. Keep the compiler assertions enabled. The two original ranges must have their unfiltered outputs. The remaining ranges use the restricted search. Keep timing information outside the individual logs. Use Bash for this example.
+
+```bash
+set -eu
+b="$scratch/1940"
+p="$previous/1940-pre"
+python3 -IB outer96.py 19 40 > "$b.in"
+test ! -e "$p.in" || cmp "$b.in" "$p.in"
+"$scratch/restore" --range 128 640 < "$b.in" > "$b-next.g" 2> "$b-next.log"
+"$scratch/score" 19 40 --priority < "$b-next.g" > "$b-next.filtered" 2> "$b-next.priority"
+c++ -O3 -std=c++17 -march=native -Wall -Wextra -fopenmp priority97.cpp -o "$scratch/priority97"
+"$scratch/priority97" --cores < "$b.in" > "$b.cores"
+"$scratch/priority97" --range 128 640 < "$b.cores" > "$b-check.g" 2> "$b-check.log"
+cmp "$b-next.filtered" "$b-check.g"
+"$scratch/priority97" --range 640 8192 < "$b.cores" > "$b-a.g" 2> "$b-a.log"
+prefixes=("$p" "$b-next" "$b-a")
+for ((a=8192; a<172534; a+=4096))
+do
+    z=$((a+4096))
+    if ((z>172534)); then z=172534; fi
+    printf -v r '%s-q%06d' "$b" "$a"
+    "$scratch/priority97" --range "$a" "$z" < "$b.cores" > "$r.g" 2> "$r.log"
+    prefixes+=("$r")
+done
+python3 -IB forty97.py "${prefixes[@]}" > "$b.full" 2> "$b.summary"
+"$scratch/score" 19 40 --priority < "$b.full" > "$b.filtered" 2> "$b.score"
+cmp "$b.full" "$b.filtered"
+"$scratch/spokes" --68 < "$b.full" > "$b.out" 2> "$b.cnt"
+python3 -IB cover95.py --sample "$b.full" "$b.out" "$b.cnt"
+python3 -IB roots97.py "$b.cores" "$b.full" "${prefixes[@]}"
+```
+
+[priority97.cpp](priority97.cpp) restores the order-14 and order-19 stages before slicing. It then enumerates five independent rows of total size 23 in size and mask order. The first row has length at most four, the third at least four and the last two at least five. The sum left after three choices determines the last two lengths. The search allows repetitions, checks all independent sixes for pair compatibility and checks each larger subset of spokes by the independence number on the complement of its union. It charges the bound of §820 once with no other rows and again with all overlaps. Before numbering it requires every vertex to have score at least 80, with equality allowed only at degree five.
+
+* The input SHA-256 is `eb05a242a6752df14503ef923f5d5c73f4782157ca19afad98e4fe1331f1e1fa`. The 172,534 ordered cores have SHA-256 `b1c4865b704ce8ddcf8eb7f7fbb4ac44de757633a1a7a6a88cc86496ececc07a`.
+* On inputs 128–639 the two routes agree byte for byte on five tables. The unrestricted route has 540,971 lists, 12,105 at a minimum and 11,223 tables. After input 639 the restricted route checks 14,731,625 lists at the final vertex test and retains 2,029. The earlier 128 inputs have no retained table.
+* [forty97.py](forty97.py) checks the range partition, the logs, numerical order and the score of each vertex, including the number of minimizing vertices and the independent triple. The 44 ranges give 1,756 numbered outputs. After 1,505 repetitions there are **251 distinct tables**, SHA-256 `8d4bae56bdf5a837a2b384c6f4c0df846161bc020fb889dab4b9f1d0b49d152e`. None has an enlarged list.
+* [roots97.py](roots97.py) checks the output in reverse. It deletes all 2,043 minimizing roots and keeps every numbering giving the minimum order-19 table. The 2,034 distinct pairs of a core and a sorted row list on 1,591 cores reproduce all the range outputs and the restricted list counts. A separate canonical numbering finds 251 graphs. A Python search of all maximal rows and their missed sevens confirms the absence of enlarged lists on every one. The reverse calculation tests the returned tables. Forward exhaustion relies on the enumeration above.
+
+## Fewer maximal rows on four of the five layouts
+
+Run [positive97.py](positive97.py) first. Then run the following checks.
+
+```sh
+python3 -IB pin97.py
+python3 -IB pin97.py --case 2 > "$scratch/Pin2.lean"
+```
+
+[pin97.py](pin97.py) reads [the missed-seven weights](pin97.json) in order from layout one to four. Each record gives B, C and the positive (mask, weight) pairs. On the full pool it checks the minimum B, the minimum C outside the short list and the strict gap from §§826–827. It compares the survivors of the price test with [the Lean lists](../../../lean/MathProofs/Erdos151/RamseyShortlist97.lean) and rechecks all packings on them. [RamseyNarrow97](../../../lean/MathProofs/Erdos151/RamseyNarrow97.lean) proves the sufficient condition. The argument uses only pairwise compatibility. The pair in §813 still rejects one of the two packings on layout two.
+
+| Layout | Weights | Gap | Maximal rows | Left | Eight-row lists |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 549 | 28 | 628 | 8 | 1 |
+| 2 | 445 | 22 | 625 | 9 | 2 |
+| 3 | 527 | 142 | 621 | 8 | 1 |
+| 4 | 481 | 140 | 616 | 8 | 1 |
+
+The `--case` argument accepts 1, 2, 3 or 4. Layout zero retains the full search. The 25/67 numbering and the negative test on all other tables are separate obligations.
+
+For lower peak memory [pinparts97.py](pinparts97.py) emits seven successive pools per layout followed by a proof that their concatenation is the complete maximal-row search. It checks each pool separately using the same weights. Each layout has nine modules including the initial check on the weighted sevens. The final join uses [RamseyFour97](../../../lean/MathProofs/Erdos151/RamseyFour97.lean). From an environment with the named imports built, the pinned Lean binary and the project search path, run the following in order with an absolute scratch path.
+
+```bash
+set -eu
+dir="$scratch/pins"
+mkdir -p "$dir"
+export LEAN_PATH="$dir:$LEAN_PATH"
+for i in 1 2 3 4 join
+do
+    python3 -IB pinparts97.py "$i" --write "$dir" > "$dir/order-$i"
+    python3 -IB pinparts97.py "$i" --check "$dir" | cmp "$dir/order-$i" -
+    while read -r mod
+    do
+        (cd "$dir" && lean -M49152 -j1 "$mod.lean" -o "$mod.olean")
+    done < "$dir/order-$i"
+done
+```
+
+The four `covered` conclusions concern the displayed layouts. The join still assumes the 129-edge floor, numbering at 25/67, the outside exclusions and coverage on layout zero.
