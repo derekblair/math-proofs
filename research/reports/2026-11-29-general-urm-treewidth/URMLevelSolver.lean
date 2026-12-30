@@ -2,6 +2,7 @@ import URMLevelDense
 
 namespace URMForestLift.Reduction.Summary.Bits.Program
 open Finset URMTreewidth Cut.Census
+open scoped Classical
 variable {V : Type} [LinearOrder V] [Fintype V] {G : SimpleGraph V}
     {t : ℕ} {td : NiceTD V} {M : Finset (Sym2 V)} {a : Input V}
 

@@ -36,7 +36,7 @@ theorem match_pins (s : Row b n m) (a : Fin b → Bool) (ha : a = s.1) (e : Fin 
   rw [image_image,readRanks_eq] at h
   refine same_values _ _ ?_ h.symm
   intro i l
-  simp only [Function.comp_apply,scale,φ.le_iff_le,θ.le_iff_le,Nat.cast_le]
+  simp only [readPin,scale,φ.le_iff_le,θ.le_iff_le,Nat.cast_le]
   change s.2.2.2.2 (token s.1 i) ≤ s.2.2.2.2 (token s.1 l) ↔
     c (expose s.1 e i) ≤ c (expose s.1 e l)
   rw [← pin_le,← hc,decide_eq_true_eq]

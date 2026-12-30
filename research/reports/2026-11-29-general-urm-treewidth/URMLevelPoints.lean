@@ -24,7 +24,7 @@ theorem commute {I J X : Type} (is₀ : List I) (js : List J) (g : I → J → L
     exact ((List.Perm.refl _).append ih).trans
       (Blocks.separate js (fun j => (i::is₀).flatMap fun z => g z j)
         (g i) (fun j => is₀.flatMap fun z => g z j)
-        (fun j => by rw [List.flatMap_cons]; exact List.Perm.refl _)).symm
+        (fun j => by rw [List.flatMap_cons])).symm
 
 def rise (i : Fin b) (x : Point b) : List (Point b) :=
   (insertCodes x.1.state.2.2).flatMap fun c =>

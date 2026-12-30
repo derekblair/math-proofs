@@ -22,7 +22,7 @@ theorem build_intro (h : (NiceTD.introV u td).SubtreeValid G t)
     fit i (mem_insert_of_mem hi) j (mem_insert_of_mem hj)
   let s := fun i => if i = u then β (p u) else α (p i)
   have left (i) (hi : i ∈ Graph.ground M td) : α (p i) = s i :=
-    (if_neg (fun e => h.1 (e ▸ (mem_inter.mp hi).1))).symm
+    (if_neg (fun (e : i = u) => h.1 (e ▸ (mem_inter.mp hi).1))).symm
   have atU : s u = β (p u) := if_pos rfl
   have moved := (rep.shift child α).replace (σ := s) h.2.2 (fun i hi => (left i hi).symm)
   rw [shift_reads] at old
@@ -67,7 +67,7 @@ theorem intro_book (h : (NiceTD.introV u td).SubtreeValid G t)
       rw [Introduce.value,if_pos rfl] at new
       rw [image_singleton]
       exact congrArg (fun i : ℚ => ({i} : Finset ℚ)) new
-    refine ⟨c,by simp only [insertCodes,mem_enumerate],rfl,?_⟩
+    refine ⟨c,by unfold insertCodes; apply mem_enumerate,rfl,?_⟩
     simp only [splitAt,image_singleton]
     exact read_route rep.origin (Finset.Subset.refl _) m (single_mask (s u)) θ l r
   · intro c g e w hw test

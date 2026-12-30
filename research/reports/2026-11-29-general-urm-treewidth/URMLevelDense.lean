@@ -2,6 +2,7 @@ import URMLevelProgram
 
 namespace URMForestLift.Reduction.Cut.Census
 open Finset URMSignedRank.Fiber
+open scoped Classical
 open Summary.Bits Summary.Bits.Program URMTreewidth
 variable {V : Type} [LinearOrder V] [Fintype V] {G : SimpleGraph V}
     {t : ℕ} {td l r : NiceTD V} {M : Finset (Sym2 V)}
@@ -44,7 +45,7 @@ theorem alphabet_card (n : ℕ) : (alphabet n).card = n := by
   have inj : Function.Injective (fun i : Fin n => (i.val : ℚ)) := by
     intro i j e
     apply Fin.ext
-    exact_mod_cast e
+    exact Nat.cast_injective (R := ℚ) e
   rw [alphabet,card_image_of_injective _ inj,card_univ,Fintype.card_fin]
 
 theorem full_image (ν : WeakOrder (satVerts M)) :
