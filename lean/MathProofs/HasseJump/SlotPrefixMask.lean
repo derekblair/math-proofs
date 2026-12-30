@@ -82,7 +82,7 @@ theorem dimension_eq (n : ℕ) (w : Word) (b : Bool) :
     exact List.mem_toFinset.mpr (List.mem_filter.mpr
       ⟨List.mem_product.mpr ⟨List.mem_range.mpr x.isLt,both d⟩,(hit_iff w x d b).mpr h⟩)
   · intro q _ r _ e
-    exact Prod.ext (Fin.ext (congrArg Prod.fst e)) (congrArg Prod.snd e)
+    exact Prod.ext (Fin.ext (congrArg Prod.fst e)) (congrArg (@Prod.snd ℕ Bool) e)
   · rintro ⟨i,d⟩ h
     obtain ⟨mem,yes⟩ := List.mem_filter.mp (List.mem_toFinset.mp h)
     have hi : i < n := List.mem_range.mp (List.mem_product.mp mem).1

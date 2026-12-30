@@ -56,7 +56,7 @@ theorem extend_bag (h : Frontier.Valid (HasseAdj P.code.rel) r k)
     · exact eq ▸ h.1 u
     have pv := ((Frontier.mem _ _ _ _).mp (old mv)).1
     exact (h.2.2.2.1 p u v pu pv).resolve_right fun vu =>
-      (lo v mv).not_gt (below_strict _ r h vu eq.symm)
+      (lo v mv).not_gt (below_strict _ r h vu (Ne.symm eq))
   have ut := h.2.1 u b t (least b mb) ((cmp b mb).resolve_right nb)
   obtain ⟨a,ma,au⟩ := touch u mu
   obtain ⟨z,mz,here⟩ := reach_bag h con mt ut ma au

@@ -78,8 +78,8 @@ theorem trials_bound (all : ∀ i, i ∈ ks) {t : Term V K} (valid : t.Valid) (p
   | leaf v i =>
     rw [trials,nodes,verts,card_singleton,one_mul,Nat.mul_add,mul_one]
     exact four.trans (Nat.le_add_right _ _)
-  | paint i j t ih => exact unary_charge all valid p (ih valid p)
-  | link i j t ih => exact unary_charge all valid.1 p (ih valid.1 p)
+  | paint i j t ih => exact unary_charge (t := t) all valid p (ih valid p)
+  | link i j t ih => exact unary_charge (t := t) all valid.1 p (ih valid.1 p)
   | fork l r il ir =>
     rw [trials,nodes,verts,card_union_of_disjoint (disjoint_left.mpr (fun x => valid.2.2 x))]
     have step := (fork_bound all valid.1 valid.2.1 p).trans (fork_charge _ _ _)

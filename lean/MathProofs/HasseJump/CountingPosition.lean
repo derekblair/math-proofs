@@ -33,7 +33,7 @@ theorem lookup_time :
     change min z.2 z.1.length =
       (bif decide (z.2 ≤ z.1.length) then z.2 else z.1.length)
     by_cases h : z.2 ≤ z.1.length
-    · simp [h,min_eq_left h]
+    · simp [h]
     · simp [h,min_eq_right (le_of_not_ge h)]
   have short (z : List ℕ × ℕ) : z.1.length ≤ lookupSize z := Nat.le_add_right _ _
   have time : PolyIn (fun z : List ℕ × ℕ => a + c * (z.1.length+1)^e) lookupSize :=
@@ -41,7 +41,7 @@ theorem lookup_time :
       Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.succ_le_succ (short z)) _)⟩
   have cmp : PolyIn (fun z : List ℕ × ℕ => Op.cost z.2 z.1.length) lookupSize := by
     refine ⟨1,2,fun z => ?_⟩
-    rw [Op.cost,one_mul]
+    simp only [Op.cost,one_mul]
     have le : z.1.length.size ≤ z.1.length := Nat.size_le.mpr Nat.lt_two_pow_self
     apply Nat.pow_le_pow_left
     unfold lookupSize

@@ -35,7 +35,7 @@ theorem joint_bound (x : X.card ≤ 2*k) (y : Y.card ≤ 2*k) :
     ((Nat.pow_le_pow_left (Nat.add_le_add_right h 1) _).trans
       (Nat.pow_le_pow_right (by omega) h))
 
-private theorem one_child (x : X.card ≤ 2*k) (i : Row → Builder.Names) (f : Test Colour) :
+private theorem one_child (x : X.card ≤ 2*k) (i : Row → Builder.Names) (f : Extrema.Test Colour) :
     (unaryLine (order X n) i f).length ≤ fanIn n k := by
   unfold unaryLine
   refine (single_bound (order X n) (fun u => signedPair (i u) (1,0) (f u.1 u.2))

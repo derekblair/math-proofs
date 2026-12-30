@@ -67,7 +67,8 @@ theorem accounts (xs : List V) {ks : List K} (w : V × V → ℤ)
     (all : ∀ i, i ∈ ks) (t : Term V K) :
     Accounts (book xs ks w t) (sheet xs ks w t) := by
   induction t with
-  | empty i => exact Accounts.literal 0 (fun _ : Unit => []) (fun _ => some (start V K))
+  | empty i =>
+    exact Accounts.literal 0 (fun _ : Unit => []) (fun _ => some (start V K))
       (fun _ => rfl) (fun _ _ _ => Subsingleton.elim _ _)
   | leaf v i =>
     refine Accounts.literal 2 Counter.leafBits (flags xs v i) (fun _ => rfl) ?_

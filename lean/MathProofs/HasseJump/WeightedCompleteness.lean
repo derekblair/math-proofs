@@ -24,12 +24,14 @@ variable [DecidableEq V] [DecidableEq K] [Fintype K]
   {ks : List K} {t : Term V K} {bits : List Bool} {X : Type} {f : X → V} {s : Script K X}
 
 private theorem put_panel (ks : List K) (p : Panel K) : (cells ks p,p) ∈ Counter.panels ks := by
+  letI : DecidableEq (Panel K) := Classical.typeDecidableEq _
   rw [Counter.panels,Counter.choices]
   exact mem_image.mpr ⟨p,mem_univ _,rfl⟩
 
 theorem survives (xs : List V) (w : V × V → ℤ) (parse : Spells ks t bits X f s) :
     ∃ z d, Charges xs w t X f s z d ∧
       (z ∈ table xs (clip w) t → d = 0 → (bits,some z) ∈ sheet xs ks w t) := by
+  letI : DecidableEq (Cell V K) := Classical.typeDecidableEq _
   induction parse with
   | empty i =>
     refine ⟨start V K,0,⟨.empty i,.empty i⟩,fun _ _ => ?_⟩

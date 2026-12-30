@@ -54,7 +54,9 @@ private theorem caller :
     pw r.bit_reply_size
   have extra := sum_time (sum_time copy write) pass
   obtain ⟨g,e,lim⟩ := sum_time (sum_time (sum_time base extra) r.bit_size) r.bit_reply_size
-  refine ⟨_,_,M.comp ask prepare,M.comp (M.pair first (M.comp second decode)) read,g,e,fun x => ?_⟩
+  have emit := M.comp ask prepare
+  have parse := M.comp (M.pair first (M.comp second decode)) read
+  refine ⟨_,_,emit,parse,g,e,fun x => ?_⟩
   apply le_trans _ (lim x)
   apply le_of_eq
   change t x + v (r.ask x) + (a + (b + w ((r.bitRows x).map reply)) +

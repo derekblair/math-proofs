@@ -39,8 +39,7 @@ theorem to_mask (h : Legal x.1.code.rel (wt x) S) :
     obtain ⟨l,r⟩ := between x a b (both a u au).1 (both v b vb).2 az zb
     exact c.2 z l r
   · intro a b e
-    rw [agree x a b (hit a b e)]
-    exact h.2 a b e
+    exact (h.2 a b e).trans_eq (agree x a b (hit a b e)).symm
 
 theorem from_mask (h : Legal (thin x).code.rel (wt (mask x)) S) :
     Legal x.1.code.rel (wt x) S := by
@@ -69,23 +68,23 @@ theorem score_eq (h : Legal x.1.code.rel (wt x) S) : score (wt (mask x)) S = sco
 
 theorem winners_eq : opt (mask x) = opt x := by
   have hR : IsStrictOrder _ x.1.code.rel := x.1.isPoset
-  have hT : IsStrictOrder _ (thin x).code.rel := (thin x).isPoset
+  have hT : IsStrictOrder _ (mask x).1.code.rel := (mask x).1.isPoset
   ext U
-  change U ∈ winners (wt (mask x)) (thin x).code.rel ↔ U ∈ winners (wt x) x.1.code.rel
-  rw [mem_winner,mem_winner]
+  refine (mem_winner (R := (mask x).1.code.rel) (w := wt (mask x)) (S := U)).trans
+    (Iff.trans ?_ (mem_winner (R := x.1.code.rel) (w := wt x) (S := U)).symm)
   constructor
   · rintro ⟨ok,best⟩
     have old := from_mask x U ok
     refine ⟨old,fun Z good => ?_⟩
     have le := best Z (to_mask x Z good)
-    rwa [score_eq x Z good,score_eq x U old] at le
+    exact (score_eq x Z good).symm.le.trans (le.trans_eq (score_eq x U old))
   · rintro ⟨ok,best⟩
     refine ⟨to_mask x U ok,fun Z good => ?_⟩
     have old := from_mask x Z good
-    rw [score_eq x Z old,score_eq x U ok]
-    exact best Z old
+    exact (score_eq x Z old).le.trans ((best Z old).trans_eq (score_eq x U ok).symm)
 
-theorem optimum_eq : maxSel (clip (wt (mask x))) (coversB (thin x).code.rel) =
+theorem optimum_eq : maxSel (clip (wt (mask x)))
+    (coversB (X := Fin (thin x).code.N) (thin x).code.rel) =
     maxSel (clip (wt x)) (coversB x.1.code.rel) := by
   have hR : IsStrictOrder _ x.1.code.rel := x.1.isPoset
   have hT : IsStrictOrder _ (thin x).code.rel := (thin x).isPoset

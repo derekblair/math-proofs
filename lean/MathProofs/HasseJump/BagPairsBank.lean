@@ -36,7 +36,7 @@ private theorem panel_length (P : Poset) (bs : List (List ℕ)) :
   intro h
   apply flat_length
   intro i
-  exact List.length_map
+  exact List.length_map _
 
 private theorem rows_lower (n k : ℕ) : n^k ≤ (rows n k).length := by
   induction k with

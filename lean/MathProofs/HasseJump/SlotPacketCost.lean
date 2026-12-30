@@ -31,7 +31,7 @@ private theorem probe_scale {V K : Type} [DecidableEq V] [Fintype V] [Fintype K]
   let W := LeafCopies (marks p false) (marks p true) a b
   let owner := copyOwner (marks p false) (marks p true) a b
   have bound := decorate_nodes owner (probeLeaves owner) t
-  rw [(probeLeaves_perm owner).length_eq,length_toList,card_univ] at bound
+  rw [(probeLeaves_perm owner).length_eq,Finset.length_toList,card_univ] at bound
   have w := card_leafCopies_le dis ha hb
   simp only [Paint,Fintype.card_sum,Fintype.card_bool,extent]
   refine le_trans (scale_le (Nat.add_le_add_left w (Fintype.card V)) ?_) (Nat.le_add_left _ _)

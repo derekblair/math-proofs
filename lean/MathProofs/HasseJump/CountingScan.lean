@@ -49,10 +49,11 @@ private theorem scan_bound {u : B.I × ℕ → ℕ}
     refine (sum_map_le_of_mem (v := fun i => u (x,i)) each).trans ?_
     rw [List.length_range]
     refine (Nat.mul_le_mul_right _ (count x)).trans_eq ?_
+    dsimp only
     rw [pow_add]
     ac_rfl
   have len : FPTBound B (fun x => (List.range (w x)).length) :=
-    ⟨b,j,fun x => by rw [List.length_range]; exact count x⟩
+    ⟨b,j,fun x => by simpa only [List.length_range] using count x⟩
   have one : FPTBound B (fun _ => 1) := ⟨fun _ => 1,0,fun _ => by simp⟩
   exact sum_time (sum_time total len) one
 

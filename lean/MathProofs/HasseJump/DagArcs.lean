@@ -9,13 +9,13 @@ The resulting list can repeat arcs. Membership gives the graph relation.
 namespace HasseJump.Clique.Slots.Syntax.Shortcut
 open HasseTreedepth Param
 open Orientation (Frame Stack Displays advance writeBlock nodes)
-open Compiler (Node annotate)
+open Compiler (annotate)
 
 def rectangle (us : Frame) (i j : ℕ) : Tape :=
   ((us ×ˢ us).filter fun z =>
     decide (z.1.2 = i) && decide (z.2.2 = j)).map fun z => (4,z.1.1,z.2.1)
 
-def record (_ : Unit) (fs : Stack) (a : Node) : Tape :=
+def record (_ : Unit) (fs : Stack) (a : Compiler.Node) : Tape :=
   bif decide (a.2.1 = 4) then rectangle (fs.getD 0 []) a.2.2.1 a.2.2.2 else []
 
 def arcs (xs : Tape) := ((annotate xs).2.foldl (writeBlock record ()) ([],[])).2
@@ -99,11 +99,11 @@ theorem edge_iff (ok : t.Valid) (full : ∀ x, x ∈ t.verts) (x y : Fin n) :
 
 variable {M : CostModel}
 
-theorem pts_record : PTS M fun q : Unit × Stack × Node => record q.1 q.2.1 q.2.2 := by
-  have o : PTS M fun q : Unit × Stack × Node => q.2.2.2 := PTS.snd.snd'.snd'
-  have fs : PTS M fun q : Unit × Stack × Node => q.2.1 := PTS.snd.fst'
+theorem pts_record : PTS M fun q : Unit × Stack × Compiler.Node => record q.1 q.2.1 q.2.2 := by
+  have o : PTS M fun q : Unit × Stack × Compiler.Node => q.2.2.2 := PTS.snd.snd'.snd'
+  have fs : PTS M fun q : Unit × Stack × Compiler.Node => q.2.1 := PTS.snd.fst'
   have us := PTS.getD' fs (PTS.const 0) []
-  have pairs := PTS.filter₂ (P := fun (q : Unit × Stack × Node) (z : (ℕ × ℕ) × ℕ × ℕ) =>
+  have pairs := PTS.filter₂ (P := fun (q : Unit × Stack × Compiler.Node) (z : (ℕ × ℕ) × ℕ × ℕ) =>
       decide (z.1.2 = q.2.2.2.2.1) && decide (z.2.2 = q.2.2.2.2.2)) (PTS.product' us us)
     ((PTS.eq' PTS.snd.fst'.snd' (pts_up o.snd'.fst')).and'
       (PTS.eq' PTS.snd.snd'.snd' (pts_up o.snd'.snd')))

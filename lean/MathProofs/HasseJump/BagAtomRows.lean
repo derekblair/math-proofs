@@ -23,7 +23,7 @@ theorem fits_iff (s : List ℕ) (x : ℕ) :
     fits P s x = true ↔ ∀ c ∈ cuts P, x ∈ c ∨
       (∃ a ∈ s, a ∉ c) ∧ ∀ a ∈ s, a ∈ c ∨ label P c x = label P c a := by
   simp only [fits,fitsCut,List.all_eq_true,List.any_eq_true,Bool.or_eq_true,
-    Bool.and_eq_true,Bool.not_eq_true',Bool.eq_false_iff,decide_eq_true_eq]
+    Bool.and_eq_true,Bool.not_eq_true',Bool.eq_false_iff,ne_eq,decide_eq_true_eq]
 
 theorem seed (B : Finset (Fin P.code.N)) (h : Together P B) :
     ∃ s ∈ rows P.code.N 3, ∀ x ∈ B, fits P s x.val = true := by

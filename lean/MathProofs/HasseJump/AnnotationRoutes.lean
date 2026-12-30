@@ -52,7 +52,8 @@ theorem leaves_eq (v : Fin n) (i : Fin k) (ks : List (Fin k)) :
     intro x y
     apply Bool.eq_iff_iff.mpr
     rw [incoming,Bool.and_eq_true,Bool.not_eq_true',decide_eq_false_iff_not,
-      decide_eq_true_eq,Fin.val_inj,Fin.val_inj,flag,decide_eq_true_eq,ports,Finset.mem_filter]
+      decide_eq_true_eq,Fin.val_inj,Fin.val_inj,flag,decide_eq_true_eq]
+    simp only [ports,Finset.mem_filter]
     constructor
     · rintro ⟨ne,rfl⟩
       exact ⟨Finset.mem_singleton_self _,x,fun h => ne (Finset.mem_singleton.mp h),
@@ -66,7 +67,8 @@ theorem leaves_eq (v : Fin n) (i : Fin k) (ks : List (Fin k)) :
     intro x y
     apply Bool.eq_iff_iff.mpr
     rw [outgoing,Bool.and_eq_true,Bool.not_eq_true',decide_eq_false_iff_not,
-      decide_eq_true_eq,Fin.val_inj,Fin.val_inj,flag,decide_eq_true_eq,ports,Finset.mem_filter]
+      decide_eq_true_eq,Fin.val_inj,Fin.val_inj,flag,decide_eq_true_eq]
+    simp only [ports,Finset.mem_filter]
     constructor
     · rintro ⟨ne,rfl⟩
       exact ⟨Finset.mem_singleton_self _,y,fun h => ne (Finset.mem_singleton.mp h),
@@ -97,7 +99,8 @@ theorem rectangle_eq (hl : Displays Fin.val l us) (hr : Displays Fin.val r vs)
   apply select_eq
   intro x y
   apply Bool.eq_iff_iff.mpr
-  rw [rectangle,Bool.and_eq_true,has_iff hl,has_iff hr,paired,decide_eq_true_eq]
+  rw [rectangle,Bool.and_eq_true,has_iff hl,has_iff hr]
+  simp only [paired,decide_eq_true_eq]
   constructor
   · rintro ⟨⟨hx,hi⟩,hy,hj⟩
     exact ⟨x,hx,y,hy,hi,hj,decide_eq_true rfl⟩

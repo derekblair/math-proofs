@@ -94,7 +94,8 @@ theorem total_precompose (g : JumpReduction M Q) (h : g.TotalMail)
   have fixed (c : ℕ) : FPTBound (withMail P) (fun _ => c) :=
     ⟨fun _ => c,0,fun _ => by simp⟩
   have time := sum_time (sum_time (fixed a) (lift_mail (P := P) prep)) (fixed b)
-  exact ⟨⟨_,M.comp (M.pair (M.comp first make) second) read,
+  have execute := M.comp (M.pair (M.comp first make) second) read
+  exact ⟨⟨_,execute,
     sum_time time (pull_mail f cost)⟩,pull_mail f bits⟩
 
 end HasseJump.WeightedCNF.JumpReduction

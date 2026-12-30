@@ -51,11 +51,11 @@ theorem atom_spec {p : Plan} (base : Keeps [] p) (tiny : A.card ≤ 1)
     (c : V → Colour) (u : Row) :
     Denotes p (atom (pins A c) A.card u) (total A c noArcs (test u)) := by
   have eq (f : V → ℕ) :
-      entry A c noArcs f (test u) =
+      Extrema.entry A c noArcs f (test u) =
         test u (norm (pins A c) (fun _ => 0) (fun _ => True)) 0 := by
     have good : Good noArcs f := by simp [Good,noArcs,tied,OutOk,InOk]
     have z : cardRel (noArcs : Arcs V) = 0 := by simp [cardRel,arcsOf,noArcs]
-    rw [entry,ite_eq_left good,tied_eq (real_noArcs f),z,tiny_view tiny]
+    rw [Extrema.entry,ite_eq_left good,tied_eq (real_noArcs f),z,tiny_view tiny]
     simp only [polarity,pow_zero,one_mul]
   rw [total,one_order tiny,eq]
   have unit : |polarity A.card| = 1 := by simp [polarity]

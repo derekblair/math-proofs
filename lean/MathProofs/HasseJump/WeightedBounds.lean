@@ -31,7 +31,7 @@ theorem table_bound (xs : List V) (w : V × V → ℕ) (t : Term V K) :
   rw [Nat.card_eq_fintype_card] at h
   rw [← card_image_of_injOn (table_unique xs w t)]
   refine (card_le_univ _).trans_eq ?_
-  rw [Key,Fintype.card_prod,h]
+  rw [Fintype.card_prod,h]
   simp only [Bank,Fintype.card_fun,Fintype.card_option,
     Fintype.card_bool,← pow_mul,limit]
 

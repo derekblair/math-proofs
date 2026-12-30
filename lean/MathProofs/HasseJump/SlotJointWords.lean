@@ -50,7 +50,7 @@ theorem jointWords_perm (X : Pins) :
     intro i hi j hj
     rw [lookup_map (token_mem.mpr hi) (rank w),lookup_map (token_mem.mpr hj) (rank w)]
 
-def fromWords (X Y : Pins) (xs ys : List Row) (i j : Row → Names) (k : Test Colour) : Line :=
+def fromWords (X Y : Pins) (xs ys : List Row) (i j : Row → Names) (k : Extrema.Test Colour) : Line :=
   xs.flatMap fun u => ys.flatMap fun v => (jointWords (X ∪ Y)).flatMap fun w =>
     signedPair (i u) (j v) (Sheets.charge w * jointTest X Y k u v (rank w))
 
@@ -62,7 +62,7 @@ private theorem across_rows (xs : List Row) {f g : Row → Line}
     rw [List.flatMap_cons,List.flatMap_cons]
     exact List.Perm.append (h x) ih
 
-theorem fromWords_eq (X Y : Pins) (xs ys : List Row) (i j : Row → Names) (k : Test Colour) :
+theorem fromWords_eq (X Y : Pins) (xs ys : List Row) (i j : Row → Names) (k : Extrema.Test Colour) :
     sortedLine (fromWords X Y xs ys i j k) = sortedLine (jointLine X Y xs ys i j k) := by
   apply sortedLine_congr
   unfold fromWords jointLine orderLine

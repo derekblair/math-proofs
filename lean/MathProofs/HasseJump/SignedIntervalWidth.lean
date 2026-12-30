@@ -46,8 +46,9 @@ theorem cover_le_cluster : Pairs.coverNumber (thin x) ≤ cluster x := by
     exact (Blocks.mem_group _ _ _).mp mi
   have hit : active x i ∨ active x j :=
     e.elim (touched x i j) (fun h => Or.symm (touched x j i h))
-  exact hit.imp (fun a => mem_filter.mpr ⟨mem_univ i,a,eq i mi a⟩)
-    (fun a => mem_filter.mpr ⟨mem_univ j,a,eq j mj a⟩)
+  have mem (k : Fin x.1.code.N) (a : active x k) (e : f k = c) : k ∈ members x f c :=
+    mem_filter.mpr ⟨mem_univ k,a,e⟩
+  exact hit.imp (fun a => mem i a (eq i mi a)) (fun a => mem j a (eq j mj a))
 
 theorem thin_bound : treewidth (HasseAdj (thin x).code.rel) ≤ cluster x :=
   (Pairs.width_le_cover (thin x)).trans (cover_le_cluster x)

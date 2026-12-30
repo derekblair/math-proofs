@@ -3,7 +3,7 @@ import MathProofs.HasseJump.OrientSpace
 /-! # Charging orientation from the order matrix and unmarked instructions -/
 namespace HasseJump.Clique.Slots.Syntax.Orientation
 open HasseTreedepth Param
-open Compiler (Node annotate pts_annotate)
+open Compiler (annotate pts_annotate)
 variable {M : CostModel}
 
 theorem poly_room (c d : ℕ) : PolyIn (room c d) id := by
@@ -16,11 +16,11 @@ theorem poly_room (c d : ℕ) : PolyIn (room c d) id := by
   have block : PolyIn (blockLimit c d) id := PolyIn.comp (f := argument) power req
   exact (stack.add ((PolyIn.const 1).add (n.mul block))).add (PolyIn.const 1)
 
-theorem pts_blocks {E : Type} [Code E] (block : E → Stack → Node → Tape)
-    (cost : PTS M fun q : E × Stack × Node => block q.1 q.2.1 q.2.2) :
-    PTS M fun q : E × List Node => q.2.foldl (writeBlock block q.1) ([],[]) := by
+theorem pts_blocks {E : Type} [Code E] (block : E → Stack → Compiler.Node → Tape)
+    (cost : PTS M fun q : E × Stack × Compiler.Node => block q.1 q.2.1 q.2.2) :
+    PTS M fun q : E × List Compiler.Node => q.2.foldl (writeBlock block q.1) ([],[]) := by
   obtain ⟨c,d,lim⟩ := cost.2
-  have roomPoly : PolyIn (fun q : E × List Node => room c d (csize q)) csize :=
+  have roomPoly : PolyIn (fun q : E × List Compiler.Node => room c d (csize q)) csize :=
     PolyIn.comp (f := csize) (poly_room c d) PolyIn.self
   refine pts_foldl_gen (pts_writeBlock (block := block) cost) PTS.fst (PTS.const ([],[])) PTS.snd roomPoly ?_
   intro q i _
@@ -34,7 +34,7 @@ theorem pts_blocks {E : Type} [Code E] (block : E → Stack → Node → Tape)
   exact Nat.add_le_add_right (Nat.add_le_add bound written) 1
 
 theorem pts_scan :
-    PTS M fun q : Env × List Node => q.2.foldl (step q.1) ([],[]) :=
+    PTS M fun q : Env × List Compiler.Node => q.2.foldl (step q.1) ([],[]) :=
   pts_blocks emit pts_emit
 
 theorem pts_translate : PTS M translate := by

@@ -80,7 +80,7 @@ theorem member_iff (z : Word) :
     member (pack (P,w)) z = true ↔ ∃ S ∈ family P w, z = square S := by
   change (decide (z.length = P.code.N * P.code.N) &&
     !(BinaryIndex.leBits (Guarded.count (template P w) z) [])) = true ↔ _
-  rw [Bool.and_eq_true,decide_eq_true_eq,Bool.not_eq_true',Bool.eq_false_iff,
+  rw [Bool.and_eq_true,decide_eq_true_eq,Bool.not_eq_true',Bool.eq_false_iff,ne_eq,
     BinaryIndex.leBits_iff,not_le]
   by_cases len : z.length = P.code.N * P.code.N
   · have eq : z.length = (pairs P.code.N).length := len.trans (pairs_length _).symm
@@ -103,6 +103,6 @@ theorem valid_iff (i : Word) :
     rw [Targets.count_template P w [] (Nat.zero_le _)]
     simp [family,PrefixRank.fiber_nil]
   change (!(BinaryIndex.leBits (Guarded.count (template P w) []) i)) = true ↔ _
-  rw [Bool.not_eq_true',Bool.eq_false_iff,BinaryIndex.leBits_iff,total,not_le]
+  rw [Bool.not_eq_true',Bool.eq_false_iff,ne_eq,BinaryIndex.leBits_iff,total,not_le]
 
 end HasseJump.Clique.Biclique

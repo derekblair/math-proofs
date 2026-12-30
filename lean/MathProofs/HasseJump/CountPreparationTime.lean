@@ -65,9 +65,10 @@ private theorem pipeline {P : A → Poset} {W : A → Weights} {D : A → ℕ}
   obtain ⟨ti,ri⟩ := M.ident (α := A)
   obtain ⟨_,gen,cost⟩ := accepted_poly (accepted_time M) p raw size
   obtain ⟨_,execute,poly⟩ := step.1
+  have run := M.comp (M.pair ri gen) execute
   have total : ∃ t, M.Runs (fun x => post (x,template (P x) (W x))) t ∧
       PolyIn t (fun x => Q (universeIndex (treewidth (HasseAdj (P x).code.rel))) + D x) :=
-    ⟨_,M.comp (M.pair ri gen) execute,
+    ⟨_,run,
       ((PolyIn.const ti).add cost).add (PolyIn.comp (f := input) poly packed)⟩
   obtain ⟨t,C,e,run,h⟩ := product_time total
   refine ⟨t,C,e,run,fun x => (h x).trans ?_⟩

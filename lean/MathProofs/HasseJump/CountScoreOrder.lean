@@ -63,7 +63,8 @@ theorem ordered_cost (M : CostModel) :
       PolyIn (fun s => csize (ordered s)) measure := by
   obtain ⟨⟨_,gen,time⟩,size⟩ := covered_cost M
   obtain ⟨⟨_,sort,work⟩,out⟩ := pts_arrange (M := M)
-  exact ⟨⟨_,M.comp gen sort,time.add (PolyIn.comp (f := covered) work size)⟩,
+  have execute := M.comp gen sort
+  exact ⟨⟨_,execute,time.add (PolyIn.comp (f := covered) work size)⟩,
     PolyIn.comp (f := covered) out size⟩
 
 end HasseJump.CountProgram.Window.Scores

@@ -41,7 +41,7 @@ theorem names_eq (p : Poset) (x : Fin (quotient p).code.N) :
     names p x.val = (members (project p) x).map Fin.val := by
   rw [names,← List.map_coe_finRange_eq_range,List.filter_map,members]
   refine congrArg (List.map Fin.val) (List.filter_congr fun y _ => Bool.eq_iff_iff.mpr ?_)
-  simp [Function.comp_def,← project_val]
+  simp only [Function.comp_def,decide_eq_true_eq,← project_val,Fin.val_inj]
 
 theorem inflate_eq (p : Poset) (t : Term (Fin (quotient p).code.N) (Fin k)) :
     inflate p (source t) = source (clone (project p) t) := by

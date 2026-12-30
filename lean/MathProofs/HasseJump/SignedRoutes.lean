@@ -59,7 +59,7 @@ theorem restore_eq (h : S ∈ opt x) (a b : Fin x.1.code.N) :
     rwa [ai,bj] at present
   · intro yes
     obtain ⟨⟨i,rfl⟩,⟨j,rfl⟩⟩ := supported x S legal a b yes
-    refine ⟨(i,j),by simp [pairs,List.mem_product],Bool.and_eq_true_iff.mpr
+    refine ⟨(i,j),List.mem_product.mpr ⟨List.mem_finRange _,List.mem_finRange _⟩,Bool.and_eq_true_iff.mpr
       ⟨Bool.and_eq_true_iff.mpr ⟨decide_eq_true rfl,decide_eq_true rfl⟩,?_⟩⟩
     exact (cell_eq (readback (name x) S) i j).trans yes
 

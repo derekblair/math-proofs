@@ -32,11 +32,9 @@ private theorem size_bounds :
   · intro P
     exact Nat.le_add_left _ _
   · intro P
-    unfold scale
-    omega
+    exact le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _)
   · intro P
-    unfold scale
-    omega
+    exact le_trans (Nat.le_add_left _ _) (Nat.le_add_right _ _)
 
 private theorem guess_bound (M : CostModel) :
     ∃ v, M.Runs (fun P : Poset => guess P.code) v ∧ PolyIn v scale := by

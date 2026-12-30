@@ -8,7 +8,6 @@ is never an argument of the local block generator.
 -/
 namespace HasseJump.Clique.Slots.Syntax.Orientation
 open HasseTreedepth Param
-open Compiler (Node)
 
 def mass (fs : Stack) := (fs.map List.length).sum
 
@@ -66,7 +65,7 @@ private theorem paint_size {m j : ℕ} (i : ℕ) (fs : Stack) (h : mass fs ≤ m
     · rw [csize_cons,csize_cons r,growth]
       omega
 
-theorem advance_size {m : ℕ} (fs : Stack) (a : Node) (h : mass fs ≤ m) (ha : csize a ≤ m) :
+theorem advance_size {m : ℕ} (fs : Stack) (a : Compiler.Node) (h : mass fs ≤ m) (ha : csize a ≤ m) :
     mass (advance fs a) ≤ mass fs + 1 ∧ csize (advance fs a) ≤ csize fs + growth m := by
   rcases a with ⟨b,t,i,j⟩
   simp only [csize_prod,csize_nat] at ha
@@ -107,9 +106,9 @@ def blockLimit (c d m : ℕ) := c * (argument m + 1)^d
 
 def room (c d m : ℕ) := stackLimit m + (1 + m * blockLimit c d m) + 1
 
-theorem blocks_size {E : Type} [Code E] (block : E → Stack → Node → Tape) {c d m : ℕ}
-    (lim : ∀ q : E × Stack × Node, csize (block q.1 q.2.1 q.2.2) ≤ c * (csize q + 1)^d)
-    (e : E) (xs : List Node) (he : csize e ≤ m) (len : xs.length ≤ m)
+theorem blocks_size {E : Type} [Code E] (block : E → Stack → Compiler.Node → Tape) {c d m : ℕ}
+    (lim : ∀ q : E × Stack × Compiler.Node, csize (block q.1 q.2.1 q.2.2) ≤ c * (csize q + 1)^d)
+    (e : E) (xs : List Compiler.Node) (he : csize e ≤ m) (len : xs.length ≤ m)
     (small : ∀ a ∈ xs, csize a ≤ m) :
     let s := xs.foldl (writeBlock block e) ([],[])
     mass s.1 ≤ xs.length ∧ csize s.1 ≤ 1 + xs.length * growth m ∧
@@ -141,8 +140,8 @@ theorem blocks_size {E : Type} [Code E] (block : E → Stack → Node → Tape) 
       omega
 
 theorem scan_size {c d m : ℕ}
-    (lim : ∀ q : Env × Stack × Node, csize (emit q.1 q.2.1 q.2.2) ≤ c * (csize q + 1)^d)
-    (e : Env) (xs : List Node) (he : csize e ≤ m) (len : xs.length ≤ m)
+    (lim : ∀ q : Env × Stack × Compiler.Node, csize (emit q.1 q.2.1 q.2.2) ≤ c * (csize q + 1)^d)
+    (e : Env) (xs : List Compiler.Node) (he : csize e ≤ m) (len : xs.length ≤ m)
     (small : ∀ a ∈ xs, csize a ≤ m) :
     let s := xs.foldl (step e) ([],[])
     mass s.1 ≤ xs.length ∧ csize s.1 ≤ 1 + xs.length * growth m ∧

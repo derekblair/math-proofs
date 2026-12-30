@@ -42,13 +42,15 @@ theorem tests_bound (k : ℕ) : tests d G k ≤ testLimit n k := by
   let m := capacity n k
   have each (j : ℕ) : roundTests d G k j ≤ m * trials n k m := by
     simp only [roundTests,keys_length,List.length_finRange]
-    exact Nat.mul_le_mul_left m (by simpa only [List.length_finRange] using
-      pool_bound d G (List.finRange n) (List.finRange k) j)
+    exact Nat.mul_le_mul_left m (by
+      simpa only [List.length_finRange] using
+        pool_bound d G (List.finRange n) (List.finRange k) j)
   have total := sum_map_le_of_mem (l := List.range (horizon n)) (v := roundTests d G k)
     (fun j _ => each j)
   rw [List.length_range] at total
-  exact Nat.add_le_add total (by simpa only [List.length_finRange] using
-    bank_length d G (List.finRange n) (List.finRange k) (horizon n))
+  exact Nat.add_le_add total (by
+    simpa only [List.length_finRange] using
+      bank_length d G (List.finRange n) (List.finRange k) (horizon n))
 
 /-- Mirror the stopping rule of `first`, including its untested endpoint. -/
 def scanTests : ℕ → ℕ → ℕ

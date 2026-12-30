@@ -34,7 +34,7 @@ theorem column_eq (ks : List K) (t : Term V K) (p : List Bool) (j : ℕ) :
   · simp [bucket,len]
 
 theorem histogram_unique (ks : List K) (t : Term V K) (p : List Bool) :
-    Set.InjOn Prod.fst ↑(histogram ks t p) :=
+    Set.InjOn Prod.fst (histogram ks t p : Set (Option ℕ × ℕ)) :=
   ((table ks t).map (bucket p (table ks t).width)).unique p
 
 theorem histogram_positive (ks : List K) (t : Term V K) (p : List Bool) :

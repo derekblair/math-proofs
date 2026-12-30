@@ -17,6 +17,7 @@ private theorem product {B : Parameterized} {s t : B.I → ℕ}
   obtain ⟨f,d,h⟩ := hs
   obtain ⟨g,e,k⟩ := ht
   refine ⟨fun i => f i * g i,d+e,fun x => (Nat.mul_le_mul (h x) (k x)).trans_eq ?_⟩
+  dsimp only
   rw [pow_add]
   ac_rfl
 

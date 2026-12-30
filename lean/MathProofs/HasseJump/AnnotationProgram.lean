@@ -31,6 +31,11 @@ theorem ask_length (q : Packet) (j : ℕ) (w : Word) : (ask q j w).length = q.1+
 noncomputable section
 variable {V K : Type} [DecidableEq K] [Fintype K]
 
+local instance : DecidableEq ((Row K × Row K) × Panel K × Panel K) := by
+  letI : DecidableEq (Row K × Row K) := inferInstance
+  letI : DecidableEq (Panel K × Panel K) := inferInstance
+  infer_instance
+
 def matrix (ks : List K) : Writer (Panel K) :=
   literal (ks.length * ks.length) (cells ks) id
 
@@ -59,7 +64,7 @@ theorem compile_works (ks : List K) (t : Term V K) :
     have m : Works (panel ks) (matrix ks) := literal_works _ (cells ks) id
     exact ((il.cross ir).cross (m.cross m)).transfer joinRows
 
-def directory (a : Ledger (Row K)) (i : Row K → Names) : Directory :=
+def directory (a : Ledger (Row K)) (i : Row K → Builder.Names) : Directory :=
   a.layout.map fun u => ((i u).1,pass u.1,u.2)
 
 def prepare (ks : List K) (t : Term V K) : Packet :=
@@ -83,7 +88,7 @@ theorem root_eq (ks : List K) (t : Term V K) (j : ℕ) (w : Word) :
     unfold Sparse.count
     apply congrArg (a.eval w)
     funext u
-    simp only [good,Bool.and_eq_true,decide_eq_true_eq,and_assoc]
+    simp only [good,a,Bool.and_eq_true,decide_eq_true_eq,and_assoc]
   rw [eq] at h
   change integerLine (integers (strip w b.1)) (relative (strip w b.1)
     (selectCells (decide (w.length ≤ a.width)) j (directory a b.2))) = _

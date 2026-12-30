@@ -47,7 +47,9 @@ theorem LevelCost.compressRank (h : LevelCost M F) (s : PTS M fun a => tokens (X
   refine (mem.branch less (PTS.const 0)).of_eq fun z => ?_
   by_cases m : z.2 ∈ X z.1
   · rw [ite_eq_left m,lower_rank (token_set _) _ m]
-  · rw [ite_eq_right m,rank,dite_eq_right m]
+  · rw [ite_eq_right m]
+    change SignedBags.rank (compress (X z.1) (F z.1)) z.2 = 0
+    rw [SignedBags.rank,dite_eq_right m]
 
 structure Readable (M : CostModel) (S : A → View Colour) : Prop where
   level : LevelCost M fun a => (S a).1
@@ -86,7 +88,7 @@ def Supported (X : Pins) (s : View Colour) :=
 theorem norm_supported (X : Pins) (f : Token → ℕ) (p : Token → Prop) :
     Supported X (norm X f p) := by
   intro i hi
-  exact ⟨by change rank (compress X f) i = 0; rw [rank,dite_eq_right hi],fun m => hi m.1⟩
+  exact ⟨by change SignedBags.rank (compress X f) i = 0; rw [SignedBags.rank,dite_eq_right hi],fun m => hi m.1⟩
 
 theorem check_view {T : A → View Colour} (s : PTS M fun a => tokens (X a))
     (u : Readable M S) (v : Readable M T)

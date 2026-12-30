@@ -24,7 +24,7 @@ def outputSet (o : OpCode) (l r : Finset ℕ) : Finset ℕ :=
   if o.1 = 0 then ∅ else if o.1 = 1 then {o.2.1} else
   if o.1 = 2 then l ∪ r else if o.1 = 3 then l.image (Term.recode o.2.1 o.2.2) else l
 
-def changeTest (X Y : Pins) (q : Colour → Colour) (u : Row) : Test Colour :=
+def changeTest (X Y : Pins) (q : Colour → Colour) (u : Row) : Extrema.Test Colour :=
   fun s => test u (paint X Y q s)
 
 def instructions (n : ℕ) (a : Node) (l r : Frame) (Z : Pins) (u : Row) : Line :=

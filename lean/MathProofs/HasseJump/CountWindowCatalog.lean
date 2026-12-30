@@ -35,11 +35,14 @@ theorem keys_eq (b : ℕ) (zs : List Pair) (H : Finset ℤ)
     (scores : zs.map Scores.decode = H.sort (· ≤ ·)) :
     (keys (allStates b) zs).map decode = keyList b H := by
   have prod (xs : List State) :
-      (xs.product zs).map decode = xs.product (zs.map Scores.decode) := by
+      (xs ×ˢ zs).map decode = xs ×ˢ (zs.map Scores.decode) := by
     induction xs with
     | nil => rfl
     | cons x xs ih => simp [List.product_cons,ih,List.map_map,Function.comp_def,decode]
-  rw [keys,Distinct.decode same decode same_iff,prod,scores,keyList]
+  rw [keys,Distinct.decode same decode same_iff]
+  change ((allStates b ×ˢ zs).map decode).dedup = _
+  rw [prod,scores,keyList]
+  rfl
 
 def fill (u : Bank) (zs : List Pair) (d : Targets.Sheet) : Sheet :=
   let b := d.2.2.1
@@ -82,8 +85,10 @@ private theorem rekey_eq (zs : List Pair) (scores : zs.map Scores.decode = H.sor
     rekey (bank (k+1)) zs (tag,bits,b.map (number n),rs) =
       (tag,bits,b.map (number n),keyList b.length H) := by
   have lookup : (bank (k+1)).getD b.length [] = allStates b.length := by
-    rw [bank,getD_of_lt _ (by simpa only [List.length_map,List.length_range] using
-      Nat.lt_succ_of_le small),List.getElem_map,List.getElem_range]
+    have h : b.length < (bank (k+1)).length := by
+      simpa only [bank,List.length_map,List.length_range] using Nat.lt_succ_of_le small
+    rw [getD_of_lt _ h]
+    simp only [bank,List.getElem_map,List.getElem_range]
   simp only [rekey,List.length_map,lookup,keys_eq _ zs H scores]
 
 private theorem schedule_eq (zs : List Pair) (scores : zs.map Scores.decode = H.sort (· ≤ ·))

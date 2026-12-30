@@ -37,11 +37,11 @@ private theorem labelled_rows (X : Pins) (m : ℕ) (xs : List Row) (nd : xs.Nodu
     obtain ⟨fresh,tail⟩ := List.nodup_cons.mp nd
     rw [List.map_cons,labelled_cons,List.map_cons,ih tail]
     refine congrArg₂ List.cons ?_ (List.map_congr_left ?_)
-    · simp only [locate,batch,if_pos rfl,names,batch_length,blank,List.length_replicate,
+    · simp only [locate,batch,ite_true,names,batch_length,blank,List.length_replicate,
         Targets.namePair,List.length_map]
     · intro v hv
       have ne : v ≠ u := fun e => fresh (e ▸ hv)
-      simp only [locate,batch,if_neg ne]
+      simp only [locate,batch,ite_eq_right ne]
 
 theorem labelled_eq (X : Pins) (n m : ℕ) :
     labelled m ((order X n).map (rowCode X)) =

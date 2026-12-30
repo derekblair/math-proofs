@@ -38,7 +38,8 @@ theorem card_report (K : Type) [Fintype K] :
     Nat.card (Report K) = reportSize (Fintype.card K) := by
   have h := card_store (Ports K)
   rw [Nat.card_eq_fintype_card] at h ⊢
-  rw [Report,Fintype.card_prod,h]
+  unfold Report
+  rw [Fintype.card_prod,h]
   simp only [Ports,Fintype.card_prod,Fintype.card_bool,reportSize,show 2 * 2 = (4 : ℕ) from rfl]
 
 variable {V K : Type} [DecidableEq K] [Fintype K] [DecidableEq V]

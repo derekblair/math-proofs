@@ -49,6 +49,7 @@ theorem either (h : Check M p) (k : Check M q) : Check M fun a => p a ∨ q a :=
 theorem neg (h : Check M p) : Check M fun a => ¬ p a := by
   obtain ⟨f,u,e⟩ := h
   refine ⟨_,u.not',fun a => ?_⟩
+  change (!f a) = true ↔ ¬ p a
   rw [← e]
   cases f a <;> decide
 
