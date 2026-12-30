@@ -580,6 +580,7 @@ import HasseDispatchHalt
 import HasseDispatchPaired
 import HasseDispatchLater
 import HasseDispatchZero
+import HasseDispatchRestore
 import HasseGapFrontier
 import HasseProbePrefix
 import HasseFinalCompletion
@@ -1153,6 +1154,7 @@ open Lean
     `HasseDispatchPaired,
     `HasseDispatchLater,
     `HasseDispatchZero,
+    `HasseDispatchRestore,
     `HasseGapFrontier,
     `HasseProbePrefix,
     `HasseFinalCompletion,
@@ -5742,6 +5744,16 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.Zero.words
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.Zero.consecutive
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.sample_eight
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.Restore.cuts
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.Restore.at_first
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.Restore.at_second
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.Restore.at_push
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.Restore.at_last
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.Restore.at_pop
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.Restore.at_right
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.Restore.restore_words
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.Restore.pair_words
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.Restore.boundaries
 #print axioms HasseCounting.Stack.SampleSweep.EmptyPaired.probe_iff
 #print axioms HasseCounting.Stack.SampleSweep.EmptyPaired.continuous
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.sample_seven

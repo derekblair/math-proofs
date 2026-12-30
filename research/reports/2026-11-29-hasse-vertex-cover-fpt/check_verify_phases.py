@@ -2591,7 +2591,7 @@ class ReceiptTests(TestCase):
         self.assertIn("HasseDispatchBatch", owners)
         self.assertIn("HasseDispatchGrid", owners)
         self.assertIn("HasseDispatchLocal", owners)
-        for stage in ["Placement", "Ends", "Filter", "Reconstruct", "Halt", "Later", "Zero"]:
+        for stage in ["Placement", "Ends", "Filter", "Reconstruct", "Halt", "Later", "Zero", "Restore"]:
             self.assertIn("HasseDispatch"+stage, owners)
         for proof in ["grid_exit", "records_ready", "finish_table", "empty_trace", "budget",
                       "continuous", "single_steps", "resume"]:
@@ -2600,6 +2600,8 @@ class ReceiptTests(TestCase):
         self.assertIn(lean.DIV+"Dispatch.sample_eight", requests)
         for proof in ["native_start", "at_test", "at_push", "consecutive"]:
             self.assertIn(lean.DIV+"Dispatch.Sweep.Zero."+proof, requests)
+        for proof in ["cuts", "at_right", "restore_words", "pair_words", "boundaries"]:
+            self.assertIn(lean.DIV+"Dispatch.Sweep.Restore."+proof, requests)
         self.assertIn(lean.DIV+"Dispatch.Sweep.local_position", requests)
         self.assertIn(lean.DIV+"Dispatch.Sweep.delivered", requests)
         self.assertIn(lean.DIV+"Dispatch.Sweep.through_halt", requests)

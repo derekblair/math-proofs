@@ -3364,6 +3364,39 @@ and 123 are later probe interiors. The final division retains
 record](../../../VERIFY-187.md#tranche-96-native-probes) gives
 the digests and next restart at probe 33.
 
+### The first gap outside division
+
+The [first sample](HasseDispatchZero.lean) starts with a bank of
+49 points. After moving the head point, each successful test transfers
+one mark from `pw` to `base`, then the body pushes a zero onto `z`.
+At the test for pair $j$, the three heights are $W-j,j,j$. At the push
+they are $W-j-1,j+1,j$. The theorem `Zero.consecutive` places action
+words 39 and 8 at clocks $10774805354770474+2j$ and the next step in
+the compiled transcript. The earlier scalar run stopped on the test
+for $j=1+2^{36}$.
+
+The [continuation](HasseDispatchRestore.lean) proves the remaining
+cuts and words in the same transcript. Clocks start at zero. Each
+interval excludes its right endpoint.
+
+| First clock | Stop | Words |
+| ---: | ---: | --- |
+| 10774942793723948 | 15434167343365466 | 39, 8 for the remaining pairs |
+| 15434167343365466 | 17763848337662964 | 5, then $W$ transfers of 39, then 5 |
+| 17763848337662964 | 22423210326257956 | 39, 8 for every pair of the second word |
+| 22423210326257956 | 24752891320555454 | 5, then $W$ transfers of 39, then 5 |
+| 24752891320555454 | 24752891320555455 | 6, dropping the low bit |
+
+At the next clock word 9 writes the true bit. That clock already
+belongs to a checked window. The [pair loop](check_zero_pairs.c)
+reads each source mark and checks each emitted zero before reusing
+its page. The [restores](check_zero_restore.c) read the marks back
+from the unary representation. Both use calculated entry states
+and shared control. The [boundary interpreter](check_zero_finish.py)
+executes the empty tests and the drop. The [union check](check_zero_union.py)
+uses both ordered indices, leaves the probe restart intact and counts
+only the intervals covered by its input logs.
+
 ## Near-optimal jump score histograms
 
 [Near-optimal and optimal counts, ranking and sampling by modular width](MODULAR-NEAR-OPTIMAL-JUMPS.md) uses local repair, signed seam inversion, and a [scalable prime cross-bump moment oracle](PRIME-CROSS-MOMENT-ORACLE.md). The stitched replay checks 4,608 exact profiles with every prime request served by the scalable oracle. Identified proof pieces and replay are not an end-to-end Lean complexity theorem.
