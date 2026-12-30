@@ -5,7 +5,7 @@ They are organized in a single library grouped by mathematical discipline (`Math
 
 See the [Comparator README](ComparatorChallenges/README.md) for more information about how to verify exported theorem statements against trusted challenge files, [`docs/`](docs/) for per-family formalization scope documents, and [`formalization.yaml`](formalization.yaml) for the machine-readable catalogue.
 
-For PR #182 the [dyadic rank proof map](docs/dyadic-rank.md) tracks Sections 1–497. The [bakkie record](../VERIFY-182.md#tranche-101-resume-on-bakkie) distinguishes the eight repaired targets and packed transform proofs from the UNVERIFIED full aggregate. The new scan stores selected column addresses, reuses both scratch regions and returns the ordered field factors. The unrestricted bit-time bound from raw lists remains open.
+For PR #182 the [dyadic rank proof map](docs/dyadic-rank.md) covers Sections 1–502. The [bakkie build](../VERIFY-182.md#tranche-102-on-bakkie) checks all 1,833 family modules, the umbrella, the signed caller and the axiom audit. The packed scan reloads its transform only at pivots and reconstructs the ordered strips across screened primes. The unrestricted bit-time bound from raw lists remains open.
 
 ## Building the Lean library
 
