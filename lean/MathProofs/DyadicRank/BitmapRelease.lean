@@ -50,7 +50,7 @@ theorem release_spec (ha : Valid a) (ht : slot a i = some t) :
       contradiction
     rw [he.other l eq] at hl
     exact ha.lengths l s hl
-  · simp [clearSlot,Array.getElem?_setIfInBounds,hi]
+  · simp [clearSlot,hi]
   · rw [Hole,← hs.heads]
     exact ⟨hh.trans_eq wh.size.symm,wh.inside⟩
   · rw [Hole,← hs.data]

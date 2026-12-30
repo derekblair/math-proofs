@@ -22,7 +22,7 @@ theorem mixed_rank (N : Input n) (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
     readInts (Role p) (Fin n) y.1 = Matrix.of (Pinned.entry N w) ∧
       y.1.size = (2+p)*n ∧ y.2 ≤ mixedPrice n (Arena.entries N) (bits n) (bits M) r p := by
   obtain ⟨he,hs,hc⟩ := mixed_tail N o hn w hm hw hp r old
-  rw [Nat.sub_eq_zero_of_le h,Nat.zero_mul,Nat.add_zero] at hc
+  rw [Nat.sub_eq_zero_of_le h,Nat.zero_mul,Nat.add_zero (mixedPrice n (Arena.entries N) (bits n) (bits M) r p)] at hc
   exact ⟨he,hs,hc⟩
 
 set_option maxHeartbeats 800000 in

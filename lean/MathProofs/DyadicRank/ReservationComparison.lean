@@ -33,7 +33,8 @@ theorem reserved_vs_growth (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (
   simp only [pay] at hc
   dsimp only
   rw [destinationProfile_eq]
-  refine ⟨congrArg Prod.fst hb,?_⟩
+  have ha := congrArg Prod.fst hb
+  refine ⟨ha,?_⟩
   omega
 
 theorem reservedProfile_empty (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (w : Rows n p)

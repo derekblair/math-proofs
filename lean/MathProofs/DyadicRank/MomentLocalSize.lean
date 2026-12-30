@@ -40,7 +40,7 @@ theorem build_size (d : ℕ) (vs : List V) (A : Finset I) (M : I → V → Prop)
     have hp := card_pos.mpr (nonempty_iff_ne_empty.mpr he)
     refine (tip_size N E _ A M (vs.toFinset_card_le.trans (by simpa using hd))).trans ?_
     refine le_trans ?_ (budget_mono N (Fintype.card I) 0 vs hp)
-    simp only [budget,mass,growth,pow_one,Nat.mul_one,Nat.one_mul,scale]
+    simp only [budget,mass,growth,pow_one,Nat.one_mul,scale]
     have : 0 < (2:ℕ)^Fintype.card I := by positivity
     omega
   | succ d ih =>
