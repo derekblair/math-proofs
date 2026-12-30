@@ -23,7 +23,7 @@ private theorem same_bit {a x y : ℕ} {ts : List (ℕ × ℕ)} (m : (a,7) ∈ t
     exact ⟨i+1,by simp [signatureAt,Nat.testBit_or,Nat.testBit_shiftLeft,p],
       by simp [signatureAt,Nat.testBit_or,Nat.testBit_shiftLeft,q]⟩
 
-private theorem each (m : xs ∈ within d t pool) :
+theorem within_members (m : xs ∈ within d t pool) :
     xs.length = d ∧ ∀ x ∈ xs, ∃ z ∈ pool, z.bits = x := by
   induction d generalizing t pool xs with
   | zero =>
@@ -63,7 +63,7 @@ private theorem once {a : ℕ} (test : (a,7) ∈ largest g 7)
         apply List.eq_nil_iff_forall_not_mem.mpr
         intro x mem
         obtain ⟨k,hy⟩ := List.mem_filter.mp mem
-        obtain ⟨y,l,rfl⟩ := (each j).2 x k
+        obtain ⟨y,l,rfl⟩ := (within_members j).2 x k
         obtain ⟨p,f⟩ := List.mem_filter.mp l
         have no := eq_of_beq (Bool.and_eq_true_iff.mp f).1
         obtain ⟨r,v,w⟩ := same_bit test (eq_of_beq hx) (eq_of_beq hy)
@@ -108,7 +108,7 @@ theorem pair_price (m : xs ∈ Pairs g) (ok : valid7 g ps = true) :
     rw [collect,allowance]
     exact Nat.add_le_add (Nat.mul_le_mul_right w t) (ih ok.2)
 
-private theorem shrink {out : List Pick} (m : xs ∈ within d t pool)
+theorem within_shrink {out : List Pick} (m : xs ∈ within d t pool)
     (inc : ∀ z ∈ pool, z.bits ∈ xs → z ∈ out) : xs ∈ within d t out := by
   induction d generalizing t pool xs out with
   | zero => exact m
@@ -130,13 +130,13 @@ theorem narrow7 (ok : valid7 g ps = true) (bound : restrict7 g keep ps b = true)
     (m : xs ∈ Pairs g) : xs ∈ shortPairs g keep := by
   have ub := pair_price m ok
   unfold Pairs at m
-  obtain ⟨len,members⟩ := each m
+  obtain ⟨len,members⟩ := within_members m
   have low (x : ℕ) (i : x ∈ xs) : b ≤ price x ps ∧
       (x ∈ keep ∨ allowance 7 ps < 7*b + price x ps) := by
     obtain ⟨_,j,rfl⟩ := members x i
     obtain ⟨z,p,rfl⟩ := List.mem_map.mp j
     exact of_decide_eq_true (List.all_eq_true.mp bound z p)
-  apply shrink m
+  apply within_shrink m
   intro z j i
   obtain ⟨y,p,rfl⟩ := List.mem_map.mp j
   let x := (charged g 7 true y).bits
