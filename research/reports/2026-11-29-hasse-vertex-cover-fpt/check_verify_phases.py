@@ -520,6 +520,10 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_final_order.py",
                      driver["REPORT"] / "check_final_probes.py", driver["REPORT"] / "check_final_receipts.py",
                      driver["REPORT"] / "check_zero_prefix.py", driver["REPORT"] / "check_zero_prefix.c",
+                     driver["REPORT"] / "check_zero_pairs.py", driver["REPORT"] / "check_zero_pairs.c",
+                     driver["REPORT"] / "check_clock_lean.py",
+                     driver["REPORT"] / "check_zero_restore.c", driver["REPORT"] / "check_zero_finish.py",
+                     driver["REPORT"] / "check_zero_union.py",
                      driver["REPORT"] / "check_double_steps.py", driver["REPORT"] / "check_double_steps.c",
                      driver["REPORT"] / "check_cube_rows.py", driver["REPORT"] / "check_cube_rows.c",
                      driver["REPORT"] / "check_word_runs.py", driver["REPORT"] / "check_word_path.py",
@@ -2587,12 +2591,15 @@ class ReceiptTests(TestCase):
         self.assertIn("HasseDispatchBatch", owners)
         self.assertIn("HasseDispatchGrid", owners)
         self.assertIn("HasseDispatchLocal", owners)
-        for stage in ["Placement", "Ends", "Filter", "Reconstruct", "Halt", "Later"]:
+        for stage in ["Placement", "Ends", "Filter", "Reconstruct", "Halt", "Later", "Zero"]:
             self.assertIn("HasseDispatch"+stage, owners)
         for proof in ["grid_exit", "records_ready", "finish_table", "empty_trace", "budget",
                       "continuous", "single_steps", "resume"]:
             self.assertIn(lean.DIV+"Dispatch.Sweep."+proof, requests)
         self.assertIn(lean.DIV+"Dispatch.later_counts", requests)
+        self.assertIn(lean.DIV+"Dispatch.sample_eight", requests)
+        for proof in ["native_start", "at_test", "at_push", "consecutive"]:
+            self.assertIn(lean.DIV+"Dispatch.Sweep.Zero."+proof, requests)
         self.assertIn(lean.DIV+"Dispatch.Sweep.local_position", requests)
         self.assertIn(lean.DIV+"Dispatch.Sweep.delivered", requests)
         self.assertIn(lean.DIV+"Dispatch.Sweep.through_halt", requests)
