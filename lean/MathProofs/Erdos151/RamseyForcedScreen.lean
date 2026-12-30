@@ -10,10 +10,12 @@ def extraTestsAt (k : ℕ) (g : List ℕ) (r : ℕ) :=
   ((allRows g).filter fun z => decide (z.2 = k+1 ∨ (z.2 = k ∧ z.1 &&& r = 0))).map
     fun z => (z.1,6)
 
-def extraCheckAt (k : ℕ) (g : List ℕ) (r : ℕ) :=
+def extraCheckFor (partners k : ℕ) (g : List ℕ) (r : ℕ) :=
   let tests := extraTestsAt k g r
   let tags := (rows g).map fun z => signature z.1 tests
-  (tags.all fun a => a != 0) && excludes 6 tags
+  (tags.all fun a => a != 0) && excludes partners tags
+
+abbrev extraCheckAt := extraCheckFor 6
 
 abbrev extraTests := extraTestsAt 5
 abbrev extraCheck := extraCheckAt 5
@@ -70,8 +72,8 @@ private theorem extra_apart {tests : List (ℕ × ℕ)}
       omega
     omega
 
-private theorem disjoint_six {tags : List ℕ} (safe : excludes 6 tags = true)
-    (nz : (tags.all fun a => a != 0) = true) (size : ys.length = 6)
+private theorem disjoint_rows {tags : List ℕ} {n : ℕ} (safe : excludes n tags = true)
+    (nz : (tags.all fun a => a != 0) = true) (size : ys.length = n)
     (mem : ∀ y ∈ ys, y ∈ tags) (apart : ys.Pairwise (fun a b => a &&& b = 0)) : False := by
   have both : ys.Nodup ∧ ∀ a ∈ ys, ∀ b ∈ ys, a ≠ b → a &&& b = 0 := by
     clear size
@@ -97,8 +99,8 @@ private theorem disjoint_six {tags : List ℕ} (safe : excludes 6 tags = true)
   · exact fun a i => mem a (List.mem_toFinset.mp i)
   exact fun a i b j => both.2 a (List.mem_toFinset.mp i) b (List.mem_toFinset.mp j)
 
-theorem extra_absent_at {cap : ℕ} (check : extraCheckAt cap g r = true)
-    (m : xs ∈ survivors g (cap+1) 7 t true) :
+theorem extra_absent_for {cap : ℕ} (check : extraCheckFor d cap g r = true)
+    (m : xs ∈ survivors g (cap+1) (d+1) t true) :
     r ∉ xs := by
   intro chosen
   obtain ⟨left,right,rfl⟩ := List.append_of_mem chosen
@@ -107,7 +109,7 @@ theorem extra_absent_at {cap : ℕ} (check : extraCheckAt cap g r = true)
   unfold respects passes at pass
   obtain ⟨length,present⟩ := pool_rows poolMem
   let rest := left ++ right
-  have six : rest.length = 6 := by
+  have num : rest.length = d := by
     simp only [List.length_append,List.length_cons] at length
     unfold rest
     rw [List.length_append]
@@ -129,10 +131,10 @@ theorem extra_absent_at {cap : ℕ} (check : extraCheckAt cap g r = true)
     have keep : (w.1 &&& r == 0) = true := by simp [miss]
     rw [List.filter_cons,if_pos keep,List.length_cons] at bound
     omega
-  unfold extraCheckAt at check
+  unfold extraCheckFor at check
   obtain ⟨nz,safe⟩ := Bool.and_eq_true_iff.mp check
-  refine disjoint_six (ys := rest.map fun a => signature a (extraTestsAt cap g r))
-    safe nz (by rw [List.length_map,six]) ?_ (extra_apart one)
+  refine disjoint_rows (ys := rest.map fun a => signature a (extraTestsAt cap g r))
+    safe nz (by rw [List.length_map,num]) ?_ (extra_apart one)
   intro a i
   obtain ⟨b,j,rfl⟩ := List.mem_map.mp i
   have full : b ∈ left ++ r :: right := by
@@ -143,6 +145,10 @@ theorem extra_absent_at {cap : ℕ} (check : extraCheckAt cap g r = true)
   obtain ⟨w,i,rfl⟩ := List.mem_map.mp u
   rw [← e]
   exact List.mem_map.mpr ⟨w,i,rfl⟩
+
+theorem extra_absent_at {cap : ℕ} (check : extraCheckAt cap g r = true)
+    (m : xs ∈ survivors g (cap+1) 7 t true) : r ∉ xs :=
+  extra_absent_for (d := 6) check m
 
 theorem extra_absent (check : extraCheck g r = true) (m : xs ∈ survivors g 6 7 38 true) :
     r ∉ xs := extra_absent_at (cap := 5) check m

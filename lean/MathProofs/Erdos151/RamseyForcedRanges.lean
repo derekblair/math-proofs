@@ -20,7 +20,7 @@ theorem thin_within {r d t : ℕ} {xs : List ℕ} {pool : List Pick}
       obtain ⟨ys,j,rfl⟩ := List.mem_map.mp u
       rw [within,List.mem_flatMap]
       refine ⟨x,List.mem_filter.mpr ⟨i,ok _ (List.mem_cons_self ..)⟩,?_⟩
-      rw [if_pos flag]
+      rw [ite_eq_left flag]
       refine List.mem_map.mpr ⟨ys,?_,rfl⟩
       have go := ih j (fun y n => ok y (List.mem_cons_of_mem _ n))
       simpa only [List.filter_filter,Bool.and_comm] using go
@@ -43,7 +43,7 @@ def Fits : List (ℕ × ℕ) → List ℕ → Prop
 
 variable {bounds : List (ℕ × ℕ)} {g xs : List ℕ} {r lo mid hi : ℕ}
 
-private theorem scan_mem {d t : ℕ} {pool : List Pick}
+theorem scan_mem {d t : ℕ} {pool : List Pick}
     (m : xs ∈ within d t pool) (fits : Fits bounds xs) :
     xs ∈ scanIntervals d t pool bounds := by
   induction d generalizing xs t pool bounds with
@@ -61,7 +61,7 @@ private theorem scan_mem {d t : ℕ} {pool : List Pick}
         rw [scanIntervals]
         refine List.mem_flatMap.mpr ⟨x,?_,?_⟩
         · exact List.mem_filter.mpr ⟨i,decide_eq_true ⟨fits.1,fits.2.1⟩⟩
-        rw [if_pos flag]
+        rw [ite_eq_left flag]
         exact List.mem_map.mpr ⟨ys,ih j fits.2.2,rfl⟩
       exact (List.not_mem_nil u).elim
 
@@ -83,7 +83,7 @@ private theorem Fits.pad (m : Fits bounds xs) : Fits (bounds ++ [(0,0)]) xs := b
   induction bounds generalizing xs with
   | nil =>
     simp only [List.nil_append,Fits]
-    exact ⟨Nat.zero_le _,.inl rfl,trivial⟩
+    exact ⟨Nat.zero_le _,.inl trivial,trivial⟩
   | cons b bs ih =>
     simp only [List.cons_append,Fits] at m ⊢
     exact ⟨m.1,m.2.1,ih m.2.2⟩
