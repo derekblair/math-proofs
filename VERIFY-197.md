@@ -10,6 +10,143 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Bakkie math-formalize79-197
+
+**PARTIAL. Verified through [scheduled_budget](research/reports/2026-11-29-general-urm-treewidth/URMPostorderAdvice.lean)
+at `fd9d715969a2f3ca3771b987bf8b32d08e6a2b4e`.** On 30 December
+2026 the clean worktree, fetched PR branch and GitHub head agreed
+at `1299f6e2845799929325298cdb05f715aa40b0f4`. Both Lean Action CI
+runs on that revision were queued at the start and at the subsequent
+check after `349f9b00a`. The evidence below is local to bakkie.
+
+### Scope of the new bound
+
+* `5bf86c531` and `4ff894fb3` introduced word arithmetic, signed
+  decoding, truncated polynomial products, competition and padded
+  branch banks with a charge for selecting both halves at each
+  address bit.
+* `b5c49cd15` and `6c98055b7` proved the postorder evaluation
+  through the final probe. Vacancies, empty tables, full suffix
+  hits, right-first joins and cancellation at the optimum are
+  covered. A present zero polynomial remains distinguishable
+  from absence.
+* `36b1893c2`, `fdca851b2` and `fd9d71596` shared a fixed library
+  and root address across the specified dimensions, charged for
+  dispatch and bounded the total. The [proof map](lean/docs/general-urm-treewidth.md)
+  gives the chain of 16 new modules and the
+  [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+  gives the individual gate and space allowances.
+
+For a supplied valid nice decomposition take $b=t+1$ slots, $D$
+nodes, $m$ introduced edges and weights of magnitude at most $2^B$.
+Set $u=\operatorname{Nat.log}(2,m)+1+B$ and let $J,H$ denote the
+state and branch widths. For all masks and such weights, running
+the library on the scheduled commands agrees with `Program.solve`
+on absence, optimum score and all signed coefficients. The cost
+includes $2DT+4DF$ transfer units for $T$-bit commands and $F$-bit
+frames. Annotated Boolean gates plus transfers plus peak resident
+bits are at most $2^{40(2J+H+4)}(D+u+2)^{40}$. The space allowance
+includes the entire library, root address, commands, operand stack,
+current bank, raw array, output frame, gate outputs and probe.
+This is a separate evaluation from the three-file replay below.
+
+**Open.** The library uses a key assignment obtained by finite choice.
+The model counts annotated operations with fixed routing and free
+constants, wiring and fanout. The arities and join order are invariant
+under changes of weights and masks on one decomposition. Constructing
+the library and commands uniformly, obtaining the decomposition and
+implementing the wiring on a bit machine remain outside the bound.
+Full solver bit-time and global peak storage from graph input remain
+open. The verified readout concerns accepting numbered histories.
+The graph counting and unique restriction arguments remain outside
+this build.
+
+### Build and kernel evidence
+
+The serial build used a fresh, initially empty private output directory
+and Lean 4.35.0 with `-M49152 --trust=0`. Each cached package revision
+matched the [manifest](lean/lake-manifest.json), including Mathlib
+`56a005855ea17e0b0958f73ec801ae140b0a1679`. The direct compiler
+invocation for each local module had the following form, with the
+private output first in `LEAN_PATH` and the package builds after it.
+
+```sh
+"$T/bin/lean" -M49152 --trust=0 --root="$folder" -o "$dest" "$src"
+```
+
+`program.log` covers the first 76 modules through `URMPostorderFiles`.
+The same build continued in `inc1.log` through `inc29.log`. A module
+was reused only with its object and the matching SHA-256 digest of
+its source bytes followed by the recursive digests of its local
+imports in source order. The driver checked for source changes after
+compilation. Early attempts exposed errors in the new proofs,
+including the pending presence flag during insertion and the instance
+for enumerating Boolean fields. Failed steps were corrected and
+rebuilt. The final target exited 0. Its recursive source digest was
+`7a945f2c1e7e462029323e5576c57bc31c7b499ba49d4812ef731bc1ebaea1a1`.
+
+`checked.log` collects the successful blocks for the final digests,
+with the originating logs named. All **92 local modules** (81 dossier
+and 11 canonical) had matching sources and objects. There were 62
+inherited warnings and no errors in those blocks. The whole-word
+scan of these sources found no `sorry`, `sorryAx`, `admit`,
+`native_decide` or `axiom`. The [log checker](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py)
+matched 35 queries with `--program` and 489 with
+`--through URMPostorderAdvice`. Independent kernel replay and a
+separate imported `Lean.collectAxioms` audit both exited 0. Replay
+skips 46 unsafe or partial declarations. The audit included those
+46 and found only subsets of `propext`, `Classical.choice` and
+`Quot.sound` across all 3,365 declarations. Excerpts follow.
+
+```text
+'URMForestLift.Reduction.Summary.Bits.Program.Post.Binary.scheduled_budget' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+PASS URMPostorderAdvice 92 Wed Dec 30 02:22:44 2026
+Matched 489 queries from 81 dossier modules through URMPostorderAdvice. Check build exit and kernel replay separately.
+PASS 92 modules, 3365 constants including 46 unsafe/partial skipped
+PASS 3365 declarations across 92 local modules
+```
+
+The private bakkie scratch directory is
+`~/projects/math/scratch/math-formalize79-197.SpDMxAye`.
+The logs there have the following SHA-256 values.
+
+| File | SHA-256 |
+|---|---|
+| `checked.log` | `c0946251683a7e9ec13272833894281d48c398b764d006c6a72f53bcf825c053` |
+| `kernel.log` | `58e38e5e6f774592cd3eac0eca76522db7c9dcc99746e4e19ac305c2233c34aa` |
+| `imported.log` | `9860d3e292235e72805bd68453f90a27012e2da57d93e11bb20ad0aae420a59e` |
+| `dispatch.audit` | `c27d2230a19423519b805c0ea9983bab8897c17764891d7e9d8f7df970cfc194` |
+
+### Finite checks and paper
+
+The independent [Python audit](research/reports/2026-11-29-general-urm-treewidth/urm-postorder-bank-audit.py)
+passed on 21,844 word pairs through seven bits and 803 synthetic
+plans with 4,406 nodes. The 48,492 raw positions included 41,335
+vacancies. The audit exercised 73,395 modular products, 145,476
+insertion cells, 207 right-first joins and 3,212 probes. Of the
+probes, 2,546 were absent and 34 returned a present zero polynomial.
+It also checked 23 template selections and 4,064 weight replacements.
+
+The driver passed `bash -n` and static coverage checks for 1,402
+dossier modules, 1,975 local imports and 111 Python entries. The
+log checker self-test accepted 8 synthetic cases and rejected 110.
+The full dossier driver was not run. Lean verification here extends
+only to the 92 modules above.
+
+`349f9b00a` updated the reports, catalogue, proof map and
+[paper](preprints/general-urm-treewidth/paper.pdf). Tectonic rebuilt
+the [source](preprints/general-urm-treewidth/paper.tex) offline.
+The 114-page PDF passed `qpdf --check`. The log had no missing
+characters, unresolved references or box warnings. Rendered pages
+30–32 and 114 were inspected. SHA-256 values follow.
+
+| File | SHA-256 |
+|---|---|
+| `paper.tex` | `791d62f0b05fcd1a1bad0c0a97ac900837bf321e2939d939a4054a2ceec20143` |
+| `paper.pdf` | `414ff4650774cbb5061a93858c5ea2b0fdc050245f45969b674974dc00a3c04d` |
+
 ## Bakkie resume of math-formalize78-197
 
 **PARTIAL. The four Program dependencies are clear.** On 30 December
