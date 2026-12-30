@@ -96,7 +96,7 @@ def one := 1
 end Z
 end X.Y"""
         self.assertEqual(list(clock.declarations(code)), [("X.Y.ok", True), ("X.Y.Z.one", False)])
-        for bad in ("namespace X", "theorem strange? : True", "public lemma unsupported"):
+        for bad in ("namespace X", "theorem strange$ : True", "public lemma unsupported"):
             with self.assertRaises(ValueError):
                 list(clock.declarations(bad))
 
@@ -129,9 +129,50 @@ end X.Y"""
             with self.assertRaises(ValueError):
                 clock.targets(files, requests, {"HasseDifferences"})
 
+    def test_private_proofs_and_owners(self):
+        code = "namespace X\nprivate lemma local : True := trivial\nend X"
+        self.assertEqual(list(clock.declarations(code, private=True)), [("X.local", True)])
+        for bad in ("private lemma x$ : True := trivial", "private theorem «name» : True := trivial"):
+            with self.assertRaises(ValueError):
+                list(clock.declarations(bad, private=True))
+        owners = clock.DRIVER["source_owners"](self.plan[0])
+        self.assertEqual(len(owners), 8815)
+        private = [proof for name, (_, proof) in owners.items() if name.startswith("_private.")]
+        self.assertEqual((sum(private), len(private)-sum(private)), (1079, 296))
+        self.assertTrue(any(n.endswith(".left?") for n in owners))
+        expected = {"A.x": ("A", True), "B.f": ("B", False), "_private.A.0.A.h": ("A", True)}
+        rows = ["Owned A true [propext] A.x", "Owned B false [] B.f",
+                "Owned A true [Quot.sound] _private.A.0.A.h", "Owned B false [] generated",
+                "2 modules, 5 stored entries, 4 declarations, 2 theorem entries",
+                "Replay scope 4 eligible, 0 recursive companions", "Axiom union [propext, Quot.sound]",
+                "'A.x' depends on axioms: [propext]"]
+        log = "\n".join(rows)
+        check = clock.DRIVER["check_audit"]
+
+        def verify(text, previous=None):
+            check(text, ["A.x"], {"A", "B"}, files=[Path("A.lean"), Path("B.lean")], previous=previous)
+
+        with patch.dict(check.__globals__, source_owners=lambda _: expected), redirect_stdout(StringIO()):
+            history = {}
+            verify(log, history)
+            verify(log.replace("B false [] generated", "A false [] generated"), history)
+            for old, new in [("A true [Quot.sound]", "B true [Quot.sound]"),
+                             ("_private.A.0.A.h", "A.h"), ("[] generated", "[] B.f"),
+                             ("[propext] A.x", "[] A.x"), ("[Quot.sound]", "[bad]"),
+                             ("B false [] B.f", "B true [] B.f"), ("Owned B", "Owned C"),
+                             ("Axiom union [propext,", "Axiom union [propext, Classical.choice,"),
+                             ("Owned B false", "Owned B incomplete")]:
+                with self.subTest(old=old), self.assertRaises(ValueError):
+                    verify(log.replace(old, new))
+            with self.assertRaisesRegex(ValueError, "changed source"):
+                verify(log.replace("[] B.f", "[propext] B.f"), history)
+
     def test_synthetic_log(self):
         audit = self.small
         lines = ["1 modules, 8 stored entries, 8 declarations, 5 theorem entries",
+                 *(f"Owned HasseDifferences true [propext] {name}" for name in audit.names),
+                 "Owned HasseDifferences false [] HasseCounting.Stack.Differences.difference",
+                 "Owned HasseDifferences false [] aux1", "Owned HasseDifferences false [] aux2",
                  "Replay scope 8 eligible, 0 recursive companions", "Axiom union [propext]",
                  *(f"'{name}' depends on axioms: [propext]" for name in audit.names), audit.marker]
         log = "\n".join(lines)+"\n"

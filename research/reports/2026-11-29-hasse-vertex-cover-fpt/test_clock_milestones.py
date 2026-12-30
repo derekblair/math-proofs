@@ -52,6 +52,7 @@ class MilestoneTests(TestCase):
         # Text placeholders exercise every receipt, never the actual compiler.
         names = dict(self.stages)
         calls = []
+        owners = DRIVER["source_owners"](self.full.files)
         sources = {str(p.relative_to(queue.LEAN.parent)): queue.digest(p) for p in self.full.files}
         state = dict(compiler="fixture", flags=queue.FLAGS, packages={}, sources=sources)
 
@@ -61,8 +62,14 @@ class MilestoneTests(TestCase):
             calls.append(name)
             if name in names:
                 audit = names[name]
-                logs = [f"{len(audit.files)} modules, 9000 stored entries, 8000 declarations, 6000 theorem entries",
-                        "Replay scope 8000 eligible, 0 recursive companions", "Axiom union [propext]"]
+                modules = {p.stem for p in audit.files}
+                logs = [f"Owned {m} {str(proof).lower()} [propext] {n}"
+                        for n, (m, proof) in owners.items() if m in modules]
+                count = len(logs)
+                proofs = sum(proof for m, proof in owners.values() if m in modules)
+                logs += [f"{len(modules)} modules, {count} stored entries, {count} declarations, "
+                         f"{proofs} theorem entries", f"Replay scope {count} eligible, 0 recursive companions",
+                         "Axiom union [propext]"]
                 requests = audit.names
             else:
                 if name == "HasseEdgeExact" and calls.count(name) == 1:

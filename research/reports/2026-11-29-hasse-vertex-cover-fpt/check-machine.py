@@ -8,6 +8,7 @@ must pass for success.
 """
 import argparse
 from collections import Counter
+from functools import lru_cache
 from graphlib import TopologicalSorter
 from hashlib import file_digest, sha256
 import json
@@ -472,7 +473,12 @@ STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 
 def source(path):
     """Ignore nested Lean comments and string literals in these report files."""
-    text = path.read_text(encoding="utf-8")
+    return cleaned(path, path.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1024)
+def cleaned(path, text):
+    """Cache only by exact contents and path, never by a file timestamp."""
     tokens = re.compile(r'/-|-/|--[^\n]*|"(?:[^"\\]|\\.)*"')
     block = re.compile(r'/-|-/')
     parts, depth, pos = [], 0, 0
@@ -511,13 +517,14 @@ def dependency_closure(graph, roots):
     return seen
 
 
-DECL = re.compile(r"(?:@\[[^]]*\]\s*)?(?:(?:noncomputable|protected) )?"
-                  r"(theorem|lemma|def|abbrev|structure|inductive|class)\s+([\w.']+)")
+DECL = re.compile(r"(?:@\[[^]]*\]\s*)?(private )?(?:(?:noncomputable|protected) )?"
+                  r"(theorem|lemma|def|abbrev|structure|inductive|class)\s+([\w.']+[!?]?)")
 
 
-def declarations(code):
-    """Match the report's named namespaces and public declaration syntax."""
-    stack = []
+@lru_cache(maxsize=1024)
+def named_declarations(code):
+    """Read the named namespaces and declarations used by these two trees."""
+    stack, entries = [], []
     for line in code.splitlines():
         line = line.strip()
         if match := re.match(r"namespace\s+([\w.]+)", line):
@@ -525,14 +532,21 @@ def declarations(code):
         elif stack and line == "end " + stack[-1]:
             stack.pop()
         elif match := DECL.match(line):
-            if match[1] in ("theorem", "lemma") and not re.match(r"(?:[\s:({\[]|$)", line[match.end():]):
-                raise ValueError(f"unsupported proof name {line}")
-            yield ".".join([*stack, match[2]]), match[1] in ("theorem", "lemma")
-        elif re.search(r"\b(theorem|lemma)\b", line) and not re.match(
-                r"(?:@\[[^]]*\]\s*)?private (?:theorem|lemma) ", line):
+            if not re.match(r"(?:[\s:({\[]|$)", line[match.end():]):
+                raise ValueError(f"unsupported declaration name {line}")
+            entries.append((".".join([*stack, match[3]]), match[2] in ("theorem", "lemma"),
+                            bool(match[1])))
+        elif re.search(r"\b(theorem|lemma)\b", line):
             raise ValueError(f"unrecognized proof declaration {line}")
     if stack:
         raise ValueError(f"unclosed namespaces {stack}")
+    return tuple(entries)
+
+
+def declarations(code, *, private=False):
+    for name, proof, hidden in named_declarations(code):
+        if hidden == private:
+            yield name, proof
 
 
 def sweep_theorems(code):
@@ -642,6 +656,10 @@ def plan():
     audit_guard(audit_sections(audit)[2], len(proofs))
     if missing := (local | COST_PROOFS | {f"{SWEEP}.{key}" for key in TARGETS}) - set(requests):
         raise ValueError(f"missing axiom requests for {sorted(missing)}")
+    named = source_owners(paths.values())
+    private = [proof for name, (_, proof) in named.items() if name.startswith("_private.")]
+    print(f"{len(named)} source names including {sum(private)} private proofs and "
+          f"{len(private)-sum(private)} private definitions.")
     order = compile_order(graph)
     print(f"Static checks passed for {len(order)} report modules and three drivers. "
           f"{len(requests)} distinct axiom requests including {len(proofs)} public proofs "
@@ -653,7 +671,7 @@ def plan():
 def axiom_rows(output):
     """Keep Lean's two possible answers separate for the scoped receipt."""
     return re.findall(
-        r"'([\w.']+)'\s+(?:does not depend on any axioms|depends on axioms:\s*\[([^]]*)\])",
+        r"'([\w.']+[!?]?)'\s+(?:does not depend on any axioms|depends on axioms:\s*\[([^]]*)\])",
         output)
 
 
@@ -763,14 +781,14 @@ def headline_driver(roots, scope):
     return "\n".join(lines) + "\n", requests
 
 
-def check_audit(output, requests, owners):
+def check_summary(output, requests, owners):
     """Check the combined driver's output alone, excluding per-module print commands."""
     totals = re.findall(r"^(\d+) modules, (\d+) stored entries, (\d+) declarations, "
                         r"(\d+) theorem entries$", output, re.M)
     if len(totals) != 1:
         raise ValueError("missing or repeated combined module totals")
     modules, entries, declarations, theorems = map(int, totals[0])
-    if modules != len(owners) or not entries >= declarations >= theorems > 0:
+    if modules != len(owners) or not entries >= declarations >= theorems > 0 or declarations < len(requests):
         raise ValueError(f"inconsistent combined module totals: {totals[0]}")
     scope = re.findall(r"^Replay scope (\d+) eligible, (\d+) recursive companions$", output, re.M)
     if len(scope) != 1:
@@ -794,6 +812,71 @@ def check_audit(output, requests, owners):
         raise ValueError(f"inconsistent axiom sets: named {used}, combined {all_used}")
     print(f"Matched {len(requests)} axiom reports and checked the combined axiom union.", flush=True)
     return {(owner, name) for _, _, owner, name in companions}
+
+
+def source_owners(files):
+    """Public and module-qualified private names, before elaboration."""
+    expected = {}
+    for path in files:
+        for name, proof, private in named_declarations(source(path)):
+            if private:
+                name = f"_private.{path.stem}.0.{name}"
+            if name in expected:
+                raise ValueError(f"duplicate source declaration {name}")
+            expected[name] = (path.stem, proof)
+    return expected
+
+
+def check_ownership(output, files, previous=None):
+    """Reconcile every owned constant with the totals and the named source subset.
+
+    Generated constants can move between owners as imports grow. Compare
+    cross-stage dependencies only for names that occur in the sources.
+    """
+    expected = source_owners(files)
+    owners = {p.stem for p in files}
+    rows, used, modules = {}, set(), set()
+    proofs = 0
+    for line in output.splitlines():
+        if not line.startswith("Owned "):
+            continue
+        match = re.fullmatch(r"Owned (\w+) (true|false) \[([^]]*)\] (.+)", line)
+        if not match:
+            raise ValueError(f"malformed declaration record {line}")
+        owner, kind, raw, name = match.groups()
+        deps = frozenset(a.strip() for a in raw.split(",")) if raw else frozenset()
+        if name in rows or owner not in owners or not deps <= STANDARD:
+            raise ValueError(f"invalid declaration record {line}")
+        proof = kind == "true"
+        proofs += proof
+        rows[name] = (owner, proof, deps)
+        modules.add(owner)
+        used.update(deps)
+    totals = re.search(r" (\d+) declarations, (\d+) theorem entries$", output, re.M)
+    union = re.search(r"^Axiom union \[([^]]*)\]$", output, re.M)
+    if (not totals or not union or modules != owners
+            or (len(rows), proofs) != tuple(map(int, totals.groups()))
+            or used != {a.strip() for a in union[1].split(",") if a.strip()}):
+        raise ValueError("inconsistent owned declaration totals or axiom union")
+    for name, owner_kind in expected.items():
+        if name not in rows or rows[name][:2] != owner_kind:
+            raise ValueError(f"missing or misattributed source declaration {name}")
+    for name, deps in axiom_rows(output):
+        if name not in expected or rows[name][2] != {a.strip() for a in deps.split(",") if a.strip()}:
+            raise ValueError(f"named dependencies disagree with owner for {name}")
+    for owner, name in re.findall(r"^Replay companion (\w+) (.+)$", output, re.M):
+        if name not in rows or rows[name][:2] != (owner, False):
+            raise ValueError(f"missing or misattributed recursive companion {name}")
+    if previous is not None:
+        if any(rows.get(name) != entry for name, entry in previous.items()):
+            raise ValueError("changed source declaration dependencies")
+        previous.update((name, rows[name]) for name in expected)
+
+
+def check_audit(output, requests, owners, *, files=None, previous=None):
+    companions = check_summary(output, requests, owners)
+    check_ownership(output, scope_files(owners) if files is None else files, previous)
+    return companions
 
 
 def check_markers(output):
@@ -1372,7 +1455,7 @@ def source_state():
         "check_address_tags.py", "check_tag_pattern.py", "check_issued_ranges.py", "check_gap_replay.py",
         "check_width_ledger.py", "check_width_stream.py", "check_width_stream.js", "check_width_packets.py",
         "check_guide_files.py", "check_double_lanes.py", "check_zero_prefix.py", "check_zero_prefix.c",
-        "check_zero_pairs.py", "check_zero_pairs.c", "check_clock_lean.py",
+        "check_zero_pairs.py", "check_zero_pairs.c", "check_clock_lean.py", "check_clock_queue.py",
         "check_zero_restore.c", "check_zero_finish.py", "check_zero_union.py",
         "check_cube_rows.py", "check_cube_rows.c", "check_width_polynomials.py",
         "check_double_steps.py", "check_double_steps.c",
@@ -1397,7 +1480,7 @@ def source_state():
         "clock-predictions.json", "check_empty_clock.py", "check_grid_signs.py", "check_edge_parts.py",
         "check_edge_masks.py", "check_edge_inspections.py", "check_edge_tails.py", "check_edge_certificates.py",
         "check_edge_pivots.py", "check_edge_bounds.py", "check_edge_scalar.py", "check_edge_scalar.c",
-        "check_edge_advance.py", "le-vertex-cover-fpt.py"))
+        "check_edge_residues.py", "check_edge_residues.c", "check_edge_advance.py", "le-vertex-cover-fpt.py"))
     root = LEAN.parent
     return {"HEAD": git_head(root),
             "sources": {str(p.relative_to(root)): sha256(p.read_bytes()).hexdigest()

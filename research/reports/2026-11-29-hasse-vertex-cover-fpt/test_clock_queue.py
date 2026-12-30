@@ -18,7 +18,7 @@ class QueueTests(TestCase):
         self.work = Path(tmp.name) / "queue"
         paths = [self.work.parent / f"{n}.lean" for n in "AB"]
         for path in paths:
-            path.write_text("fixture "+path.stem)
+            path.write_text("theorem x : True := trivial" if path.stem == "A" else "def y := 1")
         lean = patch.object(queue, "LEAN", self.work.parent / "lean")
         lean.start()
         self.addCleanup(lean.stop)
@@ -41,8 +41,9 @@ class QueueTests(TestCase):
             output = ""
         else:
             n = len(objects)
-            output = (f"{n} modules, 2 stored entries, 2 declarations, 1 theorem entries\n"
-                      "Replay scope 2 eligible, 0 recursive companions\nAxiom union [propext]\n"
+            owned = "Owned A true [propext] x\n" + ("Owned B false [] y\n" if n == 2 else "")
+            output = (f"{owned}{n} modules, {n} stored entries, {n} declarations, 1 theorem entries\n"
+                      f"Replay scope {n} eligible, 0 recursive companions\nAxiom union [propext]\n"
                       f"'x' depends on axioms: [propext]\n{name.lower()}\n")
         (out / "run.json").write_text(json.dumps(dict(command=command, exit=0)))
         (out / "lean.log").write_text(output)
@@ -129,8 +130,10 @@ class QueueTests(TestCase):
             self.produce(*args)
             if self.calls[-1] == "Full":
                 log = args[2] / "lean.log"
-                log.write_text(log.read_text().replace("2 eligible, 0 recursive companions",
-                    "1 eligible, 1 recursive companions\nReplay companion A a._unsafe_rec"))
+                log.write_text(log.read_text().replace("Owned B false [] y", "Owned B false [] y\nOwned A false [] a._unsafe_rec")
+                    .replace("2 stored entries, 2 declarations", "3 stored entries, 3 declarations")
+                    .replace("2 eligible, 0 recursive companions",
+                    "2 eligible, 1 recursive companions\nReplay companion A a._unsafe_rec"))
         with self.assertRaisesRegex(ValueError, "changed recursive companions"):
             self.build(writer=extra)
         self.assertFalse((self.work / "done/Full").exists())
@@ -142,7 +145,7 @@ class QueueTests(TestCase):
             if self.calls[-1] == "Full":
                 log = args[2] / "lean.log"
                 log.write_text(log.read_text().replace("propext", "Quot.sound"))
-        with self.assertRaisesRegex(ValueError, "changed named dependencies"):
+        with self.assertRaisesRegex(ValueError, "changed source declaration dependencies"):
             self.build(writer=changed)
         self.assertFalse((self.work / "done/Full").exists())
 
@@ -176,6 +179,26 @@ class QueueTests(TestCase):
         with queue.lock(self.work.parent), self.assertRaises(BlockingIOError):
             with queue.lock(self.work.parent):
                 self.fail("second lock succeeded")
+
+    def test_cgroup_limit(self):
+        root = self.work.parent
+        child = root / "user" / "lane"
+        child.mkdir(parents=True)
+        member = "0::/user/lane"
+        (child / "memory.max").write_text("max")
+        (child.parent / "memory.max").write_text("max")
+        self.assertIsNone(queue.cgroup_limit(member, root))
+        (child.parent / "memory.max").write_text(str(12 << 30))
+        (child / "memory.max").write_text(str(32 << 30))
+        self.assertEqual(queue.cgroup_limit(member, root), 12 << 30)
+        (child / "memory.max").write_text(str(8 << 30))
+        self.assertEqual(queue.cgroup_limit(member, root), 8 << 30)
+        with self.assertRaises(ValueError):
+            queue.cgroup_limit("0::/../escape", root)
+        with patch("socket.gethostname", return_value="nibbles"), \
+                patch.object(queue, "cgroup_limit", return_value=12 << 30):
+            with self.assertRaisesRegex(RuntimeError, "cgroup limit"):
+                queue.guard()
 
     def test_host_guard(self):
         with patch("socket.gethostname", return_value="nibbles"):

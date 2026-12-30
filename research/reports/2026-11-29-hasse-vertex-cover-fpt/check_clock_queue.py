@@ -27,8 +27,28 @@ LEAN = DRIVER["LEAN"]
 FLAGS = ["-M24576", "-j2", "--trust=0", "-DwarningAsError=true"]
 
 
+def cgroup_limit(membership, root):
+    """The tightest memory.max on this cgroup v2 path, in bytes."""
+    limits = []
+    for row in membership.splitlines():
+        if not row.startswith("0::/"):
+            continue
+        path = root / row[4:]
+        if ".." in path.parts or not path.is_relative_to(root):
+            raise ValueError("invalid cgroup path")
+        while path != root:
+            value = (path / "memory.max").read_text().strip()
+            if value != "max":
+                limits.append(int(value))
+            path = path.parent
+    return min(limits, default=None)
+
+
 def guard():
     if socket.gethostname().split(".")[0] == "nibbles":
+        limit = cgroup_limit(Path("/proc/self/cgroup").read_text(), Path("/sys/fs/cgroup"))
+        if limit is not None and limit < 24576*1024**2:
+            raise RuntimeError(f"cgroup limit {limit} bytes is below -M24576")
         mem = {k.rstrip(":"): int(v) for k, v, *_ in
                (line.split() for line in Path("/proc/meminfo").read_text().splitlines())}
         if mem["MemTotal"] < 2*24576*1024 or mem["MemAvailable"] < (24576+4096)*1024:
@@ -98,6 +118,7 @@ class Continuity:
         self.modules = set()
         self.companions = set()
         self.dependencies = {}
+        self.owned = {}
 
     def local(self, path, output):
         rows = DRIVER["check_module_log"](path, output)
@@ -112,7 +133,7 @@ class Continuity:
         return len(rows)
 
     def check(self, audit, output):
-        companions = audit.check(output)
+        companions = audit.check(output, self.owned)
         if {pair for pair in companions if pair[0] in self.modules} != self.companions:
             raise ValueError("changed recursive companions")
         dependencies = {name: {a.strip() for a in deps.split(",") if a.strip()}

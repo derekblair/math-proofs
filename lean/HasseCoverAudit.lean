@@ -1292,7 +1292,9 @@ open Lean
           throwError "unreplayable recursive definition for {ci.name}"
         companions := companions + 1
         IO.println s!"Replay companion {m} {ci.name}"
-      for a in ← Lean.collectAxioms ci.name do
+      let deps ← Lean.collectAxioms ci.name
+      IO.println s!"Owned {m} {ci.isTheorem} {deps.toList} {ci.name}"
+      for a in deps do
         unless allowed.contains a do throwError "unexpected axiom {a} in {ci.name}"
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"

@@ -52,7 +52,7 @@ class Scope:
     marker: str
     subtotal: str = ""
 
-    def check(self, output):
+    def check(self, output, previous=None):
         if re.search(r"error:|warning:|sorryAx|PANIC", output):
             raise ValueError("failed Lean log")
         lines = output.splitlines()
@@ -61,7 +61,8 @@ class Scope:
         counts = re.findall(r" (\d+) theorem entries$", output, re.M)
         if len(counts) != 1 or int(counts[0]) < self.minimum:
             raise ValueError("incomplete theorem inventory")
-        return DRIVER["check_audit"](output, self.names, {p.stem for p in self.files})
+        return DRIVER["check_audit"](output, self.names, {p.stem for p in self.files},
+                                     files=self.files, previous=previous)
 
 
 def stage_roots(paths, graph, stage):

@@ -104,6 +104,7 @@ class PhaseTests(TestCase):
                 patch.dict(build.__globals__, check_replays=validate, check_solo=validate,
                            source_state=inputs, package_state=packages,
                            HEADLINES=headlines, scope_files=lambda _: order,
+                           check_ownership=lambda *_: None,
                            source=lambda path: solo if path == driver["HALT"] else checks), \
                 redirect_stdout(StringIO()):
             popen.side_effect = process
@@ -454,7 +455,8 @@ class InputTests(TestCase):
         self.assertEqual(driver["audit_guard"](code), f"theorems ≥ {minimum(priority)}")
         owners = re.search(r"let names : List Name := \[([^]]+)\]", code)[1]
         self.assertEqual(re.findall(r"`(\w+)", owners), sorted(priority))
-        self.assertIn("for a in ← Lean.collectAxioms ci.name do", code)
+        self.assertIn("let deps ← Lean.collectAxioms ci.name", code)
+        self.assertIn("Owned {m} {ci.isTheorem} {deps.toList} {ci.name}", code)
         self.assertIn("unless allowed.contains a do throwError", code)
         self.assertIn("unless seen.size == names.length", code)
         self.assertEqual(code.count("#eval"), 1)
@@ -528,6 +530,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_zero_prefix.py", driver["REPORT"] / "check_zero_prefix.c",
                      driver["REPORT"] / "check_zero_pairs.py", driver["REPORT"] / "check_zero_pairs.c",
                      driver["REPORT"] / "check_clock_lean.py", driver["REPORT"] / "check_edge_scalar.c",
+                     driver["REPORT"] / "check_clock_queue.py", driver["REPORT"] / "check_edge_residues.c",
                      driver["REPORT"] / "check_zero_restore.c", driver["REPORT"] / "check_zero_finish.py",
                      driver["REPORT"] / "check_zero_union.py",
                      driver["REPORT"] / "check_double_steps.py", driver["REPORT"] / "check_double_steps.c",
@@ -614,7 +617,7 @@ class ReceiptTests(TestCase):
         totals += "\nReplay scope 6998 eligible, 2 recursive companions"
         totals += "\nReplay companion M0 a._unsafe_rec\nReplay companion M1 b._unsafe_rec"
         union = "Axiom union [Classical.choice, Quot.sound, propext]"
-        check = driver["check_audit"]
+        check = driver["check_summary"]
         with redirect_stdout(StringIO()):
             check("\n".join([totals, union, *reports]), requests, {"M0", "M1"})
         for header in ([totals], [union], [totals, totals, union], [totals, union, union],
