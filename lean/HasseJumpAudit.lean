@@ -18015,6 +18015,370 @@ end LocalSupportAudit
 #check HasseJump.Clique.Search.LocalSupports.strict
 #print axioms HasseJump.Clique.Search.LocalSupports.strict
 
+-- Tranche 88
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.star
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.star
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.exposed
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.exposed
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.graph
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.graph
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.lifted
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.lifted
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.actual
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.actual
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.score
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.score
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.actual_iff
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.actual_iff
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.graph_iff
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.graph_iff
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.score_iff
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.score_iff
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.initial_score
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.initial_score
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.full_iff
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.full_iff
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.monotone_score
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.monotone_score
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.step_bound
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.step_bound
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.Input
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.Input
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.problem
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.problem
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.window
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.window
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.Raw
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.Raw
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.Cursor
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.Cursor
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.start
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.start
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.probe
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.probe
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.Answers
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.Answers
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.updated
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.updated
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.commit
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.commit
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.updated_eq
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.updated_eq
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.tick
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.tick
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.tick_eq
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.tick_eq
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.progress
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.progress
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.steps
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.steps
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.scan
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.scan
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.finish
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.finish
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.check
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.check
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.scan_spec
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.scan_spec
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.correct
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.correct
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_start
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_start
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_raw
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_raw
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_source
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_source
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_steps
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_steps
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_finish
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_finish
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_probe
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_probe
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_commit
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_commit
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.Step
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.Step
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.tick_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.tick_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.size_le
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.size_le
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.cursor_size
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.cursor_size
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.visited
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.visited
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.scan_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.scan_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.check_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.check_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.Passes
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.Passes
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.compareWidth
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.compareWidth
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.checked
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.checked
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_question
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_question
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.comparison_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.comparison_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.budget_bound
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.budget_bound
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.problem_of_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.problem_of_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.ready
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.ready
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.ready_iff
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.ready_iff
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_ready
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_ready
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.localBit
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.localBit
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.local_passes
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.local_passes
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.local_correct
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.local_correct
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.local_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.local_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.Covered
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.Covered
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.coveredProblem
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.coveredProblem
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.covered_fpt
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.covered_fpt
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.Hard
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.Hard
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.tail
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.tail
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.hard_bounds
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.hard_bounds
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.consecutive
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.consecutive
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.requests
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.requests
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_requests
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.pts_requests
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.extend
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.extend
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.extend_correct
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.extend_correct
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.extend_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.extend_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.of_tail
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.of_tail
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.to_tail
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.to_tail
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.Joint
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.Joint
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.of_joint
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.of_joint
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.decideAll
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.decideAll
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.decideAll_iff
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.decideAll_iff
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.decision_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.decision_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.to_decision
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.to_decision
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.decision_iff
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.decision_iff
+#check HasseJump.Frontier.Exact.Incidence.Coded.Growth.joint_iff
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Growth.joint_iff
+#check HasseJump.Clique.Search.Pendant.choose
+#print axioms HasseJump.Clique.Search.Pendant.choose
+#check HasseJump.Clique.Search.Pendant.without
+#print axioms HasseJump.Clique.Search.Pendant.without
+#check HasseJump.Clique.Search.Pendant.kept
+#print axioms HasseJump.Clique.Search.Pendant.kept
+#check HasseJump.Clique.Search.Pendant.kept_color
+#print axioms HasseJump.Clique.Search.Pendant.kept_color
+#check HasseJump.Clique.Search.Pendant.kept_edge
+#print axioms HasseJump.Clique.Search.Pendant.kept_edge
+#check HasseJump.Clique.Search.Pendant.kept_valid
+#print axioms HasseJump.Clique.Search.Pendant.kept_valid
+#check HasseJump.Clique.Search.Pendant.kept_fits
+#print axioms HasseJump.Clique.Search.Pendant.kept_fits
+#check HasseJump.Clique.Search.Pendant.guided_subsets
+#print axioms HasseJump.Clique.Search.Pendant.guided_subsets
+#check HasseJump.Clique.Search.Pendant.Between
+#print axioms HasseJump.Clique.Search.Pendant.Between
+#check HasseJump.Clique.Search.Pendant.between
+#print axioms HasseJump.Clique.Search.Pendant.between
+#check HasseJump.Clique.Search.Pendant.combine
+#print axioms HasseJump.Clique.Search.Pendant.combine
+#check HasseJump.Clique.Search.Pendant.flip_fits
+#print axioms HasseJump.Clique.Search.Pendant.flip_fits
+#check HasseJump.Clique.Search.Pendant.flip_color
+#print axioms HasseJump.Clique.Search.Pendant.flip_color
+#check HasseJump.Clique.Search.Pendant.touches
+#print axioms HasseJump.Clique.Search.Pendant.touches
+#check HasseJump.Clique.Search.Pendant.Strip
+#print axioms HasseJump.Clique.Search.Pendant.Strip
+#check HasseJump.Clique.Search.Pendant.Strip.tip
+#print axioms HasseJump.Clique.Search.Pendant.Strip.tip
+#check HasseJump.Clique.Search.Pendant.Strip.Ready
+#print axioms HasseJump.Clique.Search.Pendant.Strip.Ready
+#check HasseJump.Clique.Search.Pendant.Strip.Grown
+#print axioms HasseJump.Clique.Search.Pendant.Strip.Grown
+#check HasseJump.Clique.Search.Pendant.Strip.Ready.flip
+#print axioms HasseJump.Clique.Search.Pendant.Strip.Ready.flip
+#check HasseJump.Clique.Search.Pendant.Strip.Grown.back
+#print axioms HasseJump.Clique.Search.Pendant.Strip.Grown.back
+#check HasseJump.Clique.Search.Pendant.Strip.Ready.left
+#print axioms HasseJump.Clique.Search.Pendant.Strip.Ready.left
+#check HasseJump.Clique.Search.Pendant.Strip.Grown.forkLeft
+#print axioms HasseJump.Clique.Search.Pendant.Strip.Grown.forkLeft
+#check HasseJump.Clique.Search.Pendant.Strip.Site
+#print axioms HasseJump.Clique.Search.Pendant.Strip.Site
+#check HasseJump.Clique.Search.Pendant.Strip.pair
+#print axioms HasseJump.Clique.Search.Pendant.Strip.pair
+#check HasseJump.Clique.Search.Pendant.Strip.locate
+#print axioms HasseJump.Clique.Search.Pendant.Strip.locate
+#check HasseJump.Clique.Search.Pendant.Strip.Repair
+#print axioms HasseJump.Clique.Search.Pendant.Strip.Repair
+#check HasseJump.Clique.Search.Pendant.Strip.grow
+#print axioms HasseJump.Clique.Search.Pendant.Strip.grow
+#check HasseJump.Clique.Search.Pendant.Strip.normalize
+#print axioms HasseJump.Clique.Search.Pendant.Strip.normalize
+#check HasseJump.Clique.Search.Pendant.Piece
+#print axioms HasseJump.Clique.Search.Pendant.Piece
+#check HasseJump.Clique.Search.Pendant.Strip.Socket
+#print axioms HasseJump.Clique.Search.Pendant.Strip.Socket
+#check HasseJump.Clique.Search.Pendant.Strip.splice
+#print axioms HasseJump.Clique.Search.Pendant.Strip.splice
+#check HasseJump.Clique.Search.Pendant.ListedTail
+#print axioms HasseJump.Clique.Search.Pendant.ListedTail
+#check HasseJump.Clique.Search.Pendant.Promise
+#print axioms HasseJump.Clique.Search.Pendant.Promise
+#check HasseJump.Clique.Search.Pendant.live_length
+#print axioms HasseJump.Clique.Search.Pendant.live_length
+#check HasseJump.Clique.Search.Pendant.cap
+#print axioms HasseJump.Clique.Search.Pendant.cap
+#check HasseJump.Clique.Search.Pendant.cap_bound
+#print axioms HasseJump.Clique.Search.Pendant.cap_bound
+#check HasseJump.Clique.Search.Pendant.tailRows
+#print axioms HasseJump.Clique.Search.Pendant.tailRows
+#check HasseJump.Clique.Search.Pendant.directory
+#print axioms HasseJump.Clique.Search.Pendant.directory
+#check HasseJump.Clique.Search.Pendant.listed
+#print axioms HasseJump.Clique.Search.Pendant.listed
+#check HasseJump.Clique.Search.Pendant.pts_tailRows
+#print axioms HasseJump.Clique.Search.Pendant.pts_tailRows
+#check HasseJump.Clique.Search.Pendant.pts_directory
+#print axioms HasseJump.Clique.Search.Pendant.pts_directory
+#check HasseJump.Clique.Search.Pendant.directory_time
+#print axioms HasseJump.Clique.Search.Pendant.directory_time
+#check HasseJump.Clique.Search.Pendant.tapes
+#print axioms HasseJump.Clique.Search.Pendant.tapes
+#check HasseJump.Clique.Search.Pendant.extras
+#print axioms HasseJump.Clique.Search.Pendant.extras
+#check HasseJump.Clique.Search.Pendant.extras_length
+#print axioms HasseJump.Clique.Search.Pendant.extras_length
+#check HasseJump.Clique.Search.Pendant.extras_iff
+#print axioms HasseJump.Clique.Search.Pendant.extras_iff
+#check HasseJump.Clique.Search.Pendant.extras_take_iff
+#print axioms HasseJump.Clique.Search.Pendant.extras_take_iff
+#check HasseJump.Clique.Search.Pendant.peel_path
+#print axioms HasseJump.Clique.Search.Pendant.peel_path
+#check HasseJump.Clique.Search.Pendant.peel
+#print axioms HasseJump.Clique.Search.Pendant.peel
+#check HasseJump.Clique.Search.Pendant.augmented
+#print axioms HasseJump.Clique.Search.Pendant.augmented
+#check HasseJump.Clique.Search.Pendant.candidate
+#print axioms HasseJump.Clique.Search.Pendant.candidate
+#check HasseJump.Clique.Search.Pendant.candidate_time
+#print axioms HasseJump.Clique.Search.Pendant.candidate_time
+#check HasseJump.Clique.Search.Pendant.candidate_spec
+#print axioms HasseJump.Clique.Search.Pendant.candidate_spec
+#check HasseJump.Clique.Search.Pendant.candidate_exact
+#print axioms HasseJump.Clique.Search.Pendant.candidate_exact
+#check HasseJump.Clique.Search.Pendant.Mixed
+#print axioms HasseJump.Clique.Search.Pendant.Mixed
+#check HasseJump.Clique.Search.Pendant.mixed_exact
+#print axioms HasseJump.Clique.Search.Pendant.mixed_exact
+#check HasseJump.Clique.Search.Pendant.third
+#print axioms HasseJump.Clique.Search.Pendant.third
+#check HasseJump.Clique.Search.Pendant.extend
+#print axioms HasseJump.Clique.Search.Pendant.extend
+#check HasseJump.Clique.Search.Pendant.suffixSet
+#print axioms HasseJump.Clique.Search.Pendant.suffixSet
+#check HasseJump.Clique.Search.Pendant.suffix_mem
+#print axioms HasseJump.Clique.Search.Pendant.suffix_mem
+#check HasseJump.Clique.Search.Pendant.suffix_guided
+#print axioms HasseJump.Clique.Search.Pendant.suffix_guided
+#check HasseJump.Clique.Search.Pendant.tail_adj
+#print axioms HasseJump.Clique.Search.Pendant.tail_adj
+#check HasseJump.Clique.Search.Pendant.asymmetric
+#print axioms HasseJump.Clique.Search.Pendant.asymmetric
+#check HasseJump.Clique.Search.Pendant.suffix_directed
+#print axioms HasseJump.Clique.Search.Pendant.suffix_directed
+#check HasseJump.Clique.Search.Pendant.suffix_piece
+#print axioms HasseJump.Clique.Search.Pendant.suffix_piece
+#check HasseJump.Clique.Search.Pendant.Ray
+#print axioms HasseJump.Clique.Search.Pendant.Ray
+#check HasseJump.Clique.Search.Pendant.Ray.names
+#print axioms HasseJump.Clique.Search.Pendant.Ray.names
+#check HasseJump.Clique.Search.Pendant.Ray.injective
+#print axioms HasseJump.Clique.Search.Pendant.Ray.injective
+#check HasseJump.Clique.Search.Pendant.Ray.path
+#print axioms HasseJump.Clique.Search.Pendant.Ray.path
+#check HasseJump.Clique.Search.Pendant.Ray.more
+#print axioms HasseJump.Clique.Search.Pendant.Ray.more
+#check HasseJump.Clique.Search.Pendant.Ray.more_iff
+#print axioms HasseJump.Clique.Search.Pendant.Ray.more_iff
+#check HasseJump.Clique.Search.Pendant.Ray.beyond
+#print axioms HasseJump.Clique.Search.Pendant.Ray.beyond
+#check HasseJump.Clique.Search.Pendant.Ray.stem_path
+#print axioms HasseJump.Clique.Search.Pendant.Ray.stem_path
+#check HasseJump.Clique.Search.Pendant.Ray.strip
+#print axioms HasseJump.Clique.Search.Pendant.Ray.strip
+#check HasseJump.Clique.Search.Pendant.Ray.socket
+#print axioms HasseJump.Clique.Search.Pendant.Ray.socket
+#check HasseJump.Clique.Search.Pendant.Ray.repair
+#print axioms HasseJump.Clique.Search.Pendant.Ray.repair
+#check HasseJump.Clique.Search.Pendant.Ray.guided
+#print axioms HasseJump.Clique.Search.Pendant.Ray.guided
+#check HasseJump.Clique.Search.Pendant.Ray.promise
+#print axioms HasseJump.Clique.Search.Pendant.Ray.promise
+#check HasseJump.Clique.Search.Pendant.ShortCore
+#print axioms HasseJump.Clique.Search.Pendant.ShortCore
+#check HasseJump.Clique.Search.Pendant.short_core
+#print axioms HasseJump.Clique.Search.Pendant.short_core
+#check HasseJump.Clique.Search.Pendant.corner_ray
+#print axioms HasseJump.Clique.Search.Pendant.corner_ray
+#check HasseJump.Clique.Search.Pendant.Corners
+#print axioms HasseJump.Clique.Search.Pendant.Corners
+#check HasseJump.Clique.Search.Pendant.corner_core
+#print axioms HasseJump.Clique.Search.Pendant.corner_core
+#check HasseJump.Clique.Search.Pendant.grid_exact
+#print axioms HasseJump.Clique.Search.Pendant.grid_exact
+#check HasseJump.Clique.Search.Pendant.no_directory
+#print axioms HasseJump.Clique.Search.Pendant.no_directory
+#check HasseJump.Clique.Search.Pendant.On
+#print axioms HasseJump.Clique.Search.Pendant.On
+#check HasseJump.Clique.Search.Pendant.on_full
+#print axioms HasseJump.Clique.Search.Pendant.on_full
+#check HasseJump.Clique.Search.Pendant.Ray.shorten
+#print axioms HasseJump.Clique.Search.Pendant.Ray.shorten
+#check HasseJump.Clique.Search.Pendant.Shortens
+#print axioms HasseJump.Clique.Search.Pendant.Shortens
+#check HasseJump.Clique.Search.Pendant.Shortens.preserves
+#print axioms HasseJump.Clique.Search.Pendant.Shortens.preserves
+#check HasseJump.Clique.Search.Pendant.kernel_iff
+#print axioms HasseJump.Clique.Search.Pendant.kernel_iff
+
+open HasseJump.Clique.Search.Pendant in
+example (M : HasseTreedepth.Param.CostModel) (d : Bool) :
+    HasseJump.Clique.Search.Exterior.Tapes M d Corners id := (grid_exact M d).1
+
+open HasseJump.Frontier.Exact.Incidence.Coded.Growth in
+example (K : ℕ) {M : HasseTreedepth.Param.CostModel} (ok : HasseTreedepth.Param.FPT M (tail K)) :
+    Joint M := (joint_iff K).mpr ok
+
+open HasseJump.Clique.Search.Pendant in
+#eval show IO Unit from do
+  let w := fun i : Fin 7 => i
+  unless extras w == [6,5,4] do throw (IO.userError "tail order")
+  unless (suffixSet w 4).card == 3 do throw (IO.userError "shortened path")
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -18037,5 +18401,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1199 || decls == 0 then throwError "Expected 1199 project modules, found {mods}"
+  if mods != 1222 || decls == 0 then throwError "Expected 1222 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

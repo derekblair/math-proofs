@@ -53,7 +53,7 @@ theorem normalize (asym : s.d = true → ∀ x y, s.G x y → ¬ s.G y x)
   obtain ⟨u,g⟩ := grow asym build h
   have full (x) : x ∈ u.verts := by
     rw [g.mem,kept,and_iff_right (pres.2.1 x)]
-    exact not_or_self _
+    exact (Classical.em (x ∈ s.E)).symm
   refine ⟨u,⟨g.fits.valid,full,fun x y => ?_⟩,g.guide⟩
   simpa [zero] using (g.fits.arcs x (full x) y (full y)).symm
 

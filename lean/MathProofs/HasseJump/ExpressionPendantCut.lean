@@ -20,11 +20,12 @@ def without (S : Finset V) : Term V K → Term V K
   | .paint i j a => .paint i j (without S a)
   | .link i j a => .link i j (without S a)
 
+omit [DecidableEq K] in
 theorem kept (S : Finset V) (t : Term V K) (x : V) :
     x ∈ (without S t).verts ↔ x ∈ t.verts ∧ x ∉ S := by
   induction t with
   | empty => simp [without,verts]
-  | leaf y i => by_cases h : y ∈ S <;> simp [without,h,verts]
+  | leaf y i => by_cases h : y ∈ S <;> by_cases e : x = y <;> simp [without,h,verts,e]
   | fork _ _ a b => simp only [without,verts,mem_union,a,b,or_and_right]
   | paint _ _ _ a | link _ _ _ a => exact a
 
@@ -46,6 +47,7 @@ theorem kept_edge {S : Finset V} {x y : V} (nx : x ∉ S) (ny : y ∉ S) (t : Te
   | paint _ _ _ a => exact a
   | link _ _ _ a => simp only [without,edge,kept_color nx,kept_color ny,a]
 
+omit [DecidableEq K] in
 theorem kept_valid (S : Finset V) (v : t.Valid) : (without S t).Valid := by
   induction t with
   | empty => trivial
@@ -63,6 +65,7 @@ theorem kept_fits (S : Finset V) (h : Fits d G f t) : Fits d G f (without S t) :
   rw [kept_color nx,kept_color ny,kept_edge nx ny]
   exact h.arcs x mx y my
 
+omit [DecidableEq K] in
 theorem guided_subsets {D : Finset V → Prop} (small : ∀ s ⊆ t.verts, D s) :
     Guided D t := by
   induction t with

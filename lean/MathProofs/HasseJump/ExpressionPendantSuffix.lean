@@ -12,19 +12,26 @@ def suffixSet (w : Fin n → Fin N) (j : ℕ) :=
   (univ.filter fun i : Fin n => j ≤ i.val).image w
 
 theorem suffix_mem (w : Fin n → Fin N) (j : ℕ) (x : Fin N) :
-    x ∈ suffixSet w j ↔ ∃ i, j ≤ i.val ∧ w i = x := by simp [suffixSet]
+    x ∈ suffixSet w j ↔ ∃ i : Fin n, j ≤ i.val ∧ w i = x := by simp [suffixSet]
 
 theorem suffix_guided (inj : Function.Injective w) (j : ℕ) :
     ListedTail (extras w) (suffixSet w j) := by
   refine .inr ⟨n-j,fun x m => ?_⟩
   obtain ⟨i,hi,rfl⟩ := (extras_iff _ _).mp m
   rw [suffix_mem,extras_take_iff]
-  simp only [inj.eq_iff,exists_eq_right,hi,true_and]
+  constructor
+  · rintro ⟨l,h,e⟩
+    obtain rfl := inj e
+    exact ⟨_,hi,h,rfl⟩
+  · rintro ⟨l,_,h,e⟩
+    exact ⟨l,h,e⟩
 
 theorem tail_adj (d : Bool) (p : Poset) (x y) :
     touches (target d p) x y ↔ target false p x y := by
   cases d
-  · change ((_ ∨ _) ∨ (_ ∨ _)) ↔ _ ∨ _
+  · change ((Covers p.code.rel x y ∨ Covers p.code.rel y x) ∨
+      (Covers p.code.rel y x ∨ Covers p.code.rel x y)) ↔
+      Covers p.code.rel x y ∨ Covers p.code.rel y x
     exact ⟨fun h => h.elim id Or.symm,Or.inl⟩
   · rfl
 
@@ -36,7 +43,7 @@ theorem asymmetric (d : Bool) (p : Poset) (h : d = true) (x y)
 
 variable {v : Fin n → Fin p.code.N} {a b : Fin k}
 
-theorem suffix_directed (room : 3 ≤ k) (inj : Function.Injective v)
+theorem suffix_directed {a : Fin k} (room : 3 ≤ k) (inj : Function.Injective v)
     (path : ∀ i j, target false p (v i) (v j) ↔ i.val + 1 = j.val ∨ j.val + 1 = i.val)
     (i : Fin n) (ab : a ≠ b) :
     ∃ u, Piece true (target true p) (ListedTail (extras v)) (suffixSet v i.val) (v i) a b u := by
@@ -44,7 +51,7 @@ theorem suffix_directed (room : 3 ≤ k) (inj : Function.Injective v)
   by_cases last : i.val + 1 < n
   · let j : Fin n := ⟨i.val+1,last⟩
     obtain ⟨c,ca,cb⟩ := third room a b
-    obtain ⟨u,piece⟩ := suffix_directed (p := p) room inj path j cb
+    obtain ⟨u,piece⟩ := suffix_directed (a := c) room inj path j cb
     have eq : suffixSet v i.val = insert (v i) (suffixSet v j.val) := by
       ext x
       rw [mem_insert,suffix_mem,suffix_mem]

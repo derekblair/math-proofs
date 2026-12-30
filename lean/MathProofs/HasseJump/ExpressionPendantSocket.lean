@@ -45,9 +45,9 @@ theorem splice (h : s.Site f t i z) (cut : s.Socket i S)
   have echo (x) (m : x ∈ S) :
       (x = y ∧ u.color x = t.color y) ∨ u.color x = t.color z := by
     by_cases eq : x = y
-    · exact .inl ⟨eq,eq.symm ▸ (show u.color y = t.color y from piece.root)⟩
+    · exact .inl ⟨eq,(congrArg u.color eq).trans piece.root⟩
     exact .inr (piece.rest x m eq)
-  have inherit (x) (m : x ∈ S) : ∃ w ∈ t.verts, u.color x = t.color w := by
+  have inherited (x) (m : x ∈ S) : ∃ w ∈ t.verts, u.color x = t.color w := by
     rcases echo x m with ⟨_,c⟩|c
     · exact ⟨_,my,c⟩
     · exact ⟨_,mz,c⟩
@@ -63,7 +63,7 @@ theorem splice (h : s.Site f t i z) (cut : s.Socket i S)
         exact loop y ((h.fits.arcs _ my _ my).mpr (.inr a))
       · rw [b] at a
         exact h.off _ my (.inr a)
-    · obtain ⟨v,mv,b⟩ := inherit w ((mem w).mp hw)
+    · obtain ⟨v,mv,b⟩ := inherited w ((mem w).mp hw)
       rw [c,b] at a
       exact h.off _ mv (.inl a)
   have joins : Between s.G f (without S t) u := by
