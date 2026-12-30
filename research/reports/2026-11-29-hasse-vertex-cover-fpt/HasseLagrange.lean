@@ -1290,7 +1290,7 @@ theorem Lag.outerStep_runs (l : Lag K) (hl : Function.Injective l) {Wp k i : ℕ
   have c2 := l.oneWeight_runs hl hWp (Wp := Wp)
     (s := s[(l .idx) ↦ []][(l .pt) ↦ enc Wp (t i)][(l .bn) ↦ enc Wp (a i)])
     (by simp [*]) (by simp [*]) (by simp [*]) (by simp [*])
-  have c3 := l.inner_runs hl (i := i) (Wp := Wp) (t := t) (a := a)
+  have c3 := l.inner_runs hl (k := k) (i := i) (Wp := Wp) (t := t) (a := a)
     (s := s[(l .idx) ↦ []][(l .pt) ↦ enc Wp (t i)][(l .bn) ↦ enc Wp (a i)][(l .wn) ↦ enc Wp 1]
       [(l .wd) ↦ enc Wp 1])
     (hkn := by simp [*]) (hkc := by simp [*]) (hc2 := by simp [*]) (hx := by simp [*])
