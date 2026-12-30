@@ -1,6 +1,6 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 83 · PARTIAL and UNVERIFIED.** Six [new replays](#tranche-83-replays) exercise numbered decisions, completion, tape extraction, both minimum deletion parameters and local subset search. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-83-drafts) and [handoff to bakkie](../../../VERIFY-196.md#tranche-83-checks). The last completed library audit covers tranche 21. The [TeX](../../../preprints/hasse-jump-treewidth/paper.tex) includes tranche 83. The [PDF](../../../preprints/hasse-jump-treewidth/paper.pdf) remains at tranche 42.
+**Tranche 84 · PARTIAL.** The [two new replays](#tranche-84-replays) compare the ordered binary words after lifting bare questions and test the palette bound on guide failures. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-84) and [current verification record](../../../VERIFY-196.md#tranche-84-checks).
 
 The [joint audit](JumpStarAudit.lean) uses PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. Follow the [joint plan](check_jump_star.py) for the order of all 29 proofs. [JumpStarUniform](JumpStarUniform.lean) follows `JumpStarResidueCost`. [JumpStarIntrinsic](JumpStarIntrinsic.lean) comes last before the audit. The original research note and earlier verification records below describe their respective stages.
 
@@ -1148,3 +1148,19 @@ The local support replay also visits all 4,231 five-name orders and recomputes b
 The last script checks the degree-zero transition from 16 to 17 and the degree-one transition from 20 to 21 in both readings. It verifies whole-order tapes and obtains lower bounds by restricting supports to five names. It does not enumerate all subsets of the large examples. The natural pentagon with tail in the separation proof uses a different labelling and orientation.
 
 The [joint plan](check_jump_star.py) resolves 217 local, 30 companion and 29 joint imports. The [offline audit](check_jump_audits.py) traverses 1,207 distinct sources including the three roots. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-83-drafts) and [verification record](../../../VERIFY-196.md#tranche-83-checks) for the build still due.
+
+## Tranche 84 replays
+
+Run the two new checks here with assertions enabled. The recorded run used Python 3.14.10 on bakkie.
+
+```bash
+python3 -B jump_hidden_mail_replay.py
+python3 -B jump_palette_cap_replay.py
+```
+
+| Check | Comparison | Result |
+|---|---|---|
+| [Binary replies without deletion sets](jump_hidden_mail_replay.py) | Count permutations of each bare order and compare the words in sequence with a last-vertex optimization on the cover lift. Search deletion sets independently. | All 4,474 labelled orders through five owners agreed, with 24,438 deletion trials. Among 4,088 positive distances none increased. The seven-owner example in the paper gave $\delta=1$ and $\kappa=2$. Empty batches, duplicates and a chain with a transitive comparison also passed. |
+| [Palette caps](jump_palette_cap_replay.py) | Compare the repeated-halving guard with an integer inequality for every tested cap between the optimum and nine. | Of 1,079,580 arithmetic cases, the guide met the cap in 625,020 and the sufficient bound forced exact search in 330,720 more. Outside these guarantees 51,125 met the cap and 72,715 missed. These are numerical inputs and need not describe actual orders. |
+
+See the [proof map](../../../lean/docs/hasse-jump.md#tranche-84) and the [build and replay record](../../../VERIFY-196.md#tranche-84-checks) for the separate Lean checks.

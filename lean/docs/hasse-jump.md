@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 83.** The [new drafts](#tranche-83-drafts) give a conditional width machine, counting maps without supplied deletion sets and a local support algorithm with explicit exact cases. See the [checks and coordinator handoff](../../VERIFY-196.md#tranche-83-checks). The library audit covers tranche 21, the TeX includes tranche 83 and the PDF remains at tranche 42.
+**Tranche 84 · PARTIAL.** See [the new results](#tranche-84) and [current checks](../../VERIFY-196.md#tranche-84-checks). The full library now compiles, the focused audit and fresh kernel replay passed, and the joint sweep passed. The remaining checks and PDF are pending. Earlier entries record their respective checkpoints.
 
 ```lean
 import MathProofs.HasseJump
@@ -120,7 +120,7 @@ The homes above any vertex form a chain. Break ties by vertex index, then choose
 
 ## Scope of the family
 
-The umbrella imports the project modules under `HasseJump` and their HasseTreedepth and URMTreewidth dependencies. [HasseJumpAudit](../HasseJumpAudit.lean) checks every imported project declaration, including private helpers. The last completed audit covered the tranche 21 inputs. The [verification record](../../VERIFY-196.md#remaining-gaps) distinguishes the later drafts from the remaining written arguments. These include the efficient signed counting algorithm, clique-width optimization and counting, and the ETH derivations.
+The umbrella imports the project modules under `HasseJump` and their HasseTreedepth and URMTreewidth dependencies. [HasseJumpAudit](../HasseJumpAudit.lean) checks every imported project declaration, including private helpers. See the [verification record](../../VERIFY-196.md#tranche-84-checks) for the current scope and separate companion pin.
 
 ## Path blocks and weights (tranche 6)
 
@@ -1857,3 +1857,31 @@ In `HasseJump.Clique.Search.LocalSupports`, $s$ is the largest number of profile
 | [List cost](../MathProofs/HasseJump/ExpressionLocalDirectory.lean), [separation](../MathProofs/HasseJump/ExpressionLocalSeparation.lean) | `writer_iff` characterizes the tree-machine cost of the actual concatenated subset lists. `of_saturated` transfers affordability from the earlier colouring lists. `tail_zero` and `strict` separate the two on a connected family of minimum palette three. |
 
 The [umbrella](../MathProofs/HasseJump.lean) adds 25 modules. The [focused audit](../HasseJumpSolutionAudit.lean) adds all twelve width modules. The [joint audit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) adds the counting modules and the joint proof. The full audit queues every new public library name.
+
+## Tranche 84
+
+The [checks](../../VERIFY-196.md#tranche-84-checks) distinguish library compilation, the three declaration sweeps and the three fresh kernel replays. The status labels in earlier tranche entries record the evidence available at the time.
+
+### Returning both optima
+
+[JumpResult](../MathProofs/HasseJump/JumpResult.lean) gives the jump number and a realizing list from the order alone. [BagOutput](../MathProofs/HasseJump/BagOutput.lean) gives a decomposition with a bounded width. Attaining the **least** width is a separate task.
+
+In [BagIncidenceTapeJoint](../MathProofs/HasseJump/BagIncidenceTapeJoint.lean), namespace `HasseJump.Frontier.Exact.Incidence.Coded.Writer`, the new `decision` problem uses the budget of the question as parameter. The size is the encoded size of the pair of budget and height-at-most-two order. From `FPT M decision`, `from_decision` obtains one FPT machine in the original Hasse treewidth that returns the minimum jump count, a realizing list and a minimum-width report with $2n+1$ tape records. Both verdict bits are true. The two inequalities against every passing solution provide the simultaneous minimality guarantee.
+
+The time analysis replaces a possibly nonmonotone factor $f$ by its prefix sum through the budget. The machine does not compute this sum. The argument needs the decision bound on negative questions too. It supplies no such decision procedure.
+
+### Removing advice from the counting batch
+
+[PairProjectionHidden](../MathProofs/HasseJump/PairProjectionHidden.lean) proves `double_bounds` for the specific cover lift. Its least deletion to forests with each component of diameter at most four lies between the original distance to uniformly oriented stars and twice that distance. The seven-owner instance in the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-84-replays) attains the upper bound.
+
+In [JumpStarIntrinsic](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarIntrinsic.lean), `JumpStar.Matrix.hidden_eq` proves equality of complete binary reply lists. `sharp_hidden` composes `sharp_bare` with the cover lift, with at most $b$ questions and minimum deletion at most $2(b^2+1)$ for the source parameter bound $b$. The counter receives only the numbered order under its height and private-pair promises. The proof charges the map, the written questions and replies, the original reader on genuine replies and the output word. The reduction assumes no efficient target counter. It uses the pinned companion through [JumpStarAudit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean).
+
+### Controlling the returned palette
+
+[ExpressionLocalAdaptive](../MathProofs/HasseJump/ExpressionLocalAdaptive.lean) in `HasseJump.Clique.Search.LocalSupports` extends [the guard](../MathProofs/HasseJump/ExpressionLocalGuard.lean). Write $k$ for the unrestricted minimum, $K$ for the guide palette and $s$ for the largest residual profile count. For any $j\ge k$, `cap` guarantees at most $j$ colours if the following implication holds.
+
+$$
+K>j \quad\Longrightarrow\quad 2^{\max(0,s-(j+1)^2)}\le(n+1)^e .
+$$
+
+For a fixed degree $e$ and $j=g(k)$, `capped_tapes` and `capped_orders` give FPT expression and supporting-permutation synthesis on any family satisfying this condition. The method tests neither family membership nor $g$. With $g(k)=k$ the residual assumption applies only to failures of the guide. With $g(k)=k+r$ it suffices to bound violations of the additive target. This leaves unrestricted FPT discovery of a minimum palette open.
