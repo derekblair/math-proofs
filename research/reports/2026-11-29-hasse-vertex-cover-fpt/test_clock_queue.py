@@ -1,0 +1,143 @@
+"""Synthetic queue receipts. No compiler subprocess or proof verification."""
+from contextlib import redirect_stdout
+from io import StringIO
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase, main
+from unittest.mock import patch
+
+from check_clock_lean import Scope
+import check_clock_queue as queue
+
+
+class QueueTests(TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.work = Path(tmp.name) / "queue"
+        paths = [self.work.parent / f"{n}.lean" for n in "AB"]
+        for path in paths:
+            path.write_text("fixture "+path.stem)
+        lean = patch.object(queue, "LEAN", self.work.parent / "lean")
+        lean.start()
+        self.addCleanup(lean.stop)
+        self.stages = [("Early", Scope(paths[:1], ["x"], 1, "driver one", "early")),
+                       ("Full", Scope(paths, ["x"], 1, "driver two", "full"))]
+        self.state = dict(compiler="fixture", flags=queue.FLAGS, packages={},
+                          sources={p.name: queue.digest(p) for p in paths})
+        self.calls = []
+
+    def produce(self, command, env, out, fd):
+        name = Path(command[-1]).stem
+        self.calls.append(name)
+        self.assertEqual(command[:5], ["fixture", "-M24576", "-j2", "--trust=0",
+                                       "-DwarningAsError=true"])
+        objects = sorted(p.stem for p in Path(env["LEAN_PATH"]).glob("*.olean"))
+        expected = {"A": [], "Early": ["A"], "B": ["A"], "Full": ["A", "B"]}
+        self.assertEqual(objects, expected[name])
+        if "-o" in command:
+            (out / command[-2]).write_text("object "+name)
+            output = ""
+        else:
+            n = len(objects)
+            output = (f"{n} modules, 2 stored entries, 2 declarations, 1 theorem entries\n"
+                      "Replay scope 2 eligible, 0 recursive companions\nAxiom union [propext]\n"
+                      f"'x' depends on axioms: [propext]\n{name.lower()}\n")
+        (out / "run.json").write_text(json.dumps(dict(command=command, exit=0)))
+        (out / "lean.log").write_text(output)
+
+    def build(self, resume=False, writer=None):
+        with redirect_stdout(StringIO()), patch.object(queue, "run", writer or self.produce):
+            return queue.queue(self.work, self.stages, self.state, {}, None, resume=resume)
+
+    def test_resume(self):
+        def interrupt(*args):
+            self.produce(*args)
+            if self.calls[-1] == "B":
+                raise InterruptedError
+        with self.assertRaises(InterruptedError):
+            self.build(writer=interrupt)
+        self.assertEqual(self.calls, ["A", "Early", "B"])
+        self.assertFalse((self.work / "done/B").exists())
+        chain = self.build(True)
+        self.assertEqual(self.calls, ["A", "Early", "B", "B", "Full"])
+        self.calls.clear()
+        self.assertEqual(self.build(True), chain)
+        self.assertFalse(self.calls)
+        with self.assertRaises(FileExistsError):
+            self.build()
+
+    def test_drift(self):
+        self.build()
+        self.calls.clear()
+        for field in ("sources", "compiler", "flags", "packages"):
+            with patch.dict(self.state, {field: "changed"}), self.assertRaises(ValueError):
+                self.build(True)
+        for name in ("A/A.olean", "A/lean.log", "A/receipt.json", "B/run.json",
+                     "Early/Early.lean", "Full/lean.log"):
+            path = self.work / "done" / name
+            original = path.read_bytes()
+            path.write_bytes(original+b"!")
+            with self.assertRaises(ValueError):
+                self.build(True)
+            path.write_bytes(original)
+        (self.work / "done/Early").rename(self.work / "moved")
+        with self.assertRaisesRegex(ValueError, "contiguous"):
+            self.build(True)
+        self.assertFalse(self.calls)
+
+    def test_bad_log(self):
+        def warning(*args):
+            self.produce(*args)
+            (args[2] / "lean.log").write_text("warning: failed")
+        with self.assertRaisesRegex(ValueError, "failed log"):
+            self.build(writer=warning)
+        self.assertFalse(any((self.work / "done").iterdir()))
+
+    def test_bad_driver(self):
+        def change(*args):
+            self.produce(*args)
+            if self.calls[-1] == "Early":
+                (args[2] / "lean.log").write_text("early\n")
+        with self.assertRaises(ValueError):
+            self.build(writer=change)
+        self.assertEqual(self.calls, ["A", "Early"])
+
+    def test_replaced_import(self):
+        def replace(*args):
+            self.produce(*args)
+            if self.calls[-1] == "B":
+                (Path(args[1]["LEAN_PATH"]) / "A.olean").write_text("unexpected")
+        with self.assertRaisesRegex(ValueError, "changed object"):
+            self.build(writer=replace)
+        self.assertNotIn("Full", self.calls)
+
+    def test_source_changed_during_compile(self):
+        def modify(*args):
+            self.produce(*args)
+            (self.work.parent / "A.lean").write_text("other source")
+        with self.assertRaisesRegex(ValueError, "changed input"):
+            self.build(writer=modify)
+        self.assertFalse(any((self.work / "done").iterdir()))
+
+    def test_worktree_lock(self):
+        with queue.lock(self.work.parent), self.assertRaises(BlockingIOError):
+            with queue.lock(self.work.parent):
+                self.fail("second lock succeeded")
+
+    def test_host_guard(self):
+        with patch("socket.gethostname", return_value="nibbles"):
+            for total, available, passed in [(32000, 30000, False), (49152, 28671, False),
+                                              (49152, 28672, True)]:
+                info = f"MemTotal: {total*1024} kB\nMemAvailable: {available*1024} kB"
+                with patch.object(Path, "read_text", return_value=info):
+                    if passed:
+                        queue.guard()
+                    else:
+                        with self.assertRaises(RuntimeError):
+                            queue.guard()
+
+
+if __name__ == "__main__":
+    main()

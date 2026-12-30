@@ -1,0 +1,221 @@
+"""Serial, restartable report compilation and two declaration audits.
+
+Use a new private directory outside the checkout, then --resume with the
+same directory after an interruption. Requires an installed compiler
+and prebuilt pinned dependencies. No Lake calls, package updates, kernel
+replay or controller execution. See check-machine.py for the other phases.
+"""
+from argparse import ArgumentParser
+from contextlib import contextmanager
+import fcntl
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import socket
+import subprocess
+from tempfile import mkdtemp
+from time import monotonic
+
+from check_clock_lean import DRIVER, scope
+
+
+LEAN = DRIVER["LEAN"]
+FLAGS = ["-M24576", "-j2", "--trust=0", "-DwarningAsError=true"]
+
+
+def guard():
+    if socket.gethostname().split(".")[0] == "nibbles":
+        mem = {k.rstrip(":"): int(v) for k, v, *_ in
+               (line.split() for line in Path("/proc/meminfo").read_text().splitlines())}
+        if mem["MemTotal"] < 2*24576*1024 or mem["MemAvailable"] < (24576+4096)*1024:
+            raise RuntimeError("insufficient physical or available RAM for -M24576")
+
+
+@contextmanager
+def lock(root):
+    """One queue per worktree. Keep the lock in a surviving compiler child."""
+    fd = os.open(root, os.O_DIRECTORY | os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield fd
+    finally:
+        os.close(fd)
+
+
+def digest(path):
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"missing or linked file {path}")
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def encoded(data):
+    return (json.dumps(data, sort_keys=True, indent=2)+"\n").encode()
+
+
+def dependencies(root):
+    packages = {}
+    for pkg in json.loads((LEAN / "lake-manifest.json").read_text())["packages"]:
+        checkout = (root / pkg["name"]).resolve(strict=True)
+        if DRIVER["git_head"](checkout) != pkg["rev"] or subprocess.check_output(
+                ["git", "--no-optional-locks", "status", "--porcelain", "--untracked-files=no"],
+                cwd=checkout):
+            raise ValueError(f"modified or unpinned dependency {checkout}")
+        lib = checkout / ".lake/build/lib/lean"
+        if pkg["name"] == "mathlib" and not (lib / "Mathlib.olean").is_file():
+            raise ValueError("missing prebuilt Mathlib")
+        packages[pkg["name"]] = {"rev": pkg["rev"], "lib": str(lib)}
+    return packages
+
+
+def snapshot(compiler, root):
+    state = DRIVER["source_state"]()
+    state.update(flags=FLAGS, compiler=str(compiler), executable=digest(compiler),
+                 queue=digest(Path(__file__)), packages=dependencies(root))
+    return state
+
+
+def run(command, env, out, fd):
+    guard()
+    start = monotonic()
+    with (out / "lean.log").open("xb") as log:
+        with subprocess.Popen(command, cwd=out, env=env, stdout=log, stderr=subprocess.STDOUT,
+                              pass_fds=(fd,)) as proc:
+            metrics = DRIVER["collect_usage"](proc, start)
+    (out / "run.json").write_bytes(encoded(dict(command=command, exit=proc.returncode,
+                                                seconds=monotonic()-start, resources=metrics)))
+    if proc.returncode:
+        raise subprocess.CalledProcessError(proc.returncode, command)
+
+
+def receipt(folder, name, chain, command, audit):
+    """Bind each successful step to its ordered predecessors and exact outputs."""
+    if folder.is_symlink() or not folder.is_dir():
+        raise ValueError(f"invalid receipt directory {folder}")
+    log = folder / "lean.log"
+    meta = folder / "run.json"
+    record = dict(previous=chain, name=name, log=digest(log), run=digest(meta))
+    status = json.loads(meta.read_bytes())
+    if status["exit"] != 0 or status["command"] != command:
+        raise ValueError(f"failed or mismatched invocation {name}")
+    output = log.read_text()
+    if re.search(r"warning:|error:|sorryAx|PANIC", output):
+        raise ValueError(f"failed log for {name}")
+    if audit is None:
+        record["object"] = DRIVER["object_digest"](folder, name)
+    else:
+        audit.check(output)
+    return encoded(record)
+
+
+def queue(work, stages, state, env, fd, *, resume=False):
+    """Publish a receipt directory only after success. Never import from a failed attempt."""
+    inputs = encoded(state)
+    if not resume:
+        work.mkdir(mode=0o700)
+        (work / "inputs.json").write_bytes(inputs)
+        (work / "done").mkdir()
+    done = work / "done"
+    if (work.is_symlink() or done.is_symlink() or not done.is_dir()
+            or (work / "inputs.json").read_bytes() != inputs):
+        raise ValueError("changed inputs or invalid queue directory")
+    # A new search path contains only hard links from validated receipts.
+    search = Path(mkdtemp(dir=work, prefix="lib-"))
+    deps = [pkg["lib"] for pkg in state["packages"].values()]
+    env = {**env, "LEAN_PATH": os.pathsep.join([str(search), *deps])}
+    chain = sha256(inputs).hexdigest()
+    prefix, steps = [], []
+    for name, audit in stages:
+        if audit.files[:len(prefix)] != prefix:
+            raise ValueError("audit stages do not share a build prefix")
+        steps.extend((f.stem, f, None) for f in audit.files[len(prefix):])
+        steps.append((name, None, audit))
+        prefix = audit.files
+    ready = {p.name for p in done.iterdir()}
+    names = [name for name, _, _ in steps]
+    if len(set(names)) != len(names) or set(names[:len(ready)]) != ready:
+        raise ValueError("stored receipts are not a contiguous prefix")
+    objects = {}
+
+    def verify_objects():
+        if {p.name for p in search.iterdir()} != {f"{n}.olean" for n in objects}:
+            raise ValueError("unexpected object in search directory")
+        for module, expected in objects.items():
+            if DRIVER["object_digest"](search, module) != expected:
+                raise ValueError(f"changed object {module}")
+
+    for i, (name, source, audit) in enumerate(steps, 1):
+        dest = done / name
+        new = name not in ready
+        folder = Path(mkdtemp(dir=work, prefix=f"try-{name}-")) if new else dest
+        command = [state["compiler"], *state["flags"]]
+        if audit is None:
+            expected = state["sources"][str(source.relative_to(LEAN.parent))]
+            if digest(source) != expected:
+                raise ValueError(f"changed input {name}")
+            command += [f"--root={source.parent}", "-o", f"{name}.olean", str(source)]
+        else:
+            verify_objects()
+            source = folder / f"{name}.lean"
+            if new:
+                source.write_text(audit.source)
+            if source.read_text() != audit.source:
+                raise ValueError(f"changed audit source {name}")
+            command += ["--root=.", source.name]
+        if new:
+            print(f"{i}/{len(steps)} building {name} in {folder}", flush=True)
+            run(command, env, folder, fd)
+        if audit is None and digest(source) != expected:
+            raise ValueError(f"changed input {name}")
+        if audit is not None:
+            verify_objects()
+            if source.read_text() != audit.source:
+                raise ValueError(f"changed audit source {name}")
+        data = receipt(folder, name, chain, command, audit)
+        if new:
+            (folder / "receipt.json").write_bytes(data)
+            folder.rename(dest)
+        elif (dest / "receipt.json").read_bytes() != data:
+            raise ValueError(f"changed receipt {name}")
+        chain = sha256(data).hexdigest()
+        if audit is None:
+            os.link(dest / f"{name}.olean", search / f"{name}.olean")
+            objects[name] = json.loads(data)["object"]
+        else:
+            print(f"{name} matched through {chain}", flush=True)
+    return chain
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("work", type=Path)
+    parser.add_argument("--compiler", type=Path, required=True, help="installed Lean binary")
+    parser.add_argument("--packages", type=Path, default=LEAN / ".lake/packages")
+    parser.add_argument("--resume", action="store_true")
+    args = parser.parse_args()
+    compiler = args.compiler.resolve(strict=True)
+    if not (compiler.parent.parent / "lib/lean/Init.olean").is_file():
+        parser.error("specify the installed compiler directly, outside the elan shims")
+    work = args.work.absolute()
+    if work.resolve().is_relative_to(LEAN.parent):
+        parser.error("use private scratch outside the checkout")
+    with lock(LEAN) as fd:
+        guard()
+        state = snapshot(compiler, args.packages)
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("LEAN_", "ELAN_"))}
+        version = subprocess.check_output([compiler, *FLAGS, "--version"], text=True, env=env,
+                                          cwd=LEAN, pass_fds=(fd,)).strip()
+        pin = (LEAN / "lean-toolchain").read_text().strip().split(":v")[-1]
+        if not version.startswith(f"Lean (version {pin},"):
+            raise ValueError(f"wrong compiler version {version}")
+        stages = [("IndependentAudit", scope([], stage="independent")),
+                  ("CompleteAudit", scope([], stage="complete"))]
+        chain = queue(work, stages, dict(state, version=version), env, fd, resume=args.resume)
+        if snapshot(compiler, args.packages) != state:
+            raise ValueError("inputs changed during the audit")
+        print("Completed both declaration audits", chain)
+
+
+if __name__ == "__main__":
+    main()
