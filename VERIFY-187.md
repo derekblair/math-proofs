@@ -428,6 +428,48 @@ with the `ProbeReturn` label and line feeds was
 `f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2`.
 The replay is grouped and adds no individual coverage.
 
+### Compiled dispatch and transcript
+
+**VERIFIED within the following scope at `44b9e5dd2`.** The fresh
+build on bakkie started in an empty object directory. The two
+roots were [HasseDispatchLog](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchLog.lean)
+and [HasseProbePrefix](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbePrefix.lean).
+We checked the nine dependency revisions against the manifest
+and ran one serial queue with Lean 4.35.0 and
+`-M49152 -j2 --trust=0 -DwarningAsError=true`. Each of 134 report
+modules had a successful build log matching its source digest.
+The sources had zero occurrences of `sorry`, `admit` or `native_decide`.
+
+The [scoped driver](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_lean.py)
+counted 4,579 stored entries, 4,572 declarations and 2,820 theorem
+entries. All 52 axiom reports matched. Across the entire closure
+the union was `propext`, `Classical.choice` and `Quot.sound`.
+The driver counted 4,512 declarations eligible for separate kernel
+replay and 60 recursive companions. No separate replay was run.
+Its 49 clock rows and 9,800 return rows matched the live Python
+run and the independent predictions byte for byte.
+
+| File | SHA-256 |
+| --- | --- |
+| Generated driver | `6b3275b61d1faede213fe63befb42f9deecea6785e872b04908d681854c66437` |
+| Successful audit log | `f0ed4e03ec63375f316fabcc89f8851892fe7dbef6c652ffff0535e60c17efd4` |
+
+The [signed trace](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchSetup.lean)
+starts with two ones. It reaches the first unsigned dispatch in
+$7(W+1)$ transitions. The [row proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchRows.lean)
+derives the complete file, the machine label and the clock at any
+interior column. The [caller](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchChain.lean)
+supplies an initial trace and 48 segments between signed calls.
+[Alignment](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchAlignment.lean)
+then places every slice endpoint at its absolute clock, including
+the right endpoints. For a supplied continuation from the last
+return to halt, `Caller.continuous` gives one linked transcript
+of the stated length. At every interior position it identifies
+both configurations and word 793. The proof of `read_write`
+also identifies the ordered physical addresses of the two reads
+and two writes. These theorems are conditional. The grouped run
+does not discharge the trace premises in Lean.
+
 ### Probe 15
 
 Job 11 completed the four probe interiors of sample 3. The first
@@ -470,6 +512,27 @@ probe interiors.
 | Probe 17 log | `050dae43b1e6b53c3cc888e99ffb077fb0883551487548fc04bb7d6c88328b1c` |
 | Two terms, 50,614,394,685,185,527 positions, 6,774 gaps | `f6bee86128643eb132d524e78a71e9f221f2ffc2cfe9fc8a9817702ec9a865ec` |
 | First halt, 55,739,816,028,497,479 positions, 72,969 gaps | `69a501d6bdea98b2ec15e4e87a10888d3714dd6344cb9f889f19a1cf7aa3d1e6` |
+
+The reconstruction from the original ordered stream also agreed at
+job 13. Both new logs matched the Lean predictions after replacing
+the record label.
+
+### Probe 18
+
+Job 13 is the first rewind in sample 4. The 56 slices completed in
+436.341 seconds with 12 workers and agreed with Lean and Python.
+They read 191,963,553,096 page pairs, 1,288 further vector pairs
+and 90 further bit pairs. The interval
+$[99502581478501109617229649809793,99502581478501111189795077102043)$
+contains 1,572,565,427,292,250 positions. Incremental restarts from
+jobs 11 and 13 gave identical streams. The 966 sample gaps include
+133 later probe interiors.
+
+| Stream | SHA-256 |
+| --- | --- |
+| Probe 18 log | `2f0928491cfaa8710bcb9e6c172f3e810408059be42dacb1f78a346a1002a6ee` |
+| Two terms, 52,186,960,112,477,777 positions, 6,773 gaps | `a3e024f89b9faff47467c4c8fe6ecc1e0e0491d7dde7db8cab18784e6202a763` |
+| First halt, 57,312,381,455,789,729 positions, 72,968 gaps | `9f627701dff37840e06cb6d0d19246730db8ffacd3504d23d1f8fb49de948dcc` |
 
 ## Tranche 94 sample 2 divisions
 
