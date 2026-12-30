@@ -12,10 +12,10 @@ on the output stack and everything else empty. A continuous physical
 run through halt remains open.
 
 [Tranche 97](#tranche-97-on-bakkie) closed the first gap outside
-division and probes 33, 34 and 35, adding **18,695,644,808,710,495** positions.
-The union covers **92,316,100,786,000,520** with **72,954 gaps**. These
-include 120 later sample interiors and 17 gaps in the final division.
-Probe 37 is next. The [overlapping audits](#tranche-97-verification-totals)
+division and probes 33, 34, 35 and 37, adding **19,685,789,987,429,293** positions.
+The union covers **93,306,245,964,719,318** with **72,953 gaps**. These
+include 119 later sample interiors and 17 gaps in the final division.
+Probe 38 is next. The [overlapping audits](#tranche-97-verification-totals)
 cover 475 modules, 369 built here and 106 with prior receipts.
 The [degree-six computation](#the-last-degree-six-job)
 proves one subtotal of 6,150,368,727 set bits. For one edge on
@@ -753,7 +753,7 @@ returned code 0 in 762.753 seconds with eight workers. They checked
 263,059,774,880 page pairs, 168 more vector pairs and 7,401 bit pairs,
 adding 2,154,985,675,867,369 positions in
 $[191768611576747592648429031600065,191768611576747594803414707467434)$.
-All 168 new native division rows in tranche 97 agreed with the compiled
+All 168 native division rows for probes 33 through 35 agreed with the compiled
 predictions and the grouped replay after substituting the record label.
 Together they add 4,717,696,281,878,988 distinct positions before the
 outside gap is included.
@@ -780,6 +780,39 @@ reconstruction. Add their probe-only counts and hashes to `BASES` in
 `check_probe_resume.py` before running `check_zero_union.py "$work/inc28"
 --checkpoint 28 --historical` once for [cumulative coverage](#closing-the-first-outside-gap). No grouped row
 is counted as an individually checked position.
+
+### Probe 37
+
+Job 27 checked the first later interior of sample 9, covering
+$[202623438647129531828570135340097,202623438647129532818715314058895)$.
+Its 56 slices ran with ten workers in 246.075 seconds, exit 0.
+There were 120,867,331,368 full page pairs, 560 further vector pairs and
+8,782 bit pairs. These add **990,145,178,718,798** positions.
+The native rows matched the grouped replay and Lean predictions
+after changing only the record label. Across four probes the increase
+was **5,707,841,460,597,786**, or **19,685,789,987,429,293** including
+the outside gap.
+
+Incremental updates from jobs 24 and 27 and a reconstruction from
+the original ordered intervals gave identical streams. Applying the
+outside run to the new probe-only restart with both logs or with the
+historical reconstruction gave the same two unions. The 952 sample
+gaps comprise 588 padding intervals, 245 between windows and 119 later
+probe interiors. There are still 17 gaps in the final division.
+
+| Job 28 evidence | SHA-256 |
+| --- | --- |
+| Native probe 37 rows | `227c2d0902212f9e74954d6fe351ee8a3a09a33624cdc6cb222c47bec8ce0ae4` |
+| Probe-only two terms, 74,202,876,094,575,859 positions, 6,759 gaps | `c5436f82bfa565bafeadb18d9de952369da689e36e74120497074e38de06e97d` |
+| Probe-only first halt, 79,328,297,437,887,811 positions, 72,954 gaps | `c39bb87f6809aaac795602378ffd711c0ff0fd5983d4890b055e66a267345e89` |
+| Combined two terms, 88,180,824,621,407,366 positions, 6,758 gaps | `2a67c079eaf94bd8fa19ac1b0c62f20d9c1b1e952db93f003635c1d21fbe719c` |
+| Combined first halt, 93,306,245,964,719,318 positions, 72,953 gaps | `bac42f18d49279660eab655c0510ded7013494ddb4dab7e5c94c5e2c5e771049` |
+
+The last job used `--first 27 --end 28 --jobs 10`. For probe 38 start
+with `inc28` and `--first 28 --end 29`. Compare the probe-only result
+with the independent reconstruction before recording its two digests
+in `BASES`. Apply the [outside run](#closing-the-first-outside-gap)
+once to this probe-only stream to obtain the cumulative counts.
 
 ### Three-label threshold
 
@@ -824,7 +857,7 @@ the 469-module audit.
 
 The [source](preprints/hasse-vertex-cover-fpt/paper.tex) and
 [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) report the initial
-word proofs, physical coverage through job 27 with both words and
+word proofs, physical coverage through job 28 with both words and
 restores, the three-label threshold and the one-edge subtotal.
 The complete bit sum remains open.
 Two clean private builds with cached Tectonic 0.17.0, `--only-cached
@@ -835,8 +868,8 @@ TeX reported no errors or layout warnings.
 
 | File | SHA-256 |
 | --- | --- |
-| TeX | `639807f4f82405ab35a275b6de4c2333da52be3ffe7ca241c2a4ef90d2d8a0b3` |
-| PDF | `677db42fe3b1ac690409873cc3658e3839d259d222f65870118b4157dd7b1599` |
+| TeX | `d77d2f88d8bef16b8662c694f16fdb20f0170e8dbbdc9cda0b98402e1c15dea3` |
+| PDF | `680c7d4eba9b66ea5f994007a037ee0dfe5b71b069956c8f1c91159bfca35ffe` |
 
 ### Tranche 97 verification totals
 

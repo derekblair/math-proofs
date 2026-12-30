@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **92,316,100,786,000,520** distinct positions on empty input.
-The **72,954** [remaining gaps](#individual-coverage-in-tranche-97)
-include 120 later sample interiors and 17 gaps in the final division.
+Native checks cover **93,306,245,964,719,318** distinct positions on empty input.
+The **72,953** [remaining gaps](#individual-coverage-in-tranche-97)
+include 119 later sample interiors and 17 gaps in the final division.
 The [overlapping audits](../../../VERIFY-187.md#tranche-97-verification-totals)
 cover 475 modules, with 369 fresh builds and 106 earlier receipts.
 They include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
@@ -3439,20 +3439,20 @@ only the intervals covered by its input logs.
 
 ### Individual coverage in tranche 97
 
-Probes 33, 34 and 35 added **4,717,696,281,878,988** positions in sample 8.
+Probes 33, 34, 35 and 37 added **5,707,841,460,597,786** positions in samples 8 and 9.
 The first gap outside division contributed **13,977,948,526,831,507**
 more. The two sets are disjoint. The [combined log check](check_zero_union.py)
 preserves earlier windows and removes the first gap at both stopping points.
 
 | Stop | Distinct positions | Gaps |
 | --- | ---: | ---: |
-| Two terms | 87,190,679,442,688,568 | 6,759 |
-| First halt | 92,316,100,786,000,520 | 72,954 |
+| Two terms | 88,180,824,621,407,366 | 6,758 |
+| First halt | 93,306,245,964,719,318 | 72,953 |
 
-The 953 sample gaps are 588 padding intervals, 245 between windows
-and 120 later probe interiors. The final division still has 17 gaps.
+The 952 sample gaps are 588 padding intervals, 245 between windows
+and 119 later probe interiors. The final division still has 17 gaps.
 A continuous physical run through halt remains open. To continue
-the sample jobs use [restart 27](check_probe_resume.py) at probe 37.
+the sample jobs use [restart 28](check_probe_resume.py) at probe 38.
 The [verification record](../../../VERIFY-187.md#closing-the-first-outside-gap)
 explains how to combine the unchanged probe stream with the outside
 run without counting its observations twice.
