@@ -10,7 +10,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\texttt{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--805}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--827}
 \author{Math Proofs project}
 \date{30 December 2026}
 
@@ -150,7 +150,11 @@ count to seventy and test four more branches of the unmarked search.
 Sections 792--797 split the two large row searches and count
 the numbered tables at score $76$. Sections 798--805 test both
 branches at that score and reduce the four unmarked cases
-left at $130$ to exclusions.
+left at $130$ to exclusions. Sections 806--817 give price
+certificates, forced spanning maps and two paired deletions.
+Sections 818--825 return to the minimum at $18/33$, the
+tie rule at $19/40$ and the special cut at $80$ edges.
+Sections 826--827 restrict the rows on four of the five layouts.
 All four formal tests remain open.
 Section references below refer to the main manuscript.
 
@@ -11509,5 +11513,360 @@ evidence. Alternatively the marked list retains $70$ profiles at
 $130$. At $131$ there are seventeen after external exclusions.
 The complete Lean exclusions in Section 793 remain unverified.
 All four original hypotheses, the copy hypotheses and general
+Erd\H{o}s \#151 remain open in Lean.
+
+\section*{Pricing missed independent sets (Sections 806--807)}
+
+Consider a cut with independence number at most six, restored by
+$d$ independent rows of total length at most $t$ at cap seven.
+For every independent set $A$ in the cut, at most $7-|A|$ rows
+miss $A$. Indeed their vertices, together with $A$, form an
+independent set. This bound counts repeated rows with multiplicity.
+
+Take nonnegative integer weights $w_A$ and a nonnegative integer
+$C$. Define
+\[
+ p(R)= C|R|+\sum_{A\cap R=\varnothing}w_A,
+ \qquad W=\sum_A(7-|A|)w_A.
+\]
+If $p(R)\ge B$ for every independent row, including the empty
+row, then
+\[
+ dB\le\sum_R p(R)\le Ct+W.
+\]
+The middle sum runs over the actual list. The last inequality
+follows by summing first on $A$. Hence $Ct+W<dB$ is a certificate
+of exclusion. The proof uses the actual row lengths throughout.
+
+For $20/45$ the two budgets $(d,t)=(6,31),(7,40)$ have
+$9d-t=23$. A single certificate with $B\ge9C$ and $W<23C$
+suffices for both. A five has allowance two and a six has
+allowance one. A row meeting every six can still miss a five.
+
+\section*{Integer certificates for two families (Sections 808--809)}
+
+Order the independent sixes of each table by their integer masks.
+Record the weights in that order and list the nonzero weights
+on fives separately. The external check verifies membership,
+recomputes the minimum of $p$ over every independent row and
+checks the strict inequalities in integers. The two middle columns
+count certificates according to whether a five is used.
+\[
+\begin{array}{c|r|rr|r}
+(q,c)&d&\text{Sixes only}&\text{Mixed}&\text{Decisions}\\ \hline
+(19,38)&5&386&18&404\\
+(20,45)&4&444&35&479\\
+(20,45)&6,7&468&11&958
+\end{array}
+\]
+In particular $1362$ certificates suffice for $1841$ decisions.
+The $13$ remaining indices, counted from zero at $19/38$, are
+\[
+ 0,2,4,5,6,7,8,9,10,19,42,43,44.
+\]
+The earlier row tests apply to them. No impossibility of finding
+prices for them is asserted. Their $527$ first-mask intervals and
+the direct prices give alternate sources for the two Lean families.
+Full verification of the individual decisions remains open.
+
+\section*{A supporting line at order 25 (Sections 810--811)}
+
+Suppose a triangle-free graph has at most $64$ edges on $25$
+vertices at cap seven. Write $d$ for a degree and $c$ for the edge count left
+after deleting that closed neighborhood. Some vertex satisfies
+\[
+ 2c+2d^2-6d<98,
+ \qquad (25-6)\cdot128=2432<2450=25\cdot98.
+\]
+The floors at cap six leave $(4,44),(5,37),(5,38),(6,30)$.
+Thus a single $18/30$ table replaces all $479$ uses of $20/45$
+at this order. Its coverage follows by restoring three rows with
+seven entries on the $14/20$ table and numbering the eight
+completions.
+
+For $18/30$ take $C=33$ and the $114$ weighted sixes of
+\texttt{RamseySlope97}. The minimum over $2041$ independent rows
+is $252$ and $W=582$. The budget $64-30-6=28$ would give
+\[
+ 1512=6\cdot252\le 33\cdot28+582=1506.
+\]
+The earlier exclusions at $20/44$ and $19/37$ now leave only
+$19/38$ below the line, with score $96$. The sum of all scores is
+$19$ times the degree sum, by summing the neighbor degrees.
+At $63$ edges this gives $2394<25\cdot96$. At $64$ edges the
+shortfall from $25\cdot98$ is $18$, requiring at least nine
+distinct roots leaving $19/38$. The two higher orders need just
+the shared test in Section 807.
+
+\section*{A spanning copy on the five layouts (Sections 812--813)}
+
+Enlarge each spoke to a maximal independent row. Suppose an independent
+test set $A$ together with the rows missing it already accounts for
+eight independent vertices. Every other row must meet $A$ before
+enlargement. A singleton intersection forces that entry. Number
+the root, the $25$ inner vertices and the eight spokes. Check a
+permutation of these $34$ positions on every directed edge of the
+reference, using only forced entries between the spokes and the
+cut. All required edges persist when optional entries are restored.
+
+Order the five canonical tables from the reverse search of Section
+758 lexicographically, starting at zero. Two rows may not miss a
+common seven. A repeated row fails this condition on every one of
+these tables. With no length or union filter the external search
+finds $4,1,2,1,1$ eight-row lists. On table two the independent
+pair with mask $17825792$ misses seven rows in one list.
+Of the eight lists remaining, the four on table zero force $54$
+entries each and the others force $55$ each. Each of the eight
+forced graphs admits the required spanning permutation.
+
+To use this reduction one must still cover all cuts. A sufficient
+test starts with a family numbering every $25/67$ table, formed
+by adjoining these five to an outside list. For every outside
+table exclude actual lists with $54,55,56$ entries. These are
+all possibilities by the $129$-edge floor and the eight row
+bounds. For each of the five positive tables cover the enlarged
+pair lists by its indicated lists, including the one rejected
+above. This separates coverage from the eight spanning maps.
+
+\section*{Parity at the minimum (Sections 814--815)}
+
+In a graph of odd order let $E$ consist of the vertices of even
+degree. Then $|E|$ is odd. Some $v\in E$ has even neighbor degree
+sum. Otherwise every $v\in E$ has an odd number of neighbors
+outside $E$ and hence an odd number inside it. Summing degrees
+inside $E$ gives a contradiction.
+
+On a table assigned to $19/40$ in Section 801 all minima have
+degree five and score $80$. The vertex just found has score
+divisible by four, since its degree and its neighbor sum are
+even. It cannot be a minimum, so its score is at least $84$.
+Thus the surplus in Section 800 is at least two. There is no
+score $78$, so the balance gives at least six minima. Triangle
+freedom gives an independent triple among them.
+
+Moreover every minimum has neighbor degree sum $28$. Four
+neighbors of degree five would give at most $4\cdot5+7=27$.
+Hence at least two other minima remain outside its closed
+neighborhood. All scores here refer to the original table.
+
+\section*{Paired deletions in the exceptional tables (Sections 816--817)}
+
+Here is a separate external test under a degree restriction.
+Assume minimum degree at least five in the triangle-free graph
+of Section 811, with cap seven and at most $64$ edges. The degree
+sum is $128$, only three above $125$. Hence every vertex sees a
+five. By the floor at order $19$ and the exclusion at $19/37$,
+a five has neighbor sum at most $26$. Thus no seven occurs and
+no five sees two sixes. There are three sixes and $22$ fives.
+Some five $x$ sees a six. Its cut has $38$ edges and hence, by
+Section 809, lies among the thirteen exceptional tables.
+
+Each has minimum degree two. Every two $y$ has neighbors $A,B$
+of degree sum six in that table. If $y$ had full degree six it
+would share four neighbors with $x$. Neither $A$ nor $B$ can see
+a shared neighbor. Only one neighbor of $x$ would then remain
+available to them, so both would retain degree at least four.
+This is impossible.
+
+Thus $y$ is a five. Write $U,V$ for the two neighbors exclusive
+to $x$. Now $A,B$ both have degree five, see both $U,V$ and
+retain degree three each. This excludes indices $19,42,43,44$,
+where the two degrees are two and four. If the six at $x$ is
+$U$ or $V$, restart with $A,B$. These nonadjacent fives share
+$y,U,V$, including that six. The cut at $A$ again belongs to the
+thirteen and $B$ has degree at most two in it, hence two. We
+can therefore assume that $x,y$ share a six.
+
+Removing both closed neighborhoods leaves a set $Q$ of $16$
+vertices with $32$ edges. Let $K$ be the union in $Q$ of the
+neighborhoods of $A,B$, and $L$ the analogous union for $U,V$.
+Both have size at most four and they are disjoint by the four
+cross edges. Each meets every independent five, since otherwise
+one could adjoin $A,B,x$ or $U,V,y$.
+
+The three common neighbors of $x,y$ have independent rows of
+lengths $3,3,4$ on $Q$. For any two of these rows $R,S$ one has
+\[
+ \alpha(Q\setminus(K\cup R\cup S))\le3,\qquad
+ \alpha(Q\setminus(L\cup R\cup S))\le3.
+\]
+Indeed an independent four there would extend by the two common
+neighbors and $A,B$ or $U,V$. Compute independence numbers by
+omitting the first vertex or including it and removing its closed
+neighborhood. Across the nine remaining tables there are $41$
+choices of $L$ and $8814$ unordered pairs of threes satisfying
+these bounds, allowing repetition. No row of length four passes
+with both members of such a pair.
+
+\section*{The minimum at 18/33 (Sections 818--819)}
+
+Take the remaining inputs numbered $128$ through $8651$ in the
+first row of Section 804. The earlier stages are identical in
+both runs. Merge the ordered streams, discarding only equal
+adjacency tables.
+\[
+\begin{array}{r|rrr}
+\text{Inputs}&\text{Lists}&\text{Minimum}&\text{Tables}\\ \hline
+128&207409&124730&112674\\
+8524&24911288&12709641&5193995\\ \hline
+8652&25118697&12834371&5224235
+\end{array}
+\]
+There are $82434$ repetitions between ranges. The minimum is
+$78$ on every table and is attained at a unique vertex on
+$317583$ tables. The sets of degrees attaining the minimum are
+\[
+\begin{array}{c|rrrr}
+\text{Degrees}&\{6\}&\{5,6\}&\{6,7\}&\{5,6,7\}\\ \hline
+\text{Tables}&755727&4466645&71&1792
+\end{array}
+\]
+A seven places a table in an earlier branch. Section 801 thus
+assigns $5222372$ tables to $18/33$. Of these, $257475$ have at
+most eight vertices scoring $78$ or $80$. They give $6114$
+enlarged lists on $219$ tables and no actual list. This stream
+shares $4190$ tables with the $112651$ retained in Section 804.
+The remaining stream contains $4856436$ tables.
+
+\section*{Partial rows at 19/40 (Sections 820--821)}
+
+On a table assigned to $19/40$ in Section 801, if $s$ denotes
+the neighbor degree sum of a vertex of degree $d$,
+the tie rule strengthens Section 800 to
+\[
+ s+5d\le 27+d^2+\mathbf{1}_{d=5}.
+\]
+Indeed the adjusted score is even, at least $80$, and can equal
+$80$ only at degree five. Let $Q$ be the core of order $19$ and
+size $40$, and let $R$ be a row with $d=1+|R|$. Its vertex sees
+the root of degree five. Every $u\in R$ contributes its degree in
+$Q$ and one for each row containing it. For any subcollection $T$
+of the other rows we get
+\[
+ 5+\sum_{u\in R} d_Q(u)+|R|+\sum_{R'\in T}|R\cap R'|+5d
+ \le 27+d^2+\mathbf{1}_{d=5}.
+\]
+A violation cannot be repaired by adding rows. Test first with
+$T$ empty, then charge each intersection to both rows on the
+complete list. Repetition is allowed. For five nondecreasing
+lengths at most six summing to $23$, the third is at least four
+and the last two at least five. Thus their sum determines the
+last two lengths. Use every independent six in the pair test,
+including those already excluded as candidate rows.
+
+On inputs $128$ through $639$ the unrestricted search at the
+budget of $23$ entries gives $540971$ lists, $12105$ minimizing
+lists and $11223$ distinct tables. Of these, $11171$ have minima
+of degrees five and six, seven also have a four, and forty also
+have a seven. Exactly five tables remain. None admits an enlarged
+list in Section 755. The search using the new inequality
+reproduces the five tables byte for byte.
+
+\section*{Contacts with the six pair vertices (Sections 822--823)}
+
+In the special cut at $80$ edges in Section 255, take the
+independent seven formed by the six pair vertices $P$ and a
+vertex $x$. Write $D$ for the other $15$ outsiders, $C$ for
+the number of edges from $P$ to $D$, and $N$ for the neighbors
+of $x$ in $D$. Put $d=|N|$, $z=|\{y\in N:d_P(y)=0\}|$ and
+\[
+ E=\sum_{y\in N}\max(0,d_P(y)-1).
+\]
+Two members of $N$ missing $P$ would give an independent eight
+with $P$, so $z\le1$. On $(D\setminus N)\cup P$ the cap is six
+by adjoining $x$. Each member of $D\setminus N$ must meet $P$.
+At most one per vertex of $P$ has just that contact, since two
+such vertices could replace their common neighbor by triangle
+freedom. Thus the contacts from $D\setminus N$ number at least
+$2(15-d)-6$. The other contacts number $d-z+E$, giving
+\[
+ 24+E\le C+d+z.
+\]
+At $C=18$, use $d\le6$ to obtain just
+\[
+ (d,z,E)=(5,1,0),\quad(6,0,0),\quad
+ \text{or }(6,1,E)\text{ with } E\le1.
+\]
+At most one member of $N$ can have two contacts and none can
+have more. This restricts the special case without changing
+the other cases of the short test.
+
+\section*{Coverage at the two minima (Sections 824--825)}
+
+A separate replay of Section 819 recovers the score at every
+vertex, checks all ties and compares the retained subsequences
+in order. The $4190$ common tables give no enlarged list.
+
+Test the remaining $4856436$ tables in ten consecutive parts,
+checking their concatenation against the remaining stream.
+Among all $5222372$ tables assigned to $18/33$, exactly $9068$
+admit enlarged lists. They give $1178858$ enlarged lists and
+no actual list.
+
+Continue Section 821 on inputs $640$ through $172533$ of
+$19/40$ with the restricted test. For every subset of $r$ spokes
+check that the independence number off the union of their rows
+is at most $7-r$. After this and the overlap bounds, $14731625$
+lists reach the full vertex score test and $2029$ pass.
+Including the two earlier ranges, the $44$ ranges give $1756$
+numbered outputs. Removing $1505$ repetitions leaves $251$
+tables. None admits an enlarged eight-row list.
+
+For a reverse check delete each of the $2043$ minimizing roots
+and its neighbors. Take every numbering giving the chosen
+order-$19$ table and sort the five rows. This gives $2034$
+distinct restorations on $1591$ input tables. They reproduce
+all $44$ outputs by range and all the list counts from input
+$640$ onwards. A separate search of the maximal rows again gives
+no enlarged list. This checks the returned graphs. Exhaustion
+of the inputs uses the forward enumeration.
+
+Ten of twelve branches at $130$ thus have external coverage.
+For the two remaining assignments, given a root of the indicated
+type, test every vertex of degree $d$ and neighbor degree sum $s$ by
+\[
+ s+5d\le b+d^2+\mathbf{1}_{5\le d\le D},
+ \qquad
+ (b,D)=
+ \begin{cases}
+ (27,6)&\text{for }18/34,\\
+ (28,5)&\text{for }19/39.
+ \end{cases}
+\]
+Indeed the score is $136-2s+2d^2-10d$. These inequalities are
+equivalent to the score lower bound with the stated tie rule.
+The two excluded assignments use $(28,6)$ for $18/33$ and
+$(27,5)$ for $19/40$.
+
+\section*{Pricing the enlarged rows (Sections 826--827)}
+
+On a layout from Section 813 give nonnegative integer weights to
+the independent sevens. Let $W$ be the total and $p(R)$ the sum
+of the weights of those missed by a maximal row $R$. Rows in a
+pairwise compatible list cannot miss the same seven. Thus if $B$
+is the least price, every row in such an eight-row list satisfies
+\[
+ 7B+p(R)\le W.
+\]
+The table gives the minimum price $C$ on the discarded rows and
+the count left after this test. Indices start at zero.
+\[
+\begin{array}{c|rrrrr}
+\text{Index}&W&B&C&7B+C-W&\text{Left}\\ \hline
+1&99992&12490&12590&28&8\\
+2&99995&12489&12594&22&9\\
+3&1000003&124987&125236&142&8\\
+4&999996&124985&125241&140&8
+\end{array}
+\]
+Use the weights in \texttt{pin97.json}, checking every listed
+mask and computing the prices on the complete maximal row pool.
+The eight remaining rows on each of tables one, three and four
+form its unique list. The nine on table two give two lists, one
+rejected by the independent pair in Section 813. Table zero still
+uses the full pair search.
+
+The complete Lean checks on $19/38$ and $20/45$ are outstanding.
+The four original tests, the copy hypotheses and general
 Erd\H{o}s \#151 remain open in Lean.
 \end{document}

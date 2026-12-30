@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The complete Lean reduction is UNVERIFIED. Sections 188–195 and 216–805 narrow the separate tests of §169. External computations exclude the short rows and the long tests at 129 and 132 edges. All four formal tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The complete Lean reduction is UNVERIFIED. Sections 188–195 and 216–827 narrow the separate tests of §169. External computations exclude the short rows and the long tests at 129 and 132 edges. All four formal tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -8853,6 +8853,247 @@ The first three retained streams give 8,454, 40 and 61,449 enlarged lists respec
 Under §758 one can replace the marked 130-edge test by the copy test on the eight branches through §799 and the exclusion of the four branches in §801 subject to §800. They cover every minimum by §764. The eight have external evidence. The alternative marked list has 70 profiles. At 131 there are seventeen after external exclusions.
 
 The two large Lean exclusions of §793 remain unverified as complete families. All four original hypotheses, the copy tests and general Erdős #151 remain open in Lean.
+
+---
+# Pricing missed independent sets
+
+## A short certificate for a row budget
+
+### 806   Two bounds on the same price
+
+Return to a cut at cap seven. Its d independent rows have at most t entries altogether. For an independent set A in the cut let m(A) count the rows disjoint from A. Counting the corresponding neighbors of the root together with A gives m(A) ≤ 7 − |A|. This counts the rows with multiplicity.
+
+Choose nonnegative integers C and w(A). For each independent row R set
+
+> p(R) = C |R| + ∑ w(A) over A disjoint from R.
+
+If every row costs at least B, summing first on the rows and then on the sets A gives
+
+> dB ≤ Ct + W,     W = ∑ (7 − |A|) w(A).
+
+Thus a strict reverse inequality excludes every list. This test includes the empty row and all nonmaximal independent rows. It uses the actual row lengths.
+
+### 807   Two orders at once
+
+For the cut of order 20 with 45 edges, orders 27 and 28 give (d,t) = (6,31) and (7,40). A single price works for both whenever B ≥ 9C and W < 23C. Indeed 6 · 9 − 31 and 7 · 9 − 40 both equal 23.
+
+A five has twice the allowance of a six. This distinction matters when a row meets every six. A missed five can still raise its price.
+
+---
+# Checking the prices
+
+## The two large families of §793
+
+### 808   An integer calculation
+
+For each table, number the independent sixes by increasing mask. Store C, B and the weight vector in that order. Give the positive weights on fives separately with their masks. Check every listed mask and size, then recompute the price minimum over all independent rows. The first column gives the table and d. The next two count prices on sixes alone and prices also using fives.
+
+| Order | Sixes | Mixed | Decisions |
+| 19/38 (5) | 386 | 18 | 404 |
+| 20/45 (4) | 444 | 35 | 479 |
+| 20/45 (6,7) | 468 | 11 | 958 |
+
+The last line uses §807 for every table. Each strict inequality is checked on integers. The external check has 1,362 certificates for 1,841 decisions.
+
+### 809   Thirteen exceptions to the price list
+
+The thirteen remaining table indices at 19/38, starting at zero, are
+
+> 0, 2, 4, 5, 6, 7, 8, 9, 10, 19, 42, 43, 44.
+
+The earlier external row searches cover them. The price list makes no assertion that prices of this form are impossible for those tables. At 20/45 all 1,437 decisions have price certificates. The full Lean families remain unverified.
+
+---
+# A different supporting line at order 25
+
+## Replacing the order-25 use of 20/45
+
+### 810   Slope six
+
+Consider a triangle-free graph with cap seven, order 25 and at most 64 edges. At degree d let c count the edges remaining after deleting the closed neighborhood. Some vertex has 2c + 2d² − 6d < 98 since
+
+> (25 − 6) · 128 = 2,432 < 2,450 = 25 · 98.
+
+The cap-six floors leave exactly (d,c) = (4,44), (5,37), (5,38) and (6,30) below this line. The first three occur also in the previous test. In place of 20/45 the last one needs only the single 18/30 table. Its numbering comes from the eight completions of the 14/20 table with three rows and seven entries.
+
+### 811   Six units of separation
+
+For 18/30 the budget is 64 − 30 − 6 = 28. On its 2,041 independent rows take C = 33 and use 114 weighted sixes. The minimum price is 252 and the total allowance is 582. A restoration would give
+
+> 1,512 = 6 · 252 ≤ 33 · 28 + 582 = 1,506.
+
+By the earlier exclusions at 20/44 and 19/37, every score below 98 is now 96 and comes from 19/38. The sum of the scores is 19 times the degree sum. Hence 63 edges give at most 2,394, below 25 · 96. At 64 edges, the shortfall of 18 from 2,450 requires at least nine different roots leaving 19/38. The uses of 20/45 at orders 27 and 28 are separate.
+
+---
+# Five tables at 67 edges
+
+## A spanning copy from indispensable entries
+
+### 812   Preserving only the required edges
+
+Use the five tables obtained by cutting the extensions in §758. Enlarge each spoke to a maximal independent row. If an independent test set A has |A| plus the number of missed enlarged rows equal to eight, every enlarged row meeting A must already have met A before enlargement. A singleton intersection therefore forces its unique entry.
+
+Keep only forced entries between spokes and the cut. Number the 34 positions by the root, the 25 vertices of the table and the eight spoke indices. It suffices to give a permutation carrying every directed reference edge to a link between positions in this smaller graph. The same permutation then works with any additional entries in the original rows.
+
+### 813   The nine lists
+
+Order the five canonical mask tables lexicographically, starting at zero. The external search requires that no two enlarged rows miss a common seven. Repetition fails this test on each table. The counts of eight-row lists are 4, 1, 2, 1 and 1. On table two the independent pair of mask 17825792 misses seven rows in one list, giving nine independent vertices.
+
+The four lists on table zero each force 54 entries. Each of the four other surviving lists forces 55. All eight forced graphs admit the permutations of §812. Thus for the copy implication it suffices to prove coverage by the five layouts and the nine pair lists. Neither coverage assertion follows from checking the permutations.
+
+---
+# Parity in the 19/40 branch
+
+## Finding more minimizing vertices
+
+### 814   An even neighbor sum
+
+In a graph of odd order the set E of vertices of even degree has odd size. Some vertex v in E has an even sum of neighbor degrees. Otherwise each vertex in E would have an odd number of neighbors of odd degree, hence also an odd number of neighbors in E. The degree sum in E would be odd.
+
+Now take a 25/68 table assigned to 19/40 by §801. Every minimum has degree five and score 80. The even-degree vertex v just found has score divisible by four, since its degree and its neighbor sum are even. As it cannot be a minimum, its score is at least 84. The surplus above 82 in §800 is therefore at least two.
+
+### 815   An independent triple
+
+There are no scores at 78. By §800 there are at least six vertices at 80. Triangle freedom gives an independent triple among them. In particular we can choose a minimum root leaving two nonadjacent minima outside its closed neighborhood.
+
+In fact every minimum root leaves at least two other minima. Its five neighbors have degree sum 28. If four were minima the sum would be at most 4 · 5 + 7 = 27. Thus at most three of the other minima can be neighbors. These degree and score statements refer to the original 25 vertices.
+
+---
+# Two deletions among the thirteen tables
+
+## A separate check at minimum degree five
+
+### 816   Finding a shared six
+
+At order 25 and cap seven assume minimum degree at least five and at most 64 edges. By §811 the degree sum is 128, just three above 125. Each vertex therefore sees a five. A five has neighbor sum at most 26 by the floor at order 19 and the exclusion at 19/37. This rules out degree seven and a five seeing two sixes. There are exactly three sixes.
+
+Choose a five x seeing a six. Its cut has 38 edges, so by §§808–809 it is one of thirteen tables.
+
+Each has minimum degree two. Each two y has neighbors A,B of degree sum six in the cut. If y were a six it would share four neighbors with x. Neither A nor B could see a shared neighbor. Each would retain degree at least four, an impossibility.
+
+Thus y is a five. Write U,V for the neighbors of x alone. Both A,B must have degree five and see both U,V. Both retain degree three. This excludes tables 19,42,43,44. If the six at x is U or V, start again with A,B. They share y,U,V. The cut at A is again among the thirteen and B has degree at most two in it, hence two. We may therefore assume x,y share a six.
+
+### 817   Testing the three common rows
+
+Removing both closed neighborhoods leaves 16 vertices with 32 edges. Here the neighborhoods of A,B have union K of size at most four. Those of U,V have union L of size at most four, disjoint from K. Each union meets every independent five, by adjoining A,B,x or U,V,y.
+
+The common neighbors of x,y have independent rows of lengths 3,3,4 on these 16 vertices. For each pair of rows their union together with K must meet every independent four. Otherwise add the pair and A,B. The same holds with L. Over the nine tables the 41 choices of L admit 8,814 unordered pairs of threes, allowing repetition. No independent row of length four passes the two tests with both threes. This external argument uses the degree restriction throughout.
+
+---
+# The minimum at 18/33
+
+## Restoring the other 8,524 inputs
+
+### 818   Joining two ordered ranges
+
+Complete the first row of §804 by taking inputs 128 through 8,651, numbering from zero. All earlier stages are the same. Merge the two lists in numerical order and identify only identical adjacency tables.
+
+| Inputs | Lists | Minimum | Tables |
+| 128 | 207,409 | 124,730 | 112,674 |
+| 8,524 | 24,911,288 | 12,709,641 | 5,193,995 |
+| 8,652 | 25,118,697 | 12,834,371 | 5,224,235 |
+
+The last column has 82,434 repetitions across the ranges. The minimum score is 78 on every table. It occurs at a unique vertex on 317,583 tables.
+
+### 819   Counting ties by degree
+
+Record the set of degrees of the minimizing vertices, irrespective of the number at each degree. The first two lines stay in this branch by §801. A seven on either of the last two lines places the table in an earlier branch.
+
+| Degrees | Tables | Assignment |
+| 6 | 755,727 | 18/33 |
+| 5,6 | 4,466,645 | 18/33 |
+| 6,7 | 71 | 17/25 |
+| 5,6,7 | 1,792 | 17/25 |
+
+There are 5,222,372 retained tables. Of these, 257,475 have at most eight vertices with score 78 or 80. They give 6,114 enlarged lists on 219 tables and no actual list. The overlap with the 112,651 retained tables in §804 is 4,190. This leaves 4,856,436 further tables for the spoke test.
+
+---
+# A bound on every partial row
+
+## Overlaps at the 19/40 minimum
+
+### 820   Charging the intersections
+
+Write d for a vertex degree on 25/68 and s for its neighbor degree sum. For a table assigned to 19/40 by §801, equality at score 80 requires d = 5. Every other degree scores at least 82, so
+
+> s + 5d ≤ 27 + d² + [d = 5].
+
+Restore the five rows on Q of order 19 and size 40. Write q(u) for the degree of u in Q. For a row R let d = 1 + |R|. Its vertex sees the root of degree five. Each member of R contributes its degree in Q, one for the row R itself and one per other row containing it. Thus for any collection T of the other rows,
+
+> 5 + Σ q(u) + |R| + Σ |R ∩ R′| + 5d ≤ 27 + d² + [d = 5].
+
+The first sum runs over u in R and the second over R′ in T. A violation persists as rows are added. Test the empty collection first and all intersections on the complete list. For five nondecreasing lengths at most six summing to 23, the third is at least four and the last two at least five. Their sum determines the last two lengths.
+
+### 821   An adjacent range
+
+On inputs 128 through 639 of the order-19 family, the original search gives 540,971 lists, of which 12,105 have a minimizing root. The 11,223 numbered tables have minimum 80. Exactly five have only fives at the minimum. None of these five admits an enlarged list.
+
+Among the other tables, 11,171 have minima of degrees five and six. Seven more have a four at the minimum and forty have a seven. The restricted search using §820 gives the same five tables in the same order. The first 128 inputs in §804 had none.
+
+---
+# Contacts with an independent six
+
+## The seventh vertex in the special cut at 80
+
+### 822   Counting the missed vertices
+
+Return to the 22 outsiders in §255. Fix the six pair vertices P together with a seventh vertex x forming an independent seven. Let D be the other fifteen vertices. Write C for the number of contacts from D to P. Among the d neighbors of x in D, let z count those missing P. Let E be the total excess over one contact, summing only on those that meet P.
+
+We have z ≤ 1 since two such neighbors together with P would be independent. Among the 15 − d nonneighbors of x the cap drops to six, including P. Hence they send at least 2(15 − d) − 6 contacts to P by the bound into a maximum independent set. The d neighbors send d − z + E. Adding gives
+
+> 24 + E ≤ C + d + z.
+
+### 823   Three possibilities at equality
+
+At C = 18 use d ≤ 6. The possibilities for (d,z,E) are
+
+> (5,1,0),     (6,0,0),     (6,1,E) with E ≤ 1.
+
+In particular, if x is the only outsider off P missing all six, it has degree six and all its neighbors have a single contact each. In every case at most one neighbor has two and none has more. This adds a restriction to the finite test, leaving the cuts below 80 and the larger contact counts unchanged.
+
+---
+# Coverage of the unmarked tests
+
+## The remaining work at 130 edges
+
+### 824   Testing the rest of the 18/33 stream
+
+The split in §819 concerns distinct numbered tables. A separate replay recovers every minimum, checks the degree of every tied root and compares the retained subsequences in order. The 4,190 tables common to the first two subsequences have no enlarged list.
+
+Test the remaining 4,856,436 tables in ten consecutive parts, comparing their concatenation with the remaining stream. Over all 5,222,372 assigned tables, 9,068 admit enlarged lists. These give 1,178,858 lists in total. None gives an actual list.
+
+### 825   All roots at 19/40
+
+Continue §821 from input 640 through 172,533, using the restricted test. For pair compatibility include every independent six, even one already discarded as a candidate row. For a set of r spokes require that the complement of the union of their rows have independence number at most 7 − r. Check the scores at all vertices before numbering.
+
+The remaining inputs give 2,029 lists at the required minimum. With both earlier ranges there are 1,756 numbered outputs across 44 ranges and 251 distinct tables after merging. None admits an enlarged eight-row list.
+
+For a reverse check, delete each minimizing root and its neighbors. Keep every numbering giving the chosen order-19 table. The 2,043 roots give 2,034 distinct choices of a table and a sorted row list on 1,591 inputs. They reproduce the outputs of all 44 ranges. A separate search by maximal rows again gives no enlarged list.
+
+Thus ten of the twelve branches at 130 edges have external coverage. The remaining branches are 18/34 and 19/39. As in §820 a single inequality tests every vertex of degree d and neighbor sum s. Given a root of the indicated type, require s + 5d ≤ b + d², with one extra unit allowed at the degrees that may tie. For 18/34 take b = 27 and allow fives and sixes. For 19/39 take b = 28 and allow only fives. Substitution in the score shows that these conditions are also sufficient for the assignment.
+
+---
+# Pricing the enlarged rows
+
+## A shorter test on four layouts
+
+### 826   Charging only the missed sevens
+
+In §813 assign a nonnegative integer weight to each independent seven of the table. Let W be the sum of these weights. For a maximal row R let p(R) be the weight of the sevens it misses. Two rows of a pairwise compatible list cannot miss the same seven. Thus the eight prices sum to at most W even before the smaller independent sets are tested.
+
+Write B for the minimum price over all maximal rows. Any row with 7B + p(R) > W is unavailable. In the table below C is the least price among the discarded rows. The last column counts the rows left. Indices start at zero as in §813.
+
+| Index | W | B and C | Left |
+| 1 | 99,992 | 12,490 and 12,590 | 8 |
+| 2 | 99,995 | 12,489 and 12,594 | 9 |
+| 3 | 1,000,003 | 124,987 and 125,236 | 8 |
+| 4 | 999,996 | 124,985 and 125,241 | 8 |
+
+### 827   Returning to the pair test
+
+The four gaps 7B + C − W are 28, 22, 142 and 140. On tables one, three and four the eight remaining rows form the unique list. On table two the nine remaining rows give two lists, including the one rejected in §813. These prices give an independent check on the positive side of the search. Table zero still uses the full pair search.
+
+The large Lean checks at 19/38 and 20/45 remain incomplete. All four original tests, the copy hypotheses and general Erdős #151 remain open in Lean.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
