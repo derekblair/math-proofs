@@ -175,13 +175,14 @@ def oracle(rows, d):
     return optimum, hist
 
 
-def check(rows, stats):
+def check(rows, stats, tree=None):
     suffix = "10011"
     bits = packet(rows)
     reader = Reader(bits + suffix)
     decoded, w = reader.packet()
     assert decoded == rows and reader.bits[reader.pos:] == suffix
-    tree = separator.construct([row[:2] for row in decoded])
+    if tree is None:
+        tree = separator.construct([row[:2] for row in decoded])
     answer, d = evaluate(decoded, tree.shape, tree.width)
     h = coefficient_width(tree.width+1, d)
     output = reply(answer, w, h, d)

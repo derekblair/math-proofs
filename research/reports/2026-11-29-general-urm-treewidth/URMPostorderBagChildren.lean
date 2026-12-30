@@ -69,7 +69,7 @@ theorem single (adj : Adj) (sub : X ⊆ U) (small : U.length ≤ 3*k+1) :
     Result adj U X k (.bag U 0 .empty .empty) := by
   constructor
   · constructor
-    · simp [Tree.Good,Tree.link,Tree.verts]; omega
+    · exact ⟨by omega,trivial,trivial,Tree.link_empty _ _,Tree.link_empty _ _⟩
     · simp [Tree.verts]
     · exact fun _ a _ b _ => .inl ⟨a,b⟩
   · simp [Tree.verts]

@@ -13,7 +13,16 @@ modules=(
     URMPostorderBitRun URMPostorderPacketHead URMPostorderPacketTime
     URMPostorderTrialClock URMPostorderTrialOrder URMPostorderTrialGrid
     URMPostorderTrialService URMPostorderTrialPass URMPostorderPacketPass
-    URMPostorderSeparator
+    URMPostorderSeparator URMPostorderFlow URMPostorderVertexCut URMPostorderFlowWork
+    URMPostorderTerminalSplit URMPostorderTerminalSearch URMPostorderColor URMPostorderComponents
+    URMPostorderBagRegion URMPostorderBagCut URMPostorderBagChildren URMPostorderBagShape
+    URMPostorderBagBuild URMPostorderBagSearch URMPostorderOrdinary URMPostorderGrouping
+    URMPostorderTrialFields URMPostorderTrialDispatch URMPostorderTrialEdge
+    URMPostorderTrialLookup URMPostorderTrialReuse
+)
+roots=(
+    URMPostorderFlowWork URMPostorderComponents URMPostorderGrouping
+    URMPostorderTrialEdge URMPostorderTrialReuse
 )
 
 check_lean() {
@@ -39,7 +48,7 @@ for mod in "${modules[@]}"; do
     cat "$out/$mod.log" >> "$out/checked.log"
 done
 sha256sum -c "$out/sources.sha256"
-for mod in URMPostorderPacketPass URMPostorderSeparator; do
+for mod in "${roots[@]}"; do
     python3 -B "$src/urm-repair-log.py" --through "$mod" "$out/checked.log"
 done
 
@@ -70,8 +79,11 @@ def main (args : List String) : IO Unit := do
 LEAN
 cat > "$out/Audit.lean" <<'LEAN'
 import Lean
-import URMPostorderPacketPass
-import URMPostorderSeparator
+import URMPostorderFlowWork
+import URMPostorderComponents
+import URMPostorderGrouping
+import URMPostorderTrialEdge
+import URMPostorderTrialReuse
 open Lean
 run_cmd do
   let env ← getEnv
@@ -90,12 +102,15 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 10 do throwError "unexpected module count"
+  unless nmods == 30 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
-import URMPostorderPacketPass
-import URMPostorderSeparator
+import URMPostorderFlowWork
+import URMPostorderComponents
+import URMPostorderGrouping
+import URMPostorderTrialEdge
+import URMPostorderTrialReuse
 open URMBitRun
 
 def expect (ok : Bool) (msg : String) : IO Unit := unless ok do throw (IO.userError msg)
@@ -181,7 +196,192 @@ def processTest (d j h : Nat) : IO Unit := do
   let .solve (clock,y) := u | throw (IO.userError "wrong phase")
   expect (clock == start 0 a && (run u).isNone && y == (jobs.eval h d [], [])) "node closes"
 
+-- Independent oracle: inspect every side, counting outgoing occurrences.
+private def compareCut (es : List (Nat × Nat)) (n : Nat) : IO Unit := do
+  let mut best := es.length + 1
+  for mask in [:2^n] do
+    if mask.testBit 0 && !mask.testBit (n-1) then
+      let mut count := 0
+      for (x,y) in es do
+        if mask.testBit x && !mask.testBit y then count := count + 1
+      best := min best count
+  for r in [:4] do
+    let (runs,tests,cut) := URMSeparator.Flow.measured es 0 (n-1) r
+    expect (cut == URMSeparator.Flow.decideCut es 0 (n-1) r && runs ≤ r+1 &&
+      tests ≤ runs*es.length*es.length) "frontier charge"
+    match cut with
+    | none => expect (best > r) "missed directed cut"
+    | some side =>
+      let out := es.filter fun (x,y) => side.contains x && !side.contains y
+      expect (side.contains 0 && !side.contains (n-1) && out.length == best && best ≤ r)
+        "nonminimum directed cut"
+
+private def reachable (adj : Nat → Nat → Bool) (live : List Nat) (s : Nat) : List Nat := Id.run do
+  let mut seen := [s]
+  for _ in live do
+    seen := live.filter fun x => x == s || seen.any fun y => adj x y || adj y x
+  return seen
+
+private def splitChecks (n code : Nat) : IO Unit := do
+  let u := List.range n
+  -- One orientation, symmetrized for the component oracle.
+  let adj := fun (x y : Nat) => x < y && code.testBit (y*(y-1)/2+x)
+  let mut best := n+1
+  for mask in [:2^(n-2)] do
+    let live := u.filter fun x => x == 0 || x == n-1 || !mask.testBit (x-1)
+    if !(reachable adj live 0).contains (n-1) then best := min best (n-live.length)
+  for r in [:n-1] do
+    match URMSeparator.VertexCut.search adj u [0] [n-1] r with
+    | none => expect (best > r) "missed vertex cut"
+    | some (d,p) =>
+      let live := u.filter fun x => !d.contains x
+      expect (live.contains 0 && live.contains (n-1) && p 0 && !p (n-1) &&
+        d.length == best && best ≤ r && n == live.length + d.length &&
+        live.all fun x => live.all fun y => !adj x y || p x == p y) "bad vertex cut"
+  let w := List.range 4
+  let balanced := fun (d : List Nat) =>
+    let live := u.filter fun x => !d.contains x
+    live.all fun x => ((reachable adj live x).filter w.contains).length ≤ 2
+  let feasible := balanced [] || u.any fun x => balanced [x]
+  let (count,res) := URMSeparator.TerminalSearch.run adj u w 1
+  expect (0 < count && count ≤ 81 && res.isSome == feasible) "separator decision"
+  if let some (d,p) := res then
+    let live := u.filter fun x => !d.contains x
+    expect (balanced d && d.length ≤ 1 && n == live.length + d.length &&
+      ([true,false].all fun b => (w.filter fun x => live.contains x && p x == b).length ≤ 2) &&
+      live.all fun x => live.all fun y => !adj x y || p x == p y) "separator certificate"
+
+def networkTests : IO Unit := do
+  for code in [:512] do
+    let es := ((List.range 9).filter code.testBit).map fun j => (j/3,j%3)
+    compareCut es 3
+    compareCut (es ++ es) 3
+  -- First path 0,1,3,5. The second must cancel the middle arc.
+  let trap := [(0,1),(1,3),(3,5),(0,2),(2,3),(1,4),(4,5)]
+  let .inr rs := URMSeparator.Flow.augment trap 0 5 | throw (IO.userError "first path")
+  expect (rs.contains (3,1) && !(rs.contains (1,3))) "wrong trap"
+  let .inr ss := URMSeparator.Flow.augment rs 0 5 | throw (IO.userError "second path")
+  expect (ss.contains (1,3) && !(ss.contains (3,1))) "reverse cancellation"
+  compareCut trap 6
+  IO.println "PASS 4100 directed cuts including loops, parallel copies and reverse cancellation"
+  for code in [:64] do splitChecks 4 code
+  for code in [:32] do splitChecks 5 ((code*317+23)%1024)
+  IO.println "PASS 320 fixed splits and 96 balanced separators against exhaustive deletions"
+
+-- Edges covered in several bags, repeated endpoints with distinct tags,
+-- skipped children and an exterior incidence at a junction below the root.
+def shapeTests : IO Unit := do
+  let d : URMSeparator.Bags :=
+    .bag [0,3,7] 0 (.bag [0,3,8] 0 (.bag [0,8,9] 0 .empty .empty) .empty)
+      (.bag [3,7,11] 0 .empty .empty)
+  let records : List (Nat × Nat × Nat) :=
+    [(0,8,9),(1,11,7),(2,3,0),(3,3,8),(4,7,0),(5,3,11),(6,0,8),(7,0,3)]
+  let order := [2,4,7,3,6,0,1,5]
+  for mask in [:256] do
+    let keep := fun (i : Nat) => mask.testBit i
+    let q := URMSeparator.Shape.assign Prod.snd d (records.filter fun e => keep e.1)
+    expect (q.rows.map Prod.fst == order.filter keep && q.width Prod.snd ≤ 2) "bag grouping"
+    if mask == 255 then expect (q.width Prod.snd == 2) "junction width"
+  IO.println "PASS 256 tagged edge subsets, preorder assignment and junction widths"
+
+def trialFieldsTest : IO Unit := do
+  let mut addresses := 0
+  let mut actions := 0
+  for j in [:3] do
+    for h in [:3] do
+      let a := j+(j+h)
+      for i in [:2^a] do
+        let w := (List.range a).map (fun b => i.testBit b)
+        let mut t := (w, Gate.ready j h)
+        for _ in [:2*a+2] do
+          expect (t.1.length + t.2.cells ≤ 3*a+3) "gate space"
+          let some u := Gate.step t | throw (IO.userError "gate stopped early")
+          t := u
+        let (_, .use _ _ _ f) := t | throw (IO.userError "no fields")
+        expect (t == (w, Gate.use h j j (Fields.read j h w)) && (Gate.step t).isNone &&
+          value f.left == i / (2^j * 2^h) && value f.right == (i / 2^h) % 2^j &&
+          value f.proposal == i % 2^h && f.close == (i == 0)) "gate address"
+        addresses := addresses + 1
+        if h > 0 then
+          for k in [:64] do
+            let q : Edge.Flags := ⟨k.testBit 0,k.testBit 1,k.testBit 2,
+              k.testBit 3,k.testBit 4,k.testBit 5⟩
+            let x : Edge.State := ⟨q,.pass,false,true⟩
+            let mut u := (w,Gate.ready j h,x)
+            for b in [:3*a+5] do
+              expect (u.1.length + Gate.size Edge.bits u.2 ≤ 3*a+13) "edge space"
+              let (done,v) := Gate.dispatch Edge.step u
+              expect (done == (b == 3*a+4)) "edge return"
+              u := v
+            expect (u == (w,Gate.ready j h,Edge.act f x)) "edge action"
+            actions := actions + 1
+  IO.println s!"PASS {addresses} address splits and {actions} masked edge classifications"
+
+def lookupTest : IO Unit := do
+  let mut tests := 0
+  let rows : List Word := [[],[true,false],[false],[true,false,true,true]]
+  for xs in [[],rows.take 1,rows] do
+    for ys in [[],rows.drop 2,rows.reverse] do
+      for j in [:3] do
+        for h in [:3] do
+          let a := j+(j+h)
+          for i in [:2^a] do
+            let w := (List.range a).map (fun b => i.testBit b)
+            let mut u := (w,Gate.ready j h,Lookup.tables xs ys)
+            let mut halted := false
+            for _ in [:3*a+4+Lookup.time xs j+Lookup.time ys j] do
+              expect (u.1.length + Gate.size Lookup.store u.2 ≤
+                3*a+3+Lookup.space xs ys) "operand space"
+              let (done,v) := Gate.dispatch Lookup.route u
+              u := v
+              if done then
+                halted := true
+                break
+            expect (halted && u == (w,Gate.ready j h,Lookup.result xs ys (Fields.read j h w)))
+              "operand hit, miss or restoration"
+            tests := tests + 1
+  IO.println s!"PASS {tests} two-operand fetches, including empty rows, misses and restoration"
+
+def reuseTest : IO Unit := do
+  -- Each proposal bit writes two presence bits, the row tops,
+  -- that bit and the close flag to six observation stacks.
+  let observe := fun (q : Reuse.Request) (b : Bool) =>
+    (q.left.map List.head?,q.right.map List.head?,b,q.close)
+  let worker : Reuse.Client (List (Option (Option Bool) × Option (Option Bool) × Bool × Bool)) :=
+    fun (q,x) => match q.proposal with
+      | [] => none
+      | b::p => some ({q with proposal := p},observe q b :: x)
+  let rows : List Word := [[],[true,false],[false],[true,false,true,true]]
+  let mut tests := 0
+  let mut calls := 0
+  for xs in [[],rows.take 1,rows] do
+    for ys in [[],rows.drop 2,rows.reverse] do
+      for j in [:3] do
+        for h in [:3] do
+          let a := j+(j+h)
+          let words := rounds a 2
+          let want := words.flatMap fun w =>
+            let q := Reuse.ask xs ys (Fields.read j h w)
+            q.proposal.reverse.map (observe q)
+          let mut u := (start 2 a,Reuse.ready j h xs ys [])
+          let run := drive (Reuse.dispatch worker)
+          for _ in [:2*cycle a + words.length*(3*a+3+Reuse.overhead xs ys j h)] do
+            expect (live (Gate.size (Reuse.size (fun obs => 6*obs.length))) u ≤
+              2+a+2+(2*a+3+Reuse.allowance xs ys (6*want.length))) "reuse space"
+            let some v := run u | break
+            u := v
+          expect ((run u).isNone && u == (start 0 a,Reuse.ready j h xs ys want))
+            "reused operands and worker outputs"
+          tests := tests+1
+          calls := calls+words.length
+  IO.println s!"PASS {tests} double passes, {calls} reusable two-operand calls"
+
 def main : IO Unit := do
+  networkTests
+  shapeTests
+  trialFieldsTest
+  lookupTest
+  reuseTest
   let mut tests := 0
   for p in [:4] do
     for w in [:4] do
@@ -209,7 +409,42 @@ def main : IO Unit := do
         processTest d j h
   IO.println "PASS 54 packet-to-table synthetic clients, including empty jobs"
 LEAN
+cat > "$out/Group.lean" <<'LEAN'
+import URMPostorderGrouping
+open URMSeparator
+
+abbrev Row := Nat × Nat × Nat
+
+def dumpShape : Shape Row → String
+  | .nil => "null"
+  | .edge e => toString e.1
+  | .fork l r => "[" ++ dumpShape l ++ "," ++ dumpShape r ++ "]"
+
+def dumpBags : Bags → String
+  | .empty => "null"
+  | .bag s n l r => "[" ++ toString s ++ "," ++ toString n ++ "," ++
+      dumpBags l ++ "," ++ dumpBags r ++ "]"
+
+def main (args : List String) : IO Unit := do
+  let [file] := args | throw (IO.userError "expected graph file")
+  for line in ← IO.FS.lines file do
+    let mut es : List Row := []
+    for pair in line.splitOn " " do
+      if pair != "" then
+        let [u,v] := pair.splitOn "," | throw (IO.userError "bad pair")
+        es := (es.length,u.toNat!,v.toNat!) :: es
+    es := es.reverse
+    let f := fun (e : Row) => e.2
+    let a := Build.search (Build.graph f es) (Build.labels f es)
+    let q := Shape.assign f a.2.2 es
+    IO.println s!"[{a.1},{a.2.1},{q.width f},{dumpBags a.2.2},{dumpShape q}]"
+LEAN
 check_lean "$out/Replay.log" --run "$out/Replay.lean" "$toolchain" "${modules[@]}"
 check_lean "$out/Audit.log" "$out/Audit.lean"
 check_lean "$out/Test.log" --run "$out/Test.lean"
 sha256sum -c "$out/sources.sha256"
+python3 -B "$src/urm-group-audit.py" > "$out/edges"
+check_lean "$out/groups.jsonl" --run "$out/Group.lean" "$out/edges" > /dev/null
+test -s "$out/groups.jsonl"
+# Run the independent (slower) signed-table check on these exact outputs.
+echo "Group replay: python3 -B $src/urm-group-audit.py $out/groups.jsonl"

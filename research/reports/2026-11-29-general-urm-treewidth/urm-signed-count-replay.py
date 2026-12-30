@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exact signed-rank count of uniquely restricted matchings by cardinality."""
+from collections import defaultdict
 from importlib.machinery import SourceFileLoader
 from itertools import combinations
 from pathlib import Path
@@ -89,15 +90,34 @@ def edge(bag,tab,u,v,required=False,forbidden=False,weight=0):
     return out
 
 
+def bag_order(v):
+    """Agreement on shared active ranks forces identical weak orders."""
+    levels=sorted({r for r,_ in v if r>=0})
+    index={r:i for i,r in enumerate(levels)}
+    return tuple(index.get(r,-1) for r,_ in v),len(levels)
+
+
 def join(bag,p,q):
     out={}
+    by_order=defaultdict(list)
+    for key,data in q.items():
+        by_order[bag_order(key[0])].append((key,data))
     for (va,ea),oa in p.items():
-        for (vb,eb),ob in q.items():
+        order=bag_order(va)
+        for (vb,eb),ob in by_order.get(order,()):
             if any((a<0)!=(b<0) or da+db>1 for (a,da),(b,db) in zip(va,vb)):
                 continue
             off=1+max((-v for e in ea for v in e[:2] if v<0),default=0)
             pc=oa[0]+ob[0],product(oa[1],ob[1])
-            for a,b in K.all_merges(K.ranks(va,ea),K.ranks(vb,eb)):
+            na,nb=K.ranks(va,ea),K.ranks(vb,eb)
+            # With every level pinned on each side the only compatible
+            # surjective interleaving identifies all corresponding levels.
+            if na==nb==order[1]:
+                ident=tuple(range(na))
+                merges=((ident,ident),)
+            else:
+                merges=K.all_merges(na,nb)
+            for a,b in merges:
                 if any(x>=0 and a[x]!=b[y] for (x,_),(y,_) in zip(va,vb)):
                     continue
                 ff=K.kruskal([*((u,v,a[r],f) for u,v,r,f in ea),

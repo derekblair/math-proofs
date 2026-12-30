@@ -28,6 +28,9 @@ def covers : Bags → Nat → Nat → Prop
 def link (s : List Nat) (l r : Bags) : Prop :=
   ∀ x ∈ l.verts, x ∈ s ∨ x ∈ r.verts → x ∈ s ∧ x ∈ l.root
 
+theorem link_empty (s : List Nat) (r : Bags) : link s .empty r := by
+  simp [link,verts]
+
 def Good (k : Nat) : Bags → Prop
   | .empty => True
   | .bag s _ l r => s.length ≤ k ∧ l.Good k ∧ r.Good k ∧ link s l r ∧ link s r l

@@ -78,7 +78,7 @@ theorem binary_covers : d.binary.covers x y ↔ d.covers x y := by
 theorem binary_good (h : d.Good k) : d.binary.Good k := by
   induction d with
   | single s =>
-    exact ⟨h,trivial,trivial,by simp [Tree.link,Tree.verts],by simp [Tree.link,Tree.verts]⟩
+    exact ⟨h,trivial,trivial,Tree.link_empty s _,Tree.link_empty s _⟩
   | attach l r il ir =>
     obtain ⟨hl,hr,cross⟩ := h
     refine ⟨root_size hl, il hl, ir hr, ?_, ?_⟩

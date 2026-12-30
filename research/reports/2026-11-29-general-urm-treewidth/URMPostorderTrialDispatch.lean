@@ -97,12 +97,12 @@ private theorem local_run {s t : Fields × α}
   have stop (f : Fields) : step (w,.use h j j f) = none := by cases w <;> rfl
   induction r with
   | @stop s le =>
-    unfold need at le
+    simp only [need] at le
     rw [Nat.succ_add 0 s.1.bits,Nat.zero_add]
     exact .more (by simp only [size,cells]; omega) (by simp [dispatch,stop,done])
       (clear work s.1 (by omega))
   | @next s t u n le e _ ih =>
-    unfold need at le
+    simp only [need] at le
     rw [show n.succ+1+u.1.bits = n+1+u.1.bits+1 by omega]
     exact .more (by simp only [size,cells]; omega) (by simp [dispatch,stop,e]) (ih done)
 

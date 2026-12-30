@@ -1,6 +1,7 @@
 """Deterministic bounded-width edge shapes from graph records. See SEPARATORS.md."""
 
 from collections import Counter, deque
+from functools import cache
 from itertools import combinations
 from typing import NamedTuple
 
@@ -180,29 +181,29 @@ def construct(edges):
     raise AssertionError("last guess fits a single bag")
 
 
+@cache
+def optimum(rows):
+    """All vertex eliminations, reindexing after each clique fill."""
+    best = max(0, len(rows) - 1)
+    for v, live in enumerate(rows):
+        if live.bit_count() >= best:
+            continue
+        lower = (1 << v) - 1
+        child = []
+        for u, neighbors in enumerate(rows):
+            if u == v:
+                continue
+            if (live >> u) & 1:
+                neighbors |= live ^ (1 << u)
+            child.append((neighbors & lower) | ((neighbors >> (v + 1)) << v))
+        best = min(best, max(live.bit_count(), optimum(tuple(child))))
+    return best
+
+
 def audit():
-    from functools import cache
     from random import Random
 
     from urm_nice import normalize
-
-    @cache
-    def optimum(rows):
-        """All vertex eliminations, reindexing after each clique fill."""
-        best = max(0, len(rows) - 1)
-        for v, live in enumerate(rows):
-            if live.bit_count() >= best:
-                continue
-            lower = (1 << v) - 1
-            child = []
-            for u, neighbors in enumerate(rows):
-                if u == v:
-                    continue
-                if (live >> u) & 1:
-                    neighbors |= live ^ (1 << u)
-                child.append((neighbors & lower) | ((neighbors >> (v + 1)) << v))
-            best = min(best, max(live.bit_count(), optimum(tuple(child))))
-        return best
 
     def brute(adj, vertices, terminals, k):
         """Try all deletions. Use transitive closure to check each proposal."""
