@@ -206,21 +206,22 @@ claimed.
 
 ## Formalization status
 
-**Tranche 93 is PARTIAL, UNVERIFIED.** [Two more probes](#resumed-sample-divisions)
-bring the empty-input total to 45,314,278,286,027,896 distinct
+**Tranche 94 is PARTIAL.** [Five new probe interiors](#sample-2-and-the-next-restart)
+bring the empty-input total to 52,594,685,173,913,177 distinct
 positions checked through first halt. Grouped replay preserves
-word order in the 72,976 remaining gaps without adding
-individual observations. The [common bound](HasseCommonTime.lean)
-relates both named machines to the executable count in the proposed
-formalization. Full Lean verification and individual observation
+word order in the 72,971 remaining gaps without adding individual
+observations. The [common bound](HasseCommonTime.lean) relates
+both named machines to the executable count in the proposed
+formalization. Full Lean verification and continuous execution
 through halt remain open.
 
 The coordinator reported **VERIFIED PARTIAL** on bakkie at
-`9b4c7b7c517d`. That receipt precedes tranches 89 through 93.
+`9b4c7b7c517d`. That receipt precedes tranches 89 through 94.
 The [one-edge clock proofs](HasseEdgeExact.lean) still require large
 kernel reductions for the [positive bit sum](#positive-bit-counts).
-The current checks and [paper](../../../preprints/hasse-vertex-cover-fpt/paper.tex)
-rebuild await bakkie.
+The [new receipt](../../../VERIFY-187.md#bakkie-resume) covers local
+division proofs. The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
+was rebuilt on bakkie.
 
 - `HasseGapReconstruction.lean` proves that assembled allowed gap lists are
   full linear extensions, the block recovery and prefix-slot reconstruction
@@ -3131,8 +3132,67 @@ the argument also assumes the previous count and both intervals
 as whole gaps. The [inverse formula](HasseProbeInverse.lean) would
 identify the slice, page, vector and bit from the absolute clock.
 Grouped tests confer no individual credit. The [verification record](../../../VERIFY-187.md#tranche-93-resumed-sample-divisions)
-gives the commands and digests. Full Lean verification, continuous
-execution to halt and the PDF rebuild remain open.
+gives the commands and digests for tranche 93.
+
+## Sample 2 and the next restart
+
+**Tranche 94 is PARTIAL.** In sample 2 the three later probes
+checked a subtraction, a rewind and a comparison. The reads used
+two source tapes at each position, with shared control and calculated
+initial states. All 168 slices together added 4,717,696,281,875,550
+positions. Each of samples 0, 1 and 2 still has 12 padding gaps
+and five gaps between windows.
+
+In sample 3, the second rewind and the subtraction covered a
+further 2,562,710,606,009,731 positions. The first rewind is next.
+Of the 969 remaining sample gaps, 136 are probe interiors. The
+final division has 17 other gaps. The current count includes
+three doublings and 64 division scans with shared control.
+
+| Checkpoint | Distinct positions through first halt | Gaps |
+| --- | ---: | ---: |
+| Tranche 93 | 45,314,278,286,027,896 | 72,976 |
+| Probes 9 and 10 on nibbles | 47,876,988,892,037,223 | 72,974 |
+| Probe 11 on bakkie | 50,031,974,567,903,446 | 72,973 |
+| Probe 13 on bakkie | 51,022,119,746,621,125 | 72,972 |
+| Probe 14 on bakkie | 52,594,685,173,913,177 | 72,971 |
+
+The [checkpoint reconstruction](check_probe_checkpoint.py) starts
+from the original windows and the ordered complement after the first
+49 probes. It validates the historical counts and digests at both
+stops before adding the new intervals. The union agrees with
+the [incremental audit](check_probe_resume.py). The reconstruction
+inherits the earlier observations. Grouped runs add no individual
+checks.
+
+### Proof map for the native slices
+
+* [Zero transfers](HasseProbeTransfer.lean) and [return fields](HasseProbeFields.lean)
+  keep six actual bit lists, including the two buried ones.
+  The [slice proof](HasseProbeReceipt.lean) connects any pair of
+  cuts on the calculated file by their exact difference in columns.
+  [Sample 2](HasseSampleTwoReceipts.lean) derives all three schedules
+  and the page, vector and bit counts for probe 11. The scoped
+  bakkie build checked these four modules.
+* [Window borders](HasseGapBorders.lean) and the [Boolean test](HasseGapWindowTest.lean)
+  identify maximal gaps. The [maximum endpoint](HasseGapFrontier.lean)
+  describes the criterion used in the sorted sweep. The [prefix
+  calculation](HasseProbePrefix.lean) tracks the untested tail
+  after each cut. [Local division words](HasseProbeFile.lean)
+  connect the files to the arithmetic trace. These results await
+  the wider Lean check.
+* [Prices](HasseProbeProgression.lean), [cutoffs](HasseProbeCutoff.lean),
+  [transitions](HasseProbeTransition.lean), [sample windows](HasseSampleWindows.lean)
+  and [outstanding probes](HasseProbeResidual.lean) concern the
+  global machine replay. The alternative [entry proof](HassePreparedRestart.lean)
+  uses [mounted words](HasseMountedWords.lean), a [placed flow](HasseDivisionSite.lean)
+  and [unit operands](HasseUnitEntry.lean). It still assumes dispatch
+  alignment and live register values. These global proofs remain
+  **UNVERIFIED**.
+
+See the [verification record](../../../VERIFY-187.md#bakkie-resume)
+for the exact build scope and the distinction between predictions
+and native observations. Continuous execution to halt remains open.
 
 ## Near-optimal jump score histograms
 
