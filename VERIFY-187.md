@@ -411,6 +411,45 @@ Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 97 on bakkie
+
+The initial fetch and clean checkout agreed at
+`208db739ff58a4f60d070fc7a7c966420e43d834`. Both hosted builds
+were queued. The draft stayed on the original PR branch.
+
+### Probe 33
+
+Job 24 used the [native checker](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_div_gap.c)
+with 12 workers. It completed all 56 slices of the sample 8 subtraction
+in 476.025 seconds, exit 0. The two inputs supplied 120,867,331,368 page
+pairs, 560 further vector pairs and 8,607 further bit pairs, covering
+990,145,178,718,623 new positions in
+$[180913784506365653468287927860033,180913784506365654458433106578656)$.
+Control is shared within each slice and entry states are calculated.
+The rows matched the [grouped replay](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
+after substituting the record label. All 9,800 grouped returns had
+the same digest as in tranche 96. Grouped replay adds no observations.
+
+The [job 25 checkpoint](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py)
+uses the original prefix boundary for compatibility. Its two stops
+matched a [reconstruction](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_checkpoint.py)
+from the original ordered stream with the historical observations
+identified by their published digests. The full streams were byte
+identical, including the 10,020 remaining compressed interiors with
+46,807 ordered runs. The 955 sample gaps comprise 588 padding gaps,
+245 between windows and 122 later probe interiors. The final division
+retains 12 padding gaps and five between windows.
+
+| Job 24 evidence | SHA-256 |
+| --- | --- |
+| Native rows | `ac3ec77466abcb0fa34e7ec03a08c2405690ee2b20c5aaafa00cb9df98beda6e` |
+| Two terms, 69,485,179,812,696,696 positions, 6,762 gaps | `311c529af85c9d006c1da4707ad6cc127fcb96c8801100ed3862108e225de7c5` |
+| First halt, 74,610,601,156,008,648 positions, 72,957 gaps | `a4ce327f953e9e7295cbcbe63cef9d13c610a15a3330fee578bae7e87858ce8f` |
+
+To reproduce, use the [dispatch commands](#reproducing-the-dispatch-check)
+with the job 24 input stream, `--first 24 --end 25` and the single new log.
+The next sample probe is 34, job 25.
+
 ## Tranche 96 empty paired execution
 
 On bakkie the fetched draft head matched the clean
