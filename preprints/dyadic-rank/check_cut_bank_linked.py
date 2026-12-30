@@ -1,9 +1,9 @@
 """Run with python3 -B. Stream linked inputs directly into the shared bank.
 
-The source has a table of n+1 heads followed by shuffled list cells.
-The generator may intern suffixes across rows, including the order.
-Only the fixture constructs the source. Charge the promised-image reader
-and output writes, including each revisit of a shared suffix.
+The shuffled fixture may intern suffixes across rows, including the order.
+Charge the promised-image reader and output writes, including each revisit
+of a shared suffix. Separately exercise the unshared source writer on a
+dirty bank and count its cell and header writes from available values.
 """
 from collections import Counter
 from itertools import permutations, product
@@ -98,9 +98,8 @@ def stream(n, e, a, src, data):
     return fee, graph.cost+perm.cost
 
 
-def check(raw, order, data, rng, stats, shared, high):
+def readback(raw, order, a, src, data):
     n, e = len(raw), sum(map(len, raw))
-    a, src, cells = fixture(raw, order, rng, shared, high)
     before = data[:]
     fee, stamp = stream(n, e, a, src, data)
     field = a*(2*a+1)+a
@@ -120,12 +119,98 @@ def check(raw, order, data, rng, stats, shared, high):
         row, pos = packed.scan(graph, pos, e+1)
         rows.append(row)
     assert rows == raw and pos == base and data[end:] == before[end:]
+    return rows, decoded, end, fee, stamp
+
+
+def check(raw, order, data, rng, stats, shared, high):
+    n, e = len(raw), sum(map(len, raw))
+    a, src, cells = fixture(raw, order, rng, shared, high)
+    rows, decoded, end, fee, stamp = readback(raw, order, a, src, data)
     assert cells <= e+n and (shared or cells == e+n)
     stats.update(images=1, exact=end == len(data), high=high, zero_width=a == 0,
                  empty=sum(not row for row in raw), repeats=e-sum(len(set(row)) for row in raw),
                  cells=cells, revisits=e+n-cells, reads=e+n, heads=n+1,
                  source_bits=len(src), bits=end, access=fee, writes=stamp)
     return rows, decoded
+
+
+def make(raw, order, a, src):
+    """Allocate from the tail of each list, then write the head vector."""
+    cost = 0
+
+    def push(pos, w, value):
+        nonlocal cost
+        assert 0 <= value < 1 << w
+        cursor = pos
+        for bit in range(w):
+            src[cursor] = value >> bit & 1
+            cursor, cols = adc(a, cursor, 1)
+            cost += a+1+cols
+        end, cols = adc(a, pos, w)
+        cost += cols
+        assert cursor == end < 1 << a
+        return end
+
+    heads = []
+    nxt = 1+(len(raw)+1)*a
+    for row in reversed(raw+[order]):
+        head = 0
+        for value in reversed(row):
+            root = nxt
+            nxt = push(nxt, a, value)
+            nxt = push(nxt, a, head)
+            nxt = push(nxt, 1, 0)
+            head = root
+        heads.append(head)
+    cursor = 0
+    for head in reversed(heads):
+        cursor = push(cursor, a, head)
+    assert cursor == (len(raw)+1)*a
+    return nxt, cost
+
+
+def unshared(rng, stats):
+    """Check the stated width and the smallest width admitting each layout."""
+    for n in [0, 1, 2]+[2**k+d for k in range(2, 7) for d in (-1, 0, 1)]:
+        order = rng.sample(range(n), n)
+        cases = [[[] for _ in range(n)]]
+        if n:
+            cases += [[[0]*(2*n+1)]+[[] for _ in range(n-1)],
+                      [rng.choices(range(n), k=rng.randrange(7)) for _ in range(n)]]
+        for raw in cases:
+            e = sum(map(len, raw))
+            wide = 2*((1+3*(n+1+e+n)).bit_length()+1)
+            small = next(a for a in range(wide+1) if n <= 1 << a
+                         and 1+(n+1)*a+(e+n)*(2*a+1) < 1 << a)
+            for a in (small, wide):
+                gap, stride = (n+1)*a, 2*a+1
+                size = 1+gap+(e+n)*stride
+                assert n <= 1 << a and size < 1 << a
+                extra = 13*((stats['images']//2+n+(a == wide)) % 2)
+                src = bytearray(x & 1 for x in rng.randbytes(size+extra))
+                old = bytes(src)
+                end, cost = make(raw, order, a, src)
+                assert end == size and src[gap] == old[gap] and src[end:] == old[end:]
+                field = a*(2*a+1)+a
+                assert cost == (e+n)*(2*field+3*a+1)+(n+1)*field
+
+                def word(pos):
+                    return sum(src[pos+j] << j for j in range(a))
+
+                # Walk down from the exclusive end, independent of stored pointers.
+                pos = end
+                for i, row in enumerate(raw+[order]):
+                    assert word(i*a) == (pos-stride if row else 0)
+                    for j, value in enumerate(row):
+                        pos -= stride
+                        assert word(pos) == value and src[pos+2*a] == 0
+                        assert word(pos+a) == (pos-stride if j+1 < len(row) else 0)
+                assert pos == gap+1
+                data = [rng.randrange(2) for _ in range((2*n+e+1)*n.bit_length()+extra)]
+                _, _, bits, fee, stamp = readback(raw, order, a, bytes(src), data)
+                stats.update(images=1, exact=extra == 0, prescribed=a == wide,
+                             cells=e+n, heads=n+1, source_bits=size, build=cost,
+                             bits=bits, access=fee, writes=stamp)
 
 
 def census(rng, stats):
@@ -177,3 +262,6 @@ if __name__ == '__main__':
         info = Counter()
         test(rng, info)
         print(test.__name__, ' '.join(f'{k}={info[k]}' for k in sorted(info)), flush=True)
+    info = Counter()
+    unshared(Random(182537), info)
+    print('unshared', ' '.join(f'{k}={info[k]}' for k in sorted(info)), flush=True)

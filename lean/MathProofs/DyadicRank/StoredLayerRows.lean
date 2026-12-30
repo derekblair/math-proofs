@@ -32,7 +32,8 @@ def advance (k s c : ℕ) :=
 theorem advance_eq {c : ℕ} (h : s+c ≤ k+1) :
     advance k s c = (s+c,Batch.bits (k+1)) := by
   have hc := (show c ≤ k+1 by omega).trans_lt (Batch.lt_two_pow _)
-  simp only [advance,Bits.adc_spec _ _ _ 0 (cursor k s).isLt hc (by decide),
+  rewrite [advance,Bits.adc_spec _ _ _ 0 (cursor k s).isLt hc (by decide),
     cursor_val (show s ≤ k+1 by omega),Nat.add_zero]
+  rfl
 
 end DyadicRank.StoredLayer

@@ -22,7 +22,7 @@ theorem cursor_val (h : s ≤ k+1) : (cursor k s).val = s :=
   narrow_ok _ _ (h.trans_lt (lt_two_pow _))
 
 theorem up_eq (h : s+1 ≤ k+1) : rise (cursor k s) = cursor k (s+1) := by
-  simp only [rise,Bits.adc_spec _ _ 0 1 (cursor k s).isLt (Nat.two_pow_pos _) (by decide),
+  rewrite [rise,Bits.adc_spec _ _ 0 1 (cursor k s).isLt (Nat.two_pow_pos _) (by decide),
     cursor_val (show s ≤ k+1 by omega),Nat.add_zero]
   rfl
 
