@@ -22,7 +22,7 @@ theorem sum_indices (m : ℕ) : (∑ i ∈ Finset.range m, i) = m.choose 2 := by
   | succ m ih =>
     rw [Finset.sum_range_succ, ih]
     change _ = (m+1).choose (1+1)
-    rw [Nat.choose_succ_succ', Nat.choose_one_right] <;> omega
+    rw [Nat.choose_succ_succ', Nat.choose_one_right, Nat.add_comm]
 
 theorem doubles_const (m c : ℕ) :
     (∑ i : Fin m, ∑ _j ∈ Finset.Iio i, c) = m.choose 2 * c := by

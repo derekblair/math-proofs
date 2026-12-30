@@ -55,7 +55,8 @@ theorem inspection_widen {W : ℕ} {x : ℤ} (lo : -2^W ≤ x) (hi : x < 2^W) (d
     have step : inspection (W+d+1) x = inspection (W+d) x + negative x := by
       unfold inspection
       rw [keep, e, List.count_append]
-      by_cases hx : x < 0 <;> simp [negative, hx] <;> omega
+      by_cases hx : x < 0 <;> simp [negative, hx]
+      omega
     change inspection (W+d+1) x = inspection W x + (d+1) * negative x
     rw [step, ih, Nat.succ_mul, Nat.add_assoc]
 

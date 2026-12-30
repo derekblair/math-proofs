@@ -28,8 +28,8 @@ theorem unitTarget (I : Input) (j t : ℕ) (rest : List ℕ) (out : List Bool)
     (pos : 0 < P (active (Alphabet r))) : P (active (Alphabet r)) = 1 := by
   have upper : P (active (Alphabet r)) ≤ 1 := by
     refine BankReach.target_le ?_ reach _
-    intro d A l q v start
-    cases start
+    intro d A l q v initial
+    cases initial
     intro i
     have row : Points.roundP I j i ∈ (Child.rows _ (Points.roundP I j)).reverse := by
       rw [← rows_number _ (Points.roundP I j) i]
@@ -46,7 +46,7 @@ private theorem unit_prefix {kernel close : Flow Reg} {s t : Store Reg} {c n : �
     ∃ b, Runs close s t b ∧ Runs (finishLevels prepareLevels kernel close) s t (c+1+b) := by
   have skip : Runs (levelLoop kernel) s s 1 := by
     apply Runs.exit
-    simp [unitTop, execute, empty] <;> rw [← empty, Function.update_eq_self]
+    simp [unitTop, execute, empty]
   unfold finishLevels at run
   obtain ⟨v, ⟨_, _, first⟩, later⟩ := run.splitSeq
   have eq := first.same_end prepare
@@ -74,12 +74,12 @@ theorem pairedFinish_unit (I : Input) (j : ℕ) (hj : j < Loop.rounds I)
   intro w v result
   have hp := unitTarget I j t rest out small reach pos
   have layout := reach.layout (by
-    intro d A k q u start
-    cases start
+    intro d A k q u initial
+    cases initial
     exact rootBankFrame I j t rest out)
   have free := reach.free (by
-    intro d A k q u start
-    cases start
+    intro d A k q u initial
+    cases initial
     exact ⟨rfl, rfl, rfl, rfl, rfl⟩)
   obtain ⟨_, _, _, left, done⟩ := free
   have shape := layout.afterScalar D

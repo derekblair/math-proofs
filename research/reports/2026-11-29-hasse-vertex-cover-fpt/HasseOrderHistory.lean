@@ -21,7 +21,7 @@ variable {P : Program K L} {Q : Program K M} {H : History P Q}
 theorem track_trial (a : Site P (trial r p)) (b : Site Q (trial r q))
     (hr : Function.Injective r) {I : Input} {j : ℕ} {s t : Store K}
     (hs : Ready r I (tuple I j) s) (ht : t (r .Bad) = [])
-    (yes : valid I j = true → Tracks H a.right.left.yes b.right.left.yes s t [j])
+    (yes : valid I j = true → Tracks H a.right.left.yes b.right.left.yes s t ([j]))
     (no : valid I j ≠ true → t = s) :
     Tracks H a b s t (if valid I j then [j] else []) := by
   by_cases hv : valid I j = true
@@ -50,7 +50,7 @@ theorem track_loop (a : Site P (loopFlow r p)) (b : Site Q (loopFlow r q))
       Tracks H a.loopBody.left.right.left.yes.right.left b.loopBody.left.right.left.yes.right.left
         ((stage r I s Acc f j)[r .census ↦ ulist (roundCensus I j)])
         (((stage r I s Acc f j)[r .census ↦ ulist (roundCensus I j)])
-          [Acc ↦ f j (acc I f (s Acc) j)]) [j]) :
+          [Acc ↦ f j (acc I f (s Acc) j)]) ([j])) :
     Tracks H a b s (s[Acc ↦ acc I f (s Acc) (rounds I)]) (indices I) := by
   obtain ⟨hG, hG', hGA, hstep, h0, hN⟩ := stage_invariants hr hs hA f
   obtain ⟨U, init, go, decStep, stop⟩ := stage_control hr hG hG'
@@ -83,7 +83,7 @@ theorem track_orders (a : Site P (ordersFlow r p)) (b : Site Q (ordersFlow r q))
         b.right.left.loopBody.left.right.left.yes.right.left
         ((Ctrl.roundStore r I s j)[r .census ↦ ulist (roundCensus I j)][Acc ↦ enc W (subtotal I j)])
         ((Ctrl.roundStore r I s j)[r .census ↦ ulist (roundCensus I j)]
-          [Acc ↦ enc W (subtotal I j + Ctrl.fixedNat (pick (Exec.core I) (tuple I j)))]) [j]) :
+          [Acc ↦ enc W (subtotal I j + Ctrl.fixedNat (pick (Exec.core I) (tuple I j)))]) ([j])) :
     Tracks H a b s t (indices I) := by
   let g (j : ℕ) := Ctrl.fixedNat (pick (Exec.core I) (tuple I j))
   have inside := track_loop (r := r) (p := p) (q := q) (H := H) a.right.left b.right.left

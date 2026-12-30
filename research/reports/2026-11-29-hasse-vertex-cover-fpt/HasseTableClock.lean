@@ -60,6 +60,7 @@ theorem afterTables_prepared {z : Store Reg} {n w i : ℕ}
   have final := run.same_end (finish_exact scratch pos A B)
   have size : (prepared z n w A B (work 40)).length = n := length_unary n
   simp only [afterTables,size,Det.psum_det]
-  rw [← final] <;> rfl
+  rw [← final]
+  rfl
 
 end HasseCounting.Stack.SampleSweep.SystemTables

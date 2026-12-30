@@ -80,6 +80,7 @@ theorem offsets_exact (c : ℕ → ℕ) (v : ℕ → Store Reg)
   refine (Then.prepend a run).congr ?_
   rw [eq]
   unfold fillTicks total N
+  rw [Nat.succ_sub_one]
   omega
 
 /-- Subtract the tuple, park it, perform the slot calls, recall it

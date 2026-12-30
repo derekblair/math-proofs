@@ -41,7 +41,7 @@ variable {read : Measurement} {p : Flow Reg} {u : Context} {w k : ℕ}
 
 theorem sweep_exact (H : Measures read p u (w+1) k ts num) (out : List Bool) :
     Runs (sweep p) (bank u (w+1) k ts out)
-      (bank u (w+1) k [] ((ts.reverse.map (record (w+1) num)).flatten ++ out))
+      (bank u (w+1) k List.nil ((ts.reverse.map (record (w+1) num)).flatten ++ out))
       ((9*(w+1)+12)*ts.sum + (11*(w+1)+15)*ts.length + 1 +
         (solveLog read (w+1) ts out).sum) := by
   induction ts generalizing out with
@@ -68,30 +68,30 @@ theorem evaluate_exact (H : Measures read p u (w+1) ts.length ts num) :
     Runs (evaluate p) (input u (w+1) ts) (output u (w+1) ts num)
       (2*ts.sum + 4*ts.length + 1 +
         ((9*(w+1)+12)*ts.sum + (11*(w+1)+15)*ts.length + 1 +
-          (solveLog read (w+1) ts.reverse []).sum + (3*w+7))) := by
+          (solveLog read (w+1) ts.reverse List.nil).sum + (3*w+7))) := by
   have transfer := transferAll_runs (A := source) (B := samples) (T := tmp)
     (by decide) (by decide) (by decide) ts (s := input u (w+1) ts) rfl rfl
   have eq : (input u (w+1) ts)[source ↦ []][samples ↦
       ulist ts.reverse ++ input u (w+1) ts samples] =
-      bank u (w+1) ts.length ts.reverse [] := by
+      bank u (w+1) ts.length ts.reverse List.nil := by
     rw [show input u (w+1) ts samples = [] from rfl, List.append_nil]
     funext x
     cases x <;> rfl
   rw [eq, sum_map_affine] at transfer
   have rev : Measures read p u (w+1) ts.length ts.reverse num :=
     fun t ht => H t (List.mem_reverse.mp ht)
-  have run := sweep_exact rev []
+  have run := sweep_exact rev List.nil
   rw [List.reverse_reverse, List.append_nil, List.sum_reverse, List.length_reverse,
     records_eq] at run
   exact transfer.seq (run.seq (oneWord_runs (W := pw) (W' := tmp) (A := den)
-    (by decide) w (s := bank u (w+1) ts.length [] _) rfl rfl rfl))
+    (by decide) w (s := bank u (w+1) ts.length List.nil _) rfl rfl rfl))
 
 theorem fromMask_exact (test : ℕ → Bool) (G : ℕ)
     (H : Measures read p u (w+1) (Reader.kept test G).length (Reader.kept test G) num) :
     let nodes := Reader.kept test G
     Runs (fromMask p) (masked u (w+1) G test) (output u (w+1) nodes num)
       (sweepCharge G (w+1) nodes.length nodes.sum +
-        (solveLog read (w+1) nodes.reverse []).sum) := by
+        (solveLog read (w+1) nodes.reverse List.nil).sum) := by
   let v := masked u (w+1) G test
   have scan := Reader.reader_exact (Mask := mask) (G := grid) (F := save) (P := source)
     (C := idx) (T := aux) (by decide) test G v rfl rfl rfl rfl

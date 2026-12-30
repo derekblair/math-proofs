@@ -98,7 +98,7 @@ private theorem extra_sum {b : ℕ} (hb : 0 < b) (n : ℕ) :
       | zero =>
         rw [ite_eq_left rfl]
         simp only [extra, decrementTicks, borrows, wraps, Nat.add_mul, Nat.one_mul]
-        split <;> omega
+        by_cases h : wraps w = true <;> simp [h] <;> omega
       | succ d => simp [extra, decrementTicks, borrows, wraps]
     have head (w : List ℕ) : (∑ d ∈ Finset.range b, extra b (d :: w)) =
         extra b w + (2*b+4) := by simp [step, hb]
