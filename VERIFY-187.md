@@ -449,6 +449,28 @@ gap. Of the 968 remaining sample gaps, 135 were later probe interiors.
 | Two terms, 49,624,249,506,467,650 positions, 6,775 gaps | `f6cccc0dfe3a038b8c4f3be5fbccdd164fc4a552a93ca88d9f62946bd24ce46c` |
 | First halt, 54,749,670,849,779,602 positions, 72,970 gaps | `af2eee8168c0cb3cd15013a7b2951f0a4f1909af45af4bab7df0bc941ec4549b` |
 
+The [independent reconstruction](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_checkpoint.py)
+from the ordered stream at job zero recovered the original 10,098
+interiors and 51,181 ordered runs. Both digests agreed at jobs 11
+and 12. The full streams at job 12 were byte-identical.
+
+### Probe 17
+
+Probe 16 was in the previous batch of 49 first probes. Job 12 is the
+subtraction in sample 4. Its 56 native slices completed in 331.341
+seconds. They covered 990,145,178,717,877 positions in
+$[94075167943310140027159097939777,94075167943310141017304276657654)$
+with 120,867,331,368 pairs of pages, 560 further pairs of vectors and
+7,861 further pairs of bits. The job 11 and 12 incremental restarts
+produced identical output. The 967 sample gaps included 134 later
+probe interiors.
+
+| Stream | SHA-256 |
+| --- | --- |
+| Probe 17 log | `050dae43b1e6b53c3cc888e99ffb077fb0883551487548fc04bb7d6c88328b1c` |
+| Two terms, 50,614,394,685,185,527 positions, 6,774 gaps | `f6bee86128643eb132d524e78a71e9f221f2ffc2cfe9fc8a9817702ec9a865ec` |
+| First halt, 55,739,816,028,497,479 positions, 72,969 gaps | `69a501d6bdea98b2ec15e4e87a10888d3714dd6344cb9f889f19a1cf7aa3d1e6` |
+
 ## Tranche 94 sample 2 divisions
 
 The initial nibbles work was **PARTIAL, UNVERIFIED**. The PR and branch
