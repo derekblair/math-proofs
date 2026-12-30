@@ -5,7 +5,7 @@ They are organized in a single library grouped by mathematical discipline (`Math
 
 See the [Comparator README](ComparatorChallenges/README.md) for more information about how to verify exported theorem statements against trusted challenge files, [`docs/`](docs/) for per-family formalization scope documents, and [`formalization.yaml`](formalization.yaml) for the machine-readable catalogue.
 
-For PR #182 the [dyadic rank proof map](docs/dyadic-rank.md) covers Sections 1–512. [StoredIndex.run_spec](MathProofs/DyadicRank/StoredIndexDelivery.lean) connects packed modular cut factors to signed role queries from raw lists. It stores membership tries once and rereads their roots at each prime. The [verification record](../VERIFY-182.md#tranche-103-on-bakkie) distinguishes the new build from the full family audit. Program emission, temporary storage and other physical costs leave unrestricted bit time open.
+For PR #182 the [dyadic rank proof map](docs/dyadic-rank.md) covers Sections 1–524. [StoredThread.run_spec](MathProofs/DyadicRank/StoredThreadDelivery.lean) uses linked rows and membership paths for signed role queries. Its insertion stack becomes the packet workspace. The source writer returns the playback length and charges for labels and writes. The [verification record](../VERIFY-182.md#tranche-104-on-bakkie) separates the fresh build and family audit from the remaining work on temporary storage, wiring, control and unrestricted bit time.
 
 ## Building the Lean library
 
