@@ -32,7 +32,8 @@ theorem treewidth_peak (h : g.Exact G a) {r : Reading} {tail : List Bool}
     rw [prepare_eq]
     exact h.linear_size
   have valid : (prepare g).td.RootValid G (prepare g).t := by
-    simp only [prepare_eq]
+    unfold prepare
+    rw [select_eq]
     exact h.optimal.valid
   have c := files_bound (g := g) sub mem
   have a₁ := job.bound valid small

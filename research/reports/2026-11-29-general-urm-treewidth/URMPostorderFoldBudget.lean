@@ -60,7 +60,7 @@ theorem audit_bound (sub : xs ⊆ candidates g.edges) :
     have step := files_bound (g := g) pre mem
     rw [files,List.length_append,List.length_append] at step
     simp only [List.foldl_append,List.foldl_cons,List.foldl_nil,audit,eq,List.length_append,
-      List.length_cons,List.length_nil,Nat.succ_mul]
+      List.length_cons,List.length_nil,Nat.succ_mul xs.length]
     exact ⟨rfl,Nat.add_le_add le step⟩
 
 def traffic (g : Packet) := (scan g.edges (audit g.edges.length) ([],0)).2
@@ -73,7 +73,7 @@ theorem traffic_bound (g : Packet) :
   have le := (audit_bound (g := g) sub).2
   have len : g.edges.length = m := by rw [Packet.edges,List.length_map,Packet.pairs,List.length_map]
   rw [candidates_length,len] at le
-  rw [traffic,scan_eq]
+  rw [traffic,scan_eq,len]
   exact le
 
 end URMForestLift.Reduction.Summary.Bits.Program.Post.Binary.Shape.Fold

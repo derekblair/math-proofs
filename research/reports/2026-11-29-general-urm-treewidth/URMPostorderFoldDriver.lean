@@ -42,7 +42,8 @@ theorem driver_histogram (h : g.Exact G a)
         s.t ≤ t ∧ (sourceBits s).length ≤ i ∧
           Shuttle.total s r + traffic g ≤
             22*coldBound t i + 50*i^4 + 3 + k*(3*g.bits.length) := by
-  rw [prepare_eq]
+  unfold prepare
+  rw [select_eq]
   intro s m k
   obtain ⟨_,ok,nodes,r,z,run,reply,hist,bound⟩ := Shuttle.driver_histogram h req
   refine ⟨?_,ok,nodes,r,z,fun tail => (driver_eq _).trans (run tail),reply,hist,?_⟩

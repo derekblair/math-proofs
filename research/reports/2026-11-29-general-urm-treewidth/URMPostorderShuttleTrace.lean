@@ -26,7 +26,7 @@ theorem debit (u : Pending.State p t) :
   · exact ⟨rfl,Nat.zero_le _⟩
   cases td <;> simp only [Pending.step]
   all_goals try split
-  all_goals simp only [current,due,calls,arity]; omega
+  all_goals simp [current,due,calls,arity,add_assoc,add_left_comm]
 
 /-- Read the arity from the same serialized head as the transition.
 This observation does not change the job stack or socket output. -/
@@ -43,6 +43,7 @@ theorem observe_eq {u : Pending.State p t} (h : Pending.remaining u.1 ≤ d) :
   have ne : ∀ rest, (treeBits td ++ rest).isEmpty = false := by intro rest; cases td <;> rfl
   simp only [observe,Pending.file,Pending.push,List.append_assoc,ne,Bool.false_eq_true,
     ite_false,readTree_bits td small,Option.bind_eq_bind,Option.bind_some,current]
+  rfl
 
 def meter (d : ℕ) : ℕ → Pending.File p t → Option ℕ
   | 0,_ => some 0
