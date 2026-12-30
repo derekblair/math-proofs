@@ -567,6 +567,10 @@ import HasseDispatchAlignment
 import HasseDispatchLog
 import HasseDispatchRun
 import HasseDispatchBatch
+import HasseDispatchSweep
+import HasseDispatchCaller
+import HasseDispatchExit
+import HasseDispatchGrid
 import HasseGapFrontier
 import HasseProbePrefix
 import HasseFinalCompletion
@@ -1127,6 +1131,10 @@ open Lean
     `HasseDispatchLog,
     `HasseDispatchRun,
     `HasseDispatchBatch,
+    `HasseDispatchSweep,
+    `HasseDispatchCaller,
+    `HasseDispatchExit,
+    `HasseDispatchGrid,
     `HasseGapFrontier,
     `HasseProbePrefix,
     `HasseFinalCompletion,
@@ -5660,3 +5668,19 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Caller.live_halt
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.sample_five
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.counts
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.enter
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.store_record
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.reader
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.embed
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.mounted
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.result_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.after_return
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.close
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.leave
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.placed
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.inside
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.mask_clock
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.reach
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.table_clock
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.delivered
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.through_halt
