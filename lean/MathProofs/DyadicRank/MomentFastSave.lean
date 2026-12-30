@@ -21,6 +21,7 @@ theorem routing_rows (n e w : ℕ) :
   refine (Nat.mul_le_mul_right (traffic w)
     (Nat.add_le_add ht (directory_bound_linear n))).trans_eq ?_
   unfold routingEntry routingRow
+  rw [Nat.succ_eq_add_one]
   ring
 
 def entryRate (n w : ℕ) := routingEntry n w + arcRate n w 1

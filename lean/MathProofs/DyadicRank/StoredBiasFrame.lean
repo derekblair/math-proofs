@@ -30,7 +30,7 @@ theorem slot_spec (s : Frame I W) (i : I) (hb : B < 2^h) (hk : h+1 ≤ k)
 
 variable [Fintype I]
 
-def seal (h B : ℕ) (s : Frame I W) : (I → Word (h+1)) × ℕ :=
+def «seal» (h B : ℕ) (s : Frame I W) : (I → Word (h+1)) × ℕ :=
   let m := invert h B
   let u := fun i => encode h m.1 (s.slots i).value
   (fun i => (u i).1,s.openings+s.common+
@@ -39,7 +39,7 @@ def seal (h B : ℕ) (s : Frame I W) : (I → Word (h+1)) × ℕ :=
 theorem seal_spec (s : Frame I W) (hb : B < 2^h) (hk : h+1 ≤ k)
     (hx : ∀ i, (s.slots i).value < 2^k)
     (hz : ∀ i, |(Radix.Joint.close k B s).1 i| ≤ (B : ℤ)) :
-    let a := seal h B s
+    let a := «seal» h B s
     let d := Radix.Joint.close k B s
     (∀ i, a.1 i = Cache.bias h (d.1 i)) ∧
       a.2 + Fintype.card I*(k-(h+1)) = d.2+h := by
@@ -47,7 +47,7 @@ theorem seal_spec (s : Frame I W) (hb : B < 2^h) (hk : h+1 ≤ k)
   refine ⟨fun i => (ht i).1,?_⟩
   have hc : Fintype.card I*(k-(h+1)) = ∑ _i : I, (k-(h+1)) := by
     simp only [Finset.sum_const,Finset.card_univ,Nat.nsmul_eq_mul]
-  dsimp only [seal,Radix.Joint.close]
+  dsimp only [«seal»,Radix.Joint.close]
   rw [Nat.add_right_comm,show (invert h B).2 = h from congrArg Prod.snd (invert_spec hb),
     hc,Nat.add_assoc (s.openings+s.common),← Finset.sum_add_distrib]
   refine congrArg (· + h) (congrArg (s.openings+s.common+·) ?_)

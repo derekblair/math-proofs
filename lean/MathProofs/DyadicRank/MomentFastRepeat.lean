@@ -15,6 +15,7 @@ theorem traffic_rows (n b M m a : ℕ) :
     inputTraffic n b M m a ≤ (n+1)*inputTraffic 1 b M m a := by
   unfold inputTraffic
   refine (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left (2+m) (Nat.le_succ n))).trans_eq ?_
+  rw [Nat.succ_eq_add_one]
   ring
 
 def primeRow (n b w a M m u : ℕ) :=

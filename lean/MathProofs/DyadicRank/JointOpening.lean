@@ -56,7 +56,9 @@ theorem hostFeed_good (A α : ℕ) (o : Order (Fin n)) (N : Input n)
   obtain ⟨he,hs⟩ := liveOpen_eq e (MomentGrid.bits (side n) b) q w addr mem
     (hl.trans_eq hmem.symm)
   obtain ⟨hh,hf,ht⟩ := modelOpen_spec e hb w addr hr hg
-  simp only [hostFeed,a,ev,ec,ed,he]
+  simp only [hostFeed,a,ev,ec,ed]
+  dsimp only [addr,d,b] at he
+  rw [he]
   refine ⟨hs.trans hmem,ht,fun i => ?_⟩
   obtain ⟨hv,hc⟩ := hu i q hq hb _ hf hh
   exact ⟨hv,Nat.add_le_add_left hc _⟩

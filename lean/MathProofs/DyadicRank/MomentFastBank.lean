@@ -34,6 +34,7 @@ theorem bank_rows (n : ℕ) : bankBudget n ≤ (n+1)*bankRow n := by
       (Nat.le_mul_of_pos_left 3 (Nat.succ_pos n)))
   refine (Nat.add_le_add hs hm).trans_eq ?_
   dsimp only [bankRow,L]
+  rw [Nat.succ_eq_add_one]
   ring
 
 end DyadicRank.Cache.Slots.Deferred.Direct

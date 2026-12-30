@@ -33,7 +33,7 @@ theorem middle_lt {x : ℕ} (hx : x < 2+p) (hc : ¬ (lower p x).1 < 2^bits (2+p)
     (lower p x).1 % 2^bits (2+p) < p := by
   have hl := lt_two_pow (2+p)
   have hv : (lower p x).1 - 2^bits (2+p) < p := by
-    rw [lower_eq x hx]
+    rw [lower_eq x hx] at hc ⊢
     omega
   rw [Nat.mod_eq_sub_mod (le_of_not_gt hc),Nat.mod_eq_of_lt (hv.trans (by omega : p < 2^bits (2+p)))]
   exact hv
@@ -60,7 +60,8 @@ theorem lane_spec (i : Role p) : lane (row i) (row_lt i) = (i,bits (2+p)) := by
     have hc : ¬ (lower p (row (.inr j : Role p))).1 < 2^bits (2+p) := by
       rw [he]; simp only [row]; omega
     simp only [lane,dite_eq_right hc]
-    refine Prod.ext (congrArg Sum.inr (Fin.ext ?_)) (congrArg Prod.snd he)
+    have hf := congrArg Prod.snd he
+    refine Prod.ext (congrArg Sum.inr (Fin.ext ?_)) hf
     change (lower p (row (.inr j : Role p))).1 % 2^bits (2+p) = j.val
     have hv : (lower p (row (.inr j : Role p))).1 - 2^bits (2+p) = j.val := by
       rw [he]; simp only [row]; omega

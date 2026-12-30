@@ -8,7 +8,7 @@ open Arena (Word)
 open Batch (bits lt_two_pow)
 open MomentPacked.Cursor (readAt get_eq)
 open StoredJet (Site)
-open StoredBias (addressCost offset offset_eq number locate_number invert encode seal)
+open StoredBias (addressCost offset offset_eq number locate_number invert encode «seal»)
 open StoredBatch.Packed (port)
 open Radix.Joint (Frame)
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank)
@@ -49,11 +49,11 @@ theorem card (n p : ℕ) : Fintype.card (Site n p) = (2+p)*n := by
 theorem finish_spec (h B : ℕ) {u : State W k} {s : Frame (Site n p) W}
     (hu : Holds l t a u s) :
     let x := finish n p l h B u
-    let y := seal h B s
+    let y := «seal» h B s
     x.1 = y.1 ∧ x.2 = y.2 + premium l n p k t := by
   refine ⟨funext fun i => ?_,?_⟩
-  · simp only [finish,observe_eq hu,seal]
-  · simp only [finish,observe_eq hu,seal,hu.fee,bill,premium,Finset.sum_add_distrib,
+  · simp only [finish,observe_eq hu,«seal»]
+  · simp only [finish,observe_eq hu,«seal»,hu.fee,bill,premium,Finset.sum_add_distrib,
       Finset.sum_const,Finset.card_univ,card,Nat.nsmul_eq_mul]
     ac_rfl
 

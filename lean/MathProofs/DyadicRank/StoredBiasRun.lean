@@ -13,7 +13,7 @@ variable {I W : Type} [Fintype I] {b k B t H C : ℕ} {qs : List ℕ}
 def collect (k B : ℕ) (f : Feed I W) (w : W) (h : ∀ q ∈ qs, q.Prime)
     (hb : ∀ q ∈ qs, q ≤ 2^b) (ht : qs.length = t) (old : Word (b*t)) :=
   let s := sweep (update b k B f) (start I w) h hb ht old
-  let a := seal (bits B) B s
+  let a := «seal» (bits B) B s
   (a.1,a.2+delivery b k t (Fintype.card I))
 
 theorem collect_spec (hw : ok w) (hz : ∀ i, |z i| ≤ (B : ℤ))
@@ -40,7 +40,7 @@ theorem collect_spec (hw : ok w) (hz : ∀ i, |z i| ≤ (B : ℤ))
   obtain ⟨hy,ha⟩ := seal_spec s (lt_two_pow B) hl hx (by rw [hu]; exact hz)
   rw [hu] at hy
   refine ⟨hy,?_⟩
-  change (seal (bits B) B s).2 + delivery b k t (Fintype.card I) + _ ≤ _
+  change («seal» (bits B) B s).2 + delivery b k t (Fintype.card I) + _ ≤ _
   rw [Nat.add_right_comm,ha,Nat.add_right_comm]
   exact Nat.add_le_add_right hcst _
 

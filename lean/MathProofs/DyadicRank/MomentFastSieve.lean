@@ -18,6 +18,7 @@ theorem price_rows (b n p : ℕ) :
     have hs := Nat.le_mul_of_pos_left (productCost b + addCost b) (Nat.succ_pos n)
     refine (Nat.add_le_add (Nat.add_le_add ih (Nat.mul_le_mul_left p
       (Nat.add_le_add (Nat.add_le_add (Nat.mul_le_mul_left p hm) ih) ha))) hs).trans_eq ?_
+    rw [Nat.succ_eq_add_one]
     ring
 
 theorem overhead_rows (n p : ℕ) :
@@ -29,6 +30,7 @@ theorem overhead_rows (n p : ℕ) :
     refine (Nat.add_le_add (Nat.add_le_add (Nat.mul_le_mul_left (p+1) ih)
       (Nat.mul_le_mul_left (p*p) (Nat.le_succ n)))
       (Nat.le_mul_of_pos_left (p+1) (Nat.succ_pos n))).trans_eq ?_
+    rw [Nat.succ_eq_add_one]
     ring
 
 theorem input_rows (n b M m : ℕ) :
@@ -36,6 +38,7 @@ theorem input_rows (n b M m : ℕ) :
   refine (Nat.mul_le_mul_left (2+m)
     (Nat.mul_le_mul_right (4*(b+1)*Nat.clog 2 (M+1)) (Nat.le_succ n))).trans_eq ?_
   dsimp only [WordSieve.rowColumns,WordSieve.inputPrice]
+  rw [Nat.succ_eq_add_one]
   ring
 
 theorem columns_rows (b n M p : ℕ) :

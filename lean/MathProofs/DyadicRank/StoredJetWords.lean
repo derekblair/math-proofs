@@ -54,7 +54,7 @@ theorem good {P : Family n p} (hn : ∀ x, x ∉ N x) (w : Rows n p)
     Joint.Good (fun _ => True) (feed b M P w)
       (fun j => entry N w j.1 j.2) (L*(3*price b)) (pointLimit b M) q := by
   intro _ _
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   have hx : (fun j => (convertWeight b q.val M w j).1) = regs (weights (ZMod q.val) w) :=
     funext fun j => congrArg Prod.fst (convertWeight_spec hq w hw j)
   obtain ⟨hc,he⟩ := evaluate_spec hn hg hP hq w
