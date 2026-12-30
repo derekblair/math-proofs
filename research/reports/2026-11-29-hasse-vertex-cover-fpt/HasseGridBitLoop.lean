@@ -39,7 +39,8 @@ theorem loop_eq (words d n : ℕ) (r : ℕ → ℤ) (acc : ℕ) :
   induction n generalizing r acc with
   | zero => simp [loop, countBlocks]
   | succ n ih =>
-    rw [loop, shift, Nat.zero_add, ih, count_eq, countBlocks, Nat.add_assoc] <;> rfl
+    rw [loop, shift, Nat.zero_add, ih, count_eq, countBlocks, Nat.add_assoc]
+    rfl
 
 /-- The width parameter is only a performance hint. Missing high bits
 or a possible overflow of the sum trigger an exact scalar count. -/

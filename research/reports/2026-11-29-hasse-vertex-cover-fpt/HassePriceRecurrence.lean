@@ -116,7 +116,8 @@ theorem recursiveTicks_price (I : Input) (j t : ℕ) (rest : List ℕ) (out : Li
   dsimp only [recursiveTicks]
   rw [Clock.visit_price I j t rest out _ price close _ _ _ _ _ (.root .start) true,← pop]
   change rootAt price (Points.order I j).length (width I) (Loop.roundCensus I j) = _
-  rw [show (Points.order I j).length = (Exec.core I).length from Points.pick_length I j] <;> rfl
+  rw [show (Points.order I j).length = (Exec.core I).length from Points.pick_length I j]
+  rfl
 
 end Segment
 end HasseCounting.Stack.SampleSweep

@@ -102,6 +102,7 @@ theorem mixed_times (I : Input) (pos : 0 < (Exec.core I).length)
       have small : ∀ x ∈ Loop.roundCensus I d.index, x ≤ 1 := by simpa using test
       exact (perOrder_unit I d valid pos small).symm
     · exact timedOrder_eq I d
+  dsimp only
   rw [same]
   exact independent_clock I pos d valid
 

@@ -58,7 +58,8 @@ private theorem assemble (n m : ℕ)
         ((3*(60*(Layout.width 2 n+1))+3) + (Layout.points 2 n *
           (Grid.gridRoundTicks 6 10 (Layout.width 2 n) m 0 + 1) + Layout.points 2 n + 2) +
           (60*(Layout.width 2 n+1)+1))) := by
-  rw [← hm] <;> rfl
+  rw [← hm]
+  rfl
 
 theorem edge_fixed_3 : gridFixed 2 3 = 710165170464942294215625670448598 := by
   rw [assemble 3 _ Minor.Fixed.minors_3]

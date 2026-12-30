@@ -75,7 +75,7 @@ theorem perOrder_arithmetic (I : Input) (d : Cut) (valid : Valid I d)
   refine congrArg List.sum (List.map_congr_left fun t mem => ?_)
   have ht := List.mem_reverse.mp mem
   rw [nodes,Reader.tableNodes_eq] at ht
-  exact recursiveTicks_arithmetic I d.index valid.1 valid.2 ho t ht [] []
+  exact recursiveTicks_arithmetic I d.index valid.1 valid.2 ho t ht List.nil List.nil
 
 def compactShared (h n : ℕ) :=
   gridFixed h n + Layout.gridVisits h n (Minor.compactInspection (Layout.width h n)) +
@@ -99,6 +99,7 @@ theorem arithmetic_times (I : Input) (pos : 0 < (Exec.core I).length)
   rw [compactShared_eq]
   apply literal_times_common I pos lt (arithmeticOrder I) (sharedTicks (Exec.core I).length I.n)
   intro d valid
+  dsimp only
   rw [← perOrder_arithmetic I d valid pos]
   exact independent_clock I pos d valid
 
