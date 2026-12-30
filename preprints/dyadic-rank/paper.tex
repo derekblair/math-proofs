@@ -3500,7 +3500,7 @@ If $a$ is the resulting column charge, the transfer count $m$
 obeys
 \[
   a+m(B+\alpha+1)\le a\,F,\qquad
-  F=1+5\left(1+\left\lceil{\alpha\over B+1}\right\rceil\right).
+  F=1+5\left(1+\left\lceil\frac{\alpha}{B+1}\right\rceil\right).
 \]
 Indeed the expression in parentheses times $B+1$ covers the cost
 of one transfer. This is the allowance in \code{leaf\_traffic}.
@@ -13253,7 +13253,7 @@ By the cardinality inequality for shattered sets
 \[
  |\mathcal F|=|\mathcal G|
  \le \#\{A:\mathcal G\text{ shatters }A\}
- \le Q(r,v)=\sum_{i=0}^v {r\choose i}.
+ \le Q(r,v)=\sum_{i=0}^v \binom{r}{i}.
 \]
 See \code{MomentTrace.count\_vc}. The argument uses the
 selected columns only in the estimate. The compiler
@@ -17005,7 +17005,7 @@ $a$ has a one in every row. For $s\ne\varnothing$
 we have $R\ge1$. The number of distinct rows is
 at most
 \[
-                   \sum_{j=0}^v {R-1\choose j}.
+                   \sum_{j=0}^v \binom{R-1}{j}.
 \]
 
 \head{Keeping the given rectangle.}
@@ -17046,7 +17046,7 @@ and VC dimension of the rectangle at the end of
 Section 349. Put
 \[
  u_x=\min\left(D_x,\sum_{j=0}^{v_x}
-                  {\max(R_x-1,0)\choose j}\right).
+                  \binom{\max(R_x-1,0)}{j}\right).
 \]
 Since $i_x\le3D_x u_x$ by Section 340, eligibility
 at $d$ follows from the following test for each
@@ -23020,7 +23020,229 @@ On the doubled example the selector uses $W=15$ and $f=510$.
 The 390 decisions cost 198,900 columns. There are 234 direct
 choices and 156 moment choices, including 52 ties. These tests
 compare against integer decisions using independent dense rank.
-They establish finite checks only. The new formal statements
-await a fresh build and audit.
+They establish finite checks only. The full signed schedule of
+Section 491 still awaits a complete build and audit.
+\endgroup
+\page{A packed list of transform addresses}
+\begingroup\normalsize
+\head{Problem.}
+The support cursors of Section 489 tell which rows contain the
+current key. The pivot scan also needs a sum of columns of the
+current row transform. For example, if only rows zero and three
+contain the key, every output row needs just two entries. Searching
+the four flags anew for each output row would lose this saving on
+larger batches. We store two addresses in this example and reread
+that short list.
+
+\head{Representation.}
+Use $d$ candidates in their fixed order and a prime $q\le 2^b$.
+Write $P$ for the $d$ by $d$ transform over $\mathbb F_q$.
+Put its least nonnegative representatives in a bit bank starting
+at $c$, in column order, using $b$ bits per entry. A second bit
+bank starts its scratch region at $k$. Take an address width $A>0$
+with $c+d^2 b<2^A$ and $k+dA<2^A$. Both banks can start with
+arbitrary contents, with room through these exclusive ends.
+A port transferring $w$ bits has charge $C(w)=w(2A+1)$ in the
+addressed bit model. A ripple addition on addresses costs $A$.
+
+\head{One active key.}
+In the candidate order, consume one membership flag at a time.
+Start at $c$ and advance by $db$ on every flag. On a hit write
+the current absolute address as an $A$-bit word, advance the
+scratch pointer by $A$ and count the hit with another adder.
+If there are $h$ hits, exactly the first $h$ words are valid.
+The next key can have fewer hits. Its reader stops after its own
+count, so the old tail needs no clearing.
+
+For output position $x$, read each saved pointer, add the supplied
+offset $xb$ and load the residue. Combine these residues by modular
+addition, starting with zero. The resulting entry is
+$\sum_{i:\,j\in R_i}P_{xi}$, where $R_i$ is the support of candidate
+$i$ and $j$ is the current key. The proof in
+\code{StoredHit.column\_spec} relates the words to the filtered
+list in order. This also handles an empty list. Define
+\[
+ B=C(A)+2A,\qquad F=C(A)+A+C(b)+A+2(b+1).
+\]
+Compaction and the $d$ rereads together cost exactly
+$d(A+1)+hB+dhF$. This counts the flag test, with the flag supplied.
+The bound includes the cursor steps after the last accesses.
+\endgroup
+
+\page{From the identity image to the last pivot}
+\begingroup\normalsize
+\head{Writing the image.}
+The matrix writer visits the columns in order. Its inner loop
+writes one $b$-bit cell and advances its cursor by $b$. An outer
+adder moves the column base by $db$. Put
+\[
+ E=C(b)+A,\qquad I_d=d(dE+A),\qquad
+ U=E+A+(A+1)+B+F .
+\]
+The writer spends $I_d$ and changes only the designated matrix
+interval. An induction on columns proves the read formula of
+Section 493 simultaneously for all row offsets. In particular
+$d=0$ needs no writes. No initial zero fill is used.
+
+\head{Elimination.}
+Begin with an image of the identity. Visit the sorted union of
+supports. For a key $j$ let $v$ be the vector obtained by reading
+the address list. If $v$ is zero, keep both the logical transform
+and its image. Otherwise take the first $i$ with $v_i\ne0$ and
+record $(i,j,u)$ with $u=P_{i,*}/v_i$. Replace $P$ by $P-vu$
+and write its entire image, even on the last successful step.
+The read formula gives the same $v$ as a column of the transformed
+binary matrix. Thus the choice, normalized row and new transform
+agree step by step with the field scan. The returned transcript
+agrees as a list, including the order of its pivots.
+
+\head{Charge.}
+For $a$ active keys, $H$ hits in total and $t$ pivots, the charged
+part of \code{StoredHit.run} costs
+\[
+ (1+t)I_d+ad(A+1)+HB+dHF .
+\]
+Since $H\le ad$ and $I_d\le d^2(E+A)$, the cost is bounded by
+\[
+ \bigl[d^2+2ad+dH+t(d+2d^2)\bigr]U .
+\]
+The bracket is the sparse scan fee of Section 409. A failed pivot
+incurs no image rewrite. The multiplier $U$ is quadratic
+in the widths. The scan keeps the logical matrix as well as its
+image. Producing updated entries, finding the pivot, division
+and the other elimination arithmetic are outside this charge.
+\endgroup
+
+\page{Two scratch regions for a directed cut}
+\begingroup\normalsize
+\head{Width and space.}
+Suppose the binary matrix on $N$ rows has rank at most $r\ge1$
+in the chosen field. Put $D=2r$, $L=c+k+D+D^2b$ and
+\[
+ v=1+\lceil\log_2(L+1)\rceil,\qquad A=2v .
+\]
+Then $L<2^v$ and $2v\le2^v$. Indeed $t+1\le2^t$ for
+$t=v-1$. In particular $c+D^2b<2^A$ and
+$k+DA\le(k+D)A<2^v2^v$. This resolves the dependence of the
+pointer table size on its own address width. The two scratch
+regions occupy $4r^2b$ and $2rA$ bits. They exclude the input,
+logical state and output.
+
+\head{Recursion.}
+Split the ordered rows down to depth $\lceil\log_2 N\rceil$,
+taken as zero for the empty order. Leaves have at most one row.
+A batch returns the original identifiers of its pivot rows.
+The right child inherits both banks from the left child. The
+parent inherits them from the right child and scans the union
+of the two retained sets. Each child keeps at most $r$ rows,
+so the same regions suffice. The scan initializes its matrix
+at the new stride, which can be smaller than the previous one.
+At the root scan the retained rows once more and use that
+transcript to interpolate all original rows.
+
+\head{Guarantee.}
+Let $M$ be the sum of support sizes and $S$ the returned set.
+For binary input $X$, \code{StoredHit.build\_spec} gives
+$|S|\le r$ and $P'X_{S,*}=X$. Both $S$ and the coefficient
+matrix $P'$ agree with the field construction of Section 410.
+Every bit outside the designated regions is unchanged and both
+bank sizes are preserved. Charging the batches by level and
+the final scan once more gives at most
+\[
+ (\lceil\log_2 N\rceil+2)(6rM+16r^2N)U .
+\]
+Here interpolation uses the transcript but its own cost is
+separate. The bound is for the writes, flag compaction and
+addressed sums of Section 494.
+\endgroup
+
+\page{Ordered strips for both directions}
+\begingroup\normalsize
+\head{What the generator sees.}
+Two correct factorizations can name different rows, or name the
+same rows in different orders. This matters when a coefficient
+is compiled into a numeral at a particular instruction position.
+For a directed cut $(l,u)$ use the supports $R_i=N(i)\cap u$
+for $i\in l$, ignoring multiplicities. Suppose the rational
+cut rank is at most $r$. Reduction of the binary matrix cannot
+increase rank. Run Section 495 at the current prime with this
+same upper bound, even if some pivots disappear.
+
+Enumerate the retained original identifiers in increasing order.
+For each, pair the corresponding coefficient column, extended by
+zero outside $l$, with its original binary row. The resulting
+list equals \code{StoredPivot.strip} term by term. The list
+equality uses both the identifiers and the interpolation
+coefficients. Rank equality across characteristics is unnecessary.
+
+\head{One traversal.}
+At each internal node visit the left subtree, then the right
+subtree, then process the two orientations, left to right first.
+The two banks produced by each call are the inputs to the next.
+Leaves contribute no strips. This gives the field strips in the
+specified postorder, including empty strips at internal nodes.
+The common scratch bounds depend on the promise $r$ and the
+widths, so changing the sizes of the two shores needs no new
+scratch region.
+
+\head{Price.}
+Use the same multiplier $U$ throughout the traversal. At each cut
+the image and address charge is at most $U$ times the sum of
+the scan fees for its tree and the final batch. The field allowance
+also budgets replay and strip entries, so summing gives at most
+$U$ times \code{StoredPivot.fees}. For an order of $n$ vertices
+with depth $h$ and $m$ distinct arcs this is at most
+\[
+ U\bigl(6(h+2)rm + ((16(h+2)+8)r^2+2r)nh\bigr).
+\]
+Each arc crossing siblings is charged at its unique separating
+node. The row terms sum by depth. This bound covers the charged
+part of preparing the strips at one prime.
+\endgroup
+
+\page{Testing the addressed pivot scan}
+\begingroup\normalsize
+\head{Coverage.}
+The finite model \code{check\_cut\_hit\_bank.py} takes all
+5,058 binary rectangles with zero to three rows and zero to
+four columns. Run each at $2,3,5$. Add 96 seeded sparse cases
+with up to twelve rows, gaps in the key set and primes
+$2,7,17,31$. Use both tight and padded residue widths. Test
+nonzero starting addresses and guards as well as allocations
+ending exactly at the required capacity. Initialize both banks
+with patterns of bits. Each tree keeps its banks through the last
+scan.
+
+\head{Comparisons.}
+On each column compare the addressed sums with a direct formula
+on the logical transform. On each batch compare the transcript
+with the field scan and the number of retained rows with dense
+elimination. Use the final transcript to reconstruct every entry,
+including zero columns. Check the bits outside each write region
+and count the adder columns and port charges as they occur.
+Compare the result with the exact formula of Section 494 and the
+upper bounds for a batch and a directed cut.
+
+\begin{center}
+\begin{tabular}{lr@{\qquad}lr}
+Trees & 15,270 & Scans & 118,364\\
+Zero-row scans & 15,499 & Matrix writes & 275,852\\
+Active columns & 263,055 & Saved addresses & 341,259\\
+Successful pivots & 157,488 & Misses & 105,567\\
+Shorter lists & 35,677 & Charge & 831,940,476
+\end{tabular}
+\end{center}
+A shorter list has fewer entries than the preceding list in
+the same tree. Matrix writes count complete images. Their count
+equals the number of scans plus the number of pivots.
+
+\head{Boundary.}
+These tests concern individual directed cuts. The formal
+traversal uses logical lists of strips. It takes the order, row
+offsets, membership flags and active keys at their specified
+values. It still needs prices for supplying them, managing live
+state, computing updates, interpolation, allocation and wiring
+the coefficients into the numbered program. The partial charges
+do not establish unrestricted bit time from raw lists.
 \endgroup
 \end{document}
