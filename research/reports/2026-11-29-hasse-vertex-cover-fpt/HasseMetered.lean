@@ -30,9 +30,9 @@ theorem loop_of {c : Code K Bool} (k : ℕ) (P Q : ℕ → Store K) (cost : ℕ 
     (go : ∀ i < k, execute c (P i) = (some true,Q i))
     (body : ∀ i < k, Metered p (Q i) (P (i+1)) (cost i) m)
     (stop : execute c (P k) = (some false,t)) :
-    Metered (.loop c p) (P 0) t ((∑ i ∈ Finset.range k, cost i + 1) + 1) (k*(m+1)+1) := by
+    Metered (.loop c p) (P 0) t ((∑ i ∈ Finset.range k, (cost i + 1)) + 1) (k*(m+1)+1) := by
   refine ⟨Runs.loop_of k P Q cost go (fun i hi => (body i hi).run) stop, ?_⟩
-  have le : (∑ i ∈ Finset.range k, cost i + 1) ≤ (∑ _i ∈ Finset.range k, m + 1) :=
+  have le : (∑ i ∈ Finset.range k, (cost i + 1)) ≤ (∑ _i ∈ Finset.range k, (m + 1)) :=
     Finset.sum_le_sum fun i hi =>
       Nat.add_le_add_right (body i (Finset.mem_range.mp hi)).bound 1
   simpa only [Finset.sum_const,Finset.card_range,smul_eq_mul] using Nat.add_le_add_right le 1

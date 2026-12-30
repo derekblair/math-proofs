@@ -397,7 +397,8 @@ theorem decrement_exact {D E B T F : K} (h : Regs D E B T F) (b : ℕ) (w : List
     · funext k
       simp only [s1,Function.update_apply]
       split_ifs <;> simp_all [dec,wraps]
-    · simp [wraps] <;> ring
+    · simp [wraps]
+      ring
   | cons d w'' =>
     cases d with
     | zero => simp at hw'
@@ -412,7 +413,8 @@ theorem decrement_exact {D E B T F : K} (h : Regs D E B T F) (b : ℕ) (w : List
       · funext k
         simp only [s1,Function.update_apply]
         split_ifs <;> simp_all [dec,wraps,ulist_append]
-      · simp [wraps] <;> ring
+      · simp [wraps]
+        ring
 
 theorem decrement_runs {D E B T F : K} (h : Regs D E B T F) (b : ℕ) (w : List ℕ)
     {s : Store K} (hD : s D = ulist w) (hE : s E = []) (hB : s B = unary (b-1))

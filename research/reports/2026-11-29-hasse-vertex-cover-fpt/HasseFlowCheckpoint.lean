@@ -37,7 +37,7 @@ theorem map_code (p : Flow K) (ι : p.Lbl → L) (n : L) (g : L → M) (x : p.Lb
   | seq p q left right =>
     change p.Lbl ⊕ q.Lbl at x
     cases x with
-    | inl i => rw [code, left, map_entry, code]
+    | inl i => rw [code, left, map_entry q _ n g, code]
     | inr j => exact right (ι := fun y => ι (.inr y)) (n := n) (x := j)
   | test c p q left right =>
     change Unit ⊕ (p.Lbl ⊕ q.Lbl) at x
@@ -126,7 +126,8 @@ theorem view_eq (P : Program K L) (fuel : ℕ) (pc : Option L) {v w : Cells K}
         ((congrArg (execute (P i)) same).trans (issue_eq (P i) w))
       change view P fuel (issue (P i) v).1 (issue (P i) v).2 =
         view P fuel (issue (P i) w).1 (issue (P i) w).2
-      rw [show (issue (P i) v).1 = (issue (P i) w).1 from congrArg Prod.fst eq]
+      have samePC := congrArg Prod.fst eq
+      rw [show (issue (P i) v).1 = (issue (P i) w).1 from samePC]
       exact ih _ (congrArg Prod.snd eq)
 
 theorem view_append {pc next : Option L} {v w : Cells K} {n : ℕ}
@@ -160,7 +161,7 @@ theorem checkpoint_trace (site : Site P p) (v : Cells K) (elapsed : ℕ)
   have tr := (run_trace (standalone p) elapsed (some (p.entry some none)) v).2
   rw [used elapsed (some (p.entry some none)) v live, Nat.sub_zero] at tr
   have lifted := site.lift_trace tr live
-  rw [Option.map_some, Flow.map_entry] at lifted
+  rw [Option.map_some, Flow.map_entry p some none site.relocate] at lifted
   exact lifted
 
 theorem checkpoint_live {s t : Store K} {n : ℕ} {v : Cells K}

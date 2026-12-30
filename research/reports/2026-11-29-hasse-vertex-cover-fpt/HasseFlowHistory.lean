@@ -120,7 +120,7 @@ theorem loop_of (a : Site P (.loop c p)) (b : Site Q (.loop c q))
       apply H.back (a.repeatStep (go i hi)) (b.repeatStep (go i hi))
       apply (pass i hi).lift
       rw [List.range_succ, List.filter_append, ← List.append_assoc] at next
-      cases h : keep i <;> simpa [h] using next
+      cases h : keep i <;> simp [h] at next ⊢ <;> exact next
   simpa using back n 0 (Nat.zero_add _)
 
 end Tracks

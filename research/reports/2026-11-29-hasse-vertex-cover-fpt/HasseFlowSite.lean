@@ -85,16 +85,22 @@ calls with no decidable equality on their control states. -/
 def atTest (s : Site P (.loop c p)) (pc : Option L) : Bool :=
   (left? (pc.bind s.read)).isSome
 
+private theorem unit_tag {A : Type} (r : Option (Unit ⊕ A)) :
+    (left? r).isSome = true ↔ r = some (.inl ()) := by
+  rw [← left_eq]
+  cases left? r with
+  | none => simp
+  | some u => cases u; simp
+
 theorem atTest_eq (s : Site P (.loop c p)) (pc : Option L) :
     s.atTest pc = true ↔ pc = some (s.addr (.inl ())) := by
   cases pc with
-  | none => simp [atTest, left?]
+  | none =>
+    change false = true ↔ none = some _
+    simp
   | some i =>
-    change (left? (s.read i)).isSome = true ↔ some i = some (s.addr (.inl ()))
-    rw [Option.some.injEq, ← s.read_eq, ← left_eq]
-    cases left? (s.read i) with
-    | none => simp
-    | some u => cases u; simp
+    exact (unit_tag (A := p.Lbl) (s.read i)).trans
+      ((s.read_eq i (.inl ())).trans ⟨congrArg some,Option.some.inj⟩)
 
 end Site
 end HasseCounting.Stack
