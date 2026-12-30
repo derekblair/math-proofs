@@ -1,8 +1,9 @@
-"""Emit a standalone check of the empty-input specialization.
+"""Check the paired controller with selected definitions or full imports.
 
 Include the executable definitions verbatim, in dependency order, then
 the complete proof text of HasseDispatchPaired. This checks the selected
-declarations only. It does not build the omitted all-input proofs.
+declarations only. With --production use the real import closure and
+audit all declarations plus each public sample proof in that closure.
 """
 from argparse import ArgumentParser
 from collections import Counter
@@ -142,6 +143,31 @@ def driver():
     return source, names
 
 
+def production():
+    """Return the build order and combined audit for the unmodified imports."""
+    with redirect_stdout(sys.stderr):
+        paths, graph, requests = DRIVER["plan"]()
+    owners = DRIVER["dependency_closure"](graph, ["HasseDispatchPaired"])
+    files = [path for path in paths if path.stem in owners]
+    names = sorted({name for path in files
+                    for name in DRIVER["sweep_theorems"](DRIVER["source"](path))})
+    required = {SWEEP+"."+n for n in ("pairedBody_eq", "pairedBody_runs", "pairedTrace",
+                                      "EmptyPaired.execution", "EmptyPaired.probe_iff")}
+    if not required <= set(names) <= set(requests):
+        raise ValueError("missing production proof requests")
+    head, _, body = DRIVER["audit_sections"](DRIVER["AUDIT"].read_text())
+    modules = ",\n    ".join("`"+n for n in sorted(owners))
+    source = "\n".join(["import HasseDispatchPaired", head+modules+body,
+                        *("#print axioms "+n for n in names)])+"\n"
+    return files, source, names
+
+
+def check_production(log, files, names):
+    if re.search("error:|warning:|sorryAx", log):
+        raise ValueError("failed production log")
+    DRIVER["check_audit"](log, names, {path.stem for path in files})
+
+
 def check(log, names):
     if re.search("error:|warning:|sorryAx", log):
         raise ValueError("failed Lean log")
@@ -151,12 +177,22 @@ def check(log, names):
 
 if __name__ == "__main__":
     parser = ArgumentParser()
+    parser.add_argument("--production", action="store_true", help="use the full paired imports")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--driver", action="store_true")
     action.add_argument("--check", type=Path)
+    action.add_argument("--order", action="store_true", help="list production sources in build order")
     args = parser.parse_args()
-    source, names = driver()
+    if args.production or args.order:
+        files, source, names = production()
+    else:
+        source, names = driver()
+    if args.order:
+        print(*files, sep="\n")
+        sys.exit(0)
     if args.driver:
         sys.stdout.write(source)
+    elif args.production:
+        check_production(args.check.read_text(), files, names)
     else:
         check(args.check.read_text(), names)

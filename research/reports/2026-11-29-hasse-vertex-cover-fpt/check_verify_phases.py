@@ -2642,6 +2642,24 @@ class ReceiptTests(TestCase):
                 with self.assertRaises(ValueError):
                     paired.check("\n".join(bad), names)
 
+    def test_paired_production(self):
+        import check_paired_executable as paired
+        files, code, names = paired.production()
+        self.assertTrue(code.startswith("import HasseDispatchPaired\n"))
+        self.assertNotIn("def pairedCode", code)
+        self.assertEqual(re.findall(r"^#print axioms (\S+)", code, re.M), names)
+        owners = {f.stem for f in files}
+        self.assertEqual(len(owners), len(files))
+        for module in ("HassePairedController", "HasseInterpolationSite", "HasseDispatchPaired"):
+            self.assertIn(module, owners)
+            self.assertIn("`"+module, code)
+        for name in ("pairedBody_eq", "pairedBody_runs", "pairedTrace", "EmptyPaired.execution"):
+            self.assertIn(paired.SWEEP+"."+name, names)
+        # A standalone executable log cannot stand in for the combined audit.
+        rows = [f"'{n}' depends on axioms: [propext]" for n in names]
+        with self.assertRaises(ValueError):
+            paired.check_production("\n".join(rows), files, names)
+
     def test_probe_checkpoint(self):
         from check_probe_checkpoint import compare_stop, recover, without_final
         # Test only the reconciliation logic, without a native receipt.

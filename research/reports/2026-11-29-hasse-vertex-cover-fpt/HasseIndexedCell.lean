@@ -54,17 +54,17 @@ theorem withIndices_exact (h : SweepReady M r (s[work 3 ↦ []]))
     · subst q; rfl
     by_cases ht : q = work 19
     · subst q; rfl
-    simp [z,parked,Function.update_apply,hq,ht]
+    simp [z,parked,hq,ht]
   have after : visiting z xs = (visiting v xs)[a ↦ enc W x] := by
     funext q
     by_cases hq : q = a
     · subst q; rfl
     simp [z,visiting,Function.update_apply,hq]
-  have recall := recall_exact ready xs len
-  rw [before,after,first] at recall
+  have recalled := recall_exact ready xs len
+  rw [before,after,first] at recalled
   have save := park_runs h xs
   rw [first,len] at save
-  refine (save.seq (load.seq (run.seq recall))).congr rfl ?_
+  refine (save.seq (load.seq (run.seq recalled))).congr rfl ?_
   simp only [suspendTicks,xs]
   omega
 

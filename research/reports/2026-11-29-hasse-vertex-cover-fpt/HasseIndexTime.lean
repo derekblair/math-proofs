@@ -32,9 +32,10 @@ theorem indexFactor_prim : Nat.Primrec indexFactor := by
   unfold indexFactor indexCap columnCost suspendCost saveCost setupCost decodeCost splitCost
     findCost sweepTime findStepCost keepCost rankCost offsetScanCost digitCost testCost
     orderCap HasseCounting.width types
+  have ident : Nat.Primrec (fun x => x) := Nat.Primrec.id
   with_reducible repeat' first
     | exact Nat.Primrec.const _
-    | exact Nat.Primrec.id
+    | exact ident
     | apply plus
     | apply HasseCounting.times
     | apply power
@@ -46,7 +47,7 @@ theorem indexFactor_mono : Monotone indexFactor := by
   · unfold types
     gcongr
   · unfold orderCap HasseCounting.width types
-    gcongr <;> omega
+    gcongr
 
 theorem index_bound {M r h : ℕ} (hm : M ≤ 4*h+2) (hr : r ≤ types (2*h)) (c : ℕ) :
     suspendCost M r + bothCost M r (order M r) ≤ indexFactor h ∧

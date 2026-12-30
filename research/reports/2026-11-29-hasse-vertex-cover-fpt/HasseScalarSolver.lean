@@ -17,9 +17,10 @@ def pairFactor (h : ℕ) := markCost (4*h+2) (types (2*h)) + 11
 theorem pairFactor_prim : Nat.Primrec pairFactor := by
   unfold pairFactor markCost keepCost compareCost rankCost offsetScanCost digitCost testCost
     Layout.mulUCost types
+  have ident : Nat.Primrec (fun x => x) := Nat.Primrec.id
   with_reducible repeat' first
     | exact Nat.Primrec.const _
-    | exact Nat.Primrec.id
+    | exact ident
     | apply plus
     | apply HasseCounting.times
     | apply power
@@ -90,7 +91,6 @@ theorem ScalarsAtCell.records {entry rhs : Flow Reg} {c₁ c₂ h : ℕ}
   refine ⟨order M r,rows,cols,extendTable A,extendTable B,⟨extendTable_val A,?_⟩,?_⟩
   · intro q p
     rw [extendTable_val,extendTable_val]
-    <;> rfl
   · intro p hp q hq c e xs ys
     exact (run p hp q hq c e xs ys).mono (pair_bound hm hr w c₁ c₂)
 
@@ -117,8 +117,8 @@ noncomputable def ScalarPrograms.records (p : ScalarPrograms) : RecordProgram wh
     intro I j hj hv ho t ht rest out r D m P s reach l hp d z hd hz
     have a := p.run I j hj hv ho t ht rest out r D m P s reach l hp d z hd hz
     have frame := reach.layout (by
-      intro dim A k q v start
-      cases start
+      intro dim A k q v seeded
+      cases seeded
       exact rootBankFrame I j t rest out)
     have hi := SystemTables.high_of_reach I j t rest out reach
     have free := rankFree I j t rest out reach

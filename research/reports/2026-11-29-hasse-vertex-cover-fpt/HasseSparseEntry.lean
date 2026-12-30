@@ -62,22 +62,22 @@ private theorem indicator (x y : Unknown (Alphabet r) (Fin M)) :
 
 theorem ce_other (k l : Fin M) (ne : k ≠ l) :
     FrameSolve.entry d m (k,b) (.inl (l,a)) = 0 := by
-  simp [FrameSolve.entry,indicator,ne]
+  simp [FrameSolve.entry,ne]
 
 theorem ce_same (k : Fin M) (same : digitsOf b.val = digitsOf a.val) :
     FrameSolve.entry d m (k,b) (.inl (k,a)) = 1 := by
   have eq : b = liftBelow a := Subtype.ext (digits_injective same)
   have ne (j) := (step_ne a j).symm
-  simp [FrameSolve.entry,indicator,eq,ne]
+  simp [FrameSolve.entry,eq,ne]
 
 theorem ce_shift (k : Fin M) (j : Alphabet r)
     (same : digitsOf b.val = bump (digitsOf a.val) (Exec.number r j).val) :
     FrameSolve.entry d m (k,b) (.inl (k,a)) = -d k j := by
   rw [(step_match a b j).mp same,FrameSolve.entry,Finset.sum_eq_single j]
-  · simp [indicator,step_ne]
+  · simp [step_ne]
   · intro i _ ne
     have diff : liftStep a j ≠ liftStep a i := fun h => ne (step_unique a h.symm)
-    simp [indicator,diff]
+    simp [diff]
   · simp
 
 theorem ce_miss (k : Fin M) (diff : digitsOf b.val ≠ digitsOf a.val)
@@ -85,7 +85,7 @@ theorem ce_miss (k : Fin M) (diff : digitsOf b.val ≠ digitsOf a.val)
     FrameSolve.entry d m (k,b) (.inl (k,a)) = 0 := by
   have base : b ≠ liftBelow a := fun h => diff (congrArg digitsOf (congrArg Subtype.val h))
   have next (j) : b ≠ liftStep a j := mt (step_match a b j).mpr (miss j)
-  simp [FrameSolve.entry,indicator,base,next]
+  simp [FrameSolve.entry,base,next]
 
 theorem pc_value (k : Fin M) (j : Alphabet r) :
     FrameSolve.entry d m (k,b) (.inr (j,a)) =
@@ -94,7 +94,7 @@ theorem pc_value (k : Fin M) (j : Alphabet r) :
   rw [FrameSolve.entry,Finset.sum_eq_single k]
   · simp [indicator,step_match,mul_ite]
   · intro i _ ne
-    simp [indicator,ne.symm]
+    simp [ne.symm]
   · simp
 
 def bumpRow : Flow Reg :=
