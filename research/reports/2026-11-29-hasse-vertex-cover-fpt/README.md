@@ -206,18 +206,15 @@ claimed.
 
 ## Formalization status
 
-**Tranche 95 is PARTIAL.** The [compiled division proofs](#from-the-caller-to-the-live-division-files)
-locate every probe edge starting at a placed evaluation call with
-the loaded grid. Connecting those edges to a transcript from the
-input through halt still requires the two surrounding traces.
-The [new receipt](../../../VERIFY-187.md#grid-exit-proof) covers 213
-modules. Full machine verification and an uninterrupted individual
-run through halt remain open.
-
-On empty input 64,185,063,413,533,681 distinct positions have been checked
-through first halt. Grouped replay preserves word order in the
-72,964 gaps without adding individual observations. The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
-was rebuilt on bakkie.
+**Tranche 96 is PARTIAL.** The [empty-input proof](#the-empty-input-from-header-to-halt)
+joins the header, all 49 sample calls, reconstruction and readout.
+The paired program returns one after exactly
+54,806,021,878,359,603,266,699,481,585,837,885 steps. The
+[scoped checks](../../../VERIFY-187.md#scoped-lean-checks) cover
+the trace with arbitrary unused branch code and the specialization
+to the paired executable definitions. The full machine proof remains
+**UNVERIFIED**. A physical replay of every individual step through
+halt remains open.
 
 The [common bound](HasseCommonTime.lean) relates both named machines
 to the executable count in the proposed formalization. The coordinator
@@ -3268,14 +3265,56 @@ through reconstruction and first halt. All 49 sets of clocks and
   the physical counts of the seven additional intervals. The native
   logs supply the observations.
 
-The [absolute-time theorem](HasseDispatchGrid.lean) needs a placement of
-the compiled evaluation call and a trace from the initial configuration
-to the loaded grid at step 758,210. It derives the division clocks
-and files and delivers the completed interpolation table at step
-1,063,773,052,897,491,358,313,679,454,236,471. A trace from there
-through the remaining reconstruction and controller code is required
-for the halt statement. Instantiating these hypotheses for the paired
-program from its header remains open.
+### The empty input from header to halt
+
+The [placed controller](HasseDispatchPlacement.lean) fixes the framed
+program except for the code reached by a failed empty-core test. On
+the empty input every such test succeeds. This lets us prove a single
+trace for **any** unused branch, including the one with recursive
+calls. The [paired specialization](HasseDispatchPaired.lean) inserts
+the actual branch, including census packing. Both `pairedCode` and
+`pairedSite` agree by definition with the program and site used in
+the proof.
+
+| Clock from the header | Configuration reached |
+| ---: | --- |
+| 0 | The source contains the delimiter `[false]`. All other stacks are empty. |
+| 63 | The only tuple has passed. The census is `[0]`, the accumulator is zero and the word width is two. |
+| 758,210 | The grid contains 49 true mask bits. |
+| 10,774,805,354,764,982 | The mask reader starts. |
+| 1,063,773,052,897,491,358,313,679,454,236,471 | All 49 unit records and the common denominator are ready. |
+| 54,806,021,878,359,603,266,699,481,585,837,791 | Reconstruction returns the two-bit word for one. |
+| 54,806,021,878,359,603,266,699,481,585,837,885 | The controller halts with only `[true]` on the output stack. |
+
+* [Entry and readout](HasseDispatchEnds.lean) use the actual compiled
+  sites. Entry costs $1+15+19+4+24=63$. At the other end the
+  factorial $0!$ leaves the result alone. Addition, cleanup, the
+  final tuple tests and output complete the 94-step return.
+* [The grid](HasseDispatchFilter.lean) costs $715+33+757399$ steps.
+  At each point the two augmented matrices for the empty selection
+  are both $[1]$. The other masks skip those tests. The compiled
+  minor sweep costs 15,450 transitions per point.
+* [Reconstruction](HasseDispatchReconstruct.lean) uses the sum of
+  the Lagrange basis at zero. All 49 values are one and the points
+  are distinct. The positive-result clock includes the sign passes.
+  It costs 53,742,248,825,462,111,908,385,802,131,601,320 steps.
+* [The joined trace](HasseDispatchHalt.lean) discharges both trace
+  hypotheses of [the grid theorem](HasseDispatchGrid.lean).
+  `Sweep.budget` proves the exact acceptance threshold.
+  `Sweep.resume` preserves the observer, program counter and ordered
+  sparse cells at any pause through halt.
+* [The paired proof](HasseDispatchPaired.lean) gives the TM2 output,
+  the metered walk for every observer and the linked transcript.
+  `EmptyPaired.probe_iff` characterizes each full probe configuration
+  by its unique clock, even at the right endpoint. The edge statement
+  uses the half-open interval and gives word 793.
+
+The [scoped driver](check_probe_lean.py) checks the general trace.
+A [second driver](check_paired_executable.py) selects the executable
+definitions and checks the specialization without the all-input proofs.
+See the [verification record](../../../VERIFY-187.md#tranche-96-empty-paired-execution)
+for the exact build scope. A formal trace does not add positions to
+the native observations below.
 
 ### Individual coverage through probe 23
 
@@ -3300,7 +3339,7 @@ Of 962 sample gaps, 588 cover padding, 245 lie between windows
 and 129 are later probe interiors. The final division retains
 12 padding gaps and five gaps between windows. The [verification
 record](../../../VERIFY-187.md#tranche-95-live-division-dispatch)
-gives the digests and the next restart at probe 25.
+gives the digests at the end of tranche 95.
 
 ## Near-optimal jump score histograms
 

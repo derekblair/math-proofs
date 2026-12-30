@@ -1,23 +1,18 @@
 # Verification of PR #187
 
-**Tranche 95 is PARTIAL.** The [fresh 213-module build](#grid-exit-proof)
-derives all probe positions from the loaded grid in a placed
-evaluation call. The transcript through halt still requires traces
-to the grid exit and from reconstruction through halt.
-The full machine proof remains **UNVERIFIED**. [Grouped replay](#tranche-95-live-division-dispatch)
-carried the returned tapes through all 49 sample divisions to first
-halt on empty input. It adds no individual observations.
-
-Native probes 15, 17, 18, 19, 21, 22 and 23 added 11,590,378,239,620,504
-positions from calculated states with shared control. The cumulative
-count is **64,185,063,413,533,681** distinct positions through first halt.
-Of **72,964 gaps**, 129 are later sample interiors and 17 are in
-the final division. Probe 25 is next.
+**Tranche 96 is PARTIAL.** The [empty-input proof](#tranche-96-empty-paired-execution)
+joins the header, compiled grid, sample calls, reconstruction and
+readout. The original paired controller first halts after
+54,806,021,878,359,603,266,699,481,585,837,885 transitions with one
+on the output stack and everything else empty. The [scoped checks](#scoped-lean-checks)
+distinguish the trace for an arbitrary unused branch from its
+specialization to the paired definitions. Continuous physical replay
+through halt and the full machine proof remain open.
 
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
 return code 0, 207 axiom dependency lines, zero errors and zero
-`sorryAx`. This receipt precedes tranches 89 through 95. The headline
+`sorryAx`. This receipt precedes tranches 89 through 96. The headline
 theorem and [one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
 still lack a full verification receipt. The [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
 and [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) were updated
@@ -409,6 +404,103 @@ The open question is whether the complete proofs check.
 3. The consumer is built from a term stage ([HasseConsumer](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseConsumer.lean)), the term stage from an interpolation stage ([HasseStage](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStage.lean)), the interpolation stage from a points stage ([points stages](#points-stages-and-the-grid-stage-in-a-round)), and the points stage from an evaluation stage and the Lagrange stage ([evaluation stage](#pairs-the-lagrange-stage-and-the-evaluation-stage)). The remaining witness is exactly one **bounded evaluation stage** (`EvalStageBounded` in [HasseEvaluation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEvaluation.lean)). It is an evaluation stage: a flow that, in a round `j < rounds I` with `valid I j = true` on the core order `c = pick (Exec.core I) (tuple I j)`, starts from the store `gridded r ρ I j Wd (interpWidth I.n) b`: the round's store with the grid's bits, sizes, counts and tables of `c` on the layout stacks `ρ`, the bit length `n²+2` on `Wd`, and `Out` and the scratch stacks empty. It ends in the evaluated store within `cost I`: on the Lagrange stage's four input stacks, the number of retained points, a record per point holding the point and the numerator of its value over a common denominator, the denominator's word and the pair width; the grid's stacks empty again and every other stack restored. Its points must be the retained grid points of the order, and its pairs the evaluator's point values `Exec.point (perturb D B t) 1 (signed census)`, with `D` and `B` the round's tables. Its count, pair width and cost must be bounded by primitive-recursive factors of the cover bound times one power of the input length and one, as `bcount k (L+1)^e`, `bpwidth k (L+1)^e` and `bcost k (L+1)^e`. The [point reader](#the-point-reader) provides its points and their count on stacks, with `hinj`, `hpos` and `himage` and the bound on the count. The empty-core branch now has a concrete preparation, frame, width, magnitude estimates and uniform bound. For larger alphabets, supply a `PositiveSolver`. Supply the continuation from the completed initial bank in `positiveOfBanks`. It must compute the active base value, update successor levels, construct the scaled rows and determinant tables on stacks, and feed the bounded divider. Restore the suspended state with the numerator on `total`. The wrapper returns it to the sample traversal. Width preparation is proved. Bound the intermediate arithmetic and supply the uniform cost proof for one solver call. The general sweep uses denominator one even for empty cores. The empty branch now supplies that normalization on the shared bank. The Leibniz flow works on prepared tables. The recursive solves can normalize after each cell, while the Lagrange stage uses unreduced pairs. Its widths must come from the input, with every intermediate value bounded. The Lagrange stage, the points stage from the two stages, and the headline from a bounded evaluation stage are done.
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
+
+## Tranche 96 empty paired execution
+
+**PARTIAL.** On bakkie the fetched draft head matched the clean
+checkout at `2620d639cffedfe730d84c374e8012556c75e0ac`. Both hosted
+checks were queued. The new results concern the original paired
+controller and the single input `[false]` encoding the empty poset.
+The all-input time theorem and the one-edge clocks remain **UNVERIFIED**.
+
+### What the trace proves
+
+At `40308af5e` the [controller](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchPlacement.lean)
+fixes the body, framing and compilation path to the evaluation call.
+Only the code after a failed empty-core test is a parameter. The
+[proof map](research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#the-empty-input-from-header-to-halt)
+lists the clocks from header through readout. At `eaec981b6` the
+[short traces](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchEnds.lean)
+account for 63 steps to interpolation and 94 from its return.
+The [grid](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchFilter.lean)
+takes 758,147 steps including both determinant tests at every point.
+The table from the compiled evaluation call contains all 49 records
+in order. [Reconstruction](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchReconstruct.lean)
+uses the constant-one interpolation identity and the positive-result
+clock. Reconstruction and readout together take
+53,742,248,825,462,111,908,385,802,131,601,414 transitions.
+
+At `e710729ac` the [composed proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchHalt.lean)
+starts with the empty encoding and needs no placement, grid, continuation
+or intermediate state as a premise. The sparse interpreter accepts the
+one-bit output exactly for budgets at least
+54,806,021,878,359,603,266,699,481,585,837,885. The unbounded walk
+has a proof of termination which Lean erases. At run time the loop
+stops on the program counter alone. It calls its observer on every
+successive pair, including the last step. Pausing at any clock
+through halt and resuming from those sparse cells preserves the
+entire result, including the order of the cells.
+
+At `03fd9ddb7` the [paired specialization](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchPaired.lean)
+fills the unused branch with the census packer, initialization, root
+count, active recursive solver and release. Both code and site equal
+the production definitions by reflexivity. The TM2 output is one and
+all other stacks are empty. Every observer, including one sensitive
+to order, sees the same result as iterating the compiled transition.
+For each of the 196 probes $p$ and every
+$0\le j\le \mathrm{hi}(p)-\mathrm{lo}(p)$, the full configuration
+appears **if and only if** the scan budget is $\mathrm{lo}(p)+j$.
+For strict inequality the next configuration and action word 793
+occur there in the same chronological transcript.
+
+These are statements proved about the individual-step loop. We did
+not run all its iterations physically or materialize that transcript.
+The [grouped replay](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
+again returned one at precisely this clock. Its 49 sets of boundaries
+and all 9,800 probe returns matched the Lean output byte for byte.
+The returned rows also matched tranche 95, with SHA-256
+`f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2`.
+Neither the proof nor the grouped replay increases individual coverage.
+
+### Scoped Lean checks
+
+The [probe driver](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_lean.py)
+uses `HasseDispatchHalt`, `HasseStepIndex`, `HasseDispatchLater` and
+`HasseProbePrefix`. Lean 4.35.0 ran with
+`-M49152 -j2 --trust=0 -DwarningAsError=true` in a single serial queue.
+All nine package revisions matched the manifest. We checked the
+source digests against successful compiler logs and scanned the
+sources for `sorry`, `admit` and `native_decide` with no matches.
+
+The combined audit counts 222 modules, 11,377 stored entries,
+11,358 declarations and 7,076 theorem entries. All 104 requested
+axiom reports matched. The combined union contains only `propext`,
+`Classical.choice` and `Quot.sound`. The 11,276 declarations eligible
+for a separate kernel replay and 82 recursive companions exhaust
+the inventory. No separate replay was run.
+
+The [executable driver](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_paired_executable.py)
+imports a 198-module subset. It emits 161 verbatim definitions from
+63 further production files in dependency order, then the complete
+body of `HasseDispatchPaired` after the imports. All ten named axiom
+reports used only the same three axioms. This driver checks the
+selected declarations in a single environment. Its result alone
+does not verify the omitted proofs or the complete production imports.
+
+| File | SHA-256 |
+| --- | --- |
+| Scoped Lean driver | `668ef03e7b9ec31c1d125d44165522e6ec7e9cb2f657435dec799b021dc06c0c` |
+| Scoped Lean output | `f2ed52b04807ab4177c0ec7f0c12c1d7a4b654930706766df8a1f67d26c7142c` |
+| Paired executable driver | `7f148a1af343ceec9adaaea7ed93577c746fde7c08a8580ebcf46886c0802cee` |
+| Paired executable output | `c79d94d1cd4d00fcc12e76ac9ea4d19d83f7db19108ed679a5da19bf8df9317d` |
+
+To reproduce, run `python3 -B check_probe_lean.py --order` in the
+report directory and build the listed sources in order. Use the
+pinned Lean, manifest dependencies and flags above throughout. Run
+each driver script with `--driver`, compile the generated file and
+pass its Lean output to the same script with `--check LOG`. The
+digests above use Lean output alone, without shell commands or exit
+status lines. The native log check is separate.
 
 ## Tranche 95 live division dispatch
 
