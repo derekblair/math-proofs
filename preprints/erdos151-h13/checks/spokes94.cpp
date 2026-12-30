@@ -127,6 +127,53 @@ struct Search {
         }
     }
 
+    // At depth r cover as much as possible by 7-r independent
+    // classes of rows. Each class can supply at most one partner.
+    // A repeatable row belongs to none. Every solution must use a
+    // row outside the classes. Branch on the first such occurrence.
+    Bits loops{};
+    void colour(Bits pool, int r, int slack) {
+        Bits branch = pool;
+        if (r && r<7) {
+            for (int w=0; w<words; ++w) branch[w] &= ~loops[w];
+            for (int c=r; c<7; ++c) {
+                Bits left = branch;
+                bool took = false;
+                for (int w=words-1; w>=0; --w)
+                    while (left[w]) {
+                        took = true;
+                        int b = 63-__builtin_clzll(left[w]), i = w*64+b;
+                        left[w] ^= Word(1)<<b;
+                        branch[w] ^= Word(1)<<b;
+                        for (int j=0; j<16; ++j) left[j] &= ~common[i][j];
+                    }
+                if (!took) break;
+            }
+            if (repeat) for (int w=0; w<words; ++w) branch[w] |= pool[w] & loops[w];
+        }
+        for (int w=0; w<words; ++w)
+            for (Word t=branch[w]; t; t &= t-1) {
+                int i=64*w+first(t);
+                int left=slack+size(rows[i])-7;
+                if (left<0) continue;
+                enlarged[r] = rows[i];
+                if (r==7) {
+                    ++lists;
+                    shrink(0,enlarged[0],enlarged[0],unrestricted ? 0 : left);
+                } else {
+                    Bits next;
+                    int count = 0;
+                    for (int j=0; j<16; ++j) {
+                        next[j] = pool[j] & common[i][j];
+                        count += __builtin_popcountll(next[j]);
+                    }
+                    if (count+r>=7 || (repeat && count))
+                        colour(next,r+1,left);
+                }
+                pool[w] ^= t & -t;
+            }
+    }
+
     void signatures(Bits all) {
         for (int i=0; i<n; ++i)
             for (Mask m=rows[i]; m; m &= m-1) add(at[first(m)],i);
@@ -137,7 +184,7 @@ struct Search {
         }
     }
 
-    void run(int edges) {
+    void run(int edges, bool coloured) {
         int mass = 0;
         for (int i=0; i<25; ++i) {
             assert(g[i]<=full && !(g[i]>>i & 1));
@@ -167,36 +214,49 @@ struct Search {
         std::sort(order,order+sevens);
         for (int i=0; i<sevens; ++i) rows[i] = order[i].second;
         for (auto& a : at) a.fill(0);
+        // Colouring can change the order of the next choices. In that
+        // mode the compatible pairs are needed in both directions.
+        if (coloured) std::fill_n(common,n,all);
         signatures(all);
         // No two partners may miss the same independent seven.
         for (int j=0; j<sevens; ++j)
             for (int w=0; w<words; ++w)
                 for (Word bits=miss[j][w]; bits; bits &= bits-1) {
                     int i = w*64+first(bits);
-                    for (int k=w; k<words; ++k) common[i][k] &= ~miss[j][k];
+                    if (coloured) {
+                        for (int k=0; k<16; ++k) common[i][k] &= ~miss[j][k];
+                    } else {
+                        for (int k=w; k<words; ++k) common[i][k] &= ~miss[j][k];
+                    }
                 }
         // The diagonal survives exactly when a row hits every seven.
         // In that case the number of distinct candidates need not
         // bound the length of a list. The old search uses union >= 9.
         if (unrestricted) {
-            for (int i=0; i<n; ++i) repeat |= (common[i][i/64] >> (i%64)) & 1;
+            for (int i=0; i<n; ++i) if ((common[i][i/64] >> (i%64)) & 1) {
+                add(loops,i);
+                repeat = true;
+            }
         } else for (int i=0; i<n; ++i)
-            for (int k=i/64; k<words; ++k)
+            for (int k=coloured ? 0 : i/64; k<words; ++k)
                 for (Word m=common[i][k]; m; m &= m-1)
                     if (size(rows[i] | rows[64*k+first(m)])<9)
                         common[i][k] ^= m & -m;
         rest[0] = full;
-        visit(all,0,unrestricted ? 56 : 2,0,words,n);
+        if (coloured) colour(all,0,unrestricted ? 56 : 2);
+        else visit(all,0,unrestricted ? 56 : 2,0,words,n);
         std::sort(accepted.begin(),accepted.end());
         accepted.erase(std::unique(accepted.begin(),accepted.end()),accepted.end());
     }
 };
 
 int main(int argc, char** argv) {
+    const bool coloured = argc>1 && std::string(argv[1]) == "--colour";
+    if (coloured) { --argc; ++argv; }
     const std::string mode = argc == 2 ? argv[1] : "";
     const bool unrestricted = mode == "--free" || mode == "--free68";
     if (argc > 2 || (argc == 2 && mode != "--68" && !unrestricted)) {
-        std::cerr << "usage: spokes94 [--68 | --free | --free68]\n";
+        std::cerr << "usage: spokes94 [--colour] [--68 | --free | --free68]\n";
         return 2;
     }
     const int edges = mode == "--68" || mode == "--free68" ? 68 : 67;
@@ -216,7 +276,7 @@ int main(int argc, char** argv) {
         #pragma omp parallel for schedule(dynamic,16) reduction(+:lists,candidates,repeats,masks)
         for (unsigned i=0; i<batch.size(); ++i) {
             Search check(batch[i],unrestricted);
-            check.run(edges);
+            check.run(edges,coloured);
             masks += check.n;
             repeats += check.repeat;
             candidates += check.lists>0;
