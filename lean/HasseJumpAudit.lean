@@ -7648,6 +7648,7 @@ open HasseJump.Clique HasseJump.Clique.Verifier
 #check Weighted.Ties.winner_iff
 #check Weighted.Ties.Charges.winner
 #check Weighted.Ties.Cell
+#check Weighted.Ties.cellEq
 #check Weighted.Ties.Inputs
 #check Weighted.Ties.advance
 #check Weighted.Ties.merge
@@ -7743,6 +7744,7 @@ open HasseJump.Clique HasseJump.Clique.Verifier
 #print axioms Weighted.Ties.winner_iff
 #print axioms Weighted.Ties.Charges.winner
 #print axioms Weighted.Ties.Cell
+#print axioms Weighted.Ties.cellEq
 #print axioms Weighted.Ties.Inputs
 #print axioms Weighted.Ties.advance
 #print axioms Weighted.Ties.merge
