@@ -10,6 +10,177 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Bakkie math-formalize80-197
+
+**PARTIAL.** The checked endpoint is
+[generated_solver](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGenerate.lean)
+at `d4eb95c4c28b2cea68154f4b12123df08c2a78db`. On 30 December the clean linked worktree
+and fetched PR branch started together at
+`7568234c8c9aca8d66234750938072279592f917`. Both Lean Action CI
+runs there were queued at the start and on recheck. Both runs were
+also queued at `4f17ca207` and `d4eb95c4c`. The evidence here is local to bakkie.
+
+### What is now constructed
+
+* `20c423845` was an early checkpoint during the fresh build.
+  `08a765f2b` corrected the dependent inverse proof and supplied
+  integer seeds for the polynomial templates. Mixed-radix addressing
+  and cut tests implement the address book.
+* `52784fab1` and `2e679efdb` produced the postorder plan, built
+  the banks, routed both edge orientations and checked `solve_all`.
+  At the empty root every surviving history has the initial key.
+* `42898efeb` and `955e1b90c` serialized the input and program,
+  bounded the factory search domains and composed the counters
+  with the evaluator. `ad727d3c5` and `6534b092b` identified
+  the reply over all surviving histories and generated a source
+  with exactly one record per introduced edge.
+* `d4eb95c4c` changed the vector reader to match each index directly
+  and proved `prepend_split`. The wire format and suffix law stayed
+  the same. The [proof map](lean/docs/general-urm-treewidth.md)
+  covers the construction, including 18 new Lean modules.
+
+For a supplied valid nice decomposition on $p$-bit vertex names take
+$b=t+1$ slots, $D$ nodes, $m$ edges and weights of magnitude at most
+$2^B$. The generator chooses $u=\operatorname{Nat.log}(2,m)+1+B$.
+[The entry point](research/reports/2026-11-29-general-urm-treewidth/URMPostorderCold.lean)
+takes bits alone. It reads the graph records and decomposition,
+builds the library and commands, reads back the serialized program
+and writes a reply. Both readers preserve arbitrary suffixes.
+[uniform_solver](research/reports/2026-11-29-general-urm-treewidth/URMPostorderUniform.lean)
+also applies to arbitrary record order and agreeing duplicates under
+the coverage, validity and width promises.
+
+The answer agrees with `Program.solve`. Absence means exactly that
+no numbered history survives. A present answer gives the maximum
+and each signed coefficient summed at that score, even when the
+mass vanishes. If the required edges belong to the graph then a
+matching respecting both masks attains the score.
+
+For $I$ source bits, state width $J$ and branch width $H$, the
+[combined bound](research/reports/2026-11-29-general-urm-treewidth/URMPostorderCharges.lean)
+is $167\cdot 2^{40(2J+H+4)}I^{40}$. This adds predicate trials,
+plan visits, annotated gates, transfer units and selected peak bits.
+There are at most $31(2^{2J+H})^7$ factory trials and exactly $D$
+plan visits. The peak includes the source, three program images,
+routing gate outputs, reply and evaluator workspace.
+[Signed counting](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+gives the individual terms.
+
+**Open.** These counters give no bit cost for an individual trial,
+enumeration, parsing, slot assignment or implementing wiring.
+Transient construction storage, including the decoded key cache
+and planning stack, falls outside the peak. Obtaining a suitable
+decomposition, full bit-time and global peak storage from graph
+input, unique restriction and equality with graph counts remain
+open in this verified scope.
+
+### Local verification
+
+The fresh serial build started with an empty private output directory
+on Lean 4.35.0. Every Lean invocation used `-M49152`. Compilation,
+replay and the imported axiom audit also used `--trust=0`.
+The cached package revisions matched [the manifest](lean/lake-manifest.json),
+including Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`.
+The private output came first in `LEAN_PATH` followed by those
+package builds. The compiler command for each local file was
+
+```sh
+"$T/bin/lean" -M49152 --trust=0 --root="$folder" -o "$dest" "$src"
+```
+
+`program.log` records the first 92 modules through `URMPostorderAdvice`.
+`inc1.log` through `inc30.log` continued the same build. The driver
+checked each source again after compilation and reused an object
+only if its marker matched the SHA-256 of the source followed by
+the recursive digests of its local imports in order. Early proof
+errors were corrected, including the activity projection in
+`URMActivity`. After the vector change two processes exited 143,
+during `URMPostorderSource` and `URMPostorderUniform` respectively.
+Each incomplete step lacked a current marker and was rebuilt on
+resumption along with its remaining dependents.
+The final target exited 0 with recursive digest
+`cb7a8a631e3e72860f9669c6f8628d1ecd214b11a8855d9b44ca738c5532cd1a`.
+
+`checked.log` contains the successful final blocks and identifies
+their source logs. The 113 local modules (102 dossier, 11 canonical)
+all had matching objects and source hashes, with 62 inherited
+warnings and no errors. A whole-word scan found no `sorry`, `sorryAx`,
+`admit`, `native_decide` or `axiom`. The
+[log checker](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py)
+matched all 35 required reports with `--program` and all 617 printed
+queries with `--through URMPostorderGenerate`. Kernel replay exited
+0, skipping 56 unsafe or partial declarations. A separate imported
+`Lean.collectAxioms` check included those declarations and exited 0.
+All 4,085 declarations depended only on subsets of `propext`,
+`Classical.choice` and `Quot.sound`. Excerpts follow.
+
+```text
+'URMForestLift.Reduction.Summary.Bits.Program.Post.Binary.generated_solver' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+PASS URMPostorderGenerate 113 Wed Dec 30 03:55:37 2026
+Matched 617 queries from 102 dossier modules through URMPostorderGenerate. Check build exit and kernel replay separately.
+PASS 113 modules, 4085 constants including 56 unsafe/partial skipped
+PASS 4085 declarations across 113 local modules
+```
+
+`bash -n` passed on the dossier driver. Static checks covered its
+1,420 modules and 2,001 local imports in order, plus syntax of 111
+Python entries. The log checker self-test counted 5,385 queries
+and accepted 8 synthetic cases while rejecting 110. The full
+dossier driver was not run. Only the 113 modules above are claimed.
+
+### Executable checks and paper
+
+The first combined scratch test was interrupted after four minutes
+without output. A separate zero-slot run produced no verdict. Smaller
+probes isolated slow reply decoding, including a timeout after
+encoding 443 bits. After the direct index change, `After.lean` passed
+under `lean -M49152 --trust=0 --run`. It checked all 511 words of
+widths zero through eight with a suffix, a 99-bit source and every
+strict truncation, a right-first join, a reversed edge of weight
+$-7$ and an unrelated record. The ten commands used 730 routing
+gates. Other checks covered candidate inversion, a cut and a loop,
+a 69-bit generated source, leaf stripes, and present and absent
+replies at zero and one slot (51 and 443 bits).
+
+`BootZero.lean` then built every bank at zero slots and serialized,
+loaded and ran the one-command leaf program with a suffix. It passed
+on 2,101,266 program bits and 49,281 factory trials. The evaluator
+reported 14,727,270 annotated gates, 924 transfer units and
+15,426,783 local peak bits. The score was zero with constant
+coefficient one and zero higher coefficients. This exercises
+`factory` through `boot` below the scheduled range $b=t+1$.
+No positive-slot padded library was materialized in these tests.
+Even one slot gives $J=68$ and $2^{136}$ address pairs per bank.
+The general correctness result comes from the proofs.
+
+`4f17ca207` updated the [paper](preprints/general-urm-treewidth/paper.pdf),
+reports, READMEs, proof map and catalogue. Cached Tectonic rebuilt the
+[TeX source](preprints/general-urm-treewidth/paper.tex) offline.
+The 115-page PDF passed `qpdf --check`. The host emitted Fontconfig
+warnings. The TeX log had no unresolved references, missing characters
+or box warnings. Rendered pages 32–34 and 115 were inspected.
+
+The private bakkie directory is
+`~/projects/math/scratch/math-formalize80-197.hE3ZFWxN`.
+The SHA-256 values below identify the local evidence and the two
+paper files.
+
+| File | SHA-256 |
+|---|---|
+| `program.log` | `93641d1768dca639eb100912cc491d7bcd849897f800a74360596f9e25b514ca` |
+| `inc30.log` | `22b9fe0daa9754773b06945b025f6affb047f6537bbf7949934bc0328dbe7a2c` |
+| `checked.log` | `e17e417825c6fc257f7680f38e3c2c969060ca03c23728c71afacf6d40502c87` |
+| `generate.audit` | `e6c88b534bfd08fc91f68c3a0c02a3f1d89c7c4ba037a3d0b6707441f0e2deb4` |
+| `replay.log` | `59859411258859c72a9426832e99507f8222e03c91459343047552ae7e00c4d4` |
+| `imports.log` | `09dcb9eb9e7807d7e406b41fc76c3540539b4578c00e7456b5a22ab24c80ecc7` |
+| `After.log` | `65435dbb9339f6fcaf9158cd10302158942e906740c75345a8712663764fc586` |
+| `BootZero.log` | `6b6889e286a995db0645a7dc2643b81a0185ec02250d4cf18617de45aca2a589` |
+| `driver.log` | `ad0c8f157a96643d63121dd36203545724bd171ae8051c55d3d1b419501d61c7` |
+| `paper.tex` | `3352183ce38042b98419f4a52fdf258f63cb2cdd641ef726dc014d6c3b7777b7` |
+| `paper.pdf` | `1f4b0f384c34a67ca2652155d310585e35bd32b47d3e9cf5dc077a781dbdae10` |
+
 ## Bakkie math-formalize79-197
 
 **PARTIAL. Verified through [scheduled_budget](research/reports/2026-11-29-general-urm-treewidth/URMPostorderAdvice.lean)

@@ -669,7 +669,7 @@ bit-time and global peak storage from the graph, unique restriction
 and equality with graph counts remain open in the verified result.
 
 For a log from this build, `python3 -B urm-repair-log.py --through URMPostorderGenerate LOG`
-checks all 616 dossier axiom reports. See the [proof map](../../../lean/docs/general-urm-treewidth.md)
+checks all 617 dossier axiom reports. See the [proof map](../../../lean/docs/general-urm-treewidth.md)
 for the dependency chain and the [receipt](../../../VERIFY-197.md)
 for compilation, kernel replay and the imported axiom check.
 
