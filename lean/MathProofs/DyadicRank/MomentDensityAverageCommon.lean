@@ -27,7 +27,7 @@ theorem common_columns (hs : s.Nonempty) (ha : a ∈ t) (h : ∀ x ∈ s, a ∈ 
     have hp : 0 < (selected N s t).card := card_pos.mpr ⟨_,hm⟩
     have hu : U.card ≤ ((selected N s t).erase j.val).card := card_image_le
     refine (Nat.succ_le_succ hu).trans ?_
-    rw [card_erase_of_mem hm,Nat.sub_add_cancel hp]
+    rw [card_erase_of_mem hm,Nat.succ_eq_add_one,Nat.sub_add_cancel (show 1 ≤ _ from hp)]
     exact MomentTag.width N s t
   · intro X hX Y hY he
     obtain ⟨x,hx,rfl⟩ := mem_image.mp hX

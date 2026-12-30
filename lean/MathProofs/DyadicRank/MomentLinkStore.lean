@@ -30,7 +30,7 @@ theorem visit_spec (ht : Good t) (hs : Holds s t) (x y : Fin n) :
       (visit s x y).2.2 ≤ 2*bits n := by
   by_cases h : t.tag x = t.tag y
   · simp only [visit,step,hs.tags,ite_eq_left h]
-    exact ⟨hs,rfl,Nat.zero_le _⟩
+    exact ⟨hs,trivial,Nat.zero_le _⟩
   · have hc := below_spec _ _ _ (s.size (t.tag y)).isLt (s.size (t.tag x)).isLt
     simp only [visit,step,hs.tags,ite_eq_right h,hc,decide_eq_true_eq]
     simp only [hs.sizes]

@@ -31,7 +31,7 @@ def sample (N : V → List V) (s t : Finset V) (x : V) :=
 theorem sample_eq (N : V → List V) (s t : Finset V) (x : V) :
     (sample N s t x).1 = tag N s t ((N x).toFinset ∩ t) := by
   ext a
-  simp [sample,tag,a.property]
+  simp [sample,tag]
 
 theorem sample_iff (N : V → List V) (s t : Finset V) {x y : V} (hx : x ∈ s) (hy : y ∈ s) :
     (sample N s t x).1 = (sample N s t y).1 ↔
