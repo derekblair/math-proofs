@@ -33,7 +33,8 @@ theorem call {Y : Type} [Code Y] {w : Poset → Y} {q : Poset → Poset} (gen : 
   have cost : ByPalette d A (fun p => u (q p) + csize (w (q p))) := by
     refine ⟨fun k => u z + csize (w z) + Param.sup g k,e,fun p hp => ?_⟩
     rcases ok p hp with eq | ⟨mem,le,sz⟩
-    · rw [eq]
+    · dsimp only
+      rw [eq]
       exact (Nat.le_add_right _ _).trans
         (Nat.le_mul_of_pos_right _ (Nat.pow_pos (Nat.succ_pos _)))
     exact (b _ mem).trans (Nat.mul_le_mul

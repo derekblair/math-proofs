@@ -16,6 +16,7 @@ open LocalSupports (PresentsAt ready quick)
 def Fits (d : Bool) (p : Poset) (s : Source) (j : ℕ) :=
   ∃ k ≤ j, PresentsAt d p s k
 
+section
 variable {d : Bool} {p : Poset} {s : Source} {j : ℕ}
 
 theorem fits_bounds (h : Fits d p s j) :
@@ -28,7 +29,9 @@ theorem expand (h : Fits d (quotient p) s j) : Fits d p (Profiles.inflate p s) j
   have lifted := (Profiles.clone_spec (Profiles.project p) d (Profiles.onto p) pres.1).1
   exact ⟨k,le,_,lifted.presents pres (Profiles.target_eq d p),Profiles.inflate_eq p t⟩
 
-variable (w : Poset → Source) (p)
+end
+
+variable (w : Poset → Source) (p : Poset)
 
 def script (i : ℕ) := restore (members p i) (w (part p i))
 
@@ -65,10 +68,10 @@ theorem assemble_spec (d : Bool)
       obtain ⟨l,a,e⟩ := LocalSupports.fragment d p (i := i) pres le
       obtain ⟨r,b,f⟩ := ih tail (fun j hj => sub j (List.mem_cons_of_mem _ hj))
       refine ⟨_,Parts.join d p fresh a b,?_⟩
-      rw [List.map_cons,Parts.body_cons,script,e,f] <;> rfl
+      rw [List.map_cons,Parts.body_cons,script,e,f]; rfl
   obtain ⟨t,v,e⟩ := fold (List.range p.code.N) List.nodup_range (fun _ hi => List.mem_range.mp hi)
   have full (x) := (v.mem x).mpr (List.mem_range.mpr (label_lt p x))
   refine ⟨t,⟨v.valid,full,fun x y => v.edge x (full x) y (full y)⟩,?_⟩
-  rw [assemble,eq,scripts,e] <;> rfl
+  rw [assemble,eq,scripts,e]; rfl
 
 end HasseJump.Clique.Search.Cores

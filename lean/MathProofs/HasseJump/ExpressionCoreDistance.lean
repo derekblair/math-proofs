@@ -89,13 +89,13 @@ private theorem collision (far : Far G T k) (h : (fork l r).Context false G)
   obtain ⟨tx,mx⟩ := mem_inter.mp (sub hx)
   obtain ⟨ty,my⟩ := mem_inter.mp (sub hy)
   rcases mem_union.mp mx with lx | rx <;> rcases mem_union.mp my with ly | ry
-  · rw [color,if_pos lx,color,if_pos ly] at eq
+  · rw [color,ite_eq_left lx,color,ite_eq_left ly] at eq
     exact (ne (injective far h.left a (mem_inter.mpr ⟨tx,lx⟩) (mem_inter.mpr ⟨ty,ly⟩) eq)).elim
   · exact ⟨x,hx,y,hy,lx,ry,eq⟩
   · exact ⟨y,hy,x,hx,ly,rx,eq.symm⟩
   · have lx : x ∉ l.verts := fun m => h.valid.2.2 x m rx
     have ly : y ∉ l.verts := fun m => h.valid.2.2 y m ry
-    rw [color,if_neg lx,color,if_neg ly] at eq
+    rw [color,ite_eq_right lx,color,ite_eq_right ly] at eq
     exact (ne (injective far h.right b (mem_inter.mpr ⟨tx,rx⟩) (mem_inter.mpr ⟨ty,ry⟩) eq)).elim
 
 private theorem side (h : (fork l r).Context false G)
