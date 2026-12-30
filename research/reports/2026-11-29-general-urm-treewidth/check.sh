@@ -107,7 +107,11 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMLevelProgram \
         URMLevelDense \
         URMLevelSolver URMPostorderHistogram URMPostorderPins URMPostorderRoll URMPostorderCarry \
-        URMPostorderShape URMPostorderWalk URMPostorderShuttle URMPostorderShuttleRow \
+        URMPostorderShape URMPostorderBridge URMPostorderBranch URMPostorderShapeSize \
+        URMPostorderShapes URMPostorderShapeCount URMPostorderBest \
+        URMPostorderWalk URMPostorderStack URMPostorderStackPeak URMPostorderStackBest \
+        URMPostorderShuttle URMPostorderShuttleRow URMPostorderShuttleFile \
+        URMPostorderShuttlePins URMPostorderShuttleTree URMPostorderShuttleJobs \
         URMRadixMap \
         URMRadixDigits \
         URMRadixSolve \

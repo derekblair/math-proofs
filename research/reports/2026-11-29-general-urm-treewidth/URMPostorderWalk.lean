@@ -10,7 +10,9 @@ def height {V : Type} : NiceTD V → ℕ
   | .leaf => 0
   | .introV _ c | .forgetV _ c | .introE _ _ c => height c
   | .join l r =>
-    if height l = height r then height l + 1 else max (height l) (height r)
+    let i := height l
+    let j := height r
+    if i = j then i + 1 else max i j
 
 theorem plan_height {V : Type} [DecidableEq V] (td : NiceTD V) (f : V → Fin (t+1)) :
     (plan td f).rank = height td := by
@@ -23,7 +25,7 @@ theorem height_log {V : Type} (td : NiceTD V) : height td ≤ Nat.log 2 td.nodeC
   | introV v c ih | forgetV v c ih | introE u v c ih =>
     exact ih.trans (Nat.le_succ _)
   | join l r hl hr =>
-    rw [height,NiceTD.nodeCount]
+    simp only [height,NiceTD.nodeCount]
     split
     next eq => rw [pow_succ,eq]; rw [eq] at hl; omega
     next =>
