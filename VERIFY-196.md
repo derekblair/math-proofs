@@ -1,6 +1,6 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**Tranche 84 · PARTIAL.** The [fresh bakkie build](#tranche-84-checks) cleared all 15 modules from the failed snapshot and compiled all 1,145 local library modules. The focused, full and joint strict audits passed. Only the focused kernel replay is confirmed at this checkpoint. Full and joint kernel replays and the PDF update are pending. See [new results and open problems](#tranche-84).
+**Tranche 84 · PARTIAL.** The [fresh bakkie build](#tranche-84-checks) cleared all 15 modules from the failed snapshot and compiled all 1,145 local library modules. All three strict audits, axiom checks and fresh kernel replays passed. The [regenerated paper](preprints/hasse-jump-treewidth/paper.pdf) covers the [new results and open problems](#tranche-84). The earlier records below retain the status of their respective commits.
 
 **PARTIAL, tranche 83. UNVERIFIED.** [Tranche 83](#tranche-83) charges the machine reduction to height-two decisions, removes deletion advice from the counting problems and extends exact palette search on residual profiles. [All 126 mathematical scripts and both offline preflights passed](#tranche-83-checks). The 38 earlier errors still need a fresh build. The [TeX](preprints/hasse-jump-treewidth/paper.tex) includes tranche 83. The [PDF](preprints/hasse-jump-treewidth/paper.pdf) remains at tranche 42.
 
@@ -4297,9 +4297,26 @@ The four output lines have SHA-256 `8d9eed6092db6b5e289d1bd4a3e2bd61e96b9f54a78c
 | Audit root | Project imports | Declarations scanned | Explicit axiom reports | Examples | IO checks | Strict build | Fresh kernel replay |
 |---|---:|---:|---:|---:|---:|---|---|
 | [HasseJumpSolutionAudit](lean/HasseJumpSolutionAudit.lean) | 312 | 11,804 | 1,010 | 53 | 14 | pass | pass |
-| [HasseJumpAudit](lean/HasseJumpAudit.lean) | 1,145 | 25,436 | 6,927 | 381 | 108 | pass | pending |
-| [JumpStarAudit](research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) | 276 | 10,925 | 442 | 36 | 10 | pass | pending |
+| [HasseJumpAudit](lean/HasseJumpAudit.lean) | 1,145 | 25,436 | 6,927 | 381 | 108 | pass | pass |
+| [JumpStarAudit](research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) | 276 | 10,925 | 442 | 36 | 10 | pass | pass |
 
-Each audit also ran one declaration sweep. Counts overlap across roots. The full sweep found 18,072 theorems. The only axiom dependencies were `propext`, `Classical.choice` and `Quot.sound`. No project axiom was admitted. The full and joint fresh kernel checks remain pending at this checkpoint.
+Each audit also ran one declaration sweep. Counts overlap across roots. The full sweep found 18,072 theorems. The only axiom dependencies were `propext`, `Classical.choice` and `Quot.sound`. No project axiom was admitted. All three independent `leanchecker --fresh -v` logs contain the requested replay marker and exit code zero. These checks establish the formal statements with their stated hypotheses. They do not certify the written-only time estimates or settle G1 and G4 in full.
 
-**Local evidence.** The bakkie directory `/home/derekblair/projects/math/scratch/math-formalize84-196.mjxVubPA` holds the build records. The source manifest has SHA-256 `aa7866098cbd8959dec072071b918f8b3140214881c32c1f9c31ca7283e43054` and the successful full audit log `HasseJumpAudit.3.log` has SHA-256 `41c40112bd632229003514029a27294ade4c015e1e29baac57f8154cea65cd95`.
+**Local evidence.** Private bakkie directory `/home/derekblair/projects/math/scratch/math-formalize84-196.mjxVubPA`. The combined library logs contain the successful per-module commands, digests, diagnostics and exit codes. The individual joint proof logs and digests are under `joint/`. No build products or logs are tracked.
+
+| File | SHA-256 |
+|---|---|
+| `source-graph.txt` | `aa7866098cbd8959dec072071b918f8b3140214881c32c1f9c31ca7283e43054` |
+| `library.log` | `0c61ae1c87682d48699bb6d80b2865c89a9f1b5b8fa4f0926edbb78a3aaa0995` |
+| `pin-library.log` | `ced641ee40e0a43ef563bdbba2b411679109204f4617e3553db9e9f4821b8f95` |
+| `joint-library.log` | `d332e8da3005b12800f68a005ac3b5df4cc39c6c66488cacc07c935a92a70145` |
+| `HasseJumpSolutionAudit.1.log` | `182fbefffb6cbb13cfa76de92ae7688f85b5003b82c36dfc17dfd7215ca2c11e` |
+| `HasseJumpAudit.3.log` | `41c40112bd632229003514029a27294ade4c015e1e29baac57f8154cea65cd95` |
+| `joint/JumpStarAudit.log` | `d7f6930a16d9bcd3a5526654fab71ab7b21afe522759ad4c8499cfe394bee54a` |
+| `HasseJumpSolutionAudit.kernel.log` | `64d25f8be861d3ca32f62e44318693e4e6f04e9358065ac41b30268c099feb5e` |
+| `HasseJumpAudit.kernel.log` | `8f199393075038f7dff6c425fe258a0f05486c82467e9c356e7ce7e51818575c` |
+| `JumpStarAudit.kernel.log` | `abcc74c4cab58f95c172da046c2dc08cac91ac801743918b420e4a22c2d65c4f` |
+| `jump_hidden_mail_replay.py.log` | `0d34e02be78ebc284eccdcbc202428772c48035d83c16df020c57c59b93bb1a8` |
+| `jump_palette_cap_replay.py.log` | `e8e8135ce3366805f3880997ab018450c764ade5d1d7953c7bac4678c5f3e7a9` |
+
+**Paper.** The [source](preprints/hasse-jump-treewidth/paper.tex) and [PDF](preprints/hasse-jump-treewidth/paper.pdf) both cover tranche 84. Two independent cached Tectonic 0.17.0 renders with the [documented settings](preprints/hasse-jump-treewidth/README.md#rebuilding-the-paper) produced byte-identical 165-page files. The TeX logs had no underfull or overfull boxes, missing characters or unresolved references. The host fontconfig parser printed warnings about system configuration files. The PDF uses embedded Latin Modern fonts. The preprint README records both hashes. The title, three new corollaries and closing scope discussion were checked in the PDF.

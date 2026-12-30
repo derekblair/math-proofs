@@ -1,6 +1,6 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 84 · PARTIAL.** The [two new replays](#tranche-84-replays) compare the ordered binary words after lifting bare questions and test the palette bound on guide failures. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-84) and [current verification record](../../../VERIFY-196.md#tranche-84-checks).
+**Tranche 84 · PARTIAL.** The [new replays](#tranche-84-replays) check complete binary reply lists and the palette bound on guide failures. The focused, full and pinned joint audits passed fresh kernel replay. See the [paper](../../../preprints/hasse-jump-treewidth/paper.pdf), [proof map](../../../lean/docs/hasse-jump.md#tranche-84) and [build evidence](../../../VERIFY-196.md#tranche-84-checks) for the conditional and open cases.
 
 The [joint audit](JumpStarAudit.lean) uses PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. Follow the [joint plan](check_jump_star.py) for the order of all 29 proofs. [JumpStarUniform](JumpStarUniform.lean) follows `JumpStarResidueCost`. [JumpStarIntrinsic](JumpStarIntrinsic.lean) comes last before the audit. The original research note and earlier verification records below describe their respective stages.
 

@@ -1,16 +1,16 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 84 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 83 is PARTIAL and UNVERIFIED.** The [draft](#tranche-83-draft) charges exact tape recovery conditional on height-two decisions, removes deletion advice from counting queries and gives exact palette ranges. The [TeX](paper.tex) includes tranche 83. The [PDF](paper.pdf) is the 56-page tranche 42 render at `498db6e48144`. The last completed library audit covers tranche 21. See the [checks and bakkie handoff](../../VERIFY-196.md#tranche-83-checks).
+**Tranche 84 · PARTIAL.** The [paper](paper.pdf) now matches the [TeX](paper.tex) (165 pages). The [fresh build](../../VERIFY-196.md#tranche-84-checks), three declaration audits and three kernel replays passed. The [new results](#tranche-84) distinguish unconditional optimization from the additional hypotheses for simultaneous minimum width and exact palette discovery. Written cost arguments and finite experiments have separate status. Earlier entries record their own checkpoints.
 
-A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
+A bump is a consecutive comparable pair in a linear extension. A jump is a consecutive incomparable pair. With Hasse treewidth as parameter, the paper gives an FPT algorithm for finding a minimum-jump list and proves W[1]-hardness for counting optimal lists. The distinction holds even when the optimal bumps in the counting construction are uniquely determined.
 
 Every finite strict order has a two-level lift: a poset of height two on a lower and an upper copy of each element, whose order relates a lower copy to an upper copy when they are copies of one element or when the original element of the upper copy covers that of the lower copy. Lean proves:
 
 * the lift is a strict order of height two for every relation, and every comparability of the lift is a cover;
 * an order of the lift has at most one bump per element; the orders with that many bumps are exactly the packed orders, whose private pairs are consecutive, and reading the positions of the lower copies of a packed order recovers exactly the dense position maps that respect the covers of the order;
-* so the minimum-jump extensions of the lift are as many as the linear extensions of the order (`minJumpCount_lift`). Every minimum-jump extension of the lift has one jump less than the order has elements, and bumps exactly the private pairs (`jumps_minJumpExts_lift`, `nextOf_minJumpExts_lift`);
+* so the minimum-jump extensions of the lift are as many as the linear extensions of the order (`minJumpCount_lift`). Every minimum-jump extension of the lift has $\max\{0,n-1\}$ jumps for an original order of $n$ elements, and bumps exactly the private pairs (`jumps_minJumpExts_lift`, `nextOf_minJumpExts_lift`);
 * the lift of a relation inside a graph of treedepth at most $d$ has Hasse treedepth at most $2d$ (`treedepthLE_lift`), and the lift of a coded poset is computed in polynomial time in every cost model (`pts_liftCode`, `pts_liftPoset`);
 * in every cost model, a computation of the number of minimum-jump extensions of height-two posets in time $f(t)\,(|P|+1)^c$, with $t$ the treedepth of the Hasse diagram, gives a computation of the number of linear extensions of every poset in time $g(\operatorname{td}+h)\,(|P|+1)^{c'}$, so every problem of W[1] is FPT (`fpt_of_w1_of_minJump`; on the tree machine, `fpt_of_w1_of_minJump_tree`). The cost model of the Hasse-treedepth paper of PR #191 is imported unchanged and gains no law.
 
@@ -31,7 +31,7 @@ The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and p
 
 Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
 
-The last audited time bound above uses the supplied depth. The full treewidth bound, efficient decomposition search, signed bag counting, clique-width extensions and both ETH lower bounds remain outside the verified claims. See Section 12 of the paper. The five Lean files of the note are verified by a fresh trust-zero build and a kernel replay; their content is re-proved in the library with the library's definitions. No firstness is claimed; the bipartite ETH bound is Philip and Vågset's. Prior art: Dittmer and Pak proved that counting linear extensions of posets of height two is \#P-complete; Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph.
+The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-84) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
 
 ## Lean statement
 
@@ -68,8 +68,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 77 draft) | `4563256f58a2e91ea4e2b1823d7e72184b87df9fda2af1886924a0ec4abe5891` |
-| [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
+| [paper.tex](paper.tex) (tranche 84) | `2b73d8974cb703ecbc98be8528a5625c3fb6cc712034c6f48b7d413a0ecc8a1d` |
+| [paper.pdf](paper.pdf) (tranche 84) | `3f7e36b45e3f4fe218ad2f38b68ede1c806d1a0cba8fc8cfc7c65fe179b4e7b3` |
 
 ## Citation
 
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 28 December 2026, tranche 77 draft, math-proofs PR \#196},
+  note = {Preprint, 30 December 2026, tranche 84, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -679,3 +679,11 @@ See the [module map](../../lean/docs/hasse-jump.md#tranche-82-drafts), [finite r
 * **Minimum palette.** In `sec:local-supports` components that pass a polynomial test need no exponential search. Others use all subsets of their profile quotient. With $s$ the largest remaining profile count and $k$ the unrestricted minimum, the exact cost is polynomial in $2^s+(k+1)^k2^{k^2}+n$. Writing these specific lists in FPT time on the tree machine is equivalent to $2^s\le g(k)(n+1)^a$ for some function $g$ and constant $a$. A guarded algorithm on all orders retains the tranche 82 upper bound and attains the unrestricted minimum for $s\le16$ at degree zero and $s\le20$ at degree one. The finite examples at 17 and 21 need three colours and get four. General FPT discovery of the unrestricted minimum remains open.
 
 The [proof map](../../lean/docs/hasse-jump.md#tranche-83-drafts), [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-83-replays) and [verification record](../../VERIFY-196.md#tranche-83-checks) track the new work. The 56-page [PDF](paper.pdf) remains at tranche 42 pending coordinator regeneration on bakkie.
+
+## Tranche 84
+
+* **Width.** An FPT algorithm for deciding Hasse treewidth at most $k$ on height-at-most-two orders, parameterized by the trial budget $k$, suffices for a simultaneous minimum-width tape and minimum-jump list. Negative queries are included.
+* **Counting.** The pinned joint reduction sends just the numbered private-pair orders. Each has minimum deletion at most $2(b^2+1)$, with at most $b$ questions. The decoder receives the same binary words in the same order. This charges the reduction without assuming an efficient counter.
+* **Expressions.** For a target $j=g(k)\ge k$ it suffices to bound the residual search on inputs where the guide exceeds $j$. The special case $j=k$ gives exactness on those families. Unrestricted minimum-palette FPT discovery remains open.
+
+See the [formal endpoints](../../lean/docs/hasse-jump.md#tranche-84), [finite tests](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-84-replays) and [build evidence](../../VERIFY-196.md#tranche-84-checks).

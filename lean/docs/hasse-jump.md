@@ -1,8 +1,8 @@
 # Counting minimum-jump extensions at height two
 
-[Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
+[Tranche 84 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 84 · PARTIAL.** See [the new results](#tranche-84) and [current checks](../../VERIFY-196.md#tranche-84-checks). The full library and all three strict declaration audits have passed. Only the focused kernel replay is confirmed at this checkpoint. Full and joint kernel replays and the PDF update are pending. Earlier entries record their respective checkpoints.
+**Tranche 84 · PARTIAL.** The [new results](#tranche-84) passed the [fresh bakkie checks](../../VERIFY-196.md#tranche-84-checks). All 1,145 library modules compiled. The focused, full and pinned joint audits passed declaration checks and fresh kernel replay. Simultaneous minimum-width recovery still assumes a decision algorithm, and unrestricted exact palette discovery remains open. Earlier entries record their own checkpoints.
 
 ```lean
 import MathProofs.HasseJump
