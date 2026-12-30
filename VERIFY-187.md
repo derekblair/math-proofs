@@ -3,11 +3,11 @@
 **Tranche 94 is PARTIAL.** The [bakkie resume](#bakkie-resume)
 has a fresh Lean receipt for four modules on calculated tape states.
 The full machine proof remains **UNVERIFIED**. Probes 9 through 11
-in [sample 2](#tranche-94-sample-2-divisions) and probe 13 in sample 3
-added 5,707,841,460,593,229 distinct positions from calculated states
-with shared control. At this checkpoint 51,022,119,746,621,125
+in [sample 2](#tranche-94-sample-2-divisions) and probes 13 and 14 in sample 3
+added 7,280,406,887,885,281 distinct positions from calculated states
+with shared control. At this checkpoint 52,594,685,173,913,177
 positions have been checked through first halt on empty input.
-Of 72,972 remaining gaps, 137 are later sample probes.
+Of 72,971 remaining gaps, 136 are later sample probes.
 Grouped replay adds no individual observations.
 
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
@@ -634,6 +634,43 @@ starting from job 9 left 970 sample gaps.
 | Probe 13 log | `174498c46bdbbbde6b98f94de1cc9586a3723b4883e69a98460e31b61af2c0a0` |
 | Two terms, 45,896,698,403,309,173 positions, 6,777 gaps | `bc01be05d020a6826abd0991491e433ba9956670b1a13c2c95d07e42a854f6b0` |
 | First halt, 51,022,119,746,621,125 positions, 72,972 gaps | `f1b862067b1e8f3d39fe2c97cc7b86159e5f0f489e10acc17e0897e24538fee4` |
+
+#### Probe 14 and the next restart
+
+Job 10 is the subtraction in sample 3. The native run returned
+zero after 781.263 seconds. The 56 slices read 191,963,553,096
+pairs of pages, 1,232 further pairs of vectors and 14,228 further
+pairs of bits. This gives 1,572,565,427,292,052 positions in
+$[77792927337737231256947442329729,77792927337737232829512869621781)$.
+
+| Stream | SHA-256 |
+| --- | --- |
+| Probe 14 log | `b5d7ecae6d8c7c6480a7b4ce4c3a69d74dc70366387a26f6bb4508831526deff` |
+| Two terms, 47,469,263,830,601,225 positions, 6,776 gaps | `4137e28fcd797cd91fa222264d341eeae8866ff718ee5f38113000bbd2f34447` |
+| First halt, 52,594,685,173,913,177 positions, 72,971 gaps | `7075eaa1c31943726208509dd0337e8d545ed513cd9d23a2e6776a35320317d7` |
+
+Jobs 8 through 10 added 4,717,696,281,875,954 positions on bakkie.
+Including jobs 6 and 7, the tranche gain is 7,280,406,887,885,281.
+We counted each pair of reads as one position. All these jobs
+used calculated starting states and shared control.
+
+The reconstruction recovered the 10,098 original interiors and
+51,181 ordered runs. At each stop the interval union with all 168
+new slices agreed with the incremental deletion of three whole
+gaps. Starting the last job at checkpoint 10 also gave the same
+bytes. At two terms, 540 interiors contain 851 runs. At first
+halt, 10,034 interiors contain 46,821 runs. Of the 969 sample
+gaps, 588 are padding, 245 lie between windows and 136 are later
+probe interiors. The final division still has 12 padding gaps
+and five between windows.
+
+Next use `--later --first 11 --end 12` with the native driver and
+`--first 11 --end 12` with the incremental checker. Probe 15 is
+the first rewind in sample 3. It would add 2,154,985,675,866,425
+positions in $[83220340872928200847017994199745,83220340872928203002003670066170)$.
+To recover the starting stream without the original logs, run
+`check_probe_checkpoint.py` on the ordered stream after the 49
+first probes with `--first 11 --end 11 --save-base` and a fresh path.
 
 ## Tranche 93 resumed sample divisions
 
