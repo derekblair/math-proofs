@@ -370,7 +370,7 @@ Run `python3 -B urm-transition-audit.py` for the small Python comparison
 of join codes, signed outputs and conditioned indices. The audit includes
 synthetic rows and makes no claim that every row is reachable.
 
-### Fixed slots and complete instruction trees (PARTIAL, UNVERIFIED)
+### Fixed slots and complete instruction trees (PARTIAL)
 
 For a supplied valid width-$t$ nice decomposition `td`, the draft entry
 point is `Program.solve X (Program.instructions a t td)`. The input
@@ -426,8 +426,13 @@ The [log checker](urm-repair-log.py) with `--program` requires
 35 reports, including the list lemma and table identity, plus the import check.
 Use `python3 -B urm-repair-log.py --through URMReachable LOG`
 to require every axiom report in its local import dependencies
-as well. The repair remains **UNVERIFIED** pending the fresh
-build and axiom log.
+as well. The fresh bakkie build at `c1b1b1583aa9` passed on
+30 December. All 261 queries in the 40 dossier modules through
+`URMReachable` reported only standard axioms or none. The import
+check passed. In particular, the four Program dependencies are
+clear. The [receipt](../../../VERIFY-197.md) specifies the scope
+of this check. The generator and indexing modules require
+separate checks.
 
 The [finite comparison](urm-program-audit.py) checked the padded
 list order against independent enumeration by first occurrence

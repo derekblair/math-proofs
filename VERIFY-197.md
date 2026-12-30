@@ -1,4 +1,4 @@
-# PR 197 verification, updated 28 December 2026
+# PR 197 verification, updated 30 December 2026
 
 **PARTIAL.** The starting head was `831441d671e54197eec6c94b83e96ee97e0da404`.
 It contained two Markdown reports, seven Lean files, six Python programs
@@ -9,6 +9,51 @@ The new proofs use that development. The [paper](preprints/general-urm-treewidth
 and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
+
+## Bakkie resume of math-formalize78-197
+
+**PARTIAL. The four Program dependencies are clear.** On 30 December
+2026 the fetched PR branch and clean worktree agreed at
+`c1b1b1583aa9fe46c5aa34a49ab2c7fbd120a088`. This section supersedes
+the pending verification requests in the historical handoff below.
+
+### Program build
+
+The preserved `verify-20261228a` log from `ab15343643e6` shows
+that `URMProgram.lean:62` could not synthesize `Std.Total` at
+the sort of attached function-valued codes. The proof at line 77
+then failed to match the resulting enumeration. The explicit
+list comparison and the separation of history readout were already
+in the resumed source. No additional change to those declarations
+was necessary.
+
+A new private output directory held the entire local dependency
+set, built serially with Lean 4.35.0, `-M49152 --trust=0`,
+and cached packages checked against every revision in the
+[manifest](lean/lake-manifest.json), including Mathlib
+`56a005855ea17e0b0958f73ec801ae140b0a1679`.
+The build through [URMReachable](research/reports/2026-11-29-general-urm-treewidth/URMReachable.lean)
+exited 0. The local and imported checks both passed.
+The [log checker](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py)
+matched 35 reports with `--program` and 261 from 40 modules with
+`--through URMReachable`. It rejected the historical log at line 62.
+The plain build log `program.log` has SHA-256
+`7f79ebd4ed2f643c638436ac43caccb93f4b2311889622fbf270df007a0cb925`.
+
+```text
+'URMForestLift.Reduction.Summary.Bits.Program.enumerate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'URMForestLift.Reduction.Summary.Bits.Program.enumeration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'URMForestLift.Reduction.Summary.Bits.Program.solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'URMForestLift.Reduction.Summary.Bits.Program.solve_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+URMProgram imported dependency checks passed
+PASS URMReachable 40 Wed Dec 30 00:52:07 2026
+```
+
+The independent integer audit again passed 3,212 filtered lists on
+803 layouts and 149,058 probes on 74,529 synthetic plans. It counted
+17,760 present answers with zero signed mass at the attained maximum.
+The comparison is with accepting histories. Translating histories
+to graph counts and bounding the whole machine remain separate.
 
 ## Successor from e689173dc494 (math-formalize78-197)
 

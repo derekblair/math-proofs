@@ -47,7 +47,7 @@ For each deterministic optimization state retain its maximum feasible numeric we
 
 For any complete maximum-weight matching and any of its successful rank certificates, each partial witness must attain the recorded maximum in its deterministic abstract state. Otherwise substitute a better witness of that same state, reparameterizing its ranks to agree with the pinned numeric tokens. Future deterministic transitions depend only on those tokens and the summary, so they would produce a heavier complete matching, a contradiction. This holds for **each** rank certificate of each true optimum. Conversely a successful root witness retained by the filter attains the correct root maximum. Thus the filter does not delete any term needed for the exact signed cancellation of an optimal matching, and consequently counts every optimum once. The polynomial may still track cardinality within the maximizing set. Conditioning edge selections gives lexicographic unranking and exact uniform sampling among weighted optima: when the restricted maximum is below the initial global maximum, its branch contributes zero. Weight arithmetic needs only polynomial bit length; in particular the algorithm never tries to interpolate at arbitrary binary score degrees.
 
-### Equal-best tables on numbered trees (UNVERIFIED Lean draft)
+### Equal-best tables on numbered trees
 
 In `URMChoice`, a value is absent or a pair of an integer and a
 coefficient in a commutative ring. Alternative branches compete by
@@ -66,14 +66,14 @@ both child tables with their unfiltered histories.
 [URMProgram](URMProgram.lean) instantiates this recurrence with the
 numbered transitions. Projection contributes a sign, selection a
 further factor $-z$. The root probe accepts just the all-inactive
-empty-forest key. The draft `solve_spec` compares the result to the
+empty-forest key. The theorem `solve_spec` compares the result to the
 maximum and signed mass over accepting histories, with multiplicity.
 The draft [`solve_all`](URMActivity.lean) removes the key condition
 at a valid root. Activity is supported on the bag, and an empty bag
 forces the canonical initial row.
 
 The bakkie run `verify-20261227a` failed on the predecessor.
-Both `enumeration` and `solve_spec` remain **UNVERIFIED**.
+It reported unexpected dependencies on both `enumeration` and `solve_spec`.
 In [URMProgram](URMProgram.lean) the enumeration proof now applies
 a general fact about sorting a finite set to the order on code
 arrays. Every member occurs exactly once and the length equals
@@ -108,10 +108,13 @@ environment with asynchronous elaboration disabled, tracing any
 unexpected dependency to the immediate references that carry it.
 [URMReachable](URMReachable.lean) repeats the checks on import.
 The [log checker](urm-repair-log.py) now requires 35 reports
-and the import check in `--program` mode. A fresh build and axiom log are
-needed to tell whether the change resolves the failure.
-Lean remains **UNVERIFIED** and PDF regeneration is pending
-with the coordinator on bakkie.
+and the import check in `--program` mode. All passed on bakkie
+at `c1b1b1583aa9`. The first error in the older build concerned
+totality of the order on attached codes. The new list comparison
+clears all four reports. The [receipt](../../../VERIFY-197.md)
+also records the wider check through `URMReachable`.
+This result concerns signed sums over numbered histories. The
+identification with graph matching counts is a separate step.
 
 The [finite readout audit](urm-program-audit.py) used two
 root keys for each of 74,529 synthetic integer plans. Exhaustive
