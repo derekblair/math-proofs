@@ -515,7 +515,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_div_gap.c", driver["REPORT"] / "check_div_gaps.py",
                      driver["REPORT"] / "check_div_receipts.py", driver["REPORT"] / "check_probe_slices.py",
                      driver["REPORT"] / "check_probe_replay.py", driver["REPORT"] / "check_probe_resume.py",
-                     driver["REPORT"] / "check_order_tables.py",
+                     driver["REPORT"] / "check_probe_checkpoint.py", driver["REPORT"] / "check_order_tables.py",
                      driver["REPORT"] / "check_final_order.py",
                      driver["REPORT"] / "check_final_probes.py", driver["REPORT"] / "check_final_receipts.py",
                      driver["REPORT"] / "check_zero_prefix.py", driver["REPORT"] / "check_zero_prefix.c",
@@ -2518,6 +2518,26 @@ class ReceiptTests(TestCase):
                 batch(logs, end, first=start)
         with self.assertRaises(AssertionError):
             batch(logs[56:], 8, first=6)
+
+    def test_probe_checkpoint(self):
+        from check_probe_checkpoint import compare_stop, recover, without_final
+        # Test only the reconciliation logic, without a native receipt.
+        xs = [(5, 7), (0, 1), (5, 6), (4, 4)]
+        rows = [(1, 5, "sample-interior", b"one\n", 1),
+                (7, 9, "final-interior", b"two\n", 2)]
+        self.assertEqual(compare_stop(9, xs, rows, 3, [(1, 5)]),
+                         sha256(b"one\ntwo\n").hexdigest())
+        self.assertEqual(list(without_final(rows, {(7, 9)})), rows[:1])
+        for wrong in ({(1, 5)}, {(7, 8)}, {(7, 9), (8, 9)}):
+            with self.assertRaises(AssertionError):
+                list(without_final(rows, wrong))
+        for table, count, pending in [(rows[::-1], 3, []), (rows[:-1], 3, []),
+                                      (rows, 4, []), (rows, 3, [(1, 4)])]:
+            with self.assertRaises(AssertionError):
+                compare_stop(9, xs, table, count, pending)
+        for end, logs in [(7, []), (8, ["stale"]), (9, [])]:
+            with self.assertRaises(AssertionError):
+                recover(None, 8, end, logs)
 
     def test_probe_inverse(self):
         from check_probe_resume import direct, W
