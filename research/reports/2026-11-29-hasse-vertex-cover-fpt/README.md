@@ -1363,6 +1363,19 @@ jobs and their connection to the grid visits.
 
 ### Literal replay budgets
 
+For three labels, the [budget proof](HasseEdgeThree.lean) gives the
+first successful power of two for both machines directly. The
+[retained nodes](HasseEdgeNodes.lean), [shared costs](HasseEdgeShared.lean),
+[controller](HasseEdgeController.lean) and [unit recurrence](HasseEdgeUnit.lean)
+supply the inputs to the [root sum](HasseEdgeReduction.lean). Only
+the grid inspection sum remains symbolic. Each mask visits at most
+one ordinary word and six augmented words, so even charging every
+word its full length and two extra ticks puts the adaptive cost at
+most $2^{2472}$. The paired cost already exceeds $2^{2471}$ without
+those inspections. The [366-module audit](../../../VERIFY-187.md#three-label-threshold)
+covers this argument. The leading-digit claims and larger cases below
+still need the corresponding checks.
+
 In the proposed [uncut replay theorem](HasseEdgeReplay.lean), both
 programs remain live through $2^{k-1}$ transitions. Every budget at
 least $2^k$ returns the [encoded count](HasseEdgeOutputs.lean), the

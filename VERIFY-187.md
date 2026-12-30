@@ -17,7 +17,9 @@ The union covers **92,316,100,786,000,520** with **72,954 gaps**. These
 include 120 later sample interiors and 17 gaps in the final division.
 Probe 37 is next. The [combined audit](#combined-scope-on-bakkie)
 covers 469 modules. The [degree-six computation](#the-last-degree-six-job)
-proves one subtotal of 6,150,368,727 set bits.
+proves one subtotal of 6,150,368,727 set bits. For one edge on
+three labels, the [first sufficient power of two](#three-label-threshold)
+is $2^{2472}$ for both machines.
 
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
@@ -772,16 +774,58 @@ historical reconstruction gave identical combined results.
 
 To reproduce the last division run use `--first 26 --end 27 --jobs 8`.
 Resume at probe 37 with `--first 27 --end 28` and the probe-only
-stream `inc27`. Use the [historical union](#closing-the-first-outside-gap)
-once after the probe update for cumulative coverage. No grouped row
+stream `inc27`. Compare both new streams in `inc28` with an independent
+reconstruction. Add their probe-only counts and hashes to `BASES` in
+`check_probe_resume.py` before running `check_zero_union.py "$work/inc28"
+--checkpoint 28 --historical` once for [cumulative coverage](#closing-the-first-outside-gap). No grouped row
 is counted as an individually checked position.
+
+### Three-label threshold
+
+The [unit calculation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeUnit.lean)
+checks $5688W^2+206049W+839536$ at all four actual pair widths. For
+three labels it supplies the full recursive charge at each of the
+60,555,267 retained points. For four through six labels it supplies
+the unit part. The [controller](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeController.lean)
+costs 4,810, 9,323, 18,074 and 34,024 ticks, respectively.
+The [root sum](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeReduction.lean)
+keeps the two exceptional points explicit. Its general budget theorem
+requires the grid and point equalities in `EdgePrices`.
+
+The [three-label proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeThree.lean)
+discharges both equalities with the actual inspection sum $I$ left
+in the clock. The paired budget is `threeFixed` plus $I$. The adaptive
+budget is eleven larger. Each of 65,536 masks at each of 60,555,268
+points visits at most seven words. A word costs at most $W+3$ at grid
+width parameter $W$, so $I\le18{,}504{,}402{,}695{,}640{,}517{,}705{,}728$.
+Lean proves the paired threshold exceeds $2^{2471}$ and even the
+adaptive threshold is at most $2^{2472}$. This determines the first
+successful power of two for both machines without a sign census or
+a numerical value for $I$.
+
+Use the [degree-six audit commands](#tranche-97-lean-checks) with
+`roots=(HasseEdgeThree)` and driver name `ThreeAudit`. The 366-module
+scope includes `HasseEdgeUnit`. Lean reported 14,576 stored entries,
+14,554 declarations, 9,145 theorem entries, 14,476 replay-eligible
+entries and 78 recursive companions. All 2,928 named reports matched.
+The declaration union contained only `Classical.choice`, `Quot.sound`
+and `propext`. An earlier run rooted at `HasseEdgeUnit` matched 2,892
+reports in 355 modules with the same union. These scopes overlap
+the 469-module audit.
+
+| Three-label audit | SHA-256 |
+| --- | --- |
+| Driver | `75781bf59c3e26260b26bb276f40baec5a5720aad7f6be6604d45582d0d2b7c0` |
+| Lean output | `67a2c330223ca96b5f1923862fd537e749427aecc536802c469457d2365ecd65` |
+| Driver body and ordered inputs | `b5c3fd8383ad92b415091b2ac6f1b409202d2f7763657b962c1b6e79807c052d` |
 
 ### Tranche 97 manuscript
 
 The [source](preprints/hasse-vertex-cover-fpt/paper.tex) and
 [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) report the initial
 word proofs, physical coverage through job 27 with both words and
-restores, and the one-edge subtotal. The complete bit sum remains open.
+restores, the three-label threshold and the one-edge subtotal.
+The complete bit sum remains open.
 Two clean private builds with cached Tectonic 0.17.0, `--only-cached
 --untrusted` and `SOURCE_DATE_EPOCH=1797292800` gave identical four-page
 PDFs. All 14 fonts were embedded. The extracted figures and the rendered
@@ -790,8 +834,8 @@ TeX reported no errors or layout warnings.
 
 | File | SHA-256 |
 | --- | --- |
-| TeX | `f0efb5b749731ec7e18a18495538cbdd4b9c468e120aee6d9f058dbf31541e06` |
-| PDF | `1437cc00c48bb015f84ba659dcd4c7e9b6059d185b877bd16896a942f3ae7ff1` |
+| TeX | `639807f4f82405ab35a275b6de4c2333da52be3ffe7ca241c2a4ef90d2d8a0b3` |
+| PDF | `677db42fe3b1ac690409873cc3658e3839d259d222f65870118b4157dd7b1599` |
 
 ## Tranche 96 empty paired execution
 
