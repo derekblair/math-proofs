@@ -22,6 +22,26 @@ def check():
     assert early == set(BRANCHES) | {(17, 25), (17, 26)}
     assert early.isdisjoint(late)
     assert (early | late) == set(branches(*JOBS[-1])) - {(17, 24)}
+    # The split with the two score-76 minima retains all earlier cases,
+    # including ties at larger scores on 17 and 20 vertices.
+    high = (FAMILY/'RamseyHigh96.lean').read_text()
+
+    def new_list(name):
+        raw = high.split('def '+name+' : List (ℕ × ℕ) :=', 1)[1].split(']', 1)[0]
+        pairs = [(24-int(d), int(c)) for d, c in re.findall(r'\((\d+),(\d+)\)', raw)]
+        assert len(pairs) == len(set(pairs))
+        return set(pairs)
+
+    first, last = new_list('through76'), new_list('above76')
+    assert first == early | {(18, 32), (19, 38)}
+    assert last == late - first == {(18, 33), (18, 34), (19, 39), (19, 40)}
+    for d in range(8):
+        for c in range(69):
+            z = 2*c+2*d*d-10*d
+            assert (z >= 78) == (68-c+5*d <= 29+d*d)
+            if z >= 78:
+                assert z+4*(z == 78)+2*(z == 80) == 82+max(0, z-82)
+    print('above 76 after earlier branches', sorted(last))
     scores = []
     for q, c in late:
         d = 24-q

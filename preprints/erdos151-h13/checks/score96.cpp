@@ -4,6 +4,7 @@
 #ifdef NDEBUG
 #error This check requires assertions
 #endif
+#include <algorithm>
 #include <array>
 #include <cassert>
 #include <charconv>
@@ -28,6 +29,8 @@ int main(int argc, char** argv) {
     Table previous{};
     std::map<unsigned, unsigned> choices;
     unsigned total = 0, unique = 0;
+    // The last four branches have the exact balance of RamseyHigh96.
+    unsigned minLow = 25, minSurplus = 1000, maxSurplus = 0;
     for (std::string line; std::getline(std::cin, line); ) {
         Table g;
         const char* pos = line.data();
@@ -42,6 +45,7 @@ int main(int argc, char** argv) {
         previous = g;
         int mass = 0, sum = 0, low = 0, minima = 0;
         unsigned degrees = 0;
+        unsigned n78 = 0, n80 = 0, surplus = 0;
         for (int v=0; v<25; ++v) {
             int d = __builtin_popcount(g[v]), c = 68;
             assert(d <= 7 && !(g[v] >> v & 1));
@@ -52,6 +56,12 @@ int main(int argc, char** argv) {
             }
             int score = 2*c + 2*d*d - 10*d;
             assert(score >= best);
+            if (best >= 78) {
+                assert(68-c + 5*d <= 29 + d*d);
+                n78 += score == 78;
+                n80 += score == 80;
+                if (score > 82) surplus += score-82;
+            }
             if (score == best) {
                 degrees |= 1u << d;
                 ++minima;
@@ -62,6 +72,13 @@ int main(int argc, char** argv) {
         }
         assert(mass == 136 && sum == 2040 && (degrees >> degree & 1));
         assert(low*(82-best) >= 10);
+        if (best >= 78) {
+            assert(4*n78+2*n80 == 10+surplus);
+            assert(n78+n80 >= 3 && (n78 || n80 >= 5));
+            minLow = std::min(minLow, n78+n80);
+            minSurplus = std::min(minSurplus, surplus);
+            maxSurplus = std::max(maxSurplus, surplus);
+        }
         bool tied = degrees != (1u << degree);
         if ((mode == "--ties" && tied) || (mode == "--single-degree" && !tied))
             std::cout << line << '\n';
@@ -75,6 +92,8 @@ int main(int argc, char** argv) {
               << 24-degree << ' ' << edges << ' ' << total << ' ' << best << ' ' << unique << '\n';
     for (auto [mask, count] : choices)
         log << "degree mask " << mask << " tables " << count << '\n';
+    if (best >= 78)
+        log << "minimum low " << minLow << " surplus " << minSurplus << ' ' << maxSurplus << '\n';
     std::cout.flush();
     assert(std::cout && log);
 }
