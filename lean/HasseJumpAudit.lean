@@ -17114,6 +17114,39 @@ end IntrinsicAudit
 #print axioms HasseJump.Clique.Search.Cores.tails_forward
 #check HasseJump.Clique.Search.Cores.tails_exact
 #print axioms HasseJump.Clique.Search.Cores.tails_exact
+#check HasseJump.Clique.Search.Cores.forward_around
+#print axioms HasseJump.Clique.Search.Cores.forward_around
+#check HasseJump.Clique.Search.Cores.Mixed
+#print axioms HasseJump.Clique.Search.Cores.Mixed
+#check HasseJump.Clique.Search.Cores.mixed_case
+#print axioms HasseJump.Clique.Search.Cores.mixed_case
+#check HasseJump.Clique.Search.Cores.mixed_tails
+#print axioms HasseJump.Clique.Search.Cores.mixed_tails
+#check HasseJump.Clique.Search.Cores.mixed_exact
+#print axioms HasseJump.Clique.Search.Cores.mixed_exact
+
+section CoreSearchAudit
+open HasseTreedepth Param HasseJump.Clique.Search
+
+example (M : CostModel) (d : Bool) (e : ℕ) :
+    Exterior.Tapes M d (fun _ => True) id ↔
+      Cores.ApproxOrders d e M (Cores.Reduced (Cores.refined d e Cores.extension)) :=
+  Cores.unrestricted_iff d e Cores.extension (Cores.extension_time M d)
+
+example (M : CostModel) (d : Bool) :
+    Exterior.Tapes M d (Cores.Mixed d 0) id := (Cores.mixed_exact M d 0).1
+
+#eval show IO Unit from do
+  let xs := List.range 5
+  let a := Cores.windows 5 3 xs
+  let b := Cores.windows 5 4 xs
+  unless !a.contains [0,2] && b.contains [0,2] &&
+      (Exterior.intervals 5 [0,2,1,3,4]).all b.contains &&
+      (Cores.windows 0 1 []).contains [] do
+    throw (IO.userError "prefix uncertainty or the empty window")
+  IO.println "core prefix and displacement checks passed"
+
+end CoreSearchAudit
 
 section NumberedIncidenceAudit
 open HasseJump HasseTreedepth Param HasseJump.Frontier.Exact

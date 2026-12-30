@@ -124,4 +124,34 @@ theorem tails_exact (d : Bool) (e : ℕ) (h : Tails p) :
   rw [hit] at pres
   exact ⟨hit,pres⟩
 
+/-- Components can interleave arbitrarily. The promise is on the
+quotient of each component that missed its own quick test. -/
+def Mixed (d : Bool) (e : ℕ) (p : Poset) :=
+  ∀ i < p.code.N, let z := Parts.part p i
+    LocalSupports.ready d z = true ∨ ForwardFamily d e (Profiles.quotient z)
+
+theorem mixed_case {d : Bool} {e : ℕ} (h : Mixed d e p) : ExactCase d e extension p := by
+  refine .inr (.inr (local_sufficient d e extension p ?_))
+  intro i hi miss _
+  rcases h i hi with fast | near
+  · simp only [refined,refineTest,screen,fast,Bool.true_or] at miss
+  · exact .inr ⟨_,(Profiles.width_eq d _).le.trans (Parts.width_part p i d),forward_around near⟩
+
+theorem mixed_tails (d : Bool) (e : ℕ)
+    (h : ∀ i < p.code.N, let z := Parts.part p i
+      LocalSupports.ready d z = true ∨ Tails (Profiles.quotient z)) :
+    (combined d e extension p).1 = width d p := by
+  apply combined_exact d e extension p
+  apply mixed_case
+  exact fun i hi => (h i hi).imp_right fun t => (tails_forward d e t).2
+
+theorem mixed_exact (M : CostModel) (d : Bool) (e : ℕ) :
+    Exterior.Tapes M d (Mixed d e) id ∧ Exterior.Orders M d (Mixed d e) id := by
+  have hit : Exterior.Tapes M d (Mixed d e) id := by
+    refine ⟨combined d e extension,restrict_fast (combined_time d e extension
+      (extension_time M d)) (fun _ _ => trivial),?_⟩
+    exact fun z hz => ⟨_,(combined_exact d e extension z (mixed_case hz)).le,
+      (combined_spec d e extension z).2.2⟩
+  exact ⟨hit,hit.orders⟩
+
 end HasseJump.Clique.Search.Cores

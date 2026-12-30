@@ -110,15 +110,18 @@ def ForwardFamily (d : Bool) (e : ℕ) (p : Poset) :=
     ∃ r, Forward p (Coded.leaves (named t)) r ∧
       2^(r+r) ≤ 2^(width d p * width d p) * (p.code.N+1)^e
 
-theorem forward_case {d : Bool} {e : ℕ} {p : Poset} (h : ForwardFamily d e p) :
-    ExactCase d e extension p := by
+theorem forward_around {d : Bool} {e : ℕ} {p : Poset} (h : ForwardFamily d e p) :
+    Around d e extension p (width d p) := by
   obtain ⟨t,pres,r,fwd,le⟩ := h
   have low := (Probe.Table.improved_bounds d p).1
-  refine .inr (.inl (close_around d e extension p
-    ⟨extension_perm p,t,pres,r,r,forward_shift (Exterior.leaf_perm pres) fwd,?_⟩))
+  refine close_around d e extension p
+    ⟨extension_perm p,t,pres,r,r,forward_shift (Exterior.leaf_perm pres) fwd,?_⟩
   exact (Nat.pow_le_pow_right (by decide : 0 < 2) (min_le_right _ _)).trans
     (le.trans (Nat.mul_le_mul_right _
       (Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul low low))))
+
+theorem forward_case {d : Bool} {e : ℕ} {p : Poset} (h : ForwardFamily d e p) :
+    ExactCase d e extension p := .inr (.inl (forward_around h))
 
 theorem forward_exact (M : CostModel) (d : Bool) (e : ℕ) :
     Exterior.Tapes M d (ForwardFamily d e) id ∧ Exterior.Orders M d (ForwardFamily d e) id := by
