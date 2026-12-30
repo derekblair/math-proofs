@@ -143,9 +143,9 @@ theorem writer_exact (frame : BankFrame w m P s) (data : SampleData h t w D s)
     rcases cases' with rfl|rfl|rfl|rfl|rfl|rfl <;> exact sweep.scratch _ lo hi
   have first := (scalars_exact frame data high cp hm i left j hw k u v c e xs ys).1
   have next : store[work 41 ↦ word ++ store (work 41)] = place cell p q c e (word ++ xs) ys := by
-    funext b
-    by_cases hit : b = work 41
-    · subst b; rfl
+    funext reg
+    by_cases hit : reg = work 41
+    · subst reg; rfl
     simp [store,place,Function.update_apply,hit]
   have second := (scalars_exact frame data high cp hm i left j hw k u v c e (word ++ xs) ys).2
   change Runs _ (place cell p q c e (word ++ xs) ys)
@@ -163,11 +163,11 @@ theorem writer_exact (frame : BankFrame w m P s) (data : SampleData h t w D s)
     (enc (w+1) (extendTable B v u) ++ ys)) _
   rw [extendTable_val,extendTable_val,eq,reverseVisits,dite_eq_left (And.intro ha hb)]
   refine run.congr ?_ rfl
-  funext b
-  by_cases h₁ : b = work 41
-  · subst b; rfl
-  by_cases h₂ : b = work 42
-  · subst b; rfl
+  funext reg
+  by_cases h₁ : reg = work 41
+  · subst reg; rfl
+  by_cases h₂ : reg = work 42
+  · subst reg; rfl
   simp [store,place,Function.update_apply,h₁,h₂]
 
 end HasseCounting.Stack.SampleSweep.SystemTables

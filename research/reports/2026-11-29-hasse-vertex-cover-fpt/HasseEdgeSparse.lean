@@ -62,7 +62,8 @@ theorem value_component (z : ℤ) (A : Fin n → Sparse n) (j : Fin n) (xs : Spa
   | nil => rfl
   | cons x xs ih =>
     obtain ⟨i,p⟩ := x
-    rw [component, value_plus, value_times, ih, combine, entry_addRow] <;> rfl
+    rw [component, value_plus, value_times, ih, combine, entry_addRow]
+    rfl
 
 def table (z : ℤ) (A : Fin n → Sparse n) : Matrix (Fin n) (Fin n) ℤ :=
   Matrix.of fun i j => entry z (A i) j

@@ -109,7 +109,8 @@ theorem exact_run (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤ B
   have hw : bitBudget R B n + n ≤ w := (Nat.le_add_right _ _).trans room.room
   let start := filled v m (inactiveD D) (subTarget (⇑p)) w ((M+1)^r)
   have top : start (work 20) = enc (w+1) (↑(l+1:ℕ)) ++ s (work 20) := by
-    rw [← hp] <;> rfl
+    rw [← hp]
+    rfl
   have small : (l:ℤ) < 2^w := by
     have e := (layout.range (active (Alphabet r))).2
     omega
@@ -181,12 +182,12 @@ theorem pairedFinish_exact (I : Input) (j : ℕ) (hj : j < Loop.rounds I)
     rw [show (Points.order I j).length = h from Points.pick_length I j]
     omega
   have layout := reach.layout (by
-    intro d A k q v start
-    cases start
+    intro d A k q v seed
+    cases seed
     exact rootBankFrame I j t rest out)
   have free := reach.free (by
-    intro d A k q v start
-    cases start
+    intro d A k q v seed
+    cases seed
     exact ⟨rfl,rfl,rfl,rfl,rfl⟩)
   have data := sampleData_of_reach I j t rest out reach
   obtain ⟨p,rfl,ready⟩ := sampleFrameReady I j t ht rest out reach

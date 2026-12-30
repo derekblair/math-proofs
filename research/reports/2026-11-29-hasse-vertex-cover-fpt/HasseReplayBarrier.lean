@@ -77,6 +77,7 @@ theorem proper_callFloor (I : Input) (pos : 0 < (Exec.core I).length)
     rw [input_length]
     have := Nat.mul_le_mul three three
     omega
+  set_option exponentiation.threshold 3000 in
   exact callFloor_bits I 2 14 two
     ((show 2^14 ≤ (13 : ℕ)^4 by decide).trans (Nat.pow_le_pow_left len 4))
 

@@ -52,7 +52,7 @@ theorem Continues.cut (d : Cut) (good : Valid I d)
   obtain ⟨v, store, eq⟩ := Replay.follow tr cells h 0
   rw [Nat.zero_add, Replay.run] at eq
   simp only [replay, eq, Bool.and_eq_true, atCall_iff]
-  refine ⟨⟨⟨⟨rfl, rfl⟩, good⟩, store⟩, ok _ ?_⟩
+  refine ⟨⟨⟨⟨True.intro, rfl⟩, good⟩, store⟩, ok _ ?_⟩
   rw [Replay.store_write, store, afterCall]
 
 /-- Record both the order of successful trials and the mathematical
