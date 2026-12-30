@@ -48,8 +48,8 @@ theorem fold_spec (v : Fin n → ℕ) (hd : heads k n ≤ l)
     refine ⟨e.trans f,t,c.trans ?_⟩
     change u.2.1+(bits n+2*w)+xs.length*(bits n+2*w) =
       u.2.1+(x :: xs).length*(bits n+2*w)
-    rw [List.length_cons,Nat.succ_mul]
-    omega
+    rw [List.length_cons,Nat.succ_mul xs.length]
+    ac_rfl
 
 def scatter (k l w : ℕ) (v : Fin n → ℕ) (a : Bank) :=
   let t := seed l (MomentScatter.zero n w).1 a

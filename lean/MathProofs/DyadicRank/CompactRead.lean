@@ -29,7 +29,9 @@ theorem reader_eq (a : Pool m c) (i w : ℕ) :
   simp only [Pool.reader,Pool.read,readCost,Pool.len,Slab.load,tally_eq,fetch_probes]
   by_cases hi : i < m
   · simp only [hi, ↓reduceIte, true_and]
-    split <;> rfl
+    split
+    next hw => erw [ite_eq_left hw]
+    next hw => erw [ite_eq_right hw]
   · simp [hi]
 
 def Pool.retire (a : Pool m c) (i : ℕ) : (Bool × Pool m c) × ℕ :=
