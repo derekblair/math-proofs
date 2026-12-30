@@ -5,7 +5,7 @@ They are organized in a single library grouped by mathematical discipline (`Math
 
 See the [Comparator README](ComparatorChallenges/README.md) for more information about how to verify exported theorem statements against trusted challenge files, [`docs/`](docs/) for per-family formalization scope documents, and [`formalization.yaml`](formalization.yaml) for the machine-readable catalogue.
 
-For PR #182 the [dyadic rank proof map](docs/dyadic-rank.md) covers Sections 1–502. The [bakkie build](../VERIFY-182.md#tranche-102-on-bakkie) checks all 1,833 family modules, the umbrella, the signed caller and the axiom audit. The packed scan reloads its transform only at pivots and reconstructs the ordered strips across screened primes. The unrestricted bit-time bound from raw lists remains open.
+For PR #182 the [dyadic rank proof map](docs/dyadic-rank.md) covers Sections 1–512. [StoredIndex.run_spec](MathProofs/DyadicRank/StoredIndexDelivery.lean) connects packed modular cut factors to signed role queries from raw lists. It stores membership tries once and rereads their roots at each prime. The [verification record](../VERIFY-182.md#tranche-103-on-bakkie) distinguishes the new build from the full family audit. Program emission, temporary storage and other physical costs leave unrestricted bit time open.
 
 ## Building the Lean library
 
