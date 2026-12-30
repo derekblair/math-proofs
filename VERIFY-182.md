@@ -2314,6 +2314,14 @@ active=5623 batches=2123 carries=226 charge=33597617 comparisons=22013 cursor_co
 
 Output SHA-256 including the trailing newline is `570f092aaf9c9c4eb34be3fabbc8f38340ade0f9b54b1e0f0e7f93b61705c539`.
 
+For Section 502 run `python3 -B check_cut_bank_rounds.py`. This test compares the addressed head packets to the local stream before using them in the packed scan. It shares the routed tables and dirty banks across 3, 5 and 7. On each host and prime the postorder traversal reconstructs every ordered pair of distinct vertices exactly once. It also compares the ordered strips to the field implementation. Both root directions of the fixed eight-vertex example have the four-by-four off-diagonal matrix. Their ranks are three at 3 and four at 5 and 7. The other 28 inputs include repeated, shuffled rows, empty shores and randomly permuted orders through eleven vertices. The host check compares values. The price checks apply to the components.
+
+```text
+batches=2760 drops=2 empty=465 entries=2496 hosts=29 misses=1309 packets=3081 panels=834 pivots=1772 rounds=87
+```
+
+Here `empty` counts rank-zero panels. Output SHA-256 is `f71fda50eed54e4170aebbc71e5988372180d0b97d67c39259d0dc7196d26ba7`.
+
 ### Tranche 101 checks
 
 On 2026-12-28 on nibbles both new models passed under Python 3.12.3 with assertions enabled. Run from `preprints/dyadic-rank` at `e8cd1f31f2` or a successor with unchanged checks. The hashes cover the combined standard output and error of each successful run with no wrapper text.

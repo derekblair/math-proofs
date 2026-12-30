@@ -97,6 +97,7 @@ class Coupled(Banks):
         self.stats.update(batches=1, empty=d == 0, pivots=t, misses=a-t,
                           tests=tests, skipped=d*a-tests, charge=measured,
                           reserve=fee*(depth(n)+rate))
+        return tape
 
     def check_image(self, rows, steps):
         d, b, q = len(rows), self.word.b, self.word.q
