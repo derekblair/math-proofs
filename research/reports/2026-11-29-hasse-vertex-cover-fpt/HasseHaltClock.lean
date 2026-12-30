@@ -16,6 +16,7 @@ def interpolationTicks (I : Input) (j : ℕ) :=
 theorem interpolation_clock (I : Input) :
     Clock I (fun d => interpolationTicks I d.index) := by
   intro d valid
+  dsimp only
   by_cases pos : 0 < (Exec.core I).length
   · rw [interpolationTicks, ite_eq_left pos]
     change Runs pairedInterpolation (before I d) (afterCall I d)

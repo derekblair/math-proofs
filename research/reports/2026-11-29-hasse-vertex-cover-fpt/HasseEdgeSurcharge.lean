@@ -87,8 +87,9 @@ theorem edge_level_price (w t q : ℕ) :
   have cells : arithmeticCells w 2 t (fun _ : Fin 6 => 1) (fun _ : Alphabet 2 => 1) =
       fun i u j k => edgeCells w i u j k + edgeRate j * (if edgeDet t < 0 then w+2 else 0) := by
     funext i u j k
-    simp only [arithmeticCells, cramerTicks, edgeCells, edgeRate, edgeDet, mul_ite,
-      Nat.mul_zero, Nat.add_assoc]
+    unfold edgeDet
+    by_cases neg : baseDet 2 2 t (fun _ : Fin 6 => 1) (by decide) < 0 <;>
+      simp [arithmeticCells, cramerTicks, edgeCells, edgeRate, neg, Nat.add_assoc]
   rw [cells, Clock.level_add, edge_slot_counts.2.2, mul_ite, Nat.mul_zero]
 
 end Segment

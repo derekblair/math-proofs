@@ -35,7 +35,9 @@ theorem bypass_prices (I : Input)
     (h := (Exec.core I).length) (n := I.n) (yes := unitCoefficient) (no := pairedInterpolation)
     rfl rfl rfl rfl (by rw [ite_eq_left f]; exact one)
   rw [f, min_self] at branch
-  exact (Runs.no (p := unitCoefficient) test branch).congr rfl (by unfold fullCost shortcutCost; omega)
+  exact (Runs.no (p := unitCoefficient) test branch).congr rfl (by
+    dsimp only [fullCost, shortcutCost]
+    omega)
 
 def adaptiveTicks (I : Input) :=
   if 0 < (Exec.core I).length ∧ (Exec.core I).length < I.n then

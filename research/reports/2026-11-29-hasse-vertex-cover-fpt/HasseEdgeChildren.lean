@@ -47,7 +47,8 @@ theorem arithmetic_small (h w t M r : ℕ) (m : Fin M → ℕ)
       have level : (p (active (Alphabet r))).toNat - 1 = 0 := by
         have := small (active (Alphabet r))
         omega
-      rw [arithmeticPrice, level, arithmetic_zero] <;> rfl
+      rw [arithmeticPrice, level, arithmetic_zero]
+      rfl
     have same := positive_add w (pricedVisit (arithmeticPrice h w t) M w r)
       (pricedVisit (unitPrice h w) M w r) m (subTarget p) (unitPrice h w M r m p) 0 low ih
     simp only [Nat.add_zero] at same
@@ -63,6 +64,6 @@ theorem visit_positive (price : FramePrice) (w : ℕ) (m : Fin M → ℕ)
   have same : coordinate true w (p (active (Alphabet r))) = coordinate true w 1 := by
     simp [coordinate, nextTicks, activeTicks, not_lt.mpr pos.le]
   simp only [pricedVisit, same, ite_eq_right (not_lt.mpr pos.le), ite_eq_right pos.ne',
-    ite_eq_left (rfl : true = true)]
+    ite_true]
 
 end HasseCounting.Stack.SampleSweep.Clock

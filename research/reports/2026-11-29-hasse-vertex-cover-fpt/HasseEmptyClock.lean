@@ -48,7 +48,7 @@ theorem empty_points (I : Input) (d : Cut) (h : (Exec.core I).length = 0)
       rw [solveLog, List.map_cons]
       exact congrArg₂ List.cons (empty_point I d h valid t (mem t List.mem_cons_self) ts out)
         (ih _ (fun u hu => mem u (List.mem_cons_of_mem _ hu)))
-  exact aux _ [] (fun _ ht => List.mem_reverse.mp ht)
+  exact aux _ List.nil (fun _ ht => List.mem_reverse.mp ht)
 
 def emptyInterpolationTicks (I : Input) :=
   let h := (Exec.core I).length
