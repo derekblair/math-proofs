@@ -33,6 +33,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableOrder URMTableRun URMPostorderRead URMPostorderTape \
         URMPostorderRecords URMPostorderPeak URMPostorderSchedule URMPostorderScratch URMPostorderFiles \
         URMPostorderGates URMPostorderValues URMPostorderBank URMPostorderMux \
+        URMPostorderRadix URMPostorderBook \
         URMPostorderExpand URMPostorderIssue URMPostorderCollect URMPostorderProbe \
         URMPostorderMachine URMPostorderBound URMPostorderTemplates URMPostorderDispatch \
         URMPostorderLayout URMPostorderSolver URMPostorderEnvelope URMPostorderAdvice \
