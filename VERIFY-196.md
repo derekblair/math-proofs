@@ -1,6 +1,6 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**Tranche 84 · PARTIAL.** The [bakkie run](#tranche-84-checks) cleared all 15 modules affected by the earlier snapshot and compiled the 1,145-module library. The focused audit and kernel replay passed. The joint sweep passed. Full audit and remaining kernel checks are pending. See [new results and open problems](#tranche-84). The PDF update is pending.
+**Tranche 84 · PARTIAL.** The [fresh bakkie build](#tranche-84-checks) cleared all 15 modules from the failed snapshot and compiled all 1,145 local library modules. The focused, full and joint strict audits passed. Only the focused kernel replay is confirmed at this checkpoint. Full and joint kernel replays and the PDF update are pending. See [new results and open problems](#tranche-84).
 
 **PARTIAL, tranche 83. UNVERIFIED.** [Tranche 83](#tranche-83) charges the machine reduction to height-two decisions, removes deletion advice from the counting problems and extends exact palette search on residual profiles. [All 126 mathematical scripts and both offline preflights passed](#tranche-83-checks). The 38 earlier errors still need a fresh build. The [TeX](preprints/hasse-jump-treewidth/paper.tex) includes tranche 83. The [PDF](preprints/hasse-jump-treewidth/paper.pdf) remains at tranche 42.
 
@@ -4289,3 +4289,17 @@ The four output lines have SHA-256 `8d9eed6092db6b5e289d1bd4a3e2bd61e96b9f54a78c
 **Audit repairs.** The first full run reported six instance errors and was interrupted while interpreting the pentagon. The new check proves the same seven-vertex quotient obstruction by specializing `Pentagon.cyclic` in the kernel. The executable checks still test peeling, representative count, order and spread. The store and weighted examples use larger local instance-search bounds and the scoped sparse equality procedure. Both audits of the pair projection check the resulting dimension and access the projected matrix by its numbered coordinates. The joint divisibility reduction example is a noncomputable witness. These changes do not permit extra axioms or disable warning checks.
 
 **Finite checks.** The two [new replays](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-84-replays) ran with assertions enabled under Python 3.14.10 and `-B`. All 4,474 labelled orders through five owners gave matching words. The seven-owner case attained the factor two. Of 1,079,580 numerical cap trials, 72,715 missed the cap outside the sufficient condition. The preceding 126-script regression is recorded under [tranche 83](#tranche-83-checks).
+
+**Full evaluation.** A second run was interrupted in the component tests after repeated reconstruction of the same order matrices. The test helpers share the component and representative lists between lookups. Eight definitional equalities proved by `rfl` cover the helper functions and the tested outputs. The cut, grid, sweep and probe examples then passed in isolation and in the strict full run. All 108 executable full-audit tests remain in place.
+
+**Results on the Lean sources at `a9ba5fdb2ea760823e2f8ed41d0b034159583eda`.** The library closure was completed at `c39e1c14b` and the pinned joint sources at `246e453d7`. Builds also include edits checked before committing them. The final manifest compared all 1,207 source files byte for byte with Git at the final Lean commit or the pinned companion. For every library and joint proof object it matched the source and ordered dependency digest to its successful trust-zero compilation record. Both offline preflights passed, including the 25 paired queries for the snapshot failures. The static guard reported no forbidden markers, including `sorry`, `admit` and `native_decide`.
+
+| Audit root | Project imports | Declarations scanned | Explicit axiom reports | Examples | IO checks | Strict build | Fresh kernel replay |
+|---|---:|---:|---:|---:|---:|---|---|
+| [HasseJumpSolutionAudit](lean/HasseJumpSolutionAudit.lean) | 312 | 11,804 | 1,010 | 53 | 14 | pass | pass |
+| [HasseJumpAudit](lean/HasseJumpAudit.lean) | 1,145 | 25,436 | 6,927 | 381 | 108 | pass | pending |
+| [JumpStarAudit](research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) | 276 | 10,925 | 442 | 36 | 10 | pass | pending |
+
+Each audit also ran one declaration sweep. Counts overlap across roots. The full sweep found 18,072 theorems. The only axiom dependencies were `propext`, `Classical.choice` and `Quot.sound`. No project axiom was admitted. The full and joint fresh kernel checks remain pending at this checkpoint.
+
+**Local evidence.** The bakkie directory `/home/derekblair/projects/math/scratch/math-formalize84-196.mjxVubPA` holds the build records. The source manifest has SHA-256 `aa7866098cbd8959dec072071b918f8b3140214881c32c1f9c31ca7283e43054` and the successful full audit log `HasseJumpAudit.3.log` has SHA-256 `41c40112bd632229003514029a27294ade4c015e1e29baac57f8154cea65cd95`.
