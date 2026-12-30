@@ -3,6 +3,8 @@
 The supplier specifies the register names, layer shapes and recursive
 formulas. Only the consumer uses the token interface. Count installation,
 lookup, cursor and tag charges separately from the resulting instructions.
+Each grid reuses one map bank. The line totals include the joins and the
+first input reserve. They exclude the shore and dot tables around a grid.
 """
 from collections import Counter
 from functools import cache
@@ -12,7 +14,7 @@ from random import Random
 
 from check_bias_readback import adc
 from check_cut_file import File, port
-from check_cut_layers import Layers, cells, count, direct, leaf, levels, moments, times, total
+from check_cut_layers import Layers, cells, count, direct, grid_price, leaf, levels, moments, times, total
 from check_cut_number import Layout
 from check_cut_records import dirty
 from check_tiled import coefficients
@@ -57,11 +59,72 @@ def index(key):
     return base+i
 
 
-def install(u, shapes, names, rng, stats):
+class GridPass:
+    """Reserve a single dirty window and compose the paid table passes."""
+    def __init__(self, tape, shapes):
+        (d, z), (inner, e) = shapes
+        assert z == inner
+        h, cols, m = count(z, d), count(e, d), levels(d)
+        batch = h*cols
+        cost = 2*batch*16**m+d*z*cols+z*e+d*e*(1+3*h)
+        for i in reversed(range(m)):
+            cost += batch*16**i*(tape.mix_fee(tape.pre)+tape.mix_fee(tape.post))
+            batch *= 48
+        self.cost, self.passes = cost+5*batch, 2*m+3
+        self.inputs = self.width = d*z+z*e
+        self.capacity = max(self.inputs, self.cost)
+        assert self.capacity <= max(self.inputs, 10*grid_price(tape.b, d, z, e)+d*e)
+        u = tape.layout
+        self.w = (u.k+1).bit_length()
+        self.j = tape.rng.randrange(1, 6)
+        self.end = self.j+self.capacity*u.a
+        self.data = dirty(tape.rng, self.end+9)
+        self.guards = self.data[:self.j], self.data[self.end:]
+        unit = port(self.end.bit_length(), self.capacity, u.a)
+        self.rate = unit+(u.address+u.a+1)+(2*u.a+1+u.index)+self.w+6
+        self.start = self.next = tape.next
+        self.base = None
+        self.layers = self.paid = self.connections = self.link_fee = 0
+        self.map_slots = 0
+
+    def connect(self, i):
+        offset, fee = adc(self.w, self.base, i)
+        assert i < self.width and self.base <= offset < self.next
+        self.connections += 1
+        self.link_fee += fee
+        return offset
+
+    def check(self, tape, image, s, width, exact, paid, bound, last):
+        d, R = self.width, self.rate
+        assert image.data is self.data and image.size == d <= self.capacity
+        assert (self.data[:self.j], self.data[self.end:]) == self.guards
+        assert s == self.next and s+width <= tape.next == s+exact
+        self.map_slots += d
+        assert self.connections == self.map_slots-self.inputs
+        # Reserve an addition on every input, including the supplied first map.
+        assert bound+d*self.w <= (d+exact+1)*R
+        fee = paid+d*self.w
+        assert fee+width*R <= (d+2*exact+1)*R
+        self.paid += fee
+        self.layers += 1
+        self.base, self.next, self.width = s, tape.next, width
+        # The preceding output credit cancels the current input allowance.
+        allowance = (self.inputs+2*(self.next-self.start)+self.layers)*R
+        assert self.paid+width*R <= allowance
+        if last:
+            assert self.layers == self.passes and self.next-self.start == self.cost
+            assert self.link_fee == self.w*self.connections
+            tape.stats.update(shared_bits=self.end-self.j, shared_passes=self.layers,
+                              connections=self.connections, link_fee=self.link_fee,
+                              line_paid=self.paid, credit=width*R, line_bound=allowance)
+
+
+def install(u, shapes, names, rng, stats, line):
     """Supply all map entries, including unused slots and aliases."""
-    j = rng.randrange(6)
+    j = line.j if line else rng.randrange(6)
     end = j+len(names)*u.a
-    data = dirty(rng, end+9)
+    data = line.data if line else dirty(rng, end+9)
+    assert not line or end <= line.end
     old = data[:]
     image = File(data, j, end.bit_length(), len(names), u.a)
     keys, cost = [], 0
@@ -72,7 +135,8 @@ def install(u, shapes, names, rng, stats):
             i = index(key)
             assert i == len(keys)
             keys.append(key)
-            label, fee = u.label(u.names[names[i]])
+            target = u.s+line.connect(i) if line and line.base is not None else names[i]
+            label, fee = u.label(u.names[target])
             image.put(i, label)
             cost += fee
         assert len(keys) == base+prod(shape)
@@ -152,6 +216,7 @@ class Stream(Layers):
         self.layout = Layout(n, p, self.next+len(ref.ops)-1)
         self.inputs = self.current = list(names)
         self.sums, self.shapes = [], iter(shapes)
+        self.line = None
 
     def table(self, formulas, width, exact):
         name, shapes = next(self.shapes)
@@ -160,7 +225,10 @@ class Stream(Layers):
         s, u = self.next, self.layout
         assert 0 <= s == self.base+start-u.s and s+exact <= u.k+1
         assert all(0 <= i < u.s+s for i in names)
-        image, keys, setup = install(u, shapes, names, self.rng, self.stats)
+        if name == 'pad':
+            assert self.line is None
+            self.line = GridPass(self, shapes)
+        image, keys, setup = install(u, shapes, names, self.rng, self.stats, self.line)
         old, cost = image.data[:], image.price()
         x, tags, moves, back = consume(self, tokens(formulas, keys), u, image, s)
         assert x == s+width <= u.k+1 and start+exact == len(self.ops)
@@ -178,6 +246,10 @@ class Stream(Layers):
         paid = setup+tags+moves+lookup+fee
         bound = setup+3*(2*exact+1)+exact*w+exact//2*rate+w
         assert paid <= bound
+        if self.line:
+            self.line.check(self, image, s, width, exact, paid, bound, name == 'sum')
+            if name == 'sum':
+                self.line = None
         self.stats.update(layers=1, gates=exact, rows=width, empty=not width, copies=copies,
                           joins=joins, lookup_fee=lookup, cursor=moves, tags=tags,
                           advance=fee, paid=paid, bound=bound, one_past=x == u.k+1,
@@ -192,7 +264,7 @@ class Stream(Layers):
         return range(width)
 
     def compare(self, ref, out):
-        assert next(self.shapes, None) is None and out == self.current
+        assert self.line is None and next(self.shapes, None) is None and out == self.current
         assert self.ops == ref.ops and self.dst == ref.dst and self.src == ref.src
         assert self.ends == ref.ends and self.next == self.layout.k+1
 
