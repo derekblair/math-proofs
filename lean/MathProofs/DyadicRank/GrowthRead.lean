@@ -46,7 +46,7 @@ theorem read_eq (N : Input n) (hp : p ≠ 0) (x : Fin n) {S : Type}
   let v := Neighbor.bounds (Forward.source N p).1.dir x
   let ys := (Neighbor.keep (Forward.mirror N x)).reverse
   have hs : Neighbor.Stores (Forward.source N p).1.data v ys := ha.rows x
-  rw [Neighbor.read_spec ha,Neighbor.keys_keep,read]
+  rw [Neighbor.read_spec ha,Neighbor.keys_keep,Neighbor.read]
   have hd : (view (source N p)).dir = (Forward.source N p).1.dir := h.dir
   rw [hd]
   refine (Neighbor.ascend_spec (fun j => (source N p).block.data[j]?)

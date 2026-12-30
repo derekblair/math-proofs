@@ -32,7 +32,7 @@ theorem clear_read (b : Key n → Bool) (as : List (Key n)) (a : Key n) :
     by_cases h : a = x
     · subst x
       simp [clear]
-    · simp [clear,Function.update_of_ne h,ih,h]
+    · simp [clear,ih,h]
 
 theorem scan_spec (D : Book n) (vs : List (Fin n)) :
     let b := scan D vs
@@ -63,7 +63,7 @@ theorem scan_spec (D : Book n) (vs : List (Fin n)) :
         by_cases ha : a = D.key x
         · subst a
           simp
-        · simp [Function.update_of_ne ha,hm,ha]
+        · simp [hm,ha]
       · ext a
         simp only [List.toFinset_cons,he,image_insert,mem_insert]
         exact or_left_comm
@@ -73,7 +73,6 @@ theorem scan_reset (D : Book n) (vs : List (Fin n)) :
     clear b.marked b.items = fun _ => false := by
   obtain ⟨_,hm,_⟩ := scan_spec D vs
   funext a
-  change clear (scan D vs).marked (scan D vs).items a = false
   cases he : clear (scan D vs).marked (scan D vs).items a with
   | false => rfl
   | true =>

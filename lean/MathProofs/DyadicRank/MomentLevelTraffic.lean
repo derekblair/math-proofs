@@ -57,7 +57,7 @@ theorem row_kept (o : Order (Fin n)) (x : Fin n) (ys : List (Fin n)) :
     have he (j : ℕ) :
         ((y::ys).filter fun t => keeps o x t j).length =
           (ys.filter fun t => keeps o x t j).length + (if keeps o x y j then 1 else 0) := by
-      cases h : keeps o x y j <;> simp [List.filter_cons,h]
+      cases h : keeps o x y j <;> simp [h]
     simp only [he,sum_add_distrib,List.length_cons]
     exact Nat.add_le_add ih (at_most_once o x y)
 

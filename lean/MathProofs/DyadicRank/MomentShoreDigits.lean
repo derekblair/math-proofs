@@ -27,7 +27,7 @@ theorem per_row (o : Order (Fin n)) (k : ℕ) (hq : 2^r ≤ q) :
     unfold step fan
     gcongr
   exact (Nat.mul_le_mul (tree_rows o) (Nat.pow_le_pow_left
-    (Nat.mul_le_mul hs (Nat.succ_le_succ hd)) k)).trans_eq (by unfold multiplier; ring)
+    (Nat.mul_le_mul hs (Nat.succ_le_succ hd)) k)).trans_eq (by simp only [multiplier,Nat.succ_eq_add_one]; ring)
 
 theorem count_digits {L g : ℕ} (h : L ≤ (n+1)*g) :
     bits L ≤ bits n + 1 + bits g :=

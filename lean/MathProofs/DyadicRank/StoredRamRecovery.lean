@@ -45,7 +45,7 @@ theorem profile_spec (σ : PrimeTable.Screening) (o : Order (Fin n)) (hn : ∀ x
   have hf (q : ℕ) (hq : q ∈ (σ.run D (requests B)).1) (hp : q.Prime) :
       Joint.Good (fun _ => True) (feed b M P w) (fun j => entry N w j.1 j.2)
         (opening b P) (conversion b M+readCost b P) ⟨q,hp⟩ := by
-    letI : Fact q.Prime := ⟨hp⟩
+    let : Fact q.Prime := ⟨hp⟩
     exact good (o := o) hn w hw ⟨q,hp⟩ (hg q hq) (hb q hq)
       (StoredDag.implements (o := o) hn (hg q hq) 0 p) (simple_sites N p)
   have h := Joint.run_spec (ok := fun _ : Unit => True) (w := ()) (f := feed b M P w)

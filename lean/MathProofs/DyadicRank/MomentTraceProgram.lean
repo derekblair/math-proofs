@@ -22,7 +22,7 @@ theorem per_row (o : Order (Fin n)) (k q : ℕ) :
   refine (Nat.mul_le_mul_right ((q+q+1)^degree k) (Nat.mul_le_mul
     (MomentShore.tree_rows o)
     (Nat.pow_le_pow_left (Nat.mul_le_mul_left (scale k) (Nat.succ_le_succ hd)) k))).trans_eq ?_
-  unfold multiplier
+  simp only [multiplier,Nat.succ_eq_add_one]
   ring
 
 theorem program_size (o : Order (Fin n)) (N : Route.Input n) (p : ℕ)

@@ -44,7 +44,10 @@ theorem step_spec (fixed stride : ℕ) (s : Run n L) (x : Fin n)
     exact ⟨hs,empty_fold fixed stride x (List.finRange n) s.sink.out,rfl,rfl,rfl⟩
   obtain ⟨hr,hv,hm⟩ := gather_spec (prepare N).1 x (events_spec N x).1 (hs hp)
   obtain ⟨hb,ho⟩ := release_spec p fixed stride x hr (group_indexed x _).1 s.sink.out
-  simp only [step,host,batch,stage_eq,candidates,payload,ite_eq_right hp,collect_eq (ha hp)]
+  simp only [step,host,batch,stage_eq,candidates,ite_eq_right hp,collect_eq (ha hp)]
+  have he : payload p (group x (events (prepare N).1 x)) = images (group x (events (prepare N).1 x)) := by
+    funext y; simp [payload,hp]
+  rw [he]
   exact ⟨fun _ => hb,ho,congrArg (s.visits + ·) hv,congrArg (s.pushes + ·) hm,
     congrArg (s.touches + ·) hr.live_size⟩
 

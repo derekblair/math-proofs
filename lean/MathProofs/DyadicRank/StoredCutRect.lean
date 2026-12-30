@@ -29,7 +29,7 @@ theorem assemble (zs : List (Fin n → Scalar I K))
       · exact ⟨hw,hp⟩
       exact ha u hu
     · intro x hx y hy
-      change entry w x y * point a x y = walk N univ z x y * _
+      change entry w x y * point a x y = walk N univ z x y * (zs.map fun f => walk N univ f x y).prod
       rw [he x hx y hy,hf x hx y hy]
 
 theorem orient (hj : Disjoint s t) (u v : Fin n → Scalar I K)
