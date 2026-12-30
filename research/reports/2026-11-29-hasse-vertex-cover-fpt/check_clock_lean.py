@@ -1,7 +1,9 @@
 """Scope the combined Lean audit to one or more report modules.
 
 Use the same module names with --order, --driver and --check LOG. Build
-the listed imports from source and compile the driver separately. LOG
+the listed imports from source and compile the driver separately. The
+independent stage is a prefix of the complete order, so one build can
+check both stages without compiling any report module twice. LOG
 must contain the driver's Lean output alone. This script never runs Lean.
 """
 from argparse import ArgumentParser
@@ -75,11 +77,39 @@ class Scope:
         DRIVER["check_audit"](output, self.names, {p.stem for p in self.files})
 
 
-def scope(roots):
-    if not roots or len(set(roots)) != len(roots):
+def stage_roots(paths, graph, stage):
+    """Recover a closed prefix of the serial queue, including isolated roots."""
+    if stage not in ("independent", "complete"):
+        raise ValueError(f"unknown stage {stage}")
+    owners, imported = set(), set()
+    deferred = set()
+    for path in paths:
+        name = path.stem
+        if name in owners or name in deferred or any(
+                dep not in owners and dep not in deferred for dep in graph[name]):
+            raise ValueError(f"invalid build order at {name}")
+        if stage == "independent" and (name.startswith("HasseEdgeProof")
+                                       or not deferred.isdisjoint(graph[name])):
+            deferred.add(name)
+            continue
+        if deferred:
+            raise ValueError(f"invalid build order at {name}")
+        owners.add(name)
+        imported.update(graph[name])
+    if not owners or owners | deferred != graph.keys():
+        raise ValueError(f"incomplete {stage} plan")
+    return sorted(owners - imported)
+
+
+def scope(roots, *, stage=None):
+    if stage is not None and roots:
+        raise ValueError("choose either a stage or explicit roots")
+    if stage is None and (not roots or len(set(roots)) != len(roots)):
         raise ValueError("specify one or more distinct report module names")
     with redirect_stdout(sys.stderr):
         paths, graph, requests = DRIVER["plan"]()
+    if stage is not None:
+        roots = stage_roots(paths, graph, stage)
     if missing := set(roots) - graph.keys():
         raise ValueError(f"unknown report modules {sorted(missing)}")
     owners = DRIVER["dependency_closure"](graph, roots)
@@ -108,14 +138,16 @@ def scope(roots):
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("roots", nargs="+", metavar="MODULE", help="e.g. HasseEdgeSlices")
+    parser.add_argument("--stage", choices=("independent", "complete"),
+                        help="audit before the long bit counts or include the whole queue")
+    parser.add_argument("roots", nargs="*", metavar="MODULE", help="e.g. HasseEdgeSlices")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--order", action="store_true", help="list sources in build order")
     action.add_argument("--driver", action="store_true", help="emit the Lean audit")
     action.add_argument("--check", type=Path, metavar="LOG", help="check the Lean audit output")
     args = parser.parse_args()
     try:
-        audit = scope(args.roots)
+        audit = scope(args.roots, stage=args.stage)
         if args.order:
             print(*audit.files, sep="\n")
         elif args.driver:

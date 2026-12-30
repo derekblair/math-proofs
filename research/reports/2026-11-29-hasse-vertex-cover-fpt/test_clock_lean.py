@@ -1,6 +1,7 @@
 """Python-only checks of the clock audit generator and log parser."""
 from contextlib import redirect_stdout
 from io import StringIO
+from pathlib import Path
 import re
 from unittest import TestCase, main
 from unittest.mock import patch
@@ -34,6 +35,35 @@ class ClockTests(TestCase):
                        "Minor.Tails.positive_bits", "edge_remainder_iff", "edge_tail_exact",
                        "SampleSweep.EmptyPaired.execution"):
             self.assertIn("HasseCounting.Stack."+suffix, audit.names)
+
+    def test_stages(self):
+        paths, graph, requests = self.plan
+        with patch.dict(clock.DRIVER, plan=lambda: self.plan):
+            early = clock.scope([], stage="independent")
+            full = clock.scope([], stage="complete")
+            with self.assertRaises(ValueError):
+                clock.scope(["HasseDifferences"], stage="complete")
+        self.assertEqual(full.files, paths)
+        self.assertEqual(full.names, requests)
+        self.assertEqual(early.files, paths[:len(early.files)])
+        self.assertLess(set(early.names), set(full.names))
+        prefix = {p.stem for p in early.files}
+        self.assertIn("HasseEdgeRange252", prefix)
+        self.assertNotIn("HasseEdgeExact", prefix)
+        for name in graph:
+            deps = clock.DRIVER["dependency_closure"](graph, [name])
+            self.assertEqual(name in prefix, not any(d.startswith("HasseEdgeProof") for d in deps))
+
+    def test_stage_order(self):
+        graph = {"Leaf": [], "Root": ["Leaf"], "Solo": [], "HasseEdgeProof00": ["Root"],
+                 "Total": ["HasseEdgeProof00"]}
+        paths = list(map(Path, graph))
+        roots = clock.stage_roots
+        self.assertEqual(roots(paths, graph, "independent"), ["Root", "Solo"])
+        self.assertEqual(roots(paths, graph, "complete"), ["Solo", "Total"])
+        for bad in (paths[:-1], paths*2, paths[::-1], paths[:2]+paths[3:]+paths[2:3]):
+            with self.assertRaises(ValueError):
+                roots(bad, graph, "independent")
 
     def test_small_root(self):
         audit = self.small
