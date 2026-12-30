@@ -1,6 +1,9 @@
 """Individual bit tests between a probe of each sample division
 and the window at that scan's failed read. All offsets are zero based.
 Run with assertions enabled and the AVX2 executable from check_div_gap.c.
+For an interrupted log, keep the original rows and use --after-prefix
+to write the missing suffix to a separate file. Concatenate the two
+files in order before checking the complete native receipt.
 """
 from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
@@ -95,6 +98,26 @@ def record(key, result):
     return "Division " + " ".join(map(str, (*key, *result)))
 
 
+def after_prefix(items, path):
+    """Check saved cuts and predicted returns, then issue only new work.
+
+    Matching bytes do not prove that earlier native calls ran. Retain
+    the original execution evidence separately. Never print saved rows.
+    """
+    done = 0
+    with path.open("rb") as saved:
+        for line in saved:
+            if done == len(items):
+                raise ValueError("saved prefix exceeds requested intervals")
+            key, _, want = items[done]
+            if line != (record(key, want)+"\n").encode("ascii"):
+                raise ValueError(f"invalid or incomplete saved row {done}")
+            done += 1
+    if not done:
+        raise ValueError("empty saved prefix")
+    return items[done:]
+
+
 def run(exe, item):
     key, data, want = item
     out = subprocess.check_output([exe], input=data, text=True)
@@ -115,6 +138,8 @@ if __name__ == "__main__":
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--later", action="store_true",
                         help="index the 147 later probes in sample order, skipping first probes")
+    parser.add_argument("--after-prefix", type=Path,
+                        help="check a saved log prefix and emit only the remaining rows")
     args = parser.parse_args()
     if args.parts is None:
         args.parts = 56 if args.later else 32
@@ -122,6 +147,8 @@ if __name__ == "__main__":
     assert len(plan) == (147 if args.later else 49)
     assert 0 <= args.first < args.end <= len(plan)
     items = list(slices(plan[args.first:args.end], args.parts))
+    if args.after_prefix is not None:
+        items = after_prefix(items, args.after_prefix)
     with ThreadPoolExecutor(args.jobs) as pool:
         for line in pool.map(lambda item: run(args.exe.resolve(), item), items):
             print(line, flush=True)

@@ -2378,6 +2378,22 @@ class ReceiptTests(TestCase):
             with self.assertRaises(ValueError):
                 check("\n".join(bad), full=True)
 
+    def test_native_prefix(self):
+        from check_div_gaps import after_prefix, record
+        # Synthetic requests and rows test only the restart boundary.
+        items = [((25, i, 3*i, 3*i+3), "request", (3, 2, 793, i)) for i in range(3)]
+        rows = [(record(key, value)+"\n").encode("ascii") for key, _, value in items]
+        with TemporaryDirectory() as tmp:
+            saved = Path(tmp) / "prefix"
+            for n in range(1, 4):
+                saved.write_bytes(b"".join(rows[:n]))
+                self.assertEqual(after_prefix(items, saved), items[n:])
+            for invalid in (b"", rows[0][:-1], rows[0]+rows[0], rows[1], rows[0]+rows[2],
+                            rows[0].replace(b"793", b"794"), b"".join(rows)+rows[0]):
+                saved.write_bytes(invalid)
+                with self.assertRaises(ValueError):
+                    after_prefix(items, saved)
+
     def test_probe_batches(self):
         from check_probe_slices import batches
         check = driver["check_probe_batches"]
