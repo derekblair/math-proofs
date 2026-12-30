@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 30 December 2026 \quad (math-proofs PR \#196, tranche 86)}
+\date{Preprint, 30 December 2026 \quad (math-proofs PR \#196, tranche 87)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -74,7 +74,10 @@ construction with a bounded palette and sufficient conditions for
 attaining the unrestricted minimum. Exact discovery reduces to
 specifying partial membership in certain cuts of one optimum
 on connected orders that survive explicit tests. We give a
-search bound in terms of the number of low-rank cuts.
+search bound in terms of the number of low-rank cuts. A single
+layer of forks suffices for the reduction. On grids with a path
+at one corner, even this layer can require arbitrarily long
+membership traces.
 \end{abstract}
 
 \section{Introduction}
@@ -101,13 +104,14 @@ Section~\ref{sec:note} identifies the structural lemmas checked
 in the original research note.
 
 \paragraph{Verification.}
-The tranche 86 build used Lean 4.35.0 and compiled the full
-1,179-module project closure. Twenty new modules address expression
-discovery in Sections~\ref{sec:trace-cuts}--\ref{sec:trace-reduction}.
-The 205 explicit axiom checks for this addition used only
-\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
-The full audit also checks the project declarations for nonstandard
-axioms. The focused solution audit has 312 imports. The separate
+For tranche 87 we compiled twenty new modules with Lean 4.35.0
+and checked 94 public names in
+Sections~\ref{sec:trace-grid}--\ref{sec:grid-sparse}.
+The full audit covers 26,297 declaration entries across 1,199
+project modules. Its only axioms are \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}. Kernel replay
+from the external imports covered the library and audit,
+including all 282 new theorem entries. The focused solution audit has 312 imports. The separate
 counting audit has 217 local imports, 30 imports from PR~\#194 at
 \texttt{69bc78a14908}, and 29 joint proof modules. Both smaller
 audits and all their project inputs are unchanged from the fresh
@@ -10270,70 +10274,297 @@ tapes. For two diamonds sharing a middle vertex, all 5,040
 numberings pass only in the undirected reading. This distinguishes
 the screens. Failure of pruning alone gives no palette lower bound.
 
-\subsection{Why a fixed number of marked names can fail}
+\subsection{Why a fixed number of marked names can fail (tranche 87)}
 \label{sec:trace-grid}
 
-The following argument is written separately from the Lean proofs.
-For every fixed $e,\ell$ there are arbitrarily large reduced orders
-for Theorem~\ref{thm:trace-reduction} on which \emph{every}
-presentation has a hard support, in both readings. Their maximum
-degree is four and their minimum palettes are bounded in terms of
-$e,\ell$ alone. They illustrate the difference between requiring
-only short hints and being allowed to generate longer ones.
+Write $B_a=2^{K^2}(n+1)^a$ for the allowance at exponent $a$,
+so the cap for identifying hints is $B_e$. The following results
+use the namespace \lean{Cores.Traces.Grid}. The order and its
+size can be chosen simultaneously for both readings.
 
-Put $h=\max(4,e+\ell+2)$ and $m=6h$. Take the $m$ by $m$ square
-grid and attach a path at one corner. Direct all edges from one
-bipartition class to the other. This is the cover graph of a
-height-two order. Vary the length of the path. The graph is
-connected with distinct profiles. Indeed distinct grid vertices
-have at most two common grid neighbours, and distinct corners
-have different neighbours. No path vertex outside the grid has
-two grid neighbours, and the path vertices have distinct rows.
-We have $k\le m^2+3$ by using separate colours for the grid and
-growing the path with a current tip, a new vertex and a retired
-colour. Only singleton colours take part in the joins. Thus $K$
-is bounded independently of $n$ and $B=O((n+1)^e)$.
-
-Any presentation has a subterm containing between one third and
-two thirds of the grid. Start at the root and descend while above
-two thirds, following the larger grid count at a fork. A unary
-node preserves the count and a fork splits it, so the first subterm
-with at most two thirds still contains more than one third.
-Write $S$ for this support. If at least $m/3$ grid rows meet
-both sides, take at least half of these rows, all of one parity. Otherwise
-there must be both a full and an empty row, so every column meets
-both sides and we may take alternate columns. In either case
-there are at least $h$ parallel, pairwise nonconsecutive lines.
-Choose a crossing edge within each line. No endpoint is adjacent
-to an endpoint on another chosen line. These edges give an identity
-submatrix of the crossing matrix, proving $\rho(S)\ge h$ and $k\ge h$.
-
-For any graph and $0\le s\le n-|T|$ we have
+\begin{theorem}[corner paths]\label{thm:grid-obstruction}
+Fix $e,\ell\ge0$, and put
 \[
-       |\mathcal C_j(T,W)|\ \ge\ \binom{n-|T|}{s}
-               \qquad\text{if } |W|+s\le j .
+ h=\max\{4,e+2,\lfloor\ell/2\rfloor+e+1\},\qquad m=6h .
 \]
-Indeed, extend $W$ by any $s$ names outside $T$. The resulting
-side has rank at most its size. In our example take $|T|\le\ell$,
-$W=T\cap S$, $s=e+1$ and $j=\rho(S)$. This gives at least
-$\binom{n-\ell}{e+1}>B$ completions for all sufficiently large $n$.
-Thus $S$ is hard. Also $r\ge k\ge h$ gives $C_{r-1}>B$ by the
-same argument with no marks. All tests that would give a palette
-through three fail. The sole component has $n$ distinct profiles
-and fails the quick tests, so the earlier exhaustive guard would
-require $2^n\le B$, which also fails eventually.
+There are arbitrarily large height-two orders of maximum cover
+degree four with $h\le k\le m+2$ surviving the screen of
+Theorem~\ref{thm:trace-reduction}. Every presentation, even one
+using more than $k$ colours, has a hard support of rank at least
+$h$. These statements hold also for any larger choice of $h$
+with $m=6h$.
+\end{theorem}
 
-These orders therefore survive the screen. Nevertheless
-Theorems~\ref{thm:trace-degree} and~\ref{thm:trace-search} give
-polynomial-time exact discovery for each such fixed grid size.
-The example rules out universal coverage by short identifying
-hints alone. It leaves room for other guides to find the optimum.
+\begin{proof}
+Take the $m$ by $m$ grid and attach a path at its origin.
+Direct all edges from even to odd distance from the origin.
+There is an edge and no directed path of length two, so the
+result is an order of height two with these edges as covers.
+The graph is connected and an interior cell has degree four.
 
-The grid replay checks the line selection and rank bound on all
-365,302 balanced sides for $m=3,4$ with zero to two new path
-vertices. It also checks 16,928 trace counts on the three
-instances with $m=3$. These small grids test the ingredients
-of the argument before taking the long-path limit.
+Its undirected rows are distinct. Indeed, suppose two cells in
+different rows have the same neighbours. Each horizontal neighbour
+of the first must be vertically adjacent to the second, so both
+its horizontal neighbours, if present, must have the same column.
+Thus the first cell lies at one end of its row, with the second
+in the next column. Reversing the roles would force that column
+to be an end too, impossible for $m\ge3$. Within one row a
+vertical neighbour distinguishes two cells. An added path vertex
+has at most one grid neighbour, whereas a cell has at least two.
+For two added vertices, the neighbour of the nearer one towards
+the origin distinguishes them. Thus all order profiles are distinct
+(\lean{full\_family}).
+
+To bound $k$, start at the free end of the path, reach the origin,
+then read the grid row by row. The span of every edge is at most
+$m$. At position $i$ use the interval $[i,i+m]$ with key
+$i\bmod(m+1)$. Intervals of adjacent vertices meet and equal keys have
+disjoint intervals. The interval sweep uses these $m+1$ keys and
+one retired colour. Forgetting directions gives the other reading
+(\lean{width\_of\_positions}, \lean{linear\_palette}).
+
+In any presentation descend from the root, counting grid cells
+only. While the count exceeds two thirds of the grid, follow the
+only child or the child with more cells, breaking ties arbitrarily.
+At the first stop the support $S$ contains between one third and
+two thirds of the grid. The proof works directly on the given
+term, so $S$ passes every guide accepted by that term
+(\lean{balanced}, \lean{witness}).
+
+If at least $2h$ rows meet both sides, use the more frequent
+parity among these rows. Otherwise there is both a full and an
+empty row, since the mixed rows alone cannot hold a third of
+the cells. All columns then meet both sides, and we can use
+alternate columns. In either case choose one crossing edge on
+each of at least $h$ parallel nonconsecutive lines. Their inside
+and outside endpoints index an identity submatrix. This argument
+works in any induced grid, irrespective of outside neighbours
+(\lean{rank\_bound}). Thus $\rho(S)\ge h$, giving $k\ge h$ by
+applying the argument to an optimum.
+
+For any trace $W\subseteq T$ we have
+\[
+ |\mathcal C_j(T,W)|\ \ge\ \binom{n-|T|}{s}
+ \quad\text{if}\quad
+ \min\{|W|,|T\setminus W|\}+s\le j .
+\]
+Adjoin any $s$ unmarked names to the smaller class. If that class
+is the set of negative bits, complement the resulting side.
+The rank is bounded by the size before complementation, since
+the matrix for the other side is its transpose. The construction
+is injective (\lean{completions}, \lean{flip}). For $|T|\le\ell$,
+take $s=e+1$ and $j=\rho(S)$. This gives at least
+$\binom{n-\ell}{e+1}$ completions (\lean{hard\_of\_rank}).
+
+Here is an explicit sufficient size. Write
+\[
+ F(c,e,\ell)=2(\ell+e+1)+(e+1)!\,c\,2^e .
+\]
+For $n\ge F(c,e,\ell)$ put $x=n-\ell-e$. Then $2x\ge n+1$
+and $x>(e+1)!\,c\,2^e$, so
+\[
+ (e+1)!\,c(n+1)^e < x^{e+1}
+       \le (e+1)!\binom{n-\ell}{e+1}.
+\]
+The guide satisfies $K\le U=4\cdot2^{3(m+2)+1}$ in both readings.
+Use $c=2^{U^2}$ and lengthen the path until the bound holds
+(\lean{choose\_large}, \lean{overflow}). This proves hardness.
+With no marks, $k-1\ge e+1$ also gives $C_{k-1}>B_e$.
+
+Finally $B_e<C_{k-1}\le2^n$ and $K\ge4$ imply $n>16$.
+The single component has $n$ profiles, so it misses the
+four-profile test. The forest, pruning and three-colour tests
+would give $k\le3$. The exhaustive guard would require
+$2^n\le B_e$. For any returned palette $u\ge k$ the count
+$C_{u-1}$ still exceeds $B_e$. Hence the screen cannot certify
+a result, whatever reference order and hints it uses
+(\lean{survives\_any}, \lean{obstruction}, \lean{unbounded}).
+This is a statement about the certificate. A candidate tape
+could already be optimal.
+\end{proof}
+
+\subsection{The exponent for a complete directory}
+\label{sec:grid-writer}
+
+\begin{theorem}\label{thm:grid-writer}
+On a family of connected orders with maximum cover degree bounded
+by a function of $k$, fix a nonnegative integer $j$. Then
+$C_k\le g(k)(n+1)^j$ for some $g$ if and only if $n\le f(k)$
+for some $f$ whenever $k>j$.
+\end{theorem}
+
+\begin{proof}
+If $k>j$, the empty trace includes every $(j+1)$-set at rank
+threshold $k$. Thus $n\ge F(g(k),j,0)$ contradicts the assumed
+bound. This direction holds without the graph hypotheses.
+Conversely use $2^{f(k)}$ for $k>j$, and
+Theorem~\ref{thm:trace-degree} for $k\le j$
+(\lean{exponent\_iff}).
+\end{proof}
+
+By the list criterion in Section~\ref{sec:trace-cuts}, existence
+of such a $j$ characterizes FPT writing of the full optimum
+directory on the tree machine (\lean{writer\_size\_iff}).
+For any proposed exponent $j$, increase $h$ in
+Theorem~\ref{thm:grid-obstruction} to at least $j+1$. The path
+length is unbounded and the possible palettes now lie in the
+fixed interval $[h,6h+2]$. No function of the palette bounds
+these sizes. Consequently even on the surviving grid family,
+allowing the side length to vary, there is no such FPT writer
+(\lean{exceeds}, \lean{no\_writer}). This conclusion concerns
+the complete directory alone.
+
+\subsection{A second exponent for exact discovery}
+\label{sec:grid-light}
+
+We can keep $e,\ell$ fixed and still solve the examples of any
+one fixed grid size. Use a second exponent $b$, and on a miss
+of the first screen run the rank certificate with cap $B_b$ and
+no supplied hints. If $C_k\le B_b$, the empty trace at the
+optimum already includes every required support. The search
+therefore returns $k$, and $C_{k-1}\le B_b$ makes it certify
+the answer (\lean{certify}, \lean{widen\_miss}). No knowledge of
+$k$ is needed.
+
+For fixed $J,a$, call a component quotient light when $k\le J$
+and some bound $R$ on its two-step neighbourhood sizes satisfies
+\[
+                  2^{kR+1}\le 2^{k^2}(n+1)^a .
+\]
+Here $n,k$ are local to the quotient. Take $b=J+a$. By
+Theorem~\ref{thm:trace-degree} and $k\le K$, a light connected
+quotient has $C_k\le B_b$. A sufficient degree condition is
+$2^{JD(D+1)}\le(n+1)^a$. In particular for fixed $D$ we may take
+$a=JD(D+1)$, treating the empty input separately
+(\lean{Light.few}, \lean{light\_fixed}).
+
+\begin{theorem}\label{thm:grid-light}
+There is polynomial-time minimum-palette synthesis if all
+component profile quotients are light for fixed $J,a$.
+On mixed inputs there is exact FPT synthesis of both tapes and
+supporting permutations under the following promise. Whenever
+the component and its quotient both miss the first screen,
+either the quotient is light or its first search answer fits
+the global minimum.
+\end{theorem}
+
+\begin{proof}
+Use the wider screen on the component and its quotient. If both
+miss, the first search on the quotient fits the global minimum
+by the promise. Otherwise the certified local optimum fits it.
+Restore the profile classes and combine the components. Taking
+leaf orders gives the permutation result (\lean{mixed\_exact}).
+If all quotients are light then $k\le\max(1,J)$ globally. A
+single constant bounds the parameter factor on this finite
+interval, including the cost of writing the tape
+(\lean{polynomial}). The algorithm receives only the numbered
+order.
+\end{proof}
+
+The exponent can depend on $J,a$. For example, the fixed grids
+above have $J=m+2$ and $a=20J$. More generally
+\lean{sharpened} removes all light orders from the promise in
+Theorem~\ref{thm:trace-reduction} while retaining its definition
+of a hard support.
+
+\subsection{Hints on a single layer of forks}
+\label{sec:grid-sparse}
+
+We can also reduce how many supports of one optimum require help.
+Fix $r\ge0$. At a fork with two nonempty children, count the
+number of such forks strictly above it. Its phase is that count
+modulo $r+1$. Unary instructions and forks with an empty child
+preserve the support of the continuing child.
+
+\begin{theorem}[one layer]\label{thm:grid-sparse}
+Fix $e,\ell,b,r\ge0$ and either reading. Exact FPT discovery is
+equivalent to the following task. On survivors of
+Theorem~\ref{thm:trace-reduction} with $C_k>B_b$, generate hints
+in FPT time. Some optimum must have a phase with at most
+$\lfloor\max(0,n-1)/(r+1)\rfloor$ distinct fork supports in
+which the hints identify each hard support $S$ satisfying
+$C_{\rho(S)}>B_b$. Identification still uses $B_e$. The phase
+and the optimum may depend on the input. Neither is supplied.
+\end{theorem}
+
+\begin{proof}
+A valid term has at most $\max(0,n-1)$ forks with two nonempty
+children. This follows by induction using disjointness at each
+fork. Each counts towards just one phase, so a smallest phase
+meets the bound (\lean{total}, \lean{sparse}). Given an exact
+tape, its leaf intervals supply full traces for all phases.
+
+Conversely, start with the supplied and automatic traces at
+cap $B_e$, together with the empty trace at cap $B_b$, trying
+all rank thresholds. Every selected support is listed, by the
+generator guarantee, an automatic trace or the second allowance
+(\lean{fill}). Add the empty set and singletons. Repeat $r$ times
+the operation of retaining the list and adding all pairwise
+unions. Each round has polynomial cost in the current list and
+$n$. This gives a fixed polynomial for each fixed $r$
+(\lean{pts\_expand}, \lean{generated}).
+
+A selected fork has its support already at round zero. At a
+nonselected fork with $i$ steps to the next selected phase,
+both children are available within $i-1$ rounds, or earlier if
+the branch ends. Their union is available by round $i$.
+The same induction passes through unary and empty operands
+without adding a round (\lean{rebuild}). Thus the expanded list
+guides the whole optimum. Apply guided synthesis, and then
+Theorem~\ref{thm:core-reduction} with the wider screen. A
+survivor of that screen satisfies the required promise
+(\lean{sparse\_iff}, \lean{reduced\_iff}).
+\end{proof}
+
+The bound counts supports that need to be identified. The
+generator may output additional hints. In particular, if one
+such phase has no outstanding supports, the empty generator
+suffices (\lean{unassisted}).
+
+\paragraph{How long must a hint be?}
+For any fixed $e,\ell,b,r$ and any proposed length $L$, there
+are arbitrarily large inputs to Theorem~\ref{thm:grid-sparse}
+on which every successful list contains a hint on more than $L$
+names. To see this, set
+\[
+ u=\max\{4,e+2,\lfloor\max(\ell,L)/2\rfloor+e+1,b+1\},
+ \qquad h=2^r u+1 .
+\]
+Use the grid of side $6h$ and take a sufficiently long path.
+In addition to the bound for $\max(\ell,L)$ marks, impose
+$\binom n{b+1}>B_b$ using the same size estimate.
+
+If every selected support had rank at most $u$, the preceding
+union induction would give rank at most $2^r u$ throughout the
+term. Indeed $\rho(A\cup B)\le\rho(A)+\rho(B)$ by submodularity
+of the tagged vector rank after subtracting the modular
+cardinality term (\lean{subadditive}, \lean{layers\_low}).
+This contradicts the balanced support. Hence every phase
+contains a selected support of rank greater than $u$. At this
+rank the second allowance overflows, and no trace on at most
+$\max(\ell,L)$ names identifies the support. This proves the
+claim (\lean{high\_mark}, \lean{long\_required}). The grid size
+here depends on the proposed bound. The argument leaves open
+generators that use longer traces.
+
+\paragraph{Finite checks.}
+The earlier grid replay covered 365,302 balanced sides on small
+grids. The new sweep passed 180 readings on 30 grids with three
+numberings each. Direct elimination checked the two choices of
+trace orientation for 468,958 assignments on 600 bipartite
+diagrams and two grids. For a five-vertex example consisting of
+a single edge and a disjoint three-vertex path, fix opposite bits
+on the edge. At rank one only two completions remain, since the
+path cannot be split. This is less than $\binom31$, showing why
+the rank hypothesis for two marks and one new name cannot simply
+be decreased from two to one.
+
+The layer replay checks all 627 ordered binary shapes through
+eight leaves, including the empty case, with and without inserted
+empty operands. All 6,270 phase choices for $0\le r\le3$
+recover every support. On perfect binary trees with the endpoints
+of a matching in opposite halves, the replay attains the rank
+factor $2^r$ for $1\le r\le7$.
 
 \subsection{A linear expression for the lower bound (tranche 28)}
 \label{sec:thin}
@@ -12653,8 +12884,13 @@ under the long-pair condition. Theorem~\ref{thm:trace-search}
 charges exact discovery to the number of low-rank sides, and
 Theorem~\ref{thm:trace-reduction} reduces the remaining task to
 generating partial traces for hard supports of one optimum.
-Unrestricted FPT discovery of the minimum palette remains open here. The explicit-directory obstruction
-applies to that representation. Polynomial generation of the earlier
+Theorem~\ref{thm:grid-light} gives polynomial synthesis under
+local palette and neighbourhood bounds.
+Theorem~\ref{thm:grid-sparse} needs help only on a single layer.
+The grids of Section~\ref{sec:grid-sparse} exclude any fixed limit
+on hint length in this formulation. Unrestricted FPT discovery
+of the minimum palette remains open here. The complete-directory
+lower bound applies only to that representation. Polynomial generation of the earlier
 sparse and signed packets at every fixed palette remains separate.
 
 \item \textbf{Conditional lower bounds.}

@@ -1,6 +1,6 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 86 · PARTIAL.** The [new replays](#tranche-86-replays) test completion of partially specified cuts by rank and construction of three-colour tapes by pruning. Unrestricted exact FPT discovery remains open. See the [paper](../../../preprints/hasse-jump-treewidth/paper.pdf), [proof map](../../../lean/docs/hasse-jump.md) and [verification record](../../../VERIFY-196.md).
+**Tranche 87 · PARTIAL.** The [new replays](#tranche-87-replays) test the linear palette bound, trace counts and recovery from a single layer of forks. The [Lean proofs](../../../lean/docs/hasse-jump.md#tranche-87) now include the grid obstruction. Unrestricted exact FPT discovery remains open. See the [paper](../../../preprints/hasse-jump-treewidth/paper.pdf) and [verification record](../../../VERIFY-196.md#tranche-87-checks).
 
 The [joint audit](JumpStarAudit.lean) uses PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. Follow the [joint plan](check_jump_star.py) for the order of all 29 proofs. [JumpStarUniform](JumpStarUniform.lean) follows `JumpStarResidueCost`. [JumpStarIntrinsic](JumpStarIntrinsic.lean) comes last before the audit. The original research note and earlier verification records below describe their respective stages.
 
@@ -50,7 +50,7 @@ Duplicating each vertex of an old tree or path decomposition in each bag gives w
 
 Kratsch–Kratsch [IPEC 2013](https://doi.org/10.1007/978-3-319-03898-8_20) give parameterized algorithms for jump number including poset width (maximum antichain size, a different parameter). The complete primary text was not available through the routes checked here; we do not quote or attribute a specific open question to it. Jung [Contemporary Mathematics, 1999](https://doi.org/10.1090/conm/224/03187) studies counts of jump-optimal extensions for selected poset classes. Eiben et al. [ESA 2016](https://doi.org/10.4230/LIPIcs.ESA.2016.39) study ordinary linear-extension counting, not minimum jump optimization.
 
-For two levels the feasible selected edges are precisely acyclic/uniquely restricted bipartite matchings. The order-based strategy has important prior results: [Burton et al.](https://arxiv.org/abs/1303.7037) give prior bipartite algorithms; [Chaudhary, Sau and Zehavi](https://arxiv.org/abs/2508.12004) give an algorithm on general graphs; [Philip and Vågset, SoCG 2026, §5 and Table 1](https://arxiv.org/html/2603.05406v2#S5) explicitly give **both** the corresponding $2^{O(t\log(t+2))}$ upper and ETH lower for bipartite acyclic matching, even a bounded-degree lower. The bipartite complexity classification here is not new. Their problem permits at most one matching edge incident to a vertex, whereas arbitrary-height jump paths can select one in and one out. Our simple [six-cycle reduction](JUMP-ETH-LOWER.md) supplies a separate proof of that already-known ETH lower, so this draft's general-height exponent is conditionally optimal as well. We do not infer a faster algorithm for general nonbipartite uniquely restricted matching.
+For two levels the feasible selected edges are precisely acyclic/uniquely restricted bipartite matchings. The order-based strategy has important prior results: [Burton et al.](https://arxiv.org/abs/1303.7037) give prior bipartite algorithms; [Chaudhary, Sau and Zehavi](https://arxiv.org/abs/2508.12004) give an algorithm on general graphs; [Philip and Vågset, SoCG 2026, `5 and Table 1](https://arxiv.org/html/2603.05406v2#S5) explicitly give **both** the corresponding $2^{O(t\log(t+2))}$ upper and ETH lower for bipartite acyclic matching, even a bounded-degree lower. The bipartite complexity classification here is not new. Their problem permits at most one matching edge incident to a vertex, whereas arbitrary-height jump paths can select one in and one out. Our simple [six-cycle reduction](JUMP-ETH-LOWER.md) supplies a separate proof of that already-known ETH lower, so this draft's general-height exponent is conditionally optimal as well. We do not infer a faster algorithm for general nonbipartite uniquely restricted matching.
 
 The distinct contributions in this draft are the explicit jump algorithm for general posets (including nonnegative binary weights), and the counting contrast via a parsimonious two-level lift. Indexed searches included jump number, Hasse/treewidth and optimal-extension counting, and found the cited 2026 overlap. A separate attempt to use live Google did not return inspectable results; no firstness is asserted. The counting-hardness direction is now Lean-verified end to end in the project library (Section 8); no theorem about the running time of the algorithm is.
 
@@ -1241,4 +1241,33 @@ The pentagon stopped in both readings. For two diamonds sharing a middle vertex,
 
 For grid side lengths three and four with zero, one or two new path vertices, the exhaustive check covers 365,302 balanced sides. The construction used rows 363,538 times and columns 1,764 times. The replay samples another 24 sides for grid and path sizes $(3,128)$, $(7,31)$ and $(13,8)$. All nine orders had distinct profiles and connected cover graphs of maximum degree at most four. The tapes using at most $m^2+3$ colours for side length $m$ passed in both readings.
 
-On the three smallest grids, 16,928 trace trials checked 348,126 constructed sides. For $|T|\le\ell\le3$ and $0\le s\le3$, adding any $s$ unmarked names to the specified positive set gave a side of rank at most $\ell+s$. The asymptotic obstruction to fixed-size hints is a written argument in the [paper](../../../preprints/hasse-jump-treewidth/paper.pdf). These finite examples test its ingredients.
+On the three smallest grids, 16,928 trace trials checked 348,126 constructed sides. For $|T|\le\ell\le3$ and $0\le s\le3$, adding any $s$ unmarked names to the specified positive set gave a side of rank at most $\ell+s$. The asymptotic obstruction to fixed-size hints was a written argument in tranche 86. These finite examples test its ingredients.
+
+## Tranche 87 replays
+
+Run both scripts from this directory with assertions enabled.
+
+```bash
+python3 -B jump_grid_hints_replay.py
+python3 -B jump_grid_layers_replay.py
+```
+
+### Grid tapes and trace counts
+
+[The grid and trace replay](jump_grid_hints_replay.py) reads the path from the free end, then the grid in row order. On an $m$ by $m$ square, every edge has span at most $m$. Cycling through $m+1$ active colours and retiring expired names to a separate colour gives the [linear palette bound](../../../lean/MathProofs/HasseJump/ExpressionCoreGridPalette.lean). The replay checks the final colours and the graph for each numbering and reading.
+
+| Test | Coverage | Result |
+|---|---|---|
+| Sweep | $m=3,4,5,6,12,24$ with $0,1,2,m+1,3m+2$ added path vertices | 30 instances, 1,360 balanced prefixes of rank $m$ |
+| Tape evaluation | Forward, reverse and seeded random numberings in both readings | 180 readings, 123,888 instructions |
+| All partial assignments | Every graph on a fixed balanced bipartition through six vertices, including the empty graph | 600 diagrams, 390,226 traces, 2,167,077 constructed sides |
+| All partial assignments on grids | $3$ by $3$ with zero or one added vertex | 78,732 traces, 1,310,720 constructed sides |
+| Strict size inequality | Six coefficients, ten exponents and twelve mark limits at three sizes each | 2,160 comparisons passed |
+
+The script computes binary cut ranks independently, groups sides by their specified bits and compares the two complementary assignments. In 190,535 of the 468,958 assignments it takes the complement after adding unmarked names to the smaller class. The [completion bound](../../../lean/MathProofs/HasseJump/ExpressionCoreGridCount.lean) requires enough rank for that class and the added names. A disjoint edge and three-vertex path illustrate the limit. Fix opposite bits on the edge. At rank one the path must stay intact, leaving just two completions, fewer than $\binom31$.
+
+### One phase of the binary forks
+
+[The layer replay](jump_grid_layers_replay.py) enumerates all 627 ordered full binary shapes through eight leaves, counting the empty case. It inserts empty operands on both sides and checks that the depths of forks with two nonempty children are unchanged. For each $r=0,1,2,3$ it checks every depth residue modulo $r+1$. Reconstruction starts with the marked supports, singletons and the empty set. Each round adds all pairwise unions.
+
+All 6,270 phase choices recovered the full support family within $r$ rounds. There were 56 empty selections. In 3,955 cases the last round was necessary for this construction. The replay also checks ranks on paths. On perfect binary trees with the two halves joined by a matching, the chosen phase has maximum rank two and the peak rank equals $2^{r+1}$ for $1\le r\le7$. This attains the [rank factor](../../../lean/MathProofs/HasseJump/ExpressionCoreGridLayerRank.lean) $2^r$ in those tests. The tests supply the selected supports. Finding suitable hints in FPT time on every residual input remains open.
