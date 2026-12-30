@@ -201,7 +201,7 @@ theorem belowOracle {X Y X' Y' R : K} (h : [X,Y,X',Y',R].Nodup) (dm : ℕ) :
     Oracle (cmpFlow X Y X' Y' R (· == .lt)) X Y R below
       (Holds [(X',[]),(Y',[])]) dm (3*dm+3) := by
   intro s x y hx hy hOk hX hY
-  exact (belowOracle_exact h dm s x y hx hy hOk hX hY).le (by omega)
+  exact (belowOracle_exact h dm s x y hx hy hOk hX hY).le (by change 3 * min x y + 3 ≤ 3 * dm + 3; omega)
 
 /-! ### The register file -/
 
@@ -372,7 +372,7 @@ theorem productTicks_le {m : ℕ} (W : ℕ) {w : List ℕ}
 /-- The sign phase visits every pair, negates once per inversion and
 drains the restored inversion counter. -/
 def signTicks (W : ℕ) (w : List ℕ) :=
-  let v := violations below [] w
+  let v := violations below List.nil w
   pairsTicks below (fun x y => 3*min x y+3) w + ((v*(6*W+13)+v+2) + (v+1))
 
 def termTicks (m W : ℕ) (w : List ℕ) :=
@@ -420,8 +420,8 @@ theorem signTicks_le {m : ℕ} (W : ℕ) {w : List ℕ}
     omega
   have scan := pairsTicks_le below (cq := fun x y => 3*min x y+3) (b := 3*m+3) cmp w hw
   rw [hl] at scan
-  have inv : violations below [] w ≤ 2*m*m := by
-    simpa [hl] using violations_le below [] w
+  have inv : violations below List.nil w ≤ 2*m*m := by
+    simpa [hl] using violations_le below List.nil w
   have neg := Nat.mul_le_mul_right (6*W+13) inv
   simp only [signTicks,signCost]
   omega
@@ -919,7 +919,7 @@ theorem detFlow_exact (hr : Function.Injective r) {m W : ℕ} (hm : 0 < m) {A : 
     chain_at k [r .acc,r .B,r .D]
   · have drain : (ulist (unrank m m (m^m-1))).length = m*m := by
       rw [unrank_last hm,length_ulist,List.sum_replicate,List.length_replicate,smul_eq_mul,
-        ← Nat.mul_succ,Nat.sub_add_cancel hm]
+        ← Nat.mul_succ,show (m-1).succ = m by omega]
     rw [drain,length_unary,detTicks]
     omega
 

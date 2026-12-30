@@ -299,7 +299,7 @@ theorem eqOracle {X Y X' Y' R : K} (h : [X,Y,X',Y',R].Nodup) (dm : ℕ) :
     Oracle (cmpFlow X Y X' Y' R (· == .eq)) X Y R (fun a b => decide (a = b))
       (Holds [(X',[]),(Y',[])]) dm (3*dm+3) := by
   intro s x y hx hy ok hX hY
-  exact (eqOracle_exact h dm s x y hx hy ok hX hY).le (by have := min_le_left x y; omega)
+  exact (eqOracle_exact h dm s x y hx hy ok hX hY).le (by change 3 * min x y + 3 ≤ 3 * dm + 3; omega)
 
 /-- The table entry of two label numbers, false out of range. -/
 def tableAt (I : Input) (a b : ℕ) : Bool :=

@@ -387,7 +387,7 @@ def interFlow : Flow K :=
 def interCost (n : ℕ) : ℕ := (2*n+2) + (n*((2*(5*n*n+7*n+9) + 3)+1)+1)
 
 def interTicks (I : Input) (i j : ℕ) :=
-  (2*I.n+2) + ((∑ k ∈ Finset.range I.n, interStepTicks I i j (I.n - k - 1) + 1) + 1)
+  (2*I.n+2) + ((∑ k ∈ Finset.range I.n, (interStepTicks I i j (I.n - k - 1) + 1)) + 1)
 
 theorem interFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Ready r I s)
     {i j : ℕ} (hi : i < I.n) (hj : j < I.n) (hI : s (r .iC) = unary i)
@@ -653,7 +653,7 @@ def rowCost (n S : ℕ) : ℕ := (2*n+2) + (n*(pairCost n S + 1) + 1)
 def rowTicks (I : Input) (i : ℕ) (cs : List ℕ) :=
   let part : ℕ → List ℕ := fun k =>
     (((List.range I.n).reverse.take k).map fun j => (i,j)).foldl (scanPair I) cs
-  (2*I.n+2) + ((∑ k ∈ Finset.range I.n, pairTicks I (part k) i (I.n - k - 1) + 1) + 1)
+  (2*I.n+2) + ((∑ k ∈ Finset.range I.n, (pairTicks I (part k) i (I.n - k - 1) + 1)) + 1)
 
 theorem rowFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Ready r I s)
     (cs : List ℕ) (hc : cs.length = I.n) {S : ℕ} (hS : cs.sum + 2*I.n + 1 ≤ S) {i : ℕ}
@@ -731,7 +731,7 @@ def scanCost (n : ℕ) : ℕ := (2*n+2) + (n*(rowCost n (2*n*n+2*n+1) + 1) + 1)
 def scanTicks (I : Input) :=
   let part : ℕ → List ℕ := fun k =>
     ((List.range I.n).reverse.take k).foldl (fun c i => rowFold I i c) (List.replicate I.n 0)
-  (2*I.n+2) + ((∑ k ∈ Finset.range I.n, rowTicks I (I.n - k - 1) (part k) + 1) + 1)
+  (2*I.n+2) + ((∑ k ∈ Finset.range I.n, (rowTicks I (I.n - k - 1) (part k) + 1)) + 1)
 
 theorem scanFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Ready r I s)
     (hC : s (r .counts) = ulist (List.replicate I.n 0)) (hI : s (r .iC) = [])
@@ -815,7 +815,7 @@ def listStepTicks (cs : List ℕ) (v : ℕ) :=
     (cs.getD v 0 + 1) + (1 + (2*v+2))) + 1)
 
 def listTicks (I : Input) (cs : List ℕ) :=
-  (2*I.n+2) + ((∑ k ∈ Finset.range I.n, listStepTicks cs (I.n - k - 1) + 1) + 1)
+  (2*I.n+2) + ((∑ k ∈ Finset.range I.n, (listStepTicks cs (I.n - k - 1) + 1)) + 1)
 
 theorem listFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Ready r I s)
     (cs : List ℕ) (hc : cs.length = I.n) {S : ℕ} (hS : cs.sum ≤ S)
