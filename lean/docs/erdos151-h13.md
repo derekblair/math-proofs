@@ -2,6 +2,29 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 68](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 96 · PARTIAL · Lean UNVERIFIED
+
+[Sections 782–791](../../preprints/erdos151-h13/paper.md) and the [supplement](../../preprints/erdos151-h13/active-transfers.tex) exclude five sixes at 130 under the 68-edge floor and check four more minimum branches externally. The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The order-free proof and the two-small-vertex extension remain written. Both PDFs cover §403 and await coordinator rebuilds through §791.
+
+### Four Lean hypotheses after tranche 96
+
+The [original reduction](../MathProofs/Erdos151/RamseySparse94.lean) retains all four tests. For K₄-free hosts of order at least 63 satisfying H13, the two new routes replace the sparse test using [Copy67](../MathProofs/Erdos151/RamseyCopy67Bridge.lean). The four tests, the separate copy hypotheses and general Erdős #151 remain open in Lean.
+
+| Edges | Original hypothesis | Current scope |
+| --- | --- | --- |
+| 129–130, short | [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | Excluded externally by §255. |
+| 129–130, long | `MarkSums.Sparse94` | 167 and 78 profiles. Under `Copy67` only 70 marked profiles at 130 remain in `Sparse96`. |
+| 131 | [Endpoint117 131 forty131](../MathProofs/Erdos151/RamseyForty94.lean) | 22 in source, seventeen after external exclusions. |
+| 132 | [Endpoint117 132 only132](../MathProofs/Erdos151/RamseyFloor117Limits.lean) | One in source, excluded externally by §§728–741. |
+
+### Two routes at 130 edges
+
+* [RamseyFiveSix96](../MathProofs/Erdos151/RamseyFiveSix96.lean) counts contacts from five sixes. In `Erdos151.MarkSums.FiveSix96`, `pair` forces two sevens sharing four neighbors. `Pair.center` selects their common six by parity.
+* [RamseyDouble96](../MathProofs/Erdos151/RamseyDouble96.lean) uses [leaf_coverage](../MathProofs/Erdos151/RamseyLeafCoverage.lean) and [read_layout](../MathProofs/Erdos151/RamseyBudgetCatalogue.lean) for `min22`. The cut in `Pair.cut` has at most 61 edges. Thus its minimum degree is at least five.
+* [RamseyNoFiveSix96](../MathProofs/Erdos151/RamseyNoFiveSix96.lean) counts at least 24 incidences into this cut of order 22 in `exclude`. At equality in [degree_budget](../MathProofs/Erdos151/RamseyEndpointDegrees.lean), `saturated` rules out excess five. [Sparse96.reduce](../MathProofs/Erdos151/RamseySparse96.lean) passes both restrictions through `bound_from_sparse96`, removing three entries from the previous 73. This argument is independent of the restoration at 25/68.
+* [RamseyWindow96](../MathProofs/Erdos151/RamseyWindow96.lean) gives `bound_from_windows96` via `Window96.reduce`. It replaces `Sparse96` by `Copy68At early` and `Copy68At late`. The former concerns 17/25–26, 18/30–31, 19/37 and 20/44. The latter concerns 18/32–34 and 19/38–40. Given the first test, `narrow` puts every 68-edge cut of a counterexample in the second list and uses `many` to require at least two vertices scoring at most 80.
+* The [17-vertex replay](../../preprints/erdos151-h13/checks/branch17.py) and the [four new branches](../../preprints/erdos151-h13/checks/README.md#four-more-branches-at-2568) support the first copy test externally. Both hypotheses concern 130 edges. The [reverse search](../../preprints/erdos151-h13/checks/reverse96.py) exhibits exceptions to the corresponding claim at 132. See [verification](../../VERIFY-179.md#tranche-96-2026-12-28).
+
 ## Tranche 95 · PARTIAL · Lean UNVERIFIED
 
 [Sections 760–781](../../preprints/erdos151-h13/paper.md) and the [supplement](../../preprints/erdos151-h13/active-transfers.tex) treat equality in the seven-row test, five blanks at 130 and four at 131. The kernel-checked unconditional K₄-free range at H(n) = 13 still begins at 65. The order-free proof and two-small-vertex extension remain written. Both PDFs through §403 await coordinator rebuilds through §781.
