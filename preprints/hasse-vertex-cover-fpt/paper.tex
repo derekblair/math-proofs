@@ -229,20 +229,15 @@ Factorials and the final sum fit this bound. Schoolbook arithmetic and
 sequential record scans therefore suffice for fixed-parameter bit time.
 
 \boxnote{{\bf Formal scope.} Lean checks the count and algebraic bounds.
-The stack bound $C(k)(L+1)^4$, $L=n^2+n+1$, and timings remain
-{\bf PARTIAL, UNVERIFIED}.
-On antichains the original and adaptive times lead with $20C^2n^8$
-and $2n^5$, where $C=8\cdot66283^3$. For $0<h<n$ the adaptive tests
-add $3h+5$ per accepted tuple. For one edge and $n-2$ isolates
-($n\ge3$), type three needs $n-3$ advances. At signed width $W$,
-if an order-168 determinant takes $T$ steps, the first unsigned
-advance costs $336T+2809296W^2+122695955W+201832881377$.
-For $3\le n\le6$ the eight times share $189863551316776$ inspections.
-The twelve original width packets would pass a strict check on
-antichains. On empty input Python returned one in about $5.48\cdot10^{34}$
-steps compressed into $6.26\cdot10^{20}$ runs of equal words.
-Checks covered 45,314,278,286,027,896 positions, some from calculated
-states, with shared control in three doublings and 59 division scans.
-Grouped replay retained word order in all 72,976 remaining gaps,
-including 17 in the final division. Full Lean execution is open.}
+The proposed stack bound $C(k)(L+1)^4$, $L=n^2+n+1$, and timings
+remain {\bf PARTIAL, UNVERIFIED}. On antichains the predicted leading
+terms are $20(8\cdot66283^3)^2n^8$ and $2n^5$ for the original and
+adaptive machines. For $0<h<n$ the adaptive tests add $3h+5$ per
+accepted tuple. On empty input a compressed Python replay returned
+one after about $5.48\cdot10^{34}$ steps. Individual tests covered
+52,594,685,173,913,177 positions, some from calculated states. Three
+doublings and 64 division scans shared control. Lean checks the
+six-tape transfers in the sample divisions given the initial states.
+Grouped replay retains word order in the 72,971 remaining gaps,
+including 17 in the final division. Continuous execution to halt is open.}
 \end{document}

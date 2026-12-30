@@ -15,10 +15,9 @@ The coordinator reported **VERIFIED PARTIAL** on bakkie for
 return code 0, 207 axiom dependency lines, zero errors and zero
 `sorryAx`. This receipt precedes tranches 89 through 94. The headline
 theorem and [one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
-still lack a full verification receipt. The full Lean check
-and the [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
-rebuild are pending. The [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf)
-is unchanged from `7da6eae82cfe`. Earlier status statements concern
+still lack a full verification receipt. The [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
+and [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) were updated
+and [rebuilt twice](#manuscript) on bakkie. Earlier status statements concern
 their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
@@ -409,7 +408,7 @@ The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also 
 
 ## Tranche 94 sample 2 divisions
 
-**PARTIAL, UNVERIFIED.** On nibbles, the fetched PR and branch
+The initial nibbles work was **PARTIAL, UNVERIFIED**. The PR and branch
 both pointed to `284ec3e7bbed3eb317de437421e7be980fd870dd`.
 The requested reset left the worktree clean. The first three
 checkpoints were `8508554adf`, `8825b78acb` and `728e15bea8`.
@@ -527,7 +526,8 @@ uses the filtered list after any prefix to deduce that every remaining
 job still passes the window test. Every completed job fails it. This
 would let the next restart reuse the original gap calculation.
 
-All eleven new Lean modules and the changed driver are **UNVERIFIED**.
+All eleven new Lean modules and the changed driver were **UNVERIFIED**
+at the nibbles checkpoint.
 The source checkpoints after probe 9 were `d0a734ab12`, `e781651857`,
 `bf964cb560` and `1e3187ca4c`.
 
@@ -671,6 +671,24 @@ positions in $[83220340872928200847017994199745,83220340872928203002003670066170
 To recover the starting stream without the original logs, run
 `check_probe_checkpoint.py` on the ordered stream after the 49
 first probes with `--first 11 --end 11 --save-base` and a fresh path.
+
+#### Manuscript
+
+The [source](preprints/hasse-vertex-cover-fpt/paper.tex) and
+[four-page PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) now
+report the cumulative count, the remaining gaps and the assumption
+on the starting tapes. The [preprint notes](preprints/hasse-vertex-cover-fpt/README.md)
+retain the detailed one-edge predictions. Two runs in separate clean
+directories produced identical PDFs with Tectonic 0.17.0 using
+`SOURCE_DATE_EPOCH=1797292800 tectonic --only-cached --untrusted paper.tex`.
+The host's Fontconfig emitted warnings about generic family names.
+TeX reported no errors or layout warnings. All 14 fonts were
+embedded. The extracted counts and the final page were checked.
+
+| File | SHA-256 |
+| --- | --- |
+| TeX | `83c96184b9e88baadb19c7fd56bb4b1258bb2a4ab49ab22286e74fc5ea16feb1` |
+| PDF | `d476661fcba2df0f91a20d80a5967cc29f020b35e841b98e64dd53134d6f0375` |
 
 ## Tranche 93 resumed sample divisions
 
