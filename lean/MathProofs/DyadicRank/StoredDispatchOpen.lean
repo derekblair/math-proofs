@@ -6,31 +6,30 @@ import MathProofs.DyadicRank.StoredWordNodes
 size is known, the replay and selected-row probes need just three counts. -/
 noncomputable section
 namespace DyadicRank.StoredDispatch
-open Batch (bits)
-open StoredHead (capacity)
-open StoredBank (Feed Supplies heads)
+open StoredBank (Feed Supplies)
 open StoredStream (sorted width readRate)
-open StoredPivot (mat plan cutFee)
-open Sieve.Pinned.Discovery.Bitmap.Slab (Bank)
-variable {I : Type} [LinearOrder I] {n q : ℕ} [Fact q.Prime]
-  {N : Route.Input n} {d : Bank}
+open StoredPivot (plan cutFee)
+variable {I : Type} [LinearOrder I] {n q U : ℕ} [Fact q.Prime]
 
-def opens (H : ℕ) (d : Bank) (L : I → List (Fin n)) : Feed I n :=
+abbrev Source (n : ℕ) :=
+  (s : Finset (Fin n)) → (s → List (Fin n)) → Feed s n
+
+def Covers (N : Route.Input n) (q U : ℕ) [Fact q.Prime] (f : Source n) :=
+  ∀ s t : Finset (Fin n), Supplies q U (Sparse.support N s t)
+    (f s (sorted (Sparse.support N s t)))
+
+def opens (f : Feed I n) : Feed I n :=
   fun t =>
-    let z := heads H d L t
+    let z := f t
     (z.1,z.2+t.card*(width n+1))
 
-theorem opens_spec (q : ℕ) [Fact q.Prime] (hd : capacity N ≤ d.size)
-    (l u : Finset (Fin n)) :
-    Supplies q (StoredHead.rate (bits (capacity N)) n + (width n+1))
-      (Sparse.support N l u)
-      (opens (bits (capacity N)) d (sorted (Sparse.support N l u))) := by
+theorem opens_spec {R : I → Finset (Fin n)} {f : Feed I n} (hf : Supplies q U R f) :
+    Supplies q (U + (width n+1)) R (opens f) := by
   intro t
-  obtain ⟨he,hc⟩ := StoredBank.heads_spec q hd l u t
+  obtain ⟨he,hc⟩ := hf t
   refine ⟨he,?_⟩
   rw [Nat.mul_add]
-  exact Nat.add_le_add hc (Nat.mul_le_mul_right _
-    (StoredStream.opens_le (q := q) (Sparse.support N l u) t))
+  exact Nat.add_le_add hc (Nat.mul_le_mul_right _ (StoredStream.opens_le (q := q) R t))
 
 def probes (v w k : ℕ) := v*(k*(k+1))+w*k
 
