@@ -1,5 +1,7 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
+**Tranche 86 · PARTIAL.** [Exact discovery](#tranche-86) reduces to generating partial membership information for one optimum. The general generator remains open. All 1,179 library modules compiled. All 205 targeted axiom checks passed. The full audit and kernel replays are pending. See the [checks](#tranche-86-checks) and [174-page paper](preprints/hasse-jump-treewidth/paper.pdf). Earlier entries describe their own checkpoints.
+
 **Tranche 85 · PARTIAL.** [Exact minimum-palette discovery](#tranche-85) reduces to approximating leaf positions on a smaller family of connected orders. The general case is open. All 1,159 local library modules compiled, and the strict full audit checked 25,614 declarations with standard axioms only. The new modules and full audit passed kernel replay from imports. See the [checks](#tranche-85-checks) and [169-page paper](preprints/hasse-jump-treewidth/paper.pdf). Earlier entries record their own checkpoints.
 
 **Tranche 84 · PARTIAL.** The [fresh bakkie build](#tranche-84-checks) cleared all 15 modules from the failed snapshot and compiled all 1,145 local library modules. All three strict audits, axiom checks and fresh kernel replays passed. The [regenerated paper](preprints/hasse-jump-treewidth/paper.pdf) covers the [new results and open problems](#tranche-84). The earlier records below retain the status of their respective commits.
@@ -4371,3 +4373,56 @@ Each audit also ran one declaration sweep. Counts overlap across roots. The full
 | `changed.kernel.log` | `860e4cb2dc2cc95ce1e481691fe934a233f6cdb88a5431400a6364b8f40276b5` |
 | `jump_core_windows_replay.py.log` | `9bc8d3c23db67831cd8a951ab4275fc2b6c0a527a4cc3d77c9516588e29ef369` |
 | `jump_core_distance_replay.py.log` | `8911865f85f5c22f3b5c2f7c717eaf27515027c81871e92e18b0f67efde6f0ac` |
+
+## Tranche 86
+
+**PARTIAL.** This tranche starts at `d5aa75cc0234` on bakkie. It advances G4. See the [proof map](lean/docs/hasse-jump.md#tranche-86), [paper](preprints/hasse-jump-treewidth/paper.pdf) and [finite checks](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-86-replays).
+
+| Gap | Status | Current scope |
+|---|---|---|
+| G1 | Partial, unchanged | The automatic algorithm recovers a minimum-jump list. Simultaneous minimum-width recovery still depends on a width decision bound. |
+| G2 | Joint reduction, unchanged | The nonadaptive height-two counting reduction stands. The implications for efficient counting retain their hypotheses. |
+| G3 | Closed earlier | Hasse-treewidth counting implication. |
+| G4 | Partial | Exact FPT discovery is equivalent to generating partial membership information for the hard supports of one optimum on the surviving orders. A general generator remains open. Polynomial preparation of the earlier sparse and signed packets for every fixed palette remains separate. |
+| G5 | Closed earlier | Height-two hardness. |
+
+**Reduced discovery problem.** In either reading, fix $e,\ell\ge0$ and use the previous guide palette $K$ to set $B=2^{K^2}(n+1)^e$. A hint fixes membership on a subset of names. It identifies a support $S$ if the indicated bits agree with $S$ and at most $B$ sides match them at or below the undirected cut rank of $S$. A support is hard if no hint on at most $\ell$ names identifies it. [Traces.unrestricted](lean/MathProofs/HasseJump/ExpressionCoreShortHints.lean) requires the generator to identify only the hard supports of a single optimum, with no supplied palette, ranks or tree. The converse encodes intervals of an exact tape as full traces.
+
+**When the generator is needed.** The [screen](lean/MathProofs/HasseJump/ExpressionCoreTraceReduction.lean) includes pruning, the earlier tests and the new search with all short hints. A survivor still has distinct profiles and connected covers. It has a nonempty induced set with neither low-degree vertices nor twins in the chosen reading. Its new palette $r$ exceeds three, and more than $B$ sides have rank at most $r-1$. Every three-colour presentation there would require a hard support. [The final certificate](lean/MathProofs/HasseJump/ExpressionCoreTraceSearch.lean) depends on the palette actually returned. A component whose quotient also misses needs only a term fitting the global minimum.
+
+**Exact cases.** [Traces.discover_time](lean/MathProofs/HasseJump/ExpressionCoreRankTime.lean) gives a shortest tape at the unrestricted minimum $k$ in time polynomial in $n+C_k+(k+1)^k2^{k^2}$, counting both sides of each cut in $C_k$. The count can be exponential. [Traces.decide_iff](lean/MathProofs/HasseJump/ExpressionCoreRankDegree.lean) decides both outcomes at fixed threshold and fixed degree bound on the component profile quotients. The exponent may depend on the threshold. [Prune.minimum](lean/MathProofs/HasseJump/ExpressionCorePrune.lean) synthesizes an optimum in polynomial time on successful deletion orders, including every Ferrers order.
+
+**Written limitation.** Section 11.85 gives a family of grids with a path attached. For any fixed $e,\ell$ there are arbitrarily large survivors of bounded degree and bounded palette where every presentation has a hard support. The grid argument is outside the Lean development. It excludes relying on short identifying hints alone and leaves the general FPT question open.
+
+### Tranche 86 checks
+
+**Fresh library.** The final Lean changes are at `c3c7eeece9cb751bab3fa67c8443b23f9f0de5f2`. The build started at `d5aa75cc0234` with zero cached local modules and completed the 1,159-module predecessor closure. After correcting the added files and rebuilding the changed umbrella, all 1,179 library modules passed with zero failed or blocked. These comprise 1,127 HasseJump, 43 HasseTreedepth and nine URMTreewidth modules. Every Lean invocation used `-M49152`. Compilation used Lean 4.35.0, pinned packages and `--trust=0`. All 34 ExpressionCore files, including the 20 new ones, passed with `-DwarningAsError=true`. Older library modules still emit linter warnings.
+
+**Source checks.** Both offline preflights passed. Across 1,241 distinct sources, including the audit roots and the pinned PR #194 input, the static scan found no forbidden markers including `sorry`, `admit` or `native_decide`. The manifest checked source bytes against Git and matched the ordered dependency digests of all 1,179 library modules to successful compilation records and existing objects.
+
+**Targeted audit.** A scratch root imported the short-hint result and the matching example. All 205 paired declaration and axiom checks, three examples and an executable check passed with trust zero and warnings as errors. On two disjoint edges the rank-zero list overflowed at cap three, returned four sides at cap four and pruning succeeded in both readings. Only `propext`, `Classical.choice` and `Quot.sound` occurred.
+
+**Full audit.** The first invocation ended with exit 143 before the declaration totals. The partial log contained no Lean error. The retry is in progress. No full declaration total is claimed at this checkpoint.
+
+**Kernel replay.** Pending at this checkpoint.
+
+**Unchanged roots.** Every source and ordered transitive import digest for the focused solution audit and the pinned joint audit matches the [tranche 85 manifest](#tranche-85-checks). The [tranche 84](#tranche-84-checks) strict checks and fresh kernel replays for those two roots carry forward.
+
+**Finite checks.** The [three new Python replays](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-86-replays) passed with assertions enabled. They cover 507,179 capped scans in the small-order suite, 243 path supports, 23,536 completed pruning tapes across the suites and 365,302 exhaustive balanced grid sides. The finite checks provide no general time bound.
+
+**Paper.** Two offline cached Tectonic renders of the [TeX](preprints/hasse-jump-treewidth/paper.tex) gave byte-identical [174-page PDFs](preprints/hasse-jump-treewidth/paper.pdf). Both hashes are in the [preprint README](preprints/hasse-jump-treewidth/README.md#rebuilding-the-paper). The TeX logs have no overfull or underfull boxes, missing characters or unresolved references. Fontconfig issued host warnings. All 24 fonts are embedded. Visual inspection covered the title, Sections 11.81–11.85 and the closing discussion.
+
+**Local evidence.** Private directory `/home/derekblair/projects/math/scratch/math-formalize86-196.YTq8PBG4` on bakkie. The library log concatenates successful final records in module order. The manifest includes both unchanged roots. Logs and build products remain local.
+
+| File | SHA-256 |
+|---|---|
+| `source-graph.txt` | `a4d74b138cbbff610edebc63d261dfc632dcd1e590021353f42f9fe57b117a6d` |
+| `verify-git.log` | `8fa289bce5171200daeb8f76e742a286d603e19080ba9aa7c76209428246bac9` |
+| `library.log` | `3ef367d6b55292e21b7039ec712a86e1ec9f621d328e1b8718a5d3fab20b343e` |
+| `preflight.log` | `f2e12ea40981bdf1e88df1b549f3a7eae17e28b1872beecf6ed536c1145ba4a5` |
+| `joint-plan.log` | `c340d8523e3760dd282f6eeca65babc4ae1de30a0106c293c5450e9151b12aa1` |
+| `TraceAudit.1.log` | `4a600dee4959378a0af9ee2ef7434a100cc2089d0e8036bebd9d612f25094a6c` |
+| `jump_core_rank_replay.py.log` | `aa96f0276c4ffa7d3ce21b5de4a8d1c19341e5ada75c92b0a43def20ede2bffb` |
+| `jump_core_pruning_replay.py.log` | `ec4678a3b69b977b467ddf521d564fdd6d82ad90b350c4ee2120f50e2e5085ca` |
+| `jump_core_grid_replay.py.log` | `97efe8ab7f62a623a366680ee6a2ed28734c6ec94b9628557a22ce445de2b80f` |
+| `publish.log` | `37ae95b62d9c8ff2774aa3df0a6c817afd32d88356ecc9c591e7e53c56a3c8b1` |
