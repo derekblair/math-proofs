@@ -238,7 +238,7 @@ theorem colStep_exact (hr : Function.Injective r) {s : Store K} {M p d : ℕ} {r
       (.seq (copyAll (r .Cb) (r .Cols) (r .T)) (put (r .Nc) true))) .nop) s S (if d = 0 then 1 else 2*(p*M)+5) := by
     rcases d with _ | d
     · have e := topCode_eq (A := r .D) (s := s) (b := false) (l := ulist rest) (by simp [hD])
-      refine (Runs.no e Runs.nop).congr ?_ (by omega)
+      refine (Runs.no e Runs.nop).congr ?_ (by split <;> omega)
       simp [S]
     · have e := topCode_eq (A := r .D) (s := s) (b := true)
         (l := unary d ++ false :: ulist rest) (by simp [hD,unary_succ])
@@ -248,7 +248,7 @@ theorem colStep_exact (hr : Function.Injective r) {s : Store K} {M p d : ℕ} {r
       have l1 : ((s[r .Cols ↦ false :: s (r .Cols)]) (r .Cb)).length = p*M := by
         simp [hr',hCb]
       have u1 : ∀ l : List Bool, unary 1 ++ l = true :: l := fun _ => rfl
-      refine (Runs.yes e ((put_runs _ false s).seq (b2.seq (put_runs _ true _)))).congr ?_ (by omega)
+      refine (Runs.yes e ((put_runs _ false s).seq (b2.seq (put_runs _ true _)))).congr ?_ (by split <;> omega)
       funext k
       simp only [S]
       chain_at k [r .Cols,r .Nc]
@@ -301,7 +301,7 @@ theorem rowStep_exact (hr : Function.Injective r) {s : Store K} {q d : ℕ} {res
         (ne (by decide)) (ne (by decide)) (s := s[r .Free ↦ false :: s (r .Free)])
         (by simp [hr',hT])
       have l1 : ((s[r .Free ↦ false :: s (r .Free)]) (r .Q)).length = q := by simp [hr',hQ]
-      refine (Runs.no e ((put_runs _ false s).seq b2)).congr ?_ (by omega)
+      refine (Runs.no e ((put_runs _ false s).seq b2)).congr ?_ (by split <;> omega)
       funext k
       simp only [S]
       chain_at k [r .Rows,r .Nr,r .Free]
@@ -312,7 +312,7 @@ theorem rowStep_exact (hr : Function.Injective r) {s : Store K} {q d : ℕ} {res
         (by simp [hr',hT])
       have l1 : ((s[r .Rows ↦ false :: s (r .Rows)]) (r .Q)).length = q := by simp [hr',hQ]
       have u1 : ∀ l : List Bool, unary 1 ++ l = true :: l := fun _ => rfl
-      refine (Runs.yes e ((put_runs _ false s).seq (b2.seq (put_runs _ true _)))).congr ?_ (by omega)
+      refine (Runs.yes e ((put_runs _ false s).seq (b2.seq (put_runs _ true _)))).congr ?_ (by split <;> omega)
       funext k
       simp only [S]
       chain_at k [r .Rows,r .Nr,r .Free]
