@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **94,878,811,392,012,489** distinct positions on empty input.
-The **72,952** [remaining gaps](#individual-coverage-in-tranche-98)
-include 118 later sample interiors and 17 gaps in the final division.
+Native checks cover **97,033,797,067,880,033** distinct positions on empty input.
+The **72,951** [remaining gaps](#individual-coverage-in-tranche-98)
+include 117 later sample interiors and 17 gaps in the final division.
 The [combined audit](../../../VERIFY-187.md#tranche-97-verification-totals)
 covers 488 freshly built modules with 3,292 named checks.
 These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
@@ -3483,15 +3483,17 @@ run without counting its observations twice.
 
 ### Individual coverage in tranche 98
 
-[Probe 38](../../../VERIFY-187.md#probe-38) checked 1,572,565,427,293,171
-positions in sample 9. The [restart](check_probe_resume.py) and
+[Probe 38](../../../VERIFY-187.md#probe-38) and [probe 39](../../../VERIFY-187.md#probe-39)
+checked 3,727,551,103,160,715 positions in sample 9. The [restart](check_probe_resume.py) and
 [reconstruction](check_probe_checkpoint.py) gave the same ordered
 stream. With both zero words and restores included, the union covers
-94,878,811,392,012,489 positions through first halt with 72,952 gaps.
+97,033,797,067,880,033 positions through first halt with 72,951 gaps.
 The [interpreter](check_live_dispatch.py) accepts original first-probe
 logs keyed by sample and later logs keyed by global probe. It checks
 the stable control and each transfer against the six incoming tapes,
-then uses the returned lengths to advance. Other spans remain grouped.
+then uses the returned lengths to advance. All 2,016 logged returns
+from 57 probes led to the same 9,800 rows and halt clock as the
+grouped run. The next sample job is probe 41 at restart 30.
 
 ## Near-optimal jump score histograms
 

@@ -11,12 +11,11 @@ readout. The original paired controller first halts after
 on the output stack and everything else empty. A continuous physical
 run through halt remains open.
 
-[Tranche 97](#tranche-97-on-bakkie) closed the first gap outside
-division and probes 33, 34, 35 and 37, adding **19,685,789,987,429,293** positions.
-The union covers **93,306,245,964,719,318** with **72,953 gaps**. These
-include 119 later sample interiors and 17 gaps in the final division.
-[Tranche 98](#probe-38) checked probe 38, bringing the union to
-**94,878,811,392,012,489** positions with **72,952 gaps**. The [combined audit](#tranche-97-verification-totals)
+[Tranche 98](#tranche-98-on-nibbles) closed [probe 38](#probe-38) and
+[probe 39](#probe-39), adding **3,727,551,103,160,715** positions.
+Physical coverage now totals **97,033,797,067,880,033** positions with
+**72,951 gaps**, including 117 later sample interiors and 17 final
+division gaps. The [combined audit](#tranche-97-verification-totals)
 covers 488 freshly built modules with only the standard axioms.
 The [degree-six computation](#the-last-degree-six-job)
 proves one subtotal of 6,150,368,727 set bits. The [direct scalar count](#direct-signed-inspection-count)
@@ -28,13 +27,11 @@ is $2^{2472}$ for both machines.
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
 return code 0, 207 axiom dependency lines, zero errors and zero
-`sorryAx`. This receipt precedes tranches 89 through 97. The [exact one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
+`sorryAx`. This receipt precedes tranches 89 through 98. The [exact one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
 still lack a full verification receipt. The [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
 and [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) were updated
-and rebuilt with cached Tectonic 0.17.0 on nibbles for probe 38.
-The four-page PDF has SHA-256
-`313db86cf6c70d9f854db801c448b893cbdeec2a1e496691026fb73c309119f2`. Earlier status statements concern
-their own revisions.
+and [rebuilt twice](#tranche-98-manuscript) on nibbles. Earlier status
+statements concern their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
 encoded input, [algebraic bounds](#what-the-bounds-measure), the [controller](#the-controller-and-its-uniform-bound),
@@ -657,6 +654,83 @@ cmp "$work/grouped.rows" "$work/native.rows"
 tail -n +2 "$work/native.log" | cmp - "$work/grouped.log"
 python3 -B check_zero_union.py "$work/inc29" --checkpoint 29 --historical
 ```
+
+### Probe 39
+
+Job 29 completed the later probes of sample 9. It covered
+$[213478265717511471008711239080129,213478265717511473163696914947673)$
+with 56 slices and seven workers in 1,252.82 seconds, exit zero.
+There were 263,059,774,880 full page pairs, 168 more vector pairs
+and 7,576 bit pairs. This adds **2,154,985,675,867,544** positions,
+bringing the increase for the two probes to **3,727,551,103,160,715**.
+
+Both incremental routes, starting at job 28 or 29, matched the
+reconstruction from the original ordered intervals byte for byte.
+At first halt 10,015 interiors remain in 46,802 ordered runs.
+The 950 sample gaps consist of 588 padding gaps, 245 between windows
+and 117 later probe interiors. The final division still has 12 padding
+gaps and five between windows. The first remaining gap outside division
+is unchanged. Restart at job 30 for probe 41.
+
+| Job 30 checkpoint | SHA-256 |
+| --- | --- |
+| Native probe 39 rows | `e27dff70d3c32e75851e61f5f854b8d44ad2efb2c44088c9aacd6f65c31a5e37` |
+| Probe-only two terms, 77,930,427,197,736,574 positions, 6,757 gaps | `c4bee13ec1776c44788b8dbb4f1026fda8817ec8ef12742a25158542158b4a2a` |
+| Probe-only first halt, 83,055,848,541,048,526 positions, 72,952 gaps | `a1851cd694bb94931c789259e662c0164cd631aeb65d9847e8f6108470629e9e` |
+| Combined two terms, 91,908,375,724,568,081 positions, 6,756 gaps | `757c94f8b32ee49daf087b0c42baa42b859c4313fbde96a7580a1747f09fe78f` |
+| Combined first halt, 97,033,797,067,880,033 positions, 72,951 gaps | `20be0a6bd4d53c16e37e1c846d4bb4a55f1f753fbcdb183711982012c1836b36` |
+
+The 112 new records agreed with the grouped replay after replacing
+the record label. Adding the probe 39 log to the mixed replay above
+gave **2,016** logged returns across 57 probes. The 9,800 return
+rows and 49 sets of call boundaries still matched byte for byte.
+No grouped interval is credited as individually observed.
+
+Use the same historical arrays as for [probe 38](#probe-38) and
+the unchanged ordered stream after the first 49 probes. Retain the
+probe-only stream for future restarts. The last command accounts for
+the two historical zero words and restores without changing this stream.
+
+```bash
+set -euo pipefail
+ulimit -c 0
+cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -o "$work/check_div_gap" check_div_gap.c
+nice -n 9 python3 -B check_div_gaps.py "$work/check_div_gap" \
+  --later --first 29 --end 30 --jobs 7 > "$work/probe39.log"
+python3 -B check_probe_resume.py "$work/inc29" "$work/probe39.log" \
+  --first 29 --end 30 --save "$work/inc30"
+python3 -B check_probe_resume.py "$work/inc28" "$work/probe"{38,39}.log \
+  --first 28 --end 30 --save "$work/both30"
+python3 -B check_probe_checkpoint.py "$ordered90" --first 28 --end 30 \
+  --logs "$work/probe"{38,39}.log --save "$work/rebuilt30"
+cmp "$work/inc30" "$work/both30"
+cmp "$work/inc30" "$work/rebuilt30"
+python3 -B check_live_dispatch.py --initial "${first[@]}" \
+  --native "${later[@]}" "$work/probe"{38,39}.log --save "$work/mixed39.rows" > "$work/mixed39.log"
+cmp "$work/grouped.rows" "$work/mixed39.rows"
+tail -n +2 "$work/mixed39.log" | cmp - "$work/grouped.log"
+python3 -B check_zero_union.py "$work/inc30" --checkpoint 30 --historical
+```
+
+### Tranche 98 manuscript
+
+The [source](preprints/hasse-vertex-cover-fpt/paper.tex) and
+[PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) report the combined
+physical coverage and distinguish the direct positive count from the
+proved subtotal. The [proof map](lean/docs/hasse-vertex-cover-fpt.md)
+links the all-input results, empty trace, one-edge calculations and
+their different verification scopes.
+
+Two separate cached Tectonic 0.17.0 builds with identical source,
+`SOURCE_DATE_EPOCH=1797292800`, `--only-cached --untrusted --keep-logs`
+produced byte-identical four-page PDFs. All 14 fonts were embedded.
+The text extractions agreed. The rendered last page was inspected.
+There were no TeX errors or layout warnings.
+
+| File | SHA-256 |
+| --- | --- |
+| Final TeX | `f71644e97bb2c643197071eb5bbd7094c610500601314504d47c85f97860c6bb` |
+| Final PDF | `a15725ddd41fd63dadfdb23feb8d39b61f98dc9edef44af4fff0193b7ee101bf` |
 
 ## Tranche 97 on bakkie
 
