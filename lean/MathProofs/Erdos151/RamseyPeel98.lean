@@ -115,9 +115,31 @@ theorem restrict (len : xs.length = 8) (sep : xs.Pairwise (Apart tag))
     · exact (out j).elim
     exact k
 
+/-- Binary partition in decreasing order of significance. Only
+coverage is needed, even for inputs wider than the chosen width. -/
+def arrange : ℕ → List ℕ → List ℕ
+  | 0, xs => xs
+  | k+1, xs =>
+    if xs.isEmpty then [] else
+    arrange k (xs.filter fun x => !(x.testBit k)) ++
+      arrange k (xs.filter fun x => x.testBit k)
+
+theorem subset (k : ℕ) (ys : List ℕ) : arrange k ys ⊆ ys := by
+  induction k generalizing ys with
+  | zero => exact List.Subset.refl _
+  | succ k ih =>
+    intro x i
+    rw [arrange] at i
+    split at i
+    · exact (List.not_mem_nil i).elim
+    rw [List.mem_append] at i
+    rcases i with a|b
+    · exact (List.mem_filter.mp (ih _ a)).1
+    exact (List.mem_filter.mp (ih _ b)).1
+
 theorem narrow
     (sig : ∀ x ∈ (rows g).map Prod.fst, signatureAt 7 x (largest g 7) = tag x)
-    (order : (ps.map Prod.fst ++ keep).mergeSort = (rows g).map Prod.fst)
+    (order : arrange 25 (ps.map Prod.fst ++ keep) = (rows g).map Prod.fst)
     (ok : sweep tag keep ps = true) (m : xs ∈ Pairs g) : xs ∈ shortPairs g keep := by
   unfold Pairs at m
   obtain ⟨len,members⟩ := within_members m
@@ -129,8 +151,7 @@ theorem narrow
     intro x i
     obtain ⟨p,j,rfl⟩ := members x i
     obtain ⟨r,k,rfl⟩ := List.mem_map.mp j
-    have perm := List.mergeSort_perm (ps.map Prod.fst ++ keep) (fun a b => decide (a ≤ b))
-    apply perm.mem_iff.mp
+    apply subset 25
     rw [order]
     exact List.mem_map.mpr ⟨r,k,rfl⟩
   have shrunk := restrict len sep sub ok
