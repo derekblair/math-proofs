@@ -37,7 +37,7 @@ theorem Slice.writeBit (h : Slice k a b) (hi : i < a.size) (x : Word 1) :
   rw [Array.size_setIfInBounds] at hj
   by_cases he : j = i
   · subst j
-    simp [Array.getElem?_setIfInBounds,hi,hb]
+    simp [hi,hb]
   · simp only [Array.getElem?_setIfInBounds,ite_eq_left hi,ite_eq_left hb,h.bits j hj]
     split_ifs <;> first | rfl | omega
 

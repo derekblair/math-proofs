@@ -93,6 +93,7 @@ theorem segment_room (N : Fin n → List (Fin n)) (p : ℕ) (t : Fin n × Fin n)
   have hs : (allowed N t.1 t.2).card ≤ n := by
     simpa only [Fintype.card_fin] using Finset.card_le_univ (allowed N t.1 t.2)
   have hd := hl.trans (Nat.mul_le_mul_right _ (Nat.succ_le_succ hs))
+  rw [Nat.succ_eq_add_one] at hd
   simp only [pairFormula,size,depthLimit,coefficient,Nat.mul_add]
   omega
 

@@ -34,7 +34,7 @@ theorem pump_spec (hk : k+n ≤ b.size) (hl : l+n ≤ u.size) :
       rw [hp,Nat.mul_succ]
     · intro j ht
       rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ ht) with rfl | hlt
-      · simp [Array.getElem?_setIfInBounds,hi,Array.getElem?_eq_getElem hj]
+      · simp [hi,Array.getElem?_eq_getElem hj]
       · simp only [Array.getElem?_setIfInBounds,ite_eq_left hi,hz j hlt]
         split_ifs <;> first | rfl | omega
 

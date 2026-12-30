@@ -36,7 +36,7 @@ theorem retire_spec (h : s.Fits) (i : ℕ) :
     e.widen le_rfl (Nat.le_add_right _ _)
   have hz : flag w a i = 0 := congrArg Fin.val r
   simp only [Store.retire,ite_eq_left hi,ite_eq_left hf]
-  refine ⟨e.size.trans hs,rfl,?_,?_,iff_of_true rfl hr⟩
+  refine ⟨e.size.trans hs,trivial,?_,?_,iff_of_true trivial hr⟩
   · change (if i < s.count then view w a i else none) = none
     rw [ite_eq_left hi,view,hz,ite_eq_right (by decide : (0 : ℕ) ≠ 1)]
   · intro j hn

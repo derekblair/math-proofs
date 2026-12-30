@@ -76,7 +76,7 @@ theorem writeList_spec (neg : Word b) (ps : Code I) (w : Writer I b L)
   | nil =>
     have hi : w.pos.val < w.data.size := hc
     refine ⟨by simp only [writeList,sealProgram,Array.size_setIfInBounds],?_,fun _ h => keep_lower _ h _,?_⟩
-    · simp [writeList,sealProgram,Loaded,Array.getElem?_setIfInBounds,hi]
+    · simp [writeList,sealProgram,Loaded,hi]
     · simp [writeList,sealProgram]
   | cons head ps ih =>
     obtain ⟨j,g⟩ := head
@@ -92,7 +92,7 @@ theorem writeList_spec (neg : Word b) (ps : Code I) (w : Writer I b L)
     refine ⟨hz.trans hd,⟨?_,hl⟩,?_,?_⟩
     · refine (hkeep w.pos.val (by omega)).trans ?_
       have hi : w.pos.val < w.data.size := by omega
-      simp [u,writeOp,Array.getElem?_setIfInBounds,hi]
+      simp [u,writeOp,hi]
     · intro i hi
       exact (hkeep i (by omega)).trans (keep_lower w.data hi _)
     · rw [List.length_cons,Nat.succ_mul ps.length (writeRate b (addrBits I) L)]
