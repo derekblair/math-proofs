@@ -143,7 +143,7 @@ struct Search {
             // For a spoke with row R, d = 1 + |R|. Its root neighbor
             // contributes zero. Every v in R contributes deg_core(v)-4
             // plus the number of other rows containing v. Charge the
-            // latter as pair overlaps when the second row is chosen.
+            // latter as pair overlaps in finish after choosing five rows.
             if (a == 6) sixes.push_back(m);
             int spare = limit(a+1);
             for (Mask r = m; r; r &= r-1) spare -= size(core[first(r)])-4;
