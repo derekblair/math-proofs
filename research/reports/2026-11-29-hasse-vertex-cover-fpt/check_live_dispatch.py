@@ -6,13 +6,19 @@ grouped Python check, with no credit for individual observations.
 With --initial or --native, advance selected probes from logged returns.
 The logs must contain whole probes in order. Check each transfer on the
 live tapes and carry the returned state into the next instruction.
+With --run-probe, dispatch one later probe from its live entry. The
+parallel slices share control and use calculated offsets within the
+scan. Only the native log is eligible for additional coverage.
 """
 from argparse import ArgumentParser
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
+import subprocess
 
 from check_affine import START, W, band, column
 from check_affine_focus import seek
-from check_div_gaps import state
+from check_div_gaps import record, state
 from check_empty_clock import prices
 from check_paired_front import front
 from check_paired_full import Paired, reconstruction
@@ -71,22 +77,67 @@ def transfer(pc, tapes, length, fields):
     return tuple(result)
 
 
-def follow(k, clock, tapes, records, native=None):
+@dataclass
+class NativeProbe:
+    probe: int
+    exe: Path
+    jobs: int
+    log: Path
+
+    def scan(self, pc, tapes, phase, start, end):
+        """Fan out from one actual entry, then join returns in execution order."""
+        if not __debug__:
+            raise RuntimeError("enable assertions")
+        check_file(pc, tapes, phase, tuple(state(tapes)))
+        parts = 56
+        target, reads, writes = column(True, pc, tapes)
+        assert target == pc and len(reads) == len(writes) == 2
+        assert all(bit == 0 for _, bit in writes)
+        assert parts <= end-start < min(tapes[k][0][1] for k in reads)
+        positions = [start+(end-start)*j//parts for j in range(parts+1)]
+
+        def issue(j):
+            a, b = positions[j:j+2]
+            label, entry, spare = seek(True, pc, tapes, a-start)
+            assert label == pc and not spare
+            request = (b-a, phase, *reads, *(k for k, _ in writes), 793, *state(entry), -1, -1)
+            raw = subprocess.check_output([self.exe.resolve()], input=" ".join(map(str, request))+"\n",
+                                          text=True)
+            return entry, tuple(map(int, raw.split()))
+
+        rows = []
+        current = tapes
+        with self.log.open("x", encoding="ascii") as out, ThreadPoolExecutor(self.jobs) as pool:
+            for j, (entry, result) in enumerate(pool.map(issue, range(parts))):
+                a, b = positions[j:j+2]
+                assert entry == current and result[:3] == (b-a, phase, 793) and len(result) == 15
+                current = transfer(pc, current, b-a, result[3:])
+                print(record((self.probe, j, a, b), result), file=out, flush=True)
+                rows.append((a, b, phase, result[3:]))
+        return rows
+
+
+def follow(k, clock, tapes, records, native=None, launch=None):
     """The clock and six complete tapes come from the seven setup scans."""
     start, pc = clock, START
     for p in range(4*k, 4*k+4):
         a, b, expected, _, phase = address(p)
         assert start == expected and clock < a
+        replies = (native or {}).get(p)
         for j, (pos, fields) in enumerate(cuts(p, 56 if p % 4 else 32)):
             assert clock < pos
-            if j and native and p in native:
-                left, right, scan, returned = native[p][j-1]
+            if j and replies is not None:
+                left, right, scan, returned = replies[j-1]
                 assert (left, right, scan) == (clock, pos, phase)
                 tapes = transfer(pc, tapes, pos-clock, returned)
             else:
                 pc, tapes, spare = seek(True, pc, tapes, pos-clock)
                 assert spare == 0
             check_file(pc, tapes, phase, fields)
+            if not j and launch and launch.probe == p:
+                assert p % 4 and pos == a and replies is None
+                replies = launch.scan(pc, tapes, phase, a, b)
+                assert len(replies) == 56
             if j:
                 row = (p, j-1, clock, pos, pos-clock, phase, 793, *state(tapes))
                 records.append("ProbeReturn " + " ".join(map(str, row)))
@@ -100,7 +151,8 @@ def follow(k, clock, tapes, records, native=None):
 
 
 class Live(Paired):
-    def __init__(self, initial, hist, native=None):
+    def __init__(self, initial, hist, native=None, launch=None):
+        self.launch = launch
         self.native = native
         super().__init__(initial)
         self.hist = hist
@@ -136,7 +188,7 @@ class Live(Paired):
         start = self.clock()
         assert start-before == 7*(W+1) and not self.s[x]
         tapes = tuple(tuple((b, n, 0) for b, n in self.s[key]) for key in regs)
-        end, returned = follow(len(self.calls), start, tapes, self.records, self.native)
+        end, returned = follow(len(self.calls), start, tapes, self.records, self.native, self.launch)
         self.unsigned += end-start
         for key, t in zip(regs, returned, strict=True):
             assert all(d == 0 for _, _, d in t)
@@ -150,11 +202,13 @@ class Live(Paired):
         self.calls.append((before, start, end, self.clock()))
 
 
-def replay(native=None):
+def replay(native=None, launch=None):
     if not __debug__:
         raise RuntimeError("enable assertions")
     hist, initial, finish = front()
-    machine = Live(initial, hist, native)
+    if launch:
+        assert 0 <= launch.probe < 196 and launch.probe % 4 and launch.probe not in (native or {})
+    machine = Live(initial, hist, native, launch)
     sweep(machine)
     assert len(machine.calls) == 49 and len(machine.records) == 9800
     machine.sampling = False
@@ -169,13 +223,31 @@ if __name__ == "__main__":
     parser.add_argument("--save", type=Path, help="new file for live return records")
     parser.add_argument("--initial", type=Path, nargs="+", help="logs of complete first probes")
     parser.add_argument("--native", type=Path, nargs="+", help="logs of complete later probes")
+    parser.add_argument("--run-probe", type=int, help="execute one later global probe from the live caller")
+    parser.add_argument("--exe", type=Path, help="check_div_gap executable")
+    parser.add_argument("--log", type=Path, help="new native log, one line per validated return")
+    parser.add_argument("--jobs", type=int, default=1)
     args = parser.parse_args()
     native = {}
     for initial, paths in [(True, args.initial), (False, args.native)]:
         if paths:
             lines = (line for path in paths for line in path.read_text().splitlines())
             native.update(native_rows(lines, initial=initial))
-    m = replay(native)
+    launch = None
+    if args.run_probe is not None:
+        p = args.run_probe
+        if not (0 < p < 196 and p % 4 and p not in native):
+            parser.error("choose a later probe absent from the input logs")
+        if not (args.exe and args.exe.is_file() and args.log and 1 <= args.jobs <= 56):
+            parser.error("provide --exe, --log and 1 to 56 workers")
+        if args.log.exists() or args.log == args.save:
+            parser.error("the native log requires a new, distinct path")
+        launch = NativeProbe(p, args.exe, args.jobs, args.log)
+    elif args.exe or args.log or args.jobs != 1:
+        parser.error("--exe, --log and --jobs require --run-probe")
+    m = replay(native, launch)
+    if launch:
+        print("Executed probe", launch.probe, "in 56 native slices from the live caller")
     if native:
         print("Used", sum(map(len, native.values())), "logged returns from probes", *sorted(native))
     for k, call in enumerate(m.calls):

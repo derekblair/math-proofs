@@ -1,8 +1,14 @@
-"""Synthetic return logs exercise the handoff, without observing new positions."""
-from unittest import TestCase, main
+"""Synthetic logs and short native segments exercise the live handoff."""
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from unittest import TestCase, main, skipUnless
 
-from check_affine import W, seed
-from check_live_dispatch import follow, native_rows
+from check_affine import START, W, seed
+from check_affine_focus import seek
+from check_div_gaps import state
+from check_live_dispatch import NativeProbe, follow, native_rows
 from check_probe_lean import predictions
 from check_probe_slices import address
 
@@ -36,6 +42,64 @@ class Returns(TestCase):
         for invalid in (rows[:-1], rows*2, self.lines):
             with self.assertRaises(AssertionError):
                 native_rows(invalid, initial=True)
+
+    @skipUnless(os.environ.get("HASSE_DIV_EXE"), "compiled division checker required")
+    def test_live_native(self):
+        # All four stable phases, including partial pages in the native slices.
+        width = 600000
+        for phase in range(4):
+            pc, entry, spare = seek(True, START, seed(1, 1, width), 4*width+5+18+phase*(width+1))
+            self.assertFalse(spare)
+            with TemporaryDirectory() as tmp:
+                log = Path(tmp) / "return.log"
+                run = NativeProbe(41, Path(os.environ["HASSE_DIV_EXE"]), 2, log)
+                rows = run.scan(pc, entry, phase, 17, 500018)
+                self.assertEqual(len(rows), 56)
+                lines = log.read_text().splitlines()
+                self.assertEqual(native_rows(lines)[41], [(a,b,i,list(s)) for a,b,i,s in rows])
+                for a, b, i, fields in rows:
+                    label, tapes, spare = seek(True, pc, entry, b-17)
+                    self.assertEqual((i, label, spare, fields), (phase, pc, 0, tuple(state(tapes))))
+                with self.assertRaises(FileExistsError):
+                    run.scan(pc, entry, phase, 17, 500018)
+
+    def test_launch_uses_entry(self):
+        # Issue the entire computed scan with a synthetic worker response.
+        p = 39
+        lines = self.lines[-56:]
+        expected = {int(line.split()[2]): line.split()[5:] for line in lines}
+        def respond(args, *, input, text):
+            data = list(map(int, input.split()))
+            n, phase = data[:2]
+            for row in expected.values():
+                if list(map(int, row[:3])) != [n, phase, 793]:
+                    continue
+                fields = list(map(int, row[3:]))
+                before = fields.copy()
+                for k in data[2:4]:
+                    before[2*k] += n
+                    before[2*k+1] += n
+                for k in data[4:6]:
+                    before[2*k] -= n
+                    before[2*k+1] -= n
+                if before == data[7:-2]:
+                    return " ".join(row)
+            self.fail("bad entry to live worker")
+        with TemporaryDirectory() as tmp, patch("subprocess.check_output", side_effect=respond):
+            log = Path(tmp) / "live"
+            run = NativeProbe(p, Path(tmp) / "fixture", 3, log)
+            records = []
+            result = follow(9, address(36)[2], seed(1,1,W), records, launch=run)
+            self.assertEqual(log.read_text().splitlines(), lines)
+            self.assertEqual((result, records), self.simulate(lines))
+
+    def test_bad_native_return(self):
+        with TemporaryDirectory() as tmp, patch("subprocess.check_output", return_value="1 0 793"):
+            log = Path(tmp) / "rejected"
+            run = NativeProbe(39, Path(tmp) / "fixture", 1, log)
+            with self.assertRaises(AssertionError):
+                follow(9, address(36)[2], seed(1,1,W), [], launch=run)
+            self.assertEqual(log.read_bytes(), b"")
 
     def test_integrity(self):
         for bad in ([], self.lines[1:], self.lines[:-1], self.lines[:55]+self.lines[56:],
