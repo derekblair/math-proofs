@@ -66,7 +66,8 @@ theorem codes_bound {T : Type} [Fintype T] [DecidableEq T]
     (hc : Fintype.card T ≤ 7*b+1) (S : Finset (Code T)) :
     S.card ≤ (7*b+2)^(7*b+1) := by
   apply (card_le_univ S).trans
-  rw [Code,Fintype.card_fun,Fintype.card_fin]
+  change Fintype.card (T → Fin (Fintype.card T + 1)) ≤ _
+  rw [Fintype.card_fun,Fintype.card_fin]
   exact (Nat.pow_le_pow_left (by omega : Fintype.card T + 1 ≤ 7*b+2) _).trans
     (Nat.pow_le_pow_right (by omega) hc)
 
@@ -75,20 +76,28 @@ theorem pins_bound (a : Fin b → Bool) :
   simpa using Fintype.card_le_of_injective
     (fun i : {i : Fin b // a i = true} => i.val) Subtype.val_injective
 
-theorem intro_bound (s : Row b n m) (hm : m ≤ 3*b) :
-    (Introduce.cells s).card ≤ (7*b+2)^(7*b+1) := by
-  apply codes_bound
-  rw [Introduce.Domain,Pins,Fintype.card_sum,Fintype.card_option,Fintype.card_fin]
+theorem intro_domain_size (s : Row b n m) (hm : m ≤ 3*b) :
+    Fintype.card (Introduce.Domain s) ≤ 7*b+1 := by
+  change Fintype.card ({i : Fin b // s.1 i = true} ⊕ Option (Fin m)) ≤ _
+  rw [Fintype.card_sum,Fintype.card_option,Fintype.card_fin]
   have := pins_bound s.1
   omega
+
+theorem join_domain_size {j : ℕ} (s : Row b n m) (hm : m ≤ 3*b) (hj : j ≤ 3*b) :
+    Fintype.card (Pins s.1 (Fin m ⊕ Fin j)) ≤ 7*b+1 := by
+  change Fintype.card ({i : Fin b // s.1 i = true} ⊕ (Fin m ⊕ Fin j)) ≤ _
+  simp only [Fintype.card_sum,Fintype.card_fin]
+  have := pins_bound s.1
+  omega
+
+theorem intro_bound (s : Row b n m) (hm : m ≤ 3*b) :
+    (Introduce.cells s).card ≤ (7*b+2)^(7*b+1) := by
+  exact codes_bound (intro_domain_size s hm) _
 
 theorem join_bound {k j : ℕ} (s : Row b n m) (t : Row b k j)
     (hm : m ≤ 3*b) (hj : j ≤ 3*b) :
     (RowJoin.orders s t).card ≤ (7*b+2)^(7*b+1) := by
-  apply codes_bound
-  rw [Pins,Fintype.card_sum,Fintype.card_sum,Fintype.card_fin,Fintype.card_fin]
-  have := pins_bound s.1
-  omega
+  exact codes_bound (join_domain_size s hm hj) _
 
 end URMForestLift.Reduction.Summary.Bits.Program
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.layer_bound
@@ -99,3 +108,5 @@ end URMForestLift.Reduction.Summary.Bits.Program
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.pins_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.intro_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.join_bound
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.intro_domain_size
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.join_domain_size

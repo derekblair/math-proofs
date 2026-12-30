@@ -42,6 +42,7 @@ def interpret (width : ℕ) (pack : Rows K R → List Bool) (unpack : List Bool 
     let arg := pull width unpack (arity op) bs
     (fire op arg.1).bind fun xs => interpret width pack unpack ops (pack (collect xs) ++ arg.2)
 
+omit [DecidableEq K] in
 theorem fire_arity {op : Op K R} {args : Stack K R} {xs : Rows K R}
     (h : fire op args = some xs) : arity op = args.length := by
   rcases args with _ | ⟨a, _ | ⟨b, _ | ⟨c, t⟩⟩⟩ <;>

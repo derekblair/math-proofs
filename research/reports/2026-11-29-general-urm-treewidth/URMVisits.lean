@@ -18,20 +18,14 @@ theorem introVisits_le (s : Row b n m) (hm : m ≤ 3*b) : introVisits s ≤ bran
   unfold introVisits branches
   apply Nat.add_le_add_right
   rw [← Finset.card_univ]
-  apply codes_bound
-  rw [Introduce.Domain,Pins,Fintype.card_sum,Fintype.card_option,Fintype.card_fin]
-  have := pins_bound s.1
-  omega
+  exact codes_bound (intro_domain_size s hm) _
 
 theorem joinVisits_le (s : Row b n m) (t : Row b k j)
     (hm : m ≤ 3*b) (hj : j ≤ 3*b) : joinVisits s t ≤ branches b := by
   unfold joinVisits branches
   apply le_trans _ (Nat.le_succ _)
   rw [← Finset.card_univ]
-  apply codes_bound
-  rw [Pins,Fintype.card_sum,Fintype.card_sum,Fintype.card_fin,Fintype.card_fin]
-  have := pins_bound s.1
-  omega
+  exact codes_bound (join_domain_size s hm hj) _
 
 def charge (xs : Rows (State b) R) (cost : State b → ℕ) :=
   (xs.map fun p => cost p.1).sum

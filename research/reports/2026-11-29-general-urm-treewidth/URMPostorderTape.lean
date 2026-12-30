@@ -63,6 +63,7 @@ inductive Replay (test : Rows K R → Prop) (pack : Rows K R → List Bool) (spa
       Replay test pack space (op :: ops) (args.flatMap pack ++ suffix)
         (2*(args.flatMap pack).length + 2*(pack (collect xs)).length + q) out
 
+omit [CommRing R] [DecidableEq K] in
 theorem flat_length (fixed : ∀ xs, (pack xs).length = width) (s : Stack K R) :
     (s.flatMap pack).length = s.length * width := by
   induction s with
