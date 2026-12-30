@@ -17,23 +17,7 @@ import sys
 
 
 DRIVER = run_path(str(Path(__file__).with_name("check-machine.py")))
-DECL = re.compile(r"(?:@\[[^]]*\]\s*)?(?:(?:noncomputable|protected) )?"
-                  r"(theorem|lemma|def|abbrev|structure|inductive|class)\s+([\w.']+)")
-
-
-def declarations(code):
-    """Match the report's named namespaces and public declaration syntax."""
-    stack = []
-    for line in code.splitlines():
-        line = line.strip()
-        if match := re.match(r"namespace\s+([\w.]+)", line):
-            stack.append(match[1])
-        elif stack and line == "end " + stack[-1]:
-            stack.pop()
-        elif match := DECL.match(line):
-            yield ".".join([*stack, match[2]]), match[1] in ("theorem", "lemma")
-    if stack:
-        raise ValueError(f"unclosed namespaces {stack}")
+declarations = DRIVER["declarations"]
 
 
 def targets(paths, requests, owners):
@@ -51,10 +35,10 @@ def targets(paths, requests, owners):
                 proofs.add(name)
     if missing := wanted - found.keys():
         raise ValueError(f"unresolved audit requests {sorted(missing)}")
-    # plan() requires every public sample theorem in the full request list.
-    # Some small independent roots have no named request in that list.
     names = [n for n in requests if found[n] in owners]
-    return names or sorted(proofs), len(proofs)
+    if not proofs.issubset(names) or {found[n] for n in names} != owners:
+        raise ValueError("incomplete named audit coverage")
+    return names, len(proofs)
 
 
 @dataclass
@@ -101,6 +85,22 @@ def stage_roots(paths, graph, stage):
     return sorted(owners - imported)
 
 
+def audit_tail(text, names, stage):
+    """Preserve the typed examples alongside the stage's named requests."""
+    if stage is None:
+        return "\n".join("#print axioms "+n for n in names)
+    tail = text[text.index("\n#print axioms ")+1:].rstrip()
+    if stage == "independent":
+        before, rest = tail.split("-- Begin exact count checks\n")
+        _, after = rest.split("-- End exact count checks\n")
+        wanted = set(names)
+        tail = "\n".join(line for line in (before+after).splitlines()
+                         if not line.startswith("#print axioms ") or line.removeprefix("#print axioms ") in wanted)
+    if re.findall(r"^#print axioms (\S+)", tail, re.M) != names:
+        raise ValueError("stage and named requests differ")
+    return tail
+
+
 def scope(roots, *, stage=None):
     if stage is not None and roots:
         raise ValueError("choose either a stage or explicit roots")
@@ -119,7 +119,8 @@ def scope(roots, *, stage=None):
     names, minimum = targets(paths, requests, owners)
     if not names or not minimum:
         raise ValueError("no public proofs in scope")
-    head, _, body = DRIVER["audit_sections"](DRIVER["AUDIT"].read_text())
+    text = DRIVER["AUDIT"].read_text()
+    head, _, body = DRIVER["audit_sections"](text)
     # The full driver's fixed lower bound is too large for small imports.
     # Here the bound counts public source theorems in precisely these files.
     guard = "theorems ≥ 1626"
@@ -128,7 +129,7 @@ def scope(roots, *, stage=None):
     body = body.replace(guard, f"theorems ≥ {minimum}")
     modules = ",\n    ".join("`"+name for name in sorted(owners))
     source = "\n".join([*(f"import {name}" for name in roots), head+modules+body,
-                        *("#print axioms "+n for n in names)])+"\n"
+                        audit_tail(text, names, stage)])+"\n"
     digest = sha256(source.encode())
     for path in files:
         digest.update(path.stem.encode()+b"\0"+sha256(path.read_bytes()).digest())

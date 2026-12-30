@@ -45,6 +45,20 @@ class ClockTests(TestCase):
                 clock.scope(["HasseDifferences"], stage="complete")
         self.assertEqual(full.files, paths)
         self.assertEqual(full.names, requests)
+        original = clock.DRIVER["AUDIT"].read_text()
+        tail = original[original.index("\n#print axioms ")+1:]
+        self.assertTrue(full.source.endswith(tail+f'#eval IO.println "{full.marker}"\n'))
+        self.assertEqual(len(re.findall(r"^example\b", full.source, re.M)), 38)
+        self.assertEqual(len(re.findall(r"^example\b", early.source, re.M)), 30)
+        self.assertIn(":= edge_grids_exact", full.source)
+        self.assertNotIn("edge_grids_exact", early.source)
+        self.assertIn(":= edge_power_replays", early.source)
+        self.assertIn("CoMoMActualLoop.activeRun_exact", early.names)
+        self.assertIn("HasseCounting.Stack.Pivot.lower", early.names)
+        for bad in (original.replace("-- Begin exact count checks", ""),
+                    original.replace("-- End exact count checks", "")):
+            with self.assertRaises(ValueError):
+                clock.audit_tail(bad, early.names, "independent")
         self.assertEqual(early.files, paths[:len(early.files)])
         self.assertLess(set(early.names), set(full.names))
         prefix = {p.stem for p in early.files}
@@ -53,6 +67,29 @@ class ClockTests(TestCase):
         for name in graph:
             deps = clock.DRIVER["dependency_closure"](graph, [name])
             self.assertEqual(name in prefix, not any(d.startswith("HasseEdgeProof") for d in deps))
+
+    def test_named_coverage(self):
+        check = clock.DRIVER["check_inventory"]
+        inventory = {"A": [("X.proof", True), ("X.next", True)], "B": [("Y.data", False)]}
+        requests = ["X.proof", "X.next", "Y.data"]
+        self.assertEqual(check(inventory, requests), set(requests[:2]))
+        for bad in [requests[1:], requests[:2], requests*2, requests+["Y.other"]]:
+            with self.assertRaises(ValueError):
+                check(inventory, bad)
+        with self.assertRaisesRegex(ValueError, "ambiguous"):
+            check(dict(inventory, C=inventory["B"]), requests)
+
+    def test_public_syntax(self):
+        code = """namespace X.Y
+private theorem localProof : True := trivial
+@[simp] protected lemma ok : True := trivial
+namespace Z
+def one := 1
+end Z
+end X.Y"""
+        self.assertEqual(list(clock.declarations(code)), [("X.Y.ok", True), ("X.Y.Z.one", False)])
+        with self.assertRaises(ValueError):
+            list(clock.declarations("namespace X"))
 
     def test_stage_order(self):
         graph = {"Leaf": [], "Root": ["Leaf"], "Solo": [], "HasseEdgeProof00": ["Root"],

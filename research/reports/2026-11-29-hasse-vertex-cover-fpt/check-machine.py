@@ -511,18 +511,52 @@ def dependency_closure(graph, roots):
     return seen
 
 
-def sweep_theorems(code):
-    """Public named proofs in the sample modules, which use named namespace ends."""
+DECL = re.compile(r"(?:@\[[^]]*\]\s*)?(?:(?:noncomputable|protected) )?"
+                  r"(theorem|lemma|def|abbrev|structure|inductive|class)\s+([\w.']+)")
+
+
+def declarations(code):
+    """Match the report's named namespaces and public declaration syntax."""
     stack = []
     for line in code.splitlines():
-        if m := re.match(r"^namespace\s+([\w.]+)", line):
-            stack.append(m[1])
-        elif stack and line.strip() == "end " + stack[-1]:
+        line = line.strip()
+        if match := re.match(r"namespace\s+([\w.]+)", line):
+            stack.append(match[1])
+        elif stack and line == "end " + stack[-1]:
             stack.pop()
-        elif m := re.match(r"^\s*(?:@\[[^]]*\]\s*)?(?:theorem|lemma)\s+([\w.']+)", line):
-            name = ".".join([*stack, m[1]])
-            if name.startswith(SWEEP + "."):
-                yield name
+        elif match := DECL.match(line):
+            yield ".".join([*stack, match[2]]), match[1] in ("theorem", "lemma")
+    if stack:
+        raise ValueError(f"unclosed namespaces {stack}")
+
+
+def sweep_theorems(code):
+    """Public named proofs in the sample namespace."""
+    for name, theorem in declarations(code):
+        if theorem and name.startswith(SWEEP + "."):
+            yield name
+
+
+def check_inventory(inventory, requests):
+    """Require every public proof and at least one named report from every owner."""
+    owners, proofs = {}, set()
+    for module, entries in inventory.items():
+        for name, theorem in entries:
+            if name in owners:
+                raise ValueError(f"ambiguous owner for {name}")
+            owners[name] = module
+            if theorem:
+                proofs.add(name)
+    wanted = set(requests)
+    if len(requests) != len(wanted):
+        raise ValueError("duplicate axiom request")
+    if unknown := wanted - owners.keys():
+        raise ValueError(f"unresolved audit requests {sorted(unknown)}")
+    if missing := proofs - wanted:
+        raise ValueError(f"missing axiom requests for {sorted(missing)}")
+    if absent := inventory.keys() - {owners[n] for n in wanted}:
+        raise ValueError(f"no named axiom request for {sorted(absent)}")
+    return proofs
 
 
 def compile_order(graph):
@@ -557,11 +591,11 @@ def plan():
             if file.stem in paths:
                 raise ValueError(f"duplicate module {file.stem}")
             paths[file.stem] = file
-    graph, proofs = {}, set()
+    graph, inventory = {}, {}
     for name, path in paths.items():
         code = source(path)
         graph[name] = imports(code)
-        proofs.update(sweep_theorems(code))
+        inventory[name] = list(declarations(code))
     audit = source(AUDIT)
     checks = [source(driver) for driver in (CHECKS, HALT)]
     seen = dependency_closure(graph, imports(audit))
@@ -574,13 +608,13 @@ def plan():
     if missing := HEADLINES.keys() - seen:
         raise ValueError(f"unaudited headline roots {missing}")
     requests = re.findall(r"^#print axioms (\S+)", audit, re.M)
-    if len(requests) != len(set(requests)):
-        raise ValueError("duplicate axiom request")
-    if missing := (proofs | COST_PROOFS | {f"{SWEEP}.{key}" for key in TARGETS}) - set(requests):
+    proofs = check_inventory(inventory, requests)
+    if missing := (COST_PROOFS | {f"{SWEEP}.{key}" for key in TARGETS}) - set(requests):
         raise ValueError(f"missing axiom requests for {sorted(missing)}")
     order = compile_order(graph)
     print(f"Static checks passed for {len(order)} report modules and three drivers. "
-          f"{len(requests)} distinct axiom requests including {len(proofs)} public sample proofs.",
+          f"{len(requests)} distinct axiom requests including {len(proofs)} public proofs "
+          f"({sum(n.startswith(SWEEP+'.') for n in proofs)} sample proofs).",
           flush=True)
     return [paths[name] for name in order], graph, requests
 
