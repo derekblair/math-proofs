@@ -61,8 +61,8 @@ theorem activeEntry_exact (p : Dot.Workspace s w) (slots : s (work 10) = unary M
   have back := repay_exact (X := work 10) (T := work 9) (s := s[save ↦ val])
     (x := M) (by decide) slots spare k.val
   have eq : v[save ↦ val] = borrowed (s[save ↦ val]) (work 10) (work 9) M k.val := by
-    funext b
-    cases b <;> first | rfl | simp [v,borrowed,Function.update_apply]
+    funext reg
+    cases reg <;> rfl
   exact take.seq ((run.congr eq rfl).seq back)
 
 theorem activeEntry_runs (p : Dot.Workspace s w) (slots : s (work 10) = unary M)
@@ -85,18 +85,18 @@ theorem product_exact {X Y Z : Reg} (h : (X :: Y :: Z :: tmp :: alu.list).Nodup)
   nodup_ne ne
   let v := s[X ↦ enc (w+1) x][Y ↦ enc (w+1) y]
   have clear : alu.Clear v :=
-    (p.clear.upd (A := X) (by simp [alu,Wiring.list,*])).upd (A := Y) (by simp [alu,Wiring.list,*])
+    (p.clear.upd (A := X) (by simp [alu,Wiring.list, *])).upd (A := Y) (by simp [alu,Wiring.list, *])
   have temp : v tmp = [] := by
     unfold v
     rw [Function.update_of_ne (show tmp ≠ Y by assumption),
       Function.update_of_ne (show tmp ≠ X by assumption),p.temp]
   have run := mulInto_runs alu h (w+1) x y (s := v)
-    (by simp [v,*]) (by simp [v]) clear temp
-  rw [show v Z = [] by simp [v,*],List.append_nil] at run
+    (by simp [v, *]) (by simp [v]) clear temp
+  rw [show v Z = [] by simp [v, *],List.append_nil] at run
   refine run.congr ?_ rfl
-  funext b
+  funext reg
   simp only [v]
-  chain_at b [X,Y,Z]
+  chain_at reg [X,Y,Z]
 
 theorem product_runs {X Y Z : Reg} (h : (X :: Y :: Z :: tmp :: alu.list).Nodup)
     (p : Dot.Workspace s w) (hx : s X = []) (hy : s Y = []) (hz : s Z = [])
@@ -181,7 +181,7 @@ theorem convolutionTerm_exact (p : EquationFrame s M r w h t i)
   have eq : v[work 55 ↦ unary k.val][total ↦ enc (w+1) (f x k)] =
       u[work 55 ↦ unary k.val] := by
     funext q
-    cases q <;> first | rfl | simp [u,Function.update_apply]
+    cases q <;> rfl
   have entry := activeEntry_exact pu ready.bound ready.count p.size p.point p.spare
     (p.high 55 (by decide)) p.src p.divisor p.saved k hm
   have prod := levelProduct_exact pv p.level p.src p.saved p.divisor p.dest (f x k)

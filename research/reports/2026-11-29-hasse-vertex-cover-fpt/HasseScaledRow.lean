@@ -40,11 +40,11 @@ theorem scaledCE_exact (p : EquationFrame s M r w h t i)
   rw [show u total = [] from p.dest,List.append_nil] at add
   have run := convolutionTerm_exact p f old bank hm x ok k (enc (w+1) sum)
   refine (run.seq add).congr ?_ rfl
-  funext b
-  by_cases he : b = work 60
-  · subst b; exact (p.high 60 (by decide)).symm
-  by_cases hs : b = source
-  · subst b; exact p.src.symm
+  funext reg
+  by_cases he : reg = work 60
+  · subst reg; exact (p.high 60 (by decide)).symm
+  by_cases hs : reg = source
+  · subst reg; exact p.src.symm
   simp [u,y,Function.update_apply,he,hs]
 
 theorem scaledCE_runs (p : EquationFrame s M r w h t i)
@@ -80,9 +80,9 @@ theorem scaledPC_runs (p : EquationFrame s M r w h t i) (N : Alphabet r → ℤ)
 
 theorem unbias (s : Store Reg) (x : Alphabet r → ℕ) (M j : ℕ) :
     (decoded s x (M+j))[work 55 ↦ unary j] = decoded s x j := by
-  funext b
-  by_cases he : b = work 55
-  · subst b; rfl
+  funext reg
+  by_cases he : reg = work 55
+  · subst reg; rfl
   simp [decoded,Function.update_apply,he]
 
 /-- Once the dot product has been computed, the row tag fixes which

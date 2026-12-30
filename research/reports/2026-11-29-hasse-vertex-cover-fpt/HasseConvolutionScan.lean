@@ -77,7 +77,7 @@ r-(i+1). No iteration is skipped after a successful comparison. -/
 def shiftStepTicks (w h : ℕ) (k : Fin M)
     (x : OffsetBelow (Alphabet r) (Fintype.card (Fin M)))
     (y : OffsetLE (Alphabet r) (Fintype.card (Fin M))) (i : ℕ) :=
-  if hi : i < r then tryTicks w h k x y ((Exec.number r).symm ⟨r-(i+1),by omega⟩) else 0
+  if hi : i < r then tryTicks w h k x y ((Exec.number r).symm ⟨r-(i+1),Nat.sub_lt (Nat.zero_lt_of_lt hi) (Nat.succ_pos i)⟩) else 0
 
 def scanShiftTicks (w h : ℕ) (k : Fin M)
     (x : OffsetBelow (Alphabet r) (Fintype.card (Fin M)))
@@ -147,7 +147,7 @@ theorem scanShifts_exact (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
         rw [ite_eq_right hit]
         simp only [acc,same]
     have tag : borrowed s (work 11) (work 63) (i+1) n (work 11) =
-        unary (Exec.number r j).val := by rw [num] <;> rfl
+        unary (Exec.number r j).val := by rw [num]; rfl
     have run := tryShift_exact (p.indexed (i+1) n) hm hd j tag (acc i)
     change Runs tryShift _
       ((borrowed s (work 11) (work 63) (i+1) n)[total ↦ enc (w+1)
@@ -156,13 +156,13 @@ theorem scanShifts_exact (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
     have input :
         (borrowed s (work 11) (work 63) (i+1) n)[total ↦ enc (w+1) (acc i)] =
           (S i)[work 11 ↦ unary (r-i-1)][work 63 ↦ unary (i+1)] := by
-      funext b
-      by_cases c : b = work 11
-      · subst b
+      funext reg
+      by_cases c : reg = work 11
+      · subst reg
         change unary n = unary (r-i-1)
         rw [Nat.sub_sub]
-      by_cases a0 : b = work 63
-      · subst b; rfl
+      by_cases a0 : reg = work 63
+      · subst reg; rfl
       simp [S,borrowed,Function.update_apply,c,a0]
     rw [input] at run
     rw [shiftStepTicks,dite_eq_left hi]
@@ -170,20 +170,21 @@ theorem scanShifts_exact (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
   have loop := Grid.times_loop_exact (I := work 11) (I' := work 63) (p := tryShift)
     (by decide) r S (shiftStepTicks w h k x y) (fun _ _ => rfl) (fun _ _ => rfl) body
   have init : S 0 = s[total ↦ enc (w+1) 0] := by
-    funext b
-    by_cases a0 : b = work 11
-    · subst b; exact count.symm
-    by_cases c : b = work 63
-    · subst b; exact spare.symm
+    funext reg
+    by_cases a0 : reg = work 11
+    · subst reg; exact count.symm
+    by_cases c : reg = work 63
+    · subst reg; exact spare.symm
     simp [S,borrowed,Function.update_apply,a0,c,start]
   rw [init] at loop
   refine (writeZero_exact p).seq (loop.congr ?_ rfl)
-  funext b
-  by_cases a0 : b = work 11
-  · subst b; exact count.symm
-  by_cases c : b = work 63
-  · subst b; exact spare.symm
-  simp [S,borrowed,Function.update_apply,a0,c,finish] <;> rfl
+  funext reg
+  by_cases a0 : reg = work 11
+  · subst reg; exact count.symm
+  by_cases c : reg = work 63
+  · subst reg; exact spare.symm
+  simp [S,borrowed,Function.update_apply,a0,c,finish]
+  rfl
 
 theorem scanShifts_runs (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
     (hd : ∀ k j, d k j = sampleEntry h t k.val (Exec.number r j).val)
@@ -278,7 +279,7 @@ theorem ordinaryCE_exact (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
   simp only [decide_eq_true_eq]
   by_cases eq : k = l
   · subst l
-    simp only [ite_eq_left (rfl : k.val = k.val)]
+    simp only
     exact clear.seq (sameSlot_exact p hm hd count spare)
   · have ne : k.val ≠ l.val := fun e => eq (Fin.ext e)
     simp only [ite_eq_right ne,ce_other d m x y k l eq]

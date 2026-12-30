@@ -206,7 +206,7 @@ theorem ordinaryPC_exact (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
   have eq : (borrowed s (work 11) (work 63) r i)[total ↦ word] =
       borrowed (s[total ↦ word]) (work 11) (work 63) r i := by
     funext q
-    cases q <;> first | rfl | simp [borrowed,Function.update_apply]
+    cases q <;> rfl
   exact take.seq ((run.congr eq rfl).seq back)
 
 theorem ordinaryPC_runs (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)

@@ -45,9 +45,10 @@ theorem scaledFactor_prim : Nat.Primrec scaledFactor := by
   unfold extraCost rankCost offsetScanCost digitCost testCost Layout.mulUCost readCost
     Dot.sizeCap types
   dsimp only
+  have ident : Nat.Primrec (fun x => x) := Nat.Primrec.id
   with_reducible repeat' first
     | exact Nat.Primrec.const _
-    | exact Nat.Primrec.id
+    | exact ident
     | apply plus
     | apply HasseCounting.times
     | apply power
