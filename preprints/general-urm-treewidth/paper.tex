@@ -25,6 +25,10 @@ a path decomposition from an edge file. Its width depends on the
 file order. A third driver finds a minimum-width decomposition by
 exhaustive search and evaluates the same histogram using joins.
 This search takes factorially many trials in the edge count.
+A separate written bit algorithm (page~\pageref{sec:directbits})
+uses separators to obtain width at most $4(t+1)$ and streams the
+numbered recurrence. Lean checks its framing and loop controller,
+with a conditional bound for composing them with local routines.
 Exclusion-first indexing remains a draft for this
 solver. Further drafts construct incidence maps
 throughout a chosen derivation and evaluate the signed scores and
@@ -2340,8 +2344,8 @@ changes the additive term in the bound to $338N^3$.
 The file order can force a large bag even on a tree. A separate
 checked algorithm permits joins and obtains the ordinary treewidth
 $t$ from the same records. It uses exhaustive search. This resolves
-the width guarantee, leaving the time bound for finding a suitable
-decomposition open.
+the width guarantee. The faster construction on page~\pageref{sec:directbits}
+has a written proof and only partial Lean coverage.
 
 \emph{Encoding the choices.}
 Take a full ordered binary tree with one oriented edge at each
@@ -2518,6 +2522,279 @@ this implementation. An efficient decomposition algorithm,
 bit costs for the remaining trials, control, parsing and wiring,
 and a global working space bound remain open in Lean.
 
+
+\paragraph{A direct bit algorithm from graph records.}
+\label{sec:directbits}
+We now give a different implementation of the numbered recurrence.
+It constructs a bounded-width grouping by separators, enumerates
+trial indices in decreasing order, and inserts a successful row
+immediately. This avoids both the factorial search and the storage
+of a list of raw rows. We give a written proof of the complete
+time and space estimates and distinguish the parts checked in Lean.
+
+\emph{Claim.}
+Under the same graph packet promises, a deterministic machine on a
+fixed number of bit stacks returns infeasibility or the optimum and
+its size histogram. Write $L=N+2$, let $w$ be the width it obtains,
+and set $b=w+1$, $a=2J+H$ at this slot count. Then $w\le 4(t+1)$.
+With $S=(4b+2)^{15b+2}$ and some fixed polynomial $F$, the bit steps and peak bits, respectively,
+are bounded by
+\[
+\begin{split}
+ &O\left(3^{3(t+1)+1}L^8+
+   D\,2^a F(L)\bigl(1+S+(7b+1)2^{7b+1}+(4b+2)^{21b}\bigr)\right),\\
+ &O\left((1+S)F(L)\right).
+\end{split}
+\]
+Both are $2^{O((t+1)\log(t+2))}N^{O(1)}$. The exponent on $N$ is
+independent of the width. Charge a step for testing the tops and
+changing a bounded number of bits under finite control. Two stacks
+can hold the two sides of a tape head. An unchanged suffix of length
+$s$ adds $s$ initial cells and needs no traversal. We count the input,
+the reply and all temporary storage. These estimates concern the
+algorithm below. They say nothing about the cost of evaluating a Lean
+term using the runtime's representation of functions or lists.
+
+\emph{Framing.}
+Start with the graph bits. Read each run of ones up to its zero,
+saving three unary counts $p,u,m$. Build the row clock
+$\ell=2p+u+3$ at the same time, starting with three marks and
+spending one extra tick per name bit. Make a second copy of the
+edge count while reading it. For each of these $m$ marks move one
+row to a reverse stack, shifting one mark per bit to a spent stack,
+then restore the clock. Turn the payload back for forward reading.
+In the nine-state controller each row takes $2\ell+3$ transitions
+before the final turn. Including that turn, the total is
+\[
+  2p+u+4m+5+3m\ell\le 4N .
+\]
+The initial nine stacks and control use $N+s+7$ bits and gain at
+most one bit per step. The checked framing theorem gives at most
+$5N+s+7$ bits at every prefix and preserves the suffix, also for
+$m=0$. It delivers the raw payload, three dimensions and a reusable
+row clock. The next phase reads two $p$-bit names, the required then
+allowed flags and a signed $(u+1)$-bit weight per record, with each
+word least significant bit first.
+
+\emph{Building the grouping.}
+Compress just the $h\le 2m$ distinct endpoint words by comparisons.
+Keep the oriented records with their two flags and signed weights.
+If there are no edges take the empty shape. Otherwise try
+$k=1,2,\ldots$ until the first success. At a call on an induced
+graph with vertices $U$ keep a boundary $X\subseteq U$ of size at
+most $3k$, initially empty. The top bag must contain $X$. Use one
+bag if $|U|\le 3k+1$. Otherwise extend $X$ in name order to a set
+$W$ of size $3k+1$. Seek a set $Z$ of at most $k$ vertices whose
+deletion leaves at most $2k$ terminals of $W$ in any component.
+
+At $k=t+1$ restrict a witnessing decomposition to $U$ and assign
+each terminal to one bag containing it. Some bag has at most half
+the assignments in each tree component after its removal. To find
+one in this existence argument, move toward a side with more than
+half while possible. No step can be reversed. Deleting the vertices
+of this bag suffices. Connected occurrences avoiding the bag, and
+intersecting occurrences for adjacent vertices, place each remaining
+graph component in one tree component. Half of $3k+1$ is at most $2k$.
+
+For the actual search, try the at most $3^{3k+1}$ partitions of
+$W$ into a deleted part $Y$ and two sides of size at most $2k$ each,
+with $|Y|\le k$. Given a feasible $Z$, use $Y=W\cap Z$. The remaining
+terminal counts across components total between $2k+1$ and $3k+1$.
+If any one count exceeds $k$, take that component alone on one side.
+Otherwise accumulate components until the sum first exceeds $k$.
+Either way its sum lies between $k+1$ and $2k$ and the remaining side
+has between one and $2k$ terminals.
+
+In $U\setminus Y$ test for a vertex cut of size at most
+$r=k-|Y|$ separating the two sides and avoiding both. Split each
+vertex into input and output with a unit arc, raised to capacity
+$r+1$ at terminals. Give capacity $r+1$ also to the arcs for both
+directions of each edge, from output to input, and the connections
+from a source to the first side's inputs and from the second side's
+outputs to a sink. Augment by one on residual paths including
+reverse arcs. A feasible deletion bounds the flow by $r$ by summing
+conservation on the reachable side after removing its unit arcs.
+Hence $r+1$ augmentations reject the split. If no path remains sooner,
+the reachable side in the residual graph has all outgoing arcs
+saturated and zero incoming flow in the original network. Its cut
+has capacity at most $r$ and crosses only nonterminal split arcs.
+Their vertices together with $Y$ give $Z$. Failure of all partitions
+at any call aborts the guess.
+
+Use top bag $B=W\cup Z$. Recurse for every component $C'$ of
+$U\setminus B$ on $C'$ together with its neighbors in $B$, these
+neighbors forming the new boundary. Those outside $Z$ lie in the
+same component as $C'$ after deleting $Z$, so the new boundary has
+size at most $2k+k$. Repeating precisely these boundary vertices
+ensures edge coverage and connected occurrences. The disjoint
+child interiors omit at least one vertex of the old interior since
+$W$ strictly extends $X$. Thus even an aborted guess makes at most
+$h$ calls. Success occurs by $t+1$ and every bag has size at most
+$4k+1$. Assign each record to its first covering bag and group there
+as in the earlier conversion, ignoring empty branches. Measure the
+junctions by comparing subtree incidence counts with total degrees.
+We obtain $w\le 4k$ and $D\le 1+5m+(m-1)_+(w+3)$.
+
+For a sequential bound, store a dense matrix of residual capacities,
+a search queue with parents, the pending subproblems, bags, shape and
+incidence counts in $O(L^2)$ fields of $O(L)$ bits. Reuse a single
+matrix across partitions. One split takes $O(L^3)$ field operations
+including at most $k+1$ searches, each inspecting $O(L^2)$ arcs.
+This also allows finding components and boundaries. There are
+$O(L)$ guesses with $O(L)$ calls each. Each field operation fits
+$O(L^3)$ bit steps even with full scans, counters, copies and rewind.
+This gives the first time term and $O(L^3)$ bits through measurement.
+Use the earlier nice construction and propagate slots downwards,
+copying the same dictionary to both children at a join. Scan the
+$m$ records for edge payloads. Store the postorder script explicitly.
+All these lists, their construction stacks, and the generation of
+$D$ unary marks and $a$ ones fit polynomial time and space in $L$,
+since $b\le 2m+1$ and $D=O(L^2)$. No table addresses are required
+to generate the script.
+
+\emph{A counter in place of a raw file.}
+At each node run through all $a$-bit words from all ones to all
+zeros. Interpret the high $J$ bits as a position of the left table,
+the next $J$ as a right position and the low $H$ as a proposal.
+Use a singleton dummy table for a missing operand. Out-of-range
+positions give no row. In increasing order, filtering out misses
+gives the nested list in left, right and proposal order. Indeed
+successive chunks of $2^H$ have fixed child positions, and successive
+groups of $2^J$ chunks have fixed left position. This statement allows
+gaps and repeated output rows.
+
+Apply the recurrence's insertion once per success during the
+\emph{decreasing} traversal. After any prefix the accumulator is
+exactly the collection of a suffix of the raw list. This follows
+by induction since the next successful insertion prepends one
+element to that suffix before its right fold. This preserves order
+even for noncommutative updates. At index zero save the result and
+advance the script regardless of success. Thus a job with no
+emissions still saves an empty table. Inducting over the script gives
+the same tables as the numbered recurrence.
+
+The clock holds the low bit on top. Borrow across zeros, pushing
+unary marks, change the first one to zero and rewind the marks
+as ones. A borrow off the end consumes a node mark and rewinds
+the whole word. For $i$ low bits above a fixed high part, count
+steps up to arrival of a borrow at the high part. There is one
+offer at $i=0$. For $i+1$ bits the two blocks have a change of
+bit and rewind between them and one final borrow, giving
+$c_{i+1}=2c_i+i+3$. Thus $c_i+i+4=5\cdot2^i$.
+The final wrap costs $a+2$ further steps. The controller takes
+$D(5\cdot2^a-2)$ transitions including $D2^a$ offers. It needs
+$D+a+2$ bits including the mode, since each displaced bit has just
+one mark and node marks can only disappear.
+
+\emph{Implementing one offer.}
+Use an explicit table of at most $S$ rows per node and one current
+table. In a row store both dimensions, the activity and coverage
+masks, endpoint pairs, selection bits and rank array in their numbered
+order. Each dimension is at most $3b$. Keep a presence bit separate
+from the numerical fields. The following rules realize the proposal
+order and bound the temporary work.
+
+\begin{enumerate}
+\item For $q$ live pins use all strings of $q$ digits in base $q+1$,
+including one empty string for $q=0$. Decode the code index by repeated
+division, rejecting overflow. When $q=0$ accept only code index zero. Bag pins come first in slot
+order. Append the left and right occurrences at a join, or the new
+pin then the old occurrences at introduction. Omitted inactive slots
+would have constant zero digits. Thus the integer order with the
+first digit most significant agrees with the sorted code keys.
+Test that each digit counts strictly smaller pins with multiplicity
+and check the child comparisons and compatibility. At introduction
+reserve index zero for inactivity and shift the code numbers by one.
+An already active slot rejects the introduction. An edge uses skip then
+select, rejecting skip when required and selection when disallowed.
+Selection needs active uncovered ends of equal rank. On a skip,
+scan the unselected edge if both ends are active, even if forbidden,
+and otherwise pass the child row through unchanged.
+Forget checks coverage and has just one proposal, as does the leaf.
+All other indices are vacant. Since $q\le7b+1$, the $H$ bits suffice
+even with the extra index.
+\item Materialize each Boolean mask. Run the stable descending score
+scan with increasing occurrence indices at ties. The exhaustive cut
+test uses at most $(7b+1)2^{7b+1}$ trials on the temporary interface.
+Reject a lost selected occurrence before compression. Repeatedly
+take the least eligible nonterminal of degree at most two. Remove
+an isolate or contract its strongest incidence, breaking equal
+scores by the greatest occurrence index. Each step removes one
+vertex. Use current endpoints and original surviving scores, and
+count the distinct exposed levels lost for the projection sign,
+including the old terminal on forgetting. Renumber as in the
+numbered row construction.
+\item To implement the exact canonical minimum, enumerate rows
+of these same dimensions and two permutation arrays for private
+vertices and occurrences. Reject nonbijections. Check the decoded
+masks, incidence, selection and live comparisons pointwise after
+renaming. Keep the least admissible presentation in the row order.
+For at most $3b$ private vertices and $3b$ occurrences, there are
+at most $15b$ row fields with at most $4b+2$ choices each, and
+at most $6b$ permutation fields of the same bound. Even testing
+all functions before rejecting nonbijections takes at most
+$(4b+2)^{21b}$ trials. Store only counters, one candidate and the
+current minimum.
+\item Use the branch sign and selected-edge factor from the
+recurrence. Multiply by the child values, scan the current table
+for a key match and replace the first hit by the competition result
+or append on a miss. The suffix bound guarantees room for the
+append. Use $u+1$ bits for scores and $2J+H+HD+2$ bits per
+coefficient through degree $D$. Schoolbook convolution modulo the
+word modulus preserves each low coefficient. Signed comparison
+is exact by the score bound, and the suffix bound allows signed
+decoding after competition. Keep a key even if all coefficients
+cancel. The final close probes the initial key and writes the
+fixed-width reply with its presence flag and zero padding on
+absence. The graph interpretation of the numbered recurrence
+now gives the claim about the output.
+\end{enumerate}
+
+The $D$ tables and the current table occupy $(1+S)L^{O(1)}$ bits.
+The script, individual rows, binary position counters, masks, trial
+arrays, arithmetic scratch and reply each use $L^{O(1)}$ bits.
+Read and restore the shared counter by a scratch stack. Fetch the
+two operand rows and update the result by sequential scans on
+separate tapes, using a reversed copy for rewind. These passes,
+including comparisons and any copy at a close, cost
+$(1+S)L^{O(1)}$ steps per offer. Run the cut and canonical trials
+on the copied local fields, in succession. Each individual trial
+uses only polynomially many scans of polynomial-length strings.
+Generate the next choice by digit carry and test exhaustion on tape.
+All nested loops apart from the stated search domains have fixed
+depth and polynomial ranges, including sorting and contraction
+on $O(b)$ elements and the word arithmetic. Thus their overhead
+is absorbed into a single $F$ as claimed. No uncharged circuit,
+wire lookup, materialized history, or stored list of trial outcomes
+is needed. To make a service total even on out-of-order calls,
+keep a second expected index with the script cursor. On a mismatch
+enter an absorbing error state. The checked order prevents this on
+a scheduled run. Comparing, decrementing and resetting this extra
+index cost polynomial time and space in $L$.
+
+\emph{Scope of the checks.}
+Lean verifies framing, the clock, the padded order and suffix
+identities, and a conditional composition. If setup from the framed
+state uses $U$ steps and at most $M$ bits, and the handler replaces
+each offer by at most $T+1$ steps, restoring its word and using at
+most $a+P$ bits for word and client together, the composed bounds are
+\[
+\begin{split}
+ &4N+U+2+D(5\cdot2^a-2)+D2^aT,\\
+ &2+\max\{5N+s+7,M,D+a+2+P\}.
+\end{split}
+\]
+Here $P$ includes persistent client data. Setup must deliver the
+actual counters. The maximum applies inside calls as well as at
+boundaries. The generic table conclusion requires fitting operands
+and agreement of each scheduled decoded update with the stated event.
+Separate Lean lemmas check centroid side loads on binary trees,
+grouping whole components by count, and the pending-interior
+potential. Binarization can duplicate a bag with zero new assignments.
+The graph separator and flow construction, concrete setup and
+handler, and their refinement to the numbered solver remain written
+arguments. In particular the general transition interfaces alone
+cannot certify that a client uses elementary bit operations.
 
 \paragraph{One residue per entry (unverified Lean draft).}
 Let $m$ count introduced edges at the root. Set
@@ -8579,7 +8856,11 @@ are disjoint and their union is the total loss. The checked labelling
 of numbered positions now proves the histogram identity. The postorder drivers inherit it
 on valid inputs with graph-edge requirements. One graph-only version
 uses the width of the given edge order. Another attains treewidth by
-exhaustive search over binary groupings of edges. Separate drafts for indexing
+exhaustive search over binary groupings of edges. The direct bit
+algorithm on page~\pageref{sec:directbits} has a written bound
+from graph records through the reply. Its concrete separator,
+setup and local service still require formalization.
+Separate drafts for indexing
 still require checks of the schedule-wide incidence maps and the fixed circuits,
 register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
