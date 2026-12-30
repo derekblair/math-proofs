@@ -20,7 +20,7 @@ theorem fold (N : Input n) (xs seen : List (Fin n)) (t : State n A)
   induction xs generalizing seen t k with
   | nil =>
     simp only [raw,List.map_nil,List.sum_nil,List.length_nil,hits,List.filter_nil,
-      List.append_nil,List.foldl_nil,bill,zero_add,zero_mul,add_zero]
+      List.append_nil,List.foldl_nil,bill,zero_mul,add_zero]
     exact ⟨hp,hv,rfl⟩
   | cons x xs ih =>
     have hraw : raw N (x::xs) = (N x).length+raw N xs := by

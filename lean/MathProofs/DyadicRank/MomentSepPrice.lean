@@ -56,8 +56,8 @@ theorem best_bill (o : Order (Fin n)) (N : Input n) (S : Finset (Fin n)) (M : �
     bill z ≤ z.units*MomentFive.jointRate (bits n) (bits M) p + 6*(22*answerBits n M p) := by
   dsimp only [winner,best,pick]
   split
-  · exact (seven_bill _ _ _ _ _ _).le
-  · simp only [bill,call,Nat.zero_mul,Nat.add_zero]
-    exact Nat.le_add_right _ _
+  · exact (seven_bill o N S (colour N S) M w).le
+  · exact Nat.add_le_add_left (Nat.mul_le_mul_right (22*answerBits n M p) (Nat.zero_le 6))
+      ((call o N M w).units*MomentFive.jointRate (bits n) (bits M) p)
 
 end DyadicRank.MomentSep

@@ -46,8 +46,10 @@ theorem Points.move (h : Points d c xs) (j : Fin n) :
     change Reads A d k (some x :: line xs) at hr
     obtain ⟨he,ht⟩ := readWord_eq hr
     simp only [StoredHead.move,he,Option.toList_some,test,List.tail_cons]
-    split
-    · exact ⟨k+bits n,rfl,ht⟩
-    · exact ⟨k,rfl,hr⟩
+    by_cases hx : (StoredStream.atMost x j).1 = true
+    · erw [ite_eq_left hx,ite_eq_left hx]
+      exact ⟨k+bits n,rfl,ht⟩
+    · erw [ite_eq_right hx,ite_eq_right hx]
+      exact ⟨k,rfl,hr⟩
 
 end DyadicRank.StoredHead

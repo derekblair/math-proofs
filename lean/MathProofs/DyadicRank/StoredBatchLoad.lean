@@ -9,7 +9,7 @@ open Arena (Word)
 open Batch (bits)
 open Tape.Ram (Store addrBits framePort halt)
 open MomentPacked (seed_spec)
-open MomentPacked.Cursor (fill bind columns set_eq)
+open MomentPacked.Cursor (fill columns set_eq)
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank Window meterCopy cell store)
 variable {I : Type} [Fintype I] {A k n w b : ℕ} {d : Bank}
 
@@ -23,11 +23,11 @@ theorem copy_eq (ha : stop k n w < 2^A) (f : Fin n → Word w)
     have h : j < n := hj
     have hi : j < (Array.ofFn f).size := by rw [Array.size_ofFn]; exact h
     have he : cell id (Array.ofFn f) j = f ⟨j,h⟩ := by
-      rw [cell,Array.getElem?_eq_getElem hi,Option.map_some,Option.getD_some,
-        Array.getElem_ofFn] <;> rfl
+      rewrite [cell,Array.getElem?_eq_getElem hi,Option.map_some,Option.getD_some,
+        Array.getElem_ofFn]; rfl
     have hs : k+n*w < 2^A := ha
     rw [fill,dite_eq_left h,meterCopy,he,ih (Nat.le_of_lt h)]
-    simp only [bind,set_eq _ _ _ hs,Nat.succ_mul,MomentPacked.edit,store]
+    simp only [MomentPacked.Cursor.bind,set_eq _ _ _ hs,Nat.succ_mul,MomentPacked.edit,store]
 
 def source (n : ℕ) (m : Store I b) (i : Fin n) :=
   encode (m[i.val]?.getD (halt I b))

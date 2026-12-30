@@ -49,7 +49,7 @@ theorem exact_run (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (S : Finset (Fin n
   · obtain ⟨he,hk,hv⟩ := select_spec o N S hm hw hp s h
     obtain ⟨ha,hb,hc⟩ := hg.2 (select o N S M w s).2.1
     obtain ⟨ht,hd⟩ := probe_eq (answerBits n M p) s
-    simp only [execute,ht,decide_eq_true h,ite_eq_left rfl,hd,min_eq_left h,he]
+    simp only [execute,ht,decide_eq_true h,ite_true,hd,min_eq_left h,he]
     refine ⟨ha.trans (by rw [hk.size]),fun hr => MomentRediscover.carry hk le_rfl
       (hb (hr.trans_eq hk.size.symm)),?_⟩
     rw [Nat.add_assoc _ ((winner o N S M w).run _).2]

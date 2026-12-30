@@ -16,8 +16,9 @@ def offset (i : Site n p) : Fin ((2+p)*n) × ℕ :=
   let u := flatten i
   (⟨u.1, by change (flatten i).1 < _; rw [flatten_eq]; exact (number i).isLt⟩,u.2)
 
-theorem offset_eq (i : Site n p) : offset i = (number i,addressCost n p) :=
-  Prod.ext (Fin.ext (congrArg Prod.fst (flatten_eq i))) (congrArg Prod.snd (flatten_eq i))
+theorem offset_eq (i : Site n p) : offset i = (number i,addressCost n p) := by
+  have h := congrArg Prod.snd (flatten_eq i)
+  exact Prod.ext (Fin.ext (congrArg Prod.fst (flatten_eq i))) h
 
 def read (j h : ℕ) (a : Bank) (i : Site n p) :=
   let A := bits (j+(2+p)*n*(h+1))

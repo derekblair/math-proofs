@@ -22,7 +22,8 @@ theorem frame_spec (h : Image k n d m) (ha : stop k n (stride b (addrBits I)) < 
     t.1 = fetchFrame m i.val ∧ t.2 ≤ access A n (stride b (addrBits I)) := by
   obtain ⟨he,hc⟩ := peek_spec h ha i
   refine ⟨?_,hc⟩
-  simp only [frame,he,fetchFrame] <;> cases m[i.val]? <;> rfl
+  simp only [frame,he,fetchFrame]
+  cases m[i.val]? <;> rfl
 
 def lower (I : Type) [Fintype I] (q A k n : ℕ) (d : Bank) :
     ℕ → Word (bits n) → Array (Word b) → Array (Word b) × ℕ

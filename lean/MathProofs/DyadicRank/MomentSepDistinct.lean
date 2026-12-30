@@ -25,7 +25,7 @@ theorem bump (xs : List (Fin n)) (x : Fin n) (h : Image xs a) :
   by_cases he : x ∈ xs
   · have hm := List.mem_toFinset.mpr he
     rw [decide_eq_true he,ite_eq_left rfl,insert_eq_of_mem hm,
-      Bits.adc_spec (bits n) xs.toFinset.card 0 0 (count_lt xs) (by positivity) (by decide),Nat.add_zero,Nat.add_zero]
+      Bits.adc_spec (bits n) xs.toFinset.card 0 0 (count_lt xs) (by positivity) (by decide),Nat.add_zero]
   · have hm : x ∉ xs.toFinset := fun ht => he (List.mem_toFinset.mp ht)
     rw [ite_eq_right (mt of_decide_eq_true he),card_insert_of_notMem hm,
       Bits.adc_spec (bits n) xs.toFinset.card 0 1 (count_lt xs) (by positivity) (by decide),Nat.add_zero]
@@ -40,6 +40,6 @@ theorem distinct (xs : List (Fin n)) (ha : Image ([] : List (Fin n)) a) :
     simp only [touch]
     refine ⟨mark hs x,?_,?_⟩
     · rw [hv,bump xs x hs]
-    · rw [hv,bump xs x hs,hc,List.length_cons,Nat.succ_mul,Nat.add_assoc]
+    · rw [hv,bump xs x hs,hc,List.length_cons,Nat.succ_mul xs.length,Nat.add_assoc]
 
 end DyadicRank.MomentSep.Marks

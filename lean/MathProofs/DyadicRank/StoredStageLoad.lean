@@ -33,7 +33,7 @@ theorem stage_spec [Fact q.Prime] (hq : q ≤ 2^b) (ps : Code I)
   have he := stream_spec ha m.1 z.1 a ps i z.2
     (by rw [hz]; exact hl) (by rw [hz,zero_add])
   have hc : z.2 = b+2 := (prepareMinus_spec hq).2
-  have hu : prefixBank A k n m.1 a i.val = a := by rw [hz] <;> rfl
+  have hu : prefixBank A k n m.1 a i.val = a := by rewrite [hz]; rfl
   rw [hu] at he
   exact he.trans (Prod.ext rfl (congrArg (· + fee A n b (addrBits I) ps.length) hc))
 

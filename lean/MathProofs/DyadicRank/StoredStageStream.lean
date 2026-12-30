@@ -10,7 +10,7 @@ open Batch (bits)
 open Cache.Slots.Deferred (advance)
 open Tape (Code)
 open Tape.Ram (addrBits framePort instruction halt Record Store)
-open MomentPacked.Cursor (fill bind set_eq)
+open MomentPacked.Cursor (fill set_eq)
 open StoredBatch.Packed (access replace guard_eq stride source encode stop)
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank)
 variable {I : Type} [Fintype I] {A k n b : ℕ}
@@ -36,8 +36,8 @@ theorem extend (ha : stop k n (stride b (addrBits I)) < 2^A)
   have hs : k+n*stride b (addrBits I) < 2^A := ha
   have he : source n m ⟨i.val,hi⟩ = encode v := by
     simp only [source,hv,Option.getD_some]
-  simp only [replace,guard_eq,MomentLink.pointer,dite_eq_left hi,prefixBank,fill,bind,he,
+  simp only [replace,guard_eq,MomentLink.pointer,dite_eq_left hi,prefixBank,fill,MomentPacked.Cursor.bind,he,
     set_eq _ _ _ hs]
-  <;> rfl
+  rfl
 
 end DyadicRank.StoredStage

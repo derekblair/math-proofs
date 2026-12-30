@@ -24,7 +24,8 @@ theorem fetch_spec (h : Image k n d m) (ha : stop k n (stride b (addrBits I)) < 
     t.1 = fetchCode q r m i.val ∧ t.2 ≤ access A n (stride b (addrBits I)) := by
   obtain ⟨he,hc⟩ := peek_spec h ha i
   refine ⟨?_,hc⟩
-  simp only [fetch,he,fetchCode] <;> cases m[i.val]? <;> rfl
+  simp only [fetch,he,fetchCode]
+  cases m[i.val]? <;> rfl
 
 structure State (b n : ℕ) where
   file : Array (Word b)

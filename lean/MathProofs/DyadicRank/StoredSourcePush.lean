@@ -31,6 +31,6 @@ theorem push_spec (ha : k+n*w < 2^A) (hd : k+n*w ≤ d.size)
     rw [hv,Function.update_of_ne hne]
   · intro _
     rw [hv,Function.update_self]
-  · rw [hc] <;> rfl
+  · rewrite [hc]; rfl
 
 end DyadicRank.StoredSource

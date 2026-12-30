@@ -43,7 +43,7 @@ def expand (I : Type) [Fintype I] (neg : Word b) (v : Word (width (addrBits I)))
 
 theorem expand_end (I : Type) [Fintype I] (neg : Word b) :
     expand I neg (endWord (addrBits I)) = none := by
-  simp only [expand,endWord,fields,split_concat] <;> rfl
+  simp only [expand,endWord,fields,split_concat]
 
 theorem expand_gate (neg : Word b) (j : I) (g : Gate I) (h : Simple g) :
     expand I neg (encode j g) = some (instruction neg j g) := by
@@ -52,7 +52,7 @@ theorem expand_gate (neg : Word b) (j : I) (g : Gate I) (h : Simple g) :
     change z = 0 ∨ z = 1 ∨ z = -1 at h
     rcases h with rfl | rfl | rfl <;>
       simp only [expand,encode,fields,split_concat] <;> rfl
-  | add x y => simp only [expand,encode,fields,split_concat] <;> rfl
-  | mul x y => simp only [expand,encode,fields,split_concat] <;> rfl
+  | add x y => simp only [expand,encode,fields,split_concat]; rfl
+  | mul x y => simp only [expand,encode,fields,split_concat]; rfl
 
 end DyadicRank.StoredSource

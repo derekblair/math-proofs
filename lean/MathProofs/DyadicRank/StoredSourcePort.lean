@@ -35,12 +35,12 @@ theorem put_eq (ha : k+n*w < 2^A) (i : Word (bits n)) (hi : i.val < n)
     (v : Word w) (d : Bank) :
     put A k n i v d = (edit k (⟨i.val,hi⟩ : Fin n) v d,unitFee A n w) := by
   simp only [put,guard_eq,MomentLink.pointer,dite_eq_left hi,set_eq ⟨i.val,hi⟩ v d ha]
-  <;> rfl
+  rfl
 
 theorem get_eq_word (ha : k+n*w < 2^A) (i : Word (bits n)) (hi : i.val < n)
     (d : Bank) :
     get A k n w i d = (view k n w d ⟨i.val,hi⟩,unitFee A n w) := by
   simp only [get,guard_eq,MomentLink.pointer,dite_eq_left hi,get_eq ⟨i.val,hi⟩ d ha]
-  <;> rfl
+  rfl
 
 end DyadicRank.StoredSource

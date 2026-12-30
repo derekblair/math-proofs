@@ -48,7 +48,7 @@ theorem peek_spec (h : Image k n d m) (ha : stop k n (stride b (addrBits I)) < 2
     exact ⟨(h.atSlot j).symm,le_rfl⟩
   · have ht : m.size ≤ i.val := h.size.trans_le (le_of_not_gt hi)
     simp only [peek,guard_eq,MomentLink.pointer,dite_eq_right hi,Array.getElem?_eq_none ht]
-    exact ⟨rfl,Nat.le_add_right _ _⟩
+    exact ⟨trivial,Nat.le_add_right _ _⟩
 
 theorem replace_spec (h : Image k n d m) (ha : stop k n (stride b (addrBits I)) < 2^A)
     (i : Word (bits n)) (v : Record I b) :

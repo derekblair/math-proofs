@@ -15,16 +15,16 @@ def Image (xs : List (Fin n)) (a : Array Bool) :=
 
 theorem blank (n : ℕ) : Image ([] : List (Fin n)) (Array.replicate n false) := by
   refine ⟨by simp,fun x => ?_⟩
-  simp [peek,Array.getElem?_replicate,x.isLt]
+  simp [peek,x.isLt]
 
 theorem peek_set (ha : a.size = n) (x y : Fin n) (v : Bool) :
     peek (a.setIfInBounds x.val v) y = if y = x then v else peek a y := by
   have hx : x.val < a.size := by rw [ha]; exact x.isLt
   by_cases h : y = x
   · subst y
-    simp [peek,Array.getElem?_setIfInBounds,hx]
+    simp [peek,hx]
   · have he : y.val ≠ x.val := fun t => h (Fin.ext t)
-    simp [peek,Array.getElem?_setIfInBounds,hx,h,he,Ne.symm he]
+    simp [peek,h,Ne.symm he]
 
 theorem mark {xs : List (Fin n)} (ha : Image xs a) (x : Fin n) :
     Image (x :: xs) (a.setIfInBounds x.val true) := by
