@@ -229,16 +229,16 @@ Factorials and the final sum fit this bound. Schoolbook arithmetic and
 sequential record scans therefore suffice for fixed-parameter bit time.
 
 \boxnote{{\bf Formal scope.} Lean checks the count and algebraic bounds.
-The proposed stack bound $C(k)(L+1)^4$, $L=n^2+n+1$, and timings
-remain {\bf PARTIAL, UNVERIFIED}. On antichains the predicted leading
+The general stack bound $C(k)(L+1)^4$, $L=n^2+n+1$, remains
+{\bf PARTIAL, UNVERIFIED}. On antichains the predicted leading
 terms are $20(8\cdot66283^3)^2n^8$ and $2n^5$ for the original and
 adaptive machines. For $0<h<n$ the adaptive tests add $3h+5$ per
-accepted tuple. On empty input grouped replay carried the live tapes
-through 49 sample divisions and returned one after about
-$5.48\cdot10^{34}$ steps. From the loaded grid, Lean verifies the compiled
-sample sweep and locates all 196 probes. The surrounding traces remain open.
-Individual tests covered 64,185,063,413,533,681 positions, some from
-calculated states. Three doublings and 71 division scans shared control.
-Grouped replay preserves word order in 72,964 gaps, 17 in the final
-division. Continuous execution to halt remains open.}
+accepted tuple. On empty input Lean proves the original paired
+program returns one after exactly
+$54\,806\,021\,878\,359\,603\,266\,699\,481\,585\,837\,885$
+steps. The trace from header to halt covers all 49 calls and locates
+every probe configuration at its unique clock. A physical run of
+every step remains open. Individual checks cover 69,892,904,874,130,020 positions,
+some from calculated states with shared control. Grouped replay
+preserves word order across 72,960 gaps, 17 in the final division.}
 \end{document}

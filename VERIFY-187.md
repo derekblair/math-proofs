@@ -9,6 +9,11 @@ distinguish the trace for an arbitrary unused branch from its
 specialization to the paired definitions. Continuous physical replay
 through halt and the full machine proof remain open.
 
+[Native checks](#tranche-96-native-probes) added 5,707,841,460,596,339
+positions. The cumulative count is **69,892,904,874,130,020** with **72,960
+gaps**. These include 125 later sample interiors and 17 gaps
+in the final division. Probe 30 is next.
+
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
 return code 0, 207 axiom dependency lines, zero errors and zero
@@ -16,7 +21,7 @@ return code 0, 207 axiom dependency lines, zero errors and zero
 theorem and [one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
 still lack a full verification receipt. The [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
 and [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) were updated
-and [rebuilt twice](#tranche-95-manuscript) on bakkie. Earlier status statements concern
+and [rebuilt twice](#tranche-96-manuscript) on bakkie. Earlier status statements concern
 their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
@@ -501,6 +506,162 @@ each driver script with `--driver`, compile the generated file and
 pass its Lean output to the same script with `--check LOG`. The
 digests above use Lean output alone, without shell commands or exit
 status lines. The native log check is separate.
+
+### Tranche 96 native probes
+
+Starting from the published job 18 checkpoint, native jobs 18 through 21
+read both sources at 5,707,841,460,596,339 distinct new positions, using
+696,757,990,712 page pairs, 2,576 additional vector pairs and
+24,179 further bit pairs. The tests start from calculated states
+and share control within each slice. The 224 returned rows agreed
+with the fresh grouped replay and Lean predictions after changing
+the record label. Their concatenated SHA-256, with the native
+`Division` label and line feeds, was
+`9a52b6cfd8f260b6bc4b8c93b77bdb1f5ddf61812806a12e5def8526e1d7c769`.
+
+The two-term stream covers 64,767,483,530,818,068 positions with 6,765 gaps.
+Through first halt, 69,892,904,874,130,020 positions have individual checks and
+72,960 gaps remain. These gaps include 958 in the sample
+divisions, with 588 padding gaps, 245 between windows and 125 later
+probe interiors. The final division still has 12 padding gaps and
+five between windows. A physical replay of every individual step remains open.
+
+At each new checkpoint we reconstructed both stops from the original
+ordered stream, with the previous observations identified by their
+published digests. Both streams agreed byte for byte with the
+incremental check from job 18. The immediately preceding restart also gave identical bytes.
+At job 22 the full stream has 71,730,436 bytes, including the
+3,331,023 bytes for two terms. It retains 10,023 compressed
+interiors with 46,810 ordered runs. Continue at probe 30 in
+sample 7 with `--first 22 --end 23`.
+
+#### Probe 25
+
+Job 18 checked the subtraction in sample 6. All 56 native slices
+passed in 604.464 seconds. The interval
+$[137494476224837896747723512899905,137494476224837897737868691618164)$
+contains 990,145,178,718,259 new positions. The two sources supplied
+120,867,331,368 page pairs, 560 further vector pairs and 8,243 further bit pairs.
+
+| Stream | SHA-256 |
+| --- | --- |
+| Probe 25 log | `bd6ba9db961d82a526757496037ec08f4d357630ac1ababe84d3a3a0032caf2b` |
+| Two terms, 60,049,787,248,939,988 positions, 6,768 gaps | `6df1f4fcb5bd8c3548f33b37cd9f42e0bbc7451f34ca7add0706a6d730495dc4` |
+| First halt, 65,175,208,592,251,940 positions, 72,963 gaps | `ab2d88e6b93cce90d40abb93d60ee0873ec8ff30d35144408d53bc23949a8a55` |
+
+#### Probe 26
+
+Job 19 checked the first rewind in sample 6. All 56 native slices
+passed in 885.639 seconds. The interval
+$[142921889760028866337794064769921,142921889760028867910359492062553)$
+contains 1,572,565,427,292,632 new positions. The two sources supplied
+191,963,553,096 page pairs, 1,288 further vector pairs and 472 further bit pairs.
+
+| Stream | SHA-256 |
+| --- | --- |
+| Probe 26 log | `6e85b0270107e24ba93bd320cad643a1ab3be736fcfebc6dda1e9d4855e6a018` |
+| Two terms, 61,622,352,676,232,620 positions, 6,767 gaps | `a79bc0d0720231596b3590b9146ae45311dfff8a28ee418917faec1fdb62e05a` |
+| First halt, 66,747,774,019,544,572 positions, 72,962 gaps | `9d578de7f86c7ab37ac9dad4a797148e5db156607f26a79981964c36331e48e0` |
+
+#### Probe 27
+
+Job 20 checked the comparison in sample 6. All 56 native slices passed in 996.635 seconds. The interval
+$[148349303295219835927864616639937,148349303295219838082850292506942)$
+contains 2,154,985,675,867,005 new positions. The two sources supplied
+263,059,774,880 page pairs, 168 further vector pairs and 7,037 further bit pairs.
+
+| Stream | SHA-256 |
+| --- | --- |
+| Probe 27 log | `764597d41ae0fb536b05baa53265f8425a4565121ee96a352ab2e3243cfb63f0` |
+| Two terms, 63,777,338,352,099,625 positions, 6,766 gaps | `cddec4feaa8d0e20c82993f0a3f5a722f343ad0bc86f60f43e2a0695bea8d82c` |
+| First halt, 68,902,759,695,411,577 positions, 72,961 gaps | `7f7abf2f6fe4b21c9b62aff999cae13adbad06469159ccc3dfda981149e55a3c` |
+
+#### Probe 29
+
+Job 21 checked the second rewind in sample 7. The native launcher
+exited with status 143 after 13 and 42 ordered returns. We kept the completed
+rows and restarted at the next slice. The final 14 slices passed in
+162.462 seconds. All 56 returned rows passed validation. The interval
+$[159204130365601775108005720379969,159204130365601776098150899098412)$
+contains 990,145,178,718,443 new positions. The two sources supplied
+120,867,331,368 page pairs, 560 further vector pairs and 8,427 further bit pairs.
+
+| Stream | SHA-256 |
+| --- | --- |
+| Probe 29 log | `47272517d5e068b3a2396f97e1a0c8a7506bd559914fb80f401121b521667395` |
+| Two terms, 64,767,483,530,818,068 positions, 6,765 gaps | `6525ae646f441a4e5ff075e0a927d30c6a8dade30d54b78efde235194202219e` |
+| First halt, 69,892,904,874,130,020 positions, 72,960 gaps | `e3bffa8639c3cd90e6803de6682a8d524b5dd23a57826395ca111cf997133e6e` |
+
+
+### Checking the new native logs
+
+The first two reconstructions read the historical ordered file
+directly. From probe 27 on, the independent checker cached the
+newly reconstructed prior intervals, records and ordered table in
+private scratch. It checked the source digest, round trips and cache
+digests. Each new stop used the original intervals and all new rows
+from job 18. It never read the incremental result to construct its
+own. Whole-file comparisons covered both stopping points.
+
+The [native launcher](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_div_gaps.py)
+now accepts `--after-prefix PATH`. It checks every saved row against
+the requested cuts and expected returns, including the final line
+feed, and emits only the missing suffix. Preserve the original log and
+execution evidence. A match alone cannot establish who ran the prefix.
+We checked both of probe 29's saved prefixes with the same validation function after
+recovery. Their SHA-256 digests in order are
+`c51fae2dfe7e1b61f1a5f550f48c513b0c13cdcd12aa71f4cfef403ffd87b3c7`
+and `96d606e45a2a3d07af8b8136a9b4b5a13e4fe5c0b517ae39042b42248eb1dd56`.
+
+For a clean reproduction use the [preceding commands](#reproducing-the-dispatch-check)
+on this revision. Replace restart 11 with 18 throughout the native
+block, including the initial filename `inc18`. Use jobs 18 through 21.
+Include `ReceiptTests.test_native_prefix` and
+`ReceiptTests.test_paired_executable` in the focused tests.
+For an interrupted job with a nonempty complete prefix, preserve
+that prefix, then run the following in the report directory.
+
+```bash
+nice -n 8 python3 -B check_div_gaps.py "$work/check_div_gap" --later \
+  --first "$j" --end "$((j+1))" --jobs 12 \
+  --after-prefix "$work/prefix" > "$work/suffix"
+cat "$work/prefix" "$work/suffix" > "$work/job$j.log"
+```
+
+Use the same row and restart checks as for an uninterrupted job.
+
+### Tranche 96 checks and manuscript
+
+The [batch arithmetic](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchLater.lean)
+checks the phase, physical subdivisions and disjoint intervals of
+probes 25, 26, 27, 29, 30 and 31. Only completed native jobs with
+matching logs and both reconstructed stopping points contribute to
+the totals above. The first gap still starts at 10,774,942,793,723,948.
+
+The 25 focused tests passed, including rejection of missing and
+duplicate declarations in the executable selection, missing axiom
+reports, unapproved axioms and mismatched return rows. The shell
+syntax check and the size audit passed for 94 bindings and fields
+and 50 polynomial differences. The static check covered 890 report
+modules and three drivers, with 4,318 distinct axiom requests.
+These inventory totals include modules outside the Lean build.
+
+### Tranche 96 manuscript
+
+The [TeX](preprints/hasse-vertex-cover-fpt/paper.tex) and
+[four-page PDF](preprints/hasse-vertex-cover-fpt/paper.pdf)
+give the exact empty-input halt clock and distinguish the proof
+from the physical observations. Two clean cached Tectonic 0.17.0
+builds with `SOURCE_DATE_EPOCH=1797292800` and
+`--only-cached --untrusted` produced identical PDFs. Fontconfig
+warned about host family rules. TeX reported no errors or layout
+warnings. All 14 fonts were embedded. We checked the counts in
+the extracted text and inspected the rendered last page.
+
+| File | SHA-256 |
+| --- | --- |
+| TeX | `2ba396e401a9961bd01a87b7945460441e2c0fff042cfb3a22372caf52e023d5` |
+| PDF | `29e8aff30760acb2c48b4df43b272e294b38235d5d0e4d7e72427622456d3d9b` |
 
 ## Tranche 95 live division dispatch
 
