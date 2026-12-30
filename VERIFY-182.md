@@ -2269,7 +2269,7 @@ The wider build exposed further proof failures in their dependents. The repairs 
 
 **Section 502.** The addressed variant writes the terminated support rows, polls the heads and advances the cursor vector on each candidate set. The strip construction reads the selected binary rows from the routed panel and takes the other factor from the coefficient words. It processes both directions in postorder, then repeats the traversal in screen order on the same directory. The read charge counts openings, interpolation probes and the selected rows on the actual field plans. A rational rank bound of at least one, a fitting prime width and adequate banks are hypotheses. The cleaned rows, logical orders, temporary vectors, program storage, physical trie representation and remaining controller costs prevent an unrestricted bit-time conclusion. This is a separate supplier of ordered strips. The prior signed caller does not invoke this new supplier.
 
-**Build and audit evidence.** A single dependency-ordered build starts with empty family output and the nine existing package checkouts at the manifest revisions. Lean 4.35.0 runs with `-M49152 -DElab.async=false --trust=0 -DwarningAsError=true`. The driver exited with status 143 after 1,786 accepted jobs. With the build lock released, the same build resumed using those matching outputs and logs. The driver admits only jobs whose dependencies passed, with one Lean thread per compiler. It preserves completed outputs through graph extensions, retrying failed files after source edits. The [full recipe](#reproduction-and-evidence) gives the serial order. The private bakkie directory is `~/projects/math/scratch/math-formalize102-182-1QPFDeCl`. It contains `pins.log`, `build.log`, per-file commands, inputs identified by SHA-256, exit codes and timings under `logs/`.
+**Build and audit evidence.** A single dependency-ordered build started with empty family output and the nine existing package checkouts at the manifest revisions. Lean 4.35.0 runs with `-M49152 -DElab.async=false --trust=0 -DwarningAsError=true`. The driver exited with status 143 after 1,786 accepted jobs. With the build lock released, the same build resumed using those matching outputs and logs. The driver admits only jobs whose dependencies passed, with one Lean thread per compiler. It preserves completed outputs through graph extensions, retrying failed files after source edits. The [full recipe](#reproduction-and-evidence) gives the serial order. The private bakkie directory is `~/projects/math/scratch/math-formalize102-182-1QPFDeCl`. It contains `pins.log`, `build.log`, per-file commands, inputs identified by SHA-256, exit codes and timings under `logs/`.
 
 For a smaller check, follow the [scoped recipe](#reproduce-the-scoped-audit) and add `--bank` or `--heads` to each of its three Python commands. The former covers the seven repairs and twelve new modules through `StoredBankPanel`. It checks 828 modules, 18,521 declarations and 10,880 theorems. All 40 explicit axiom reports use only `propext`, `Classical.choice` and `Quot.sound`. The latter adds addressed support rows and `StoredBankDirected`. That audit checked 1,055 modules, 20,837 declarations, 12,467 theorems and 43 explicit queries, again using only the three standard axioms.
 
@@ -2293,6 +2293,121 @@ ddfc5bb2a5a9a7b943677fb40d30f41cb26b47de306c018c3ad761e8366efa9e  logs.txt
 42ba3dd67da5e9483a7e55be992841464727d33bc2b9c0d144482084dd6d46f3  logs/DyadicRankAudit.log
 2cf7942ba3b4d796eddfa289260238038fece425dce5d2ca3144c09e91773372  build.log
 ```
+
+**Direct kernel replay.** The missing-module control failed with the expected diagnostic. An initial parallel prefix replay reached the worker's memory pressure threshold and was interrupted. The replacement serial check uses Lean 4.35.0's `Lean.Kernel.Environment.replay` over the same fresh objects. It starts from the 58 distinct direct external imports and rejects any preloaded family module. The 1,834 replayed module names agree exactly with the sources, including the umbrella. The research copy and the audit file were compiled separately.
+
+The first serial run reached the end of the list but failed an additional expectation of zero exclusions. The instrumented rerun enumerated the exclusions. Of 29,044 declarations, the kernel replay routine took 28,467, including all 17,835 theorems. The other 577 were compiler-generated `._unsafe_rec` implementations, each marked `unsafe=false partial=true`. Lean's replay routine skips partial and unsafe constants. The `OTHER` counter below counts exclusions outside the unsafe, non-partial case, so it includes all 577 partial implementations. The all-declaration axiom audit above includes these names.
+
+Lean's bundled `LeanChecker.lean` also passed separately on 28 named modules against their own imports, one at a time. These are the seven inherited failures, all 18 new modules, `StoredTrafficExit`, `StoredHeadDelivery` and `StoredPhysicalRank`. The SHA-256 hashes cover the replay inputs, logs and sorted name list.
+
+```text
+addc91ab035a90bacee9e387aebf8139de0aeb4755048174b304f7bb8253c5f0  negative.log
+63983c521ef26fe89d413d2ff2b956ba7efdccf27575b61cdc8d23e5bbbe3a8c  named.log
+6b8313ac48d95814e14b1ff75a3a91e0811e94f8352f3e558b80903985157533  ReplayFamily.lean
+876c3c5e0af92fdc53eacdebf9d27d83a7d3691642cc1ac9bcdf5f832f47d4f0  external
+c67e332fd2e9a280a57d882a3bcb84d84240be5d7ef3d6a141e35be258e7aa6a  order
+861bce7f1aff12c47c082687d897c1c4806ffdb4e9771a0771de688438badae4  replay.log
+03b2d7b6a5ab959a326f927f4986b78ac02accfe8f19f3167bb1e56c3d26a124  actual
+```
+
+<details>
+<summary>Reproduce the serial kernel replay</summary>
+
+Use the fresh objects from the [full build recipe](#reproduction-and-evidence), with the same `LEAN_PATH`, scratch directory and working directory as the build. The following commands replace the final prefix replay on a memory-constrained host. They use one kernel environment initialized from the union of external imports. This checks the declarations in dependency order, with the earlier declarations available. It does not check import minimality. The strict source builds check each module with its declared imports.
+
+```bash
+set -euo pipefail
+export LEAN_NUM_THREADS=1
+grep -h '^import ' MathProofs/DyadicRank/*.lean |
+  awk '$2 !~ /^MathProofs[.]/ {print $2}' | LC_ALL=C sort -u > "$S/external"
+python3 -B - > "$S/order" <<'PY'
+from pathlib import Path
+import re
+seen = set()
+def visit(name):
+    if name in seen:
+        return
+    path = Path(name.replace('.', '/') + '.lean')
+    deps = re.findall(r'^import (MathProofs\.DyadicRank\.\w+)', path.read_text(), re.M)
+    for dep in sorted(set(deps)):
+        visit(dep)
+    seen.add(name)
+    print(name)
+visit('MathProofs.DyadicRank')
+PY
+cat > "$S/ReplayFamily.lean" <<'LEAN'
+import Lean.CoreM
+import Lean.Replay
+open Lean
+
+def lines (path : String) : IO (Array Name) := do
+  let xs ← IO.FS.lines path
+  return xs.map (·.toName)
+
+def main (args : List String) : IO Unit := do
+  let [packages, family] := args | throw <| IO.userError "Expected package and family lists"
+  initSearchPath (← findSysroot)
+  let imports := (← lines packages).map fun n => ({ module := n } : Import)
+  let targets ← lines family
+  let (_, s) ← importModulesCore imports |>.run
+  let env ← finalizeImport s imports {} 0 false false (isModule := true)
+  let mut included : NameSet := ∅
+  for name in env.header.moduleNames do
+    if (`MathProofs.DyadicRank).isPrefixOf name then
+      throw <| IO.userError s!"Unexpected base module {name}"
+    included := included.insert name
+  let mut kernelEnv := env.toKernelEnv
+  let mut total := 0
+  let mut skipped := 0
+  let mut count := 0
+  let mut thms := 0
+  let mut other := 0
+  for name in targets do
+    if included.contains name then throw <| IO.userError s!"Already present {name}"
+    let file ← findOLean name
+    let parts ← readModuleDataParts #[file]
+    unless parts.size == 1 do throw <| IO.userError s!"Invalid module {name}"
+    let some (data, _) := parts[0]? | throw <| IO.userError s!"No data for {name}"
+    for dep in data.imports do
+      unless included.contains dep.module do
+        throw <| IO.userError s!"Missing {dep.module} before {name}"
+    let mut cs : Std.HashMap Name ConstantInfo := {}
+    for n in data.constNames, ci in data.constants do
+      if ci.isTheorem then thms := thms + 1
+      if ci.isUnsafe || ci.isPartial then
+        if ci.isTheorem then throw <| IO.userError s!"Skipped theorem {n}"
+        skipped := skipped + 1
+        IO.println s!"excluded {n} unsafe={ci.isUnsafe} partial={ci.isPartial}"
+        unless ci.isUnsafe && !ci.isPartial && n.toString.endsWith "._unsafe_rec" do
+          other := other + 1
+      cs := cs.insert n ci
+    unless cs.size == data.constNames.size && cs.size == data.constants.size do
+      throw <| IO.userError s!"Inconsistent declaration list for {name}"
+    kernelEnv ← kernelEnv.replay cs
+    included := included.insert name
+    count := count + 1
+    total := total + cs.size
+    IO.println s!"replaying {name}"
+    if count % 25 == 0 then (← IO.getStdout).flush
+  IO.println s!"MODULES={count} DECLARATIONS={total} THEOREMS={thms} EXCLUDED={skipped} OTHER={other}"
+  unless count == 1834 && total == 29044 && thms == 17835 && skipped == 577 do
+    throw <| IO.userError "Unexpected replay totals"
+LEAN
+lean -M49152 -j1 --run "$S/ReplayFamily.lean" "$S/external" "$S/order" > "$S/replay.log" 2>&1
+tail -1 "$S/replay.log"
+test "$(grep -Ec '^excluded [^ ]+\._unsafe_rec unsafe=false partial=true$' "$S/replay.log")" -eq 577
+awk '/^replaying / {print $2}' "$S/replay.log" | LC_ALL=C sort > "$S/actual"
+find MathProofs/DyadicRank MathProofs/DyadicRank.lean -name '*.lean' |
+  sed 's/\.lean$//;s,/,.,g' | LC_ALL=C sort | diff -u - "$S/actual"
+```
+
+For the individual checks, use the missing-module control and loop in the [scoped recipe](#reproduce-the-scoped-audit) with `-j1` on the checker. Generate the roots using `--heads` and append these names before the loop.
+
+```bash
+printf '%s\n' MathProofs.DyadicRank.Stored{BankStrip,BankHost,BankPrimes,BankRounds,TrafficExit,HeadDelivery,PhysicalRank} >> "$S/roots"
+```
+
+</details>
 
 **Paper through Section 502.** Two fresh cached, untrusted Tectonic 0.17.0 runs at `SOURCE_DATE_EPOCH=1797292800` produced the same 506-page, 1,471,194-byte [PDF](preprints/dyadic-rank/paper.pdf). Both and the repository copy passed `qpdf --check`. All 24 fonts are embedded. No box diagnostics or missing characters appeared. Fontconfig warned about the system `49-sansserif.conf` file. See [reproduction and hashes](preprints/dyadic-rank/README.md#reproduction).
 
@@ -3864,7 +3979,7 @@ checker="$(lean -M49152 --print-prefix)/src/lean/LeanChecker.lean"
 if lean -M49152 --run "$checker" -v MathProofs.DyadicRank.DoesNotExist >missing.log 2>&1; then exit 1; fi
 grep -F 'Could not find any oleans for: MathProofs.DyadicRank.DoesNotExist' missing.log
 disk_ok
-lean -M49152 --run "$checker" -v MathProofs.DyadicRank 2>&1 | tee replay.log
+lean -M49152 -j1 --run "$checker" -v MathProofs.DyadicRank 2>&1 | tee replay.log
 find MathProofs -name '*.lean' | sed 's/\.lean$//;s,/,.,g' | sort > expected
 awk '/^replaying / {print $2}' replay.log | sort | diff -u expected -
 ```
