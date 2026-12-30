@@ -141,7 +141,7 @@ The first bit allows a vacant position. Degree at most $D$
 makes the first $D+1$ coefficients sufficient. Every raw list
 and every collected suffix satisfies the [common bounds](URMPostorderPeak.lean)
 throughout the tree. A raw list may have more entries than a
-completed table. Only completed tables are pushed.
+completed table. Only completed tables are pushed to the main stack.
 
 The [postorder interpreter](URMPostorderRead.lean) pulls fixed
 frames and recovers the saved suffix. It restores left-major
@@ -152,7 +152,27 @@ $(1+\lfloor\log_2 D\rfloor)F$ stack cells. It allows an upper bound
 $\lfloor\log_2 m\rfloor+1+B$ on $u$ for $m$ introduced edges
 of magnitude at most $2^B$. The encoding is obtained by finite
 cardinality and an inverse on valid frames. Its implementation
-cost and the other workspaces are outside this result.
+cost is outside this result.
+
+The [collection scan](URMPostorderScratch.lean) uses one raw file
+and a single table frame. At each node, write $n$ singleton frames
+of width $P$ and an empty table of width $F$. Pop rows in reverse
+order and read and replace the whole table at each step. The
+accumulator after $i$ steps is the collection of the suffix of
+length $i$. Draining the last table and decoding it leaves both
+files empty. Their total cost is $4nP+4(n+1)F$ units.
+
+With $A=S^2(1+(7b+2)^{7b+1})$, the [combined theorem](URMPostorderFiles.lean)
+uses $n\le A$ at each node. Adding the completed stack gives
+$$
+ AP+(2+\lfloor\log_2 D\rfloor)F \text{ cells},\qquad
+ 4D(AP+(A+2)F) \text{ transfer units}
+$$
+as upper bounds. The model charges two units per transferred bit
+and leaves unused capacity uninitialized. Generating the script,
+converting records, manipulating decoded values and providing
+their working storage remain separate. The [verification record](../../../VERIFY-197.md)
+gives the build scope through `scheduled_files`.
 
 ### Full endpoint cells and the solver (UNVERIFIED Lean draft)
 

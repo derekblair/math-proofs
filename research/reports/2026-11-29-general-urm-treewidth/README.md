@@ -341,10 +341,14 @@ decisions given the reduction history. The separate finite-set development
 constructs a deterministic reduction trace and bounds its final size.
 For checks by revision see [the PR verification record](../../../VERIFY-197.md).
 
-### Numbered join and signed output (PARTIAL, UNVERIFIED)
+### Numbered join and signed output (PARTIAL)
 
-The new Lean sources extend the existing trace and count interfaces.
-They await a fresh build, axiom queries and replay.
+The numbered program and its postorder evaluation passed a fresh
+build, axiom checks and kernel replay through
+[URMPostorderFiles](URMPostorderFiles.lean). The
+[verification record](../../../VERIFY-197.md) specifies the 76
+local modules in scope. The wider counting development remains
+partly unchecked.
 
 * `URMCanonical` minimizes over all numbered presentations with the same
   key and dimensions. Its join sums a function of the outputs over the
@@ -445,7 +449,7 @@ check establishes the dependencies of a Lean declaration.
 `URMTreewidth.NiceTD` into [URMProgram](URMProgram.lean) with $b=t+1$
 slots. On descent through a forget, give the returning vertex the
 least vacant slot. Keep the current function on every other descent,
-including both join arcs. The draft derives injectivity on every bag,
+including both join arcs. The proof derives injectivity on every bag,
 preservation of the node count and an exact sum of any natural cost
 of the two mask flags and objective over introduced edges. Finding
 and normalizing a general decomposition are separate tasks.
@@ -559,7 +563,7 @@ and normalizing a general decomposition are separate tasks.
   count. The binary evaluator below starts with a compiled program.
   The bit cost of compiling it is open in Lean.
 
-### Postorder evaluation of completed tables
+### Postorder evaluation and collection
 
 For the numbered polynomial recurrence, the [script](URMTableOrder.lean)
 evaluates the child of larger Strahler rank first. At equal ranks
@@ -576,8 +580,17 @@ $2(2D-1)F$ transfer units. The [scheduled version](URMPostorderSchedule.lean)
 drains it for another $2F$. See the [proof map](../../../lean/docs/general-urm-treewidth.md)
 for the scope of the [encoding](URMPostorderRecords.lean) and the
 [signed report](SIGNED-COUNTING.md) for its width. The bound applies
-to this table file. Conversion costs, local workspaces and the
-global storage peak remain open.
+to this table file.
+
+Two [scratch files](URMPostorderScratch.lean) hold raw rows and
+the current collection. With $P$ bits per row and $A=S^2C$
+raw positions, the [combined run](URMPostorderFiles.lean) uses
+at most $AP+(2+\lfloor\log_2 D\rfloor)F$ cells and charges at most
+$4D(AP+(A+2)F)$ transfer units, including the root read.
+The bound leaves conversion costs, decoded working storage,
+the local computations and the global peak open. Use
+`python3 -B urm-repair-log.py --through URMPostorderFiles LOG`
+to check the 415 dossier axiom reports in a build log.
 
 The [finite audit](urm-table-order-audit.py) compared 9,306 orders
 across all 1,374 shapes through ten nodes. It found 702 improvements
@@ -585,6 +598,9 @@ over left-first evaluation and no disagreement with the optimum.
 On a separate right comb with 192 joins the peak dropped from
 193 to two frames. Of 3,528 right-first joins in the small runs,
 swapping the operands would have changed 2,586 result lists.
+The three-file replay checked 241,008 partial collections across
+5,502 runs. In 23,813 instructions the completed stack retained
+saved tables throughout the update.
 
 ### Optimum weight via terminal cuts (PARTIAL, Lean UNVERIFIED)
 

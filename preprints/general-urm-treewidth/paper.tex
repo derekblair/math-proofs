@@ -160,8 +160,9 @@ polynomial in the input length and precision times
 $2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
 The formalization is partial. The numbered enumeration and
 the solver's comparison with all accepting histories have passed
-the Lean build and axiom checks. The postorder section treats
-the completed-table stack separately. The full bit-time bound
+the Lean build and axiom checks. The checked postorder bounds
+cover three files used for completed tables, raw rows and
+partial collections. The full bit-time bound
 remains a written argument, and a global peak bound remains open.
 Sections labelled as drafts have work outside the checked scope.
 
@@ -1899,10 +1900,39 @@ For a valid supplied nice decomposition with $m$ introduced edges
 of magnitude at most $2^B$, replace $u$ by the upper bound
 $\lfloor\log_2 m\rfloor+1+B$ in $F$ and use $L\le D$.
 This also covers $m=0$ under the same logarithm convention.
-The estimate excludes schedule generation, local expansion,
-collection and their working storage. It applies to this evaluation
-order, independently of the fixed-order producer below.
-Global peak storage remains open.
+This counts only the completed tables. We next include the files
+used during collection.
+
+\paragraph{Two reusable files for collection.}
+Set $A_{\rm raw}=S^2C$. Reserve $A_{\rm raw}P_{\rm row}$ cells
+for raw rows and another $F$ cells for the current table.
+After popping the operand frames, leave the saved stack untouched.
+Push the $n$ raw rows in emission order, encoding each as a
+single occupied position. Write the empty table in the other file.
+Pop the last row, decode it and the current table, insert the
+row using the signed competition rule, and write the new table.
+Repeat until the raw file is empty. The table after $i$ insertions
+is the collection of the last $i$ rows by the right-fold recurrence.
+Thus it always fits, including when $n=0$. Drain that file and
+decode the result before pushing the completed frame.
+
+The raw file costs $4nP_{\rm row}$ transfer units. The table file
+has $n+1$ writes and $n+1$ reads, costing $4(n+1)F$ units.
+Both files are empty at the next instruction. Adding the completed
+stack and using $n\le A_{\rm raw}$ at every node gives at most
+\[
+\begin{aligned}
+ & A_{\rm raw}P_{\rm row}+(2+\lfloor\log_2 D\rfloor)F
+       &&\text{cells across the three files},\\
+ & 4D\bigl(A_{\rm raw}P_{\rm row}+(A_{\rm raw}+2)F\bigr)
+       &&\text{transfer units including the root read}.
+\end{aligned}
+\]
+Unused space requires no initialization in this model. The estimate
+excludes generating the script, expansion, conversion, the work of
+each insertion, and storage for decoded operands and other local
+computations. It applies to this evaluation order, independently of
+the fixed-order producer below. Global peak storage remains open.
 
 \paragraph{One residue per entry (unverified Lean draft).}
 Let $m$ count introduced edges at the root. Set
@@ -7537,6 +7567,9 @@ Of 3,528 right-first joins, 2,586 would have changed the
 literal result list if the operands had been interchanged.
 On a separate right comb with 192 joins and 80-bit frames,
 the peak above the saved suffix fell from 15,440 to 160 bits.
+A further replay used three files with 28-bit singletons and
+84-bit tables. Its 5,502 runs checked 241,008 partial updates
+and 144,000,192 transfer units including the root reads.
 The finite checks use small integer callbacks and a separate
 explicit encoding.
 

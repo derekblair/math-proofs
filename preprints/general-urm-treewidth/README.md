@@ -8,10 +8,12 @@ explains the certificate and state reductions. The [counting companion](../../re
 explains cancellation, histograms and indexing.
 
 The numbered recurrence keeps a present optimum even if its signed
-mass vanishes. The table stack section considers a separate postorder
-implementation of that recurrence. It counts the stack movements of
-completed tables. The full bit-time and simultaneous storage bounds
-for the solver remain open in Lean.
+mass vanishes. The postorder section on pages 29–30 treats a separate
+evaluation of that recurrence. The Lean build through
+[scheduled_files](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderFiles.lean)
+checks the transfer cost and simultaneous space for three files
+holding completed tables, raw rows and the current collection.
+The full bit-time and global peak storage remain open in Lean.
 
 ## Rebuild
 
